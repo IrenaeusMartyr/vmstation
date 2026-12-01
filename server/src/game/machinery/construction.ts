@@ -12,6 +12,7 @@ import { Structure } from "../objects/structures";
 import { Machinery, BROKEN } from "./machinery";
 import { Stack } from "../items/items";
 import { Storage } from "../items/storage";
+import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : ((v as { $type?: string } | null)?.$type ?? null));
@@ -22,20 +23,182 @@ function reqOf(board: string): Counts {
 }
 
 // ---- circuit boards ----
+/** machine_circuitboards.dm: the brands a vendor board can be set to */
+export const VENDING_NAMES_PATHS: [string, string][] = [
+  ["/obj/machinery/vending/boozeomat", "Booze-O-Mat"],
+  ["/obj/machinery/vending/coffee", "Solar's Best Hot Drinks"],
+  ["/obj/machinery/vending/snack", "Getmore Chocolate Corp"],
+  ["/obj/machinery/vending/cola", "Robust Softdrinks"],
+  ["/obj/machinery/vending/cigarette", "ShadyCigs Deluxe"],
+  ["/obj/machinery/vending/games", "Good Clean Fun"],
+  ["/obj/machinery/vending/autodrobe", "AutoDrobe"],
+  ["/obj/machinery/vending/wardrobe/sec_wardrobe", "SecDrobe"],
+  ["/obj/machinery/vending/wardrobe/medi_wardrobe", "MediDrobe"],
+  ["/obj/machinery/vending/wardrobe/engi_wardrobe", "EngiDrobe"],
+  ["/obj/machinery/vending/wardrobe/atmos_wardrobe", "AtmosDrobe"],
+  ["/obj/machinery/vending/wardrobe/cargo_wardrobe", "CargoDrobe"],
+  ["/obj/machinery/vending/wardrobe/robo_wardrobe", "RoboDrobe"],
+  ["/obj/machinery/vending/wardrobe/science_wardrobe", "SciDrobe"],
+  ["/obj/machinery/vending/wardrobe/hydro_wardrobe", "HyDrobe"],
+  ["/obj/machinery/vending/wardrobe/curator_wardrobe", "CuraDrobe"],
+  ["/obj/machinery/vending/wardrobe/bar_wardrobe", "BarDrobe"],
+  ["/obj/machinery/vending/wardrobe/chef_wardrobe", "ChefDrobe"],
+  ["/obj/machinery/vending/wardrobe/jani_wardrobe", "JaniDrobe"],
+  ["/obj/machinery/vending/wardrobe/law_wardrobe", "LawDrobe"],
+  ["/obj/machinery/vending/wardrobe/chap_wardrobe", "ChapDrobe"],
+  ["/obj/machinery/vending/wardrobe/chem_wardrobe", "ChemDrobe"],
+  ["/obj/machinery/vending/wardrobe/gene_wardrobe", "GeneDrobe"],
+  ["/obj/machinery/vending/wardrobe/viro_wardrobe", "ViroDrobe"],
+  ["/obj/machinery/vending/clothing", "ClothesMate"],
+  ["/obj/machinery/vending/medical", "NanoMed Plus"],
+  ["/obj/machinery/vending/wallmed", "NanoMed"],
+  ["/obj/machinery/vending/assist", "Vendomat"],
+  ["/obj/machinery/vending/engivend", "Engi-Vend"],
+  ["/obj/machinery/vending/hydronutrients", "NutriMax"],
+  ["/obj/machinery/vending/hydroseeds", "MegaSeed Servitor"],
+  ["/obj/machinery/vending/sustenance", "Sustenance Vendor"],
+  ["/obj/machinery/vending/dinnerware", "Plasteel Chef's Dinnerware Vendor"],
+  ["/obj/machinery/vending/cart", "PTech"],
+  ["/obj/machinery/vending/robotics", "Robotech Deluxe"],
+  ["/obj/machinery/vending/engineering", "Robco Tool Maker"],
+  ["/obj/machinery/vending/sovietsoda", "BODA"],
+  ["/obj/machinery/vending/security", "SecTech"],
+  ["/obj/machinery/vending/modularpc", "Deluxe Silicate Selections"],
+];
+/** machine_circuitboards.dm: what a smartfridge board can build */
+const FRIDGES_NAME_PATHS: [string, string][] = [
+  ["/obj/machinery/smartfridge", "plant produce"],
+  ["/obj/machinery/smartfridge/food", "food"],
+  ["/obj/machinery/smartfridge/drinks", "drinks"],
+  ["/obj/machinery/smartfridge/extract", "slimes"],
+  ["/obj/machinery/smartfridge/organ", "organs"],
+  ["/obj/machinery/smartfridge/chemistry", "chems"],
+  ["/obj/machinery/smartfridge/chemistry/virology", "viruses"],
+  ["/obj/machinery/smartfridge/disks", "disks"],
+];
+const DEPT_LIST = ["General", "Security", "Medical", "Science", "Engineering"];
+/** what a board remembers once it has been set: carried into the machine it builds and back out again */
+export interface BoardState {
+  name: string;
+  buildPath: string | null;
+  req: Counts | null;
+  suction: boolean;
+  transmit: boolean;
+  targetDept: number;
+}
+
 export class Circuitboard extends Item {
   override type = "/obj/item/circuitboard";
   buildPath: unknown = null;
+  /** vendor boards: the refill canister the chosen brand takes */
+  reqOverride: Counts | null = null;
+  /** dish drive boards */
+  suction = true;
+  transmit = true;
+  /** department management console boards: 1 General, 2 Security, 3 Medical, 4 Science, 5 Engineering */
+  targetDept = 1;
   get build() {
     return pathOf(this.buildPath);
   }
+  requirements(): Counts {
+    return this.reqOverride ? { ...this.reqOverride } : reqOf(this.type);
+  }
+  saveState(): BoardState {
+    return { name: this.name, buildPath: this.build, req: this.reqOverride, suction: this.suction, transmit: this.transmit, targetDept: this.targetDept };
+  }
+  loadState(s: BoardState | undefined) {
+    if (!s) return;
+    this.name = s.name;
+    this.buildPath = s.buildPath;
+    this.reqOverride = s.req;
+    this.suction = s.suction;
+    this.transmit = s.transmit;
+    this.targetDept = s.targetDept;
+  }
   override examine(user: Mob) {
     const l = super.examine(user);
-    const req = reqOf(this.type);
+    const req = this.requirements();
     const nice = Object.entries(req).filter(([, n]) => n).map(([p, n]) => `${n} ${initial<string>(p, "name") ?? p}`);
     if (nice.length) l.push(`<span class='notice'>Required components: ${escapeHtml(nice.join(", "))}.</span>`);
+    if (this.isType("/obj/item/circuitboard/machine/smartfridge")) {
+      const name = FRIDGES_NAME_PATHS.find(([p]) => p === this.build)?.[1] ?? "plant produce";
+      l.push(`<span class='info'>${escapeHtml(this.name)} is set to ${name}. You can use a screwdriver to reconfigure it.</span>`);
+    }
+    if (this.isType("/obj/item/circuitboard/computer/card/minor")) l.push(`Currently set to "${DEPT_LIST[this.targetDept - 1]}".`);
     return l;
   }
+  /** set_type(): a vendor board set to a brand */
+  setVendorType(path: string) {
+    const brand = VENDING_NAMES_PATHS.find(([p]) => p === path);
+    if (!brand) return;
+    this.buildPath = path;
+    this.name = `${brand[1]} Vendor (Machine Board)`;
+    const canister = pathOf(initial(path, "refillCanister"));
+    this.reqOverride = canister ? { [canister]: 1 } : {};
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (!item.isTool("screwdriver")) return super.attackBy(item, user);
+    const say = (m: string) => user.toChat(`<span class='notice'>${m}</span>`);
+    const swap = (from: string, a: [string, string], b: [string, string], msgA: string, msgB: string) => {
+      if (this.build === from) ((this.buildPath = a[0]), (this.name = a[1]), say(msgA));
+      else ((this.buildPath = b[0]), (this.name = b[1]), say(msgB));
+    };
+    if (this.isType("/obj/item/circuitboard/computer/card/minor")) {
+      this.targetDept = this.targetDept === DEPT_LIST.length ? 1 : this.targetDept + 1;
+      say(`You set the board to "${DEPT_LIST[this.targetDept - 1]}".`);
+    } else if (this.isType("/obj/item/circuitboard/computer/libraryconsole")) {
+      swap("/obj/machinery/computer/bookmanagement", ["/obj/machinery/computer/libraryconsole", "Library Visitor Console (Computer Board)"], ["/obj/machinery/computer/bookmanagement", "Book Inventory Management Console (Computer Board)"], "Defaulting access protocols.", "Access protocols successfully updated.");
+    } else if (this.isType("/obj/item/circuitboard/computer/rdconsole")) {
+      swap("/obj/machinery/computer/rdconsole/core", ["/obj/machinery/computer/rdconsole/robotics", "R&D Console - Robotics (Computer Board)"], ["/obj/machinery/computer/rdconsole/core", "R&D Console (Computer Board)"], "Access protocols successfully updated.", "Defaulting access protocols.");
+    } else if (this.isType("/obj/item/circuitboard/machine/processor")) {
+      swap("/obj/machinery/processor", ["/obj/machinery/processor/slime", "Slime Processor (Machine Board)"], ["/obj/machinery/processor", "Food Processor (Machine Board)"], "Name protocols successfully updated.", "Defaulting name protocols.");
+    } else if (this.isType("/obj/item/circuitboard/machine/chem_master")) {
+      const condi = this.build === "/obj/machinery/chem_master";
+      this.buildPath = condi ? "/obj/machinery/chem_master/condimaster" : "/obj/machinery/chem_master";
+      const n = condi ? "CondiMaster" : "ChemMaster";
+      this.name = `${n} 3000 (Machine Board)`;
+      say(`You change the circuit board setting to "${n}".`);
+    } else if (this.isType("/obj/item/circuitboard/machine/tesla_coil") || this.isType("/obj/item/circuitboard/machine/thermomachine")) {
+      const tesla = this.isType("/obj/item/circuitboard/machine/tesla_coil");
+      const [a, b, na, nb] = tesla
+        ? ["/obj/machinery/power/tesla_coil/power", "/obj/machinery/power/tesla_coil/research", "Research", "Power"]
+        : ["/obj/machinery/atmospherics/components/unary/thermomachine/freezer", "/obj/machinery/atmospherics/components/unary/thermomachine/heater", "Heater", "Freezer"];
+      const toB = this.build !== b;
+      const board = tesla ? (toB ? "/obj/item/circuitboard/machine/tesla_coil/research" : "/obj/item/circuitboard/machine/tesla_coil/power") : toB ? "/obj/item/circuitboard/machine/thermomachine/heater" : "/obj/item/circuitboard/machine/thermomachine/freezer";
+      this.name = String(initial(board, "name") ?? this.name);
+      this.buildPath = toB ? b : a;
+      item.playSound("sound/items/screwdriver.ogg", 50, true);
+      say(`You change the circuitboard setting to "${toB ? na : nb}".`);
+    } else if (this.isType("/obj/item/circuitboard/machine/smartfridge")) {
+      const i = FRIDGES_NAME_PATHS.findIndex(([p]) => p === this.build);
+      const next = FRIDGES_NAME_PATHS[i === FRIDGES_NAME_PATHS.length - 1 ? 0 : i + 1];
+      this.buildPath = next[0];
+      say(`You set the board to ${next[1]}.`);
+    } else if (this.isType("/obj/item/circuitboard/machine/vendor")) {
+      user.client?.openWindow({ id: `picker:vendorboard${this.id}`, kind: "picker", title: "Choose a new brand", width: 300, height: 420, data: { ui: "vendorboard", action: "set", arg: "path", extra: { board: this.id }, options: VENDING_NAMES_PATHS.map(([p, n]) => ({ id: p, name: n })) } });
+    } else return super.attackBy(item, user);
+    return true;
+  }
+  override attackSelf(user: Mob) {
+    if (this.isType("/obj/item/circuitboard/machine/dish_drive")) {
+      this.suction = !this.suction;
+      user.toChat(`<span class='notice'>You ${this.suction ? "enable" : "disable"} the board's suction function.</span>`);
+      return;
+    }
+    super.attackSelf(user);
+  }
+  altClick(user: Mob) {
+    if (!this.isType("/obj/item/circuitboard/machine/dish_drive") || !user.adjacent(this)) return false;
+    this.transmit = !this.transmit;
+    user.toChat(`<span class='notice'>You ${this.transmit ? "enable" : "disable"} the board's automatic disposal transmission.</span>`);
+    return true;
+  }
 }
+registerUI("vendorboard", (p, _action, params) => {
+  const b = world.get(Number(params.board));
+  if (!(b instanceof Circuitboard) || !p.mob || !p.mob.isHolding(b)) return;
+  b.setVendorType(String(params.path ?? ""));
+});
 
 // ---- component parts: what's inside a machine. Generated lazily from the board's defaults ----
 const parts = new WeakMap<Machinery, Item[]>();
@@ -75,7 +238,7 @@ export function deconstructMachine(m: Machinery, user: Mob | null) {
   frame.anchored = m.anchored;
   frame.frameState = 2;
   frame.updateIcon();
-  if (m.circuit && typeExists(m.circuit)) world.spawn(m.circuit, t);
+  if (m.circuit && typeExists(m.circuit)) world.spawn<Circuitboard>(m.circuit, t).loadState?.(m.circuitState as BoardState | undefined);
   for (const i of inside) i.forceMove(t);
   parts.delete(m);
   // Anything else in the machine (occupants, beakers) falls out too
@@ -140,7 +303,7 @@ export class MachineFrame extends Structure {
           this.playSound("sound/items/deconstruct.ogg", 50, true);
           say("You add the circuit board to the frame.");
           this.circuit = item;
-          this.req = reqOf(item.type);
+          this.req = item.requirements();
           this.components = [];
           this.frameState = 3;
           this.updateIcon();
@@ -240,6 +403,7 @@ export class MachineFrame extends Structure {
     const m = world.spawn<Machinery>(build, t, { anchored: this.anchored });
     m.anchored = this.anchored;
     m.circuit = this.circuit!.type;
+    m.circuitState = this.circuit!.saveState();
     for (const c of this.components) c.forceMove(null);
     parts.set(m, this.components);
     this.circuit!.qdel();
@@ -392,6 +556,9 @@ export class ComputerFrame extends Structure {
     const c = world.spawn<Machinery>(build, t);
     c.dir = this.dir;
     c.circuit = this.circuit!.type;
+    c.circuitState = this.circuit!.saveState();
+    // the department console takes its department from the board
+    if ("targetDept" in c) (c as Machinery & { targetDept: number }).targetDept = this.circuit!.targetDept;
     c.updateIcon();
     this.circuit!.qdel();
     log(LogCategory.Game, `${user.ckey} built ${c.name} (${build}) at ${t.x},${t.y},${t.z}`);
@@ -416,7 +583,10 @@ export function deconstructComputer(m: Machinery, user: Mob | null) {
   const f = world.spawn<ComputerFrame>("/obj/structure/frame/computer", t);
   f.dir = m.dir;
   f.anchored = true;
-  if (m.circuit && typeExists(m.circuit)) f.circuit = world.spawn<Circuitboard>(m.circuit, f);
+  if (m.circuit && typeExists(m.circuit)) {
+    f.circuit = world.spawn<Circuitboard>(m.circuit, f);
+    f.circuit.loadState?.(m.circuitState as BoardState | undefined);
+  }
   if (m.stat & BROKEN) {
     user?.toChat("<span class='notice'>The broken glass falls out.</span>");
     world.spawn("/obj/item/shard", t);

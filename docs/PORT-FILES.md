@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1080 ported, 1331 typetree only, 517 not ported, 2928 files.
+Totals: 1081 ported, 1330 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1342,7 +1342,7 @@ Totals: 1080 ported, 1331 typetree only, 517 not ported, 2928 files.
 |---|---|---|---|
 | circuitboard.dm | ported | 2 | [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts) |
 | computer_circuitboards.dm | typetree only | 83 | - |
-| machine_circuitboards.dm | typetree only | 115 | - |
+| machine_circuitboards.dm | ported | 115 | [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts) |
 
 ## code/game/objects/items/devices
 

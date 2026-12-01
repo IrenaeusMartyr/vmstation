@@ -39,6 +39,8 @@ export class Machinery extends Obj {
   occupant: Mob | null = null;
   /** circuit board this was built from */
   circuit: string | null = null;
+  /** what the board was set to (circuitboard settings), kept so deconstructing gives the same board back */
+  circuitState: unknown = null;
   speedProcess = false;
 
   override initialize() {

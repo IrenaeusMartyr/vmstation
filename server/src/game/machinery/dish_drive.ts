@@ -39,9 +39,10 @@ export class DishDrive extends Machinery {
       this.idlePowerUsage = Math.max(0, this.idlePowerUsage - total);
       this.activePowerUsage = Math.max(0, this.activePowerUsage - total);
     }
-    if (this.circuit) {
-      this.suctionEnabled = initial(this.circuit, "suction") !== false && initial(this.circuit, "suction") !== 0;
-      this.transmitEnabled = initial(this.circuit, "transmit") !== false && initial(this.circuit, "transmit") !== 0;
+    const board = this.circuitState as { suction?: boolean; transmit?: boolean } | null;
+    if (board) {
+      this.suctionEnabled = board.suction !== false;
+      this.transmitEnabled = board.transmit !== false;
     }
   }
   override examine(user: Mob) {
