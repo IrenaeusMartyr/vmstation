@@ -7,7 +7,7 @@ import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { registerType } from "../engine/registry";
-import { typeExists } from "../engine/typetree";
+import { typeExists, patchType } from "../engine/typetree";
 import type { Player } from "../net/player";
 import { MobSpawn } from "./mob_spawn";
 import { Human } from "./mobs/human";
@@ -241,6 +241,10 @@ export class HotelStaffSpawn extends MobSpawn {
     return "/obj/structure/fluff/empty_sleeper/syndicate";
   }
 }
+
+// vmstation issue #48: hotel staff get the IDs for their own hotel's doors
+patchType("/datum/outfit/hotelstaff", { id: { $type: "/obj/item/card/id/away/hotel" } });
+patchType("/datum/outfit/hotelstaff/security", { id: { $type: "/obj/item/card/id/away/hotel/securty" } });
 
 // ---- the ancient station's crew ----
 export class OldCrewSpawn extends MobSpawn {

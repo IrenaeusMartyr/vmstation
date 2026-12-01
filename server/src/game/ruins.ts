@@ -30,31 +30,59 @@ function ruinsIn(dir: string, skip: string[] = []): Ruin[] {
 type Box = { x: number; y: number; w: number; h: number };
 const overlaps = (a: Box, b: Box, pad = 4) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
 
-/** Space ruins for a fresh empty space level. Returns [file, x, y] for loadSpaceLevel */
-export function pickSpaceRuins(width: number, height: number, fixed: [string, number, number][], budget = 8): [string, number, number][] {
+/** Space ruins for a fresh empty space level: seedRuins() on SPACE_BUDGET with the ruin datums' costs, always-place
+ * ruins first. Returns [file, x, y] for loadSpaceLevel. `fixed` ruins (the DJ station) are always there */
+export function pickSpaceRuins(width: number, height: number, fixed: [string, number, number][], budget = settings.game.spaceBudget): [string, number, number][] {
   const taken: Box[] = fixed.map(([f, x, y]) => {
     const r = ruinsIn("RandomRuins/SpaceRuins").find((r) => r.file === f);
     return { x, y, w: r?.w ?? 20, h: r?.h ?? 20 };
   });
   const out: [string, number, number][] = [...fixed];
-  const pool = shuffle(ruinsIn("RandomRuins/SpaceRuins", fixed.map(([f]) => path.basename(f))).filter((r) => r.w <= 70 && r.h <= 70));
-  for (const r of pool) {
-    if (out.length - fixed.length >= budget) break;
-    for (let tries = 0; tries < 30; tries++) {
-      const box = { x: 8 + Math.floor(Math.random() * (width - r.w - 16)), y: 8 + Math.floor(Math.random() * (height - r.h - 16)), w: r.w, h: r.h };
-      if (taken.some((t) => overlaps(t, box))) continue;
+  const templates = ruinTemplates("/datum/map_template/ruin/space", "RandomRuins/SpaceRuins").filter((r) => !fixed.some(([f]) => f === r.file));
+  const forced = templates.filter((r) => r.alwaysPlace && r.cost <= budget);
+  let available = new Map(templates.filter((r) => !r.unpickable && r.cost <= budget).map((r) => [r, r.placementWeight] as const));
+  const edge = 7 + 15;
+  const place = (r: RuinTemplate) => {
+    for (let tries = 0; tries < PLACEMENT_TRIES; tries++) {
+      if (width - 2 * edge - r.w < 0 || height - 2 * edge - r.h < 0) return false;
+      const box = { x: edge + Math.floor(Math.random() * (width - 2 * edge - r.w)), y: edge + Math.floor(Math.random() * (height - 2 * edge - r.h)), w: r.w, h: r.h };
+      if (taken.some((t) => overlaps(t, box, 0))) continue;
       taken.push(box);
       out.push([r.file, box.x, box.y]);
-      break;
+      return true;
     }
+    return false;
+  };
+  while (budget > 0 && (available.size || forced.length)) {
+    let r: RuinTemplate;
+    if (forced.length) r = forced.shift()!;
+    else {
+      const total = [...available.values()].reduce((a, b) => a + b, 0);
+      let roll = Math.random() * total;
+      r = [...available.keys()][0];
+      for (const [k, w] of available) if ((roll -= w) <= 0) {
+        r = k;
+        break;
+      }
+    }
+    if (!place(r)) {
+      for (const k of [...available.keys()]) if (k.id === r.id) available.delete(k);
+      continue;
+    }
+    budget -= r.cost;
+    if (!r.allowDuplicates) for (const k of [...available.keys()]) if (k.id === r.id) available.delete(k);
+    for (const bad of r.neverSpawnWith) for (const k of [...available.keys()]) if (k.path === bad || k.path.startsWith(`${bad}/`)) available.delete(k);
+    available = new Map([...available].filter(([k]) => k.cost <= budget));
   }
+  log(LogCategory.Game, `space ruins: ${out.length - fixed.length} placed, ${budget} budget left`);
   return out;
 }
+
+const PLACEMENT_TRIES = 100;
 
 // ---- seedRuins() (modules/mapping/ruins.dm), for lavaland ----
 const TRANSITIONEDGE = 7;
 const SPACERUIN_MAP_EDGE_PAD = 15;
-const PLACEMENT_TRIES = 100;
 
 /** /datum/map_template/ruin */
 export interface RuinTemplate {

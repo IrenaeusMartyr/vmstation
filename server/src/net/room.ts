@@ -20,6 +20,10 @@ export class StationRoom extends Room {
 
   override onCreate() {
     this.autoDispose = false;
+    // A client that reserved a seat while the server was busy (the heavy first ticks after a boot, when everyone
+    // is reconnecting at once) still gets in. Colyseus's 15 seconds was too short for that and threw
+    // "seat reservation expired"
+    this.setSeatReservationTime(60);
     this.onMessage("*", (client, type, payload) => {
       const p = (client as Client & { player?: Player }).player;
       if (!p) return;

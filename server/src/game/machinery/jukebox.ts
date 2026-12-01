@@ -4,6 +4,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
+import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
 import type { Player } from "../../net/player";
@@ -127,10 +128,21 @@ registerUI("jukebox", (p, action, params) => {
   else box.play(Number(params.song), u);
 });
 
-/** Stick the lost radio in the DJ station once deep space exists */
+/** Stick the lost radio in the DJ station's lounge, by the DJ's tables, once deep space exists */
 export function placeLostRadio() {
   const area = world.areas.get("/area/ruin/space/djstation");
-  const spot = area?.turfs.find((t) => !t.density && t.isType("/turf/open/floor") && !t.contents.some((c) => c.density));
+  if (!area) return;
+  const isDoor = (t: Turf | null) => !!t?.contents.some((c) => c.isType("/obj/machinery/door"));
+  // Free floor that doesn't block a doorway
+  const free = (t: Turf) => !t.density && t.isType("/turf/open/floor") && !t.contents.some((c) => c.density) && ![[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => isDoor(world.turfAt(t.x + dx, t.y + dy, t.z)));
+  // The lounge is the room with the tables; the spot is the free floor just north of them, against the wall
+  const tables = area.turfs.filter((t) => t.contents.some((c) => c.isType("/obj/structure/table")) && area.turfs.filter((n) => Math.abs(n.x - t.x) <= 1 && Math.abs(n.y - t.y) <= 1 && n.contents.some((c) => c.isType("/obj/structure/table"))).length >= 3);
+  const near = tables.length ? tables : area.turfs;
+  const cx = near.reduce((a, t) => a + t.x, 0) / near.length;
+  const top = Math.max(...near.map((t) => t.y));
+  const spot = area.turfs
+    .filter((t) => free(t) && t.y > top && t.y <= top + 2)
+    .sort((a, b) => a.y - b.y || Math.abs(a.x - cx) - Math.abs(b.x - cx))[0] ?? area.turfs.find(free);
   if (spot) world.spawn("/obj/machinery/jukebox/lost_radio", spot);
 }
 
