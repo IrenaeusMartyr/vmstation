@@ -15,7 +15,6 @@ import { nodesOf } from "./pipenet";
 import { world } from "../../engine/world";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Effect } from "../effects/effects";
-import { Firedoor } from "../machinery/doors";
 import { Living } from "../mobs/living";
 import { GasMixture, standardAir, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, TCMB, MOLES_CELLSTANDARD, HAZARD_LOW_PRESSURE, GAS_PATHS, GASES } from "./gas";
 import { SSair, airOf } from "./air";
@@ -553,47 +552,6 @@ export class AtmosMachinery extends Machinery {
 }
 
 // ---- alarms (the air alarm is in atmos/airalarm.ts) ----
-export class FireAlarm extends Machinery {
-  override type = "/obj/machinery/firealarm";
-  detecting = true;
-  override updateIconState() {
-    const area = this.getTurf()?.area;
-    this.iconState = this.stat & NOPOWER ? "firep" : area?.fireAlarm ? "fire1" : "fire0";
-    this.lightRange = area?.fireAlarm && !(this.stat & NOPOWER) ? 3 : 0;
-  }
-  override initialize() {
-    super.initialize();
-    this.updateIcon();
-  }
-  override powerChange() {
-    super.powerChange();
-    this.updateIcon();
-  }
-  override attackHand(user: Mob) {
-    const area = this.getTurf()?.area;
-    if (!area || this.stat & NOPOWER) return false;
-    this.setAlarm(!area.fireAlarm, user);
-    return true;
-  }
-  setAlarm(on: boolean, user: Mob | null) {
-    const area = this.getTurf()?.area;
-    if (!area) return;
-    area.fireAlarm = on;
-    log(LogCategory.Game, `${user?.ckey ?? "auto"} ${on ? "triggered" : "reset"} fire alarm in ${area.name}`);
-    for (const t of area.turfs) for (const c of t.contents) {
-      if (c instanceof Firedoor && on) c.emergencyClose();
-      if (c instanceof FireAlarm) c.updateIcon();
-    }
-    if (on) this.playSound("sound/machines/alarm.ogg", 30, false);
-  }
-  override fireAct(temp: number) {
-    if (this.detecting && temp > T0C + 200) {
-      const area = this.getTurf()?.area;
-      if (area && !area.fireAlarm) this.setAlarm(true, null);
-    }
-  }
-}
-
 /** The fire. a little effect that sits on hot tiles */
 export class Hotspot extends Effect {
   override type = "/obj/effect/hotspot";
@@ -623,7 +581,6 @@ registerType("/obj/machinery/portable_atmospherics/canister", Canister);
 registerType("/obj/machinery/atmospherics", AtmosMachinery);
 registerType("/obj/machinery/atmospherics/components/unary/vent_pump", VentPump);
 registerType("/obj/machinery/atmospherics/components/unary/vent_scrubber", Scrubber);
-registerType("/obj/machinery/firealarm", FireAlarm);
 registerType("/obj/effect/hotspot", Hotspot);
 void SSobj;
 void prob;

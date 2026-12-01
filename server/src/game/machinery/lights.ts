@@ -22,6 +22,7 @@ export class Light extends Machinery {
   brightness = 8;
   bulbPower = 1;
   bulbColour = "#FFFFFF";
+  bulbEmergencyColour = "#FF3232";
   status = LIGHT_OK;
   fitting = "tube";
   lightType = "/obj/item/light/tube";
@@ -52,13 +53,14 @@ export class Light extends Machinery {
     }
     this.lightRange = this.on ? this.brightness : 0;
     this.lightPower = this.bulbPower;
-    this.lightColor = this.bulbColour;
+    // A fire alarm in the area turns the lights emergency red
+    this.lightColor = area?.fireAlarm ? this.bulbEmergencyColour : this.bulbColour;
     this.updateIcon();
   }
 
   override updateIconState() {
     const suffix = ["", "-empty", "-broken", "-burned"][this.status];
-    this.iconState = `${this.baseState}${suffix}`;
+    this.iconState = this.status === LIGHT_OK && this.getTurf()?.area?.fireAlarm ? `${this.baseState}_emergency` : `${this.baseState}${suffix}`;
   }
 
   override process() {
@@ -181,3 +183,8 @@ export class LightSwitch extends Machinery {
 
 registerType("/obj/machinery/light", Light);
 registerType("/obj/machinery/light_switch", LightSwitch);
+
+// set_fire_alarm_effect: every light in the area updates
+world.events.on("areaFireChanged", (area: { turfs: { contents: unknown[] }[] }) => {
+  for (const t of area.turfs) for (const c of t.contents) if (c instanceof Light) c.updateLight();
+});

@@ -19,6 +19,7 @@ import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { airUpdate, airOf } from "../atmos/air";
 import { Intent } from "../../engine/mob";
+import { Structure, PASSGLASS } from "../objects/structures";
 
 export class Door extends Machinery {
   override type = "/obj/machinery/door";
@@ -571,7 +572,18 @@ export class Airlock extends Door implements UIHost {
   }
 }
 
-/** firelocks. close when there's a fire or pressure alarm. Crowbar to open */
+/** firelock_frame construction steps */
+export const CONSTRUCTION_COMPLETE = 0;
+export const CONSTRUCTION_PANEL_OPEN = 1;
+export const CONSTRUCTION_WIRES_EXPOSED = 2;
+export const CONSTRUCTION_GUTTED = 3;
+export const CONSTRUCTION_NOCIRCUIT = 4;
+export const FIREDOOR_OPEN = 1;
+export const FIREDOOR_CLOSED = 2;
+
+type FireArea = import("../../engine/area").Area & { firedoors?: Set<Firedoor>; fireAlarm: boolean };
+
+/** firedoor.dm: firelocks. Their area's fire alarm shuts them; crowbars pry them, welders seal them */
 export class Firedoor extends Door {
   override type = "/obj/machinery/door/firedoor";
   override density = false;
@@ -580,51 +592,343 @@ export class Firedoor extends Door {
   override closingLayer = 3.11;
   override safe = false;
   override autoclose = false;
+  override glass = true;
+  override heatProof = true;
+  override subDoor = true;
+  /** What to do once the current open/close finishes (or power comes back) */
+  nextstate: number | null = null;
   boltslocked = true;
+  /** Our area and the open areas next to us: their fire alarms move us */
+  affectingAreas = new Set<FireArea>();
+  assemblytype = "/obj/structure/firelock_frame";
 
   override initialize() {
     super.initialize();
+    this.calculateAffectingAreas();
+    // Mapped neighbours may not be loaded yet
+    this.addTimer(() => this.calculateAffectingAreas(), 0);
+  }
+
+  calculateAffectingAreas() {
+    this.removeFromAreas();
+    const t = this.getTurf();
+    if (!t) return;
+    // get_adjacent_open_areas(src) | get_area(src)
+    for (const d of [1, 2, 4, 8]) {
+      const n = t.getStep(d);
+      if (n && !n.density && n.area) this.affectingAreas.add(n.area as FireArea);
+    }
+    if (t.area) this.affectingAreas.add(t.area as FireArea);
+    for (const a of this.affectingAreas) (a.firedoors ??= new Set()).add(this);
+  }
+  removeFromAreas() {
+    for (const a of this.affectingAreas) a.firedoors?.delete(this);
+    this.affectingAreas.clear();
+  }
+  override destroy() {
+    this.removeFromAreas();
+    super.destroy();
+  }
+
+  override examine(user: Mob) {
+    const l = Machinery.prototype.examine.call(this, user);
+    if (!this.density) l.push("<span class='notice'>It is open, but could be <b>pried</b> closed.</span>");
+    else if (!this.welded) l.push("<span class='notice'>It is closed, but could be <i>pried</i> open. Deconstruction would require it to be <b>welded</b> shut.</span>");
+    else if (this.boltslocked) l.push("<span class='notice'>It is <i>welded</i> shut. The floor bolts have been locked by <b>screws</b>.</span>");
+    else l.push("<span class='notice'>The bolt locks have been <i>unscrewed</i>, but the bolts themselves are still <b>wrenched</b> to the floor.</span>");
+    return l;
   }
 
   override updateIconState() {
     this.iconState = this.density ? "door_closed" : "door_open";
   }
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.welded && !this.operating) o.push({ icon: this.icon, state: this.density ? "welded" : "welded_open", layer: 0.1 });
+    return o;
+  }
 
   override onOpening() {
-    this.playSound("sound/machines/airlock.ogg", 30, true);
     this.iconState = "door_opening";
   }
   override onClosing() {
     this.iconState = "door_closing";
   }
 
+  /** Bumped: firelocks never open for people walking into them */
   override bumpedBy() {}
+
+  override powerChange() {
+    super.powerChange();
+    if (!(this.stat & NOPOWER)) this.latetoggle();
+  }
 
   override attackHand(user: Mob) {
     if (this.operating || !this.density) return false;
     user.changeNextMove(8);
-    user.visibleMessage(`${escapeHtml(user.name)} bangs on ${escapeHtml(this.name)}.`);
+    user.visibleMessage(`${escapeHtml(user.name)} bangs on ${escapeHtml(this.name)}.`, `You bang on ${escapeHtml(this.name)}.`);
     this.playSound("sound/effects/glassknock.ogg", 10, false);
     return true;
   }
 
-  async crowbarAct(user: Mob, tool: Item) {
-    if (this.welded || this.operating) return true;
-    if (this.density) this.open(true);
-    else this.close(true);
+  override attackAI(user: Mob) {
+    if (this.welded || this.operating || this.stat & NOPOWER) return true;
+    if (this.density) this.open();
+    else this.close();
     return true;
   }
 
+  /** Aliens force them open */
+  attackAlien(user: Mob) {
+    if (this.welded) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} refuses to budge!</span>`);
+      return true;
+    }
+    this.open();
+    return true;
+  }
+
+  crowbarAct(user: Mob, tool: Item) {
+    if (this.welded || this.operating) return true;
+    if (this.density) this.open();
+    else this.close();
+    return true;
+  }
+
+  async welderAct(user: Mob, tool: Item) {
+    if (this.operating) return true;
+    if (!(tool as Item & { isOn?: () => boolean }).isOn?.()) return false;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts ${this.welded ? "unwelding" : "welding"} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You start welding ${escapeHtml(this.name)}.</span>`);
+    if (!(await tool.useTool(this, user, 40, 50))) return true;
+    this.welded = !this.welded;
+    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You ${this.welded ? "weld" : "unweld"} ${escapeHtml(this.name)}.</span>`);
+    log(LogCategory.Game, `${user.ckey} ${this.welded ? "welded" : "unwelded"} firelock at ${this.x},${this.y}`);
+    this.updateIcon();
+    return true;
+  }
+
+  override screwdriverAct(user: Mob, tool: Item) {
+    if (this.operating || !this.welded) return false;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.boltslocked ? "unlocks" : "locks"} ${escapeHtml(this.name)}'s bolts.</span>`, `<span class='notice'>You ${this.boltslocked ? "unlock" : "lock"} ${escapeHtml(this.name)}'s floor bolts.</span>`);
+    tool.playSound("sound/items/screwdriver.ogg", 50, true);
+    this.boltslocked = !this.boltslocked;
+    return true;
+  }
+
+  async wrenchAct(user: Mob, tool: Item) {
+    if (this.operating || !this.welded) return false;
+    if (this.boltslocked) {
+      user.toChat("<span class='notice'>There are screws locking the bolts in place!</span>");
+      return true;
+    }
+    tool.playSound("sound/items/ratchet.ogg", 50, true);
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts undoing ${escapeHtml(this.name)}'s bolts...</span>`, `<span class='notice'>You start unfastening ${escapeHtml(this.name)}'s floor bolts...</span>`);
+    if (!(await tool.useTool(this, user, 50)) || this.destroyed) return true;
+    this.playSound("sound/items/deconstruct.ogg", 50, true);
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} unfastens ${escapeHtml(this.name)}'s bolts.</span>`, `<span class='notice'>You undo ${escapeHtml(this.name)}'s floor bolts.</span>`);
+    this.deconstruct(true);
+    return true;
+  }
+
+  override deconstruct(disassembled = true) {
+    const t = this.getTurf();
+    if (t) {
+      const f = world.spawn<FirelockFrame>(this.assemblytype, t);
+      f.constructionStep = disassembled ? CONSTRUCTION_PANEL_OPEN : CONSTRUCTION_WIRES_EXPOSED;
+      if (!disassembled) f.objIntegrity = f.maxIntegrity * 0.5;
+      f.updateIcon();
+    }
+    this.qdel();
+  }
+
   override open(forced = false) {
-    return super.open(true);
+    const r = super.open(true);
+    this.addTimer(() => this.latetoggle(), 5 * this.normalspeed + 1);
+    return r;
+  }
+  override close(forced = false) {
+    const r = super.close(true);
+    this.addTimer(() => this.latetoggle(), 5 * this.normalspeed + 1);
+    return r;
   }
 
-  /** The fire alarm says close */
+  latetoggle() {
+    if (this.operating || this.stat & NOPOWER || !this.nextstate) return;
+    const next = this.nextstate;
+    this.nextstate = null;
+    if (next === FIREDOOR_OPEN) this.open();
+    else this.close();
+  }
+
+  /** Old name, kept for callers: the area wants us shut */
   emergencyClose() {
-    if (!this.density) this.close(true);
+    if (!this.density) this.close();
+  }
+}
+
+/** Edge firelocks: they block one side of the tile, like windoors */
+export class BorderFiredoor extends Firedoor {
+  override type = "/obj/machinery/door/firedoor/border_only";
+  override flagsBorder = true;
+  override canPass(mover: Movable, target: Turf, from: Turf | null) {
+    if (mover.passFlags & PASSGLASS) return true;
+    const here = this.getTurf();
+    if (!here || !from) return true;
+    // CanPass gets the turf the mover is leaving from here; the border faces dir
+    if (dirTo(here.x, here.y, from.x, from.y) === this.dir) return !this.density;
+    return true;
+  }
+  override checkExit(mover: Movable, target: Turf) {
+    if (mover.passFlags & PASSGLASS) return true;
+    const here = this.getTurf();
+    if (!here) return true;
+    if (dirTo(here.x, here.y, target.x, target.y) === this.dir) return !this.density;
+    return true;
+  }
+}
+
+/** The firelock frame, built up into a firelock (or a heavy one with plasteel) */
+export class FirelockFrame extends Structure {
+  override type = "/obj/structure/firelock_frame";
+  constructionStep = CONSTRUCTION_NOCIRCUIT;
+  reinforced = false;
+
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/structure/firelock_frame/heavy")) this.reinforced = true;
+    this.updateIcon();
+  }
+  override updateIconState() {
+    this.iconState = `frame${this.constructionStep}`;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    switch (this.constructionStep) {
+      case CONSTRUCTION_PANEL_OPEN:
+        l.push("<span class='notice'>It is <i>unbolted</i> from the floor. A small <b>loosely connected</b> metal plate is covering the wires.</span>");
+        if (!this.reinforced) l.push("<span class='notice'>It could be reinforced with plasteel.</span>");
+        break;
+      case CONSTRUCTION_WIRES_EXPOSED:
+        l.push("<span class='notice'>The maintenance plate has been <i>pried away</i>, and <b>wires</b> are trailing.</span>");
+        break;
+      case CONSTRUCTION_GUTTED:
+        l.push("<span class='notice'>The maintenance panel is missing <i>wires</i> and the circuit board is <b>loosely connected</b>.</span>");
+        break;
+      case CONSTRUCTION_NOCIRCUIT:
+        l.push("<span class='notice'>There are no <i>firelock electronics</i> in the frame. The frame could be <b>cut</b> apart.</span>");
+        break;
+    }
+    return l;
   }
 
-  // No closing on their own: like the original, firelocks only shut when their area's fire or air alarm goes off
+  override async attackBy(c: Item, user: Mob) {
+    const me = escapeHtml(this.name), who = escapeHtml(user.name);
+    const step = this.constructionStep;
+    const stack = c as Item & { amount: number; use(n: number): boolean };
+    switch (step) {
+      case CONSTRUCTION_PANEL_OPEN:
+        if (c.isTool("crowbar")) {
+          user.visibleMessage(`<span class='notice'>${who} starts prying something out from ${me}...</span>`, "<span class='notice'>You begin prying out the wire cover...</span>");
+          if (!(await c.useTool(this, user, 50)) || this.constructionStep !== step) return true;
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          user.visibleMessage(`<span class='notice'>${who} pries out a metal plate from ${me}, exposing the wires.</span>`, `<span class='notice'>You remove the cover plate from ${me}, exposing the wires.</span>`);
+          this.constructionStep = CONSTRUCTION_WIRES_EXPOSED;
+          this.updateIcon();
+          return true;
+        }
+        if (c.isTool("wrench")) {
+          const hasLock = () => !!this.getTurf()?.contents.some((x) => x instanceof Firedoor);
+          if (hasLock()) return user.toChat("<span class='warning'>There's already a firelock there.</span>"), true;
+          user.visibleMessage(`<span class='notice'>${who} starts bolting down ${me}...</span>`, `<span class='notice'>You begin bolting ${me}...</span>`);
+          if (!(await c.useTool(this, user, 30)) || hasLock() || this.destroyed) return true;
+          user.visibleMessage(`<span class='notice'>${who} finishes the firelock.</span>`, "<span class='notice'>You finish the firelock.</span>");
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          world.spawn(this.reinforced ? "/obj/machinery/door/firedoor/heavy" : "/obj/machinery/door/firedoor", this.getTurf()!);
+          this.qdel();
+          return true;
+        }
+        if (c.isType("/obj/item/stack/sheet/plasteel")) {
+          if (this.reinforced) return user.toChat(`<span class='warning'>${me} is already reinforced.</span>`), true;
+          if (stack.amount < 2) return user.toChat(`<span class='warning'>You need more plasteel to reinforce ${me}.</span>`), true;
+          user.visibleMessage(`<span class='notice'>${who} begins reinforcing ${me}...</span>`, `<span class='notice'>You begin reinforcing ${me}...</span>`);
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          if (!(await user.doAfter(60, this)) || this.constructionStep !== step || this.reinforced || stack.amount < 2) return true;
+          user.visibleMessage(`<span class='notice'>${who} reinforces ${me}.</span>`, `<span class='notice'>You reinforce ${me}.</span>`);
+          stack.use(2);
+          this.reinforced = true;
+          return true;
+        }
+        break;
+      case CONSTRUCTION_WIRES_EXPOSED:
+        if (c.isTool("wirecutter")) {
+          user.visibleMessage(`<span class='notice'>${who} starts cutting the wires from ${me}...</span>`, `<span class='notice'>You begin removing ${me}'s wires...</span>`);
+          if (!(await c.useTool(this, user, 60)) || this.constructionStep !== step) return true;
+          user.visibleMessage(`<span class='notice'>${who} removes the wires from ${me}.</span>`, `<span class='notice'>You remove the wiring from ${me}, exposing the circuit board.</span>`);
+          world.spawn("/obj/item/stack/cable_coil", this.getTurf()!, { amount: 5 });
+          this.constructionStep = CONSTRUCTION_GUTTED;
+          this.updateIcon();
+          return true;
+        }
+        if (c.isTool("crowbar")) {
+          user.visibleMessage(`<span class='notice'>${who} starts prying a metal plate into ${me}...</span>`, `<span class='notice'>You begin prying the cover plate back onto ${me}...</span>`);
+          if (!(await c.useTool(this, user, 80)) || this.constructionStep !== step) return true;
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          user.visibleMessage(`<span class='notice'>${who} pries the metal plate into ${me}.</span>`, `<span class='notice'>You pry ${me}'s cover plate into place, hiding the wires.</span>`);
+          this.constructionStep = CONSTRUCTION_PANEL_OPEN;
+          this.updateIcon();
+          return true;
+        }
+        break;
+      case CONSTRUCTION_GUTTED:
+        if (c.isTool("crowbar")) {
+          user.visibleMessage(`<span class='notice'>${who} begins removing the circuit board from ${me}...</span>`, `<span class='notice'>You begin prying out the circuit board from ${me}...</span>`);
+          if (!(await c.useTool(this, user, 50)) || this.constructionStep !== step) return true;
+          user.visibleMessage(`<span class='notice'>${who} removes ${me}'s circuit board.</span>`, `<span class='notice'>You remove the circuit board from ${me}.</span>`);
+          world.spawn("/obj/item/electronics/firelock", this.getTurf()!);
+          this.constructionStep = CONSTRUCTION_NOCIRCUIT;
+          this.updateIcon();
+          return true;
+        }
+        if (c.isType("/obj/item/stack/cable_coil")) {
+          if (stack.amount < 5) return user.toChat(`<span class='warning'>You need more wires to add wiring to ${me}.</span>`), true;
+          user.visibleMessage(`<span class='notice'>${who} begins wiring ${me}...</span>`, `<span class='notice'>You begin adding wires to ${me}...</span>`);
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          if (!(await user.doAfter(60, this)) || this.constructionStep !== step || stack.amount < 5) return true;
+          user.visibleMessage(`<span class='notice'>${who} adds wires to ${me}.</span>`, `<span class='notice'>You wire ${me}.</span>`);
+          stack.use(5);
+          this.constructionStep = CONSTRUCTION_WIRES_EXPOSED;
+          this.updateIcon();
+          return true;
+        }
+        break;
+      case CONSTRUCTION_NOCIRCUIT:
+        if (c.isTool("welder")) {
+          if (!(c as Item & { isOn?: () => boolean }).isOn?.()) return false;
+          user.visibleMessage(`<span class='notice'>${who} begins cutting apart ${me}'s frame...</span>`, `<span class='notice'>You begin slicing ${me} apart...</span>`);
+          if (!(await c.useTool(this, user, 40, 50)) || this.constructionStep !== step) return true;
+          user.visibleMessage(`<span class='notice'>${who} cuts apart ${me}!</span>`, `<span class='notice'>You cut ${me} into metal.</span>`);
+          const t = this.getTurf()!;
+          world.spawn("/obj/item/stack/sheet/metal", t, { amount: 3 });
+          if (this.reinforced) world.spawn("/obj/item/stack/sheet/plasteel", t, { amount: 2 });
+          this.qdel();
+          return true;
+        }
+        if (c.isType("/obj/item/electronics/firelock")) {
+          user.visibleMessage(`<span class='notice'>${who} starts adding ${escapeHtml(c.name)} to ${me}...</span>`, `<span class='notice'>You begin adding a circuit board to ${me}...</span>`);
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          if (!(await user.doAfter(40, this)) || this.constructionStep !== step) return true;
+          user.unequip(c, true);
+          c.qdel();
+          user.visibleMessage(`<span class='notice'>${who} adds a circuit to ${me}.</span>`, `<span class='notice'>You insert and secure ${escapeHtml(c.name)}.</span>`);
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          this.constructionStep = CONSTRUCTION_GUTTED;
+          this.updateIcon();
+          return true;
+        }
+        break;
+    }
+    return super.attackBy(c, user);
+  }
 }
 
 /** Windoors: directional glass doors, the bane of every assistant */
@@ -698,5 +1002,7 @@ export class PodDoor extends Door {
 registerType("/obj/machinery/door", Door);
 registerType("/obj/machinery/door/airlock", Airlock);
 registerType("/obj/machinery/door/firedoor", Firedoor);
+registerType("/obj/machinery/door/firedoor/border_only", BorderFiredoor);
+registerType("/obj/structure/firelock_frame", FirelockFrame);
 registerType("/obj/machinery/door/window", Windoor);
 registerType("/obj/machinery/door/poddoor", PodDoor);

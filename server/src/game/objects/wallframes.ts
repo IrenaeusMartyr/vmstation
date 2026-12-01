@@ -30,8 +30,6 @@ const weld: Need = { label: "a lit welder", match: (i) => i.isTool("welder") && 
 /** frame result -> [what it finally becomes, build steps]. Anything not here gets built straight away */
 const BUILDS: Record<string, [string, Need[]]> = {
   "/obj/machinery/power/apc": ["/obj/machinery/power/apc", [electronics("/obj/item/electronics/apc", "power control board"), cable(10), screw]],
-  "/obj/machinery/airalarm": ["/obj/machinery/airalarm", [electronics("/obj/item/electronics/airalarm", "air alarm electronics"), cable(5), screw]],
-  "/obj/machinery/firealarm": ["/obj/machinery/firealarm", [electronics("/obj/item/electronics/firealarm", "fire alarm electronics"), cable(5), screw]],
   "/obj/structure/camera_assembly": ["/obj/machinery/camera", [weld, cable(2), screw]],
   "/obj/structure/light_construct": ["/obj/machinery/light", [cable(1), screw]],
   "/obj/structure/light_construct/small": ["/obj/machinery/light/small", [cable(1), screw]],
@@ -153,10 +151,13 @@ export class Wallframe extends Item {
       w.iconState = String(initial(res, "iconState") ?? w.iconState);
       made = w;
     } else made = world.spawn(res, here, { dir: ndir });
+    // Air and fire alarms come up as an empty casing (Initialize(mapload, dir, building)) and build themselves
+    if ("buildstage" in made) Object.assign(made, { buildstage: 0, panelOpen: true });
     made.dir = ndir;
     made.pixelX = px;
     made.pixelY = py;
     (made as Atom & { mountedOn?: number }).mountedOn = toWall;
+    made.updateIcon();
     this.afterAttach(made);
     user.toChat(`<span class='notice'>You attach ${escapeHtml(this.name)} to the wall.</span>`);
     this.playSound("sound/machines/click.ogg", 75, true);

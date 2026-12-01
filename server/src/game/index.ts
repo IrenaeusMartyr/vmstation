@@ -40,6 +40,7 @@ import "./atmos/air";
 import "./atmos/breathing";
 import "./atmos/machines";
 import "./atmos/airalarm";
+import "./atmos/firealarm";
 import "./atmos/incinerator";
 import "./atmos/pipes";
 import { buildPipenets } from "./atmos/pipenet";

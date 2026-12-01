@@ -202,6 +202,8 @@ export class Atom extends Datum {
   }
   /** Fire touching you */
   fireAct(temp: number, volume: number): void {}
+  /** temperature_expose: a gas reaction on your tile got hot enough to burn */
+  temperatureExpose(air: unknown, temperature: number, volume: number): void {}
   /** EMP pulse. severity 1 = heavy, 2 = light */
   empAct(severity: number): void {}
   /** Acid */

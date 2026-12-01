@@ -20,14 +20,16 @@ test("wall frames", async () => {
   const give = (p: string, extra?: any) => { h.dropItem(h.getActiveHeld()); const i = world.spawn<any>(p, floor, extra); h.putInHand(i, h.activeHand); return i; };
   const frame = give("/obj/item/wallframe/airalarm");
   frame.afterAttack(wall, h, true);
-  const build = floor.contents.find((c: any) => c instanceof WallBuild) as any;
-  assert.ok(build, "frame mounted");
+  // Alarms go up as an empty casing that builds itself
+  const build = floor.contents.find((c: any) => c.isType("/obj/machinery/airalarm")) as any;
+  assert.ok(build && build.buildstage === 0 && build.panelOpen, "empty casing mounted");
   assert.equal(build.pixelY, 26, "on the north wall");
   await build.attackBy(give("/obj/item/electronics/airalarm"), h);
   const coil = give("/obj/item/stack/cable_coil"); coil.amount = 30;
   await build.attackBy(coil, h);
   await build.attackBy(give("/obj/item/screwdriver"), h);
-  assert.ok(floor.contents.some((c: any) => c.isType("/obj/machinery/airalarm")), "air alarm built");
+  assert.ok(build.buildstage === 2 && !build.panelOpen, "air alarm built");
+  void WallBuild;
   // Mapped light frames work too
   const lc = world.spawn<any>("/obj/structure/light_construct", floor);
   await lc.attackBy(coil, h);

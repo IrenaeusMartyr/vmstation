@@ -166,6 +166,8 @@ class AirSubsystem extends Subsystem {
       if (t.air.react()) {
         moved += 1;
         this.hotspots.add(t);
+        // reactions.dm: let the floor know a fire is happening
+        if (t.air.temperature > FIRE_MINIMUM_TEMPERATURE_TO_EXIST) for (const c of [...t.contents]) if (!c.destroyed) c.temperatureExpose(t.air, t.air.temperature, 2500);
       }
       this.updateGasOverlay(t);
       if (moved < MINIMUM_MOLES_DELTA_TO_MOVE && maxDp < 1) this.active.delete(t);

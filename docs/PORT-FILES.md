@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 902 ported, 1491 typetree only, 535 not ported, 2928 files.
+Totals: 904 ported, 1490 typetree only, 534 not ported, 2928 files.
 
 ## code
 
@@ -87,7 +87,7 @@ Totals: 902 ported, 1491 typetree only, 535 not ported, 2928 files.
 | qdel.dm | not ported | 0 | - |
 | radiation.dm | not ported | 0 | - |
 | radio.dm | not ported | 0 | - |
-| reactions.dm | not ported | 0 | - |
+| reactions.dm | ported | 0 | [src/game/atmos/air.ts](../server/src/game/atmos/air.ts) |
 | reagents.dm | not ported | 0 | - |
 | reagents_specific_heat.dm | not ported | 0 | - |
 | research.dm | not ported | 0 | - |
@@ -781,7 +781,7 @@ Totals: 902 ported, 1491 typetree only, 535 not ported, 2928 files.
 |---|---|---|---|
 | Space_Station_13_areas.dm | typetree only | 239 | - |
 | ai_monitored.dm | typetree only | 1 | - |
-| areas.dm | typetree only | 1 | - |
+| areas.dm | ported | 1 | [src/game/atmos/firealarm.ts](../server/src/game/atmos/firealarm.ts) |
 
 ## code/game/area/areas
 
@@ -937,7 +937,7 @@ Totals: 902 ported, 1491 typetree only, 535 not ported, 2928 files.
 | droneDispenser.dm | typetree only | 7 | - |
 | exp_cloner.dm | typetree only | 2 | - |
 | fat_sucker.dm | typetree only | 1 | - |
-| firealarm.dm | ported | 5 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
+| firealarm.dm | ported | 5 | [src/game/atmos/firealarm.ts](../server/src/game/atmos/firealarm.ts) |
 | flasher.dm | ported | 3 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | gulag_item_reclaimer.dm | ported | 1 | [src/game/machinery/gulag.ts](../server/src/game/machinery/gulag.ts) |
 | gulag_teleporter.dm | ported | 3 | [src/game/machinery/gulag.ts](../server/src/game/machinery/gulag.ts) |
