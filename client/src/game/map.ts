@@ -735,6 +735,21 @@ export class MapScene extends Phaser.Scene {
         this.tweens.add({ targets: t.container, angle: (t.snap.turn ?? 0) + 360, duration: f.duration ?? 400, onComplete: () => t.container.setAngle(t.snap.turn ?? 0) });
         return;
       }
+      if (f.icon && f.x !== undefined && f.y !== undefined && f.fall !== undefined) {
+        // A drop pod coming in at an angle from 400 pixels out (supplypod.dm DPfall)
+        const c = tileCenter(f.x, f.y);
+        const ang = (f.fall * Math.PI) / 180;
+        void loadIcon(f.icon).then((meta) => {
+          const def = meta?.states[f.state ?? ""];
+          if (!meta || !def) return;
+          const img = this.add.sprite(c.x + Math.cos(ang) * 400, c.y - Math.sin(ang) * 400, f.icon!, frameIndex(def, SOUTH, 0));
+          this.worldLayer.add(img);
+          img.setDepth(20000);
+          img.setAngle(90 - f.fall!);
+          this.tweens.add({ targets: img, x: c.x, y: c.y, duration: f.duration ?? 400, onComplete: () => img.destroy() });
+        });
+        return;
+      }
       if (f.icon && f.x !== undefined && f.y !== undefined) {
         // Pointing arrows and friends
         const c = t ? { x: t.container.x, y: t.container.y } : tileCenter(f.x, f.y);

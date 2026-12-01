@@ -315,4 +315,6 @@ export interface FxPacket {
   x?: number;
   y?: number;
   duration?: number;
+  /** flick with an icon: drop the sprite onto the tile from far away at this angle (degrees), like a drop pod */
+  fall?: number;
 }

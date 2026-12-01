@@ -172,6 +172,20 @@ export function buy() {
 }
 
 /** supply_order/generate(): the crate, its contents and the manifest */
+/** SupplyOrder.generate() into anything (a crate on the shuttle, a drop pod) */
+export function generatePackInto(pack: SupplyPack, where: Atom, id: string) {
+  const crate = world.spawn<Crate>(pack.crateType, where);
+  crate.name = pack.crateName;
+  for (const p of pack.contains) world.spawn(p, crate);
+  if (pack.access) {
+    crate.secure = true;
+    crate.locked = true;
+    crate.reqAccess = [pack.access];
+  }
+  crate.updateIcon();
+  generateManifest(crate, id, pack.name, pack.cost);
+  return crate;
+}
 function generateOrder(o: Order, spot: Turf) {
   const crate = world.spawn<Crate>(o.pack.crateType, spot);
   crate.name = o.pack.crateName;

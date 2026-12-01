@@ -262,6 +262,7 @@ import "./ctf";
 import "./wishgranter";
 import "./vr";
 import "./shuttle/emergency_console";
+import "./cargo/supplypod";
 import "./mobs/embedding";
 import "./mobs/zombies";
 import "./antag/ninja";

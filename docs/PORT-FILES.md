@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1066 ported, 1345 typetree only, 517 not ported, 2928 files.
+Totals: 1069 ported, 1342 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -2569,12 +2569,12 @@ Totals: 1066 ported, 1345 typetree only, 517 not ported, 2928 files.
 | console.dm | ported | 2 | [src/game/cargo/cargo.ts](../server/src/game/cargo/cargo.ts) |
 | export_scanner.dm | ported | 1 | [src/game/cargo/cargo.ts](../server/src/game/cargo/cargo.ts) |
 | exports.dm | ported | 2 | [src/game/cargo/exports.ts](../server/src/game/cargo/exports.ts) |
-| expressconsole.dm | typetree only | 1 | - |
+| expressconsole.dm | ported | 1 | [src/game/cargo/supplypod.ts](../server/src/game/cargo/supplypod.ts) |
 | gondolapod.dm | typetree only | 1 | - |
 | order.dm | ported | 2 | [src/game/cargo/exports.ts](../server/src/game/cargo/exports.ts) |
 | packs.dm | typetree only | 208 | - |
-| supplypod.dm | typetree only | 7 | - |
-| supplypod_beacon.dm | typetree only | 1 | - |
+| supplypod.dm | ported | 7 | [client/src/game/map.ts](../client/src/game/map.ts), [src/game/cargo/supplypod.ts](../server/src/game/cargo/supplypod.ts) |
+| supplypod_beacon.dm | ported | 1 | [src/game/cargo/supplypod.ts](../server/src/game/cargo/supplypod.ts) |
 
 ## code/modules/cargo/bounties
 
