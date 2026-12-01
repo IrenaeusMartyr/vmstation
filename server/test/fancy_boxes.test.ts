@@ -43,4 +43,12 @@ test("fancy packs and boxes", async () => {
   const full = world.spawn<any>("/obj/item/storage/box/beakers", at(5, 5));
   full.attackSelf(h);
   assert.ok(!full.destroyed, "won't fold with things inside");
+
+  // Boxes filled from a var
+  assert.equal(world.spawn<any>("/obj/item/storage/box/monkeycubes", at(5, 5)).contents.length, 5, "monkey cubes");
+  const pair = world.spawn<any>("/obj/item/storage/box/pinpointer_pairs", at(5, 5));
+  const [a, b] = pair.contents;
+  assert.equal(a.otherPair, b, "paired");
+  a.scanForTarget();
+  assert.equal(a.tracked, b, "points at its twin");
 });

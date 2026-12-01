@@ -13,6 +13,8 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Storage } from "./storage";
 import { Human } from "../mobs/human";
+import { Pinpointer } from "./gear";
+import { pick } from "../util";
 
 const e = escapeHtml;
 const pathVar = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | undefined)?.$type) ?? null;
@@ -175,7 +177,55 @@ export class RollingPapers extends FancyStorage {
   }
 }
 
+// ---- boxes whose PopulateContents spawn from a var ----
+export class MonkeyCubeBox extends Box {
+  override type = "/obj/item/storage/box/monkeycubes";
+  populateContents() {
+    const cube = pathVar(resolvedVars(this.type).cubeType) ?? "/obj/item/reagent_containers/food/snacks/monkeycube";
+    for (let i = 0; i < 5; i++) world.spawn(cube, this);
+  }
+}
+export class CyberImplantBox extends Box {
+  override type = "/obj/item/storage/box/cyber_implants";
+  populateContents() {
+    const v = resolvedVars(this.type);
+    const boxed = (Array.isArray(v.boxed) ? v.boxed : []).map(pathVar).filter((x): x is string => !!x && typeExists(x));
+    const amount = Number(v.amount ?? 5);
+    while (boxed.length && this.contents.length <= amount) world.spawn(pick(boxed), this);
+  }
+}
+/** A pair of pinpointers that point at each other */
+export class PairPinpointer extends Pinpointer {
+  override type = "/obj/item/pinpointer/pair";
+  otherPair: Pinpointer | null = null;
+  override scanForTarget() {
+    this.tracked = this.otherPair && !this.otherPair.destroyed ? this.otherPair : null;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.active && this.tracked) {
+      let a = this.tracked.loc;
+      while (a && !(a as Mob).isMob?.()) a = a.loc;
+      if (a) l.push(`Its pair is being held by ${e(a.name)}.`);
+    }
+    return l;
+  }
+}
+export class PinpointerPairBox extends Box {
+  override type = "/obj/item/storage/box/pinpointer_pairs";
+  populateContents() {
+    const a = world.spawn<PairPinpointer>("/obj/item/pinpointer/pair", this);
+    const b = world.spawn<PairPinpointer>("/obj/item/pinpointer/pair", this);
+    a.otherPair = b;
+    b.otherPair = a;
+  }
+}
+
 registerType("/obj/item/storage/box", Box);
+registerType("/obj/item/storage/box/monkeycubes", MonkeyCubeBox);
+registerType("/obj/item/storage/box/cyber_implants", CyberImplantBox);
+registerType("/obj/item/pinpointer/pair", PairPinpointer);
+registerType("/obj/item/storage/box/pinpointer_pairs", PinpointerPairBox);
 registerType("/obj/item/storage/fancy", FancyStorage);
 registerType("/obj/item/storage/fancy/candle_box", CandleBox);
 registerType("/obj/item/storage/fancy/cigarettes", CigarettePack);
