@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1098 ported, 1313 typetree only, 517 not ported, 2928 files.
+Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -485,7 +485,7 @@ Totals: 1098 ported, 1313 typetree only, 517 not ported, 2928 files.
 | rad_insulation.dm | typetree only | 1 | - |
 | radioactive.dm | ported | 1 | [src/game/radiation.ts](../server/src/game/radiation.ts) |
 | remote_materials.dm | ported | 1 | [src/game/mining/silo.ts](../server/src/game/mining/silo.ts) |
-| riding.dm | typetree only | 4 | - |
+| riding.dm | ported | 4 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
 | rot.dm | typetree only | 3 | - |
 | rotation.dm | typetree only | 1 | - |
 | shrapnel.dm | typetree only | 1 | - |
@@ -1334,7 +1334,7 @@ Totals: 1098 ported, 1313 typetree only, 517 not ported, 2928 files.
 | trash.dm | typetree only | 17 | - |
 | twohanded.dm | ported | 22 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/misc_tools.ts](../server/src/game/items/misc_tools.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | vending_items.dm | typetree only | 1 | - |
-| weaponry.dm | ported | 32 | [src/game/antag/highlander.ts](../server/src/game/antag/highlander.ts) |
+| weaponry.dm | ported | 32 | [src/game/antag/highlander.ts](../server/src/game/antag/highlander.ts), [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
 
 ## code/game/objects/items/circuitboards
 
@@ -4816,25 +4816,25 @@ Totals: 1098 ported, 1313 typetree only, 517 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _vehicle.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
-| atv.dm | typetree only | 3 | - |
-| bicycle.dm | typetree only | 1 | - |
-| lavaboat.dm | typetree only | 6 | - |
-| pimpin_ride.dm | typetree only | 3 | - |
-| ridden.dm | typetree only | 1 | - |
-| scooter.dm | typetree only | 4 | - |
-| sealed.dm | typetree only | 1 | - |
-| secway.dm | typetree only | 1 | - |
-| speedbike.dm | typetree only | 4 | - |
+| atv.dm | ported | 3 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| bicycle.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| lavaboat.dm | ported | 6 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| pimpin_ride.dm | ported | 3 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| ridden.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| scooter.dm | ported | 4 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| sealed.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| secway.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| speedbike.dm | ported | 4 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
 | vehicle_actions.dm | typetree only | 10 | - |
 | vehicle_key.dm | typetree only | 3 | - |
-| wheelchair.dm | typetree only | 1 | - |
+| wheelchair.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
 
 ## code/modules/vehicles/cars
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| car.dm | typetree only | 1 | - |
-| clowncar.dm | typetree only | 1 | - |
+| car.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| clowncar.dm | ported | 1 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
 
 ## code/modules/vending
 
