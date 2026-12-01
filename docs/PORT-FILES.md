@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1006 ported, 1394 typetree only, 528 not ported, 2928 files.
+Totals: 1009 ported, 1391 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -1547,7 +1547,7 @@ Totals: 1006 ported, 1394 typetree only, 528 not ported, 2928 files.
 | fireplace.dm | ported | 1 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | flora.dm | ported | 48 | [src/game/objects/flora.ts](../server/src/game/objects/flora.ts) |
 | fluff.dm | typetree only | 35 | - |
-| fugitive_role_spawners.dm | typetree only | 7 | - |
+| fugitive_role_spawners.dm | ported | 7 | [src/game/antag/fugitives.ts](../server/src/game/antag/fugitives.ts) |
 | ghost_role_spawners.dm | ported | 33 | [src/game/ghost_roles.ts](../server/src/game/ghost_roles.ts), [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts), [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 | girders.dm | ported | 5 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | grille.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
@@ -2194,7 +2194,7 @@ Totals: 1006 ported, 1394 typetree only, 528 not ported, 2928 files.
 |---|---|---|---|
 | fugitive.dm | typetree only | 1 | - |
 | fugitive_outfits.dm | typetree only | 9 | - |
-| fugitive_ship.dm | typetree only | 3 | - |
+| fugitive_ship.dm | ported | 3 | [src/game/antag/fugitives.ts](../server/src/game/antag/fugitives.ts) |
 | hunter.dm | typetree only | 2 | - |
 
 ## code/modules/antagonists/greentext
@@ -2864,7 +2864,7 @@ Totals: 1006 ported, 1394 typetree only, 528 not ported, 2928 files.
 | electrical_storm.dm | typetree only | 2 | - |
 | fake_virus.dm | typetree only | 1 | - |
 | false_alarm.dm | typetree only | 2 | - |
-| fugitive_spawning.dm | typetree only | 2 | - |
+| fugitive_spawning.dm | ported | 2 | [src/game/antag/fugitives.ts](../server/src/game/antag/fugitives.ts) |
 | ghost_role.dm | typetree only | 1 | - |
 | grid_check.dm | typetree only | 2 | - |
 | heart_attack.dm | typetree only | 1 | - |

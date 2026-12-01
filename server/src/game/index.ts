@@ -163,6 +163,7 @@ import "./antag/malf";
 import "./antag/nightmare";
 import "./antag/space_dragon";
 import "./antag/pirates";
+import "./antag/fugitives";
 import "./antag/brothers";
 import "./antag/xeno";
 import "./machinery/gateway";
