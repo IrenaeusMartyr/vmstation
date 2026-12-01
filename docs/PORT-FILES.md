@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 959 ported, 1439 typetree only, 530 not ported, 2928 files.
+Totals: 967 ported, 1433 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -1097,12 +1097,12 @@ Totals: 959 ported, 1439 typetree only, 530 not ported, 2928 files.
 | mech_bay.dm | ported | 4 | [src/game/machinery/medtech.ts](../server/src/game/machinery/medtech.ts) |
 | mech_fabricator.dm | ported | 1 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha.dm | ported | 2 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
-| mecha_actions.dm | typetree only | 14 | - |
+| mecha_actions.dm | ported | 14 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_construction_paths.dm | typetree only | 15 | - |
 | mecha_control_console.dm | ported | 4 | [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts) |
-| mecha_defense.dm | not ported | 0 | - |
+| mecha_defense.dm | ported | 0 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_parts.dm | ported | 64 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
-| mecha_topic.dm | not ported | 0 | - |
+| mecha_topic.dm | ported | 0 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_wreckage.dm | typetree only | 15 | - |
 
 ## code/game/mecha/combat
@@ -1121,24 +1121,24 @@ Totals: 959 ported, 1439 typetree only, 530 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| mecha_equipment.dm | typetree only | 1 | - |
+| mecha_equipment.dm | ported | 1 | [src/game/mecha/equipment_base.ts](../server/src/game/mecha/equipment_base.ts) |
 
 ## code/game/mecha/equipment/tools
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | medical_tools.dm | typetree only | 4 | - |
-| mining_tools.dm | typetree only | 3 | - |
+| mining_tools.dm | ported | 3 | [src/game/mecha/tools.ts](../server/src/game/mecha/tools.ts) |
 | other_tools.dm | typetree only | 9 | - |
 | weapon_bay.dm | typetree only | 1 | - |
-| work_tools.dm | typetree only | 6 | - |
+| work_tools.dm | ported | 6 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts), [src/game/mecha/tools.ts](../server/src/game/mecha/tools.ts) |
 
 ## code/game/mecha/equipment/weapons
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| mecha_ammo.dm | typetree only | 8 | - |
-| weapons.dm | typetree only | 25 | - |
+| mecha_ammo.dm | ported | 8 | [src/game/mecha/weapons.ts](../server/src/game/mecha/weapons.ts) |
+| weapons.dm | ported | 25 | [src/game/mecha/weapons.ts](../server/src/game/mecha/weapons.ts) |
 
 ## code/game/mecha/medical
 

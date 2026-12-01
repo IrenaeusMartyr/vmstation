@@ -62,7 +62,7 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
 
   // Things that eat the next click: targeted spells, aimed abilities
   const pre = { handled: false };
-  world.events.emit("preClick", mob, target, pre);
+  world.events.emit("preClick", mob, target, pre, params);
   if (pre.handled) return;
 
   // ClickOn / DblClickOn for ghosts live in mobs/ghost_verbs.ts

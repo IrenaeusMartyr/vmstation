@@ -21,7 +21,7 @@ export function noGravity(t: Turf | null): boolean {
 }
 
 /** Something solid next to you to kick off from */
-function canPushOff(t: Turf): boolean {
+export function canPushOff(t: Turf): boolean {
   // Original: with gravity, any floor is fine (exterior plating included)
   if (!t.isType("/turf/open/space") && hasGravity(t)) return true;
   const floating = !t.isType("/turf/open/space");
