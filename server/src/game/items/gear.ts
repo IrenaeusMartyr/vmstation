@@ -179,7 +179,7 @@ export class Lighter extends Item {
   }
 }
 export function isLitFlame(item: Item | null | undefined) {
-  return !!item && ((item instanceof Lighter && item.lit) || (item as Item & { welding?: boolean }).welding === true || (item instanceof Cigarette && item.lit));
+  return !!item && ((item instanceof Lighter && item.lit) || (item as Item & { welding?: boolean }).welding === true || (item instanceof Cigarette && item.lit) || ((item as Item & { isHot?(): number }).isHot?.() ?? 0) > 0);
 }
 
 export class Cigarette extends Item {

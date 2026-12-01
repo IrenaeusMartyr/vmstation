@@ -7,6 +7,7 @@ import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { Living } from "../mobs/living";
@@ -274,6 +275,101 @@ export class Plating extends Floor {
 
   override crowbarAct() {
     return false;
+  }
+}
+
+/** Asteroid sand, volcanic floor, snow: dig it with a shovel or pickaxe for a pile of sand (asteroid.dm) */
+export class AsteroidFloor extends Plating {
+  override type = "/turf/open/floor/plating/asteroid";
+  dug = false;
+  environmentType = "asteroid";
+  digResult = "/obj/item/stack/ore/glass/basalt";
+  override initialize() {
+    super.initialize();
+    const v = resolvedVars(this.type);
+    this.environmentType = String(v.environmentType ?? "asteroid");
+    const d = v.digResult as { $type?: string } | string | undefined;
+    this.digResult = (typeof d === "string" ? d : d?.$type) ?? this.digResult;
+    if (prob(Number(v.floorVariance ?? 20))) this.iconState = `${this.environmentType}${Math.floor(Math.random() * 13)}`;
+  }
+  override breakTile() {}
+  override burnTile() {}
+  canDig(user: Mob | null) {
+    if (!this.dug) return true;
+    user?.toChat("<span class='notice'>Looks like someone has dug here already.</span>");
+    return false;
+  }
+  /** getDug() */
+  getDug() {
+    const pile = world.spawn<Item & { amount: number }>(this.digResult, this);
+    pile.amount = 5;
+    pile.updateIcon?.();
+    if (resolvedVars(this.type).postdigIconChange !== false) this.iconState = `${this.environmentType}_dug`;
+    this.lightRange = 0;
+    this.dug = true;
+    this.changed();
+  }
+  override attackBy(item: Item, user: Mob): boolean {
+    if (item.toolBehaviour === "shovel" || item.toolBehaviour === "mining") {
+      if (!this.canDig(user) || !user.loc?.isTurf()) return true;
+      user.toChat("<span class='notice'>You start digging...</span>");
+      item.playSound(item.usesound ?? "sound/effects/shovel_dig.ogg", 50, true);
+      void user.doAfter(40, this).then((ok) => {
+        if (!ok || !this.canDig(user)) return;
+        user.toChat("<span class='notice'>You dig a hole.</span>");
+        this.getDug();
+      });
+      return true;
+    }
+    // An ore satchel scoops up the ore lying here
+    if (item.isType("/obj/item/storage/bag/ore")) {
+      for (const o of [...this.contents]) if (o.isType("/obj/item/stack/ore")) (item as Item & { storageInsert?(i: Item, u: Mob | null, s: boolean): boolean }).storageInsert?.(o as Item, null, true);
+      return true;
+    }
+    // No tiling sand
+    if (item.isType("/obj/item/stack/tile")) return true;
+    return super.attackBy(item, user);
+  }
+  override exAct() {}
+}
+
+/** Reinforced floor: rods wrenched into the plating. Doesn't break, burn or pry; wrench the rods back out (reinf_floor.dm) */
+export class EngineFloor extends Floor {
+  override type = "/turf/open/floor/engine";
+  override floorTile = "/obj/item/stack/rods";
+  override breakTile() {}
+  override burnTile() {}
+  override crowbarAct() {
+    return true;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push("<span class='notice'>The reinforcement rods are <b>wrenched</b> firmly in place.</span>");
+    return l;
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item.isType("/obj/item/stack/tile")) return true;
+    return super.attackBy(item, user);
+  }
+  wrenchAct(user: Mob, tool: Item) {
+    user.toChat("<span class='notice'>You begin removing rods...</span>");
+    tool.playSound("sound/items/ratchet.ogg", 80, true);
+    void user.doAfter(30, this).then((ok) => {
+      if (!ok || this.destroyed || !this.isType("/turf/open/floor/engine")) return;
+      const rods = world.spawn<Item & { amount: number }>("/obj/item/stack/rods", this);
+      rods.amount = 2;
+      rods.updateIcon?.();
+      this.changeTurf("/turf/open/floor/plating");
+    });
+    return true;
+  }
+  override exAct(severity: number) {
+    for (const c of [...this.contents]) c.exAct(severity);
+    if (severity === 1) {
+      if (prob(80)) this.changeTurf(prob(50) ? "/turf/open/floor/plating" : "/turf/open/space");
+      else if (prob(50)) this.changeTurf("/turf/open/space");
+      else this.changeTurf("/turf/open/floor/plating");
+    } else if (severity === 2 && prob(50)) this.changeTurf("/turf/open/floor/plating");
   }
 }
 
@@ -562,6 +658,8 @@ registerType("/turf/open/space", Space);
 registerType("/turf/open/floor", Floor);
 registerType("/turf/open/floor/plating", Plating);
 registerType("/turf/open/floor/carpet", CarpetFloor);
+registerType("/turf/open/floor/plating/asteroid", AsteroidFloor);
+registerType("/turf/open/floor/engine", EngineFloor);
 registerType("/turf/closed", ClosedTurf);
 registerType("/turf/closed/wall", Wall);
 registerType("/turf/closed/wall/r_wall", RWall);
