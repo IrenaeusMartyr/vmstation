@@ -269,6 +269,7 @@ import "./machinery/fat_sucker";
 import "./machinery/paystand";
 import "./machinery/harvester";
 import "./machinery/implantchair";
+import "./power/rtg";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";

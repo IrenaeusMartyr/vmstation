@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1077 ported, 1334 typetree only, 517 not ported, 2928 files.
+Totals: 1078 ported, 1333 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -4009,7 +4009,7 @@ Totals: 1077 ported, 1334 typetree only, 517 not ported, 2928 files.
 | port_gen.dm | ported | 4 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | power.dm | ported | 1 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | powernet.dm | typetree only | 1 | - |
-| rtg.dm | typetree only | 3 | - |
+| rtg.dm | ported | 3 | [src/game/power/rtg.ts](../server/src/game/power/rtg.ts) |
 | smes.dm | ported | 3 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | solar.dm | ported | 4 | [src/game/power/solar.ts](../server/src/game/power/solar.ts) |
 | terminal.dm | ported | 1 | [src/game/power/power.ts](../server/src/game/power/power.ts) |

@@ -1,0 +1,92 @@
+// The radioisotope thermoelectric generator, from modules/power/rtg.dm: a simple generator that puts out power
+// forever (and radiation, with its panel open), and the abductors' Void Core, which puts out far more and explodes
+// when mistreated.
+import { world } from "../../engine/world";
+import { escapeHtml as e, type Atom } from "../../engine/atom";
+import type { Item } from "../../engine/item";
+import type { Mob } from "../../engine/mob";
+import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
+import { PowerMachine } from "./power";
+import { componentParts } from "../machinery/construction";
+import { radiationPulse } from "../radiation";
+import { teslaZap } from "./singularity";
+import { explosion } from "../explosion";
+import { logBomber } from "../../admin/secrets_logs";
+
+export class Rtg extends PowerMachine {
+  override type = "/obj/machinery/power/rtg";
+  /** enough to power a single APC; 4000 with a tier-four capacitor */
+  powerGen = 1000;
+  /** RTGs irradiate their surroundings, but only with the panel open */
+  irradiate = true;
+  generatesPower = true;
+  override initialize() {
+    super.initialize();
+    this.refreshParts();
+  }
+  /** RefreshParts(): output scales with the sum of the stock part ratings */
+  refreshParts() {
+    const level = componentParts(this)
+      .filter((p) => p.isType("/obj/item/stock_parts"))
+      .reduce((n, p) => n + (Number(initial(p.type, "rating")) || 1), 0);
+    this.powerGen = Number(initial(this.type, "powerGen") ?? 1000) * level;
+  }
+  powerTick() {
+    this.addAvail(this.powerGen);
+    if (this.panelOpen && this.irradiate) radiationPulse(this, 60);
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (user.adjacent(this) || user.isType("/mob/dead")) l.push(`<span class='notice'>The status display reads: Power generation now at <b>${this.powerGen * 0.001}</b>kW.</span>`);
+    return l;
+  }
+  override screwdriverAct(user: Mob, tool: Item) {
+    const r = super.screwdriverAct(user, tool);
+    const base = String(initial(this.type, "iconState") ?? "rtg");
+    this.iconState = this.panelOpen ? `${base}-open` : base;
+    this.updateIcon();
+    return r;
+  }
+}
+
+export class VoidCore extends Rtg {
+  override type = "/obj/machinery/power/rtg/abductor";
+  override irradiate = false;
+  /** is it about to explode? */
+  goingKaboom = false;
+  overload() {
+    if (this.goingKaboom) return;
+    this.goingKaboom = true;
+    this.visibleMessage(`<span class='danger'>${e(this.name)} lets out a shower of sparks as it starts to lose stability!</span>`, undefined, "<span class='italics'>You hear a loud electrical crack!</span>");
+    world.playSound(this, "sound/magic/lightningshock.ogg", 100, true, 5);
+    teslaZap(this, 5, this.powerGen * 0.05);
+    const t = this.getTurf();
+    // a global timer, so the blast still comes if the core itself is destroyed first
+    setTimeout(() => explosion(t, 2, 3, 4, 8), 100 * 100);
+  }
+  override bulletAct(proj: Atom) {
+    const r = super.bulletAct(proj);
+    const p = proj as Atom & { nodamage?: boolean; damageType?: string; firer?: Mob | null };
+    if (!this.goingKaboom && !p.nodamage && (p.damageType === "burn" || p.damageType === "brute")) {
+      logBomber(`${p.firer?.ckey ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
+      this.overload();
+    }
+    return r;
+  }
+  override exAct() {
+    if (this.goingKaboom) this.qdel();
+    else this.overload();
+  }
+  override fireAct() {
+    this.overload();
+  }
+}
+
+// tesla_act(): the zap bounces on as it does off any machine (teslaZap does that), then the core overloads
+world.events.on("teslaZap", (_source: Atom, target: Atom) => {
+  if (target instanceof VoidCore) target.overload();
+});
+
+registerType("/obj/machinery/power/rtg", Rtg);
+registerType("/obj/machinery/power/rtg/abductor", VoidCore);
