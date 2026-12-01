@@ -102,6 +102,7 @@ import "./power/engine";
 import "./power/solar";
 import "./power/shieldwall";
 import "./items/lightreplacer";
+import "./items/flashlights";
 import "./machinery/pod_control";
 import "./religion/religion";
 import "./disease/disease";
@@ -312,6 +313,8 @@ const MAPS: Record<string, string> = {
   PubbyStation: "map_files/PubbyStation/PubbyStation.json",
   MiniStation: "map_files/MiniStation/ministation.json",
   Donutstation: "map_files/Donutstation/Donutstation.json",
+  /** A little station for checking lighting by eye (tools/scripts/port-scripts/make_lighting_test_map.py) */
+  LightingTest: "map_files/debug/LightingTest.json",
 };
 
 export async function bootGame() {

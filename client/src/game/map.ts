@@ -7,6 +7,7 @@ import { SOUTH } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, frameIndex, colorToInt, type StateDef } from "./icons";
 import { net } from "./net";
 import { Hud } from "./hud";
+import { computeCorners, cornerColour } from "./lighting";
 
 export const TILE = 32;
 
@@ -24,6 +25,8 @@ interface SpriteInfo {
   emissive: boolean;
   ov?: Overlay;
   view: AtomView;
+  /** Drawn as nothing (the see-through space plane) */
+  hidden?: boolean;
 }
 
 interface AtomView {
@@ -51,19 +54,6 @@ export function tileCenter(x: number, y: number) {
 const PARALLAX_LOOP_TIME_MS = 2500;
 /** PLANE_SPACE: space turfs */
 const PLANE_SPACE = -95;
-/** LIGHTING_HEIGHT: the lights' height off the floor on the pseudo z axis */
-const LIGHTING_HEIGHT = 1;
-/** A turf's four corners as offsets into the corner grid: [right?, below?] */
-const CORNER_OFFSETS: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
-/** parse_light_color(): the colour's channels as 0..1 (no colour is white) */
-function lightRgb(color: string | undefined): [number, number, number] {
-  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color ?? "");
-  if (!m) return [1, 1, 1];
-  let h = m[1];
-  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-  const n = parseInt(h, 16);
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-}
 
 export class MapScene extends Phaser.Scene {
   atoms = new Map<number, AtomView>();
@@ -326,8 +316,6 @@ export class MapScene extends Phaser.Scene {
     const emissive = (l.plane ?? 0) >= 15;
     const sprite = this.make.sprite({ x: 0, y: 0, add: false });
     sprite.setOrigin(0, 1);
-    // The space plane is see-through: the parallax behind it is the starfield (parallax_white/parallax planes)
-    if (main && s.plane === PLANE_SPACE) sprite.setVisible(false);
     const px = (main ? s.px ?? 0 : (s.px ?? 0) + (l.px ?? 0)) - TILE / 2;
     const py = TILE / 2 - (main ? s.py ?? 0 : (s.py ?? 0) + (l.py ?? 0));
     sprite.setPosition(px, py);
@@ -338,6 +326,8 @@ export class MapScene extends Phaser.Scene {
     if (l.alpha !== undefined) sprite.setAlpha(l.alpha / 255);
     sprite.setVisible(false);
     const info: SpriteInfo = { sprite, icon: l.icon, state: l.state, dir: l.dir ?? 0, started: performance.now(), oneShot: false, emissive, ov: l, view: v };
+    // The space plane is see-through: the parallax behind it is the starfield (parallax_white/parallax planes)
+    if (main && s.plane === PLANE_SPACE) info.hidden = true;
     if (emissive) {
       this.worldLayer.add(sprite);
     } else v.container.add(sprite);
@@ -360,8 +350,8 @@ export class MapScene extends Phaser.Scene {
     info.oneShot = (def.loop ?? 0) > 0;
     const dir = info.dir || v.snap.dir || SOUTH;
     info.sprite.setTexture(info.icon, frameIndex(def, dir, 0));
-    info.sprite.setVisible(true);
-    if (def.frames > 1) this.animated.add(info);
+    info.sprite.setVisible(!info.hidden);
+    if (def.frames > 1 && !info.hidden) this.animated.add(info);
   }
 
   // ---- per frame ----
@@ -580,9 +570,6 @@ export class MapScene extends Phaser.Scene {
     const M = vis.h + 4;
     const CW = N + 1;
     const CH = M + 1;
-    const lr = new Float32Array(CW * CH);
-    const lg = new Float32Array(CW * CH);
-    const lb = new Float32Array(CW * CH);
     // Lights further out than the biggest range can't reach the view
     const MARGIN = 9;
     const minX = X0 - MARGIN, maxX = X0 + N + MARGIN, maxY = YT + MARGIN, minY = YT - M - MARGIN;
@@ -604,50 +591,15 @@ export class MapScene extends Phaser.Scene {
         }
       }
     }
-    for (const src of sources) {
-      if (!src.power) continue;
-      const [cr, cg, cb] = lightRgb(src.color);
-      const R = Math.ceil(src.range);
-      const div = Math.max(1, src.range);
-      const done = new Set<number>();
-      for (let dy = -R; dy <= R; dy++) {
-        for (let dx = -R; dx <= R; dx++) {
-          const tx = src.x + dx;
-          const ty = src.y + dy;
-          const key = this.tileKey(tx, ty);
-          // get_corners(): nothing from opaque turfs or turfs without dynamic lighting
-          if (opaque.has(key) || fullbright.has(key)) continue;
-          // view(range, source_turf)
-          if (!this.lineOfLight(src.x, src.y, tx, ty, opaque)) continue;
-          for (const [hx, hy] of CORNER_OFFSETS) {
-            const i = tx - X0 + hx;
-            const j = YT - ty + hy;
-            if (i < 0 || j < 0 || i >= CW || j >= CH) continue;
-            const ci = j * CW + i;
-            if (done.has(ci)) continue;
-            done.add(ci);
-            // corner position relative to the light: corners sit half a tile off the turf centres
-            const cx = tx + (hx ? 0.5 : -0.5) - src.x;
-            const cy = ty + (hy ? -0.5 : 0.5) - src.y;
-            const lum = (1 - Math.min(1, Math.max(0, Math.sqrt(cx * cx + cy * cy + LIGHTING_HEIGHT) / div))) * src.power;
-            if (lum === 0) continue;
-            lr[ci] += lum * cr;
-            lg[ci] += lum * cg;
-            lb[ci] += lum * cb;
-          }
-        }
-      }
-    }
+    const grid = computeCorners(X0, YT, N, M, sources, opaque, fullbright);
     // lighting_corner/update_objects(): scale so no channel goes over 1, round to 1/64
     const ctx = this.lightCorners.getContext();
     const img = ctx.createImageData(CW, CH);
-    const round = (v: number) => Math.round(Math.max(0, v) * 64) / 64;
     for (let ci = 0; ci < CW * CH; ci++) {
-      const mx = Math.max(lr[ci], lg[ci], lb[ci]);
-      const f = mx > 1 ? 1 / mx : 1;
-      img.data[ci * 4] = round(lr[ci] * f) * 255;
-      img.data[ci * 4 + 1] = round(lg[ci] * f) * 255;
-      img.data[ci * 4 + 2] = round(lb[ci] * f) * 255;
+      const [r, g, b] = cornerColour(grid, ci);
+      img.data[ci * 4] = r * 255;
+      img.data[ci * 4 + 1] = g * 255;
+      img.data[ci * 4 + 2] = b * 255;
       img.data[ci * 4 + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
@@ -670,30 +622,6 @@ export class MapScene extends Phaser.Scene {
       if (x < X0 || x >= X0 + N || y > YT || y <= YT - M) continue;
       rt.fill(0xffffff, 1, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
     }
-  }
-
-  /** Walk a line from the light to the tile. Any opaque tile in between (not counting the ends) blocks it */
-  private lineOfLight(x0: number, y0: number, x1: number, y1: number, opaque: Set<string>) {
-    const dx = Math.abs(x1 - x0);
-    const dy = Math.abs(y1 - y0);
-    const sx = x0 < x1 ? 1 : -1;
-    const sy = y0 < y1 ? 1 : -1;
-    let err = dx - dy;
-    let x = x0;
-    let y = y0;
-    while (x !== x1 || y !== y1) {
-      const e2 = 2 * err;
-      if (e2 > -dy) {
-        err -= dy;
-        x += sx;
-      }
-      if (e2 < dx) {
-        err += dx;
-        y += sy;
-      }
-      if ((x !== x1 || y !== y1) && opaque.has(this.tileKey(x, y))) return false;
-    }
-    return true;
   }
 
   // ---- fx ----

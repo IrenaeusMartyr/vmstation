@@ -552,11 +552,31 @@ export class Flashlight extends Item {
   override type = "/obj/item/flashlight";
   on = false;
   brightnessOn = 4;
+  /** flashlight_power: the light's power when set (lanterns, slime lights), otherwise the default 1 */
+  flashlightPower = 0;
+  /** Initialize(): already lit if it's mapped with its -on sprite, or on = TRUE (desk lamps) */
+  override initialize() {
+    super.initialize();
+    const base = String(resolvedVars(this.type).iconState ?? this.iconState).replace(/-on$/, "");
+    if (this.iconState === `${base}-on`) this.on = true;
+    this.updateBrightness();
+  }
+  /** update_brightness() */
+  updateBrightness() {
+    const base = String(resolvedVars(this.type).iconState ?? this.iconState).replace(/-on$/, "");
+    if (this.on) {
+      this.iconState = `${base}-on`;
+      if (this.flashlightPower) this.lightPower = this.flashlightPower;
+      this.lightRange = this.brightnessOn;
+    } else {
+      this.iconState = base;
+      this.lightRange = 0;
+    }
+  }
   override attackSelf(user: Mob) {
     this.on = !this.on;
     this.playSound(this.on ? "sound/weapons/magin.ogg" : "sound/weapons/magout.ogg", 40, true);
-    this.lightRange = this.on ? this.brightnessOn : 0;
-    this.iconState = this.iconState.replace(/-on$/, "") + (this.on ? "-on" : "");
+    this.updateBrightness();
     if (this.itemState) this.itemState = this.itemState.replace(/-on$/, "") + (this.on ? "-on" : "");
     user.updateInhands();
   }

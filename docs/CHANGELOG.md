@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- **bugfix** desk lamps and anything else that starts switched on give light again, flares light up red and burn out, and glowsticks crack into their colour. Space shows the starfield again instead of a grey sheet.
 - **rscadd** bags rustle like the original when you open, fill, alt-click or dump them, and every kind of bag, box, belt and case holds exactly what it held in the original (duffel bags, bags of holding, bio bags, the sabre sheath...).
 - **tweak** the changelog opens by itself only the first time you play. After that the Changelog button goes bold when there's something new. **bugfix** alt-clicking no longer makes the browser select or drag things.
 - **tweak** no more "Allow and play" screen: the game loads straight away and sound starts on your first click or key press.

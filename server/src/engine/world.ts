@@ -152,11 +152,13 @@ class World {
 
   /** areas are singletons per type */
   getArea(type: string, vars?: Record<string, unknown>): Area {
-    let a = this.areas.get(type);
+    // A map can var-edit an area (its name): in BYOND that's a separate area instance from the plain type
+    const key = typeof vars?.name === "string" ? `${type}#${vars.name}` : type;
+    let a = this.areas.get(key);
     if (!a) {
       a = create<Area>(type, vars);
       this.register(a);
-      this.areas.set(type, a);
+      this.areas.set(key, a);
       if (this.loading) this.pendingInit.push(a);
       else a.initialize();
     }
