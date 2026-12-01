@@ -301,7 +301,10 @@ export const C2S = {
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */
 export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
-  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext";
+  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic";
+  /** cinematic: datums/cinematic.dm, a full-view sequence of station_explosion states. Each step either flicks the
+   * state's animation once or shows it for `ms`; the last step stays up until the cinematic ends */
+  steps?: { state: string; ms: number; flick?: boolean }[];
   /** maptext: text floating over a tile for a moment (the radiation scanner's readings) */
   text?: string;
   color?: string;

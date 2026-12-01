@@ -658,6 +658,34 @@ export class MapScene extends Phaser.Scene {
       setTimeout(() => el.remove(), (f.duration ?? 3000) + 100);
       return;
     }
+    if (f.kind === "cinematic" && f.steps?.length) {
+      // obj/screen/cinematic: station_explosion states over the whole view, one after another
+      const icon = f.icon ?? "icons/effects/station_explosion";
+      void loadIcon(icon).then((meta) => {
+        if (!meta) return;
+        const w = this.viewW * TILE, h = this.viewH * TILE;
+        const first = meta.states[f.steps![0].state];
+        if (!first) return;
+        const img = this.add.image(0, 0, icon, frameIndex(first, SOUTH, 0)).setOrigin(0, 0).setDisplaySize(w, h);
+        this.hudLayer.add(img);
+        img.setDepth(1100);
+        let at = 0;
+        for (const step of f.steps!) {
+          const def = meta.states[step.state];
+          if (!def) continue;
+          const start = at;
+          this.time.delayedCall(start, () => img.setFrame(frameIndex(def, SOUTH, 0)));
+          // flick(): run the animation once over the step
+          if (step.flick && def.frames > 1) {
+            const per = step.ms / def.frames;
+            for (let i = 1; i < def.frames; i++) this.time.delayedCall(start + per * i, () => img.setFrame(frameIndex(def, SOUTH, i)));
+          }
+          at += step.ms;
+        }
+        this.time.delayedCall(at + (f.duration ?? 0), () => img.destroy());
+      });
+      return;
+    }
     if (f.kind === "flash") {
       // White screen that fades out, over everything (hud camera)
       const g = this.add.rectangle(0, 0, this.viewW * TILE, this.viewH * TILE, 0xffffff, 1).setOrigin(0, 0);

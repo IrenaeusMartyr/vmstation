@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1003 ported, 1397 typetree only, 528 not ported, 2928 files.
+Totals: 1004 ported, 1396 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -374,7 +374,7 @@ Totals: 1003 ported, 1397 typetree only, 528 not ported, 2928 files.
 | browser.dm | typetree only | 4 | - |
 | callback.dm | typetree only | 2 | - |
 | chatmessage.dm | typetree only | 1 | - |
-| cinematic.dm | typetree only | 14 | - |
+| cinematic.dm | ported | 14 | [src/game/cinematic.ts](../server/src/game/cinematic.ts), [shared/src/protocol.ts](../shared/src/protocol.ts) |
 | dash_weapon.dm | ported | 1 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts) |
 | datacore.dm | ported | 4 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | datum.dm | ported | 1 | [src/game/index.ts](../server/src/game/index.ts) |

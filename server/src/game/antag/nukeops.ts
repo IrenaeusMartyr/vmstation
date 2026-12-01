@@ -20,6 +20,8 @@ import { log, LogCategory } from "../../log";
 import { rand, shuffle, pick } from "../util";
 import type { Player } from "../../net/player";
 import { pollGhosts } from "../ghost_poll";
+import { playCinematic } from "../cinematic";
+import { explosion } from "../explosion";
 import { applyPrefsToHuman } from "../preferences";
 import { doSparks } from "../effects/effects";
 import { namesFile } from "../strings";
@@ -163,15 +165,18 @@ export class Nuke extends Machinery implements UIHost {
     nukeState.detonated = true;
     nukeState.onStation = this.z === world.stationZ;
     log(LogCategory.Game, `NUKE DETONATED at z${this.z} (station: ${nukeState.onStation})`);
-    for (const p of world.players) {
-      p.sendSound({ file: "sound/machines/alarm", volume: 100 });
-      p.sendFx({ kind: "flash", duration: 6000 });
-    }
+    for (const p of world.players) p.sendSound({ file: "sound/machines/alarm", volume: 100 });
+    // The station self-destruct or the syndicate's bomb: the cinematic, with the real thing in the middle of it
+    const selfdestruct = this.isType("/obj/machinery/nuclearbomb/selfdestruct");
     if (nukeState.onStation) {
-      // The whole station gets the cinematic treatment: everyone on the station z dies
-      for (const m of [...world.mobs]) if (m.z === world.stationZ && !(m.isType("/mob/dead"))) (m as any).gib?.();
-      SSticker.endRound("The station was destroyed by a nuclear explosion.");
-    } else (world as any).explosion?.(this, 20, 40, 60, 80);
+      void playCinematic(selfdestruct ? "selfdestruct" : "nuke_win", "world", () => {
+        // KillEveryoneOnZLevel(): everyone on the station z dies
+        for (const m of [...world.mobs]) if (m.z === world.stationZ && !m.isType("/mob/dead")) (m as Mob & { gib?(): void }).gib?.();
+        SSticker.endRound("The station was destroyed by a nuclear explosion.");
+      });
+    } else {
+      void playCinematic(selfdestruct ? "selfdestruct_miss" : "nuke_miss", "world", () => explosion(this, 20, 40, 60, 80));
+    }
   }
 }
 

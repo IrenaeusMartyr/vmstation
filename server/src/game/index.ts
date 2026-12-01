@@ -92,6 +92,7 @@ import "./events/events";
 import "./events/meteor_events";
 import "./events/station_events";
 import "./events/spacevines";
+import "./events/antag_events";
 import "./kitchen/kitchen";
 import "./botany/botany";
 import "./botany/replicapod";

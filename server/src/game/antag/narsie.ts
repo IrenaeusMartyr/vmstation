@@ -2,6 +2,7 @@
 // the cult ending in cinematic.dm, and the narsie_act() procs scattered across turfs, mobs and objects:
 // floors become engraved, walls runed, airlocks cult airlocks, tables and chairs wooden, and every
 // living thing she touches either joins her as a Harvester or is dust.
+import { playCinematic } from "../cinematic";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -289,13 +290,12 @@ export class CultNarsie extends NarsieLarge {
 /** cult_ending_helper(): Central Command's solution (a nuke), or the station simply corrupted */
 export function cultEnding(nuke: boolean) {
   if (SSticker.phase !== "playing") return;
-  for (const p of world.players) {
-    p.sendSound({ file: nuke ? "sound/effects/explosion_distant.ogg" : "sound/effects/ghost.ogg", volume: 100 });
-    p.sendFx({ kind: "flash", duration: 6000 });
-  }
-  if (nuke) for (const m of [...world.mobs]) if (m.z === world.stationZ && !m.isType("/mob/dead")) (m as Living).gib?.();
   log(LogCategory.Game, `The cult ending played out (${nuke ? "Central Command's nuke" : "the station was corrupted"})`);
-  SSticker.endRound(nuke ? "Nar'Sie was summoned, and Central Command destroyed the station to contain her. The cult wins!" : "Nar'Sie has claimed enough souls to corrupt the station. The cult wins!");
+  // ending_helper(): the round ends once the cinematic gets there
+  void playCinematic(nuke ? "cult_nuke" : "cult", "world", () => {
+    if (nuke) for (const m of [...world.mobs]) if (m.z === world.stationZ && !m.isType("/mob/dead")) (m as Living).gib?.();
+    SSticker.endRound(nuke ? "Nar'Sie was summoned, and Central Command destroyed the station to contain her. The cult wins!" : "Nar'Sie has claimed enough souls to corrupt the station. The cult wins!");
+  });
 }
 
 // The Nar'Sie rune calls her through

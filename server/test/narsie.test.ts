@@ -61,7 +61,8 @@ test("nar'sie", async () => {
   her.move(1);
   assert.notEqual(her.getTurf(), before, "she moves");
   // The timeline runs (sped up in tests): delta, lockdown, then the end
-  for (let i = 0; i < 100 && !ended; i++) await new Promise((r) => setTimeout(r, 20));
+  // The ending waits for the cinematic (about 14 seconds in)
+  for (let i = 0; i < 1000 && !ended; i++) await new Promise((r) => setTimeout(r, 20));
   assert.ok(SSshuttle.lockdown && SSshuttle.hostileEnvironments.has(her), "the shuttle is locked down");
   assert.ok(ended.includes("cult wins"), `the round ended: ${ended}`);
   SSticker.endRound = end;
