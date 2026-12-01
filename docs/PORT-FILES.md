@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1082 ported, 1329 typetree only, 517 not ported, 2928 files.
+Totals: 1084 ported, 1327 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -2682,7 +2682,7 @@ Totals: 1082 ported, 1329 typetree only, 517 not ported, 2928 files.
 | helmet.dm | ported | 27 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | jobs.dm | typetree only | 24 | - |
 | misc.dm | typetree only | 55 | - |
-| misc_special.dm | typetree only | 12 | - |
+| misc_special.dm | ported | 12 | [src/game/items/clothing_extras.ts](../server/src/game/items/clothing_extras.ts) |
 | soft_caps.dm | ported | 13 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
 
 ## code/modules/clothing/masks
@@ -3285,7 +3285,7 @@ Totals: 1082 ported, 1329 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| explorer_gear.dm | typetree only | 5 | - |
+| explorer_gear.dm | ported | 5 | [src/game/items/clothing_extras.ts](../server/src/game/items/clothing_extras.ts) |
 | goliath_hide.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 | kinetic_crusher.dm | ported | 14 | [src/game/mining/crusher.ts](../server/src/game/mining/crusher.ts) |
 | lazarus_injector.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
