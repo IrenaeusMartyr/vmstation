@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1071 ported, 1340 typetree only, 517 not ported, 2928 files.
+Totals: 1072 ported, 1339 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -957,7 +957,7 @@ Totals: 1071 ported, 1340 typetree only, 517 not ported, 2928 files.
 | rechargestation.dm | ported | 1 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
 | recycler.dm | ported | 3 | [src/game/machinery/conveyors.ts](../server/src/game/machinery/conveyors.ts) |
 | requests_console.dm | ported | 1 | [src/game/machinery/requests.ts](../server/src/game/machinery/requests.ts) |
-| scan_gate.dm | typetree only | 1 | - |
+| scan_gate.dm | ported | 1 | [src/game/machinery/scan_gate.ts](../server/src/game/machinery/scan_gate.ts) |
 | shieldgen.dm | ported | 7 | [src/game/objects/shields.ts](../server/src/game/objects/shields.ts), [src/game/power/shieldwall.ts](../server/src/game/power/shieldwall.ts) |
 | slotmachine.dm | ported | 1 | [src/game/machinery/slots.ts](../server/src/game/machinery/slots.ts) |
 | spaceheater.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |

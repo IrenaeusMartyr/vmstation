@@ -59,7 +59,7 @@ function transformation(t: Transformation) {
   let stageProb = 10;
   defineDisease({
     id,
-    severity: "Biohazard",
+    severity: "BIOHAZARD",
     spread: "none",
     selfCure: 0,
     maxStages: 5,
