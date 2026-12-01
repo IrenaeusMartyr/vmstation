@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1044 ported, 1366 typetree only, 518 not ported, 2928 files.
+Totals: 1048 ported, 1362 typetree only, 518 not ported, 2928 files.
 
 ## code
 
@@ -1757,8 +1757,8 @@ Totals: 1044 ported, 1366 typetree only, 518 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| vr_human.dm | typetree only | 2 | - |
-| vr_sleeper.dm | typetree only | 8 | - |
+| vr_human.dm | ported | 2 | [src/game/vr.ts](../server/src/game/vr.ts) |
+| vr_sleeper.dm | ported | 8 | [src/game/vr.ts](../server/src/game/vr.ts) |
 
 ## code/modules/admin
 
@@ -2523,7 +2523,7 @@ Totals: 1044 ported, 1366 typetree only, 518 not ported, 2928 files.
 | centcomAway.dm | typetree only | 9 | - |
 | challenge.dm | typetree only | 4 | - |
 | moonoutpost19.dm | typetree only | 26 | - |
-| murderdome.dm | typetree only | 6 | - |
+| murderdome.dm | ported | 6 | [src/game/vr.ts](../server/src/game/vr.ts) |
 | research.dm | typetree only | 16 | - |
 | snowdin.dm | typetree only | 86 | - |
 | spacebattle.dm | typetree only | 12 | - |
@@ -2710,7 +2710,7 @@ Totals: 1044 ported, 1366 typetree only, 518 not ported, 2928 files.
 | event.dm | typetree only | 1 | - |
 | plasmaman.dm | typetree only | 21 | - |
 | standard.dm | typetree only | 27 | - |
-| vr.dm | typetree only | 3 | - |
+| vr.dm | ported | 3 | [src/game/vr.ts](../server/src/game/vr.ts) |
 | vv_outfit.dm | typetree only | 1 | - |
 
 ## code/modules/clothing/shoes

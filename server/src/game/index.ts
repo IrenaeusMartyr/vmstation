@@ -258,6 +258,7 @@ import "../admin/secrets";
 import "./objects/barricades";
 import "./ctf";
 import "./wishgranter";
+import "./vr";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";
