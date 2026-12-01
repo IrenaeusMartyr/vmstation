@@ -16,7 +16,7 @@ import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars, typeExists, initial } from "../../engine/typetree";
-import { dirTo } from "@vmstation/shared";
+import { dirTo, type Overlay } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import { Cell, Projectile } from "../combat/weapons";
@@ -138,6 +138,12 @@ export class Mecha extends Obj {
   }
   override updateIconState() {
     this.iconState = this.occupant ? this.baseState : `${this.baseState}-open`;
+  }
+  /** Equipment that shows on the mech (the repair droid), and per-model extras */
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    world.events.emit("mechOverlays", this, o);
+    return o;
   }
 
   // ---- helpers ----

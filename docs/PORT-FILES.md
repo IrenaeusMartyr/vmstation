@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 967 ported, 1433 typetree only, 528 not ported, 2928 files.
+Totals: 970 ported, 1430 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -1127,9 +1127,9 @@ Totals: 967 ported, 1433 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| medical_tools.dm | typetree only | 4 | - |
+| medical_tools.dm | ported | 4 | [src/game/mecha/medical_tools.ts](../server/src/game/mecha/medical_tools.ts) |
 | mining_tools.dm | ported | 3 | [src/game/mecha/tools.ts](../server/src/game/mecha/tools.ts) |
-| other_tools.dm | typetree only | 9 | - |
+| other_tools.dm | ported | 9 | [src/game/mecha/other_tools.ts](../server/src/game/mecha/other_tools.ts) |
 | weapon_bay.dm | typetree only | 1 | - |
 | work_tools.dm | ported | 6 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts), [src/game/mecha/tools.ts](../server/src/game/mecha/tools.ts) |
 
@@ -4223,7 +4223,7 @@ Totals: 967 ported, 1433 typetree only, 528 not ported, 2928 files.
 | blastcannon.dm | typetree only | 3 | - |
 | chem_gun.dm | typetree only | 1 | - |
 | grenade_launcher.dm | typetree only | 1 | - |
-| medbeam.dm | typetree only | 3 | - |
+| medbeam.dm | ported | 3 | [src/game/combat/medbeam.ts](../server/src/game/combat/medbeam.ts) |
 | syringe_gun.dm | typetree only | 5 | - |
 
 ## code/modules/projectiles/projectile
