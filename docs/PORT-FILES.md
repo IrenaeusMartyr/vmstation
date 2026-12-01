@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 912 ported, 1485 typetree only, 531 not ported, 2928 files.
+Totals: 914 ported, 1483 typetree only, 531 not ported, 2928 files.
 
 ## code
 
@@ -958,7 +958,7 @@ Totals: 912 ported, 1485 typetree only, 531 not ported, 2928 files.
 | recycler.dm | ported | 3 | [src/game/machinery/conveyors.ts](../server/src/game/machinery/conveyors.ts) |
 | requests_console.dm | ported | 1 | [src/game/machinery/requests.ts](../server/src/game/machinery/requests.ts) |
 | scan_gate.dm | typetree only | 1 | - |
-| shieldgen.dm | ported | 7 | [src/game/objects/shields.ts](../server/src/game/objects/shields.ts) |
+| shieldgen.dm | ported | 7 | [src/game/objects/shields.ts](../server/src/game/objects/shields.ts), [src/game/power/shieldwall.ts](../server/src/game/power/shieldwall.ts) |
 | slotmachine.dm | ported | 1 | [src/game/machinery/slots.ts](../server/src/game/machinery/slots.ts) |
 | spaceheater.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | stasis.dm | typetree only | 1 | - |
@@ -1003,7 +1003,7 @@ Totals: 912 ported, 1485 typetree only, 531 not ported, 2928 files.
 | launchpad_control.dm | ported | 1 | [src/game/machinery/launchpad.ts](../server/src/game/machinery/launchpad.ts) |
 | law.dm | ported | 3 | [src/game/silicon/upload.ts](../server/src/game/silicon/upload.ts) |
 | medical.dm | ported | 3 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
-| pod.dm | typetree only | 4 | - |
+| pod.dm | ported | 4 | [src/game/machinery/pod_control.ts](../server/src/game/machinery/pod_control.ts) |
 | robot.dm | ported | 1 | [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts) |
 | security.dm | ported | 3 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | station_alert.dm | ported | 1 | [src/game/machinery/monitors.ts](../server/src/game/machinery/monitors.ts) |
@@ -1362,7 +1362,7 @@ Totals: 912 ported, 1485 typetree only, 531 not ported, 2928 files.
 | gps.dm | ported | 7 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | instruments.dm | ported | 18 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
 | laserpointer.dm | typetree only | 5 | - |
-| lightreplacer.dm | typetree only | 1 | - |
+| lightreplacer.dm | ported | 1 | [src/game/items/lightreplacer.ts](../server/src/game/items/lightreplacer.ts) |
 | megaphone.dm | typetree only | 5 | - |
 | multitool.dm | typetree only | 6 | - |
 | paicard.dm | ported | 1 | [src/game/mobs/pai.ts](../server/src/game/mobs/pai.ts) |

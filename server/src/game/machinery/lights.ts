@@ -8,6 +8,7 @@ import { Living } from "../mobs/living";
 import { doSparks } from "../effects/effects";
 import { prob } from "../util";
 import { world } from "../../engine/world";
+import { explosion } from "../explosion";
 import { Intent } from "../../engine/mob";
 
 export const LIGHT_OK = 0;
@@ -50,6 +51,7 @@ export class Light extends Machinery {
         this.on = false;
       }
       this.switchcount++;
+      if (this.on && this.rigged) return void this.explode();
     }
     this.lightRange = this.on ? this.brightness : 0;
     this.lightPower = this.bulbPower;
@@ -95,7 +97,24 @@ export class Light extends Machinery {
     return b;
   }
 
+  /** rigged: set by an emagged light replacer; it blows when switched on */
+  rigged = false;
+  /** explode(): break first as a warning, then blow */
+  explode() {
+    const t = this.getTurf();
+    this.breakLight();
+    this.addTimer(() => {
+      if (t) explosion(t, 0, 0, 2, 2);
+      this.qdel();
+    }, 2);
+  }
+
   override attackBy(item: Item, user: Mob) {
+    // Light replacer code
+    if (item.isType("/obj/item/lightreplacer")) {
+      (item as Item & { replaceLight(l: Light, u: Mob): void }).replaceLight(this, user);
+      return true;
+    }
     if (item.isType("/obj/item/light")) {
       if (this.status !== LIGHT_EMPTY) {
         user.toChat("<span class='warning'>There is a " + this.fitting + " already inserted!</span>");
