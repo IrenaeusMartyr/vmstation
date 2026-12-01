@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1074 ported, 1337 typetree only, 517 not ported, 2928 files.
+Totals: 1075 ported, 1336 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -2821,7 +2821,7 @@ Totals: 1074 ported, 1337 typetree only, 517 not ported, 2928 files.
 |---|---|---|---|
 | _economy.dm | not ported | 0 | - |
 | account.dm | typetree only | 3 | - |
-| pay_stand.dm | typetree only | 1 | - |
+| pay_stand.dm | ported | 1 | [src/game/machinery/paystand.ts](../server/src/game/machinery/paystand.ts) |
 
 ## code/modules/emoji
 
