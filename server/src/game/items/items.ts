@@ -48,6 +48,9 @@ export class Clothing extends Item {
   attachedAccessory: Item | null = null;
   /** Muzzles stop speech */
   muzzle = false;
+  /** species_clothing_blacklist / whitelist (tgstation PR #27761): species ids that can't, or only they can, wear it */
+  speciesClothingBlacklist: string[] | null = null;
+  speciesClothingWhitelist: string[] | null = null;
   /** Visor toggles on welding helmets etc */
   up = false;
   override initialize() {

@@ -73,6 +73,8 @@ export interface FramePacket {
   /** Turfs you can currently see. Anything else is darkness */
   visible?: { x0: number; y0: number; w: number; h: number; mask: string };
   eye?: { x: number; y: number; z: number; follow?: number };
+  /** lighting_alpha: how dark the dark is for this viewer, 255 normal, lower for night vision */
+  lightingAlpha?: number;
 }
 
 /** Which kind of chat line this is. The client's chat tabs filter on these, and they double as css classes */

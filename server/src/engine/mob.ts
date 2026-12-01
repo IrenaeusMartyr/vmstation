@@ -65,6 +65,8 @@ export class Mob extends Movable {
   throwMode = false;
   /** How far we can see in the dark (tiles). 2 = normal humans */
   seeInDark = 2;
+  /** lighting_alpha: 255 is normal darkness, night vision eyes see through some of it (192) */
+  lightingAlpha = 255;
   /** Bitflags SEE_TURFS / SEE_MOBS / SEE_OBJS for xray-ish vision */
   sight = 0;
   /** Lets ghosts see invisible stuff */

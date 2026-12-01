@@ -319,7 +319,7 @@ const B: Record<string, Behaviour> = {
     },
   },
   "Musician": { onSpawn: (h) => { const b = spawnAt(h, "/obj/item/choice_beacon/music"); if (stash(h, b, [["backpack", "backpack"], ["hands", "hands"]]) === "at your feet") b.qdel(); } },
-  "Night Vision": { add: (h) => void (h.seeInDark = Math.max(h.seeInDark, 4)) },
+  // TRAIT_NIGHT_VISION: the eyes (medical/organs.ts) lighten the darkness while the quirk's trait is there
   "Photographer": { onSpawn: (h) => { const c = spawnAt(h, "/obj/item/camera"); if (!h.equipToSlot(c, "neck" as never)) h.putInHands(c); } },
   "Spiritual": { onSpawn: (h) => { stash(h, spawnAt(h, "/obj/item/storage/fancy/candle_box"), [["backpack", "backpack"]]); stash(h, spawnAt(h, "/obj/item/storage/box/matches"), [["backpack", "backpack"]]); } },
   "Tagger": { onSpawn: (h) => { const s = spawnAt(h, "/obj/item/toy/crayon/spraycan"); if (stash(h, s, [["backpack", "backpack"]]) === "at your feet") h.putInHands(s); } },

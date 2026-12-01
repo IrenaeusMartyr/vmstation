@@ -51,8 +51,26 @@ export interface Species {
   /** The species' own armour, on every zone (golems) */
   armor?: number;
   life?(h: Human, seconds: number): void;
-  /** Vertical sprite scale. Dwarves are short */
+  /** Vertical sprite scale */
   scaleY?: number;
+  /** Sheet the limb sprites come from, when it isn't human_parts(_greyscale) (lava dwarfs) */
+  limbsIcon?: string;
+  /** The limb sheet has no separate hand sprites, the arms include them */
+  noHandSprites?: boolean;
+  /** face_y_offset / hair_y_offset: eyes and lips, hair and beards sit lower on short bodies */
+  faceYOffset?: number;
+  hairYOffset?: number;
+  /** NO_UNDERWEAR */
+  noUnderwear?: boolean;
+  /** coldmod / heatmod: temperature damage multipliers */
+  coldMod?: number;
+  heatMod?: number;
+  /** mutant_organs: extra organs the species grows (the lava dwarf's alcohol vessel) */
+  mutantOrgans?: string[];
+  /** A line under the name when someone examines one (lava dwarfs) */
+  examineText?: string;
+  /** mutanteyes: the eyes a body of this species gets */
+  mutantEyes?: string;
   /** Text shown in the char setup */
   /** Original special_step_sounds: footsteps that replace the floor's */
   stepSounds?: string[];
@@ -238,46 +256,32 @@ add(base({
   speedMod: -0.1,
 }));
 
+// Lava dwarfs, from tgstation PR #27761 (species_types/dwarf.dm). Short, sturdy, slow, they see in the dark and
+// run on booze: the alcohol vessel (mining/dwarves.ts) heals them while it's full and makes them miserable when
+// it's empty. Not playable from character setup, only through the strange portal in their fortress
 add(base({
   id: "dwarf",
-  name: "Lava Dwarf",
-  // Original dwarves are humans with dwarfism: human limbs, squished (scaleY). There are no dwarf_* body sprites
-  limbsId: "human",
+  name: "Dwarf",
+  limbsIcon: "icons/vm/dwarf/mob/human_parts_greyscale",
+  noHandSprites: true,
   useSkinTone: true,
   hasHair: true,
-  languages: [],
-  // Lava dwarfs, the full tg treatment (issue #54): short, lavaproof, dwarvish, and they run on booze.
-  // A sober dwarf is a sad dwarf, and a sad dwarf eventually gets alcohol withdrawal
-  traits: [Trait.Dwarf, Trait.AlcoholTolerance, Trait.ResistHeat, Trait.Lavaproof],
-  scaleY: 0.8,
-  punchDamageLow: 3,
+  languages: ["dwarvish"],
+  traits: [Trait.NoBreath],
+  noUnderwear: true,
+  faceYOffset: -3,
+  hairYOffset: -4,
+  speedMod: 1,
+  bruteMod: 0.9,
+  coldMod: 0.85,
   punchDamageHigh: 11,
-  burnMod: 0.8,
-  speedMod: 0.1,
+  mutantOrgans: ["/obj/item/organ/alcoholvessel"],
+  mutantEyes: "/obj/item/organ/eyes/night_vision",
+  examineText: "A short, sturdy creature fond of drink and industry.",
   onGain: (h) => {
-    if (h.facialHairStyle === "Shaved") h.facialHairStyle = "Beard (Dwarf)";
+    h.facialHairStyle = pick(["Beard (Dwarf)", "Beard (Very Long)", "Beard (Full)"]);
   },
-  life: (h, seconds) => {
-    const d = h as Human & { dwarfSober?: number; dwarfNag?: number };
-    if (h.drunkenness >= 5) {
-      // A well-oiled dwarf patches up on its own
-      d.dwarfSober = 0;
-      h.adjustBruteLoss(-0.2 * seconds);
-      h.adjustFireLoss(-0.2 * seconds);
-      return;
-    }
-    d.dwarfSober = (d.dwarfSober ?? 0) + seconds;
-    if (d.dwarfSober < 600) return;
-    d.dwarfNag = (d.dwarfNag ?? 0) + seconds;
-    if (d.dwarfNag < 60) return;
-    d.dwarfNag = 0;
-    if (d.dwarfSober < 1200) h.toChat("<span class='warning'>Your beard itches. You could really go for a drink right now.</span>");
-    else {
-      h.toChat("<span class='danger'>Your hands are shaking. You NEED a drink!</span>");
-      h.adjustToxLoss(2);
-      h.jitteriness = Math.max(h.jitteriness, 10);
-    }
-  },
+  randomName: () => `${pick(namesFile("dwarf_first"))} ${pick(namesFile("dwarf_last"))}`,
 }));
 
 add(base({

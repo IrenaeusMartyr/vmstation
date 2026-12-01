@@ -185,11 +185,11 @@ function handleEnvironment(m: Living, seconds: number) {
   }
   if (m.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT && !m.hasTrait(Trait.ResistHeat)) {
     const dmg = m.bodytemperature < 400 ? 1 : m.bodytemperature < 460 ? 3 : 8;
-    m.adjustFireLoss(dmg * 1.5);
+    m.adjustFireLoss(dmg * 1.5 * (h?.species.heatMod ?? 1));
     list.push({ id: "temp", state: m.bodytemperature < 400 ? "hot1" : "hot2", name: "Too Hot", desc: "You're flaming hot! Get somewhere cooler and take off any insulating clothing like a fire suit." });
   } else if (m.bodytemperature < BODYTEMP_COLD_DAMAGE_LIMIT && !m.hasTrait(Trait.ResistCold)) {
     const dmg = m.bodytemperature > 200 ? 0.5 : m.bodytemperature > 120 ? 1.5 : 3;
-    m.adjustFireLoss(dmg * 1.5);
+    m.adjustFireLoss(dmg * 1.5 * (h?.species.coldMod ?? 1));
     list.push({ id: "temp", state: m.bodytemperature > 200 ? "cold1" : "cold2", name: "Too Cold", desc: "You're freezing cold! Get somewhere warmer and take off any insulating clothing like a space suit." });
   }
   alerts(m as Living & Alertable, list);

@@ -1,0 +1,12 @@
+{
+ "width": 16,
+ "height": 16,
+ "columns": 1,
+ "states": {
+  "dwarf": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

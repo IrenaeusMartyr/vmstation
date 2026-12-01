@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
+Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 ## code
 
@@ -213,7 +213,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 | ai.dm | not ported | 0 | - |
 | click.dm | ported | 1 | [src/game/click.ts](../server/src/game/click.ts) |
 | cyborg.dm | not ported | 0 | - |
-| drag_drop.dm | ported | 2 | [src/engine/item.ts](../server/src/engine/item.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/items.ts](../server/src/game/items/items.ts) |
+| drag_drop.dm | ported | 2 | [src/engine/item.ts](../server/src/engine/item.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | item_attack.dm | not ported | 0 | - |
 | observer.dm | not ported | 0 | - |
 | other_mobs.dm | not ported | 0 | - |
@@ -395,7 +395,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 | mutable_appearance.dm | not ported | 0 | - |
 | mutations.dm | ported | 2 | [src/game/genetics/dna.ts](../server/src/game/genetics/dna.ts), [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
 | numbered_display.dm | typetree only | 1 | - |
-| outfit.dm | typetree only | 1 | - |
+| outfit.dm | ported | 1 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | position_point_vector.dm | typetree only | 3 | - |
 | profiling.dm | not ported | 0 | - |
 | progressbar.dm | typetree only | 1 | - |
@@ -917,7 +917,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 | Beacon.dm | typetree only | 1 | - |
 | PDApainter.dm | ported | 1 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 | Sleeper.dm | ported | 5 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
-| _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
+| _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | ai_slipper.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | airlock_control.dm | ported | 5 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts), [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | announcement_system.dm | ported | 1 | [src/game/machinery/announcer.ts](../server/src/game/machinery/announcer.ts) |
@@ -2679,7 +2679,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 | beanie.dm | typetree only | 17 | - |
 | collectable.dm | typetree only | 21 | - |
 | hardhat.dm | typetree only | 10 | - |
-| helmet.dm | typetree only | 27 | - |
+| helmet.dm | ported | 27 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | jobs.dm | typetree only | 24 | - |
 | misc.dm | typetree only | 55 | - |
 | misc_special.dm | typetree only | 12 | - |
@@ -2717,7 +2717,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _shoes.dm | typetree only | 1 | - |
+| _shoes.dm | ported | 1 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | bananashoes.dm | typetree only | 1 | - |
 | colour.dm | typetree only | 18 | - |
 | magboots.dm | ported | 3 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
@@ -2740,7 +2740,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _suits.dm | ported | 1 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
-| armor.dm | typetree only | 30 | - |
+| armor.dm | ported | 30 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | bio.dm | typetree only | 15 | - |
 | chaplainsuits.dm | typetree only | 12 | - |
 | cloaks.dm | typetree only | 12 | - |
@@ -2756,7 +2756,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _under.dm | typetree only | 1 | - |
+| _under.dm | ported | 1 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | accessories.dm | typetree only | 29 | - |
 | color.dm | typetree only | 21 | - |
 | costume.dm | typetree only | 34 | - |
@@ -2803,7 +2803,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 |---|---|---|---|
 | detective_work.dm | ported | 0 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
 | evidence.dm | ported | 2 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
-| footprints_and_rag.dm | ported | 3 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
+| footprints_and_rag.dm | ported | 3 | [src/game/forensics.ts](../server/src/game/forensics.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | scanner.dm | ported | 2 | [src/game/forensics.ts](../server/src/game/forensics.ts) |
 
 ## code/modules/discord
@@ -2950,7 +2950,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| drinks.dm | ported | 36 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
+| drinks.dm | ported | 36 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts), [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
 
 ## code/modules/food_and_drinks/drinks/drinks
 
@@ -3201,7 +3201,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 | common.dm | typetree only | 1 | - |
 | draconic.dm | typetree only | 1 | - |
 | drone.dm | typetree only | 1 | - |
-| language.dm | typetree only | 1 | - |
+| language.dm | ported | 1 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | language_holder.dm | typetree only | 13 | - |
 | language_menu.dm | typetree only | 1 | - |
 | machine.dm | typetree only | 1 | - |
@@ -4717,7 +4717,7 @@ Totals: 861 ported, 1524 typetree only, 543 not ported, 2928 files.
 | helpers.dm | not ported | 0 | - |
 | liver.dm | ported | 6 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | lungs.dm | typetree only | 5 | - |
-| organ_internal.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| organ_internal.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | stomach.dm | ported | 4 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | tails.dm | typetree only | 3 | - |
 | tongue.dm | typetree only | 10 | - |

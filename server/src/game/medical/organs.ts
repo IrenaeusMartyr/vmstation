@@ -9,6 +9,7 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { Human, Carbon } from "../mobs/human";
+import type { Species } from "../mobs/species";
 import { Observer } from "../mobs/observer";
 import { Subsystem, Master } from "../../controllers/master";
 import { registerUI } from "../ui";
@@ -30,6 +31,7 @@ const DEFAULT_ORGANS: Record<string, string> = {
 export const ORGAN_ZONE: Record<string, "head" | "chest"> = {
   brain: "head", eye_sight: "head", tongue: "head", ears: "head",
   heart: "chest", lungs: "chest", liver: "chest", stomach: "chest", appendix: "chest",
+  dwarf_organ: "chest",
 };
 
 const ORGAN_SYNTHETIC = 1 << 0;
@@ -123,6 +125,50 @@ export class Organ extends Item {
   }
 }
 
+// LIGHTING_PLANE_ALPHA_*: how much of the darkness a pair of eyes leaves in place
+const LIGHTING_ALPHAS = [255, 192, 128, 0];
+const LIGHTING_PLANE_ALPHA_NV_TRAIT = 245;
+
+/** eyes.dm: the eyes set how dark the dark looks (lighting_alpha). Night vision eyes cycle it from an action button */
+export class Eyes extends Organ {
+  override type = "/obj/item/organ/eyes";
+  seeInDark = 2;
+  /** Unset on ordinary eyes: normal darkness, or a little less with the Night Vision quirk */
+  lightingAlpha: number | null = null;
+  nightVision = false;
+  get actionId() {
+    return `eyes_${this.id}`;
+  }
+  alphaFor(owner: Human) {
+    return this.lightingAlpha ?? (owner.hasTrait("night_vision" as Trait) ? LIGHTING_PLANE_ALPHA_NV_TRAIT : 255);
+  }
+  /** update_sight() for the parts the eyes own */
+  applyTo(owner: Human) {
+    owner.seeInDark = this.seeInDark;
+    owner.lightingAlpha = this.alphaFor(owner);
+    if (this.nightVision && !owner.actions.some((a) => a.id === this.actionId)) {
+      owner.addAction({ id: this.actionId, name: `Use ${this.name}`, icon: this.icon, state: this.iconState, use: () => this.cycle(owner) });
+    }
+  }
+  /** night_vision/ui_action_click: visible, mostly visible, mostly invisible, invisible, round again */
+  cycle(owner: Human) {
+    const i = LIGHTING_ALPHAS.indexOf(this.lightingAlpha ?? 255);
+    this.lightingAlpha = LIGHTING_ALPHAS[(i + 1) % LIGHTING_ALPHAS.length];
+    if (this.loc === owner) owner.lightingAlpha = this.lightingAlpha;
+  }
+  override onLife(owner: Human) {
+    super.onLife(owner);
+    if (owner.lightingAlpha !== this.alphaFor(owner) || owner.seeInDark !== this.seeInDark) this.applyTo(owner);
+  }
+}
+
+world.events.on("organRemoved", (h: Human, o: Organ) => {
+  if (!(o instanceof Eyes)) return;
+  h.seeInDark = 2;
+  h.lightingAlpha = 255;
+  h.removeAction(o.actionId);
+});
+
 /** Livers filter small amounts of toxins and get hurt by bigger ones (liver.dm) */
 export class Liver extends Organ {
   override type = "/obj/item/organ/liver";
@@ -209,14 +255,40 @@ export function insertOrgan(h: Human, o: Organ, user: Mob | null) {
   if (getOrgan(h, o.slot)) return false;
   if (user) user.unequip(o, true);
   o.forceMove(h);
+  if (o instanceof Eyes) o.applyTo(h);
   log(LogCategory.Attack, `${user?.ckey ?? "?"} inserted ${o.name} into ${h.ckey ?? "npc"}/${h.realName}`);
   return true;
+}
+
+/** species/regenerate_organs(): the species' own eyes and its mutant organs, the old species' ones gone */
+function regenerateOrgans(h: Human, old: Species | null) {
+  const sp = h.species;
+  for (const path of old?.mutantOrgans ?? []) {
+    if (sp.mutantOrgans?.includes(path)) continue;
+    for (const o of organs(h)) if (o.type === path) o.qdel();
+  }
+  const wantEyes = sp.mutantEyes ?? DEFAULT_ORGANS.eye_sight;
+  const eyes = getOrgan(h, "eye_sight");
+  if (eyes && eyes.type !== wantEyes && (old?.mutantEyes || sp.mutantEyes)) {
+    world.events.emit("organRemoved", h, eyes);
+    eyes.qdel();
+    if (typeExists(wantEyes)) {
+      const e = world.spawn<Organ>(wantEyes, h);
+      if (e instanceof Eyes) e.applyTo(h);
+    }
+  }
+  for (const path of sp.mutantOrgans ?? []) {
+    if (!typeExists(path) || organs(h).some((o) => o.type === path)) continue;
+    world.spawn(path, h);
+  }
 }
 
 // Every new human gets their insides
 world.events.on("humanCreated", (h: Human) => {
   for (const path of Object.values(DEFAULT_ORGANS)) if (typeExists(path)) world.spawn(path, h);
+  if (h.species.mutantEyes || h.species.mutantOrgans) regenerateOrgans(h, null);
 });
+world.events.on("speciesChanged", (h: Human, old: Species) => regenerateOrgans(h, old));
 
 // Brain damage lives on the mob (adjustBrainLoss), so the brain item stays out of the organ damage model
 const damageable = (o: Organ) => !(o instanceof Brain);
@@ -370,6 +442,7 @@ export function organMenu(user: Mob, target: Human, zone: string) {
 registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
 registerType("/obj/item/organ/liver", Liver);
+registerType("/obj/item/organ/eyes", Eyes);
 
 world.events.on("healAllOrgans", (m: Mob) => {
   if (!(m instanceof Human)) return;

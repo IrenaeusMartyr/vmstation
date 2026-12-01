@@ -1,10 +1,10 @@
-// Playable species from the settings; lava dwarfs from their stasis pods; podpeople from replica pods
+// Playable species from the settings; lava dwarfs through the strange portal; podpeople from replica pods
 import { test } from "node:test";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
 
-test("playable species, lava dwarf pods and replica pods", async () => {
+test("playable species, the dwarf portal and replica pods", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Stat } = await import("../src/engine/mob");
@@ -12,7 +12,8 @@ test("playable species, lava dwarf pods and replica pods", async () => {
   const { applyPrefsToHuman } = await import("../src/game/preferences");
   const { SSticker } = await import("../src/game/ticker");
   const { ghostize } = await import("../src/game/mobs/observer");
-  const { LavaDwarfSpawn } = await import("../src/game/mob_spawn");
+  const { MigrantSpawner, AlcoholVessel, dwarves } = await import("../src/game/mining/dwarves");
+  const { getOrgan, Eyes } = await import("../src/game/medical/organs");
   const { ReplicaPodSeed } = await import("../src/game/botany/replicapod");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -33,20 +34,52 @@ test("playable species, lava dwarf pods and replica pods", async () => {
   assert.equal(joiner.speciesId, "human", "not a lava dwarf from character setup");
   assert.equal(joinerPlayer.prefs.species, "human", "and the character was reset to human");
 
-  // A ghost clicks a dwarven stasis pod and becomes a lava dwarf
+  // A ghost clicks the strange portal and migrates in as a dwarf
   SSticker.phase = "playing";
-  const pod = world.spawn<any>("/obj/effect/mob_spawn/human/lava_dwarf", at(1));
-  assert.ok(pod instanceof LavaDwarfSpawn);
+  const portal = world.spawn<any>("/obj/machinery/migrant_spawner", at(1));
+  assert.equal(portal instanceof MigrantSpawner, true);
   const ghost = world.spawn<any>("/mob/dead/observer", at(1));
-  const base: any = { ckey: "deadguy", mob: ghost, setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = base.ckey; } };
+  const base: any = { ckey: "deadguy", mob: ghost, prefs: { ...joinerPlayer.prefs, species: "human", realName: "Bob", randomName: false }, setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = base.ckey; } };
   const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
   ghost.client = player;
   (world.players as Set<any>).add(player);
-  pod.attackGhost(ghost);
+  portal.attackGhost(ghost);
   const dwarf = player.mob;
-  assert.ok(dwarf.speciesId === "dwarf" && dwarf.stat === Stat.Conscious, "a living lava dwarf");
-  assert.ok(dwarf.held.some((i: any) => i?.isType("/obj/item/pickaxe")), "with a pickaxe");
-  assert.equal(pod.uses, 2, "two pods left");
+  assert.ok(dwarf.speciesId === "dwarf" && dwarf.stat === Stat.Conscious, "a living dwarf");
+  assert.notEqual(dwarf.realName, "Bob", "with a dwarvish name");
+  assert.ok(dwarf.slots.w_uniform?.isType("/obj/item/clothing/under/dwarf") && dwarf.slots.shoes?.isType("/obj/item/clothing/shoes/dwarf"), "in a tunic and dwarf shoes");
+  assert.ok(dwarf.slots.back?.isType("/obj/item/storage/backpack/satchel/leather"), "with a leather satchel");
+  assert.equal(portal.spawnsLeft, 5, "five spawns left");
+  assert.ok(dwarves().includes(dwarf));
+  assert.ok(dwarf.hasLanguage("dwarvish"), "speaks Nol");
+  assert.ok(["Beard (Dwarf)", "Beard (Very Long)", "Beard (Full)"].includes(dwarf.facialHairStyle), "bearded");
+  // The species' organs: night vision eyes and the alcohol vessel
+  const eyes = getOrgan(dwarf, "eye_sight") as any;
+  assert.ok(eyes instanceof Eyes && eyes.type === "/obj/item/organ/eyes/night_vision" && dwarf.lightingAlpha === 192, "sees in the dark");
+  eyes.cycle(dwarf);
+  assert.equal(dwarf.lightingAlpha, 128, "the eyes' action button cycles the darkness");
+  const vessel = getOrgan(dwarf, "dwarf_organ") as any;
+  assert.equal(vessel instanceof AlcoholVessel, true);
+  vessel.storedAlcohol = 450;
+  dwarf.adjustBruteLoss(10);
+  vessel.booze(dwarf);
+  assert.equal(dwarf.bruteLoss, 9.5, "a full vessel heals");
+  // brutemod 0.9
+  dwarf.applyDamage(10, "brute");
+  assert.equal(dwarf.bruteLoss, 18.5, "tough skin");
+  dwarf.adjustBruteLoss(-18.5);
+  // Dwarf clothes only fit dwarfs, and dwarfs can't hit the portal
+  const tunic = world.spawn<any>("/obj/item/clothing/under/dwarf", at(0));
+  assert.equal(joiner.canEquip(tunic, "w_uniform", true), false, "too small for a human");
+  const pick = world.spawn<any>("/obj/item/pickaxe", at(1));
+  assert.equal(portal.attackBy(pick, dwarf), true);
+  // Out of room
+  portal.spawnsLeft = 0;
+  const ghost2 = world.spawn<any>("/mob/dead/observer", at(1));
+  const said: string[] = [];
+  ghost2.toChat = (m: string) => said.push(m);
+  portal.attackGhost(ghost2);
+  assert.ok(said.some((m) => m.includes("no more room")), "the fortress is full");
 
   // The dwarf dies; a botanist draws their blood and grows them back as a podperson
   const syringe = world.spawn<any>("/obj/item/reagent_containers/syringe", at(2));

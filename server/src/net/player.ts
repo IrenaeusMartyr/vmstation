@@ -126,6 +126,7 @@ export class Player {
   /** Last hud icons sent per atom (json), so we only resend when they change */
   private knownHuds = new Map<number, string>();
   private lastEye = "";
+  private lastLightingAlpha = 255;
   private chatQueue: ChatMessage[] = [];
   private hudDirty = true;
   private lastStat = "";
@@ -219,6 +220,7 @@ export class Player {
     this.known.clear();
     this.knownHuds.clear();
     this.lastEye = "";
+    this.lastLightingAlpha = -1;
     this.lastMaskKey = "";
     this.hudDirty = true;
     this.lastStat = "";
@@ -337,6 +339,10 @@ export class Player {
       if (eyeKey !== this.lastEye) {
         this.lastEye = eyeKey;
         frame.eye = { x: eye.x, y: eye.y, z: eye.z, follow: (mob.eye ?? mob).isTurf() ? undefined : (mob.eye ?? mob).id };
+      }
+      if (mob.lightingAlpha !== this.lastLightingAlpha) {
+        this.lastLightingAlpha = mob.lightingAlpha;
+        frame.lightingAlpha = mob.lightingAlpha;
       }
     }
     for (const id of this.known.keys()) {

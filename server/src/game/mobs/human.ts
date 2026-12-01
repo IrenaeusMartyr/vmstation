@@ -1,7 +1,7 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
-import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE } from "./living";
+import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type DamageKind } from "./living";
 import { Mob, Stat, Intent } from "../../engine/mob";
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
@@ -221,6 +221,7 @@ export class Human extends Carbon {
     // species languages are extras on top of what the mob knows; swap the old species' set for the new one
     for (const l of this.species.languages) if (!getSpecies(id).languages.includes(l)) this.removeLanguage(l);
     this.species.onLose?.(this);
+    const old = this.species;
     // The species' inherent traits come and go with it
     for (const t of this.species.traits) if (!getSpecies(id).traits.includes(t)) this.traits.delete(t);
     this.speciesId = id;
@@ -231,7 +232,16 @@ export class Human extends Carbon {
     if (this.species.defaultLanguage) this.selectedLanguage = this.species.defaultLanguage;
     this.resetFoodPrefs();
     this.scaleY = this.species.scaleY ?? 1;
+    // regenerate_organs(): the species' own eyes and extra organs (medical/organs.ts)
+    world.events.emit("speciesChanged", this, old);
     this.updateIcon();
+  }
+
+  /** species/apply_damage: the species' brute and burn modifiers */
+  override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
+    if (kind === "brute") amount *= this.species.bruteMod;
+    else if (kind === "burn" || kind === "fire") amount *= this.species.burnMod;
+    return super.applyDamage(amount, kind, zone, blocked);
   }
 
   /** the species' food likes from its /datum/species type (liked_food etc.) */
@@ -283,6 +293,11 @@ export class Human extends Carbon {
     if (this.slots[slot]) return false;
     const flag = SLOT_FLAG[slot];
     if (!this.species.canWear(slot, item)) return false;
+    // species/can_equip: clothing made for, or not for, certain species
+    const fit = item as Item & { speciesClothingBlacklist?: string[] | null; speciesClothingWhitelist?: string[] | null };
+    if (fit.speciesClothingBlacklist) {
+      if (fit.speciesClothingBlacklist.includes(this.speciesId)) return false;
+    } else if (fit.speciesClothingWhitelist && !fit.speciesClothingWhitelist.includes(this.speciesId)) return false;
     switch (slot) {
       case "l_store":
       case "r_store":
@@ -480,6 +495,7 @@ export class Human extends Carbon {
     } else {
       const parts = ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"];
       for (const part of parts) {
+        if (sp.noHandSprites && (part === "l_hand" || part === "r_hand")) continue;
         // Lost limbs don't get drawn (hands go with their arm), robot limbs use the augment sprites
         const limb = part === "l_hand" ? "l_arm" : part === "r_hand" ? "r_arm" : part;
         if (this.missingLimbs.has(limb)) continue;
@@ -490,19 +506,23 @@ export class Human extends Carbon {
         }
         const gendered = part === "chest" || part === "head";
         const state = `${sp.limbsId}_${part}${gendered ? (sp.sexes ? `_${g}` : "") : ""}`;
-        o.push({ icon: sp.greyscale ? "icons/mob/human_parts_greyscale" : "icons/mob/human_parts", state, layer: 1, color: sp.greyscale ? skin : undefined });
+        o.push({ icon: sp.limbsIcon ?? (sp.greyscale ? "icons/mob/human_parts_greyscale" : "icons/mob/human_parts"), state, layer: 1, color: sp.greyscale ? skin : undefined });
       }
     }
     // underwear goes under clothes
-    const uw = underwearState(this.underwear);
-    if (uw) o.push({ icon: "icons/mob/underwear", state: uw, layer: 2 });
-    const us = underwearState(this.undershirt);
-    if (us) o.push({ icon: "icons/mob/underwear", state: us, layer: 2.1 });
-    const so = underwearState(this.socks);
-    if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
-    if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor });
+    if (!sp.noUnderwear) {
+      const uw = underwearState(this.underwear);
+      if (uw) o.push({ icon: "icons/mob/underwear", state: uw, layer: 2 });
+      const us = underwearState(this.undershirt);
+      if (us) o.push({ icon: "icons/mob/underwear", state: us, layer: 2.1 });
+      const so = underwearState(this.socks);
+      if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
+    }
+    const facePy = sp.faceYOffset || undefined;
+    const hairPy = sp.hairYOffset || undefined;
+    if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor, py: facePy });
     // Lipstick (original lip_style/lip_color)
-    if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined });
+    if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined, py: facePy });
     for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
     // Things that hang about a body without being worn (the cult's halos)
     world.events.emit("humanOverlays", this, o);
@@ -536,9 +556,9 @@ export class Human extends Carbon {
     const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & 512);
     if (!this.husked && sp.hasHair && !this.missingLimbs.has("head")) {
       const fh = facialHairState(this.facialHairStyle);
-      if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.facialHairColor });
+      if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.facialHairColor, py: hairPy });
       const h = hairState(this.hairStyle);
-      if (h && !hidesHair) o.push({ icon: "icons/mob/human_face", state: h, layer: 14.1, color: this.hairColor });
+      if (h && !hidesHair) o.push({ icon: "icons/mob/human_face", state: h, layer: 14.1, color: this.hairColor, py: hairPy });
     }
 
     // Stuff in hands
@@ -738,6 +758,7 @@ export class Human extends Carbon {
     // TRAIT_PROSOPAGNOSIA: every face is a stranger's
     const obscure = user instanceof Living && user.hasTrait("prosopagnosia" as Trait);
     const lines: string[] = [`This is <b>${escapeHtml(obscure ? "Unknown" : this.visibleName())}</b>!`];
+    if (this.species.examineText) lines.push(this.species.examineText);
     const worn: [SlotName, string][] = [
       ["w_uniform", `${he} ${is} wearing`], ["head", `${he} ${is} wearing`], ["wear_suit", `${he} ${is} wearing`],
       ["back", `${he} ${has} on ${their} back`], ["gloves", `${he} ${has} on ${their} hands`], ["belt", `${he} ${has} on ${their} belt`],

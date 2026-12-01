@@ -70,6 +70,8 @@ export class MapScene extends Phaser.Scene {
   private dragFrom: { id: number; slot?: string; x: number; y: number } | null = null;
   /** shows/hides lighting (admins and ghosts toggle this) */
   lightingOn = true;
+  /** The viewer's lighting_alpha (night vision) */
+  lightingAlpha = 255;
 
   constructor() {
     super("map");
@@ -152,6 +154,10 @@ export class MapScene extends Phaser.Scene {
       if (v) this.rebuild(v);
     }
     if (f.move) for (const m of f.move) this.moveAtom(m.id, m.x, m.y, m.glide, m.dir);
+    if (f.lightingAlpha !== undefined) {
+      this.lightingAlpha = f.lightingAlpha;
+      this.lightDirty = true;
+    }
     if (f.visible) {
       this.visible = f.visible;
       this.drawMask();
@@ -411,7 +417,7 @@ export class MapScene extends Phaser.Scene {
     const ox = (vis.x0 - 3) * TILE;
     const oy = -(vis.y0 + 2) * TILE;
     rt.setPosition(ox, oy);
-    const darkness = 0.88;
+    const darkness = 0.88 * (this.lightingAlpha / 255);
     for (let row = -2; row < vis.h + 2; row++) {
       for (let col = -2; col < vis.w + 2; col++) {
         const x = vis.x0 + col;

@@ -8,6 +8,7 @@ someone else's work.
 | Game code (server/, client/, shared/, tools/) | AGPL v3 | /vm/station, /tg/station13 and contributors. ported to TypeScript for /vm/station |
 | /tg/station code from before commit 333c566b (2014-12-31) that this port is derived from | GPL v3 (`docs/GPLv3.txt`) | /tg/station13 |
 | Icons (`client/public/assets/icons`, `client/public/assets/goon`) | CC BY-SA 3.0 unless noted | /tg/station13, Goonstation, and the artists credited in the original repo |
+| Lava dwarf sprites (`client/public/assets/icons/vm/dwarf`), code and maps ported from tgstation pull request #27761 ("Adds Lavaland dwarfs"), and its dwarf name lists (`server/data/strings/names/dwarf_*.txt`) | CC BY-SA 3.0 (sprites), AGPL v3 (code, maps, strings) | Iamgoofball and the /tg/station13 contributors of https://github.com/tgstation/tgstation/pull/27761 |
 | Goonstation assets (`goon/` folders) | CC BY-NC-SA 3.0 | Goonstation. **non-commercial**, do not sell them |
 | Sounds (`client/public/assets/sound`) | CC BY-SA 3.0 unless noted | /tg/station13 and contributors |
 | Title screens | see `client/public/assets/title_screens/LICENSE.txt` | |

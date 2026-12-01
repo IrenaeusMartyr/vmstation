@@ -148,6 +148,7 @@ import "./mining/silo";
 import "./mining/fulton";
 import "./mining/shelters";
 import "./mining/minebot";
+import "./mining/dwarves";
 import "./mining/labor";
 import "./mining/marker_beacons";
 import "./mining/kinetic";

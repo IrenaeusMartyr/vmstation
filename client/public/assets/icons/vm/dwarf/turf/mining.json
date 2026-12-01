@@ -1,0 +1,17 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 2,
+ "states": {
+  "rock_clay": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_adamantine": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

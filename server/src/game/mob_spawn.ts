@@ -7,7 +7,7 @@ import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Obj } from "../engine/obj";
 import { registerType } from "../engine/registry";
-import { resolvedVars, typeExists, defineType } from "../engine/typetree";
+import { resolvedVars, typeExists } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
@@ -131,45 +131,4 @@ export class MobSpawn extends Obj {
   }
 }
 
-// ---- lava dwarfs ----
-// A /vm/station species (issue #54) that isn't in character setup: dead players join as one from these pods
-defineType("/obj/effect/mob_spawn/human/lava_dwarf", "/obj/effect/mob_spawn/human", {
-  name: "dwarven stasis pod",
-  desc: "An ancient pod carved from basalt. Something short and bearded sleeps inside.",
-  icon: "icons/obj/machines/sleeper.dmi",
-  iconState: "oldpod",
-  density: true,
-  roundstart: false,
-  death: false,
-  mobName: "",
-  random: true,
-  uses: 3,
-  assignedrole: "Lava Dwarf",
-  flavourText: "<span class='big bold'>You are a lava dwarf,</span><b> one of the stout folk who make their home on the lava planet. You walk through lava like carpet and heal while you're drunk, but you grow ill if you stay sober for long. Mine, brew, and build your hold. You are not part of the station's crew, and you don't remember anything from your past lives.</b>",
-  uniform: "/obj/item/clothing/under/rank/miner/lavaland",
-  shoes: "/obj/item/clothing/shoes/workboots/mining",
-  back: "/obj/item/storage/backpack/explorer",
-  belt: "/obj/item/storage/belt/mining",
-});
-
-export class LavaDwarfSpawn extends MobSpawn {
-  override type = "/obj/effect/mob_spawn/human/lava_dwarf";
-  override equip(m: Living) {
-    if (m instanceof Human) {
-      m.setSpecies("dwarf");
-      m.realName = m.name = SPECIES_DWARF_NAME();
-    }
-    super.equip(m);
-    if (m instanceof Human) {
-      const pick = world.spawn("/obj/item/pickaxe", m.getTurf());
-      m.putInHands(pick as never);
-    }
-  }
-}
-/** A dwarvish name: given name, then a clan */
-function SPECIES_DWARF_NAME() {
-  return `${pick(["Urist", "Kadol", "Bomrek", "Datan", "Ingish", "Olin", "Zuglar", "Asob", "Sodel", "Mafol", "Ast", "Tobul"])} ${pick(["Ironbeard", "Stoneshield", "Ashfist", "Magmaborn", "Deepdelver", "Cinderhand", "Basaltbrow", "Lavawalker"])}`;
-}
-
 registerType("/obj/effect/mob_spawn", MobSpawn);
-registerType("/obj/effect/mob_spawn/human/lava_dwarf", LavaDwarfSpawn);

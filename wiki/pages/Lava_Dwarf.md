@@ -1,21 +1,26 @@
 # Lava Dwarf
 
-Lava dwarfs are stout folk from the lava planet. They were on /tg/station, and on /vm/station they live on [[Lavaland]]: they aren't in character setup, but once you're dead you can join as one from the **dwarven stasis pods** somewhere on lavaland (click a pod as a ghost; each holds three dwarfs). You start with mining gear and a pickaxe, and you're not part of the station's crew.
+Dwarfs are short, sturdy folk who came to [[Lavaland]] from The Mountainhomes. They aren't in character setup: once you're dead, click the **strange portal** on lavaland as a ghost to migrate in as a dwarf. You keep your own character's look and gender, get a dwarvish name, and arrive in a dwarf tunic and shoes with a leather satchel. The portal has room for six migrants.
+
+You're not part of the station's crew. Your objective is to make claim to these hellish lands: build a great fortress and mine the rock for its precious metals, in the name of the Dwarven people. The station is nearby, and it's dangerous to fight them, so don't invade unless they really provoke you.
 
 ## Traits
-* **Short.** Like, actually short. Your sprite is squished.
-* **Lavaproof.** Walk through lava like its carpet. Also resistant to heat and burns.
-* **Bearded.** You spawn with a dwarf beard if you didn't pick one.
-* **Dwarvish.** You speak Dwarvish (and Galactic Common).
-* **Strong punches.**
-* A bit slower on their short little legs.
+* **Short.** Dwarfs have their own short body sprites.
+* **Sturdy.** Take 10% less brute damage and 15% less damage from the cold, and punch a little harder.
+* **Slow.** Short little legs.
+* **No breathing.** Dwarfs don't need air.
+* **Night vision.** Dwarf eyes see in the dark. Their action button cycles how much of the darkness they see through.
+* **Bearded.** Every dwarf has a dwarf beard, a very long beard or a full beard.
+* **Nol.** Dwarfs speak Nol, the secret language of the Dwarves (`,5`), as well as Galactic Common.
+* **No underwear.**
+* Only dwarfs fit in dwarf clothes.
 
-## Booze
-Dwarves run on alcohol:
-* While you're drunk, your body slowly heals bruises and burns.
-* After about **10 minutes sober** you start wanting a drink.
-* After **20 minutes sober** you get the shakes and start taking toxin damage. Go to the bar.
-* You're tolerant to alcohol, so it takes a lot to get you drunk.
+## The alcohol vessel
+Dwarfs have an alcohol vessel ("adamantine infused lungs") in their chest. It starts half full and slowly drains.
+* **Beard sense:** every few seconds, your beard picks up the ore in the rock around you, like a mining scanner.
+* **Booze:** any alcohol you drink tops the vessel up; stronger drinks fill it faster. While it's very full, you slowly heal brute, burn, suffocation and cellular damage.
+* **A dry spell:** as the vessel runs low you start craving a drink, and an empty vessel hurts, a lot.
+* **Filth:** dwarfs can't stand corpses, gibs and blood lying around. A dirty room makes you queasy, and a really filthy one makes you vomit.
 
 See [[Guide to food and drinks]] for what to drink.
 

@@ -1,0 +1,112 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 16,
+ "states": {
+  "mold1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "anvil": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hammer": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mold2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pickaxe_head": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pickaxe_base": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sword_blade": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sword_base": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blob_base": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mold_pickaxe": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mold_blade": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mold_shovel": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shovel_head": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "helmet": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armor": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hammer_head": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smelter": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dwarf_bolt": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dwarf_crossbow": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dwarf_bolt_item": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dwarf_shield": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}
