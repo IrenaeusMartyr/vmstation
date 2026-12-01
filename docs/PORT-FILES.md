@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1076 ported, 1335 typetree only, 517 not ported, 2928 files.
+Totals: 1077 ported, 1334 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1433,7 +1433,7 @@ Totals: 1076 ported, 1335 typetree only, 517 not ported, 2928 files.
 | implant_storage.dm | ported | 2 | [src/game/items/implants.ts](../server/src/game/items/implants.ts) |
 | implant_track.dm | ported | 4 | [src/game/items/implants.ts](../server/src/game/items/implants.ts) |
 | implantcase.dm | ported | 4 | [src/game/items/implants.ts](../server/src/game/items/implants.ts) |
-| implantchair.dm | typetree only | 3 | - |
+| implantchair.dm | ported | 3 | [src/game/machinery/implantchair.ts](../server/src/game/machinery/implantchair.ts) |
 | implanter.dm | ported | 1 | [src/game/items/implants.ts](../server/src/game/items/implants.ts) |
 | implantpad.dm | typetree only | 1 | - |
 | implantuplink.dm | ported | 4 | [src/game/items/implants.ts](../server/src/game/items/implants.ts) |
