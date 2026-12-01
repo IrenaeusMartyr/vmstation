@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1041 ported, 1368 typetree only, 519 not ported, 2928 files.
+Totals: 1043 ported, 1366 typetree only, 519 not ported, 2928 files.
 
 ## code
 
@@ -969,7 +969,7 @@ Totals: 1041 ported, 1368 typetree only, 519 not ported, 2928 files.
 | teleporter.dm | ported | 3 | [src/game/machinery/teleporter.ts](../server/src/game/machinery/teleporter.ts) |
 | transformer.dm | typetree only | 1 | - |
 | washing_machine.dm | ported | 1 | [src/game/machinery/washing.ts](../server/src/game/machinery/washing.ts) |
-| wishgranter.dm | typetree only | 1 | - |
+| wishgranter.dm | ported | 1 | [src/game/wishgranter.ts](../server/src/game/wishgranter.ts) |
 
 ## code/game/machinery/camera
 
@@ -2529,7 +2529,7 @@ Totals: 1041 ported, 1368 typetree only, 519 not ported, 2928 files.
 | spacebattle.dm | typetree only | 12 | - |
 | stationCollision.dm | typetree only | 12 | - |
 | undergroundoutpost45.dm | typetree only | 8 | - |
-| wildwest.dm | typetree only | 12 | - |
+| wildwest.dm | ported | 12 | [src/game/wishgranter.ts](../server/src/game/wishgranter.ts) |
 
 ## code/modules/buildmode
 

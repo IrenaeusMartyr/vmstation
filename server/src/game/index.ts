@@ -257,6 +257,7 @@ import "./antag/highlander";
 import "../admin/secrets";
 import "./objects/barricades";
 import "./ctf";
+import "./wishgranter";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";
