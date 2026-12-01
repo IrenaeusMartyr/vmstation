@@ -398,7 +398,8 @@ class ChangelingSubsystem extends Subsystem {
 Master.add(new ChangelingSubsystem());
 world.events.on("roundStart", () => lings.clear());
 
-world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean }) => {
+world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean }, channel?: string) => {
+  if (channel && channel !== "changeling") return;
   if (m instanceof Human && hivemindSay(m, text)) result.handled = true;
 });
 

@@ -647,6 +647,12 @@ export class Human extends Carbon {
       case Intent.Disarm:
         return this.disarmedBy(user);
       case Intent.Harm:
+        // attack_paw(): monkeys bite (and pass on whatever they've got)
+        if (user.isType("/mob/living/carbon/monkey")) {
+          this.attackedUnarmed(user, rand(1, 3), "bites", "sound/weapons/bite.ogg");
+          world.events.emit("monkeyBite", user, this);
+          return true;
+        }
         return this.punchedBy(user);
     }
     return false;

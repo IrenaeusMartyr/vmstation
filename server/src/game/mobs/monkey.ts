@@ -101,7 +101,10 @@ export class Monkey extends Carbon {
       }
     }
     if (weapon && weapon.force > 0) void weapon.attack(t, this);
-    else t.attackedUnarmed(this, rand(1, 3), "bites", "sound/weapons/bite.ogg");
+    else {
+      t.attackedUnarmed(this, rand(1, 3), "bites", "sound/weapons/bite.ogg");
+      world.events.emit("monkeyBite", this, t);
+    }
   }
   handleCombat() {
     if (this.pickupTarget) {

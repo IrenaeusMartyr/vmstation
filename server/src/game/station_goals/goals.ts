@@ -94,8 +94,20 @@ export function generateStationGoals() {
   }
 }
 
-world.events.on("roundStart", () => {
+world.events.on("roundStart", async () => {
   specialEnabled.clear();
+  const mode = (await import("../ticker")).SSticker.mode?.name;
+  // extended/announced: every goal at once, and Central Command says there's nothing to worry about
+  if (mode === "extended") {
+    stationGoals.length = 0;
+    for (const G of GOAL_TYPES) {
+      const g = new G();
+      stationGoals.push(g);
+      g.onReport();
+    }
+    setTimeout(() => priorityAnnounce("Thanks to the tireless efforts of our security and intelligence divisions, there are currently no credible threats to the station. All station construction projects have been authorized. Have a secure shift!", "Security Report", "sound/ai/commandreport"), rand(600, 1800) * 100);
+    return;
+  }
   generateStationGoals();
   // send_intercept(): the goals arrive with Central Command's status summary a little into the round
   setTimeout(() => {

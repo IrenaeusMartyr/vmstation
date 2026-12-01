@@ -252,8 +252,8 @@ world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) 
 });
 
 // :a hivemind
-world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean }) => {
-  if (!(m instanceof Alien)) return;
+world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean }, channel?: string) => {
+  if (!(m instanceof Alien) || (channel && channel !== "alien")) return;
   result.handled = true;
   const html = `<span class='alien'><b>Hivemind, ${escapeHtml(m.name)}</b>: ${escapeHtml(text)}</span>`;
   for (const x of world.mobs) if ((x instanceof Alien && x.stat !== Stat.Dead) || x instanceof Observer) x.toChat(html, ChatType.Say);

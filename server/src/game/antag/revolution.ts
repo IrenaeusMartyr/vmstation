@@ -19,7 +19,7 @@ import { Trait } from "../../engine/traits";
 
 const HEADS = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
 
-export const revState = { active: false, headrevs: [] as Human[], revs: [] as Human[] };
+export const revState = { active: false, headrevs: [] as Human[], revs: [] as Human[], endWhenHeadsDead: true, speedyEndsAt: 0, speedyDone: false };
 
 function heads(): Human[] {
   return [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.job && HEADS.includes(m.job));
@@ -98,8 +98,13 @@ class RevolutionSubsystem extends Subsystem {
   override priority = 86;
   override fire() {
     if (!revState.active || SSticker.phase !== "playing") return;
+    // speedy_revolution: twenty minutes in, every nuke on the station arms itself
+    if (revState.speedyEndsAt && Date.now() > revState.speedyEndsAt && !revState.speedyDone) {
+      revState.speedyDone = true;
+      world.events.emit("speedyRevolutionNukes");
+    }
     const hs = heads();
-    if (hs.length && hs.every((h) => h.stat === Stat.Dead || h.z !== world.stationZ)) {
+    if (revState.endWhenHeadsDead && hs.length && hs.every((h) => h.stat === Stat.Dead || h.z !== world.stationZ)) {
       SSticker.endRound("The heads of staff were killed or exiled! The revolutionaries win!");
       revState.active = false;
       return;
@@ -112,27 +117,36 @@ class RevolutionSubsystem extends Subsystem {
 }
 Master.add(new RevolutionSubsystem());
 
-registerMode("revolution", () => ({
-  name: "revolution",
-  publicName: "secret",
-  minPlayers: 20,
-  probability: 2,
-  postSetup(crew: Player[]) {
-    revState.active = true;
-    revState.headrevs = [];
-    revState.revs = [];
-    const n = Math.max(1, Math.min(3, Math.floor(crew.length / 8)));
-    for (const h of pickCandidates(crew, "revolutionary", n, [...HEADS, "Warden", "Security Officer", "Detective", "AI", "Cyborg"])) {
-      const r = new Revolutionary(h);
-      r.head = true;
-      r.onGain();
-      const flash = world.spawn<Item>("/obj/item/assembly/flash/handheld", h.getTurf());
-      if (!h.putInHands(flash, false)) (h.slots.back as any)?.storageInsert?.(flash, null, true);
-      r.greet();
-    }
-    void JOBS;
-  },
-  announce() {
-    world.broadcast("<b>The current game mode is - Revolution!</b><br><b>Some crewmembers are attempting to start a revolution!<br>Revolutionaries - Kill the Captain, HoP, HoS, CE, RD and CMO. Convert other crewmembers (excluding the heads of staff, and security officers) to your cause by flashing them. Protect your leaders.<br>Personnel - Protect the heads of staff. Kill the leaders of the revolution, and brainwash the other revolutionaries (by implanting them with mindshields).</b>");
-  },
-}));
+/** The revolution modes: plain, extended (it doesn't end when the heads die) and speedy (nukes after 20 minutes) */
+function revolutionMode(id: string, opts: { endWhenHeadsDead: boolean; speedy: boolean }) {
+  registerMode(id, () => ({
+    name: id,
+    publicName: "secret",
+    minPlayers: 20,
+    probability: id === "revolution" ? 2 : 0,
+    postSetup(crew: Player[]) {
+      revState.active = true;
+      revState.headrevs = [];
+      revState.revs = [];
+      revState.endWhenHeadsDead = opts.endWhenHeadsDead;
+      revState.speedyEndsAt = opts.speedy ? Date.now() + 20 * 60 * 1000 : 0;
+      revState.speedyDone = false;
+      const n = Math.max(1, Math.min(3, Math.floor(crew.length / 8)));
+      for (const h of pickCandidates(crew, "revolutionary", n, [...HEADS, "Warden", "Security Officer", "Detective", "AI", "Cyborg"])) {
+        const r = new Revolutionary(h);
+        r.head = true;
+        r.onGain();
+        const flash = world.spawn<Item>("/obj/item/assembly/flash/handheld", h.getTurf());
+        if (!h.putInHands(flash, false)) (h.slots.back as any)?.storageInsert?.(flash, null, true);
+        r.greet();
+      }
+      void JOBS;
+    },
+    announce() {
+      world.broadcast("<b>The current game mode is - Revolution!</b><br><b>Some crewmembers are attempting to start a revolution!<br>Revolutionaries - Kill the Captain, HoP, HoS, CE, RD and CMO. Convert other crewmembers (excluding the heads of staff, and security officers) to your cause by flashing them. Protect your leaders.<br>Personnel - Protect the heads of staff. Kill the leaders of the revolution, and brainwash the other revolutionaries (by implanting them with mindshields).</b>");
+    },
+  }));
+}
+revolutionMode("revolution", { endWhenHeadsDead: true, speedy: false });
+revolutionMode("extended_revolution", { endWhenHeadsDead: false, speedy: false });
+revolutionMode("speedy_revolution", { endWhenHeadsDead: false, speedy: true });

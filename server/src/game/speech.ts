@@ -18,7 +18,7 @@ import { ChatType } from "@vmstation/shared";
 /** radio channel prefixes, same keys as the original (:e engineering, :s security...) */
 export const RADIO_KEYS: Record<string, string> = {
   h: "department", r: "right ear", l: "left ear", i: "intercom", c: "Command", s: "Security", e: "Engineering",
-  m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", b: "binary", g: "changeling", a: "alien",
+  m: "Medical", n: "Science", u: "Supply", v: "Service", y: "CentCom", t: "Syndicate", b: "binary", g: "changeling", a: "alien", k: "monkey",
   o: "AI Private",
 };
 
@@ -231,10 +231,10 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
   if (!/[.!?~]$/.test(text)) text += ".";
   log(mode === "whisper" ? LogCategory.Whisper : LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
 
-  // Hiveminds (:g changelings, :a xenos) don't make a sound
-  if (radio === "changeling" || radio === "alien") {
+  // Hiveminds (:g changelings, :a xenos, :k monkeys) don't make a sound
+  if (radio === "changeling" || radio === "alien" || radio === "monkey") {
     const result = { handled: false };
-    world.events.emit("hivemindSay", mob, text, result);
+    world.events.emit("hivemindSay", mob, text, result, radio);
     if (result.handled) return;
     radio = null;
   }

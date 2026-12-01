@@ -182,6 +182,19 @@ export class Nuke extends Machinery implements UIHost {
 
 registerType("/obj/machinery/nuclearbomb", Nuke);
 
+// speedy_revolution: timer_set = 200, safety off, active
+world.events.on("speedyRevolutionNukes", () => {
+  for (const n of [...world.instancesOf(Nuke)]) {
+    if (n.timing) continue;
+    n.timerSet = 200;
+    n.safety = false;
+    n.timing = true;
+    n.detonateAt = Date.now() + n.timerSet * 1000;
+    n.updateIcon();
+    n.tick();
+  }
+});
+
 registerMode("nuclear", () => ({
   name: "nuclear",
   publicName: "secret",

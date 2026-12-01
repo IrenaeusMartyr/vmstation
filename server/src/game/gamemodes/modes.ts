@@ -48,6 +48,17 @@ export function pickAntags(crew: Player[], role: string, count: number, protecte
   return candidates.slice(0, count);
 }
 
+/** secret extended: an extended round that doesn't tell anyone */
+registerMode("secret_extended", () => ({
+  name: "secret extended",
+  publicName: "secret",
+  minPlayers: 0,
+  probability: 0,
+  announce() {
+    world.broadcast("<b>The current game mode is - Secret!</b><br><span class='notice'>Just have fun and enjoy the game!</span>");
+  },
+}));
+
 registerMode("extended", () => ({
   name: "extended",
   publicName: "extended",
