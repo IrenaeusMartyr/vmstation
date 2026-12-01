@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1043 ported, 1366 typetree only, 519 not ported, 2928 files.
+Totals: 1044 ported, 1366 typetree only, 518 not ported, 2928 files.
 
 ## code
 
@@ -3594,7 +3594,7 @@ Totals: 1043 ported, 1366 typetree only, 519 not ported, 2928 files.
 | death.dm | not ported | 0 | - |
 | pai.dm | ported | 7 | [src/game/mobs/pai.ts](../server/src/game/mobs/pai.ts) |
 | pai_defense.dm | not ported | 0 | - |
-| pai_shell.dm | not ported | 0 | - |
+| pai_shell.dm | ported | 0 | [src/game/mobs/pai.ts](../server/src/game/mobs/pai.ts) |
 | personality.dm | not ported | 0 | - |
 | say.dm | not ported | 0 | - |
 | software.dm | not ported | 0 | - |

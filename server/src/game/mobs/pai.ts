@@ -25,6 +25,8 @@ import { saveAll } from "../preferences";
 import { Stat } from "../../engine/mob";
 
 type Tree = "tablet" | "glasses";
+/** possible_chassis: the forms a pAI can project (and whether you can pick it up) */
+export const PAI_CHASSIS: Record<string, boolean> = { cat: true, mouse: true, monkey: true, corgi: false, fox: false, repairbot: true, rabbit: true };
 
 interface Software {
   id: string;
@@ -59,6 +61,7 @@ export class PaiCard extends Item {
     const opts = [
       { id: "imprint", name: this.pai.master ? `Master: ${this.pai.master}` : "Imprint your DNA (become its master)" },
       { id: "directive", name: "Set prime directive" },
+      ...(this.pai.tree === "tablet" ? [{ id: "holo", name: `${this.pai.canHolo ? "Disable" : "Enable"} holomatrix projectors` }] : []),
       { id: "wipe", name: "Wipe the pAI (it's gone forever)" },
     ];
     user.client?.openWindow({ id: `picker:pai${this.id}`, kind: "picker", title: this.pai.name, width: 320, height: 220, data: { ui: "paicard", action: "card", arg: "opt", extra: { card: this.id }, options: opts } });
@@ -111,9 +114,22 @@ export class Pai extends Silicon {
   installed = new Set<string>();
   lastHeal = 0;
   jacking = false;
+  // ---- the holochassis (pai_shell.dm): tablet pAIs can unfold into a little hologram and walk around ----
+  holoform = false;
+  /** canholo: the master can switch the projectors off */
+  canHolo = true;
+  chassis = "repairbot";
+  emitterHealth = 20;
+  emitterMaxHealth = 20;
+  emitterRegen = 0.25;
+  /** emittercd / emitteroverloadcd, deciseconds */
+  emitterCd = 50;
+  emitterOverloadCd = 100;
+  emitterSemiCd = false;
 
   override initialize() {
     super.initialize();
+    this.addTimer(() => this.regenEmitter(), 20);
     // pAIs don't get the whole station's radio, just common like a normal headset
     if (this.radio) for (const ch of Object.keys(this.radio.channels)) this.radio.channels[ch] = false;
     this.updateLaws();
@@ -123,7 +139,127 @@ export class Pai extends Silicon {
     this.laws.inherent = [this.directive];
   }
   override canMove() {
-    return false;
+    return this.holoform && this.stat === Stat.Conscious;
+  }
+  /** process(): the emitters slowly repair themselves */
+  regenEmitter() {
+    if (this.destroyed) return;
+    this.emitterHealth = Math.min(Math.max(this.emitterHealth + this.emitterRegen * 2, -50), this.emitterMaxHealth);
+    this.addTimer(() => this.regenEmitter(), 20);
+  }
+  /** fold_out() */
+  foldOut(force = false): boolean {
+    if (this.emitterHealth < 0) {
+      this.toChat("<span class='warning'>Your holochassis emitters are still too unstable! Please wait for automatic repair.</span>");
+      return false;
+    }
+    if (!this.canHolo && !force) {
+      this.toChat("<span class='warning'>Your master or another force has disabled your holochassis emitters!</span>");
+      return false;
+    }
+    if (this.holoform) return this.foldIn(force);
+    if (this.emitterSemiCd) {
+      this.toChat("<span class='warning'>Error: Holochassis emitters recycling. Please try again later.</span>");
+      return false;
+    }
+    const card = this.card;
+    if (!card) return false;
+    const holder = card.loc;
+    if (holder instanceof Living && !holder.unequip(card, true)) {
+      this.toChat("<span class='warning'>Error: Unable to expand to mobile form. Chassis is restrained by some device or person.</span>");
+      return false;
+    }
+    this.emitterSemiCd = true;
+    this.addTimer(() => (this.emitterSemiCd = false), this.emitterCd);
+    const t = card.getTurf();
+    if (!t) return false;
+    this.forceMove(t);
+    card.forceMove(this);
+    this.density = true;
+    this.icon = "icons/mob/pai";
+    this.iconState = this.chassis;
+    this.lightRange = 0;
+    this.holoform = true;
+    this.updateIcon();
+    this.visibleMessage(`<span class='boldnotice'>${escapeHtml(this.name)} folds out its holochassis emitter and forms a holoshell around itself!</span>`);
+    this.updateHud();
+    return true;
+  }
+  /** fold_in(): back into the card, with a longer cooldown if it was forced */
+  foldIn(force = false): boolean {
+    this.emitterSemiCd = true;
+    this.addTimer(() => (this.emitterSemiCd = false), force ? this.emitterOverloadCd : this.emitterCd);
+    if (!this.holoform) return this.foldOut(force);
+    const card = this.card;
+    if (!card) return false;
+    this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} deactivates its holochassis emitter and folds back into a compact card!</span>`);
+    this.stopPulling();
+    card.forceMove(this.getTurf());
+    this.forceMove(card);
+    this.density = false;
+    this.holoform = false;
+    this.updateHud();
+    return true;
+  }
+  /** choose_chassis() */
+  chooseChassis() {
+    if (!this.loc?.isTurf() && this.loc !== this.card) return this.toChat("<span class='boldwarning'>You can not change your holochassis composite while not on the ground or in your card!</span>");
+    this.client?.openWindow({ id: "picker:paichassis", kind: "picker", title: "Holochassis", width: 260, height: 280, data: { ui: "pai", action: "chassis", arg: "chassis", options: Object.keys(PAI_CHASSIS).map((c) => ({ id: c, name: c })) } });
+  }
+  /** take_holo_damage(): too much and it folds back in */
+  takeHoloDamage(amount: number) {
+    this.emitterHealth = Math.min(Math.max(this.emitterHealth - amount, -50), this.emitterMaxHealth);
+    if (this.emitterHealth < 0 && this.holoform) this.foldIn(true);
+    this.toChat("<span class='userdanger'>The impact degrades your holochassis!</span>");
+    return amount;
+  }
+  override adjustBruteLoss(amount: number) {
+    return amount > 0 ? this.takeHoloDamage(amount) : 0;
+  }
+  override adjustFireLoss(amount: number) {
+    return amount > 0 ? this.takeHoloDamage(amount) : 0;
+  }
+  override empAct(severity: number) {
+    this.takeHoloDamage(50 / severity);
+    this.paralyze(400 / severity);
+    this.silent = Math.max(30 / severity, this.silent);
+    if (this.holoform) this.foldIn(true);
+  }
+  override exAct(severity: number) {
+    this.takeHoloDamage(severity * 50);
+    if (severity === 1) {
+      this.card?.qdel();
+      this.qdel();
+      return;
+    }
+    if (this.holoform) this.foldIn(true);
+    this.paralyze(severity === 2 ? 400 : 200);
+  }
+  override attackHand(user: Mob) {
+    if (!this.holoform || !(user instanceof Living)) return super.attackHand(user);
+    if (user.intent === "help") this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} gently pats ${escapeHtml(this.name)} on the head, eliciting an off-putting buzzing from its holographic field.</span>`);
+    else if (user.intent === "disarm") this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} boops ${escapeHtml(this.name)} on the head!</span>`);
+    else {
+      user.doAttackAnimation(this);
+      if (user instanceof Human && user.realName === this.master) {
+        this.visibleMessage(`<span class='notice'>Responding to its master's touch, ${escapeHtml(this.name)} disengages its holochassis emitter, rapidly losing coherence.</span>`);
+        this.addTimer(() => {
+          this.foldIn();
+          if (this.card && user.putInHands(this.card)) user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} promptly scoops up their pAI's card.</span>`);
+        }, 10);
+      } else {
+        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} stomps on ${escapeHtml(this.name)}!.</span>`);
+        this.takeHoloDamage(2);
+      }
+    }
+    return true;
+  }
+  override bulletAct(proj: Atom) {
+    if ((proj as Atom & { stun?: number }).stun && this.holoform) {
+      this.foldIn(true);
+      this.visibleMessage(`<span class='warning'>The electrically-charged projectile disrupts ${escapeHtml(this.name)}'s holomatrix, forcing ${escapeHtml(this.name)} to fold in!</span>`);
+    }
+    return super.bulletAct(proj);
   }
   override hudData(): HudPacket {
     const actions = [
@@ -132,6 +268,12 @@ export class Pai extends Silicon {
       { id: "whisper", name: "Talk to holder", icon: "icons/mob/actions/actions_AI", state: "announcement" },
     ];
     for (const s of SOFTWARE) if (s.action && this.installed.has(s.id)) actions.push({ id: s.id, name: s.name, icon: "icons/obj/aicards", state: "pai-null" });
+    // the standard (tablet) pAI's holochassis
+    if (this.tree === "tablet") {
+      actions.push({ id: "holoform", name: this.holoform ? "Fold In" : "Unfold Chassis", icon: "icons/mob/actions/actions_silicon", state: "pai_holoform" });
+      actions.push({ id: "chassis", name: "Holochassis Appearance Composite", icon: "icons/mob/actions/actions_silicon", state: "pai_chassis" });
+      actions.push({ id: "rest", name: "Rest", icon: "icons/mob/actions/actions_silicon", state: "pai_rest" });
+    }
     return { kind: "silicon", actions };
   }
   override statTabs() {
@@ -145,6 +287,19 @@ export class Pai extends Silicon {
     if (!card || this.stat !== Stat.Conscious) return;
     const holder = card.carrier();
     switch (id) {
+      case "holoform":
+        if (this.tree === "tablet") this.foldOut();
+        return;
+      case "chassis":
+        if (this.tree === "tablet") this.chooseChassis();
+        return;
+      case "rest":
+        if (!this.holoform) return;
+        this.setResting(!this.resting);
+        this.iconState = this.resting ? `${this.chassis}_rest` : this.chassis;
+        this.updateIcon();
+        this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} ${this.resting ? "lays down for a moment..." : "perks up from the ground"}</span>`);
+        return;
       case "laws":
         return this.showLaws();
       case "software":
@@ -265,6 +420,10 @@ registerUI("paicard", (p, action, params) => {
       pai.updateLaws();
       pai.showLaws();
       u.toChat("<span class='notice'>You press your thumb to the card. It's yours now.</span>");
+    } else if (params.opt === "holo") {
+      pai.canHolo = !pai.canHolo;
+      pai.toChat(pai.canHolo ? "<span class='boldnotice'>Your owner has enabled your holomatrix projectors!</span>" : "<span class='userdanger'>Your owner has disabled your holomatrix projectors!</span>");
+      u.toChat(pai.canHolo ? "<span class='notice'>You enable your pAI's holomatrix!</span>" : "<span class='warning'>You disable your pAI's holomatrix!</span>");
     } else if (params.opt === "directive") {
       u.client?.openWindow({ id: `textinput:paidir${card.id}`, kind: "textinput", title: "Prime directive", width: 360, height: 200, data: { ui: "paicard", action: "directive", arg: "text", extra: { card: card.id }, prompt: "What should your pAI's prime directive be?", maxLength: 200 } });
     } else if (params.opt === "wipe") {
@@ -302,6 +461,14 @@ registerUI("pai", (p, action, params) => {
     if (s.id === "translate") pai.card.translates = true;
     pai.toChat(`<span class='notice'>Installed ${escapeHtml(s.name)}.</span>`);
     pai.updateHud();
+  }
+  if (action === "chassis" && typeof params.chassis === "string" && params.chassis in PAI_CHASSIS) {
+    pai.chassis = params.chassis;
+    if (pai.holoform) {
+      pai.iconState = pai.resting ? `${pai.chassis}_rest` : pai.chassis;
+      pai.updateIcon();
+    }
+    pai.toChat(`<span class='boldnotice'>You switch your holochassis projection composite to ${escapeHtml(pai.chassis)}</span>`);
   }
   if (action === "whisper") {
     const h = pai.card.carrier();
