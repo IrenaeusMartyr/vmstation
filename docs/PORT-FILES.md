@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1079 ported, 1332 typetree only, 517 not ported, 2928 files.
+Totals: 1080 ported, 1331 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -929,7 +929,7 @@ Totals: 1079 ported, 1332 typetree only, 517 not ported, 2928 files.
 | cloning.dm | ported | 3 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | constructable_frame.dm | ported | 2 | [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts) |
 | dance_machine.dm | ported | 4 | [src/game/machinery/jukebox.ts](../server/src/game/machinery/jukebox.ts) |
-| defibrillator_mount.dm | typetree only | 2 | - |
+| defibrillator_mount.dm | ported | 2 | [src/game/medical/defib_mount.ts](../server/src/game/medical/defib_mount.ts) |
 | deployable.dm | ported | 7 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/objects/barricades.ts](../server/src/game/objects/barricades.ts) |
 | dish_drive.dm | ported | 1 | [src/game/machinery/dish_drive.ts](../server/src/game/machinery/dish_drive.ts) |
 | dna_scanner.dm | ported | 1 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
