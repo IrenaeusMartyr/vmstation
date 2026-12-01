@@ -3521,7 +3521,7 @@ Totals: 1034 ported, 1370 typetree only, 524 not ported, 2928 files.
 | flypeople.dm | typetree only | 1 | - |
 | golems.dm | ported | 33 | [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 | humans.dm | typetree only | 1 | - |
-| jellypeople.dm | ported | 14 | [src/game/mobs/jellypeople.ts](../server/src/game/mobs/jellypeople.ts) |
+| jellypeople.dm | ported | 14 | [src/game/mobs/jellypeople.ts](../server/src/game/mobs/jellypeople.ts), [src/game/mobs/luminescents.ts](../server/src/game/mobs/luminescents.ts) |
 | lizardpeople.dm | typetree only | 2 | - |
 | mothmen.dm | ported | 1 | [src/game/mobs/felinids_moths.ts](../server/src/game/mobs/felinids_moths.ts) |
 | mushpeople.dm | ported | 1 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
@@ -4477,7 +4477,7 @@ Totals: 1034 ported, 1370 typetree only, 524 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | xenobio_camera.dm | ported | 9 | [src/game/research/xenobio_console.ts](../server/src/game/research/xenobio_console.ts) |
-| xenobiology.dm | ported | 40 | [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
+| xenobiology.dm | ported | 40 | [src/game/mobs/luminescents.ts](../server/src/game/mobs/luminescents.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 
 ## code/modules/research/xenobiology/crossbreeding
 

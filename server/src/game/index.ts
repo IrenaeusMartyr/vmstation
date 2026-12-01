@@ -250,6 +250,7 @@ import "./mobs/ethereal";
 import "./mobs/felinids_moths";
 import "./mobs/rare_species";
 import "./mobs/jellypeople";
+import "./mobs/luminescents";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";
