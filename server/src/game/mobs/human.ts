@@ -13,7 +13,7 @@ import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
-import { getSpecies, type Species } from "./species";
+import { getSpecies, DEFAULT_FEATURES, type Species } from "./species";
 import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
@@ -202,7 +202,7 @@ export class Human extends Carbon {
   /** Lizard bits (issue #25). Mutant colour tints the body + parts */
   /** player-picked body colour for mutant-coloured species; null = the species default */
   mutantColor: string | null = null;
-  features: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" };
+  features: Record<string, string> = { ...DEFAULT_FEATURES };
   /** hunger. 400 = fed, 0 = starving */
   nutrition = 400;
   /** blood in cl. 560 is normal */

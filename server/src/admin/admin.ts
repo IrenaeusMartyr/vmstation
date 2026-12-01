@@ -27,7 +27,8 @@ import { chatState } from "../game/speech";
 import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
 import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
-import { allSpecies, LIZARD_PARTS, lizardOptions } from "../game/mobs/species";
+import { allSpecies, MUTANT_PARTS, partOptions } from "../game/mobs/species";
+const ALL_PARTS = [...new Set(Object.values(MUTANT_PARTS).flatMap((x) => Object.keys(x)))];
 import { ChatType } from "@vmstation/shared";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
@@ -46,7 +47,7 @@ function openAppearanceEditor(admin: Player, h: Human) {
       skinTones: Object.keys(SKIN_TONES),
       hair: ["Bald", ...accessories("hair").map((a) => a.name)],
       facialHair: ["Shaved", ...accessories("facial_hair").map((a) => a.name)],
-      lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
+      lizard: Object.fromEntries(ALL_PARTS.map((k) => [k, partOptions(k).map((o) => o.name)])),
     },
   });
 }
@@ -71,7 +72,7 @@ function applyAppearance(admin: Player, h: Human, v: Record<string, unknown>) {
   }
   if (v.features && typeof v.features === "object") {
     for (const [part, val] of Object.entries(v.features as Record<string, unknown>)) {
-      if (LIZARD_PARTS[part] && typeof val === "string" && lizardOptions(part).some((o) => o.name === val)) h.features[part] = val;
+      if (ALL_PARTS.includes(part) && typeof val === "string" && partOptions(part).some((o) => o.name === val)) h.features[part] = val;
     }
   }
   h.updateIcon();

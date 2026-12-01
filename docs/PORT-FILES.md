@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1023 ported, 1381 typetree only, 524 not ported, 2928 files.
+Totals: 1025 ported, 1379 typetree only, 524 not ported, 2928 files.
 
 ## code
 
@@ -3517,13 +3517,13 @@ Totals: 1023 ported, 1381 typetree only, 524 not ported, 2928 files.
 | corporate.dm | typetree only | 1 | - |
 | dullahan.dm | typetree only | 7 | - |
 | ethereal.dm | ported | 1 | [src/game/mobs/ethereal.ts](../server/src/game/mobs/ethereal.ts) |
-| felinid.dm | typetree only | 1 | - |
+| felinid.dm | ported | 1 | [src/game/mobs/felinids_moths.ts](../server/src/game/mobs/felinids_moths.ts) |
 | flypeople.dm | typetree only | 1 | - |
 | golems.dm | ported | 33 | [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 | humans.dm | typetree only | 1 | - |
 | jellypeople.dm | typetree only | 14 | - |
 | lizardpeople.dm | typetree only | 2 | - |
-| mothmen.dm | typetree only | 1 | - |
+| mothmen.dm | ported | 1 | [src/game/mobs/felinids_moths.ts](../server/src/game/mobs/felinids_moths.ts) |
 | mushpeople.dm | typetree only | 1 | - |
 | plasmamen.dm | typetree only | 1 | - |
 | podpeople.dm | typetree only | 1 | - |

@@ -282,13 +282,14 @@ function regenerateOrgans(h: Human, old: Species | null) {
       if (e instanceof Eyes) e.applyTo(h);
     }
   }
-  // mutantstomach: the ethereal battery in place of a stomach, and back again
-  const wantStomach = sp.mutantStomach ?? DEFAULT_ORGANS.stomach;
-  const stomach = getOrgan(h, "stomach");
-  if (stomach && stomach.type !== wantStomach && (old?.mutantStomach || sp.mutantStomach)) {
-    world.events.emit("organRemoved", h, stomach);
-    stomach.qdel();
-    if (typeExists(wantStomach)) world.spawn(wantStomach, h);
+  // mutantstomach and mutantears: the ethereal battery or cat ears in place of the usual ones, and back again
+  for (const [slot, want, had] of [["stomach", sp.mutantStomach, old?.mutantStomach], ["ears", sp.mutantEars, old?.mutantEars]] as const) {
+    const path = want ?? DEFAULT_ORGANS[slot];
+    const cur = getOrgan(h, slot);
+    if (!cur || cur.type === path || !(want || had)) continue;
+    world.events.emit("organRemoved", h, cur);
+    cur.qdel();
+    if (typeExists(path)) world.spawn(path, h);
   }
   for (const path of sp.mutantOrgans ?? []) {
     if (!typeExists(path) || organs(h).some((o) => o.type === path)) continue;
@@ -299,7 +300,7 @@ function regenerateOrgans(h: Human, old: Species | null) {
 // Every new human gets their insides
 world.events.on("humanCreated", (h: Human) => {
   for (const path of Object.values(DEFAULT_ORGANS)) if (typeExists(path)) world.spawn(path, h);
-  if (h.species.mutantEyes || h.species.mutantOrgans || h.species.mutantStomach) regenerateOrgans(h, null);
+  if (h.species.mutantEyes || h.species.mutantOrgans || h.species.mutantStomach || h.species.mutantEars) regenerateOrgans(h, null);
 });
 world.events.on("speciesChanged", (h: Human, old: Species) => regenerateOrgans(h, old));
 

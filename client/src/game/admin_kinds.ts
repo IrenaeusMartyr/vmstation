@@ -308,7 +308,7 @@ registerWindow("adminappearance", (c) => {
       row("Facial hair colour", text("facialHairColor", "color")),
       row("Eye colour", text("eyeColor", "color")),
       row("Mutant colour", text("mutantColor", "color")),
-      ...Object.entries(d.lizard as Record<string, string[]>).map(([part, opts]) => row(`Lizard ${part}`, select(part, opts, vals.features))),
+      ...Object.entries(d.lizard as Record<string, string[]>).map(([part, opts]) => row(`Feature: ${part}`, select(part, opts, vals.features))),
     ),
     h("div", { class: "row" }, h("button", { onclick: () => c.act("setappearance", { id: d.id, values: vals }) }, "Apply")),
   );

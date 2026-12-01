@@ -276,10 +276,10 @@ registerWindow("prefs", (c) => {
         h("h3", null, "Hair Style"), pick("Hair", "hairStyle", d.hair, p.hairStyle), br(), colour("hairColor", p.hairColor), br(),
         h("h3", null, "Facial Hair Style"), pick("Facial hair", "facialHairStyle", d.facialHair, p.facialHairStyle), br(), colour("facialHairColor", p.facialHairColor),
       ),
-      p.species === "lizard"
-        ? h("td", { valign: "top" }, ...Object.entries(d.lizard as Record<string, string[]>).flatMap(([part, opts]) => [
-          h("h3", null, part.charAt(0).toUpperCase() + part.slice(1)),
-          h("select", { onchange: (e: Event) => send({ features: { ...(p.features ?? {}), [part]: (e.target as HTMLSelectElement).value } }) }, ...opts.map((o) => h("option", { value: o, selected: (p.features ?? {})[part] === o }, o))),
+      d.mutantParts?.[p.species]
+        ? h("td", { valign: "top" }, ...Object.entries(d.mutantParts[p.species] as Record<string, { label: string; options: string[]; value: string }>).flatMap(([part, def]) => [
+          h("h3", null, def.label),
+          h("select", { onchange: (e: Event) => send({ features: { ...(p.features ?? {}), [part]: (e.target as HTMLSelectElement).value } }) }, ...def.options.map((o) => h("option", { value: o, selected: def.value === o }, o))),
         ]))
         : "",
     )));

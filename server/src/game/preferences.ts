@@ -6,7 +6,9 @@ import { defaultPreferences } from "../net/player";
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessories } from "./mobs/appearance_data";
-import { LIZARD_PARTS, allSpecies, isRoundstartRace, lizardOptions, roundstartRaces } from "./mobs/species";
+import { MUTANT_PARTS, DEFAULT_FEATURES, allSpecies, isRoundstartRace, partOptions, roundstartRaces } from "./mobs/species";
+/** The headings preferences.dm gives each feature */
+const PART_LABELS: Record<string, string> = { tail: "Tail", snout: "Snout", horns: "Horns", frills: "Frills", spines: "Spines", ears: "Ears", tail_human: "Tail", moth_wings: "Moth wings", moth_markings: "Moth markings" };
 import { GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
 import { jobList, JOBS, equipOutfit } from "./jobs";
 import { world } from "../engine/world";
@@ -148,9 +150,9 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   if (typeof raw.mutantColor === "string" && HEX.test(raw.mutantColor)) prefs.mutantColor = raw.mutantColor;
   if (raw.features && typeof raw.features === "object") {
     const f: Record<string, string> = { ...(prefs.features ?? {}) };
-    for (const part of Object.keys(LIZARD_PARTS)) {
+    for (const part of new Set(Object.values(MUTANT_PARTS).flatMap((x) => Object.keys(x)))) {
       const v = (raw.features as Record<string, unknown>)[part];
-      if (typeof v === "string" && lizardOptions(part).some((o) => o.name === v)) f[part] = v;
+      if (typeof v === "string" && partOptions(part).some((o) => o.name === v)) f[part] = v;
     }
     prefs.features = f;
   }
@@ -216,7 +218,12 @@ export function prefsWindowData(p: Player) {
     quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,
     ghostOrbits: GHOST_ORBITS,
-    lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
+    // mutant_bodyparts choices for each species that has them
+    mutantParts: Object.fromEntries(Object.entries(MUTANT_PARTS).map(([sp, parts]) => [sp, Object.fromEntries(Object.keys(parts).map((k) => [k, {
+      label: PART_LABELS[k] ?? k,
+      options: partOptions(k).map((o) => o.name),
+      value: p.prefs.features?.[k] ?? DEFAULT_FEATURES[k],
+    }]))])),
     antagRoles: ["pAI", "traitor", "brother", "changeling", "wizard", "cultist", "servant of Ratvar", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
   };
 }

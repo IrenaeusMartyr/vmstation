@@ -114,7 +114,7 @@ world.events.on("preMove", (m: Mob, dir: number, out: { blocked: boolean }) => {
     drifting.delete(m);
     return;
   }
-  if (jetpackOf(m)?.thrust()) {
+  if (jetpackOf(m)?.thrust() || (m as Mob & { species?: { spaceMove?(h: Mob): boolean } }).species?.spaceMove?.(m)) {
     drifting.delete(m);
     return;
   }

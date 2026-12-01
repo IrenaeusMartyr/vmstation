@@ -247,6 +247,7 @@ import "./easter";
 import "./holidays";
 import "./mobs/golems";
 import "./mobs/ethereal";
+import "./mobs/felinids_moths";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";

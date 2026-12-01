@@ -159,12 +159,13 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
 }
 
 /** Says, asks, exclaims, yells. Same verbs as the original */
-function sayVerb(text: string, whisper: boolean) {
+function sayVerb(text: string, whisper: boolean, speaker?: Atom) {
   if (whisper) return "whispers";
   if (text.endsWith("!!")) return "yells";
   if (text.endsWith("!")) return "exclaims";
   if (text.endsWith("?")) return "asks";
-  return "says";
+  // say_mod: moths flutter
+  return (speaker as { species?: { sayMod?: string } } | undefined)?.species?.sayMod ?? "says";
 }
 
 /** Stutters, slurs, cluwne honks, etc */
@@ -248,7 +249,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
 
 /** Everyone in range hears it. Whispers are garbled further than 1 tile away */
 export function hearSay(speaker: Atom, text: string, language: string, mode: "say" | "whisper", range: number) {
-  const verb = sayVerb(text, mode === "whisper");
+  const verb = sayVerb(text, mode === "whisper", speaker);
   const listeners = world.mobsInView(speaker, mode === "whisper" ? 2 : range);
   // the_dead: ghosts with ghost ears (or ghost whispers) hear speech from anywhere, in full
   const dead = (speaker as Mob).client ? deadWith(mode === "whisper" ? "ghostWhispers" : "ghostEars", listeners) : [];

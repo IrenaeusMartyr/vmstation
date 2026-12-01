@@ -23,9 +23,9 @@ test("playable species, the dwarf portal and replica pods", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
 
-  // ROUNDSTART_RACES: no lava dwarfs, no podpeople (ethereals are listed but not in the game)
+  // ROUNDSTART_RACES: no lava dwarfs, no podpeople
   const ids = roundstartRaces().map((s: any) => s.id).sort();
-  assert.deepEqual(ids, ["human", "lizard", "plasmaman", "squid"]);
+  assert.deepEqual(ids, ["ethereal", "human", "lizard", "plasmaman", "squid"]);
   assert.ok(!isRoundstartRace("dwarf") && !isRoundstartRace("pod"));
   // A saved lava dwarf character joins as a human
   const joiner = world.spawn<any>("/mob/living/carbon/human", at(0));

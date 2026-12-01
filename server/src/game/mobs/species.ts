@@ -81,6 +81,14 @@ export interface Species {
   qualifiesForCommand?: boolean;
   /** Original random_name: species with their own naming scheme */
   randomName?(gender: string): string;
+  /** say_mod: the verb for plain speech */
+  sayMod?: string;
+  /** mutantears: the ears a body of this species gets */
+  mutantEars?: string;
+  /** can_wag_tail() */
+  canWag?(h: Human): boolean;
+  /** space_move(): able to move without gravity (moths flying in air) */
+  spaceMove?(h: Human): boolean;
   /** attack_type: what their punches do (ethereals burn) */
   attackType?: "brute" | "burn";
   /** siemens_coeff: how much of a shock gets through */
@@ -157,7 +165,7 @@ add(base({
   missSound: "sound/weapons/slashmiss.ogg",
   traits: [],
   // Lizard parts from the char setup (issue #25: the original char creator mangled these)
-  extraOverlays: (h) => lizardParts(h),
+  extraOverlays: (h) => mutantParts(h),
   life: (h) => {
     // Cold blooded: they get slow in the cold. The original made this way too harsh, this is chill ()
     if (h.bodytemperature < 280) h.confused = Math.max(h.confused, 1);
@@ -311,25 +319,81 @@ add(base({
   traits: [Trait.NoHunger, Trait.NoBreath],
 }));
 
-/** Lizard tail/snout/horns/frills/spines from the sprite_accessory datums (mutant_bodyparts.dmi) */
-export const LIZARD_PARTS: Record<string, { kind: string; layer: string; z: number }> = {
-  tail: { kind: "tails/lizard", layer: "BEHIND", z: 0.5 },
-  spines: { kind: "spines", layer: "BEHIND", z: 0.6 },
-  snout: { kind: "snouts", layer: "ADJ", z: 3.5 },
-  horns: { kind: "horns", layer: "ADJ", z: 3.6 },
-  frills: { kind: "frills", layer: "ADJ", z: 3.7 },
-};
-export function lizardOptions(part: string): { name: string; state: string }[] {
-  const def = LIZARD_PARTS[part];
-  return [{ name: "None", state: "" }, ...accessories(def.kind)];
+/** A mutant body part drawn from a sprite_accessory list: m_<prefix>_<state>_<layer> */
+export interface MutantPart {
+  /** /datum/sprite_accessory/<kind> */
+  kind: string;
+  icon: string;
+  prefix: string;
+  /** layer text in the sprite name, and where it's drawn */
+  layers: [string, number][];
+  /** color_src: MUTCOLORS, HAIR or none */
+  color: "mutant" | "hair" | "none";
+  /** hasinner: an uncoloured inside (cat ears) */
+  inner?: boolean;
+  /** The animated version used while wagging */
+  wagKind?: string;
+  wagPrefix?: string;
+  /** Only drawn while the body still has this organ (a cut-off tail, pulled cat ears) */
+  organ?: string;
 }
-function lizardParts(h: Human): Overlay[] {
+// BODY_BEHIND_LAYER, BODY_ADJ_LAYER and BODY_FRONT_LAYER (above even the hands)
+const BEHIND = 0.5;
+const ADJ = 3.5;
+const FRONT = 20.5;
+const MUTANT_BODYPARTS = "icons/mob/mutant_bodyparts";
+/** mutant_bodyparts per species, keyed by the dna feature */
+export const MUTANT_PARTS: Record<string, Record<string, MutantPart>> = {
+  lizard: {
+    tail: { kind: "tails/lizard", icon: MUTANT_BODYPARTS, prefix: "tail", layers: [["BEHIND", BEHIND]], color: "mutant" },
+    spines: { kind: "spines", icon: MUTANT_BODYPARTS, prefix: "spines", layers: [["BEHIND", 0.6]], color: "mutant" },
+    snout: { kind: "snouts", icon: MUTANT_BODYPARTS, prefix: "snout", layers: [["ADJ", ADJ]], color: "mutant" },
+    horns: { kind: "horns", icon: MUTANT_BODYPARTS, prefix: "horns", layers: [["ADJ", 3.6]], color: "mutant" },
+    frills: { kind: "frills", icon: MUTANT_BODYPARTS, prefix: "frills", layers: [["ADJ", 3.7]], color: "mutant" },
+  },
+  felinid: {
+    ears: { kind: "ears", icon: MUTANT_BODYPARTS, prefix: "ears", layers: [["BEHIND", BEHIND], ["FRONT", FRONT]], color: "hair", inner: true, organ: "/obj/item/organ/ears/cat" },
+    tail_human: { kind: "tails/human", icon: MUTANT_BODYPARTS, prefix: "tail", layers: [["BEHIND", BEHIND], ["FRONT", FRONT]], color: "hair", wagKind: "tails_animated/human", wagPrefix: "waggingtail", organ: "/obj/item/organ/tail/cat" },
+  },
+  moth: {
+    moth_wings: { kind: "moth_wings", icon: "icons/mob/wings", prefix: "moth_wings", layers: [["BEHIND", BEHIND], ["FRONT", FRONT]], color: "none" },
+    moth_markings: { kind: "moth_markings", icon: "icons/mob/moth_markings", prefix: "moth_markings", layers: [["ADJ", 2.5]], color: "none" },
+  },
+};
+/** default_features */
+export const DEFAULT_FEATURES: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None", ears: "Cat", tail_human: "Cat", moth_wings: "Plain", moth_markings: "None" };
+/** Kept for the lizard-only callers */
+export const LIZARD_PARTS = MUTANT_PARTS.lizard;
+/** The choices for a feature in character setup ("None" first, locked ones like Burnt Off left out) */
+export function partOptions(feature: string): { name: string; state: string }[] {
+  const def = Object.values(MUTANT_PARTS).map((p) => p[feature]).find(Boolean);
+  if (!def) return [];
+  const list = accessories(def.kind).filter((o) => o.name !== "None");
+  return [{ name: "None", state: "" }, ...list];
+}
+export const lizardOptions = partOptions;
+/** "Burnt Off" moth wings are locked out of character setup but still drawn */
+const LOCKED_STATES: Record<string, string> = { "Burnt Off": "punished" };
+/** handle_mutant_bodyparts() */
+export function mutantParts(h: Human): Overlay[] {
   const out: Overlay[] = [];
-  for (const [part, def] of Object.entries(LIZARD_PARTS)) {
-    const pick = lizardOptions(part).find((o) => o.name === h.features[part]);
-    if (!pick?.state) continue;
-    const short = part === "tail" ? "tail" : part;
-    out.push({ icon: "icons/mob/mutant_bodyparts", state: `m_${short}_${pick.state}_${def.layer}`, layer: def.z, color: h.mutantColor ?? h.species.fixedColor });
+  const parts = MUTANT_PARTS[h.species.id];
+  if (!parts) return out;
+  const wagging = !!(h as Human & { wagging?: boolean }).wagging;
+  for (const [feature, def] of Object.entries(parts)) {
+    const name = h.features[feature] ?? DEFAULT_FEATURES[feature];
+    if (!name || name === "None") continue;
+    // the head-mounted ones go with the head
+    if ((feature === "ears" || feature === "snout" || feature === "horns" || feature === "frills") && h.missingLimbs.has("head")) continue;
+    if (def.organ && !h.contents.some((c) => c.isType(def.organ!))) continue;
+    const state = accessories(def.kind).find((o) => o.name === name)?.state ?? LOCKED_STATES[name];
+    if (!state || state === "none") continue;
+    const prefix = wagging && def.wagPrefix ? def.wagPrefix : def.prefix;
+    const color = def.color === "mutant" ? (h.mutantColor ?? h.species.fixedColor) : def.color === "hair" ? h.hairColor : undefined;
+    for (const [layerText, z] of def.layers) {
+      out.push({ icon: def.icon, state: `m_${prefix}_${state}_${layerText}`, layer: z, color });
+      if (def.inner && layerText === "FRONT") out.push({ icon: def.icon, state: `m_${prefix}inner_${state}_${layerText}`, layer: z + 0.01 });
+    }
   }
   return out;
 }
