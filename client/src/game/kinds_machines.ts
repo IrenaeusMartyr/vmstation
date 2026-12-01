@@ -194,15 +194,20 @@ registerWindow("cargo", (c) => {
 registerWindow("orm", (c) => {
   const d = c.data;
   c.body.append(
-    h("div", { class: "section" }, `Unclaimed points: ${d.points} `, h("button", { disabled: !d.card, onclick: () => c.act("claim") }, d.card ? `Claim to ${d.card.name}'s ID (${d.card.points})` : "No ID")),
-    ...d.sheets.map((s: any) => h("div", { class: "row" }, `${s.name}: ${s.amount} `, h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: s.amount }) }, "Release all"), h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: 5 }) }, "5"))),
+    d.disconnected ? h("div", { class: "section bad" }, `Warning: ${d.disconnected}.`) : "",
+    h("div", { class: "section" }, `Unclaimed credits: ${d.points} `, h("button", { disabled: !d.card || !d.points, onclick: () => c.act("claim") }, d.card ? `Claim to ${d.card.name}'s account` : "No ID")),
+    h("div", { class: "section" }, h("h3", null, "Materials"),
+      ...d.sheets.map((s: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, `${s.name}: ${s.amount} sheets (${s.value} cr/ore)`), h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: 1 }) }, "1"), h("button", { disabled: s.amount < 5, onclick: () => c.act("release", { path: s.path, amount: 5 }) }, "5"), h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: 50 }) }, "Release")))),
+    h("div", { class: "section" }, h("h3", null, "Alloys"),
+      ...(d.alloys ?? []).map((a: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, `${a.name} (${a.amount} possible)`), h("button", { disabled: !a.amount, onclick: () => c.act("smelt", { id: a.id, amount: 1 }) }, "Smelt"), h("button", { disabled: a.amount < 5, onclick: () => c.act("smelt", { id: a.id, amount: 5 }) }, "x5")))),
   );
 });
 
 registerWindow("miningvendor", (c) => {
   const d = c.data;
-  c.body.append(h("div", { class: "section" }, d.hasCard ? `Mining points: ${d.points}` : h("span", { class: "bad" }, "No ID card detected.")),
-    ...d.prizes.map((p: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, p.name), h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { path: p.path }) }, `${p.cost} pts`))));
+  c.body.append(h("div", { class: "section" }, d.hasCard ? `Account balance: ${d.points} cr` : h("span", { class: "bad" }, "An ID with a registered account is required.")),
+    h("div", { class: "section" }, h("b", null, "Equipment point cost list:")),
+    ...d.prizes.map((p: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, p.name), h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { path: p.path }) }, `${p.cost} cr`))));
 });
 
 registerWindow("lathe", (c) => {

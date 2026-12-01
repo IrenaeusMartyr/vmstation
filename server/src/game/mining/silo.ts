@@ -30,15 +30,31 @@ interface SiloLog {
 /** GLOB.ore_silo_default */
 export let oreSiloDefault: OreSilo | null = null;
 
+/** Anything that draws on the silo: protolathes, imprinters, techfabs and the ore redemption machine */
+export interface MaterialUser {
+  id: number;
+  name: string;
+  z: number;
+  destroyed: boolean;
+  storedMaterials: Map<string, number>;
+  buildType?: number;
+  getTurf(): import("../../engine/turf").Turf | null;
+  addTimer(fn: () => void, ds: number): unknown;
+}
+/** Everything that asked for remote materials, so a silo that loads later can find them */
+const materialUsers = new Set<MaterialUser>();
+
+/** The station's silo, if there is one (the ORM reports whether it's storing locally) */
+export const siloOf = (u: MaterialUser) => (oreSiloDefault && oreSiloDefault.linked.has(u) ? oreSiloDefault : null);
 export class OreSilo extends Machinery implements UIHost {
   override type = "/obj/machinery/ore_silo";
   uiKind = "browse";
   uiSize: [number, number] = [600, 550];
   /** material path -> amount, shared by reference with every connected lathe */
   stored = new Map<string, number>();
-  linked = new Set<Lathe>();
+  linked = new Set<MaterialUser>();
   /** Lathes on hold keep their place but can't touch the silo */
-  onHold = new Set<Lathe>();
+  onHold = new Set<MaterialUser>();
   accessLogs: SiloLog[] = [];
   page = 1;
   override initialize() {
@@ -49,20 +65,21 @@ export class OreSilo extends Machinery implements UIHost {
   lateInitialize() {
     if (oreSiloDefault !== this) return;
     for (const a of [...world.instancesOf(Lathe)]) this.connect(a);
+    for (const a of [...materialUsers]) if (!a.destroyed) this.connect(a);
   }
-  connect(l: Lathe) {
+  connect(l: MaterialUser) {
     if (l.z !== world.stationZ || l.buildType === AUTOLATHE || this.linked.has(l)) return;
     // Anything it held already goes into the pool
     for (const [m, n] of l.storedMaterials) this.stored.set(m, (this.stored.get(m) ?? 0) + n);
     l.storedMaterials = this.stored;
     this.linked.add(l);
   }
-  disconnect(l: Lathe) {
+  disconnect(l: MaterialUser) {
     this.linked.delete(l);
     this.onHold.delete(l);
     if (l.storedMaterials === this.stored) l.storedMaterials = new Map();
   }
-  setHold(l: Lathe, hold: boolean) {
+  setHold(l: MaterialUser, hold: boolean) {
     if (hold) {
       this.onHold.add(l);
       if (l.storedMaterials === this.stored) l.storedMaterials = new Map();
@@ -123,7 +140,7 @@ export class OreSilo extends Machinery implements UIHost {
     return total;
   }
   /** silo_log(): consecutive entries from the same machine doing the same thing merge */
-  log(machine: Machinery, action: string, amount: number, noun: string, mats: Record<string, number>) {
+  log(machine: { name: string; getTurf(): import("../../engine/turf").Turf | null }, action: string, amount: number, noun: string, mats: Record<string, number>) {
     if (!Object.keys(mats).length) return;
     const entry: SiloLog = { timestamp: stationTime(world.time), machine: machine.name, area: machine.getTurf()?.area.name ?? "Unknown", action, noun, amount, materials: {} };
     for (const [m, n] of Object.entries(mats)) entry.materials[m] = Number(n) * Math.abs(amount);
@@ -192,13 +209,14 @@ export class OreSilo extends Machinery implements UIHost {
   }
 }
 
-world.events.on("remoteMaterials", (l: Lathe) => {
+world.events.on("remoteMaterials", (l: MaterialUser) => {
+  materialUsers.add(l);
   // Built mid-round: hook it up once it is placed
   const hook = () => oreSiloDefault && !oreSiloDefault.destroyed && oreSiloDefault.connect(l);
   if (l.getTurf()) hook();
   else l.addTimer(hook, 1);
 });
-world.events.on("latheMaterials", (l: Lathe, action: string, amount: number, noun: string, mats: Record<string, number>) => {
+world.events.on("latheMaterials", (l: MaterialUser, action: string, amount: number, noun: string, mats: Record<string, number>) => {
   const silo = oreSiloDefault;
   if (silo && silo.linked.has(l) && !silo.onHold.has(l)) silo.log(l, action, amount, noun, mats);
 });

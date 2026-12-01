@@ -123,6 +123,10 @@ export function addDesign(d: Design) {
 /** The station's techweb */
 export const station = { points: 0, researched: new Set<string>(), boosted: new Set<string>(), log: [] as { name: string; cost: number; who: string; where: string }[] };
 
+/** Every design, researched or not (the smelter knows its alloys from the start) */
+export function allDesigns(): Design[] {
+  return [...designs.values()];
+}
 export function unlockedDesigns(): Design[] {
   const out: Design[] = [];
   for (const id of station.researched) for (const d of nodes.get(id)?.designs ?? []) {
