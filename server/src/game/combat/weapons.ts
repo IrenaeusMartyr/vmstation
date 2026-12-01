@@ -271,6 +271,8 @@ export class Gun extends Item {
   automatic = 0;
   /** trigger_guard: 1 = normal (no chunky fingers), -1 = anyone, 0 = none at all */
   triggerGuard = 1;
+  /** weapon_weight: WEAPON_LIGHT 1 (can be dual wielded), WEAPON_MEDIUM 2, WEAPON_HEAVY 3 (needs both hands) */
+  weaponWeight = 1;
 
   /** What to shoot next (null = click, empty) */
   nextShot(): string | null {
@@ -295,7 +297,25 @@ export class Gun extends Item {
     super.attack(target, user);
   }
 
-  shoot(target: Atom, user: Mob) {
+  /** afterattack(): heavy guns take both hands, and a light gun in the other hand fires too (dual wielding) */
+  shoot(target: Atom, user: Mob, bonusSpread = 0, akimbo = false) {
+    if (!akimbo && this.weaponWeight >= 3 && user.getInactiveHeld()) {
+      user.toChat(`<span class='warning'>You need both hands free to fire ${escapeHtml(this.name)}!</span>`);
+      return;
+    }
+    if (!akimbo && user.intent === Intent.Harm && user.isType("/mob/living/carbon/human")) {
+      let extra = 0;
+      let n = 0;
+      for (const g of user.held) {
+        if (!(g instanceof Gun) || g === this || g.weaponWeight >= 2) continue;
+        // bonus_spread += 24 * weapon_weight (degrees, about two tiles at range here)
+        extra += 2 * g.weaponWeight;
+        n++;
+        const spread = extra;
+        setTimeout(() => !g.destroyed && user.held.includes(g) && g.shoot(target, user, spread, true), n * 100);
+      }
+      bonusSpread += extra;
+    }
     const now = Date.now();
     if (now - this.lastFire < this.fireDelay * 100 + 200) return;
     // Golems and the like can't fit a finger in most trigger guards
@@ -329,7 +349,7 @@ export class Gun extends Item {
         // TRAIT_POOR_AIM adds 25 degrees of bonus spread in the original, about two tiles at range here
         const poorAim = user instanceof Living && user.hasTrait("poor_aim" as never) ? 2 : 0;
         if (typeof projType !== "string") continue;
-        const proj = fireProjectile(projType, from, target, user, this.spread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25 + poorAim);
+        const proj = fireProjectile(projType, from, target, user, this.spread + bonusSpread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25 + poorAim);
         if (proj) this.modifyProjectile(proj);
       }
       const snd = (casing.fireSound as string) || this.fireSound;

@@ -369,8 +369,8 @@ export class MapScene extends Phaser.Scene {
       const f = frameAt(info.def, now - info.started, info.oneShot);
       info.sprite.setFrame(frameIndex(info.def, dir, f));
     }
-    // emissive overlays follow their atom
-    for (const v of this.atoms.values()) for (const e of v.emissive) e.sprite.setPosition(v.container.x + (e.ov?.px ?? 0) - TILE / 2, v.container.y + TILE / 2 - (e.ov?.py ?? 0));
+    // emissive overlays follow their atom, pixel offset and all (wall mounted machines' lights sit on the wall with them)
+    for (const v of this.atoms.values()) for (const e of v.emissive) e.sprite.setPosition(v.container.x + (v.snap.px ?? 0) + (e.ov?.px ?? 0) - TILE / 2, v.container.y + TILE / 2 - (v.snap.py ?? 0) - (e.ov?.py ?? 0));
     this.followCamera();
     if (this.lightDirty && time - this.lastLight > 100) {
       this.lastLight = time;
