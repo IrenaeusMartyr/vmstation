@@ -8,7 +8,7 @@ import { Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { Storage } from "./storage";
+import { Box } from "./fancy";
 import { Cigarette } from "./gear";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -108,7 +108,7 @@ export class Match extends Item {
   }
 }
 
-export class Matchbox extends Storage {
+export class Matchbox extends Box {
   override type = "/obj/item/storage/box/matches";
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Match) {

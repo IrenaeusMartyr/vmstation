@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 949 ported, 1449 typetree only, 530 not ported, 2928 files.
+Totals: 950 ported, 1448 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1494,9 +1494,9 @@ Totals: 949 ported, 1449 typetree only, 530 not ported, 2928 files.
 | bags.dm | typetree only | 17 | - |
 | belt.dm | typetree only | 34 | - |
 | book.dm | ported | 4 | [src/game/religion/religion.ts](../server/src/game/religion/religion.ts) |
-| boxes.dm | ported | 82 | [src/game/items/matches.ts](../server/src/game/items/matches.ts) |
+| boxes.dm | ported | 82 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts) |
 | briefcase.dm | typetree only | 3 | - |
-| fancy.dm | typetree only | 21 | - |
+| fancy.dm | ported | 21 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts) |
 | firstaid.dm | typetree only | 29 | - |
 | lockbox.dm | ported | 8 | [src/game/items/secure_storage.ts](../server/src/game/items/secure_storage.ts) |
 | secure.dm | ported | 5 | [src/game/items/secure_storage.ts](../server/src/game/items/secure_storage.ts) |
