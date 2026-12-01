@@ -60,6 +60,7 @@ import "./economy";
 import "./machinery/vending";
 import "./combat/weapons";
 import "./combat/revolvers";
+import "./combat/chem_grenades";
 import "./medical/medical";
 import "./antag/antag";
 import "./antag/traitor";

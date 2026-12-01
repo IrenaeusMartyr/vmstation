@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 951 ported, 1447 typetree only, 530 not ported, 2928 files.
+Totals: 952 ported, 1446 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1403,7 +1403,7 @@ Totals: 951 ported, 1447 typetree only, 530 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | antigravity.dm | typetree only | 1 | - |
-| chem_grenade.dm | typetree only | 22 | - |
+| chem_grenade.dm | ported | 22 | [src/game/combat/chem_grenades.ts](../server/src/game/combat/chem_grenades.ts) |
 | clusterbuster.dm | typetree only | 21 | - |
 | emgrenade.dm | typetree only | 1 | - |
 | flashbang.dm | typetree only | 1 | - |
@@ -4297,7 +4297,7 @@ Totals: 951 ported, 1447 typetree only, 530 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| chem_splash.dm | ported | 0 | [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
+| chem_splash.dm | ported | 0 | [src/game/combat/chem_grenades.ts](../server/src/game/combat/chem_grenades.ts), [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
 | reagent_containers.dm | ported | 1 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts), [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
 | reagent_dispenser.dm | ported | 13 | [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts), [src/game/reagents/machines.ts](../server/src/game/reagents/machines.ts) |
 

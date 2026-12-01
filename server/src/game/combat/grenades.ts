@@ -1,68 +1,14 @@
 // Grenades that aren't flashbangs. The original had a dozen kinds and they all used to just explode here.
 // EMP grenades pulse, smoke grenades smoke, delivery grenades spawn their payload, clusterbangs scatter
-// more grenades, chem grenades mix their beakers (or their prebuilt payload) and let the chemistry happen
+// more grenades. Chem grenades are in combat/chem_grenades.ts
 import { world } from "../../engine/world";
 import type { Turf } from "../../engine/turf";
 import { typeExists, resolvedVars } from "../../engine/typetree";
-import { Reagents } from "../reagents/holder";
-import { GlassContainer } from "../reagents/containers";
-import { dose, cloud } from "../reagents/special";
+import { cloud } from "../reagents/special";
 import { explosion } from "../explosion";
-import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import type { Grenade } from "./weapons";
-
-/** The prebuilt chem grenade payloads (the original filled their beakers in Initialize) */
-const CHEM_PAYLOADS: Record<string, { reagents: Record<string, number>; heat?: number; fire?: boolean }> = {
-  cleaner: { reagents: { "/datum/reagent/fluorosurfactant": 40, "/datum/reagent/water": 40, "/datum/reagent/space_cleaner": 10 } },
-  ez_clean: { reagents: { "/datum/reagent/fluorosurfactant": 40, "/datum/reagent/water": 40, "/datum/reagent/space_cleaner": 10 } },
-  metalfoam: { reagents: { "/datum/reagent/aluminium": 30, "/datum/reagent/fluorosurfactant": 10, "/datum/reagent/toxin/acid/fluacid": 10 } },
-  smart_metal_foam: { reagents: { "/datum/reagent/aluminium": 75, "/datum/reagent/smart_foaming_agent": 25, "/datum/reagent/toxin/acid/fluacid": 25 } },
-  antiweed: { reagents: { "/datum/reagent/toxin/plantbgone": 40, "/datum/reagent/fluorosurfactant": 10, "/datum/reagent/water": 10 } },
-  teargas: { reagents: { "/datum/reagent/consumable/condensedcapsaicin": 60, "/datum/reagent/smoke_powder": 40 }, heat: 400 },
-  facid: { reagents: { "/datum/reagent/toxin/acid/fluacid": 80, "/datum/reagent/fluorosurfactant": 10, "/datum/reagent/water": 10 } },
-  tuberculosis: { reagents: { "/datum/reagent/smoke_powder": 40, "/datum/reagent/blood": 20 }, heat: 400 },
-  incendiary: { reagents: {}, fire: true },
-  pyro: { reagents: {}, fire: true },
-  clf3: { reagents: { "/datum/reagent/clf3": 80 }, fire: true },
-  colorful: { reagents: { "/datum/reagent/colorful_reagent": 40, "/datum/reagent/smoke_powder": 40 }, heat: 400 },
-  glitter: { reagents: { "/datum/reagent/smoke_powder": 40 }, heat: 400 },
-  holy: { reagents: { "/datum/reagent/water/holywater": 50, "/datum/reagent/fluorosurfactant": 20, "/datum/reagent/water": 20 } },
-  cryo: { reagents: { "/datum/reagent/consumable/frostoil": 60, "/datum/reagent/smoke_powder": 30 }, heat: 400 },
-  bioterrorfoam: { reagents: { "/datum/reagent/toxin": 30, "/datum/reagent/fluorosurfactant": 20, "/datum/reagent/water": 20 } },
-};
-
-function chem(g: Grenade, t: Turf) {
-  const holder = new Reagents(1000, g);
-  // Player made chem grenades: whatever beakers they stuck in
-  for (const c of [...g.contents]) if (c instanceof GlassContainer) c.reagents.transferTo(holder, c.reagents.total);
-  const key = Object.keys(CHEM_PAYLOADS).find((k) => g.type.endsWith(`/chem_grenade/${k}`) || g.type.includes(`/chem_grenade/${k}/`));
-  const payload = key ? CHEM_PAYLOADS[key] : null;
-  if (payload) {
-    holder.temperature = payload.heat ?? 300;
-    holder.noReact = true;
-    for (const [r, n] of Object.entries(payload.reagents)) holder.add(r, n);
-    holder.noReact = false;
-    if (payload.fire) {
-      // fire grenades: set the floor on fire around the boom
-      for (const n of world.turfsInRange(t, 2)) {
-        if (n.density) continue;
-        if (typeExists("/obj/effect/hotspot")) world.spawn("/obj/effect/hotspot", n);
-        for (const c of n.contents) if (c instanceof Living) {
-          c.adjustFireStacks(5);
-          c.igniteMob();
-        }
-      }
-    }
-  }
-  holder.handleReactions();
-  // Whatever didn't react gets splashed on everyone close
-  if (holder.total > 0) {
-    cloud(t, 1, "/obj/effect/particle_effect/smoke", 5);
-    dose(holder, t, 2, "get splashed by the grenade");
-  }
-}
 
 /** Returns true if it handled the grenade (so the caller doesn't do the generic boom) */
 export function detonateSpecial(g: Grenade): boolean {
@@ -103,10 +49,6 @@ export function detonateSpecial(g: Grenade): boolean {
         sub.addTimer(() => sub.destroyed || sub.detonate(), 10 + Math.floor(Math.random() * 20));
       }
     }
-    return true;
-  }
-  if (is("chem_grenade")) {
-    chem(g, t);
     return true;
   }
   log(LogCategory.Game, `${g.type} went off with the generic boom`);
