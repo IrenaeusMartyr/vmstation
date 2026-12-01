@@ -240,7 +240,9 @@ class AirSubsystem extends Subsystem {
         if (c === t.hotspot) continue;
         c.fireAct(air.temperature, 2500);
       }
-      (t as any).burnTile?.();
+      // temperature_expose(): plasma floors catch
+      t.temperatureExpose(air, air.temperature, 2500);
+      if (!t.destroyed) (t as any).burnTile?.();
       // Spread to neighbours with plasma
       for (const n of this.adjacent(t)) {
         const na = airOf(n);

@@ -299,6 +299,7 @@ import "./items/camera";
 import "./objects/furniture";
 import "./objects/transit_tubes";
 import "./objects/comfy_chairs";
+import "./turfs/mineral_turfs";
 import "./mobs/spacemove";
 import "./objects/ladders";
 import { placeLostRadio } from "./machinery/jukebox";
