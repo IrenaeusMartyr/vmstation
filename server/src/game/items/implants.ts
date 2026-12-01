@@ -1,6 +1,7 @@
 // implants. Ported from modules/implants/*. implanters (and implant cases) put a little chip in someone; some sit
 // quietly (mindshield, tracking), some get a button (freedom, adrenal, emp, microbomb, uplink, storage), some wait
 // for a remote (chem implants, via the prisoner management console). Surgery's implant removal digs them out
+import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -216,6 +217,13 @@ export class RadioImplant extends Implant {
     const r = world.spawn<Radio & { internal?: boolean }>(this.isType("/obj/item/implant/radio/syndicate") ? "/obj/item/radio/headset/syndicate/alt" : "/obj/item/radio/headset", t);
     r.internal = true;
     r.name = "internal radio";
+    // radio_key: the encryption key it comes with (mining gets supply, the slime one science)
+    const key = resolvedVars(this.type).radioKey as { $type?: string } | string | undefined;
+    const keyPath = typeof key === "string" ? key : key?.$type;
+    if (keyPath && !this.isType("/obj/item/implant/radio/syndicate")) {
+      const channels = resolvedVars(keyPath).channels as Record<string, number> | undefined;
+      for (const ch of Object.keys(channels ?? {})) r.channels[ch] = true;
+    }
     this.radio = r;
   }
   override onRemove() {

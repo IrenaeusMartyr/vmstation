@@ -75,3 +75,12 @@ test("minebot", async () => {
   bot.adjustBruteLoss(500);
   assert.equal(ore2.loc, here, "it drops its ore when it blows apart");
 });
+
+test("minebot radio and access", async () => {
+  const { world } = await import("../src/engine/world");
+  const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
+  const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
+  const bot = world.spawn<any>("/mob/living/simple_animal/hostile/mining_drone", here);
+  assert.ok(bot.radio?.channels.Supply, "on the supply channel");
+  assert.ok(bot.getIdCard()?.access.length > 0, "a miner's access");
+});
