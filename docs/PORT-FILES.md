@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
+Totals: 889 ported, 1502 typetree only, 537 not ported, 2928 files.
 
 ## code
 
@@ -215,7 +215,7 @@ Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
 | cyborg.dm | not ported | 0 | - |
 | drag_drop.dm | ported | 2 | [src/engine/item.ts](../server/src/engine/item.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | item_attack.dm | not ported | 0 | - |
-| observer.dm | not ported | 0 | - |
+| observer.dm | ported | 0 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
 | other_mobs.dm | not ported | 0 | - |
 | overmind.dm | not ported | 0 | - |
 | pai.dm | not ported | 0 | - |
@@ -239,7 +239,7 @@ Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
 | drones.dm | not ported | 0 | - |
 | fullscreen.dm | typetree only | 20 | - |
 | generic_dextrous.dm | not ported | 0 | - |
-| ghost.dm | typetree only | 6 | - |
+| ghost.dm | ported | 6 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
 | guardian.dm | ported | 8 | [src/game/mobs/guardian.ts](../server/src/game/mobs/guardian.ts) |
 | hud.dm | ported | 2 | [src/engine/mob.ts](../server/src/engine/mob.ts), [src/game/index.ts](../server/src/game/index.ts) |
 | human.dm | typetree only | 8 | - |
@@ -322,7 +322,7 @@ Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
 | nightshift.dm | not ported | 0 | - |
 | npcpool.dm | not ported | 0 | - |
 | overlays.dm | not ported | 0 | - |
-| pai.dm | typetree only | 1 | - |
+| pai.dm | ported | 1 | [src/game/mobs/pai.ts](../server/src/game/mobs/pai.ts) |
 | parallax.dm | not ported | 0 | - |
 | pathfinder.dm | typetree only | 1 | - |
 | persistence.dm | not ported | 0 | - |
@@ -405,7 +405,7 @@ Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
 | saymode.dm | typetree only | 7 | - |
 | shuttles.dm | typetree only | 98 | - |
 | soullink.dm | ported | 3 | [src/game/mobs/living.ts](../server/src/game/mobs/living.ts) |
-| spawners_menu.dm | typetree only | 1 | - |
+| spawners_menu.dm | ported | 1 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
 | verbs.dm | not ported | 0 | - |
 | weakrefs.dm | typetree only | 1 | - |
 | world_topic.dm | typetree only | 12 | - |
@@ -2629,7 +2629,7 @@ Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
 | player_details.dm | typetree only | 1 | - |
 | preferences.dm | ported | 1 | [client/src/game/kinds.ts](../client/src/game/kinds.ts), [src/game/preferences.ts](../server/src/game/preferences.ts), [src/game/quirks.ts](../server/src/game/quirks.ts) |
 | preferences_savefile.dm | not ported | 0 | - |
-| preferences_toggles.dm | not ported | 0 | - |
+| preferences_toggles.dm | ported | 0 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
 
 ## code/modules/client/verbs
 
@@ -3365,12 +3365,12 @@ Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| login.dm | not ported | 0 | - |
-| logout.dm | not ported | 0 | - |
-| notificationprefs.dm | typetree only | 1 | - |
-| observer.dm | ported | 1 | [src/game/mobs/observer.ts](../server/src/game/mobs/observer.ts) |
-| observer_movement.dm | not ported | 0 | - |
-| say.dm | not ported | 0 | - |
+| login.dm | ported | 0 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
+| logout.dm | ported | 0 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
+| notificationprefs.dm | ported | 1 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
+| observer.dm | ported | 1 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts), [src/game/mobs/observer.ts](../server/src/game/mobs/observer.ts) |
+| observer_movement.dm | ported | 0 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
+| say.dm | ported | 0 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
 
 ## code/modules/mob/living
 

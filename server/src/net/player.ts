@@ -43,6 +43,23 @@ export interface Preferences {
   beSpecial: string[];
   ghostForm: string;
   ghostOrbit: string;
+  /** ghost_accs: "full" (hair on your ghost), "dir" (directional sprites only), "none" */
+  ghostAccs: "full" | "dir" | "none";
+  /** ghost_others: how other ghosts look to you, "their" setting, "default" sprites or "simple" white ghosts */
+  ghostOthers: "their" | "default" | "simple";
+  /** ghost_hud: the ghost's buttons on screen */
+  ghostHud: boolean;
+  /** inquisitive_ghost: clicking things as a ghost examines them */
+  inquisitiveGhost: boolean;
+  /** chat_toggles CHAT_GHOSTEARS / SIGHT / WHISPER / RADIO / PDA: hear it everywhere as a ghost */
+  ghostEars: boolean;
+  ghostSight: boolean;
+  ghostWhispers: boolean;
+  ghostRadio: boolean;
+  ghostPda: boolean;
+  /** toggles DISABLE_DEATHRATTLE / DISABLE_ARRIVALRATTLE, stored the right way round */
+  deathrattle: boolean;
+  arrivalrattle: boolean;
   ooccolor: string;
   chatFontSize: number;
   theme: "dark" | "light";
@@ -77,6 +94,17 @@ export function defaultPreferences(name: string): Preferences {
     beSpecial: [],
     ghostForm: "ghost",
     ghostOrbit: "circle",
+    ghostAccs: "full",
+    ghostOthers: "their",
+    ghostHud: true,
+    inquisitiveGhost: true,
+    ghostEars: true,
+    ghostSight: true,
+    ghostWhispers: true,
+    ghostRadio: true,
+    ghostPda: true,
+    deathrattle: true,
+    arrivalrattle: true,
     ooccolor: "#c43b23",
     chatFontSize: 13,
     theme: "dark",
@@ -127,6 +155,12 @@ export class Player {
   private knownHuds = new Map<number, string>();
   private lastEye = "";
   private lastLightingAlpha = 255;
+  /** client.view: half the view width. 7 is the normal 15x15, ghosts can look further (View Range) */
+  viewRange = VIEW_HALF_W;
+  private lastViewRange = VIEW_HALF_W;
+  setViewRange(half: number) {
+    this.viewRange = half;
+  }
   private chatQueue: ChatMessage[] = [];
   private hudDirty = true;
   private lastStat = "";
@@ -221,6 +255,7 @@ export class Player {
     this.knownHuds.clear();
     this.lastEye = "";
     this.lastLightingAlpha = -1;
+    this.lastViewRange = -1;
     this.lastMaskKey = "";
     this.hudDirty = true;
     this.lastStat = "";
@@ -263,15 +298,27 @@ export class Player {
 
     if (eye && mob) {
       const xray = (mob.sight & 16) !== 0 || (mob.sight & 4) !== 0; // SEE_TURFS / SEE_MOBS, close enough for ghosts
-      const mask = world.visibleMask(eye.x, eye.y, eye.z, VIEW_HALF_W, VIEW_HALF_H, xray);
-      const w = VIEW_HALF_W * 2 + 1;
-      const x0 = eye.x - VIEW_HALF_W;
-      const yTop = eye.y + VIEW_HALF_H;
+      const half = this.viewRange;
+      const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, xray);
+      const w = half * 2 + 1;
+      const x0 = eye.x - half;
+      const yTop = eye.y + half;
+      if (half !== this.lastViewRange) {
+        this.lastViewRange = half;
+        frame.view = { w, h: w };
+      }
       const seeInvis = mob.seeInvisible;
       // t-ray: underfloor stuff (level 1, hidden under tiles) near us shows up see-thru
       const tray = mob.trayUntil > Date.now() ? mob.getTurf() : null;
       const trayed = (a: Atom) => !!tray && a.invisibility === 101 && (a as Atom & { level?: number }).level === 1 && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;
       const ghostly = <T extends { invisible?: boolean; alpha?: number }>(snap: T): T => ({ ...snap, invisible: false, alpha: 128 });
+      // Some things look different to different people (ghosts of others, by preference)
+      // Anything that gets this far is visible to this viewer (see_invisible already let it through), so it's never
+      // sent as invisible: a ghost sees itself and other ghosts
+      const look = (a: Atom) => {
+        const ap = (a as Atom & { appearanceFor?(m: Mob): ReturnType<Atom["appearance"]> }).appearanceFor?.(mob) ?? a.appearance();
+        return ap.invisible ? { ...ap, invisible: false } : ap;
+      };
       const consider = (a: Atom) => {
         // Some things are only there for certain people (an imaginary friend)
         const only = (a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo;
@@ -291,7 +338,7 @@ export class Player {
         }
         const k = this.known.get(a.id);
         if (!k) {
-          const snap = (tr ? ghostly(a.appearance()) : a.appearance()) as AtomSnapshot;
+          const snap = (tr ? ghostly(look(a)) : look(a)) as AtomSnapshot;
           snap.id = a.id;
           const t = a.getTurf()!;
           snap.x = t.x;
@@ -304,7 +351,7 @@ export class Player {
         }
         if (k.v !== a.appearanceVersion) {
           k.v = a.appearanceVersion;
-          update.push({ id: a.id, ...(tr ? ghostly(a.appearance()) : a.appearance()) });
+          update.push({ id: a.id, ...(tr ? ghostly(look(a)) : look(a)) });
         }
         const mv = (a as Movable).moveVersion;
         if (mv !== undefined && mv !== k.mv) {
@@ -372,6 +419,8 @@ export class Player {
       mob.ckey = this.ckey;
       // new_player/close_spawn_windows(): joining or observing stops the title music
       if (fromLobby) world.events.emit("leftLobby", this);
+      // client.change_view(default_view): only ghosts look further than normal
+      if (!mob.isType("/mob/dead")) this.viewRange = VIEW_HALF_W;
       this.inLobby = false;
       mob.possessedBy(this);
       log(LogCategory.Game, `${this.ckey} took control of ${mob.name} (${mob.type})`);

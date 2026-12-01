@@ -17,7 +17,7 @@ import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Effect } from "../effects/effects";
 import { Firedoor } from "../machinery/doors";
 import { Living } from "../mobs/living";
-import { GasMixture, standardAir, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, TCMB, MOLES_CELLSTANDARD, HAZARD_LOW_PRESSURE, GAS_PATHS } from "./gas";
+import { GasMixture, standardAir, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, TCMB, MOLES_CELLSTANDARD, HAZARD_LOW_PRESSURE, GAS_PATHS, GASES } from "./gas";
 import { SSair, airOf } from "./air";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
@@ -179,6 +179,21 @@ export class Tank extends Item {
 }
 
 /** Shows what the air is like. Click a tile/canister/tank, or use in hand for your own tile */
+/** atmosanalyzer_scan(): the gas inside something (a tank, a canister, a pipe). False if it holds none */
+export function gasScan(user: Mob, target: Atom): boolean {
+  const air = (target as { air?: unknown }).air;
+  if (!(air instanceof GasMixture)) return false;
+  const lines = [`<span class='boldnotice'>Results of analysis of ${escapeHtml(target.name)}.</span>`];
+  const total = air.totalMoles();
+  if (total > 0) {
+    lines.push(`<span class='notice'>Moles: ${total.toFixed(2)} mol</span>`, `<span class='notice'>Volume: ${air.volume} L</span>`, `<span class='notice'>Pressure: ${air.pressure().toFixed(2)} kPa</span>`);
+    for (const [id, moles] of Object.entries(air.gases)) if (moles > 0) lines.push(`<span class='notice'>${escapeHtml(GASES[id]?.name ?? id)}: ${((moles / total) * 100).toFixed(2)} % (${moles.toFixed(2)} mol)</span>`);
+    lines.push(`<span class='notice'>Temperature: ${(air.temperature - T0C).toFixed(2)} &deg;C (${air.temperature.toFixed(2)} K)</span>`);
+  } else lines.push(`<span class='notice'>${escapeHtml(target.name)} is empty!</span>`);
+  user.toChat(lines.join("<br>"));
+  return true;
+}
+
 export class GasAnalyzer extends Item {
   override type = "/obj/item/analyzer";
   override attackSelf(user: Mob) {

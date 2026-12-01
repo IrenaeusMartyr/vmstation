@@ -236,8 +236,12 @@ export class Pda extends Item implements UIHost {
     log(LogCategory.Pda, `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);
     if (route.delivered) target.receiveMessage(this.owner ?? "?", this.ownjob ?? "?", text);
     updateUIs(this);
-    // The original let ghosts read pdas. Still a thing
-    for (const p of world.players) if (p.mob?.isType("/mob/dead") ) p.toChat(`<span class='deadsay'>PDA: ${escapeHtml(this.owner ?? "?")} -> ${escapeHtml(target.owner ?? "?")}: ${escapeHtml(text)}</span>`, ChatType.Deadchat);
+    // Ghosts with ghost PDA read every message, with a follow link to the sender
+    for (const p of world.players) {
+      if (!p.mob?.isType("/mob/dead") || p.prefs.ghostPda === false) continue;
+      const link = `<a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${user.id}'>(F)</a>`;
+      p.toChat(`${link} <span class='name'>${escapeHtml(this.owner ?? "?")} </span><span class='game say'>PDA Message</span> --> <span class='name'>${escapeHtml(target.owner ?? "?")}</span>: <span class='message'>${escapeHtml(text)}</span>`, ChatType.Pda);
+    }
   }
   /** receive_message(): log it, ring, and tell whoever's carrying it */
   receiveMessage(name: string, job: string, text: string) {

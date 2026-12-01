@@ -9,6 +9,7 @@ import { game } from "./hooks";
 import { initial } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
+import { Observer } from "./mobs/observer";
 import { datacore } from "./machinery/consoles";
 import { diseasesOf } from "./disease/disease";
 
@@ -23,6 +24,8 @@ const HEALTH_STEPS = [100, 93.75, 87.5, 81.25, 75, 68.75, 62.5, 56.25, 50, 43.75
 const CRIMINAL: Record<string, string> = { "*Arrest*": "hudwanted", Incarcerated: "hudincarcerated", Paroled: "hudparolled", Discharged: "huddischarged" };
 
 function hudsOf(viewer: Mob): HudType[] {
+  // Ghosts see the advanced data huds until they toggle them off (show_data_huds)
+  if (viewer instanceof Observer) return viewer.dataHudsOn ? [HudType.Security, HudType.Medical] : [];
   if (!(viewer instanceof Human)) return [];
   const out: HudType[] = [];
   const g = viewer.slots.glasses;

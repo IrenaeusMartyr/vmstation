@@ -61,6 +61,7 @@ export function handleInput(p: Player, type: string, payload: any) {
         alt: !!c.alt,
         px: Number(c.px) || 16,
         py: Number(c.py) || 16,
+        dbl: !!(c as { dbl?: boolean }).dbl,
       });
       return;
     }

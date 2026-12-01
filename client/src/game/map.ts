@@ -154,6 +154,11 @@ export class MapScene extends Phaser.Scene {
       if (v) this.rebuild(v);
     }
     if (f.move) for (const m of f.move) this.moveAtom(m.id, m.x, m.y, m.glide, m.dir);
+    if (f.view && (f.view.w !== this.viewW || f.view.h !== this.viewH)) {
+      this.setViewSize(f.view.w, f.view.h);
+      this.hud.layout();
+      this.lightDirty = true;
+    }
     if (f.lightingAlpha !== undefined) {
       this.lightingAlpha = f.lightingAlpha;
       this.lightDirty = true;
@@ -697,6 +702,11 @@ export class MapScene extends Phaser.Scene {
       this.events.emit("contextmenu", { x: ev.clientX, y: ev.clientY });
       return;
     }
-    net.send("click", { id: v.id, button, ...mods, ...this.tilePixel(p) });
+    // BYOND sends Click, then DblClick for the second click of a double click
+    const now = performance.now();
+    const dbl = button === "left" && this.lastClick?.id === v.id && now - this.lastClick.at < 400;
+    this.lastClick = dbl ? null : { id: v.id, at: now };
+    net.send("click", { id: v.id, button, ...mods, ...this.tilePixel(p), ...(dbl ? { dbl: true } : {}) });
   }
+  private lastClick: { id: number; at: number } | null = null;
 }

@@ -8,6 +8,7 @@ import { meleeAttackChain } from "./click";
 import { world } from "../engine/world";
 import { Intent } from "../engine/mob";
 import { moodOf } from "./mood";
+import { openLanguageMenu } from "./languages";
 
 const INTENTS = [Intent.Help, Intent.Disarm, Intent.Grab, Intent.Harm];
 const ZONES = ["head", "eyes", "mouth", "chest", "groin", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand", "l_foot", "r_foot"];
@@ -109,6 +110,12 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       return slotClick(p, String(payload.slot), payload);
     case "action":
       mob.useAction(String(payload.id));
+      return;
+    case "ghost":
+      world.events.emit("ghostButton", p, String(payload.button));
+      return;
+    case "language":
+      openLanguageMenu(p);
       return;
     case "craft":
       world.events.emit("openCrafting", mob);

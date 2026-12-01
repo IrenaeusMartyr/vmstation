@@ -6,6 +6,7 @@ import { Stat } from "../engine/mob";
 import { world } from "../engine/world";
 import { log, LogCategory } from "../log";
 import { pick } from "./util";
+import { deadWith, followLink } from "./mobs/observer";
 
 interface EmoteDef {
   key: string;
@@ -57,6 +58,12 @@ export function emoteList(mob: Mob): string[] {
   return [...out].sort();
 }
 
+/** emote/run_emote: ghosts with ghost sight see the emotes of players anywhere, with a follow link */
+function ghostSight(mob: Mob, html: string) {
+  if (!mob.client) return;
+  for (const g of deadWith("ghostSight", world.mobsInView(mob, 7))) g.toChat(`${followLink(mob)} ${html}`);
+}
+
 export function runEmote(mob: Mob, act: string, intentional = true) {
   const [rawKey, ...rest] = act.trim().split(/\s+/);
   const key = rawKey.toLowerCase();
@@ -66,7 +73,10 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
     return;
   }
   if (key === "me" || key === "custom") {
-    if (param) mob.visibleMessage(`<span class='emote'><b>${escapeHtml(mob.name)}</b> ${escapeHtml(param)}</span>`);
+    if (!param) return;
+    const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${escapeHtml(param)}</span>`;
+    mob.visibleMessage(html);
+    ghostSight(mob, html);
     return;
   }
   const defs = EMOTES.get(key);
@@ -94,6 +104,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   log(LogCategory.Emote, `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
   if (def.kind === 2) mob.audibleMessage(html);
   else mob.visibleMessage(html);
+  ghostSight(mob, html);
   let sound = def.sound;
   if (key === "scream" && mob.isType("/mob/living/carbon/human")) {
     sound = (mob as any).gender === "female" ? "sound/voice/human/femalescream_" + pick(["1", "2", "3", "4", "5"]) + ".ogg" : "sound/voice/human/malescream_" + pick(["1", "2", "3", "4", "5"]) + ".ogg";

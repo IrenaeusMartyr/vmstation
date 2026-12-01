@@ -17,9 +17,12 @@ test("mob spawners", async () => {
   const egg = world.spawn<any>("/obj/effect/mob_spawn/human/ash_walker", floor);
   const ghost = world.spawn<any>("/mob/dead/observer", floor);
   let became: any = null;
-  const player = { ckey: "ghostie", mob: ghost, setMob(m: any) { became = m; this.mob = m; }, toChat() {} };
+  let asked: any = null;
+  const player = { ckey: "ghostie", mob: ghost, roleBans: new Map(), openWindow(w: any) { asked = w; }, setMob(m: any) { became = m; this.mob = m; }, toChat() {} };
   (world.players as any).add(player);
   assert.ok(egg.attackGhost(ghost), "clicked");
+  assert.equal(asked?.kind, "alert", "Become an ash walker?");
+  egg.becomeBy(player);
   (world.players as any).delete(player);
   assert.ok(became, "became something");
   assert.equal(became.species?.id, "ashwalker", "an ash walker");

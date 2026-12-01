@@ -57,6 +57,8 @@ export function statTabsFor(p: Player): StatTab[] {
   if (mobStatus) status.lines.push(...mobStatus.lines);
   tabs.push(status);
   for (const t of mobTabs) if (t.name !== "Status") tabs.push(t);
+  // A mob tab and a verb category with the same name are one tab (BYOND's statpanel() works that way)
+  const named = (n: string) => tabs.find((t) => t.name === n);
   const cats = new Map<string, StatTab>();
   for (const v of VERBS.values()) {
     if (v.category === "hidden") continue;
@@ -69,11 +71,16 @@ export function statTabsFor(p: Player): StatTab[] {
     }
     tab.verbs!.push({ name: v.name, label: v.label });
   }
-  for (const cat of ["OOC", "IC", "Object", "Ghost", "Admin", "Fun", "Server", "Debug"]) {
+  const addTab = (t: StatTab) => {
+    const same = named(t.name);
+    if (!same) return void tabs.push(t);
+    same.verbs = [...(same.verbs ?? []), ...(t.verbs ?? [])];
+  };
+  for (const cat of ["OOC", "IC", "Object", "Ghost", "Preferences", "Admin", "Fun", "Server", "Debug"]) {
     const t = cats.get(cat);
-    if (t) tabs.push(t);
+    if (t) addTab(t);
   }
-  for (const t of cats.values()) if (!tabs.includes(t)) tabs.push(t);
+  for (const t of cats.values()) if (!named(t.name)) addTab(t);
   // listed_turf: the alt-clicked turf's contents, until you can't see it any more
   const mob = p.mob;
   const t = mob?.listedTurf;
@@ -142,15 +149,6 @@ addVerb({ name: "keybinds", label: "Keybindings", category: "OOC", run: (p) => p
 addVerb({ name: "rest", label: "Rest", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).setResting(!(p.mob as Living).resting) });
 addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).resist() });
 addVerb({ name: "emotes", label: "Emote List", category: "IC", available: needsMob, run: (p) => p.toChat(`<span class='notice'>Emotes: ${emoteList(p.mob!).join(", ")}</span>`) });
-addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mob instanceof Living, run: (p) => {
-  const m = p.mob as Living;
-  if (m.stat === Stat.Dead || m.stat >= Stat.SoftCrit) ghostize(m, true);
-  else {
-    // Ghosting while alive = you're out of the round. Tg made you confirm this, the client asks
-    ghostize(m, false);
-    p.toChat("<span class='warning'>You have ghosted while alive. You can't go back into that body.</span>");
-  }
-} });
 addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === Stat.SoftCrit, run: (p) => {
   const m = p.mob as Living;
   if (m.health > 0) return;
@@ -173,28 +171,4 @@ for (const v of HIDDEN) addVerb(v);
 
 addVerb({ name: "ai_announce", label: "AI Announcement", category: "hidden", available: (p) => p.mob?.isType("/mob/living/silicon/ai") ?? false, run: (p, a) => {
   if (typeof a.text === "string") (p.mob as any).announce(a.text);
-} });
-
-// ---- ghost ----
-addVerb({ name: "reenter", label: "Re-enter Corpse", category: "Ghost", available: (p) => p.mob instanceof Observer && !!p.mob.body, run: (p) => { (p.mob as Observer).reenterCorpse(); } });
-addVerb({ name: "jumptoarea", label: "Teleport", category: "Ghost", available: (p) => p.mob instanceof Observer, run: (p, a) => {
-  const ghost = p.mob as Observer;
-  if (typeof a.area === "string") {
-    const area = world.areas.get(a.area);
-    const t = area?.turfs[Math.floor(Math.random() * (area?.turfs.length ?? 1))];
-    if (t) ghost.forceMove(t);
-    return;
-  }
-  const areas = [...world.areas.values()].filter((x) => x.turfs.length && x.turfs[0].z === world.stationZ).map((x) => ({ id: x.type, name: x.name })).sort((x, y) => x.name.localeCompare(y.name));
-  p.openWindow({ id: "picker:jumptoarea", kind: "picker", title: "Teleport to area", width: 320, height: 480, data: { verb: "jumptoarea", arg: "area", options: areas } });
-} });
-addVerb({ name: "follow", label: "Orbit", category: "Ghost", available: (p) => p.mob instanceof Observer, run: (p, a) => {
-  const ghost = p.mob as Observer;
-  if (a.id !== undefined) {
-    const t = world.get(Number(a.id));
-    if (t) ghost.orbit(t);
-    return;
-  }
-  const mobs = [...world.mobs].filter((m) => !(m instanceof Observer) && m.ckey).map((m) => ({ id: String(m.id), name: `${m.name}${m.stat === Stat.Dead ? " (dead)" : ""}` }));
-  p.openWindow({ id: "picker:follow", kind: "picker", title: "Orbit", width: 320, height: 480, data: { verb: "follow", arg: "id", options: mobs } });
 } });

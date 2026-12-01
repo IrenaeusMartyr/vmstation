@@ -27,6 +27,8 @@ export interface ClickParams {
   alt: boolean;
   px: number;
   py: number;
+  /** BYOND's DblClick: the second click of a double click */
+  dbl?: boolean;
 }
 
 export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
@@ -63,7 +65,8 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   world.events.emit("preClick", mob, target, pre);
   if (pre.handled) return;
 
-  if (mob instanceof Observer) return ghostClick(mob, target);
+  // ClickOn / DblClickOn for ghosts live in mobs/ghost_verbs.ts
+  if (mob instanceof Observer) return void world.events.emit(params.dbl ? "ghostDoubleClick" : "ghostClick", mob, target);
   // The ai clicks things from anywhere it can see
   if (mob instanceof AI) return mob.aiClick(target, params);
   if (mob.stat !== Stat.Conscious) return;
@@ -104,7 +107,8 @@ function canSeeForClick(mob: Mob, target: Atom) {
   const t = target.getTurf();
   const eye = (mob.eye ?? mob).getTurf();
   if (!t || !eye || t.z !== eye.z) return false;
-  if (Math.abs(t.x - eye.x) > 8 || Math.abs(t.y - eye.y) > 8) return false;
+  const range = (mob.client?.viewRange ?? 7) + 1;
+  if (Math.abs(t.x - eye.x) > range || Math.abs(t.y - eye.y) > range) return false;
   if (mob instanceof Observer) return true;
   // The target needs to be on a turf you can see (you can click walls themselves though)
   return world.lineOfSight(eye, t) || (Math.abs(t.x - eye.x) <= 1 && Math.abs(t.y - eye.y) <= 1);
@@ -160,23 +164,6 @@ function rangedAttack(mob: Mob, target: Atom, params: ClickParams) {
   (mob as any).rangedAttack?.(target, params);
 }
 
-function ghostClick(ghost: Observer, target: Atom) {
-  if (ghost.adminGhost) {
-    // Admin ghosts can poke stuff like the old aghost
-    const held = ghost.getActiveHeld();
-    if (!held) target.attackHand(ghost);
-    return;
-  }
-  if (target.attackGhost(ghost)) return;
-  // Clicking a mob = follow them, clicking a turf = teleport there
-  if (target instanceof Movable && target !== ghost) {
-    ghost.orbit(target);
-    return;
-  }
-  const t = target.getTurf();
-  if (t) ghost.forceMove(t);
-}
-
 function ctrlClick(mob: Mob, target: Atom) {
   // Some mobs have their own ctrl click (the Eminence's commands)
   if ((mob as Mob & { ctrlClickOn?(t: Atom): boolean }).ctrlClickOn?.(target)) return;
@@ -203,11 +190,13 @@ function altClick(mob: Mob, target: Atom) {
 }
 
 export function pointAt(mob: Mob, target: Atom) {
-  if (mob.incapacitated() || !mob.canClick()) return;
+  if (!(mob instanceof Observer) && (mob.incapacitated() || !mob.canClick())) return;
   const t = target.getTurf();
   if (!t) return;
   mob.changeNextMove(20);
   world.fx({ kind: "flick", target: target.id, icon: "icons/mob/screen_gen", state: "arrow", duration: 2000, x: t.x, y: t.y }, mob);
+  // observer/pointed(): a ghost's point is a deadsay line
+  if (mob instanceof Observer) return mob.visibleMessage(`<span class='deadsay'><b>${escapeHtml(mob.name)}</b> points to ${escapeHtml(target.name)}.</span>`);
   mob.visibleMessage(`<b>${escapeHtml(mob.name)}</b> points at ${escapeHtml(target.name)}.`);
 }
 

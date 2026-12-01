@@ -228,6 +228,16 @@ registerWindow("textinput", (c) => {
   setTimeout(() => area.focus(), 0);
 });
 
+// alert(): a message and a row of buttons, the answer goes back to the server
+registerWindow("alert", (c) => {
+  const buttons = (c.data.buttons as string[]).map((b) => h("button", { onclick: () => {
+    if (c.data.ui) net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: b });
+    else net.verb(c.data.verb, { ...(c.data.extra ?? {}), [c.data.arg]: b });
+    c.close();
+  } }, b));
+  c.body.append(h("div", { style: "margin-bottom: 10px; white-space: pre-wrap" }, String(c.data.message ?? "")), h("div", { style: "text-align: center" }, ...buttons));
+});
+
 // pick-one-from-a-list (teleport, orbit, smite)
 registerWindow("picker", (c) => {
   const filter = h("input", { placeholder: "search...", "data-key": "filter", value: c.state.filter ?? "" }) as HTMLInputElement;

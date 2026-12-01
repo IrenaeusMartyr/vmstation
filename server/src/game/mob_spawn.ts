@@ -15,6 +15,7 @@ import { equipOutfit } from "./jobs";
 import { SSticker } from "./ticker";
 import { pick } from "./util";
 import { log, LogCategory } from "../log";
+import { registerUI } from "./ui";
 
 const e = escapeHtml;
 /** Species ids that the port names differently from the original */
@@ -27,6 +28,17 @@ world.events.on("setSpecies", (m: Mob, id: string) => {
 });
 
 const OUTFIT_SLOTS = ["uniform", "rHand", "lHand", "suit", "shoes", "gloves", "ears", "glasses", "mask", "head", "belt", "rPocket", "lPocket", "back", "id", "neck", "suitStore"];
+
+/** GLOB.mob_spawners: the ghost role spawners waiting for someone, by name (the Spawners Menu) */
+const SPAWNERS = new Map<string, Set<MobSpawn>>();
+export function mobSpawners(): Map<string, MobSpawn[]> {
+  const out = new Map<string, MobSpawn[]>();
+  for (const [name, set] of SPAWNERS) {
+    const live = [...set].filter((s) => !s.destroyed && s.loc);
+    if (live.length) out.set(name, live);
+  }
+  return out;
+}
 
 export class MobSpawn extends Obj {
   override type = "/obj/effect/mob_spawn";
@@ -49,28 +61,44 @@ export class MobSpawn extends Obj {
   assignedrole: string | null = null;
   showFlavour = true;
   ghostUsable = true;
+  /** banType: the role ban that keeps you out */
+  banType = "lavaland";
   created = false;
   override initialize() {
     super.initialize();
     // Spawned mid-round (a legion dying, a crate opened): corpses appear right away
     if (this.instant || (this.roundstart && SSticker.phase === "playing")) this.addTimer(() => this.create(null), 1);
-    else if (this.ghostUsable && !this.roundstart) this.announce();
+    else if (this.ghostUsable && !this.roundstart) {
+      let set = SPAWNERS.get(this.name);
+      if (!set) SPAWNERS.set(this.name, (set = new Set()));
+      set.add(this);
+    }
+  }
+  override destroy() {
+    const set = SPAWNERS.get(this.name);
+    set?.delete(this);
+    if (set && !set.size) SPAWNERS.delete(this.name);
+    super.destroy();
   }
   /** Map-loaded spawners: roundstart ones (corpses) fire straight away */
   lateInitialize() {
     if (this.roundstart && !this.created) this.create(null);
-  }
-  announce() {
-    for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>A ${e(this.name)} is ready at ${e(this.getTurf()?.area.name ?? "somewhere")}. Click it to play as ${e(this.mobName || "them")}.</span>`);
   }
   override attackGhost(user: Mob) {
     if (SSticker.phase !== "playing" || !this.loc || !this.ghostUsable || this.roundstart) return false;
     if (!this.uses) return user.toChat("<span class='warning'>This spawner is out of charges!</span>"), true;
     const player = [...world.players].find((p) => p.mob === user);
     if (!player) return false;
+    if (player.roleBans.has(this.banType)) return user.toChat("<span class='warning'>You are jobanned!</span>"), true;
+    // alert("Become [mob_name]? (Warning, You can no longer be cloned!)")
+    player.openWindow({ id: `alert:mobspawn${this.id}`, kind: "alert", title: "", width: 380, height: 160, data: { message: `Become ${this.mobName}? (Warning, You can no longer be cloned!)`, buttons: ["Yes", "No"], ui: "mobspawn", action: "become", arg: "answer", extra: { spawner: this.id } } });
+    return true;
+  }
+  /** The ghost said yes */
+  becomeBy(player: import("../net/player").Player) {
+    if (this.destroyed || !this.loc || !this.uses || !(player.mob instanceof Observer)) return;
     log(LogCategory.Game, `${player.ckey} became ${this.mobName || this.name}`);
     this.create(player);
-    return true;
   }
   mobPath() {
     return pathOf(this.mobType) ?? (this.isType("/obj/effect/mob_spawn/human") ? "/mob/living/carbon/human" : null);
@@ -132,3 +160,8 @@ export class MobSpawn extends Obj {
 }
 
 registerType("/obj/effect/mob_spawn", MobSpawn);
+
+registerUI("mobspawn", (p, action, params) => {
+  const s = world.get(Number(params.spawner));
+  if (action === "become" && params.answer === "Yes" && s instanceof MobSpawn) s.becomeBy(p);
+});

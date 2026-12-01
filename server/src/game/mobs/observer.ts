@@ -1,61 +1,218 @@
+// /mob/dead/observer, ported from modules/mob/dead/observer/observer.dm (with login.dm and logout.dm): ghosts.
+// You died, or observed from the lobby, and now you float around being nosy. Ghosts see in the dark and through
+// walls, hear and see everything (chat toggles permitting), orbit things in the shape of your choice, keep your
+// character's hair (ghost accessories), and get told about everything they can join as. The verbs, the HUD
+// buttons, the spawners menu and the clicking live in mobs/ghost_verbs.ts
+import type { Appearance, HudPacket, Overlay } from "@vmstation/shared";
+import { ChatType, dirOffset } from "@vmstation/shared";
 import { R_ADMIN } from "../../admin/rights";
-// /mob/dead/observer - ghosts! You died (or observed) and now you float around being nosy
-import type { HudPacket } from "@vmstation/shared";
-import { dirOffset } from "@vmstation/shared";
 import { Mob, Stat } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
+import type { Player } from "../../net/player";
+import { hairState, facialHairState } from "./appearance_data";
+
+const e = escapeHtml;
 
 export const INVISIBILITY_OBSERVER = 60;
+export const SEE_INVISIBLE_LIVING = 25;
+export const SEE_INVISIBLE_OBSERVER = 60;
+/** LIGHTING_PLANE_ALPHA_* */
+const LIGHTING_ALPHAS = [255, 192, 128, 0];
 
 /** ghost looks. The original locked most of these behind byond membership (issue #26), now everyone gets them */
 export const GHOST_FORMS = ["ghost", "ghost_red", "ghost_black", "ghost_blue", "ghost_yellow", "ghost_green", "ghost_pink", "ghost_cyan", "ghost_dblue", "ghost_dred", "ghost_dgreen", "ghost_dcyan", "ghost_grey", "ghost_dyellow", "ghost_dpink", "skeleghost", "ghost_purpleswirl", "ghost_rainbow", "ghost_fire", "ghost_funkypurp", "ghost_pinksherbert", "ghost_blazeit", "ghost_mellow", "ghost_camo", "ghostian2", "ghostking", "catghost"];
+/** GLOB.ghost_orbits */
+export const GHOST_ORBITS = ["circle", "triangle", "square", "pentagon", "hexagon"];
+/** GLOB.ghost_forms_with_directions_list / ghost_forms_with_accessories_list */
+const FORMS_WITH_DIRECTIONS = ["ghost"];
+const FORMS_WITH_ACCESSORIES = ["ghost"];
+/** GHOST_MAX_VIEW_RANGE_MEMBER: everyone gets the member range (issue #26) */
+export const GHOST_MAX_VIEW_RANGE = 14;
+
+/** brighten_color(): 40% of the way to white, so hair shows up on a pale ghost */
+export function brightenColor(hex: string | null | undefined): string | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex ?? "");
+  if (!m) return null;
+  const s = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+  const ch = [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)).map((v) => Math.min(255, Math.round(v + (255 - v) * 0.4)));
+  return `#${ch.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** GLOB.poll_ignore_desc: the kinds of ghost role offers a ghost can turn off for the round (Notification preferences) */
+export const POLL_IGNORE_DESC: Record<string, string> = {
+  sentience_potion: "Sentience potion",
+  possessed_blade: "Possessed blade",
+  alien_larva: "Xenomorph larva",
+  syndicate: "Syndicate",
+  holoparasite: "Holoparasite",
+  posibrain: "Positronic brain",
+  spectral_blade: "Spectral blade",
+  construct: "Construct",
+  spider: "Spiders",
+  ashwalker: "Ashwalker eggs",
+  golem: "Golems",
+  swarmer: "Swarmer shells",
+  drone: "Drone shells",
+  fugitive: "Fugitive Hunter",
+  defective_clone: "Defective clone",
+  slime: "Slime",
+  shade: "Shade",
+  imaginary_friend: "Imaginary Friend",
+  split_personality: "Split Personality",
+  contractor_support: "Contractor Support Unit",
+};
+/** GLOB.poll_ignore: key -> the ckeys ignoring it this round */
+export const POLL_IGNORE = new Map<string, Set<string>>(Object.keys(POLL_IGNORE_DESC).map((k) => [k, new Set<string>()]));
+
+/** A ghost notification on the screen (obj/screen/alert/notify_action): click it to jump, orbit or join */
+export interface GhostAlert {
+  id: string;
+  name: string;
+  desc: string;
+  source: Atom;
+  action: "attack" | "jump" | "orbit";
+  until: number;
+}
 
 export class Observer extends Mob {
   override type = "/mob/dead/observer";
   override density = false;
   override stat = Stat.Dead;
-  /** The body we left behind, if we can go back */
+  /** The body we left behind (mind.current) */
   body: Mob | null = null;
+  gender = "neuter";
+  /** can_reenter_corpse */
   canReenter = true;
+  /** started_as_observer: came straight from the lobby */
+  startedAsObserver = false;
   /** What we're orbiting (following) */
   orbiting: Atom | null = null;
+  orbitStarted = 0;
+  /** ghost_orbit: the shape we orbit in */
+  ghostOrbit = "circle";
   /** Admin ghosts get all access and can interact with stuff */
   adminGhost = false;
-  lastOrbitTick = 0;
+  /** fun_verbs: Boo! and Possess! */
+  funVerbs = false;
+  bootime = 0;
+  /** ghostvision: see things only ghosts can see (other ghosts) */
+  ghostvision = true;
+  dataHudsOn = true;
+  healthScan = false;
+  gasScan = false;
+  /** The mob whose eyes we're looking through (the Observe verb) */
+  observeTarget: Mob | null = null;
+  /** Hair from the body or the character, brightened */
+  hairStyle: string | null = null;
+  hairColor: string | null = null;
+  facialHairStyle: string | null = null;
+  facialHairColor: string | null = null;
+  /** ghost_accs: "full", "dir" or "none" */
+  ghostAccs: "full" | "dir" | "none" = "full";
+  /** Do we turn as we move */
+  updatedir = true;
+  /** deadchat_name: shown in deadchat, set by Restore Ghost Character */
+  deadchatName: string | null = null;
+  /** Screen alerts from notify_ghosts */
+  ghostAlerts: GhostAlert[] = [];
+  tRayView = false;
 
   override initialize() {
     super.initialize();
     this.invisibility = INVISIBILITY_OBSERVER;
-    this.seeInvisible = INVISIBILITY_OBSERVER;
-    this.sight = 4 | 8 | 16; // SEE_MOBS | SEE_OBJS | SEE_TURFS. ghosts see through walls
+    this.seeInvisible = SEE_INVISIBLE_OBSERVER;
+    this.sight = 4 | 8 | 16 | 1024; // SEE_MOBS | SEE_OBJS | SEE_TURFS | SEE_SELF
+    this.seeInDark = 100;
+    this.lightingAlpha = 128; // LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
     this.icon = "icons/mob/mob";
     this.iconState = "ghost";
-    this.alpha = 150;
-    this.layer = 6;
-    this.grantAllLanguages(); // Observers understand everything
+    this.desc = "It's a g-g-g-g-ghooooost!";
+    this.layer = 6; // GHOST_LAYER
+    // The typetree has data_huds_on = 0 and ghost_accs as a number; Initialize() turns the huds on
+    this.dataHudsOn = true;
+    this.ghostAccs = "full";
+    this.updatedir = true;
+    this.grantAllLanguages();
     world.mobs.add(this);
   }
 
   override destroy() {
     world.mobs.delete(this);
+    this.stopObserving();
     super.destroy();
   }
 
   override understands() {
-    return true; // The dead understand everything. Its one of the perks
+    return true; // The dead understand everything
   }
 
+  /** The player's ghost settings, when there's a player */
+  prefs() {
+    return this.client?.prefs ?? null;
+  }
+
+  // ---- appearance (update_icon) ----
+  /** update_icon(new_form): the form, which way it faces, and hair if the form takes it */
+  updateGhostIcon(newForm?: string) {
+    const prefs = this.prefs();
+    if (prefs) this.ghostAccs = prefs.ghostAccs ?? "full";
+    if (newForm && GHOST_FORMS.includes(newForm)) this.iconState = newForm;
+    if (this.ghostAccs !== "none" && FORMS_WITH_DIRECTIONS.includes(this.iconState)) this.updatedir = true;
+    else {
+      this.updatedir = false;
+      this.dir = 2;
+    }
+    this.updateIcon();
+  }
+
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    if (this.ghostAccs !== "full" || !FORMS_WITH_ACCESSORIES.includes(this.iconState)) return o;
+    const fh = this.facialHairStyle ? facialHairState(this.facialHairStyle) : null;
+    if (fh) o.push({ icon: "icons/mob/human_face", state: fh, color: this.facialHairColor ?? undefined, alpha: 200, layer: 1 });
+    const h = this.hairStyle ? hairState(this.hairStyle) : null;
+    if (h) o.push({ icon: "icons/mob/human_face", state: h, color: this.hairColor ?? undefined, alpha: 200, layer: 1.1 });
+    return o;
+  }
+
+  /** ghost_others: how this ghost looks to another ghost (their setting, the default sprite, or a white ghost) */
+  appearanceFor(viewer: Mob): Appearance {
+    const a = this.appearance();
+    if (viewer === this || !(viewer instanceof Observer) || !viewer.ghostvision) return a;
+    const others = viewer.prefs()?.ghostOthers ?? "their";
+    if (others === "their") return a;
+    const def = others === "simple" || FORMS_WITH_DIRECTIONS.includes(this.iconState) ? "ghost_nodir" : this.iconState;
+    return { ...a, icon: "icons/mob/mob", state: others === "simple" ? "ghost_nodir" : def, dir: 2, overlays: [] };
+  }
+
+  /** set_ghost_appearance(): the character's name and hair from the preferences */
+  setGhostAppearance(p: Player) {
+    const pr = p.prefs;
+    if (pr.hairStyle && pr.hairStyle !== "Bald") {
+      this.hairStyle = pr.hairStyle;
+      this.hairColor = brightenColor(pr.hairColor);
+    }
+    if (pr.facialHairStyle && pr.facialHairStyle !== "Shaved") {
+      this.facialHairStyle = pr.facialHairStyle;
+      this.facialHairColor = brightenColor(pr.facialHairColor);
+    }
+    this.updateGhostIcon();
+  }
+
+  // ---- moving ----
   override relayMove(dir: number) {
     const now = Date.now();
-    this.orbiting = null;
+    this.stopOrbit();
+    this.stopObserving();
     const t = this.getTurf();
     if (!t) return;
     const [dx, dy] = dirOffset(dir);
     const dest = world.turfAt(t.x + dx, t.y + dy, t.z);
-    this.dir = dir;
+    if (this.updatedir) this.dir = dir;
     if (dest) {
       this.glideMs = 50;
       this.setLoc(dest, true);
@@ -67,96 +224,264 @@ export class Observer extends Mob {
     return true;
   }
 
+  // ---- talking and hearing ----
   override say(message: string) {
     this.deadsay(message);
   }
 
-  override examine(user: Mob) {
-    return [`That's <b>${escapeHtml(this.name)}</b>, a ghost. Spooky.`];
+  /** Hear(): every message a ghost hears comes with a link to follow who said it */
+  override hearMessage(html: string, type: ChatType, speaker: Atom | null, bubble?: string, tts?: string) {
+    const link = speaker && speaker !== this ? `${followLink(speaker)} ` : "";
+    super.hearMessage(link + html, type, speaker, bubble, tts);
   }
 
-  /** Follow something around */
+  override examine(user: Mob) {
+    const out = [`That's <b>${e(this.name)}</b>. ${e(this.desc ?? "")}`];
+    if (!this.invisibility) out.push("It seems extremely obvious.");
+    return out;
+  }
+
+  // ---- orbiting ----
+  /** ManualFollow(): orbit something in our chosen shape */
   orbit(target: Atom) {
+    if (target === this) return;
+    this.stopObserving();
     this.orbiting = target;
+    this.orbitStarted = Date.now();
+    this.dir = 2;
     const t = target.getTurf();
     if (t) this.forceMove(t);
-    this.toChat(`<span class='notice'>Now orbiting ${escapeHtml(target.name)}.</span>`);
+    this.toChat(`<span class='notice'>Now orbiting ${e(target.name)}.</span>`);
   }
 
-  override life() {
-    // Nothing to do, you're dead. Follow your orbit target though
+  stopOrbit() {
+    if (!this.orbiting) return;
+    this.orbiting = null;
+    this.pixelX = 0;
+    this.pixelY = 0;
   }
 
-  /** Called every tick by the ghost subsystem to keep orbiters glued to their target */
+  /** Every tick: stay on the orbit target and go round it (2 seconds a lap), or bob up and down when free */
   followOrbit() {
+    const now = Date.now();
     const o = this.orbiting;
-    if (!o) return;
-    if (o.destroyed) {
-      this.orbiting = null;
+    if (!o) {
+      // animate(src, pixel_y = 2, time = 10, loop = -1)
+      const py = Math.floor(((now % 1000) / 1000) * 3);
+      if (this.pixelY !== py || this.pixelX) {
+        this.pixelX = 0;
+        this.pixelY = py;
+      }
       return;
     }
+    if (o.destroyed) return this.stopOrbit();
     const t = o.getTurf();
     if (t && t !== this.loc) {
       this.glideMs = 100;
       this.setLoc(t, true);
     }
+    // The orbit component: radius from the target's size, rot_seg corners per lap
+    const radius = 24;
+    const segs = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 }[this.ghostOrbit] ?? 36;
+    const lap = ((now - this.orbitStarted) % 2000) / 2000;
+    const pos = lap * segs;
+    const i = Math.floor(pos);
+    const f = pos - i;
+    const corner = (k: number) => [Math.sin((2 * Math.PI * k) / segs) * radius, Math.cos((2 * Math.PI * k) / segs) * radius];
+    const [ax, ay] = corner(i);
+    const [bx, by] = corner(i + 1);
+    const px = Math.round(ax + (bx - ax) * f);
+    const py = Math.round(ay + (by - ay) * f);
+    if (px !== this.pixelX || py !== this.pixelY) {
+      this.pixelX = px;
+      this.pixelY = py;
+    }
   }
 
+  // ---- observing someone (the Observe verb) ----
+  observe(target: Mob) {
+    this.stopObserving();
+    this.stopOrbit();
+    this.observeTarget = target;
+    this.eye = target;
+    this.updateHud();
+    this.client?.resetView();
+  }
+  stopObserving() {
+    if (!this.observeTarget) return;
+    this.observeTarget = null;
+    this.eye = null;
+    this.updateHud();
+    this.client?.resetView();
+  }
+
+  // ---- the body ----
   reenterCorpse() {
-    if (!this.body || this.body.destroyed || !this.canReenter) {
-      this.toChat("<span class='warning'>You have no body to return to.</span>");
+    if (!this.client) return false;
+    if (!this.body || this.body.destroyed) {
+      this.toChat("<span class='warning'>You have no body.</span>");
+      return false;
+    }
+    if (!this.canReenter) {
+      this.toChat("<span class='warning'>You cannot re-enter your body.</span>");
       return false;
     }
     if (this.body.client) {
-      this.toChat("<span class='warning'>Someone else is in your body!</span>");
+      this.toChat("<span class='warning'>Another consciousness is in your body...It is resisting you.</span>");
       return false;
     }
-    const p = this.client;
-    if (!p) return false;
-    p.setMob(this.body);
+    this.client.setMob(this.body);
     this.qdel();
     return true;
   }
 
-  override hudData(): HudPacket {
-    return { kind: "ghost" };
+  /** notify_cloning(): someone's trying to bring your body back */
+  notifyCloning(message: string, sound: string | null, source: Atom | null) {
+    if (message) this.toChat(`<span class='ghostalert'>${message}</span>`);
+    if (source) this.addAlert({ id: `cloning_${source.id}`, name: "Revival", desc: message, source, action: "attack", until: Date.now() + 30000 });
+    this.toChat(`<span class='ghostalert'><a href='#' data-action='ui' data-ui='ghost' data-act='reenter'>(Click to re-enter)</a></span>`);
+    if (sound) this.client?.sendSound({ file: sound, volume: 100 });
   }
 
-  override statTabs() {
-    return [
-      {
-        name: "Ghost",
-        lines: [
-          ["Body", this.body && !this.body.destroyed ? escapeHtml(this.body.name) : "none"] as [string, string],
-          ["Orbiting", this.orbiting ? escapeHtml(this.orbiting.name) : "nothing"] as [string, string],
-        ],
-      },
-    ];
+  // ---- sight (update_sight) ----
+  updateSight() {
+    this.seeInvisible = this.ghostvision ? SEE_INVISIBLE_OBSERVER : SEE_INVISIBLE_LIVING;
+    this.client?.resetView();
+  }
+  /** Toggle Darkness: visible, mostly visible, mostly invisible, invisible */
+  cycleDarkness() {
+    const i = LIGHTING_ALPHAS.indexOf(this.lightingAlpha);
+    this.lightingAlpha = LIGHTING_ALPHAS[(i + 1) % LIGHTING_ALPHAS.length];
+  }
+
+  // ---- screen alerts ----
+  addAlert(a: GhostAlert) {
+    this.ghostAlerts = [...this.ghostAlerts.filter((x) => x.id !== a.id), a];
+    this.updateHud();
+  }
+  clickAlert(id: string) {
+    const a = this.ghostAlerts.find((x) => x.id === id);
+    if (!a || a.source.destroyed) return;
+    if (a.action === "attack") a.source.attackGhost(this);
+    else if (a.action === "orbit") this.orbit(a.source);
+    else {
+      const t = a.source.getTurf();
+      if (t) this.forceMove(t);
+    }
+  }
+
+  override hudData(): HudPacket {
+    // Observing someone shows their hud instead of ours
+    const watched = this.observeTarget;
+    if (watched && !watched.destroyed) return { ...watched.hudData(), ghostButtons: false };
+    const now = Date.now();
+    if (this.ghostAlerts.some((a) => a.until < now || a.source.destroyed)) this.ghostAlerts = this.ghostAlerts.filter((a) => a.until >= now && !a.source.destroyed);
+    return {
+      kind: "ghost",
+      ghostButtons: this.prefs()?.ghostHud !== false,
+      alerts: this.ghostAlerts.map((a) => ({ id: a.id, icon: "icons/mob/screen_midnight", state: "template", name: a.name, desc: a.desc, overlay: { icon: a.source.icon, state: a.source.iconState } })),
+    };
   }
 
   override hasUnlimitedAccess() {
     return this.adminGhost;
+  }
+
+  override possessedBy(player: Player) {
+    // Login(): the player's ghost form, orbit shape and accessories
+    this.ghostOrbit = player.prefs.ghostOrbit ?? "circle";
+    this.updateGhostIcon(player.prefs.ghostForm);
+    if (player.checkRights(R_ADMIN) && this.adminGhost) this.toChat("<span class='notice'>You are an admin ghost.</span>");
   }
 }
 
 registerType("/mob/dead", Observer);
 registerType("/mob/dead/observer", Observer);
 
-/** Turn a mob into a ghost, leaving the body behind */
+/** The dead with a chat toggle on (CHAT_GHOSTEARS and friends): they get it from anywhere. Skips `except` */
+export function deadWith(pref: "ghostEars" | "ghostSight" | "ghostWhispers" | "ghostRadio" | "ghostPda", except: Iterable<Mob> = []): Mob[] {
+  const skip = new Set(except);
+  const out: Mob[] = [];
+  for (const p of world.players) {
+    const m = p.mob;
+    if (!m || m.stat !== Stat.Dead || skip.has(m) || p.prefs[pref] === false) continue;
+    out.push(m);
+  }
+  return out;
+}
+
+/** FOLLOW_LINK(): the (F) in front of everything a ghost hears */
+export function followLink(target: Atom) {
+  return `<a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${target.id}'>(F)</a>`;
+}
+
+/** Where a ghost with nowhere better to be goes: the arrivals shuttle, or the middle of the station */
+function ghostLanding(): Turf | null {
+  const arrivals = [...world.areas.values()].find((a) => a.type === "/area/shuttle/arrival" && a.turfs.length);
+  if (arrivals) return arrivals.turfs[Math.floor(Math.random() * arrivals.turfs.length)];
+  const lvl = world.level(world.stationZ);
+  return lvl ? world.turfAt(lvl.width >> 1, lvl.height >> 1, lvl.z) : null;
+}
+
+/** ghostize(): turn a mob into a ghost, leaving the body behind */
 export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   const p = mob.client;
   if (!p) return null;
-  const t = mob.getTurf() ?? world.turfAt(128, 128, world.stationZ);
+  const t = mob.getTurf() ?? ghostLanding();
   const ghost = world.spawn<Observer>("/mob/dead/observer", t);
+  ghost.gender = (mob as Mob & { gender?: string }).gender ?? "neuter";
   ghost.name = mob.realName || mob.name || p.key;
   ghost.realName = ghost.name;
   ghost.body = mob instanceof Observer ? null : mob;
   ghost.canReenter = canReenter;
   ghost.ckey = p.ckey;
-  if (GHOST_FORMS.includes(p.prefs.ghostForm)) ghost.iconState = p.prefs.ghostForm;
-  if (p.checkRights(R_ADMIN)) ghost.adminGhost = false;
+  // A body with hair leaves a ghost with hair
+  const h = mob as Mob & { hairStyle?: string; hairColor?: string; facialHairStyle?: string; facialHairColor?: string; species?: { hasHair?: boolean } };
+  if (h.species?.hasHair) {
+    if (h.hairStyle && h.hairStyle !== "Bald") {
+      ghost.hairStyle = h.hairStyle;
+      ghost.hairColor = brightenColor(h.hairColor);
+    }
+    if (h.facialHairStyle && h.facialHairStyle !== "Shaved") {
+      ghost.facialHairStyle = h.facialHairStyle;
+      ghost.facialHairColor = brightenColor(h.facialHairColor);
+    }
+  }
   p.setMob(ghost);
   if (mob instanceof Observer) mob.qdel();
   world.events.emit("ghostCreated", ghost);
   return ghost;
+}
+
+/** new_player/make_me_an_observer(): straight from the lobby to the observer start, as your character's ghost */
+export function makeObserver(p: Player): Observer {
+  const start = [...world.atoms.values()].find((a) => a.isType("/obj/effect/landmark/observer_start"));
+  const ghost = world.spawn<Observer>("/mob/dead/observer", start?.getTurf() ?? ghostLanding());
+  ghost.startedAsObserver = true;
+  ghost.canReenter = false;
+  ghost.gender = p.prefs.gender;
+  ghost.name = ghost.realName = p.prefs.realName || p.key;
+  ghost.ckey = p.ckey;
+  ghost.setGhostAppearance(p);
+  p.setMob(ghost);
+  world.events.emit("ghostCreated", ghost);
+  return ghost;
+}
+
+/**
+ * notify_ghosts(): tell every ghost about something, with a link (to join, usually), an Orbit link for orbit
+ * notifications, and a screen alert that jumps to, orbits or clicks the source
+ */
+export function notifyGhosts(message: string, opts: { sound?: string; enterLink?: string; source?: Atom | null; action?: "attack" | "jump" | "orbit"; header?: string; ignoreKey?: string } = {}) {
+  const action = opts.action ?? "jump";
+  for (const p of world.players) {
+    const g = p.mob;
+    if (!(g instanceof Observer)) continue;
+    if (opts.ignoreKey && POLL_IGNORE.get(opts.ignoreKey)?.has(p.ckey)) continue;
+    const orbit = opts.source && action === "orbit" ? ` <a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${opts.source.id}'>(Orbit)</a>` : "";
+    g.toChat(`<span class='ghostalert'>${message}${opts.enterLink ? ` ${opts.enterLink}` : ""}${orbit}</span>`);
+    if (opts.sound) p.sendSound({ file: opts.sound, volume: 100 });
+    p.notify?.(opts.header ?? "Ghost notification", message.replace(/<[^>]+>/g, ""));
+    if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, until: Date.now() + 30000 });
+  }
 }

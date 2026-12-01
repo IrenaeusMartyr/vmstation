@@ -10,10 +10,10 @@ test("languages", async () => {
   const { LANGUAGES, scramble } = await import("../src/game/languages");
   const { getOrgan, removeOrgan } = await import("../src/game/medical/organs");
   await bootGame();
-  for (const id of ["galactic_common", "galactic_uncommon", "draconic", "codespeak", "machine", "monkey", "narsie", "ratvar", "slime", "swarmer", "xenocommon", "beachbum", "piratespeak", "aphasia", "mushroom", "drone", "sol_common", "squipple"]) {
+  for (const id of ["galactic_common", "galactic_uncommon", "draconic", "codespeak", "machine", "monkey", "narsie", "ratvar", "slime", "swarmer", "xenocommon", "beachbum", "piratespeak", "aphasia", "mushroom", "drone", "sol_common", "squipple", "dwarvish"]) {
     assert.ok(LANGUAGES[id], `${id} exists`);
   }
-  for (const fake of ["calcic", "sylvan", "buzzwords", "dwarvish"]) assert.ok(!LANGUAGES[fake], `${fake} is not a real language`);
+  for (const fake of ["calcic", "sylvan", "buzzwords"]) assert.ok(!LANGUAGES[fake], `${fake} is not a real language`);
   const t = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
 
   const human = world.spawn<any>("/mob/living/carbon/human", t);

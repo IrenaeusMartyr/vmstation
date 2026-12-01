@@ -9,7 +9,7 @@ import { log, info, setRoundLog, LogCategory } from "../log";
 import type { Player } from "../net/player";
 import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipForJob, resetJobs } from "./jobs";
 import { Human } from "./mobs/human";
-import { ghostize } from "./mobs/observer";
+import { makeObserver } from "./mobs/observer";
 import { applyPrefsToHuman } from "./preferences";
 import { pick, timeText } from "./util";
 import { stringsFile } from "./strings";
@@ -18,6 +18,7 @@ import { db } from "../database/db";
 import { antagReport } from "./antag/antag";
 import { spawnSilicon } from "./mobs/silicon";
 import { Stat } from "../engine/mob";
+import { deadchatBroadcast } from "./speech";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -173,19 +174,15 @@ class TickerSubsystem extends Subsystem {
       p.toChat(`<span class='warning'>${escapeHtml(title)} is full!</span>`);
       return;
     }
-    this.spawnCrew(p, title, true);
+    const crew = this.spawnCrew(p, title, true);
+    if (crew) deadchatBroadcast(` (${title}) has arrived on the station at ${crew.getTurf()?.area.name ?? "?"}.`, crew.realName, { follow: crew, type: "arrivalrattle" });
   }
 
   observe(p: Player) {
     if (!p.inLobby) return;
-    const start = world.atoms.size ? [...world.atoms.values()].find((a) => a.isType("/obj/effect/landmark/observer_start")) : null;
-    const t = start?.getTurf() ?? world.turfAt(128, 128, world.stationZ);
-    const body = world.spawn<Human>("/mob/living/carbon/human", t);
-    p.setMob(body);
-    ghostize(body, false);
-    body.qdel();
-    p.inLobby = false;
     p.toChat("<span class='notice'>Now teleporting.</span>");
+    makeObserver(p);
+    p.inLobby = false;
   }
 
   endRound(reason: string) {

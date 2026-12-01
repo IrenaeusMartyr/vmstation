@@ -19,6 +19,9 @@ import { Airlock } from "../machinery/doors";
 import { healthScan } from "../medical/medical";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
+import { pick } from "../util";
+import { namesFile } from "../strings";
+import { saveAll } from "../preferences";
 import { Stat } from "../../engine/mob";
 
 type Tree = "tablet" | "glasses";
@@ -61,18 +64,10 @@ export class PaiCard extends Item {
     user.client?.openWindow({ id: `picker:pai${this.id}`, kind: "picker", title: this.pai.name, width: 320, height: 220, data: { ui: "paicard", action: "card", arg: "opt", extra: { card: this.id }, options: opts } });
   }
 
+  /** SSpai.findPAI(): ask the ghosts who play pAIs, and show the candidates who've submitted a personality */
   requestPersonality(user: Mob) {
-    if (Date.now() - this.requesting < 30_000) {
-      user.toChat("<span class='notice'>The card is still searching for a personality.</span>");
-      return;
-    }
     this.requesting = Date.now();
-    user.toChat("<span class='notice'>You request a personality. The card's screen starts blinking...</span>");
-    for (const p of world.players) {
-      if (!(p.mob instanceof Observer)) continue;
-      p.toChat(`<span class='ghostalert'>Someone is requesting a pAI personality! <a href='#' data-action='ui' data-ui='paicard' data-act='volunteer' data-card='${this.id}'>(Volunteer)</a></span>`);
-      p.notify("pAI request", "Someone wants a pAI");
-    }
+    findPai(this, user);
   }
 
   override examine(user: Mob) {
@@ -236,21 +231,27 @@ export class Pai extends Silicon {
 registerUI("paicard", (p, action, params) => {
   const card = world.get(Number(params.card));
   if (!(card instanceof PaiCard)) return;
-  if (action === "volunteer") {
-    if (!(p.mob instanceof Observer) || card.pai || !card.requesting || Date.now() - card.requesting > 120_000) return p.toChat("<span class='warning'>Too late, that card is taken.</span>");
+  if (action === "download") {
+    const c = PAI_CANDIDATES.get(String(params.candidate));
+    const u = p.mob;
+    if (card.pai || !c || !readyCandidate(c) || !u || !u.adjacent(card)) return;
+    const ghost = [...world.players].find((x) => x.ckey === c.ckey);
+    if (!ghost || !(ghost.mob instanceof Observer)) return;
     const pai = create<Pai>("/mob/living/silicon/pai");
     world.register(pai);
     pai.forceMove(card);
     pai.initialize();
-    pai.name = pai.realName = `pAI-${p.prefs.realName?.split(" ")[0] ?? "Buddy"}`;
+    pai.name = pai.realName = c.name || pick(namesFile("ninjaname"));
     pai.card = card;
     card.pai = pai;
     card.requesting = 0;
-    p.setMob(pai);
+    ghost.setMob(pai);
+    PAI_CANDIDATES.delete(c.ckey);
     pai.toChat("<b>You are a pAI!</b> You live in a little card. Serve your master, follow your directive, and press the Software button to pick your form and spend your RAM.");
     pai.showLaws();
     card.carrier()?.toChat(`<span class='notice'>${escapeHtml(card.name)} chimes: a personality has been downloaded!</span>`);
-    log(LogCategory.Game, `${p.ckey} became a pAI`);
+    u.client?.closeWindow(`paicard:find${card.id}`);
+    log(LogCategory.Game, `${ghost.ckey} became a pAI`);
     return;
   }
   const u = p.mob;
@@ -327,3 +328,91 @@ world.events.on("examinate", (user: Mob, target: Atom, lines: string[]) => {
 
 registerType("/obj/item/paicard", PaiCard);
 registerType("/mob/living/silicon/pai", Pai);
+
+// ---- SSpai: pAI candidates (controllers/subsystem/pai.dm) ----
+interface PaiCandidate {
+  ckey: string;
+  name: string;
+  description: string;
+  role: string;
+  comments: string;
+  ready: boolean;
+}
+/** Everyone who opened pAI Setup, by ckey */
+export const PAI_CANDIDATES = new Map<string, PaiCandidate>();
+let ghostSpam = false;
+
+/** check_ready(): submitted, and still a ghost */
+function readyCandidate(c: PaiCandidate) {
+  return c.ready && [...world.players].some((p) => p.ckey === c.ckey && p.mob instanceof Observer);
+}
+
+const TABLE_STYLE = "<style>p.top { background-color: #AAAAAA; color: black; } tr.d0 td { background-color: #CC9999; color: black; } tr.d1 td { background-color: #9999CC; color: black; } tr.d2 td { background-color: #99CC99; color: black; }</style>";
+
+/** recruitWindow(): the ghost's pAI personality form */
+export function paiRecruitWindow(p: import("../../net/player").Player) {
+  let c = PAI_CANDIDATES.get(p.ckey);
+  if (!c) PAI_CANDIDATES.set(p.ckey, (c = { ckey: p.ckey, name: "", description: "", role: "", comments: "", ready: false }));
+  const e = escapeHtml;
+  const edit = (opt: string, prompt: string) => `<a data-act='new' data-p='${e(JSON.stringify({ option: opt }))}' data-prompt='${e(prompt)}'>[Edit]</a>`;
+  const html = `${TABLE_STYLE}<p class="top">Please configure your pAI personality's options. Remember, what you enter here could determine whether or not the user requesting a personality chooses you!</p><table>
+<tr class="d0"><td>Name:</td><td>${e(c.name)}</td></tr>
+<tr class="d1"><td>${edit("name", "Enter a name for your pAI")}</td><td>What you plan to call yourself. Suggestions: Any character name you would choose for a station character OR an AI.</td></tr>
+<tr class="d0"><td>Description:</td><td>${e(c.description)}</td></tr>
+<tr class="d1"><td>${edit("desc", "Enter a description for your pAI")}</td><td>What sort of pAI you typically play; your mannerisms, your quirks, etc. This can be as sparse or as detailed as you like.</td></tr>
+<tr class="d0"><td>Preferred Role:</td><td>${e(c.role)}</td></tr>
+<tr class="d1"><td>${edit("role", "Enter a role for your pAI")}</td><td>Do you like to partner with sneaky social ninjas? Like to help security hunt down thugs? Enjoy watching an engineer's back while he saves the station yet again? This doesn't have to be limited to just station jobs. Pretty much any general descriptor for what you'd like to be doing works here.</td></tr>
+<tr class="d0"><td>OOC Comments:</td><td>${e(c.comments)}</td></tr>
+<tr class="d1"><td>${edit("ooc", "Enter any OOC comments")}</td><td>Anything you'd like to address specifically to the player reading this in an OOC manner. "I prefer more serious RP.", "I'm still learning the interface!", etc. Feel free to leave this blank if you want.</td></tr>
+</table><br><h3><a data-act='new' data-p='${e(JSON.stringify({ option: "submit" }))}'>Submit Personality</a></h3><br>
+<a data-act='new' data-p='${e(JSON.stringify({ option: "save" }))}'>Save Personality</a><br>
+<a data-act='new' data-p='${e(JSON.stringify({ option: "load" }))}'>Load Personality</a><br>`;
+  p.openWindow({ id: "pairecruit:main", kind: "browse", title: "pAI Personality", width: 520, height: 560, data: { html } });
+}
+
+registerUI("pairecruit", (p, action, params) => {
+  const c = PAI_CANDIDATES.get(p.ckey);
+  if (action !== "new" || !c) return;
+  const text = String(params.value ?? "").replace(/[<>]/g, "");
+  switch (params.option) {
+    case "name": if (text) c.name = text.slice(0, 42); break;
+    case "desc": if (text) c.description = text.slice(0, 1024); break;
+    case "role": if (text) c.role = text.slice(0, 1024); break;
+    case "ooc": if (text) c.comments = text.slice(0, 1024); break;
+    case "save":
+      p.prefs.paiCandidate = { name: c.name, description: c.description, role: c.role, comments: c.comments };
+      saveAll(p);
+      break;
+    case "load": {
+      const s = p.prefs.paiCandidate as Partial<PaiCandidate> | undefined;
+      if (s) Object.assign(c, { name: String(s.name ?? "").slice(0, 42), description: String(s.description ?? "").slice(0, 1024), role: String(s.role ?? "").slice(0, 1024), comments: String(s.comments ?? "").slice(0, 1024) });
+      break;
+    }
+    case "submit":
+      c.ready = true;
+      p.closeWindow("pairecruit:main");
+      return;
+  }
+  paiRecruitWindow(p);
+});
+
+/** findPAI(): ghosts who play pAIs hear about it (every 10 seconds at most), the card's user sees who's ready */
+export function findPai(card: PaiCard, user: Mob) {
+  if (!ghostSpam) {
+    ghostSpam = true;
+    for (const p of world.players) {
+      if (!(p.mob instanceof Observer) || !p.prefs.beSpecial?.includes("pAI")) continue;
+      p.toChat(`<span class='ghostalert'>${escapeHtml(user.name)} is requesting a pAI personality! Use the pAI button to submit yourself as one.</span>`);
+    }
+    setTimeout(() => (ghostSpam = false), 10_000);
+  }
+  const e = escapeHtml;
+  let html = `${TABLE_STYLE}<p class="top">Requesting AI personalities from central database... If there are no entries, or if a suitable entry is not listed, check again later as more personalities may be added.</p><table>`;
+  for (const c of PAI_CANDIDATES.values()) {
+    if (!readyCandidate(c)) continue;
+    html += `<tr class="d0"><td>Name:</td><td>${e(c.name)}</td></tr><tr class="d1"><td>Description:</td><td>${e(c.description)}</td></tr><tr class="d0"><td>Preferred Role:</td><td>${e(c.role)}</td></tr><tr class="d1"><td>OOC Comments:</td><td>${e(c.comments)}</td></tr><tr class="d2"><td><a data-act='download' data-p='${e(JSON.stringify({ card: card.id, candidate: c.ckey }))}'>[Download ${e(c.name)}]</a></td><td></td></tr>`;
+  }
+  html += "</table>";
+  user.client?.openWindow({ id: `paicard:find${card.id}`, kind: "browse", title: "pAI Personalities", width: 520, height: 520, data: { html } });
+}
+world.events.on("paiRecruitWindow", paiRecruitWindow);

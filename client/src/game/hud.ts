@@ -188,12 +188,25 @@ export class Hud {
         const hp = this.addEl({ key: "health", tx: R, ox: -2, ty: 8, oy: 15, bg: null });
         this.draw(hp, "icons/mob/screen_gen", d.health.state);
       }
-      // alerts down the right edge from the top
-      (d.alerts ?? []).forEach((a, i) => {
-        const el = this.addEl({ key: `alert-${a.id}`, tx: R, ox: -2, ty: this.viewH() - i, oy: -4, bg: null, action: `alert:${a.id}` });
-        this.draw(el, a.icon, a.state);
-      });
     }
+    if (d.kind === "ghost") {
+      // datum/hud/ghost: jump to mob, orbit, re-enter corpse, teleport and pAI along the bottom, the language menu
+      if (d.ghostButtons !== false) {
+        const C = Math.ceil(W / 2);
+        ["jumptomob", "orbit", "reenter_corpse", "teleport", "pai"].forEach((b, i) => {
+          const el = this.addEl({ key: `ghost-${b}`, tx: C - 2 + i, ox: 24, ty: 1, oy: 6, bg: null, action: `ghost:${b}` });
+          this.draw(el, "icons/mob/screen_ghost", b);
+        });
+      }
+      const lang = this.addEl({ key: "language", tx: W - 4, ox: 6, ty: 1, oy: 21, bg: null, action: "language" });
+      this.draw(lang, UI, "talk_wheel");
+    }
+    // alerts down the right edge from the top (ui_alert1 and down), for everyone: ghosts get their notifications here
+    (d.alerts ?? []).forEach((a, i) => {
+      const el = this.addEl({ key: `alert-${a.id}`, tx: W, ox: -2, ty: this.viewH() - i, oy: -4, bg: null, action: `alert:${a.id}` });
+      this.draw(el, a.icon, a.state);
+      if (a.overlay) this.draw(el, a.overlay.icon, a.overlay.state, { depth: 2 });
+    });
     // action buttons along the top, left to right (changeling powers, spells...)
     (d.actions ?? []).forEach((a, i) => {
       const el = this.addEl({ key: `action-${a.id}`, tx: 1 + i, ox: 0, ty: this.viewH(), oy: 0, bg: null, action: `act:${a.id}` });
@@ -285,6 +298,7 @@ export class Hud {
         return;
       default:
         if (hit.action.startsWith("alert:")) net.hud("alert", { id: hit.action.slice(6) });
+        else if (hit.action.startsWith("ghost:")) net.hud("ghost", { button: hit.action.slice(6) });
         else if (hit.action.startsWith("act:")) net.hud("action", { id: hit.action.slice(4) });
         else net.hud(hit.action);
     }

@@ -274,6 +274,7 @@ import { loadReagents } from "./reagents/holder";
 import "./content";
 import { SSticker } from "./ticker";
 import { statTabsFor } from "./verbs";
+import "./mobs/ghost_verbs";
 import { loadPrefs } from "./preferences";
 import { loadLanguages } from "./languages";
 import { loadQuirks } from "./quirks";
@@ -447,7 +448,7 @@ world.events.on("mobDeath", (m: Mob) => {
   });
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
   // Original: the dead get told too, so they can come and point and laugh
-  if (!m.suiciding) deadchatBroadcast(` has died at ${t?.area.name ?? "?"}.`, m.realName);
+  if (!m.suiciding) deadchatBroadcast(` has died at ${t?.area.name ?? "?"}.`, m.realName, { follow: m, type: "deathrattle" });
   log(LogCategory.Game, `${m.ckey}/${m.realName} died`);
 });
 

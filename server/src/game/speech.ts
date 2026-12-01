@@ -7,7 +7,7 @@ import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { settings } from "../config";
 import { Living } from "./mobs/living";
-import { Observer } from "./mobs/observer";
+import { Observer, deadWith, followLink } from "./mobs/observer";
 import { pick, prob } from "./util";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { runEmote } from "./emotes";
@@ -130,10 +130,16 @@ export function msay(p: Player, text: string) {
 }
 
 /** Original deadchat_broadcast(): a game event line for the dead ("Bob triggered Red Alert at the Bridge.") */
-export function deadchatBroadcast(message: string, speaker = "") {
+export function deadchatBroadcast(message: string, speaker = "", opts: { follow?: Atom | null; type?: "deathrattle" | "arrivalrattle" } = {}) {
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> ${speaker ? `<span class='name'>${escapeHtml(speaker)}</span>` : ""}${escapeHtml(message)}</span>`;
   for (const pl of world.players) {
     const m = pl.mob;
+    // DISABLE_DEATHRATTLE / DISABLE_ARRIVALRATTLE
+    if (opts.type && pl.prefs[opts.type] === false) continue;
+    if (opts.follow && m instanceof Observer) {
+      pl.toChat(`${followLink(opts.follow)} ${html}`, ChatType.Deadchat);
+      continue;
+    }
     // TRAIT_SIXTHSENSE (the death whispers trauma) lets the living hear the dead
     const sixth = !!(m as { traits?: Set<string> } | null)?.traits?.has("sixthsense");
     if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer || sixth))) pl.toChat(html, ChatType.Deadchat);
@@ -244,11 +250,13 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
 export function hearSay(speaker: Atom, text: string, language: string, mode: "say" | "whisper", range: number) {
   const verb = sayVerb(text, mode === "whisper");
   const listeners = world.mobsInView(speaker, mode === "whisper" ? 2 : range);
-  for (const m of listeners) {
+  // the_dead: ghosts with ghost ears (or ghost whispers) hear speech from anywhere, in full
+  const dead = (speaker as Mob).client ? deadWith(mode === "whisper" ? "ghostWhispers" : "ghostEars", listeners) : [];
+  for (const m of [...listeners, ...dead]) {
     if (m instanceof Living && m.earDeaf && m !== speaker) continue;
     const dist = Math.max(Math.abs(m.x - speaker.x), Math.abs(m.y - speaker.y));
     let heard = text;
-    if (mode === "whisper" && dist > 1) heard = heard.replace(/\S/g, (c) => (prob(60) ? "." : c));
+    if (mode === "whisper" && dist > 1 && !dead.includes(m)) heard = heard.replace(/\S/g, (c) => (prob(60) ? "." : c));
     if (!m.understands(language)) heard = scramble(heard, language);
     // COMSIG_MOVABLE_HEAR: brain traumas (mind echo) can change what a listener hears
     if (m !== speaker) {

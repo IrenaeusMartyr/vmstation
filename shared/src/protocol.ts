@@ -75,6 +75,8 @@ export interface FramePacket {
   eye?: { x: number; y: number; z: number; follow?: number };
   /** lighting_alpha: how dark the dark is for this viewer, 255 normal, lower for night vision */
   lightingAlpha?: number;
+  /** The view size changed (a ghost's View Range): tiles wide and high */
+  view?: { w: number; h: number };
 }
 
 /** Which kind of chat line this is. The client's chat tabs filter on these, and they double as css classes */
@@ -157,7 +159,9 @@ export interface HudPacket {
   /** Which hud kind to draw. "human", "ghost", "silicon", "lobby", "none" */
   kind?: string;
   /** alerts down the right side. Like "oxy", "hot", "cold", "buckled" */
-  alerts?: { id: string; icon: string; state: string; name: string; desc: string }[];
+  alerts?: { id: string; icon: string; state: string; name: string; desc: string; overlay?: { icon: string; state: string } }[];
+  /** Ghosts: draw the ghost buttons (jump to mob, orbit, re-enter corpse, teleport, pAI) */
+  ghostButtons?: boolean;
   /** Action buttons along the top (toggle flashlight, use internals...) */
   actions?: { id: string; name: string; icon: string; state: string }[];
   /** Full screen overlays like blindness, flash, nearsighted, crit */

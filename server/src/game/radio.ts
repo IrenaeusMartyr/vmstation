@@ -9,7 +9,7 @@ import { registerType, create } from "../engine/registry";
 import { world } from "../engine/world";
 import { typeExists } from "../engine/typetree";
 import { Human } from "./mobs/human";
-import { Observer } from "./mobs/observer";
+import { Observer, followLink } from "./mobs/observer";
 import { Machinery, BROKEN, NOPOWER } from "./machinery/machinery";
 import { log, LogCategory } from "../log";
 import type { UIHost } from "./ui";
@@ -247,10 +247,10 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
       (m as Mob & { heardRadio?(speaker: Atom, text: string): void }).heardRadio?.(speaker, t);
     }
   }
-  // Ghosts hear all radio, its one of the best parts of being dead
+  // Ghosts with ghost radio hear all of it, its one of the best parts of being dead
   for (const p of world.players) {
     const m = p.mob;
-    if (m instanceof Observer && !heard.has(m)) m.hearMessage(`<span class='${cls}'><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> <span class='message'>says, "${escapeHtml(text)}"</span></span>`, ChatType.Radio, null);
+    if (m instanceof Observer && !heard.has(m) && p.prefs.ghostRadio !== false) m.toChat(`${followLink(speaker)} <span class='${cls}'><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> <span class='message'>says, "${escapeHtml(text)}"</span></span>`, ChatType.Radio);
   }
 }
 

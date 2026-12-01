@@ -6,7 +6,7 @@ import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessories } from "./mobs/appearance_data";
 import { LIZARD_PARTS, allSpecies, isRoundstartRace, lizardOptions, roundstartRaces } from "./mobs/species";
-import { GHOST_FORMS } from "./mobs/observer";
+import { GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
 import { jobList, JOBS, equipOutfit } from "./jobs";
 import { world } from "../engine/world";
 import { db } from "../database/db";
@@ -62,7 +62,7 @@ export function randomCharacter(base: Preferences): Character {
   };
 }
 
-function saveAll(p: Player) {
+export function saveAll(p: Player) {
   const slots = (p.prefs.slots as (Character | null)[] | undefined) ?? [];
   const idx = Number(p.prefs.defaultSlot ?? 1) - 1;
   slots[idx] = characterOf(p.prefs);
@@ -136,6 +136,14 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   }
   if (["ai", "claude", "chatgpt", "gemini", "grok"].includes(String(raw.aiCore))) prefs.aiCore = String(raw.aiCore);
   if (typeof raw.ghostForm === "string" && GHOST_FORMS.includes(raw.ghostForm)) prefs.ghostForm = raw.ghostForm;
+  if (typeof raw.ghostOrbit === "string" && GHOST_ORBITS.includes(raw.ghostOrbit)) prefs.ghostOrbit = raw.ghostOrbit;
+  if (raw.ghostAccs === "full" || raw.ghostAccs === "dir" || raw.ghostAccs === "none") prefs.ghostAccs = raw.ghostAccs;
+  if (raw.ghostOthers === "their" || raw.ghostOthers === "default" || raw.ghostOthers === "simple") prefs.ghostOthers = raw.ghostOthers;
+  for (const k of ["ghostHud", "inquisitiveGhost", "ghostEars", "ghostSight", "ghostWhispers", "ghostRadio", "ghostPda", "deathrattle", "arrivalrattle"] as const) {
+    if (typeof raw[k] === "boolean") prefs[k] = raw[k] as boolean;
+  }
+  // The ghost picks up appearance changes right away (update_icon / update_sight)
+  world.events.emit("ghostPrefsChanged", p);
   if (typeof raw.mutantColor === "string" && HEX.test(raw.mutantColor)) prefs.mutantColor = raw.mutantColor;
   if (raw.features && typeof raw.features === "object") {
     const f: Record<string, string> = { ...(prefs.features ?? {}) };
@@ -205,8 +213,9 @@ export function prefsWindowData(p: Player) {
     jobs: jobList().map((j) => ({ title: j.title, department: j.department, color: j.selectionColor, ban: banText(p, j.title, j.department) })),
     quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,
+    ghostOrbits: GHOST_ORBITS,
     lizard: Object.fromEntries(Object.keys(LIZARD_PARTS).map((k) => [k, lizardOptions(k).map((o) => o.name)])),
-    antagRoles: ["traitor", "brother", "changeling", "wizard", "cultist", "servant of Ratvar", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
+    antagRoles: ["pAI", "traitor", "brother", "changeling", "wizard", "cultist", "servant of Ratvar", "revolutionary", "operative", "gangster", "blob", "abductor", "alien", "monkey"],
   };
 }
 
