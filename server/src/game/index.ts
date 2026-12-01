@@ -159,6 +159,7 @@ import "./silicon/borg_upgrades";
 import "./silicon/ai_shells";
 import "./antag/malf";
 import "./antag/nightmare";
+import "./antag/space_dragon";
 import "./antag/brothers";
 import "./antag/xeno";
 import "./machinery/gateway";

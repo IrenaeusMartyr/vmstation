@@ -38,11 +38,36 @@ export class Megafauna extends HostileAnimal {
     if (this.health > 0) return;
     super.gib();
   }
-  override attackTarget(t: Living) {
+  override attackTarget(t: Living): void {
     if (this.recoveryTime >= world.time) return;
+    if (t.stat === Stat.Dead) {
+      this.devour(t);
+      return;
+    }
     super.attackTarget(t);
     // A free special attack when it lands a hit
-    if (t.stat !== Stat.Dead && !this.client && this.ranged && this.rangedCooldown <= world.time) this.openFire(t);
+    if (!this.client && this.ranged && this.rangedCooldown <= world.time) this.openFire(t);
+  }
+  /** Players: bite the living, eat the dead */
+  override unarmedAttackSpecial(target: Atom): boolean {
+    if (this.recoveryTime >= world.time) return true;
+    if (target instanceof Living && target.stat === Stat.Dead) {
+      this.devour(target);
+      return true;
+    }
+    return super.unarmedAttackSpecial(target);
+  }
+  /** Players clicking far away: the special attack */
+  rangedAttack(target: Atom) {
+    if (this.ranged && this.rangedCooldown <= world.time && this.stat === Stat.Conscious) this.openFire(target);
+  }
+  devour(l: Living) {
+    if (l.destroyed) return false;
+    this.visibleMessage(`<span class='danger'>${e(this.name)} devours ${e(l.name)}!</span>`, `<span class='userdanger'>You feast on ${e(l.name)}, restoring your health!</span>`);
+    // NPC monsters won't heal while on station
+    if (this.z !== world.stationZ || this.client) this.adjustBruteLoss(-l.maxHealth / 2);
+    l.gib();
+    return true;
   }
   /** Something to do every tick while dead or alive (SLEEP_CHECK_DEATH: stop when we die) */
   alive() {
@@ -474,13 +499,6 @@ export class Bubblegum extends Megafauna {
         this.later(2, () => this.devour(c));
       }
     });
-  }
-  devour(l: Living) {
-    if (l.destroyed) return;
-    this.visibleMessage(`<span class='danger'>${e(this.name)} devours ${e(l.name)}!</span>`, `<span class='userdanger'>You feast on ${e(l.name)}, restoring your health!</span>`);
-    // Out on the station, NPC bosses don't heal from it
-    if (this.z !== world.stationZ || this.client) this.adjustBruteLoss(-l.maxHealth / 2);
-    l.gib();
   }
   /** Sink into a pool of blood, spring out of one near the target, and get angry */
   bloodWarp() {
