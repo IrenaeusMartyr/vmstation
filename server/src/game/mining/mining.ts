@@ -15,6 +15,9 @@ import type { UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
 
+/** Ores added to a random rock type's mineralSpawnChanceList by ported content (clay and adamantine) */
+export const EXTRA_MINERALS = new Map<string, Record<string, number>>();
+
 /** /turf/closed/mineral/random: rolls an ore type when the map loads (Initialize in the original) */
 export class RandomMineral extends Mineral {
   override type = "/turf/closed/mineral/random";
@@ -26,7 +29,7 @@ export class RandomMineral extends Mineral {
     if (this.rolled) return;
     this.rolled = true;
     if (!prob(this.mineralChance)) return;
-    const entries = Object.entries(this.mineralSpawnChanceList).filter(([p]) => typeExists(p));
+    const entries = Object.entries({ ...this.mineralSpawnChanceList, ...EXTRA_MINERALS.get(this.type) }).filter(([p]) => typeExists(p));
     if (!entries.length) return;
     const total = entries.reduce((a, [, w]) => a + Number(w), 0);
     let r = Math.random() * total;
@@ -46,6 +49,7 @@ export class RandomMineral extends Mineral {
       this.mineAmount = Number(v.mineAmount ?? 3) || 3;
       const scan = typeof v.scanState === "string" ? v.scanState : null;
       if (scan) this.scanState = scan;
+      if (typeof v.scanIcon === "string") this.scanIcon = v.scanIcon;
       if (typeof v.name === "string") this.name = v.name;
     }
   }

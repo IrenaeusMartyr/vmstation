@@ -13,7 +13,7 @@ import { Machinery } from "../machinery/machinery";
 import { Organ } from "../medical/organs";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
-import { REAGENTS } from "../reagents/holder";
+import { boozePower } from "../reagents/effects";
 import { mineralScanPulse } from "../items/scanners";
 import { applyPrefsToHuman } from "../preferences";
 import { equipOutfit } from "../jobs";
@@ -134,7 +134,7 @@ export class AlcoholVessel extends Organ {
   booze(owner: Human) {
     for (const r of owner.reagents?.list ?? []) {
       if (!r.path.startsWith("/datum/reagent/consumable/ethanol")) continue;
-      const pwr = REAGENTS.get(r.path)?.boozepwr ?? 0;
+      const pwr = boozePower(r);
       this.storedAlcohol = Math.min(this.maxAlcohol, this.storedAlcohol + pwr / 50);
     }
     this.storedAlcohol -= this.alcoholRate * 0.025;

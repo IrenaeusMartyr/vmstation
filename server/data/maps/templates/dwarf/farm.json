@@ -1,0 +1,65 @@
+{
+  "name": "farm",
+  "size": [5, 10, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/awaymission"}
+    ],
+    "b": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/plating/ashplanet/wateryrock"},
+      {"type": "/area/awaymission"}
+    ],
+    "e": [
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "f": [
+      {"type": "/obj/structure/sink/puddle", "vars": {"name": "magic puddle"}},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/turf/open/floor/plating/ashplanet/wateryrock"},
+      {"type": "/area/awaymission"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "i": [
+      {"type": "/obj/structure/mineral_door/iron"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a",
+      "a b c b a",
+      "a c b c a",
+      "a b b b a",
+      "a c b c a",
+      "a b c d a",
+      "a e d f a",
+      "a e e d a",
+      "a g h e a",
+      "a a i a a"
+    ]
+  ]
+}

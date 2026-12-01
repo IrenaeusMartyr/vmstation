@@ -49,6 +49,9 @@ export function pickSpaceRuins(width: number, height: number, fixed: [string, nu
   return out;
 }
 
+/** Lava ruins with a cost of 0, placed every round on top of the budget (the dwarf fortress, tgstation PR #27761) */
+const FREE_LAVA_RUINS = ["lavaland_surface_dorffort.json"];
+
 /** a few lava ruins onto lavaland, only where its all unexplored wasteland (never the mining base) */
 export function placeLavaRuins(lvl: Level, budget = 5) {
   const ok = (x: number, y: number) => {
@@ -56,10 +59,8 @@ export function placeLavaRuins(lvl: Level, budget = 5) {
     return !!t && t.area.type.includes("/lavaland/surface/outdoors");
   };
   const placed: Box[] = [];
-  let n = 0;
-  for (const r of shuffle(ruinsIn("RandomRuins/LavaRuins").filter((r) => r.w <= 45 && r.h <= 45))) {
-    if (n >= budget) break;
-    for (let tries = 0; tries < 40; tries++) {
+  const tryPlace = (r: Ruin, attempts: number) => {
+    for (let tries = 0; tries < attempts; tries++) {
       const box = { x: 5 + Math.floor(Math.random() * (lvl.width - r.w - 10)), y: 5 + Math.floor(Math.random() * (lvl.height - r.h - 10)), w: r.w, h: r.h };
       if (placed.some((p) => overlaps(p, box, 8))) continue;
       // Check the corners and the middle are all wasteland, good enough
@@ -67,9 +68,17 @@ export function placeLavaRuins(lvl: Level, budget = 5) {
       if (!pts.every(([x, y]) => ok(x, y))) continue;
       world.placeTemplate(r.file, box.x, box.y, lvl.z);
       placed.push(box);
-      n++;
-      break;
+      return true;
     }
+    return false;
+  };
+  const all = ruinsIn("RandomRuins/LavaRuins");
+  let free = 0;
+  for (const r of all.filter((r) => FREE_LAVA_RUINS.some((f) => r.file.endsWith(`/${f}`)))) if (tryPlace(r, 400)) free++;
+  let n = 0;
+  for (const r of shuffle(all.filter((r) => r.w <= 45 && r.h <= 45 && !FREE_LAVA_RUINS.some((f) => r.file.endsWith(`/${f}`))))) {
+    if (n >= budget) break;
+    if (tryPlace(r, 40)) n++;
   }
-  log(LogCategory.Game, `lavaland ruins placed: ${n}`);
+  log(LogCategory.Game, `lavaland ruins placed: ${n} (and ${free} free)`);
 }

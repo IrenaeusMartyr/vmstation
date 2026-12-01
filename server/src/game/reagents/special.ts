@@ -25,6 +25,8 @@ const MAKES_ITEMS: Record<string, [string, number]> = {
   plasmasolidification: ["/obj/item/stack/sheet/mineral/plasma", 1],
   plastic_polymers: ["/obj/item/stack/sheet/plastic", 10],
   soapification: ["/obj/item/soap/homemade", 1],
+  // Ash and water make soap too (tgstation PR #27761, the dwarfs' soap)
+  "soapification/two": ["/obj/item/soap/homemade", 1],
   candlefication: ["/obj/item/candle", 1],
   meatification: ["/obj/item/reagent_containers/food/snacks/meat/slab/meatproduct", 1],
   synthmeat: ["/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", 1],

@@ -122,8 +122,6 @@ export function populateLavaland() {
   place("/obj/structure/spawner/lavaland/goliath", 3);
   place("/obj/structure/spawner/lavaland/legion", 2);
   for (const boss of ["dragon", "bubblegum", "colossus", "hierophant", "blood_drunk_miner"]) place(`/mob/living/simple_animal/hostile/megafauna/${boss}`, 1);
-  // The dwarfs' strange portal, where dead players migrate in as lava dwarfs (mining/dwarves.ts)
-  place("/obj/machinery/migrant_spawner", 1);
   log(LogCategory.Game, `lavaland populated: ${placed.length} tendrils + megafauna`);
 }
 

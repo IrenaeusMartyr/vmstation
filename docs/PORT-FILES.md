@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
+Totals: 879 ported, 1506 typetree only, 543 not ported, 2928 files.
 
 ## code
 
@@ -213,7 +213,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | ai.dm | not ported | 0 | - |
 | click.dm | ported | 1 | [src/game/click.ts](../server/src/game/click.ts) |
 | cyborg.dm | not ported | 0 | - |
-| drag_drop.dm | ported | 2 | [src/engine/item.ts](../server/src/engine/item.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
+| drag_drop.dm | ported | 2 | [src/engine/item.ts](../server/src/engine/item.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | item_attack.dm | not ported | 0 | - |
 | observer.dm | not ported | 0 | - |
 | other_mobs.dm | not ported | 0 | - |
@@ -917,7 +917,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | Beacon.dm | typetree only | 1 | - |
 | PDApainter.dm | ported | 1 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 | Sleeper.dm | ported | 5 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
-| _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
+| _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | ai_slipper.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | airlock_control.dm | ported | 5 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts), [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | announcement_system.dm | ported | 1 | [src/game/machinery/announcer.ts](../server/src/game/machinery/announcer.ts) |
@@ -1301,7 +1301,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | granters.dm | ported | 22 | [src/game/combat/martial.ts](../server/src/game/combat/martial.ts) |
 | handcuffs.dm | ported | 24 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | his_grace.dm | typetree only | 1 | - |
-| holosign_creator.dm | typetree only | 7 | - |
+| holosign_creator.dm | ported | 7 | [src/game/items/holosign.ts](../server/src/game/items/holosign.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | holy_weapons.dm | ported | 51 | [src/game/religion/nullrod.ts](../server/src/game/religion/nullrod.ts) |
 | hot_potato.dm | typetree only | 4 | - |
 | hourglass.dm | typetree only | 2 | - |
@@ -1310,7 +1310,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | latexballoon.dm | typetree only | 1 | - |
 | manuals.dm | ported | 27 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
 | miscellaneous.dm | typetree only | 8 | - |
-| mop.dm | ported | 4 | [src/game/objects/janitorial.ts](../server/src/game/objects/janitorial.ts) |
+| mop.dm | ported | 4 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/objects/janitorial.ts](../server/src/game/objects/janitorial.ts) |
 | paint.dm | typetree only | 10 | - |
 | paiwire.dm | typetree only | 1 | - |
 | pet_carrier.dm | typetree only | 1 | - |
@@ -1321,7 +1321,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | religion.dm | typetree only | 45 | - |
 | scrolls.dm | typetree only | 2 | - |
 | sharpener.dm | ported | 2 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts) |
-| shields.dm | ported | 8 | [src/game/combat/shields.ts](../server/src/game/combat/shields.ts) |
+| shields.dm | ported | 8 | [src/game/combat/shields.ts](../server/src/game/combat/shields.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | shooting_range.dm | ported | 5 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | signs.dm | typetree only | 3 | - |
 | singularityhammer.dm | ported | 2 | [src/game/antag/wizard_gear.ts](../server/src/game/antag/wizard_gear.ts) |
@@ -1332,7 +1332,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | theft_tools.dm | typetree only | 9 | - |
 | toys.dm | ported | 87 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | trash.dm | typetree only | 17 | - |
-| twohanded.dm | ported | 22 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
+| twohanded.dm | ported | 22 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | vending_items.dm | typetree only | 1 | - |
 | weaponry.dm | typetree only | 32 | - |
 
@@ -1476,7 +1476,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | light.dm | typetree only | 1 | - |
 | mineral.dm | typetree only | 17 | - |
 | sheet_types.dm | ported | 40 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/items/items.ts](../server/src/game/items/items.ts) |
-| sheets.dm | typetree only | 1 | - |
+| sheets.dm | ported | 1 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 
 ## code/game/objects/items/stacks/tiles
 
@@ -1490,7 +1490,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| backpack.dm | ported | 58 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
+| backpack.dm | ported | 58 | [src/game/holidays.ts](../server/src/game/holidays.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | bags.dm | typetree only | 17 | - |
 | belt.dm | typetree only | 34 | - |
 | book.dm | ported | 4 | [src/game/religion/religion.ts](../server/src/game/religion/religion.ts) |
@@ -1555,7 +1555,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | guncase.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | headpike.dm | typetree only | 2 | - |
 | hivebot.dm | typetree only | 1 | - |
-| holosign.dm | typetree only | 9 | - |
+| holosign.dm | ported | 9 | [src/game/items/holosign.ts](../server/src/game/items/holosign.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | janicart.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | kitchen_spike.dm | ported | 2 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
 | ladders.dm | ported | 2 | [src/game/objects/ladders.ts](../server/src/game/objects/ladders.ts) |
@@ -1698,7 +1698,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | dirtystation.dm | not ported | 0 | - |
 | floor.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | lava.dm | ported | 5 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
-| minerals.dm | ported | 35 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| minerals.dm | ported | 35 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | reebe_void.dm | typetree only | 3 | - |
 | river.dm | typetree only | 1 | - |
 | walls.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
@@ -2366,7 +2366,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| artefact.dm | ported | 13 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts) |
+| artefact.dm | ported | 13 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | soulstone.dm | ported | 5 | [src/game/antag/constructs.ts](../server/src/game/antag/constructs.ts) |
 | spellbook.dm | ported | 61 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 
@@ -2679,7 +2679,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | beanie.dm | typetree only | 17 | - |
 | collectable.dm | typetree only | 21 | - |
 | hardhat.dm | typetree only | 10 | - |
-| helmet.dm | ported | 27 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
+| helmet.dm | ported | 27 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | jobs.dm | typetree only | 24 | - |
 | misc.dm | typetree only | 55 | - |
 | misc_special.dm | typetree only | 12 | - |
@@ -2740,7 +2740,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _suits.dm | ported | 1 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
-| armor.dm | ported | 30 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
+| armor.dm | ported | 30 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | bio.dm | typetree only | 15 | - |
 | chaplainsuits.dm | typetree only | 12 | - |
 | cloaks.dm | typetree only | 12 | - |
@@ -2956,7 +2956,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| bottle.dm | typetree only | 35 | - |
+| bottle.dm | ported | 35 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | drinkingglass.dm | typetree only | 5 | - |
 
 ## code/modules/food_and_drinks/food
@@ -3277,7 +3277,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | minebot.dm | ported | 9 | [src/game/mining/minebot.ts](../server/src/game/mining/minebot.ts) |
 | mint.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | money_bag.dm | typetree only | 1 | - |
-| ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
+| ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | satchel_ore_boxdm.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | shelters.dm | ported | 3 | [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
 
@@ -3291,10 +3291,10 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | lazarus_injector.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 | marker_beacons.dm | ported | 4 | [src/game/mining/marker_beacons.ts](../server/src/game/mining/marker_beacons.ts) |
 | mineral_scanner.dm | ported | 5 | [src/game/items/scanners.ts](../server/src/game/items/scanners.ts) |
-| mining_tools.dm | typetree only | 11 | - |
+| mining_tools.dm | ported | 11 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | regenerative_core.dm | ported | 3 | [src/game/mining/regenerative_core.ts](../server/src/game/mining/regenerative_core.ts) |
 | resonator.dm | ported | 4 | [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts) |
-| survival_pod.dm | ported | 26 | [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
+| survival_pod.dm | ported | 26 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
 | vendor_items.dm | typetree only | 1 | - |
 | wormhole_jaunter.dm | ported | 2 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
 
@@ -3791,7 +3791,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | bat.dm | typetree only | 1 | - |
-| clown.dm | typetree only | 12 | - |
+| clown.dm | ported | 12 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | frog.dm | typetree only | 1 | - |
 | ghost.dm | typetree only | 1 | - |
 | retaliate.dm | ported | 1 | [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts) |
@@ -4114,7 +4114,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _caseless.dm | typetree only | 1 | - |
+| _caseless.dm | ported | 1 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | foam.dm | typetree only | 2 | - |
 | misc.dm | typetree only | 2 | - |
 | rocket.dm | typetree only | 3 | - |
@@ -4166,7 +4166,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _cylinder.dm | typetree only | 1 | - |
-| _internal.dm | typetree only | 1 | - |
+| _internal.dm | ported | 1 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | grenade.dm | typetree only | 3 | - |
 | misc.dm | typetree only | 2 | - |
 | revolver.dm | typetree only | 3 | - |
@@ -4178,7 +4178,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ballistic.dm | ported | 3 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
+| ballistic.dm | ported | 3 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | energy.dm | ported | 1 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
 | magic.dm | ported | 1 | [src/game/combat/magic.ts](../server/src/game/combat/magic.ts) |
 
@@ -4186,7 +4186,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| automatic.dm | typetree only | 17 | - |
+| automatic.dm | ported | 17 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | laser_gatling.dm | typetree only | 2 | - |
 | launchers.dm | typetree only | 6 | - |
 | pistol.dm | typetree only | 9 | - |
@@ -4231,7 +4231,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | beams.dm | typetree only | 21 | - |
-| bullets.dm | typetree only | 1 | - |
+| bullets.dm | ported | 1 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | magic.dm | ported | 24 | [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/magic_bolts_extra.ts](../server/src/game/combat/magic_bolts_extra.ts) |
 
 ## code/modules/projectiles/projectile/bullets
@@ -4273,7 +4273,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _reusable.dm | typetree only | 1 | - |
+| _reusable.dm | ported | 1 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | foam_dart.dm | typetree only | 2 | - |
 
 ## code/modules/projectiles/projectile/special
@@ -4341,7 +4341,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 |---|---|---|---|
 | drugs.dm | typetree only | 7 | - |
 | medicine.dm | typetree only | 42 | - |
-| others.dm | typetree only | 76 | - |
+| others.dm | ported | 76 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | pyrotechnics.dm | typetree only | 36 | - |
 | slime_extracts.dm | ported | 54 | [src/game/reagents/slime_reactions.ts](../server/src/game/reagents/slime_reactions.ts) |
 | special.dm | typetree only | 3 | - |
@@ -4356,7 +4356,7 @@ Totals: 867 ported, 1518 typetree only, 543 not ported, 2928 files.
 | bottle.dm | ported | 76 | [src/game/disease/disease.ts](../server/src/game/disease/disease.ts) |
 | chem_pack.dm | typetree only | 1 | - |
 | dropper.dm | typetree only | 1 | - |
-| glass.dm | ported | 25 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
+| glass.dm | ported | 25 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
 | hypospray.dm | ported | 18 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
 | medigel.dm | typetree only | 5 | - |
 | patch.dm | typetree only | 4 | - |

@@ -1,0 +1,38 @@
+{
+  "name": "dorm",
+  "size": [5, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/awaymission"}
+    ],
+    "b": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "c": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "e": [
+      {"type": "/obj/structure/mineral_door/iron"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a",
+      "a b c b a",
+      "a b d b a",
+      "a b d b a",
+      "a a e a a"
+    ]
+  ]
+}

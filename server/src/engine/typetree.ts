@@ -37,7 +37,21 @@ export function loadTypetree() {
       types.set(p, def);
     }
   }
+  for (const [p, vars] of patches) applyPatch(p, vars);
   return types.size;
+}
+
+const patches: [string, Record<string, unknown>][] = [];
+function applyPatch(p: string, vars: Record<string, unknown>) {
+  const t = types.get(p);
+  if (!t) return;
+  Object.assign(t.vars, vars);
+  resolvedCache.clear();
+}
+/** Change some vars of a type the original has (ported pull requests that edit existing types). Survives loadTypetree */
+export function patchType(p: string, vars: Record<string, unknown>) {
+  patches.push([p, vars]);
+  applyPatch(p, vars);
 }
 
 /** Add a type the original never had (vm/station originals). Same shape as the generated json */

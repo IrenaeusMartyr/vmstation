@@ -27,6 +27,8 @@ interface Recipe {
   time: number;
   result: string;
   resultAmount: number;
+  /** parts: required things that go inside the result instead of being used up (CheckParts) */
+  parts: string[];
 }
 let recipes: Recipe[] | null = null;
 function loadRecipes(): Recipe[] {
@@ -49,6 +51,7 @@ function loadRecipes(): Recipe[] {
       time: Number(v.time ?? 30),
       result,
       resultAmount: Number(v.resultAmount ?? 1),
+      parts: v.parts && typeof v.parts === "object" ? Object.keys(v.parts as Record<string, unknown>).filter(typeExists) : [],
     });
   }
   recipes.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
@@ -94,6 +97,7 @@ async function craft(user: Mob, r: Recipe) {
   user.toChat(`<span class='notice'>You start making ${escapeHtml(r.name)}.</span>`);
   if (!(await user.doAfter(r.time, null, { needHands: false })) || !have(user, r)) return;
   const stuff = reachable(user);
+  const parts: Atom[] = [];
   // consume. reagents get pulled out of whatever containers have them
   for (const [path, n] of Object.entries(r.reqs)) {
     let left = n;
@@ -114,13 +118,18 @@ async function craft(user: Mob, r: Recipe) {
         left -= take;
       } else {
         (s as Item).holder?.unequip(s as Item, true);
-        s.qdel();
+        if (r.parts.includes(path)) parts.push(s);
+        else s.qdel();
         left--;
       }
     }
   }
   for (let i = 0; i < r.resultAmount; i++) {
     const made = world.spawn(r.result, user.getTurf());
+    if (i === 0 && parts.length) {
+      for (const part of parts) (part as Item).forceMove(made);
+      (made as Atom & { checkParts?(parts: Atom[]): void }).checkParts?.(parts);
+    }
     if (made instanceof Item && i === 0) user.putInHands(made);
   }
   log(LogCategory.Game, `${user.ckey} crafted ${r.name}`);

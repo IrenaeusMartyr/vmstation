@@ -201,6 +201,10 @@ function extinguishTurf(t: Turf) {
 }
 
 /** Find the effect for a reagent, walking up the type path so subtypes inherit (fluacid acts like acid) */
+/** A reagent's effects, for reagents that carry others inside them (brewed ale) */
+export function reagentEffect(path: string): Effect | undefined {
+  return effectFor(path);
+}
 function effectFor(path: string): Effect | undefined {
   for (let cur = path; cur.startsWith("/datum/reagent/"); cur = cur.slice(0, cur.lastIndexOf("/"))) {
     const e = EFFECTS.get(cur);
@@ -217,6 +221,12 @@ function toxpwr(path: string) {
     toxpwrCache.set(path, v);
   }
   return v;
+}
+
+/** A drink's boozepwr. Brewed ale carries its own in its data, set by what went into the barrel */
+export function boozePower(r: ReagentEntry): number {
+  const own = r.data?.boozepwr;
+  return typeof own === "number" ? own : REAGENTS.get(r.path)?.boozepwr ?? 0;
 }
 
 /** One life tick of metabolism for a carbon */
@@ -237,12 +247,13 @@ export function metabolize(m: Carbon, seconds: number) {
         if (r.path.startsWith("/datum/reagent/consumable") && m instanceof Human) {
           m.nutrition = Math.min(600, m.nutrition + def.nutrimentFactor * REM * 2);
         }
-        if (r.path.startsWith("/datum/reagent/consumable/ethanol") && def.boozepwr) {
+        const boozepwr = boozePower(r);
+        if (r.path.startsWith("/datum/reagent/consumable/ethanol") && boozepwr) {
           // ALCOHOL_RATE 0.005 * sqrt(volume) * boozepwr; TRAIT_ALCOHOL_TOLERANCE x0.7, TRAIT_LIGHT_DRINKER x2
           const tolerance = (m.hasTrait(Trait.AlcoholTolerance) ? 0.7 : 1) * (m.hasTrait("light_drinker" as Trait) ? 2 : 1);
-          m.drunkenness = Math.max(0, m.drunkenness + Math.sqrt(r.volume) * def.boozepwr * 0.005 * tolerance);
+          m.drunkenness = Math.max(0, m.drunkenness + Math.sqrt(r.volume) * boozepwr * 0.005 * tolerance);
           // ...and the liver takes sqrt(volume) * boozepwr^ALCOHOL_EXPONENT (1.6) * alcohol_tolerance / 150
-          world.events.emit("liverAlcohol", m, Math.sqrt(r.volume) * def.boozepwr ** 1.6);
+          world.events.emit("liverAlcohol", m, Math.sqrt(r.volume) * boozepwr ** 1.6);
         }
         if (r.path.startsWith("/datum/reagent/toxin")) {
           const p = toxpwr(r.path);

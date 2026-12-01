@@ -2,7 +2,7 @@
 // seed stats (yield, potency, lifespan, maturation...) come from the original /obj/item/seeds vars
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -244,6 +244,20 @@ export class HydroTray extends Machinery {
   }
 }
 
+/** seedify(): the seeds a piece of produce holds, dropped at `loc` (the produce's own turf by default). Doesn't
+ * delete the produce. Returns how many seeds came out, 0 if it has no seeds */
+export function seedify(item: Item, count: number, loc: Atom | null = null): number {
+  const seedData = (item as any).seed;
+  const seedPath = seedData?.type ?? (resolvedVars(item.type).seed as any)?.$type;
+  const where = loc ?? item.getTurf();
+  if (!seedPath || !typeExists(seedPath) || !where) return 0;
+  for (let i = 0; i < count; i++) {
+    const s = world.spawn<Seed>(seedPath, where);
+    if (seedData) Object.assign(s, { potency: seedData.potency, yield: seedData.yield, lifespan: seedData.lifespan, endurance: seedData.endurance });
+  }
+  return count;
+}
+
 /** seed extractor: grown produce -> seeds */
 export class SeedExtractor extends Machinery {
   override type = "/obj/machinery/seed_extractor";
@@ -252,11 +266,8 @@ export class SeedExtractor extends Machinery {
     const seedPath = seedData?.type ?? (resolvedVars(item.type).seed as any)?.$type;
     if (!seedPath || !typeExists(seedPath)) return super.attackBy(item, user);
     user.unequip(item);
+    seedify(item, rand(1, 3), this.getTurf());
     item.qdel();
-    for (let i = 0; i < rand(1, 3); i++) {
-      const s = world.spawn<Seed>(seedPath, this.getTurf());
-      if (seedData) Object.assign(s, { potency: seedData.potency, yield: seedData.yield, lifespan: seedData.lifespan, endurance: seedData.endurance });
-    }
     user.toChat("<span class='notice'>You extract some seeds.</span>");
     return true;
   }

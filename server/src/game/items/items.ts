@@ -270,8 +270,7 @@ export class Pda extends Item implements UIHost {
 // ---- stacks (sheets, rods, tiles, cable coil) ----
 export interface StackRecipe { title: string; result: string; cost: number; time?: number; amount?: number; maxAmount?: number; oneInTurf?: boolean | number; onFloor?: boolean | number; windowChecks?: boolean | number; placementChecks?: number; group?: string }
 let recipeData: { lists: Record<string, StackRecipe[]>; stacks: Record<string, string> } | null = null;
-/** A stack type's recipe list: its own, or the nearest parent's */
-export function recipesFor(type: string): StackRecipe[] {
+function stackRecipeData() {
   if (!recipeData) {
     try {
       recipeData = readJson(path.join(DATA, "vm", "stack_recipes.json"));
@@ -279,6 +278,18 @@ export function recipesFor(type: string): StackRecipe[] {
       recipeData = { lists: {}, stacks: {} };
     }
   }
+  return recipeData!;
+}
+/** Recipes ported content adds (clay molds, the broom). A new list is given to `stackType` if it has none */
+export function addStackRecipes(stackType: string, list: string, recipes: StackRecipe[]) {
+  const d = stackRecipeData();
+  if (!d.stacks[stackType]) d.stacks[stackType] = list;
+  const into = (d.lists[list] ??= []);
+  for (const r of recipes) if (!into.some((x) => x.title === r.title)) into.push(r);
+}
+/** A stack type's recipe list: its own, or the nearest parent's */
+export function recipesFor(type: string): StackRecipe[] {
+  stackRecipeData();
   for (let t: string | null = type; t && t !== "/obj/item/stack"; t = parentOf(t)) {
     const list = recipeData!.stacks[t];
     if (list) return recipeData!.lists[list] ?? [];

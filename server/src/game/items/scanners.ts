@@ -49,6 +49,7 @@ export function mineralScanPulse(t: Turf, range = 7) {
     for (const old of n.contents.filter((c) => c.isType("/obj/effect/temp_visual/mining_overlay"))) old.qdel();
     const fx = world.spawn("/obj/effect/temp_visual/mining_overlay", n);
     fx.iconState = n.scanState;
+    if (n.scanIcon) fx.icon = n.scanIcon;
     fx.pixelX = -224;
     fx.pixelY = -224;
     setTimeout(() => fx.destroyed || fx.qdel(), 3500);

@@ -1,0 +1,52 @@
+{
+  "name": "smeltery",
+  "size": [5, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/awaymission"}
+    ],
+    "b": [
+      {"type": "/obj/machinery/anvil"},
+      {"type": "/obj/item/smith_hammer"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/smelter"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/smith_hammer"},
+      {"type": "/obj/item/smith_hammer"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/glass/mold/bar"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "g": [
+      {"type": "/obj/structure/mineral_door/iron"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a",
+      "a b c d a",
+      "a d d e a",
+      "a d d f a",
+      "a a g a a"
+    ]
+  ]
+}

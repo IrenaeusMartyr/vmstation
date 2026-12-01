@@ -459,6 +459,8 @@ export class Mineral extends ClosedTurf implements Smoothable {
   mineAmount = 1;
   /** What a mining scanner pings this rock as ("rock_Iron" etc). Empty = boring rock */
   scanState = "";
+  /** Sheet the scan state is on, when it isn't icons/effects/ore_visuals (clay and adamantine) */
+  scanIcon: string | null = null;
   turfType = "/turf/open/floor/plating/asteroid/airless";
   override initialize() {
     super.initialize();
@@ -477,13 +479,16 @@ export class Mineral extends ClosedTurf implements Smoothable {
     if (!item.isTool("mining")) return false;
     if (user.doAfters.length) return true;
     user.toChat(`<span class='notice'>You start picking...</span>`);
-    if (!(await item.useTool(this, user, 40))) return true;
+    // Dwarfs (their alcohol vessel) dig twice as fast, tgstation PR #27761
+    const dwarf = user.contents.some((c) => c.isType("/obj/item/organ/alcoholvessel"));
+    if (!(await item.useTool(this, user, dwarf ? 20 : 40))) return true;
     if (this.destroyed) return true;
     this.gets_drilled(user);
     return true;
   }
   gets_drilled(user: Mob | null) {
     const ore = this.mineralType;
+    world.events.emit("mineralDrilled", this, ore, user);
     const t = this.changeTurf(this.turfType);
     if (ore) for (let i = 0; i < this.mineAmount; i++) world.spawn(ore, t);
     t.playSound("sound/effects/break_stone.ogg", 50, true);

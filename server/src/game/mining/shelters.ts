@@ -21,7 +21,7 @@ import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
 
-interface ShelterTemplate {
+export interface ShelterTemplate {
   name: string;
   description: string;
   file: string;
@@ -91,10 +91,11 @@ export class SurvivalCapsule extends Item {
     this.used = true;
     this.addTimer(() => this.deploy(user), 50);
   }
-  deploy(user: Mob | null) {
+  /** Returns whether it unfolded */
+  deploy(user: Mob | null): boolean {
     const t = this.template();
     const centre = this.getTurf();
-    if (!t || !centre || this.destroyed) return;
+    if (!t || !centre || this.destroyed) return false;
     const status = checkDeploy(t, centre);
     const say = (msg: string) => (this.loc as Item | null)?.visibleMessage?.(msg);
     if (status !== "allowed") {
@@ -104,7 +105,7 @@ export class SurvivalCapsule extends Item {
         say(`<span class='warning'>${e(this.name)} doesn't have room to deploy! You need to clear a ${w}x${h} area!</span>`);
       }
       this.used = false;
-      return;
+      return false;
     }
     this.playSound("sound/effects/phasein.ogg", 100, true);
     // Only capsules away from the mining level get reported
@@ -116,6 +117,7 @@ export class SurvivalCapsule extends Item {
     world.placeTemplate(t.file, fp.x0, fp.y0, centre.z);
     world.spawn("/obj/effect/particle_effect/smoke", centre);
     this.qdel();
+    return true;
   }
 }
 

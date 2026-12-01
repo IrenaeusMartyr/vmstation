@@ -1,0 +1,237 @@
+{
+  "name": "lavaland_surface_dorffort",
+  "size": [20, 20, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/ash_rock"},
+      {"type": "/area/mine/explored"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/anvil"},
+      {"type": "/obj/item/smith_hammer"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/smelter", "vars": {"layer": 4.4}},
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "e": [
+      {"type": "/obj/effect/decal/cleanable/molten_object/large"},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/plumphelmet"},
+      {"type": "/obj/item/seeds/plump"},
+      {"type": "/obj/item/seeds/plump"},
+      {"type": "/obj/item/seeds/plump"},
+      {"type": "/obj/item/seeds/plump"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/brewing_barrel"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/obj/effect/decal/cleanable/food/egg_smudge"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/mob/living/simple_animal/chicken"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/mob/living/simple_animal/cow"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "k": [
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "m": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/glass/mold/bar"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/gun/ballistic/bow"},
+      {"type": "/obj/item/gun/ballistic/bow"},
+      {"type": "/obj/item/gun/ballistic/bow"},
+      {"type": "/obj/item/storage/backpack/quiver"},
+      {"type": "/obj/item/ammo_casing/caseless/arrow"},
+      {"type": "/obj/item/ammo_casing/caseless/arrow"},
+      {"type": "/obj/item/ammo_casing/caseless/arrow"},
+      {"type": "/obj/item/ammo_casing/caseless/arrow"},
+      {"type": "/obj/item/ammo_casing/caseless/arrow"},
+      {"type": "/obj/item/shovel/spade"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "o": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "p": [
+      {"type": "/obj/structure/sink/puddle", "vars": {"name": "magic puddle"}},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "q": [
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/storage/bag/ore"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "r": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/smith_hammer"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/obj/item/grown/log"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "t": [
+      {"type": "/obj/item/flashlight/lantern"},
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "u": [
+      {"type": "/turf/open/floor/plating/ashplanet/rocky"},
+      {"type": "/area/awaymission"}
+    ],
+    "v": [
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/turf/closed/mineral/ash_rock"},
+      {"type": "/area/mine/explored"}
+    ],
+    "w": [
+      {"type": "/mob/living/simple_animal/pet/cat"},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "x": [
+      {"type": "/obj/structure/mineral_door/iron"},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "y": [
+      {"type": "/mob/living/simple_animal/pet/cat", "vars": {"gender": "female"}},
+      {"type": "/turf/open/floor/plating/ashplanet/ash"},
+      {"type": "/area/awaymission"}
+    ],
+    "z": [
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/obj/structure/bonfire"},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "A": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "B": [
+      {"type": "/obj/structure/bonfire"},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "C": [
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "D": [
+      {"type": "/obj/item/flashlight/flare/torch"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/migrant_spawner"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "F": [
+      {"type": "/obj/item/bedsheet/rd/royal_cape", "vars": {"name": "Dwarven Leader's Cloak"}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "G": [
+      {"type": "/obj/structure/chair/wood/wings", "vars": {"tag": "icon-wooden_chair_wings (NORTH)", "iconState": "wooden_chair_wings", "dir": 1}},
+      {"type": "/obj/item/holosign_creator/mandate"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "H": [
+      {"type": "/obj/item/clothing/head/crown/fancy"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a a",
+      "a a b b b b b b b b b b b b b b b b a a",
+      "a b b c d e b b b b b f g g h i j b a a",
+      "a b b k l m b b b b b n l l o i p b a a",
+      "b b b q l r b b b b b s l t o o j b a a",
+      "b b b b l b b b b b b b u b b b b b a a",
+      "b v b l l u u l l u u l l l l w w b a a",
+      "x l x u l l l l l l l l l l l w w b a a",
+      "b b b b b b b b b b b b y y l l l b a a",
+      "b b b b b b b b b b b b y y l l u b a a",
+      "b b b b b b b b b b b b b l l l b b a a",
+      "a a a a a a b b b b b b z l l A B b a a",
+      "a a a a a a b b b b b b C l A A C b a a",
+      "a a a a a a b b b b b b B D A D B b a a",
+      "a a a a a a a a b b b b C A E A C b a a",
+      "a a a a a a a a a b b b B D A D B b a a",
+      "a a a a a a a a a b b b C A A A C b a a",
+      "a a a a a a a a a b b b B F G H B b a a",
+      "a a a a a a a a a a b b b b b b b b a a",
+      "a a a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

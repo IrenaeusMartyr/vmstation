@@ -1,0 +1,50 @@
+{
+  "name": "brewery",
+  "size": [5, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/awaymission"}
+    ],
+    "b": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/hatchet"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/brewing_barrel"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ],
+    "g": [
+      {"type": "/obj/structure/mineral_door/iron"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a",
+      "a b c d a",
+      "a e c d a",
+      "a e c f a",
+      "a a g a a"
+    ]
+  ]
+}
