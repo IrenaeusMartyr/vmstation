@@ -82,6 +82,8 @@ export class Export {
       return Math.round(amt / MINERAL_MATERIAL_AMOUNT);
     }
     if (this.is("/datum/export/stack")) return o.isType("/obj/item/stack") ? o.amount ?? 1 : 0;
+    // export/pirate/cash: every bill counts
+    if (this.is("/datum/export/pirate/cash")) return (o.amount ?? 1) * Number((o as Thing & { value?: number }).value ?? 1);
     return 1;
   }
   /** get_cost(): the anti-derivative of the marginal price, so selling ten at once costs the same as one at a time */
@@ -113,6 +115,13 @@ export class Export {
       if (!c) return 0;
       return Math.round(c * (Number(s.potency ?? 0) - (discoveredPlants.get(o.type) ?? 0)));
     }
+    // The pirates' cargo hold: hostages in mint condition (heads of staff are worth more) and holochips at face value
+    if (this.is("/datum/export/pirate/ransom")) {
+      const h = o as Thing & { stat?: number; job?: string | null; ckey?: string | null; faction?: string[] };
+      if (h.stat !== 0 || !h.ckey || !h.job || h.faction?.includes("pirate")) return 0;
+      return PIRATE_HOOKS.isHead(h.job) ? 3000 : 1000;
+    }
+    if (this.is("/datum/export/pirate/holochip")) return Number((o as Thing & { credits?: number }).credits ?? 0);
     if (this.is("/datum/export/manifest_error_denied")) return this.baseCost(o, elastic) + manifestOf(o).orderCost;
     if (this.is("/datum/export/manifest_error")) return -manifestOf(o).orderCost;
     if (this.is("/datum/export/manifest_correct_denied")) return this.baseCost(o, elastic) - manifestOf(o).orderCost;
@@ -161,6 +170,9 @@ export class Export {
     return msg;
   }
 }
+
+/** GLOB.command_positions, filled in by the jobs code */
+export const PIRATE_HOOKS = { isHead: (_job: string) => false };
 
 /** export/seed: species CentCom has already had a sample of, and the best potency seen */
 const discoveredPlants = new Map<string, number>();

@@ -1,0 +1,59 @@
+// Space pirates: the ship loads, the navigation computer designates a landing spot and the ship docks there,
+// the data siphon drains cargo and blockades the supply shuttle, and the cargo hold pad sells holochips
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("pirates", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { SSshuttle } = await import("../src/game/shuttle/emergency");
+  const { docks } = await import("../src/game/shuttle/shuttle");
+  const { departmentBudgets } = await import("../src/game/economy");
+  const { supplyBlocked } = await import("../src/game/cargo/cargo");
+  await bootGame();
+  const lvl = world.loadSpaceLevel("Empty Area", "space", 120, 120, []);
+  const home = world.spawn<any>("/obj/docking_port/stationary", world.turfAt(40, 40, lvl.z), { mapId: "pirateship_home", name: "Deep Space" });
+  const sh = SSshuttle.load("pirateship", "pirate_default", home)!;
+  assert.ok(sh, "ship loaded");
+  const all = sh.turfs().flatMap((t: any) => t.contents) as any[];
+  const find = (type: string) => all.find((a) => a.isType(type));
+  const docker = find("/obj/machinery/computer/camera_advanced/shuttle_docker");
+  const scrambler = find("/obj/machinery/shuttle_scrambler");
+  const pad = find("/obj/machinery/piratepad");
+  const padControl = find("/obj/machinery/computer/piratepad_control");
+  assert.ok(docker && scrambler && pad && padControl && find("/obj/machinery/loot_locator") && find("/obj/machinery/computer/shuttle"), "ship equipment");
+
+  // Navigation computer: move the eye somewhere open on another space level and designate it
+  const pilot = world.spawn<any>("/mob/living/carbon/human", docker.getTurf().getStep(2) ?? docker.getTurf());
+  pilot.toChat = () => {};
+  pilot.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  docker.lockStation = false;
+  docker.attackHand(pilot);
+  assert.ok(docker.eye && pilot.eye === docker.eye, "eye control");
+  assert.ok(docker.eye.footprint.length > 50, "shuttle footprint");
+  docker.eye.forceMove(world.turfAt(70, 70, lvl.z));
+  pilot.useAction("docker_rotate");
+  pilot.useAction("docker_place");
+  assert.ok(docks.has("pirateship_custom"), "custom dock designated");
+  SSshuttle.moveToDock(sh, "pirateship_custom");
+  assert.equal(sh.currentDock, "pirateship_custom", "docked at the custom spot");
+  assert.ok(Math.abs(sh.x - 70) < 25 && Math.abs(sh.y - 70) < 25, "near where we aimed");
+  pilot.useAction("docker_off");
+  assert.notEqual(pilot.eye, docker.eye);
+
+  // Siphon: blockades the supply shuttle and drains the cargo budget (only at the station)
+  scrambler.toggleOn(pilot);
+  assert.ok(scrambler.active && supplyBlocked(), "blockade");
+  scrambler.toggleOff();
+  assert.ok(!supplyBlocked());
+
+  // Cargo hold pad: sell a holochip
+  padControl.pad = pad;
+  world.spawn<any>("/obj/item/holochip", pad.getTurf(), { credits: 500 });
+  padControl.startSending();
+  padControl.send();
+  assert.equal(padControl.points, 500, "holochip sold at face value");
+  void departmentBudgets;
+});

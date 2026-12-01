@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1001 ported, 1399 typetree only, 528 not ported, 2928 files.
+Totals: 1003 ported, 1397 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -2878,7 +2878,7 @@ Totals: 1001 ported, 1399 typetree only, 528 not ported, 2928 files.
 | mice_migration.dm | typetree only | 2 | - |
 | nightmare.dm | typetree only | 2 | - |
 | operative.dm | typetree only | 2 | - |
-| pirates.dm | typetree only | 15 | - |
+| pirates.dm | ported | 15 | [src/game/antag/pirates.ts](../server/src/game/antag/pirates.ts) |
 | portal_storm.dm | typetree only | 5 | - |
 | prison_break.dm | typetree only | 2 | - |
 | processor_overload.dm | not ported | 0 | - |
@@ -4568,7 +4568,7 @@ Totals: 1001 ported, 1399 typetree only, 528 not ported, 2928 files.
 | ferry.dm | typetree only | 2 | - |
 | manipulator.dm | typetree only | 1 | - |
 | monastery.dm | typetree only | 1 | - |
-| navigation_computer.dm | typetree only | 5 | - |
+| navigation_computer.dm | ported | 5 | [src/game/shuttle/docker.ts](../server/src/game/shuttle/docker.ts) |
 | on_move.dm | not ported | 0 | - |
 | ripple.dm | typetree only | 1 | - |
 | shuttle.dm | ported | 5 | [src/game/shuttle/shuttle.ts](../server/src/game/shuttle/shuttle.ts) |

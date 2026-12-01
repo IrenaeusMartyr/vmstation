@@ -43,6 +43,11 @@ export interface SupplyPack {
   special: boolean;
 }
 
+/** SSshuttle.tradeBlockade: active pirate data siphons keep the supply shuttle where it is */
+export const tradeBlockade = new Set<{ destroyed: boolean }>();
+export const supplyBlocked = () => [...tradeBlockade].some((b) => !b.destroyed);
+const BLOCKADE_WARNING = "Bluespace instability detected. Shuttle movement impossible.";
+
 /** special_enabled: the special packs that can be ordered this round */
 export const specialEnabled = new Set<string>();
 /** Can this pack show up in the console right now */
@@ -319,6 +324,10 @@ export class CargoConsole extends Computer implements UIHost {
       }
       case "send":
         if (this.requestonly) return false;
+        if (supplyBlocked()) {
+          this.say(BLOCKADE_WARNING);
+          return false;
+        }
         // get_export_categories(): an emagged or hacked console sells the other stuff too
         cargo.exportCategories = EXPORT_CARGO | (this.contraband ? EXPORT_CONTRABAND : 0) | (this.emagged ? EXPORT_EMAG : 0);
         return sendSupplyShuttle(user);
