@@ -1020,6 +1020,16 @@ export class DormInABox extends SurvivalCapsule {
 }
 registerType("/obj/item/survivalcapsule/fort_in_a_box/dorm", DormInABox);
 
+// ================= the fort ruin (datums/ruins/lavaland.dm) =================
+defineType("/datum/map_template/ruin/lavaland/dwarf", "/datum/map_template/ruin/lavaland", {
+  name: "Strange Dorf Portal",
+  id: "dorf-man",
+  description: "A portal emitting other-worldly energies, strange pixelated images fade in and out from inside its blocky frame.",
+  suffix: "lavaland_surface_dorffort.dmm",
+  cost: 0,
+  allowDuplicates: false,
+});
+
 // ================= crafting (CAT_SMITH) =================
 const SMITH = "Blacksmithing";
 const recipe = (id: string, name: string, result: string, reqs: Record<string, number>, extra: Record<string, unknown> = {}) =>

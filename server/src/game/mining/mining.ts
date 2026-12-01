@@ -14,6 +14,7 @@ import { Human } from "../mobs/human";
 import type { UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
+import { PENDING_CAVES } from "./lavaland_gen";
 
 /** Ores added to a random rock type's mineralSpawnChanceList by ported content (clay and adamantine) */
 export const EXTRA_MINERALS = new Map<string, Record<string, number>>();
@@ -40,6 +41,11 @@ export class RandomMineral extends Mineral {
         chosen = p;
         break;
       }
+    }
+    // A cave: it digs its tunnels once the ruins and rivers are in (mining/lavaland_gen.ts)
+    if (chosen.startsWith("/turf/open/floor/plating/asteroid/airless/cave")) {
+      PENDING_CAVES.push(this);
+      return;
     }
     // Can't changeTurf mid-map-load safely, so we just steal the ore stats of the chosen type
     const v = resolvedVars(chosen);

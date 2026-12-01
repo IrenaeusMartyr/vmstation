@@ -66,6 +66,8 @@ export class Movable extends Atom {
     const dest = here.getStep(dir);
     this.dir = faceDir;
     if (!dest) return false;
+    // Movables with their own rules about where they go (the sliding puzzle's pillars)
+    if (!this.canStepTo(dest)) return false;
     // Can we leave? (border objects on our own tile, like a windoor facing that way)
     for (const thing of here.contents) {
       if (thing !== this && !thing.checkExit(this, dest)) {
@@ -154,6 +156,10 @@ export class Movable extends Atom {
 
   /** Something stepped onto our tile */
   crossed(thing: Movable, oldLoc: Atom | null) {}
+  /** Move() vetoes: can this step onto `dest` at all */
+  canStepTo(_dest: Turf): boolean {
+    return true;
+  }
   /** Something left our tile */
   uncrossed(thing: Movable) {}
 

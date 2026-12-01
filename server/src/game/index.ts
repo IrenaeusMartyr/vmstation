@@ -112,7 +112,7 @@ import "./antag/malf";
 import "./antag/brothers";
 import "./antag/xeno";
 import "./machinery/gateway";
-import { populateLavaland } from "./mining/necropolis";
+import { spawnRivers, digCaves } from "./mining/lavaland_gen";
 import { pickSpaceRuins, placeLavaRuins } from "./ruins";
 import "./machinery/door_assembly";
 import "./antag/abductor";
@@ -150,6 +150,7 @@ import "./mining/shelters";
 import "./mining/minebot";
 import "./mining/dwarves";
 import "./mining/dwarf_industry";
+import "./mining/lavaland_ruins";
 import "./items/holosign";
 import "./mining/labor";
 import "./mining/marker_beacons";
@@ -328,8 +329,16 @@ export async function bootGame() {
   // Lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
   if (process.env.VMSTATION_NO_LAVALAND !== "1") {
     const [lava] = world.loadMap("map_files/Mining/Lavaland.json", "mining");
+    // SSmapping: the ruins, then the lava rivers, then the caves the random rocks rolled (with their monsters)
+    let t = Date.now();
     if (process.env.VMSTATION_NO_RUINS !== "1") placeLavaRuins(lava);
-    populateLavaland();
+    const ruinsMs = Date.now() - t;
+    t = Date.now();
+    spawnRivers(lava);
+    const riversMs = Date.now() - t;
+    t = Date.now();
+    digCaves(lava);
+    info(`lavaland: ruins ${ruinsMs}ms, rivers ${riversMs}ms, caves ${Date.now() - t}ms`);
   }
   // Deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
   const djStation: [string, number, number] = ["RandomRuins/SpaceRuins/DJstation.json", 118, 116];

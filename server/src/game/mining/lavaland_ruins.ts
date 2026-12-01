@@ -1,0 +1,878 @@
+// The things in lavaland's ruins, ported from modules/ruins/objects_and_mobs/necropolis_gate.dm and sin_ruins.dm,
+// ruins/lavalandruin_code/puzzle.dm, mining/lavaland/ash_flora.dm, the magic mirror from structures/mirror.dm, and
+// dice with the Die of Fate (items/dice.dm, awaymissions/mission_code/Academy.dm)
+import type { Overlay } from "@vmstation/shared";
+import { world } from "../../engine/world";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import { Stat } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import type { Movable } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
+import { registerType } from "../../engine/registry";
+import { resolvedVars, typeExists } from "../../engine/typetree";
+import { Structure } from "../objects/structures";
+import { Mirror } from "../objects/furniture";
+import { Human } from "../mobs/human";
+import { Living } from "../mobs/living";
+import { allSpecies } from "../mobs/species";
+import { speciesPath as speciesPathOf } from "../mobs/human";
+import { SKIN_TONES, accessories } from "../mobs/appearance_data";
+import { notifyGhosts } from "../mobs/observer";
+import { Chasm, Lava } from "../turfs/turfs";
+import { registerUI } from "../ui";
+import { explosion } from "../explosion";
+import { infect } from "../disease/disease";
+import { monkeyize } from "../genetics/mutations";
+import { messageAdmins } from "../announce";
+import { pollGhosts } from "../ghost_poll";
+import { equipOutfit, landmarks } from "../jobs";
+import { pick, prob, rand, shuffle } from "../util";
+import { log, LogCategory } from "../../log";
+
+const e = escapeHtml;
+const ALERT = (p: Mob, id: string, message: string, buttons: string[], ui: string, action: string, extra: Record<string, unknown>) =>
+  p.client?.openWindow({ id: `alert:${id}`, kind: "alert", title: "", width: 380, height: 160, data: { message, buttons, ui, action, arg: "answer", extra } });
+
+// ================= the necropolis gate =================
+/** The gate's sight blocker: it blocks sight a tile or two north of the gate */
+export class OpacityBlocker extends Structure {
+  override type = "/obj/structure/opacity_blocker";
+  override destroy() {
+    if (this.forceDelete) super.destroy();
+  }
+  forceDelete = false;
+}
+
+export class NecropolisGate extends Structure {
+  override type = "/obj/structure/necropolis_gate";
+  open = false;
+  changingOpenness = false;
+  locked = false;
+  sightBlocker: OpacityBlocker | null = null;
+  sightBlockerDistance = 1;
+  override initialize() {
+    super.initialize();
+    this.dir = 2;
+    if (this.isType("/obj/structure/necropolis_gate/locked")) this.locked = true;
+    if (this.isType("/obj/structure/necropolis_gate/legion_gate")) this.sightBlockerDistance = 2;
+    const t = this.blockerTurf();
+    if (t) {
+      this.sightBlocker = world.spawn<OpacityBlocker>("/obj/structure/opacity_blocker", t);
+      this.sightBlocker.pixelY = -32 - 32 * this.sightBlockerDistance;
+    }
+    this.iconState = "gate_bottom";
+    this.updateIcon();
+  }
+  blockerTurf(): Turf | null {
+    const t = this.getTurf();
+    return t ? world.turfAt(t.x, t.y + this.sightBlockerDistance, t.z) : null;
+  }
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [{ icon: "icons/effects/96x96", state: "gate_top", layer: 2 }, { icon: "icons/effects/96x96", state: "gate_dais", layer: -0.5 }];
+    if (!this.open) o.push({ icon: "icons/effects/96x96", state: "door", layer: 2.1 });
+    return o;
+  }
+  // ON_BORDER_1: only the south edge is blocked
+  override canPass(mover: Movable, target: Turf, from: Turf | null): boolean {
+    const here = this.getTurf();
+    if (here && from === here && target.y < here.y) return !this.density;
+    if (here && target === here && from && from.y < here.y) return !this.density;
+    return true;
+  }
+  override checkExit(mover: Movable, target: Turf): boolean {
+    const here = this.getTurf();
+    if (here && target.y < here.y) return !this.density;
+    return true;
+  }
+  override destroy() {
+    // Indestructible, except to admins
+  }
+  override attackHand(user: Mob) {
+    if (this.locked) {
+      user.toChat(`<span class='boldannounce'>It's ${this.open ? "stuck open" : "locked"}.</span>`);
+      return true;
+    }
+    void this.toggleTheGate(user);
+    return true;
+  }
+  async toggleTheGate(user: Mob | null, _legionDamaged = false): Promise<boolean> {
+    if (this.changingOpenness) return false;
+    this.changingOpenness = true;
+    const t = this.getTurf()!;
+    const wait = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
+    if (this.open) {
+      world.spawn("/obj/effect/temp_visual/necropolis", t);
+      this.visibleMessage("<span class='boldwarning'>The door slams closed!</span>");
+      await wait(1);
+      t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true);
+      await wait(1);
+      this.density = true;
+      await wait(1);
+      const bt = this.blockerTurf();
+      if (bt && this.sightBlocker) this.sightBlocker.forceMove(bt);
+      await wait(2.5);
+      t.playSound("sound/magic/clockwork/invoke_general.ogg", 30, true);
+      this.open = false;
+    } else {
+      this.open = true;
+      world.spawn("/obj/effect/temp_visual/necropolis/open", t);
+      await wait(2);
+      this.visibleMessage("<span class='warning'>The door starts to grind open...</span>");
+      t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true);
+      await wait(22);
+      this.sightBlocker?.forceMove(this);
+      await wait(5);
+      this.density = false;
+      await wait(5);
+    }
+    this.updateIcon();
+    this.changingOpenness = false;
+    void user;
+    return true;
+  }
+}
+
+/** The legion gate: knock, and something horrible comes out */
+export class LegionGate extends NecropolisGate {
+  override type = "/obj/structure/necropolis_gate/legion_gate";
+  override attackHand(user: Mob) {
+    if (!this.open && !this.changingOpenness) {
+      ALERT(user, `legiongate${this.id}`, "You think this might be a bad idea...", ["Proceed", "Abort"], "legiongate", "knock", { gate: this.id });
+      return true;
+    }
+    return super.attackHand(user);
+  }
+  async knock(user: Mob) {
+    if (this.open || this.changingOpenness || !user.adjacent(this) || user.incapacitated()) return;
+    user.visibleMessage(`<span class='warning'>${e(user.name)} knocks on ${e(this.name)}...</span>`, `<span class='boldannounce'>You tentatively knock on ${e(this.name)}...</span>`);
+    user.playSound("sound/effects/shieldbash.ogg", 100, true);
+    await new Promise((r) => setTimeout(r, 5000));
+    if (this.locked) return user.toChat(`<span class='boldannounce'>It's ${this.open ? "stuck open" : "locked"}.</span>`);
+    await this.toggleTheGate(user);
+  }
+  override async toggleTheGate(user: Mob | null, legionDamaged = false) {
+    if (this.open) return false;
+    const ok = await super.toggleTheGate(user, legionDamaged);
+    if (!ok) return false;
+    this.locked = true;
+    const t = this.getTurf()!;
+    this.visibleMessage("<span class='userdanger'>Something horrible emerges from the Necropolis!</span>");
+    if (legionDamaged) {
+      messageAdmins("Legion took damage while the necropolis gate was closed, and has released itself!");
+      log(LogCategory.Game, "Legion took damage while the necropolis gate was closed and released itself.");
+    } else {
+      messageAdmins(`${e(user?.ckey ?? "Unknown")} has released Legion!`);
+      log(LogCategory.Game, `${user?.ckey ?? "Unknown"} released Legion.`);
+    }
+    for (const p of world.players) {
+      if (p.mob?.z !== this.z) continue;
+      p.toChat("<span class='userdanger'>Discordant whispers flood your mind in a thousand voices. Each one speaks your name, over and over. Something horrible has been released.</span>");
+      p.sendSound({ file: "sound/creatures/legion_spawn.ogg", volume: 100 });
+      world.fx({ kind: "flash", duration: 5000, state: "#FF0000" }, p.mob);
+    }
+    notifyGhosts(`Legion has been released in the ${e(t.area.name)}!`, { source: this, action: "jump" });
+    return true;
+  }
+}
+registerUI("legiongate", (p, action, params) => {
+  const g = world.get(Number(params.gate));
+  if (action === "knock" && params.answer === "Proceed" && g instanceof LegionGate && p.mob) void g.knock(p.mob);
+});
+// Legion hurt while the gate's still shut lets itself out
+world.events.on("legionDamaged", () => {
+  for (const g of world.instancesOf(LegionGate)) if (!g.open) void g.toggleTheGate(null, true);
+});
+
+export class NecropolisArch extends Structure {
+  override type = "/obj/structure/necropolis_arch";
+  override initialize() {
+    super.initialize();
+    this.iconState = "arch_bottom";
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    return [{ icon: "icons/effects/160x160", state: "arch_top", layer: 2 }];
+  }
+  override destroy() {}
+}
+
+// ================= stone tiles: boss arena floors =================
+const STABLE = 0, COLLAPSE_ON_CROSS = 1, DESTROY_ON_CROSS = 2, UNIQUE_EFFECT = 3;
+export class StoneTile extends Structure {
+  override type = "/obj/structure/stone_tile";
+  tileKey = "pristine_tile";
+  tileRandomSpriteMax = 24;
+  fallOnCross = STABLE;
+  fallen = false;
+  falling = false;
+  override initialize() {
+    super.initialize();
+    this.iconState = `${this.tileKey}${rand(1, this.tileRandomSpriteMax)}`;
+  }
+  override destroy() {
+    if (this.fallen) super.destroy();
+  }
+  override crossed(thing: Movable) {
+    if (this.falling || this.fallen) return;
+    const t = this.getTurf();
+    if (!(t instanceof Lava) && !(t instanceof Chasm)) return;
+    if (this.fallOnCross === COLLAPSE_ON_CROSS || this.fallOnCross === DESTROY_ON_CROSS) {
+      const heavyItem = thing instanceof Item && thing.wClass >= 4;
+      const heavyMob = thing instanceof Living && thing.isType("/mob/living/carbon");
+      if (heavyItem || heavyMob) void this.collapse();
+    } else if (this.fallOnCross === UNIQUE_EFFECT) this.crossedEffect(thing);
+  }
+  crossedEffect(_thing: Movable) {}
+  async collapse() {
+    this.falling = true;
+    const breakIt = this.fallOnCross === DESTROY_ON_CROSS;
+    this.playSound("sound/effects/pressureplate.ogg", 50, true);
+    await new Promise((r) => setTimeout(r, 500));
+    this.playSound(breakIt ? "sound/effects/break_stone.ogg" : "sound/mecha/mechmove04.ogg", 50, true);
+    this.alpha = 0;
+    this.pixelY -= 3;
+    this.fallen = true;
+    if (breakIt) this.addTimer(() => super.destroy(), 10);
+    else this.addTimer(() => {
+      this.alpha = 255;
+      this.pixelY += 3;
+      this.falling = this.fallen = false;
+    }, 55 + 30);
+  }
+}
+
+// ================= the sin ruins =================
+/** Greed's slot machine: clone damage on every pull, and a d20 of fate for the lucky */
+export class CursedSlotMachine extends Structure {
+  override type = "/obj/structure/cursed_slot_machine";
+  winProb = 5;
+  inUse = false;
+  override attackHand(user: Mob) {
+    if (!(user instanceof Human) || this.inUse) return true;
+    this.inUse = true;
+    user.adjustCloneLoss(20);
+    if (user.stat !== Stat.Conscious) {
+      user.toChat("<span class='userdanger'>No... just one more try...</span>");
+      user.gib();
+    } else user.visibleMessage(`<span class='warning'>${e(user.name)} pulls ${e(this.name)}'s lever with a glint in their eyes!</span>`, "<span class='warning'>You feel a draining as you pull the lever, but you know it'll be worth it.</span>");
+    this.iconState = "slots2";
+    this.playSound("sound/lavaland/cursed_slot_machine.ogg", 50, false);
+    this.addTimer(() => this.determineVictor(user), 50);
+    return true;
+  }
+  determineVictor(user: Mob) {
+    this.iconState = "slots1";
+    this.inUse = false;
+    if (prob(this.winProb)) {
+      this.playSound("sound/lavaland/cursed_slot_machine_jackpot.ogg", 50, false);
+      world.spawn("/obj/structure/cursed_money", this.getTurf());
+      if (!user.destroyed) user.toChat("<span class='boldwarning'>You've hit jackpot. Laughter echoes around you as your reward appears in the machine's place.</span>");
+      this.qdel();
+    } else if (!user.destroyed) user.toChat("<span class='boldwarning'>Fucking machine! Must be rigged. Still... one more try couldn't hurt, right?</span>");
+  }
+}
+export class CursedMoney extends Structure {
+  override type = "/obj/structure/cursed_money";
+  override initialize() {
+    super.initialize();
+    this.addTimer(() => {
+      this.visibleMessage(`<span class='warning'>${e(this.name)} falls in on itself, canvas rotting away and contents vanishing.</span>`);
+      this.qdel();
+    }, 600);
+  }
+  override attackHand(user: Mob) {
+    user.visibleMessage(`<span class='warning'>${e(user.name)} opens the bag and and removes a die. The bag then vanishes.</span>`, "<span class='boldwarning'>You open the bag...!</span><br><span class='danger'>And see a bag full of dice. Confused, you take one... and the bag vanishes.</span>");
+    const die = world.spawn<Item>("/obj/item/dice/d20/fate/one_use", user.getTurf());
+    user.putInHands(die);
+    this.qdel();
+    return true;
+  }
+}
+/** Gluttony's wall: only the overweight get through (and morphs) */
+export class GluttonyWall extends Structure {
+  override type = "/obj/effect/gluttony";
+  override canPass(mover: Movable): boolean {
+    if (mover instanceof Human) {
+      if (mover.nutrition >= 600) {
+        mover.visibleMessage(`<span class='warning'>${e(mover.name)} pushes through ${e(this.name)}!</span>`, "<span class='notice'>You've seen and eaten worse than this.</span>");
+        return true;
+      }
+      mover.toChat(`<span class='warning'>You're repulsed by even looking at ${e(this.name)}. Only a pig could force themselves to go through it.</span>`);
+    }
+    return mover.isType("/mob/living/simple_animal/hostile/morph");
+  }
+}
+/** Envy's knife: you become whoever you stab */
+export class EnvyKnife extends Item {
+  override type = "/obj/item/kitchen/knife/envy";
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity || !(user instanceof Human) || !(target instanceof Human) || user.realName === target.realName) return;
+    user.realName = target.realName;
+    // dna.transfer_identity(): their looks become yours
+    Object.assign(user, { skinTone: target.skinTone, hairStyle: target.hairStyle, hairColor: target.hairColor, facialHairStyle: target.facialHairStyle, facialHairColor: target.facialHairColor, eyeColor: target.eyeColor, gender: target.gender, dnaUE: target.dnaUE, features: { ...target.features } });
+    if (target.speciesId !== user.speciesId) user.setSpecies(target.speciesId);
+    user.updateName();
+    user.updateIcon();
+    user.visibleMessage(`<span class='warning'>${e(user.name)}'s appearance shifts into ${e(target.name)}'s!</span>`, "<span class='boldannounce'>They think they're <i>sooo</i> much better than you. Not anymore, they won't.</span>");
+  }
+}
+
+// ---- the magic mirror (and pride's) ----
+const MIRROR_BADMIN = 1, MIRROR_MAGIC = 2, MIRROR_PRIDE = 4;
+export class MagicMirror extends Mirror {
+  override type = "/obj/structure/mirror/magic";
+  choosableRaces: string[] = [];
+  override initialize() {
+    super.initialize();
+    const flag = this.isType("/obj/structure/mirror/magic/pride") ? MIRROR_PRIDE : this.isType("/obj/structure/mirror/magic/badmin") ? MIRROR_BADMIN : MIRROR_MAGIC;
+    if (this.isType("/obj/structure/mirror/magic/lesser")) this.choosableRaces = allSpecies().filter((s) => s.id !== "dwarf").map((s) => s.id);
+    else for (const s of allSpecies()) {
+      const p = speciesPathOf(s.id);
+      const flags = p ? Number(resolvedVars(p).changesourceFlags ?? 0) : 0;
+      if (flags & flag) this.choosableRaces.push(s.id);
+    }
+  }
+  override attackHand(user: Mob) {
+    if (!(user instanceof Human)) return false;
+    user.client?.openWindow({ id: `picker:magicmirror${this.id}`, kind: "picker", title: "Magical Grooming", width: 260, height: 220, data: { ui: "magicmirror", action: "choice", arg: "choice", extra: { m: this.id }, options: ["name", "race", "gender", "hair", "eyes"].map((x) => ({ id: x, name: x })) } });
+    return true;
+  }
+  curse(_user: Mob) {}
+}
+export class PrideMirror extends MagicMirror {
+  override type = "/obj/structure/mirror/magic/pride";
+  /** The ground splits under you and drops you onto the space ruins level */
+  override curse(user: Mob) {
+    user.visibleMessage(`<span class='danger'><B>The ground splits beneath ${e(user.name)} as their hand leaves the mirror!</B></span>`, "<span class='notice'>Perfect. Much better! Now <i>nobody</i> will be able to resist yo-</span>");
+    const t = user.getTurf();
+    if (!t) return;
+    const levels = world.levelsWithTrait("space");
+    const dest = levels.length ? world.turfAt(t.x, t.y, pick(levels).z) : null;
+    world.changeTurf(t, "/turf/open/chasm");
+    if (dest) user.forceMove(dest);
+  }
+}
+registerUI("magicmirror", (p, action, params) => {
+  const m = world.get(Number(params.m));
+  const u = p.mob;
+  if (!(m instanceof MagicMirror) || !(u instanceof Human) || !u.adjacent(m)) return;
+  const pickWin = (title: string, options: { id: string; name: string }[], act: string) => p.openWindow({ id: `picker:magicmirror2${m.id}`, kind: "picker", title, width: 300, height: 400, data: { ui: "magicmirror", action: act, arg: "value", extra: { m: m.id }, options } });
+  const ask = (prompt: string, act: string) => p.openWindow({ id: `textinput:magicmirror${m.id}`, kind: "textinput", title: prompt, width: 300, height: 170, data: { ui: "magicmirror", action: act, arg: "value", extra: { m: m.id }, prompt, maxLength: 42 } });
+  const done = () => {
+    u.updateName();
+    u.updateIcon();
+    m.curse(u);
+  };
+  const hex = (v: unknown) => (/^#?[0-9a-f]{6}$/i.test(String(v)) ? `#${String(v).replace("#", "")}` : null);
+  const value = String(params.value ?? "");
+  switch (action) {
+    case "choice":
+      if (params.choice === "name") ask("Who are we again?", "name");
+      else if (params.choice === "race") pickWin("What are we again?", m.choosableRaces.map((r) => ({ id: r, name: r })), "race");
+      else if (params.choice === "gender") {
+        if (u.gender !== "male" && u.gender !== "female") return;
+        ALERT(u, `mirrorgender${m.id}`, u.gender === "male" ? "Become a Witch?" : "Become a Warlock?", ["Yes", "No"], "magicmirror", "gender", { m: m.id });
+      } else if (params.choice === "hair") ALERT(u, `mirrorhair${m.id}`, "Hair style or hair color?", ["Style", "Color"], "magicmirror", "hair", { m: m.id });
+      else if (params.choice === "eyes") ask("Choose your eye color (#rrggbb)", "eyes");
+      return;
+    case "name": {
+      const n = value.replace(/[<>]/g, "").trim().slice(0, 42);
+      if (!n) return;
+      u.realName = u.name = n;
+      return done();
+    }
+    case "race":
+      if (!m.choosableRaces.includes(value)) return;
+      u.setSpecies(value);
+      if (u.species.useSkinTone) pickWin("Choose your skin tone:", Object.keys(SKIN_TONES).map((s) => ({ id: s, name: s })), "skintone");
+      return done();
+    case "skintone":
+      if (SKIN_TONES[value]) u.skinTone = value;
+      return u.updateIcon();
+    case "gender":
+      if (params.answer !== "Yes") return;
+      u.gender = u.gender === "male" ? "female" : "male";
+      u.toChat(u.gender === "female" ? "<span class='notice'>Man, you feel like a woman!</span>" : "<span class='notice'>Whoa man, you feel like a man!</span>");
+      return done();
+    case "hair":
+      if (params.answer === "Style") {
+        // "So you just want to use a mirror then?"
+        Mirror.prototype.attackHand.call(m, u);
+        m.curse(u);
+        return;
+      }
+      return ask("Choose your hair color (#rrggbb)", "haircolor");
+    case "haircolor": {
+      const c = hex(value);
+      if (!c) return;
+      u.hairColor = c;
+      if (u.gender === "male") u.facialHairColor = c;
+      return done();
+    }
+    case "eyes": {
+      const c = hex(value);
+      if (!c) return;
+      u.eyeColor = c;
+      return done();
+    }
+  }
+});
+
+// ================= dice =================
+export class Dice extends Item {
+  override type = "/obj/item/dice";
+  sides = 6;
+  result: number | null = null;
+  rigged = 0;
+  riggedValue: number | null = null;
+  override initialize() {
+    super.initialize();
+    if (this.result === null) this.result = rand(1, this.sides);
+  }
+  /** diceroll(): the roll, the message, and the number for whatever comes next */
+  diceroll(user: Mob | null): number {
+    this.result = this.rigged && this.riggedValue ? this.riggedValue : rand(1, this.sides);
+    const fake = this.result;
+    let comment = "";
+    if (this.sides === 20 && this.result === 20) comment = "NAT 20!";
+    else if (this.sides === 20 && this.result === 1) comment = "Ouch, bad luck.";
+    this.iconState = `${this.iconState.replace(/\d+$/, "")}${this.result}`;
+    if (user) user.visibleMessage(`${e(user.name)} has thrown ${e(this.name)}. It lands on ${fake}. ${comment}`, `<span class='notice'>You throw ${e(this.name)}. It lands on ${fake}. ${comment}</span>`);
+    else this.getTurf()?.visibleMessage?.(`${e(this.name)} rolls to a stop, landing on ${fake}. ${comment}`);
+    return this.result;
+  }
+  override attackSelf(user: Mob) {
+    this.diceroll(user);
+  }
+}
+
+/** The Die of Fate: twenty fates, for ordinary humans only */
+export class DieOfFate extends Dice {
+  override type = "/obj/item/dice/d20/fate";
+  reusable = true;
+  used = false;
+  override initialize() {
+    super.initialize();
+    this.sides = 20;
+    if (this.isType("/obj/item/dice/d20/fate/one_use")) this.reusable = false;
+    if (this.isType("/obj/item/dice/d20/fate/cursed")) {
+      this.rigged = 2;
+      this.riggedValue = 1;
+    }
+  }
+  restricted(user: Mob) {
+    return !(user instanceof Human) || !user.ckey || user.antags.has("wizard");
+  }
+  override diceroll(user: Mob | null) {
+    const roll = super.diceroll(user);
+    if (this.used || !user) return roll;
+    if (this.restricted(user)) {
+      user.toChat("<span class='warning'>You feel the magic of the dice is restricted to ordinary humans!</span>");
+      return roll;
+    }
+    if (!this.reusable) this.used = true;
+    this.getTurf()?.visibleMessage?.(`<span class='userdanger'>${e(this.name)} flares briefly.</span>`);
+    this.addTimer(() => this.effect(user as Human, roll), 10);
+    return roll;
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped?.(user, slot);
+    if (this.restricted(user)) {
+      user.toChat("<span class='warning'>You feel the magic of the dice is restricted to ordinary humans! You should leave it alone.</span>");
+      user.dropItem(this);
+    }
+  }
+  effect(user: Human, roll: number) {
+    const t = this.getTurf() ?? user.getTurf();
+    if (!t) return;
+    const say = (m: string) => t.visibleMessage?.(`<span class='userdanger'>${m}</span>`);
+    const here = user.getTurf() ?? t;
+    const smoke = () => typeExists("/obj/effect/particle_effect/smoke") && world.spawn("/obj/effect/particle_effect/smoke", t);
+    switch (roll) {
+      case 1:
+        say(`${e(user.name)} turns to dust!`);
+        user.dust();
+        break;
+      case 2:
+        say(`${e(user.name)} suddenly dies!`);
+        user.death();
+        break;
+      case 3:
+        say(`A swarm of creatures surround ${e(user.name)}!`);
+        for (const n of world.neighbours(here, true)) world.spawn("/mob/living/simple_animal/hostile/netherworld", n);
+        break;
+      case 4:
+        say(`Everything ${e(user.name)} is holding and wearing disappears!`);
+        for (const i of user.allItems()) {
+          if (i.isType("/obj/item/implant")) continue;
+          user.unequip(i, true);
+          i.qdel();
+        }
+        break;
+      case 5:
+        say(`${e(user.name)} transforms into a monkey!`);
+        monkeyize(user);
+        break;
+      case 6:
+        say(`${e(user.name)} starts moving slower!`);
+        user.movespeedModifiers.set("die_of_fate", 1);
+        break;
+      case 7: {
+        say("Unseen forces throw " + e(user.name) + "!");
+        user.stun(60);
+        user.adjustBruteLoss(50);
+        const dir = pick([[0, 1], [0, -1], [1, 0], [-1, 0]]);
+        const lvl = world.level(here.z)!;
+        const edge = world.turfAt(dir[0] ? (dir[0] > 0 ? lvl.width : 1) : here.x, dir[1] ? (dir[1] > 0 ? lvl.height : 1) : here.y, here.z);
+        if (edge) user.throwAt(edge, 200, 4, null);
+        break;
+      }
+      case 8:
+        say(`An explosion bursts into existence around ${e(user.name)}!`);
+        explosion(here, -1, 0, 2, 0);
+        break;
+      case 9:
+        say(`${e(user.name)} looks a little under the weather!`);
+        infect(user, "cold");
+        break;
+      case 10:
+        say("Nothing seems to happen.");
+        break;
+      case 11: {
+        say("A cookie appears out of thin air!");
+        const c = world.spawn("/obj/item/reagent_containers/food/snacks/cookie", t);
+        smoke();
+        c.name = "Cookie of Fate";
+        break;
+      }
+      case 12:
+        say(`${e(user.name)} looks very healthy!`);
+        user.fullyHeal(true);
+        break;
+      case 13:
+        say(`Mad dosh shoots out of ${e(this.name)}!`);
+        for (const n of world.neighbours(t, true)) {
+          if (prob(50)) world.spawn("/obj/item/stack/spacecash/c1000", n);
+          else {
+            const bag = world.spawn("/obj/item/storage/bag/money", n);
+            for (let i = rand(5, 50); i > 0; i--) world.spawn("/obj/item/coin/gold", bag);
+          }
+        }
+        break;
+      case 14:
+        say("An impressive gun appears!");
+        smoke();
+        world.spawn("/obj/item/gun/ballistic/revolver/mateba", t);
+        break;
+      case 15:
+        say("A magical looking book drops to the floor!");
+        smoke();
+        world.spawn("/obj/item/book/granter/spell/random", t);
+        break;
+      case 16: {
+        say("A Dice Servant appears in a cloud of smoke!");
+        const h = world.spawn<Human>("/mob/living/carbon/human", t);
+        smoke();
+        equipOutfit(h, "/datum/outfit/butler");
+        void pollGhosts(`Do you want to play as ${user.realName} Servant?`, 50).then((list) => {
+          const c = shuffle(list)[0];
+          if (!c || h.destroyed) return;
+          messageAdmins(`${e(c.ckey)} was spawned as Dice Servant`);
+          c.setMob(h);
+          h.toChat(`<span class='big bold'>You are ${e(user.realName)}'s magic servant.</span> Serve them well.`);
+        });
+        break;
+      }
+      case 17:
+        say("A suspicious box appears!");
+        world.spawn("/obj/item/storage/box/syndicate/bundle_A", t);
+        smoke();
+        break;
+      case 18:
+        say("A golden identification card appears!");
+        world.spawn("/obj/item/card/id/captains_spare", t);
+        smoke();
+        break;
+      case 19:
+        say(`${e(user.name)} looks very robust!`);
+        user.species = { ...user.species, bruteMod: user.species.bruteMod * 0.5, burnMod: user.species.burnMod * 0.5 };
+        break;
+      case 20:
+        say(`Magic flows out of ${e(this.name)} and into ${e(user.name)}!`);
+        world.events.emit("makeWizard", user);
+        break;
+    }
+    log(LogCategory.Game, `${user.ckey} rolled ${roll} on ${this.name}`);
+  }
+}
+
+// ================= the sliding puzzle =================
+/** A piece of the picture drawn on the floor (the empty tile, and where pillars collapse) */
+function floorPiece(t: Turf, state: string) {
+  const o = world.spawn("/obj/effect/overlay", t);
+  o.icon = "icons/vm/puzzle_pieces";
+  o.iconState = state;
+  o.name = "";
+  o.layer = 2.05;
+  o.mouseOpacity = 0;
+}
+const ID_OFFSETS: Record<number, [number, number]> = { 1: [-1, 1], 2: [0, 1], 3: [1, 1], 4: [-1, 0], 5: [0, 0], 6: [1, 0], 7: [-1, -1], 8: [0, -1], 9: [1, -1] };
+export class SlidingPuzzle extends Item {
+  override type = "/obj/effect/sliding_puzzle";
+  elements: PuzzleElement[] = [];
+  floorType = "/turf/open/floor/vault";
+  finished = false;
+  rewardType = "/obj/item/reagent_containers/food/snacks/cookie";
+  elementType = "/obj/structure/puzzle_element";
+  autoSetup = true;
+  emptyTileId = 0;
+  puzzleState = "example";
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/effect/sliding_puzzle/lavaland")) this.rewardType = "/obj/structure/closet/crate/necropolis/puzzle";
+    if (this.isType("/obj/effect/sliding_puzzle/prison")) {
+      this.autoSetup = false;
+      this.elementType = "/obj/structure/puzzle_element/prison";
+    }
+    if (this.autoSetup) this.addTimer(() => this.setup(), 1);
+  }
+  turfFor(id: number): Turf | null {
+    const c = this.getTurf();
+    const [dx, dy] = ID_OFFSETS[id];
+    return c ? world.turfAt(c.x + dx, c.y + dy, c.z) : null;
+  }
+  checkSetupLocation() {
+    for (let id = 1; id <= 9; id++) {
+      const t = this.turfFor(id);
+      if (!t || t.isType("/turf/closed/indestructible")) return false;
+    }
+    return true;
+  }
+  setup() {
+    const left = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    this.emptyTileId = left.pop()!;
+    const emptyTurf = world.changeTurf(this.turfFor(this.emptyTileId)!, this.floorType);
+    floorPiece(emptyTurf, `${this.puzzleState}_${this.emptyTileId}`);
+    this.elements = [];
+    const spots = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((i) => i !== this.emptyTileId);
+    const ids = shuffle([...spots]);
+    for (const spot of spots) {
+      const t = world.changeTurf(this.turfFor(spot)!, this.floorType);
+      const el = world.spawn<PuzzleElement>(this.elementType, t);
+      el.source = this;
+      el.pieceId = ids.pop()!;
+      el.puzzleState = this.puzzleState;
+      el.updateIcon();
+      this.elements.push(el);
+    }
+    if (!this.isSolvable()) this.makeSolvable();
+  }
+  /** elements_in_order(): top row first, left to right */
+  inOrder() {
+    return [...this.elements].sort((a, b) => b.y - a.y || a.x - b.x);
+  }
+  isSolvable() {
+    const order = this.inOrder().map((e) => e.pieceId);
+    let swaps = 0;
+    for (let i = 0; i < order.length; i++) for (let j = i; j < order.length; j++) if (order[j] < order[i]) swaps++;
+    return swaps % 2 === 0;
+  }
+  makeSolvable() {
+    let [a, b] = [1, 2];
+    if (this.emptyTileId === 1 || this.emptyTileId === 2) [a, b] = [4, 5];
+    const t1 = this.turfFor(a)!, t2 = this.turfFor(b)!;
+    const e1 = this.elements.find((x) => x.loc === t1)!, e2 = this.elements.find((x) => x.loc === t2)!;
+    e1.forceMove(t2);
+    e2.forceMove(t1);
+  }
+  validate() {
+    if (this.finished) return;
+    if (this.elements.length < 8) return void this.qdel();
+    for (let id = 1; id <= 9; id++) {
+      const el = this.elements.find((x) => x.loc === this.turfFor(id));
+      if (id === this.emptyTileId && !el) continue;
+      if (!el || el.pieceId !== id) return;
+    }
+    this.finish();
+  }
+  finish() {
+    this.finished = true;
+    for (const m of world.mobsInView(this, 7)) world.fx({ kind: "shake", duration: 700 }, m);
+    for (const el of this.elements) el.collapse();
+    this.dispenseReward();
+  }
+  prisoner: Living | null = null;
+  dispenseReward() {
+    const t = this.getTurf();
+    if (!t) return;
+    if (this.prisoner) {
+      this.prisoner.forceMove(t);
+      this.prisoner = null;
+      return;
+    }
+    // A quarter of the time, bubblegum (if there isn't one already)
+    if (this.isType("/obj/effect/sliding_puzzle/lavaland") && prob(25) && ![...world.mobs].some((m) => m.isType("/mob/living/simple_animal/hostile/megafauna/bubblegum"))) this.rewardType = "/mob/living/simple_animal/hostile/megafauna/bubblegum";
+    if (typeExists(this.rewardType)) world.spawn(this.rewardType, t);
+  }
+  override destroy() {
+    for (const el of this.elements) el.source = null;
+    if (this.prisoner && !this.finished) {
+      this.prisoner.toChat("<span class='userdanger'>With the cube broken by force, you can feel your body falling apart.</span>");
+      this.prisoner.death();
+      this.prisoner.qdel();
+    }
+    super.destroy();
+  }
+}
+export class PuzzleElement extends Structure {
+  override type = "/obj/structure/puzzle_element";
+  pieceId = 0;
+  source: SlidingPuzzle | null = null;
+  puzzleState = "example";
+  override buildOverlays(): Overlay[] {
+    return this.pieceId ? [{ icon: "icons/vm/puzzle_pieces", state: `${this.puzzleState}_small_${this.pieceId}`, layer: 0.1 }] : [];
+  }
+  /** Move(): only within the 3x3, no diagonals */
+  override canStepTo(dest: Turf): boolean {
+    const src = this.source?.getTurf();
+    const here = this.getTurf();
+    if (!src || !here) return false;
+    if (Math.abs(dest.x - here.x) + Math.abs(dest.y - here.y) !== 1) return false;
+    return Math.max(Math.abs(dest.x - src.x), Math.abs(dest.y - src.y)) <= 1;
+  }
+  override onLocChanged(old: Atom | null) {
+    super.onLocChanged(old);
+    this.source?.validate();
+  }
+  collapse() {
+    const t = this.getTurf();
+    if (t) floorPiece(t, `${this.puzzleState}_${this.pieceId}`);
+    this.addTimer(() => {
+      const s = this.source;
+      this.source = null;
+      this.qdel();
+      void s;
+    }, 7);
+  }
+  override destroy() {
+    const s = this.source;
+    if (s) {
+      s.elements = s.elements.filter((x) => x !== this);
+      this.source = null;
+      s.validate();
+    }
+    super.destroy();
+  }
+}
+/** The prison cube: a restrained or unconscious victim is locked inside a puzzle */
+export class PrisonCube extends Item {
+  override type = "/obj/item/prisoncube";
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity || !(target instanceof Living)) return;
+    if (!((target as Human).handcuffed || target.stat !== Stat.Conscious)) return user.toChat(`<span class='notice'>${e(this.name)} only accepts restrained or unconcious prisoners.</span>`);
+    const t = target.getTurf();
+    if (!t) return;
+    const cube = world.spawn<SlidingPuzzle>("/obj/effect/sliding_puzzle/prison", t);
+    if (!cube.checkSetupLocation()) {
+      cube.qdel();
+      return user.toChat(`<span class='warning'>${e(this.name)} does nothing.</span>`);
+    }
+    cube.prisoner = target;
+    cube.setup();
+    target.forceMove(cube);
+    user.toChat(`<span class='warning'>You trap ${e(target.name)} in the prison cube!</span>`);
+    this.qdel();
+  }
+}
+
+// ================= ash flora =================
+export class AshFlora extends Structure {
+  override type = "/obj/structure/flora/ash";
+  harvestedName = "shortened mushrooms";
+  harvestedDesc = "Some quickly regrowing mushrooms, formerly known to be quite large.";
+  needsSharpHarvest = true;
+  harvest: unknown = "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings";
+  harvestAmountLow = 1;
+  harvestAmountHigh = 3;
+  harvestTime = 60;
+  harvestMessageLow = "You pick a mushroom, but fail to collect many shavings from its cap.";
+  harvestMessageMed = "You pick a mushroom, carefully collecting the shavings from its cap.";
+  harvestMessageHigh = "You harvest and collect shavings from several mushroom caps.";
+  harvested = false;
+  baseIcon = "";
+  regrowthTimeLow = 4800;
+  regrowthTimeHigh = 9600;
+  origName = "";
+  origDesc = "";
+  override initialize() {
+    super.initialize();
+    this.baseIcon = `${this.iconState}${rand(1, 4)}`;
+    this.iconState = this.baseIcon;
+    this.origName = this.name;
+    this.origDesc = this.desc ?? "";
+  }
+  doHarvest(user: Mob | null) {
+    if (this.harvested) return false;
+    const n = rand(this.harvestAmountLow, this.harvestAmountHigh);
+    const path = typeof this.harvest === "string" ? this.harvest : (this.harvest as { $type?: string } | null)?.$type ?? "";
+    if (n) {
+      if (user) user.toChat(`<span class='notice'>${n === this.harvestAmountLow ? this.harvestMessageLow : n === this.harvestAmountHigh ? this.harvestMessageHigh : this.harvestMessageMed}</span>`);
+      if (typeExists(path)) for (let i = 0; i < n; i++) {
+        const it = world.spawn(path, this.getTurf());
+        it.pixelX = rand(-4, 4);
+        it.pixelY = rand(-4, 4);
+      }
+    }
+    this.iconState = `${this.baseIcon}p`;
+    this.name = this.harvestedName;
+    this.desc = this.harvestedDesc;
+    this.harvested = true;
+    this.addTimer(() => {
+      this.iconState = this.baseIcon;
+      this.name = this.origName;
+      this.desc = this.origDesc;
+      this.harvested = false;
+    }, rand(this.regrowthTimeLow, this.regrowthTimeHigh));
+    return true;
+  }
+  override async attackBy(item: Item, user: Mob) {
+    if (!this.harvested && this.needsSharpHarvest && item.sharpness) {
+      user.visibleMessage(`<span class='notice'>${e(user.name)} starts to harvest from ${e(this.name)} with ${e(item.name)}.</span>`, `<span class='notice'>You begin to harvest from ${e(this.name)} with ${e(item.name)}.</span>`);
+      if (await user.doAfter(this.harvestTime, this)) this.doHarvest(user);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  override attackHand(user: Mob) {
+    if (this.harvested || this.needsSharpHarvest) return super.attackHand(user);
+    user.visibleMessage(`<span class='notice'>${e(user.name)} starts to harvest from ${e(this.name)}.</span>`, `<span class='notice'>You begin to harvest from ${e(this.name)}.</span>`);
+    void user.doAfter(this.harvestTime, this).then((ok) => ok && this.doHarvest(user));
+    return true;
+  }
+  /** Cacti are caltrops */
+  override crossed(thing: Movable) {
+    if (!this.isType("/obj/structure/flora/ash/cacti") || !(thing instanceof Human) || thing.slots.shoes || prob(30)) return;
+    thing.toChat(`<span class='userdanger'>You step on ${e(this.name)}!</span>`);
+    thing.applyDamage(rand(3, 6), "brute", pick(["l_leg", "r_leg"]));
+    thing.paralyze(20);
+  }
+}
+
+registerType("/obj/structure/opacity_blocker", OpacityBlocker);
+registerType("/obj/structure/necropolis_gate", NecropolisGate);
+registerType("/obj/structure/necropolis_gate/legion_gate", LegionGate);
+registerType("/obj/structure/necropolis_arch", NecropolisArch);
+registerType("/obj/structure/stone_tile", StoneTile);
+registerType("/obj/structure/cursed_slot_machine", CursedSlotMachine);
+registerType("/obj/structure/cursed_money", CursedMoney);
+registerType("/obj/effect/gluttony", GluttonyWall);
+registerType("/obj/item/kitchen/knife/envy", EnvyKnife);
+registerType("/obj/structure/mirror/magic", MagicMirror);
+registerType("/obj/structure/mirror/magic/pride", PrideMirror);
+registerType("/obj/item/dice", Dice);
+registerType("/obj/item/dice/d20/fate", DieOfFate);
+registerType("/obj/effect/sliding_puzzle", SlidingPuzzle);
+registerType("/obj/structure/puzzle_element", PuzzleElement);
+registerType("/obj/item/prisoncube", PrisonCube);
+registerType("/obj/structure/flora/ash", AshFlora);

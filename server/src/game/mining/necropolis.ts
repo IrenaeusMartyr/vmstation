@@ -1,6 +1,6 @@
 // Lavaland's loot: necropolis tendrils, their chests, and megafauna drops. Ported (simplified) from
 // modules/mining/lavaland/necropolis_chests.dm + objects/structures/lavaland/necropolis_tendril.dm.
-// The original cave generator scattered tendrils + megafauna across lavaland at roundstart, populateLavaland does that
+// Tendrils and megafauna come from the cave generator (mining/lavaland_gen.ts)
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -101,29 +101,6 @@ world.events.on("mobDeath", (m: Atom) => {
   const entries: [string, number][] = Array.isArray(loot) ? loot.map((x) => [(x as { $type?: string })?.$type ?? String(x), 1]) : Object.entries(loot as Record<string, number>);
   for (const [path, n] of entries) if (typeExists(path)) for (let i = 0; i < Math.max(1, Number(n) || 1); i++) world.spawn(path, t);
 });
-
-/** Scatter tendrils and megafauna around lavaland, away from the mining base. The original cave gen did this */
-export function populateLavaland() {
-  const lvl = world.levelsWithTrait("mining")[0];
-  if (!lvl) return;
-  const floors = lvl.turfs.filter((t): t is Turf => !!t && !t.density && t.isType("/turf/open/floor/plating/asteroid") && !t.area.type.includes("mine/") && !t.contents.length);
-  const farFrom = (t: Turf, others: Turf[], d: number) => others.every((o) => Math.abs(o.x - t.x) + Math.abs(o.y - t.y) > d);
-  const placed: Turf[] = [];
-  const place = (path: string, n: number) => {
-    for (const t of shuffle(floors)) {
-      if (n <= 0) break;
-      if (!farFrom(t, placed, 25) || !typeExists(path)) continue;
-      world.spawn(path, t);
-      placed.push(t);
-      n--;
-    }
-  };
-  place("/obj/structure/spawner/lavaland", 3);
-  place("/obj/structure/spawner/lavaland/goliath", 3);
-  place("/obj/structure/spawner/lavaland/legion", 2);
-  for (const boss of ["dragon", "bubblegum", "colossus", "hierophant", "blood_drunk_miner"]) place(`/mob/living/simple_animal/hostile/megafauna/${boss}`, 1);
-  log(LogCategory.Game, `lavaland populated: ${placed.length} tendrils + megafauna`);
-}
 
 registerType("/obj/structure/closet/crate/necropolis", NecropolisChest);
 registerType("/obj/structure/spawner/lavaland", Tendril);

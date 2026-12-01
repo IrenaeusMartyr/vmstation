@@ -738,3 +738,19 @@ registerMode("wizard", () => ({
     world.broadcast("<b>The current game mode is - Wizard!</b><br><b>There is a <span class='danger'>SPACE WIZARD</span> on the station. You can't let him achieve his objective!</b>");
   },
 }));
+
+// mind.make_Wizard() (the Die of Fate's 20): the wizard role, robes and spellbook, off to the wizard's den
+world.events.on("makeWizard", (h: Human) => {
+  if (h.antags.has("wizard")) return;
+  const spot = landmarks("/obj/effect/landmark/start/wizard")[0]?.getTurf() ?? landmarks("/obj/effect/landmark/wizard")[0]?.getTurf();
+  if (spot) h.forceMove(spot);
+  for (const i of h.allItems()) {
+    h.unequip(i, true);
+    i.qdel();
+  }
+  equipOutfit(h, "/datum/outfit/wizard");
+  h.putInHands(world.spawn<Spellbook>("/obj/item/spellbook", h.getTurf()));
+  const w = new Wizard(h);
+  w.onGain();
+  w.greet();
+});

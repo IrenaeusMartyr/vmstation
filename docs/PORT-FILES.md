@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
+Totals: 901 ported, 1491 typetree only, 536 not ported, 2928 files.
 
 ## code
 
@@ -701,7 +701,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| lavaland.dm | typetree only | 32 | - |
+| lavaland.dm | ported | 32 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | space.dm | typetree only | 45 | - |
 
 ## code/datums/status_effects
@@ -1290,7 +1290,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 | credit_holochip.dm | ported | 1 | [src/game/machinery/slots.ts](../server/src/game/machinery/slots.ts) |
 | defib.dm | ported | 6 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | dehy_carp.dm | typetree only | 1 | - |
-| dice.dm | typetree only | 16 | - |
+| dice.dm | ported | 16 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
 | dna_injector.dm | ported | 84 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts) |
 | documents.dm | typetree only | 7 | - |
 | eightball.dm | typetree only | 3 | - |
@@ -1565,7 +1565,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 | manned_turret.dm | typetree only | 3 | - |
 | memorial.dm | typetree only | 1 | - |
 | mineral_doors.dm | ported | 11 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| mirror.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
+| mirror.dm | ported | 2 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts), [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | mop_bucket.dm | ported | 1 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
 | morgue.dm | ported | 8 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | musician.dm | ported | 4 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
@@ -1698,9 +1698,9 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 | dirtystation.dm | not ported | 0 | - |
 | floor.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | lava.dm | ported | 5 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
-| minerals.dm | ported | 35 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| minerals.dm | ported | 35 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/lavaland_gen.ts](../server/src/game/mining/lavaland_gen.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | reebe_void.dm | typetree only | 3 | - |
-| river.dm | typetree only | 1 | - |
+| river.dm | ported | 1 | [src/game/mining/lavaland_gen.ts](../server/src/game/mining/lavaland_gen.ts) |
 | walls.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | water.dm | typetree only | 1 | - |
 
@@ -1720,7 +1720,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| asteroid.dm | typetree only | 16 | - |
+| asteroid.dm | ported | 16 | [src/game/mining/lavaland_gen.ts](../server/src/game/mining/lavaland_gen.ts) |
 | dirt.dm | typetree only | 2 | - |
 | misc_plating.dm | typetree only | 26 | - |
 
@@ -2517,7 +2517,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| Academy.dm | typetree only | 26 | - |
+| Academy.dm | ported | 26 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
 | Cabin.dm | typetree only | 18 | - |
 | caves.dm | typetree only | 15 | - |
 | centcomAway.dm | typetree only | 9 | - |
@@ -3245,7 +3245,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 | mapping_helpers.dm | ported | 22 | [src/game/effects/mapping_helpers.ts](../server/src/game/effects/mapping_helpers.ts) |
 | preloader.dm | typetree only | 3 | - |
 | reader.dm | typetree only | 2 | - |
-| ruins.dm | not ported | 0 | - |
+| ruins.dm | ported | 0 | [src/game/ruins.ts](../server/src/game/ruins.ts) |
 | verify.dm | typetree only | 1 | - |
 
 ## code/modules/mapping/space_management
@@ -3309,7 +3309,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ash_flora.dm | typetree only | 22 | - |
+| ash_flora.dm | ported | 22 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
 | necropolis_chests.dm | ported | 54 | [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts) |
 
 ## code/modules/mining/lavaland/ruins
@@ -4514,7 +4514,7 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 |---|---|---|---|
 | biodome_clown_planet.dm | typetree only | 2 | - |
 | pizzaparty.dm | typetree only | 1 | - |
-| puzzle.dm | typetree only | 7 | - |
+| puzzle.dm | ported | 7 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
 | sloth.dm | typetree only | 1 | - |
 | surface.dm | typetree only | 2 | - |
 | syndicate_base.dm | typetree only | 1 | - |
@@ -4524,8 +4524,8 @@ Totals: 891 ported, 1500 typetree only, 537 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | ash_walker_den.dm | ported | 1 | [src/game/ghost_roles.ts](../server/src/game/ghost_roles.ts) |
-| necropolis_gate.dm | typetree only | 25 | - |
-| sin_ruins.dm | typetree only | 5 | - |
+| necropolis_gate.dm | ported | 25 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
+| sin_ruins.dm | ported | 5 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
 
 ## code/modules/ruins/spaceruin_code
 

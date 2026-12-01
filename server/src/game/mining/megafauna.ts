@@ -643,6 +643,16 @@ export class LegionBoss extends Megafauna {
       skull.infest(t);
     }
   }
+  /** The legion behind the gate: hurting it while the gate's closed opens it (no cheesing) */
+  trueSpawn = true;
+  override adjustBruteLoss(amount: number, update = true) {
+    if (this.trueSpawn && amount !== 0) world.events.emit("legionDamaged");
+    return super.adjustBruteLoss(amount, update);
+  }
+  override adjustFireLoss(amount: number, update = true) {
+    if (this.trueSpawn && amount !== 0) world.events.emit("legionDamaged");
+    return super.adjustFireLoss(amount, update);
+  }
   override death(gibbed = false) {
     if (this.health > 0 || this.stat === Stat.Dead) return;
     if (this.split()) return;
@@ -674,6 +684,7 @@ export class LegionBoss extends Megafauna {
     for (let i = 0; i < 2; i++) {
       const l = world.spawn<LegionBoss>("/mob/living/simple_animal/hostile/megafauna/legion", this.getTurf());
       l.maxHealth = this.maxHealth;
+      l.trueSpawn = false;
       l.size = this.size;
       l.icon = this.icon;
       l.pixelX = this.pixelX;

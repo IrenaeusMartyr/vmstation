@@ -25,6 +25,9 @@ export interface AppSettings {
     awayMissions: string[]; gatewayDelayMinutes: number;
     /** ROUNDSTART_RACES: species ids selectable in character setup */
     roundstartRaces: string[];
+    /** LAVALAND_BUDGET / SPACE_BUDGET: how much ruin each gets (ruins have a cost) */
+    lavalandBudget: number;
+    spaceBudget: number;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
     roundstartNoHardCheck: string[] };
   /** Songs are urls (direct .ogg/.mp3 or youtube). We can't ship copyrighted music, so bring your own */
@@ -126,6 +129,8 @@ export function loadSettings(): AppSettings {
       awayMissions: list("AWAY_MISSIONS"),
       gatewayDelayMinutes: num("GATEWAY_DELAY_MINUTES", 20),
       roundstartRaces: list("ROUNDSTART_RACES"),
+      lavalandBudget: num("LAVALAND_BUDGET", 60),
+      spaceBudget: num("SPACE_BUDGET", 16),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
     },
   };

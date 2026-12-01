@@ -157,6 +157,8 @@ export class Human extends Carbon {
   underwear = "Nude";
   /** mob/living faction: humans are neutral, syndicate ghost roles add "Syndicate" */
   faction: string[] = ["neutral"];
+  /** add_movespeed_modifier(): named extra slowdowns (the Die of Fate) */
+  movespeedModifiers = new Map<string, number>();
   undershirt = "Nude";
   socks = "Nude";
   /** Limbs that got chopped off / are prosthetics (mobs/limbs.ts) */
@@ -735,6 +737,7 @@ export class Human extends Carbon {
   override movementDelay() {
     let d = super.movementDelay();
     for (const i of this.allItems()) d += i.slowdown;
+    for (const v of this.movespeedModifiers.values()) d += v;
     if (this.legcuffed) d += 7;
     d += this.species.speedMod;
     if (this.nutrition < 50) d += 1;
@@ -934,7 +937,7 @@ registerType("/mob/living/carbon/human", Human);
 
 /** our species id -> the original /datum/species type with that id */
 const SPECIES_PATHS = new Map<string, string | null>();
-function speciesPath(id: string): string | null {
+export function speciesPath(id: string): string | null {
   if (!SPECIES_PATHS.has(id)) {
     const want = id === "ashwalker" ? "ashlizard" : id;
     SPECIES_PATHS.set(id, subtypesOf("/datum/species").find((p) => resolvedVars(p).id === want) ?? null);
