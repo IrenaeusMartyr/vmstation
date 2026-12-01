@@ -449,6 +449,60 @@ export class Helmet extends Clothing {
   }
 }
 
+// ---- hard hats: a built-in flashlight ----
+export class Hardhat extends Clothing {
+  override type = "/obj/item/clothing/head/hardhat";
+  on = false;
+  brightnessOn = 4;
+  override initialize() {
+    super.initialize();
+    this.brightnessOn = Number(resolvedVars(this.type).brightnessOn ?? 4);
+    this.updateIcon();
+  }
+  colour() {
+    return String(resolvedVars(this.type).itemColor ?? "yellow");
+  }
+  override attackSelf(user: Mob) {
+    this.toggleHelmetLight(user);
+  }
+  /** toggle_helmet_light() */
+  toggleHelmetLight(user: Mob) {
+    this.on = !this.on;
+    this.lightRange = this.on ? this.brightnessOn : 0;
+    this.updateIcon();
+    user.updateInhands();
+  }
+  override updateIconState() {
+    this.iconState = `hardhat${this.on ? 1 : 0}_${this.colour()}`;
+    this.itemState = this.iconState;
+    if (this.loc instanceof Human) this.loc.updateIcon();
+  }
+  isWeldhat() {
+    return this.isType("/obj/item/clothing/head/hardhat/weldhat");
+  }
+  /** Welding hard hats: the visor drawn on top */
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.isWeldhat() && !this.up) o.push({ icon: this.icon, state: "weldvisor", layer: 0.1 });
+    return o;
+  }
+  wornOverlays(): Overlay[] {
+    if (!this.isWeldhat()) return [];
+    const o: Overlay[] = [{ icon: "icons/mob/head", state: "weldhelmet", layer: 13.1 }];
+    if (!this.up) o.push({ icon: "icons/mob/head", state: "weldvisor", layer: 13.2 });
+    return o;
+  }
+  /** toggle_welding_screen() */
+  override altClick(user: Mob) {
+    if (!this.isWeldhat()) return false;
+    if (!user.adjacent(this) && !user.holds(this)) return false;
+    if (this.weldingVisorToggle(user)) this.playSound("sound/mecha/mechmove03.ogg", 50, true);
+    this.updateIcon();
+    return true;
+  }
+}
+
+registerType("/obj/item/clothing/head/hardhat", Hardhat);
 registerType("/obj/item/clothing/under", Under);
 registerType("/obj/item/clothing/accessory", Accessory);
 registerType("/obj/item/clothing/accessory/medal", Medal);

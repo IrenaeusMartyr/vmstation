@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 950 ported, 1448 typetree only, 530 not ported, 2928 files.
+Totals: 951 ported, 1447 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1314,7 +1314,7 @@ Totals: 950 ported, 1448 typetree only, 530 not ported, 2928 files.
 | paint.dm | typetree only | 10 | - |
 | paiwire.dm | typetree only | 1 | - |
 | pet_carrier.dm | ported | 1 | [src/game/items/pet_carrier.ts](../server/src/game/items/pet_carrier.ts) |
-| pinpointer.dm | ported | 5 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
+| pinpointer.dm | ported | 5 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | plushes.dm | ported | 11 | [src/game/items/plushes.ts](../server/src/game/items/plushes.ts) |
 | pneumaticCannon.dm | typetree only | 7 | - |
 | powerfist.dm | typetree only | 1 | - |
@@ -1595,7 +1595,7 @@ Totals: 950 ported, 1448 typetree only, 530 not ported, 2928 files.
 |---|---|---|---|
 | alien_nest.dm | typetree only | 1 | - |
 | bed.dm | ported | 10 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
-| chair.dm | ported | 24 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
+| chair.dm | ported | 24 | [src/game/objects/comfy_chairs.ts](../server/src/game/objects/comfy_chairs.ts), [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | pew.dm | typetree only | 3 | - |
 | sofa.dm | typetree only | 4 | - |
 
@@ -2678,7 +2678,7 @@ Totals: 950 ported, 1448 typetree only, 530 not ported, 2928 files.
 | _head.dm | typetree only | 1 | - |
 | beanie.dm | typetree only | 17 | - |
 | collectable.dm | typetree only | 21 | - |
-| hardhat.dm | typetree only | 10 | - |
+| hardhat.dm | ported | 10 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
 | helmet.dm | ported | 27 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | jobs.dm | typetree only | 24 | - |
 | misc.dm | typetree only | 55 | - |
@@ -4709,7 +4709,7 @@ Totals: 950 ported, 1448 typetree only, 530 not ported, 2928 files.
 | augments_arms.dm | ported | 13 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | augments_chest.dm | ported | 5 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | augments_eyes.dm | ported | 5 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
-| augments_internal.dm | ported | 7 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
+| augments_internal.dm | ported | 7 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | autosurgeon.dm | ported | 6 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | ears.dm | typetree only | 5 | - |
 | eyes.dm | ported | 15 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
