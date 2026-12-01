@@ -57,7 +57,8 @@ export interface Species {
   limbsIcon?: string;
   /** The limb sheet has no separate hand sprites, the arms include them */
   noHandSprites?: boolean;
-  /** face_y_offset / hair_y_offset: eyes and lips, hair and beards sit lower on short bodies */
+  /** face_y_offset / hair_y_offset: eyes and lips, hair and beards sit lower on short bodies. The original left beards
+   * where they were, which floats them above a dwarf's head, so beards take the hair offset here */
   faceYOffset?: number;
   hairYOffset?: number;
   /** NO_UNDERWEAR */
