@@ -11,7 +11,9 @@ import { HostileAnimal, combatHooks } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { martialArtOf } from "../combat/martial";
-import type { Projectile } from "../combat/weapons";
+import { Projectile } from "../combat/weapons";
+import { Obj } from "../../engine/obj";
+import type { Movable } from "../../engine/movable";
 import { ALL_DIRS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 
@@ -821,6 +823,28 @@ function vortexBlast(t: Turf | null, caster: Atom | null, damage = 10) {
   }, 6);
 }
 
+/** temp_visual/hierophant/wall: the arena's walls, for ten seconds. Only the Hierophant (and whatever's dragging
+ * it, and its own blasts) get through */
+export class HierophantWall extends Obj {
+  override type = "/obj/effect/temp_visual/hierophant/wall";
+  override density = true;
+  override anchored = true;
+  caster: Atom | null = null;
+  override initialize() {
+    super.initialize();
+    this.lightRange = 1.4;
+    this.addTimer(() => this.qdel(), 100);
+  }
+  override canPass(mover: Movable) {
+    const c = this.caster;
+    if (!c || c.destroyed) return false;
+    if (mover === (c as Atom & { pulledBy?: Atom | null }).pulledBy) return true;
+    if (mover instanceof Projectile && mover.firer === c) return true;
+    return mover === c;
+  }
+}
+registerType("/obj/effect/temp_visual/hierophant/wall", HierophantWall);
+
 export class Hierophant extends Megafauna {
   override type = "/mob/living/simple_animal/hostile/megafauna/hierophant";
   burstRange = 3;
@@ -828,6 +852,8 @@ export class Hierophant extends Megafauna {
   chaserSpeed = 3;
   chaserCooldown = 0;
   blinking = false;
+  /** arena_cooldown: 20 seconds between arenas */
+  arenaCooldown = 0;
   calculateRage() {
     this.angerModifier = Math.max(0, Math.min(50, (this.maxHealth - this.health) / 42));
     this.burstRange = 3 + Math.round(this.angerModifier * 0.08);
@@ -840,7 +866,8 @@ export class Hierophant extends Megafauna {
     this.rangedCooldown = world.time + Math.max(5, this.rangedCooldownTime - this.angerModifier * 0.75);
     this.chaserSpeed = Math.max(1, 3 - this.angerModifier * 0.04);
     const dist = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
-    // Too far: blink in (the arena trap pulls it to you from eleven tiles away)
+    // Outside its home arena, the target gets one built around them (and it blinks in if it's too far)
+    this.arenaTrap(t);
     if (dist >= 11) return this.blink(t);
     if (t instanceof Living && t.stat === Stat.Dead && dist > 2) return this.blink(t);
     if (prob(this.angerModifier * 0.75)) {
@@ -889,6 +916,33 @@ export class Hierophant extends Megafauna {
       const ring = [...world.turfsInRange(origin, r)].filter((t) => Math.max(Math.abs(t.x - origin.x), Math.abs(t.y - origin.y)) === r);
       this.later(Math.round(delay), () => ring.forEach((t) => vortexBlast(t, this)));
     }
+  }
+  /** arena_trap(): a ring of vortex walls eleven tiles out around the target, with blasts along it */
+  arenaTrap(victim: Atom) {
+    const t = victim.getTurf();
+    if (!(victim instanceof Living) || victim.stat === Stat.Dead || !t || this.arenaCooldown > world.time) return;
+    if ((t.area.isType("/area/ruin/unpowered/hierophant") || this.getTurf()?.area.isType("/area/ruin/unpowered/hierophant")) && victim !== this) return;
+    this.arenaCooldown = world.time + 200;
+    // arena_squares(): the effect running out from the target
+    for (const d of [1, 2, 4, 8]) {
+      let j = t.getStep(d);
+      for (let i = 1; i <= 10 && j; i++) {
+        const at = j;
+        this.later(i * 0.5, () => {
+          const sq = world.spawn<Atom>("/obj/effect/temp_visual/hierophant/squares", at);
+          sq.dir = d;
+          sq.addTimer(() => sq.qdel(), 10);
+        });
+        j = j.getStep(d);
+      }
+    }
+    for (const r of world.turfsInRange(t, 11)) {
+      if (Math.max(Math.abs(r.x - t.x), Math.abs(r.y - t.y)) !== 11) continue;
+      const w = world.spawn<HierophantWall>("/obj/effect/temp_visual/hierophant/wall", r);
+      w.caster = this;
+      vortexBlast(r, this);
+    }
+    if (Math.max(Math.abs(this.x - t.x), Math.abs(this.y - t.y)) >= 11) this.blink(victim);
   }
   /** Fade out, blasting both ends, and fade in on the target */
   blink(victim: Atom) {

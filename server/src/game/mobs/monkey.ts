@@ -14,10 +14,10 @@ import { CARDINALS, dirTo } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 
 const e = escapeHtml;
-const enum Mode { Idle, Hunt, Flee }
+const enum Mode { Idle, Hunt, Flee, Dispose }
 const FLEE_HEALTH = 50, ENEMY_VISION = 9, FLEE_VISION = 4, ITEM_SNATCH_DELAY = 25, SHENANIGAN_PROB = 5;
 const ATTACK_DISARM_PROB = 50, WEAPON_PROB = 20, RECRUIT_PROB = 25, SWITCH_TARGET_PROB = 25;
-const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 8;
+const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 8, DISPOSE_FRUSTRATION_LIMIT = 16;
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
@@ -31,6 +31,9 @@ export class Monkey extends Carbon {
   lastDist = 0;
   pickpocketing = false;
   aggressive = false;
+  /** MONKEY_DISPOSE: the bin a downed enemy is going into */
+  bodyDisposal: Atom | null = null;
+  disposingBody = false;
   override initialize() {
     super.initialize();
     if (!this.name || this.name === "monkey") this.name = `monkey (${rand(1, 999)})`;
@@ -65,9 +68,11 @@ export class Monkey extends Carbon {
     }
   }
   backToIdle() {
+    if (this.pulling) this.stopPulling();
     this.mode = Mode.Idle;
     this.target = null;
     this.frustration = 0;
+    this.bodyDisposal = null;
   }
   equipItem(i: Item) {
     if (i.anchored || i.destroyed) return;
@@ -134,10 +139,22 @@ export class Monkey extends Carbon {
     }
     switch (this.mode) {
       case Mode.Idle: {
-        for (const l of world.mobsInView(this, ENEMY_VISION)) {
-          if (l instanceof Living && this.shouldTarget(l) && l.stat === Stat.Conscious) {
+        const around = world.mobsInView(this, ENEMY_VISION);
+        for (const l of around) {
+          if (!(l instanceof Living) || l === this) continue;
+          // should_target(): enemies, conscious or not
+          if (!this.grudges.has(l) && !(this.aggressive && !(l instanceof Monkey))) continue;
+          if (l.stat === Stat.Conscious) {
             this.battleScreech();
             this.retaliate(l);
+            return true;
+          }
+          // an enemy who's down: into the disposals with them
+          const bin = [...world.inRange(this, ENEMY_VISION)].find((a) => a.isType("/obj/machinery/disposal") && world.inView(this, a, ENEMY_VISION));
+          if (bin) {
+            this.target = l;
+            this.bodyDisposal = bin;
+            this.mode = Mode.Dispose;
             return true;
           }
         }
@@ -186,6 +203,39 @@ export class Monkey extends Carbon {
         this.frustration = d >= this.lastDist ? this.frustration + 1 : 0;
         this.lastDist = d;
         this.stepToward(t);
+        return true;
+      }
+      case Mode.Dispose: {
+        const t = this.target;
+        const bin = this.bodyDisposal;
+        if (!t || t.destroyed || !bin || bin.destroyed || this.frustration >= DISPOSE_FRUSTRATION_LIMIT) return this.backToIdle(), true;
+        if (t.pulledBy !== this && !(t.pulledBy instanceof Monkey)) {
+          // go get the body
+          if (this.adjacent(t) && t.loc?.isTurf()) {
+            this.intent = Intent.Grab;
+            this.startPulling(t);
+          } else {
+            const d = this.dist(t);
+            this.frustration = d >= this.lastDist ? this.frustration + 1 : 0;
+            this.lastDist = d;
+            this.stepToward(t);
+          }
+        } else if (!this.disposingBody) {
+          // drag it to the bin and stuff it in
+          if (this.adjacent(bin)) {
+            this.disposingBody = true;
+            this.addTimer(() => {
+              if (this.target && this.bodyDisposal && this.adjacent(this.bodyDisposal)) void (this.bodyDisposal as Atom & { mouseDrop(d: Atom, u: Mob): Promise<boolean> }).mouseDrop(this.target, this);
+              this.disposingBody = false;
+              this.backToIdle();
+            }, 5);
+          } else {
+            const d = this.dist(bin);
+            this.frustration = d >= this.lastDist ? this.frustration + 1 : 0;
+            this.lastDist = d;
+            this.stepToward(bin);
+          }
+        }
         return true;
       }
       case Mode.Flee: {
