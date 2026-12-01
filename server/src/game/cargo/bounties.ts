@@ -46,9 +46,10 @@ export function setupBounties(n = 12) {
 }
 const matches = (b: Bounty, a: Atom) => b.wanted.some((w) => (b.includeSubtypes ? a.isType(w) : a.type === w));
 
-world.events.on("cargoShipped", (a: Atom) => {
+world.events.on("cargoShipped", (a: Atom, out?: { matched: boolean }) => {
   for (const b of bounties) {
     if (b.claimed || b.shipped >= b.required || !matches(b, a)) continue;
+    if (out) out.matched = true;
     b.shipped += Math.max(1, Number((a as Atom & { amount?: number }).amount ?? 1));
     if (b.shipped >= b.required) {
       b.claimed = true;
@@ -58,6 +59,10 @@ world.events.on("cargoShipped", (a: Atom) => {
     }
     return;
   }
+});
+// The export scanner asks without shipping anything
+world.events.on("cargoBountyCheck", (a: Atom, out: { matched: boolean }) => {
+  if (bounties.some((b) => !b.claimed && b.shipped < b.required && matches(b, a))) out.matched = true;
 });
 world.events.on("roundStart", () => setupBounties());
 
