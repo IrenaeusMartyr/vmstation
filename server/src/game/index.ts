@@ -280,6 +280,7 @@ import "./objects/small_structures";
 import "./objects/structure_odds";
 import "./objects/guillotine";
 import "./objects/record_cabinets";
+import "./objects/display_case";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";

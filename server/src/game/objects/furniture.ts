@@ -120,26 +120,6 @@ export class GunCase extends Holder {
   accepts = ["/obj/item/gun"];
   override capacity = 4;
 }
-export class DisplayCase extends Holder {
-  override type = "/obj/structure/displaycase";
-  accepts = ["/obj/item"];
-  override capacity = 1;
-  glassBroken = false;
-  override canOpen(user: Mob) {
-    if (this.glassBroken || this.allowed(user)) return true;
-    user.toChat("<span class='warning'>It's locked behind glass.</span>");
-    return false;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (!this.glassBroken && item.force >= 10) {
-      this.glassBroken = true;
-      this.playSound("sound/effects/glassbr3.ogg", 60, true);
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} smashes ${escapeHtml(this.name)}!</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
 export class JanitorialCart extends Holder {
   override type = "/obj/structure/janitorialcart";
   override anchored = false;
@@ -221,7 +201,6 @@ registerType("/obj/structure/tank_dispenser", TankDispenser);
 registerType("/obj/structure/filingcabinet", FilingCabinet);
 registerType("/obj/structure/noticeboard", Noticeboard);
 registerType("/obj/structure/guncase", GunCase);
-registerType("/obj/structure/displaycase", DisplayCase);
 registerType("/obj/structure/janitorialcart", JanitorialCart);
 registerType("/obj/structure/mineral_door", MineralDoor);
 registerType("/obj/structure/plasticflaps", PlasticFlaps);

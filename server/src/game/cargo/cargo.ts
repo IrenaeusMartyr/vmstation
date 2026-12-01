@@ -125,6 +125,10 @@ function allContents(a: Atom): Atom[] {
   return out;
 }
 /** check_blacklist() */
+/** is this (or anything inside it) on the cargo blacklist? */
+export function cargoBlacklisted(a: Atom) {
+  return allContents(a).some((x) => BLACKLIST.some((b) => x.isType(b)));
+}
 export function supplyBlacklisted(): boolean {
   const sh = supplyShuttle();
   if (!sh) return false;

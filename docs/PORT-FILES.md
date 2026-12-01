@@ -1534,7 +1534,7 @@ Totals: 1097 ported, 1314 typetree only, 517 not ported, 2928 files.
 | barsigns.dm | ported | 33 | [src/game/objects/barsign.ts](../server/src/game/objects/barsign.ts) |
 | bedsheet_bin.dm | ported | 34 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | destructible_structures.dm | typetree only | 1 | - |
-| displaycase.dm | ported | 7 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
+| displaycase.dm | ported | 7 | [src/game/objects/display_case.ts](../server/src/game/objects/display_case.ts) |
 | divine.dm | ported | 2 | [src/game/objects/small_structures.ts](../server/src/game/objects/small_structures.ts) |
 | door_assembly.dm | ported | 1 | [src/game/machinery/door_assembly.ts](../server/src/game/machinery/door_assembly.ts) |
 | door_assembly_types.dm | typetree only | 32 | - |

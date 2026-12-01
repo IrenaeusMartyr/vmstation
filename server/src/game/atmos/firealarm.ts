@@ -12,7 +12,7 @@ import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { EMAGGED } from "../../engine/obj";
-import { Firedoor, FIREDOOR_OPEN, FIREDOOR_CLOSED } from "../machinery/doors";
+import { Door, Firedoor, FIREDOOR_OPEN, FIREDOOR_CLOSED } from "../machinery/doors";
 import { security, SEC_LEVELS } from "../announce";
 import { T0C } from "./gas";
 import { log, LogCategory } from "../../log";
@@ -73,6 +73,22 @@ export function firealert(area: FireArea, source: unknown) {
     };
     area.fireTimer = setTimeout(tick, 2000);
   }
+}
+
+/** burglaralert(): a display case was broken into. The alarm lights go up, every door in the area shuts and
+ * bolts, and silicons get a Burglar alarm for a minute */
+export function burglarAlert(area: FireArea, trigger: unknown) {
+  if (area.alwaysUnpowered) return;
+  setFireEffect(area, true);
+  for (const t of area.turfs) for (const d of t.contents) {
+    if (!(d instanceof Door)) continue;
+    // close_and_lock_door()
+    void Promise.resolve(d.close()).then(() => {
+      if (d.density) (d as Door & { bolt?(): void }).bolt?.();
+    });
+  }
+  world.events.emit("alarmTriggered", "Burglar", area, trigger);
+  setTimeout(() => world.events.emit("alarmCancelled", "Burglar", area, trigger), 600 * 100);
 }
 
 /** firereset(): the alarm is cleared; the firelocks open again unless a neighbour is still burning */
