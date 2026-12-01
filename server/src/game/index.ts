@@ -270,6 +270,7 @@ import "./machinery/paystand";
 import "./machinery/harvester";
 import "./machinery/implantchair";
 import "./power/rtg";
+import "./computers/lapvend";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";

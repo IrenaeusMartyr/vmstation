@@ -7,6 +7,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
 import { Computer } from "./computer";
 import { NOPOWER, BROKEN } from "./machinery";
 import { openUI } from "../ui";
@@ -473,7 +474,7 @@ export class BankMachine extends Computer {
   }
   override attackBy(item: Item, user: Mob) {
     let value = 0;
-    if (item.isType("/obj/item/stack/spacecash")) value = Number((item as Item & { value?: number }).value ?? 1) * Number((item as Item & { amount?: number }).amount ?? 1);
+    if (item.isType("/obj/item/stack/spacecash")) value = (Number(initial(item.type, "value")) || 0) * Number((item as Item & { amount?: number }).amount ?? 1);
     else if (item instanceof Holochip) value = item.credits;
     if (!value) return super.attackBy(item, user);
     departmentBudgets.CAR += value;

@@ -83,7 +83,7 @@ export class Export {
     }
     if (this.is("/datum/export/stack")) return o.isType("/obj/item/stack") ? o.amount ?? 1 : 0;
     // export/pirate/cash: every bill counts
-    if (this.is("/datum/export/pirate/cash")) return (o.amount ?? 1) * Number((o as Thing & { value?: number }).value ?? 1);
+    if (this.is("/datum/export/pirate/cash")) return (o.amount ?? 1) * (Number(resolvedVars(o.type).value) || 0);
     return 1;
   }
   /** get_cost(): the anti-derivative of the marginal price, so selling ten at once costs the same as one at a time */

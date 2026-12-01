@@ -17,6 +17,8 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- Ported the computer vendor: configure a laptop or tablet, pay in cash, and it fabricates the device with the chosen hardware.
+- Fixed space cash being worth nothing (or one credit) at the cargo budget console and the pirates' cash export; bills now count at their face value.
 - Ported the radioisotope thermoelectric generator and the abductors' Void Core, which overloads and explodes when shot, burned, blasted or struck by lightning.
 - Ported the implant chairs: the mindshield implanter with its replenishing stock, the genetic purifier and the neural imprinter.
 - Ported the organ harvester: it takes a dead, organic, unclothed body apart limb by limb onto the next open tile, refuses the living unless emagged, and can be pried open.
