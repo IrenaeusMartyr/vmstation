@@ -3,7 +3,8 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Stat, NODROP, type Mob } from "../../engine/mob";
+import { Stat, NODROP, Mob } from "../../engine/mob";
+import type { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
@@ -193,5 +194,19 @@ registerUI("biogen", (p, action, params) => {
 });
 
 registerType("/obj/machinery/gibber", Gibber);
+
+/** The autogibber (gibber.dm): anyone who walks into it from its input side is gibbed on the spot */
+export class AutoGibber extends Gibber {
+  override type = "/obj/machinery/gibber/autogibber";
+  inputDir = 1;
+  override bumpedBy(thing: Movable) {
+    super.bumpedBy(thing);
+    if (!(thing instanceof Mob)) return;
+    if (thing.loc !== this.getTurf()?.getStep(this.inputDir)) return;
+    thing.forceMove(this);
+    (thing as Mob & { gib?(): void }).gib?.();
+  }
+}
+registerType("/obj/machinery/gibber/autogibber", AutoGibber);
 registerType("/obj/machinery/deepfryer", DeepFryer);
 registerType("/obj/machinery/biogenerator", Biogenerator);

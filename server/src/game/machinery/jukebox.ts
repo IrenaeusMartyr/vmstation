@@ -5,6 +5,9 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
+import type { Movable } from "../../engine/movable";
+import { Living } from "../mobs/living";
+import { prob, rand } from "../util";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
 import type { Player } from "../../net/player";
@@ -106,6 +109,152 @@ export class Jukebox extends Machinery {
   }
 }
 
+// ---- the radiant dance machine (jukebox/disco) ----
+const LC = { red: "#FA8282", purple: "#952CF4", yellow: "#E1E17D", green: "#64C864", orange: "#FA9632", cyan: "#7DE1E1", bluegreen: "#7DE1AF", blue: "#6496FA" };
+/** lights_spin(): each colour steps to the next, with the power and range changes the original tuned by hand */
+const SPIN: Record<string, { next: string; power: number; lit: boolean }> = {
+  [LC.red]: { next: LC.blue, power: 1.48, lit: false },
+  [LC.blue]: { next: LC.green, power: 2, lit: true },
+  [LC.green]: { next: LC.orange, power: 0.5, lit: false },
+  [LC.orange]: { next: LC.purple, power: 2.27, lit: true },
+  [LC.purple]: { next: LC.bluegreen, power: 0.44, lit: false },
+  [LC.bluegreen]: { next: LC.yellow, power: 1, lit: true },
+  [LC.yellow]: { next: LC.cyan, power: 1, lit: false },
+  [LC.cyan]: { next: LC.red, power: 0.68, lit: true },
+};
+const CARDINALS = [1, 2, 4, 8];
+
+export class DiscoJukebox extends Jukebox {
+  override type = "/obj/machinery/jukebox/disco";
+  spotlights: Movable[] = [];
+  sparkles: Movable[] = [];
+  /** each spotlight's base range, which the spin scales */
+  private spotRange = new Map<Movable, number>();
+  override play(i: number, user: Mob | null) {
+    super.play(i, user);
+    if (!this.active) return;
+    this.danceSetup();
+    void this.lightsSpin();
+  }
+  /** dance_setup(): spotlights down the four axes and the four diagonals, each its own colour */
+  danceSetup() {
+    const cen = this.getTurf();
+    if (!cen) return;
+    for (let dx = -3; dx <= 3; dx++) {
+      for (let dy = -3; dy <= 3; dy++) {
+        if (!dx && !dy) continue;
+        const t = world.turfAt(cen.x + dx, cen.y + dy, cen.z);
+        if (!t || !world.inView(this, t, 3)) continue;
+        let color: string | null = null;
+        let extra = 1;
+        if (dx === 0) color = dy > 0 ? LC.red : LC.purple;
+        else if (dy === 0) color = dx > 0 ? LC.yellow : LC.green;
+        else if (dx === dy && dx >= -2 && dx <= 2) color = dx < 0 ? LC.orange : LC.cyan;
+        else if (dx === -dy && Math.abs(dx) <= 2) color = dx > 0 ? LC.bluegreen : LC.blue;
+        if (!color) continue;
+        if (dx && dy) extra = 1.4;
+        const dist = Math.max(Math.abs(dx), Math.abs(dy));
+        const l = world.spawn<Movable>("/obj/item/flashlight/spotlight", t);
+        l.lightColor = color;
+        l.lightPower = 30 - dist * 8;
+        this.spotRange.set(l, extra + dist);
+        l.lightRange = extra + dist;
+        this.spotlights.push(l);
+      }
+    }
+  }
+  /** lights_spin(): sparkles appear around the machine, then the spotlights cycle colour on every beat */
+  async lightsSpin() {
+    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
+    for (let i = 1; i <= 25; i++) {
+      if (this.destroyed || !this.active) return;
+      const sp = world.spawn<Movable>("/obj/effect/overlay/sparkles", this.getTurf());
+      sp.alpha = 0;
+      if (i === 25) sp.pixelY = 7;
+      this.sparkles.push(sp);
+      await sleep(7);
+    }
+    for (const sp of this.sparkles) sp.alpha = 255;
+    while (this.active && !this.destroyed) {
+      for (const glow of this.spotlights) {
+        if (this.destroyed || !this.active || glow.destroyed) return;
+        const step = SPIN[glow.lightColor];
+        if (!step) continue;
+        glow.lightColor = step.next;
+        glow.lightPower = glow.lightPower * step.power;
+        glow.lightRange = step.lit ? (this.spotRange.get(glow) ?? 1) * (rand(85, 115) * 0.01) : 0;
+      }
+      // unique effects for the dance floor that show up randomly to mix things up
+      if (prob(2)) void this.hierofunk();
+      await sleep(10);
+    }
+  }
+  async hierofunk() {
+    for (let i = 0; i < 10; i++) {
+      const t = this.getTurf();
+      if (!t || this.destroyed) return;
+      world.spawn("/obj/effect/temp_visual/hierophant/telegraph/edge", t);
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  /** dance(): show your moves */
+  dance(m: Mob) {
+    const roll = rand(0, 9);
+    if (roll <= 1) void this.danceSpin(m, true);
+    else if (roll <= 3 || roll >= 7) void this.danceSpin(m, false);
+    else void this.danceRest(m);
+  }
+  /** dance2/3/5: spinning on the spot (the original also slid the sprite about, which the client has no transform for) */
+  async danceSpin(m: Mob, flips: boolean) {
+    const order = [1, 2, 4, 8, 4, 2, 1, 2, 4, 8, 4, 2];
+    for (let i = 1; i < 10; i++) {
+      for (const d of order) {
+        if (m.destroyed) return;
+        m.dir = d;
+        m.changed();
+        if (flips && i === 8) m.emote("flip");
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+  /** dance4(): turning about while everyone listening drops to the floor and back up */
+  async danceRest(m: Mob) {
+    const speed = rand(1, 3);
+    for (let time = 30; time > 0; time--) {
+      await new Promise((r) => setTimeout(r, speed * 100));
+      for (let i = 0; i < speed; i++) {
+        m.dir = CARDINALS[rand(0, 3)];
+        m.changed();
+        for (const p of this.listeners) {
+          const c = p.mob;
+          if (c instanceof Living && c.isType("/mob/living/carbon")) c.setResting(!c.resting, true);
+        }
+      }
+    }
+  }
+  override stopAll() {
+    super.stopAll();
+    // dance_over(): the lights and sparkles go
+    for (const l of [...this.spotlights, ...this.sparkles]) l.qdel();
+    this.spotlights = [];
+    this.sparkles = [];
+    this.spotRange.clear();
+  }
+  override process(seconds: number) {
+    const r = super.process(seconds);
+    if (this.active) {
+      for (const p of this.listeners) {
+        const m = p.mob;
+        if (!m || !prob(5 + (this.allowed(m) ? 4 : 0))) continue;
+        if (m instanceof Living && (m.incapacitated() || m.resting)) continue;
+        this.dance(m);
+      }
+    }
+    return r;
+  }
+}
+
 /** The lost radio. Pink, free to use, lost media only */
 export class LostRadio extends Jukebox {
   override type = "/obj/machinery/jukebox/lost_radio";
@@ -148,3 +297,4 @@ export function placeLostRadio() {
 
 registerType("/obj/machinery/jukebox", Jukebox);
 registerType("/obj/machinery/jukebox/lost_radio", LostRadio);
+registerType("/obj/machinery/jukebox/disco", DiscoJukebox);

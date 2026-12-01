@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- Ported the radiant dance machine (spotlights that cycle colour on the beat, sparkles, hierophant flourishes and dancing listeners) and the autogibber.
 - Shuttle status displays now show the shuttle they were mapped onto, and evac, shuttle and supply displays describe what they show when examined.
 - Ported the defibrillator mount: it holds and recharges a defibrillator, lends out its paddles (which snap back if you walk away), and locks its clamps to an ID with access, or any ID in red alert.
 - Ported the computer vendor: configure a laptop or tablet, pay in cash, and it fabricates the device with the chosen hardware.
