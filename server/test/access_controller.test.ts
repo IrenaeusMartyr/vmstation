@@ -12,7 +12,7 @@ test("airlock cycling and door buttons", async () => {
   const ticks = async (n: number) => {
     for (let i = 0; i < n; i++) {
       Master.tick();
-      await new Promise((r) => setTimeout(r, 3));
+      await new Promise((r) => setTimeout(r, 10)); // door animations are real 0.5s timers
     }
   };
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isType("/obj/machinery"));
