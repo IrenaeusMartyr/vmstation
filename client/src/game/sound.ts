@@ -28,6 +28,21 @@ class Sound {
    * Call from a click: browsers only allow audio after the player has interacted with the page.
    * Plays one silent sample so the context is definitely running. Resolves true if audio is allowed.
    */
+  /** Browsers keep sound blocked until the player clicks or presses something: unlock on that first gesture, and
+   *  start any music that was refused before it */
+  unlockOnGesture() {
+    const go = () => {
+      window.removeEventListener("pointerdown", go, true);
+      window.removeEventListener("keydown", go, true);
+      void this.unlock().then(() => {
+        if (this.music?.paused) void this.music.play().catch(() => {});
+        if (this.jukebox?.audio?.paused) void this.jukebox.audio.play().catch(() => {});
+      });
+    };
+    window.addEventListener("pointerdown", go, true);
+    window.addEventListener("keydown", go, true);
+  }
+
   async unlock(): Promise<boolean> {
     try {
       const ctx = this.audio();
