@@ -1,5 +1,6 @@
 // Breathing, pressure and temperature for living mobs. Ported from carbon/life.dm and
 // human/species.dm handle_environment. Same thresholds as the original so space still kills you just as fast
+import type { Atom } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
@@ -77,10 +78,16 @@ export function getInternalsTank(c: Carbon): (Item & { air: GasMixture }) | null
   return tank;
 }
 
+/** return_air(): something we're inside with its own air (a transit tube pod), otherwise the turf's */
+export function environmentAir(m: Atom): GasMixture | null {
+  const own = (m.loc as (Atom & { returnAir?(): GasMixture | null }) | null)?.returnAir?.();
+  return own ?? airOf(m.getTurf());
+}
+
 function breathe(c: Carbon) {
   if (c.hasTrait(Trait.NoBreath)) return;
   const tank = getInternalsTank(c);
-  const env = airOf(c.getTurf());
+  const env = environmentAir(c);
   let breath: GasMixture;
   if (tank) {
     // breathe from the tank at its distribute pressure, about 0.5L per breath
@@ -144,8 +151,8 @@ function handleEnvironment(m: Living, seconds: number) {
   const t = m.getTurf();
   if (!t) return;
   // Inside a locker/mech/whatever, the original checked loc's own air. Lockers just pass the turf through
-  const env = airOf(t);
-  const inSpace = t instanceof Space;
+  const env = environmentAir(m);
+  const inSpace = t instanceof Space && !(env && env !== airOf(t));
   const pressure = env ? env.pressure() : 0;
   const envTemp = env ? env.temperature : inSpace ? 2.7 : 293.15;
   const list: { id: string; state: string; name: string; desc: string }[] = [];

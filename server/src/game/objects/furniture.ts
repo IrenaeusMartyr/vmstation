@@ -183,44 +183,6 @@ export class PlasticFlaps extends Structure {
   }
 }
 
-// ---- transit tubes: hop in at a station, pop out at the other end ----
-export class TransitTubeStation extends Structure {
-  override type = "/obj/structure/transit_tube/station";
-  /** Follow the tube segments to the next station */
-  destination(): TransitTubeStation | null {
-    const start = this.getTurf();
-    if (!start) return null;
-    const seen = new Set<Turf>([start]);
-    let frontier: Turf[] = [start];
-    for (let steps = 0; steps < 400 && frontier.length; steps++) {
-      const next: Turf[] = [];
-      for (const t of frontier) for (const d of [1, 2, 4, 8]) {
-        const n = t.getStep(d);
-        if (!n || seen.has(n)) continue;
-        const tube = n.contents.find((c) => c.isType("/obj/structure/transit_tube"));
-        if (!tube) continue;
-        seen.add(n);
-        if (tube instanceof TransitTubeStation && tube !== this) return tube;
-        next.push(n);
-      }
-      frontier = next;
-    }
-    return null;
-  }
-  override attackHand(user: Mob) {
-    return this.ride(user), true;
-  }
-  override bumpedBy(thing: Atom) {
-    if (thing instanceof Living) this.ride(thing);
-  }
-  ride(who: Atom) {
-    const dest = this.destination();
-    if (!dest?.getTurf()) return;
-    (who as Atom & { forceMove(a: Atom): void }).forceMove(dest.getTurf()!);
-    dest.playSound("sound/machines/ding.ogg", 30, true);
-  }
-}
-
 // ---- mirrors (barber time) and dressers (fresh underwear) ----
 export class Mirror extends Structure {
   override type = "/obj/structure/mirror";
@@ -263,6 +225,5 @@ registerType("/obj/structure/displaycase", DisplayCase);
 registerType("/obj/structure/janitorialcart", JanitorialCart);
 registerType("/obj/structure/mineral_door", MineralDoor);
 registerType("/obj/structure/plasticflaps", PlasticFlaps);
-registerType("/obj/structure/transit_tube/station", TransitTubeStation);
 registerType("/obj/structure/mirror", Mirror);
 registerType("/obj/structure/dresser", Dresser);

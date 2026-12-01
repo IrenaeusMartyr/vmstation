@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 941 ported, 1457 typetree only, 530 not ported, 2928 files.
+Totals: 944 ported, 1454 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1669,10 +1669,10 @@ Totals: 941 ported, 1457 typetree only, 530 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| station.dm | ported | 4 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| transit_tube.dm | typetree only | 12 | - |
-| transit_tube_construction.dm | typetree only | 13 | - |
-| transit_tube_pod.dm | typetree only | 1 | - |
+| station.dm | ported | 4 | [src/game/objects/transit_tubes.ts](../server/src/game/objects/transit_tubes.ts) |
+| transit_tube.dm | ported | 12 | [src/game/objects/transit_tubes.ts](../server/src/game/objects/transit_tubes.ts) |
+| transit_tube_construction.dm | ported | 13 | [src/game/objects/transit_tubes.ts](../server/src/game/objects/transit_tubes.ts) |
+| transit_tube_pod.dm | ported | 1 | [src/game/objects/transit_tubes.ts](../server/src/game/objects/transit_tubes.ts) |
 
 ## code/game/turfs
 
