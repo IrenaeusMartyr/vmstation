@@ -365,6 +365,15 @@ export class Mecha extends Obj {
   get pilot() {
     return this.occupant;
   }
+  /** attack_ai(): handled in mecha/ai_pilot.ts */
+  override attackAI(user: Mob): boolean {
+    if (user.isType("/mob/living/silicon/ai")) world.events.emit("aiClickMech", user, this);
+    return true;
+  }
+  /** silicon_pilot: an AI is flying it (mecha/ai_pilot.ts) */
+  get siliconPilot() {
+    return !!this.occupant?.isType("/mob/living/silicon/ai");
+  }
   override exited(thing: Movable, newLoc: Atom | null) {
     super.exited(thing, newLoc);
     if (thing === this.occupant) this.goOut(true, newLoc);
@@ -752,7 +761,7 @@ export class Mecha extends Obj {
   override bulletAct(p: Atom) {
     const proj = p as Projectile & { defZone?: string };
     // Open cockpits let you shoot the pilot
-    if (!this.enclosed && this.occupant && (proj.defZone === "head" || proj.defZone === "chest")) return this.occupant.bulletAct(p);
+    if (!this.enclosed && this.occupant && !this.siliconPilot && (proj.defZone === "head" || proj.defZone === "chest")) return this.occupant.bulletAct(p);
     if (p instanceof Projectile && !p.nodamage) {
       const from = p.firer?.getTurf() ?? null;
       this.mechTakeDamage(p.damage, p.damageType === "fire" || p.damageType === "burn" ? "burn" : "brute", (p.flag as ArmorType) ?? "bullet", true, from ? dirTo(this.x, this.y, from.x, from.y) : 0);
@@ -787,7 +796,7 @@ export class Mecha extends Obj {
   override fireAct(temp: number, volume: number) {
     super.fireAct(temp, volume);
     const o = this.occupant;
-    if (o && !this.enclosed) {
+    if (o && !this.enclosed && !this.siliconPilot) {
       if (o.fireStacks < 5) o.fireStacks += 1;
       o.igniteMob();
     }
@@ -1046,7 +1055,8 @@ export class Mecha extends Obj {
     const hidden = this.contents.some((c) => c.isType("/obj/item/mecha_parts/concealed_weapon_bay")) ? this.equipment.find((x) => x.isType("/obj/item/mecha_parts/mecha_equipment/weapon")) : null;
     const visible = this.equipment.filter((x) => x !== hidden);
     if (visible.length) l.push("It's equipped with:", ...visible.map((x) => `A ${e(x.name)}.`));
-    if (!this.enclosed && this.occupant && this.occupant !== user) l.push(`You can see ${e(this.occupant.name)} inside.`);
+    if (!this.enclosed && this.siliconPilot) l.push(`${e(this.name)} appears to be piloting itself...`);
+    else if (!this.enclosed && this.occupant && this.occupant !== user) l.push(`You can see ${e(this.occupant.name)} inside.`);
     return l;
   }
 }
@@ -1181,7 +1191,7 @@ registerUI("mechvalve", (p, _action, params) => {
 
 // Pilots click through the mech
 world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }, params?: Record<string, unknown>) => {
-  if (!(mob.loc instanceof Mecha) || mob.loc.occupant !== mob) return;
+  if (!(mob.loc instanceof Mecha) || mob.loc.occupant !== mob || mob.isType("/mob/living/silicon/ai")) return;
   pre.handled = true;
   void mob.loc.use(target, params);
 });

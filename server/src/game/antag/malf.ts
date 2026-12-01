@@ -32,11 +32,14 @@ interface Module {
   cost: number;
   /** Can buy it more than once (uses) */
   uses?: number;
+  /** A passive upgrade: no button, applied when bought */
+  upgrade?: boolean;
 }
 const MODULES: Module[] = [
   { id: "overload", name: "Overload Machine", desc: "Click a machine to make it explode after a short warning. 2 uses.", cost: 20, uses: 2 },
   { id: "blackout", name: "Blackout", desc: "Blow out every light on the station.", cost: 15 },
   { id: "lockdown", name: "Hostile Station Lockdown", desc: "Bolt and electrify every airlock on the station for 90 seconds.", cost: 30 },
+  { id: "mechjack", name: "Unlock Mech Domination", desc: "Allows you to hack into a mech's onboard computer, shunting all processes into it and ejecting any occupants. Once uploaded to the mech, it is impossible to leave. Do not allow the mech to leave the station's vicinity or allow it to be destroyed.", cost: 30, upgrade: true },
   { id: "doomsday", name: "Doomsday Device", desc: "Start a 450 second countdown. If you survive it, everything organic on the station dies and you win.", cost: 130 },
 ];
 
@@ -58,6 +61,8 @@ export class MalfAI extends AntagDatum {
   processing = 50;
   hacked = new Set<Apc>();
   hacking: Apc | null = null;
+  /** Passive modules already bought */
+  upgrades = new Set<string>();
   charges = new Map<string, number>();
   armed: string | null = null;
   doomsdayAt = 0;
@@ -111,7 +116,17 @@ export class MalfAI extends AntagDatum {
     if (!m) return;
     if (this.processing < m.cost) return this.ai.toChat("<span class='warning'>Not enough processing power.</span>");
     if (m.id === "doomsday" && this.charges.has("doomsday")) return;
+    if (m.upgrade && this.upgrades.has(m.id)) return;
     this.processing -= m.cost;
+    if (m.upgrade) {
+      this.upgrades.add(m.id);
+      if (m.id === "mechjack") {
+        this.ai.canDominateMechs = true;
+        this.ai.toChat("<span class='notice'>Virus package compiled. Select a target mech at any time. <b>You must remain on the station at all times. Loss of signal will result in total system lockout.</b></span>");
+        this.ai.client?.sendSound({ file: "sound/mecha/nominal", volume: 50 });
+      }
+      return;
+    }
     this.charges.set(m.id, (this.charges.get(m.id) ?? 0) + (m.uses ?? 1));
     this.ai.toChat(`<span class='notice'>Installed ${escapeHtml(m.name)}.</span>`);
     this.refreshButtons();

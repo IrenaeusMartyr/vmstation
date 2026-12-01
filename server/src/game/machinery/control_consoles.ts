@@ -378,6 +378,10 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
 
 // ---- exosuit tracking beacons and the exosuit control console ----
 const trackers = new WeakMap<Mecha, Set<MechaTracker>>();
+/** The tracking beacons installed in a mech */
+export function mechTrackers(m: Mecha): MechaTracker[] {
+  return [...(trackers.get(m) ?? [])];
+}
 export class MechaTracker extends Item {
   override type = "/obj/item/mecha_parts/mecha_tracking";
   recharging = false;

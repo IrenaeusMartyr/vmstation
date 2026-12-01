@@ -155,6 +155,10 @@ export class AI extends Silicon {
   controlDisabled = false;
   /** Carded: no radio unless the card lets you */
   radioEnabled = true;
+  /** The malf module that lets it seize any exosuit */
+  canDominateMechs = false;
+  /** The exosuit whose onboard computer it was uploaded to */
+  controlledMech: Atom | null = null;
 
   override initialize() {
     super.initialize();
@@ -174,6 +178,8 @@ export class AI extends Silicon {
 
   /** Moving the eye around instead of the core */
   override relayMove(dir: number) {
+    // Uploaded to an exosuit: the keys drive it
+    if (this.controlledMech && this.loc === this.controlledMech) return super.relayMove(dir);
     const eye = this.aiEye;
     if (!eye) return;
     const t = eye.getTurf();
@@ -227,6 +233,7 @@ export class AI extends Silicon {
         { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
         { id: "announce", name: "Make Announcement", icon: "icons/mob/actions/actions_AI", state: "announcement" },
         ...this.extraActions,
+        ...this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
       ],
     };
   }
@@ -237,6 +244,7 @@ export class AI extends Silicon {
     if (id === "laws") this.showLaws();
     if (id === "announce") this.client?.send("ai:announce", {});
     if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);
+    else if (this.actions.some((a) => a.id === id)) super.useAction(id);
   }
 
   lastAnnounce = 0;

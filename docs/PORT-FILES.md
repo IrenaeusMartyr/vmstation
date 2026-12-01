@@ -1096,7 +1096,7 @@ Totals: 981 ported, 1419 typetree only, 528 not ported, 2928 files.
 |---|---|---|---|
 | mech_bay.dm | ported | 4 | [src/game/machinery/medtech.ts](../server/src/game/machinery/medtech.ts) |
 | mech_fabricator.dm | ported | 1 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
-| mecha.dm | ported | 2 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
+| mecha.dm | ported | 2 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_actions.dm | ported | 14 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_construction_paths.dm | ported | 15 | [src/game/mecha/construction.ts](../server/src/game/mecha/construction.ts) |
 | mecha_control_console.dm | ported | 4 | [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts) |
@@ -3566,7 +3566,7 @@ Totals: 981 ported, 1419 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ai.dm | ported | 3 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
+| ai.dm | ported | 3 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
 | ai_defense.dm | not ported | 0 | - |
 | death.dm | not ported | 0 | - |
 | examine.dm | not ported | 0 | - |
