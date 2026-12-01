@@ -112,7 +112,7 @@ export const AI_EMOTIONS: Record<string, string> = {
 export function setAiEmotion(ai: Mob, emotion: string) {
   const state = AI_EMOTIONS[emotion];
   if (!state) return;
-  for (const a of world.atoms.values()) if (a instanceof StatusDisplay && a.isType("/obj/machinery/status_display/ai") && a.z === ai.z) a.emotion = state;
+  for (const a of [...world.instancesOf(StatusDisplay)]) if (a.isType("/obj/machinery/status_display/ai") && a.z === ai.z) a.emotion = state;
   statusDisplays.friend = emotion === "Friend Computer";
 }
 

@@ -131,7 +131,7 @@ export class MagneticController extends Machinery implements UIHost {
     if (this.autolink && !this.magnets.length) this.magnets = this.probe();
   }
   probe() {
-    return [...world.atoms.values()].filter((a): a is MagneticModule => a instanceof MagneticModule && a.freq === this.frequency && a.code === this.code);
+    return [...world.instancesOf(MagneticModule)].filter((a) => a.freq === this.frequency && a.code === this.code);
   }
   override process() {
     this.autolinkMagnets();

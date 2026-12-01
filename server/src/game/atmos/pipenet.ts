@@ -90,7 +90,7 @@ export function pipelineOf(p: Pipe): Pipeline | null {
 
 /** Wire up everything. Called once all maps are loaded */
 export function buildPipenets() {
-  const devices = [...world.atoms.values()].filter((a): a is Device => a instanceof Machinery && a.type.startsWith("/obj/machinery/atmospherics/") && !!a.getTurf());
+  const devices = [...world.instancesOf(Machinery)].filter((a) => a.type.startsWith("/obj/machinery/atmospherics/") && !!a.getTurf());
   const at = new Map<string, Device[]>();
   for (const d of devices) {
     const t = d.getTurf()!;

@@ -290,9 +290,12 @@ export class Mob extends Movable {
       return;
     }
     const delay = Math.max(0.5, this.movementDelay());
-    this.glideMs = delay * 100;
+    // Keep the walking cadence: while a key is held, the next step is due a whole delay after this one was due,
+    // not after the tick that happened to run it
+    const due = this.nextStep && now - this.nextStep < delay * 100 ? Math.max(this.nextStep, now - 50) : now;
+    this.nextStep = due + delay * 100;
+    this.glideMs = this.nextStep - now;
     this.step(dir);
-    this.nextStep = now + delay * 100;
   }
 
   /** deciseconds per tile */

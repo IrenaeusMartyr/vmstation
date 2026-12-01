@@ -33,7 +33,7 @@ export class AirSensor extends Machinery {
 }
 const sensorsByTag = () => {
   const m = new Map<string, AirSensor>();
-  for (const a of world.atoms.values()) if (a instanceof AirSensor && a.idTag) m.set(a.idTag, a);
+  for (const a of [...world.instancesOf(AirSensor)]) if (a.idTag) m.set(a.idTag, a);
   return m;
 };
 
@@ -54,12 +54,12 @@ export class AtmosControl extends Computer implements UIHost {
   }
   input(): OutletInjector | null {
     if (!this.inputTag) return null;
-    for (const a of world.atoms.values()) if (a instanceof OutletInjector && String(a.mapId) === this.inputTag) return a;
+    for (const a of [...world.instancesOf(OutletInjector)]) if (String(a.mapId) === this.inputTag) return a;
     return null;
   }
   output(): VentPump | null {
     if (!this.outputTag) return null;
-    for (const a of world.atoms.values()) if (a instanceof VentPump && a.idTag === this.outputTag) return a;
+    for (const a of [...world.instancesOf(VentPump)]) if (a.idTag === this.outputTag) return a;
     return null;
   }
   uiData() {

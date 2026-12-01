@@ -40,7 +40,7 @@ export class GulagTeleporter extends OccupantMachine {
   jumpsuitType = "/obj/item/clothing/under/rank/prisoner";
   shoesType = "/obj/item/clothing/shoes/sneakers/orange";
   reclaimer(): GulagReclaimer | null {
-    return ([...world.atoms.values()].find((a) => a instanceof GulagReclaimer && !a.destroyed) as GulagReclaimer | undefined) ?? null;
+    return ([...world.instancesOf(GulagReclaimer)].find((a) => !a.destroyed) as GulagReclaimer | undefined) ?? null;
   }
   override updateIcon() {
     let s = "implantchair" + (this.stateOpen ? "_open" : "");
@@ -149,7 +149,7 @@ export class GulagConsole extends Computer implements UIHost {
     return null;
   }
   findBeacon() {
-    return ([...world.atoms.values()].find((a) => a instanceof GulagBeacon) as GulagBeacon | undefined) ?? null;
+    return ([...world.instancesOf(GulagBeacon)][0] as GulagBeacon | undefined) ?? null;
   }
   allowedUser(user: Mob) {
     return user.isType("/mob/living/silicon") || user.getAccess().includes(ACCESS.armory);

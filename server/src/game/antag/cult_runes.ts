@@ -302,7 +302,7 @@ export class Rune extends Effect {
 
   // ---- Teleport ----
   teleport(user: Living) {
-    const runes = [...world.atoms.values()].filter((a): a is Rune => a instanceof Rune && a.kind === "teleport" && a !== this && world.level(a.z)?.trait !== "away");
+    const runes = [...world.instancesOf(Rune)].filter((a) => a.kind === "teleport" && a !== this && world.level(a.z)?.trait !== "away");
     if (!runes.length) {
       user.toChat("<span class='warning'>There are no valid runes to teleport to!</span>");
       return this.failInvoke();
@@ -406,8 +406,8 @@ export class Rune extends Effect {
     if (this.densityTimer) clearTimeout(this.densityTimer);
     if (!on) return;
     // Nearby barrier runes go up with it
-    for (const a of world.atoms.values()) {
-      if (!(a instanceof Rune) || a === this || a.kind !== "wall" || a.z !== this.z || a.density || a.recharging) continue;
+    for (const a of [...world.instancesOf(Rune)]) {
+      if (a === this || a.kind !== "wall" || a.z !== this.z || a.density || a.recharging) continue;
       if (Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) <= 2) a.setBarrier(true);
     }
     this.densityTimer = setTimeout(() => this.loseDensity(), 300_000);

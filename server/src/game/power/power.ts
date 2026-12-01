@@ -682,8 +682,7 @@ class PowerSubsystem extends Subsystem {
       }
     }
     // Hook machines onto the net of the cable on their tile
-    for (const a of world.atoms.values()) {
-      if (!(a instanceof PowerMachine)) continue;
+    for (const a of world.instancesOf(PowerMachine)) {
       a.powernet = null;
       if (!a.anchored || !a.connectsToCable()) continue;
       const cable = a.getTurf()?.contents.find((c) => c instanceof Cable) as Cable | undefined;
@@ -707,11 +706,11 @@ class PowerSubsystem extends Subsystem {
     }
     const secs = this.wait / 10;
     // Generators first so their power is there next tick, then smes, then apcs
-    for (const a of world.atoms.values()) {
+    for (const a of [...world.instancesOf(PowerMachine)]) {
       if (a instanceof SolarPanel || a instanceof Pacman || (a as any).generatesPower) (a as any).powerTick(secs);
     }
-    for (const a of world.atoms.values()) if (a instanceof Smes) a.powerTick(secs);
-    for (const a of world.atoms.values()) if (a instanceof Apc) a.powerTick(secs);
+    for (const a of [...world.instancesOf(Smes)]) a.powerTick(secs);
+    for (const a of [...world.instancesOf(Apc)]) a.powerTick(secs);
   }
 }
 

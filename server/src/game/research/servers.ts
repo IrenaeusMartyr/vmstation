@@ -7,7 +7,7 @@ import { Machinery, NOPOWER, BROKEN, EMPED } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
 import { airOf, SSair } from "../atmos/air";
 import { partRating } from "../machinery/construction";
-import { station } from "./research";
+import { station, researchServers } from "./research";
 import { ACCESS } from "../access";
 import { openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -84,7 +84,7 @@ export class RndServerControl extends Computer implements UIHost {
     return true;
   }
   uiData() {
-    const servers = [...world.atoms.values()].filter((a): a is RndServer => a instanceof RndServer);
+    const servers = [...world.instancesOf(RndServer)];
     return {
       servers: servers.map((s) => ({ id: s.id, name: s.name, temp: Math.round(s.currentTemp), offline: !!(s.stat & (EMPED | NOPOWER)), disabled: s.disabled })),
       log: [...station.log].reverse(),
@@ -109,4 +109,10 @@ export class RndServerControl extends Computer implements UIHost {
 }
 
 registerType("/obj/machinery/rnd/server", RndServer);
+// Each working server counts for its share: a hot server room mines less (original server/mine temperature penalty)
+researchServers.output = () => {
+  let n = 0;
+  for (const s of world.instancesOf(RndServer)) if (!(s.stat & (NOPOWER | BROKEN))) n += (s as RndServer & { mine?(): number }).mine?.() ?? 1;
+  return n;
+};
 registerType("/obj/machinery/computer/rdservercontrol", RndServerControl);

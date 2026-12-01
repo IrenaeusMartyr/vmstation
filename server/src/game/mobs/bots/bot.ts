@@ -62,7 +62,7 @@ export class NavBeacon extends Machinery {
     return undefined;
   }
 }
-export const patrolBeacons = (z: number) => [...world.atoms.values()].filter((a): a is NavBeacon => a instanceof NavBeacon && a.z === z && !!a.codes.patrol);
+export const patrolBeacons = (z: number) => [...world.instancesOf(NavBeacon)].filter((a) => a.z === z && !!a.codes.patrol);
 
 /** Shared turn-by-turn stepping for everything that walks on purpose */
 export abstract class Bot extends SimpleAnimal implements UIHost {

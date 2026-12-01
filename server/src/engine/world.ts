@@ -47,6 +47,8 @@ export interface EmoteSystem {
   run(mob: Mob, act: string, intentional: boolean): void;
 }
 
+const EMPTY: ReadonlySet<never> = new Set();
+
 class World {
   levels: Level[] = [];
   atoms = new Map<number, Atom>();
@@ -108,9 +110,22 @@ class World {
   // ---- atoms ----
   register(a: Atom) {
     this.atoms.set(a.id, a);
+    // Index it under its class and every class above it, so finding all the consoles of a kind doesn't mean
+    // walking every atom in the world (there are hundreds of thousands)
+    for (let c = a.constructor; c && c !== Object; c = Object.getPrototypeOf(c)) {
+      let set = this.byClass.get(c);
+      if (!set) this.byClass.set(c, (set = new Set()));
+      set.add(a);
+    }
   }
   forget(a: Atom) {
     this.atoms.delete(a.id);
+    for (let c = a.constructor; c && c !== Object; c = Object.getPrototypeOf(c)) this.byClass.get(c)?.delete(a);
+  }
+  private byClass = new Map<unknown, Set<Atom>>();
+  /** Every live atom of this class or a subclass of it. Don't add or remove atoms while walking it */
+  instancesOf<T extends Atom>(cls: abstract new (...args: never[]) => T): ReadonlySet<T> {
+    return (this.byClass.get(cls) as Set<T> | undefined) ?? EMPTY;
   }
   get<T extends Atom = Atom>(id: number): T | undefined {
     return this.atoms.get(id) as T | undefined;

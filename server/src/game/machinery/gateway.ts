@@ -41,7 +41,7 @@ abstract class GatewayCenter extends GatewayFrame {
 export class StationGateway extends GatewayCenter {
   override type = "/obj/machinery/gateway/centerstation";
   other() {
-    return ([...world.atoms.values()].find((a) => a instanceof AwayGateway) as AwayGateway | undefined) ?? null;
+    return ([...world.instancesOf(AwayGateway)][0] as AwayGateway | undefined) ?? null;
   }
   override attackHand(user: Mob) {
     if (this.stat & (NOPOWER | BROKEN)) return false;
@@ -67,7 +67,7 @@ export class StationGateway extends GatewayCenter {
 export class AwayGateway extends GatewayCenter {
   override type = "/obj/machinery/gateway/centeraway";
   other() {
-    return ([...world.atoms.values()].find((a) => a instanceof StationGateway) as StationGateway | undefined) ?? null;
+    return ([...world.instancesOf(StationGateway)][0] as StationGateway | undefined) ?? null;
   }
   override attackHand(user: Mob) {
     this.setOn(!this.active);

@@ -157,8 +157,8 @@ export class ApcControlConsole extends Computer {
       html += `<b>Name:</b> ${link("name_filter", f.name ? e(f.name) : "None set", {}, " data-prompt='What name are you looking for?'")}<br>`;
       html += `<b>Charge:</b> ${link("above_filter", `&gt;${f.above ?? "NaN"}%`, {}, " data-prompt='Enter a percentage from 1-100 to sort by (greater than).'")} and ${link("below_filter", `&lt;${f.below ?? "NaN"}%`, {}, " data-prompt='Enter a percentage from 1-100 to sort by (lesser than).'")}<br>`;
       html += `<b>Accessible:</b> ${link("access_filter", f.responsive ? "Non-Responsive Only" : "All")}<br><br>`;
-      for (const a of world.atoms.values()) {
-        if (!(a instanceof Apc) || !this.checkApc(a)) continue;
+      for (const a of [...world.instancesOf(Apc)]) {
+        if (!this.checkApc(a)) continue;
         const area = a.getTurf()?.area;
         const pct = a.hasCell ? a.cellCharge / a.cellMax : 0;
         if (f.name && !a.name.toLowerCase().includes(f.name.toLowerCase()) && !area?.name.toLowerCase().includes(f.name.toLowerCase())) continue;
@@ -425,8 +425,7 @@ export class MechaConsole extends Computer {
   }
   uiData() {
     let html = "<h3>Tracking beacons data</h3>";
-    for (const a of world.atoms.values()) {
-      if (!(a instanceof MechaTracker)) continue;
+    for (const a of [...world.instancesOf(MechaTracker)]) {
       const info = a.info();
       if (!info) continue;
       html += `<hr>${info}<br/><br>${link("send_message", "Send Message", { id: a.id }, " data-prompt='Input message'")} | ${a.recharging ? "Recharging EMP Pulse...<br>" : link("shock", "<span style='color:#f00'>EMP Pulse</span>", { id: a.id })}`;
@@ -536,7 +535,7 @@ class ConsoleSubsystem extends Subsystem {
   override wait = 20;
   override priority = 20;
   override fire() {
-    for (const a of world.atoms.values()) if (a instanceof ApcControlConsole || a instanceof AiFixer || a instanceof BankMachine) a.tick();
+    for (const cls of [ApcControlConsole, AiFixer, BankMachine]) for (const a of [...world.instancesOf<ApcControlConsole | AiFixer | BankMachine>(cls)]) a.tick();
   }
 }
 Master.add(new ConsoleSubsystem());

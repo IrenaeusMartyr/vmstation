@@ -48,7 +48,7 @@ export class OreSilo extends Machinery implements UIHost {
   /** Map-loaded lathes that came before the silo connect now */
   lateInitialize() {
     if (oreSiloDefault !== this) return;
-    for (const a of world.atoms.values()) if (a instanceof Lathe) this.connect(a);
+    for (const a of [...world.instancesOf(Lathe)]) this.connect(a);
   }
   connect(l: Lathe) {
     if (l.z !== world.stationZ || l.buildType === AUTOLATHE || this.linked.has(l)) return;

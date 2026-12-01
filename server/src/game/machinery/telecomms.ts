@@ -48,7 +48,7 @@ export class Telecomms extends Machinery {
     this.updateIcon();
   }
   lateInitialize() {
-    for (const a of world.atoms.values()) if (a instanceof Telecomms) this.addLink(a);
+    for (const a of [...world.instancesOf(Telecomms)]) this.addLink(a);
   }
   addLink(t: Telecomms) {
     if (t === this) return;
@@ -156,7 +156,7 @@ export interface Transmission {
 
 /** Does this station have a telecomms network at all? (no tcomms = radios just work, like the minimaps) */
 export function hasTelecomms(): boolean {
-  for (const a of world.atoms.values()) if (a instanceof Telecomms && a.z === world.stationZ) return true;
+  for (const a of [...world.instancesOf(Telecomms)]) if (a.z === world.stationZ) return true;
   return false;
 }
 
@@ -195,8 +195,8 @@ export function transmit(sourceZ: number, freq: number, entry: Omit<LogEntry, "f
       out.levels.add(b.z);
     }
   };
-  for (const a of world.atoms.values()) {
-    if (!(a instanceof Receiver) || !a.on || !a.listens(freq)) continue;
+  for (const a of [...world.instancesOf(Receiver)]) {
+    if (!a.on || !a.listens(freq)) continue;
     // Can this receiver hear the source z? Its own z, or any receiving relay its hub knows about
     const hubs = a.linked(Hub, freq);
     const hears = a.z === sourceZ || hubs.some((h) => h.linked(Relay).some((r) => r.receiving && r.z === sourceZ));
@@ -237,7 +237,7 @@ export class TelecommsMonitor extends Computer implements UIHost {
     return true;
   }
   uiData() {
-    const machines = [...world.atoms.values()].filter((a): a is Telecomms => a instanceof Telecomms && a.network === this.network && a.z === this.z);
+    const machines = [...world.instancesOf(Telecomms)].filter((a) => a.network === this.network && a.z === this.z);
     return { network: this.network, machines: machines.map((m) => ({ id: m.id, name: m.name, on: m.on, kind: m.type.split("/")[3], freqs: m.freqListening.length > 20 ? "all common" : m.freqListening.map((f) => (f / 10).toFixed(1)).join(", ") || "all", links: [...m.links].map((l) => l.name), traffic: m.traffic })) };
   }
   uiAct(_u: Mob, action: string, params: Record<string, unknown>) {
@@ -259,7 +259,7 @@ export class ServerLogBrowser extends Computer implements UIHost {
     return true;
   }
   uiData() {
-    const servers = [...world.atoms.values()].filter((a): a is Server => a instanceof Server && a.z === this.z);
+    const servers = [...world.instancesOf(Server)].filter((a) => a.z === this.z);
     const s = servers.find((x) => x.id === this.selected) ?? null;
     return { servers: servers.map((x) => ({ id: x.id, name: x.name, on: x.on, traffic: x.totalTraffic })), selected: s ? { name: s.name, logs: s.logEntries.slice(-60).reverse() } : null };
   }

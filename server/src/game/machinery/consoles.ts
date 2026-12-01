@@ -323,7 +323,7 @@ export class CameraConsole extends Computer implements UIHost {
   uiSize: [number, number] = [360, 520];
   viewers = new Map<Mob, Atom>();
   uiData() {
-    const cams = [...world.atoms.values()].filter((a) => a instanceof Camera && a.status && a.cTag && a.network.some((n) => this.network.includes(n))) as Camera[];
+    const cams = [...world.instancesOf(Camera)].filter((a) => a.status && a.cTag && a.network.some((n) => this.network.includes(n))) as Camera[];
     return { cameras: cams.map((c) => ({ id: c.id, name: c.cTag })).sort((a, b) => String(a.name).localeCompare(String(b.name))) };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {

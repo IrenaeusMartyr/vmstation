@@ -157,18 +157,15 @@ export function available(n: Node) {
 }
 
 /** points tick in from the r&d servers, like the original (more servers = more points) */
+/** How many servers' worth of research the station makes. research/servers.ts fills this in */
+export const researchServers = { output: () => 0 };
+
 class ResearchSubsystem extends Subsystem {
   override name = "research";
   override wait = 10;
   override priority = 92;
   override fire() {
-    let servers = 0;
-    // Each working server counts for its share: a hot server room mines less (original server/mine temperature penalty)
-    for (const a of world.atoms.values()) {
-      if (!a.isType("/obj/machinery/rnd/server") || (a as Machinery).stat & (NOPOWER | BROKEN)) continue;
-      const f = (a as Machinery & { mine?(): number }).mine?.();
-      servers += f ?? 1;
-    }
+    const servers = researchServers.output();
     station.points += 52.3 * Math.max(servers, 0.25) / 10; // ~52 points a second per server, the original general research rate
   }
 }

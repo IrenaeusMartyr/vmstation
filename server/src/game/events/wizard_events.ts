@@ -267,8 +267,8 @@ export class Imposter extends Apprentice {
 registerEvent({ id: "wiz_rpgloot", name: "RPG Loot", path: "/datum/round_event_control/wizard/rpgloot", fallbackWeight: 3, maxOccurrences: 1, wizard: true, run: () => {
   // It's time to minmax your gear
   let scrollChance = 0;
-  for (const a of [...world.atoms.values()]) {
-    if (!(a instanceof Item) || a.destroyed) continue;
+  for (const a of [...world.instancesOf(Item)]) {
+    if (a.destroyed) continue;
     applyFantasy(a);
     if (!a.isType("/obj/item/storage")) continue;
     const box = a as Item & { storageSlots?: number; storageInsert?(i: Item, u: null, silent: boolean): boolean };

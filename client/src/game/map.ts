@@ -64,6 +64,8 @@ export class MapScene extends Phaser.Scene {
   private light!: Phaser.GameObjects.RenderTexture;
   private lightBrush!: Phaser.GameObjects.Image;
   private lastLight = 0;
+  /** Something that can change the lighting happened since the last redraw */
+  private lightDirty = true; // ugly fix but it should work *IRENAEUS*
   private animated = new Set<SpriteInfo>();
   private dragFrom: { id: number; slot?: string; x: number; y: number } | null = null;
   /** shows/hides lighting (admins and ghosts toggle this) */
@@ -138,6 +140,7 @@ export class MapScene extends Phaser.Scene {
 
   // ---- the frame packet ----
   applyFrame(f: FramePacket) {
+    if (f.remove || f.add || f.update || f.move || f.visible || f.eye) this.lightDirty = true;
     if (f.remove) for (const id of f.remove) this.removeAtom(id);
     if (f.add) for (const a of f.add) this.addAtom(a);
     if (f.update) for (const u of f.update) this.updateAtom(u);
@@ -204,7 +207,8 @@ export class MapScene extends Phaser.Scene {
     this.indexAtom(v, true);
     const to = tileCenter(x, y);
     if (glide > 0 && Math.abs(from.x - to.x) <= TILE * 2 && Math.abs(from.y - to.y) <= TILE * 2) {
-      v.glide = { fx: from.x, fy: from.y, tx: to.x, ty: to.y, start: performance.now(), dur: glide };
+      // One network tick of slack, so the sprite is still gliding when the next step arrives instead of stopping
+      v.glide = { fx: from.x, fy: from.y, tx: to.x, ty: to.y, start: performance.now(), dur: glide <= 300 ? glide + 50 : glide };
     } else {
       v.glide = null;
       v.container.setPosition(to.x, to.y);
@@ -357,8 +361,9 @@ export class MapScene extends Phaser.Scene {
     // emissive overlays follow their atom
     for (const v of this.atoms.values()) for (const e of v.emissive) e.sprite.setPosition(v.container.x + (e.ov?.px ?? 0) - TILE / 2, v.container.y + TILE / 2 - (e.ov?.py ?? 0));
     this.followCamera();
-    if (time - this.lastLight > 100) {
+    if (this.lightDirty && time - this.lastLight > 100) {
       this.lastLight = time;
+      this.lightDirty = false;
       this.drawLighting();
     }
     this.hud.update(now);
@@ -420,19 +425,34 @@ export class MapScene extends Phaser.Scene {
         if (!lit) rt.fill(0x000000, darkness, (x - 1) * TILE - ox, -y * TILE - oy, TILE, TILE);
       }
     }
+    // Only the view and a margin as wide as the biggest light matter: lights further out can't reach it
+    const MARGIN = 9;
+    const minX = vis.x0 - MARGIN, maxX = vis.x0 + vis.w + MARGIN, maxY = vis.y0 + MARGIN, minY = vis.y0 - vis.h - MARGIN;
+    const near: AtomView[] = [];
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const ids = this.tiles.get(this.tileKey(x, y));
+        if (ids) for (const id of ids) {
+          const a = this.atoms.get(id);
+          if (a) near.push(a);
+        }
+      }
+    }
     // Which tiles block light (walls, closed doors, opaque windows)
     const opaque = new Set<string>();
-    for (const v of this.atoms.values()) if (v.snap.opaque) opaque.add(this.tileKey(v.snap.x, v.snap.y));
+    for (const v of near) if (v.snap.opaque) opaque.add(this.tileKey(v.snap.x, v.snap.y));
     const brush = this.lightBrush;
     const litTiles = new Set<string>();
     const touched = new Set<string>();
-    for (const v of this.atoms.values()) {
+    for (const v of near) {
       const l = v.snap.light;
       if (!l || l.range <= 0) continue;
       const size = (l.range * 2 + 1) * TILE * 1.1;
       brush.setDisplaySize(size, size);
       brush.setAlpha(Math.min(1, 0.55 + l.power * 0.45));
-      rt.erase(brush, v.container.x - ox, v.container.y - oy);
+      // Lighting is per tile, like BYOND's: the light sits on its tile, so it lines up with the shadows below
+      const c = tileCenter(v.snap.x, v.snap.y);
+      rt.erase(brush, c.x - ox, c.y - oy);
       // Shadows: every tile in range that the light can actually see. Walls themselves get lit, what's behind them doesn't
       const lx = v.snap.x;
       const ly = v.snap.y;

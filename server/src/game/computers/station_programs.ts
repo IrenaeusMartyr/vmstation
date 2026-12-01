@@ -45,7 +45,7 @@ export class PowerMonitorProgram extends Program {
     const t = this.computer?.physicalAtom().getTurf();
     const cable = t?.contents.find((c): c is Cable => c instanceof Cable);
     if (cable?.powernet) return cable.powernet;
-    const apc = [...world.atoms.values()].find((a): a is Apc => a instanceof Apc && a.area === t?.area);
+    const apc = [...world.instancesOf(Apc)].find((a) => a.area === t?.area);
     return apc?.terminal?.powernet ?? null;
   }
   override runProgram(user: Mob) {
@@ -66,7 +66,7 @@ export class PowerMonitorProgram extends Program {
     if (!net) return "<span class='bad'>No power network connected.</span>";
     const chan = (v: number) => ["Off", "Off (Auto)", "On", "On (Auto)"][v] ?? "?";
     let html = `<div class='statusDisplay'><b>Supply:</b> ${displayPower(net.viewavail)}<br><b>Demand:</b> ${displayPower(net.viewload)}</div><table><tr><th>Area</th><th>Cell</th><th>Load</th><th>Eqp</th><th>Lgt</th><th>Env</th></tr>`;
-    const apcs = [...world.atoms.values()].filter((a): a is Apc => a instanceof Apc && a.terminal?.powernet === net).sort((a, b) => (a.area?.name ?? "").localeCompare(b.area?.name ?? ""));
+    const apcs = [...world.instancesOf(Apc)].filter((a) => a.terminal?.powernet === net).sort((a, b) => (a.area?.name ?? "").localeCompare(b.area?.name ?? ""));
     for (const a of apcs) html += `<tr><td>${e(a.area?.name ?? "Unknown")}</td><td>${a.hasCell ? `${Math.round((a.cellCharge / Math.max(1, a.cellMax)) * 100)}%` : "N/C"}</td><td>${displayPower(a.lastused.total)}</td><td>${chan(a.equipment)}</td><td>${chan(a.lighting)}</td><td>${chan(a.environ)}</td></tr>`;
     return `${html}</table>`;
   }

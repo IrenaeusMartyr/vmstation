@@ -26,7 +26,7 @@ import { pick } from "../util";
 
 const sameId = (a: Machinery, b: Machinery) => a.mapId !== null && String(a.mapId) === String(b.mapId) && a.z === b.z;
 const machinesWithId = <T extends Machinery>(from: Machinery, cls: abstract new (...a: never[]) => T): T[] =>
-  [...world.atoms.values()].filter((a): a is T => a instanceof cls && sameId(from, a as unknown as Machinery));
+  [...world.instancesOf(cls)].filter((a) => sameId(from, a as unknown as Machinery));
 
 // ---- buttons: blast doors (shutters), airlocks, flashers ----
 export class Button extends Machinery {
@@ -68,7 +68,7 @@ export class Button extends Machinery {
     }
     if (this.isType("/obj/machinery/button/crematorium")) {
       this.cooldownUntil = Date.now() + 5000;
-      for (const a of world.atoms.values()) if (a instanceof BodyContainer && a.mapId !== null && String(a.mapId) === String(this.mapId) && a.z === this.z) a.cremate(user);
+      for (const a of [...world.instancesOf(BodyContainer)]) if (a.mapId !== null && String(a.mapId) === String(this.mapId) && a.z === this.z) a.cremate(user);
       return true;
     }
     if (this.normaldoorcontrol) {
@@ -87,7 +87,7 @@ export class Button extends Machinery {
   airlockControl(user: Mob) {
     if (Date.now() < this.cooldownUntil) return;
     this.cooldownUntil = Date.now() + 1000;
-    const doors = [...world.atoms.values()].filter((a): a is Airlock => a instanceof Airlock && a.idTag !== "" && a.idTag === String(this.mapId));
+    const doors = [...world.instancesOf(Airlock)].filter((a) => a.idTag !== "" && a.idTag === String(this.mapId));
     const f = this.specialfunctions;
     const needClosing = !!(f & 1) && doors.some((d) => !d.density);
     for (const d of doors) {
@@ -299,7 +299,7 @@ export class TurretControl extends Machinery implements UIHost {
       const want = this.controlArea;
       area = world.areas.get(want) ?? [...world.areas.values()].find((a) => a.name === want) ?? area;
     }
-    for (const a of world.atoms.values()) if (a instanceof Turret && a.getTurf()?.area === area) this.turrets.add(a);
+    for (const a of [...world.instancesOf(Turret)]) if (a.getTurf()?.area === area) this.turrets.add(a);
     this.updateTurrets();
   }
   override updateIconState() {

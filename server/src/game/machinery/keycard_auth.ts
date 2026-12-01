@@ -112,7 +112,7 @@ export class KeycardAuth extends Machinery implements UIHost {
 }
 
 function maintDoors() {
-  return [...world.atoms.values()].filter((a): a is Airlock => a instanceof Airlock && !!a.getTurf()?.area?.type.startsWith("/area/maintenance"));
+  return [...world.instancesOf(Airlock)].filter((a) => !!a.getTurf()?.area?.type.startsWith("/area/maintenance"));
 }
 export function makeMaintAllAccess() {
   for (const d of maintDoors()) {

@@ -361,7 +361,7 @@ export class TeleportAura extends BloodHand {
       user.toChat("<span class='warning'>You can only teleport adjacent cultists with this spell!</span>");
       return false;
     }
-    const runes = [...world.atoms.values()].filter((a): a is Rune => a instanceof Rune && a.kind === "teleport" && !a.destroyed && world.level(a.z)?.trait !== "away");
+    const runes = [...world.instancesOf(Rune)].filter((a) => a.kind === "teleport" && !a.destroyed && world.level(a.z)?.trait !== "away");
     if (!runes.length) {
       user.toChat("<span class='warning'>There are no valid runes to teleport to!</span>");
       return false;

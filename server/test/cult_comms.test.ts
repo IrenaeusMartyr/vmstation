@@ -88,9 +88,10 @@ test("cult communion and the master", async () => {
   c.forceMove(at(6));
   await comms.finalReckoning(a);
   const { Master } = await import("../src/controllers/master");
-  for (let i = 0; i < 400 && Math.max(Math.abs(c.x - a.x), Math.abs(c.y - a.y)) > 1; i++) {
+  // The phase-in takes a second of real time
+  for (let i = 0; i < 60 && Math.max(Math.abs(c.x - a.x), Math.abs(c.y - a.y)) > 1; i++) {
     Master.tick();
-    if (i % 20 === 0) await new Promise((r) => setTimeout(r, 5));
+    await new Promise((r) => setTimeout(r, 50));
   }
   assert.ok(Math.max(Math.abs(c.x - a.x), Math.abs(c.y - a.y)) <= 1 && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= 1, "the cult gathers");
   assert.ok(cultState.reckoningComplete && !a.actions.some((x: any) => x.id === "cult_reckoning"), "only once");

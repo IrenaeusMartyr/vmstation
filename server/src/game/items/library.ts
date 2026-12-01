@@ -100,8 +100,8 @@ export class BookManagement extends Computer implements UIHost {
   findScanner(range = 9): LibraryScanner | null {
     const t = this.getTurf();
     if (!t) return null;
-    for (const a of world.atoms.values()) {
-      if (a instanceof LibraryScanner && a.z === t.z && Math.max(Math.abs(a.x - t.x), Math.abs(a.y - t.y)) <= range) return a;
+    for (const a of [...world.instancesOf(LibraryScanner)]) {
+      if (a.z === t.z && Math.max(Math.abs(a.x - t.x), Math.abs(a.y - t.y)) <= range) return a;
     }
     return null;
   }

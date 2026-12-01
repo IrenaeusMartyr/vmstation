@@ -353,8 +353,8 @@ export class SyndicateDetonator extends Item {
     this.timer = world.time + 200;
     this.playSound("sound/machines/click.ogg", 20, true);
     user.toChat("<span class='notice'>You press the button on the detonator.</span>");
-    for (const a of [...world.atoms.values()]) {
-      if (a instanceof SyndicateBomb && a.active && a.payload) {
+    for (const a of [...world.instancesOf(SyndicateBomb)]) {
+      if (a.active && a.payload) {
         a.explodeNow = true;
         log(LogCategory.Attack, `${user.ckey} remotely detonated a ${a.name} at ${a.x},${a.y},${a.z}`);
       }

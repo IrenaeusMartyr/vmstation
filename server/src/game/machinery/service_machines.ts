@@ -126,7 +126,7 @@ export class TicketButton extends Button {
   machine(): TicketMachine | null {
     if (this.linked && !this.linked.destroyed) return this.linked;
     if (this.mapId === null) return null;
-    return ([...world.atoms.values()].find((a) => a instanceof TicketMachine && a.mapId !== null && String(a.mapId) === String(this.mapId)) as TicketMachine | undefined) ?? null;
+    return ([...world.instancesOf(TicketMachine)].find((a) => a.mapId !== null && String(a.mapId) === String(this.mapId)) as TicketMachine | undefined) ?? null;
   }
   override attackHand(user: Mob) {
     if (this.stat & BROKEN) return false;

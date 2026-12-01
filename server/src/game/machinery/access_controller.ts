@@ -12,7 +12,7 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 
 const link = (label: string, act: string) => `<a href='#' data-act='${act}'>${label}</a>`;
 const CLOSING = 1, OPENING = 2, CYCLE = 3, CYCLE_EXTERIOR = 4, CYCLE_INTERIOR = 5;
-const airlockTagged = (tag: string) => (tag ? ([...world.atoms.values()].find((a) => a instanceof Airlock && a.idTag === tag) as Airlock | undefined) ?? null : null);
+const airlockTagged = (tag: string) => (tag ? ([...world.instancesOf(Airlock)].find((a) => a.idTag === tag) as Airlock | undefined) ?? null : null);
 
 export class DoorButtons extends Machinery {
   override type = "/obj/machinery/doorButtons";
@@ -42,7 +42,7 @@ export class AccessButton extends DoorButtons {
   controller: AirlockController | null = null;
   busy = false;
   override findObjsByTag() {
-    this.controller = ([...world.atoms.values()].find((a) => a instanceof AirlockController && a.idSelf === this.idSelf) as AirlockController | undefined) ?? null;
+    this.controller = ([...world.instancesOf(AirlockController)].find((a) => a.idSelf === this.idSelf) as AirlockController | undefined) ?? null;
     this.door = airlockTagged(this.idDoor);
   }
   override attackHand(user: Mob) {

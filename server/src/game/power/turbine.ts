@@ -224,7 +224,7 @@ export class TurbineComputer extends Computer implements UIHost {
     this.addTimer(() => this.locateMachinery(), 2);
   }
   locateMachinery() {
-    const all = [...world.atoms.values()].filter((a): a is Compressor => a instanceof Compressor);
+    const all = [...world.instancesOf(Compressor)];
     if (this.mapId) this.compressor = all.find((c) => String(c.compId) === String(this.mapId)) ?? null;
     else this.compressor = all.find((c) => c.z === this.z && Math.max(Math.abs(c.x - this.x), Math.abs(c.y - this.y)) <= 5) ?? null;
   }

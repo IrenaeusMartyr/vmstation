@@ -47,15 +47,15 @@ export interface CommMessage {
 /** Send a message to every communications console */
 export function addCommMessage(title: string, content: string, possibleAnswers: string[] = [], answerCallback?: (answer: number) => void): CommMessage {
   const m: CommMessage = { title, content, possibleAnswers, answered: 0, answerCallback };
-  for (const a of world.atoms.values()) if (a instanceof CommsConsole) a.messages.push(m);
+  for (const a of [...world.instancesOf(CommsConsole)]) a.messages.push(m);
   return m;
 }
 
 /** print_command_report: a paper at every working station console, and a message in its list */
 export function printCommandReport(text: string, title = "Central Command Update", announce = true) {
   if (announce) priorityAnnounce("A report has been downloaded and printed out at all communications consoles.", "Incoming Classified Message", "sound/ai/commandreport");
-  for (const a of world.atoms.values()) {
-    if (!(a instanceof CommsConsole) || a.stat & (BROKEN | NOPOWER) || world.level(a.z)?.trait !== "station") continue;
+  for (const a of [...world.instancesOf(CommsConsole)]) {
+    if (a.stat & (BROKEN | NOPOWER) || world.level(a.z)?.trait !== "station") continue;
     const paper = world.spawn<Item & { info: string }>("/obj/item/paper", a.getTurf()!);
     paper.name = `paper- '${title}'`;
     paper.info = text;

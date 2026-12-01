@@ -84,7 +84,7 @@ export class XenobioConsole extends Computer {
   findRecycler() {
     if (this.connectedRecycler && !this.connectedRecycler.destroyed) return this.connectedRecycler;
     const a = this.getTurf()?.area;
-    for (const x of world.atoms.values()) if (x instanceof MonkeyRecycler && x.getTurf()?.area === a) return (this.connectedRecycler = x);
+    for (const x of [...world.instancesOf(MonkeyRecycler)]) if (x.getTurf()?.area === a) return (this.connectedRecycler = x);
     return null;
   }
 

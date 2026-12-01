@@ -13,8 +13,8 @@ import { AirAlarm } from "../atmos/machines";
 /** areas on our z with an apc that's dead or nearly flat: the original "Power" alarm */
 export function powerAlarms(z: number): Area[] {
   const out = new Set<Area>();
-  for (const a of world.atoms.values()) {
-    if (!(a instanceof Apc) || a.z !== z || !a.area) continue;
+  for (const a of [...world.instancesOf(Apc)]) {
+    if (a.z !== z || !a.area) continue;
     const pct = a.hasCell ? (a.cellCharge / Math.max(1, a.cellMax)) * 100 : 0;
     if (!a.operating || pct < 10) out.add(a.area);
   }
@@ -81,8 +81,8 @@ export class AtmosAlertConsole extends AlertConsole {
   }
   compute() {
     const major = new Set<string>(), minor = new Set<string>();
-    for (const a of world.atoms.values()) {
-      if (!(a instanceof AirAlarm) || a.z !== this.z) continue;
+    for (const a of [...world.instancesOf(AirAlarm)]) {
+      if (a.z !== this.z) continue;
       const name = a.getTurf()?.area?.name;
       if (!name) continue;
       if (a.dangerLevel >= 2) major.add(name);
@@ -104,7 +104,7 @@ export class PowerMonitor extends Computer implements UIHost {
     const here = this.getTurf()?.contents.find((c): c is Cable => c instanceof Cable);
     if (here?.powernet) return here.powernet;
     const area = this.getTurf()?.area;
-    const apc = [...world.atoms.values()].find((a): a is Apc => a instanceof Apc && a.area === area);
+    const apc = [...world.instancesOf(Apc)].find((a) => a.area === area);
     return apc?.terminal?.powernet ?? null;
   }
   override attackHand(user: Mob) {
@@ -115,7 +115,7 @@ export class PowerMonitor extends Computer implements UIHost {
   uiData() {
     const net = this.net();
     if (!net) return { connected: false };
-    const apcs = [...world.atoms.values()].filter((a): a is Apc => a instanceof Apc && a.terminal?.powernet === net);
+    const apcs = [...world.instancesOf(Apc)].filter((a) => a.terminal?.powernet === net);
     const chan = (v: number) => ["Off", "Off (Auto)", "On", "On (Auto)"][v] ?? "?";
     return {
       connected: true,

@@ -141,8 +141,8 @@ export class LaborClaimConsole extends MineralMachine implements UIHost {
   aloneInArea(user: Mob) {
     const area = this.getTurf()?.area;
     if (!area) return true;
-    for (const a of world.atoms.values()) {
-      if (!(a instanceof Living) || a === user || a.stat === Stat.Dead || !a.client) continue;
+    for (const a of [...world.instancesOf(Living)]) {
+      if (a === user || a.stat === Stat.Dead || !a.client) continue;
       if (a.getTurf()?.area === area) return false;
     }
     return true;

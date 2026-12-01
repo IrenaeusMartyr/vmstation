@@ -125,8 +125,8 @@ export class AirlockSensor extends Machinery {
   }
 }
 
-function findTagged<T>(cls: abstract new (...a: never[]) => T, pred: (t: T) => boolean): T | null {
-  for (const a of world.atoms.values()) if (a instanceof cls && pred(a as T)) return a as T;
+function findTagged<T extends import("../../engine/atom").Atom>(cls: abstract new (...a: never[]) => T, pred: (t: T) => boolean): T | null {
+  for (const a of world.instancesOf(cls)) if (pred(a)) return a;
   return null;
 }
 

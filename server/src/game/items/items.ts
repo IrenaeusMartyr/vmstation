@@ -164,7 +164,7 @@ export class Pda extends Item implements UIHost {
     return user.holds(this) || user.adjacent(this);
   }
   uiData(user: Mob) {
-    const pdas = [...world.atoms.values()].filter((a) => a instanceof Pda && (a as Pda).owner && !(a as Pda).hidden && a !== this) as Pda[];
+    const pdas = [...world.instancesOf(Pda)].filter((a) => (a as Pda).owner && !(a as Pda).hidden && a !== this) as Pda[];
     return {
       owner: this.owner,
       job: this.ownjob,

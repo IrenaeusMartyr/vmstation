@@ -82,7 +82,7 @@ const EVENTS: RoundEvent[] = [
   } },
   { id: "grid_check", name: "Grid Check", path: "/datum/round_event_control/grid_check", fallbackWeight: 10, run: () => {
     priorityAnnounce("Abnormal activity detected in the station's powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.", "Critical Power Failure", "sound/ai/poweroff");
-    const apcs = [...world.atoms.values()].filter((a) => a instanceof Apc) as Apc[];
+    const apcs = [...world.instancesOf(Apc)] as Apc[];
     for (const a of apcs) {
       a.operating = false;
       a.applyChannels();
@@ -112,7 +112,7 @@ const EVENTS: RoundEvent[] = [
     if (prob(50)) minorAnnounce("Ion storm detected near the station. Please check all AI-controlled equipment for errors.", "Anomaly Alert");
   } },
   { id: "brand_intelligence", name: "Brand Intelligence", path: "/datum/round_event_control/brand_intelligence", fallbackWeight: 5, minPlayers: 15, run: () => {
-    const vendors = [...world.atoms.values()].filter((a) => a instanceof Vending) as Vending[];
+    const vendors = [...world.instancesOf(Vending)] as Vending[];
     priorityAnnounce("Rampant brand intelligence has been detected aboard the station. Please stand by.", "Machine Learning Alert", null);
     for (const v of shuffle(vendors).slice(0, 6)) v.say(pick(["Shopping never felt so good!", "Get your stuff today!", "You know you want it!", "Buy, buy, buy!", "Our products are the best!"]));
   } },

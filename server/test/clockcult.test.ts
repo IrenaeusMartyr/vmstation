@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
+// The test ticks the server fast; a short lobby would set up a new round (and reset the cult) halfway through
+process.env.VMSTATION_LOBBY_SECONDS = "100000";
 
 test("clockwork cult", async () => {
   const { bootGame } = await import("../src/game/index");
@@ -122,7 +124,8 @@ test("clockwork cult", async () => {
   await tick(3);
   assert.ok(cuffs.destroyed, "the manacles came apart");
 
-  // Abscond: home to Reebe
+  // Abscond: home to Reebe, once the slab has finished with the manacles
+  for (let i = 0; i < 60 && slab.busy; i++) await new Promise((r) => setTimeout(r, 50));
   hold();
   assert.ok(await slab.recite("abscond", s));
   assert.equal(s.z, cc.clockState.reebeZ, "back on Reebe");

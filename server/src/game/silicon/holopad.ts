@@ -121,7 +121,7 @@ export class Holopad extends Machinery implements UIHost {
     return true;
   }
   uiData(user: Mob) {
-    const others = [...world.atoms.values()].filter((a): a is Holopad => a instanceof Holopad && a !== this && !(a.stat & (NOPOWER | BROKEN)));
+    const others = [...world.instancesOf(Holopad)].filter((a) => a !== this && !(a.stat & (NOPOWER | BROKEN)));
     return {
       onPad: user.loc === this.loc,
       calling: this.outgoing ? { to: this.outgoing.to ? areaName(this.outgoing.to) : null } : null,
@@ -140,7 +140,7 @@ export class Holopad extends Machinery implements UIHost {
         if (user.loc !== this.loc) return user.toChat("<span class='warning'>You need to stand on the holopad to make a call.</span>"), false;
         if (this.outgoing || callOf(user)) return false;
         const area = String(params.area);
-        const pads = [...world.atoms.values()].filter((a): a is Holopad => a instanceof Holopad && a !== this && areaName(a) === area);
+        const pads = [...world.instancesOf(Holopad)].filter((a) => a !== this && areaName(a) === area);
         this.dial(user, pads);
         return true;
       }
@@ -189,7 +189,7 @@ export class Holopad extends Machinery implements UIHost {
     // Everyone else that got dialed stops ringing
     c.to = this;
     c.dialed = [this];
-    for (const p of world.atoms.values()) if (p instanceof Holopad) p.updateIcon();
+    for (const p of [...world.instancesOf(Holopad)]) p.updateIcon();
     const t = this.getTurf();
     if (!t) return endCall(c, false);
     const holo = world.spawn<Hologram>("/obj/effect/overlay/holo_pad_hologram", t);
@@ -256,13 +256,13 @@ export class Holopad extends Machinery implements UIHost {
       return undefined;
     }
     // Walked off the edge: hop to another pad if there's a free one nearby
-    const next = [...world.atoms.values()].find((a): a is Holopad => a instanceof Holopad && a !== this && !a.hologram && !(a.stat & (NOPOWER | BROKEN)) && a.inRange(eye));
+    const next = [...world.instancesOf(Holopad)].find((a) => a !== this && !a.hologram && !(a.stat & (NOPOWER | BROKEN)) && a.inRange(eye));
     this.clear();
     if (next) next.project(ai);
     return undefined;
   }
 }
-const activePads = () => [...world.atoms.values()].filter((a): a is Holopad => a instanceof Holopad && !!a.hologram);
+const activePads = () => [...world.instancesOf(Holopad)].filter((a) => !!a.hologram);
 
 // People talking near an active pad: the AI hears it. The AI talking: comes out of the hologram too
 world.events.on("hear", (speaker: Atom, text: string, language: string, mode: "say" | "whisper") => {

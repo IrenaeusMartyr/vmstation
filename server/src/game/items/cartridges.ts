@@ -146,7 +146,7 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
         { buttons: [["default", "NT Logo"], ["redalert", "Red Alert"], ["lockdown", "Lockdown"], ["biohazard", "Biohazard"]].map(([pic, label]) => ({ label, act: "setstatus", params: { mode: "alert", pic } })) },
       ] };
     case "power": {
-      const mons = [...world.atoms.values()].filter((a): a is PowerMonitor => a instanceof PowerMonitor && !a.stat && a.z === p.z);
+      const mons = [...world.instancesOf(PowerMonitor)].filter((a) => !a.stat && a.z === p.z);
       const m = s !== null ? mons.find((x) => x.id === s) : null;
       if (!m) return { title: "Power Monitors - Please select one", rows: mons.length ? mons.map((x) => ({ buttons: [{ label: `${x.getTurf()?.area?.name ?? x.name}`, act: "cartsel", params: { id: x.id } }] })) : [{ text: "No connection" }] };
       const d = m.uiData() as { connected: boolean; supply?: number; demand?: number; apcs?: { name: string; charge: number | null; load: number; equip: string; light: string; environ: string }[] };
@@ -173,7 +173,7 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
       ] };
     case "bots": {
       if (!c) return null;
-      const bots = [...world.atoms.values()].filter((a): a is Bot => a instanceof Bot && !a.destroyed && a.z === p.z && (botFlag(a) & c.botAccessFlags) !== 0);
+      const bots = [...world.instancesOf(Bot)].filter((a) => !a.destroyed && a.z === p.z && (botFlag(a) & c.botAccessFlags) !== 0);
       const b = s !== null ? bots.find((x) => x.id === s) : null;
       if (!b) return { title: "Bots Interlink", rows: bots.length ? bots.map((x) => ({ text: `${e(x.name)} - <i>${where(x)}</i>`, buttons: [{ label: "Select", act: "cartsel", params: { id: x.id } }] })) : [{ text: "No bots found." }] };
       const rows: Row[] = [{ text: `<b>${e(b.name)}</b><br>Location: ${where(b)}<br>Status: ${b.on ? "On" : "Off"}` }];
@@ -218,7 +218,7 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
     }
     case "virus": {
       if (!c?.virus) return null;
-      const pdas = [...world.atoms.values()].filter((a): a is Pda => a instanceof Pda && !!a.owner && !a.hidden && a !== p);
+      const pdas = [...world.instancesOf(Pda)].filter((a) => !!a.owner && !a.hidden && a !== p);
       return { title: `${c.charges} viral files left.`, rows: pdas.map((t) => ({ text: e(`${t.owner} (${t.ownjob})`), buttons: [{ label: "*Send Virus*", act: "virussend", params: { ref: t.id } }] })) };
     }
   }
@@ -274,7 +274,7 @@ world.events.on("pdaAct", (p: Pda, user: Mob, action: string, params: Record<str
       }
       if (id === "door") {
         if (!c) return done(false);
-        for (const a of world.atoms.values()) if (a instanceof PodDoor && a.mapId !== null && String(a.mapId) === c.remoteDoorId) void (a.density ? a.open() : a.close());
+        for (const a of [...world.instancesOf(PodDoor)]) if (a.mapId !== null && String(a.mapId) === c.remoteDoorId) void (a.density ? a.open() : a.close());
         log(LogCategory.Game, `${user.ckey} toggled remote doors ${c.remoteDoorId} with a pda`);
         return done(false);
       }

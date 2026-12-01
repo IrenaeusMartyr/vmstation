@@ -101,7 +101,7 @@ function generateKey() {
     + pick(["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
 }
 
-const servers = () => [...world.atoms.values()].filter((a): a is MessageServer => a instanceof MessageServer && !a.destroyed);
+const servers = () => [...world.instancesOf(MessageServer)].filter((a) => !a.destroyed);
 const working = (s: MessageServer) => s.on && !s.isCalibrating();
 
 export interface MessageRoute {
@@ -132,8 +132,8 @@ export function routeMessage(source: Atom): MessageRoute {
       reachBroadcaster(ms);
     } else reachBroadcaster(bus);
   };
-  for (const a of world.atoms.values()) {
-    if (!(a instanceof Receiver) || !a.on || !a.listens(FREQ_COMMON)) continue;
+  for (const a of [...world.instancesOf(Receiver)]) {
+    if (!a.on || !a.listens(FREQ_COMMON)) continue;
     const hubs = a.linked(Hub, FREQ_COMMON);
     const hears = a.z === z || hubs.some((h) => h.linked(Telecomms).some((r) => r.type.includes("/relay") && r.z === z));
     if (!hears) continue;
@@ -162,8 +162,8 @@ RequestsConsole.messageRoute = (from, entry) => {
 recordHooks.notify = (source, name, job, owner, text) => {
   const r = routeMessage(source);
   if (hasTelecomms() && !r.server) return;
-  for (const a of world.atoms.values()) {
-    if (!(a instanceof Pda) || a.owner !== owner) continue;
+  for (const a of [...world.instancesOf(Pda)]) {
+    if (a.owner !== owner) continue;
     r.server?.logPda(`${a.owner} (${a.ownjob})`, `${name} (${job})`, text);
     a.receiveMessage(name, job, text);
     log(LogCategory.Pda, `(PDA: ${job}) sent "${text}" to ${a.owner}`);
@@ -306,7 +306,7 @@ export class MessageMonitor extends Computer implements UIHost {
       case SCREEN_PICK_PDA: {
         // The original asked with an input() list of every visible PDA
         dat += `<center>${link("Back", "msg")}</center><hr>Select a PDA from the list.<br>`;
-        const pdas = [...world.atoms.values()].filter((a): a is Pda => a instanceof Pda && !!a.owner && !a.hidden).sort((a, b) => (a.owner ?? "").localeCompare(b.owner ?? ""));
+        const pdas = [...world.instancesOf(Pda)].filter((a) => !!a.owner && !a.hidden).sort((a, b) => (a.owner ?? "").localeCompare(b.owner ?? ""));
         for (const p of pdas) dat += `${link(e(p.name), "pick_pda", { id: p.id })}<br>`;
         break;
       }

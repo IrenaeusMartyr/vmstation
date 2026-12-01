@@ -73,7 +73,7 @@ export class LaunchpadConsole extends Computer implements UIHost {
   uiSize: [number, number] = [400, 420];
   selected: Launchpad | null = null;
   pads() {
-    return [...world.atoms.values()].filter((a): a is Launchpad => a instanceof Launchpad && a.z === this.z && !(a instanceof BriefcasePad) && Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) <= 20);
+    return [...world.instancesOf(Launchpad)].filter((a) => a.z === this.z && !(a instanceof BriefcasePad) && Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) <= 20);
   }
   uiTitle() {
     return "Launchpad Control";

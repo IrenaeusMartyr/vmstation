@@ -32,7 +32,7 @@ export class AnnouncementSystem extends Machinery {
 }
 
 world.events.on("announceArrival", (h: Human, rank: string, isHead: boolean) => {
-  const aas = [...world.atoms.values()].find((a): a is AnnouncementSystem => a instanceof AnnouncementSystem && !a.destroyed && a.z === world.stationZ);
+  const aas = [...world.instancesOf(AnnouncementSystem)].find((a) => !a.destroyed && a.z === world.stationZ);
   if (!aas) return;
   aas.announce("ARRIVAL", h.realName, rank);
   if (isHead) aas.announce("NEWHEAD", h.realName, rank, [rank === "Captain" ? "Command" : departmentOf(rank)]);

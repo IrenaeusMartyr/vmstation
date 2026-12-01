@@ -22,7 +22,7 @@ import { Stat } from "../../../engine/mob";
 enum Buzz { Sigh, Annoyed, Delight }
 type MuleMode = "Ready" | "Delivering" | "Returning home" | "Blocked" | "Computing navigation" | "Waiting for nav" | "No route";
 
-export const deliveryBeacons = () => [...world.atoms.values()].filter((a): a is NavBeacon => a instanceof NavBeacon && !!a.codes.delivery && !!a.location);
+export const deliveryBeacons = () => [...world.instancesOf(NavBeacon)].filter((a) => !!a.codes.delivery && !!a.location);
 let muleCount = 0;
 
 export class Mulebot extends Bot {

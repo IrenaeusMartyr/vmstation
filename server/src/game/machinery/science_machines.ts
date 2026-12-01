@@ -143,14 +143,13 @@ export class ResearchDopplerArray extends DopplerArray {
 }
 
 world.events.on("explosionSensed", (epicenter: Turf, dev: number, heavy: number, light: number, took: number, oDev: number, oHeavy: number, oLight: number) => {
-  for (const a of world.atoms.values()) {
-    if (a instanceof DopplerArray) a.senseExplosion(epicenter, dev, heavy, light, took, oDev, oHeavy, oLight);
-    // The research director's hardsuit helmet has an integrated array with no facing and a short range
-    else if (a instanceof HardsuitHelmet && a.isType("/obj/item/clothing/head/helmet/space/hardsuit/rd")) {
-      const t = a.getTurf();
-      if (!t || t.z !== epicenter.z || Math.max(Math.abs(t.x - epicenter.x), Math.abs(t.y - epicenter.y)) > 21) continue;
-      a.displayVisorMessage(`Explosion detected! Epicenter: ${dev}, Outer: ${heavy}, Shock: ${light}`);
-    }
+  for (const a of [...world.instancesOf(DopplerArray)]) a.senseExplosion(epicenter, dev, heavy, light, took, oDev, oHeavy, oLight);
+  // The research director's hardsuit helmet has an integrated array with no facing and a short range
+  for (const a of world.instancesOf(HardsuitHelmet)) {
+    if (!a.isType("/obj/item/clothing/head/helmet/space/hardsuit/rd")) continue;
+    const t = a.getTurf();
+    if (!t || t.z !== epicenter.z || Math.max(Math.abs(t.x - epicenter.x), Math.abs(t.y - epicenter.y)) > 21) continue;
+    a.displayVisorMessage(`Explosion detected! Epicenter: ${dev}, Outer: ${heavy}, Shock: ${light}`);
   }
 });
 

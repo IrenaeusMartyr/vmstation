@@ -292,7 +292,7 @@ export class GPS extends Item {
   gpstag = "COM0";
   override attackSelf(user: Mob) {
     const me = this.getTurf();
-    const lines = [...world.atoms.values()].filter((a): a is GPS => a instanceof GPS && a !== this).map((g) => {
+    const lines = [...world.instancesOf(GPS)].filter((a) => a !== this).map((g) => {
       const t = g.getTurf();
       return t ? `${escapeHtml(g.gpstag)}: ${t.area.name} (${t.x}, ${t.y}, ${t.z})` : "";
     }).filter(Boolean);

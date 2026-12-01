@@ -64,7 +64,7 @@ export class ConveyorSwitch extends Machinery {
     } else this.position = 0;
     beltState.set(`${this.z}:${this.mapId ?? ""}`, this.position);
     this.iconState = this.position === 0 ? "switch-off" : this.position > 0 ? "switch-fwd" : "switch-rev";
-    for (const c of world.atoms.values()) if (c instanceof Conveyor && c.key() === `${this.z}:${this.mapId ?? ""}`) c.updateIcon();
+    for (const c of [...world.instancesOf(Conveyor)]) if (c.key() === `${this.z}:${this.mapId ?? ""}`) c.updateIcon();
     return true;
   }
 }

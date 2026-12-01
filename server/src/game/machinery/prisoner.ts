@@ -33,8 +33,8 @@ export class PrisonerConsole extends Computer implements UIHost {
     return super.attackBy(item, user);
   }
   uiData() {
-    const chem = [...world.atoms.values()].filter((a): a is ChemImplant => a instanceof ChemImplant && !!a.imp && !a.imp.destroyed);
-    const track = [...world.atoms.values()].filter((a): a is TrackingImplant => a instanceof TrackingImplant && !!a.imp && !a.imp.destroyed);
+    const chem = [...world.instancesOf(ChemImplant)].filter((a) => !!a.imp && !a.imp.destroyed);
+    const track = [...world.instancesOf(TrackingImplant)].filter((a) => !!a.imp && !a.imp.destroyed);
     return {
       authenticated: this.authenticated,
       chem: chem.map((c) => ({ id: c.id, host: c.imp!.realName, units: Math.round(c.chems.total) })),

@@ -126,7 +126,7 @@ export class MalfAI extends AntagDatum {
     }
     this.spend(id);
     if (id === "blackout") {
-      for (const a of world.atoms.values()) if (a instanceof Light && a.z === world.stationZ && a.status === 0) {
+      for (const a of [...world.instancesOf(Light)]) if (a.z === world.stationZ && a.status === 0) {
         a.status = LIGHT_BROKEN;
         a.updateLight();
         a.updateIcon();
@@ -134,7 +134,7 @@ export class MalfAI extends AntagDatum {
       log(LogCategory.Game, `malf AI ${this.ckey} used Blackout`);
     }
     if (id === "lockdown") {
-      const doors = [...world.atoms.values()].filter((a): a is Airlock => a instanceof Airlock && a.z === world.stationZ);
+      const doors = [...world.instancesOf(Airlock)].filter((a) => a.z === world.stationZ);
       for (const d of doors) {
         d.close(true);
         d.bolt();

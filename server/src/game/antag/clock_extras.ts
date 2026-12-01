@@ -98,8 +98,8 @@ export class ClockworkSleeper extends Sleeper {
 let sleeperTick = 0;
 world.events.on("clockProcess", () => {
   if (++sleeperTick % 4) return;
-  for (const o of world.atoms.values()) {
-    if (!(o instanceof ClockworkSleeper) || !clockState.vitality) continue;
+  for (const o of [...world.instancesOf(ClockworkSleeper)]) {
+    if (!clockState.vitality) continue;
     const l = o.occupant;
     if (!(l instanceof Living) || l.stat === Stat.Dead) continue;
     clockState.vitality = Math.max(0, clockState.vitality - 1);
