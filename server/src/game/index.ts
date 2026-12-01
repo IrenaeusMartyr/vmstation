@@ -264,6 +264,7 @@ import "./vr";
 import "./shuttle/emergency_console";
 import "./cargo/supplypod";
 import "./machinery/scan_gate";
+import "./machinery/dish_drive";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";
