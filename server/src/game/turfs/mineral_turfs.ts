@@ -15,13 +15,13 @@ import { airOf, airUpdate } from "../atmos/air";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
-const heatOf = (i: Item) => Math.max(i.heat ?? 0, (i as Item & { isHot?(): number }).isHot?.() ?? 0, (i as Item & { welding?: boolean }).welding ? 3800 : 0, (i as Item & { lit?: boolean }).lit ? 1000 : 0);
+export const heatOf = (i: Item) => Math.max(i.heat ?? 0, (i as Item & { isHot?(): number }).isHot?.() ?? 0, (i as Item & { welding?: boolean }).welding ? 3800 : 0, (i as Item & { lit?: boolean }).lit ? 1000 : 0);
 function adminNote(msg: string) {
   log(LogCategory.Game, msg);
   for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${e(msg)}</span>`);
 }
 /** atmos_spawn_air("plasma=N;TEMP=T") */
-function spawnPlasma(t: Atom, moles: number, temp: number) {
+export function spawnPlasma(t: Atom, moles: number, temp: number) {
   const air = airOf(t.getTurf());
   if (!air) return;
   const heat = air.heatCapacity() * air.temperature + moles * 200 * temp;
@@ -34,7 +34,7 @@ function spawnPlasma(t: Atom, moles: number, temp: number) {
 const lastRad = new WeakMap<Atom, number>();
 const radiating = new WeakSet<Atom>();
 /** radiate(): a pulse, then the uranium next door joins in */
-function radiate(t: Atom, intensity: number, kind: string) {
+export function radiate(t: Atom, intensity: number, kind: string) {
   if (radiating.has(t) || Date.now() <= (lastRad.get(t) ?? 0) + 1500) return;
   radiating.add(t);
   radiationPulse(t, intensity);

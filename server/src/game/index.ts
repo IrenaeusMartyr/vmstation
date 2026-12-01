@@ -257,6 +257,7 @@ import "./antag/highlander";
 import "../admin/secrets";
 import "./objects/barricades";
 import "./objects/odd_structures";
+import "./objects/mineral_objects";
 import "./ctf";
 import "./wishgranter";
 import "./vr";

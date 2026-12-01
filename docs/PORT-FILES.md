@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1062 ported, 1349 typetree only, 517 not ported, 2928 files.
+Totals: 1065 ported, 1346 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -448,7 +448,7 @@ Totals: 1062 ported, 1349 typetree only, 517 not ported, 2928 files.
 | anti_magic.dm | typetree only | 1 | - |
 | archaeology.dm | typetree only | 1 | - |
 | armor_plate.dm | ported | 1 | [src/game/mining/gear.ts](../server/src/game/mining/gear.ts) |
-| art.dm | typetree only | 1 | - |
+| art.dm | ported | 1 | [src/game/objects/mineral_objects.ts](../server/src/game/objects/mineral_objects.ts) |
 | bane.dm | typetree only | 1 | - |
 | beetlejuice.dm | typetree only | 1 | - |
 | butchering.dm | typetree only | 2 | - |
@@ -1024,7 +1024,7 @@ Totals: 1062 ported, 1349 typetree only, 517 not ported, 2928 files.
 |---|---|---|---|
 | airlock.dm | typetree only | 1 | - |
 | airlock_electronics.dm | ported | 1 | [src/game/machinery/door_assembly.ts](../server/src/game/machinery/door_assembly.ts) |
-| airlock_types.dm | ported | 78 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts), [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts) |
+| airlock_types.dm | ported | 78 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts), [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/objects/mineral_objects.ts](../server/src/game/objects/mineral_objects.ts) |
 | alarmlock.dm | typetree only | 1 | - |
 | brigdoors.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | checkForMultipleDoors.dm | not ported | 0 | - |
@@ -1541,7 +1541,7 @@ Totals: 1062 ported, 1349 typetree only, 517 not ported, 2928 files.
 | dresser.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | electricchair.dm | ported | 1 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | extinguisher.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| false_walls.dm | ported | 15 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
+| false_walls.dm | ported | 15 | [src/game/objects/mineral_objects.ts](../server/src/game/objects/mineral_objects.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | fence.dm | ported | 8 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | fireaxe.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | fireplace.dm | ported | 1 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
@@ -1570,7 +1570,7 @@ Totals: 1062 ported, 1349 typetree only, 517 not ported, 2928 files.
 | morgue.dm | ported | 8 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | musician.dm | ported | 4 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
 | noticeboard.dm | ported | 9 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
-| petrified_statue.dm | typetree only | 1 | - |
+| petrified_statue.dm | ported | 1 | [src/game/objects/mineral_objects.ts](../server/src/game/objects/mineral_objects.ts) |
 | plasticflaps.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | reflector.dm | ported | 10 | [src/game/objects/shields.ts](../server/src/game/objects/shields.ts) |
 | safe.dm | ported | 2 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
@@ -1579,7 +1579,7 @@ Totals: 1062 ported, 1349 typetree only, 517 not ported, 2928 files.
 | spawner.dm | typetree only | 10 | - |
 | spirit_board.dm | typetree only | 1 | - |
 | stairs.dm | typetree only | 1 | - |
-| statues.dm | typetree only | 30 | - |
+| statues.dm | ported | 30 | [src/game/objects/mineral_objects.ts](../server/src/game/objects/mineral_objects.ts) |
 | table_frames.dm | ported | 3 | [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
 | tables_racks.dm | ported | 12 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | tank_dispenser.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
