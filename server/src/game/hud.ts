@@ -103,7 +103,10 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     case "alert": {
       const id = String(payload.id);
       if (id === "buckled" || id === "handcuffed" || id === "fire") (mob as Living).resist?.();
-      else (mob as any).clickAlert?.(id);
+      else {
+        world.events.emit("alertClicked", mob, id);
+        (mob as any).clickAlert?.(id);
+      }
       return;
     }
     case "slot":

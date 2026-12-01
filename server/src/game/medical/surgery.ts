@@ -23,6 +23,7 @@ import { getOrgan, setOrganLoss, adjustOrganLoss } from "./organs";
 import { messageAdmins } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
+import { removeEmbeddedFromLimb } from "../mobs/embedding";
 
 interface Step {
   name: string;
@@ -44,6 +45,8 @@ interface Step {
   anyChem?: boolean;
   /** preop extras, like telling the ghost to get back in */
   preop?(target: Human, user: Mob): void;
+  /** accept_hand: an empty hand does it (pulling things out) */
+  acceptHand?: boolean;
 }
 
 interface Procedure {
@@ -497,6 +500,23 @@ const PROCEDURES: Procedure[] = [
       },
     }, close],
   },
+  // remove_embedded_object.dm: cut in and pull out whatever's stuck in the limb
+  {
+    id: "embedded_removal",
+    name: "Removal of embedded objects",
+    zones: ["r_arm", "l_arm", "r_leg", "l_leg", "chest", "head"],
+    steps: [incise, {
+      name: "remove embedded objects",
+      tools: {},
+      acceptHand: true,
+      time: 32,
+      begin: "looks for objects embedded in",
+      success: (t, _user, zone) => {
+        const n = removeEmbeddedFromLimb(t, zone);
+        return n ? `and removes ${n} objects` : "but finds no objects embedded there";
+      },
+    }],
+  },
   // organ_manipulation.dm
   {
     id: "organs",
@@ -598,13 +618,14 @@ function chemCheck(target: Human, step: Step) {
   return step.anyChem ? step.chems.some(has) : step.chems.every(has);
 }
 
-function toolChance(item: Item, step: Step): number {
+function toolChance(item: Item | null, step: Step): number {
+  if (!item) return step.acceptHand ? 100 : 0;
   if (step.toolCheck && !step.toolCheck(item)) return 0;
   for (const [path, chance] of Object.entries(step.tools)) if (item.isType(path)) return chance;
   return 0;
 }
 
-async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
+async function doStep(user: Mob, target: Human, op: Operation, item: Item | null) {
   const step = op.proc.steps[op.step];
   const base = toolChance(item, step);
   if (!base) return false;
@@ -629,7 +650,7 @@ async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
     if (awake) target.emote("scream", false);
     return true;
   }
-  const note = step.success(target, user, op.zone, item, op.choice);
+  const note = step.success(target, user, op.zone, item as Item, op.choice);
   if (note === false) return true;
   user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} succeeds: ${step.name}${note ? `, ${note}` : ""}.</span>`);
   op.step++;
@@ -645,12 +666,19 @@ async function doStep(user: Mob, target: Human, op: Operation, item: Item) {
 world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean }) => {
   if (!canOperateOn(target) || user.intent !== Intent.Help || !user.adjacent(target)) return;
   const item = user.getActiveHeld();
-  if (!item) return;
   // precise zones (eyes, mouth) have their own procedures; anything else on them counts as the head
   const precise = user.zoneSelected;
   const zone = (precise === "eyes" || precise === "mouth") && !PROCEDURES.some((p) => p.zones.includes(precise)) ? "head" : precise;
   const ops = operations.get(target);
   const op = ops?.get(zone);
+  if (!item) {
+    // a bare-hand step (accept_hand)
+    if (op && !op.busy && op.proc.steps[op.step].acceptHand) {
+      pre.handled = true;
+      void doStep(user, target, op, null);
+    }
+    return;
+  }
   if (item.isType("/obj/item/surgical_drapes")) {
     pre.handled = true;
     if (op) {

@@ -259,6 +259,7 @@ import "./objects/barricades";
 import "./ctf";
 import "./wishgranter";
 import "./vr";
+import "./mobs/embedding";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";

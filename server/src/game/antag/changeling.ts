@@ -1,6 +1,7 @@
 // changelings. Ported from modules/antagonists/changeling. The important powers:
 // Absorb, transform, regenerative stasis, armblade, fleshmend, adrenaline, stings, the hivemind.
 // Chemicals regenerate over time, genetic points buy more powers from the evolution menu
+import { removeAllEmbedded } from "../mobs/embedding";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -203,6 +204,7 @@ const POWERS: Power[] = [
         h.addAction({ id: "ling_revive", name: "Revive", icon: "icons/mob/actions/actions_changeling", state: "revive", use: () => {
           h.fullyHeal(true);
           h.revive(true);
+          removeAllEmbedded(h);
           h.removeAction("ling_revive");
           h.toChat("<span class='notice'>We have regenerated.</span>");
           h.visibleMessage(`<span class='warning'>${escapeHtml(h.name)} appears to wake from the dead, having healed all wounds!</span>`);

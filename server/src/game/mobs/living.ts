@@ -621,6 +621,9 @@ export class Living extends Mob {
   override hitByThrown(thing: Atom, speed: number) {
     const item = thing as Item;
     if (item.throwforce && this.checkShields(thing, item.throwforce, `the ${escapeHtml(item.name)}`, "thrown")) return;
+    // embedding (mobs/embedding.ts) can take over the hit
+    const embed = { embedded: false };
+    world.events.emit("thrownItemHit", this, item, speed, embed);
     if (item.throwforce) {
       this.applyDamage(item.throwforce, item.damtype === "fire" ? "burn" : "brute", "chest", this.getArmor("chest", "melee"));
       this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has been hit by ${escapeHtml(item.name)}.</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(item.name)}!</span>`, undefined, this);
