@@ -24,9 +24,14 @@ import { Radio, broadcast, FREQS } from "../radio";
 export interface Laws {
   zeroth: string | null;
   inherent: string[];
+  /** By priority: supplied[n] is law priority n, empty strings are free slots (add_supplied_law) */
   supplied: string[];
   ion: string[];
+  /** Hacked (syndicate board) laws, shown above the ion ones */
+  hacked?: string[];
 }
+/** ionnum(): the scrambled number ion and hacked laws show */
+const ionnum = () => `${pick(["!", "@", "#", "$", "%", "^", "&"])}${pick(["!", "@", "#", "$", "%", "^", "&", "*"])}${pick(["!", "@", "#", "$", "%", "^", "&", "*"])}${pick(["!", "@", "#", "$", "%", "^", "&", "*"])}`;
 
 export const LAWSETS: Record<string, string[]> = {
   asimov: [
@@ -69,10 +74,13 @@ export class Silicon extends Living {
 
   lawText(): string[] {
     const out: string[] = [];
+    // get_law_list(): zeroth, hacked, ion, then inherent and supplied numbered on from 1
     if (this.laws.zeroth) out.push(`0. ${this.laws.zeroth}`);
-    for (const l of this.laws.ion) out.push(`${pick(["#", "@", "&", "!"])}${Math.floor(Math.random() * 100)}. ${l}`);
-    this.laws.inherent.forEach((l, i) => out.push(`${i + 1}. ${l}`));
-    this.laws.supplied.forEach((l, i) => out.push(`${i + 15}. ${l}`));
+    for (const l of this.laws.hacked ?? []) if (l) out.push(`${ionnum()}. ${l}`);
+    for (const l of this.laws.ion) if (l) out.push(`${ionnum()}. ${l}`);
+    let n = 1;
+    for (const l of this.laws.inherent) if (l) out.push(`${n++}. ${l}`);
+    for (const l of this.laws.supplied) if (l) out.push(`${n++}. ${l}`);
     return out;
   }
 
