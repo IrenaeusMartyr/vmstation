@@ -2402,7 +2402,7 @@ Totals: 1048 ported, 1362 typetree only, 518 not ported, 2928 files.
 |---|---|---|---|
 | LINDA_fire.dm | ported | 2 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
 | LINDA_system.dm | not ported | 0 | - |
-| LINDA_turf_tile.dm | ported | 3 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| LINDA_turf_tile.dm | ported | 3 | [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 
 ## code/modules/atmospherics/gasmixtures
 

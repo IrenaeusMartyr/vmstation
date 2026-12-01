@@ -40,7 +40,7 @@ Legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | icon smoothing (walls, windows, tables, carpet) | ✅ | |
 | lighting | ✅ | client side radial lights with wall/door occlusion (line of sight per light) |
 | sound (positional) | ✅ | |
-| atmospherics (LINDA) | 🟡 | gas mixtures (all 13 gases), active-turf sharing, space venting, spacewind, plasma fires + hotspots, visible gas overlays. pipe networks (see atmospherics machines). no excited groups / superconduction yet |
+| atmospherics (LINDA) | ✅ | gas mixtures (all 13 gases), active-turf sharing, space venting, spacewind, plasma fires + hotspots, visible gas overlays, superconductivity (heat through windows and plasma walls, floors holding heat, radiating to space). pipe networks (see atmospherics machines). Excited groups were only the original's speed-up for evening out big areas; per-turf sharing gets the same result |
 | power (powernets, apcs, smes) | ✅ | smart cables -> powernets, apc cells/channels/auto shutoff, terminals, smes in/out, electrocution |
 | shuttles | 🟡 | template loading + rotation, docking ports, transit (hyperspace) level, emergency shuttle timeline (call/recall/dock/escape/round end, auto call), arrivals latejoin, crush at landing. cargo shuttle flights (see the cargo row) |
 | z-levels beyond centcom + station (lavaland, space ruins) | ✅ | lavaland (+ random lava ruins), Deep Space 255x255 (DJ station + 8 random space ruins), away missions |

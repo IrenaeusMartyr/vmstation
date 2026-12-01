@@ -13,6 +13,7 @@ export const MOLES_N2STANDARD = MOLES_CELLSTANDARD * 0.79;
 export const MINIMUM_MOLES_DELTA_TO_MOVE = MOLES_CELLSTANDARD * 0.001;
 export const MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER = 0.5;
 export const HEAT_CAPACITY_VACUUM = 7000;
+export const MINIMUM_HEAT_CAPACITY = 0.0003;
 export const HAZARD_HIGH_PRESSURE = 550;
 export const WARNING_HIGH_PRESSURE = 325;
 export const WARNING_LOW_PRESSURE = 50;
@@ -197,6 +198,17 @@ export class GasMixture {
     const heat = (coeff * dt * (c1 * c2)) / (c1 + c2);
     this.temperature -= heat / c1;
     other.temperature += heat / c2;
+  }
+
+  /** temperature_share() with a solid (a floor, a wall): returns the solid's new temperature */
+  temperatureShareSolid(coeff: number, solidTemp: number, solidHeatCapacity: number): number {
+    const dt = this.temperature - solidTemp;
+    if (Math.abs(dt) <= MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER) return solidTemp;
+    const c = this.heatCapacity();
+    if (solidHeatCapacity <= MINIMUM_HEAT_CAPACITY || c <= MINIMUM_HEAT_CAPACITY) return solidTemp;
+    const heat = (coeff * dt * (c * solidHeatCapacity)) / (c + solidHeatCapacity);
+    this.temperature = Math.max(this.temperature - heat / c, TCMB);
+    return Math.max(solidTemp + heat / solidHeatCapacity, TCMB);
   }
 
   /** Partial pressure of one gas */

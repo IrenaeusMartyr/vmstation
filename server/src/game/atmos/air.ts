@@ -1,6 +1,7 @@
 // SSair. Every open turf has a gas mixture, active turfs share with their neighbours a couple
 // times a second until things even out, then go to sleep. this is LINDA-lite: same idea as the original
-// (active turfs, sharing, space as an infinite sink, spacewind, fires) without excited groups
+// (active turfs, sharing, space as an infinite sink, spacewind, fires) without excited groups. Superconduction is
+// here too: once a tile's air gets hot enough, heat creeps through windows and floors and radiates off to space
 import { dirTo, turnAround, CARDINALS } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
@@ -9,7 +10,33 @@ import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import { OpenTurf, Space } from "../turfs/turfs";
-import { GasMixture, MINIMUM_MOLES_DELTA_TO_MOVE, FIRE_MINIMUM_TEMPERATURE_TO_EXIST, T20C } from "./gas";
+import { GasMixture, MINIMUM_MOLES_DELTA_TO_MOVE, FIRE_MINIMUM_TEMPERATURE_TO_EXIST, T20C, T0C, TCMB, HEAT_CAPACITY_VACUUM, MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER, MOLES_CELLSTANDARD } from "./gas";
+import { resolvedVars } from "../../engine/typetree";
+
+const MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION = T20C + 10;
+const MINIMUM_TEMPERATURE_START_SUPERCONDUCTION = T20C + 200;
+const WINDOW_HEAT_TRANSFER_COEFFICIENT = 0.1;
+/** compared against an open tile's heat capacity for superconductivity */
+const M_CELL_WITH_RATIO = MOLES_CELLSTANDARD * 0.005;
+/** thermal_conductivity and heat_capacity, from the turf's type */
+const thermalCache = new Map<string, { conductivity: number; heatCapacity: number }>();
+export function thermalProps(t: Turf) {
+  let p = thermalCache.get(t.type);
+  if (!p) {
+    const v = resolvedVars(t.type);
+    p = { conductivity: Number(v.thermalConductivity ?? 0.05), heatCapacity: Number(v.heatCapacity ?? 1) };
+    thermalCache.set(t.type, p);
+  }
+  return p;
+}
+/** The turf's own (solid) temperature, which floors and walls keep apart from any air on them */
+const solidTemps = new WeakMap<Turf, number>();
+export function solidTemperature(t: Turf) {
+  return solidTemps.get(t) ?? (t instanceof Space ? TCMB : Number(resolvedVars(t.type).temperature ?? T20C));
+}
+export function setSolidTemperature(t: Turf, v: number) {
+  solidTemps.set(t, v);
+}
 import { Living } from "../mobs/living";
 import { prob } from "../util";
 import { Trait } from "../../engine/traits";
@@ -65,6 +92,8 @@ class AirSubsystem extends Subsystem {
   cycle = 0;
   /** turfs that need their adjacency rebuilt */
   dirty = new Set<Turf>();
+  /** active_super_conductivity: turfs passing heat to their neighbours through things air can't cross */
+  superconductivity = new Set<Turf>();
   /** SSair.atmos_machinery: process_atmos() every air tick (the supermatter) */
   atmosMachinery = new Set<{ processAtmos(): unknown; destroyed: boolean }>();
 
@@ -185,9 +214,97 @@ class AirSubsystem extends Subsystem {
         if (t.air.temperature > FIRE_MINIMUM_TEMPERATURE_TO_EXIST) for (const c of [...t.contents]) if (!c.destroyed) c.temperatureExpose(t.air, t.air.temperature, 2500);
       }
       this.updateGasOverlay(t);
+      // hot enough to start heating its surroundings
+      if (t.air.temperature > MINIMUM_TEMPERATURE_START_SUPERCONDUCTION) this.considerSuperconductivity(t, true);
       if (moved < MINIMUM_MOLES_DELTA_TO_MOVE && maxDp < 1) this.active.delete(t);
     }
     this.processHotspots();
+    this.processSuperconductivity();
+  }
+
+  // ---- superconductivity (LINDA_turf_tile.dm) ----
+  /** consider_superconductivity() */
+  considerSuperconductivity(t: Turf, starting = false): boolean {
+    const { conductivity } = thermalProps(t);
+    if (!conductivity) return false;
+    const threshold = starting ? MINIMUM_TEMPERATURE_START_SUPERCONDUCTION : MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION;
+    const air = airOf(t);
+    if (air) {
+      if (air.temperature < threshold || air.heatCapacity() < M_CELL_WITH_RATIO) return false;
+    } else if (t instanceof Space || solidTemperature(t) < threshold) return false;
+    this.superconductivity.add(t);
+    return true;
+  }
+  processSuperconductivity() {
+    for (const t of [...this.superconductivity]) {
+      if (t.destroyed) {
+        this.superconductivity.delete(t);
+        continue;
+      }
+      this.superConduct(t);
+    }
+  }
+  /** super_conduct(): share with every neighbour air can't reach, radiate to space, then settle with our own air */
+  superConduct(t: Turf) {
+    const air = airOf(t);
+    const adj = air ? this.adjacent(t as AirTurf) : [];
+    for (const d of CARDINALS) {
+      const n = t.getStep(d);
+      if (!n || (air && adj.includes(n))) continue;
+      if (!thermalProps(n).conductivity) continue;
+      this.neighborConductWithSrc(n, t);
+      this.considerSuperconductivity(n);
+    }
+    this.radiateToSpace(t);
+    // finish_superconduction(): an open tile's floor and air even out, and it stops once it cools down
+    const { conductivity, heatCapacity } = thermalProps(t);
+    if (air) setSolidTemperature(t, air.temperatureShareSolid(conductivity, solidTemperature(t), heatCapacity));
+    if ((air ? air.temperature : solidTemperature(t)) < MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION) this.superconductivity.delete(t);
+  }
+  /** neighbor_conduct_with_src() */
+  neighborConductWithSrc(n: Turf, src: Turf) {
+    const nAir = airOf(n);
+    const sAir = airOf(src);
+    if (nAir) {
+      // both open (a window between them), or our heat warming its air from a solid
+      if (sAir) nAir.conduct(sAir, WINDOW_HEAT_TRANSFER_COEFFICIENT);
+      else {
+        const p = thermalProps(src);
+        setSolidTemperature(src, nAir.temperatureShareSolid(p.conductivity, solidTemperature(src), p.heatCapacity));
+      }
+      this.active.add(n as AirTurf);
+      return;
+    }
+    if (n instanceof Space) {
+      // space past a window: the room bleeds heat out into the void
+      if (sAir) sAir.temperatureShareSolid(WINDOW_HEAT_TRANSFER_COEFFICIENT, TCMB, HEAT_CAPACITY_VACUUM);
+      return;
+    }
+    const np = thermalProps(n);
+    if (sAir) setSolidTemperature(n, sAir.temperatureShareSolid(np.conductivity, solidTemperature(n), np.heatCapacity));
+    else {
+      // share_temperature_mutual_solid()
+      const sp = thermalProps(src);
+      const dt = solidTemperature(n) - solidTemperature(src);
+      if (Math.abs(dt) > MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER && np.heatCapacity && sp.heatCapacity) {
+        const heat = (np.conductivity * dt * (np.heatCapacity * sp.heatCapacity)) / (np.heatCapacity + sp.heatCapacity);
+        setSolidTemperature(n, solidTemperature(n) - heat / np.heatCapacity);
+        setSolidTemperature(src, solidTemperature(src) + heat / sp.heatCapacity);
+      }
+    }
+    // a hot wall can catch (plasma walls)
+    n.temperatureExpose(null, solidTemperature(n), 0);
+  }
+  /** radiate_to_spess() */
+  radiateToSpace(t: Turf) {
+    const temp = solidTemperature(t);
+    if (temp <= T0C) return;
+    const { conductivity, heatCapacity } = thermalProps(t);
+    const dt = temp - TCMB;
+    if (heatCapacity > 0 && Math.abs(dt) > MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER) {
+      const heat = conductivity * dt * ((heatCapacity * HEAT_CAPACITY_VACUUM) / (heatCapacity + HEAT_CAPACITY_VACUUM));
+      setSolidTemperature(t, temp - heat / heatCapacity);
+    }
   }
 
   /** Gas pushes stuff from high pressure to low pressure. The reason the hallway is full of toolboxes */
