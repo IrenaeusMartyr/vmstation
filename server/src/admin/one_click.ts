@@ -2,6 +2,7 @@
 // antagonists/ert and antagonists/official. Admins can turn a few willing crewmembers into traitors, changelings,
 // revolutionaries, cultists or servants of Ratvar, pull a wizard, nuke team, abductors, a revenant, aliens or a
 // ninja in from the ghosts, and send an ERT (any of the original templates, customised) from CentCom.
+import { stationName } from "../game/station_name";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Item } from "../engine/item";
@@ -171,7 +172,7 @@ const TEMPLATES: Record<string, ErtTemplate> = {
   amber: { code: "Amber", teamsize: 5, opendoors: true, leader: "commander", roles: ["security", "medic", "engineer"], mission: "Assist the station." },
   red: { code: "Red", teamsize: 5, opendoors: true, leader: "commander_red", roles: ["security_red", "medic_red", "engineer_red"], mission: "Assist the station." },
   deathsquad: { code: "Delta", teamsize: 5, opendoors: true, leader: "deathsquad_leader", roles: ["deathsquad"], renameTeam: "Deathsquad", mission: "Leave no witnesses.", polldesc: "an elite Nanotrasen Strike Team" },
-  centcom_official: { code: "Green", teamsize: 1, opendoors: false, leader: "official", roles: ["official"], renameTeam: "CentCom Officials", mission: "Conduct a routine performance review of the station and its Captain.", polldesc: "a CentCom Official" },
+  centcom_official: { code: "Green", teamsize: 1, opendoors: false, leader: "official", roles: ["official"], renameTeam: "CentCom Officials", get mission() { return `Conduct a routine performance review of ${stationName()} and its Captain.`; }, polldesc: "a CentCom Official" },
   inquisition: { code: "", teamsize: 5, opendoors: true, leader: "commander_inquisitor", roles: ["chaplain_inquisitor", "security_inquisitor", "medic_inquisitor"], renameTeam: "Inquisition", mission: "Destroy any traces of paranormal activity aboard the station.", polldesc: "a Nanotrasen paranormal response team" },
   janitor: { code: "", teamsize: 4, opendoors: false, leader: "janitor_heavy", roles: ["janitor", "janitor_heavy"], renameTeam: "Janitor", mission: "Clean up EVERYTHING.", polldesc: "a Nanotrasen Janitorial Response Team" },
 };
@@ -196,10 +197,10 @@ export class ErtMember extends AntagDatum {
     if (!h) return;
     h.toChat(`<B><font size=3 color=red>You are the ${e(this.name)}.</font></B>`);
     if (this.id === "official") {
-      h.toChat(`Central Command is sending you to the station with the task: ${e(this.mission)}`);
+      h.toChat(`Central Command is sending you to ${e(stationName())} with the task: ${e(this.mission)}`);
       return;
     }
-    let desc = "Your squad is being sent on a mission to the station by Nanotrasen's Security Division.";
+    let desc = `Your squad is being sent on a mission to ${stationName()} by Nanotrasen's Security Division.`;
     desc += this.leader ? " Lead your squad to ensure the completion of the mission. Board the shuttle when your team is ready." : " Follow orders given to you by your squad leader.";
     if (!this.leader && this.name !== "Deathsquad Trooper") desc += "Avoid civilian casualties when possible.";
     desc += `<BR><B>Your Mission</B> : ${e(this.mission)}`;

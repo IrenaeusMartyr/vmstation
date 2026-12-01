@@ -1,6 +1,7 @@
 // Easter, from modules/holiday/easter.dm and the /datum/holiday/easter date: the holiday runs from the day before
 // Easter Sunday to the day after. Easter bunnies hop aboard hiding prize eggs, eggs unwrap into prizes, and the
 // Easter basket shows how many eggs you've found.
+import { stationName } from "./station_name";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -95,7 +96,7 @@ registerEvent({ id: "easter", name: "Easter Eggselence", path: "/datum/round_eve
   announce: () => priorityAnnounce(pick(["Hip-hop into Easter!", "Find some Bunny's stash!", "Today is National 'Hunt a Wabbit' Day.", "Be kind, give Chocolate Eggs!"])),
 }) });
 registerEvent({ id: "rabbitrelease", name: "Release the Rabbits!", path: "/datum/round_event_control/rabbitrelease", fallbackWeight: 5, maxOccurrences: 10, holiday: EASTER, run: () => runTimedEvent({
-  announce: () => priorityAnnounce("Unidentified furry objects detected coming aboard the station. Beware of Adorable-ness.", "Fluffy Alert", "sound/ai/aliens"),
+  announce: () => priorityAnnounce(`Unidentified furry objects detected coming aboard ${stationName()}. Beware of Adorable-ness.`, "Fluffy Alert", "sound/ai/aliens"),
   start: () => {
     for (const l of world.atoms.values()) {
       if (!l.isType("/obj/effect/landmark") || l.name === "blobspawn" || !l.loc || !prob(35)) continue;

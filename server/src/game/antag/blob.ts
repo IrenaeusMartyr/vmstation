@@ -1,6 +1,7 @@
 // The blob. Ported (simplified) from modules/antagonists/blob. The overmind is a floating camera that
 // clicks tiles next to its blob to spread. core makes points, nodes extend, factories make spores.
 // 400 tiles and the blob eats the station
+import { stationName } from "../station_name";
 import type { HudPacket } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -233,7 +234,7 @@ registerMode("blob", () => ({
     o.spawnTile(t, "core");
     o.toChat("<span class='big bold' style='color:#80a020'>You are the Blob!</span><br>Click tiles next to your blob to expand (4 resources). Use the buttons to build strong blobs, nodes, factories and resource blobs. Reach 400 tiles to win. Protect your core!");
     log(LogCategory.Game, `${p.ckey} became the blob`);
-    setTimeout(() => priorityAnnounce("Confirmed outbreak of level 5 biohazard aboard the station. All personnel must contain the outbreak.", "Biohazard Alert", "sound/ai/outbreak5"), 5 * 60 * 1000);
+    setTimeout(() => priorityAnnounce(`Confirmed outbreak of level 5 biohazard aboard ${stationName()}. All personnel must contain the outbreak.`, "Biohazard Alert", "sound/ai/outbreak5"), 5 * 60 * 1000);
   },
   announce() {
     world.broadcast("<b>The current game mode is - Blob!</b><br><b>A dangerous alien organism is rapidly spreading throughout the station!</b><br>You must kill it all while minimizing the damage to the station.");

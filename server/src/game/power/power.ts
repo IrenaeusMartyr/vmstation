@@ -250,7 +250,9 @@ export class Apc extends PowerMachine implements UIHost {
   lastused = { equip: 0, light: 0, environ: 0, total: 0 };
   terminal: Terminal | null = null;
   malfhack = false;
-  nightshift = false;
+  /** nightshift_lights: the lights in this area are on their dim night setting */
+  nightshiftLights = false;
+  lastNightshiftSwitch = -Infinity;
   uiKind = "apc";
   uiSize: [number, number] = [420, 420];
   /** The power flow control console that has this APC open remotely (apc_control.dm remote_control) */
@@ -444,7 +446,29 @@ export class Apc extends PowerMachine implements UIHost {
         { name: "Environment", key: "environ", value: this.environ, load: Math.round(this.lastused.environ) },
       ],
       coverlocked: this.coverlocked,
+      nightshiftLights: this.nightshiftLights,
     };
+  }
+  /** set_nightshift(): every light in the area follows */
+  setNightshift(on: boolean) {
+    this.nightshiftLights = on;
+    if (!this.area) return;
+    for (const t of this.area.turfs) for (const c of t.contents) {
+      const l = c as typeof c & { nightshiftEnabled?: boolean; updateLight?(): void };
+      if (c.isType("/obj/machinery/light") && typeof l.updateLight === "function") {
+        l.nightshiftEnabled = on;
+        l.updateLight();
+      }
+    }
+  }
+  /** toggle_nightshift_lights(): about ten seconds between flips */
+  toggleNightshiftLights(user: Mob | null) {
+    if (this.lastNightshiftSwitch > world.time - 100) {
+      user?.toChat(`<span class='warning'>${escapeHtml(this.name)}'s night lighting circuit breaker is still cycling!</span>`);
+      return;
+    }
+    this.lastNightshiftSwitch = world.time;
+    this.setNightshift(!this.nightshiftLights);
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (this.locked && !user.hasUnlimitedAccess()) return false;
@@ -459,6 +483,9 @@ export class Apc extends PowerMachine implements UIHost {
       case "cover":
         this.coverlocked = !this.coverlocked;
         break;
+      case "toggle_nightshift":
+        this.toggleNightshiftLights(user);
+        return true;
       case "channel": {
         const key = String(params.channel) as "equipment" | "lighting" | "environ";
         const v = Number(params.value);

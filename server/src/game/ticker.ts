@@ -1,4 +1,5 @@
 // SSticker. The round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
+import { stationName } from "./station_name";
 import { S2C, type LobbyPacket, ChatType } from "@vmstation/shared";
 import { cluwnify } from "./cluwne";
 import { Subsystem, Master } from "../controllers/master";
@@ -111,7 +112,7 @@ class TickerSubsystem extends Subsystem {
     this.phase = "playing";
     this.roundStartedAt = Date.now();
     world.events.emit("roundStart");
-    world.broadcast(`<span class='boldnotice'><font size=3>Welcome to ${escapeHtml(settings.server.name)}, enjoy your stay!</font></span>`);
+    world.broadcast(`<span class='boldnotice'><font size=3>Welcome to ${escapeHtml(stationName())}, enjoy your stay!</font></span>`);
     this.mode.announce?.();
     this.broadcastLobby();
   }

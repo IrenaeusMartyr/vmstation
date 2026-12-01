@@ -1,6 +1,7 @@
 // The space dragon, from megafauna/drake.dm (space_dragon), antagonists/space_dragon and events/space_dragon.dm.
 // An ex-space carp turned dragon by a wizard's staff of change: it breathes a stream of fire wherever it clicks,
 // sweeps attackers away with its tail, and devours corpses to heal. It wants a head of staff dead.
+import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -131,7 +132,7 @@ export class SpaceDragonAntag extends AntagDatum {
 registerEvent({ id: "space_dragon", name: "Spawn Space Dragon", path: "/datum/round_event_control/space_dragon", fallbackWeight: 8, maxOccurrences: 1, earliest: 70, minPlayers: 20, run: () => {
   runTimedEvent({
     announceWhen: 10,
-    announce: () => priorityAnnounce("It appears a lifeform with magical traces is approaching the station, please stand-by.", "Lifesign Alert"),
+    announce: () => priorityAnnounce(`It appears a lifeform with magical traces is approaching ${stationName()}, please stand-by.`, "Lifesign Alert"),
     start: () => void (async () => {
       const candidates = await pollGhosts("Do you want to play as a space dragon?", 30);
       if (!candidates.length) return;

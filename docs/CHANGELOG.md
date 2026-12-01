@@ -17,6 +17,8 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- The station has a name again: a random one each round (with holiday twists like "Spooky Outpost XIII" at Halloween) or the one set in the config, used in the welcome message and in Central Command's announcements.
+- Night shift: with ENABLE_NIGHT_SHIFTS on, the station's lights dim to a warm glow from 19:30 to 07:30 station time (not at red alert). Each APC has a night lighting switch too.
 - The transformation diseases are back: nanomachines turn you into a cyborg, xenomicrobes into a xenomorph, advanced mutation toxin into a slime, Gluttony's Blessing into a morph and tranquility into a gondola, plus the Barkening and dragon transformation for admins. The ash drake's bottle of dragon's blood works again too.
 - **bugfix** diseases show their proper names, agents and cures again instead of internal ids.
 - Luminescents are back: they glow in their own colour and can swallow a slime extract, then pulse it for a minor or major effect, from spitting out monkey cubes, sheets, food and crayons to EMPs, foam, plasma clouds, teleporting, freezing time or exploding.

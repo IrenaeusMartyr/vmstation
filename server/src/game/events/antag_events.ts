@@ -1,6 +1,7 @@
 // The antagonist events from modules/events: abductors, blob, lone operative (admin only), the fake nuclear
 // explosion (badmin only) and the departmental uprising (admin only, wizard event). The ghost role events poll
 // ghosts and drop the volunteers in.
+import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
@@ -63,7 +64,7 @@ registerEvent({ id: "blob", name: "Blob", path: "/datum/round_event_control/blob
   messageAdmins(`${e(p.ckey)} has been made into a blob overmind by an event.`);
   log(LogCategory.Game, `${p.ckey} was spawned as a blob overmind by an event.`);
   // announceWhen = -1: the event announces itself only through the blob's own outbreak alert
-  setTimeout(() => priorityAnnounce("Confirmed outbreak of level 5 biohazard aboard the station. All personnel must contain the outbreak.", "Biohazard Alert", "sound/ai/outbreak5"), 5 * 60 * 1000);
+  setTimeout(() => priorityAnnounce(`Confirmed outbreak of level 5 biohazard aboard ${stationName()}. All personnel must contain the outbreak.`, "Biohazard Alert", "sound/ai/outbreak5"), 5 * 60 * 1000);
 })() });
 
 // ---- lone operative ----
@@ -183,7 +184,7 @@ function portalStorm(bosses: Record<string, number>, hostiles: Record<string, nu
     },
     announce: () => {
       for (const p of world.players) p.sendSound({ file: "sound/magic/lightning_chargeup", volume: 100 });
-      setTimeout(() => priorityAnnounce("Massive bluespace anomaly detected en route to the station. Brace for impact."), 8000);
+      setTimeout(() => priorityAnnounce(`Massive bluespace anomaly detected en route to ${stationName()}. Brace for impact.`), 8000);
       setTimeout(() => {
         for (const p of world.players) p.sendSound({ file: "sound/magic/lightningbolt", volume: 100 });
       }, 10000);

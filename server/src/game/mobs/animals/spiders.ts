@@ -2,6 +2,7 @@
 // game/objects/effects/spiders.dm: poisonous bites, nurses that spin webs, cocoon the fallen (feeding on them),
 // and lay egg clusters that hatch spiderlings that grow into more spiders. Webs snag anyone who isn't a spider.
 // Player spiders get the original actions, and ghosts can take over spiders hatched from a player's eggs
+import { stationName } from "../../station_name";
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
 import { Stat, type Mob, type MobAction } from "../../../engine/mob";
@@ -360,7 +361,7 @@ registerEvent({
       for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>A spiderling has crawled out of a vent at ${e(ling.getTurf()?.area.name ?? "?")}.</span>`);
     }
     // announceWhen = 400-450 event ticks of 2 seconds: the station hears about it 13 to 15 minutes later
-    setTimeout(() => priorityAnnounce("Unidentified lifesigns detected coming aboard the station. Secure any exterior access, including ducting and ventilation.", "Lifesign Alert", "sound/ai/aliens"), rand(400, 450) * 2000);
+    setTimeout(() => priorityAnnounce(`Unidentified lifesigns detected coming aboard ${stationName()}. Secure any exterior access, including ducting and ventilation.`, "Lifesign Alert", "sound/ai/aliens"), rand(400, 450) * 2000);
   },
 });
 

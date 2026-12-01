@@ -27,6 +27,7 @@ registerWindow("apc", (c) => {
       h("div", { class: "row" }, `Total Load: ${d.totalLoad} W`),
     ),
     h("div", { class: "row" }, h("button", { disabled: d.locked, onclick: () => c.act("cover") }, d.coverlocked ? "Unlock Cover" : "Lock Cover")),
+    h("div", { class: "row" }, "Night Shift Lighting: ", h("button", { disabled: d.locked, onclick: () => c.act("toggle_nightshift") }, d.nightshiftLights ? "Enabled" : "Disabled")),
   );
 });
 

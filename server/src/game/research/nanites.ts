@@ -2,6 +2,7 @@
 // a host has a nanite volume that regenerates and gets spent by programs; programs have activation/deactivation/
 // kill/trigger codes that remotes and sensors send around; cloud backups keep everyone's programs in sync.
 // Machines that put them in you live in nanite_machines.ts. What could possibly go wrong
+import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -489,7 +490,7 @@ function hallucinate(h: Living, kind: string, details: string) {
       h.client?.sendSound({ file: pick(["sound/machines/airlock", "sound/effects/explosion1", "sound/machines/twobeep", "sound/voice/beepsky/freeze", "sound/effects/glassbr1"]), volume: 50 });
       break;
     case "Station Message":
-      h.toChat(`<h1 class='alert'>${escapeHtml(details || "Biohazard Alert")}</h1><span class='alert'>Confirmed outbreak of level 5 biohazard aboard the station. All personnel must contain the outbreak.</span>`);
+      h.toChat(`<h1 class='alert'>${escapeHtml(details || "Biohazard Alert")}</h1><span class='alert'>Confirmed outbreak of level 5 biohazard aboard ${escapeHtml(stationName())}. All personnel must contain the outbreak.</span>`);
       h.client?.sendSound({ file: "sound/ai/outbreak5", volume: 50 });
       break;
     case "Fire":

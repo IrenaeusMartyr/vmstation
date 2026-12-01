@@ -2,6 +2,7 @@
 // appendicitis, spontaneous brain trauma, fake virus, disease outbreak, high priority bounty, wormholes, the five
 // anomalies, clogged vents (normal, threatening, catastrophic, beer, plasma decontamination), grey tide and
 // random human-level intelligence. Plus SSminor_mapping's roundstart mice.
+import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -194,7 +195,7 @@ let roundStartedAt = Date.now();
 world.events.on("roundStart", () => (roundStartedAt = Date.now()));
 registerEvent({ id: "disease_outbreak", name: "Disease Outbreak", path: "/datum/round_event_control/disease_outbreak", fallbackWeight: 5, maxOccurrences: 1, minPlayers: 10, run: () => runTimedEvent({
   announceWhen: rand(15, 30),
-  announce: () => priorityAnnounce("Confirmed outbreak of level 7 viral biohazard aboard the station. All personnel must contain the outbreak.", "Biohazard Alert", "sound/ai/outbreak7"),
+  announce: () => priorityAnnounce(`Confirmed outbreak of level 7 viral biohazard aboard ${stationName()}. All personnel must contain the outbreak.`, "Biohazard Alert", "sound/ai/outbreak7"),
   start: () => {
     // 3 symptoms at 20 minutes (the earliest start), plus 1 per 10 minutes
     const minutes = (Date.now() - roundStartedAt) / 60000;
@@ -396,7 +397,7 @@ registerEvent({ id: "grey_tide", name: "Grey Tide", path: "/datum/round_event_co
   runTimedEvent({
     announceWhen: rand(50, 60),
     endWhen: rand(20, 30),
-    announce: () => priorityAnnounce(`Gr3y.T1d3 virus detected in the station's door subroutines. Severity level of ${severity}. Recommend station AI involvement.`, "Security Alert"),
+    announce: () => priorityAnnounce(`Gr3y.T1d3 virus detected in ${stationName()} door subroutines. Severity level of ${severity}. Recommend station AI involvement.`, "Security Alert"),
     start: () => {
       for (const a of toOpen) for (const t of a.turfs) for (const c of t.contents) if (c instanceof Light) c.flicker(10);
     },

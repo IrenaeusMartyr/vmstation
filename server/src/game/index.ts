@@ -252,6 +252,7 @@ import "./mobs/rare_species";
 import "./mobs/jellypeople";
 import "./mobs/luminescents";
 import "./disease/transformations";
+import "./nightshift";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";

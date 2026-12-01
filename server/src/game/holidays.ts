@@ -1,6 +1,7 @@
 // Holidays. Ported from modules/holiday/holidays.dm, SSevents.getHoliday() and the holiday events in
 // modules/events/holiday (Halloween, Valentine's Day, Christmas): real-world dates are celebrated with a round
 // start greeting, Christmas trees where the map asks for them, and events that only happen on the day.
+import { stationNameHooks } from "./station_name";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { Stat, type Mob } from "../engine/mob";
@@ -107,6 +108,7 @@ export function forceHoliday(name: string) {
   if (h) holidays().set(name, h);
 }
 eventHooks.holidayActive = isHoliday;
+stationNameHooks.holidays = () => holidays().values();
 // zombies.dm check_roundstart_eligible(): high-functioning zombies are a character setup choice on Halloween
 roundstartOverrides.zombie = () => isHoliday(HALLOWEEN);
 

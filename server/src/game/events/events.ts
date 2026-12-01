@@ -1,5 +1,6 @@
 // random events. Ported from modules/events. weights + min players come from the original round_event_control vars.
 // includes the "log shuttle" (shuttle loan) and economy events from the issue list
+import { stationName } from "../station_name";
 import { hasStatus } from "../status_effects";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -80,7 +81,7 @@ const EVENTS: RoundEvent[] = [
     }
   } },
   { id: "grid_check", name: "Grid Check", path: "/datum/round_event_control/grid_check", fallbackWeight: 10, run: () => {
-    priorityAnnounce("Abnormal activity detected in the station's powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.", "Critical Power Failure", "sound/ai/poweroff");
+    priorityAnnounce(`Abnormal activity detected in ${stationName()}'s powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.`, "Critical Power Failure", "sound/ai/poweroff");
     const apcs = [...world.instancesOf(Apc)] as Apc[];
     for (const a of apcs) {
       a.operating = false;
@@ -91,7 +92,7 @@ const EVENTS: RoundEvent[] = [
         a.operating = true;
         a.applyChannels();
       }
-      priorityAnnounce("Power has been restored to the station. We apologize for the inconvenience.", "Power Systems Nominal", "sound/ai/poweron");
+      priorityAnnounce(`Power has been restored to ${stationName()}. We apologize for the inconvenience.`, "Power Systems Nominal", "sound/ai/poweron");
     }, rand(60, 120) * 1000);
   } },
   { id: "ion_storm", name: "Ion Storm", path: "/datum/round_event_control/ion_storm", fallbackWeight: 15, minPlayers: 2, run: () => {
@@ -166,7 +167,7 @@ const EVENTS: RoundEvent[] = [
   } },
   // Needs the STARLIGHT config flag, which the original's game_options leaves off, so it never comes up by itself
   { id: "aurora_caelus", name: "Aurora Caelus", path: "/datum/round_event_control/aurora_caelus", fallbackWeight: 1, canSpawn: () => false, run: () => {
-    priorityAnnounce("[Station Name]: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.", "Nanotrasen Meteorology Division", "sound/misc/notice2");
+    priorityAnnounce(`${stationName()}: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.`, "Nanotrasen Meteorology Division", "sound/misc/notice2");
     for (const p of world.players) if (p.mob && p.mob.z === world.stationZ) p.sendSound({ file: "sound/ambience/aurora_caelus", volume: 20 });
   } },
 ];

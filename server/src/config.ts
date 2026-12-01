@@ -25,6 +25,10 @@ export interface AppSettings {
     awayMissions: string[]; gatewayDelayMinutes: number;
     /** ROUNDSTART_RACES: species ids selectable in character setup */
     roundstartRaces: string[];
+    /** STATIONNAME: a fixed station name instead of a random one each round */
+    stationName: string;
+    /** ENABLE_NIGHT_SHIFTS: dim the station's lights between 19:30 and 07:30 station time */
+    nightShifts: boolean;
     /** LAVALAND_BUDGET / SPACE_BUDGET: how much ruin each gets (ruins have a cost) */
     lavalandBudget: number;
     spaceBudget: number;
@@ -129,6 +133,8 @@ export function loadSettings(): AppSettings {
       awayMissions: list("AWAY_MISSIONS"),
       gatewayDelayMinutes: num("GATEWAY_DELAY_MINUTES", 20),
       roundstartRaces: list("ROUNDSTART_RACES"),
+      stationName: env("STATIONNAME"),
+      nightShifts: bool("ENABLE_NIGHT_SHIFTS", false),
       lavalandBudget: num("LAVALAND_BUDGET", 60),
       spaceBudget: num("SPACE_BUDGET", 16),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),

@@ -1,6 +1,7 @@
 // Station control consoles. Ported from game/machinery/computer/robot.dm (robotics control), apc_control.dm
 // (power flow control), aifixer.dm (AI system integrity restorer), game/mecha/mecha_control_console.dm (exosuit
 // control and the tracking beacons) and game/machinery/bank_machine.dm (the vault's bank machine).
+import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -482,7 +483,7 @@ export class BankMachine extends Computer {
     return true;
   }
   uiData() {
-    let html = `Space Station 13 secure vault. Authorized personnel only.<br>Current Balance: $${departmentBudgets.CAR}<br>`;
+    let html = `${escapeHtml(stationName())} secure vault. Authorized personnel only.<br>Current Balance: $${departmentBudgets.CAR}<br>`;
     html += this.siphoning ? link("halt", "Halt Credit Siphon") : link("siphon", "Siphon Credits");
     return { html: `<center>${html}</center>` };
   }

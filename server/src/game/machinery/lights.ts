@@ -22,6 +22,11 @@ export class Light extends Machinery {
   baseState = "tube";
   on = false;
   brightness = 8;
+  nightshiftEnabled = false;
+  nightshiftAllowed = true;
+  nightshiftBrightness = 8;
+  nightshiftLightPower = 0.45;
+  nightshiftLightColor = "#FFDDCC";
   bulbPower = 1;
   bulbColour = "#FFFFFF";
   bulbEmergencyColour = "#FF3232";
@@ -33,7 +38,12 @@ export class Light extends Machinery {
 
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.updateLight(), 1);
+    this.addTimer(() => {
+      // sync up with the area's night lighting (lights built mid-shift)
+      const apc = this.getTurf()?.area?.apc as (object & { nightshiftLights?: boolean }) | null | undefined;
+      if (apc?.nightshiftLights) this.nightshiftEnabled = true;
+      this.updateLight();
+    }, 1);
   }
 
   override powerChange() {
@@ -54,10 +64,12 @@ export class Light extends Machinery {
       this.switchcount++;
       if (this.on && this.rigged) return void this.explode();
     }
-    this.lightRange = this.on ? this.brightness : 0;
-    this.lightPower = this.bulbPower;
+    // Night shift: dimmer and warmer, unless a fire alarm has them on emergency red
+    const night = this.nightshiftEnabled && this.nightshiftAllowed && !area?.fireAlarm;
+    this.lightRange = this.on ? (night ? this.nightshiftBrightness : this.brightness) : 0;
+    this.lightPower = night ? this.nightshiftLightPower : this.bulbPower;
     // A fire alarm in the area turns the lights emergency red
-    this.lightColor = area?.fireAlarm ? this.bulbEmergencyColour : this.bulbColour;
+    this.lightColor = area?.fireAlarm ? this.bulbEmergencyColour : night ? this.nightshiftLightColor : this.bulbColour;
     this.updateIcon();
   }
 
