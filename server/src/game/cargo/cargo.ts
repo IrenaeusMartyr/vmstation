@@ -39,6 +39,15 @@ export interface SupplyPack {
   /** small_item: shipped in a shared crate with the other small orders */
   smallItem: boolean;
   dangerous: boolean;
+  /** special: only orderable once something (a station goal) enables it */
+  special: boolean;
+}
+
+/** special_enabled: the special packs that can be ordered this round */
+export const specialEnabled = new Set<string>();
+/** Can this pack show up in the console right now */
+export function packAvailable(p: SupplyPack) {
+  return !p.hidden && (!p.special || specialEnabled.has(p.id));
 }
 
 /** Extra things vm/station stuffs into original crates (pack path -> item paths) */
@@ -51,7 +60,7 @@ export function supplyPacks(): SupplyPack[] {
   for (const p of subtypesOf("/datum/supply_pack")) {
     const v = resolvedVars(p);
     const contains = [...(Array.isArray(v.contains) ? v.contains : []), ...(PACK_EXTRAS[p] ?? [])].map((x: any) => x?.$type ?? x).filter((x: unknown) => typeof x === "string" && typeExists(x)) as string[];
-    if (!contains.length || v.special || v.adminSpawned || contains.some((c) => c.startsWith("/obj/item/modular_computer"))) continue;
+    if (!contains.length || v.adminSpawned || contains.some((c) => c.startsWith("/obj/item/modular_computer"))) continue;
     packs.push({
       id: p,
       name: String(v.name ?? p),
@@ -66,6 +75,7 @@ export function supplyPacks(): SupplyPack[] {
       hidden: !!v.hidden,
       smallItem: !!v.smallItem,
       dangerous: !!v.dangerous,
+      special: !!v.special,
     });
   }
   return packs;
@@ -268,7 +278,7 @@ export class CargoConsole extends Computer implements UIHost {
       moving: cargo.moving,
       requestOnly: this.requestonly,
       lastExport: cargo.lastExport,
-      packs: supplyPacks().filter((p) => !p.hidden && (!p.contraband || this.contraband || this.emagged)).map((p) => ({ id: p.id, name: p.name, group: p.group, cost: p.cost, desc: p.desc })),
+      packs: supplyPacks().filter((p) => packAvailable(p) && (!p.contraband || this.contraband || this.emagged)).map((p) => ({ id: p.id, name: p.name, group: p.group, cost: p.cost, desc: p.desc })),
       orders: cargo.orders.map((o) => ({ id: o.id, name: o.pack.name, cost: o.pack.cost, orderer: o.orderer, approved: o.approved })),
       requests: cargo.requests.map((o) => ({ id: o.id, name: o.pack.name, cost: o.pack.cost, orderer: o.orderer, reason: o.reason })),
     };
@@ -278,7 +288,7 @@ export class CargoConsole extends Computer implements UIHost {
     switch (action) {
       case "order": {
         const pack = supplyPacks().find((p) => p.id === params.id);
-        if (!pack) return false;
+        if (!pack || !packAvailable(pack)) return false;
         const o: Order = { id: cargo.nextId++, pack, orderer: name, reason: String(params.reason ?? "").slice(0, 200), approved: false };
         // Requests wait for approval; the main console's orders go straight on the shopping list (paid when they ship)
         if (this.requestonly) cargo.requests.push(o);

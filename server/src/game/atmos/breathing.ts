@@ -11,6 +11,7 @@ import { Space } from "../turfs/turfs";
 import { prob } from "../util";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
+import { getOrgan } from "../medical/organs";
 
 export const BODYTEMP_NORMAL = 310.15;
 const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
@@ -123,7 +124,9 @@ function breathe(c: Carbon) {
   }
   const plasmaman = c instanceof Human && c.species.id === "plasmaman";
   if (!plasmaman && pp("plasma") > SAFE_PLASMA_MAX) {
-    c.adjustToxLoss(Math.min(10, Math.max(1, pp("plasma") * 2)));
+    // tox_breath_dam_max: DNA vault lungs shrug it off
+    const lungs = c instanceof Human ? (getOrgan(c, "lungs") as { toxBreathDamMax?: number } | null) : null;
+    c.adjustToxLoss(Math.min(lungs?.toxBreathDamMax ?? 10, Math.max(Math.min(1, lungs?.toxBreathDamMax ?? 1), pp("plasma") * 2)));
     list.push({ id: "too_much_tox", state: "too_much_tox", name: "Choking (Plasma)", desc: "There's highly flammable, toxic plasma in the air and you're breathing it in. Find some fresh air." });
   }
   if (plasmaman && pp("o2") > 0.5) {

@@ -52,6 +52,9 @@ function randomStationArea() {
   return pick(areas);
 }
 
+/** E.weight *= mod: things that change an event's odds for the rest of the round (emagged meteor satellites) */
+export const eventWeightMods = new Map<string, number>();
+
 /** Other modules add their own events (alien infestation etc) */
 export function registerEvent(e: RoundEvent) {
   EVENTS.push(e);
@@ -217,7 +220,7 @@ class EventSubsystem extends Subsystem {
       return players >= min && minutes >= (e.earliest ?? 0) && (this.counts.get(e.id) ?? 0) < max;
     });
     if (!pool.length) return;
-    const weights = pool.map((e) => Math.max(0, Number(resolvedVars(e.path).weight ?? e.fallbackWeight)) || e.fallbackWeight);
+    const weights = pool.map((e) => (Math.max(0, Number(resolvedVars(e.path).weight ?? e.fallbackWeight)) || e.fallbackWeight) * (eventWeightMods.get(e.path) ?? 1));
     let r = Math.random() * weights.reduce((a, b) => a + b, 0);
     let chosen = pool[0];
     for (let i = 0; i < pool.length; i++) {

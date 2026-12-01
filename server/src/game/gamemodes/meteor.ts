@@ -68,7 +68,7 @@ export class Meteor extends Movable {
     super.destroy();
   }
 }
-const meteors = new Set<Meteor>();
+export const meteors = new Set<Meteor>();
 
 class MeteorSubsystem extends Subsystem {
   override name = "meteors";

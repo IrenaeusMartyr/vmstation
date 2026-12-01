@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 982 ported, 1418 typetree only, 528 not ported, 2928 files.
+Totals: 986 ported, 1414 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -4633,10 +4633,10 @@ Totals: 982 ported, 1418 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| bsa.dm | typetree only | 8 | - |
-| dna_vault.dm | typetree only | 3 | - |
-| shield.dm | typetree only | 4 | - |
-| station_goal.dm | typetree only | 2 | - |
+| bsa.dm | ported | 8 | [src/game/station_goals/bsa.ts](../server/src/game/station_goals/bsa.ts) |
+| dna_vault.dm | ported | 3 | [src/game/station_goals/dna_vault.ts](../server/src/game/station_goals/dna_vault.ts) |
+| shield.dm | ported | 4 | [src/game/station_goals/goals.ts](../server/src/game/station_goals/goals.ts) |
+| station_goal.dm | ported | 2 | [src/game/station_goals/goals.ts](../server/src/game/station_goals/goals.ts) |
 
 ## code/modules/surgery
 

@@ -274,10 +274,13 @@ export class Human extends Carbon {
     this.updateIcon();
   }
 
+  /** The DNA vault's per-person changes to species values (S.burnmod, S.armor) */
+  burnModOverride: number | null = null;
+  speciesArmorOverride: number | null = null;
   /** species/apply_damage: the species' brute and burn modifiers */
   override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
     if (kind === "brute") amount *= this.species.bruteMod;
-    else if (kind === "burn" || kind === "fire") amount *= this.species.burnMod;
+    else if (kind === "burn" || kind === "fire") amount *= this.burnModOverride ?? this.species.burnMod;
     return super.applyDamage(amount, kind, zone, blocked);
   }
 
@@ -769,7 +772,7 @@ export class Human extends Carbon {
       const i = this.slots[s];
       if (i && i.bodyPartsCovered & bit) total += (i.armor as any)?.[kind] ?? 0;
     }
-    return total + (this.armorMods[kind] ?? 0) + (kind !== "bio" && kind !== "rad" ? this.species.armor ?? 0 : 0);
+    return total + (this.armorMods[kind] ?? 0) + (kind !== "bio" && kind !== "rad" ? this.speciesArmorOverride ?? this.species.armor ?? 0 : 0);
   }
 
   override movementDelay() {

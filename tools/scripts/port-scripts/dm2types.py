@@ -99,6 +99,7 @@ def strip_comments(text):
     out = []
     i, n = 0, len(text)
     quote = None
+    embeds = []  # nested [expression] / "string" levels inside a double-quoted string
     braced = False  # inside {" "} multiline strings
     depth = 0
     while i < n:
@@ -130,8 +131,22 @@ def strip_comments(text):
                 out.append(text[i + 1])
                 i += 2
                 continue
-            if c == quote or c == "\n":
+            if c == "\n":
                 quote = None
+                embeds = []
+            elif embeds and embeds[-1] == "e":
+                # inside a [expression] embedded in a "string": quotes there open nested strings
+                if c == "]":
+                    embeds.pop()
+                elif c == '"':
+                    embeds.append("s")
+            elif c == "[" and quote == '"':
+                embeds.append("e")
+            elif c == quote:
+                if embeds:
+                    embeds.pop()
+                else:
+                    quote = None
             i += 1
             continue
         if text.startswith('{"', i):

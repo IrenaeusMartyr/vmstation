@@ -225,8 +225,10 @@ export class Mob extends Movable {
   }
 
   // ---- clicking ----
+  /** next_move_modifier: multiplies click delays (DNA vault arm muscles halve them) */
+  nextMoveModifier = 1;
   changeNextMove(deciseconds: number) {
-    this.nextMove = Date.now() + deciseconds * 100;
+    this.nextMove = Date.now() + deciseconds * this.nextMoveModifier * 100;
   }
 
   canClick() {

@@ -13,5 +13,15 @@
    "id": 0
   },
   "parent": "/obj/machinery"
+ },
+ "/obj/machinery/satellite/meteor_shield": {
+  "vars": {
+   "name": " Meteor Shield Satellite",
+   "desc": "A meteor point-defense satellite.",
+   "mode": "M-SHIELD",
+   "speedProcess": true,
+   "killRange": 14
+  },
+  "parent": "/obj/machinery/satellite"
  }
 }
