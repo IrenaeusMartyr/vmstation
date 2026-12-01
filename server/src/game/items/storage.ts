@@ -36,6 +36,8 @@ export class Storage extends Item implements UIHost {
   /** Only these types can go in (null = anything that fits) */
   canHold: string[] | null = null;
   cantHold: string[] | null = null;
+  /** exception_hold: these fit whatever their size (katanas in a fedora) */
+  exceptionHold: string[] | null = null;
   /** Stuff to put in us on spawn (PopulateContents in the original) */
   startingContents: Record<string, number> | null = null;
   rustleSound = true;
@@ -101,7 +103,7 @@ export class Storage extends Item implements UIHost {
       say(`${escapeHtml(this.name)} cannot hold ${escapeHtml(item.name)}!`);
       return false;
     }
-    if (item.wClass > this.maxWClass) {
+    if (item.wClass > this.maxWClass && !this.exceptionHold?.some((t) => item.isType(t))) {
       say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
       return false;
     }

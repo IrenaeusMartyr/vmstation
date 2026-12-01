@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 981 ported, 1419 typetree only, 528 not ported, 2928 files.
+Totals: 982 ported, 1418 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -543,7 +543,7 @@ Totals: 981 ported, 1419 typetree only, 528 not ported, 2928 files.
 | bag_of_holding.dm | not ported | 0 | - |
 | bluespace.dm | typetree only | 1 | - |
 | implant.dm | typetree only | 1 | - |
-| pockets.dm | typetree only | 7 | - |
+| pockets.dm | ported | 7 | [src/game/items/pockets.ts](../server/src/game/items/pockets.ts) |
 | rped.dm | typetree only | 2 | - |
 | stack.dm | typetree only | 1 | - |
 | wallet.dm | not ported | 0 | - |
@@ -2646,7 +2646,7 @@ Totals: 981 ported, 1419 typetree only, 528 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | chameleon.dm | ported | 20 | [src/game/items/chameleon.ts](../server/src/game/items/chameleon.ts) |
-| clothing.dm | ported | 2 | [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
+| clothing.dm | ported | 2 | [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/pockets.ts](../server/src/game/items/pockets.ts), [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
 
 ## code/modules/clothing/ears
 
@@ -2757,7 +2757,7 @@ Totals: 981 ported, 1419 typetree only, 528 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _under.dm | ported | 1 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
-| accessories.dm | ported | 29 | [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
+| accessories.dm | ported | 29 | [src/game/items/pockets.ts](../server/src/game/items/pockets.ts), [src/game/items/uniforms.ts](../server/src/game/items/uniforms.ts) |
 | color.dm | typetree only | 21 | - |
 | costume.dm | typetree only | 34 | - |
 | miscellaneous.dm | typetree only | 14 | - |

@@ -253,7 +253,8 @@ Legend: ✅ ported · 🟡 partly ported (playable, missing bits listed) · ❌ 
 | transit tubes | structures/transit_tubes/*.dm | objects/transit_tubes.ts | done |
 | hallucinations | flufftext/Hallucination.dm, projectile/special/hallucination.dm | hallucination.ts (per-viewer images via game.viewerAppearance) | done |
 | vape & revolvers | cigs_lighters.dm vape, ballistic/revolver.dm spin and russian | items/vape.ts, combat/revolvers.ts | done |
-| uniforms & accessories | under/_under.dm, accessories.dm, soft_caps.dm, helmet.dm lights | items/uniforms.ts | done (pocket protector storage not yet) |
+| uniforms & accessories | under/_under.dm, accessories.dm, soft_caps.dm, helmet.dm lights | items/uniforms.ts | done |
+| clothing pockets | datums/components/storage/concrete/pockets.dm, clothing.dm pocket_storage_component_path, accessories.dm TakeComponent | items/pockets.ts (+ preAttackHand/preAltClick click hooks, Storage.exceptionHold) | done: boots (quickdraw knives), fedoras (katana exception), taqiyahs, the Russian helmet, pocket protectors on jumpsuits |
 | matches, sand, reinforced floors | cigs_lighters.dm match, asteroid.dm, reinf_floor.dm | items/matches.ts, turfs/turfs.ts | done |
 | boxes & fancy packs | storage/boxes.dm (fold, illustration), storage/fancy.dm | items/fancy.ts | done |
 | hard hats & comfy chairs | head/hardhat.dm, chair.dm comfy armrests | items/uniforms.ts, objects/comfy_chairs.ts | done |

@@ -118,6 +118,7 @@ import "./items/secure_storage";
 import "./items/pet_carrier";
 import "./items/vape";
 import "./items/uniforms";
+import "./items/pockets";
 import "./items/fancy";
 import "./items/matches";
 import "./items/light_bulbs";

@@ -156,6 +156,10 @@ function unarmedAttack(mob: Mob, target: Atom, params: ClickParams) {
   }
   if ((mob as any).unarmedAttackSpecial?.(target)) return;
   world.events.emit("touched", target, mob, null);
+  // COMSIG_ATOM_ATTACK_HAND: components (clothing pockets) can take the click first
+  const pre = { handled: false };
+  world.events.emit("preAttackHand", target, mob, pre);
+  if (pre.handled) return;
   target.attackHand(mob);
 }
 
@@ -179,6 +183,10 @@ function ctrlClick(mob: Mob, target: Atom) {
 function altClick(mob: Mob, target: Atom) {
   // AltClickOn(): some mobs have their own alt click (guardians' bombs and beacons)
   if ((mob as Mob & { altClickOn?(t: Atom): boolean }).altClickOn?.(target)) return;
+  // COMSIG_CLICK_ALT: components (clothing pockets) can take the click first
+  const pre = { handled: false };
+  world.events.emit("preAltClick", target, mob, pre);
+  if (pre.handled) return;
   if ((target as any).altClick?.(mob)) return;
   // Default (turf AltClick): list that tile's contents in a stat panel tab, or stop listing it
   const t = target.getTurf();
