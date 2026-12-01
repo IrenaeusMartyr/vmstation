@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 920 ported, 1477 typetree only, 531 not ported, 2928 files.
+Totals: 927 ported, 1470 typetree only, 531 not ported, 2928 files.
 
 ## code
 
@@ -1372,7 +1372,7 @@ Totals: 920 ported, 1477 typetree only, 531 not ported, 2928 files.
 | quantum_keycard.dm | typetree only | 1 | - |
 | reverse_bear_trap.dm | typetree only | 1 | - |
 | scanners.dm | ported | 7 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/research/nanite_machines.ts](../server/src/game/research/nanite_machines.ts) |
-| sensor_device.dm | typetree only | 1 | - |
+| sensor_device.dm | ported | 1 | [src/game/medical/medical_tools.ts](../server/src/game/medical/medical_tools.ts) |
 | swapper.dm | typetree only | 1 | - |
 | taperecorder.dm | ported | 4 | [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts) |
 | traitordevices.dm | typetree only | 4 | - |
@@ -4358,7 +4358,7 @@ Totals: 920 ported, 1477 typetree only, 531 not ported, 2928 files.
 | dropper.dm | typetree only | 1 | - |
 | glass.dm | ported | 25 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
 | hypospray.dm | ported | 18 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
-| medigel.dm | typetree only | 5 | - |
+| medigel.dm | ported | 5 | [src/game/medical/medical_tools.ts](../server/src/game/medical/medical_tools.ts) |
 | patch.dm | typetree only | 4 | - |
 | pill.dm | ported | 27 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
 | spray.dm | ported | 16 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts) |
@@ -4706,11 +4706,11 @@ Totals: 920 ported, 1477 typetree only, 531 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | appendix.dm | typetree only | 1 | - |
-| augments_arms.dm | typetree only | 13 | - |
-| augments_chest.dm | typetree only | 5 | - |
-| augments_eyes.dm | typetree only | 5 | - |
-| augments_internal.dm | typetree only | 7 | - |
-| autosurgeon.dm | typetree only | 6 | - |
+| augments_arms.dm | ported | 13 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
+| augments_chest.dm | ported | 5 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
+| augments_eyes.dm | ported | 5 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
+| augments_internal.dm | ported | 7 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
+| autosurgeon.dm | ported | 6 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | ears.dm | typetree only | 5 | - |
 | eyes.dm | ported | 15 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | heart.dm | ported | 7 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |

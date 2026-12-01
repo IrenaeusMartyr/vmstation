@@ -285,6 +285,7 @@ export class Living extends Mob {
   stun(ds: number) {
     ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
@@ -292,6 +293,7 @@ export class Living extends Mob {
   knockdown(ds: number) {
     ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
@@ -299,6 +301,7 @@ export class Living extends Mob {
   paralyze(ds: number) {
     ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);

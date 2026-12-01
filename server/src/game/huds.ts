@@ -31,6 +31,11 @@ function hudsOf(viewer: Mob): HudType[] {
   const g = viewer.slots.glasses;
   const t = g ? initial<number>(g.type, "hudType") : undefined;
   if (t === HudType.Medical || t === HudType.Security) out.push(t);
+  // HUD implants
+  for (const o of viewer.contents) {
+    const t2 = (o as { implantHudType?(): number }).implantHudType?.();
+    if ((t2 === HudType.Medical || t2 === HudType.Security) && !out.includes(t2)) out.push(t2);
+  }
   // Helmets with a built-in data HUD (the flight helmet) add theirs
   for (const h of (viewer.slots.head as { datahuds?: HudType[] } | null)?.datahuds ?? []) if (!out.includes(h)) out.push(h);
   return out;

@@ -273,7 +273,17 @@ export class CrewMonitor extends Computer implements UIHost {
   uiKind = "crewmonitor";
   uiSize: [number, number] = [520, 520];
   uiData() {
-    const out: unknown[] = [];
+    return crewMonitorData();
+  }
+  uiAct() {
+    return false;
+  }
+}
+
+/** GLOB.crewmonitor: everyone on the station (and CentCom) with their suit sensors on, at their sensor level */
+export function crewMonitorData() {
+  const out: unknown[] = [];
+  {
     for (const m of world.mobs) {
       if (!(m instanceof Human) || m.z !== world.stationZ && m.z !== 1) continue;
       const u = m.slots.w_uniform;
@@ -289,11 +299,8 @@ export class CrewMonitor extends Computer implements UIHost {
         pos: mode >= 3 ? [m.x, m.y] : null,
       });
     }
-    return { crew: out };
   }
-  uiAct() {
-    return false;
-  }
+  return { crew: out };
 }
 
 /** Security cameras. Your view jumps to the camera until you move or close the window */

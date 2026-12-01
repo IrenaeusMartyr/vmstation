@@ -18,6 +18,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { getOrgan } from "../medical/organs";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { registerUI } from "../ui";
 
 // ---- bruise packs, ointment, gauze ----
 export class MedicalStack extends Stack {
@@ -238,43 +239,124 @@ export class BikeHorn extends Item {
   }
 }
 
-// ---- pinpointers (the captain's nuke disk tracker) ----
+// ---- pinpointers (game/objects/items/pinpointer.dm) ----
+/** The base pinpointer, and the captain's (the nuke ops') tracker for the nuclear authentication disk */
 export class Pinpointer extends Item {
   override type = "/obj/item/pinpointer";
   active = false;
+  /** minimum_range: how close counts as "here" */
+  minimumRange = 0;
+  /** alert: the red arrows */
+  alert = false;
+  /** What it's locked onto */
+  tracked: Atom | null = null;
+  private arrow: string | null = null;
+  /** scan_for_target(): the nuke disk, by default */
+  scanForTarget() {
+    this.tracked = [...world.atoms.values()].find((a) => a.isType("/obj/item/disk/nuclear") && !a.destroyed) ?? null;
+  }
   target(): Atom | null {
-    return [...world.atoms.values()].find((a) => a.isType("/obj/item/disk/nuclear")) ?? null;
+    return this.tracked;
   }
   override attackSelf(user: Mob) {
+    this.toggleOn();
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.active ? "" : "de"}activates their pinpointer.</span>`, `<span class='notice'>You ${this.active ? "" : "de"}activate your pinpointer.</span>`);
+  }
+  toggleOn() {
     this.active = !this.active;
-    user.toChat(`<span class='notice'>You ${this.active ? "activate" : "deactivate"} ${escapeHtml(this.name)}.</span>`);
+    this.playSound("sound/items/screwdriver2.ogg", 50, true);
     if (this.active) SSobj.processing.add(this);
-    else this.iconState = "pinpointer";
+    else this.tracked = null;
+    this.updateArrow();
   }
   process() {
     if (!this.active) return PROCESS_KILL;
-    const me = this.getTurf();
-    const t = this.target()?.getTurf();
-    if (!me || !t || t.z !== me.z) {
-      this.iconState = "pinonnull";
-      return undefined;
-    }
-    const d = Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y));
-    if (d === 0) this.iconState = "pinondirect";
-    else {
-      this.dir = dirTowards(me, t);
-      this.iconState = d <= 8 ? "pinonclose" : d <= 16 ? "pinonmedium" : "pinonfar";
-    }
+    this.scanForTarget();
+    this.updateArrow();
     return undefined;
+  }
+  /** update_icon(): the arrow overlay, close, medium or far */
+  updateArrow() {
+    let st: string | null = null;
+    const pre = `pinon${this.alert ? "alert" : ""}`;
+    if (this.active) {
+      const me = this.getTurf();
+      const t = this.target()?.getTurf();
+      if (!t || !me || t.z !== me.z) st = `${pre}null`;
+      else if (Math.hypot(t.x - me.x, t.y - me.y) <= this.minimumRange) st = `${pre}direct`;
+      else {
+        this.dir = dirTowards(me, t);
+        const d = Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y));
+        st = this.alert ? "pinonalert" : d <= 8 ? "pinonclose" : d <= 16 ? "pinonmedium" : "pinonfar";
+      }
+    }
+    if (st !== this.arrow) {
+      this.arrow = st;
+      this.updateIcon();
+    }
+  }
+  override buildOverlays() {
+    return this.arrow ? [{ icon: this.icon, state: this.arrow }] : [];
   }
   override examine(user: Mob) {
     const l = super.examine(user);
     const me = this.getTurf();
     const t = this.target()?.getTurf();
-    if (this.active && me && t) l.push(t.z === me.z ? `It's pointing ${["north", "south", "", "east", "", "", "", "west"][Math.log2(dirTowards(me, t) & 15 || 1)] ?? "somewhere"}, ${Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y))} tiles away.` : "The arrow is spinning. The disk isn't on this level.");
+    if (this.active && me && t) l.push(t.z === me.z ? `It's pointing ${["north", "south", "", "east", "", "", "", "west"][Math.log2(dirTowards(me, t) & 15 || 1)] ?? "somewhere"}, ${Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y))} tiles away.` : "The arrow is spinning. Its target isn't on this level.");
     return l;
   }
 }
+
+/** The crew pinpointer: points at one crewmember whose suit sensors are on full (tracking) */
+export class CrewPinpointer extends Pinpointer {
+  override type = "/obj/item/pinpointer/crew";
+  ignoreSuitSensorLevel = false;
+  hasOwner = false;
+  pinpointerOwner: Mob | null = null;
+  /** trackable(): same level, a jumpsuit with sensors on tracking */
+  trackable(h: Human) {
+    const here = this.getTurf();
+    const u = h.slots.w_uniform as (Item & { hasSensor?: number; sensorMode?: number }) | null;
+    if (!here || h.z !== here.z || !u?.isType("/obj/item/clothing/under")) return false;
+    return !!u.hasSensor && ((u.sensorMode ?? 0) >= 3 || this.ignoreSuitSensorLevel);
+  }
+  override scanForTarget() {
+    if (this.tracked instanceof Human && !this.trackable(this.tracked)) this.tracked = null;
+    if (!this.tracked) this.active = false;
+  }
+  override attackSelf(user: Mob) {
+    if (this.active) {
+      this.toggleOn();
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} deactivates their pinpointer.</span>`, "<span class='notice'>You deactivate your pinpointer.</span>");
+      return;
+    }
+    if (this.hasOwner && !this.pinpointerOwner) this.pinpointerOwner = user;
+    if (this.pinpointerOwner && this.pinpointerOwner !== user) return user.toChat("<span class='notice'>The pinpointer doesn't respond. It seems to only recognise its owner.</span>");
+    const counts = new Map<string, number>();
+    const options: { id: string; name: string }[] = [];
+    for (const h of world.instancesOf(Human)) {
+      if (!this.trackable(h)) continue;
+      const id = (h.slots.wear_id as (Item & { registeredName?: string; getId?(): { registeredName?: string } | null }) | null);
+      let name = id?.getId?.()?.registeredName || id?.registeredName || "Unknown";
+      const n = counts.get(name) ?? 0;
+      counts.set(name, n + 1);
+      if (n) name = `${name} (${n + 1})`;
+      options.push({ id: String(h.id), name });
+    }
+    if (!options.length) return user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)}'s pinpointer fails to detect a signal.</span>`, "<span class='notice'>Your pinpointer fails to detect a signal.</span>");
+    user.client?.openWindow({ id: `picker:crewpin${this.id}`, kind: "picker", title: "Person to track", width: 300, height: 360, data: { ui: "crewpinpointer", action: "pick", arg: "who", extra: { pin: this.id }, options } });
+  }
+}
+registerUI("crewpinpointer", (p, _a, params) => {
+  const pin = world.get(Number(params.pin));
+  const who = world.get(Number(params.who));
+  const m = p.mob;
+  if (!(pin instanceof CrewPinpointer) || !(who instanceof Human) || !m || !m.holds(pin) || m.incapacitated() || pin.active) return;
+  pin.tracked = who;
+  pin.toggleOn();
+  m.visibleMessage(`<span class='notice'>${escapeHtml(m.name)} activates their pinpointer.</span>`, "<span class='notice'>You activate your pinpointer.</span>");
+});
+
 function dirTowards(a: Turf, b: Turf) {
   const dx = Math.sign(b.x - a.x);
   const dy = Math.sign(b.y - a.y);
@@ -349,6 +431,7 @@ registerType("/obj/item/lighter", Lighter);
 registerType("/obj/item/clothing/mask/cigarette", Cigarette);
 registerType("/obj/item/bikehorn", BikeHorn);
 registerType("/obj/item/pinpointer", Pinpointer);
+registerType("/obj/item/pinpointer/crew", CrewPinpointer);
 registerType("/obj/item/gps", GPS);
 registerType("/obj/item/clothing/neck/stethoscope", Stethoscope);
 registerType("/obj/item/reagent_containers/food/snacks/monkeycube", MonkeyCube);

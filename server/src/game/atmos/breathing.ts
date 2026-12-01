@@ -66,7 +66,9 @@ export function getInternalsTank(c: Carbon): (Item & { air: GasMixture }) | null
   const mask = h.slots?.wear_mask as any;
   // tank has to still be on you and you need a mask that connects (or a sealed helmet)
   const helmet = h.slots?.head as any;
-  if (!c.holds(tank) || !((mask?.clothingFlags & MASKINTERNALS) || (helmet?.clothingFlags & STOPSPRESSUREDAMAGE))) {
+  // A breathing tube implant connects internals without a mask
+  const tube = c.contents.some((o) => o.isType("/obj/item/organ/cyberimp/mouth/breathing_tube"));
+  if (!c.holds(tank) || !((mask?.clothingFlags & MASKINTERNALS) || (helmet?.clothingFlags & STOPSPRESSUREDAMAGE) || tube)) {
     c.internal = null;
     c.toChat("<span class='notice'>Your internals are disconnected.</span>");
     c.updateHud();

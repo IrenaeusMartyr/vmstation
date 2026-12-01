@@ -54,6 +54,9 @@ export class Jetpack extends Tank {
 type Thruster = { on: boolean; thrust(): boolean };
 function jetpackOf(m: Mob): Thruster | null {
   if (!(m instanceof Human)) return null;
+  // Implanted thrusters, when they're on
+  const imp = m.contents.find((o) => o.isType("/obj/item/organ/cyberimp/chest/thrusters") && (o as unknown as Thruster).on) as unknown as Thruster | undefined;
+  if (imp) return imp;
   // A hardsuit's built-in jetpack comes first when it's switched on
   const built = (m.slots.wear_suit as (Item & { suitJetpack?: SuitJetpack | null }) | null)?.suitJetpack;
   if (built?.on) return built;

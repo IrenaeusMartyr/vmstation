@@ -1,0 +1,477 @@
+// Cybernetic implants (modules/surgery/organs/augments_*.dm) and the autosurgeon (autosurgeon.dm). Robotics prints
+// them and surgery (or an autosurgeon) puts them in:
+//  - HUD implants show a medical or security HUD without glasses
+//  - the anti-drop implant locks your grip, the CNS rebooter shakes off stuns after four seconds
+//  - the breathing tube lets you run internals without a mask
+//  - nutriment pumps feed you when you're starving (or just hungry, PLUS), the reviver patches you up while you're out
+//  - implantable thrusters fly you around in zero gravity on the air around you or your internals
+//  - arm implants hide a toolset, surgical tools, a gun, a blade or a flash in your arm, popped out with a button
+// An EMP upsets every one of them in its own way
+import { world } from "../../engine/world";
+import { escapeHtml } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import { Stat, NODROP } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import { registerType } from "../../engine/registry";
+import { resolvedVars, typeExists } from "../../engine/typetree";
+import { Organ, insertOrgan, organs } from "./organs";
+import { Human } from "../mobs/human";
+import { Living } from "../mobs/living";
+import { airOf } from "../atmos/air";
+import { pick, prob } from "../util";
+
+const e = escapeHtml;
+const ORGAN_SYNTHETIC = 1 << 0;
+const ORGAN_FAILING = 1 << 2;
+const NUTRITION_LEVEL_STARVING = 150;
+const NUTRITION_LEVEL_HUNGRY = 250;
+
+export class CyberImp extends Organ {
+  override type = "/obj/item/organ/cyberimp";
+  implantColor = "#FFFFFF";
+  implantOverlay: string | null = null;
+  /** syndicate_implant: hidden from health analyzers and medical HUDs */
+  syndicateImplant = false;
+  owner: Human | null = null;
+  override initialize() {
+    super.initialize();
+    this.organFlags |= ORGAN_SYNTHETIC;
+    this.updateIcon();
+  }
+  override buildOverlays() {
+    return this.implantOverlay ? [{ icon: this.icon, state: this.implantOverlay, color: this.implantColor }] : [];
+  }
+  /** Insert() */
+  onInsert(h: Human) {
+    this.owner = h;
+  }
+  /** Remove() */
+  onRemove(_h: Human) {
+    this.owner = null;
+  }
+  /** Damaged organs only heal; implants don't rot either */
+  override decay() {}
+}
+
+// ---- eyes: HUD implants ----
+export class HudImplant extends CyberImp {
+  override type = "/obj/item/organ/cyberimp/eyes/hud";
+  /** 4 medical, 2 security (the HUD types the huds module knows) */
+  implantHudType(): number {
+    if (this.isType("/obj/item/organ/cyberimp/eyes/hud/medical")) return 4;
+    if (this.isType("/obj/item/organ/cyberimp/eyes/hud/security")) return 2;
+    return 0;
+  }
+}
+
+// ---- brain ----
+export class BrainImp extends CyberImp {
+  override type = "/obj/item/organ/cyberimp/brain";
+  override empAct(severity: number) {
+    if (!this.owner) return;
+    this.owner.stun(200 / severity);
+    this.owner.toChat("<span class='warning'>Your body seizes up!</span>");
+  }
+}
+
+export class AntiDrop extends BrainImp {
+  override type = "/obj/item/organ/cyberimp/brain/anti_drop";
+  active = false;
+  stored: Item[] = [];
+  override onInsert(h: Human) {
+    super.onInsert(h);
+    h.addAction({ id: `antidrop${this.id}`, name: "Toggle anti-drop implant", icon: this.icon, state: this.iconState, use: () => this.toggle() });
+  }
+  override onRemove(h: Human) {
+    if (this.active) this.toggle();
+    h.removeAction(`antidrop${this.id}`);
+    super.onRemove(h);
+  }
+  /** ui_action_click() */
+  toggle() {
+    const o = this.owner;
+    if (!o) return;
+    this.active = !this.active;
+    if (this.active) {
+      this.stored = o.held.filter((i): i is Item => !!i);
+      if (!this.stored.length) {
+        o.toChat("<span class='notice'>You are not holding any items, your hands relax...</span>");
+        this.active = false;
+        return;
+      }
+      for (const i of this.stored) {
+        o.toChat(`<span class='notice'>Your ${o.held[0] === i ? "left" : "right"} hand's grip tightens.</span>`);
+        i.itemFlags |= NODROP;
+      }
+    } else {
+      this.release();
+      o.toChat("<span class='notice'>Your hands relax...</span>");
+    }
+  }
+  release() {
+    for (const i of this.stored) i.itemFlags &= ~NODROP;
+    this.stored = [];
+  }
+  override empAct(severity: number) {
+    super.empAct(severity);
+    const o = this.owner;
+    if (!o) return;
+    if (this.active) this.release();
+    const range = severity ? 10 : 5;
+    for (const i of [...o.held]) {
+      if (!i) continue;
+      const t = world.turfAt(o.x + Math.floor(Math.random() * (range * 2 + 1)) - range, o.y + Math.floor(Math.random() * (range * 2 + 1)) - range, o.z);
+      if (!t) continue;
+      o.toChat(`<span class='warning'>Your ${o.held[0] === i ? "left" : "right"} hand spasms and throws the ${e(i.name)}!</span>`);
+      o.dropItem(i);
+      i.throwAt(t, range, 2, o);
+    }
+    this.active = false;
+  }
+}
+
+export class AntiStun extends BrainImp {
+  override type = "/obj/item/organ/cyberimp/brain/anti_stun";
+  stunCapAmount = 40;
+  private clearAt = 0;
+  /** on_signal(): a stun of any kind, cleared four seconds later (the timer restarts with each new stun) */
+  onStunned() {
+    if (this.failing || !this.owner) return;
+    const at = Date.now() + this.stunCapAmount * 100;
+    this.clearAt = at;
+    this.addTimer(() => {
+      if (this.clearAt !== at) return;
+      this.clearStuns();
+    }, this.stunCapAmount);
+  }
+  clearStuns() {
+    const o = this.owner;
+    if (!o || this.failing) return;
+    o.stunnedUntil = o.knockdownUntil = o.paralyzedUntil = 0;
+    o.updateMobility();
+  }
+  override empAct(severity: number) {
+    if (this.failing) return;
+    this.organFlags |= ORGAN_FAILING;
+    this.addTimer(() => (this.organFlags &= ~ORGAN_FAILING), 90 / severity);
+  }
+}
+
+// ---- mouth ----
+export class BreathingTube extends CyberImp {
+  override type = "/obj/item/organ/cyberimp/mouth/breathing_tube";
+  override empAct(severity: number) {
+    if (!this.owner || !prob(60 / severity)) return;
+    this.owner.toChat("<span class='warning'>Your breathing tube suddenly closes!</span>");
+    this.owner.losebreath += 2;
+  }
+}
+
+// ---- chest ----
+export class NutrimentPump extends CyberImp {
+  override type = "/obj/item/organ/cyberimp/chest/nutriment";
+  synthesizing = false;
+  hungerThreshold = NUTRITION_LEVEL_STARVING;
+  poisonAmount = 5;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/item/organ/cyberimp/chest/nutriment/plus")) {
+      this.hungerThreshold = NUTRITION_LEVEL_HUNGRY;
+      this.poisonAmount = 10;
+    }
+  }
+  override onLife(owner: Human) {
+    super.onLife(owner);
+    if (this.synthesizing || owner.nutrition > this.hungerThreshold) return;
+    this.synthesizing = true;
+    owner.toChat("<span class='notice'>You feel less hungry...</span>");
+    owner.nutrition += 50;
+    this.addTimer(() => (this.synthesizing = false), 50);
+  }
+  override empAct(severity: number) {
+    if (!this.owner) return;
+    this.owner.reagents.add("/datum/reagent/toxin/bad_food", this.poisonAmount / severity);
+    this.owner.toChat("<span class='warning'>You feel like your insides are burning.</span>");
+  }
+}
+
+export class Reviver extends CyberImp {
+  override type = "/obj/item/organ/cyberimp/chest/reviver";
+  reviveCost = 0;
+  reviving = false;
+  cooldown = 0;
+  override onLife(owner: Human) {
+    super.onLife(owner);
+    if (this.reviving) {
+      if (owner.stat === Stat.Unconscious) this.addTimer(() => this.heal(), 30);
+      else {
+        this.cooldown = Date.now() + this.reviveCost * 100;
+        this.reviving = false;
+        owner.toChat(`<span class='notice'>Your reviver implant shuts down and starts recharging. It will be ready again in ${Math.ceil(this.reviveCost / 10)} seconds.</span>`);
+      }
+      return;
+    }
+    if (this.cooldown > Date.now() || owner.stat !== Stat.Unconscious || owner.suiciding) return;
+    this.reviveCost = 0;
+    this.reviving = true;
+    owner.toChat("<span class='notice'>You feel a faint buzzing as your reviver implant starts patching your wounds...</span>");
+  }
+  heal() {
+    const o = this.owner;
+    if (!o) return;
+    if (o.oxyLoss) {
+      o.adjustOxyLoss(-5);
+      this.reviveCost += 5;
+    }
+    if (o.bruteLoss) {
+      o.adjustBruteLoss(-2);
+      this.reviveCost += 40;
+    }
+    if (o.fireLoss) {
+      o.adjustFireLoss(-2);
+      this.reviveCost += 40;
+    }
+    if (o.toxLoss) {
+      o.adjustToxLoss(-1);
+      this.reviveCost += 40;
+    }
+  }
+  override empAct(severity: number) {
+    const o = this.owner;
+    if (!o) return;
+    if (this.reviving) this.reviveCost += 200;
+    else this.cooldown += 20_000;
+    const heart = organs(o).find((x) => x.slot === "heart");
+    if (o.stat !== Stat.Dead && heart && !heart.stopped && prob(50 / severity)) {
+      heart.stopped = true;
+      o.toChat("<span class='userdanger'>You feel a horrible agony in your chest!</span>");
+      this.addTimer(() => {
+        if (!this.owner) return;
+        heart.stopped = false;
+        if (o.stat === Stat.Conscious) o.toChat("<span class='notice'>You feel your heart beating again!</span>");
+      }, 600 / severity);
+    }
+  }
+}
+
+export class Thrusters extends CyberImp {
+  override type = "/obj/item/organ/cyberimp/chest/thrusters";
+  on = false;
+  override onInsert(h: Human) {
+    super.onInsert(h);
+    h.addAction({ id: `thrusters${this.id}`, name: "Toggle implantable thrusters", icon: this.icon, state: this.iconState, use: () => this.toggle() });
+  }
+  override onRemove(h: Human) {
+    if (this.on) this.toggle(true);
+    h.removeAction(`thrusters${this.id}`);
+    super.onRemove(h);
+  }
+  toggle(silent = false) {
+    const o = this.owner;
+    if (!this.on) {
+      if (this.failing) return silent || o?.toChat("<span class='warning'>Your thrusters set seems to be broken!</span>");
+      this.on = true;
+      if (this.thrust()) silent || o?.toChat("<span class='notice'>You turn your thrusters set on.</span>");
+    } else {
+      this.on = false;
+      silent || o?.toChat("<span class='notice'>You turn your thrusters set off.</span>");
+    }
+    this.iconState = this.on ? "imp_jetpack-on" : "imp_jetpack";
+  }
+  /** allow_thrust(): air around you first, then your internals */
+  thrust(): boolean {
+    const o = this.owner;
+    if (!this.on || !o) return false;
+    const t = o.getTurf();
+    if (!t) return false;
+    const air = airOf(t);
+    if (air && air.pressure() > 30) return true;
+    const tank = o.internal as (Item & { air?: { totalMoles(): number; remove(n: number): unknown } }) | null;
+    if (tank?.air && tank.air.totalMoles() > 0.01) {
+      tank.air.remove(0.01);
+      return true;
+    }
+    this.toggle(true);
+    return false;
+  }
+}
+
+// ---- arms ----
+export class ArmImplant extends CyberImp {
+  override type = "/obj/item/organ/cyberimp/arm";
+  items: Item[] = [];
+  /** The item that's out, if any (holder in the original) */
+  extended: Item | null = null;
+  override initialize() {
+    super.initialize();
+    // contents = newlist(...): the tools that live in the arm
+    const raw = resolvedVars(this.type).contents as { $raw?: string } | undefined;
+    for (const path of raw?.$raw?.match(/\/obj\/[\w/]+/g) ?? []) if (typeExists(path)) this.items.push(world.spawn<Item>(path, this));
+    this.setSlotFromZone();
+  }
+  setSlotFromZone() {
+    this.slot = this.zone === "l_arm" ? "l_arm_device" : "r_arm_device";
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`<span class='info'>${e(this.name)} is assembled in the ${this.zone === "r_arm" ? "right" : "left"} arm configuration. You can use a screwdriver to reassemble it.</span>`);
+    return l;
+  }
+  async screwdriverAct(user: Mob, tool: Item) {
+    tool.playSound(tool.usesound || "sound/items/screwdriver.ogg", 50, true);
+    this.zone = this.zone === "r_arm" ? "l_arm" : "r_arm";
+    this.setSlotFromZone();
+    user.toChat(`<span class='notice'>You modify ${e(this.name)} to be installed on the ${this.zone === "r_arm" ? "right" : "left"} arm.</span>`);
+    return true;
+  }
+  override onInsert(h: Human) {
+    super.onInsert(h);
+    h.addAction({ id: `armimp${this.id}`, name: `Toggle ${this.name}`, icon: this.icon, state: this.iconState, use: () => this.uiActionClick() });
+  }
+  override onRemove(h: Human) {
+    this.retract();
+    h.removeAction(`armimp${this.id}`);
+    super.onRemove(h);
+  }
+  override empAct(severity: number) {
+    if (prob(15 / severity) && this.owner) {
+      this.owner.toChat(`<span class='warning'>${e(this.name)} is hit by EMP!</span>`);
+      this.retract();
+    }
+  }
+  retract() {
+    const o = this.owner;
+    const it = this.extended;
+    if (!o || !it || it.loc === this) return;
+    o.visibleMessage(`<span class='notice'>${e(o.name)} retracts ${e(it.name)} back into their ${this.zone === "r_arm" ? "right" : "left"} arm.</span>`, `<span class='notice'>${e(it.name)} snaps back into your ${this.zone === "r_arm" ? "right" : "left"} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
+    it.itemFlags &= ~NODROP;
+    o.unequip(it, true);
+    it.forceMove(this);
+    this.extended = null;
+    o.playSound("sound/mecha/mechmove03.ogg", 50, true);
+  }
+  extend(it: Item) {
+    const o = this.owner;
+    if (!o || it.loc !== this) return;
+    const hand = this.zone === "r_arm" ? 1 : 0;
+    const there = o.held[hand];
+    if (there) {
+      if (!o.dropItem(there)) return o.toChat(`<span class='warning'>Your ${e(there.name)} interferes with ${e(this.name)}!</span>`);
+      o.toChat(`<span class='notice'>You drop ${e(there.name)} to activate ${e(this.name)}!</span>`);
+    }
+    this.extended = it;
+    it.itemFlags |= NODROP;
+    if (!o.putInHand(it, hand)) {
+      this.extended = null;
+      it.itemFlags &= ~NODROP;
+      return o.toChat(`<span class='warning'>Your ${e(this.name)} fails to activate!</span>`);
+    }
+    o.activeHand = hand;
+    o.visibleMessage(`<span class='notice'>${e(o.name)} extends ${e(it.name)} from their ${hand ? "right" : "left"} arm.</span>`, `<span class='notice'>You extend ${e(it.name)} from your ${hand ? "right" : "left"} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
+    o.playSound("sound/mecha/mechmove03.ogg", 50, true);
+    o.updateHud();
+  }
+  uiActionClick() {
+    const o = this.owner;
+    if (!o) return;
+    if (this.failing || (!this.extended && !this.items.length)) return o.toChat("<span class='warning'>The implant doesn't respond. It seems to be broken...</span>");
+    if (this.extended && this.extended.loc !== this) return this.retract();
+    this.extended = null;
+    const inside = this.items.filter((i) => i.loc === this);
+    if (inside.length === 1) return this.extend(inside[0]);
+    o.client?.openWindow({ id: `picker:armimp${this.id}`, kind: "picker", title: this.name, width: 260, height: 300, data: { ui: "armimplant", action: "pick", arg: "item", extra: { imp: this.id }, options: inside.map((i) => ({ id: String(i.id), name: i.name })) } });
+  }
+  override emagAct(user: Mob | null) {
+    // The toolset's hidden combat knife
+    if (!this.isType("/obj/item/organ/cyberimp/arm/toolset") || this.items.some((i) => i.isType("/obj/item/kitchen/knife/combat/cyborg"))) return false;
+    user?.toChat(`<span class='notice'>You unlock ${e(this.name)}'s integrated knife!</span>`);
+    if (typeExists("/obj/item/kitchen/knife/combat/cyborg")) this.items.push(world.spawn<Item>("/obj/item/kitchen/knife/combat/cyborg", this));
+    return true;
+  }
+}
+import("../ui").then(({ registerUI }) => registerUI("armimplant", (p, _a, params) => {
+  const imp = world.get(Number(params.imp));
+  const it = world.get(Number(params.item));
+  if (!(imp instanceof ArmImplant) || !(it instanceof Item) || imp.owner !== p.mob || imp.extended) return;
+  imp.extend(it);
+}));
+// ---- the autosurgeon ----
+export class Autosurgeon extends Item {
+  override type = "/obj/item/autosurgeon";
+  storedorgan: Organ | null = null;
+  /** -1: unlimited */
+  uses = -1;
+  override initialize() {
+    super.initialize();
+    const v = resolvedVars(this.type);
+    this.uses = Number(v.uses ?? -1);
+    const start = v.startingOrgan as { $type?: string } | string | undefined;
+    const path = typeof start === "string" ? start : start?.$type;
+    if (path && typeExists(path)) this.insert(world.spawn<Organ>(path, this));
+  }
+  insert(o: Organ) {
+    this.storedorgan = o;
+    o.forceMove(this);
+    this.name = `${String(resolvedVars(this.type).name ?? "autosurgeon")} (${o.name})`;
+  }
+  override attackSelf(user: Mob) {
+    if (!this.uses) return user.toChat(`<span class='warning'>${e(this.name)} has already been used. The tools are dull and won't reactivate.</span>`);
+    const o = this.storedorgan;
+    if (!o) return user.toChat(`<span class='notice'>${e(this.name)} currently has no implant stored.</span>`);
+    if (!(user instanceof Human) || !insertOrgan(user, o, null)) return user.toChat(`<span class='warning'>${e(this.name)} buzzes: there's already something there.</span>`);
+    user.visibleMessage(`<span class='notice'>${e(user.name)} presses a button on ${e(this.name)}, and you hear a short mechanical noise.</span>`, `<span class='notice'>You feel a sharp sting as ${e(this.name)} plunges into your body.</span>`);
+    user.playSound("sound/weapons/circsawhit.ogg", 50, true);
+    this.storedorgan = null;
+    this.name = String(resolvedVars(this.type).name ?? "autosurgeon");
+    if (this.uses > 0) this.uses--;
+    if (!this.uses) this.desc = `${String(resolvedVars(this.type).desc ?? "")} Looks like it's been used up.`;
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof Organ) {
+      if (this.storedorgan) return user.toChat(`<span class='notice'>${e(this.name)} already has an implant stored.</span>`), true;
+      if (!this.uses) return user.toChat(`<span class='notice'>${e(this.name)} has already been used up.</span>`), true;
+      if (!user.transferItemTo(item, this)) return true;
+      this.storedorgan = item;
+      user.toChat(`<span class='notice'>You insert the ${e(item.name)} into ${e(this.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  async screwdriverAct(user: Mob, tool: Item) {
+    if (!this.storedorgan) return user.toChat(`<span class='notice'>There's no implant in ${e(this.name)} for you to remove.</span>`), true;
+    for (const c of [...this.contents]) c.forceMove(user.getTurf());
+    user.toChat(`<span class='notice'>You remove the ${e(this.storedorgan.name)} from ${e(this.name)}.</span>`);
+    tool.playSound(tool.usesound || "sound/items/screwdriver.ogg", 50, true);
+    this.storedorgan = null;
+    if (this.uses > 0) this.uses--;
+    return true;
+  }
+}
+
+// The CNS rebooter hears about every stun
+world.events.on("mobStunned", (m: Living) => {
+  if (!(m instanceof Human)) return;
+  for (const o of organs(m)) if (o instanceof AntiStun) o.onStunned();
+});
+
+/** For the internals checks: a breathing tube counts as a mask */
+export function hasBreathingTube(h: Human) {
+  return organs(h).some((o) => o instanceof BreathingTube);
+}
+/** For space movement: implanted thrusters that are on */
+export function implantThrusters(h: Human): Thrusters | null {
+  return (organs(h).find((o) => o instanceof Thrusters && o.on) as Thrusters | undefined) ?? null;
+}
+
+registerType("/obj/item/organ/cyberimp", CyberImp);
+registerType("/obj/item/organ/cyberimp/eyes/hud", HudImplant);
+registerType("/obj/item/organ/cyberimp/brain", BrainImp);
+registerType("/obj/item/organ/cyberimp/brain/anti_drop", AntiDrop);
+registerType("/obj/item/organ/cyberimp/brain/anti_stun", AntiStun);
+registerType("/obj/item/organ/cyberimp/mouth/breathing_tube", BreathingTube);
+registerType("/obj/item/organ/cyberimp/chest/nutriment", NutrimentPump);
+registerType("/obj/item/organ/cyberimp/chest/reviver", Reviver);
+registerType("/obj/item/organ/cyberimp/chest/thrusters", Thrusters);
+registerType("/obj/item/organ/cyberimp/arm", ArmImplant);
+registerType("/obj/item/autosurgeon", Autosurgeon);
+void pick;

@@ -127,7 +127,7 @@ export class Carbon extends Living {
     const mask = h.slots?.wear_mask as any;
     const helmet = h.slots?.head as any;
     // MASKINTERNALS = 8, STOPSPRESSUREDAMAGE = 2 (original clothing_flags)
-    if (!((mask?.clothingFlags & 8) || (helmet?.clothingFlags & 2))) {
+    if (!((mask?.clothingFlags & 8) || (helmet?.clothingFlags & 2) || this.contents.some((o) => o.isType("/obj/item/organ/cyberimp/mouth/breathing_tube")))) {
       this.toChat("<span class='warning'>You are not wearing an internals mask!</span>");
       return;
     }

@@ -242,6 +242,7 @@ export function getOrgan(h: Human, slot: string): Organ | null {
 /** Pull an organ out. The brain takes the person with it */
 export function removeOrgan(h: Human, o: Organ, user: Mob | null) {
   o.forceMove(h.getTurf());
+  (o as Organ & { onRemove?(h: Human): void }).onRemove?.(h);
   world.events.emit("organRemoved", h, o);
   log(LogCategory.Attack, `${user?.ckey ?? "?"} removed ${o.name} from ${h.ckey ?? "npc"}/${h.realName}`);
   if (o instanceof Brain) {
@@ -259,6 +260,7 @@ export function insertOrgan(h: Human, o: Organ, user: Mob | null) {
   if (user) user.unequip(o, true);
   o.forceMove(h);
   if (o instanceof Eyes) o.applyTo(h);
+  (o as Organ & { onInsert?(h: Human): void }).onInsert?.(h);
   log(LogCategory.Attack, `${user?.ckey ?? "?"} inserted ${o.name} into ${h.ckey ?? "npc"}/${h.realName}`);
   return true;
 }
