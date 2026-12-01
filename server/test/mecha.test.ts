@@ -23,10 +23,8 @@ test("ripley", async () => {
     return i;
   };
 
-  const chassis = world.spawn<any>("/obj/item/mecha_parts/chassis/ripley", at(10, 10));
-  for (const p of ["torso", "left_arm", "right_arm", "left_leg", "right_leg"]) chassis.attackBy(give(`/obj/item/mecha_parts/part/ripley_${p}`), h);
-  chassis.attackBy(give("/obj/item/stock_parts/cell/high"), h);
-  const mech = at(10, 10).contents.find((c: any) => c.isType("/obj/mecha/working/ripley")) as any;
+  // Built step by step in mech_construction.test.ts
+  const mech = world.spawn<any>("/obj/mecha/working/ripley", at(10, 10));
   assert.ok(mech, "ripley built");
   // The MK-I has an open cockpit: no air tank
   assert.ok(!mech.enclosed && !mech.internalTank, "open cockpit");

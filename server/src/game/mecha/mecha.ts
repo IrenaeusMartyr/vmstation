@@ -15,7 +15,7 @@ import { Obj, type ArmorType } from "../../engine/obj";
 import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
-import { subtypesOf, resolvedVars, typeExists, initial } from "../../engine/typetree";
+import { resolvedVars, typeExists, initial } from "../../engine/typetree";
 import { dirTo, type Overlay } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
@@ -1181,47 +1181,6 @@ world.events.on("humanAlerts", (h: Human, out: { id: string }[]) => {
   for (const a of (h as Human & { mechAlerts?: { id: string }[] }).mechAlerts ?? []) out.push(a);
 });
 
-// ---- building them: chassis + limbs + a cell (replaced by the full construction steps in mecha/construction.ts) ----
-/** Chassis name -> the mech it turns into, and the part name prefix it needs (firefighter uses ripley limbs) */
-function recipeFor(chassisType: string) {
-  const name = chassisType.split("/").pop()!;
-  const mech = subtypesOf("/obj/mecha").find((p) => p.endsWith(`/${name}`));
-  const prefix = name === "firefighter" ? "ripley" : name;
-  const parts = subtypesOf("/obj/item/mecha_parts/part").filter((p) => p.split("/").pop()!.startsWith(`${prefix}_`));
-  return mech ? { mech, parts } : null;
-}
-
-export class MechChassis extends Item {
-  override type = "/obj/item/mecha_parts/chassis";
-  attached = new Set<string>();
-  hasCell = false;
-  override attackBy(item: Item, user: Mob) {
-    const r = recipeFor(this.type);
-    if (!r) return super.attackBy(item, user);
-    if (r.parts.includes(item.type) && !this.attached.has(item.type)) {
-      user.unequip(item);
-      item.qdel();
-      this.attached.add(item.type);
-    } else if (item instanceof Cell && !this.hasCell) {
-      user.unequip(item);
-      item.qdel();
-      this.hasCell = true;
-    } else return super.attackBy(item, user);
-    const missing = r.parts.filter((p) => !this.attached.has(p)).map((p) => String(initial(p, "name") ?? p));
-    if (missing.length || !this.hasCell) {
-      user.toChat(`<span class='notice'>Still needs: ${[...missing, ...(this.hasCell ? [] : ["a power cell"])].map(e).join(", ")}.</span>`);
-      return true;
-    }
-    const t = this.getTurf();
-    user.unequip(this, true);
-    const mech = world.spawn<Mecha>(r.mech, t);
-    user.visibleMessage(`<span class='notice'>${e(user.name)} finishes building ${e(mech.name)}!</span>`);
-    log(LogCategory.Game, `${user.ckey} built a ${mech.name}`);
-    this.qdel();
-    return true;
-  }
-}
-
 /** The exosuit fabricator is a lathe that prints MECHFAB designs */
 export const MECHFAB = 16;
 export class ExosuitFabricator extends Lathe {
@@ -1233,5 +1192,4 @@ export class ExosuitFabricator extends Lathe {
 }
 
 registerType("/obj/mecha", Mecha);
-registerType("/obj/item/mecha_parts/chassis", MechChassis);
 registerType("/obj/machinery/mecha_part_fabricator", ExosuitFabricator);

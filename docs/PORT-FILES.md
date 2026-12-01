@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 978 ported, 1422 typetree only, 528 not ported, 2928 files.
+Totals: 980 ported, 1420 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -454,7 +454,7 @@ Totals: 978 ported, 1422 typetree only, 528 not ported, 2928 files.
 | butchering.dm | typetree only | 2 | - |
 | caltrop.dm | typetree only | 1 | - |
 | chasm.dm | typetree only | 1 | - |
-| construction.dm | typetree only | 1 | - |
+| construction.dm | ported | 1 | [src/game/mecha/construction.ts](../server/src/game/mecha/construction.ts) |
 | decal.dm | typetree only | 1 | - |
 | earprotection.dm | typetree only | 1 | - |
 | edit_complainer.dm | typetree only | 1 | - |
@@ -1098,10 +1098,10 @@ Totals: 978 ported, 1422 typetree only, 528 not ported, 2928 files.
 | mech_fabricator.dm | ported | 1 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha.dm | ported | 2 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_actions.dm | ported | 14 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
-| mecha_construction_paths.dm | typetree only | 15 | - |
+| mecha_construction_paths.dm | ported | 15 | [src/game/mecha/construction.ts](../server/src/game/mecha/construction.ts) |
 | mecha_control_console.dm | ported | 4 | [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts) |
 | mecha_defense.dm | ported | 0 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
-| mecha_parts.dm | ported | 64 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
+| mecha_parts.dm | ported | 64 | [src/game/mecha/construction.ts](../server/src/game/mecha/construction.ts) |
 | mecha_topic.dm | ported | 0 | [src/game/mecha/mecha.ts](../server/src/game/mecha/mecha.ts) |
 | mecha_wreckage.dm | typetree only | 15 | - |
 
