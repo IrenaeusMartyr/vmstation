@@ -213,6 +213,7 @@ registerWindow("lathe", (c) => {
   q.addEventListener("input", () => { c.state.q = q.value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); });
   const search = (c.state.q ?? "").toLowerCase();
   c.body.append(
+    d.title ? h("div", { class: "statusDisplay" }, h("b", null, d.title)) : "",
     h("div", { class: "section" }, h("h3", null, "Materials"), ...d.materials.map((m: any) => h("div", { class: "row" }, `${m.name}: ${m.sheets} sheets (${m.amount})`, h("button", { disabled: !m.sheets, onclick: () => c.act("eject", { id: m.id }) }, "Eject")))),
     h("div", { class: "row" }, q, h("select", { onchange: (e: Event) => { c.state.cat = (e.target as HTMLSelectElement).value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, ...cats.map((k) => h("option", { value: k, selected: k === cur }, k)))),
     d.busy ? h("div", { class: "dim" }, "Printing...") : "",

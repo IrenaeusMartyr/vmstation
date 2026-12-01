@@ -26,6 +26,8 @@ export interface Design {
   materials: Record<string, number>;
   buildPath: string;
   category: string[];
+  /** departmental_flags: which department lathes can print it (ALL by default) */
+  departmentalFlags?: number;
 }
 export interface Node {
   id: string;
@@ -69,6 +71,7 @@ export function loadResearch() {
       materials: designMaterials(v.materials),
       buildPath: path,
       category: Array.isArray(v.category) ? (v.category as string[]).map(String) : [],
+      departmentalFlags: typeof v.departmentalFlags === "number" ? v.departmentalFlags : 0xffffff,
     });
   }
   for (const p of subtypesOf("/datum/techweb_node")) {
@@ -195,12 +198,20 @@ export class Lathe extends Machinery implements UIHost {
   busy = false;
   uiKind = "lathe";
   uiSize: [number, number] = [520, 580];
+  /** allowed_department_flags: department lathes only print their department's designs (null = everything) */
+  allowedDepartmentFlags: number | null = null;
+  departmentTag = "Unidentified";
 
   override initialize() {
     super.initialize();
     if (this.isType("/obj/machinery/autolathe")) this.buildType = AUTOLATHE;
     else if (this.isType("/obj/machinery/rnd/production/circuit_imprinter")) this.buildType = IMPRINTER;
+    // the techfab prints both
+    else if (this.isType("/obj/machinery/rnd/production/techfab")) this.buildType = PROTOLATHE | IMPRINTER;
     else this.buildType = PROTOLATHE;
+    const v = resolvedVars(this.type);
+    this.allowedDepartmentFlags = typeof v.allowedDepartmentFlags === "number" ? v.allowedDepartmentFlags : null;
+    if (typeof v.departmentTag === "string") this.departmentTag = v.departmentTag;
     // Protolathes and imprinters draw on the station's ore silo when there is one (remote_materials)
     if (this.buildType !== AUTOLATHE) world.events.emit("remoteMaterials", this);
   }
@@ -230,9 +241,14 @@ export class Lathe extends Machinery implements UIHost {
     return super.attackBy(item, user);
   }
 
+  /** The design's department flags match this lathe's */
+  allowsDesign(d: Design) {
+    return this.allowedDepartmentFlags === null || ((d.departmentalFlags ?? 0xffffff) & this.allowedDepartmentFlags) !== 0;
+  }
   uiData() {
-    const list = unlockedDesigns().filter((d) => d.buildType & this.buildType);
+    const list = unlockedDesigns().filter((d) => d.buildType & this.buildType && this.allowsDesign(d));
     return {
+      title: this.allowedDepartmentFlags !== null ? `${this.departmentTag} Department Lathe` : this.name,
       materials: [...this.storedMaterials.entries()].map(([m, n]) => ({ id: m, name: m.split("/").pop(), sheets: Math.floor(n / SHEET_VALUE), amount: n })),
       designs: list.map((d) => ({ id: d.id, name: d.name, category: d.category.filter((c) => c !== "initial")[0] ?? "Misc", cost: Object.entries(d.materials).map(([m, n]) => `${Math.round(Number(n))} ${m.split("/").pop()}`).join(", "), can: this.canBuild(d) })),
       busy: this.busy,
@@ -255,7 +271,7 @@ export class Lathe extends Machinery implements UIHost {
     }
     if (action !== "build" || this.busy || this.stat & (NOPOWER | BROKEN)) return false;
     const d = designs.get(String(params.id));
-    if (!d || !(d.buildType & this.buildType) || !unlockedDesigns().includes(d) || !this.canBuild(d)) return false;
+    if (!d || !(d.buildType & this.buildType) || !this.allowsDesign(d) || !unlockedDesigns().includes(d) || !this.canBuild(d)) return false;
     // Only as many as the materials stretch to
     let count = 0;
     for (const want = Math.max(1, Math.min(10, Number(params.count) || 1)); count < want && this.canBuild(d); count++) for (const [m, n] of Object.entries(d.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - Number(n));
