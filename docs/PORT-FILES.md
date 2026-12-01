@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1081 ported, 1330 typetree only, 517 not ported, 2928 files.
+Totals: 1082 ported, 1329 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -4665,7 +4665,7 @@ Totals: 1081 ported, 1330 typetree only, 517 not ported, 2928 files.
 | remove_embedded_object.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | surgery.dm | ported | 4 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | surgery_step.dm | ported | 1 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| tools.dm | typetree only | 21 | - |
+| tools.dm | ported | 21 | [src/game/items/mode_tools.ts](../server/src/game/items/mode_tools.ts) |
 
 ## code/modules/surgery/advanced
 

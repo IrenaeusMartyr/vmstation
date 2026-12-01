@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- The jaws of life, the hand drill and the advanced surgical tools (laser scalpel, mechanical pinches, searing tool) now switch modes in hand, and the cutting jaws cut handcuffs.
 - Circuit boards can be reconfigured like the original: a screwdriver switches thermomachine, tesla coil, processor, ChemMaster, R&D console, library console, smartfridge, department console and vendor boards, and dish drive boards toggle suction and transmission. Machines keep their board's settings, and deconstructing one gives the same board back.
 - Ported the radiant dance machine (spotlights that cycle colour on the beat, sparkles, hierophant flourishes and dancing listeners) and the autogibber.
 - Shuttle status displays now show the shuttle they were mapped onto, and evac, shuttle and supply displays describe what they show when examined.

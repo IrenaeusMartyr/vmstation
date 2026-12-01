@@ -272,6 +272,7 @@ import "./machinery/implantchair";
 import "./power/rtg";
 import "./computers/lapvend";
 import "./medical/defib_mount";
+import "./items/mode_tools";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";
