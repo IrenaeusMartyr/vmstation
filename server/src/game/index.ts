@@ -267,6 +267,7 @@ import "./machinery/scan_gate";
 import "./machinery/dish_drive";
 import "./machinery/fat_sucker";
 import "./machinery/paystand";
+import "./machinery/harvester";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";
