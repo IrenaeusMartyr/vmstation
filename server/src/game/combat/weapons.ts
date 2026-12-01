@@ -175,10 +175,12 @@ export class Projectile extends Obj {
     this.prehit(target);
     if (target instanceof Living) {
       if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;
-      const out = { deflect: false, blocked: false };
+      const out = { deflect: false, blocked: false, pierce: false };
       world.events.emit("mobProjectileHit", target, this, out);
       // Soaked up entirely (anti-magic against a magic bolt)
       if (out.blocked) return false;
+      // BULLET_ACT_FORCE_PIERCE: it goes straight through them (a nightmare dodging in the dark)
+      if (out.pierce) return true;
       if (out.deflect) {
         // SHING. off it goes at a random angle, and now it's their bullet
         const a = Math.random() * Math.PI * 2;

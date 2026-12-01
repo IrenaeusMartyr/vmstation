@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 999 ported, 1401 typetree only, 528 not ported, 2928 files.
+Totals: 1001 ported, 1399 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -3527,7 +3527,7 @@ Totals: 999 ported, 1401 typetree only, 528 not ported, 2928 files.
 | mushpeople.dm | typetree only | 1 | - |
 | plasmamen.dm | typetree only | 1 | - |
 | podpeople.dm | typetree only | 1 | - |
-| shadowpeople.dm | typetree only | 5 | - |
+| shadowpeople.dm | ported | 5 | [src/game/antag/nightmare.ts](../server/src/game/antag/nightmare.ts) |
 | skeletons.dm | typetree only | 1 | - |
 | snail.dm | typetree only | 2 | - |
 | squidpeople.dm | typetree only | 3 | - |
@@ -4616,7 +4616,7 @@ Totals: 999 ported, 1401 typetree only, 528 not ported, 2928 files.
 | rightandwrong.dm | not ported | 0 | - |
 | rod_form.dm | typetree only | 1 | - |
 | santa.dm | not ported | 0 | - |
-| shadow_walk.dm | typetree only | 1 | - |
+| shadow_walk.dm | ported | 1 | [src/game/antag/nightmare.ts](../server/src/game/antag/nightmare.ts) |
 | shapeshift.dm | typetree only | 2 | - |
 | soultap.dm | not ported | 0 | - |
 | spacetime_distortion.dm | ported | 2 | [src/game/antag/wizard_spells_extra.ts](../server/src/game/antag/wizard_spells_extra.ts) |
