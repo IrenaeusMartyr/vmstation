@@ -130,10 +130,12 @@ export class Traitor extends AntagDatum {
   override id = "traitor";
   override name = "Traitor";
   uplink: Uplink | null = null;
+  /** give_objectives: the Secrets panel's "everyone is a traitor" brings its own */
+  giveObjectives = true;
 
   override onGain() {
     super.onGain();
-    this.rollObjectives(2);
+    if (this.giveObjectives) this.rollObjectives(2);
     const h = this.body!;
     const pda = [h.slots.belt, h.slots.wear_id, ...h.held, h.slots.l_store, h.slots.r_store].find((i) => i instanceof Pda) as Item | undefined;
     if (pda) {

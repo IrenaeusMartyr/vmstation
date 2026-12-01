@@ -2,6 +2,7 @@
 // asleep, and drips the beaker in so the cold-only chems (cryoxadone, clonexadone) actually work.
 // Ported (simplified) from atmospherics/machinery/components/unary_devices/cryo.dm. The original wanted a
 // freezer pumping cold gas into it, here the cell has its own little cooling loop (pipes are visual only)
+import { checkNapViolations } from "../economy";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
@@ -59,6 +60,8 @@ export class CryoCell extends OccupantMachine {
 
   override process(seconds: number) {
     super.process(seconds);
+    // Anarcho-Capitalist mode: 10 a cycle to medical, or out you come
+    if (!checkNapViolations(this, 10, "MED", () => this.open())) return undefined;
     const o = this.occupant;
     if (!this.on || !o || this.stat & (NOPOWER | BROKEN)) return undefined;
     this.usePowerOnce(500);

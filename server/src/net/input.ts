@@ -13,6 +13,8 @@ import { handleSay } from "../game/speech";
 import { Stat } from "../engine/mob";
 
 const VALID_DIRS = new Set<number>([0, ...ALL_DIRS]);
+/** The Secrets panel's movement key overrides: pressed direction -> direction moved */
+export const movementRemap = new Map<number, number>();
 
 /** Tiny rate limiter so one guy can't flood us with 10k clicks a second */
 const buckets = new WeakMap<Player, { t: number; n: number }>();
@@ -31,8 +33,10 @@ export function handleInput(p: Player, type: string, payload: any) {
   const mob = p.mob;
   switch (type) {
     case C2S.move: {
-      const dir = Number(payload?.dir) | 0;
+      let dir = Number(payload?.dir) | 0;
       if (!mob || !VALID_DIRS.has(dir)) return;
+      // SSinput.movement_keys: admins can flip, scramble or remap everyone's movement
+      dir = movementRemap.get(dir) ?? dir;
       mob.heldDir = dir;
       // React instantly instead of waiting for the next tick, feels way better
       if (dir && Date.now() >= mob.nextStep) mob.relayMove(dir);

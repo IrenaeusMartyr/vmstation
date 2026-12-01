@@ -1,0 +1,499 @@
+// The admin Secrets panel, from admin/secrets.dm: general and admin information (logs, manifests, DNA, laws),
+// station controls (renaming, night shift, shuttles, thunderdome) and the fun buttons (mass monkeyfication, power
+// failures, summon guns and magic, Chinese Cartoons, the floor is lava, egalitarian doors, purrbation, flipped
+// movement, custom portal storms). Questions the original asked with alert() come up as a short list of links.
+import { world } from "../engine/world";
+import { escapeHtml as e } from "../engine/atom";
+import type { Atom } from "../engine/atom";
+import type { Item } from "../engine/item";
+import { Stat } from "../engine/mob";
+import { addVerb } from "../game/verbs";
+import { registerUI } from "../game/ui";
+import { Human } from "../game/mobs/human";
+import { Living } from "../game/mobs/living";
+import { allSpecies } from "../game/mobs/species";
+import { priorityAnnounce, messageAdmins, security } from "../game/announce";
+import { stationName, setStationName, newStationName, commandName } from "../game/station_name";
+import { setNightShiftMode } from "../game/nightshift";
+import { SSticker } from "../game/ticker";
+import { JOBS } from "../game/jobs";
+import { ACCESS } from "../game/access";
+import { settings } from "../config";
+import { R_ADMIN, R_DEBUG, R_FUN } from "./rights";
+import type { Player } from "../net/player";
+import { movementRemap } from "../net/input";
+import { secretsLogs } from "./secrets_logs";
+import { log, LogCategory } from "../log";
+import { pick, rand } from "../game/util";
+
+type Secret = { label: string; rights: number; run(p: Player, value?: string): void | Promise<void> };
+
+/** A follow-up question with a few answers, like the original alert() */
+function ask(p: Player, secret: string, question: string, answers: string[]) {
+  const html = `<p>${e(question)}</p>` + answers.map((a) => `<a href='#' data-act='run' data-p='${e(JSON.stringify({ secret, value: a }))}'>${e(a)}</a>`).join(" &middot; ");
+  p.openWindow({ id: "secrets:ask", kind: "browse", title: "Secrets", width: 420, height: 180, data: { html } });
+}
+/** A follow-up text box, like the original input() */
+function prompt(p: Player, secret: string, question: string) {
+  const html = `<a href='#' data-act='run' data-p='${e(JSON.stringify({ secret }))}' data-prompt='${e(question)}'>${e(question)}</a>`;
+  p.openWindow({ id: "secrets:ask", kind: "browse", title: "Secrets", width: 420, height: 140, data: { html } });
+}
+function show(p: Player, id: string, title: string, html: string, w = 440, h = 410) {
+  p.openWindow({ id: `secrets:${id}`, kind: "browse", title, width: w, height: h, data: { html } });
+}
+const humans = () => [...world.mobs].filter((m): m is Human => m instanceof Human && !m.destroyed);
+const onStation = (a: Atom) => a.z === world.stationZ;
+const atomsOf = <T extends Atom>(type: string) => [...world.atoms.values()].filter((a) => a.isType(type)) as T[];
+
+// ---- power: power_failure(), power_restore(), power_restore_quick() ----
+const SAFE_AREAS = ["/area/engine/engineering", "/area/engine/supermatter", "/area/engine/atmospherics_engine", "/area/ai_monitored/turret_protected/ai"];
+type Smes = Atom & { charge: number; capacity: number; outputLevel: number; outputLevelMax: number; outputAttempt: boolean; updateIcon(): void };
+type Apc = Atom & { area: { type: string; isType(t: string): boolean } | null; cellCharge: number; cellMax: number; hasCell: boolean; applyChannels(): void };
+export function powerFailure() {
+  priorityAnnounce(`Abnormal activity detected in ${stationName()}'s powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.`, "Critical Power Failure", "sound/ai/poweroff");
+  for (const s of atomsOf<Smes>("/obj/machinery/power/smes")) {
+    if (!onStation(s) || s.getTurf()?.area?.isType("/area/ai_monitored/turret_protected")) continue;
+    s.charge = 0;
+    s.outputLevel = 0;
+    s.outputAttempt = false;
+    s.updateIcon();
+  }
+  for (const a of atomsOf<Apc>("/obj/machinery/power/apc")) {
+    if (!onStation(a) || !a.area || SAFE_AREAS.some((t) => a.area!.isType(t))) continue;
+    a.cellCharge = 0;
+    a.applyChannels();
+  }
+}
+export function powerRestore() {
+  priorityAnnounce(`Power has been restored to ${stationName()}. We apologize for the inconvenience.`, "Power Systems Nominal", "sound/ai/poweron");
+  for (const a of atomsOf<Apc>("/obj/machinery/power/apc")) {
+    if (!onStation(a) || !a.hasCell) continue;
+    a.cellCharge = a.cellMax;
+    a.applyChannels();
+  }
+  powerRestoreQuick(false);
+}
+export function powerRestoreQuick(announce = true) {
+  if (announce) priorityAnnounce(`All SMESs on ${stationName()} have been recharged. We apologize for the inconvenience.`, "Power Systems Nominal", "sound/ai/poweron");
+  for (const s of atomsOf<Smes>("/obj/machinery/power/smes")) {
+    if (!onStation(s)) continue;
+    s.charge = s.capacity;
+    s.outputLevel = s.outputLevelMax;
+    s.outputAttempt = true;
+    s.updateIcon();
+  }
+}
+
+// ---- movement keys (SSinput.movement_keys) ----
+const DIRS = [1, 5, 4, 6, 2, 10, 8, 9];
+const turn = (dir: number, angle: number) => DIRS[(DIRS.indexOf(dir) + Math.round(angle / 45) + 8 * 4) % 8];
+const DIR_NAMES: Record<string, number> = { north: 1, south: 2, east: 4, west: 8, northeast: 5, northwest: 9, southeast: 6, southwest: 10 };
+
+// ---- the thunderdome: copy_contents_to() from the source arena ----
+function resetThunderdome(deleteMobs: boolean) {
+  const arena = [...world.areas.values()].find((a) => a.type === "/area/tdome/arena");
+  const source = [...world.areas.values()].find((a) => a.type === "/area/tdome/arena_source");
+  if (!arena || !source || !arena.turfs.length || !source.turfs.length) return false;
+  for (const t of arena.turfs) for (const c of [...t.contents]) {
+    if (c instanceof Living) {
+      if (deleteMobs) c.qdel();
+      continue;
+    }
+    if (!c.isType("/obj/machinery/camera")) c.qdel();
+  }
+  const ox = Math.min(...source.turfs.map((t) => t.x)), oy = Math.min(...source.turfs.map((t) => t.y));
+  const ax = Math.min(...arena.turfs.map((t) => t.x)), ay = Math.min(...arena.turfs.map((t) => t.y));
+  for (const t of source.turfs) {
+    const dest = world.turfAt(ax + (t.x - ox), ay + (t.y - oy), arena.turfs[0].z);
+    if (!dest) continue;
+    for (const c of t.contents) if (!(c instanceof Living) && !c.isType("/obj/machinery/camera")) world.spawn(c.type, dest, { dir: c.dir });
+  }
+  return true;
+}
+
+// ---- custom portal storms ----
+interface PortalSettings { typepath: string; amount: number; portalnum: number; delay: number; announce: boolean; announcement: string }
+async function customPortal(p: Player, s: PortalSettings) {
+  if (s.amount < 1 || s.portalnum < 1) return p.toChat("Number of portals and mobs to spawn must be at least 1");
+  const { typeExists } = await import("../engine/typetree");
+  if (!typeExists(s.typepath) || !s.typepath.startsWith("/mob/living")) return p.toChat(`Invalid path ${e(s.typepath)}`);
+  if (s.announce) {
+    for (const pl of world.players) pl.sendSound({ file: "sound/magic/lightning_chargeup.ogg", volume: 100 });
+    setTimeout(() => {
+      priorityAnnounce(s.announcement.replace(/%STATION%/g, stationName()));
+      setTimeout(() => { for (const pl of world.players) pl.sendSound({ file: "sound/magic/lightningbolt.ogg", volume: 100 }); }, 2000);
+    }, 8000);
+  }
+  messageAdmins(`${p.ckey} has created a customized portal storm that will spawn ${s.portalnum} portals, each of them spawning ${s.amount} of ${s.typepath}`);
+  const turfs = [...world.level(world.stationZ)!.turfs].filter((t) => t && t.isType("/turf/open/floor") && !t.density && t.area.type.startsWith("/area/") && !t.area.type.startsWith("/area/space"));
+  for (let i = 1; i <= s.portalnum; i++) {
+    setTimeout(() => {
+      const t = pick(turfs);
+      if (!t) return;
+      for (let j = 0; j < s.amount; j++) world.spawn(s.typepath, t);
+      world.fx({ kind: "flick", icon: "icons/obj/tesla_engine/energy_ball", state: "energy_ball_fast", x: t.x, y: t.y, duration: 1500, color: "#00FF00" } as never, t);
+      t.playSound("sound/magic/lightningbolt.ogg", rand(80, 100), true);
+    }, i * s.delay * 100);
+  }
+}
+
+// ---- the secrets ----
+const SECRETS: Record<string, Secret> = {
+  // General
+  admin_log: { label: "Admin Log", rights: 0, run: (p) => show(p, "adminlog", "Admin Log", "<b>Admin Log</b><hr>" + (secretsLogs.admin.length ? secretsLogs.admin.map((l) => `<li>${e(l)}</li>`).join("") : "No-one has done anything this round!")) },
+  show_admins: { label: "Show Admin List", rights: 0, run: (p) => show(p, "admins", "Current admins", "<b>Current admins:</b><hr>" + [...world.players].filter((pl) => pl.rank).map((pl) => `${e(pl.ckey)} - ${e(String(pl.rank))}`).join("<br>"), 600, 500) },
+  // Admin
+  clear_virus: { label: "Cure all diseases currently in existence", rights: R_ADMIN, run: async (p, v) => {
+    if (v !== "Yes") return ask(p, "clear_virus", "Are you sure you want to cure all disease?", ["Yes", "Cancel"]);
+    const { cure } = await import("../game/disease/disease");
+    for (const m of world.mobs) if (m instanceof Living) cure(m);
+    messageAdmins(`${p.ckey} has cured all diseases.`);
+  } },
+  list_bombers: { label: "Bombing List", rights: R_ADMIN, run: (p) => show(p, "bombers", "Bombing List", "<b>Bombing List</b><hr>" + secretsLogs.bombers.map((l) => e(l)).join("<br>")) },
+  list_signalers: { label: "Show last signalers", rights: R_ADMIN, run: (p) => show(p, "signalers", "Signalers", `<b>Showing last ${secretsLogs.signalers.length} signalers.</b><hr>` + secretsLogs.signalers.map((l) => e(l)).join("<br>"), 800, 500) },
+  list_lawchanges: { label: "Show last law changes", rights: R_ADMIN, run: (p) => show(p, "lawchanges", "Law changes", `<b>Showing last ${secretsLogs.lawChanges.length} law changes.</b><hr>` + secretsLogs.lawChanges.map((l) => e(l)).join("<br>"), 800, 500) },
+  showailaws: { label: "Show AI Laws", rights: R_ADMIN, run: (p) => {
+    const rows: string[] = [];
+    for (const m of world.mobs) {
+      const laws = (m as Atom & { laws?: { zeroth: string | null; ion: string[]; inherent: string[]; supplied: string[] } }).laws;
+      if (!laws || !m.isType("/mob/living/silicon")) continue;
+      const lines = [...(laws.zeroth ? [`0. ${laws.zeroth}`] : []), ...laws.ion.map((l) => `###. ${l}`), ...laws.inherent.map((l, i) => `${i + 1}. ${l}`), ...laws.supplied.filter(Boolean).map((l, i) => `${laws.inherent.length + i + 1}. ${l}`)];
+      rows.push(`<b>${e(m.name)}</b> (${e(m.ckey ?? "no key")})${m.stat === Stat.Dead ? " (DEAD)" : ""}<br>${lines.map(e).join("<br>")}`);
+    }
+    show(p, "ailaws", "AI Laws", rows.join("<hr>") || "No silicons.", 600, 500);
+  } },
+  showgm: { label: "Show Game Mode", rights: R_ADMIN, run: (p) => p.toChat(SSticker.phase === "lobby" ? "The game hasn't started yet!" : SSticker.mode ? `The game mode is ${e(SSticker.mode.name)}` : "For some reason there's a SSticker, but not a game mode") },
+  manifest: { label: "Show Crew Manifest", rights: R_ADMIN, run: (p) => show(p, "manifest", "Crew Manifest", "<b>Showing Crew Manifest.</b><hr><table cellspacing=5><tr><th>Name</th><th>Position</th></tr>" + SSticker.manifest.map((m) => `<tr><td>${e(m.name)}</td><td>${e(m.job)}</td></tr>`).join("") + "</table>") },
+  DNA: { label: "List DNA (Blood)", rights: R_ADMIN, run: (p) => show(p, "dna", "DNA", "<b>Showing DNA from blood.</b><hr><table cellspacing=5><tr><th>Name</th><th>DNA</th><th>Blood Type</th></tr>" + humans().filter((h) => h.ckey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.dnaUE ?? ""))}</td><td>${e(String((h as Human & { bloodType?: string }).bloodType ?? ""))}</td></tr>`).join("") + "</table>") },
+  fingerprints: { label: "List Fingerprints", rights: R_ADMIN, run: (p) => show(p, "fingerprints", "Fingerprints", "<b>Showing Fingerprints.</b><hr><table cellspacing=5><tr><th>Name</th><th>Fingerprints</th></tr>" + humans().filter((h) => h.ckey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.fingerprint ?? ""))}</td></tr>`).join("") + "</table>") },
+  ctfbutton: { label: "Enable/Disable CTF", rights: R_ADMIN, run: (p) => {
+    if (!secretsHooks.toggleCtf) return p.toChat("Capture the flag isn't available.");
+    secretsHooks.toggleCtf(p);
+  } },
+  tdomereset: { label: "Reset Thunderdome to default state", rights: R_ADMIN, run: (p, v) => {
+    if (!v) return ask(p, "tdomereset", "Clear all mobs?", ["Yes", "No", "Cancel"]);
+    if (v === "Cancel") return;
+    log(LogCategory.Admin, `${p.ckey} reset the thunderdome to default with delete_mobs==${v}.`);
+    messageAdmins(`${p.ckey} reset the thunderdome to default with delete_mobs==${v}.`);
+    if (!resetThunderdome(v === "Yes")) p.toChat("There's no thunderdome on this map.");
+  } },
+  set_name: { label: "Rename Station Name", rights: R_ADMIN, run: (p, v) => {
+    if (v === undefined) return prompt(p, "set_name", "Please input a new name for the station.");
+    const name = v.trim().slice(0, 100);
+    if (!name) return;
+    setStationName(name);
+    log(LogCategory.Admin, `${p.ckey} renamed the station to "${name}".`);
+    messageAdmins(`${p.ckey} renamed the station to: ${name}.`);
+    priorityAnnounce(`${commandName()} has renamed the station to "${name}".`);
+  } },
+  reset_name: { label: "Reset Station Name", rights: R_ADMIN, run: (p) => {
+    const name = newStationName();
+    setStationName(name);
+    log(LogCategory.Admin, `${p.ckey} reset the station name.`);
+    messageAdmins(`${p.ckey} reset the station name.`);
+    priorityAnnounce(`${commandName()} has renamed the station to "${name}".`);
+  } },
+  night_shift_set: { label: "Set Night Shift Mode", rights: R_ADMIN, run: (p, v) => {
+    if (!v) return ask(p, "night_shift_set", "What do you want to set night shift to? This will override the automatic system until set to automatic again.", ["On", "Off", "Automatic"]);
+    if (v === "On" || v === "Off" || v === "Automatic") setNightShiftMode(v);
+  } },
+  // Shuttles
+  moveferry: { label: "Move Ferry", rights: R_ADMIN, run: (p) => toggleShuttle(p, "ferry", "ferry_home", "ferry_away", "the CentCom ferry") },
+  togglearrivals: { label: "Toggle Arrivals Ferry", rights: R_ADMIN, run: async (p) => {
+    const { SSarrivals } = await import("../game/shuttle/arrivals");
+    const a = SSarrivals;
+    if (!a.shuttle()) return p.toChat("<span class='admin'>There is no arrivals shuttle</span>");
+    a.permaDocked = !a.permaDocked;
+    messageAdmins(`${p.ckey} ${a.permaDocked ? "stopped" : "started"} the arrivals shuttle`);
+  } },
+  moveminingshuttle: { label: "Move Mining Shuttle", rights: R_ADMIN, run: (p) => toggleShuttle(p, "mining", "mining_home", "mining_away", "the mining shuttle") },
+  movelaborshuttle: { label: "Move Labor Shuttle", rights: R_ADMIN, run: (p) => toggleShuttle(p, "laborcamp", "laborcamp_home", "laborcamp_away", "the labor shuttle") },
+  // Fun
+  virus: { label: "Trigger a Virus Outbreak", rights: R_FUN, run: async (p) => {
+    const { SSevents } = await import("../game/events/events");
+    SSevents.trigger("disease_outbreak");
+    messageAdmins(`${p.ckey} triggered a virus outbreak.`);
+  } },
+  monkey: { label: "Turn all humans into monkeys", rights: R_FUN, run: async (p) => {
+    const { monkeyize } = await import("../game/genetics/mutations");
+    for (const h of humans()) monkeyize(h);
+    world.broadcast(`<b>A secret has been activated by ${e(p.ckey)}!</b>`);
+  } },
+  anime: { label: "Chinese Cartoons", rights: R_FUN, run: (p, v) => {
+    if (!v) return ask(p, "anime", "Would you like to have the clothes be changed?", ["Yes", "No", "Yes (Nodrop)", "Cancel"]);
+    if (v === "Cancel") return;
+    messageAdmins(`${p.ckey} made everything kawaii.`);
+    const HONORIFICS: Record<string, string[]> = { male: ["kun"], female: ["chan", "tan"], neuter: ["san"], plural: ["san"] };
+    const seifuku = [...new Set([...atomsOf<Atom>("/obj/item/clothing/under/costume/schoolgirl").map((a) => a.type)])];
+    for (const h of humans()) {
+      h.client?.sendSound({ file: "sound/ai/animes.ogg", volume: 100 });
+      if (h.speciesId !== "human") {
+        h.toChat("You're not kawaii enough for this.");
+        continue;
+      }
+      if (!h.contents.some((c) => c.isType("/obj/item/organ/tail/cat"))) world.spawn("/obj/item/organ/tail/cat", h);
+      h.features = { ...h.features, ears: "Cat", tail_human: "Cat" };
+      const names = h.realName.split(" ");
+      const forename = names.length > 1 ? names[1] : names[0];
+      h.realName = h.name = `${forename}-${pick(HONORIFICS[h.gender] ?? HONORIFICS.plural)}`;
+      if (v !== "No") {
+        const path = seifuku.length ? pick(seifuku) : "/obj/item/clothing/under/costume/schoolgirl";
+        const old = h.slots.w_uniform;
+        if (old) {
+          h.unequip(old, true);
+          old.qdel();
+        }
+        const uni = world.spawn<Item>(path, h);
+        h.equipToSlot(uni, "w_uniform", true);
+        if (v === "Yes (Nodrop)") uni.itemFlags |= 2;
+      }
+      h.updateIcon();
+    }
+  } },
+  allspecies: { label: "Change the species of all humans", rights: R_FUN, run: (p, v) => {
+    if (!v) return ask(p, "allspecies", "Please choose a new species", allSpecies().map((s) => s.id));
+    if (!allSpecies().some((s) => s.id === v)) return;
+    log(LogCategory.Admin, `${p.ckey} turned all humans into ${v}`);
+    messageAdmins(`${p.ckey} turned all humans into ${v}`);
+    for (const h of humans()) h.setSpecies(v);
+  } },
+  power: { label: "Make all areas powered", rights: R_FUN, run: (p) => {
+    messageAdmins(`${p.ckey} made all areas powered`);
+    powerRestore();
+  } },
+  unpower: { label: "Make all areas unpowered", rights: R_FUN, run: (p) => {
+    messageAdmins(`${p.ckey} made all areas unpowered`);
+    powerFailure();
+  } },
+  quickpower: { label: "Power all SMES", rights: R_FUN, run: (p) => {
+    messageAdmins(`${p.ckey} made all SMESs powered`);
+    powerRestoreQuick();
+  } },
+  tripleAI: { label: "Triple AI mode (needs to be used in the lobby)", rights: R_FUN, run: (p) => {
+    if (SSticker.phase !== "lobby") return p.toChat("This option is currently only usable during pregame. This may change at a later date.");
+    const ai = JOBS.get("AI");
+    if (!ai) return p.toChat("Unable to locate the AI job");
+    tripleAI = !tripleAI;
+    ai.spawnPositions = tripleAI ? 3 : 1;
+    ai.totalPositions = Math.max(ai.totalPositions, ai.spawnPositions);
+    p.toChat(tripleAI ? "There will be an AI Triumvirate at round start." : "Only one AI will be spawned at round start.");
+    messageAdmins(`${p.ckey} has toggled ${tripleAI ? "on" : "off"} triple AIs at round start.`);
+  } },
+  traitor_all: { label: "Everyone is the traitor", rights: R_FUN, run: async (p, v) => {
+    if (SSticker.phase !== "playing") return p.toChat("The game hasn't started yet!");
+    if (v === undefined) return prompt(p, "traitor_all", "Enter an objective");
+    const text = v.trim().slice(0, 1024);
+    if (!text) return;
+    const { Traitor } = await import("../game/antag/traitor");
+    const { Objective } = await import("../game/antag/antag");
+    class AdminObjective extends Objective {
+      explanation = text;
+      check() {
+        return true;
+      }
+    }
+    for (const m of world.mobs) {
+      if (!(m instanceof Human) || m.stat === Stat.Dead || !m.client || m.antags.size) continue;
+      const t = new Traitor(m);
+      t.giveObjectives = false;
+      t.objectives.push(new AdminObjective(t));
+      t.onGain();
+      t.greet();
+    }
+    messageAdmins(`${p.ckey} used everyone is a traitor secret. Objective is ${text}`);
+  } },
+  guns: { label: "Summon Guns", rights: R_FUN, run: async (p, v) => {
+    if (!v) return ask(p, "guns", "Do you want this to create survivors antagonists?", ["No Antags", "Some Antags", "All Antags!"]);
+    const { rightAndWrong } = await import("../game/antag/wizard");
+    rightAndWrong("guns", p.mob as Human, v === "All Antags!" ? 100 : v === "Some Antags" ? 25 : 0);
+  } },
+  magic: { label: "Summon Magic", rights: R_FUN, run: async (p, v) => {
+    if (!v) return ask(p, "magic", "Do you want this to create survivors antagonists?", ["No Antags", "Some Antags", "All Antags!"]);
+    const { rightAndWrong } = await import("../game/antag/wizard");
+    rightAndWrong("magic", p.mob as Human, v === "All Antags!" ? 100 : v === "Some Antags" ? 25 : 0);
+  } },
+  events: { label: "Summon Events (Toggle)", rights: R_FUN, run: async (p, v) => {
+    const { SSevents } = await import("../game/events/events");
+    if (!v) return ask(p, "events", SSevents.wizardMode ? "What would you like to do?" : "Do you want to toggle summon events on?", SSevents.wizardMode ? ["Intensify Summon Events", "Turn Off Summon Events", "Nothing"] : ["Yes", "No"]);
+    if (v === "Yes" || v === "Intensify Summon Events") SSevents.summonEvents();
+    else if (v === "Turn Off Summon Events") {
+      SSevents.wizardMode = false;
+      SSevents.frequencyLower = 5;
+      SSevents.frequencyUpper = 10;
+    }
+  } },
+  onlyone: { label: "There can only be one!", rights: R_FUN, run: async (p) => {
+    if (SSticker.phase !== "playing") return p.toChat("The game hasn't started yet!");
+    const hl = await import("../game/antag/highlander");
+    hl.onlyOne(p);
+    for (const pl of world.players) pl.sendSound({ file: "sound/misc/highlander.ogg", volume: 100 });
+  } },
+  delayed_onlyone: { label: "There can only be one! (40-second delay)", rights: R_FUN, run: async (p) => {
+    const hl = await import("../game/antag/highlander");
+    hl.onlyOneDelayed(p);
+    for (const pl of world.players) pl.sendSound({ file: "sound/misc/highlander_delayed.ogg", volume: 100 });
+  } },
+  retardify: { label: "Make all players retarded", rights: R_FUN, run: (p) => {
+    for (const pl of world.players) {
+      const h = pl.mob;
+      if (!(h instanceof Human)) continue;
+      h.toChat("<span class='boldannounce'>You suddenly feel stupid.</span>");
+      world.events.emit("adjustOrganLoss", h, "brain", 60, 80);
+    }
+    messageAdmins(`${p.ckey} made everybody retarded`);
+  } },
+  eagles: { label: "Egalitarian Station Mode", rights: R_FUN, run: (p) => {
+    for (const d of atomsOf<Atom & { reqAccess: number[] | null; reqOneAccess: number[] | null }>("/obj/machinery/door/airlock")) {
+      const area = d.getTurf()?.area;
+      if (!onStation(d) || !area || ["/area/bridge", "/area/crew_quarters", "/area/security/prison"].some((t) => area.isType(t))) continue;
+      d.reqAccess = [];
+      d.reqOneAccess = [];
+    }
+    messageAdmins(`${p.ckey} activated Egalitarian Station mode`);
+    priorityAnnounce("CentCom airlock control override activated. Please take this time to get acquainted with your coworkers.", "Priority Announcement", "sound/ai/commandreport");
+  } },
+  ancap: { label: "Anarcho-Capitalist Station Mode", rights: R_FUN, run: async (p) => {
+    const econ = await import("../game/economy");
+    econ.economyFlags.fullAncap = !econ.economyFlags.fullAncap;
+    messageAdmins(`${p.ckey} toggled Anarcho-capitalist mode`);
+    priorityAnnounce(econ.economyFlags.fullAncap ? "The NAP is now in full effect." : "The NAP has been revoked.", "Priority Announcement", "sound/ai/commandreport");
+  } },
+  blackout: { label: "Break all lights", rights: R_FUN, run: (p) => {
+    messageAdmins(`${p.ckey} broke all lights`);
+    for (const l of atomsOf<Atom & { breakLight(): void }>("/obj/machinery/light")) l.breakLight();
+  } },
+  whiteout: { label: "Fix all lights", rights: R_FUN, run: (p) => {
+    messageAdmins(`${p.ckey} fixed all lights`);
+    for (const l of atomsOf<Atom & { status: number; updateLight(): void }>("/obj/machinery/light")) {
+      l.status = 0;
+      l.updateLight();
+    }
+  } },
+  floorlava: { label: "The floor is lava! (DANGEROUS: extremely lame)", rights: R_FUN, run: async () => {
+    const { SSweather } = await import("../game/weather");
+    SSweather.run("floor_is_lava");
+  } },
+  dorf: { label: "Dwarf Beards", rights: R_FUN, run: (p) => {
+    for (const h of humans()) {
+      h.facialHairStyle = "Dward Beard";
+      h.updateIcon();
+    }
+    messageAdmins(`${p.ckey} activated dorf mode`);
+  } },
+  customportal: { label: "Spawn a custom portal storm", rights: R_FUN, run: (p, v) => {
+    if (v === undefined) return prompt(p, "customportal", "Mob path, number per portal, number of portals, delay (ds), announce? e.g. /mob/living/simple_animal/hostile/poison/bees,1,10,50,yes");
+    const [typepath, amount, portalnum, delay, ann] = v.split(",").map((x) => x.trim());
+    void customPortal(p, { typepath: typepath || "/mob/living/simple_animal/hostile/poison/bees", amount: Number(amount) || 1, portalnum: Number(portalnum) || 10, delay: Number(delay) || 50, announce: (ann ?? "yes").toLowerCase().startsWith("y"), announcement: "Massive bluespace anomaly detected en route to %STATION%. Brace for impact." });
+  } },
+  flipmovement: { label: "Flip client movement directions", rights: R_FUN, run: (p, v) => {
+    if (!v) return ask(p, "flipmovement", "Flip all movement controls?", ["Yes", "Cancel"]);
+    if (v !== "Yes") return;
+    for (const d of DIRS) movementRemap.set(d, turn(movementRemap.get(d) ?? d, 180));
+    messageAdmins(`${p.ckey} has flipped all movement directions.`);
+  } },
+  randommovement: { label: "Randomize client movement directions", rights: R_FUN, run: (p, v) => {
+    if (!v) return ask(p, "randommovement", "Randomize all movement controls?", ["Yes", "Cancel"]);
+    if (v !== "Yes") return;
+    for (const d of DIRS) movementRemap.set(d, turn(movementRemap.get(d) ?? d, 45 * rand(1, 8)));
+    messageAdmins(`${p.ckey} has randomized all movement directions.`);
+  } },
+  custommovement: { label: "Set each movement direction manually", rights: R_FUN, run: (p, v) => {
+    if (v === undefined) return prompt(p, "custommovement", "New directions for north, south, east, west, e.g. south,north,west,east");
+    const names = v.split(",").map((x) => x.trim().toLowerCase());
+    [1, 2, 4, 8].forEach((d, i) => {
+      const nd = DIR_NAMES[names[i]];
+      if (nd) movementRemap.set(d, nd);
+    });
+    messageAdmins(`${p.ckey} has configured all movement directions.`);
+  } },
+  resetmovement: { label: "Reset movement directions to default", rights: R_FUN, run: (p, v) => {
+    if (!v) return ask(p, "resetmovement", "Are you sure you want to reset movement keys to default?", ["Yes", "Cancel"]);
+    if (v !== "Yes") return;
+    movementRemap.clear();
+    messageAdmins(`${p.ckey} has reset all movement keys.`);
+  } },
+  changebombcap: { label: "Change bomb cap", rights: R_FUN, run: (p, v) => {
+    if (v === undefined) return prompt(p, "changebombcap", `What would you like the new bomb cap to be? (the light damage range, above 4; now ${settings.game.bombCap.light})`);
+    const light = Number(v);
+    if (!Number.isFinite(light) || light < 4) return;
+    // CONFIG_SET(number/bombcap): devastation a quarter, heavy half
+    settings.game.bombCap.light = light;
+    settings.game.bombCap.heavy = Math.round(light / 2);
+    settings.game.bombCap.devastation = Math.round(light / 4);
+    messageAdmins(`${p.ckey} changed the bomb cap to ${settings.game.bombCap.devastation}, ${settings.game.bombCap.heavy}, ${settings.game.bombCap.light}`);
+  } },
+  masspurrbation: { label: "Mass Purrbation", rights: R_FUN, run: async (p) => {
+    (await import("../game/mobs/felinids_moths")).massPurrbation(true);
+    messageAdmins(`${p.ckey} has put everyone on purrbation!`);
+  } },
+  massremovepurrbation: { label: "Mass Remove Purrbation", rights: R_FUN, run: async (p) => {
+    (await import("../game/mobs/felinids_moths")).massPurrbation(false);
+    messageAdmins(`${p.ckey} has removed everyone from purrbation.`);
+  } },
+  // Debug
+  maint_access_engiebrig: { label: "Change all maintenance doors to engie/brig access only", rights: R_DEBUG, run: (p) => {
+    for (const d of atomsOf<Atom & { reqAccess: number[] | null; reqOneAccess: number[] | null }>("/obj/machinery/door/airlock/maintenance")) {
+      if (!d.reqAccess?.includes(ACCESS.maint_tunnels)) continue;
+      d.reqAccess = [];
+      d.reqOneAccess = [ACCESS.brig, ACCESS.engine];
+    }
+    messageAdmins(`${p.ckey} made all maint doors engineering and brig access-only.`);
+  } },
+  maint_access_brig: { label: "Change all maintenance doors to brig access only", rights: R_DEBUG, run: (p) => {
+    for (const d of atomsOf<Atom & { reqAccess: number[] | null }>("/obj/machinery/door/airlock/maintenance")) {
+      if (d.reqAccess?.includes(ACCESS.maint_tunnels)) d.reqAccess = [ACCESS.brig];
+    }
+    messageAdmins(`${p.ckey} made all maint doors brig access-only.`);
+  } },
+  infinite_sec: { label: "Remove cap on security officers", rights: R_DEBUG, run: (p) => {
+    const j = JOBS.get("Security Officer");
+    if (!j) return;
+    j.totalPositions = -1;
+    j.spawnPositions = -1;
+    messageAdmins(`${p.ckey} has removed the cap on security officers.`);
+  } },
+};
+export let tripleAI = false;
+/** Things the panel drives that live elsewhere (capture the flag) */
+export const secretsHooks = { toggleCtf: null as null | ((p: Player) => void) };
+
+async function toggleShuttle(p: Player, id: string, home: string, away: string, what: string) {
+  const { SSshuttle } = await import("../game/shuttle/emergency");
+  const sh = SSshuttle.shuttles.get(id) ?? [...SSshuttle.shuttles.values()].find((s) => s.id === id);
+  if (!sh) return p.toChat(`There is no ${what} on this map.`);
+  const dest = sh.currentDock === home ? away : home;
+  SSshuttle.moveToDock(sh, dest);
+  messageAdmins(`${p.ckey} moved ${what}`);
+}
+
+const SECTIONS: [string, number, string[]][] = [
+  ["General Secrets", 0, ["admin_log", "show_admins"]],
+  ["Admin Secrets", R_ADMIN, ["clear_virus", "list_bombers", "list_signalers", "list_lawchanges", "showailaws", "showgm", "manifest", "DNA", "fingerprints", "ctfbutton", "tdomereset", "set_name", "reset_name", "night_shift_set"]],
+  ["Shuttles", R_ADMIN, ["moveferry", "togglearrivals", "moveminingshuttle", "movelaborshuttle"]],
+  ["Fun Secrets", R_FUN, ["virus", "monkey", "anime", "allspecies", "power", "unpower", "quickpower", "tripleAI", "traitor_all", "guns", "magic", "events", "onlyone", "delayed_onlyone", "retardify", "eagles", "ancap", "blackout", "whiteout", "floorlava", "dorf", "customportal", "flipmovement", "randommovement", "custommovement", "resetmovement", "changebombcap", "masspurrbation", "massremovepurrbation"]],
+  ["Security Level Elevated", R_DEBUG, ["maint_access_engiebrig", "maint_access_brig", "infinite_sec"]],
+];
+
+export function openSecrets(p: Player) {
+  let html = "<b>The first rule of adminbuse is: you don't talk about the adminbuse.</b><hr>";
+  for (const [title, rights, ids] of SECTIONS) {
+    if (rights && !p.checkRights(rights)) continue;
+    html += `<b>${e(title)}</b><br><br>` + ids.map((id) => `<a href='#' data-act='run' data-p='${e(JSON.stringify({ secret: id }))}'>${e(SECRETS[id].label)}</a>`).join("<br>") + "<br><br>";
+  }
+  p.openWindow({ id: "secrets:panel", kind: "browse", title: "Secrets", width: 500, height: 640, data: { html } });
+}
+
+/** Secrets_topic() */
+export async function runSecret(p: Player, id: string, value?: string) {
+  const s = SECRETS[id];
+  if (!s || (s.rights && !p.checkRights(s.rights))) return;
+  await s.run(p, value);
+  log(LogCategory.Admin, `${p.ckey} used secret ${id}${value !== undefined ? ` (${value})` : ""}`);
+  secretsLogs.admin.push(`${p.ckey} used secret ${id}`);
+}
+registerUI("secrets", (p, action, params) => {
+  if (action !== "run") return;
+  return runSecret(p, String(params.secret), params.value === undefined ? undefined : String(params.value));
+});
+addVerb({ name: "secrets", label: "Secrets", category: "Admin", rights: 0, available: (p) => !!p.rank && p.isAdmin(), run: (p) => openSecrets(p) });
+void security;

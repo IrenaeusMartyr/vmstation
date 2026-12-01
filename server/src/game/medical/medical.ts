@@ -1,5 +1,6 @@
 // Medical: health analyzers, defibs, sleepers, cloning. Ported from game/objects/items/devices/scanners.dm,
 // defib.dm, machinery/sleeper.dm, machinery/cloning.dm + computer/cloning.dm
+import { checkNapViolations } from "../economy";
 import { addQuirk } from "../quirks";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -319,6 +320,12 @@ export class Sleeper extends OccupantMachine implements UIHost {
   efficiency = 1;
   minHealth = -25;
   uiKind = "sleeper";
+  /** process(): Anarcho-Capitalist mode bills the occupant (fair_market_price 5, to medical) */
+  override process(seconds: number) {
+    const r = super.process(seconds);
+    checkNapViolations(this, 5, "MED", () => this.open());
+    return r;
+  }
   uiSize: [number, number] = [380, 440];
   override initialize() {
     super.initialize();

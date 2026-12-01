@@ -1,6 +1,7 @@
 // Assemblies: signalers, igniters, timers, proximity sensors, and the holder that pairs two of them up.
 // Ported (simplified) from modules/assembly/*.dm. signal a door wire, rig a timer to an igniter, strap the
 // lot to a plasma tank... you know the drill. Please don't bomb the bar
+import { logSignaler } from "../../admin/secrets_logs";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -124,7 +125,10 @@ export class Signaler extends Assembly {
   }
   signal(user?: Mob | null) {
     const t = this.getTurf();
-    if (user) log(LogCategory.Game, `${user.ckey} signaled ${(this.frequency / 10).toFixed(1)}/${this.code} at ${t?.x},${t?.y},${t?.z}`);
+    if (user) {
+      log(LogCategory.Game, `${user.ckey} signaled ${(this.frequency / 10).toFixed(1)}/${this.code} at ${t?.x},${t?.y},${t?.z}`);
+      logSignaler(`${user.ckey ?? user.name} used ${this.name} @ location (${t?.x},${t?.y},${t?.z}) : ${(this.frequency / 10).toFixed(1)}/${this.code}`);
+    }
     for (const s of [...(byFreq.get(this.frequency) ?? [])]) if (s !== this && !s.destroyed && s.code === this.code) s.receive();
   }
   receive() {

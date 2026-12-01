@@ -1,6 +1,7 @@
 // AI law uploads. Ported (simplified) from modules/mob/living/silicon/ai/ai_modules.dm + computer/law.dm.
 // The RD's favourite room: grab a law board, swipe it in the upload console, ruin the AI's whole day.
 // Cyborgs are slaved to the AI here, so whatever goes into the AI goes into the borgs too
+import { logLawChange } from "../../admin/secrets_logs";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -293,6 +294,7 @@ export class UploadConsole extends Computer {
     }
     const who = user instanceof Human ? user.realName : user.name;
     log(LogCategory.Game, `${user.ckey}/${who} uploaded ${item.name} to ${t.name}: ${item.lawText().join(" / ")}`);
+    logLawChange(`${who}(${user.ckey ?? "?"}) used ${item.name} on ${t.name}(${t.ckey ?? "no key"}).${item.lawText().length ? ` The law specified ${item.lawText().join(" / ")}` : ""}`);
     for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} uploaded ${escapeHtml(item.name)} to ${escapeHtml(t.name)}.</span>`, ChatType.Admin);
     user.toChat(`<span class='notice'>Upload complete. ${escapeHtml(t.name)}'s laws have been modified.</span>`);
     t.showLaws();

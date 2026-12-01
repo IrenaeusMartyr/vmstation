@@ -1,6 +1,7 @@
 // explosions. Ported from datums/explosion.dm. devastation / heavy / light / flash ranges like the original.
 // The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*). vm/station raised it so a maxcap actually
 // takes out a chunk of the station (the issue list said the old one was for losers)
+import { logBomber } from "../admin/secrets_logs";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
 import type { Atom } from "../engine/atom";
@@ -24,6 +25,7 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
   if (max <= 0) return;
   if (adminLog) {
     log(LogCategory.Game, `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
+    logBomber(`Explosion with size (${devastation}, ${heavy}, ${light}, ${flash}) in ${center.area.name} (${center.x},${center.y},${center.z})`);
     for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>Explosion with size (${devastation}, ${heavy}, ${light}) in ${escapeHtml(center.area.name)}</span>`, ChatType.Admin);
   }
   // Sounds: close = boom, far = distant rumble

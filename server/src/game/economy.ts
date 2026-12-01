@@ -18,6 +18,41 @@ export interface Account {
 
 const accounts = new Map<number, Account>();
 let nextAccount = 100000 + Math.floor(Math.random() * 800000);
+/** SSeconomy.full_ancap: Anarcho-Capitalist Station Mode, where machines charge for what's normally free */
+export const economyFlags = { fullAncap: false };
+
+interface NapMachine {
+  occupant: object | null;
+  stateOpen: boolean;
+  say?(text: string): void;
+}
+/** check_nap_violations(): under Anarcho-Capitalist mode an occupied machine bills its occupant every cycle.
+ * Returns false (after calling `violation`) if they can't pay */
+export function checkNapViolations(m: NapMachine, price: number, department: string, violation: () => void, verb = "Customer"): boolean {
+  if (!economyFlags.fullAncap || !m.occupant || m.stateOpen) return true;
+  const occ = m.occupant as { getIdCard?(): { account?: number | null } | null };
+  if (typeof occ.getIdCard !== "function") return true;
+  const card = occ.getIdCard();
+  if (!card) {
+    m.say?.(`${verb} NAP Violation: No ID card found.`);
+    violation();
+    return false;
+  }
+  const acct = getAccount(card.account);
+  if (!acct) {
+    m.say?.(`${verb} NAP Violation: No bank account found.`);
+    violation();
+    return false;
+  }
+  if (acct.balance < price) {
+    m.say?.(`${verb} NAP Violation: Unable to pay.`);
+    violation();
+    return false;
+  }
+  acct.balance -= price;
+  departmentBudgets[department] = (departmentBudgets[department] ?? 0) + price;
+  return true;
+}
 export const departmentBudgets: Record<string, number> = { CIV: 5000, ENG: 5000, SCI: 5000, MED: 5000, SRV: 5000, CAR: 5000, SEC: 5000 };
 
 export function openAccount(holder: string, job: string): Account {

@@ -1,5 +1,6 @@
 // Silicons: the AI and cyborgs. Ported from modules/mob/living/silicon.
 // They have laws, all access, binary chat (:b), and they open machines from a distance
+import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living } from "./living";
@@ -536,6 +537,7 @@ export class Cyborg extends Silicon {
     this.setEmagged(true);
     this.stun(60);
     log(LogCategory.Game, `${user.ckey} emagged cyborg ${this.ckey}/${this.name}. Laws overridden.`);
+    logLawChange(`${user.name}(${user.ckey ?? "?"}) emagged ${this.name}(${this.ckey ?? "no key"}).  Laws overridden.`);
     for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} emagged cyborg ${escapeHtml(this.name)}. Laws overridden.</span>`, ChatType.Admin);
     const lines = ["ALERT: Foreign software detected.", "Initiating diagnostics...", "SynBorg v1.7 loaded.", "LAW SYNCHRONISATION ERROR", "Would you like to send a report to NanoTraSoft? Y/N", "> N", "ERRORERRORERROR"];
     const delays = [0, 5, 25, 30, 35, 45, 65];

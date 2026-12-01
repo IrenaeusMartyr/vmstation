@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1037 ported, 1370 typetree only, 521 not ported, 2928 files.
+Totals: 1041 ported, 1368 typetree only, 519 not ported, 2928 files.
 
 ## code
 
@@ -930,7 +930,7 @@ Totals: 1037 ported, 1370 typetree only, 521 not ported, 2928 files.
 | constructable_frame.dm | ported | 2 | [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts) |
 | dance_machine.dm | ported | 4 | [src/game/machinery/jukebox.ts](../server/src/game/machinery/jukebox.ts) |
 | defibrillator_mount.dm | typetree only | 2 | - |
-| deployable.dm | ported | 7 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
+| deployable.dm | ported | 7 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/objects/barricades.ts](../server/src/game/objects/barricades.ts) |
 | dish_drive.dm | typetree only | 1 | - |
 | dna_scanner.dm | ported | 1 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | doppler_array.dm | ported | 3 | [src/game/machinery/science_machines.ts](../server/src/game/machinery/science_machines.ts) |
@@ -1334,7 +1334,7 @@ Totals: 1037 ported, 1370 typetree only, 521 not ported, 2928 files.
 | trash.dm | typetree only | 17 | - |
 | twohanded.dm | ported | 22 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/misc_tools.ts](../server/src/game/items/misc_tools.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | vending_items.dm | typetree only | 1 | - |
-| weaponry.dm | typetree only | 32 | - |
+| weaponry.dm | ported | 32 | [src/game/antag/highlander.ts](../server/src/game/antag/highlander.ts) |
 
 ## code/game/objects/items/circuitboards
 
@@ -1783,7 +1783,7 @@ Totals: 1037 ported, 1370 typetree only, 521 not ported, 2928 files.
 | permissionedit.dm | not ported | 0 | - |
 | player_panel.dm | not ported | 0 | - |
 | poll_management.dm | typetree only | 2 | - |
-| secrets.dm | not ported | 0 | - |
+| secrets.dm | ported | 0 | [src/admin/secrets.ts](../server/src/admin/secrets.ts) |
 | sound_emitter.dm | typetree only | 1 | - |
 | sql_ban_system.dm | not ported | 0 | - |
 | sql_message_system.dm | not ported | 0 | - |
@@ -1824,7 +1824,7 @@ Totals: 1037 ported, 1370 typetree only, 521 not ported, 2928 files.
 | mapping.dm | typetree only | 2 | - |
 | maprotation.dm | not ported | 0 | - |
 | one_click_antag.dm | ported | 0 | [src/admin/one_click.ts](../server/src/admin/one_click.ts) |
-| onlyone.dm | not ported | 0 | - |
+| onlyone.dm | ported | 0 | [src/game/antag/highlander.ts](../server/src/game/antag/highlander.ts) |
 | panicbunker.dm | not ported | 0 | - |
 | playsound.dm | not ported | 0 | - |
 | possess.dm | not ported | 0 | - |
@@ -2504,7 +2504,7 @@ Totals: 1037 ported, 1370 typetree only, 521 not ported, 2928 files.
 |---|---|---|---|
 | away_props.dm | typetree only | 3 | - |
 | bluespaceartillery.dm | typetree only | 3 | - |
-| capture_the_flag.dm | typetree only | 39 | - |
+| capture_the_flag.dm | ported | 39 | [src/game/ctf.ts](../server/src/game/ctf.ts) |
 | corpse.dm | ported | 48 | [src/game/ghost_roles.ts](../server/src/game/ghost_roles.ts), [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts) |
 | exile.dm | typetree only | 1 | - |
 | gateway.dm | ported | 5 | [src/game/machinery/gateway.ts](../server/src/game/machinery/gateway.ts) |
