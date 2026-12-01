@@ -465,6 +465,11 @@ export class Drink extends Food {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
       return;
     }
+    // is_drainable(): a can with its tab still on
+    if (!(this.reagentFlags & (1 << 3))) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s lid hasn't been opened!</span>`);
+      return;
+    }
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to feed ${escapeHtml(target.name)} the contents of ${escapeHtml(this.name)}.</span>`);
       if (!(await user.doAfter(30, target))) return;

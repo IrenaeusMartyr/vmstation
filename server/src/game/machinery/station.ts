@@ -609,6 +609,8 @@ export class Shower extends Machinery {
     for (const c of this.getTurf()?.contents ?? []) if (c instanceof Living) {
       c.extinguish();
       c.bodytemperature += (310 - c.bodytemperature) * 0.2;
+      // wash_mob(): blood, cream and the rest come off
+      world.events.emit("cleanAct", c, 3);
     }
     return undefined;
   }

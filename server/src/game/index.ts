@@ -108,6 +108,8 @@ import "./items/engine_goggles";
 import "./medical/cyberimps";
 import "./medical/medical_tools";
 import "./mobs/ventcrawl";
+import "./items/misc_tools";
+import "./items/service_items";
 import "./machinery/pod_control";
 import "./religion/religion";
 import "./disease/disease";

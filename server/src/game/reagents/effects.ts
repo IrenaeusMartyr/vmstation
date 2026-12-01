@@ -151,7 +151,7 @@ E("water", {
 });
 E("water/holywater", { life: (m) => { m.jitteriness = Math.max(0, m.jitteriness - 1); } });
 E("lube", { turf: (t, vol) => { if (t instanceof OpenTurf && vol >= 1) t.makeWet(2, vol * 20); } });
-E("space_cleaner", { turf: (t) => { for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel(); }, touch: (m) => { (m as any).cleanBlood?.(); } });
+E("space_cleaner", { turf: (t) => { for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel(); }, touch: (m) => { world.events.emit("cleanAct", m, 3); } });
 /** Original get_safe_blood(): what each blood type can safely receive */
 const SAFE_BLOOD: Record<string, string[]> = {
   "O-": ["O-"], "O+": ["O-", "O+"], "A-": ["O-", "A-"], "A+": ["O-", "O+", "A-", "A+"], "B-": ["O-", "B-"], "B+": ["O-", "O+", "B-", "B+"],
