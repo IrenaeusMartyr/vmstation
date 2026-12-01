@@ -79,7 +79,8 @@ export class OpenTurf extends Turf {
   trySlip(mob: Living) {
     if (mob.lying || mob.buckledTo) return;
     const shoes = (mob as any).slots?.shoes;
-    const noslip = shoes?.noslip || mob.hasTrait(Trait.NoSlip);
+    // NOSLIP clothing (galoshes, magboots) is clothing_flags 1<<4
+    const noslip = shoes?.noslip || (Number(shoes?.clothingFlags ?? 0) & 16) !== 0 || mob.hasTrait(Trait.NoSlip);
     if (this.wetness === 1) {
       // Water: walking is safe, running isn't
       if (mob.moveIntent === "walk" || noslip || mob.hasTrait(Trait.NoSlipWater)) return;

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1010 ported, 1390 typetree only, 528 not ported, 2928 files.
+Totals: 1013 ported, 1389 typetree only, 526 not ported, 2928 files.
 
 ## code
 
@@ -489,7 +489,7 @@ Totals: 1010 ported, 1390 typetree only, 528 not ported, 2928 files.
 | rot.dm | typetree only | 3 | - |
 | rotation.dm | typetree only | 1 | - |
 | shrapnel.dm | typetree only | 1 | - |
-| slippery.dm | typetree only | 1 | - |
+| slippery.dm | ported | 1 | [src/game/slippery.ts](../server/src/game/slippery.ts) |
 | spawner.dm | typetree only | 1 | - |
 | spill.dm | typetree only | 1 | - |
 | spooky.dm | typetree only | 1 | - |
@@ -1681,7 +1681,7 @@ Totals: 1010 ported, 1390 typetree only, 528 not ported, 2928 files.
 | baseturf_skipover.dm | ported | 3 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | change_turf.dm | ported | 0 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | closed.dm | ported | 22 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
-| open.dm | ported | 13 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| open.dm | ported | 13 | [src/game/slippery.ts](../server/src/game/slippery.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | turf.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 
 ## code/game/turfs/openspace
@@ -3415,7 +3415,7 @@ Totals: 1010 ported, 1390 typetree only, 528 not ported, 2928 files.
 | carbon.dm | typetree only | 1 | - |
 | carbon_defense.dm | ported | 0 | [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | carbon_defines.dm | typetree only | 1 | - |
-| carbon_movement.dm | not ported | 0 | - |
+| carbon_movement.dm | ported | 0 | [src/game/slippery.ts](../server/src/game/slippery.ts) |
 | damage_procs.dm | not ported | 0 | - |
 | death.dm | not ported | 0 | - |
 | emote.dm | typetree only | 14 | - |
@@ -3498,7 +3498,7 @@ Totals: 1010 ported, 1390 typetree only, 528 not ported, 2928 files.
 | human_defense.dm | not ported | 0 | - |
 | human_defines.dm | ported | 1 | [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
 | human_helpers.dm | not ported | 0 | - |
-| human_movement.dm | not ported | 0 | - |
+| human_movement.dm | ported | 0 | [src/game/slippery.ts](../server/src/game/slippery.ts) |
 | inventory.dm | not ported | 0 | - |
 | life.dm | ported | 0 | [src/game/mood_sources.ts](../server/src/game/mood_sources.ts), [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | physiology.dm | typetree only | 1 | - |

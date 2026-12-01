@@ -23,6 +23,17 @@ export interface UplinkItem {
   cost: number;
   item: string;
   nukeOnly: boolean;
+  /** include_modes / exclude_modes: the game modes it can (or can't) be bought in */
+  includeModes: string[];
+  excludeModes: string[];
+}
+
+export const NUCLEAR_MODE = "/datum/game_mode/nuclear";
+export const CLOWNOPS_MODE = "/datum/game_mode/nuclear/clown_ops";
+/** Whether an uplink of this mode lists the item */
+export function uplinkSells(i: UplinkItem, mode: string) {
+  if (i.includeModes.length && !i.includeModes.includes(mode)) return false;
+  return !i.excludeModes.includes(mode);
 }
 let catalogue: UplinkItem[] | null = null;
 export function uplinkCatalogue(): UplinkItem[] {
@@ -32,7 +43,8 @@ export function uplinkCatalogue(): UplinkItem[] {
     const v = resolvedVars(p);
     const item = (v.item as any)?.$type ?? v.item;
     if (typeof item !== "string" || !typeExists(item) || !Number(v.cost)) continue;
-    const include = Array.isArray(v.includeModes) ? (v.includeModes as any[]).map((x) => x?.$type ?? x) : [];
+    const include = Array.isArray(v.includeModes) ? (v.includeModes as any[]).map((x) => String(x?.$type ?? x)) : [];
+    const exclude = Array.isArray(v.excludeModes) ? (v.excludeModes as any[]).map((x) => String(x?.$type ?? x)) : [];
     const desc = typeof v.desc === "string" ? v.desc : String(resolvedVars(item).desc ?? "");
     catalogue.push({
       path: p,
@@ -42,6 +54,8 @@ export function uplinkCatalogue(): UplinkItem[] {
       cost: Number(v.cost),
       item,
       nukeOnly: include.some((m) => String(m).includes("nuclear")),
+      includeModes: include,
+      excludeModes: exclude,
     });
   }
   return catalogue;
@@ -53,13 +67,15 @@ export interface Uplink {
   owner: string | null;
   code: string;
   nukeops: boolean;
+  /** The game mode it sells for: the nuclear and clown ops modes have their own stock */
+  mode: string;
   purchases: string[];
 }
 const uplinks = new WeakMap<Item, Uplink>();
 
-export function giveUplink(item: Item, owner: Human, tc = 20, nukeops = false): Uplink {
+export function giveUplink(item: Item, owner: Human, tc = 20, nukeops = false, mode = nukeops ? NUCLEAR_MODE : "/datum/game_mode/traitor"): Uplink {
   const code = `${rand(100, 999)} ${pick(["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"])}`;
-  const u: Uplink = { telecrystals: tc, owner: owner.ckey, code, nukeops, purchases: [] };
+  const u: Uplink = { telecrystals: tc, owner: owner.ckey, code, nukeops, mode, purchases: [] };
   uplinks.set(item, u);
   return u;
 }
@@ -77,7 +93,7 @@ export function openUplink(user: Mob, item: Item) {
 function uplinkData(u: Uplink) {
   return {
     tc: u.telecrystals,
-    items: uplinkCatalogue().filter((i) => u.nukeops || !i.nukeOnly).map((i) => ({ path: i.path, name: i.name, desc: i.desc, category: i.category, cost: i.cost })),
+    items: uplinkCatalogue().filter((i) => uplinkSells(i, u.mode)).map((i) => ({ path: i.path, name: i.name, desc: i.desc, category: i.category, cost: i.cost })),
   };
 }
 
@@ -88,7 +104,7 @@ registerUI("uplink", (p, action, params) => {
   if (!item || !u || !mob || !mob.holds(item)) return;
   if (action === "buy") {
     const entry = uplinkCatalogue().find((i) => i.path === params.path);
-    if (!entry || entry.cost > u.telecrystals || (entry.nukeOnly && !u.nukeops)) return;
+    if (!entry || entry.cost > u.telecrystals || !uplinkSells(entry, u.mode)) return;
     u.telecrystals -= entry.cost;
     u.purchases.push(entry.name);
     const thing = world.spawn<Item>(entry.item, mob.getTurf());

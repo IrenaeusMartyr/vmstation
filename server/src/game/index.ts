@@ -345,6 +345,7 @@ import { loadLanguages } from "./languages";
 import { loadQuirks } from "./quirks";
 import { loadMoodEvents } from "./mood";
 import "./mood_sources";
+import "./slippery";
 import "./reagents/addiction";
 import { loadEmotes } from "./emotes";
 import { loadJobs, JOBS } from "./jobs";

@@ -66,17 +66,6 @@ export class Soap extends Item {
     (target as Atom & { cleanUp?: () => void }).cleanUp?.();
     user.toChat(`<span class='notice'>You scrub ${escapeHtml(target.name)} clean.</span>`);
   }
-  override crossed(thing: import("../../engine/movable").Movable) {
-    // Soap is slippery. Classic
-    if (thing instanceof Living && !thing.lying && thing.moveIntent === "run") {
-      const t = this.getTurf();
-      if (t instanceof OpenTurf) t.trySlip(thing as any);
-      thing.knockdown(30);
-      thing.toChat("<span class='notice'>You slipped on the soap!</span>");
-      world.events.emit("slipped", thing);
-      this.playSound("sound/misc/slip.ogg", 50, true);
-    }
-  }
 }
 
 registerType("/obj/item/mop", Mop);
