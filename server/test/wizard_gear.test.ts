@@ -71,9 +71,9 @@ test("wizard gear", async () => {
   syndi.wornHitReaction(victim, wiz, "the attack");
   assert.equal(syndi.currentCharges, syndi.maxCharges - 1);
   const { Master } = await import("../src/controllers/master");
-  for (let i = 0; i < 200 && syndi.currentCharges < syndi.maxCharges; i++) {
+  for (const until = Date.now() + 20000; Date.now() < until && syndi.currentCharges < syndi.maxCharges; ) {
     Master.tick();
-    if (i % 20 === 0) await new Promise((r) => setTimeout(r, 5));
+    await new Promise((r) => setTimeout(r, 10));
   }
   assert.equal(syndi.currentCharges, syndi.maxCharges, "recharged");
 

@@ -45,9 +45,10 @@ test("fulton extraction", async () => {
   assert.ok(crate.loc?.isType("/obj/effect/extraction_holder"), "up it goes");
   assert.ok(crate.anchored && !crate.density);
   assert.equal(pack.usesLeft, 2);
-  for (let i = 0; i < 2000 && !crate.loc?.isType("/turf"); i++) {
+  // The flight takes 17.3 seconds of real time (timers run on the clock, not on ticks)
+  for (const until = Date.now() + 30000; Date.now() < until && !crate.loc?.isType("/turf"); ) {
     Master.tick();
-    await new Promise((r) => setTimeout(r, 2));
+    await new Promise((r) => setTimeout(r, 20));
   }
   const t = crate.getTurf();
   assert.ok(Math.max(Math.abs(t.x - there.x), Math.abs(t.y - there.y)) <= 1 && t.z === there.z, "lands beside the beacon");

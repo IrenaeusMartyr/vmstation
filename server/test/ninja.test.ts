@@ -33,9 +33,9 @@ test("space ninja", async () => {
   suit.delay = 1;
   suit.toggleOnOff();
   const { Master } = await import("../src/controllers/master");
-  for (let i = 0; i < 300 && !suit.initialized; i++) {
+  for (const until = Date.now() + 15000; Date.now() < until && !suit.initialized; ) {
     Master.tick();
-    if (i % 25 === 0) await new Promise((r) => setTimeout(r, 2));
+    await new Promise((r) => setTimeout(r, 10));
   }
   assert.ok(suit.initialized, "SpiderOS online");
   assert.ok(suit.itemFlags & NODROP, "locked on");
