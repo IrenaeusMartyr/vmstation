@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1086 ported, 1325 typetree only, 517 not ported, 2928 files.
+Totals: 1087 ported, 1324 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1586,7 +1586,7 @@ Totals: 1086 ported, 1325 typetree only, 517 not ported, 2928 files.
 | target_stake.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | traps.dm | ported | 8 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 | watercloset.dm | ported | 10 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
-| windoor_assembly.dm | typetree only | 1 | - |
+| windoor_assembly.dm | ported | 1 | [src/game/machinery/windoor_assembly.ts](../server/src/game/machinery/windoor_assembly.ts) |
 | window.dm | ported | 42 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 
 ## code/game/objects/structures/beds_chairs
