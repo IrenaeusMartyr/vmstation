@@ -101,6 +101,14 @@ export class MapScene extends Phaser.Scene {
     // Lighting: the original's lighting plane, multiplied over the world (BLEND_MULTIPLY), one colour per corner
     this.light = this.add.renderTexture(0, 0, (this.viewW + 4) * TILE, (this.viewH + 4) * TILE).setOrigin(0, 0);
     this.light.setBlendMode(Phaser.BlendModes.MULTIPLY);
+    if (this.game.renderer.type === Phaser.CANVAS) {
+      // Phaser's canvas feature test for the newer blend modes can fail (it checks with an image that hasn't loaded
+      // yet), leaving MULTIPLY as plain source-over and the lighting painted over the world. Every browser we run on
+      // has them
+      const modes = (this.game.renderer as Phaser.Renderer.Canvas.CanvasRenderer).blendModes as string[];
+      modes[Phaser.BlendModes.MULTIPLY] = "multiply";
+      modes[Phaser.BlendModes.SCREEN] = "screen";
+    }
     this.worldLayer.add(this.light);
     this.light.setDepth(15000);
     this.makeLightCorners();
