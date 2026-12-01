@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
+Totals: 1062 ported, 1349 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1273,7 +1273,7 @@ Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 | apc_frame.dm | ported | 3 | [src/game/objects/wallframes.ts](../server/src/game/objects/wallframes.ts) |
 | blueprints.dm | typetree only | 3 | - |
 | body_egg.dm | typetree only | 1 | - |
-| bodybag.dm | typetree only | 2 | - |
+| bodybag.dm | ported | 2 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | candle.dm | typetree only | 2 | - |
 | cardboard_cutouts.dm | ported | 2 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | cards_ids.dm | ported | 49 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
@@ -1542,7 +1542,7 @@ Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 | electricchair.dm | ported | 1 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | extinguisher.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | false_walls.dm | ported | 15 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
-| fence.dm | typetree only | 8 | - |
+| fence.dm | ported | 8 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | fireaxe.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | fireplace.dm | ported | 1 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | flora.dm | ported | 48 | [src/game/objects/flora.ts](../server/src/game/objects/flora.ts) |
@@ -1610,7 +1610,7 @@ Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| bodybag.dm | typetree only | 2 | - |
+| bodybag.dm | ported | 2 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | cardboardbox.dm | typetree only | 2 | - |
 | fitness.dm | typetree only | 5 | - |
 | generic_closets.dm | typetree only | 4 | - |
@@ -1633,7 +1633,7 @@ Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 | hydroponics.dm | typetree only | 1 | - |
 | medical.dm | typetree only | 7 | - |
 | misc.dm | typetree only | 4 | - |
-| personal.dm | typetree only | 3 | - |
+| personal.dm | ported | 3 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | scientist.dm | typetree only | 1 | - |
 | secure_closets.dm | typetree only | 1 | - |
 | security.dm | typetree only | 23 | - |
@@ -2518,7 +2518,7 @@ Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | Academy.dm | ported | 26 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
-| Cabin.dm | typetree only | 18 | - |
+| Cabin.dm | ported | 18 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | caves.dm | typetree only | 15 | - |
 | centcomAway.dm | typetree only | 9 | - |
 | challenge.dm | typetree only | 4 | - |
@@ -3263,7 +3263,7 @@ Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| abandoned_crates.dm | typetree only | 1 | - |
+| abandoned_crates.dm | ported | 1 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | aux_base.dm | typetree only | 7 | - |
 | aux_base_camera.dm | typetree only | 8 | - |
 | fulton.dm | ported | 4 | [src/game/mining/fulton.ts](../server/src/game/mining/fulton.ts) |
@@ -4299,7 +4299,7 @@ Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 |---|---|---|---|
 | chem_splash.dm | ported | 0 | [src/game/combat/chem_grenades.ts](../server/src/game/combat/chem_grenades.ts), [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
 | reagent_containers.dm | ported | 1 | [src/game/reagents/containers.ts](../server/src/game/reagents/containers.ts), [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts) |
-| reagent_dispenser.dm | ported | 13 | [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts), [src/game/reagents/machines.ts](../server/src/game/reagents/machines.ts) |
+| reagent_dispenser.dm | ported | 13 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts), [src/game/reagents/holder.ts](../server/src/game/reagents/holder.ts), [src/game/reagents/machines.ts](../server/src/game/reagents/machines.ts) |
 
 ## code/modules/reagents/chemistry
 

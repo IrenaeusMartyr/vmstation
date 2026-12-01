@@ -256,6 +256,7 @@ import "./nightshift";
 import "./antag/highlander";
 import "../admin/secrets";
 import "./objects/barricades";
+import "./objects/odd_structures";
 import "./ctf";
 import "./wishgranter";
 import "./vr";
