@@ -38,6 +38,20 @@ test("ripley", async () => {
   const laser = give("/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser");
   mech.attackBy(laser, h);
   assert.ok(!mech.equipment.includes(laser), "no guns on a ripley");
+  // ...unless it has a concealed weapon bay, which also hides the gun
+  const bayMech = world.spawn<any>("/obj/mecha/working/ripley", h.getTurf());
+  const bay = give("/obj/item/mecha_parts/concealed_weapon_bay");
+  bayMech.attackBy(bay, h);
+  assert.equal(bay.loc, bayMech, "bay fitted");
+  const bay2 = give("/obj/item/mecha_parts/concealed_weapon_bay");
+  bayMech.attackBy(bay2, h);
+  assert.notEqual(bay2.loc, bayMech, "only one bay");
+  h.unequip(bay2);
+  const hiddenGun = give("/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser");
+  bayMech.attackBy(hiddenGun, h);
+  assert.ok(bayMech.equipment.includes(hiddenGun), "gun in the bay");
+  assert.ok(!bayMech.examine(h).join(" ").includes(hiddenGun.name), "hidden from examine");
+  bayMech.qdel();
   const clamp = give("/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp");
   mech.attackBy(clamp, h);
 

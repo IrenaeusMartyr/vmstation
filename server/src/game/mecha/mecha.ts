@@ -895,10 +895,16 @@ export class Mecha extends Obj {
       item.tryAttach(user, this);
       return true;
     }
-    if (item.isType("/obj/item/mecha_parts")) {
-      const r = { handled: false };
-      world.events.emit("mechPartUsed", this, item, user, r);
-      if (r.handled) return true;
+    // try_attach_part(): loose parts go inside, limbs don't, and a concealed weapon bay only fits a non-combat mech once
+    if (item.isType("/obj/item/mecha_parts") && !item.isType("/obj/item/mecha_parts/part")) {
+      if (item.isType("/obj/item/mecha_parts/concealed_weapon_bay")) {
+        if (this.isType("/obj/mecha/combat")) return user.toChat(`<span class='warning'>${e(this.name)} can already hold weapons!</span>`), true;
+        if (this.contents.some((c) => c.isType("/obj/item/mecha_parts/concealed_weapon_bay"))) return user.toChat(`<span class='warning'>${e(this.name)} already has a concealed weapon bay!</span>`), true;
+      }
+      if (user.unequip(item) === null) return user.toChat(`<span class='warning'>${e(item.name)} is stuck to your hand, you cannot put it in ${e(this.name)}!</span>`), true;
+      item.forceMove(this);
+      user.visibleMessage(`${e(user.name)} attaches ${e(item.name)} to ${e(this.name)}.`, `<span class='notice'>You attach ${e(item.name)} to ${e(this.name)}.</span>`);
+      return true;
     }
     if (item.force) {
       user.changeNextMove(8);
