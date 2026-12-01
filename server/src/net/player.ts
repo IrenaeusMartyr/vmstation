@@ -1,7 +1,7 @@
 // a Player is one connected person. What byond called a /client.
 // It owns the "what has this person seen" bookkeeping so we only send them what changed.
 import type { Client as ColyseusClient } from "@colyseus/core";
-import { S2C, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType } from "@vmstation/shared";
+import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType } from "@vmstation/shared";
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -158,6 +158,7 @@ export class Player {
   private knownHuds = new Map<number, string>();
   private lastEye = "";
   private lastLightingAlpha = 255;
+  private lastLighting = "";
   /** client.view: half the view width. 7 is the normal 15x15, ghosts can look further (View Range) */
   viewRange = VIEW_HALF_W;
   private lastViewRange = VIEW_HALF_W;
@@ -259,6 +260,7 @@ export class Player {
     this.knownHuds.clear();
     this.lastEye = "";
     this.lastLightingAlpha = -1;
+    this.lastLighting = "";
     this.lastViewRange = -1;
     this.lastMaskKey = "";
     this.hudDirty = true;
@@ -396,6 +398,14 @@ export class Player {
         this.lastLightingAlpha = mob.lightingAlpha;
         frame.lightingAlpha = mob.lightingAlpha;
       }
+      // The lighting needs the whole neighbourhood, seen or not: lights around corners and off the edge of the
+      // screen still light what you can see, and walls you can't see still stop light
+      const lighting = this.lightingAround(eye, half);
+      const lightingKey = JSON.stringify(lighting);
+      if (lightingKey !== this.lastLighting) {
+        this.lastLighting = lightingKey;
+        frame.lighting = lighting;
+      }
     }
     for (const id of this.known.keys()) {
       if (!seen.has(id)) {
@@ -410,6 +420,40 @@ export class Player {
     if (move.length) frame.move = move;
     if (remove.length) frame.remove = remove;
     return Object.keys(frame).length ? frame : null;
+  }
+
+  /** The view plus a margin as wide as the longest light: opaque tiles, unlit (fullbright) tiles and light sources.
+   *  A light's source is its top atom's tile: whatever it's on, or for a light carried directly by something
+   *  (a held flashlight), the carrier's tile */
+  private lightingAround(eye: Turf, half: number): LightingPacket {
+    const M = 9;
+    const x0 = eye.x - half - M;
+    const y0 = eye.y + half + M;
+    const w = (half + M) * 2 + 1;
+    const h = w;
+    let opaque = "";
+    let fullbright = "";
+    const sources: LightingPacket["sources"] = [];
+    for (let row = 0; row < h; row++) {
+      for (let col = 0; col < w; col++) {
+        const t = world.turfAt(x0 + col, y0 - row, eye.z);
+        if (!t) {
+          opaque += "0";
+          fullbright += "1";
+          continue;
+        }
+        let op = t.opacity;
+        if (t.lightRange > 0 && t.lightPower) sources.push({ x: t.x, y: t.y, range: t.lightRange, power: t.lightPower, color: t.lightColor });
+        for (const c of t.contents) {
+          if (c.opacity) op = true;
+          if (c.lightRange > 0 && c.lightPower) sources.push({ x: t.x, y: t.y, range: c.lightRange, power: c.lightPower, color: c.lightColor });
+          for (const cc of c.contents) if (cc.lightRange > 0 && cc.lightPower) sources.push({ x: t.x, y: t.y, range: cc.lightRange, power: cc.lightPower, color: cc.lightColor });
+        }
+        opaque += op ? "1" : "0";
+        fullbright += !t.area || !t.area.dynamicLighting || t.plane === -95 ? "1" : "0";
+      }
+    }
+    return { x0, y0, w, h, opaque, fullbright, sources };
   }
 
   /** Stick this player into a mob */

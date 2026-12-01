@@ -315,6 +315,8 @@ const MAPS: Record<string, string> = {
   Donutstation: "map_files/Donutstation/Donutstation.json",
   /** A little station for checking lighting by eye (tools/scripts/port-scripts/make_lighting_test_map.py) */
   LightingTest: "map_files/debug/LightingTest.json",
+  /** Hallways lined with fixtures, for walking around (same script) */
+  LightingHalls: "map_files/debug/LightingHalls.json",
 };
 
 export async function bootGame() {

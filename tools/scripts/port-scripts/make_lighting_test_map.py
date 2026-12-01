@@ -106,3 +106,71 @@ dest = os.path.join(os.path.dirname(__file__), "../../../server/data/maps/map_fi
 with open(dest, "w") as f:
     json.dump(out, f, indent=1)
 print(f"wrote {os.path.normpath(dest)}: {len(keys)} keys")
+
+
+# ---- LightingHalls: hallways, corners and junctions lined with fixtures, for walking around ----
+def build_halls():
+    W2, H2 = 60, 46
+    g = [[list(SPACE) for _ in range(W2)] for _ in range(H2)]
+    for r in range(2, H2 - 2):
+        for c in range(2, W2 - 2):
+            g[r][c] = [{"type": "/turf/closed/wall"}, area("Halls")]
+    def floor(c1, r1, c2, r2, name="Halls"):
+        for r in range(r1, r2 + 1):
+            for c in range(c1, c2 + 1):
+                g[r][c] = [{"type": "/turf/open/floor/plasteel"}, area(name)]
+    def lightat(c, r, d, kind="/obj/machinery/light"):
+        g[r][c] = g[r][c] + [{"type": kind, "vars": {"dir": d}}]
+    # A ring of 3 wide hallways, a cross through the middle, and rooms in the gaps
+    floor(4, 4, 55, 6)      # north hall
+    floor(4, 39, 55, 41)    # south hall
+    floor(4, 4, 6, 41)      # west hall
+    floor(53, 4, 55, 41)    # east hall
+    floor(28, 4, 30, 41)    # north-south cross
+    floor(4, 21, 55, 23)    # east-west cross
+    # Fixtures: tubes on the walls along every hall, every 5 tiles, alternating sides
+    for c in range(8, 53, 5):
+        lightat(c, 4, 1); lightat(c + 2, 6, 2)
+        lightat(c, 39, 1); lightat(c + 2, 41, 2)
+        lightat(c, 21, 1); lightat(c + 2, 23, 2)
+    for r in range(8, 39, 5):
+        lightat(4, r, 8); lightat(6, r + 2, 4)
+        lightat(53, r, 8); lightat(55, r + 2, 4)
+        lightat(28, r, 8); lightat(30, r + 2, 4)
+    # Rooms off the halls: one lit by a single small bulb, one dark, behind doors
+    floor(10, 10, 20, 17, "Bulb Room")
+    lightat(15, 10, 1, "/obj/machinery/light/small")
+    floor(36, 10, 46, 17, "Unlit Room")
+    floor(10, 28, 20, 35, "Tube Room")
+    lightat(12, 28, 1); lightat(18, 35, 2)
+    for c, r in ((15, 18), (41, 18), (15, 27)):
+        for rr in range(min(r, 20), max(r, 20) + 1) if r < 21 else range(24, r + 1):
+            g[rr][c] = [{"type": "/turf/open/floor/plasteel"}, area("Halls")]
+        g[r][c] = g[r][c] + [{"type": "/obj/machinery/door/airlock"}]
+    for c in (40, 41, 42, 43, 44):
+        g[22][c] = g[22][c] + [{"type": "/obj/effect/landmark/start/assistant"}]
+    g[22][45] = g[22][45] + [{"type": "/obj/effect/landmark/latejoin"}]
+    g[22][46] = g[22][46] + [{"type": "/obj/effect/landmark/observer_start"}]
+    return g, W2, H2
+
+def encode(g, W2, H2, name):
+    keys, rows, lookup = {}, [], {}
+    def keyname(i):
+        a = "abcdefghijklmnopqrstuvwxyz"
+        return a[i // 26] + a[i % 26]
+    for r in range(H2):
+        row = []
+        for c in range(W2):
+            sig = json.dumps(g[r][c], sort_keys=True)
+            if sig not in lookup:
+                lookup[sig] = keyname(len(lookup))
+                keys[lookup[sig]] = g[r][c]
+            row.append(lookup[sig])
+        rows.append(" ".join(row))
+    return {"name": name, "size": [W2, H2, 1], "keys": keys, "levels": [rows]}
+
+g2, W2, H2 = build_halls()
+dest2 = os.path.join(os.path.dirname(__file__), "../../../server/data/maps/map_files/debug/LightingHalls.json")
+with open(dest2, "w") as f:
+    json.dump(encode(g2, W2, H2, "LightingHalls"), f, indent=1)
+print(f"wrote {os.path.normpath(dest2)}")

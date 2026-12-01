@@ -79,6 +79,20 @@ export interface FramePacket {
   lightingAlpha?: number;
   /** The view size changed (a ghost's View Range): tiles wide and high */
   view?: { w: number; h: number };
+  /** What the lighting around the view needs, whether or not you can see it (the original lit corners on the
+   *  server): a block of tiles from (x0, y0) (top left) w by h, row by row from the top, "1" where something opaque
+   *  stands and where there's no dynamic lighting, and every light in or near it */
+  lighting?: LightingPacket;
+}
+
+export interface LightingPacket {
+  x0: number;
+  y0: number;
+  w: number;
+  h: number;
+  opaque: string;
+  fullbright: string;
+  sources: { x: number; y: number; range: number; power: number; color: string }[];
 }
 
 /** Which kind of chat line this is. The client's chat tabs filter on these, and they double as css classes */

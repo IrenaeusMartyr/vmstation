@@ -2,12 +2,12 @@
 // No movement prediction on purpose: the server is the boss, we just glide between tiles
 // smoothly like byond did. Clicks get pixel perfect hit testing like byond too
 import Phaser from "phaser";
-import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket } from "@vmstation/shared";
+import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, frameIndex, colorToInt, type StateDef } from "./icons";
 import { net } from "./net";
 import { Hud } from "./hud";
-import { computeCorners, cornerColour } from "./lighting";
+import { computeCorners, cornerColour, type LightSource } from "./lighting";
 
 export const TILE = 32;
 
@@ -78,6 +78,8 @@ export class MapScene extends Phaser.Scene {
   private lightDirty = true; // ugly fix but it should work *IRENAEUS*
   private animated = new Set<SpriteInfo>();
   private dragFrom: { id: number; slot?: string; x: number; y: number } | null = null;
+  /** The server's view of the lighting around us (lights, opaque and unlit tiles), seen or not */
+  private lightingData: LightingPacket | null = null;
   /** shows/hides lighting (admins and ghosts toggle this) */
   lightingOn = true;
   /** The viewer's lighting_alpha (night vision) */
@@ -182,6 +184,10 @@ export class MapScene extends Phaser.Scene {
     if (f.view && (f.view.w !== this.viewW || f.view.h !== this.viewH)) {
       this.setViewSize(f.view.w, f.view.h);
       this.hud.layout();
+      this.lightDirty = true;
+    }
+    if (f.lighting) {
+      this.lightingData = f.lighting;
       this.lightDirty = true;
     }
     if (f.lightingAlpha !== undefined) {
@@ -578,26 +584,20 @@ export class MapScene extends Phaser.Scene {
     const M = vis.h + 4;
     const CW = N + 1;
     const CH = M + 1;
-    // Lights further out than the biggest range can't reach the view
-    const MARGIN = 9;
-    const minX = X0 - MARGIN, maxX = X0 + N + MARGIN, maxY = YT + MARGIN, minY = YT - M - MARGIN;
     const opaque = new Set<string>();
     const fullbright = new Set<string>();
-    const sources: { x: number; y: number; range: number; power: number; color: string }[] = [];
-    for (let y = minY; y <= maxY; y++) {
-      for (let x = minX; x <= maxX; x++) {
-        const ids = this.tiles.get(this.tileKey(x, y));
-        if (!ids) continue;
-        for (const id of ids) {
-          const v = this.atoms.get(id);
-          if (!v) continue;
-          const sn = v.snap;
-          if (sn.opaque) opaque.add(this.tileKey(sn.x, sn.y));
-          if (sn.turf && sn.fullbright) fullbright.add(this.tileKey(sn.x, sn.y));
-          if (sn.light && sn.light.range > 0) sources.push({ x: sn.x, y: sn.y, ...sn.light });
-          for (const l of sn.lights ?? []) if (l.range > 0) sources.push({ x: sn.x, y: sn.y, ...l });
+    const sources: LightSource[] = [];
+    const L = this.lightingData;
+    if (L) {
+      // From the server: everything around the view, whether we can see it or not
+      for (let row = 0; row < L.h; row++) {
+        for (let col = 0; col < L.w; col++) {
+          const k = row * L.w + col;
+          if (L.opaque[k] === "1") opaque.add(this.tileKey(L.x0 + col, L.y0 - row));
+          if (L.fullbright[k] === "1") fullbright.add(this.tileKey(L.x0 + col, L.y0 - row));
         }
       }
+      for (const src of L.sources) sources.push(src);
     }
     const grid = computeCorners(X0, YT, N, M, sources, opaque, fullbright);
     // lighting_corner/update_objects(): scale so no channel goes over 1, round to 1/64
