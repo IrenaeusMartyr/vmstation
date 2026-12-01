@@ -38,6 +38,13 @@ test("condiments and toolboxes", async () => {
   pack.afterAttack(burger, h, true);
   assert.ok(pack.destroyed && burger.reagents.amount("/datum/reagent/consumable/ketchup") > 0, "torn open on the burger");
 
+  // The CondiMaster bottles condiments instead of making pills
+  const cm = world.spawn<any>("/obj/machinery/chem_master/condimaster", at(8, 8));
+  cm.buffer.add("/datum/reagent/consumable/ketchup", 30);
+  cm.uiAct(h, "create", { kind: "bottle", count: 1, name: "Red" });
+  const made = at(8, 8).contents.find((o: any) => o.isType("/obj/item/reagent_containers/food/condiment"));
+  assert.ok(made && made.reagents.amount("/datum/reagent/consumable/ketchup") > 0, "a condiment bottle");
+
   // Toolboxes have a latch
   const tb = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(5, 5));
   assert.ok(tb.overlays.some((o: any) => o.state.endsWith("_latch")), "latched");

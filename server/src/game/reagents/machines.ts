@@ -182,6 +182,18 @@ export class ChemMaster extends Machinery implements UIHost {
         const per = Math.min(kind === "pill" ? 50 : kind === "patch" ? 40 : 30, this.buffer.total / count);
         if (per <= 0) return false;
         const name = String(params.name ?? "").replace(/[<>]/g, "").slice(0, 30) || this.buffer.list.map((e) => reagentName(e.path)).join("-").slice(0, 30);
+        // The CondiMaster makes condiment packs and bottles instead of pills and bottles, and no patches
+        if (this.condi) {
+          if (kind === "patch") return false;
+          const pack = kind === "pill";
+          const c = world.spawn<ReagentContainer & { originalname: string }>(pack ? "/obj/item/reagent_containers/food/condiment/pack" : "/obj/item/reagent_containers/food/condiment", this.getTurf());
+          c.originalname = name;
+          this.buffer.transferTo(c.reagents, pack ? 10 : c.volume);
+          c.name = `${name} ${pack ? "pack" : "bottle"}`;
+          if (pack) c.desc = `A small condiment pack. The label says it contains ${name}.`;
+          log(LogCategory.Game, `${user.ckey} made a condiment ${pack ? "pack" : "bottle"} (${name}) at the condimaster`);
+          return true;
+        }
         const path = kind === "pill" ? "/obj/item/reagent_containers/pill" : kind === "patch" ? "/obj/item/reagent_containers/pill/patch" : "/obj/item/reagent_containers/glass/bottle";
         for (let i = 0; i < count; i++) {
           const p = world.spawn<ReagentContainer>(path, this.getTurf());
