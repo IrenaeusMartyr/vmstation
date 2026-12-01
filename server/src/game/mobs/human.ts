@@ -291,7 +291,9 @@ export class Human extends Carbon {
   override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
     if (kind === "brute") amount *= this.bruteModOverride ?? this.species.bruteMod;
     else if (kind === "burn" || kind === "fire") amount *= this.burnModOverride ?? this.species.burnMod;
-    return super.applyDamage(amount, kind, zone, blocked);
+    const dealt = super.applyDamage(amount, kind, zone, blocked);
+    if (dealt > 0) world.events.emit("mobDamaged", this, dealt, kind);
+    return dealt;
   }
 
   /** the species' food likes from its /datum/species type (liked_food etc.) */

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1052 ported, 1359 typetree only, 517 not ported, 2928 files.
+Totals: 1056 ported, 1355 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -3533,7 +3533,7 @@ Totals: 1052 ported, 1359 typetree only, 517 not ported, 2928 files.
 | squidpeople.dm | typetree only | 3 | - |
 | synths.dm | ported | 2 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
 | vampire.dm | ported | 5 | [src/game/mobs/rare_species.ts](../server/src/game/mobs/rare_species.ts) |
-| zombies.dm | ported | 3 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
+| zombies.dm | ported | 3 | [src/game/holidays.ts](../server/src/game/holidays.ts), [src/game/mobs/zombies.ts](../server/src/game/mobs/zombies.ts) |
 
 ## code/modules/mob/living/carbon/monkey
 
@@ -4648,7 +4648,7 @@ Totals: 1052 ported, 1359 typetree only, 517 not ported, 2928 files.
 | core_removal.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | coronary_bypass.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | dental_implant.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| experimental_dissection.dm | typetree only | 5 | - |
+| experimental_dissection.dm | ported | 5 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | eye_surgery.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | gender_reassignment.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | healing.dm | typetree only | 22 | - |
@@ -4673,7 +4673,7 @@ Totals: 1052 ported, 1359 typetree only, 517 not ported, 2928 files.
 |---|---|---|---|
 | brainwashing.dm | ported | 3 | [src/game/items/implants.ts](../server/src/game/items/implants.ts), [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | lobotomy.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| necrotic_revival.dm | typetree only | 2 | - |
+| necrotic_revival.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | pacification.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | revival.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | viral_bonding.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
@@ -4875,5 +4875,5 @@ Totals: 1052 ported, 1359 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| items.dm | typetree only | 1 | - |
-| organs.dm | typetree only | 2 | - |
+| items.dm | ported | 1 | [src/game/mobs/zombies.ts](../server/src/game/mobs/zombies.ts) |
+| organs.dm | ported | 2 | [src/game/mobs/zombies.ts](../server/src/game/mobs/zombies.ts) |

@@ -258,10 +258,8 @@ add(base({
   greyscale: false,
   sexes: false,
   hasEyes: false,
-  traits: [Trait.NoBreath, Trait.NoCritDamage, Trait.NoDeath],
-  speedMod: 1.6,
-  punchDamageLow: 4,
-  punchDamageHigh: 12,
+  sayMod: "moans",
+  traits: ["nometabolism" as Trait, "toximmune" as Trait, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, "easydismember" as Trait, "limbattachment" as Trait, Trait.NoBreath, Trait.NoDeath, "fakedeath" as Trait],
 }));
 
 add(base({

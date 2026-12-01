@@ -260,6 +260,7 @@ import "./ctf";
 import "./wishgranter";
 import "./vr";
 import "./mobs/embedding";
+import "./mobs/zombies";
 import "./antag/ninja";
 import "./antag/sentient_disease";
 import "./antag/clockcult";

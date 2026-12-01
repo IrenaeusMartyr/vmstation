@@ -24,6 +24,8 @@ import { messageAdmins } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
 import { removeEmbeddedFromLimb } from "../mobs/embedding";
+import { zombieInfect } from "../mobs/zombies";
+import { station as researchStation } from "../research/research";
 
 interface Step {
   name: string;
@@ -49,6 +51,28 @@ interface Step {
   acceptHand?: boolean;
 }
 
+/** experimental_dissection.dm: what a body is worth to science */
+const BASE_HUMAN_REWARD = 500;
+const dissected = new WeakMap<Atom, Set<string>>();
+function dissectionValue(target: Human, multiplier: number) {
+  let cost = BASE_HUMAN_REWARD;
+  const sp = target.speciesId;
+  if (sp === "abductor") cost = BASE_HUMAN_REWARD * 4;
+  else if (sp.includes("golem") || sp === "zombie" || sp === "memezombies") cost = BASE_HUMAN_REWARD * 3;
+  else if (["jelly", "slime", "lum", "stargazer", "pod"].includes(sp)) cost = BASE_HUMAN_REWARD * 2;
+  // no double dipping: what earlier dissections already got
+  let already = 0;
+  for (const [name, mult] of DISSECTION_TIERS) if (dissected.get(target)?.has(name)) already = Math.max(already, mult) - 1;
+  return cost * multiplier - already * cost;
+}
+/** [name, value multiplier, design, replaced by] */
+const DISSECTION_TIERS: [string, number, string | undefined, string | undefined][] = [
+  ["Dissection", 1, undefined, "surgery_adv_dissection"],
+  ["Thorough Dissection", 2, "surgery_adv_dissection", "surgery_exp_dissection"],
+  ["Experimental Dissection", 5, "surgery_exp_dissection", "surgery_ext_dissection"],
+  ["Extraterrestrial Dissection", 10, "surgery_ext_dissection", undefined],
+];
+
 interface Procedure {
   id: string;
   name: string;
@@ -62,6 +86,8 @@ interface Procedure {
   textPrompt?: string;
   /** can_start: extra conditions on the patient */
   canStart?(target: Human): boolean;
+  /** replaced_by: not offered once the station has this better version's design */
+  replacedBy?: string;
   zones: string[];
   steps: Step[];
 }
@@ -346,6 +372,27 @@ const PROCEDURES: Procedure[] = [
     }, close],
   },
   // surgery/advanced/revival.dm: a dead body with a brain, shocked back to life no matter how long ago it died
+  // necrotic_revival.dm: grow a romerol tumour on a brain (zombie powder or rezadone needed)
+  {
+    id: "necrotic_revival",
+    name: "Necrotic Revival",
+    design: "surgery_zombie",
+    zones: ["head"],
+    canStart: (t) => !getOrgan(t, "zombie_infection"),
+    steps: [incise, retract, saw, clamp, {
+      name: "start bionecrosis",
+      tools: { "/obj/item/reagent_containers/syringe": 100, "/obj/item/pen": 30 },
+      time: 50,
+      chems: ["/datum/reagent/toxin/zombiepowder", "/datum/reagent/medicine/rezadone"],
+      anyChem: true,
+      begin: "begins to grow a romerol tumor on the brain of",
+      success: (t) => {
+        if (!getOrgan(t, "zombie_infection")) zombieInfect(t);
+        return "successfully growing a romerol tumor on the brain";
+      },
+    }, close],
+  },
+  ...buildDissections(),
   {
     id: "revival",
     name: "Revival",
@@ -610,6 +657,38 @@ function canOperateOn(t: Atom | undefined): t is Human {
   if (t instanceof Slime) return t.stat === Stat.Dead; // core removal: lying_required = FALSE
   return t instanceof Human && t.lying;
 }
+// Dissections for every tier (a function declaration, so PROCEDURES can call it above)
+function buildDissections(): Procedure[] {
+  return DISSECTION_TIERS.map(([name, mult, design, replacedBy]) => ({
+    id: `dissection_${mult}`,
+    name,
+    design,
+    replacedBy,
+    zones: ["chest"],
+    canStart: (t: Human) => t.stat === Stat.Dead && !dissected.get(t)?.has(name),
+    steps: [incise, retract, clamp, {
+      name: "dissection",
+      tools: { "/obj/item/scalpel/augment": 75, "/obj/item/scalpel/advanced": 60, "/obj/item/scalpel": 45, "/obj/item/kitchen/knife": 20, "/obj/item/shard": 10 },
+      time: 125,
+      begin: "starts dissecting",
+      success: (t: Human, user: Mob) => {
+        const points = dissectionValue(t, mult);
+        researchStation.points += points;
+        t.applyDamage(80, "brute", "chest");
+        let set = dissected.get(t);
+        if (!set) dissected.set(t, (set = new Set()));
+        set.add(name);
+        user.toChat(`<span class='notice'>You dissect ${escapeHtml(t.name)}, and add your ${points} points worth of discoveries to the research database!</span>`);
+        return `discovering ${points} points of data`;
+      },
+      failure: (t: Human, user: Mob) => {
+        user.visibleMessage(`${escapeHtml(user.name)} dissects ${escapeHtml(t.name)}!`, `<span class='notice'>You dissect ${escapeHtml(t.name)}, but do not find anything particularly interesting.</span>`);
+        researchStation.points += Math.round(dissectionValue(t, mult) * 0.01);
+        t.applyDamage(80, "brute", "chest");
+      },
+    }, clamp, close],
+  }));
+}
 const procedureFits = (p: Procedure, t: Atom) => (p.targets === "slime") === (t instanceof Slime) && (!p.canStart || p.canStart(t as Human));
 
 function chemCheck(target: Human, step: Step) {
@@ -690,7 +769,7 @@ world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean })
       return;
     }
     const known = researchedDesignIds();
-    const options = PROCEDURES.filter((p) => procedureFits(p, target) && p.zones.includes(zone) && (!p.design || known.has(p.design))).flatMap((p) => (p.choices ? p.choices.map((c) => ({ id: `${p.id}:${c}`, name: `${p.name} (${c})` })) : [{ id: p.id, name: p.name }]));
+    const options = PROCEDURES.filter((p) => procedureFits(p, target) && p.zones.includes(zone) && (!p.design || known.has(p.design)) && (!p.replacedBy || !known.has(p.replacedBy))).flatMap((p) => (p.choices ? p.choices.map((c) => ({ id: `${p.id}:${c}`, name: `${p.name} (${c})` })) : [{ id: p.id, name: p.name }]));
     if (!options.length) return user.toChat(`<span class='warning'>There are no procedures for the ${zone}.</span>`);
     user.client?.openWindow({ id: "picker:surgery", kind: "picker", title: `Surgery: ${target.name} (${zone})`, width: 300, height: 260, data: { ui: "surgery", action: "start", arg: "proc", extra: { target: target.id, zone }, options } });
     return;

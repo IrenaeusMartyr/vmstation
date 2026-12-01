@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- Zombies are back: romerol plants a tumour that raises you as an infectious zombie after you die, with claws that spread it and let you feast on the dead. Medical can grow the tumour on purpose with necrotic revival, and science can dissect corpses for research points.
 - Throwing stars, spears and other sharp things can embed in you again. They hurt now and then and sometimes fall out; rip them out yourself (it hurts) by clicking them when you examine yourself, or get them removed in surgery.
 - The Hierophant traps its prey in an arena of vortex walls again, and angry monkeys drag the people they've knocked out to the nearest disposal bin.
 - Heat conducts again: a burning room warms its neighbours through the windows, floors hold on to the heat, plasma walls next to a fire get hot enough to catch, and heat bleeds out into space.
