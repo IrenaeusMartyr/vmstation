@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1070 ported, 1341 typetree only, 517 not ported, 2928 files.
+Totals: 1071 ported, 1340 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -947,7 +947,7 @@ Totals: 1070 ported, 1341 typetree only, 517 not ported, 2928 files.
 | iv_drip.dm | ported | 2 | [src/game/medical/ivdrip.ts](../server/src/game/medical/ivdrip.ts) |
 | launch_pad.dm | ported | 4 | [src/game/machinery/launchpad.ts](../server/src/game/machinery/launchpad.ts) |
 | lightswitch.dm | ported | 1 | [src/game/machinery/lights.ts](../server/src/game/machinery/lights.ts) |
-| limbgrower.dm | typetree only | 1 | - |
+| limbgrower.dm | ported | 1 | [src/game/medical/limbgrower.ts](../server/src/game/medical/limbgrower.ts) |
 | magnet.dm | ported | 2 | [src/game/machinery/magnets.ts](../server/src/game/machinery/magnets.ts) |
 | mass_driver.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | navbeacon.dm | ported | 1 | [src/game/mobs/bots/bot.ts](../server/src/game/mobs/bots/bot.ts) |

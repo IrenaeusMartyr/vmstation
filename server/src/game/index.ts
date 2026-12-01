@@ -263,6 +263,7 @@ import "./wishgranter";
 import "./vr";
 import "./shuttle/emergency_console";
 import "./cargo/supplypod";
+import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";
 import "./antag/ninja";
