@@ -62,23 +62,35 @@ export const bottleHooks = { randomVirus: null as null | (() => string) };
 
 const DEFS = new Map<string, DiseaseDef>();
 
-function def(d: Partial<DiseaseDef> & { id: string; symptoms: Symptom[][] }) {
-  // The original vars (name, cures, stages) come from the typetree when there's a matching datum
-  const v = typeExists(`/datum/disease/${d.id}`) ? resolvedVars(`/datum/disease/${d.id}`) : {};
-  const cures = Array.isArray(v.cures) ? (v.cures as any[]).map((c) => c?.$type ?? c).filter((c) => typeof c === "string") : [];
-  DEFS.set(d.id, {
-    name: String(v.name ?? d.id),
-    agent: String(v.agent ?? "unknown"),
-    desc: String(v.desc ?? ""),
-    severity: String(v.severity ?? "Minor"),
-    cureText: String(v.cureText ?? "Unknown"),
-    cures,
-    maxStages: Number(v.maxStages ?? d.symptoms.length),
-    stageProb: Number(v.stageProb ?? 4),
-    spread: "airborne",
-    selfCure: 0,
-    ...d,
-  });
+/** Builders that fill a disease in from its /datum/disease type once the typetree is loaded */
+const BUILDERS: (() => void)[] = [];
+/** Define a disease whose original vars (name, cures, stages) come from the typetree datum at `path` */
+export function defineDisease(d: Partial<DiseaseDef> & { id: string; symptoms: Symptom[][] }, path = `/datum/disease/${d.id}`) {
+  const build = () => {
+    const v = typeExists(path) ? resolvedVars(path) : {};
+    const cures = Array.isArray(v.cures) ? (v.cures as any[]).map((c) => c?.$type ?? c).filter((c) => typeof c === "string") : [];
+    DEFS.set(d.id, {
+      name: String(v.name ?? d.id),
+      agent: String(v.agent ?? "unknown"),
+      desc: String(v.desc ?? ""),
+      severity: String(v.severity ?? "Minor"),
+      cureText: String(v.cureText ?? "Unknown"),
+      cures,
+      maxStages: Number(v.maxStages ?? d.symptoms.length),
+      stageProb: Number(v.stageProb ?? 4),
+      spread: "airborne",
+      selfCure: 0,
+      ...d,
+    });
+  };
+  build();
+  BUILDERS.push(build);
+}
+const def = (d: Partial<DiseaseDef> & { id: string; symptoms: Symptom[][] }) => defineDisease(d);
+/** Called at boot after the typetree loads: the diseases defined at import time pick up their datum vars */
+export function loadDiseaseVars() {
+  for (const b of BUILDERS) b();
+  return BUILDERS.length;
 }
 
 const cough: Symptom = { chance: 6, emote: "cough" };

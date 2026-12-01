@@ -573,7 +573,7 @@ Totals: 1034 ported, 1370 typetree only, 524 not ported, 2928 files.
 | pierrot_throat.dm | typetree only | 1 | - |
 | retrovirus.dm | typetree only | 1 | - |
 | rhumba_beat.dm | typetree only | 1 | - |
-| transformation.dm | ported | 9 | [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts) |
+| transformation.dm | ported | 9 | [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/disease/transformations.ts](../server/src/game/disease/transformations.ts) |
 | tuberculosis.dm | typetree only | 1 | - |
 | wizarditis.dm | typetree only | 1 | - |
 
@@ -3310,7 +3310,7 @@ Totals: 1034 ported, 1370 typetree only, 524 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | ash_flora.dm | ported | 22 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
-| necropolis_chests.dm | ported | 54 | [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts) |
+| necropolis_chests.dm | ported | 54 | [src/game/disease/transformations.ts](../server/src/game/disease/transformations.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts) |
 
 ## code/modules/mining/lavaland/ruins
 
