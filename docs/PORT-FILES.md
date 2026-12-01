@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1097 ported, 1314 typetree only, 517 not ported, 2928 files.
+Totals: 1098 ported, 1313 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -3223,7 +3223,7 @@ Totals: 1097 ported, 1314 typetree only, 517 not ported, 2928 files.
 | lib_items.dm | ported | 6 | [src/game/items/library.ts](../server/src/game/items/library.ts), [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |
 | lib_machines.dm | ported | 6 | [src/game/items/library.ts](../server/src/game/items/library.ts) |
 | random_books.dm | typetree only | 9 | - |
-| soapstone.dm | typetree only | 4 | - |
+| soapstone.dm | ported | 4 | [src/game/items/soapstone.ts](../server/src/game/items/soapstone.ts) |
 
 ## code/modules/lighting
 

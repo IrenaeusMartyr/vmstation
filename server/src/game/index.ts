@@ -281,6 +281,7 @@ import "./objects/structure_odds";
 import "./objects/guillotine";
 import "./objects/record_cabinets";
 import "./objects/display_case";
+import { loadChiselMessages } from "./items/soapstone";
 import "./medical/limbgrower";
 import "./mobs/embedding";
 import "./mobs/zombies";
@@ -455,6 +456,8 @@ export async function bootGame() {
   const djStation: [string, number, number] = ["RandomRuins/SpaceRuins/DJstation.json", 118, 116];
   world.loadSpaceLevel("Deep Space", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [djStation] : pickSpaceRuins(255, 255, [djStation]));
   placeLostRadio();
+  // SSpersistence: the engraved messages from earlier rounds
+  if (process.env.VMSTATION_ENV !== "testing") info(`engraved messages: ${loadChiselMessages()}`);
   // away mission for the gateway, one random pick per boot like the original awaymissionconfig
   const away = settings.game.awayMissions ?? [];
   if (away.length && process.env.VMSTATION_NO_AWAY !== "1") {
