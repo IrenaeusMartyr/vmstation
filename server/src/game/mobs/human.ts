@@ -849,6 +849,8 @@ export class Human extends Carbon {
     add("l_hand", this.held[0]);
     add("r_hand", this.held[1]);
     for (const s of ALL_SLOTS) if (s !== "handcuffed" && s !== "legcuffed") add(s, this.slots[s]);
+    // Things that show in a slot without being there (a hallucinated revolver)
+    world.events.emit("humanHudSlots", this, slots);
     return {
       kind: "human",
       slots,

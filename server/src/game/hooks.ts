@@ -26,6 +26,10 @@ export const game = {
   async loadPlayer(p: Player): Promise<void> {},
   playerConnected(p: Player): void {},
   playerDisconnected(p: Player): void {},
+  /** client.images: what this viewer alone sees of an atom (hallucinations). Returns the appearance to send */
+  viewerAppearance(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom, ap: import("@vmstation/shared").Appearance): import("@vmstation/shared").Appearance {
+    return ap;
+  },
   /** HUD overlays (med/sec huds) the viewer sees on top of this mob. null = none */
   hudOverlays(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom): import("@vmstation/shared").Overlay[] | null {
     return null;

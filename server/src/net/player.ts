@@ -323,7 +323,8 @@ export class Player {
       // Anything that gets this far is visible to this viewer (see_invisible already let it through), so it's never
       // sent as invisible: a ghost sees itself and other ghosts
       const look = (a: Atom) => {
-        const ap = (a as Atom & { appearanceFor?(m: Mob): ReturnType<Atom["appearance"]> }).appearanceFor?.(mob) ?? a.appearance();
+        const base = (a as Atom & { appearanceFor?(m: Mob): ReturnType<Atom["appearance"]> }).appearanceFor?.(mob) ?? a.appearance();
+        const ap = game.viewerAppearance(mob, a, base);
         return ap.invisible ? { ...ap, invisible: false } : ap;
       };
       const consider = (a: Atom) => {

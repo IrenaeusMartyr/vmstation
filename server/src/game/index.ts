@@ -124,6 +124,7 @@ import "./medical/cryo";
 import "./kitchen/machines";
 import "./kitchen/carts";
 import "./huds";
+import "./hallucination";
 import "./machinery/holodeck";
 import "./mecha/mecha";
 import "./vehicles/vehicles";
