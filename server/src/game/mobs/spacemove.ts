@@ -53,6 +53,9 @@ export class Jetpack extends Tank {
 /** Anything on the back that can thrust: jetpacks, and flight packs (items/flightsuit.ts) while flying */
 type Thruster = { on: boolean; thrust(): boolean };
 function jetpackOf(m: Mob): Thruster | null {
+  // Cyborg ion thrusters (borg/upgrade/thrusters): ionpulse(), a little charge per push
+  const borg = m as Mob & { ionpulse?: boolean; cell?: { use(n: number): boolean } | null };
+  if (borg.ionpulse) return { on: true, thrust: () => !!borg.cell?.use(10) };
   if (!(m instanceof Human)) return null;
   // Implanted thrusters, when they're on
   const imp = m.contents.find((o) => o.isType("/obj/item/organ/cyberimp/chest/thrusters") && (o as unknown as Thruster).on) as unknown as Thruster | undefined;

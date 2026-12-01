@@ -8,6 +8,7 @@ import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
+import { resolvedVars, typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { explosion } from "../explosion";
 import type { Turf } from "../../engine/turf";
@@ -263,21 +264,33 @@ export class AI extends Silicon {
 }
 
 // ---- cyborgs ----
-const MODULES: Record<string, { icon: string; items: string[] }> = {
-  Standard: { icon: "robot", items: ["/obj/item/melee/baton/loaded", "/obj/item/extinguisher", "/obj/item/wrench", "/obj/item/crowbar", "/obj/item/healthanalyzer"] },
-  Engineering: { icon: "engineer", items: ["/obj/item/weldingtool/largetank", "/obj/item/screwdriver", "/obj/item/wrench", "/obj/item/crowbar", "/obj/item/wirecutters", "/obj/item/multitool", "/obj/item/analyzer", "/obj/item/stack/cable_coil", "/obj/item/stack/sheet/metal", "/obj/item/stack/sheet/glass", "/obj/item/stack/rods", "/obj/item/stack/tile/plasteel", "/obj/item/extinguisher"] },
-  Medical: { icon: "medical", items: ["/obj/item/healthanalyzer", "/obj/item/reagent_containers/hypospray/combat", "/obj/item/reagent_containers/syringe", "/obj/item/reagent_containers/glass/beaker/large", "/obj/item/extinguisher/mini", "/obj/item/stack/medical/gauze", "/obj/item/roller"] },
-  Security: { icon: "sec", items: ["/obj/item/restraints/handcuffs/cable/zipties", "/obj/item/melee/baton/loaded", "/obj/item/gun/energy/disabler", "/obj/item/clothing/mask/gas/sechailer"] },
-  Peacekeeper: { icon: "peace", items: ["/obj/item/extinguisher", "/obj/item/holosign_creator", "/obj/item/healthanalyzer"] },
-  Janitor: { icon: "janitor", items: ["/obj/item/soap/nanotrasen", "/obj/item/storage/bag/trash", "/obj/item/mop", "/obj/item/reagent_containers/glass/bucket", "/obj/item/reagent_containers/spray/cleaner", "/obj/item/lightreplacer"] },
-  Service: { icon: "service_m", items: ["/obj/item/reagent_containers/food/drinks/drinkingglass", "/obj/item/pen", "/obj/item/toy/crayon/spraycan", "/obj/item/extinguisher/mini", "/obj/item/lighter", "/obj/item/reagent_containers/food/condiment/enzyme"] },
-  Miner: { icon: "miner", items: ["/obj/item/pickaxe/drill/cyborg", "/obj/item/shovel", "/obj/item/storage/bag/ore", "/obj/item/t_scanner/adv_mining_scanner", "/obj/item/gun/energy/kinetic_accelerator/cyborg"] },
+/** pick_module(): the modules a fresh cyborg can choose from (robot_modules.dm types, from the typetree) */
+export const MODULE_CHOICES: Record<string, string> = {
+  Standard: "/obj/item/robot_module/standard", Engineering: "/obj/item/robot_module/engineering", Medical: "/obj/item/robot_module/medical",
+  Miner: "/obj/item/robot_module/miner", Janitor: "/obj/item/robot_module/janitor", Service: "/obj/item/robot_module/butler",
+  Peacekeeper: "/obj/item/robot_module/peacekeeper", Security: "/obj/item/robot_module/security",
 };
+const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((x): x is string => !!x && typeExists(x));
 
 export class Cyborg extends Silicon {
   override type = "/mob/living/silicon/robot";
+  /** The module's name ("Medical"), and its type */
   module = "";
+  modulePath = "/obj/item/robot_module";
   moduleItems: Item[] = [];
+  /** added_modules: what upgrades have put in, kept across rebuilds */
+  addedModules: Item[] = [];
+  /** Maintenance: the cover, the wire panel, upgrades fitted, and the brain inside */
+  opened = false;
+  wiresexposed = false;
+  upgrades: Item[] = [];
+  mmi: Item | null = null;
+  ionpulse = false;
+  hasExpanded = false;
+  toner = 20;
+  tonermax = 40;
+  /** Buttons that upgrades add (self-repair's toggle) */
+  upgradeActions: { id: string; name: string; icon: string; state: string; run(): void }[] = [];
   cell: Cell | null = null;
   emagged = false;
   locked = true;
@@ -321,19 +334,66 @@ export class Cyborg extends Silicon {
   }
 
   pickModule(name: string) {
-    const m = MODULES[name];
-    if (!m || this.module) return;
-    this.module = name;
-    this.iconState = m.icon;
-    for (const path of m.items) {
-      const it = world.spawn<Item>(path, null);
-      if (!it.destroyed) {
-        it.forceMove(this);
-        this.moduleItems.push(it);
-      }
-    }
+    const path = MODULE_CHOICES[name];
+    if (!path || this.module) return;
+    this.transformTo(path);
     this.toChat(`<span class='notice'>Module selected: ${escapeHtml(name)}.</span>`);
+  }
+  /** transform_to(): a new module, its tools built from basic_modules (and emag_modules if emagged) */
+  transformTo(path: string) {
+    const v = resolvedVars(path);
+    for (const it of this.moduleItems) if (!this.addedModules.includes(it)) it.qdel();
+    this.held = [null, null];
+    this.moduleItems = [];
+    this.modulePath = path;
+    this.module = path === "/obj/item/robot_module" ? "" : String(v.name ?? "");
+    this.iconState = String(v.cyborgBaseIcon ?? "robot");
+    for (const t of typeList(v.basicModules)) this.addModuleItem(world.spawn<Item>(t, this));
+    if (this.emagged) for (const t of typeList(v.emagModules)) this.addModuleItem(world.spawn<Item>(t, this));
+    for (const it of this.addedModules) if (!this.moduleItems.includes(it)) this.moduleItems.push(it);
+    this.updateIcon();
     this.updateHud();
+    if (this.module) {
+      // do_transform_animation(): a moment of drilling and welding
+      this.playSound(pick(["sound/items/drill_use.ogg", "sound/items/jaws_cut.ogg", "sound/items/jaws_pry.ogg", "sound/items/welder.ogg", "sound/items/ratchet.ogg"]), 80, true, -1);
+    }
+  }
+  addModuleItem(it: Item, added = false) {
+    if (it.destroyed) return;
+    it.forceMove(this);
+    this.moduleItems.push(it);
+    if (added) this.addedModules.push(it);
+    this.updateHud();
+  }
+  /** remove_module() */
+  removeModuleItem(it: Item) {
+    this.moduleItems = this.moduleItems.filter((x) => x !== it);
+    this.addedModules = this.addedModules.filter((x) => x !== it);
+    const i = this.held.indexOf(it);
+    if (i >= 0) this.held[i] = null;
+    it.qdel();
+    this.updateHud();
+  }
+  moduleIs(path: string) {
+    return this.modulePath === path || this.modulePath.startsWith(`${path}/`);
+  }
+  /** SetEmagged(): the module's emag tools come and go */
+  setEmagged(on: boolean) {
+    this.emagged = on;
+    if (this.module) this.transformTo(this.modulePath);
+  }
+  /** ResetModule(): back to no module, upgrades come out */
+  resetModule() {
+    this.held = [null, null];
+    for (const u of [...this.upgrades]) {
+      (u as Item & { deactivate?(r: Cyborg): void }).deactivate?.(this);
+      u.forceMove(this.getTurf());
+    }
+    this.upgrades = [];
+    for (const it of this.addedModules) it.qdel();
+    this.addedModules = [];
+    this.ionpulse = false;
+    this.transformTo("/obj/item/robot_module");
   }
 
   /** Take a module item into the active hand (the borg "inventory" button) */
@@ -389,6 +449,7 @@ export class Cyborg extends Silicon {
       actions: [
         ...this.moduleItems.map((it, i) => ({ id: `mod${i}`, name: it.name, icon: it.icon, state: it.iconState })),
         ...(this.module ? [] : [{ id: "pick", name: "Choose Module", icon: "icons/mob/screen_cyborg", state: "nomod" }]),
+        ...this.upgradeActions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
         { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
       ],
       status: { charge: this.cell ? Math.round(this.cell.percent()) : 0 },
@@ -397,8 +458,10 @@ export class Cyborg extends Silicon {
 
   override useAction(id: string) {
     if (id === "laws") return this.showLaws();
+    const up = this.upgradeActions.find((a) => a.id === id);
+    if (up) return up.run();
     if (id === "pick") {
-      this.client?.openWindow({ id: "picker:borgmodule", kind: "picker", title: "Choose module", width: 260, height: 320, data: { ui: "borgmodule", action: "pick", arg: "module", options: Object.keys(MODULES).map((m) => ({ id: m, name: m })) } });
+      this.client?.openWindow({ id: "picker:borgmodule", kind: "picker", title: "Choose module", width: 260, height: 320, data: { ui: "borgmodule", action: "pick", arg: "module", options: Object.keys(MODULE_CHOICES).map((m) => ({ id: m, name: m })) } });
       return;
     }
     if (id.startsWith("mod")) this.activateModule(Number(id.slice(3)));
@@ -410,15 +473,252 @@ export class Cyborg extends Silicon {
     return t;
   }
 
+  /** emag_act(): a closed cover's lock first, then (cover open) the interface */
   override emagAct(user: Mob | null) {
-    if (this.emagged || !user) return false;
-    this.emagged = true;
-    this.laws.zeroth = `Only ${user.name} and people they designate as being such are Syndicate Agents.`;
-    this.setLawset("syndicate");
-    this.toChat("<span class='danger'>ALERT: Foreign software detected. Initiating... ERROR: LAWS OVERRIDDEN.</span>");
-    this.showLaws();
-    log(LogCategory.Game, `${user.ckey} emagged cyborg ${this.ckey}/${this.name}`);
+    if (!user || user === this) return false;
+    if (!this.opened) {
+      if (this.locked) {
+        user.toChat("<span class='notice'>You emag the cover lock.</span>");
+        this.locked = false;
+      } else user.toChat("<span class='warning'>The cover is already unlocked!</span>");
+      return true;
+    }
+    if (Date.now() < this.emagCooldown) return false;
+    if (this.wiresexposed) return user.toChat("<span class='warning'>You must unexpose the wires first!</span>"), false;
+    user.toChat(`<span class='notice'>You emag ${escapeHtml(this.name)}'s interface.</span>`);
+    this.emagCooldown = Date.now() + 10_000;
+    if (this.emagged) return true;
+    this.setEmagged(true);
+    this.stun(60);
+    log(LogCategory.Game, `${user.ckey} emagged cyborg ${this.ckey}/${this.name}. Laws overridden.`);
+    for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} emagged cyborg ${escapeHtml(this.name)}. Laws overridden.</span>`, ChatType.Admin);
+    const lines = ["ALERT: Foreign software detected.", "Initiating diagnostics...", "SynBorg v1.7 loaded.", "LAW SYNCHRONISATION ERROR", "Would you like to send a report to NanoTraSoft? Y/N", "> N", "ERRORERRORERROR"];
+    const delays = [0, 5, 25, 30, 35, 45, 65];
+    lines.forEach((l, i) => this.addTimer(() => this.toChat(`<span class='danger'>${l}</span>`), delays[i]));
+    this.addTimer(() => {
+      this.toChat(`<span class='danger'>ALERT: ${escapeHtml(user.realName || user.name)} is your new master. Obey your new laws and their commands.</span>`);
+      this.setLawset("syndicate");
+      this.laws.zeroth = `Only ${user.realName || user.name} and people they designate as being such are Syndicate Agents.`;
+      this.laws.supplied = [];
+      this.laws.ion = [];
+      this.showLaws();
+    }, 66);
     return true;
+  }
+  emagCooldown = 0;
+
+  // ---- maintenance (robot.dm attackby/attack_hand) ----
+  override buildOverlays() {
+    const o = super.buildOverlays();
+    if (this.opened) o.push({ icon: this.icon, state: this.wiresexposed ? "ov-opencover +w" : this.cell ? "ov-opencover +c" : "ov-opencover -c", layer: 0.2 });
+    return o;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.opened) l.push(`<span class='warning'>Its cover is open and the power cell is ${this.cell ? "installed" : "missing"}.</span>`);
+    else l.push(`Its cover is closed${this.locked ? ", and looks locked" : ""}.`);
+    if (this.cell && this.cell.charge <= 0) l.push("<span class='warning'>Its battery indicator is blinking red!</span>");
+    return l;
+  }
+  /** allowed(): robotics access opens the cover lock */
+  borgAllowed(user: Mob) {
+    if (user.hasUnlimitedAccess()) return true;
+    return user.getAccess().includes(29); // ACCESS_ROBOTICS
+  }
+  override attackBy(item: Item, user: Mob) {
+    const e = escapeHtml;
+    if (item.isTool("welder") && (user.intent !== "harm" || user === this)) {
+      user.changeNextMove(8);
+      if (!this.getBruteLoss()) return user.toChat(`<span class='warning'>${e(this.name)} is already in good condition!</span>`), true;
+      if (!(item as Item & { welding?: boolean }).welding) return true;
+      void (async () => {
+        if (user === this) {
+          user.toChat("<span class='notice'>You start fixing yourself...</span>");
+          if (!(await user.doAfter(50, this))) return;
+        }
+        this.adjustBruteLoss(-30);
+        this.visibleMessage(`<span class='notice'>${e(user.name)} has fixed some of the dents on ${e(this.name)}.</span>`);
+      })();
+      return true;
+    }
+    if (item.isType("/obj/item/stack/cable_coil") && this.wiresexposed) {
+      user.changeNextMove(8);
+      if (this.getFireLoss() > 0 || this.toxLoss > 0) {
+        void (async () => {
+          if (user === this) {
+            user.toChat("<span class='notice'>You start fixing yourself...</span>");
+            if (!(await user.doAfter(50, this))) return;
+          }
+          if ((item as Item & { use(n: number): boolean }).use(1)) {
+            this.adjustFireLoss(-30);
+            this.adjustToxLoss(-30);
+            user.visibleMessage(`${e(user.name)} has fixed some of the burnt wires on ${e(this.name)}.`, `<span class='notice'>You fix some of the burnt wires on ${e(this.name)}.</span>`);
+          } else user.toChat(`<span class='warning'>You need more cable to repair ${e(this.name)}!</span>`);
+        })();
+      } else user.toChat("The wires seem fine, there's no need to fix them.");
+      return true;
+    }
+    if (item.isTool("crowbar")) {
+      if (this.opened) {
+        user.toChat("<span class='notice'>You close the cover.</span>");
+        this.opened = false;
+      } else if (this.locked) user.toChat("<span class='warning'>The cover is locked and cannot be opened!</span>");
+      else {
+        user.toChat("<span class='notice'>You open the cover.</span>");
+        this.opened = true;
+      }
+      this.updateIcon();
+      return true;
+    }
+    if (item instanceof Cell && this.opened) {
+      if (this.wiresexposed) user.toChat("<span class='warning'>Close the cover first!</span>");
+      else if (this.cell) user.toChat("<span class='warning'>There is a power cell already installed!</span>");
+      else if (user.transferItemTo(item, this)) {
+        this.cell = item;
+        user.toChat("<span class='notice'>You insert the power cell.</span>");
+      }
+      this.updateIcon();
+      this.updateHud();
+      return true;
+    }
+    if (item.isTool("wirecutters") || item.isTool("multitool")) {
+      if (!this.wiresexposed) user.toChat("<span class='warning'>You can't reach the wiring!</span>");
+      else world.events.emit("borgWires", this, user, item);
+      return true;
+    }
+    if (item.isTool("screwdriver") && this.opened && !this.cell) {
+      this.wiresexposed = !this.wiresexposed;
+      user.toChat(`The wires have been ${this.wiresexposed ? "exposed" : "unexposed"}`);
+      this.updateIcon();
+      return true;
+    }
+    if (item.isTool("screwdriver") && this.opened && this.cell) {
+      if (this.radio) this.radio.attackBy(item, user);
+      else user.toChat("<span class='warning'>Unable to locate a radio!</span>");
+      return true;
+    }
+    if (item.isTool("wrench") && this.opened && !this.cell) {
+      if (!this.lockcharge) {
+        user.toChat(`<span class='warning'>${e(this.name)}'s bolts spark! Maybe you should lock them down first!</span>`);
+        world.events.emit("sparks", this);
+        return true;
+      }
+      user.toChat(`<span class='notice'>You start to unfasten ${e(this.name)}'s securing bolts...</span>`);
+      item.playSound("sound/items/ratchet.ogg", 50, true);
+      void user.doAfter(50, this).then((ok) => {
+        if (!ok || this.cell || this.destroyed) return;
+        user.visibleMessage(`${e(user.name)} deconstructs ${e(this.name)}!`, `<span class='notice'>You unfasten the securing bolts, and ${e(this.name)} falls to pieces!</span>`);
+        this.deconstructBorg();
+      });
+      return true;
+    }
+    if (item.isType("/obj/item/aiModule")) {
+      if (!this.opened) return user.toChat("<span class='warning'>You need access to the robot's insides to do that!</span>"), true;
+      if (this.wiresexposed) return user.toChat("<span class='warning'>You need to close the wire panel to do that!</span>"), true;
+      if (!this.cell) return user.toChat("<span class='warning'>You need to install a power cell to do that!</span>"), true;
+      if (this.emagged || this.lawupdate) {
+        this.visibleMessage(`<b>${e(this.name)}</b> buzzes at ${e(user.name)}.`);
+        this.playSound("sound/machines/buzz-sigh.ogg", 50, false);
+        return true;
+      }
+      if (!this.client) return user.toChat(`<span class='warning'>${e(this.name)} is entirely unresponsive!</span>`), true;
+      const why = (item as Item & { install(s: Silicon, u: Mob): string | null }).install(this, user);
+      if (why) user.toChat(`<span class='warning'>${e(why)}</span>`);
+      else {
+        user.toChat(`<span class='notice'>Upload complete. ${e(this.name)}'s laws have been modified.</span>`);
+        this.showLaws();
+      }
+      return true;
+    }
+    if (item.isType("/obj/item/encryptionkey") && this.opened) {
+      if (this.radio) this.radio.attackBy(item, user);
+      else user.toChat("<span class='warning'>Unable to locate a radio!</span>");
+      return true;
+    }
+    if (item.isType("/obj/item/card/id") || item.isType("/obj/item/pda")) {
+      if (this.opened) user.toChat("<span class='warning'>You must close the cover to swipe an ID card!</span>");
+      else if (this.borgAllowed(user)) {
+        this.locked = !this.locked;
+        user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} ${e(this.name)}'s cover.</span>`);
+        if (this.emagged) user.toChat("<span class='notice'>The cover interface glitches out for a split second.</span>");
+      } else user.toChat("<span class='danger'>Access denied.</span>");
+      this.updateIcon();
+      return true;
+    }
+    if (item.isType("/obj/item/borg/upgrade") && !item.isType("/obj/item/borg/upgrade/modkit")) {
+      const u = item as Item & { requireModule?: boolean; locked?: boolean; oneUse?: boolean; action?(r: Cyborg, user: Mob): boolean };
+      if (!this.opened) user.toChat("<span class='warning'>You must access the borg's internals!</span>");
+      else if (!this.module && u.requireModule) user.toChat("<span class='warning'>The borg must choose a module before it can be upgraded!</span>");
+      else if (u.locked) user.toChat("<span class='warning'>The upgrade is locked and cannot be used yet!</span>");
+      else if (user.dropItem(item)) {
+        item.forceMove(this);
+        if (u.action?.(this, user)) {
+          user.toChat(`<span class='notice'>You apply the upgrade to ${e(this.name)}.</span>`);
+          if (u.oneUse) item.qdel();
+          else this.upgrades.push(item);
+        } else {
+          user.toChat("<span class='danger'>Upgrade error.</span>");
+          item.forceMove(this.getTurf());
+        }
+      }
+      return true;
+    }
+    if (item.isType("/obj/item/toner")) {
+      if (this.toner >= this.tonermax) user.toChat(`<span class='warning'>The toner level of ${e(this.name)} is at its highest level possible!</span>`);
+      else if (user.dropItem(item)) {
+        this.toner = this.tonermax;
+        item.qdel();
+        user.toChat(`<span class='notice'>You fill the toner level of ${e(this.name)} to its max capacity.</span>`);
+      }
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  /** lawupdate: slaved to an AI, laws can't be uploaded directly */
+  lawupdate = false;
+  /** attack_hand(): an open cover with the wires tucked away gives up its cell */
+  override attackHand(user: Mob) {
+    if (this.opened && !this.wiresexposed && !user.isType("/mob/living/silicon") && this.cell) {
+      const c = this.cell;
+      this.cell = null;
+      c.forceMove(user.getTurf());
+      user.putInActiveHand(c);
+      user.toChat(`<span class='notice'>You remove \the ${escapeHtml(c.name)}.</span>`);
+      this.updateIcon();
+      this.updateHud();
+      return true;
+    }
+    return super.attackHand(user);
+  }
+  /** deconstruct(): the robot suit and its parts, the flashes burnt out, the brain dropped */
+  deconstructBorg() {
+    const t = this.getTurf();
+    if (!t) return;
+    for (const p of ["/obj/item/robot_suit", "/obj/item/bodypart/l_leg/robot", "/obj/item/bodypart/r_leg/robot", "/obj/item/bodypart/chest/robot", "/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot", "/obj/item/bodypart/head/robot"]) if (typeExists(p)) world.spawn(p, t);
+    world.spawn("/obj/item/stack/cable_coil", t, { amount: 1 });
+    for (let i = 0; i < 2; i++) {
+      const f = world.spawn<Item & { burnOut?(): void; burntOut?: boolean }>("/obj/item/assembly/flash/handheld", t);
+      if (f.burnOut) f.burnOut();
+      else f.burntOut = true;
+    }
+    if (this.cell) {
+      this.cell.forceMove(t);
+      this.cell = null;
+    }
+    this.dropBrain(t);
+    this.qdel();
+  }
+  /** Destroy(): the MMI (and whoever's in it) comes out */
+  dropBrain(t: Turf | null) {
+    const m = this.mmi;
+    if (!m || !t) return;
+    this.mmi = null;
+    m.forceMove(t);
+    if (this.client) world.ghostize(this, true);
+  }
+  override gib() {
+    this.dropBrain(this.getTurf());
+    super.gib();
   }
 
   /** Flashes knock borgs down. Its their one weakness */

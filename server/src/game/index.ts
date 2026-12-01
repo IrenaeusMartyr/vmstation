@@ -138,6 +138,7 @@ import "./machinery/holodeck";
 import "./mecha/mecha";
 import "./vehicles/vehicles";
 import "./silicon/upload";
+import "./silicon/borg_upgrades";
 import "./antag/malf";
 import "./antag/brothers";
 import "./antag/xeno";

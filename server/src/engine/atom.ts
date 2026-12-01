@@ -80,6 +80,10 @@ export class Atom extends Datum {
   get turn() { return this._turn; }
   set turn(v: number) { if (v !== this._turn) { this._turn = v; this.changed(); } }
   /** Vertical squish. Dwarves are 0.8. Feet stay on the floor */
+  private _resize = 1;
+  /** Uniform scale (resize / transform scale in the original) */
+  get resize() { return this._resize; }
+  set resize(v: number) { if (v !== this._resize) { this._resize = v; this.changed(); } }
   get scaleY() { return this._scaleY; }
   set scaleY(v: number) { if (v !== this._scaleY) { this._scaleY = v; this.changed(); } }
   get mouseOpacity() { return this._mouseOpacity; }
@@ -134,6 +138,7 @@ export class Atom extends Datum {
     if (this._overlays.length) a.overlays = this._overlays;
     if (this.turn) a.turn = this.turn;
     if (this.scaleY !== 1) a.scale = this.scaleY;
+    if (this._resize !== 1) a.resize = this._resize;
     if (this.mouseOpacity !== 1) a.mouseOpacity = this.mouseOpacity;
     if (this.invisibility > 0) a.invisible = true;
     if (this.maptext) a.maptext = this.maptext;

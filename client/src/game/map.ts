@@ -308,6 +308,7 @@ export class MapScene extends Phaser.Scene {
     }
     v.container.setVisible(!s.invisible);
     v.container.setAngle(s.turn ?? 0);
+    v.container.setScale(s.resize ?? 1);
     v.container.setAlpha((s.alpha ?? 255) / 255);
     const layers: (Overlay & { main?: boolean })[] = [];
     if (s.icon && s.state !== undefined) layers.push({ icon: s.icon, state: s.state, color: s.color, layer: 0, px: 0, py: 0, main: true });

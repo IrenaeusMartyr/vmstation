@@ -8,7 +8,7 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Observer } from "../mobs/observer";
-import { AI, spawnSilicon } from "../mobs/silicon";
+import { AI, Cyborg, spawnSilicon } from "../mobs/silicon";
 import { Cell } from "../combat/weapons";
 import { MMI } from "../medical/organs";
 import { registerUI } from "../ui";
@@ -98,13 +98,22 @@ export class RobotSuit extends Item {
       const t = this.getTurf() ?? user.getTurf();
       if (!t) return true;
       user.unequip(item);
-      item.qdel();
       user.unequip(this, true);
-      const borg = spawnSilicon(p, "Cyborg", t);
+      const borg = spawnSilicon(p, "Cyborg", t) as Cyborg;
+      // The brain goes in with it, and the frame's own cell powers it (the nocell subtype)
+      item.forceMove(borg);
+      borg.mmi = item;
+      if (this.cell) {
+        borg.cell?.qdel();
+        borg.cell = this.cell;
+        this.cell.forceMove(borg);
+        this.cell = null;
+      }
       // Fresh borgs come slaved to the AI if there's one
       const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
       if (ai) {
-        borg.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion] };
+        borg.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion], hacked: [...(ai.laws.hacked ?? [])] };
+        borg.lawupdate = true;
         borg.showLaws();
       }
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} slots the positronic brain into the frame. ${escapeHtml(borg.name)} whirs to life!</span>`);
