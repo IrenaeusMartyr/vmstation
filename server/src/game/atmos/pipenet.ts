@@ -52,6 +52,8 @@ export function nodeDirs(d: Device): number[] {
     return CARDINALS.filter((c) => dir & c);
   }
   if (t.includes("/components/unary/")) return [dir];
+  // Circulators plug in at their sides: node1 (the outlet) and node2 (the inlet), swapped when flipped
+  if (t.includes("/binary/circulator")) return (d as unknown as { flipped?: boolean }).flipped ? [turn(dir, 270), turn(dir, 90)] : [turn(dir, 90), turn(dir, 270)];
   if (t.includes("/components/binary/")) return [opp(dir), dir]; // node1 = in (back), node2 = out (front)
   if (t.includes("/components/trinary/")) {
     const flipped = !!(d as unknown as { flipped?: boolean }).flipped || t.includes("flipped");

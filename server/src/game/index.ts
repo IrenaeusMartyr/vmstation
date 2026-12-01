@@ -48,6 +48,7 @@ import "./atmos/pipes";
 import { buildPipenets } from "./atmos/pipenet";
 import "./power/power";
 import "./power/turbine";
+import "./power/teg";
 import "./radio";
 import "./shuttle/shuttle";
 import "./shuttle/emergency";

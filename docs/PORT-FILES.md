@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 935 ported, 1463 typetree only, 530 not ported, 2928 files.
+Totals: 938 ported, 1460 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -2432,7 +2432,7 @@ Totals: 935 ported, 1463 typetree only, 530 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | binary_devices.dm | typetree only | 1 | - |
-| circulator.dm | typetree only | 2 | - |
+| circulator.dm | ported | 2 | [src/game/power/teg.ts](../server/src/game/power/teg.ts) |
 | dp_vent_pump.dm | ported | 15 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts) |
 | passive_gate.dm | ported | 3 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
 | pump.dm | ported | 6 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/portable.ts](../server/src/game/atmos/portable.ts) |
@@ -2466,7 +2466,7 @@ Totals: 935 ported, 1463 typetree only, 530 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | meter.dm | ported | 5 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
-| miner.dm | typetree only | 8 | - |
+| miner.dm | ported | 8 | [src/game/power/teg.ts](../server/src/game/power/teg.ts) |
 
 ## code/modules/atmospherics/machinery/pipes
 
@@ -4001,7 +4001,7 @@ Totals: 935 ported, 1463 typetree only, 530 not ported, 2928 files.
 | cable.dm | ported | 5 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | cell.dm | ported | 20 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
 | floodlight.dm | ported | 2 | [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
-| generator.dm | typetree only | 1 | - |
+| generator.dm | ported | 1 | [src/game/power/teg.ts](../server/src/game/power/teg.ts) |
 | gravitygenerator.dm | ported | 5 | [src/game/power/gravity.ts](../server/src/game/power/gravity.ts) |
 | lighting.dm | ported | 16 | [src/game/machinery/lights.ts](../server/src/game/machinery/lights.ts), [src/game/objects/wallframes.ts](../server/src/game/objects/wallframes.ts) |
 | monitor.dm | ported | 2 | [src/game/machinery/monitors.ts](../server/src/game/machinery/monitors.ts) |
