@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 940 ported, 1458 typetree only, 530 not ported, 2928 files.
+Totals: 941 ported, 1457 typetree only, 530 not ported, 2928 files.
 
 ## code
 
@@ -1313,7 +1313,7 @@ Totals: 940 ported, 1458 typetree only, 530 not ported, 2928 files.
 | mop.dm | ported | 4 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/objects/janitorial.ts](../server/src/game/objects/janitorial.ts) |
 | paint.dm | typetree only | 10 | - |
 | paiwire.dm | typetree only | 1 | - |
-| pet_carrier.dm | typetree only | 1 | - |
+| pet_carrier.dm | ported | 1 | [src/game/items/pet_carrier.ts](../server/src/game/items/pet_carrier.ts) |
 | pinpointer.dm | ported | 5 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | plushes.dm | ported | 11 | [src/game/items/plushes.ts](../server/src/game/items/plushes.ts) |
 | pneumaticCannon.dm | typetree only | 7 | - |

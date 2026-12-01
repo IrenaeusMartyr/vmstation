@@ -112,6 +112,7 @@ import "./mobs/ventcrawl";
 import "./items/misc_tools";
 import "./items/service_items";
 import "./items/secure_storage";
+import "./items/pet_carrier";
 import "./machinery/pod_control";
 import "./religion/religion";
 import "./disease/disease";
