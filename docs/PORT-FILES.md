@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1084 ported, 1327 typetree only, 517 not ported, 2928 files.
+Totals: 1086 ported, 1325 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -2658,9 +2658,9 @@ Totals: 1084 ported, 1327 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _glasses.dm | typetree only | 35 | - |
+| _glasses.dm | ported | 35 | [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts) |
 | engine_goggles.dm | ported | 3 | [src/game/items/engine_goggles.ts](../server/src/game/items/engine_goggles.ts) |
-| hud.dm | typetree only | 16 | - |
+| hud.dm | ported | 16 | [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts) |
 
 ## code/modules/clothing/gloves
 
@@ -4712,8 +4712,8 @@ Totals: 1084 ported, 1327 typetree only, 517 not ported, 2928 files.
 | augments_internal.dm | ported | 7 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | autosurgeon.dm | ported | 6 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | ears.dm | typetree only | 5 | - |
-| eyes.dm | ported | 15 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
-| heart.dm | ported | 7 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| eyes.dm | ported | 15 | [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| heart.dm | ported | 7 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | helpers.dm | not ported | 0 | - |
 | liver.dm | ported | 6 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | lungs.dm | typetree only | 5 | - |
