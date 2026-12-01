@@ -1,0 +1,255 @@
+// Clown operatives, from gamemodes/clown_ops: the bananium fission explosive, clown weapons and the mk-honk shoes.
+// The clown ops mode itself is the nuclear mode with clown outfits (antag/nukeops.ts). When the bananium bomb goes
+// off on a level, everyone on it ends up in a clown suit, shoes and mask they can't take off, with the clown
+// mutation and a lasting fear of clowns.
+import { world } from "../../engine/world";
+import { escapeHtml as e } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
+import { Item } from "../../engine/item";
+import { Stat, type Mob } from "../../engine/mob";
+import { registerType } from "../../engine/registry";
+import { Trait } from "../../engine/traits";
+import { Human } from "../mobs/human";
+import { Living } from "../mobs/living";
+import { Nuke, nukeState } from "./nukeops";
+import { TransformingWeapon } from "../items/gear";
+import { EnergyShield } from "../combat/shields";
+import { Clothing } from "../items/items";
+import { makeSlippery, setSlipperyEnabled, slip, GALOSHES_DONT_HELP } from "../slippery";
+import { playCinematic } from "../cinematic";
+import { gainTrauma, TRAUMA_RESILIENCE_LOBOTOMY } from "../medical/traumas";
+import { SSticker } from "../ticker";
+import { log, LogCategory } from "../../log";
+
+// ---- the bananium fission explosive ----
+export class BananiumBomb extends Nuke {
+  override type = "/obj/machinery/nuclearbomb/syndicate/bananium";
+  override updateIconState() {
+    this.iconState = this.timing ? "bananiumbomb_timing" : "bananiumbomb_base";
+  }
+  /** really_actually_explode(): HONK */
+  override detonate() {
+    this.timing = false;
+    nukeState.detonated = true;
+    nukeState.onStation = this.z === world.stationZ;
+    log(LogCategory.Game, `BANANIUM BOMB DETONATED at z${this.z} (station: ${nukeState.onStation})`);
+    // get_cinematic_type(): the airhorn on the station, the miss if it's nearby, the bikehorn if it's far away
+    const off = nukeState.onStation ? 0 : world.levelsWithTrait("centcom").some((l) => l.z === this.z) ? 2 : 1;
+    const z = this.z;
+    void playCinematic(off === 0 ? "clownop" : off === 1 ? "nuke_miss" : "fake", "world", () => {
+      for (const m of [...world.mobs]) if (m instanceof Human && m.z === z) clownify(m);
+      if (off === 0) SSticker.endRound("The station was HONKed by a bananium fission explosive.");
+    });
+  }
+}
+/** Everyone on the level: clown suit, shoes and mask stuck on, the clown mutation and coulrophobia */
+function clownify(h: Human) {
+  h.stun(10);
+  for (const [slot, path] of [["w_uniform", "/obj/item/clothing/under/rank/civilian/clown"], ["shoes", "/obj/item/clothing/shoes/clown_shoes"], ["wear_mask", "/obj/item/clothing/mask/gas/clown_hat"]] as const) {
+    const old = h.slots[slot];
+    if (old && !h.dropItem(old)) continue;
+    const c = world.spawn<Item>(path, null);
+    // TRAIT_NODROP, CLOWN_NUKE_TRAIT
+    c.itemFlags |= 2;
+    h.equipToSlot(c, slot, true);
+  }
+  h.traits.add(Trait.Clumsy);
+  gainTrauma(h, "/datum/brain_trauma/mild/phobia/clowns", TRAUMA_RESILIENCE_LOBOTOMY);
+}
+registerType("/obj/machinery/nuclearbomb/syndicate/bananium", BananiumBomb);
+
+// ---- the bananium sword ----
+export class BananiumSword extends TransformingWeapon {
+  override type = "/obj/item/melee/transforming/energy/sword/bananium";
+  nextTromboneAllowed = 0;
+  override initialize() {
+    super.initialize();
+    this.bladeColor = "yellow";
+    makeSlippery(this, 60, GALOSHES_DONT_HELP);
+    setSlipperyEnabled(this, false);
+  }
+  override attackSelf(user: Mob) {
+    super.attackSelf(user);
+    // no light, no heat: it's a banana
+    this.lightRange = 0;
+    this.force = 0;
+    setSlipperyEnabled(this, this.active);
+  }
+  override attack(target: Mob, user: Mob) {
+    const r = super.attack(target, user);
+    if (this.active) slip(target, 60, this, GALOSHES_DONT_HELP);
+    return r;
+  }
+  throwImpact(hit: Atom) {
+    if (this.active && hit instanceof Living) slip(hit, 60, this, GALOSHES_DONT_HELP);
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof BananiumSword && world.time > this.nextTromboneAllowed) {
+      this.nextTromboneAllowed = world.time + 50;
+      user.toChat("You slap the two swords together. Sadly, they do not seem to fit.");
+      this.playSound("sound/misc/sadtrombone.ogg", 50, false);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+registerType("/obj/item/melee/transforming/energy/sword/bananium", BananiumSword);
+
+// ---- the bananium energy shield: thrown, it slips whoever it hits and comes back ----
+export class BananiumShield extends EnergyShield {
+  override type = "/obj/item/shield/energy/bananium";
+  thrownBy: Mob | null = null;
+  override initialize() {
+    super.initialize();
+    makeSlippery(this, 60, GALOSHES_DONT_HELP);
+    setSlipperyEnabled(this, false);
+    this.onForce = 0;
+    this.onThrowforce = 0;
+  }
+  override attackSelf(user: Mob) {
+    super.attackSelf(user);
+    setSlipperyEnabled(this, this.active);
+  }
+  override throwAt(target: Atom, range: number, speed: number, thrower: Atom | null) {
+    if (this.active && thrower instanceof Living) {
+      // so they can catch it on the return
+      thrower.throwMode = true;
+      this.thrownBy = thrower;
+    }
+    return super.throwAt(target as never, range, speed, thrower);
+  }
+  throwImpact(hit: Atom) {
+    if (!this.active) return;
+    if (hit instanceof Living) slip(hit, 60, this, GALOSHES_DONT_HELP);
+    const back = this.thrownBy;
+    if (back && !back.destroyed && back.getTurf()) {
+      this.thrownBy = null;
+      this.addTimer(() => this.throwAt(back.getTurf()!, 7, 1, null), 1);
+    }
+  }
+}
+registerType("/obj/item/shield/energy/bananium", BananiumShield);
+
+// ---- the bombanana peel: slippery, and it's a minibomb ----
+export class BombananaPeel extends Item {
+  override type = "/obj/item/grown/bananapeel/bombanana";
+  detTime = 50;
+  override initialize() {
+    super.initialize();
+    makeSlippery(this, this.detTime);
+    const holder = this.loc;
+    if (holder instanceof Living) {
+      holder.toChat(`${e(this.name)} begins to beep.`);
+      holder.throwMode = true;
+      holder.updateHud();
+    }
+    this.playSound("sound/weapons/armbomb.ogg", 60, true);
+    // the syndicate minibomb inside
+    this.addTimer(() => {
+      const t = this.getTurf();
+      if (t) detonateMinibombAt(t);
+      this.qdel();
+    }, this.detTime);
+  }
+}
+function detonateMinibombAt(t: import("../../engine/turf").Turf) {
+  const g = world.spawn<Item & { detonate?(): void }>("/obj/item/grenade/syndieminibomb", t);
+  g.detonate?.();
+}
+registerType("/obj/item/grown/bananapeel/bombanana", BombananaPeel);
+
+// ---- the mk-honk shoes: leave a trail of banana peels, paid for in bananium ----
+const MINERAL_MATERIAL_AMOUNT = 2000;
+export class BananaShoes extends Clothing {
+  override type = "/obj/item/clothing/shoes/clown_shoes/banana_shoes";
+  on = false;
+  alwaysNoslip = false;
+  bananium = 0;
+  maxRecharge = 0;
+  rechargeRate = 0;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/item/clothing/shoes/clown_shoes/banana_shoes/combat")) {
+      this.alwaysNoslip = true;
+      // 30 peels worth, about a third of a peel a tick
+      this.maxRecharge = 3000;
+      this.rechargeRate = 34;
+      this.bananium = this.maxRecharge;
+      this.addTimer(() => this.recharge(), 20);
+    }
+    if (this.alwaysNoslip) this.clothingFlags |= 16;
+    this.updateIcon();
+  }
+  recharge() {
+    if (this.destroyed) return;
+    this.addTimer(() => this.recharge(), 20);
+    if (this.bananium < this.maxRecharge) this.bananium += Math.min(this.rechargeRate, this.maxRecharge - this.bananium);
+  }
+  override updateIconState() {
+    this.iconState = this.on ? "clown_prototype_on" : "clown_prototype_off";
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`<span class='notice'>The shoes are ${this.on ? "enabled" : "disabled"}.</span>`);
+    return l;
+  }
+  /** ui_action_click(): toggle */
+  toggle(user: Mob) {
+    if (!this.bananium) return user.toChat("<span class='warning'>You need bananium to turn the prototype shoes on!</span>");
+    this.on = !this.on;
+    this.updateIcon();
+    user.toChat(`<span class='notice'>You ${this.on ? "activate" : "deactivate"} the prototype shoes.</span>`);
+    if (!this.alwaysNoslip) this.clothingFlags = this.on ? this.clothingFlags | 16 : this.clothingFlags & ~16;
+  }
+  /** attack_self(): the combat ones toggle, the prototypes give their bananium back */
+  override attackSelf(user: Mob) {
+    if (this.maxRecharge) return this.toggle(user);
+    const sheets = Math.floor(this.bananium / MINERAL_MATERIAL_AMOUNT);
+    if (!sheets) return user.toChat("<span class='warning'>You cannot retrieve any bananium from the prototype shoes!</span>");
+    world.spawn("/obj/item/stack/sheet/mineral/bananium", user.getTurf(), { amount: sheets });
+    this.bananium -= sheets * MINERAL_MATERIAL_AMOUNT;
+    user.toChat(`<span class='notice'>You retrieve ${sheets} sheets of bananium from the prototype shoes.</span>`);
+  }
+  override attackBy(item: Item, user: Mob) {
+    // material_container: bananium sheets go in
+    if (item.isType("/obj/item/stack/sheet/mineral/bananium")) {
+      const st = item as Item & { amount: number; use(n: number): boolean };
+      const n = st.amount;
+      if (st.use(n)) {
+        this.bananium += n * MINERAL_MATERIAL_AMOUNT;
+        user.toChat(`<span class='notice'>You insert ${n} sheets of bananium into ${e(this.name)}.</span>`);
+      }
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  /** step_action(): drop a synthesized peel behind */
+  stepAction(wearer: Human) {
+    this.playSound("sound/items/bikehorn.ogg", 75, true);
+    if (!this.on) return;
+    if (this.bananium < 100) {
+      this.on = false;
+      if (!this.alwaysNoslip) this.clothingFlags &= ~16;
+      this.updateIcon();
+      wearer.toChat("<span class='warning'>You ran out of bananium!</span>");
+      return;
+    }
+    const back = wearer.getTurf()?.getStep(({ 1: 2, 2: 1, 4: 8, 8: 4 } as Record<number, number>)[wearer.dir] ?? 2);
+    if (back) world.spawn("/obj/item/grown/bananapeel/specialpeel", back);
+    this.bananium -= 100;
+  }
+}
+registerType("/obj/item/clothing/shoes/clown_shoes/banana_shoes", BananaShoes);
+world.events.on("mobMoved", (m: Mob) => {
+  if (!(m instanceof Human) || m.stat !== Stat.Conscious) return;
+  const s = m.slots.shoes;
+  if (s instanceof BananaShoes && m.loc?.isTurf()) s.stepAction(m);
+});
+
+/** The prototype and combat shoes get a toggle button */
+world.events.on("equipChanged", (h: Human) => {
+  const s = h.slots.shoes;
+  if (s instanceof BananaShoes) h.addAction({ id: "banana_shoes", name: "Toggle Shoes", icon: "icons/obj/clothing/shoes", state: s.iconState, use: (u) => s.toggle(u) });
+  else if (h.actions.some((a) => a.id === "banana_shoes")) h.removeAction("banana_shoes");
+});
+

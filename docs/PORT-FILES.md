@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1013 ported, 1389 typetree only, 526 not ported, 2928 files.
+Totals: 1016 ported, 1386 typetree only, 526 not ported, 2928 files.
 
 ## code
 
@@ -834,9 +834,9 @@ Totals: 1013 ported, 1389 typetree only, 526 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| bananium_bomb.dm | typetree only | 1 | - |
+| bananium_bomb.dm | ported | 1 | [src/game/antag/clownops.ts](../server/src/game/antag/clownops.ts) |
 | clown_ops.dm | typetree only | 4 | - |
-| clown_weapons.dm | typetree only | 13 | - |
+| clown_weapons.dm | ported | 13 | [src/game/antag/clownops.ts](../server/src/game/antag/clownops.ts) |
 
 ## code/game/gamemodes/cult
 
@@ -2718,7 +2718,7 @@ Totals: 1013 ported, 1389 typetree only, 526 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | _shoes.dm | ported | 1 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
-| bananashoes.dm | typetree only | 1 | - |
+| bananashoes.dm | ported | 1 | [src/game/antag/clownops.ts](../server/src/game/antag/clownops.ts) |
 | colour.dm | typetree only | 18 | - |
 | magboots.dm | ported | 3 | [src/game/items/clothing_toggles.ts](../server/src/game/items/clothing_toggles.ts) |
 | miscellaneous.dm | typetree only | 36 | - |

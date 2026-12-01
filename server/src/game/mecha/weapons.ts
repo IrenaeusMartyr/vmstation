@@ -212,7 +212,7 @@ export class MechLauncher extends MechBallistic {
     this.missileRange = Number(v.missileRange ?? 30);
   }
   override canAttach(m: Mecha) {
-    const honkOnly = this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/punching_glove");
+    const honkOnly = this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/punching_glove") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang/tearstache");
     return super.canAttach(m) && (!honkOnly || m.isType("/obj/mecha/combat/honker"));
   }
   override async action(target: Atom) {

@@ -165,6 +165,7 @@ import "./antag/space_dragon";
 import "./antag/pirates";
 import "./antag/fugitives";
 import "./antag/monkey";
+import "./antag/clownops";
 import "./antag/brothers";
 import "./antag/xeno";
 import "./machinery/gateway";

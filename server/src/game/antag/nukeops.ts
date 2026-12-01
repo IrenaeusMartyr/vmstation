@@ -4,13 +4,14 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { Human } from "../mobs/human";
 import { AntagDatum, Objective } from "./antag";
 import { registerMode } from "../gamemodes/modes";
 import { equipOutfit, landmarks } from "../jobs";
-import { giveUplink } from "./traitor";
+import { giveUplink, NUCLEAR_MODE, CLOWNOPS_MODE } from "./traitor";
 import { SSshuttle } from "../shuttle/emergency";
 import { docks } from "../shuttle/shuttle";
 import { SSticker } from "../ticker";
@@ -195,15 +196,24 @@ world.events.on("speedyRevolutionNukes", () => {
   }
 });
 
-registerMode("nuclear", () => ({
-  name: "nuclear",
+/** The nuclear mode and clown ops (gamemodes/clown_ops): the same thing with clowns and a bananium bomb */
+function nuclearMode(id: string, clown: boolean) {
+  registerMode(id, () => ({
+  name: clown ? "clown ops" : "nuclear",
   publicName: "secret",
   minPlayers: 20,
-  probability: 2,
+  probability: clown ? 0 : 2,
   postSetup(crew: Player[]) {
     nukeState.code = String(rand(10000, 99999));
     nukeState.detonated = false;
     // load the infiltrator at its dock
+    // pre_setup(): the clowns' bomb is made of bananium
+    if (clown) for (const n of [...world.instancesOf(Nuke)]) {
+      if (!n.isType("/obj/machinery/nuclearbomb/syndicate") || n.isType("/obj/machinery/nuclearbomb/syndicate/bananium")) continue;
+      const t = n.getTurf();
+      n.qdel();
+      if (t) world.spawn("/obj/machinery/nuclearbomb/syndicate/bananium", t);
+    }
     const dock = docks.get("syndicate_away");
     if (dock && !SSshuttle.shuttles.has("syndicate")) SSshuttle.load("syndicate", "infiltrator_basic", dock);
     const n = Math.max(2, Math.min(5, Math.floor(crew.length / 10)));
@@ -217,16 +227,18 @@ registerMode("nuclear", () => ({
       const spot = (i === 0 ? leaderMark : opMarks[0] ?? leaderMark)?.getTurf();
       if (!spot) return;
       const h = world.spawn<Human>("/mob/living/carbon/human", spot);
-      h.realName = h.name = i === 0 ? `${opName} Leader` : `${opName} Operative #${i}`;
+      h.realName = h.name = i === 0 ? `${opName} Leader` : `${opName} ${clown ? "Clown Operative" : "Operative"} #${i}`;
       p.setMob(h);
       old?.qdel();
-      equipOutfit(h, i === 0 ? "/datum/outfit/syndicate/leader" : "/datum/outfit/syndicate");
+      equipOutfit(h, clown ? (i === 0 ? "/datum/outfit/syndicate/clownop/leader" : "/datum/outfit/syndicate/clownop") : i === 0 ? "/datum/outfit/syndicate/leader" : "/datum/outfit/syndicate");
+      // the clown mutation
+      if (clown) h.traits.add(Trait.Clumsy);
       const op = new NukeOp(h);
       op.leader = i === 0;
       op.onGain();
       const radio = h.slots.ears ?? h.getActiveHeld();
       if (radio) {
-        const u = giveUplink(radio, h, i === 0 ? 40 : 15, true);
+        const u = giveUplink(radio, h, i === 0 ? 40 : 15, true, clown ? CLOWNOPS_MODE : NUCLEAR_MODE);
         h.toChat(`<span class='notice'>Your uplink is in your ${escapeHtml(radio.name)}: use it in hand and type the code <b>${escapeHtml(u.code)}</b> as its frequency... or just use the Uplink button.</span>`);
         h.addAction({ id: "uplink", name: "Open Uplink", icon: "icons/obj/radio", state: "radio", use: () => import("./traitor").then((m) => m.openUplink(h, radio)) });
       }
@@ -237,6 +249,9 @@ registerMode("nuclear", () => ({
     world.broadcast("<b>The current game mode is - Nuclear Emergency!</b><br><b>A Syndicate strike force is approaching the station! Protect the nuclear authentication disk!</b>");
   },
 }));
+}
+nuclearMode("nuclear", false);
+nuclearMode("clownops", true);
 
 // ---- reinforcements (antag_spawner.dm): single-use teleporters, bought from the uplink, that only work at base ----
 export class OperativeTeleporter extends Item {

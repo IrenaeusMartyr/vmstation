@@ -319,6 +319,16 @@ const HONK_SOUNDS: Record<string, [string, number]> = {
 export class Honker extends Mecha {
   override type = "/obj/mecha/combat/honker";
   squeak = false;
+  override initialize() {
+    super.initialize();
+    // The dark H.O.N.K. (clown ops) has thrusters, a hyper cell, and comes armed when it's the loaded one
+    if (this.isType("/obj/mecha/combat/honker/dark")) {
+      this.extraActions = ["thrusters"];
+      this.cell?.qdel();
+      this.cell = world.spawn("/obj/item/stock_parts/cell/hyper", this);
+    }
+    if (this.isType("/obj/mecha/combat/honker/dark/loaded")) loadOut(this, ["/obj/item/mecha_parts/mecha_equipment/weapon/honker", "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar/bombanana", "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang/tearstache"]);
+  }
   override mechStep(dir: number) {
     const moved = super.mechStep(dir);
     if (moved) {
