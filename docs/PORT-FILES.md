@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1004 ported, 1396 typetree only, 528 not ported, 2928 files.
+Totals: 1006 ported, 1394 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -2970,7 +2970,7 @@ Totals: 1004 ported, 1396 typetree only, 528 not ported, 2928 files.
 | snacks_burgers.dm | typetree only | 34 | - |
 | snacks_cake.dm | typetree only | 27 | - |
 | snacks_dairy.dm | typetree only | 4 | - |
-| snacks_egg.dm | typetree only | 15 | - |
+| snacks_egg.dm | ported | 15 | [src/game/easter.ts](../server/src/game/easter.ts) |
 | snacks_frozen.dm | typetree only | 21 | - |
 | snacks_meat.dm | ported | 31 | [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/reagents/machines.ts](../server/src/game/reagents/machines.ts) |
 | snacks_other.dm | typetree only | 51 | - |
@@ -3046,7 +3046,7 @@ Totals: 1004 ported, 1396 typetree only, 528 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| easter.dm | typetree only | 20 | - |
+| easter.dm | ported | 20 | [src/game/easter.ts](../server/src/game/easter.ts) |
 | halloween.dm | ported | 7 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | holidays.dm | ported | 55 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
 

@@ -11,7 +11,7 @@ test("antag events and cinematics", async () => {
   const { playCinematic, cinematicLocked } = await import("../src/game/cinematic");
   await bootGame();
   const ids = eventList().map((e) => e.id);
-  for (const id of ["abductor", "blob", "operative", "wiz_fake_explosion", "wiz_deprevolt", "pirates", "space_dragon", "nightmare", "morph", "spacevine"]) assert.ok(ids.includes(id), `${id} registered`);
+  for (const id of ["abductor", "blob", "operative", "wiz_fake_explosion", "wiz_deprevolt", "pirates", "space_dragon", "nightmare", "morph", "spacevine", "portal_storm_syndicate", "portal_storm_narsie", "easter", "rabbitrelease"]) assert.ok(ids.includes(id), `${id} registered`);
 
   const lvl = world.loadSpaceLevel("antag events test", "space", 10, 10, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");

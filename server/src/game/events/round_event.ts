@@ -20,20 +20,22 @@ const running = new Set<{ ev: TimedEvent; timer: ReturnType<typeof setInterval> 
 
 /** Run a round event the way SSevents does: process() every event tick until kill() */
 export function runTimedEvent(ev: TimedEvent) {
-  const startWhen = ev.startWhen ?? 0, announceWhen = ev.announceWhen ?? 0, endWhen = ev.endWhen ?? 0;
+  const startWhen = ev.startWhen ?? 0, announceWhen = ev.announceWhen ?? 0;
+  // endWhen can change while it runs (the portal storm ends once everything's through)
+  const endWhenNow = () => ev.endWhen ?? 0;
   let activeFor = 0;
   const entry = { ev, timer: null as unknown as ReturnType<typeof setInterval> };
   const process = () => {
     try {
       if (activeFor === startWhen) ev.start?.();
       if (activeFor === announceWhen) ev.announce?.();
-      if (startWhen < activeFor && activeFor < endWhen) ev.tick?.(activeFor);
-      if (activeFor === endWhen) ev.end?.();
+      if (startWhen < activeFor && activeFor < endWhenNow()) ev.tick?.(activeFor);
+      if (activeFor === endWhenNow()) ev.end?.();
     } catch (err) {
       console.warn("round event failed", err);
     }
     // Everything is done, let's clean up
-    if (activeFor >= endWhen && activeFor >= announceWhen && activeFor >= startWhen) {
+    if (activeFor >= endWhenNow() && activeFor >= announceWhen && activeFor >= startWhen) {
       clearInterval(entry.timer);
       running.delete(entry);
     }

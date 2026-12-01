@@ -1,0 +1,105 @@
+// Easter, from modules/holiday/easter.dm and the /datum/holiday/easter date: the holiday runs from the day before
+// Easter Sunday to the day after. Easter bunnies hop aboard hiding prize eggs, eggs unwrap into prizes, and the
+// Easter basket shows how many eggs you've found.
+import { world } from "../engine/world";
+import { escapeHtml as e } from "../engine/atom";
+import type { Mob } from "../engine/mob";
+import type { Overlay } from "@vmstation/shared";
+import { registerType } from "../engine/registry";
+import { typeExists } from "../engine/typetree";
+import { Snack } from "./reagents/containers";
+import { Storage } from "./items/storage";
+import { Space } from "./turfs/turfs";
+import { registerEvent } from "./events/events";
+import { runTimedEvent } from "./events/round_event";
+import { priorityAnnounce } from "./announce";
+import { pick, prob } from "./util";
+
+export const EASTER = "Easter";
+
+/** EasterDate(): the Gregorian computus (Meeus/Jones/Butcher) */
+export function easterDate(year: number): { day: number; month: number } {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), ee = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * ee + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return { day, month };
+}
+/** shouldCelebrate(): a day early to a day late */
+export function isEasterTime(now: Date) {
+  const { day, month } = easterDate(now.getFullYear());
+  const sunday = new Date(now.getFullYear(), month - 1, day);
+  const diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - sunday.getTime()) / 86_400_000);
+  return diff >= -1 && diff <= 1;
+}
+
+// ---- prize eggs ----
+const PRIZES = ["/obj/item/clothing/head/bunnyhead", "/obj/item/clothing/suit/bunnysuit", "/obj/item/reagent_containers/food/snacks/grown/carrot", "/obj/item/reagent_containers/food/snacks/chocolateegg", "/obj/item/toy/balloon", "/obj/item/toy/gun", "/obj/item/toy/sword", "/obj/item/toy/foamblade", "/obj/item/toy/prize/ripley", "/obj/item/toy/prize/honk", "/obj/item/toy/plush/carpplushie", "/obj/item/toy/redbutton", "/obj/item/clothing/head/collectable/rabbitears"];
+export class Egg extends Snack {
+  override type = "/obj/item/reagent_containers/food/snacks/egg";
+  containsPrize = false;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/item/reagent_containers/food/snacks/egg/loaded")) {
+      this.containsPrize = true;
+      const colour = pick(["blue", "green", "mime", "orange", "purple", "rainbow", "red", "yellow"]);
+      this.iconState = `egg-${colour}`;
+      (this as Snack & { itemColor?: string }).itemColor = colour;
+    }
+  }
+  override attackSelf(user: Mob) {
+    if (!this.containsPrize) return super.attackSelf(user);
+    user.toChat(`<span class='notice'>You unwrap ${e(this.name)} and find a prize inside!</span>`);
+    const t = user.getTurf();
+    if (t) {
+      const won = pick(PRIZES);
+      if (typeExists(won)) world.spawn(won, t);
+      world.spawn("/obj/item/reagent_containers/food/snacks/chocolateegg", t);
+    }
+    this.containsPrize = false;
+    this.qdel();
+  }
+}
+registerType("/obj/item/reagent_containers/food/snacks/egg", Egg);
+
+// ---- the Easter basket ----
+export class EasterBasket extends Storage {
+  override type = "/obj/item/storage/bag/easterbasket";
+  override initialize() {
+    super.initialize();
+    this.canHold = ["/obj/item/reagent_containers/food/snacks/egg", "/obj/item/reagent_containers/food/snacks/chocolateegg", "/obj/item/reagent_containers/food/snacks/boiledegg"];
+    this.updateIcon();
+  }
+  /** countEggs() */
+  override buildOverlays(): Overlay[] {
+    const out: Overlay[] = [{ icon: this.icon, state: "basket-grass" }];
+    const n = Math.min(this.contents.length, 5);
+    if (n) out.push({ icon: this.icon, state: `basket-egg${n}` });
+    return out;
+  }
+  override entered(...args: Parameters<Storage["entered"]>) {
+    super.entered(...args);
+    this.updateIcon();
+  }
+  override exited(...args: Parameters<Storage["exited"]>) {
+    super.exited(...args);
+    this.updateIcon();
+  }
+}
+registerType("/obj/item/storage/bag/easterbasket", EasterBasket);
+
+// ---- the events ----
+registerEvent({ id: "easter", name: "Easter Eggselence", path: "/datum/round_event_control/easter", fallbackWeight: 0, maxOccurrences: 1, holiday: EASTER, run: () => runTimedEvent({
+  announce: () => priorityAnnounce(pick(["Hip-hop into Easter!", "Find some Bunny's stash!", "Today is National 'Hunt a Wabbit' Day.", "Be kind, give Chocolate Eggs!"])),
+}) });
+registerEvent({ id: "rabbitrelease", name: "Release the Rabbits!", path: "/datum/round_event_control/rabbitrelease", fallbackWeight: 5, maxOccurrences: 10, holiday: EASTER, run: () => runTimedEvent({
+  announce: () => priorityAnnounce("Unidentified furry objects detected coming aboard the station. Beware of Adorable-ness.", "Fluffy Alert", "sound/ai/aliens"),
+  start: () => {
+    for (const l of world.atoms.values()) {
+      if (!l.isType("/obj/effect/landmark") || l.name === "blobspawn" || !l.loc || !prob(35)) continue;
+      world.spawn(l.loc instanceof Space ? "/mob/living/simple_animal/chicken/rabbit/space" : "/mob/living/simple_animal/chicken/rabbit", l.loc);
+    }
+  },
+}) });

@@ -15,6 +15,7 @@ import { registerEvent } from "./events";
 import { pollGhosts } from "../ghost_poll";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { playCinematic } from "../cinematic";
+import { runTimedEvent } from "./round_event";
 import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
 
@@ -137,3 +138,76 @@ registerEvent({ id: "wiz_deprevolt", name: "Departmental Uprising", path: "/datu
   }
   if (citizens.length) messageAdmins(`The nation of ${e(nation)} has been formed. Affected jobs are ${e(tide.jobs.join(","))}`);
 } });
+
+// ---- portal storms ----
+/** get_random_station_turf(): a random floor tile in a station area */
+function randomStationTurf() {
+  const lvl = world.level(world.stationZ);
+  if (!lvl) return null;
+  for (let i = 0; i < 200; i++) {
+    const t = lvl.turfs[Math.floor(Math.random() * lvl.turfs.length)];
+    if (t && !t.density && t.isType("/turf/open/floor") && t.area.requiresPower) return t;
+  }
+  return null;
+}
+/** spawn_effects(): a green energy ball flickers over the spot, with a crack of lightning */
+function stormEffect(t: import("../../engine/turf").Turf | null) {
+  if (!t) return log(LogCategory.Game, "Portal Storm failed to spawn effect due to an invalid location.");
+  world.fx({ kind: "flick", icon: "icons/obj/tesla_engine/energy_ball", state: "energy_ball_fast", x: t.x, y: t.y, duration: 1500, color: "#00FF00" } as never, t);
+  t.playSound("sound/magic/lightningbolt.ogg", rand(80, 100), true);
+}
+function portalStorm(bosses: Record<string, number>, hostiles: Record<string, number>) {
+  const numBosses = Object.values(bosses).reduce((a, b) => a + b, 0);
+  const numHostiles = Object.values(hostiles).reduce((a, b) => a + b, 0);
+  const bossSpawn = Array.from({ length: numBosses }, randomStationTurf);
+  const hostileSpawn = Array.from({ length: numHostiles }, randomStationTurf);
+  const bossLeft = { ...bosses }, hostileLeft = { ...hostiles };
+  const startWhen = 7;
+  let nextBoss = startWhen + Math.ceil((2 * numHostiles) / Math.max(1, numBosses));
+  const spawnMob = (table: Record<string, number>, spots: (import("../../engine/turf").Turf | null)[]) => {
+    const types = Object.keys(table).filter((k) => table[k] > 0);
+    if (!types.length) return;
+    const type = pick(types);
+    table[type]--;
+    const t = spots.splice(Math.floor(Math.random() * spots.length), 1)[0];
+    if (!t) return;
+    world.spawn(type, t);
+    stormEffect(t);
+  };
+  let endWhen = 999;
+  const ev = {
+    startWhen,
+    announceWhen: 1,
+    get endWhen() {
+      return endWhen;
+    },
+    announce: () => {
+      for (const p of world.players) p.sendSound({ file: "sound/magic/lightning_chargeup", volume: 100 });
+      setTimeout(() => priorityAnnounce("Massive bluespace anomaly detected en route to the station. Brace for impact."), 8000);
+      setTimeout(() => {
+        for (const p of world.players) p.sendSound({ file: "sound/magic/lightningbolt", volume: 100 });
+      }, 10000);
+    },
+    tick: (activeFor: number) => {
+      stormEffect(randomStationTurf());
+      if (activeFor % 2 === 0) spawnMob(hostileLeft, hostileSpawn);
+      if (numBosses && activeFor === nextBoss) {
+        nextBoss += Math.ceil(numHostiles / numBosses);
+        spawnMob(bossLeft, bossSpawn);
+      }
+      // time_to_end()
+      const hostilesLeft = Object.values(hostileLeft).some((n) => n > 0), bossesLeft = Object.values(bossLeft).some((n) => n > 0);
+      if (!hostilesLeft && !bossesLeft) endWhen = activeFor;
+      if (!numHostiles && numBosses) endWhen = activeFor;
+    },
+  };
+  runTimedEvent(ev);
+}
+registerEvent({ id: "portal_storm_syndicate", name: "Portal Storm: Syndicate Shocktroops", path: "/datum/round_event_control/portal_storm_syndicate", fallbackWeight: 2, minPlayers: 15, earliest: 30, run: () => portalStorm(
+  { "/mob/living/simple_animal/hostile/syndicate/melee/space/stormtrooper": 2 },
+  { "/mob/living/simple_animal/hostile/syndicate/melee/space": 8, "/mob/living/simple_animal/hostile/syndicate/ranged/space": 2 },
+) });
+registerEvent({ id: "portal_storm_narsie", name: "Portal Storm: Constructs", path: "/datum/round_event_control/portal_storm_narsie", fallbackWeight: 0, maxOccurrences: 0, run: () => portalStorm(
+  { "/mob/living/simple_animal/hostile/construct/builder": 6 },
+  { "/mob/living/simple_animal/hostile/construct/armored/hostile": 8, "/mob/living/simple_animal/hostile/construct/wraith/hostile": 6 },
+) });

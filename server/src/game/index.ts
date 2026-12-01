@@ -240,6 +240,7 @@ import "./antag/wizard_spells_extra";
 import "./combat/magic_bolts_extra";
 import "./objects/barsign";
 import "./items/geiger";
+import "./easter";
 import "./holidays";
 import "./mobs/golems";
 import "./antag/ninja";

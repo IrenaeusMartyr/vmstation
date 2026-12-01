@@ -24,6 +24,7 @@ import { priorityAnnounce } from "./announce";
 import { jsonStrings } from "./strings";
 import { log, LogCategory } from "../log";
 import { pick, rand, shuffle } from "./util";
+import { EASTER, isEasterTime } from "./easter";
 
 const e = escapeHtml;
 export const HALLOWEEN = "Halloween";
@@ -45,6 +46,8 @@ const SPECIAL: Record<string, (dd: number, mm: number, yy: number, ww: number, d
   // Calibrated against the start and end of Ramadan in 2000, like the original
   "/datum/holiday/ramadan": (_a, _b, _c, _d, _e, now) => Math.round(((realtime(now) - 285984000) / 864000) % 354.373435326843) === 0,
   "/datum/holiday/ramadan/end": (_a, _b, _c, _d, _e, now) => Math.round(((realtime(now) - 312768000) / 864000) % 354.373435326843) === 0,
+  // EasterDate(), a day early to a day late
+  "/datum/holiday/easter": (_a, _b, _c, _d, _e, now) => isEasterTime(now),
 };
 /** BYOND world.realtime: deciseconds since 2000-01-01 */
 const realtime = (d: Date) => (d.getTime() - Date.UTC(2000, 0, 1)) / 100;
@@ -121,6 +124,7 @@ const GREETINGS: Record<string, () => string> = {
   "Talk-Like-a-Pirate Day": () => "Ye be talkin' like a pirate today or else ye'r walkin' tha plank, matey!",
   "Stupid-Questions Day": () => "Are you having a happy Stupid-Questions Day?",
   [HALLOWEEN]: () => "Have a spooky Halloween!",
+  [EASTER]: () => "Greetings! Have a Happy Easter and keep an eye out for Easter Bunnies!",
   "Saying-'Hello' Day": () => `${pick(["Aloha", "Bonjour", "Hello", "Hi", "Greetings", "Salutations", "Bienvenidos", "Hola", "Howdy", "Ni hao", "Guten Tag", "Konnichiwa", "G'day"])}! Have a happy Saying-'Hello' Day!`,
   "Mother's Day": () => "Happy Mother's Day in most of the Americas, Asia, and Oceania!",
   [CHRISTMAS]: () => "Have a merry Christmas!",
