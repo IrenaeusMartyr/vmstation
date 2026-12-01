@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 996 ported, 1404 typetree only, 528 not ported, 2928 files.
+Totals: 998 ported, 1402 typetree only, 528 not ported, 2928 files.
 
 ## code
 
@@ -2886,7 +2886,7 @@ Totals: 996 ported, 1404 typetree only, 528 not ported, 2928 files.
 | sentience.dm | typetree only | 4 | - |
 | shuttle_loan.dm | typetree only | 5 | - |
 | space_dragon.dm | typetree only | 2 | - |
-| spacevine.dm | typetree only | 19 | - |
+| spacevine.dm | ported | 19 | [src/game/events/spacevines.ts](../server/src/game/events/spacevines.ts) |
 | spider_infestation.dm | ported | 2 | [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts) |
 | spontaneous_appendicitis.dm | typetree only | 2 | - |
 | vent_clog.dm | typetree only | 9 | - |
@@ -3106,7 +3106,7 @@ Totals: 996 ported, 1404 typetree only, 528 not ported, 2928 files.
 | flowers.dm | typetree only | 14 | - |
 | garlic.dm | typetree only | 2 | - |
 | grass_carpet.dm | typetree only | 4 | - |
-| kudzu.dm | typetree only | 2 | - |
+| kudzu.dm | ported | 2 | [src/game/events/spacevines.ts](../server/src/game/events/spacevines.ts) |
 | melon.dm | typetree only | 4 | - |
 | misc.dm | typetree only | 10 | - |
 | mushrooms.dm | typetree only | 21 | - |

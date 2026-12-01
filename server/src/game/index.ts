@@ -90,6 +90,7 @@ import { registerSlimeReactions } from "./reagents/slime_reactions";
 import "./events/events";
 import "./events/meteor_events";
 import "./events/station_events";
+import "./events/spacevines";
 import "./kitchen/kitchen";
 import "./botany/botany";
 import "./botany/replicapod";

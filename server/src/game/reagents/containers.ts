@@ -334,7 +334,7 @@ export class Spray extends ReagentContainer {
       if (!next || next.density) break;
       cur = next;
       part.reaction(cur, VAPOR);
-      for (const c of cur.contents) if (c instanceof Living) part.reaction(c, VAPOR);
+      for (const c of [...cur.contents]) if (c instanceof Living || c.isType("/obj")) part.reaction(c, VAPOR);
       if (cur === t) break;
     }
   }

@@ -322,6 +322,8 @@ export function touchReagents(h: Reagents, target: Atom, method: number, volumeM
         // Goes straight in. Handled by the transfer itself
       }
     } else if (target.isTurf()) e?.turf?.(target, vol);
+    // reaction_obj(): objects that care (vines and plant-b-gone) listen for this
+    else world.events.emit("reagentTouchObj", target, r.path, vol, method);
   }
 }
 
