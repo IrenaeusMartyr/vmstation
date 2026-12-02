@@ -208,7 +208,7 @@ registerEvent({ id: "disease_outbreak", name: "Disease Outbreak", path: "/datum/
       const inf = diseasesOf(h).find((i) => i.def.id === virus);
       if (inf) inf.carrier = true;
       if (advanced) {
-        messageAdmins(`An event has triggered a random advanced virus outbreak on ${e(h.ckey ?? h.name)}! It has these symptoms: ${e((inf?.def.symptomPaths ?? []).map((p) => p.split("/").pop()).join(", "))}`);
+        messageAdmins(`An event has triggered a random advanced virus outbreak on ${e(h.ckey ?? h.name)}! It has these symptoms: ${e(((inf as (typeof inf & { table?: { symptomPaths?: string[] } }) | undefined)?.table?.symptomPaths ?? []).map((p: string) => p.split("/").pop()).join(", "))}`);
         log(LogCategory.Game, `An event has triggered a random advanced virus outbreak on ${h.ckey}`);
       }
       break;

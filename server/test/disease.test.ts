@@ -7,7 +7,8 @@ process.env.VMSTATION_ENV = "testing";
 test("diseases spread and get cured", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { SSdisease, diseasesOf } = await import("../src/game/disease/disease");
+  const { handleDiseases, diseasesOf } = await import("../src/game/disease/disease");
+  const { touchReagents } = await import("../src/game/reagents/effects");
   const { supplyPacks } = await import("../src/game/cargo/cargo");
   await bootGame();
   const pack = supplyPacks().find((p) => p.id === "/datum/supply_pack/medical/virus");
@@ -16,11 +17,12 @@ test("diseases spread and get cured", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor")) { floor = t; break; }
   const bottle = world.spawn<any>("/obj/item/reagent_containers/glass/bottle/ancient_coronavirus", floor);
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
+  // Injected: blood/reaction_mob() with INJECT
+  touchReagents(bottle.reagents, h, 5);
   bottle.reagents.transferTo(h.reagents, 5);
-  SSdisease.fire();
   assert.equal(diseasesOf(h)[0]?.def.name, "Ancient Coronavirus", "infected");
   h.reagents.add("/datum/reagent/medicine/spaceacillin", 50);
-  for (let i = 0; i < 300 && diseasesOf(h).length; i++) SSdisease.fire();
+  for (let i = 0; i < 300 && diseasesOf(h).length; i++) handleDiseases(h);
   assert.equal(diseasesOf(h).length, 0, "cured");
   const d = world.spawn<any>("/mob/living/carbon/human", floor);
   d.setSpecies("dwarf");

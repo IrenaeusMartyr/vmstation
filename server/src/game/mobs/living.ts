@@ -636,8 +636,11 @@ export class Living extends Mob {
       // handle_breathing(): carbons breathe (atmos/breathing.ts)
       this.lifeTicks++;
       world.events.emit("handleBreathing", this, this.lifeTicks);
-      this.handleEnvironment(seconds);
     }
+    // handle_diseases(): every disease may spread, and acts unless its host is dead (disease/disease.ts)
+    world.events.emit("handleDiseases", this);
+    if (this.destroyed) return;
+    if (this.stat !== Stat.Dead) this.handleEnvironment(seconds);
     // The machine being used checks whether we can still see through it
     this.machine?.checkEye?.(this);
     this.updateMobility();

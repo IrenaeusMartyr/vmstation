@@ -166,6 +166,9 @@ const SAFE_BLOOD: Record<string, string[]> = {
 E("blood", {
   // Transfusions: matching blood tops you up, the wrong type poisons you. Original blood/reaction_mob
   touch: (m, method, vol, data) => {
+    // The viruses in it (disease/disease.ts)
+    const viruses = data?.viruses as unknown[] | undefined;
+    if (viruses?.length) world.events.emit("bloodViruses", m, method, viruses);
     if (method !== INJECT || !(m instanceof Human)) return;
     const type = String(data?.bloodType ?? "O-");
     if (type === "U" || (SAFE_BLOOD[m.bloodType] ?? [m.bloodType]).includes(type)) m.bloodVolume = Math.min(2000, m.bloodVolume + Math.round(vol * 10) / 10);

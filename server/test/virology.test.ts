@@ -8,7 +8,7 @@ test("virology", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { advanceDisease } = await import("../src/game/disease/virology");
-  const { diseaseDef, infect, diseasesOf, SSdisease } = await import("../src/game/disease/disease");
+  const { diseaseDef, infect, diseasesOf } = await import("../src/game/disease/disease");
   await bootGame();
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
@@ -35,6 +35,6 @@ test("virology", async () => {
   const vac = floor.contents.find((c: any) => c.reagents?.has("/datum/reagent/vaccine"));
   assert.ok(vac, "vaccine bottle");
   vac.reagents.transferTo(h.reagents, 5);
-  SSdisease.fire();
+  world.events.emit("handleDiseases", h);
   assert.equal(diseasesOf(h).length, 0, "vaccinated");
 });

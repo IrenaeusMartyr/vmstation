@@ -54,7 +54,7 @@ test("transformation diseases", async () => {
   infect(c, "transformation/slime", true);
   const inf = diseasesOf(c).find((i: any) => i.def.id === "transformation/slime")!;
   inf.stage = 3;
-  inf.def.symptoms[0][0].effect!(c);
+  (inf as any).table.symptoms[0][0].effect!(c);
   assert.equal(c.speciesId, "slime", "turning into a slimeperson");
 
   // Dragon's blood

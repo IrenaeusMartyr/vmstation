@@ -194,6 +194,8 @@ export function handleHeart(H: Human) {
   H.adjustBruteLoss(2);
 }
 Human.handleHeartHook = handleHeart;
+world.events.on("canHeartattack", (C: Carbon, out: { ok: boolean }) => void (out.ok = canHeartattack(C)));
+world.events.on("setHeartattack", (C: Carbon, status: boolean) => void setHeartattack(C, status));
 
 // The heart stops the heartbeat channel when its owner dies (carbon/Life(): stop_sound_channel(CHANNEL_HEARTBEAT))
 world.events.on("mobDeath", (m: Mob) => {

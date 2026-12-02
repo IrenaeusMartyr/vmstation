@@ -543,6 +543,10 @@ export function createInternalOrgans(C: Carbon, paths: string[]) {
 }
 
 world.events.on("monkeyCreated", (m: Carbon) => createInternalOrgans(m, MONKEY_ORGANS));
+/** new path(), Insert(): a fresh organ of a type put into a carbon (gastrolosis' snail eyes and tongue) */
+world.events.on("insertOrganPath", (C: Carbon, path: string) => {
+  if (typeExists(path)) world.spawn<Organ>(path, null).insert(C);
+});
 
 // Every new human gets the organs of their species; a new species brings its own
 world.events.on("humanCreated", (h: Human) => regenerateOrgans(h, [], false));

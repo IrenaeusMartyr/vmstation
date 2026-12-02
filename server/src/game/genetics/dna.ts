@@ -346,3 +346,22 @@ export function logGenetics(text: string) {
 world.events.on("hasTelekinesis", (H: Carbon, out: { tk: boolean }) => {
   if (getDNA(H).has("telekinesis")) out.tk = true;
 });
+
+/**
+ * scramble_dna(): the retrovirus. Structural enzymes are regenerated (per block, by chance) and the mutations they
+ * read rechecked; or the unique identity's blocks are randomised by chance and the body's look follows
+ */
+export function scrambleDna(M: Carbon, ui: boolean, se: boolean, probability: number) {
+  if (!hasDNA(M)) return false;
+  const d = getDNA(M);
+  if (se) {
+    for (let i = 1; i <= DNA_MUTATION_BLOCKS; i++) if (Math.random() * 100 < probability) d.generateBlocks();
+    d.check();
+  }
+  if (ui) {
+    for (let i = 1; i <= DNA_UNI_IDENTITY_BLOCKS; i++) if (Math.random() * 100 < probability) d.ui = setBlock(d.ui, i, randomHex(DNA_BLOCK_SIZE));
+    d.applyUI();
+  }
+  return true;
+}
+world.events.on("scrambleDna", (M: Carbon, ui: boolean, probability: number) => void scrambleDna(M, ui, !ui, probability));
