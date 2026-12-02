@@ -350,7 +350,6 @@ import "./items/hand_tele";
 import "./atmos/construction";
 import "./items/rpd";
 import "./machinery/pipe_dispenser";
-import "./objects/disposal_construct";
 import "./objects/wallframes";
 import "./objects/artstuff";
 import "./items/office";

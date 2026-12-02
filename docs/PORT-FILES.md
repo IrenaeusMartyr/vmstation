@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1182 ported, 1234 typetree only, 512 not ported, 2928 files.
+Totals: 1183 ported, 1234 typetree only, 511 not ported, 2928 files.
 
 ## code
 
@@ -79,7 +79,7 @@ Totals: 1182 ported, 1234 typetree only, 512 not ported, 2928 files.
 | networks.dm | not ported | 0 | - |
 | obj_flags.dm | ported | 0 | [src/engine/obj.ts](../server/src/engine/obj.ts) |
 | pinpointers.dm | not ported | 0 | - |
-| pipe_construction.dm | not ported | 0 | - |
+| pipe_construction.dm | ported | 0 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |
 | plumbing.dm | not ported | 0 | - |
 | preferences.dm | not ported | 0 | - |
 | procpath.dm | not ported | 0 | - |
@@ -4376,7 +4376,7 @@ Totals: 1182 ported, 1234 typetree only, 512 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | bin.dm | ported | 3 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |
-| construction.dm | ported | 1 | [src/game/objects/disposal_construct.ts](../server/src/game/objects/disposal_construct.ts) |
+| construction.dm | ported | 1 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |
 | eject.dm | not ported | 0 | - |
 | holder.dm | ported | 1 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |
 | outlet.dm | ported | 1 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |

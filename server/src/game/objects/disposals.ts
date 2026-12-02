@@ -1,9 +1,12 @@
-// Disposals: the pneumatic tube network under the floor. Bins flush a holder down the trunk, it zooms pipe to pipe
-// (junctions pick a way, mail sorters read the package's tag), and pops out at an outlet, back up a bin, or out of a
-// broken pipe. Plus package wrapping and the destination tagger so cargo can actually deliver mail.
-// Ported from modules/recycling/disposal/*.dm and sortingmachinery.dm
+// Disposals, ported from modules/recycling/disposal (holder, pipes, sorting pipes, bins and chutes, outlets, the
+// loose pipe segment) and the mail side of it (sortingmachinery.dm, stacks/wrap.dm). A bin charges an internal
+// gas reservoir from the room; once it's at pressure, pulling the handle (or the automatic flush) packs its contents
+// and air into a holder that travels pipe to pipe through the trunk. Junctions split, mail sorters send tagged
+// parcels down their side, and the holder comes out of an outlet, back up a bin, or out of a broken pipe.
+import type { Overlay } from "@vmstation/shared";
+import { turnDir } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -11,597 +14,1282 @@ import { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
+import { NODECONSTRUCT_1 } from "../machinery/construction";
 import { Structure, Closet } from "./structures";
 import { Stack } from "../items/items";
 import { Living } from "../mobs/living";
-import { hideUnderfloor } from "../atmos/machines";
 import { Subsystem, Master } from "../../controllers/master";
-import { registerUI } from "../ui";
+import { openUI, registerUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { Intent } from "../../engine/mob";
-import { prob } from "../util";
+import { prob, rand } from "../util";
+import { GasMixture, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION } from "../atmos/gas";
+import { returnAir, assumeAir, airUpdate } from "../atmos/air";
+import { addFingerprint, transferFingerprints } from "../forensics";
+import { prompts } from "../input";
 
-// Byond dirs. DOWN is the original's "just came out of a bin" marker
 const N = 1, S = 2, E = 4, W = 8, DOWN = 32;
 const CARDINALS = [N, S, E, W];
-const LEFT: Record<number, number> = { [N]: W, [W]: S, [S]: E, [E]: N }; // turn(dir, 90)
-const RIGHT: Record<number, number> = { [N]: E, [E]: S, [S]: W, [W]: N }; // turn(dir, -90)
-const FLIP: Record<number, number> = { [N]: S, [S]: N, [E]: W, [W]: E };
-const DISP_DIR_LEFT = 1, DISP_DIR_RIGHT = 2, DISP_DIR_FLIP = 4, DISP_DIR_NONE = 8;
-/** Play an icon state once (the original flick()) */
-function flickState(a: Atom, state: string, ms: number) {
-  world.fx({ kind: "flick", id: a.id, state, duration: ms }, a);
-}
+const DIAGONALS = [5, 6, 9, 10];
+const SEND_PRESSURE = 0.05 * ONE_ATMOSPHERE;
+// __DEFINES/pipe_construction.dm
+export const DISP_DIR_LEFT = 1;
+export const DISP_DIR_RIGHT = 2;
+export const DISP_DIR_FLIP = 4;
+export const DISP_DIR_NONE = 8;
+const INVISIBILITY_MAXIMUM = 101;
+const MOB_SIZE_HUMAN = 2;
 
-/** Original GLOB.TAGGERLOCATIONS (1-based in the original, the sortType numbers on the map match these) */
+/** GLOB.TAGGERLOCATIONS (1-based in the original; the map's sortType numbers index it) */
 export const TAGGER_LOCATIONS = ["Disposals", "Cargo Bay", "QM Office", "Engineering", "CE Office", "Atmospherics", "Security", "HoS Office", "Medbay",
   "CMO Office", "Chemistry", "Research", "RD Office", "Robotics", "HoP Office", "Library", "Chapel", "Theatre", "Bar", "Kitchen", "Hydroponics",
   "Janitor Closet", "Genetics", "Testing Range", "Toxins", "Dormitories", "Virology", "Xenobiology", "Law Office", "Detective's Office"];
 
-// ---- the stuff in transit ----
+/** get_ranged_target_turf(): `range` steps in a direction, stopping at the map edge */
+function rangedTarget(T: Turf, dir: number, range: number): Turf {
+  const lvl = world.level(T.z)!;
+  let x = T.x, y = T.y;
+  if (dir & N) y = Math.min(lvl.height, y + range);
+  if (dir & S) y = Math.max(1, y - range);
+  if (dir & E) x = Math.min(lvl.width, x + range);
+  if (dir & W) x = Math.max(1, x - range);
+  return world.turfAt(x, y, T.z) ?? T;
+}
+/** get_edge_target_turf() */
+function edgeTarget(T: Turf, dir: number): Turf {
+  const lvl = world.level(T.z)!;
+  let x = T.x, y = T.y;
+  if (dir & N) y = lvl.height;
+  if (dir & S) y = 1;
+  if (dir & E) x = lvl.width;
+  if (dir & W) x = 1;
+  return world.turfAt(x, y, T.z) ?? T;
+}
+/** get_offset_target_turf() */
+function offsetTarget(T: Turf, dx: number, dy: number): Turf {
+  const lvl = world.level(T.z)!;
+  return world.turfAt(Math.max(1, Math.min(lvl.width, T.x + dx)), Math.max(1, Math.min(lvl.height, T.y + dy)), T.z) ?? T;
+}
+/** CanEnterDisposals(): projectiles, effects and mechs stay out */
+function canEnterDisposals(AM: Atom) {
+  return !AM.isType("/obj/item/projectile") && !AM.isType("/obj/effect") && !AM.isType("/obj/mecha");
+}
+/** pipe_eject(): gibs spray a streak out the way they came */
+function pipeEject(AM: Atom, direction: number) {
+  (AM as Atom & { pipeEject?(d: number): void }).pipeEject?.(direction);
+}
+
+// ---- the holder (holder.dm) ----
+
+/** /obj/structure/disposalholder: what travels through the pipes, carrying everything that was flushed */
 export class DisposalHolder extends Obj {
   override type = "/obj/structure/disposalholder";
+  /** The gas used to flush, released at the exit */
+  gas: GasMixture | null = null;
   active = false;
-  /** Steps left before giving up (pipe loops) */
+  /** Steps left before giving up, in case of loops */
   count = 1000;
   destinationTag = 0;
   tomail = false;
-  hasMob = false;
+  hasmob = false;
   override initialize() {
     super.initialize();
-    this.invisibility = 101;
+    this.invisibility = INVISIBILITY_MAXIMUM;
+    this.resistanceFlags = 0xff;
+    this.dir = 0;
   }
-  /** Suck up everything in the bin. Original newHolderDestination + init: bins and chutes tag everything for
-   * Disposals (1) so the trash finds its way to the disposals room; a tagged package overrides that */
-  fill(from: Atom) {
-    if (from.isType("/obj/machinery/disposal/bin") || from.isType("/obj/machinery/disposal/deliveryChute")) this.destinationTag = 1;
-    else if (from.contents.some((c) => c.isType("/obj/item/smallDelivery"))) this.tomail = true;
-    this.hasMob = from.contents.some((c) => c instanceof Living);
-    for (const c of [...from.contents]) {
-      if (c === this || !(c instanceof Movable) || c.isType("/obj/effect") || c.isType("/obj/item/projectile")) continue;
-      c.forceMove(this);
-      const tag = Number((c as Movable & { sortTag?: number }).sortTag ?? 0);
-      if (tag && !this.hasMob) this.destinationTag = tag;
+  override destroy() {
+    this.gas = null;
+    this.active = false;
+    moving.delete(this);
+    super.destroy();
+  }
+  /** init(): take the bin's air and everything in it; tagged parcels set the destination unless a mob is along */
+  init(D: DisposalBin) {
+    this.gas = D.airContents;
+    for (const M of D.contents) if (M instanceof Living) this.hasmob = true;
+    for (const O of D.contents) if (O.isType("/obj") && O.contents.some((c) => c instanceof Living)) {
+      this.hasmob = true;
+      break;
+    }
+    for (const AM of [...D.contents]) {
+      if (AM === this || !(AM instanceof Movable)) continue;
+      world.events.emit("movableDisposing", AM, this, D);
+      AM.forceMove(this);
+      if ((AM.isType("/obj/structure/bigDelivery") || AM.isType("/obj/item/smallDelivery")) && !this.hasmob) this.destinationTag = Number((AM as Movable & { sortTag?: number }).sortTag ?? 0);
+      else if (AM.isType("/mob/living/silicon/robot")) {
+        const tagger = [...AM.contents].find((c) => c.isType("/obj/item/destTagger/borg")) as (Atom & { currTag?: number }) | undefined;
+        if (tagger) this.destinationTag = tagger.currTag ?? 0;
+      }
     }
   }
-  /** The next pipe in our direction that has an opening facing us */
-  findPipe(t: Turf | null): DisposalPipe | null {
-    if (!t) return null;
-    const back = FLIP[this.dir];
-    return t.contents.find((c): c is DisposalPipe => c instanceof DisposalPipe && !!(c.dpdir & back)) ?? null;
+  /** start(): down into the trunk, or straight back out if there isn't one */
+  start(D: DisposalBin) {
+    if (!D.trunk) return void D.expel(this);
+    this.forceMove(D.trunk);
+    this.active = true;
+    this.dir = DOWN;
+    moving.add(this);
   }
+  nextloc() {
+    return this.getTurf()?.getStep(this.dir) ?? null;
+  }
+  /** findpipe(): a pipe on that turf with an opening back towards us */
+  findpipe(T: Turf | null): DisposalPipe | null {
+    if (!T) return null;
+    const fdir = turnDir(this.dir, 180);
+    return T.contents.find((P): P is DisposalPipe => P instanceof DisposalPipe && !!(fdir & P.dpdir)) ?? null;
+  }
+  /** merge(): pick up a stuck holder's contents */
   merge(other: DisposalHolder) {
-    for (const c of [...other.contents]) if (c instanceof Movable) c.forceMove(this);
-    if (other.hasMob) this.hasMob = true;
+    for (const AM of [...other.contents]) if (AM instanceof Movable) AM.forceMove(this);
     other.qdel();
   }
-  /** Someone inside banging on the pipes */
+  /** relaymove(): banging on the pipes */
   relaymove(user: Mob) {
-    if (user.incapacitated() || Date.now() < (this as unknown as { lastClang?: number }).lastClang! + 1000) return;
-    (this as unknown as { lastClang: number }).lastClang = Date.now();
-    this.audibleMessage("CLONG, clong!", 5);
+    if (user.incapacitated()) return;
+    const T = this.getTurf();
+    if (!T) return;
+    for (const M of world.mobs) {
+      const MT = M.getTurf();
+      if (!MT || MT.z !== T.z) continue;
+      const d = Math.max(Math.abs(MT.x - T.x), Math.abs(MT.y - T.y));
+      if (d > 5) continue;
+      M.toChat(`<FONT size=${Math.max(0, 5 - d)}>CLONG, clong!</FONT>`);
+    }
     this.playSound("sound/effects/clang.ogg", 50, false);
+  }
+  ventGas(T: Turf | null) {
+    if (!T) return;
+    assumeAir(T, this.gas);
+    airUpdate(T, false);
   }
   override exAct() {}
 }
 
+/** move(): every holder takes a step each tick, until it stops or runs out of steps */
+const moving = new Set<DisposalHolder>();
+class DisposalsSubsystem extends Subsystem {
+  override name = "Disposals";
+  override wait = 0.5;
+  override fire() {
+    for (const H of [...moving]) {
+      if (!H.active || H.destroyed) {
+        moving.delete(H);
+        continue;
+      }
+      const last = H.loc as DisposalPipe;
+      if (!(last instanceof DisposalPipe)) {
+        moving.delete(H);
+        continue;
+      }
+      const curr = last.transfer(H);
+      if (!curr && H.active) last.expel(H, H.getTurf(), H.dir);
+      if (!H.count--) H.active = false;
+      if (!H.active) moving.delete(H);
+    }
+  }
+}
+export const SSdisposals = Master.add(new DisposalsSubsystem());
+
+// ---- pipes (pipe.dm, pipe_sorting.dm) ----
+
+/** /obj/structure/disposalpipe */
 export class DisposalPipe extends Structure {
   override type = "/obj/structure/disposalpipe";
-  dpdir = 0;
-  initializeDirs = 0;
+  override anchored = true;
+  override density = false;
   level = 1;
+  override maxIntegrity = 200;
+  /** Bitmask of the pipe's openings */
+  dpdir = 0;
+  /** Openings added at init, relative to dir (DISP_DIR_*) */
+  initializeDirs = 0;
+  /** The type this becomes when flipped */
+  flipType: string | null = null;
+  /** The loose segment this pipe was welded from (made on demand for mapped pipes) */
+  stored: DisposalConstruct | null = null;
+
   override initialize() {
     super.initialize();
-    this.computeDirs();
-    hideUnderfloor(this);
+    this.armor = { melee: 25, bullet: 10, laser: 10, energy: 100, bomb: 0, bio: 100, rad: 100, fire: 90, acid: 30 };
+    this.computeDpdir();
+    this.update();
   }
-  computeDirs() {
-    let flags = this.initializeDirs;
-    if ([5, 6, 9, 10].includes(this.dir)) flags = 0; // Bent pipes: the diagonal dir already IS both openings
-    if (flags === DISP_DIR_NONE) return void (this.dpdir = 0);
-    let d = this.dir;
-    if (flags & DISP_DIR_LEFT) d |= LEFT[this.dir] ?? 0;
-    if (flags & DISP_DIR_RIGHT) d |= RIGHT[this.dir] ?? 0;
-    if (flags & DISP_DIR_FLIP) d |= FLIP[this.dir] ?? 0;
-    this.dpdir = d;
+  /** Initialize(mapload, make_from): a pipe welded from a segment keeps it */
+  takeConstruct(makeFrom: DisposalConstruct) {
+    this.dir = makeFrom.dir;
+    makeFrom.forceMove(this);
+    this.stored = makeFrom;
+    this.computeDpdir();
+    this.update();
   }
-  nextDir(h: DisposalHolder): number {
-    return this.dpdir & ~FLIP[h.dir];
-  }
-  /** Move the holder on. Returns the pipe it went into, or null if it fell out */
-  transfer(h: DisposalHolder): DisposalPipe | null {
-    return this.transferToDir(h, this.nextDir(h));
-  }
-  transferToDir(h: DisposalHolder, dir: number): DisposalPipe | null {
-    // a pipe with more than one way out (shouldn't happen on straights) picks the first
-    h.dir = CARDINALS.find((c) => dir & c) ?? 0;
-    const t = h.dir ? this.getTurf()?.getStep(h.dir) ?? null : null;
-    const p = h.findPipe(t);
-    if (p) {
-      const other = p.contents.find((c): c is DisposalHolder => c instanceof DisposalHolder && !c.active);
-      if (other) h.merge(other);
-      h.forceMove(p);
-      return p;
+  computeDpdir() {
+    let init = this.initializeDirs;
+    if (DIAGONALS.includes(this.dir)) init = 0;
+    if (init !== DISP_DIR_NONE) {
+      this.dpdir = this.dir;
+      if (init & DISP_DIR_LEFT) this.dpdir |= turnDir(this.dir, -90);
+      if (init & DISP_DIR_RIGHT) this.dpdir |= turnDir(this.dir, 90);
+      if (init & DISP_DIR_FLIP) this.dpdir |= turnDir(this.dir, 180);
     }
-    h.forceMove(this.getTurf());
+  }
+  override destroy() {
+    const H = this.contents.find((c): c is DisposalHolder => c instanceof DisposalHolder);
+    if (H) {
+      H.active = false;
+      this.expel(H, this.getTurf(), 0);
+    }
+    this.stored?.qdel();
+    this.stored = null;
+    super.destroy();
+  }
+  /** nextdir(): by default every other opening */
+  nextdir(H: DisposalHolder) {
+    return this.dpdir & ~turnDir(H.dir, 180);
+  }
+  transfer(H: DisposalHolder): DisposalPipe | null {
+    return this.transferToDir(H, this.nextdir(H));
+  }
+  transferToDir(H: DisposalHolder, nextdir: number): DisposalPipe | null {
+    H.dir = nextdir;
+    const P = H.findpipe(H.nextloc());
+    if (P) {
+      const H2 = P.contents.find((c): c is DisposalHolder => c instanceof DisposalHolder);
+      if (H2 && !H2.active) H.merge(H2);
+      H.forceMove(P);
+      return P;
+    }
+    H.forceMove(this.getTurf());
     return null;
   }
-  /** Spit the holder's contents out here, flinging them in `dir` (or randomly if 0) */
-  expel(h: DisposalHolder, t: Turf | null, dir: number) {
-    t ??= this.getTurf();
-    if (!t) return;
-    // a pipe ending under an intact floor pops the tile
-    if (t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating")) t.changeTurf("/turf/open/floor/plating");
-    this.playSound("sound/machines/hiss.ogg", 50, false);
-    const range = dir ? 10 : 5;
+  /** update(): hidden under intact floor (space never hides pipes) */
+  update() {
+    const T = this.getTurf() as (Turf & { intact?: boolean }) | null;
+    this.hide(!!T?.intact && !T.isType("/turf/open/space"));
+  }
+  hide(intact: boolean) {
+    this.invisibility = intact ? INVISIBILITY_MAXIMUM : 0;
+  }
+  /** expel(): a break in the line; pops the floor tile and throws everything out */
+  expel(H: DisposalHolder, T: Turf | null, direction: number) {
+    T ??= this.getTurf();
+    if (!T) return;
     let target: Turf | null = null;
-    if (dir) {
-      let cur: Turf | null = t;
-      for (let i = 0; i < range && cur; i++) cur = cur.getStep(dir) ?? cur;
-      target = cur;
-    } else target = world.turfAt(t.x + Math.floor(Math.random() * 11) - 5, t.y + Math.floor(Math.random() * 11) - 5, t.z);
-    for (const c of [...h.contents]) if (c instanceof Movable) {
-      c.forceMove(t);
-      if (target) c.throwAt(target, range, 1, null);
+    let ejectRange = 5;
+    let floorturf = false;
+    if (T.isType("/turf/open/floor")) {
+      floorturf = true;
+      const F = T as Turf & { floorTile?: string | null; makePlating?(): Turf };
+      if (F.floorTile) world.spawn(F.floorTile, T);
+      T = F.makePlating?.() ?? T.changeTurf("/turf/open/floor/plating");
     }
-    h.qdel();
+    if (direction) {
+      target = T.isType("/turf/open/space") ? edgeTarget(T, direction) : rangedTarget(T, direction, 10);
+      ejectRange = 10;
+    } else if (floorturf) target = offsetTarget(T, rand(0, 5) - rand(0, 5), rand(0, 5) - rand(0, 5));
+    this.playSound("sound/machines/hiss.ogg", 50, false);
+    for (const AM of [...H.contents]) {
+      if (!(AM instanceof Movable)) continue;
+      AM.forceMove(this.getTurf());
+      pipeEject(AM, direction);
+      if (target) AM.throwAt(target, ejectRange, 1, null);
+    }
+    H.ventGas(T);
+    H.qdel();
   }
-  override qdel() {
-    const h = this.contents.find((c): c is DisposalHolder => c instanceof DisposalHolder);
-    if (h) {
-      h.active = false;
-      this.expel(h, this.getTurf(), 0);
-    }
-    super.qdel();
+  override exAct(severity: number) {
+    const H = this.contents.find((c): c is DisposalHolder => c instanceof DisposalHolder);
+    for (const AM of H?.contents ?? []) AM.exAct(severity);
+    super.exAct(severity);
   }
-  async welderAct(user: Mob, tool: Item) {
-    if (this instanceof DisposalTrunk && this.linked) return user.toChat("<span class='warning'>You need to deconstruct disposal machinery above this pipe!</span>"), true;
-    user.toChat(`<span class='notice'>You start slicing ${escapeHtml(this.name)}...</span>`);
-    if (!(await tool.useTool(this, user, 30, 50)) || this.destroyed) return true;
-    user.toChat(`<span class='notice'>You slice ${escapeHtml(this.name)}.</span>`);
-    for (const d of CARDINALS) if (this.dpdir & d) {
-      const b = world.spawn<DisposalPipe>("/obj/structure/disposalpipe/broken", this.getTurf());
-      b.dir = d;
+  /** run_obj_armor(): light melee hits do nothing */
+  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: import("../../engine/obj").ArmorType = "melee", sound = true) {
+    if (flag === "melee" && amount < 10) return 0;
+    return super.takeDamage(amount, damageType, flag, sound);
+  }
+  async welderAct(user: Mob, I: Item) {
+    if (!this.canBeDeconstructed(user)) return true;
+    if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
+    user.toChat(`<span class='notice'>You start slicing ${e(this.name)}...</span>`);
+    if (await I.useTool(this, user, 30, 50)) {
+      this.deconstruct(true);
+      user.toChat(`<span class='notice'>You slice ${e(this.name)}.</span>`);
     }
-    this.qdel();
     return true;
   }
-}
-
-/** Original junction: from the main line pick either side branch (50/50), from a side branch go out the main dir */
-export class DisposalJunction extends DisposalPipe {
-  override type = "/obj/structure/disposalpipe/junction";
-  override nextDir(h: DisposalHolder) {
-    if (FLIP[h.dir] !== this.dir) return this.dir;
-    const mask = this.dpdir & ~this.dir;
-    const first = CARDINALS.find((c) => mask & c) ?? 0;
-    return prob(50) ? first : mask & ~first;
+  canBeDeconstructed(_user: Mob) {
+    return true;
+  }
+  /** deconstruct(): welded off gives the segment back; destroyed leaves broken stubs */
+  override deconstruct(disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      const T = this.getTurf();
+      if (disassembled) {
+        const stored = this.stored ?? makeConstructFor(this);
+        stored.forceMove(T);
+        transferFingerprints(this, stored);
+        stored.dir = this.dir;
+        stored.anchored = true;
+        stored.updateIcon();
+        this.stored = null;
+      } else {
+        for (const D of CARDINALS) {
+          if (!(D & this.dpdir)) continue;
+          const P = world.spawn<DisposalPipe>("/obj/structure/disposalpipe/broken", T);
+          P.dir = D;
+        }
+      }
+    }
+    this.qdel();
+  }
+  singularityPull(_S: Atom, currentSize: number) {
+    if (currentSize >= 5) this.deconstruct();
   }
 }
 
-/** Sorting junctions: matching stuff goes out the side, everything else carries on */
+/** pipe/junction: from the main line, a 50/50 pick of the side exits; from a side, out the main line */
+export class DisposalJunction extends DisposalPipe {
+  override type = "/obj/structure/disposalpipe/junction";
+  override nextdir(H: DisposalHolder) {
+    const flipdir = turnDir(H.dir, 180);
+    if (flipdir !== this.dir) return this.dir;
+    const mask = this.dpdir & ~this.dir;
+    let secdir = 0;
+    for (const D of CARDINALS) if (D & mask) {
+      secdir = D;
+      break;
+    }
+    return prob(50) ? secdir : mask & ~secdir;
+  }
+}
+
+/** pipe/trunk: under a bin, chute or outlet */
+export class DisposalTrunk extends DisposalPipe {
+  override type = "/obj/structure/disposalpipe/trunk";
+  linked: DisposalBin | DisposalOutlet | null = null;
+  override initialize() {
+    super.initialize();
+    this.getlinked();
+  }
+  override destroy() {
+    if (this.linked) this.linked.trunk = null;
+    super.destroy();
+  }
+  getlinked() {
+    this.linked = null;
+    const T = this.getTurf();
+    const D = T?.contents.find((c): c is DisposalBin => c instanceof DisposalBin);
+    if (D) {
+      this.linked = D;
+      if (!D.trunk) D.trunk = this;
+    }
+    const O = T?.contents.find((c): c is DisposalOutlet => c instanceof DisposalOutlet);
+    if (O) this.linked = O;
+  }
+  override canBeDeconstructed(user: Mob) {
+    if (this.linked) {
+      user.toChat("<span class='warning'>You need to deconstruct disposal machinery above this pipe!</span>");
+      return false;
+    }
+    return true;
+  }
+  /** transfer(): fresh from a bin, down the line; otherwise out of whatever's on top */
+  override transfer(H: DisposalHolder) {
+    if (H.dir === DOWN) return super.transfer(H);
+    if (this.linked) this.linked.expel(H);
+    return null;
+  }
+  override nextdir(H: DisposalHolder) {
+    return H.dir === DOWN ? this.dir : 0;
+  }
+}
+
+/** pipe/broken: no openings, so holders treat it like an empty tile */
+export class BrokenDisposalPipe extends DisposalPipe {
+  override type = "/obj/structure/disposalpipe/broken";
+  override deconstruct() {
+    this.qdel();
+  }
+}
+
+/** pipe/sorting: sends what passes check_sorting() out its side */
 export class DisposalSorter extends DisposalPipe {
   override type = "/obj/structure/disposalpipe/sorting";
+  override nextdir(H: DisposalHolder) {
+    const sortdir = this.dpdir & ~(this.dir | turnDir(this.dir, 180));
+    if (H.dir !== sortdir && this.checkSorting(H)) return sortdir;
+    return this.dir;
+  }
+  checkSorting(_H: DisposalHolder) {
+    return false;
+  }
+}
+
+/** sorting/mail: matches the holder's destination tag against its filters (set on the map or with a tagger) */
+export class MailSorter extends DisposalSorter {
+  override type = "/obj/structure/disposalpipe/sorting/mail";
   sortType: number | string = 0;
   sortTypes = new Set<number>();
   override initialize() {
     super.initialize();
-    for (const n of String(this.sortType).split(";").map(Number)) if (n) this.sortTypes.add(n);
-  }
-  override nextDir(h: DisposalHolder) {
-    const sortdir = this.dpdir & ~(this.dir | FLIP[this.dir]);
-    if (h.dir !== sortdir && this.check(h)) return sortdir;
-    return this.dir;
-  }
-  check(h: DisposalHolder): boolean {
-    if (this.isType("/obj/structure/disposalpipe/sorting/wrap")) return h.tomail;
-    return this.sortTypes.has(h.destinationTag);
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof DestTagger && this.isType("/obj/structure/disposalpipe/sorting/mail")) {
-      if (!item.currTag) return true;
-      const name = TAGGER_LOCATIONS[item.currTag - 1];
-      if (this.sortTypes.has(item.currTag)) {
-        this.sortTypes.delete(item.currTag);
-        user.toChat(`<span class='notice'>Removed "${name}" filter.</span>`);
-      } else {
-        this.sortTypes.add(item.currTag);
-        user.toChat(`<span class='notice'>Added "${name}" filter.</span>`);
-      }
-      this.playSound("sound/machines/twobeep_high.ogg", 100, true);
-      return true;
+    if (this.sortType) {
+      if (typeof this.sortType === "number") this.sortTypes.add(this.sortType);
+      else for (const x of String(this.sortType).split(";")) if (Number(x)) this.sortTypes.add(Number(x));
     }
-    return super.attackBy(item, user);
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (this.isType("/obj/structure/disposalpipe/sorting/mail")) {
-      if (this.sortTypes.size) l.push("It is tagged with the following tags:", ...[...this.sortTypes].map((t) => `\t${TAGGER_LOCATIONS[t - 1] ?? t}.`));
-      else l.push("It has no sorting tags set.");
-    }
+    if (this.sortTypes.size) l.push("It is tagged with the following tags:", ...[...this.sortTypes].map((t) => `\t${TAGGER_LOCATIONS[t - 1]}.`));
+    else l.push("It has no sorting tags set.");
     return l;
   }
-}
-
-/** The end of a line: under a bin or an outlet */
-export class DisposalTrunk extends DisposalPipe {
-  override type = "/obj/structure/disposalpipe/trunk";
-  linked: DisposalBin | DisposalOutlet | null = null;
-  lateInitialize() {
-    this.getLinked();
-  }
-  getLinked() {
-    const t = this.getTurf();
-    this.linked = (t?.contents.find((c) => c instanceof DisposalBin || c instanceof DisposalOutlet) as DisposalBin | DisposalOutlet | undefined) ?? null;
-    if (this.linked) this.linked.trunk = this;
-  }
-  override nextDir(h: DisposalHolder) {
-    return h.dir === DOWN ? this.dir : 0;
-  }
-  override transfer(h: DisposalHolder) {
-    if (h.dir === DOWN) return super.transfer(h);
-    if (this.linked && !this.linked.destroyed) this.linked.expel(h);
-    return null;
-  }
-}
-
-// ---- moving holders along ----
-const moving = new Set<DisposalHolder>();
-class DisposalsSubsystem extends Subsystem {
-  name = "Disposals";
-  override wait = 1;
-  fire() {
-    for (const h of [...moving]) {
-      // a couple of tiles per fire, about like the original's one tile per tick
-      for (let i = 0; i < 2 && h.active; i++) {
-        const cur = h.loc;
-        if (!(cur instanceof DisposalPipe) || h.destroyed) {
-          h.active = false;
-          break;
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (I instanceof DestTagger) {
+      if (I.currTag) {
+        if (this.sortTypes.has(I.currTag)) {
+          this.sortTypes.delete(I.currTag);
+          user.toChat(`<span class='notice'>Removed "${TAGGER_LOCATIONS[I.currTag - 1]}" filter.</span>`);
+        } else {
+          this.sortTypes.add(I.currTag);
+          user.toChat(`<span class='notice'>Added "${TAGGER_LOCATIONS[I.currTag - 1]}" filter.</span>`);
         }
-        const next = cur.transfer(h);
-        if (!next && h.active) {
-          h.active = false;
-          cur.expel(h, h.getTurf(), h.dir);
-        }
-        if (--h.count <= 0) h.active = false;
+        this.playSound("sound/machines/twobeep_high.ogg", 100, true);
       }
-      if (!h.active) moving.delete(h);
+      return true;
     }
+    return super.attackBy(I, user, params);
+  }
+  override checkSorting(H: DisposalHolder) {
+    return this.sortTypes.has(H.destinationTag);
   }
 }
-export const SSdisposals = new DisposalsSubsystem();
-Master.add(SSdisposals);
 
-export function launch(h: DisposalHolder, trunk: DisposalTrunk) {
-  h.forceMove(trunk);
-  h.active = true;
-  h.dir = DOWN;
-  moving.add(h);
+/** sorting/wrap: wrapped parcels (bound for the mail office) go out the side */
+export class WrapSorter extends DisposalSorter {
+  override type = "/obj/structure/disposalpipe/sorting/wrap";
+  override checkSorting(H: DisposalHolder) {
+    return H.tomail;
+  }
 }
 
-// ---- bins ----
-export class DisposalBin extends Machinery {
+// ---- bins and chutes (bin.dm) ----
+
+/** /obj/machinery/disposal */
+export class DisposalBin extends Machinery implements UIHost {
   override type = "/obj/machinery/disposal";
+  override density = true;
+  override maxIntegrity = 200;
+  airContents = new GasMixture();
+  fullPressure = false;
+  pressureCharging = true;
+  /** The flush handle is pulled */
+  flush = false;
   trunk: DisposalTrunk | null = null;
   flushing = false;
-  /** 0-100. The pump charges it back up after a flush */
-  pressure = 100;
+  flushEveryTicks = 30;
+  flushCount = 0;
+  lastSound = 0;
+  stored: DisposalConstruct | null = null;
+  uiKind = "tgui_page";
+  uiSize: [number, number] = [300, 200];
+  binOverlaysList: Overlay[] = [];
+
   override initialize() {
     super.initialize();
+    this.armor = { melee: 25, bullet: 10, laser: 10, energy: 100, bomb: 0, bio: 100, rad: 100, fire: 90, acid: 30 };
+    this.trunkCheck();
+    this.airContents = new GasMixture();
     this.updateIcon();
   }
-  lateInitialize() {
+  /** Initialize(mapload, make_from): a bin welded down from a segment starts with its pump off */
+  takeConstruct(makeFrom: DisposalConstruct) {
+    this.dir = makeFrom.dir;
+    makeFrom.forceMove(null);
+    this.stored = makeFrom;
+    this.pressureCharging = false;
+  }
+  trunkCheck() {
+    this.trunk = this.getTurf()?.contents.find((c): c is DisposalTrunk => c instanceof DisposalTrunk) ?? null;
     if (!this.trunk) {
-      const t = this.getTurf()?.contents.find((c): c is DisposalTrunk => c instanceof DisposalTrunk);
-      if (t) {
-        this.trunk = t;
-        t.linked = this;
+      this.pressureCharging = false;
+      this.flush = false;
+    } else {
+      if (initial(this.type, "pressureCharging") !== false) this.pressureCharging = true;
+      this.flush = !!initial(this.type, "flush");
+      this.trunk.linked = this;
+    }
+  }
+  override destroy() {
+    this.eject();
+    if (this.trunk) this.trunk.linked = null;
+    super.destroy();
+  }
+  /** LateInitialize(): a little of the room's air to start with */
+  lateInitialize() {
+    const T = this.getTurf();
+    if (T) {
+      const env = new GasMixture();
+      env.copyFrom(returnAir(T));
+      this.airContents.merge(env.remove(SEND_PRESSURE + 1));
+    }
+    this.trunkCheck();
+  }
+  singularityPull(_S: Atom, currentSize: number) {
+    if (currentSize >= 5) this.deconstruct();
+  }
+
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    addFingerprint(this, user);
+    if (!this.pressureCharging && !this.fullPressure && !this.flush) {
+      if (I.isTool("screwdriver")) {
+        this.panelOpen = !this.panelOpen;
+        I.playSound("sound/items/screwdriver.ogg", 50, true);
+        user.toChat(`<span class='notice'>You ${this.panelOpen ? "remove" : "attach"} the screws around the power connection.</span>`);
+        return true;
       }
+      if (I.isTool("welder") && this.panelOpen) return this.sliceFloorweld(user, I);
     }
+    if (user.intent !== Intent.Harm) {
+      if ((I as Item & { abstract?: boolean }).abstract || !user.unequip(I)) return true;
+      this.placeItemInDisposal(I, user);
+      this.updateIcon();
+      return true;
+    }
+    return super.attackBy(I, user, params);
   }
-  canTakeIn(): boolean {
-    return !this.flushing && !(this.stat & BROKEN);
+  private async sliceFloorweld(user: Mob, I: Item) {
+    if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
+    user.toChat(`<span class='notice'>You start slicing the floorweld off ${e(this.name)}...</span>`);
+    if ((await I.useTool(this, user, 20, 100)) && this.panelOpen) {
+      user.toChat(`<span class='notice'>You slice the floorweld off ${e(this.name)}.</span>`);
+      this.deconstruct();
+    }
+    return true;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (!this.canTakeIn() || user.intent === Intent.Harm) return super.attackBy(item, user);
-    if (!user.transferItemTo(item, this)) return true;
-    user.visibleMessage(`${escapeHtml(user.name)} places ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.`, `<span class='notice'>You place ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.</span>`, undefined, user);
+  placeItemInDisposal(I: Item, user: Mob) {
+    I.forceMove(this);
+    user.visibleMessage(`${e(user.name)} places ${e(I.name)} into ${e(this.name)}.`, `<span class='notice'>You place ${e(I.name)} into ${e(this.name)}.</span>`);
+  }
+  /** MouseDrop_T(): put someone (or yourself) in */
+  async mouseDrop(target: Atom, user: Mob) {
+    if (!(target instanceof Living) || !(user instanceof Living)) return false;
+    await this.stuffMobIn(target, user);
+    return true;
+  }
+  async stuffMobIn(target: Living, user: Living) {
+    if (!user.isType("/mob/living/carbon") && !user.ventcrawler) {
+      if (user.isType("/mob/living/silicon/robot")) {
+        const module = (user as Living & { module?: { canDispose?: boolean } }).module;
+        if (!module?.canDispose) return;
+      } else return;
+    }
+    if (!user.loc?.isTurf()) return;
+    if (target.buckledTo || target.buckledMobs.length) return;
+    if (target.mobSize > MOB_SIZE_HUMAN) return void user.toChat(`<span class='warning'>${e(target.name)} doesn't fit inside ${e(this.name)}!</span>`);
+    addFingerprint(this, user);
+    if (user === target) user.visibleMessage(`${e(user.name)} starts climbing into ${e(this.name)}.`, `<span class='notice'>You start climbing into ${e(this.name)}...</span>`);
+    else target.visibleMessage(`<span class='danger'>${e(user.name)} starts putting ${e(target.name)} into ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} starts putting you into ${e(this.name)}!</span>`);
+    if (!(await user.doAfter(20, target))) return;
+    if (!this.loc) return;
+    target.forceMove(this);
+    if (user === target) user.visibleMessage(`${e(user.name)} climbs into ${e(this.name)}.`, `<span class='notice'>You climb into ${e(this.name)}.</span>`);
+    else {
+      target.visibleMessage(`<span class='danger'>${e(user.name)} has placed ${e(target.name)} in ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} has placed you in ${e(this.name)}.</span>`);
+      log(LogCategory.Attack, `${user.ckey} stuffed ${target.ckey ?? "npc"}/${target.name} into ${this.name}`);
+    }
     this.updateIcon();
-    return true;
   }
-  /** Dragging someone (or yourself) into the bin */
-  async mouseDrop(dropped: Atom, user: Mob) {
-    if (!this.canTakeIn()) return false;
-    if (dropped instanceof Item && user.adjacent(this) && user.adjacent(dropped) && !dropped.anchored) {
-      dropped.forceMove(this);
-      return true;
-    }
-    if (!(dropped instanceof Living) || !user.adjacent(this) || !user.adjacent(dropped)) return false;
-    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts ${dropped === user ? "climbing into" : `stuffing ${escapeHtml(dropped.name)} into`} ${escapeHtml(this.name)}.</span>`);
-    if (!(await user.doAfter(dropped === user ? 10 : 20, dropped, { needHands: false }))) return true;
-    dropped.forceMove(this);
-    log(LogCategory.Attack, `${user.ckey} put ${dropped.ckey ?? "npc"}/${dropped.name} into a disposal bin`);
-    return true;
-  }
-  override attackHand(user: Mob) {
-    if (user.loc === this || this.flushing) return true;
-    if (user.intent === Intent.Disarm || !this.contents.length) {
-      if (!this.contents.length) user.toChat("<span class='notice'>It's empty.</span>");
-      this.eject();
-      return true;
-    }
-    if (this.pressure < 100) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is still pressurizing (${Math.floor(this.pressure)}%).</span>`);
-      return true;
-    }
-    this.flush();
-    return true;
-  }
-  eject() {
-    for (const c of [...this.contents]) if (c instanceof Movable && !(c instanceof DisposalHolder)) c.forceMove(this.getTurf());
-    this.updateIcon();
-  }
-  /** Wriggling out */
   relaymove(user: Mob) {
+    this.attemptEscape(user);
+  }
+  containerResist(user: Living) {
+    this.attemptEscape(user);
+  }
+  attemptEscape(user: Mob) {
     if (this.flushing) return;
-    user.forceMove(this.getTurf());
+    this.goOut(user);
+  }
+  goOut(user: Mob) {
+    user.forceMove(this.loc);
     this.updateIcon();
   }
-  flush() {
-    if (this.stat & NOPOWER || this.flushing) return;
+  /** eject(): everything out onto the floor */
+  eject() {
+    const T = this.getTurf();
+    for (const AM of [...this.contents]) {
+      if (!(AM instanceof Movable)) continue;
+      AM.forceMove(T);
+      pipeEject(AM, 0);
+    }
+    this.updateIcon();
+  }
+  /** flush(): a second to build up, then everything goes down the trunk */
+  doFlush() {
+    if (this.flushing) return;
     this.flushing = true;
-    flickState(this, "disposal-flush", 1500);
+    this.flushAnimation();
     this.addTimer(() => {
-      this.playSound("sound/machines/disposalflush.ogg", 50, false);
+      if (this.lastSound < world.time + 1) {
+        this.playSound("sound/machines/disposalflush.ogg", 50, false);
+        this.lastSound = world.time;
+      }
       this.addTimer(() => {
         if (this.destroyed) return;
-        const h = world.spawn<DisposalHolder>("/obj/structure/disposalholder", this);
-        h.fill(this);
+        const H = world.spawn<DisposalHolder>("/obj/structure/disposalholder", this);
+        this.newHolderDestination(H);
+        H.init(this);
+        this.airContents = new GasMixture();
+        H.start(this);
         this.flushing = false;
-        this.pressure = 0;
-        SSdisposalsBins.add(this);
-        this.updateIcon();
-        if (!this.trunk || this.trunk.destroyed) return this.expel(h); // No trunk: it all comes right back out
-        launch(h, this.trunk);
+        this.flush = false;
+        this.afterFlush();
       }, 5);
     }, 10);
   }
-  /** Stuff coming back up the pipe into us (or the no-trunk case) */
-  expel(h: DisposalHolder) {
-    h.active = false;
-    const t = this.getTurf();
+  afterFlush() {}
+  newHolderDestination(H: DisposalHolder) {
+    if (this.contents.some((c) => c.isType("/obj/item/smallDelivery"))) H.tomail = true;
+  }
+  flushAnimation() {
+    this.flick(`${this.iconState}-flush`);
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+  /** expel(): a holder coming back up through us */
+  expel(H: DisposalHolder) {
+    H.active = false;
+    const T = this.getTurf();
     this.playSound("sound/machines/hiss.ogg", 50, false);
-    for (const c of [...h.contents]) if (c instanceof Movable && t) {
-      c.forceMove(t);
-      const tgt = world.turfAt(t.x + Math.floor(Math.random() * 11) - 5, t.y + Math.floor(Math.random() * 11) - 5, t.z);
-      if (tgt) c.throwAt(tgt, 5, 1, null);
+    for (const AM of [...H.contents]) {
+      if (!(AM instanceof Movable) || !T) continue;
+      const target = offsetTarget(T, rand(0, 5) - rand(0, 5), rand(0, 5) - rand(0, 5));
+      AM.forceMove(T);
+      pipeEject(AM, 0);
+      AM.throwAt(target, 5, 1, null);
     }
-    h.qdel();
+    H.ventGas(T);
+    H.qdel();
   }
-  override updateIconState() {
-    this.iconState = this.stat & BROKEN ? "disposal-broken" : "disposal";
-  }
-  override buildOverlays() {
-    if (this.stat & (NOPOWER | BROKEN)) return [];
-    const o = [];
-    if (this.contents.some((c) => !(c instanceof DisposalHolder))) o.push({ icon: this.icon, state: "dispover-full" });
-    o.push({ icon: this.icon, state: this.pressure < 100 ? "dispover-charge" : "dispover-ready" });
-    return o;
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(`<span class='notice'>The pressure gauge reads ${Math.floor(this.pressure)}%.</span>`);
-    return l;
-  }
-}
-/** Bins recharging their pressure */
-const SSdisposalsBins = new Set<DisposalBin>();
-class BinPressure extends Subsystem {
-  name = "Disposal pressure";
-  override wait = 10;
-  fire() {
-    for (const b of SSdisposalsBins) {
-      if (b.destroyed) SSdisposalsBins.delete(b);
-      else if (!(b.stat & NOPOWER)) {
-        b.pressure = Math.min(100, b.pressure + 10); // Ten seconds to full, roughly the original pump
-        if (b.pressure >= 100) {
-          SSdisposalsBins.delete(b);
-          b.updateIcon();
-        }
-      }
+  override deconstruct() {
+    const T = this.getTurf();
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      const stored = this.stored ?? makeConstructFor(this);
+      stored.forceMove(T);
+      transferFingerprints(this, stored);
+      stored.anchored = false;
+      stored.density = true;
+      stored.updateIcon();
+      this.stored = null;
     }
+    for (const AM of [...this.contents]) if (AM instanceof Movable) AM.forceMove(T);
+    this.qdel();
   }
-}
-Master.add(new BinPressure());
-
-/** Cargo's chute: stuff pushed in from the front gets flushed right away */
-export class DeliveryChute extends DisposalBin {
-  override type = "/obj/machinery/disposal/deliveryChute";
-  override updateIconState() {
-    this.iconState = "intake";
-  }
+  override updateIconState() {}
   override buildOverlays() {
-    return [];
+    return this.binOverlaysList;
   }
-  override attackHand() {
+  uiData(_user: Mob): unknown {
+    return { html: "" };
+  }
+  uiAct(_user: Mob, _action: string): boolean {
     return false;
   }
-  override bumpedBy(thing: Movable) {
-    if (thing.anchored || this.flushing || thing instanceof DisposalHolder) return;
-    // Only from the front, like the original (it checks the dir you came from)
-    const from = thing.getTurf();
-    if (from && from !== this.getTurf()) {
-      const fx = Math.sign(from.x - this.x), fy = Math.sign(from.y - this.y);
-      const dirFrom = (fy > 0 ? N : fy < 0 ? S : 0) | (fx > 0 ? E : fx < 0 ? W : 0);
-      if (dirFrom !== this.dir) return;
+}
+
+/** disposal/bin: the pneumatic waste unit */
+export class DisposalUnit extends DisposalBin {
+  override type = "/obj/machinery/disposal/bin";
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (I.isType("/obj/item/storage/bag/trash")) {
+      user.toChat("<span class='warning'>You empty the bag.</span>");
+      for (const O of [...I.contents]) if (O instanceof Item) O.forceMove(this);
+      I.updateIcon();
+      this.updateIcon();
+      return true;
     }
-    thing.forceMove(this);
-    this.pressure = 100;
-    this.flush();
+    return super.attackBy(I, user, params);
+  }
+  /** notcontained_state: not from inside it */
+  uiCanUse(user: Mob) {
+    if (user.loc === this) return false;
+    if (user.isType("/mob/living/silicon")) return true;
+    return user.adjacent(this) && !user.incapacitated();
+  }
+  override attackHand(user: Mob) {
+    if (this.stat & BROKEN || user.loc === this) return true;
+    openUI(user, this);
+    return true;
+  }
+  override uiData(user: Mob) {
+    const per = Math.round(Math.max(0, Math.min(100, (100 * this.airContents.pressure()) / SEND_PRESSURE)));
+    const b = (act: string, label: string, on = false) => `<a href='#' class='${on ? "linkOn" : ""}' data-act='${act}'>${label}</a>`;
+    const row = (l: string, v: string) => `<div class='line'><div class='statusLabel'>${l}:</div><div class='statusValue'>${v}</div></div>`;
+    const state = this.fullPressure ? "Ready" : this.panelOpen ? "Power Disabled" : this.pressureCharging ? "Pressurizing" : "Off";
+    return {
+      html: `<div class='statusDisplay'>${row("State", state)}${row("Pressure", `${per}%`)}${row("Handle", `${b("handle-0", "Disengaged", !this.flush)} ${b("handle-1", "Engaged", this.flush)}`)}${user.isType("/mob/living/silicon/ai") ? "" : row("Eject", b("eject", "Eject Contents"))}${row("Compressor", `${b("pump-0", "Off", !this.pressureCharging)} ${b("pump-1", "On", this.pressureCharging)}`)}<div class='clearBoth'></div></div>`,
+    };
+  }
+  override uiAct(_user: Mob, action: string) {
+    switch (action) {
+      case "handle-0":
+        this.flush = false;
+        break;
+      case "handle-1":
+        if (!this.panelOpen) this.flush = true;
+        break;
+      case "pump-0":
+        if (this.pressureCharging) this.pressureCharging = false;
+        break;
+      case "pump-1":
+        if (!this.pressureCharging) this.pressureCharging = true;
+        break;
+      case "eject":
+        this.eject();
+        break;
+      default:
+        return false;
+    }
+    this.updateIcon();
+    return true;
+  }
+  /** hitby(): thrown items land in it three times out of four */
+  override hitByThrown(AM: Movable, speed: number) {
+    if (AM instanceof Item && canEnterDisposals(AM)) {
+      if (prob(75)) {
+        AM.forceMove(this);
+        this.visibleMessage(`<span class='notice'>${e(AM.name)} lands in ${e(this.name)}.</span>`);
+        this.updateIcon();
+        return;
+      }
+      this.visibleMessage(`<span class='notice'>${e(AM.name)} bounces off of ${e(this.name)}'s rim!</span>`);
+    }
+    return super.hitByThrown(AM, speed);
+  }
+  override afterFlush() {
+    this.fullPressure = false;
+    this.pressureCharging = true;
+    this.updateIcon();
+  }
+  override updateIconState() {
+    const o: Overlay[] = [];
+    const ov = (state: string) => o.push({ icon: this.icon, state });
+    this.binOverlaysList = o;
+    if (this.stat & BROKEN) {
+      this.pressureCharging = false;
+      this.flush = false;
+      return;
+    }
+    if (this.flush) ov("dispover-handle");
+    if (this.stat & NOPOWER || this.panelOpen) return;
+    if (this.contents.length > 0) ov("dispover-full");
+    if (this.pressureCharging) ov("dispover-charge");
+    else if (this.fullPressure) ov("dispover-ready");
+  }
+  /** process(): charge the reservoir from the room, and flush when ready */
+  override process() {
+    if (this.stat & BROKEN) return undefined;
+    this.flushCount++;
+    if (this.flushCount >= this.flushEveryTicks) {
+      if (this.contents.length && this.fullPressure) this.doFlush();
+      this.flushCount = 0;
+    }
+    if (this.flush && this.airContents.pressure() >= SEND_PRESSURE) this.doFlush();
+    if (this.stat & NOPOWER) return undefined;
+    this.usePowerOnce(100);
+    if (!this.pressureCharging) return undefined;
+    this.usePowerOnce(500);
+    const T = this.getTurf();
+    if (!T) return undefined;
+    const env = returnAir(T);
+    const pressureDelta = SEND_PRESSURE * 1.01 - this.airContents.pressure();
+    if (env.temperature > 0) {
+      const transferMoles = (0.1 * pressureDelta * this.airContents.volume) / (env.temperature * R_IDEAL_GAS_EQUATION);
+      this.airContents.merge(env.remove(transferMoles));
+      airUpdate(this, false);
+    }
+    if (this.airContents.pressure() >= SEND_PRESSURE) {
+      this.fullPressure = true;
+      this.pressureCharging = false;
+      this.updateIcon();
+    }
+    return undefined;
   }
 }
 
+/** disposal/deliveryChute: no pump; anything pushed in from the front goes straight down */
+export class DeliveryChute extends DisposalBin {
+  override type = "/obj/machinery/disposal/deliveryChute";
+  override pressureCharging = false;
+  override initialize() {
+    super.initialize();
+    this.trunk = this.getTurf()?.contents.find((c): c is DisposalTrunk => c instanceof DisposalTrunk) ?? null;
+    if (this.trunk) this.trunk.linked = this;
+  }
+  override placeItemInDisposal(I: Item, user: Mob) {
+    if (!canEnterDisposals(I)) return;
+    super.placeItemInDisposal(I, user);
+    this.doFlush();
+  }
+  override bumpedBy(AM: Movable) {
+    if (AM.destroyed || !canEnterDisposals(AM)) return;
+    const from = AM.loc;
+    if (!from) return;
+    const need: Record<number, [number, number]> = { 1: [0, 1], 4: [1, 0], 2: [0, -1], 8: [-1, 0] };
+    const [dx, dy] = need[this.dir] ?? [0, -1];
+    if (dx && from.x !== this.x + dx) return;
+    if (dy && from.y !== this.y + dy) return;
+    if (AM.isType("/mob") && prob(2)) return void (AM as Mob).toChat("<span class='warning'>You hit the edge of the chute.</span>");
+    AM.forceMove(this);
+    this.doFlush();
+  }
+  override newHolderDestination(H: DisposalHolder) {
+    H.destinationTag = 1;
+  }
+}
+
+// The bin also tags its trash for the disposals room (bin.dm overrides newHolderDestination at the end of the file)
+DisposalUnit.prototype.newHolderDestination = function (H: DisposalHolder) {
+  H.destinationTag = 1;
+};
+
+// ---- outlets (outlet.dm) ----
+
+/** /obj/structure/disposaloutlet: throws what arrives out of its front */
 export class DisposalOutlet extends Structure {
   override type = "/obj/structure/disposaloutlet";
+  override density = true;
+  override anchored = true;
+  active = false;
+  target: Turf | null = null;
   trunk: DisposalTrunk | null = null;
-  lastEject = 0;
-  lateInitialize() {
-    const t = this.getTurf()?.contents.find((c): c is DisposalTrunk => c instanceof DisposalTrunk);
-    if (t) {
-      this.trunk = t;
-      t.linked = this;
-    }
+  stored: DisposalConstruct | null = null;
+  startEject = -Infinity;
+  ejectRange = 2;
+  override initialize() {
+    super.initialize();
+    const T = this.getTurf();
+    this.target = T ? rangedTarget(T, this.dir, 10) : null;
+    this.trunk = T?.contents.find((c): c is DisposalTrunk => c instanceof DisposalTrunk) ?? null;
+    if (this.trunk) this.trunk.linked = this;
   }
-  expel(h: DisposalHolder) {
-    h.active = false;
-    flickState(this, "outlet-open", 1500);
-    const loud = Date.now() - this.lastEject > 3000;
-    if (loud) {
-      this.lastEject = Date.now();
-      this.playSound("sound/machines/warning-buzzer.ogg", 50, false);
+  takeConstruct(makeFrom: DisposalConstruct) {
+    this.dir = makeFrom.dir;
+    makeFrom.forceMove(this);
+    this.stored = makeFrom;
+    const T = this.getTurf();
+    this.target = T ? rangedTarget(T, this.dir, 10) : null;
+  }
+  override destroy() {
+    if (this.trunk) {
+      this.trunk.linked = null;
+      this.trunk = null;
     }
-    this.addTimer(() => {
-      if (loud) this.playSound("sound/machines/hiss.ogg", 50, false);
-      const t = this.getTurf();
-      if (!t) return;
-      let target: Turf = t;
-      for (let i = 0; i < 10; i++) target = target.getStep(this.dir) ?? target;
-      for (const c of [...h.contents]) if (c instanceof Movable) {
-        c.forceMove(t);
-        c.throwAt(target, 2, 1, null);
-      }
-      h.qdel();
-    }, 20);
+    this.stored?.qdel();
+    this.stored = null;
+    super.destroy();
+  }
+  expel(H: DisposalHolder) {
+    H.active = false;
+    this.flick("outlet-open");
+    if (this.startEject + 30 < world.time) {
+      this.startEject = world.time;
+      this.playSound("sound/machines/warning-buzzer.ogg", 50, false);
+      this.addTimer(() => this.expelHolder(H, true), 20);
+    } else this.addTimer(() => this.expelHolder(H), 20);
+  }
+  expelHolder(H: DisposalHolder, sound = false) {
+    if (sound) this.playSound("sound/machines/hiss.ogg", 50, false);
+    if (!H || H.destroyed) return;
+    const T = this.getTurf();
+    for (const AM of [...H.contents]) {
+      if (!(AM instanceof Movable)) continue;
+      AM.forceMove(T);
+      pipeEject(AM, this.dir);
+      if (this.target) AM.throwAt(this.target, this.ejectRange, 1, null);
+    }
+    H.ventGas(T);
+    H.qdel();
+  }
+  async welderAct(user: Mob, I: Item) {
+    if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
+    this.playSound("sound/items/welder2.ogg", 100, true);
+    user.toChat(`<span class='notice'>You start slicing the floorweld off ${e(this.name)}...</span>`);
+    if (await I.useTool(this, user, 20)) {
+      user.toChat(`<span class='notice'>You slice the floorweld off ${e(this.name)}.</span>`);
+      const stored = this.stored ?? makeConstructFor(this);
+      stored.forceMove(this.getTurf());
+      transferFingerprints(this, stored);
+      this.stored = null;
+      this.qdel();
+    }
+    return true;
   }
 }
 
-// ---- mail ----
-/** Wraps small things into parcels and closets/crates into big packages */
+// ---- the loose segment (construction.dm) ----
+
+/** A segment matching an existing pipe, bin or outlet (made when a mapped one is taken apart) */
+function makeConstructFor(A: Atom & { flipType?: string | null }): DisposalConstruct {
+  const C = world.spawn<DisposalConstruct>("/obj/structure/disposalconstruct", null, { pipeType: A.type, dir: A.dir });
+  C.pipeType = A.type;
+  C.dir = A.dir;
+  C.anchored = true;
+  C.updateIcon();
+  return C;
+}
+
+/** /obj/structure/disposalconstruct: the pipe you drag around; wrench it to the plating, then weld it in */
+export class DisposalConstruct extends Obj {
+  override type = "/obj/structure/disposalconstruct";
+  override anchored = false;
+  override density = false;
+  override pressureResistance = 5 * ONE_ATMOSPHERE;
+  level = 2;
+  override maxIntegrity = 200;
+  pipeType = "/obj/structure/disposalpipe/segment";
+  pipename = "";
+  flipped = false;
+
+  override initialize() {
+    super.initialize();
+    this.pipename = String(initial(this.pipeType, "name") ?? "pipe");
+    if (this.flipped) this.rotateFlip();
+    this.updateIcon();
+  }
+  /** Move(): a moved segment keeps its direction */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    const keep = this.dir;
+    super.afterMove(oldLoc, dir);
+    this.dir = keep;
+  }
+  override updateIconState() {
+    this.iconState = String(initial(this.pipeType, "iconState") ?? "pipe");
+    if (this.isPipe()) {
+      this.iconState = `con${this.iconState}`;
+      if (this.anchored) {
+        this.level = Number(initial(this.pipeType, "level") ?? 1);
+        this.layer = Number(initial(this.pipeType, "layer") ?? 2.3);
+      } else {
+        this.level = Number(initial(this.type, "level") ?? 2);
+        this.layer = Number(initial(this.type, "layer") ?? 3);
+      }
+    } else if (this.pipeType.startsWith("/obj/machinery/disposal/bin")) this.iconState = this.anchored ? "disposal" : "condisposal";
+  }
+  hide(intact: boolean) {
+    this.invisibility = intact && this.level === 1 ? INVISIBILITY_MAXIMUM : 0;
+    this.updateIcon();
+  }
+  getDisposalDir() {
+    if (!this.isPipe()) return 0;
+    const initDirs = Number(initial(this.pipeType, "initializeDirs") ?? 0);
+    if (DIAGONALS.includes(this.dir)) return this.dir;
+    let dpdir = 0;
+    if (initDirs !== DISP_DIR_NONE) {
+      dpdir = this.dir;
+      if (initDirs & DISP_DIR_LEFT) dpdir |= turnDir(this.dir, -90);
+      if (initDirs & DISP_DIR_RIGHT) dpdir |= turnDir(this.dir, 90);
+      if (initDirs & DISP_DIR_FLIP) dpdir |= turnDir(this.dir, 180);
+    }
+    return dpdir;
+  }
+  // simple_rotation: alt-click and the verbs rotate it, the flip verb flips it, all only while unfastened
+  canBeRotated(user: Mob) {
+    if (this.anchored) {
+      user.toChat("<span class='warning'>You must unfasten the pipe before rotating it!</span>");
+      return false;
+    }
+    return true;
+  }
+  altClick(user: Mob) {
+    if (!user.adjacent(this) || user.incapacitated() || !this.canBeRotated(user)) return false;
+    this.dir = turnDir(this.dir, 90);
+    this.afterRot(false);
+    return true;
+  }
+  flipVerb(user: Mob) {
+    if (!this.canBeRotated(user)) return;
+    this.rotateFlip();
+  }
+  rotateFlip() {
+    this.dir = turnDir(this.dir, 180);
+    this.afterRot(true);
+  }
+  afterRot(flip: boolean) {
+    if (flip) {
+      const flipType = initial(this.pipeType, "flipType") as unknown;
+      const path = flipType && typeof flipType === "object" ? String((flipType as { $type?: string }).$type ?? "") : flipType ? String(flipType) : "";
+      if (path) {
+        if (DIAGONALS.includes(this.dir)) this.dir = turnDir(this.dir, -45);
+        this.pipeType = path;
+      }
+    }
+    this.updateIcon();
+  }
+  /** wrench: (un)fasten to the plating, if nothing in the way */
+  wrenchAct(user: Mob, I: Item) {
+    if (this.anchored) {
+      this.anchored = false;
+      this.density = false;
+      user.toChat(`<span class='notice'>You detach the ${e(this.pipename)} from the underfloor.</span>`);
+    } else {
+      const ispipe = this.isPipe();
+      const T = this.getTurf() as (Turf & { intact?: boolean }) | null;
+      if (!T) return true;
+      if (T.intact && T.isType("/turf/open/floor")) return void user.toChat(`<span class='warning'>You can only attach the ${e(this.pipename)} if the floor plating is removed!</span>`), true;
+      if (!ispipe && T.isType("/turf/closed/wall")) return void user.toChat(`<span class='warning'>You can't build ${e(this.pipename)}s on walls, only disposal pipes!</span>`), true;
+      if (ispipe) {
+        const dpdir = this.getDisposalDir();
+        for (const CP of T.contents) {
+          if (!(CP instanceof DisposalPipe)) continue;
+          const pdir = CP instanceof BrokenDisposalPipe ? CP.dir : CP.dpdir;
+          if (pdir & dpdir) return void user.toChat("<span class='warning'>There is already a disposal pipe at that location!</span>"), true;
+        }
+      } else if (!T.contents.some((CP) => CP instanceof DisposalTrunk)) return void user.toChat(`<span class='warning'>The ${e(this.pipename)} requires a trunk underneath it in order to work!</span>`), true;
+      this.anchored = true;
+      this.density = !!initial(this.pipeType, "density");
+      user.toChat(`<span class='notice'>You attach the ${e(this.pipename)} to the underfloor.</span>`);
+    }
+    I.playSound("sound/items/ratchet.ogg", 100, true);
+    this.updateIcon();
+    return true;
+  }
+  /** welder: weld a fastened segment into the real thing */
+  async welderAct(user: Mob, I: Item) {
+    if (!this.anchored) return void user.toChat("<span class='warning'>You need to attach it to the plating first!</span>"), true;
+    if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
+    user.toChat(`<span class='notice'>You start welding the ${e(this.pipename)} in place...</span>`);
+    if (await I.useTool(this, user, 8, 50)) {
+      user.toChat(`<span class='notice'>The ${e(this.pipename)} has been welded in place.</span>`);
+      const O = world.spawn<Atom & { takeConstruct?(c: DisposalConstruct): void }>(this.pipeType, this.getTurf(), { dir: this.dir });
+      O.takeConstruct?.(this);
+      transferFingerprints(this, O);
+      for (const c of O.getTurf()?.contents ?? []) if (c instanceof DisposalTrunk) c.getlinked();
+    }
+    return true;
+  }
+  isPipe() {
+    return this.pipeType.startsWith("/obj/structure/disposalpipe");
+  }
+  /** can_place(): one bin, chute or outlet per tile */
+  canPlace() {
+    if (this.isPipe()) return true;
+    for (const DC of this.getTurf()?.contents ?? []) {
+      if (DC === this || !(DC instanceof DisposalConstruct)) continue;
+      if (!DC.isPipe()) return false;
+    }
+    return true;
+  }
+}
+
+// turf/levelupdate(): taking up the floor tile shows the pipes
+world.events.on("turfChanged", (fresh: Turf) => {
+  for (const c of fresh.contents) if (c instanceof DisposalPipe) c.update();
+});
+
+// ---- mail (sortingmachinery.dm, stacks/wrap.dm) ----
+
+/** weightclass2text() */
+const weightClassText = (w: number) => ["", "tiny", "small", "normal-sized", "bulky", "huge", "gigantic"][Math.max(0, Math.min(6, w))] ?? "";
+
+/** /obj/item/stack/packageWrap: one sheet wraps an item into a parcel, three wrap a closet or crate */
 export class PackageWrap extends Stack {
   override type = "/obj/item/stack/packageWrap";
+  override use(n: number) {
+    const T = this.getTurf();
+    const r = super.use(n);
+    if (this.destroyed && T) world.spawn("/obj/item/c_tube", T);
+    return r;
+  }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity || !(target instanceof Movable) || target.anchored) return;
+    if (!proximity || !target.isType("/obj") || (target as Obj).anchored) return;
     if (target instanceof Item) {
-      if (target === this || target.isType("/obj/item/smallDelivery") || (target.isType("/obj/item/storage") && !target.isType("/obj/item/storage/box"))) return;
+      if (!canBePackageWrapped(target)) return;
       if (user.isHolding(target)) {
         if (!user.dropItem(target)) return;
       } else if (!target.loc?.isTurf()) return;
-      if (!this.use(1)) return;
-      const p = world.spawn<SmallDelivery>("/obj/item/smallDelivery", target.getTurf());
-      const size = Math.max(1, Math.min(5, Math.round(target.wClass)));
-      p.name = `${["tiny", "tiny", "small", "normal-sized", "bulky", "huge"][size]} parcel`;
-      p.wClass = size;
-      p.iconState = `deliverypackage${size}`;
-      target.forceMove(p);
-      user.putInHands(p);
-      return;
-    }
-    if (target instanceof Closet) {
+      if (this.use(1)) {
+        const P = world.spawn<SmallDelivery>("/obj/item/smallDelivery", target.loc?.getTurf?.() ?? target.getTurf());
+        if (user.adjacent(target)) {
+          addFingerprint(P, user);
+          addFingerprint(target, user);
+          user.putInHands(P);
+        }
+        target.forceMove(P);
+        let size = Math.round(target.wClass);
+        P.name = `${weightClassText(size)} parcel`;
+        P.wClass = size;
+        size = Math.min(size, 5);
+        P.iconState = `deliverypackage${size}`;
+      }
+    } else if (target instanceof Closet) {
       if (target.opened) return;
       const icon = (target as Closet & { deliveryIcon?: string | null }).deliveryIcon;
-      if (icon === null || icon === "") return void user.toChat("<span class='warning'>You can't wrap this!</span>");
+      if (!icon) return void user.toChat("<span class='warning'>You can't wrap this!</span>");
       if (!this.use(3)) return void user.toChat("<span class='warning'>You need more paper!</span>");
-      const p = world.spawn<BigDelivery>("/obj/structure/bigDelivery", target.getTurf());
-      if (icon) p.iconState = icon;
-      target.forceMove(p);
-      log(LogCategory.Game, `${user.ckey} wrapped ${target.name}`);
-    }
+      const P = world.spawn<BigDelivery>("/obj/structure/bigDelivery", target.getTurf());
+      P.iconState = icon;
+      target.forceMove(P);
+      addFingerprint(P, user);
+      addFingerprint(target, user);
+    } else return void user.toChat("<span class='warning'>The object you are trying to wrap is unsuitable for the sorting machinery!</span>");
+    user.visibleMessage(`<span class='notice'>${e(user.name)} wraps ${e(target.name)}.</span>`);
+    log(LogCategory.Attack, `${user.ckey} has used ${this.name} on ${target.name}`);
   }
 }
-
-abstract class Delivery {
-  static tag(pkg: Movable & { sortTag: number; name: string }, item: Item, user: Mob): boolean {
-    if (item instanceof DestTagger) {
-      if (pkg.sortTag !== item.currTag) {
-        pkg.sortTag = item.currTag;
-        user.toChat(`<span class='notice'>*${TAGGER_LOCATIONS[item.currTag - 1] ?? "untagged"}*</span>`);
-        pkg.playSound("sound/machines/twobeep_high.ogg", 100, true);
-      }
-      return true;
-    }
-    if (item.isType("/obj/item/pen")) {
-      user.client?.openWindow({ id: `label${pkg.id}`, kind: "textinput", title: "Label", width: 300, height: 170, data: { ui: "delivery", action: "label", arg: "text", extra: { p: pkg.id }, prompt: "What would you like to label the package?", maxLength: 42 } });
-      return true;
-    }
-    return false;
-  }
-  static unwrap(pkg: Movable) {
-    const t = pkg.getTurf();
-    for (const c of [...pkg.contents]) if (c instanceof Movable) c.forceMove(t);
-    pkg.playSound("sound/items/poster_ripped.ogg", 50, true);
-    pkg.qdel();
-  }
-}
-registerUI("delivery", (p, _a, params) => {
-  const pkg = world.get(Number(params.p));
-  const txt = String(params.text ?? "").replace(/[<>]/g, "").trim().slice(0, 42);
-  if ((pkg instanceof SmallDelivery || pkg instanceof BigDelivery) && p.mob?.adjacent(pkg) && txt) pkg.name = `${pkg.isType("/obj/item") ? "parcel" : "large parcel"} (${txt})`;
-});
-
-export class SmallDelivery extends Item {
-  override type = "/obj/item/smallDelivery";
-  sortTag = 0;
-  override attackSelf(user: Mob) {
-    const inside = this.contents.find((c): c is Item => c instanceof Item);
-    user.toChat(`<span class='notice'>You tear open the parcel.</span>`);
-    user.dropItem(this);
-    Delivery.unwrap(this);
-    if (inside) user.putInHands(inside);
-  }
-  override attackBy(item: Item, user: Mob) {
-    return Delivery.tag(this, item, user) || super.attackBy(item, user);
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.sortTag) l.push(`There's a sticker on it that says "${TAGGER_LOCATIONS[this.sortTag - 1]}".`);
-    return l;
-  }
+/** can_be_package_wrapped(): not storage (boxes are fine), not parcels */
+function canBePackageWrapped(I: Item) {
+  if (I.isType("/obj/item/smallDelivery")) return false;
+  if (I.isType("/obj/item/storage") && !I.isType("/obj/item/storage/box")) return false;
+  return true;
 }
 
-export class BigDelivery extends Structure {
-  override type = "/obj/structure/bigDelivery";
-  sortTag = 0;
-  override attackHand(user: Mob) {
-    user.toChat(`<span class='notice'>You tear open the parcel.</span>`);
-    Delivery.unwrap(this);
+/** The pen and tagger handling both parcels share */
+async function labelOrTag(pkg: Movable & { sortTag: number; giftwrapped: boolean | number }, W: Item, user: Mob, bigWrapCost: number): Promise<boolean> {
+  if (W instanceof DestTagger) {
+    if (pkg.sortTag !== W.currTag) {
+      user.toChat(`<span class='notice'>*${(TAGGER_LOCATIONS[W.currTag - 1] ?? "").toUpperCase()}*</span>`);
+      pkg.sortTag = W.currTag;
+      pkg.playSound("sound/machines/twobeep_high.ogg", 100, true);
+    }
     return true;
   }
-  override attackBy(item: Item, user: Mob) {
-    return Delivery.tag(this, item, user) || super.attackBy(item, user);
+  if (W.isType("/obj/item/pen")) {
+    if ((user as Mob & { isLiterate?(): boolean }).isLiterate?.() === false) return void user.toChat(`<span class='notice'>You scribble illegibly on the side of ${e(pkg.name)}!</span>`), true;
+    const raw = await prompts.text(user, "Set label", "Label text?", 42);
+    if (!user.adjacent(pkg) || user.incapacitated()) return true;
+    const str = (raw ?? "").replace(/[<>]/g, "").trim().slice(0, 42);
+    if (!str) return void user.toChat("<span class='warning'>Invalid text!</span>"), true;
+    user.visibleMessage(`${e(user.name)} labels ${e(pkg.name)} as ${e(str)}.`);
+    pkg.name = `${pkg.name} (${str})`;
+    return true;
   }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.sortTag) l.push(`There's a sticker on it that says "${TAGGER_LOCATIONS[this.sortTag - 1]}".`);
-    return l;
+  if (W.isType("/obj/item/stack/wrapping_paper") && !pkg.giftwrapped) {
+    if ((W as Stack).use(bigWrapCost)) {
+      user.visibleMessage(`${e(user.name)} wraps the package in festive paper!`);
+      pkg.giftwrapped = true;
+      pkg.iconState = `gift${pkg.iconState}`;
+    } else user.toChat("<span class='warning'>You need more paper!</span>");
+    return true;
+  }
+  return false;
+}
+
+/** /obj/item/smallDelivery: a wrapped item; open it in hand */
+export class SmallDelivery extends Item {
+  override type = "/obj/item/smallDelivery";
+  giftwrapped: boolean | number = 0;
+  sortTag = 0;
+  override exAct(severity: number) {
+    for (const AM of this.contents) AM.exAct(severity);
+    super.exAct(severity);
+  }
+  override attackSelf(user: Mob) {
+    user.unequip(this, true);
+    for (const AM of [...this.contents]) if (AM instanceof Item) user.putInHands(AM);
+    else (AM as Movable).forceMove(user.getTurf());
+    this.playSound("sound/items/poster_ripped.ogg", 50, true);
+    this.qdel();
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    void labelOrTag(this, W, user, 1);
+    if (W instanceof DestTagger || W.isType("/obj/item/pen") || W.isType("/obj/item/stack/wrapping_paper")) return true;
+    return super.attackBy(W, user, params);
   }
 }
 
-export class DestTagger extends Item {
-  override type = "/obj/item/destTagger";
-  currTag = 0;
-  override attackSelf(user: Mob) {
-    user.client?.openWindow({ id: `picker:tagger${this.id}`, kind: "picker", title: "TagMaster 2.2", width: 280, height: 460, data: { ui: "desttagger", action: "set", arg: "tag", extra: { t: this.id }, options: TAGGER_LOCATIONS.map((n, i) => ({ id: String(i + 1), name: `${n}${this.currTag === i + 1 ? " (current)" : ""}` })) } });
+/** /obj/structure/bigDelivery: a wrapped closet or crate; tear it open by hand */
+export class BigDelivery extends Structure {
+  override type = "/obj/structure/bigDelivery";
+  override density = true;
+  giftwrapped = false;
+  sortTag = 0;
+  override attackHand(user: Mob) {
+    void user;
+    this.playSound("sound/items/poster_ripped.ogg", 50, true);
+    this.qdel();
+    return true;
+  }
+  override destroy() {
+    const T = this.getTurf();
+    for (const AM of [...this.contents]) if (AM instanceof Movable) AM.forceMove(T);
+    super.destroy();
+  }
+  override exAct(severity: number) {
+    for (const AM of this.contents) AM.exAct(severity);
+    super.exAct(severity);
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    void labelOrTag(this, W, user, 3);
+    if (W instanceof DestTagger || W.isType("/obj/item/pen") || W.isType("/obj/item/stack/wrapping_paper")) return true;
+    return super.attackBy(W, user, params);
+  }
+  /** relay_container_resist(): someone in the wrapped closet pushes their way out */
+  async relayContainerResist(user: Living, O: Atom) {
+    if (this.loc instanceof Movable) return void (this.loc as Movable & { relayContainerResist?(u: Living, o: Atom): void }).relayContainerResist?.(user, O);
+    user.toChat(`<span class='notice'>You lean on the back of ${e(O.name)} and start pushing to rip the wrapping around it.</span>`);
+    if (await user.doAfter(50, O, { ignoreMove: true })) {
+      if (user.stat !== 0 || user.loc !== O || O.loc !== this) return;
+      user.toChat(`<span class='notice'>You successfully removed ${e(O.name)}'s wrapping !</span>`);
+      (O as Movable).forceMove(this.loc);
+      this.playSound("sound/items/poster_ripped.ogg", 50, true);
+      this.qdel();
+    } else if (user.loc === this) user.toChat(`<span class='warning'>You fail to remove ${e(O.name)}'s wrapping!</span>`);
   }
 }
-registerUI("desttagger", (p, _a, params) => {
-  const t = world.get(Number(params.t));
-  const n = Number(params.tag);
-  if (t instanceof DestTagger && p.mob && t.loc === p.mob && n >= 1 && n <= TAGGER_LOCATIONS.length) {
-    t.currTag = n;
-    p.mob.toChat(`<span class='notice'>Destination set to ${TAGGER_LOCATIONS[n - 1]}.</span>`);
+
+/** /obj/item/destTagger: picks the destination a parcel is tagged for */
+export class DestTagger extends Item implements UIHost {
+  override type = "/obj/item/destTagger";
+  currTag = 0;
+  lockedDestination = false;
+  uiKind = "browse";
+  uiSize: [number, number] = [450, 350];
+  override attackSelf(user: Mob) {
+    if (!this.lockedDestination) openUI(user, this);
   }
-});
+  uiCanUse(user: Mob) {
+    return this.loc === user || user.adjacent(this);
+  }
+  uiData() {
+    let dat = "<tt><center><h1><b>TagMaster 2.2</b></h1></center><table style='width:100%; padding:4px;'><tr>";
+    TAGGER_LOCATIONS.forEach((loc, i) => {
+      dat += `<td><a href='#' data-act='nextTag' data-p='${e(JSON.stringify({ tag: i + 1 }))}'>${e(loc)}</a></td>`;
+      if ((i + 1) % 4 === 0) dat += "</tr><tr>";
+    });
+    dat += `</tr></table><br>Current Selection: ${this.currTag ? e(TAGGER_LOCATIONS[this.currTag - 1]) : "None"}</tt>`;
+    return { html: dat };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    addFingerprint(this, user);
+    if (action !== "nextTag") return false;
+    const n = Number(params.tag);
+    if (!n || n > TAGGER_LOCATIONS.length) return false;
+    this.currTag = n;
+    return true;
+  }
+}
+
+// The old label window (kept so open windows from before still resolve)
+registerUI("delivery", () => {});
 
 registerType("/obj/structure/disposalholder", DisposalHolder);
 registerType("/obj/structure/disposalpipe", DisposalPipe);
 registerType("/obj/structure/disposalpipe/junction", DisposalJunction);
-registerType("/obj/structure/disposalpipe/sorting", DisposalSorter);
 registerType("/obj/structure/disposalpipe/trunk", DisposalTrunk);
+registerType("/obj/structure/disposalpipe/broken", BrokenDisposalPipe);
+registerType("/obj/structure/disposalpipe/sorting", DisposalSorter);
+registerType("/obj/structure/disposalpipe/sorting/mail", MailSorter);
+registerType("/obj/structure/disposalpipe/sorting/wrap", WrapSorter);
 registerType("/obj/machinery/disposal", DisposalBin);
+registerType("/obj/machinery/disposal/bin", DisposalUnit);
 registerType("/obj/machinery/disposal/deliveryChute", DeliveryChute);
 registerType("/obj/structure/disposaloutlet", DisposalOutlet);
+registerType("/obj/structure/disposalconstruct", DisposalConstruct);
 registerType("/obj/item/stack/packageWrap", PackageWrap);
 registerType("/obj/item/smallDelivery", SmallDelivery);
 registerType("/obj/structure/bigDelivery", BigDelivery);
