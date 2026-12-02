@@ -376,13 +376,22 @@ export function partOptions(feature: string): { name: string; state: string }[] 
   return [{ name: "None", state: "" }, ...list];
 }
 export const lizardOptions = partOptions;
-/** handle_mutant_bodyparts() */
+/** Every mutant bodypart definition, for the ones an organ adds to a body (a cat tail on a human) */
+function partDef(feature: string): MutantPart | undefined {
+  for (const parts of Object.values(MUTANT_PARTS)) if (parts[feature]) return parts[feature];
+  return undefined;
+}
+
+/** handle_mutant_bodyparts(): the species' mutant bodyparts, as organs have changed them on this body */
 export function mutantParts(h: Human): Overlay[] {
   const out: Overlay[] = [];
-  const parts = MUTANT_PARTS[h.species.id];
-  if (!parts) return out;
+  const parts = MUTANT_PARTS[h.species.id] ?? {};
+  const features = h.mutantBodyparts ?? new Set(Object.keys(parts));
+  if (!features.size) return out;
   const wagging = !!(h as Human & { wagging?: boolean }).wagging;
-  for (const [feature, def] of Object.entries(parts)) {
+  for (const feature of features) {
+    const def = parts[feature] ?? partDef(feature);
+    if (!def) continue;
     const name = h.features[feature] ?? DEFAULT_FEATURES[feature];
     if (!name || name === "None") continue;
     // the head-mounted ones go with the head

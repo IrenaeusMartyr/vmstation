@@ -14,7 +14,7 @@ import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
-import { getSpecies, DEFAULT_FEATURES, type Species } from "./species";
+import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
 import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
@@ -369,6 +369,8 @@ export class Human extends Carbon {
   /** player-picked body colour for mutant-coloured species; null = the species default */
   mutantColor: string | null = null;
   features: Record<string, string> = { ...DEFAULT_FEATURES };
+  /** dna.species.mutant_bodyparts on this body, once an organ has changed it (null: the species' own) */
+  mutantBodyparts: Set<string> | null = null;
   /** hunger. 400 = fed, 0 = starving */
   nutrition = 400;
   /** blood in cl. 560 is normal */
@@ -430,6 +432,8 @@ export class Human extends Carbon {
     for (const t of this.species.traits) if (!getSpecies(id).traits.includes(t)) this.traits.delete(t);
     this.speciesId = id;
     this.species = getSpecies(id);
+    // A new species brings its own mutant bodyparts; its organs add theirs again
+    this.mutantBodyparts = null;
     for (const t of this.species.traits) this.traits.add(t);
     this.species.onGain?.(this);
     for (const l of this.species.languages) this.grantLanguage(l);
@@ -781,6 +785,8 @@ export class Human extends Carbon {
     // Lipstick (original lip_style/lip_color)
     if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined, py: facePy });
     for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
+    // Mutant bodyparts an organ gave a species without its own (a cat tail on a human)
+    if (this.mutantBodyparts && !sp.extraOverlays) for (const extra of mutantParts(this)) o.push(extra);
     // Things that hang about a body without being worn (the cult's halos)
     world.events.emit("humanOverlays", this, o);
 
