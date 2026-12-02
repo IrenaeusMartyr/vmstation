@@ -37,7 +37,8 @@ export function healthScan(user: Mob, m: Living, advanced = false) {
   lines.push(`Body temperature: ${(m.bodytemperature - 273.15).toFixed(1)} &deg;C`);
   world.events.emit("healthScan", m, lines);
   if (m.stat === Stat.Dead) lines.push(`<span class='danger'>Time of death: ${new Date(m.timeOfDeath).toLocaleTimeString()}</span>`);
-  if (m instanceof Human) {
+  if (m instanceof Human && !m.noBlood()) {
+    if (m.bleedRate) lines.push("<span class='danger'>Subject is bleeding!</span>");
     const blood = Math.round((m.bloodVolume / 560) * 100);
     lines.push(`Blood level: ${blood < 80 ? `<span class='danger'>${blood}%</span>` : `${blood}%`}, ${Math.round(m.bloodVolume)} cl, type: ${escapeHtml(m.bloodType)}`);
     if (m.quirks.length) lines.push(`<span class='notice'>Medical record notes: ${escapeHtml(m.quirks.join(", "))}</span>`);

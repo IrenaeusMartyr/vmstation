@@ -277,6 +277,11 @@ export class Living extends Mob {
     return true;
   }
 
+  /** can_inject(): needles and medical packs get through. Humans check for thick clothing, silicons never */
+  canInject(_user: Mob | null, _errorMsg = false, _zone?: string, _penetrateThick = false): boolean {
+    return true;
+  }
+
   // ---- status effects ----
   /** stun_absorption: named wards (Vanguard and friends) that eat stuns while active and keep count of what they ate */
   stunAbsorption = new Map<string, { endTime: number; priority: number; absorbed: number; message: string; selfMessage: string; examine: string }>();

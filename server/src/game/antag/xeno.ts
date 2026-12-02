@@ -331,6 +331,8 @@ function hug(h: Human) {
   setTimeout(() => {
     if (h.destroyed || h.slots.wear_mask !== hugger) return; // Someone pulled it off in time
     xenoState.embryos.set(h, Date.now());
+    // The embryo is an organ in the chest: organ manipulation can take it out
+    world.spawn("/obj/item/organ/body_egg/alien_embryo", h);
     h.unequip(hugger, true);
     hugger.qdel();
     world.spawn("/obj/item/clothing/mask/facehugger/dead", h.getTurf());
@@ -363,6 +365,7 @@ class XenoSubsystem extends Subsystem {
       if (age > GESTATION * 0.5 && prob(10)) h.toChat(pick(["<span class='danger'>Your chest hurts.</span>", "<span class='danger'>You feel something moving inside you!</span>", "<span class='danger'>Your stomach cramps.</span>"]));
       if (age >= GESTATION) {
         xenoState.embryos.delete(h);
+        for (const c of [...h.contents]) if (c.isType("/obj/item/organ/body_egg/alien_embryo")) c.qdel();
         const t = h.getTurf();
         h.visibleMessage(`<span class='userdanger'>${escapeHtml(h.name)}'s chest bursts open in a spray of gore!</span>`);
         h.adjustBruteLoss(200);
@@ -375,12 +378,9 @@ class XenoSubsystem extends Subsystem {
 }
 export const SSxeno = Master.add(new XenoSubsystem());
 
-// Surgery: implant removal also gets the embryo out (the original had its own surgery for it)
-world.events.on("surgeryImplantRemoval", (h: Human, result: { found: boolean }) => {
-  if (xenoState.embryos.delete(h)) {
-    result.found = true;
-    world.spawn("/obj/item/organ/body_egg/alien_embryo", h.getTurf());
-  }
+// Taking the embryo organ out (organ manipulation) ends the pregnancy
+world.events.on("organRemoved", (h: Human, o: Atom) => {
+  if (o.isType("/obj/item/organ/body_egg/alien_embryo")) xenoState.embryos.delete(h);
 });
 
 world.events.on("roundStart", () => xenoState.embryos.clear());

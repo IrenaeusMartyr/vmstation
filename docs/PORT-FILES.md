@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1123 ported, 1288 typetree only, 517 not ported, 2928 files.
+Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 
 ## code
 
@@ -1887,7 +1887,7 @@ Totals: 1123 ported, 1288 typetree only, 517 not ported, 2928 files.
 |---|---|---|---|
 | abduction_gear.dm | ported | 28 | [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts) |
 | abduction_outfits.dm | typetree only | 3 | - |
-| abduction_surgery.dm | typetree only | 3 | - |
+| abduction_surgery.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | gland.dm | typetree only | 1 | - |
 
 ## code/modules/antagonists/abductor/equipment/glands
@@ -3328,7 +3328,7 @@ Totals: 1123 ported, 1288 typetree only, 517 not ported, 2928 files.
 | login.dm | not ported | 0 | - |
 | logout.dm | not ported | 0 | - |
 | mob.dm | not ported | 0 | - |
-| mob_defines.dm | typetree only | 1 | - |
+| mob_defines.dm | ported | 1 | [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
 | mob_helpers.dm | not ported | 0 | - |
 | mob_movement.dm | not ported | 0 | - |
 | mob_movespeed.dm | not ported | 0 | - |
@@ -3503,7 +3503,7 @@ Totals: 1123 ported, 1288 typetree only, 517 not ported, 2928 files.
 | life.dm | ported | 0 | [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts), [src/game/mood_sources.ts](../server/src/game/mood_sources.ts), [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | physiology.dm | typetree only | 1 | - |
 | say.dm | not ported | 0 | - |
-| species.dm | ported | 1 | [src/game/atmos/breathing.ts](../server/src/game/atmos/breathing.ts) |
+| species.dm | ported | 1 | [src/game/atmos/breathing.ts](../server/src/game/atmos/breathing.ts), [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
 | status_procs.dm | not ported | 0 | - |
 | update_icons.dm | not ported | 0 | - |
 
@@ -4654,18 +4654,18 @@ Totals: 1123 ported, 1288 typetree only, 517 not ported, 2928 files.
 | healing.dm | typetree only | 22 | - |
 | helpers.dm | not ported | 0 | - |
 | implant_removal.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| limb_augmentation.dm | typetree only | 3 | - |
+| limb_augmentation.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | lipoplasty.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | lobectomy.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| mechanic_steps.dm | typetree only | 6 | - |
+| mechanic_steps.dm | ported | 6 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | organ_manipulation.dm | ported | 6 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | organic_steps.dm | ported | 7 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | plastic_surgery.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| prosthetic_replacement.dm | typetree only | 2 | - |
+| prosthetic_replacement.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | remove_embedded_object.dm | ported | 2 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | surgery.dm | ported | 4 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | surgery_step.dm | ported | 1 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
-| tools.dm | ported | 21 | [src/game/items/mode_tools.ts](../server/src/game/items/mode_tools.ts) |
+| tools.dm | ported | 21 | [src/game/items/mode_tools.ts](../server/src/game/items/mode_tools.ts), [src/game/machinery/medtech.ts](../server/src/game/machinery/medtech.ts) |
 
 ## code/modules/surgery/advanced
 
@@ -4714,7 +4714,7 @@ Totals: 1123 ported, 1288 typetree only, 517 not ported, 2928 files.
 | ears.dm | typetree only | 5 | - |
 | eyes.dm | ported | 15 | [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | heart.dm | ported | 7 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
-| helpers.dm | not ported | 0 | - |
+| helpers.dm | ported | 0 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | liver.dm | ported | 6 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | lungs.dm | typetree only | 5 | - |
 | organ_internal.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |

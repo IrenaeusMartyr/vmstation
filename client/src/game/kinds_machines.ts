@@ -759,16 +759,34 @@ registerWindow("prisoner", (c) => {
 
 // operating computer + mech bay console
 registerWindow("operating", (c) => {
-  const p = c.data.patient;
-  if (!p) return void c.body.append(h("div", { class: "dim" }, "No patient detected on the operating table."));
-  c.body.append(h("div", { class: "section" },
-    h("div", null, h("b", null, p.name), ` - ${p.stat}`),
-    h("div", null, `Health: ${p.health}%`), bar(p.health, p.health < 0 ? "#d33" : ""),
-    h("div", null, `Brute: ${p.brute} | Burn: ${p.burn} | Toxin: ${p.tox} | Oxygen: ${p.oxy}`),
-    h("div", null, `Blood: ${p.blood}% (${p.bloodType})`)));
-  const s = h("div", { class: "section" }, h("h3", null, "Procedures"));
-  if (!c.data.procedures.length) s.append(h("div", { class: "dim" }, "No active procedures."));
-  for (const o of c.data.procedures) s.append(h("div", null, `${o.name} (${o.zone}): step ${o.stepNum}/${o.steps} - next: ${o.step}`));
+  const d = c.data;
+  if (!d.table) return void c.body.append(h("div", { class: "bad" }, "No table detected"));
+  c.body.append(h("div", { class: "row" },
+    h("button", { class: d.menu === 1 ? "selected" : "", onclick: () => c.act("change_menu", { menu: 1 }) }, "Patient State"),
+    h("button", { class: d.menu === 2 ? "selected" : "", onclick: () => c.act("change_menu", { menu: 2 }) }, "Surgery Procedures")));
+  if (d.menu === 2) {
+    const s = h("div", { class: "section" }, h("h3", null, "Advanced Surgery Procedures"), h("button", { onclick: () => c.act("sync") }, "Sync Research Database"));
+    for (const x of d.surgeries ?? []) s.append(h("div", { class: "section" }, h("b", null, x.name), h("div", { class: "dim" }, x.desc)));
+    return void c.body.append(s);
+  }
+  const p = d.patient;
+  const ps = h("div", { class: "section" }, h("h3", null, "Patient State"));
+  if (!p) ps.append(h("div", { class: "dim" }, "No patient detected"));
+  else {
+    const pct = (v: number) => Math.round(((v - p.minHealth) / (p.maxHealth - p.minHealth)) * 100);
+    ps.append(h("div", null, "State: ", h("span", { class: p.statstate }, p.stat)), h("div", null, `Blood Type: ${p.bloodType}`),
+      h("div", null, `Health: ${Math.round(p.health)}`), bar(pct(p.health), p.health >= 0 ? "" : "#d33"));
+    for (const [label, v] of [["Brute", p.bruteLoss], ["Burn", p.fireLoss], ["Toxin", p.toxLoss], ["Respiratory", p.oxyLoss]] as [string, number][]) ps.append(h("div", null, `${label}: ${Math.round(v)}`), bar(Math.round((v / p.maxHealth) * 100), "#d33"));
+  }
+  c.body.append(ps);
+  if (!p) return;
+  const s = h("div", { class: "section" }, h("h3", null, "Initiated Procedures"));
+  if (!d.procedures?.length) s.append(h("div", { class: "dim" }, "No Active Procedures"));
+  for (const o of d.procedures ?? []) {
+    const box = h("div", { class: "section" }, h("b", null, o.name), h("div", null, `Next Step: ${o.nextStep}${o.chemsNeeded ? ` (Required chemicals: ${o.chemsNeeded})` : ""}`));
+    if (o.alternativeStep) box.append(h("div", null, `Alternative Step: ${o.alternativeStep}${o.altChemsNeeded ? ` (Required chemicals: ${o.altChemsNeeded})` : ""}`));
+    s.append(box);
+  }
   c.body.append(s);
 });
 registerWindow("mechbay", (c) => {

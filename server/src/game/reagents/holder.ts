@@ -32,6 +32,11 @@ export interface ReagentDef {
 }
 
 export const REAGENTS = new Map<string, ReagentDef>();
+/** get_random_reagent_id(): anything that can be synthesised */
+export function randomReagentId(): string {
+  const pool = [...REAGENTS.keys()].filter((p) => resolvedVars(p).canSynth !== 0 && resolvedVars(p).canSynth !== false);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 
 export interface Reaction {
   path: string;

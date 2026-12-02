@@ -421,38 +421,6 @@ export class MMI extends Item {
 }
 
 // Organ manipulation surgery picks: remove one or put the held one in
-registerUI("organsurgery", (p, action, params) => {
-  const u = p.mob;
-  const h = world.get(Number(params.target));
-  if (!u || !(h instanceof Human) || !u.adjacent(h)) return;
-  if (action === "pick") {
-    const op = String(params.op ?? "");
-    if (op === "insert") {
-      const held = u.getActiveHeld();
-      if (held instanceof Organ && insertOrgan(h, held, u)) u.visibleMessage(`<span class='notice'>${escapeHtml(u.name)} inserts ${escapeHtml(held.name)} into ${escapeHtml(h.name)}.</span>`);
-      return;
-    }
-    const o = organs(h).find((x) => x.id === Number(op));
-    if (o) {
-      removeOrgan(h, o, u);
-      u.putInHand(o, u.activeHand);
-      u.visibleMessage(`<span class='notice'>${escapeHtml(u.name)} removes ${escapeHtml(o.name)} from ${escapeHtml(h.name)}.</span>`);
-    }
-  }
-});
-
-/** Called by the organ manipulation surgery step */
-export function organMenu(user: Mob, target: Human, zone: string) {
-  const here = organs(target).filter((o) => ORGAN_ZONE[o.slot] === zone);
-  const held = user.getActiveHeld();
-  const options = [
-    ...here.map((o) => ({ id: String(o.id), name: `Remove ${o.name}` })),
-    ...(held instanceof Organ && ORGAN_ZONE[held.slot] === zone && !getOrgan(target, held.slot) ? [{ id: "insert", name: `Insert ${held.name}` }] : []),
-  ];
-  if (!options.length) return user.toChat("<span class='notice'>There's nothing to do in there.</span>");
-  user.client?.openWindow({ id: "picker:organs", kind: "picker", title: `Organs (${zone})`, width: 280, height: 260, data: { ui: "organsurgery", action: "pick", arg: "op", extra: { target: target.id }, options } });
-}
-
 registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
 registerType("/obj/item/organ/liver", Liver);

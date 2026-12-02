@@ -112,6 +112,8 @@ E("medicine/strange_reagent", {
 });
 
 // ================= toxins =================
+// heparin: bleeding gets worse, and so does the bruising
+E("toxin/heparin", { life: (m) => { const h = m as typeof m & { bleedRate?: number }; if (typeof h.bleedRate === "number") { h.bleedRate = Math.min(h.bleedRate + 2, 8); m.adjustBruteLoss(1); } } });
 E("toxin/lexorin", { life: (m) => { m.adjustOxyLoss(5); m.losebreath += 2; if (prob(20)) m.emote("gasp", false); } });
 E("toxin/chloralhydrate", { life: (m, r) => { if (r.cycle >= 10) m.unconscious(40); else if (r.cycle >= 1) m.confused += 2; if (r.cycle >= 50) m.adjustToxLoss(REM); } });
 E("toxin/mindbreaker", { life: (m) => { (m as any).hallucination = ((m as any).hallucination ?? 0) + 5; } });

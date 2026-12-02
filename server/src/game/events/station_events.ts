@@ -9,7 +9,6 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Movable } from "../../engine/movable";
 import { Stat } from "../../engine/mob";
-import { resolvedVars } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { priorityAnnounce, messageAdmins } from "../announce";
@@ -34,7 +33,7 @@ import { bottleHooks } from "../disease/disease";
 import { bounties } from "../cargo/bounties";
 import { explosion } from "../explosion";
 import { spawnAnomaly } from "../effects/anomalies";
-import { Reagents, REAGENTS } from "../reagents/holder";
+import { Reagents, REAGENTS, randomReagentId } from "../reagents/holder";
 import { dose, cloud } from "../reagents/special";
 import { pollGhosts } from "../ghost_poll";
 import { LANGUAGES } from "../languages";
@@ -308,11 +307,6 @@ anomalyEvent("anomaly_vortex", "Anomaly: Vortex", "/datum/round_event_control/an
 
 // ---- clogged vents ----
 const SAFER_CHEMS = ["water", "carbon", "consumable/flour", "space_cleaner", "consumable/nutriment", "consumable/condensedcapsaicin", "drug/mushroomhallucinogen", "lube", "glitter/pink", "cryptobiolin", "toxin/plantbgone", "blood", "medicine/charcoal", "drug/space_drugs", "medicine/morphine", "water/holywater", "consumable/ethanol", "consumable/hot_coco", "toxin/acid", "toxin/mindbreaker", "toxin/rotatium", "bluespace", "pax", "consumable/laughter", "concentrated_barbers_aid", "colorful_reagent", "peaceborg/confuse", "peaceborg/tire", "consumable/sodiumchloride", "consumable/ethanol/beer", "hair_dye", "consumable/sugar", "glitter/white", "growthserum"].map((p) => `/datum/reagent/${p}`);
-/** get_random_reagent_id(): anything that can be synthesised */
-function randomReagent() {
-  const pool = [...REAGENTS.keys()].filter((p) => resolvedVars(p).canSynth !== 0 && resolvedVars(p).canSynth !== false);
-  return pick(pool);
-}
 function stationVents() {
   return [...world.instancesOf(Scrubber)].filter((v) => stationLevel(v) && !v.welded);
 }
@@ -337,7 +331,7 @@ function ventClog(id: string, name: string, path: string, fallbackWeight: number
       start: () => {
         for (const v of vents) {
           if (v.destroyed || !v.loc) continue;
-          ventFoam(v, prob(randomProbability) ? randomReagent() : pick(SAFER_CHEMS), amount);
+          ventFoam(v, prob(randomProbability) ? randomReagentId() : pick(SAFER_CHEMS), amount);
           if (prob(33)) for (let i = 0; i < 3; i++) world.spawn("/mob/living/simple_animal/cockroach", v.getTurf());
         }
       },

@@ -490,9 +490,28 @@ export class Human extends Carbon {
     world.events.emit("mobAccess", this, out);
     return out.access;
   }
+  override canInject(user: Mob | null, errorMsg = false, zone?: string, penetrateThick = false): boolean {
+    let ok = true;
+    const z = zone ?? user?.zoneSelected ?? "chest";
+    const aboveNeck = z === "head" || z === "mouth" || z === "eyes";
+    if (this.hasTrait(Trait.PiercImmune)) ok = false;
+    if (!penetrateThick) {
+      const cover = aboveNeck ? this.slots.head : this.slots.wear_suit;
+      if (cover?.isType("/obj/item/clothing") && ((cover as Item & { clothingFlags?: number }).clothingFlags ?? 0) & THICKMATERIAL) ok = false;
+    }
+    if (!ok && errorMsg && user) user.toChat(`<span class='alert'>There is no exposed flesh or thin material ${aboveNeck ? `on ${this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their"} head` : `on ${this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their"} body`}.</span>`);
+    return ok;
+  }
+  /** COMSIG_MOB_ALLOWED: something lets us through every door (the abductors' access gland) */
+  override hasUnlimitedAccess(): boolean {
+    const out = { allowed: false };
+    world.events.emit("mobAllowed", this, out);
+    return out.allowed;
+  }
 
   /** what name shows up when someone looks at you. id name if face is hidden */
   visibleName(): string {
+    if (this.nameOverride) return this.nameOverride;
     const face = this.isFaceVisible();
     const id = this.slots.wear_id ? (this.slots.wear_id as any).getId?.() : null;
     if (face) {
@@ -538,7 +557,19 @@ export class Human extends Carbon {
   }
 
   // ---- appearance ----
+  /** name_override: what everyone sees instead of our name (the abductor agent vest's disguise) */
+  nameOverride: string | null = null;
+  /** A copied look drawn in place of our own body and clothes, with whatever we hold on top */
+  disguiseOverlays: Overlay[] | null = null;
   override buildOverlays(): Overlay[] {
+    if (this.disguiseOverlays) {
+      const d = [...this.disguiseOverlays];
+      const lh = this.held[0]?.inhandOverlay("l");
+      if (lh) d.push({ ...lh, layer: 20 });
+      const rh = this.held[1]?.inhandOverlay("r");
+      if (rh) d.push({ ...rh, layer: 20.1 });
+      return d;
+    }
     const o: Overlay[] = [];
     const sp = this.species;
     const skin = sp.bodyColor ? sp.bodyColor(this) : sp.useSkinTone ? skinToneHex(this.skinTone) : sp.useMutantColor ? (this.mutantColor ?? sp.fixedColor) : (sp.fixedColor ?? undefined);
@@ -847,6 +878,12 @@ export class Human extends Carbon {
       if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
       if (!this.client && this.ckey) lines.push(`${he} ${has} a blank, absent-minded stare and appears completely unresponsive to anything. ${he} may snap out of it soon.`);
     }
+    // blood.dm: pale from blood loss, bandaged, or bleeding
+    if (!this.noBlood()) {
+      if (this.bloodVolume < BLOOD_VOLUME_SAFE) lines.push(`${he} ${has} pale skin.`);
+      if (this.bleedsuppress) lines.push(`${he} ${is} bandaged with something.`);
+      else if (this.bleedRate) lines.push(this.reagents.has("/datum/reagent/toxin/heparin") ? `<b>${he} ${is} bleeding uncontrollably!</b>` : `<b>${he} ${is} bleeding!</b>`);
+    }
     // TRAIT_EMPATH reads people
     if (this !== user && user instanceof Living && user.hasTrait("empath" as Trait)) {
       const seem = plural ? "seem" : "seems";
@@ -996,16 +1033,138 @@ export class Human extends Carbon {
   override life(seconds: number) {
     super.life(seconds);
     if (this.stat === Stat.Dead) return;
-    // hunger. HUNGER_FACTOR 0.1 per tick in tg, life ticks every 2s
-    this.nutrition = Math.max(0, this.nutrition - 0.1 * seconds * (this.hasTrait(Trait.Fasting) ? 0 : 1));
+    // life ticks every 2 seconds in the original; these handlers run once per original tick
+    const ticks = seconds / 2;
+    this.handleDigestion(ticks);
     if (this.nutrition <= 0 && prob(5)) this.adjustToxLoss(1);
-    // blood regen
-    if (this.bloodVolume < 560 && this.nutrition > 100) this.bloodVolume = Math.min(560, this.bloodVolume + 0.1 * seconds);
-    if (this.bloodVolume < 336) this.adjustOxyLoss(1);
-    if (this.bloodVolume < 224 && prob(10)) this.unconscious(rand(20, 60));
-    if (this.bloodVolume < 122) this.death();
+    this.handleBlood(ticks);
     this.species.life?.(this, seconds);
   }
+
+  // ---- species.dm handle_digestion ----
+  /** How long this person has been overeating (mob_defines.dm overeatduration) */
+  overeatduration = 0;
+  satiety = 0;
+  /** physiology.hunger_mod */
+  hungerMod = 1;
+  handleDigestion(ticks: number) {
+    if (this.hasTrait(Trait.NoHunger)) return;
+    // TRAIT_FAT comes and goes with overeating
+    if (this.hasTrait(Trait.Fat)) {
+      if (this.overeatduration < 100) {
+        this.toChat("<span class='notice'>You feel fit again!</span>");
+        this.traits.delete(Trait.Fat);
+        this.updateIcon();
+      }
+    } else if (this.overeatduration >= 100) {
+      this.toChat("<span class='danger'>You suddenly feel blubbery!</span>");
+      this.traits.add(Trait.Fat);
+      this.updateIcon();
+    }
+    if (this.nutrition > 0 && !this.hasTrait(Trait.Fasting)) {
+      let hungerRate = HUNGER_FACTOR;
+      const sanity = Human.sanityOf?.(this);
+      if (sanity !== undefined && sanity > SANITY_DISTURBED) hungerRate *= Math.max(0.5, 1 - 0.002 * sanity);
+      if (this.satiety > MAX_SATIETY) this.satiety = MAX_SATIETY;
+      else if (this.satiety > 0) this.satiety--;
+      else if (this.satiety < -MAX_SATIETY) this.satiety = -MAX_SATIETY;
+      else if (this.satiety < 0) {
+        this.satiety++;
+        if (prob(Math.round(-this.satiety / 40))) this.jitteriness = Math.max(this.jitteriness, 5);
+        hungerRate = 3 * HUNGER_FACTOR;
+      }
+      hungerRate *= this.hungerMod;
+      this.nutrition = Math.max(0, this.nutrition - hungerRate * ticks);
+    }
+    if (this.nutrition > NUTRITION_LEVEL_FULL) {
+      if (this.overeatduration < 600) this.overeatduration += ticks;
+    } else if (this.overeatduration > 1) this.overeatduration = Math.max(0, this.overeatduration - 2 * ticks);
+  }
+
+  // ---- blood.dm ----
+  /** How fast we're losing blood, per tick */
+  bleedRate = 0;
+  /** A bandage is holding the bleeding back */
+  bleedsuppress = false;
+  /** physiology.bleed_mod (vein threading) */
+  bleedMod = 1;
+  /** suppress_bloodloss(): gauze and the like stop the bleeding for a while */
+  suppressBloodloss(ds: number) {
+    if (this.bleedsuppress) return;
+    this.bleedsuppress = true;
+    this.addTimer(() => {
+      this.bleedsuppress = false;
+      if (this.stat !== Stat.Dead && this.bleedRate) this.toChat("<span class='warning'>The blood soaks through your bandage.</span>");
+    }, ds);
+  }
+  /** NOBLOOD in species_traits */
+  noBlood() {
+    const path = speciesPath(this.speciesId);
+    const traits = path ? resolvedVars(path).speciesTraits : null;
+    return Array.isArray(traits) && traits.includes(NOBLOOD);
+  }
+  /** handle_blood(): regeneration from food, the effects of blood loss, and bleeding from wounds */
+  handleBlood(ticks: number) {
+    if (this.noBlood()) {
+      this.bleedRate = 0;
+      return;
+    }
+    if (this.bodytemperature < TCRYO || this.husked) return;
+    if (this.bloodVolume < BLOOD_VOLUME_NORMAL && !this.hasTrait(Trait.NoHunger)) {
+      const n = this.nutrition;
+      let ratio = n < NUTRITION_LEVEL_STARVING ? 0.2 : n < NUTRITION_LEVEL_HUNGRY ? 0.4 : n < NUTRITION_LEVEL_FED ? 0.6 : n < NUTRITION_LEVEL_WELL_FED ? 0.8 : 1;
+      if (this.satiety > 80) ratio *= 1.25;
+      this.nutrition = Math.max(0, this.nutrition - ratio * HUNGER_FACTOR * ticks);
+      this.bloodVolume = Math.min(BLOOD_VOLUME_NORMAL, this.bloodVolume + 0.5 * ratio * ticks);
+    }
+    const word = pick(["dizzy", "woozy", "faint"]);
+    const v = this.bloodVolume;
+    if (v >= BLOOD_VOLUME_OKAY && v < BLOOD_VOLUME_SAFE) {
+      if (prob(5)) this.toChat(`<span class='warning'>You feel ${word}.</span>`);
+      this.adjustOxyLoss(Math.round((BLOOD_VOLUME_NORMAL - v) * 0.01) * ticks);
+    } else if (v >= BLOOD_VOLUME_BAD && v < BLOOD_VOLUME_OKAY) {
+      this.adjustOxyLoss(Math.round((BLOOD_VOLUME_NORMAL - v) * 0.02) * ticks);
+      if (prob(5)) {
+        this.eyeBlurry = Math.max(this.eyeBlurry, 6);
+        this.toChat(`<span class='warning'>You feel very ${word}.</span>`);
+      }
+    } else if (v >= BLOOD_VOLUME_SURVIVE && v < BLOOD_VOLUME_BAD) {
+      this.adjustOxyLoss(5 * ticks);
+      if (prob(15)) {
+        this.unconscious(rand(20, 60));
+        this.toChat(`<span class='warning'>You feel extremely ${word}.</span>`);
+      }
+    } else if (v < BLOOD_VOLUME_SURVIVE && !this.hasTrait(Trait.NoDeath)) {
+      this.death();
+      return;
+    }
+    // Bleeding out: embedded objects and badly bruised limbs
+    let tempBleed = 0;
+    for (const part of BODYPARTS) {
+      if (this.missingLimbs.has(part)) continue;
+      tempBleed += 0.5 * (Human.embeddedCount?.(this, part) ?? 0);
+      const brute = Human.limbBrute?.(this, part) ?? 0;
+      if (brute >= 20) tempBleed += brute * 0.013;
+    }
+    this.bleedRate = Math.max(this.bleedRate - 0.5 * ticks, tempBleed);
+    if (this.bleedRate && !this.bleedsuppress && !this.hasTrait(Trait.FakeDeath)) this.bleed(this.bleedRate * ticks);
+  }
+  /** bleed(): leak blood, leaving a splatter or a drip */
+  bleed(amt: number) {
+    amt *= this.bleedMod;
+    if (this.noBlood() || !this.bloodVolume) return;
+    this.bloodVolume = Math.max(this.bloodVolume - amt, 0);
+    const t = this.loc;
+    if (t?.isTurf()) world.spawn(amt >= 10 ? "/obj/effect/decal/cleanable/blood" : "/obj/effect/decal/cleanable/blood/drip", t);
+  }
+  /** restore_blood() */
+  restoreBlood() {
+    this.bloodVolume = BLOOD_VOLUME_NORMAL;
+    this.bleedRate = 0;
+  }
+  /** Set by limbs.ts and embedding.ts (they import us) */
+  static limbBrute: ((h: Human, part: string) => number) | null = null;
+  static embeddedCount: ((h: Human, part: string) => number) | null = null;
 
   /** A mime's vow of silence (mind.miming) */
   miming = false;
@@ -1023,6 +1182,25 @@ export class Human extends Carbon {
     return ok;
   }
 }
+
+const HUNGER_FACTOR = 0.1;
+const MAX_SATIETY = 600;
+const SANITY_DISTURBED = 75;
+const NUTRITION_LEVEL_FULL = 550;
+const NUTRITION_LEVEL_WELL_FED = 450;
+const NUTRITION_LEVEL_FED = 350;
+const NUTRITION_LEVEL_HUNGRY = 250;
+const NUTRITION_LEVEL_STARVING = 150;
+export const BLOOD_VOLUME_NORMAL = 560;
+export const BLOOD_VOLUME_SAFE = 475;
+export const BLOOD_VOLUME_OKAY = 336;
+export const BLOOD_VOLUME_BAD = 224;
+export const BLOOD_VOLUME_SURVIVE = 122;
+/** TCRYO: below this the blood doesn't flow (cryo) */
+const TCRYO = 225;
+const NOBLOOD = 6;
+const THICKMATERIAL = 1 << 5;
+const BODYPARTS = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"];
 
 export function randomName(gender: string) {
   const first = gender === "female" ? namesFile("first_female") : namesFile("first_male");

@@ -62,6 +62,10 @@ export class Silicon extends Living {
   radio: Radio | null = null;
   laws: Laws = { zeroth: null, inherent: [...LAWSETS.asimov], supplied: [], ion: [] };
 
+  override canInject(user: Mob | null, errorMsg = false): boolean {
+    if (errorMsg && user) user.toChat("<span class='alert'>Its outer shell is too tough.</span>");
+    return false;
+  }
   override hasUnlimitedAccess() {
     return true;
   }

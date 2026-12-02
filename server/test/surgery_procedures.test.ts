@@ -18,71 +18,70 @@ test("surgery procedures", async () => {
   doc.doAfter = async () => true;
   pat.unconscious(60000);
   pat.updateStat();
-  const ui = (await import("../src/game/ui")) as any;
+  const S = (await import("../src/game/medical/surgery")) as any;
+  const answers: string[] = [];
+  S.prompts.choose = async (_u: any, _t: string, opts: string[]) => { const want = answers.shift() ?? ""; return opts.includes(want) ? want : null; };
+  let typed = "";
+  S.prompts.text = async () => typed;
   const tool = (p: string) => world.spawn<any>(p, floor);
-  const click = (item: any, target: any) => {
+  const click = async (item: any, target: any) => {
     const old = doc.getActiveHeld();
-    if (old) { doc.unequip(old, true); old.forceMove(null); }
-    doc.putInHand(item, doc.activeHand);
+    if (old && old !== item) { doc.unequip(old, true); old.forceMove(null); }
+    if (item && doc.getActiveHeld() !== item) doc.putInHand(item, doc.activeHand);
     const pre = { handled: false };
     world.events.emit("preClick", doc, target, pre);
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
     return pre.handled;
   };
-  const run = async (target: any, proc: string, zone: string, tools: any[]) => {
+  const run = async (target: any, proc: string, zone: string, tools: any[], extra: string[] = []) => {
     doc.zoneSelected = zone;
-    assert.ok(click(tool("/obj/item/surgical_drapes"), target), `${proc}: drapes`);
-    await ui.handleUIAction({ ckey: "x", mob: doc, toChat() {} }, "surgery", "start", { target: target.id, zone, proc });
-    for (const t of tools) {
-      assert.ok(click(typeof t === "string" ? tool(t) : t, target), `${proc}: ${typeof t === "string" ? t : t.type}`);
-      await new Promise((r) => setImmediate(r));
-    }
+    answers.push(proc, ...extra);
+    assert.ok(await click(tool("/obj/item/surgical_drapes"), target), `${proc}: drapes`);
+    assert.ok(S.surgeriesOf(target).some((x: any) => x.name === proc), `${proc} started`);
+    for (const t of tools) assert.ok(await click(typeof t === "string" ? tool(t) : t, target), `${proc}: ${typeof t === "string" ? t : t?.type ?? "empty hand"}`);
   };
 
-  await run(pat, "amputation", "l_arm", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel"]);
+  await run(pat, "Amputation", "l_arm", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel"]);
   assert.ok(pat.missingLimbs.has("l_arm"), "left arm amputated");
 
   pat.eyeBlind = 10;
-  await run(pat, "eye_surgery", "eyes", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
+  await run(pat, "Eye surgery", "eyes", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
   assert.equal(pat.eyeBlind, 0, "eyes fixed");
   assert.ok(pat.eyeBlurry > 0, "vision blurred while healing");
 
   pat.gender = "male";
-  await run(pat, "gender_reassignment:Female", "groin", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery"]);
+  answers.push("Gender reassignment");
+  doc.zoneSelected = "groin";
+  assert.ok(await click(tool("/obj/item/surgical_drapes"), pat));
+  for (const t of ["/obj/item/scalpel", "/obj/item/hemostat"]) assert.ok(await click(tool(t), pat));
+  answers.push("Female");
+  for (const t of ["/obj/item/scalpel", "/obj/item/cautery"]) assert.ok(await click(tool(t), pat));
   assert.equal(pat.gender, "female");
 
   const coin = tool("/obj/item/coin");
-  await run(pat, "cavity_implant", "chest", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/retractor", "/obj/item/scalpel", coin, "/obj/item/cautery"]);
+  await run(pat, "Cavity implant", "chest", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/retractor", "/obj/item/scalpel", coin, "/obj/item/cautery"]);
   assert.equal(pat.cavityItem, coin, "coin in the chest cavity");
   assert.equal(coin.loc, pat);
 
   const pill = tool("/obj/item/reagent_containers/pill");
   const actions = pat.actions.length;
-  await run(pat, "dental_implant", "mouth", ["/obj/item/surgicaldrill", pill]);
+  await run(pat, "Dental implant", "mouth", ["/obj/item/surgicaldrill", pill]);
   assert.equal(pat.actions.length, actions + 1, "pill activation action granted");
 
-  // Advanced surgeries, once researched. Some steps are under 100% (brainwash 85%, a baton 75%), so make every roll land
+  // Advanced surgeries: researched, then synced into the operating computer beside the table
   const realRandom = Math.random;
   Math.random = () => 0;
   const R = (await import("../src/game/research/research")) as any;
   for (const n of ["adv_surgery", "exp_surgery", "alien_surgery"]) R.station.researched.add(n);
+  const comp = world.spawn<any>("/obj/machinery/computer/operating", floor.getStep(4) ?? floor.getStep(8));
+  comp.syncSurgeries();
   const T = (await import("../src/game/medical/traumas")) as any;
-  await run(pat, "pacify", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
+  await run(pat, "Pacification", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
   assert.ok(T.traumasOf(pat).some((t: any) => t.path === "/datum/brain_trauma/severe/pacifism"), "pacified");
 
   pat.ckey = "brainwash_test";
-  doc.zoneSelected = "head";
-  assert.ok(click(tool("/obj/item/surgical_drapes"), pat));
-  // no objective yet: starting opens a text prompt instead
-  let prompted: any = null;
-  const surgeon = { ckey: "x", mob: doc, toChat() {}, openWindow(w: any) { prompted = w; } };
-  await ui.handleUIAction(surgeon, "surgery", "start", { target: pat.id, zone: "head", proc: "brainwashing" });
-  assert.equal(prompted?.kind, "textinput", "asked for the objective");
-  await ui.handleUIAction(surgeon, "surgery", "start", { ...prompted.data.extra, text: "Obey the clown." });
-  for (const t of ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]) {
-    doc.zoneSelected = "head";
-    assert.ok(click(tool(t), pat), `brainwashing: ${t}`);
-    await new Promise((r) => setImmediate(r));
-  }
+  typed = "Obey the clown.";
+  await run(pat, "Brainwashing", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
   assert.equal(pat.cloneDirective, "Obey the clown.", "brainwashed");
   const shield = tool("/obj/item/implant/mindshield");
   shield.implant?.(pat, doc, true) ?? shield.onImplant(pat, true);
@@ -91,14 +90,20 @@ test("surgery procedures", async () => {
   const D = (await import("../src/game/disease/disease")) as any;
   D.infect(pat, "cold");
   for (const r of ["/datum/reagent/medicine/spaceacillin", "/datum/reagent/consumable/virus_food", "/datum/reagent/toxin/formaldehyde"]) pat.reagents.add(r, 5);
-  await run(pat, "viral_bonding", "chest", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery", "/obj/item/cautery"]);
+  await run(pat, "Viral Bonding", "chest", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery", "/obj/item/cautery"]);
   assert.ok(D.diseasesOf(pat)[0].carrier, "bonded as a carrier");
 
+  // bioware: one per kind
+  const B = S as any;
+  await run(pat, "Nerve Splicing", "chest", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/scalpel", null, "/obj/item/cautery"]);
+  assert.ok(B.biowareOf(pat).some((b: any) => b.name === "Spliced Nerves") && pat.stunMod === 0.5, "nerves spliced");
+
+  pat.fullyHeal?.();
   pat.death();
   assert.equal(pat.stat, Stat.Dead);
   const baton = tool("/obj/item/melee/baton/loaded");
   baton.status = 1;
-  await run(pat, "revival", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", baton]);
+  await run(pat, "Revival", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", baton]);
   assert.notEqual(pat.stat, Stat.Dead, "revived");
   Math.random = realRandom;
 
@@ -107,7 +112,7 @@ test("surgery procedures", async () => {
   slime.death();
   assert.equal(slime.stat, Stat.Dead);
   const before = floor.contents.filter((c: any) => c.isType("/obj/item/slime_extract")).length;
-  await run(slime, "core_removal", "chest", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/hemostat"]);
+  await run(slime, "Core removal", "chest", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/hemostat"]);
   assert.equal(slime.cores, 0);
   assert.equal(floor.contents.filter((c: any) => c.isType("/obj/item/slime_extract")).length, before + 2, "two cores extracted");
 });

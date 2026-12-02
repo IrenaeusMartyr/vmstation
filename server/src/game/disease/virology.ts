@@ -155,6 +155,13 @@ function randomAdvance(maxLevel = 4) {
   return advanceDisease(Array.from({ length: n }, () => pick(pool).path));
 }
 bottleHooks.randomVirus = () => randomAdvance();
+/** gland/viral random_virus(): up to that many different symptoms no higher than that level */
+export function randomVirus(maxSymptoms: number, maxLevel: number): string {
+  const pool = symptoms().filter((s) => s.level <= maxLevel);
+  const picked: string[] = [];
+  for (let i = 0; i < Math.min(maxSymptoms, MAX_SYMPTOMS) && pool.length; i++) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].path);
+  return advanceDisease(picked);
+}
 
 // Mixing virus food & friends into virus blood mutates it: adds a random symptom of the right level
 world.events.on("reaction", (holder: Reagents, rx: Reaction) => {

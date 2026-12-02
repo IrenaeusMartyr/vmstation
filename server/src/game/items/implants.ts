@@ -345,18 +345,6 @@ export class ImplantCase extends Implanter {
   }
 }
 
-// Surgery: implant removal digs one out
-world.events.on("surgeryImplantRemoval", (h: Human, result: { found: boolean; text?: string }) => {
-  if (result.found) return;
-  const imp = h.contents.find((c): c is Implant => c instanceof Implant);
-  if (!imp) return;
-  result.found = true;
-  result.text = `and pulls out ${imp.name}`;
-  const t = h.getTurf();
-  const box = world.spawn<ImplantCase>("/obj/item/implantcase", t);
-  imp.forceMove(box);
-  box.updateIcon();
-});
 world.events.on("outfitImplants", (h: Human, paths: string[]) => {
   for (const p of paths) world.spawn<Implant>(p, null).implant(h, null, true);
 });

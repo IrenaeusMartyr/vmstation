@@ -16,25 +16,103 @@ import { Human } from "../mobs/human";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { getOrgan } from "../medical/organs";
+import { limbDamage, healLimb } from "../mobs/limbs";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { registerUI } from "../ui";
 
-// ---- bruise packs, ointment, gauze ----
+// ---- bruise packs, ointment, gauze (stacks/medical.dm) ----
+const MED_ZONES: Record<string, string> = { eyes: "head", mouth: "head", groin: "chest", l_hand: "l_arm", r_hand: "r_arm", l_foot: "l_leg", r_foot: "r_leg" };
+const MED_PART_NAMES: Record<string, string> = { head: "head", chest: "chest", l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" };
 export class MedicalStack extends Stack {
   override type = "/obj/item/stack/medical";
   healBrute = 0;
   healBurn = 0;
   stopBleeding = 0;
+  selfDelay = 50;
   override async attack(target: Mob, user: Mob) {
-    if (!(target instanceof Living) || target.stat === Stat.Dead) return;
-    // Doing yourself takes a moment, someone else is quick (the original self_delay)
-    if (target === user && !(await user.doAfter(20, target))) return;
-    if (!this.use(1)) return;
-    target.adjustBruteLoss(-this.healBrute);
-    target.adjustFireLoss(-this.healBurn);
-    if (this.stopBleeding) target.adjustBruteLoss(-5);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} applies ${escapeHtml(this.name)} to ${target === user ? "themself" : escapeHtml(target.name)}.</span>`);
+    if (!(target instanceof Living) || !target.canInject(user, true)) return;
+    if (target === user) {
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to apply the ${escapeHtml(this.name)} on themself...</span>`, `<span class='notice'>You begin applying the ${escapeHtml(this.name)} on yourself...</span>`);
+      if (!(await user.doAfter(this.selfDelay, target)) || !target.canInject(user, true)) return;
+    }
+    if (this.heal(target, user)) {
+      log(LogCategory.Attack, `${user.ckey}/${user.name} healed ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+      this.use(1);
+    }
+  }
+  heal(m: Living, user: Mob): boolean {
+    const e = escapeHtml;
+    if (this.isType("/obj/item/stack/medical/gauze")) {
+      if (m instanceof Human && !m.bleedsuppress && m.bleedRate) {
+        m.suppressBloodloss(this.stopBleeding);
+        user.toChat(`<span class='notice'>You stop the bleeding of ${e(m.name)}!</span>`);
+        return true;
+      }
+      user.toChat(`<span class='warning'>You can not use the ${e(this.name)} on ${e(m.name)}!</span>`);
+      return false;
+    }
+    if (m.stat === Stat.Dead) {
+      user.toChat(`<span class='warning'> ${e(m.name)} is dead! You can not help them.</span>`);
+      return false;
+    }
+    if (this.healBrute && m.isType("/mob/living/simple_animal")) {
+      const critter = m as Living & { healable?: boolean | number; maxHealth: number };
+      if (critter.healable === false || critter.healable === 0) {
+        user.toChat(`<span class='warning'> You cannot use the ${e(this.name)} on ${e(m.name)}!</span>`);
+        return false;
+      }
+      if (m.health >= critter.maxHealth) {
+        user.toChat(`<span class='notice'> ${e(m.name)} is at full health.</span>`);
+        return false;
+      }
+      user.visibleMessage(`<span class='green'>${e(user.name)} applies the ${e(this.name)} on ${e(m.name)}.</span>`, `<span class='green'>You apply the ${e(this.name)} on ${e(m.name)}.</span>`);
+      m.adjustBruteLoss(-this.healBrute / 2);
+      return true;
+    }
+    if (m.isType("/mob/living/carbon")) return this.healCarbon(m, user, this.healBrute, this.healBurn);
+    user.toChat(`<span class='warning'>You can't heal ${e(m.name)} with the ${e(this.name)}!</span>`);
+    return false;
+  }
+  /** heal_carbon(): the body part you're aiming at, organic only */
+  healCarbon(c: Living, user: Mob, brute: number, burn: number): boolean {
+    const e = escapeHtml;
+    const zone = MED_ZONES[user.zoneSelected] ?? user.zoneSelected;
+    if (c instanceof Human && zone !== "chest" && c.missingLimbs.has(zone)) {
+      user.toChat(`<span class='warning'>${e(c.name)} doesn't have a ${MED_PART_NAMES[zone] ?? zone}!</span>`);
+      return false;
+    }
+    if (c instanceof Human && c.roboticLimbs.has(zone)) {
+      user.toChat(`<span class='warning'>The ${e(this.name)} won't work on a robotic limb!</span>`);
+      return false;
+    }
+    const partName = MED_PART_NAMES[zone] ?? zone;
+    const dmg = c instanceof Human ? limbDamage(c, zone) : { brute: c.bruteLoss, burn: c.fireLoss };
+    if ((dmg.brute && brute) || (dmg.burn && burn)) {
+      user.visibleMessage(`<span class='green'>${e(user.name)} applies the ${e(this.name)} on ${e(c.name)}'s ${partName}.</span>`, `<span class='green'>You apply the ${e(this.name)} on ${e(c.name)}'s ${partName}.</span>`);
+      if (c instanceof Human) healLimb(c, zone, brute, burn);
+      else {
+        c.adjustBruteLoss(-brute);
+        c.adjustFireLoss(-burn);
+      }
+      return true;
+    }
+    user.toChat(`<span class='warning'>${e(c.name)}'s ${partName} can not be healed with the ${e(this.name)}!</span>`);
+    return false;
+  }
+  override attackBy(item: Item, user: Mob) {
+    // gauze/attackby(): wirecutters or anything sharp cut two into cloth
+    if (this.isType("/obj/item/stack/medical/gauze") && (item.isTool("wirecutter") || item.sharpness > 0)) {
+      if (this.amount < 2) {
+        user.toChat("<span class='warning'>You need at least two gauzes to do this!</span>");
+        return true;
+      }
+      world.spawn("/obj/item/stack/sheet/cloth", user.getTurf());
+      user.visibleMessage(`${escapeHtml(user.name)} cuts ${escapeHtml(this.name)} into pieces of cloth with ${escapeHtml(item.name)}.`, `<span class='notice'>You cut ${escapeHtml(this.name)} into pieces of cloth with ${escapeHtml(item.name)}.</span>`, "<span class='italics'>You hear cutting.</span>");
+      this.use(2);
+      return true;
+    }
+    return super.attackBy(item, user);
   }
 }
 

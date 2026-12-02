@@ -50,4 +50,22 @@ export enum Trait {
   Holy = "holy",
   /** TRAIT_NOMOBSWAP: nobody swaps places with you */
   NoMobSwap = "nomobswap",
+  /** TRAIT_FAKEDEATH: looks dead (changeling stasis, zombie powder) */
+  FakeDeath = "fakedeath",
+  /** TRAIT_FAT: from overeating */
+  Fat = "fat",
+  /** TRAIT_DISFIGURED: a botched plastic surgery (or acid) leaves you unrecognisable */
+  Disfigured = "disfigured",
+  /** TRAIT_SURGEON: knows every surgery without instructions (abductor scientists) */
+  Surgeon = "surgeon",
+  /** TRAIT_LIMBATTACHMENT: limbs go back on without surgery (ligament hook) */
+  LimbAttachment = "limbattachment",
+  /** TRAIT_EASYDISMEMBER */
+  EasyDismember = "easydismember",
+  /** TRAIT_NODISMEMBER (reinforced ligaments) */
+  NoDismember = "nodismember",
+  /** TRAIT_EASYLIMBDISABLE (reinforced ligaments) */
+  EasyLimbDisable = "easy_limb_disable",
+  /** TRAIT_STABLEHEART: blood keeps moving without a heart (vein muscle membrane) */
+  StableHeart = "stableheart",
 }

@@ -6,6 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Human } from "./human";
@@ -119,7 +120,7 @@ world.events.on("healthScan", (m: Atom, lines: string[]) => {
 const PARTS = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"] as const;
 const MAX_DAMAGE: Record<string, number> = { head: 200, chest: 200, l_arm: 50, r_arm: 50, l_leg: 50, r_leg: 50 };
 const ZONE_PART: Record<string, string> = { eyes: "head", mouth: "head", groin: "chest", l_hand: "l_arm", r_hand: "r_arm", l_foot: "l_leg", r_foot: "r_leg" };
-const EASY_LIMB_DISABLE = "easy_limb_disable";
+const EASY_LIMB_DISABLE = Trait.EasyLimbDisable;
 type LimbRecord = Record<string, { brute: number; burn: number }>;
 const records = new WeakMap<Human, LimbRecord>();
 const disabledLimbs = new WeakMap<Human, Set<string>>();
@@ -147,6 +148,19 @@ export function limbDamage(h: Human, part: string): { brute: number; burn: numbe
   }
   return out;
 }
+Human.limbBrute = (h, part) => limbDamage(h, part).brute;
+/** bodypart/heal_damage(): heal one limb, returns whether anything was healed */
+export function healLimb(h: Human, part: string, brute: number, burn: number): boolean {
+  const now = limbDamage(h, part);
+  const r = record(h)[part];
+  const b = Math.min(brute, now.brute), f = Math.min(burn, now.burn);
+  if (!r || (b <= 0 && f <= 0)) return false;
+  r.brute = Math.max(0, r.brute - b);
+  r.burn = Math.max(0, r.burn - f);
+  if (b > 0) h.adjustBruteLoss(-b);
+  if (f > 0) h.adjustFireLoss(-f);
+  return true;
+}
 export function isLimbDisabled(h: Human, part: string) {
   return disabledLimbs.get(h)?.has(part) ?? false;
 }
@@ -163,7 +177,7 @@ function updateDisabled(h: Human) {
     const dmg = d.brute + d.burn;
     const max = MAX_DAMAGE[part];
     const was = set.has(part);
-    let now = dmg >= max || (h.traits.has(EASY_LIMB_DISABLE as never) && dmg >= max * 0.6);
+    let now = dmg >= max || (h.traits.has(EASY_LIMB_DISABLE) && dmg >= max * 0.6);
     if (was && !now) now = dmg > max * 0.5; // Inertia: a scratch healed doesn't bring it straight back
     if (now === was) continue;
     if (now) {

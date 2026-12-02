@@ -61,36 +61,36 @@ test("organ damage", async () => {
   h.unconscious(60000);
   h.updateStat();
   h.adjustOxyLoss(-h.oxyLoss);
-  const ui = (await import("../src/game/ui")) as any;
+  const S = (await import("../src/game/medical/surgery")) as any;
+  let pick = "";
+  S.prompts.choose = async (_u: any, _t: string, opts: string[]) => (opts.includes(pick) ? pick : null);
   const tool = (p: string) => world.spawn<any>(p, floor);
-  const click = (item: any) => {
+  const click = async (item: any) => {
     const old = doc.getActiveHeld();
     if (old) { doc.unequip(old, true); old.forceMove(null); }
     doc.putInHand(item, doc.activeHand);
     const pre = { handled: false };
     world.events.emit("preClick", doc, h, pre);
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
     return pre.handled;
   };
   const run = async (proc: string, tools: string[]) => {
     doc.zoneSelected = "chest";
-    assert.ok(click(tool("/obj/item/surgical_drapes")));
-    await ui.handleUIAction({ ckey: "x", mob: doc, toChat() {} }, "surgery", "start", { target: h.id, zone: "chest", proc });
-    for (const t of tools) {
-      assert.ok(click(tool(t)), `${proc}: ${t}`);
-      await new Promise((r) => setImmediate(r));
-    }
+    pick = proc;
+    assert.ok(await click(tool("/obj/item/surgical_drapes")));
+    for (const t of tools) assert.ok(await click(tool(t)), `${proc}: ${t}`);
   };
   // the 90% steps: make every roll land so the test is deterministic
   const realRandom = Math.random;
   Math.random = () => 0;
   assert.ok(h.stat !== Stat.Dead);
-  await run("coronary_bypass", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/cautery"]);
+  await run("Coronary Bypass", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/cautery"]);
   assert.ok(heart.operated && !heart.failing, `bypass grafted (damage ${heart.damage})`);
   assert.ok(heart.damage <= 60);
 
   const lungs = O.getOrgan(h, "lungs");
   O.setOrganLoss(h, "lungs", 80);
-  await run("lobectomy", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery"]);
+  await run("Lobectomy", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery"]);
   Math.random = realRandom;
   assert.ok(lungs.operated && lungs.damage <= 60, "lobe excised");
 });
