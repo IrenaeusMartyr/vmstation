@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1119 ported, 1292 typetree only, 517 not ported, 2928 files.
+Totals: 1121 ported, 1290 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1056,9 +1056,9 @@ Totals: 1119 ported, 1292 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| portable_turret.dm | ported | 18 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
-| portable_turret_construct.dm | typetree only | 1 | - |
-| portable_turret_cover.dm | typetree only | 1 | - |
+| portable_turret.dm | ported | 18 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts), [src/game/machinery/turrets.ts](../server/src/game/machinery/turrets.ts) |
+| portable_turret_construct.dm | ported | 1 | [src/game/machinery/turrets.ts](../server/src/game/machinery/turrets.ts) |
+| portable_turret_cover.dm | ported | 1 | [src/game/machinery/turrets.ts](../server/src/game/machinery/turrets.ts) |
 
 ## code/game/machinery/telecomms
 

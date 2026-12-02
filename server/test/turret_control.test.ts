@@ -27,7 +27,7 @@ test("turret control panels", async () => {
   p.attackBy(rd.getActiveHeld(), rd);
   assert.equal(p.locked, false, "rd unlocks it (ai upload access)");
   p.uiAct(rd, "toggleLethal");
-  for (const t of p.turrets) assert.ok(t.lethal, "turrets on lethal");
+  for (const t of p.turrets) assert.equal(t.mode, 1, "turrets on lethal");
   p.uiAct(rd, "toggleOn");
   for (const t of p.turrets) assert.ok(!t.on, "turrets off");
   assert.equal(p.iconState, "control_standby");

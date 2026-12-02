@@ -14,6 +14,7 @@ import { initial, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { Door, PodDoor, Airlock } from "./doors";
 import { Structure, PASSTABLE } from "../objects/structures";
+import { PortaTurret, TURRET_LETHAL, TURRET_STUN } from "./turrets";
 import type { Trait } from "../../engine/traits";
 import { ghostize } from "../mobs/observer";
 import { Living } from "../mobs/living";
@@ -246,42 +247,7 @@ registerUI("brigtimer", (p, action, params) => {
   else t.start(Math.min(15, n), p.mob);
 });
 
-// ---- turrets ----
-export class Turret extends Machinery {
-  override type = "/obj/machinery/porta_turret";
-  on = true;
-  lethal = false;
-  nextShot = 0;
-  /** Who it leaves alone: silicons, anyone with access, other turrets' friends */
-  ignores(m: Living) {
-    if (m instanceof Silicon || m.stat === Stat.Dead) return true;
-    if (m instanceof Human) return !this.emagged && (this.allowed(m) || !this.reqAccess?.length);
-    return false; // Xenos, carp, blobbernauts all get shot
-  }
-  override process(seconds: number) {
-    super.process(seconds);
-    if (!this.on || this.stat & (NOPOWER | BROKEN) || Date.now() < this.nextShot) return undefined;
-    const t = this.getTurf();
-    const target = world.mobsInView(this, 7).find((m): m is Living => m instanceof Living && !this.ignores(m));
-    if (!t || !target) {
-      this.iconState = "turretCover";
-      return undefined;
-    }
-    this.iconState = this.lethal || this.emagged ? "lethal" : "stun";
-    this.nextShot = Date.now() + 1500;
-    const proj = this.lethal || this.emagged ? "/obj/item/projectile/beam/laser" : "/obj/item/projectile/energy/electrode";
-    fireProjectile(typeExists(proj) ? proj : "/obj/item/projectile/beam/laser", t, target, null);
-    this.playSound(this.lethal || this.emagged ? "sound/weapons/laser.ogg" : "sound/weapons/taser.ogg", 40, true);
-    return undefined;
-  }
-  override emagAct(user: Mob | null) {
-    if (this.emagged) return false;
-    this.emagged = true;
-    user?.toChat("<span class='warning'>You short out the turret's threat assessment circuits.</span>");
-    return true;
-  }
-}
-
+// ---- turrets: machinery/turrets.ts ----
 /** The turret control panel: on/off and stun/kill for every turret in its area (original /obj/machinery/turretid) */
 export class TurretControl extends Machinery implements UIHost {
   override type = "/obj/machinery/turretid";
@@ -291,7 +257,7 @@ export class TurretControl extends Machinery implements UIHost {
   /** area path (or name) whose turrets we run. null = our own area */
   controlArea: string | null = null;
   ailock = false;
-  turrets = new Set<Turret>();
+  turrets = new Set<PortaTurret>();
   uiKind = "turretid";
   uiSize: [number, number] = [340, 170];
   lateInitialize() {
@@ -300,7 +266,10 @@ export class TurretControl extends Machinery implements UIHost {
       const want = this.controlArea;
       area = world.areas.get(want) ?? [...world.areas.values()].find((a) => a.name === want) ?? area;
     }
-    for (const a of [...world.instancesOf(Turret)]) if (a.getTurf()?.area === area) this.turrets.add(a);
+    for (const a of [...world.instancesOf(PortaTurret)]) if (a.getTurf()?.area === area) {
+      this.turrets.add(a);
+      a.cp = this;
+    }
     this.updateTurrets();
   }
   override updateIconState() {
@@ -318,8 +287,7 @@ export class TurretControl extends Machinery implements UIHost {
         this.turrets.delete(t);
         continue;
       }
-      t.on = this.enabled;
-      t.lethal = this.lethal;
+      t.setState(this.enabled, this.lethal ? TURRET_LETHAL : TURRET_STUN);
     }
     this.updateIcon();
   }
@@ -327,7 +295,7 @@ export class TurretControl extends Machinery implements UIHost {
     if (this.stat & BROKEN) return true;
     if (item.isTool("multitool")) {
       const buf = (item as Item & { buffer?: unknown }).buffer;
-      if (buf instanceof Turret) {
+      if (buf instanceof PortaTurret) {
         this.turrets.add(buf);
         user.toChat(`You link ${escapeHtml(buf.name)} with ${escapeHtml(this.name)}`);
         return true;
@@ -1003,7 +971,6 @@ registerType("/obj/machinery/button", Button);
 registerType("/obj/structure/tray", Tray);
 registerType("/obj/machinery/flasher", Flasher);
 registerType("/obj/machinery/door_timer", DoorTimer);
-registerType("/obj/machinery/porta_turret", Turret);
 registerType("/obj/machinery/mass_driver", MassDriver);
 registerType("/obj/machinery/igniter", Igniter);
 registerType("/obj/machinery/sparker", Sparker);
