@@ -117,8 +117,7 @@ golem("adamantine golem", { prefix: "Adamantine", infoText: "As an <span class='
   name: "Adamantine Golem",
   fixedColor: "#44eedd",
   traits: [...GOLEM_TRAITS, Trait.AntiMagic],
-  onGain: (h) => golemAction(h, "golem_resonate", "Resonate", "icons/mob/actions/actions_spells", "voice_of_god", () => h.client?.openWindow({ id: "golemresonate", kind: "textinput", title: "Resonate", width: 320, height: 160, data: { ui: "golem", action: "resonate", arg: "text", prompt: "Resonate a message to all golems.", maxLength: 200 } })),
-  onLose: (h) => h.removeAction("golem_resonate"),
+  // Resonating is the adamantine vocal cords' (medical/internal_organs/vocal_cords.ts), an organ of the species
 });
 
 golem("plasma golem", { prefix: "Plasma", specialNames: ["Flood", "Fire", "Bar", "Man"], infoText: "As a <span class='danger'>Plasma Golem</span>, you burn easily. Be careful, if you get hot enough while burning, you'll blow up!" }, {
@@ -726,16 +725,6 @@ export class GolemShellSpawn extends MobSpawn {
   }
 }
 
-// Adamantine golems resonate to every golem at once
-registerUI("golem", (p, action, params) => {
-  const m = p.mob;
-  if (action !== "resonate" || !(m instanceof Human) || m.speciesId !== "adamantine golem" || m.stat !== Stat.Conscious) return;
-  const text = String(params.text ?? "").trim().slice(0, 200);
-  if (!text) return;
-  const msg = `<span class='resonate'><span class='name'>${e(m.realName)}</span> <span class='message'>resonates, "${e(text)}"</span></span>`;
-  for (const x of world.mobs) if (isGolem(x) || x.isType("/mob/dead")) x.toChat(msg);
-  log(LogCategory.Say, `GOLEM RESONATE ${m.ckey}/${m.realName}: ${text}`);
-});
 
 registerType("/obj/item/golem_shell", GolemShell);
 registerType("/obj/item/golem_shell/servant", ServantGolemShell);

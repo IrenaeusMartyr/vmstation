@@ -137,7 +137,7 @@ function behaviour(t: Trauma): Behaviour | undefined {
 }
 
 /** pick_list_replacements(BRAIN_DAMAGE_FILE, "brain_damage"): @pick(list) expansions */
-function brainDamageLine(): string {
+export function brainDamageLine(): string {
   let lists: Record<string, string[]> = {};
   try {
     lists = jsonStrings<Record<string, string[]>>("traumas.json");

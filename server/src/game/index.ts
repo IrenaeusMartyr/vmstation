@@ -197,6 +197,7 @@ import "./medical/internal_organs/tongue";
 import "./medical/internal_organs/ears";
 import "./medical/internal_organs/eyes";
 import "./medical/internal_organs/tail";
+import "./medical/internal_organs/vocal_cords";
 import "./medical/traumas";
 import "./status_effects";
 import "./mining/regenerative_core";

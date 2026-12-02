@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1239 ported, 1196 typetree only, 493 not ported, 2928 files.
+Totals: 1240 ported, 1195 typetree only, 493 not ported, 2928 files.
 
 ## code
 
@@ -4721,7 +4721,7 @@ Totals: 1239 ported, 1196 typetree only, 493 not ported, 2928 files.
 | stomach.dm | ported | 4 | [src/game/medical/internal_organs/stomach.ts](../server/src/game/medical/internal_organs/stomach.ts), [src/game/mobs/ethereal.ts](../server/src/game/mobs/ethereal.ts) |
 | tails.dm | ported | 3 | [src/game/medical/internal_organs/tail.ts](../server/src/game/medical/internal_organs/tail.ts) |
 | tongue.dm | ported | 10 | [src/game/medical/internal_organs/tongue.ts](../server/src/game/medical/internal_organs/tongue.ts) |
-| vocal_cords.dm | typetree only | 5 | - |
+| vocal_cords.dm | ported | 5 | [src/game/medical/internal_organs/vocal_cords.ts](../server/src/game/medical/internal_organs/vocal_cords.ts) |
 
 ## code/modules/tgs
 
