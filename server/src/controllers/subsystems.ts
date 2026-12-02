@@ -1,5 +1,6 @@
 // The always-on subsystems. Game specific ones (ticker, air, jobs) live in game/
-import { Master, ProcessingSubsystem, Subsystem } from "./master";
+import { Master, ProcessingSubsystem, Subsystem, PROCESS_KILL } from "./master";
+import { warn } from "../log";
 import { world } from "../engine/world";
 import type { Movable } from "../engine/movable";
 import { dirTo } from "@vmstation/shared";
@@ -87,8 +88,49 @@ class ThrowingSubsystem extends Subsystem {
 export const SSinput = Master.add(new InputSubsystem());
 export const SSdoAfter = Master.add(new DoAfterSubsystem());
 export const SSthrowing = Master.add(new ThrowingSubsystem());
-/** Machines: process() every 2 seconds like tg */
-export const SSmachines = Master.add(new ProcessingSubsystem("machines", 20, 40));
+/** A powernet as SSmachines sees it (game/power/power.ts) */
+interface MachinesPowernet {
+  reset(): void;
+}
+type ProcessingMachine = { process(seconds: number): unknown; destroyed: boolean; usePower?: number; autoUsePower?(): unknown };
+
+/** SSmachines (controllers/subsystem/machines.dm): every two seconds each powernet resets its power state, then every
+ * processing machine processes and is charged its idle or active power draw */
+class MachinesSubsystem extends ProcessingSubsystem {
+  declare processing: Set<ProcessingMachine>;
+  powernets = new Set<MachinesPowernet>();
+  /** makepowernets(), registered by the power code */
+  makePowernets: () => void = () => {};
+  constructor() {
+    super("machines", 20, 40);
+  }
+  override init() {
+    this.makePowernets();
+    this.fire();
+  }
+  override fire() {
+    for (const PN of [...this.powernets]) PN.reset();
+    const seconds = this.wait * 0.1;
+    for (const thing of [...this.processing]) {
+      if (thing.destroyed) {
+        this.processing.delete(thing);
+        continue;
+      }
+      let r: unknown;
+      try {
+        r = thing.process(seconds);
+      } catch (e) {
+        warn(`process() threw an error on ${String(thing)}: ${(e as Error).message}`);
+        this.processing.delete(thing);
+        continue;
+      }
+      if (r !== PROCESS_KILL) {
+        if (thing.usePower) thing.autoUsePower?.();
+      } else this.processing.delete(thing);
+    }
+  }
+}
+export const SSmachines = Master.add(new MachinesSubsystem());
 /** Fast stuff: process() every 1s (welders, cigs, burning things) */
 export const SSobj = Master.add(new ProcessingSubsystem("objects", 10, 41));
 /** Really fast stuff every 0.2s (beams, conveyor belts) */

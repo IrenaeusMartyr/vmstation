@@ -129,8 +129,14 @@ export class PictureFrame extends Structure {
   framed: Photo | null = null;
   persistenceId = "";
   canDecon = true;
+  /** Initialize(mapload, dir, building): built from a wall frame */
+  building = false;
   override initialize() {
     super.initialize();
+    if (this.building) {
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -30 : 30;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -30 : 30) : 0;
+    }
     frames.add(this);
   }
   lateInitialize() {

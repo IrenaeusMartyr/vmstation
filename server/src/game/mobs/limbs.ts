@@ -161,6 +161,26 @@ export function healLimb(h: Human, part: string, brute: number, burn: number): b
   if (f > 0) h.adjustFireLoss(-f);
   return true;
 }
+/** item_heal_robotic(): cable coils mend burnt wiring and welders mend dents on the robotic part being aimed at */
+export function itemHealRobotic(H: Human, user: Mob, bruteHeal: number, burnHeal: number): boolean {
+  const part = checkZoneOf(user.zoneSelected);
+  if (part === "chest" || H.missingLimbs.has(part) || !H.roboticLimbs.has(part)) return false;
+  const name = LIMB_NAME[part] ?? part;
+  const dents = bruteHeal > burnHeal;
+  const dmg = limbDamage(H, part);
+  if ((bruteHeal > 0 && dmg.brute > 0) || (burnHeal > 0 && dmg.burn > 0)) {
+    healLimb(H, part, bruteHeal, burnHeal);
+    user.visibleMessage(`${escapeHtml(user.name)} has fixed some of the ${dents ? "dents on" : "burnt wires in"} ${escapeHtml(H.name)}'s ${name}.`, `<span class='notice'>You fix some of the ${dents ? "dents on" : "burnt wires in"} ${H === user ? "your" : `${escapeHtml(H.name)}'s`} ${name}.</span>`);
+    return true;
+  }
+  user.toChat(`<span class='warning'>The ${name} is already in good condition!</span>`);
+  return false;
+}
+/** check_zone() */
+function checkZoneOf(z: string): string {
+  const map: Record<string, string> = { eyes: "head", mouth: "head", groin: "chest", l_hand: "l_arm", r_hand: "r_arm", l_foot: "l_leg", r_foot: "r_leg" };
+  return map[z] ?? z;
+}
 export function isLimbDisabled(h: Human, part: string) {
   return disabledLimbs.get(h)?.has(part) ?? false;
 }

@@ -44,7 +44,8 @@ test("photography odds and ends", async () => {
   assert.ok(story.photo, "story has the photo");
   assert.ok(nc.uiData(h).channels.find((c: any) => c.name === "Station Pics").messages[0].hasPhoto);
 
-  // frame it and hang it
+  // frame it and hang it (the newscaster comes off the wall first: one item per wall)
+  nc.qdel();
   const frame = world.spawn<any>("/obj/item/wallframe/picture", floor);
   await frame.attackBy(photo, h);
   assert.equal(frame.displayed, photo);

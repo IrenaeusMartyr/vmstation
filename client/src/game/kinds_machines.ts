@@ -7,45 +7,75 @@ function bar(pct: number, color = "") {
   return h("div", { class: "bar" }, h("div", { style: `width:${Math.max(0, Math.min(100, pct))}%;${color ? `background:${color}` : ""}` }));
 }
 
+// The APC (tgui apc.ract)
 registerWindow("apc", (c) => {
   const d = c.data;
-  const names = ["Off", "Auto (Off)", "On", "Auto (On)"];
+  const canAct = !d.locked || d.siliconUser;
+  const stateClass = (s: number) => (s === 2 ? "good" : s === 1 ? "average" : "bad");
+  if (d.failTime) {
+    c.body.append(h("div", { class: "section bad" }, h("h3", null, "SYSTEM FAILURE"), h("i", null, "I/O regulators malfunction detected! Waiting for system reboot..."), h("br"), `Automatic reboot in ${d.failTime} seconds... `, h("button", { onclick: () => c.act("reboot") }, "Reboot Now")));
+    return;
+  }
+  const notice = d.siliconUser
+    ? h("div", { class: "row" }, "Interface Lock: ", h("button", { onclick: () => c.act("lock") }, d.locked ? "Engaged" : "Disengaged"))
+    : h("div", { class: "row" }, `Swipe an ID card to ${d.locked ? "unlock" : "lock"} this interface.`);
+  const cellState = d.powerCellStatus > 50 ? "" : d.powerCellStatus > 25 ? "#c90" : "#d33";
   c.body.append(
-    h("div", { class: "section" },
-      h("div", { class: "row" }, d.locked ? h("span", { class: "bad" }, "Swipe an ID card to unlock this interface.") : h("span", { class: "good" }, "Interface unlocked.")),
-      h("div", { class: "row" }, "Main Breaker: ", h("button", { disabled: d.locked, class: d.operating ? "selected" : "", onclick: () => c.act("breaker") }, d.operating ? "On" : "Off")),
-      h("div", { class: "row" }, `Power Cell: ${d.hasCell ? d.charge + "%" : "Removed"}`), d.hasCell ? bar(d.charge, d.charge < 20 ? "#d33" : "") : null,
-      h("div", { class: "row" }, `Charge Mode: ${["Not Charging", "Charging", "Fully Charged"][d.charging]} `, h("button", { disabled: d.locked, onclick: () => c.act("charge") }, d.chargemode ? "Auto" : "Off")),
-      h("div", { class: "row" }, "External Power: ", d.externalPower ? h("span", { class: "good" }, "Good") : h("span", { class: "bad" }, "None")),
+    h("div", { class: "section" }, notice),
+    h("div", { class: "section" }, h("h3", null, "Power Status"),
+      h("div", { class: "row" }, "Main Breaker: ", canAct ? h("button", { class: d.isOperating ? "selected" : "", onclick: () => c.act("breaker") }, d.isOperating ? "On" : "Off") : h("span", { class: d.isOperating ? "good" : "bad" }, d.isOperating ? "On" : "Off")),
+      h("div", { class: "row" }, "External Power: ", h("span", { class: stateClass(d.externalPower) }, d.externalPower === 2 ? "Good" : d.externalPower === 1 ? "Low" : "None")),
+      h("div", { class: "row" }, "Power Cell: ", d.powerCellStatus !== null ? `${Math.round(d.powerCellStatus)}%` : h("span", { class: "bad" }, "Removed")),
+      d.powerCellStatus !== null ? bar(d.powerCellStatus, cellState) : null,
+      d.powerCellStatus !== null ? h("div", { class: "row" }, "Charge Mode: ", canAct ? h("button", { class: d.chargeMode ? "selected" : "", onclick: () => c.act("charge") }, d.chargeMode ? "Auto" : "Off") : h("span", { class: d.chargeMode ? "good" : "bad" }, d.chargeMode ? "Auto" : "Off"), " [", h("span", { class: stateClass(d.chargingStatus) }, d.chargingStatus === 2 ? "Fully Charged" : d.chargingStatus === 1 ? "Charging" : "Not Charging"), "]") : null,
     ),
     h("div", { class: "section" }, h("h3", null, "Power Channels"),
-      ...d.channels.map((ch: any) => h("div", { class: "row" },
-        h("span", { style: "width:100px; display:inline-block" }, ch.name), h("span", { class: "dim", style: "width:60px" }, `${ch.load} W`),
-        h("span", { style: "width:80px" }, names[ch.value]),
-        ...[["Auto", 3], ["On", 2], ["Off", 0]].map(([label, v]) => h("button", { disabled: d.locked, onclick: () => c.act("channel", { channel: ch.key, value: v }) }, label as string)),
+      ...d.powerChannels.map((ch: any) => h("div", { class: "row" },
+        h("span", { style: "width:100px; display:inline-block" }, ch.title),
+        h("span", { style: "width:80px; display:inline-block" }, ch.powerLoad),
+        h("span", { class: ch.status >= 2 ? "good" : "bad", style: "width:40px; display:inline-block" }, ch.status >= 2 ? "On" : "Off"),
+        h("span", { style: "width:70px; display:inline-block" }, `[${ch.status === 1 || ch.status === 3 ? "Auto" : "Manual"}]`),
+        ...(canAct ? [
+          h("button", { class: ch.status === 1 || ch.status === 3 ? "selected" : "", onclick: () => c.act("channel", ch.topicParams.auto) }, "Auto"),
+          h("button", { class: ch.status === 2 ? "selected" : "", onclick: () => c.act("channel", ch.topicParams.on) }, "On"),
+          h("button", { class: ch.status === 0 ? "selected" : "", onclick: () => c.act("channel", ch.topicParams.off) }, "Off"),
+        ] : []),
       )),
-      h("div", { class: "row" }, `Total Load: ${d.totalLoad} W`),
+      h("div", { class: "row" }, "Total Load: ", h("b", null, d.totalLoad)),
     ),
-    h("div", { class: "row" }, h("button", { disabled: d.locked, onclick: () => c.act("cover") }, d.coverlocked ? "Unlock Cover" : "Lock Cover")),
-    h("div", { class: "row" }, "Night Shift Lighting: ", h("button", { disabled: d.locked, onclick: () => c.act("toggle_nightshift") }, d.nightshiftLights ? "Enabled" : "Disabled")),
+    d.siliconUser ? h("div", { class: "section" }, h("h3", null, "System Overrides"),
+      h("button", { onclick: () => c.act("overload") }, "Overload"),
+      d.malfStatus ? h("button", { disabled: d.malfStatus === 4, onclick: () => c.act(({ 1: "hack", 2: "occupy", 3: "deoccupy" } as Record<number, string>)[d.malfStatus] ?? "") }, ({ 1: "Override Programming", 2: "Shunt Core Process", 3: "Return to Main Core", 4: "Shunt Core Process" } as Record<number, string>)[d.malfStatus]) : null) : "",
+    h("div", { class: "row" }, "Emergency Light Fallback: ", canAct ? h("button", { onclick: () => c.act("emergency_lighting") }, d.emergencyLights ? "Enabled" : "Disabled") : h("span", null, d.emergencyLights ? "Enabled" : "Disabled")),
+    h("div", { class: "row" }, "Night Shift Lighting: ", canAct ? h("button", { onclick: () => c.act("toggle_nightshift") }, d.nightshiftLights ? "Enabled" : "Disabled") : h("span", null, d.nightshiftLights ? "Enabled" : "Disabled")),
+    h("div", { class: "row" }, "Cover Lock: ", canAct ? h("button", { onclick: () => c.act("cover") }, d.coverLocked ? "Engaged" : "Disengaged") : h("span", null, d.coverLocked ? "Engaged" : "Disengaged")),
   );
 });
 
+// The SMES (tgui smes.ract)
 registerWindow("smes", (c) => {
   const d = c.data;
-  const num = (key: string, value: number, max: number) => {
-    const inp = h("input", { type: "number", min: "0", max: String(max), step: "5000", value: String(value), style: "width:90px", "data-key": key }) as HTMLInputElement;
-    inp.addEventListener("change", () => c.act(key, { value: Number(inp.value) }));
-    return inp;
-  };
+  const capState = d.capacityPercent > 50 ? "" : d.capacityPercent > 15 ? "#c90" : "#d33";
+  const adjust = (key: string, level: number, max: number) => h("div", { class: "row" },
+    h("button", { disabled: level === 0, onclick: () => c.act(key, { target: "min" }) }, "<<"),
+    h("button", { disabled: level === 0, onclick: () => c.act(key, { adjust: -10000 }) }, "<"),
+    h("button", { onclick: () => c.act(key, { target: "input" }) }, "Set"),
+    h("button", { disabled: level === max, onclick: () => c.act(key, { adjust: 10000 }) }, ">"),
+    h("button", { disabled: level === max, onclick: () => c.act(key, { target: "max" }) }, ">>"));
   c.body.append(
-    h("div", { class: "section" }, h("h3", null, `Stored Energy: ${d.capacityPercent}%`), bar(d.capacityPercent)),
+    h("div", { class: "section" }, h("h3", null, "Storage"), h("div", { class: "row" }, `Stored Energy: ${d.capacityPercent}%`), bar(d.capacityPercent, capState)),
     h("div", { class: "section" }, h("h3", null, "Input"),
-      h("div", { class: "row" }, h("button", { class: d.inputAttempt ? "selected" : "", onclick: () => c.act("tryinput") }, d.inputAttempt ? "Auto" : "Off"), d.inputting ? h("span", { class: "good" }, "Charging") : h("span", { class: "dim" }, "Not charging")),
-      h("div", { class: "row" }, "Target: ", num("input", d.inputLevel, d.inputLevelMax), ` W (max ${d.inputLevelMax})`), h("div", { class: "dim" }, `Available: ${d.inputAvailable} W`)),
+      h("div", { class: "row" }, "Charge Mode: ", h("button", { class: d.inputAttempt ? "selected" : "", onclick: () => c.act("tryinput") }, d.inputAttempt ? "Auto" : "Off"), " [",
+        h("span", { class: d.capacityPercent >= 100 ? "good" : d.inputting ? "average" : "bad" }, d.capacityPercent >= 100 ? "Fully Charged" : d.inputting ? "Charging" : "Not Charging"), "]"),
+      h("div", { class: "row" }, `Target Input: ${d.inputLevel_text}`), bar((d.inputLevel / Math.max(1, d.inputLevelMax)) * 100),
+      adjust("input", d.inputLevel, d.inputLevelMax),
+      h("div", { class: "row" }, `Available: ${d.inputAvailable}`)),
     h("div", { class: "section" }, h("h3", null, "Output"),
-      h("div", { class: "row" }, h("button", { class: d.outputAttempt ? "selected" : "", onclick: () => c.act("tryoutput") }, d.outputAttempt ? "On" : "Off"), d.outputting ? h("span", { class: "good" }, "Sending") : h("span", { class: "dim" }, "Not sending")),
-      h("div", { class: "row" }, "Target: ", num("output", d.outputLevel, d.outputLevelMax), ` W (max ${d.outputLevelMax})`), h("div", { class: "dim" }, `Outputting: ${d.outputUsed} W`)),
+      h("div", { class: "row" }, "Output Mode: ", h("button", { class: d.outputAttempt ? "selected" : "", onclick: () => c.act("tryoutput") }, d.outputAttempt ? "On" : "Off"), " [",
+        h("span", { class: d.outputting ? "good" : d.charge > 0 ? "average" : "bad" }, d.outputting ? "Sending" : d.charge > 0 ? "Not Sending" : "No Charge"), "]"),
+      h("div", { class: "row" }, `Target Output: ${d.outputLevel_text}`), bar((d.outputLevel / Math.max(1, d.outputLevelMax)) * 100),
+      adjust("output", d.outputLevel, d.outputLevelMax),
+      h("div", { class: "row" }, `Outputting: ${d.outputUsed}`)),
   );
 });
 
@@ -518,18 +548,23 @@ registerWindow("turretid", (c) => {
 
 // station alert / atmos alert consoles
 registerWindow("alerts", (c) => {
-  for (const g of c.data.groups as { name: string; areas: string[] }[]) {
-    c.body.append(h("div", { class: "section" }, h("h3", null, `${g.name} Alarms`), ...(g.areas.length ? g.areas.map((a) => h("div", { class: "bad" }, a)) : [h("div", { class: "dim" }, "No alarms.")])));
+  for (const g of c.data.groups as { name: string; areas: string[]; clearable?: boolean }[]) {
+    c.body.append(h("div", { class: "section" }, h("h3", null, g.name.endsWith("Alerts") ? g.name : `${g.name} Alarms`),
+      ...(g.areas.length ? g.areas.map((a) => h("div", { class: "row bad" }, a, g.clearable ? h("button", { style: "margin-left:6px", onclick: () => c.act("clear", { zone: a }) }, "Clear") : null)) : [h("div", { class: "dim" }, "No alarms.")])));
   }
 });
 
-// Power monitor
+// Power monitor (tgui power_monitor.ract)
 registerWindow("powermonitor", (c) => {
   const d = c.data;
-  if (!d.connected) return void c.body.append(h("div", { class: "bad" }, "No connection."));
-  const t = h("table", { style: "width:100%" }, h("tr", null, ...["Area", "Charge", "Load", "Equip", "Light", "Environ"].map((x) => h("th", { style: "text-align:left" }, x))));
-  for (const a of d.apcs) t.append(h("tr", null, h("td", null, a.name), h("td", { class: a.charge !== null && a.charge < 20 ? "bad" : "" }, a.charge === null ? "N/C" : `${a.charge}%`), h("td", null, `${a.load} W`), h("td", null, a.equip), h("td", null, a.light), h("td", null, a.environ)));
-  c.body.append(h("div", { class: "section" }, `Total power: ${d.supply} W`, h("br"), `Total load: ${d.demand} W`), t);
+  if (!d.attached) return void c.body.append(h("div", { class: "bad" }, "No connection."));
+  const chState = (s: number) => (s >= 2 ? "good" : "bad");
+  const chText = (s: number) => `${s >= 2 ? "On" : "Off"} [${s === 1 || s === 3 ? "Auto" : "Manual"}]`;
+  const charging = (s: number) => h("span", { class: s === 2 ? "good" : s === 1 ? "average" : "bad" }, s === 2 ? "Full" : s === 1 ? "Charging" : "Draining");
+  const t = h("table", { style: "width:100%" }, h("tr", null, ...["Area", "Charge", "Load", "Status", "Equipment", "Lighting", "Environment"].map((x) => h("th", { style: "text-align:left" }, x))));
+  for (const a of d.areas) t.append(h("tr", null, h("td", null, a.name), h("td", null, `${Math.round(a.charge)} %`), h("td", null, a.load), h("td", null, charging(a.charging)),
+    h("td", { class: chState(a.eqp) }, chText(a.eqp)), h("td", { class: chState(a.lgt) }, chText(a.lgt)), h("td", { class: chState(a.env) }, chText(a.env))));
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Network"), h("div", { class: "row" }, `Available: ${d.supply}`), h("div", { class: "row" }, `Load: ${d.demand}`)), h("div", { class: "section" }, h("h3", null, "Areas"), t));
 });
 
 // Suit storage unit

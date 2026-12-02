@@ -10,7 +10,7 @@ import { SSticker } from "../ticker";
 import { priorityAnnounce, minorAnnounce } from "../announce";
 import { Space } from "../turfs/turfs";
 import { Light } from "../machinery/lights";
-import { Apc } from "../power/power";
+import { powerFail } from "../power/power_failure";
 import { Silicon } from "../mobs/silicon";
 import { Human } from "../mobs/human";
 import { Vending } from "../machinery/vending";
@@ -77,23 +77,12 @@ const EVENTS: RoundEvent[] = [
     minorAnnounce("An electrical storm has been detected in your area, please repair potential electronic overloads.", "Electrical Storm Alert");
     for (let i = 0; i < 3; i++) {
       const area = randomStationArea();
-      for (const t of area?.turfs ?? []) for (const c of t.contents) if (c instanceof Light && prob(75)) c.breakLight();
+      for (const t of area?.turfs ?? []) for (const c of t.contents) if (c instanceof Light && prob(75)) c.breakLightTube();
     }
   } },
   { id: "grid_check", name: "Grid Check", path: "/datum/round_event_control/grid_check", fallbackWeight: 10, run: () => {
     priorityAnnounce(`Abnormal activity detected in ${stationName()}'s powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.`, "Critical Power Failure", "sound/ai/poweroff");
-    const apcs = [...world.instancesOf(Apc)] as Apc[];
-    for (const a of apcs) {
-      a.operating = false;
-      a.applyChannels();
-    }
-    setTimeout(() => {
-      for (const a of apcs) if (!a.destroyed) {
-        a.operating = true;
-        a.applyChannels();
-      }
-      priorityAnnounce(`Power has been restored to ${stationName()}. We apologize for the inconvenience.`, "Power Systems Nominal", "sound/ai/poweron");
-    }, rand(60, 120) * 1000);
+    powerFail(30, 120);
   } },
   { id: "ion_storm", name: "Ion Storm", path: "/datum/round_event_control/ion_storm", fallbackWeight: 15, minPlayers: 2, run: () => {
     let laws: string[] = [];

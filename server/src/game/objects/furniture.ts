@@ -67,6 +67,16 @@ export class ExtinguisherCabinet extends Holder {
   accepts = ["/obj/item/extinguisher"];
   override starts = ["/obj/item/extinguisher"];
   override capacity = 1;
+  /** Initialize(mapload, ndir, building): built from a wall frame, open and empty */
+  building = false;
+  override initialize() {
+    if (this.building) {
+      this.starts = [];
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -27 : 27;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -30 : 30) : 0;
+    }
+    super.initialize();
+  }
   override updateIconState() {
     this.iconState = this.items().length ? "extinguisher_full" : "extinguisher_empty";
   }

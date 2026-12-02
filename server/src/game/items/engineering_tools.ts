@@ -24,22 +24,9 @@ interface ChargeTarget {
   give(amount: number): number;
 }
 
-/** get_cell(): the power cell inside something, if it has one. The APC keeps its cell as numbers */
+/** get_cell(): the power cell inside something, if it has one */
 export function cellOf(a: Atom): ChargeTarget | null {
   if (a instanceof Cell) return null; // a loose cell isn't "inside" anything
-  const apc = a as Atom & { hasCell?: boolean; cellCharge?: number; cellMax?: number };
-  if (a.isType("/obj/machinery/power/apc")) {
-    if (!apc.hasCell) return null;
-    return {
-      get charge() { return apc.cellCharge ?? 0; },
-      get maxcharge() { return apc.cellMax ?? 0; },
-      give(n: number) {
-        const got = Math.min(n, (apc.cellMax ?? 0) - (apc.cellCharge ?? 0));
-        apc.cellCharge = (apc.cellCharge ?? 0) + got;
-        return got;
-      },
-    };
-  }
   const c = (a as Atom & { cell?: unknown }).cell;
   return c instanceof Cell ? c : null;
 }

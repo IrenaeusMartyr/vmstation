@@ -307,7 +307,7 @@ export class RPD extends Item implements UIHost {
   /** pre_attack(): build, wrench, paint or destroy at the clicked spot. Decides now whether the click is ours */
   override preAttack(A: Atom, user: Mob): boolean {
     if (!this.handlesClick(A, user)) return false;
-    void this.use(A, user);
+    void this.rpdAct(A, user);
     return true;
   }
   private destroyable(A: Atom) {
@@ -322,7 +322,7 @@ export class RPD extends Item implements UIHost {
     if (!(this.mode & BUILD_MODE)) return false;
     return (A.isTurf() || MAKE_PIPE_WHITELIST.some((p) => A.isType(p))) && !!A.getTurf();
   }
-  private async use(A: Atom, user: Mob): Promise<boolean> {
+  private async rpdAct(A: Atom, user: Mob): Promise<boolean> {
     const queuedType = this.recipe.id;
     const queuedDir = this.pDir;
     const queuedFlipped = this.pFlipped;

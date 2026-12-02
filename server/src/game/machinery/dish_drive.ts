@@ -96,7 +96,7 @@ export class DishDrive extends Machinery {
     return super.attackBy(item, user);
   }
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     if (this.timeSinceDishes <= world.time && this.transmitEnabled) this.doTheDishes();
     if (!this.suctionEnabled) return r;
     const t = this.getTurf();

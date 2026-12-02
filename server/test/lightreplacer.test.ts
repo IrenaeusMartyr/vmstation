@@ -15,7 +15,7 @@ test("light replacer", async () => {
   jani.toChat = () => {};
   const lr = world.spawn<any>("/obj/item/lightreplacer", t);
   jani.putInHands(lr);
-  light.breakLight();
+  light.breakLightTube();
   assert.equal(light.status, LIGHT_BROKEN);
   light.attackBy(lr, jani);
   assert.ok(light.status === LIGHT_OK && light.on, "replaced");
@@ -31,7 +31,7 @@ test("light replacer", async () => {
   // Emagged: it rigs them
   lr.emagAct(jani);
   assert.ok(lr.name.startsWith("shortcircuited"));
-  light.breakLight();
+  light.breakLightTube();
   light.attackBy(lr, jani);
   assert.ok(light.rigged, "rigged");
 });

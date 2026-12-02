@@ -341,3 +341,8 @@ world.events.on("roundStart", () => {
 export function logGenetics(text: string) {
   log(LogCategory.Game, `[genetics] ${text}`);
 }
+
+// dna.check_mutation(TK), for code that can't import genetics
+world.events.on("hasTelekinesis", (H: Carbon, out: { tk: boolean }) => {
+  if (getDNA(H).has("telekinesis")) out.tk = true;
+});

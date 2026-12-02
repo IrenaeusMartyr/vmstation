@@ -14,7 +14,7 @@ import { registerType } from "../../engine/registry";
 import { SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE, NO_POWER_USE } from "../machinery/machinery";
-import { PowerMachine, SSpower } from "./power";
+import { PowerMachine, updateCableIconsOnTurf } from "./power";
 import { Supermatter } from "./engine";
 import { radiationPulse, RAD_DISTANCE_COEFFICIENT } from "../radiation";
 import { Structure } from "../objects/structures";
@@ -1144,8 +1144,9 @@ export class TeslaCoil extends PowerMachine {
     this.usePower = NO_POWER_USE;
     this.updateIcon();
   }
-  override connectsToCable() {
-    return this.anchored;
+  /** on_construction() */
+  onConstruction() {
+    if (this.anchored) this.connectToNetwork();
   }
   override updateIconState() {
     this.iconState = this.panelOpen ? `coil_open${this.anchored ? 1 : 0}` : `coil${this.anchored ? 1 : 0}`;
@@ -1155,7 +1156,10 @@ export class TeslaCoil extends PowerMachine {
     this.anchored = !this.anchored;
     tool.playSound("sound/items/ratchet.ogg", 50, true);
     user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
-    SSpower.dirty = true;
+    if (this.anchored) this.connectToNetwork();
+    else this.disconnectFromNetwork();
+    const T = this.getTurf();
+    if (T) updateCableIconsOnTurf(T);
     this.updateIcon();
     return true;
   }

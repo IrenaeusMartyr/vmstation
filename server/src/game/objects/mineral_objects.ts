@@ -27,7 +27,7 @@ export class UraniumAirlock extends Airlock {
   override type = "/obj/machinery/door/airlock/uranium";
   lastEvent = 0;
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     // every couple of seconds, a coin flip for a pulse
     if (world.time > this.lastEvent + 20) {
       if (prob(50)) radiationPulse(this, 150);

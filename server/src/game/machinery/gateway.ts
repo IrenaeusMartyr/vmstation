@@ -125,7 +125,7 @@ export class StationGateway extends GatewayCenter {
       return undefined;
     }
     if (this.active) this.usePowerOnce(5000);
-    return super.process(seconds);
+    return undefined;
   }
   override toggleon(user: Mob) {
     if (!this.detect()) return;

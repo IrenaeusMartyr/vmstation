@@ -28,6 +28,15 @@ export const prompts = {
       p.openWindow({ id: "textinput:inputprompt", kind: "textinput", title, width: 360, height: 200, data: { ui: "inputprompt", action: "text", arg: "v", prompt, maxLength: max } });
     });
   },
+  /** input() as num|null: a typed number, or null if cancelled or not a number */
+  num: async (user: Mob, title: string, prompt: string): Promise<number | null> => {
+    const t = await prompts.text(user, title, prompt, 32);
+    if (t === null || t.trim() === "") return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : null;
+  },
+  /** alert(): a question with a few buttons; null if dismissed */
+  alert: (user: Mob, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, `${title}: ${prompt}`, buttons),
 };
 
 registerUI("inputprompt", (p, _action, params) => {

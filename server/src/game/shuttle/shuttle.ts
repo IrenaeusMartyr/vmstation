@@ -266,7 +266,13 @@ export class Shuttle {
     world.loading = false;
     const pending = world.pendingInit;
     world.pendingInit = [];
-    for (const a of pending) a.initialize();
+    // Templates load through the map loader in the original, so their atoms initialise with mapload set
+    world.mapload = true;
+    try {
+      for (const a of pending) a.initialize();
+    } finally {
+      world.mapload = false;
+    }
     for (const a of pending) (a as any).lateInitialize?.();
     // fresh templates get their proper initial air (they replaced space, which would make them vacuum)
     for (const t of sh.turfs()) {

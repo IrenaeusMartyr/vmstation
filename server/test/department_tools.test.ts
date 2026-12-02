@@ -22,13 +22,12 @@ test("department tools", async () => {
 
   // The inducer tops up an APC's cell from its own
   const apc = world.spawn<any>("/obj/machinery/power/apc", at(6, 5));
-  apc.hasCell = true;
-  apc.cellCharge = 0;
+  apc.cell = world.spawn<any>("/obj/item/stock_parts/cell/high/empty", apc);
   const ind = world.spawn<any>("/obj/item/inducer", at(5, 5));
   eng.putInHands(ind);
   const before = ind.cell.charge;
   await ind.recharge(apc, eng);
-  assert.ok(apc.cellCharge > 0 && ind.cell.charge < before, `charged (${apc.cellCharge})`);
+  assert.ok(apc.cell.charge > 0 && ind.cell.charge < before, `charged (${apc.cell.charge})`);
   // Screwdriver, then take the cell out
   await ind.screwdriverAct(eng, world.spawn<any>("/obj/item/screwdriver", at(5, 5)));
   ind.attackSelf(eng);

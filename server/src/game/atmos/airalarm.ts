@@ -20,7 +20,7 @@ import { Wires, isWireTool, WIRE_POWER, WIRE_IDSCAN, WIRE_AI, WIRE_PANIC, WIRE_A
 import { EMAGGED } from "../../engine/obj";
 import { NODECONSTRUCT_1 } from "../machinery/construction";
 import { doSparks } from "../effects/effects";
-import { electrocute } from "../power/power";
+import { electrocuteMob } from "../power/power";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 
@@ -179,6 +179,8 @@ export class AirAlarm extends Machinery implements UIHost {
   alarmFrequency = FREQ_ATMOS_ALARMS;
   radioConnection: RadioFrequency | null = null;
   wires: AirAlarmWires | null = null;
+  /** New(loc, ndir, nbuild): built from a wall frame */
+  building = false;
   tlv: Record<string, TLV> = standardTLVs();
   uiKind = "tgui_page";
   uiSize: [number, number] = [440, 650];
@@ -191,6 +193,13 @@ export class AirAlarm extends Machinery implements UIHost {
     else if (this.isType("/obj/machinery/airalarm/kitchen_cold_room")) this.tlv = coldRoomTLVs();
     if (this.isType("/obj/machinery/airalarm/unlocked") || this.isType("/obj/machinery/airalarm/engine") || this.isType("/obj/machinery/airalarm/mixingchamber") || this.isType("/obj/machinery/airalarm/all_access")) this.locked = false;
     this.wires = new AirAlarmWires(this);
+    // Built from a frame: an empty casing with its panel open, set into the wall
+    if (this.building) {
+      this.buildstage = 0;
+      this.panelOpen = true;
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -24 : 24;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -24 : 24) : 0;
+    }
     const area = this.getTurf()?.area;
     if (area && this.name === "air alarm") this.name = `${area.name} Air Alarm`;
     this.updateIcon();
@@ -237,10 +246,9 @@ export class AirAlarm extends Machinery implements UIHost {
   shock(user: Mob, prb: number) {
     if (this.stat & NOPOWER) return false;
     if (!prob(prb)) return false;
+    // Sparks always
     doSparks(5, this);
-    const apc = this.getTurf()?.area.apc as (Machinery & { terminal?: { powernet?: unknown } }) | null | undefined;
-    const net = apc?.terminal?.powernet as Parameters<typeof electrocute>[1] | undefined;
-    return net ? electrocute(user, net, this) : false;
+    return !!electrocuteMob(user, this.getTurf()?.area ?? null, this, 1, true);
   }
 
   override updateIconState() {

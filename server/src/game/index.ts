@@ -351,6 +351,7 @@ import "./atmos/construction";
 import "./items/rpd";
 import "./machinery/pipe_dispenser";
 import "./objects/wallframes";
+import "./machinery/camera_assembly";
 import "./objects/artstuff";
 import "./items/office";
 import "./genetics/mutations";

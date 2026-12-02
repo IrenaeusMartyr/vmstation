@@ -17,7 +17,7 @@ import { Slime, SLIME_COLOURS } from "../mobs/slime";
 import { allSpecies } from "../mobs/species";
 import { GOLEMS } from "../mobs/golems";
 import { Light } from "../machinery/lights";
-import { Apc } from "../power/power";
+import { Apc } from "../power/apc";
 import { Projectile } from "../combat/weapons";
 import { Reagents } from "../reagents/holder";
 import { dose, cloud } from "../reagents/special";
@@ -534,7 +534,7 @@ export class BurningExtract extends ActivatedExtract {
         return;
       case "pyrite":
         user.visibleMessage(`<span class='danger'>${n} releases a colorful wave of energy, which shatters the lights!</span>`);
-        for (const x of t.area.turfs) for (const c of x.contents) if (c instanceof Light) c.breakLight();
+        for (const x of t.area.turfs) for (const c of x.contents) if (c instanceof Light) c.breakLightTube();
         return;
       case "red":
         user.visibleMessage(`<span class='danger'>${n} pulses a hazy red aura for a moment, which wraps around ${e(user.name)}!</span>`);
@@ -637,7 +637,7 @@ export class ChillingExtract extends ActivatedExtract {
         return;
       case "yellow":
         user.visibleMessage(`<span class='notice'>${n} shatters, and a the air suddenly feels charged for a moment.</span>`);
-        for (const x of area.turfs) for (const c of x.contents) if (c instanceof Apc && c.hasCell) c.cellCharge = Math.min(c.cellCharge + c.cellMax / 2, c.cellMax);
+        for (const x of area.turfs) for (const C of x.contents) if (C instanceof Apc && C.cell) C.cell.charge = Math.min(C.cell.charge + C.cell.maxcharge / 2, C.cell.maxcharge);
         return;
       case "darkpurple": {
         if (outdoors) return user.toChat(`<span class='warning'>${n} can't affect such a large area.</span>`), "keep";

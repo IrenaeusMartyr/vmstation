@@ -1,200 +1,627 @@
-// power! cables, powernets, apcs, smes, generators. Ported from modules/power.
-// this codebase had the newer "smart cables" where a cable links to every cable next to it,
-// so a powernet is just "all the cable tiles that touch". nice and simple
-import type { Overlay } from "@vmstation/shared";
+// Power networks, the power machinery base, cables, cable coils and terminals. Ported from modules/power/powernet.dm,
+// power.dm, cable.dm and terminal.dm.
+//
+// This codebase uses the newer "smart cable": a cable has no endpoints, it links to the cable on every cardinal
+// neighbour (linked_dirs), and a powernet is every cable that can reach every other. Powernets are kept up to date
+// incrementally: laying a cable merges the networks around it, cutting one splits its neighbours off into fresh
+// networks. Machines join the network of the cable node on their own tile (connect_to_network()).
+//
+// Every machines tick (SSmachines) each powernet resets: what generators added last tick (newavail) becomes this
+// tick's avail, and consumers add to load. Anything left over is handed back to the SMES units that supplied it.
 import { CARDINALS } from "@vmstation/shared";
 import { Obj } from "../../engine/obj";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
+import type { Area } from "../../engine/area";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { Subsystem, Master } from "../../controllers/master";
-import { Machinery, NOPOWER, BROKEN, MAINT } from "../machinery/machinery";
+import { SSmachines } from "../../controllers/subsystems";
+import { Machinery, NO_POWER_USE } from "../machinery/machinery";
+import { NODECONSTRUCT_1 } from "../machinery/construction";
 import { Stack } from "../items/items";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { doSparks } from "../effects/effects";
-import { hideUnderfloor } from "../atmos/machines";
-import { openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob, clamp } from "../util";
-import type { Area } from "../../engine/area";
-import { EMAGGED } from "../../engine/obj";
+import { prob, rand, clamp } from "../util";
+import { prompts } from "../input";
 
+/** GLOB.CELLRATE: the conversion between a watt over one machines tick and a unit of cell charge */
+export const CELLRATE = 0.002;
+/** GLOB.CHARGELEVEL: the most of its capacity a cell can be charged by in one tick */
+export const CHARGELEVEL = 0.001;
+/** MAXCOIL */
+export const MAXCOIL = 30;
+/** STAGE_FIVE: the singularity size at which cables are torn up */
+const STAGE_FIVE = 9;
+const INVISIBILITY_MAXIMUM = 101;
+
+/** BYOND round(x, step) */
+function roundTo(x: number, step: number) {
+  return Math.round(x / step) * step;
+}
+
+/** DisplayPower() */
+export function displayPower(powerused: number): string {
+  if (powerused < 1000) return `${powerused} W`;
+  if (powerused < 1000000) return `${roundTo(powerused * 0.001, 0.01)} kW`;
+  if (powerused < 1000000000) return `${roundTo(powerused * 0.000001, 0.001)} MW`;
+  return `${roundTo(powerused * 0.000000001, 0.0001)} GW`;
+}
+
+/** DisplayJoules() */
+export function displayJoules(units: number): string {
+  if (units < 1000) return `${roundTo(units, 0.1)} J`;
+  if (units < 1000000) return `${roundTo(units * 0.001, 0.01)} kJ`;
+  if (units < 1000000000) return `${roundTo(units * 0.000001, 0.01)} MJ`;
+  return `${roundTo(units * 0.000000001, 0.01)} GJ`;
+}
+
+/** DisplayEnergy(): cell charge units as joules. One unit is 1 kJ with SSmachines at 2 seconds and CELLRATE 0.002 */
+export function displayEnergy(units: number): string {
+  return displayJoules((units * SSmachines.wait * 0.1) / CELLRATE);
+}
+
+// ---- the powernet datum ----
+
+let powernetNumber = 0;
+
+/** /datum/powernet: each contiguous network of cables and the machines connected to it */
 export class Powernet {
-  id: number;
+  /** A unique id */
+  number = ++powernetNumber;
+  /** All cables */
   cables = new Set<Cable>();
+  /** All connected machines */
   nodes = new Set<PowerMachine>();
-  /** power available this tick (W), from last tick's generation */
-  avail = 0;
-  /** What generators added this tick, becomes avail next tick */
-  newavail = 0;
-  /** power used this tick */
+  /** The current load on the powernet, increased by each machine as it processes */
   load = 0;
+  /** What available power was gathered last tick, then becomes... */
+  newavail = 0;
+  /** ...the current available power in the powernet */
+  avail = 0;
+  /** The available power as it appears on the power console (gradually updated) */
   viewavail = 0;
+  /** The load as it appears on the power console (gradually updated) */
   viewload = 0;
-  constructor(id: number) {
-    this.id = id;
+  /** Excess power on the powernet (typically avail - load) */
+  netexcess = 0;
+  /** Load applied to the powernet between power ticks */
+  delayedload = 0;
+  destroyed = false;
+
+  constructor() {
+    SSmachines.powernets.add(this);
   }
-  surplus() {
-    return Math.max(0, this.avail - this.load);
+
+  /** Destroy(): clear every reference to us */
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    for (const C of [...this.cables]) {
+      this.cables.delete(C);
+      C.powernet = null;
+    }
+    for (const M of [...this.nodes]) {
+      this.nodes.delete(M);
+      M.powernet = null;
+    }
+    SSmachines.powernets.delete(this);
   }
-  /** Take power if we can. Returns how much you actually got */
-  draw(amount: number) {
-    const got = Math.min(amount, this.surplus());
-    this.load += got;
-    return got;
+
+  isEmpty() {
+    return !this.cables.size && !this.nodes.size;
+  }
+
+  /** remove_cable(): if the powernet is then empty, delete it */
+  removeCable(C: Cable) {
+    this.cables.delete(C);
+    C.powernet = null;
+    if (this.isEmpty()) this.destroy();
+  }
+
+  /** add_cable() */
+  addCable(C: Cable) {
+    if (C.powernet) {
+      if (C.powernet === this) return;
+      C.powernet.removeCable(C);
+    }
+    C.powernet = this;
+    this.cables.add(C);
+  }
+
+  /** remove_machine(): if the powernet is then empty, delete it */
+  removeMachine(M: PowerMachine) {
+    this.nodes.delete(M);
+    M.powernet = null;
+    if (this.isEmpty()) this.destroy();
+  }
+
+  /** add_machine() */
+  addMachine(M: PowerMachine) {
+    if (M.powernet) {
+      if (M.powernet === this) return;
+      M.disconnectFromNetwork();
+    }
+    M.powernet = this;
+    this.nodes.add(M);
+  }
+
+  /** reset(): called at the start of every machines tick */
+  reset() {
+    // See if there's a surplus of power remaining in the powernet and store unused power in the SMES units
+    this.netexcess = this.avail - this.load;
+    if (this.netexcess > 100 && this.nodes.size) {
+      for (const S of this.nodes) if (S.isType("/obj/machinery/power/smes")) (S as PowerMachine & { restore(): void }).restore();
+    }
+    // Update the power consoles
+    this.viewavail = Math.floor(0.8 * this.viewavail + 0.2 * this.avail);
+    this.viewload = Math.floor(0.8 * this.viewload + 0.2 * this.load);
+    // Reset the powernet
+    this.load = this.delayedload;
+    this.delayedload = 0;
+    this.avail = this.newavail;
+    this.newavail = 0;
+  }
+
+  /** get_electrocute_damage() */
+  getElectrocuteDamage() {
+    if (this.avail >= 1000) return clamp(20 + Math.floor(this.avail / 25000), 20, 195) + rand(-5, 5);
+    return 0;
   }
 }
 
-let netIds = 1;
+// ---- power machinery base ----
 
-// ---- cables ----
-export class Cable extends Obj {
-  override type = "/obj/structure/cable";
+/** /obj/machinery/power */
+export class PowerMachine extends Machinery {
+  override type = "/obj/machinery/power";
   override anchored = true;
-  level = 1;
-  linkedDirs = 0;
-  node = false;
+  override usePower = NO_POWER_USE;
+  override idlePowerUsage = 0;
+  override activePowerUsage = 0;
   powernet: Powernet | null = null;
-  cableColor = "red";
-
-  override initialize() {
-    super.initialize();
-    SSpower.cables.add(this);
-    SSpower.dirty = true;
-    hideUnderfloor(this);
-  }
 
   override destroy() {
-    SSpower.cables.delete(this);
-    SSpower.dirty = true;
+    this.disconnectFromNetwork();
+    const T = this.getTurf();
+    if (T) setTimeout(() => updateCableIconsOnTurf(T), 300);
     super.destroy();
   }
 
-  /** Works out which neighbours we connect to and picks the matching icon state */
-  updateConnections() {
-    const t = this.getTurf();
-    if (!t) return;
-    let dirs = 0;
-    // connect_wire(): a cable under an SMES never links to the one under its terminal (and the other way round),
-    // or the SMES's input and output would be one powernet
-    const underSmes = t.contents.find((c) => c instanceof Smes) as Smes | undefined;
-    const underTerm = underSmes ? undefined : (t.contents.find((c) => c instanceof Terminal) as Terminal | undefined);
-    for (const d of CARDINALS) {
-      const n = t.getStep(d);
-      if (!n || !n.contents.some((c) => c instanceof Cable && !c.destroyed)) continue;
-      if (underSmes) {
-        const term = n.contents.find((c) => c instanceof Terminal) as Terminal | undefined;
-        if (term && (!term.master || term.master === underSmes)) continue;
-      } else if (underTerm) {
-        const smes = n.contents.find((c) => c instanceof Smes) as Smes | undefined;
-        if (smes && (!smes.terminal || smes.terminal === underTerm)) continue;
-      }
-      dirs |= d;
+  // All power generation is handled in addAvail(). Machines use addLoad(), surplus() and avail(); things that are
+  // not machines use addDelayedload(), delayedSurplus() and newavail().
+
+  /** should_have_node(): whether the cable under this machine shows a node */
+  shouldHaveNode() {
+    return false;
+  }
+  addAvail(amount: number) {
+    if (this.powernet) {
+      this.powernet.newavail += amount;
+      return true;
     }
-    this.linkedDirs = dirs;
-    this.node = t.contents.some((c) => c instanceof PowerMachine && c.connectsToCable());
-    const parts = [1, 2, 4, 8].filter((d) => dirs & d);
-    this.iconState = parts.length ? parts.join("-") + (this.node && parts.length >= 2 ? "-node" : "") : this.node ? "1-node" : "noconnection";
-    if (!this.icon) this.icon = "icons/obj/power_cond/cable";
+    return false;
+  }
+  addLoad(amount: number) {
+    if (this.powernet) this.powernet.load += amount;
+  }
+  surplus() {
+    if (this.powernet) return clamp(this.powernet.avail - this.powernet.load, 0, this.powernet.avail);
+    return 0;
+  }
+  avail() {
+    return this.powernet ? this.powernet.avail : 0;
+  }
+  addDelayedload(amount: number) {
+    if (this.powernet) this.powernet.delayedload += amount;
+  }
+  delayedSurplus() {
+    if (this.powernet) return clamp(this.powernet.newavail - this.powernet.delayedload, 0, this.powernet.newavail);
+    return 0;
+  }
+  newavail() {
+    return this.powernet ? this.powernet.newavail : 0;
+  }
+  /** disconnect_terminal(): machines without a terminal do nothing */
+  disconnectTerminal() {}
+  /** can_terminal_dismantle() */
+  canTerminalDismantle() {
+    return false;
   }
 
-  wirecutterAct(user: Mob, tool: Item) {
-    const t = this.getTurf();
-    if (!t) return false;
-    if (t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") && (t as any).intact) return false;
-    if (this.shock(user, 50)) return true;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} cuts the cable.</span>`);
-    log(LogCategory.Game, `${user.ckey} cut a cable at ${this.x},${this.y} (${t.area.name})`);
-    const coil = world.spawn<Stack>("/obj/item/stack/cable_coil", t);
-    coil.amount = 1;
-    tool.playSound("sound/items/wirecutter.ogg", 50, true);
-    this.qdel();
+  /** connect_to_network(): join the powernet of the node cable on our turf, or of the terminal there */
+  connectToNetwork(): boolean {
+    const T = this.loc;
+    if (!T || !T.isTurf()) return false;
+    const C = getCableNode(T as Turf);
+    if (!C || !C.powernet) {
+      const term = (T as Turf).contents.find((c): c is Terminal => c instanceof Terminal);
+      if (!term || !term.powernet) return false;
+      term.powernet.addMachine(this);
+      return true;
+    }
+    C.powernet.addMachine(this);
     return true;
   }
 
-  /** Zap whoever touched us if there's juice in the net */
-  shock(user: Mob, chance: number) {
-    if (!this.powernet || this.powernet.avail <= 0 || !prob(chance)) return false;
-    return electrocute(user, this.powernet, this);
+  /** disconnect_from_network() */
+  disconnectFromNetwork(): boolean {
+    if (!this.powernet) return false;
+    this.powernet.removeMachine(this);
+    return true;
   }
 
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if ((user as any).slots?.glasses?.isType?.("/obj/item/clothing/glasses/meson") || user.hasUnlimitedAccess()) l.push(`<span class='notice'>Power: ${Math.round(this.powernet?.viewavail ?? 0)} W.</span>`);
-    return l;
+  /** attackby(): lay a wire from the turf you are standing on */
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (W instanceof CableCoil) {
+      const T = user.loc as Turf | null;
+      if (!T?.isTurf() || T.intact || !T.isType("/turf/open/floor")) return true;
+      if (getDist(this, user) > 1) return true;
+      W.placeTurf(T, user);
+      return true;
+    }
+    return super.attackBy(W, user, params);
+  }
+
+  /** get_connections(): the cables without a powernet on the neighbouring turfs */
+  getConnections(): Cable[] {
+    const out: Cable[] = [];
+    const here = this.getTurf();
+    for (const card of CARDINALS) {
+      const T = here?.getStep(card);
+      if (T) for (const C of T.contents) if (C instanceof Cable && !C.powernet) out.push(C);
+    }
+    return out;
+  }
+  /** get_marked_connections(): every cable on the neighbouring turfs */
+  getMarkedConnections(): Cable[] {
+    const out: Cable[] = [];
+    const here = this.getTurf();
+    for (const card of CARDINALS) {
+      const T = here?.getStep(card);
+      if (T) for (const C of T.contents) if (C instanceof Cable) out.push(C);
+    }
+    return out;
+  }
+  /** get_indirect_connections(): the cables without a powernet on our own turf */
+  getIndirectConnections(): Cable[] {
+    return (this.getTurf()?.contents ?? []).filter((C): C is Cable => C instanceof Cable && !C.powernet);
   }
 }
 
-/** Zaps a mob with power from a net. Insulated gloves stop it. Returns true if they got shocked */
-export function electrocute(user: Mob, net: Powernet, source: Atom): boolean {
-  if (!(user instanceof Living)) return false;
-  const gloves = (user as Human).slots?.gloves;
-  const siemens = gloves ? gloves.siemensCoefficient : 1;
-  if (siemens <= 0) return false;
-  const power = net.avail;
-  if (power <= 0) return false;
-  const dmg = clamp(Math.round(power / 10000), 10, 90) * siemens;
-  doSparks(5, source);
-  user.adjustFireLoss(dmg);
-  user.paralyze(Math.min(100, dmg * 2));
-  user.jitteriness += 20;
-  user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} was shocked by ${escapeHtml(source.name)}!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body!</span>", undefined, user);
-  user.playSound("sound/effects/sparks4.ogg", 50, true);
-  log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} electrocuted by ${source.name} for ${dmg}`);
-  world.events.emit("mobShocked", user, dmg);
+function getDist(a: Atom, b: Atom) {
+  const A = a.getTurf(), B = b.getTurf();
+  if (!A || !B) return Infinity;
+  return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y));
+}
+
+/** update_cable_icons_on_turf() */
+export function updateCableIconsOnTurf(T: Turf) {
+  for (const C of T.contents) if (C instanceof Cable) C.updateIcon();
+}
+
+/** turf/can_have_cabling(): space only takes cable on a catwalk */
+export function canHaveCabling(T: Turf) {
+  if (T.isType("/turf/open/space")) return T.contents.some((c) => c.isType("/obj/structure/lattice/catwalk"));
   return true;
 }
-(world as any).electrocute = electrocute;
 
-/** The coil. Lay cable on plating by clicking it */
-export class CableCoil extends Stack {
-  override type = "/obj/item/stack/cable_coil";
-  override maxAmount = 30;
-  override singularName = "cable piece";
-  override initialize() {
-    super.initialize();
-    if (this.amount <= 1 && this.type === "/obj/item/stack/cable_coil") this.amount = this.maxAmount;
+/** turf/can_lay_cable() */
+export function canLayCable(T: Turf) {
+  return canHaveCabling(T) && !T.intact;
+}
+
+/** turf/get_cable_node(): the first cable on the turf, if it can have any */
+export function getCableNode(T: Turf): Cable | null {
+  if (!canHaveCabling(T)) return null;
+  for (const C of T.contents) {
+    if (C instanceof Cable) {
+      C.updateIcon();
+      return C;
+    }
   }
-  override updateIconState() {
-    this.iconState = this.amount < 3 ? `coil${this.amount}` : "coil";
+  return null;
+}
+
+/** area/get_apc() */
+export function getApc(A: Area): (PowerMachine & ApcLike) | null {
+  return (A.apc as (PowerMachine & ApcLike) | null) ?? null;
+}
+
+// ---- powernet handling ----
+
+/** propagate_network(): replace the old powernet with a new one throughout the network */
+export function propagateNetwork(C: Cable, PN: Powernet, skipAssignedPowernets = false) {
+  const foundMachines: PowerMachine[] = [];
+  const cables = new Set<Cable>([C]);
+  for (const working of cables) {
+    for (const entry of working.getCableConnections(skipAssignedPowernets)) cables.add(entry);
   }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity) return;
-    const t = target.isTurf() ? target : target.getTurf();
-    if (!t || !t.isType("/turf/open")) return;
-    if ((t as any).intact && !t.isType("/turf/open/floor/plating") && !t.isType("/turf/open/space")) {
-      user.toChat("<span class='warning'>You can't lay cable there unless the floor tiles are removed!</span>");
-      return;
-    }
-    // turf/open/space/can_have_cabling(): only on a catwalk
-    if (t.isType("/turf/open/space") && !t.contents.some((c) => c.isType("/obj/structure/lattice/catwalk"))) {
-      user.toChat("<span class='warning'>You can't lay cable there without a catwalk!</span>");
-      return;
-    }
-    if (t.contents.some((c) => c instanceof Cable)) {
-      user.toChat("<span class='warning'>There's already a cable at that position!</span>");
-      return;
-    }
-    if (!this.use(1)) return;
-    world.spawn("/obj/structure/cable", t);
-    this.playSound("sound/items/deconstruct.ogg", 30, true);
+  for (const entry of cables) {
+    PN.addCable(entry);
+    foundMachines.push(...entry.getMachineConnections(skipAssignedPowernets));
+  }
+  // Now that the powernet is set, connect the machines found to it
+  for (const PM of foundMachines) {
+    if (!PM.connectToNetwork()) PM.disconnectFromNetwork();
   }
 }
 
-// ---- power machines ----
-export class PowerMachine extends Machinery {
-  override type = "/obj/machinery/power";
+/** merge_powernets(): the bigger network (in cable count) absorbs the other */
+export function mergePowernets(net1: Powernet | null, net2: Powernet | null): Powernet | undefined {
+  if (!net1 || !net2 || net1 === net2) return undefined;
+  if (net1.cables.size < net2.cables.size) [net1, net2] = [net2, net1];
+  for (const C of [...net2.cables]) net1.addCable(C);
+  for (const Node of [...net2.nodes]) {
+    if (!Node.connectToNetwork()) Node.disconnectFromNetwork();
+  }
+  return net1;
+}
+
+/** SSmachines.makepowernets(): build every powernet from scratch */
+export function makePowernets() {
+  for (const PN of [...SSmachines.powernets]) (PN as Powernet).destroy();
+  SSmachines.powernets.clear();
+  for (const PC of cableList) {
+    if (!PC.powernet) {
+      const fresh = new Powernet();
+      fresh.addCable(PC);
+      propagateNetwork(PC, PC.powernet!);
+    }
+  }
+}
+SSmachines.makePowernets = makePowernets;
+
+/** SSmachines.setup_template_powernets(): cables loaded after the round started */
+export function setupTemplatePowernets(cables: Cable[]) {
+  for (const PC of cables) {
+    if (!PC.powernet && !PC.destroyed) {
+      const fresh = new Powernet();
+      fresh.addCable(PC);
+      propagateNetwork(PC, PC.powernet!);
+    }
+  }
+}
+
+const pendingTemplateCables = new Set<Cable>();
+let templateQueued = false;
+function queueTemplateCable(C: Cable) {
+  pendingTemplateCables.add(C);
+  if (templateQueued) return;
+  templateQueued = true;
+  queueMicrotask(() => {
+    templateQueued = false;
+    const list = [...pendingTemplateCables];
+    pendingTemplateCables.clear();
+    setupTemplatePowernets(list);
+  });
+}
+
+type ApcLike = { terminal: Terminal | null; cell: (Item & { charge: number; use(n: number): boolean; getElectrocuteDamage(): number }) | null; area: Area | null };
+type CellLike = Item & { charge: number; use(n: number): boolean; getElectrocuteDamage(): number };
+
+/**
+ * electrocute_mob(): shock a mob from a power source and drain the energy it took.
+ * The source can be an area (its APC), a cable (its powernet), a powernet, a power cell or an APC. Returns the
+ * energy drained.
+ */
+export function electrocuteMob(M: Mob | null, powerSource: Area | Cable | Powernet | Atom | null | undefined, source: Atom, siemensCoeff = 1, distCheck = false): number {
+  if (!M || !(M instanceof Living) || M.loc?.isType("/obj/mecha")) return 0;
+  if (distCheck && getDist(source, M) > 1) return 0;
+  if (M instanceof Human) {
+    const G = M.slots.gloves;
+    if (G && G.siemensCoefficient === 0) return 0;
+  }
+  let sourceArea: Area | null = null;
+  let src: unknown = powerSource;
+  if (src && (src as Atom).isType?.("/area")) {
+    sourceArea = src as Area;
+    src = getApc(sourceArea);
+  }
+  if (src instanceof Cable) src = src.powernet;
+  let PN: Powernet | null = null;
+  let cell: CellLike | null = null;
+  if (src instanceof Powernet) PN = src;
+  else if (src && (src as Atom).isType?.("/obj/item/stock_parts/cell")) cell = src as CellLike;
+  else if (src && (src as Atom).isType?.("/obj/machinery/power/apc")) {
+    const apc = src as PowerMachine & ApcLike;
+    cell = apc.cell;
+    if (apc.terminal) PN = apc.terminal.powernet;
+  } else if (!src) return 0;
+  else {
+    log(LogCategory.Admin, `ERROR: electrocute_mob(${M.name}, ${String(src)}, ${source.name}): wrong power_source`);
+    return 0;
+  }
+  if (!cell && !PN) return 0;
+  const PNDamage = PN ? PN.getElectrocuteDamage() : 0;
+  const cellDamage = cell ? cell.getElectrocuteDamage() : 0;
+  let shockDamage = 0;
+  let usingNet: boolean;
+  if (PNDamage >= cellDamage) {
+    usingNet = true;
+    shockDamage = PNDamage;
+  } else {
+    usingNet = false;
+    shockDamage = cellDamage;
+  }
+  const drainedHp = M.electrocuteAct(shockDamage, source, siemensCoeff) || 0;
+  log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} was electrocuted by ${source.name}`);
+  const drainedEnergy = drainedHp * 20;
+  if (sourceArea) sourceArea.usePower(drainedEnergy / CELLRATE, "equip");
+  else if (usingNet && PN) {
+    const drainedPower = drainedEnergy / CELLRATE;
+    PN.delayedload += Math.min(drainedPower, Math.max(PN.newavail - PN.delayedload, 0));
+  } else if (cell) cell.use(drainedEnergy);
+  return drainedEnergy;
+}
+
+// ---- cables ----
+
+/** GLOB.cable_list */
+export const cableList = new Set<Cable>();
+
+/** GLOB.wire_node_generating_types: things that aren't power machines but still give the cable under them a node */
+const WIRE_NODE_GENERATING_TYPES = ["/obj/structure/grille"];
+
+const UNDER_SMES = -1;
+const UNDER_TERMINAL = 1;
+
+/** /obj/structure/cable */
+export class Cable extends Obj {
+  override type = "/obj/structure/cable";
+  override anchored = true;
+  /** Underfloor */
+  level = 1;
+  /** Bitflag of the directions this cable links to */
+  linkedDirs = 0;
+  /** Used for the sprite */
+  node = false;
   powernet: Powernet | null = null;
 
-  /** Does this machine plug into the cable on its own tile */
-  connectsToCable() {
-    return true;
+  override initialize() {
+    super.initialize();
+    const T = this.getTurf();
+    if (this.level === 1 && T) this.hide(T.intact);
+    cableList.add(this);
+    this.connectWire();
+    // Cables loaded after SSmachines built the powernets (shuttles, ruins, away missions) get theirs once the load ends
+    if (SSmachines.initialized && world.mapload) queueTemplateCable(this);
   }
+
+  /** connect_wire(): link to the cables on every cardinal neighbour. An SMES never links to its own terminal */
+  connectWire(clearBeforeUpdating = false) {
+    let underThing = 0;
+    if (clearBeforeUpdating) this.linkedDirs = 0;
+    let searchParent: PowerMachine | null = null;
+    const here = this.getTurf();
+    if (!here) return;
+    for (const P of here.contents) {
+      if (P instanceof Terminal) {
+        underThing = UNDER_TERMINAL;
+        searchParent = P;
+        break;
+      }
+      if (P.isType("/obj/machinery/power/smes")) {
+        underThing = UNDER_SMES;
+        searchParent = P as PowerMachine;
+        break;
+      }
+    }
+    for (const checkDir of CARDINALS) {
+      const TB = here.getStep(checkDir);
+      if (!TB) continue;
+      // Don't link an SMES to its terminal. During map loading a terminal may not have found its SMES yet, so an
+      // unclaimed terminal (or SMES) counts as linked too
+      if (underThing === UNDER_SMES) {
+        const term = TB.contents.find((c): c is Terminal => c instanceof Terminal);
+        if (term && (!term.master || term.master === searchParent)) continue;
+      } else if (underThing === UNDER_TERMINAL) {
+        const S = TB.contents.find((c) => c.isType("/obj/machinery/power/smes")) as (PowerMachine & { terminal: Terminal | null }) | undefined;
+        if (S && (!S.terminal || S.terminal === searchParent)) continue;
+      }
+      const inverse = turn180(checkDir);
+      for (const C of TB.contents) {
+        if (!(C instanceof Cable)) continue;
+        this.linkedDirs |= checkDir;
+        C.linkedDirs |= inverse;
+        C.updateIcon();
+      }
+    }
+    this.updateIcon();
+  }
+
+  override destroy() {
+    // Clear the linked indicator bitflags
+    const here = this.getTurf();
+    for (const checkDir of CARDINALS) {
+      if (!(this.linkedDirs & checkDir)) continue;
+      const C = here?.getStep(checkDir)?.contents.find((c): c is Cable => c instanceof Cable);
+      if (C) {
+        C.linkedDirs &= ~turn180(checkDir);
+        C.updateIcon();
+      }
+    }
+    if (this.powernet) this.cutCableFromPowernet();
+    cableList.delete(this);
+    super.destroy();
+  }
+
+  override deconstruct(_disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      const coil = world.spawn<CableCoil>("/obj/item/stack/cable_coil", this.getTurf());
+      coil.amount = 1;
+      coil.updateIcon();
+    }
+    this.qdel();
+  }
+
+  /** hide(): underfloor cables are invisible under an intact floor */
+  hide(intact: boolean) {
+    if (this.level === 1 && this.loc?.isTurf()) this.invisibility = intact ? INVISIBILITY_MAXIMUM : 0;
+    this.updateIcon();
+  }
+
+  override updateIconState() {
+    if (!this.linkedDirs) {
+      this.iconState = "noconnection";
+      return;
+    }
+    const dirs = CARDINALS.filter((d) => this.linkedDirs & d).map(String);
+    let dirString = dirs.join("-");
+    if (dirs.length > 1) {
+      for (const O of this.getTurf()?.contents ?? []) {
+        if (!(O instanceof Obj)) continue;
+        if (WIRE_NODE_GENERATING_TYPES.includes(O.type)) {
+          dirString += "-node";
+          break;
+        } else if (O instanceof PowerMachine && O.shouldHaveNode()) {
+          dirString += "-node";
+          break;
+        }
+      }
+    }
+    this.iconState = dirString;
+  }
+
+  /** handlecable(): wirecutters cut it, a multitool reads the power passing through */
+  override attackBy(W: Item, user: Mob): boolean {
+    const T = this.getTurf();
+    if (!T || T.intact) return false;
+    if (W.isTool("wirecutter")) {
+      if (this.shock(user, 50)) return true;
+      user.visibleMessage(`${escapeHtml(user.name)} cuts the cable.`, "<span class='notice'>You cut the cable.</span>");
+      log(LogCategory.Game, `${this.name} was cut by ${user.ckey ?? user.name} at ${T.x},${T.y},${T.z} (${T.area.name})`);
+      this.deconstruct();
+      return true;
+    }
+    if (W.isTool("multitool")) {
+      if (this.powernet && this.powernet.avail > 0) user.toChat(`<span class='danger'>Total power: ${displayPower(this.powernet.avail)}\nLoad: ${displayPower(this.powernet.load)}\nExcess power: ${displayPower(this.surplus())}</span>`);
+      else user.toChat("<span class='danger'>The cable is not powered.</span>");
+      this.shock(user, 5, 0.2);
+      return true;
+    }
+    return false;
+  }
+
+  /** shock(): shock the user with probability prb */
+  shock(user: Mob, prb: number, siemensCoeff = 1) {
+    if (!prob(prb)) return false;
+    if (electrocuteMob(user, this.powernet, this, siemensCoeff)) {
+      doSparks(5, this);
+      return true;
+    }
+    return false;
+  }
+
+  singularityPull(_S: Atom, currentSize: number) {
+    if (currentSize >= STAGE_FIVE) this.deconstruct();
+  }
+
+  // ---- power ----
   addAvail(amount: number) {
     if (this.powernet) this.powernet.newavail += amount;
   }
@@ -202,557 +629,321 @@ export class PowerMachine extends Machinery {
     if (this.powernet) this.powernet.load += amount;
   }
   surplus() {
-    return this.powernet ? this.powernet.surplus() : 0;
+    if (this.powernet) return clamp(this.powernet.avail - this.powernet.load, 0, this.powernet.avail);
+    return 0;
   }
-  override initialize() {
-    super.initialize();
-    SSpower.dirty = true;
+  avail() {
+    return this.powernet ? this.powernet.avail : 0;
   }
-  override destroy() {
-    SSpower.dirty = true;
-    super.destroy();
+  addDelayedload(amount: number) {
+    if (this.powernet) this.powernet.delayedload += amount;
+  }
+  delayedSurplus() {
+    if (this.powernet) return clamp(this.powernet.newavail - this.powernet.delayedload, 0, this.powernet.newavail);
+    return 0;
+  }
+  newavail() {
+    return this.powernet ? this.powernet.newavail : 0;
+  }
+
+  // ---- cable laying helpers ----
+
+  /** mergeConnectedNetworks(): merge with the powernet of the cable in a direction */
+  mergeConnectedNetworks(direction: number) {
+    const inverseDir = !direction ? 0 : turn180(direction);
+    const TB = this.getTurf()?.getStep(direction);
+    if (!TB) return;
+    for (const C of TB.contents) {
+      if (!(C instanceof Cable) || C === this) continue;
+      if (!(C.linkedDirs & inverseDir)) continue;
+      // A matching cable without a powernet gets one (this should not happen)
+      if (!C.powernet) new Powernet().addCable(C);
+      if (this.powernet) mergePowernets(this.powernet, C.powernet);
+      else C.powernet!.addCable(this);
+    }
+  }
+
+  /** mergeConnectedNetworksOnTurf(): connect the power machines on our turf */
+  mergeConnectedNetworksOnTurf() {
+    const toConnect: PowerMachine[] = [];
+    this.node = false;
+    if (!this.powernet) new Powernet().addCable(this);
+    for (const AM of this.getTurf()?.contents ?? []) {
+      if (AM.isType("/obj/machinery/power/apc")) {
+        const N = AM as PowerMachine & ApcLike;
+        // APCs are connected through their terminal
+        if (!N.terminal) continue;
+        if (N.terminal.powernet === this.powernet) continue;
+        toConnect.push(N.terminal);
+      } else if (AM instanceof PowerMachine) {
+        if (AM.powernet === this.powernet) continue;
+        toConnect.push(AM);
+      }
+    }
+    for (const PM of toConnect) {
+      this.node = true;
+      if (!PM.connectToNetwork()) PM.disconnectFromNetwork();
+    }
+  }
+
+  /** get_cable_connections() */
+  getCableConnections(_powernetlessOnly = false): Cable[] {
+    const out: Cable[] = [];
+    const here = this.getTurf();
+    for (const checkDir of CARDINALS) {
+      if (!(this.linkedDirs & checkDir)) continue;
+      const T = here?.getStep(checkDir);
+      const C = T?.contents.find((c): c is Cable => c instanceof Cable);
+      if (C) out.push(C);
+    }
+    return out;
+  }
+
+  /** get_machine_connections(): the anchored power machines on our turf */
+  getMachineConnections(powernetlessOnly = false): PowerMachine[] {
+    const out: PowerMachine[] = [];
+    for (const P of this.getTurf()?.contents ?? []) {
+      if (!(P instanceof PowerMachine)) continue;
+      if (!powernetlessOnly || !P.powernet) if (P.anchored) out.push(P);
+    }
+    return out;
+  }
+
+  /** auto_propogate_cut_cable() */
+  autoPropogateCutCable(O: Cable) {
+    if (O && !O.destroyed) propagateNetwork(O, new Powernet());
+  }
+
+  /** propogate_if_no_network(): if propagation runs into another network, that one is used instead */
+  propogateIfNoNetwork() {
+    if (this.powernet) return;
+    propagateNetwork(this, new Powernet(), true);
+  }
+
+  /** cut_cable_from_powernet(): cut the powernet at this cable and rebuild the networks on either side */
+  cutCableFromPowernet(remove = true) {
+    if (!this.powernet) return;
+    const T1 = this.getTurf();
+    if (!T1) return;
+    // Clear the powernet of any machines on the tile first
+    for (const P of [...T1.contents]) if (P instanceof PowerMachine) P.disconnectFromNetwork();
+    const PList: Cable[] = [];
+    for (const dirCheck of CARDINALS) {
+      if (!(this.linkedDirs & dirCheck)) continue;
+      const C = T1.getStep(dirCheck)?.contents.find((c): c is Cable => c instanceof Cable);
+      if (C) PList.push(C);
+    }
+    // Take the cut cable off its turf and powernet so that propagate_network doesn't count it
+    if (remove) this.forceMove(null);
+    this.powernet.removeCable(this);
+    let first = true;
+    for (const O of PList) {
+      if (first) {
+        first = false;
+        continue;
+      }
+      // Deferred, so that a singularity or explosion destroying a line of X cables doesn't rebuild the network X times
+      queueMicrotask(() => O.autoPropogateCutCable(O));
+    }
   }
 }
 
-/** The bit of an apc/smes that sits on the cable under the floor */
+function turn180(dir: number) {
+  return ({ 1: 2, 2: 1, 4: 8, 8: 4 } as Record<number, number>)[dir] ?? 0;
+}
+
+// ---- the cable coil ----
+
+/** /obj/item/stack/cable_coil */
+export class CableCoil extends Stack {
+  override type = "/obj/item/stack/cable_coil";
+  override maxAmount = MAXCOIL;
+  override singularName = "cable piece";
+  override mergeType = "/obj/item/stack/cable_coil";
+  itemColor = "red";
+  isCyborg = false;
+
+  override initialize() {
+    // /cut has no amount set and starts with one or two pieces
+    if (this.isType("/obj/item/stack/cable_coil/cut") && !this.amount) this.amount = rand(1, 2);
+    super.initialize();
+    this.pixelX = rand(-2, 2);
+    this.pixelY = rand(-2, 2);
+    this.updateIcon();
+  }
+
+  override updateIconState() {
+    this.iconState = `coil${this.amount < 3 ? this.amount : ""}`;
+    this.name = `cable ${this.amount < 3 ? "piece" : "coil"}`;
+  }
+
+  /** cyborg/attack_self(): pick a cable colour */
+  override attackSelf(user: Mob) {
+    if (!this.isType("/obj/item/stack/cable_coil/cyborg")) return super.attackSelf(user);
+    void prompts.choose(user, "Pick a cable color.", ["red", "yellow", "green", "blue", "pink", "orange", "cyan", "white"]).then((c) => {
+      if (!c) return;
+      this.itemColor = c;
+      this.updateIcon();
+    });
+  }
+
+  /** attack(): cable mends the burnt wiring of a robotic limb */
+  override attack(H: Mob, user: Mob) {
+    if (!(H instanceof Human)) return super.attack(H, user);
+    const zone = checkZoneOf(user.zoneSelected);
+    if (zone === "chest" || H.missingLimbs.has(zone) || !H.roboticLimbs.has(zone)) return super.attack(H, user);
+    void (async () => {
+      if (user === H) {
+        user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to fix some of the wires in ${escapeHtml(H.name)}'s ${zoneName(zone)}.</span>`, `<span class='notice'>You start fixing some of the wires in ${H === user ? "your" : `${escapeHtml(H.name)}'s`} ${zoneName(zone)}.</span>`);
+        if (!(await user.doAfter(50, H))) return true;
+      }
+      const { itemHealRobotic } = await import("../mobs/limbs");
+      if (itemHealRobotic(H, user, 0, 15)) this.use(1);
+      return true;
+    })();
+  }
+
+  /** give(): add cable to the stack */
+  give(extra: number) {
+    this.amount = Math.min(this.maxAmount, this.amount + extra);
+    this.updateIcon();
+  }
+
+  /** get_new_cable() */
+  getNewCable(location: Turf): Cable {
+    return world.spawn<Cable>("/obj/structure/cable", location);
+  }
+
+  /** place_turf(): called when the coil is clicked on a turf */
+  placeTurf(T: Turf, user: Mob): Cable | null {
+    if (!user.loc?.isTurf()) return null;
+    if (!T.isTurf() || T.intact || !canHaveCabling(T)) {
+      user.toChat("<span class='warning'>You can only lay cables on catwalks and plating!</span>");
+      return null;
+    }
+    if (this.amount < 1) {
+      user.toChat("<span class='warning'>There is no cable left!</span>");
+      return null;
+    }
+    if (getDist(T, user) > 1) {
+      user.toChat("<span class='warning'>You can't lay cable at a place that far away!</span>");
+      return null;
+    }
+    if (T.contents.some((c) => c instanceof Cable)) {
+      user.toChat("<span class='warning'>There's already a cable at that position!</span>");
+      return null;
+    }
+    const C = this.getNewCable(T);
+    // Give the cable a new powernet; it is merged with its neighbours' right after
+    new Powernet().addCable(C);
+    for (const dirCheck of CARDINALS) C.mergeConnectedNetworks(dirCheck);
+    C.mergeConnectedNetworksOnTurf();
+    this.use(1);
+    if (C.shock(user, 50)) {
+      if (prob(50)) {
+        const coil = world.spawn<CableCoil>("/obj/item/stack/cable_coil", C.getTurf());
+        coil.amount = 1;
+        coil.updateIcon();
+        C.deconstruct();
+      }
+    }
+    return C;
+  }
+
+  /** turf/attackby(): a coil on a turf that can take cable lays it there */
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity) return;
+    if (!target.isTurf()) return;
+    const T = target as Turf;
+    if (!canLayCable(T)) return;
+    if (T.contents.some((c) => c instanceof Cable)) return;
+    this.placeTurf(T, user);
+  }
+}
+
+function checkZoneOf(z: string): string {
+  const map: Record<string, string> = { eyes: "head", mouth: "head", groin: "chest", l_hand: "l_arm", r_hand: "r_arm", l_foot: "l_leg", r_foot: "r_leg" };
+  return map[z] ?? z;
+}
+function zoneName(z: string) {
+  return ({ head: "head", chest: "chest", l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" } as Record<string, string>)[z] ?? z;
+}
+
+// ---- the terminal ----
+
+/** /obj/machinery/power/terminal: the underfloor wiring an APC or SMES connects to the grid through */
 export class Terminal extends PowerMachine {
   override type = "/obj/machinery/power/terminal";
   level = 1;
   master: PowerMachine | null = null;
-  override initialize() {
-    super.initialize();
-    hideUnderfloor(this);
-  }
-}
-
-// ---- APC ----
-const CH_OFF = 0, CH_AUTOOFF = 1, CH_ON = 2, CH_AUTOON = 3;
-
-export class Apc extends PowerMachine implements UIHost {
-  override type = "/obj/machinery/power/apc";
-  areastring: string | null = null;
-  area: Area | null = null;
-  cellCharge = 0;
-  cellMax = 10000;
-  cellType = "/obj/item/stock_parts/cell/upgraded";
-  startCharge = 90;
-  hasCell = true;
-  operating = true;
-  locked = true;
-  coverlocked = true;
-  opened = 0;
-  shorted = 0;
-  equipment = CH_AUTOON;
-  lighting = CH_AUTOON;
-  environ = CH_AUTOON;
-  charging = 0;
-  chargemode = true;
-  lastused = { equip: 0, light: 0, environ: 0, total: 0 };
-  terminal: Terminal | null = null;
-  malfhack = false;
-  /** nightshift_lights: the lights in this area are on their dim night setting */
-  nightshiftLights = false;
-  lastNightshiftSwitch = -Infinity;
-  uiKind = "apc";
-  uiSize: [number, number] = [420, 420];
-  /** The power flow control console that has this APC open remotely (apc_control.dm remote_control) */
-  remoteControl: { operator: Mob | null } | null = null;
-  uiCanUse(user: Mob) {
-    if (this.remoteControl?.operator === user) return true;
-    return user.adjacent(this) || user.isType("/mob/living/silicon") || user.isType("/mob/dead");
-  }
-  override connectsToCable() {
-    return false; // Apcs connect through their terminal
-  }
 
   override initialize() {
     super.initialize();
-    this.usePower = 0;
-    this.area = this.areastring ? world.areas.get(this.areastring) ?? this.getTurf()?.area ?? null : this.getTurf()?.area ?? null;
-    if (this.area) this.area.apc = this;
-    // Cells: the original used stock parts. capacity by type, same numbers
-    const caps: Record<string, number> = { "/obj/item/stock_parts/cell/upgraded": 2500, "/obj/item/stock_parts/cell/high": 10000, "/obj/item/stock_parts/cell/upgraded/plus": 5000, "/obj/item/stock_parts/cell": 1000 };
-    this.cellMax = this.type.includes("highcap/ten_k") ? 10000 : this.type.includes("highcap/five_k") ? 5000 : this.type.includes("highcap") ? 10000 : caps[this.cellType] ?? 2500;
-    this.cellCharge = (this.cellMax * this.startCharge) / 100;
-    // Make our terminal if the map didn't
-    const t = this.getTurf();
-    if (t) {
-      this.terminal = t.contents.find((c) => c instanceof Terminal) as Terminal | undefined ?? null;
-      if (!this.terminal) {
-        this.terminal = world.spawn<Terminal>("/obj/machinery/power/terminal", t);
-        this.terminal.dir = this.dir;
-      }
-      this.terminal.master = this;
-    }
-    this.updateIcon();
-    this.applyChannels();
+    const T = this.getTurf();
+    if (this.level === 1 && T) this.hide(T.intact);
   }
 
-  override powerChange() {}
-
-  override updateIconState() {
-    this.iconState = this.stat & BROKEN ? "apc-b" : this.opened ? "apc1" : "apc0";
+  override destroy() {
+    if (this.master) {
+      this.master.disconnectTerminal();
+      this.master = null;
+    }
+    super.destroy();
   }
 
-  override buildOverlays(): Overlay[] {
-    if (this.stat & BROKEN || this.opened || !this.operating) return [];
-    return [
-      { icon: this.icon, state: `apcox-${this.locked ? 1 : 0}`, layer: 0.1, plane: 16 },
-      { icon: this.icon, state: `apco3-${this.charging}`, layer: 0.1, plane: 16 },
-      { icon: this.icon, state: `apco0-${this.equipment}`, layer: 0.1, plane: 16 },
-      { icon: this.icon, state: `apco1-${this.lighting}`, layer: 0.1, plane: 16 },
-      { icon: this.icon, state: `apco2-${this.environ}`, layer: 0.1, plane: 16 },
-    ];
+  override shouldHaveNode() {
+    return true;
   }
 
-  /** Flip the area channels to match our settings */
-  applyChannels() {
-    const a = this.area;
-    if (!a) return;
-    const on = (ch: number) => this.operating && !(this.stat & (BROKEN | MAINT)) && this.hasCell && (ch === CH_ON || ch === CH_AUTOON);
-    const eq = on(this.equipment), li = on(this.lighting), en = on(this.environ);
-    if (eq !== a.powerEquip || li !== a.powerLight || en !== a.powerEnviron) {
-      a.powerEquip = eq;
-      a.powerLight = li;
-      a.powerEnviron = en;
-      a.powerChange();
-    }
-    this.updateIcon();
-  }
-
-  /** Called by SSpower every power tick (2s) */
-  powerTick(seconds: number) {
-    const a = this.area;
-    if (!a || this.stat & BROKEN) return;
-    const used = a.usedEquip + a.usedLight + a.usedEnviron;
-    this.lastused = { equip: a.usedEquip, light: a.usedLight, environ: a.usedEnviron, total: used };
-    a.usedEquip = a.usedLight = a.usedEnviron = 0;
-    if (!this.operating) {
-      this.applyChannels();
-      return;
-    }
-    const net = this.terminal?.powernet ?? null;
-    // The original used W and cell units at a 0.002 CELLRATE. same here so cells drain at the same speed
-    const CELLRATE = 0.002;
-    const needCell = used * CELLRATE;
-    const fromNet = net ? net.draw(used) : 0;
-    const shortfall = (used - fromNet) * CELLRATE;
-    if (shortfall > 0) this.cellCharge = Math.max(0, this.cellCharge - shortfall);
-    // charge the cell with whatever surplus is left (up to a quarter of the cell per tick)
-    this.charging = 0;
-    if (net && this.chargemode && this.cellCharge < this.cellMax) {
-      const want = Math.min((this.cellMax - this.cellCharge) / CELLRATE, this.cellMax * 0.25 / CELLRATE * 0.05);
-      const got = net.draw(want);
-      if (got > 0) {
-        this.cellCharge = Math.min(this.cellMax, this.cellCharge + got * CELLRATE);
-        this.charging = 1;
-      }
-    }
-    if (this.cellCharge >= this.cellMax) this.charging = 2;
-    void needCell;
-    // auto channel shutoff as the cell runs down. Same thresholds as the original
-    const pct = (this.cellCharge / this.cellMax) * 100;
-    const auto = (ch: number, threshold: number) => (ch === CH_AUTOON && pct < threshold ? CH_AUTOOFF : ch === CH_AUTOOFF && pct >= threshold + 5 ? CH_AUTOON : ch);
-    if (this.cellCharge <= 0) {
-      this.equipment = auto(this.equipment, 101);
-      this.lighting = auto(this.lighting, 101);
-      this.environ = auto(this.environ, 101);
+  override hide(intact: boolean) {
+    if (intact) {
+      this.invisibility = INVISIBILITY_MAXIMUM;
+      this.iconState = "term-f";
     } else {
-      this.equipment = auto(this.equipment, 15);
-      this.lighting = auto(this.lighting, 30);
-      this.environ = auto(this.environ, 0.01);
+      this.invisibility = 0;
+      this.iconState = "term";
     }
-    this.applyChannels();
   }
 
-  override attackHand(user: Mob) {
-    if (this.opened && this.hasCell && user.adjacent(this) && !user.incapacitated()) {
-      // Taking the cell out of an open apc
-      this.hasCell = false;
-      const cell = world.spawn<Item>(this.cellType, this.getTurf());
-      (cell as any).charge = this.cellCharge;
-      this.cellCharge = 0;
-      user.putInActiveHand(cell);
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} removes the power cell from ${escapeHtml(this.name)}.</span>`);
-      this.applyChannels();
-      return true;
-    }
-    openUI(user, this);
-    return true;
-  }
-
-  override attackBy(item: Item, user: Mob) {
-    if ((item as any).getId?.()) {
-      if (this.opened) {
-        user.toChat("<span class='warning'>You must close the cover to swipe an ID card!</span>");
-      } else if (this.emagged || this.stat & BROKEN) {
-        user.toChat("<span class='warning'>Nothing happens!</span>");
-      } else if (this.allowed(user)) {
-        this.locked = !this.locked;
-        user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the APC interface.</span>`);
-        this.updateIcon();
-      } else user.toChat("<span class='warning'>Access denied.</span>");
-      return true;
-    }
-    if (item.isType("/obj/item/stock_parts/cell") && this.opened && !this.hasCell) {
-      user.unequip(item);
-      this.cellCharge = (item as any).charge ?? 0;
-      this.cellMax = (item as any).maxcharge ?? this.cellMax;
-      this.cellType = item.type;
-      this.hasCell = true;
-      item.qdel();
-      user.toChat("<span class='notice'>You insert the power cell.</span>");
-      this.applyChannels();
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-
-  crowbarAct(user: Mob, tool: Item) {
-    if (this.coverlocked && !this.opened && !this.emagged) {
-      user.toChat("<span class='warning'>The cover is locked and cannot be opened!</span>");
-      return true;
-    }
-    this.opened = this.opened ? 0 : 1;
-    tool.playSound("sound/items/crowbar.ogg", 50, true);
-    this.updateIcon();
-    return true;
-  }
-
-  override emagAct(user: Mob | null) {
-    if (this.emagged || this.opened) return false;
-    this.objFlags |= EMAGGED;
-    this.locked = false;
-    doSparks(3, this);
-    user?.toChat("<span class='notice'>You emag the APC interface.</span>");
-    this.updateIcon();
-    return true;
-  }
-
-  uiData(user: Mob) {
-    const silicon = user.hasUnlimitedAccess();
-    return {
-      locked: this.locked && !silicon,
-      operating: this.operating,
-      charge: Math.round((this.cellCharge / this.cellMax) * 100),
-      hasCell: this.hasCell,
-      charging: this.charging,
-      chargemode: this.chargemode,
-      externalPower: (this.terminal?.powernet?.avail ?? 0) > 0,
-      totalLoad: Math.round(this.lastused.total),
-      channels: [
-        { name: "Equipment", key: "equipment", value: this.equipment, load: Math.round(this.lastused.equip) },
-        { name: "Lighting", key: "lighting", value: this.lighting, load: Math.round(this.lastused.light) },
-        { name: "Environment", key: "environ", value: this.environ, load: Math.round(this.lastused.environ) },
-      ],
-      coverlocked: this.coverlocked,
-      nightshiftLights: this.nightshiftLights,
-    };
-  }
-  /** set_nightshift(): every light in the area follows */
-  setNightshift(on: boolean) {
-    this.nightshiftLights = on;
-    if (!this.area) return;
-    for (const t of this.area.turfs) for (const c of t.contents) {
-      const l = c as typeof c & { nightshiftEnabled?: boolean; updateLight?(): void };
-      if (c.isType("/obj/machinery/light") && typeof l.updateLight === "function") {
-        l.nightshiftEnabled = on;
-        l.updateLight();
-      }
-    }
-  }
-  /** toggle_nightshift_lights(): about ten seconds between flips */
-  toggleNightshiftLights(user: Mob | null) {
-    if (this.lastNightshiftSwitch > world.time - 100) {
-      user?.toChat(`<span class='warning'>${escapeHtml(this.name)}'s night lighting circuit breaker is still cycling!</span>`);
+  /** dismantle(): cut the terminal's cables */
+  async dismantle(user: Mob, I: Item) {
+    const T = this.loc;
+    if (T?.isTurf() && (T as Turf).intact) {
+      user.toChat("<span class='warning'>You must first expose the power terminal!</span>");
       return;
     }
-    this.lastNightshiftSwitch = world.time;
-    this.setNightshift(!this.nightshiftLights);
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (this.locked && !user.hasUnlimitedAccess()) return false;
-    switch (action) {
-      case "breaker":
-        this.operating = !this.operating;
-        log(LogCategory.Game, `${user.ckey} turned ${this.operating ? "on" : "off"} the ${this.name}`);
-        break;
-      case "charge":
-        this.chargemode = !this.chargemode;
-        break;
-      case "cover":
-        this.coverlocked = !this.coverlocked;
-        break;
-      case "toggle_nightshift":
-        this.toggleNightshiftLights(user);
-        return true;
-      case "channel": {
-        const key = String(params.channel) as "equipment" | "lighting" | "environ";
-        const v = Number(params.value);
-        if (!["equipment", "lighting", "environ"].includes(key) || ![CH_OFF, CH_ON, CH_AUTOON].includes(v)) return false;
-        this[key] = v;
-        break;
-      }
-      default:
-        return false;
-    }
-    this.applyChannels();
-    return true;
-  }
-
-  override exAct(severity: number) {
-    if (severity <= 2) this.objBreak();
-  }
-  override objBreak() {
-    super.objBreak();
-    this.applyChannels();
-  }
-}
-
-// ---- SMES ----
-export class Smes extends PowerMachine implements UIHost {
-  override type = "/obj/machinery/power/smes";
-  capacity = 5e6;
-  charge = 0;
-  inputAttempt = true;
-  inputting = true;
-  inputLevel = 50000;
-  inputLevelMax = 200000;
-  outputAttempt = true;
-  outputting = true;
-  outputLevel = 50000;
-  outputLevelMax = 200000;
-  outputUsed = 0;
-  inputAvailable = 0;
-  terminal: Terminal | null = null;
-  uiKind = "smes";
-  uiSize: [number, number] = [360, 300];
-  override connectsToCable() {
-    return true; // Output side goes into the cable under the smes
-  }
-  override initialize() {
-    super.initialize();
-    this.usePower = 0;
-    // The terminal is next to us (in the direction we face in the original)
-    for (const n of world.neighbours(this.getTurf()!)) {
-      const term = n.contents.find((c) => c instanceof Terminal) as Terminal | undefined;
-      if (term) {
-        this.terminal = term;
-        term.master = this;
-        break;
-      }
-    }
-    // Roundstart smes come partly charged on station maps (the original set charge in the map/subtype)
-    if (!this.charge && !this.type.includes("empty")) this.charge = this.capacity * 0.3;
-    this.updateIcon();
-  }
-  override powerChange() {}
-  override buildOverlays(): Overlay[] {
-    if (this.stat & BROKEN) return [];
-    const lvl = Math.min(5, Math.round((this.charge / this.capacity) * 5));
-    const o: Overlay[] = [{ icon: this.icon, state: `smes-op${this.outputting ? 1 : 0}`, layer: 0.1, plane: 16 }, { icon: this.icon, state: `smes-oc${this.inputting ? 1 : 0}`, layer: 0.1, plane: 16 }];
-    if (lvl > 0) o.push({ icon: this.icon, state: `smes-og${lvl}`, layer: 0.1, plane: 16 });
-    return o;
-  }
-  powerTick(seconds: number) {
-    if (this.stat & BROKEN) return;
-    const SMESRATE = 0.05;
-    // Input from the terminal side
-    const tnet = this.terminal?.powernet ?? null;
-    this.inputting = false;
-    if (this.inputAttempt && tnet && this.charge < this.capacity) {
-      const got = tnet.draw(this.inputLevel);
-      this.inputAvailable = tnet.avail;
-      if (got > 0) {
-        this.charge = Math.min(this.capacity, this.charge + got * SMESRATE);
-        this.inputting = true;
-      }
-    }
-    // Output into our own net
-    this.outputting = false;
-    if (this.outputAttempt && this.powernet && this.charge > 0) {
-      const out = Math.min(this.outputLevel, this.charge / SMESRATE);
-      this.charge -= out * SMESRATE;
-      this.addAvail(out);
-      this.outputUsed = out;
-      this.outputting = out > 0;
-    }
-    this.updateIcon();
-  }
-  uiData() {
-    return {
-      capacityPercent: Math.round((this.charge / this.capacity) * 100),
-      charge: Math.round(this.charge),
-      capacity: this.capacity,
-      inputAttempt: this.inputAttempt,
-      inputting: this.inputting,
-      inputLevel: this.inputLevel,
-      inputLevelMax: this.inputLevelMax,
-      inputAvailable: Math.round(this.inputAvailable),
-      outputAttempt: this.outputAttempt,
-      outputting: this.outputting,
-      outputLevel: this.outputLevel,
-      outputLevelMax: this.outputLevelMax,
-      outputUsed: Math.round(this.outputUsed),
-    };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    switch (action) {
-      case "tryinput": this.inputAttempt = !this.inputAttempt; break;
-      case "tryoutput": this.outputAttempt = !this.outputAttempt; break;
-      case "input": this.inputLevel = clamp(Number(params.value) || 0, 0, this.inputLevelMax); break;
-      case "output": this.outputLevel = clamp(Number(params.value) || 0, 0, this.outputLevelMax); break;
-      default: return false;
-    }
-    log(LogCategory.Game, `${user.ckey} changed ${this.name} settings: ${action} ${params.value ?? ""}`);
-    this.updateIcon();
-    return true;
-  }
-}
-
-// ---- generators ----
-export class Pacman extends PowerMachine {
-  override type = "/obj/machinery/power/port_gen";
-  sheets = 0;
-  maxSheets = 100;
-  active = false;
-  powerGen = 5000;
-  powerOutput = 1;
-  sheetPath = "/obj/item/stack/sheet/mineral/plasma";
-  sheetLeft = 0;
-  override attackHand(user: Mob) {
-    if (!this.anchored) {
-      user.toChat("<span class='warning'>The generator needs to be secured first!</span>");
-      return true;
-    }
-    if (!this.sheets && !this.active) {
-      user.toChat("<span class='warning'>It has no fuel!</span>");
-      return true;
-    }
-    this.active = !this.active;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} turns ${this.active ? "on" : "off"} ${escapeHtml(this.name)}.</span>`);
-    this.iconState = this.iconState.replace(/on$/, "") + (this.active ? "on" : "");
-    return true;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType(this.sheetPath)) {
-      const s = item as Stack;
-      const n = Math.min(s.amount, this.maxSheets - this.sheets);
-      if (n > 0 && s.use(n)) {
-        this.sheets += n;
-        user.toChat(`<span class='notice'>You add ${n} sheets to the ${escapeHtml(this.name)}.</span>`);
-      }
-      return true;
-    }
-    if (item.isTool("wrench") && !this.active) {
-      this.anchored = !this.anchored;
-      SSpower.dirty = true;
-      item.playSound("sound/items/deconstruct.ogg", 50, true);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  powerTick() {
-    if (!this.active || !this.anchored) return;
-    this.sheetLeft -= 1;
-    if (this.sheetLeft <= 0) {
-      if (this.sheets <= 0) {
-        this.active = false;
-        this.iconState = this.iconState.replace(/on$/, "");
+    if (this.master && !this.master.canTerminalDismantle()) return;
+    user.visibleMessage(`${escapeHtml(user.name)} dismantles the power terminal from ${escapeHtml(this.master?.name ?? "nothing")}.`, "<span class='notice'>You begin to cut the cables...</span>");
+    this.playSound("sound/items/deconstruct.ogg", 50, true);
+    if (await I.useTool(this, user, 50)) {
+      if (this.master && !this.master.canTerminalDismantle()) return;
+      if (prob(50) && electrocuteMob(user, this.powernet, this, 1, true)) {
+        if (this.master) doSparks(5, this.master);
         return;
       }
-      this.sheets--;
-      this.sheetLeft = 13; // ~26 seconds a sheet at 2s ticks, like time_per_sheet 260
+      const coil = world.spawn<CableCoil>("/obj/item/stack/cable_coil", this.getTurf());
+      coil.amount = 10;
+      coil.updateIcon();
+      user.toChat("<span class='notice'>You cut the cables and dismantle the power terminal.</span>");
+      this.qdel();
     }
-    this.addAvail(this.powerGen * this.powerOutput);
+  }
+
+  wirecutterAct(user: Mob, I: Item) {
+    void this.dismantle(user, I);
+    return true;
   }
 }
 
-// ---- the subsystem ----
-class PowerSubsystem extends Subsystem {
-  override name = "power";
-  override wait = 20;
-  override priority = 35;
-  cables = new Set<Cable>();
-  nets: Powernet[] = [];
-  dirty = true;
-
-  /** Flood fill all the cables into networks. ~1500 cables on a station, its fine to redo it */
-  rebuild() {
-    this.dirty = false;
-    for (const c of this.cables) {
-      c.powernet = null;
-      c.updateConnections();
-    }
-    const nets: Powernet[] = [];
-    for (const start of this.cables) {
-      if (start.powernet || start.destroyed || !start.loc) continue;
-      const net = new Powernet(netIds++);
-      nets.push(net);
-      const stack: Cable[] = [start];
-      start.powernet = net;
-      while (stack.length) {
-        const c = stack.pop()!;
-        net.cables.add(c);
-        const t = c.getTurf()!;
-        for (const d of CARDINALS) {
-          if (!(c.linkedDirs & d)) continue;
-          const n = t.getStep(d);
-          if (!n) continue;
-          for (const o of n.contents) if (o instanceof Cable && !o.powernet) {
-            o.powernet = net;
-            stack.push(o);
-          }
-        }
-      }
-    }
-    // Hook machines onto the net of the cable on their tile
-    for (const a of world.instancesOf(PowerMachine)) {
-      a.powernet = null;
-      if (!a.anchored || !a.connectsToCable()) continue;
-      const cable = a.getTurf()?.contents.find((c) => c instanceof Cable) as Cable | undefined;
-      if (cable?.powernet) {
-        a.powernet = cable.powernet;
-        cable.powernet.nodes.add(a);
-      }
-    }
-    // fresh nets start with no power for one tick. Apcs ride it out on their cells
-    this.nets = nets;
-  }
-
-  override fire() {
-    if (this.dirty) this.rebuild();
-    for (const n of this.nets) {
-      n.avail = n.newavail;
-      n.viewavail = n.avail;
-      n.viewload = n.load;
-      n.newavail = 0;
-      n.load = 0;
-    }
-    const secs = this.wait / 10;
-    // Generators first so their power is there next tick, then smes, then apcs
-    for (const a of [...world.instancesOf(PowerMachine)]) {
-      if (a instanceof Pacman || (a as any).generatesPower) (a as any).powerTick(secs);
-    }
-    for (const a of [...world.instancesOf(Smes)]) a.powerTick(secs);
-    for (const a of [...world.instancesOf(Apc)]) a.powerTick(secs);
-  }
-}
-
-export const SSpower = Master.add(new PowerSubsystem());
-
-// Pulling up floor tiles shows the cables/pipes underneath, laying tiles hides them again
+// turf/levelupdate(): taking up or putting down a floor tile shows or hides the cables and terminals on it
 world.events.on("turfChanged", (fresh: Turf) => {
-  for (const c of fresh.contents) if ((c as any).level === 1 && (c instanceof Cable || c instanceof Terminal || c.type.includes("/pipe"))) hideUnderfloor(c as Obj);
-  SSpower.dirty = true;
+  for (const c of fresh.contents) {
+    if (c instanceof Cable && c.level === 1) c.hide(fresh.intact);
+    else if (c instanceof Terminal && c.level === 1) c.hide(fresh.intact);
+  }
 });
 
 registerType("/obj/structure/cable", Cable);
 registerType("/obj/item/stack/cable_coil", CableCoil);
 registerType("/obj/machinery/power", PowerMachine);
 registerType("/obj/machinery/power/terminal", Terminal);
-registerType("/obj/machinery/power/apc", Apc);
-registerType("/obj/machinery/power/smes", Smes);
-registerType("/obj/machinery/power/port_gen", Pacman);
-void NOPOWER;
-void ({} as Turf);

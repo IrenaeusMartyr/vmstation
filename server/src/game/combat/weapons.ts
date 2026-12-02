@@ -20,39 +20,9 @@ import { prob, rand, pick } from "../util";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 
-// ---- power cells ----
-export class Cell extends Item {
-  override type = "/obj/item/stock_parts/cell";
-  charge = 0;
-  maxcharge = 1000;
-  override initialize() {
-    super.initialize();
-    if (!this.type.endsWith("/empty")) this.charge = this.maxcharge;
-  }
-  use(amount: number) {
-    if (this.charge < amount) return false;
-    this.charge -= amount;
-    return true;
-  }
-  /** EMPs drain cells, like the original cell emp_act (1000 / severity per pulse... roughly) */
-  override empAct(severity: number) {
-    this.charge = Math.max(0, this.charge - this.maxcharge / (severity * 2));
-    this.holder?.updateInhands?.();
-  }
-  give(amount: number) {
-    const got = Math.min(amount, this.maxcharge - this.charge);
-    this.charge += got;
-    return got;
-  }
-  percent() {
-    return this.maxcharge ? (this.charge / this.maxcharge) * 100 : 0;
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(`The charge meter reads ${Math.round(this.percent())}%.`);
-    return l;
-  }
-}
+// Power cells live in power/cell.ts
+export { Cell } from "../power/cell";
+import { Cell } from "../power/cell";
 
 // ---- projectiles ----
 export class Projectile extends Obj {
@@ -915,7 +885,6 @@ export class Grenade extends Item {
   }
 }
 
-registerType("/obj/item/stock_parts/cell", Cell);
 registerType("/obj/item/projectile", Projectile);
 registerType("/obj/item/gun", Gun);
 registerType("/obj/item/gun/energy", EnergyGun);

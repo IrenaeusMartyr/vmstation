@@ -19,7 +19,10 @@ export class LightBulb extends Item {
   override type = "/obj/item/light";
   status = LIGHT_OK;
   rigged = false;
+  /** Number of times switched on */
   switchcount = 0;
+  /** How much light it gives off */
+  brightness = 2;
   override initialize() {
     super.initialize();
     this.update();

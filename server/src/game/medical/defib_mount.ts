@@ -41,7 +41,7 @@ export class DefibMount extends Machinery {
     return l;
   }
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     const cell = this.defib?.cell;
     if (cell && cell.charge < cell.maxcharge && this.isOperational()) {
       this.usePowerOnce(200);

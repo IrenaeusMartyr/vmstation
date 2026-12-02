@@ -34,9 +34,6 @@ export class Compressor extends PowerMachine {
   capacity = 1e6;
   compId: string | number = 0;
   efficiency = 1;
-  override connectsToCable() {
-    return false;
-  }
   /** The inlet is the tile we face */
   get inturf(): Turf | null {
     return this.getTurf()?.getStep(this.dir) ?? null;
@@ -129,6 +126,7 @@ export class Turbine extends PowerMachine implements UIHost {
     this.addTimer(() => {
       this.locateMachinery();
       if (!this.compressor) this.stat |= BROKEN;
+      this.connectToNetwork();
     }, 1);
   }
   refreshParts() {

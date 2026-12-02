@@ -105,6 +105,8 @@ export function firereset(area: FireArea, source: unknown) {
 
 export class FireAlarm extends Machinery {
   override type = "/obj/machinery/firealarm";
+  /** Initialize(mapload, dir, building): built from a wall frame */
+  building = false;
   detecting = true;
   /** 2 complete, 1 no wires, 0 no circuit */
   buildstage = 2;
@@ -116,6 +118,13 @@ export class FireAlarm extends Machinery {
     this.lightColor = "#ff3232";
     // last_alarm = 0 in the typetree; the original's world.time is long past the cooldown by roundstart
     this.lastAlarm = -Infinity;
+    // Initialize(mapload, dir, building): an empty casing with its panel open, set into the wall
+    if (this.building) {
+      this.buildstage = 0;
+      this.panelOpen = true;
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -24 : 24;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -24 : 24) : 0;
+    }
     this.myarea = (this.getTurf()?.area as FireArea) ?? null;
     if (this.myarea) (this.myarea.firealarms ??= new Set()).add(this);
     this.updateFireLight(!!this.myarea?.fireAlarm);

@@ -19,7 +19,9 @@ test("malf ai", async () => {
   m.buy("blackout");
   assert.equal(m.processing, 35);
   world.events.emit("aiAction", ai, "malf_use_blackout");
-  const lights = [...world.atoms.values()].filter((a: any) => a instanceof Light && a.z === world.stationZ) as any[];
-  assert.ok(lights.length && lights.every((l) => l.status !== 0), "lights out");
+  // Blackout: every APC either overloads its lights or gets more likely to next time
+  const { apcsList } = await import("../src/game/power/apc");
+  assert.ok([...apcsList].some((a: any) => a.overload > 1), "the APCs' overload counters rose");
+  void Light;
   assert.ok(m.report().includes("malfunctioning AI"));
 });

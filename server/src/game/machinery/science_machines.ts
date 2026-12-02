@@ -167,9 +167,8 @@ export class SmokeMachine extends Machinery implements UIHost {
   uiKind = "tgui_page";
   uiSize: [number, number] = [450, 350];
   override initialize() {
-    super.initialize();
     this.reagents = new Reagents(REAGENTS_BASE_VOLUME, this);
-    this.refreshParts();
+    super.initialize();
   }
   refreshParts() {
     const volume = REAGENTS_BASE_VOLUME + REAGENTS_BASE_VOLUME * partRating(this, "/obj/item/stock_parts/matter_bin");

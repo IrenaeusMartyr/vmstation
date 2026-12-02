@@ -77,7 +77,7 @@ export class MagneticModule extends Machinery {
       this.activePowerUsage = this.electricityLevel * 15;
     } else this.usePower = NO_POWER_USE;
     this.updateIcon();
-    return super.process(2);
+    return undefined;
   }
   /** One pull: loose conductive objects and cyborgs in the field take a step toward the center */
   pull() {
@@ -135,7 +135,7 @@ export class MagneticController extends Machinery implements UIHost {
   }
   override process() {
     this.autolinkMagnets();
-    return super.process(2);
+    return undefined;
   }
   /** The original radio: every generator on our frequency and code hears it */
   broadcast(command: string) {

@@ -480,7 +480,7 @@ export class ShockKit extends Item {
 export class ElectricChair extends Chair {
   override type = "/obj/structure/chair/e_chair";
   part: ShockKit | null = null;
-  lastTime = 0;
+  lastTime = 1;
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item.isTool("wrench")) {
       const t = this.getTurf();
@@ -494,29 +494,20 @@ export class ElectricChair extends Chair {
     }
     return super.attackBy(item, user, params);
   }
-  /** Takes 5000W from the area's equipment channel and fries whoever is buckled in, twice */
+  /** shock(): every five seconds at most, and only while the area's equipment channel is powered */
   shock() {
-    if (Date.now() < this.lastTime + 5000) return;
-    this.lastTime = Date.now();
+    if (this.lastTime + 50 > world.time) return;
+    this.lastTime = world.time;
     const area = this.getTurf()?.area;
     if (!area || !area.powered(POWER_EQUIP)) return;
-    area.usePower(5000, POWER_EQUIP);
-    world.fx({ kind: "flick", id: this.id, state: "echair_shock", duration: 1000 }, this);
+    // The original calls A.use_power(EQUIP, 5000) with its arguments swapped: 5000 is not a channel, so nothing is drawn
+    this.flick("echair_shock");
     doSparks(12, this);
     for (const m of [...this.buckledMobs]) {
       if (!(m instanceof Living)) continue;
-      const zap = () => {
-        const gloves = (m as Human).slots?.gloves;
-        const dmg = 85 * (gloves ? gloves.siemensCoefficient : 1);
-        if (dmg <= 0) return;
-        m.adjustFireLoss(dmg);
-        m.paralyze(Math.min(100, dmg * 2));
-        m.jitteriness += 20;
-        world.events.emit("mobShocked", m, dmg);
-      };
-      zap();
+      m.electrocuteAct(85, this, 1);
       m.toChat("<span class='userdanger'>You feel a deep shock course through your body!</span>");
-      this.addTimer(zap, 1);
+      this.addTimer(() => m.electrocuteAct(85, this, 1), 1);
       log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} was electrocuted by an electric chair`);
     }
     this.visibleMessage("<span class='danger'>The electric chair went off!</span>", "<span class='italics'>You hear a deep sharp shock!</span>");

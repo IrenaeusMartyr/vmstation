@@ -139,7 +139,7 @@ export class NTNetRelay extends Machinery implements UIHost {
       ntnet.addLog("Quantum relay switched from overload recovery mode to normal operation mode.");
     }
     this.updateIcon();
-    return super.process(2);
+    return undefined;
   }
   override attackHand(user: Mob) {
     openUI(user, this);

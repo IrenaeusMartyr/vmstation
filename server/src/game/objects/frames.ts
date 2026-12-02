@@ -8,7 +8,7 @@ import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Structure, Table } from "./structures";
 import { PowerMachine } from "../power/power";
-import { SSpower } from "../power/power";
+import { NODECONSTRUCT_1 } from "../machinery/construction";
 
 const e = escapeHtml;
 type Stack = Item & { amount: number; use(n: number): boolean };
@@ -147,55 +147,77 @@ export class FloodlightFrame extends Structure {
   }
 }
 
-/** Light ranges and the power each setting draws, off to high */
-const SETTINGS = [0, 5, 10, 15];
-const SETTING_NAMES = ["OFF", "low power", "standard lighting", "high power"];
-
+/** /obj/machinery/power/floodlight: draws straight from the cable node under it */
 export class Floodlight extends PowerMachine {
   override type = "/obj/machinery/power/floodlight";
-  /** 1 to 4, like the original list index */
+  override density = true;
+  override maxIntegrity = 100;
+  override integrityFailure = 80;
+  override idlePowerUsage = 100;
+  override activePowerUsage = 1000;
+  /** The light range of each setting, off to high; each setting draws its range in watts */
+  lightSettingList = [0, 5, 10, 15];
+  lightPowerCoefficient = 300;
   setting = 1;
+
+  override initialize() {
+    super.initialize();
+    this.lightPower = 1.75;
+  }
+
   override process() {
-    if (this.surplus() >= this.activePowerUsage) this.addLoad(this.activePowerUsage);
+    // avail() takes no amount: any power on the net will do
+    if (this.avail()) this.addLoad(this.activePowerUsage);
     else this.changeSetting(1);
     return undefined;
   }
+
+  /** change_setting(): fall back to a lower setting while the grid has nothing */
   changeSetting(val: number, user?: Mob): void {
-    if (val < 1 || val > SETTINGS.length) return;
-    this.activePowerUsage = SETTINGS[val - 1];
-    if (val > 1 && this.surplus() < this.activePowerUsage) return this.changeSetting(val - 1, user);
+    if (val < 1 || val > this.lightSettingList.length) return;
+    this.activePowerUsage = this.lightSettingList[val - 1];
+    if (!this.avail()) return this.changeSetting(val - 1);
     this.setting = val;
-    this.lightRange = SETTINGS[val - 1];
-    this.lightPower = 1.75;
+    this.lightRange = this.lightSettingList[val - 1];
     this.iconState = val > 1 ? "floodlight_on" : "floodlight";
-    user?.toChat(`You set ${e(this.name)} to ${SETTING_NAMES[val - 1]}.`);
+    const settingText = ["OFF", "low power", "standard lighting", "high power"][val - 1];
+    user?.toChat(`You set ${e(this.name)} to ${settingText}.`);
   }
-  override attackHand(user: Mob) {
-    this.changeSetting(this.setting === 1 ? SETTINGS.length : this.setting - 1, user);
-    return true;
-  }
+
   override async attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
-      if (!(await item.useTool(this, user, 20))) return true;
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+      // default_unfasten_wrench(time = 20)
+      if (await item.useTool(this, user, 20)) {
+        this.anchored = !this.anchored;
+        user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unfasten"} ${e(this.name)}.</span>`);
+      }
       this.changeSetting(1);
-      SSpower.dirty = true;
+      if (this.anchored) this.connectToNetwork();
+      else this.disconnectFromNetwork();
       return true;
     }
     return super.attackBy(item, user);
   }
-  override connectsToCable() {
-    return this.anchored;
+
+  override attackHand(user: Mob) {
+    let current = this.setting;
+    if (current === 1) current = this.lightSettingList.length;
+    else current--;
+    this.changeSetting(current, user);
+    return true;
   }
+
   override objBreak() {
+    if (this.flags1 & NODECONSTRUCT_1) return;
     this.playSound("sound/effects/glassbr3.ogg", 100, true);
-    const f = world.spawn<FloodlightFrame>("/obj/structure/floodlight_frame", this.getTurf()!);
-    f.state = NEEDS_LIGHTS;
-    f.anchored = true;
-    f.iconState = "floodlight_c3";
+    const F = world.spawn<FloodlightFrame>("/obj/structure/floodlight_frame", this.getTurf()!);
+    F.state = NEEDS_LIGHTS;
     world.spawn("/obj/item/light/tube/broken", this.getTurf()!);
     this.qdel();
+  }
+
+  override playAttackSound() {
+    this.playSound("sound/effects/glasshit.ogg", 75, true);
   }
 }
 

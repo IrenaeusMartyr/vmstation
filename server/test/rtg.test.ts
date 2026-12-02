@@ -15,7 +15,7 @@ test("the RTG and the Void Core", async () => {
   assert.equal(rtg.powerGen, 1000, "a tier-one capacitor gives 1kW");
   let added = 0;
   rtg.addAvail = (n: number) => (added += n);
-  rtg.powerTick();
+  rtg.process();
   assert.equal(added, 1000);
   const lines = rtg.examine(world.spawn<any>("/mob/living/carbon/human", spots[0]));
   assert.ok(lines.some((l: string) => l.includes("<b>1</b>kW")));

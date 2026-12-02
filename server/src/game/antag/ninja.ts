@@ -12,7 +12,9 @@ import { Living } from "../mobs/living";
 import { Clothing } from "../items/items";
 import { Structure } from "../objects/structures";
 import { Cell } from "../combat/weapons";
-import { Apc, Smes } from "../power/power";
+import { Apc } from "../power/apc";
+import { EMAGGED } from "../../engine/obj";
+import { Smes } from "../power/smes";
 import { doSparks } from "../effects/effects";
 import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
@@ -437,10 +439,13 @@ async function drain(target: Atom, suit: NinjaSuit, h: Human, g: NinjaGloves): P
     }
   };
   if (target instanceof Apc) {
-    if (!target.hasCell) return 0;
-    await loop(() => target.cellCharge, (n) => (target.cellCharge -= n));
-    if (!target.emagged) {
-      target.emagged = true;
+    const C = target.cell;
+    if (!C || !C.charge) return 0;
+    await loop(() => C.charge, (n) => C.use(n));
+    if (!(target.objFlags & EMAGGED)) {
+      g.flick("apc-spark");
+      target.playSound("sparks", 50, true);
+      target.objFlags |= EMAGGED;
       target.locked = false;
       target.updateIcon();
     }
@@ -453,8 +458,11 @@ async function drain(target: Atom, suit: NinjaSuit, h: Human, g: NinjaGloves): P
   if (target instanceof Cell) {
     if (!target.charge || !g.canDrain || !(await h.doAfter(30, target))) return 0;
     const got = target.charge;
-    cell.charge = Math.min(cell.maxcharge, cell.charge + got);
+    if (cell.charge + got > cell.maxcharge) cell.charge = cell.maxcharge;
+    else cell.give(got);
     target.charge = 0;
+    target.corrupt();
+    target.updateIcon();
     return got;
   }
   if (target.isType("/obj/machinery/computer/rdconsole") || target.isType("/obj/machinery/rnd/server")) {

@@ -493,7 +493,7 @@ export class Mob extends Movable {
 
   // ---- doing things that take time ----
   /** The do_after() progress bar. Resolves false if we moved, the target moved, or we got knocked out */
-  doAfter(deciseconds: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean } = {}): Promise<boolean> {
+  doAfter(deciseconds: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
     return new Promise((resolve) => {
       const d: DoAfter = {
         end: Date.now() + deciseconds * 100,
@@ -505,6 +505,7 @@ export class Mob extends Movable {
         resolve,
         needHands: opts.needHands ?? true,
         ignoreMove: opts.ignoreMove ?? false,
+        extraChecks: opts.extraChecks ?? null,
       };
       this.doAfters.push(d);
       world.doAfters.add(this);
@@ -519,6 +520,7 @@ export class Mob extends Movable {
       if (!d.ignoreMove && this.loc !== d.userLoc) fail = true;
       if (d.target && (d.target.destroyed || (d.target.loc !== d.targetLoc && d.target.loc !== this))) fail = true;
       if (d.needHands && this.getActiveHeld() !== d.heldItem) fail = true;
+      if (!fail && d.extraChecks && !d.extraChecks()) fail = true;
       if (fail || now >= d.end) {
         this.doAfters.splice(this.doAfters.indexOf(d), 1);
         if (fail) this.client?.sendProgress(d.target?.id ?? this.id, 0);
@@ -644,6 +646,8 @@ export interface DoAfter {
   resolve: (ok: boolean) => void;
   needHands: boolean;
   ignoreMove: boolean;
+  /** Checked every tick (use_tool's tool_check_callback) */
+  extraChecks: (() => boolean) | null;
 }
 
 export const NODROP = 1 << 1;

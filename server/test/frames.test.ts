@@ -68,10 +68,10 @@ test("frames", async () => {
   const light = at(1).contents.find((c: any) => c instanceof fr.Floodlight);
   assert.ok(light && ff.destroyed, "a floodlight");
   // Without power it won't turn on; with plenty it cycles down from high
-  light.surplus = () => 0;
+  light.avail = () => 0;
   light.attackHand(u);
   assert.equal(light.setting, 1, "no power, stays off");
-  light.surplus = () => 100;
+  light.avail = () => 100;
   light.attackHand(u);
   assert.ok(light.setting === 4 && light.lightRange === 15 && light.iconState === "floodlight_on", "high power");
   light.attackHand(u);

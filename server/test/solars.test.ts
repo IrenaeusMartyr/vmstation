@@ -8,7 +8,7 @@ test("solars", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { SSsun, SolarControl } = await import("../src/game/power/solar");
-  const { SSpower } = await import("../src/game/power/power");
+  const { makePowernets } = await import("../src/game/power/power");
   await bootGame();
   const lvl = world.loadSpaceLevel("solar test", "space", 60, 60, []);
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
@@ -21,7 +21,7 @@ test("solars", async () => {
   const console_ = world.spawn<any>("/obj/machinery/power/solar_control", at(20, 30));
   console_.powerChange = () => {};
   console_.stat = 0;
-  SSpower.rebuild();
+  makePowernets();
   console_.uiAct(null, "refresh", {});
   assert.ok(console_.connectedPanels.has(panel) && console_.connectedTracker === tracker, "found its panel and tracker");
 
@@ -41,7 +41,7 @@ test("solars", async () => {
   assert.equal(console_.currentdir, 200, "tracked");
   assert.ok(panel.sunfrac > 0.99);
   // Power reaches the net
-  panel.powerTick();
+  panel.process();
   assert.ok(console_.gen > 1400, `generated (${console_.gen})`);
   // A wall towards the sun shades it
   SSsun.angle = 90; // east
@@ -49,20 +49,18 @@ test("solars", async () => {
   world.changeTurf(at(25, 30), "/turf/closed/wall");
   console_.update();
   console_.gen = 0;
-  panel.powerTick();
+  panel.process();
   assert.ok(panel.obscured && console_.gen === 0, "in shadow, no power");
   void SolarControl;
 
   // An SMES's input and output stay separate nets: the cable under it doesn't link to the one under its terminal
-  for (const y of [8, 9, 10, 11]) {
-    world.changeTurf(at(10, y), "/turf/open/floor/plating");
-    world.spawn("/obj/structure/cable", at(10, y));
-  }
-  const term = world.spawn<any>("/obj/machinery/power/terminal", at(10, 9));
+  // (connect_wire() runs when a cable is laid, so the SMES and its terminal go down first)
+  for (const y of [8, 9, 10, 11]) world.changeTurf(at(10, y), "/turf/open/floor/plating");
+  const term = world.spawn<any>("/obj/machinery/power/terminal", at(10, 9), { dir: 1 });
   const smes = world.spawn<any>("/obj/machinery/power/smes", at(10, 10));
-  smes.terminal = term;
-  term.master = smes;
-  SSpower.rebuild();
+  assert.equal(smes.terminal, term, "the SMES found the terminal pointing at it");
+  for (const y of [8, 9, 10, 11]) world.spawn("/obj/structure/cable", at(10, y));
+  makePowernets();
   const netOf = (y: number) => at(10, y).contents.find((c: any) => c.type === "/obj/structure/cable").powernet;
   assert.notEqual(netOf(9), netOf(10), "input and output apart");
   assert.equal(netOf(8), netOf(9));

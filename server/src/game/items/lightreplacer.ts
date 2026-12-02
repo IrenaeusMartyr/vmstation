@@ -97,7 +97,8 @@ export class LightReplacer extends Item {
     user.toChat(this.statusString());
     return true;
   }
-  use() {
+  /** Use(): spend one light */
+  useLight() {
     this.playSound("sound/machines/click.ogg", 50, true);
     this.addUses(-1);
     return true;
@@ -123,22 +124,24 @@ export class LightReplacer extends Item {
       this.charge = 1;
     }
   }
+  /** ReplaceLight() */
   replaceLight(target: Light, user: Mob) {
     if (target.status === LIGHT_OK) return user.toChat(`<span class='warning'>There is a working ${target.fitting} already inserted!</span>`);
     if (this.uses <= 0) return user.toChat(`${e(this.name)}'s refill light blinks red.`);
-    this.use();
+    if (!this.useLight()) return;
     user.toChat(`<span class='notice'>You replace the ${target.fitting} with ${e(this.name)}.</span>`);
     if (target.status !== LIGHT_EMPTY) {
       this.addShards(1, user);
       target.status = LIGHT_EMPTY;
-      target.updateLight();
+      target.update();
     }
     target.status = LIGHT_OK;
     target.switchcount = 0;
     target.rigged = !!(this.objFlags & EMAGGED);
     target.brightness = Number(initial(target.lightType, "brightness")) || target.brightness;
-    target.updateLight();
-    if (target.on && target.rigged) target.explode();
+    target.on = target.hasPower();
+    target.update();
+    if (target.on && target.rigged) void target.explode();
   }
   override afterAttack(t: Atom, user: Mob, proximity: boolean) {
     if (!proximity || !t.isTurf()) return;

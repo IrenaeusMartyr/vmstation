@@ -131,16 +131,19 @@ test("clockwork cult", async () => {
   assert.equal(s.z, cc.clockState.reebeZ, "back on Reebe");
 
   // The integration cog siphons an APC
-  const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.hasCell && a.cellCharge > 1000) as any;
+  const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.cell && a.cell.charge > 1000) as any;
   const cog = world.spawn<any>("/obj/item/clockwork/integration_cog", s.getTurf());
-  const combo = { handled: false };
-  world.events.emit("itemUsedOn", cog, s, apc, combo);
-  assert.ok(combo.handled && apc.opened, "the cover lock sliced");
-  world.events.emit("itemUsedOn", cog, s, apc, { handled: false });
-  await new Promise((r) => setTimeout(r, 5));
+  s.doAfter = async () => true;
+  s.forceMove(apc.getTurf());
+  for (const x of [...s.held]) if (x) s.dropItem(x);
+  s.putInActiveHand(cog);
+  await apc.attackBy(cog, s);
+  assert.ok(apc.opened, "the cover lock sliced");
+  await apc.attackBy(cog, s);
   assert.ok(slabs.apcHasCog(apc) && cog.loc === apc, "installed");
   cc.clockState.power = 0;
-  world.events.emit("clockProcess");
+  cog.process();
+  cog.process();
   assert.ok(cc.clockState.power > 0, "siphoning");
 
   // The Ark: countdown, activation, the rifts

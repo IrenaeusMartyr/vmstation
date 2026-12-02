@@ -151,21 +151,45 @@ export class Item extends Obj {
     return this.toolBehaviour === behaviour;
   }
 
-  /** Use a tool with a delay and a sound. Resolves true if it finished without being interrupted */
-  async useTool(target: Atom, user: Mob, delayDs: number, volume = 50): Promise<boolean> {
-    // Some tools have a list of sounds (screwdrivers). Pick one, like the original pick(usesound)
-    const sound = (): string | null => {
-      const s = this.usesound as unknown;
-      if (Array.isArray(s)) return s.length ? String(s[Math.floor(Math.random() * s.length)]) : null;
-      return typeof s === "string" && s ? s : null;
-    };
-    const first = sound();
-    if (first) this.playSound(first, volume, true);
-    if (delayDs <= 0) return true;
-    const ok = await user.doAfter(delayDs * this.toolspeed, target);
-    const second = sound();
-    if (ok && second && delayDs > 0) this.playSound(second, volume, true);
-    return ok;
+  /**
+   * use_tool(): use a tool with a delay and a sound. Resolves true if it finished without being interrupted.
+   * `amount` is fuel, sheets or charges spent at the end (welders, stacks); with no delay the start check runs here.
+   */
+  async useTool(target: Atom, user: Mob, delayDs: number, volume = 50, amount = 0, extraChecks?: () => boolean): Promise<boolean> {
+    if (!delayDs && !this.toolStartCheck(user, amount)) return false;
+    const delay = delayDs * this.toolspeed;
+    this.playToolSound(target, volume);
+    if (delay) {
+      const ok = await user.doAfter(delay, target, { extraChecks: () => this.toolUseCheck(user, amount) && (!extraChecks || extraChecks()) });
+      if (!ok) return false;
+    } else if (extraChecks && !extraChecks()) return false;
+    if (amount && !this.use(amount)) return false;
+    // MIN_TOOL_SOUND_DELAY: only play the end sound if there was a real wait
+    if (delay >= 20) this.playToolSound(target, volume);
+    return true;
+  }
+
+  /** tool_start_check(): called before use_tool when there is a delay (welders and stacks print why they can't) */
+  toolStartCheck(user: Mob, amount = 0): boolean {
+    return this.toolUseCheck(user, amount);
+  }
+
+  /** tool_use_check(): checked at the start and on every tick of the delay */
+  toolUseCheck(_user: Mob, amount = 0): boolean {
+    return !amount;
+  }
+
+  /** use(): spend fuel, charges or sheets. True on success */
+  use(used = 0): boolean {
+    return !used;
+  }
+
+  /** play_tool_sound(): the usesound (one of them, if it has several) */
+  playToolSound(target: Atom | null, volume = 50) {
+    if (!target || !this.usesound || !volume) return;
+    const s = this.usesound as unknown;
+    const played = Array.isArray(s) ? (s.length ? String(s[Math.floor(Math.random() * s.length)]) : null) : typeof s === "string" ? s : null;
+    if (played) target.playSound(played, volume, true);
   }
 
   /** A weight class name for examine text */

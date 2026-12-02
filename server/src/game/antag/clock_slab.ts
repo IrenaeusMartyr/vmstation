@@ -16,7 +16,9 @@ import { Observer } from "../mobs/observer";
 import { Silicon, Cyborg } from "../mobs/silicon";
 import { Handcuffs, Projectile, fireProjectile } from "../combat/weapons";
 import { Clothing } from "../items/items";
-import { Apc } from "../power/power";
+import type { Apc } from "../power/apc";
+import { SSfastprocess } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
 import { defineStatus, applyStatus, hasStatus, removeStatus, type StatusEffect } from "../status_effects";
 import { getOrgan } from "../medical/organs";
 import { findGhost } from "../medical/medical";
@@ -874,65 +876,41 @@ function healOrdered(l: Living, amount: number) {
   return amount - left;
 }
 
-// ---- the integration cog: a cult power siphon in an APC ----
+// ---- the integration cog: a cult power siphon in an APC (clock_items/integration_cog.dm) ----
+/** COG_MAX_SIPHON_THRESHOLD: the cog won't take from a cell at or below this fraction of its charge */
+const COG_MAX_SIPHON_THRESHOLD = 0.25;
 export class IntegrationCog extends ClockworkItem {
   override type = "/obj/item/clockwork/integration_cog";
   apc: Apc | null = null;
-}
-const cogs = new WeakMap<Apc, IntegrationCog>();
-world.events.on("itemUsedOn", async (item: Item, user: Mob, target: Atom, combo: { handled: boolean }) => {
-  if (!(target instanceof Apc)) return;
-  if (item instanceof IntegrationCog && isServant(user)) {
-    combo.handled = true;
-    if (cogs.has(target)) return user.toChat("<span class='warning'>This APC already has a cog.</span>");
-    if (!target.opened) {
-      user.visibleMessage(`<span class='warning'>${e(user.name)} slices ${e(target.name)}'s cover lock, and it swings wide open!</span>`, `<span class='alloy'>You slice ${e(target.name)}'s cover lock apart with ${e(item.name)}, and the cover swings open.</span>`, undefined, user);
-      target.opened = 1;
-      target.coverlocked = false;
-      target.updateIcon();
-      return;
+  override destroy() {
+    SSfastprocess.processing.delete(this);
+    super.destroy();
+  }
+  /** Siphons about 10 W a second from the APC's cell, or 5 W once the cell is low */
+  process() {
+    if (!this.apc) {
+      if (this.loc?.isType("/obj/machinery/power/apc")) this.apc = this.loc as Apc;
+      else return PROCESS_KILL;
+    } else {
+      const cell = this.apc.cell;
+      if (cell && cell.charge / cell.maxcharge > COG_MAX_SIPHON_THRESHOLD) {
+        cell.use(1);
+        adjustClockworkPower(2);
+      } else adjustClockworkPower(1);
     }
-    user.visibleMessage(`<span class='warning'>${e(user.name)} presses ${e(item.name)} into ${e(target.name)}!</span>`, `<span class='alloy'>You hold ${e(item.name)} in place within ${e(target.name)}, and it slowly begins to warm up...</span>`, undefined, user);
-    target.playSound("sound/machines/click.ogg", 50, true);
-    if (!(await user.doAfter(70, target)) || cogs.has(target)) return;
-    user.visibleMessage(`<span class='warning'>${e(user.name)} installs ${e(item.name)} in ${e(target.name)}!</span>`, "<span class='alloy'>Replicant alloy rapidly covers the APC's innards, replacing the machinery.</span><br><span class='brass'>This APC will now passively provide power for the cult!</span>", undefined, user);
-    user.playSound("sound/machines/clockcult/integration_cog_install.ogg", 50, true);
-    user.unequip(item, true);
-    item.forceMove(target);
-    item.apc = target;
-    cogs.set(target, item);
-    target.playSound("sound/machines/clockcult/steam_whoosh.ogg", 50, false);
-    target.opened = 0;
-    target.locked = false;
-    target.updateIcon();
-    return;
+    return undefined;
   }
-  // A crowbar tears it back out of an open APC
-  if (item.toolBehaviour === "crowbar" && target.opened && cogs.has(target)) {
-    combo.handled = true;
-    const cog = cogs.get(target)!;
-    user.visibleMessage(`<span class='notice'>${e(user.name)} starts prying ${e(cog.name)} from ${e(target.name)}...</span>`, `<span class='notice'>You painstakingly start tearing ${e(cog.name)} out of ${e(target.name)}'s guts...</span>`, undefined, user);
-    item.playSound("sound/items/crowbar.ogg", 50, true);
-    if (!(await user.doAfter(100, target)) || cogs.get(target) !== cog) return;
-    user.visibleMessage(`<span class='notice'>${e(user.name)} destroys ${e(cog.name)} in ${e(target.name)}!</span>`, `<span class='notice'>${e(cog.name)} comes free with a clank and snaps in two as the machinery returns to normal!</span>`, undefined, user);
-    target.playSound("sound/items/deconstruct.ogg", 50, true);
-    cogs.delete(target);
-    cog.qdel();
-  }
+}
+// The APC installs the cog (apc.dm attackby) and starts it siphoning
+world.events.on("integrationCogInstalled", (cog: Item) => {
+  if (cog instanceof IntegrationCog) SSfastprocess.processing.add(cog);
 });
-world.events.on("clockProcess", () => {
-  // The original ran on fast process (5 W a second, 10 while the cell is above a quarter)
-  for (const o of clockObjects) {
-    if (!(o instanceof IntegrationCog) || !o.apc || o.apc.destroyed || o.loc !== o.apc) continue;
-    const apc = o.apc;
-    if (apc.hasCell && apc.cellCharge / apc.cellMax > 0.25) {
-      apc.cellCharge = Math.max(0, apc.cellCharge - 2.5);
-      adjustClockworkPower(5);
-    } else adjustClockworkPower(2.5);
-  }
+// is_servant_of_ratvar(), for code that can't import the cult
+world.events.on("isServantOfRatvar", (m: Mob, out: { servant: boolean }) => {
+  if (isServant(m)) out.servant = true;
 });
 export function apcHasCog(apc: Apc) {
-  return cogs.has(apc);
+  return !!apc.integrationCog;
 }
 
 // ---- wraith spectacles: true sight, at the cost of your eyes ----

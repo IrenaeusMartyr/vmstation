@@ -47,9 +47,12 @@ test("station name and night shift", async () => {
   (world as any).time = realTime;
 
   // The APC's own switch, with its ten second breaker
+  const ai = world.spawn<any>("/mob/living/carbon/human", apc.getTurf());
+  ai.hasUnlimitedAccess = () => true;
+  ai.toChat = () => {};
   apc.lastNightshiftSwitch = -Infinity;
-  apc.uiAct({ hasUnlimitedAccess: () => true, toChat() {} }, "toggle_nightshift", {});
+  apc.uiAct(ai, "toggle_nightshift", {});
   assert.ok(apc.nightshiftLights, "APC switch");
-  apc.uiAct({ hasUnlimitedAccess: () => true, toChat() {} }, "toggle_nightshift", {});
+  apc.uiAct(ai, "toggle_nightshift", {});
   assert.ok(apc.nightshiftLights, "breaker still cycling");
 });

@@ -309,6 +309,8 @@ export class Camera extends Machinery {
   cTag: string | null = null;
   network: string[] = ["ss13"];
   status = true;
+  /** The assembly it was built from (or that it takes apart into) */
+  assembly: import("./camera_assembly").CameraAssembly | null = null;
   override initialize() {
     super.initialize();
     this.usePower = 0;

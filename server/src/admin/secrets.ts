@@ -14,6 +14,7 @@ import { Living } from "../game/mobs/living";
 import { allSpecies } from "../game/mobs/species";
 import { priorityAnnounce, messageAdmins, security } from "../game/announce";
 import { stationName, setStationName, newStationName, commandName } from "../game/station_name";
+import { powerFailure, powerRestore, powerRestoreQuick } from "../game/power/power_failure";
 import { setNightShiftMode } from "../game/nightshift";
 import { SSticker } from "../game/ticker";
 import { JOBS } from "../game/jobs";
@@ -45,44 +46,8 @@ const humans = () => [...world.mobs].filter((m): m is Human => m instanceof Huma
 const onStation = (a: Atom) => a.z === world.stationZ;
 const atomsOf = <T extends Atom>(type: string) => [...world.atoms.values()].filter((a) => a.isType(type)) as T[];
 
-// ---- power: power_failure(), power_restore(), power_restore_quick() ----
-const SAFE_AREAS = ["/area/engine/engineering", "/area/engine/supermatter", "/area/engine/atmospherics_engine", "/area/ai_monitored/turret_protected/ai"];
-type Smes = Atom & { charge: number; capacity: number; outputLevel: number; outputLevelMax: number; outputAttempt: boolean; updateIcon(): void };
-type Apc = Atom & { area: { type: string; isType(t: string): boolean } | null; cellCharge: number; cellMax: number; hasCell: boolean; applyChannels(): void };
-export function powerFailure() {
-  priorityAnnounce(`Abnormal activity detected in ${stationName()}'s powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.`, "Critical Power Failure", "sound/ai/poweroff");
-  for (const s of atomsOf<Smes>("/obj/machinery/power/smes")) {
-    if (!onStation(s) || s.getTurf()?.area?.isType("/area/ai_monitored/turret_protected")) continue;
-    s.charge = 0;
-    s.outputLevel = 0;
-    s.outputAttempt = false;
-    s.updateIcon();
-  }
-  for (const a of atomsOf<Apc>("/obj/machinery/power/apc")) {
-    if (!onStation(a) || !a.area || SAFE_AREAS.some((t) => a.area!.isType(t))) continue;
-    a.cellCharge = 0;
-    a.applyChannels();
-  }
-}
-export function powerRestore() {
-  priorityAnnounce(`Power has been restored to ${stationName()}. We apologize for the inconvenience.`, "Power Systems Nominal", "sound/ai/poweron");
-  for (const a of atomsOf<Apc>("/obj/machinery/power/apc")) {
-    if (!onStation(a) || !a.hasCell) continue;
-    a.cellCharge = a.cellMax;
-    a.applyChannels();
-  }
-  powerRestoreQuick(false);
-}
-export function powerRestoreQuick(announce = true) {
-  if (announce) priorityAnnounce(`All SMESs on ${stationName()} have been recharged. We apologize for the inconvenience.`, "Power Systems Nominal", "sound/ai/poweron");
-  for (const s of atomsOf<Smes>("/obj/machinery/power/smes")) {
-    if (!onStation(s)) continue;
-    s.charge = s.capacity;
-    s.outputLevel = s.outputLevelMax;
-    s.outputAttempt = true;
-    s.updateIcon();
-  }
-}
+// power_failure(), power_restore() and power_restore_quick() live in game/power/power_failure.ts
+export { powerFailure, powerRestore, powerRestoreQuick };
 
 // ---- movement keys (SSinput.movement_keys) ----
 const DIRS = [1, 5, 4, 6, 2, 10, 8, 9];
@@ -360,14 +325,11 @@ const SECRETS: Record<string, Secret> = {
   } },
   blackout: { label: "Break all lights", rights: R_FUN, run: (p) => {
     messageAdmins(`${p.ckey} broke all lights`);
-    for (const l of atomsOf<Atom & { breakLight(): void }>("/obj/machinery/light")) l.breakLight();
+    for (const l of atomsOf<Atom & { breakLightTube(): void }>("/obj/machinery/light")) l.breakLightTube();
   } },
   whiteout: { label: "Fix all lights", rights: R_FUN, run: (p) => {
     messageAdmins(`${p.ckey} fixed all lights`);
-    for (const l of atomsOf<Atom & { status: number; updateLight(): void }>("/obj/machinery/light")) {
-      l.status = 0;
-      l.updateLight();
-    }
+    for (const l of atomsOf<Atom & { fix(): void }>("/obj/machinery/light")) l.fix();
   } },
   floorlava: { label: "The floor is lava! (DANGEROUS: extremely lame)", rights: R_FUN, run: async () => {
     const { SSweather } = await import("../game/weather");

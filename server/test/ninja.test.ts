@@ -56,13 +56,13 @@ test("space ninja", async () => {
   assert.ok(h.held.some((x: any) => x?.isType("/obj/item/throwing_star/ninja")) && h.throwMode, "a star, ready to throw");
 
   // Draining an APC with the gloves
-  const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.hasCell && a.cellCharge > 500) as any;
+  const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.cell && a.cell.charge > 500) as any;
   assert.ok(apc, "an apc to drain");
   suit.gloves!.canDrain = true;
   suit.cell!.charge = 0;
-  const before = apc.cellCharge;
+  const before = apc.cell.charge;
   await suit.gloves!.touch(apc, h, suit);
-  assert.ok(apc.cellCharge < before && suit.cell!.charge > 0, "power stolen");
+  assert.ok(apc.cell.charge < before && suit.cell!.charge > 0, "power stolen");
   assert.ok(apc.emagged && !apc.locked, "and the APC hacked open");
 
   // The energy net carries a victim off to the holding facility

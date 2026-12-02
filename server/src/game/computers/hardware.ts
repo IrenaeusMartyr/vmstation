@@ -6,7 +6,7 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
-import { PowerMachine } from "../power/power";
+import { getCableNode } from "../power/power";
 import { Human } from "../mobs/human";
 import { ntnet } from "./ntnet";
 import { e, Program, makeProgram, type ComputerFile } from "./programs";
@@ -262,11 +262,16 @@ export class WiredRecharger extends Recharger {
   override usePower(amount: number) {
     const phys = this.host?.physicalAtom();
     if (!(phys instanceof Machinery) || !phys.anchored) return false;
-    const node = phys.getTurf()?.contents.find((c) => c instanceof PowerMachine && c.powernet) as PowerMachine | undefined;
-    const net = node?.powernet;
-    if (!net || net.surplus() <= amount) return false;
-    net.load += amount;
-    return true;
+    const T = phys.loc;
+    if (!T?.isTurf()) return false;
+    const C = getCableNode(T as import("../../engine/turf").Turf);
+    if (!C || !C.powernet) return false;
+    const powerInNet = C.powernet.avail - C.powernet.load;
+    if (powerInNet && powerInNet > amount) {
+      C.powernet.load += amount;
+      return true;
+    }
+    return false;
   }
 }
 

@@ -782,6 +782,10 @@ class AirSubsystem extends Subsystem {
     for (const lvl of world.levels) for (const t of lvl.turfs) if (t) initTurfAir(t);
     this.setupAllturfs();
     for (const fn of this.machinerySetup) fn();
+    // The map loader's queued_for_activation
+    const queued = [...this.queuedForActivation];
+    this.queuedForActivation.clear();
+    for (const T of queued) this.addToActive(T);
   }
 
   /** setup_allturfs(): calculate adjacency, then settle any roundstart differences before the round begins */
@@ -915,6 +919,9 @@ class AirSubsystem extends Subsystem {
         this.currentrunSet.add(T);
       }
       if (blockchanges) T.excitedGroup?.garbageCollect();
+    } else if (T instanceof OpenTurf) {
+      // An open turf whose air hasn't been made yet (the original's are all initialised by now): wake it once it has
+      this.queuedForActivation.add(T);
     } else if (this.initialized) {
       for (const S of T.atmosAdjacentTurfs ?? []) this.addToActive(S);
     } else if (this.mapLoading) {
@@ -941,6 +948,8 @@ export function initTurfAir(t: Turf) {
   }
   t.air = new TurfGasMixture();
   copyFromTurf(t.air, t);
+  // Woken before it had air: activate it now
+  if (SSair.queuedForActivation.delete(t) && SSair.initialized) SSair.addToActive(t);
 }
 
 /** Initalize_Atmos(): adjacency, and whether this tile starts out active */

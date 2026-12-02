@@ -4,7 +4,8 @@ import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
-import { SSmachines } from "../../controllers/subsystems";
+import { SSmachines, SSfastprocess } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
 import type { PowerChannel } from "../../engine/area";
 import { doSparks } from "../effects/effects";
 import { openUI, closeAllFor, type UIHost } from "../ui";
@@ -45,12 +46,16 @@ export class Machinery extends Obj {
 
   override initialize() {
     super.initialize();
-    SSmachines.processing.add(this);
+    // circuit.apply_default_parts(): a machine with a board gets its default parts, then RefreshParts()
+    if (this.circuit?.startsWith("/obj/item/circuitboard/machine")) (this as Machinery & { refreshParts?(): void }).refreshParts?.();
+    if (!this.speedProcess) SSmachines.processing.add(this);
+    else SSfastprocess.processing.add(this);
     this.powerChange();
   }
 
   override destroy() {
     SSmachines.processing.delete(this);
+    SSfastprocess.processing.delete(this);
     closeAllFor(this);
     super.destroy();
   }
@@ -61,6 +66,8 @@ export class Machinery extends Obj {
 
   /** Is the area this machine is in powered on our channel */
   powered(chan: PowerChannel = this.channel): boolean {
+    if (!this.loc) return false;
+    if (!this.usePower) return true;
     const area = this.getTurf()?.area;
     if (!area) return false;
     return area.powered(chan);
@@ -74,20 +81,26 @@ export class Machinery extends Obj {
     if (had !== !(this.stat & NOPOWER)) this.updateIcon();
   }
 
-  /** Draw power for something (one shot) */
+  /** use_power(): add to the area's usage on a channel (defaults to the machine's own) */
   usePowerOnce(amount: number, chan: PowerChannel = this.channel) {
     this.getTurf()?.area.usePower(amount, chan);
+  }
+
+  /** auto_use_power(): SSmachines charges every processing machine its idle or active draw after process() */
+  autoUsePower() {
+    if (!this.powered(this.channel)) return false;
+    if (this.usePower === IDLE_POWER_USE) this.usePowerOnce(this.idlePowerUsage, this.channel);
+    else if (this.usePower >= ACTIVE_POWER_USE) this.usePowerOnce(this.activePowerUsage, this.channel);
+    return true;
   }
 
   isOperational() {
     return !(this.stat & (NOPOWER | BROKEN | MAINT));
   }
 
-  /** Called every 2 seconds. return PROCESS_KILL to stop */
-  process(seconds: number): unknown {
-    if (this.usePower === IDLE_POWER_USE && this.idlePowerUsage) this.usePowerOnce(this.idlePowerUsage);
-    else if (this.usePower === ACTIVE_POWER_USE && this.activePowerUsage) this.usePowerOnce(this.activePowerUsage);
-    return undefined;
+  /** Called every 2 seconds by SSmachines. A machine that doesn't process stops being processed (PROCESS_KILL), as in the original */
+  process(_seconds: number): unknown {
+    return PROCESS_KILL;
   }
 
   override objBreak() {

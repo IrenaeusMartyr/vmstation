@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("shield wall generators", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { SSpower } = await import("../src/game/power/power");
+  const { makePowernets } = await import("../src/game/power/power");
   const { ShieldWall } = await import("../src/game/power/shieldwall");
   await bootGame();
   const lvl = world.loadSpaceLevel("shield test", "space", 20, 20, []);
@@ -24,7 +24,7 @@ test("shield wall generators", async () => {
   const b = world.spawn<any>("/obj/machinery/power/shieldwallgen/xenobiologyaccess", at(8, 5));
   const wrench = world.spawn<any>("/obj/item/wrench", at(6, 6));
   for (const g of [a, b]) await g.wrenchAct(h, wrench);
-  SSpower.rebuild();
+  makePowernets();
   assert.ok(a.powernet && a.powernet === b.powernet, "on the cable");
   assert.ok(a.attackHand(h) && a.active === 0, "locked");
   for (const g of [a, b]) { g.locked = false; g.attackHand(h); }

@@ -288,7 +288,7 @@ const POWERS: Power[] = [
         m.jitteriness += 50;
         m.toChat("<span class='userdanger'>You hear a ear piercing shriek and your senses dull!</span>");
       }
-      for (const t of world.turfsInRange(h, 4)) for (const l of t.contents) if ((l as any).breakLight && prob(70)) (l as any).breakLight();
+      for (const t of world.turfsInRange(h, 4)) for (const l of t.contents) if ((l as any).breakLightTube && prob(70)) (l as any).breakLightTube();
       h.playSound("sound/effects/screech.ogg", 100, true);
     },
   },

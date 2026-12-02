@@ -123,6 +123,8 @@ function channelView(c: FeedChannel, censorView: boolean) {
 
 export class Newscaster extends Machinery implements UIHost {
   override type = "/obj/machinery/newscaster";
+  /** Initialize(mapload, ndir, building): built from a wall frame */
+  building = false;
   paperRemaining = 15;
   securityCaster = false;
   alert = false;
@@ -130,6 +132,10 @@ export class Newscaster extends Machinery implements UIHost {
   uiSize: [number, number] = [480, 520];
   override initialize() {
     super.initialize();
+    if (this.building) {
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -32 : 32;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -32 : 32) : 0;
+    }
     casters.add(this);
     if (this.isType("/obj/machinery/newscaster/security_unit")) this.securityCaster = true;
     this.updateIcon();

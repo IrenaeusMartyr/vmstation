@@ -359,7 +359,7 @@ export class Stack extends Item implements UIHost {
     return this.mergeType ?? this.type;
   }
 
-  use(n: number): boolean {
+  override use(n: number): boolean {
     if (this.amount < n) return false;
     this.amount -= n;
     if (this.amount <= 0) {
@@ -514,18 +514,23 @@ export class Welder extends Item {
     }
     return undefined;
   }
-  override async useTool(target: Atom, user: Mob, delayDs: number, volume = 50) {
+  /** tool_use_check(): it has to be lit, with enough fuel for the job */
+  override toolUseCheck(user: Mob, amount = 0) {
     if (!this.isOn()) {
-      user.toChat("<span class='warning'>You need to turn it on first!</span>");
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} has to be on to complete this task!</span>`);
       return false;
     }
-    if (this.fuel < 1) {
-      user.toChat("<span class='warning'>You need more welding fuel to complete this task!</span>");
-      return false;
-    }
-    const ok = await super.useTool(target, user, delayDs, volume);
-    if (ok) this.fuel = Math.max(0, this.fuel - Math.max(1, delayDs / 50));
-    return ok;
+    if (this.fuel >= amount) return true;
+    user.toChat("<span class='warning'>You need more welding fuel to complete this task!</span>");
+    return false;
+  }
+  /** use(): burn fuel for a job */
+  override use(used = 0) {
+    if (!this.isOn()) return false;
+    if (this.fuel < used) return false;
+    this.fuel -= used;
+    if (this.fuel <= 0) this.toggle(this.holder);
+    return true;
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;

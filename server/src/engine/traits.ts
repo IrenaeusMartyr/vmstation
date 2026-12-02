@@ -12,6 +12,8 @@ export enum Trait {
   Fasting = "fasting",
   // Resistances
   ResistHeat = "resistheat",
+  /** TRAIT_RESISTHEATHANDS: hot things (lit light fixtures) don't burn the hands */
+  ResistHeatHands = "resist_heat_handsonly",
   ResistCold = "resistcold",
   ResistHighPressure = "resisthighpressure",
   ResistLowPressure = "resistlowpressure",

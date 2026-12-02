@@ -3,6 +3,7 @@
 // worse. ENABLE_NIGHT_SHIFTS turns the automatic switching on; admins can force it either way from the Secrets
 // panel, and each APC has its own night lighting switch.
 import { world } from "../engine/world";
+import { theStationAreas } from "../engine/area";
 import { Subsystem, Master } from "../controllers/master";
 import { settings } from "../config";
 import { priorityAnnounce, security, SEC_LEVELS } from "./announce";
@@ -77,7 +78,7 @@ export class NightshiftSubsystem extends Subsystem {
     for (const a of world.atoms.values()) {
       if (!a.isType("/obj/machinery/power/apc")) continue;
       const apc = a as unknown as NightshiftAPC;
-      if (apc.area && a.z === world.stationZ) apc.setNightshift(active);
+      if (apc.area && theStationAreas().has(apc.area.type)) apc.setNightshift(active);
     }
   }
 }

@@ -20,10 +20,9 @@ export class Rtg extends PowerMachine {
   powerGen = 1000;
   /** RTGs irradiate their surroundings, but only with the panel open */
   irradiate = true;
-  generatesPower = true;
   override initialize() {
     super.initialize();
-    this.refreshParts();
+    this.connectToNetwork();
   }
   /** RefreshParts(): output scales with the sum of the stock part ratings */
   refreshParts() {
@@ -32,9 +31,10 @@ export class Rtg extends PowerMachine {
       .reduce((n, p) => n + (Number(initial(p.type, "rating")) || 1), 0);
     this.powerGen = Number(initial(this.type, "powerGen") ?? 1000) * level;
   }
-  powerTick() {
+  override process() {
     this.addAvail(this.powerGen);
     if (this.panelOpen && this.irradiate) radiationPulse(this, 60);
+    return undefined;
   }
   override examine(user: Mob) {
     const l = super.examine(user);

@@ -895,7 +895,8 @@ world.events.on("mobEmp", (m: Living, severity: number) => {
   if (prob(40 / severity)) n.cloudId = 0;
   for (const p of [...n.programs]) p.onEmp(severity);
 });
-world.events.on("mobShocked", (m: Living) => {
+// COMSIG_LIVING_ELECTROCUTE_ACT: sent at the start of every electrocute_act()
+world.events.on("electrocuteAct", (m: Living) => {
   const n = naniteOf(m);
   if (!n) return;
   n.volume *= 0.45 + Math.random() * 0.35;

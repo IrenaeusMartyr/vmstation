@@ -55,7 +55,7 @@ export class AirlockSensor extends Machinery {
       this.radioConnection?.postSignal(this, new Signal({ tag: this.idTag, timestamp: world.time, pressure: String(pressure) }), RADIO_AIRLOCK, AIRLOCK_CONTROL_RANGE);
     }
     this.updateIcon();
-    return super.process(seconds);
+    return undefined;
   }
 }
 
@@ -110,7 +110,7 @@ export abstract class EmbeddedController extends Machinery implements UIHost {
     this.program?.process();
     this.updateIcon();
     updateUIs(this);
-    return super.process(seconds);
+    return undefined;
   }
 }
 

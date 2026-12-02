@@ -9,8 +9,7 @@ import { Stat, type Mob } from "../../engine/mob";
 import { AI, Cyborg } from "../mobs/silicon";
 import { Living } from "../mobs/living";
 import { AntagDatum, AssassinateObjective, Objective, allAntags } from "./antag";
-import { Apc } from "../power/power";
-import { Light, LIGHT_BROKEN } from "../machinery/lights";
+import { Apc, apcsList, type MalfAI as ApcMalfAI } from "../power/apc";
 import { Airlock } from "../machinery/doors";
 import { Machinery } from "../machinery/machinery";
 import { explosion } from "../explosion";
@@ -141,10 +140,10 @@ export class MalfAI extends AntagDatum {
     }
     this.spend(id);
     if (id === "blackout") {
-      for (const a of [...world.instancesOf(Light)]) if (a.z === world.stationZ && a.status === 0) {
-        a.status = LIGHT_BROKEN;
-        a.updateLight();
-        a.updateIcon();
+      // Every APC has a chance to overload its lights; the ones that don't are more likely to next time
+      for (const apc of apcsList) {
+        if (prob(30 * apc.overload)) apc.overloadLighting();
+        else apc.overload++;
       }
       log(LogCategory.Game, `malf AI ${this.ckey} used Blackout`);
     }
@@ -187,7 +186,12 @@ export class MalfAI extends AntagDatum {
     if (apc.destroyed || this.ai.stat === Stat.Dead) return this.ai.toChat("<span class='warning'>Hack aborted.</span>");
     this.hacked.add(apc);
     this.processing += 10;
-    (apc as Apc & { malfHacked?: boolean }).malfHacked = true;
+    // malfhacked(): the APC is now under the AI's exclusive control
+    apc.malfai = this.ai as unknown as ApcMalfAI;
+    apc.malfhack = 1;
+    apc.locked = true;
+    apc.coverlocked = true;
+    apc.updateIcon();
     this.ai.toChat(`<span class='notice'>Hack complete. ${escapeHtml(apc.name)} is now under your control. (+10 CPU, and a trickle from now on)</span>`);
     this.refreshButtons();
   }

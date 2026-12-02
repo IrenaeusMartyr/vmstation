@@ -98,7 +98,7 @@ export class EmergencyShuttleConsole extends Computer implements UIHost {
     return false;
   }
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     if (SSshuttle.mode === "idle" || SSshuttle.mode === "recalled") {
       this.authorized = [];
       this.consoleEmagged = false;

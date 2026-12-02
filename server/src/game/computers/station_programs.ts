@@ -8,10 +8,14 @@ import { Stat } from "../../engine/mob";
 import { Human } from "../mobs/human";
 import { AI } from "../mobs/silicon";
 import { Observer } from "../mobs/observer";
-import { Apc, Cable, type Powernet } from "../power/power";
+import { Cable, getApc, type Powernet } from "../power/power";
+import type { Apc } from "../power/apc";
+import type { Area } from "../../engine/area";
+import { theStationAreas } from "../../engine/area";
+import type { Atom } from "../../engine/atom";
 import { Supermatter } from "../power/engine";
 import { airOf } from "../atmos/air";
-import { powerAlarms, stationAreas } from "../machinery/monitors";
+import { powerMonitorData } from "../machinery/monitors";
 import { regions, allRegionAccess, BLACKLISTED, HEAD_REGIONS } from "../machinery/idconsole";
 import { IdCard } from "../items/items";
 import { ACCESS, ACCESS_NAMES } from "../access";
@@ -27,6 +31,7 @@ const clean = (s: unknown, max = 50) => String(s ?? "").replace(/[<>\\]/g, "").t
 const speedFor = (status: number) => [0, NTNETSPEED_LOWSIGNAL, NTNETSPEED_HIGHSIGNAL, NTNETSPEED_ETHERNET][status] ?? 0;
 
 // ---- power monitor ----
+/** power_monitor: the console's program version (keep in sync with machinery/monitors.ts) */
 export class PowerMonitorProgram extends Program {
   static override path = "/datum/computer_file/program/power_monitor";
   override filename = "powermonitor";
@@ -36,43 +41,63 @@ export class PowerMonitorProgram extends Program {
   override uiHeader = "power_norm.gif";
   override transferAccess = ACCESS.engine;
   override usageFlags = PROGRAM_CONSOLE;
+  override requiresNtnet = false;
   override networkDestination = "power monitoring system";
   override size = 9;
+  attachedWire: Cable | null = null;
+  localApc: Apc | null = null;
   history = { supply: [] as number[], demand: [] as number[] };
+  recordSize = 60;
+  recordInterval = 50;
   nextRecord = 0;
-  /** The cable under the computer, or the grid its area's APC hangs off */
-  powernet(): Powernet | null {
-    const t = this.computer?.physicalAtom().getTurf();
-    const cable = t?.contents.find((c): c is Cable => c instanceof Cable);
-    if (cable?.powernet) return cable.powernet;
-    const apc = [...world.instancesOf(Apc)].find((a) => a.area === t?.area);
-    return apc?.terminal?.powernet ?? null;
-  }
   override runProgram(user: Mob) {
     const ok = super.runProgram(user);
+    this.search();
     this.history = { supply: [], demand: [] };
     return ok;
   }
   override processTick() {
-    const net = this.powernet();
-    if (!net || world.time < this.nextRecord) return;
-    this.nextRecord = world.time + 50;
-    this.history.supply.push(net.viewavail);
-    this.history.demand.push(net.viewload);
-    for (const k of ["supply", "demand"] as const) if (this.history[k].length > 60) this.history[k].shift();
+    if (!this.getPowernet()) this.search();
+    else this.record();
+  }
+  /** search(): the cable under the computer, or else the APC powering its area */
+  search() {
+    const T = this.computer?.physicalAtom().getTurf();
+    this.attachedWire = (T?.contents.find((c) => c instanceof Cable) as Cable | undefined) ?? null;
+    if (this.attachedWire) return;
+    const A = T?.area;
+    if (!A) return;
+    this.localApc = getApc(A) as unknown as Apc | null;
+    if (this.localApc && !this.localApc.terminal) this.localApc = null;
+  }
+  getPowernet(): Powernet | null {
+    if (this.attachedWire || this.localApc?.terminal) return this.attachedWire ? this.attachedWire.powernet : this.localApc!.terminal!.powernet;
+    return null;
+  }
+  record() {
+    if (world.time < this.nextRecord) return;
+    this.nextRecord = world.time + this.recordInterval;
+    const net = this.getPowernet();
+    if (net) this.history.supply.push(net.viewavail);
+    if (this.history.supply.length > this.recordSize) this.history.supply.splice(0, 1);
+    if (net) this.history.demand.push(net.viewload);
+    if (this.history.demand.length > this.recordSize) this.history.demand.splice(0, 1);
   }
   ui() {
-    const net = this.powernet();
-    if (!net) return "<span class='bad'>No power network connected.</span>";
-    const chan = (v: number) => ["Off", "Off (Auto)", "On", "On (Auto)"][v] ?? "?";
-    let html = `<div class='statusDisplay'><b>Supply:</b> ${displayPower(net.viewavail)}<br><b>Demand:</b> ${displayPower(net.viewload)}</div><table><tr><th>Area</th><th>Cell</th><th>Load</th><th>Eqp</th><th>Lgt</th><th>Env</th></tr>`;
-    const apcs = [...world.instancesOf(Apc)].filter((a) => a.terminal?.powernet === net).sort((a, b) => (a.area?.name ?? "").localeCompare(b.area?.name ?? ""));
-    for (const a of apcs) html += `<tr><td>${e(a.area?.name ?? "Unknown")}</td><td>${a.hasCell ? `${Math.round((a.cellCharge / Math.max(1, a.cellMax)) * 100)}%` : "N/C"}</td><td>${displayPower(a.lastused.total)}</td><td>${chan(a.equipment)}</td><td>${chan(a.lighting)}</td><td>${chan(a.environ)}</td></tr>`;
+    const d = powerMonitorData(this.getPowernet(), this.history, this.recordSize, this.recordInterval) as Record<string, unknown> & { areas: { name: string; charge: number; load: string; charging: number; eqp: number; lgt: number; env: number }[] };
+    if (!d.attached) return "<span class='bad'>No power network connected.</span>";
+    const ch = (v: number) => `<span class='${v >= 2 ? "good" : "bad"}'>${v >= 2 ? "On" : "Off"} [${v === 1 || v === 3 ? "Auto" : "Manual"}]</span>`;
+    const chg = (v: number) => `<span class='${v === 2 ? "good" : v === 1 ? "average" : "bad"}'>${v === 2 ? "Full" : v === 1 ? "Charging" : "Draining"}</span>`;
+    let html = `<div class='statusDisplay'><b>Available:</b> ${d.supply}<br><b>Load:</b> ${d.demand}</div><table><tr><th>Area</th><th>Charge</th><th>Load</th><th>Status</th><th>Equipment</th><th>Lighting</th><th>Environment</th></tr>`;
+    for (const a of d.areas) html += `<tr><td>${e(a.name)}</td><td>${Math.round(a.charge)} %</td><td>${a.load}</td><td>${chg(a.charging)}</td><td>${ch(a.eqp)}</td><td>${ch(a.lgt)}</td><td>${ch(a.env)}</td></tr>`;
     return `${html}</table>`;
   }
 }
 
 // ---- alarm monitor ----
+/** GLOB.alarmdisplay: the running alarm monitor programs */
+export const alarmDisplay = new Set<AlarmMonitor>();
+
 export class AlarmMonitor extends Program {
   static override path = "/datum/computer_file/program/alarm_monitor";
   override filename = "alarmmonitor";
@@ -83,30 +108,69 @@ export class AlarmMonitor extends Program {
   override requiresNtnet = true;
   override networkDestination = "alarm monitoring network";
   override size = 5;
-  alarms() {
-    const z = this.computer?.physicalAtom().z ?? world.stationZ;
-    const areas = stationAreas(z);
-    return {
-      Fire: areas.filter((a) => a.fireAlarm).map((a) => a.name),
-      Atmosphere: areas.filter((a) => a.atmosAlarm).map((a) => a.name),
-      Power: powerAlarms(z).map((a) => a.name),
-    };
-  }
+  hasAlert = false;
+  alarmLists: Record<string, Map<string, { area: Area; cameras: unknown; sources: Set<unknown> }>> = { Fire: new Map(), Atmosphere: new Map(), Power: new Map() };
   override processTick() {
-    const alert = Object.values(this.alarms()).some((l) => l.length);
-    const state = alert ? "alert-red" : "alert-green";
-    if (state !== this.programIconState) {
-      this.programIconState = state;
-      this.uiHeader = alert ? "alarm_red.gif" : "alarm_green.gif";
-      this.computer?.updateIcon();
+    const state = this.hasAlert ? "alert-red" : "alert-green";
+    this.programIconState = state;
+    this.uiHeader = this.hasAlert ? "alarm_red.gif" : "alarm_green.gif";
+    this.computer?.updateIcon();
+  }
+  /** triggerAlarm(): station alarms from station areas, plus the mining level outside its ruins */
+  triggerAlarm(cls: string, A: Area, O: unknown, source: Atom) {
+    if (source.z === world.stationZ) {
+      if (!theStationAreas().has(A.type)) return false;
+    } else if (world.level(source.z)?.trait !== "mining" || A.isType("/area/ruin")) return false;
+    const L = this.alarmLists[cls];
+    if (!L) return false;
+    const existing = L.get(A.name);
+    if (existing) {
+      existing.sources.add(source);
+      return true;
     }
+    L.set(A.name, { area: A, cameras: O, sources: new Set([source]) });
+    this.updateAlarmDisplay();
+    return true;
+  }
+  cancelAlarm(cls: string, A: Area, origin: unknown) {
+    const L = this.alarmLists[cls];
+    if (!L) return false;
+    let cleared = false;
+    const alarm = L.get(A.name);
+    if (alarm) {
+      alarm.sources.delete(origin);
+      if (!alarm.sources.size) {
+        cleared = true;
+        L.delete(A.name);
+      }
+    }
+    this.updateAlarmDisplay();
+    return !cleared;
+  }
+  updateAlarmDisplay() {
+    this.hasAlert = Object.values(this.alarmLists).some((L) => L.size > 0);
+  }
+  override runProgram(user: Mob) {
+    const ok = super.runProgram(user);
+    alarmDisplay.add(this);
+    return ok;
+  }
+  override killProgram(forced = false) {
+    alarmDisplay.delete(this);
+    return super.killProgram(forced);
   }
   ui() {
     let html = "";
-    for (const [cls, list] of Object.entries(this.alarms())) html += `<h3>${cls} Alarms</h3><div class='statusDisplay'>${list.length ? list.map((n) => `&bull; ${e(n)}`).join("<br>") : "<i>No alarms</i>"}</div>`;
+    for (const [cls, L] of Object.entries(this.alarmLists)) html += `<h3>${cls} Alarms</h3><div class='statusDisplay'>${L.size ? [...L.keys()].map((n) => `&bull; ${e(n)}`).join("<br>") : "<i>No alarms</i>"}</div>`;
     return html;
   }
 }
+world.events.on("alarmTriggered", (cls: string, A: Area, source: Atom, cameras?: unknown) => {
+  for (const p of alarmDisplay) p.triggerAlarm(cls, A, cameras ?? null, source);
+});
+world.events.on("alarmCancelled", (cls: string, A: Area, source: Atom) => {
+  for (const p of alarmDisplay) p.cancelAlarm(cls, A, source);
+});
 
 // ---- supermatter monitor ----
 const SM_INACTIVE = 0, SM_NORMAL = 1, SM_NOTIFY = 2, SM_WARNING = 3, SM_DANGER = 4, SM_EMERGENCY = 5, SM_DELAMINATING = 6;

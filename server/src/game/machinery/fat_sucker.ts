@@ -160,7 +160,7 @@ export class FatSucker extends OccupantMachine {
     return true;
   }
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     if (!this.processing) return r;
     if (!this.poweredEquip() || !this.occupant || !(this.occupant instanceof Carbon)) {
       this.openMachine();

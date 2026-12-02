@@ -39,6 +39,17 @@ export class Button extends Machinery {
   /** Airlock control instead of shutters, and what it does to them (assembly/control/airlock) */
   normaldoorcontrol = 0;
   specialfunctions = 1;
+  /** Initialize(mapload, ndir, built): built from a wall frame, with its panel open */
+  building = false;
+  override initialize() {
+    super.initialize();
+    if (this.building) {
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -24 : 24;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -24 : 24) : 0;
+      this.panelOpen = true;
+      this.updateIcon();
+    }
+  }
   override attackHand(user: Mob) {
     if (this.stat & (NOPOWER | BROKEN)) return false;
     if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
@@ -202,11 +213,15 @@ export class Flasher extends Machinery {
   override initialize() {
     super.initialize();
     this.baseState = String(initial(this.type, "baseState") ?? (this.isType("/obj/machinery/flasher/portable") ? "pflash" : "mflash"));
-    // built from a frame: no bulb yet
-    if (!this.built) this.bulb = world.spawn<Flash>("/obj/item/assembly/flash/handheld", this);
+    // Built from a frame: set into the wall, with no bulb yet
+    if (this.building) {
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -28 : 28;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -28 : 28) : 0;
+    } else this.bulb = world.spawn<Flash>("/obj/item/assembly/flash/handheld", this);
     this.powerChange();
   }
-  built = false;
+  /** Initialize(mapload, ndir, built): built from a wall frame */
+  building = false;
   isPortable() {
     return this.isType("/obj/machinery/flasher/portable");
   }
@@ -406,6 +421,17 @@ export class TurretControl extends Machinery implements UIHost {
   turrets = new Set<PortaTurret>();
   uiKind = "turretid";
   uiSize: [number, number] = [340, 170];
+  /** Initialize(mapload, ndir, built): built from a wall frame, unlocked */
+  building = false;
+  override initialize() {
+    super.initialize();
+    if (this.building) {
+      this.locked = false;
+      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -24 : 24;
+      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -24 : 24) : 0;
+    }
+    this.powerChange();
+  }
   lateInitialize() {
     let area = this.getTurf()?.area ?? null;
     if (this.controlArea) {
@@ -776,7 +802,7 @@ export class DryingRack extends SmartFridge {
     return o;
   }
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     if (this.drying && this.rackDry()) {
       updateUIs(this);
       this.updateIcon();

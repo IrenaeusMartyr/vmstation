@@ -323,7 +323,7 @@ export class Sleeper extends OccupantMachine implements UIHost {
   uiKind = "sleeper";
   /** process(): Anarcho-Capitalist mode bills the occupant (fair_market_price 5, to medical) */
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     checkNapViolations(this, 5, "MED", () => this.open());
     return r;
   }

@@ -15,7 +15,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { AI, Cyborg, Silicon } from "../mobs/silicon";
-import { Apc } from "../power/power";
+import { Apc } from "../power/apc";
 import { Mecha } from "../mecha/mecha";
 import { Intellicard } from "../silicon/aicore";
 import { Holochip } from "./slots";
@@ -162,13 +162,13 @@ export class ApcControlConsole extends Computer {
       for (const a of [...world.instancesOf(Apc)]) {
         if (!this.checkApc(a)) continue;
         const area = a.getTurf()?.area;
-        const pct = a.hasCell ? a.cellCharge / a.cellMax : 0;
+        const pct = a.cell ? a.cell.charge / a.cell.maxcharge : 0;
         if (f.name && !a.name.toLowerCase().includes(f.name.toLowerCase()) && !area?.name.toLowerCase().includes(f.name.toLowerCase())) continue;
-        if (f.above !== null && (!a.hasCell || pct < f.above / 100)) continue;
-        if (f.below !== null && a.hasCell && pct > f.below / 100) continue;
-        const unresponsive = !!(a as Apc & { aidisabled?: boolean }).aidisabled || !!a.opened;
+        if (f.above !== null && (!a.cell || pct < f.above / 100)) continue;
+        if (f.below !== null && a.cell && pct > f.below / 100) continue;
+        const unresponsive = !!a.aidisabled || !!a.opened;
         if (f.responsive && !unresponsive) continue;
-        html += `${link("access_apc", e(a.name), { id: a.id })}<br><b>Charge:</b> ${a.hasCell ? `${Math.round(a.cellCharge)} / ${Math.round(a.cellMax)} (${Math.round(pct * 100)}%)` : "No Powercell Installed"}<br><b>Area:</b> ${e(area?.name ?? "?")}<br>${unresponsive ? "<font color='#FF0000'>APC does not respond to interface query.</font>" : "<font color='#00FF00'>APC responds to interface query.</font>"}<br><br>`;
+        html += `${link("access_apc", e(a.name), { id: a.id })}<br><b>Charge:</b> ${a.cell ? `${Math.round(a.cell.charge)} / ${Math.round(a.cell.maxcharge)} (${Math.round(pct * 100)}%)` : "No Powercell Installed"}<br><b>Area:</b> ${e(area?.name ?? "?")}<br>${unresponsive ? "<font color='#FF0000'>APC does not respond to interface query.</font>" : "<font color='#00FF00'>APC responds to interface query.</font>"}<br><br>`;
       }
       html += `${link("check_logs", "Check Logs")}<br>${link("log_out", "Log Out")}<br>`;
       if (this.emagged) html += `<font color='#FF0000'>WARNING: Logging functionality partially disabled from outside source.</font><br>${link("restore_logging", "Restore logging functionality?")}<br>`;
@@ -209,7 +209,7 @@ export class ApcControlConsole extends Computer {
         if (!this.authenticated) return false;
         this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
         const a = world.atoms.get(Number(params.id));
-        if (!(a instanceof Apc) || (a as Apc & { aidisabled?: boolean }).aidisabled || a.opened || a.destroyed) return user.toChat("<span class='robot danger'>APC does not return interface request. Remote access may be disabled.</span>"), true;
+        if (!(a instanceof Apc) || a.aidisabled || a.opened || a.destroyed) return user.toChat("<span class='robot danger'>APC does not return interface request. Remote access may be disabled.</span>"), true;
         if (this.activeApc) {
           user.toChat(`<span class='robot danger'>Disconnected from ${e(this.activeApc.name)}.</span>`);
           this.disconnect();

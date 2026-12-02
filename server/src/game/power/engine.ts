@@ -14,7 +14,7 @@ import { Obj, EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
-import { PowerMachine } from "./power";
+import { PowerMachine, updateCableIconsOnTurf } from "./power";
 import { BROKEN, NOPOWER } from "../machinery/machinery";
 import { Projectile, fireProjectile } from "../combat/weapons";
 import { Tank } from "../atmos/machines";
@@ -158,9 +158,6 @@ export class Supermatter extends PowerMachine {
     super.destroy();
   }
   override powerChange() {}
-  override connectsToCable() {
-    return false;
-  }
 
   override examine(user: Mob) {
     const l = super.examine(user);
@@ -627,6 +624,7 @@ export class Emitter extends PowerMachine {
     if (this.anchored) this.state = EMITTER_WRENCHED;
     if (this.isType("/obj/machinery/power/emitter/ctf")) Object.assign(this, { active: true, activePowerUsage: 0, locked: true, state: EMITTER_WELDED });
     this.refreshParts();
+    if (this.state === EMITTER_WELDED && this.anchored) this.connectToNetwork();
     this.updateIcon();
   }
   refreshParts() {
@@ -638,7 +636,7 @@ export class Emitter extends PowerMachine {
     if (!this.isType("/obj/machinery/power/emitter/ctf")) this.activePowerUsage = 350 - 50 * manips;
   }
   /** should_have_node(): only once it's welded down */
-  override connectsToCable() {
+  override shouldHaveNode() {
     return this.state === EMITTER_WELDED;
   }
   override examine(user: Mob) {
@@ -753,8 +751,10 @@ export class Emitter extends PowerMachine {
     if (!(await tool.useTool(this, user, 20, 50)) || this.state !== from) return true;
     this.state = welding ? EMITTER_WELDED : EMITTER_WRENCHED;
     user.toChat(`<span class='notice'>You ${welding ? "weld" : "cut"} ${e(this.name)} ${welding ? "to" : "free from"} the floor.</span>`);
-    const { SSpower } = await import("./power");
-    SSpower.dirty = true;
+    if (this.state === EMITTER_WELDED) this.connectToNetwork();
+    else this.disconnectFromNetwork();
+    const T = this.getTurf();
+    if (T) updateCableIconsOnTurf(T);
     return true;
   }
   override async attackBy(item: Item, user: Mob) {
@@ -834,7 +834,6 @@ export class RadCollector extends PowerMachine {
   powerproductionDrain = 0.001;
   bitcoinproductionDrain = 0.15;
   bitcoinmining = false;
-  generatesPower = true;
 
   override initialize() {
     super.initialize();
@@ -845,7 +844,7 @@ export class RadCollector extends PowerMachine {
   output() {
     return Math.min(this.storedEnergy, this.storedEnergy * RAD_COLLECTOR_STORED_OUT + 1000);
   }
-  override connectsToCable() {
+  override shouldHaveNode() {
     return this.anchored;
   }
   override process() {
@@ -918,8 +917,8 @@ export class RadCollector extends PowerMachine {
     if (!(await tool.useTool(this, user, 20))) return true;
     this.anchored = !this.anchored;
     user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-    const { SSpower } = await import("./power");
-    SSpower.dirty = true;
+    if (this.anchored) this.connectToNetwork();
+    else this.disconnectFromNetwork();
     return true;
   }
   override screwdriverAct(user: Mob, tool: Item) {
@@ -987,8 +986,6 @@ export class RadCollector extends PowerMachine {
     this.active = !this.active;
     this.updateIcon();
   }
-  /** this is a power generator, SSpower should tick it */
-  powerTick() {}
 }
 
 function displayPower(w: number) {

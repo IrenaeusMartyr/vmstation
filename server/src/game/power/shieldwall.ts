@@ -12,7 +12,7 @@ import type { Turf } from "../../engine/turf";
 import { EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
-import { PowerMachine, SSpower } from "./power";
+import { PowerMachine, updateCableIconsOnTurf } from "./power";
 import { Living } from "../mobs/living";
 import { Projectile } from "../combat/weapons";
 import { prob } from "../util";
@@ -36,10 +36,16 @@ export class ShieldWallGen extends PowerMachine {
   override initialize() {
     super.initialize();
     this.usePower = 0;
+    if (this.anchored) this.connectToNetwork();
     this.updateIcon();
   }
-  override connectsToCable() {
+  override shouldHaveNode() {
     return this.anchored;
+  }
+  /** connect_to_network(): only while anchored */
+  override connectToNetwork() {
+    if (!this.anchored) return false;
+    return super.connectToNetwork();
   }
   override destroy() {
     for (const d of CARDINALS) this.cleanupField(d);
@@ -107,7 +113,9 @@ export class ShieldWallGen extends PowerMachine {
     this.anchored = !this.anchored;
     tool.playSound("sound/items/ratchet.ogg", 50, true);
     user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)} ${this.anchored ? "to" : "from"} the floor.</span>`);
-    SSpower.dirty = true;
+    const T = this.getTurf();
+    if (T) updateCableIconsOnTurf(T);
+    if (this.anchored) this.connectToNetwork();
     return true;
   }
   override attackBy(w: Item, user: Mob) {

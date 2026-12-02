@@ -10,7 +10,7 @@ import { Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Master, Subsystem } from "../../controllers/master";
-import { PowerMachine, SSpower } from "./power";
+import { PowerMachine } from "./power";
 import { BROKEN, NOPOWER } from "../machinery/machinery";
 import { deconstructComputer } from "../machinery/construction";
 import type { UIHost } from "../ui";
@@ -78,7 +78,6 @@ export class SolarPanel extends PowerMachine {
   /** the angle it faces */
   adir = 180;
   control: SolarControl | null = null;
-  generatesPower = true;
   glassType = "/obj/item/stack/sheet/glass";
 
   override initialize() {
@@ -87,6 +86,10 @@ export class SolarPanel extends PowerMachine {
     this.icon = "goon/icons/obj/power";
     this.iconState = "sp_base";
     this.updateIcon();
+    this.connectToNetwork();
+  }
+  override shouldHaveNode() {
+    return true;
   }
   /** Built from an assembly: reinforced glass doubles its integrity */
   make(glassType: string) {
@@ -136,13 +139,20 @@ export class SolarPanel extends PowerMachine {
     this.obscured = false;
     this.updateSolarExposure();
   }
-  powerTick(): void {
-    if (this.stat & BROKEN || !this.control || !this.powernet) return;
-    if (this.powernet !== this.control.powernet) return void this.unsetControl();
-    if (this.obscured) return;
-    const sgen = SOLARGENRATE * this.sunfrac;
-    this.addAvail(sgen);
-    this.control.gen += sgen;
+  override process() {
+    if (this.stat & BROKEN) return undefined;
+    // No sun, or not linked to a solar control computer: nothing to do
+    if (!this.control) return undefined;
+    if (this.powernet) {
+      // Still on the computer's powernet?
+      if (this.powernet === this.control.powernet) {
+        if (this.obscured) return undefined;
+        const sgen = SOLARGENRATE * this.sunfrac;
+        this.addAvail(sgen);
+        this.control.gen += sgen;
+      } else this.unsetControl();
+    }
+    return undefined;
   }
   async crowbarAct(user: Mob, tool: Item) {
     this.playSound("sound/machines/click.ogg", 50, true);
@@ -206,7 +216,10 @@ export class SolarTracker extends SolarPanel {
     this.dir = angle2dir(-angle - 22.5 + 360 * 2) ; // the icon shows the lit side
     if (this.powernet && this.control && this.powernet === this.control.powernet) this.control.currentdir = Math.round(angle);
   }
-  override powerTick() {}
+  /** Trackers make no power; the control computer checks on them instead */
+  override process() {
+    return undefined;
+  }
 }
 
 /** The solar panel control console */
@@ -226,18 +239,23 @@ export class SolarControl extends PowerMachine implements UIHost {
   connectedPanels = new Set<SolarPanel>();
   uiKind = "tgui_page";
   uiSize: [number, number] = [500, 400];
-  generatesPower = true;
 
   override initialize() {
     super.initialize();
-    // connect_to_network() happens on the next power rebuild; pick up the panels after it
-    this.addTimer(() => {
-      SSpower.rebuild();
-      if (this.powernet) SSsun.solars.add(this);
-      this.searchForConnected();
-      this.setPanels(this.currentdir);
-    }, 1);
+    if (this.powernet) this.setPanels(this.currentdir);
+    this.connectToNetwork();
     this.updateIcon();
+  }
+  override disconnectFromNetwork() {
+    const r = super.disconnectFromNetwork();
+    SSsun.solars.delete(this);
+    return r;
+  }
+  /** connect_to_network(): a connected computer joins the sun's list */
+  override connectToNetwork() {
+    const r = super.connectToNetwork();
+    if (this.powernet) SSsun.solars.add(this);
+    return r;
   }
   override destroy() {
     for (const p of [...this.connectedPanels]) p.unsetControl();
@@ -280,17 +298,17 @@ export class SolarControl extends PowerMachine implements UIHost {
     }
     this.updateIcon();
   }
-  /** process(), on the power tick */
-  powerTick() {
+  override process() {
     this.lastgen = this.gen;
     this.gen = 0;
-    if (this.stat & (NOPOWER | BROKEN)) return;
-    if (!SSsun.solars.has(this) && this.powernet) SSsun.solars.add(this);
+    if (this.stat & (NOPOWER | BROKEN)) return undefined;
+    // Handled here so that trackers don't have to process
     if (this.connectedTracker && this.connectedTracker.powernet !== this.powernet) this.connectedTracker.unsetControl();
     if (this.track === 1 && this.trackrate && this.nexttime <= world.time) {
       this.targetdir = (this.targetdir + Math.sign(this.trackrate) + 360) % 360;
       this.nexttime += 36000 / Math.abs(this.trackrate);
     }
+    return undefined;
   }
   uiData(_user: Mob) {
     const link = (act: string, label: string, p: Record<string, unknown> = {}, on = false) => `<a data-act='${act}' data-p='${e(JSON.stringify(p))}'${on ? " class='selected'" : ""}>${label}</a>`;
@@ -392,7 +410,6 @@ export class SolarAssembly extends Item {
       user.visibleMessage(`${e(user.name)} places the glass on the solar assembly.`, "<span class='notice'>You place the glass on the solar assembly.</span>");
       const made = world.spawn<SolarPanel>(this.tracker ? "/obj/machinery/power/tracker" : "/obj/machinery/power/solar", this.getTurf()!);
       made.make(glass);
-      SSpower.dirty = true;
       this.qdel();
       return true;
     }

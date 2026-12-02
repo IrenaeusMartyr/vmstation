@@ -34,6 +34,7 @@ test("electric chair", async () => {
   const remote = world.spawn<any>("/obj/item/assembly/signaler", floor);
   remote.setFrequency(pack.frequency);
   remote.code = pack.code;
+  echair.lastTime = -100;
   remote.signal(user);
   assert.ok(victim.fireLoss >= 85, `shocked (${victim.fireLoss})`);
 });

@@ -256,7 +256,7 @@ export class Teg extends PowerMachine {
     this.addAvail(out);
     this.lastgenlev = out;
     this.lastgen -= out;
-    return super.process(seconds);
+    return undefined;
   }
   /** get_menu() */
   uiData() {

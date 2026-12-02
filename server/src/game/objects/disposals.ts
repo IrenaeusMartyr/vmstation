@@ -40,6 +40,8 @@ export const DISP_DIR_RIGHT = 2;
 export const DISP_DIR_FLIP = 4;
 export const DISP_DIR_NONE = 8;
 const INVISIBILITY_MAXIMUM = 101;
+/** STAGE_FIVE: the singularity size at which loose pipes are torn up */
+const STAGE_FIVE = 9;
 const MOB_SIZE_HUMAN = 2;
 
 /** GLOB.TAGGERLOCATIONS (1-based in the original; the map's sortType numbers index it) */
@@ -346,7 +348,7 @@ export class DisposalPipe extends Structure {
     this.qdel();
   }
   singularityPull(_S: Atom, currentSize: number) {
-    if (currentSize >= 5) this.deconstruct();
+    if (currentSize >= STAGE_FIVE) this.deconstruct();
   }
 }
 
@@ -538,7 +540,7 @@ export class DisposalBin extends Machinery implements UIHost {
     this.trunkCheck();
   }
   singularityPull(_S: Atom, currentSize: number) {
-    if (currentSize >= 5) this.deconstruct();
+    if (currentSize >= STAGE_FIVE) this.deconstruct();
   }
 
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {

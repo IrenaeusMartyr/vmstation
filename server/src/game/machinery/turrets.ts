@@ -333,7 +333,7 @@ export class PortaTurret extends Machinery implements UIHost {
 
   // ---- targeting ----
   override process(seconds: number) {
-    const r = super.process(seconds);
+    const r = undefined;
     if (!this.cover && this.anchored && !(this.stat & BROKEN) && this.hasCover) this.makeCover();
     if (!this.on || this.stat & (NOPOWER | BROKEN) || this.manualControl) return r;
     const base = this.base ?? this;
