@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
+Totals: 1201 ported, 1223 typetree only, 504 not ported, 2928 files.
 
 ## code
 
@@ -808,7 +808,7 @@ Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 |---|---|---|---|
 | events.dm | ported | 0 | [src/game/power/power_failure.ts](../server/src/game/power/power_failure.ts) |
 | game_mode.dm | typetree only | 1 | - |
-| objective.dm | typetree only | 38 | - |
+| objective.dm | ported | 38 | [src/game/antag/malf.ts](../server/src/game/antag/malf.ts) |
 | objective_items.dm | typetree only | 31 | - |
 
 ## code/game/gamemodes/brother
@@ -967,7 +967,7 @@ Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 | syndicatebeacon.dm | ported | 6 | [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts) |
 | syndicatebomb.dm | ported | 15 | [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts) |
 | teleporter.dm | ported | 3 | [src/game/machinery/teleporter.ts](../server/src/game/machinery/teleporter.ts) |
-| transformer.dm | typetree only | 1 | - |
+| transformer.dm | ported | 1 | [src/game/silicon/malf_machines.ts](../server/src/game/silicon/malf_machines.ts) |
 | washing_machine.dm | ported | 1 | [src/game/machinery/washing.ts](../server/src/game/machinery/washing.ts) |
 | wishgranter.dm | ported | 1 | [src/game/wishgranter.ts](../server/src/game/wishgranter.ts) |
 
@@ -2328,7 +2328,7 @@ Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | datum_traitor.dm | ported | 1 | [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/traitor.ts](../server/src/game/antag/traitor.ts) |
-| syndicate_contract.dm | ported | 1 | [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/traitor.ts](../server/src/game/antag/traitor.ts) |
+| syndicate_contract.dm | ported | 1 | [src/game/antag/traitor.ts](../server/src/game/antag/traitor.ts) |
 
 ## code/modules/antagonists/traitor/IAA
 
@@ -2340,7 +2340,7 @@ Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| Malf_Modules.dm | typetree only | 33 | - |
+| Malf_Modules.dm | ported | 33 | [src/game/antag/malf.ts](../server/src/game/antag/malf.ts) |
 | contractor.dm | typetree only | 11 | - |
 
 ## code/modules/antagonists/valentines
@@ -3566,7 +3566,7 @@ Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ai.dm | ported | 3 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
+| ai.dm | ported | 3 | [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
 | ai_defense.dm | ported | 0 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
 | death.dm | not ported | 0 | - |
 | examine.dm | not ported | 0 | - |
@@ -3719,7 +3719,7 @@ Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 | illusion.dm | ported | 2 | [src/game/antag/cult_items.ts](../server/src/game/antag/cult_items.ts) |
 | killertomato.dm | typetree only | 1 | - |
 | mecha_pilot.dm | typetree only | 4 | - |
-| mimic.dm | ported | 5 | [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
+| mimic.dm | ported | 5 | [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts), [src/game/silicon/malf_machines.ts](../server/src/game/silicon/malf_machines.ts) |
 | mushroom.dm | typetree only | 1 | - |
 | nanotrasen.dm | typetree only | 3 | - |
 | netherworld.dm | typetree only | 4 | - |
@@ -3997,7 +3997,7 @@ Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| apc.dm | ported | 13 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts), [src/game/nightshift.ts](../server/src/game/nightshift.ts), [src/game/power/apc.ts](../server/src/game/power/apc.ts) |
+| apc.dm | ported | 13 | [src/game/antag/clock_slab.ts](../server/src/game/antag/clock_slab.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/nightshift.ts](../server/src/game/nightshift.ts), [src/game/power/apc.ts](../server/src/game/power/apc.ts) |
 | cable.dm | ported | 5 | [src/game/power/power.ts](../server/src/game/power/power.ts) |
 | cell.dm | ported | 20 | [src/game/power/cell.ts](../server/src/game/power/cell.ts) |
 | floodlight.dm | ported | 2 | [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |

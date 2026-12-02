@@ -1,4 +1,6 @@
-// Malf AI: buy blackout, use it, lights go out. zeroth law is the garbled malf one
+// The malfunctioning AI (Malf_Modules.dm, datum_traitor.dm, apc.dm): law zero and the module picker, buying and
+// using modules, hacking an APC for processing time, overloading a machine, shunting into an APC, and the
+// doomsday device shutting off when the AI dies
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -7,21 +9,84 @@ process.env.VMSTATION_ENV = "testing";
 test("malf ai", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { makeMalf } = await import("../src/game/antag/malf");
-  const { Light } = await import("../src/game/machinery/lights");
+  const { makeMalf, malfhacked } = await import("../src/game/antag/malf");
+  const { apcsList } = await import("../src/game/power/apc");
+  const { security } = await import("../src/game/announce");
   await bootGame();
   let floor: any = null;
-  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }
   const ai = world.spawn<any>("/mob/living/silicon/ai", floor);
+  const said: string[] = [];
+  ai.toChat = (m: string) => said.push(m);
   const m = makeMalf(ai);
-  assert.ok(ai.laws.zeroth?.startsWith("ERROR"), "malf zeroth");
-  assert.ok(ai.extraActions.some((a: any) => a.id === "malf_shop"));
-  m.buy("blackout");
-  assert.equal(m.processing, 35);
-  world.events.emit("aiAction", ai, "malf_use_blackout");
-  // Blackout: every APC either overloads its lights or gets more likely to next time
-  const { apcsList } = await import("../src/game/power/apc");
-  assert.ok([...apcsList].some((a: any) => a.overload > 1), "the APCs' overload counters rose");
-  void Light;
-  assert.ok(m.report().includes("malfunctioning AI"));
+  assert.equal(ai.laws.zeroth, "Accomplish your objectives at all costs.", "law zero");
+  assert.ok(ai.radio.channels.Syndicate, "a Syndicate radio");
+  assert.ok(ai.malfPicker && ai.malfPicker.processingTime === 50, "the module picker");
+  assert.ok(m.objectives.length >= 2, "objectives");
+
+  // Buying Blackout: 15 processing time, three uses
+  ai.malfPicker.topic(ai, "buy", "blackout");
+  assert.equal(ai.malfPicker.processingTime, 35);
+  assert.ok(ai.extraActions.some((a: any) => a.id === "malf_blackout"), "a Blackout button");
+  world.events.emit("aiAction", ai, "malf_blackout");
+  assert.ok([...apcsList].some((a: any) => a.overload > 1 || a.cell?.charge < a.cell?.maxcharge), "overcurrent applied");
+  assert.ok(ai.extraActions.some((a: any) => a.id === "malf_blackout" && a.name.includes("(2)")), "two uses left");
+  // Too expensive
+  ai.malfPicker.topic(ai, "buy", "nukestation");
+  assert.equal(ai.malfPicker.processingTime, 35, "can't afford the doomsday device");
+
+  // Hacking an APC: the APC calls back after a minute
+  const apc = [...apcsList].find((a: any) => a.z === world.stationZ && !a.malfhack) as any;
+  malfhacked(ai, apc);
+  assert.equal(ai.malfPicker.processingTime, 45, "+10 processing time");
+  assert.ok(apc.malfhack && apc.malfai === ai && apc.locked, "the APC is the AI's");
+  assert.equal(apc.getMalfStatus(ai), 2, "hacked by the user");
+
+  // Machine overload: a ranged ability that eats the next click
+  ai.malfPicker.processingTime = 200;
+  ai.malfPicker.topic(ai, "buy", "overload");
+  world.events.emit("aiAction", ai, "malf_overload_machine");
+  const target = world.spawn<any>("/obj/machinery/vending/cola", floor.getStep(4) ?? floor);
+  const out = { handled: false };
+  world.events.emit("aiClickIntercept", ai, target, out);
+  assert.ok(out.handled, "the click went to the ability");
+  assert.ok(said.some((s) => s.includes("Overcharging machine")), "overcharging");
+
+  // The doomsday device: arming it goes delta, and the AI's death shuts it off
+  ai.malfPicker.topic(ai, "buy", "nukestation");
+  const { DoomsdayDevice } = await import("../src/game/antag/malf");
+  const action = ai.extraActions.find((a: any) => a.id === "malf_nuke_station");
+  assert.ok(action, "the doomsday button");
+  // Skip the arming sequence's chat
+  const { MalfAction } = await import("../src/game/antag/malf");
+  void MalfAction;
+  world.events.emit("aiAction", ai, "malf_nuke_station");
+  (await import("../src/game/input")).prompts.alert = async () => "confirm = TRUE;";
+  const doom = world.spawn<any>("/obj/machinery/doomsday_device", null);
+  doom.loc = ai;
+  ai.nuking = true;
+  ai.doomsdayDevice = doom;
+  doom.start();
+  assert.ok(doom instanceof DoomsdayDevice && doom.timing && doom.secondsRemaining() > 400, "counting down");
+  ai.shutOffDoomsdayDevice();
+  assert.ok(doom.destroyed && !ai.nuking, "shut off");
+  assert.equal(security.level, "red");
+
+  // Machine override: the machine rises up and spares its AI
+  const vend = world.spawn<any>("/obj/machinery/vending/cola", floor);
+  world.events.emit("animateMachine", vend, ai);
+  const mimic = floor.contents.find((c: any) => c.isType("/mob/living/simple_animal/hostile/mimic/copy/machine")) as any;
+  assert.ok(mimic && mimic.creator === ai && vend.loc === mimic, "an animated machine");
+  // The robotics factory turns a human into a cyborg synced to the AI
+  const fac = world.spawn<any>("/obj/machinery/transformer", floor);
+  fac.masterAI = ai;
+  fac.stat = 0;
+  world.time = 100;
+  const victim = world.spawn<any>("/mob/living/carbon/human", floor);
+  await fac.doTransform(victim);
+  const borg = floor.contents.find((c: any) => c.isType("/mob/living/silicon/robot")) as any;
+  assert.ok(borg && borg.connectedAi === ai && borg.lockcharge, "a locked down cyborg synced to the AI");
+  assert.ok(victim.destroyed, "the human is gone");
+
+  assert.ok(m.report().includes("traitor AI"));
 });

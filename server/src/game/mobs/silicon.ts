@@ -86,6 +86,8 @@ export function nearCamera(M: Living) {
 
 export interface Laws {
   zeroth: string | null;
+  /** zeroth_borg: what synced cyborgs get instead of the AI's zeroth law */
+  zerothBorg?: string | null;
   inherent: string[];
   /** By priority: supplied[n] is law priority n, empty strings are free slots (add_supplied_law) */
   supplied: string[];
@@ -388,6 +390,44 @@ export class AI extends Silicon {
   /** The doomsday device and the nuke disk hunt (malf) */
   nuking = false;
   doomsdayDevice: Atom | null = null;
+  // ---- MALFUNCTION (ai.dm) ----
+  /** malf_picker: the module menu, given to traitor AIs */
+  malfPicker: { processingTime: number; removeMalfVerbs(ai: AI): void; use(ai: AI): void; topic(ai: AI, action: string, mod: string): void } | null = null;
+  /** current_modules: the modules bought */
+  currentModules: string[] = [];
+  /** malf_cooldown: the world.time until malf modules can be used again */
+  malfCooldown = 0;
+  /** malfhacking: the timer of an APC hack in progress */
+  malfhacking: unknown = null;
+  /** malfhack: the APC being hacked */
+  malfhack: (Atom & { aidisabled: number }) | null = null;
+  /** hack_software: can use hacking actions */
+  hackSoftware = false;
+  /** see_override: night vision from the camera upgrade */
+  seeOverride = false;
+  /** malfhacked(): filled in by the malf module */
+  malfhacked?(apc: Atom): void;
+  /** connected_robots */
+  get connectedRobots(): Cyborg[] {
+    return [...world.mobs].filter((m): m is Cyborg => m instanceof Cyborg && m.connectedAi === this);
+  }
+  /** set_zeroth_law(): the AI's zeroth law, and what its cyborgs get */
+  setZerothLaw(law: string, lawBorg: string | null = null) {
+    this.laws.zeroth = law;
+    this.laws.zerothBorg = lawBorg;
+    for (const R of this.connectedRobots) if (R.lawupdate) R.laws.zeroth = lawBorg;
+  }
+  /** throw_alert()/clear_alert() for the hacking alert */
+  throwAlert(id: string, _type: string): { target?: Atom } | null {
+    this.hackingAlert = id === "hackingapc";
+    this.updateHud();
+    return {};
+  }
+  clearAlert(id: string) {
+    if (id === "hackingapc") this.hackingAlert = false;
+    this.updateHud();
+  }
+  hackingAlert = false;
 
   override initialize() {
     super.initialize();
@@ -601,6 +641,10 @@ export class AI extends Silicon {
   aiClickOn(A: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean; dbl?: boolean; button?: string }) {
     if (params.dbl) return this.aiDblClickOn(A);
     if (!this.canInteractWith(A)) return;
+    // check_click_intercept(): ranged abilities (the malf modules) take the click
+    const intercept = { handled: false };
+    world.events.emit("aiClickIntercept", this, A, intercept);
+    if (intercept.handled) return;
     if (this.controlDisabled || this.incapacitated()) return;
     const pixelTurf = A.getTurf();
     if (!pixelTurf) return;
@@ -1181,6 +1225,9 @@ const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof 
 
 export class Cyborg extends Silicon {
   override type = "/mob/living/silicon/robot";
+  /** connected_ai: the AI it's synced to */
+  connectedAi: AI | null = null;
+
   /** The module's name ("Medical"), and its type */
   module = "";
   modulePath = "/obj/item/robot_module";

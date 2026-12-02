@@ -22,6 +22,14 @@ import { SSradio, Signal, RadioFrequency, RADIO_AIRLOCK } from "../radio_frequen
 import { Intent } from "../../engine/mob";
 
 export class Door extends Machinery {
+  /** hostile_lockdown(): the malf AI's lockdown closes every powered door */
+  hostileLockdown(_origin: Mob | null) {
+    if (!this.stat) this.close();
+  }
+  /** disable_lockdown(): and opens them again */
+  disableLockdown() {
+    if (!this.stat) this.open();
+  }
   override type = "/obj/machinery/door";
   override density = true;
   protected override _opacity = true;
@@ -183,6 +191,26 @@ export const AIRLOCK_SECURITY_NONE = 0;
 /** airlocks. Access, bolts, wires, emags, crowbars, the full ss13 experience */
 export class Airlock extends Door implements UIHost {
   override type = "/obj/machinery/door/airlock";
+  /** hostile_lockdown(): powered airlocks the AI can control slam shut, bolt and electrify */
+  override hostileLockdown(origin: Mob | null) {
+    if (this.aiControlDisabled || this.stat) return;
+    // For airlocks that were bolted open
+    this.locked = false;
+    // Door crush
+    this.safe = false;
+    this.close();
+    this.bolt();
+    this.secondsElectrified = -1;
+    if (origin) log(LogCategory.Attack, `${origin.ckey ?? origin.name} electrified airlock at ${this.x},${this.y},${this.z} (lockdown)`);
+  }
+  /** disable_lockdown() */
+  override disableLockdown() {
+    if (this.aiControlDisabled || this.stat) return;
+    this.unbolt();
+    this.secondsElectrified = 0;
+    this.open();
+    this.safe = true;
+  }
   // ---- the AI's click hooks (_onclick/ai.dm) ----
   /** AICtrlClick(): bolts */
   aiCtrlClick(_user: Mob) {

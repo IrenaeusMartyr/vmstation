@@ -318,6 +318,8 @@ export class BikeHorn extends Item {
 }
 
 // ---- pinpointers (game/objects/items/pinpointer.dm) ----
+/** switch_mode_to(TRACK_MALF_AI / TRACK_NUKE_DISK) for every nuke pinpointer: the AI they track, or null for the disk */
+export const nukePinpointerMode: { malfAI: Atom | null } = { malfAI: null };
 /** The base pinpointer, and the captain's (the nuke ops') tracker for the nuclear authentication disk */
 export class Pinpointer extends Item {
   override type = "/obj/item/pinpointer";
@@ -329,8 +331,12 @@ export class Pinpointer extends Item {
   /** What it's locked onto */
   tracked: Atom | null = null;
   private arrow: string | null = null;
-  /** scan_for_target(): the nuke disk, by default */
+  /** scan_for_target(): the nuke disk, by default; nuke pinpointers switch to the malf AI during its doomsday */
   scanForTarget() {
+    if (this.isType("/obj/item/pinpointer/nuke") && nukePinpointerMode.malfAI && !nukePinpointerMode.malfAI.destroyed) {
+      this.tracked = nukePinpointerMode.malfAI;
+      return;
+    }
     this.tracked = [...world.atoms.values()].find((a) => a.isType("/obj/item/disk/nuclear") && !a.destroyed) ?? null;
   }
   target(): Atom | null {

@@ -354,6 +354,7 @@ import "./objects/wallframes";
 import "./machinery/camera_assembly";
 import "./machinery/camera";
 import "./silicon/ai_verbs";
+import "./silicon/malf_machines";
 import "./objects/artstuff";
 import "./items/office";
 import "./genetics/mutations";

@@ -41,6 +41,17 @@ export const AIRLOCKS: [string, string][] = [
 
 export class Rcd extends Item {
   override type = "/obj/item/construction/rcd";
+  /** detonate_pulse(): the malf AI's Destroy RCDs; five seconds to get rid of it */
+  detonatePulse() {
+    this.audibleMessage("<span class='danger'><b>The RCD begins to vibrate and buzz loudly!</b></span>");
+    setTimeout(() => {
+      if (this.destroyed) return;
+      void import("../explosion").then(({ explosion }) => {
+        explosion(this.getTurf(), 0, 0, 3, 1, true, false, 1);
+        this.qdel();
+      });
+    }, 5000);
+  }
   matter = 0;
   maxMatter = 160;
   mode: RcdMode = RcdMode.FloorWall;
