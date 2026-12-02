@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1237 ported, 1198 typetree only, 493 not ported, 2928 files.
+Totals: 1238 ported, 1197 typetree only, 493 not ported, 2928 files.
 
 ## code
 
@@ -4711,7 +4711,7 @@ Totals: 1237 ported, 1198 typetree only, 493 not ported, 2928 files.
 | augments_eyes.dm | ported | 5 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | augments_internal.dm | ported | 7 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | autosurgeon.dm | ported | 6 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
-| ears.dm | ported | 5 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| ears.dm | ported | 5 | [src/game/medical/internal_organs/ears.ts](../server/src/game/medical/internal_organs/ears.ts) |
 | eyes.dm | ported | 15 | [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
 | heart.dm | ported | 7 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/internal_organs/heart.ts](../server/src/game/medical/internal_organs/heart.ts) |
 | helpers.dm | not ported | 0 | - |
@@ -4720,7 +4720,7 @@ Totals: 1237 ported, 1198 typetree only, 493 not ported, 2928 files.
 | organ_internal.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | stomach.dm | ported | 4 | [src/game/medical/internal_organs/stomach.ts](../server/src/game/medical/internal_organs/stomach.ts), [src/game/mobs/ethereal.ts](../server/src/game/mobs/ethereal.ts) |
 | tails.dm | typetree only | 3 | - |
-| tongue.dm | typetree only | 10 | - |
+| tongue.dm | ported | 10 | [src/game/medical/internal_organs/tongue.ts](../server/src/game/medical/internal_organs/tongue.ts) |
 | vocal_cords.dm | typetree only | 5 | - |
 
 ## code/modules/tgs

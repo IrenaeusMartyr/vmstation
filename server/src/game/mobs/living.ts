@@ -69,7 +69,18 @@ export class Living extends Mob {
   silent = 0;
   eyeBlind = 0;
   eyeBlurry = 0;
-  earDeaf = 0;
+  /** Ticks of deafness (a carbon's are its ears', medical/internal_organs/ears.ts) */
+  protected _earDeaf = 0;
+  get earDeaf() {
+    return this._earDeaf;
+  }
+  set earDeaf(v: number) {
+    this._earDeaf = v;
+  }
+  /** Deafness wears off by itself; a carbon's ears count it down instead */
+  tickDeafness(seconds: number) {
+    if (this.earDeaf) this.earDeaf = Math.max(0, this.earDeaf - seconds);
+  }
   /** STATUS_EFFECT_STASIS: what's holding us (a stasis unit). Life stops while it does (machinery/stasis.ts) */
   stasisFrom: import("../../engine/atom").Atom | null = null;
   /** When the stasis began (ms), to move a corpse's time of death up by */
@@ -604,7 +615,7 @@ export class Living extends Mob {
       if (this.silent) this.silent = Math.max(0, this.silent - seconds);
       if (this.eyeBlind) this.eyeBlind = Math.max(0, this.eyeBlind - seconds);
       if (this.eyeBlurry) this.eyeBlurry = Math.max(0, this.eyeBlurry - seconds);
-      if (this.earDeaf) this.earDeaf = Math.max(0, this.earDeaf - seconds);
+      this.tickDeafness(seconds);
       if (this.drunkenness) this.drunkenness = Math.max(0, this.drunkenness - 0.2 * seconds);
       this.updateHealth();
       // handle_breathing(): carbons breathe (atmos/breathing.ts)

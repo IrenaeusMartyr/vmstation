@@ -195,6 +195,19 @@ export class Carbon extends Living {
   co2overloadtime = 0;
   /** handle_organs(): set by medical/organs.ts */
   static handleOrgansHook: ((C: Carbon) => void) | null = null;
+  /** The carbon's ears, set by medical/internal_organs/ears.ts: deafness is theirs */
+  static earsOf: ((C: Carbon) => { deaf: number } | null) | null = null;
+  /** can_hear(): only with ears that aren't deafened. No ears, no hearing */
+  override get earDeaf() {
+    if (!Carbon.earsOf) return this._earDeaf;
+    return Carbon.earsOf(this)?.deaf ?? 1;
+  }
+  override set earDeaf(v: number) {
+    const E = Carbon.earsOf?.(this);
+    if (E) E.deaf = Math.max(0, v);
+    else this._earDeaf = v;
+  }
+  override tickDeafness() {}
   /** The internals tank we're breathing from */
   internal: Item | null = null;
   /** What's in your bloodstream (and stomach, the original didn't bother separating them in 2019 either) */

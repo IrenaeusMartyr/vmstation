@@ -414,7 +414,11 @@ export function sayMod(speaker: Atom, input: string, mode: string | null): strin
   if (input.endsWith("!!")) return verbOf(speaker, "verbYell");
   if (input.endsWith("?")) return verbOf(speaker, "verbAsk");
   if (input.endsWith("!")) return verbOf(speaker, "verbExclaim");
-  if (speaker instanceof Human) return speaker.species?.sayMod ?? "says";
+  // A tongue's say_mod replaces the species' while it's in
+  if (speaker instanceof Human) {
+    const T = speaker.contents.find((o) => (o as Atom & { slot?: string; owner?: unknown }).slot === "tongue" && (o as Atom & { owner?: unknown }).owner === speaker) as (Atom & { sayMod?: string | null }) | undefined;
+    return T?.sayMod ?? speaker.species?.sayMod ?? "says";
+  }
   return verbOf(speaker, "verbSay");
 }
 

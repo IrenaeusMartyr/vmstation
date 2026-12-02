@@ -74,6 +74,31 @@ test("speech", async () => {
   assert.ok(nearL.some((l) => l.includes("something but you cannot hear")), nearL.join("\n"));
   near.earDeaf = 0;
 
+  // Tongues: a lizard's hisses, a robotic voicebox's font, and without a tongue the hard consonants go
+  const { insertOrgan } = await import("../src/game/medical/organs");
+  insertOrgan(a, world.spawn<any>("/obj/item/organ/tongue/lizard", at(5, 5)), null);
+  nearL.length = 0;
+  S.livingSay(a, "yes sir");
+  assert.ok(nearL.some((l) => l.includes("hisses") && l.includes("Yesss sssir")), nearL.join("\n"));
+  insertOrgan(a, world.spawn<any>("/obj/item/organ/tongue/robot", at(5, 5)), null);
+  nearL.length = 0;
+  S.livingSay(a, "beep");
+  assert.ok(nearL.some((l) => l.includes("states") && l.includes("robot")), "voicebox");
+  removeOrgan(a, getOrgan(a, "tongue")!, null);
+  nearL.length = 0;
+  S.livingSay(a, "good dog");
+  assert.ok(nearL.some((l) => !l.includes("Good dog") && l.includes("says")), "tongueless");
+
+  // Ears: no ears, no hearing; damaged ears count down deafness
+  const ears = getOrgan(near, "ears") as any;
+  ears.adjustEarDamage(0, 5);
+  assert.ok(near.earDeaf >= 5 && !near.canHear(), "deafened");
+  ears.restoreEars();
+  assert.ok(near.canHear(), "restored");
+  removeOrgan(near, ears, null);
+  assert.ok(!near.canHear(), "no ears, no hearing");
+  insertOrgan(near, ears, null);
+
   // No lungs, no voice
   const lungs = getOrgan(a, "lungs")!;
   removeOrgan(a, lungs, null);

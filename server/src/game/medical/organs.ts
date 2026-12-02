@@ -286,18 +286,6 @@ world.events.on("organRemoved", (h: Human, o: Organ) => {
   h.removeAction(o.actionId);
 });
 
-/** ears.dm: failed ears leave their owner deaf */
-export class Ears extends Organ {
-  override type = "/obj/item/organ/ears";
-  override onLife() {
-    super.onLife();
-    const owner = this.owner;
-    if (!owner) return;
-    if (this.failing && this.damage < this.maxHealth) this.organFlags &= ~ORGAN_FAILING;
-    if (this.failing) owner.earDeaf = Math.max(owner.earDeaf, 2);
-  }
-}
-
 /** carbon/is_eyes_covered(): the head, mask or glasses covering the eyes, if any */
 export function eyesCovered(C: Human): Item | null {
   const { head, wear_mask: mask, glasses } = C.slots;
@@ -641,7 +629,6 @@ registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
 registerType("/obj/item/organ/brain/alien", AlienBrain);
 registerType("/obj/item/organ/eyes", Eyes);
-registerType("/obj/item/organ/ears", Ears);
 
 world.events.on("healAllOrgans", (m: Mob) => {
   if (!(m instanceof Carbon)) return;

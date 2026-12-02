@@ -193,6 +193,8 @@ import "./medical/internal_organs/lungs";
 import "./medical/internal_organs/liver";
 import "./medical/internal_organs/stomach";
 import "./medical/internal_organs/appendix";
+import "./medical/internal_organs/tongue";
+import "./medical/internal_organs/ears";
 import "./medical/traumas";
 import "./status_effects";
 import "./mining/regenerative_core";
