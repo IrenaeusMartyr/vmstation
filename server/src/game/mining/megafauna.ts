@@ -32,10 +32,6 @@ export class Megafauna extends HostileAnimal {
     this.recoveryTime = world.time + ds;
     this.rangedCooldown = world.time + ds;
   }
-  // damage_coeff: burns do half
-  override adjustFireLoss(amount: number, update = true) {
-    return super.adjustFireLoss(amount > 0 ? amount * 0.5 : amount, update);
-  }
   override gib() {
     if (this.health > 0) return;
     super.gib();

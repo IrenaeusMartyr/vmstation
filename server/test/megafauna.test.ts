@@ -19,7 +19,8 @@ test("ash drake", async () => {
   const miner = world.spawn<any>("/mob/living/carbon/human", floor);
   const drake = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/dragon", world.turfAt(floor.x + 5, floor.y, floor.z));
   drake.adjustFireLoss(100);
-  assert.equal(drake.getFireLoss(), 50, "burns do half");
+  // simple_animal/adjustFireLoss(): damage_coeff halves it, and every kind of damage is kept as brute loss
+  assert.equal(drake.getBruteLoss(), 50, "burns do half");
   drake.gib();
   assert.ok(!drake.destroyed, "can't gib a living boss");
   const realRandom = Math.random;

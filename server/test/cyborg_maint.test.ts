@@ -57,9 +57,11 @@ test("cyborg maintenance and upgrades", async () => {
   // Self-repair gives a button
   const sr = give("/obj/item/borg/upgrade/selfrepair");
   borg.attackBy(sr, rob);
-  assert.ok(borg.upgradeActions.length === 1, "toggle button");
+  // The ion thrusters added their own toggle; self-repair adds another
+  const srAction = borg.upgradeActions.find((a: any) => a.name === "Toggle Self-Repair");
+  assert.ok(srAction, "toggle button");
   borg.adjustBruteLoss(20);
-  borg.useAction(borg.upgradeActions[0].id);
+  borg.useAction(srAction.id);
   assert.ok(sr.on);
   const hp = borg.health;
   sr.process();

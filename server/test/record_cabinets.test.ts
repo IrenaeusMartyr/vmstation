@@ -30,10 +30,14 @@ test("record and employment cabinets", async () => {
   assert.ok(med.contents.some((c: any) => c.info?.includes("Medical Record")));
 
   const emp = world.spawn<any>("/obj/structure/filingcabinet/employment", here);
+  // Opening it files a contract for everyone on the manifest; the contract is taken from its listing
   emp.attackHand(h);
+  assert.ok(emp.cooldown, "jammed for a bit");
+  const contract = emp.contents.find((x: any) => x.name === "paper- Rita Record employment contract");
+  assert.ok(contract, "a contract was filed");
+  emp.uiAct(h, "retrieve", { id: contract.id });
   const c = h.getActiveHeld();
   assert.ok(c && c.name === "paper- Rita Record employment contract");
-  assert.ok(emp.cooldown, "jammed for a bit");
   // a latejoiner gets one too
   const late = world.spawn<any>("/mob/living/carbon/human", here);
   late.realName = "Lou Late";

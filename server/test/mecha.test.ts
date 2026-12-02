@@ -9,7 +9,9 @@ test("ripley", async () => {
   const { world } = await import("../src/engine/world");
   await bootGame();
   const lvl = world.loadSpaceLevel("mech test", "space", 30, 30, []);
-  for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
+  // A floored room with gravity (a space level's area is weightless, and mechs can't walk in zero gravity)
+  const room = world.getArea("/area/ruin/powered");
+  for (const t of lvl.turfs) if (t) (world.changeTurf(t, "/turf/open/floor/plasteel") as any).area = room;
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const chat: string[] = [];
   const h = world.spawn<any>("/mob/living/carbon/human", at(10, 10));
