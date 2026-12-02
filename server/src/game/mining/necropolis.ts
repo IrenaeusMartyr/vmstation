@@ -13,6 +13,7 @@ import { Crate } from "../cargo/cargo";
 import { Living } from "../mobs/living";
 import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
+import { colossusLoot } from "./anomalous_crystals";
 import { pick, shuffle } from "../util";
 
 /** The tendril chest loot table (necropolis_chests.dm, the big switch(rand(1,22))) */
@@ -36,6 +37,12 @@ const BOSS_LOOT: Record<string, string[]> = {
 export class NecropolisChest extends Crate {
   override type = "/obj/structure/closet/crate/necropolis";
   override populateContents() {
+    // the colossus chest: a random anomalous crystal and the colossus's voice
+    if (this.isType("/obj/structure/closet/crate/necropolis/colossus")) {
+      for (const p of colossusLoot()) if (typeExists(p)) world.spawn(p, this);
+      if (this.isType("/obj/structure/closet/crate/necropolis/colossus/crusher")) world.spawn("/obj/item/crusher_trophy/blaster_tubes", this);
+      return;
+    }
     const boss = Object.entries(BOSS_LOOT).find(([p]) => this.isType(p))?.[1];
     const table = (boss ?? TENDRIL_LOOT).filter(typeExists);
     if (table.length) world.spawn(pick(table), this);

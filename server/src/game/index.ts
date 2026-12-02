@@ -286,6 +286,7 @@ import "./mining/gibtonite";
 import "./turfs/turf_odds";
 import "./ruins/hilberts_hotel";
 import "./objects/structure_odds2";
+import "./mining/anomalous_crystals";
 import { loadChiselMessages } from "./items/soapstone";
 import "./medical/limbgrower";
 import "./mobs/embedding";

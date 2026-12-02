@@ -3767,7 +3767,7 @@ Totals: 1119 ported, 1292 typetree only, 517 not ported, 2928 files.
 |---|---|---|---|
 | blood_drunk_miner.dm | ported | 8 | [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
 | bubblegum.dm | ported | 16 | [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
-| colossus.dm | ported | 18 | [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
+| colossus.dm | ported | 18 | [src/game/mining/anomalous_crystals.ts](../server/src/game/mining/anomalous_crystals.ts), [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
 | drake.dm | ported | 14 | [src/game/antag/space_dragon.ts](../server/src/game/antag/space_dragon.ts), [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
 | hierophant.dm | ported | 16 | [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
 | legion.dm | ported | 9 | [src/game/mining/megafauna.ts](../server/src/game/mining/megafauna.ts) |
