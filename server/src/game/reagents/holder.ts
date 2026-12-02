@@ -130,6 +130,24 @@ export interface ReagentEntry {
   overdosed: boolean;
 }
 
+/** A reagent's on_new() and on_merge(), for the ones whose data matters (blood, vaccine) */
+export interface ReagentDataHooks {
+  onNew?(entry: ReagentEntry, data: Record<string, unknown>): void;
+  onMerge?(entry: ReagentEntry, data: Record<string, unknown> | null, amount: number): void;
+}
+export const REAGENT_DATA_HOOKS = new Map<string, ReagentDataHooks>();
+
+/**
+ * copy_data(): a shallow copy of the data, with its own list of viruses, so introducing a virus to one blood sample
+ * does not infect every other sample from the same donor
+ */
+export function copyData(r: ReagentEntry): Record<string, unknown> | null {
+  if (!r.data) return null;
+  const out = { ...r.data };
+  if (Array.isArray(out.viruses)) out.viruses = [...out.viruses];
+  return out;
+}
+
 export class Reagents {
   list: ReagentEntry[] = [];
   maxVolume: number;
@@ -175,11 +193,18 @@ export class Reagents {
     const curTotal = this.total;
     this.temperature = curTotal + add > 0 ? (this.temperature * curTotal + temp * add) / (curTotal + add) : temp;
     const existing = this.get(path);
+    const hooks = REAGENT_DATA_HOOKS.get(path);
     if (existing) {
       existing.volume += add;
-      // Blood and viruses carry data (dna, blood type). Merging keeps the first
-      if (data && !existing.data) existing.data = data;
-    } else this.list.push({ path, volume: add, data, cycle: 0, overdosed: false });
+      // on_merge(): blood mixes its viruses, vaccines gather their antibodies. Otherwise the first data stays
+      if (hooks?.onMerge) hooks.onMerge(existing, data, add);
+      else if (data && !existing.data) existing.data = data;
+    } else {
+      const entry: ReagentEntry = { path, volume: add, data, cycle: 0, overdosed: false };
+      this.list.push(entry);
+      // on_new(): blood copies the viruses it is given
+      if (data) hooks?.onNew?.(entry, data);
+    }
     if (!noReact && !this.noReact) this.handleReactions();
     (this.owner as any)?.onReagentChange?.();
     return add;
@@ -223,7 +248,7 @@ export class Reagents {
     const ratio = amount / total;
     for (const r of [...this.list]) {
       const move = r.volume * ratio;
-      target.add(r.path, move * multiplier, preserveData ? r.data : null, this.temperature, true);
+      target.add(r.path, move * multiplier, preserveData ? copyData(r) : null, this.temperature, true);
       this.remove(r.path, move);
     }
     target.handleReactions();

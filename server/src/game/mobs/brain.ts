@@ -77,7 +77,7 @@ export class BrainMob extends Living {
     return false;
   }
   blindEyes() {}
-  blurEyes() {}
+  override blurEyes() {}
 
   /** can_be_revived(): only in a container, and not beaten past death */
   canBeRevived() {

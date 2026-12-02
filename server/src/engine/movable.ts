@@ -130,6 +130,7 @@ export class Movable extends Atom {
 
   /** We walked into something */
   bump(thing: Atom) {
+    world.events.emit("movableBump", this, thing);
     thing.bumpedBy(this);
   }
 
@@ -164,7 +165,12 @@ export class Movable extends Atom {
     }
     if (dest) {
       dest.entered(this, old);
-      if (dest.isTurf()) for (const c of [...dest.contents]) if (c !== this) c.crossed(this, old);
+      if (dest.isTurf())
+        for (const c of [...dest.contents])
+          if (c !== this) {
+            c.crossed(this, old);
+            world.events.emit("movableCrossed", c, this);
+          }
     }
     // Going into something (a locker, a gibber, a bag) or too far away breaks the pull
     if (this.pulledBy && (!dest?.isTurf() || (this.pulledBy.getTurf() && this.getTurf() && distance(this.pulledBy.getTurf()!, this.getTurf()!) > 1))) {

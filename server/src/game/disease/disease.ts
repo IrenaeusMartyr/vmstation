@@ -278,7 +278,7 @@ export class Disease {
 }
 
 /** disease_air_spread_walk(): can air get from one turf to the other, a step at a time */
-function diseaseAirSpreadWalk(start: import("../../engine/turf").Turf, end: import("../../engine/turf").Turf): boolean {
+export function diseaseAirSpreadWalk(start: import("../../engine/turf").Turf, end: import("../../engine/turf").Turf): boolean {
   for (let i = 0; i < 32; i++) {
     if (end === start) return true;
     const dx = Math.sign(start.x - end.x);
@@ -1448,9 +1448,6 @@ export function cure(m: Living, id?: string) {
   for (const D of [...diseasesOf(m)]) if (!id || D.id === id) D.cure(false);
 }
 
-/** The random_virus culture bottle hook: virology swaps in a random advanced disease */
-export const bottleHooks = { randomVirus: null as null | (() => string) };
-
 /** Kept for code that refers to an infection: a disease in a mob */
 export type Infection = Disease;
 
@@ -1495,10 +1492,7 @@ defineDisease({
 });
 
 
-/**
- * Culture bottles: blood carrying a disease. Advance disease presets are virology's (the random virus hook); the
- * rest carry a new disease of their spawned_disease type
- */
+/** Culture bottles: blood carrying a new disease of their spawned_disease type */
 export class VirusBottle extends GlassContainer {
   override type = "/obj/item/reagent_containers/glass/bottle";
   spawnedDisease: string | null = null;
@@ -1506,14 +1500,11 @@ export class VirusBottle extends GlassContainer {
     super.initialize();
     const sd = pathOf(this.spawnedDisease);
     if (!sd) return;
-    let virus: Disease | string | null;
-    if (sd.startsWith("/datum/disease/advance/")) virus = ADVANCE_TO_SIMPLE[sd] ?? bottleHooks.randomVirus?.() ?? null;
-    else virus = DEFS.has(sd.replace("/datum/disease/", "")) ? sd.replace("/datum/disease/", "") : makeDisease(sd);
-    if (virus) this.reagents.add("/datum/reagent/blood", 20, { viruses: [virus], bloodType: "O-" });
+    const id = sd.replace("/datum/disease/", "");
+    const virus = DEFS.has(id) ? diseaseById(id) : makeDisease(sd);
+    if (virus) this.reagents.add("/datum/reagent/blood", 20, { viruses: [virus] });
   }
 }
-/** The advance presets the bottles name, until virology has them */
-const ADVANCE_TO_SIMPLE: Record<string, string> = {};
 
 const CHINA_VIRUS = "/obj/item/reagent_containers/glass/bottle/ancient_coronavirus";
 defineType(CHINA_VIRUS, "/obj/item/reagent_containers/glass/bottle", {

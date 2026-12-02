@@ -422,6 +422,7 @@ export class Chair extends Structure {
     m.forceMove(t);
     m.buckledTo = this;
     this.buckledMobs.push(m);
+    world.events.emit("movableBuckle", this, m);
     m.dir = this.dir;
     if (this.buckleLying) m.setResting(true, true);
     m.visibleMessage(m === user ? `${escapeHtml(m.name)} buckles themself to ${escapeHtml(this.name)}.` : `${escapeHtml(user.name)} buckles ${escapeHtml(m.name)} to ${escapeHtml(this.name)}!`);

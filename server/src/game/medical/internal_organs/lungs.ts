@@ -11,7 +11,7 @@ import type { DamageKind } from "../../mobs/living";
 import type { GasMixture } from "../../atmos/gas";
 import { R_IDEAL_GAS_EQUATION } from "../../atmos/gas";
 import { addMoodEvent, clearMoodEvent } from "../../mood";
-import { infect, diseaseDef } from "../../disease/disease";
+import { forceContractDisease } from "../../disease/disease";
 import { randomVirus } from "../../disease/virology";
 import { Organ, ORGAN_SYNTHETIC, STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY } from "../organs";
 import { prob, pick, clamp } from "../../util";
@@ -275,10 +275,9 @@ export class Lungs extends Organ {
       const miasmaPp = pp(g("miasma"));
       // Miasma sickness: at most six symptoms, of at most level eight
       if (prob(0.5 * miasmaPp)) {
-        const id = randomVirus(Math.min(Math.round(Math.max(miasmaPp / 2, 1)), 6), Math.min(Math.round(Math.max(miasmaPp, 1)), 8));
-        const def = diseaseDef(id);
-        if (def) def.name = "Unknown";
-        infect(H, id);
+        const miasmaDisease = randomVirus(Math.min(Math.round(Math.max(miasmaPp / 2, 1)), 6), Math.min(Math.round(Math.max(miasmaPp, 1)), 8));
+        miasmaDisease.name = "Unknown";
+        miasmaDisease.tryInfect(H);
       }
       if (miasmaPp >= 0.25 && miasmaPp < 5) {
         // A little warning at low pressure

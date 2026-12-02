@@ -53,6 +53,8 @@ function hudsOf(viewer: Mob): HudType[] {
   if (viewer instanceof Observer) return viewer.dataHudsOn ? [HudType.Security, HudType.Medical, HudType.Diagnostic] : [];
   // Silicons have all three built into their sensors, switched on with Sensor Augmentation
   if (viewer instanceof Silicon) return sensorsOn.has(viewer) ? [HudType.Security, HudType.Medical, HudType.DiagnosticBasic] : [];
+  // The sentient disease has the advanced medical HUD (mind_initialize's medsensor)
+  if ((viewer as Mob & { diseaseHudFor?: unknown }).diseaseHudFor) return [HudType.Medical];
   if (!(viewer instanceof Human)) return [];
   const out: HudType[] = [];
   // The Odysseus's pilot sees the medical HUD
@@ -135,6 +137,9 @@ game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
     const sick = diseasesOf(target).length > 0;
     out.push({ icon: ICON, state: target.stat === Stat.Dead ? "huddead" : sick ? "hudill3" : "hudhealthy", layer: 40.1 });
   }
+  // DATA_HUD_SENTIENT_DISEASE: the sentient disease sees which people are its hosts
+  const diseaseMark = (viewer as Mob & { diseaseHudFor?(t: Atom): Overlay | null }).diseaseHudFor?.(target);
+  if (diseaseMark) out.push(diseaseMark);
   if (types.includes(HudType.Security) && target instanceof Human) {
     const card = target.getIdCard();
     const job = card?.assignment ? `hud${card.assignment.toLowerCase().replace(/[^a-z]/g, "")}` : card ? "hudunknown" : "hudno_id";

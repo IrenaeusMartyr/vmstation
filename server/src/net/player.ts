@@ -133,6 +133,12 @@ export class Player {
   mob: Mob | null = null;
   prefs: Preferences;
   connectedAt = Date.now();
+  /** client.inactivity: when this player last sent any input */
+  lastInput = Date.now();
+  /** is_afk(): no input for ten minutes */
+  isAfk(duration = 10 * 60_000): boolean {
+    return Date.now() - this.lastInput > duration;
+  }
   /** Minutes played total, loaded from db */
   livingMinutes = 0;
   ghostMinutes = 0;

@@ -11,7 +11,7 @@ import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
-import { Trait } from "../../engine/traits";
+import { Trait, TraitSet } from "../../engine/traits";
 
 export const HEALTH_THRESHOLD_CRIT = 0;
 export const HEALTH_THRESHOLD_FULLCRIT = -30;
@@ -66,6 +66,8 @@ export class Living extends Mob {
   /** crit_threshold: health at or below this is soft crit. Low sanity raises it (game/mood.ts) */
   critThreshold = HEALTH_THRESHOLD_CRIT;
   slurring = 0;
+  /** Drowsiness: blurred eyes and the chance of nodding off (carbon/handle_status_effects) */
+  drowsyness = 0;
   silent = 0;
   eyeBlind = 0;
   eyeBlurry = 0;
@@ -108,7 +110,7 @@ export class Living extends Mob {
   /** has an ai controller (simple mobs) */
   aiEnabled = false;
   /** Stuff we're immune to: "stun", "sleep", "shock", "pierce" etc */
-  traits = new Set<Trait>();
+  traits = new TraitSet();
   /** Where we are relative to the station for the round end report */
   hasBeenRevived = false;
 
@@ -301,6 +303,7 @@ export class Living extends Mob {
     if (!super.canMove()) return false;
     const now = Date.now();
     if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now) return false;
+    if (this.immobilizedUntil > now) return false;
     if (this.stasisFrom) return false;
     // IsFrozen(): stuck in a freon ice cube
     if (this.hasTrait("frozen" as Trait)) return false;
@@ -361,6 +364,15 @@ export class Living extends Mob {
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
+    this.updateMobility();
+    this.addTimer(() => this.updateMobility(), ds + 1);
+  }
+  /** Immobilize(): unable to move, though the hands still work */
+  immobilizedUntil = 0;
+  immobilize(ds: number, ignoreCanstun = false) {
+    ds *= this.stunMod;
+    if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
+    this.immobilizedUntil = Math.max(this.immobilizedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
@@ -472,6 +484,40 @@ export class Living extends Mob {
     if (!this.blindSources.delete(source)) return;
     this.updateHud();
   }
+  // ---- fake death (fakedeath/cure_fakedeath) ----
+  /** fakedeath(): look dead, in a coma, until cured from the same source */
+  fakedeath(source: string, silent = false) {
+    if (this.stat === Stat.Dead) return;
+    if (!silent) this.emote("deathgasp");
+    this.traits.add(Trait.FakeDeath, source);
+    this.traits.add(Trait.DeathComa, source);
+    this.timeOfDeath = Date.now();
+    this.updateStat();
+  }
+  cureFakedeath(source: string) {
+    this.traits.delete(Trait.FakeDeath, source);
+    this.traits.delete(Trait.DeathComa, source);
+    if (this.stat !== Stat.Dead) this.timeOfDeath = 0;
+    this.updateStat();
+  }
+
+  // ---- nearsightedness (become_nearsighted/cure_nearsighted) ----
+  /** Where the nearsightedness comes from: the quirk, the mutation, eye damage */
+  nearsightSources = new Set<string>();
+  becomeNearsighted(source: string) {
+    if (this.nearsightSources.has(source)) return;
+    this.nearsightSources.add(source);
+    this.updateHud();
+  }
+  cureNearsighted(source: string) {
+    if (!this.nearsightSources.delete(source)) return;
+    this.updateHud();
+  }
+  /** blur_eyes(): at least this much blur */
+  blurEyes(amount: number) {
+    if (amount > 0) this.eyeBlurry = Math.max(amount, this.eyeBlurry);
+  }
+
   /** update_sight(): carbons set theirs from their eyes and glasses (medical/internal_organs/eyes.ts) */
   updateSight() {}
 

@@ -34,7 +34,7 @@ test("speech", async () => {
   const near = world.spawn<any>("/mob/living/carbon/human", at(6, 5));
   const mid = world.spawn<any>("/mob/living/carbon/human", at(7, 5));
   const far = world.spawn<any>("/mob/living/carbon/human", at(10, 5));
-  a.name = "Alice";
+  a.name = a.realName = "Alice";
   const nearL = heardBy(near), midL = heardBy(mid), farL = heardBy(far);
 
   // Plain speech, with the yell span on a double exclamation mark

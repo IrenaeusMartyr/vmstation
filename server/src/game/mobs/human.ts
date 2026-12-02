@@ -5,6 +5,7 @@ import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type DamageKind } from 
 import { Mob, Stat, Intent } from "../../engine/mob";
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
@@ -249,6 +250,16 @@ export class Carbon extends Living {
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleOrgansHook?.(this);
     super.life(seconds);
     if (this.stat === Stat.Dead || this.destroyed) return;
+    // handle_status_effects(): drowsiness wears off faster while resting
+    if (this.drowsyness) {
+      const restingpwr = 1 + 4 * (this.resting ? 1 : 0);
+      this.drowsyness = Math.max(this.drowsyness - restingpwr * (seconds / 2), 0);
+      this.blurEyes(2);
+      if (prob(5 * (seconds / 2))) {
+        this.sleeping(20 + this.amountSleeping());
+        this.unconscious(100);
+      }
+    }
     // Per-life effects that other modules hang off the carbon's Life() (hallucinations, banes, holy water)
     world.events.emit("metabolize", this, seconds);
   }
@@ -288,18 +299,74 @@ export class Carbon extends Living {
     this.updateHud();
   }
 
-  /** puke. Used by nasty food, prison tofu, nuka cola etc */
-  vomit(lostNutrition = 10, blood = false, stun = true) {
-    if (this.stat === Stat.Dead) return;
-    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up!</span>`, "<span class='userdanger'>You throw up!</span>", undefined, this);
-    this.playSound("sound/effects/splat.ogg", 50, true);
-    world.events.emit("vomited", this);
-    if (stun) this.stun(40);
-    const t = this.getTurf();
-    if (t) world.spawn(blood ? "/obj/effect/decal/cleanable/blood" : "/obj/effect/decal/cleanable/vomit", t);
-    (this as any).nutrition = Math.max(0, ((this as any).nutrition ?? 400) - lostNutrition);
-    this.adjustToxLoss(-3);
+  /** is_mouth_covered(): a helmet or mask over the mouth */
+  isMouthCovered(headOnly = false, maskOnly = false): boolean {
+    const MASKCOVERSMOUTH = 1 << 3, HEADCOVERSMOUTH = 1 << 4;
+    const S = (this as Carbon & { slots?: Record<string, Item | null> }).slots;
+    const head = S?.head ?? null;
+    const mask = S?.wear_mask ?? (this as Carbon & { wearMask?: Item | null }).wearMask ?? null;
+    return (!maskOnly && !!head && !!(head.flagsCover & HEADCOVERSMOUTH)) || (!headOnly && !!mask && !!(mask.flagsCover & MASKCOVERSMOUTH));
   }
+
+  /**
+   * carbon/vomit(): throw up, `distance` tiles ahead (projectile vomiting). With an empty stomach it is only dry
+   * heaving; with the mouth covered it goes all over yourself. Vomiting blood hurts unless `harm` is off.
+   */
+  vomit(lostNutrition = 10, blood = false, stun = true, distance = 1, message = true, toxic = false, harm = true, force = false): boolean {
+    void toxic;
+    if ((this.hasTrait(Trait.NoHunger) || this.hasTrait("toxinlover" as Trait)) && !force) return true;
+    const self = this as Carbon & { nutrition?: number };
+    if ((self.nutrition ?? 400) < 100 && !blood) {
+      if (message) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} dry heaves!</span>`, "<span class='userdanger'>You try to throw up, but there's nothing in your stomach!</span>");
+      if (stun) this.paralyze(200);
+      return true;
+    }
+    if (this.isMouthCovered()) {
+      if (message) {
+        this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up all over ${pThem(this)}self!</span>`, "<span class='userdanger'>You throw up all over yourself!</span>");
+        world.events.emit("vomited", this, true);
+      }
+      distance = 0;
+    } else if (message) {
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up!</span>`, "<span class='userdanger'>You throw up!</span>");
+      world.events.emit("vomited", this, false);
+    }
+    if (stun) this.paralyze(80);
+    this.getTurf()?.playSound("sound/effects/splat.ogg", 50, true);
+    let T = this.getTurf();
+    if (!blood) {
+      if (self.nutrition !== undefined) self.nutrition = Math.max(0, self.nutrition - lostNutrition);
+      this.adjustToxLoss(-3);
+    }
+    for (let i = 0; i <= distance; i++) {
+      if (blood) {
+        if (T) world.events.emit("addSplatterFloor", this, T, false);
+        if (harm) this.adjustBruteLoss(3);
+      } else if (this.reagents.has("/datum/reagent/consumable/ethanol/blazaam")) {
+        if (T) world.events.emit("addVomitFloor", T, this, VOMIT_PURPLE);
+      } else if (T) {
+        // The original always passes VOMIT_TOXIC here, whatever the toxic argument says
+        world.events.emit("addVomitFloor", T, this, VOMIT_TOXIC);
+      }
+      T = T?.getStep(this.dir) ?? null;
+      if (!T || isBlockedTurf(T)) break;
+    }
+    return true;
+  }
+}
+
+/** p_them() */
+function pThem(A: Atom): string {
+  const g = (A as Atom & { gender?: string }).gender;
+  return g === "male" ? "him" : g === "female" ? "her" : g === "neuter" ? "it" : "them";
+}
+/** add_vomit_floor() looks */
+export const VOMIT_TOXIC = 1, VOMIT_PURPLE = 2;
+/** is_blocked_turf(): a dense turf, or anything dense on it */
+export function isBlockedTurf(T: Turf, excludeMobs = false): boolean {
+  if (T.density) return true;
+  for (const A of T.contents) if (A.density && (!excludeMobs || !(A instanceof Mob))) return true;
+  return false;
 }
 
 // ---- human ----
@@ -699,6 +766,39 @@ export class Human extends Carbon {
     if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & HIDEFACE) return false;
     if (this.slots.head && this.slots.head.flagsInv & HIDEFACE) return false;
     return true;
+  }
+
+  /** Set by the Voice Change symptom (human_defines.dm special_voice) */
+  specialVoice = "";
+  setSpecialVoice(newVoice: string) {
+    if (newVoice) this.specialVoice = newVoice;
+  }
+  unsetSpecialVoice() {
+    this.specialVoice = "";
+  }
+  getSpecialVoice() {
+    return this.specialVoice;
+  }
+  /** human/GetVoice(): a voice-changing chameleon mask speaks with the ID's name, then the special voice */
+  override getVoice(): string {
+    const mask = this.slots.wear_mask as (Item & { vchange?: number }) | null;
+    if (mask && mask.isType("/obj/item/clothing/mask/chameleon")) {
+      const id = this.slots.wear_id ? (this.slots.wear_id as any).getId?.() : null;
+      if (mask.vchange && this.slots.wear_id) return id ? id.registeredName ?? this.realName : this.realName;
+      return this.realName;
+    }
+    if (this.getSpecialVoice()) return this.getSpecialVoice();
+    return this.realName;
+  }
+  /** human/get_alt_name() */
+  override getAltName(): string {
+    if (this.name !== this.getVoice()) return ` (as ${this.getIdName("Unknown")})`;
+    return "";
+  }
+  /** get_id_name(): the name on the worn ID */
+  getIdName(ifNoId = "Unknown"): string {
+    const id = this.slots.wear_id ? (this.slots.wear_id as any).getId?.() : null;
+    return id?.registeredName || ifNoId;
   }
 
   /** Update the name label people see */
@@ -1335,7 +1435,7 @@ export class Human extends Carbon {
     if (this.noBlood() || !this.bloodVolume) return;
     this.bloodVolume = Math.max(this.bloodVolume - amt, 0);
     const t = this.loc;
-    if (t?.isTurf()) world.spawn(amt >= 10 ? "/obj/effect/decal/cleanable/blood" : "/obj/effect/decal/cleanable/blood/drip", t);
+    if (t?.isTurf()) world.events.emit("addSplatterFloor", this, t, amt < 10);
   }
   /** restore_blood() */
   restoreBlood() {

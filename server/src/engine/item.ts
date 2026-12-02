@@ -101,6 +101,7 @@ export class Item extends Obj {
 
   /** Hitting a mob with us */
   attack(target: Mob, user: Mob) {
+    world.events.emit("itemAttack", this, target, user);
     target.attackedBy(this, user);
   }
 

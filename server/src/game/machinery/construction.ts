@@ -583,6 +583,7 @@ export class ComputerFrame extends Structure {
 export function deconstructComputer(m: Machinery, user: Mob | null) {
   const t = m.getTurf();
   if (!t) return;
+  (m as Machinery & { onDeconstruction?(): void }).onDeconstruction?.();
   const f = world.spawn<ComputerFrame>("/obj/structure/frame/computer", t);
   f.dir = m.dir;
   f.anchored = true;

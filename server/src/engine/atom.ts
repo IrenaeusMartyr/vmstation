@@ -244,6 +244,14 @@ export class Atom extends Datum {
   /** Fire touching you */
   fireAct(temp: number, volume: number): void {}
   /** blob_act(): the blob (B, a blob structure) is eating or attacking this */
+  /** GetVoice(): the name others hear speaking */
+  getVoice(): string {
+    return this.name;
+  }
+  /** get_alt_name(): appended to the voice, for speakers whose voice does not match their visible name */
+  getAltName(): string {
+    return "";
+  }
   blobAct(B: Atom | null): unknown {
     return undefined;
   }

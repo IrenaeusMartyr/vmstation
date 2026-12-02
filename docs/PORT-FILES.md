@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1239 ported, 1197 typetree only, 492 not ported, 2928 files.
+Totals: 1272 ported, 1164 typetree only, 492 not ported, 2928 files.
 
 ## code
 
@@ -466,7 +466,7 @@ Totals: 1239 ported, 1197 typetree only, 492 not ported, 2928 files.
 | gps.dm | typetree only | 2 | - |
 | heirloom.dm | typetree only | 1 | - |
 | igniter.dm | typetree only | 1 | - |
-| infective.dm | typetree only | 1 | - |
+| infective.dm | ported | 1 | [src/game/disease/infective.ts](../server/src/game/disease/infective.ts) |
 | jousting.dm | typetree only | 1 | - |
 | knockback.dm | typetree only | 1 | - |
 | knockoff.dm | typetree only | 1 | - |
@@ -581,44 +581,44 @@ Totals: 1239 ported, 1197 typetree only, 492 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| advance.dm | typetree only | 1 | - |
-| presets.dm | typetree only | 3 | - |
+| advance.dm | ported | 1 | [src/game/disease/advance.ts](../server/src/game/disease/advance.ts), [src/game/disease/virology.ts](../server/src/game/disease/virology.ts) |
+| presets.dm | ported | 3 | [src/game/disease/advance.ts](../server/src/game/disease/advance.ts) |
 
 ## code/datums/diseases/advance/symptoms
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| beard.dm | typetree only | 1 | - |
-| choking.dm | typetree only | 2 | - |
-| confusion.dm | typetree only | 1 | - |
-| cough.dm | typetree only | 1 | - |
-| deafness.dm | typetree only | 1 | - |
-| disfiguration.dm | typetree only | 1 | - |
-| dizzy.dm | typetree only | 1 | - |
-| fever.dm | typetree only | 1 | - |
-| fire.dm | typetree only | 2 | - |
-| flesh_eating.dm | typetree only | 2 | - |
-| genetics.dm | typetree only | 1 | - |
-| hallucigen.dm | typetree only | 1 | - |
-| headache.dm | typetree only | 1 | - |
-| heal.dm | typetree only | 9 | - |
-| itching.dm | typetree only | 1 | - |
-| nanites.dm | typetree only | 2 | - |
-| narcolepsy.dm | typetree only | 1 | - |
-| oxygen.dm | typetree only | 1 | - |
-| sensory.dm | typetree only | 2 | - |
-| shedding.dm | typetree only | 1 | - |
-| shivering.dm | typetree only | 1 | - |
-| skin.dm | typetree only | 1 | - |
-| sneeze.dm | typetree only | 1 | - |
-| species.dm | typetree only | 2 | - |
-| symptoms.dm | typetree only | 1 | - |
+| beard.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| choking.dm | ported | 2 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| confusion.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| cough.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| deafness.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| disfiguration.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| dizzy.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| fever.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| fire.dm | ported | 2 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| flesh_eating.dm | ported | 2 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| genetics.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| hallucigen.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| headache.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| heal.dm | ported | 9 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| itching.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| nanites.dm | ported | 2 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| narcolepsy.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| oxygen.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| sensory.dm | ported | 2 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| shedding.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| shivering.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| skin.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| sneeze.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| species.dm | ported | 2 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| symptoms.dm | ported | 1 | [src/game/disease/advance.ts](../server/src/game/disease/advance.ts) |
 | viral.dm | typetree only | 2 | - |
-| vision.dm | typetree only | 1 | - |
-| voice_change.dm | typetree only | 1 | - |
-| vomit.dm | typetree only | 1 | - |
-| weight.dm | typetree only | 1 | - |
-| youth.dm | typetree only | 1 | - |
+| vision.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| voice_change.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| vomit.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| weight.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
+| youth.dm | ported | 1 | [src/game/disease/symptoms.ts](../server/src/game/disease/symptoms.ts) |
 
 ## code/datums/elements
 
@@ -1682,7 +1682,7 @@ Totals: 1239 ported, 1197 typetree only, 492 not ported, 2928 files.
 | change_turf.dm | ported | 0 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | closed.dm | ported | 22 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | open.dm | ported | 13 | [src/game/slippery.ts](../server/src/game/slippery.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
-| turf.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| turf.dm | ported | 1 | [src/game/objects/cleanables.ts](../server/src/game/objects/cleanables.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 
 ## code/game/turfs/openspace
 
@@ -4331,7 +4331,7 @@ Totals: 1239 ported, 1197 typetree only, 492 not ported, 2928 files.
 | drug_reagents.dm | ported | 9 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | food_reagents.dm | ported | 44 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | medicine_reagents.dm | ported | 61 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
-| other_reagents.dm | ported | 128 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
+| other_reagents.dm | ported | 128 | [src/game/disease/virology.ts](../server/src/game/disease/virology.ts), [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | pyrotechnic_reagents.dm | typetree only | 17 | - |
 | toxin_reagents.dm | ported | 48 | [src/game/antag/blob/strains.ts](../server/src/game/antag/blob/strains.ts), [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 
@@ -4341,7 +4341,7 @@ Totals: 1239 ported, 1197 typetree only, 492 not ported, 2928 files.
 |---|---|---|---|
 | drugs.dm | typetree only | 7 | - |
 | medicine.dm | typetree only | 42 | - |
-| others.dm | ported | 76 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
+| others.dm | ported | 76 | [src/game/disease/virology.ts](../server/src/game/disease/virology.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
 | pyrotechnics.dm | typetree only | 36 | - |
 | slime_extracts.dm | ported | 54 | [src/game/reagents/slime_reactions.ts](../server/src/game/reagents/slime_reactions.ts) |
 | special.dm | typetree only | 3 | - |

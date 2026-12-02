@@ -111,6 +111,7 @@ export function updateUIs(host: Atom & UIHost) {
 
 export function closeUI(p: Player, id: string) {
   openByPlayer.get(p)?.delete(id);
+  world.events.emit("uiClosed", p, id);
 }
 
 /** Close one user's window on this host (a page's own Close link) */

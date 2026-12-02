@@ -30,6 +30,7 @@ function rateLimited(p: Player, max = 60) {
 
 export function handleInput(p: Player, type: string, payload: any) {
   if (rateLimited(p)) return;
+  p.lastInput = Date.now();
   const mob = p.mob;
   switch (type) {
     case C2S.move: {

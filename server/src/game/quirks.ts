@@ -434,9 +434,9 @@ world.events.on("foodPrefsReset", (h: Human) => {
   for (const q of HELD.get(h) ?? []) if (["Vegetarian", "Ananas Affinity", "Ananas Aversion", "Deviant Tastes"].includes(q.def.name)) B[q.def.name].add!(h, q);
 });
 
-// update_nearsighted_effects(): blurry edges without vision-correcting glasses
+// update_nearsighted_effects(): blurry edges for TRAIT_NEARSIGHT, unless vision-correcting glasses are worn
 world.events.on("humanScreens", (h: Human, out: string[]) => {
-  if (h.stat === Stat.Dead || !h.quirks.includes("Nearsighted")) return;
+  if (h.stat === Stat.Dead || (!h.quirks.includes("Nearsighted") && !h.nearsightSources.size)) return;
   const g = h.getSlot("glasses");
   if (g && Number(resolvedVars(g.type).visionCorrection ?? 0)) return;
   out.push("impaired:1");

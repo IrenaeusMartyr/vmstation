@@ -24,7 +24,7 @@ type Renderer = (ctx: WinCtx) => void;
 const TGUI_KINDS = new Set([
   "airalarm", "apc", "canister", "portableatmos", "chemdispenser", "chemmaster", "crafting", "crewmonitor", "nuke", "operating",
   "orm", "powermonitor", "radio", "smes", "sleeper", "ssu", "mulebot", "mechbay", "nanitechamber", "nanitecloud", "nanitehub",
-  "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "tgui_page",
+  "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "tgui_page", "pandemic",
 ]);
 export function themeFor(kind: string) {
   return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";

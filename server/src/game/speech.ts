@@ -437,7 +437,8 @@ export function composeMessage(listener: Mob, speaker: Atom, language: string | 
   else if (language) treated = sayQuote(speaker, scramble(raw, language), spans, mode);
   else treated = "makes a strange sound.";
   const langIcon = language ? languageIcon(language, listener) : "";
-  return `<span class='game say'><span class='name'>${langIcon}${escapeHtml(speaker.name)}</span> <span class='message'>${treated}</span></span>`;
+  const namepart = `${speaker.getVoice()}${speaker.getAltName()}`;
+  return `<span class='game say'><span class='name'>${langIcon}${escapeHtml(namepart)}</span> <span class='message'>${treated}</span></span>`;
 }
 
 // ---- speaking ----

@@ -15,7 +15,7 @@ import { Trait } from "../../engine/traits";
 import { getOrgan } from "../medical/organs";
 import { Lungs, BREATH_VOLUME, HUMAN_MAX_OXYLOSS, HUMAN_CRIT_MAX_OXYLOSS } from "../medical/internal_organs/lungs";
 import { addMoodEvent, clearMoodEvent } from "../mood";
-import { infect, diseaseDef } from "../disease/disease";
+import { forceContractDisease } from "../disease/disease";
 import { randomVirus } from "../disease/virology";
 
 export const BODYTEMP_NORMAL = 310.15;
@@ -278,10 +278,9 @@ function carbonCheckBreath(C: Carbon, breath: GasMixture | null) {
   if (breath.get("miasma")) {
     const miasmaPp = pp("miasma");
     if (prob(1 * miasmaPp)) {
-      const id = randomVirus(2, 3);
-      const def = diseaseDef(id);
-      if (def) def.name = "Unknown";
-      infect(C, id, true);
+      const miasmaDisease = randomVirus(2, 3);
+      miasmaDisease.name = "Unknown";
+      forceContractDisease(C, miasmaDisease, true);
     }
     if (miasmaPp >= 0.25 && miasmaPp < 5) {
       clearMoodEvent(C, "smell");

@@ -68,10 +68,8 @@ FX.tourettes = { life(h, m) {
 } };
 FX.deaf = { life: (h) => void (h.earDeaf = Math.max(h.earDeaf, 3)) };
 FX.blind = { gain: (h) => void h.traits.add(Trait.Blind), lose: (h) => void h.traits.delete(Trait.Blind) };
-FX.nearsight = { life(h) {
-  const g = h instanceof Human ? h.slots.glasses : null;
-  if (!g || !g.isType("/obj/item/clothing/glasses/regular")) h.eyeBlurry = Math.max(h.eyeBlurry, 2);
-} };
+// become_nearsighted(GENETIC_MUTATION): the impaired overlay unless the glasses correct it (quirks.ts)
+FX.nearsight = { gain: (h) => h.becomeNearsighted("genetic_mutation"), lose: (h) => h.cureNearsighted("genetic_mutation") };
 FX.mute = { gain: (h) => void h.traits.add(Trait.Mute), lose: (h) => void h.traits.delete(Trait.Mute) };
 FX.glow = {
   gain(h, m) { h.lightRange = 1.5 + m.power - 1; h.lightColor = h instanceof Human ? h.mutantColor || "#ffffff" : "#ffffff"; },

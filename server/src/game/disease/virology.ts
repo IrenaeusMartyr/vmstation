@@ -1,275 +1,409 @@
-// Advanced diseases + the PanD.E.M.I.C. ported (simplified) from modules/diseases/advance.
-// An advanced disease is a bag of up to 6 symptoms (the original /datum/symptom list, stats from the typetree).
-// The stats decide how fast it progresses, how it spreads, what cures it and whether scanners can see it.
-// Virologists mutate them by mixing virus food / mutagen / plasma / uranium into virus blood
+// Virology: the blood reagent's viruses (other_reagents.dm on_new/on_merge, advance.dm SetViruses), the vaccine
+// reagent, the virus food reactions that evolve, devolve and neuter an advanced disease in a blood sample
+// (recipes/others.dm), and the PanD.E.M.I.C 2200 (chemistry/machinery/pandemic.dm), which analyses the viruses and
+// antibodies in a blood sample, names new strains, and prints culture and vaccine bottles. The diseases themselves
+// are in advance.ts and symptoms.ts.
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
-import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
-import { GlassContainer } from "../reagents/containers";
-import type { Reagents, Reaction } from "../reagents/holder";
+import { resolvedVars } from "../../engine/typetree";
+import { escapeHtml as e } from "../../engine/atom";
+import type { Overlay } from "@vmstation/shared";
+import { NOPOWER, BROKEN } from "../machinery/machinery";
+import { Computer } from "../machinery/computer";
+import { ReagentContainer, GlassContainer } from "../reagents/containers";
+import { REAGENT_DATA_HOOKS, INGEST, INJECT, type Reagents, type Reaction, type ReagentEntry } from "../reagents/holder";
+import { registerReagentEffect } from "../reagents/effects";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
-import { registerDisease, diseaseDef, bottleHooks, cure, diseasesOf, type DiseaseDef, type Symptom } from "./disease";
-import { registerUI } from "../ui";
+import { openUI, registerUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { Disease, diseaseById, diseasesOf, resistancesOf, HIDDEN_PANDEMIC } from "./disease";
+import { AdvanceDisease, AdvanceRandom, Symptom, advanceMix, archiveDiseases, logVirus } from "./advance";
 
-const MAX_SYMPTOMS = 6;
+/** MAX_NAME_LEN */
+const MAX_NAME_LEN = 42;
 
-interface SymptomData {
-  path: string;
-  name: string;
-  stealth: number;
-  resistance: number;
-  stageSpeed: number;
-  transmittable: number;
-  level: number;
-}
-let symptomCache: SymptomData[] | null = null;
-function symptoms(): SymptomData[] {
-  if (symptomCache) return symptomCache;
-  symptomCache = subtypesOf("/datum/symptom")
-    .map((p) => {
-      const v = resolvedVars(p);
-      return { path: p, name: String(v.name ?? p), stealth: Number(v.stealth ?? 0), resistance: Number(v.resistance ?? 0), stageSpeed: Number(v.stageSpeed ?? 0), transmittable: Number(v.transmittable ?? 0), level: Number(v.level ?? 0) };
-    })
-    .filter((s) => s.level > 0);
-  return symptomCache;
-}
-const symptomByPath = (p: string) => symptoms().find((s) => s.path === p) ?? null;
+// ---- the blood reagent's viruses ----
 
-/** The original advance_cures table, from easiest to hardest. resistance picks the row */
-const CURE_TABLE = [
-  ["/datum/reagent/water", "/datum/reagent/consumable/nutriment", "/datum/reagent/ash", "/datum/reagent/iron"],
-  ["/datum/reagent/consumable/ethanol", "/datum/reagent/potassium", "/datum/reagent/consumable/sodiumchloride"],
-  ["/datum/reagent/consumable/sugar", "/datum/reagent/consumable/orangejuice", "/datum/reagent/consumable/tomatojuice", "/datum/reagent/consumable/milk"],
-  ["/datum/reagent/medicine/spaceacillin", "/datum/reagent/medicine/salglu_solution", "/datum/reagent/medicine/epinephrine", "/datum/reagent/medicine/charcoal"],
-  ["/datum/reagent/oil", "/datum/reagent/medicine/synaptizine", "/datum/reagent/medicine/mannitol", "/datum/reagent/drug/space_drugs", "/datum/reagent/cryptobiolin"],
-  ["/datum/reagent/phenol", "/datum/reagent/medicine/inacusiate", "/datum/reagent/medicine/oculine", "/datum/reagent/medicine/antihol"],
-  ["/datum/reagent/medicine/leporazine", "/datum/reagent/toxin/mindbreaker", "/datum/reagent/medicine/corazone"],
-  ["/datum/reagent/fluorosurfactant", "/datum/reagent/medicine/haloperidol", "/datum/reagent/drug/aranesp", "/datum/reagent/medicine/diphenhydramine"],
-  ["/datum/reagent/space_cleaner", "/datum/reagent/toxin/heparin", "/datum/reagent/medicine/pen_acid", "/datum/reagent/medicine/atropine"],
-];
-
-/** what a symptom does once the disease is at `stage`. most only kick in from stage 3 like the original */
-function effect(path: string, stage: number): Symptom | null {
-  const id = path.replace("/datum/symptom/", "");
-  const msg = (m: string) => (mob: Living) => mob.toChat(`<span class='warning'>${m}</span>`);
-  const S = (chance: number, e: (m: Living) => void, minStage = 1): Symptom | null => (stage >= minStage ? { chance, effect: e } : null);
-  switch (id) {
-    case "cough": return S(8, (m) => m.emote("cough", false));
-    case "sneeze": return S(8, (m) => m.emote("sneeze", false));
-    case "headache": return S(6, (m) => { m.toChat("<span class='warning'>Your head hurts.</span>"); if (stage >= 4) m.adjustBruteLoss(1); });
-    case "itching": return S(6, msg("Your skin itches."));
-    case "fever": return S(10, (m) => { m.bodytemperature += 4 * Math.max(1, stage - 2); if (prob(20)) m.toChat("<span class='warning'>You feel hot.</span>"); }, 2);
-    case "shivering": return S(10, (m) => { m.bodytemperature -= 4 * Math.max(1, stage - 2); if (prob(20)) m.toChat("<span class='warning'>You feel cold.</span>"); }, 2);
-    case "vomit": return S(4, (m) => { m.emote("gag", false); if (m instanceof Human) m.nutrition = Math.max(0, m.nutrition - 20); }, 3);
-    case "weight_loss": return S(8, (m) => { if (m instanceof Human) m.nutrition = Math.max(0, m.nutrition - 30); }, 3);
-    case "confusion": return S(6, (m) => (m.confused = Math.max(m.confused, 5)), 3);
-    case "dizzy": return S(6, (m) => (m.dizziness = Math.max(m.dizziness, 10)), 3);
-    case "deafness": return S(5, msg("Your ears pop and everything sounds muffled."), 3);
-    case "visionloss": return S(5, msg("Your eyes burn."), 3);
-    case "hallucigen": return S(5, msg(pick(["You hear a strange laugh.", "Something moves in the corner of your eye.", "The walls are breathing."])), 2);
-    case "narcolepsy": return S(4, (m) => { m.toChat("<span class='warning'>You feel so sleepy...</span>"); if (stage >= 5) m.unconscious(40); }, 3);
-    case "choking": return S(6, (m) => { m.emote("gasp", false); m.adjustOxyLoss(stage >= 4 ? 5 : 2); }, 3);
-    case "asphyxiation": return S(8, (m) => m.adjustOxyLoss(8), 4);
-    case "fire": return S(5, (m) => { m.adjustFireStacks(2); m.igniteMob(); }, 5);
-    case "flesh_eating": return S(6, (m) => { m.adjustBruteLoss(4); m.toChat("<span class='danger'>Your flesh is rotting!</span>"); }, 4);
-    case "flesh_death": return S(6, (m) => { m.adjustBruteLoss(3); m.adjustToxLoss(3); }, 4);
-    case "alkali": return S(5, (m) => m.adjustFireLoss(3), 4);
-    case "voice_change": return S(4, msg("Your throat feels strange."), 3);
-    case "beard": return S(5, (m) => { if (m instanceof Human && m.facialHairStyle === "Shaved") { m.facialHairStyle = "Beard (Dwarf)"; m.updateIcon(); } }, 4);
-    case "shedding": return S(5, (m) => { if (m instanceof Human && m.hairStyle !== "Bald") { m.hairStyle = "Bald"; m.updateIcon(); m.toChat("<span class='warning'>Your hair falls out!</span>"); } }, 4);
-    case "youth": return S(5, (m) => { if (m instanceof Human) m.age = Math.max(17, m.age - 1); }, 4);
-    case "polyvitiligo": return S(4, msg("Your skin feels blotchy."), 4);
-    case "oxygen": return S(30, (m) => m.adjustOxyLoss(-5), 4);
-    case "mind_restoration": return S(20, (m) => m.adjustBrainLoss(-3), 3);
-    case "sensory_restoration": return S(20, msg("Your senses feel sharper."), 4);
-    case "heal/metabolism": return S(25, (m) => { m.adjustToxLoss(-1); (m as unknown as { reagents?: Reagents }).reagents?.removeAll(2); }, 3);
-    case "heal/chem": return S(25, (m) => (m as unknown as { reagents?: Reagents }).reagents?.removeAll(3), 3);
-    case "heal/coma": return S(20, (m) => { m.adjustBruteLoss(-2); m.adjustFireLoss(-2); }, 4);
-    case "heal/darkness": return S(20, (m) => { if (!m.getTurf()?.area.lightswitch) { m.adjustBruteLoss(-2); m.adjustFireLoss(-2); } }, 4);
-    case "heal/water": return S(20, (m) => m.adjustFireLoss(-2), 4);
-    case "heal/plasma": return S(20, (m) => { if ((m as unknown as { reagents?: Reagents }).reagents?.has("/datum/reagent/toxin/plasma")) { m.adjustBruteLoss(-3); m.adjustFireLoss(-3); } }, 4);
-    case "heal/starlight": return S(20, (m) => { if (m.getTurf()?.isType("/turf/open/space")) { m.adjustBruteLoss(-2); m.adjustFireLoss(-2); } }, 4);
-    case "heal/radiation": return S(15, (m) => m.adjustToxLoss(-1), 4);
-    default:
-      return S(3, msg("You feel strange."), 3);
-  }
+/** A virus as blood carries it: a disease datum (ids of the older table diseases become one) */
+function toDisease(v: unknown): Disease | null {
+  if (v instanceof Disease) return v;
+  if (typeof v === "string") return diseaseById(v);
+  return null;
 }
 
-/** Build (or reuse) the disease def for a set of symptoms */
-export function advanceDisease(paths: string[], name?: string): string {
-  const syms = [...new Set(paths)].map(symptomByPath).filter((s): s is SymptomData => !!s).slice(0, MAX_SYMPTOMS).sort((a, b) => a.path.localeCompare(b.path));
-  const id = `advance:${syms.map((s) => s.path.replace("/datum/symptom/", "")).join("+")}`;
-  const existing = diseaseDef(id);
-  if (existing) {
-    if (name) existing.name = name;
-    return id;
-  }
-  registerDisease(buildAdvanceDef(syms.map((s) => s.path), id, name));
-  return id;
-}
-/** An advanced disease's def from its symptoms: stats decide speed, spread, stealth and (unless given) the cure */
-export function buildAdvanceDef(paths: string[], id: string, name?: string, cures?: string[]): DiseaseDef {
-  const syms = [...new Set(paths)].map(symptomByPath).filter((s): s is SymptomData => !!s).sort((a, b) => a.path.localeCompare(b.path));
-  const sum = (k: keyof SymptomData) => syms.reduce((a, s) => a + Number(s[k]), 0);
-  const stealth = sum("stealth");
-  const resistance = sum("resistance");
-  const speed = sum("stageSpeed");
-  const trans = sum("transmittable");
-  const row = CURE_TABLE[Math.max(0, Math.min(CURE_TABLE.length - 1, Math.round(resistance - syms.length / 2) - 1))].filter(typeExists);
-  const cureList = cures ?? [row.length ? pick(row) : "/datum/reagent/medicine/spaceacillin"];
-  const stages: Symptom[][] = [1, 2, 3, 4, 5].map((stage) => syms.map((s) => effect(s.path, stage)).filter((x): x is Symptom => !!x));
-  return {
-    id,
-    name: name ?? `Unknown ${syms[0]?.name ?? "Virus"}`,
-    agent: "advance microbes",
-    desc: `An engineered disease: ${syms.map((s) => s.name).join(", ")}.`,
-    severity: syms.some((s) => s.level >= 6) ? "Dangerous" : syms.some((s) => s.level >= 4) ? "Medium" : "Minor",
-    cureText: cureList.map((c) => String(resolvedVars(c).name ?? c.split("/").pop())).join(" and "),
-    cures: cureList,
-    maxStages: 5,
-    stageProb: Math.max(2, 2 + speed),
-    spread: trans >= 11 ? "airborne" : trans >= 6 ? "contact" : "blood",
-    selfCure: 0,
-    symptoms: stages,
-    hidden: stealth >= 2,
-    symptomPaths: syms.map((s) => s.path),
-  };
-}
-/** The original advance_cures tiers, hardest last (the sentient disease picks from the top four) */
-export const ADVANCE_CURES = () => CURE_TABLE;
-/** Symptom stats, for anything that wants to show them */
-export function symptomStats(path: string) {
-  return symptomByPath(path);
+/** get_disease_name(): an advanced strain's archived name */
+export function getDiseaseName(id: string): string {
+  const A = archiveDiseases.get(id);
+  return A?.name ? A.name : "Unknown";
 }
 
-/** a random starter virus for the "experimental disease" culture bottles */
-function randomAdvance(maxLevel = 4) {
-  const pool = symptoms().filter((s) => s.level <= maxLevel);
-  const n = 2 + Math.floor(Math.random() * 3);
-  return advanceDisease(Array.from({ length: n }, () => pick(pool).path));
-}
-bottleHooks.randomVirus = () => randomAdvance();
-/** gland/viral random_virus(): up to that many different symptoms no higher than that level */
-export function randomVirus(maxSymptoms: number, maxLevel: number): string {
-  const pool = symptoms().filter((s) => s.level <= maxLevel);
-  const picked: string[] = [];
-  for (let i = 0; i < Math.min(maxSymptoms, MAX_SYMPTOMS) && pool.length; i++) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].path);
-  return advanceDisease(picked);
+REAGENT_DATA_HOOKS.set("/datum/reagent/blood", {
+  // on_new() and SetViruses(): the blood gets its own copies of the viruses it is given
+  onNew(entry: ReagentEntry, data: Record<string, unknown>) {
+    const list = Array.isArray(data.viruses) ? data.viruses : null;
+    const preserve: Disease[] = [];
+    if (list) for (const v of list) {
+      const D = toDisease(v);
+      if (D) preserve.push(D.copy());
+    }
+    entry.data = { ...data };
+    if (preserve.length) entry.data.viruses = preserve;
+  },
+  // on_merge(): mixing blood samples mixes the advanced diseases in them into one
+  onMerge(entry: ReagentEntry, mix: Record<string, unknown> | null) {
+    const data = entry.data;
+    if (!data || !mix) {
+      if (mix && !data) entry.data = { ...mix };
+      return;
+    }
+    // A sample that does not match is no longer viable for pod cloning
+    if (data.dna !== mix.dna) data.cloneable = false;
+    if (!data.viruses && !mix.viruses) return;
+    const mix1 = (Array.isArray(data.viruses) ? data.viruses : []).map(toDisease);
+    const mix2 = (Array.isArray(mix.viruses) ? mix.viruses : []).map(toDisease);
+    const toMix = [...mix1, ...mix2].filter((D): D is AdvanceDisease => D instanceof AdvanceDisease);
+    const AD = advanceMix(toMix);
+    if (!AD) return;
+    const preserve: Disease[] = [AD];
+    for (const D of mix1) if (D && !(D instanceof AdvanceDisease)) preserve.push(D);
+    data.viruses = preserve;
+  },
+});
+
+/** get_diseases() */
+function bloodDiseases(B: ReagentEntry | undefined): Disease[] {
+  const list = B?.data?.viruses;
+  if (!Array.isArray(list)) return [];
+  return list.map(toDisease).filter((D): D is Disease => !!D);
 }
 
-// Mixing virus food & friends into virus blood mutates it: adds a random symptom of the right level
+// ---- the vaccine reagent ----
+
+REAGENT_DATA_HOOKS.set("/datum/reagent/vaccine", {
+  // on_merge(): the antibodies add up
+  onMerge(entry: ReagentEntry, data: Record<string, unknown> | null) {
+    const ids = Array.isArray(data?.diseases) ? (data!.diseases as string[]) : null;
+    if (!ids) return;
+    entry.data ??= { diseases: [] };
+    const have = Array.isArray(entry.data.diseases) ? (entry.data.diseases as string[]) : [];
+    entry.data.diseases = [...new Set([...have, ...ids])];
+  },
+});
+// vaccine/reaction_mob(): swallowed or injected, it cures those diseases and leaves the antibodies
+registerReagentEffect("vaccine", {
+  touch: (L, method, _vol, data) => {
+    const ids = Array.isArray(data?.diseases) ? (data!.diseases as string[]) : null;
+    if (!ids || !(method === INGEST || method === INJECT)) return;
+    for (const D of [...diseasesOf(L)]) if (ids.includes(D.getDiseaseId())) D.cure();
+    for (const id of ids) resistancesOf(L).add(id);
+  },
+});
+
+// ---- the virus food reactions (recipes/others.dm) ----
+
 world.events.on("reaction", (holder: Reagents, rx: Reaction) => {
   if (!rx.path.startsWith("/datum/chemical_reaction/mix_virus")) return;
-  const v = resolvedVars(rx.path);
-  const lo = Number(v.levelMin ?? 1);
-  const hi = Number(v.levelMax ?? lo);
-  const blood = holder.get("/datum/reagent/blood");
-  const viruses = (blood?.data?.viruses as string[] | undefined) ?? [];
-  if (!blood || !viruses.length) return;
-  const pool = symptoms().filter((s) => s.level >= lo && s.level <= hi);
-  if (!pool.length) return;
-  blood.data!.viruses = viruses.map((id) => {
-    const d = diseaseDef(id);
-    const have = d?.symptomPaths ?? [];
-    // a new symptom it doesn't have yet, like the original
-    const fresh = pool.filter((s) => !have.includes(s.path));
-    if (!fresh.length) return id;
-    const next = [...have, pick(fresh).path];
-    // Too many symptoms: the oldest one gets bumped, like the original
-    while (next.length > MAX_SYMPTOMS) next.shift();
-    return advanceDisease(next);
-  });
-});
-
-// Vaccines cure what they were made for
-world.events.on("diseaseTick", (m: Living) => {
-  const vac = (m as unknown as { reagents?: Reagents }).reagents?.get("/datum/reagent/vaccine");
-  const cures = (vac?.data?.cures as string[] | undefined) ?? [];
-  for (const id of cures) if (diseasesOf(m).some((i) => i.def.id === id)) {
-    cure(m, id);
-    m.toChat("<span class='notice'>You feel better.</span>");
+  const B = holder.get("/datum/reagent/blood");
+  if (!B?.data) return;
+  const D = bloodDiseases(B).find((d): d is AdvanceDisease => d instanceof AdvanceDisease);
+  if (!D) return;
+  if (rx.path === "/datum/chemical_reaction/mix_virus/rem_virus") D.devolve();
+  else if (rx.path === "/datum/chemical_reaction/mix_virus/neuter_virus") D.neuter();
+  else {
+    const v = resolvedVars(rx.path);
+    D.evolve(Number(v.levelMin ?? 1), Number(v.levelMax ?? 2));
   }
 });
 
-/** The PanD.E.M.I.C 2200: analyse viruses in a blood beaker, make cultures and vaccines, name them */
-export class Pandemic extends Machinery {
-  override type = "/obj/machinery/computer/pandemic";
-  beaker: GlassContainer | null = null;
-  nextBottle = 0;
+// ---- random viruses ----
 
-  viruses(): DiseaseDef[] {
-    const ids = (this.beaker?.reagents.get("/datum/reagent/blood")?.data?.viruses as string[] | undefined) ?? [];
-    return ids.map(diseaseDef).filter((d): d is DiseaseDef => !!d);
+/** /datum/disease/advance/random: the miasma sickness, the virus crates, the viral gland */
+export function randomVirus(maxSymptoms = 0, maxLevel = 8): AdvanceDisease {
+  return new AdvanceRandom("/datum/disease/advance/random", maxSymptoms, maxLevel);
+}
+
+// ---- the PanD.E.M.I.C 2200 ----
+
+const MAIN_SCREEN = 1;
+const SYMPTOM_DETAILS = 2;
+
+export class Pandemic extends Computer implements UIHost {
+  override type = "/obj/machinery/computer/pandemic";
+  wait = false;
+  mode = MAIN_SCREEN;
+  selectedSymptom: Symptom | null = null;
+  beaker: ReagentContainer | null = null;
+  uiKind = "pandemic";
+  uiSize: [number, number] = [700, 500];
+
+  override initialize() {
+    super.initialize();
+    this.updateIcon();
+  }
+
+  override destroy() {
+    this.beaker?.qdel();
+    this.beaker = null;
+    super.destroy();
+  }
+
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    if (this.beaker) {
+      // Don't reveal exactly what's inside unless they're close enough to see the screen anyway
+      const isClose = user.adjacent(this);
+      out.push(isClose ? `It contains ${e(this.beaker.name)}.` : "It has a beaker inside it.");
+      out.push(`<span class='info'>Alt-click to eject ${isClose ? e(this.beaker.name) : "the beaker"}.</span>`);
+    }
+    return out;
+  }
+
+  altClick(user: Mob) {
+    if (!user.adjacent(this) || user.incapacitated()) return false;
+    this.ejectBeaker();
+    return true;
+  }
+
+  /** handle_atom_del() */
+  override exited(thing: import("../../engine/movable").Movable, dest: import("../../engine/atom").Atom | null) {
+    super.exited(thing, dest);
+    if (thing === this.beaker) {
+      this.beaker = null;
+      this.updateIcon();
+    }
+  }
+
+  blood(): ReagentEntry | undefined {
+    return this.beaker?.reagents.get("/datum/reagent/blood");
+  }
+
+  /** get_by_index("viruses", index) */
+  virusByIndex(index: number): Disease | null {
+    return bloodDiseases(this.blood())[index - 1] ?? null;
+  }
+
+  /** get_virus_id_by_index() */
+  virusIdByIndex(index: number): string | null {
+    return this.virusByIndex(index)?.getDiseaseId() ?? null;
+  }
+
+  /** get_viruses_data(): every virus the PanD.E.M.I.C can see; the index counts only the visible ones */
+  virusesData(B: ReagentEntry) {
+    const out: Record<string, unknown>[] = [];
+    let index = 1;
+    for (const D of bloodDiseases(B)) {
+      if (D.visibilityFlags & HIDDEN_PANDEMIC) continue;
+      const entry: Record<string, unknown> = { name: D.name };
+      if (D instanceof AdvanceDisease) {
+        const diseaseName = getDiseaseName(D.getDiseaseId());
+        if (diseaseName === "Unknown" && D.mutable) entry.canRename = true;
+        entry.name = diseaseName;
+        entry.isAdv = true;
+        entry.symptoms = D.symptoms.map((S, i) => ({ name: S.name, symIndex: i + 1 }));
+        entry.resistance = D.totalResistance();
+        entry.stealth = D.totalStealth();
+        entry.stageSpeed = D.totalStageSpeed();
+        entry.transmission = D.totalTransmittable();
+      }
+      entry.index = index++;
+      entry.agent = D.agent;
+      entry.description = D.desc || "none";
+      entry.spread = D.spreadText || "none";
+      entry.cure = D.cureText || "none";
+      out.push(entry);
+    }
+    return out;
+  }
+
+  /** get_symptom_data() */
+  symptomData(S: Symptom) {
+    return {
+      name: S.name,
+      desc: S.desc,
+      stealth: S.stealth,
+      resistance: S.resistance,
+      stageSpeed: S.stageSpeed,
+      transmission: S.transmittable,
+      level: S.level,
+      neutered: S.neutered,
+      thresholdDesc: S.thresholdDesc,
+    };
+  }
+
+  /** get_resistance_data(): the antibodies in the sample, by their archived names */
+  resistanceData(B: ReagentEntry) {
+    const list = B.data?.resistances;
+    if (!Array.isArray(list)) return [];
+    return (list as string[]).map((id) => {
+      const D = archiveDiseases.get(id);
+      return D ? { id, name: D.name } : {};
+    });
+  }
+
+  resetReplicatorCooldown() {
+    this.wait = false;
+    this.updateIcon();
+    this.playSound("sound/machines/ping.ogg", 30, true);
+  }
+
+  override updateIconState() {
+    if (this.stat & BROKEN) {
+      this.iconState = this.beaker ? "mixer1_b" : "mixer0_b";
+      return;
+    }
+    this.iconState = `mixer${this.beaker ? "1" : "0"}${this.powered() ? "" : "_nopower"}`;
+  }
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    if (!(this.stat & BROKEN) && this.wait) o.push({ icon: this.icon, state: "waitlight" });
+    return o;
+  }
+
+  ejectBeaker() {
+    if (!this.beaker) return;
+    const b = this.beaker;
+    this.beaker = null;
+    b.forceMove(this.getTurf());
+    this.updateIcon();
+  }
+
+  override attackHand(user: Mob) {
+    if (this.stat & (NOPOWER | BROKEN)) return false;
+    openUI(user, this);
+    return true;
+  }
+
+  uiData() {
+    const data: Record<string, unknown> = { isReady: !this.wait, mode: this.mode };
+    if (this.mode === MAIN_SCREEN) {
+      if (this.beaker) {
+        data.hasBeaker = true;
+        if (!this.beaker.reagents.total || !this.beaker.reagents.list.length) data.beakerEmpty = true;
+        const B = this.blood();
+        if (B) {
+          data.hasBlood = true;
+          data.blood = { dna: (B.data?.dna as string) || "none", type: (B.data?.bloodType as string) || "none" };
+          data.viruses = this.virusesData(B);
+          data.resistances = this.resistanceData(B);
+        }
+      }
+    } else if (this.mode === SYMPTOM_DETAILS && this.selectedSymptom) data.symptom = this.symptomData(this.selectedSymptom);
+    return data;
+  }
+
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (this.stat & (NOPOWER | BROKEN)) return false;
+    switch (action) {
+      case "eject_beaker":
+        this.ejectBeaker();
+        return true;
+      case "empty_beaker":
+        this.beaker?.reagents.clear();
+        return true;
+      case "empty_eject_beaker":
+        if (this.beaker) {
+          this.beaker.reagents.clear();
+          this.ejectBeaker();
+        }
+        return true;
+      case "rename_disease": {
+        const id = this.virusIdByIndex(Number(params.index));
+        const A = id ? archiveDiseases.get(id) : null;
+        if (!A || !A.mutable) return false;
+        user.client?.openWindow({ id: `textinput:pandname${this.id}`, kind: "textinput", title: "New name", width: 300, height: 180, data: { ui: "pandemic", action: "name", arg: "text", extra: { machine: this.id, disease: id }, prompt: "Name the disease", maxLength: MAX_NAME_LEN } });
+        return false;
+      }
+      case "create_culture_bottle": {
+        if (this.wait) return false;
+        const id = this.virusIdByIndex(Number(params.index));
+        let A = id ? archiveDiseases.get(id) : null;
+        if (!(A instanceof AdvanceDisease) || !A.mutable) {
+          user.toChat("<span class='warning'>ERROR: Cannot replicate virus strain.</span>");
+          return false;
+        }
+        A = A.copy();
+        const B = world.spawn<GlassContainer>("/obj/item/reagent_containers/glass/bottle", this.getTurf());
+        B.name = `${A.name} culture bottle`;
+        B.desc = `A small bottle. Contains ${A.agent} culture in synthblood medium.`;
+        B.reagents.add("/datum/reagent/blood", 20, { viruses: [A] });
+        this.wait = true;
+        this.updateIcon();
+        const T = this.getTurf();
+        logVirus(`A culture bottle was printed for the virus ${A.adminDetails()} at (${T?.x},${T?.y},${T?.z}) by ${user.ckey}/${user.name}`);
+        this.addTimer(() => this.resetReplicatorCooldown(), 50);
+        return true;
+      }
+      case "create_vaccine_bottle": {
+        if (this.wait) return false;
+        const id = String(params.index ?? "");
+        const D = archiveDiseases.get(id);
+        if (!D) return false;
+        const B = world.spawn<GlassContainer>("/obj/item/reagent_containers/glass/bottle", this.getTurf());
+        B.name = `${D.name} vaccine bottle`;
+        B.reagents.add("/datum/reagent/vaccine", 15, { diseases: [id] });
+        this.wait = true;
+        this.updateIcon();
+        this.addTimer(() => this.resetReplicatorCooldown(), 200);
+        return true;
+      }
+      case "symptom_details": {
+        const A = this.virusByIndex(Number(params.index));
+        if (!(A instanceof AdvanceDisease)) return false;
+        const S = A.symptoms[Number(params.pickedSymptom) - 1];
+        if (!S) return false;
+        this.mode = SYMPTOM_DETAILS;
+        this.selectedSymptom = S;
+        return true;
+      }
+      case "back":
+        this.mode = MAIN_SCREEN;
+        this.selectedSymptom = null;
+        return true;
+    }
+    return false;
   }
 
   override attackBy(item: Item, user: Mob) {
-    if (item instanceof GlassContainer && !this.beaker) {
+    if (item instanceof ReagentContainer && item.isOpenContainer()) {
+      if (this.stat & (NOPOWER | BROKEN)) return true;
+      if (this.beaker) {
+        user.toChat("<span class='warning'>A container is already loaded into the machine!</span>");
+        return true;
+      }
       if (!user.transferItemTo(item, this)) return true;
       this.beaker = item;
+      user.toChat(`<span class='notice'>You insert ${e(item.name)} into the machine.</span>`);
+      this.updateIcon();
       return true;
     }
     return super.attackBy(item, user);
   }
 
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    const opts: { id: string; name: string }[] = [];
-    for (const d of this.viruses()) {
-      const syms = (d.symptomPaths ?? []).map((p) => symptomByPath(p)?.name ?? p).join(", ");
-      opts.push({ id: `info:${d.id}`, name: `${d.name} [${d.spread}, cure: ${d.cureText}]${syms ? ` - ${syms}` : ""}` });
-      opts.push({ id: `culture:${d.id}`, name: `  Make a culture bottle of ${d.name}` });
-      opts.push({ id: `vaccine:${d.id}`, name: `  Make a vaccine for ${d.name}` });
-      if (d.symptomPaths) opts.push({ id: `name:${d.id}`, name: `  Name ${d.name}` });
-    }
-    if (this.beaker) opts.push({ id: "eject", name: "Eject beaker" });
-    if (!opts.length) return user.toChat("<span class='notice'>Insert a beaker of blood.</span>"), true;
-    user.client?.openWindow({ id: `picker:pandemic${this.id}`, kind: "picker", title: "PanD.E.M.I.C 2200", width: 520, height: 400, data: { ui: "pandemic", action: "do", arg: "op", extra: { machine: this.id }, options: opts } });
-    return true;
-  }
-
-  operate(op: string, user: Mob) {
-    const [what, id] = [op.split(":")[0], op.slice(op.indexOf(":") + 1)];
-    if (what === "eject" && this.beaker) {
-      this.beaker.forceMove(this.getTurf());
-      user.putInHand(this.beaker, user.activeHand);
-      this.beaker = null;
-      return;
-    }
-    const d = diseaseDef(id);
-    if (!d) return;
-    if (what === "name") {
-      user.client?.openWindow({ id: `textinput:pandname${this.id}`, kind: "textinput", title: "Name the disease", width: 300, height: 180, data: { ui: "pandemic", action: "name", arg: "text", extra: { machine: this.id, disease: id }, prompt: "What should it be called?", maxLength: 40 } });
-      return;
-    }
-    if (Date.now() < this.nextBottle) return user.toChat("<span class='warning'>The PanD.E.M.I.C is still recharging.</span>");
-    this.nextBottle = Date.now() + 10_000;
-    const bottle = world.spawn<GlassContainer>("/obj/item/reagent_containers/glass/bottle", this.getTurf());
-    if (what === "culture") {
-      bottle.name = `${d.name} culture bottle`;
-      bottle.reagents.add("/datum/reagent/blood", 20, { viruses: [id], bloodType: "O-" });
-    } else if (what === "vaccine") {
-      bottle.name = `${d.name} vaccine bottle`;
-      bottle.reagents.add("/datum/reagent/vaccine", 15, { cures: [id] });
-    }
-    log(LogCategory.Game, `${user.ckey} made a ${what} of ${d.name} (${id})`);
+  /** on_deconstruction() */
+  onDeconstruction() {
+    this.ejectBeaker();
   }
 }
 
+// The rename prompt: AssignName() on the archived strain
 registerUI("pandemic", (p, action, params) => {
   const m = world.get(Number(params.machine));
-  if (!(m instanceof Pandemic) || !p.mob?.adjacent(m)) return;
-  if (action === "do") m.operate(String(params.op ?? ""), p.mob);
-  if (action === "name") {
-    const d = diseaseDef(String(params.disease ?? ""));
-    const name = String(params.text ?? "").replace(/[<>]/g, "").slice(0, 40).trim();
-    if (d && name) d.name = name;
-  }
+  if (!(m instanceof Pandemic) || !p.mob?.adjacent(m) || action !== "name") return;
+  const A = archiveDiseases.get(String(params.disease ?? ""));
+  if (!A || !A.mutable) return;
+  const name = String(params.text ?? "").replace(/[<>]/g, "").slice(0, MAX_NAME_LEN).trim();
+  if (!name) return;
+  A.assignName(name);
+  log(LogCategory.Game, `${p.ckey} named the virus ${A.getDiseaseId()} "${name}"`);
+});
+
+// get_blood_data(): blood drawn from someone carries copies of their diseases and their antibodies
+world.events.on("bloodData", (m: Living, data: Record<string, unknown>) => {
+  data.viruses = diseasesOf(m).map((D) => D.copy());
+  const res = resistancesOf(m);
+  if (res.size) data.resistances = [...res];
 });
 
 registerType("/obj/machinery/computer/pandemic", Pandemic);

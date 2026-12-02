@@ -71,3 +71,47 @@ export enum Trait {
   /** TRAIT_STABLEHEART: blood keeps moving without a heart (vein muscle membrane) */
   StableHeart = "stableheart",
 }
+
+/** The source for traits given without one */
+export const GENERIC_TRAIT = "generic";
+/** Where traits come from, per trait (kept outside the Set so Set's constructor can call add() safely) */
+const traitSources = new WeakMap<TraitSet, Map<Trait, Set<string>>>();
+/**
+ * A mob's traits with their sources (ADD_TRAIT / REMOVE_TRAIT / HAS_TRAIT_FROM). A trait stays while any source still
+ * gives it. add() without a source uses GENERIC_TRAIT; delete() without a source removes every source, like
+ * REMOVE_TRAIT with no source list.
+ */
+export class TraitSet extends Set<Trait> {
+  private map(): Map<Trait, Set<string>> {
+    let m = traitSources.get(this);
+    if (!m) traitSources.set(this, (m = new Map()));
+    return m;
+  }
+  override add(t: Trait, source: string = GENERIC_TRAIT): this {
+    const m = this.map();
+    let s = m.get(t);
+    if (!s) m.set(t, (s = new Set()));
+    s.add(source);
+    return super.add(t);
+  }
+  override delete(t: Trait, source?: string): boolean {
+    const m = this.map();
+    if (source === undefined) {
+      m.delete(t);
+      return super.delete(t);
+    }
+    const s = m.get(t);
+    if (!s || !s.delete(source)) return false;
+    if (s.size) return false;
+    m.delete(t);
+    return super.delete(t);
+  }
+  override clear() {
+    this.map().clear();
+    super.clear();
+  }
+  /** HAS_TRAIT_FROM() */
+  hasFrom(t: Trait, source: string): boolean {
+    return !!this.map().get(t)?.has(source);
+  }
+}

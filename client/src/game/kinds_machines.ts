@@ -144,6 +144,52 @@ registerWindow("chemmaster", (c) => {
   );
 });
 
+// The PanD.E.M.I.C 2200 (tgui pandemic.js): the blood sample's viruses and antibodies, or one symptom's details
+registerWindow("pandemic", (c) => {
+  const d = c.data;
+  const stat = (label: string, value: unknown) => h("div", { class: "row" }, h("span", { class: "dim", style: "width:110px;display:inline-block" }, label), String(value));
+  if (d.mode === 2 && d.symptom) {
+    const S = d.symptom;
+    c.body.append(
+      h("div", { class: "row" }, h("button", { onclick: () => c.act("back") }, "Back")),
+      h("div", { class: "section" }, h("h3", null, S.name, S.neutered ? h("span", { class: "bad" }, " (Neutered)") : null),
+        h("div", { style: "margin-bottom:6px" }, S.desc),
+        stat("Level", S.level), stat("Resistance", S.resistance), stat("Stealth", S.stealth), stat("Stage Speed", S.stageSpeed), stat("Transmission", S.transmission)),
+      ...(S.thresholdDesc ? [h("div", { class: "section" }, h("h3", null, "Thresholds"), h("div", { html: S.thresholdDesc }))] : []),
+    );
+    return;
+  }
+  const beaker = h("div", { class: "section" }, h("h3", null, "Beaker ",
+    h("button", { disabled: !d.hasBeaker, onclick: () => c.act("empty_eject_beaker") }, "Empty and Eject"),
+    h("button", { disabled: !d.hasBeaker, onclick: () => c.act("empty_beaker") }, "Empty"),
+    h("button", { disabled: !d.hasBeaker, onclick: () => c.act("eject_beaker") }, "Eject")));
+  c.body.append(beaker);
+  if (!d.hasBeaker) return void beaker.append(h("div", { class: "dim" }, "No beaker loaded."));
+  if (d.beakerEmpty) return void beaker.append(h("div", { class: "dim" }, "Beaker is empty."));
+  if (!d.hasBlood) return void beaker.append(h("div", { class: "dim" }, "No blood sample detected in the loaded container."));
+  beaker.append(stat("Blood DNA", d.blood?.dna ?? "none"), stat("Blood Type", d.blood?.type ?? "none"));
+  const viruses = h("div", { class: "section" }, h("h3", null, "Diseases"));
+  if (!d.viruses?.length) viruses.append(h("div", { class: "dim" }, "No detectable virus in the blood sample."));
+  for (const v of d.viruses ?? []) {
+    viruses.append(h("div", { style: "border-top:1px solid var(--border);padding:4px 0" },
+      h("div", { class: "row" }, h("b", { style: "flex:1" }, v.name),
+        v.canRename ? h("button", { onclick: () => c.act("rename_disease", { index: v.index }) }, "Name Disease") : null,
+        h("button", { disabled: !d.isReady, onclick: () => c.act("create_culture_bottle", { index: v.index }) }, "Create culture bottle")),
+      h("div", { class: "dim" }, v.description),
+      stat("Agent", v.agent), stat("Spread", v.spread), stat("Possible Cure", v.cure),
+      v.isAdv ? h("div", null,
+        stat("Resistance", v.resistance), stat("Stealth", v.stealth), stat("Stage Speed", v.stageSpeed), stat("Transmission", v.transmission),
+        h("div", { class: "row" }, "Symptoms: ", ...(v.symptoms ?? []).map((s: any) => h("button", { onclick: () => c.act("symptom_details", { index: v.index, pickedSymptom: s.symIndex }) }, s.name)))) : null));
+  }
+  const antibodies = h("div", { class: "section" }, h("h3", null, "Antibodies"));
+  if (!d.resistances?.length) antibodies.append(h("div", { class: "dim" }, "No antibodies detected in the blood sample."));
+  for (const r of d.resistances ?? []) {
+    antibodies.append(h("div", { class: "row" }, h("span", { style: "flex:1" }, r.name ?? "Unknown"),
+      h("button", { disabled: !d.isReady || !r.id, onclick: () => c.act("create_vaccine_bottle", { index: r.id }) }, "Create vaccine bottle")));
+  }
+  c.body.append(viruses, antibodies);
+});
+
 registerWindow("vending", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "section" }, d.free ? h("span", { class: "good" }, "Free vending (silicon/admin)") : d.account ? `${d.account.holder}: ${d.account.balance} credits` : h("span", { class: "bad" }, "No ID card detected.")));

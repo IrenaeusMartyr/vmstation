@@ -49,6 +49,12 @@ export class ReagentContainer extends Item {
     this.updateIcon();
   }
 
+  /** is_open_container(): refillable and drainable */
+  isOpenContainer(): boolean {
+    const REFILLABLE = 1 << 2, DRAINABLE = 1 << 3;
+    return !!(this.reagentFlags & REFILLABLE) && !!(this.reagentFlags & DRAINABLE);
+  }
+
   /** ctrl-click / context verb: change the transfer amount */
   contextVerbs() {
     return this.possibleTransferAmounts.length > 1 ? [{ name: "transfer", label: "Set Transfer Amount" }] : [];
@@ -218,7 +224,10 @@ export class Syringe extends ReagentContainer {
           const n = Math.min(this.reagents.free, this.amountPerTransferFromThis);
           target.bloodVolume -= n;
           // Who it came from, so a replica pod can grow them back (the original's mind, ckey and cloneable data)
-          this.reagents.add("/datum/reagent/blood", n, { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding, features: { ...((target as Human & { features?: object }).features ?? {}) }, factions: [...(target as Human).faction], quirks: [...((target as Human & { quirks?: string[] }).quirks ?? [])] });
+          const data: Record<string, unknown> = { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding, features: { ...((target as Human & { features?: object }).features ?? {}) }, factions: [...(target as Human).faction], quirks: [...((target as Human & { quirks?: string[] }).quirks ?? [])] };
+          // get_blood_data(): copies of their diseases and their antibodies (disease/virology.ts)
+          world.events.emit("bloodData", target, data);
+          this.reagents.add("/datum/reagent/blood", n, data);
           user.toChat(`<span class='notice'>You take a blood sample from ${escapeHtml(target.name)}.</span>`);
         }
         return;
@@ -430,6 +439,7 @@ export class Snack extends Food {
     this.reagents.transferTo(eater.reagents, this.bitesize, 1, INGEST);
     this.bitecount++;
     logChem(user, eater, "fed food", bite);
+    world.events.emit("foodEaten", this, eater, user);
     this.onConsume(eater);
     if (this.destroyed) return;
     if (!this.reagents.total) this.finishEating(eater, user);

@@ -166,7 +166,9 @@ export class IVDrip extends Machinery {
       }
       if (m.bloodVolume <= 0) return;
       m.bloodVolume -= n;
-      b.reagents.add("/datum/reagent/blood", n, { donor: m.realName, bloodType: m.bloodType });
+      const data: Record<string, unknown> = { donor: m.realName, bloodType: m.bloodType };
+      world.events.emit("bloodData", m, data);
+      b.reagents.add("/datum/reagent/blood", n, data);
       this.updateIcon();
     }
   }

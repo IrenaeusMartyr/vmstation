@@ -29,7 +29,11 @@ world.events.on("hugged", (target: Mob, user: Mob) => {
 
 world.events.on("honked", (target: Mob) => addMoodEvent(target, "honk", "honk"));
 world.events.on("slipped", (m: Mob) => addMoodEvent(m, "slipped", "slipped"));
-world.events.on("vomited", (m: Mob) => addMoodEvent(m, "vomit", "vomit"));
+// Throwing up over yourself is worse; flypeople don't mind vomiting
+world.events.on("vomited", (m: Mob, overSelf: boolean) => {
+  if (overSelf) addMoodEvent(m, "vomit", "vomitself");
+  else if ((m as Mob & { speciesId?: string }).speciesId !== "fly") addMoodEvent(m, "vomit", "vomit");
+});
 
 // the ongoing states, checked every life tick like carbon/life.dm does
 const WITHDRAWAL = ["", "withdrawal_light", "withdrawal_medium", "withdrawal_severe", "withdrawal_critical"];

@@ -29,7 +29,9 @@ import { getOrgan } from "../medical/organs";
 import { gainTraumaType, TRAUMA_RESILIENCE_BASIC, TRAUMA_RESILIENCE_SURGERY, TRAUMA_RESILIENCE_LOBOTOMY, TRAUMA_RESILIENCE_MAGIC } from "../medical/traumas";
 import { defineStatus, applyStatus } from "../status_effects";
 import { infect, diseasesOf, cure } from "../disease/disease";
-import { bottleHooks } from "../disease/disease";
+import { makeDisease, forceContractDisease, type Disease } from "../disease/disease";
+import { AdvanceDisease, AdvanceRandom } from "../disease/advance";
+import { getDNA, hasDNA } from "../genetics/dna";
 import { bounties } from "../cargo/bounties";
 import { explosion } from "../explosion";
 import { spawnAnomaly } from "../effects/anomalies";
@@ -200,16 +202,28 @@ registerEvent({ id: "disease_outbreak", name: "Disease Outbreak", path: "/datum/
     const minutes = (Date.now() - roundStartedAt) / 60000;
     const maxSeverity = 3 + Math.max(Math.floor((minutes - 20) / 10), 0);
     const advanced = prob(20 + 10 * maxSeverity);
-    // The original also picks the space retrovirus (dnaspread), which isn't ported
-    const virus = advanced ? bottleHooks.randomVirus?.() ?? "flu" : pick(["flu", "cold", "brainrot", "magnitis"]);
-    for (const h of livingCrew()) {
-      if (!stationLevel(h) || h.hasTrait(Trait.VirusImmune) || diseasesOf(h).length) continue;
-      if (!infect(h, virus)) continue;
-      const inf = diseasesOf(h).find((i) => i.def.id === virus);
-      if (inf) inf.carrier = true;
-      if (advanced) {
-        messageAdmins(`An event has triggered a random advanced virus outbreak on ${e(h.ckey ?? h.name)}! It has these symptoms: ${e(((inf as (typeof inf & { table?: { symptomPaths?: string[] } }) | undefined)?.table?.symptomPaths ?? []).map((p: string) => p.split("/").pop()).join(", "))}`);
-        log(LogCategory.Game, `An event has triggered a random advanced virus outbreak on ${h.ckey}`);
+    const virusType = advanced ? null : pick(["/datum/disease/dnaspread", "/datum/disease/advance/flu", "/datum/disease/advance/cold", "/datum/disease/brainrot", "/datum/disease/magnitis"]);
+    for (const H of livingCrew()) {
+      if (!H.getTurf() || !stationLevel(H)) continue;
+      // Don't pick someone who's virus immune, only for it to not do anything, or someone already sick
+      if (H.hasTrait(Trait.VirusImmune) || diseasesOf(H).length) continue;
+      let D: Disease;
+      if (!advanced) {
+        if (virusType === "/datum/disease/dnaspread") {
+          // A blindness disease would be the worst
+          if (!hasDNA(H) || H.isBlind()) continue;
+          D = makeDisease(virusType);
+          D.strainData.name = H.realName;
+          D.strainData.UI = getDNA(H).ui;
+          D.strainData.SE = new Map(getDNA(H).index);
+        } else D = makeDisease(virusType!);
+      } else D = new AdvanceRandom("/datum/disease/advance/random", maxSeverity, maxSeverity);
+      D.carrier = true;
+      forceContractDisease(H, D, false);
+      if (D instanceof AdvanceDisease) {
+        const names = D.symptoms.map((S) => S.name).join(", ");
+        messageAdmins(`An event has triggered a random advanced virus outbreak on ${e(H.ckey ?? H.name)}! It has these symptoms: ${e(names)}`);
+        log(LogCategory.Game, `An event has triggered a random advanced virus outbreak on ${H.ckey}! It has these symptoms: ${names}`);
       }
       break;
     }
