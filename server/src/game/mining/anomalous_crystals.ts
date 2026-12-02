@@ -354,10 +354,6 @@ addVerb({
   },
 });
 
-/** The colossus chest: a random anomalous crystal and the colossus's voice */
-export function colossusLoot(): string[] {
-  return [pick(subtypesOf("/obj/machinery/anomalous_crystal").filter((p) => p !== "/obj/machinery/anomalous_crystal")), "/obj/item/organ/vocal_cords/colossus"];
-}
 
 registerType("/obj/machinery/anomalous_crystal", AnomalousCrystal);
 registerType("/obj/machinery/anomalous_crystal/honk", HonkCrystal);

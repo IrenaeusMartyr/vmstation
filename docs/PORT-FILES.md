@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1215 ported, 1215 typetree only, 498 not ported, 2928 files.
+Totals: 1217 ported, 1213 typetree only, 498 not ported, 2928 files.
 
 ## code
 
@@ -490,7 +490,7 @@ Totals: 1215 ported, 1215 typetree only, 498 not ported, 2928 files.
 | rotation.dm | typetree only | 1 | - |
 | shrapnel.dm | typetree only | 1 | - |
 | slippery.dm | ported | 1 | [src/game/slippery.ts](../server/src/game/slippery.ts) |
-| spawner.dm | typetree only | 1 | - |
+| spawner.dm | ported | 1 | [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts) |
 | spill.dm | typetree only | 1 | - |
 | spooky.dm | typetree only | 1 | - |
 | squeak.dm | typetree only | 1 | - |
@@ -1576,7 +1576,7 @@ Totals: 1215 ported, 1215 typetree only, 498 not ported, 2928 files.
 | safe.dm | ported | 2 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
 | showcase.dm | ported | 15 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | shower.dm | ported | 2 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
-| spawner.dm | typetree only | 10 | - |
+| spawner.dm | ported | 10 | [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts) |
 | spirit_board.dm | ported | 1 | [src/game/objects/small_structures.ts](../server/src/game/objects/small_structures.ts) |
 | stairs.dm | typetree only | 1 | - |
 | statues.dm | ported | 30 | [src/game/objects/mineral_objects.ts](../server/src/game/objects/mineral_objects.ts) |
