@@ -353,6 +353,7 @@ import "./machinery/pipe_dispenser";
 import "./objects/wallframes";
 import "./machinery/camera_assembly";
 import "./machinery/camera";
+import "./machinery/camera_console";
 import "./silicon/ai_verbs";
 import "./silicon/malf_machines";
 import "./objects/artstuff";

@@ -16,7 +16,6 @@ import { log, LogCategory } from "../../log";
 import { Stat } from "../../engine/mob";
 import { Holochip } from "./slots";
 import { departmentBudgets } from "../economy";
-import { Camera } from "./camera";
 import { stationTime } from "../util";
 
 // ---- the datacore ----
@@ -304,35 +303,7 @@ export function crewMonitorData() {
   return { crew: out };
 }
 
-export class CameraConsole extends Computer implements UIHost {
-  override type = "/obj/machinery/computer/security";
-  network: string[] = ["ss13"];
-  uiKind = "cameras";
-  uiSize: [number, number] = [360, 520];
-  viewers = new Map<Mob, Atom>();
-  uiData() {
-    const cams = [...world.instancesOf(Camera)].filter((a) => a.status && a.cTag && a.network.some((n) => this.network.includes(n))) as Camera[];
-    return { cameras: cams.map((c) => ({ id: c.id, name: c.cTag })).sort((a, b) => String(a.name).localeCompare(String(b.name))) };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "view") {
-      const cam = world.get(Number(params.id));
-      if (!(cam instanceof Camera) || !cam.status) return false;
-      user.eye = cam;
-      this.viewers.set(user, cam);
-      user.toChat(`<span class='notice'>Now viewing ${escapeHtml(cam.cTag ?? "camera")}. Move to stop watching.</span>`);
-      return false;
-    }
-    if (action === "stop") {
-      user.eye = null;
-      return false;
-    }
-    return false;
-  }
-}
-
 registerType("/obj/machinery/computer/secure_data", RecordsConsole);
 registerType("/obj/machinery/computer/med_data", RecordsConsole);
 registerType("/obj/machinery/computer/crew", CrewMonitor);
 registerType("/obj/machinery/computer/warrant", WarrantConsole);
-registerType("/obj/machinery/computer/security", CameraConsole);

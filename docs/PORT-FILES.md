@@ -993,7 +993,7 @@ Totals: 1203 ported, 1222 typetree only, 503 not ported, 2928 files.
 | atmos_alert.dm | ported | 1 | [src/game/machinery/monitors.ts](../server/src/game/machinery/monitors.ts) |
 | atmos_control.dm | ported | 20 | [src/game/atmos/atmos_control.ts](../server/src/game/atmos/atmos_control.ts) |
 | buildandrepair.dm | ported | 1 | [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts) |
-| camera.dm | ported | 22 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
+| camera.dm | ported | 22 | [src/game/machinery/camera_console.ts](../server/src/game/machinery/camera_console.ts), [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | camera_advanced.dm | ported | 7 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts) |
 | card.dm | ported | 7 | [src/game/machinery/idconsole.ts](../server/src/game/machinery/idconsole.ts) |
 | cloning.dm | ported | 1 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |

@@ -551,6 +551,8 @@ export class Living extends Mob {
       this.updateHealth();
       this.handleEnvironment(seconds);
     }
+    // The machine being used checks whether we can still see through it
+    this.machine?.checkEye?.(this);
     this.updateMobility();
   }
 

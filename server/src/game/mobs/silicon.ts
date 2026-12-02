@@ -1121,6 +1121,7 @@ export class AI extends Silicon {
     if (this.confused) this.confused = Math.max(0, this.confused - seconds);
     world.events.emit("aiLife", this);
     if (this.loc?.isTurf() && (!this.aiEye || this.aiEye.destroyed || !this.aiEye.loc)) this.viewCore();
+    this.machine?.checkEye?.(this);
     // Power damage
     if (this.aiRestorePowerRoutine) {
       if (!this.battery) {

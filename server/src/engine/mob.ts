@@ -101,6 +101,23 @@ export class Mob extends Movable {
   } | null = null;
   /** for mobs that are an AI eye / camera: where the view is centered. null = on us */
   eye: Atom | null = null;
+  /** machine: the machine being used (set_machine); its check_eye() runs every Life() */
+  machine: (Atom & { checkEye?(user: Mob): void; onUnsetMachine?(user: Mob): void }) | null = null;
+  /** set_machine() */
+  setMachine(O: Mob["machine"]) {
+    if (this.machine) this.unsetMachine();
+    this.machine = O;
+  }
+  /** unset_machine() */
+  unsetMachine() {
+    const M = this.machine;
+    this.machine = null;
+    M?.onUnsetMachine?.(this);
+  }
+  /** reset_perspective(): look through something else, or (null) through our own eyes */
+  resetPerspective(A: Atom | null) {
+    this.eye = A;
+  }
   /** typing indicator */
   typing = false;
   /** Mobs that are pretending to be something else (holoparasites, changelings) */

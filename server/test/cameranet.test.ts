@@ -40,6 +40,23 @@ test("camera net", async () => {
   ai.aiMove(4);
   assert.equal(eye.x, before + 3, "three steps at full sprint");
 
+  // A camera console: pick a camera, the view jumps to it, walking away drops it
+  const console_ = world.spawn<any>("/obj/machinery/computer/security", at(5, 3));
+  console_.stat = 0;
+  const viewer = world.spawn<any>("/mob/living/carbon/human", at(5, 4));
+  viewer.toChat = () => {};
+  const { prompts } = await import("../src/game/input");
+  const orig = prompts.choose;
+  let asked = 0;
+  prompts.choose = async (_u: any, _t: string, opts: string[]) => (asked++ === 0 ? opts.find((o) => o !== "Cancel") ?? null : null);
+  console_.interact(viewer);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(viewer.eye, cam, "looking through the camera");
+  viewer.forceMove(at(10, 10));
+  console_.checkEye(viewer);
+  assert.equal(viewer.eye, null, "walked away, back to their own eyes");
+  prompts.choose = orig;
+
   // Cutting its wires (panel open) turns it off; the chunk catches up when it updates
   const h = world.spawn<any>("/mob/living/carbon/human", at(8, 6));
   h.toChat = () => {};
