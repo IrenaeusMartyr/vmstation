@@ -19,7 +19,7 @@ import { Processor } from "../machinery/telecomms";
 import { Light } from "../machinery/lights";
 import { Airlock } from "../machinery/doors";
 import { DoorTimer } from "../machinery/station";
-import { Scrubber } from "../atmos/machines";
+import { Scrubber } from "../atmos/unary_devices";
 import { airOf } from "../atmos/air";
 import { Cable } from "../power/power";
 import { Human } from "../mobs/human";

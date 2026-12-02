@@ -13,7 +13,9 @@ test("pipe dispenser", async () => {
   const u = world.spawn<any>("/mob/living/carbon/human", floor);
   const d = world.spawn<any>("/obj/machinery/pipedispenser", floor);
   d.anchored = true;
-  d.make(u, 4);
+  // world.time is 0 in tests; wait counts from it
+  d.wait = -100;
+  d.uiAct(u, "topic", { makepipe: "/obj/machinery/atmospherics/components/binary/pump" });
   const f = floor.contents.find((c: any) => c.isType("/obj/item/pipe")) as any;
   assert.ok(f && f.pipeType.endsWith("binary/pump"), "gas pump fitting");
   u.putInHand(f, u.activeHand);
@@ -21,6 +23,7 @@ test("pipe dispenser", async () => {
   assert.ok(f.destroyed, "recycled");
   const dd = world.spawn<any>("/obj/machinery/pipedispenser/disposal", floor);
   dd.anchored = true;
-  dd.make(u, 0);
+  dd.wait = -100;
+  dd.uiAct(u, "topic", { dmake: "/obj/structure/disposalpipe/segment" });
   assert.ok(floor.contents.some((c: any) => c.isType("/obj/structure/disposalconstruct")), "disposal pipe");
 });

@@ -103,6 +103,11 @@ export function applyVars(thing: Datum, vars: Record<string, unknown>) {
     const cur = t[k];
     // The original loves "var/list/foo = null" (lazy lists, datums made in New()). Our lists and objects always exist, so keep them
     if (v === null && cur !== null && typeof cur === "object") continue;
+    // A dm list going into a Map field: keep it a Map (an associative list fills it)
+    if (cur instanceof Map) {
+      if (v && typeof v === "object" && !Array.isArray(v)) t[k] = new Map(Object.entries(v as Record<string, unknown>));
+      continue;
+    }
     // A dm list going into a Set field: keep it a Set
     if (cur instanceof Set && Array.isArray(v)) {
       t[k] = new Set(v);

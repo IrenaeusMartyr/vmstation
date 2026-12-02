@@ -101,6 +101,7 @@ export const REACTING = 1;
 export const STOP_REACTIONS = 2;
 
 /** QUANTIZE(): round to 1e-7 to catch most rounding errors */
+export const THERMAL_ENERGY = (gas: { thermalEnergy(): number }) => gas.thermalEnergy();
 export const QUANTIZE = (v: number) => Math.round(v / 1e-7) * 1e-7;
 
 // ---- gas_types.dm ----

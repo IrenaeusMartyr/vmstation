@@ -126,6 +126,10 @@ export class Atom extends Datum {
     this.addedOverlays.splice(i, 1);
     this.updateIcon();
   }
+  /** flick(): play an icon state's animation once over this atom (for its full length unless `ms` is given) */
+  flick(state: string, ms?: number) {
+    world.fx({ kind: "flick", id: this.id, state, duration: ms }, this);
+  }
   /** set iconState based on whatever state you're in */
   updateIconState() {}
   /** return the overlays this atom should have right now */

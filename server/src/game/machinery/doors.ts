@@ -18,6 +18,7 @@ import { prob } from "../util";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { airUpdate, airOf } from "../atmos/air";
+import { SSradio, Signal, RadioFrequency, RADIO_AIRLOCK } from "../radio_frequency";
 import { Intent } from "../../engine/mob";
 
 export class Door extends Machinery {
@@ -209,8 +210,13 @@ export class Airlock extends Door implements UIHost {
   uiKind = "airlock_wires";
   uiSize: [number, number] = [380, 420];
 
+  /** airlock_control.dm: an id_tag and frequency put the airlock under radio control */
+  frequency = 0;
+  radioConnection: RadioFrequency | null = null;
+
   override initialize() {
     super.initialize();
+    if (this.frequency) this.setFrequency(this.frequency);
     // map sets glass airlocks via airlock_material in the original, or glass = TRUE
     if (this.glass && !this.airlockMaterial) this.airlockMaterial = "glass";
     if (this.airlockMaterial === "glass") this.opacity = false;
@@ -374,7 +380,75 @@ export class Airlock extends Door implements UIHost {
 
   override close(forced = false) {
     if (this.locked && !forced) return false;
-    return super.close(forced);
+    const r = super.close(forced);
+    // close(surpress_send): commands from a console are forced and report on their own
+    if (r && !forced) this.addTimer(() => this.sendStatus(), 5 * this.normalspeed + 1);
+    return r;
+  }
+
+  override open(forced = false) {
+    const r = super.open(forced);
+    if (r && !forced) this.addTimer(() => this.sendStatus(), 5 * this.normalspeed + 1);
+    return r;
+  }
+  override destroy() {
+    if (this.frequency) SSradio.removeObject(this, this.frequency);
+    super.destroy();
+  }
+
+  // ---- radio control (airlock_control.dm) ----
+  setFrequency(newFrequency: number) {
+    SSradio.removeObject(this, this.frequency);
+    if (newFrequency) {
+      this.frequency = newFrequency;
+      this.radioConnection = SSradio.addObject(this, this.frequency, RADIO_AIRLOCK);
+    }
+  }
+  receiveSignal(signal: Signal) {
+    const d = signal.data;
+    if (this.idTag !== d.tag || !d.command) return;
+    const finish = (delay: number) => this.addTimer(() => this.sendStatus(), delay);
+    const animation = 5 * this.normalspeed + 1;
+    switch (d.command) {
+      case "open":
+        this.open(true);
+        return void finish(animation);
+      case "close":
+        this.close(true);
+        return void finish(animation);
+      case "unlock":
+        this.locked = false;
+        this.updateIcon();
+        break;
+      case "lock":
+        this.locked = true;
+        this.updateIcon();
+        break;
+      case "secure_open":
+        this.locked = false;
+        this.updateIcon();
+        this.addTimer(() => {
+          this.open(true);
+          this.locked = true;
+          this.updateIcon();
+          finish(animation);
+        }, 2);
+        return;
+      case "secure_close":
+        this.locked = false;
+        this.close(true);
+        this.locked = true;
+        this.addTimer(() => {
+          this.updateIcon();
+          finish(animation);
+        }, 2);
+        return;
+    }
+    this.sendStatus();
+  }
+  sendStatus() {
+    if (!this.radioConnection) return;
+    this.radioConnection.postSignal(this, new Signal({ tag: this.idTag, timestamp: world.time, door_status: this.density ? "closed" : "open", lock_status: this.locked ? "locked" : "unlocked" }), RADIO_AIRLOCK, 5);
   }
 
   /** Crowbar: pry open unpowered doors (or any door with a jaws of life) */

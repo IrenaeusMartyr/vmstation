@@ -224,7 +224,7 @@ const ACTION_RIGHTS: Record<string, number> = {
   smite: R_FUN, appearance: R_FUN, setappearance: R_FUN, outfit: R_FUN, titlescreen: R_FUN, event: R_FUN,
   playurl: R_SOUND,
   poll: R_POLL,
-  sspause: R_DEBUG, makepowernets: R_DEBUG, makepipenets: R_DEBUG, delall: R_DEBUG | R_SERVER, airstatus: R_DEBUG, reloadconfig: R_DEBUG | R_SERVER, atomcounts: R_DEBUG,
+  sspause: R_DEBUG, makepowernets: R_DEBUG, delall: R_DEBUG | R_SERVER, airstatus: R_DEBUG, reloadconfig: R_DEBUG | R_SERVER, atomcounts: R_DEBUG,
 };
 
 registerUI("admin", async (p, action, params) => {
@@ -452,12 +452,6 @@ registerUI("admin", async (p, action, params) => {
       const ss = Master.get<any>("power");
       ss?.rebuild?.();
       adminLog(p, "makepowernets", "world", `rebuilt the powernets (${ss?.nets?.length ?? 0} nets)`);
-      return;
-    }
-    case "makepipenets": {
-      const { rebuildPipenets } = await import("../game/atmos/pipenet");
-      rebuildPipenets();
-      adminLog(p, "makepipenets", "world", "rebuilt the pipenets");
       return;
     }
     case "delall": {

@@ -27,7 +27,15 @@ export class Area extends Atom {
   /** The apc running this area (if any) */
   apc: Atom | null = null;
   fireAlarm = false;
+  /** Shown on alert consoles: the atmos alarm is at danger level 2 */
   atmosAlarm = false;
+  /** atmosalm: the area's atmos danger level, 0 to 2 */
+  atmosalm = 0;
+  /** air_vent_names/air_scrub_names (id_tag -> name) and the last status each sent; all air alarms in an area share them */
+  airVentNames = new Map<string, string>();
+  airScrubNames = new Map<string, string>();
+  airVentInfo = new Map<string, Record<string, unknown>>();
+  airScrubInfo = new Map<string, Record<string, unknown>>();
   /** Whether to play ambience. List of sound files */
   ambientsounds: string[] | null = null;
   /** Blocks teleports */
@@ -56,6 +64,14 @@ export class Area extends Atom {
     if (chan === POWER_EQUIP) this.usedEquip += amount;
     else if (chan === POWER_LIGHT) this.usedLight += amount;
     else this.usedEnviron += amount;
+  }
+
+  /** atmosalert(): set the atmos danger level; true if it changed */
+  atmosalert(dangerLevel: number, _source: Atom | null): boolean {
+    if (dangerLevel === this.atmosalm) return false;
+    this.atmosalm = dangerLevel;
+    this.atmosAlarm = dangerLevel === 2;
+    return true;
   }
 
   /** The apc toggled something. Tell all the machines in here */

@@ -1,6 +1,6 @@
-// The thermoelectric generator (power/generator.dm) and its circulators (binary_devices/circulator.dm), plus the gas
-// miners (atmospherics/machinery/other/miner.dm). Hot gas runs through one circulator, cold through the other, and the
-// generator between them turns the temperature difference into power: 65% of the heat moved becomes electricity
+// The thermoelectric generator (power/generator.dm) and its circulators (binary_devices/circulator.dm). Hot gas runs
+// through one circulator, cold through the other, and the generator between them turns the temperature difference
+// into power: 65% of the heat moved becomes electricity.
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -9,11 +9,11 @@ import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
-import { AtmosMachinery } from "../atmos/machines";
+import { AtmosMachinery, BinaryComponent, PIPING_ONE_PER_TURF, PIPING_DEFAULT_LAYER_ONLY } from "../atmos/atmosmachinery";
+import { turnDir } from "@vmstation/shared";
 import { PowerMachine, Cable } from "./power";
 import { GasMixture, R_IDEAL_GAS_EQUATION, ONE_ATMOSPHERE, T20C, CELL_VOLUME, MOLES_CELLSTANDARD, GAS_PATHS } from "../atmos/gas";
 import { airOf, SSair, airUpdate } from "../atmos/air";
-import { nodesOf, rebuildPipenets } from "../atmos/pipenet";
 import { Space, OpenTurf } from "../turfs/turfs";
 import { openUI } from "../ui";
 
@@ -31,53 +31,102 @@ export function displayPower(w: number) {
   return `${(w / 1e9).toFixed(2)} GW`;
 }
 
-export class Circulator extends AtmosMachinery {
+/** binary/circulator: node 2 is the inlet, node 1 the outlet; the generator pulls gas through it */
+export class Circulator extends BinaryComponent {
   override type = "/obj/machinery/atmospherics/components/binary/circulator";
-  mode = CIRCULATOR_HOT;
-  flipped = false;
+  override pipeFlags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY;
+  override density = true;
+  active = false;
   lastPressureDelta = 0;
+  flipped: boolean | number = false;
+  mode = CIRCULATOR_HOT;
   generator: Teg | null = null;
-  pipingLayer = 2;
   override initialize() {
     super.initialize();
-    this.mode = Number(resolvedVars(this.type).mode ?? CIRCULATOR_HOT);
-    SSair.atmosMachinery.add(this);
-    this.updateIcon();
+    this.circuit = "/obj/item/circuitboard/machine/circulator";
   }
-  /** airs[1] is the outlet, airs[2] the inlet */
-  airs(): [GasMixture | null, GasMixture | null] {
-    const [out, inn] = nodesOf(this);
-    return [out?.air ?? null, inn?.air ?? null];
+  override destroy() {
+    if (this.generator) this.disconnectFromGenerator();
+    super.destroy();
   }
-  /** return_transfer_air(): half the pressure difference pushes through, if there's at least 10 kPa to overcome friction */
+  /** return_transfer_air(): half the pressure difference pushes through, once there's 10 kPa to overcome friction */
   returnTransferAir(): GasMixture | null {
-    const [air1, air2] = this.airs();
-    if (!air1 || !air2) {
+    const air1 = this.airs[0];
+    const air2 = this.airs[1];
+    if (!air1 || !air2) return null;
+    const outputStartingPressure = air1.pressure();
+    const inputStartingPressure = air2.pressure();
+    if (outputStartingPressure >= inputStartingPressure - 10) {
       this.lastPressureDelta = 0;
       return null;
     }
-    const outP = air1.pressure();
-    const inP = air2.pressure();
-    if (outP >= inP - 10 || air2.temperature <= 0) {
-      this.lastPressureDelta = 0;
-      return null;
+    if (air2.temperature > 0) {
+      const pressureDelta = (inputStartingPressure - outputStartingPressure) / 2;
+      const transferMoles = (pressureDelta * air1.volume) / (air2.temperature * R_IDEAL_GAS_EQUATION);
+      this.lastPressureDelta = pressureDelta;
+      const removed = air2.remove(transferMoles);
+      this.updateParents();
+      return removed;
     }
-    const delta = (inP - outP) / 2;
-    const moles = (delta * 200) / (air2.temperature * R_IDEAL_GAS_EQUATION);
-    this.lastPressureDelta = delta;
-    return air2.remove(moles);
+    this.lastPressureDelta = 0;
+    return null;
   }
-  processAtmos() {
+  override processAtmos() {
     this.updateIcon();
+    return undefined;
   }
   override updateIconState() {
+    super.updateIconState();
     const f = this.flipped ? 1 : 0;
     if (!this.isOperational()) this.iconState = `circ-p-${f}`;
     else if (this.lastPressureDelta > 0) this.iconState = this.lastPressureDelta > ONE_ATMOSPHERE ? `circ-run-${f}` : `circ-slow-${f}`;
     else this.iconState = `circ-off-${f}`;
   }
-  override isOperational() {
-    return !(this.stat & BROKEN);
+  override buildOverlays() {
+    return [];
+  }
+  /** wrench_act(): with the panel open, (un)anchor and reconnect to the pipes */
+  override async wrenchAct(user: Mob, I: Item) {
+    if (!this.panelOpen) return false;
+    this.anchored = !this.anchored;
+    I.playSound("sound/items/ratchet.ogg", 50, true);
+    if (this.generator) this.disconnectFromGenerator();
+    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+    for (let i = 0; i < 2; i++) {
+      const node = this.nodes[i];
+      if (!node) continue;
+      node.disconnect(this);
+      this.nodes[i] = null;
+      const p = this.parents[i];
+      if (p) this.nullifyPipenet(p);
+    }
+    if (this.anchored) {
+      this.setInitDirections();
+      this.atmosinit();
+      for (const node of [this.nodes[0], this.nodes[1]]) {
+        if (!node) continue;
+        node.atmosinit();
+        node.addMember(this);
+      }
+      this.buildNetwork();
+    }
+    return true;
+  }
+  override setInitDirections() {
+    this.initializeDirections = this.dir === N || this.dir === S ? E | W : N | S;
+  }
+  override getNodeConnects() {
+    // BYOND turn(dir, 270) is clockwise 90; turnDir turns clockwise for positive angles
+    return this.flipped ? [turnDir(this.dir, 90), turnDir(this.dir, -90)] : [turnDir(this.dir, -90), turnDir(this.dir, 90)];
+  }
+  override canBeNode(target: AtmosMachinery, iteration: number) {
+    return this.anchored ? super.canBeNode(target, iteration) : false;
+  }
+  multitoolAct(user: Mob) {
+    if (this.generator) this.disconnectFromGenerator();
+    this.mode = this.mode ? CIRCULATOR_HOT : CIRCULATOR_COLD;
+    user.toChat(`<span class='notice'>You set ${e(this.name)} to ${this.mode ? "cold" : "hot"} mode.</span>`);
+    return true;
   }
   override screwdriverAct(user: Mob, tool: Item) {
     this.panelOpen = !this.panelOpen;
@@ -85,41 +134,29 @@ export class Circulator extends AtmosMachinery {
     user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the panel on ${e(this.name)}.</span>`);
     return true;
   }
-  override async attackBy(item: Item, user: Mob) {
-    if (item.isTool("multitool")) {
-      this.disconnect();
-      this.mode = this.mode === CIRCULATOR_HOT ? CIRCULATOR_COLD : CIRCULATOR_HOT;
-      user.toChat(`<span class='notice'>You set ${e(this.name)} to ${this.mode ? "cold" : "hot"} mode.</span>`);
-      return true;
-    }
-    if (item.isTool("wrench") && this.panelOpen) {
-      this.anchored = !this.anchored;
-      item.playSound("sound/items/ratchet.ogg", 50, true);
-      this.disconnect();
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-      rebuildPipenets();
-      return true;
-    }
-    return super.attackBy(item, user);
+  onDeconstruction() {
+    if (this.generator) this.disconnectFromGenerator();
+  }
+  disconnectFromGenerator() {
+    const g = this.generator;
+    if (!g) return;
+    if (this.mode) g.coldCirc = null;
+    else g.hotCirc = null;
+    g.updateIcon();
+    this.generator = null;
+  }
+  override setPipingLayer(newLayer: number) {
+    super.setPipingLayer(newLayer);
+    this.pixelX = 0;
+    this.pixelY = 0;
   }
   /** circulator_flip() */
   flip(user: Mob) {
+    if (!user.isType("/mob/living/carbon/human")) return;
     if (this.anchored) return user.toChat(`<span class='danger'>${e(this.name)} is anchored!</span>`);
     this.flipped = !this.flipped;
     user.toChat(`<span class='notice'>You flip ${e(this.name)}.</span>`);
     this.updateIcon();
-  }
-  disconnect() {
-    const g = this.generator;
-    if (!g) return;
-    if (g.coldCirc === this) g.coldCirc = null;
-    if (g.hotCirc === this) g.hotCirc = null;
-    g.updateIcon();
-    this.generator = null;
-  }
-  override destroy() {
-    this.disconnect();
-    super.destroy();
   }
 }
 
@@ -203,8 +240,8 @@ export class Teg extends PowerMachine {
           coldAir.temperature += heat / cc;
         }
       }
-      if (hotAir) hot.airs()[0]?.merge(hotAir);
-      if (coldAir) cold.airs()[0]?.merge(coldAir);
+      if (hotAir) hot.airs[0]?.merge(hotAir);
+      if (coldAir) cold.airs[0]?.merge(coldAir);
       this.updateIcon();
     }
     const circ = `${cold.lastPressureDelta > 0 ? 1 : 0}${hot.lastPressureDelta > 0 ? 1 : 0}`;
@@ -226,8 +263,8 @@ export class Teg extends PowerMachine {
     let t = "";
     if (!this.powernet) t += "<span class='bad'>Unable to connect to the power network!</span>";
     else if (this.coldCirc && this.hotCirc) {
-      const [c1, c2] = this.coldCirc.airs();
-      const [h1, h2] = this.hotCirc.airs();
+      const [c1, c2] = this.coldCirc.airs;
+      const [h1, h2] = this.hotCirc.airs;
       const r = (n: number | undefined) => (Math.round((n ?? 0) * 10) / 10).toString();
       t += "<div class='statusDisplay'>";
       t += `Output: ${displayPower(this.lastgenlev)}<br>`;
@@ -277,114 +314,5 @@ export class Teg extends PowerMachine {
   }
 }
 
-// ---- gas miners ----
-const GASMINER_POWER_NONE = 0;
-const GASMINER_POWER_STATIC = 1;
-const GASMINER_POWER_MOLES = 2;
-const GASMINER_POWER_KPA = 3;
-const GASMINER_POWER_FULLSCALE = 4;
-
-export class GasMiner extends AtmosMachinery {
-  override type = "/obj/machinery/atmospherics/miner";
-  spawnId: string | null = null;
-  spawnTemp = T20C;
-  spawnMol = MOLES_CELLSTANDARD * 10;
-  maxExtMol = Infinity;
-  maxExtKpa = 6500;
-  overlayColor = "#FFFFFF";
-  active = true;
-  powerDraw = GASMINER_POWER_NONE;
-  powerDrawStatic = 2000;
-  broken = false;
-  brokenMessage = "ERROR";
-  override initialize() {
-    super.initialize();
-    const v = resolvedVars(this.type);
-    const id = v.spawnId as { $type?: string } | string | undefined;
-    const path = typeof id === "string" ? id : id?.$type;
-    this.spawnId = path ? GAS_PATHS[path] ?? null : null;
-    this.overlayColor = String(v.overlayColor ?? "#FFFFFF");
-    this.updateIcon();
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.broken) l.push(`Its debug output is printing "${this.brokenMessage}".`);
-    return l;
-  }
-  /** check_operation() */
-  checkOperation() {
-    if (!this.active) return false;
-    const t = this.getTurf();
-    const air = airOf(t);
-    if (!t || !(t instanceof OpenTurf)) return this.setBroken("<span class='boldnotice'>VENT BLOCKED</span>");
-    if ((t as { planetaryAtmos?: boolean }).planetaryAtmos) return this.setBroken("<span class='boldwarning'>DEVICE NOT ENCLOSED IN A PRESSURIZED ENVIRONMENT</span>");
-    if (t instanceof Space || !air) return this.setBroken("<span class='boldnotice'>AIR VENTING TO SPACE</span>");
-    if (air.pressure() > this.maxExtKpa - (this.spawnMol * this.spawnTemp * R_IDEAL_GAS_EQUATION) / CELL_VOLUME) return this.setBroken("<span class='boldwarning'>EXTERNAL PRESSURE OVER THRESHOLD</span>");
-    if (air.totalMoles() > this.maxExtMol) return this.setBroken("<span class='boldwarning'>EXTERNAL AIR CONCENTRATION OVER THRESHOLD</span>");
-    if (this.broken) {
-      this.broken = false;
-      this.brokenMessage = "";
-      this.updateIcon();
-    }
-    return true;
-  }
-  setBroken(message: string) {
-    this.brokenMessage = message;
-    if (!this.broken) {
-      this.broken = true;
-      this.updateIcon();
-    }
-    return false;
-  }
-  /** update_power() */
-  powerNeeded() {
-    const p = airOf(this.getTurf())?.pressure() ?? 0;
-    switch (this.powerDraw) {
-      case GASMINER_POWER_STATIC: return this.powerDrawStatic;
-      case GASMINER_POWER_MOLES: return this.spawnMol * 5;
-      case GASMINER_POWER_KPA: return p * 0.5;
-      case GASMINER_POWER_FULLSCALE: return this.spawnMol * 5 + p * 0.5;
-      default: return 0;
-    }
-  }
-  /** do_use_power(): from a cable node under it first, the area otherwise */
-  doUsePower(amount: number) {
-    if (amount <= 0) return true;
-    const cable = this.getTurf()?.contents.find((o): o is Cable => o instanceof Cable && !!o.powernet);
-    if (cable?.powernet && cable.powernet.avail > amount) {
-      cable.powernet.load += amount;
-      return true;
-    }
-    if (this.powered()) {
-      this.usePowerOnce(amount);
-      return true;
-    }
-    return false;
-  }
-  override process(seconds: number) {
-    const need = this.powerNeeded();
-    this.checkOperation();
-    if (this.active && !this.broken && this.spawnId && this.doUsePower(need)) this.mineGas(seconds);
-    return undefined;
-  }
-  /** mine_gas(): spawn_mol per air tick, so four ticks' worth per two second machine tick */
-  mineGas(seconds = 2) {
-    const t = this.getTurf();
-    const air = airOf(t);
-    if (!air || !this.spawnId) return;
-    const merger = new GasMixture(CELL_VOLUME);
-    merger.gases[this.spawnId] = this.spawnMol * (seconds / 0.5);
-    merger.temperature = this.spawnTemp;
-    air.merge(merger);
-    airUpdate(this);
-  }
-  override buildOverlays(): Overlay[] {
-    if (this.broken) return [{ icon: this.icon, state: "broken", layer: 0.1 }];
-    if (this.active) return [{ icon: this.icon, state: "on", layer: 0.1, color: this.overlayColor }];
-    return [];
-  }
-}
-
 registerType("/obj/machinery/atmospherics/components/binary/circulator", Circulator);
 registerType("/obj/machinery/power/generator", Teg);
-registerType("/obj/machinery/atmospherics/miner", GasMiner);

@@ -1,102 +1,136 @@
-// Ventcrawling (modules/mob/living/ventcrawling.dm, atmospherics relaymove()). Mice, xenos, monkeys, slimes,
-// drones and friends alt-click a vent or scrubber to climb in (monkeys and plastic golems only with nothing on them),
-// then crawl along the pipes with the movement keys, seeing the pipework around them, and pop out of the next vent
-// or scrubber they reach. Welded ones are shut
+// Ventcrawling, ported from modules/mob/living/ventcrawling.dm and the relaymove() of atmosmachinery.dm. Mice,
+// xenos, monkeys, slimes and friends alt-click a vent or scrubber to climb in (monkeys and plastic golems only
+// with nothing on them), then crawl along the pipes on their layer with the movement keys and pop out of the next
+// vent or scrubber they reach. While inside they see the pipes of the networks they're in (pipe vision).
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
-import { Machinery } from "../machinery/machinery";
-import { findConnecting } from "../atmos/pipenet";
 import { Living } from "./living";
 import { Human } from "./human";
+import { AtmosMachinery, Component, PIPING_LAYER_DEFAULT } from "../atmos/atmosmachinery";
+import { LayerManifold } from "../atmos/pipes";
 
-const e = escapeHtml;
-const VENT_SOUND_DELAY = 3000;
-const lastSound = new WeakMap<Living, number>();
+const VENT_SOUND_DELAY = 30;
+const VENTCRAWL_MACHINERY = ["/obj/machinery/atmospherics/components/unary/vent_pump", "/obj/machinery/atmospherics/components/unary/vent_scrubber"];
+const isVent = (a: Atom) => VENTCRAWL_MACHINERY.some((p) => a.isType(p));
 
-const isVent = (a: Atom) => a.isType("/obj/machinery/atmospherics/components/unary/vent_pump") || a.isType("/obj/machinery/atmospherics/components/unary/vent_scrubber");
-const canCrawlThrough = (a: Atom) => (a as Atom & { canCrawlThrough?(): boolean }).canCrawlThrough?.() ?? true;
-
-/** In the pipes: the pipe vision (a t-ray view of what's under the floor around you) */
-function setCrawling(m: Living, crawling: boolean) {
-  (m as Living & { ventcrawling?: boolean }).ventcrawling = crawling;
-  m.trayUntil = crawling ? Number.MAX_SAFE_INTEGER : 0;
-  m.trayRange = crawling ? 7 : 3;
-}
+type Crawler = Living & { ventcrawlLayer?: number; lastPlayedVent?: number; ventcrawling?: boolean };
 
 /** handle_ventcrawl() */
-export async function handleVentcrawl(m: Living, vent: Machinery) {
-  if (!m.ventcrawler || !m.adjacent(vent)) return;
-  if (m.stat !== Stat.Conscious) return m.toChat("<span class='warning'>You must be conscious to do this!</span>");
+export async function handleVentcrawl(L: Crawler, A: Atom | null) {
+  if (!L.ventcrawler || (A && !L.adjacent(A))) return;
+  if (L.stat !== Stat.Conscious) return L.toChat("<span class='warning'>You must be conscious to do this!</span>");
   const now = Date.now();
-  if (m.stunnedUntil > now || m.paralyzedUntil > now) return m.toChat("<span class='warning'>You can't vent crawl while you're stunned!</span>");
-  if (m.restrained()) return m.toChat("<span class='warning'>You can't vent crawl while you're restrained!</span>");
-  if (m.buckledMobs.length) return m.toChat("<span class='warning'>You can't vent crawl with other creatures on you!</span>");
-  if (m.buckledTo) return m.toChat("<span class='warning'>You can't vent crawl while buckled!</span>");
-  if (!canCrawlThrough(vent)) return m.toChat("<span class='warning'>This ventilation duct is not connected to anything!</span>");
-  // Somewhere to go: a pipe plugged into it
-  const dirs = [1, 2, 4, 8].filter((d) => findConnecting(vent, d));
-  if (!dirs.length) return m.toChat("<span class='warning'>This ventilation duct is not connected to anything!</span>");
-  m.visibleMessage(`<span class='notice'>${e(m.name)} begins climbing into the ventilation system...</span>`, "<span class='notice'>You begin climbing into the ventilation system...</span>");
-  if (!(await m.doAfter(25, vent))) return;
-  if (!m.client) return;
-  // Carbons that can only crawl naked (monkeys): nothing worn, nothing held
-  if (m.ventcrawler < 2 && (m.held.some(Boolean) || (m instanceof Human && Object.values(m.slots).some(Boolean)))) {
-    return m.toChat("<span class='warning'>You can't crawl around in the ventilation ducts with items!</span>");
+  if (L.stunnedUntil > now || L.paralyzedUntil > now) return L.toChat("<span class='warning'>You can't vent crawl while you're stunned!</span>");
+  if (L.restrained()) return L.toChat("<span class='warning'>You can't vent crawl while you're restrained!</span>");
+  if (L.buckledMobs.length) return L.toChat("<span class='warning'>You can't vent crawl with other creatures on you!</span>");
+  // slime/handle_ventcrawl(): a feeding slime is buckled to its meal
+  if (L.buckledTo) return L.toChat(L.isType("/mob/living/simple_animal/slime") ? "<i>I can't vent crawl while feeding...</i>" : "<span class='warning'>You can't vent crawl while buckled!</span>");
+  let ventFound: Component | null = null;
+  if (A instanceof Component && A.canCrawlThrough()) ventFound = A;
+  if (!ventFound) {
+    for (const T of world.turfsInRange(L, 1)) {
+      for (const machine of T.contents) {
+        if (!(machine instanceof AtmosMachinery) || !isVent(machine)) continue;
+        if ((machine as Component).canCrawlThrough()) {
+          ventFound = machine as Component;
+          break;
+        }
+      }
+      if (ventFound) break;
+    }
   }
-  m.visibleMessage(`<span class='notice'>${e(m.name)} scrambles into the ventilation ducts!</span>`, "<span class='notice'>You climb into the ventilation ducts.</span>");
-  m.forceMove(vent);
-  setCrawling(m, true);
+  const parent = ventFound?.parents[0];
+  if (!ventFound || !parent || !(parent.members.size || parent.otherAtmosmch.size)) return L.toChat("<span class='warning'>This ventilation duct is not connected to anything!</span>");
+  L.visibleMessage(`<span class='notice'>${e(L.name)} begins climbing into the ventilation system...</span>`, "<span class='notice'>You begin climbing into the ventilation system...</span>");
+  if (!(await L.doAfter(25, ventFound))) return;
+  if (!L.client) return;
+  // Carbons that can only crawl naked: nothing worn, nothing held
+  if (L.isType("/mob/living/carbon") && L.ventcrawler < 2) {
+    const worn = L instanceof Human && Object.values(L.slots).some(Boolean);
+    if (worn || L.held.some(Boolean)) return L.toChat("<span class='warning'>You can't crawl around in the ventilation ducts with items!</span>");
+  }
+  L.visibleMessage(`<span class='notice'>${e(L.name)} scrambles into the ventilation ducts!</span>`, "<span class='notice'>You climb into the ventilation ducts.</span>");
+  L.forceMove(ventFound);
 }
 
-/** atmospherics/relaymove(): along the pipes, out at the next vent */
-function relaymove(this: Machinery, m: Mob, dir: number): number | undefined {
-  if (!(m instanceof Living) || ![1, 2, 4, 8].includes(dir)) return undefined;
-  const next = findConnecting(this, dir);
-  if (next) {
-    if (!canCrawlThrough(next)) return undefined;
-    if (isVent(next)) {
-      m.forceMove(next.getTurf());
-      setCrawling(m, false);
-      m.visibleMessage("<span class='notice'>You hear something squeezing through the ducts...</span>", "<span class='notice'>You climb out the ventilation system.</span>");
+/** add_ventcrawl(): show the pipes of every network the machine we're in belongs to */
+function addVentcrawl(L: Crawler, start: Atom | null) {
+  if (!(start instanceof AtmosMachinery) || !start.canSeePipes()) return;
+  const totalMembers: Atom[] = [];
+  for (const P of start.returnPipenets()) totalMembers.push(...P.members, ...P.otherAtmosmch);
+  if (!totalMembers.length) return;
+  if (L.client) {
+    const range = L.client.viewRange ?? 7;
+    const T = start.getTurf();
+    for (const A of totalMembers) {
+      const at = A.getTurf();
+      if (T && at && at.z === T.z && Math.abs(at.x - T.x) <= range && Math.abs(at.y - T.y) <= range) L.pipesShown.add(A);
+    }
+  }
+  L.ventcrawling = true;
+}
+/** remove_ventcrawl() */
+function removeVentcrawl(L: Crawler) {
+  L.pipesShown.clear();
+  L.ventcrawling = false;
+}
+/** update_pipe_vision() */
+export function updatePipeVision(L: Crawler, newLoc: Atom | null = null) {
+  removeVentcrawl(L);
+  addVentcrawl(L, newLoc ?? L.loc);
+}
+
+/** atmospherics/relaymove(): along the pipes on our layer, out at the next vent */
+function relaymove(this: AtmosMachinery, user: Mob, direction: number): number | undefined {
+  if (!(user instanceof Living)) return undefined;
+  const L = user as Crawler;
+  // The layer adaptor turns sideways pushes into a layer change
+  if (this instanceof LayerManifold && this.relaymoveLayer(L, direction)) return undefined;
+  direction &= this.initializeDirections;
+  if (![1, 2, 4, 8].includes(direction)) return undefined;
+  if (this.buckledMobs.includes(user)) return undefined;
+  const targetMove = this.findConnecting(direction, L.ventcrawlLayer ?? PIPING_LAYER_DEFAULT);
+  if (targetMove) {
+    if (!targetMove.canCrawlThrough()) return undefined;
+    if (isVent(targetMove)) {
+      L.forceMove(targetMove.getTurf());
+      L.visibleMessage("<span class='notice'>You hear something squeezing through the ducts...</span>", "<span class='notice'>You climb out the ventilation system.");
       return undefined;
     }
-    m.forceMove(next);
-    if (Date.now() - (lastSound.get(m) ?? 0) > VENT_SOUND_DELAY) {
-      lastSound.set(m, Date.now());
+    const mine = new Set(this.returnPipenets());
+    const theirs = new Set(targetMove.returnPipenets());
+    const differs = [...mine].some((p) => !theirs.has(p)) || [...theirs].some((p) => !mine.has(p));
+    if (differs) updatePipeVision(L, targetMove);
+    L.forceMove(targetMove);
+    if (world.time - (L.lastPlayedVent ?? -Infinity) > VENT_SOUND_DELAY) {
+      L.lastPlayedVent = world.time;
       this.playSound("sound/machines/ventcrawl.ogg", 50, true, -3);
     }
-    return Math.max(100, (m.movementDelay?.() ?? 1) * 100);
+    return Math.max(100, (L.movementDelay?.() ?? 1) * 100);
   }
-  // No pipe that way: out of the vent we're in, if it is one
-  if (isVent(this) && canCrawlThrough(this)) {
-    m.forceMove(this.getTurf());
-    setCrawling(m, false);
-    m.visibleMessage("<span class='notice'>You hear something squeezing through the ducts...</span>", "<span class='notice'>You climb out the ventilation system.</span>");
+  // A way the pipe could connect but doesn't, or we're in a vent: climb out
+  if (isVent(this) && this.canCrawlThrough()) {
+    L.forceMove(this.getTurf());
+    L.visibleMessage("<span class='notice'>You hear something squeezing through the ducts...</span>", "<span class='notice'>You climb out the ventilation system.");
   }
   return undefined;
 }
 
-// Every pipe and atmos machine can be crawled through
-const proto = Machinery.prototype as Machinery & { relaymove?: typeof relaymove };
-const original = proto.relaymove;
-proto.relaymove = function (this: Machinery, m: Mob, dir: number) {
-  if (this.type.startsWith("/obj/machinery/atmospherics/")) return relaymove.call(this, m, dir);
-  return original?.call(this, m, dir);
-};
+(AtmosMachinery.prototype as AtmosMachinery & { relaymove?: typeof relaymove }).relaymove = relaymove;
 
-world.events.on("ventAltClick", (user: Mob, vent: Machinery, out: { handled: boolean }) => {
+world.events.on("ventAltClick", (user: Mob, vent: Atom, out: { handled: boolean }) => {
   if (!(user instanceof Living)) return;
   out.handled = true;
   void handleVentcrawl(user, vent);
 });
-// Examining a vent tells a crawler how
+// examine(): crawlers are told how
 world.events.on("examineExtra", (target: Atom, user: Mob, lines: string[]) => {
   if (isVent(target) && user instanceof Living && user.ventcrawler) lines.push("<span class='notice'>Alt-click to crawl through it.</span>");
 });
-// Anything that takes a crawler out of the pipes some other way (being pulled out, gibbed) ends the pipe vision
+// reset_perspective(): moving into (or out of) the pipes updates what the crawler sees
 world.events.on("mobMoved", (m: Mob) => {
-  if (m instanceof Living && (m as Living & { ventcrawling?: boolean }).ventcrawling && m.loc?.isTurf()) setCrawling(m, false);
+  if (m instanceof Living && ((m as Crawler).ventcrawling || m.loc instanceof AtmosMachinery)) updatePipeVision(m as Crawler);
 });

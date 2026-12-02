@@ -173,7 +173,6 @@ function debugTab(c: WinCtx, d: any) {
     h("div", { class: "section" }, h("h3", null, "Debug"),
       h("div", { class: "row" },
         h("button", { onclick: () => c.act("makepowernets") }, "Make Powernets"),
-        h("button", { onclick: () => c.act("makepipenets") }, "Make Pipenets"),
         h("button", { onclick: () => c.act("airstatus") }, "Air Status (here)"),
         h("button", { onclick: () => c.act("atomcounts") }, "Atom Counts"),
         h("button", { onclick: () => c.act("reloadconfig") }, "Reload Configuration"),

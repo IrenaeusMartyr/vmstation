@@ -33,8 +33,10 @@ export function registerUI(id: string, fn: (p: Player, action: string, params: R
   globalHandlers.set(id, fn);
 }
 
+/** A host may have a second window of its own (its wiring panel), told apart by uiWindowKey */
 function windowId(host: Atom) {
-  return `atom-${host.id}`;
+  const key = (host as Atom & { uiWindowKey?: string }).uiWindowKey;
+  return key ? `atom-${host.id}-${key}` : `atom-${host.id}`;
 }
 
 /** A ghost (not an admin ghost) watching a window: it can see everything in view but touch nothing */

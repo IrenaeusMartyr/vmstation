@@ -53,6 +53,8 @@ export class Mob extends Movable {
   /** t-ray scanner: until this ms timestamp we see underfloor pipes + cables within trayRange tiles */
   trayUntil = 0;
   trayRange = 3;
+  /** pipes_shown: the pipe vision images of a ventcrawler (the pipes of the networks it is crawling through) */
+  pipesShown = new Set<Atom>();
   /** Two hands, left then right. Index 0 = left */
   held: (Item | null)[] = [null, null];
   activeHand = 1;

@@ -1,0 +1,43 @@
+// BYOND input(): ask a player to pick from a list, type some text, or enter a number, and wait for the answer.
+// Each mob has at most one question open at a time; asking again (or a new round) cancels the old one with null.
+import { world } from "../engine/world";
+import type { Mob } from "../engine/mob";
+import { registerUI } from "./ui";
+
+const pendingChoices = new Map<Mob, (v: string | null) => void>();
+
+/** Replaceable, so tests can answer for the player */
+export const prompts = {
+  /** input() as anything in list */
+  choose: (user: Mob, title: string, options: string[]): Promise<string | null> => {
+    const p = user.client;
+    if (!p) return Promise.resolve(null);
+    pendingChoices.get(user)?.(null);
+    return new Promise((resolve) => {
+      pendingChoices.set(user, resolve);
+      p.openWindow({ id: "picker:inputprompt", kind: "picker", title, width: 320, height: 300, data: { ui: "inputprompt", action: "pick", arg: "v", options: options.map((o) => ({ id: o, name: o })) } });
+    });
+  },
+  /** input() as text */
+  text: (user: Mob, title: string, prompt: string, max: number): Promise<string | null> => {
+    const p = user.client;
+    if (!p) return Promise.resolve(null);
+    pendingChoices.get(user)?.(null);
+    return new Promise((resolve) => {
+      pendingChoices.set(user, resolve);
+      p.openWindow({ id: "textinput:inputprompt", kind: "textinput", title, width: 360, height: 200, data: { ui: "inputprompt", action: "text", arg: "v", prompt, maxLength: max } });
+    });
+  },
+};
+
+registerUI("inputprompt", (p, _action, params) => {
+  if (!p.mob) return;
+  const r = pendingChoices.get(p.mob);
+  pendingChoices.delete(p.mob);
+  r?.(params.v === undefined || params.v === null ? null : String(params.v));
+});
+
+world.events.on("roundStart", () => {
+  for (const r of pendingChoices.values()) r(null);
+  pendingChoices.clear();
+});

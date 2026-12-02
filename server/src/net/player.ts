@@ -331,8 +331,9 @@ export class Player {
         // Some things are only there for certain people (an imaginary friend)
         const only = (a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo;
         if (only && !only.call(a, mob)) return;
-        const tr = a.invisibility > seeInvis && trayed(a);
-        if (a.invisibility > seeInvis && !tr) return;
+        const piped = mob.pipesShown.has(a);
+        const tr = a.invisibility > seeInvis && trayed(a) && !piped;
+        if (a.invisibility > seeInvis && !tr && !piped) return;
         seen.add(a.id);
         // med/sec hud icons, only sent when they change
         // (the diagnostic hud also tags mechs and electrified airlocks)

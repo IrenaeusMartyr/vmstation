@@ -774,10 +774,14 @@ class AirSubsystem extends Subsystem {
   private currentrunSet = new Set<Turf>();
   private processingTurfs = false;
 
+  /** setup_atmos_machinery() and setup_pipenets(), registered by the atmos machinery module */
+  machinerySetup: (() => void)[] = [];
+
   override init() {
     this.mapLoading = false;
     for (const lvl of world.levels) for (const t of lvl.turfs) if (t) initTurfAir(t);
     this.setupAllturfs();
+    for (const fn of this.machinerySetup) fn();
   }
 
   /** setup_allturfs(): calculate adjacency, then settle any roundstart differences before the round begins */

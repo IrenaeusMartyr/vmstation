@@ -43,9 +43,14 @@ import "./atmos/machines";
 import "./atmos/airalarm";
 import "./atmos/firealarm";
 import "./machinery/firelock_frame";
-import "./atmos/incinerator";
+import "./atmos/atmosmachinery";
 import "./atmos/pipes";
-import { buildPipenets } from "./atmos/pipenet";
+import "./atmos/binary_devices";
+import "./atmos/trinary_devices";
+import "./atmos/unary_devices";
+import "./atmos/meter";
+import "./atmos/miner";
+import "./machinery/airlock_control";
 import "./power/power";
 import "./power/turbine";
 import "./power/teg";
@@ -343,6 +348,9 @@ import "./machinery/medtech";
 import "./cargo/bounties";
 import "./items/hand_tele";
 import "./atmos/construction";
+import "./items/rpd";
+import "./machinery/pipe_dispenser";
+import "./objects/disposal_construct";
 import "./objects/wallframes";
 import "./objects/artstuff";
 import "./items/office";
@@ -481,8 +489,6 @@ export async function bootGame() {
       warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
     }
   }
-  // All the maps are in, now the pipes can find each other
-  buildPipenets();
   info(`game booted in ${Date.now() - t0}ms`);
   Master.initAll();
 }

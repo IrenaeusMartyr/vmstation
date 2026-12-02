@@ -4,7 +4,7 @@
 import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
-import { bindIconScene, loadIcon, metaNow, frameAt, frameIndex, colorToInt, type StateDef } from "./icons";
+import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, type StateDef } from "./icons";
 import { net } from "./net";
 import { Hud } from "./hud";
 import { computeCorners, cornerColour, type LightSource } from "./lighting";
@@ -764,7 +764,13 @@ export class MapScene extends Phaser.Scene {
         return;
       }
       if (t && f.state) {
-        t.flick = { state: f.state, until: performance.now() + (f.duration ?? 500) };
+        // No duration given: play the state's animation once through, like BYOND's flick()
+        let duration = f.duration;
+        if (duration === undefined) {
+          const def = metaNow(t.snap.icon)?.states[f.state];
+          duration = def ? animLength(def) : 500;
+        }
+        t.flick = { state: f.state, until: performance.now() + duration };
         this.rebuild(t);
       }
     }

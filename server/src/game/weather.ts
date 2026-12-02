@@ -56,6 +56,8 @@ export class Weather {
   stage = Stage.End;
   areas = new Set<Area>();
   duration = 0;
+  /** next_hit_time: when the telegraphed weather arrives (ms) */
+  nextHitTime = 0;
   constructor(public t: WeatherType, public levels: number[]) {}
   /** telegraph(): pick the areas, warn everyone on the level */
   telegraph() {
@@ -66,6 +68,7 @@ export class Weather {
       if (a.turfs.some((t) => this.levels.includes(t.z))) this.areas.add(a);
     }
     this.duration = rand(this.t.durationLower, this.t.durationUpper);
+    this.nextHitTime = Date.now() + this.t.telegraphDuration * SSweather.dsToMs;
     SSweather.active.add(this);
     this.tell(this.t.telegraphMessage, this.t.telegraphSound);
     this.t.onTelegraph?.(this);

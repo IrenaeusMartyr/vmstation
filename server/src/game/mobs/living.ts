@@ -228,7 +228,7 @@ export class Living extends Mob {
       return;
     }
     const now = Date.now();
-    if (this.unconsciousUntil > now || this.health <= HEALTH_THRESHOLD_FULLCRIT || this.hasTrait(Trait.DeathComa)) {
+    if (this.unconsciousUntil > now || this.sleepingUntil > now || this.health <= HEALTH_THRESHOLD_FULLCRIT || this.hasTrait(Trait.DeathComa)) {
       this.stat = Stat.Unconscious;
     } else if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoSoftCrit)) {
       this.stat = Stat.SoftCrit;
@@ -241,7 +241,7 @@ export class Living extends Mob {
   /** Works out if we're lying down etc and updates the sprite */
   updateMobility() {
     const now = Date.now();
-    const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now;
+    const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now;
     if (shouldLie !== this.lying) {
       this.lying = shouldLie;
       if (shouldLie && this.pulling) this.stopPulling();
@@ -266,7 +266,7 @@ export class Living extends Mob {
     const now = Date.now();
     if (this.stat !== Stat.Conscious) return true;
     if (this.stasisFrom) return true;
-    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return true;
+    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now) return true;
     if (!ignoreRestraints && this.restrained()) return true;
     return false;
   }
@@ -274,7 +274,7 @@ export class Living extends Mob {
   override canMove() {
     if (!super.canMove()) return false;
     const now = Date.now();
-    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return false;
+    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now) return false;
     if (this.stasisFrom) return false;
     // IsFrozen(): stuck in a freon ice cube
     if (this.hasTrait("frozen" as Trait)) return false;
@@ -345,6 +345,22 @@ export class Living extends Mob {
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
+  }
+  /** Sleeping(): asleep for at least this long (the sleeping status effect, status_effects.ts) */
+  sleepingUntil = 0;
+  sleeping(ds: number, ignoreCanstun = false) {
+    if (this.hasTrait(Trait.SleepImmune) && !ignoreCanstun) return;
+    const until = Date.now() + ds * 100;
+    if (this.sleepingUntil > Date.now()) this.sleepingUntil = Math.max(until, this.sleepingUntil);
+    else if (ds > 0) {
+      this.sleepingUntil = until;
+      world.events.emit("fellAsleep", this);
+    }
+    this.updateStat();
+    this.addTimer(() => this.updateStat(), ds + 1);
+  }
+  isSleeping() {
+    return this.sleepingUntil > Date.now();
   }
   unconscious(ds: number) {
     if (this.hasTrait(Trait.SleepImmune)) return;

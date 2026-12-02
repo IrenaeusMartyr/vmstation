@@ -84,6 +84,16 @@ export function findState(meta: DmiMeta, state: string): StateDef | undefined {
   return meta.states[state] ?? (state === "" ? undefined : undefined);
 }
 
+/** How long one pass of a state's animation takes, in ms (flick() plays exactly this long) */
+export function animLength(def: StateDef): number {
+  if (def.frames <= 1) return 100;
+  const delays = (def.delay ?? []).map((d) => Math.max(0.5, d) * 100);
+  while (delays.length < def.frames) delays.push(100);
+  let total = delays.slice(0, def.frames).reduce((a, d) => a + d, 0);
+  if (def.rewind) for (let i = def.frames - 2; i > 0; i--) total += delays[i];
+  return total;
+}
+
 /** frame number at a point in time (ms since the animation started) */
 export function frameAt(def: StateDef, elapsedMs: number, oneShot: boolean): number {
   if (def.frames <= 1) return 0;

@@ -8,7 +8,7 @@ test("status displays, meters, iv drips", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { StatusDisplay } = await import("../src/game/machinery/status_display");
-  const { Meter } = await import("../src/game/atmos/pipes");
+  const { Meter } = await import("../src/game/atmos/meter");
   const { IVDrip, BloodPack } = await import("../src/game/medical/ivdrip");
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   await bootGame();
@@ -27,7 +27,7 @@ test("status displays, meters, iv drips", async () => {
   console.log("meters", meters.length, "attached", working.length);
   assert.ok(working.length > 0 && working.length >= meters.length * 0.8, "meters attached to pipes");
   working[0].stat = 0;
-  working[0].process();
+  working[0].processAtmos();
   assert.notEqual(working[0].iconState, "meterX");
   // Blood
   let floor = null as any;

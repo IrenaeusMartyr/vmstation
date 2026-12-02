@@ -167,6 +167,25 @@ world.events.on("modifyHeard", (m: Mob, speaker: Mob, out: { text: string }) => 
   m.addTimer(() => m.stun(60), 15);
 });
 
+// ---- sleeping (debuffs.dm): stamina comes back, the drink wears off, and you dream and snore ----
+defineStatus({
+  id: "sleeping",
+  duration: -1,
+  tickInterval: 10,
+  alert: "asleep",
+  tick: (s) => {
+    const L = s.owner;
+    if (!L.isSleeping()) return void removeStatus(L, "sleeping");
+    if (L.staminaLoss) L.adjustStaminaLoss(-0.5);
+    if (L instanceof Human && L.drunkenness) L.drunkenness *= 0.997;
+    if (Math.random() < 0.2) {
+      if (L.isType("/mob/living/carbon")) world.events.emit("handleDreams", L);
+      if (Math.random() < 0.1 && L.health > L.critThreshold) L.emote("snore");
+    }
+  },
+});
+world.events.on("fellAsleep", (L: Living) => void applyStatus(L, "sleeping"));
+
 // ---- freon (gas.dm): frozen solid in an ice cube until warmed up or broken out of ----
 /** Held while frozen: living canMove() checks it */
 const FROZEN_TRAIT = "frozen" as Trait;

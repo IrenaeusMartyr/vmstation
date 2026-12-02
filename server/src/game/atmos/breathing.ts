@@ -44,7 +44,8 @@ export function pressureProtected(h: Human): boolean {
   return !!(suit?.clothingFlags & STOPSPRESSUREDAMAGE) && !!(head?.clothingFlags & STOPSPRESSUREDAMAGE);
 }
 
-function coldProtection(h: Human, temp: number): number {
+/** get_cold_protection() */
+export function getColdProtection(h: Human, temp: number): number {
   let p = 0;
   for (const i of [h.slots.wear_suit, h.slots.head, h.slots.w_uniform, h.slots.gloves, h.slots.shoes] as any[]) {
     if (i?.minColdProtectionTemperature && i.minColdProtectionTemperature <= temp) p += i.wear_suit === i ? 0.5 : 0.2;
@@ -187,7 +188,7 @@ function handleEnvironment(m: Living, seconds: number) {
     const diff = BODYTEMP_NORMAL - m.bodytemperature;
     m.bodytemperature += diff > 0 ? Math.max(diff / 11, Math.min(diff, 12)) : Math.min(diff / 11, Math.max(diff, -12));
   }
-  const thermo = h ? (envTemp < m.bodytemperature ? coldProtection(h, envTemp) : heatProtection(h, envTemp)) : 0;
+  const thermo = h ? (envTemp < m.bodytemperature ? getColdProtection(h, envTemp) : heatProtection(h, envTemp)) : 0;
   if (envTemp < m.bodytemperature) {
     const change = Math.max((envTemp - m.bodytemperature) / 6, -100) * (1 - thermo);
     m.bodytemperature += change * (pressure > 0 || inSpace ? 1 : 0.5);

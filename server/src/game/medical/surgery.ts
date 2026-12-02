@@ -9,6 +9,7 @@
 // (disarm means "fail on purpose") performs the next step; the operating table, the operating computer's
 // advanced procedures and the surgeon all come into it. Drapes again cancel before the first cut, or with a
 // cautery (screwdriver for robotic parts) in the other hand after it.
+import { prompts } from "../input";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -1470,36 +1471,10 @@ export interface SurgicalProcessor extends Item {
 }
 
 // ---- prompts (the original's input() calls) ----
-const pendingChoices = new Map<Mob, (v: string | null) => void>();
-/** input() as anything in list */
-export const prompts = {
-  choose: (user: Mob, title: string, options: string[]): Promise<string | null> => {
-    const p = user.client;
-    if (!p) return Promise.resolve(null);
-    pendingChoices.get(user)?.(null);
-    return new Promise((resolve) => {
-      pendingChoices.set(user, resolve);
-      p.openWindow({ id: "picker:surgeryprompt", kind: "picker", title, width: 320, height: 300, data: { ui: "surgeryprompt", action: "pick", arg: "v", options: options.map((o) => ({ id: o, name: o })) } });
-    });
-  },
-  text: (user: Mob, title: string, prompt: string, max: number): Promise<string | null> => {
-    const p = user.client;
-    if (!p) return Promise.resolve(null);
-    pendingChoices.get(user)?.(null);
-    return new Promise((resolve) => {
-      pendingChoices.set(user, resolve);
-      p.openWindow({ id: "textinput:surgeryprompt", kind: "textinput", title, width: 360, height: 200, data: { ui: "surgeryprompt", action: "text", arg: "v", prompt, maxLength: max } });
-    });
-  },
-};
+/** input(): shared with the rest of the game (game/input.ts); exported here too so tests can answer for the surgeon */
+export { prompts };
 const choose = (user: Mob, title: string, options: string[]) => prompts.choose(user, title, options);
 const askText = (user: Mob, title: string, prompt: string, max: number) => prompts.text(user, title, prompt, max);
-registerUI("surgeryprompt", (p, _action, params) => {
-  if (!p.mob) return;
-  const r = pendingChoices.get(p.mob);
-  pendingChoices.delete(p.mob);
-  r?.(params.v === undefined || params.v === null ? null : String(params.v));
-});
 
 // ---- helpers.dm: starting and cancelling ----
 /** Surgeries whose patients can be operated on: carbons, and the target types listed on the procedures */
@@ -1678,9 +1653,5 @@ function designSurgery(id: string): string | null {
   return designMap.get(id) ?? null;
 }
 
-world.events.on("roundStart", () => {
-  for (const r of pendingChoices.values()) r(null);
-  pendingChoices.clear();
-});
 
 export type { PartInfo };

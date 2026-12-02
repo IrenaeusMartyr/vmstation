@@ -1,7 +1,9 @@
-// The air alarm, ported from modules/atmospherics/machinery/airalarm.dm: it watches its area's air against its
-// thresholds (TLVs), raises the area's atmos alert, and runs every vent and scrubber in the area (all air alarms in
-// an area are connected via magic) through its modes: filtering, contaminated, draught, refill, cycle, siphon,
-// panic siphon, off, and flood when emagged. Swipe an ID (or alt-click) to unlock the controls
+// The air alarm, ported from modules/atmospherics/machinery/airalarm.dm and datums/wires/airalarm.dm. It watches
+// its tile's air against its thresholds (TLVs), raises the area's atmos alert and broadcasts it to the alert
+// consoles, and commands every vent and scrubber that reports to the area, over the atmos control frequency,
+// through its modes: filtering, contaminated, draught, refill, cycle, siphon, panic siphon, off, and flood when
+// emagged. Swipe an ID (or alt-click) to unlock the controls; its wiring can short it out, cut the AI off, force a
+// panic siphon or trip the alarm.
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -11,10 +13,16 @@ import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
-import { airOf } from "./air";
+import { returnAir } from "./air";
 import { GASES, ONE_ATMOSPHERE, T0C, R_IDEAL_GAS_EQUATION } from "./gas";
-import { VentPump, Scrubber, FREQ_ATMOS_CONTROL } from "./machines";
+import { SSradio, Signal, RadioFrequency, FREQ_ATMOS_CONTROL, FREQ_ATMOS_ALARMS, RADIO_TO_AIRALARM, RADIO_FROM_AIRALARM } from "../radio_frequency";
+import { Wires, isWireTool, WIRE_POWER, WIRE_IDSCAN, WIRE_AI, WIRE_PANIC, WIRE_ALARM } from "../wires";
+import { EMAGGED } from "../../engine/obj";
+import { NODECONSTRUCT_1 } from "../machinery/construction";
+import { doSparks } from "../effects/effects";
+import { electrocute } from "../power/power";
 import { log, LogCategory } from "../../log";
+import { prob } from "../util";
 
 const e = escapeHtml;
 
@@ -80,22 +88,82 @@ const MODES: [number, string, number][] = [
 const MODE_NAMES: Record<number, string> = { 1: "Filtering", 8: "Contaminated", 2: "Draught", 9: "Refill", 3: "Panic Siphon", 4: "Cycle", 7: "Siphon", 5: "Off", 6: "Flood" };
 const CONTAMINANTS = ["co2", "miasma", "plasma", "water_vapor", "nob", "n2o", "no2", "tritium", "bz", "stim", "pluox"];
 
-/** The area's vents and scrubbers on the atmos control frequency */
-function ventsOf(area: Area) {
-  return area.turfs.flatMap((t) => t.contents.filter((c): c is VentPump => c instanceof VentPump && c.frequency === FREQ_ATMOS_CONTROL));
-}
-function scrubbersOf(area: Area) {
-  return area.turfs.flatMap((t) => t.contents.filter((c): c is Scrubber => c instanceof Scrubber && c.frequency === FREQ_ATMOS_CONTROL));
-}
+type AlarmArea = Area & { atmosalert(level: number, source: unknown): boolean };
 
-/** area/atmosalert(): returns whether the area's alert changed */
-function atmosAlert(area: Area, level: number) {
-  const a = area as Area & { atmosAlarmLevel?: number };
-  if ((a.atmosAlarmLevel ?? 0) === level) return false;
-  a.atmosAlarmLevel = level;
-  // The station alert consoles, the AI and the alarm monitor program show the severe ones
-  area.atmosAlarm = level >= 2;
-  return true;
+/** /datum/wires/airalarm */
+class AirAlarmWires extends Wires {
+  override holderType = "/obj/machinery/airalarm";
+  override properName = "Air Alarm";
+  constructor(public A: AirAlarm) {
+    super(A, [WIRE_POWER, WIRE_IDSCAN, WIRE_AI, WIRE_PANIC, WIRE_ALARM]);
+    this.addDuds(3);
+    this.setup();
+  }
+  override interactable() {
+    return this.A.panelOpen && this.A.buildstage === 2;
+  }
+  override getStatus() {
+    return [`The interface light is ${this.A.locked ? "red" : "green"}.`, `The short indicator is ${this.A.shorted ? "lit" : "off"}.`, `The AI connection light is ${!this.A.aidisabled ? "on" : "off"}.`];
+  }
+  override onPulse(wire: string, user: Mob | null) {
+    const A = this.A;
+    switch (wire) {
+      case WIRE_POWER:
+        if (!A.shorted) {
+          A.shorted = true;
+          A.updateIcon();
+        }
+        A.addTimer(() => A.reset(wire), 1200);
+        break;
+      case WIRE_IDSCAN:
+        A.locked = !A.locked;
+        break;
+      case WIRE_AI:
+        A.aidisabled = true;
+        A.addTimer(() => A.reset(wire), 100);
+        break;
+      case WIRE_PANIC:
+        if (!A.shorted) {
+          A.mode = A.mode === AALARM_MODE_SCRUBBING ? AALARM_MODE_PANIC : AALARM_MODE_SCRUBBING;
+          A.applyMode(user);
+        }
+        break;
+      case WIRE_ALARM: {
+        const AA = A.getTurf()?.area as AlarmArea | undefined;
+        if (AA?.atmosalert(0, A)) A.postAlert(0);
+        A.updateIcon();
+        break;
+      }
+    }
+  }
+  override onCut(wire: string, mend: boolean, user: Mob | null) {
+    const A = this.A;
+    switch (wire) {
+      case WIRE_POWER:
+        if (user) A.shock(user, 50);
+        A.shorted = !mend;
+        A.updateIcon();
+        break;
+      case WIRE_IDSCAN:
+        if (!mend) A.locked = true;
+        break;
+      case WIRE_AI:
+        A.aidisabled = mend;
+        break;
+      case WIRE_PANIC:
+        if (!mend && !A.shorted) {
+          A.mode = AALARM_MODE_PANIC;
+          A.applyMode(user);
+        }
+        break;
+      case WIRE_ALARM: {
+        const AA = A.getTurf()?.area as AlarmArea | undefined;
+        if (AA?.atmosalert(2, A)) A.postAlert(2);
+        A.updateIcon();
+        break;
+      }
+    }
+  }
 }
 
 export class AirAlarm extends Machinery implements UIHost {
@@ -107,8 +175,10 @@ export class AirAlarm extends Machinery implements UIHost {
   shorted = false;
   /** 2 complete, 1 no wires, 0 no circuit */
   buildstage = 2;
-  /** obj_flags EMAGGED for the alarm: its safeties are off (the flood mode) */
-  safetiesOff = false;
+  frequency = FREQ_ATMOS_CONTROL;
+  alarmFrequency = FREQ_ATMOS_ALARMS;
+  radioConnection: RadioFrequency | null = null;
+  wires: AirAlarmWires | null = null;
   tlv: Record<string, TLV> = standardTLVs();
   uiKind = "tgui_page";
   uiSize: [number, number] = [440, 650];
@@ -120,9 +190,57 @@ export class AirAlarm extends Machinery implements UIHost {
     if (this.isType("/obj/machinery/airalarm/server")) this.tlv = serverTLVs();
     else if (this.isType("/obj/machinery/airalarm/kitchen_cold_room")) this.tlv = coldRoomTLVs();
     if (this.isType("/obj/machinery/airalarm/unlocked") || this.isType("/obj/machinery/airalarm/engine") || this.isType("/obj/machinery/airalarm/mixingchamber") || this.isType("/obj/machinery/airalarm/all_access")) this.locked = false;
+    this.wires = new AirAlarmWires(this);
     const area = this.getTurf()?.area;
     if (area && this.name === "air alarm") this.name = `${area.name} Air Alarm`;
     this.updateIcon();
+    this.setFrequency(this.frequency);
+  }
+  override destroy() {
+    SSradio.removeObject(this, this.frequency);
+    this.wires?.destroy();
+    this.wires = null;
+    super.destroy();
+  }
+  get safetiesOff() {
+    return !!(this.objFlags & EMAGGED);
+  }
+  setFrequency(newFrequency: number) {
+    SSradio.removeObject(this, this.frequency);
+    this.frequency = newFrequency;
+    this.radioConnection = SSradio.addObject(this, this.frequency, RADIO_TO_AIRALARM);
+  }
+  /** send_signal(): a command to one vent or scrubber by id tag */
+  sendSignal(target: string, command: Record<string, unknown>, user: unknown) {
+    if (!this.radioConnection) return false;
+    const signal = new Signal({ ...command, tag: target, sigtype: "command", user });
+    this.radioConnection.postSignal(this, signal, RADIO_FROM_AIRALARM);
+    return true;
+  }
+  /** post_alert(): tell the alert consoles on the z-level */
+  postAlert(alertLevel: number) {
+    const frequency = SSradio.returnFrequency(this.alarmFrequency);
+    const data: Record<string, unknown> = { zone: this.getTurf()?.area.name ?? "", type: "Atmospheric" };
+    if (alertLevel === 2) data.alert = "severe";
+    else if (alertLevel === 1) data.alert = "minor";
+    else if (alertLevel === 0) data.alert = "clear";
+    frequency.postSignal(this, new Signal(data), null, -1);
+  }
+  /** reset(): a pulsed wire's effect wears off */
+  reset(wire: string) {
+    if (wire === WIRE_POWER && !this.wires?.isCut(WIRE_POWER)) {
+      this.shorted = false;
+      this.updateIcon();
+    } else if (wire === WIRE_AI && !this.wires?.isCut(WIRE_AI)) this.aidisabled = false;
+  }
+  /** shock(): touching the live wiring */
+  shock(user: Mob, prb: number) {
+    if (this.stat & NOPOWER) return false;
+    if (!prob(prb)) return false;
+    doSparks(5, this);
+    const apc = this.getTurf()?.area.apc as (Machinery & { terminal?: { powernet?: unknown } }) | null | undefined;
+    const net = apc?.terminal?.powernet as Parameters<typeof electrocute>[1] | undefined;
+    return net ? electrocute(user, net, this) : false;
   }
 
   override updateIconState() {
@@ -134,7 +252,7 @@ export class AirAlarm extends Machinery implements UIHost {
       this.iconState = "alarmp";
       return;
     }
-    const areaLevel = (this.getTurf()?.area as (Area & { atmosAlarmLevel?: number }) | undefined)?.atmosAlarmLevel ?? 0;
+    const areaLevel = this.getTurf()?.area.atmosalm ?? 0;
     // Yes, alarm2 is the yellow one
     this.iconState = ["alarm0", "alarm2", "alarm1"][Math.max(this.dangerLevel, areaLevel)];
   }
@@ -147,15 +265,17 @@ export class AirAlarm extends Machinery implements UIHost {
   override process() {
     super.process(2);
     if (this.stat & (NOPOWER | BROKEN) || this.shorted || this.buildstage !== 2) return undefined;
-    const air = airOf(this.getTurf());
-    if (!air) return undefined;
+    const location = this.getTurf();
+    if (!location) return undefined;
+    const air = returnAir(location);
     const partial = (R_IDEAL_GAS_EQUATION * air.temperature) / air.volume;
     const pressure = air.pressure();
     let level = Math.max(this.tlv.pressure.dangerLevel(pressure), this.tlv.temperature.dangerLevel(air.temperature));
     for (const [gas, moles] of Object.entries(air.gases)) {
       const t = this.tlv[gas];
-      if (t && moles > 0) level = Math.max(level, t.dangerLevel(moles * partial));
+      if (t) level = Math.max(level, t.dangerLevel(moles * partial));
     }
+    air.garbageCollect();
     if (level !== this.dangerLevel) {
       this.dangerLevel = level;
       this.applyDangerLevel();
@@ -173,16 +293,16 @@ export class AirAlarm extends Machinery implements UIHost {
     if (!area) return;
     let worst = 0;
     for (const t of area.turfs) for (const c of t.contents) if (c instanceof AirAlarm && !(c.stat & (NOPOWER | BROKEN)) && !c.shorted) worst = Math.max(worst, c.dangerLevel);
-    atmosAlert(area, worst);
-    for (const t of area.turfs) for (const c of t.contents) if (c instanceof AirAlarm) c.updateIcon();
+    if ((area as AlarmArea).atmosalert(worst, this)) this.postAlert(worst);
+    this.updateIcon();
   }
 
   /** apply_mode(): set every vent and scrubber in the area */
   applyMode(user: Mob | null) {
     const area = this.getTurf()?.area;
     if (!area) return;
-    const scrub = (d: Record<string, unknown>) => scrubbersOf(area).forEach((s) => s.command(d));
-    const vent = (d: Record<string, unknown>) => ventsOf(area).forEach((v) => v.command(d));
+    const scrub = (d: Record<string, unknown>) => [...area.airScrubNames.keys()].forEach((id) => this.sendSignal(id, d, user));
+    const vent = (d: Record<string, unknown>) => [...area.airVentNames.keys()].forEach((id) => this.sendSignal(id, d, user));
     switch (this.mode) {
       case AALARM_MODE_SCRUBBING:
         scrub({ power: 1, set_filters: ["co2"], scrubbing: 1, widenet: 0 });
@@ -218,7 +338,6 @@ export class AirAlarm extends Machinery implements UIHost {
         vent({ power: 1, checks: 2, set_internal_pressure: 0 });
         break;
     }
-    log(LogCategory.Game, `${this.name} was turned to ${MODE_NAMES[this.mode]} mode by ${user?.ckey ?? "itself"}`);
   }
 
   // ---- the interface ----
@@ -230,8 +349,9 @@ export class AirAlarm extends Machinery implements UIHost {
     return { html: this.page(user) };
   }
   page(user: Mob): string {
-    const area = this.getTurf()?.area as (Area & { atmosAlarmLevel?: number; fireAlarm?: boolean }) | undefined;
-    const air = airOf(this.getTurf());
+    const area = this.getTurf()?.area;
+    const T = this.getTurf();
+    const air = T ? returnAir(T) : null;
     const link = (act: string, label: string, p: Record<string, unknown> = {}, extra = "", on = false) => `<a data-act='${act}' data-p='${e(JSON.stringify(p))}'${extra}${on ? " class='selected'" : ""}>${label}</a>`;
     const color = (lvl: number) => ["good", "average", "bad"][lvl];
     let html = `<div class='statusDisplay'>`;
@@ -242,12 +362,12 @@ export class AirAlarm extends Machinery implements UIHost {
       html += row("Pressure", `${air.pressure().toFixed(2)} kPa`, this.tlv.pressure.dangerLevel(air.pressure()));
       html += row("Temperature", `${air.temperature.toFixed(2)} K (${(air.temperature - T0C).toFixed(1)}C)`, this.tlv.temperature.dangerLevel(air.temperature));
       for (const [gas, moles] of Object.entries(air.gases)) {
-        if (moles <= 0 || !this.tlv[gas]) continue;
+        if (!this.tlv[gas]) continue;
         html += row(GASES[gas]?.name ?? gas, `${((moles / total) * 100).toFixed(2)} %`, this.tlv[gas].dangerLevel(moles * partial));
       }
       const local = ["Nominal", "Caution", "DANGER"][this.dangerLevel];
       html += `<div class='line'><span class='statusLabel'>Local Status:</span> <span class='${color(this.dangerLevel)}'>${local}</span></div>`;
-      html += `<div class='line'><span class='statusLabel'>Area Status:</span> ${(area?.atmosAlarmLevel ?? 0) ? "Atmosphere Alarm" : area?.fireAlarm ? "Fire Alarm" : "Nominal"}</div>`;
+      html += `<div class='line'><span class='statusLabel'>Area Status:</span> ${(area?.atmosalm ?? 0) ? "Atmosphere Alarm" : area?.fireAlarm ? "Fire Alarm" : "Nominal"}</div>`;
     } else html += "<span class='bad'>Cannot obtain air sample for analysis.</span>";
     html += "</div>";
     if (this.safetiesOff) html += "<div class='bad'>Safety measures offline. Device may exhibit abnormal behavior.</div>";
@@ -257,23 +377,29 @@ export class AirAlarm extends Machinery implements UIHost {
     html += `<div class='line'>${["home", "vents", "scrubbers", "modes", "thresholds"].map((s) => link("screen", s === "home" ? "Main" : s[0].toUpperCase() + s.slice(1), { screen: s }, "", s === screen)).join(" ")}</div>`;
     const a = area as Area;
     if (screen === "home") {
-      html += `<div class='block'>${(area?.atmosAlarmLevel ?? 0) ? link("reset", "Reset Area Alarm") : link("alarm", "Activate Area Alarm")}</div>`;
+      html += `<div class='block'>${(area?.atmosalm ?? 0) ? link("reset", "Reset Area Alarm") : link("alarm", "Activate Area Alarm")}</div>`;
       html += `<div class='block'>${link("mode", "Panic Siphon", { mode: this.mode === AALARM_MODE_PANIC ? AALARM_MODE_SCRUBBING : AALARM_MODE_PANIC }, "", this.mode === AALARM_MODE_PANIC)} ${link("mode", "Filtering", { mode: AALARM_MODE_SCRUBBING }, "", this.mode === AALARM_MODE_SCRUBBING)}</div>`;
     } else if (screen === "vents") {
-      for (const v of ventsOf(a)) {
-        const p = { id_tag: v.idTag };
-        html += `<div class='block'><h3>${e(v.name)}</h3>`;
-        html += `<div class='line'>${link("power", v.on ? "On" : "Off", { ...p, val: v.on ? 0 : 1 }, "", v.on)} ${link("direction", v.pumpDirection ? "Pressurizing" : "Siphoning", { ...p, val: v.pumpDirection ? 0 : 1 })}</div>`;
-        html += `<div class='line'>Pressure checks: ${link("excheck", "External", { ...p, val: v.pressureChecks }, "", !!(v.pressureChecks & 1))} ${link("incheck", "Internal", { ...p, val: v.pressureChecks }, "", !!(v.pressureChecks & 2))}</div>`;
-        html += `<div class='line'>External target: ${link("set_external_pressure", `${v.externalPressureBound.toFixed(2)} kPa`, p, " data-prompt='New target pressure:'")} ${link("reset_external_pressure", "Reset", p)}</div>`;
-        html += `<div class='line'>Internal target: ${link("set_internal_pressure", `${v.internalPressureBound.toFixed(2)} kPa`, p, " data-prompt='New target pressure:'")} ${link("reset_internal_pressure", "Reset", p)}</div></div>`;
+      for (const [idTag, longName] of a.airVentNames) {
+        const v = a.airVentInfo.get(idTag);
+        if (!v || v.frequency !== this.frequency) continue;
+        const p = { id_tag: idTag };
+        const checks = Number(v.checks);
+        html += `<div class='block'><h3>${e(longName)}</h3>`;
+        html += `<div class='line'>${link("power", v.power ? "On" : "Off", { ...p, val: v.power ? 0 : 1 }, "", !!v.power)} ${link("direction", v.direction === "release" ? "Pressurizing" : "Siphoning", { ...p, val: v.direction === "release" ? 0 : 1 })}</div>`;
+        html += `<div class='line'>Pressure checks: ${link("excheck", "External", { ...p, val: checks }, "", !!(checks & 1))} ${link("incheck", "Internal", { ...p, val: checks }, "", !!(checks & 2))}</div>`;
+        html += `<div class='line'>External target: ${link("set_external_pressure", `${Number(v.external).toFixed(2)} kPa`, p, " data-prompt='New target pressure:'")} ${link("reset_external_pressure", "Reset", p, "", false)}</div>`;
+        html += `<div class='line'>Internal target: ${link("set_internal_pressure", `${Number(v.internal).toFixed(2)} kPa`, p, " data-prompt='New target pressure:'")} ${link("reset_internal_pressure", "Reset", p)}</div></div>`;
       }
     } else if (screen === "scrubbers") {
-      for (const s of scrubbersOf(a)) {
-        const p = { id_tag: s.idTag };
-        html += `<div class='block'><h3>${e(s.name)}</h3>`;
-        html += `<div class='line'>${link("power", s.on ? "On" : "Off", { ...p, val: s.on ? 0 : 1 }, "", s.on)} ${link("scrubbing", s.scrubbing ? "Scrubbing" : "Siphoning", { ...p, val: s.scrubbing ? 0 : 1 })} ${link("widenet", s.widenet ? "Expanded range" : "Normal range", { ...p, val: s.widenet ? 0 : 1 }, "", !!s.widenet)}</div>`;
-        if (s.scrubbing) html += `<div class='line'>Filters: ${Object.keys(GASES).map((g) => link("toggle_filter", GASES[g].name, { ...p, val: g }, "", s.filterTypes.includes(g))).join(" ")}</div>`;
+      for (const [idTag, longName] of a.airScrubNames) {
+        const sc = a.airScrubInfo.get(idTag);
+        if (!sc || sc.frequency !== this.frequency) continue;
+        const p = { id_tag: idTag };
+        html += `<div class='block'><h3>${e(longName)}</h3>`;
+        html += `<div class='line'>${link("power", sc.power ? "On" : "Off", { ...p, val: sc.power ? 0 : 1 }, "", !!sc.power)} ${link("scrubbing", sc.scrubbing ? "Scrubbing" : "Siphoning", { ...p, val: sc.scrubbing ? 0 : 1 })} ${link("widenet", sc.widenet ? "Expanded range" : "Normal range", { ...p, val: sc.widenet ? 0 : 1 }, "", !!sc.widenet)}</div>`;
+        const filters = (sc.filter_types as { gas_id: string; gas_name: string; enabled: boolean }[]) ?? [];
+        if (sc.scrubbing) html += `<div class='line'>Filters: ${filters.map((f) => link("toggle_filter", e(f.gas_name), { ...p, val: f.gas_id }, "", f.enabled)).join(" ")}</div>`;
         html += "</div>";
       }
     } else if (screen === "modes") {
@@ -296,7 +422,7 @@ export class AirAlarm extends Machinery implements UIHost {
       this.screens.set(user, String(params.screen));
       return true;
     }
-    if (action === "lock" && user.isType("/mob/living/silicon")) {
+    if (action === "lock" && user.isType("/mob/living/silicon") && !this.wires?.isCut(WIRE_IDSCAN)) {
       this.locked = !this.locked;
       return true;
     }
@@ -304,50 +430,49 @@ export class AirAlarm extends Machinery implements UIHost {
     const area = this.getTurf()?.area;
     if (!area) return false;
     const id = String(params.id_tag ?? "");
-    const device = [...ventsOf(area), ...scrubbersOf(area)].find((d) => d.idTag === id);
     const value = Number(params.value);
     switch (action) {
       case "power":
+      case "toggle_filter":
       case "widenet":
       case "scrubbing":
       case "direction":
-        device?.command({ [action]: params.val });
-        break;
-      case "toggle_filter":
-        device?.command({ toggle_filter: params.val });
+        this.sendSignal(id, { [action]: params.val }, user);
         break;
       case "excheck":
-        device?.command({ checks: Number(params.val) ^ 1 });
+        this.sendSignal(id, { checks: Number(params.val) ^ 1 }, user);
         break;
       case "incheck":
-        device?.command({ checks: Number(params.val) ^ 2 });
+        this.sendSignal(id, { checks: Number(params.val) ^ 2 }, user);
         break;
       case "set_external_pressure":
       case "set_internal_pressure":
-        if (Number.isFinite(value)) device?.command({ [action]: value });
+        if (!Number.isFinite(value)) return false;
+        this.sendSignal(id, { [action]: value }, user);
         break;
       case "reset_external_pressure":
       case "reset_internal_pressure":
-        device?.command({ [action]: 1 });
+        this.sendSignal(id, { [action]: 1 }, user);
         break;
       case "threshold": {
         const t = this.tlv[String(params.env)];
         const v = String(params.var) as "min2" | "min1" | "max1" | "max2";
         if (!t || !["min2", "min1", "max1", "max2"].includes(v) || !Number.isFinite(value)) return false;
         t[v] = value < 0 ? -1 : Math.round(value * 100) / 100;
-        log(LogCategory.Game, `${user.ckey} set ${this.name}'s ${params.env} ${v} to ${value}`);
+        log(LogCategory.Game, `[atmos] ${this.name} treshold value for ${params.env}:${v} was set to ${value} by ${user.ckey}`);
         break;
       }
       case "mode":
         this.mode = Number(params.mode) || AALARM_MODE_SCRUBBING;
         if (this.mode === AALARM_MODE_FLOOD && !this.safetiesOff) this.mode = AALARM_MODE_SCRUBBING;
+        log(LogCategory.Game, `[atmos] ${this.name} was turned to ${MODE_NAMES[this.mode]} mode by ${user.ckey}`);
         this.applyMode(user);
         break;
       case "alarm":
-        atmosAlert(area, 2);
+        if ((area as AlarmArea).atmosalert(2, this)) this.postAlert(2);
         break;
       case "reset":
-        atmosAlert(area, 0);
+        if ((area as AlarmArea).atmosalert(0, this)) this.postAlert(0);
         break;
       default:
         return false;
@@ -356,8 +481,26 @@ export class AirAlarm extends Machinery implements UIHost {
     return true;
   }
 
+  override objBreak() {
+    super.objBreak();
+    this.updateIcon();
+  }
+  override deconstruct(disassembled = true) {
+    const T = this.getTurf();
+    if (!(this.flags1 & NODECONSTRUCT_1) && T) {
+      const metal = world.spawn<Item & { amount: number }>("/obj/item/stack/sheet/metal", T);
+      metal.amount = 2;
+      const I = world.spawn<Item & { objIntegrity: number; maxIntegrity: number }>("/obj/item/electronics/airalarm", T);
+      if (!disassembled) I.objIntegrity = I.maxIntegrity * 0.5;
+      const coil = world.spawn<Item & { amount: number }>("/obj/item/stack/cable_coil", T);
+      coil.amount = 3;
+    }
+    this.qdel();
+  }
   override attackHand(user: Mob) {
     if (this.buildstage !== 2 || this.panelOpen) return super.attackHand(user);
+    // ui_status(): a disabled AI link, or a short, keeps the window shut
+    if (user.isType("/mob/living/silicon") && this.aidisabled) return user.toChat("AI control has been disabled."), true;
     if (this.stat & (NOPOWER | BROKEN) || this.shorted) return true;
     openUI(user, this);
     return true;
@@ -371,7 +514,7 @@ export class AirAlarm extends Machinery implements UIHost {
   }
   togglelock(user: Mob) {
     if (this.stat & (NOPOWER | BROKEN)) return user.toChat("<span class='warning'>It does nothing!</span>");
-    if (!this.allowed(user)) return user.toChat("<span class='danger'>Access denied.</span>");
+    if (!this.allowed(user) || this.wires?.isCut(WIRE_IDSCAN)) return user.toChat("<span class='danger'>Access denied.</span>");
     this.locked = !this.locked;
     user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the air alarm interface.</span>`);
   }
@@ -382,7 +525,7 @@ export class AirAlarm extends Machinery implements UIHost {
   }
   override emagAct(user: Mob | null) {
     if (this.safetiesOff || !user) return false;
-    this.safetiesOff = true;
+    this.objFlags |= EMAGGED;
     this.visibleMessage("<span class='warning'>Sparks fly out of the air alarm!</span>");
     user.toChat("<span class='notice'>You emag the air alarm, disabling its safeties.</span>");
     this.playSound("sparks", 50, true);
@@ -398,7 +541,7 @@ export class AirAlarm extends Machinery implements UIHost {
           this.updateIcon();
           return true;
         }
-        if (item.isTool("wirecutter") && this.panelOpen) {
+        if (item.isTool("wirecutter") && this.panelOpen && this.wires?.isAllCut()) {
           item.playSound("sound/items/wirecutter.ogg", 50, true);
           user.toChat("<span class='notice'>You cut the final wires.</span>");
           const coil = world.spawn<Item & { amount: number }>("/obj/item/stack/cable_coil", this.getTurf());
@@ -409,6 +552,10 @@ export class AirAlarm extends Machinery implements UIHost {
         }
         if (item.isType("/obj/item/card/id") || item.isType("/obj/item/pda")) {
           this.togglelock(user);
+          return true;
+        }
+        if (this.panelOpen && isWireTool(item)) {
+          this.wires?.interact(user);
           return true;
         }
         break;
@@ -430,7 +577,10 @@ export class AirAlarm extends Machinery implements UIHost {
           if (await user.doAfter(20, this) && coil.amount >= 5 && this.buildstage === 1) {
             coil.use(5);
             user.toChat("<span class='notice'>You wire the air alarm.</span>");
-            Object.assign(this, { aidisabled: false, locked: false, mode: AALARM_MODE_SCRUBBING, shorted: false, buildstage: 2 });
+            this.wires?.repair();
+            Object.assign(this, { aidisabled: false, locked: false, mode: AALARM_MODE_SCRUBBING, shorted: false });
+            this.postAlert(0);
+            this.buildstage = 2;
             this.updateIcon();
           }
           return true;
@@ -441,6 +591,14 @@ export class AirAlarm extends Machinery implements UIHost {
           if (!user.unequip(item)) return true;
           user.toChat("<span class='notice'>You insert the circuit.</span>");
           item.qdel();
+          this.buildstage = 1;
+          this.updateIcon();
+          return true;
+        }
+        if (item.isType("/obj/item/electroadaptive_pseudocircuit")) {
+          const P = item as Item & { adaptCircuit?(u: Mob, cost: number): boolean };
+          if (!P.adaptCircuit?.(user, 25)) return true;
+          user.visibleMessage(`<span class='notice'>${e(user.name)} fabricates a circuit and places it into ${e(this.name)}.</span>`, "<span class='notice'>You adapt an air alarm circuit and slot it into the assembly.</span>");
           this.buildstage = 1;
           this.updateIcon();
           return true;

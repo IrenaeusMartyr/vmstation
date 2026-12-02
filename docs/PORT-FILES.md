@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
+Totals: 1182 ported, 1234 typetree only, 512 not ported, 2928 files.
 
 ## code
 
@@ -265,7 +265,7 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 | controller.dm | typetree only | 1 | - |
 | failsafe.dm | typetree only | 1 | - |
 | globals.dm | typetree only | 1 | - |
-| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts), [src/game/cargo/exports.ts](../server/src/game/cargo/exports.ts), [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/effects/anomalies.ts](../server/src/game/effects/anomalies.ts), [src/game/effects/countdown.ts](../server/src/game/effects/countdown.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/flashlights.ts](../server/src/game/items/flashlights.ts), [src/game/items/flightsuit.ts](../server/src/game/items/flightsuit.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts), [src/game/items/misc_tools.ts](../server/src/game/items/misc_tools.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/items/vape.ts](../server/src/game/items/vape.ts), [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts), [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/animals/farm.ts](../server/src/game/mobs/animals/farm.ts), [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts), [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts), [src/game/mobs/monkey.ts](../server/src/game/mobs/monkey.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/nightshift.ts](../server/src/game/nightshift.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/power/solar.ts](../server/src/game/power/solar.ts), [src/game/radiation.ts](../server/src/game/radiation.ts), [src/game/research/crossbreeding.ts](../server/src/game/research/crossbreeding.ts), [src/game/research/crossbreeding_more.ts](../server/src/game/research/crossbreeding_more.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/arrivals.ts](../server/src/game/shuttle/arrivals.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/silicon/borg_upgrades.ts](../server/src/game/silicon/borg_upgrades.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/game/weather.ts](../server/src/game/weather.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
+| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/cargo/exports.ts](../server/src/game/cargo/exports.ts), [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/effects/anomalies.ts](../server/src/game/effects/anomalies.ts), [src/game/effects/countdown.ts](../server/src/game/effects/countdown.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/flashlights.ts](../server/src/game/items/flashlights.ts), [src/game/items/flightsuit.ts](../server/src/game/items/flightsuit.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts), [src/game/items/misc_tools.ts](../server/src/game/items/misc_tools.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/items/vape.ts](../server/src/game/items/vape.ts), [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts), [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/animals/farm.ts](../server/src/game/mobs/animals/farm.ts), [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts), [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts), [src/game/mobs/monkey.ts](../server/src/game/mobs/monkey.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/nightshift.ts](../server/src/game/nightshift.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/power/solar.ts](../server/src/game/power/solar.ts), [src/game/radiation.ts](../server/src/game/radiation.ts), [src/game/research/crossbreeding.ts](../server/src/game/research/crossbreeding.ts), [src/game/research/crossbreeding_more.ts](../server/src/game/research/crossbreeding_more.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/arrivals.ts](../server/src/game/shuttle/arrivals.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/silicon/borg_upgrades.ts](../server/src/game/silicon/borg_upgrades.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/game/weather.ts](../server/src/game/weather.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
 | subsystem.dm | typetree only | 1 | - |
 
 ## code/controllers/configuration
@@ -328,7 +328,7 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 | persistence.dm | not ported | 0 | - |
 | ping.dm | not ported | 0 | - |
 | radiation.dm | ported | 0 | [src/game/radiation.ts](../server/src/game/radiation.ts) |
-| radio.dm | not ported | 0 | - |
+| radio.dm | ported | 0 | [src/game/radio_frequency.ts](../server/src/game/radio_frequency.ts) |
 | research.dm | not ported | 0 | - |
 | runechat.dm | not ported | 0 | - |
 | server_maint.dm | not ported | 0 | - |
@@ -743,8 +743,8 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _wires.dm | ported | 2 | [src/engine/atom.ts](../server/src/engine/atom.ts), [src/game/index.ts](../server/src/game/index.ts) |
-| airalarm.dm | typetree only | 1 | - |
+| _wires.dm | ported | 2 | [src/engine/atom.ts](../server/src/engine/atom.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/wires.ts](../server/src/game/wires.ts) |
+| airalarm.dm | ported | 1 | [src/game/atmos/airalarm.ts](../server/src/game/atmos/airalarm.ts) |
 | airlock.dm | typetree only | 2 | - |
 | apc.dm | typetree only | 1 | - |
 | autolathe.dm | typetree only | 1 | - |
@@ -768,7 +768,7 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 | alternate_appearance.dm | typetree only | 9 | - |
 | atoms.dm | typetree only | 1 | - |
 | atoms_movable.dm | ported | 1 | [src/engine/movable.ts](../server/src/engine/movable.ts), [src/game/index.ts](../server/src/game/index.ts) |
-| communications.dm | typetree only | 2 | - |
+| communications.dm | ported | 2 | [src/game/radio_frequency.ts](../server/src/game/radio_frequency.ts) |
 | data_huds.dm | typetree only | 14 | - |
 | say.dm | typetree only | 1 | - |
 | shuttle_engines.dm | typetree only | 14 | - |
@@ -919,7 +919,7 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 | Sleeper.dm | ported | 5 | [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | _machinery.dm | ported | 1 | [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/kitchen/kitchen.ts](../server/src/game/kitchen/kitchen.ts), [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts), [src/game/machinery/machinery.ts](../server/src/game/machinery/machinery.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts), [src/game/research/xenobiology.ts](../server/src/game/research/xenobiology.ts) |
 | ai_slipper.dm | ported | 1 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
-| airlock_control.dm | ported | 5 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts), [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
+| airlock_control.dm | ported | 5 | [src/game/machinery/airlock_control.ts](../server/src/game/machinery/airlock_control.ts), [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | announcement_system.dm | ported | 1 | [src/game/machinery/announcer.ts](../server/src/game/machinery/announcer.ts) |
 | aug_manipulator.dm | ported | 1 | [src/game/machinery/service_machines.ts](../server/src/game/machinery/service_machines.ts) |
 | autolathe.dm | ported | 1 | [src/game/research/research.ts](../server/src/game/research/research.ts) |
@@ -1040,17 +1040,17 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| access_controller.dm | ported | 3 | [src/game/machinery/access_controller.ts](../server/src/game/machinery/access_controller.ts) |
-| airlock_controller.dm | ported | 5 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts) |
-| embedded_controller_base.dm | typetree only | 3 | - |
-| simple_vent_controller.dm | typetree only | 2 | - |
+| access_controller.dm | ported | 3 | [src/game/machinery/access_controller.ts](../server/src/game/machinery/access_controller.ts), [src/game/machinery/airlock_control.ts](../server/src/game/machinery/airlock_control.ts) |
+| airlock_controller.dm | ported | 5 | [src/game/machinery/airlock_control.ts](../server/src/game/machinery/airlock_control.ts) |
+| embedded_controller_base.dm | ported | 3 | [src/game/machinery/airlock_control.ts](../server/src/game/machinery/airlock_control.ts) |
+| simple_vent_controller.dm | ported | 2 | [src/game/machinery/airlock_control.ts](../server/src/game/machinery/airlock_control.ts) |
 
 ## code/game/machinery/pipe
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | construction.dm | ported | 8 | [src/game/atmos/construction.ts](../server/src/game/atmos/construction.ts) |
-| pipe_dispenser.dm | ported | 3 | [src/game/atmos/construction.ts](../server/src/game/atmos/construction.ts) |
+| pipe_dispenser.dm | ported | 3 | [src/game/machinery/pipe_dispenser.ts](../server/src/game/machinery/pipe_dispenser.ts) |
 
 ## code/game/machinery/porta_turret
 
@@ -1162,7 +1162,7 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 | empulse.dm | not ported | 0 | - |
 | items.dm | typetree only | 1 | - |
 | obj_defense.dm | not ported | 0 | - |
-| objs.dm | ported | 1 | [src/engine/obj.ts](../server/src/engine/obj.ts), [src/game/index.ts](../server/src/game/index.ts) |
+| objs.dm | ported | 1 | [src/engine/obj.ts](../server/src/engine/obj.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/index.ts](../server/src/game/index.ts) |
 | structures.dm | ported | 1 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts), [src/game/religion/religion.ts](../server/src/game/religion/religion.ts) |
 
 ## code/game/objects/effects
@@ -1267,7 +1267,7 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 | AI_modules.dm | ported | 36 | [src/game/silicon/upload.ts](../server/src/game/silicon/upload.ts) |
 | RCD.dm | ported | 14 | [src/game/items/rcd.ts](../server/src/game/items/rcd.ts) |
 | RCL.dm | typetree only | 2 | - |
-| RPD.dm | ported | 6 | [src/game/atmos/construction.ts](../server/src/game/atmos/construction.ts) |
+| RPD.dm | ported | 6 | [src/game/items/rpd.ts](../server/src/game/items/rpd.ts) |
 | RSF.dm | typetree only | 3 | - |
 | airlock_painter.dm | ported | 1 | [src/game/items/engineering_tools.ts](../server/src/game/items/engineering_tools.ts) |
 | apc_frame.dm | ported | 3 | [src/game/objects/wallframes.ts](../server/src/game/objects/wallframes.ts) |
@@ -2417,84 +2417,84 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| airalarm.dm | ported | 19 | [src/game/atmos/airalarm.ts](../server/src/game/atmos/airalarm.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| atmosmachinery.dm | ported | 1 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| datum_pipeline.dm | ported | 1 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
+| airalarm.dm | ported | 19 | [src/game/atmos/airalarm.ts](../server/src/game/atmos/airalarm.ts) |
+| atmosmachinery.dm | ported | 1 | [src/game/atmos/atmosmachinery.ts](../server/src/game/atmos/atmosmachinery.ts), [src/game/mobs/ventcrawl.ts](../server/src/game/mobs/ventcrawl.ts) |
+| datum_pipeline.dm | ported | 1 | [src/game/atmos/atmosmachinery.ts](../server/src/game/atmos/atmosmachinery.ts) |
 
 ## code/modules/atmospherics/machinery/components
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| components_base.dm | typetree only | 1 | - |
+| components_base.dm | ported | 1 | [src/game/atmos/atmosmachinery.ts](../server/src/game/atmos/atmosmachinery.ts) |
 
 ## code/modules/atmospherics/machinery/components/binary_devices
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| binary_devices.dm | typetree only | 1 | - |
+| binary_devices.dm | ported | 1 | [src/game/atmos/atmosmachinery.ts](../server/src/game/atmos/atmosmachinery.ts) |
 | circulator.dm | ported | 2 | [src/game/power/teg.ts](../server/src/game/power/teg.ts) |
-| dp_vent_pump.dm | ported | 15 | [src/game/atmos/incinerator.ts](../server/src/game/atmos/incinerator.ts) |
-| passive_gate.dm | ported | 3 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| pump.dm | ported | 6 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/portable.ts](../server/src/game/atmos/portable.ts) |
-| valve.dm | ported | 12 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| volume_pump.dm | ported | 6 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
+| dp_vent_pump.dm | ported | 15 | [src/game/atmos/binary_devices.ts](../server/src/game/atmos/binary_devices.ts) |
+| passive_gate.dm | ported | 3 | [src/game/atmos/binary_devices.ts](../server/src/game/atmos/binary_devices.ts) |
+| pump.dm | ported | 6 | [src/game/atmos/binary_devices.ts](../server/src/game/atmos/binary_devices.ts) |
+| valve.dm | ported | 12 | [src/game/atmos/binary_devices.ts](../server/src/game/atmos/binary_devices.ts) |
+| volume_pump.dm | ported | 6 | [src/game/atmos/binary_devices.ts](../server/src/game/atmos/binary_devices.ts) |
 
 ## code/modules/atmospherics/machinery/components/trinary_devices
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| filter.dm | ported | 26 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| mixer.dm | ported | 16 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| trinary_devices.dm | typetree only | 1 | - |
+| filter.dm | ported | 26 | [src/game/atmos/trinary_devices.ts](../server/src/game/atmos/trinary_devices.ts) |
+| mixer.dm | ported | 16 | [src/game/atmos/trinary_devices.ts](../server/src/game/atmos/trinary_devices.ts) |
+| trinary_devices.dm | ported | 1 | [src/game/atmos/atmosmachinery.ts](../server/src/game/atmos/atmosmachinery.ts), [src/game/atmos/trinary_devices.ts](../server/src/game/atmos/trinary_devices.ts) |
 
 ## code/modules/atmospherics/machinery/components/unary_devices
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | cryo.dm | ported | 1 | [src/game/medical/cryo.ts](../server/src/game/medical/cryo.ts) |
-| heat_exchanger.dm | typetree only | 3 | - |
-| outlet_injector.dm | ported | 18 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| portables_connector.dm | ported | 6 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| tank.dm | typetree only | 6 | - |
-| thermomachine.dm | ported | 6 | [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts) |
-| unary_devices.dm | typetree only | 1 | - |
-| vent_pump.dm | ported | 35 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
-| vent_scrubber.dm | ported | 6 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
+| heat_exchanger.dm | ported | 3 | [src/game/atmos/unary_devices.ts](../server/src/game/atmos/unary_devices.ts) |
+| outlet_injector.dm | ported | 18 | [src/game/atmos/unary_devices.ts](../server/src/game/atmos/unary_devices.ts) |
+| portables_connector.dm | ported | 6 | [src/game/atmos/unary_devices.ts](../server/src/game/atmos/unary_devices.ts) |
+| tank.dm | ported | 6 | [src/game/atmos/unary_devices.ts](../server/src/game/atmos/unary_devices.ts) |
+| thermomachine.dm | ported | 6 | [src/game/atmos/unary_devices.ts](../server/src/game/atmos/unary_devices.ts) |
+| unary_devices.dm | ported | 1 | [src/game/atmos/atmosmachinery.ts](../server/src/game/atmos/atmosmachinery.ts) |
+| vent_pump.dm | ported | 35 | [src/game/atmos/unary_devices.ts](../server/src/game/atmos/unary_devices.ts) |
+| vent_scrubber.dm | ported | 6 | [src/game/atmos/unary_devices.ts](../server/src/game/atmos/unary_devices.ts) |
 
 ## code/modules/atmospherics/machinery/other
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| meter.dm | ported | 5 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
-| miner.dm | ported | 8 | [src/game/power/teg.ts](../server/src/game/power/teg.ts) |
+| meter.dm | ported | 5 | [src/game/atmos/meter.ts](../server/src/game/atmos/meter.ts) |
+| miner.dm | ported | 8 | [src/game/atmos/miner.ts](../server/src/game/atmos/miner.ts) |
 
 ## code/modules/atmospherics/machinery/pipes
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| layermanifold.dm | typetree only | 2 | - |
-| manifold.dm | typetree only | 1 | - |
-| manifold4w.dm | typetree only | 1 | - |
-| mapping.dm | not ported | 0 | - |
-| pipes.dm | ported | 1 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
-| simple.dm | typetree only | 1 | - |
+| layermanifold.dm | ported | 2 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| manifold.dm | ported | 1 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| manifold4w.dm | ported | 1 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| mapping.dm | ported | 0 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| pipes.dm | ported | 1 | [src/game/atmos/atmosmachinery.ts](../server/src/game/atmos/atmosmachinery.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| simple.dm | ported | 1 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
 
 ## code/modules/atmospherics/machinery/pipes/heat_exchange
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| he_pipes.dm | typetree only | 1 | - |
-| junction.dm | typetree only | 3 | - |
-| manifold.dm | typetree only | 3 | - |
-| manifold4w.dm | typetree only | 3 | - |
-| simple.dm | typetree only | 3 | - |
+| he_pipes.dm | ported | 1 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| junction.dm | ported | 3 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| manifold.dm | ported | 3 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| manifold4w.dm | ported | 3 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
+| simple.dm | ported | 3 | [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts) |
 
 ## code/modules/atmospherics/machinery/portable
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| canister.dm | ported | 18 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
-| portable_atmospherics.dm | typetree only | 1 | - |
+| canister.dm | ported | 18 | [src/game/atmos/portable.ts](../server/src/game/atmos/portable.ts) |
+| portable_atmospherics.dm | ported | 1 | [src/game/atmos/portable.ts](../server/src/game/atmos/portable.ts) |
 | pump.dm | ported | 1 | [src/game/atmos/portable.ts](../server/src/game/atmos/portable.ts) |
 | scrubber.dm | ported | 3 | [src/game/atmos/portable.ts](../server/src/game/atmos/portable.ts) |
 
@@ -4376,7 +4376,7 @@ Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | bin.dm | ported | 3 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |
-| construction.dm | ported | 1 | [src/game/atmos/construction.ts](../server/src/game/atmos/construction.ts) |
+| construction.dm | ported | 1 | [src/game/objects/disposal_construct.ts](../server/src/game/objects/disposal_construct.ts) |
 | eject.dm | not ported | 0 | - |
 | holder.dm | ported | 1 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |
 | outlet.dm | ported | 1 | [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts) |

@@ -1,268 +1,197 @@
-// Building pipes. Ported (simplified) from modules/atmospherics/machinery/pipes/construction.dm + RPD.dm.
-// The RPD prints a pipe fitting (or a disposal pipe segment) in front of you; wrench a fitting down and it
-// becomes a real pipe, wrench a real pipe off (if the pressure isn't crazy) and it pops back into a fitting
-import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
+// Pipe fittings and meter items, ported from game/machinery/pipe/construction.dm. A fitting carries the type of
+// pipe or device it builds; wrench it down where nothing on its layer already connects the same way, and it
+// becomes that machine and joins the pipe network. Wrenching an installed pipe off gives the fitting back
+// (atmosmachinery.ts deconstruct()). A meter item fastens to a pipe on its layer, or with a screwdriver to the floor.
+import { turnDir } from "@vmstation/shared";
+import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
-import { registerType } from "../../engine/registry";
-import { typeExists } from "../../engine/typetree";
-import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
-import { Pipe } from "./pipes";
-import { rebuildPipenets, pipelineOf, nodesOf } from "./pipenet";
-import { ONE_ATMOSPHERE } from "./gas";
-import { registerUI } from "../ui";
-import { log, LogCategory } from "../../log";
+import { registerType, create } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
+import { world } from "../../engine/world";
+import { addFingerprint, transferFingerprints } from "../forensics";
+import { AtmosMachinery, Pipe, PIPING_ALL_LAYER, PIPING_ONE_PER_TURF, PIPING_CARDINAL_AUTONORMALIZE, PIPING_LAYER_DEFAULT, PIPING_LAYER_P_X, PIPING_LAYER_P_Y, PIPING_LAYER_LCHANGE } from "./atmosmachinery";
+import { rand } from "../util";
 
-/** what the RPD can make: [label, path, bent?] */
-export const RPD_ATMOS: [string, string, boolean?][] = [
-  ["Pipe", "/obj/machinery/atmospherics/pipe/simple/general/visible"],
-  ["Bent Pipe", "/obj/machinery/atmospherics/pipe/simple/general/visible", true],
-  ["Manifold", "/obj/machinery/atmospherics/pipe/manifold/general/visible"],
-  ["4-Way Manifold", "/obj/machinery/atmospherics/pipe/manifold4w/general/visible"],
-  ["Gas Pump", "/obj/machinery/atmospherics/components/binary/pump"],
-  ["Volume Pump", "/obj/machinery/atmospherics/components/binary/volume_pump"],
-  ["Manual Valve", "/obj/machinery/atmospherics/components/binary/valve"],
-  ["Passive Gate", "/obj/machinery/atmospherics/components/binary/passive_gate"],
-  ["Gas Filter", "/obj/machinery/atmospherics/components/trinary/filter"],
-  ["Gas Mixer", "/obj/machinery/atmospherics/components/trinary/mixer"],
-  ["Connector", "/obj/machinery/atmospherics/components/unary/portables_connector"],
-  ["Vent", "/obj/machinery/atmospherics/components/unary/vent_pump"],
-  ["Scrubber", "/obj/machinery/atmospherics/components/unary/vent_scrubber"],
-  ["Injector", "/obj/machinery/atmospherics/components/unary/outlet_injector"],
-  ["Heat Exchange Pipe", "/obj/machinery/atmospherics/pipe/heat_exchanging/simple"],
-];
-export const RPD_DISPOSAL: [string, string, boolean?][] = [
-  ["Disposal Pipe", "/obj/structure/disposalpipe/segment"],
-  ["Bent Disposal Pipe", "/obj/structure/disposalpipe/segment", true],
-  ["Junction", "/obj/structure/disposalpipe/junction"],
-  ["Y-Junction", "/obj/structure/disposalpipe/junction/yjunction"],
-  ["Trunk", "/obj/structure/disposalpipe/trunk"],
-  ["Sorting Junction", "/obj/structure/disposalpipe/sorting/mail"],
-  ["Disposal Bin", "/obj/machinery/disposal/bin"],
-  ["Outlet", "/obj/structure/disposaloutlet"],
-  ["Chute", "/obj/machinery/disposal/deliveryChute"],
-];
-const DIAG: Record<number, number> = { 1: 5, 4: 6, 2: 10, 8: 9 }; // A facing -> the bent dir (n->ne, e->se, s->sw, w->nw)
+/** RPD_type: how a fitting can be oriented */
+export const PIPE_STRAIGHT = 0;
+export const PIPE_BENDABLE = 1;
+export const PIPE_TRINARY = 2;
+export const PIPE_TRIN_M = 3;
+export const PIPE_UNARY = 4;
+export const PIPE_ONEDIR = 5;
+export const PIPE_UNARY_FLIPPABLE = 6;
 
-export class PipeFitting extends Item {
+const DIAGONALS = [5, 6, 9, 10];
+const FIRE_PROOF = 2;
+const LAVA_PROOF = 1;
+
+/** SSair.get_init_dirs(): the connection directions a type would have facing `dir`, cached */
+const initDirsCache = new Map<string, number>();
+export function getInitDirs(type: string, dir: number): number {
+  const key = `${type}|${dir}`;
+  let v = initDirsCache.get(key);
+  if (v === undefined) {
+    const temp = create<AtmosMachinery>(type, { dir });
+    temp.dir = dir;
+    if (temp.pipeFlags & PIPING_CARDINAL_AUTONORMALIZE) temp.normalizeCardinalDirections();
+    temp.setInitDirections();
+    v = temp.getInitDirections();
+    initDirsCache.set(key, v);
+  }
+  return v;
+}
+
+/** /obj/item/pipe: a fitting to build a pipe or atmos device from */
+export class PipeItem extends Item {
   override type = "/obj/item/pipe";
   pipeType = "";
-  pipeDir = 2;
-  layer2 = 2;
-  bent = false;
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push("<span class='notice'>Wrench it down to install it. Use it in hand to rotate.</span>");
-    return l;
+  pipename: string | null = null;
+  pipingLayer = PIPING_LAYER_DEFAULT;
+  RPDType = PIPE_BENDABLE;
+  flipped = false;
+  /** Set when made from an installed machine (deconstruct passes these) */
+  pipeColor: string | null = null;
+
+  override initialize() {
+    super.initialize();
+    this.update();
+    this.pixelX += rand(-5, 5);
+    this.pixelY += rand(-5, 5);
   }
+
+  /** make_from_existing() */
+  makeFromExisting(from: AtmosMachinery) {
+    this.dir = from.dir;
+    this.pipename = from.name;
+    if (from.color) this.color = from.color;
+    this.pipeType = from.type;
+    if ((from as AtmosMachinery & { flipped?: boolean }).flipped && this.isType("/obj/item/pipe/trinary/flippable")) this.doAFlip();
+    this.update();
+  }
+
+  /** dropped(): line up with the layer on the floor */
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (this.loc) this.setPipingLayer(this.pipingLayer);
+  }
+
+  setPipingLayer(newLayer = PIPING_LAYER_DEFAULT) {
+    if (Number(initial(this.pipeType, "pipeFlags") ?? 0) & PIPING_ALL_LAYER) newLayer = PIPING_LAYER_DEFAULT;
+    this.pipingLayer = newLayer;
+    if (this.dir & (1 | 2)) this.pixelX = (this.pipingLayer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_P_X;
+    if (this.dir & (4 | 8)) this.pixelY = (this.pipingLayer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_P_Y;
+    this.layer = Number(initial(this.type, "layer") ?? 3) + (this.pipingLayer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_LCHANGE;
+  }
+
+  /** update(): named and drawn after what it builds */
+  update() {
+    if (!this.pipeType) return;
+    this.name = `${String(initial(this.pipeType, "name") ?? "pipe")} fitting`;
+    this.iconState = String(initial(this.pipeType, "pipeState") ?? "simple");
+    if (this.pipeType.startsWith("/obj/machinery/atmospherics/pipe/heat_exchanging")) this.resistanceFlags |= FIRE_PROOF | LAVA_PROOF;
+  }
+
+  /** The "Flip Pipe" verb */
+  flipVerb(user: Mob) {
+    if (user.incapacitated()) return;
+    this.doAFlip();
+  }
+  doAFlip() {
+    if (this.isType("/obj/item/pipe/trinary/flippable")) {
+      this.dir = turnDir(this.dir, this.flipped ? -45 : 45);
+      this.flipped = !this.flipped;
+      return;
+    }
+    this.dir = turnDir(this.dir, 180);
+  }
+
+  /** fixed_dir(): the built machine's dir for this fitting's dir */
+  fixedDir(): number {
+    if (this.isType("/obj/item/pipe/binary")) {
+      if (this.dir === 2) return 1;
+      if (this.dir === 8) return 4;
+      return this.dir;
+    }
+    if (this.isType("/obj/item/pipe/trinary/flippable") && DIAGONALS.includes(this.dir)) return turnDir(this.dir, -45);
+    return this.dir;
+  }
+
+  /** attack_self(): rotate clockwise */
   override attackSelf(user: Mob) {
-    // Rotate clockwise (diagonals for bent pipes)
-    const order = this.bent ? [5, 6, 10, 9] : [1, 4, 2, 8];
-    this.pipeDir = order[(order.indexOf(this.pipeDir) + 1) % 4] ?? order[0];
-    this.dir = this.pipeDir;
-    user.toChat(`<span class='notice'>You rotate ${escapeHtml(this.name)}.</span>`);
+    void user;
+    this.dir = turnDir(this.dir, 90);
   }
-  async wrenchAct(user: Mob, tool: Item) {
-    const t = this.getTurf();
-    if (!t || !this.pipeType) return false;
-    if (!this.loc?.isTurf()) return user.toChat("<span class='warning'>You need to put it down first.</span>"), true;
-    if (t.contents.some((c) => c instanceof Machinery && c.type.startsWith("/obj/machinery/atmospherics") && (c as Machinery & { pipingLayer?: number }).pipingLayer === this.layer2 && !(c instanceof Pipe && this.overlapsOk(c)))) return user.toChat("<span class='warning'>Something is already connected there.</span>"), true;
-    if (!(await tool.useTool(this, user, 5, 50))) return true;
-    const m = world.spawn<Machinery & { pipingLayer?: number }>(this.pipeType, t, { dir: this.pipeDir });
-    m.dir = this.pipeDir;
-    if ("pipingLayer" in m) m.pipingLayer = this.layer2;
-    user.toChat(`<span class='notice'>You fasten ${escapeHtml(this.name)}.</span>`);
-    log(LogCategory.Game, `${user.ckey} built ${this.pipeType} at ${t.x},${t.y},${t.z}`);
+  /** simple_rotation: alt-click rotates too */
+  altClick(user: Mob) {
+    if (!user.adjacent(this) || user.incapacitated()) return false;
+    this.dir = turnDir(this.dir, 90);
+    return true;
+  }
+
+  async wrenchAct(user: Mob, W: Item) {
+    const T = this.loc;
+    if (!T?.isTurf()) return true;
+    addFingerprint(this, user);
+    const flags = Number(initial(this.pipeType, "pipeFlags") ?? 0);
+    for (const M of T.contents) {
+      if (!(M instanceof AtmosMachinery)) continue;
+      if (M.pipeFlags & flags & PIPING_ONE_PER_TURF) return void user.toChat("<span class='warning'>Something is hogging the tile!</span>"), true;
+      if (M.pipingLayer !== this.pipingLayer && !((M.pipeFlags | flags) & PIPING_ALL_LAYER)) continue;
+      if (M.getInitDirections() & getInitDirs(this.pipeType, this.fixedDir())) return void user.toChat("<span class='warning'>There is already a pipe at that location!</span>"), true;
+    }
+    const A = world.spawn<AtmosMachinery>(this.pipeType, T, { dir: this.fixedDir() });
+    this.buildPipe(A);
+    A.onConstruction(this.color, this.pipingLayer);
+    transferFingerprints(this, A);
+    W.playSound("sound/items/ratchet.ogg", 50, true);
+    user.visibleMessage(`${e(user.name)} fastens ${e(this.name)}.`, `<span class='notice'>You fasten ${e(this.name)}.</span>`, "<span class='italics'>You hear ratcheting.</span>");
     this.qdel();
-    rebuildPipenets();
     return true;
   }
-  overlapsOk(_c: Pipe) {
-    return false;
+
+  /** build_pipe(): mapped-on subtypes don't switch on when wrenched */
+  buildPipe(A: AtmosMachinery) {
+    A.dir = this.fixedDir();
+    A.setInitDirections();
+    if (this.pipename) A.name = this.pipename;
+    if (A.on) A.on = false;
+    if (this.isType("/obj/item/pipe/trinary/flippable")) (A as AtmosMachinery & { flipped: boolean }).flipped = this.flipped;
   }
 }
 
-/** Wrench an installed pipe/component off. The original threw you across the room if the pressure was over 2 atm */
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!item.isTool("wrench") || !(target instanceof Machinery) || !target.type.startsWith("/obj/machinery/atmospherics")) return;
-  if (!(target instanceof Pipe) && !nodesOf(target as never).length) return;
-  out.handled = true;
-  void unwrench(target, user, item);
-});
-async function unwrench(m: Machinery, user: Mob, tool: Item) {
-  const air = m instanceof Pipe ? pipelineOf(m)?.air : nodesOf(m as never).find((l) => l)?.air;
-  const env = m.getTurf();
-  user.toChat(`<span class='notice'>You begin to unfasten ${escapeHtml(m.name)}...</span>`);
-  if (!(await tool.useTool(m, user, 20, 50)) || m.destroyed) return;
-  if (air && air.pressure() > 2 * ONE_ATMOSPHERE + 0) {
-    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is sent flying by pressure!</span>`, "<span class='userdanger'>The pressure sends you flying!</span>", undefined, user);
-    const dir = [1, 2, 4, 8][Math.floor(Math.random() * 4)];
-    let dest: Turf | null = user.getTurf();
-    for (let i = 0; i < 4 && dest; i++) dest = dest.getStep(dir) ?? dest;
-    if (dest) user.throwAt(dest, 4, 1, m);
-  }
-  const f = world.spawn<PipeFitting>("/obj/item/pipe", env);
-  f.pipeType = m.type;
-  f.pipeDir = m.dir;
-  f.dir = m.dir;
-  f.bent = [5, 6, 9, 10].includes(m.dir);
-  f.layer2 = (m as Machinery & { pipingLayer?: number }).pipingLayer ?? 2;
-  f.name = `${m.name} fitting`;
-  f.icon = m.icon;
-  f.iconState = m.iconState;
-  user.toChat(`<span class='notice'>You unfasten ${escapeHtml(m.name)}.</span>`);
-  log(LogCategory.Game, `${user.ckey} unwrenched ${m.type} at ${m.x},${m.y},${m.z}`);
-  m.qdel();
-  rebuildPipenets();
-}
-
-/** disposal segments from the RPD: wrench + weld to finish (original disposalconstruct) */
-export class DisposalConstruct extends Item {
-  override type = "/obj/structure/disposalconstruct";
-  pipeType = "/obj/structure/disposalpipe/segment";
-  anchoredDown = false;
-  override attackSelf(user: Mob) {
-    this.dir = [1, 4, 2, 8, 5, 6, 10, 9][([1, 4, 2, 8, 5, 6, 10, 9].indexOf(this.dir) + 1) % 8];
-    user.toChat(`<span class='notice'>You rotate ${escapeHtml(this.name)}.</span>`);
-  }
-  async wrenchAct(user: Mob, tool: Item) {
-    if (!this.loc?.isTurf()) return false;
-    if (!(await tool.useTool(this, user, 5, 50))) return true;
-    this.anchoredDown = !this.anchoredDown;
-    this.anchored = this.anchoredDown;
-    user.toChat(`<span class='notice'>You ${this.anchoredDown ? "attach" : "detach"} ${escapeHtml(this.name)}.</span>`);
-    return true;
-  }
-  async welderAct(user: Mob, tool: Item) {
-    if (!this.anchoredDown) return user.toChat("<span class='warning'>You need to attach it to the plating first!</span>"), true;
-    if (!(await tool.useTool(this, user, 8, 50))) return true;
-    const t = this.getTurf();
-    if (!t) return true;
-    const p = world.spawn(this.pipeType, t, { dir: this.dir });
-    p.dir = this.dir;
-    (p as Atom & { computeDirs?: () => void }).computeDirs?.();
-    (p as Atom & { lateInitialize?: () => void }).lateInitialize?.();
-    for (const c of t.contents) if (c !== p) (c as Atom & { lateInitialize?: () => void }).lateInitialize?.();
-    user.toChat(`<span class='notice'>You weld ${escapeHtml(this.name)} in place.</span>`);
+/** /obj/item/pipe_meter */
+export class PipeMeterItem extends Item {
+  override type = "/obj/item/pipe_meter";
+  pipingLayer = PIPING_LAYER_DEFAULT;
+  async wrenchAct(user: Mob, W: Item) {
+    const T = this.loc;
+    const pipe = T?.isTurf() ? T.contents.find((P): P is Pipe => P instanceof Pipe && P.pipingLayer === this.pipingLayer) : undefined;
+    if (!pipe) return void user.toChat("<span class='warning'>You need to fasten it to a pipe!</span>"), true;
+    world.spawn("/obj/machinery/meter", T, { targetLayer: this.pipingLayer });
+    W.playSound("sound/items/ratchet.ogg", 50, true);
+    user.toChat("<span class='notice'>You fasten the meter to the pipe.</span>");
     this.qdel();
     return true;
   }
-}
-
-export class RPD extends Item {
-  override type = "/obj/item/pipe_dispenser";
-  rpdMode: "atmos" | "disposal" = "atmos";
-  rpdChoice = 0;
-  layer2 = 2;
-  override attackSelf(user: Mob) {
-    const list = this.rpdMode === "atmos" ? RPD_ATMOS : RPD_DISPOSAL;
-    const opts = [
-      { id: "mode", name: `Category: ${this.rpdMode === "atmos" ? "Atmospherics" : "Disposals"} (switch)` },
-      ...(this.rpdMode === "atmos" ? [{ id: "layer", name: `Piping layer: ${this.layer2} (cycle)` }] : []),
-      ...list.map(([label], i) => ({ id: `p${i}`, name: `${i === this.rpdChoice ? "> " : ""}${label}` })),
-    ];
-    user.client?.openWindow({ id: `picker:rpd${this.id}`, kind: "picker", title: "Rapid Pipe Dispenser", width: 300, height: 420, data: { ui: "rpd", action: "pick", arg: "what", extra: { r: this.id }, options: opts } });
-  }
-  override async afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity) return;
-    const t = target.isTurf() ? (target as Turf) : target.getTurf();
-    if (!t || t.density) return;
-    const [label, path, bent] = (this.rpdMode === "atmos" ? RPD_ATMOS : RPD_DISPOSAL)[this.rpdChoice] ?? [];
-    if (!path || !typeExists(path)) return user.toChat("<span class='warning'>The RPD can't make that.</span>");
-    user.toChat(`<span class='notice'>You start building a ${label!.toLowerCase()}...</span>`);
-    this.playSound("sound/machines/click.ogg", 50, true);
-    if (!(await user.doAfter(4, t))) return;
-    const dir = bent ? DIAG[user.dir] ?? 5 : user.dir || 2;
-    if (this.rpdMode === "atmos") {
-      const f = world.spawn<PipeFitting>("/obj/item/pipe", t);
-      f.pipeType = path;
-      f.pipeDir = dir;
-      f.dir = dir;
-      f.bent = !!bent;
-      f.layer2 = this.layer2;
-      f.name = `${label!.toLowerCase()} fitting`;
-    } else {
-      const c = world.spawn<DisposalConstruct>("/obj/structure/disposalconstruct", t);
-      c.pipeType = path;
-      c.dir = dir;
-      c.name = `disposal ${label!.toLowerCase()} (unanchored)`;
-    }
-    this.playSound("sound/items/deconstruct.ogg", 50, true);
-  }
-}
-// ---- pipe dispensers (original machinery/pipe/pipe_dispenser.dm): the RPD's menu, as a big anchored box ----
-export class PipeDispenser extends Machinery {
-  override type = "/obj/machinery/pipedispenser";
-  wait = 0;
-  get disposal() {
-    return this.isType("/obj/machinery/pipedispenser/disposal");
-  }
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    const list = this.disposal ? RPD_DISPOSAL : RPD_ATMOS;
-    user.client?.openWindow({ id: `picker:pipedisp${this.id}`, kind: "picker", title: this.name, width: 280, height: 420, data: { ui: "pipedispenser", action: "make", arg: "n", extra: { d: this.id }, options: list.map(([label], i) => ({ id: String(i), name: label })) } });
+  screwdriverAct(user: Mob, S: Item) {
+    if (!this.loc?.isTurf()) return void user.toChat("<span class='warning'>You need to fasten it to the floor!</span>"), true;
+    world.spawn("/obj/machinery/meter/turf", this.loc, { targetLayer: this.pipingLayer });
+    S.playSound("sound/items/screwdriver.ogg", 50, true);
+    user.toChat(`<span class='notice'>You fasten the meter to the ${e(this.loc.name)}.</span>`);
+    this.qdel();
     return true;
   }
-  /** Feed fittings back in to recycle them */
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof PipeFitting || item instanceof DisposalConstruct || item.isType("/obj/item/pipe_meter")) {
-      user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} back into ${escapeHtml(this.name)}.</span>`);
-      if (user.isHolding(item)) user.unequip(item, true);
-      item.qdel();
-      return true;
-    }
-    if (item.isTool("wrench")) {
-      this.anchored = !this.anchored;
-      item.playSound("sound/items/ratchet.ogg", 50, true);
-      user.toChat(`<span class='notice'>You ${this.anchored ? "fasten" : "unfasten"} ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (this.loc) this.setAttachLayer(this.pipingLayer);
   }
-  make(user: Mob, n: number) {
-    if (Date.now() < this.wait || !this.anchored) return;
-    const [label, path, bent] = (this.disposal ? RPD_DISPOSAL : RPD_ATMOS)[n] ?? [];
-    const t = this.getTurf();
-    if (!path || !typeExists(path) || !t) return;
-    // Original: 1 second between pipes, 15 for disposal bits
-    this.wait = Date.now() + (this.disposal ? 1500 : 1000);
-    const dir = bent ? 5 : 2;
-    if (!this.disposal) {
-      const f = world.spawn<PipeFitting>("/obj/item/pipe", t);
-      Object.assign(f, { pipeType: path, pipeDir: dir, bent: !!bent, name: `${label!.toLowerCase()} fitting` });
-      f.dir = dir;
-    } else {
-      const c = world.spawn<DisposalConstruct>("/obj/structure/disposalconstruct", t);
-      c.pipeType = path;
-      c.dir = dir;
-      c.name = `disposal ${label!.toLowerCase()} (unanchored)`;
-    }
-    this.playSound("sound/machines/click.ogg", 50, true);
-    log(LogCategory.Game, `${user.ckey} dispensed a ${label} at ${t.x},${t.y},${t.z}`);
+  setAttachLayer(newLayer = PIPING_LAYER_DEFAULT) {
+    this.pipingLayer = newLayer;
+    this.pixelX = (this.pipingLayer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_P_X;
+    this.pixelY = (this.pipingLayer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_P_Y;
   }
 }
-registerUI("pipedispenser", (p, _a, params) => {
-  const d = world.get(Number(params.d));
-  if (d instanceof PipeDispenser && p.mob?.adjacent(d)) d.make(p.mob, Number(params.n));
-});
-registerType("/obj/machinery/pipedispenser", PipeDispenser);
 
-registerUI("rpd", (p, _a, params) => {
-  const r = world.get(Number(params.r));
-  const m = p.mob;
-  if (!(r instanceof RPD) || !m || r.loc !== m) return;
-  const w = String(params.what);
-  if (w === "mode") {
-    r.rpdMode = r.rpdMode === "atmos" ? "disposal" : "atmos";
-    r.rpdChoice = 0;
-  } else if (w === "layer") r.layer2 = r.layer2 >= 3 ? 1 : r.layer2 + 1;
-  else if (w.startsWith("p")) r.rpdChoice = Number(w.slice(1)) || 0;
-  r.attackSelf(m);
-});
-
-registerType("/obj/item/pipe", PipeFitting);
-registerType("/obj/structure/disposalconstruct", DisposalConstruct);
-registerType("/obj/item/pipe_dispenser", RPD);
+registerType("/obj/item/pipe", PipeItem);
+registerType("/obj/item/pipe_meter", PipeMeterItem);

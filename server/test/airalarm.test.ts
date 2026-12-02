@@ -8,7 +8,7 @@ test("air alarms", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { AirAlarm, AALARM_MODE_PANIC, AALARM_MODE_OFF, AALARM_MODE_FLOOD } = await import("../src/game/atmos/airalarm");
-  const { VentPump, Scrubber } = await import("../src/game/atmos/machines");
+  const { VentPump, Scrubber } = await import("../src/game/atmos/unary_devices");
   const { airOf } = await import("../src/game/atmos/air");
   await bootGame();
   // An alarm in a room that has vents and scrubbers

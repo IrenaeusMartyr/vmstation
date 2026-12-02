@@ -7,8 +7,8 @@ process.env.VMSTATION_ENV = "testing";
 test("rpd, pipe construction, hand tele", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { pipelineOf } = await import("../src/game/atmos/pipenet");
-  const { Pipe } = await import("../src/game/atmos/pipes");
+  const { Pipe } = await import("../src/game/atmos/atmosmachinery");
+  const pipelineOf = (p: any) => p.parent;
   const { meleeAttackChain } = await import("../src/game/click");
   await bootGame();
   let floor = null as any;
@@ -21,8 +21,12 @@ test("rpd, pipe construction, hand tele", async () => {
   const rpd = world.spawn<any>("/obj/item/pipe_dispenser", floor);
   h.putInHand(rpd, h.activeHand);
   h.dir = 4;
-  await rpd.afterAttack(floor, h, true);
-  await rpd.afterAttack(floor.getStep(4), h, true);
+  // Build mode only: fittings, not wrenched down yet
+  rpd.mode = 1;
+  rpd.pDir = 4;
+  rpd.preAttack(floor, h);
+  rpd.preAttack(floor.getStep(4), h);
+  await new Promise((r) => setTimeout(r, 50));
   const fits = [floor, floor.getStep(4)].map((t: any) => t.contents.find((c: any) => c.isType("/obj/item/pipe")));
   assert.ok(fits[0] && fits[1], "two fittings");
   const wrench = world.spawn<any>("/obj/item/wrench", floor);
@@ -36,6 +40,7 @@ test("rpd, pipe construction, hand tele", async () => {
   meleeAttackChain(wrench, h, pipes[1], {} as any);
   await new Promise((r) => setTimeout(r, 300));
   assert.ok(pipes[1].destroyed, "unwrenched");
+  assert.ok(floor.getStep(4).contents.some((c: any) => c.isType("/obj/item/pipe")), "the fitting comes back");
   assert.ok((pipelineOf(pipes[0])!.air.gases.o2 ?? 0) > 0.4, "gas kept");
   // Hand tele
   const ht = world.spawn<any>("/obj/item/hand_tele", floor);
