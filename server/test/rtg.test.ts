@@ -17,7 +17,7 @@ test("the RTG and the Void Core", async () => {
   rtg.addAvail = (n: number) => (added += n);
   rtg.powerTick();
   assert.equal(added, 1000);
-  const lines = rtg.examine(world.spawn<any>("/mob/living/carbon/human", spots[1]));
+  const lines = rtg.examine(world.spawn<any>("/mob/living/carbon/human", spots[0]));
   assert.ok(lines.some((l: string) => l.includes("<b>1</b>kW")));
 
   const core = world.spawn<any>("/obj/machinery/power/rtg/abductor", spots[5]);
