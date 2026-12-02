@@ -47,6 +47,8 @@ test("mining gear", async () => {
   assert.ok(suit.examine(user).some((l: string) => l.includes("3/3")));
 
   // Jaunter: opens a tunnel next to you that drops you near a station beacon
+  // the station's own beacons would make the destination a coin toss
+  for (const a of [...world.atoms.values()]) if (a.isType("/obj/item/beacon")) (a as any).qdel();
   const beacon = world.spawn<any>("/obj/item/beacon", world.turfAt(here.x + 10, here.y, here.z) ?? here);
   const j = world.spawn<any>("/obj/item/wormhole_jaunter", here);
   user.putInHands(j);
