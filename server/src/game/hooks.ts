@@ -34,6 +34,10 @@ export const game = {
   hudOverlays(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom): import("@vmstation/shared").Overlay[] | null {
     return null;
   },
+  /** The AI camera net's static: a test for turfs this viewer sees as static, or null if it sees none (cameranet) */
+  cameraStatic(viewer: import("../engine/mob").Mob): ((t: import("../engine/turf").Turf) => boolean) | null {
+    return null;
+  },
   /** Stat panel tabs for a player */
   statTabs(p: Player): import("@vmstation/shared").StatTab[] {
     return p.mob?.statTabs() ?? [];

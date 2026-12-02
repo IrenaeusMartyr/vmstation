@@ -14,7 +14,7 @@ import { registerType } from "../../engine/registry";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { registerEvent } from "./events";
 import { runTimedEvent } from "./round_event";
-import { Camera } from "../machinery/consoles";
+import { Camera } from "../machinery/camera";
 import { Processor } from "../machinery/telecomms";
 import { Light } from "../machinery/lights";
 import { Airlock } from "../machinery/doors";

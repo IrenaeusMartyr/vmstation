@@ -20,8 +20,15 @@ export class Atom extends Datum {
 
   desc: string | null = null;
   density = false;
-  /** Blocks vision */
-  opacity = false;
+  /** Blocks vision. Changes are announced (the AI camera net and lighting care) */
+  protected _opacity = false;
+  get opacity() { return this._opacity; }
+  set opacity(v: boolean) {
+    v = !!v;
+    if (v === this._opacity) return;
+    this._opacity = v;
+    world.events.emit("opacityChanged", this);
+  }
   invisibility = 0;
   /** Flags for what this atom can do. See engine/flags.ts */
   flags1 = 0;

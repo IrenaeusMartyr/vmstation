@@ -24,7 +24,7 @@ import { Intent } from "../../engine/mob";
 export class Door extends Machinery {
   override type = "/obj/machinery/door";
   override density = true;
-  override opacity = true;
+  protected override _opacity = true;
   operating = false;
   glass = false;
   welded = false;
@@ -663,7 +663,7 @@ type FireArea = import("../../engine/area").Area & { firedoors?: Set<Firedoor>; 
 export class Firedoor extends Door {
   override type = "/obj/machinery/door/firedoor";
   override density = false;
-  override opacity = false;
+  protected override _opacity = false;
   override openLayer = 2.6;
   override closingLayer = 3.11;
   override safe = false;
@@ -868,7 +868,7 @@ export class Windoor extends Door {
   override type = "/obj/machinery/door/window";
   override flagsBorder = true;
   override glass = true;
-  override opacity = false;
+  protected override _opacity = false;
   override autoclose = true;
   baseState = "left";
 

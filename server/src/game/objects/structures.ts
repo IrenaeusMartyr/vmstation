@@ -795,7 +795,7 @@ export class Sign extends Structure {
 export class FalseWall extends Structure implements Smoothable {
   override type = "/obj/structure/falsewall";
   override density = true;
-  override opacity = true;
+  protected override _opacity = true;
   smooth = 1;
   canSmoothWith: string[] | null = null;
   smoothCorners?: Overlay[];

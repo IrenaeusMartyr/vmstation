@@ -69,6 +69,10 @@ export class MapScene extends Phaser.Scene {
   /** hud icons per atom (only this player's huds see them) */
   private huds = new Map<number, Overlay[]>();
   private mask!: Phaser.GameObjects.Graphics;
+  /** The AI camera net's static: one animated tile per obscured turf */
+  private camStatic: FramePacket["camStatic"] = null;
+  private staticImages: Phaser.GameObjects.Image[] = [];
+  private staticDef: StateDef | null = null;
   private light!: Phaser.GameObjects.RenderTexture;
   /** One pixel per lighting corner, stretched over the view with linear filtering: the original's corner gradient */
   private lightCorners!: Phaser.Textures.CanvasTexture;
@@ -202,6 +206,10 @@ export class MapScene extends Phaser.Scene {
       this.eye = { x: f.eye.x, y: f.eye.y, z: f.eye.z, follow: f.eye.follow };
       this.drawMask();
     }
+    if (f.camStatic !== undefined) {
+      this.camStatic = f.camStatic;
+      this.drawStatic();
+    }
   }
 
   private tileKey(x: number, y: number) {
@@ -279,6 +287,8 @@ export class MapScene extends Phaser.Scene {
     for (const id of [...this.atoms.keys()]) this.removeAtom(id);
     this.visible = null;
     this.mask.clear();
+    this.camStatic = null;
+    this.drawStatic();
   }
 
   private updateDepth(v: AtomView) {
@@ -405,6 +415,10 @@ export class MapScene extends Phaser.Scene {
     }
     // emissive overlays follow their atom, pixel offset and all (wall mounted machines' lights sit on the wall with them)
     for (const v of this.atoms.values()) for (const e of v.emissive) e.sprite.setPosition(v.container.x + (v.snap.px ?? 0) + (e.ov?.px ?? 0) - TILE / 2, v.container.y + TILE / 2 - (v.snap.py ?? 0) - (e.ov?.py ?? 0));
+    if (this.staticImages.length && this.staticDef) {
+      const frame = frameIndex(this.staticDef, SOUTH, frameAt(this.staticDef, now, false));
+      for (const img of this.staticImages) img.setFrame(frame);
+    }
     this.followCamera();
     if (this.lightDirty && time - this.lastLight > 100) {
       this.lastLight = time;
@@ -537,6 +551,36 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** Black out tiles we can't see (behind walls) */
+  /** cameravis.dmi over every obscured turf, above the world and its lighting (CAMERA_STATIC_PLANE) */
+  private drawStatic() {
+    for (const img of this.staticImages) img.destroy();
+    this.staticImages = [];
+    const st = this.camStatic;
+    if (!st) return;
+    const icon = "icons/effects/cameravis";
+    const meta = metaNow(icon);
+    if (meta === undefined) {
+      void loadIcon(icon).then(() => this.drawStatic());
+      return;
+    }
+    if (!meta) return;
+    this.staticDef = meta.states[""] ?? null;
+    if (!this.staticDef) return;
+    const f = frameAt(this.staticDef, performance.now(), false);
+    for (let row = 0; row < st.h; row++) {
+      for (let col = 0; col < st.w; col++) {
+        if (st.mask[row * st.w + col] !== "1") continue;
+        const x = st.x0 + col;
+        const y = st.y0 - row;
+        const img = this.add.image((x - 1) * TILE, -y * TILE, icon, frameIndex(this.staticDef, SOUTH, f)).setOrigin(0, 0);
+        this.worldLayer.add(img);
+        img.setDepth(17000);
+        this.staticImages.push(img);
+      }
+    }
+    this.worldLayer.sortChildrenFlag = true;
+  }
+
   drawMask() {
     const m = this.mask;
     m.clear();

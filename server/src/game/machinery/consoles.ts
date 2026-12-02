@@ -16,6 +16,7 @@ import { log, LogCategory } from "../../log";
 import { Stat } from "../../engine/mob";
 import { Holochip } from "./slots";
 import { departmentBudgets } from "../economy";
+import { Camera } from "./camera";
 import { stationTime } from "../util";
 
 // ---- the datacore ----
@@ -303,28 +304,6 @@ export function crewMonitorData() {
   return { crew: out };
 }
 
-/** Security cameras. Your view jumps to the camera until you move or close the window */
-export class Camera extends Machinery {
-  override type = "/obj/machinery/camera";
-  cTag: string | null = null;
-  network: string[] = ["ss13"];
-  status = true;
-  /** The assembly it was built from (or that it takes apart into) */
-  assembly: import("./camera_assembly").CameraAssembly | null = null;
-  override initialize() {
-    super.initialize();
-    this.usePower = 0;
-  }
-  override powerChange() {}
-  async wirecutterAct(user: Mob) {
-    this.status = !this.status;
-    this.iconState = this.status ? "camera" : "camera1";
-    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${this.status ? "reactivates" : "deactivates"} ${escapeHtml(this.name)}!</span>`);
-    log(LogCategory.Game, `${user.ckey} ${this.status ? "enabled" : "disabled"} camera ${this.cTag}`);
-    return true;
-  }
-}
-
 export class CameraConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/security";
   network: string[] = ["ss13"];
@@ -356,5 +335,4 @@ registerType("/obj/machinery/computer/secure_data", RecordsConsole);
 registerType("/obj/machinery/computer/med_data", RecordsConsole);
 registerType("/obj/machinery/computer/crew", CrewMonitor);
 registerType("/obj/machinery/computer/warrant", WarrantConsole);
-registerType("/obj/machinery/camera", Camera);
 registerType("/obj/machinery/computer/security", CameraConsole);

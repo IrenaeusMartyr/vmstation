@@ -22,6 +22,8 @@ import { pick } from "../util";
 import { namesFile } from "../strings";
 import { registerUI, openUI, type UIHost } from "../ui";
 import { Radio, broadcast, FREQS } from "../radio";
+import { cameranet, USE_STATIC_NONE, USE_STATIC_OPAQUE, type CameraChunk } from "../silicon/cameranet";
+import { game } from "../hooks";
 
 export interface Laws {
   zeroth: string | null;
@@ -134,18 +136,80 @@ export class Silicon extends Living {
 }
 
 // ---- the AI ----
+/** /mob/camera/aiEye (freelook/eye.dm): the invisible mob the AI looks around the station with. As it moves it
+ * streams the camera net's chunks around it, which decides what the AI sees and what shows as static */
 export class AIEye extends Mob {
   override type = "/mob/camera/aiEye";
   override density = false;
   ai: AI | null = null;
+  visibleCameraChunks = new Set<CameraChunk>();
+  relaySpeech = false;
+  useStatic = USE_STATIC_OPAQUE;
+  staticVisibilityRange = 16;
+  aiDetectorVisible = true;
+  aiDetectorColor = "#FF0000";
+
   override initialize() {
     super.initialize();
-    this.invisibility = 60;
+    // INVISIBILITY_MAXIMUM until the AI makes it visible to observers
+    this.invisibility = 101;
     this.icon = "icons/mob/cameramob";
     this.iconState = "ai_camera";
     this.mouseOpacity = 0;
+    aiEyes.add(this);
+    this.setEyeLoc(this.loc, true);
+  }
+
+  /** setLoc(): move the eye and stream the chunks around its new position */
+  setEyeLoc(T: Atom | null, forceUpdate = false) {
+    const ai = this.ai;
+    if (!ai) return;
+    if (!ai.loc?.isTurf()) return;
+    const turf = T?.getTurf() ?? null;
+    if (!forceUpdate && turf === this.getTurf()) return;
+    this.glideMs = 0;
+    super.forceMove(turf);
+    this.afterMoved();
+  }
+
+  /** Everything setLoc() does after the move: other code (holopads, cores) moves the eye directly too */
+  afterMoved() {
+    const ai = this.ai;
+    if (!ai) return;
+    if (this.useStatic !== USE_STATIC_NONE) ai.cameraVisibility(this);
+    if (ai.client && !ai.multicamOn) ai.eye = this;
+    world.events.emit("aiEyeMoved", ai, this);
+    if (ai.cameraLightOn) ai.lightCameras();
+  }
+
+  override forceMove(dest: Atom | null): boolean {
+    const r = super.forceMove(dest);
+    this.afterMoved();
+    return r;
+  }
+
+  /** Move(): the eye doesn't walk */
+  override canMove() {
+    return false;
+  }
+
+  getViewerClient() {
+    return this.ai?.client ?? null;
+  }
+
+  override destroy() {
+    if (this.ai) {
+      this.ai.allEyes.delete(this);
+      this.ai = null;
+    }
+    for (const c of [...this.visibleCameraChunks]) c.remove(this);
+    aiEyes.delete(this);
+    super.destroy();
   }
 }
+
+/** GLOB.aiEyes */
+export const aiEyes = new Set<AIEye>();
 
 export class AI extends Silicon {
   override type = "/mob/living/silicon/ai";
@@ -166,14 +230,21 @@ export class AI extends Silicon {
   controlledMech: Atom | null = null;
   /** The cyborg shell it's remotely controlling (silicon/ai_shells.ts) */
   deployedShell: Cyborg | null = null;
+  /** Camera movement: how far a keypress carries the eye, building up while acceleration is on */
+  sprint = 10;
+  cooldown = 0;
+  acceleration = 1;
+  tracking = false;
+  cameraFollow: Atom | null = null;
+  multicamOn = false;
+  allEyes = new Set<AIEye>();
+  cameraLightOn = false;
+  litCameras = new Set<Atom & { togglelight(on: boolean): void }>();
 
   override initialize() {
     super.initialize();
     this.icon = this.core.startsWith("llm:") ? "icons/vm/ai_llm" : "icons/mob/ai";
-    const t = this.getTurf();
-    this.aiEye = world.spawn<AIEye>("/mob/camera/aiEye", t);
-    this.aiEye.ai = this;
-    this.eye = this.aiEye;
+    this.createEye();
     this.sight = 16 | 8 | 4;
     this.updateIcon();
     this.addAction({ id: "deploy_shell", name: "Deploy to AI Shell", icon: "icons/mob/actions/actions_AI", state: "ai_shell", use: () => world.events.emit("aiDeployShell", this, null) });
@@ -202,17 +273,89 @@ export class AI extends Silicon {
   override relayMove(dir: number) {
     // Uploaded to an exosuit: the keys drive it
     if (this.controlledMech && this.loc === this.controlledMech) return super.relayMove(dir);
+    this.aiMove(dir);
+    this.nextStep = Date.now() + 50;
+  }
+
+  /** client/AIMove(): each keypress moves the eye a step per 20 sprint, accelerating while the keys are held */
+  aiMove(direct: number) {
     const eye = this.aiEye;
     if (!eye) return;
-    const t = eye.getTurf();
-    if (!t) return;
-    const [dx, dy] = dirOffset(dir);
-    const dest = world.turfAt(t.x + dx * 1, t.y + dy * 1, t.z);
-    if (dest && dest.z === this.z) {
-      eye.glideMs = 50;
-      eye.setLoc(dest, true);
+    const initial = 10;
+    const maxSprint = 50;
+    // Three seconds without moving resets the sprint
+    if (this.cooldown && this.cooldown < Date.now()) this.sprint = initial;
+    for (let i = 0; i < Math.max(this.sprint, initial); i += 20) {
+      const t = eye.getTurf();
+      if (!t) break;
+      const [dx, dy] = dirOffset(direct);
+      const step = world.turfAt(t.x + dx, t.y + dy, t.z);
+      if (step) eye.setEyeLoc(step);
     }
-    this.nextStep = Date.now() + 50;
+    this.cooldown = Date.now() + 500;
+    if (this.acceleration) this.sprint = Math.min(this.sprint + 0.5, maxSprint);
+    else this.sprint = initial;
+    if (!this.tracking) this.cameraFollow = null;
+  }
+
+  /** create_eye() */
+  createEye() {
+    if (this.aiEye && !this.aiEye.destroyed) return;
+    const eye = world.spawn<AIEye>("/mob/camera/aiEye", null);
+    this.aiEye = eye;
+    this.allEyes.add(eye);
+    eye.ai = this;
+    eye.setEyeLoc(this.loc, true);
+    eye.name = `${this.name} (AI Eye)`;
+    this.setEyeobjVisible(true);
+    this.eye = eye;
+  }
+
+  /** set_eyeobj_visible(): observers can see where the AI is looking */
+  setEyeobjVisible(state = true) {
+    const eye = this.aiEye;
+    if (!eye) return;
+    eye.mouseOpacity = state ? 1 : 0;
+    eye.invisibility = state ? 60 : 101;
+  }
+
+  /** view_core(): back to the core */
+  viewCore() {
+    world.events.emit("aiViewCore", this);
+    this.cameraFollow = null;
+    if (this.loc?.isTurf() && (!this.aiEye || this.aiEye.destroyed || !this.aiEye.loc)) {
+      this.toChat("ERROR: Eyeobj not found. Creating new eye...");
+      this.aiEye = null;
+      this.createEye();
+    }
+    this.aiEye?.setEyeLoc(this.loc);
+  }
+
+  /** camera_visibility() */
+  cameraVisibility(moved: AIEye) {
+    cameranet.visibility([moved]);
+  }
+
+  /** toggle_acceleration() */
+  toggleAcceleration() {
+    if (this.incapacitated()) return;
+    this.acceleration = this.acceleration ? 0 : 1;
+    this.toChat(`Camera acceleration has been toggled ${this.acceleration ? "on" : "off"}.`);
+  }
+
+  /** light_cameras(): the cameras near the eye light up while the camera light is on */
+  lightCameras() {
+    world.events.emit("aiLightCameras", this);
+  }
+
+  /** move_camera_by_click(): clicking a turf (or something on one) on the eye's level moves the eye there */
+  moveCameraByClick(A: Atom) {
+    const eye = this.aiEye;
+    if (!eye || !(this.multicamOn || this.eye === eye) || eye.z !== A.getTurf()?.z) return false;
+    if (!A.isTurf() && !A.loc?.isTurf()) return false;
+    this.cameraFollow = null;
+    eye.setEyeLoc(A);
+    return true;
   }
 
   override canMove() {
@@ -262,7 +405,7 @@ export class AI extends Silicon {
   /** Buttons other systems bolt on (malf modules). Clicks on them come out as the "aiAction" event */
   extraActions: { id: string; name: string; icon: string; state: string }[] = [];
   override useAction(id: string) {
-    if (id === "core" && this.aiEye) this.aiEye.forceMove(this.getTurf());
+    if (id === "core") this.viewCore();
     if (id === "laws") this.showLaws();
     if (id === "announce") this.client?.send("ai:announce", {});
     if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);
@@ -858,3 +1001,11 @@ export function spawnSilicon(p: Player, title: string, t: Turf): Silicon {
   log(LogCategory.Game, `${p.ckey} spawned as ${title} ${s.name}`);
   return s;
 }
+
+// The AI's camera static (cameranet.obscured in client.images): turfs no camera sees, around an eye that uses static
+game.cameraStatic = (viewer: Mob) => {
+  const eye = viewer.eye;
+  if (!(eye instanceof AIEye) || eye.useStatic === USE_STATIC_NONE || !eye.visibleCameraChunks.size) return null;
+  return (t: Turf) => cameranet.isObscured(t);
+};
+

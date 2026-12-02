@@ -13,18 +13,16 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { dirOffset } from "@vmstation/shared";
 import { Computer } from "../machinery/computer";
-import { Camera } from "../machinery/consoles";
+import { cameranet } from "../silicon/cameranet";
 import { Slime, mutationTable, SLIME_EVOLUTION_THRESHOLD } from "../mobs/slime";
 import { Living } from "../mobs/living";
 import { MonkeyRecycler } from "./xenobiology";
 
-/** cameranet.checkTurfVis(): a working camera within view of the turf */
+/** cameranet.checkTurfVis(). The console's eye streams the chunks around it, so the turf's chunk exists */
 function cameraSees(t: Turf | null): boolean {
   if (!t) return false;
-  for (const n of world.turfsInRange(t, 7)) {
-    for (const c of n.contents) if (c instanceof Camera && c.status && world.lineOfSight(n, t)) return true;
-  }
-  return false;
+  cameranet.getCameraChunk(t.x, t.y, t.z);
+  return cameranet.checkTurfVis(t);
 }
 
 /** /mob/camera/aiEye/remote/xenobio: stays inside the console's area or xenobiology-compatible ones */

@@ -439,7 +439,7 @@ export class CarpetFloor extends Floor implements Smoothable {
 export class ClosedTurf extends Turf {
   override type = "/turf/closed";
   override density = true;
-  override opacity = true;
+  protected override _opacity = true;
   override blocksAir = true;
 }
 

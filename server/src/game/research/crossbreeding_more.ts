@@ -1008,7 +1008,7 @@ export class SlimeBarricade extends Structure {
 export class SlimeWall extends Structure {
   override type = "/obj/effect/forcefield/slimewall";
   override density = true;
-  override opacity = true;
+  protected override _opacity = true;
   canAtmosPass = 0;
   override initialize() {
     super.initialize();

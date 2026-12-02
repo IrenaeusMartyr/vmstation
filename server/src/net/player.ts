@@ -169,6 +169,7 @@ export class Player {
   private hudDirty = true;
   private lastStat = "";
   private lastMaskKey = "";
+  private lastStaticKey = "";
   statTick = 0;
 
   constructor(ckey: string, key: string, discordId: string, avatar: string | null, rank: AdminRank | null) {
@@ -263,6 +264,7 @@ export class Player {
     this.lastLighting = "";
     this.lastViewRange = -1;
     this.lastMaskKey = "";
+    this.lastStaticKey = "";
     this.hudDirty = true;
     this.lastStat = "";
   }
@@ -375,17 +377,26 @@ export class Player {
         }
       };
       let maskStr = "";
+      // The AI's camera static: obscured turfs show static, and nothing on them is sent
+      const obscured = game.cameraStatic(mob);
+      let staticStr = "";
       for (let my = 0; my < w; my++) {
         const y = yTop - my;
         for (let mx = 0; mx < w; mx++) {
           const vis = mask[my * w + mx];
           maskStr += vis ? "1" : "0";
-          if (!vis) continue;
-          const t = world.turfAt(x0 + mx, y, eye.z);
-          if (!t) continue;
+          const t = vis ? world.turfAt(x0 + mx, y, eye.z) : null;
+          const hidden = !!t && !!obscured && obscured(t);
+          staticStr += hidden ? "1" : "0";
+          if (!t || hidden) continue;
           consider(t);
           for (const c of t.contents) consider(c);
         }
+      }
+      const staticKey = obscured ? `${x0},${yTop},${staticStr}` : "";
+      if (staticKey !== this.lastStaticKey) {
+        this.lastStaticKey = staticKey;
+        frame.camStatic = obscured ? { x0, y0: yTop, w, h: w, mask: staticStr } : null;
       }
       const maskKey = `${x0},${yTop},${maskStr}`;
       if (maskKey !== this.lastMaskKey) {
