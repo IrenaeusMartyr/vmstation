@@ -1,0 +1,241 @@
+// Floors with their own behaviour: light floors you can cycle through colours (and their wired glass and light
+// tiles), grass and snow you can dig up with a shovel, foamed plating you tile over or smash, and the plasma
+// "lava" on the snowdin away mission you can scoop. From turfs/simulated/floor/light_floor.dm, fancy_floor.dm,
+// plating.dm, items/stacks/tiles/light.dm, stacks/sheets/light.dm and mission_code/snowdin.dm.
+import { world } from "../../engine/world";
+import { escapeHtml as e } from "../../engine/atom";
+import type { Item } from "../../engine/item";
+import type { Mob } from "../../engine/mob";
+import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
+import { Floor, Plating, Lava } from "./turfs";
+import { Stack } from "../items/items";
+import type { Movable } from "../../engine/movable";
+import type { Trait } from "../../engine/traits";
+import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { pick, prob, rand } from "../util";
+
+const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
+
+export class LightFloor extends Floor {
+  override type = "/turf/open/floor/light";
+  on = true;
+  /** 0 fine, 1 flickering, 2 breaking, 3 broken */
+  state = 0;
+  coloredlights = ["g", "r", "y", "b", "p", "w", "s", "o", "g"];
+  currentcolor = 1;
+  canModifyColour = true;
+  override initialize() {
+    super.initialize();
+    const cycle = this.isType("/turf/open/floor/light/colour_cycle");
+    if (cycle) {
+      this.canModifyColour = false;
+      this.coloredlights = [this.type.endsWith("dancefloor_a") ? "dancefloor_A" : this.type.endsWith("dancefloor_b") ? "dancefloor_B" : "cycle_all"];
+    }
+    this.updateIcon();
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push("<span class='notice'>There's a <b>small crack</b> on the edge of it.</span>");
+    return l;
+  }
+  override updateIconState() {
+    if (this.broken) {
+      this.iconState = "light_broken";
+      this.lightRange = 0;
+      return;
+    }
+    if (!this.on || this.state === 3) {
+      this.iconState = "light_off";
+      this.lightRange = 0;
+      return;
+    }
+    this.iconState = this.state === 0 ? `light_on-${this.coloredlights[this.currentcolor - 1] ?? "g"}` : this.state === 1 ? `light_on_flicker${pick(["1", "2", "3", "4"])}` : "light_on_broken";
+    this.lightRange = 1;
+  }
+  /** cycle the colours, then off, then back on */
+  override attackHand(user: Mob) {
+    if (!this.canModifyColour) return false;
+    if (!this.on) {
+      this.on = true;
+      this.currentcolor = 1;
+      this.updateIcon();
+      return true;
+    }
+    this.currentcolor++;
+    if (this.currentcolor > this.coloredlights.length) this.on = false;
+    this.updateIcon();
+    void user;
+    return true;
+  }
+  override attackAI(user: Mob) {
+    return this.attackHand(user);
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item.isType("/obj/item/light/bulb")) {
+      // fixing it by bashing it with a light bulb, fun eh?
+      if (this.state && user.unequip(item, true)) {
+        item.qdel();
+        this.state = 0;
+        this.updateIcon();
+        user.toChat("<span class='notice'>You replace the light bulb.</span>");
+      } else user.toChat("<span class='notice'>The light bulb seems fine, no need to replace it.</span>");
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+
+/** The light tile: comes in some condition, and a crowbar takes it back apart */
+export class LightTile extends Stack {
+  override type = "/obj/item/stack/tile/light";
+  lightState = 0;
+  override initialize() {
+    super.initialize();
+    this.lightState = prob(5) ? 3 : prob(5) ? 2 : prob(10) ? 1 : 0;
+  }
+  override attackBy(item: Item, user: Mob) {
+    if (item.isTool("crowbar")) {
+      world.spawn("/obj/item/stack/sheet/metal", user.getTurf());
+      world.spawn("/obj/item/stack/light_w", user.getTurf());
+      this.use(1);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+/** Wired glass: add metal for a light tile, cut the wires back out */
+export class WiredGlass extends Stack {
+  override type = "/obj/item/stack/light_w";
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof Stack && item.isType("/obj/item/stack/sheet/metal")) {
+      if (!item.use(1)) return user.toChat("<span class='warning'>You need one metal sheet to finish the light tile!</span>"), true;
+      world.spawn("/obj/item/stack/tile/light", user.getTurf());
+      user.toChat("<span class='notice'>You make a light tile.</span>");
+      this.use(1);
+      return true;
+    }
+    if (item.isTool("wirecutter")) {
+      world.spawn("/obj/item/stack/cable_coil", user.getTurf(), { amount: 5 });
+      world.spawn("/obj/item/stack/sheet/glass", user.getTurf());
+      this.use(1);
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+}
+/** glass sheet + five cable: wired glass (sheets/glass.dm) */
+world.events.on("itemUsedOn", (item: Item, user: Mob, target: unknown, out: { handled: boolean }) => {
+  if (!(item instanceof Stack) || !item.isType("/obj/item/stack/cable_coil") || !(target instanceof Stack) || target.type !== "/obj/item/stack/sheet/glass") return;
+  out.handled = true;
+  if (item.amount < 5) return user.toChat("<span class='warning'>You need five lengths of coil for this!</span>");
+  item.use(5);
+  user.toChat("<span class='notice'>You attach wire to the glass.</span>");
+  world.spawn("/obj/item/stack/light_w", user.getTurf());
+  target.use(1);
+});
+
+/** Grass and snow: a shovel digs it up */
+export class GrassFloor extends Floor {
+  override type = "/turf/open/floor/grass";
+  override attackBy(item: Item, user: Mob) {
+    if (item.isTool("shovel")) {
+      const ore = pathOf(initial(this.type, "oreType")) ?? "/obj/item/stack/ore/glass";
+      world.spawn(ore, this, { amount: 2 });
+      const verb = String(initial(this.type, "turfverb") ?? "uproot");
+      user.visibleMessage(`${e(user.name)} digs up ${e(this.name)}.`, `<span class='notice'>You ${verb} ${e(this.name)}.</span>`);
+      this.playSound("sound/effects/shovel_dig.ogg", 50, true);
+      this.changeTurf("/turf/open/floor/plating");
+      return true;
+    }
+    // snow won't take a new tile
+    if (this.isType("/turf/open/floor/grass/snow") && item.isType("/obj/item/stack/tile")) return true;
+    return super.attackBy(item, user);
+  }
+}
+
+/** Foamed plating: tile over it, or try to smash through it */
+export class FoamPlating extends Plating {
+  override type = "/turf/open/floor/plating/foam";
+  override attackBy(item: Item, user: Mob) {
+    if (item instanceof Stack && item.isType("/obj/item/stack/tile/plasteel")) {
+      if (item.use(1)) {
+        this.locate("/obj/structure/lattice")?.qdel();
+        user.toChat("<span class='notice'>You reinforce the foamed plating with tiling.</span>");
+        this.playSound("sound/weapons/genhit.ogg", 50, true);
+        this.changeTurf("/turf/open/floor/plating");
+      }
+      return true;
+    }
+    // the foam muffles the blow
+    this.playSound("sound/weapons/tap.ogg", 100, true);
+    user.changeNextMove(8);
+    if (prob(item.force * 20 - 25)) {
+      user.visibleMessage(`<span class='danger'>${e(user.name)} smashes through ${e(this.name)}!</span>`, `<span class='danger'>You smash through ${e(this.name)} with ${e(item.name)}!</span>`);
+      this.changeTurf("/turf/open/space");
+    } else user.toChat(`<span class='danger'>You hit ${e(this.name)}, to no effect!</span>`);
+    return true;
+  }
+}
+
+/** Liquid plasma: scoop some up, but don't get in. It freezes, soaks you in fuel and melts the flesh off your
+ * limbs; a body with nothing organic left becomes a plasmaman */
+const plasmaLimbs = new WeakMap<Human, Set<string>>();
+const PARTS = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"];
+export class PlasmaLava extends Lava {
+  override type = "/turf/open/lava/plasma";
+  override burnStuff(thing: Movable) {
+    if (thing.throwing) return;
+    if (!(thing instanceof Living)) return;
+    if (thing.traits.has("flying" as Trait)) return;
+    const ride = thing.buckledTo as (Movable & { resistanceFlags?: number }) | null;
+    if (ride && ride.isType("/obj/vehicle/ridden/lavaboat/plasma")) return;
+    thing.adjustFireLoss(2);
+    thing.adjustFireStacks(20);
+    thing.bodytemperature -= rand(50, 65);
+    if (thing instanceof Human) this.plasmafy(thing);
+    // the stream keeps working on whoever stays in it
+    thing.addTimer(() => {
+      if (thing.loc === this && !thing.destroyed) this.burnStuff(thing);
+    }, 20);
+  }
+  plasmafy(h: Human) {
+    if (["plasmaman", "android", "synth"].includes(h.speciesId)) return;
+    if (!prob(35)) return;
+    h.adjustToxLoss(15);
+    h.adjustFireLoss(25);
+    const done = plasmaLimbs.get(h) ?? new Set<string>();
+    plasmaLimbs.set(h, done);
+    const organic = PARTS.filter((p) => !done.has(p) && !h.missingLimbs.has(p) && !h.roboticLimbs.has(p));
+    const robotic = PARTS.filter((p) => h.roboticLimbs.has(p));
+    if (organic.length) {
+      const part = pick(organic);
+      done.add(part);
+      h.emote("scream");
+      const name = ({ head: "head", chest: "chest", l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" } as Record<string, string>)[part];
+      h.visibleMessage(`<span class='warning'>${e(h.name)} screams in pain as their ${name} melts down to the bone!</span>`, `<span class='userdanger'>You scream out in pain as your ${name} melts down to the bone, leaving an eerie plasma-like glow where flesh used to be!</span>`);
+    }
+    if (organic.length <= 1 && !robotic.length && done.size >= PARTS.filter((p) => !h.missingLimbs.has(p)).length) {
+      h.igniteMob();
+      h.setSpecies("plasmaman");
+      plasmaLimbs.delete(h);
+      h.visibleMessage(`<span class='warning'>${e(h.name)} bursts into a brilliant purple flame as their entire body is that of a skeleton!</span>`, "<span class='userdanger'>Your senses numb as all of your remaining flesh is turned into a purple slurry, sloshing off your body and leaving only your bones to show in a vibrant purple!</span>");
+    }
+  }
+  override attackBy(item: Item, user: Mob) {
+    const c = item as Item & { reagents?: { total: number; maxVolume: number; add(p: string, n: number): number } };
+    if (!item.isType("/obj/item/reagent_containers/glass") || !c.reagents) return false;
+    if (c.reagents.total >= c.reagents.maxVolume) return user.toChat(`<span class='danger'>${e(item.name)} is full.</span>`), true;
+    c.reagents.add("/datum/reagent/toxin/plasma", rand(5, 10));
+    user.visibleMessage(`${e(user.name)} scoops some plasma from the ${e(this.name)} with ${e(item.name)}.`, `<span class='notice'>You scoop out some plasma from the ${e(this.name)} using ${e(item.name)}.</span>`);
+    return true;
+  }
+}
+
+registerType("/turf/open/floor/light", LightFloor);
+registerType("/obj/item/stack/tile/light", LightTile);
+registerType("/obj/item/stack/light_w", WiredGlass);
+registerType("/turf/open/floor/grass", GrassFloor);
+registerType("/turf/open/floor/plating/foam", FoamPlating);
+registerType("/turf/open/lava/plasma", PlasmaLava);

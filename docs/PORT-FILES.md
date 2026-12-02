@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
+Totals: 1115 ported, 1296 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1471,9 +1471,9 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| glass.dm | ported | 12 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
+| glass.dm | ported | 12 | [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/turfs/turf_odds.ts](../server/src/game/turfs/turf_odds.ts) |
 | leather.dm | typetree only | 18 | - |
-| light.dm | typetree only | 1 | - |
+| light.dm | ported | 1 | [src/game/turfs/turf_odds.ts](../server/src/game/turfs/turf_odds.ts) |
 | mineral.dm | typetree only | 17 | - |
 | sheet_types.dm | ported | 40 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/items/items.ts](../server/src/game/items/items.ts) |
 | sheets.dm | ported | 1 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
@@ -1482,7 +1482,7 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| light.dm | typetree only | 1 | - |
+| light.dm | ported | 1 | [src/game/turfs/turf_odds.ts](../server/src/game/turfs/turf_odds.ts) |
 | tile_mineral.dm | typetree only | 10 | - |
 | tile_types.dm | typetree only | 24 | - |
 
@@ -1708,12 +1708,12 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| fancy_floor.dm | ported | 12 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
-| light_floor.dm | typetree only | 4 | - |
+| fancy_floor.dm | ported | 12 | [src/game/turfs/turf_odds.ts](../server/src/game/turfs/turf_odds.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| light_floor.dm | ported | 4 | [src/game/turfs/turf_odds.ts](../server/src/game/turfs/turf_odds.ts) |
 | mineral_floor.dm | ported | 24 | [src/game/turfs/mineral_turfs.ts](../server/src/game/turfs/mineral_turfs.ts) |
 | misc_floor.dm | ported | 31 | [src/game/antag/clock_scripts.ts](../server/src/game/antag/clock_scripts.ts) |
 | plasteel_floor.dm | typetree only | 48 | - |
-| plating.dm | ported | 2 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| plating.dm | ported | 2 | [src/game/turfs/turf_odds.ts](../server/src/game/turfs/turf_odds.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | reinf_floor.dm | ported | 11 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 
 ## code/game/turfs/simulated/floor/plating
@@ -2525,7 +2525,7 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 | moonoutpost19.dm | typetree only | 26 | - |
 | murderdome.dm | ported | 6 | [src/game/vr.ts](../server/src/game/vr.ts) |
 | research.dm | typetree only | 16 | - |
-| snowdin.dm | typetree only | 86 | - |
+| snowdin.dm | ported | 86 | [src/game/turfs/turf_odds.ts](../server/src/game/turfs/turf_odds.ts) |
 | spacebattle.dm | typetree only | 12 | - |
 | stationCollision.dm | typetree only | 12 | - |
 | undergroundoutpost45.dm | typetree only | 8 | - |

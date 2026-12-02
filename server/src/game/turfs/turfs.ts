@@ -245,7 +245,13 @@ export class Plating extends Floor {
       const target = (item as any).turfType as string | undefined;
       if (target && (item as any).use?.(1)) {
         this.playSound("sound/weapons/genhit.ogg", 50, true);
-        this.changeTurf(target);
+        const placed = this.changeTurf(target) as Turf & { state?: number; updateIcon(): void };
+        // a light tile keeps its condition (flickering, breaking, broken) on the floor
+        const state = (item as { lightState?: number }).lightState;
+        if (state !== undefined && "state" in placed) {
+          placed.state = state;
+          placed.updateIcon();
+        }
       }
       return true;
     }
