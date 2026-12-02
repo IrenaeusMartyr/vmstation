@@ -23,6 +23,7 @@ import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { registerUI } from "../ui";
+import { createSpell, addSpell, removeSpell } from "../spells/spell";
 
 const e = escapeHtml;
 const GOLEM_TRAITS = [Trait.ResistHeat, Trait.NoBreath, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.NoFire, Trait.ChunkyFingers, Trait.RadImmune, Trait.ShockImmune];
@@ -299,27 +300,25 @@ golem("bananium golem", { prefix: "Bananium", infoText: "As a <span class='dange
   },
   onDeath: (h) => void h.playSound("sound/misc/sadtrombone.ogg", 70),
 });
+const RUNIC_SPELLS = ["/obj/effect/proc_holder/spell/targeted/ethereal_jaunt/shift/golem", "/obj/effect/proc_holder/spell/targeted/abyssal_gaze", "/obj/effect/proc_holder/spell/targeted/dominate"];
 golem("runic golem", { prefix: "Runic", infoText: "As a <span class='danger'>Runic Golem</span>, you possess eldritch powers granted by the Elder Goddess Nar'Sie.", nameFn: () => `${pick(["Razor", "Blood", "Dark", "Evil", "Cold", "Pale", "Black", "Silent", "Chaos", "Deadly", "Coldsteel"])} ${pick(["Edge", "Night", "Death", "Razor", "Blade", "Steel", "Calamity", "Twilight", "Shadow", "Nightmare"])}` }, {
   name: "Runic Golem",
   limbsId: "cultgolem",
   greyscale: false,
   sexes: false,
+  // Nar'Sie's gifts, each starting uncharged
   onGain: (h) => {
     addFaction(h, ["cult"]);
-    golemAction(h, "golem_phase", "Phase Shift", "icons/mob/actions/actions_cult", "phaseshift", () => {
-      if (!cooldown(h, "phase", 25_000)) return;
-      // A short jaunt through the veil
-      h.invisibility = 60;
-      h.density = false;
-      h.traits.add(Trait.Jaunting);
-      h.addTimer(() => {
-        h.invisibility = 0;
-        h.density = true;
-        h.traits.delete(Trait.Jaunting);
-      }, 20);
-    });
+    for (const path of RUNIC_SPELLS) {
+      const S = createSpell(path);
+      S.chargeCounter = 0;
+      addSpell(h, S);
+    }
   },
-  onLose: (h) => h.removeAction("golem_phase"),
+  onLose: (h) => {
+    h.faction = h.faction.filter((f) => f !== "cult");
+    for (const path of RUNIC_SPELLS) removeSpell(h, path);
+  },
   life: (h) => {
     const r = (h as Human & { reagents?: { amount(p: string): number } }).reagents;
     if (!r) return;
@@ -510,12 +509,26 @@ golem("capitalist golem", { prefix: "Capitalist", randomEligible: false, infoTex
   limbsId: "ca_golem",
   greyscale: false,
   attackVerb: "monopoliz",
+  onGain: (h) => {
+    h.equipToSlot(world.spawn<Item>("/obj/item/clothing/head/that", h.getTurf()), "head", true);
+    h.equipToSlot(world.spawn<Item>("/obj/item/clothing/glasses/monocle", h.getTurf()), "glasses", true);
+    h.revive(true);
+    h.client?.sendSound({ file: "sound/misc/capitialism.ogg", volume: 100 });
+    // Kept even if the species changes again, as in the original
+    addSpell(h, createSpell("/obj/effect/proc_holder/spell/aoe_turf/knock"));
+  },
 });
 golem("soviet golem", { prefix: "Soviet", randomEligible: false, infoText: "As a <span class='danger'>Soviet Golem</span>, your fist spreads the bright soviet light of communism." }, {
   name: "Soviet Golem",
   limbsId: "s_golem",
   greyscale: false,
   attackVerb: "nationaliz",
+  onGain: (h) => {
+    h.equipToSlot(world.spawn<Item>("/obj/item/clothing/head/ushanka", h.getTurf()), "head", true);
+    h.revive(true);
+    h.client?.sendSound({ file: "sound/misc/Russian_Anthem_chorus.ogg", volume: 100 });
+    addSpell(h, createSpell("/obj/effect/proc_holder/spell/aoe_turf/knock"));
+  },
 });
 
 // ---- reactions to being hit: bluespace teleports, bananium drops peels, bronze gongs ----
