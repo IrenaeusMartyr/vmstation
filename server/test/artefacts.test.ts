@@ -72,7 +72,7 @@ test("wizard artefacts", async () => {
   wiz.client = new Proxy({}, { get: () => () => {} }) as any;
   const blood = wiz.bloodVolume;
   heart.lastPump = -1000;
-  heart.life(wiz);
+  heart.onLife();
   assert.ok(wiz.bloodVolume < blood, "forgot to pump");
   heart.lastPump = -1000;
   wiz.adjustBruteLoss(40);
