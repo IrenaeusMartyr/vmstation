@@ -38,4 +38,14 @@ test("fugitives", async () => {
   machine.addPrisoner(fugitive, f);
   assert.equal(fugitive.loc, machine, "captured");
   assert.ok(f.isCaptured);
+  // The outfits' post_equip(): Waldo's look, his cursed clothes and Knock; the prisoner's number
+  const { equipOutfit } = await import("../src/game/jobs");
+  const S = await import("../src/game/spells/spell");
+  const waldo = world.spawn<any>("/mob/living/carbon/human", at(3, 3));
+  equipOutfit(waldo, "/datum/outfit/waldo");
+  assert.equal(waldo.realName, "Waldo");
+  assert.ok(S.hasSpell(waldo, "/obj/effect/proc_holder/spell/aoe_turf/knock"), "Knock");
+  const con = world.spawn<any>("/mob/living/carbon/human", at(3, 4));
+  equipOutfit(con, "/datum/outfit/prisoner");
+  assert.match(con.realName, /^NTP #CC-0\d{3}$/);
 });

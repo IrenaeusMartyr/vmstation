@@ -6,14 +6,15 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, NODROP, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { MobSpawn } from "../mob_spawn";
 import { AntagDatum, Objective } from "./antag";
-import { equipOutfit, landmarks } from "../jobs";
+import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
+import { createSpell, mindAddSpell } from "../spells/spell";
 import { registerEvent } from "../events/events";
 import { pollGhosts } from "../ghost_poll";
 import { priorityAnnounce, messageAdmins } from "../announce";
@@ -144,6 +145,38 @@ export class HunterSpawn extends MobSpawn {
   }
 }
 registerType("/obj/effect/mob_spawn/human/fugitive", HunterSpawn);
+
+// ---- fugitive_outfits.dm: post_equip() ----
+
+/** fully_replace_character_name() */
+function renameFully(h: Human, name: string) {
+  h.realName = name;
+  h.name = name;
+}
+registerPostEquip("/datum/outfit/prisoner", (h, visualsOnly) => {
+  if (visualsOnly) return;
+  // The same as the lavaland prisoner transport, but from CentCom this time
+  renameFully(h, `NTP #CC-0${rand(111, 999)}`);
+});
+registerPostEquip("/datum/outfit/waldo", (h, visualsOnly) => {
+  if (visualsOnly) return;
+  renameFully(h, "Waldo");
+  h.eyeColor = "#000000";
+  h.gender = "male";
+  h.skinTone = "caucasian3";
+  h.hairStyle = "Business Hair 3";
+  h.facialHairStyle = "Shaved";
+  h.hairColor = "#000000";
+  h.facialHairColor = h.hairColor;
+  h.updateIcon();
+  mindAddSpell(h, createSpell("/obj/effect/proc_holder/spell/aoe_turf/knock"));
+  // The signature clothes are cursed on
+  for (const slot of ["shoes", "w_uniform", "wear_suit", "head", "glasses"] as const) {
+    const I = h.slots[slot];
+    if (I) I.itemFlags |= NODROP;
+  }
+});
+// /datum/outfit/synthetic/post_equip() calls eyes.Insert(src) on the outfit itself, so the glowing eyes never go in
 
 // ---- the event ----
 const OUTFITS: Record<string, string> = { prisoner: "/datum/outfit/prisoner", cultist: "/datum/outfit/yalp_cultist", waldo: "/datum/outfit/waldo", synth: "/datum/outfit/synthetic" };

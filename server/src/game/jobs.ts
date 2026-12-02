@@ -210,7 +210,7 @@ const OUTFIT_SLOTS: [string, SlotName | "l_hand" | "r_hand"][] = [
 ];
 
 /** Dress a human in an outfit datum from the typetree. used for jobs and admin "select equipment" */
-export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: string; jobTitle?: string } = {}) {
+export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: string; jobTitle?: string; visualsOnly?: boolean } = {}) {
   if (!typeExists(outfitPath)) return false;
   const v = resolvedVars(outfitPath);
   const path = (x: unknown) => (typeof x === "string" ? x : (x as any)?.$type ?? null) as string | null;
@@ -240,7 +240,21 @@ export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: str
   // Original outfit implants (sec and heads get mindshields). items/implants.ts does the implanting
   const imps = Array.isArray(v.implants) ? (v.implants as unknown[]).map(path).filter((x): x is string => !!x && typeExists(x)) : [];
   if (imps.length) world.events.emit("outfitImplants", h, imps);
+  // post_equip(): the outfit's own finishing touches
+  for (let p: string | null = outfitPath; p && p !== "/datum/outfit"; p = p.slice(0, p.lastIndexOf("/")) || null) {
+    const fn = POST_EQUIP.get(p);
+    if (fn) {
+      fn(h, opts.visualsOnly ?? false);
+      break;
+    }
+  }
   return true;
+}
+
+/** Outfits' post_equip() procs, by outfit type; a subtype without its own uses its parent's */
+const POST_EQUIP = new Map<string, (h: Human, visualsOnly: boolean) => void>();
+export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: boolean) => void) {
+  POST_EQUIP.set(outfit, fn);
 }
 
 /** Gives a fresh human their job: outfit, id card with access, pda name */
