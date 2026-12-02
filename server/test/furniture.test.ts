@@ -32,7 +32,12 @@ test("furniture", async () => {
   axe.attackHand(u);
   assert.ok(u.held.some((h: any) => h?.isType("/obj/item/twohanded/fireaxe")), "took the axe");
   const door = world.spawn<any>("/obj/structure/mineral_door/wood", floor);
-  const dense = door.density;
-  door.attackHand(u);
-  assert.notEqual(door.density, dense, "door toggled");
+  // Doors open for players only, after a second
+  door.addTimer = (fn: () => void) => fn();
+  await door.tryToSwitchState(u);
+  assert.ok(door.density, "nobody playing, nothing happens");
+  u.client = new Proxy({}, { get: () => () => {} });
+  await door.tryToSwitchState(u);
+  assert.ok(!door.density && door.doorOpened && !door.opacity, "swung open");
+  u.client = null;
 });

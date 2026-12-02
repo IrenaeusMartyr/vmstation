@@ -1552,11 +1552,11 @@ Totals: 1215 ported, 1215 typetree only, 498 not ported, 2928 files.
 | girders.dm | ported | 5 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | grille.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | guillotine.dm | ported | 1 | [src/game/objects/guillotine.ts](../server/src/game/objects/guillotine.ts) |
-| guncase.dm | ported | 3 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
+| guncase.dm | ported | 3 | [src/game/objects/cabinets.ts](../server/src/game/objects/cabinets.ts) |
 | headpike.dm | ported | 2 | [src/game/objects/small_structures.ts](../server/src/game/objects/small_structures.ts) |
 | hivebot.dm | typetree only | 1 | - |
 | holosign.dm | ported | 9 | [src/game/items/holosign.ts](../server/src/game/items/holosign.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
-| janicart.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
+| janicart.dm | ported | 1 | [src/game/objects/cabinets.ts](../server/src/game/objects/cabinets.ts) |
 | kitchen_spike.dm | ported | 2 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/objects/frames.ts](../server/src/game/objects/frames.ts) |
 | ladders.dm | ported | 2 | [src/game/objects/ladders.ts](../server/src/game/objects/ladders.ts) |
 | lattice.dm | ported | 4 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
@@ -1569,7 +1569,7 @@ Totals: 1215 ported, 1215 typetree only, 498 not ported, 2928 files.
 | mop_bucket.dm | ported | 1 | [src/game/objects/safes_and_gym.ts](../server/src/game/objects/safes_and_gym.ts) |
 | morgue.dm | ported | 8 | [src/game/kitchen/carts.ts](../server/src/game/kitchen/carts.ts), [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | musician.dm | ported | 4 | [src/game/items/instruments.ts](../server/src/game/items/instruments.ts) |
-| noticeboard.dm | ported | 9 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
+| noticeboard.dm | ported | 9 | [src/game/objects/cabinets.ts](../server/src/game/objects/cabinets.ts) |
 | petrified_statue.dm | ported | 1 | [src/game/objects/mineral_objects.ts](../server/src/game/objects/mineral_objects.ts) |
 | plasticflaps.dm | ported | 2 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | reflector.dm | ported | 10 | [src/game/objects/shields.ts](../server/src/game/objects/shields.ts) |
@@ -3941,7 +3941,7 @@ Totals: 1215 ported, 1215 typetree only, 498 not ported, 2928 files.
 |---|---|---|---|
 | clipboard.dm | ported | 1 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | contract.dm | ported | 11 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts), [src/game/objects/record_cabinets.ts](../server/src/game/objects/record_cabinets.ts) |
-| filingcabinet.dm | ported | 7 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts), [src/game/objects/record_cabinets.ts](../server/src/game/objects/record_cabinets.ts) |
+| filingcabinet.dm | ported | 7 | [src/game/objects/cabinets.ts](../server/src/game/objects/cabinets.ts), [src/game/objects/record_cabinets.ts](../server/src/game/objects/record_cabinets.ts) |
 | folders.dm | ported | 9 | [src/game/items/office.ts](../server/src/game/items/office.ts) |
 | handlabeler.dm | ported | 3 | [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts) |
 | paper.dm | ported | 4 | [src/game/items/paperwork.ts](../server/src/game/items/paperwork.ts) |

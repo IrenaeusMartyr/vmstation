@@ -11,7 +11,7 @@ import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { Structure, Table, Window } from "./structures";
 import { Crate } from "../cargo/cargo";
-import { MineralDoor } from "./furniture";
+import { MineralDoor, ignite } from "./furniture";
 import { Sink } from "../machinery/station";
 import { Storage } from "../items/storage";
 import { Living } from "../mobs/living";
@@ -71,18 +71,6 @@ export class TrashBin extends Crate {
   }
 }
 
-/** fire_act() on something flammable: it catches and burns down */
-function ignite(o: Window | MineralDoor, heat: number) {
-  o.takeDamage(Math.min(20, Math.max(0, 0.02 * heat)), "burn", "fire", false);
-  if (o.destroyed || (o as { burning?: boolean }).burning) return;
-  (o as { burning?: boolean }).burning = true;
-  const burn = () => {
-    if (o.destroyed) return;
-    o.takeDamage(10, "burn", "fire", false);
-    o.addTimer(burn, 10);
-  };
-  o.addTimer(burn, 10);
-}
 async function patchWithPaper(o: Window | MineralDoor, item: Item, user: Mob) {
   user.visibleMessage(`${e(user.name)} starts to patch the holes in ${e(o.name)}.`, `<span class='notice'>You start patching some of the holes in ${e(o.name)}!</span>`);
   if (!(await user.doAfter(20, o))) return;
@@ -164,9 +152,17 @@ export class PaperFrameDoor extends MineralDoor {
       await patchWithPaper(this, item, user);
       return true;
     }
-    // no welding or picking it apart: only a crowbar takes it down
-    if (item.isTool("welder") || item.isTool("mining")) return true;
     return super.attackBy(item, user);
+  }
+  /** No digging and no welding: a crowbar pries it apart */
+  override async pickaxeDoor() {
+    return false;
+  }
+  override async welderAct() {
+    return true;
+  }
+  override crowbarDeconstructs() {
+    return true;
   }
 }
 

@@ -6,7 +6,7 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { FilingCabinet } from "./furniture";
+import { FilingCabinet } from "./cabinets";
 import { datacore, type CrewRecord } from "../machinery/consoles";
 import { Human } from "../mobs/human";
 

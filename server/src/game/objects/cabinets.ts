@@ -14,6 +14,7 @@ import { Stack } from "../items/items";
 import { accessories } from "../mobs/appearance_data";
 import { prompts } from "../input";
 import { openUI, type UIHost } from "../ui";
+import { Reagents } from "../reagents/holder";
 
 const e = escapeHtml;
 const isBorgOrAlien = (m: Mob) => m.isType("/mob/living/silicon/robot") || m.isType("/mob/living/carbon/alien");
@@ -445,3 +446,384 @@ registerType("/obj/structure/extinguisher_cabinet", ExtinguisherCabinet);
 registerType("/obj/structure/fireaxecabinet", FireaxeCabinet);
 registerType("/obj/structure/tank_dispenser", TankDispenser);
 registerType("/obj/structure/dresser", Dresser);
+
+// ---- filingcabinet.dm ----
+
+/** /obj/structure/filingcabinet: papers, folders, photos and documents, taken back out from its list */
+export class FilingCabinet extends Structure implements UIHost {
+  override type = "/obj/structure/filingcabinet";
+  override density = true;
+  override anchored = true;
+  uiKind = "browse";
+  uiSize: [number, number] = [350, 300];
+
+  override initialize() {
+    super.initialize();
+    // Mapped papers on its tile are filed away
+    if (world.mapload) for (const I of [...(this.loc?.contents ?? [])]) if (I instanceof Item && (I.isType("/obj/item/paper") || I.isType("/obj/item/folder") || I.isType("/obj/item/photo"))) I.forceMove(this);
+  }
+  override deconstruct(_disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      world.spawn("/obj/item/stack/sheet/metal", this.loc, { amount: 2 });
+      for (const I of [...this.contents]) (I as Item).forceMove(this.loc);
+    }
+    this.qdel();
+  }
+  /** The drawer opens for half a second */
+  flickOpen() {
+    const base = String(this.iconState).replace(/-open$/, "");
+    this.iconState = `${base}-open`;
+    this.addTimer(() => {
+      this.iconState = base;
+    }, 5);
+  }
+  override async attackBy(P: Item, user: Mob): Promise<boolean> {
+    if (P.isType("/obj/item/paper") || P.isType("/obj/item/folder") || P.isType("/obj/item/photo") || P.isType("/obj/item/documents")) {
+      if (!user.transferItemTo(P, this)) return true;
+      user.toChat(`<span class='notice'>You put ${e(P.name)} in ${e(this.name)}.</span>`);
+      this.flickOpen();
+      return true;
+    }
+    if (P.isTool("wrench")) {
+      user.toChat(`<span class='notice'>You begin to ${this.anchored ? "unwrench" : "wrench"} ${e(this.name)}.</span>`);
+      if (await P.useTool(this, user, 20, 50)) {
+        user.toChat(`<span class='notice'>You successfully ${this.anchored ? "unwrench" : "wrench"} ${e(this.name)}.</span>`);
+        this.anchored = !this.anchored;
+      }
+      return true;
+    }
+    if (user.intent !== "harm") {
+      user.toChat(`<span class='warning'>You can't put ${e(P.name)} in ${e(this.name)}!</span>`);
+      return true;
+    }
+    return super.attackBy(P, user);
+  }
+  override attackHand(user: Mob) {
+    if (!this.contents.length) {
+      user.toChat(`<span class='notice'>${e(this.name)} is empty.</span>`);
+      return true;
+    }
+    openUI(user, this);
+    return true;
+  }
+  uiTitle() {
+    return this.name;
+  }
+  uiData() {
+    let dat = "<center><table>";
+    for (let i = this.contents.length - 1; i >= 0; i--) {
+      const P = this.contents[i];
+      dat += `<tr><td><a href='#' data-act='retrieve' data-p='${e(JSON.stringify({ id: P.id }))}'>${e(P.name)}</a></td></tr>`;
+    }
+    return { html: `${dat}</table></center>` };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "retrieve") return false;
+    const P = this.contents.find((c) => c.id === Number(params.id)) as Item | undefined;
+    if (P && user.adjacent(this)) {
+      user.putInHands(P);
+      this.flickOpen();
+    }
+    return true;
+  }
+}
+
+// ---- noticeboard.dm ----
+
+/** /obj/structure/noticeboard: up to five notices, which those with access can add, write on and take down */
+export class Noticeboard extends Structure implements UIHost {
+  override type = "/obj/structure/noticeboard";
+  override density = false;
+  override anchored = true;
+  override maxIntegrity = 150;
+  notices = 0;
+  uiKind = "browse";
+  uiSize: [number, number] = [400, 400];
+
+  override initialize() {
+    super.initialize();
+    if (world.mapload) {
+      for (const I of [...(this.loc?.contents ?? [])]) {
+        if (this.notices > 4) break;
+        if (I instanceof Item && I.isType("/obj/item/paper")) {
+          I.forceMove(this);
+          this.notices++;
+        }
+      }
+    }
+    this.iconState = `nboard0${this.notices}`;
+  }
+  override attackBy(O: Item, user: Mob) {
+    if (O.isType("/obj/item/paper") || O.isType("/obj/item/photo")) {
+      if (!this.allowed(user)) return user.toChat("<span class='info'>You are not authorized to add notices</span>"), true;
+      if (this.notices < 5) {
+        if (!user.transferItemTo(O, this)) return true;
+        this.notices++;
+        this.iconState = `nboard0${this.notices}`;
+        user.toChat(`<span class='notice'>You pin the ${e(O.name)} to the noticeboard.</span>`);
+      } else user.toChat("<span class='notice'>The notice board is full</span>");
+      return true;
+    }
+    return super.attackBy(O, user);
+  }
+  override attackHand(user: Mob) {
+    openUI(user, this);
+    return true;
+  }
+  uiTitle() {
+    return "Notices";
+  }
+  uiData(user: Mob) {
+    const auth = this.allowed(user);
+    const a = (act: string, label: string, P: Item) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify({ id: P.id }))}'>${label}</a>`;
+    let dat = `<B>${e(this.name)}</B><BR>`;
+    for (const P of this.contents) {
+      if (!(P instanceof Item)) continue;
+      const paper = P.isType("/obj/item/paper");
+      dat += `${a("read", e(P.name), P)} ${auth ? `${paper ? `${a("write", "Write", P)} ` : ""}${a("remove", "Remove", P)}` : ""}<BR>`;
+    }
+    return { html: dat };
+  }
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    const I = this.contents.find((c) => c.id === Number(params.id)) as Item | undefined;
+    if (!I || I.loc !== this) return false;
+    // For someone handcuffed with the window still open
+    if ((action === "remove" || action === "write") && (user.stat || user.restrained())) return false;
+    if (action === "remove") {
+      I.forceMove(user.loc);
+      user.putInHands(I);
+      this.notices--;
+      this.iconState = `nboard0${this.notices}`;
+    } else if (action === "write") {
+      const pen = user.held.find((h) => h?.isType("/obj/item/pen"));
+      if (pen) await I.attackBy(pen, user);
+      else user.toChat("<span class='notice'>You'll need something to write with!</span>");
+    } else if (action === "read") user.examinate(I);
+    else return false;
+    return true;
+  }
+  override deconstruct(_disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) world.spawn("/obj/item/stack/sheet/metal", this.loc, { amount: 1 });
+    this.qdel();
+  }
+}
+
+// ---- guncase.dm ----
+
+/** /obj/structure/guncase: a locker for guns of its category */
+export class GunCase extends Structure implements UIHost {
+  override type = "/obj/structure/guncase";
+  override anchored = false;
+  override density = true;
+  /** case_type: the gun overlay drawn once per stored gun */
+  caseType = "";
+  gunCategory: unknown = "/obj/item/gun";
+  open = true;
+  capacity = 4;
+  uiKind = "browse";
+  uiSize: [number, number] = [350, 300];
+
+  category() {
+    const v = this.gunCategory;
+    return typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? "/obj/item/gun";
+  }
+  override initialize() {
+    super.initialize();
+    if (world.mapload) {
+      for (const I of [...(this.loc?.contents ?? [])]) {
+        if (I instanceof Item && I.isType(this.category())) I.forceMove(this);
+        if (this.contents.length >= this.capacity) break;
+      }
+    }
+    this.updateIcon();
+  }
+  override buildOverlays() {
+    const o = super.buildOverlays();
+    if (this.caseType && this.contents.length) for (let i = 0; i < this.contents.length; i++) o.push({ icon: this.icon, state: this.caseType, px: 3 * i } as never);
+    const base = String(this.iconState);
+    o.push({ icon: this.icon, state: this.open ? `${base}_open` : `${base}_door` });
+    return o;
+  }
+  override attackBy(I: Item, user: Mob) {
+    if (isBorgOrAlien(user)) return true;
+    if (I.isType(this.category()) && this.open) {
+      if (this.contents.length < this.capacity) {
+        if (!user.transferItemTo(I, this)) return true;
+        user.toChat(`<span class='notice'>You place ${e(I.name)} in ${e(this.name)}.</span>`);
+        this.updateIcon();
+      } else user.toChat(`<span class='warning'>${e(this.name)} is full.</span>`);
+      return true;
+    }
+    if (user.intent !== "harm") {
+      this.open = !this.open;
+      this.updateIcon();
+      return true;
+    }
+    return super.attackBy(I, user);
+  }
+  override attackHand(user: Mob) {
+    if (isBorgOrAlien(user)) return true;
+    if (this.contents.length && this.open) openUI(user, this);
+    else {
+      this.open = !this.open;
+      this.updateIcon();
+    }
+    return true;
+  }
+  uiTitle() {
+    return this.name;
+  }
+  uiData() {
+    let dat = "<div class='block'><h3>Stored Guns</h3><table align='center'>";
+    for (const I of this.contents) dat += `<tr><a href='#' data-act='retrieve' data-p='${e(JSON.stringify({ id: I.id }))}'>${e(I.name)}</a><br>`;
+    return { html: `${dat}</table></div>` };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "retrieve") return false;
+    const O = this.contents.find((c) => c.id === Number(params.id)) as Item | undefined;
+    if (!O || !user.adjacent(this) || !this.open) return false;
+    if (user instanceof Human && !user.putInHands(O)) O.forceMove(this.getTurf());
+    this.updateIcon();
+    return true;
+  }
+}
+
+// ---- janicart.dm ----
+
+/** /obj/structure/janitorialcart: a water bucket with places for a trash bag, mop, spray, light replacer and four signs */
+export class JanitorialCart extends Structure implements UIHost {
+  override type = "/obj/structure/janitorialcart";
+  override anchored = false;
+  override density = true;
+  amountPerTransferFromThis = 5;
+  mybag: Item | null = null;
+  mymop: Item | null = null;
+  myspray: Item | null = null;
+  myreplacer: Item | null = null;
+  signs = 0;
+  readonly maxSigns = 4;
+  reagents!: Reagents;
+  uiKind = "browse";
+  uiSize: [number, number] = [240, 160];
+
+  override initialize() {
+    this.reagents = new Reagents(100, this);
+    super.initialize();
+  }
+  /** wet_mop() */
+  wetMop(mop: Item & { reagents: Reagents; mopcap?: number }, user: Mob): boolean {
+    if (this.reagents.total < 1) {
+      user.toChat(`<span class='warning'>${e(this.name)} is out of water!</span>`);
+      return false;
+    }
+    this.reagents.transferTo(mop.reagents, mop.mopcap ?? 5);
+    user.toChat(`<span class='notice'>You wet ${e(mop.name)} in ${e(this.name)}.</span>`);
+    this.playSound("sound/effects/slosh.ogg", 25, true);
+    return true;
+  }
+  /** put_in_cart() */
+  putInCart(I: Item, user: Mob): boolean {
+    if (!user.transferItemTo(I, this)) return false;
+    user.toChat(`<span class='notice'>You put ${e(I.name)} into ${e(this.name)}.</span>`);
+    return true;
+  }
+  override async attackBy(I: Item, user: Mob): Promise<boolean> {
+    const failMsg = `<span class='warning'>There is already one of those in ${e(this.name)}!</span>`;
+    if (I.isType("/obj/item/mop")) {
+      const m = I as Item & { reagents: Reagents };
+      if (m.reagents.total < m.reagents.maxVolume && this.wetMop(m, user)) return true;
+      if (!this.mymop) {
+        if (this.putInCart(m, user)) this.mymop = m;
+      } else user.toChat(failMsg);
+    } else if (I.isType("/obj/item/storage/bag/trash")) {
+      if (!this.mybag) {
+        if (this.putInCart(I, user)) this.mybag = I;
+      } else user.toChat(failMsg);
+    } else if (I.isType("/obj/item/reagent_containers/spray/cleaner")) {
+      if (!this.myspray) {
+        if (this.putInCart(I, user)) this.myspray = I;
+      } else user.toChat(failMsg);
+    } else if (I.isType("/obj/item/lightreplacer")) {
+      if (!this.myreplacer) {
+        if (this.putInCart(I, user)) this.myreplacer = I;
+      } else user.toChat(failMsg);
+    } else if (I.isType("/obj/item/clothing/suit/caution")) {
+      if (this.signs < this.maxSigns) {
+        if (this.putInCart(I, user)) this.signs++;
+      } else user.toChat(`<span class='warning'>${e(this.name)} can't hold any more signs!</span>`);
+    } else if (this.mybag) await this.mybag.attackBy(I, user);
+    else if (I.isTool("crowbar")) {
+      user.visibleMessage(`${e(user.name)} begins to empty the contents of ${e(this.name)}.`, `<span class='notice'>You begin to empty the contents of ${e(this.name)}...</span>`);
+      if (await I.useTool(this, user, 30)) {
+        user.toChat(`<span class='notice'>You empty the contents of ${e(this.name)}'s bucket onto the floor.</span>`);
+        if (this.loc) this.reagents.reaction(this.loc, 1);
+        this.reagents.clear();
+      }
+    } else return super.attackBy(I, user);
+    this.updateIcon();
+    return true;
+  }
+  override attackHand(user: Mob) {
+    openUI(user, this);
+    return true;
+  }
+  uiTitle() {
+    return this.name;
+  }
+  uiData() {
+    const a = (act: string, label: string) => `<a href='#' data-act='${act}' data-p='{}'>${label}</a><br>`;
+    let dat = "";
+    if (this.mybag) dat += a("garbage", e(this.mybag.name));
+    if (this.mymop) dat += a("mop", e(this.mymop.name));
+    if (this.myspray) dat += a("spray", e(this.myspray.name));
+    if (this.myreplacer) dat += a("replacer", e(this.myreplacer.name));
+    if (this.signs) dat += a("sign", `${this.signs} sign${this.signs === 1 ? "" : "s"}`);
+    return { html: dat };
+  }
+  uiAct(user: Mob, action: string) {
+    if (!user.adjacent(this) || !user.isType("/mob/living")) return false;
+    const take = (key: "mybag" | "mymop" | "myspray" | "myreplacer") => {
+      const I = this[key];
+      if (!I) return;
+      user.putInHands(I);
+      user.toChat(`<span class='notice'>You take ${e(I.name)} from ${e(this.name)}.</span>`);
+      this[key] = null;
+    };
+    switch (action) {
+      case "garbage": take("mybag"); break;
+      case "mop": take("mymop"); break;
+      case "spray": take("myspray"); break;
+      case "replacer": take("myreplacer"); break;
+      case "sign":
+        if (this.signs) {
+          const Sign = this.contents.find((c) => c.isType("/obj/item/clothing/suit/caution")) as Item | undefined;
+          if (Sign) {
+            user.putInHands(Sign);
+            user.toChat(`<span class='notice'>You take a ${e(Sign.name)} from ${e(this.name)}.</span>`);
+            this.signs--;
+          } else this.signs = 0;
+        }
+        break;
+      default:
+        return false;
+    }
+    this.updateIcon();
+    return true;
+  }
+  override buildOverlays() {
+    const o = super.buildOverlays();
+    const add = (state: string) => o.push({ icon: this.icon, state });
+    if (this.mybag) add("cart_garbage");
+    if (this.mymop) add("cart_mop");
+    if (this.myspray) add("cart_spray");
+    if (this.myreplacer) add("cart_replacer");
+    if (this.signs) add(`cart_sign${this.signs}`);
+    if (this.reagents?.total > 0) add("cart_water");
+    return o;
+  }
+}
+
+registerType("/obj/structure/filingcabinet", FilingCabinet);
+registerType("/obj/structure/noticeboard", Noticeboard);
+registerType("/obj/structure/guncase", GunCase);
+registerType("/obj/structure/janitorialcart", JanitorialCart);
