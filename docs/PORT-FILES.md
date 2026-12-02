@@ -485,7 +485,7 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 | rad_insulation.dm | typetree only | 1 | - |
 | radioactive.dm | ported | 1 | [src/game/radiation.ts](../server/src/game/radiation.ts) |
 | remote_materials.dm | ported | 1 | [src/game/mining/silo.ts](../server/src/game/mining/silo.ts) |
-| riding.dm | ported | 4 | [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
+| riding.dm | ported | 4 | [src/game/mobs/carrying.ts](../server/src/game/mobs/carrying.ts), [src/game/vehicles/vehicles.ts](../server/src/game/vehicles/vehicles.ts) |
 | rot.dm | typetree only | 3 | - |
 | rotation.dm | typetree only | 1 | - |
 | shrapnel.dm | typetree only | 1 | - |
@@ -3494,7 +3494,7 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 | dummy.dm | typetree only | 1 | - |
 | emote.dm | typetree only | 15 | - |
 | examine.dm | not ported | 0 | - |
-| human.dm | ported | 59 | [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts) |
+| human.dm | ported | 59 | [src/game/mobs/carrying.ts](../server/src/game/mobs/carrying.ts), [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts) |
 | human_defense.dm | ported | 0 | [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts) |
 | human_defines.dm | ported | 1 | [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
 | human_helpers.dm | not ported | 0 | - |
@@ -3610,7 +3610,7 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 | laws.dm | not ported | 0 | - |
 | life.dm | not ported | 0 | - |
 | login.dm | not ported | 0 | - |
-| robot.dm | ported | 16 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts) |
+| robot.dm | ported | 16 | [src/game/mobs/carrying.ts](../server/src/game/mobs/carrying.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts) |
 | robot_defense.dm | not ported | 0 | - |
 | robot_modules.dm | ported | 22 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
 | robot_movement.dm | not ported | 0 | - |
