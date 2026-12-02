@@ -2383,7 +2383,7 @@ Totals: 1354 ported, 1109 typetree only, 465 not ported, 2928 files.
 | assembly.dm | ported | 1 | [src/game/items/assembly.ts](../server/src/game/items/assembly.ts) |
 | bomb.dm | ported | 1 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
 | doorcontrol.dm | typetree only | 6 | - |
-| flash.dm | ported | 6 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
+| flash.dm | ported | 6 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/flash.ts](../server/src/game/items/flash.ts) |
 | health.dm | ported | 1 | [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts) |
 | helpers.dm | not ported | 0 | - |
 | holder.dm | ported | 1 | [src/game/items/assembly.ts](../server/src/game/items/assembly.ts) |

@@ -15,7 +15,6 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import { Clothing } from "./items";
-import { flashMob, flashProtection } from "../combat/weapons";
 import { ACCESS, allStationAccess } from "../access";
 import { pick, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
@@ -79,15 +78,18 @@ export class LaserPointer extends Item {
     if (target instanceof Carbon) {
       if (user.zoneSelected === "eyes") {
         log(LogCategory.Attack, `${user.ckey} shone a laser pointer in ${target.ckey ?? target.name}'s eyes`);
-        // flash_act(): eyes that aren't protected (or already blind) take the flash
-        const flashed = prob(chance) && !target.isBlind() && flashProtection(target) < 1;
-        if (flashed) flashMob(target, null, false);
+        let severity = 1;
+        if (prob(33)) severity = 2;
+        else if (prob(50)) severity = 0;
+        // The chance to actually hit the eyes depends on the diode
+        const flashed = prob(chance) && target.flashAct(severity);
         out = flashed ? `<span class='notice'>You blind ${e(target.name)} by shining ${e(this.name)} in their eyes.</span>` : `<span class='warning'>You fail to blind ${e(target.name)} by shining ${e(this.name)} at their eyes!</span>`;
       }
     } else if (target.isType("/mob/living/silicon/robot")) {
       const s = target as Living;
       log(LogCategory.Attack, `${user.ckey} shone a laser pointer in ${s.ckey ?? s.name}'s sensors`);
       if (prob(chance)) {
+        s.flashAct(1, false, true);
         s.paralyze(rand(100, 200));
         s.toChat("<span class='danger'>Your sensors were overloaded by a laser!</span>");
         out = `<span class='notice'>You overload ${e(s.name)} by shining ${e(this.name)} at its sensors.</span>`;

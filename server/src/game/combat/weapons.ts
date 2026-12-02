@@ -781,98 +781,11 @@ export async function resistRestraints(m: Human) {
 }
 
 // ---- flashes ----
-export class Flash extends Item {
-  override type = "/obj/item/assembly/flash";
-  times = 0;
-  burnt = false;
-  lastUsed = 0;
-  override initialize() {
-    super.initialize();
-    if (!this.icon) this.icon = "icons/obj/assemblies/new_assemblies";
-    if (!this.iconState) this.iconState = "flash";
-  }
-  tryUse(user: Mob): boolean {
-    if (this.burnt) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is burnt out!</span>`);
-      return false;
-    }
-    if (Date.now() - this.lastUsed < 1000) return false;
-    this.lastUsed = Date.now();
-    this.times++;
-    // Burnout chance, the original was prob(times*2) after 5 uses-ish
-    if (this.times > 4 && prob(this.times * 2)) {
-      this.burnt = true;
-      this.iconState = "flashburnt";
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} burns out!</span>`);
-    }
-    this.addTimer(() => (this.times = Math.max(0, this.times - 1)), 100);
-    this.playSound("sound/weapons/flash.ogg", 100, true);
-    world.fx({ kind: "flick", target: this.id, state: "flash2", icon: this.icon, duration: 300 }, this);
-    return true;
-  }
-  override attack(target: Mob, user: Mob) {
-    if (!this.tryUse(user)) return;
-    user.doAttackAnimation(target, this);
-    if (target instanceof Living) flashMob(target, user, true);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} flashed ${target.ckey ?? "npc"}/${target.name}`);
-  }
-  override attackSelf(user: Mob) {
-    if (!this.tryUse(user)) return;
-    // Area flash: everyone around gets a weaker flash
-    for (const m of world.mobsInView(user, 3)) if (m !== user && m instanceof Living) flashMob(m, user, false);
-  }
-}
-
-/** Flash protection: sunglasses/welding helmets/hardsuit helmets (Living.flashProtection) */
+/** get_eye_protection(): kept for the callers that read it here */
 export function flashProtection(m: Living): number {
   return m.flashProtection();
 }
 
-export function flashMob(m: Living, user: Mob | null, targeted: boolean) {
-  if (m.stat === Stat.Dead || m.isBlind()) return;
-  const prot = flashProtection(m);
-  if (prot >= 1) {
-    user?.toChat(`<span class='warning'>${escapeHtml(m.name)}'s eyes are protected!</span>`);
-    return;
-  }
-  m.client?.sendFx({ kind: "flash", duration: 1500 });
-  m.eyeBlurry = Math.max(m.eyeBlurry, 3);
-  if (targeted) {
-    m.knockdown(m instanceof Human ? 50 : 30);
-    m.confused = Math.max(m.confused, 5);
-    m.visibleMessage(`<span class='danger'>${escapeHtml(user?.name ?? "Something")} blinds ${escapeHtml(m.name)} with the flash!</span>`, "<span class='userdanger'>You are blinded by the flash!</span>", undefined, m);
-  } else {
-    m.confused = Math.max(m.confused, 3);
-    m.toChat("<span class='warning'>The flash blinds you!</span>");
-  }
-  world.events.emit("flashed", m, user, targeted);
-}
-
-/** Hypnotic flash (uplink, feature list). Puts the target in a trance: the next thing they hear
- * said nearby becomes an irresistible compulsion, like the original hypnosis brain trauma */
-export class HypnoticFlash extends Flash {
-  override type = "/obj/item/assembly/flash/hypnotic";
-  override attack(target: Mob, user: Mob) {
-    if (!this.tryUse(user)) return;
-    user.doAttackAnimation(target, this);
-    if (!(target instanceof Living) || target.flashProtection() > 0 || target.isBlind()) {
-      user.toChat("<span class='warning'>It doesn't seem to work on them.</span>");
-      return;
-    }
-    target.client?.sendFx({ kind: "flash", duration: 3000 });
-    user.visibleMessage(`<span class='disarm'>${escapeHtml(user.name)} blinds ${escapeHtml(target.name)} with the flash!</span>`, `<span class='danger'>You hypno-flash ${escapeHtml(target.name)}!</span>`);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} hypno-flashed ${target.ckey ?? "npc"}/${target.name}`);
-    // flash_carbon(): a vulnerable mind falls into a trance, anyone else just relaxes
-    if (Living.hypnosisVulnerable?.(target)) {
-      world.events.emit("applyStatus", target, "trance", 200, true);
-    } else {
-      target.toChat("<span class='notice'>The light makes you feel oddly relaxed...</span>");
-      target.confused += Math.min(target.confused + 10, 20);
-      target.dizziness += Math.min(target.dizziness + 10, 20);
-      world.events.emit("applyStatus", target, "pacify", 100);
-    }
-  }
-}
 
 // ---- grenades ----
 export class Grenade extends Item {
@@ -944,8 +857,6 @@ registerType("/obj/item/ammo_box", AmmoBox);
 registerType("/obj/item/melee/baton", StunBaton);
 registerType("/obj/item/restraints/handcuffs", Handcuffs);
 registerType("/obj/item/restraints/legcuffs/bola", Bola);
-registerType("/obj/item/assembly/flash", Flash);
 registerType("/obj/item/grenade", Grenade);
-registerType("/obj/item/assembly/flash/hypnotic", HypnoticFlash);
 void [dirTo, pick];
 void ({} as Movable);

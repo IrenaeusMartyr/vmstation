@@ -24,7 +24,7 @@ test("status effects", async () => {
   const user = world.spawn<any>("/mob/living/carbon/human", t);
   user.toChat = () => {};
   const flash = world.spawn<any>("/obj/item/assembly/flash/hypnotic", t);
-  flash.tryUse = () => true;
+  flash.tryUseFlash = () => true;
   flash.attack(h, user);
   assert.ok(S.hasStatus(h, "pacify") && h.hasTrait("pacifism"));
   // a hallucinating one falls into a trance, and the next words become a hypnosis

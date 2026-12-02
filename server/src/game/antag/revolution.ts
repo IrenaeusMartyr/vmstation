@@ -73,19 +73,15 @@ export function deconvert(h: Human) {
   h.visibleMessage(`<span class='notice'>${escapeHtml(h.name)} looks like they just remembered their real allegiance!</span>`);
 }
 
-// Flashing someone as a head rev converts them
-world.events.on("flashed", (target: Mob, user: Mob | null, targeted: boolean) => {
-  if (!targeted || !revState.active || !(target instanceof Human) || !(user instanceof Human)) return;
-  const r = user.antags.get("rev") as Revolutionary | undefined;
-  if (!r?.head) return;
-  if (target.hasTrait(Trait.Mindshield)) {
-    user.toChat("<span class='warning'>They're too close-minded to be converted!</span>");
-    return;
-  }
-  convert(target, user);
+// terrible_conversion_proc(): a head revolutionary's flash converts whoever it blinds
+world.events.on("revFlashCheck", (user: Mob, out: { isHead: boolean }) => {
+  const r = user instanceof Human ? (user.antags.get("rev") as Revolutionary | undefined) : undefined;
+  if (revState.active && r?.head) out.isHead = true;
 });
-
-
+world.events.on("revFlashConvert", (target: Mob, user: Mob, out: { converted: boolean }) => {
+  if (!(target instanceof Human) || !(user instanceof Human)) return;
+  out.converted = convert(target, user);
+});
 
 // Security and the captain get mindshields at roundstart like the original outfits
 world.events.on("roundStart", () => {

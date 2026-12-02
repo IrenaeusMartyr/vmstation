@@ -20,7 +20,8 @@ import { ghostize } from "../mobs/observer";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
-import { Cell, EnergyGun, Flash, flashMob, fireProjectile } from "../combat/weapons";
+import { Cell, EnergyGun, fireProjectile } from "../combat/weapons";
+import { Flash, flashLightingFx } from "../items/flash";
 import { GlassContainer, ReagentContainer } from "../reagents/containers";
 import { airOf, SSair } from "../atmos/air";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
@@ -229,7 +230,7 @@ export class Flasher extends Machinery {
     super.powerChange();
     if (this.powered() && this.anchored && this.bulb) {
       this.stat &= ~NOPOWER;
-      this.iconState = this.bulb.burnt ? `${this.baseState}1-p` : `${this.baseState}1`;
+      this.iconState = this.bulb.burntOut ? `${this.baseState}1-p` : `${this.baseState}1`;
     } else {
       this.stat |= NOPOWER;
       this.iconState = `${this.baseState}1-p`;
@@ -295,45 +296,40 @@ export class Flasher extends Machinery {
   }
   flash() {
     if (!this.powered() || !this.bulb) return false;
-    if (this.bulb.burnt || (this.lastFlash && world.time < this.lastFlash + 150)) return false;
-    // flash_recharge(30): heavy use can burn the bulb out
-    const passed = (Date.now() - this.bulb.lastUsed) / 1000;
-    this.bulb.times = Math.max(0, this.bulb.times - Math.floor(passed / 30));
-    this.bulb.lastUsed = Date.now();
-    if (prob(this.bulb.times * 3)) {
-      this.bulb.burnt = true;
-      this.bulb.iconState = "flashburnt";
+    if (this.bulb.burntOut || (this.lastFlash && world.time < this.lastFlash + 150)) return false;
+    // The bulb can burn out if it's used too often too fast
+    if (!this.bulb.flashRecharge(30)) {
       this.powerChange();
       return false;
     }
     this.playSound("sound/weapons/flash.ogg", 100, true);
     world.fx({ kind: "flick", id: this.id, state: `${this.baseState}_flash`, duration: 400 }, this);
+    flashLightingFx(this, 3.8, 3, "#ffffff");
     this.lastFlash = world.time || Date.now() / 100;
     this.usePowerOnce(1000);
     let flashed = false;
-    for (const m of world.mobsInView(this, 7)) {
-      if (!(m instanceof Living) || Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) > this.range) continue;
-      if (m.flashProtection() >= 1 || m.isBlind?.()) continue;
-      m.client?.sendFx({ kind: "flash", duration: 1500 });
-      m.paralyze(this.strength);
-      flashed = true;
+    for (const L of world.mobsInView(this, 7)) {
+      if (!(L instanceof Living) || Math.max(Math.abs(L.x - this.x), Math.abs(L.y - this.y)) > this.range) continue;
+      if (L.flashAct(1, false, true)) {
+        L.paralyze(this.strength);
+        flashed = true;
+      }
     }
-    if (flashed) this.bulb.times++;
+    if (flashed) this.bulb.timesUsed++;
     return true;
   }
   override empAct(severity: number) {
     super.empAct(severity);
     if (this.stat & (BROKEN | NOPOWER) || !this.bulb || !prob(75 / severity)) return;
     this.flash();
-    this.bulb.burnt = true;
-    this.bulb.iconState = "flashburnt";
+    this.bulb.burnOut();
     this.powerChange();
   }
   override objBreak() {
     if (this.stat & BROKEN) return;
     this.stat |= BROKEN;
     if (this.bulb) {
-      this.bulb.burnt = true;
+      this.bulb.burnOut();
       this.powerChange();
     }
   }

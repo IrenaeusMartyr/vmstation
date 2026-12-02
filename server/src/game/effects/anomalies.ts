@@ -23,7 +23,6 @@ import { explosion } from "../explosion";
 import { priorityAnnounce } from "../announce";
 import { airOf, airUpdate } from "../atmos/air";
 import { GasMixture } from "../atmos/gas";
-import { flashMob } from "../combat/weapons";
 import { pollGhosts } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -235,7 +234,7 @@ export class BluespaceAnomaly extends Anomaly {
     to.playSound("sound/effects/phasein.ogg", 100, true);
     priorityAnnounce("Massive bluespace translocation detected.", "Anomaly Alert");
     const flashed = new Set<Mob>();
-    for (const m of world.mobsInView(to, 7)) if (m instanceof Carbon && flashMob(m, null, false)) flashed.add(m);
+    for (const m of world.mobsInView(to, 7)) if (m instanceof Carbon && m.flashAct()) flashed.add(m);
     const dx = to.x - from.x, dy = to.y - from.y;
     const movers: Movable[] = [];
     for (let x = from.x - 12; x <= from.x + 12; x++) for (let y = from.y - 12; y <= from.y + 12; y++) {
