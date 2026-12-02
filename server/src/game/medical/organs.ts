@@ -221,71 +221,6 @@ export class Organ extends Item {
   }
 }
 
-// LIGHTING_PLANE_ALPHA_*: how much of the darkness a pair of eyes leaves in place
-const LIGHTING_ALPHAS = [255, 192, 128, 0];
-const LIGHTING_PLANE_ALPHA_NV_TRAIT = 245;
-
-/** eyes.dm: the eyes set how dark the dark looks (lighting_alpha). Night vision eyes cycle it from an action button */
-export class Eyes extends Organ {
-  override type = "/obj/item/organ/eyes";
-  seeInDark = 2;
-  /** Unset on ordinary eyes: normal darkness, or a little less with the Night Vision quirk */
-  lightingAlpha: number | null = null;
-  nightVision = false;
-  get actionId() {
-    return `eyes_${this.id}`;
-  }
-  alphaFor(owner: Human) {
-    const eyes = this.lightingAlpha ?? (owner.hasTrait("night_vision" as Trait) ? LIGHTING_PLANE_ALPHA_NV_TRAIT : 255);
-    // update_sight(): glasses can let more of the dark through (lighting_alpha = min(...))
-    const g = owner.slots.glasses as (Item & { lightingAlpha?: number | null }) | null;
-    return g?.lightingAlpha != null ? Math.min(eyes, g.lightingAlpha) : eyes;
-  }
-  /** update_sight() for the parts the eyes own */
-  applyTo(owner: Human) {
-    owner.seeInDark = this.seeInDark;
-    owner.lightingAlpha = this.alphaFor(owner);
-    if (this.nightVision && !owner.actions.some((a) => a.id === this.actionId)) {
-      owner.addAction({ id: this.actionId, name: `Use ${this.name}`, icon: this.icon, state: this.iconState, use: () => this.cycle(owner) });
-    }
-  }
-  /** night_vision/ui_action_click: visible, mostly visible, mostly invisible, invisible, round again */
-  cycle(owner: Human) {
-    const i = LIGHTING_ALPHAS.indexOf(this.lightingAlpha ?? 255);
-    this.lightingAlpha = LIGHTING_ALPHAS[(i + 1) % LIGHTING_ALPHAS.length];
-    if (this.loc === owner) owner.lightingAlpha = this.lightingAlpha;
-  }
-  override onLife() {
-    super.onLife();
-    const owner = this.owner;
-    if (!(owner instanceof Human)) return;
-    if (owner.lightingAlpha !== this.alphaFor(owner) || owner.seeInDark !== this.seeInDark) this.applyTo(owner);
-    // Past 20 damage sight is impaired, and a failed pair is blind
-    if (this.failing && this.damage < this.maxHealth) this.organFlags &= ~ORGAN_FAILING;
-    if (this.failing) owner.eyeBlind = Math.max(owner.eyeBlind, 2);
-    else if (this.damage > 20) owner.eyeBlurry = Math.max(owner.eyeBlurry, this.damage > 30 ? 2 : 1);
-  }
-  override insert(M: Carbon, special = false, dropIfReplaced = true) {
-    super.insert(M, special, dropIfReplaced);
-    if (M instanceof Human) this.applyTo(M);
-  }
-  override remove(M: Carbon, special = false) {
-    if (M instanceof Human) {
-      M.seeInDark = 2;
-      M.lightingAlpha = 255;
-      M.removeAction(this.actionId);
-    }
-    super.remove(M, special);
-  }
-}
-
-world.events.on("organRemoved", (h: Human, o: Organ) => {
-  if (!(o instanceof Eyes)) return;
-  h.seeInDark = 2;
-  h.lightingAlpha = 255;
-  h.removeAction(o.actionId);
-});
-
 /** carbon/is_eyes_covered(): the head, mask or glasses covering the eyes, if any */
 export function eyesCovered(C: Human): Item | null {
   const { head, wear_mask: mask, glasses } = C.slots;
@@ -628,7 +563,6 @@ world.events.on("defibCheck", (h: Human, result: { reason: string | null }) => {
 registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
 registerType("/obj/item/organ/brain/alien", AlienBrain);
-registerType("/obj/item/organ/eyes", Eyes);
 
 world.events.on("healAllOrgans", (m: Mob) => {
   if (!(m instanceof Carbon)) return;
@@ -709,13 +643,6 @@ world.events.on("eyesFlashed", (m: Mob, damage: number) => {
   }
 });
 
-// eyes/on_life(): damaged eyes blur the edges of your sight (a failed pair blinds you, see isBlind)
-world.events.on("humanScreens", (h: Human, out: string[]) => {
-  if (h.stat === Stat.Dead) return;
-  const eyes = getOrgan(h, "eye_sight");
-  if (!eyes || eyes.failing || eyes.damage <= 20) return;
-  out.push(eyes.damage > 30 ? "impaired:2" : "impaired:1");
-});
 
 // ---- organs and the limbs they live in (dismemberment.dm transfer_to_limb, attach_limb) ----
 /** The organs in a body zone, by each organ's own zone (a dullahan's head organs live in its chest) */

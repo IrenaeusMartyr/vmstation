@@ -3412,7 +3412,7 @@ Totals: 1238 ported, 1197 typetree only, 493 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| carbon.dm | ported | 1 | [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
+| carbon.dm | ported | 1 | [src/game/medical/internal_organs/eyes.ts](../server/src/game/medical/internal_organs/eyes.ts), [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
 | carbon_defense.dm | ported | 0 | [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mobs/limbs.ts](../server/src/game/mobs/limbs.ts) |
 | carbon_defines.dm | typetree only | 1 | - |
 | carbon_movement.dm | ported | 0 | [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/slippery.ts](../server/src/game/slippery.ts) |
@@ -4712,7 +4712,7 @@ Totals: 1238 ported, 1197 typetree only, 493 not ported, 2928 files.
 | augments_internal.dm | ported | 7 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | autosurgeon.dm | ported | 6 | [src/game/medical/cyberimps.ts](../server/src/game/medical/cyberimps.ts) |
 | ears.dm | ported | 5 | [src/game/medical/internal_organs/ears.ts](../server/src/game/medical/internal_organs/ears.ts) |
-| eyes.dm | ported | 15 | [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| eyes.dm | ported | 15 | [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/internal_organs/eyes.ts](../server/src/game/medical/internal_organs/eyes.ts) |
 | heart.dm | ported | 7 | [src/game/antag/artefacts.ts](../server/src/game/antag/artefacts.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/items/emp_reactions.ts](../server/src/game/items/emp_reactions.ts), [src/game/medical/internal_organs/heart.ts](../server/src/game/medical/internal_organs/heart.ts) |
 | helpers.dm | not ported | 0 | - |
 | liver.dm | ported | 6 | [src/game/medical/internal_organs/liver.ts](../server/src/game/medical/internal_organs/liver.ts) |

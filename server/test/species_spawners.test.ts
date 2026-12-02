@@ -13,7 +13,8 @@ test("playable species, the dwarf portal and replica pods", async () => {
   const { SSticker } = await import("../src/game/ticker");
   const { ghostize } = await import("../src/game/mobs/observer");
   const { MigrantSpawner, AlcoholVessel, dwarves } = await import("../src/game/mining/dwarves");
-  const { getOrgan, Eyes } = await import("../src/game/medical/organs");
+  const { getOrgan } = await import("../src/game/medical/organs");
+  const { Eyes } = await import("../src/game/medical/internal_organs/eyes");
   const { ReplicaPodSeed } = await import("../src/game/botany/replicapod");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -57,7 +58,7 @@ test("playable species, the dwarf portal and replica pods", async () => {
   // The species' organs: night vision eyes and the alcohol vessel
   const eyes = getOrgan(dwarf, "eye_sight") as any;
   assert.ok(eyes instanceof Eyes && eyes.type === "/obj/item/organ/eyes/night_vision" && dwarf.lightingAlpha === 192, "sees in the dark");
-  eyes.cycle(dwarf);
+  (eyes as any).uiActionClick();
   assert.equal(dwarf.lightingAlpha, 128, "the eyes' action button cycles the darkness");
   const vessel = getOrgan(dwarf, "dwarf_organ") as any;
   assert.equal(vessel instanceof AlcoholVessel, true);

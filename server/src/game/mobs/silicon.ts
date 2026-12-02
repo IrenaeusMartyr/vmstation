@@ -1087,7 +1087,7 @@ export class AI extends Silicon {
   }
 
   /** update_sight(): no scanners while running on the backup battery */
-  updateSight() {
+  override updateSight() {
     this.sight = this.aiRestorePowerRoutine ? 0 : 16 | 8 | 4;
   }
 

@@ -509,12 +509,8 @@ export class MonkeyCube extends Snack {
   }
 }
 
-// ---- vision: mesons see walls, thermals see people through them ----
-world.events.on("equipChanged", (h: Human) => {
-  const g = h.slots.glasses;
-  const flags = g ? Number((g as Item & { visionFlags?: number }).visionFlags ?? initial<number>(g.type, "visionFlags") ?? 0) : 0;
-  h.sight = flags;
-});
+// Vision from glasses (mesons see walls, thermals see people through them) is update_sight()'s
+// (medical/internal_organs/eyes.ts)
 
 registerType("/obj/item/stack/medical", MedicalStack);
 registerType("/obj/item/extinguisher", Extinguisher);

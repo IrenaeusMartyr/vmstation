@@ -7,7 +7,7 @@ import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { Clothing } from "./items";
 import { Human } from "../mobs/human";
-import { Eyes, Organ, getOrgan } from "../medical/organs";
+import { getOrgan } from "../medical/organs";
 import { prob } from "../util";
 
 /** flash_act(visual = TRUE): just the white flash */
@@ -48,19 +48,6 @@ export class ThermalGlasses extends Clothing {
   }
 }
 
-export class RoboticEyes extends Eyes {
-  override type = "/obj/item/organ/eyes/robotic";
-  override empAct(severity: number) {
-    super.empAct(severity);
-    // the flashlight and shielded eyes shrug it off
-    if (this.isType("/obj/item/organ/eyes/robotic/flashlight") || this.isType("/obj/item/organ/eyes/robotic/shield")) return;
-    const owner = this.loc;
-    if (!(owner instanceof Human) || prob(10 * severity)) return;
-    owner.toChat("<span class='warning'>Static obfuscates your vision!</span>");
-    visualFlash(owner);
-  }
-}
 
 registerType("/obj/item/clothing/glasses/hud", HudGlasses);
 registerType("/obj/item/clothing/glasses/thermal", ThermalGlasses);
-registerType("/obj/item/organ/eyes/robotic", RoboticEyes);

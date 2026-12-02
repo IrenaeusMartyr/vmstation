@@ -460,6 +460,21 @@ export class Living extends Mob {
     if (this.onFire && this.fireStacks <= 0) this.extinguish();
   }
 
+  // ---- blindness (become_blind/cure_blind) ----
+  /** Where the blindness comes from: eye damage, covered eyes, flashlight eyes */
+  blindSources = new Set<string>();
+  becomeBlind(source: string) {
+    if (this.blindSources.has(source)) return;
+    this.blindSources.add(source);
+    this.updateHud();
+  }
+  cureBlind(source: string) {
+    if (!this.blindSources.delete(source)) return;
+    this.updateHud();
+  }
+  /** update_sight(): carbons set theirs from their eyes and glasses (medical/internal_organs/eyes.ts) */
+  updateSight() {}
+
   /** How well your eyes are covered vs flashes. 1 = sunglasses, 2 = welding */
   flashProtection(): number {
     return 0;

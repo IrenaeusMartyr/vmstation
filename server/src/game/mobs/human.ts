@@ -193,6 +193,11 @@ export class Carbon extends Living {
   failedLastBreath = false;
   /** co2overloadtime: when they started breathing too much carbon dioxide */
   co2overloadtime = 0;
+  /** update_sight(): set by medical/internal_organs/eyes.ts */
+  static updateSightHook: ((C: Carbon) => void) | null = null;
+  override updateSight() {
+    Carbon.updateSightHook?.(this);
+  }
   /** handle_organs(): set by medical/organs.ts */
   static handleOrgansHook: ((C: Carbon) => void) | null = null;
   /** The carbon's ears, set by medical/internal_organs/ears.ts: deafness is theirs */
@@ -697,8 +702,11 @@ export class Human extends Carbon {
     this.name = this.visibleName();
   }
 
+  /** get_eye_protection(): the eyes' own protection (no eyes, nothing to flash) and the gear's */
   override flashProtection(): number {
-    let p = 0;
+    const E = this.contents.find((o) => (o as Item & { slot?: string; owner?: unknown }).slot === "eye_sight" && (o as Item & { owner?: unknown }).owner === this) as (Item & { flashProtect?: number }) | undefined;
+    if (!E) return Infinity;
+    let p = E.flashProtect ?? 0;
     for (const i of [this.slots.glasses, this.slots.head, this.slots.wear_mask] as any[]) if (i?.flashProtect) p += i.flashProtect;
     return p;
   }
@@ -715,7 +723,7 @@ export class Human extends Carbon {
 
   override isBlind() {
     // become_blind(EYES_COVERED): a tint of 3 or more (blindfolds) blinds you
-    return this.eyeBlind > 0 || this.hasTrait(Trait.Blind) || this.totalTint() >= 3;
+    return this.eyeBlind > 0 || this.hasTrait(Trait.Blind) || this.blindSources.size > 0 || this.totalTint() >= 3;
   }
 
   // ---- appearance ----

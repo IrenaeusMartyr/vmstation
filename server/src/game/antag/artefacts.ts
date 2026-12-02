@@ -83,7 +83,6 @@ export class Rend extends Effect {
 }
 
 // ---- the scrying orb ----
-const XRAY = 4 | 8 | 16;
 export class ScryingOrb extends Item {
   override type = "/obj/item/scrying";
   currentOwner: Mob | null = null;
@@ -102,14 +101,16 @@ export class ScryingOrb extends Item {
       const h = holder as Mob | null;
       if (this.currentOwner && this.currentOwner !== h) {
         this.currentOwner.toChat("<span class='notice'>Your otherworldly vision fades...</span>");
-        this.currentOwner.sight &= ~XRAY;
+        (this.currentOwner as Living).traits?.delete("xray_vision" as Trait);
+        (this.currentOwner as Living).updateSight?.();
         (this.currentOwner as Living).traits?.delete("sixthsense" as Trait);
         this.currentOwner = null;
       }
       if (!this.currentOwner && h) {
         this.currentOwner = h;
         h.toChat("<span class='notice'>You can see...everything!</span>");
-        h.sight |= XRAY;
+        (h as Living).traits?.add("xray_vision" as Trait);
+        (h as Living).updateSight?.();
         (h as Living).traits?.add("sixthsense" as Trait);
       }
       this.watch();

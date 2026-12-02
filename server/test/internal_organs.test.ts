@@ -103,6 +103,25 @@ test("internal organs", async () => {
   assert.ok(!diseasesOf(H).some((d) => d.def.id === "appendicitis"), "cured");
   assert.ok(appendix.inflamed && appendix.name === "inflamed appendix");
 
+  // Eyes: damage impairs and failure blinds; X-ray eyes see through walls
+  const eyes = getOrgan(H, "eye_sight") as any;
+  eyes.applyDamage(25);
+  eyes.onLife();
+  assert.strictEqual(eyes.impairment(), 1, "impaired sight");
+  eyes.applyDamage(eyes.maxHealth);
+  eyes.onLife();
+  assert.ok(H.blindSources.has("eye_damage") && H.isBlind(), "blinded");
+  // Healed (oculine, applyOrganDamage), the failing flag clears on the next on_life()
+  eyes.applyDamage(-eyes.maxHealth);
+  eyes.onLife();
+  assert.ok(!H.blindSources.has("eye_damage"), "sight back once healed");
+  const xray = world.spawn<any>("/obj/item/organ/eyes/robotic/xray", T);
+  insertOrgan(H, xray, null);
+  assert.ok((H.sight & (4 | 8 | 16)) === (4 | 8 | 16) && H.seeInDark === 8, "X-ray eyes");
+  removeOrgan(H, xray, null);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.ok(H.isBlind(), "no eyes, no sight");
+
   // Removing the brain (a vital organ) kills
   const brain = getOrgan(H, "brain")!;
   removeOrgan(H, brain, null);

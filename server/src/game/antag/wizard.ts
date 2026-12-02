@@ -684,7 +684,11 @@ registerUI("spellbook", (p, action, params) => {
     const main = world.spawn<Item>(it.path, t);
     // The wand belt comes full, the armour with its boots and gloves
     for (const extra of it.also ?? []) if (typeExists(extra)) world.spawn(extra, it.id === "wands" ? main : t);
-    if (it.id === "scryingorb") u.sight |= 4 | 8 | 16; // Permanent X-ray vision
+    // The scrying orb comes with permanent X-ray vision (the X-ray mutation)
+    if (it.id === "scryingorb" && u instanceof Living) {
+      u.traits.add("xray_vision" as never);
+      u.updateSight();
+    }
     it.onBuy?.(u, w);
     log(LogCategory.Game, `${u.ckey} bought ${it.name} from their spellbook`);
     p.updateWindow("spellbook", bookData(w));

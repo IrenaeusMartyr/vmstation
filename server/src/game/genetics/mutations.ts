@@ -142,8 +142,15 @@ FX.space_adaptation = {
   gain(h) { h.traits.add(Trait.ResistCold); h.traits.add(Trait.ResistLowPressure); },
   lose(h) { h.traits.delete(Trait.ResistCold); h.traits.delete(Trait.ResistLowPressure); },
 };
-FX.thermal = { gain: (h) => void (h.sight |= 4), lose: (h) => void (h.sight &= ~4) };
-FX["thermal/x_ray"] = { gain: (h) => void (h.sight |= 16), lose: (h) => void (h.sight &= ~16) };
+// TRAIT_THERMAL_VISION and TRAIT_XRAY_VISION, read by update_sight()
+FX.thermal = {
+  gain(h) { h.traits.add("thermal_vision" as Trait); h.updateSight(); },
+  lose(h) { h.traits.delete("thermal_vision" as Trait); h.updateSight(); },
+};
+FX["thermal/x_ray"] = {
+  gain(h) { h.traits.add("xray_vision" as Trait); h.updateSight(); },
+  lose(h) { h.traits.delete("xray_vision" as Trait); h.updateSight(); },
+};
 FX.chameleon = {
   gain: (h) => void (h.alpha = 204),
   lose: (h) => void (h.alpha = 255),

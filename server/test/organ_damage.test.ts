@@ -43,7 +43,8 @@ test("organ damage", async () => {
   // eyes past their max go blind
   O.adjustOrganLoss(h, "eye_sight", 50);
   tick();
-  assert.ok(h.eyeBlind > 0, "failed eyes are blind");
+  // become_blind(EYE_DAMAGE)
+  assert.ok(h.isBlind() && h.blindSources.has("eye_damage"), "failed eyes are blind");
 
   // the analyzer report
   const lines: string[] = [];

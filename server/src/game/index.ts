@@ -195,6 +195,7 @@ import "./medical/internal_organs/stomach";
 import "./medical/internal_organs/appendix";
 import "./medical/internal_organs/tongue";
 import "./medical/internal_organs/ears";
+import "./medical/internal_organs/eyes";
 import "./medical/traumas";
 import "./status_effects";
 import "./mining/regenerative_core";
