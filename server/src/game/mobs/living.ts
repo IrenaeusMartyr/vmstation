@@ -566,6 +566,18 @@ export class Living extends Mob {
     else this.updateIcon();
   }
 
+  // ---- speech (living/say.dm) ----
+  /** derpspeech: the gibbering speech of the badly brain damaged */
+  derpspeech = 0;
+  /** cultslurring: a stun talisman's victim's speech */
+  cultslurring = 0;
+  /** last_words: what they whispered with their last breath */
+  lastWords = "";
+  /** can_hear(): carbons need working ears (medical/organs.ts) */
+  canHear(): boolean {
+    return !this.earDeaf && !this.hasTrait("deaf" as Trait);
+  }
+
   // ---- life ----
   /** times_fired, for things that happen every few Life() ticks (breathing) */
   lifeTicks = 0;

@@ -7,8 +7,13 @@ import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { settings } from "../config";
 import { Living } from "./mobs/living";
+import { Carbon, Human } from "./mobs/human";
+import { Trait } from "../engine/traits";
+import { resolvedVars } from "../engine/typetree";
+import { airOf as airOfTurf } from "./atmos/air";
+import { ONE_ATMOSPHERE } from "./atmos/gas";
 import { Observer, deadWith, followLink } from "./mobs/observer";
-import { pick, prob } from "./util";
+import { pick, prob, rand } from "./util";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { runEmote } from "./emotes";
 import { adminHelp } from "../admin/ahelp";
@@ -158,122 +163,516 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
   }
 }
 
-/** Says, asks, exclaims, yells. Same verbs as the original */
-function sayVerb(text: string, whisper: boolean, speaker?: Atom) {
-  if (whisper) return "whispers";
-  if (text.endsWith("!!")) return "yells";
-  if (text.endsWith("!")) return "exclaims";
-  if (text.endsWith("?")) return "asks";
-  // say_mod: moths flutter
-  return (speaker as { species?: { sayMod?: string } } | undefined)?.species?.sayMod ?? "says";
+// ---- saying things (mob/say.dm, mob/living/say.dm, carbon/say.dm, human/say.dm, game/say.dm, saymode.dm) ----
+
+// message modes (__DEFINES/say.dm)
+export const MODE_HEADSET = "headset";
+export const MODE_ROBOT = "robot";
+export const MODE_R_HAND = "right hand";
+export const MODE_L_HAND = "left hand";
+export const MODE_INTERCOM = "intercom";
+export const MODE_BINARY = "binary";
+export const MODE_WHISPER = "whisper";
+export const MODE_WHISPER_CRIT = "whispercrit";
+export const MODE_DEPARTMENT = "department";
+export const MODE_ADMIN = "admin";
+export const MODE_DEADMIN = "deadmin";
+export const MODE_ALIEN = "alientalk";
+export const MODE_HOLOPAD = "holopad";
+export const MODE_CHANGELING = "changeling";
+export const MODE_VOCALCORDS = "cords";
+export const MODE_MONKEY = "monkeyhive";
+// spans
+export const SPAN_ROBOT = "robot";
+export const SPAN_YELL = "yell";
+export const SPAN_ITALICS = "italics";
+export const SPAN_SANS = "sans";
+export const SPAN_PAPYRUS = "papyrus";
+export const SPAN_REALLYBIG = "reallybig";
+export const SPAN_COMMAND = "command_headset";
+export const SPAN_CLOWN = "clown";
+// radio() return flags
+const ITALICS = 1;
+const REDUCE_RANGE = 2;
+const NOPASS = 4;
+/** EAVESDROP_EXTRA_RANGE: how far past a whisper's range it can be overheard, with letters missing */
+const EAVESDROP_EXTRA_RANGE = 1;
+/** SOUND_MINIMUM_PRESSURE */
+const SOUND_MINIMUM_PRESSURE = 10;
+const MAX_MESSAGE_LEN = 1024;
+const MAX_BROADCAST_LEN = 512;
+const HEALTH_THRESHOLD_DEAD = -100;
+const HEALTH_THRESHOLD_FULLCRIT = -30;
+
+/** GLOB.department_radio_keys */
+const DEPARTMENT_RADIO_KEYS: Record<string, string> = {
+  r: MODE_R_HAND, l: MODE_L_HAND, i: MODE_INTERCOM, h: MODE_DEPARTMENT, c: "Command", n: "Science", m: "Medical", e: "Engineering",
+  s: "Security", u: "Supply", v: "Service", t: "Syndicate", y: "CentCom", p: MODE_ADMIN, d: MODE_DEADMIN, o: "AI Private", x: MODE_VOCALCORDS,
+};
+/** SSradio.saymodes: the keys with their own handling */
+const SAYMODES: Record<string, string> = { g: MODE_CHANGELING, a: MODE_ALIEN, x: MODE_VOCALCORDS, b: MODE_BINARY, h: MODE_HOLOPAD, k: MODE_MONKEY };
+/** Modes whose prefix is a single character */
+const ONE_CHARACTER_PREFIX = new Set([MODE_HEADSET, MODE_ROBOT, MODE_WHISPER]);
+const CRIT_ALLOWED_MODES = new Set([MODE_WHISPER, MODE_CHANGELING, MODE_ALIEN]);
+const UNCONSCIOUS_ALLOWED_MODES = new Set([MODE_CHANGELING, MODE_ALIEN]);
+const EAVESDROPPING_MODES = new Set([MODE_WHISPER, MODE_WHISPER_CRIT]);
+
+/** The COMSIG_MOB_SAY arguments: what's said, and how it's dressed */
+export interface SpeechArgs {
+  message: string;
+  spans: string[];
+  language: string | null;
+  mode: string | null;
+  /** COMPONENT_UPPERCASE_SPEECH */
+  uppercase: boolean;
 }
 
-/** Stutters, slurs, cluwne honks, etc */
-function applyAccents(mob: Mob, text: string): string {
-  if (!(mob instanceof Living)) return text;
-  if (mob.stuttering) text = text.replace(/\b([b-df-hj-np-tv-z])/gi, (m) => (prob(40) ? `${m}-${m}` : m));
-  if (mob.slurring || mob.drunkenness > 30) text = text.replace(/[aeiou]/gi, (m) => (prob(25) ? m + m : m)).replace(/s/g, () => (prob(30) ? "sh" : "s"));
-  if (mob.brainLoss >= 60 && prob(20)) text = text.toUpperCase() + pick(["", "", " XD", " WHAT"]);
-  // Genetics (smile, swedish, chav, elvis, hulk...) and anything else that wants to mangle speech
-  const out = { text };
-  world.events.emit("modifySpeech", mob, out);
-  return out.text;
+/** get_key(): the character after a : or . prefix */
+function getKey(message: string): string | null {
+  const key = message.charAt(0);
+  if (key === ":" || key === ".") return message.charAt(1).toLowerCase();
+  return null;
 }
 
-/** The actual say. Handles radio prefixes, languages, hearing */
-export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say") {
-  const p = mob.client;
-  if (p && isMuted(p, MUTE_IC)) return;
-  if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, message, null, p);
-  if (mob.stat !== Stat.Conscious) {
-    // Crit whisper, your last words
-    if (mob.stat === Stat.SoftCrit) mode = "whisper";
-    else return;
+/** get_message_mode() */
+function getMessageMode(message: string): string | null {
+  const key = message.charAt(0);
+  if (key === "#") return MODE_WHISPER;
+  if (key === ";") return MODE_HEADSET;
+  if (message.length > 2 && (key === ":" || key === ".")) return DEPARTMENT_RADIO_KEYS[message.charAt(1).toLowerCase()] ?? null;
+  return null;
+}
+
+// ---- message treatments (mob_helpers.dm) ----
+
+/** stars(): letters lost to distance or static */
+export function stars(n: string, pr = 25): string {
+  if (pr <= 0) return "";
+  if (pr >= 100) return n;
+  let t = "";
+  for (let i = 0; i < Math.min(n.length, MAX_BROADCAST_LEN); i++) t += n[i] === " " || prob(pr) ? n[i] : "*";
+  if (n.length > MAX_BROADCAST_LEN) t += "...";
+  return t;
+}
+
+/** slur(): drunk speech */
+export function slur(phrase: string): string {
+  let out = "";
+  for (let ch of phrase) {
+    if (rand(1, 3) === 3) {
+      const l = ch.toLowerCase();
+      if (l === "o") ch = "u";
+      if (l === "s") ch = "ch";
+      if (l === "a") ch = "ah";
+      if (l === "u") ch = "oo";
+      if (l === "c") ch = "k";
+    }
+    if (rand(1, 20) === 20) {
+      if (ch === " ") ch = "...huuuhhh...";
+      if (ch === ".") ch = " *BURP*.";
+    }
+    const r = rand(1, 20);
+    if (r === 1) ch += "'";
+    else if (r === 10) ch += ch;
+    else if (r === 20) ch += ch + ch;
+    out += ch;
   }
-  if (!mob.canSpeak() || (mob instanceof Living && mob.silent)) {
-    mob.toChat("<span class='warning'>You find yourself unable to speak!</span>");
+  return out;
+}
+
+/** cultslur(): the speech of a stun talisman's victim */
+export function cultslur(phrase: string): string {
+  let out = "";
+  for (let ch of phrase) {
+    if (rand(1, 2) === 2) {
+      const l = ch.toLowerCase();
+      if (l === "o") ch = "u";
+      if (l === "t") ch = "ch";
+      if (l === "a") ch = "ah";
+      if (l === "u") ch = "oo";
+      if (l === "c") ch = " NAR ";
+      if (l === "s") ch = " SIE ";
+    }
+    if (rand(1, 4) === 4) {
+      if (ch === " ") ch = " no hope... ";
+      if (ch === "H") ch = " IT COMES... ";
+    }
+    const r = rand(1, 15);
+    if (r === 1) ch = "'";
+    else if (r === 2) ch += "agn";
+    else if (r === 3) ch = "fth";
+    else if (r === 4) ch = "nglu";
+    else if (r === 5) ch = "glor";
+    out += ch;
+  }
+  return out;
+}
+
+const STUTTER_LETTERS = new Set("bcdfghjklmnpqrstvwxyz".split(""));
+/** stutter() */
+export function stutter(n: string): string {
+  let t = "";
+  for (let letter of n) {
+    if (prob(80) && STUTTER_LETTERS.has(letter.toLowerCase())) {
+      if (prob(10)) letter = `${letter}-${letter}-${letter}-${letter}`;
+      else if (prob(20)) letter = `${letter}-${letter}-${letter}`;
+      else if (prob(5)) letter = "";
+      else letter = `${letter}-${letter}`;
+    }
+    t += letter;
+  }
+  return t.slice(0, MAX_MESSAGE_LEN);
+}
+
+/** derpspeech(): the speech of the badly brain damaged */
+export function derpspeech(message: string, stuttering: number): string {
+  message = message.replaceAll(" am ", " ").replaceAll(" is ", " ").replaceAll(" are ", " ").replaceAll("you", "u").replaceAll("help", "halp").replaceAll("grief", "grife").replaceAll("space", "spess").replaceAll("carp", "crap").replaceAll("reason", "raisin");
+  if (prob(50)) {
+    message = message.toUpperCase();
+    message += stutter(pick(["!", "!!", "!!!"]));
+  }
+  if (!stuttering && prob(15)) message = stutter(message);
+  return message;
+}
+
+/** unintelligize(): the words of a message shuffled and stripped of punctuation */
+export function unintelligize(message: string): string {
+  let prefix = message.charAt(0);
+  if (prefix === ";") message = message.slice(1);
+  else if (prefix === ":" || prefix === "#") {
+    prefix += message.charAt(1);
+    message = message.slice(2);
+  } else prefix = "";
+  const words = message.split(" ");
+  const rearranged: string[] = [];
+  while (words.length) {
+    let cword = words.splice(Math.floor(Math.random() * words.length), 1)[0];
+    while (cword.length && /[.,;!:?]$/.test(cword)) cword = cword.slice(0, -1);
+    if (cword.length) rearranged.push(cword);
+  }
+  return prefix + rearranged.join(" ");
+}
+
+/** Ellipsis(): words lost to a last breath */
+function ellipsis(original: string, chance = 50, keepWords = false): string {
+  if (chance <= 0) return "...";
+  if (chance >= 100) return original;
+  const out: string[] = [];
+  for (const w of original.split(" ")) {
+    if (prob(chance)) {
+      out.push("...");
+      if (!keepWords) continue;
+    }
+    out.push(w);
+  }
+  return out.join(" ");
+}
+
+/** treat_message(): the speaker's impediments */
+function treatMessage(mob: Living, message: string): string {
+  if (mob.hasTrait("unintelligible_speech" as never)) message = unintelligize(message);
+  if (mob.derpspeech) message = derpspeech(message, mob.stuttering);
+  if (mob.stuttering) message = stutter(message);
+  if (mob.slurring) message = slur(message);
+  if (mob.cultslurring) message = cultslur(message);
+  return message.charAt(0).toUpperCase() + message.slice(1);
+}
+
+// ---- composing what is heard (game/say.dm) ----
+
+/** attach_spans() */
+export function attachSpans(input: string, spans: string[]): string {
+  return `<span class='${spans.map((s) => `${s} `).join("")}'>${input}</span>`;
+}
+
+/** The verbs a speaker uses (verb_say, verb_ask, verb_exclaim, verb_yell, verb_whisper) */
+function verbOf(speaker: Atom, which: "verbSay" | "verbAsk" | "verbExclaim" | "verbYell" | "verbWhisper"): string {
+  const v = (speaker as Atom & Record<string, unknown>)[which];
+  if (typeof v === "string" && v) return v;
+  return { verbSay: "says", verbAsk: "asks", verbExclaim: "exclaims", verbYell: "yells", verbWhisper: "whispers" }[which];
+}
+
+/** p_their(), p_them(): by the speaker's gender */
+function pronoun(A: Atom, which: "their" | "them"): string {
+  const g = (A as Atom & { gender?: string }).gender;
+  if (g === "male") return which === "their" ? "his" : "him";
+  if (g === "female") return "her";
+  if (g === "neuter") return which === "their" ? "its" : "it";
+  return which;
+}
+
+/** say_mod(): the verb a speaker uses for this message */
+export function sayMod(speaker: Atom, input: string, mode: string | null): string {
+  if (speaker instanceof Living) {
+    // human/say_mod(): the species' verb, and slurring before anything else
+    if (speaker instanceof Human && speaker.slurring) return "slurs";
+    if (mode === MODE_WHISPER) return verbOf(speaker, "verbWhisper");
+    if (mode === MODE_WHISPER_CRIT) return `${verbOf(speaker, "verbWhisper")} in ${pronoun(speaker, "their")} last breath`;
+    if (speaker.stuttering) return "stammers";
+    if (speaker.derpspeech) return "gibbers";
+  }
+  if (input.endsWith("!!")) return verbOf(speaker, "verbYell");
+  if (input.endsWith("?")) return verbOf(speaker, "verbAsk");
+  if (input.endsWith("!")) return verbOf(speaker, "verbExclaim");
+  if (speaker instanceof Human) return speaker.species?.sayMod ?? "says";
+  return verbOf(speaker, "verbSay");
+}
+
+/** say_quote(): the verb and the quoted, spanned message */
+export function sayQuote(speaker: Atom, input: string, spans: string[], mode: string | null): string {
+  if (!input) input = "...";
+  const s = [...spans];
+  if (input.endsWith("!!") && !s.includes(SPAN_YELL)) s.push(SPAN_YELL);
+  return `${sayMod(speaker, input, mode)}, "${attachSpans(escapeHtml(input), s)}"`;
+}
+
+/** compose_message(): what a listener sees of a line of speech */
+export function composeMessage(listener: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null): string {
+  let treated: string;
+  if (listener.understands(language)) treated = sayQuote(speaker, raw, spans, mode);
+  else if (language) treated = sayQuote(speaker, scramble(raw, language), spans, mode);
+  else treated = "makes a strange sound.";
+  const langIcon = language ? languageIcon(language, listener) : "";
+  return `<span class='game say'><span class='name'>${langIcon}${escapeHtml(speaker.name)}</span> <span class='message'>${treated}</span></span>`;
+}
+
+// ---- speaking ----
+
+/** can_speak_vocal(): mute, muzzled, a mime, out of breath or silenced */
+function canSpeakVocal(mob: Living): boolean {
+  if (mob.hasTrait(Trait.Mute)) return false;
+  if (mob instanceof Human) {
+    if ((mob.slots.wear_mask as (Atom & { muzzle?: boolean }) | null)?.muzzle) return false;
+    if (mob.miming) return false;
+    // human/IsVocal(): no lungs, no voice, unless the species never breathes
+    if (!mob.species.traits.includes(Trait.NoBreath) && !mob.contents.some((o) => (o as Atom & { slot?: string; owner?: unknown }).slot === "lungs" && (o as Atom & { owner?: unknown }).owner === mob)) return false;
+  }
+  if (mob instanceof Carbon && mob.silent) return false;
+  return true;
+}
+
+/**
+ * living/say(): prefixes pick a mode (radio, whisper, hivemind), the speaker's state limits what they can say, the
+ * message is treated for their impediments and dressed in spans, the radio takes its share, and the rest is heard
+ */
+export function livingSay(mob: Living, message: string, opts: { spans?: string[]; language?: string | null; forced?: string | null } = {}) {
+  const p = mob.client;
+  const spans = [...(opts.spans ?? [])];
+  let language = opts.language ?? null;
+  message = message.trim().slice(0, MAX_MESSAGE_LEN);
+  if (!message) return;
+  const talkKey = getKey(message);
+  const saymode = talkKey ? SAYMODES[talkKey] ?? null : null;
+  let messageMode = getMessageMode(message);
+  const originalMessage = message;
+  const inCritical = mob.stat === Stat.SoftCrit || (mob.stat === Stat.Unconscious && mob.health <= mob.critThreshold);
+  if (messageMode && ONE_CHARACTER_PREFIX.has(messageMode)) message = message.slice(1);
+  else if (messageMode || saymode) message = message.slice(2);
+  if (message.startsWith(" ")) message = message.slice(1);
+  if (messageMode === MODE_ADMIN) {
+    if (p) asay(p, message);
     return;
   }
-  // Things that replace talking entirely (abductor mind links)
-  const takeover = { handled: false };
-  world.events.emit("preSpeak", mob, message, takeover);
-  if (takeover.handled) return;
-  let radio: string | null = null;
-  let text = message;
-  if (text.startsWith(";")) {
-    radio = "Common";
-    text = text.slice(1).trim();
-  } else if (text.startsWith(":") || text.startsWith(".") || text.startsWith("#")) {
-    const key = text.charAt(1).toLowerCase();
-    if (RADIO_KEYS[key]) {
-      radio = RADIO_KEYS[key];
-      text = text.slice(2).trim();
-    }
+  if (messageMode === MODE_DEADMIN) {
+    if (p?.isAdmin()) deadchatFrom(p.key, message, "ADMIN", p);
+    return;
   }
-  // language prefix ,x (get_message_language). An unknown or unspeakable language falls back to the default
-  let language = mob.defaultLanguage();
-  const lm = text.match(/^,(\S)\s*/);
+  if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, originalMessage, null, p);
+  if (p && isMuted(p, MUTE_IC)) return;
+  if (inCritical) {
+    if (!CRIT_ALLOWED_MODES.has(saymode ?? messageMode ?? "")) return;
+  } else if (mob.stat === Stat.Unconscious) {
+    if (!UNCONSCIOUS_ALLOWED_MODES.has(saymode ?? messageMode ?? "")) return;
+  }
+  // Things that take over speech entirely (abductor mind links, dullahan heads, a shunted AI's parent)
+  const takeover = { handled: false };
+  world.events.emit("preSpeak", mob, originalMessage, takeover);
+  if (takeover.handled) return;
+  // The comma language prefix: ",x"
+  const lm = message.match(/^,(\S)/);
   if (lm) {
     const lang = Object.values(LANGUAGES).find((l) => l.key && l.key === lm[1].toLowerCase());
     if (lang) {
-      text = text.slice(lm[0].length);
+      // No, you can't speak a language just because you know its key
       if (mob.canSpeakLanguage(lang.id)) language = lang.id;
+      message = message.slice(2);
+      if (message.startsWith(" ")) message = message.slice(1);
     }
   }
-  if (!language) {
+  language ??= mob.defaultLanguage();
+  // The saymodes: hiveminds, binary, vocal cords. Each eats the message unless it lets it through
+  if (saymode && !handleSaymode(mob, saymode, message, language)) return;
+  if (!canSpeakVocal(mob)) {
     mob.toChat("<span class='warning'>You find yourself unable to speak!</span>");
     return;
   }
-  if (!text) return;
-  text = applyAccents(mob, text.slice(0, 1024));
-  // a trauma (a phobia's trigger word) can swallow the whole message
-  if (!text.trim()) return;
-  text = text.charAt(0).toUpperCase() + text.slice(1);
-  if (!/[.!?~]$/.test(text)) text += ".";
-  log(mode === "whisper" ? LogCategory.Whisper : LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${radio ? `[${radio}] ` : ""}${text}`);
-
-  // Hiveminds (:g changelings, :a xenos, :k monkeys) don't make a sound
-  if (radio === "changeling" || radio === "alien" || radio === "monkey") {
-    const result = { handled: false };
-    world.events.emit("hivemindSay", mob, text, result, radio);
-    if (result.handled) return;
-    radio = null;
+  let messageRange = 7;
+  let succumbed = false;
+  const fullcrit = mob.stat === Stat.Unconscious && mob.health <= HEALTH_THRESHOLD_FULLCRIT;
+  if ((inCritical && !fullcrit) || messageMode === MODE_WHISPER) {
+    messageRange = 1;
+    messageMode = MODE_WHISPER;
+    log(LogCategory.Whisper, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+    if (fullcrit) {
+      // Cut short, the last words trail off
+      const healthDiff = Math.round(-HEALTH_THRESHOLD_DEAD + mob.health);
+      const len = message.length;
+      message = message.slice(0, Math.max(0, healthDiff - 1)) + (len > healthDiff ? "-.." : "...");
+      message = ellipsis(message, 10, true);
+      mob.lastWords = message;
+      messageMode = MODE_WHISPER_CRIT;
+      succumbed = true;
+    }
+  } else log(LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+  message = treatMessage(mob, message);
+  // COMSIG_MOB_SAY: tongues, genes, brain traumas and anything else that changes what's said
+  const args: SpeechArgs = { message, spans, language, mode: messageMode, uppercase: false };
+  world.events.emit("mobSay", mob, args);
+  const out = { text: args.message };
+  world.events.emit("modifySpeech", mob, out);
+  message = args.uppercase ? out.text.toUpperCase() : out.text;
+  if (!message || !message.trim()) return;
+  const speechSpan = (mob as Living & { speechSpan?: string | null }).speechSpan;
+  if (speechSpan && !spans.includes(speechSpan)) spans.push(speechSpan);
+  if (language) for (const s of languageSpans(language)) if (!spans.includes(s)) spans.push(s);
+  const radioReturn = radio(mob, message, messageMode, spans, language);
+  if (radioReturn & ITALICS && !spans.includes(SPAN_ITALICS)) spans.push(SPAN_ITALICS);
+  if (radioReturn & REDUCE_RANGE) messageRange = 1;
+  if (radioReturn & NOPASS) return;
+  // No screams in space, unless you're next to someone; thin air italicises
+  const env = airOfTurf(mob.getTurf());
+  const pressure = env ? env.pressure() : 0;
+  if (pressure < SOUND_MINIMUM_PRESSURE) messageRange = 1;
+  if (pressure < ONE_ATMOSPHERE * 0.4 && !spans.includes(SPAN_ITALICS)) spans.push(SPAN_ITALICS);
+  sendSpeech(mob, message, messageRange, spans, language, messageMode);
+  if (succumbed) {
+    mob.toChat(composeMessage(mob, mob, language, message, spans, messageMode));
+    succumb(mob);
   }
-  if (radio) {
-    const sent = (mob as any).talkIntoRadio?.(text, radio, language);
-    if (sent) mode = "whisper"; // People next to you still hear you mumble into your headset
-  }
-  const range = mode === "whisper" ? 1 : 7;
-  hearSay(mob, text, language, mode, range);
+  return true;
 }
 
-/** Everyone in range hears it. Whispers are garbled further than 1 tile away */
-export function hearSay(speaker: Atom, text: string, language: string, mode: "say" | "whisper", range: number) {
-  const verb = sayVerb(text, mode === "whisper", speaker);
-  const listeners = world.mobsInView(speaker, mode === "whisper" ? 2 : range);
-  // the_dead: ghosts with ghost ears (or ghost whispers) hear speech from anywhere, in full
-  const dead = (speaker as Mob).client ? deadWith(mode === "whisper" ? "ghostWhispers" : "ghostEars", listeners) : [];
-  for (const m of [...listeners, ...dead]) {
-    if (m instanceof Living && m.earDeaf && m !== speaker) continue;
-    const dist = Math.max(Math.abs(m.x - speaker.x), Math.abs(m.y - speaker.y));
-    let heard = text;
-    if (mode === "whisper" && dist > 1 && !dead.includes(m)) heard = heard.replace(/\S/g, (c) => (prob(60) ? "." : c));
-    if (!m.understands(language)) heard = scramble(heard, language);
-    // COMSIG_MOVABLE_HEAR: brain traumas (mind echo) can change what a listener hears
-    if (m !== speaker) {
-      const hear = { text: heard };
-      world.events.emit("modifyHeard", m, speaker, hear);
-      heard = hear.text;
+/** succumb(): someone in critical condition gives up */
+function succumb(mob: Living) {
+  if (mob.stat === Stat.Dead) return;
+  mob.adjustOxyLoss(mob.health - HEALTH_THRESHOLD_DEAD);
+  mob.updateHealth();
+  mob.death();
+}
+
+/** language spans (ratvarian and the machine languages speak in the robot font) */
+function languageSpans(language: string): string[] {
+  const path = LANGUAGES[language]?.path;
+  const v = path ? resolvedVars(path).spans : null;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+}
+
+/** saymode/handle_message(): false to stop the message here */
+function handleSaymode(mob: Living, mode: string, message: string, language: string | null): boolean {
+  switch (mode) {
+    case MODE_CHANGELING:
+    case MODE_ALIEN:
+    case MODE_MONKEY: {
+      // The hiveminds never let the message through
+      const result = { handled: false };
+      world.events.emit("hivemindSay", mob, message, result, mode === MODE_CHANGELING ? "changeling" : mode === MODE_ALIEN ? "alien" : "monkey");
+      return mode === MODE_MONKEY && !result.handled;
     }
-    const langIcon = languageIcon(language, m);
-    const html = `<span class='game say'><span class='name'>${escapeHtml(speaker.name)}</span> ${langIcon}<span class='message'>${verb}, "${escapeHtml(heard)}"</span></span>`;
-    // Silicons get read out with the robot voice (feature list: AI TTS)
-    const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
-    m.hearMessage(html, mode === "whisper" ? ChatType.Whisper : ChatType.Say, speaker, heard, robot);
-    (m as any).heardSpeech?.(speaker, text, language);
+    case MODE_BINARY:
+      // Silicons, drones, blob mobs and swarmers have their own binary chat
+      (mob as Living & { talkIntoRadio?(t: string, k: string, l: string | null): boolean }).talkIntoRadio?.(message, "binary", language);
+      return false;
+    case MODE_HOLOPAD: {
+      const result = { handled: false };
+      world.events.emit("holopadSay", mob, message, language, result);
+      return !result.handled;
+    }
+    case MODE_VOCALCORDS:
+      world.events.emit("vocalCordsSay", mob, message);
+      return false;
   }
-  // Things like voice analyzers, parrots and pAIs listen too
-  world.events.emit("hear", speaker, text, language, mode);
+  return true;
+}
+
+/** living/radio() and human/radio(): the share of the message that goes over the radio */
+function radio(mob: Living, message: string, mode: string | null, spans: string[], language: string | null): number {
+  if (!mode) return 0;
+  if (mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT) return ITALICS;
+  if (mode === MODE_BINARY) return ITALICS | REDUCE_RANGE;
+  const key = mode === MODE_HEADSET ? "Common" : mode === MODE_R_HAND ? "right ear" : mode === MODE_L_HAND ? "left ear" : mode;
+  const talk = (mob as Living & { talkIntoRadio?(t: string, k: string, l: string | null, spans?: string[]): boolean }).talkIntoRadio;
+  if (!talk) return 0;
+  const sent = talk.call(mob, message, key, language, spans);
+  // human/radio(): the headset modes are muttered into the headset whether or not there is one
+  if (sent || (mob instanceof Human && (mode === MODE_HEADSET || mode === MODE_DEPARTMENT))) return ITALICS | REDUCE_RANGE;
+  return 0;
+}
+
+/**
+ * living/send_speech(): everyone who can hear it, and the dead who listen from anywhere. Whispers carry a tile
+ * further than their range, with letters missing
+ */
+export function sendSpeech(speaker: Atom, message: string, range: number, spans: string[], language: string | null, mode: string | null) {
+  const eavesdropRange = mode && EAVESDROPPING_MODES.has(mode) ? EAVESDROP_EXTRA_RANGE : 0;
+  const listening = new Set<Mob>(world.mobsInView(speaker, range + eavesdropRange));
+  const theDead = new Set<Mob>();
+  if ((speaker as Mob).client) {
+    for (const M of deadWith(mode && EAVESDROPPING_MODES.has(mode) ? "ghostWhispers" : "ghostEars")) {
+      if (!M.client) continue;
+      listening.add(M);
+      theDead.add(M);
+    }
+  }
+  const eavesdropping = eavesdropRange ? stars(message) : "";
+  for (const M of listening) {
+    const far = eavesdropRange && Math.max(Math.abs(M.x - speaker.x), Math.abs(M.y - speaker.y)) > range && !theDead.has(M);
+    hear(M, speaker, language, far ? eavesdropping : message, spans, mode);
+  }
+  // Voice analyzers, parrots, pAIs and radios listen too
+  world.events.emit("hear", speaker, message, language ?? "", mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? "whisper" : "say");
+}
+
+/** living/Hear(): the deaf only see someone talking; everyone else gets the composed message */
+function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null) {
+  let heard = raw;
+  // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears
+  if (M !== speaker) {
+    const out = { text: heard };
+    world.events.emit("modifyHeard", M, speaker, out);
+    heard = out.text;
+  }
+  (M as Mob & { heardSpeech?(s: Atom, t: string, l: string | null): void }).heardSpeech?.(speaker, raw, language);
+  if (!M.client) return;
+  const deaf = M instanceof Living && !M.canHear();
+  if (deaf) {
+    if (speaker !== M) {
+      if (M.canSee(speaker)) M.toChat(`<span class='name'>${escapeHtml(speaker.name)}</span> ${verbOf(speaker, "verbSay")} something but you cannot hear ${pronoun(speaker, "them")}.`, ChatType.Say);
+    } else M.toChat("<span class='notice'>You can't hear yourself!</span>", ChatType.Say);
+    return;
+  }
+  const html = composeMessage(M, speaker, language, heard, spans, mode);
+  // Silicons get read out with the robot voice
+  const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
+  M.hearMessage(html, mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? ChatType.Whisper : ChatType.Say, speaker, heard, robot);
+}
+
+/** The say entry point for any mob: the living go through living/say(); others just speak */
+export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say") {
+  if (mob instanceof Living) {
+    livingSay(mob, mode === "whisper" ? `#${message}` : message);
+    return;
+  }
+  const p = mob.client;
+  if (p && isMuted(p, MUTE_IC)) return;
+  if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, message, null, p);
+  message = message.trim().slice(0, MAX_MESSAGE_LEN);
+  if (!message || !mob.canSpeak()) return;
+  sendSpeech(mob, message, 7, [], mob.defaultLanguage(), null);
+}
+
+/** Everyone in range hears it (used by things that speak without a living speaker's say chain) */
+export function hearSay(speaker: Atom, text: string, language: string, mode: "say" | "whisper", range: number) {
+  sendSpeech(speaker, text, range, [], language, mode === "whisper" ? MODE_WHISPER : null);
 }
 
 export function customEmote(mob: Mob, text: string) {

@@ -2280,11 +2280,12 @@ world.events.on("preSpeak", (mob: Mob, message: string, takeover: { handled: boo
     void import("../speech").then(({ speak }) => speak(mob.parent!, message));
     return;
   }
-  const m = message.match(/^[:.#][hH]\s*/);
-  if (m) {
-    takeover.handled = true;
-    mob.holopadTalk(message.slice(m[0].length), mob.defaultLanguage() ?? "common");
-  }
+});
+// saymode/holopad: the AI's ":h" talks through the holopad its hologram is on
+world.events.on("holopadSay", (mob: Mob, message: string, language: string | null, result: { handled: boolean }) => {
+  if (!(mob instanceof AI)) return;
+  result.handled = true;
+  mob.holopadTalk(message, language ?? mob.defaultLanguage() ?? "common");
 });
 
 // The law checklist window (silicon.dm Topic: lawc, lawi, lawh, lawdevil, laws)

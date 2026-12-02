@@ -20,9 +20,9 @@ test("parrots", async () => {
   const realRandom = Math.random;
   Math.random = () => 0;
   human.say("the supermatter is fine");
-  assert.ok(poly.speechBuffer.includes("The supermatter is fine."), `learned (${JSON.stringify(poly.speechBuffer)})`);
+  assert.ok(poly.speechBuffer.includes("The supermatter is fine"), `learned (${JSON.stringify(poly.speechBuffer)})`);
   poly.life(2);
-  assert.ok(poly.speak.includes("The supermatter is fine."), "it's in the repertoire now");
+  assert.ok(poly.speak.includes("The supermatter is fine"), "it's in the repertoire now");
   Math.random = realRandom;
 
   // Crackers

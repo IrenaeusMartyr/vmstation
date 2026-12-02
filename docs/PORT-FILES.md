@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1232 ported, 1200 typetree only, 496 not ported, 2928 files.
+Totals: 1237 ported, 1198 typetree only, 493 not ported, 2928 files.
 
 ## code
 
@@ -94,7 +94,7 @@ Totals: 1232 ported, 1200 typetree only, 496 not ported, 2928 files.
 | robots.dm | ported | 0 | [src/game/items/cartridges.ts](../server/src/game/items/cartridges.ts) |
 | role_preferences.dm | not ported | 0 | - |
 | rust_g.dm | not ported | 0 | - |
-| say.dm | not ported | 0 | - |
+| say.dm | ported | 0 | [src/game/speech.ts](../server/src/game/speech.ts) |
 | shuttles.dm | not ported | 0 | - |
 | sight.dm | not ported | 0 | - |
 | sound.dm | not ported | 0 | - |
@@ -402,7 +402,7 @@ Totals: 1232 ported, 1200 typetree only, 496 not ported, 2928 files.
 | radiation_wave.dm | ported | 1 | [src/game/radiation.ts](../server/src/game/radiation.ts) |
 | recipe.dm | typetree only | 1 | - |
 | ruins.dm | typetree only | 1 | - |
-| saymode.dm | typetree only | 7 | - |
+| saymode.dm | ported | 7 | [src/game/speech.ts](../server/src/game/speech.ts) |
 | shuttles.dm | typetree only | 98 | - |
 | soullink.dm | ported | 3 | [src/game/mobs/living.ts](../server/src/game/mobs/living.ts) |
 | spawners_menu.dm | ported | 1 | [src/game/mobs/ghost_verbs.ts](../server/src/game/mobs/ghost_verbs.ts) |
@@ -770,7 +770,7 @@ Totals: 1232 ported, 1200 typetree only, 496 not ported, 2928 files.
 | atoms_movable.dm | ported | 1 | [src/engine/movable.ts](../server/src/engine/movable.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts) |
 | communications.dm | ported | 2 | [src/game/radio_frequency.ts](../server/src/game/radio_frequency.ts) |
 | data_huds.dm | typetree only | 14 | - |
-| say.dm | typetree only | 1 | - |
+| say.dm | ported | 1 | [src/game/speech.ts](../server/src/game/speech.ts) |
 | shuttle_engines.dm | typetree only | 14 | - |
 | sound.dm | not ported | 0 | - |
 | world.dm | not ported | 0 | - |
@@ -3329,7 +3329,7 @@ Totals: 1232 ported, 1200 typetree only, 496 not ported, 2928 files.
 | logout.dm | not ported | 0 | - |
 | mob.dm | not ported | 0 | - |
 | mob_defines.dm | ported | 1 | [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
-| mob_helpers.dm | not ported | 0 | - |
+| mob_helpers.dm | ported | 0 | [src/game/speech.ts](../server/src/game/speech.ts) |
 | mob_movement.dm | ported | 0 | [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts) |
 | mob_movespeed.dm | not ported | 0 | - |
 | mob_transformation_simple.dm | not ported | 0 | - |
@@ -3502,7 +3502,7 @@ Totals: 1232 ported, 1200 typetree only, 496 not ported, 2928 files.
 | inventory.dm | not ported | 0 | - |
 | life.dm | ported | 0 | [src/game/medical/internal_organs/heart.ts](../server/src/game/medical/internal_organs/heart.ts), [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts), [src/game/mood_sources.ts](../server/src/game/mood_sources.ts), [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
 | physiology.dm | typetree only | 1 | - |
-| say.dm | not ported | 0 | - |
+| say.dm | ported | 0 | [src/game/mobs/living.ts](../server/src/game/mobs/living.ts) |
 | species.dm | ported | 1 | [src/game/atmos/breathing.ts](../server/src/game/atmos/breathing.ts), [src/game/mobs/human.ts](../server/src/game/mobs/human.ts), [src/game/mobs/limbs.ts](../server/src/game/mobs/limbs.ts) |
 | status_procs.dm | not ported | 0 | - |
 | update_icons.dm | not ported | 0 | - |
