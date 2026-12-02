@@ -4793,7 +4793,7 @@
  "/obj/item/clothing/head/helmet/space/plasmaman/chemist": {
   "vars": {
    "name": "chemistry plasma envirosuit helmet",
-   "desc": "A plasmaman envirosuit designed for chemists, two orange stripes going down it's face.",
+   "desc": "A plasmaman envirosuit designed for chemists, two orange stripes going down its face.",
    "iconState": "chemist_envirohelm",
    "itemState": "chemist_envirohelm"
   },

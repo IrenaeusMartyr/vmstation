@@ -3,7 +3,6 @@ AI: I would like /vm/station https://github.com/sperky7933/vmstation ported over
 The general layout would be (for instance),
 vwww.vmstation.net/signin
 www.vmstation.net/game
-www.vmstation.net/wiki (see later for this)
 
 The game should play functionally the same, but should be NATIVE to .ts and whatever else native engine you get it. So I want things to be ported by a hybrid approach of using scripts and then wiring things manually; but I also don't want DM backwards compatible classes made. Those scripts should be in tools/scripts/port-scripts/* The code should all be native and in the easy to use DM OOP style. Sure it shouldn't be entirely efficient and whatnot, but efficiency isn't the goal. Simplicity and a beautiful refactored codebase is the goal. I don't want obvious issues that DM had to force players to use but I also don't want the game to not run natively on the browser. it should be beautifully written and put onto this new engine and easy to use for people to read and interact with.
 
@@ -102,8 +101,3 @@ add a way for drones to be created (drone fabricator? see later /tg/ builds)
 -Map editor in tools directory (Create this from scratch that can interactively modify the maps) write it in python
 -   lost radio: pink juke box that plays lost media songs (ulterior motives, subways of your mind, etc...) found in russian DJ station
 
--   create or port over a wiki from 2019 you can see the current tgstation wiki for reference. if creating one, look at the tgwiki from 2019 and copy it and replace all icons with 2019 icons and make it a button that opens up a new tab to the wiki (are you sure? button).  include books. ai can generate the wiki if needed, but if it's ai generated, make the text and style EXACTLY LIKE THE ORIGINAL WIKI including typos and bad english
-- idk if wikicommons is needed. if we have a git repo it's ok. i want it a simple reference really that has the same style as the old wiki. i don't want community edits unless it's through the repo
-- wiki added to git repo in wiki folder
-- all features added should be in the wiki
-Rules tab goes to rules in the wiki
