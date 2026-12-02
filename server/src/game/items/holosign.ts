@@ -9,7 +9,11 @@ import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
-import { Structure } from "../objects/structures";
+import { Structure, PASSGLASS, PASSTABLE, PASSGRILLE } from "../objects/structures";
+import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { diseasesOf } from "../disease/disease";
+import { airUpdate } from "../atmos/air";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
@@ -22,16 +26,91 @@ function blocked(t: Turf) {
 export class Holosign extends Structure {
   override type = "/obj/structure/holosign";
   projector: HolosignCreator | null = null;
-  /** Barriers: walking people can pass */
+  /** Barriers: carbons walking (not running) can pass */
   allowWalk = 0;
+  /** PENLITE holobarriers: the biometric scanner switched off */
+  forceAllaccess = false;
+  buzzcd = 0;
+  shockcd = false;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/structure/holosign/barrier/atmos")) airUpdate(this);
+  }
+  isBarrier() {
+    return this.isType("/obj/structure/holosign/barrier");
+  }
   override canPass(mover: Movable, target: Turf, from: Turf | null): boolean {
-    if (this.allowWalk && mover instanceof Mob && mover.moveIntent === "walk") return true;
-    return super.canPass(mover, target, from);
+    if (this.isType("/obj/structure/holosign/barrier/medical")) return this.medicalPass(mover);
+    if (!this.isBarrier()) return super.canPass(mover, target, from);
+    if (!this.density) return true;
+    if (mover.passFlags & (PASSGLASS | PASSTABLE | PASSGRILLE)) return true;
+    // the janicart drives through wet floor barriers
+    if (this.isType("/obj/structure/holosign/barrier/wetsign") && mover.isType("/obj/vehicle/ridden/janicart")) return true;
+    if (this.allowWalk && mover instanceof Mob && mover.isType("/mob/living/carbon") && mover.moveIntent === "walk") return true;
+    return false;
+  }
+  /** the PENLITE holobarrier: anyone with a worse than minor virus is turned away */
+  medicalPass(mover: Movable) {
+    this.iconState = "holo_medical";
+    if (this.forceAllaccess || !(mover instanceof Human)) return true;
+    const order = ["Positive", "Harmless", "Minor", "Medium", "Harmful", "Dangerous", "BIOHAZARD"];
+    let worst = 0;
+    for (const inf of diseasesOf(mover)) if (!inf.def.hidden) worst = Math.max(worst, order.indexOf(inf.def.severity) + 1);
+    if (worst <= 3) return true;
+    if (this.buzzcd < world.time) {
+      this.playSound("sound/machines/buzz-sigh.ogg", 65, true);
+      this.buzzcd = world.time + 60;
+    }
+    this.iconState = "holo_medical-deny";
+    this.updateIcon();
+    return false;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.isType("/obj/structure/holosign/barrier/medical")) l.push(`<span class='notice'>The biometric scanners are <b>${this.forceAllaccess ? "off" : "on"}</b>.</span>`);
+    return l;
+  }
+  override attackHand(user: Mob) {
+    if (this.isType("/obj/structure/holosign/barrier/medical") && user.intent === "help" && this.medicalPass(user)) {
+      this.forceAllaccess = !this.forceAllaccess;
+      // warning spans, because you can make the station sick
+      user.toChat(`<span class='warning'>You ${this.forceAllaccess ? "deactivate" : "activate"} the biometric scanners.</span>`);
+      return true;
+    }
+    // punching it
+    user.changeNextMove(8);
+    this.takeDamage(5, "brute", "melee", true);
+    // the hacked cyborg field bites back
+    if (!this.destroyed && this.isType("/obj/structure/holosign/barrier/cyborg/hacked") && !this.shockcd && user instanceof Living) {
+      user.electrocuteAct(15, "Energy Barrier", 1, true);
+      this.shockcd = true;
+      this.addTimer(() => (this.shockcd = false), 5);
+    }
+    return true;
+  }
+  override playAttackSound() {
+    this.playSound("sound/weapons/egloves.ogg", 80, true);
+  }
+  override bulletAct(p: Atom) {
+    if (this.isType("/obj/structure/holosign/barrier/cyborg")) {
+      const proj = p as Atom & { damage?: number };
+      // the hacked field takes the full hit; the ordinary one shrugs off most of it, and tasers and disablers more
+      if (this.isType("/obj/structure/holosign/barrier/cyborg/hacked")) this.takeDamage(proj.damage ?? 0, "brute", "melee", true);
+      else {
+        this.takeDamage((proj.damage ?? 0) / 5, "brute", "melee", true);
+        if (p.isType("/obj/item/projectile/energy/electrode")) this.takeDamage(10, "brute", "melee", true);
+        if (p.isType("/obj/item/projectile/beam/disabler")) this.takeDamage(5, "brute", "melee", true);
+      }
+      return true;
+    }
+    return super.bulletAct(p);
   }
   override destroy() {
     this.projector?.signs.delete(this);
     this.projector = null;
+    const t = this.getTurf();
     super.destroy();
+    if (t && this.isType("/obj/structure/holosign/barrier/atmos")) airUpdate(t);
   }
 }
 
