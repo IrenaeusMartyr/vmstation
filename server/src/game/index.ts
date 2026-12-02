@@ -284,6 +284,7 @@ import "./objects/display_case";
 import "./mobs/carrying";
 import "./mining/gibtonite";
 import "./turfs/turf_odds";
+import "./ruins/hilberts_hotel";
 import { loadChiselMessages } from "./items/soapstone";
 import "./medical/limbgrower";
 import "./mobs/embedding";
