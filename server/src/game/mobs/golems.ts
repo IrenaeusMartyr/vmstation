@@ -429,27 +429,36 @@ golem("bronze golem", { prefix: "Bronze", infoText: "As a <span class='danger'>B
   fixedColor: "#cd7f32",
   stepSounds: ["sound/machines/clockcult/integration_cog_install.ogg", "sound/magic/clockwork/fellowship_armory.ogg"],
 });
+/** gong(): every hearer within seven tiles takes the ring; the original stops at the first dead one */
 function gong(h: Human) {
   if (!cooldown(h, "gong", 15_000)) return;
-  for (const m of world.mobsInView(h, 7)) {
-    if (!(m instanceof Living) || m.stat === Stat.Dead) continue;
-    const d = Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y));
-    m.client?.sendSound({ file: "sound/effects/gong.ogg", volume: d <= 1 ? 100 : d <= 3 ? 75 : 50 });
-    if (m === h) {
+  for (const M of world.mobsInView(h, 7)) {
+    if (!(M instanceof Living)) continue;
+    if (M.stat === Stat.Dead) return;
+    if (M === h) {
       h.toChat("<span class='narsiesmall'>You cringe with pain as your body rings around you!</span>");
+      h.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 100 });
+      h.soundbangAct(2, 0, 100, 1);
       h.jitteriness += 7;
-      continue;
     }
-    if (d <= 1) {
-      m.toChat("<span class='narsiesmall'>GONG!</span>");
-      (m as Living & { confused?: number }).confused = ((m as Living & { confused?: number }).confused ?? 0) + 10;
-      m.jitteriness += 4;
-      addMoodEvent(m, "gonged", "loud_gong");
-    } else if (d <= 3) {
-      m.toChat("<span class='cult'>GONG!</span>");
-      m.jitteriness += 3;
-      addMoodEvent(m, "gonged", "loud_gong");
-    } else m.toChat("<span class='warning'>GONG!</span>");
+    const distance = Math.max(Math.abs(M.x - h.x), Math.abs(M.y - h.y));
+    if (distance <= 1) {
+      M.toChat("<span class='narsiesmall'>GONG!</span>");
+      M.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 100 });
+      M.soundbangAct(1, 0, 30, 3);
+      M.confused += 10;
+      M.jitteriness += 4;
+      addMoodEvent(M, "gonged", "/datum/mood_event/loud_gong");
+    } else if (distance <= 3) {
+      M.toChat("<span class='cult'>GONG!</span>");
+      M.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 75 });
+      M.soundbangAct(1, 0, 15, 2);
+      M.jitteriness += 3;
+      addMoodEvent(M, "gonged", "/datum/mood_event/loud_gong");
+    } else {
+      M.toChat("<span class='warning'>GONG!</span>");
+      M.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 50 });
+    }
   }
 }
 golem("cardboard golem", { prefix: "Cardboard", infoText: "As a <span class='danger'>Cardboard Golem</span>, you aren't very strong, but you are a bit quicker and can easily create more brethren by using cardboard on yourself." }, {

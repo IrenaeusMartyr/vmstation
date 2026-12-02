@@ -58,6 +58,86 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 
 // ---- carbon ----
 export class Carbon extends Living {
+  /** flash_act(): the eyes take damage from a flash they aren't protected against */
+  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
+    const C = this as unknown as Human;
+    if (C.species?.traits?.includes?.("noflash" as Trait) || this.hasTrait("noflash" as Trait)) return false;
+    const eyes = this.contents.find((o) => (o as Item & { slot?: string; owner?: unknown }).slot === "eye_sight" && (o as Item & { owner?: unknown }).owner === this) as (Item & { damage: number; maxHealth: number; applyDamage(n: number): void }) | undefined;
+    // Can't flash what can't see
+    if (!eyes) return false;
+    const flashed = super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
+    const damage = intensity - this.flashProtection();
+    if (flashed) {
+      if (visual) return true;
+      if (damage === 1) {
+        this.toChat("<span class='warning'>Your eyes sting a little.</span>");
+        if (Math.random() < 0.4) eyes.applyDamage(1);
+      } else if (damage === 2) {
+        this.toChat("<span class='warning'>Your eyes burn.</span>");
+        eyes.applyDamage(2 + Math.floor(Math.random() * 3));
+      } else if (damage >= 3) {
+        this.toChat("<span class='warning'>Your eyes itch and burn severely!</span>");
+        eyes.applyDamage(12 + Math.floor(Math.random() * 5));
+      }
+      if (eyes.damage > 10) {
+        this.eyeBlind = Math.max(this.eyeBlind, damage);
+        this.blurEyes(damage * (3 + Math.floor(Math.random() * 4)));
+        if (eyes.damage > 20) {
+          if (Math.random() * 100 < eyes.damage - 20) {
+            if (!this.hasTrait("nearsight" as Trait)) this.toChat("<span class='warning'>Your eyes start to burn badly!</span>");
+            this.becomeNearsighted("eye_damage");
+          } else if (Math.random() * 100 < eyes.damage - 25) {
+            if (!this.hasTrait(Trait.Blind)) this.toChat("<span class='warning'>You can't see anything!</span>");
+            eyes.applyDamage(eyes.maxHealth);
+          }
+        } else this.toChat("<span class='warning'>Your eyes are really starting to hurt. This can't be good for you!</span>");
+      }
+      // A light-bane devil's spells go back to cooldown
+      world.events.emit("eyesFlashed", this, damage, -500);
+      return true;
+    }
+    if (damage === 0) {
+      // Just enough protection
+      if (Math.random() < 0.2) this.toChat("<span class='notice'>Something bright flashes in the corner of your vision!</span>");
+      world.events.emit("eyesFlashed", this, 0, 0);
+    }
+    return false;
+  }
+
+  /** soundbang_act(): ear protection (and earmuffs and the like) take some of the bang; the rest stuns and deafens */
+  override soundbangAct(intensity = 1, stunPwr = 20, damagePwr = 5, deafenPwr = 15): number {
+    // COMSIG_CARBON_SOUNDBANG: the earprotection component on worn gear
+    const reflist = { intensity };
+    world.events.emit("carbonSoundbang", this, reflist);
+    intensity = reflist.intensity;
+    const earSafety = this.getEarProtection();
+    const ears = this.contents.find((o) => (o as Item & { slot?: string; owner?: unknown }).slot === "ears" && (o as Item & { owner?: unknown }).owner === this) as (Item & { damage: number; maxHealth: number; adjustEarDamage(a: number, b: number): void }) | undefined;
+    const effectAmount = intensity - earSafety;
+    if (effectAmount > 0) {
+      if (stunPwr) this.paralyze(stunPwr * effectAmount);
+      if (ears && (deafenPwr || damagePwr)) {
+        ears.adjustEarDamage(damagePwr * effectAmount, deafenPwr * effectAmount);
+        if (ears.damage >= 15) {
+          this.toChat("<span class='warning'>Your ears start to ring badly!</span>");
+          if (Math.random() * 100 < ears.damage - 5) {
+            this.toChat("<span class='userdanger'>You can't hear anything!</span>");
+            // Earmuffs, inacusiate, or a replacement
+            ears.damage = Math.min(ears.damage, ears.maxHealth);
+          }
+        } else if (ears.damage >= 5) this.toChat("<span class='warning'>Your ears start to ring!</span>");
+        this.client?.sendSound({ file: "sound/weapons/flash_ring.ogg", volume: 100 });
+      }
+      return effectAmount;
+    }
+    return 0;
+  }
+
+  /** get_ear_protection(): no ears, nothing to hurt */
+  override getEarProtection(): number {
+    const E = this.contents.find((o) => (o as Item & { slot?: string; owner?: unknown }).slot === "ears" && (o as Item & { owner?: unknown }).owner === this) as (Item & { bangProtect?: number }) | undefined;
+    if (!E) return Infinity;
+    return super.getEarProtection() + (E.bangProtect ?? 0);
+  }
   override type = "/mob/living/carbon";
 
   // ---- bodyparts (carbon.dm create_bodyparts, damage_procs.dm) ----

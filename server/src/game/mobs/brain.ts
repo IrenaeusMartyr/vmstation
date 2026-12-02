@@ -70,10 +70,13 @@ export class BrainMob extends Living {
   getEyeProtection() {
     return 2;
   }
-  getEarProtection() {
+  override flashProtection() {
     return 2;
   }
-  flashAct() {
+  override getEarProtection() {
+    return 2;
+  }
+  override flashAct() {
     return false;
   }
   blindEyes() {}

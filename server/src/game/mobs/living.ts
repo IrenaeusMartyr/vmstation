@@ -535,12 +535,21 @@ export class Living extends Mob {
     return 0;
   }
 
-  /** Bright light in the face (explosions, flashes) */
-  flash(intensity: number, ds: number) {
-    if (this.flashProtection() >= intensity || this.isBlind()) return;
-    world.events.emit("eyesFlashed", this, intensity - this.flashProtection());
-    this.client?.sendFx({ kind: "flash", duration: ds * 100 });
-    this.eyeBlurry = Math.max(this.eyeBlurry, ds / 20);
+  /** flash_act(): a white screen for two and a half seconds, if the eyes aren't protected enough. True when flashed */
+  flashAct(intensity = 1, overrideBlindnessCheck = false, _affectSilicon = false, _visual = false): boolean {
+    if (this.flashProtection() < intensity && (overrideBlindnessCheck || !this.hasTrait(Trait.Blind))) {
+      this.client?.sendFx({ kind: "flash", duration: 2500 });
+      return true;
+    }
+    return false;
+  }
+  /** soundbang_act(): only carbons are affected by loud bangs */
+  soundbangAct(_intensity = 1, _stunPwr = 20, _damagePwr = 5, _deafenPwr = 15): number {
+    return 0;
+  }
+  /** get_ear_protection() */
+  getEarProtection(): number {
+    return 0;
   }
 
   /** Standing in fire (or a hot enough room) sets you on fire */

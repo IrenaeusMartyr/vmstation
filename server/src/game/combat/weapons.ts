@@ -17,6 +17,7 @@ import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
 import { prob, rand, pick } from "../util";
+import { doSparks } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 
@@ -891,28 +892,41 @@ export class Grenade extends Item {
   }
   detonate() {
     if (this.isType("/obj/item/grenade/flashbang")) {
-      const t = this.getTurf();
-      if (t) {
-        this.playSound("sound/weapons/flashbang.ogg", 100, true, 8);
-        for (const m of world.mobsInView(this, 7)) {
-          if (!(m instanceof Living)) continue;
-          const d = Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y));
-          flashMob(m, null, d <= 3);
-          // Bang: deafen + knockdown if close and no earmuffs
-          const ears = (m as Human).slots?.ears as any;
-          if (!(ears?.isType?.("/obj/item/clothing/ears/earmuffs")) && d <= 4) {
-            m.earDeaf = Math.max(m.earDeaf, 15);
-            m.knockdown(d <= 1 ? 200 : 60);
-            // soundbang_act(): the ringing
-            m.toChat("<span class='warning'>Your ears start to ring!</span>");
-            m.client?.sendSound({ file: "sound/weapons/flash_ring", volume: 100 });
-          }
-        }
+      // flashbang/prime()
+      const T = this.getTurf();
+      if (T) {
+        doSparks(rand(5, 9), this);
+        world.playSound(T, "sound/weapons/flashbang.ogg", 100, true, 8);
+        // The flash of light: a lighting_obj for a moment
+        const glow = world.spawn<Item>("/obj/effect/dummy/lighting_obj", T);
+        glow.lightRange = 7 + 2;
+        glow.lightPower = 4;
+        glow.lightColor = "#ffffff";
+        glow.addTimer(() => glow.qdel(), 2);
+        for (const M of world.mobsInView(T, 7)) if (M instanceof Living) this.bang(M.getTurf(), M);
       }
     } else if (!this.detonateHooked()) {
       (world as any).explosion?.(this, 0, 1, 2, 3);
     }
     this.qdel();
+  }
+  /** flashbang/bang(): the flash, then the bang, both worse the closer they are */
+  bang(T: Turf | null, M: Living) {
+    // They're dead
+    if (M.stat === Stat.Dead) return;
+    M.toChat("<span class='warning'>BANG</span>");
+    const here = this.getTurf();
+    const distance = here && T ? Math.max(0, Math.max(Math.abs(here.x - T.x), Math.abs(here.y - T.y))) : 0;
+    // Flash
+    if (M.flashAct(1, false, true)) M.paralyze(Math.max(200 / Math.max(1, distance), 60));
+    // Bang: no holding it in your hand to stun a whole room
+    if (!distance || this.loc === M || this.loc === M.loc) {
+      M.paralyze(200);
+      M.soundbangAct(1, 200, 10, 15);
+    } else {
+      if (distance <= 1) M.paralyze(30);
+      M.soundbangAct(1, Math.max(200 / Math.max(1, distance), 60), rand(0, 5));
+    }
   }
   /** the other grenade kinds live in combat/grenades.ts */
   detonateHooked(): boolean {

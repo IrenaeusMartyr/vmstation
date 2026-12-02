@@ -12,7 +12,9 @@ import { Living } from "../mobs/living";
 import { explosion } from "../explosion";
 import { settings } from "../../config";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { pick, prob, rand } from "../util";
+import { Carbon } from "../mobs/human";
+import { doSparks } from "../effects/effects";
 
 /** Reaction id (path tail) -> [item path, how many per reaction unit] */
 const MAKES_ITEMS: Record<string, [string, number]> = {
@@ -143,18 +145,18 @@ world.events.on("reaction", (holder: Reagents, rx: Reaction, mult: number) => {
       return;
     }
     case "flash_powder_flash": {
-      t.visibleMessage("<span class='danger'>The powder goes off in a blinding flash!</span>");
-      for (const m of world.mobsInView(t, Math.min(6, Math.round(mult / 5) + 1))) if (m instanceof Living) {
-        m.flash(1, 40);
-        if (prob(50)) m.knockdown(40);
+      doSparks(2, t);
+      const range = mult / 10;
+      for (const C of world.mobsInView(t, Math.floor(range))) {
+        if (!(C instanceof Carbon) || !C.flashAct()) continue;
+        if (Math.max(Math.abs(C.x - t.x), Math.abs(C.y - t.y)) < 4) C.paralyze(60);
+        else C.stun(100);
       }
       return;
     }
     case "sonic_powder_deafen": {
-      for (const m of world.mobsInView(t, Math.min(6, Math.round(mult / 5) + 1))) if (m instanceof Living) {
-        m.toChat("<span class='danger'>BANG! Your ears ring!</span>");
-        m.knockdown(30);
-      }
+      t.playSound("sound/effects/bang.ogg", 25, true);
+      for (const C of world.mobsInView(t, Math.floor(mult / 10))) if (C instanceof Carbon) C.soundbangAct(1, 100, rand(0, 5));
       return;
     }
     case "emp_pulse": {

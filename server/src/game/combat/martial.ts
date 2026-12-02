@@ -909,7 +909,7 @@ export class MartialGranter extends Granter {
     user.toChat(`<span class='warning'>${escapeHtml(this.name)} explodes!</span>`);
     this.playSound("sound/effects/explosion1.ogg", 40, true);
     if (user instanceof Living) {
-      user.flash(1, 10);
+      user.flashAct(1, true);
       user.adjustBruteLoss(6);
       user.adjustFireLoss(6);
     }

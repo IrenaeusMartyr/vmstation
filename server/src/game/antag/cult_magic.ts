@@ -337,7 +337,7 @@ export class StunAura extends BloodHand {
     } else {
       user.toChat(`<span class='cult italic'>In a brilliant flash of red, ${e(target.name)} falls to the ground!</span>`);
       target.paralyze(160);
-      target.flash(1, 10);
+      target.flashAct(1, true);
       if (target instanceof Silicon) target.empAct(1);
       else if (target instanceof Human) {
         target.silent += 6;

@@ -161,7 +161,7 @@ export class RoboticEyes extends Eyes {
     const owner = this.owner;
     if (!owner || prob(10 * severity)) return;
     owner.toChat("<span class='warning'>Static obfuscates your vision!</span>");
-    owner.flash(1, 10);
+    owner.flashAct(1, false, false, true);
   }
 }
 

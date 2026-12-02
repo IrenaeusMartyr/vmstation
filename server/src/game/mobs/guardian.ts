@@ -874,7 +874,7 @@ export class SupportGuardian extends Guardian {
     if (!(await this.doAfter(60, a))) return this.toChat("<span class='danger'><b>You need to hold still!</b></span>");
     if (!this.beacon || this.beacon.destroyed) return;
     world.spawn("/obj/effect/temp_visual/guardian/phase/out", t);
-    if (a instanceof Living) a.flash(1, 10);
+    if (a instanceof Living) a.flashAct();
     a.visibleMessage(`<span class='danger'>${e(a.name)} disappears in a flash of light!</span>`, "<span class='userdanger'>Your vision is obscured by a flash of light!</span>");
     a.forceMove(this.beacon.getTurf());
     world.spawn("/obj/effect/temp_visual/guardian/phase", a.getTurf()!);

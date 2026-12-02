@@ -1471,12 +1471,12 @@ export class DisintegrateTouch extends TouchAttack {
     if (!user.canSpeak()) return void user.toChat("<span class='warning'>You can't get the words out!</span>");
     const M = target;
     doSparks(4, M);
-    for (const L of world.mobsInView(this, 7)) if (L !== user && L instanceof Living && !L.isType("/mob/living/silicon")) L.flash(1, 40);
+    for (const L of world.mobsInView(this, 7)) if (L !== user && L instanceof Living) L.flashAct(1, false, false);
     const A = antiMagicCheck(M);
     if (A) {
       if (A instanceof Item) target.visibleMessage(`<span class='warning'>${e(target.name)}'s ${e(A.name)} glows brightly as it wards off the spell!</span>`);
       user.visibleMessage(`<span class='warning'>The feedback blows ${e(user.name)}'s arm off!</span>`, `<span class='userdanger'>The spell bounces from ${e(M.name)}'s skin back into your arm!</span>`);
-      user.flash(1, 40);
+      user.flashAct();
       const part = getBodypart(user, user.activeHand === 0 ? "l_arm" : "r_arm");
       (part as (Item & { dismember?(): void }) | null)?.dismember?.();
       return this.spend(user);

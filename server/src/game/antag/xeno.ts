@@ -136,9 +136,17 @@ export class Alien extends Carbon {
     this.moveDelayAdd = Math.min(this.moveDelayAdd + Math.round(ds / 2), 10);
   }
 
-  /** get_eye_protection() and get_ear_protection() */
+  /** get_eye_protection(): cybernetic implants plus natural protection */
   override flashProtection() {
     return super.flashProtection() + 2;
+  }
+  /** get_ear_protection(): no ears */
+  override getEarProtection() {
+    return 2;
+  }
+  /** soundbang_act(): aliens shrug off loud bangs */
+  override soundbangAct() {
+    return 0;
   }
   /** acid_act(): aliens are immune to acid */
   override acidAct(): boolean {
@@ -814,7 +822,7 @@ export function attackAlien(A: Atom, M: Alien) {
     if (prob(90)) {
       A.playSound("sound/weapons/slash.ogg", 25, true);
       A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
-      if (prob(8)) A.flash(1, 10);
+      if (prob(8)) A.flashAct(1, false, true);
       A.adjustBruteLoss(20);
     } else {
       A.playSound("sound/weapons/slashmiss.ogg", 25, true);

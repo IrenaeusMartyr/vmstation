@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1353 ported, 1110 typetree only, 465 not ported, 2928 files.
+Totals: 1354 ported, 1109 typetree only, 465 not ported, 2928 files.
 
 ## code
 
@@ -456,7 +456,7 @@ Totals: 1353 ported, 1110 typetree only, 465 not ported, 2928 files.
 | chasm.dm | typetree only | 1 | - |
 | construction.dm | ported | 1 | [src/game/mecha/construction.ts](../server/src/game/mecha/construction.ts) |
 | decal.dm | typetree only | 1 | - |
-| earprotection.dm | typetree only | 1 | - |
+| earprotection.dm | ported | 1 | [src/game/components/earprotection.ts](../server/src/game/components/earprotection.ts) |
 | edit_complainer.dm | typetree only | 1 | - |
 | empprotection.dm | typetree only | 1 | - |
 | explodable.dm | typetree only | 1 | - |
@@ -3413,7 +3413,7 @@ Totals: 1353 ported, 1110 typetree only, 465 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | carbon.dm | ported | 1 | [src/game/medical/internal_organs/eyes.ts](../server/src/game/medical/internal_organs/eyes.ts), [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
-| carbon_defense.dm | ported | 0 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mobs/limbs.ts](../server/src/game/mobs/limbs.ts) |
+| carbon_defense.dm | ported | 0 | [src/game/mobs/limbs.ts](../server/src/game/mobs/limbs.ts) |
 | carbon_defines.dm | typetree only | 1 | - |
 | carbon_movement.dm | ported | 0 | [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/slippery.ts](../server/src/game/slippery.ts) |
 | damage_procs.dm | not ported | 0 | - |

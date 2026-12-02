@@ -627,10 +627,9 @@ export class SigilTransgression extends Sigil {
   override clockworkDesc = "A sigil that will stun the next non-Servant to cross it.";
   override sigilName = "Sigil of Transgression";
   override sigilEffects(l: Living) {
-    const flashed = !l.isBlind();
-    l.flash(1, 25);
+    const flashed = l.flashAct();
     const t = this.getTurf();
-    if (t) for (const m of world.mobsInView(t, 5)) if (m instanceof Living && !isServant(m) && m !== l) m.flash(1, 25);
+    if (t) for (const m of world.mobsInView(t, 5)) if (m instanceof Living && !isServant(m) && m !== l) m.flashAct();
     if (isCultist(l)) {
       l.toChat("<span class='heavy_brass'>\"Watch your step, wretch.\"</span>");
       l.adjustBruteLoss(10);
@@ -1053,7 +1052,7 @@ export class KindleBolt extends Projectile {
     target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes blaze with brilliant light!</span>`, "<span class='userdanger'>Your vision suddenly screams with white-hot light!</span>", undefined, target);
     target.paralyze(15);
     applyStatus(target, "kindle");
-    target.flash(1, 25);
+    target.flashAct(1, true);
     if (isCultist(target)) target.adjustFireLoss(15);
   }
 }

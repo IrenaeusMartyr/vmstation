@@ -104,6 +104,12 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  /** flash_act(): only flashes made to affect silicons, with the static screen */
+  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
+    if (affectSilicon) return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
+    this.updateHealth();
+    return false;
+  }
   /** attack_hulk(): ten to fifteen brute */
   override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
     if (user.intent !== Intent.Harm) return false;
@@ -528,6 +534,10 @@ export class AIEye extends Mob {
 export const aiEyes = new Set<AIEye>();
 
 export class AI extends Silicon {
+  /** flash_act(): no eyes, no flashing */
+  override flashAct(): boolean {
+    return false;
+  }
   override type = "/mob/living/silicon/ai";
   override radiomod = ";";
   override anchored = true;
@@ -673,8 +683,6 @@ export class AI extends Silicon {
     super.attackedBy(item, user);
   }
 
-  /** flash_act(): no eyes, no flashing */
-  override flash(_intensity: number, _ds: number) {}
 
   // ---- examine.dm ----
 
@@ -2119,10 +2127,6 @@ export class Cyborg extends Silicon {
     this.toChat("<span class='userdanger'>*BZZZT* Electromagnetic pulse detected! Systems rebooting...</span>");
   }
 
-  override flash(intensity: number, ds: number) {
-    this.paralyze(ds);
-    this.client?.sendFx({ kind: "flash", duration: ds * 100 });
-  }
   override flashProtection() {
     return 0;
   }

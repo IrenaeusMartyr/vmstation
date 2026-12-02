@@ -529,9 +529,10 @@ world.events.on("metabolize", (m: Mob) => {
   if (d.bane === "silver" && m.reagents.has("/datum/reagent/silver")) m.adjustFireLoss(3);
   if (d.bane === "salt" && m.reagents.has("/datum/reagent/consumable/sodiumchloride")) disruptSpells(m, 500);
 });
-// Bright light keeps a light-bane devil's offensive powers down
-world.events.on("eyesFlashed", (m: Mob) => {
-  if (hasBane(m, "light") && m instanceof Human) disruptSpells(m, 500);
+// carbon/flash_act(): bright light puts a light-bane devil's spells back on cooldown (disrupt_spells(-500), or 0 when
+// the eyes were just protected enough)
+world.events.on("eyesFlashed", (m: Mob, _damage: number, delay: number) => {
+  if (hasBane(m, "light") && m instanceof Human) disruptSpells(m, delay);
 });
 /** disrupt_spells(): every spell back to cooldown */
 function disruptSpells(h: Human, ds: number) {
@@ -545,6 +546,21 @@ function disruptSpells(h: Human, ds: number) {
 
 // ---- the true devil ----
 export class TrueDevil extends Human {
+  /** flash_act(): flashes don't stop a true devil, unless light is its bane */
+  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
+    if (hasBane(this, "light")) {
+      disruptSpells(this, -500);
+      return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
+    }
+    return false;
+  }
+  /** soundbang_act() and get_ear_protection() */
+  override soundbangAct() {
+    return 0;
+  }
+  override getEarProtection() {
+    return 2;
+  }
   override type = "/mob/living/carbon/true_devil";
   oldform: Human | null = null;
   devil: Devil | null = null;

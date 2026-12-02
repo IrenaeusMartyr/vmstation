@@ -592,60 +592,8 @@ world.events.on("healthScan", (m: Mob, lines: string[]) => {
   lines.push(`<span class='info'>Mildly Damaged Organs: ${escapeHtml(minor.join(", "))}</span>`);
 });
 
-// carbon_defense.dm flash_act: bright light without enough eye protection hurts the eyes
-world.events.on("eyesFlashed", (m: Mob, damage: number) => {
-  if (!(m instanceof Human) || damage <= 0) return;
-  const eyes = getOrgan(m, "eye_sight");
-  if (!eyes) return;
-  if (damage === 1) {
-    m.toChat("<span class='warning'>Your eyes sting a little.</span>");
-    if (Math.random() < 0.4) eyes.applyDamage(1);
-  } else if (damage === 2) {
-    m.toChat("<span class='warning'>Your eyes burn.</span>");
-    eyes.applyDamage(2 + Math.floor(Math.random() * 3));
-  } else {
-    m.toChat("<span class='warning'>Your eyes itch and burn severely!</span>");
-    eyes.applyDamage(12 + Math.floor(Math.random() * 5));
-  }
-  if (eyes.damage > 10) {
-    m.eyeBlind = Math.max(m.eyeBlind, damage);
-    m.eyeBlurry = Math.max(m.eyeBlurry, damage * (3 + Math.floor(Math.random() * 4)));
-    if (eyes.damage > 20) {
-      if (Math.random() * 100 < eyes.damage - 25) {
-        m.toChat("<span class='warning'>You can't see anything!</span>");
-        eyes.applyDamage(eyes.maxHealth);
-      }
-    } else m.toChat("<span class='warning'>Your eyes are really starting to hurt. This can't be good for you!</span>");
-  }
-});
 
 
-// carbon_defense.dm flash_act: bright light without enough eye protection hurts the eyes
-world.events.on("eyesFlashed", (m: Mob, damage: number) => {
-  if (!(m instanceof Carbon) || damage <= 0) return;
-  const eyes = getOrgan(m, "eye_sight");
-  if (!eyes) return;
-  if (damage === 1) {
-    m.toChat("<span class='warning'>Your eyes sting a little.</span>");
-    if (Math.random() < 0.4) eyes.applyDamage(1);
-  } else if (damage === 2) {
-    m.toChat("<span class='warning'>Your eyes burn.</span>");
-    eyes.applyDamage(2 + Math.floor(Math.random() * 3));
-  } else {
-    m.toChat("<span class='warning'>Your eyes itch and burn severely!</span>");
-    eyes.applyDamage(12 + Math.floor(Math.random() * 5));
-  }
-  if (eyes.damage > 10) {
-    m.eyeBlind = Math.max(m.eyeBlind, damage);
-    m.eyeBlurry = Math.max(m.eyeBlurry, damage * (3 + Math.floor(Math.random() * 4)));
-    if (eyes.damage > 20) {
-      if (Math.random() * 100 < eyes.damage - 25) {
-        m.toChat("<span class='warning'>You can't see anything!</span>");
-        eyes.applyDamage(eyes.maxHealth);
-      }
-    } else m.toChat("<span class='warning'>Your eyes are really starting to hurt. This can't be good for you!</span>");
-  }
-});
 
 
 // ---- organs and the limbs they live in (dismemberment.dm transfer_to_limb, attach_limb) ----

@@ -190,7 +190,7 @@ export class RegenerativeExtract extends SlimeCross {
       }
       case "oil":
         this.playSound("sound/weapons/flash.ogg", 100, true);
-        for (const m of world.mobsInView(user, 7)) if (m instanceof Living) m.flash(1, 25);
+        for (const m of world.mobsInView(user, 7)) if (m instanceof Living) m.flashAct();
         return;
       case "lightpink":
         if (user instanceof Living && user !== h) {

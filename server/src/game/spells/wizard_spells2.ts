@@ -79,7 +79,7 @@ export class BarnyardCurse extends TargetedSpell {
     const magichead = world.spawn<Item>(choice, C.getTurf());
     C.visibleMessage(`<span class='danger'>${e(C.name)}'s face bursts into flames, and a barnyard animal's head takes its place!</span>`, "<span class='danger'>Your face burns up, and shortly after the fire you realise you have the face of a barnyard animal!</span>");
     cursedMask(C, magichead);
-    C.flash(1, 40);
+    C.flashAct();
   }
 }
 /** dropItemToGround(wear_mask) or delete it, then the cursed mask on, stuck */

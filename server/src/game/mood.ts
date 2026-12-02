@@ -78,7 +78,8 @@ export class MoodComponent {
 
   /** add_event(): an event in the same category replaces it, the same event just refreshes its timeout */
   addEvent(category: string, type: string, param?: unknown) {
-    const def = EVENTS.get(type);
+    // A /datum/mood_event/... path or its last segment
+    const def = EVENTS.get(type.startsWith("/") ? type.slice(type.lastIndexOf("/") + 1) : type);
     if (!def) return;
     const cur = this.events.get(category);
     if (cur && cur.def === def) {
