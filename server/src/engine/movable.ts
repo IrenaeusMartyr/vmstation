@@ -26,6 +26,16 @@ export class Movable extends Atom {
   throwing: { target: Turf; speed: number; range: number; thrower: Atom | null; paused?: boolean } | null = null;
   /** thrownby: whoever last threw it */
   thrownBy: Atom | null = null;
+  /** acted_explosions: the explosions this has already been caught in */
+  actedExplosions: number[] | null = null;
+  /** ex_check(): false if this was already caught in that explosion */
+  exCheck(exId: number): boolean {
+    if (!exId) return true;
+    this.actedExplosions ??= [];
+    if (this.actedExplosions.includes(exId)) return false;
+    this.actedExplosions.push(exId);
+    return true;
+  }
   /** move_resist from tg, how hard it is to shove us */
   moveResist = 1000;
   /** pressure_resistance: how much of a pressure difference it takes to blow this about */

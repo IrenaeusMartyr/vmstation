@@ -13,7 +13,8 @@ import { createSpell, addSpell } from "../spells/spell";
 import { Trait } from "../../engine/traits";
 import type { HudPacket } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
-import { Carbon, Human } from "../mobs/human";
+import { Carbon, Human, adjustEarDamageOf } from "../mobs/human";
+import { takeOverallDamage } from "../mobs/bodyparts";
 import { Living } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
 import { Silicon, Cyborg, AI } from "../mobs/silicon";
@@ -152,15 +153,22 @@ export class Alien extends Carbon {
   override acidAct(): boolean {
     return false;
   }
-  override exAct(severity: number) {
-    super.exAct(severity);
-    if (severity === 1) return void this.gib();
-    if (severity === 2) {
-      this.adjustBruteLoss(60);
-      this.adjustFireLoss(60);
-    } else if (severity === 3) {
-      this.adjustBruteLoss(30);
-      if (prob(50)) this.unconscious(20);
+  /** alien/ex_act(): devastation gibs it; a heavy blast burns and batters it, a light one batters it; both hurt its ears */
+  override exAct(severity: number, target?: Atom) {
+    super.exAct(severity, target);
+    switch (severity) {
+      case 1:
+        this.gib();
+        return;
+      case 2:
+        takeOverallDamage(this, 60, 60);
+        adjustEarDamageOf(this, 30, 120);
+        break;
+      case 3:
+        takeOverallDamage(this, 30, 0);
+        if (prob(50)) this.unconscious(20);
+        adjustEarDamageOf(this, 15, 60);
+        break;
     }
   }
 

@@ -166,6 +166,33 @@ export class SimpleAnimal extends Living {
     return false;
   }
 
+  /**
+   * simple_animal/ex_act(): devastation gibs it unless its bomb armour holds (then it takes 500 brute); heavy and light
+   * blasts do 60 and 30 brute, a third less if its armour holds
+   */
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    super.exAct(severity, target);
+    const bombArmor = this.getArmor("", "bomb");
+    switch (severity) {
+      case 1:
+        if (prob(bombArmor)) this.adjustBruteLoss(500);
+        else this.gib();
+        return;
+      case 2: {
+        let bloss = 60;
+        if (prob(bombArmor)) bloss = bloss / 1.5;
+        this.adjustBruteLoss(bloss);
+        break;
+      }
+      case 3: {
+        let bloss = 30;
+        if (prob(bombArmor)) bloss = bloss / 1.5;
+        this.adjustBruteLoss(bloss);
+        break;
+      }
+    }
+  }
+
   override updateHealth() {
     // Simple animals just have one health bar, the original did health = max - brute - fire (roughly)
     this.health = this.maxHealth - this.getBruteLoss() - this.getFireLoss() - this.toxLoss - this.oxyLoss;

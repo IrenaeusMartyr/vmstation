@@ -100,22 +100,6 @@ world.events.on("meleeHit", (target: Atom, I: Item, _user: Mob, zone: string) =>
   }
 });
 
-// Explosions can tear off arms and legs; never more than four at the worst, fewer at weaker blasts
-world.events.on("mobExploded", (m: Atom, severity: number) => {
-  if (!(m instanceof Human) || m.destroyed) return;
-  const bombArmor = m.getArmor("chest", "bomb");
-  if (!(severity <= 2 || !bombArmor)) return;
-  let maxLimbLoss = Math.round(4 / severity);
-  for (const BP of [...m.bodyparts]) {
-    if (prob(50 / severity) && !prob(m.getArmor(BP.bodyZone, "bomb")) && BP.bodyZone !== BODY_ZONE_HEAD && BP.bodyZone !== BODY_ZONE_CHEST) {
-      BP.bruteDam = BP.maxDamage;
-      BP.dismember();
-      maxLimbLoss--;
-      if (!maxLimbLoss) break;
-    }
-  }
-});
-
 // has_hand_for_held_index(): no arm, or a disabled one, can't hold anything
 world.events.on("tryPutInHand", (h: Mob, hand: number, result: { blocked: boolean }) => {
   if (!(h instanceof Carbon) || !h.bodyparts.length) return;

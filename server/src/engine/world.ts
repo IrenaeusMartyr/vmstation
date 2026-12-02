@@ -168,8 +168,12 @@ class World {
   }
 
   /** Swap a turf for a different type. contents stay, the old turf is gone forever. */
-  changeTurf(old: Turf, newType: string, vars?: Record<string, unknown>, flags = 0): Turf {
+  changeTurf(old: Turf, newType: string, vars?: Record<string, unknown>, flags = 0, newBaseturfs?: string | string[]): Turf {
     const lvl = this.level(old.z)!;
+    // The bottom of every stack is the z-level's own base turf: lava on lavaland, space everywhere else
+    if (newType === "/turf/baseturf_bottom") newType = lvl.trait === "mining" ? "/turf/open/lava/smooth/lava_land_surface" : "/turf/open/space";
+    else if (newType === "/turf/open/space/basic") newType = "/turf/open/space";
+    const oldBaseturfs = old.baseturfs;
     const fresh = create<Turf>(newType, vars);
     fresh.setCoords(old.x, old.y, old.z);
     fresh.area = old.area;
@@ -185,6 +189,9 @@ class World {
     (old as { destroyed: boolean }).destroyed = true;
     this.forget(old);
     fresh.initialize();
+    fresh.baseturfs = newBaseturfs ?? (Array.isArray(oldBaseturfs) ? [...oldBaseturfs] : oldBaseturfs);
+    fresh.explosionId = old.explosionId;
+    fresh.explosionLevel = old.explosionLevel;
     this.events.emit("turfChanged", fresh, old, flags);
     (fresh as any).afterChangeTurf?.(old);
     // Wake up neighbours so smoothing walls and atmos notice

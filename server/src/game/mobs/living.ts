@@ -599,25 +599,9 @@ export class Living extends Mob {
     return true;
   }
 
-  /** explosions. The original carbon ex_act: devastation gibs (unless your bomb armor is very good), heavy and light
-   * hurt and knock you down. Bomb armor soaks it */
-  override exAct(severity: number) {
-    if (this.stat === Stat.Dead && severity === 1) return this.gib();
-    const armor = Math.min(100, Math.max(0, this.getArmor("chest", "bomb")));
-    const soak = 1 - armor / 100;
-    if (severity === 1) {
-      if (armor < 100 && Math.random() * 100 >= armor) return this.gib();
-      this.applyDamage(200 * soak, "brute", "chest", 0);
-      this.knockdown(200);
-    } else if (severity === 2) {
-      this.applyDamage(60 * soak, "brute", "chest", 0);
-      this.applyDamage(60 * soak, "burn", "chest", 0);
-      this.knockdown(160);
-    } else {
-      this.applyDamage(30 * soak, "brute", "chest", 0);
-      if (soak > 0.5) this.knockdown(80);
-    }
-    world.events.emit("mobExploded", this, severity);
+  /** living/ex_act(): only the contents; each kind of mob takes its own damage */
+  override exAct(severity: number, target?: Atom) {
+    super.exAct(severity, target);
   }
 
   /** EMPs fry whatever you carry (cells, radios, guns). Silicons override this to get properly zapped */

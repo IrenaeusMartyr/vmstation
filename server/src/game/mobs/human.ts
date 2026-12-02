@@ -8,6 +8,8 @@ import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
+import type { ArmorType } from "../../engine/obj";
+import { edgeTarget } from "../effects/edge";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
@@ -28,6 +30,11 @@ function pickWeighted(w: Record<string, number>): string {
   let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0);
   for (const [k, n] of Object.entries(w)) if ((r -= n) <= 0) return k;
   return Object.keys(w)[0];
+}
+
+/** adjustEarDamage() on a carbon's ears, if it has any */
+export function adjustEarDamageOf(C: Carbon, ddmg: number, ddeaf: number) {
+  (Carbon.earsOf?.(C) as { adjustEarDamage?(a: number, b: number): void } | null)?.adjustEarDamage?.(ddmg, ddeaf);
 }
 
 export type SlotName =
@@ -377,6 +384,17 @@ export class Carbon extends Living {
     this.internal = tank;
     this.toChat(`<span class='notice'>You are now running on internals from ${escapeHtml(tank.name)}.</span>`);
     this.updateHud();
+  }
+
+  /** carbon/damage_clothes(): half the damage to the outermost thing on the head */
+  damageClothes(damageAmount: number, damageType: "brute" | "burn" = "brute", damageFlag: ArmorType = "melee", defZone: string | null = null) {
+    if (damageType !== "brute" && damageType !== "burn") return;
+    damageAmount *= 0.5;
+    if (!defZone || defZone === "head") {
+      const slots = (this as Carbon & { slots?: Record<string, Item | null | undefined> }).slots ?? {};
+      const hitClothes = slots.head ?? slots.neck ?? slots.wear_mask ?? null;
+      hitClothes?.takeDamage(damageAmount, damageType, damageFlag, false);
+    }
   }
 
   /** carbon/get_permeability_protection(): the best cover on each body zone, averaged over the zones */
@@ -1207,6 +1225,120 @@ export class Human extends Carbon {
       this.knockdown(damage * 10);
     }
     return true;
+  }
+
+  /** checkarmor(): the armour of everything worn (but the pockets) that covers a body part, and the physiology's */
+  checkArmor(BP: Bodypart, dType: string): number {
+    if (!dType) return 0;
+    let protection = 0;
+    for (const s of ["head", "wear_mask", "wear_suit", "w_uniform", "back", "gloves", "shoes", "belt", "s_store", "glasses", "ears", "wear_id"] as SlotName[]) {
+      const C = this.slots[s];
+      if (!C || !C.isType("/obj/item/clothing")) continue;
+      if (C.bodyPartsCovered & BP.bodyPart) protection += (C.armor as Record<string, number> | null)?.[dType] ?? 0;
+    }
+    protection += this.armorMods[dType] ?? 0;
+    return protection;
+  }
+  /** getarmor(null, type): the armour averaged over every body part */
+  getArmorAverage(dType: string): number {
+    let armorval = 0;
+    let organnum = 0;
+    for (const BP of this.bodyparts) {
+      armorval += this.checkArmor(BP, dType);
+      organnum++;
+    }
+    return armorval / Math.max(organnum, 1);
+  }
+  /** damage_clothes(): half the damage to what's worn on the zone (or every zone), the outermost layer of each */
+  override damageClothes(damageAmount: number, damageType: "brute" | "burn" = "brute", damageFlag: ArmorType = "melee", defZone: string | null = null) {
+    if (damageType !== "brute" && damageType !== "burn") return;
+    damageAmount *= 0.5;
+    const torn = new Set<Item>();
+    const s = this.slots;
+    const covers = (I: Item | null | undefined, ...parts: string[]) => !!I && parts.some((p) => I.bodyPartsCovered & (define<number>(p) ?? 0));
+    if (!defZone || defZone === "head") {
+      const headClothes = s.head ?? s.neck ?? s.wear_mask ?? s.glasses ?? null;
+      if (headClothes) torn.add(headClothes);
+      else if (s.ears) torn.add(s.ears);
+    }
+    if (!defZone || defZone === "chest") {
+      const chestClothes = s.wear_suit ?? s.w_uniform ?? null;
+      if (chestClothes) torn.add(chestClothes);
+    }
+    if (!defZone || defZone === "l_arm" || defZone === "r_arm") {
+      let armClothes = s.gloves ?? null;
+      if (covers(s.w_uniform, "HANDS", "ARMS")) armClothes = s.w_uniform!;
+      if (covers(s.wear_suit, "HANDS", "ARMS")) armClothes = s.wear_suit!;
+      if (armClothes) torn.add(armClothes);
+    }
+    if (!defZone || defZone === "l_leg" || defZone === "r_leg") {
+      let legClothes = s.shoes ?? null;
+      if (covers(s.w_uniform, "FEET", "LEGS")) legClothes = s.w_uniform!;
+      if (covers(s.wear_suit, "FEET", "LEGS")) legClothes = s.wear_suit!;
+      if (legClothes) torn.add(legClothes);
+    }
+    for (const I of torn) if (I.isType("/obj/item")) I.takeDamage(damageAmount, damageType, damageFlag, false);
+  }
+
+  /**
+   * human/ex_act(): devastation gibs you unless your bomb armour saves you (then it throws you and wrecks your
+   * clothes), a heavy blast burns and batters you, a light one batters you; both hurt your ears (unless you wear
+   * earmuffs) and may knock you out. Then arms and legs may be torn off: up to four of them at the worst.
+   */
+  override exAct(severity: number, target?: Atom) {
+    super.exAct(severity, target);
+    if (!severity || this.destroyed) return;
+    let bLoss = 0;
+    let fLoss = 0;
+    const bombArmor = this.getArmorAverage("bomb");
+    const earmuffs = !!this.slots.ears?.isType("/obj/item/clothing/ears/earmuffs");
+    switch (severity) {
+      case 1:
+        if (prob(bombArmor)) {
+          bLoss = 500;
+          const T = this.getTurf();
+          const throwTarget = T ? edgeTarget(this, pick([1, 2, 4, 8, 5, 6, 9, 10])) : null;
+          if (throwTarget) this.throwAt(throwTarget, 200, 4, null);
+          this.damageClothes(400 - bombArmor, "brute", "bomb");
+        } else {
+          for (const A of [...this.contents]) if (!A.destroyed) A.exAct(severity);
+          this.gib();
+          return;
+        }
+        break;
+      case 2:
+        bLoss = 60;
+        fLoss = 60;
+        if (bombArmor) {
+          bLoss = 30 * (2 - Math.round((bombArmor * 0.01) / 0.05) * 0.05);
+          fLoss = bLoss;
+        }
+        this.damageClothes(200 - bombArmor, "brute", "bomb");
+        if (!earmuffs) adjustEarDamageOf(this, 30, 120);
+        if (prob(Math.max(70 - bombArmor * 0.5, 0))) this.unconscious(200);
+        break;
+      case 3:
+        bLoss = 30;
+        if (bombArmor) bLoss = 15 * (2 - Math.round((bombArmor * 0.01) / 0.05) * 0.05);
+        this.damageClothes(Math.max(50 - bombArmor, 0), "brute", "bomb");
+        if (!earmuffs) adjustEarDamageOf(this, 15, 60);
+        if (prob(Math.max(50 - bombArmor * 0.5, 0))) this.unconscious(160);
+        break;
+    }
+    takeOverallDamage(this, bLoss, fLoss);
+    // Dismemberment
+    if (severity <= 2 || !bombArmor) {
+      // So you don't lose four limbs at severity 3
+      let maxLimbLoss = Math.floor(4 / severity);
+      for (const BP of [...this.bodyparts]) {
+        if (prob(50 / severity) && !prob(this.checkArmor(BP, "bomb")) && BP.bodyZone !== "head" && BP.bodyZone !== "chest") {
+          BP.bruteDam = BP.maxDamage;
+          BP.dismember();
+          maxLimbLoss--;
+          if (!maxLimbLoss) break;
+        }
+      }
+    }
   }
 
   override getArmor(zone: string, kind: string): number {

@@ -80,9 +80,9 @@ export class MechDrill extends MechEquipment {
     const c = this.chassis!;
     if (t instanceof RWall) {
       if (this.drillLevel < DRILL_HARDENED) return this.occupantMessage(`<span class='danger'>${e(t.name)} is too durable to drill through.</span>`);
-      if (await this.doAfterMecha(t, 120 / this.drillLevel)) t.dismantle(true);
+      if (await this.doAfterMecha(t, 120 / this.drillLevel)) t.dismantleWall(true, false);
     } else if (t instanceof Wall) {
-      if (await this.doAfterMecha(t, 60 / this.drillLevel)) t.dismantle(true);
+      if (await this.doAfterMecha(t, 60 / this.drillLevel)) t.dismantleWall(true, false);
     } else if (t instanceof Mineral || t instanceof AsteroidFloor) {
       for (const n of world.turfsInRange(c.getTurf()!, 1)) {
         if (!(dirTo(c.x, c.y, n.x, n.y) & c.dir)) continue;

@@ -54,7 +54,7 @@ export class BlobStructure extends Structure {
   /** Blocks air and heat */
   atmosblock = false;
   overmind: Overmind | null = null;
-  explosionBlock = 0;
+  override explosionBlock = 0;
 
   override initialize() {
     super.initialize();

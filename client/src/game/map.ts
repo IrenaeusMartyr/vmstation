@@ -739,7 +739,8 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (f.kind === "shake") {
-      this.cameras.main.shake(f.duration ?? 300, 0.01);
+      // shake_camera()'s strength is in tiles; Phaser's intensity is a fraction of the view (15 tiles across)
+      this.cameras.main.shake(f.duration ?? 300, f.strength !== undefined ? Math.min(0.05, f.strength / 15) : 0.01);
       return;
     }
     if (f.kind === "attack" && f.id !== undefined) {

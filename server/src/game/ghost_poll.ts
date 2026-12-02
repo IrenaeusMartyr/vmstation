@@ -30,7 +30,7 @@ export function pollGroup(question: string, group: Player[], seconds = 30): Prom
     polls.delete(id);
     groupPolls.delete(id);
     resolve(out);
-  }, seconds * (process.env.VMSTATION_ENV === "testing" ? 10 : 1000)));
+  }, seconds * (process.env.VMSTATION_ENV === "testing" ? 100 : 1000)));
 }
 /** Answer a poll directly (tests and admin tools) */
 export function answerPoll(p: Player, id: number) {

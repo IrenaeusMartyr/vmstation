@@ -168,14 +168,24 @@ export class FoamPlating extends Plating {
       }
       return true;
     }
-    // the foam muffles the blow
+    // The foam muffles the blow
     this.playSound("sound/weapons/tap.ogg", 100, true);
     user.changeNextMove(8);
+    user.doAttackAnimation(this);
     if (prob(item.force * 20 - 25)) {
       user.visibleMessage(`<span class='danger'>${e(user.name)} smashes through ${e(this.name)}!</span>`, `<span class='danger'>You smash through ${e(this.name)} with ${e(item.name)}!</span>`);
-      this.changeTurf("/turf/open/space");
+      this.scrapeAway();
     } else user.toChat(`<span class='danger'>You hit ${e(this.name)}, to no effect!</span>`);
     return true;
+  }
+  /** Jet fuel can't melt (or break) steel foam */
+  override breakTile() {}
+  override burnTile() {}
+  /** ex_act(): the floor's explosion, then whatever turf is left on the tile loses its top layer */
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    const { x, y, z } = this;
+    super.exAct(severity, target);
+    world.turfAt(x, y, z)?.scrapeAway();
   }
 }
 

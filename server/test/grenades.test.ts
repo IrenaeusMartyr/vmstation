@@ -58,7 +58,7 @@ test("grenades", async () => {
   world.spawn<any>("/obj/item/grenade/antigravity", floor).prime();
   assert.ok(!hasGravity(floor), "no gravity after the antigravity grenade");
 
-  // C-4 planted on a wall goes off after its timer
+  // C-4 planted on a wall goes off after its timer and brings the wall down
   let wall: any = null;
   let stand: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
@@ -83,4 +83,5 @@ test("grenades", async () => {
   assert.equal(c4.loc, null, "the charge left the hand");
   await wait(1300);
   assert.ok(c4.destroyed, "it went off");
+  assert.ok(!world.turfAt(wall.x, wall.y, wall.z)!.isType("/turf/closed/wall"), "the wall it was planted on is gone");
 });

@@ -1,77 +1,230 @@
-// explosions. Ported from datums/explosion.dm. devastation / heavy / light / flash ranges like the original.
-// The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*). vm/station raised it so a maxcap actually
-// takes out a chunk of the station (the issue list said the old one was for losers)
+// Explosions, ported from datums/explosion.dm and effect_system/effects_explosion.dm. An explosion waits a tick (so
+// whatever set it off can delete itself first), then sounds and shakes for everyone on the z-level, flashes those who
+// can see it, and works outward from the epicentre. Each tile's distance grows with the explosion block of every tile
+// between it and the epicentre (walls, closed doors, reinforced windows), which decides whether it is devastated,
+// heavily or lightly hit; tiles within the flame range may catch fire, and loose items are thrown outward.
+// The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*): vm/station raised it so a maximum-size bomb takes out a
+// real chunk of the station.
 import { logBomber } from "../admin/secrets_logs";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
 import type { Atom } from "../engine/atom";
+import { Obj } from "../engine/obj";
+import { Item } from "../engine/item";
 import { settings } from "../config";
 import { log, LogCategory } from "../log";
 import { Living } from "./mobs/living";
 import { escapeHtml } from "../engine/atom";
-import { ChatType } from "@vmstation/shared";
+import { dirTo } from "@vmstation/shared";
 import { messageAdmins } from "./announce";
+import { rangedTarget } from "./effects/edge";
+import { SmokeSpread } from "./effects/smoke";
+import { pick, pickWeight, rand } from "./util";
 
-export function explosion(epicenter: Atom | null, devastation: number, heavy: number, light: number, flash = 0, adminLog = true, ignorecap = false, flameRange = 0) {
-  const center = epicenter?.getTurf();
-  if (!center) return;
-  const cap = settings.game.bombCap;
-  const orig = [devastation, heavy, light] as const;
-  const started = performance.now();
-  if (!ignorecap) {
-    devastation = Math.min(devastation, cap.devastation);
-    heavy = Math.min(heavy, cap.heavy);
-    light = Math.min(light, cap.light);
-    flash = Math.min(flash, cap.flash);
-    flameRange = Math.min(flameRange, cap.flash);
+const EXPLOSION_THROW_SPEED = 4;
+/** EXPLODE_DEVASTATE, EXPLODE_HEAVY, EXPLODE_LIGHT */
+export const EXPLODE_NONE = 0;
+export const EXPLODE_DEVASTATE = 1;
+export const EXPLODE_HEAVY = 2;
+export const EXPLODE_LIGHT = 3;
+/** EXPLOSION_BLOCK_PROC: the object works its block out itself (doors and windows only block while closed) */
+export const EXPLOSION_BLOCK_PROC = -1;
+/** world.view */
+const WORLD_VIEW = 7;
+
+let idCounter = 0;
+
+/** /datum/effect_system/explosion: the fireball, a spray of burning particles, and maybe smoke */
+function explosionEffect(location: Turf, smoke: boolean) {
+  const E = world.spawn("/obj/effect/explosion", location);
+  E.addTimer(() => E.qdel(), 10);
+  for (let i = 1; i <= 10; i++) {
+    const P = world.spawn("/obj/effect/particle_effect/expl_particles", location) as Atom & { step?(d: number): boolean };
+    const direct = pick([1, 2, 4, 8, 5, 6, 9, 10]);
+    const stepsAmt = Number(pickWeight({ 1: 25, 2: 50, 3: 100, 4: 200 } as Record<string, number>));
+    let j = 0;
+    const tick = () => {
+      if (P.destroyed) return;
+      if (j++ >= stepsAmt) return P.qdel();
+      P.step?.(direct);
+      P.addTimer(tick, 1);
+    };
+    tick();
   }
-  const max = Math.max(devastation, heavy, light, flash, flameRange);
-  if (max <= 0) return;
-  if (adminLog) {
-    log(LogCategory.Game, `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
-    logBomber(`Explosion with size (${devastation}, ${heavy}, ${light}, ${flash}) in ${center.area.name} (${center.x},${center.y},${center.z})`);
-    for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>Explosion with size (${devastation}, ${heavy}, ${light}) in ${escapeHtml(center.area.name)}</span>`, ChatType.Admin);
-  }
-  // Sounds: close = boom, far = distant rumble
-  for (const p of world.players) {
-    const t = p.eyeTurf();
-    if (!t || t.z !== center.z) continue;
-    const d = Math.hypot(t.x - center.x, t.y - center.y);
-    if (d <= max + 7) p.sendSound({ file: "sound/effects/explosion1", volume: 100, x: center.x, y: center.y, vary: true });
-    else if (d <= max * 3 + 20) p.sendSound({ file: "sound/effects/explosionfar", volume: 60, vary: true });
-    if (d <= max + 10) p.sendFx({ kind: "shake", duration: Math.min(1000, 200 + max * 50) });
-  }
-  const turfs: [Turf, number][] = [];
-  for (let x = center.x - max; x <= center.x + max; x++) {
-    for (let y = center.y - max; y <= center.y + max; y++) {
-      const t = world.turfAt(x, y, center.z);
-      if (!t) continue;
-      const d = Math.hypot(x - center.x, y - center.y);
-      if (d > max) continue;
-      turfs.push([t, d]);
-    }
-  }
-  // flash first, everything else after
-  for (const [t, d] of turfs) {
-    if (d > flash) continue;
-    for (const c of t.contents) if (c instanceof Living && world.lineOfSight(t, center)) (c as any).flash?.(1, 60);
-  }
-  for (const [t, d] of turfs) {
-    let sev = 0;
-    if (d < devastation) sev = 1;
-    else if (d < heavy) sev = 2;
-    else if (d < light) sev = 3;
-    // flame_range: fire on open ground within reach
-    if (d < flameRange && Math.random() < 0.4 && !t.isType("/turf/open/space") && !t.density) world.events.emit("heatSource", t, 1000);
-    if (!sev) continue;
-    for (const c of [...t.contents]) if (!c.destroyed) c.exAct(sev, epicenter ?? undefined);
-    if (!t.destroyed) t.exAct(sev);
-  }
-  // Doppler arrays listen for this (the original GLOB.doppler_arrays loop)
-  world.events.emit("explosionSensed", center, devastation, heavy, light, (performance.now() - started) / 1000, orig[0], orig[1], orig[2]);
+  if (smoke) setTimeout(() => new SmokeSpread().setUp(2, location).start(), 500);
 }
 
-(world as any).explosion = explosion;
+/** spiral_range_turfs(): every turf within a square range, nearest rings first */
+function spiralRangeTurfs(range: number, center: Turf): Turf[] {
+  const out: Turf[] = [center];
+  for (let r = 1; r <= range; r++) {
+    for (let x = center.x - r; x <= center.x + r; x++) {
+      for (let y = center.y - r; y <= center.y + r; y++) {
+        if (Math.max(Math.abs(x - center.x), Math.abs(y - center.y)) !== r) continue;
+        const t = world.turfAt(x, y, center.z);
+        if (t) out.push(t);
+      }
+    }
+  }
+  return out;
+}
+
+/** CaculateExplosionBlock(): each turf's block, from itself (while dense) and everything on it */
+function explosionBlockOf(T: Turf): number {
+  let block = T.density ? Number((T as Turf & { explosionBlock?: number }).explosionBlock ?? 0) : 0;
+  for (const O of T.contents) {
+    if (!(O instanceof Obj)) continue;
+    block += O.getExplosionBlock();
+  }
+  return block;
+}
+
+/** GetAllContents(): an atom and everything inside it, all the way down */
+function allContents(A: Atom): Atom[] {
+  const out: Atom[] = [A];
+  for (let i = 0; i < out.length; i++) for (const c of out[i].contents) out.push(c);
+  return out;
+}
+
+/**
+ * explosion(): devastation, heavy and light impact ranges, with the flash range (which defaults to the devastation
+ * range) and flame range (which defaults to the light range). Capped by the bomb cap unless told otherwise.
+ */
+export function explosion(epicenterAtom: Atom | null, devastationRange: number, heavyImpactRange: number, lightImpactRange: number, flashRange: number | null = null, adminlog = true, ignorecap = false, flameRange: number | null = null, silent = false, smoke = false) {
+  const id = ++idCounter;
+  const epicenter = epicenterAtom?.getTurf();
+  if (!epicenter) return;
+  if (flameRange === null) flameRange = lightImpactRange;
+  if (flashRange === null) flashRange = devastationRange;
+  // The uncapped explosion, for the doppler arrays
+  const origDev = devastationRange;
+  const origHeavy = heavyImpactRange;
+  const origLight = lightImpactRange;
+  const origMaxDistance = Math.max(devastationRange, heavyImpactRange, lightImpactRange, flashRange, flameRange);
+  if (!ignorecap) {
+    const cap = settings.game.bombCap;
+    devastationRange = Math.min(cap.devastation, devastationRange);
+    heavyImpactRange = Math.min(cap.heavy, heavyImpactRange);
+    lightImpactRange = Math.min(cap.light, lightImpactRange);
+    flashRange = Math.min(cap.flash, flashRange);
+    flameRange = Math.min(cap.light, flameRange);
+  }
+  const [dev, heavy, light, flash, flame] = [devastationRange, heavyImpactRange, lightImpactRange, flashRange, flameRange];
+  // Wait a tick so the thing that set it off can delete itself first, rather than being caught in its own explosion
+  setTimeout(() => runExplosion(id, epicenter, dev, heavy, light, flash, flame, adminlog, silent, smoke, origDev, origHeavy, origLight, origMaxDistance), 0);
+}
+
+function runExplosion(id: number, epicenter: Turf, devastationRange: number, heavyImpactRange: number, lightImpactRange: number, flashRange: number, flameRange: number, adminlog: boolean, silent: boolean, smoke: boolean, origDev: number, origHeavy: number, origLight: number, origMaxDistance: number) {
+  if (epicenter.destroyed) {
+    const now = world.turfAt(epicenter.x, epicenter.y, epicenter.z);
+    if (!now) return;
+    epicenter = now;
+  }
+  const startedAt = performance.now();
+  const maxRange = Math.max(devastationRange, heavyImpactRange, lightImpactRange, flameRange);
+  const where = `${epicenter.area?.name ?? "nowhere"} (${epicenter.x}, ${epicenter.y}, ${epicenter.z})`;
+  if (adminlog) {
+    messageAdmins(`Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${escapeHtml(where)}`);
+    log(LogCategory.Game, `Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${where}`);
+    logBomber(`Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${where}`);
+  }
+  const x0 = epicenter.x;
+  const y0 = epicenter.y;
+  const z0 = epicenter.z;
+
+  // Sounds: the closer you are the louder, a distant rumble for the big ones, and the camera shakes
+  // 3/7/14 works out to 80 + 35
+  const farDist = heavyImpactRange * 5 + devastationRange * 20;
+  if (!silent) {
+    const sound = pick(["sound/effects/explosion1", "sound/effects/explosion2"]);
+    for (const p of world.players) {
+      const MT = p.mob?.getTurf();
+      if (!MT || MT.z !== z0) continue;
+      const dist = Math.max(Math.abs(MT.x - x0), Math.abs(MT.y - y0));
+      const baseshake = origMaxDistance - dist > 0 ? Math.sqrt((origMaxDistance - dist) * 0.1) : 0;
+      // Inside the blast radius plus most of a screen
+      if (dist <= Math.round(maxRange + WORLD_VIEW - 2)) {
+        p.sendSound({ file: sound, volume: 100, x: x0, y: y0, vary: true });
+        if (baseshake > 0) p.sendFx({ kind: "shake", duration: 2500, strength: Math.max(0, Math.min(10, baseshake)) });
+      } else if (dist <= farDist) {
+        // A far explosion outside the blast radius; small bombs aren't heard all over the station
+        let farVolume = Math.max(30, Math.min(50, farDist));
+        if (dist <= farDist * 0.5) farVolume += 50;
+        p.sendSound({ file: "sound/effects/explosionfar", volume: farVolume, x: x0, y: y0, vary: true });
+        if (baseshake > 0) p.sendFx({ kind: "shake", duration: 1000, strength: Math.max(0, Math.min(2.5, baseshake * 0.25)) });
+      }
+    }
+  }
+
+  if (heavyImpactRange > 1) explosionEffect(epicenter, smoke);
+
+  // Flash those who can see it
+  if (flashRange) for (const L of world.mobsInView(epicenter, flashRange)) if (L instanceof Living) L.flashAct();
+
+  const affectedTurfs = spiralRangeTurfs(maxRange, epicenter);
+  // Reactionary explosions: walls, closed doors and reinforced windows soak up the blast
+  const blockAt = new Map<string, number>();
+  for (const T of affectedTurfs) blockAt.set(`${T.x},${T.y}`, explosionBlockOf(T));
+  const explodedThisTick: Turf[] = [];
+
+  for (const T of affectedTurfs) {
+    const initDist = Math.hypot(T.x - x0, T.y - y0);
+    let dist = initDist;
+    // Walk back to the epicentre adding up the blocks on the way (by position: a tile may have been replaced since)
+    let tx = T.x;
+    let ty = T.y;
+    while (tx !== x0 || ty !== y0) {
+      tx += Math.sign(x0 - tx);
+      ty += Math.sign(y0 - ty);
+      const step = world.turfAt(tx, ty, z0);
+      if (step) dist += blockAt.get(`${tx},${ty}`) ?? 0;
+    }
+    const flameDist = dist < flameRange;
+    const throwDist = dist;
+    let severity: number;
+    if (dist < devastationRange) severity = EXPLODE_DEVASTATE;
+    else if (dist < heavyImpactRange) severity = EXPLODE_HEAVY;
+    else if (dist < lightImpactRange) severity = EXPLODE_LIGHT;
+    else severity = EXPLODE_NONE;
+
+    // Explosives going off in a bag set off the other explosives in it
+    if (T === epicenter && severity) {
+      const items: Atom[] = [];
+      for (const A of T.contents) if (!A.preventContentExplosion()) items.push(...allContents(A));
+      for (const A of items) if (!A.destroyed) A.exAct(severity);
+    }
+
+    // Mostly for ambience
+    let here: Turf = T.destroyed ? (world.turfAt(T.x, T.y, T.z) ?? T) : T;
+    if (flameDist && Math.random() < 0.4 && !here.isType("/turf/open/space") && !here.density) world.spawn("/obj/effect/hotspot", here);
+
+    if (severity > EXPLODE_NONE) {
+      here.explosionLevel = Math.max(here.explosionLevel, severity);
+      here.explosionId = id;
+      here.exAct(severity);
+      here = world.turfAt(T.x, T.y, T.z) ?? here;
+      explodedThisTick.push(here);
+    }
+
+    // Throw things around
+    const throwDir = dirTo(x0, y0, T.x, T.y);
+    for (const I of [...here.contents]) {
+      if (!(I instanceof Item) || I.anchored || I.destroyed) continue;
+      const lo = Math.round(throwDist);
+      const throwRange = lo <= maxRange ? rand(lo, maxRange) : rand(maxRange, lo);
+      const throwAt = rangedTarget(I, throwDir, throwRange);
+      if (throwAt) I.throwAt(throwAt, throwRange, EXPLOSION_THROW_SPEED, null);
+    }
+  }
+  for (const T of explodedThisTick) T.explosionLevel = 0;
+
+  const took = (performance.now() - startedAt) / 1000;
+  // Machines that report explosions (the doppler arrays)
+  world.events.emit("explosionSensed", epicenter, devastationRange, heavyImpactRange, lightImpactRange, took, origDev, origHeavy, origLight);
+}
+
+(world as unknown as { explosion: typeof explosion }).explosion = explosion;
+
 
 /**
  * empulse(): everything (tiles and their contents) closer than heavyRange takes a heavy pulse, at exactly heavyRange

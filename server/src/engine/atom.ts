@@ -251,8 +251,19 @@ export class Atom extends Datum {
   emagAct(user: Mob | null): boolean {
     return false;
   }
-  /** explosion. severity 1 = devastation, 2 = heavy, 3 = light */
-  exAct(severity: number, target?: Atom): void {}
+  /**
+   * ex_act(): caught in an explosion. Severity 1 is devastation, 2 heavy and 3 light; `target` is what the explosion
+   * was aimed at (a planted charge's target). The base proc passes the explosion on to the contents.
+   */
+  exAct(severity: number, target?: Atom): void {
+    this.contentsExplosion(severity, target);
+  }
+  /** contents_explosion(): pass an explosion on to what's inside, for the atoms that do */
+  contentsExplosion(_severity: number, _target?: Atom): void {}
+  /** prevent_content_explosion(): true if an explosion right on top of this mustn't reach its contents */
+  preventContentExplosion(): boolean {
+    return false;
+  }
   /** Getting shot. return true if it hit */
   bulletAct(proj: Atom): boolean {
     return true;

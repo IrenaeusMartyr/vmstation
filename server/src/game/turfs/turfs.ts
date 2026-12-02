@@ -8,13 +8,20 @@ import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
 import { HULK_SHOUTS } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { resolvedVars, initial, isSubtype } from "../../engine/typetree";
+import type { Atom } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { Living } from "../mobs/living";
-import { prob, pick } from "../util";
+import { prob, pick, pickWeight } from "../util";
 import type { GasMixture } from "../atmos/gas";
 import { Trait } from "../../engine/traits";
+import { Intent } from "../../engine/mob";
+
+/** environment_smash flags: what a simple animal can break */
+export const ENVIRONMENT_SMASH_STRUCTURES = 1 << 0;
+export const ENVIRONMENT_SMASH_WALLS = 1 << 1;
+export const ENVIRONMENT_SMASH_RWALLS = 1 << 2;
 
 export class OpenTurf extends Turf {
   override type = "/turf/open";
@@ -229,12 +236,60 @@ export class Floor extends OpenTurf {
     return true;
   }
 
-  override exAct(severity: number) {
-    if (severity === 1) this.changeTurf("/turf/open/space");
-    else if (severity === 2) {
-      if (prob(40)) this.changeTurf("/turf/open/floor/plating");
-      else this.breakTile();
-    } else if (prob(50)) this.breakTile();
+  /** is_shielded(): a level 3 structure on the tile (a shield wall generator's field) protects it */
+  override isShielded(): boolean {
+    return this.contents.some((A) => A.isType("/obj/structure") && ((A as Atom & { level?: number }).level ?? initial<number>(A.type, "level")) === 3);
+  }
+
+  /**
+   * floor/ex_act(): devastation strips the floor and plating, a heavy blast strips one or both layers (leaving a lattice
+   * over space, and maybe some metal) or breaks the tile and starts a fire, and a light one may break and scorch it.
+   * A charge planted on the floor itself takes off the top layer; one planted on something else only does light damage.
+   */
+  override exAct(severity: number, target?: Atom) {
+    const shielded = this.isShielded();
+    super.exAct(severity, target);
+    if (severity !== 1 && shielded && target !== this) return;
+    if (target === this) {
+      this.scrapeAway();
+      return;
+    }
+    if (target != null) severity = 3;
+    switch (severity) {
+      case 1:
+        this.scrapeAway(2);
+        break;
+      case 2:
+        // pick(1, 2;75, 3): entries without a weight count as 100
+        switch (pickWeight({ 1: 100, 2: 75, 3: 100 } as Record<string, number>)) {
+          case "1": {
+            const bt = this.baseturfs;
+            let T: Turf;
+            if (!Array.isArray(bt) || !bt.length || !isSubtype(bt[bt.length - 2] ?? "", "/turf/open/floor")) T = this.replaceWithLattice();
+            else T = this.scrapeAway(2);
+            if (prob(33)) world.spawn("/obj/item/stack/sheet/metal", T);
+            break;
+          }
+          case "2":
+            this.scrapeAway(2);
+            break;
+          case "3": {
+            let T: Turf = this;
+            if (prob(80)) T = this.scrapeAway();
+            else this.breakTile();
+            world.events.emit("heatSource", T, 1000);
+            if (prob(33)) world.spawn("/obj/item/stack/sheet/metal", T);
+            break;
+          }
+        }
+        break;
+      case 3:
+        if (prob(50)) {
+          this.breakTile();
+          world.events.emit("heatSource", this, 1000);
+        }
+        break;
+    }
   }
 }
 
@@ -344,7 +399,10 @@ export class AsteroidFloor extends Plating {
     if (item.isType("/obj/item/stack/tile")) return true;
     return super.attackBy(item, user);
   }
-  override exAct() {}
+  /** asteroid/ex_act(): the ground itself shrugs it off; only what's on it is hit */
+  override exAct(severity: number, target?: Atom) {
+    this.contentsExplosion(severity, target);
+  }
 }
 
 /** Reinforced floor: rods wrenched into the plating. Doesn't break, burn or pry; wrench the rods back out (reinf_floor.dm) */
@@ -377,13 +435,28 @@ export class EngineFloor extends Floor {
     });
     return true;
   }
-  override exAct(severity: number) {
-    for (const c of [...this.contents]) c.exAct(severity);
-    if (severity === 1) {
-      if (prob(80)) this.changeTurf(prob(50) ? "/turf/open/floor/plating" : "/turf/open/space");
-      else if (prob(50)) this.changeTurf("/turf/open/space");
-      else this.changeTurf("/turf/open/floor/plating");
-    } else if (severity === 2 && prob(50)) this.changeTurf("/turf/open/floor/plating");
+  /** engine/ex_act(): reinforced floor only gives way to devastation (or, half the time, a heavy blast) */
+  override exAct(severity: number, target?: Atom) {
+    const shielded = this.isShielded();
+    this.contentsExplosion(severity, target);
+    if (severity !== 1 && shielded && target !== this) return;
+    if (target === this) {
+      this.scrapeAway();
+      return;
+    }
+    switch (severity) {
+      case 1:
+        if (prob(80)) {
+          const bt = this.baseturfs;
+          if (!Array.isArray(bt) || !bt.length || !isSubtype(bt[bt.length - 2] ?? "", "/turf/open/floor")) this.replaceWithLattice();
+          else this.scrapeAway(2);
+        } else if (prob(50)) this.scrapeAway(2);
+        else this.scrapeAway();
+        break;
+      case 2:
+        if (prob(50)) this.scrapeAway();
+        break;
+    }
   }
 }
 
@@ -487,19 +560,16 @@ export class Wall extends ClosedTurf implements Smoothable {
 
   override examine(user: Mob) {
     const l = super.examine(user);
-    l.push("<span class='notice'>The outer plating is <b>welded</b> firmly in place.</span>");
+    l.push(this.deconstructionHints());
     return l;
   }
-
-  async welderAct(user: Mob, tool: Item) {
-    if (!(tool as any).isOn?.()) return false;
-    user.toChat(`<span class='notice'>You begin slicing through the outer plating...</span>`);
-    if (!(await tool.useTool(this, user, this.slicingDuration, 100))) return true;
-    if (this.destroyed) return true;
-    user.toChat(`<span class='notice'>You remove the outer plating.</span>`);
-    this.dismantle(true);
-    return true;
+  /** deconstruction_hints() */
+  deconstructionHints(): string {
+    return "<span class='notice'>The outer plating is <b>welded</b> firmly in place.</span>";
   }
+  /** attack_tk(): nothing */
+  override attackTk() {}
+
 
   /** dent_decals: bullet holes and impact marks, at most MAX_DENT_DECALS (15) */
   dentDecals: Overlay[] = [];
@@ -513,7 +583,7 @@ export class Wall extends ClosedTurf implements Smoothable {
 
   /** blob_act(): half the time the wall comes down, otherwise it's dented */
   override blobAct() {
-    if (prob(50)) this.dismantle(true);
+    if (prob(50)) this.dismantleWall();
     else this.addDent(1);
     return undefined;
   }
@@ -525,7 +595,7 @@ export class Wall extends ClosedTurf implements Smoothable {
     if (prob(this.hardness)) {
       T.playSound("sound/effects/meteorimpact.ogg", 100, true);
       user.say(HULK_SHOUTS[Math.floor(Math.random() * HULK_SHOUTS.length)]);
-      this.dismantle(true);
+      this.dismantleWall(true);
     } else {
       T.playSound("sound/effects/bang.ogg", 50, true);
       this.addDent(1);
@@ -539,101 +609,309 @@ export class Wall extends ClosedTurf implements Smoothable {
     }
     return true;
   }
-  dismantle(disassembled: boolean) {
-    const t = this as Turf;
-    if (disassembled) world.spawn(this.girderType, t);
-    else world.spawn("/obj/structure/girder/displaced", t);
-    const sheet = world.spawn(this.sheetType, t) as any;
-    if (sheet && "amount" in sheet) sheet.amount = this.sheetAmount;
-    this.playSound("sound/items/welder.ogg", 100, true);
+  /**
+   * dismantle_wall(): a devastated wall leaves its sheets and some metal, otherwise it's cut apart into its sheets and
+   * girder. Posters on it are rolled up and dropped. The wall becomes the turf under it.
+   */
+  dismantleWall(devastated = false, _explode = false) {
+    if (devastated) this.devastateWall();
+    else {
+      this.playSound("sound/items/welder.ogg", 100, true);
+      this.breakWall();
+    }
+    for (const O of [...this.contents]) {
+      if (O.isType("/obj/structure/sign/poster")) (O as Atom & { rollAndDrop?(T: Turf): void }).rollAndDrop?.(this);
+    }
     const fresh = this.scrapeAway();
     smoothNeighbors(fresh);
+    return fresh;
+  }
+  /** break_wall(): its sheets and a girder */
+  breakWall() {
+    const sheet = world.spawn(this.sheetType, this) as Atom & { amount?: number };
+    if ("amount" in sheet) sheet.amount = this.sheetAmount;
+    return this.girderType ? world.spawn(this.girderType, this) : null;
+  }
+  /** devastate_wall(): its sheets, and a sheet of metal if it had a girder */
+  devastateWall() {
+    const sheet = world.spawn(this.sheetType, this) as Atom & { amount?: number };
+    if ("amount" in sheet) sheet.amount = this.sheetAmount;
+    if (this.girderType) world.spawn("/obj/item/stack/sheet/metal", this);
+  }
+  /**
+   * wall/ex_act(): a charge planted on the wall itself always brings it down. Otherwise devastation removes it
+   * outright, a heavy blast takes it apart or devastates it, and a light one has a chance in its hardness. Once the
+   * wall is gone, what's on the tile takes the explosion too.
+   */
+  override exAct(severity: number, target?: Atom) {
+    const { x, y, z } = this;
+    if (target === this) {
+      this.dismantleWall(true, true);
+      return;
+    }
+    switch (severity) {
+      case 1: {
+        const NT = this.scrapeAway();
+        smoothNeighbors(NT);
+        NT.contentsExplosion(severity, target);
+        return;
+      }
+      case 2:
+        if (prob(50)) this.dismantleWall(false, true);
+        else this.dismantleWall(true, true);
+        break;
+      case 3:
+        if (prob(this.hardness)) this.dismantleWall(false, true);
+        break;
+    }
+    // The turf on the tile now: if the wall came down, its contents take the explosion
+    const now = world.turfAt(x, y, z);
+    if (now && !now.density) now.contentsExplosion(severity, target);
   }
 
-  override exAct(severity: number) {
-    if (severity === 1) {
-      this.changeTurf("/turf/open/space");
-      return;
+  /** attack_paw() */
+  attackPaw(user: Mob) {
+    user.changeNextMove(8);
+    return this.attackHand(user);
+  }
+  /** attack_animal(): creatures that smash walls tear it down */
+  attackAnimal(M: Mob & { environmentSmash?: number }) {
+    M.changeNextMove(8);
+    M.doAttackAnimation(this);
+    if ((M.environmentSmash ?? 0) & (ENVIRONMENT_SMASH_WALLS | ENVIRONMENT_SMASH_RWALLS)) {
+      this.playSound("sound/effects/meteorimpact.ogg", 100, true);
+      this.dismantleWall(true);
     }
-    if (severity === 2) {
-      if (prob(50)) this.dismantle(false);
-      return;
-    }
-    if (prob(this.hardness / 4)) this.dismantle(false);
+    return true;
   }
 
   override attackHand(user: Mob): boolean {
-    // Knocking on walls. Very important feature
+    if (super.attackHand(user)) return true;
     user.changeNextMove(8);
-    user.visibleMessage(`${escapeHtml(user.name)} knocks on ${escapeHtml(this.name)}.`, `<span class='notice'>You knock on ${escapeHtml(this.name)}.</span>`, undefined, user);
-    this.playSound("sound/effects/bang.ogg", 10, true);
-    return true;
+    user.toChat("<span class='notice'>You push the wall but nothing happens!</span>");
+    this.playSound("sound/weapons/genhit.ogg", 25, true);
+    return false;
   }
 
-  override attackBy(item: Item, user: Mob): boolean {
-    // Putting posters and signs on walls goes through the item's afterAttack, so nothing here
-    return false;
+  /** attackby(): fixing dents, mounting frames, taking it apart, or smashing through it, in that order */
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    user.changeNextMove(8);
+    if (!(user as Mob & { isAdvancedToolUser?(): boolean }).isAdvancedToolUser?.() && !user.isType("/mob/living/carbon/human") && !user.isType("/mob/living/silicon")) {
+      user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+      return true;
+    }
+    // Can't do this from inside something
+    if (!user.loc?.isTurf()) return true;
+    const T = user.loc as Turf;
+    const tried = this.tryAll(W, user, T);
+    if (tried instanceof Promise) return tried.then((done) => done || false);
+    return tried || super.attackBy(W, user, params);
+  }
+  private tryAll(W: Item, user: Mob, T: Turf): boolean | Promise<boolean> {
+    if (this.tryClean(W, user, T) || this.tryWallmount(W, user, T)) return true;
+    const decon = this.tryDecon(W, user, T);
+    if (decon instanceof Promise) return decon.then((d) => d || this.tryDestroy(W, user, T));
+    if (decon) return true;
+    return this.tryDestroy(W, user, T);
+  }
+  /** try_clean(): a welder on help intent fixes the dents */
+  tryClean(W: Item, user: Mob, _T: Turf): boolean {
+    if (user.intent !== Intent.Help || !this.dentDecals.length) return false;
+    if (!W.isTool("welder") || !W.toolStartCheck(user, 0)) return false;
+    user.toChat("<span class='notice'>You begin fixing dents on the wall...</span>");
+    void W.useTool(this, user, 0, 100).then((ok) => {
+      if (!ok || this.destroyed || !this.dentDecals.length) return;
+      user.toChat("<span class='notice'>You fix some dents on the wall.</span>");
+      for (const d of this.dentDecals) this.cutOverlay(d);
+      this.dentDecals = [];
+    });
+    return true;
+  }
+  /** try_wallmount(): wall-mounted frames go up here (posters are put up before this) */
+  tryWallmount(W: Item, user: Mob, _T: Turf): boolean {
+    const F = W as Item & { tryBuild?(onWall: Turf, user: Mob): boolean; attach?(onWall: Turf, user: Mob): void };
+    if (!W.isType("/obj/item/wallframe") || !F.tryBuild) return false;
+    if (F.tryBuild(this, user)) F.attach?.(this, user);
+    return true;
+  }
+  /** try_decon(): a welder slices off the outer plating */
+  tryDecon(I: Item, user: Mob, _T: Turf): boolean | Promise<boolean> {
+    if (!I.isTool("welder") || !I.toolStartCheck(user, 0)) return false;
+    user.toChat("<span class='notice'>You begin slicing through the outer plating...</span>");
+    return I.useTool(this, user, this.slicingDuration, 100).then((ok) => {
+      if (ok && !this.destroyed) {
+        user.toChat("<span class='notice'>You remove the outer plating.</span>");
+        this.dismantleWall();
+      }
+      return true;
+    });
+  }
+  /** try_destroy(): a jackhammer smashes straight through, if you stand still */
+  tryDestroy(I: Item, user: Mob, T: Turf): boolean | Promise<boolean> {
+    if (!I.isType("/obj/item/pickaxe/drill/jackhammer")) return false;
+    if (this.destroyed) return true;
+    if (user.loc !== T) return false;
+    I.playToolSound(this);
+    this.dismantleWall();
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} smashes through ${escapeHtml(this.name)} with ${escapeHtml(I.name)}!</span>`, `<span class='warning'>You smash through ${escapeHtml(this.name)} with ${escapeHtml(I.name)}!</span>`, "<span class='italics'>You hear the grinding of metal.</span>");
+    return true;
+  }
+  /** get_dumping_location(): nothing gets dumped into a wall */
+  getDumpingLocation() {
+    return null;
   }
 }
 
+/** The reinforced wall's deconstruction states */
+export const INTACT = 0;
+export const SUPPORT_LINES = 1;
+export const COVER = 2;
+export const CUT_COVER = 3;
+export const ANCHOR_BOLTS = 4;
+export const SUPPORT_RODS = 5;
+export const SHEATH = 6;
+
+/**
+ * The reinforced wall (reinf_walls.dm): seven steps to take it apart, each of which can be undone. Wirecutters cut the
+ * grille, a screwdriver unsecures the support lines, a welder slices the cover, a crowbar pries it off, a wrench
+ * loosens the anchor bolts, a welder slices the support rods, and a crowbar pries off the outer sheath.
+ */
 export class RWall extends Wall {
   override type = "/turf/closed/wall/r_wall";
   override sheetType = "/obj/item/stack/sheet/plasteel";
+  override sheetAmount = 1;
   override girderType = "/obj/structure/girder/reinforced";
   override hardness = 10;
-  override slicingDuration = 200;
-  /** Deconstruction stage. 0 = intact. The original had 7 steps, we keep them */
-  dState = 0;
+  override explosionBlock = 2;
+  dState = INTACT;
 
-  override async welderAct(user: Mob, tool: Item) {
-    // R walls need the full song and dance: wirecutters, screwdriver, welder, crowbar, wrench, welder, crowbar
-    if (this.dState !== 2 && this.dState !== 5) {
-      user.toChat("<span class='warning'>This wall is too sturdy to slice through right now!</span>");
+  /** deconstruction_hints() */
+  override deconstructionHints(): string {
+    switch (this.dState) {
+      case INTACT:
+        return "<span class='notice'>The outer <b>grille</b> is fully intact.</span>";
+      case SUPPORT_LINES:
+        return "<span class='notice'>The outer <i>grille</i> has been cut, and the support lines are <b>screwed</b> securely to the outer cover.</span>";
+      case COVER:
+        return "<span class='notice'>The support lines have been <i>unscrewed</i>, and the metal cover is <b>welded</b> firmly in place.</span>";
+      case CUT_COVER:
+        return "<span class='notice'>The metal cover has been <i>sliced through</i>, and is <b>connected loosely</b> to the girder.</span>";
+      case ANCHOR_BOLTS:
+        return "<span class='notice'>The outer cover has been <i>pried away</i>, and the bolts anchoring the support rods are <b>wrenched</b> in place.</span>";
+      case SUPPORT_RODS:
+        return "<span class='notice'>The bolts anchoring the support rods have been <i>loosened</i>, but are still <b>welded</b> firmly to the girder.</span>";
+      case SHEATH:
+        return "<span class='notice'>The support rods have been <i>sliced through</i>, and the outer sheath is <b>connected loosely</b> to the girder.</span>";
+    }
+    return "";
+  }
+  /** devastate_wall(): its plasteel and two sheets of metal */
+  override devastateWall() {
+    const sheet = world.spawn(this.sheetType, this) as Atom & { amount?: number };
+    if ("amount" in sheet) sheet.amount = this.sheetAmount;
+    const metal = world.spawn("/obj/item/stack/sheet/metal", this) as Atom & { amount?: number };
+    if ("amount" in metal) metal.amount = 2;
+  }
+  /** attack_animal(): only creatures that smash reinforced walls get through */
+  override attackAnimal(M: Mob & { environmentSmash?: number }) {
+    M.changeNextMove(8);
+    M.doAttackAnimation(this);
+    if (!M.environmentSmash) return true;
+    if (M.environmentSmash & ENVIRONMENT_SMASH_RWALLS) {
+      this.dismantleWall(true);
+      this.playSound("sound/effects/meteorimpact.ogg", 100, true);
+    } else {
+      this.playSound("sound/effects/bang.ogg", 50, true);
+      M.toChat("<span class='warning'>This wall is far too strong for you to destroy.</span>");
+    }
+    return true;
+  }
+  /** try_destroy(): a jackhammer takes five seconds to get through */
+  override tryDestroy(I: Item, user: Mob, _T: Turf): boolean | Promise<boolean> {
+    if (!I.isType("/obj/item/pickaxe/drill/jackhammer")) return false;
+    user.toChat(`<span class='notice'>You begin to smash though ${escapeHtml(this.name)}...</span>`);
+    return user.doAfter(50, this).then((ok) => {
+      if (!ok || this.destroyed) return true;
+      I.playToolSound(this);
+      this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} smashes through ${escapeHtml(this.name)} with ${escapeHtml(I.name)}!</span>`, "<span class='italics'>You hear the grinding of metal.</span>");
+      this.dismantleWall();
+      return true;
+    });
+  }
+  /** One step of the deconstruction: the tool, how long it takes, and the state it leads to */
+  private step(W: Item, user: Mob, from: number, to: number, start: string | null, done: string, delay: number, volume: number | null = 100) {
+    if (start) user.toChat(`<span class='notice'>${start}</span>`);
+    if (!delay) {
+      W.playToolSound(this, 100);
+      this.dState = to;
+      this.updateRwallIcon();
+      user.toChat(`<span class='notice'>${done}</span>`);
       return true;
     }
-    if (!(tool as any).isOn?.()) return false;
-    user.toChat("<span class='notice'>You begin slicing through the metal...</span>");
-    if (!(await tool.useTool(this, user, 60, 100)) || this.destroyed) return true;
-    this.dState++;
-    user.toChat("<span class='notice'>You slice through the metal.</span>");
-    return true;
+    return W.useTool(this, user, delay, volume ?? 0).then((ok) => {
+      if (!ok || this.destroyed || this.dState !== from) return true;
+      if (to < 0) {
+        user.toChat(`<span class='notice'>${done}</span>`);
+        this.dismantleWall();
+        return true;
+      }
+      this.dState = to;
+      this.updateRwallIcon();
+      user.toChat(`<span class='notice'>${done}</span>`);
+      return true;
+    });
   }
-  async rStep(user: Mob, tool: Item, needed: number, msg: string, sound: string, delay: number) {
-    if (this.dState !== needed) return false;
-    if (delay && !(await tool.useTool(this, user, delay, 80))) return true;
-    if (this.destroyed || this.dState !== needed) return true;
-    this.dState++;
-    tool.playSound(sound, 80, true);
-    user.toChat(`<span class='notice'>${msg}</span>`);
-    if (this.dState >= 7) this.dismantle(true);
-    return true;
+  /** try_decon(): the seven deconstruction steps, and putting each back */
+  override tryDecon(W: Item, user: Mob, _T: Turf): boolean | Promise<boolean> {
+    const tool = (b: string) => W.isTool(b);
+    const welder = () => tool("welder") && W.toolStartCheck(user, 0);
+    switch (this.dState) {
+      case INTACT:
+        if (tool("wirecutter")) return this.step(W, user, INTACT, SUPPORT_LINES, null, "You cut the outer grille.", 0);
+        break;
+      case SUPPORT_LINES:
+        if (tool("screwdriver")) return this.step(W, user, SUPPORT_LINES, COVER, "You begin unsecuring the support lines...", "You unsecure the support lines.", 40);
+        if (tool("wirecutter")) return this.step(W, user, SUPPORT_LINES, INTACT, null, "You repair the outer grille.", 0);
+        break;
+      case COVER:
+        if (tool("welder")) return welder() ? this.step(W, user, COVER, CUT_COVER, "You begin slicing through the metal cover...", "You press firmly on the cover, dislodging it.", 60) : false;
+        if (tool("screwdriver")) return this.step(W, user, COVER, SUPPORT_LINES, "You begin securing the support lines...", "The support lines have been secured.", 40);
+        break;
+      case CUT_COVER:
+        if (tool("crowbar")) return this.step(W, user, CUT_COVER, ANCHOR_BOLTS, "You struggle to pry off the cover...", "You pry off the cover.", 100);
+        if (tool("welder")) return welder() ? this.step(W, user, CUT_COVER, COVER, "You begin welding the metal cover back to the frame...", "The metal cover has been welded securely to the frame.", 60) : false;
+        break;
+      case ANCHOR_BOLTS:
+        if (tool("wrench")) return this.step(W, user, ANCHOR_BOLTS, SUPPORT_RODS, "You start loosening the anchoring bolts which secure the support rods to their frame...", "You remove the bolts anchoring the support rods.", 40);
+        if (tool("crowbar")) return this.step(W, user, ANCHOR_BOLTS, CUT_COVER, "You start to pry the cover back into place...", "The metal cover has been pried back into place.", 20);
+        break;
+      case SUPPORT_RODS:
+        if (tool("welder")) return welder() ? this.step(W, user, SUPPORT_RODS, SHEATH, "You begin slicing through the support rods...", "You slice through the support rods.", 100) : false;
+        if (tool("wrench")) {
+          W.playToolSound(this, 100);
+          return this.step(W, user, SUPPORT_RODS, ANCHOR_BOLTS, "You start tightening the bolts which secure the support rods to their frame...", "You tighten the bolts anchoring the support rods.", 40, null);
+        }
+        break;
+      case SHEATH:
+        if (tool("crowbar")) return this.step(W, user, SHEATH, -1, "You struggle to pry off the outer sheath...", "You pry off the outer sheath.", 100);
+        if (tool("welder")) return welder() ? this.step(W, user, SHEATH, SUPPORT_RODS, "You begin welding the support rods back together...", "You weld the support rods back together.", 100) : false;
+        break;
+    }
+    return false;
   }
-  wirecutterAct(user: Mob, tool: Item) {
-    return this.rStep(user, tool, 0, "You cut the outer grille.", "sound/items/wirecutter.ogg", 0);
-  }
-  screwdriverAct(user: Mob, tool: Item) {
-    return this.rStep(user, tool, 1, "You unsecure the support lines.", "sound/items/screwdriver.ogg", 40);
-  }
-  crowbarAct(user: Mob, tool: Item) {
-    return this.dState === 3 ? this.rStep(user, tool, 3, "You pry off the cover.", "sound/items/crowbar.ogg", 100) : this.rStep(user, tool, 6, "You pry off the outer sheath.", "sound/items/crowbar.ogg", 100);
-  }
-  wrenchAct(user: Mob, tool: Item) {
-    return this.rStep(user, tool, 4, "You remove the bolts anchoring the support rods.", "sound/items/ratchet.ogg", 40);
-  }
-  override examine(user: Mob) {
-    const l = Turf.prototype.examine.call(this, user);
-    const stages = ["The outer <b>grille</b> is fully intact.", "The outer grille has been cut, and the support lines are <b>screwed</b> securely to the outer cover.",
-      "The support lines have been unscrewed, and the metal cover is <i>welded</i> firmly in place.", "The metal cover has been sliced through, and is <b>connected loosely</b> to the girder.",
-      "The metal cover has been pried away, and the support rods are <b>bolted</b> to the girder.", "The support rods have been unbolted, and are <i>welded</i> firmly to the girder.",
-      "The support rods have been sliced through, and the outer sheath is <b>connected loosely</b> to the girder."];
-    l.push(`<span class='notice'>${stages[this.dState] ?? ""}</span>`);
-    return l;
-  }
-  override exAct(severity: number) {
-    if (severity === 1) {
-      if (prob(50)) this.changeTurf("/turf/open/space");
-      else this.dismantle(false);
-    } else if (severity === 2 && prob(this.hardness)) this.dismantle(false);
+  /** update_icon(): a wall partway taken apart stops smoothing and shows its state */
+  updateRwallIcon() {
+    if (this.dState !== INTACT) {
+      this.smooth = 0;
+      this.smoothCorners = undefined;
+      this.iconState = `r_wall-${this.dState}`;
+    } else {
+      this.smooth = 1;
+      this.iconState = "r_wall";
+      smoothIcon(this);
+      smoothNeighbors(this);
+    }
+    this.updateIcon();
   }
 }
 
@@ -699,14 +977,30 @@ export class Mineral extends ClosedTurf implements Smoothable {
     smoothNeighbors(t);
     void user;
   }
-  override exAct(severity: number) {
-    if (severity <= 2 || prob(50)) this.gets_drilled(null, true);
+  /** mineral/ex_act(): a light blast mines it three times in four, a heavy one nine in ten, devastation always */
+  override exAct(severity: number, target?: Atom) {
+    super.exAct(severity, target);
+    switch (severity) {
+      case 3:
+        if (prob(75)) this.gets_drilled(null, true);
+        break;
+      case 2:
+        if (prob(90)) this.gets_drilled(null, true);
+        break;
+      case 1:
+        this.gets_drilled(null, true);
+        break;
+    }
   }
 }
 
 /** lava. don't. */
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
+  /** lava/ex_act(): only what's in the lava is hit */
+  override exAct(severity: number, target?: Atom) {
+    this.contentsExplosion(severity, target);
+  }
   override footstep: string | null = "lava";
   override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
     super.entered(thing, oldLoc);

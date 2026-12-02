@@ -675,7 +675,7 @@ export class Mecha extends Obj {
         this.playSound("sound/weapons/punch4.ogg", 50, true);
         this.visibleMessage(`<span class='danger'>${e(this.name)} hits ${e(target.name)}!</span>`);
         if (prob(target.hardness + this.force) && this.force > 20) {
-          target.dismantle(true);
+          target.dismantleWall(true);
           this.playSound("sound/effects/meteorimpact.ogg", 100, true);
         }
       } else if (this.meleeDamtype === "fire") this.playSound("sound/items/welder.ogg", 100, true);

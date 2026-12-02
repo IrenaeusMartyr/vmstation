@@ -113,6 +113,8 @@ test("special chemical reactions", async () => {
     const bomb = beaker();
     bomb.reagents.add("/datum/reagent/potassium", 50);
     bomb.reagents.add("/datum/reagent/water", 50);
+    // The explosion goes off a tick later
+    await new Promise((r) => setTimeout(r, 50));
     assert.ok(victim.getBruteLoss() > 0 || victim.destroyed, "the explosion hurt someone");
   }
 });

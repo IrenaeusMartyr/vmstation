@@ -132,8 +132,9 @@ export class Obj extends Movable {
     if (this.resistanceFlags & INDESTRUCTIBLE) return 0;
     if (amount < this.damageDeflection && damageType === "brute") return 0;
     const armor = this.armor?.[flag] ?? 0;
-    const dealt = Math.max(0, amount * (1 - armor / 100));
-    if (dealt <= 0) return 0;
+    // Full armour against an infinite blow is no damage, not NaN
+    const dealt = armor >= 100 ? 0 : Math.max(0, amount * (1 - armor / 100));
+    if (!(dealt > 0)) return 0;
     this.objIntegrity = Math.max(0, this.objIntegrity - dealt);
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
     if (this.objIntegrity <= 0) this.objDestruction(damageType);
@@ -242,11 +243,32 @@ export class Obj extends Movable {
     return undefined;
   }
 
-  override exAct(severity: number) {
+  /** obj/ex_act(): contents first, then destroyed outright (or by the charge planted on it), badly hurt, or scratched */
+  override exAct(severity: number, target?: Atom) {
     if (this.resistanceFlags & INDESTRUCTIBLE) return;
-    if (severity === 1) this.objDestruction("brute");
-    else if (severity === 2) this.takeDamage(Math.random() * 60 + 60, "brute", "bomb");
-    else this.takeDamage(Math.random() * 30 + 10, "brute", "bomb");
+    super.exAct(severity, target);
+    if (this.destroyed) return;
+    if (target === this) {
+      this.takeDamage(Infinity, "brute", "bomb", false);
+      return;
+    }
+    switch (severity) {
+      case 1:
+        this.takeDamage(Infinity, "brute", "bomb", false);
+        break;
+      case 2:
+        this.takeDamage(100 + Math.floor(Math.random() * 151), "brute", "bomb", false);
+        break;
+      case 3:
+        this.takeDamage(10 + Math.floor(Math.random() * 81), "brute", "bomb", false);
+        break;
+    }
+  }
+  /** explosion_block: how much this slows an explosion passing through its tile */
+  explosionBlock = 0;
+  /** GetExplosionBlock(): the block of things that only block while closed (doors, reinforced full-tile windows) */
+  getExplosionBlock(): number {
+    return this.explosionBlock || (initial<number>(this.type, "explosionBlock") ?? 0);
   }
 }
 

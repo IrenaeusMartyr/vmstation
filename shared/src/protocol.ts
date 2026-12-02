@@ -327,4 +327,6 @@ export interface FxPacket {
   fall?: number;
   /** flick with an icon and overlay: flick_overlay_view(), the icon state drawn over the atom for `duration` ms */
   overlay?: boolean;
+  /** shake: shake_camera()'s strength, in tiles of offset */
+  strength?: number;
 }

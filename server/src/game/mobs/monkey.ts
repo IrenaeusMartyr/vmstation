@@ -8,7 +8,8 @@ import { Stat, Intent, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Subsystem, Master } from "../../controllers/master";
-import { Carbon, Human } from "./human";
+import { Carbon, Human, adjustEarDamageOf } from "./human";
+import { takeOverallDamage } from "./bodyparts";
 import { Living } from "./living";
 import { CARDINALS, dirTo } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
@@ -21,6 +22,27 @@ const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+  /** monkey/ex_act(): devastation gibs it; a heavy blast burns and batters it, a light one batters it; both hurt its ears and may knock it out */
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    super.exAct(severity, target);
+    switch (severity) {
+      case 1:
+        this.gib();
+        return;
+      case 2:
+        takeOverallDamage(this, 60, 60);
+        this.damageClothes(200, "brute", "bomb");
+        adjustEarDamageOf(this, 30, 120);
+        if (prob(70)) this.unconscious(200);
+        break;
+      case 3:
+        takeOverallDamage(this, 30, 0);
+        this.damageClothes(50, "brute", "bomb");
+        adjustEarDamageOf(this, 15, 60);
+        if (prob(50)) this.unconscious(160);
+        break;
+    }
+  }
   mode = Mode.Idle;
   target: Living | null = null;
   grudges = new Map<Living, number>();

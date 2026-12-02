@@ -104,6 +104,11 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  /** contents_explosion(): what's inside a silicon never takes the explosion */
+  override contentsExplosion() {}
+  override preventContentExplosion() {
+    return true;
+  }
   /** flash_act(): only flashes made to affect silicons, with the static screen */
   override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
     if (affectSilicon) return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
@@ -1490,6 +1495,24 @@ export const MODULE_CHOICES: Record<string, string> = {
 const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((x): x is string => !!x && typeExists(x));
 
 export class Cyborg extends Silicon {
+  /** robot/ex_act(): devastation gibs it; a heavy blast batters and burns it, a light one batters it */
+  override exAct(severity: number, target?: Atom) {
+    switch (severity) {
+      case 1:
+        this.gib();
+        return;
+      case 2:
+        if (this.stat !== Stat.Dead) {
+          this.adjustBruteLoss(60);
+          this.adjustFireLoss(60);
+        }
+        break;
+      case 3:
+        if (this.stat !== Stat.Dead) this.adjustBruteLoss(30);
+        break;
+    }
+    void target;
+  }
   override type = "/mob/living/silicon/robot";
   /** blob_act(): hurt while alive, gibbed once dead */
   override blobAct() {

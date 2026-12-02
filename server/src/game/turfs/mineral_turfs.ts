@@ -168,7 +168,7 @@ export class WoodWall extends Wall {
       let duration = (48 / item.force) * 2;
       if (item.isType("/obj/item/hatchet") || item.isType("/obj/item/twohanded/fireaxe")) duration /= 4;
       void user.doAfter(duration * 10, this).then((ok) => {
-        if (ok && !this.destroyed && this.isType("/turf/closed/wall/mineral/wood")) this.dismantle(false);
+        if (ok && !this.destroyed && this.isType("/turf/closed/wall/mineral/wood")) this.dismantleWall(false, false);
       });
       return true;
     }
