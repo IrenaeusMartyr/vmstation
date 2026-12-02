@@ -41,6 +41,9 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
     if (pre.handled) return;
   }
 
+  // The AI has its own ClickOn(), modifiers and double clicks included (_onclick/ai.dm)
+  if (mob instanceof AI) return mob.aiClickOn(target, params);
+
   if (params.button === "middle") {
     if (params.shift) return pointAt(mob, target);
     if (params.alt) return;
@@ -69,8 +72,6 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
 
   // ClickOn / DblClickOn for ghosts live in mobs/ghost_verbs.ts
   if (mob instanceof Observer) return void world.events.emit(params.dbl ? "ghostDoubleClick" : "ghostClick", mob, target);
-  // The ai clicks things from anywhere it can see
-  if (mob instanceof AI) return mob.aiClick(target, params);
   if (mob.stat !== Stat.Conscious) return;
   if (mob.incapacitated(true)) return;
 

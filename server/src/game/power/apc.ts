@@ -872,6 +872,11 @@ export class Apc extends PowerMachine implements UIHost {
     return true;
   }
 
+  /** AICtrlClick(): the breaker */
+  aiCtrlClick(user: Mob) {
+    if (this.canUse(user, true)) this.toggleBreaker(user);
+  }
+
   /** Silicons ctrl-click to flip the breaker */
   ctrlClick(user: Mob) {
     if (!user.isType("/mob/living/silicon") || !this.canUse(user, true)) return false;

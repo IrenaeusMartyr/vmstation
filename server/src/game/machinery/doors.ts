@@ -183,6 +183,33 @@ export const AIRLOCK_SECURITY_NONE = 0;
 /** airlocks. Access, bolts, wires, emags, crowbars, the full ss13 experience */
 export class Airlock extends Door implements UIHost {
   override type = "/obj/machinery/door/airlock";
+  // ---- the AI's click hooks (_onclick/ai.dm) ----
+  /** AICtrlClick(): bolts */
+  aiCtrlClick(_user: Mob) {
+    if (this.emagged) return;
+    if (this.locked) this.unbolt();
+    else this.bolt();
+  }
+  /** AIAltClick(): electrify, or restore */
+  aiAltClick(user: Mob) {
+    if (this.emagged) return;
+    if (!this.secondsElectrified) {
+      this.secondsElectrified = -1;
+      log(LogCategory.Game, `${user.ckey} electrified airlock at ${this.x},${this.y}`);
+    } else this.secondsElectrified = 0;
+  }
+  /** AIShiftClick(): open and close */
+  aiShiftClick(_user: Mob) {
+    if (this.emagged) return;
+    if (this.density) this.open();
+    else this.close();
+  }
+  /** AICtrlShiftClick(): emergency access */
+  aiCtrlShiftClick(_user: Mob) {
+    if (this.emagged) return;
+    this.emergency = !this.emergency;
+    this.updateIcon();
+  }
   override autoclose = true;
   overlaysFile = "icons/obj/doors/airlocks/station/overlays";
   airlockMaterial: string | null = null;

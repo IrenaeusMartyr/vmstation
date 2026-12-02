@@ -515,6 +515,16 @@ export class TurretControl extends Machinery implements UIHost {
     this.updateTurrets();
     return true;
   }
+  /** AIAltClick(): toggle lethal, unless the AI is locked out */
+  aiAltClick(user: Mob) {
+    if (this.ailock) return;
+    this.uiAct(user, "toggleLethal");
+  }
+  /** AICtrlClick(): turn the turrets on or off */
+  aiCtrlClick(user: Mob) {
+    if (this.ailock) return;
+    this.uiAct(user, "toggleOn");
+  }
 }
 
 // ---- rechargers (guns, batons) and cell chargers ----

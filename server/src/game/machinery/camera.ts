@@ -324,6 +324,13 @@ export class Camera extends Machinery {
     return super.attackBy(I, user, params);
   }
 
+  /** attack_ai() (tracking.dm): the AI switches to the camera */
+  override attackAI(user: Mob) {
+    if (!user.isType("/mob/living/silicon/ai") || !this.canUse()) return true;
+    world.events.emit("cameraAttackAI", this, user);
+    return true;
+  }
+
   /** run_obj_armor(): weak melee hits don't hurt an intact camera */
   override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: Parameters<Machinery["takeDamage"]>[2] = "melee", sound = true): number {
     if (flag === "melee" && amount < 12 && !(this.stat & BROKEN)) return 0;

@@ -1,0 +1,71 @@
+// The AI (ai.dm, life.dm, death.dm, tracking.dm, _onclick/ai.dm): it only touches what its cameras see, runs on its
+// backup battery when its area loses power and hunts for the APC, gets alarms with camera links, tracks people on
+// camera, and unbolts when it dies
+import { test } from "node:test";
+import assert from "node:assert";
+
+process.env.VMSTATION_ENV = "testing";
+
+test("the AI", async () => {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  const { cameranet } = await import("../src/game/silicon/cameranet");
+  await bootGame();
+  const lvl = world.loadSpaceLevel("ai test", "space", 40, 40, []);
+  const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
+  const room = world.getArea("/area/testroom");
+  room.requiresPower = true;
+  room.alwaysUnpowered = false;
+  for (let x = 2; x <= 20; x++) for (let y = 2; y <= 12; y++) {
+    const T = world.changeTurf(at(x, y), "/turf/open/floor/plasteel");
+    T.area.turfs.splice(T.area.turfs.indexOf(T), 1);
+    T.area = room;
+    room.turfs.push(T);
+  }
+  const cam = world.spawn<any>("/obj/machinery/camera", at(10, 7), { startActive: true });
+  const ai = world.spawn<any>("/mob/living/silicon/ai", at(3, 3));
+  const said: string[] = [];
+  ai.toChat = (m: string) => said.push(m);
+  ai.aiEye.setEyeLoc(at(10, 7));
+  for (const c of cameranet.chunks.values()) c.update();
+
+  // It can only interact with what its cameras see
+  const seen = world.spawn<any>("/obj/item/toolbox", at(11, 7));
+  assert.ok(ai.canInteractWith(seen), "on camera");
+  const cell = world.spawn<any>("/obj/item/toolbox", at(30, 30));
+  assert.ok(!ai.canInteractWith(cell), "off camera");
+
+  // An alarm comes with a link to the camera that saw it
+  ai.triggerAlarm("Fire", room, [cam], cam);
+  assert.ok(ai.aiAlarms.Fire.has(room.name), "alarm listed");
+  await new Promise((r) => setTimeout(r, 3100));
+  assert.ok(said.some((m) => m.includes("Fire alarm detected") && m.includes("switchcamera")), "announced with a camera link");
+  ai.cancelAlarm("Fire", room, cam);
+  assert.ok(!ai.aiAlarms.Fire.has(room.name), "cleared");
+
+  // Tracking someone on camera moves the eye to them
+  const crew = world.spawn<any>("/mob/living/carbon/human", at(12, 8));
+  crew.name = "Test Crewman";
+  assert.ok(ai.trackableMobs().has("Test Crewman"), "trackable on camera");
+  ai.aiActualTrack(crew);
+  assert.equal(ai.aiEye.getTurf(), crew.getTurf(), "the eye follows");
+  ai.cameraFollow = null;
+
+  // No power: the backup battery runs down and the restore routine starts
+  room.powerEquip = false;
+  ai.life(2);
+  assert.equal(ai.aiRestorePowerRoutine, 1, "power lost");
+  assert.ok(ai.incapacitated(), "incapacitated without power");
+  const battery = ai.battery;
+  ai.life(2);
+  assert.equal(ai.battery, battery - 1, "running on the battery");
+  room.powerEquip = true;
+  ai.aiRestorePowerRoutine = 2;
+  ai.life(2);
+  assert.equal(ai.aiRestorePowerRoutine, 0, "power restored");
+
+  // Death unbolts the core and stops the tracking
+  ai.adjustOxyLoss(500);
+  assert.equal(ai.stat, 3, "dead");
+  assert.ok(!ai.anchored, "unbolted");
+});

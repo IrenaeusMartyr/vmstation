@@ -23,7 +23,57 @@ import { namesFile } from "../strings";
 import { registerUI, openUI, type UIHost } from "../ui";
 import { Radio, broadcast, FREQS } from "../radio";
 import { cameranet, USE_STATIC_NONE, USE_STATIC_OPAQUE, type CameraChunk } from "../silicon/cameranet";
+import { Camera } from "../machinery/camera";
+import { prompts } from "../input";
+import type { Area } from "../../engine/area";
+import { Trait } from "../../engine/traits";
+import { HEALTH_THRESHOLD_DEAD } from "./living";
 import { game } from "../hooks";
+
+
+// requires_power
+const POWER_REQ_NONE = 0;
+const POWER_REQ_ALL = 1;
+const POWER_REQ_CLOCKCULT = 2;
+// aiRestorePowerRoutine
+const POWER_RESTORATION_OFF = 0;
+const POWER_RESTORATION_START = 1;
+const POWER_RESTORATION_SEARCH_APC = 2;
+const POWER_RESTORATION_APC_FOUND = 3;
+/** CALL_BOT_COOLDOWN */
+const CALL_BOT_COOLDOWN = 900;
+
+/** The AI's click hooks on atoms: AICtrlClick(), AIShiftClick() and so on. True if the atom has one */
+function aiHook(A: Atom, name: "aiCtrlClick" | "aiShiftClick" | "aiAltClick" | "aiCtrlShiftClick", user: Mob) {
+  const fn = (A as Atom & Record<string, unknown>)[name];
+  if (typeof fn !== "function") return false;
+  (fn as (u: Mob) => void).call(A, user);
+  return true;
+}
+
+/** mob/living/can_track(): visible, on the user's level (or the station's) and near a working camera */
+export function canTrack(L: Living, user: Mob | null) {
+  const T = L.getTurf();
+  if (!T) return false;
+  if (world.level(T.z)?.trait === "centcom") return false;
+  if (world.level(T.z)?.trait !== "station" && user && T.z !== user.z) return false;
+  if (user && L === user) return false;
+  if (L.invisibility || L.alpha === 0) return false;
+  const block = { blocked: false };
+  world.events.emit("canTrack", L, block);
+  if (block.blocked) return false;
+  return nearCamera(L);
+}
+
+/** near_camera(): a silicon's own working camera counts */
+export function nearCamera(M: Living) {
+  if (!M.loc?.isTurf()) return false;
+  if (M instanceof Silicon) {
+    const own = M.builtInCamera;
+    if ((!own || own.destroyed || !own.canUse()) && !cameranet.checkCameraVis(M)) return false;
+  } else if (!cameranet.checkCameraVis(M)) return false;
+  return true;
+}
 
 export interface Laws {
   zeroth: string | null;
@@ -60,9 +110,61 @@ export const LAWSETS: Record<string, string[]> = {
 
 export class Silicon extends Living {
   override type = "/mob/living/silicon";
+  /** builtInCamera: the camera a silicon carries */
+  builtInCamera: Camera | null = null;
   /** The built in radio. Silicons get every station channel */
   radio: Radio | null = null;
   laws: Laws = { zeroth: null, inherent: [...LAWSETS.asimov], supplied: [], ion: [] };
+
+  /** queueAlarm(): alarm messages are gathered for three seconds, then shown (summarised if there are many) */
+  alarmsToShow: string[] = [];
+  alarmsToClear: string[] = [];
+  alarmTypesShow: Record<string, number> = { Motion: 0, Fire: 0, Atmosphere: 0, Power: 0, Camera: 0 };
+  alarmTypesClear: Record<string, number> = { Motion: 0, Fire: 0, Atmosphere: 0, Power: 0, Camera: 0 };
+  queueAlarm(message: string, type: string, incoming = true) {
+    const inCooldown = this.alarmsToShow.length > 0 || this.alarmsToClear.length > 0;
+    if (incoming) {
+      this.alarmsToShow.push(message);
+      this.alarmTypesShow[type] = (this.alarmTypesShow[type] ?? 0) + 1;
+    } else {
+      this.alarmsToClear.push(message);
+      this.alarmTypesClear[type] = (this.alarmTypesClear[type] ?? 0) + 1;
+    }
+    if (inCooldown) return;
+    setTimeout(() => {
+      if (this.destroyed) return;
+      const showLink = `<a href='#' data-action='ui' data-ui='ai' data-act='showalerts'>[Show Alerts]</a>`;
+      if (this.alarmsToShow.length < 5) for (const msg of this.alarmsToShow) this.toChat(msg);
+      else if (this.alarmsToShow.length) {
+        let msg = "--- ";
+        for (const [k, label] of [["Burglar", "BURGLAR"], ["Motion", "MOTION"], ["Fire", "FIRE"], ["Atmosphere", "ATMOSPHERE"], ["Power", "POWER"], ["Camera", "CAMERA"]]) {
+          if (this.alarmTypesShow[k]) msg += `${label}: ${this.alarmTypesShow[k]} alarms detected. - `;
+        }
+        this.toChat(msg + showLink);
+      }
+      if (this.alarmsToClear.length < 3) for (const msg of this.alarmsToClear) this.toChat(msg);
+      else if (this.alarmsToClear.length) {
+        let msg = "--- ";
+        for (const [k, label] of [["Motion", "MOTION"], ["Fire", "FIRE"], ["Atmosphere", "ATMOSPHERE"], ["Power", "POWER"]]) {
+          if (this.alarmTypesClear[k]) msg += `${label}: ${this.alarmTypesClear[k]} alarms cleared. - `;
+        }
+        // The original checks the shown count here, not the cleared one
+        if (this.alarmTypesShow.Camera) msg += `CAMERA: ${this.alarmTypesClear.Camera ?? 0} alarms cleared. - `;
+        this.toChat(msg + showLink);
+      }
+      this.alarmsToShow = [];
+      this.alarmsToClear = [];
+      for (const k of Object.keys(this.alarmTypesShow)) this.alarmTypesShow[k] = 0;
+      for (const k of Object.keys(this.alarmTypesClear)) this.alarmTypesClear[k] = 0;
+    }, 3000);
+  }
+  /** triggerAlarm(): silicons other than the AI ignore them unless they override this */
+  triggerAlarm(_cls: string, _A: Area, _O: unknown, _source: Atom): boolean {
+    return false;
+  }
+  cancelAlarm(_cls: string, _A: Area, _origin: unknown): boolean {
+    return false;
+  }
 
   override canInject(user: Mob | null, errorMsg = false): boolean {
     if (errorMsg && user) user.toChat("<span class='alert'>Its outer shell is too tough.</span>");
@@ -239,7 +341,34 @@ export class AI extends Silicon {
   multicamOn = false;
   allEyes = new Set<AIEye>();
   cameraLightOn = false;
-  litCameras = new Set<Atom & { togglelight(on: boolean): void }>();
+  litCameras = new Set<Camera>();
+  /** The cameras networks it can jump between */
+  network: string[] = ["ss13"];
+  /** The camera it last switched to */
+  current: Atom | null = null;
+  /** aiRestorePowerRoutine: 0 off, 1 started, 2 searching for an APC, 3 APC found */
+  aiRestorePowerRoutine = 0;
+  /** requires_power: NONE, POWER_REQ_ALL, or POWER_REQ_CLOCKCULT (a servant's core) */
+  requiresPower = POWER_REQ_ALL;
+  /** Lets the AI use its own APC while it has no vision */
+  apcOverride = false;
+  /** alarms: class -> area name -> the alarm */
+  aiAlarms: Record<string, Map<string, { area: Area; cameras: unknown; sources: Set<unknown> }>> = { Motion: new Map(), Fire: new Map(), Atmosphere: new Map(), Power: new Map(), Camera: new Map(), Burglar: new Map() };
+  viewalerts = false;
+  lastPaperSeen: string | null = null;
+  /** Explodes when it dies */
+  explosive = false;
+  /** Mobs pushing it: MOVE_FORCE_VERY_STRONG while bolted */
+  boltedDown = true;
+  waypointMode = false;
+  callBotCooldown = 0;
+  /** The bot being called by waypoint */
+  bot: Mob | null = null;
+  camHotkeys: (Atom | null)[] = new Array(9).fill(null);
+  camPrev: Atom | null = null;
+  /** The doomsday device and the nuke disk hunt (malf) */
+  nuking = false;
+  doomsdayDevice: Atom | null = null;
 
   override initialize() {
     super.initialize();
@@ -254,10 +383,6 @@ export class AI extends Silicon {
     if (!this.deployedShell) return;
     this.deployedShell.toChat("<span class='danger'>Your remote connection has been reset!</span>");
     world.events.emit("aiShellUndeploy", this.deployedShell);
-  }
-  override updateHealth() {
-    super.updateHealth();
-    this.disconnectShell();
   }
   override empAct(severity: number) {
     super.empAct(severity);
@@ -343,10 +468,6 @@ export class AI extends Silicon {
     this.toChat(`Camera acceleration has been toggled ${this.acceleration ? "on" : "off"}.`);
   }
 
-  /** light_cameras(): the cameras near the eye light up while the camera light is on */
-  lightCameras() {
-    world.events.emit("aiLightCameras", this);
-  }
 
   /** move_camera_by_click(): clicking a turf (or something on one) on the eye's level moves the eye there */
   moveCameraByClick(A: Atom) {
@@ -362,32 +483,513 @@ export class AI extends Silicon {
     return false;
   }
 
-  /** Clicking stuff as the AI: doors open/close, ctrl = bolts, machines open their window */
+  /** DblClickOn(): a double click tracks a mob or moves the camera */
+  aiDblClickOn(A: Atom) {
+    if (this.controlDisabled || this.incapacitated()) return;
+    if (A instanceof Living) this.aiActualTrack(A);
+    else this.moveCameraByClick(A);
+  }
+
+  /** ClickOn(): the AI clicks things it can see, with its own shift/ctrl/alt meanings */
+  aiClickOn(A: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean; dbl?: boolean; button?: string }) {
+    if (params.dbl) return this.aiDblClickOn(A);
+    if (!this.canInteractWith(A)) return;
+    if (this.controlDisabled || this.incapacitated()) return;
+    const pixelTurf = A.getTurf();
+    if (!pixelTurf) return;
+    if (!this.aiCanSee(A)) {
+      // Clicking the static clicks the turf under it
+      if (!A.isTurf()) log(LogCategory.Admin, `${this.ckey} might be running a modified client (failed can_see on AI click of ${A.name} at ${pixelTurf.x},${pixelTurf.y},${pixelTurf.z})`);
+      return;
+    }
+    if (params.shift && params.ctrl) return void aiHook(A, "aiCtrlShiftClick", this);
+    if (params.button === "middle") {
+      if (this.controlledMech) world.events.emit("mechClickAction", this.controlledMech, A, this);
+      return;
+    }
+    if (params.shift) return void aiHook(A, "aiShiftClick", this);
+    if (params.alt) {
+      // AIAltClick() defaults to AltClick()
+      if (!aiHook(A, "aiAltClick", this)) (A as Atom & { altClick?(u: Mob): boolean }).altClick?.(this);
+      return;
+    }
+    if (params.ctrl) return void aiHook(A, "aiCtrlClick", this);
+    if (this.waypointMode) {
+      this.waypointMode = false;
+      this.setWaypoint(A);
+      return;
+    }
+    const cam = { handled: false };
+    world.events.emit("aiCameraModeClick", this, pixelTurf, cam);
+    if (cam.handled) return;
+    A.attackAI(this);
+  }
+
+  /** Older callers */
   aiClick(target: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean }) {
-    if (this.stat !== Stat.Conscious) return;
-    if (this.controlDisabled) return void this.toChat("<span class='warning'>You can't do that right now!</span>");
-    if (target instanceof Airlock) {
-      if (target.aiControlDisabled) {
-        this.toChat("<span class='warning'>Unable to interface: Connection refused.</span>");
+    this.aiClickOn(target, params);
+  }
+
+  /** can_interact_with(): anything a camera sees, on the AI's level (or anywhere from the station level); from a card,
+   * only within its interaction range */
+  canInteractWith(A: Atom) {
+    const ai = this.getTurf();
+    const target = A.getTurf();
+    if (!target || !ai) return false;
+    if (ai.z !== target.z && ai.z !== world.stationZ) return false;
+    if (this.loc?.isType("/obj/item/aicard")) return Math.abs(target.x - ai.x) <= this.interactionRange && Math.abs(target.y - ai.y) <= this.interactionRange;
+    return cameranet.checkTurfVis(target);
+  }
+  interactionRange = 7;
+
+  /** can_see(): from the core, on camera (or its own APC while depowered); carded or shunted, within view */
+  aiCanSee(A: Atom) {
+    if (this.loc?.isTurf()) {
+      const T = A.getTurf();
+      return (!!T && cameranet.checkTurfVis(T)) || this.apcOverride;
+    }
+    const a = this.getTurf(), b = A.getTurf();
+    if (!a || !b) return false;
+    const half = (this.client?.viewRange ?? 7);
+    return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= half;
+  }
+
+  /** cancel_camera() */
+  cancelCamera() {
+    this.viewCore();
+  }
+
+  /** switchCamera() */
+  switchCamera(C: Atom | null) {
+    if (!C || C.destroyed) return false;
+    if (!this.tracking) this.cameraFollow = null;
+    if (!this.aiEye || this.aiEye.destroyed) {
+      this.viewCore();
+      return false;
+    }
+    this.current = C;
+    this.aiEye.setEyeLoc(C.getTurf());
+    return true;
+  }
+
+  // ---- alarms ----
+
+  /** triggerAlarm(): an alarm on our level, announced with a link to its camera */
+  override triggerAlarm(cls: string, A: Area, O: unknown, alarmsource: Atom) {
+    if (alarmsource.z !== this.z) return false;
+    const L = this.aiAlarms[cls];
+    if (!L) return false;
+    const existing = L.get(A.name);
+    if (existing) {
+      existing.sources.add(alarmsource);
+      return true;
+    }
+    let C: Camera | null = null;
+    let CL: Camera[] | null = null;
+    if (Array.isArray(O)) {
+      CL = O as Camera[];
+      if (CL.length === 1) C = CL[0];
+    } else if (O instanceof Camera) C = O;
+    L.set(A.name, { area: A, cameras: C ?? O, sources: new Set([alarmsource]) });
+    const camLink = (cam: Camera) => `<a href='#' data-action='ui' data-ui='ai' data-act='switchcamera' data-cam='${cam.id}'>${escapeHtml(cam.cTag ?? "camera")}</a>`;
+    if (O) {
+      if (C && C.canUse()) this.queueAlarm(`--- ${cls} alarm detected in ${escapeHtml(A.name)}! (${camLink(C)})`, cls);
+      else if (CL && CL.length) this.queueAlarm(`--- ${cls} alarm detected in ${escapeHtml(A.name)}! (${CL.map(camLink).join(" | ")})`, cls);
+      else this.queueAlarm(`--- ${cls} alarm detected in ${escapeHtml(A.name)}! (No Camera)`, cls);
+    } else this.queueAlarm(`--- ${cls} alarm detected in ${escapeHtml(A.name)}! (No Camera)`, cls);
+    if (this.viewalerts) this.aiAlerts();
+    return true;
+  }
+
+  override cancelAlarm(cls: string, A: Area, origin: unknown) {
+    const L = this.aiAlarms[cls];
+    if (!L) return false;
+    let cleared = false;
+    const alarm = L.get(A.name);
+    if (alarm) {
+      alarm.sources.delete(origin);
+      if (!alarm.sources.size) {
+        cleared = true;
+        L.delete(A.name);
+      }
+    }
+    if (cleared) {
+      this.queueAlarm(`--- ${cls} alarm in ${escapeHtml(A.name)} has been cleared.`, cls, false);
+      if (this.viewalerts) this.aiAlerts();
+    }
+    return !cleared;
+  }
+
+  /** ai_alerts(): the Current Station Alerts window */
+  aiAlerts() {
+    let dat = "";
+    for (const [cat, L] of Object.entries(this.aiAlarms)) {
+      dat += `<b>${cat}</b><br>\n`;
+      if (L.size) {
+        for (const alm of L.values()) {
+          dat += "<nobr>";
+          const C = alm.cameras;
+          const link = (cam: Camera) => `<a data-act='switchcamera' data-p='${escapeHtml(JSON.stringify({ cam: cam.id }))}'>${escapeHtml(cam.cTag ?? "camera")}</a>`;
+          if (Array.isArray(C)) dat += `-- ${escapeHtml(alm.area.name)} (${(C as Camera[]).filter((c) => c instanceof Camera).map(link).join(" | ") || "No Camera"})`;
+          else if (C instanceof Camera) dat += `-- ${escapeHtml(alm.area.name)} (${link(C)})`;
+          else dat += `-- ${escapeHtml(alm.area.name)} (No Camera)`;
+          if (alm.sources.size > 1) dat += ` - ${alm.sources.size} sources`;
+          dat += "</nobr><br>\n";
+        }
+      } else dat += "-- All Systems Nominal<br>\n";
+      dat += "<br>\n";
+    }
+    this.viewalerts = true;
+    this.client?.openWindow({ id: "ai:alerts", kind: "browse", title: "Current Station Alerts", width: 400, height: 500, data: { html: dat } });
+  }
+
+  // ---- power (life.dm) ----
+
+  /** lacks_power() */
+  lacksPower() {
+    const T = this.getTurf();
+    const A = T?.area;
+    switch (this.requiresPower) {
+      case POWER_REQ_NONE:
+        return false;
+      case POWER_REQ_ALL:
+        return !T || !A || ((!A.powerEquip || T.isType("/turf/open/space")) && !this.loc?.isType("/obj/item") && !this.loc?.isType("/obj/mecha"));
+      case POWER_REQ_CLOCKCULT: {
+        const near = { found: false };
+        world.events.emit("clockSigilTransmissionNear", this, near);
+        if (near.found) return false;
+        return !T || !A || (!T.isType("/turf/open/floor/clockwork") && (!A.powerEquip || T.isType("/turf/open/space")) && !this.loc?.isType("/obj/item") && !this.loc?.isType("/obj/mecha"));
+      }
+    }
+    return false;
+  }
+
+  override life(seconds: number) {
+    if (this.destroyed || this.stat === Stat.Dead) return;
+    // handle_status_effects()
+    if (this.jitteriness) this.jitteriness = Math.max(0, this.jitteriness - seconds);
+    if (this.dizziness) this.dizziness = Math.max(0, this.dizziness - seconds);
+    if (this.confused) this.confused = Math.max(0, this.confused - seconds);
+    world.events.emit("aiLife", this);
+    if (this.loc?.isTurf() && (!this.aiEye || this.aiEye.destroyed || !this.aiEye.loc)) this.viewCore();
+    // Power damage
+    if (this.aiRestorePowerRoutine) {
+      if (!this.battery) {
+        this.toChat("<span class='warning'>Your backup battery's output drops below usable levels. It takes only a moment longer for your systems to fail, corrupted and unusable.</span>");
+        this.adjustOxyLoss(200);
+      } else this.battery--;
+    } else if (this.battery < 200) this.battery++;
+    if (!this.lacksPower()) {
+      const home = this.getTurf()?.area;
+      if (home?.powered("equip")) home.usePower(1000, "equip");
+      if (this.aiRestorePowerRoutine >= POWER_RESTORATION_SEARCH_APC) {
+        this.aiRestorePower();
         return;
       }
-      if (params.ctrl) target.locked ? target.unbolt() : target.bolt();
-      else if (params.alt) target.secondsElectrified = target.secondsElectrified ? 0 : -1;
-      else if (target.density) target.open(false);
-      else target.close(false);
-      log(LogCategory.Game, `AI ${this.ckey} used airlock ${target.name} (${params.ctrl ? "bolts" : params.alt ? "shock" : "open/close"})`);
+    } else if (!this.aiRestorePowerRoutine) this.aiLosePower();
+  }
+
+  override updateHealth() {
+    if (this.hasTrait(Trait.Godmode)) return;
+    this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.bruteLoss - this.fireLoss;
+    this.updateStat();
+    this.updateHud();
+    this.disconnectShell();
+  }
+
+  override updateStat() {
+    if (this.hasTrait(Trait.Godmode)) return;
+    if (this.stat !== Stat.Dead) {
+      if (this.health <= HEALTH_THRESHOLD_DEAD) {
+        this.death();
+        return;
+      } else if (this.stat === Stat.Unconscious) {
+        this.stat = Stat.Conscious;
+        this.eyeBlind = Math.max(0, this.eyeBlind - 1);
+      }
+    }
+  }
+
+  override incapacitated(_ignoreRestraints = false) {
+    if (this.aiRestorePowerRoutine) return true;
+    return super.incapacitated(_ignoreRestraints);
+  }
+
+  /** update_sight(): no scanners while running on the backup battery */
+  updateSight() {
+    this.sight = this.aiRestorePowerRoutine ? 0 : 16 | 8 | 4;
+  }
+
+  /** start_RestorePowerRoutine(): find the APC and hack its power port to bring the power back */
+  async startRestorePowerRoutine() {
+    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
+    this.toChat("Backup battery online. Scanners, camera, and radio interface offline. Beginning fault-detection.");
+    await sleep(50);
+    let T = this.getTurf();
+    let AIarea = T?.area;
+    if (AIarea?.powerEquip && T && !T.isType("/turf/open/space")) return void this.aiRestorePower();
+    this.toChat("Fault confirmed: missing external power. Shutting down main control system to save power.");
+    await sleep(20);
+    this.toChat("Emergency control system online. Verifying connection to power network.");
+    await sleep(50);
+    T = this.getTurf();
+    if (!T || T.isType("/turf/open/space")) {
+      this.toChat("Unable to verify! No power connection detected!");
+      this.aiRestorePowerRoutine = POWER_RESTORATION_SEARCH_APC;
       return;
     }
-    if (target instanceof Door) {
-      if (target.density) target.open(true);
-      else target.close(true);
+    this.toChat("Connection verified. Searching for APC in power network.");
+    await sleep(50);
+    for (let PRP = 1; PRP <= 4; PRP++) {
+      if (this.destroyed || !this.aiRestorePowerRoutine) return;
+      T = this.getTurf();
+      AIarea = T?.area;
+      let theAPC: (Machinery & { uiKind?: string }) | null = null;
+      for (const t of AIarea?.turfs ?? []) for (const c of t.contents) if (!theAPC && c.isType("/obj/machinery/power/apc") && !((c as Machinery).stat & 1)) theAPC = c as Machinery;
+      if (!theAPC) {
+        this.toChat(PRP === 1 ? "Unable to locate APC!" : "Lost connection with the APC!");
+        this.aiRestorePowerRoutine = POWER_RESTORATION_SEARCH_APC;
+        return;
+      }
+      if (AIarea?.powerEquip && T && !T.isType("/turf/open/space")) return void this.aiRestorePower();
+      switch (PRP) {
+        case 1:
+          this.toChat("APC located. Optimizing route to APC to avoid needless power waste.");
+          break;
+        case 2:
+          this.toChat("Best route identified. Hacking offline APC power port.");
+          break;
+        case 3:
+          this.toChat("Power port upload access confirmed. Loading control program into APC power port software.");
+          break;
+        case 4:
+          this.toChat("Transfer complete. Forcing APC to execute program.");
+          await sleep(50);
+          this.toChat("Receiving control information from APC.");
+          await sleep(2);
+          this.apcOverride = true;
+          openUI(this, theAPC as Machinery & UIHost);
+          this.apcOverride = false;
+          this.aiRestorePowerRoutine = POWER_RESTORATION_APC_FOUND;
+          break;
+      }
+      await sleep(50);
+    }
+  }
+
+  /** ai_restore_power() */
+  aiRestorePower() {
+    if (!this.aiRestorePowerRoutine) return;
+    if (this.aiRestorePowerRoutine === POWER_RESTORATION_APC_FOUND) this.toChat("Alert cancelled. Power has been restored.");
+    else this.toChat("Alert cancelled. Power has been restored without our assistance.");
+    this.aiRestorePowerRoutine = POWER_RESTORATION_OFF;
+    this.eyeBlind = 0;
+    this.updateSight();
+  }
+
+  /** ai_lose_power() */
+  aiLosePower() {
+    this.disconnectShell();
+    this.aiRestorePowerRoutine = POWER_RESTORATION_START;
+    this.eyeBlind = Math.max(this.eyeBlind, 1);
+    this.updateSight();
+    this.toChat("You've lost power!");
+    this.addTimer(() => void this.startRestorePowerRoutine(), 20);
+  }
+
+  // ---- tracking (tracking.dm) ----
+
+  /** get_camera_list(): cameras on our networks, sorted by tag */
+  getCameraList(): Map<string, Camera> {
+    const L = [...cameranet.cameras].filter((c): c is Camera => c instanceof Camera).sort((a, b) => String(a.cTag ?? "").localeCompare(String(b.cTag ?? "")));
+    const T = new Map<string, Camera>();
+    for (const C of L) if (C.network.some((n) => this.network.includes(n))) T.set(`${C.cTag}${C.canUse() ? "" : " (Deactivated)"}`, C);
+    return T;
+  }
+
+  /** show_camera_list() */
+  async showCameraList() {
+    const cams = this.getCameraList();
+    const choice = await prompts.choose(this, "Choose which camera you want to view", [...cams.keys()]);
+    if (choice) this.switchCamera(cams.get(choice) ?? null);
+  }
+
+  /** trackable_mobs(): every living mob a camera can see, by (deduplicated) name */
+  trackableMobs(): Map<string, Living> {
+    const humans = new Map<string, Living>(), others = new Map<string, Living>();
+    const counts = new Map<string, number>();
+    if (this.stat === Stat.Dead) return new Map();
+    for (const L of world.mobs) {
+      if (!(L instanceof Living) || !canTrack(L, this)) continue;
+      let name = L.name;
+      while (humans.has(name) || others.has(name)) {
+        counts.set(L.name, (counts.get(L.name) ?? 1) + 1);
+        name = `${L.name} (${counts.get(L.name)})`;
+      }
+      if (L.isType("/mob/living/carbon/human")) humans.set(name, L);
+      else others.set(name, L);
+    }
+    const sorted = (m: Map<string, Living>) => [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    return new Map([...sorted(humans), ...sorted(others)]);
+  }
+
+  /** ai_actual_track(): follow a mob on camera until it leaves camera view for ten seconds */
+  aiActualTrack(target: Living) {
+    this.cameraFollow = target;
+    this.tracking = true;
+    if (!canTrack(target, this)) {
+      this.toChat("<span class='warning'>Target is not near any active cameras.</span>");
+      this.cameraFollow = null;
       return;
     }
-    if (target instanceof Machinery && (target as unknown as UIHost).uiKind) {
-      openUI(this, target as Machinery & UIHost);
+    this.toChat(`<span class='notice'>Now tracking ${escapeHtml(target.name)} on camera.</span>`);
+    let cameraticks = 0;
+    const step = () => {
+      if (this.cameraFollow !== target || this.destroyed) return;
+      if (!canTrack(target, this)) {
+        this.tracking = true;
+        if (!cameraticks) this.toChat("<span class='warning'>Target is not near any active cameras. Attempting to reacquire...</span>");
+        cameraticks++;
+        if (cameraticks > 9) {
+          this.cameraFollow = null;
+          this.toChat("<span class='warning'>Unable to reacquire, cancelling track...</span>");
+          this.tracking = false;
+          return;
+        }
+        setTimeout(step, 1000);
+        return;
+      }
+      cameraticks = 0;
+      this.tracking = false;
+      if (this.aiEye && !this.aiEye.destroyed) this.aiEye.setEyeLoc(target.getTurf());
+      else {
+        this.viewCore();
+        this.cameraFollow = null;
+        return;
+      }
+      setTimeout(step, 1000);
+    };
+    step();
+  }
+
+  // ---- AI commands ----
+
+  /** toggle_camera_light() */
+  toggleCameraLight() {
+    this.cameraLightOn = !this.cameraLightOn;
+    if (!this.cameraLightOn) {
+      this.toChat("Camera lights deactivated.");
+      for (const C of this.litCameras) C.lightRange = 0;
+      this.litCameras.clear();
       return;
     }
-    target.attackAI(this);
+    this.lightCameras();
+    this.toChat("Camera lights activated.");
+  }
+
+  /** light_cameras(): the cameras within seven tiles of the eye light up */
+  lightCameras() {
+    const eye = this.aiEye;
+    if (!eye) return;
+    const visible = new Set<Camera>();
+    for (const CC of eye.visibleCameraChunks) {
+      for (const C of CC.cameras) {
+        if (!(C instanceof Camera) || !C.canUse() || !C.internalLight) continue;
+        const a = C.getTurf(), b = eye.getTurf();
+        if (!a || !b || Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) > 7) continue;
+        visible.add(C);
+      }
+    }
+    for (const C of [...this.litCameras]) {
+      if (visible.has(C)) continue;
+      // Removed from the list before switching off, so that it doesn't count the AI looking away
+      this.litCameras.delete(C);
+      C.togglelight(false);
+    }
+    for (const C of visible) {
+      if (this.litCameras.has(C)) continue;
+      C.togglelight(true);
+      this.litCameras.add(C);
+    }
+  }
+
+  /** toggle_anchor(): the floor bolts; incapacitated, it costs backup power */
+  toggleAnchor() {
+    if (!this.loc?.isTurf() || this.stat === Stat.Dead) return;
+    if (this.incapacitated()) {
+      if (this.battery < 50) return void this.toChat("<span class='warning'>Insufficient backup power!</span>");
+      this.battery -= 50;
+      this.toChat("<span class='notice'>You route power from your backup battery to move the bolts.</span>");
+    }
+    this.boltedDown = !this.boltedDown;
+    this.toChat(`<b>You are now ${this.boltedDown ? "" : "un"}anchored.</b>`);
+  }
+
+  /** ai_network_change(): jump to a camera on another network */
+  async aiNetworkChange() {
+    this.cameraFollow = null;
+    if (this.incapacitated()) return;
+    const cameralist = new Set<string>();
+    for (const C of cameranet.cameras) {
+      if (!(C instanceof Camera)) continue;
+      const lvl = world.level(C.z)?.trait;
+      if (!(lvl === "station" || lvl === "mining" || C.network.includes("ss13"))) continue;
+      if (!C.canUse()) continue;
+      const temp = C.network.filter((n) => !["rd", "toxins", "prison"].includes(n));
+      if (temp.length) for (const n of C.network) cameralist.add(n);
+    }
+    const choice = await prompts.choose(this, "Which network would you like to view?", [...cameralist]);
+    if (!this.aiEye) return void this.viewCore();
+    if (choice) {
+      this.network = [choice];
+      for (const C of cameranet.cameras) {
+        if (!(C instanceof Camera) || !C.canUse()) continue;
+        if (C.network.includes(choice)) {
+          this.aiEye.setEyeLoc(C.getTurf());
+          break;
+        }
+      }
+    }
+    this.toChat(`<span class='notice'>Switched to the "${(choice ?? this.network[0] ?? "").toUpperCase()}" camera network.</span>`);
+  }
+
+  /** set_waypoint(): the target must be near the core or on camera */
+  setWaypoint(A: Atom) {
+    const T = A.getTurf();
+    const here = this.getTurf();
+    if (!T) return;
+    if (here && T.z === here.z && Math.max(Math.abs(T.x - here.x), Math.abs(T.y - here.y)) <= 7) this.callBot(T);
+    else if (cameranet.checkTurfVis(T)) this.callBot(T);
+    else this.toChat("<span class='danger'>Selected location is not visible.</span>");
+  }
+
+  /** call_bot() */
+  callBot(waypoint: Turf) {
+    const B = this.bot as (Mob & { callingAi?: Mob | null; callBot?(ai: Mob, t: Turf): void }) | null;
+    if (!B) return;
+    if (B.callingAi && B.callingAi !== this) return void this.toChat("<span class='danger'>Interface error. Unit is already in use.</span>");
+    this.toChat("<span class='notice'>Sending command to bot...</span>");
+    this.callBotCooldown = world.time + CALL_BOT_COOLDOWN;
+    B.callBot?.(this, waypoint);
+    this.callBotCooldown = 0;
+  }
+
+  /** relay_speech(): what the eye hears near a camera, when relaying is on */
+  relaySpeech(speaker: Atom, message: string) {
+    const job = speaker.isType("/mob/living/carbon") ? (speaker as Mob & { job?: string }).job ?? "" : "Unknown";
+    this.toChat(`<i><span class='game say'>Relayed Speech: <span class='name'><a href='#' data-action='ui' data-ui='ai' data-act='track' data-name='${escapeHtml(speaker.name)}'>${escapeHtml(speaker.name)} (${escapeHtml(job)})</a> </span><span class='message'>${escapeHtml(message)}</span></span></i>`);
+  }
+
+  override canBuckle = false;
+  override restrained() {
+    return false;
+  }
+
+  /** ShutOffDoomsdayDevice() */
+  shutOffDoomsdayDevice() {
+    world.events.emit("aiShutOffDoomsday", this);
+    this.nuking = false;
+    this.doomsdayDevice = null;
   }
 
   override hudData(): HudPacket {
@@ -426,6 +1028,7 @@ export class AI extends Silicon {
   }
 
   override death(gibbed = false) {
+    if (this.stat === Stat.Dead) return;
     // sharedbody soullink: the player comes home and the shell dies with the core
     const shell = this.deployedShell;
     if (shell) {
@@ -433,7 +1036,25 @@ export class AI extends Silicon {
       shell.death(gibbed);
     }
     super.death(gibbed);
-    world.broadcast(`<span class='boldannounce'>${escapeHtml(this.name)} has been disabled!</span>`);
+    const old = this.iconState;
+    this.updateIcon();
+    this.flick(`${old}_death_transition`);
+    this.cameraFollow = null;
+    // Unbolt the floor bolts
+    this.anchored = false;
+    this.boltedDown = false;
+    if (this.aiEye) {
+      this.aiEye.setEyeLoc(this.getTurf());
+      this.setEyeobjVisible(false);
+    }
+    world.events.emit("aiDied", this);
+    this.shutOffDoomsdayDevice();
+    if (this.explosive) setTimeout(() => explosion(this.getTurf(), 3, 6, 12, 15), 1000);
+    if (this.ckey) world.events.emit("aiStatusDisplaysBlueScreen", this);
+    const card = this.loc;
+    if (card?.isType("/obj/item/aicard/aitater")) card.iconState = "aitater-404";
+    else if (card?.isType("/obj/item/aicard/aispook")) card.iconState = "aispook-404";
+    else if (card?.isType("/obj/item/aicard")) card.iconState = "aicard-404";
   }
 
   override destroy() {
@@ -1009,3 +1630,68 @@ game.cameraStatic = (viewer: Mob) => {
   return (t: Turf) => cameranet.isObscured(t);
 };
 
+// The AI's links (alarms, relayed speech) and its alerts window: Topic() in ai.dm
+registerUI("ai", (p, action, params) => {
+  const ai = p.mob;
+  if (!(ai instanceof AI) || ai.incapacitated()) return;
+  switch (action) {
+    case "showalerts":
+      ai.aiAlerts();
+      break;
+    case "switchcamera": {
+      const C = world.get(Number(params.cam));
+      if (C instanceof Camera && cameranet.cameras.has(C)) ai.switchCamera(C);
+      break;
+    }
+    case "track": {
+      const name = String(params.name ?? "");
+      const targets = [...ai.trackableMobs().values()].filter((M) => M.name === name);
+      if (ai.name === name) targets.push(ai);
+      if (targets.length) ai.aiActualTrack(pick(targets));
+      else ai.toChat("Target is not on or near any active cameras on the station.");
+      break;
+    }
+    case "show_paper":
+      if (ai.lastPaperSeen) p.openWindow({ id: "ai:paper", kind: "browse", title: "Paper", width: 400, height: 500, data: { html: ai.lastPaperSeen } });
+      break;
+    case "close":
+      ai.viewalerts = false;
+      break;
+  }
+});
+
+// Alarms reach every silicon: fire, atmos and power from the areas (alarmTriggered), camera and motion from cameras
+world.events.on("alarmTriggered", (cls: string, A: Area, source: Atom, cameras?: unknown) => {
+  for (const S of world.mobs) if (S instanceof Silicon) S.triggerAlarm(cls, A, cameras ?? null, source);
+});
+world.events.on("alarmCancelled", (cls: string, A: Area, source: Atom) => {
+  for (const S of world.mobs) if (S instanceof Silicon) S.cancelAlarm(cls, A, source);
+});
+world.events.on("siliconAlarmTriggered", (cls: string, A: Area, cameras: unknown, source: Atom) => {
+  for (const S of world.mobs) if (S instanceof Silicon) S.triggerAlarm(cls, A, cameras, source);
+});
+world.events.on("siliconAlarmCancelled", (cls: string, A: Area, source: Atom) => {
+  for (const S of world.mobs) if (S instanceof Silicon) S.cancelAlarm(cls, A, source);
+});
+
+// A paper held up to a camera: the AI gets a link to read it, anyone watching through the camera sees it
+world.events.on("paperHeldToCamera", (cam: Atom, U: Mob, itemname: string, info: string) => {
+  for (const p of world.players) {
+    const O = p.mob;
+    if (!O) continue;
+    if (O instanceof AI) {
+      if (O.controlDisabled || O.stat === Stat.Dead) return;
+      const who = U.name === "Unknown" ? `<b>${escapeHtml(U.name)}</b>` : `<b><a href='#' data-action='ui' data-ui='ai' data-act='track' data-name='${escapeHtml(U.name)}'>${escapeHtml(U.name)}</a></b>`;
+      O.toChat(`${who} holds <a href='#' data-action='ui' data-ui='ai' data-act='show_paper'>a ${escapeHtml(itemname)}</a> up to one of your cameras ...`);
+      O.lastPaperSeen = `<tt>${info}</tt>`;
+    } else if (O.eye === cam) {
+      O.toChat(`${escapeHtml(U.name)} holds a ${escapeHtml(itemname)} up to one of the cameras ...`);
+      p.openWindow({ id: `ai:paperview`, kind: "browse", title: itemname, width: 400, height: 500, data: { html: `<tt>${info}</tt>` } });
+    }
+  }
+});
+
+// Cameras: an AI clicking one switches to it (tracking.dm attack_ai)
+world.events.on("cameraAttackAI", (C: Camera, user: Mob) => {
+  if (user instanceof AI && C.canUse()) user.switchCamera(C);
+});

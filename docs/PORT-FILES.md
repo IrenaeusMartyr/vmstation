@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1193 ported, 1227 typetree only, 508 not ported, 2928 files.
+Totals: 1195 ported, 1226 typetree only, 507 not ported, 2928 files.
 
 ## code
 
@@ -210,7 +210,7 @@ Totals: 1193 ported, 1227 typetree only, 508 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | adjacent.dm | not ported | 0 | - |
-| ai.dm | not ported | 0 | - |
+| ai.dm | ported | 0 | [src/game/click.ts](../server/src/game/click.ts), [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
 | click.dm | ported | 1 | [src/game/click.ts](../server/src/game/click.ts) |
 | cyborg.dm | not ported | 0 | - |
 | drag_drop.dm | ported | 2 | [src/engine/item.ts](../server/src/engine/item.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
@@ -979,7 +979,7 @@ Totals: 1193 ported, 1227 typetree only, 508 not ported, 2928 files.
 | camera_assembly.dm | ported | 2 | [src/game/machinery/camera_assembly.ts](../server/src/game/machinery/camera_assembly.ts) |
 | motion.dm | ported | 2 | [src/game/machinery/camera.ts](../server/src/game/machinery/camera.ts) |
 | presets.dm | ported | 5 | [src/game/machinery/camera.ts](../server/src/game/machinery/camera.ts) |
-| tracking.dm | typetree only | 1 | - |
+| tracking.dm | ported | 1 | [src/game/machinery/camera.ts](../server/src/game/machinery/camera.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
 
 ## code/game/machinery/computer
 
@@ -3566,7 +3566,7 @@ Totals: 1193 ported, 1227 typetree only, 508 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| ai.dm | ported | 3 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts) |
+| ai.dm | ported | 3 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
 | ai_defense.dm | not ported | 0 | - |
 | death.dm | not ported | 0 | - |
 | examine.dm | not ported | 0 | - |
@@ -3584,7 +3584,7 @@ Totals: 1193 ported, 1227 typetree only, 508 not ported, 2928 files.
 |---|---|---|---|
 | cameranet.dm | ported | 3 | [src/game/silicon/cameranet.ts](../server/src/game/silicon/cameranet.ts) |
 | chunk.dm | ported | 1 | [src/game/silicon/cameranet.ts](../server/src/game/silicon/cameranet.ts) |
-| eye.dm | ported | 2 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
+| eye.dm | ported | 2 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
 | read_me.dm | not ported | 0 | - |
 
 ## code/modules/mob/living/silicon/pai
