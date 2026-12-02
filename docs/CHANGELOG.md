@@ -17,6 +17,7 @@ Welcome to /vm/station!
 - **rscadd** the "special" chem reactions work: potassium + water (and friends) explode, smoke powder smokes, foam foams, flash powder flashes, EMP mixes pulse, and dough/cheese/gold bars/soap/candles/synthmeat pop out of beakers.
 - **bugfix** furniture works: grab extinguishers from their cabinets, smash the fire axe glass, take tanks from the dispenser, open wooden doors, ride the transit tube to the AI satellite, fix your hair in the mirror.
 - **rscadd** space is space again: no walking through the void. push off a wall or lattice and drift until you hit something, or strap on a jetpack and turn it on to fly around.
+- The hostile Space Wizard mob is ported: it keeps three tiles away, fires a fireball when lined up with its target, casts magic missile, blinks whenever it can, and leaves a wizard's corpse and staff when it dies.
 - The xenomorph queen's and praetorian's Tail Sweep is the original spell again, with its action button, cooldown and spin.
 - Runic golems get Nar'Sie's real spells (golem Phase Shift, Abyssal Gaze and Dominate, starting uncharged) and lose them with the species. Capitalist and soviet golems now arrive in their hat (and monocle), fully healed, with their anthem and the Knock spell.
 - The statue is re-ported: Flicker Lights, Blindness and Toggle Night Vision are real spells, it can move unseen when both its tile and its destination are dark, mech pilots count as watchers, it never targets clientless mobs or its creator, it can't speak, and gibbing it turns it to dust.

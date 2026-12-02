@@ -3732,7 +3732,7 @@ Totals: 1351 ported, 1112 typetree only, 465 not ported, 2928 files.
 | syndicate.dm | typetree only | 23 | - |
 | tree.dm | typetree only | 2 | - |
 | venus_human_trap.dm | ported | 3 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
-| wizard.dm | ported | 1 | [src/game/spells/wizard_spells.ts](../server/src/game/spells/wizard_spells.ts) |
+| wizard.dm | ported | 1 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts), [src/game/spells/wizard_spells.ts](../server/src/game/spells/wizard_spells.ts) |
 | wumborian_fugu.dm | typetree only | 4 | - |
 | zombie.dm | typetree only | 1 | - |
 

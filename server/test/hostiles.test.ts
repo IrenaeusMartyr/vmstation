@@ -41,6 +41,13 @@ test("mimics and the statue", async () => {
   const types = S.spellsOf(statue).mob.map((sp: any) => sp.type);
   for (const t of ["aoe_turf/flicker_lights", "aoe_turf/blindness", "targeted/night_vision"]) assert.ok(types.includes(`/obj/effect/proc_holder/spell/${t}`), t);
   statue.qdel();
+  // The Space Wizard mob knows fireball, magic missile and blink, without robes
+  const wiz = world.spawn<any>("/mob/living/simple_animal/hostile/wizard", at(4));
+  const wt = S.spellsOf(wiz).mob.map((sp: any) => sp.type);
+  for (const t of ["aimed/fireball", "targeted/projectile/magic_missile", "targeted/turf_teleport/blink"]) assert.ok(wt.includes(`/obj/effect/proc_holder/spell/${t}`), t);
+  assert.ok(S.spellsOf(wiz).mob.every((sp: any) => !sp.clothesReq && !sp.playerLock));
+  wiz.death();
+  assert.ok(at(4).contents.some((c: any) => c.isType("/obj/item/staff")), "drops its staff");
   human.qdel();
 });
 

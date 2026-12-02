@@ -15,6 +15,7 @@ import { Carbon } from "../human";
 import { Light } from "../../machinery/lights";
 import { Structure } from "../../objects/structures";
 import { pick, prob } from "../../util";
+import { dirTo } from "@vmstation/shared";
 import { getLumcount } from "../../lighting";
 import { LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE } from "../../medical/internal_organs/eyes";
 import { type Spell, AoeTurfSpell, registerSpell, createSpell, addSpell } from "../../spells/spell";
@@ -247,6 +248,69 @@ export class StatueBlindnessSpell extends AoeTurfSpell {
 }
 
 for (const C of [FlickerLightsSpell, StatueBlindnessSpell]) registerSpell(new C().type, C as unknown as new () => Spell);
+
+// ---- hostile/wizard.dm: the Space Wizard ----
+
+/** A wizard that keeps its distance and casts: fireball when lined up, magic missile, then blink */
+export class HostileWizard extends HostileAnimal {
+  override type = "/mob/living/simple_animal/hostile/wizard";
+  fireball: Spell | null = null;
+  blink: Spell | null = null;
+  mm: Spell | null = null;
+  nextCast = 0;
+  override initialize() {
+    super.initialize();
+    this.faction = ["wizard"];
+    // Out of fireball range
+    this.retreatDistance = 3;
+    this.minimumDistance = 3;
+    this.delOnDeath = 1;
+    const ready = (path: string) => {
+      const S = createSpell(path);
+      S.clothesReq = false;
+      S.humanReq = false;
+      S.playerLock = false;
+      addSpell(this, S);
+      return S;
+    };
+    this.fireball = ready(`${SPELL}/aimed/fireball`);
+    world.spawn("/obj/item/implant/exile", this);
+    this.mm = ready(`${SPELL}/targeted/projectile/magic_missile`);
+    this.blink = ready(`${SPELL}/targeted/turf_teleport/blink`);
+    (this.blink as Spell & { outerTeleRadius: number }).outerTeleRadius = 3;
+  }
+  /** handle_automated_action(): one spell a second */
+  override aiTick() {
+    super.aiTick();
+    const target = this.target;
+    if (!target || this.nextCast >= world.time || this.client) return;
+    const dir = dirTo(this.x, this.y, target.x, target.y);
+    // Lined up for a fireball
+    if ([1, 2, 4, 8].includes(dir) && this.fireball?.castCheck(false, this)) {
+      this.dir = dir;
+      this.fireball.perform([target], true, this);
+      this.nextCast = world.time + 10;
+      return;
+    }
+    if (this.mm?.castCheck(false, this)) {
+      this.mm.chooseTargets(this);
+      this.nextCast = world.time + 10;
+      return;
+    }
+    // Spam Blink when it can
+    if (this.blink?.castCheck(false, this)) {
+      this.blink.chooseTargets(this);
+      this.nextCast = world.time + 10;
+    }
+  }
+  /** loot: a wizard's corpse and staff */
+  override death(gibbed = false) {
+    const T = this.getTurf();
+    if (T && this.stat !== Stat.Dead) for (const p of ["/obj/effect/mob_spawn/human/corpse/wizard", "/obj/item/staff"]) world.spawn(p, T);
+    super.death(gibbed);
+  }
+}
+registerType("/mob/living/simple_animal/hostile/wizard", HostileWizard);
 
 // ---- space carp (carp.dm): random colours (silver is rare), the mouth stays its own colour; megacarp regenerate ----
 const CARP_COLORS: Record<string, string> = {
