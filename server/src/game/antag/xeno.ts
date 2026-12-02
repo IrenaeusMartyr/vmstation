@@ -9,6 +9,7 @@ import type { Turf } from "../../engine/turf";
 import { Mob, Stat, Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import { createSpell, addSpell } from "../spells/spell";
 import { Trait } from "../../engine/traits";
 import type { HudPacket } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
@@ -432,7 +433,8 @@ export class AlienRoyal extends AlienHumanoid {
     this.mobSize = 3;
     this.layer = 4.1;
     this.pixelX = -16;
-    addAbility(this, tailSweepPower());
+    // The queen's and the praetorian's Tail Sweep
+    addSpell(this, createSpell("/obj/effect/proc_holder/spell/aoe_turf/repulse/xeno"));
   }
   /** can_inject(): nothing gets through that hide */
   override canInject() {
@@ -589,54 +591,6 @@ function hidePower(): AlienPower {
       }
       return true;
     } };
-}
-/** spell/aoe_turf/repulse/xeno: a sweep of the tail throws everything back */
-function tailSweepPower(): AlienPower {
-  let readyAt = 0;
-  return { id: "tailsweep", name: "Tail Sweep", desc: "Throw back attackers with a sweep of your tail.", plasmaCost: 0, checkTurf: false, icon: "tailsweep",
-    fire(user) {
-      if (world.time < readyAt) {
-        user.toChat("<span class='notice'>Tail Sweep is still recharging.</span>");
-        return false;
-      }
-      readyAt = world.time + 150;
-      user.getTurf()?.playSound("sound/voice/hiss5.ogg", 80, true);
-      user.getTurf()?.playSound("sound/magic/tail_swing.ogg", 50, true);
-      for (let i = 0; i < 6; i++) user.addTimer(() => (user.dir = turnDir(user.dir, 90)), i);
-      const here = user.getTurf();
-      if (!here) return true;
-      for (const AM of [...world.inRange(user, 2)]) {
-        if (AM === user || AM.isTurf() || AM.isType("/area") || (AM as Atom & { anchored?: boolean }).anchored) continue;
-        if (AM instanceof Mob && antiMagicCheck(AM, true, false)) continue;
-        const dist = Math.max(Math.abs(AM.x - here.x), Math.abs(AM.y - here.y));
-        if (dist === 0) {
-          if (AM instanceof Living) {
-            AM.paralyze(100);
-            AM.adjustBruteLoss(5);
-            AM.toChat(`<span class='userdanger'>You're slammed into the floor by ${e(user.name)}!</span>`);
-          }
-          continue;
-        }
-        world.spawn("/obj/effect/temp_visual/dir_setting/tailsweep", AM.getTurf(), { dir: dirTo(here.x, here.y, AM.x, AM.y) });
-        if (AM instanceof Living) {
-          AM.paralyze(60);
-          AM.toChat(`<span class='userdanger'>You're thrown back by ${e(user.name)}!</span>`);
-        }
-        const range = Math.max(3, Math.min(5, 5 - Math.max(0, Math.min(dist - 2, dist))));
-        const dx = Math.sign(AM.x - here.x), dy = Math.sign(AM.y - here.y);
-        const dest = world.turfAt(AM.x + dx * 255, AM.y + dy * 255, AM.z) ?? edgeTurf(AM, dx, dy);
-        if (dest) (AM as Atom & { throwAt?(t: Turf, r: number, s: number, th: Atom): void }).throwAt?.(dest, range, 1, user);
-      }
-      return true;
-    } };
-}
-/** get_edge_target_turf(): the edge of the map in that direction */
-function edgeTurf(A: Atom, dx: number, dy: number): Turf | null {
-  const lvl = world.level(A.z);
-  if (!lvl) return null;
-  const x = dx > 0 ? lvl.width : dx < 0 ? 1 : A.x;
-  const y = dy > 0 ? lvl.height : dy < 0 ? 1 : A.y;
-  return world.turfAt(x, y, A.z);
 }
 
 function evolveDrone(user: Carbon): boolean {

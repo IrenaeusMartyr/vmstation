@@ -92,4 +92,12 @@ test("xeno life cycle", async () => {
   const node = getOrganByType(drone, "/obj/item/organ/alien/hivenode") as any;
   assert.ok(node.recentQueenDeath, "the hive feels it");
   assert.equal(O.hivecheck(drone), null, "cut off from the hivemind");
+  // The royals' Tail Sweep is the original spell
+  {
+    const S = await import("../src/game/spells/spell");
+    const { world: w } = await import("../src/engine/world");
+    const T = w.level(w.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.isBlocked()) as any;
+    const q = w.spawn<any>("/mob/living/carbon/alien/humanoid/royal/praetorian", T);
+    assert.ok(S.hasSpell(q, "/obj/effect/proc_holder/spell/aoe_turf/repulse/xeno"), "Tail Sweep");
+  }
 });
