@@ -9,6 +9,21 @@ export function pick<T>(list: readonly T[]): T {
 export function rand(a: number, b: number) {
   return Math.floor(Math.random() * (b - a + 1)) + a;
 }
+/**
+ * pickweight(): a key picked with chance proportional to its weight. Without allowZero a missing or zero weight
+ * counts as 1, as in the original; pickweightAllowZero() leaves zero-weight keys out.
+ */
+export function pickWeight<K extends string>(weights: Partial<Record<K, number>>, allowZero = false): K | null {
+  const entries = (Object.entries(weights) as [K, number | undefined][]).map(([k, w]): [K, number] => [k, allowZero ? Math.max(0, Number(w) || 0) : Number(w) || 1]);
+  const total = entries.reduce((a, [, w]) => a + w, 0);
+  if (total <= 0) return null;
+  let r = rand(1, total);
+  for (const [k, w] of entries) {
+    r -= w;
+    if (r <= 0 && w > 0) return k;
+  }
+  return null;
+}
 export function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
 }

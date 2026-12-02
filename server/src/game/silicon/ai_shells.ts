@@ -68,8 +68,9 @@ function deployInit(r: Cyborg, ai: AI) {
   r.name = r.realName = `${ai.realName || ai.name} shell ${rand3()} - ${designation(r)}`;
   r.mainframe = ai;
   r.deployed = true;
+  r.connectedAi = ai;
   r.lawupdate = true;
-  r.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion], hacked: [...(ai.laws.hacked ?? [])] };
+  r.lawsync();
   // The AI keeps all its channels, including the syndicate one if it is a traitor
   if (r.radio && ai.radio) r.radio.channels = { ...ai.radio.channels };
   r.upgradeActions = r.upgradeActions.filter((a) => a.id !== "undeploy");

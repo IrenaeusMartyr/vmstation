@@ -13,6 +13,8 @@ export class Computer extends Machinery {
   iconKeyboard = "generic_key";
   iconScreen = "generic";
   brightnessOn = 1;
+  /** time_to_screwdrive: how long disconnecting the monitor takes */
+  timeToScrewdrive = 20;
   override initialize() {
     super.initialize();
     this.updateIcon();
@@ -32,11 +34,11 @@ export class Computer extends Machinery {
     o.push({ icon: this.icon, state: this.stat & BROKEN ? `${this.iconState}_broken` : this.iconScreen, layer: 0.2, plane: 16 });
     return o;
   }
-  /** Screwdriver: take it apart into a frame. The original did it over time_to_screwdrive */
+  /** Screwdriver: disconnect the monitor, leaving the frame */
   override async screwdriverAct(user: Mob, tool: Item) {
     if (!this.circuit) return false;
     user.toChat(`<span class='notice'>You start to disconnect the monitor...</span>`);
-    if (!(await tool.useTool(this, user, 20, 50)) || this.destroyed) return true;
+    if (!(await tool.useTool(this, user, this.timeToScrewdrive, 50)) || this.destroyed) return true;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} disassembles ${escapeHtml(this.name)}.</span>`);
     deconstructComputer(this, user);
     return true;

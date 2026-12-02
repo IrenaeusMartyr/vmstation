@@ -35,7 +35,19 @@ export interface AppSettings {
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
     roundstartNoHardCheck: string[];
     /** REVIVAL_POD_PLANTS: replica pods can grow dead people back as podpeople */
-    revivalPodPlants: boolean };
+    revivalPodPlants: boolean;
+    /** DEFAULT_LAWS: 0 Asimov, 1 the custom laws file, 2 random from randomLaws, 3 weighted by lawWeights */
+    defaultLaws: number;
+    /** silicon_laws.txt: the custom laws */
+    siliconLawsFile: string;
+    /** RANDOM_LAWS: the lawset ids a random lawset is picked from */
+    randomLaws: string[];
+    /** LAW_WEIGHT: lawset id to weight */
+    lawWeights: Record<string, number>;
+    /** SILICON_MAX_LAW_AMOUNT */
+    siliconMaxLawAmount: number;
+    /** MAX_LAW_LEN */
+    maxLawLen: number };
   /** Songs are urls (direct .ogg/.mp3 or youtube). We can't ship copyrighted music, so bring your own */
 }
 export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
@@ -141,6 +153,12 @@ export function loadSettings(): AppSettings {
       spaceBudget: num("SPACE_BUDGET", 16),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       revivalPodPlants: bool("REVIVAL_POD_PLANTS", true),
+      defaultLaws: num("DEFAULT_LAWS", 0),
+      siliconLawsFile: env("SILICON_LAWS_FILE", "server/data/original-config/silicon_laws.txt"),
+      randomLaws: list("RANDOM_LAWS"),
+      lawWeights: Object.fromEntries(list("LAW_WEIGHTS").map((p) => p.split(":")).filter((p) => p.length === 2).map(([k, v]) => [k.trim(), Number(v) || 0])),
+      siliconMaxLawAmount: num("SILICON_MAX_LAW_AMOUNT", 12),
+      maxLawLen: num("MAX_LAW_LEN", 1024),
     },
   };
   // NO dev login in prod. Not even if you ask nicely. Not even if your config says so

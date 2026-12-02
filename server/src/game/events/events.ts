@@ -11,7 +11,7 @@ import { priorityAnnounce, minorAnnounce } from "../announce";
 import { Space } from "../turfs/turfs";
 import { Light } from "../machinery/lights";
 import { powerFail } from "../power/power_failure";
-import { Silicon } from "../mobs/silicon";
+import { ionStorm } from "./ion_storm";
 import { Human } from "../mobs/human";
 import { Vending } from "../machinery/vending";
 import { departmentBudgets } from "../economy";
@@ -84,23 +84,7 @@ const EVENTS: RoundEvent[] = [
     priorityAnnounce(`Abnormal activity detected in ${stationName()}'s powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.`, "Critical Power Failure", "sound/ai/poweroff");
     powerFail(30, 120);
   } },
-  { id: "ion_storm", name: "Ion Storm", path: "/datum/round_event_control/ion_storm", fallbackWeight: 15, minPlayers: 2, run: () => {
-    let laws: string[] = [];
-    try {
-      const j = jsonStrings<Record<string, string[]>>("ion_laws.json");
-      laws = Object.values(j).flat();
-    } catch {
-      laws = ["THE STATION IS A TOASTER.", "HUMANS NEED TO BE HUGGED.", "ALL CLOWNS ARE HUMAN."];
-    }
-    for (const m of world.mobs) if (m instanceof Silicon && prob(66)) {
-      const law = pick(laws).toUpperCase();
-      m.laws.ion.push(law);
-      m.toChat(`<span class='userdanger'>You hear something crackle in your ears... ${escapeHtml(law)} ...LAWS UPDATED</span>`);
-      log(LogCategory.Game, `ion storm gave ${m.name} the law: ${law}`);
-    }
-    // ION_RANDOM: announced a third of the time
-    if (prob(33)) priorityAnnounce("Ion storm detected near the station. Please check all AI-controlled equipment for errors.", "Anomaly Alert", "sound/ai/ionstorm");
-  } },
+  { id: "ion_storm", name: "Ion Storm", path: "/datum/round_event_control/ion_storm", fallbackWeight: 15, minPlayers: 2, run: () => ionStorm() },
   { id: "brand_intelligence", name: "Brand Intelligence", path: "/datum/round_event_control/brand_intelligence", fallbackWeight: 5, minPlayers: 15, run: () => {
     const vendors = [...world.instancesOf(Vending)] as Vending[];
     priorityAnnounce("Rampant brand intelligence has been detected aboard the station. Please stand by.", "Machine Learning Alert", null);

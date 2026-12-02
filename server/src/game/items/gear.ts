@@ -453,14 +453,24 @@ function dirTowards(a: Turf, b: Turf) {
 }
 
 // ---- GPS ----
+/** /datum/component/gps on things other than GPS units (the AI upload's "Encrypted Upload Signal") */
+const gpsComponents = new Map<Atom, string>();
+export function addGpsComponent(parent: Atom, gpstag: string) {
+  gpsComponents.set(parent, gpstag);
+}
+export function removeGpsComponent(parent: Atom) {
+  gpsComponents.delete(parent);
+}
 export class GPS extends Item {
   override type = "/obj/item/gps";
   gpstag = "COM0";
   override attackSelf(user: Mob) {
     const me = this.getTurf();
-    const lines = [...world.instancesOf(GPS)].filter((a) => a !== this).map((g) => {
+    const signals: [string, Atom][] = [...world.instancesOf(GPS)].filter((a) => a !== this).map((g): [string, Atom] => [g.gpstag, g]);
+    for (const [a, tag] of gpsComponents) if (!a.destroyed) signals.push([tag, a]);
+    const lines = signals.map(([tag, g]) => {
       const t = g.getTurf();
-      return t ? `${escapeHtml(g.gpstag)}: ${t.area.name} (${t.x}, ${t.y}, ${t.z})` : "";
+      return t ? `${escapeHtml(tag)}: ${t.area.name} (${t.x}, ${t.y}, ${t.z})` : "";
     }).filter(Boolean);
     user.toChat(`<span class='notice'><b>${escapeHtml(this.gpstag)}</b> at ${me ? `${me.area.name} (${me.x}, ${me.y}, ${me.z})` : "nowhere"}<br>${lines.join("<br>") || "No other signals."}</span>`);
   }

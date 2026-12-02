@@ -170,7 +170,7 @@ export class Transformer extends Machinery {
     if (this.masterAI) {
       R.connectedAi = this.masterAI;
       R.lawupdate = true;
-      R.laws = { ...this.masterAI.laws, zeroth: this.masterAI.laws.zerothBorg ?? this.masterAI.laws.zeroth };
+      R.lawsync();
     }
     log(LogCategory.Game, `${H.ckey ?? H.name} was turned into a cyborg by a robotics factory at ${this.x},${this.y},${this.z}`);
     this.addTimer(() => void this.unlockNewRobot(R), 50);

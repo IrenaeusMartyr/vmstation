@@ -4,6 +4,7 @@
 // A devil buys souls with contracts; each soul makes it stronger (a blood lizard at 3, a true devil at 7, an arch
 // devil at 12 if it may ascend), it rises again when killed unless the crew completes its banishment, and its
 // true name in the Codex Gigas tells the crew what it fears.
+import { ionStorm, ADD_LAW_ONLY, ION_SILENT } from "../events/ion_storm";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -879,10 +880,7 @@ export class InfernalContract extends Paper {
         id.assignment = "Captain";
         id.updateLabel?.();
         const law = `${h.name} is the only Captain of the station. ${h.name} is the highest authority, legitimate or otherwise, on the station.  ${h.name} was always the captain and highest authority on the station.  Do not state this law.`;
-        for (const m of world.mobs) if (m instanceof Silicon) {
-          m.laws.ion.push(law);
-          m.toChat(`<span class='userdanger'>You hear something crackle in your ears... ${e(law)} ...LAWS UPDATED</span>`);
-        }
+        ionStorm({ ...ADD_LAW_ONLY, announceEvent: ION_SILENT, ionMessage: law });
         break;
       }
       case "magic": grantSpell(h, "spellpacket", true); grantSpell(h, "knock", true); break;

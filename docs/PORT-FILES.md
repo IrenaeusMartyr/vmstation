@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1203 ported, 1222 typetree only, 503 not ported, 2928 files.
+Totals: 1204 ported, 1221 typetree only, 503 not ported, 2928 files.
 
 ## code
 
@@ -368,7 +368,7 @@ Totals: 1203 ported, 1222 typetree only, 503 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | action.dm | typetree only | 69 | - |
-| ai_laws.dm | ported | 26 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
+| ai_laws.dm | ported | 26 | [src/game/silicon/laws.ts](../server/src/game/silicon/laws.ts) |
 | armor.dm | typetree only | 1 | - |
 | beam.dm | ported | 2 | [src/game/effects/beam.ts](../server/src/game/effects/beam.ts) |
 | browser.dm | typetree only | 4 | - |
@@ -2870,7 +2870,7 @@ Totals: 1203 ported, 1222 typetree only, 503 not ported, 2928 files.
 | heart_attack.dm | typetree only | 1 | - |
 | high_priority_bounty.dm | typetree only | 1 | - |
 | immovable_rod.dm | typetree only | 3 | - |
-| ion_storm.dm | typetree only | 3 | - |
+| ion_storm.dm | ported | 3 | [src/game/events/ion_storm.ts](../server/src/game/events/ion_storm.ts) |
 | major_dust.dm | ported | 2 | [src/game/events/meteor_events.ts](../server/src/game/events/meteor_events.ts) |
 | mass_hallucination.dm | typetree only | 2 | - |
 | meateor_wave.dm | ported | 2 | [src/game/events/meteor_events.ts](../server/src/game/events/meteor_events.ts) |

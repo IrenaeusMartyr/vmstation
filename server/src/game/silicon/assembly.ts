@@ -104,7 +104,7 @@ export class RobotSuit extends Item {
       this.cell = null;
       const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
       if (ai) {
-        borg.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion], hacked: [...(ai.laws.hacked ?? [])] };
+        borg.laws = ai.laws.copy();
         borg.lawupdate = true;
       }
       log(LogCategory.Game, `${user.ckey} built an AI shell`);
@@ -133,7 +133,7 @@ export class RobotSuit extends Item {
       // Fresh borgs come slaved to the AI if there's one
       const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
       if (ai) {
-        borg.laws = { zeroth: ai.laws.zeroth, inherent: [...ai.laws.inherent], supplied: [...ai.laws.supplied], ion: [...ai.laws.ion], hacked: [...(ai.laws.hacked ?? [])] };
+        borg.laws = ai.laws.copy();
         borg.lawupdate = true;
         borg.showLaws();
       }
