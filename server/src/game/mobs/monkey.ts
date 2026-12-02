@@ -38,6 +38,8 @@ export class Monkey extends Carbon {
     super.initialize();
     if (!this.name || this.name === "monkey") this.name = `monkey (${rand(1, 999)})`;
     this.realName = this.name;
+    // create_internal_organs() (medical/organs.ts)
+    world.events.emit("monkeyCreated", this);
   }
   dist(a: Atom) {
     return a.z === this.z ? Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) : Infinity;

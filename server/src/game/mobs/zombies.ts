@@ -88,11 +88,11 @@ export class ZombieInfection extends Organ {
     log(LogCategory.Game, `${owner.ckey ?? "npc"}/${owner.realName} rose as a zombie`);
   }
   /** on_find(): what the surgeon sees */
-  onFind(finder: Mob) {
+  override onFind(finder: Mob) {
     finder.toChat("<span class='warning'>Inside the head is a disgusting black web of pus and viscera, bound tightly around the brain like some biological harness.</span>");
   }
   /** Remove(): pulling it out turns a zombie back */
-  onRemove(h: Human) {
+  override onRemove(h: Human) {
     this.rising = false;
     if (isZombie(h) && this.oldSpecies) h.setSpecies(this.oldSpecies);
   }

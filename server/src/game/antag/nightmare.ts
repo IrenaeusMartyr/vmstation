@@ -14,6 +14,7 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { addSpecies, speciesBase } from "../mobs/species";
 import { Organ, Brain, getOrgan, organs } from "../medical/organs";
+import { Heart } from "../medical/internal_organs/heart";
 import { lit } from "../quirks";
 import { Space } from "../turfs/turfs";
 import { AntagDatum } from "./antag";
@@ -163,7 +164,7 @@ export class NightmareBrain extends Brain {
   }
 }
 
-export class NightmareHeart extends Organ {
+export class NightmareHeart extends Heart {
   override type = "/obj/item/organ/heart/nightmare";
   respawnProgress = 0;
   blade: Item | null = null;
@@ -173,10 +174,6 @@ export class NightmareHeart extends Organ {
     super.initialize();
     this.slot = "heart";
     this.decayFactor = 0;
-    this.addTimer(() => this.process(), 20);
-  }
-  get owner(): Human | null {
-    return this.loc instanceof Human ? this.loc : null;
   }
   /** attack(): eat it yourself */
   override attack(target: Mob, user: Mob) {
@@ -185,18 +182,15 @@ export class NightmareHeart extends Organ {
     user.playSound("sound/magic/demon_consume.ogg", 50, true);
     user.visibleMessage(`<span class='warning'>Blood erupts from ${e(user.name)}'s arm as it reforms into a weapon!</span>`, "<span class='userdanger'>Icy blood pumps through your veins as your arm reforms itself!</span>");
     user.unequip(this, true);
-    const old = getOrgan(user, "heart");
-    if (old) old.qdel();
-    this.forceMove(user);
-    this.onInsert(user);
+    this.insert(user);
     return true;
   }
-  onInsert(h: Human) {
+  override onInsert(h: Human) {
     if (this.shadowify) return;
     this.blade = world.spawn<Item>("/obj/item/light_eater", h.getTurf());
     if (!h.putInHands(this.blade)) this.blade.forceMove(h.getTurf());
   }
-  onRemove(h: Human) {
+  override onRemove(h: Human) {
     this.respawnProgress = 0;
     if (this.blade && !this.shadowify) {
       h.visibleMessage(`<span class='warning'>${e(this.blade.name)} disintegrates!</span>`);
@@ -205,13 +199,13 @@ export class NightmareHeart extends Organ {
     }
   }
   /** Stop(): it never stops */
-  stop() {
+  override stop() {
     return false;
   }
-  process() {
+  /** process(): in place of decay, it brings a dead nightmare back in the dark */
+  override process() {
     if (this.destroyed) return;
-    this.addTimer(() => this.process(), 20);
-    const o = this.owner;
+    const o = this.owner instanceof Human ? this.owner : null;
     if (!o || o.stat !== Stat.Dead) {
       this.respawnProgress = 0;
       return;

@@ -19,6 +19,7 @@ import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { findSafeTurf } from "../combat/magic";
 import { getOrgan, Organ } from "../medical/organs";
+import { Heart } from "../medical/internal_organs/heart";
 import { AntagDatum, Objective } from "./antag";
 import { Wizard, grantSpell } from "./wizard";
 import { log, LogCategory } from "../../log";
@@ -366,7 +367,7 @@ export class TickleBottle extends DemonBottle {
 }
 
 /** The demon heart: eat it and gain the power to blood crawl */
-export class DemonHeart extends Organ {
+export class DemonHeart extends Heart {
   override type = "/obj/item/organ/heart/demon";
   override attack(target: Mob, user: Mob) {
     if (target !== user || !(user instanceof Human)) return super.attack(target, user);

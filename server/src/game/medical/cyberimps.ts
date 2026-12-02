@@ -14,6 +14,7 @@ import { Stat, NODROP } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
+import { Heart } from "./internal_organs/heart";
 import { Organ, insertOrgan, organs } from "./organs";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -32,7 +33,6 @@ export class CyberImp extends Organ {
   implantOverlay: string | null = null;
   /** syndicate_implant: hidden from health analyzers and medical HUDs */
   syndicateImplant = false;
-  owner: Human | null = null;
   override initialize() {
     super.initialize();
     this.organFlags |= ORGAN_SYNTHETIC;
@@ -41,16 +41,6 @@ export class CyberImp extends Organ {
   override buildOverlays() {
     return this.implantOverlay ? [{ icon: this.icon, state: this.implantOverlay, color: this.implantColor }] : [];
   }
-  /** Insert() */
-  onInsert(h: Human) {
-    this.owner = h;
-  }
-  /** Remove() */
-  onRemove(_h: Human) {
-    this.owner = null;
-  }
-  /** Damaged organs only heal; implants don't rot either */
-  override decay() {}
 }
 
 // ---- eyes: HUD implants ----
@@ -180,8 +170,10 @@ export class NutrimentPump extends CyberImp {
       this.poisonAmount = 10;
     }
   }
-  override onLife(owner: Human) {
-    super.onLife(owner);
+  override onLife() {
+    super.onLife();
+    const owner = this.owner as Human | null;
+    if (!owner) return;
     if (this.synthesizing || owner.nutrition > this.hungerThreshold) return;
     this.synthesizing = true;
     owner.toChat("<span class='notice'>You feel less hungry...</span>");
@@ -200,8 +192,10 @@ export class Reviver extends CyberImp {
   reviveCost = 0;
   reviving = false;
   cooldown = 0;
-  override onLife(owner: Human) {
-    super.onLife(owner);
+  override onLife() {
+    super.onLife();
+    const owner = this.owner as Human | null;
+    if (!owner) return;
     if (this.reviving) {
       if (owner.stat === Stat.Unconscious) this.addTimer(() => this.heal(), 30);
       else {
@@ -241,7 +235,7 @@ export class Reviver extends CyberImp {
     if (!o) return;
     if (this.reviving) this.reviveCost += 200;
     else this.cooldown += 20_000;
-    const heart = organs(o).find((x) => x.slot === "heart");
+    const heart = organs(o).find((x): x is Heart => x instanceof Heart);
     if (o.stat !== Stat.Dead && heart && !heart.stopped && prob(50 / severity)) {
       heart.stopped = true;
       o.toChat("<span class='userdanger'>You feel a horrible agony in your chest!</span>");

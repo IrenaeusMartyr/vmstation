@@ -14,6 +14,7 @@ import { Human, Carbon } from "../mobs/human";
 import { Trait } from "../../engine/traits";
 import { healthScan } from "../medical/medical";
 import { getOrgan } from "../medical/organs";
+import { Heart } from "../medical/internal_organs/heart";
 import { explosion } from "../explosion";
 import { REAGENTS } from "../reagents/holder";
 import { log, LogCategory } from "../../log";
@@ -112,7 +113,7 @@ const B: Record<string, Behaviour> = {
           if (!ok) return h.playSound("sound/machines/defib_failed.ogg", 50, false);
           h.playSound("sound/machines/defib_success.ogg", 50, false);
           const heart = h instanceof Human ? getOrgan(h, "heart") : null;
-          if (heart) heart.stopped = false;
+          if (heart instanceof Heart) heart.restart();
           h.revive();
           h.emote?.("gasp");
           h.jitteriness += 100;
@@ -271,7 +272,7 @@ const B: Record<string, Behaviour> = {
     trigger: (p) => {
       if (!(p.host instanceof Human)) return;
       const heart = getOrgan(p.host, "heart");
-      if (heart) heart.stopped = !heart.stopped;
+      if (heart instanceof Heart) heart.stopped = !heart.stopped;
     },
   },
   "triggered/emp": {

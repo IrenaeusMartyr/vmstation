@@ -7,6 +7,7 @@ import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -132,12 +133,12 @@ export class Living extends Mob {
     if (update) this.updateHealth();
     return amount;
   }
-  adjustToxLoss(amount: number, update = true) {
-    if (this.hasTrait(Trait.Godmode)) return 0;
+  adjustToxLoss(amount: number, update = true, forced = false) {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
     // TRAIT_TOXIMMUNE (androids): toxins can't hurt them
-    if (amount > 0 && this.hasTrait("toximmune" as Trait)) return 0;
+    if (!forced && amount > 0 && this.hasTrait("toximmune" as Trait)) return 0;
     // TRAIT_TOXINLOVER (jellypeople): damage becomes healing and healing becomes damage, paid for in jelly
-    if (this.hasTrait("toxinlover" as Trait)) {
+    if (!forced && this.hasTrait("toxinlover" as Trait)) {
       amount = -amount;
       const b = this as Living & { bloodVolume?: number };
       if (typeof b.bloodVolume === "number") b.bloodVolume = Math.max(0, b.bloodVolume - (amount > 0 ? 5 * amount : amount));
@@ -376,6 +377,35 @@ export class Living extends Mob {
   isSleeping() {
     return this.sleepingUntil > Date.now();
   }
+  /** AmountSleeping(): deciseconds of sleep left */
+  amountSleeping() {
+    return Math.max(0, Math.ceil((this.sleepingUntil - Date.now()) / 100));
+  }
+
+  // ---- screen alerts (throw_alert/clear_alert) ----
+  /** The alerts thrown on this mob: category -> /obj/screen/alert type */
+  screenAlerts = new Map<string, string>();
+  /** throw_alert(): show an alert, by category, of a /obj/screen/alert type */
+  throwAlert(category: string, type: string): unknown {
+    if (this.screenAlerts.get(category) === type) return null;
+    this.screenAlerts.set(category, type);
+    this.updateHud();
+    return null;
+  }
+  /** clear_alert() */
+  clearAlert(category: string) {
+    if (!this.screenAlerts.delete(category)) return;
+    this.updateHud();
+  }
+  /** The thrown alerts as HUD entries, read from their /obj/screen/alert types */
+  thrownAlerts(): { id: string; icon: string; state: string; name: string; desc: string }[] {
+    const out: { id: string; icon: string; state: string; name: string; desc: string }[] = [];
+    for (const [id, type] of this.screenAlerts) {
+      const v = resolvedVars(type);
+      out.push({ id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: String(v.iconState ?? "default"), name: String(v.name ?? "Alert"), desc: String(v.desc ?? "") });
+    }
+    return out;
+  }
   unconscious(ds: number) {
     if (this.hasTrait(Trait.SleepImmune)) return;
     // TRAIT_HEAVY_SLEEPER: 25-30% longer
@@ -537,6 +567,8 @@ export class Living extends Mob {
   }
 
   // ---- life ----
+  /** times_fired, for things that happen every few Life() ticks (breathing) */
+  lifeTicks = 0;
   override life(seconds: number) {
     if (this.destroyed) return;
     const now = Date.now();
@@ -563,6 +595,9 @@ export class Living extends Mob {
       if (this.earDeaf) this.earDeaf = Math.max(0, this.earDeaf - seconds);
       if (this.drunkenness) this.drunkenness = Math.max(0, this.drunkenness - 0.2 * seconds);
       this.updateHealth();
+      // handle_breathing(): carbons breathe (atmos/breathing.ts)
+      this.lifeTicks++;
+      world.events.emit("handleBreathing", this, this.lifeTicks);
       this.handleEnvironment(seconds);
     }
     // The machine being used checks whether we can still see through it

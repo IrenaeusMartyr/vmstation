@@ -1,28 +1,28 @@
-// Breathing, pressure and temperature for living mobs. Ported from carbon/life.dm and
-// human/species.dm handle_environment. Same thresholds as the original so space still kills you just as fast
+// Breathing, pressure and temperature for living mobs. The breath chain is carbon/life.dm and human/life.dm
+// (handle_breathing, breathe, get_breath_from_internal, check_breath), with the lungs doing a human's check_breath;
+// pressure and temperature are human/species.dm handle_environment
 import type { Atom } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import type { Item } from "../../engine/item";
-import { airOf } from "./air";
-import { GasMixture, HAZARD_LOW_PRESSURE, HAZARD_HIGH_PRESSURE, WARNING_LOW_PRESSURE, WARNING_HIGH_PRESSURE, ONE_ATMOSPHERE, T0C } from "./gas";
+import { airOf, airUpdateTurf } from "./air";
+import { GasMixture, HAZARD_LOW_PRESSURE, HAZARD_HIGH_PRESSURE, WARNING_LOW_PRESSURE, WARNING_HIGH_PRESSURE, ONE_ATMOSPHERE, T0C, R_IDEAL_GAS_EQUATION } from "./gas";
 import { Space } from "../turfs/turfs";
 import { prob } from "../util";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { getOrgan } from "../medical/organs";
+import { Lungs, BREATH_VOLUME, HUMAN_MAX_OXYLOSS, HUMAN_CRIT_MAX_OXYLOSS } from "../medical/internal_organs/lungs";
+import { addMoodEvent, clearMoodEvent } from "../mood";
+import { infect, diseaseDef } from "../disease/disease";
+import { randomVirus } from "../disease/virology";
 
 export const BODYTEMP_NORMAL = 310.15;
 const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
 const BODYTEMP_COLD_DAMAGE_LIMIT = BODYTEMP_NORMAL - 50;
 const STOPSPRESSUREDAMAGE = 2;
 const MASKINTERNALS = 8;
-const SAFE_OXYGEN_MIN = 16;
-const SAFE_CO2_MAX = 10;
-const SAFE_PLASMA_MAX = 0.05;
-const SAFE_N2O_SLEEP = 5;
-const HUMAN_MAX_OXYLOSS = 3;
 const LOW_PRESSURE_DAMAGE = 4;
 
 interface Alertable {
@@ -86,70 +86,231 @@ export function environmentAir(m: Atom): GasMixture | null {
   return own ?? airOf(m.getTurf());
 }
 
-function breathe(c: Carbon) {
-  if (c.hasTrait(Trait.NoBreath)) return;
-  const tank = getInternalsTank(c);
-  const env = environmentAir(c);
-  let breath: GasMixture;
-  if (tank) {
-    // breathe from the tank at its distribute pressure, about 0.5L per breath
-    breath = tank.air.remove(tank.air.totalMoles() * Math.min(1, 0.5 / Math.max(1, tank.air.volume)) * 4);
-    if (breath.totalMoles() <= 0) breath = env ? env.removeRatio(0.0002) : new GasMixture(0.5);
-  } else if (env) {
-    breath = env.removeRatio(0.0002);
-  } else {
-    breath = new GasMixture(0.5);
+// ---- the breath chain (carbon/life.dm, human/life.dm): handle_breathing() -> breathe() -> check_breath() ----
+
+/** CELL_VOLUME and BREATH_PERCENTAGE: the share of a tile's air one breath takes */
+const CELL_VOLUME = 2500;
+const BREATH_PERCENTAGE = BREATH_VOLUME / CELL_VOLUME;
+/** HEALTH_THRESHOLD_FULLCRIT */
+const HEALTH_THRESHOLD_FULLCRIT = -30;
+/** GRAB_KILL */
+const GRAB_KILL = 3;
+
+/**
+ * handle_breathing(): breathe every fourth tick while healthy, every third or second with damaged lungs or heart,
+ * and every tick while suffocating
+ */
+export function handleBreathing(C: Carbon, timesFired: number) {
+  let nextBreath = 4;
+  const L = getOrgan(C, "lungs");
+  const H = getOrgan(C, "heart");
+  if (L && L.damage > L.highThreshold) nextBreath--;
+  if (H && H.damage > H.highThreshold) nextBreath--;
+  if (timesFired % nextBreath === 0 || C.failedLastBreath) {
+    breathe(C);
+    if (C.failedLastBreath) addMoodEvent(C, "suffocation", "/datum/mood_event/suffocation");
+    else clearMoodEvent(C, "suffocation");
   }
-  breath.volume = 0.5;
-  // Partial pressures, the original normalized to breath volume. We use the source mixture's pressure
-  const source = tank ? tank.air : env;
-  const p = source ? Math.max(source.pressure(), tank ? 16 : 0) : 0;
-  const total = breath.totalMoles();
-  const pp = (id: string) => (total > 0 ? (breath.get(id) / total) * p : 0);
-  const o2 = c instanceof Human && c.species.id === "plasmaman" ? pp("plasma") : pp("o2");
-  const list: { id: string; state: string; name: string; desc: string }[] = [];
-  if (o2 < SAFE_OXYGEN_MIN) {
-    const ratio = o2 > 0 ? 1 - o2 / SAFE_OXYGEN_MIN : 1;
-    c.adjustOxyLoss(Math.min(5 * ratio, HUMAN_MAX_OXYLOSS));
-    c.losebreath = Math.max(c.losebreath, 1);
-    list.push({ id: "not_enough_oxy", state: "not_enough_oxy", name: "Choking (No O2)", desc: "You're not getting enough oxygen. Find some good air before you pass out! The box in your backpack has an oxygen tank and breath mask in it." });
-    if (prob(20)) c.emote("gasp", false);
-  } else {
-    c.adjustOxyLoss(-5);
-    c.losebreath = 0;
-  }
-  if (pp("co2") > SAFE_CO2_MAX) {
-    c.adjustOxyLoss(3);
-    if (prob(20)) c.emote("cough", false);
-    list.push({ id: "too_much_co2", state: "too_much_co2", name: "Choking (CO2)", desc: "There's too much carbon dioxide in the air, and you're breathing it in! Find some good air before you pass out!" });
-  }
-  const plasmaman = c instanceof Human && c.species.id === "plasmaman";
-  if (!plasmaman && pp("plasma") > SAFE_PLASMA_MAX) {
-    // tox_breath_dam_max: DNA vault lungs shrug it off
-    const lungs = c instanceof Human ? (getOrgan(c, "lungs") as { toxBreathDamMax?: number } | null) : null;
-    c.adjustToxLoss(Math.min(lungs?.toxBreathDamMax ?? 10, Math.max(Math.min(1, lungs?.toxBreathDamMax ?? 1), pp("plasma") * 2)));
-    list.push({ id: "too_much_tox", state: "too_much_tox", name: "Choking (Plasma)", desc: "There's highly flammable, toxic plasma in the air and you're breathing it in. Find some fresh air." });
-  }
-  if (plasmaman && pp("o2") > 0.5) {
-    // Plasmamen + oxygen = fire. Their whole thing
-    c.adjustFireStacks(0.5);
-    c.igniteMob();
-  }
-  const n2o = pp("n2o");
-  if (n2o > SAFE_N2O_SLEEP) c.unconscious(60);
-  else if (n2o > 0.01 && prob(20)) c.emote(["giggle", "laugh"][Math.floor(Math.random() * 2)], false);
-  if (pp("miasma") > 0.25 && prob(5)) {
-    c.toChat("<span class='warning'>Something smells terribly rotten here.</span>");
-    if (prob(20)) (c as any).vomit?.(10);
-  }
-  // Breathing turns some o2 into co2. Give the leftovers back
-  const used = breath.get("o2") * 0.25;
-  breath.set("o2", breath.get("o2") - used);
-  breath.add("co2", used);
-  if (tank) tank.air.merge(breath);
-  else env?.merge(breath);
-  return list;
 }
+
+/** breathe(): take a breath from internals, from what we're inside, or from the tile */
+export function breathe(C: Carbon) {
+  const lungs = getOrgan(C, "lungs");
+  if (C.reagents.has("/datum/reagent/toxin/lexorin")) return;
+  if (C.loc?.isType("/obj/machinery/atmospherics/components/unary/cryo_cell")) return;
+  const environment = environmentAir(C);
+  let breath: GasMixture | null = null;
+  if (!getOrgan(C, "breathing_tube")) {
+    // No breathing at all in full crit, while being strangled, or with failed lungs
+    const pulled = C.pulledBy as (Living & { grabState?: number }) | null;
+    if (C.health <= HEALTH_THRESHOLD_FULLCRIT || (pulled && (pulled.grabState ?? 0) >= GRAB_KILL) || C.hasTrait("magic_choke" as Trait) || (lungs && lungs.failing)) C.losebreath++;
+    // Trouble breathing in soft crit: one breath in four is missed
+    else if (C.health <= C.critThreshold) C.losebreath += 0.25;
+  }
+  // Suffocating: a missed breath
+  if (C.losebreath >= 1) {
+    C.losebreath--;
+    if (prob(10)) C.emote("gasp");
+  } else {
+    // From internals, then from whatever we're in, then from the tile
+    breath = getBreathFromInternal(C, BREATH_VOLUME);
+    if (breath === null) {
+      const own = (C.loc as (Atom & { returnAir?(): GasMixture | null }) | null)?.returnAir?.();
+      if (own) breath = own.remove(own.totalMoles() * BREATH_PERCENTAGE);
+      else if (C.loc?.isTurf() && environment) breath = environment.remove(environment.totalMoles() * BREATH_PERCENTAGE);
+    }
+  }
+  checkBreath(C, breath);
+  // What's left goes back where it came from
+  if (breath) {
+    if (environment) environment.merge(breath);
+    const t = C.getTurf();
+    if (t) airUpdateTurf(t);
+  }
+}
+
+/**
+ * get_breath_from_internal(): a breath from the internals tank, if it's still on us and connected by a mask (or a
+ * breathing tube). null with no internals; an empty mixture with internals that have run dry
+ */
+export function getBreathFromInternal(C: Carbon, volumeNeeded: number): GasMixture | null {
+  const internal = C.internal as (Item & { air: GasMixture }) | null;
+  if (!internal) return null;
+  const h = C as Human;
+  const mask = h.slots?.wear_mask as (Item & { clothingFlags?: number }) | null | undefined;
+  if (!C.holds(internal) || ((!mask || !((mask.clothingFlags ?? 0) & MASKINTERNALS)) && !getOrgan(C, "breathing_tube"))) {
+    C.internal = null;
+    C.updateHud();
+    return null;
+  }
+  // remove_air_volume(): the share of the tank's air that fills volume_needed
+  const air = internal.air;
+  const out = air.remove(air.totalMoles() * Math.min(1, volumeNeeded / Math.max(air.volume, 0.0001)));
+  return out.totalMoles() > 0 ? out : new GasMixture(volumeNeeded);
+}
+
+/** check_breath(): humans breathe through their lungs; other carbons by the carbon's own rules */
+export function checkBreath(C: Carbon, breath: GasMixture | null) {
+  if (C instanceof Human) return humanCheckBreath(C, breath);
+  return carbonCheckBreath(C, breath);
+}
+
+/** human/check_breath(): no lungs is suffocation, otherwise the lungs decide */
+function humanCheckBreath(H: Human, breath: GasMixture | null) {
+  const L = getOrgan(H, "lungs");
+  if (!L) {
+    if (H.health >= H.critThreshold) H.adjustOxyLoss(HUMAN_MAX_OXYLOSS + 1);
+    else if (!H.hasTrait(Trait.NoCritDamage)) H.adjustOxyLoss(HUMAN_CRIT_MAX_OXYLOSS);
+    H.failedLastBreath = true;
+    const breathid = H.species.id === "plasmaman" ? "tox" : "o2";
+    if (breathid === "o2") H.throwAlert("not_enough_oxy", "/obj/screen/alert/not_enough_oxy");
+    else if (breathid === "tox") H.throwAlert("not_enough_tox", "/obj/screen/alert/not_enough_tox");
+    return false;
+  }
+  if (L instanceof Lungs) return L.checkBreath(breath, H);
+  return true;
+}
+
+/** carbon/check_breath(): monkeys and other carbons breathe oxygen by fixed rules */
+function carbonCheckBreath(C: Carbon, breath: GasMixture | null) {
+  if (C.hasTrait(Trait.Godmode) || C.hasTrait(Trait.NoBreath)) return true;
+  const lungs = getOrgan(C, "lungs");
+  if (!lungs) C.adjustOxyLoss(2);
+  // Crit
+  if (!breath || breath.totalMoles() === 0 || !lungs) {
+    if (lungs && C.reagents.has("/datum/reagent/medicine/epinephrine")) return true;
+    C.adjustOxyLoss(1);
+    C.failedLastBreath = true;
+    C.throwAlert("not_enough_oxy", "/obj/screen/alert/not_enough_oxy");
+    return false;
+  }
+  const safeOxyMin = 16;
+  const safeCo2Max = 10;
+  const safeToxMax = 0.05;
+  const SAParaMin = 1;
+  const SASleepMin = 5;
+  let oxygenUsed = 0;
+  const total = breath.totalMoles();
+  const breathPressure = (total * R_IDEAL_GAS_EQUATION * breath.temperature) / BREATH_VOLUME;
+  const pp = (id: string) => (breath.get(id) / total) * breathPressure;
+  const O2pp = pp("o2");
+  const toxPp = pp("plasma");
+  const CO2pp = pp("co2");
+  // Oxygen
+  if (O2pp < safeOxyMin) {
+    if (prob(20)) C.emote("gasp");
+    if (O2pp > 0) {
+      const ratio = 1 - O2pp / safeOxyMin;
+      C.adjustOxyLoss(Math.min(5 * ratio, 3));
+      C.failedLastBreath = true;
+      oxygenUsed = breath.get("o2") * ratio;
+    } else {
+      C.adjustOxyLoss(3);
+      C.failedLastBreath = true;
+    }
+    C.throwAlert("not_enough_oxy", "/obj/screen/alert/not_enough_oxy");
+  } else {
+    C.failedLastBreath = false;
+    if (C.health >= C.critThreshold) C.adjustOxyLoss(-5);
+    oxygenUsed = breath.get("o2");
+    C.clearAlert("not_enough_oxy");
+  }
+  breath.add("o2", -oxygenUsed);
+  breath.add("co2", oxygenUsed);
+  // Carbon dioxide
+  if (CO2pp > safeCo2Max) {
+    if (!C.co2overloadtime) C.co2overloadtime = world.time;
+    else if (world.time - C.co2overloadtime > 120) {
+      C.unconscious(60);
+      C.adjustOxyLoss(3);
+      if (world.time - C.co2overloadtime > 300) C.adjustOxyLoss(8);
+    }
+    if (prob(20)) C.emote("cough");
+  } else C.co2overloadtime = 0;
+  // Plasma
+  if (toxPp > safeToxMax) {
+    const ratio = (breath.get("plasma") / safeToxMax) * 10;
+    C.adjustToxLoss(Math.min(Math.max(ratio, 1), 10));
+    C.throwAlert("too_much_tox", "/obj/screen/alert/too_much_tox");
+  } else C.clearAlert("too_much_tox");
+  // Nitrous oxide
+  if (breath.get("n2o")) {
+    const SApp = pp("n2o");
+    if (SApp > SAParaMin) {
+      C.unconscious(60);
+      if (SApp > SASleepMin) C.sleeping(Math.max(C.amountSleeping() + 40, 200));
+    } else if (SApp > 0.01) {
+      if (prob(20)) C.emote(prob(50) ? "giggle" : "laugh");
+      addMoodEvent(C, "chemical_euphoria", "/datum/mood_event/chemical_euphoria");
+    }
+  } else clearMoodEvent(C, "chemical_euphoria");
+  // BZ
+  if (breath.get("bz")) {
+    const bzPp = pp("bz");
+    if (bzPp > 1) C.hallucination += 10;
+    else if (bzPp > 0.01) C.hallucination += 5;
+  }
+  // Tritium
+  if (breath.get("tritium")) C.radiation += pp("tritium") / 10;
+  // Nitryl
+  if (breath.get("no2")) C.adjustFireLoss(pp("no2") / 4);
+  // Miasma
+  if (breath.get("miasma")) {
+    const miasmaPp = pp("miasma");
+    if (prob(1 * miasmaPp)) {
+      const id = randomVirus(2, 3);
+      const def = diseaseDef(id);
+      if (def) def.name = "Unknown";
+      infect(C, id, true);
+    }
+    if (miasmaPp >= 0.25 && miasmaPp < 5) {
+      clearMoodEvent(C, "smell");
+      if (prob(5)) C.toChat("<span class='notice'>There is an unpleasant smell in the air.</span>");
+    } else if (miasmaPp >= 5 && miasmaPp < 15) {
+      if (prob(15)) {
+        C.toChat("<span class='warning'>You smell something horribly decayed inside this room.</span>");
+        addMoodEvent(C, "smell", "/datum/mood_event/disgust/bad_smell");
+      }
+    } else if (miasmaPp >= 15 && miasmaPp < 30) {
+      if (prob(5)) {
+        C.toChat("<span class='warning'>The stench of rotting carcasses is unbearable!</span>");
+        addMoodEvent(C, "smell", "/datum/mood_event/disgust/nauseating_stench");
+        C.vomit();
+      }
+    } else if (miasmaPp >= 30) {
+      if (prob(25)) {
+        C.toChat("<span class='warning'>The stench of rotting carcasses is unbearable!</span>");
+        addMoodEvent(C, "smell", "/datum/mood_event/disgust/nauseating_stench");
+        C.vomit();
+      }
+    } else clearMoodEvent(C, "smell");
+  } else clearMoodEvent(C, "smell");
+  return true;
+}
+
+world.events.on("handleBreathing", (m: Living, timesFired: number) => {
+  if (m instanceof Carbon && m.stat !== Stat.Dead) handleBreathing(m, timesFired);
+});
 
 function handleEnvironment(m: Living, seconds: number) {
   const t = m.getTurf();
@@ -160,11 +321,6 @@ function handleEnvironment(m: Living, seconds: number) {
   const pressure = env ? env.pressure() : 0;
   const envTemp = env ? env.temperature : inSpace ? 2.7 : 293.15;
   const list: { id: string; state: string; name: string; desc: string }[] = [];
-
-  if (m instanceof Carbon && m.stat !== Stat.Dead) {
-    const b = breathe(m);
-    if (b) list.push(...b);
-  }
 
   // ---- pressure ----
   const h = m instanceof Human ? m : null;

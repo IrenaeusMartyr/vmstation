@@ -38,7 +38,7 @@ export function thermalOverload(glasses: Clothing) {
   visualFlash(h);
   h.eyeBlind = Math.max(h.eyeBlind, 3);
   h.eyeBlurry = Math.max(h.eyeBlurry, 5);
-  getOrgan(h, "eyes")?.applyDamage(5);
+  getOrgan(h, "eye_sight")?.applyDamage(5);
 }
 export class ThermalGlasses extends Clothing {
   override type = "/obj/item/clothing/glasses/thermal";
@@ -61,15 +61,6 @@ export class RoboticEyes extends Eyes {
   }
 }
 
-export class CyberneticHeart extends Organ {
-  override type = "/obj/item/organ/heart/cybernetic";
-  override empAct(severity: number) {
-    super.empAct(severity);
-    this.stopped = true;
-  }
-}
-
 registerType("/obj/item/clothing/glasses/hud", HudGlasses);
 registerType("/obj/item/clothing/glasses/thermal", ThermalGlasses);
 registerType("/obj/item/organ/eyes/robotic", RoboticEyes);
-registerType("/obj/item/organ/heart/cybernetic", CyberneticHeart);

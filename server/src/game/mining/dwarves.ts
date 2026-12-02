@@ -76,8 +76,10 @@ export class AlcoholVessel extends Organ {
   cooldown = 35;
   private nextPulse = 0;
 
-  override onLife(owner: Human) {
-    super.onLife(owner);
+  override onLife() {
+    super.onLife();
+    const owner = this.owner as Human | null;
+    if (!owner) return;
     const t = owner.getTurf();
     if (!t) return;
     // BEARD SENSE

@@ -1,6 +1,8 @@
-// organs. Ported (simplified) from modules/surgery/organs. Every human gets a brain, heart, lungs, liver,
-// stomach, eyes, tongue, ears and an appendix as real items inside them. Take one out (organ manipulation
-// surgery) and you find out what it was for. Brains go in MMIs, MMIs go in cyborgs (silicon/assembly.ts)
+// Internal organs (modules/surgery/organs/organ_internal.dm, helpers.dm). Every carbon carries its organs: a heart,
+// lungs, a liver, a stomach, eyes, a tongue, ears, an appendix and a brain. Each is a real item that heals while its
+// owner lives and rots once it doesn't, and taking one out shows what it was for. The organs themselves are in
+// internal_organs/ (heart, lungs, liver, stomach, appendix) and here (the brain and the eyes, for now); the carbon's
+// Life() calls on_life() on each (handle_organs). Brains go in MMIs, and MMIs go in cyborgs (silicon/assembly.ts).
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Stat, NOBLUDGEON, type Mob } from "../../engine/mob";
@@ -8,57 +10,56 @@ import { Trait } from "../../engine/traits";
 import { Item } from "../../engine/item";
 import { checkZone } from "../mobs/bodyparts";
 import { registerType } from "../../engine/registry";
-import { typeExists } from "../../engine/typetree";
+import { typeExists, resolvedVars, define } from "../../engine/typetree";
 import { Human, Carbon } from "../mobs/human";
-import type { Species } from "../mobs/species";
 import { Observer, transferMind, ghostOf } from "../mobs/observer";
 import { BrainMob } from "../mobs/brain";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
 import { type Trauma, traumaGained, traumaLost } from "./traumas";
-import { Subsystem, Master } from "../../controllers/master";
-import { registerUI } from "../ui";
+import { ProcessingSubsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
 
-/** slot -> original type path. The body gets one of each */
-const DEFAULT_ORGANS: Record<string, string> = {
-  brain: "/obj/item/organ/brain",
-  heart: "/obj/item/organ/heart",
-  lungs: "/obj/item/organ/lungs",
-  liver: "/obj/item/organ/liver",
-  stomach: "/obj/item/organ/stomach",
-  eye_sight: "/obj/item/organ/eyes",
-  tongue: "/obj/item/organ/tongue",
-  ears: "/obj/item/organ/ears",
-  appendix: "/obj/item/organ/appendix",
-};
-/** Which surgery zone each slot lives in (eyes/mouth count as head for surgery) */
+/** organ_flags */
+export const ORGAN_SYNTHETIC = 1 << 0;
+export const ORGAN_FROZEN = 1 << 1;
+export const ORGAN_FAILING = 1 << 2;
+export const ORGAN_VITAL = 1 << 4;
+/** STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY */
+export const STANDARD_ORGAN_THRESHOLD = 100;
+export const STANDARD_ORGAN_HEALING = 0.001;
+/** Designed to fail organs left to decay for about fifteen minutes */
+export const STANDARD_ORGAN_DECAY = 0.00222;
+/** MAX_SATIETY */
+const MAX_SATIETY = 600;
+
+/** Which surgery zone each slot lives in (eyes and mouth count as the head for surgery) */
 export const ORGAN_ZONE: Record<string, "head" | "chest"> = {
   brain: "head", eye_sight: "head", tongue: "head", ears: "head",
   heart: "chest", lungs: "chest", liver: "chest", stomach: "chest", appendix: "chest",
   dwarf_organ: "chest",
 };
 
-const ORGAN_SYNTHETIC = 1 << 0;
-const ORGAN_FROZEN = 1 << 1;
-const ORGAN_FAILING = 1 << 2;
-
-/** Every organ ever made, so the ones lying around (or in a corpse) can decay */
-const allOrgans = new Set<Organ>();
+/** Organs process (decay) on SSobj, which fires every two seconds in the original */
+export const SSorgans = Master.add(new ProcessingSubsystem("Organs", 20, 41));
 
 export class Organ extends Item {
-  /** Hearts only: stopped beating (heart attack, heart-stopper nanites). Defibs restart it */
-  stopped = false;
   override type = "/obj/item/organ";
+  /** The carbon this organ is in */
+  owner: Carbon | null = null;
   slot = "";
   zone = "chest";
-  // organ_internal.dm damage model. Healing and decay are fractions of maxHealth per tick
   organFlags = 0;
-  maxHealth = 100;
+  maxHealth = STANDARD_ORGAN_THRESHOLD;
+  /** Total damage this organ has sustained */
   damage = 0;
+  /** Healing and decay are fractions of maxHealth per tick, not fixed amounts */
   healingFactor = 0;
   decayFactor = 0;
-  highThreshold = 45;
-  lowThreshold = 10;
+  /** When severe organ damage occurs */
+  highThreshold = STANDARD_ORGAN_THRESHOLD * 0.45;
+  /** When minor organ damage occurs */
+  lowThreshold = STANDARD_ORGAN_THRESHOLD * 0.1;
+  /** The messages the owner gets as it passes and clears its thresholds */
   prevDamage = 0;
   lowThresholdPassed = "";
   highThresholdPassed = "";
@@ -66,31 +67,95 @@ export class Organ extends Item {
   nowFixed = "";
   highThresholdCleared = "";
   lowThresholdCleared = "";
-  /** coronary bypass / lobectomy has been done on it already */
+  /** Coronary bypass or lobectomy has already been done on it */
   operated = false;
 
   override initialize() {
     super.initialize();
     // The typetree gives every organ its zone; anything without one falls back to where its slot lives
     if (!this.zone || (this.zone === "chest" && ORGAN_ZONE[this.slot] === "head")) this.zone = ORGAN_ZONE[this.slot] ?? "chest";
-    allOrgans.add(this);
+    SSorgans.processing.add(this);
+    if (this.loc instanceof Carbon && !this.owner) this.insert(this.loc, true);
   }
+
   get failing() {
     return !!(this.organFlags & ORGAN_FAILING);
   }
-  /** applyOrganDamage: hurt (or heal, with a negative amount) up to a ceiling */
-  applyDamage(d: number, maximum = this.maxHealth) {
-    if (maximum < d + this.damage) d = Math.max(0, maximum - this.damage);
-    this.damage = Math.max(0, this.damage + d);
+
+  /**
+   * Insert(): goes into a carbon, replacing (and dropping, unless told not to) whatever was in its slot. Special is
+   * for instant replacements like autosurgeons
+   */
+  insert(M: Carbon, special = false, dropIfReplaced = true) {
+    if (!(M instanceof Carbon) || this.owner === M) return;
+    const replaced = getOrgan(M, this.slot);
+    if (replaced && replaced !== this) {
+      replaced.remove(M, true);
+      if (dropIfReplaced) replaced.forceMove(M.getTurf());
+      else replaced.qdel();
+    }
+    this.owner = M;
+    if (this.loc !== M) this.forceMove(M);
+    this.onInsert(M);
+    world.events.emit("organInserted", M, this, special);
   }
-  /** setOrganDamage: also sets or clears the failing flag, so it can fix a dead organ */
-  setDamage(d: number) {
-    this.damage = Math.max(0, Math.min(this.maxHealth, d));
-    if (d >= this.maxHealth) this.organFlags |= ORGAN_FAILING;
-    else this.organFlags &= ~ORGAN_FAILING;
+
+  /** What an organ does as it goes in (its Insert() override past the parent call) */
+  onInsert(_M: Carbon) {}
+  /** What an organ does as it comes out (its Remove() override before the parent call) */
+  onRemove(_M: Carbon, _noIdTransfer = false) {}
+
+  /** Remove(): out of the carbon. A vital organ (the brain) kills, unless it's special or they're in godmode */
+  remove(M: Carbon, special = false, noIdTransfer = false) {
+    if (M) this.onRemove(M, noIdTransfer);
+    this.owner = null;
+    if (M) {
+      if (this.loc === M) this.forceMove(M.getTurf());
+      if (this.organFlags & ORGAN_VITAL && !special && !M.hasTrait(Trait.Godmode)) M.death();
+    }
+    world.events.emit("organRemoved", M, this, special);
   }
-  /** check_damage_thresholds: tell the owner when the organ gets better or worse */
-  checkThresholds(m: Mob) {
+
+  /** on_find(): something to do when surgery finds it */
+  onFind(_finder: Living) {}
+
+  /** process(): out of a living body, organs rot, unless they're synthetic, frozen or in an MMI */
+  process() {
+    if (this.organFlags & (ORGAN_SYNTHETIC | ORGAN_FROZEN) || this.loc?.isType("/obj/item/mmi")) return;
+    if (this.loc?.isType("/obj/machinery/smartfridge/organ")) return;
+    if (this.damage >= this.maxHealth) {
+      this.organFlags |= ORGAN_FAILING;
+      this.damage = this.maxHealth;
+      return;
+    }
+    if (!this.owner) this.damage = Math.min(this.maxHealth, this.damage + this.maxHealth * this.decayFactor);
+    else if (this.owner.stat === Stat.Dead && !(this.owner as Carbon & { stasisFrom?: unknown }).stasisFrom) {
+      this.damage = Math.min(this.maxHealth, this.damage + this.maxHealth * this.decayFactor);
+    }
+  }
+
+  /** on_life(): heal, unless it's failing; a well-fed owner heals it up to four times as fast */
+  onLife() {
+    const C = this.owner;
+    if (!C) return;
+    if (this.damage >= this.maxHealth) {
+      this.organFlags |= ORGAN_FAILING;
+      this.damage = this.maxHealth;
+      this.checkDamageThresholds(C);
+      this.prevDamage = this.damage;
+      return;
+    }
+    if (!(this.organFlags & ORGAN_FAILING) && C.stat !== Stat.Dead) {
+      this.damage = Math.max(0, this.damage - this.maxHealth * this.healingFactor);
+      const satiety = (C as Carbon & { satiety?: number }).satiety ?? 0;
+      if (satiety > 0) this.damage = Math.max(0, this.damage - this.maxHealth * this.healingFactor * (satiety / MAX_SATIETY) * 4);
+      this.checkDamageThresholds(C);
+      this.prevDamage = this.damage;
+    }
+  }
+
+  /** check_damage_thresholds(): tell the owner when the organ passes or clears a threshold */
+  checkDamageThresholds(M: Mob) {
     const { damage, prevDamage: prev } = this;
     if (damage === prev) return;
     let msg = "";
@@ -101,33 +166,58 @@ export class Organ extends Item {
     } else if (prev > this.lowThreshold && damage <= this.lowThreshold) msg = this.lowThresholdCleared;
     else if (prev > this.highThreshold && damage <= this.highThreshold) msg = this.highThresholdCleared;
     else if (prev === this.maxHealth) msg = this.nowFixed;
-    if (msg) m.toChat(msg);
+    if (msg) M.toChat(msg);
   }
-  /** on_life(): failing at full damage, otherwise slowly healing */
-  onLife(owner: Human) {
-    if (this.damage >= this.maxHealth) {
-      this.organFlags |= ORGAN_FAILING;
-      this.damage = this.maxHealth;
-    } else this.damage = Math.max(0, this.damage - this.maxHealth * this.healingFactor);
-    this.checkThresholds(owner);
-    this.prevDamage = this.damage;
+
+  /** applyOrganDamage(): hurt (or heal, with a negative amount) up to a ceiling */
+  applyDamage(d: number, maximum = this.maxHealth) {
+    if (maximum < d + this.damage) d = Math.max(0, maximum - this.damage);
+    this.damage = Math.max(0, this.damage + d);
   }
-  /** process(): organs out of a living body rot, unless they're synthetic, frozen or in an MMI */
-  decay() {
-    if (this.organFlags & (ORGAN_SYNTHETIC | ORGAN_FROZEN) || this.loc?.isType("/obj/item/mmi")) return;
-    if (this.loc?.isType?.("/obj/machinery/smartfridge/organ")) return;
-    if (this.damage >= this.maxHealth) {
-      this.organFlags |= ORGAN_FAILING;
-      this.damage = this.maxHealth;
-      return;
-    }
-    this.damage = Math.min(this.maxHealth, this.damage + this.maxHealth * this.decayFactor);
+  /** setOrganDamage(): also sets or clears the failing flag, so it can fix a dead organ */
+  setDamage(d: number) {
+    this.damage = Math.max(0, Math.min(this.maxHealth, d));
+    if (d >= this.maxHealth) this.organFlags |= ORGAN_FAILING;
+    else this.organFlags &= ~ORGAN_FAILING;
   }
+
   override examine(user: Mob): string[] {
     const out = super.examine(user);
-    if (this.failing) out.push(this.organFlags & ORGAN_SYNTHETIC ? `<span class='warning'>${escapeHtml(this.name)} seems to be broken!</span>` : `<span class='warning'>${escapeHtml(this.name)} has decayed for too long, and has turned a sickly color! It doesn't look like it will work anymore!</span>`);
+    if (this.organFlags & ORGAN_SYNTHETIC && this.failing) out.push(`<span class='warning'>${escapeHtml(this.name)} seems to be broken!</span>`);
+    else if (this.failing) out.push(`<span class='warning'>${escapeHtml(this.name)} has decayed for too long, and has turned a sickly color! It doesn't look like it will work anymore!</span>`);
     else if (this.damage > this.highThreshold) out.push(`<span class='warning'>${escapeHtml(this.name)} is starting to look discolored.</span>`);
     return out;
+  }
+
+  /** prepare_eat(): the snack version of this organ, for eating it */
+  prepareEat(_eater?: Human): Item | null {
+    const S = world.spawn<Item & { reagents?: { add(p: string, n: number): number } }>("/obj/item/reagent_containers/food/snacks/organ", null);
+    S.name = this.name;
+    S.desc = this.desc;
+    S.icon = this.icon;
+    S.iconState = this.iconState;
+    S.wClass = this.wClass;
+    return S;
+  }
+
+  /** attack(): an organic organ bitten into by whoever holds it becomes food */
+  override attack(M: Mob, user: Mob) {
+    if (M === user && user instanceof Human && !(this.organFlags & ORGAN_SYNTHETIC)) {
+      const S = this.prepareEat(user);
+      if (S) {
+        this.qdel();
+        if (user.putInActiveHand(S)) S.attack(user, user);
+      }
+      return true;
+    }
+    return super.attack(M, user);
+  }
+
+  override destroy() {
+    SSorgans.processing.delete(this);
+    // Special, so a body being transformed doesn't die of it
+    if (this.owner) this.remove(this.owner, true);
+    super.destroy();
   }
 }
 
@@ -165,9 +255,27 @@ export class Eyes extends Organ {
     this.lightingAlpha = LIGHTING_ALPHAS[(i + 1) % LIGHTING_ALPHAS.length];
     if (this.loc === owner) owner.lightingAlpha = this.lightingAlpha;
   }
-  override onLife(owner: Human) {
-    super.onLife(owner);
+  override onLife() {
+    super.onLife();
+    const owner = this.owner;
+    if (!(owner instanceof Human)) return;
     if (owner.lightingAlpha !== this.alphaFor(owner) || owner.seeInDark !== this.seeInDark) this.applyTo(owner);
+    // Past 20 damage sight is impaired, and a failed pair is blind
+    if (this.failing && this.damage < this.maxHealth) this.organFlags &= ~ORGAN_FAILING;
+    if (this.failing) owner.eyeBlind = Math.max(owner.eyeBlind, 2);
+    else if (this.damage > 20) owner.eyeBlurry = Math.max(owner.eyeBlurry, this.damage > 30 ? 2 : 1);
+  }
+  override insert(M: Carbon, special = false, dropIfReplaced = true) {
+    super.insert(M, special, dropIfReplaced);
+    if (M instanceof Human) this.applyTo(M);
+  }
+  override remove(M: Carbon, special = false) {
+    if (M instanceof Human) {
+      M.seeInDark = 2;
+      M.lightingAlpha = 255;
+      M.removeAction(this.actionId);
+    }
+    super.remove(M, special);
   }
 }
 
@@ -178,55 +286,17 @@ world.events.on("organRemoved", (h: Human, o: Organ) => {
   h.removeAction(o.actionId);
 });
 
-/** Livers filter small amounts of toxins and get hurt by bigger ones (liver.dm) */
-export class Liver extends Organ {
-  override type = "/obj/item/organ/liver";
-  alcoholTolerance = 0.005;
-  toxTolerance = 3;
-  toxLethality = 0.01;
-  filterToxins = true;
-  override onLife(owner: Human) {
-    super.onLife(owner);
-    const reagents = owner.reagents;
-    if (!reagents || owner.hasTrait("no_metabolism" as Trait)) return;
-    if (!this.failing) {
-      let pain = false;
-      if (this.filterToxins && !owner.hasTrait("toxinlover" as Trait)) {
-        for (const r of [...reagents.list]) {
-          if (!r.path.startsWith("/datum/reagent/toxin")) continue;
-          if (r.volume <= this.toxTolerance) reagents.remove(r.path, 1);
-          else {
-            this.damage += r.volume * this.toxLethality;
-            pain = true;
-          }
-        }
-      }
-      if (pain && this.damage > 10 && Math.random() * 100 < this.damage / 3) owner.toChat("<span class='warning'>You feel a dull pain in your abdomen.</span>");
-    } else if (!owner.hasTrait("stable_liver" as Trait)) {
-      // liver_failure()
-      owner.adjustToxLoss(4);
-      if (Math.random() < 0.3) owner.toChat("<span class='warning'>You feel a stabbing pain in your abdomen!</span>");
-    }
-    if (this.damage > this.maxHealth) this.damage = this.maxHealth;
+/** ears.dm: failed ears leave their owner deaf */
+export class Ears extends Organ {
+  override type = "/obj/item/organ/ears";
+  override onLife() {
+    super.onLife();
+    const owner = this.owner;
+    if (!owner) return;
+    if (this.failing && this.damage < this.maxHealth) this.organFlags &= ~ORGAN_FAILING;
+    if (this.failing) owner.earDeaf = Math.max(owner.earDeaf, 2);
   }
 }
-
-/** organ helpers on the carbon (damage_procs.dm adjustOrganLoss/setOrganLoss/getOrganLoss) */
-export function adjustOrganLoss(h: Human, slot: string, amount: number, maximum = 500) {
-  getOrgan(h, slot)?.applyDamage(amount, maximum);
-}
-export function setOrganLoss(h: Human, slot: string, amount: number) {
-  getOrgan(h, slot)?.setDamage(amount);
-}
-export function getOrganLoss(h: Human, slot: string) {
-  return getOrgan(h, slot)?.damage ?? 0;
-}
-world.events.on("adjustOrganLoss", (m: Mob, slot: string, amount: number, maximum?: number) => {
-  if (m instanceof Human) adjustOrganLoss(m, slot, amount, maximum);
-});
-world.events.on("setOrganLoss", (m: Mob, slot: string, amount: number) => {
-  if (m instanceof Human) setOrganLoss(m, slot, amount);
-});
 
 /** carbon/is_eyes_covered(): the head, mask or glasses covering the eyes, if any */
 export function eyesCovered(C: Human): Item | null {
@@ -260,7 +330,7 @@ export class Brain extends Organ {
   traumas: Trauma[] = [];
 
   /** Insert(): the person in the brain takes over the body; its traumas come back */
-  onInsert(C: Human) {
+  override onInsert(C: Human) {
     this.name = "brain";
     C.brainLoss = this.damage;
     const B = this.brainmob;
@@ -278,10 +348,10 @@ export class Brain extends Organ {
   }
 
   /** Remove(): the traumas go quiet and the person comes out with the brain */
-  onRemove(C: Human) {
+  override onRemove(C: Human, noIdTransfer = false) {
     this.damage = C.brainLoss;
     for (const t of this.traumas) traumaLost(t, true);
-    if (!this.destroyed) this.transferIdentity(C);
+    if (!this.destroyed && !noIdTransfer) this.transferIdentity(C);
     C.updateIcon();
   }
 
@@ -368,9 +438,17 @@ export class Brain extends Organ {
       C.toChat(`<span class='notice'>${escapeHtml(user.name)} inserts ${escapeHtml(this.name)} into your head.</span>`);
       user.toChat(`<span class='notice'>You insert ${escapeHtml(this.name)} into ${escapeHtml(C.name)}'s head.</span>`);
     } else user.toChat(`<span class='notice'>You insert ${escapeHtml(this.name)} into your head.</span>`);
-    insertOrgan(C, this, null);
+    this.insert(C);
     return true;
   }
+
+  /** prepare_eat(): braaaaaains... otherwise, too important to eat */
+  override prepareEat(eater?: Human): Item | null {
+    return eater?.species.id === "zombie" ? super.prepareEat(eater) : null;
+  }
+
+  /** Brains don't rot on their own: the brain mob's death and brain damage stand in for it */
+  override process() {}
 
   override destroy() {
     this.brainmob?.qdel();
@@ -379,8 +457,10 @@ export class Brain extends Organ {
     super.destroy();
   }
 
-  /** on_life(): at full damage the last spark goes out */
-  override onLife(owner: Human) {
+  /** on_life(): at full damage the last spark goes out. Brain damage lives on the mob (adjustBrainLoss) */
+  override onLife() {
+    const owner = this.owner;
+    if (!owner) return;
     if (owner.brainLoss >= BRAIN_DAMAGE_DEATH) {
       owner.toChat("<span class='userdanger'>The last spark of life in your brain fizzles out...</span>");
       owner.death();
@@ -394,152 +474,160 @@ export class AlienBrain extends Brain {
   override type = "/obj/item/organ/brain/alien";
 }
 
-// carbon/could_speak_in_language asks which tongue a body has
-Carbon.tongueOf = (c) => (c instanceof Human ? getOrgan(c, "tongue")?.type ?? null : undefined);
 
-export function organs(h: Human): Organ[] {
-  return h.contents.filter((c): c is Organ => c instanceof Organ);
+// carbon/could_speak_in_language asks which tongue a body has
+Carbon.tongueOf = (c) => getOrgan(c, "tongue")?.type ?? null;
+
+/** internal_organs: every organ in a carbon */
+export function organs(h: Carbon): Organ[] {
+  return h.contents.filter((c): c is Organ => c instanceof Organ && c.owner === h);
 }
-export function getOrgan(h: Human, slot: string): Organ | null {
+/** getorganslot() */
+export function getOrgan(h: Carbon, slot: string): Organ | null {
   return organs(h).find((o) => o.slot === slot) ?? null;
 }
+/** getorgan(): the first organ of a type */
+export function getOrganByType(h: Carbon, path: string): Organ | null {
+  return organs(h).find((o) => o.isType(path)) ?? null;
+}
+/** getorganszone(): the organs in a zone, with the eyes and mouth for the head and the groin for the chest */
+export function getOrgansZone(h: Carbon, zone: string, subzones = false): Organ[] {
+  const out: Organ[] = [];
+  if (subzones) {
+    if (zone === "head") out.push(...getOrgansZone(h, "eyes"), ...getOrgansZone(h, "mouth"));
+    if (zone === "chest") out.push(...getOrgansZone(h, "groin"));
+  }
+  for (const O of organs(h)) if (O.zone === zone) out.push(O);
+  return out;
+}
 
-/** Remove(): pull an organ out. A vital organ (the brain) kills; the brain takes the person with it */
-export function removeOrgan(h: Human, o: Organ, user: Mob | null, special = false) {
-  o.forceMove(h.getTurf());
-  if (o instanceof Brain && !special && h.stat !== Stat.Dead && !h.hasTrait(Trait.Godmode)) h.death();
-  (o as Organ & { onRemove?(h: Human): void }).onRemove?.(h);
-  world.events.emit("organRemoved", h, o);
+/** Take an organ out (Remove()), leaving it on the floor */
+export function removeOrgan(h: Carbon, o: Organ, user: Mob | null, special = false) {
+  o.remove(h, special);
+  if (o.loc === h) o.forceMove(h.getTurf());
   log(LogCategory.Attack, `${user?.ckey ?? "?"} removed ${o.name} from ${h.ckey ?? "npc"}/${h.realName}`);
 }
 
-export function insertOrgan(h: Human, o: Organ, user: Mob | null) {
-  if (getOrgan(h, o.slot)) return false;
+/** Put an organ in (Insert()), replacing whatever was in its slot */
+export function insertOrgan(h: Carbon, o: Organ, user: Mob | null, special = false) {
   if (user) user.unequip(o, true);
-  o.forceMove(h);
-  if (o instanceof Eyes) o.applyTo(h);
-  (o as Organ & { onInsert?(h: Human): void }).onInsert?.(h);
+  o.insert(h, special);
   log(LogCategory.Attack, `${user?.ckey ?? "?"} inserted ${o.name} into ${h.ckey ?? "npc"}/${h.realName}`);
-  return true;
+  return o.owner === h;
 }
 
-/** species/regenerate_organs(): the species' own eyes and its mutant organs, the old species' ones gone */
-function regenerateOrgans(h: Human, old: Species | null) {
-  const sp = h.species;
-  for (const path of old?.mutantOrgans ?? []) {
-    if (sp.mutantOrgans?.includes(path)) continue;
-    for (const o of organs(h)) if (o.type === path) o.qdel();
-  }
-  const wantEyes = sp.mutantEyes ?? DEFAULT_ORGANS.eye_sight;
-  const eyes = getOrgan(h, "eye_sight");
-  if (eyes && eyes.type !== wantEyes && (old?.mutantEyes || sp.mutantEyes)) {
-    world.events.emit("organRemoved", h, eyes);
-    eyes.qdel();
-    if (typeExists(wantEyes)) {
-      const e = world.spawn<Organ>(wantEyes, h);
-      if (e instanceof Eyes) e.applyTo(h);
-    }
-  }
-  // mutantstomach and mutantears: the ethereal battery or cat ears in place of the usual ones, and back again
-  for (const [slot, want, had] of [["stomach", sp.mutantStomach, old?.mutantStomach], ["ears", sp.mutantEars, old?.mutantEars]] as const) {
-    const path = want ?? DEFAULT_ORGANS[slot];
-    const cur = getOrgan(h, slot);
-    if (!cur || cur.type === path || !(want || had)) continue;
-    world.events.emit("organRemoved", h, cur);
-    cur.qdel();
-    if (typeExists(path)) world.spawn(path, h);
-  }
-  for (const path of sp.mutantOrgans ?? []) {
-    if (!typeExists(path) || organs(h).some((o) => o.type === path)) continue;
-    world.spawn(path, h);
-  }
+/** organ helpers on the carbon (damage_procs.dm adjustOrganLoss, setOrganLoss, getOrganLoss) */
+export function adjustOrganLoss(h: Carbon, slot: string, amount: number, maximum = 500) {
+  getOrgan(h, slot)?.applyDamage(amount, maximum);
 }
-
-// Every new human gets their insides
-world.events.on("humanCreated", (h: Human) => {
-  for (const path of Object.values(DEFAULT_ORGANS)) if (typeExists(path)) world.spawn(path, h);
-  if (h.species.mutantEyes || h.species.mutantOrgans || h.species.mutantStomach || h.species.mutantEars) regenerateOrgans(h, null);
+export function setOrganLoss(h: Carbon, slot: string, amount: number) {
+  getOrgan(h, slot)?.setDamage(amount);
+}
+export function getOrganLoss(h: Carbon, slot: string) {
+  return getOrgan(h, slot)?.damage ?? 0;
+}
+world.events.on("adjustOrganLoss", (m: Mob, slot: string, amount: number, maximum?: number) => {
+  if (m instanceof Carbon) adjustOrganLoss(m, slot, amount, maximum);
 });
-world.events.on("speciesChanged", (h: Human, old: Species) => regenerateOrgans(h, old));
+world.events.on("setOrganLoss", (m: Mob, slot: string, amount: number) => {
+  if (m instanceof Carbon) setOrganLoss(m, slot, amount);
+});
 
-// Brain damage lives on the mob (adjustBrainLoss), so the brain item stays out of the organ damage model
-const damageable = (o: Organ) => !(o instanceof Brain);
+/** handle_organs(): every organ's on_life(), before the rest of the carbon's Life() */
+export function handleOrgans(C: Carbon) {
+  for (const O of organs(C)) O.onLife();
+}
+Carbon.handleOrgansHook = handleOrgans;
 
-/** What a damaged or failed organ does to its owner, per tick */
-function organEffects(m: Human, o: Organ) {
-  switch (o.slot) {
-    case "heart":
-      // heart.dm: a failed heart stops, and that's a heart attack
-      if (o.failing && !o.stopped) {
-        if (m.stat === Stat.Conscious) m.visibleMessage(`<span class='danger'>${escapeHtml(m.name)} clutches at their chest as if their heart is stopping!</span>`, "<span class='userdanger'>You feel a terrible pain in your chest, as if your heart has stopped!</span>");
-        o.stopped = true;
-      }
-      break;
-    case "stomach": {
-      // stomach.dm: a hurt stomach can't hold down a full meal
-      if (o.damage < o.lowThreshold) break;
-      const food = m.reagents?.get("/datum/reagent/consumable/nutriment");
-      if (food && Math.random() * 100 < (o.damage / 40) * food.volume * food.volume) {
-        m.vomit(o.damage);
-        m.toChat("<span class='warning'>Your stomach reels in pain as you're incapable of holding down all that food!</span>");
-      }
-      break;
-    }
-    case "appendix":
-      if (o.failing) m.adjustToxLoss(4);
-      break;
-    case "eye_sight":
-      // eyes.dm: past 20 damage your sight is impaired, a failed pair is blind
-      if (o.failing && o.damage < o.maxHealth) o.organFlags &= ~ORGAN_FAILING;
-      if (o.failing) m.eyeBlind = Math.max(m.eyeBlind, 2);
-      else if (o.damage > 20) m.eyeBlurry = Math.max(m.eyeBlurry, o.damage > 30 ? 2 : 1);
-      break;
-    case "ears":
-      if (o.failing && o.damage < o.maxHealth) o.organFlags &= ~ORGAN_FAILING;
-      if (o.failing) m.earDeaf = Math.max(m.earDeaf, 2);
-      break;
-  }
+// ---- species/regenerate_organs() ----
+const NOBLOOD = () => define<number>("NOBLOOD") ?? 6;
+const NOSTOMACH = () => define<number>("NOSTOMACH") ?? 18;
+const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
+
+/** The species' organ types: the typetree's mutant organs, with the port's own species table filling in */
+function speciesOrganVars(h: Human) {
+  const path = h.speciesPath();
+  const v = path && typeExists(path) ? resolvedVars(path) : {};
+  const sp = h.species;
+  const traits = (v.speciesTraits as unknown[] | undefined) ?? [];
+  const inherent = (v.inherentTraits as unknown[] | undefined) ?? [];
+  const mutantOrgans = ((v.mutantOrgans as unknown[] | undefined) ?? []).map(pathOf).filter((x): x is string => !!x);
+  for (const p of sp.mutantOrgans ?? []) if (!mutantOrgans.includes(p)) mutantOrgans.push(p);
+  return {
+    noblood: traits.includes(NOBLOOD()),
+    nostomach: traits.includes(NOSTOMACH()),
+    nobreath: inherent.includes("no_breath"),
+    nohunger: inherent.includes("no_hunger"),
+    nometabolism: inherent.includes("no_metabolism"),
+    brain: pathOf(v.mutantBrain) ?? "/obj/item/organ/brain",
+    heart: pathOf(v.mutantHeart) ?? "/obj/item/organ/heart",
+    lungs: pathOf(v.mutantlungs) ?? "/obj/item/organ/lungs",
+    liver: pathOf(v.mutantliver) ?? "/obj/item/organ/liver",
+    stomach: sp.mutantStomach ?? pathOf(v.mutantstomach) ?? "/obj/item/organ/stomach",
+    eyes: sp.mutantEyes ?? pathOf(v.mutanteyes) ?? "/obj/item/organ/eyes",
+    ears: sp.mutantEars ?? pathOf(v.mutantears) ?? "/obj/item/organ/ears",
+    tongue: pathOf(v.mutanttongue) ?? "/obj/item/organ/tongue",
+    tail: pathOf(v.mutanttail),
+    mutantOrgans,
+  };
 }
 
-// No heart, no lungs, no liver: bad times. Damaged ones heal slowly, dead ones rot
-class OrganSubsystem extends Subsystem {
-  name = "Organs";
-  override wait = 20;
-  fire() {
-    for (const m of world.mobs) {
-      if (!(m instanceof Human) || m.stat === Stat.Dead || m.destroyed) continue;
-      const list = organs(m);
-      const have = new Set(list.map((o) => o.slot));
-      if (!have.has("brain")) {
-        m.death();
-        continue;
-      }
-      for (const o of list) {
-        if (!damageable(o)) continue;
-        o.onLife(m);
-        organEffects(m, o);
-      }
-      // No heart, or a heart that stopped: no blood going anywhere
-      const heart = getOrgan(m, "heart");
-      if (!heart || heart.stopped) m.adjustOxyLoss(8);
-      const lungs = getOrgan(m, "lungs");
-      if ((!lungs || lungs.failing) && !m.hasTrait(Trait.NoBreath)) m.adjustOxyLoss(4);
-      if (!have.has("liver")) m.adjustToxLoss(1);
+/**
+ * regenerate_organs(): give a carbon the organs its species should have, removing the ones it shouldn't. With
+ * replaceCurrent, even organs it already has are replaced with fresh ones of the species' kind
+ */
+export function regenerateOrgans(C: Human, oldMutantOrgans: string[] = [], replaceCurrent = true) {
+  const want = speciesOrganVars(C);
+  const slot = (s: string, should: boolean, path: string | null) => {
+    let O = getOrgan(C, s);
+    if (O && (!should || replaceCurrent)) {
+      if (s === "brain" && (O as Organ & { decoyOverride?: boolean }).decoyOverride) return;
+      O.remove(C, true, s === "brain");
+      O.qdel();
+      O = null;
     }
-    // Out of a living body: decay
-    for (const o of allOrgans) {
-      if (o.destroyed) {
-        allOrgans.delete(o);
-        continue;
-      }
-      if (!damageable(o)) continue;
-      const owner = o.loc;
-      if (owner instanceof Human && owner.stat !== Stat.Dead) continue;
-      o.decay();
+    if (should && !O && path && typeExists(path)) world.spawn<Organ>(path, null).insert(C, s === "brain");
+  };
+  slot("heart", !want.noblood, want.heart);
+  slot("lungs", !want.nobreath, want.lungs);
+  slot("liver", !want.nometabolism, want.liver);
+  slot("stomach", !want.nostomach, want.stomach);
+  slot("appendix", !want.nohunger, "/obj/item/organ/appendix");
+  slot("tail", !!want.tail, want.tail);
+  if (C.getBodypart("head")) {
+    slot("brain", true, want.brain);
+    slot("eye_sight", true, want.eyes);
+    slot("ears", true, want.ears);
+    slot("tongue", true, want.tongue);
+  }
+  for (const path of oldMutantOrgans) {
+    const I = getOrganByType(C, path);
+    if (I) {
+      I.remove(C);
+      I.qdel();
     }
   }
+  for (const path of want.mutantOrgans) if (typeExists(path)) world.spawn<Organ>(path, null).insert(C);
 }
-export const SSorgans = Master.add(new OrganSubsystem());
+
+/** monkey/create_internal_organs() */
+export const MONKEY_ORGANS = [
+  "/obj/item/organ/appendix", "/obj/item/organ/lungs", "/obj/item/organ/heart", "/obj/item/organ/brain", "/obj/item/organ/tongue",
+  "/obj/item/organ/eyes", "/obj/item/organ/ears", "/obj/item/organ/liver", "/obj/item/organ/stomach",
+];
+export function createInternalOrgans(C: Carbon, paths: string[]) {
+  for (const path of paths) if (typeExists(path)) world.spawn<Organ>(path, null).insert(C, true);
+}
+
+world.events.on("monkeyCreated", (m: Carbon) => createInternalOrgans(m, MONKEY_ORGANS));
+
+// Every new human gets the organs of their species; a new species brings its own
+world.events.on("humanCreated", (h: Human) => regenerateOrgans(h, [], false));
+world.events.on("speciesChanged", (h: Human, old: { mutantOrgans?: string[] } | null, oldPath?: string) => {
+  const oldOrgans = [...(old?.mutantOrgans ?? [])];
+  if (oldPath && typeExists(oldPath)) for (const p of ((resolvedVars(oldPath).mutantOrgans as unknown[] | undefined) ?? []).map(pathOf)) if (p && !oldOrgans.includes(p)) oldOrgans.push(p);
+  regenerateOrgans(h, oldOrgans, true);
+});
 
 // Defibs can't restart a heart that isn't there
 world.events.on("defibCheck", (h: Human, result: { reason: string | null }) => {
@@ -549,24 +637,19 @@ world.events.on("defibCheck", (h: Human, result: { reason: string | null }) => {
   else if (!getOrgan(h, "brain")) result.reason = "Resuscitation failed - No brain activity detected.";
 });
 
-// Organ manipulation surgery picks: remove one or put the held one in
 registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
 registerType("/obj/item/organ/brain/alien", AlienBrain);
-registerType("/obj/item/organ/liver", Liver);
 registerType("/obj/item/organ/eyes", Eyes);
+registerType("/obj/item/organ/ears", Ears);
 
 world.events.on("healAllOrgans", (m: Mob) => {
-  if (!(m instanceof Human)) return;
-  for (const o of organs(m)) {
-    o.setDamage(0);
-    o.stopped = false;
-  }
+  if (!(m instanceof Carbon)) return;
+  for (const o of organs(m)) o.setDamage(0);
 });
-world.events.on("liverAlcohol", (m: Mob, power: number) => {
-  const liver = m instanceof Human ? getOrgan(m, "liver") : null;
-  if (liver instanceof Liver) liver.applyDamage(Math.max(power * liver.alcoholTolerance, 0) / 150);
-});
+
+// Brain damage lives on the mob (adjustBrainLoss), so the health analyzer leaves the brain item out
+const damageable = (o: Organ) => !(o instanceof Brain);
 
 // health analyzer: the organ damage report (scanners.dm)
 world.events.on("healthScan", (m: Mob, lines: string[]) => {
@@ -611,48 +694,38 @@ world.events.on("eyesFlashed", (m: Mob, damage: number) => {
   }
 });
 
-// heart/on_life(): the heartbeat in your ears. Slow once you're in crit, fast while you're shaking, quiet otherwise
-const BEAT_NONE = 0;
-const BEAT_FAST = 1;
-const BEAT_SLOW = 2;
-const HEALTH_THRESHOLD_FULLCRIT = -30;
-const beats = new WeakMap<Human, number>();
-world.events.on("lifeEnvironment", (m: Mob) => {
-  if (!(m instanceof Human) || !m.client || m.stat === Stat.Dead) return;
-  const heart = getOrgan(m, "heart");
-  if (!heart || heart.stopped) return;
-  let beat = beats.get(m) ?? BEAT_NONE;
-  const play = (file: string) => m.client?.sendSound({ file, volume: 40, loop: true, channel: "heartbeat" });
-  const stop = () => m.client?.sendSound({ file: "", volume: 0, channel: "heartbeat", stop: true });
-  if (m.health <= m.critThreshold && beat !== BEAT_SLOW) {
-    beat = BEAT_SLOW;
-    play("sound/health/slowbeat");
-    m.toChat("<span class='notice'>You feel your heart slow down...</span>");
+
+// carbon_defense.dm flash_act: bright light without enough eye protection hurts the eyes
+world.events.on("eyesFlashed", (m: Mob, damage: number) => {
+  if (!(m instanceof Carbon) || damage <= 0) return;
+  const eyes = getOrgan(m, "eye_sight");
+  if (!eyes) return;
+  if (damage === 1) {
+    m.toChat("<span class='warning'>Your eyes sting a little.</span>");
+    if (Math.random() < 0.4) eyes.applyDamage(1);
+  } else if (damage === 2) {
+    m.toChat("<span class='warning'>Your eyes burn.</span>");
+    eyes.applyDamage(2 + Math.floor(Math.random() * 3));
+  } else {
+    m.toChat("<span class='warning'>Your eyes itch and burn severely!</span>");
+    eyes.applyDamage(12 + Math.floor(Math.random() * 5));
   }
-  if (beat === BEAT_SLOW && m.health > m.critThreshold) {
-    stop();
-    beat = BEAT_NONE;
+  if (eyes.damage > 10) {
+    m.eyeBlind = Math.max(m.eyeBlind, damage);
+    m.eyeBlurry = Math.max(m.eyeBlurry, damage * (3 + Math.floor(Math.random() * 4)));
+    if (eyes.damage > 20) {
+      if (Math.random() * 100 < eyes.damage - 25) {
+        m.toChat("<span class='warning'>You can't see anything!</span>");
+        eyes.applyDamage(eyes.maxHealth);
+      }
+    } else m.toChat("<span class='warning'>Your eyes are really starting to hurt. This can't be good for you!</span>");
   }
-  if (m.jitteriness) {
-    if (m.health > HEALTH_THRESHOLD_FULLCRIT && (!beat || beat === BEAT_SLOW)) {
-      play("sound/health/fastbeat");
-      beat = BEAT_FAST;
-    }
-  } else if (beat === BEAT_FAST) {
-    stop();
-    beat = BEAT_NONE;
-  }
-  beats.set(m, beat);
-});
-// human/death() stops the heartbeat channel; forget the beat so a revived heart starts fresh
-world.events.on("mobDeath", (m: Mob) => {
-  if (m instanceof Human) beats.delete(m);
 });
 
 // eyes/on_life(): damaged eyes blur the edges of your sight (a failed pair blinds you, see isBlind)
 world.events.on("humanScreens", (h: Human, out: string[]) => {
   if (h.stat === Stat.Dead) return;
-  const eyes = getOrgan(h, "eyes");
+  const eyes = getOrgan(h, "eye_sight");
   if (!eyes || eyes.failing || eyes.damage <= 20) return;
   out.push(eyes.damage > 30 ? "impaired:2" : "impaired:1");
 });

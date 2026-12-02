@@ -35,7 +35,7 @@ function stage(m: Carbon, a: Addiction) {
   else m.toChat(`<span class='boldannounce'>You're not feeling good at all! You really need some ${name}.</span>`);
 }
 
-world.events.on("metabolize", (m: Carbon) => {
+world.events.on("metabolizeAddictions", (m: Carbon) => {
   const am = m as Addicted;
   const list = addictionsOf(m);
   for (const r of m.reagents.list) {

@@ -9,6 +9,7 @@ import { Stat, type Mob } from "../../engine/mob";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Organ } from "../medical/organs";
+import { Heart } from "../medical/internal_organs/heart";
 import { registerType } from "../../engine/registry";
 import { AntagDatum, Objective } from "./antag";
 import { registerMode, pickAntags } from "../gamemodes/modes";
@@ -192,15 +193,17 @@ function removeMonkey(m: Mob) {
 }
 
 /** The heart of freedom: refuses to give up */
-export class FreedomHeart extends Organ {
+export class FreedomHeart extends Heart {
   override type = "/obj/item/organ/heart/freedom";
   minNextAdrenaline = 0;
   override initialize() {
     super.initialize();
     this.slot = "heart";
   }
-  override onLife(o: Human) {
-    super.onLife(o);
+  override onLife() {
+    super.onLife();
+    const o = this.owner;
+    if (!o) return;
     if (o.stat === Stat.Dead || o.health >= 5 || world.time <= this.minNextAdrenaline) return;
     // anywhere from 4.5 to 10 minutes
     this.minNextAdrenaline = world.time + rand(250, 600);

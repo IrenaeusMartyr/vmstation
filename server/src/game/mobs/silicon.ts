@@ -597,12 +597,12 @@ export class AI extends Silicon {
     return [...world.mobs].filter((m): m is Cyborg => m instanceof Cyborg && m.connectedAi === this);
   }
   /** throw_alert()/clear_alert() for the hacking alert */
-  throwAlert(id: string, _type: string): { target?: Atom } | null {
+  override throwAlert(id: string, _type: string): { target?: Atom } | null {
     this.hackingAlert = id === "hackingapc";
     this.updateHud();
     return {};
   }
-  clearAlert(id: string) {
+  override clearAlert(id: string) {
     if (id === "hackingapc") this.hackingAlert = false;
     this.updateHud();
   }

@@ -246,7 +246,12 @@ export function boozePower(r: ReagentEntry): number {
 }
 
 /** One life tick of metabolism for a carbon */
-export function metabolize(m: Carbon, seconds: number) {
+/**
+ * reagents/metabolize(): every reagent's on_mob_life(), its overdose once it passes its threshold, and addictions.
+ * The liver calls this; a missing or failed liver means can_overdose is off and only self-consuming reagents (the
+ * ones that use themselves up, like holy water or corazone) do anything
+ */
+export function metabolize(m: Carbon, seconds: number, canOverdose = true, liverless = false) {
   const h = (m as any).reagents as Reagents | undefined;
   if (!h || !h.list.length) return;
   for (const r of [...h.list]) {
@@ -255,6 +260,7 @@ export function metabolize(m: Carbon, seconds: number) {
       h.remove(r.path, r.volume);
       continue;
     }
+    if (liverless && !def.selfConsuming) continue;
     r.cycle++;
     const e = effectFor(r.path);
     try {
@@ -277,7 +283,7 @@ export function metabolize(m: Carbon, seconds: number) {
           if (p) m.adjustToxLoss(p * REM);
         }
         e?.life?.(m, r, h);
-        if (def.overdoseThreshold && r.volume >= def.overdoseThreshold) {
+        if (canOverdose && def.overdoseThreshold && r.volume >= def.overdoseThreshold) {
           if (!r.overdosed) {
             r.overdosed = true;
             m.toChat(`<span class='userdanger'>You feel like you took too much of ${escapeHtml(def.name)}!</span>`);
@@ -292,6 +298,8 @@ export function metabolize(m: Carbon, seconds: number) {
     h.remove(r.path, def.metabolizationRate * (seconds / 2));
     if (!h.has(r.path)) e?.end?.(m);
   }
+  // Addictions only progress with a working liver
+  if (canOverdose) world.events.emit("metabolizeAddictions", m);
   drunkEffects(m);
 }
 
@@ -346,7 +354,7 @@ export function touchReagents(h: Reagents, target: Atom, method: number, volumeM
 }
 
 world.events.on("reagentsTouch", touchReagents);
-world.events.on("metabolize", (m: Carbon, s: number) => metabolize(m, s));
+// The liver metabolizes (medical/internal_organs/liver.ts)
 void PATCH;
 
 // Space drugs: set_drugginess(15). While druggy, humans speak Beachtongue (game/language_sources.ts)

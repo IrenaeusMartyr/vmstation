@@ -11,7 +11,7 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Human } from "./human";
 import { addSpecies, speciesBase } from "./species";
-import { Organ } from "../medical/organs";
+import { Stomach } from "../medical/internal_organs/stomach";
 import { namesFile } from "../strings";
 import { pick, prob } from "../util";
 import { ETHEREAL_CHARGE_NONE, ETHEREAL_CHARGE_LOWPOWER, ETHEREAL_CHARGE_NORMAL, ETHEREAL_CHARGE_FULL, ETHEREAL_COLOR_LIST, etherealStomach, etherealCharge, isEthereal } from "./ethereal_charge";
@@ -26,11 +26,13 @@ const EMAG_COLORS = ["#00ffff", "#ffc0cb", "#9400D3", "#4B0082", "#0000FF", "#00
 const HURT = [237, 164, 149];
 
 // ---- the biological battery ----
-export class EtherealStomach extends Organ {
+export class EtherealStomach extends Stomach {
   override type = "/obj/item/organ/stomach/ethereal";
   crystalCharge = ETHEREAL_CHARGE_FULL;
-  override onLife(owner: Human) {
-    super.onLife(owner);
+  override onLife() {
+    super.onLife();
+    const owner = this.owner as Human | null;
+    if (!owner) return;
     this.adjustCharge(-CHARGE_FACTOR);
   }
   adjustCharge(amount: number) {

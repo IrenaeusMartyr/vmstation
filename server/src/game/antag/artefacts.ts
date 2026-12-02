@@ -17,7 +17,8 @@ import { CARDINALS } from "@vmstation/shared";
 import { Effect, TempVisual } from "../effects/effects";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Organ, getOrgan, insertOrgan } from "../medical/organs";
+import { Organ, insertOrgan } from "../medical/organs";
+import { Heart } from "../medical/internal_organs/heart";
 import { peek } from "../forensics";
 import { findSafeTurf } from "../combat/magic";
 import { isLitFlame } from "../items/gear";
@@ -370,8 +371,10 @@ export class Tornado extends TempVisual {
 }
 
 // ---- the cursed heart ----
-export class CursedHeart extends Organ {
+export class CursedHeart extends Heart {
   override type = "/obj/item/organ/heart/cursed";
+  override iconBase = "cursedheart";
+  override decayFactor = 0;
   lastPump = 0;
   pumpDelay = 30;
   bloodLoss = 100;
@@ -380,14 +383,10 @@ export class CursedHeart extends Organ {
   healOxy = 0;
   override attack(target: Mob, user: Mob) {
     if (target !== user || !(user instanceof Human)) return super.attack(target, user);
-    const old = getOrgan(user, "heart");
-    if (old && old !== this) {
-      old.forceMove(user.getTurf());
-    }
     user.playSound("sound/effects/singlebeat.ogg", 40, true);
-    if (insertOrgan(user, this, user)) this.inserted(user);
+    insertOrgan(user, this, user);
   }
-  inserted(h: Human) {
+  override onInsert(h: Human) {
     this.lastPump = world.time;
     h.toChat("<span class='userdanger'>Your heart has been replaced with a cursed one, you have to pump this one manually otherwise you'll die!</span>");
     h.addAction({ id: `cursedheart_${this.id}`, name: "Pump your blood", icon: this.icon, state: "cursedheart-on", use: (m) => this.pump(m) });
@@ -403,8 +402,10 @@ export class CursedHeart extends Organ {
     m.adjustFireLoss(-this.healBurn);
     m.adjustOxyLoss(-this.healOxy);
   }
-  /** on_life(): miss a beat and you lose blood (only if you're connected to pump it) */
-  life(h: Human) {
+  /** on_life(): miss a beat and you lose blood (only if you're connected to pump it). It replaces the heart's own */
+  override onLife() {
+    const h = this.owner;
+    if (!(h instanceof Human)) return;
     if (world.time <= this.lastPump + this.pumpDelay) return;
     if (!h.client) {
       this.lastPump = world.time;
@@ -415,11 +416,6 @@ export class CursedHeart extends Organ {
     this.lastPump = world.time;
   }
 }
-world.events.on("lifeEnvironment", (m: Atom) => {
-  if (!(m instanceof Human) || m.stat === Stat.Dead) return;
-  const heart = getOrgan(m, "heart");
-  if (heart instanceof CursedHeart) heart.life(m);
-});
 
 registerType("/obj/item/veilrender", VeilRender);
 registerType("/obj/effect/rend", Rend);

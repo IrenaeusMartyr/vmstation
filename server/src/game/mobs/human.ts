@@ -189,6 +189,12 @@ export class Carbon extends Living {
   legcuffed: Item | null = null;
   /** Breath stuff */
   losebreath = 0;
+  /** failed_last_breath: breathe again next tick rather than waiting four */
+  failedLastBreath = false;
+  /** co2overloadtime: when they started breathing too much carbon dioxide */
+  co2overloadtime = 0;
+  /** handle_organs(): set by medical/organs.ts */
+  static handleOrgansHook: ((C: Carbon) => void) | null = null;
   /** The internals tank we're breathing from */
   internal: Item | null = null;
   /** What's in your bloodstream (and stomach, the original didn't bother separating them in 2019 either) */
@@ -216,15 +222,17 @@ export class Carbon extends Living {
     return undefined;
   }
 
+  /**
+   * carbon/Life(): the organs first (the liver metabolizes reagents, the stomach digests, the heart beats), then
+   * the living Life() with breathing and the environment
+   */
   override life(seconds: number) {
+    const inStasis = !!(this as Carbon & { stasisFrom?: unknown }).stasisFrom;
+    if (!inStasis && this.stat !== Stat.Dead) Carbon.handleOrgansHook?.(this);
     super.life(seconds);
     if (this.stat === Stat.Dead || this.destroyed) return;
+    // Per-life effects that other modules hang off the carbon's Life() (hallucinations, banes, holy water)
     world.events.emit("metabolize", this, seconds);
-    if (this.disgust > 0) {
-      this.disgust = Math.max(0, this.disgust - 0.5 * seconds);
-      if (this.disgust >= 60 && prob(5)) this.vomit(20);
-      else if (this.disgust >= 25 && prob(5)) this.toChat("<span class='warning'>You feel nauseous...</span>");
-    }
   }
 
   override hasHands() {
@@ -278,6 +286,8 @@ export class Carbon extends Living {
 
 // ---- human ----
 export class Human extends Carbon {
+  /** handle_heart(): set by medical/internal_organs/heart.ts */
+  static handleHeartHook: ((H: Human) => void) | null = null;
   /** blob_act(): a hit on the chest, a hand or a leg, through melee armor */
   override blobAct(_B: Atom | null): unknown {
     if (this.stat === Stat.Dead) return undefined;
@@ -397,6 +407,7 @@ export class Human extends Carbon {
     for (const l of this.species.languages) if (!getSpecies(id).languages.includes(l)) this.removeLanguage(l);
     this.species.onLose?.(this);
     const old = this.species;
+    const oldPath = speciesPath(this.speciesId);
     // The species' inherent traits come and go with it
     for (const t of this.species.traits) if (!getSpecies(id).traits.includes(t)) this.traits.delete(t);
     this.speciesId = id;
@@ -408,7 +419,7 @@ export class Human extends Carbon {
     this.resetFoodPrefs();
     this.scaleY = this.species.scaleY ?? 1;
     // regenerate_organs(): the species' own eyes and extra organs (medical/organs.ts)
-    world.events.emit("speciesChanged", this, old);
+    world.events.emit("speciesChanged", this, old, oldPath);
     this.updateIcon();
   }
 
@@ -1081,6 +1092,7 @@ export class Human extends Carbon {
     if (this.handcuffed) out.push({ id: "handcuffed", icon: "icons/mob/screen_alert", state: "handcuffed", name: "Handcuffed", desc: "You're handcuffed and can't act. Click to resist." });
     if (this.buckledTo) out.push({ id: "buckled", icon: "icons/mob/screen_alert", state: "buckled", name: "Buckled", desc: "You've been buckled to something. Click to unbuckle." });
     for (const a of (this as any).extraAlerts ?? []) out.push(a);
+    out.push(...this.thrownAlerts());
     for (const a of Human.statusAlerts?.(this) ?? []) out.push(a);
     world.events.emit("humanAlerts", this, out);
     return out;
@@ -1176,9 +1188,11 @@ export class Human extends Carbon {
     if (this.stat === Stat.Dead) return;
     // life ticks every 2 seconds in the original; these handlers run once per original tick
     const ticks = seconds / 2;
-    this.handleDigestion(ticks);
+    // handle_digestion() is the stomach's (medical/internal_organs/stomach.ts)
     if (this.nutrition <= 0 && prob(5)) this.adjustToxLoss(1);
     this.handleBlood(ticks);
+    // Heart attack stuff
+    if ((this.stat as Stat) !== Stat.Dead) Human.handleHeartHook?.(this);
     this.species.life?.(this, seconds);
   }
 

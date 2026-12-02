@@ -9,15 +9,14 @@ test("organs", async () => {
   const { world } = await import("../src/engine/world");
   const { organs, getOrgan, removeOrgan } = await import("../src/game/medical/organs");
   const { Stat } = await import("../src/engine/mob");
-  const { Master } = await import("../src/controllers/master");
   await bootGame();
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   assert.equal(organs(h).length, 9, "nine organs");
   removeOrgan(h, getOrgan(h, "heart")!, null);
-  const sub = Master.subsystems.find((s: any) => s.name === "Organs") as any;
-  for (let i = 0; i < 5; i++) sub.fire();
+  // handle_heart(): no heart is cardiac arrest, eight oxygen damage every Life()
+  for (let i = 0; i < 5; i++) h.life(2);
   assert.ok(h.oxyLoss >= 30, `no heart = suffocating (${h.oxyLoss})`);
   const brain = getOrgan(h, "brain")!;
   removeOrgan(h, brain, null);

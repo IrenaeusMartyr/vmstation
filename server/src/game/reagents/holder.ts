@@ -23,6 +23,8 @@ export interface ReagentDef {
   overdoseThreshold: number;
   addictionThreshold: number;
   nutrimentFactor: number;
+  /** self_consuming: it metabolizes itself, even without a liver */
+  selfConsuming: boolean;
   boozepwr: number;
   taste: string;
   glassName: string | null;
@@ -76,6 +78,7 @@ export function loadReagents() {
       glassDesc: typeof v.glassDesc === "string" ? v.glassDesc : null,
       glassIconState: typeof v.glassIconState === "string" ? v.glassIconState : null,
       reagentState: Number(v.reagentState ?? 2),
+      selfConsuming: !!v.selfConsuming,
     });
   }
   const assoc = (x: unknown): Record<string, number> => {

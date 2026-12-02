@@ -16,7 +16,9 @@ test("organ damage", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   const chat: string[] = [];
   h.toChat = (s: string) => void chat.push(s);
-  const tick = () => O.SSorgans.fire();
+  // handle_organs() each Life(); out of a body, organs decay on their processing loop
+  const tick = () => O.handleOrgans(h);
+  const decay = () => O.SSorgans.fire();
 
   // thresholds and the liver
   const liver = O.getOrgan(h, "liver");
@@ -50,7 +52,7 @@ test("organ damage", async () => {
 
   // a loose organ decays
   const loose = world.spawn<any>("/obj/item/organ/liver", floor);
-  tick();
+  decay();
   assert.ok(loose.damage > 0, "organs rot outside a body");
 
   // coronary bypass and lobectomy
