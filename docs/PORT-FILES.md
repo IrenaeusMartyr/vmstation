@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1116 ported, 1295 typetree only, 517 not ported, 2928 files.
+Totals: 1119 ported, 1292 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -1294,7 +1294,7 @@ Totals: 1116 ported, 1295 typetree only, 517 not ported, 2928 files.
 | dna_injector.dm | ported | 84 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts) |
 | documents.dm | typetree only | 7 | - |
 | eightball.dm | typetree only | 3 | - |
-| etherealdiscoball.dm | typetree only | 2 | - |
+| etherealdiscoball.dm | ported | 2 | [src/game/objects/structure_odds2.ts](../server/src/game/objects/structure_odds2.ts) |
 | extinguisher.dm | ported | 3 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 | flamethrower.dm | typetree only | 3 | - |
 | gift.dm | ported | 2 | [src/game/holidays.ts](../server/src/game/holidays.ts) |
@@ -1546,7 +1546,7 @@ Totals: 1116 ported, 1295 typetree only, 517 not ported, 2928 files.
 | fireaxe.dm | ported | 1 | [src/game/objects/furniture.ts](../server/src/game/objects/furniture.ts) |
 | fireplace.dm | ported | 1 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 | flora.dm | ported | 48 | [src/game/objects/flora.ts](../server/src/game/objects/flora.ts) |
-| fluff.dm | typetree only | 35 | - |
+| fluff.dm | ported | 35 | [src/game/objects/structure_odds2.ts](../server/src/game/objects/structure_odds2.ts) |
 | fugitive_role_spawners.dm | ported | 7 | [src/game/antag/fugitives.ts](../server/src/game/antag/fugitives.ts) |
 | ghost_role_spawners.dm | ported | 33 | [src/game/ghost_roles.ts](../server/src/game/ghost_roles.ts), [src/game/mob_spawn.ts](../server/src/game/mob_spawn.ts), [src/game/mobs/golems.ts](../server/src/game/mobs/golems.ts) |
 | girders.dm | ported | 5 | [src/game/antag/cult_structures.ts](../server/src/game/antag/cult_structures.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
@@ -1615,7 +1615,7 @@ Totals: 1116 ported, 1295 typetree only, 517 not ported, 2928 files.
 | fitness.dm | typetree only | 5 | - |
 | generic_closets.dm | typetree only | 4 | - |
 | gimmick.dm | typetree only | 9 | - |
-| infinite.dm | typetree only | 1 | - |
+| infinite.dm | ported | 1 | [src/game/objects/structure_odds2.ts](../server/src/game/objects/structure_odds2.ts) |
 | job_closets.dm | typetree only | 17 | - |
 | l3closet.dm | typetree only | 5 | - |
 | syndicate.dm | typetree only | 5 | - |
