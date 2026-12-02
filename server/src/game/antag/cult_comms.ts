@@ -415,9 +415,13 @@ world.events.on("humanOverlays", (h: Human, out: Overlay[]) => {
 
 // ---- blood sense: where the cult should be heading ----
 const DIR_NAMES: Record<string, string> = { "0,1": "north", "0,-1": "south", "1,0": "east", "-1,0": "west", "1,1": "northeast", "-1,1": "northwest", "1,-1": "southeast", "-1,-1": "southwest" };
-world.events.on("humanAlerts", (h: Human, out: { id: string; icon: string; state: string; name: string; desc: string }[]) => {
+world.events.on("humanAlerts", (h: Human, out: { id: string; icon: string; state: string; name: string; desc: string }[]) => bloodSense(h, out));
+// Constructs see it too, and a seeking construct follows its master instead
+world.events.on("constructAlerts", (c: Mob, out: { id: string; icon: string; state: string; name: string; desc: string }[]) => bloodSense(c, out));
+function bloodSense(h: Mob, out: { id: string; icon: string; state: string; name: string; desc: string }[]) {
   if (!isCultist(h)) return;
-  const target = cultState.bloodTarget;
+  const C = h as Mob & { seeking?: boolean; master?: Atom | null };
+  const target = C.seeking && C.master ? C.master : cultState.bloodTarget;
   const tt = target?.getTurf();
   const here = h.getTurf();
   if (target && tt && here) {
@@ -429,7 +433,7 @@ world.events.on("humanAlerts", (h: Human, out: { id: string; icon: string; state
   }
   if (cultState.target && !cultState.sacrificed) out.push({ id: "bloodsense", icon: "icons/mob/screen_alert", state: "runed_sense0", name: "Blood Sense", desc: `Nar'Sie demands that ${e(cultState.target.realName)} be sacrificed before the summoning ritual can begin.` });
   else out.push({ id: "bloodsense", icon: "icons/mob/screen_alert", state: "runed_sense1", name: "Blood Sense", desc: `The sacrifice is complete, summon Nar'Sie! The summoning can only take place in ${cultState.summonAreas.map((a) => world.areas.get(a)?.name ?? a).join(", ")}!` });
-});
+}
 
 registerUI("cultcomms", async (p, action, params) => {
   const m = p.mob;

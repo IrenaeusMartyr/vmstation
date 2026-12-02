@@ -21,7 +21,7 @@ import { priorityAnnounce, setSecurityLevel } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { isCultist, cultState } from "./cult";
-import { Construct, makeNewConstruct } from "./constructs";
+import { Construct, makeNewConstruct, cultHooks } from "./constructs";
 import { corruptAirlock } from "./cult_magic";
 import { clearBloodTarget, setBloodTarget } from "./cult_comms";
 
@@ -29,6 +29,7 @@ const e = escapeHtml;
 const DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
 /** GLOB.cult_narsie: the one that ends the round */
 export let cultNarsie: CultNarsie | null = null;
+cultHooks.cultNarsie = () => (cultNarsie && !cultNarsie.destroyed ? cultNarsie : null);
 const narsieOnStation = () => !!cultNarsie && !cultNarsie.destroyed;
 
 // ---- narsie_act() ----
@@ -304,7 +305,7 @@ world.events.on("narsieSummoned", (t: Turf) => {
   world.spawn("/obj/singularity/narsie/large/cult", t);
 });
 // The blood beam's corruption and anything else that asks
-world.events.on("narsieAct", (a: Atom, force?: boolean, ignoreMobs?: boolean) => void narsieAct(a, !!force, !!ignoreMobs));
+world.events.on("narsieAct", (a: Atom, force?: boolean, ignoreMobs?: boolean, probability?: number) => void narsieAct(a, !!force, !!ignoreMobs, probability ?? 20));
 
 registerType("/obj/singularity/narsie", Narsie);
 registerType("/obj/singularity/narsie/large", NarsieLarge);

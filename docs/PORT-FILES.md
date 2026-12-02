@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1334 ported, 1126 typetree only, 468 not ported, 2928 files.
+Totals: 1335 ported, 1125 typetree only, 468 not ported, 2928 files.
 
 ## code
 
@@ -1176,7 +1176,7 @@ Totals: 1334 ported, 1126 typetree only, 468 not ported, 2928 files.
 | contraband.dm | ported | 91 | [src/game/objects/posters.ts](../server/src/game/objects/posters.ts) |
 | countdown.dm | ported | 10 | [src/game/effects/countdown.ts](../server/src/game/effects/countdown.ts) |
 | effects.dm | ported | 1 | [src/game/antag/cult_comms.ts](../server/src/game/antag/cult_comms.ts), [src/game/effects/effects.ts](../server/src/game/effects/effects.ts), [src/game/spells/spell.ts](../server/src/game/spells/spell.ts) |
-| forcefields.dm | ported | 4 | [src/game/mime.ts](../server/src/game/mime.ts) |
+| forcefields.dm | ported | 4 | [src/game/mime.ts](../server/src/game/mime.ts), [src/game/spells/construct_spells.ts](../server/src/game/spells/construct_spells.ts) |
 | glowshroom.dm | ported | 3 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | landmarks.dm | ported | 62 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 | mines.dm | typetree only | 13 | - |
@@ -4595,7 +4595,7 @@ Totals: 1334 ported, 1126 typetree only, 468 not ported, 2928 files.
 | bloodcrawl.dm | ported | 0 | [src/game/antag/wizard_summons.ts](../server/src/game/antag/wizard_summons.ts) |
 | charge.dm | ported | 0 | [src/game/spells/wizard_spells.ts](../server/src/game/spells/wizard_spells.ts) |
 | conjure.dm | ported | 0 | [src/game/spells/wizard_spells.ts](../server/src/game/spells/wizard_spells.ts) |
-| construct_spells.dm | typetree only | 2 | - |
+| construct_spells.dm | ported | 2 | [src/game/spells/construct_spells.ts](../server/src/game/spells/construct_spells.ts) |
 | curse.dm | ported | 0 | [src/game/antag/wizard.ts](../server/src/game/antag/wizard.ts) |
 | devil.dm | ported | 2 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |
 | devil_boons.dm | ported | 0 | [src/game/antag/devil.ts](../server/src/game/antag/devil.ts) |

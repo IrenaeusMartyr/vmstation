@@ -8,14 +8,18 @@
 // Constructs and shades follow whoever made them, or the cult. Purified stones make angelic constructs instead
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, Intent, type Mob } from "../../engine/mob";
+import { dirTo } from "@vmstation/shared";
+import { getBodypart } from "../mobs/bodyparts";
+import { addSpell, createSpell, spellsOf } from "../spells/spell";
+import "../spells/construct_spells";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { SimpleAnimal, HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
+import { Human, Carbon } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Structure } from "../objects/structures";
 import { fireProjectile } from "../combat/weapons";
@@ -32,6 +36,12 @@ export const cultHooks = {
   isCultist: (_m: Mob | null | undefined) => false,
   makeCultist: (_m: Living) => {},
   isSacrificeTarget: (_m: Mob) => false,
+  /** The summoning objective is complete */
+  narsieSummoned: null as (() => boolean) | null,
+  /** The cult team's blood target */
+  bloodTarget: null as (() => Atom | null) | null,
+  /** GLOB.cult_narsie */
+  cultNarsie: null as (() => { soulsNeeded: Set<Living> } | null) | null,
 };
 const isWizard = (m: Mob | null | undefined) => m instanceof Human && m.antags.has("wizard");
 const playerOf = (m: Mob) => [...world.players].find((p) => p.mob === m) ?? null;
@@ -230,6 +240,7 @@ export function makeNewConstruct(path: string, soul: Mob, maker: Mob | null, cul
   if (maker) {
     c.faction.push(`ref_${maker.id}`);
     c.master = maker;
+    seekMasterAction(c);
   }
   playerOf(soul)?.setMob(c);
   soul.qdel();
@@ -237,7 +248,6 @@ export function makeNewConstruct(path: string, soul: Mob, maker: Mob | null, cul
     cultHooks.makeCultist(c);
     c.toChat(`<b>You are still bound to serve the cult${maker ? ` and ${e(maker.name)}` : ""}, follow their orders and help them complete their goals at all costs.</b>`);
   } else if (maker) c.toChat(`<b>You are still bound to serve your creator, ${e(maker.name)}, follow their orders and help them complete their goals at all costs.</b>`);
-  c.toChat(c.playstyle);
   return c;
 }
 
@@ -268,52 +278,67 @@ export class Shade extends SimpleAnimal {
   }
 }
 
-// ---- constructs ----
-interface ConstructAbility { id: string; name: string; icon: string; state: string; cooldown: number; use(c: Construct): void }
+// ---- constructs (simple_animal/constructs.dm) ----
+/** The construct spells each kind knows */
+const SPELL = "/obj/effect/proc_holder/spell";
 export class Construct extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/construct";
-  master: Mob | null = null;
-  holy = false;
+  constructSpells: string[] = [];
+  playstyleString = "<span class='big bold'>You are a generic construct!</span><b> Your job is to not exist, and you should probably adminhelp this.</b>";
+  master: Atom | null = null;
+  /** Following its master with blood sense */
+  seeking = false;
   canRepairConstructs = false;
   canRepairSelf = false;
-  playstyle = "<span class='big bold'>You are a generic construct!</span><b> Your job is to not exist, and you should probably adminhelp this.</b>";
-  abilities: ConstructAbility[] = [];
-  cooldowns = new Map<string, number>();
+  /** The rune it can draw (cult_runes.ts gives the action) */
+  runetype: string | null = null;
+  holy = false;
+  /** AIStatus: constructs don't think for themselves, except the hostile ones */
+  aiOn = false;
+  get playstyle() {
+    return this.playstyleString;
+  }
   override initialize() {
     super.initialize();
     this.faction = ["cult"];
     this.atmosRequirements = null;
     this.minbodytemp = 0;
     this.maxbodytemp = Infinity;
+    this.intent = Intent.Harm;
+    // FLYING, and space doesn't bother it
     this.traits.add(Trait.NegatesGravity);
-    this.traits.add(Trait.ShockImmune);
     this.delOnDeath = 1;
-    this.holy = this.type.endsWith("/angelic");
-    this.setupAbilities();
-    for (const a of this.abilities) this.addAction({ id: `construct_${a.id}`, name: a.name, icon: a.icon, state: a.state, bg: "bg_cult", use: () => this.useAbility(a) });
-    // The rune each kind can summon (cult_runes.ts)
-    world.events.emit("constructCreated", this);
+    this.damageCoeff = { brute: 1, burn: 1, fire: 1, tox: 0, clone: 0, stamina: 0, oxy: 0 };
+    this.aiOff = !this.aiOn;
+    // The typetree supplies construct_spells as full paths; the classes list them relative to the spell type
+    for (const raw of this.constructSpells) {
+      const p = typeof raw === "string" ? raw : (raw as { $type?: string }).$type ?? "";
+      addSpell(this, createSpell(p.startsWith("/") ? p : `${SPELL}/${p}`));
+    }
+    if (this.runetype) world.events.emit("constructCreated", this);
   }
-  setupAbilities() {}
-  useAbility(a: ConstructAbility) {
-    if (this.stat !== Stat.Conscious) return;
-    const ready = this.cooldowns.get(a.id) ?? 0;
-    if (world.time < ready) return this.toChat(`<span class='warning'>${e(a.name)} is still recharging.</span>`);
-    this.cooldowns.set(a.id, world.time + a.cooldown);
-    a.use(this);
-  }
-  override aiTick() {
-    // Player constructs only; the "hostile" variants think for themselves
-    if (!this.type.endsWith("/hostile")) return;
-    super.aiTick();
-  }
+
   override examine(user: Mob) {
     const out = [`<span class='cult'>*---------*\nThis is <b>${e(this.name)}</b>!\n${e(this.desc ?? "")}`];
     if (this.health < this.maxHealth) out.push(this.health >= this.maxHealth / 2 ? "<span class='warning'>It looks slightly dented.</span>" : "<span class='warning'><b>It looks severely dented!</b></span>");
     out.push("*---------*</span>");
     return out;
   }
-  /** Clicking a construct or shade you can mend repairs it */
+  /** attack_animal(): a construct that can repair mends the dents of its own kind (holy with holy) */
+  repairBy(M: Construct): boolean {
+    if (!M.canRepairConstructs || (M === this && !M.canRepairSelf)) return false;
+    if (this.holy !== M.holy) return false;
+    if (this.health < this.maxHealth) {
+      this.adjustHealth(-5);
+      if (this !== M) {
+        beam(M, this, "sendbeam", "icons/effects/beam.dmi", 4);
+        M.visibleMessage(`<span class='danger'>${e(M.name)} repairs some of <b>${e(this.name)}'s</b> dents.</span>`, `<span class='cult'>You repair some of <b>${e(this.name)}'s</b> dents, leaving <b>${e(this.name)}</b> at <b>${Math.round(this.health)}/${this.maxHealth}</b> health.</span>`);
+      } else M.visibleMessage(`<span class='danger'>${e(M.name)} repairs some of its own dents.</span>`, `<span class='cult'>You repair some of your own dents, leaving you at <b>${Math.round(M.health)}/${M.maxHealth}</b> health.</span>`);
+    } else if (this !== M) M.toChat(`<span class='cult'>You cannot repair <b>${e(this.name)}'s</b> dents, as it has none!</span>`);
+    else M.toChat("<span class='cult'>You cannot repair your own dents, as you have none!</span>");
+    return true;
+  }
+  /** UnarmedAttack(): repairs on constructs and shades, otherwise the usual attack */
   override unarmedAttackSpecial(target: Atom): boolean {
     // Artificers also mend the cult's structures
     const structure = target as Atom & { cultRepairable?: boolean; cultRepair?(by: Living): void };
@@ -321,152 +346,283 @@ export class Construct extends HostileAnimal {
       structure.cultRepair?.(this);
       return true;
     }
-    if (!this.canRepairConstructs || !(target instanceof Construct || target instanceof Shade)) return super.unarmedAttackSpecial(target);
-    if (target === (this as Atom) && !this.canRepairSelf) return super.unarmedAttackSpecial(target);
-    if (target instanceof Construct && target.holy !== this.holy) return super.unarmedAttackSpecial(target);
-    const t = target as Living;
-    if (t.health >= t.maxHealth) {
-      this.toChat(target === (this as Atom) ? "<span class='cult'>You cannot repair your own dents, as you have none!</span>" : `<span class='cult'>You cannot repair <b>${e(t.name)}'s</b> dents, as they have none!</span>`);
+    if (target instanceof Construct && target.repairBy(this)) return true;
+    if (target instanceof Shade && this.canRepairConstructs) {
+      if (target.health >= target.maxHealth) return void this.toChat(`<span class='cult'>You cannot heal <b>${e(target.name)}</b>, as it is unharmed!</span>`), true;
+      target.adjustBruteLoss(-25);
+      beam(this, target, "sendbeam", "icons/effects/beam.dmi", 4);
+      this.visibleMessage(`<span class='danger'>${e(this.name)} heals ${e(target.name)}.</span>`);
       return true;
     }
-    t.adjustBruteLoss(target instanceof Shade ? -25 : -5);
-    if (target !== (this as Atom)) {
-      beam(this, t, "sendbeam", "icons/effects/beam.dmi", 4);
-      this.visibleMessage(`<span class='danger'>${e(this.name)} repairs some of <b>${e(t.name)}'s</b> dents.</span>`);
-    }
-    return true;
+    if (target === (this as Atom)) return true;
+    return super.unarmedAttackSpecial(target);
+  }
+  narsieAct() {}
+  /** electrocute_act(): constructs don't conduct */
+  override electrocuteAct(): number | false {
+    return 0;
+  }
+  override aiTick() {
+    if (this.aiOff) return;
+    super.aiTick();
   }
   override death(gibbed = false) {
     this.visibleMessage(`<span class='danger'>${e(this.name)} collapses in a shattered heap.</span>`);
     world.spawn(this.holy ? "/obj/item/ectoplasm/angelic" : "/obj/item/ectoplasm", this.getTurf());
     super.death(gibbed);
   }
-}
-const ICON = "icons/mob/actions/actions_cult.dmi";
-/** A temporary wall of force around the caster (forcewall/cult) */
-function forcewall(c: Construct) {
-  const t = c.getTurf();
-  if (!t) return;
-  for (const n of [t, t.getStep(c.dir === 1 || c.dir === 2 ? 4 : 1), t.getStep(c.dir === 1 || c.dir === 2 ? 8 : 2)]) {
-    if (!n || n.density) continue;
-    const w = world.spawn<Atom>("/obj/effect/forcefield/cult", n);
-    w.addTimer?.(() => w.destroyed || w.qdel(), 200);
+  /** The blood sense alert follows the master while seeking */
+  override hudData() {
+    const data = super.hudData();
+    const out: { id: string; icon: string; state: string; name: string; desc: string }[] = [];
+    world.events.emit("constructAlerts", this, out);
+    return out.length ? { ...data, alerts: [...(data.alerts ?? []), ...out] } : data;
   }
 }
 
+// Login(): every construct is told what it is when a player takes it over
+world.events.on("mobLogin", (m: Mob) => {
+  if (m instanceof Construct) m.toChat(m.playstyleString);
+});
+
+/** /datum/action/innate/seek_master */
+export function seekMasterAction(C: Construct) {
+  let tracking = false;
+  C.addAction({ id: "seek_master", name: "Seek your Master", icon: "icons/mob/actions/actions_cult", state: "cult_mark", bg: "bg_demon", use: () => {
+    if (!cultHooks.isCultist(C)) return;
+    const summoned = cultHooks.narsieSummoned?.();
+    if (summoned) C.master = cultHooks.bloodTarget?.() ?? C.master;
+    if (!C.master) {
+      C.toChat("<span class='cult italic'>You have no master to seek!</span>");
+      C.seeking = false;
+      return;
+    }
+    if (tracking) {
+      tracking = false;
+      C.seeking = false;
+      C.toChat("<span class='cult italic'>You are no longer tracking your master.</span>");
+      return;
+    }
+    tracking = true;
+    C.seeking = true;
+    C.toChat("<span class='cult italic'>You are now tracking your master.</span>");
+  } });
+}
+
+/** Juggernaut: slow, armoured, walls of force, and energy weapons glance off */
 export class Juggernaut extends Construct {
   override type = "/mob/living/simple_animal/hostile/construct/armored";
-  override playstyle = "<b>You are a Juggernaut. Though slow, your shell can withstand heavy punishment, create shield walls, rip apart enemies and walls alike, and even deflect energy weapons.</b>";
-  override setupAbilities() {
-    this.abilities = [
-      { id: "wall", name: "Shield", icon: ICON, state: "cultforcewall", cooldown: 400, use: forcewall },
-      { id: "gauntlet", name: "Gauntlet Echo", icon: ICON, state: "cultfist", cooldown: 350, use: (c) => {
-        // A slow, crushing bolt straight ahead
-        const t = c.getTurf();
-        const ahead = t ? world.turfAt(c.x + (c.dir & 4 ? 7 : c.dir & 8 ? -7 : 0), c.y + (c.dir & 1 ? 7 : c.dir & 2 ? -7 : 0), c.z) : null;
-        if (t && ahead) fireProjectile("/obj/item/projectile/magic/spell/juggernaut", t, ahead, c);
-      } },
-    ];
-  }
-  /** Energy weapons glance off the armoured shell */
+  override constructSpells = ["targeted/forcewall/cult", "targeted/projectile/dumbfire/juggernaut"];
+  override runetype = "wall";
+  override playstyleString = "<b>You are a Juggernaut. Though slow, your shell can withstand heavy punishment, create shield walls, rip apart enemies and walls alike, and even deflect energy weapons.</b>";
+  /** bullet_act(): energy and beam shots may bounce back the way they came */
   override bulletAct(p: Atom) {
-    const proj = p as Atom & { damage?: number; damageType?: string; vx?: number; vy?: number };
-    if ((p.isType("/obj/item/projectile/energy") || p.isType("/obj/item/projectile/beam")) && Math.random() * 100 < 40 - Math.round((proj.damage ?? 0) / 3)) {
-      this.adjustFireLoss((proj.damage ?? 0) * 0.5);
-      this.visibleMessage(`<span class='danger'>The ${e(p.name)} is reflected by ${e(this.name)}'s armored shell!</span>`, `<span class='userdanger'>The ${e(p.name)} is reflected by your armored shell!</span>`);
-      return true;
+    const P = p as Atom & { damage?: number; damageType?: string; firer?: Mob | null; original?: Atom | null; angle?: number; setAngle?(a: number): void; startX?: number; startY?: number };
+    if (p.isType("/obj/item/projectile/energy") || p.isType("/obj/item/projectile/beam")) {
+      const reflectchance = 40 - Math.round((P.damage ?? 0) / 3);
+      if (Math.random() * 100 < reflectchance) {
+        this.applyDamage((P.damage ?? 0) * 0.5, (P.damageType ?? "brute") as never);
+        this.visibleMessage(`<span class='danger'>The ${e(p.name)} is reflected by ${e(this.name)}'s armored shell!</span>`, `<span class='userdanger'>The ${e(p.name)} is reflected by your armored shell!</span>`);
+        // Redirected roughly back the way it came, and now it's ours
+        P.firer = this;
+        const newAngle = (P.angle ?? 0) + 120 + Math.random() * 120;
+        P.setAngle?.(newAngle % 360);
+        // BULLET_ACT_FORCE_PIERCE
+        return false;
+      }
     }
     return super.bulletAct(p);
   }
 }
+export class JuggernautHostile extends Juggernaut {
+  override type = "/mob/living/simple_animal/hostile/construct/armored/hostile";
+  override aiOn = true;
+  // Only token destruction: don't smash the cult walls
+  override environmentSmash = 1;
+}
+export class JuggernautAngelic extends Juggernaut {
+  override type = "/mob/living/simple_animal/hostile/construct/armored/angelic";
+  override holy = true;
+}
 
+/** Wraith: fast and fragile, phases through walls, and its attacks bring the phase back sooner */
 export class Wraith extends Construct {
   override type = "/mob/living/simple_animal/hostile/construct/wraith";
-  override playstyle = "<b>You are a Wraith. Though relatively fragile, you are fast, deadly, can phase through walls, and your attacks will lower the cooldown on phasing.</b>";
-  override setupAbilities() {
-    this.abilities = [{ id: "shift", name: "Phase Shift", icon: ICON, state: "phaseshift", cooldown: 250, use: (c) => {
-      // ethereal_jaunt/shift: a short trip through walls
-      c.invisibility = 60;
-      c.density = false;
-      c.traits.add(Trait.Jaunting);
-      c.playSound("sound/magic/enter_blood.ogg", 50, true);
-      c.addTimer(() => {
-        c.invisibility = 0;
-        c.density = true;
-        c.traits.delete(Trait.Jaunting);
-        c.playSound("sound/magic/exit_blood.ogg", 50, true);
-      }, 25);
-    } }];
-  }
-  /** Hits refund the phase cooldown: a second a hit, five for a crit, all of it for a kill */
+  override constructSpells = ["targeted/ethereal_jaunt/shift"];
+  override runetype = "teleport";
+  override playstyleString = "<b>You are a Wraith. Though relatively fragile, you are fast, deadly, can phase through walls, and your attacks will lower the cooldown on phasing.</b>";
+  /** A second a hit */
+  attackRefund = 10;
+  /** Five seconds for putting a target into critical */
+  critRefund = 50;
+  /** All of it for a kill */
+  killRefund = 250;
+  /** AttackingTarget(): the refunds, for living non-cultists */
   override attackTarget(t: Living) {
-    const before = t.stat;
+    const prevStat = !cultHooks.isCultist(t) ? t.stat : null;
     super.attackTarget(t);
+    if (prevStat === null) return;
     let refund = 0;
-    if (t.destroyed || (t.stat === Stat.Dead && before !== Stat.Dead)) refund += 250;
-    else if (t.stat !== Stat.Conscious && before === Stat.Conscious) refund += 50;
-    if (t.stat !== Stat.Dead && before !== Stat.Dead) refund += 10;
-    this.cooldowns.set("shift", Math.max(world.time, (this.cooldowns.get("shift") ?? 0) - refund));
+    if (t.destroyed || (t.stat === Stat.Dead && prevStat !== Stat.Dead)) refund += this.killRefund;
+    else if (t.stat === Stat.SoftCrit && prevStat === Stat.Conscious) refund += this.critRefund;
+    if (t.stat !== Stat.Dead && prevStat !== Stat.Dead) refund += this.attackRefund;
+    for (const S of spellsOf(this).mob) if (S.isType(`${SPELL}/targeted/ethereal_jaunt/shift`)) S.chargeCounter = Math.min(S.chargeCounter + refund, S.chargeMax);
   }
 }
+export class WraithHostile extends Wraith {
+  override type = "/mob/living/simple_animal/hostile/construct/wraith/hostile";
+  override aiOn = true;
+}
+export class WraithAngelic extends Wraith {
+  override type = "/mob/living/simple_animal/hostile/construct/wraith/angelic";
+  override holy = true;
+}
 
+/** Artificer: builds, repairs, and makes more constructs */
 export class Artificer extends Construct {
   override type = "/mob/living/simple_animal/hostile/construct/builder";
+  override constructSpells = ["aoe_turf/conjure/wall", "aoe_turf/conjure/floor", "aoe_turf/conjure/soulstone", "aoe_turf/conjure/construct/lesser", "targeted/projectile/magic_missile/lesser"];
+  override runetype = "revive";
+  override playstyleString = "<b>You are an Artificer. You are incredibly weak and fragile, but you are able to construct fortifications, use magic missile, repair allied constructs, shades, and yourself (by clicking on them), <i>and, most important of all,</i> create new constructs by producing soulstones to capture souls, and shells to place those soulstones into.</b>";
   override canRepairConstructs = true;
   override canRepairSelf = true;
-  override playstyle = "<b>You are an Artificer. You are incredibly weak and fragile, but you are able to construct fortifications, use magic missile, repair allied constructs, shades, and yourself (by clicking on them), <i>and, most important of all,</i> create new constructs by producing soulstones to capture souls, and shells to place those soulstones into.</b>";
-  override setupAbilities() {
-    const conjure = (path: string) => (c: Construct) => {
-      const t = c.getTurf()?.getStep(c.dir) ?? c.getTurf();
-      if (t && typeExists(path)) world.spawn(path, t);
-    };
-    const angelic = this.holy;
-    const noncult = this.type.endsWith("/noncult");
-    this.abilities = [
-      ...(angelic ? [] : [
-        { id: "wall", name: "Summon Cult Wall", icon: ICON, state: "cultwall", cooldown: 100, use: (c: Construct) => {
-          const t = c.getTurf()?.getStep(c.dir);
-          if (t && !t.density && t.isType("/turf/open")) t.changeTurf("/turf/closed/wall/mineral/cult/artificer");
-        } },
-        { id: "floor", name: "Summon Cult Floor", icon: ICON, state: "floorconstruct", cooldown: 20, use: (c: Construct) => {
-          const t = c.getTurf();
-          if (t && t.isType("/turf/open/floor")) t.changeTurf("/turf/open/floor/engine/cult");
-        } },
-      ]),
-      { id: "soulstone", name: "Summon Soulstone", icon: ICON, state: "summonsoulstone", cooldown: 2400, use: conjure(angelic ? "/obj/item/soulstone/anybody/purified" : noncult ? "/obj/item/soulstone/anybody" : "/obj/item/soulstone") },
-      { id: "shell", name: "Summon Construct Shell", icon: ICON, state: "artificer", cooldown: 2400, use: conjure("/obj/structure/constructshell") },
-      { id: "missile", name: "Lesser Magic Missile", icon: ICON, state: "magicm", cooldown: 400, use: (c: Construct) => {
-        const from = c.getTurf();
-        if (!from) return;
-        for (const m of world.mobsInView(c, 7).filter((x) => x instanceof Living && x !== c && x.stat !== Stat.Dead && !cultHooks.isCultist(x)).slice(0, 5)) fireProjectile("/obj/item/projectile/magic/spell/magic_missile/lesser", from, m, c);
-      } },
-    ];
+  /** AI artificers flee */
+  override retreatDistance: number | null = 10;
+  override minimumDistance = 10;
+  /** Found(): a hurt construct to heal */
+  found(A: Atom) {
+    return A instanceof Construct && A.health < A.maxHealth;
+  }
+  override findTarget(): Living | null {
+    // Found() targets come first, as CanAttack() allows them
+    for (const m of world.mobsInView(this, this.visionRange)) if (m instanceof Construct && m !== this && this.found(m)) return m;
+    return super.findTarget();
+  }
+  override aggro() {
+    super.aggro();
+    // A construct target is nothing to flee from
+    if (this.target instanceof Construct) {
+      this.retreatDistance = null;
+      this.minimumDistance = 1;
+    }
+  }
+  override loseAggro() {
+    super.loseAggro();
+    this.retreatDistance = 10;
+    this.minimumDistance = 10;
+  }
+  /** MoveToTarget(): stop healing an unhurt construct; close in on the badly hurt */
+  override aiTick() {
+    const L = this.target;
+    if (L instanceof Living) {
+      if (L instanceof Construct && L.health >= L.maxHealth) this.loseTarget();
+      else if (L.health <= this.meleeDamageLower + this.meleeDamageUpper) {
+        this.retreatDistance = null;
+        this.minimumDistance = 1;
+      }
+    }
+    super.aiTick();
+  }
+  /** Hitting a hurt construct mends it */
+  override attackTarget(t: Living) {
+    if (t instanceof Construct && t.repairBy(this)) return;
+    super.attackTarget(t);
   }
 }
+export class ArtificerHostile extends Artificer {
+  override type = "/mob/living/simple_animal/hostile/construct/builder/hostile";
+  override aiOn = true;
+  override environmentSmash = 1;
+}
+export class ArtificerAngelic extends Artificer {
+  override type = "/mob/living/simple_animal/hostile/construct/builder/angelic";
+  override holy = true;
+  override constructSpells = ["aoe_turf/conjure/soulstone/noncult/purified", "aoe_turf/conjure/construct/lesser", "targeted/projectile/magic_missile/lesser"];
+}
+export class ArtificerNoncult extends Artificer {
+  override type = "/mob/living/simple_animal/hostile/construct/builder/noncult";
+  override constructSpells = ["aoe_turf/conjure/wall", "aoe_turf/conjure/floor", "aoe_turf/conjure/soulstone/noncult", "aoe_turf/conjure/construct/lesser", "targeted/projectile/magic_missile/lesser"];
+}
 
+/** Harvester: Nar'Sie's herald, which takes limbs rather than lives and slips through runed walls */
 export class Harvester extends Construct {
   override type = "/mob/living/simple_animal/hostile/construct/harvester";
+  override constructSpells = ["aoe_turf/area_conversion", "targeted/forcewall/cult"];
+  override playstyleString = "<B>You are a Harvester. You are incapable of directly killing humans, but your attacks will remove their limbs: Bring those who still cling to this world of illusion back to the Geometer so they may know Truth. Your form and any you are pulling can pass through runed walls effortlessly.</B>";
   override canRepairConstructs = true;
-  override playstyle = "<B>You are a Harvester. You are incapable of directly killing humans, but your attacks will remove their limbs: Bring those who still cling to this world of illusion back to the Geometer so they may know Truth. Your form and any you are pulling can pass through runed walls effortlessly.</B>";
-  override setupAbilities() {
-    this.abilities = [{ id: "wall", name: "Shield", icon: ICON, state: "cultforcewall", cooldown: 400, use: forcewall }];
-    this.sight |= 4; // SEE_MOBS
+  override initialize() {
+    super.initialize();
+    // SEE_MOBS
+    this.sight |= 4;
+    seekPreyAction(this);
   }
-  /** Takes limbs, not lives: an arm or a leg at a time, then they're left to the cult */
+  /** Bump(): through cult walls, dragging whatever it pulls along */
+  override bump(AM: Atom) {
+    super.bump(AM);
+    if (AM.isType("/turf/closed/wall/mineral/cult") && AM !== this.loc) {
+      const stored = this.pulling;
+      if (stored) {
+        stored.dir = dirTo(stored.x, stored.y, this.x, this.y);
+        stored.forceMove(this.loc);
+      }
+      this.forceMove(AM);
+      if (stored) this.startPulling(stored, true);
+    }
+  }
+  /** AttackingTarget(): a limb at a time, then they're knocked down to be brought to Nar'Sie */
   override attackTarget(t: Living) {
-    if (t instanceof Human) {
-      const limbs = ["l_arm", "r_arm", "l_leg", "r_leg"].filter((l) => !t.missingLimbs.has(l));
-      if (limbs.length) {
-        dismember(t, pick(limbs), "torn away");
-        this.lastAttack = Date.now();
+    if (t instanceof Carbon) {
+      if (t.hasTrait(Trait.NoDismember)) return super.attackTarget(t);
+      const parts: string[] = [];
+      let undismemberable = 0;
+      for (const zone of ["l_arm", "r_arm", "l_leg", "r_leg"]) {
+        const BP = getBodypart(t, zone);
+        if (!BP) continue;
+        if ((BP as { dismemberable?: boolean }).dismemberable !== false) parts.push(zone);
+        else undismemberable++;
+      }
+      if (!parts.length) {
+        // Limbs it can't take, and none it can: attack
+        if (undismemberable) return super.attackTarget(t);
+        t.paralyze(60);
+        this.visibleMessage(`<span class='danger'>${e(this.name)} knocks ${e(t.name)} down!</span>`);
+        this.toChat("<span class='cultlarge'>\"Bring them to me.\"</span>");
         return;
       }
-      // Nothing left to take: drag them to the Geometer instead
-      this.target = null;
+      this.doAttackAnimation(t);
+      dismember(t, pick(parts), "torn away");
       return;
     }
     super.attackTarget(t);
   }
+}
+/** /datum/action/innate/seek_prey: Nar'Sie, or a survivor fleeing the harvest */
+function seekPreyAction(C: Harvester) {
+  const a = { id: "seek_prey", name: "Seek the Harvest", icon: "icons/mob/actions/actions_cult", state: "cult_mark", bg: "bg_demon", use: () => {
+    const narsie = cultHooks.cultNarsie?.();
+    if (!narsie) return;
+    if (C.seeking) {
+      a.state = "cult_mark";
+      C.seeking = false;
+      C.toChat("<span class='cult italic'>You are now tracking Nar'Sie, return to reap the harvest!</span>");
+      C.updateHud();
+      return;
+    }
+    const souls = [...narsie.soulsNeeded];
+    if (souls.length) {
+      C.master = pick(souls);
+      C.toChat(`<span class='cult italic'>You are now tracking your prey, ${e(C.master.name)} - harvest them!</span>`);
+    } else {
+      C.toChat("<span class='cult italic'>Nar'Sie has completed her harvest!</span>");
+      return;
+    }
+    a.state = "sintouch";
+    C.seeking = true;
+    C.updateHud();
+  } };
+  C.addAction(a);
+  // Activate() on Initialize
+  a.use();
 }
 
 registerType("/obj/item/soulstone", Soulstone);
@@ -477,3 +633,10 @@ registerType("/mob/living/simple_animal/hostile/construct/armored", Juggernaut);
 registerType("/mob/living/simple_animal/hostile/construct/wraith", Wraith);
 registerType("/mob/living/simple_animal/hostile/construct/builder", Artificer);
 registerType("/mob/living/simple_animal/hostile/construct/harvester", Harvester);
+registerType("/mob/living/simple_animal/hostile/construct/armored/hostile", JuggernautHostile);
+registerType("/mob/living/simple_animal/hostile/construct/armored/angelic", JuggernautAngelic);
+registerType("/mob/living/simple_animal/hostile/construct/wraith/hostile", WraithHostile);
+registerType("/mob/living/simple_animal/hostile/construct/wraith/angelic", WraithAngelic);
+registerType("/mob/living/simple_animal/hostile/construct/builder/hostile", ArtificerHostile);
+registerType("/mob/living/simple_animal/hostile/construct/builder/angelic", ArtificerAngelic);
+registerType("/mob/living/simple_animal/hostile/construct/builder/noncult", ArtificerNoncult);

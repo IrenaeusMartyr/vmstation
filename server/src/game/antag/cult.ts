@@ -150,3 +150,5 @@ registerMode("cult", () => ({
 cultHooks.isCultist = isCultist;
 cultHooks.makeCultist = (m) => void makeCultist(m);
 cultHooks.isSacrificeTarget = (m) => m === cultState.target && !cultState.sacrificed;
+cultHooks.narsieSummoned = () => cultState.summoned;
+cultHooks.bloodTarget = () => cultState.bloodTarget;

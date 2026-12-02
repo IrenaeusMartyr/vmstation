@@ -80,6 +80,13 @@ test("blood cult runes and constructs", async () => {
   assert.ok(jug && isCultist(jug) && shade.destroyed, "a cult juggernaut");
   assert.ok(jug!.actions.some((x: any) => x.name === "Shield"), "with its abilities");
   assert.ok(jug!.actions.some((x: any) => x.id === "construct_summon_rune" && x.name === "Summon Barrier Rune"), "and its rune");
+  // Its spells are real spells: the shield puts up cult forcefields
+  const { spellsOf } = await import("../src/game/spells/spell");
+  const shield = spellsOf(jug!).mob.find((sp: any) => sp.type === "/obj/effect/proc_holder/spell/targeted/forcewall/cult") as any;
+  assert.ok(shield, "the Shield spell");
+  shield.cast([jug], jug);
+  assert.ok(jug!.getTurf()!.contents.some((c: any) => c.type === "/obj/effect/forcefield/cult"), "a cult forcefield");
+  assert.ok(spellsOf(jug!).mob.some((sp: any) => sp.type === "/obj/effect/proc_holder/spell/targeted/projectile/dumbfire/juggernaut"), "and Gauntlet Echo");
 
   // A construct summons its rune where it stands
   const { constructRune } = await import("../src/game/antag/cult_runes");
