@@ -98,7 +98,8 @@ registerType("/obj/item/melee/transforming/energy/sword/bananium", BananiumSword
 // ---- the bananium energy shield: thrown, it slips whoever it hits and comes back ----
 export class BananiumShield extends EnergyShield {
   override type = "/obj/item/shield/energy/bananium";
-  thrownBy: Mob | null = null;
+  /** Who threw it, so it can fly back to them */
+  returnTo: Mob | null = null;
   override initialize() {
     super.initialize();
     makeSlippery(this, 60, GALOSHES_DONT_HELP);
@@ -114,16 +115,16 @@ export class BananiumShield extends EnergyShield {
     if (this.active && thrower instanceof Living) {
       // so they can catch it on the return
       thrower.throwMode = true;
-      this.thrownBy = thrower;
+      this.returnTo = thrower;
     }
     return super.throwAt(target as never, range, speed, thrower);
   }
   throwImpact(hit: Atom) {
     if (!this.active) return;
     if (hit instanceof Living) slip(hit, 60, this, GALOSHES_DONT_HELP);
-    const back = this.thrownBy;
+    const back = this.returnTo;
     if (back && !back.destroyed && back.getTurf()) {
-      this.thrownBy = null;
+      this.returnTo = null;
       this.addTimer(() => this.throwAt(back.getTurf()!, 7, 1, null), 1);
     }
   }

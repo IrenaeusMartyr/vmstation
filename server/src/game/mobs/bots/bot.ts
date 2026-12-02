@@ -1,25 +1,38 @@
-// Bots: beepsky, medibots, cleanbots, floorbots, firebots, honkbots. Ported from mob/living/simple_animal/bot/*.dm
-// the base: on/off, an access card's worth of access, a radio, patrolling between nav beacons, getting summoned
-// to a waypoint (by the AI or a PDA), the control panel (unlock with ID), emag/hack, and pathing with A*
+// The bot base (mob/living/simple_animal/bot/bot.dm) and navigation beacons (game/machinery/navbeacon.dm). A bot has an
+// access card (robotics, plus its job's), a radio, a bot core that decides who may unlock its controls, and a control
+// panel. It patrols between nav beacons, answers PDA commands (stop and start patrol, summon) and AI calls (with
+// all-access while it answers), opens the doors its card allows, scans its surroundings for work, and can carry a
+// pAI. An emag unlocks it, then (with the panel open) makes it hostile for good; a silicon can hack it the same way,
+// and undo that.
 import { world } from "../../../engine/world";
-import { escapeHtml } from "../../../engine/atom";
-import type { Atom } from "../../../engine/atom";
-import type { Mob } from "../../../engine/mob";
+import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
-import type { Item } from "../../../engine/item";
+import { Mob, Stat } from "../../../engine/mob";
+import { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
+import { resolvedVars } from "../../../engine/typetree";
 import { findPath } from "../../../engine/path";
+import { dirTo, turnDir } from "@vmstation/shared";
+import type { Overlay } from "@vmstation/shared";
 import { SimpleAnimal } from "../simple";
+import { Living } from "../living";
 import { Machinery } from "../../machinery/machinery";
 import { Door } from "../../machinery/doors";
-import { Radio, FREQS, broadcast } from "../../radio";
+import { Radio, EncryptionKey, FREQS, broadcast } from "../../radio";
 import { JOBS } from "../../jobs";
-import { ACCESS } from "../../access";
+import { ACCESS, allStationAccess } from "../../access";
 import { hideUnderfloor } from "../../atmos/machines";
-import { openUI, updateUIs, type UIHost } from "../../ui";
 import { doSparks } from "../../effects/effects";
+import { registerUI } from "../../ui";
+import { messageAdmins } from "../../announce";
 import { log, LogCategory } from "../../../log";
-import { Stat } from "../../../engine/mob";
+import { pick, prob, shuffle } from "../../util";
+
+/** BOT_STEP_DELAY and BOT_STEP_MAX_RETRIES */
+export const BOT_STEP_DELAY = 4;
+export const BOT_STEP_MAX_RETRIES = 5;
+/** DEFAULT_SCAN_RANGE */
+export const DEFAULT_SCAN_RANGE = 7;
 
 export enum BotMode {
   Idle = 0,
@@ -34,348 +47,1091 @@ export enum BotMode {
   MoveToWork,
   Healing,
   Responding,
+  Deliver,
+  GoHome,
+  Blocked,
+  Nav,
+  WaitForNav,
+  NoRoute,
 }
-export const MODE_NAMES: Record<BotMode, string> = {
-  [BotMode.Idle]: "Idle", [BotMode.Hunt]: "In Pursuit", [BotMode.PrepArrest]: "Preparing to Arrest", [BotMode.Arrest]: "Arresting", [BotMode.StartPatrol]: "Beginning Patrol",
-  [BotMode.Patrol]: "Patrolling", [BotMode.Summon]: "Summoned by PDA", [BotMode.Cleaning]: "Cleaning", [BotMode.Repairing]: "Repairing", [BotMode.MoveToWork]: "Proceeding to work site",
-  [BotMode.Healing]: "Healing", [BotMode.Responding]: "Proceeding to AI waypoint",
+/** mode_name: what each mode reads as on the remote bot control interface */
+export const MODE_NAMES: Record<number, string> = {
+  1: "In Pursuit", 2: "Preparing to Arrest", 3: "Arresting", 4: "Beginning Patrol", 5: "Patrolling", 6: "Summoned by PDA",
+  7: "Cleaning", 8: "Repairing", 9: "Proceeding to work site", 10: "Healing", 11: "Proceeding to AI waypoint",
+  12: "Navigating to Delivery Location", 13: "Navigating to Home", 14: "Waiting for clear path", 15: "Calculating navigation path",
+  16: "Pinging beacon network", 17: "Unable to reach destination",
 };
 
-// ---- nav beacons ----
+/** bot_type flags, for the PDA bot interlink */
+export const SEC_BOT = 1 << 0, MULE_BOT = 1 << 1, FLOOR_BOT = 1 << 2, CLEAN_BOT = 1 << 3, MED_BOT = 1 << 4, HONK_BOT = 1 << 5, FIRE_BOT = 1 << 6;
+
+// ---- navigation beacons ----
+
+/** GLOB.navbeacons by z, and GLOB.deliverybeacons */
+const navbeacons = new Map<number, Set<NavBeacon>>();
+export const deliveryBeaconList = new Set<NavBeacon>();
+export const patrolBeacons = (z: number): NavBeacon[] => [...(navbeacons.get(z) ?? [])].filter((b) => !b.destroyed);
+export const deliveryBeacons = (): NavBeacon[] => [...deliveryBeaconList].filter((b) => !b.destroyed);
+
 export class NavBeacon extends Machinery {
   override type = "/obj/machinery/navbeacon";
+  open = false;
+  locked = true;
   location = "";
-  codesTxt = "";
   codes: Record<string, string> = {};
-  level = 1;
+  codesTxt = "";
   override initialize() {
     super.initialize();
-    for (const e of String(this.codesTxt || "").split(";")) {
-      if (!e) continue;
-      const i = e.indexOf("=");
-      if (i >= 0) this.codes[e.slice(0, i)] = e.slice(i + 1);
-      else this.codes[e] = "1";
-    }
+    this.setCodes();
     hideUnderfloor(this);
+    if (this.codes.patrol) {
+      let set = navbeacons.get(this.z);
+      if (!set) navbeacons.set(this.z, (set = new Set()));
+      set.add(this);
+    }
+    if (this.codes.delivery) deliveryBeaconList.add(this);
+    this.updateIcon();
+  }
+  override destroy() {
+    navbeacons.get(this.z)?.delete(this);
+    deliveryBeaconList.delete(this);
+    super.destroy();
+  }
+  /** set_codes(): "tag1;tag2" or "tag1=value;tag2=value" */
+  setCodes() {
+    if (!this.codesTxt) return;
+    this.codes = {};
+    for (const entry of String(this.codesTxt).split(";")) {
+      if (!entry) continue;
+      const i = entry.indexOf("=");
+      if (i >= 0) this.codes[entry.slice(0, i)] = entry.slice(i + 1);
+      else this.codes[entry] = "1";
+    }
+  }
+  override updateIconState() {
+    const state = `navbeacon${this.open ? 1 : 0}`;
+    this.iconState = this.invisibility ? `${state}-f` : state;
   }
   override process() {
     return undefined;
   }
+  private intact() {
+    return !!(this.getTurf() as Turf & { intact?: boolean } | null)?.intact;
+  }
+  override attackBy(I: Item, user: Mob) {
+    // No interaction while a T-ray scanner only reveals it
+    if (this.intact()) return true;
+    if (I.isTool("screwdriver")) {
+      this.open = !this.open;
+      user.visibleMessage(`${e(user.name)} ${this.open ? "opens" : "closes"} the beacon's cover.`, `<span class='notice'>You ${this.open ? "open" : "close"} the beacon's cover.</span>`);
+      this.updateIcon();
+      return true;
+    }
+    if (I.isType("/obj/item/card/id") || I.isType("/obj/item/pda")) {
+      if (this.open) {
+        if (this.allowed(user)) {
+          this.locked = !this.locked;
+          user.toChat(`<span class='notice'>Controls are now ${this.locked ? "locked" : "unlocked"}.</span>`);
+        } else user.toChat("<span class='danger'>Access denied.</span>");
+      } else user.toChat("<span class='warning'>You must open the cover first!</span>");
+      return true;
+    }
+    return super.attackBy(I, user);
+  }
+  override attackAI(user: Mob) {
+    this.uiInteract(user, true);
+    return true;
+  }
+  override attackHand(user: Mob) {
+    this.uiInteract(user, false);
+    return true;
+  }
+  uiInteract(user: Mob, ai: boolean) {
+    if (this.intact()) return;
+    // The controls can't be altered with the cover closed, unless you're an AI
+    if (!this.open && !ai) return void user.toChat("<span class='warning'>The beacon's control cover is closed!</span>");
+    const link = (p: Record<string, unknown>, label: string, prompt?: string) => `<a href='#' data-act='beacon' data-p='${e(JSON.stringify({ beacon: this.id, ...p }))}'${prompt ? ` data-prompt='${e(prompt)}'` : ""}>${label}</a>`;
+    let t: string;
+    if (this.locked && !ai) {
+      t = `<TT><B>Navigation Beacon</B><HR><BR><i>(swipe card to unlock controls)</i><BR>Location: ${e(this.location || "(none)")}<BR>Transponder Codes:<UL>`;
+      for (const [k, v] of Object.entries(this.codes)) t += `<LI>${e(k)} ... ${e(v)}`;
+      t += "<UL></TT>";
+    } else {
+      t = `<TT><B>Navigation Beacon</B><HR><BR><i>(swipe card to lock controls)</i><BR><HR>Location: ${link({ locedit: 1 }, e(this.location || "None"), "Enter New Location")}<BR>Transponder Codes:<UL>`;
+      for (const [k, v] of Object.entries(this.codes)) {
+        t += `<LI>${e(k)} ... ${e(v)}`;
+        t += `	${link({ edit: 1, code: k }, "Edit", "Enter Transponder Code Key")}`;
+        t += `	${link({ delete: 1, code: k }, "Delete")}<BR>`;
+      }
+      t += `	${link({ add: 1 }, "Add New", "Enter New Transponder Code Key")}<BR><UL></TT>`;
+    }
+    user.client?.openWindow({ id: `navbeacon:${this.id}`, kind: "browse", title: "Navigation Beacon", width: 300, height: 400, data: { html: t } });
+  }
+  topic(user: Mob, params: Record<string, unknown>) {
+    if (!this.open || this.locked) return;
+    const clean = (s: unknown) => String(s ?? "").replace(/[<>]/g, "").trim().slice(0, 1024);
+    if (params.locedit) {
+      const newloc = clean(params.value);
+      if (newloc) this.location = newloc;
+    } else if (params.edit) {
+      const codekey = String(params.code);
+      const newkey = clean(params.value);
+      if (!newkey) return;
+      const val = this.codes[codekey];
+      delete this.codes[codekey];
+      this.codes[newkey] = val;
+    } else if (params.delete) delete this.codes[String(params.code)];
+    else if (params.add) {
+      const newkey = clean(params.value);
+      if (!newkey) return;
+      this.codes[newkey] = "1";
+    }
+    this.uiInteract(user, user.isType("/mob/living/silicon/ai"));
+  }
 }
-export const patrolBeacons = (z: number) => [...world.instancesOf(NavBeacon)].filter((a) => a.z === z && !!a.codes.patrol);
+registerUI("navbeacon", (p, action, params) => {
+  const B = world.get(Number(params.beacon));
+  const user = p.mob;
+  if (!(B instanceof NavBeacon) || !user || action !== "beacon") return;
+  if (!user.adjacent(B) && !user.isType("/mob/living/silicon")) return;
+  B.topic(user, params);
+});
 
-/** Shared turn-by-turn stepping for everything that walks on purpose */
-export abstract class Bot extends SimpleAnimal implements UIHost {
+// ---- the bot ----
+
+/** GLOB.bots_list */
+export const botsList = new Set<Bot>();
+
+export abstract class Bot extends SimpleAnimal {
   override type = "/mob/living/simple_animal/bot";
+  botCoreType = "/obj/machinery/bot_core";
+  users = new Set<Mob>();
+  windowId = "bot_control";
+  windowName = "Protobot 1.0";
+  paicard: (Item & { pai?: Mob | null }) | null = null;
+  allowPai = true;
+  botName = "";
+  playerAccess: number[] = [];
+  /** 0: normal, 1: controls bypassed, 2: hostile for good */
+  emagged = 0;
+  prevAccess: number[] = [];
   on = true;
+  /** The maintenance panel */
   open = false;
   locked = true;
+  /** Hacked by a silicon rather than emagged by a human */
   hacked = false;
-  botEmagged = false;
-  mode: BotMode = BotMode.Idle;
-  autoPatrol = false;
-  baseSpeed = 2;
-  radioChannel = "Common";
-  /** job whose access we borrow (the original access_card got the job's access) */
-  accessJob: string | null = null;
-  extraAccess: number[] = [];
-  path: Turf[] = [];
-  tries = 0;
+  textHack = "";
+  textDehack = "";
+  textDehackFail = "";
+  declareMessage = "";
   frustration = 0;
-  patrolTarget: Turf | null = null;
-  nextDestination: string | null = null;
-  summonTarget: Turf | null = null;
+  /** How many times it moves per process tick */
+  baseSpeed = 2;
+  aiWaypoint: Turf | null = null;
+  path: Turf[] = [];
+  pathset = false;
+  /** Unreachable targets to ignore, by id, oldest first */
+  ignoreList: number[] = [];
+  mode: BotMode = BotMode.Idle;
+  tries = 0;
+  /** The AI cannot control it remotely (it still can through cameras) */
+  remoteDisabled = false;
+  callingAi: Mob | null = null;
   radio: Radio | null = null;
-  ignore = new Set<number>();
-  uiKind = "botcontrol";
-  uiSize: [number, number] = [360, 380];
+  radioKey: string | null = null;
+  radioChannel = "Common";
+  autoPatrol = false;
+  patrolTarget: Turf | null = null;
+  summonTarget: Turf | null = null;
+  newDestination: string | null = null;
+  destination: string | null = null;
+  nextDestination: string | null = null;
+  /** Shuffle the adjacency check (it shared a tile with another bot) */
+  shuffleScan = false;
+  blockcount = 0;
+  awaitingBeacon = 0;
+  nearestBeacon: string | null = null;
+  nearestBeaconLoc: Turf | null = null;
+  model = "";
+  botType = 0;
+  pathImageColor = "#FFFFFF";
+  ignorelistcleanuptimer = 1;
+  robotArm = "/obj/item/bodypart/r_arm/robot";
+  /** The access card's access */
+  access: number[] = [];
+  resetAccessTimer = 0;
   override wander = 0;
   override atmosRequirements = null;
   override minbodytemp = 0;
   override maxbodytemp = Infinity;
+  override faction = ["neutral", "silicon", "turret"];
 
   override initialize() {
     super.initialize();
+    botsList.add(this);
+    // So bots can be set to patrol and leave robotics straight away
+    this.access = [ACCESS.robotics];
+    this.setCustomTexts();
     this.radio = world.spawn<Radio>("/obj/item/radio", this);
-    this.radio.listening = false;
+    if (this.radioKey) {
+      const key = world.spawn<EncryptionKey>(this.radioKey, this.radio);
+      this.radio.keyslot = key;
+    }
+    this.radio.subspaceTransmission = true;
+    // Anything greater would have the bot broadcast the channel as if saying it out loud
     this.radio.canhearRange = 0;
+    this.radio.recalcChannels();
+    this.prevAccess = [...this.access];
     this.lightRange = this.on ? 3 : 0;
     this.updateIcon();
   }
+  override destroy() {
+    botsList.delete(this);
+    if (this.paicard) this.ejectpai();
+    this.radio?.qdel();
+    super.destroy();
+  }
+
+  /** set_custom_texts(): the hack messages, unless a bot has its own */
+  setCustomTexts() {
+    this.textHack = `You hack ${this.name}.`;
+    this.textDehack = `You reset ${this.name}.`;
+    this.textDehackFail = `You fail to reset ${this.name}.`;
+  }
+
   override getAccess(): number[] {
-    const job = this.accessJob ? JOBS.get(this.accessJob) : null;
-    return [...(job?.access ?? []), ACCESS.robotics, ...this.extraAccess];
+    return [...this.access];
   }
-  abstract baseState(): string;
-  override updateIconState() {
-    this.iconState = `${this.baseState()}${this.on ? 1 : 0}`;
+  /** bot_core.allowed(): the bot core's req_access and req_one_access */
+  coreAllowed(user: Mob): boolean {
+    if (user.hasUnlimitedAccess()) return true;
+    const v = resolvedVars(this.botCoreType);
+    const req = this.coreReqAccess ?? ((v.reqAccess as unknown[] | undefined) ?? []).map(Number);
+    const one = ((v.reqOneAccess as unknown[] | undefined) ?? []).map(Number);
+    const access = user.getAccess();
+    if (req.some((a) => !access.includes(a))) return false;
+    if (one.length && !one.some((a) => access.includes(a))) return false;
+    return true;
   }
-  turnOn() {
-    if (this.stat === Stat.Dead) return;
+  /** bot_core.req_access when changed at runtime (the lasertag ED-209s) */
+  coreReqAccess: number[] | null = null;
+  /** Give the bot a job's access on top of its own (the secbot's detective access and so on) */
+  addJobAccess(job: string) {
+    for (const a of JOBS.get(job)?.access ?? []) if (!this.access.includes(a)) this.access.push(a);
+    this.prevAccess = [...this.access];
+  }
+
+  /** get_mode() */
+  getMode(): string {
+    if (this.client) return this.paicard ? "<b>pAI Controlled</b>" : "<b>Autonomous</b>";
+    if (!this.on) return "<span class='bad'>Inactive</span>";
+    if (!this.mode) return "<span class='good'>Idle</span>";
+    return `<span class='average'>${MODE_NAMES[this.mode]}</span>`;
+  }
+  /** The mode as plain text, for the AI's robot control */
+  modeText(): string {
+    return this.getMode().replace(/<[^>]+>/g, "");
+  }
+
+  turnOn(): boolean {
+    if (this.stat) return false;
     this.on = true;
+    this.updateMobility();
     this.lightRange = 3;
     this.updateIcon();
-    this.botReset();
+    return true;
   }
   turnOff() {
     this.on = false;
+    this.updateMobility();
     this.lightRange = 0;
+    // Resets an AI's call, should there be one
     this.botReset();
     this.updateIcon();
   }
+  override canMove() {
+    return this.on && super.canMove();
+  }
+
+  override death(gibbed = false) {
+    this.explode();
+    super.death(gibbed);
+  }
+  /** explode(): each bot drops its parts first */
+  explode() {
+    this.qdel();
+  }
+
+  override emagAct(user: Mob | null) {
+    // The first application unlocks the interface; with the panel screwed open, it goes rogue
+    if (this.locked) {
+      this.locked = false;
+      this.emagged = 1;
+      user?.toChat(`<span class='notice'>You bypass ${e(this.name)}'s controls.</span>`);
+      return true;
+    }
+    if (!this.locked && this.open) {
+      this.emagged = 2;
+      // Manually emagging the bot locks out the AI's panel
+      this.remoteDisabled = true;
+      this.locked = true;
+      this.botReset();
+      // It turns on when emagged, unless recently hit with an EMP
+      this.turnOn();
+      this.toChat("<span class='userdanger'>(#$*#$^^( OVERRIDE DETECTED</span>");
+      log(LogCategory.Attack, `${user?.ckey ?? "?"} emagged ${this.name}`);
+      return true;
+    }
+    user?.toChat("<span class='warning'>You need to open maintenance panel first!</span>");
+    return false;
+  }
+
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    if (this.health < this.maxHealth) out.push(this.health > this.maxHealth / 3 ? `${e(this.name)}'s parts look loose.` : `${e(this.name)}'s parts look very loose!`);
+    else out.push(`${e(this.name)} is in pristine condition.`);
+    return out;
+  }
+
+  /** adjustHealth(): leaking oil when hurt */
+  override adjustHealth(amount: number) {
+    if (amount > 0 && prob(10) && this.loc?.isTurf()) world.spawn("/obj/effect/decal/cleanable/oil", this.loc);
+    return super.adjustHealth(amount);
+  }
+
+  /** handle_automated_action(): every Life() tick; calls and summons come first */
+  handleAutomatedAction(): boolean {
+    if (this.ignorelistcleanuptimer % 300 === 0) {
+      this.ignoreList = this.ignoreList.filter((id) => {
+        const A = world.get(id);
+        return !!A && !A.destroyed;
+      });
+      this.ignorelistcleanuptimer = 1;
+    } else this.ignorelistcleanuptimer++;
+    if (!this.on || this.client) return false;
+    if (this.mode === BotMode.Responding) {
+      this.callMode();
+      return false;
+    }
+    if (this.mode === BotMode.Summon) {
+      this.botSummon();
+      return false;
+    }
+    return true;
+  }
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.destroyed || this.stat === Stat.Dead || this.client) return;
+    this.handleAutomatedAction();
+  }
+  /** Bots act on Life() alone */
+  override aiTick() {}
+
+  override attackHand(user: Mob) {
+    if (user.intent === "help") {
+      this.interact(user);
+      return true;
+    }
+    return super.attackHand(user);
+  }
+  override attackAI(user: Mob) {
+    if (!this.topicDenied(user)) this.interact(user);
+    else user.toChat(`<span class='warning'>${e(this.name)}'s interface is not responding!</span>`);
+    return true;
+  }
+  interact(user: Mob) {
+    this.showControls(user);
+  }
+
+  override attackBy(W: Item, user: Mob) {
+    if (W.isTool("screwdriver")) {
+      if (!this.locked) {
+        this.open = !this.open;
+        user.toChat(`<span class='notice'>The maintenance panel is now ${this.open ? "opened" : "closed"}.</span>`);
+      } else user.toChat("<span class='warning'>The maintenance panel is locked.</span>");
+      return true;
+    }
+    if (W.isType("/obj/item/card/id") || W.isType("/obj/item/pda")) {
+      if (this.coreAllowed(user) && !this.open && !this.emagged) {
+        this.locked = !this.locked;
+        user.toChat(`Controls are now ${this.locked ? "locked." : "unlocked."}`);
+      } else {
+        if (this.emagged) user.toChat("<span class='danger'>ERROR</span>");
+        if (this.open) user.toChat("<span class='warning'>Please close the access panel before locking it.</span>");
+        else user.toChat("<span class='warning'>Access denied.</span>");
+      }
+      return true;
+    }
+    if (W.isType("/obj/item/paicard")) {
+      this.insertpai(user, W as Item & { pai?: Mob | null });
+      return true;
+    }
+    if (W.isType("/obj/item/hemostat") && this.paicard) {
+      if (this.open) user.toChat("<span class='warning'>Close the access panel before manipulating the personality slot!</span>");
+      else {
+        user.toChat(`<span class='notice'>You attempt to pull ${e(this.paicard.name)} free...</span>`);
+        void user.doAfter(30, this).then((ok) => {
+          if (!ok || !this.paicard) return;
+          user.visibleMessage(`<span class='notice'>${e(user.name)} uses ${e(W.name)} to pull ${e(this.paicard.name)} out of ${e(this.botName)}!</span>`, `<span class='notice'>You pull ${e(this.paicard.name)} out of ${e(this.botName)} with ${e(W.name)}.</span>`);
+          this.ejectpai(user);
+        });
+      }
+      return true;
+    }
+    user.changeNextMove(8);
+    if (W.isTool("welder") && user.intent !== "harm") {
+      if (this.health >= this.maxHealth) return void user.toChat(`<span class='warning'>${e(this.name)} does not need a repair!</span>`), true;
+      if (!this.open) return void user.toChat("<span class='warning'>Unable to repair with the maintenance panel closed!</span>"), true;
+      void W.useTool(this, user, 0, 40).then((ok) => {
+        if (!ok) return;
+        this.adjustHealth(-10);
+        user.visibleMessage(`${e(user.name)} repairs ${e(this.name)}!`, `<span class='notice'>You repair ${e(this.name)}.</span>`);
+      });
+      return true;
+    }
+    if (W.force) doSparks(5, this);
+    return super.attackBy(W, user);
+  }
+
+  override bulletAct(P: Atom & { damageType?: string; damage?: number }) {
+    if ((P.damageType === "brute" || P.damageType === "fire") && prob(75) && (P.damage ?? 0) > 0) doSparks(5, this);
+    return super.bulletAct(P);
+  }
+
+  emped = false;
+  override empAct(severity: number) {
+    super.empAct(severity);
+    const wasOn = this.on;
+    this.emped = true;
+    world.spawn("/obj/effect/temp_visual/emp", this.loc);
+    if (this.paicard) {
+      (this.paicard as Item & { empAct?(s: number): void }).empAct?.(severity);
+      this.visibleMessage(`${e(this.paicard.name)} is flies out of ${e(this.botName)}!`, `<span class='warning'>You are forcefully ejected from ${e(this.botName)}!</span>`);
+      this.ejectpai(null);
+    }
+    if (this.on) this.turnOff();
+    this.addTimer(() => {
+      this.emped = false;
+      if (wasOn) this.turnOn();
+    }, severity * 300);
+  }
+
+  /** speak(): out loud, or on the radio channel if it has that channel (SimpleAnimal's `speak` is its phrase list) */
+  botSpeak(message: string, channel: string | null = null) {
+    if (!this.on || !message) return;
+    if (channel && this.radio && (this.radio.channels[channel] || channel === "Common")) broadcast(this.radio, this, message, "galactic_common", FREQS[channel] ?? FREQS.Common);
+    else this.say(message);
+  }
+
+  /** drop_part(): a part, with any charge drained */
+  dropPart(item: string | Item, dropzone: Atom | null) {
+    const dropped = typeof item === "string" ? world.spawn<Item>(item, dropzone) : item;
+    if (typeof item !== "string") dropped.forceMove(dropzone);
+    if (dropped.isType("/obj/item/stock_parts/cell")) {
+      (dropped as Item & { charge: number }).charge = 0;
+      dropped.updateIcon();
+    } else if (dropped.isType("/obj/item/storage")) {
+      for (const c of [...dropped.contents]) c.qdel();
+    } else if (dropped.isType("/obj/item/gun/energy")) {
+      const cell = (dropped as Item & { cell?: { charge: number } | null }).cell;
+      if (cell) cell.charge = 0;
+      dropped.updateIcon();
+    }
+    return dropped;
+  }
+
+  /**
+   * scan(): the nearest thing of a type, first on the adjacent air-connected tiles, then anywhere in view, skipping
+   * the old target, ignored things and anything another bot of this kind is already on
+   */
+  scan<T extends Atom>(scanType: string | ((a: Atom) => a is T), oldTarget: Atom | null = null, scanRange = DEFAULT_SCAN_RANGE): T | null {
+    const T = this.getTurf();
+    if (!T) return null;
+    let adjacent = [...(T.atmosAdjacentTurfs ?? [])];
+    if (this.shuffleScan) {
+      adjacent = shuffle(adjacent);
+      this.shuffleScan = false;
+    }
+    const isTurfScan = typeof scanType === "string" && scanType.startsWith("/turf");
+    for (const scan of adjacent) {
+      if (this.checkBot(scan)) continue;
+      if (isTurfScan) {
+        const r = this.checkscan(scan, scanType, oldTarget);
+        if (r) return r as T;
+      } else for (const deep of scan.contents) {
+        const r = this.checkscan(deep, scanType, oldTarget);
+        if (r) return r as T;
+      }
+    }
+    const inView: Atom[] = [];
+    for (const t of world.turfsInRange(this, scanRange)) {
+      if (adjacent.includes(t) || !world.inView(this, t, scanRange)) continue;
+      inView.push(t, ...t.contents);
+    }
+    for (const scan of shuffle(inView)) {
+      const r = this.checkscan(scan, scanType, oldTarget);
+      if (r) return r as T;
+    }
+    return null;
+  }
+  checkscan(scan: Atom, scanType: string | ((a: Atom) => boolean), oldTarget: Atom | null): Atom | null {
+    if (typeof scanType === "string" ? !scan.isType(scanType) : !scanType(scan)) return null;
+    if (this.ignoreList.includes(scan.id) || scan === oldTarget) return null;
+    return this.processScan(scan);
+  }
+  /** check_bot(): another bot of this kind is already there */
+  checkBot(targ: Atom): boolean {
+    const T = targ.getTurf();
+    return !!T && T.contents.some((C) => C !== this && C.isType(this.type));
+  }
+  /** process_scan(): bot-specific checks on a found target */
+  processScan(scanTarget: Atom): Atom | null {
+    return scanTarget;
+  }
+  /** add_to_ignore(): up to fifty, dropping the oldest */
+  addToIgnore(subject: Atom) {
+    if (this.ignoreList.length >= 50) this.ignoreList.shift();
+    this.ignoreList.push(subject.id);
+  }
+
+  /** get_path_to(): A* with the bot's access card */
+  getPathTo(dest: Turf | null, maxNodes: number, access = this.access, avoid: Turf | null = null, minDist = 0): Turf[] {
+    const here = this.getTurf();
+    if (!dest || !here) return [];
+    const passThrough = (blocker: Atom) => blocker instanceof Door && !blocker.locked && !blocker.welded && blocker.checkAccessList(access);
+    return findPath(this, here, dest, { passThrough, maxNodes: maxNodes * 10, avoid, minDist }) ?? [];
+  }
+
+  /** bot_move(): a step (or several, spaced out) along the path toward dest */
+  botMove(dest: Atom | null, moveSpeed = 0): boolean {
+    if (!dest || !this.path.length) {
+      this.setPath(null);
+      return false;
+    }
+    const D = dest.getTurf();
+    const lastNode = this.path[this.path.length - 1];
+    if (this.getTurf() === D) return true;
+    if (D !== lastNode) {
+      this.setPath(null);
+      return false;
+    }
+    const stepCount = moveSpeed || this.baseSpeed;
+    if (stepCount >= 1 && this.tries < BOT_STEP_MAX_RETRIES) {
+      for (let n = 0; n < stepCount; n++) {
+        if (n === 0) this.botStep(D);
+        else this.addTimer(() => this.botStep(D), BOT_STEP_DELAY * n);
+      }
+    } else return false;
+    return true;
+  }
+  /** bot_step(): a failed step counts as a try */
+  botStep(dest: Turf | null): boolean {
+    if (!this.path.length) return false;
+    if (this.path.length > 1) {
+      this.stepTowards(this.path[0]);
+      if (this.getTurf() === this.path[0]) {
+        this.incrementPath();
+        this.tries = 0;
+      } else {
+        this.tries++;
+        return false;
+      }
+    } else if (this.path.length === 1) {
+      if (dest) this.stepTowards(dest);
+      this.setPath(null);
+    }
+    return true;
+  }
+  stepTowards(T: Atom) {
+    const here = this.getTurf();
+    if (!here || !this.canMove()) return false;
+    const dir = dirTo(here.x, here.y, T.x, T.y);
+    if (!dir) return false;
+    this.glideMs = 200;
+    return this.step(dir);
+  }
+
+  /**
+   * walk_to(src, target, minDist, delay): keep stepping toward the target every `delay` deciseconds until within
+   * minDist of it; walk_to(src, 0) is walkTo(null) and stops the walk
+   */
+  private walkToken = 0;
+  walkTo(target: Atom | null, minDist = 0, delay = 0) {
+    const token = ++this.walkToken;
+    if (!target) return;
+    const tick = () => {
+      if (token !== this.walkToken || this.destroyed || target.destroyed) return;
+      const dist = Math.max(Math.abs(this.x - target.x), Math.abs(this.y - target.y));
+      if (target.z !== this.z || dist <= minDist) return;
+      this.stepTo(target);
+      this.addTimer(tick, Math.max(1, delay));
+    };
+    tick();
+  }
+  /** step_to(): a step toward the target, sidestepping an obstacle when the straight step is blocked */
+  stepTo(T: Atom): boolean {
+    const here = this.getTurf();
+    if (!here || !this.canMove()) return false;
+    const dir = dirTo(here.x, here.y, T.x, T.y);
+    if (!dir) return false;
+    this.glideMs = 200;
+    if (this.step(dir)) return true;
+    for (const alt of [turnDir(dir, 45), turnDir(dir, -45)]) if (this.step(alt)) return true;
+    return false;
+  }
+
+  /** check_bot_access(): back to its own access unless answering a summons or a call */
+  checkBotAccess() {
+    if (this.mode !== BotMode.Summon && this.mode !== BotMode.Responding) this.access = [...this.prevAccess];
+  }
+
+  /** call_bot(): the AI calls it to a waypoint, with all-access for the trip */
+  callBot(caller: Mob, waypoint: Turf, message = true) {
+    this.botReset();
+    const allAccessList = allStationAccess();
+    this.setPath(this.getPathTo(waypoint, 200, allAccessList));
+    this.callingAi = caller;
+    this.aiWaypoint = waypoint;
+    if (this.path.length) {
+      const endArea = waypoint.area.name;
+      if (!this.on) this.turnOn();
+      this.access = allAccessList;
+      if (this.client) {
+        // A player bot keeps the extra access for a minute
+        const stamp = ++this.resetAccessTimer;
+        this.addTimer(() => {
+          if (this.resetAccessTimer === stamp) this.botReset();
+        }, 600);
+        this.toChat(`<span class='notice'><span class='big'>Priority waypoint set by <b>${e(caller.name)}</b>. Proceed to <b>${e(endArea)}</b>.</span><br>${this.path.length - 1} meters to destination. You have been granted additional door access for 60 seconds.</span>`);
+      }
+      if (message) caller.toChat(`<span class='notice'>${e(this.name)} called to ${e(endArea)}. ${this.path.length - 1} meters to destination.</span>`);
+      this.pathset = true;
+      this.mode = BotMode.Responding;
+      this.tries = 0;
+    } else {
+      if (message) caller.toChat("<span class='danger'>Failed to calculate a valid route. Ensure destination is clear of obstructions and within range.</span>");
+      this.callingAi = null;
+      this.setPath(null);
+    }
+  }
+  /** call_mode(): on the way to the AI's waypoint */
+  callMode() {
+    const success = this.botMove(this.aiWaypoint, 3);
+    if (!success) {
+      if (this.callingAi) {
+        this.callingAi.toChat(this.getTurf() === this.aiWaypoint ? `<span class='notice'>${e(this.name)} successfully arrived to waypoint.</span>` : `<span class='danger'>${e(this.name)} failed to reach waypoint.</span>`);
+        this.callingAi = null;
+      }
+      this.botReset();
+    }
+  }
+
   botReset() {
-    this.path = [];
-    this.patrolTarget = null;
+    if (this.callingAi) {
+      this.callingAi.toChat("<span class='danger'>Call command to a bot has been reset.</span>");
+      this.callingAi = null;
+    }
+    this.resetAccessTimer++;
+    this.setPath(null);
     this.summonTarget = null;
-    this.mode = BotMode.Idle;
+    this.pathset = false;
+    this.access = [...this.prevAccess];
     this.tries = 0;
-    this.frustration = 0;
-    this.ignore.clear();
+    this.mode = BotMode.Idle;
   }
-  /** say it out loud, or on our department channel */
-  announce(text: string, channel: string | null = null) {
-    if (!this.on) return;
-    if (channel && this.radio) {
-      const f = FREQS[channel] ?? FREQS.Common;
-      broadcast(this.radio, this, text, "galactic_common", f);
-    } else this.say(text);
+
+  // ---- patrol and summon ----
+
+  /** bot_patrol(): a step now, and another half a second later */
+  botPatrol() {
+    this.patrolStep();
+    this.addTimer(() => {
+      if (this.mode === BotMode.Patrol) this.patrolStep();
+    }, 5);
   }
-  /** Doors we can open count as open for pathing */
-  passThrough = (blocker: Atom) => blocker instanceof Door && !blocker.locked && !blocker.welded && (!blocker.reqAccess?.length && !blocker.reqOneAccess?.length ? true : blocker.checkAccessList(this.getAccess()));
-  setPath(to: Turf | null, minDist = 0, max = 2000) {
-    const here = this.getTurf();
-    this.path = to && here ? findPath(this, here, to, { passThrough: this.passThrough, minDist, maxNodes: max }) ?? [] : [];
-    return this.path.length > 0 || (!!to && !!here && Math.abs(here.x - to.x) + Math.abs(here.y - to.y) <= minDist);
-  }
-  /** Take a step along the path. false if blocked */
-  stepPath(): boolean {
-    const next = this.path[0];
-    const here = this.getTurf();
-    if (!next || !here) return false;
-    if (next === here) {
-      this.path.shift();
-      return true;
-    }
-    const dx = next.x - here.x, dy = next.y - here.y;
-    const dir = (dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0);
-    if (this.step(dir)) {
-      this.path.shift();
+  startPatrol() {
+    // Trapped: stop trying to patrol
+    if (this.tries >= BOT_STEP_MAX_RETRIES) {
+      this.autoPatrol = false;
       this.tries = 0;
-      return true;
+      this.botSpeak("Unable to start patrol.");
+      return;
     }
-    // Probably a door opening in our face. Try again next tick, then give up
-    if (++this.tries >= 6) {
-      this.path = [];
-      this.tries = 0;
+    if (!this.autoPatrol) {
+      this.mode = BotMode.Idle;
+      return;
+    }
+    if (this.patrolTarget) {
+      this.calcPath();
+      if (!this.path.length) {
+        this.patrolTarget = null;
+        return;
+      }
+      this.mode = BotMode.Patrol;
+    } else {
+      this.botSpeak("Engaging patrol mode.");
+      this.findPatrolTarget();
+      this.tries++;
+    }
+  }
+  /** patrol_step(): one step of the patrol */
+  patrolStep() {
+    if (this.client) return;
+    if (this.loc === this.patrolTarget) {
+      // The next beacon matching the target, or the nearest one
+      if (!this.getNextPatrolTarget()) this.findPatrolTarget();
+      return;
+    }
+    if (this.path.length && this.patrolTarget) {
+      if (this.path[0] === this.loc) {
+        this.incrementPath();
+        return;
+      }
+      const moved = this.botMove(this.patrolTarget);
+      if (!moved) {
+        this.addTimer(() => {
+          this.calcPath();
+          if (!this.path.length) this.findPatrolTarget();
+          this.tries = 0;
+        }, 2);
+      }
+    } else this.mode = BotMode.StartPatrol;
+  }
+  /** find_patrol_target(): the nearest beacon */
+  findPatrolTarget() {
+    this.nearestBeacon = null;
+    this.newDestination = null;
+    this.findNearestBeacon();
+    if (this.nearestBeacon) {
+      this.patrolTarget = this.nearestBeaconLoc;
+      this.destination = this.nextDestination;
+    } else {
+      this.autoPatrol = false;
+      this.mode = BotMode.Idle;
+      this.botSpeak("Disengaging patrol mode.");
+    }
+  }
+  /** get_next_patrol_target(): the beacon named as the next stop */
+  getNextPatrolTarget(): boolean {
+    for (const NB of patrolBeacons(this.z)) {
+      if (NB.location !== this.nextDestination) continue;
+      this.destination = this.newDestination;
+      this.patrolTarget = NB.getTurf();
+      this.nextDestination = NB.codes.next_patrol ?? null;
+      return true;
     }
     return false;
   }
-  /** Walk toward a turf/atom along a fresh path (original bot_move) */
-  moveTo(dest: Atom, minDist = 0) {
-    const t = dest.getTurf();
-    if (!t) return false;
-    const last = this.path[this.path.length - 1];
-    if (!this.path.length || !last || Math.abs(last.x - t.x) + Math.abs(last.y - t.y) > minDist) this.setPath(t, minDist);
-    let moved = false;
-    for (let i = 0; i < this.baseSpeed && this.path.length; i++) moved = this.stepPath() || moved;
-    return moved;
-  }
-
-  // ---- patrol (original start_patrol/patrol_step/find_nearest_beacon) ----
-  findPatrolTarget() {
-    const here = this.getTurf();
-    if (!here) return;
-    let best: NavBeacon | null = null;
-    let bd = Infinity;
-    for (const b of patrolBeacons(this.z)) {
-      const d = Math.max(Math.abs(b.x - here.x), Math.abs(b.y - here.y));
-      if (d > 1 && d < bd) {
-        best = b;
-        bd = d;
+  /** find_nearest_beacon(): the original only takes the next stop from beacons that replace the first found */
+  findNearestBeacon() {
+    for (const NB of patrolBeacons(this.z)) {
+      const dist = Math.max(Math.abs(this.x - NB.x), Math.abs(this.y - NB.y));
+      if (this.nearestBeacon) {
+        const near = this.nearestBeaconLoc!;
+        if (dist > 1 && dist < Math.max(Math.abs(this.x - near.x), Math.abs(this.y - near.y))) {
+          this.nearestBeacon = NB.location;
+          this.nearestBeaconLoc = NB.getTurf();
+          this.nextDestination = NB.codes.next_patrol ?? null;
+        }
+      } else if (dist > 1) {
+        this.nearestBeacon = NB.location;
+        this.nearestBeaconLoc = NB.getTurf();
       }
     }
-    if (!best) {
-      this.autoPatrol = false;
-      this.mode = BotMode.Idle;
-      this.announce("Disengaging patrol mode.");
-      return;
-    }
-    this.patrolTarget = best.getTurf();
-    this.nextDestination = best.codes.next_patrol ?? null;
+    this.patrolTarget = this.nearestBeaconLoc;
+    this.destination = this.nearestBeacon;
   }
-  nextPatrolTarget() {
-    const b = patrolBeacons(this.z).find((x) => x.location === this.nextDestination);
-    if (!b) return false;
-    this.patrolTarget = b.getTurf();
-    this.nextDestination = b.codes.next_patrol ?? null;
-    return true;
+
+  /** bot_control(): PDA commands. Emagged bots and bots with remote control off obey no one */
+  botControl(command: string, user: Mob, userAccess: number[] = []): boolean | void {
+    if (!this.on || this.emagged === 2 || this.remoteDisabled) return true;
+    if (this.client) this.botControlMessage(command, user);
+    switch (command) {
+      case "patroloff":
+        this.botReset();
+        this.autoPatrol = false;
+        break;
+      case "patrolon":
+        this.autoPatrol = true;
+        break;
+      case "summon":
+        this.botReset();
+        this.summonTarget = user.getTurf();
+        if (userAccess.length) this.access = [...userAccess, ...this.prevAccess];
+        this.mode = BotMode.Summon;
+        this.botSpeak("Responding.", this.radioChannel);
+        this.calcSummonPath();
+        break;
+      case "ejectpai":
+        this.ejectpairemote(user);
+        break;
+    }
   }
-  patrolStep() {
-    if (!this.autoPatrol) return void (this.mode = BotMode.Idle);
-    if (!this.patrolTarget) {
-      this.announce("Engaging patrol mode.");
-      this.findPatrolTarget();
-      if (!this.patrolTarget) return;
-    }
-    if (this.getTurf() === this.patrolTarget) {
-      if (!this.nextPatrolTarget()) this.findPatrolTarget();
-      this.path = [];
-      return;
-    }
-    this.mode = BotMode.Patrol;
-    if (!this.moveTo(this.patrolTarget) && !this.path.length) {
-      if (!this.setPath(this.patrolTarget)) this.findPatrolTarget();
+  botControlMessage(command: string, user: Mob) {
+    const msgs: Record<string, string> = {
+      patroloff: "<span class='warning big'>STOP PATROL</span>",
+      patrolon: "<span class='warning big'>START PATROL</span>",
+      summon: `<span class='warning big'>PRIORITY ALERT:${e(user.name)} in ${e(user.getTurf()?.area.name ?? "")}!</span>`,
+      stop: "<span class='warning big'>STOP!</span>",
+      go: "<span class='warning big'>GO!</span>",
+      home: "<span class='warning big'>RETURN HOME!</span>",
+    };
+    if (command === "ejectpai") return;
+    this.toChat(msgs[command] ?? `<span class='warning'>Unidentified control sequence received:${e(command)}</span>`);
+  }
+  botSummon() {
+    this.summonStep();
+  }
+  calcPath(avoid: Turf | null = null) {
+    this.checkBotAccess();
+    this.setPath(this.getPathTo(this.patrolTarget, 120, this.access, avoid));
+  }
+  calcSummonPath(avoid: Turf | null = null) {
+    this.checkBotAccess();
+    this.setPath(this.getPathTo(this.summonTarget, 150, this.access, avoid));
+    if (!this.path.length) {
+      this.botSpeak("Summon command failed, destination unreachable.", this.radioChannel);
+      this.botReset();
     }
   }
   summonStep() {
-    if (!this.summonTarget) return void (this.mode = BotMode.Idle);
-    if (this.getTurf() === this.summonTarget || (!this.moveTo(this.summonTarget) && !this.path.length)) {
-      if (this.getTurf() !== this.summonTarget) this.announce("Unable to reach destination.");
+    if (this.client) return;
+    if (this.loc === this.summonTarget) {
       this.botReset();
+      return;
     }
-  }
-  /** The AI (or a PDA) calling us somewhere */
-  callBot(caller: Mob, waypoint: Turf) {
-    this.botReset();
-    this.summonTarget = waypoint;
-    this.mode = this.isType("/mob/living/simple_animal/bot") && caller.isType("/mob/living/silicon/ai") ? BotMode.Responding : BotMode.Summon;
-    this.announce(caller.isType("/mob/living/silicon/ai") ? "Priority waypoint set by AI. Proceeding." : "Responding.");
+    if (this.path.length && this.summonTarget) {
+      if (this.path[0] === this.loc) {
+        this.incrementPath();
+        return;
+      }
+      const moved = this.botMove(this.summonTarget, 3);
+      if (!moved) {
+        this.addTimer(() => {
+          this.calcSummonPath();
+          this.tries = 0;
+        }, 2);
+      }
+    } else this.calcSummonPath();
   }
 
-  override aiTick() {
-    if (!this.on || this.stat !== Stat.Conscious || this.client) return;
-    if (this.mode === BotMode.Summon || this.mode === BotMode.Responding) return this.summonStep();
-    this.botAction();
+  /** Bump(): leave no door unopened */
+  override bump(M: Atom) {
+    super.bump(M);
+    if ((M.isType("/obj/machinery/door/airlock") || M.isType("/obj/machinery/door/window")) && M instanceof Door) {
+      if (M.checkAccessList(this.access)) {
+        M.open();
+        this.frustration = 0;
+      }
+    }
   }
-  /** What the bot does when its not being summoned. Subclasses fill it in */
-  abstract botAction(): void;
 
-  // ---- interaction ----
-  override attackBy(item: Item, user: Mob) {
-    const id = (item as Item & { getId?: () => { access: number[] } | null }).getId?.();
-    if (id) {
-      if (this.botEmagged) return user.toChat("<span class='danger'>ERROR</span>"), true;
-      if (this.open) return user.toChat("<span class='warning'>Please close the access panel before locking it.</span>"), true;
-      // Original bot_core req_one_access: robotics + the bot's own department
-      if (id.access.includes(ACCESS.robotics) || this.unlockAccess().some((a) => id.access.includes(a))) {
-        this.locked = !this.locked;
-        user.toChat(`Controls are now ${this.locked ? "locked" : "unlocked"}.`);
-        updateUIs(this);
-      } else user.toChat("<span class='warning'>Access denied.</span>");
-      return true;
-    }
-    if (item.isTool("screwdriver")) {
-      if (this.locked) return user.toChat("<span class='warning'>The maintenance panel is locked.</span>"), true;
-      this.open = !this.open;
-      user.toChat(`<span class='notice'>The maintenance panel is now ${this.open ? "opened" : "closed"}.</span>`);
-      return true;
-    }
-    if (item.isTool("welder") && user.intent !== "harm") {
-      if (this.health >= this.maxHealth) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} does not need a repair!</span>`), true;
-      if (!this.open) return user.toChat("<span class='warning'>Unable to repair with the maintenance panel closed!</span>"), true;
-      this.adjustBruteLoss(-10);
-      this.adjustFireLoss(-10);
-      user.visibleMessage(`${escapeHtml(user.name)} repairs ${escapeHtml(this.name)}!`, `<span class='notice'>You repair ${escapeHtml(this.name)}.</span>`, undefined, user);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override attackHand(user: Mob) {
-    if (user.intent === "harm") return super.attackHand(user);
-    openUI(user, this);
-    return true;
-  }
-  override attackAI(user: Mob) {
-    openUI(user, this);
-    return true;
-  }
-  override emagAct(user: Mob | null) {
-    if (this.locked) {
-      this.locked = false;
-      user?.toChat(`<span class='notice'>You bypass ${escapeHtml(this.name)}'s controls.</span>`);
-      return true;
-    }
-    if (!this.open || this.botEmagged) return false;
-    this.botEmagged = true;
-    this.locked = true;
-    this.botReset();
-    user?.toChat(`<span class='warning'>You short out ${escapeHtml(this.name)}'s ${this.emagNoun()}.</span>`);
-    log(LogCategory.Game, `${user?.ckey ?? "?"} emagged ${this.name}`);
-    doSparks(3, this);
-    return true;
-  }
-  emagNoun() {
-    return "programming";
-  }
-  override death(gibbed = false) {
-    this.visibleMessage(`<span class='boldannounce'>${escapeHtml(this.name)} blows apart!</span>`);
-    doSparks(3, this);
-    this.dropParts();
-    super.death(gibbed);
-    this.qdel();
-  }
-  /** Who can unlock the control panel besides robotics (original bot_core req_one_access) */
-  unlockAccess(): number[] {
-    return [];
-  }
-  /** What falls out when we explode */
-  dropParts() {}
+  // ---- the control panel ----
 
-  uiCanUse(user: Mob) {
-    return user.isType("/mob/living/silicon") || (user.adjacent(this) && !user.incapacitated());
+  showControls(M: Mob) {
+    this.users.add(M);
+    M.client?.openWindow({ id: `bot:${this.id}`, kind: "browse", title: this.windowName, width: 350, height: 600, data: { html: this.getControls(M) } });
   }
-  silicon(user: Mob) {
+  updateControls() {
+    for (const M of [...this.users]) {
+      if (M.destroyed || !M.client) {
+        this.users.delete(M);
+        continue;
+      }
+      this.showControls(M);
+    }
+  }
+  getControls(_M: Mob): string {
+    return "PROTOBOT - NOT FOR USE";
+  }
+  /** A link in the control panel */
+  link(params: Record<string, unknown>, label: string): string {
+    return `<a href='#' data-act='bot' data-p='${e(JSON.stringify({ bot: this.id, ...params }))}'>${label}</a>`;
+  }
+  isSiliconOrAdmin(user: Mob) {
     return user.isType("/mob/living/silicon") || (user.isType("/mob/dead") && user.hasUnlimitedAccess());
   }
-  uiData(user: Mob) {
-    return {
-      name: this.name,
-      on: this.on,
-      mode: MODE_NAMES[this.mode],
-      locked: this.locked && !this.silicon(user),
-      open: this.open,
-      emagged: this.botEmagged,
-      silicon: this.silicon(user),
-      hacked: this.hacked,
-      autoPatrol: this.autoPatrol,
-      settings: this.settings(),
-    };
-  }
-  /** Bot specific toggles: [id, label, value] */
-  settings(): [string, string, boolean | string][] {
-    return [];
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "power") {
+  /** Topic(): the panel's links */
+  topic(user: Mob, params: Record<string, unknown>): boolean {
+    if (params.close) {
+      this.users.delete(user);
+      return true;
+    }
+    if (this.topicDenied(user)) {
+      user.toChat(`<span class='warning'>${e(this.name)}'s interface is not responding!</span>`);
+      return true;
+    }
+    if (params.power && (this.coreAllowed(user) || !this.locked)) {
       if (this.on) this.turnOff();
       else this.turnOn();
-      return true;
     }
-    if (this.locked && !this.silicon(user)) return false;
-    if (action === "patrol") {
-      this.autoPatrol = !this.autoPatrol;
-      this.botReset();
-      return true;
+    switch (params.operation) {
+      case "patrol":
+        this.autoPatrol = !this.autoPatrol;
+        this.botReset();
+        break;
+      case "remote":
+        this.remoteDisabled = !this.remoteDisabled;
+        break;
+      case "hack":
+        if (this.emagged !== 2) {
+          this.emagged = 2;
+          this.hacked = true;
+          this.locked = true;
+          user.toChat(`<span class='warning'>${e(this.textHack)}</span>`);
+          messageAdmins(`Safety lock of ${e(this.name)} was disabled by ${e(user.ckey ?? user.name)}`);
+          log(LogCategory.Game, `Safety lock of ${this.name} was disabled by ${user.ckey}`);
+          this.botReset();
+        } else if (!this.hacked) user.toChat(`<span class='boldannounce'>${e(this.textDehackFail)}</span>`);
+        else {
+          this.emagged = 0;
+          this.hacked = false;
+          user.toChat(`<span class='notice'>${e(this.textDehack)}</span>`);
+          log(LogCategory.Game, `Safety lock of ${this.name} was re-enabled by ${user.ckey}`);
+          this.botReset();
+        }
+        break;
+      case "ejectpai":
+        if (this.paicard && (!this.locked || this.isSiliconOrAdmin(user))) {
+          user.toChat(`<span class='notice'>You eject ${e(this.paicard.name)} from ${e(this.botName)}</span>`);
+          this.ejectpai(user);
+        }
+        break;
     }
-    if (action === "hack" && this.silicon(user)) {
-      this.hacked = !this.hacked;
-      this.botEmagged = this.hacked;
-      user.toChat(this.hacked ? `<span class='warning'>You corrupt ${escapeHtml(this.name)}'s programming.</span>` : `<span class='notice'>You reset ${escapeHtml(this.name)}'s programming.</span>`);
-      this.botReset();
-      return true;
-    }
-    if (action === "setting") return this.toggle(String(params.id));
     return false;
   }
-  toggle(_id: string): boolean {
+  /** topic_denied(): an emagged bot obeys no human; a hacked one only silicons and admins */
+  topicDenied(user: Mob): boolean {
+    const silicon = user.isType("/mob/living/silicon");
+    if (!silicon && !(user.isType("/mob/dead") && user.hasUnlimitedAccess()) && (!user.adjacent(this) || user.incapacitated())) return true;
+    if (this.emagged === 2) {
+      if (!this.hacked) return true;
+      if (!this.isSiliconOrAdmin(user)) return true;
+    }
     return false;
   }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.health < this.maxHealth) l.push(this.health > this.maxHealth / 3 ? "<span class='warning'>It looks slightly damaged.</span>" : "<span class='warning'>It looks severely damaged!</span>");
-    l.push(`Its maintenance panel is ${this.open ? "open" : "closed"}.`);
-    return l;
+  /** hack(): the safety lock for silicons, the remote control switch for humans with access */
+  hack(user: Mob): string {
+    let hack = "";
+    if (this.isSiliconOrAdmin(user)) {
+      hack += `${this.emagged === 2 ? "Software compromised! Unit may exhibit dangerous or erratic behavior." : "Unit operating normally. Release safety lock?"}<BR>`;
+      hack += `Harm Prevention Safety System: ${this.link({ operation: "hack" }, this.emagged ? "<span class='bad'>DANGER</span>" : "Engaged")}<BR>`;
+    } else if (!this.locked) hack += `Remote network control radio: ${this.link({ operation: "remote" }, this.remoteDisabled ? "Disconnected" : "Connected")}<BR>`;
+    return hack;
+  }
+  /** showpai(): the personality card slot */
+  showpai(user: Mob): string {
+    let eject = "";
+    if (!this.locked || this.isSiliconOrAdmin(user)) {
+      if (this.paicard || this.allowPai) {
+        eject += "Personality card status: ";
+        if (this.paicard) eject += this.link({ operation: "ejectpai" }, this.client ? "Active" : "Inactive");
+        else if (!this.allowPai || this.ckey) eject += "Unavailable";
+        else eject += "Not inserted";
+        eject += "<BR>";
+      }
+      eject += "<BR>";
+    }
+    return eject;
+  }
+
+  // ---- pAI cards ----
+
+  insertpai(user: Mob, card: Item & { pai?: Mob | null }) {
+    if (this.paicard) return void user.toChat(`<span class='warning'>A ${e(this.paicard.name)} is already inserted!</span>`);
+    if (!this.allowPai || this.ckey) return void user.toChat(`<span class='warning'>${e(this.name)} is not compatible with ${e(card.name)}</span>`);
+    if (this.locked || this.open) return void user.toChat("<span class='warning'>The personality slot is locked.</span>");
+    const pai = card.pai;
+    if (!pai || !pai.client) return void user.toChat(`<span class='warning'>${e(card.name)} is inactive.</span>`);
+    if (!user.transferItemTo(card, this)) return;
+    this.paicard = card;
+    user.visibleMessage(`${e(user.name)} inserts ${e(card.name)} into ${e(this.name)}!`, `<span class='notice'>You insert ${e(card.name)} into ${e(this.name)}.</span>`);
+    const p = pai.client;
+    p.setMob(this);
+    this.toChat("<span class='notice'>You sense your form change as you are uploaded into this bot.</span>");
+    this.botName = this.name;
+    this.name = pai.name;
+    this.faction = [...((user as Mob & { faction?: string[] }).faction ?? ["neutral"])];
+    this.languages = [...pai.languages];
+    log(LogCategory.Attack, `${user.ckey} uploaded ${pai.name} to ${this.botName}`);
+    return true;
+  }
+  ejectpai(user: Mob | null = null, announce = true) {
+    const card = this.paicard;
+    if (!card) return;
+    const pai = card.pai;
+    const p = this.client;
+    if (p && pai) p.setMob(pai);
+    else if (p) this.ghostize(false);
+    this.ckey = null;
+    card.forceMove(this.loc);
+    log(LogCategory.Attack, `${user?.ckey ?? this.name} ejected ${pai?.name ?? "a pAI"} from ${this.botName}`);
+    if (announce && pai) pai.toChat(`<span class='notice'>You feel your control fade as ${e(card.name)} ejects from ${e(this.botName)}.</span>`);
+    this.paicard = null;
+    this.name = this.botName;
+    this.faction = ["neutral", "silicon", "turret"];
+  }
+  ejectpairemote(user: Mob) {
+    if (this.coreAllowed(user) && this.paicard) {
+      this.botSpeak("Ejecting personality chip.", this.radioChannel);
+      this.ejectpai(user);
+    }
+  }
+
+  /** Login()/Logout(): player access, and the call is dropped when they leave */
+  onLogin() {
+    for (const a of this.playerAccess) if (!this.access.includes(a)) this.access.push(a);
+  }
+  onLogout() {
+    this.botReset();
+  }
+
+  // ---- the path HUD ----
+
+  setPath(newpath: Turf[] | null) {
+    this.path = newpath ? [...newpath] : [];
+  }
+  incrementPath() {
+    if (this.path.length) this.path.shift();
+  }
+  /** DIAG_PATH_HUD: the path drawn on the floor, for the bot and diagnostic HUD users */
+  pathOverlays(): Overlay[] {
+    const here = this.getTurf();
+    if (!here) return [];
+    const out: Overlay[] = [];
+    this.path.forEach((T, i) => {
+      if (T === here || T.z !== here.z) return;
+      const prev = i > 0 ? this.path[i - 1] : here;
+      out.push({ icon: "icons/mob/aibots", state: "path_indicator", px: (T.x - here.x) * 32, py: (T.y - here.y) * 32, color: this.pathImageColor, dir: dirTo(prev.x, prev.y, T.x, T.y) || 1, layer: 2.1 });
+    });
+    return out;
+  }
+
+  /** update_icon(): its base icon state, with 1 or 0 for on */
+  baseIconState(): string {
+    return String(resolvedVars(this.type).iconState ?? "");
+  }
+  override updateIconState() {
+    this.iconState = `${this.baseIconState()}${this.on ? 1 : 0}`;
+  }
+
+  /** The bot's own action buttons, when a player controls it */
+  override revive(full = false) {
+    const r = super.revive(full);
+    this.updateIcon();
+    return r;
   }
 }
 
+registerUI("bot", (p, action, params) => {
+  const B = world.get(Number(params.bot));
+  const user = p.mob;
+  if (!(B instanceof Bot) || !user || action !== "bot") return;
+  if (!B.topic(user, params)) B.updateControls();
+});
+
 registerType("/obj/machinery/navbeacon", NavBeacon);
+
+void Living;
+void pick;

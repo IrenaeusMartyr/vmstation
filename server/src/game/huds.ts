@@ -100,12 +100,13 @@ function botModeState(b: Bot) {
     case BotMode.Cleaning: case BotMode.Repairing: case BotMode.Healing: return "hudworking";
     case BotMode.Patrol: case BotMode.StartPatrol: return "hudpatrol";
     case BotMode.PrepArrest: case BotMode.Arrest: case BotMode.Hunt: return "hudalert";
-    case BotMode.MoveToWork: return "hudmove";
+    // Moving to work for most bots, delivering or going home for MULEs
+    case BotMode.MoveToWork: case BotMode.Deliver: case BotMode.GoHome: case BotMode.Nav: return "hudmove";
     default: return "";
   }
 }
 /** The diagnostic hud: silicons, bots, mechs and electrified airlocks */
-function diagOverlays(target: Atom): Overlay[] {
+function diagOverlays(target: Atom, advanced = false): Overlay[] {
   const out: Overlay[] = [];
   const add = (state: string, layer: number) => state && out.push({ icon: ICON, state, layer });
   if (target instanceof Silicon) {
@@ -116,6 +117,8 @@ function diagOverlays(target: Atom): Overlay[] {
     add(`huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
     add(target.on ? "hudstat" : target.stat ? "hudoffline" : "huddead2", 40.1);
     add(botModeState(target), 40.2);
+    // DIAG_PATH_HUD, on the advanced diagnostic HUD: the route it is following
+    if (advanced) out.push(...target.pathOverlays());
   } else if (target instanceof Mecha) {
     add(`huddiag${roundDiagBar(target.objIntegrity / target.maxIntegrity)}`, 40);
     add(battState(target.cell), 40.1);
@@ -139,8 +142,9 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   const types = hudsOf(viewer);
   if (!types.length || target === viewer) return null;
   const diag = types.includes(HudType.Diagnostic) || types.includes(HudType.DiagnosticBasic);
-  if (!(target instanceof Living)) return diag ? diagOverlays(target) : null;
-  const out: Overlay[] = diag ? diagOverlays(target) : [];
+  const advanced = types.includes(HudType.Diagnostic);
+  if (!(target instanceof Living)) return diag ? diagOverlays(target, advanced) : null;
+  const out: Overlay[] = diag ? diagOverlays(target, advanced) : [];
   if (types.includes(HudType.Medical)) {
     out.push({ icon: ICON, state: healthState(target), layer: 40 });
     const sick = diseasesOf(target).length > 0;

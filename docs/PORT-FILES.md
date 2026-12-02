@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1296 ported, 1142 typetree only, 490 not ported, 2928 files.
+Totals: 1299 ported, 1139 typetree only, 490 not ported, 2928 files.
 
 ## code
 
@@ -91,7 +91,7 @@ Totals: 1296 ported, 1142 typetree only, 490 not ported, 2928 files.
 | reagents.dm | not ported | 0 | - |
 | reagents_specific_heat.dm | not ported | 0 | - |
 | research.dm | not ported | 0 | - |
-| robots.dm | ported | 0 | [src/game/items/cartridges.ts](../server/src/game/items/cartridges.ts) |
+| robots.dm | not ported | 0 | - |
 | role_preferences.dm | not ported | 0 | - |
 | rust_g.dm | not ported | 0 | - |
 | say.dm | ported | 0 | [src/game/speech.ts](../server/src/game/speech.ts) |
@@ -751,7 +751,7 @@ Totals: 1296 ported, 1142 typetree only, 490 not ported, 2928 files.
 | emitter.dm | typetree only | 1 | - |
 | explosive.dm | typetree only | 5 | - |
 | microwave.dm | typetree only | 1 | - |
-| mulebot.dm | typetree only | 1 | - |
+| mulebot.dm | ported | 1 | [src/game/mobs/bots/mulebot.ts](../server/src/game/mobs/bots/mulebot.ts) |
 | particle_accelerator.dm | typetree only | 1 | - |
 | r_n_d.dm | typetree only | 1 | - |
 | radio.dm | typetree only | 1 | - |
@@ -1227,7 +1227,7 @@ Totals: 1296 ported, 1142 typetree only, 490 not ported, 2928 files.
 | effects_other.dm | typetree only | 7 | - |
 | effects_smoke.dm | typetree only | 13 | - |
 | effects_sparks.dm | ported | 6 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
-| effects_water.dm | typetree only | 3 | - |
+| effects_water.dm | ported | 3 | [src/game/items/gear.ts](../server/src/game/items/gear.ts) |
 
 ## code/game/objects/effects/spawners
 
@@ -3327,7 +3327,7 @@ Totals: 1296 ported, 1142 typetree only, 490 not ported, 2928 files.
 | inventory.dm | not ported | 0 | - |
 | login.dm | not ported | 0 | - |
 | logout.dm | not ported | 0 | - |
-| mob.dm | not ported | 0 | - |
+| mob.dm | ported | 0 | [src/game/combat/threat.ts](../server/src/game/combat/threat.ts) |
 | mob_defines.dm | ported | 1 | [src/game/mobs/human.ts](../server/src/game/mobs/human.ts) |
 | mob_helpers.dm | ported | 0 | [src/game/speech.ts](../server/src/game/speech.ts) |
 | mob_movement.dm | ported | 0 | [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts) |
@@ -3633,17 +3633,17 @@ Totals: 1296 ported, 1142 typetree only, 490 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| SuperBeepsky.dm | typetree only | 2 | - |
+| SuperBeepsky.dm | ported | 2 | [src/game/mobs/bots/secbot.ts](../server/src/game/mobs/bots/secbot.ts) |
 | bot.dm | ported | 2 | [src/game/mobs/bots/bot.ts](../server/src/game/mobs/bots/bot.ts) |
-| cleanbot.dm | ported | 2 | [src/game/mobs/bots/types.ts](../server/src/game/mobs/bots/types.ts) |
+| cleanbot.dm | ported | 2 | [src/game/mobs/bots/cleanbot.ts](../server/src/game/mobs/bots/cleanbot.ts) |
 | construction.dm | ported | 8 | [src/game/mobs/bots/construction.ts](../server/src/game/mobs/bots/construction.ts) |
 | ed209bot.dm | ported | 3 | [src/game/mobs/bots/ed209.ts](../server/src/game/mobs/bots/ed209.ts) |
-| firebot.dm | ported | 2 | [src/game/mobs/bots/types.ts](../server/src/game/mobs/bots/types.ts) |
-| floorbot.dm | ported | 2 | [src/game/mobs/bots/types.ts](../server/src/game/mobs/bots/types.ts) |
-| honkbot.dm | ported | 2 | [src/game/mobs/bots/types.ts](../server/src/game/mobs/bots/types.ts) |
-| medbot.dm | ported | 4 | [src/game/mobs/bots/types.ts](../server/src/game/mobs/bots/types.ts) |
+| firebot.dm | ported | 2 | [src/game/mobs/bots/firebot.ts](../server/src/game/mobs/bots/firebot.ts) |
+| floorbot.dm | ported | 2 | [src/game/mobs/bots/floorbot.ts](../server/src/game/mobs/bots/floorbot.ts) |
+| honkbot.dm | ported | 2 | [src/game/mobs/bots/honkbot.ts](../server/src/game/mobs/bots/honkbot.ts) |
+| medbot.dm | ported | 4 | [src/game/mobs/bots/medbot.ts](../server/src/game/mobs/bots/medbot.ts) |
 | mulebot.dm | ported | 2 | [src/game/mobs/bots/mulebot.ts](../server/src/game/mobs/bots/mulebot.ts) |
-| secbot.dm | ported | 5 | [src/game/mobs/bots/types.ts](../server/src/game/mobs/bots/types.ts) |
+| secbot.dm | ported | 5 | [src/game/mobs/bots/secbot.ts](../server/src/game/mobs/bots/secbot.ts) |
 
 ## code/modules/mob/living/simple_animal/friendly
 

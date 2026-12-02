@@ -24,6 +24,8 @@ export class Movable extends Atom {
   pulling: Movable | null = null;
   /** Thrown things fly. this is set while airborne */
   throwing: { target: Turf; speed: number; range: number; thrower: Atom | null } | null = null;
+  /** thrownby: whoever last threw it */
+  thrownBy: Atom | null = null;
   /** move_resist from tg, how hard it is to shove us */
   moveResist = 1000;
   /** pressure_resistance: how much of a pressure difference it takes to blow this about */
@@ -201,6 +203,7 @@ export class Movable extends Atom {
   throwAt(target: Turf, range: number, speed: number, thrower: Atom | null) {
     if (this.anchored) return false;
     this.throwing = { target, range, speed, thrower };
+    this.thrownBy = thrower;
     world.flying.add(this);
     return true;
   }

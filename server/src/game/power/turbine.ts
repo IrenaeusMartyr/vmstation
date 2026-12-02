@@ -81,7 +81,7 @@ export class Compressor extends PowerMachine {
     if (!this.turbine) this.stat = BROKEN;
     if (this.stat & BROKEN || this.panelOpen || !this.starter) return undefined;
     this.rpm = 0.9 * this.rpm + 0.1 * this.rpmtarget;
-    // A simplified intake: a tenth of the moles on the inlet tile
+    // The intake takes a tenth of the moles on the inlet tile (the original notes this as its own simplification)
     const inturf = this.inturf;
     const env = airOf(inturf);
     if (env && inturf) {

@@ -119,13 +119,9 @@ export class AtmosNozzle extends Extinguisher {
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     const tankWater = () => this.tank?.reagents.list.find((r) => r.path === "/datum/reagent/water")?.volume ?? 0;
     if (this.mode === "extinguisher") {
-      // The extinguisher spends the tank's water
-      this.maxWater = this.tank?.volume ?? this.maxWater;
-      this.water = tankWater();
-      const before = this.water;
+      // The nozzle sprays straight from the tank's reagents
+      if (this.tank) this.reagents = this.tank.reagents;
       super.afterAttack(target, user, proximity);
-      const used = before - this.water;
-      if (used > 0) this.tank?.reagents.remove("/datum/reagent/water", used);
       return;
     }
     const t = target.getTurf();

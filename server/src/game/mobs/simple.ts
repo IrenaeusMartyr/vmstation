@@ -117,6 +117,9 @@ export class SimpleAnimal extends Living {
    * UnarmedAttack() -> attack_animal(): a player-controlled animal without hands attacks (or nuzzles) whatever it
    * clicks. Dextrous animals use their hands instead. Returns true when it handled the click
    */
+  /** Called after an alien's attack_alien() on this animal (the securitron turns on its attacker) */
+  afterAttackAlien(_user: Mob) {}
+
   unarmedAttackSpecial(target: Atom): boolean {
     if (this.dextrous || this.stat !== Stat.Conscious) return false;
     this.faceAtom(target);

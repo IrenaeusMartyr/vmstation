@@ -27,7 +27,10 @@ test("gear", async () => {
   const ext = world.spawn<any>("/obj/item/extinguisher", floor);
   doc.putInHand(ext, doc.activeHand);
   ext.attackSelf(doc);
+  // The spray has a 1.2 second cooldown from the start of the round, and world.time stands still in unit tests
+  world.time = 1000;
   ext.afterAttack(pat, doc, true);
+  await new Promise((r) => setTimeout(r, 1500));
   assert.ok(!pat.onFire, "extinguished");
   doc.unequip(ext, true);
   doc.equipToSlot(world.spawn<any>("/obj/item/clothing/glasses/meson", floor), "glasses", true);

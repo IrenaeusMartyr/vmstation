@@ -11,8 +11,8 @@ import { Pda } from "./items";
 import { Signaler } from "./assembly";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Bot } from "../mobs/bots/bot";
-import { Mulebot, deliveryBeacons } from "../mobs/bots/mulebot";
+import { Bot, botsList } from "../mobs/bots/bot";
+import { Mulebot } from "../mobs/bots/mulebot";
 import { datacore } from "../machinery/consoles";
 import { PowerMonitor } from "../machinery/monitors";
 import { statusDisplays } from "../machinery/status_display";
@@ -33,12 +33,6 @@ export const CART = {
   SECURITY: 1 << 0, ENGINE: 1 << 1, ATMOS: 1 << 2, MEDICAL: 1 << 3, MANIFEST: 1 << 4, CLOWN: 1 << 5, MIME: 1 << 6, JANITOR: 1 << 7,
   REAGENT_SCANNER: 1 << 8, NEWSCASTER: 1 << 9, REMOTE_DOOR: 1 << 10, STATUS_DISPLAY: 1 << 11, QUARTERMASTER: 1 << 12, HYDROPONICS: 1 << 13, DRONEPHONE: 1 << 14,
 };
-/** Original __DEFINES/robots.dm bot_type flags */
-const BOT_FLAGS: [string, number][] = [
-  ["/mob/living/simple_animal/bot/secbot", 1], ["/mob/living/simple_animal/bot/ed209", 1], ["/mob/living/simple_animal/bot/mulebot", 2], ["/mob/living/simple_animal/bot/floorbot", 4],
-  ["/mob/living/simple_animal/bot/cleanbot", 8], ["/mob/living/simple_animal/bot/medbot", 16], ["/mob/living/simple_animal/bot/honkbot", 32], ["/mob/living/simple_animal/bot/firebot", 64],
-];
-const botFlag = (b: Bot) => BOT_FLAGS.find(([p]) => b.isType(p))?.[1] ?? 0;
 
 export class Cartridge extends Item {
   override type = "/obj/item/cartridge";
@@ -172,18 +166,28 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
         { text: "<b>Requested Orders:</b>" }, ...(cargo.requests.length ? cargo.requests.map((o) => ({ text: `#${o.id} - ${e(o.pack.name)} requested by ${e(o.orderer)}${o.reason ? `<br>Comment: ${e(o.reason)}` : ""}` })) : [{ text: "None" }]),
       ] };
     case "bots": {
+      // bot_control(): only switched-on, remotely controllable bots of this cartridge's types on the same z-level
       if (!c) return null;
-      const bots = [...world.instancesOf(Bot)].filter((a) => !a.destroyed && a.z === p.z && (botFlag(a) & c.botAccessFlags) !== 0);
-      const b = s !== null ? bots.find((x) => x.id === s) : null;
-      if (!b) return { title: "Bots Interlink", rows: bots.length ? bots.map((x) => ({ text: `${e(x.name)} - <i>${where(x)}</i>`, buttons: [{ label: "Select", act: "cartsel", params: { id: x.id } }] })) : [{ text: "No bots found." }] };
-      const rows: Row[] = [{ text: `<b>${e(b.name)}</b><br>Location: ${where(b)}<br>Status: ${b.on ? "On" : "Off"}` }];
+      const bots = [...botsList].filter((a) => !a.destroyed && a.on && a.z === p.getTurf()?.z && !a.remoteDisabled && (c.botAccessFlags & a.botType) !== 0);
+      const b = s !== null ? [...botsList].find((x) => x.id === s && !x.destroyed) : null;
+      if (!b) return { title: "Bots Interlink", rows: bots.length ? bots.map((x) => ({ text: `<b>${e(x.name)}</b> (${x.getMode()})`, buttons: [{ label: "Select", act: "cartsel", params: { id: x.id } }] })) : [{ text: "No bots found." }] };
+      const rows: Row[] = [{ text: `<b>${e(b.name)}</b><br>Model: ${e(b.model)}<br>Location: ${e(b.getTurf()?.area.name ?? "")}<br>Mode: ${b.getMode()}` }];
+      if (b.allowPai) {
+        const pai = b.paicard?.pai;
+        rows.push({ text: `pAI: ${pai ? e(pai.name) : "<i>none</i>"}`, buttons: pai && b.coreAllowed(user) ? [{ label: "Eject", act: "botcmd", params: { cmd: "ejectpai" } }] : [] });
+      }
       if (b instanceof Mulebot) {
-        rows.push({ text: `Mode: ${e(b.muleMode)}<br>Load: ${e(b.cargo?.name ?? "None")}<br>Destination: ${e(b.destination || "None")}<br>Power: ${b.cell ? Math.round((b.cell.charge / b.cell.maxcharge) * 100) + "%" : "No cell"}` });
-        rows.push({ buttons: [{ label: "Stop", act: "botcmd", params: { cmd: "stop" } }, { label: "Proceed", act: "botcmd", params: { cmd: "go" } }, { label: "Return Home", act: "botcmd", params: { cmd: "home" } }, { label: "Unload", act: "botcmd", params: { cmd: "unload" } }] });
-        rows.push({ buttons: [{ label: "Set Destination", act: "botcmd", params: { cmd: "destination" } }, { label: "Auto Return", act: "botcmd", params: { cmd: "autoret" }, on: !!b.autoReturn }, { label: "Auto Pickup", act: "botcmd", params: { cmd: "autopick" }, on: !!b.autoPickup }] });
+        // MULEbots take their commands with the receiver wire check
+        const L = b.load;
+        rows.push({ text: `Current Load: ${!L ? "<i>none</i>" : e(L.name)}`, buttons: L ? [{ label: "Unload", act: "mulecmd", params: { cmd: "unload" } }] : [] });
+        rows.push({ text: `Destination: ${b.destination ? e(b.destination) : "<i>None</i>"}`, buttons: [{ label: "Set", act: "mulecmd", params: { cmd: "destination" } }] });
+        rows.push({ text: `Set ID: ${e(b.suffix)}`, buttons: [{ label: "Modify", act: "mulecmd", params: { cmd: "setid" } }] });
+        rows.push({ text: `Power: ${b.cell ? b.cell.percent() : 0}%<br>Home: ${!b.homeDestination ? "<i>none</i>" : e(b.homeDestination)}` });
+        rows.push({ buttons: [{ label: "Delivery Reporting", act: "mulecmd", params: { cmd: "report" }, on: b.reportDelivery }, { label: "Auto Return Home", act: "mulecmd", params: { cmd: "autoret" }, on: b.autoReturn }, { label: "Auto Pickup Crate", act: "mulecmd", params: { cmd: "autopick" }, on: b.autoPickup }] });
+        rows.push({ buttons: [{ label: "Stop", act: "mulecmd", params: { cmd: "stop" } }, { label: "Proceed", act: "mulecmd", params: { cmd: "go" } }, { label: "Return Home", act: "mulecmd", params: { cmd: "home" } }] });
       } else {
-        rows.push({ text: `Mode: ${e(String((b.uiData(user) as { mode: string }).mode))}` });
-        rows.push({ buttons: [{ label: "Stop Patrol", act: "botcmd", params: { cmd: "stop" } }, { label: "Start Patrol", act: "botcmd", params: { cmd: "patrol" }, on: b.autoPatrol }, { label: "Summon Bot", act: "botcmd", params: { cmd: "summon" } }] });
+        rows.push({ buttons: [{ label: "Stop Patrol", act: "botcmd", params: { cmd: "patroloff" } }, { label: "Start Patrol", act: "botcmd", params: { cmd: "patrolon" } }, { label: "Summon Bot", act: "botcmd", params: { cmd: "summon" } }] });
+        rows.push({ text: "Keep an ID inserted to upload access codes upon summoning." });
       }
       rows.push(back);
       return { title: "Bots Interlink", rows };
@@ -315,25 +319,19 @@ world.events.on("pdaAct", (p: Pda, user: Mob, action: string, params: Record<str
       }
       return done(false);
     case "botcmd": {
+      // Commands forwarded to the bot; a summons carries the PDA's access
       const b = world.get(Number(sel.get(p)));
-      if (!c || !(b instanceof Bot) || (botFlag(b) & c.botAccessFlags) === 0) return done(false);
+      if (!c || !(b instanceof Bot) || !(c.botAccessFlags & b.botType)) return done(false);
       const cmd = String(params.cmd);
-      if (b instanceof Mulebot) {
-        if (cmd === "destination") {
-          user.client?.openWindow({ id: `pdamule${b.id}`, kind: "picker", title: "Enter Destination:", width: 260, height: 360, data: { ui: "pdamule", action: "dest", arg: "dest", extra: { m: b.id, p: p.id }, options: [...new Set(deliveryBeacons().map((x) => x.location))].sort().map((l) => ({ id: l, name: l })) } });
-          return done(false);
-        }
-        b.botControl(cmd, user);
-      } else if (cmd === "stop") {
-        b.autoPatrol = false;
-        b.botReset();
-      } else if (cmd === "patrol") {
-        b.autoPatrol = true;
-        b.botReset();
-      } else if (cmd === "summon") {
-        const t = user.getTurf();
-        if (t) b.callBot(user, t);
-      }
+      if (cmd === "summon") b.botControl("summon", user, [...(p.idCard?.access ?? [])]);
+      else b.botControl(cmd, user);
+      return done();
+    }
+    case "mulecmd": {
+      // MULEbots need different arguments, as they go through the receiver wire
+      const b = world.get(Number(sel.get(p)));
+      if (!c || !(b instanceof Mulebot) || !(c.botAccessFlags & b.botType)) return done(false);
+      void b.botControl(String(params.cmd), user, [], true);
       updateUIs(b);
       return done();
     }
@@ -390,17 +388,6 @@ export function explodePda(p: Pda) {
   p.qdel();
   if (t) explosion(t, -1, syndie ? 1 : -1, syndie ? 3 : 2, syndie ? 4 : 3);
 }
-
-registerUI("pdamule", (pl, _a, params) => {
-  const m = world.get(Number(params.m));
-  const p = world.get(Number(params.p));
-  const user = pl.mob;
-  if (!(m instanceof Mulebot) || !(p instanceof Pda) || !user?.holds(p)) return;
-  const c = cartOf(p);
-  if (!c || !(c.botAccessFlags & 2)) return;
-  m.setDestination(String(params.dest ?? ""));
-  updateUIs(p);
-});
 
 // ---- scanning stuff by clicking it with the pda (original pda afterattack scanmodes) ----
 world.events.on("pdaAfterAttack", (p: Pda, target: Atom, user: Mob) => {

@@ -5,8 +5,13 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, Intent, Mob } from "../../engine/mob";
+import { dirTo, turnDir } from "@vmstation/shared";
+import { Reagents, TOUCH } from "../reagents/holder";
+import { OpenTurf } from "../turfs/turfs";
+import { newtonianMove } from "../mobs/spacemove";
 import { Item } from "../../engine/item";
+import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Stack } from "./items";
@@ -116,55 +121,217 @@ export class MedicalStack extends Stack {
   }
 }
 
-// ---- fire extinguishers ----
+// ---- fire extinguishers (game/objects/items/extinguisher.dm) ----
+/**
+ * A fire extinguisher holds its chem (water, or firefighting foam in the advanced model). With the safety off it
+ * fires five particles, each carrying a unit, at the target tile and the tiles beside it; each particle drenches
+ * everything it passes, up to `power` tiles. The spray pushes the user back, or rolls the chair they sit on. It
+ * refills from its tank type and alt-click empties it onto the floor.
+ */
 export class Extinguisher extends Item {
   override type = "/obj/item/extinguisher";
   maxWater = 50;
-  water = 50;
+  lastUse = 1;
+  chem = "/datum/reagent/water";
   safety = true;
+  refilling = false;
+  tanktype = "/obj/structure/reagent_dispensers/watertank";
+  spriteName = "fire_extinguisher";
+  /** The furthest the spray travels */
+  power = 5;
+  /** Every targeted tile gets a particle, rather than random ones */
+  precision = false;
+  /** The water's cooling_temperature once refilled from a tank */
+  coolingPower = 2;
+  reagents = new Reagents(50, this);
   override initialize() {
     super.initialize();
-    this.water = this.maxWater;
+    this.refill();
+  }
+  /** refill(): a fresh holder full of its chem */
+  refill() {
+    this.reagents = new Reagents(this.maxWater === Infinity ? 1e9 : this.maxWater, this);
+    this.reagents.add(this.chem, this.maxWater === Infinity ? 1e9 : this.maxWater);
   }
   override attackSelf(user: Mob) {
     this.safety = !this.safety;
-    this.iconState = this.iconState.replace(/[01]$/, this.safety ? "0" : "1");
-    user.toChat(`<span class='notice'>The safety is ${this.safety ? "on" : "off"}.</span>`);
+    this.iconState = `${this.spriteName}${this.safety ? 0 : 1}`;
+    user.toChat(`The safety is ${this.safety ? "on" : "off"}.`);
   }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    // Refill at a water tank
-    if (proximity && target.isType("/obj/structure/reagent_dispensers/watertank")) {
-      this.water = this.maxWater;
-      user.toChat(`<span class='notice'>You refill ${escapeHtml(this.name)}.</span>`);
+  /** attack(): with the safety off, help intent sprays rather than bashes */
+  override attack(M: Mob, user: Mob) {
+    if (user.intent === Intent.Help && !this.safety) return false;
+    return super.attack(M, user);
+  }
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    out.push(`The safety is ${this.safety ? "on" : "off"}.`);
+    if (this.reagents.total) out.push("<span class='notice'>Alt-click to empty it.</span>");
+    return out;
+  }
+  /** AttemptRefill(): from its tank type, next to the user */
+  attemptRefill(target: Atom, user: Mob): boolean {
+    if (!target.isType(this.tanktype) || !user.adjacent(target)) return false;
+    const safetySave = this.safety;
+    this.safety = true;
+    if (this.reagents.total >= this.reagents.maxVolume) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is already full!</span>`);
+      this.safety = safetySave;
+      return true;
+    }
+    const W = target as Atom & { reagents?: Reagents };
+    const transferred = W.reagents ? W.reagents.transferTo(this.reagents, this.maxWater) : 0;
+    if (transferred > 0) {
+      user.toChat(`<span class='notice'>${escapeHtml(this.name)} has been refilled by ${Math.round(transferred)} units.</span>`);
+      this.playSound("sound/effects/refill.ogg", 50, true, -6);
+      for (const R of this.reagents.list) if (R.path === "/datum/reagent/water") R.data = { ...(R.data ?? {}), coolingTemperature: this.coolingPower };
+    } else user.toChat(`<span class='warning'>${escapeHtml(target.name)} is empty!</span>`);
+    this.safety = safetySave;
+    return true;
+  }
+  override afterAttack(target: Atom, user: Mob, _proximity: boolean): void {
+    // Clicking its own inventory items doesn't spray the user
+    if (target.loc === user) return;
+    if (this.refilling) {
+      this.refilling = false;
       return;
     }
-    if (this.safety || this.water <= 0) {
-      if (!this.safety) user.toChat("<span class='warning'>It's empty!</span>");
-      return;
+    if (this.safety) return;
+    if (this.reagents.total < 1) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
+    if (world.time < this.lastUse + 12) return;
+    this.lastUse = world.time;
+    this.playSound("sound/effects/extinguish.ogg", 75, true, -3);
+    const from = this.getTurf();
+    const direction = from ? dirTo(from.x, from.y, target.x, target.y) : 0;
+    const B = user.buckledTo;
+    if (B && !(B instanceof Mob) && !B.anchored) {
+      const movementdirection = turnDir(direction, 180);
+      this.addTimer(() => this.moveChair(B, movementdirection), 1);
+    } else newtonianMove(user, turnDir(direction, 180));
+    // The turfs it can hit: the target and either side of it, two each side when precise
+    const T = target.getTurf();
+    if (!T || !from) return;
+    const T1 = T.getStep(turnDir(direction, 90));
+    const T2 = T.getStep(turnDir(direction, -90));
+    const theTargets: (Turf | null)[] = [T, T1, T2];
+    if (this.precision) theTargets.push(T1?.getStep(turnDir(direction, 90)) ?? null, T2?.getStep(turnDir(direction, -90)) ?? null);
+    const particles = new Map<WaterParticle, Turf | null>();
+    for (let a = 0; a < 5; a++) {
+      const W = world.spawn<WaterParticle>("/obj/effect/particle_effect/water", from);
+      const myTarget = theTargets.length ? pick(theTargets) : null;
+      particles.set(W, myTarget);
+      // Precise: no tile is picked twice
+      if (this.precision) theTargets.splice(theTargets.indexOf(myTarget), 1);
+      const R = new Reagents(5, W);
+      W.reagents = R;
+      this.reagents.transferTo(R, 1);
     }
-    const from = user.getTurf();
-    const to = target.getTurf();
-    if (!from || !to) return;
-    this.water -= 5;
-    this.playSound("sound/effects/extinguish.ogg", 75, true);
-    // a cone of foam towards the target: everything on the line and next to it gets put out
-    const steps = Math.max(1, Math.min(4, Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y))));
-    for (let i = 1; i <= steps; i++) {
-      const x = Math.round(from.x + ((to.x - from.x) * i) / steps);
-      const y = Math.round(from.y + ((to.y - from.y) * i) / steps);
-      for (const t of world.turfsInRange(world.turfAt(x, y, from.z) ?? to, 1)) douse(t);
+    this.addTimer(() => this.moveParticles(particles), 2);
+  }
+  /** move_particles(): each particle steps toward its tile, drenching everything there */
+  moveParticles(particles: Map<WaterParticle, Turf | null>, repetition = 0) {
+    if (!particles.size) return;
+    for (const [W, myTarget] of [...particles]) {
+      if (W.destroyed) continue;
+      if (myTarget) stepTowards(W, myTarget);
+      if (!W.reagents) continue;
+      const here = W.getTurf();
+      if (here) {
+        W.reagents.reaction(here, TOUCH);
+        for (const A of [...here.contents]) W.reagents.reaction(A, TOUCH);
+      }
+      if (W.loc === myTarget) particles.delete(W);
     }
-    if (user instanceof Living && user.getTurf()?.isType("/turf/open/space")) user.step?.(oppositeDir(user.dir)); // Newton says hi
+    if (repetition < this.power) this.addTimer(() => this.moveParticles(particles, repetition + 1), 2);
+  }
+  /** move_chair(): the spray rolls an unanchored chair back, slowing down */
+  moveChair(B: Atom, movementdirection: number, repetition = 0) {
+    (B as Atom & { step?(d: number): boolean }).step?.(movementdirection);
+    let timerSeconds: number;
+    if (repetition <= 2) timerSeconds = 1;
+    else if (repetition <= 4) timerSeconds = 2;
+    else if (repetition <= 8) timerSeconds = 3;
+    else return;
+    this.addTimer(() => this.moveChair(B, movementdirection, repetition + 1), timerSeconds);
+  }
+  altClick(user: Mob) {
+    if (!user.adjacent(this) || user.incapacitated()) return false;
+    this.emptyExtinguisher(user);
+    return true;
+  }
+  /** EmptyExtinguisher(): out through the release valve, wetting the floor */
+  emptyExtinguisher(user: Mob) {
+    if (this.loc !== user || !this.reagents.total) return;
+    this.reagents.clear();
+    const T = this.getTurf();
+    if (T instanceof OpenTurf) T.makeWet(1, 100);
+    user.visibleMessage(`${escapeHtml(user.name)} empties out ${escapeHtml(this.name)} onto the floor using the release valve.`, `<span class='info'>You quietly empty out ${escapeHtml(this.name)} using its release valve.</span>`);
+  }
+  /** attackby(): a robot arm makes a firebot assembly */
+  override attackBy(O: Item, user: Mob) {
+    if (O.isType("/obj/item/bodypart/l_arm/robot") || O.isType("/obj/item/bodypart/r_arm/robot")) {
+      user.toChat(`<span class='notice'>You add ${escapeHtml(O.name)} to ${escapeHtml(this.name)}.</span>`);
+      O.qdel();
+      this.qdel();
+      user.putInHands(world.spawn<Item>("/obj/item/bot_assembly/firebot", user.getTurf()));
+      return true;
+    }
+    return super.attackBy(O, user);
   }
 }
-function oppositeDir(d: number) {
-  return ({ 1: 2, 2: 1, 4: 8, 8: 4 } as Record<number, number>)[d] ?? 0;
+// attack_obj(): hitting its tank refills it instead. The original flags `refilling` so the afterattack() that
+// follows doesn't spray; ending the attack chain here has the same effect
+world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
+  if (!(item instanceof Extinguisher) || target instanceof Mob || out.handled) return;
+  if (item.attemptRefill(target, user)) out.handled = true;
+});
+/** step_towards() for a particle */
+function stepTowards(W: Atom, T: Turf) {
+  const here = W.getTurf();
+  if (!here) return;
+  const next = here.getStep(dirTo(here.x, here.y, T.x, T.y));
+  if (next && W instanceof WaterParticle) W.particleMove(next);
 }
-function douse(t: Turf) {
-  for (const c of [...t.contents]) {
-    if (c.isType("/obj/effect/hotspot")) c.qdel();
-    if (c instanceof Living) c.extinguish();
+
+/** /obj/effect/particle_effect/water (effects_water.dm): a puff of spray that splashes whatever it bumps into */
+export class WaterParticle extends Obj {
+  override type = "/obj/effect/particle_effect/water";
+  override anchored = true;
+  life = 15;
+  reagents: Reagents | null = null;
+  override initialize() {
+    super.initialize();
+    this.addTimer(() => this.qdel(), 70);
   }
+  /** Move(): it runs out after fifteen moves, and never enters a wall */
+  particleMove(newloc: Turf): boolean {
+    if (--this.life < 1) {
+      this.qdel();
+      return false;
+    }
+    if (newloc.density) return false;
+    // Bump(): something dense in the way gets splashed instead
+    const blocker = newloc.contents.find((c) => c !== this && c.density);
+    if (blocker) {
+      this.reagents?.reaction(blocker, TOUCH);
+      return false;
+    }
+    this.forceMove(newloc);
+    return true;
+  }
+}
+
+export class MiniExtinguisher extends Extinguisher {
+  override type = "/obj/item/extinguisher/mini";
+  override maxWater = 30;
+  override spriteName = "miniFE";
+}
+export class AdvancedExtinguisher extends Extinguisher {
+  override type = "/obj/item/extinguisher/advanced";
+  override chem = "/datum/reagent/firefighting_foam";
+  override tanktype = "/obj/structure/reagent_dispensers/foamtank";
+  override spriteName = "foam_extinguisher";
+  override precision = true;
 }
 
 // ---- paper bins ----
@@ -514,6 +681,9 @@ export class MonkeyCube extends Snack {
 
 registerType("/obj/item/stack/medical", MedicalStack);
 registerType("/obj/item/extinguisher", Extinguisher);
+registerType("/obj/item/extinguisher/mini", MiniExtinguisher);
+registerType("/obj/effect/particle_effect/water", WaterParticle);
+registerType("/obj/item/extinguisher/advanced", AdvancedExtinguisher);
 registerType("/obj/item/paper_bin", PaperBin);
 registerType("/obj/item/melee/transforming", TransformingWeapon);
 registerType("/obj/item/twohanded", TwoHanded);

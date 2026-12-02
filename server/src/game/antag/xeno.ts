@@ -702,6 +702,26 @@ function livingAttackAlien(L: Living, M: Alien): boolean {
   return false;
 }
 
+/** attack_alien() on a simple animal */
+function simpleAttackAlien(A: SimpleAnimal, M: Alien) {
+  if (!livingAttackAlien(A, M)) return;
+  if (M.intent === Intent.Disarm) {
+    A.playSound("sound/weapons/pierce.ogg", 25, true);
+    const verb = (A as SimpleAnimal & { responseDisarm?: string }).responseDisarm ?? "shoves";
+    A.visibleMessage(`<span class='danger'>${e(M.name)} ${verb} ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} ${verb} you!</span>`);
+  } else {
+    const damage = rand(15, 30);
+    A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
+    A.playSound("sound/weapons/slice.ogg", 25, true);
+    attackThresholdCheck(A, damage);
+    if (A.isType("/mob/living/simple_animal/slime")) {
+      const S = A as SimpleAnimal & { attacked?: number; discipline?(by: Mob): void };
+      S.attacked = (S.attacked ?? 0) + 10;
+      S.discipline?.(M);
+    }
+  }
+}
+
 /** attack_alien(): what an alien's claws do to each kind of thing */
 export function attackAlien(A: Atom, M: Alien) {
   if (A instanceof Alien) return alienAttackAlien(A, M);
@@ -775,22 +795,9 @@ export function attackAlien(A: Atom, M: Alien) {
     return;
   }
   if (A instanceof SimpleAnimal) {
-    if (!livingAttackAlien(A, M)) return;
-    if (M.intent === Intent.Disarm) {
-      A.playSound("sound/weapons/pierce.ogg", 25, true);
-      const verb = (A as SimpleAnimal & { responseDisarm?: string }).responseDisarm ?? "shoves";
-      A.visibleMessage(`<span class='danger'>${e(M.name)} ${verb} ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} ${verb} you!</span>`);
-    } else {
-      const damage = rand(15, 30);
-      A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
-      A.playSound("sound/weapons/slice.ogg", 25, true);
-      attackThresholdCheck(A, damage);
-      if (A.isType("/mob/living/simple_animal/slime")) {
-        const S = A as SimpleAnimal & { attacked?: number; discipline?(by: Mob): void };
-        S.attacked = (S.attacked ?? 0) + 10;
-        S.discipline?.(M);
-      }
-    }
+    simpleAttackAlien(A, M);
+    // The secbot's attack_alien() override: the alien becomes its target
+    A.afterAttackAlien(M);
     return;
   }
   if (A instanceof Cyborg && M.intent === Intent.Disarm) {

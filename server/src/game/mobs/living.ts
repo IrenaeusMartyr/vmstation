@@ -807,6 +807,14 @@ export class Living extends Mob {
     log(LogCategory.Attack, `${user.ckey}/${user.name} ${verb} ${this.ckey ?? "npc"}/${this.name} (${damage})`);
   }
 
+  /** knockOver(): a mob in this one's way trips over it (only player mobs, to spare the monkey hordes) */
+  knockOver(C: Living) {
+    if (C.ckey) {
+      C.visibleMessage(`<span class='warning'>${pick([`${escapeHtml(C.name)} dives out of ${escapeHtml(this.name)}'s way!`, `${escapeHtml(C.name)} stumbles over ${escapeHtml(this.name)}!`, `${escapeHtml(C.name)} jumps out of ${escapeHtml(this.name)}'s path!`, `${escapeHtml(C.name)} trips over ${escapeHtml(this.name)} and falls!`, `${escapeHtml(C.name)} topples over ${escapeHtml(this.name)}!`, `${escapeHtml(C.name)} leaps out of ${escapeHtml(this.name)}'s way!`])}</span>`);
+    }
+    C.paralyze(40);
+  }
+
   override hitByThrown(thing: Atom, speed: number) {
     const item = thing as Item;
     if (item.throwforce && this.checkShields(thing, item.throwforce, `the ${escapeHtml(item.name)}`, "thrown")) return;

@@ -152,7 +152,8 @@ E("uranium/radium", { life: (m) => void (m.radiation += 1) });
 
 // ================= the rest =================
 E("water", {
-  touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) { m.adjustFireStacks(-(vol / 10)); if (m.fireStacks <= 0) m.extinguish(); } },
+  // Splashing people with water helps put them out
+  touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) { m.adjustFireStacks(-(vol / 10)); m.extinguish(); } },
   turf: (t, vol) => { if (t instanceof OpenTurf && vol >= 5) t.makeWet(1, Math.min(vol * 30, 1200)); extinguishTurf(t); },
 });
 E("water/holywater", { life: (m) => { m.jitteriness = Math.max(0, m.jitteriness - 1); } });

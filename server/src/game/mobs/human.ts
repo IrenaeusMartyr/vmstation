@@ -387,6 +387,12 @@ export function isBlockedTurf(T: Turf, excludeMobs = false): boolean {
 export class Human extends Carbon {
   /** handle_heart(): set by medical/internal_organs/heart.ts */
   static handleHeartHook: ((H: Human) => void) | null = null;
+  /** Crossed(): a MULEbot driving onto someone runs them over */
+  override crossed(AM: import("../../engine/movable").Movable, oldLoc: Atom | null) {
+    const MB = AM as Atom & { runOver?(H: Human): void };
+    if (AM.isType("/mob/living/simple_animal/bot/mulebot") && MB.runOver) MB.runOver(this);
+    super.crossed(AM, oldLoc);
+  }
   /** blob_act(): a hit on the chest, a hand or a leg, through melee armor */
   override blobAct(_B: Atom | null): unknown {
     if (this.stat === Stat.Dead) return undefined;

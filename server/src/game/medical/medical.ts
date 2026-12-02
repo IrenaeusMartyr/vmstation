@@ -16,6 +16,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Cell } from "../combat/weapons";
 import { reagentName, Reagents } from "../reagents/holder";
+import { addictionsOf } from "../reagents/addiction";
 import { station } from "../research/research";
 import type { UIHost } from "../ui";
 import { openUI, updateUIs, registerUI } from "../ui";
@@ -25,6 +26,20 @@ import type { Player } from "../../net/player";
 import { Stat, Intent } from "../../engine/mob";
 
 // ---- health analyzer ----
+/** chemscan(): a health analyzer's reagent scan, also run by a medibot's examine */
+export function chemscan(user: Mob, M: Atom) {
+  if (!(M instanceof Carbon)) return;
+  if (M.reagents.list.length) {
+    user.toChat("<span class='notice'>Subject contains the following reagents:</span>");
+    for (const R of M.reagents.list) user.toChat(`<span class='notice'>${Math.round(R.volume * 1000) / 1000} units of ${escapeHtml(reagentName(R.path))}${R.overdosed ? "</span> - <span class='boldannounce'>OVERDOSING</span>" : ".</span>"}`);
+  } else user.toChat("<span class='notice'>Subject contains no reagents.</span>");
+  const addictions = addictionsOf(M);
+  if (addictions.length) {
+    user.toChat("<span class='boldannounce'>Subject is addicted to the following reagents:</span>");
+    for (const A of addictions) user.toChat(`<span class='danger'>${escapeHtml(reagentName(A.path))}</span>`);
+  } else user.toChat("<span class='notice'>Subject is not addicted to any reagents.</span>");
+}
+
 export function healthScan(user: Mob, m: Living, advanced = false) {
   const pct = Math.round((m.health / m.maxHealth) * 100);
   const lines = [

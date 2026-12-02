@@ -26,7 +26,7 @@ test("xeno life cycle", async () => {
   assert.equal(O.getPlasma(drone), 200);
 
   // Planting weeds costs plasma; weeds refill it
-  drone.actions.find((a: any) => a.id === "alien_plant").use(drone);
+  drone.actions.find((a: any) => a.id === "alien_plant")!.use(drone);
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(here.contents.some((c: any) => c.isType("/obj/structure/alien/weeds/node")), "weed node");
   assert.equal(O.getPlasma(drone), 150);
