@@ -1,167 +1,305 @@
-// The transformation diseases, from datums/diseases/transformation.dm (Jungle Fever lives with monkey mode in
-// antag/monkey.ts): robotic, xenomorph, slime, corgi, morph, gondola and dragon. Each one counts up five stages of
-// flavour text and then turns the victim into something else, mind and all. The reagents that carry them
-// (nanomachines, xenomicrobes, advanced mutation toxin, gluttony's blessing, tranquility) and the dragon's blood
-// bottle from the ash drake's chest are here too.
+// The transformation diseases (datums/diseases/transformation.dm, and the dragon transformation from
+// mining/lavaland/necropolis_chests.dm). Each counts up five stages of flavour text and then turns its victim into
+// something else, mind and all: a cyborg, a xenomorph, a slime, a corgi, a morph, a gondola, a lesser ash drake, or
+// (Jungle Fever) a monkey. A player banned from the new form's role is replaced by a willing ghost. The reagents that
+// carry them (nanomachines, xenomicrobes, advanced mutation toxin, gluttony's blessing, tranquility) and the bottle of
+// dragon's blood are here too.
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { Stat, Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import { resolvedVars } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
-import { Human } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { defineDisease, diseasesOf, infect } from "./disease";
+import { transferMind } from "../mobs/observer";
+import { Disease, registerDiseaseClass, forceContractDisease, makeDisease } from "./disease";
 import { registerReagentEffect } from "../reagents/effects";
-import { INGEST, INJECT, PATCH, VAPOR } from "../reagents/holder";
+import { INGEST, INJECT, PATCH, VAPOR, TOUCH } from "../reagents/holder";
 import { shapeshiftInto } from "../antag/wizard";
+import { pollGhosts } from "../ghost_poll";
+import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 
-interface Transformation {
-  id: string;
-  newForm: string;
-  stages: string[][];
-  /** stage_act() extras for a stage */
-  extra?(m: Human, stage: number, inf: { stage: number }): void;
-}
+const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
+const lines = (v: unknown): string[] => (Array.isArray(v) ? (v as unknown[]).map(String) : []);
 
-/** do_disease_transformation(): everything dropped, a new body, the mind moved over */
-export function doTransformation(m: Human, newForm: string, stage5: string[]) {
-  if (m.stat === Stat.Dead || m.destroyed || (m as Human & { notransform?: boolean }).notransform) return null;
-  if (stage5.length) m.toChat(pick(stage5));
-  (m as Human & { notransform?: boolean }).notransform = true;
-  for (const i of [...m.allItems()]) m.dropItem(i);
-  const created = world.spawn<Mob>(newForm, m.getTurf());
-  if (created instanceof Living) {
-    created.intent = Intent.Harm;
-    for (const [id, a] of [...m.antags]) {
-      m.antags.delete(id);
-      const holder = created as Living & { antags?: Map<string, unknown> };
-      holder.antags?.set(id, a);
-      (a as { body?: unknown }).body = created;
-    }
-    const player = [...world.players].find((p) => p.mob === m);
-    player?.setMob(created);
-    // the mind's gone; deleting the old body mustn't ghost it
-    if (player) m.ckey = null;
+export class TransformationDisease extends Disease {
+  stage1: string[] = [];
+  stage2: string[] = [];
+  stage3: string[] = [];
+  stage4: string[] = [];
+  stage5: string[] = [];
+  newForm = "/mob/living/carbon/human";
+  bantype: string | null = null;
+
+  constructor(path = "/datum/disease/transformation") {
+    super(path);
+    const v = resolvedVars(this.path);
+    this.stage1 = lines(v.stage1);
+    this.stage2 = lines(v.stage2);
+    this.stage3 = lines(v.stage3);
+    this.stage4 = lines(v.stage4);
+    this.stage5 = lines(v.stage5);
+    this.newForm = pathOf(v.newForm) ?? this.newForm;
+    this.bantype = typeof v.bantype === "string" ? v.bantype : null;
   }
-  created.name = m.realName;
-  (created as Mob & { realName?: string }).realName = m.realName;
-  log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.realName} transformed into ${newForm}`);
-  m.qdel();
-  return created;
-}
 
-function transformation(t: Transformation) {
-  const id = `transformation/${t.id}`;
-  // stage_prob comes from the datum (10 unless it says otherwise); stages 3 and 4 talk twice as often
-  let stageProb = 10;
-  defineDisease({
-    id,
-    severity: "BIOHAZARD",
-    spread: "none",
-    selfCure: 0,
-    maxStages: 5,
-    // One symptom that runs every tick and does what the current stage says
-    symptoms: [[{ chance: 100, effect: (m) => {
-      if (!(m instanceof Human)) return;
-      const inf = diseasesOf(m).find((i) => i.def.id === id);
-      if (!inf) return;
-      stageProb = inf.def.stageProb;
-      const s = inf.stage;
-      if (s >= 5) {
-        doTransformation(m, t.newForm, t.stages[4] ?? []);
-        return;
-      }
-      const lines = t.stages[s - 1] ?? [];
-      if (lines.length && prob(s >= 3 ? stageProb * 2 : stageProb)) m.toChat(pick(lines));
-      t.extra?.(m, s, inf);
-    } }]],
-  }, `/datum/disease/transformation/${t.id}`);
-}
+  override copy(): TransformationDisease {
+    const D = super.copy() as TransformationDisease;
+    D.stage1 = [...this.stage1];
+    D.stage2 = [...this.stage2];
+    D.stage3 = [...this.stage3];
+    D.stage4 = [...this.stage4];
+    D.stage5 = [...this.stage5];
+    // The original assigns the copy's own new_form to itself, so a copy keeps its type's form
+    return D;
+  }
 
-const say = (m: Human, lines: string[]) => m.say(pick(lines));
-
-transformation({
-  id: "robot",
-  newForm: "/mob/living/silicon/robot",
-  stages: [[], ["Your joints feel stiff.", "<span class='danger'>Beep...boop..</span>"], ["<span class='danger'>Your joints feel very stiff.</span>", "Your skin feels loose.", "<span class='danger'>You can feel something move...inside.</span>"], ["<span class='danger'>Your skin feels very loose.</span>", "<span class='danger'>You can feel... something...inside you.</span>"], ["<span class='danger'>Your skin feels as if it's about to burst off!</span>"]],
-  extra: (m, s) => {
-    if (s === 3) {
-      if (prob(8)) say(m, ["Beep, boop", "beep, beep!", "Boop...bop"]);
-      if (prob(4)) {
-        m.toChat("<span class='danger'>You feel a stabbing pain in your head.</span>");
-        m.unconscious(40);
-      }
-    } else if (s === 4 && prob(20)) say(m, ["beep, beep!", "Boop bop boop beep.", "kkkiiiill mmme", "I wwwaaannntt tttoo dddiiieeee..."]);
-  },
-});
-transformation({
-  id: "xeno",
-  newForm: "/mob/living/carbon/alien/humanoid/hunter",
-  stages: [[], ["Your throat feels scratchy.", "<span class='danger'>Kill...</span>"], ["<span class='danger'>Your throat feels very scratchy.</span>", "Your skin feels tight.", "<span class='danger'>You can feel something move...inside.</span>"], ["<span class='danger'>Your skin feels very tight.</span>", "<span class='danger'>Your blood boils!</span>", "<span class='danger'>You can feel... something...inside you.</span>"], ["<span class='danger'>Your skin feels as if it's about to burst off!</span>"]],
-  extra: (m, s) => {
-    if (s === 3 && prob(4)) {
-      m.toChat("<span class='danger'>You feel a stabbing pain in your head.</span>");
-      m.unconscious(40);
-    } else if (s === 4 && prob(20)) say(m, ["You look delicious.", "Going to... devour you...", "Hsssshhhhh!"]);
-  },
-});
-const JELLY_KIN = new Set(["slime", "stargazer", "lum"]);
-transformation({
-  id: "slime",
-  newForm: "/mob/living/simple_animal/slime/random",
-  stages: [["You don't feel very well."], ["Your skin feels a little slimy."], ["<span class='danger'>Your appendages are melting away.</span>", "<span class='danger'>Your limbs begin to lose their shape.</span>"], ["<span class='danger'>You are turning into a slime.</span>"], ["<span class='danger'>You have become a slime.</span>"]],
-  extra: (m, s, inf) => {
-    // slimepeople go straight to the end; everyone else becomes a slimeperson on the way
-    if (s === 1 && JELLY_KIN.has(m.speciesId)) inf.stage = 5;
-    if (s === 3 && !JELLY_KIN.has(m.speciesId)) m.setSpecies("slime");
-  },
-});
-transformation({
-  id: "corgi",
-  newForm: "/mob/living/simple_animal/pet/dog/corgi",
-  stages: [["BARK."], ["You feel the need to wear silly hats."], ["<span class='danger'>Must... eat... chocolate....</span>", "<span class='danger'>YAP</span>"], ["<span class='danger'>Visions of washing machines assail your mind!</span>"], ["<span class='danger'>AUUUUUU!!!</span>"]],
-  extra: (m, s) => {
-    if (s === 3 && prob(8)) say(m, ["YAP", "Woof!"]);
-    else if (s === 4 && prob(20)) say(m, ["Bark!", "AUUUUUU"]);
-  },
-});
-transformation({
-  id: "morph",
-  newForm: "/mob/living/simple_animal/hostile/morph",
-  stages: [["Your stomach rumbles."], ["Your skin feels saggy."], ["<span class='danger'>Your appendages are melting away.</span>", "<span class='danger'>Your limbs begin to lose their shape.</span>"], ["<span class='danger'>You're ravenous.</span>"], ["<span class='danger'>You have become a morph.</span>"]],
-});
-transformation({
-  id: "gondola",
-  newForm: "/mob/living/simple_animal/pet/gondola",
-  stages: [["You seem a little lighter in your step."], ["You catch yourself smiling for no reason."], ["<span class='danger'>A cruel sense of calm overcomes you.</span>", "<span class='danger'>You can't feel your arms!</span>", "<span class='danger'>You let go of the urge to hurt clowns.</span>"], ["<span class='danger'>You can't feel your arms. It does not bother you anymore.</span>", "<span class='danger'>You forgive the clown for hurting you.</span>"], ["<span class='danger'>You have become a Gondola.</span>"]],
-  extra: (m, s) => {
-    if (s < 2) return;
-    if (prob(5)) m.emote("smile", false);
-    if (prob(20)) m.reagents?.add("/datum/reagent/pax", 5);
-    if (s === 4 && prob(2)) {
-      m.toChat("<span class='danger'>You let go of what you were holding.</span>");
-      const held = m.held[m.activeHand];
-      if (held) m.dropItem(held);
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!M) return;
+    switch (this.stage) {
+      case 1:
+        if (prob(this.stageProb) && this.stage1.length) M.toChat(pick(this.stage1));
+        break;
+      case 2:
+        if (prob(this.stageProb) && this.stage2.length) M.toChat(pick(this.stage2));
+        break;
+      case 3:
+        if (prob(this.stageProb * 2) && this.stage3.length) M.toChat(pick(this.stage3));
+        break;
+      case 4:
+        if (prob(this.stageProb * 2) && this.stage4.length) M.toChat(pick(this.stage4));
+        break;
+      case 5:
+        this.doDiseaseTransformation(M);
+        break;
     }
-  },
-});
-transformation({
-  id: "dragon",
-  newForm: "/mob/living/simple_animal/hostile/megafauna/dragon/lesser",
-  stages: [["Your bones ache."], ["Your skin feels scaly."], ["<span class='danger'>You have an overwhelming urge to terrorize some peasants.</span>", "<span class='danger'>Your teeth feel sharper.</span>"], ["<span class='danger'>Your blood burns.</span>"], ["<span class='danger'>You're a fucking dragon. However, any previous allegiances you held still apply. It'd be incredibly rude to eat your still human friends for no reason.</span>"]],
-});
+  }
+
+  /** do_disease_transformation(): everything dropped, a new body, the mind moved over */
+  doDiseaseTransformation(M: Living) {
+    if (!(M instanceof Carbon) || M.stat === Stat.Dead) return;
+    if (this.stage5.length) M.toChat(pick(this.stage5));
+    if (M.destroyed || M.notransform) return;
+    M.notransform = true;
+    const items = M instanceof Human ? M.allItems() : M.held.filter((i): i is Item => !!i);
+    for (const W of items) M.dropItem(W);
+    const newMob = world.spawn<Mob>(this.newForm, M.loc);
+    if (newMob instanceof Living) {
+      const banned = this.bantype && M.client?.roleBans.has(this.bantype);
+      newMob.intent = Intent.Harm;
+      if (!transferMind(M, newMob)) newMob.ckey = M.ckey;
+      const antags = (M as Carbon & { antags?: Map<string, unknown> }).antags;
+      if (antags) for (const [id, a] of [...antags]) {
+        antags.delete(id);
+        (newMob as Living & { antags?: Map<string, unknown> }).antags?.set(id, a);
+        (a as { body?: unknown }).body = newMob;
+      }
+      if (banned) void this.replaceBannedPlayer(M, newMob);
+    }
+    newMob.name = M.realName;
+    (newMob as Mob & { realName?: string }).realName = newMob.name;
+    log(LogCategory.Game, `${M.ckey ?? "npc"}/${M.realName} transformed into ${this.newForm}`);
+    // The mind has moved on; deleting the old body must not ghost it
+    M.ckey = null;
+    M.qdel();
+  }
+
+  /** replace_banned_player(): a willing ghost takes over, or the new body dies */
+  async replaceBannedPlayer(old: Living, newMob: Living) {
+    const candidates = (await pollGhosts(`Do you want to play as ${old.name}?`, 5)).filter((p) => !this.bantype || !p.roleBans.has(this.bantype));
+    if (candidates.length) {
+      const C = pick(candidates);
+      newMob.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");
+      messageAdmins(`${C.ckey} has taken control of (${newMob.ckey}) to replace a jobbanned player.`);
+      newMob.ghostize(false);
+      C.mob?.isType("/mob/dead") && C.mob.qdel();
+      C.setMob(newMob);
+      newMob.ckey = C.ckey;
+    } else {
+      newMob.toChat("Your mob has been claimed by death! Appeal your job ban if you want to avoid this in the future!");
+      newMob.death();
+      if (!newMob.destroyed) {
+        newMob.ghostize(false);
+        newMob.ckey = null;
+      }
+    }
+  }
+}
+
+/** The monkey antagonist's procs, installed by antag/monkey.ts */
+export const monkeyHooks = {
+  isMonkey: (_m: Mob): boolean => false,
+  isMonkeyLeader: (_m: Mob): boolean => false,
+  addMonkey: (_m: Mob): void => {},
+  removeMonkey: (_m: Mob): void => {},
+  monkeyize: (_h: Human): Carbon | null => null,
+};
+
+/** Jungle Fever: monkeys pass it on with a bite, and it turns humans into monkeys */
+export class JungleFever extends TransformationDisease {
+  constructor(path = "/datum/disease/transformation/jungle_fever") {
+    super(path);
+  }
+  override doDiseaseTransformation(M: Living) {
+    if (!monkeyHooks.isMonkey(M)) monkeyHooks.addMonkey(M);
+    if (M instanceof Human) {
+      // TR_KEEPITEMS | TR_KEEPIMPLANTS | TR_KEEPORGANS | TR_KEEPDAMAGE | TR_KEEPVIRUS | TR_KEEPSTUNS | TR_KEEPREAGENTS | TR_KEEPSE
+      const mk = monkeyHooks.monkeyize(M);
+      // VENTCRAWLER_ALWAYS
+      if (mk) (mk as Carbon & { ventcrawler?: number }).ventcrawler = 2;
+    }
+  }
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!M) return;
+    switch (this.stage) {
+      case 2:
+        if (prob(2)) M.toChat(`<span class='notice'>Your ${pick(["back", "arm", "leg", "elbow", "head"])} itches.</span>`);
+        break;
+      case 3:
+        if (prob(4)) {
+          M.toChat("<span class='danger'>You feel a stabbing pain in your head.</span>");
+          M.confused += 10;
+        }
+        break;
+      case 4:
+        if (prob(3)) M.say(pick(["Eeek, ook ook!", "Eee-eeek!", "Eeee!", "Ungh, ungh."]));
+        break;
+    }
+  }
+  override cure(addResistance = true) {
+    if (this.affectedMob) monkeyHooks.removeMonkey(this.affectedMob);
+    super.cure(addResistance);
+  }
+}
+
+/** Patient zero's strain: no cure, and hidden from scanners on the monkey leaders */
+export class JungleFeverMonkeymode extends JungleFever {
+  constructor(path = "/datum/disease/transformation/jungle_fever/monkeymode") {
+    super(path);
+  }
+  override afterAdd() {
+    if (this.affectedMob && !monkeyHooks.isMonkeyLeader(this.affectedMob)) this.visibilityFlags = 0;
+  }
+}
+
+export class RobotTransformation extends TransformationDisease {
+  constructor(path = "/datum/disease/transformation/robot") {
+    super(path);
+  }
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!M) return;
+    if (this.stage === 3) {
+      if (prob(8)) M.say(pick(["Beep, boop", "beep, beep!", "Boop...bop"]));
+      if (prob(4)) {
+        M.toChat("<span class='danger'>You feel a stabbing pain in your head.</span>");
+        M.unconscious(40);
+      }
+    } else if (this.stage === 4 && prob(20)) M.say(pick(["beep, beep!", "Boop bop boop beep.", "kkkiiiill mmme", "I wwwaaannntt tttoo dddiiieeee..."]));
+  }
+}
+
+export class XenoTransformation extends TransformationDisease {
+  constructor(path = "/datum/disease/transformation/xeno") {
+    super(path);
+  }
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!M) return;
+    if (this.stage === 3 && prob(4)) {
+      M.toChat("<span class='danger'>You feel a stabbing pain in your head.</span>");
+      M.unconscious(40);
+    } else if (this.stage === 4 && prob(20)) M.say(pick(["You look delicious.", "Going to... devour you...", "Hsssshhhhh!"]));
+  }
+}
+
+const JELLY_KIN = ["slime", "stargazer", "lum"];
+export class SlimeTransformation extends TransformationDisease {
+  constructor(path = "/datum/disease/transformation/slime") {
+    super(path);
+  }
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!(M instanceof Human)) return;
+    // Slimepeople skip ahead; everyone else becomes one on the way
+    if (this.stage === 1 && JELLY_KIN.includes(M.speciesId)) this.stage = 5;
+    else if (this.stage === 3 && !JELLY_KIN.includes(M.speciesId)) M.setSpecies("slime");
+  }
+}
+
+export class CorgiTransformation extends TransformationDisease {
+  constructor(path = "/datum/disease/transformation/corgi") {
+    super(path);
+  }
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!M) return;
+    if (this.stage === 3 && prob(8)) M.say(pick(["YAP", "Woof!"]));
+    else if (this.stage === 4 && prob(20)) M.say(pick(["Bark!", "AUUUUUU"]));
+  }
+}
+
+export class MorphTransformation extends TransformationDisease {
+  constructor(path = "/datum/disease/transformation/morph") {
+    super(path);
+    // cure_text is set to a reagent path in the original, which is what shows
+    this.cureText = pathOf(resolvedVars(this.path).cureText) ?? this.cureText;
+  }
+}
+
+export class GondolaTransformation extends TransformationDisease {
+  constructor(path = "/datum/disease/transformation/gondola") {
+    super(path);
+  }
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!M || this.stage < 2 || this.stage > 4) return;
+    if (prob(5)) M.emote("smile");
+    if (prob(20)) (M as Living & { reagents?: { add(p: string, n: number): number } }).reagents?.add("/datum/reagent/pax", 5);
+    if (this.stage === 4 && prob(2)) {
+      M.toChat("<span class='danger'>You let go of what you were holding.</span>");
+      const I = M.getActiveHeld();
+      if (I) M.dropItem(I);
+    }
+  }
+}
+
+const asDisease = (C: unknown) => C as new (path?: string) => Disease;
+registerDiseaseClass("/datum/disease/transformation", asDisease(TransformationDisease));
+registerDiseaseClass("/datum/disease/transformation/jungle_fever", asDisease(JungleFever));
+registerDiseaseClass("/datum/disease/transformation/jungle_fever/monkeymode", asDisease(JungleFeverMonkeymode));
+registerDiseaseClass("/datum/disease/transformation/robot", asDisease(RobotTransformation));
+registerDiseaseClass("/datum/disease/transformation/xeno", asDisease(XenoTransformation));
+registerDiseaseClass("/datum/disease/transformation/slime", asDisease(SlimeTransformation));
+registerDiseaseClass("/datum/disease/transformation/corgi", asDisease(CorgiTransformation));
+registerDiseaseClass("/datum/disease/transformation/morph", asDisease(MorphTransformation));
+registerDiseaseClass("/datum/disease/transformation/gondola", asDisease(GondolaTransformation));
+registerDiseaseClass("/datum/disease/transformation/dragon", asDisease(TransformationDisease));
 
 // ---- the reagents that carry them ----
-const injected = (method: number, vol: number) => method === PATCH || method === INGEST || method === INJECT || (method === VAPOR && prob(Math.min(vol, 100)));
-registerReagentEffect("/datum/reagent/nanomachines", { touch: (m, method, vol) => { if (injected(method, vol)) infect(m, "transformation/robot", true); } });
-registerReagentEffect("/datum/reagent/xenomicrobes", { touch: (m, method, vol) => { if (injected(method, vol)) infect(m, "transformation/xeno", true); } });
-registerReagentEffect("/datum/reagent/tranquility", { touch: (m, method, vol) => { if (injected(method, vol)) infect(m, "transformation/gondola", true); } });
-// TOUCH is 1: anything but a splash
-registerReagentEffect("/datum/reagent/aslimetoxin", { touch: (m, method) => { if (method !== 1) infect(m, "transformation/slime", true); } });
-registerReagentEffect("/datum/reagent/gluttonytoxin", { touch: (m) => void infect(m, "transformation/morph", true) });
+/** ForceContractDisease(new type(), FALSE, TRUE) */
+const contract = (L: Living, path: string) => void forceContractDisease(L, makeDisease(path), false);
+// Patches, swallowing, injection, or breathing it in past whatever covers you
+const injected = (method: number, vol: number, touchProtection = 0) => method === PATCH || method === INGEST || method === INJECT || (method === VAPOR && prob(Math.min(vol, 100) * (1 - touchProtection)));
+registerReagentEffect("/datum/reagent/nanomachines", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/robot"); } });
+registerReagentEffect("/datum/reagent/xenomicrobes", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/xeno"); } });
+registerReagentEffect("/datum/reagent/tranquility", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/gondola"); } });
+// Anything but a splash
+registerReagentEffect("/datum/reagent/aslimetoxin", { touch: (L, method) => { if (method !== TOUCH) contract(L, "/datum/disease/transformation/slime"); } });
+registerReagentEffect("/datum/reagent/gluttonytoxin", { touch: (L) => contract(L, "/datum/disease/transformation/morph") });
 
 // ---- the bottle of dragon's blood ----
 export class DragonsBlood extends Item {

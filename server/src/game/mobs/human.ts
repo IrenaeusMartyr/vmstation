@@ -11,7 +11,7 @@ import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
-import { subtypesOf, resolvedVars } from "../../engine/typetree";
+import { subtypesOf, resolvedVars, define } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
@@ -297,6 +297,20 @@ export class Carbon extends Living {
     this.internal = tank;
     this.toChat(`<span class='notice'>You are now running on internals from ${escapeHtml(tank.name)}.</span>`);
     this.updateHud();
+  }
+
+  /** carbon/get_permeability_protection(): the best cover on each body zone, averaged over the zones */
+  override getPermeabilityProtection(): number {
+    const zones = ["HANDS", "CHEST", "GROIN", "LEGS", "FEET", "ARMS", "HEAD"].map((z) => define<number>(z) ?? 0);
+    const tally = new Map<number, number>();
+    const slots = (this as Carbon & { slots?: Record<string, Item | null | undefined> }).slots ?? {};
+    for (const I of Object.values(slots)) {
+      if (!I) continue;
+      for (const zone of zones) if (I.bodyPartsCovered & zone) tally.set(zone, Math.max(1 - I.permeabilityCoefficient, tally.get(zone) ?? 0));
+    }
+    let protection = 0;
+    for (const v of tally.values()) protection += v;
+    return protection / zones.length;
   }
 
   /** is_mouth_covered(): a helmet or mask over the mouth */

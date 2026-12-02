@@ -358,9 +358,9 @@ world.events.on("lifeEnvironment", (m: Living) => {
 });
 
 // ---- monkeys <-> humans (the race gene) ----
-export function monkeyize(h: Human) {
+export function monkeyize(h: Human): Carbon | null {
   const t = h.getTurf();
-  if (!t || !typeExists("/mob/living/carbon/monkey")) return;
+  if (!t || !typeExists("/mob/living/carbon/monkey")) return null;
   const mk = create<Carbon & { storedHuman?: Human }>("/mob/living/carbon/monkey");
   world.register(mk);
   mk.forceMove(t);
@@ -380,7 +380,10 @@ export function monkeyize(h: Human) {
   else mk.ckey = h.ckey;
   mk.adjustBruteLoss(h.getBruteLoss());
   mk.adjustFireLoss(h.getFireLoss());
+  // TR_KEEPVIRUS: the diseases go with them (disease/disease.ts)
+  world.events.emit("transferDiseases", h, mk);
   mk.visibleMessage(`<span class='danger'>${escapeHtml(h.name)} transforms into a monkey!</span>`);
+  return mk;
 }
 export function humanize(mk: Carbon & { storedHuman?: Human }) {
   const t = mk.getTurf();
@@ -400,6 +403,7 @@ export function humanize(mk: Carbon & { storedHuman?: Human }) {
   }
   shareDNA(mk, h);
   getDNA(h).applyUI();
+  world.events.emit("transferDiseases", mk, h);
   if (mk.client) mk.client.setMob(h);
   else h.ckey = mk.ckey;
   h.visibleMessage(`<span class='danger'>${escapeHtml(mk.name)} transforms into a human!</span>`);

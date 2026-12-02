@@ -29,7 +29,7 @@ export interface Effect {
   life?(m: Carbon, r: ReagentEntry, holder: Reagents): void;
   overdose?(m: Carbon, r: ReagentEntry, holder: Reagents): void;
   /** splashed/sprayed/patched onto a mob */
-  touch?(m: Living, method: number, volume: number, data?: Record<string, unknown> | null): void;
+  touch?(m: Living, method: number, volume: number, data?: Record<string, unknown> | null, touchProtection?: number): void;
   turf?(t: Turf, volume: number): void;
   /** on_mob_end_metabolize(): the last of it left the body */
   end?(m: Carbon): void;
@@ -346,7 +346,9 @@ export function touchReagents(h: Reagents, target: Atom, method: number, volumeM
     const e = effectFor(r.path);
     const vol = r.volume * volumeModifier;
     if (target instanceof Living) {
-      e?.touch?.(target, method, vol, r.data);
+      // Vapor is kept out by covering clothes
+      const touchProtection = method === VAPOR ? target.getPermeabilityProtection() : 0;
+      e?.touch?.(target, method, vol, r.data, touchProtection);
       if ((method === INGEST || method === INJECT) && target instanceof Carbon) {
         // Goes straight in. Handled by the transfer itself
       }

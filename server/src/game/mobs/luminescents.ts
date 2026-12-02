@@ -18,7 +18,7 @@ import { Reagents } from "../reagents/holder";
 import { cloud, dose } from "../reagents/special";
 import { empulse, explosion } from "../explosion";
 import { scatterTeleport } from "../combat/magic";
-import { infect } from "../disease/disease";
+import { forceContractDisease, makeDisease } from "../disease/disease";
 import { pick } from "../util";
 
 export const LUMINESCENT_DEFAULT_GLOW = 2;
@@ -256,7 +256,7 @@ const ACTIVATIONS: Record<string, Activation> = {
   black: async (h, x, k) => {
     if (k === MINOR) {
       h.toChat("<span class='userdanger'>You feel something <i>wrong</i> inside you...</span>");
-      infect(h, "transformation/slime", true);
+      forceContractDisease(h, makeDisease("/datum/disease/transformation/slime"), false);
       return 100;
     }
     h.toChat("<span class='warning'>You feel your own light turning dark...</span>");

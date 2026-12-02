@@ -8,12 +8,13 @@ test("transformation diseases", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Trait } = await import("../src/engine/traits");
-  const { diseasesOf, diseaseDef } = await import("../src/game/disease/disease");
-  const { doTransformation } = await import("../src/game/disease/transformations");
+  const { diseasesOf, makeDisease, forceContractDisease } = await import("../src/game/disease/disease");
+  const T = await import("../src/game/disease/transformations");
+  const { INJECT } = await import("../src/game/reagents/holder");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ roleBans: new Map() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const mk = () => {
     const h = world.spawn<any>("/mob/living/carbon/human", here);
     h.client = stub();
@@ -21,40 +22,42 @@ test("transformation diseases", async () => {
     h.toChat = (m: string) => h.said.push(m);
     return h;
   };
-  for (const id of ["robot", "xeno", "slime", "corgi", "morph", "gondola", "dragon"]) assert.ok(diseaseDef(`transformation/${id}`), id);
-  assert.ok(diseaseDef("transformation/robot")!.cures.includes("/datum/reagent/copper"), "copper cures the nanomachines");
+  for (const id of ["robot", "xeno", "slime", "corgi", "morph", "gondola", "dragon", "jungle_fever"]) assert.ok(makeDisease(`/datum/disease/transformation/${id}`) instanceof T.TransformationDisease, id);
+  const robot = makeDisease("/datum/disease/transformation/robot") as any;
+  assert.ok(robot.cures.includes("/datum/reagent/copper"), "copper cures the nanomachines");
+  assert.equal(robot.newForm, "/mob/living/silicon/robot");
 
-  // The reagents infect
+  // The reagents infect when injected
   const a = mk();
-  a.reagents.add("/datum/reagent/nanomachines", 5);
-  const { REAGENTS } = await import("../src/game/reagents/holder");
-  void REAGENTS;
-  const fx = (await import("../src/game/reagents/effects")) as any;
-  const reactMob = fx.reactMob ?? fx.reagentTouch;
-  if (reactMob) reactMob(a, "/datum/reagent/nanomachines", 2, 5);
-  else (await import("../src/game/disease/disease")).infect(a, "transformation/robot", true);
-  assert.ok(diseasesOf(a).some((i: any) => i.def.id === "transformation/robot"), "nanomachines");
+  const syringe = world.spawn<any>("/obj/item/reagent_containers/glass/beaker", here);
+  syringe.reagents.add("/datum/reagent/nanomachines", 5);
+  syringe.reagents.reaction(a, INJECT);
+  assert.ok(diseasesOf(a).some((D: any) => D instanceof T.RobotTransformation), "nanomachines");
 
   // Stage 5: a corgi, carrying the player along
   const b = mk();
-  const player: any = new Proxy({ mob: b, ckey: "doggo", setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  const player: any = new Proxy({ mob: b, ckey: "doggo", roleBans: new Map(), setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   b.client = player;
+  b.ckey = "doggo";
   world.players.add(player);
   b.realName = "Rex Smith";
-  const dog = doTransformation(b, "/mob/living/simple_animal/pet/dog/corgi", ["AUUUUUU!!!"]);
-  assert.ok(dog?.isType("/mob/living/simple_animal/pet/dog/corgi"));
-  assert.equal(player.mob, dog, "the player is the corgi now: " + player.mob?.type + " " + [...world.players].includes(player));
-  assert.equal(dog!.name, "Rex Smith");
+  forceContractDisease(b, makeDisease("/datum/disease/transformation/corgi"), false);
+  const corgi = diseasesOf(b)[0] as any;
+  corgi.stage = 5;
+  corgi.stageAct();
+  const dog = player.mob;
+  assert.ok(dog?.isType("/mob/living/simple_animal/pet/dog/corgi"), "the player is the corgi now");
+  assert.equal(dog.name, "Rex Smith");
   assert.ok(b.destroyed, "the old body is gone");
   world.players.delete(player);
 
   // Slime transformation makes a slimeperson at stage 3
   const c = mk();
-  const { infect } = await import("../src/game/disease/disease");
-  infect(c, "transformation/slime", true);
-  const inf = diseasesOf(c).find((i: any) => i.def.id === "transformation/slime")!;
-  inf.stage = 3;
-  (inf as any).table.symptoms[0][0].effect!(c);
+  forceContractDisease(c, makeDisease("/datum/disease/transformation/slime"), false);
+  const slime = diseasesOf(c)[0] as any;
+  slime.stage = 3;
+  slime.stageProb = 0;
+  slime.stageAct();
   assert.equal(c.speciesId, "slime", "turning into a slimeperson");
 
   // Dragon's blood

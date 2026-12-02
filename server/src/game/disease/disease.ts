@@ -1459,6 +1459,22 @@ world.events.on("healthScan", (m: Living, lines: string[]) => {
 });
 world.events.on("roundStart", () => activeDiseases.clear());
 
+// TR_KEEPVIRUS: a mob changing bodies (monkeyize, humanize) takes its diseases along
+world.events.on("transferDiseases", (from: Living, to: Living) => {
+  const list = diseasesOf(from);
+  const dest = diseasesOf(to);
+  for (const D of list.splice(0)) {
+    dest.push(D);
+    D.affectedMob = to;
+  }
+});
+
+// carbon/attack_paw(): a successful monkey bite passes on every disease the monkey has
+world.events.on("monkeyBite", (M: Living, target: Living) => {
+  if (!(target instanceof Living)) return;
+  for (const D of [...diseasesOf(M)]) forceContractDisease(target, D);
+});
+
 // blood/reaction_mob(): viruses in blood that touches someone, or is drunk or injected
 world.events.on("bloodViruses", (m: Living, method: number, viruses: unknown[]) => {
   for (const v of viruses ?? []) {

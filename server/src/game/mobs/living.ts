@@ -367,6 +367,8 @@ export class Living extends Mob {
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
+  /** notransform: mid-transformation, so nothing else may transform it */
+  notransform = false;
   /** Immobilize(): unable to move, though the hands still work */
   immobilizedUntil = 0;
   immobilize(ds: number, ignoreCanstun = false) {
@@ -513,6 +515,11 @@ export class Living extends Mob {
     if (!this.nearsightSources.delete(source)) return;
     this.updateHud();
   }
+  /** get_permeability_protection(): how much of the body is covered against reagents and viruses (none for most) */
+  getPermeabilityProtection(): number {
+    return 0;
+  }
+
   /** blur_eyes(): at least this much blur */
   blurEyes(amount: number) {
     if (amount > 0) this.eyeBlurry = Math.max(amount, this.eyeBlurry);

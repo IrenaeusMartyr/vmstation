@@ -42,18 +42,9 @@ export function factionOf(m: Atom): string[] {
   return (m as Atom & { faction?: string[] }).faction ?? [];
 }
 
-/** mob/living/get_permeability_protection(): carbons count how much of their body their clothes cover */
+/** mob/living/get_permeability_protection() (mobs/living.ts and mobs/human.ts) */
 export function permeabilityProtection(L: Living): number {
-  if (!(L instanceof Human)) return 0;
-  const zones = ["HANDS", "CHEST", "GROIN", "LEGS", "FEET", "ARMS", "HEAD"].map((z) => define<number>(z) ?? 0);
-  const tally = new Map<number, number>();
-  for (const I of Object.values(L.slots) as (Item | null | undefined)[]) {
-    if (!I) continue;
-    for (const zone of zones) if (I.bodyPartsCovered & zone) tally.set(zone, Math.max(1 - I.permeabilityCoefficient, tally.get(zone) ?? 0));
-  }
-  let protection = 0;
-  for (const v of tally.values()) protection += v;
-  return protection / zones.length;
+  return L.getPermeabilityProtection();
 }
 
 // ---------------------------------------------------------------- reagents (_reagent.dm and each strain's reagent)
