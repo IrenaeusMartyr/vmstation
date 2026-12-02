@@ -47,7 +47,7 @@ test("mimics and the statue", async () => {
   for (const t of ["aimed/fireball", "targeted/projectile/magic_missile", "targeted/turf_teleport/blink"]) assert.ok(wt.includes(`/obj/effect/proc_holder/spell/${t}`), t);
   assert.ok(S.spellsOf(wiz).mob.every((sp: any) => !sp.clothesReq && !sp.playerLock));
   wiz.death();
-  assert.ok(at(4).contents.some((c: any) => c.isType("/obj/item/staff")), "drops its staff");
+  assert.ok((at(4) as any).contents.some((c: any) => c.isType("/obj/item/staff")), "drops its staff");
   human.qdel();
 });
 
