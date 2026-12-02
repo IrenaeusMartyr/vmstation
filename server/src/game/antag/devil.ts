@@ -611,7 +611,7 @@ export class Imp extends HostileAnimal {
     this.minbodytemp = 250;
     this.maxbodytemp = Infinity;
     this.delOnDeath = 1;
-    (this as HostileAnimal & { bloodcrawlEats?: boolean }).bloodcrawlEats = true;
+    this.bloodcrawl = 2;
   }
 }
 

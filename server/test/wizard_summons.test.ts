@@ -43,14 +43,19 @@ test("wizard summons", async () => {
   // A slaughter demon arrives phased out, and rises from a pool of blood
   const bottle = world.spawn<any>("/obj/item/antag_spawner/slaughter_demon", at(2));
   const demon = bottle.spawnDemon(at(2), master);
-  assert.ok(ws.isBloodcrawling(demon) && demon.invisibility > 0, "waiting beyond the veil");
-  assert.ok(demon.actions.some((x: any) => x.id === "bloodcrawl"), "Blood Crawl");
-  await ws.bloodCrawl(demon);
+  assert.ok(ws.isBloodcrawling(demon) && demon.loc?.invisibility > 0, "waiting beyond the veil, in its holder");
+  const crawlSpell = S.spellsOf(demon).mob.find((sp: any) => sp.type === "/obj/effect/proc_holder/spell/bloodcrawl") as any;
+  assert.ok(crawlSpell?.phased, "Blood Crawl, already phased");
+  const crawl = async (m: any, sp: any) => {
+    sp.click(m);
+    await new Promise((r) => setTimeout(r, 30));
+  };
+  await crawl(demon, crawlSpell);
   assert.ok(ws.isBloodcrawling(demon), "no blood, no way out");
   world.spawn("/obj/effect/decal/cleanable/blood", at(2));
   demon.doAfter = async () => true;
-  await ws.bloodCrawl(demon);
-  assert.ok(!ws.isBloodcrawling(demon) && !demon.invisibility && demon.density, "risen");
+  await crawl(demon, crawlSpell);
+  assert.ok(!ws.isBloodcrawling(demon) && demon.loc?.isTurf(), "risen");
 
   // Dragging a downed victim into the pool: a meal
   const victim = human(3);
@@ -60,21 +65,21 @@ test("wizard summons", async () => {
   demon.adjustBruteLoss(100);
   demon.startPulling(victim);
   demon.pulling = victim;
-  await ws.bloodCrawl(demon);
+  await crawl(demon, crawlSpell);
   assert.ok(ws.isBloodcrawling(demon), "sunk");
   for (let i = 0; i < 50 && !victim.destroyed; i++) await new Promise((r) => setTimeout(r, 5));
   assert.ok(victim.destroyed, "devoured");
   assert.equal(demon.getBruteLoss(), 0, "fully healed");
 
   // Its death leaves a demon heart; eating it grants blood crawling
-  await ws.bloodCrawl(demon);
+  await crawl(demon, crawlSpell);
   demon.death();
   const heart = [...world.turfsInRange(at(2), 1)].flatMap((t: any) => t.contents).find((c: any) => c.isType("/obj/item/organ/heart/demon"));
   assert.ok(heart, "a demon heart");
   const eater = human(4);
   eater.putInHands(heart);
   heart.attack(eater, eater);
-  assert.ok(eater.actions.some((x: any) => x.id === "bloodcrawl"), "the eater can blood crawl");
+  assert.ok(S.hasSpell(eater, "/obj/effect/proc_holder/spell/bloodcrawl"), "the eater can blood crawl");
   assert.equal(heart.loc, eater, "it replaced their heart");
 
   // A laughter demon only borrows its victims

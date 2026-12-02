@@ -9,6 +9,8 @@ import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
+import { Obj } from "../../engine/obj";
+import { Spell, registerSpell, createSpell, addSpell, spellsOf, mindAddSpell, mindRemoveSpell } from "../spells/spell";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { HostileAnimal } from "../mobs/simple";
@@ -71,117 +73,216 @@ export class ApprenticeContract extends Item {
     log(LogCategory.Game, `${user.ckey} summoned ${m.ckey} as a ${school} apprentice`);
   }
 }
-// ---- blood crawling ----
+// ---- bloodcrawl.dm: blood crawling ----
+
+export const BLOODCRAWL = 1;
+export const BLOODCRAWL_EAT = 2;
+const BLOODCRAWL_SPELL = "/obj/effect/proc_holder/spell/bloodcrawl";
+
 /** can_bloodcrawl_in(): any blood, alien blood or blood trail. Oil doesn't count */
 export function canBloodcrawlIn(a: Atom) {
   return (a.isType("/obj/effect/decal/cleanable/blood") || a.isType("/obj/effect/decal/cleanable/xenoblood") || a.isType("/obj/effect/decal/cleanable/trail_holder")) && !a.destroyed;
 }
-export function nearbyBlood(m: Mob): Atom | null {
-  const t = m.getTurf();
-  if (!t) return null;
-  for (const n of world.turfsInRange(t, 1)) for (const c of n.contents) if (canBloodcrawlIn(c)) return c;
-  return null;
-}
-const crawling = new WeakSet<Living>();
-const feasting = new WeakSet<Living>();
-export const isBloodcrawling = (m: Mob) => m instanceof Living && crawling.has(m);
 
-/** The Blood Crawl action: sink into a pool, or rise out of one */
-export async function bloodCrawl(m: Living) {
-  const pool = nearbyBlood(m);
-  if (!pool) return m.toChat("<span class='warning'>There must be a nearby source of blood!</span>");
-  if (crawling.has(m)) return phaseIn(m, pool);
-  return phaseOut(m, pool);
+/** /obj/effect/dummy/phased_mob/slaughter: the holder a crawler moves around in, inside the blood */
+export class SlaughterPhase extends Obj {
+  override type = "/obj/effect/dummy/phased_mob/slaughter";
+  override anchored = true;
+  override density = false;
+  canmove = true;
+  override initialize() {
+    super.initialize();
+    this.name = "water";
+    this.icon = "icons/effects/effects";
+    this.iconState = "nothing";
+    this.invisibility = 60;
+  }
+  relaymove(_user: Mob, direction: number) {
+    const T = this.getTurf()?.getStep(direction);
+    if (T) this.forceMove(T);
+    return 0;
+  }
+  override exAct() {}
+  /** bullet_act(): BULLET_ACT_FORCE_PIERCE */
+  override bulletAct() {
+    return false;
+  }
 }
-function phaseOut(m: Living, pool: Atom) {
-  if (m instanceof Human) {
-    if (m.held.some((h) => h)) return m.toChat("<span class='warning'>You may not hold items while blood crawling!</span>");
+
+/** The holder each crawler is in */
+const holders = new WeakMap<Living, SlaughterPhase>();
+export const isBloodcrawling = (m: Mob) => m instanceof Living && holders.has(m);
+
+/** /obj/effect/proc_holder/spell/bloodcrawl: sink into a nearby pool of blood, or rise out of one */
+export class BloodcrawlSpell extends Spell {
+  override type = BLOODCRAWL_SPELL;
+  override name = "Blood Crawl";
+  override desc = "Use pools of blood to phase out of existence.";
+  override chargeMax = 0;
+  override clothesReq = false;
+  // It has to be castable while phased
+  override phaseAllowed = true;
+  override selectionType: Spell["selectionType"] = "range";
+  override range = 1;
+  override cooldownMin = 0;
+  override overlay = 0;
+  override actionIcon = "icons/mob/actions/actions_minor_antag";
+  override actionIconState = "bloodcrawl";
+  override actionBackgroundIconState = "bg_demon";
+  phased = false;
+  override chooseTargets(user: Mob) {
+    const T = user.getTurf();
+    if (T) {
+      for (const turf of world.turfsInRange(T, this.range)) {
+        for (const target of turf.contents) {
+          if (target.isType("/obj/effect/decal/cleanable") && canBloodcrawlIn(target)) return void this.performCrawl(target, user);
+        }
+      }
+    }
+    this.revertCast(user);
+    user.toChat("<span class='warning'>There must be a nearby source of blood!</span>");
+  }
+  async performCrawl(target: Atom, user: Mob) {
+    if (user instanceof Living) {
+      if (this.phased) {
+        if (await phasein(user, target)) this.phased = false;
+      } else if (phaseout(user, target)) this.phased = true;
+      this.startRecharge();
+      return;
+    }
+    this.revertCast(user);
+    user.toChat("<span class='warning'>You are unable to blood crawl!</span>");
+  }
+}
+registerSpell(BLOODCRAWL_SPELL, BloodcrawlSpell as unknown as new () => Spell);
+
+/** phaseout(): carbons can't take held items in with them */
+export function phaseout(L: Living, B: Atom) {
+  if (L instanceof Human) {
+    if (L.held.some((I) => I)) {
+      // Only an option for carbons: refuse while holding things
+      L.toChat("<span class='warning'>You may not hold items while blood crawling!</span>");
+      return false;
+    }
     for (const side of ["left", "right"]) {
-      const hand = world.spawn<Item>("/obj/item/bloodcrawl", m.getTurf());
+      const hand = world.spawn<Item>("/obj/item/bloodcrawl", L);
       hand.iconState = `bloodhand_${side}`;
       hand.itemFlags |= NODROP;
-      m.putInHands(hand, false);
+      L.putInHands(hand, false);
     }
+    L.updateIcon();
   }
-  const pullee = m.pulling;
-  m.visibleMessage(`<span class='warning'>${e(m.name)} sinks into the pool of blood!</span>`);
-  m.playSound("sound/magic/enter_blood.ogg", 50, true, -1);
-  (m as Living & { extinguish?(): void }).extinguish?.();
-  m.stopPulling();
-  crawling.add(m);
-  m.invisibility = 60;
-  m.density = false;
-  m.traits.add(Trait.Jaunting);
-  // Pulling someone in: a meal, if they're down
-  if (!(pullee instanceof Living) || !(m instanceof SlaughterDemon || (m as Living & { bloodcrawlEats?: boolean }).bloodcrawlEats)) return;
-  if (pullee.stat === Stat.Conscious) {
-    m.visibleMessage(`<span class='warning'>${e(pullee.name)} kicks free of the blood pool just before entering it!</span>`, undefined, "<span class='notice'>You hear splashing and struggling.</span>");
-    return;
-  }
-  if ((pullee as Living & { reagents?: { amount(p: string): number } }).reagents?.amount("/datum/reagent/consumable/ethanol/demonsblood")) {
-    m.visibleMessage(`<span class='warning'>Something prevents ${e(pullee.name)} from entering the pool!</span>`);
-    return;
-  }
-  pullee.forceMove(m);
-  pullee.emote?.("scream");
-  pool.visibleMessage(`<span class='warning'><b>${e(m.name)} drags ${e(pullee.name)} into the pool of blood!</b></span>`);
-  void consume(m, pullee);
+  L.notransform = true;
+  void (async () => {
+    await bloodpoolSink(L, B);
+    L.notransform = false;
+  })();
+  return true;
 }
-async function consume(m: Living, victim: Living) {
-  m.toChat(`<span class='danger'>You begin to feast on ${e(victim.name)}. You can not move while you are doing this.</span>`);
-  feasting.add(m);
-  const sound = m instanceof SlaughterDemon ? m.feastSound : "sound/magic/demon_consume.ogg";
-  for (let i = 0; i < 3; i++) {
-    m.playSound(sound, 50, true);
+
+/** bloodpool_sink(): into the holder, dragging whoever's being pulled along if this crawler eats */
+async function bloodpoolSink(L: Living, _B: Atom) {
+  const mobloc = L.getTurf();
+  L.visibleMessage(`<span class='warning'>${e(L.name)} sinks into the pool of blood!</span>`);
+  L.playSound("sound/magic/enter_blood.ogg", 50, true, -1);
+  const holder = world.spawn<SlaughterPhase>("/obj/effect/dummy/phased_mob/slaughter", mobloc);
+  (L as Living & { extinguish?(): void }).extinguish?.();
+  // forceMove() stops the pull, so remember who it was
+  const pullee = L.pulling;
+  holders.set(L, holder);
+  L.forceMove(holder);
+  if (!pullee || L.bloodcrawl !== BLOODCRAWL_EAT) return;
+  if (!(pullee instanceof Living)) return;
+  const victim = pullee;
+  let kidnapped = false;
+  if (victim.stat === Stat.Conscious) L.visibleMessage(`<span class='warning'>${e(victim.name)} kicks free of the blood pool just before entering it!</span>`, undefined, "<span class='notice'>You hear splashing and struggling.</span>");
+  else if ((victim as Living & { reagents?: { amount(p: string): number } }).reagents?.amount("/datum/reagent/consumable/ethanol/demonsblood")) {
+    L.visibleMessage(`<span class='warning'>Something prevents ${e(victim.name)} from entering the pool!</span>`, `<span class='warning'>A strange force is blocking ${e(victim.name)} from entering!</span>`, "<span class='notice'>You hear a splash and a thud.</span>");
+  } else {
+    victim.forceMove(L);
+    victim.emote?.("scream");
+    L.visibleMessage(`<span class='warning'><b>${e(L.name)} drags ${e(victim.name)} into the pool of blood!</b></span>`, undefined, "<span class='notice'>You hear a splash.</span>");
+    kidnapped = true;
+  }
+  if (kidnapped && !(await bloodcrawlConsume(L, victim))) L.toChat("<span class='danger'>You happily devour... nothing? Your meal vanished at some point!</span>");
+}
+
+/** bloodcrawl_consume(): three bites, then a full heal; devil's kiss burns */
+async function bloodcrawlConsume(L: Living, victim: Living) {
+  L.toChat(`<span class='danger'>You begin to feast on ${e(victim.name)}. You can not move while you are doing this.</span>`);
+  const sound = L instanceof SlaughterDemon ? L.feastSound : "sound/magic/demon_consume.ogg";
+  for (let i = 1; i <= 3; i++) {
+    L.getTurf()?.playSound(sound, 50, true);
     await new Promise((r) => setTimeout(r, testing() ? 1 : 3000));
   }
-  feasting.delete(m);
-  if (victim.destroyed) return m.toChat("<span class='danger'>You happily devour... nothing? Your meal vanished at some point!</span>");
+  if (victim.destroyed) return false;
   if ((victim as Living & { reagents?: { amount(p: string): number } }).reagents?.amount("/datum/reagent/consumable/ethanol/devilskiss")) {
-    m.toChat("<span class='warning'><b>AAH! THEIR FLESH! IT BURNS!</b></span>");
-    m.adjustBruteLoss(25);
-    victim.forceMove(m.getTurf());
-    victim.visibleMessage(`<span class='warning'>${e(victim.name)} appears from nowhere, covered in blood!</span>`);
-    exitBloodEffect(victim);
-    return;
+    L.toChat("<span class='warning'><b>AAH! THEIR FLESH! IT BURNS!</b></span>");
+    L.adjustBruteLoss(25);
+    let foundBloodpool = false;
+    const VT = victim.getTurf();
+    if (VT) for (const turf of world.turfsInRange(VT, 1)) for (const target of turf.contents) {
+      if (!target.isType("/obj/effect/decal/cleanable") || !canBloodcrawlIn(target)) continue;
+      victim.forceMove(target.getTurf());
+      victim.visibleMessage(`<span class='warning'>${e(target.name)} violently expels ${e(victim.name)}!</span>`);
+      exitBloodEffect(victim, target);
+      foundBloodpool = true;
+    }
+    if (!foundBloodpool) {
+      // Ejected anyway, thanks to some split-second cleaning
+      victim.forceMove(victim.getTurf());
+      victim.visibleMessage(`<span class='warning'>${e(victim.name)} appears from nowhere, covered in blood!</span>`);
+      exitBloodEffect(victim);
+    }
+    return true;
   }
-  m.toChat(`<span class='danger'>You devour ${e(victim.name)}. Your health is fully restored.</span>`);
-  m.revive(true);
-  // No defib possible after this
+  L.toChat(`<span class='danger'>You devour ${e(victim.name)}. Your health is fully restored.</span>`);
+  L.revive(true);
+  // No defib possible after laughter
   victim.adjustBruteLoss(1000);
   victim.death();
-  log(LogCategory.Attack, `${m.ckey ?? m.name} devoured ${victim.ckey ?? "npc"}/${victim.name} through blood crawl`);
-  if (m instanceof LaughterDemon) m.consumed.push(victim);
-  else victim.qdel();
+  log(LogCategory.Attack, `${L.ckey ?? L.name} devoured ${victim.ckey ?? "npc"}/${victim.name} through blood crawl`);
+  bloodcrawlSwallow(L, victim);
+  return true;
 }
-async function phaseIn(m: Living, pool: Atom) {
-  if (feasting.has(m)) return m.toChat("<span class='warning'>Finish eating first!</span>");
-  pool.visibleMessage(`<span class='warning'>${e(pool.name)} starts to bubble...</span>`);
-  if (!(await m.doAfter(20, pool, { ignoreMove: true })) || pool.destroyed) return;
-  m.forceMove(pool.getTurf());
-  crawling.delete(m);
-  m.invisibility = 0;
-  m.density = true;
-  m.traits.delete(Trait.Jaunting);
-  m.visibleMessage(`<span class='warning'><b>${e(m.name)} rises out of the pool of blood!</b></span>`);
-  exitBloodEffect(m, pool);
-  if (m instanceof Human) for (const h of [...m.held]) if (h?.isType("/obj/item/bloodcrawl")) {
-    m.unequip(h, true);
-    h.qdel();
+
+/** bloodcrawl_swallow(): gone, unless a laughter demon keeps them */
+function bloodcrawlSwallow(L: Living, victim: Living) {
+  if (L instanceof LaughterDemon) return L.bloodcrawlSwallow(victim);
+  victim.qdel();
+}
+
+/** exit_blood_effect(): tinted the colour of the pool for a few seconds */
+export function exitBloodEffect(L: Living, B?: Atom | null) {
+  L.playSound("sound/magic/exit_blood.ogg", 50, true, -1);
+  const newcolor = B?.isType("/obj/effect/decal/cleanable/xenoblood") ? "#2bba00" : "#950a0a";
+  L.color = newcolor;
+  L.addTimer(() => {
+    if (L.color === newcolor) L.color = null;
+  }, 60);
+}
+
+/** phasein(): out of a pool after a moment of bubbling */
+export async function phasein(L: Living, B: Atom) {
+  if (L.notransform) {
+    L.toChat("<span class='warning'>Finish eating first!</span>");
+    return false;
   }
-  if (m instanceof SlaughterDemon) m.phasedIn();
+  B.visibleMessage(`<span class='warning'>${e(B.name)} starts to bubble...</span>`);
+  if (!(await L.doAfter(20, B, { ignoreMove: true })) || B.destroyed) return false;
+  L.forceMove(B.loc);
+  L.visibleMessage(`<span class='warning'><B>${e(L.name)} rises out of the pool of blood!</B></span>`);
+  exitBloodEffect(L, B);
+  if (L instanceof Human) for (const BC of [...L.held]) if (BC?.isType("/obj/item/bloodcrawl")) {
+    BC.itemFlags &= ~NODROP;
+    L.unequip(BC, true);
+    BC.qdel();
+  }
+  holders.get(L)?.qdel();
+  holders.delete(L);
+  if (L instanceof SlaughterDemon) L.phasedIn();
+  return true;
 }
-function exitBloodEffect(m: Living, pool?: Atom) {
-  m.playSound("sound/magic/exit_blood.ogg", 50, true, -1);
-  const old = m.color;
-  m.color = pool?.isType("/obj/effect/decal/cleanable/xenoblood") ? "#2bba00" : "#950a0a";
-  m.addTimer(() => (m.color = old), 60);
-}
-// While crawling, there's nothing to click on
-world.events.on("preClick", (user: Mob, _t: Atom, result: { handled: boolean }) => {
-  if (isBloodcrawling(user)) result.handled = true;
-});
-const grantCrawl = (m: Living) => m.addAction({ id: "bloodcrawl", name: "Blood Crawl", icon: "icons/mob/actions/actions_minor_antag", state: "bloodcrawl", bg: "bg_demon", use: () => void bloodCrawl(m) });
 
 // ---- the demons ----
 export class SlaughterDemon extends HostileAnimal {
@@ -197,15 +298,23 @@ export class SlaughterDemon extends HostileAnimal {
     this.minbodytemp = 0;
     this.maxbodytemp = Infinity;
     this.delOnDeath = 1;
-    grantCrawl(this);
+    this.bloodcrawl = BLOODCRAWL_EAT;
+    addSpell(this, createSpell<BloodcrawlSpell>(BLOODCRAWL_SPELL));
+    if (this.loc instanceof SlaughterPhase) this.enteredHolder(this.loc);
   }
   /** Player demons only; an unclaimed one sits in the blood */
   override aiTick() {
     if (this.ckey) return;
     super.aiTick();
   }
+  /** Initialize() inside a holder: already phased out */
+  enteredHolder(holder: SlaughterPhase) {
+    holders.set(this, holder);
+    const S = spellsOf(this).mob.find((sp) => sp instanceof BloodcrawlSpell) as BloodcrawlSpell | undefined;
+    if (S) S.phased = true;
+  }
+  /** phasein(): faster for six seconds after leaving the pool */
   phasedIn() {
-    // A burst of speed after leaving the pool
     this.speedUntil = Date.now() + 6000;
   }
   override movementDelay() {
@@ -249,6 +358,17 @@ export class LaughterDemon extends SlaughterDemon {
   override exAct(severity: number) {
     if (severity === 1) this.death();
     else this.adjustBruteLoss(severity === 2 ? 60 : 30);
+  }
+  /** bloodcrawl_swallow(): the corpse is kept, so it can be rescued */
+  bloodcrawlSwallow(victim: Living) {
+    if (this.consumed) {
+      this.consumed.push(victim);
+      return;
+    }
+    // Be safe and eject the corpse
+    victim.forceMove(victim.getTurf());
+    exitBloodEffect(victim);
+    victim.visibleMessage(`${e(victim.name)} falls out of the air, covered in blood, looking highly confused. And dead.`);
   }
   releaseFriends() {
     for (const m of this.consumed.splice(0)) {
@@ -300,13 +420,11 @@ export class DemonBottle extends Item {
     log(LogCategory.Game, `${user.ckey} summoned a ${this.demonName} (${demon.ckey})`);
     this.qdel();
   }
-  /** The demon arrives already phased out, waiting for blood */
+  /** The demon arrives already phased out, in a holder, waiting for blood */
   spawnDemon(t: Turf, _summoner: Mob | null): SlaughterDemon {
-    const d = world.spawn<SlaughterDemon>(this.demonType, t);
-    crawling.add(d);
-    d.invisibility = 60;
-    d.density = false;
-    d.traits.add(Trait.Jaunting);
+    const holder = world.spawn<SlaughterPhase>("/obj/effect/dummy/phased_mob/slaughter", t);
+    const d = world.spawn<SlaughterDemon>(this.demonType, holder);
+    d.enteredHolder(holder);
     return d;
   }
 }
@@ -324,7 +442,7 @@ export class DemonHeart extends Heart {
     if (target !== user || !(user instanceof Human)) return super.attack(target, user);
     user.visibleMessage(`<span class='warning'>${e(user.name)} raises ${e(this.name)} to their mouth and tears into it with their teeth!</span>`, `<span class='danger'>An unnatural hunger consumes you. You raise ${e(this.name)} your mouth and devour it!</span>`);
     user.playSound("sound/magic/demon_consume.ogg", 50, true);
-    if (user.actions.some((a) => a.id === "bloodcrawl")) {
+    if (spellsOf(user).mind.some((S) => S.type === BLOODCRAWL_SPELL)) {
       user.toChat("<span class='warning'>...and you don't feel any different.</span>");
       user.unequip(this, true);
       return this.qdel();
@@ -334,12 +452,12 @@ export class DemonHeart extends Heart {
     // Consuming the heart literally replaces yours with it
     getOrgan(user, "heart")?.qdel();
     this.forceMove(user);
-    grantCrawl(user);
+    mindAddSpell(user, createSpell(BLOODCRAWL_SPELL));
   }
 }
-// Losing the demon heart takes the power with it
+// Remove(): losing the demon heart takes the power with it
 world.events.on("organRemoved", (h: Human, o: Organ) => {
-  if (o instanceof DemonHeart) h.removeAction("bloodcrawl");
+  if (o instanceof DemonHeart) mindRemoveSpell(h, BLOODCRAWL_SPELL);
 });
 
 registerUI("wizsummons", async (p, action, params) => {

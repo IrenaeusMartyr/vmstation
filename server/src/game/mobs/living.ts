@@ -63,6 +63,8 @@ export class Living extends Mob {
   stuttering = 0;
   /** Hallucination points: one wears off each life tick, and while there are any you see things (hallucination.ts) */
   hallucination = 0;
+  /** bloodcrawl: 0 for none, 1 (BLOODCRAWL) to crawl through blood, 2 (BLOODCRAWL_EAT) to drag the helpless in and eat them */
+  bloodcrawl = 0;
   /** crit_threshold: health at or below this is soft crit. Low sanity raises it (game/mood.ts) */
   critThreshold = HEALTH_THRESHOLD_CRIT;
   slurring = 0;
