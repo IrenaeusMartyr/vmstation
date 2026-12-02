@@ -38,7 +38,8 @@ export class Structure extends Obj {
   buildingAmount = 0;
 
   override deconstruct(disassembled = true) {
-    if (this.buildingMaterial) {
+    // NODECONSTRUCT_1: holograms leave nothing behind
+    if (this.buildingMaterial && !(this.flags1 & (1 << 7))) {
       const t = this.getTurf();
       if (t) {
         const s = world.spawn(this.buildingMaterial, t) as any;
@@ -352,7 +353,7 @@ export class Table extends Structure implements Smoothable {
     return true;
   }
   override deconstruct(disassembled = true) {
-    const t = this.getTurf();
+    const t = this.flags1 & (1 << 7) ? null : this.getTurf();
     if (t && disassembled && this.frame) world.spawn(this.frame, t);
     if (t && this.buildingMaterial) {
       const s = world.spawn(this.buildingMaterial, t) as any;

@@ -110,7 +110,7 @@ export class Machinery extends Obj {
 
   /** Open the panel */
   screwdriverAct(user: Mob, tool: Item): boolean | Promise<boolean> {
-    if (!this.circuit) return false;
+    if (!this.circuit || this.flags1 & (1 << 7)) return false;
     this.panelOpen = !this.panelOpen;
     tool.playSound("sound/items/screwdriver.ogg", 50, true);
     user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance hatch of ${escapeHtml(this.name)}.</span>`);

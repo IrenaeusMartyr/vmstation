@@ -1,107 +1,507 @@
-// The holodeck. Ported (simplified) from modules/holodeck. The programs are areas on the centcom z-level
-// (/area/holodeck/rec_center/beach etc), loading one copies its floors and stuff into the station's holodeck
-// room as holograms. Switching programs (or turning it off) deletes every hologram, wherever it wandered off to.
-// Emag the console for the restricted programs. Hope you like the thunderdome
+// The holodeck, from modules/holodeck: computer.dm, area_copy.dm, holo_effect.dm and items.dm.
+// The programs are areas on the CentCom level (subtypes of /area/holodeck/rec_center). Loading one copies its
+// turfs (with their air) and duplicates everything on them into the station's holodeck room as holograms that
+// can't be taken apart, items doing stamina damage while the safeties are on. Holodeck effects (card decks,
+// sparks, holographic animals) come to life three seconds after loading. With the safeties on, holograms that
+// leave the room vanish. A breach in the floor overloads the holodeck: it shuts down, sparks and takes a while
+// to recover. Emagging the console unlocks the restricted programs and corrupts the derezzing; silicons and admin
+// ghosts can toggle the safeties from the console.
 import { world } from "../../engine/world";
+import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
+import { Mob } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
+import { EMAGGED } from "../../engine/obj";
 import { Computer } from "./computer";
-import { NOPOWER, BROKEN } from "./machinery";
-import { registerUI } from "../ui";
+import { Machinery, NOPOWER, BROKEN } from "./machinery";
+import { NODECONSTRUCT_1 } from "./construction";
+import { Conveyor } from "./conveyors";
+import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
+import { Human } from "../mobs/human";
+import { Silicon } from "../mobs/silicon";
+import { Observer } from "../mobs/observer";
+import { doSparks } from "../effects/effects";
+import { updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
+import { pick, prob } from "../util";
 
-const STATION_AREA = "/area/holodeck/rec_center";
-const OFFLINE = "/area/holodeck/rec_center/offline";
+const HOLODECK_CD = 25;
+const HOLODECK_DMG_CD = 500;
+const HOLOGRAM_1 = 1 << 12;
+/** LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF */
+const HOLO_RESISTANCE = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
+/** Vars that /DuplicateObject never copies */
+const FORBIDDEN = new Set(["tag", "datumComponents", "area", "type", "loc", "locs", "vars", "parent", "parentType", "verbs", "ckey", "key", "powerSupply", "contents", "reagents", "stat", "x", "y", "z", "group", "atmosAdjacentTurfs", "compLookup", "id", "destroyed", "client", "_overlays", "appearanceVersion"]);
 
-function bounds(a: Area) {
-  let x0 = Infinity, y0 = Infinity;
-  for (const t of a.turfs) {
-    x0 = Math.min(x0, t.x);
-    y0 = Math.min(y0, t.y);
+/** DuplicateObject(): a copy of an object with all its simple vars, made a hologram */
+export function duplicateObject(original: Atom, newloc: Atom | null, nerf: boolean, holoitem: boolean): Atom {
+  const O = world.spawn<Atom>(original.type, newloc);
+  const src = original as unknown as Record<string, unknown>;
+  const dst = O as unknown as Record<string, unknown>;
+  for (const k of Object.keys(src)) {
+    if (FORBIDDEN.has(k) || k.startsWith("_")) continue;
+    const v = src[k];
+    if (Array.isArray(v)) {
+      if (v.every((x) => x === null || typeof x !== "object")) dst[k] = [...v];
+    } else if (v === null || typeof v !== "object") {
+      if (typeof v !== "function") dst[k] = v;
+    }
   }
-  return { x0, y0 };
+  O.dir = original.dir;
+  O.iconState = original.iconState;
+  O.name = original.name;
+  if (holoitem) (O as Atom & { resistanceFlags?: number }).resistanceFlags = HOLO_RESISTANCE;
+  if (nerf && O instanceof Item) O.damtype = "stamina";
+  O.updateIcon();
+  if (O instanceof Machinery) O.powerChange();
+  if (holoitem) {
+    O.flags1 |= HOLOGRAM_1;
+    for (const thing of O.contents) thing.flags1 |= HOLOGRAM_1;
+  }
+  return O;
 }
 
-export class HolodeckComputer extends Computer {
-  override type = "/obj/machinery/computer/holodeck";
-  current = OFFLINE;
-  spawned: Atom[] = [];
-  cooldown = 0;
-
-  programs() {
-    return subtypesOf(STATION_AREA)
-      .filter((p) => p !== OFFLINE && world.areas.has(p))
-      .filter((p) => this.emagged || !resolvedVars(p).restricted)
-      .map((p) => ({ id: p, name: String(resolvedVars(p).name ?? p).replace("Holodeck - ", "") }));
-  }
-
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    const options = [{ id: OFFLINE, name: "Turn off" }, ...this.programs()];
-    user.client?.openWindow({ id: `picker:holo${this.id}`, kind: "picker", title: `Holodeck (${resolvedVars(this.current).name ?? "offline"})`, width: 320, height: 380, data: { ui: "holodeck", action: "load", arg: "program", extra: { console: this.id }, options } });
-    return true;
-  }
-
-  override emagAct(user: Mob | null) {
-    if (this.emagged) return false;
-    this.emagged = true;
-    this.playSound("sound/effects/sparks4.ogg", 50, true);
-    user?.toChat("<span class='warning'>You vastly increase the holodeck's power and unlock the restricted programs. Safety protocols disabled.</span>");
-    log(LogCategory.Game, `${user?.ckey ?? "?"} emagged the holodeck`);
-    return true;
-  }
-
-  clear() {
-    for (const a of this.spawned) {
-      if (a.destroyed) continue;
-      // Holograms fizzle out. Anyone standing on a holo table just... falls on the floor, its fine
-      for (const c of [...a.contents]) if (c instanceof Living) c.forceMove(a.getTurf());
-      a.qdel();
+/** area/copy_contents_to(): turf by turf from the lower left corner, returning every copied thing */
+function copyContentsTo(from: Area, to: Area, platingRequired: boolean, nerf: boolean): Atom[] {
+  const min = (a: Area) => a.turfs.reduce((m, t) => [Math.min(m[0], t.x), Math.min(m[1], t.y)], [Infinity, Infinity]);
+  const [sx, sy] = min(from);
+  const [tx, ty] = min(to);
+  const targets = new Map<string, Turf>();
+  for (const T of to.turfs) targets.set(`${T.x - tx}.${T.y - ty}`, T);
+  const copied: Atom[] = [];
+  for (const T of [...from.turfs]) {
+    let B = targets.get(`${T.x - sx}.${T.y - sy}`);
+    if (!B) continue;
+    if (platingRequired && B.isType("/turf/open/space")) continue;
+    B = world.changeTurf(B, T.type);
+    B.dir = T.dir;
+    B.icon = T.icon;
+    B.iconState = T.iconState;
+    // the air comes along with the turf
+    const srcAir = (T as Turf & { air?: { copy(): unknown } }).air;
+    if (srcAir) (B as Turf & { air?: unknown }).air = srcAir.copy();
+    for (const O of [...T.contents]) {
+      if (O instanceof Mob && (O.isType("/mob/camera") || O instanceof Observer || O.client)) continue;
+      const O2 = duplicateObject(O, B, nerf && !(O instanceof Mob), true);
+      copied.push(O2, ...allContents(O2));
     }
-    this.spawned = [];
+    B.changed();
   }
+  return copied;
+}
+function allContents(a: Atom): Atom[] {
+  const out: Atom[] = [];
+  for (const c of a.contents) out.push(c, ...allContents(c));
+  return out;
+}
 
-  load(program: string, user: Mob | null) {
-    const target = world.areas.get(STATION_AREA);
-    const source = world.areas.get(program);
-    if (!target || !source || Date.now() < this.cooldown) return;
-    this.cooldown = Date.now() + 5_000;
-    this.clear();
-    const to = bounds(target);
-    const from = bounds(source);
-    const byPos = new Map<string, Turf>();
-    for (const t of source.turfs) byPos.set(`${t.x - from.x0},${t.y - from.y0}`, t);
-    for (const t of [...target.turfs]) {
-      const src = byPos.get(`${t.x - to.x0},${t.y - to.y0}`);
-      if (!src) continue;
-      let dst = t;
-      if (src.type !== t.type) dst = world.changeTurf(t, src.type);
-      for (const c of src.contents) {
-        if (c instanceof Living && c.client) continue; // Don't clone admins standing in the template
-        const copy = world.spawn(c.type, dst);
-        copy.name = c.name;
-        copy.dir = c.dir;
-        (copy as { holographic?: boolean }).holographic = true;
-        this.spawned.push(copy);
+export class HolodeckComputer extends Computer implements UIHost {
+  override type = "/obj/machinery/computer/holodeck";
+  uiKind = "tgui_page";
+  uiSize: [number, number] = [400, 500];
+  linked: Area | null = null;
+  program: Area | null = null;
+  lastProgram: Area | null = null;
+  offlineProgram: Area | null = null;
+  programCache: { name: string; type: string }[] = [];
+  emagPrograms: { name: string; type: string }[] = [];
+  holodeckType = "/area/holodeck/rec_center";
+  programType = "/area/holodeck/rec_center";
+  active = false;
+  damaged = false;
+  spawned: Atom[] = [];
+  effects: HolodeckEffect[] = [];
+  currentCd = 0;
+
+  override initialize() {
+    super.initialize();
+    // LateInitialize(): the areas exist once the whole map is loaded
+    setTimeout(() => this.lateInitialize(), 0);
+  }
+  lateInitialize() {
+    if (this.destroyed) return;
+    this.linked = world.areas.get(this.holodeckType) ?? null;
+    this.offlineProgram = world.areas.get("/area/holodeck/rec_center/offline") ?? null;
+    if (!this.linked || !this.offlineProgram) {
+      log(LogCategory.Game, "No matching holodeck area found");
+      this.qdel();
+      return;
+    }
+    if (this.getTurf()?.area.isType("/area/holodeck")) {
+      log(LogCategory.Game, "Holodeck computer cannot be in a holodeck, This would cause circular power dependency.");
+      this.qdel();
+      return;
+    }
+    (this.linked as Area & { linkedComputer?: HolodeckComputer }).linkedComputer = this;
+    this.generateProgramList();
+    this.loadProgram(this.offlineProgram, false, false);
+  }
+  override destroy() {
+    this.emergencyShutdown();
+    if (this.linked) (this.linked as Area & { linkedComputer?: HolodeckComputer | null }).linkedComputer = null;
+    super.destroy();
+  }
+  override powerChange() {
+    super.powerChange();
+    this.togglePower(!this.stat);
+  }
+  generateProgramList() {
+    for (const typekey of subtypesOf(this.programType)) {
+      const A = world.areas.get(typekey);
+      if (!A || !A.turfs.length) continue;
+      const info = { name: A.name, type: A.type };
+      if (resolvedVars(typekey).restricted) this.emagPrograms.push(info);
+      else this.programCache.push(info);
+    }
+  }
+  uiTitle() {
+    return this.name;
+  }
+  uiData(user: Mob) {
+    const btn = (label: string, act: string, p: Record<string, unknown> = {}, on = false) => on ? `<span class='linkOn'>${e(label)}</span>` : `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${e(label)}</a>`;
+    const canToggle = user instanceof Silicon || (user instanceof Observer && !!user.client?.isAdmin());
+    let html = "<div class='statusDisplay'><h3>Holodeck Controls</h3>";
+    if (canToggle) html += `<div>Safety: ${btn(this.emagged ? "Off" : "On", "safety")}</div>`;
+    html += "<h4>Default Programs</h4>";
+    for (const p of this.programCache) html += `<div>${btn(p.name, "load_program", { type: p.type }, this.program?.type === p.type)}</div>`;
+    html += "</div>";
+    if (this.emagged) {
+      html += "<div class='statusDisplay'><h4 class='bad'>Dangerous Programs</h4>";
+      for (const p of this.emagPrograms) html += `<div>${btn(p.name, "load_program", { type: p.type }, this.program?.type === p.type)}</div>`;
+      html += "</div>";
+    }
+    return { html };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "load_program") {
+      const type = String(params.type ?? "");
+      const checked = this.emagged ? [...this.programCache, ...this.emagPrograms] : this.programCache;
+      if (!checked.some((p) => p.type === type)) return false;
+      const A = world.areas.get(type);
+      if (A) this.loadProgram(A);
+    } else if (action === "safety") {
+      if (!(user instanceof Silicon) && !(user instanceof Observer && user.client?.isAdmin())) return false;
+      this.objFlags ^= EMAGGED;
+      if (this.emagged && this.program && this.emagPrograms.some((p) => p.name === this.program!.name)) this.emergencyShutdown();
+      this.nerf(this.emagged);
+    }
+    updateUIs(this);
+    return true;
+  }
+  override process(seconds: number) {
+    if (this.damaged && prob(10) && this.linked) {
+      for (const T of this.linked.turfs) if (prob(5)) {
+        doSparks(2, T);
+        break;
       }
     }
-    this.current = program;
-    if (user) log(LogCategory.Game, `${user.ckey} loaded holodeck program ${program}`);
-    this.say(program === OFFLINE ? "Holodeck offline." : `Loading program: ${resolvedVars(program).name}`);
+    super.process(seconds);
+    if (this.stat & (NOPOWER | BROKEN) || !this.active || !this.linked) return undefined;
+    if (!this.floorcheck()) {
+      this.emergencyShutdown();
+      this.damaged = true;
+      for (const M of world.mobsInView(this, 10)) M.toChat("The holodeck overloads!");
+      for (const T of [...this.linked.turfs]) {
+        if (prob(30)) doSparks(2, T);
+        T.exAct(3);
+        world.events.emit("heatSource", T, 1000);
+      }
+    }
+    if (!this.emagged) for (const item of [...this.spawned]) if (!item.getTurf() || item.getTurf()!.area !== this.linked) this.derez(item, false);
+    for (const HE of this.effects) HE.tick(this);
+    this.activePowerUsage = 50 + this.spawned.length * 3 + this.effects.length * 5;
+    return undefined;
+  }
+  override emagAct(user: Mob | null) {
+    if (this.emagged) return false;
+    if (!this.emagPrograms.length) {
+      user?.toChat(`${e(this.name)} does not seem to have a card swipe port. It must be an inferior model.`);
+      return false;
+    }
+    this.playSound("sound/effects/sparks4.ogg", 75, true);
+    this.objFlags |= EMAGGED;
+    user?.toChat("<span class='warning'>You vastly increase projector power and override the safety and security protocols.</span>");
+    this.say("Warning. Automatic shutoff and derezzing protocols have been corrupted. Please call Nanotrasen maintenance and do not use the simulator.");
+    log(LogCategory.Game, `${user?.ckey ?? "?"} emagged the Holodeck Control Console`);
+    this.nerf(!this.emagged);
+    return true;
+  }
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.emergencyShutdown();
+  }
+  override exAct(severity: number, target?: Atom) {
+    this.emergencyShutdown();
+    super.exAct(severity);
+  }
+  togglePower(on: boolean) {
+    if (this.active === on) return;
+    if (on) {
+      if (this.lastProgram && this.lastProgram !== this.offlineProgram) {
+        const last = this.lastProgram;
+        this.addTimer(() => this.loadProgram(last, true), 25);
+      }
+      this.active = true;
+    } else {
+      this.lastProgram = this.program;
+      if (this.offlineProgram) this.loadProgram(this.offlineProgram, true);
+      this.active = false;
+    }
+  }
+  emergencyShutdown() {
+    this.lastProgram = this.program;
+    if (this.offlineProgram) this.loadProgram(this.offlineProgram, true);
+    this.active = false;
+  }
+  floorcheck() {
+    for (const T of this.linked?.turfs ?? []) if (T.isType("/turf/open/space") || !T.isType("/turf/open/floor")) return false;
+    return true;
+  }
+  /** nerf(): items do stamina damage while the safeties are on, and effects play nice */
+  nerf(on: boolean) {
+    for (const I of this.spawned) if (I instanceof Item) I.damtype = on ? "stamina" : ((resolvedVars(I.type).damtype as Item["damtype"]) ?? "brute");
+    for (const HE of this.effects) HE.safety(on);
+  }
+  loadProgram(A: Area, force = false, addDelay = true) {
+    if (this.stat & (NOPOWER | BROKEN) && this.offlineProgram) {
+      A = this.offlineProgram;
+      force = true;
+    }
+    if (this.program === A || !this.linked) return;
+    const now = Date.now() / 100;
+    if (this.currentCd > now && !force) return void this.say("ERROR. Recalibrating projection apparatus.");
+    if (addDelay) {
+      this.currentCd = now + HOLODECK_CD;
+      if (this.damaged) this.currentCd += HOLODECK_DMG_CD;
+    }
+    this.active = A !== this.offlineProgram;
+    this.usePower = (this.active ? 1 : 0) + 1;
+    for (const HE of [...this.effects]) HE.deactivate(this);
+    for (const item of [...this.spawned]) this.derez(item, !force);
+    this.program = A;
+    this.spawned = copyContentsTo(A, this.linked, true, !this.emagged);
+    for (const S of this.spawned) if (S instanceof Machinery || S instanceof Structure) S.flags1 |= NODECONSTRUCT_1;
+    this.effects = [];
+    this.addTimer(() => this.finishSpawn(), 30);
+  }
+  finishSpawn() {
+    const added: Atom[] = [];
+    for (const HE of [...this.spawned]) {
+      if (!(HE instanceof HolodeckEffect)) continue;
+      this.effects.push(HE);
+      this.spawned.splice(this.spawned.indexOf(HE), 1);
+      const x = HE.activate(this);
+      if (x) {
+        this.spawned.push(x);
+        added.push(x);
+      }
+    }
+    for (const S of added) if (S instanceof Machinery || S instanceof Structure) S.flags1 |= NODECONSTRUCT_1;
+  }
+  /** derez(): a hologram fades. An emagged holodeck sometimes keeps people's holograms around a while longer */
+  derez(O: Atom, silent = true, forced = false) {
+    if (O && this.emagged && !this.stat && !forced) {
+      if ((O instanceof Mob || O.loc instanceof Mob) && prob(50)) {
+        this.addTimer(() => this.derez(O, silent), 50);
+        return;
+      }
+    }
+    const i = this.spawned.indexOf(O);
+    if (i >= 0) this.spawned.splice(i, 1);
+    if (!O || O.destroyed) return;
+    const T = O.getTurf();
+    for (const AM of [...O.contents]) {
+      if (!(AM instanceof Movable)) continue;
+      AM.forceMove(T);
+      if (AM instanceof Mob) silent = false;
+    }
+    if (!silent) O.visibleMessage(`${e(O.name)} fades away!`);
+    O.qdel();
   }
 }
 
-registerUI("holodeck", (p, action, params) => {
-  const c = world.get(Number(params.console));
-  const prog = String(params.program ?? "");
-  if (action !== "load" || !(c instanceof HolodeckComputer) || !p.mob?.adjacent(c)) return;
-  if (prog !== OFFLINE && !c.programs().some((x) => x.id === prog)) return;
-  c.load(prog, p.mob);
-});
+// ---- holo_effect.dm ----
+export class HolodeckEffect extends Movable {
+  override type = "/obj/effect/holodeck_effect";
+  activate(_HC: HolodeckComputer): Atom | null {
+    return null;
+  }
+  deactivate(_HC: HolodeckComputer) {
+    this.qdel();
+  }
+  tick(_HC: HolodeckComputer) {}
+  safety(_on: boolean) {}
+}
+/** A holodeck-tracked card deck: harmless with the safeties on, sharp without */
+export class HolodeckCards extends HolodeckEffect {
+  override type = "/obj/effect/holodeck_effect/cards";
+  D: Item | null = null;
+  override activate(HC: HolodeckComputer) {
+    this.D = world.spawn<Item>("/obj/item/toy/cards/deck", this.loc);
+    this.safety(!HC.emagged);
+    (this.D as Item & { holo?: HolodeckComputer }).holo = HC;
+    return this.D;
+  }
+  override safety(on: boolean) {
+    const D = this.D as (Item & { cardHitsound?: string | null; cardForce?: number; cardThrowforce?: number; cardThrowSpeed?: number; cardThrowRange?: number; cardAttackVerb?: string[] }) | null;
+    if (!D) return;
+    D.cardHitsound = on ? null : "sound/weapons/bladeslice.ogg";
+    D.cardForce = on ? 0 : 5;
+    D.cardThrowforce = on ? 0 : 10;
+    D.cardThrowSpeed = 3;
+    D.cardThrowRange = 7;
+    D.cardAttackVerb = on ? ["attacked"] : ["attacked", "sliced", "diced", "slashed", "cut"];
+  }
+}
+/** Sparks and a burst of heat when the program loads */
+export class HolodeckSparks extends HolodeckEffect {
+  override type = "/obj/effect/holodeck_effect/sparks";
+  override activate() {
+    const T = this.getTurf();
+    if (T) {
+      doSparks(3, T);
+      world.events.emit("heatSource", T, 5000);
+    }
+    return null;
+  }
+}
+/** Holographic animals; they leave nothing behind when they die */
+export class HolodeckMobspawner extends HolodeckEffect {
+  override type = "/obj/effect/holodeck_effect/mobspawner";
+  mobtype: unknown = "/mob/living/simple_animal/hostile/carp/holocarp";
+  mob: Mob | null = null;
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/effect/holodeck_effect/mobspawner/penguin") && !this.isType("/obj/effect/holodeck_effect/mobspawner/penguin_baby") && prob(1)) this.mobtype = "/mob/living/simple_animal/pet/penguin/emperor/shamebrero";
+  }
+  override activate() {
+    const types = Array.isArray(this.mobtype) ? (this.mobtype as string[]) : [String(this.mobtype)];
+    const t = pick(types);
+    this.mob = world.spawn<Mob>(t, this.loc);
+    const m = this.mob as Mob & Record<string, unknown>;
+    for (const v of ["butcherResults", "corpse", "weapon1", "weapon2", "bloodVolume"]) if (v in m) m[v] = Array.isArray(m[v]) ? [] : null;
+    return this.mob;
+  }
+  override deactivate(HC: HolodeckComputer) {
+    if (this.mob) HC.derez(this.mob);
+    this.qdel();
+  }
+}
+
+// ---- items.dm ----
+/** A holographic energy sword: 3 force folded, 30 on */
+export class HoloEsword extends Item {
+  override type = "/obj/item/holo/esword";
+  active = 0;
+  itemColor = "red";
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/item/holo/esword/green")) this.itemColor = "green";
+    else if (this.isType("/obj/item/holo/esword/red")) this.itemColor = "red";
+    else this.itemColor = pick(["red", "blue", "green", "purple"]);
+  }
+  /** hit_reaction(): only blocks while lit */
+  blockReaction() {
+    return this.active ? 0 : false;
+  }
+  override attackSelf(user: Mob) {
+    this.active = this.active ? 0 : 1;
+    if (this.active) {
+      this.force = 30;
+      this.iconState = `sword${this.itemColor}`;
+      this.wClass = 4;
+      this.hitsound = "sound/weapons/blade1.ogg";
+      user.playSound("sound/weapons/saberon.ogg", 20, true);
+      user.toChat(`<span class='warning'>${e(this.name)} is now active.</span>`);
+    } else {
+      this.force = 3;
+      this.iconState = "sword0";
+      this.wClass = 2;
+      this.hitsound = "swing_hit";
+      user.playSound("sound/weapons/saberoff.ogg", 20, true);
+      user.toChat(`<span class='warning'>${e(this.name)} can now be concealed.</span>`);
+    }
+    this.changed();
+    user.updateInhands();
+  }
+}
+/** Dodgeballs sting and sometimes floor people */
+export class Dodgeball extends Item {
+  override type = "/obj/item/toy/beach_ball/holoball/dodgeball";
+  throwImpact(hit: Atom) {
+    if (!(hit instanceof Human)) return;
+    this.playSound("sound/items/dodgeball.ogg", 50, true);
+    hit.applyDamage(10, "stamina");
+    if (prob(5)) {
+      hit.paralyze(60);
+      this.visibleMessage(`<span class='danger'>${e(hit.name)} is knocked right off ${hit.gender === "female" ? "her" : hit.gender === "male" ? "his" : "their"} feet!</span>`);
+    }
+  }
+}
+/** The ready button: when every button in the area is pressed, the holo-windows vanish. FIGHT! */
+export class ReadyButton extends Machinery {
+  override type = "/obj/machinery/readybutton";
+  ready = 0;
+  eventstarted = false;
+  override attackAI(user: Mob) {
+    user.toChat("The station AI is not to interact with these devices.");
+    return true;
+  }
+  override attackBy(_item: Item, user: Mob) {
+    user.toChat("The device is a solid button, there's nothing you can do with it!");
+    return true;
+  }
+  override attackHand(user: Mob) {
+    if (user.isType("/mob/living/carbon/monkey")) return user.toChat("<span class='warning'>You are too primitive to use this device!</span>"), true;
+    if (user.stat || this.stat & (NOPOWER | BROKEN)) return user.toChat("<span class='warning'>This device is not powered!</span>"), true;
+    const area = this.getTurf()?.area;
+    if (!area) {
+      this.qdel();
+      return true;
+    }
+    if (this.eventstarted) return user.toChat("<span class='warning'>The event has already begun!</span>"), true;
+    this.ready = this.ready ? 0 : 1;
+    this.updateIcon();
+    let buttons = 0;
+    let ready = 0;
+    for (const t of area.turfs) for (const b of t.contents) if (b instanceof ReadyButton) {
+      buttons++;
+      if (b.ready) ready++;
+    }
+    if (buttons === ready) this.beginEvent(area);
+    return true;
+  }
+  override updateIconState() {
+    this.iconState = this.ready ? "auth_on" : "auth_off";
+  }
+  beginEvent(area: Area) {
+    this.eventstarted = true;
+    for (const t of area.turfs) for (const W of [...t.contents]) if (W.isType("/obj/structure/window") && W.flags1 & NODECONSTRUCT_1) W.qdel();
+    for (const t of area.turfs) for (const M of t.contents) if (M instanceof Mob) M.toChat("FIGHT!");
+  }
+}
+/** Holodeck conveyors: whatever you hit them with goes on the belt */
+export class HoloConveyor extends Conveyor {
+  override type = "/obj/machinery/conveyor/holodeck";
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (user.transferItemTo(item, this.getTurf()!)) return true;
+    return super.attackBy(item, user, params);
+  }
+}
 
 registerType("/obj/machinery/computer/holodeck", HolodeckComputer);
+registerType("/obj/effect/holodeck_effect", HolodeckEffect);
+registerType("/obj/effect/holodeck_effect/cards", HolodeckCards);
+registerType("/obj/effect/holodeck_effect/sparks", HolodeckSparks);
+registerType("/obj/effect/holodeck_effect/mobspawner", HolodeckMobspawner);
+registerType("/obj/item/holo/esword", HoloEsword);
+registerType("/obj/item/toy/beach_ball/holoball/dodgeball", Dodgeball);
+registerType("/obj/machinery/readybutton", ReadyButton);
+registerType("/obj/machinery/conveyor/holodeck", HoloConveyor);
+void Living;

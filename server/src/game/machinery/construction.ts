@@ -200,6 +200,9 @@ registerUI("vendorboard", (p, _action, params) => {
   b.setVendorType(String(params.path ?? ""));
 });
 
+/** NODECONSTRUCT_1: machines and structures that don't break into parts (holograms) */
+export const NODECONSTRUCT_1 = 1 << 7;
+
 // ---- component parts: what's inside a machine. Generated lazily from the board's defaults ----
 const parts = new WeakMap<Machinery, Item[]>();
 export function componentParts(m: Machinery): Item[] {
@@ -647,6 +650,8 @@ export class PartReplacer extends Storage {
 // Machines get the crowbar + RPED handling through these hooks (machinery.ts emits them)
 world.events.on("machineCrowbar", (m: Atom, user: Mob, out: { handled: boolean }) => {
   if (!(m instanceof Machinery) || !m.panelOpen || !m.circuit?.startsWith("/obj/item/circuitboard/machine")) return;
+  // NODECONSTRUCT_1 (holodeck machines): no taking it apart
+  if (m.flags1 & NODECONSTRUCT_1) return;
   out.handled = true;
   m.playSound("sound/items/crowbar.ogg", 50, true);
   deconstructMachine(m, user);
