@@ -52,6 +52,13 @@ export function dose(holder: Reagents, t: Turf, range: number, verb: string) {
   }
 }
 
+/** smoke_spread/chem: a cloud carrying a holder's reagents, breathed in by everyone it reaches */
+export function chemSmokeSpread(t: Turf, holder: Reagents, amount: number) {
+  const range = Math.max(0, amount);
+  cloud(t, range, "/obj/effect/particle_effect/smoke/chem", 6);
+  dose(holder, t, range, "breathe in the smoke");
+}
+
 /** A short-lived visual effect cloud */
 export function cloud(t: Turf, range: number, path: string, seconds: number) {
   if (!typeExists(path)) return;

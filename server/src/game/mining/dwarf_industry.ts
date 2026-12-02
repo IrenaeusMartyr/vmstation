@@ -21,7 +21,7 @@ import { touchReagents, reagentEffect, registerReagentEffect } from "../reagents
 import { SurvivalCapsule, SHELTERS } from "./shelters";
 import { EXTRA_MINERALS } from "./mining";
 import { isDwarf, MigrantSpawner, dwarves } from "./dwarves";
-import { seedify } from "../botany/botany";
+import { seedify } from "../botany/seeds";
 import { Living } from "../mobs/living";
 import { registerUI } from "../ui";
 import { HolosignCreator } from "../items/holosign";
@@ -877,7 +877,8 @@ export class BrewingBarrel extends Machinery {
       return super.attackBy(item, user, params);
     }
     if (!user.unequip(item)) return true;
-    seedify(item, rand(1, 4), user.getTurf());
+    item.forceMove(user.getTurf());
+    seedify(item, rand(1, 4));
     this.brewables.push(result);
     this.alreadyBrewing.push(item.type);
     user.toChat(`You insert ${e(item.name)} into ${e(this.name)}.`);

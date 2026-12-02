@@ -9,6 +9,7 @@ import { Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
+import { caltropCrossed } from "../components/caltrop";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Structure } from "../objects/structures";
@@ -423,6 +424,10 @@ registerUI("magicmirror", (p, action, params) => {
 export class Dice extends Item {
   override type = "/obj/item/dice";
   sides = 6;
+  /** dice.dm d4: a caltrop, 4 damage */
+  override crossed(thing: Movable) {
+    if (this.isType("/obj/item/dice/d4")) caltropCrossed(this, thing, 4);
+  }
   result: number | null = null;
   rigged = 0;
   riggedValue: number | null = null;
@@ -850,12 +855,9 @@ export class AshFlora extends Structure {
     void user.doAfter(this.harvestTime, this).then((ok) => ok && this.doHarvest(user));
     return true;
   }
-  /** Cacti are caltrops */
+  /** Cacti are caltrops (3-6 damage, 70% of the time) */
   override crossed(thing: Movable) {
-    if (!this.isType("/obj/structure/flora/ash/cacti") || !(thing instanceof Human) || thing.slots.shoes || prob(30)) return;
-    thing.toChat(`<span class='userdanger'>You step on ${e(this.name)}!</span>`);
-    thing.applyDamage(rand(3, 6), "brute", pick(["l_leg", "r_leg"]));
-    thing.paralyze(20);
+    if (this.isType("/obj/structure/flora/ash/cacti")) caltropCrossed(this, thing, 3, 6, 70);
   }
 }
 

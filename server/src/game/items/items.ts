@@ -16,6 +16,8 @@ import { Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
 import { prob, stationTime } from "../util";
 import { Stat, Intent } from "../../engine/mob";
+import { caltropCrossed } from "../components/caltrop";
+import { hasGravity } from "../power/gravity";
 import { Trait } from "../../engine/traits";
 import { ChatType } from "@vmstation/shared";
 import { DATA } from "../../config";
@@ -602,16 +604,10 @@ export class Shard extends Item {
     this.pixelX = Math.floor(Math.random() * 16) - 8;
     this.pixelY = Math.floor(Math.random() * 16) - 8;
   }
+  /** Crossed(): a crunch underfoot (quieter with TRAIT_LIGHT_STEP), and the caltrop component at its force */
   override crossed(thing: import("../../engine/movable").Movable) {
-    // Stepping on glass barefoot. Ow
-    // TRAIT_LIGHT_STEP: quieter crunch and 75% of the caltrop damage
-    const light = thing instanceof Human && thing.hasTrait("light_step" as Trait);
-    if (thing instanceof Human) this.playSound("sound/effects/glass_step.ogg", light ? 30 : 50, true);
-    if (thing instanceof Human && !thing.slots.shoes && !thing.lying && !thing.hasTrait(Trait.PiercImmune)) {
-      thing.adjustBruteLoss(light ? 3.75 : 5);
-      thing.knockdown(30);
-      thing.toChat("<span class='userdanger'>You step on the glass shard!</span>");
-    }
+    if (thing instanceof Living && hasGravity(this.getTurf())) this.playSound("sound/effects/glass_step.ogg", thing.hasTrait("light_step" as Trait) ? 30 : 50, true);
+    caltropCrossed(this, thing, this.force);
   }
 }
 

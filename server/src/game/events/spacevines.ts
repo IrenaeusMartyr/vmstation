@@ -13,14 +13,14 @@ import { Intent, Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
-import { Seed } from "../botany/botany";
+import { Seed } from "../botany/seeds";
 import { Space } from "../turfs/turfs";
 import { airOf } from "../atmos/air";
 import { explosion } from "../explosion";
 import { messageAdmins } from "../announce";
 import { registerEvent } from "./events";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { pick, prob, rand } from "../util";
 
 const POSITIVE = 1, NEGATIVE = 2, MINOR_NEGATIVE = 3;
 
@@ -485,10 +485,26 @@ export class Kudzu extends Seed {
     if (!(await user.doAfter(50, user))) return;
     if (this.plant(user)) user.toChat("<span class='notice'>You plant the kudzu. You monster.</span>");
   }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(`<span class='notice'>- Plant Mutations: ${this.mutations.length ? this.mutations.map((m) => e(m.name)).join(", ") : "None"}</span>`);
-    return l;
+  /** Copy() keeps the vine mutations */
+  override onCopy(S: Seed) {
+    (S as Kudzu).mutations = [...this.mutations];
+  }
+  override analyzerText() {
+    return `${super.analyzerText()}\n- Plant Mutations: ${this.mutations.length ? this.mutations.map((m) => e(m.name)).join(", ") : "None"}`;
+  }
+  /** on_chem_reaction(): what's poured on the tray prunes mutations and shifts production and potency */
+  override onChemReaction(S: import("../reagents/holder").Reagents) {
+    const prune = (quality: number) => {
+      const list = this.mutations.filter((m) => m.quality === quality);
+      if (prob(20) && list.length) this.mutations.splice(this.mutations.indexOf(pick(list)), 1);
+    };
+    if (S.has("/datum/reagent/space_cleaner/sterilizine", 5)) prune(NEGATIVE);
+    if (S.has("/datum/reagent/fuel", 5)) prune(POSITIVE);
+    if (S.has("/datum/reagent/phenol", 5)) prune(MINOR_NEGATIVE);
+    if (S.has("/datum/reagent/blood", 15)) this.adjustProduction(rand(-5, 15));
+    if (S.has("/datum/reagent/toxin/amatoxin", 5)) this.adjustProduction(rand(-15, 5));
+    if (S.has("/datum/reagent/toxin/plasma", 5)) this.adjustPotency(rand(-15, 5));
+    if (S.has("/datum/reagent/water/holywater", 10)) this.adjustPotency(rand(-5, 15));
   }
 }
 

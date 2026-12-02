@@ -14,7 +14,7 @@ import { openUI } from "../ui";
 import { Human } from "../mobs/human";
 import { Monkey } from "../mobs/monkey";
 import { SimpleAnimal } from "../mobs/simple";
-import { HydroTray } from "../botany/botany";
+import { HydroTray } from "../botany/hydroponics";
 import { getDNA } from "../genetics/dna";
 import { getOrgan } from "../medical/organs";
 import { StationGoal, GOAL_TYPES, goalOf } from "./goals";

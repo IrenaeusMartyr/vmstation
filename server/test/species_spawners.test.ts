@@ -98,12 +98,12 @@ test("playable species, the dwarf portal and replica pods", async () => {
   assert.ok(seeds instanceof ReplicaPodSeed);
   syringe.mode = 1;
   await syringe.useOn(seeds, botanist);
-  assert.ok(seeds.sample(), "the seeds took the blood");
+  assert.ok(seeds.containsSample, "the seeds took the blood");
   const tray = world.spawn<any>("/obj/machinery/hydroponics/constructable", at(3));
   tray.myseed = seeds;
   seeds.forceMove(tray);
   tray.harvest = 1;
-  tray.doHarvest(botanist);
+  tray.attackHand(botanist);
   const grown = player.mob;
   assert.ok(grown !== theirGhost && grown.speciesId === "pod", "grown back as a podperson");
   assert.equal(grown.realName, dwarf.realName, "with their name");

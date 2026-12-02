@@ -1,5 +1,5 @@
-// More kitchen + botany machines: the gibber, the deep fryer, and the biogenerator.
-// Ported (simplified) from kitchen_machinery/gibber.dm, deep_fryer.dm and hydroponics/biogenerator.dm
+// More kitchen machines: the gibber and the deep fryer.
+// Ported (simplified) from kitchen_machinery/gibber.dm and deep_fryer.dm
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -100,99 +100,6 @@ export class DeepFryer extends Machinery {
   }
 }
 
-// ---- biogenerator ----
-interface BioRecipe {
-  id: string;
-  name: string;
-  cost: number;
-  path?: string;
-  reagents?: Record<string, number>;
-}
-let bioRecipes: BioRecipe[] | null = null;
-function recipes(): BioRecipe[] {
-  if (bioRecipes) return bioRecipes;
-  bioRecipes = [];
-  for (const p of subtypesOf("/datum/design")) {
-    const v = resolvedVars(p);
-    if (Number(v.buildType) !== 32) continue; // BIOGENERATOR
-    const cost = Number((v.materials as Record<string, number> | undefined)?.["/datum/material/biomass"] ?? 0);
-    const path = (v.buildPath as any)?.$type;
-    // Every design inherits an empty make_reagents list, only count it if there's actually something in it
-    const reagents = v.makeReagents && typeof v.makeReagents === "object" && Object.keys(v.makeReagents).length ? (v.makeReagents as Record<string, number>) : undefined;
-    if (!cost || (!(typeof path === "string" && typeExists(path)) && !reagents)) continue;
-    bioRecipes.push({ id: p, name: String(v.name ?? p), cost, path: typeof path === "string" ? path : undefined, reagents });
-  }
-  return bioRecipes;
-}
-
-export class Biogenerator extends Machinery {
-  override type = "/obj/machinery/biogenerator";
-  points = 0;
-  beaker: GlassContainer | null = null;
-
-  override updateIconState() {
-    this.iconState = this.beaker ? "biogen-stand" : "biogen-empty";
-  }
-
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof GlassContainer && !this.beaker) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.beaker = item;
-      this.updateIcon();
-      return true;
-    }
-    // Plants go in, biomass comes out. The original used nutriment content, close enough
-    if (item.isType("/obj/item/reagent_containers/food/snacks/grown")) {
-      const nut = (item as ReagentContainer).reagents?.amount("/datum/reagent/consumable/nutriment") ?? 0;
-      const gained = Math.max(1, Math.round(nut * 10));
-      user.unequip(item);
-      item.qdel();
-      this.points += gained;
-      user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} in. Biomass: ${this.points} (+${gained})</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    const options = [
-      ...(this.beaker ? [{ id: "eject", name: "Eject beaker" }] : []),
-      ...recipes().map((r) => ({ id: r.id, name: `${r.name} (${r.cost} biomass)${r.reagents && !this.beaker ? " [needs a beaker]" : ""}` })),
-    ];
-    user.client?.openWindow({ id: `picker:biogen${this.id}`, kind: "picker", title: `Biogenerator (${this.points} biomass)`, width: 360, height: 400, data: { ui: "biogen", action: "make", arg: "id", extra: { gen: this.id }, options } });
-    return true;
-  }
-
-  make(id: string, user: Mob) {
-    if (id === "eject") {
-      if (this.beaker) {
-        this.beaker.forceMove(this.getTurf());
-        user.putInHand(this.beaker, user.activeHand);
-        this.beaker = null;
-        this.updateIcon();
-      }
-      return;
-    }
-    const r = recipes().find((x) => x.id === id);
-    if (!r) return;
-    if (this.points < r.cost) return user.toChat("<span class='warning'>Not enough biomass.</span>");
-    if (r.reagents) {
-      if (!this.beaker || this.beaker.reagents.free < 10) return user.toChat("<span class='warning'>Put a beaker with some room in it first.</span>");
-      this.beaker.reagents.addMany(r.reagents);
-    } else if (r.path) world.spawn(r.path, this.getTurf());
-    this.points -= r.cost;
-    this.iconState = "biogen-work";
-    this.playSound("sound/machines/blender.ogg", 30, true);
-    this.addTimer(() => this.updateIcon(), 10);
-  }
-}
-
-registerUI("biogen", (p, action, params) => {
-  const gen = world.get(Number(params.gen));
-  if (action === "make" && gen instanceof Biogenerator && p.mob?.adjacent(gen)) gen.make(String(params.id), p.mob);
-});
-
 registerType("/obj/machinery/gibber", Gibber);
 
 /** The autogibber (gibber.dm): anyone who walks into it from its input side is gibbed on the spot */
@@ -209,4 +116,3 @@ export class AutoGibber extends Gibber {
 }
 registerType("/obj/machinery/gibber/autogibber", AutoGibber);
 registerType("/obj/machinery/deepfryer", DeepFryer);
-registerType("/obj/machinery/biogenerator", Biogenerator);

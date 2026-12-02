@@ -245,6 +245,11 @@ export function allServants(): Mob[] {
 export function antiMagicSource(m: Living): Atom | null {
   if (m.hasTrait(Trait.AntiMagic)) return m;
   if (m instanceof Human) for (const it of [...m.held, ...Object.values(m.slots)]) if (it && (it.isType("/obj/item/nullrod") || it.isType("/obj/item/clothing/head/foilhat"))) return it;
+  // a holymelon in hand wards off magic, a charge at a time (melon.dm anti_magic component)
+  if (m instanceof Human) for (const it of m.held) if (it?.isType("/obj/item/reagent_containers/food/snacks/grown/holymelon")) {
+    (it as typeof it & { blockMagic?(u: Living, major: boolean): void }).blockMagic?.(m, true);
+    return it;
+  }
   return null;
 }
 /** is_eligible_servant() */

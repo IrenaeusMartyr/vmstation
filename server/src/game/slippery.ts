@@ -131,12 +131,6 @@ world.events.on("atomSpawned", (a: Atom) => {
     makeSlippery(a, kd, lube, type === "/obj/item/pda/clown" ? (m) => clownPdaAfterSlip(a, m) : undefined);
     return;
   }
-  // plant_gene/trait/slip: banana peels slip for potency * 1.6 (up to 140)
-  if (a.isType("/obj/item/grown/bananapeel")) {
-    const potency = Number((a as Atom & { seed?: { potency?: number } }).seed?.potency ?? resolvedVars("/obj/item/seeds/banana").potency ?? 10);
-    makeSlippery(a, Math.min(potency * 1.6, 140));
-    return;
-  }
   // material/bananium on_applied(): anything made of it
   const mats = (a as Atom & { materials?: Record<string, number> }).materials;
   const amount = mats ? Number(mats[BANANIUM] ?? mats.bananium ?? 0) : 0;

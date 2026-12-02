@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
+// the landing zones are on lavaland
+process.env.VMSTATION_NO_LAVALAND = "0";
 
 test("the auxiliary base", async () => {
   const { bootGame } = await import("../src/game/index");

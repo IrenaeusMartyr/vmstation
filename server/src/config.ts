@@ -33,7 +33,9 @@ export interface AppSettings {
     lavalandBudget: number;
     spaceBudget: number;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
-    roundstartNoHardCheck: string[] };
+    roundstartNoHardCheck: string[];
+    /** REVIVAL_POD_PLANTS: replica pods can grow dead people back as podpeople */
+    revivalPodPlants: boolean };
   /** Songs are urls (direct .ogg/.mp3 or youtube). We can't ship copyrighted music, so bring your own */
 }
 export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
@@ -138,6 +140,7 @@ export function loadSettings(): AppSettings {
       lavalandBudget: num("LAVALAND_BUDGET", 60),
       spaceBudget: num("SPACE_BUDGET", 16),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
+      revivalPodPlants: bool("REVIVAL_POD_PLANTS", true),
     },
   };
   // NO dev login in prod. Not even if you ask nicely. Not even if your config says so

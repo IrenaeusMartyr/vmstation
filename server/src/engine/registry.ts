@@ -3,7 +3,7 @@
 // when something spawns "/obj/machinery/door/airlock/engineering", we walk up the path
 // (engineering -> airlock -> door -> machinery -> obj) until we find a class someone
 // registered, make one of those, then slap on the typetree vars for the exact type.
-// So you only write a class when the thing actually DOES something different. Based
+// So you only write a class when the thing actually DOES something different.
 import type { Atom } from "./atom";
 import type { Datum } from "./datum";
 import { parentOf, resolvedVars, typeExists } from "./typetree";
@@ -51,6 +51,9 @@ const PROTECTED = new Set([
 function normalize(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(normalize).filter((x) => x !== undefined);
   if (v && typeof v === "object") {
+    // Live objects handed over at spawn time (a seed for its produce) go in as they are
+    const proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== null) return v;
     const o = v as Record<string, unknown>;
     if ("$type" in o) return o.$type;
     if ("$new" in o) return o.$new; // "new /obj/foo" defaults: the class spawns one from the path

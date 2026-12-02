@@ -11,17 +11,20 @@ import { Living } from "./mobs/living";
 import { escapeHtml } from "../engine/atom";
 import { ChatType } from "@vmstation/shared";
 
-export function explosion(epicenter: Atom | null, devastation: number, heavy: number, light: number, flash = 0, adminLog = true) {
+export function explosion(epicenter: Atom | null, devastation: number, heavy: number, light: number, flash = 0, adminLog = true, ignorecap = false, flameRange = 0) {
   const center = epicenter?.getTurf();
   if (!center) return;
   const cap = settings.game.bombCap;
   const orig = [devastation, heavy, light] as const;
   const started = performance.now();
-  devastation = Math.min(devastation, cap.devastation);
-  heavy = Math.min(heavy, cap.heavy);
-  light = Math.min(light, cap.light);
-  flash = Math.min(flash, cap.flash);
-  const max = Math.max(devastation, heavy, light, flash);
+  if (!ignorecap) {
+    devastation = Math.min(devastation, cap.devastation);
+    heavy = Math.min(heavy, cap.heavy);
+    light = Math.min(light, cap.light);
+    flash = Math.min(flash, cap.flash);
+    flameRange = Math.min(flameRange, cap.flash);
+  }
+  const max = Math.max(devastation, heavy, light, flash, flameRange);
   if (max <= 0) return;
   if (adminLog) {
     log(LogCategory.Game, `explosion (${devastation}, ${heavy}, ${light}, ${flash}) at ${center.area.name} ${center.x},${center.y},${center.z}`);
@@ -57,6 +60,8 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
     if (d < devastation) sev = 1;
     else if (d < heavy) sev = 2;
     else if (d < light) sev = 3;
+    // flame_range: fire on open ground within reach
+    if (d < flameRange && Math.random() < 0.4 && !t.isType("/turf/open/space") && !t.density) world.events.emit("heatSource", t, 1000);
     if (!sev) continue;
     for (const c of [...t.contents]) if (!c.destroyed) c.exAct(sev, epicenter ?? undefined);
     if (!t.destroyed) t.exAct(sev);

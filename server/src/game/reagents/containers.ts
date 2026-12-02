@@ -218,7 +218,7 @@ export class Syringe extends ReagentContainer {
           const n = Math.min(this.reagents.free, this.amountPerTransferFromThis);
           target.bloodVolume -= n;
           // Who it came from, so a replica pod can grow them back (the original's mind, ckey and cloneable data)
-          this.reagents.add("/datum/reagent/blood", n, { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding });
+          this.reagents.add("/datum/reagent/blood", n, { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding, features: { ...((target as Human & { features?: object }).features ?? {}) }, factions: [...(target as Human).faction], quirks: [...((target as Human & { quirks?: string[] }).quirks ?? [])] });
           user.toChat(`<span class='notice'>You take a blood sample from ${escapeHtml(target.name)}.</span>`);
         }
         return;
@@ -357,12 +357,6 @@ export class Snack extends Food {
   bonusReagents: Record<string, number> | null = null;
   override volume = 50;
 
-  override initialize() {
-    // Food without listed reagents still feeds you a little, the original always had some nutriment
-    super.initialize();
-    if (!this.reagents.total) this.reagents.add("/datum/reagent/consumable/nutriment", 1);
-  }
-
   override attackSelf(user: Mob) {
     void this.attack(user, user);
   }
@@ -436,8 +430,13 @@ export class Snack extends Food {
     this.reagents.transferTo(eater.reagents, this.bitesize, 1, INGEST);
     this.bitecount++;
     logChem(user, eater, "fed food", bite);
+    this.onConsume(eater);
+    if (this.destroyed) return;
     if (!this.reagents.total) this.finishEating(eater, user);
   }
+
+  /** On_Consume(): called after every bite (grown produce's genes react to being eaten) */
+  onConsume(_eater: Carbon) {}
 
   finishEating(eater: Carbon, user: Mob) {
     if (this.trash) {

@@ -468,16 +468,17 @@ export class FermentingBarrel extends Structure {
     if (fr) fr.transferTo(this.reagents, fr.total);
     const seed = (fruit as Item & { seed?: { potency?: number } }).seed;
     const amount = Number(seed?.potency ?? resolvedVarsOf(fruit, "potency") ?? 10) / 4;
-    const distill = resolvedVarsOf(fruit, "distillReagent");
+    const f = fruit as Item & { distillReagent?: unknown; winePower?: number; wineFlavor?: string | null; fillingColor?: string | null; tastes?: Record<string, number> | null };
+    const distill = f.distillReagent ?? resolvedVarsOf(fruit, "distillReagent");
     const distillPath = typeof distill === "string" ? distill : (distill as { $type?: string } | null)?.$type;
     if (distillPath) this.reagents.add(distillPath, amount);
     else {
-      const tastes = resolvedVarsOf(fruit, "tastes") as Record<string, number> | undefined;
+      const tastes = f.tastes ?? (resolvedVarsOf(fruit, "tastes") as Record<string, number> | undefined);
       this.reagents.add("/datum/reagent/consumable/ethanol/fruit_wine", amount, {
         names: { [String(resolvedVarsOf(fruit, "name") ?? fruit.name)]: 1 },
-        color: resolvedVarsOf(fruit, "fillingColor"),
-        boozepwr: resolvedVarsOf(fruit, "winePower") ?? 10,
-        tastes: resolvedVarsOf(fruit, "wineFlavor") ? { [String(resolvedVarsOf(fruit, "wineFlavor"))]: 1 } : tastes ? { [Object.keys(tastes)[0]]: 1 } : {},
+        color: f.fillingColor ?? resolvedVarsOf(fruit, "fillingColor"),
+        boozepwr: f.winePower ?? resolvedVarsOf(fruit, "winePower") ?? 10,
+        tastes: f.wineFlavor ? { [f.wineFlavor]: 1 } : tastes ? { [Object.keys(tastes)[0]]: 1 } : {},
       });
     }
     fruit.qdel();
@@ -485,7 +486,7 @@ export class FermentingBarrel extends Structure {
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/reagent_containers/food/snacks/grown")) {
-      if (resolvedVarsOf(item, "canDistill") === false || resolvedVarsOf(item, "canDistill") === 0) {
+      if (!(item as Item & { canDistill?: boolean }).canDistill) {
         user.toChat("<span class='warning'>You can't distill this into anything...</span>");
         return true;
       }

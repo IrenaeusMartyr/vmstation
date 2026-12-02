@@ -20,15 +20,17 @@ test("bounties, operating computer, mech bay", async () => {
   for (let i = 0; i < b.required; i++) world.events.emit("cargoShipped", world.spawn(b.wanted[0], floor));
   assert.ok(b.claimed, "bounty done");
   assert.equal(departmentBudgets.CAR, before + b.reward);
-  // Operating computer sees the patient on the table
+  // Operating computer sees the patient resting on the table beside it
+  const side = [1, 2, 4, 8].map((d) => floor.getStep(d)).find((n: any) => n && !n.density)!;
+  world.spawn("/obj/structure/table/optable", side);
   const comp = world.spawn<any>("/obj/machinery/computer/operating", floor);
   comp.stat = 0;
-  const side = world.neighbours(floor).find((n: any) => !n.density)!;
-  world.spawn("/obj/structure/table/optable", side);
   const pat = world.spawn<any>("/mob/living/carbon/human", side);
   pat.adjustBruteLoss(30);
+  pat.resting = true;
   assert.ok(comp instanceof OperatingComputer);
-  assert.equal((comp.uiData().patient as any).brute, 30);
+  assert.ok(comp.uiData().table, "found its table");
+  assert.equal((comp.uiData().patient as any).bruteLoss, 30);
   // Mech bay charges a mech in front of it
   const port = world.spawn<any>("/obj/machinery/mech_bay_recharge_port", floor);
   port.stat = 0; port.dir = world.neighbours(floor).indexOf(side) >= 0 ? 0 : 0;

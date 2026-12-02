@@ -5,6 +5,7 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
+import { caltropCrossed } from "../components/caltrop";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Living } from "../mobs/living";
@@ -78,6 +79,7 @@ export class LightBulb extends Item {
     return super.attackBy(item, user);
   }
   override crossed(thing: Movable) {
+    caltropCrossed(this, thing, this.force);
     if (!(thing instanceof Living) || !hasGravity(this.getTurf())) return;
     this.playSound("sound/effects/glass_step.ogg", thing.hasTrait("light_step" as never) ? 30 : 50, true);
     if (this.status === LIGHT_BURNED || this.status === LIGHT_OK) this.shatter();

@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
+Totals: 1155 ported, 1257 typetree only, 516 not ported, 2928 files.
 
 ## code
 
@@ -265,7 +265,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 | controller.dm | typetree only | 1 | - |
 | failsafe.dm | typetree only | 1 | - |
 | globals.dm | typetree only | 1 | - |
-| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts), [src/game/botany/bees.ts](../server/src/game/botany/bees.ts), [src/game/cargo/exports.ts](../server/src/game/cargo/exports.ts), [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/effects/anomalies.ts](../server/src/game/effects/anomalies.ts), [src/game/effects/countdown.ts](../server/src/game/effects/countdown.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/flashlights.ts](../server/src/game/items/flashlights.ts), [src/game/items/flightsuit.ts](../server/src/game/items/flightsuit.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts), [src/game/items/misc_tools.ts](../server/src/game/items/misc_tools.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/items/vape.ts](../server/src/game/items/vape.ts), [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts), [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/animals/farm.ts](../server/src/game/mobs/animals/farm.ts), [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts), [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts), [src/game/mobs/monkey.ts](../server/src/game/mobs/monkey.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/nightshift.ts](../server/src/game/nightshift.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/power/solar.ts](../server/src/game/power/solar.ts), [src/game/radiation.ts](../server/src/game/radiation.ts), [src/game/research/crossbreeding.ts](../server/src/game/research/crossbreeding.ts), [src/game/research/crossbreeding_more.ts](../server/src/game/research/crossbreeding_more.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/arrivals.ts](../server/src/game/shuttle/arrivals.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/silicon/borg_upgrades.ts](../server/src/game/silicon/borg_upgrades.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/game/weather.ts](../server/src/game/weather.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
+| master.dm | ported | 1 | [src/admin/admin.ts](../server/src/admin/admin.ts), [src/console/console.ts](../server/src/console/console.ts), [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/antag/blob.ts](../server/src/game/antag/blob.ts), [src/game/antag/changeling.ts](../server/src/game/antag/changeling.ts), [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/antag/malf.ts](../server/src/game/antag/malf.ts), [src/game/antag/monkey.ts](../server/src/game/antag/monkey.ts), [src/game/antag/revolution.ts](../server/src/game/antag/revolution.ts), [src/game/antag/xeno.ts](../server/src/game/antag/xeno.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts), [src/game/atmos/pipenet.ts](../server/src/game/atmos/pipenet.ts), [src/game/atmos/pipes.ts](../server/src/game/atmos/pipes.ts), [src/game/cargo/exports.ts](../server/src/game/cargo/exports.ts), [src/game/combat/magic.ts](../server/src/game/combat/magic.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/disease/disease.ts](../server/src/game/disease/disease.ts), [src/game/economy.ts](../server/src/game/economy.ts), [src/game/effects/anomalies.ts](../server/src/game/effects/anomalies.ts), [src/game/effects/countdown.ts](../server/src/game/effects/countdown.ts), [src/game/events/events.ts](../server/src/game/events/events.ts), [src/game/gamemodes/meteor.ts](../server/src/game/gamemodes/meteor.ts), [src/game/index.ts](../server/src/game/index.ts), [src/game/items/assembly.ts](../server/src/game/items/assembly.ts), [src/game/items/assembly2.ts](../server/src/game/items/assembly2.ts), [src/game/items/flashlights.ts](../server/src/game/items/flashlights.ts), [src/game/items/flightsuit.ts](../server/src/game/items/flightsuit.ts), [src/game/items/gadgets.ts](../server/src/game/items/gadgets.ts), [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts), [src/game/items/misc_tools.ts](../server/src/game/items/misc_tools.ts), [src/game/items/powersuit.ts](../server/src/game/items/powersuit.ts), [src/game/items/scanners.ts](../server/src/game/items/scanners.ts), [src/game/items/vape.ts](../server/src/game/items/vape.ts), [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts), [src/game/machinery/syndicatebomb.ts](../server/src/game/machinery/syndicatebomb.ts), [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/mining/necropolis.ts](../server/src/game/mining/necropolis.ts), [src/game/mobs/animals/farm.ts](../server/src/game/mobs/animals/farm.ts), [src/game/mobs/animals/spiders.ts](../server/src/game/mobs/animals/spiders.ts), [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts), [src/game/mobs/monkey.ts](../server/src/game/mobs/monkey.ts), [src/game/mobs/simple.ts](../server/src/game/mobs/simple.ts), [src/game/mobs/spacemove.ts](../server/src/game/mobs/spacemove.ts), [src/game/mood.ts](../server/src/game/mood.ts), [src/game/nightshift.ts](../server/src/game/nightshift.ts), [src/game/objects/disposals.ts](../server/src/game/objects/disposals.ts), [src/game/power/power.ts](../server/src/game/power/power.ts), [src/game/power/singularity.ts](../server/src/game/power/singularity.ts), [src/game/power/solar.ts](../server/src/game/power/solar.ts), [src/game/radiation.ts](../server/src/game/radiation.ts), [src/game/research/crossbreeding.ts](../server/src/game/research/crossbreeding.ts), [src/game/research/crossbreeding_more.ts](../server/src/game/research/crossbreeding_more.ts), [src/game/research/nanites.ts](../server/src/game/research/nanites.ts), [src/game/research/research.ts](../server/src/game/research/research.ts), [src/game/shuttle/arrivals.ts](../server/src/game/shuttle/arrivals.ts), [src/game/shuttle/emergency.ts](../server/src/game/shuttle/emergency.ts), [src/game/silicon/borg_upgrades.ts](../server/src/game/silicon/borg_upgrades.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts), [src/game/ticker.ts](../server/src/game/ticker.ts), [src/game/ui.ts](../server/src/game/ui.ts), [src/game/weather.ts](../server/src/game/weather.ts), [src/index.ts](../server/src/index.ts), [src/net/room.ts](../server/src/net/room.ts) |
 | subsystem.dm | typetree only | 1 | - |
 
 ## code/controllers/configuration
@@ -452,7 +452,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 | bane.dm | typetree only | 1 | - |
 | beetlejuice.dm | typetree only | 1 | - |
 | butchering.dm | typetree only | 2 | - |
-| caltrop.dm | typetree only | 1 | - |
+| caltrop.dm | ported | 1 | [src/game/components/caltrop.ts](../server/src/game/components/caltrop.ts) |
 | chasm.dm | typetree only | 1 | - |
 | construction.dm | ported | 1 | [src/game/mecha/construction.ts](../server/src/game/mecha/construction.ts) |
 | decal.dm | typetree only | 1 | - |
@@ -1177,7 +1177,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 | countdown.dm | ported | 10 | [src/game/effects/countdown.ts](../server/src/game/effects/countdown.ts) |
 | effects.dm | ported | 1 | [src/game/antag/cult_comms.ts](../server/src/game/antag/cult_comms.ts), [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 | forcefields.dm | ported | 4 | [src/game/mime.ts](../server/src/game/mime.ts) |
-| glowshroom.dm | typetree only | 3 | - |
+| glowshroom.dm | ported | 3 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | landmarks.dm | ported | 62 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
 | mines.dm | typetree only | 13 | - |
 | misc.dm | typetree only | 12 | - |
@@ -1205,7 +1205,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 | aliens.dm | typetree only | 12 | - |
 | food.dm | typetree only | 7 | - |
 | humans.dm | typetree only | 15 | - |
-| misc.dm | typetree only | 24 | - |
+| misc.dm | ported | 24 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | robots.dm | typetree only | 6 | - |
 
 ## code/game/objects/effects/decals/turfdecal
@@ -1491,7 +1491,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | backpack.dm | ported | 58 | [src/game/holidays.ts](../server/src/game/holidays.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
-| bags.dm | typetree only | 17 | - |
+| bags.dm | ported | 17 | [src/game/botany/seed_extractor.ts](../server/src/game/botany/seed_extractor.ts) |
 | belt.dm | typetree only | 34 | - |
 | book.dm | ported | 4 | [src/game/religion/religion.ts](../server/src/game/religion/religion.ts) |
 | boxes.dm | ported | 82 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts) |
@@ -1885,7 +1885,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| abduction_gear.dm | ported | 28 | [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts) |
+| abduction_gear.dm | ported | 28 | [src/game/antag/abductor.ts](../server/src/game/antag/abductor.ts), [src/game/combat/pins.ts](../server/src/game/combat/pins.ts) |
 | abduction_outfits.dm | typetree only | 3 | - |
 | abduction_surgery.dm | ported | 3 | [src/game/medical/surgery.ts](../server/src/game/medical/surgery.ts) |
 | gland.dm | typetree only | 1 | - |
@@ -3065,17 +3065,17 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| biogenerator.dm | ported | 1 | [src/game/kitchen/machines.ts](../server/src/game/kitchen/machines.ts) |
+| biogenerator.dm | ported | 1 | [src/game/botany/biogenerator.ts](../server/src/game/botany/biogenerator.ts) |
 | fermenting_barrel.dm | ported | 2 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
 | gene_modder.dm | ported | 3 | [src/game/botany/genes.ts](../server/src/game/botany/genes.ts) |
-| grown.dm | typetree only | 1 | - |
-| growninedible.dm | typetree only | 1 | - |
-| hydroitemdefines.dm | typetree only | 16 | - |
-| hydroponics.dm | ported | 3 | [src/game/botany/botany.ts](../server/src/game/botany/botany.ts) |
-| plant_genes.dm | ported | 30 | [src/game/botany/genes.ts](../server/src/game/botany/genes.ts) |
+| grown.dm | ported | 1 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| growninedible.dm | ported | 1 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| hydroitemdefines.dm | ported | 16 | [src/game/botany/hydro_items.ts](../server/src/game/botany/hydro_items.ts) |
+| hydroponics.dm | ported | 3 | [src/game/botany/hydroponics.ts](../server/src/game/botany/hydroponics.ts) |
+| plant_genes.dm | ported | 30 | [src/game/botany/seeds.ts](../server/src/game/botany/seeds.ts) |
 | sample.dm | typetree only | 2 | - |
-| seed_extractor.dm | ported | 2 | [src/game/botany/botany.ts](../server/src/game/botany/botany.ts) |
-| seeds.dm | ported | 1 | [src/game/botany/botany.ts](../server/src/game/botany/botany.ts) |
+| seed_extractor.dm | ported | 2 | [src/game/botany/seed_extractor.ts](../server/src/game/botany/seed_extractor.ts), [src/game/botany/seeds.ts](../server/src/game/botany/seeds.ts) |
+| seeds.dm | ported | 1 | [src/game/botany/seeds.ts](../server/src/game/botany/seeds.ts) |
 
 ## code/modules/hydroponics/beekeeping
 
@@ -3083,7 +3083,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 |---|---|---|---|
 | beebox.dm | ported | 4 | [src/game/botany/bees.ts](../server/src/game/botany/bees.ts) |
 | beekeeper_suit.dm | ported | 2 | [src/game/botany/bees.ts](../server/src/game/botany/bees.ts) |
-| honey_frame.dm | ported | 1 | [src/game/botany/bees.ts](../server/src/game/botany/bees.ts) |
+| honey_frame.dm | ported | 1 | [src/game/botany/bees.ts](../server/src/game/botany/bees.ts), [src/game/botany/hydro_items.ts](../server/src/game/botany/hydro_items.ts) |
 | honeycomb.dm | ported | 1 | [src/game/botany/bees.ts](../server/src/game/botany/bees.ts) |
 
 ## code/modules/hydroponics/grown
@@ -3096,32 +3096,32 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 | beans.dm | typetree only | 4 | - |
 | berries.dm | typetree only | 16 | - |
 | cannabis.dm | typetree only | 10 | - |
-| cereals.dm | typetree only | 8 | - |
-| chili.dm | typetree only | 6 | - |
-| citrus.dm | typetree only | 11 | - |
+| cereals.dm | ported | 8 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| chili.dm | ported | 6 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| citrus.dm | ported | 11 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | cocoa_vanilla.dm | typetree only | 4 | - |
-| corn.dm | typetree only | 5 | - |
-| cotton.dm | typetree only | 4 | - |
+| corn.dm | ported | 5 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| cotton.dm | ported | 4 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | eggplant.dm | typetree only | 4 | - |
-| flowers.dm | typetree only | 14 | - |
+| flowers.dm | ported | 14 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | garlic.dm | typetree only | 2 | - |
-| grass_carpet.dm | typetree only | 4 | - |
+| grass_carpet.dm | ported | 4 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | kudzu.dm | ported | 2 | [src/game/events/spacevines.ts](../server/src/game/events/spacevines.ts) |
-| melon.dm | typetree only | 4 | - |
-| misc.dm | typetree only | 10 | - |
-| mushrooms.dm | typetree only | 21 | - |
-| nettle.dm | typetree only | 5 | - |
-| onion.dm | typetree only | 6 | - |
+| melon.dm | ported | 4 | [src/game/antag/clockcult.ts](../server/src/game/antag/clockcult.ts), [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| misc.dm | ported | 10 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts), [src/game/botany/seeds.ts](../server/src/game/botany/seeds.ts) |
+| mushrooms.dm | ported | 21 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| nettle.dm | ported | 5 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| onion.dm | ported | 6 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | pineapple.dm | typetree only | 2 | - |
-| potato.dm | typetree only | 5 | - |
-| pumpkin.dm | typetree only | 4 | - |
-| rainbow_bunch.dm | typetree only | 2 | - |
-| random.dm | typetree only | 2 | - |
+| potato.dm | ported | 5 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| pumpkin.dm | ported | 4 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| rainbow_bunch.dm | ported | 2 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
+| random.dm | ported | 2 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts), [src/game/botany/seeds.ts](../server/src/game/botany/seeds.ts) |
 | replicapod.dm | ported | 1 | [src/game/botany/replicapod.ts](../server/src/game/botany/replicapod.ts) |
-| root.dm | typetree only | 8 | - |
+| root.dm | ported | 8 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | tea_coffee.dm | typetree only | 8 | - |
 | tobacco.dm | typetree only | 4 | - |
-| tomato.dm | typetree only | 10 | - |
+| tomato.dm | ported | 10 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | towercap.dm | ported | 10 | [src/game/objects/hearths.ts](../server/src/game/objects/hearths.ts) |
 
 ## code/modules/jobs
@@ -3706,7 +3706,7 @@ Totals: 1129 ported, 1283 typetree only, 516 not ported, 2928 files.
 |---|---|---|---|
 | alien.dm | typetree only | 7 | - |
 | bear.dm | typetree only | 5 | - |
-| bees.dm | typetree only | 4 | - |
+| bees.dm | ported | 4 | [src/game/botany/bees.ts](../server/src/game/botany/bees.ts) |
 | carp.dm | ported | 4 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
 | cat_butcher.dm | typetree only | 1 | - |
 | eyeballs.dm | typetree only | 1 | - |
