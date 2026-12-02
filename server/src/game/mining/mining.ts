@@ -54,6 +54,13 @@ export class RandomMineral extends Mineral {
     }
     // Can't changeTurf mid-map-load safely, so we just steal the ore stats of the chosen type
     const v = resolvedVars(chosen);
+    if (chosen.startsWith("/turf/closed/mineral/gibtonite")) {
+      // gibtonite: an explosive deposit (mining/gibtonite.ts)
+      this.gibtoniteStage = 0;
+      this.detTime = 8 + Math.floor(Math.random() * 3);
+      this.scanState = "rock_Gibtonite";
+      return;
+    }
     const ore = (v.mineralType as any)?.$type ?? v.mineralType;
     if (typeof ore === "string") {
       this.mineralType = ore;

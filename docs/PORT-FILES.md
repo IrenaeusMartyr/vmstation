@@ -1698,7 +1698,7 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 | dirtystation.dm | not ported | 0 | - |
 | floor.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | lava.dm | ported | 5 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
-| minerals.dm | ported | 35 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/lavaland_gen.ts](../server/src/game/mining/lavaland_gen.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| minerals.dm | ported | 35 | [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/gibtonite.ts](../server/src/game/mining/gibtonite.ts), [src/game/mining/lavaland_gen.ts](../server/src/game/mining/lavaland_gen.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 | reebe_void.dm | typetree only | 3 | - |
 | river.dm | ported | 1 | [src/game/mining/lavaland_gen.ts](../server/src/game/mining/lavaland_gen.ts) |
 | walls.dm | ported | 1 | [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
@@ -3277,7 +3277,7 @@ Totals: 1111 ported, 1300 typetree only, 517 not ported, 2928 files.
 | minebot.dm | ported | 9 | [src/game/mining/minebot.ts](../server/src/game/mining/minebot.ts) |
 | mint.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | money_bag.dm | typetree only | 1 | - |
-| ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
+| ores_coins.dm | ported | 25 | [src/game/items/office.ts](../server/src/game/items/office.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/gibtonite.ts](../server/src/game/mining/gibtonite.ts), [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |
 | satchel_ore_boxdm.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | shelters.dm | ported | 3 | [src/game/mining/shelters.ts](../server/src/game/mining/shelters.ts) |
 

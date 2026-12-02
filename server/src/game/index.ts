@@ -282,6 +282,7 @@ import "./objects/guillotine";
 import "./objects/record_cabinets";
 import "./objects/display_case";
 import "./mobs/carrying";
+import "./mining/gibtonite";
 import { loadChiselMessages } from "./items/soapstone";
 import "./medical/limbgrower";
 import "./mobs/embedding";

@@ -586,6 +586,9 @@ export class RWall extends Wall {
   }
 }
 
+/** Rock with its own drilling rules (gibtonite, mining/gibtonite.ts): return true to take over */
+export const mineralHooks: { attackBy?: (m: Mineral, item: Item, user: Mob) => boolean; drilled?: (m: Mineral, user: Mob | null, byExplosion: boolean) => boolean } = {};
+
 /** asteroid/lavaland rock. Mine it with a pickaxe/drill */
 export class Mineral extends ClosedTurf implements Smoothable {
   override type = "/turf/closed/mineral";
@@ -601,6 +604,10 @@ export class Mineral extends ClosedTurf implements Smoothable {
   turfType = "/turf/open/floor/plating/asteroid/airless";
   override initialize() {
     super.initialize();
+    if (this.isType("/turf/closed/mineral/gibtonite")) {
+      this.gibtoniteStage = 0;
+      this.detTime = 8 + Math.floor(Math.random() * 3);
+    }
     smoothIcon(this);
   }
   neighbourChanged() {
@@ -610,9 +617,17 @@ export class Mineral extends ClosedTurf implements Smoothable {
     if (this.smoothCorners) this.iconState = "";
   }
   override buildOverlays(): Overlay[] {
-    return this.smoothCorners ?? [];
+    const o = [...(this.smoothCorners ?? [])];
+    // gibtonite: lit while it counts down, dark once it's defused
+    if (this.gibtoniteStage === 1) o.push({ icon: "icons/turf/smoothrocks", state: "rock_Gibtonite_active", layer: 0.5 });
+    if (this.gibtoniteStage === 2) o.push({ icon: "icons/turf/smoothrocks", state: "rock_Gibtonite_inactive", layer: 0.5 });
+    return o;
   }
+  /** gibtonite: unstruck 0, active 1, stable 2, detonated 3 (null for ordinary rock) */
+  gibtoniteStage: number | null = null;
+  detTime = 8;
   override async attackBy(item: Item, user: Mob) {
+    mineralHooks.attackBy?.(this, item, user);
     if (!item.isTool("mining")) return false;
     if (user.doAfters.length) return true;
     user.toChat(`<span class='notice'>You start picking...</span>`);
@@ -623,7 +638,8 @@ export class Mineral extends ClosedTurf implements Smoothable {
     this.gets_drilled(user);
     return true;
   }
-  gets_drilled(user: Mob | null) {
+  gets_drilled(user: Mob | null, byExplosion = false) {
+    if (mineralHooks.drilled?.(this, user, byExplosion)) return;
     const ore = this.mineralType;
     world.events.emit("mineralDrilled", this, ore, user);
     const t = this.changeTurf(this.turfType);
@@ -633,7 +649,7 @@ export class Mineral extends ClosedTurf implements Smoothable {
     void user;
   }
   override exAct(severity: number) {
-    if (severity <= 2 || prob(50)) this.gets_drilled(null);
+    if (severity <= 2 || prob(50)) this.gets_drilled(null, true);
   }
 }
 
