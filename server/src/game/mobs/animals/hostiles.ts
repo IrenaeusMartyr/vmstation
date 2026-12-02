@@ -17,6 +17,7 @@ import { Structure } from "../../objects/structures";
 import { pick, prob } from "../../util";
 import { dirTo } from "@vmstation/shared";
 import { getLumcount } from "../../lighting";
+import { transferMind } from "../observer";
 import { LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE } from "../../medical/internal_organs/eyes";
 import { type Spell, AoeTurfSpell, registerSpell, createSpell, addSpell } from "../../spells/spell";
 import "../../spells/night_vision";
@@ -370,6 +371,7 @@ export class RegalRat extends HostileAnimal {
   riotReady = 0;
   override initialize() {
     super.initialize();
+    addSpell(this, createSpell(`${SPELL}/targeted/night_vision/revenant`));
     this.actions.push(
       { id: "coffer", name: "Fill Coffers", icon: "icons/mob/actions/actions_animal.dmi", state: "coffer", bg: "bg_clock", use: () => this.fillCoffers() },
       { id: "riot", name: "Raise Army", icon: "icons/mob/actions/actions_animal.dmi", state: "riot", bg: "bg_clock", use: () => this.raiseArmy() },
@@ -430,8 +432,8 @@ export class RegalRat extends HostileAnimal {
       if (!m.isType("/mob/living/simple_animal/mouse") || m === (this as unknown)) continue;
       const rat = world.spawn<Rat>("/mob/living/simple_animal/hostile/rat", m.getTurf());
       rat.faction = [...this.faction];
-      const player = [...world.players].find((p) => p.mob === m);
-      if (player && m.stat === Stat.Conscious) player.setMob(rat);
+      // M.mind.transfer_to(new_rat)
+      if (m.stat === Stat.Conscious) transferMind(m, rat);
       m.qdel();
       any = true;
     }
@@ -457,6 +459,38 @@ export class RegalRat extends HostileAnimal {
 }
 export class Rat extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/rat";
+  override initialize() {
+    super.initialize();
+    addSpell(this, createSpell(`${SPELL}/targeted/night_vision/revenant`));
+  }
+  /** handle_automated_action(): chewing through exposed cable, which may be the end of it */
+  override aiTick() {
+    super.aiTick();
+    if (this.client || this.stat !== Stat.Conscious || !prob(40)) return;
+    const F = this.getTurf();
+    if (!F?.isType("/turf/open/floor") || F.intact) return;
+    const C = F.contents.find((c) => c.isType("/obj/structure/cable")) as (Atom & { powernet?: { avail: number } | null; deconstruct(d?: boolean): void }) | undefined;
+    const avail = !!C?.powernet?.avail;
+    if (C && prob(15)) {
+      if (avail) {
+        this.visibleMessage(`<span class='warning'>${e(this.name)} chews through the ${e(C.name)}. It's toast!</span>`);
+        this.playSound("sound/effects/sparks2.ogg", 100, true);
+        C.deconstruct();
+        this.death();
+      }
+    } else if (C && avail) {
+      this.visibleMessage(`<span class='warning'>${e(this.name)} chews through the ${e(C.name)}. It looks unharmed!</span>`);
+      this.playSound("sound/effects/sparks2.ogg", 100, true);
+      C.deconstruct();
+    }
+  }
+  /** AttackingTarget(): a cheese wedge heals it */
+  eatCheese(cheese: Item) {
+    if (this.health >= this.maxHealth) return this.toChat("<span class='warning'>You are not hurt!</span>");
+    this.toChat(`<span class='green'>You eat ${e(cheese.name)}, restoring some health.</span>`);
+    this.adjustBruteLoss(-5);
+    cheese.qdel();
+  }
   override findTarget(): Living | null {
     const base = super.findTarget();
     if (base && (base instanceof RegalRat || base instanceof Rat) && ratLoyal(this, base)) return null;
@@ -469,8 +503,12 @@ export class Rat extends HostileAnimal {
     return out;
   }
 }
-// A player rat king clicking cheese eats it
+// A player rat or rat king clicking cheese eats it
 world.events.on("preClick", (m: Mob, target: Atom, pre: { handled: boolean }) => {
+  if (m instanceof Rat && m.adjacent(target) && target.isType("/obj/item/reagent_containers/food/snacks/cheesewedge")) {
+    pre.handled = true;
+    return m.eatCheese(target as Item);
+  }
   if (!(m instanceof RegalRat) || !m.adjacent(target)) return;
   if (target.isType("/obj/item/reagent_containers/food/snacks/cheesewedge") || target.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel")) {
     pre.handled = true;

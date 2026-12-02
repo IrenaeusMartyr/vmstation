@@ -84,6 +84,13 @@ test("the regal rat", async () => {
   const wedge = world.spawn<any>("/obj/item/reagent_containers/food/snacks/cheesewedge", floor);
   king.eatCheese(wedge);
   assert.equal(king.getBruteLoss(), 20, "cheese heals the king");
+  // Both have the revenant's night vision
+  const Sp = await import("../src/game/spells/spell");
+  for (const r of [king, rat]) assert.ok(Sp.hasSpell(r, "/obj/effect/proc_holder/spell/targeted/night_vision/revenant"), "night vision");
+  rat.adjustBruteLoss(10);
+  const wedge2 = world.spawn<any>("/obj/item/reagent_containers/food/snacks/cheesewedge", floor);
+  rat.eatCheese(wedge2);
+  assert.ok(wedge2.destroyed, "a rat eats cheese too");
   king.qdel();
   rat.qdel();
 });
