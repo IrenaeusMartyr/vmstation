@@ -735,7 +735,7 @@ export class Overmind extends Mob {
         : { id: "blob_readapt", icon: "icons/mob/blob", state: "ui_chemswap", loc: "CENTER+1:18,SOUTH:5", name: "Readapt Strain (40)", desc: "Allows you to choose a new strain from 4 random choices for 40 resources.", clickable: true },
       { id: "blob_relocate", icon: "icons/mob/blob", state: "ui_swap", loc: "CENTER+2:20,SOUTH:5", name: "Relocate Core (80)", desc: "Swaps a node and your core for 80 resources.", clickable: true },
     ];
-    return { kind: "blob", screenObjs, actions: this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })) };
+    return { kind: "blob", screenObjs, actions: this.actionButtons() };
   }
 
   override useAction(id: string) {

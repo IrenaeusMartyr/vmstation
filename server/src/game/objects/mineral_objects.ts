@@ -16,6 +16,8 @@ import { radiationPulse } from "../radiation";
 import { addMoodEvent } from "../mood";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { SSobj } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
 
 function adminNote(msg: string) {
   log(LogCategory.Game, msg);
@@ -257,36 +259,90 @@ export class BananiumStatue extends Statue {
 registerType("/obj/structure/statue/bananium", BananiumStatue);
 
 // ---- the petrified statue (petrified_statue.dm): someone turned to stone ----
+/** The mob being turned to stone, and for how long, picked up by the statue's New() */
+let pendingPetrify: { L: import("../mobs/living").Living; timer: number | null } | null = null;
+/** petrify(): a statue with the mob inside, until its timer runs out */
+export function petrify(L: import("../mobs/living").Living, statueTimer: number | null = null): boolean {
+  if (!L.loc?.isTurf()) return false;
+  const human = L.isType("/mob/living/carbon/human");
+  if (!human && !L.isType("/mob/living/carbon/monkey")) return false;
+  pendingPetrify = { L, timer: statueTimer };
+  try {
+    const S = world.spawn<PetrifiedStatue>("/obj/structure/statue/petrified", L.loc);
+    if (human) {
+      S.name = `statue of ${L.name}`;
+      (L as typeof L & { bleedsuppress?: boolean }).bleedsuppress = true;
+      // The grey of marble
+      S.color = "#4d4d4d";
+    } else {
+      S.name = "statue of a monkey";
+      S.iconState = "monkey";
+    }
+  } finally {
+    pendingPetrify = null;
+  }
+  return true;
+}
 export class PetrifiedStatue extends Statue {
   override type = "/obj/structure/statue/petrified";
   override anchored = true;
+  /** It frees them eventually */
+  timer = 240;
   petrified: import("../mobs/living").Living | null = null;
+  override initialize() {
+    super.initialize();
+    const P = pendingPetrify;
+    if (!P) return;
+    if (P.timer) this.timer = P.timer;
+    const L = P.L;
+    this.petrified = L;
+    if (L.buckledTo) L.buckledTo = null;
+    L.visibleMessage(`<span class='warning'>${e(L.name)}'s skin rapidly turns to marble!</span>`, "<span class='userdanger'>Your body freezes up! Can't... move... can't...  think...</span>");
+    L.forceMove(this);
+    L.traits.add("mute" as never, "statue_mute");
+    (L as typeof L & { faction?: string[] }).faction?.push("mimic");
+    L.traits.add("godmode" as never, "statue");
+    // Stoning a hurt mob makes for an easier statue to shatter
+    const o = this as Statue & { objIntegrity?: number; maxIntegrity?: number };
+    o.objIntegrity = L.health + 100;
+    o.maxIntegrity = o.objIntegrity;
+    SSobj.processing.add(this);
+  }
+  process() {
+    if (!this.petrified) return PROCESS_KILL;
+    this.timer--;
+    // They can't do anything while petrified
+    this.petrified.stun(40);
+    if (this.timer <= 0) {
+      this.qdel();
+      return PROCESS_KILL;
+    }
+  }
   override attackHand(user: Mob) {
     return super.attackHand(user);
   }
   /** deconstruct(): smashed apart, they die with it */
   override deconstruct(disassembled = true) {
-    if (!disassembled && this.petrified && !this.petrified.destroyed) {
-      const m = this.petrified;
-      this.petrified = null;
-      m.forceMove(this.getTurf());
-      m.traits.delete("godmode" as never);
-      m.dust();
-    }
+    if (!disassembled && this.petrified && !this.petrified.destroyed) this.petrified.dust();
     this.visibleMessage(`<span class='danger'>${e(this.name)} shatters!.</span>`);
     this.qdel();
   }
   /** Destroy(): whoever's inside walks out, carrying any damage the statue took */
   override destroy() {
+    SSobj.processing.delete(this);
     const m = this.petrified;
     const t = this.getTurf();
     for (const c of [...this.contents]) if (c !== m) c.forceMove(t);
     if (m && !m.destroyed) {
-      m.traits.delete("godmode" as never);
+      m.traits.delete("godmode" as never, "statue");
       m.forceMove(t);
+      m.traits.delete("mute" as never, "statue_mute");
       const o = this as Statue & { objIntegrity?: number; maxIntegrity?: number };
-      const lost = (o.maxIntegrity ?? 0) - (o.objIntegrity ?? o.maxIntegrity ?? 0);
-      if (lost > 0) m.adjustBruteLoss(lost);
+      // Any new damage the statue took goes to the mob
+      const dmg = m.health - (o.objIntegrity ?? 0) + 100;
+      if (dmg > 0) m.adjustBruteLoss(dmg);
+      const f = (m as typeof m & { faction?: string[] }).faction;
+      if (f) f.splice(f.indexOf("mimic"), 1);
     }
     this.petrified = null;
     super.destroy();

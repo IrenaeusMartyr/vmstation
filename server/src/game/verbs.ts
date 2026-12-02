@@ -51,10 +51,13 @@ export function runVerb(p: Player, name: string, args: Record<string, unknown>) 
 }
 
 /** stat panel tabs: whatever the mob wants plus a tab per verb category */
+/** Stat panel tabs other modules add (the Spells panels) */
+export const extraStatTabs: ((m: import("../engine/mob").Mob) => StatTab[])[] = [];
+
 export function statTabsFor(p: Player): StatTab[] {
   const tabs: StatTab[] = [];
   const status: StatTab = { name: "Status", lines: [...SSticker.statLines(), ...SSshuttle.statLines()] };
-  const mobTabs = p.mob?.statTabs() ?? [];
+  const mobTabs = [...(p.mob?.statTabs() ?? []), ...(p.mob ? extraStatTabs.flatMap((f) => f(p.mob!)) : [])];
   const mobStatus = mobTabs.find((t) => t.name === "Status");
   if (mobStatus) status.lines.push(...mobStatus.lines);
   tabs.push(status);

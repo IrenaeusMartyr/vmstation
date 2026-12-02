@@ -38,6 +38,7 @@ export function moveMind(from: Human, to: Human) {
   }
   const player = [...world.players].find((p) => p.mob === from);
   player?.setMob(to);
+  world.events.emit("mindTransferred", from, to);
 }
 
 // ---- jellypeople ----

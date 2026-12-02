@@ -15,7 +15,7 @@ import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Machinery } from "./machinery/machinery";
 import { Projectile } from "./combat/weapons";
-import { Trap } from "./antag/wizard";
+import { Trap } from "./objects/traps";
 import { SecurityBarricade } from "./objects/barricades";
 import { equipOutfit } from "./jobs";
 import { applyPrefsToHuman } from "./preferences";

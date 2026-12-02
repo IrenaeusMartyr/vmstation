@@ -20,7 +20,10 @@ import { Silicon } from "../mobs/silicon";
 import { HostileAnimal } from "../mobs/simple";
 import { Paper } from "../items/paperwork";
 import { AntagDatum, Objective, pickCandidates, allAntags } from "./antag";
-import { SPELLS, grantSpell, revokeSpell, knowsSpell, casterOf } from "./wizard";
+import { Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, mindRemoveSpell, spellsOf, TARGET_RANDOM } from "../spells/spell";
+import { ConjureItem, FireballSpell, SpellPacketSpell } from "../spells/wizard_spells";
+import { SmokeSpread } from "../effects/smoke";
+import { antiMagicCheck } from "../combat/anti_magic";
 import { fireProjectile } from "../combat/weapons";
 import { registerMode } from "../gamemodes/modes";
 import { registerEvent } from "../events/events";
@@ -262,15 +265,16 @@ export class Devil extends AntagDatum {
   giveSpells() {
     const m = this.mob;
     if (!(m instanceof Human)) return;
-    for (const s of DEVIL_SPELLS) revokeSpell(m, s);
-    grantSpell(m, "summon_contract", true);
-    if (this.obligation === "fiddle") grantSpell(m, "devil_violin", true);
-    else if (this.obligation === "danceoff") grantSpell(m, "summon_dancefloor", true);
+    for (const s of DEVIL_SPELLS) mindRemoveSpell(m, s);
+    const give = (path: string) => mindAddSpell(m, createSpell(path));
+    give(`${SPELL}/targeted/summon_contract`);
+    if (this.obligation === "fiddle") give(`${SPELL}/targeted/conjure_item/violin`);
+    else if (this.obligation === "danceoff") give(`${SPELL}/targeted/summon_dancefloor`);
     const v = this.soulValue;
-    if (v >= ARCH_THRESHOLD && this.ascendable) ["pitchfork_ascended", "sintouch_ascended"].forEach((s) => grantSpell(m, s, true));
-    else if (v >= TRUE_THRESHOLD) ["pitchfork_greater", "hellfire", "infernal_jaunt", "sintouch"].forEach((s) => grantSpell(m, s, true));
-    else if (v >= BLOOD_THRESHOLD) ["pitchfork", "hellfire", "infernal_jaunt"].forEach((s) => grantSpell(m, s, true));
-    else if (v >= 0) ["hellfire", "pitchfork"].forEach((s) => grantSpell(m, s, true));
+    if (v >= ARCH_THRESHOLD && this.ascendable) [`${SPELL}/targeted/conjure_item/summon_pitchfork/ascended`, `${SPELL}/targeted/sintouch/ascended`].forEach(give);
+    else if (v >= TRUE_THRESHOLD) [`${SPELL}/targeted/conjure_item/summon_pitchfork/greater`, `${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/infernal_jaunt`, `${SPELL}/targeted/sintouch`].forEach(give);
+    else if (v >= BLOOD_THRESHOLD) [`${SPELL}/targeted/conjure_item/summon_pitchfork`, `${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/infernal_jaunt`].forEach(give);
+    else if (v >= 0) [`${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/conjure_item/summon_pitchfork`].forEach(give);
   }
   addSoul(ckey: string) {
     if (this.souls.has(ckey)) return;
@@ -527,8 +531,11 @@ world.events.on("eyesFlashed", (m: Mob) => {
 });
 /** disrupt_spells(): every spell back to cooldown */
 function disruptSpells(h: Human, ds: number) {
-  const c = casterOf(h);
-  for (const id of c.spells.keys()) c.spells.set(id, Math.max(c.spells.get(id) ?? 0, Date.now() + ds * 100));
+  for (const S of spellsOf(h).mind) {
+    S.chargeCounter = ds;
+    S.updateButtonIcon();
+    queueMicrotask(() => S.startRecharge());
+  }
   h.toChat("<span class='warning'>You feel your infernal powers sputter out!</span>");
 }
 
@@ -645,7 +652,8 @@ export class Sintouched extends AntagDatum {
 const hasAcedia = (h: Human) => (h.antags.get("sintouched") as Sintouched | undefined)?.sin === "acedia";
 
 // ---- the devil's spells ----
-const DEVIL_SPELLS = ["summon_contract", "devil_violin", "summon_dancefloor", "hellfire", "pitchfork", "pitchfork_greater", "pitchfork_ascended", "infernal_jaunt", "sintouch", "sintouch_ascended", "summon_wealth", "summon_friend", "spellpacket"];
+const SPELL = "/obj/effect/proc_holder/spell";
+const DEVIL_SPELLS = [`${SPELL}/targeted/summon_contract`, `${SPELL}/targeted/conjure_item/violin`, `${SPELL}/targeted/summon_dancefloor`, `${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/conjure_item/summon_pitchfork`, `${SPELL}/targeted/infernal_jaunt`, `${SPELL}/targeted/sintouch`];
 function conjureToggle(u: Human, path: string, name: string) {
   for (const it of u.held) if (it?.isType(path)) {
     u.unequip(it, true);
@@ -718,44 +726,198 @@ function dancefloor(u: Human) {
   });
   dancefloors.set(u, saved);
 }
-SPELLS.push(
-  { id: "summon_contract", name: "Summon infernal contract", desc: "Skip making a contract by hand, just do it by magic.", cost: 0, cooldown: 15, icon: "spell_default", invocation: "Just sign on the dotted line.", hidden: true, noRobes: true, targeted: true,
-    cast(u, t) { summonContract(u, t); } },
-  { id: "devil_violin", name: "Summon golden violin", desc: "A devil's instrument of choice.  Use this to summon/unsummon your golden violin.", cost: 0, cooldown: 15, icon: "golden_violin", invocation: "I aint have this much fun since Georgia.", hidden: true, noRobes: true,
-    cast(u) { conjureToggle(u, "/obj/item/instrument/violin/golden", "golden violin"); } },
-  { id: "summon_dancefloor", name: "Summon Dancefloor", desc: "When what a Devil really needs is funk.", cost: 0, cooldown: 5, icon: "funk", invocation: "", hidden: true, noRobes: true,
-    cast(u) { dancefloor(u); } },
-  { id: "hellfire", name: "Hellfire", desc: "This spell launches hellfire at the target.", cost: 0, cooldown: 8, icon: "fireball", invocation: "Your very soul will catch fire!", hidden: true, noRobes: true, targeted: true,
-    cast(u, t) { if (t) fireProjectile("/obj/item/projectile/magic/aoe/fireball/infernal", u.getTurf()!, t, u); } },
-  { id: "pitchfork", name: "Summon Pitchfork", desc: "A devil's weapon of choice.  Use this to summon/unsummon your pitchfork.", cost: 0, cooldown: 15, icon: "pitchfork", invocation: "", hidden: true, noRobes: true,
-    cast(u) { conjureToggle(u, "/obj/item/twohanded/pitchfork/demonic", "pitchfork"); } },
-  { id: "pitchfork_greater", name: "Summon Pitchfork", desc: "A devil's weapon of choice.  Use this to summon/unsummon your pitchfork.", cost: 0, cooldown: 15, icon: "pitchfork", invocation: "", hidden: true, noRobes: true,
-    cast(u) { conjureToggle(u, "/obj/item/twohanded/pitchfork/demonic/greater", "pitchfork"); } },
-  { id: "pitchfork_ascended", name: "Summon Pitchfork", desc: "A devil's weapon of choice.  Use this to summon/unsummon your pitchfork.", cost: 0, cooldown: 15, icon: "pitchfork", invocation: "", hidden: true, noRobes: true,
-    cast(u) { conjureToggle(u, "/obj/item/twohanded/pitchfork/demonic/ascended", "pitchfork"); } },
-  { id: "infernal_jaunt", name: "Infernal Jaunt", desc: "Use hellfire to phase out of existence.", cost: 0, cooldown: 20, icon: "jaunt", invocation: "", hidden: true, noRobes: true,
-    cast(u) { void infernalJaunt(u); } },
-  { id: "sintouch", name: "Sin Touch", desc: "Subtly encourage someone to sin.", cost: 0, cooldown: 180, icon: "sintouch", invocation: "TASTE SIN AND INDULGE!!", hidden: true, noRobes: true,
-    cast(u) { sintouch(u, 2, 3); } },
-  { id: "sintouch_ascended", name: "Greater sin touch", desc: "Subtly encourage someone to sin.", cost: 0, cooldown: 10, icon: "sintouch", invocation: "TASTE SIN AND INDULGE!!", hidden: true, noRobes: true,
-    cast(u) { sintouch(u, 7, 10); } },
-  // The boons the contracts grant
-  { id: "summon_wealth", name: "Summon wealth", desc: "The reward for selling your soul.", cost: 0, cooldown: 10, icon: "moneybag", invocation: "", hidden: true, noRobes: true,
-    cast(u) {
-      const held = u.getActiveHeld();
-      if (held) {
-        u.unequip(held, true);
-        held.forceMove(u.getTurf());
-      }
+// ---- the devil's spells (spells/spell_types/devil.dm and devil_boons.dm) ----
+export class SummonPitchfork extends ConjureItem {
+  override type = `${SPELL}/targeted/conjure_item/summon_pitchfork`;
+  override name = "Summon Pitchfork";
+  override desc = "A devil's weapon of choice.  Use this to summon/unsummon your pitchfork.";
+  override invocationType: Spell["invocationType"] = "none";
+  override includeUser = true;
+  override range = -1;
+  override clothesReq = false;
+  override itemType = "/obj/item/twohanded/pitchfork/demonic";
+  override school = "conjuration";
+  override chargeMax = 150;
+  override cooldownMin = 10;
+  override actionIcon = "icons/mob/actions/actions_minor_antag";
+  override actionIconState = "pitchfork";
+  override actionBackgroundIconState = "bg_demon";
+}
+export class SummonPitchforkGreater extends SummonPitchfork {
+  override type = `${SPELL}/targeted/conjure_item/summon_pitchfork/greater`;
+  override itemType = "/obj/item/twohanded/pitchfork/demonic/greater";
+}
+export class SummonPitchforkAscended extends SummonPitchfork {
+  override type = `${SPELL}/targeted/conjure_item/summon_pitchfork/ascended`;
+  override itemType = "/obj/item/twohanded/pitchfork/demonic/ascended";
+}
+export class SummonViolin extends ConjureItem {
+  override type = `${SPELL}/targeted/conjure_item/violin`;
+  override itemType = "/obj/item/instrument/violin/golden";
+  override desc = "A devil's instrument of choice.  Use this to summon/unsummon your golden violin.";
+  override invocationType: Spell["invocationType"] = "whisper";
+  override invocation = "I aint have this much fun since Georgia.";
+  override actionIconState = "golden_violin";
+  override name = "Summon golden violin";
+  override actionIcon = "icons/mob/actions/actions_minor_antag";
+  override actionBackgroundIconState = "bg_demon";
+}
+export class SummonContractSpell extends TargetedSpell {
+  override type = `${SPELL}/targeted/summon_contract`;
+  override name = "Summon infernal contract";
+  override desc = "Skip making a contract by hand, just do it by magic.";
+  override invocationType: Spell["invocationType"] = "whisper";
+  override invocation = "Just sign on the dotted line.";
+  override includeUser = false;
+  override range = 5;
+  override clothesReq = false;
+  override school = "conjuration";
+  override chargeMax = 150;
+  override cooldownMin = 10;
+  override actionIconState = "spell_default";
+  override actionBackgroundIconState = "bg_demon";
+  override cast(targets: Atom[], user: Mob | null) {
+    if (!(user instanceof Human)) return;
+    for (const C of targets) if (C instanceof Human) summonContract(user, C);
+  }
+}
+export class Hellfire extends FireballSpell {
+  override type = `${SPELL}/aimed/fireball/hellish`;
+  override name = "Hellfire";
+  override desc = "This spell launches hellfire at the target.";
+  override school = "evocation";
+  override chargeMax = 80;
+  override clothesReq = false;
+  override invocation = "Your very soul will catch fire!";
+  override invocationType: Spell["invocationType"] = "shout";
+  override range = 2;
+  override projectileType = "/obj/item/projectile/magic/aoe/fireball/infernal";
+  override actionBackgroundIconState = "bg_demon";
+}
+export class InfernalJaunt extends TargetedSpell {
+  override type = `${SPELL}/targeted/infernal_jaunt`;
+  override name = "Infernal Jaunt";
+  override desc = "Use hellfire to phase out of existence.";
+  override chargeMax = 200;
+  override clothesReq = false;
+  override selectionType: Spell["selectionType"] = "range";
+  override range = -1;
+  override cooldownMin = 0;
+  override includeUser = true;
+  override actionIconState = "jaunt";
+  override actionBackgroundIconState = "bg_demon";
+  override phaseAllowed = true;
+  override cast(_targets: Atom[], user: Mob | null) {
+    if (!(user instanceof Human)) return void this.revertCast(user);
+    void infernalJaunt(user).then(() => this.startRecharge());
+  }
+}
+export class SinTouch extends TargetedSpell {
+  override type = `${SPELL}/targeted/sintouch`;
+  override name = "Sin Touch";
+  override desc = "Subtly encourage someone to sin.";
+  override chargeMax = 1800;
+  override clothesReq = false;
+  override selectionType: Spell["selectionType"] = "range";
+  override range = 2;
+  override cooldownMin = 0;
+  override includeUser = false;
+  override actionIcon = "icons/mob/actions/actions_cult";
+  override actionIconState = "sintouch";
+  override actionBackgroundIconState = "bg_demon";
+  override phaseAllowed = false;
+  override randomTarget = true;
+  override randomTargetPriority = TARGET_RANDOM;
+  override maxTargets = 3;
+  override invocation = "TASTE SIN AND INDULGE!!";
+  override invocationType: Spell["invocationType"] = "shout";
+  override cast(targets: Atom[]) {
+    for (const H of targets) {
+      if (!(H instanceof Human) || !H.ckey) continue;
+      if (H.antags.has("sintouched")) continue;
+      if (antiMagicCheck(H, false, true)) continue;
+      const s = new Sintouched(H);
+      s.onGain();
+      s.greet();
+      H.paralyze(400);
+    }
+  }
+}
+export class SinTouchAscended extends SinTouch {
+  override type = `${SPELL}/targeted/sintouch/ascended`;
+  override name = "Greater sin touch";
+  override chargeMax = 100;
+  override range = 7;
+  override maxTargets = 10;
+}
+export class SummonDancefloor extends TargetedSpell {
+  override type = `${SPELL}/targeted/summon_dancefloor`;
+  override name = "Summon Dancefloor";
+  override desc = "When what a Devil really needs is funk.";
+  override includeUser = true;
+  override range = -1;
+  override clothesReq = false;
+  override school = "conjuration";
+  override chargeMax = 10;
+  // Five seconds, so the smoke can't be spammed
+  override cooldownMin = 50;
+  override actionIcon = "icons/mob/actions/actions_minor_antag";
+  override actionIconState = "funk";
+  override actionBackgroundIconState = "bg_demon";
+  override cast(_targets: Atom[], user: Mob | null) {
+    if (!(user instanceof Human)) return;
+    new SmokeSpread("/obj/effect/particle_effect/smoke/transparent").setUp(0, user.getTurf()).start();
+    dancefloor(user);
+  }
+}
+export class SummonWealth extends TargetedSpell {
+  override type = `${SPELL}/targeted/summon_wealth`;
+  override name = "Summon wealth";
+  override desc = "The reward for selling your soul.";
+  override invocationType: Spell["invocationType"] = "none";
+  override includeUser = true;
+  override range = -1;
+  override clothesReq = false;
+  override school = "conjuration";
+  override chargeMax = 100;
+  override cooldownMin = 10;
+  override actionIcon = "icons/mob/actions/actions_minor_antag";
+  override actionIconState = "moneybag";
+  override cast(targets: Atom[], user: Mob | null) {
+    if (!(user instanceof Human)) return;
+    for (const C of targets) {
+      if (!(C instanceof Human)) continue;
+      const held = user.getActiveHeld();
+      if (held && !user.dropItem(held)) continue;
       const loot = pick(["/obj/item/coin/gold", "/obj/item/coin/diamond", "/obj/item/coin/silver", "/obj/item/clothing/accessory/medal/gold", "/obj/item/stack/sheet/mineral/gold", "/obj/item/stack/sheet/mineral/silver", "/obj/item/stack/sheet/mineral/diamond", "/obj/item/holochip"]);
-      const it = world.spawn<Item>(loot, u.getTurf(), loot === "/obj/item/holochip" ? { credits: 1000 } : undefined);
-      u.putInHands(it);
-    } },
-  { id: "summon_friend", name: "Summon Friend", desc: "The reward for selling your soul.", cost: 0, cooldown: 5, icon: "sacredflame", invocation: "", hidden: true, noRobes: true,
-    cast(u) { void summonFriend(u); } },
-  { id: "spellpacket", name: "Thrown Lightning", desc: "Forged from eldrich energies, a packet of pure power, known as a spell packet will appear in your hand, that when thrown will stun the target.", cost: 0, cooldown: 1, icon: "thrownlightning", invocation: "", hidden: true, noRobes: true,
-    cast(u) { conjureToggle(u, "/obj/item/spellpacket/lightningbolt", "spell packet"); } },
-);
+      const it = world.spawn<Item>(loot, user.getTurf(), loot === "/obj/item/holochip" ? { credits: 1000 } : undefined);
+      C.putInHands(it);
+    }
+  }
+}
+export class SummonFriendSpell extends TargetedSpell {
+  override type = `${SPELL}/targeted/summon_friend`;
+  override name = "Summon Friend";
+  override desc = "The reward for selling your soul.";
+  override invocationType: Spell["invocationType"] = "none";
+  override includeUser = true;
+  override range = -1;
+  override clothesReq = false;
+  override chargeMax = 50;
+  override cooldownMin = 10;
+  override actionIcon = "icons/mob/actions/actions_spells";
+  override actionIconState = "sacredflame";
+  override cast(_targets: Atom[], user: Mob | null) {
+    if (user instanceof Human) void summonFriend(user);
+  }
+}
+export class RobelessSpellPacket extends SpellPacketSpell {
+  override type = `${SPELL}/targeted/conjure_item/spellpacket/robeless`;
+  override clothesReq = false;
+}
+for (const C of [SummonPitchfork, SummonPitchforkGreater, SummonPitchforkAscended, SummonViolin, SummonContractSpell, Hellfire, InfernalJaunt, SinTouch, SinTouchAscended, SummonDancefloor, SummonWealth, SummonFriendSpell, RobelessSpellPacket]) {
+  registerSpell(new C().type, C as unknown as new () => Spell);
+}
 /** Summon Friend: a demonic friend from a ghost; casting again sends them back */
 const friends = new WeakMap<Human, Living>();
 async function summonFriend(u: Human) {
@@ -866,7 +1028,7 @@ export class InfernalContract extends Paper {
         getDNA(h).add("hulk");
         world.spawn<Item & { insert?(h: Human): void }>("/obj/item/organ/regenerative_core", h.getTurf()).insert?.(h);
         break;
-      case "wealth": grantSpell(h, "summon_wealth", true); break;
+      case "wealth": mindAddSpell(h, createSpell(`${SPELL}/targeted/summon_wealth`)); break;
       case "prestige": {
         const worn = h.slots.wear_id as (Item & { getId?(): Item | null }) | null;
         let id = (worn?.getId?.() ?? (worn?.isType("/obj/item/card/id") ? worn : null)) as (Item & { access?: number[]; assignment?: string; registeredName?: string; updateLabel?(): void }) | null;
@@ -883,9 +1045,12 @@ export class InfernalContract extends Paper {
         ionStorm({ ...ADD_LAW_ONLY, announceEvent: ION_SILENT, ionMessage: law });
         break;
       }
-      case "magic": grantSpell(h, "spellpacket", true); grantSpell(h, "knock", true); break;
+      case "magic":
+        mindAddSpell(h, createSpell(`${SPELL}/targeted/conjure_item/spellpacket/robeless`));
+        mindAddSpell(h, createSpell(`${SPELL}/aoe_turf/knock`));
+        break;
       case "knowledge": getDNA(h).add("thermal/x_ray"); break;
-      case "friend": grantSpell(h, "summon_friend", true); break;
+      case "friend": mindAddSpell(h, createSpell(`${SPELL}/targeted/summon_friend`)); break;
     }
     this.signed = true;
     const prior = soulOwners.get(h.ckey);
@@ -1119,7 +1284,7 @@ registerEvent({ id: "devil", name: "Create Devil", path: "/datum/round_event_con
   log(LogCategory.Game, `${h.ckey} was spawned as a devil by an event.`);
 })() });
 
-void knowsSpell;
+
 registerType("/obj/item/paper/contract/infernal", InfernalContract);
 registerType("/mob/living/carbon/true_devil", TrueDevil);
 registerType("/mob/living/simple_animal/imp", Imp);

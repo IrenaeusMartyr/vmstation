@@ -23,7 +23,7 @@ export class Movable extends Atom {
   /** What we're pulling */
   pulling: Movable | null = null;
   /** Thrown things fly. this is set while airborne */
-  throwing: { target: Turf; speed: number; range: number; thrower: Atom | null } | null = null;
+  throwing: { target: Turf; speed: number; range: number; thrower: Atom | null; paused?: boolean } | null = null;
   /** thrownby: whoever last threw it */
   thrownBy: Atom | null = null;
   /** move_resist from tg, how hard it is to shove us */

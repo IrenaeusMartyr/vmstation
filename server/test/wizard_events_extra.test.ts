@@ -9,9 +9,14 @@ test("more wizard events", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { SSevents } = await import("../src/game/events/events");
-  const { casterOf, grantSpell } = await import("../src/game/antag/wizard");
+  const S = await import("../src/game/spells/spell");
+  const learn = (m: any, path: string) => {
+    const sp = S.createSpell(`/obj/effect/proc_holder/spell/${path}`);
+    S.mindAddSpell(m, sp);
+    return sp as any;
+  };
   const { applyFantasy, fantasyOf } = await import("../src/game/items/fantasy");
-  const { Imposter } = await import("../src/game/events/wizard_events");
+  const { Imposter } = await import("../src/game/antag/wizard");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   let here: any = null;
@@ -35,9 +40,12 @@ test("more wizard events", async () => {
   // Improved casting shortens cooldowns
   const wiz = human(0);
   wiz.realName = wiz.name = "Gandalf";
-  grantSpell(wiz, "blink", true);
+  const blink = learn(wiz, "targeted/turf_teleport/blink");
+  const blinkMax = blink.chargeMax;
   SSevents.trigger("wiz_improvedcasting");
-  assert.equal(casterOf(wiz).spellLevel, 1, "one level better");
+  assert.equal(blink.spellLevel, 1, "one level better");
+  assert.equal(blink.name, "Efficient Blink");
+  assert.ok(blink.chargeMax < blinkMax, "a shorter cooldown");
 
   // RPG loot: an item gets a quality and a fancy name
   const toolbox = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(2));
@@ -71,30 +79,29 @@ test("more wizard events", async () => {
   const robe = world.spawn<any>("/obj/item/clothing/suit/wizrobe", at(0));
   wiz.equipToSlot(robe, "wear_suit", true);
   const twin = human(3);
-  const imp = new Imposter(twin, wiz, "imposter");
+  const imp = new Imposter(twin, wiz);
   imp.onGain();
   assert.ok(twin.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe"), "the same robe");
-  assert.ok(casterOf(twin).spells.has("jaunt"), "and a way to flee");
+  assert.ok(S.hasSpell(twin, "/obj/effect/proc_holder/spell/targeted/ethereal_jaunt"), "and a way to flee");
   assert.ok(imp.objectives[0].explanation.includes("Gandalf"), "protect the original");
 
   // The last spells: Thrown Lightning puts a packet in your hand; Spacetime Distortion links tiles in pairs
-  const { spellById } = await import("../src/game/antag/wizard");
   const mage = human(2);
   for (const h of [...mage.held]) if (h) mage.dropItem(h);
-  spellById("thrownlightning")!.cast(mage, null);
+  learn(mage, "targeted/conjure_item/spellpacket").cast([mage], mage);
   const packet = mage.held.find((h: any) => h?.isType("/obj/item/spellpacket/lightningbolt"));
   assert.ok(packet && mage.throwMode, "a packet, ready to throw");
   const target = human(1);
   packet.throwImpact(target);
   assert.ok(target.paralyzedUntil > Date.now() && packet.destroyed, "shocked and popped");
-  spellById("spacetime")!.cast(mage, null);
+  learn(mage, "spacetime_dist").chooseTargets(mage);
   const dists = [...world.turfsInRange(mage.getTurf(), 7)].flatMap((t: any) => t.contents).filter((c: any) => c.isType("/obj/effect/cross_action/spacetime_dist"));
   assert.ok(dists.length > 10, "distortions everywhere");
   const d = dists[0];
   const walker = world.spawn<any>("/obj/item/toy/crayon/red", d.getTurf());
   d.walkLink(walker);
-  assert.equal(walker.getTurf(), d.linked.getTurf(), "out the other side");
-  assert.ok(spellById("spellcards")?.noRobes, "spell cards need no robe");
+  assert.equal(walker.getTurf(), d.linkedDist.getTurf(), "out the other side");
+  assert.ok(!learn(mage, "aimed/spell_cards").clothesReq, "spell cards need no robe");
 
   // The bolt of bounty: kill the marked and the hunter is rewarded
   const hunter = human(0);

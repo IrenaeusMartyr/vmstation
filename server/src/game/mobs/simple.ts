@@ -117,6 +117,9 @@ export class SimpleAnimal extends Living {
    * UnarmedAttack() -> attack_animal(): a player-controlled animal without hands attacks (or nuzzles) whatever it
    * clicks. Dextrous animals use their hands instead. Returns true when it handled the click
    */
+  /** toggle_ai(AI_OFF): frozen in time, or otherwise switched off */
+  aiOff = false;
+
   /** Called after an alien's attack_alien() on this animal (the securitron turns on its attacker) */
   afterAttackAlien(_user: Mob) {}
 
@@ -235,7 +238,7 @@ export class SimpleAnimal extends Living {
   }
 
   override hudData(): HudPacket {
-    return { kind: "simple", intent: this.intent, health: this.healthHud() };
+    return { kind: "simple", intent: this.intent, health: this.healthHud(), actions: this.actionButtons() };
   }
 
   /** Butchering with a sharp thing (the original needed a knife) */
@@ -292,6 +295,11 @@ export class HostileAnimal extends SimpleAnimal {
   override initialize() {
     super.initialize();
     this.baseVisionRange = this.visionRange;
+  }
+  /** LoseTarget() */
+  loseTarget() {
+    this.target = null;
+    this.loseAggro();
   }
   aggro() {
     if (this.visionRange === this.aggroVisionRange) return;
@@ -433,7 +441,7 @@ export class RetaliateAnimal extends HostileAnimal {
     this.retaliate();
     super.onAttacked(user);
   }
-  loseTarget() {
+  override loseTarget() {
     this.target = null;
   }
   // adjustHealth(): any real damage while awake sets it off, not just melee
@@ -460,7 +468,7 @@ class SimpleAISubsystem extends Subsystem {
   override priority = 32;
   override fire() {
     for (const m of world.mobs) {
-      if (!(m instanceof SimpleAnimal) || m.client) continue;
+      if (!(m instanceof SimpleAnimal) || m.client || m.aiOff) continue;
       // Only think when someone could be watching, like the original's AI_IDLE when no clients nearby
       try {
         m.aiTick();

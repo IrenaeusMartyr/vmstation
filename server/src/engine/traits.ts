@@ -52,6 +52,8 @@ export enum Trait {
   Holy = "holy",
   /** TRAIT_NOMOBSWAP: nobody swaps places with you */
   NoMobSwap = "nomobswap",
+  /** TRAIT_NO_TELEPORT: you just can't */
+  NoTeleport = "no-teleport",
   /** TRAIT_FAKEDEATH: looks dead (changeling stasis, zombie powder) */
   FakeDeath = "fakedeath",
   /** TRAIT_FAT: from overeating */

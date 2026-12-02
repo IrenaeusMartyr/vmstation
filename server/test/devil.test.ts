@@ -9,7 +9,7 @@ test("devils", async () => {
   const { world } = await import("../src/engine/world");
   const { Stat } = await import("../src/engine/mob");
   const dv = await import("../src/game/antag/devil");
-  const { knowsSpell } = await import("../src/game/antag/wizard");
+  const { hasSpell } = await import("../src/game/spells/spell");
   const { getDNA } = await import("../src/game/genetics/dna");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -31,7 +31,7 @@ test("devils", async () => {
   const devilBody = human(0, "devil");
   const d = dv.makeDevil(devilBody, true);
   assert.ok(d.truename && dv.isDevil(devilBody), "a devil");
-  assert.ok(knowsSpell(devilBody, "summon_contract") && knowsSpell(devilBody, "hellfire"), "with its starting powers");
+  assert.ok(hasSpell(devilBody, "/obj/effect/proc_holder/spell/targeted/summon_contract") && hasSpell(devilBody, "/obj/effect/proc_holder/spell/aimed/fireball/hellish"), "with its starting powers");
   // The codex knows its true name
   assert.equal(dv.devilInfo(d.truename).bane, d.bane, "the codex reads the real devil");
 
@@ -68,7 +68,7 @@ test("devils", async () => {
   }
   await new Promise((r) => setTimeout(r, 120));
   assert.equal(devilBody.speciesId, "lizard", "a blood lizard");
-  assert.ok(knowsSpell(devilBody, "infernal_jaunt"), "with infernal jaunt");
+  assert.ok(hasSpell(devilBody, "/obj/effect/proc_holder/spell/targeted/infernal_jaunt"), "with infernal jaunt");
 
   // Banishment: the right ritual keeps it dead
   d.banish = "water";

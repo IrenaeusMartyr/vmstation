@@ -19,7 +19,9 @@ import { airOf } from "../atmos/air";
 import { newArt, martialArtOf } from "../combat/martial";
 import { languageByPath } from "../languages";
 import { hearSay } from "../speech";
-import { shapeshiftInto } from "../antag/wizard";
+import { createSpell, addSpell, removeSpell, type Spell } from "../spells/spell";
+/** batform: attached to the species, not the body */
+const batforms = new WeakMap<import("./human").Human, Spell>();
 import { isHoliday, HALLOWEEN } from "../holidays";
 
 const NODROP = 2;
@@ -322,15 +324,19 @@ addSpecies(speciesBase({
     h.skinTone = "albino";
     h.addAction({ id: "vampire_drain", name: "Drain Victim", icon: "icons/mob/actions/actions_items", state: "default", use: () => void drainVictim(h) });
     h.addAction({ id: "vampire_heart", name: "Check Blood Level", icon: "icons/mob/actions/actions_items", state: "default", use: () => h.toChat(`<span class='notice'>Current blood level: ${Math.round(h.bloodVolume)}/${BLOOD_VOLUME_MAXIMUM}.</span>`) });
-    h.addAction({ id: "vampire_bat", name: "Bat Form", icon: "icons/mob/actions/actions_spells", state: "shapeshift", use: () => {
-      if ((batCooldown.get(h) ?? -Infinity) > world.time) return h.toChat("<span class='warning'>Bat Form is still recharging!</span>");
-      batCooldown.set(h, world.time + 50);
-      h.say("Squeak!");
-      shapeshiftInto(h, "/mob/living/simple_animal/hostile/retaliate/bat");
-    } });
+    // The bat form belongs to the species, so cloning doesn't duplicate it
+    if (!batforms.has(h)) {
+      const S = createSpell("/obj/effect/proc_holder/spell/targeted/shapeshift/bat");
+      batforms.set(h, S);
+      addSpell(h, S);
+    }
   },
   onLose: (h) => {
-    for (const id of ["vampire_drain", "vampire_heart", "vampire_bat"]) h.removeAction(id);
+    for (const id of ["vampire_drain", "vampire_heart"]) h.removeAction(id);
+    if (batforms.has(h)) {
+      removeSpell(h, "/obj/effect/proc_holder/spell/targeted/shapeshift/bat");
+      batforms.delete(h);
+    }
   },
   life: (h) => {
     if (h.loc?.isType("/obj/structure/closet/crate/coffin")) {

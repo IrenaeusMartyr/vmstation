@@ -8,7 +8,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { MagicBolt } from "./magic";
 import { ImaginaryFriend } from "../medical/traumas_special";
-import { casterOf } from "../antag/wizard";
+import { allSpellsOf } from "../spells/spell";
 import { pollGhosts } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
@@ -39,7 +39,11 @@ world.events.on("mobDeath", (m: Mob) => {
   m.playSound("sound/weapons/shotgunshot.ogg", 75);
   hunter.toChat("<span class='greentext'>You feel a surge of mana flow into you!</span>");
   // Every spell recharged at once
-  if (hunter instanceof Human) for (const id of casterOf(hunter).spells.keys()) casterOf(hunter).spells.set(id, 0);
+  for (const S of allSpellsOf(hunter)) {
+    S.chargeCounter = S.chargeMax;
+    S.recharging = false;
+    S.updateButtonIcon();
+  }
   hunter.adjustBruteLoss(-25, false);
   hunter.adjustFireLoss(-25, false);
   hunter.adjustToxLoss(-25, false);

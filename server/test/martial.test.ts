@@ -9,7 +9,7 @@ test("martial arts", async () => {
   const { world } = await import("../src/engine/world");
   const M = await import("../src/game/combat/martial");
   const { Intent } = await import("../src/engine/mob");
-  const { knowsSpell } = await import("../src/game/antag/wizard");
+  const { hasSpell } = await import("../src/game/spells/spell");
   await bootGame();
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) {
@@ -82,9 +82,9 @@ test("martial arts", async () => {
 
   // Spell implant (robeless)
   const imp = world.spawn<any>("/obj/item/implant/spell", null);
-  imp.spellId = "smoke";
+  imp.spellType = "/obj/effect/proc_holder/spell/targeted/smoke";
   imp.implant(D, null, true);
-  assert.ok(knowsSpell(D, "smoke"), "spell implant granted the spell");
+  assert.ok(hasSpell(D, "/obj/effect/proc_holder/spell/targeted/smoke"), "spell implant granted the spell");
   // Krav implant toggles
   const kimp = world.spawn<any>("/obj/item/implant/krav_maga", null);
   kimp.implant(C, null, true);

@@ -1238,7 +1238,7 @@ export class Human extends Carbon {
       alerts: this.alerts(),
       screens: this.screens(),
       mood: Human.moodHud?.(this) ?? null,
-      actions: this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
+      actions: this.actionButtons(),
     };
   }
 

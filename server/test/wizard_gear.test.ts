@@ -7,7 +7,6 @@ process.env.VMSTATION_ENV = "testing";
 test("wizard gear", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { Wizard } = await import("../src/game/antag/wizard");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   let here: any = null;
@@ -78,17 +77,16 @@ test("wizard gear", async () => {
   assert.equal(syndi.currentCharges, syndi.maxCharges, "recharged");
 
   // The spellbook: soulstone shards come with Artificer, battlemage armour only once
-  const w = new Wizard(wiz);
-  w.points = 10;
-  wiz.antags.set("wizard", w);
-  const { handleUIAction } = await import("../src/game/ui");
-  const player: any = new Proxy({ mob: wiz, updateWindow: () => {}, toChat: () => {} }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
-  await handleUIAction(player, "spellbook", "buy", { id: "soulstones" });
+  const S = await import("../src/game/spells/spell");
+  const book = world.spawn<any>("/obj/item/spellbook", at(0));
+  book.owner = wiz;
+  const idx = (name: string) => book.entries.findIndex((E: any) => E.name === name) + 1;
+  await book.topic(wiz, { buy: idx("Six Soul Stone Shards and the spell Artificer") });
   const belt = at(0).contents.find((c: any) => c.isType("/obj/item/storage/belt/soulstone/full"));
   assert.ok(belt && belt.contents.filter((c: any) => c.isType("/obj/item/soulstone")).length === 6, "six shards");
-  assert.ok(w.spells.has("artificer"), "and the Artificer spell");
-  await handleUIAction(player, "spellbook", "buy", { id: "battlemage" });
-  const pointsBefore = w.points;
-  await handleUIAction(player, "spellbook", "buy", { id: "battlemage" });
-  assert.equal(w.points, pointsBefore, "only one set of battlemage armour");
+  assert.ok(S.hasSpell(wiz, "/obj/effect/proc_holder/spell/aoe_turf/conjure/construct"), "and the Artificer spell");
+  await book.topic(wiz, { buy: idx("Battlemage Armour") });
+  const usesBefore = book.uses;
+  await book.topic(wiz, { buy: idx("Battlemage Armour") });
+  assert.equal(book.uses, usesBefore, "only one set of battlemage armour");
 });

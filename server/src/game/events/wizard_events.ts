@@ -12,8 +12,8 @@ import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Observer } from "../mobs/observer";
 import { Carp } from "../mobs/animals/hostiles";
 import { registerEvent, SSevents } from "./events";
-import { rightAndWrong, curseOfMadness, casterOf, grantSpell } from "../antag/wizard";
-import { Apprentice } from "../antag/wizard_summons";
+import { rightAndWrong, curseOfMadness, Imposter } from "../antag/wizard";
+import { spellsOf, createSpell } from "../spells/spell";
 import { dnaOf, applyDna } from "../antag/changeling";
 import { applyFantasy } from "../items/fantasy";
 import { pollGhosts } from "../ghost_poll";
@@ -134,11 +134,18 @@ registerEvent({ id: "wiz_cursed_items", name: "Cursed Items", path: "/datum/roun
 } });
 
 registerEvent({ id: "wiz_robeless", name: "Robeless Casting", path: "/datum/round_event_control/wizard/robelesscasting", fallbackWeight: 2, maxOccurrences: 1, wizard: true, run: () => {
-  for (const h of living()) {
-    const c = casterOf(h);
-    if (!c.spells.size) continue;
-    for (const id of c.spells.keys()) c.robeless.add(id);
-    h.toChat("<span class='notice'>You suddenly feel like you never needed those garish robes in the first place...</span>");
+  // If a corgi has magic missile, it gets the same benefit as anyone
+  for (const L of world.mobs) {
+    if (!(L instanceof Living)) continue;
+    const spells = spellsOf(L).mind;
+    if (!spells.length) continue;
+    let improved = false;
+    for (const S of spells) {
+      if (!S.clothesReq) continue;
+      S.clothesReq = false;
+      improved = true;
+    }
+    if (improved) L.toChat("<span class='notice'>You suddenly feel like you never needed those garish robes in the first place...</span>");
   }
 } });
 
@@ -205,12 +212,27 @@ registerEvent({ id: "wiz_blobies", name: "Zombie Outbreak", path: "/datum/round_
   for (const m of [...world.mobs]) if (m instanceof Human && m.stat === Stat.Dead && m.getTurf()) world.spawn("/mob/living/simple_animal/hostile/blob/blobspore", m.getTurf());
 } });
 registerEvent({ id: "wiz_improvedcasting", name: "Improved Casting", path: "/datum/round_event_control/wizard/improvedcasting", fallbackWeight: 3, maxOccurrences: 4, wizard: true, run: () => {
-  for (const m of world.mobs) {
-    if (!(m instanceof Human)) continue;
-    const c = casterOf(m);
-    if (!c.spells.size || c.spellLevel >= 4) continue;
-    c.spellLevel++;
-    m.toChat(`<span class='notice'>Your spells feel ${["", "efficient", "quickened", "free", "instant"][c.spellLevel]}!</span>`);
+  for (const L of world.mobs) {
+    if (!(L instanceof Living)) continue;
+    const spells = spellsOf(L).mind;
+    if (!spells.length) continue;
+    for (const S of spells) {
+      const initial = createSpell(S.type);
+      S.name = initial.name;
+      S.spellLevel++;
+      // Admin edits aside, these never happen in normal play
+      if (S.spellLevel >= 6 || S.chargeMax <= 0 || S.levelMax <= 0) {
+        initial.destroy();
+        continue;
+      }
+      S.chargeMax = Math.round(initial.chargeMax - (S.spellLevel * (initial.chargeMax - S.cooldownMin)) / S.levelMax);
+      initial.destroy();
+      if (S.chargeMax < S.chargeCounter) S.chargeCounter = S.chargeMax;
+      const prefix = ["", "Efficient", "Quickened", "Free", "Instant", "Ludicrous"][S.spellLevel];
+      if (prefix) S.name = `${prefix} ${S.name}`;
+      S.updateButtonIcon();
+    }
+    L.toChat("<span class='notice'>You suddenly feel more competent with your casting!</span>");
   }
 } });
 registerEvent({ id: "wiz_shuffleminds", name: "Change Minds!", path: "/datum/round_event_control/wizard/shuffleminds", fallbackWeight: 1, maxOccurrences: 3, wizard: true, run: () => {
@@ -237,33 +259,13 @@ registerEvent({ id: "wiz_imposter", name: "Imposter Wizard", path: "/datum/round
     const old = p.mob;
     p.setMob(twin);
     if (old && old !== twin && old.isType("/mob/dead")) old.qdel();
-    const imp = new Imposter(twin, w, "imposter");
+    const imp = new Imposter(twin, w);
     imp.onGain();
     imp.greet();
     twin.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
     log(LogCategory.Game, `${twin.ckey} is an imposter of the wizard ${w.realName}`);
   }
 })() });
-/** The imposter: the wizard's twin, dressed the same, here to confuse the crew */
-export class Imposter extends Apprentice {
-  override name = "Wizard Imposter";
-  override equip() {
-    const h = this.body!;
-    const m = this.master;
-    for (const slot of ["ears", "w_uniform", "shoes", "wear_suit", "head", "back"] as const) {
-      const it = m.slots[slot];
-      if (!it) continue;
-      const copy = world.spawn<Item>(it.type, h.getTurf());
-      if (!h.equipToSlot(copy, slot, true)) copy.qdel();
-    }
-    // Operation: fly off and scare people
-    for (const id of ["teleport", "blink", "jaunt"]) grantSpell(h, id);
-  }
-  override greet() {
-    this.body?.toChat("<b>You are an imposter! Trick and confuse the crew to misdirect malice from your handsome original!</b>");
-    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${o.explanation}`));
-  }
-}
 registerEvent({ id: "wiz_rpgloot", name: "RPG Loot", path: "/datum/round_event_control/wizard/rpgloot", fallbackWeight: 3, maxOccurrences: 1, wizard: true, run: () => {
   // It's time to minmax your gear
   let scrollChance = 0;

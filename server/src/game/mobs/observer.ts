@@ -507,12 +507,14 @@ export function transferMind(from: Mob, to: Mob): boolean {
   if (p) {
     to.ckey = from.ckey;
     p.setMob(to);
+    world.events.emit("mindTransferred", from, to);
     return true;
   }
   for (const g of world.mobs) {
     if (!(g instanceof Observer) || g.body !== from) continue;
     g.body = to;
     to.ckey = from.ckey ?? g.ckey;
+    world.events.emit("mindTransferred", from, to);
     return true;
   }
   return false;

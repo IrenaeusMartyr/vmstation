@@ -256,6 +256,19 @@ export class Reagents {
     return amount;
   }
 
+  /** copy_to(): a copy of `amount` units, in proportion, into another holder; nothing leaves this one */
+  copyTo(target: Reagents, amount = 1, multiplier = 1, preserveData = true): number {
+    const total = this.total;
+    if (amount <= 0 || total <= 0) return 0;
+    amount = Math.min(amount, total, target.maxVolume - target.total);
+    if (amount <= 0) return 0;
+    const part = amount / total;
+    for (const r of [...this.list]) target.add(r.path, r.volume * part * multiplier, preserveData ? copyData(r) : null, this.temperature, true);
+    target.handleReactions();
+    this.handleReactions();
+    return amount;
+  }
+
   /** copy without removing (for scanners and such) */
   copy(): Reagents {
     const c = new Reagents(this.maxVolume, null);

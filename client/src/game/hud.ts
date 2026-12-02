@@ -289,8 +289,10 @@ export class Hud {
     // action buttons along the top, left to right (changeling powers, spells...)
     (d.actions ?? []).forEach((a, i) => {
       const el = this.addEl({ key: `action-${a.id}`, tx: 1 + i, ox: 0, ty: this.viewH(), oy: 0, bg: null, action: `act:${a.id}` });
-      this.draw(el, "icons/mob/actions/backgrounds", "bg_default");
-      this.draw(el, a.icon, a.state, { depth: 2 });
+      // UpdateButtonIcon(): an unavailable action's button is tinted rgba(128, 0, 0, 128)
+      const tint = a.unavailable ? { color: "#800000", alpha: 0.5 } : {};
+      this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
+      this.draw(el, a.icon, a.state, { depth: 2, ...tint });
     });
     // The fullscreen overlays (obj/screen/fullscreen), stretched over the view like update_for_view() did, in the
     // original's layer order: impaired and high, then damage (brute, oxy), then blind and crit vision, then crit

@@ -314,7 +314,7 @@ class MeteorSubsystem extends Subsystem {
 export const SSmeteors = Master.add(new MeteorSubsystem());
 
 /** spaceDebrisStartLoc / spaceDebrisFinishLoc: start just inside one edge, aim at the opposite one */
-function debrisLocs(side: number, z: number): [Turf | null, Turf | null] {
+export function debrisLocs(side: number, z: number): [Turf | null, Turf | null] {
   const l = world.level(z);
   if (!l) return [null, null];
   const lo = TRANSITIONEDGE + 1, hiX = l.width - (TRANSITIONEDGE + 1), hiY = l.height - (TRANSITIONEDGE + 1);

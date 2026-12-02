@@ -52,6 +52,10 @@ export class Projectile extends Obj {
   fx = 0;
   fy = 0;
   defZone = "chest";
+  /** Frozen in a timestop */
+  paused = false;
+  /** Tiles of movement owed, at one per `speed` deciseconds */
+  stepBudget = 1;
   /** How many tiles travelled */
   travelled = 0;
   original: Atom | null = null;
@@ -94,11 +98,37 @@ export class Projectile extends Obj {
   onHit(_target: Atom) {}
   /** on_range(): ran out of range without hitting anything */
   onRange() {}
+  /** can_hit_target(): false lets it pass through */
+  canHitTarget(_target: Atom): boolean {
+    return true;
+  }
+  /** Moved(): after each step */
+  onStep() {}
+  /** homing: re-aims at the target each step, turning at most this many degrees */
+  homingTarget: Atom | null = null;
+  homingTurnSpeed = 10;
+  /** set_homing_target() */
+  setHomingTarget(A: Atom | null) {
+    this.homingTarget = A;
+  }
+  private homeIn() {
+    const A = this.homingTarget;
+    if (!A || A.destroyed || A.z !== this.z) return;
+    const want = (Math.atan2(A.x - this.fx, A.y - this.fy) * 180) / Math.PI;
+    const have = (Math.atan2(this.vx, this.vy) * 180) / Math.PI;
+    let diff = ((want - have + 540) % 360) - 180;
+    diff = Math.max(-this.homingTurnSpeed, Math.min(this.homingTurnSpeed, diff));
+    const r = ((have + diff) * Math.PI) / 180;
+    const len = Math.max(Math.abs(Math.sin(r)), Math.abs(Math.cos(r))) || 1;
+    this.vx = Math.sin(r) / len;
+    this.vy = Math.cos(r) / len;
+  }
 
   /** One step along the line. Returns false when done */
   stepOnce(): boolean {
     const here = this.getTurf();
     if (!here) return false;
+    if (this.homingTarget) this.homeIn();
     this.fx += this.vx;
     this.fy += this.vy;
     const nx = Math.round(this.fx), ny = Math.round(this.fy);
@@ -115,6 +145,7 @@ export class Projectile extends Obj {
     }
     for (const c of next.contents) {
       if (c === this || c === this.firer) continue;
+      if (!this.canHitTarget(c)) continue;
       if (c instanceof Living) {
         // Incorporeal things (an unrevealed revenant) let shots straight through
         if ((c as Living & { projectilesPassThrough?(): boolean }).projectilesPassThrough?.()) continue;
@@ -138,6 +169,8 @@ export class Projectile extends Obj {
     }
     this.glideMs = 40;
     this.setLoc(next, true);
+    this.onStep();
+    if (this.destroyed) return false;
     if (this.original && next === this.original.getTurf() && this.original.isTurf()) return false;
     return true;
   }
@@ -202,10 +235,14 @@ class ProjectileSubsystem extends Subsystem {
   flying = new Set<Projectile>();
   override fire() {
     for (const p of [...this.flying]) {
-      // ~2 tiles per tick at speed 0.8 like the original pixel movement
-      const steps = Math.max(1, Math.round(1.6 / Math.max(0.2, p.speed)));
+      if (p.paused) continue;
+      // process(): a tile for every `speed` deciseconds that have passed (pixel_move, one tile per move)
+      p.stepBudget += this.wait / Math.max(0.05, p.speed);
       let alive = true;
-      for (let i = 0; i < steps && alive; i++) alive = p.stepOnce();
+      while (alive && p.stepBudget >= 1) {
+        p.stepBudget--;
+        alive = p.stepOnce();
+      }
       if (!alive || p.destroyed) {
         this.flying.delete(p);
         p.addTimer(() => p.qdel(), 1);

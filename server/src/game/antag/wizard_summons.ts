@@ -21,7 +21,7 @@ import { findSafeTurf } from "../combat/magic";
 import { getOrgan, Organ } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { AntagDatum, Objective } from "./antag";
-import { Wizard, grantSpell } from "./wizard";
+import { Apprentice, APPRENTICE_DESTRUCTION, APPRENTICE_BLUESPACE, APPRENTICE_HEALING, APPRENTICE_ROBELESS } from "./wizard";
 import { log, LogCategory } from "../../log";
 import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
@@ -31,49 +31,13 @@ const e = escapeHtml;
 const testing = () => process.env.VMSTATION_ENV === "testing";
 
 // ---- the apprentice ----
-export const APPRENTICE_SCHOOLS: Record<string, { name: string; desc: string; spells: string[]; robeless?: boolean; learned: string; extra?: string }> = {
-  destruction: { name: "Destruction", desc: "Your apprentice is skilled in offensive magic. They know Magic Missile and Fireball.", spells: ["missile", "fireball"], learned: "you have learned powerful, destructive spells. You are able to cast magic missile and fireball." },
-  bluespace: { name: "Bluespace Manipulation", desc: "Your apprentice is able to defy physics, melting through solid objects and travelling great distances in the blink of an eye. They know Teleport and Ethereal Jaunt.", spells: ["teleport", "jaunt"], learned: "you have learned reality-bending mobility spells. You are able to cast teleport and ethereal jaunt." },
-  healing: { name: "Healing", desc: "Your apprentice is training to cast spells that will aid your survival. They know Forcewall and Charge and come with a Staff of Healing.", spells: ["charge", "forcewall"], learned: "you have learned life-saving survival spells. You are able to cast charge and forcewall.", extra: "/obj/item/gun/magic/staff/healing" },
-  robeless: { name: "Robeless", desc: "Your apprentice is training to cast spells without their robes. They know Knock and Mindswap.", spells: ["knock", "mindswap"], robeless: true, learned: "you have learned stealthy, robeless spells. You are able to cast knock and mindswap." },
+/** The contract's choices: each school of magic */
+export const APPRENTICE_SCHOOLS: Record<string, { name: string; desc: string }> = {
+  [APPRENTICE_DESTRUCTION]: { name: "Destruction", desc: "Your apprentice is skilled in offensive magic. They know Magic Missile and Fireball." },
+  [APPRENTICE_BLUESPACE]: { name: "Bluespace Manipulation", desc: "Your apprentice is able to defy physics, melting through solid objects and travelling great distances in the blink of an eye. They know Teleport and Ethereal Jaunt." },
+  [APPRENTICE_HEALING]: { name: "Healing", desc: "Your apprentice is training to cast spells that will aid your survival. They know Forcewall and Charge and come with a Staff of Healing." },
+  [APPRENTICE_ROBELESS]: { name: "Robeless", desc: "Your apprentice is training to cast spells without their robes. They know Knock and Mindswap." },
 };
-export class ProtectMasterObjective extends Objective {
-  explanation: string;
-  constructor(owner: AntagDatum, readonly master: Human) {
-    super(owner);
-    this.explanation = `Protect ${master.realName}, the wizard.`;
-  }
-  check() {
-    return !this.master.destroyed && this.master.stat !== Stat.Dead;
-  }
-}
-export class Apprentice extends AntagDatum {
-  override id = "apprentice";
-  override name = "Wizard Apprentice";
-  override roleColor = "#7b2cbf";
-  constructor(body: Human, readonly master: Human, readonly school: string) {
-    super(body);
-  }
-  override onGain() {
-    super.onGain();
-    this.objectives.push(new ProtectMasterObjective(this, this.master));
-    this.equip();
-  }
-  equip() {
-    const h = this.body!;
-    equipOutfit(h, "/datum/outfit/wizard/apprentice");
-    const s = APPRENTICE_SCHOOLS[this.school] ?? APPRENTICE_SCHOOLS.destruction;
-    for (const id of s.spells) grantSpell(h, id, !!s.robeless);
-    if (s.extra) h.putInHands(world.spawn<Item>(s.extra, h.getTurf()));
-  }
-  override greet() {
-    this.body?.toChat(`<b>You are ${e(this.master.realName)}'s apprentice! You are bound by magic contract to follow their orders and help them in accomplishing their goals.</b>`);
-    super.greet();
-    const s = APPRENTICE_SCHOOLS[this.school] ?? APPRENTICE_SCHOOLS.destruction;
-    this.body?.toChat(`<b>Your service has not gone unrewarded, however. Studying under ${e(this.master.realName)}, ${s.learned}</b>`);
-  }
-}
-
 export class ApprenticeContract extends Item {
   override type = "/obj/item/antag_spawner/contract";
   used = false;
@@ -107,19 +71,6 @@ export class ApprenticeContract extends Item {
     log(LogCategory.Game, `${user.ckey} summoned ${m.ckey} as a ${school} apprentice`);
   }
 }
-// Feeding an unused contract back to the spellbook refunds it
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!(item instanceof ApprenticeContract) || !target.isType("/obj/item/spellbook") || !(user instanceof Human)) return;
-  out.handled = true;
-  const w = user.antags.get("wizard") as Wizard | undefined;
-  if (!w) return;
-  if (item.used) return user.toChat("<span class='warning'>The contract has been used, you can't get your points back now!</span>");
-  user.toChat(`<span class='notice'>You feed the contract back into the spellbook, refunding your points.</span>`);
-  w.points += 2;
-  w.itemCounts.set("contract", Math.max(0, (w.itemCounts.get("contract") ?? 1) - 1));
-  item.qdel();
-});
-
 // ---- blood crawling ----
 /** can_bloodcrawl_in(): any blood, alien blood or blood trail. Oil doesn't count */
 export function canBloodcrawlIn(a: Atom) {

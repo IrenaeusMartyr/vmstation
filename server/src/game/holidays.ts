@@ -20,7 +20,7 @@ import { pollGhosts } from "./ghost_poll";
 import { registerUI } from "./ui";
 import { Storage } from "./items/storage";
 import { Snack } from "./reagents/containers";
-import { grantSpell } from "./antag/wizard";
+import { createSpell, mindAddSpell } from "./spells/spell";
 import { priorityAnnounce } from "./announce";
 import { jsonStrings } from "./strings";
 import { log, LogCategory } from "../log";
@@ -404,7 +404,7 @@ export class SantaDatum extends AntagDatum {
     const h = this.body!;
     equipOutfit(h, "/datum/outfit/santa");
     santas.add(h);
-    grantSpell(h, "teleport", true);
+    mindAddSpell(h, createSpell("/obj/effect/proc_holder/spell/targeted/area_teleport/teleport/santa"));
     const o = new (class extends Objective {
       explanation = "Bring joy and presents to the station!";
       check() {

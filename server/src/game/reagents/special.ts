@@ -1,6 +1,7 @@
 // The "special" chemical reactions: the ones with no result reagent because the original did something in
 // on_reaction() instead. Explosions, smoke, foam, flashes, EMPs, vortexes, and the ones that spit out items
 // (dough, cheese, gold bars, soap...). Hand ported from modules/reagents/chemistry/recipes/*.dm
+import { ChemSmokeSpread, SmokeSpread } from "../effects/smoke";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -52,16 +53,16 @@ export function dose(holder: Reagents, t: Turf, range: number, verb: string) {
   }
 }
 
-/** smoke_spread/chem: a cloud carrying a holder's reagents, breathed in by everyone it reaches */
+/** smoke_spread/chem: a spreading smoke carrying a copy of the holder's reagents (effects/smoke.ts) */
 export function chemSmokeSpread(t: Turf, holder: Reagents, amount: number) {
-  const range = Math.max(0, amount);
-  cloud(t, range, "/obj/effect/particle_effect/smoke/chem", 6);
-  dose(holder, t, range, "breathe in the smoke");
+  new ChemSmokeSpread().setUpChem(holder, Math.max(0, amount), t).start();
 }
 
 /** A short-lived visual effect cloud */
 export function cloud(t: Turf, range: number, path: string, seconds: number) {
   if (!typeExists(path)) return;
+  // Smoke is a real smoke spread, with its own lifetime
+  if (path.startsWith("/obj/effect/particle_effect/smoke")) return void new SmokeSpread(path).setUp(range, t).start();
   for (const n of world.turfsInRange(t, range)) {
     if (n.density) continue;
     const e = world.spawn(path, n);
@@ -110,11 +111,19 @@ world.events.on("reaction", (holder: Reagents, rx: Reaction, mult: number) => {
   }
 
   switch (id) {
+    case "smoke_powder":
     case "smoke_powder_smoke": {
-      const range = Math.max(1, Math.min(5, Math.round(mult / 10)));
-      t.visibleMessage("<span class='warning'>The solution violently bubbles into a cloud of smoke!</span>");
-      cloud(t, range, "/obj/effect/particle_effect/smoke", 10);
-      dose(holder, t, range, "breathe in the smoke");
+      // smoke_powder makes three units a reaction and is stopped by a stabilizing agent; heating it smokes regardless
+      if (id === "smoke_powder" && holder.has("/datum/reagent/stabilizing_agent")) return;
+      const created = id === "smoke_powder" ? mult * 3 : mult;
+      if (id === "smoke_powder") holder.remove("/datum/reagent/smoke_powder", created * 3);
+      const smokeRadius = Math.round(id === "smoke_powder" ? Math.sqrt(created * 1.5) : Math.sqrt(created / 2));
+      const S = new ChemSmokeSpread();
+      S.attach(t);
+      world.playSound(t, "sound/effects/smoke.ogg", 50, true, -3);
+      S.setUpChem(holder, smokeRadius, t, false);
+      S.start();
+      if (holder.owner) holder.clear();
       return;
     }
     case "foam":

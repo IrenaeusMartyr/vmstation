@@ -924,6 +924,7 @@ export class Living extends Mob {
       resting: this.resting,
       zone: this.zoneSelected,
       moveIntent: this.moveIntent,
+      actions: this.actionButtons(),
     };
   }
 

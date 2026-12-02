@@ -50,6 +50,7 @@ class ThrowingSubsystem extends Subsystem {
         thing.throwing = null;
         continue;
       }
+      if (t.paused) continue;
       const steps = Math.max(1, Math.round(t.speed / 2));
       for (let i = 0; i < steps && thing.throwing; i++) this.stepThrow(thing);
     }
@@ -131,8 +132,8 @@ class MachinesSubsystem extends ProcessingSubsystem {
   }
 }
 export const SSmachines = Master.add(new MachinesSubsystem());
-/** Fast stuff: process() every 1s (welders, cigs, burning things) */
-export const SSobj = Master.add(new ProcessingSubsystem("objects", 10, 41));
+/** SSobj: process() every two seconds (welders, cigarettes, burning things, smoke) */
+export const SSobj = Master.add(new ProcessingSubsystem("objects", 20, 41));
 /** Really fast stuff every 0.2s (beams, conveyor belts) */
 export const SSfastprocess = Master.add(new ProcessingSubsystem("fastprocess", 2, 42));
 

@@ -16,7 +16,7 @@ import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { explosion } from "../explosion";
 import { Trait } from "../../engine/traits";
-import { grantSpell, knowsSpell, spellIds } from "../antag/wizard";
+import { Granter } from "../spells/granters";
 
 const arts = new WeakMap<Human, MartialArt>();
 export const martialArtOf = (h: Human) => arts.get(h) ?? null;
@@ -857,66 +857,13 @@ export class KravMagaImplant extends Implant {
     this.style.remove(h);
   }
 }
-/** Original implant/spell: a spell in a chip. Admins pick the spell (spellId); robeless by default */
-export class SpellImplant extends Implant {
-  override type = "/obj/item/implant/spell";
-  spellId = "";
-  autorobeless = true;
-  override onImplant(h: Human) {
-    if (!this.spellId) this.spellId = pick(spellIds());
-    grantSpell(h, this.spellId, this.autorobeless);
-  }
-}
-
-// ---- granters: scrolls and manuals (original items/granters.dm) ----
-export class Granter extends Item {
-  override type = "/obj/item/book/granter";
-  oneuse = true;
-  used = false;
-  reading = false;
-  remarks: string[] = [];
-  pagesToMastery = 3;
-  /** what you learn */
-  learnId(): string {
-    return "";
-  }
-  label() {
-    return this.name;
-  }
-  alreadyKnown(_h: Human) {
-    return false;
-  }
-  learn(_h: Human) {}
-  recoil(h: Human) {
-    h.toChat(`<span class='warning'>${escapeHtml(this.name)} has been used already.</span>`);
-  }
-  override async attackSelf(user: Mob) {
-    if (!(user instanceof Human) || this.reading) return;
-    if (this.used && this.oneuse) return this.recoil(user);
-    if (this.alreadyKnown(user)) return;
-    this.reading = true;
-    user.toChat(`<span class='notice'>You start reading about ${escapeHtml(this.label())}...</span>`);
-    for (let i = 0; i < this.pagesToMastery; i++) {
-      if (!(await user.doAfter(50, this))) {
-        this.reading = false;
-        return;
-      }
-      if (this.remarks.length) user.toChat(`<span class='notice'>${escapeHtml(pick(this.remarks))}</span>`);
-    }
-    this.reading = false;
-    this.learn(user);
-    if (this.oneuse) this.used = true;
-    this.onLearned(user);
-    log(LogCategory.Attack, `${user.ckey} learned ${this.label()} from ${this.name}`);
-  }
-  onLearned(_h: Human) {}
-}
-
+// ---- the martial arts manuals (granters.dm) ----
 const MARTIAL_BOOKS: Record<string, { id: string; label: string; greet: string; remarks: string[] }> = {
   "/obj/item/book/granter/martial/cqc": { id: "cqc", label: "close quarters combat", greet: "<span class='boldannounce'>You've mastered the basics of CQC.</span>", remarks: ["Kick... Slam...", "Lock... Kick...", "Strike their abdomen, neck and back for critical damage...", "Slam... Lock...", "I could probably combine this with some other martial arts!", "Words that kill...", "The last and final moment is yours..."] },
   "/obj/item/book/granter/martial/carp": { id: "sleeping_carp", label: "sleeping carp", greet: "<span class='sciradio'>You have learned the ancient martial art of the Sleeping Carp! Your hand-to-hand combat has become much more effective, and you are now able to deflect any projectiles directed toward you. You can learn more about your newfound art by using the Recall Teachings verb.</span>", remarks: ["I must prove myself worthy to the masters of the sleeping carp...", "Stance means everything...", "Focus... And you'll be able to incapacitate any foe in seconds...", "I must pierce armor for maximum damage...", "I don't think this would combine with other martial arts...", "Grab them first so they don't retaliate...", "I must prove myself worthy of this power..."] },
   "/obj/item/book/granter/martial/plasma_fist": { id: "plasma_fist", label: "plasma fist", greet: "<span class='boldannounce'>You have learned the ancient martial art of Plasma Fist. Your combos are extremely hard to pull off, but include some of the most deadly moves ever seen including the plasma fist, which when pulled off will make someone violently explode.</span>", remarks: ["Balance...", "Power...", "Control...", "Mastery...", "Vigilance...", "Skill..."] },
 };
+/** /obj/item/book/granter/martial */
 export class MartialGranter extends Granter {
   override type = "/obj/item/book/granter/martial";
   def() {
@@ -927,78 +874,45 @@ export class MartialGranter extends Granter {
     super.initialize();
     this.remarks = this.def()?.remarks ?? [];
   }
-  override label() {
+  get martialname() {
     return this.def()?.label ?? "bug jitsu";
   }
-  override alreadyKnown(h: Human) {
+  override alreadyKnown(user: Mob) {
     const d = this.def();
     if (!d) return true;
-    if (arts.get(h)?.id === d.id) return h.toChat(`<span class='warning'>You already know ${escapeHtml(d.label)}!</span>`), true;
+    if (user instanceof Human && arts.get(user)?.id === d.id) return user.toChat(`<span class='warning'>You already know ${escapeHtml(d.label)}!</span>`), true;
     return false;
   }
-  override learn(h: Human) {
-    const d = this.def();
-    if (!d) return;
-    h.toChat(d.greet);
-    newArt(d.id)?.teach(h);
+  override onReadingStart(user: Mob) {
+    user.toChat(`<span class='notice'>You start reading about ${escapeHtml(this.martialname)}...</span>`);
   }
-  override onLearned(h: Human) {
+  override onReadingFinished(user: Mob) {
+    const d = this.def();
+    if (!d || !(user instanceof Human)) return;
+    user.toChat(d.greet);
+    newArt(d.id)?.teach(user);
+    log(LogCategory.Attack, `${user.ckey}/${user.name} learned the martial art ${d.label}`);
+    this.onlearned(user);
+  }
+  override onlearned(user: Mob) {
+    super.onlearned(user);
     if (!this.oneuse) return;
-    if (this.isType("/obj/item/book/granter/martial/cqc")) h.toChat(`<span class='warning'>${escapeHtml(this.name)} beeps ominously...</span>`);
+    if (this.isType("/obj/item/book/granter/martial/cqc")) user.toChat(`<span class='warning'>${escapeHtml(this.name)} beeps ominously...</span>`);
     else {
-      this.name = "empty scroll";
       this.desc = "It's completely blank.";
+      this.name = "empty scroll";
       this.iconState = "blankscroll";
     }
   }
-  override recoil(h: Human) {
-    if (!this.isType("/obj/item/book/granter/martial/cqc")) return super.recoil(h);
-    h.toChat(`<span class='warning'>${escapeHtml(this.name)} explodes!</span>`);
+  override recoil(user: Mob) {
+    if (!this.isType("/obj/item/book/granter/martial/cqc")) return;
+    user.toChat(`<span class='warning'>${escapeHtml(this.name)} explodes!</span>`);
     this.playSound("sound/effects/explosion1.ogg", 40, true);
-    h.eyeBlurry += 5;
-    h.adjustBruteLoss(6);
-    h.adjustFireLoss(6);
-    this.qdel();
-  }
-}
-
-/** Original granter/spell: we can teach the spells our wizards have (the rest of the original shelf turns up as random) */
-const SPELL_BOOKS: Record<string, string> = {
-  "/obj/item/book/granter/spell/fireball": "fireball",
-  "/obj/item/book/granter/spell/smoke": "smoke",
-  "/obj/item/book/granter/spell/knock": "knock",
-  "/obj/item/book/granter/spell/mimery_blockade": "",
-};
-export class SpellGranter extends Granter {
-  override type = "/obj/item/book/granter/spell";
-  spellId = "";
-  override initialize() {
-    super.initialize();
-    const k = Object.keys(SPELL_BOOKS).find((p) => this.isType(p));
-    this.spellId = (k && SPELL_BOOKS[k]) || pick(spellIds());
-  }
-  override label() {
-    return this.spellId;
-  }
-  override alreadyKnown(h: Human) {
-    if (knowsSpell(h, this.spellId)) return h.toChat(`<span class='notice'>You're already far more versed in this spell than this flimsy how-to book can provide.</span>`), true;
-    return false;
-  }
-  override learn(h: Human) {
-    h.toChat(`<span class='notice'>You feel like you've experienced enough to cast ${escapeHtml(this.spellId)}!</span>`);
-    grantSpell(h, this.spellId);
-  }
-  override recoil(h: Human) {
-    // Each book bites back in its own way. Fireball's is the memorable one
-    if (this.spellId === "fireball") {
-      h.toChat("<span class='danger'>You feel the book get unbearably hot!</span>");
-      const t = h.getTurf();
-      this.qdel();
-      if (t) explosion(t, 1, 0, 2, 3, false);
-      return;
+    if (user instanceof Living) {
+      user.flash(1, 10);
+      user.adjustBruteLoss(6);
+      user.adjustFireLoss(6);
     }
-    h.toChat(`<span class='warning'>The book disappears in a puff of smoke!</span>`);
-    h.eyeBlind = Math.max(h.eyeBlind, 5);
     this.qdel();
   }
 }
@@ -1021,8 +935,5 @@ world.events.on("jobEquipped", (h: Human, job: string) => {
 });
 
 registerType("/obj/item/implant/krav_maga", KravMagaImplant);
-registerType("/obj/item/implant/spell", SpellImplant);
-registerType("/obj/item/book/granter", Granter);
 registerType("/obj/item/book/granter/martial", MartialGranter);
-registerType("/obj/item/book/granter/spell", SpellGranter);
 registerType("/obj/item/mushpunch", OddMushroom);

@@ -33,7 +33,8 @@ import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { Trait } from "../../engine/traits";
 import { SlimeExtract } from "./xenobiology";
-import { shapeshiftInto } from "../antag/wizard";
+import { createSpell, mindAddSpell } from "../spells/spell";
+import type { SlimeForm } from "../spells/wizard_spells2";
 import { Subsystem, Master } from "../../controllers/master";
 
 /** The crossbreeds that process (recurring, industrial, result beakers) */
@@ -575,7 +576,12 @@ export class BurningExtract extends ActivatedExtract {
       case "black":
         if (!(user instanceof Living)) return "keep";
         user.visibleMessage(`<span class='danger'>${n} absorbs ${e(user.name)}, transforming them into a slime!</span>`);
-        if (user instanceof Human) shapeshiftInto(user, "/mob/living/simple_animal/slime/transformedslime");
+        {
+          const S = createSpell<SlimeForm>("/obj/effect/proc_holder/spell/targeted/shapeshift/slimeform");
+          S.removeOnRestore = true;
+          mindAddSpell(user, S);
+          S.cast([user], user);
+        }
         return;
       case "lightpink":
         user.visibleMessage(`<span class='danger'>${n} lets off a hypnotizing pink glow!</span>`);

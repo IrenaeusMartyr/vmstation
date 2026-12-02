@@ -190,7 +190,8 @@ export interface HudPacket {
    *  optionally with maptext. Clicking one sends it as an action (the blob overmind's and blobbernaut's HUDs) */
   screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
-  actions?: { id: string; name: string; icon: string; state: string }[];
+  /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
+  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean }[];
   /** Full screen overlays like blindness, flash, nearsighted, crit */
   screens?: string[];
   /** obj/screen/mood and obj/screen/sanity icon states (screen_gen), click for print_mood() */

@@ -217,7 +217,7 @@ export class Alien extends Carbon {
       throwMode: this.throwMode,
       alerts: this.thrownAlerts(),
       screenObjs,
-      actions: this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
+      actions: this.actionButtons(),
     };
   }
   /** healths/alien: icons/mob/screen_alien health0-6 */

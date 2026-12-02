@@ -1,5 +1,7 @@
 // random events. Ported from modules/events. weights + min players come from the original round_event_control vars.
 // includes the "log shuttle" (shuttle loan) and economy events from the issue list
+import { debrisLocs } from "../gamemodes/meteor";
+import { spawnRod } from "../effects/immovable_rod";
 import { stationName } from "../station_name";
 import { hasStatus } from "../status_effects";
 import { world } from "../../engine/world";
@@ -102,14 +104,11 @@ const EVENTS: RoundEvent[] = [
   } },
   { id: "immovable_rod", name: "Immovable Rod", path: "/datum/round_event_control/immovable_rod", fallbackWeight: 4, minPlayers: 15, earliest: 30, run: () => {
     priorityAnnounce("What the fuck was that?!", "General Alert", null);
-    const lvl = world.level(world.stationZ)!;
-    const y = rand(lvl.height / 4, (3 * lvl.height) / 4) | 0;
-    for (let x = 1; x <= lvl.width; x++) {
-      const t = world.turfAt(x, y, world.stationZ);
-      if (!t || t instanceof Space) continue;
-      for (const c of [...t.contents]) c.exAct(1);
-      if (t.density) t.changeTurf("/turf/open/floor/plating");
-    }
+    // start(): from one side of a station level to the other
+    const startside = pick([1, 2, 4, 8]);
+    const z = pick(world.levelsWithTrait("station")).z;
+    const [startT, endT] = debrisLocs(startside, z);
+    if (startT && endT) spawnRod("/obj/effect/immovablerod", startT, endT, null);
   } },
   { id: "mass_hallucination", name: "Mass Hallucination", path: "/datum/round_event_control/mass_hallucination", fallbackWeight: 10, run: () => {
     for (const m of world.mobs) if (m instanceof Human && m.client) {

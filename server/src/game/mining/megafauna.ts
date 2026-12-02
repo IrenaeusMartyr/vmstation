@@ -2,6 +2,7 @@
 // lavaland take half damage from burns, can't be gibbed or dusted while alive, see you from across the screen
 // once they're angry, and pause between their big attacks. The ash drake breathes cones of fire, rains fireballs,
 // pools lava around you, and swoops into the sky to crush whatever it lands on
+import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
@@ -27,6 +28,7 @@ export class Megafauna extends HostileAnimal {
   override initialize() {
     super.initialize();
     this.lightRange = this.lightRange || 3;
+    this.traits.add(Trait.NoTeleport, "megafauna");
   }
   setRecoveryTime(ds: number) {
     this.recoveryTime = world.time + ds;

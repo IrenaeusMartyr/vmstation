@@ -9,7 +9,8 @@ test("wizard summons", async () => {
   const { world } = await import("../src/engine/world");
   const { Stat } = await import("../src/engine/mob");
   const ws = await import("../src/game/antag/wizard_summons");
-  const { casterOf } = await import("../src/game/antag/wizard").then((m: any) => ({ casterOf: m.casterOf }));
+  const W = await import("../src/game/antag/wizard");
+  const S = await import("../src/game/spells/spell");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   let here: any = null;
@@ -29,13 +30,14 @@ test("wizard summons", async () => {
 
   // An apprentice of the healing school: forcewall and charge, and a staff of healing
   const app = human(1);
-  const a = new ws.Apprentice(app, master, "healing");
+  const a = new W.Apprentice(app, master, "healing");
+  a.allowRename = false;
+  a.moveToLair = false;
   a.onGain();
   a.greet();
   assert.ok(app.antags.has("apprentice"));
   assert.ok(a.objectives[0].explanation.includes("Merlin"), "protect the master");
-  const spells = casterOf ? casterOf(app).spells : null;
-  if (spells) assert.ok(spells.has("forcewall") && spells.has("charge"), "the healing school's spells");
+  assert.ok(S.hasSpell(app, "/obj/effect/proc_holder/spell/targeted/forcewall") && S.hasSpell(app, "/obj/effect/proc_holder/spell/targeted/charge"), "the healing school's spells");
   assert.ok(app.held.some((h: any) => h?.isType("/obj/item/gun/magic/staff/healing")), "a staff of healing");
 
   // A slaughter demon arrives phased out, and rises from a pool of blood

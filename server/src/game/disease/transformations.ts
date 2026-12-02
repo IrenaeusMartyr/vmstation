@@ -17,7 +17,7 @@ import { transferMind } from "../mobs/observer";
 import { Disease, registerDiseaseClass, forceContractDisease, makeDisease } from "./disease";
 import { registerReagentEffect } from "../reagents/effects";
 import { INGEST, INJECT, PATCH, VAPOR, TOUCH } from "../reagents/holder";
-import { shapeshiftInto } from "../antag/wizard";
+import { createSpell, mindAddSpell } from "../spells/spell";
 import { pollGhosts } from "../ghost_poll";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
@@ -320,14 +320,7 @@ export class DragonsBlood extends Item {
         break;
       case 3:
         user.toChat("<span class='danger'>Power courses through you! You can now shift your form at will.</span>");
-        // shapeshift/dragon
-        user.addAction({ id: "dragon_shift", name: "Dragon Form", icon: "icons/mob/actions/actions_spells", state: "shapeshift", bg: "bg_spell", use: () => {
-          const u = user as Human & { nextDragonShift?: number };
-          if ((u.nextDragonShift ?? -1) > world.time) return user.toChat("<span class='warning'>Dragon Form is still recharging!</span>");
-          u.nextDragonShift = world.time + 200;
-          user.say("RAAAAAAAAWR!");
-          shapeshiftInto(user, "/mob/living/simple_animal/hostile/megafauna/dragon/lesser");
-        } });
+        mindAddSpell(user, createSpell("/obj/effect/proc_holder/spell/targeted/shapeshift/dragon"));
         break;
       case 4:
         user.toChat("<span class='danger'>You feel like you could walk straight through lava now.</span>");
