@@ -15,7 +15,11 @@ import { Living } from "../mobs/living";
 import { addSpecies, speciesBase } from "../mobs/species";
 import { Organ, Brain, getOrgan, organs } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
-import { lit } from "../quirks";
+import { getLumcount } from "../lighting";
+import { Obj } from "../../engine/obj";
+import { SSobj } from "../../controllers/subsystems";
+import { takeOverallDamage, healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
+import { type Spell, TargetedSpell, registerSpell, createSpell, addSpell, removeSpell } from "../spells/spell";
 import { Space } from "../turfs/turfs";
 import { AntagDatum } from "./antag";
 import { registerEvent } from "../events/events";
@@ -26,26 +30,27 @@ import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 
-/** SHADOW_SPECIES_LIGHT_THRESHOLD: our light check is lit or not */
-const inDark = (a: Atom) => {
+const SHADOW_SPECIES_LIGHT_THRESHOLD = 0.2;
+/** get_lumcount() of the turf something is on, or -1 off a turf */
+const lumcountOf = (a: Atom) => {
   const t = a.getTurf();
-  return !!t && !lit(t);
+  return t ? getLumcount(t) : -1;
+};
+const inDark = (a: Atom) => {
+  const L = lumcountOf(a);
+  return L >= 0 && L < SHADOW_SPECIES_LIGHT_THRESHOLD;
 };
 /** HEART_RESPAWN_THRESHHOLD */
 const HEART_RESPAWN_THRESHOLD = 40;
 
 const NIGHTMARE_INFO = "You are a <span class='danger'>Nightmare</span>. The ability <span class='warning'>shadow walk</span> allows unlimited, unrestricted movement in the dark while activated. Your <span class='warning'>light eater</span> will destroy any light producing objects you attack, as well as destroy any lights a living creature may be holding. You will automatically dodge gunfire and melee attacks when on a dark tile. If killed, you will eventually revive if left in darkness.";
 
-/** spec_life(): heal in the dark, burn in the light */
+/** spec_life(): heal in the dark, die in the light */
 function shadowLife(h: Human) {
   if (!h.loc?.isTurf()) return;
-  if (inDark(h)) {
-    h.adjustBruteLoss(-1);
-    h.adjustFireLoss(-1);
-  } else {
-    h.adjustBruteLoss(1);
-    h.adjustFireLoss(1);
-  }
+  const lightAmount = lumcountOf(h);
+  if (lightAmount > SHADOW_SPECIES_LIGHT_THRESHOLD) takeOverallDamage(h, 1, 1, 0, true, BODYPART_ORGANIC);
+  else if (lightAmount < SHADOW_SPECIES_LIGHT_THRESHOLD) healOverallDamage(h, 1, 1, 0, BODYPART_ORGANIC);
 }
 
 addSpecies(speciesBase({
@@ -98,69 +103,121 @@ world.events.on("mobProjectileHit", (h: Atom, proj: Atom, out: { pierce: boolean
   out.pierce = true;
 });
 
-// ---- shadow walk ----
-const SHADOWWALK = "shadowwalk";
-function shadowWalking(m: Living) {
-  return m.traits.has(Trait.Jaunting) && !!(m as Living & { shadowWalk?: boolean }).shadowWalk;
+// ---- shadow_walk.dm ----
+
+const SHADOWWALK = "/obj/effect/proc_holder/spell/targeted/shadowwalk";
+
+/** /obj/effect/proc_holder/spell/targeted/shadowwalk: unlimited movement in darkness */
+export class ShadowWalkSpell extends TargetedSpell {
+  override type = SHADOWWALK;
+  override name = "Shadow Walk";
+  override desc = "Grants unlimited movement in darkness.";
+  override chargeMax = 0;
+  override clothesReq = false;
+  override antimagicAllowed = true;
+  override phaseAllowed = true;
+  override selectionType: Spell["selectionType"] = "range";
+  override range = -1;
+  override includeUser = true;
+  override cooldownMin = 0;
+  override overlay = 0;
+  override actionIcon = "icons/mob/actions/actions_minor_antag";
+  override actionIconState = "ninja_cloak";
+  override actionBackgroundIconState = "bg_alien";
+  override cast(_targets: Atom[], user: Mob | null) {
+    if (!(user instanceof Living)) return;
+    if (user.loc instanceof ShadowPhase) return void user.loc.endJaunt(false);
+    const T = user.getTurf();
+    if (!T) return;
+    if (getLumcount(T) < SHADOW_SPECIES_LIGHT_THRESHOLD) {
+      T.playSound("sound/magic/ethereal_enter.ogg", 50, true, -1);
+      user.visibleMessage(`<span class='boldwarning'>${e(user.name)} melts into the shadows!</span>`);
+      // SetAllImmobility(0)
+      user.stunnedUntil = user.knockdownUntil = user.paralyzedUntil = user.immobilizedUntil = 0;
+      user.updateMobility();
+      user.staminaLoss = 0;
+      const S2 = world.spawn<ShadowPhase>("/obj/effect/dummy/phased_mob/shadow", T);
+      user.forceMove(S2);
+      S2.jaunter = user;
+    } else user.toChat("<span class='warning'>It isn't dark enough here!</span>");
+  }
 }
-function enterShadows(m: Living) {
-  if (!inDark(m)) return m.toChat("<span class='warning'>It isn't dark enough here!</span>");
-  m.playSound("sound/magic/ethereal_enter.ogg", 50, true, -1);
-  m.visibleMessage(`<span class='boldwarning'>${e(m.name)} melts into the shadows!</span>`);
-  // SetAllImmobility(0)
-  m.stunnedUntil = m.knockdownUntil = m.paralyzedUntil = 0;
-  m.staminaLoss = 0;
-  (m as Living & { shadowWalk?: boolean }).shadowWalk = true;
-  m.invisibility = 60;
-  m.density = false;
-  m.traits.add(Trait.Jaunting);
-  let lastSafe = m.getTurf();
-  // the phased dummy's process(): the light ends it, the dark heals
-  const tick = () => {
-    if (!shadowWalking(m) || m.destroyed) return;
-    const t = m.getTurf();
-    if (t instanceof Space) {
-      m.toChat("<span class='warning'>It really would not be wise to go into space.</span>");
-      if (lastSafe) m.forceMove(lastSafe);
-    } else if (t) lastSafe = t;
-    if (!inDark(m)) return endShadows(m, true);
-    m.adjustBruteLoss(-1);
-    m.adjustFireLoss(-1);
-    m.addTimer(tick, 2);
-  };
-  m.addTimer(tick, 2);
-}
-function endShadows(m: Living, forced: boolean) {
-  (m as Living & { shadowWalk?: boolean }).shadowWalk = false;
-  m.traits.delete(Trait.Jaunting);
-  m.invisibility = 0;
-  m.density = true;
-  m.visibleMessage(forced ? `<span class='boldwarning'>${e(m.name)} is revealed by the light!</span>` : `<span class='boldwarning'>${e(m.name)} emerges from the darkness!</span>`);
-  m.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
-}
-function grantShadowWalk(m: Mob) {
-  m.addAction({ id: SHADOWWALK, name: "Shadow Walk", icon: "icons/mob/actions/actions_minor_antag", state: "ninja_cloak", bg: "bg_alien", use: (u) => {
-    if (!(u instanceof Living)) return;
-    if (shadowWalking(u)) endShadows(u, false);
-    else enterShadows(u);
-  } });
+registerSpell(SHADOWWALK, ShadowWalkSpell as unknown as new () => Spell);
+
+/** /obj/effect/dummy/phased_mob/shadow: the darkness a shadow walker moves through */
+export class ShadowPhase extends Obj {
+  override type = "/obj/effect/dummy/phased_mob/shadow";
+  override anchored = true;
+  override density = false;
+  canmove = true;
+  jaunter: Living | null = null;
+  override initialize() {
+    super.initialize();
+    this.name = "darkness";
+    this.icon = "icons/effects/effects";
+    this.iconState = "nothing";
+    this.invisibility = 60;
+    SSobj.processing.add(this);
+  }
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
+  }
+  relaymove(user: Mob, direction: number) {
+    const newLoc = this.getTurf()?.getStep(direction);
+    if (!newLoc) return 0;
+    if (newLoc instanceof Space) {
+      user.toChat("<span class='warning'>It really would not be wise to go into space.</span>");
+      return 0;
+    }
+    this.forceMove(newLoc);
+    this.checkLightLevel();
+    return 0;
+  }
+  checkLightLevel() {
+    const lightAmount = lumcountOf(this);
+    // The light ends it; the dark heals
+    if (lightAmount > 0.2) this.endJaunt(true);
+    else if (lightAmount < 0.2 && this.jaunter && !this.jaunter.destroyed) healOverallDamage(this.jaunter as never, 1, 1, 0, BODYPART_ORGANIC);
+  }
+  endJaunt(forced = false) {
+    const J = this.jaunter;
+    if (J) {
+      if (forced) this.visibleMessage(`<span class='boldwarning'>${e(J.name)} is revealed by the light!</span>`);
+      else this.visibleMessage(`<span class='boldwarning'>${e(J.name)} emerges from the darkness!</span>`);
+      J.forceMove(this.getTurf());
+      J.getTurf()?.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
+      this.jaunter = null;
+    }
+    this.qdel();
+  }
+  process() {
+    if (!this.jaunter || this.jaunter.loc !== this) return void this.qdel();
+    this.checkLightLevel();
+  }
+  override exAct() {}
+  /** bullet_act(): BULLET_ACT_FORCE_PIERCE */
+  override bulletAct() {
+    return false;
+  }
 }
 
 // ---- organs ----
 export class NightmareBrain extends Brain {
   override type = "/obj/item/organ/brain/nightmare";
+  shadowwalk: Spell | null = null;
   override onInsert(h: Human) {
     super.onInsert(h);
     if (h.species.id !== "nightmare") {
       h.setSpecies("nightmare");
       h.visibleMessage(`<span class='warning'>${e(h.name)} thrashes as ${e(this.name)} takes root in their body!</span>`);
     }
-    grantShadowWalk(h);
+    this.shadowwalk = createSpell(SHADOWWALK);
+    addSpell(h, this.shadowwalk);
   }
   override onRemove(h: Human) {
+    if (this.shadowwalk) removeSpell(h, SHADOWWALK);
     super.onRemove(h);
-    h.removeAction(SHADOWWALK);
-    if (shadowWalking(h)) endShadows(h, true);
   }
 }
 
@@ -274,6 +331,7 @@ export class LightEater extends Item {
   }
 }
 
+registerType("/obj/effect/dummy/phased_mob/shadow", ShadowPhase);
 registerType("/obj/item/organ/brain/nightmare", NightmareBrain);
 registerType("/obj/item/organ/heart/nightmare", NightmareHeart);
 registerType("/obj/item/light_eater", LightEater);
@@ -287,7 +345,7 @@ export class NightmareAntag extends AntagDatum {
 export async function spawnNightmare() {
   const candidates = await pollGhosts("Do you want to play as a nightmare?", 30);
   if (!candidates.length) return null;
-  const spots = landmarks("/obj/effect/landmark/xeno_spawn").map((l) => l.getTurf()!).filter((t) => t && !lit(t));
+  const spots = landmarks("/obj/effect/landmark/xeno_spawn").map((l) => l.getTurf()!).filter((t) => t && getLumcount(t) < SHADOW_SPECIES_LIGHT_THRESHOLD);
   if (!spots.length) {
     messageAdmins("No valid spawn locations found, aborting...");
     return null;
