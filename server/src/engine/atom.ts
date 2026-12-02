@@ -111,8 +111,20 @@ export class Atom extends Datum {
   /** Like tg's update_icon(). override updateIconState and buildOverlays, call this */
   updateIcon() {
     this.updateIconState();
-    this._overlays = this.buildOverlays();
+    this._overlays = this.addedOverlays.length ? [...this.buildOverlays(), ...this.addedOverlays] : this.buildOverlays();
     this.changed();
+  }
+  /** add_overlay()/cut_overlay(): overlays other code puts on this atom, kept across icon updates */
+  addedOverlays: Overlay[] = [];
+  addOverlay(o: Overlay) {
+    this.addedOverlays.push(o);
+    this.updateIcon();
+  }
+  cutOverlay(o: Overlay) {
+    const i = this.addedOverlays.indexOf(o);
+    if (i < 0) return;
+    this.addedOverlays.splice(i, 1);
+    this.updateIcon();
   }
   /** set iconState based on whatever state you're in */
   updateIconState() {}

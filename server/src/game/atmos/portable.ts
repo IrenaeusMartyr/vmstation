@@ -124,7 +124,7 @@ export class PortablePump extends PortableAtmos {
     // Original wiring: with a tank in, the pump works between itself and the tank instead of the room
     const [from, to] = this.direction === "out" ? [this.holding ? this.holding.air : this.air, this.holding ? this.air : room] : [this.holding ? this.air : room, this.holding ? this.holding.air : this.air];
     if (!from || !to) return;
-    if (pumpGas(from, to, this.targetPressure) && t && !this.holding) if (t instanceof OpenTurf) SSair.active.add(t);
+    if (pumpGas(from, to, this.targetPressure) && t && !this.holding) if (t instanceof OpenTurf) SSair.addToActive(t);
   }
   uiData() {
     return { kind: "pump", ...this.baseData(), direction: this.direction, targetPressure: Math.round(this.targetPressure), min: Math.round(PUMP_MIN), max: Math.round(PUMP_MAX) };
@@ -199,7 +199,7 @@ export class PortableScrubber extends PortableAtmos {
       this.scrub(airOf(t));
       if (huge && t) for (const n of world.neighbours(t, true)) if (!n.density) this.scrub(airOf(n));
     }
-    if (t) if (t instanceof OpenTurf) SSair.active.add(t);
+    if (t) if (t instanceof OpenTurf) SSair.addToActive(t);
   }
   uiData() {
     return { kind: "scrubber", ...this.baseData(), filters: Object.values(GAS_PATHS).filter((v, i, a) => a.indexOf(v) === i && v !== "o2" && v !== "n2").map((g) => ({ id: g, on: this.scrubbing.has(g) })) };

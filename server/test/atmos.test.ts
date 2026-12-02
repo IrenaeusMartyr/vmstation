@@ -15,6 +15,7 @@ test("rooms vent into space and people take pressure damage", async () => {
   let floor: any = null;
   for (const t of world.level(z)!.turfs) if (t && t.isType("/turf/open/floor/plasteel") && airOf(t)) { floor = t; break; }
   assert.ok(floor);
+  for (let i = 0; i < 20; i++) Master.tick();
   const p0 = airOf(floor)!.pressure();
   console.log("initial pressure", p0.toFixed(1));
   assert.ok(p0 > 95 && p0 < 110, "normal air at roundstart");
@@ -24,7 +25,7 @@ test("rooms vent into space and people take pressure damage", async () => {
   hole.changeTurf("/turf/open/space");
   for (let i = 0; i < 60; i++) Master.tick();
   const p1 = airOf(floor)!.pressure();
-  console.log("pressure after breach", p1.toFixed(1), "active turfs", SSair.active.size);
+  console.log("pressure after breach", p1.toFixed(1), "active turfs", SSair.activeTurfs.size);
   assert.ok(p1 < p0 * 0.5, "room vented");
   for (let i = 0; i < 3; i++) h.life(2);
   console.log("human brute after life ticks", h.bruteLoss, "oxy", h.oxyLoss, "bodytemp", h.bodytemperature.toFixed(1));

@@ -26,6 +26,10 @@ export class Movable extends Atom {
   throwing: { target: Turf; speed: number; range: number; thrower: Atom | null } | null = null;
   /** move_resist from tg, how hard it is to shove us */
   moveResist = 1000;
+  /** pressure_resistance: how much of a pressure difference it takes to blow this about */
+  pressureResistance = 10;
+  /** The air cycle this last got pushed by a pressure difference */
+  lastHighPressureMovementAirCycle = 0;
   /** pass_flags: what kind of stuff we can slip through (tables, glass, grilles) */
   passFlags = 0;
   /** weight-ish for throwing, items override */
@@ -161,6 +165,12 @@ export class Movable extends Atom {
 
   /** Something stepped onto our tile */
   crossed(thing: Movable, oldLoc: Atom | null) {}
+  /** experience_pressure_difference(): spacewind pushing on this. The shared implementation is installed by SSair */
+  experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0): void {
+    void pressureDifference;
+    void direction;
+    void pressureResistanceProbDelta;
+  }
   /** Move() vetoes: can this step onto `dest` at all */
   canStepTo(_dest: Turf): boolean {
     return true;

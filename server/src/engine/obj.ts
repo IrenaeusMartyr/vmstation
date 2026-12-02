@@ -33,6 +33,23 @@ export class Obj extends Movable {
   override type = "/obj";
 
   objFlags = CAN_BE_HIT;
+  /** make_frozen_visual(): freon frosts things over. The original tints with a colour matrix; the client takes one colour */
+  makeFrozenVisual() {
+    if (this.resistanceFlags & FREEZE_PROOF) return;
+    if (this.objFlags & FROZEN) return;
+    this.name = `frozen ${this.name}`;
+    this.color = "#60A2A8";
+    this.alpha -= 25;
+    this.objFlags |= FROZEN;
+  }
+  /** make_unfrozen() */
+  makeUnfrozen() {
+    if (!(this.objFlags & FROZEN)) return;
+    this.name = this.name.replace("frozen ", "");
+    this.color = null;
+    this.alpha += 25;
+    this.objFlags &= ~FROZEN;
+  }
   maxIntegrity = 500;
   objIntegrity = -1;
   integrityFailure = 0;

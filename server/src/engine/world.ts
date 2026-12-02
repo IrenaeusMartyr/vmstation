@@ -168,7 +168,7 @@ class World {
   }
 
   /** Swap a turf for a different type. contents stay, the old turf is gone forever. */
-  changeTurf(old: Turf, newType: string, vars?: Record<string, unknown>): Turf {
+  changeTurf(old: Turf, newType: string, vars?: Record<string, unknown>, flags = 0): Turf {
     const lvl = this.level(old.z)!;
     const fresh = create<Turf>(newType, vars);
     fresh.setCoords(old.x, old.y, old.z);
@@ -185,7 +185,7 @@ class World {
     (old as { destroyed: boolean }).destroyed = true;
     this.forget(old);
     fresh.initialize();
-    this.events.emit("turfChanged", fresh, old);
+    this.events.emit("turfChanged", fresh, old, flags);
     (fresh as any).afterChangeTurf?.(old);
     // Wake up neighbours so smoothing walls and atmos notice
     for (const n of this.neighbours(fresh)) (n as any).neighbourChanged?.(fresh);

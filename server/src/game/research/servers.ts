@@ -59,7 +59,7 @@ export class RndServer extends Machinery {
       const cap = removed.heatCapacity() || 1;
       removed.temperature = Math.min((removed.temperature * cap + this.heatingPower) / cap, 1000);
       air.merge(removed);
-      SSair.active.add(t as never);
+      SSair.addToActive(t!);
     }
     return undefined;
   }

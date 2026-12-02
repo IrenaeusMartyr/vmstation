@@ -159,6 +159,13 @@ export class Carbon extends Living {
 
 // ---- human ----
 export class Human extends Carbon {
+  /** human/experience_pressure_difference(): the wind howls; no-slip shoes keep you planted */
+  override experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {
+    this.playSound("sound/effects/space_wind.ogg", 50, true);
+    const S = this.slots.shoes as (Item & { clothingFlags?: number }) | null;
+    if (S && S.isType("/obj/item/clothing") && Number(S.clothingFlags ?? 0) & 16) return;
+    super.experiencePressureDifference(pressureDifference, direction, pressureResistanceProbDelta);
+  }
   override type = "/mob/living/carbon/human";
 
   /** human/electrocute_act: the gloves (and for tesla bolts, the suit) decide the siemens coefficient */

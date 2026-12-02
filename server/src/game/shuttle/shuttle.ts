@@ -15,7 +15,7 @@ import { DATA } from "../../config";
 import { info, warn, log, LogCategory } from "../../log";
 import { Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
-import { SSair, airOf } from "../atmos/air";
+import { airOf, airUpdateTurf, initTurfAir } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
 import { OpenTurf } from "../turfs/turfs";
 import { readJson } from "../../util/json";
@@ -188,7 +188,7 @@ export class Shuttle {
     this.z = z;
     this.angle = angle;
     this.currentDock = dockId;
-    for (const t of this.turfs()) SSair.update(t);
+    for (const t of this.turfs()) airUpdateTurf(t, true);
     log(LogCategory.Game, `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
   }
 
@@ -270,8 +270,8 @@ export class Shuttle {
     for (const a of pending) (a as any).lateInitialize?.();
     // fresh templates get their proper initial air (they replaced space, which would make them vacuum)
     for (const t of sh.turfs()) {
-      SSair.setupTurf(t);
-      SSair.update(t);
+      initTurfAir(t);
+      airUpdateTurf(t, true);
     }
     info(`loaded shuttle ${id} (${file}) at ${dock.mapId}`);
     return sh;

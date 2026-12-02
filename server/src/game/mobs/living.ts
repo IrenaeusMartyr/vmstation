@@ -1,5 +1,6 @@
 // /mob/living - mobs that can get hurt, which is most of them.
 import type { HudPacket } from "@vmstation/shared";
+import { turnDir } from "@vmstation/shared";
 import { Mob, Stat } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
@@ -24,6 +25,8 @@ export const GRAB_NECK = 2;
 export const GRAB_KILL = 3;
 
 export class Living extends Mob {
+  /** has_limbs: arms and legs to brace against walls when the wind blows */
+  hasLimbs = false;
   override type = "/mob/living";
 
   maxHealth = 100;
@@ -273,8 +276,28 @@ export class Living extends Mob {
     const now = Date.now();
     if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now) return false;
     if (this.stasisFrom) return false;
+    // IsFrozen(): stuck in a freon ice cube
+    if (this.hasTrait("frozen" as Trait)) return false;
     if (this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_AGGRESSIVE) return false;
     return true;
+  }
+
+  /** mob/living/experience_pressure_difference(): bracing against walls or anchored things beside you helps */
+  override experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {
+    if (this.buckledTo) return;
+    if (this.client && this.nextStep >= Date.now() + 100) pressureResistanceProbDelta -= 30;
+    if (this.hasLimbs) {
+      for (const side of [-90, 90]) {
+        const T = this.getTurf()?.getStep(turnDir(direction, side));
+        if (!T) continue;
+        if (T.density) {
+          pressureResistanceProbDelta -= 20;
+          continue;
+        }
+        if (T.contents.some((AM) => AM.density && (AM as { anchored?: boolean }).anchored)) pressureResistanceProbDelta -= 20;
+      }
+    }
+    super.experiencePressureDifference(pressureDifference, direction, pressureResistanceProbDelta);
   }
 
   /** can_inject(): needles and medical packs get through. Humans check for thick clothing, silicons never */

@@ -266,7 +266,7 @@ export class Canister extends Machinery implements UIHost {
     if (delta > 0 && this.air.pressure() > 0) {
       const moles = Math.min(this.air.totalMoles(), (delta * target.volume) / (R_IDEAL_GAS_EQUATION * Math.max(this.air.temperature, 1)));
       target.merge(this.air.remove(moles));
-      if (t && !this.holding) SSair.active.add(t as any);
+      if (t && !this.holding) SSair.addToActive(t);
       this.updateIcon();
     }
     return undefined;
@@ -409,7 +409,7 @@ export class VentPump extends Machinery {
       if (delta > 0 && pipe.temperature > 0) {
         const moles = (delta * env.volume) / (pipe.temperature * R_IDEAL_GAS_EQUATION);
         env.merge(pipe.remove(moles));
-        SSair.active.add(t as never);
+        SSair.addToActive(t);
       }
     } else {
       let delta = 10000;
@@ -418,7 +418,7 @@ export class VentPump extends Machinery {
       if (delta > 0 && env.temperature > 0) {
         const moles = (delta * pipe.volume) / (env.temperature * R_IDEAL_GAS_EQUATION);
         pipe.merge(env.remove(moles));
-        SSair.active.add(t as never);
+        SSair.addToActive(t);
       }
     }
     return undefined;
@@ -529,7 +529,7 @@ export class Scrubber extends Machinery {
       pipe.merge(out);
       env.merge(removed);
     } else pipe.merge(env.remove(env.totalMoles() * (this.volumeRate / env.volume)));
-    SSair.active.add(tile as never);
+    SSair.addToActive(tile);
   }
   command(data: Record<string, unknown>) {
     if (this.stat & (NOPOWER | BROKEN)) return;
@@ -572,26 +572,6 @@ export class AtmosMachinery extends Machinery {
 }
 
 // ---- alarms (the air alarm is in atmos/airalarm.ts) ----
-/** The fire. a little effect that sits on hot tiles */
-export class Hotspot extends Effect {
-  override type = "/obj/effect/hotspot";
-  override initialize() {
-    super.initialize();
-    this.icon = "icons/effects/fire";
-    this.iconState = "1";
-    this.lightRange = 3;
-    this.lightColor = "#ff9030";
-    this.layer = 5;
-    this.mouseOpacity = 0;
-  }
-  override crossed(thing: import("../../engine/movable").Movable) {
-    if (thing instanceof Living) {
-      thing.adjustFireStacks(1);
-      thing.igniteMob();
-    }
-  }
-}
-
 // Using a welder/lighter on a tile with plasma starts a fire
 world.events.on("heatSource", (t: Turf, temp: number) => SSair.hotspotExpose(t, temp));
 
@@ -601,6 +581,5 @@ registerType("/obj/machinery/portable_atmospherics/canister", Canister);
 registerType("/obj/machinery/atmospherics", AtmosMachinery);
 registerType("/obj/machinery/atmospherics/components/unary/vent_pump", VentPump);
 registerType("/obj/machinery/atmospherics/components/unary/vent_scrubber", Scrubber);
-registerType("/obj/effect/hotspot", Hotspot);
 void SSobj;
 void prob;

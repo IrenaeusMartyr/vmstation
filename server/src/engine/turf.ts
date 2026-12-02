@@ -36,9 +36,20 @@ export class Turf extends Atom {
   heavyfootstep: string | null = null;
   /** Slippery? 0 = no. Set by water/lube */
   wet = 0;
-  /** Turfs are on the floor plane */
+  // LINDA_turf_tile.dm: the turf's own (solid) temperature and its heat exchange
   thermalConductivity = 0.05;
   heatCapacity = 1;
+  temperature = 293.15;
+  temperatureArchived = 0;
+  /** Open turfs air can flow to */
+  atmosAdjacentTurfs: Set<Turf> | null = null;
+  /** Directions in which superconduction is blocked (firelocks) */
+  atmosSuperconductivity = 0;
+  archivedCycle = 0;
+  currentCycle = 0;
+  /** Set when fire got hot enough to melt this turf */
+  toBeDestroyed = false;
+  maxFireTemperatureSustained = 0;
 
   override isTurf(): this is Turf {
     return true;
@@ -74,14 +85,14 @@ export class Turf extends Atom {
   }
 
   /** Replace this turf with a different type. contents stay put. Returns the new turf */
-  changeTurf(newType: string, vars?: Record<string, unknown>): Turf {
-    return world.changeTurf(this, newType, vars);
+  changeTurf(newType: string, vars?: Record<string, unknown>, flags = 0): Turf {
+    return world.changeTurf(this, newType, vars, flags);
   }
 
   /** Turn this turf into its base turf (wall -> plating, plating -> space) */
-  scrapeAway(): Turf {
+  scrapeAway(flags = 0): Turf {
     const base = Array.isArray(this.baseturfs) ? this.baseturfs[this.baseturfs.length - 1] : this.baseturfs;
-    return this.changeTurf(base || "/turf/open/space");
+    return this.changeTurf(base || "/turf/open/space", undefined, flags);
   }
 
   override appearance() {

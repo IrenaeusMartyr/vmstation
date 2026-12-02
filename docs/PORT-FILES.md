@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1156 ported, 1256 typetree only, 516 not ported, 2928 files.
+Totals: 1160 ported, 1254 typetree only, 514 not ported, 2928 files.
 
 ## code
 
@@ -30,7 +30,7 @@ Totals: 1156 ported, 1256 typetree only, 516 not ported, 2928 files.
 | access.dm | not ported | 0 | - |
 | admin.dm | ported | 0 | [src/admin/rights.ts](../server/src/admin/rights.ts) |
 | antagonists.dm | not ported | 0 | - |
-| atmospherics.dm | not ported | 0 | - |
+| atmospherics.dm | ported | 0 | [src/game/atmos/gas.ts](../server/src/game/atmos/gas.ts) |
 | atom_hud.dm | not ported | 0 | - |
 | byond_version_compat.dm | not ported | 0 | - |
 | callbacks.dm | not ported | 0 | - |
@@ -87,7 +87,7 @@ Totals: 1156 ported, 1256 typetree only, 516 not ported, 2928 files.
 | qdel.dm | not ported | 0 | - |
 | radiation.dm | not ported | 0 | - |
 | radio.dm | not ported | 0 | - |
-| reactions.dm | ported | 0 | [src/game/atmos/air.ts](../server/src/game/atmos/air.ts) |
+| reactions.dm | not ported | 0 | - |
 | reagents.dm | not ported | 0 | - |
 | reagents_specific_heat.dm | not ported | 0 | - |
 | research.dm | not ported | 0 | - |
@@ -290,7 +290,7 @@ Totals: 1156 ported, 1256 typetree only, 516 not ported, 2928 files.
 |---|---|---|---|
 | acid.dm | not ported | 0 | - |
 | adjacent_air.dm | not ported | 0 | - |
-| air.dm | not ported | 0 | - |
+| air.dm | ported | 0 | [src/game/atmos/air.ts](../server/src/game/atmos/air.ts) |
 | assets.dm | not ported | 0 | - |
 | atoms.dm | not ported | 0 | - |
 | augury.dm | typetree only | 1 | - |
@@ -422,8 +422,8 @@ Totals: 1156 ported, 1256 typetree only, 516 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _atmosphere.dm | typetree only | 1 | - |
-| planetary.dm | typetree only | 1 | - |
+| _atmosphere.dm | ported | 1 | [src/game/atmos/gas.ts](../server/src/game/atmos/gas.ts) |
+| planetary.dm | ported | 1 | [src/game/atmos/gas.ts](../server/src/game/atmos/gas.ts) |
 
 ## code/datums/brain_damage
 
@@ -2400,9 +2400,9 @@ Totals: 1156 ported, 1256 typetree only, 516 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| LINDA_fire.dm | ported | 2 | [src/game/atmos/machines.ts](../server/src/game/atmos/machines.ts) |
-| LINDA_system.dm | not ported | 0 | - |
-| LINDA_turf_tile.dm | ported | 3 | [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
+| LINDA_fire.dm | ported | 2 | [src/game/atmos/air.ts](../server/src/game/atmos/air.ts) |
+| LINDA_system.dm | ported | 0 | [src/game/atmos/air.ts](../server/src/game/atmos/air.ts) |
+| LINDA_turf_tile.dm | ported | 3 | [src/engine/turf.ts](../server/src/engine/turf.ts), [src/game/atmos/air.ts](../server/src/game/atmos/air.ts), [src/game/turfs/turfs.ts](../server/src/game/turfs/turfs.ts) |
 
 ## code/modules/atmospherics/gasmixtures
 

@@ -16,6 +16,8 @@ export class Effect extends Obj {
     return 0;
   }
   override exAct(_severity?: number) {}
+  /** Effects aren't blown about by spacewind */
+  override experiencePressureDifference() {}
 }
 
 /** Floor decals. They paint themselves onto the turf and then vanish, like the original element did */

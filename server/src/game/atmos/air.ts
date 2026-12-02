@@ -1,57 +1,140 @@
-// SSair. Every open turf has a gas mixture, active turfs share with their neighbours a couple
-// times a second until things even out, then go to sleep. this is LINDA-lite: same idea as the original
-// (active turfs, sharing, space as an infinite sink, spacewind, fires) without excited groups. Superconduction is
-// here too: once a tile's air gets hot enough, heat creeps through windows and floors and radiates off to space
+// SSair and turf atmospherics, ported from controllers/subsystem/air.dm and modules/atmospherics/environmental
+// (LINDA_system.dm, LINDA_turf_tile.dm and LINDA_fire.dm).
+//
+// Every open turf holds a gas mixture (space holds an immutable vacuum). Turfs whose air differs from a neighbour's
+// are active: each air tick they archive, share with their atmos-adjacent neighbours, react, and update their gas
+// overlays. Turfs that exchange air are joined into excited groups; a group that stays busy for a few cycles is
+// averaged out in one step (self_breakdown), and one that goes quiet is dismantled and its turfs put to sleep.
+// Air moving between tiles builds up pressure differences that push loose objects around (spacewind). Hot tiles
+// conduct heat through walls and windows (superconductivity), and hotspots are the fires that burn on tiles with
+// plasma or tritium and oxygen.
 import { dirTo, turnAround, CARDINALS } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
-import { initial } from "../../engine/typetree";
-import type { Turf } from "../../engine/turf";
+import { initial, resolvedVars } from "../../engine/typetree";
+import { registerType } from "../../engine/registry";
+import { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
-import type { Movable } from "../../engine/movable";
+import { Movable } from "../../engine/movable";
 import { OpenTurf, Space } from "../turfs/turfs";
-import { GasMixture, MINIMUM_MOLES_DELTA_TO_MOVE, FIRE_MINIMUM_TEMPERATURE_TO_EXIST, T20C, T0C, TCMB, HEAT_CAPACITY_VACUUM, MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER, MOLES_CELLSTANDARD } from "./gas";
-import { resolvedVars } from "../../engine/typetree";
-
-const MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION = T20C + 10;
-const MINIMUM_TEMPERATURE_START_SUPERCONDUCTION = T20C + 200;
-const WINDOW_HEAT_TRANSFER_COEFFICIENT = 0.1;
-/** compared against an open tile's heat capacity for superconductivity */
-const M_CELL_WITH_RATIO = MOLES_CELLSTANDARD * 0.005;
-/** thermal_conductivity and heat_capacity, from the turf's type */
-const thermalCache = new Map<string, { conductivity: number; heatCapacity: number }>();
-export function thermalProps(t: Turf) {
-  let p = thermalCache.get(t.type);
-  if (!p) {
-    const v = resolvedVars(t.type);
-    p = { conductivity: Number(v.thermalConductivity ?? 0.05), heatCapacity: Number(v.heatCapacity ?? 1) };
-    thermalCache.set(t.type, p);
-  }
-  return p;
-}
-/** The turf's own (solid) temperature, which floors and walls keep apart from any air on them */
-const solidTemps = new WeakMap<Turf, number>();
-export function solidTemperature(t: Turf) {
-  return solidTemps.get(t) ?? (t instanceof Space ? TCMB : Number(resolvedVars(t.type).temperature ?? T20C));
-}
-export function setSolidTemperature(t: Turf, v: number) {
-  solidTemps.set(t, v);
-}
+import { Effect } from "../effects/effects";
 import { Living } from "../mobs/living";
-import { prob } from "../util";
-import { Trait } from "../../engine/traits";
+import {
+  GasMixture,
+  TurfGasMixture,
+  SpaceGasMixture,
+  ImmutableGasMixture,
+  gasHooks,
+  T0C,
+  T20C,
+  TCMB,
+  CELL_VOLUME,
+  HEAT_CAPACITY_VACUUM,
+  M_CELL_WITH_RATIO,
+  MINIMUM_AIR_TO_SUSPEND,
+  MINIMUM_MOLES_DELTA_TO_MOVE,
+  MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER,
+  MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION,
+  MINIMUM_TEMPERATURE_START_SUPERCONDUCTION,
+  WINDOW_HEAT_TRANSFER_COEFFICIENT,
+  EXCITED_GROUP_BREAKDOWN_CYCLES,
+  EXCITED_GROUP_DISMANTLE_CYCLES,
+  FIRE_MINIMUM_TEMPERATURE_TO_EXIST,
+  FIRE_MINIMUM_TEMPERATURE_TO_SPREAD,
+  FIRE_SPREAD_RADIOSITY_SCALE,
+  FIRE_GROWTH_RATE,
+  PLASMA_MINIMUM_BURN_TEMPERATURE,
+} from "./gas";
+import { pick, prob } from "../util";
 import { warn } from "../../log";
 
-/** turfs that have air: open turfs that aren't space */
+export const ATMOS_PASS_YES = 1;
+export const ATMOS_PASS_NO = 0;
+/** Ask the atom's canAtmosPass()/atmosBlocks() */
+export const ATMOS_PASS_PROC = -1;
+/** Blocks air while dense */
+export const ATMOS_PASS_DENSITY = -2;
+const MOVE_FORCE_DEFAULT = 1000;
+const MOVE_FORCE_PUSH_RATIO = 1;
+const MOVE_FORCE_FORCEPUSH_RATIO = 2;
+const OPENTURF_DEFAULT_ATMOS = "o2=22;n2=82;TEMP=293.15";
+const GASFIRE_LAYER = 5.05;
+const LIGHT_RANGE_FIRE = 3;
+const LIGHT_COLOR_FIRE = "#FAA019";
+
+// ---- gas mixtures on turfs ----
+
+/** The mutable air on an open turf, or null for space and closed turfs */
 export function airOf(t: Turf | null | undefined): GasMixture | null {
   if (!t || !(t instanceof OpenTurf) || t instanceof Space) return null;
-  return (t as AirTurf).air ?? null;
+  return t.air ?? null;
 }
 
-type AirTurf = OpenTurf;
+/** /datum/gas_mixture/copy_from_turf(): the turf's initial_gas_mix, at the turf's own temperature if it was mapped differently */
+export function copyFromTurf(mix: GasMixture, model: Turf) {
+  mix.parseGasString(String((model as Turf & { initialGasMix?: string }).initialGasMix ?? resolvedVars(model.type).initialGasMix ?? OPENTURF_DEFAULT_ATMOS));
+  const parent = model.type.slice(0, model.type.lastIndexOf("/"));
+  const own = Number(resolvedVars(model.type).temperature ?? T20C);
+  const parents = Number((parent && resolvedVars(parent)?.temperature) ?? T20C);
+  if (model.temperature !== own || model.temperature !== parents) mix.temperature = model.temperature;
+  return true;
+}
 
-/** The original CanAtmosPass var, straight from the typetree (it keeps its capital C there, so applyVars never
- * put it on a field and fans/foamed metal/etc used to let air straight through). Cached per type */
+/** return_air(): an open turf's own air (space's immutable vacuum included); closed turfs give a fresh copy of their initial air */
+export function returnAir(t: Turf): GasMixture {
+  if (t instanceof OpenTurf && t.air) return t.air;
+  const mix = new GasMixture();
+  copyFromTurf(mix, t);
+  return mix;
+}
+
+/** assume_air(): machines putting gas into a tile */
+export function assumeAir(t: Turf, giver: GasMixture | null): boolean {
+  if (!giver || !(t instanceof OpenTurf) || !t.air) return false;
+  t.air.merge(giver);
+  updateVisuals(t);
+  return true;
+}
+
+/** remove_air(): machines taking gas out of a tile */
+export function removeAir(t: Turf, amount: number): GasMixture {
+  const removed = returnAir(t).remove(amount);
+  if (t instanceof OpenTurf) updateVisuals(t);
+  return removed;
+}
+
+/** atmos_spawn_air(): add a gas string to a tile ("plasma=50;TEMP=500") */
+export function atmosSpawnAir(a: Atom, text: string) {
+  const t = a.getTurf();
+  if (!(t instanceof OpenTurf) || !text || !t.air) return;
+  const G = new GasMixture();
+  G.parseGasString(text);
+  t.air.merge(G);
+  archiveTurf(t);
+  SSair.addToActive(t, false);
+}
+
+/** turf/archive() */
+function archiveTurf(t: Turf) {
+  if (t instanceof OpenTurf && t.air) {
+    t.air.archive();
+    t.archivedCycle = SSair.timesFired;
+  }
+  t.temperatureArchived = t.temperature;
+}
+
+/** update_visuals(): the gas overlays */
+export function updateVisuals(t: OpenTurf) {
+  const next = t.air ? t.air.visibleGases() : [];
+  const key = (l?: { state: string; alpha: number }[]) => (l ?? []).map((g) => `${g.state}:${g.alpha}`).join(",");
+  if (key(next) === key(t.gasOverlay)) return;
+  t.gasOverlay = next.length ? next : undefined;
+  t.updateIcon();
+}
+
+// ---- adjacency (LINDA_system.dm) ----
+
+/** The CanAtmosPass var straight from the typetree (it keeps its capital C there), cached per type */
 const atmosPassCache = new Map<string, number | undefined>();
 function typeAtmosPass(type: string): number | undefined {
   if (!atmosPassCache.has(type)) {
@@ -61,356 +144,933 @@ function typeAtmosPass(type: string): number | undefined {
   return atmosPassCache.get(type);
 }
 
-/** Does this atom stop air going from its turf in direction `dir`? */
-function blocksAir(thing: Atom, dir: number): boolean {
-  const t = thing as any;
-  // Windows and windoors only block the edge they're on
-  if (t.flagsBorder && t.density) return !t.fulltile ? t.dir === dir : true;
-  const pass = t.canAtmosPass ?? typeAtmosPass(thing.type);
-  if (pass === 0) return true;
-  if (pass === -2) return !!thing.density; // ATMOS_PASS_DENSITY
-  if (pass === -1) return typeof t.atmosBlocks === "function" ? t.atmosBlocks(dir) : false;
-  return false;
+type AtmosBlocker = Atom & { canAtmosPass?: number; atmosBlocks?(dir: number, other: Turf): boolean; blockSuperconductivity?(): boolean; flagsBorder?: boolean; fulltile?: boolean };
+
+/** CANATMOSPASS(O, other) for an object: false if it stops air crossing toward `dir` */
+function objCanAtmosPass(thing: AtmosBlocker, dir: number, other: Turf): boolean {
+  // Directional windows and windoors are ATMOS_PASS_PROC in the original and only block the edge they sit on
+  if (thing.flagsBorder && thing.density) return thing.fulltile ? false : thing.dir !== dir;
+  const pass = thing.canAtmosPass ?? typeAtmosPass(thing.type) ?? ATMOS_PASS_YES;
+  if (pass === ATMOS_PASS_PROC) return typeof thing.atmosBlocks === "function" ? !thing.atmosBlocks(dir, other) : true;
+  if (pass === ATMOS_PASS_DENSITY) return !thing.density;
+  return !!pass;
 }
 
-/** Can air flow from a to its neighbour b */
+/** /turf/open/CanAtmosPass(T): can air flow between two turfs. Also records firelocks blocking superconduction */
 export function atmosCanPass(a: Turf, b: Turf): boolean {
-  if (a.density || b.density || a.blocksAir || b.blocksAir) return false;
-  const d = dirTo(a.x, a.y, b.x, b.y);
-  for (const c of a.contents) if (blocksAir(c, d)) return false;
-  const back = turnAround(d);
-  for (const c of b.contents) if (blocksAir(c, back)) return false;
+  if (!(a instanceof OpenTurf)) return false;
+  let R = a.blocksAir || b.blocksAir;
+  if (a === b) return !R;
+  const dir = dirTo(a.x, a.y, b.x, b.y);
+  const opp = turnAround(dir);
+  for (const O of [...a.contents, ...b.contents] as AtmosBlocker[]) {
+    if (!O.isType("/obj")) continue;
+    const onA = O.loc === a;
+    if (!objCanAtmosPass(O, onA ? dir : opp, onA ? b : a)) {
+      R = true;
+      if (O.blockSuperconductivity?.()) {
+        a.atmosSuperconductivity |= dir;
+        b.atmosSuperconductivity |= opp;
+        return false;
+      }
+    }
+  }
+  a.atmosSuperconductivity &= ~dir;
+  b.atmosSuperconductivity &= ~opp;
+  return !R;
+}
+
+/** ImmediateCalculateAdjacentTurfs() */
+export function immediateCalculateAdjacentTurfs(src: Turf) {
+  const canpass = atmosCanPass(src, src);
+  for (const direction of CARDINALS) {
+    const T = src.getStep(direction);
+    if (!(T instanceof OpenTurf)) continue;
+    if (!(src.blocksAir || T.blocksAir) && canpass && atmosCanPass(T, src)) {
+      (src.atmosAdjacentTurfs ??= new Set()).add(T);
+      (T.atmosAdjacentTurfs ??= new Set()).add(src);
+    } else {
+      src.atmosAdjacentTurfs?.delete(T);
+      if (T.atmosAdjacentTurfs) {
+        T.atmosAdjacentTurfs.delete(src);
+        if (!T.atmosAdjacentTurfs.size) T.atmosAdjacentTurfs = null;
+      }
+    }
+  }
+  if (src.atmosAdjacentTurfs && !src.atmosAdjacentTurfs.size) src.atmosAdjacentTurfs = null;
+}
+
+/** GetAtmosAdjacentTurfs(): with alldir, diagonals reachable through both of their shared cardinals count too */
+export function getAtmosAdjacentTurfs(t: Turf, alldir = false): Turf[] {
+  const adjacent = new Set(t.atmosAdjacentTurfs ?? []);
+  if (alldir) {
+    for (const direction of [5, 6, 9, 10]) {
+      const S = t.getStep(direction);
+      if (!S) continue;
+      let matching = 0;
+      for (const check of CARDINALS) {
+        const checkTurf = S.getStep(check);
+        if (!checkTurf || !S.atmosAdjacentTurfs?.has(checkTurf)) continue;
+        if (adjacent.has(checkTurf)) matching++;
+        if (matching >= 2) {
+          adjacent.add(S);
+          break;
+        }
+      }
+    }
+  }
+  return [...adjacent];
+}
+
+/** turf/air_update_turf(): recalculate adjacency now if `command`, and wake the tile */
+export function airUpdateTurf(t: Turf, command = false) {
+  if (command) immediateCalculateAdjacentTurfs(t);
+  SSair.addToActive(t, command);
+}
+
+/** atom/air_update_turf(): something changed on this tile (a door opened, a wall went up) */
+export function airUpdate(a: Atom, command = true) {
+  if (!a.isTurf() && command && !(a.loc?.isTurf())) return;
+  const t = a.getTurf();
+  if (t) airUpdateTurf(t, command);
+}
+
+/** move_update_air(): a thing that blocks air moved off `T` */
+export function moveUpdateAir(a: Atom, T: Atom | null) {
+  if (T?.isTurf()) airUpdateTurf(T, true);
+  airUpdate(a, true);
+}
+
+// ---- excited groups ----
+
+export class ExcitedGroup {
+  turfList: OpenTurf[] = [];
+  breakdownCooldown = 0;
+  dismantleCooldown = 0;
+  constructor() {
+    SSair.excitedGroups.add(this);
+  }
+  addTurf(T: OpenTurf) {
+    this.turfList.push(T);
+    T.excitedGroup = this;
+    this.resetCooldowns();
+  }
+  mergeGroups(E: ExcitedGroup) {
+    if (this.turfList.length > E.turfList.length) {
+      SSair.excitedGroups.delete(E);
+      for (const T of E.turfList) {
+        T.excitedGroup = this;
+        this.turfList.push(T);
+      }
+      this.resetCooldowns();
+    } else {
+      SSair.excitedGroups.delete(this);
+      for (const T of this.turfList) {
+        T.excitedGroup = E;
+        E.turfList.push(T);
+      }
+      E.resetCooldowns();
+    }
+  }
+  resetCooldowns() {
+    this.breakdownCooldown = 0;
+    this.dismantleCooldown = 0;
+  }
+  /** Average the whole group's air in one step. At roundstart space swallows any group it is part of */
+  selfBreakdown(spaceIsAllConsuming = false) {
+    let A: GasMixture = new GasMixture();
+    const turflen = this.turfList.length;
+    for (const T of this.turfList) {
+      if (spaceIsAllConsuming && T.air instanceof SpaceGasMixture) {
+        A = new SpaceGasMixture();
+        break;
+      }
+      A.merge(T.air ?? null);
+    }
+    for (const id in A.gases) A.gases[id] /= turflen;
+    for (const T of this.turfList) {
+      T.air?.copyFrom(A);
+      T.atmosCooldown = 0;
+      updateVisuals(T);
+    }
+    this.breakdownCooldown = 0;
+  }
+  dismantle() {
+    for (const T of this.turfList) {
+      T.excited = false;
+      T.excitedGroup = null;
+      SSair.activeTurfs.delete(T);
+    }
+    this.garbageCollect();
+  }
+  garbageCollect() {
+    for (const T of this.turfList) T.excitedGroup = null;
+    this.turfList = [];
+    SSair.excitedGroups.delete(this);
+  }
+}
+
+// ---- process_cell ----
+
+/** turf/open/process_cell() */
+function processCell(src: Turf, fireCount: number) {
+  if (!(src instanceof OpenTurf) || !src.air) {
+    SSair.removeFromActive(src);
+    return;
+  }
+  if (src.archivedCycle < fireCount) archiveTurf(src);
+  src.currentCycle = fireCount;
+  const adjacentTurfs = src.atmosAdjacentTurfs ? ([...src.atmosAdjacentTurfs] as OpenTurf[]) : [];
+  let ourExcitedGroup = src.excitedGroup;
+  let adjacentTurfsLength = adjacentTurfs.length;
+  let cachedAtmosCooldown = src.atmosCooldown + 1;
+  const planetAtmos = src.planetaryAtmos;
+  if (planetAtmos) adjacentTurfsLength++;
+  const ourAir = src.air;
+  const lastShareCheck = () => {
+    const lastShare = ourAir.lastShare;
+    if (lastShare > MINIMUM_AIR_TO_SUSPEND) {
+      ourExcitedGroup!.resetCooldowns();
+      cachedAtmosCooldown = 0;
+    } else if (lastShare > MINIMUM_MOLES_DELTA_TO_MOVE) {
+      ourExcitedGroup!.dismantleCooldown = 0;
+      cachedAtmosCooldown = 0;
+    }
+  };
+
+  for (const enemyTile of adjacentTurfs) {
+    if (fireCount <= enemyTile.currentCycle) continue;
+    archiveTurf(enemyTile);
+    let shouldShareAir = false;
+    const enemyAir = enemyTile.air;
+    if (!enemyAir) continue;
+    const enemyExcitedGroup = enemyTile.excitedGroup;
+    if (ourExcitedGroup && enemyExcitedGroup) {
+      if (ourExcitedGroup !== enemyExcitedGroup) {
+        ourExcitedGroup.mergeGroups(enemyExcitedGroup);
+        ourExcitedGroup = src.excitedGroup;
+      }
+      shouldShareAir = true;
+    } else if (ourAir.compare(enemyAir)) {
+      if (!enemyTile.excited) SSair.addToActive(enemyTile);
+      const EG = ourExcitedGroup ?? enemyExcitedGroup ?? new ExcitedGroup();
+      if (!ourExcitedGroup) EG.addTurf(src);
+      if (!enemyExcitedGroup) EG.addTurf(enemyTile);
+      ourExcitedGroup = src.excitedGroup;
+      shouldShareAir = true;
+    }
+    if (shouldShareAir) {
+      const difference = ourAir.share(enemyAir, adjacentTurfsLength);
+      if (difference) {
+        if (difference > 0) considerPressureDifference(src, enemyTile, difference);
+        else considerPressureDifference(enemyTile, src, -difference);
+      }
+      lastShareCheck();
+    }
+  }
+
+  // Share with the atmosphere "above" a planetary turf
+  if (planetAtmos) {
+    const G = new GasMixture();
+    copyFromTurf(G, src);
+    G.archive();
+    if (ourAir.compare(G)) {
+      if (!ourExcitedGroup) {
+        new ExcitedGroup().addTurf(src);
+        ourExcitedGroup = src.excitedGroup;
+      }
+      ourAir.share(G, adjacentTurfsLength);
+      lastShareCheck();
+    }
+  }
+
+  ourAir.react(src);
+  updateVisuals(src);
+
+  if ((!ourExcitedGroup && !(ourAir.temperature > MINIMUM_TEMPERATURE_START_SUPERCONDUCTION && considerSuperconductivity(src, true))) || cachedAtmosCooldown > EXCITED_GROUP_DISMANTLE_CYCLES * 2) {
+    SSair.removeFromActive(src);
+  }
+  src.atmosCooldown = cachedAtmosCooldown;
+}
+
+// ---- spacewind ----
+
+/** consider_pressure_difference() */
+function considerPressureDifference(src: OpenTurf, T: Turf, difference: number) {
+  SSair.highPressureDelta.add(src);
+  if (difference > src.pressureDifference) {
+    src.pressureDirection = dirTo(src.x, src.y, T.x, T.y);
+    src.pressureDifference = difference;
+  }
+}
+
+/** high_pressure_movements() */
+function highPressureMovements(src: OpenTurf) {
+  for (const M of [...src.contents]) {
+    if (!(M instanceof Movable) || M.destroyed) continue;
+    if (!M.anchored && !M.pulledBy && M.lastHighPressureMovementAirCycle < SSair.timesFired) M.experiencePressureDifference(src.pressureDifference, src.pressureDirection);
+  }
+}
+
+/** atom/movable/experience_pressure_difference(): the shared push used by every movable that can be blown about */
+export function basePressurePush(M: Movable, pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {
+  const PROBABILITY_OFFSET = 25;
+  const PROBABILITY_BASE_PRECENT = 75;
+  const maxForce = Math.sqrt(pressureDifference) * (MOVE_FORCE_DEFAULT / 5);
+  let moveProb = 100;
+  if (M.pressureResistance > 0) moveProb = (pressureDifference / M.pressureResistance) * PROBABILITY_BASE_PRECENT - PROBABILITY_OFFSET;
+  moveProb += pressureResistanceProbDelta;
+  // The original's operator precedence: an anchored thing pushed hard enough moves whatever the roll
+  if ((moveProb > PROBABILITY_OFFSET && prob(moveProb) && M.moveResist !== Infinity && !M.anchored && maxForce >= M.moveResist * MOVE_FORCE_PUSH_RATIO) || (M.anchored && maxForce >= M.moveResist * MOVE_FORCE_FORCEPUSH_RATIO)) {
+    M.step(direction);
+    M.lastHighPressureMovementAirCycle = SSair.timesFired;
+  }
+}
+Movable.prototype.experiencePressureDifference = function (this: Movable, pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {
+  // Camera mobs (AI eyes, blob overminds) and drones override this to do nothing
+  if (this.isType("/mob/camera") || this.isType("/mob/living/simple_animal/drone")) return;
+  basePressurePush(this, pressureDifference, direction, pressureResistanceProbDelta);
+};
+
+// ---- superconductivity ----
+
+/** conductivity_directions() */
+function conductivityDirections(t: Turf): number {
+  if (t.blocksAir || !(t instanceof OpenTurf)) {
+    if (t.archivedCycle < SSair.timesFired) archiveTurf(t);
+    return 1 | 2 | 4 | 8;
+  }
+  let out = 0;
+  for (const direction of CARDINALS) {
+    const T = t.getStep(direction);
+    if (!(T && t.atmosAdjacentTurfs?.has(T)) && !(t.atmosSuperconductivity & direction)) out |= direction;
+  }
+  return out;
+}
+
+const isOpen = (t: Turf): t is OpenTurf => t instanceof OpenTurf && !t.blocksAir && !!t.air;
+
+/** neighbor_conduct_with_src(): `self` is the neighbour receiving heat from `other` */
+function neighborConductWithSrc(self: Turf, other: Turf) {
+  if (isOpen(self)) {
+    if (isOpen(other)) other.air!.temperatureShare(self.air!, WINDOW_HEAT_TRANSFER_COEFFICIENT);
+    else temperatureShareOpenToSolid(self, other);
+    SSair.addToActive(self, false);
+    return;
+  }
+  if (isOpen(other)) temperatureShareOpenToSolid(other, self);
+  else shareTemperatureMutualSolid(other, self, self.thermalConductivity);
+  self.temperatureExpose(null, self.temperature, 0);
+}
+
+/** super_conduct() */
+export function superConduct(t: Turf) {
+  const dirs = conductivityDirections(t);
+  if (dirs) {
+    for (const direction of CARDINALS) {
+      if (!(dirs & direction)) continue;
+      const neighbor = t.getStep(direction);
+      if (!neighbor || !neighbor.thermalConductivity) continue;
+      if (neighbor.archivedCycle < SSair.timesFired) archiveTurf(neighbor);
+      neighborConductWithSrc(neighbor, t);
+      considerSuperconductivity(neighbor);
+    }
+  }
+  radiateToSpace(t);
+  finishSuperconduction(t);
+}
+
+/** finish_superconduction(): open tiles even out with their own air; stop once cool */
+function finishSuperconduction(t: Turf) {
+  let temp = t.temperature;
+  if (isOpen(t)) {
+    t.temperature = t.air!.temperatureShare(null, t.thermalConductivity, t.temperature, t.heatCapacity);
+    temp = t.air!.temperature;
+  }
+  if (temp < MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION) {
+    SSair.activeSuperConductivity.delete(t);
+    return false;
+  }
   return true;
 }
 
-class AirSubsystem extends Subsystem {
-  override name = "air";
-  override wait = 5; // Twice a second
-  override priority = 20;
-  active = new Set<AirTurf>();
-  hotspots = new Set<AirTurf>();
-  cycle = 0;
-  /** turfs that need their adjacency rebuilt */
-  dirty = new Set<Turf>();
-  /** active_super_conductivity: turfs passing heat to their neighbours through things air can't cross */
-  superconductivity = new Set<Turf>();
-  /** SSair.atmos_machinery: process_atmos() every air tick (the supermatter) */
-  atmosMachinery = new Set<{ processAtmos(): unknown; destroyed: boolean }>();
+/** consider_superconductivity() */
+export function considerSuperconductivity(t: Turf, starting = false): boolean {
+  const threshold = starting ? MINIMUM_TEMPERATURE_START_SUPERCONDUCTION : MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION;
+  if (t instanceof OpenTurf) {
+    if (!t.air || t.air.temperature < threshold) return false;
+    if (t.air.heatCapacity() < M_CELL_WITH_RATIO) return false;
+  } else if (t.isType("/turf/closed")) {
+    if (t.temperature < threshold) return false;
+  }
+  if (!t.thermalConductivity) return false;
+  SSair.activeSuperConductivity.add(t);
+  return true;
+}
 
-  override init() {
-    // Give every open turf its air from the original initial_gas_mix
-    for (const lvl of world.levels) {
-      for (const t of lvl.turfs) {
-        if (!t) continue;
-        this.setupTurf(t as AirTurf);
-      }
+/** radiate_to_spess(): excess tile heat radiates out to space */
+function radiateToSpace(t: Turf) {
+  if (t.temperature <= T0C) return;
+  const delta = t.temperatureArchived - TCMB;
+  if (t.heatCapacity > 0 && Math.abs(delta) > MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER) {
+    const heat = t.thermalConductivity * delta * ((t.heatCapacity * HEAT_CAPACITY_VACUUM) / (t.heatCapacity + HEAT_CAPACITY_VACUUM));
+    t.temperature -= heat / t.heatCapacity;
+  }
+}
+
+/** temperature_share_open_to_solid() */
+function temperatureShareOpenToSolid(open: OpenTurf, sharer: Turf) {
+  sharer.temperature = open.air!.temperatureShare(null, sharer.thermalConductivity, sharer.temperature, sharer.heatCapacity);
+}
+
+/** share_temperature_mutual_solid() */
+function shareTemperatureMutualSolid(self: Turf, sharer: Turf, conductionCoefficient: number) {
+  const delta = self.temperatureArchived - sharer.temperatureArchived;
+  if (Math.abs(delta) > MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER && self.heatCapacity && sharer.heatCapacity) {
+    const heat = conductionCoefficient * delta * ((self.heatCapacity * sharer.heatCapacity) / (self.heatCapacity + sharer.heatCapacity));
+    self.temperature -= heat / self.heatCapacity;
+    sharer.temperature += heat / sharer.heatCapacity;
+  }
+}
+
+// ---- fire (LINDA_fire.dm) ----
+
+/** turf/open/hotspot_expose(): heat on a tile with fuel and oxygen starts a fire, or feeds an existing one */
+export function hotspotExpose(t: Turf, exposedTemperature: number, exposedVolume: number, soh = false) {
+  if (!(t instanceof OpenTurf) || !t.air || t.air instanceof ImmutableGasMixture) return;
+  const air = t.air;
+  if (!air.gases || air.get("o2") < 0.5) return;
+  const tox = air.get("plasma");
+  const trit = air.get("tritium");
+  if (t.hotspot && !t.hotspot.destroyed) {
+    if (soh && (tox > 0.5 || trit > 0.5)) {
+      if (t.hotspot.temperature < exposedTemperature) t.hotspot.temperature = exposedTemperature;
+      if (t.hotspot.volume < exposedVolume) t.hotspot.volume = exposedVolume;
     }
-    // Anything next to space or a breach starts active so leaky maps vent like they should
-    for (const lvl of world.levels) {
-      for (const t of lvl.turfs) {
-        const at = t as AirTurf | null;
-        if (!at?.air) continue;
-        for (const n of this.adjacent(at)) {
-          const na = airOf(n);
-          if (n instanceof Space || (na && Math.abs(na.pressure() - at.air.pressure()) > 1)) {
-            this.active.add(at);
-            break;
-          }
-        }
-      }
-    }
+    return;
+  }
+  if (exposedTemperature > PLASMA_MINIMUM_BURN_TEMPERATURE && (tox > 0.5 || trit > 0.5)) {
+    const justSpawned = t.currentCycle < SSair.timesFired;
+    t.hotspot = world.spawn<Hotspot>("/obj/effect/hotspot", t, { volume: exposedVolume * 25, temperature: exposedTemperature, justSpawned });
+    SSair.addToActive(t, false);
+  }
+}
+
+const gaussLerp = (x: number, x1: number, x2: number) => {
+  const b = (x1 + x2) * 0.5;
+  const c = (x2 - x1) / 6;
+  return Math.E ** -((x - b) ** 2 / (2 * c) ** 2);
+};
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export function heat2colourR(temp: number) {
+  temp /= 100;
+  return temp <= 66 ? 255 : Math.max(0, Math.min(255, 329.698727446 * (temp - 60) ** -0.1332047592));
+}
+export function heat2colourG(temp: number) {
+  temp /= 100;
+  return temp <= 66 ? Math.max(0, Math.min(255, 99.4708025861 * Math.log(temp) - 161.1195681661)) : Math.max(0, Math.min(255, 288.1221685293 * (temp - 60) ** -0.075148492));
+}
+export function heat2colourB(temp: number) {
+  temp /= 100;
+  if (temp >= 66) return 255;
+  if (temp <= 16) return 0;
+  return Math.max(0, Math.min(255, 138.5177312231 * Math.log(temp - 10) - 305.0447927307));
+}
+const hex2 = (v: number) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0");
+
+/** /obj/effect/hotspot: the fire on a tile, which grows from a small flame into a full-tile blaze */
+export class Hotspot extends Effect {
+  override type = "/obj/effect/hotspot";
+  override anchored = true;
+  volume = 125;
+  temperature = FIRE_MINIMUM_TEMPERATURE_TO_EXIST;
+  justSpawned = true;
+  bypassing = false;
+  visualUpdateTick = 0;
+  private fireOverlays: import("@vmstation/shared").Overlay[] = [];
+
+  override initialize() {
+    super.initialize();
+    this.icon = "icons/effects/fire";
+    this.iconState = "1";
+    this.layer = GASFIRE_LAYER;
+    this.mouseOpacity = 0;
+    this.lightRange = LIGHT_RANGE_FIRE;
+    this.lightColor = LIGHT_COLOR_FIRE;
+    SSair.hotspots.add(this);
+    this.performExposure();
+    this.dir = pick(CARDINALS);
+    airUpdate(this, false);
   }
 
-  setupTurf(t: Turf) {
-    if (!(t instanceof OpenTurf) || t instanceof Space) {
-      if (t instanceof OpenTurf) t.air = undefined;
+  performExposure() {
+    const location = this.loc;
+    if (!(location instanceof OpenTurf) || !location.air) return;
+    location.hotspot = this;
+    this.bypassing = !this.justSpawned && this.volume > CELL_VOLUME * 0.95;
+    if (this.bypassing) {
+      this.volume = (location.air.reactionResults.fire ?? 0) * FIRE_GROWTH_RATE;
+      this.temperature = location.air.temperature;
+    } else {
+      const affected = location.air.removeRatio(this.volume / location.air.volume);
+      if (affected) {
+        affected.temperature = this.temperature;
+        affected.react(this);
+        this.temperature = affected.temperature;
+        this.volume = (affected.reactionResults.fire ?? 0) * FIRE_GROWTH_RATE;
+        assumeAir(location, affected);
+      }
+    }
+    for (const AT of [...location.contents]) if (!AT.destroyed && AT !== this) AT.fireAct(this.temperature, this.volume);
+  }
+
+  /** update_color(): white-hot, then purple, with sparkles, lightning and a fusion haze at the extremes */
+  updateColor() {
+    this.fireOverlays = [];
+    const temperature = this.temperature;
+    let heatR = heat2colourR(temperature);
+    let heatG = heat2colourG(temperature);
+    let heatB = heat2colourB(temperature);
+    let heatA = 255;
+    let greyscaleFire = 1;
+    if (temperature < 5000) {
+      const normalAmt = gaussLerp(temperature, 1000, 3000);
+      heatR = lerp(heatR, 255, normalAmt);
+      heatG = lerp(heatG, 255, normalAmt);
+      heatB = lerp(heatB, 255, normalAmt);
+      heatA -= gaussLerp(temperature, -5000, 5000) * 128;
+      greyscaleFire -= normalAmt;
+    }
+    if (temperature > 40000) {
+      const purpleAmt = temperature < lerp(40000, 200000, 0.5) ? gaussLerp(temperature, 40000, 200000) : 1;
+      heatR = lerp(heatR, 255, purpleAmt);
+    }
+    if (temperature > 200000 && temperature < 500000) {
+      const sparkleAmt = gaussLerp(temperature, 200000, 500000);
+      this.fireOverlays.push({ icon: "icons/effects/effects", state: "shieldsparkles", alpha: Math.round(sparkleAmt * 255), layer: 1 });
+    }
+    if (temperature > 400000 && temperature < 1500000) this.fireOverlays.push({ icon: "icons/effects/fire", state: "overcharged", layer: 2 });
+    if (temperature > 4500000) {
+      const fusionAmt = temperature < lerp(4500000, 12000000, 0.5) ? gaussLerp(temperature, 4500000, 12000000) : 1;
+      heatR = lerp(heatR, 150, fusionAmt);
+      heatG = lerp(heatG, 150, fusionAmt);
+      heatB = lerp(heatB, 150, fusionAmt);
+      this.fireOverlays.push({ icon: "icons/effects/atmospherics", state: "fusion_gas", alpha: Math.round(fusionAmt * 255), layer: 3 });
+      this.fireOverlays.push({ icon: "icons/mob/screen_gen", state: "druggy", alpha: Math.round(fusionAmt * 255), layer: 4 });
+    }
+    this.lightColor = `#${hex2(lerp(250, heatR, greyscaleFire))}${hex2(lerp(160, heatG, greyscaleFire))}${hex2(lerp(25, heatB, greyscaleFire))}`;
+    heatR /= 255;
+    heatG /= 255;
+    heatB /= 255;
+    // The original sets a full colour matrix. The client multiplies by a single colour, so this is that matrix
+    // applied to white: each output channel is the sum of its column.
+    const m = [
+      lerp(0.3, 1, 1 - greyscaleFire) * heatR, 0.3 * heatG * greyscaleFire, 0.3 * heatB * greyscaleFire,
+      0.59 * heatR * greyscaleFire, lerp(0.59, 1, 1 - greyscaleFire) * heatG, 0.59 * heatB * greyscaleFire,
+      0.11 * heatR * greyscaleFire, 0.11 * heatG * greyscaleFire, lerp(0.11, 1, 1 - greyscaleFire) * heatB,
+    ];
+    this.color = `#${hex2((m[0] + m[3] + m[6]) * 255)}${hex2((m[1] + m[4] + m[7]) * 255)}${hex2((m[2] + m[5] + m[8]) * 255)}`;
+    this.alpha = Math.round(heatA);
+    this.updateIcon();
+  }
+  override buildOverlays() {
+    return this.fireOverlays;
+  }
+
+  process() {
+    if (this.justSpawned) {
+      this.justSpawned = false;
       return;
     }
-    let mix = (t as any).initialGasMix as string | undefined;
-    // The original used defines for planet air. Lavaland is thin and warm, icebox would go here too
-    if (mix === "LAVALAND_ATMOS" || mix === "LAVALAND_DEFAULT_ATMOS") mix = "o2=14;n2=23;TEMP=300";
-    t.air = GasMixture.parse(mix || "o2=22;n2=82;TEMP=293.15");
-    (t as any).planetMix = (t as any).planetaryAtmos ? mix : null;
-    t.atmosAdj = undefined;
+    const location = this.loc;
+    if (!(location instanceof OpenTurf)) return void this.qdel();
+    location.excitedGroup?.resetCooldowns();
+    if (this.temperature < FIRE_MINIMUM_TEMPERATURE_TO_EXIST || this.volume <= 1) return void this.qdel();
+    const air = location.air;
+    const insufficient = (id: string) => !air || !(id in air.gases) || air.gases[id] < 0.5;
+    if (!air || (insufficient("plasma") && insufficient("tritium")) || insufficient("o2")) return void this.qdel();
+    this.performExposure();
+    if (this.destroyed) return;
+    if (this.bypassing) {
+      this.iconState = "3";
+      (location as OpenTurf & { burnTile?(): void }).burnTile?.();
+      // Radiated heat can spread the fire
+      if (air.temperature > FIRE_MINIMUM_TEMPERATURE_TO_SPREAD) {
+        const radiated = air.temperature * FIRE_SPREAD_RADIOSITY_SCALE;
+        for (const T of location.atmosAdjacentTurfs ?? []) if (T instanceof OpenTurf && !T.hotspot) hotspotExpose(T, radiated, CELL_VOLUME / 4);
+      }
+    } else this.iconState = this.volume > CELL_VOLUME * 0.4 ? "2" : "1";
+    if (this.visualUpdateTick++ % 7 === 0) this.updateColor();
+    if (this.temperature > location.maxFireTemperatureSustained) location.maxFireTemperatureSustained = this.temperature;
+    if (location.heatCapacity && this.temperature > location.heatCapacity) location.toBeDestroyed = true;
+    return true;
   }
 
-  /** Something changed (door opened, wall built). Rebuild adjacency and wake up the area */
-  update(t: Turf) {
-    this.dirty.add(t);
-    for (const n of world.neighbours(t)) this.dirty.add(n);
+  override destroy() {
+    this.lightRange = 0;
+    SSair.hotspots.delete(this);
+    const T = this.loc;
+    if (T instanceof OpenTurf && T.hotspot === this) T.hotspot = null;
+    this.destroyTurf();
+    super.destroy();
   }
 
-  adjacent(t: AirTurf): Turf[] {
-    if (t.atmosAdj) return t.atmosAdj;
-    const out: Turf[] = [];
-    for (const d of CARDINALS) {
-      const n = t.getStep(d);
-      if (n && atmosCanPass(t, n)) out.push(n);
+  /** DestroyTurf(): a fire hot enough for long enough melts the floor */
+  destroyTurf() {
+    const T = this.loc;
+    if (!(T instanceof Turf) || !T.toBeDestroyed || T.destroyed) return;
+    const chance = T.heatCapacity ? (T.maxFireTemperatureSustained / T.heatCapacity) * 8 : 100;
+    if (prob(chance)) meltTurf(T);
+    else {
+      T.toBeDestroyed = false;
+      T.maxFireTemperatureSustained = 0;
     }
-    t.atmosAdj = out;
-    return out;
+  }
+
+  override crossed(AM: Movable) {
+    if (AM instanceof Living) AM.fireAct(this.temperature, this.volume);
+  }
+  /** singularity_pull(): fires don't get pulled */
+  singularityPull() {}
+  override experiencePressureDifference() {}
+}
+
+/** turf/Melt(): what is left after a fire melts a turf. Lava and indestructible turfs don't melt */
+export function meltTurf(T: Turf): Turf {
+  if (T.isType("/turf/open/lava") || T.isType("/turf/closed/indestructible") || T.isType("/turf/open/indestructible")) {
+    T.toBeDestroyed = false;
+    return T;
+  }
+  return T.scrapeAway();
+}
+
+/** /turf/temperature_expose(): a turf whose own temperature passes its heat capacity is marked to melt */
+Turf.prototype.temperatureExpose = function (this: Turf) {
+  if (this.temperature > this.heatCapacity) this.toBeDestroyed = true;
+};
+
+// ---- the subsystem ----
+
+type AtmosMachine = { processAtmos(seconds: number): unknown; destroyed: boolean };
+type Pipenet = { process(): unknown; destroyed?: boolean };
+
+class AirSubsystem extends Subsystem {
+  override name = "air";
+  override wait = 5;
+  override priority = 20;
+  timesFired = 0;
+  excitedGroups = new Set<ExcitedGroup>();
+  activeTurfs = new Set<Turf>();
+  hotspots = new Set<Hotspot>();
+  networks = new Set<Pipenet>();
+  /** atmos_machinery: process_atmos() every air tick */
+  atmosMachinery = new Set<AtmosMachine>();
+  activeSuperConductivity = new Set<Turf>();
+  highPressureDelta = new Set<OpenTurf>();
+  mapLoading = true;
+  queuedForActivation = new Set<Turf>();
+  /** The active turfs still to process this fire, so turfs woken mid-fire are processed in the same fire */
+  private currentrun: Turf[] = [];
+  private currentrunSet = new Set<Turf>();
+  private processingTurfs = false;
+
+  override init() {
+    this.mapLoading = false;
+    for (const lvl of world.levels) for (const t of lvl.turfs) if (t) initTurfAir(t);
+    this.setupAllturfs();
+  }
+
+  /** setup_allturfs(): calculate adjacency, then settle any roundstart differences before the round begins */
+  setupAllturfs() {
+    const timesFired = ++this.timesFired;
+    this.activeTurfs.clear();
+    for (const lvl of world.levels) for (const T of lvl.turfs) {
+      if (!T || T.blocksAir) continue;
+      initializeAtmos(T, timesFired);
+    }
+    if (!this.activeTurfs.size) return;
+    let turfsToCheck = [...this.activeTurfs] as OpenTurf[];
+    do {
+      const fresh: OpenTurf[] = [];
+      for (const T of turfsToCheck) fresh.push(...resolveActiveGraph(T));
+      for (const T of fresh) this.activeTurfs.add(T);
+      turfsToCheck = fresh;
+    } while (turfsToCheck.length);
+    for (const EG of [...this.excitedGroups]) {
+      EG.selfBreakdown(true);
+      EG.dismantle();
+    }
   }
 
   override fire() {
-    this.cycle++;
-    for (const m of [...this.atmosMachinery]) {
-      if (m.destroyed) {
-        this.atmosMachinery.delete(m);
+    const timer = Date.now();
+    this.processPipenets();
+    this.processAtmosMachinery();
+    this.processActiveTurfs();
+    this.processExcitedGroups();
+    this.processHighPressureDelta();
+    this.processHotspots();
+    this.processSuperConductivity();
+    this.timesFired++;
+    void timer;
+  }
+
+  processPipenets() {
+    for (const net of [...this.networks]) {
+      if (!net || net.destroyed) this.networks.delete(net);
+      else net.process();
+    }
+  }
+
+  processAtmosMachinery() {
+    const seconds = this.wait * 0.1;
+    for (const M of [...this.atmosMachinery]) {
+      if (M.destroyed) {
+        this.atmosMachinery.delete(M);
         continue;
       }
       try {
-        if (m.processAtmos() === "PROCESS_KILL") this.atmosMachinery.delete(m);
+        if (M.processAtmos(seconds) === "PROCESS_KILL") this.atmosMachinery.delete(M);
       } catch (err) {
-        this.atmosMachinery.delete(m);
-        warn(`process_atmos() threw on ${String(m)}: ${(err as Error).message}`);
+        this.atmosMachinery.delete(M);
+        warn(`process_atmos() threw on ${String(M)}: ${(err as Error).message}`);
       }
     }
-    for (const t of this.dirty) {
-      const at = t as AirTurf;
-      at.atmosAdj = undefined;
-      if (at.air) this.active.add(at);
-    }
-    this.dirty.clear();
-    const done = new Set<AirTurf>();
-    for (const t of [...this.active]) {
-      if (t.destroyed || !t.air) {
-        this.active.delete(t);
-        continue;
-      }
-      let moved = 0;
-      let maxDp = 0;
-      const adj = this.adjacent(t);
-      for (const n of adj) {
-        const nt = n as AirTurf;
-        if (done.has(nt)) continue;
-        if (n instanceof Space) {
-          moved += t.air.shareWithSpace(0.25);
-          maxDp = Math.max(maxDp, t.air.pressure());
-          this.spacewind(t, n, t.air.pressure());
+  }
+
+  processActiveTurfs() {
+    const fireCount = this.timesFired;
+    this.currentrun = [...this.activeTurfs];
+    this.currentrunSet = new Set(this.currentrun);
+    this.processingTurfs = true;
+    try {
+      while (this.currentrun.length) {
+        const T = this.currentrun.pop()!;
+        if (!this.currentrunSet.delete(T)) continue;
+        if (T.destroyed) {
+          this.activeTurfs.delete(T);
           continue;
         }
-        if (!nt.air) continue;
-        const dp = t.air.pressure() - nt.air.pressure();
-        const m = t.air.share(nt.air, 1 / (adj.length + 1));
-        if (m > MINIMUM_MOLES_DELTA_TO_MOVE || Math.abs(t.air.temperature - nt.air.temperature) > 4) {
-          moved += m;
-          this.active.add(nt);
-        }
-        if (Math.abs(dp) > 15) dp > 0 ? this.spacewind(t, n, dp) : this.spacewind(n, t, -dp);
-        maxDp = Math.max(maxDp, Math.abs(dp));
+        processCell(T, fireCount);
       }
-      done.add(t);
-      // Planetary turfs (lavaland) slowly go back to the planet's air, the original planetary_atmos
-      const planet = (t as any).planetMix as string | null;
-      if (planet) {
-        const want = GasMixture.parse(planet);
-        for (const k of new Set([...Object.keys(want.gases), ...Object.keys(t.air.gases)])) t.air.set(k, t.air.get(k) + (want.get(k) - t.air.get(k)) * 0.2);
-        t.air.temperature += (want.temperature - t.air.temperature) * 0.2;
-      }
-      if (t.air.react()) {
-        moved += 1;
-        this.hotspots.add(t);
-        // reactions.dm: let the floor know a fire is happening
-        if (t.air.temperature > FIRE_MINIMUM_TEMPERATURE_TO_EXIST) for (const c of [...t.contents]) if (!c.destroyed) c.temperatureExpose(t.air, t.air.temperature, 2500);
-      }
-      this.updateGasOverlay(t);
-      // hot enough to start heating its surroundings
-      if (t.air.temperature > MINIMUM_TEMPERATURE_START_SUPERCONDUCTION) this.considerSuperconductivity(t, true);
-      if (moved < MINIMUM_MOLES_DELTA_TO_MOVE && maxDp < 1) this.active.delete(t);
-    }
-    this.processHotspots();
-    this.processSuperconductivity();
-  }
-
-  // ---- superconductivity (LINDA_turf_tile.dm) ----
-  /** consider_superconductivity() */
-  considerSuperconductivity(t: Turf, starting = false): boolean {
-    const { conductivity } = thermalProps(t);
-    if (!conductivity) return false;
-    const threshold = starting ? MINIMUM_TEMPERATURE_START_SUPERCONDUCTION : MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION;
-    const air = airOf(t);
-    if (air) {
-      if (air.temperature < threshold || air.heatCapacity() < M_CELL_WITH_RATIO) return false;
-    } else if (t instanceof Space || solidTemperature(t) < threshold) return false;
-    this.superconductivity.add(t);
-    return true;
-  }
-  processSuperconductivity() {
-    for (const t of [...this.superconductivity]) {
-      if (t.destroyed) {
-        this.superconductivity.delete(t);
-        continue;
-      }
-      this.superConduct(t);
-    }
-  }
-  /** super_conduct(): share with every neighbour air can't reach, radiate to space, then settle with our own air */
-  superConduct(t: Turf) {
-    const air = airOf(t);
-    const adj = air ? this.adjacent(t as AirTurf) : [];
-    for (const d of CARDINALS) {
-      const n = t.getStep(d);
-      if (!n || (air && adj.includes(n))) continue;
-      if (!thermalProps(n).conductivity) continue;
-      this.neighborConductWithSrc(n, t);
-      this.considerSuperconductivity(n);
-    }
-    this.radiateToSpace(t);
-    // finish_superconduction(): an open tile's floor and air even out, and it stops once it cools down
-    const { conductivity, heatCapacity } = thermalProps(t);
-    if (air) setSolidTemperature(t, air.temperatureShareSolid(conductivity, solidTemperature(t), heatCapacity));
-    if ((air ? air.temperature : solidTemperature(t)) < MINIMUM_TEMPERATURE_FOR_SUPERCONDUCTION) this.superconductivity.delete(t);
-  }
-  /** neighbor_conduct_with_src() */
-  neighborConductWithSrc(n: Turf, src: Turf) {
-    const nAir = airOf(n);
-    const sAir = airOf(src);
-    if (nAir) {
-      // both open (a window between them), or our heat warming its air from a solid
-      if (sAir) nAir.conduct(sAir, WINDOW_HEAT_TRANSFER_COEFFICIENT);
-      else {
-        const p = thermalProps(src);
-        setSolidTemperature(src, nAir.temperatureShareSolid(p.conductivity, solidTemperature(src), p.heatCapacity));
-      }
-      this.active.add(n as AirTurf);
-      return;
-    }
-    if (n instanceof Space) {
-      // space past a window: the room bleeds heat out into the void
-      if (sAir) sAir.temperatureShareSolid(WINDOW_HEAT_TRANSFER_COEFFICIENT, TCMB, HEAT_CAPACITY_VACUUM);
-      return;
-    }
-    const np = thermalProps(n);
-    if (sAir) setSolidTemperature(n, sAir.temperatureShareSolid(np.conductivity, solidTemperature(n), np.heatCapacity));
-    else {
-      // share_temperature_mutual_solid()
-      const sp = thermalProps(src);
-      const dt = solidTemperature(n) - solidTemperature(src);
-      if (Math.abs(dt) > MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER && np.heatCapacity && sp.heatCapacity) {
-        const heat = (np.conductivity * dt * (np.heatCapacity * sp.heatCapacity)) / (np.heatCapacity + sp.heatCapacity);
-        setSolidTemperature(n, solidTemperature(n) - heat / np.heatCapacity);
-        setSolidTemperature(src, solidTemperature(src) + heat / sp.heatCapacity);
-      }
-    }
-    // a hot wall can catch (plasma walls)
-    n.temperatureExpose(null, solidTemperature(n), 0);
-  }
-  /** radiate_to_spess() */
-  radiateToSpace(t: Turf) {
-    const temp = solidTemperature(t);
-    if (temp <= T0C) return;
-    const { conductivity, heatCapacity } = thermalProps(t);
-    const dt = temp - TCMB;
-    if (heatCapacity > 0 && Math.abs(dt) > MINIMUM_TEMPERATURE_DELTA_TO_CONSIDER) {
-      const heat = conductivity * dt * ((heatCapacity * HEAT_CAPACITY_VACUUM) / (heatCapacity + HEAT_CAPACITY_VACUUM));
-      setSolidTemperature(t, temp - heat / heatCapacity);
+    } finally {
+      this.processingTurfs = false;
+      this.currentrun = [];
+      this.currentrunSet.clear();
     }
   }
 
-  /** Gas pushes stuff from high pressure to low pressure. The reason the hallway is full of toolboxes */
-  spacewind(from: Turf, to: Turf, dp: number) {
-    if (dp < 15) return;
-    for (const thing of [...from.contents] as Movable[]) {
-      if (thing.anchored || !(thing as any).setLoc || thing.throwing) continue;
-      const resist = (thing as any).pressureResistance ?? 5;
-      if (dp < resist) continue;
-      if (thing instanceof Living) {
-        if ((thing as any).slots?.shoes?.noslip || thing.buckledTo || thing.hasTrait(Trait.NegatesGravity)) continue;
-        // Only big pressure differences sweep people off their feet
-        if (dp > 60 && prob(Math.min(100, dp / 4))) {
-          if (!thing.lying) thing.toChat("<span class='danger'>You are blown away by the rushing air!</span>");
-          thing.glideMs = 100;
-          if (!to.blockerFor(thing, from)) thing.setLoc(to, true);
-          if (dp > 100) thing.knockdown(20);
-        }
-        continue;
-      }
-      if (prob(Math.min(100, (dp - resist) * 2))) {
-        thing.glideMs = 100;
-        if (!to.blockerFor(thing, from)) thing.setLoc(to, true);
-      }
+  processExcitedGroups() {
+    for (const EG of [...this.excitedGroups].reverse()) {
+      if (!this.excitedGroups.has(EG)) continue;
+      EG.breakdownCooldown++;
+      EG.dismantleCooldown++;
+      if (EG.breakdownCooldown >= EXCITED_GROUP_BREAKDOWN_CYCLES) EG.selfBreakdown();
+      else if (EG.dismantleCooldown >= EXCITED_GROUP_DISMANTLE_CYCLES) EG.dismantle();
     }
   }
 
-  updateGasOverlay(t: AirTurf) {
-    const vis = t.air!.visibleGases();
-    const key = vis.join(",");
-    if (key === (t.gasOverlay ?? []).join(",")) return;
-    t.gasOverlay = vis;
-    t.updateIcon();
+  processHighPressureDelta() {
+    for (const T of [...this.highPressureDelta].reverse()) {
+      this.highPressureDelta.delete(T);
+      if (!T.destroyed) highPressureMovements(T);
+      T.pressureDifference = 0;
+    }
   }
 
-  /** Hot gas = fire. Fires burn stuff and people on the tile */
   processHotspots() {
-    for (const t of [...this.hotspots]) {
-      const air = t.air;
-      if (!air || t.destroyed || air.temperature < FIRE_MINIMUM_TEMPERATURE_TO_EXIST || air.get("o2") < 0.5) {
-        this.hotspots.delete(t);
-        if (t.hotspot) {
-          t.hotspot.qdel();
-          t.hotspot = null;
-        }
-        continue;
-      }
-      if (!t.hotspot || t.hotspot.destroyed) t.hotspot = world.spawn("/obj/effect/hotspot", t);
-      for (const c of [...t.contents]) {
-        if (c === t.hotspot) continue;
-        c.fireAct(air.temperature, 2500);
-      }
-      // temperature_expose(): plasma floors catch
-      t.temperatureExpose(air, air.temperature, 2500);
-      if (!t.destroyed) (t as any).burnTile?.();
-      // Spread to neighbours with plasma
-      for (const n of this.adjacent(t)) {
-        const na = airOf(n);
-        if (na && na.get("plasma") > 0.5 && na.temperature < air.temperature) {
-          na.temperature = Math.max(na.temperature, air.temperature * 0.9);
-          this.active.add(n as AirTurf);
-        }
-      }
+    for (const H of [...this.hotspots].reverse()) {
+      if (H.destroyed) this.hotspots.delete(H);
+      else H.process();
     }
   }
 
-  /** Heat a spot up (welders, lighters, igniters). Starts fires if there's fuel */
-  hotspotExpose(t: Turf, temp: number, volume = 5) {
-    const air = airOf(t);
-    if (!air) return;
-    if (air.get("plasma") < 0.5 || air.get("o2") < 0.5) return;
-    if (temp > air.temperature) {
-      const portion = air.remove(air.totalMoles() * Math.min(1, volume / 2500) * 10);
-      portion.temperature = Math.max(portion.temperature, temp);
-      air.merge(portion);
+  processSuperConductivity() {
+    for (const T of [...this.activeSuperConductivity].reverse()) {
+      if (T.destroyed) this.activeSuperConductivity.delete(T);
+      else superConduct(T);
     }
-    this.active.add(t as AirTurf);
   }
+
+  removeFromActive(T: Turf) {
+    this.activeTurfs.delete(T);
+    if (this.processingTurfs) this.currentrunSet.delete(T);
+    if (T instanceof OpenTurf) {
+      T.excited = false;
+      T.excitedGroup?.garbageCollect();
+    }
+  }
+
+  /** add_to_active(): wake a turf; with blockchanges its excited group is broken up. Closed turfs wake their neighbours */
+  addToActive(T: Turf, blockchanges = true) {
+    if (T instanceof OpenTurf && T.air) {
+      T.excited = true;
+      this.activeTurfs.add(T);
+      if (this.processingTurfs && !this.currentrunSet.has(T)) {
+        this.currentrun.push(T);
+        this.currentrunSet.add(T);
+      }
+      if (blockchanges) T.excitedGroup?.garbageCollect();
+    } else if (this.initialized) {
+      for (const S of T.atmosAdjacentTurfs ?? []) this.addToActive(S);
+    } else if (this.mapLoading) {
+      this.queuedForActivation.add(T);
+    }
+  }
+
+  /** hotspot_expose() for callers that hold SSair */
+  hotspotExpose(t: Turf, temperature: number, volume = CELL_VOLUME, soh = false) {
+    hotspotExpose(t, temperature, volume, soh);
+  }
+}
+
+/** turf/open/Initialize(): open turfs get air from their initial_gas_mix; space gets the immutable vacuum */
+export function initTurfAir(t: Turf) {
+  if (!(t instanceof OpenTurf)) return;
+  if (t.blocksAir) {
+    t.air = undefined;
+    return;
+  }
+  if (t instanceof Space) {
+    t.air = new SpaceGasMixture();
+    return;
+  }
+  t.air = new TurfGasMixture();
+  copyFromTurf(t.air, t);
+}
+
+/** Initalize_Atmos(): adjacency, and whether this tile starts out active */
+function initializeAtmos(T: Turf, timesFired: number) {
+  if (T instanceof Space || !(T instanceof OpenTurf) || !T.air) {
+    if (!(T instanceof Space)) immediateCalculateAdjacentTurfs(T);
+    return;
+  }
+  T.excited = false;
+  updateVisuals(T);
+  T.currentCycle = timesFired;
+  immediateCalculateAdjacentTurfs(T);
+  for (const enemy of T.atmosAdjacentTurfs ?? []) {
+    if (!T.excited && T.air.compare(returnAir(enemy))) {
+      T.excited = true;
+      SSair.activeTurfs.add(T);
+    }
+  }
+}
+
+/** resolve_active_graph(): roundstart, pull every turf connected to an active one into its excited group */
+function resolveActiveGraph(T: OpenTurf): OpenTurf[] {
+  const out: OpenTurf[] = [];
+  if (T instanceof Space || T.blocksAir || !T.air) return out;
+  let EG = T.excitedGroup;
+  if (!EG) {
+    EG = new ExcitedGroup();
+    EG.addTurf(T);
+  }
+  for (const ET of (T.atmosAdjacentTurfs ?? []) as Set<OpenTurf>) {
+    if (ET.blocksAir || !ET.air) continue;
+    const etEG = ET.excitedGroup;
+    if (etEG) {
+      if (etEG !== EG) {
+        EG.mergeGroups(etEG);
+        EG = T.excitedGroup!;
+      }
+    } else EG.addTurf(ET);
+    if (!ET.excited) {
+      ET.excited = true;
+      out.push(ET);
+    }
+  }
+  return out;
 }
 
 export const SSair = Master.add(new AirSubsystem());
 
-/** Wake up air around something that changed (call from doors, windows, walls) */
-export function airUpdate(a: Atom) {
-  const t = a.getTurf();
-  if (t) SSair.update(t);
+/** Assimilate_Air(): a new open turf takes the average of the air around it */
+function assimilateAir(T: OpenTurf) {
+  const adj = T.atmosAdjacentTurfs;
+  const count = adj?.size ?? 0;
+  if (T.blocksAir || !count || !T.air) return;
+  const total = new GasMixture();
+  for (const S of adj!) {
+    const sAir = S instanceof OpenTurf ? S.air : null;
+    if (!sAir) continue;
+    for (const id in sAir.gases) total.gases[id] = (total.gases[id] ?? 0) + sAir.gases[id];
+    total.temperature += sAir.temperature;
+  }
+  T.air.copyFrom(total);
+  for (const id in T.air.gases) T.air.gases[id] /= count;
+  T.air.temperature /= count;
+  SSair.addToActive(T);
 }
 
-// new turfs (from changeTurf) get fresh air, and wake up their neighbours so space rushes in
-world.events.on("turfChanged", (fresh: Turf, old: Turf) => {
-  const oldAir = airOf(old);
-  SSair.setupTurf(fresh as AirTurf);
-  const fa = (fresh as AirTurf).air;
-  // Building a floor over space doesn't magic up air. It starts as vacuum (or keeps the old air)
-  if (fa) {
-    if (oldAir) {
-      fa.gases = { ...oldAir.gases };
-      fa.temperature = oldAir.temperature;
-    } else if (old instanceof Space) {
-      fa.gases = {};
-      fa.temperature = 2.7;
+export const CHANGETURF_IGNORE_AIR = 2;
+export const CHANGETURF_INHERIT_AIR = 16;
+
+// ChangeTurf(): the new turf gets air from its type, keeps the old air with INHERIT_AIR, and otherwise averages its
+// neighbours' air (AfterChange). The old turf's neighbours are woken up.
+world.events.on("turfChanged", (fresh: Turf, old: Turf, flags = 0) => {
+  if (old instanceof OpenTurf) {
+    if (old.hotspot && !old.hotspot.destroyed) old.hotspot.qdel();
+    SSair.removeFromActive(old);
+    for (const T of old.atmosAdjacentTurfs ?? []) {
+      T.atmosAdjacentTurfs?.delete(old);
+      SSair.addToActive(T);
     }
   }
-  SSair.update(fresh);
+  SSair.activeSuperConductivity.delete(old);
+  initTurfAir(fresh);
+  if (!SSair.initialized) return;
+  immediateCalculateAdjacentTurfs(fresh);
+  if (!(fresh instanceof OpenTurf)) return;
+  const stashed = old instanceof OpenTurf ? old.air : undefined;
+  if (flags & CHANGETURF_INHERIT_AIR && stashed) {
+    if (!(fresh.air instanceof SpaceGasMixture)) fresh.air?.copyFrom(stashed);
+    SSair.addToActive(fresh);
+  } else if (!(flags & (CHANGETURF_IGNORE_AIR | CHANGETURF_INHERIT_AIR))) assimilateAir(fresh);
+  updateVisuals(fresh);
 });
 
 export function environmentTemperature(t: Turf | null): number {
-  return airOf(t)?.temperature ?? (t instanceof Space ? 2.7 : T20C);
+  if (!t) return T20C;
+  return returnAir(t).temperature;
 }
+
+// ---- reaction side effects on turfs ----
+gasHooks.isTurf = (h) => h instanceof Turf;
+gasHooks.hotspotExpose = (location, temperature, volume) => hotspotExpose(location as Turf, temperature, volume);
+gasHooks.temperatureExpose = (location, air, temperature, volume) => {
+  const T = location as Turf;
+  for (const item of [...T.contents]) if (!item.destroyed) item.temperatureExpose(air, temperature, volume);
+  T.temperatureExpose(air, temperature, volume);
+};
+/** turf/open/freon_gas_act(): water vapour freezes over the tile and anything cold enough on it */
+gasHooks.freonAct = (location) => {
+  const T = location as OpenTurf;
+  if (!(T instanceof OpenTurf)) return false;
+  for (const I of T.contents) {
+    if (!I.isType("/obj")) continue;
+    const O = I as Atom & { resistanceFlags?: number; makeFrozenVisual?(): void };
+    if ((O.resistanceFlags ?? 0) & 128) return false;
+    O.makeFrozenVisual?.();
+  }
+  for (const L of T.contents) if (L instanceof Living && L.bodytemperature <= 50) world.events.emit("freonFreeze", L);
+  T.makeWet(3, 50);
+  return true;
+};
+/** turf/open/water_vapor_gas_act(): water vapour wets the floor and washes it */
+gasHooks.waterVaporAct = (location) => {
+  const T = location as OpenTurf;
+  if (!(T instanceof OpenTurf)) return false;
+  T.makeWet(1, 100);
+  for (const M of T.contents) if (M.isType("/mob/living/simple_animal/slime")) (M as Atom & { applyWater?(): void }).applyWater?.();
+  world.events.emit("cleanAct", T, 2);
+  for (const O of [...T.contents]) if (O.isType("/obj/effect/decal/cleanable")) O.qdel();
+  return true;
+};
+gasHooks.locationOf = (holder) => {
+  if (holder instanceof Turf) return holder;
+  if (holder && typeof holder === "object" && "getTurf" in holder) return (holder as Atom).getTurf();
+  return null;
+};
+
+registerType("/obj/effect/hotspot", Hotspot);

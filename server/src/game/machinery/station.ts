@@ -1107,7 +1107,7 @@ export class SpaceHeater extends Machinery {
     const diff = this.targetTemperature - air.temperature;
     if (Math.abs(diff) > 1) {
       air.temperature += Math.sign(diff) * Math.min(Math.abs(diff), 5 * seconds);
-      SSair.active.add(t as never);
+      SSair.addToActive(t!);
     }
     return undefined;
   }

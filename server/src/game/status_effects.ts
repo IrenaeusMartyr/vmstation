@@ -167,6 +167,57 @@ world.events.on("modifyHeard", (m: Mob, speaker: Mob, out: { text: string }) => 
   m.addTimer(() => m.stun(60), 15);
 });
 
+// ---- freon (gas.dm): frozen solid in an ice cube until warmed up or broken out of ----
+/** Held while frozen: living canMove() checks it */
+const FROZEN_TRAIT = "frozen" as Trait;
+const ICE_CUBE = { icon: "icons/effects/freeze", state: "ice_cube", layer: 10 };
+function defineFreon(id: string, duration: number, canMelt: boolean) {
+  defineStatus({
+    id,
+    duration,
+    alert: "freon",
+    apply: (s) => {
+      if (s.owner.stat === Stat.Conscious) s.owner.toChat("<span class='userdanger'>You become frozen in a cube!</span>");
+      s.data.cube = { ...ICE_CUBE };
+      s.owner.addOverlay(s.data.cube as typeof ICE_CUBE);
+      s.owner.traits.add(FROZEN_TRAIT);
+      s.owner.updateMobility();
+    },
+    tick: (s) => {
+      s.owner.updateMobility();
+      if (canMelt && s.owner.bodytemperature >= 310.15) removeStatus(s.owner, id);
+    },
+    remove: (s) => {
+      if (s.owner.stat === Stat.Conscious) s.owner.toChat("The cube melts!");
+      s.owner.cutOverlay(s.data.cube as typeof ICE_CUBE);
+      if (!statusEffects(s.owner).some((o) => o !== s && o.def.id.startsWith("frozen"))) s.owner.traits.delete(FROZEN_TRAIT);
+      s.owner.bodytemperature += 100;
+      s.owner.updateMobility();
+    },
+  });
+}
+defineFreon("frozen", 100, true);
+/** freon/watcher: the watcher's freezing beam, briefly */
+defineFreon("frozen_watcher", 8, false);
+/** IsFrozen() */
+export function isFrozen(m: Living) {
+  return hasStatus(m, "frozen") || hasStatus(m, "frozen_watcher");
+}
+world.events.on("freonFreeze", (L: Living) => void applyStatus(L, "frozen"));
+// owner_resist(): break out of the cube
+world.events.on("resist", (L: Living, held: { handled: boolean }) => {
+  if (held.handled || !isFrozen(L)) return;
+  held.handled = true;
+  L.toChat("You start breaking out of the ice cube!");
+  void L.doAfter(40, L).then((ok) => {
+    if (!ok || !isFrozen(L)) return;
+    L.toChat("You break out of the ice cube!");
+    removeStatus(L, "frozen");
+    removeStatus(L, "frozen_watcher");
+    L.updateMobility();
+  });
+});
+
 // ---- throat_soothed (neutral.dm): honey and menthol stop the nervous cough ----
 defineStatus({
   id: "throat_soothed",

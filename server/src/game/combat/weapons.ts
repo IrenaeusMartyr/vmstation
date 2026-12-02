@@ -56,6 +56,8 @@ export class Cell extends Item {
 
 // ---- projectiles ----
 export class Projectile extends Obj {
+  /** Projectiles ignore spacewind */
+  override experiencePressureDifference() {}
   override type = "/obj/item/projectile";
   damage = 10;
   damageType: DamageKind = "brute";
@@ -354,16 +356,12 @@ export class Gun extends Item {
   shoot(target: Atom, user: Mob, bonusSpread = 0, akimbo = false) {
     const now = Date.now();
     if (now - this.lastFire < this.fireDelay * 100 + 200) return;
-    if (!this.canTriggerGun(user)) {
-      this.lastFire = now;
-      return;
-    }
+    if (!this.canTriggerGun(user)) return;
     const from = user.getTurf();
     if (!from) return;
     // clumsy people shoot themselves in the foot 40% of the time
     if (!akimbo && this.clumsyCheck && user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(40)) {
       user.toChat(`<span class='userdanger'>You shoot yourself in the foot with ${escapeHtml(this.name)}!</span>`);
-      this.lastFire = now;
       this.shootOwnLeg(user, pick(["l_leg", "r_leg"]));
       user.dropItem(this);
       return;

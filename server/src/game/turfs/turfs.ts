@@ -42,18 +42,24 @@ export class OpenTurf extends Turf {
   burnt = false;
   /** Can a mob fall into this (chasms) */
   canFallInto = false;
-  /** The air on this tile. SSair owns it (space never has any) */
+  /** The air on this tile (space holds an immutable vacuum) */
   air?: GasMixture;
-  /** Cached list of turfs air can flow to, rebuilt by SSair */
-  atmosAdj?: Turf[];
-  /** Visible gas overlays (plasma, n2o...) */
-  gasOverlay?: string[];
-  /** The fire effect on this tile, if burning */
-  hotspot?: import("../../engine/atom").Atom | null;
+  /** For spacewind: the largest pressure difference pushing out of this tile this cycle, and its direction */
+  pressureDifference = 0;
+  pressureDirection = 0;
+  excitedGroup: import("../atmos/air").ExcitedGroup | null = null;
+  excited = false;
+  atmosCooldown = 0;
+  /** Air reverts to initial_gas_mix over time (lavaland) */
+  planetaryAtmos = false;
+  /** atmos_overlay_types: the visible gas overlays */
+  gasOverlay?: { state: string; alpha: number }[];
+  /** active_hotspot: the fire on this tile, if burning */
+  hotspot?: import("../atmos/air").Hotspot | null;
 
   override buildOverlays(): Overlay[] {
     const o = [...this.decals];
-    for (const g of this.gasOverlay ?? []) o.push({ icon: "icons/effects/atmospherics", state: g, layer: 4 });
+    for (const g of this.gasOverlay ?? []) o.push({ icon: "icons/effects/atmospherics", state: g.state, alpha: g.alpha, layer: 4 });
     if (this.wetness && this.wetUntil > Date.now()) o.push({ icon: "icons/effects/water", state: this.wetness >= 3 ? "ice_floor" : "wet_floor_static", layer: 0.5 });
     return o;
   }
@@ -119,7 +125,7 @@ export class Space extends OpenTurf {
   override type = "/turf/open/space";
   override footstep = null;
   override intact = false;
-  temperature = 2.7;
+  override temperature = 2.7;
 
   override initialize() {
     super.initialize();

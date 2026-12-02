@@ -464,7 +464,7 @@ export class OutletInjector extends Component {
     const air = airOf(t);
     if (!this.on || !line || !air || this.stat & NOPOWER || line.air.totalMoles() <= 0) return undefined;
     air.merge(line.air.removeRatio(Math.min(1, this.volumeRate / Math.max(1, line.air.volume))));
-    SSair.active.add(t as never);
+    SSair.addToActive(t!);
     return undefined;
   }
 }
