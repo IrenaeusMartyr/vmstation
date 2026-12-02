@@ -1494,7 +1494,7 @@ Totals: 1351 ported, 1112 typetree only, 465 not ported, 2928 files.
 | bags.dm | ported | 17 | [src/game/botany/seed_extractor.ts](../server/src/game/botany/seed_extractor.ts) |
 | belt.dm | typetree only | 34 | - |
 | book.dm | ported | 4 | [src/game/religion/religion.ts](../server/src/game/religion/religion.ts) |
-| boxes.dm | ported | 82 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts) |
+| boxes.dm | ported | 82 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts), [src/game/mime.ts](../server/src/game/mime.ts) |
 | briefcase.dm | typetree only | 3 | - |
 | fancy.dm | ported | 21 | [src/game/items/fancy.ts](../server/src/game/items/fancy.ts) |
 | firstaid.dm | typetree only | 29 | - |
@@ -1595,7 +1595,7 @@ Totals: 1351 ported, 1112 typetree only, 465 not ported, 2928 files.
 |---|---|---|---|
 | alien_nest.dm | ported | 1 | [src/game/antag/xeno_structures.ts](../server/src/game/antag/xeno_structures.ts) |
 | bed.dm | ported | 10 | [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
-| chair.dm | ported | 24 | [src/game/objects/comfy_chairs.ts](../server/src/game/objects/comfy_chairs.ts), [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
+| chair.dm | ported | 24 | [src/game/mime.ts](../server/src/game/mime.ts), [src/game/objects/comfy_chairs.ts](../server/src/game/objects/comfy_chairs.ts), [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts), [src/game/objects/structures.ts](../server/src/game/objects/structures.ts) |
 | pew.dm | typetree only | 3 | - |
 | sofa.dm | typetree only | 4 | - |
 

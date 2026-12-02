@@ -69,22 +69,24 @@ export class Granter extends Item {
   onlearned(_user: Mob) {
     this.used = true;
   }
-  override async attackSelf(user: Mob) {
-    if (this.reading) return void user.toChat("<span class='warning'>You're already reading this!</span>");
-    if (!canRead(user, this)) return;
-    if (this.alreadyKnown(user)) return;
-    if (this.used && this.oneuse) return this.recoil(user);
+  /** attack_self(): true unless it was refused before reading began or the reading was interrupted */
+  override async attackSelf(user: Mob): Promise<boolean> {
+    if (this.reading) return user.toChat("<span class='warning'>You're already reading this!</span>"), false;
+    if (!canRead(user, this)) return false;
+    if (this.alreadyKnown(user)) return false;
+    if (this.used && this.oneuse) return this.recoil(user), false;
     this.onReadingStart(user);
     this.reading = true;
     for (let i = 1; i <= this.pagesToMastery; i++) {
       if (!(await this.turnPage(user))) {
         this.onReadingStopped(user);
         this.reading = false;
-        return;
+        return false;
       }
     }
     if (await user.doAfter(50, user)) this.onReadingFinished(user);
     this.reading = false;
+    return true;
   }
 }
 

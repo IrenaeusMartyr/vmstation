@@ -1,115 +1,283 @@
-// Mimes. Ported from modules/spells/spell_types/mime.dm and jobs/job_types/mime.dm: the vow of silence (break it
-// and you'll feel bad about it), the Guide to Dank Mimery that teaches one routine (an invisible wall, chair or
-// box), and the Guide for Advanced Mimery books for mime traitors: Invisible Blockade and Finger Guns
+// Mimes. Ported from modules/spells/spell_types/mime.dm, the mime's outfit and the Guide to Dank Mimery in
+// jobs/job_types/mime.dm, the mime forcefields (objects/effects/forcefields.dm), the invisible chair
+// (beds_chairs/chair.dm) and the invisible box (storage/boxes.dm).
+//
+// A mime starts under a vow of silence, with the Speech spell to make or break it. The Guide to Dank Mimery teaches
+// one routine (an invisible wall, chair or box), and the Guide for Advanced Mimery books sold to mime traitors teach
+// the Invisible Blockade and Finger Guns. Every routine needs the vow.
 import { world } from "../engine/world";
-import { escapeHtml, type Atom } from "../engine/atom";
-import type { Mob, MobAction } from "../engine/mob";
+import { escapeHtml as e, type Atom } from "../engine/atom";
+import type { Mob } from "../engine/mob";
 import { Item } from "../engine/item";
+import { Obj } from "../engine/obj";
 import type { Movable } from "../engine/movable";
 import { registerType } from "../engine/registry";
-import { Human } from "./mobs/human";
+import { Human, Carbon } from "./mobs/human";
+import { Living } from "./mobs/living";
+import { Chair } from "./objects/structures";
+import { Box } from "./items/fancy";
 import { addMoodEvent, clearMoodEvent } from "./mood";
-import { combatHooks } from "./mobs/simple";
 import { openUI } from "./ui";
+import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, spellsOf } from "./spells/spell";
+import { ConjureSpell, Forcewall, AimedSpell } from "./spells/wizard_spells";
+import { SpellGranter } from "./spells/granters";
 
-const e = escapeHtml;
-const ready = new WeakMap<Mob, Map<string, number>>();
+const SPELL = "/obj/effect/proc_holder/spell";
+const SPEAK = `${SPELL}/targeted/mime/speak`;
 
-function cooldown(m: Mob, id: string, ds: number) {
-  let map = ready.get(m);
-  if (!map) ready.set(m, (map = new Map()));
-  if ((map.get(id) ?? 0) > world.time) return false;
-  map.set(id, world.time + ds);
+/** p_them() and p_their() */
+const pThem = (m: Mob) => ((m as Mob & { gender?: string }).gender === "male" ? "him" : (m as Mob & { gender?: string }).gender === "female" ? "her" : "them");
+const pTheir = (m: Mob) => ((m as Mob & { gender?: string }).gender === "male" ? "his" : (m as Mob & { gender?: string }).gender === "female" ? "her" : "their");
+
+/** mind.miming: kept on the human in the port */
+const miming = (m: Mob) => m instanceof Human && m.miming;
+
+/**
+ * The routines' Click(): without the vow there's no performing; with it, the gesture is the invocation. A caster
+ * without a mind does it silently
+ */
+function mimeClick(S: Spell, user: Mob, invocation: (m: Mob) => string): boolean {
+  // mind.miming lives on the human in the port
+  if (user instanceof Human) {
+    if (!miming(user)) {
+      user.toChat("<span class='warning'>You must dedicate yourself to silence first!</span>");
+      return false;
+    }
+    S.invocation = invocation(user);
+  } else S.invocationType = "none";
   return true;
 }
-function mimeAction(id: string, name: string, state: string, use: (m: Mob) => void): MobAction {
-  return { id, name, icon: "icons/mob/actions/actions_mime.dmi", state, bg: "bg_mime", use };
-}
-/** The routines need the vow */
-function needsVow(m: Mob) {
-  if (m instanceof Human && m.miming) return true;
-  m.toChat("<span class='warning'>You must dedicate yourself to silence first!</span>");
-  return false;
-}
-function invocation(m: Mob, text: string) {
-  m.visibleMessage(`<b>${e(m.name)}</b> ${text}`);
-}
 
-const ROUTINES: Record<string, MobAction> = {
-  wall: mimeAction("mime_wall", "Invisible Wall", "mime", (m) => {
-    if (!needsVow(m) || !cooldown(m, "wall", 300)) return;
-    invocation(m, "looks as if a wall is in front of them.");
-    // conjure with range 0: the wall goes on the mime's own tile, which they can still step off
-    const wall = world.spawn<Atom>("/obj/effect/forcefield/mime", m.getTurf());
-    wall.addTimer?.(() => wall.qdel(), 300);
-  }),
-  chair: mimeAction("mime_chair", "Invisible Chair", "chair", (m) => {
-    if (!needsVow(m) || !cooldown(m, "chair", 300)) return;
-    invocation(m, "pulls out an invisible chair and sits down.");
-    const chair = world.spawn<Atom & { buckleMob?(l: Mob, u: Mob): Promise<boolean> }>("/obj/structure/chair/mime", m.getTurf());
-    chair.dir = m.dir;
-    void chair.buckleMob?.(m, m);
-    chair.addTimer?.(() => chair.qdel(), 250);
-  }),
-  box: mimeAction("mime_box", "Invisible Box", "box", (m) => {
-    if (!needsVow(m) || !cooldown(m, "box", 300)) return;
-    invocation(m, "moves their hands in the shape of a cube, pressing a box out of the air.");
-    const box = world.spawn<Item>("/obj/item/storage/box/mime", m.getTurf());
-    m.putInHands(box);
-    box.addTimer(() => {
-      for (const c of [...box.contents]) (c as Movable).forceMove(box.getTurf());
-      box.qdel();
-    }, 249);
-  }),
-  blockade: mimeAction("mime_blockade", "Invisible Blockade", "invisible_blockade", (m) => {
-    if (!needsVow(m) || !cooldown(m, "blockade", 600)) return;
-    invocation(m, "looks as if a blockade is in front of them.");
-    const front = m.getTurf()?.getStep(m.dir);
-    if (!front) return;
-    const side = m.dir === 1 || m.dir === 2 ? [4, 8] : [1, 2];
-    for (const t of [front, front.getStep(side[0]), front.getStep(side[1])]) {
-      if (!t || t.density) continue;
-      const wall = world.spawn<Atom>("/obj/effect/forcefield/mime/advanced", t);
-      wall.addTimer?.(() => wall.qdel(), 300);
-    }
-  }),
-  fingerguns: mimeAction("finger_guns", "Finger Guns", "finger_guns0", (m) => {
-    if (!needsVow(m) || !cooldown(m, "fingerguns", 300)) return;
-    // Three mimed bullets at whoever is closest in front of us
-    const target = world.mobsInView(m, 20).find((x) => x !== m && x.isType("/mob/living"));
-    const from = m.getTurf();
-    if (!target || !from) return m.toChat("<span class='warning'>There's no one to shoot!</span>");
-    invocation(m, "fires their finger gun!");
-    for (let i = 0; i < 3; i++) m.addTimer(() => combatHooks.fireProjectile?.("/obj/item/projectile/bullet/mime", from, target, m), i * 2);
-  }),
-};
-
-/** Speech: make or break the vow (five minute cooldown) */
-const SPEECH: MobAction = mimeAction("mime_speak", "Speech", "mime", (m) => {
-  if (!(m instanceof Human)) return;
-  if (!cooldown(m, "speech", 3000)) return m.toChat(m.miming ? "<span class='warning'>You can't break your vow of silence that fast!</span>" : "<span class='warning'>You'll have to wait before you can give your vow of silence again!</span>");
-  m.miming = !m.miming;
-  if (m.miming) {
-    m.toChat("<span class='notice'>You make a vow of silence.</span>");
-    clearMoodEvent(m, "vow");
-  } else {
-    addMoodEvent(m, "vow", "broken_vow");
-    m.toChat("<span class='notice'>You break your vow of silence.</span>");
+/** Invisible Wall: a wall on the mime's own tile */
+export class MimeWallSpell extends ConjureSpell {
+  override type = `${SPELL}/aoe_turf/conjure/mime_wall`;
+  override name = "Invisible Wall";
+  override desc = "The mime's performance transmutates a wall into physical reality.";
+  override school = "mime";
+  override panel = "Mime";
+  override summonType = ["/obj/effect/forcefield/mime"];
+  override invocationType: Spell["invocationType"] = "emote";
+  override invocationEmoteSelf = "<span class='notice'>You form a wall in front of yourself.</span>";
+  override summonLifespan = 300;
+  override chargeMax = 300;
+  override clothesReq = false;
+  override antimagicAllowed = true;
+  override range = 0;
+  override castSound = null as unknown as string;
+  override humanReq = true;
+  override actionIconState = "mime";
+  override actionBackgroundIconState = "bg_mime";
+  override click(user: Mob) {
+    if (mimeClick(this, user, (m) => `<B>${e(m.realName ?? m.name)}</B> looks as if a wall is in front of ${pThem(m)}.`)) super.click(user);
   }
-});
-
-export function grantMimeRoutine(m: Mob, id: keyof typeof ROUTINES) {
-  if (m.actions.some((a) => a.id === ROUTINES[id].id)) return;
-  m.actions.push(ROUTINES[id]);
-  m.updateHud();
 }
 
-// The mime's outfit: the vow from the start, and the Speech button
+/** Invisible Chair: conjured, faced and sat in */
+export class MimeChairSpell extends ConjureSpell {
+  override type = `${SPELL}/aoe_turf/conjure/mime_chair`;
+  override name = "Invisible Chair";
+  override desc = "The mime's performance transmutates a chair into physical reality.";
+  override school = "mime";
+  override panel = "Mime";
+  override summonType = ["/obj/structure/chair/mime"];
+  override invocationType: Spell["invocationType"] = "emote";
+  override invocationEmoteSelf = "<span class='notice'>You conjure an invisible chair and sit down.</span>";
+  override summonLifespan = 250;
+  override chargeMax = 300;
+  override clothesReq = false;
+  override antimagicAllowed = true;
+  override range = 0;
+  override castSound = null as unknown as string;
+  override humanReq = true;
+  override actionIconState = "mime";
+  override actionBackgroundIconState = "bg_mime";
+  override click(user: Mob) {
+    if (mimeClick(this, user, (m) => `<B>${e(m.realName ?? m.name)}</B> pulls out an invisible chair and sits down.`)) super.click(user);
+  }
+  override cast(targets: Atom[], user: Mob | null) {
+    super.cast(targets, user);
+    const T = user?.loc;
+    if (!user || !T?.isTurf()) return;
+    for (const A of T.contents) {
+      if (!(A instanceof MimeChair)) continue;
+      A.dir = user.dir;
+      if (user instanceof Living) void A.buckleMob(user, user);
+    }
+  }
+}
+
+/** Invisible Box: conjured into the hand, emptied as it fades */
+export class MimeBoxSpell extends ConjureSpell {
+  override type = `${SPELL}/aoe_turf/conjure/mime_box`;
+  override name = "Invisible Box";
+  override desc = "The mime's performance transmutates a box into physical reality.";
+  override school = "mime";
+  override panel = "Mime";
+  override summonType = ["/obj/item/storage/box/mime"];
+  override invocationType: Spell["invocationType"] = "emote";
+  override invocationEmoteSelf = "<span class='notice'>You conjure up an invisible box, large enough to store a few things.</span>";
+  override summonLifespan = 250;
+  override chargeMax = 300;
+  override clothesReq = false;
+  override antimagicAllowed = true;
+  override range = 0;
+  override castSound = null as unknown as string;
+  override humanReq = true;
+  override actionIconState = "mime";
+  override actionBackgroundIconState = "bg_mime";
+  override cast(targets: Atom[], user: Mob | null) {
+    super.cast(targets, user);
+    const T = user?.loc;
+    if (!user || !T?.isTurf()) return;
+    for (const B of [...T.contents]) {
+      if (!(B instanceof MimeBox)) continue;
+      user.putInHands(B);
+      B.alpha = 255;
+      B.addTimer(() => B.emptyStorage(), this.summonLifespan - 1);
+    }
+  }
+  override click(user: Mob) {
+    if (mimeClick(this, user, (m) => `<B>${e(m.realName ?? m.name)}</B> moves ${pTheir(m)} hands in the shape of a cube, pressing a box out of the air.`)) super.click(user);
+  }
+}
+
+/** Speech: make or break a vow of silence */
+export class MimeSpeakSpell extends TargetedSpell {
+  override type = SPEAK;
+  override name = "Speech";
+  override desc = "Make or break a vow of silence.";
+  override school = "mime";
+  override panel = "Mime";
+  override clothesReq = false;
+  override humanReq = true;
+  override antimagicAllowed = true;
+  override chargeMax = 3000;
+  override range = -1;
+  override includeUser = true;
+  override actionIconState = "mime";
+  override actionBackgroundIconState = "bg_mime";
+  override click(user: Mob) {
+    if (!(user instanceof Human)) return;
+    this.stillRechargingMsg = user.miming ? "<span class='warning'>You can't break your vow of silence that fast!</span>" : "<span class='warning'>You'll have to wait before you can give your vow of silence again!</span>";
+    super.click(user);
+  }
+  override cast(targets: Atom[], _user: Mob | null) {
+    for (const H of targets) {
+      if (!(H instanceof Human)) continue;
+      H.miming = !H.miming;
+      if (H.miming) {
+        H.toChat("<span class='notice'>You make a vow of silence.</span>");
+        clearMoodEvent(H, "vow");
+      } else {
+        addMoodEvent(H, "vow", "/datum/mood_event/broken_vow");
+        H.toChat("<span class='notice'>You break your vow of silence.</span>");
+      }
+    }
+  }
+}
+
+// ---- only from the Guide for Advanced Mimery series, for mime traitors ----
+
+/** Invisible Blockade: three tiles of wall */
+export class MimeForcewallSpell extends Forcewall {
+  override type = `${SPELL}/targeted/forcewall/mime`;
+  override name = "Invisible Blockade";
+  override desc = "Form an invisible three tile wide blockade.";
+  override school = "mime";
+  override panel = "Mime";
+  override wallType = "/obj/effect/forcefield/mime/advanced";
+  override invocationType: Spell["invocationType"] = "emote";
+  override invocationEmoteSelf = "<span class='notice'>You form a blockade in front of yourself.</span>";
+  override chargeMax = 600;
+  override sound = null;
+  override clothesReq = false;
+  override antimagicAllowed = true;
+  override range = -1;
+  override includeUser = true;
+  override actionIconState = "mime";
+  override actionBackgroundIconState = "bg_mime";
+  override click(user: Mob) {
+    if (mimeClick(this, user, (m) => `<B>${e(m.realName ?? m.name)}</B> looks as if a blockade is in front of ${pThem(m)}.`)) super.click(user);
+  }
+}
+
+/** Finger Guns: three mimed bullets */
+export class FingerGunsSpell extends AimedSpell {
+  override type = `${SPELL}/aimed/finger_guns`;
+  override name = "Finger Guns";
+  override desc = "Shoot a mimed bullet from your fingers that stuns and does some damage.";
+  override school = "mime";
+  override panel = "Mime";
+  override chargeMax = 300;
+  override clothesReq = false;
+  override antimagicAllowed = true;
+  override invocationType: Spell["invocationType"] = "emote";
+  override invocationEmoteSelf = "<span class='dangers'>You fire your finger gun!</span>";
+  override range = 20;
+  override projectileType = "/obj/item/projectile/bullet/mime";
+  override projectileAmount = 3;
+  override sound = null;
+  override activeMsg = "You draw your fingers!";
+  override deactiveMsg = "You put your fingers at ease. Another time.";
+  override actionIconState = "mime";
+  override actionBackgroundIconState = "bg_mime";
+  override baseIconState = "mime";
+  override click(user: Mob) {
+    if (user.incapacitated()) return void user.toChat("<span class='warning'>You can't properly point your fingers while incapacitated.</span>");
+    if (mimeClick(this, user, (m) => `<B>${e(m.realName ?? m.name)}</B> fires ${pTheir(m)} finger gun!`)) super.click(user);
+  }
+}
+
+for (const C of [MimeWallSpell, MimeChairSpell, MimeBoxSpell, MimeSpeakSpell, MimeForcewallSpell, FingerGunsSpell]) registerSpell(new C().type, C as unknown as new () => Spell);
+
+/** Learning an advanced mimery spell also teaches Speech, if it isn't known */
+function addSpeak(user: Mob) {
+  if (!spellsOf(user).mind.some((S) => S.type === SPEAK)) mindAddSpell(user, createSpell(SPEAK));
+}
+
+export class MimeryBlockadeBook extends SpellGranter {
+  override type = "/obj/item/book/granter/spell/mimery_blockade";
+  override spell = `${SPELL}/targeted/forcewall/mime`;
+  override spellname = "Invisible Blockade";
+  override remarks = ["..."];
+  override initialize() {
+    super.initialize();
+    this.name = "Guide to Advanced Mimery Vol 1";
+    this.desc = "The pages don't make any sound when turned.";
+    this.iconState = "bookmime";
+  }
+  override async attackSelf(user: Mob) {
+    if (!(await super.attackSelf(user))) return false;
+    addSpeak(user);
+    return true;
+  }
+}
+
+export class MimeryGunsBook extends SpellGranter {
+  override type = "/obj/item/book/granter/spell/mimery_guns";
+  override spell = `${SPELL}/aimed/finger_guns`;
+  override spellname = "Finger Guns";
+  override remarks = ["..."];
+  override initialize() {
+    super.initialize();
+    this.name = "Guide to Advanced Mimery Vol 2";
+    this.desc = "There aren't any words written...";
+    this.iconState = "bookmime";
+  }
+  override async attackSelf(user: Mob) {
+    if (!(await super.attackSelf(user))) return false;
+    addSpeak(user);
+    return true;
+  }
+}
+
+// ---- jobs/job_types/mime.dm ----
+
+// post_equip(): the vow, and the Speech spell
 world.events.on("jobEquipped", (h: Mob, title: string) => {
   if (title !== "Mime" || !(h instanceof Human)) return;
+  mindAddSpell(h, createSpell(SPEAK));
   h.miming = true;
-  if (!h.actions.some((a) => a.id === SPEECH.id)) h.actions.push(SPEECH);
-  h.updateHud();
 });
 
 /** Guide to Dank Mimery: teaches one routine, then vanishes */
@@ -125,47 +293,124 @@ export class MimeryBook extends Item {
   }
   uiData() {
     const link = (label: string, r: string) => `<a href='#' data-act='learn' data-p='${JSON.stringify({ r })}'>${label}</a>`;
-    return { html: "<b>Guide to Dank Mimery</b><br>Teaches one of three classic pantomime routines, allowing a practiced mime to conjure invisible objects into corporeal existence.<br>Once you have mastered your routine, this book will have no more to say to you.<br><hr>" + `${link("Invisible Wall", "wall")}<br>${link("Invisible Chair", "chair")}<br>${link("Invisible Box", "box")}<br>` };
+    return {
+      html: "<B>Guide to Dank Mimery</B><BR>Teaches one of three classic pantomime routines, allowing a practiced mime to conjure invisible objects into corporeal existence.<BR>Once you have mastered your routine, this book will have no more to say to you.<BR><HR>"
+        + `${link("Invisible Wall", "invisible_wall")}<BR>${link("Invisible Chair", "invisible_chair")}<BR>${link("Invisible Box", "invisible_box")}<BR>`,
+    };
   }
   uiCanUse(user: Mob) {
-    return user.holds(this) && !user.incapacitated();
+    return user.holds(this);
   }
+  /** Topic(): any link, from the holder, teaches its routine and the book is gone */
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    const r = String(params.r);
-    if (action !== "learn" || !(r in ROUTINES) || !["wall", "chair", "box"].includes(r)) return false;
-    grantMimeRoutine(user, r as keyof typeof ROUTINES);
+    if (action !== "learn") return false;
+    if (user.stat || user.restrained() || this.loc !== user) return false;
+    if (!(user instanceof Human)) return false;
+    if (user.holds(this)) {
+      const r = String(params.r);
+      if (r === "invisible_wall") mindAddSpell(user, createSpell(`${SPELL}/aoe_turf/conjure/mime_wall`));
+      if (r === "invisible_chair") mindAddSpell(user, createSpell(`${SPELL}/aoe_turf/conjure/mime_chair`));
+      if (r === "invisible_box") mindAddSpell(user, createSpell(`${SPELL}/aoe_turf/conjure/mime_box`));
+    }
     user.toChat("<span class='notice'>The book disappears into thin air.</span>");
     this.qdel();
     return true;
   }
 }
-/** The traitor mime's books (spellbook granters) */
-export class AdvancedMimeryBook extends Item {
-  override type = "/obj/item/book/granter/spell/mimery_blockade";
-  override attackSelf(user: Mob) {
-    const id = this.isType("/obj/item/book/granter/spell/mimery_guns") ? "fingerguns" : "blockade";
-    if (!(user instanceof Human) || !user.miming) return user.toChat("<span class='warning'>You flip through the pages. Your eyes glaze over... you aren't a real mime, are you?</span>");
-    grantMimeRoutine(user, id);
-    user.toChat(`<span class='notice'>You learn ${id === "fingerguns" ? "Finger Guns" : "Invisible Blockade"}!</span>`);
-    this.qdel();
-  }
-}
 
-/** The invisible wall: blocks everything (the advanced one lets its mime through) */
-export class MimeWall extends Item {
+// ---- forcefields.dm: the mime walls ----
+
+/** /obj/effect/forcefield/mime: an invisible wall that blocks everyone, for thirty seconds */
+export class MimeForcefield extends Obj {
   override type = "/obj/effect/forcefield/mime";
   override anchored = true;
   override density = true;
-  override attackHand() {
-    return true;
+  /** timeleft: zero for permanent */
+  timeleft = 300;
+  override initialize() {
+    super.initialize();
+    this.name = "invisible wall";
+    this.desc = "You have a bad feeling about this.";
+    this.iconState = "nothing";
+    if (this.timeleft) this.addTimer(() => this.destroyed || this.qdel(), this.timeleft);
   }
-  override canPass(mover: Movable) {
-    void mover;
+  override canPass(_mover: Movable) {
     return false;
   }
 }
 
+/** /obj/effect/forcefield/mime/advanced: the blockade, for a minute */
+export class AdvancedMimeForcefield extends MimeForcefield {
+  override type = "/obj/effect/forcefield/mime/advanced";
+  override timeleft = 600;
+  override initialize() {
+    super.initialize();
+    this.name = "invisible blockade";
+    this.desc = "You're gonna be here awhile.";
+  }
+}
+
+// ---- chair.dm: the invisible chair ----
+
+export class MimeChair extends Chair {
+  override type = "/obj/structure/chair/mime";
+  override anchored = false;
+  override initialize() {
+    super.initialize();
+    this.name = "invisible chair";
+    this.desc = "The mime needs to sit down and shut up.";
+    this.iconState = "";
+  }
+  override async buckleMob(m: Living, user: Mob) {
+    const r = await super.buckleMob(m, user);
+    // post_buckle_mob()
+    if (r) m.pixelY += 5;
+    return r;
+  }
+  override unbuckle(m: Living) {
+    super.unbuckle(m);
+    // post_unbuckle_mob()
+    m.pixelY -= 5;
+  }
+  /** NODECONSTRUCT_1: nothing to take apart */
+  override deconstruct() {
+    this.qdel();
+  }
+}
+
+// ---- boxes.dm: the invisible box ----
+
+export class MimeBox extends Box {
+  override type = "/obj/item/storage/box/mime";
+  override initialize() {
+    super.initialize();
+    this.name = "invisible box";
+    this.desc = "Unfortunately not large enough to trap the mime.";
+    this.iconState = "box";
+    this.alpha = 0;
+  }
+  /** Only a mime can see it */
+  override attackHand(user: Mob) {
+    const r = super.attackHand(user);
+    if (miming(user)) this.alpha = 255;
+    return r;
+  }
+  /** Moved(): invisible again once it leaves someone's hands */
+  override onLocChanged(old: Atom | null) {
+    if (old instanceof Carbon) this.alpha = 0;
+    super.onLocChanged(old);
+  }
+  /** emptyStorage(): its contents tip out as it fades */
+  emptyStorage() {
+    const T = this.getTurf();
+    for (const c of [...this.contents]) (c as Movable).forceMove(T);
+  }
+}
+
 registerType("/obj/item/book/mimery", MimeryBook);
-registerType("/obj/item/book/granter/spell/mimery_blockade", AdvancedMimeryBook);
-registerType("/obj/item/book/granter/spell/mimery_guns", AdvancedMimeryBook);
-registerType("/obj/effect/forcefield/mime", MimeWall);
+registerType("/obj/item/book/granter/spell/mimery_blockade", MimeryBlockadeBook);
+registerType("/obj/item/book/granter/spell/mimery_guns", MimeryGunsBook);
+registerType("/obj/effect/forcefield/mime", MimeForcefield);
+registerType("/obj/effect/forcefield/mime/advanced", AdvancedMimeForcefield);
+registerType("/obj/structure/chair/mime", MimeChair);
+registerType("/obj/item/storage/box/mime", MimeBox);

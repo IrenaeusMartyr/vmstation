@@ -1156,7 +1156,7 @@ export class Forcewall extends TargetedSpell {
   override clothesReq = false;
   override invocation = "TARCOL MINTI ZHERI";
   override invocationType: Spell["invocationType"] = "shout";
-  override sound = "sound/magic/forcewall.ogg";
+  override sound: string | null = "sound/magic/forcewall.ogg";
   override actionIconState = "shield";
   override range = -1;
   override includeUser = true;
