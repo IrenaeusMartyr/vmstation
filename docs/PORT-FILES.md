@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1155 ported, 1257 typetree only, 516 not ported, 2928 files.
+Totals: 1156 ported, 1256 typetree only, 516 not ported, 2928 files.
 
 ## code
 
@@ -2511,7 +2511,7 @@ Totals: 1155 ported, 1257 typetree only, 516 not ported, 2928 files.
 | pamphlet.dm | typetree only | 2 | - |
 | signpost.dm | ported | 3 | [src/game/objects/small_structures.ts](../server/src/game/objects/small_structures.ts) |
 | super_secret_room.dm | typetree only | 3 | - |
-| zlevel.dm | typetree only | 1 | - |
+| zlevel.dm | ported | 1 | [src/game/machinery/gateway.ts](../server/src/game/machinery/gateway.ts) |
 
 ## code/modules/awaymissions/mission_code
 
