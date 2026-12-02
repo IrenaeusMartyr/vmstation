@@ -3,7 +3,7 @@
 // attack while nobody is looking at it
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
-import { Stat, type Mob, type MobAction } from "../../../engine/mob";
+import { Stat, type Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
 import type { Turf } from "../../../engine/turf";
 import { registerType } from "../../../engine/registry";
@@ -15,6 +15,10 @@ import { Carbon } from "../human";
 import { Light } from "../../machinery/lights";
 import { Structure } from "../../objects/structures";
 import { pick, prob } from "../../util";
+import { getLumcount } from "../../lighting";
+import { LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE } from "../../medical/internal_organs/eyes";
+import { type Spell, AoeTurfSpell, registerSpell, createSpell, addSpell } from "../../spells/spell";
+import "../../spells/night_vision";
 
 const e = escapeHtml;
 
@@ -66,47 +70,72 @@ export class CrateMimic extends HostileAnimal {
   }
 }
 
-// ---- the statue ----
+// ---- statue.dm: the statue ----
+
+const SPELL = "/obj/effect/proc_holder/spell";
+
+/** A mob which only moves when it isn't being watched by living beings */
 export class Statue extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/statue";
   cannotBeSeen = true;
+  /** Whoever made it, and isn't attacked by it */
+  creator: Living | null = null;
   override initialize() {
     super.initialize();
-    this.actions.push(
-      statueAction("flicker", "Flicker Lights", "blink", (m) => {
-        for (const t of world.turfsInRange(m, 14)) for (const c of t.contents) if (c instanceof Light) c.flicker();
-      }),
-      statueAction("blindness", "Blindness", "blind", (m) => {
-        for (const l of world.mobsInView(m, 10)) {
-          if (!(l instanceof Living) || l === m || l instanceof Statue) continue;
-          l.eyeBlind = Math.max(l.eyeBlind, 4);
-        }
-      }),
-    );
+    this.gender = "neuter";
+    this.maxHealth = this.health = 50000;
+    this.harmIntentDamage = 10;
+    this.objDamage = 100;
+    this.meleeDamageLower = 68;
+    this.meleeDamageUpper = 83;
+    this.minbodytemp = 0;
+    this.atmosRequirements = null;
+    this.faction = ["statue"];
+    this.visionRange = 12;
+    this.aggroVisionRange = 12;
+    this.lightingAlpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE;
+    // Its powers
+    for (const p of [`${SPELL}/aoe_turf/flicker_lights`, `${SPELL}/aoe_turf/blindness`, `${SPELL}/targeted/night_vision`]) addSpell(this, createSpell(p));
   }
-  /** can_be_seen(): someone with a client, who isn't blind, can see us (or where we're going) */
-  canBeSeen(dest?: Turf | null): Mob | null {
-    if (!this.cannotBeSeen) return null;
-    const checks: Atom[] = [this];
-    if (dest && dest !== this.getTurf()) checks.push(dest);
-    for (const c of checks) {
-      for (const m of world.mobsInView(c, 7)) {
-        if (m === this || !(m instanceof Living) || !m.client || m.stat !== Stat.Conscious || m instanceof Statue) continue;
-        if (m.eyeBlind || m.isType("/mob/living/silicon/ai")) continue;
-        return m;
-      }
-    }
-    return null;
+
+  /** Initialize(mapload, creator) */
+  setCreator(creator: Living | null) {
+    if (creator) this.creator = creator;
   }
+
+  /** Move(): not while someone is watching, here or at the destination */
   override relayMove(dir: number) {
-    const dest = this.getTurf()?.getStep(dir);
-    if (this.canBeSeen(dest)) return this.toChat("<span class='warning'>You cannot move, there are eyes on you!</span>");
+    const dest = this.getTurf()?.getStep(dir) ?? null;
+    if (this.canBeSeen(dest)) {
+      if (this.client) this.toChat("<span class='warning'>You cannot move, there are eyes on you!</span>");
+      return;
+    }
     super.relayMove(dir);
   }
   override step(dir: number) {
-    if (this.canBeSeen(this.getTurf()?.getStep(dir))) return false;
+    if (this.canBeSeen(this.getTurf()?.getStep(dir) ?? null)) {
+      if (this.client) this.toChat("<span class='warning'>You cannot move, there are eyes on you!</span>");
+      return false;
+    }
     return super.step(dir);
   }
+
+  override life(seconds: number) {
+    super.life(seconds);
+    // An AI-controlled statue goes for whoever is watching it, if they're closer
+    if (!this.client && this.target) {
+      const watching = this.canBeSeen();
+      if (watching instanceof Living && watching !== this.target) {
+        const d = (a: Atom) => Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y));
+        if (d(watching) > d(this.target)) {
+          this.loseTarget();
+          this.target = watching;
+        }
+      }
+    }
+  }
+
+  /** AttackingTarget(): not while watched */
   override attackTarget(t: Living) {
     if (this.canBeSeen(this.getTurf())) {
       if (this.client) this.toChat("<span class='warning'>You cannot attack, there are eyes on you!</span>");
@@ -114,24 +143,110 @@ export class Statue extends HostileAnimal {
     }
     super.attackTarget(t);
   }
+
   override faceAtom(a: Atom) {
     if (!this.canBeSeen(this.getTurf())) super.faceAtom(a);
   }
-  override life(seconds: number) {
-    super.life(seconds);
-    // Whoever is watching (and closer) becomes the new target
-    if (!this.client && this.target) {
-      const watching = this.canBeSeen();
-      if (watching instanceof Living && watching !== this.target) {
-        const d = (a: Atom) => Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y));
-        if (d(watching) < d(this.target)) this.target = watching;
+
+  /** can_be_seen(): a watcher with a client who isn't blind, unless both tiles are dark */
+  canBeSeen(destination: Turf | null = null): Mob | null {
+    if (!this.cannotBeSeen) return null;
+    // No one can see us in the darkness
+    const T = this.getTurf();
+    if (T && destination && T.area?.dynamicLighting) {
+      if (getLumcount(T) < 0.1 && getLumcount(destination) < 0.1) return null;
+      if (T === destination) destination = null;
+    }
+    const checkList: Atom[] = [this];
+    if (destination) checkList.push(destination);
+    // At most two loops
+    for (const check of checkList) {
+      for (const M of world.mobsInView(check, 8)) {
+        if (M === this || !(M instanceof Living)) continue;
+        if (M.client && this.canAttack(M) && !hasUnlimitedSiliconPrivilege(M) && !M.eyeBlind) return M;
       }
+      // Mech pilots see out of their mechs
+      for (const t of world.turfsInRange(check, 8)) {
+        for (const M of t.contents) {
+          if (!M.isType("/obj/mecha")) continue;
+          const occupant = (M as Atom & { occupant?: Living | null }).occupant;
+          if (occupant?.client && !occupant.eyeBlind) return occupant;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** CanAttack(): never clientless mobs */
+  canAttack(L: Atom) {
+    if (L instanceof Living && !L.client && !L.ckey) return false;
+    return true;
+  }
+
+  /** ListTargets() minus the creator, and nobody without a player */
+  override findTarget(): Living | null {
+    let best: Living | null = null;
+    let bestD = Infinity;
+    for (const m of world.mobsInView(this, this.visionRange)) {
+      if (!(m instanceof Living) || m === this || m === this.creator || m.stat === Stat.Dead || !this.canAttack(m)) continue;
+      if (m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f))) continue;
+      const d = Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y));
+      if (d < bestD) {
+        bestD = d;
+        best = m;
+      }
+    }
+    return best;
+  }
+
+  /** It cannot talk */
+  override say(_message: string) {}
+
+  /** Turn to dust when gibbed */
+  override gib() {
+    this.dust();
+  }
+}
+
+/** has_unlimited_silicon_privilege: silicons and admin ghosts */
+function hasUnlimitedSiliconPrivilege(M: Living) {
+  return M.isType("/mob/living/silicon");
+}
+
+/** Flicker Lights: every light around flickers */
+export class FlickerLightsSpell extends AoeTurfSpell {
+  override type = `${SPELL}/aoe_turf/flicker_lights`;
+  override name = "Flicker Lights";
+  override desc = "You will trigger a large amount of lights around you to flicker.";
+  override chargeMax = 300;
+  override clothesReq = false;
+  override range = 14;
+  override cast(targets: Atom[]) {
+    for (const T of targets) for (const L of T.contents) if (L instanceof Light) L.flicker();
+  }
+}
+
+/** Blindness: everyone alive in range is blinded for a moment */
+export class StatueBlindnessSpell extends AoeTurfSpell {
+  override type = `${SPELL}/aoe_turf/blindness`;
+  override name = "Blindness";
+  override desc = "Your prey will be momentarily blind for you to advance on them.";
+  override message = "<span class='notice'>You glare your eyes.</span>";
+  override chargeMax = 600;
+  override clothesReq = false;
+  override range = 10;
+  override cast(targets: Atom[]) {
+    const set = new Set(targets);
+    for (const L of world.mobs) {
+      if (!(L instanceof Living) || L.stat === Stat.Dead) continue;
+      const T = L.getTurf();
+      // blind_eyes()
+      if (T && set.has(T)) L.eyeBlind = Math.max(L.eyeBlind, 4);
     }
   }
 }
-function statueAction(id: string, name: string, state: string, use: (m: Mob) => void): MobAction {
-  return { id, name, icon: "icons/mob/actions/actions_spells.dmi", state, bg: "bg_spell", use };
-}
+
+for (const C of [FlickerLightsSpell, StatueBlindnessSpell]) registerSpell(new C().type, C as unknown as new () => Spell);
 
 // ---- space carp (carp.dm): random colours (silver is rare), the mouth stays its own colour; megacarp regenerate ----
 const CARP_COLORS: Record<string, string> = {

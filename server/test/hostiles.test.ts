@@ -36,6 +36,10 @@ test("mimics and the statue", async () => {
   assert.equal(statue.canBeSeen(), null, "a blinded watcher doesn't count");
   assert.ok(statue.step(8), "moves when nobody is looking");
   human.client = null;
+  // Its powers are real spells
+  const S = await import("../src/game/spells/spell");
+  const types = S.spellsOf(statue).mob.map((sp: any) => sp.type);
+  for (const t of ["aoe_turf/flicker_lights", "aoe_turf/blindness", "targeted/night_vision"]) assert.ok(types.includes(`/obj/effect/proc_holder/spell/${t}`), t);
   statue.qdel();
   human.qdel();
 });
