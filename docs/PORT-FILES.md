@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1352 ported, 1111 typetree only, 465 not ported, 2928 files.
+Totals: 1353 ported, 1110 typetree only, 465 not ported, 2928 files.
 
 ## code
 
@@ -1175,7 +1175,7 @@ Totals: 1352 ported, 1111 typetree only, 465 not ported, 2928 files.
 | bump_teleporter.dm | typetree only | 1 | - |
 | contraband.dm | ported | 91 | [src/game/objects/posters.ts](../server/src/game/objects/posters.ts) |
 | countdown.dm | ported | 10 | [src/game/effects/countdown.ts](../server/src/game/effects/countdown.ts) |
-| effects.dm | ported | 1 | [src/game/antag/cult_comms.ts](../server/src/game/antag/cult_comms.ts), [src/game/effects/effects.ts](../server/src/game/effects/effects.ts), [src/game/spells/spell.ts](../server/src/game/spells/spell.ts) |
+| effects.dm | ported | 1 | [src/game/antag/cult_comms.ts](../server/src/game/antag/cult_comms.ts), [src/game/effects/effects.ts](../server/src/game/effects/effects.ts), [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts), [src/game/spells/spell.ts](../server/src/game/spells/spell.ts) |
 | forcefields.dm | ported | 4 | [src/game/mime.ts](../server/src/game/mime.ts), [src/game/spells/construct_spells.ts](../server/src/game/spells/construct_spells.ts) |
 | glowshroom.dm | ported | 3 | [src/game/botany/grown.ts](../server/src/game/botany/grown.ts) |
 | landmarks.dm | ported | 62 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
@@ -2213,7 +2213,7 @@ Totals: 1352 ported, 1111 typetree only, 465 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| servant.dm | typetree only | 1 | - |
+| servant.dm | ported | 1 | [src/game/mining/lavaland_ruins.ts](../server/src/game/mining/lavaland_ruins.ts) |
 
 ## code/modules/antagonists/monkey
 

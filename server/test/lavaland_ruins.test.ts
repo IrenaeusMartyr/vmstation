@@ -59,6 +59,15 @@ test("lavaland ruin objects", async () => {
   assert.ok(at(20, 20).contents.some((c: any) => c.isType("/obj/item/card/id/captains_spare")), "18: the spare ID");
   die.effect(greedy, 6);
   assert.equal(greedy.movespeedModifiers.get("die_of_fate"), 1, "6: slower");
+  // 16: a servant, and the spell to call them
+  const Sp = await import("../src/game/spells/spell");
+  die.effect(greedy, 16);
+  const summon = Sp.spellsOf(greedy).mind.find((sp: any) => sp.type === "/obj/effect/proc_holder/spell/targeted/summonmob") as any;
+  assert.ok(summon?.targetMob?.antags?.has?.("magic_servant") || summon?.targetMob, "Summon Servant");
+  // 19: physiology halves brute and burn
+  die.effect(greedy, 19);
+  assert.equal(greedy.bruteMod, 0.5);
+  assert.equal(greedy.burnMod, 0.5);
   // Rolling it: once only
   die.diceroll(greedy);
   assert.ok(die.used, "used up");

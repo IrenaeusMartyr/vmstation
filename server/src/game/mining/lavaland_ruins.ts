@@ -23,7 +23,12 @@ import { notifyGhosts } from "../mobs/observer";
 import { Chasm, Lava } from "../turfs/turfs";
 import { registerUI } from "../ui";
 import { explosion } from "../explosion";
-import { infect } from "../disease/disease";
+import { forceContractDisease, makeDisease } from "../disease/disease";
+import { markHellbound } from "../antag/devil";
+import { AntagDatum, Objective } from "../antag/antag";
+import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell } from "../spells/spell";
+import { doSmoke } from "../effects/smoke";
+import { ALL_DIRS, CARDINALS, dirOffset } from "@vmstation/shared";
 import { monkeyize } from "../genetics/mutations";
 import { messageAdmins } from "../announce";
 import { pollGhosts } from "../ghost_poll";
@@ -488,122 +493,155 @@ export class DieOfFate extends Dice {
       user.dropItem(this);
     }
   }
+  /** effect(): the twenty fates */
   effect(user: Human, roll: number) {
-    const t = this.getTurf() ?? user.getTurf();
-    if (!t) return;
-    const say = (m: string) => t.visibleMessage?.(`<span class='userdanger'>${m}</span>`);
-    const here = user.getTurf() ?? t;
-    const smoke = () => typeExists("/obj/effect/particle_effect/smoke") && world.spawn("/obj/effect/particle_effect/smoke", t);
+    const T = this.getTurf() ?? user.getTurf();
+    if (!T) return;
+    const say = (m: string) => T.visibleMessage(`<span class='userdanger'>${m}</span>`);
+    const dropLocation = T;
+    const smoke = () => doSmoke(0, dropLocation);
     switch (roll) {
       case 1:
+        // Dust
         say(`${e(user.name)} turns to dust!`);
+        markHellbound(user);
         user.dust();
         break;
       case 2:
+        // Death
         say(`${e(user.name)} suddenly dies!`);
         user.death();
         break;
-      case 3:
+      case 3: {
+        // Swarm of creatures
         say(`A swarm of creatures surround ${e(user.name)}!`);
-        for (const n of world.neighbours(here, true)) world.spawn("/mob/living/simple_animal/hostile/netherworld", n);
+        const U = user.getTurf();
+        if (U) for (const direction of ALL_DIRS) {
+          const S = U.getStep(direction);
+          if (S) world.spawn("/mob/living/simple_animal/hostile/netherworld", S);
+        }
         break;
+      }
       case 4:
+        // Destroy equipment: everything in them that isn't an implant
         say(`Everything ${e(user.name)} is holding and wearing disappears!`);
-        for (const i of user.allItems()) {
-          if (i.isType("/obj/item/implant")) continue;
-          user.unequip(i, true);
-          i.qdel();
+        for (const I of [...user.contents]) {
+          if (!(I instanceof Item) || I.isType("/obj/item/implant")) continue;
+          if (user.isEquipped(I)) user.unequip(I, true);
+          I.qdel();
         }
         break;
       case 5:
+        // Monkeying
         say(`${e(user.name)} transforms into a monkey!`);
         monkeyize(user);
         break;
       case 6:
+        // Cut speed
         say(`${e(user.name)} starts moving slower!`);
         user.movespeedModifiers.set("die_of_fate", 1);
         break;
       case 7: {
-        say("Unseen forces throw " + e(user.name) + "!");
+        // Throw
+        say(`Unseen forces throw ${e(user.name)}!`);
         user.stun(60);
         user.adjustBruteLoss(50);
-        const dir = pick([[0, 1], [0, -1], [1, 0], [-1, 0]]);
-        const lvl = world.level(here.z)!;
-        const edge = world.turfAt(dir[0] ? (dir[0] > 0 ? lvl.width : 1) : here.x, dir[1] ? (dir[1] > 0 ? lvl.height : 1) : here.y, here.z);
-        if (edge) user.throwAt(edge, 200, 4, null);
+        const throwTarget = edgeTargetTurf(user, pick([...CARDINALS]));
+        if (throwTarget) user.throwAt(throwTarget, 200, 4, null);
         break;
       }
       case 8:
+        // Fueltank explosion
         say(`An explosion bursts into existence around ${e(user.name)}!`);
-        explosion(here, -1, 0, 2, 0);
+        explosion(user.getTurf(), -1, 0, 2, 0, true, false, 2);
         break;
       case 9:
+        // Cold
         say(`${e(user.name)} looks a little under the weather!`);
-        infect(user, "cold");
+        forceContractDisease(user, makeDisease("/datum/disease/cold"), false);
         break;
       case 10:
         say("Nothing seems to happen.");
         break;
       case 11: {
         say("A cookie appears out of thin air!");
-        const c = world.spawn("/obj/item/reagent_containers/food/snacks/cookie", t);
+        const C = world.spawn<Item>("/obj/item/reagent_containers/food/snacks/cookie", dropLocation);
         smoke();
-        c.name = "Cookie of Fate";
+        C.name = "Cookie of Fate";
         break;
       }
       case 12:
+        // Healing
         say(`${e(user.name)} looks very healthy!`);
-        user.fullyHeal(true);
+        user.revive(true);
         break;
       case 13:
+        // Mad dosh
         say(`Mad dosh shoots out of ${e(this.name)}!`);
-        for (const n of world.neighbours(t, true)) {
-          if (prob(50)) world.spawn("/obj/item/stack/spacecash/c1000", n);
+        for (const direction of ALL_DIRS) {
+          const dirturf = T.getStep(direction);
+          if (!dirturf) continue;
+          if (rand(0, 1)) world.spawn("/obj/item/stack/spacecash/c1000", dirturf);
           else {
-            const bag = world.spawn("/obj/item/storage/bag/money", n);
-            for (let i = rand(5, 50); i > 0; i--) world.spawn("/obj/item/coin/gold", bag);
+            const M = world.spawn("/obj/item/storage/bag/money", dirturf);
+            for (let n = rand(5, 50); n > 0; n--) world.spawn("/obj/item/coin/gold", M);
           }
         }
         break;
       case 14:
+        // Free gun
         say("An impressive gun appears!");
         smoke();
-        world.spawn("/obj/item/gun/ballistic/revolver/mateba", t);
+        world.spawn("/obj/item/gun/ballistic/revolver/mateba", dropLocation);
         break;
       case 15:
+        // A random one-use spellbook
         say("A magical looking book drops to the floor!");
         smoke();
-        world.spawn("/obj/item/book/granter/spell/random", t);
+        world.spawn("/obj/item/book/granter/spell/random", dropLocation);
         break;
       case 16: {
+        // A servant, and the spell to summon them
         say("A Dice Servant appears in a cloud of smoke!");
-        const h = world.spawn<Human>("/mob/living/carbon/human", t);
+        const H = world.spawn<Human>("/mob/living/carbon/human", dropLocation);
         smoke();
-        equipOutfit(h, "/datum/outfit/butler");
-        void pollGhosts(`Do you want to play as ${user.realName} Servant?`, 50).then((list) => {
-          const c = shuffle(list)[0];
-          if (!c || h.destroyed) return;
-          messageAdmins(`${e(c.ckey)} was spawned as Dice Servant`);
-          c.setMob(h);
-          h.toChat(`<span class='big bold'>You are ${e(user.realName)}'s magic servant.</span> Serve them well.`);
+        equipOutfit(H, "/datum/outfit/butler");
+        const A = new MagicServant(H, null);
+        A.setupMaster(user);
+        A.onGain();
+        void pollGhosts(`Do you want to play as ${user.realName} Servant?`, 50).then((candidates) => {
+          if (!candidates.length || H.destroyed) return;
+          const C = pick(candidates);
+          messageAdmins(`${e(C.ckey)} was spawned as Dice Servant`);
+          C.setMob(H);
+          A.ckey = C.ckey;
+          A.greet();
         });
+        const S = createSpell<SummonMobSpell>("/obj/effect/proc_holder/spell/targeted/summonmob");
+        S.targetMob = H;
+        mindAddSpell(user, S);
         break;
       }
       case 17:
+        // A traitor kit
         say("A suspicious box appears!");
-        world.spawn("/obj/item/storage/box/syndicate/bundle_A", t);
+        world.spawn("/obj/item/storage/box/syndicate/bundle_A", dropLocation);
         smoke();
         break;
       case 18:
+        // The captain's ID
         say("A golden identification card appears!");
-        world.spawn("/obj/item/card/id/captains_spare", t);
+        world.spawn("/obj/item/card/id/captains_spare", dropLocation);
         smoke();
         break;
       case 19:
+        // Intrinsic resistance
         say(`${e(user.name)} looks very robust!`);
-        user.species = { ...user.species, bruteMod: user.species.bruteMod * 0.5, burnMod: user.species.burnMod * 0.5 };
+        user.bruteMod *= 0.5;
+        user.burnMod *= 0.5;
         break;
       case 20:
+        // A free wizard
         say(`Magic flows out of ${e(this.name)} and into ${e(user.name)}!`);
         world.events.emit("makeWizard", user);
         break;
@@ -611,6 +649,66 @@ export class DieOfFate extends Dice {
     log(LogCategory.Game, `${user.ckey} rolled ${roll} on ${this.name}`);
   }
 }
+
+/** get_edge_target_turf() */
+function edgeTargetTurf(A: Atom, direction: number) {
+  const T = A.getTurf();
+  const L = T ? world.level(T.z) : null;
+  if (!T || !L) return null;
+  const [dx, dy] = dirOffset(direction);
+  const x = dx > 0 ? L.width : dx < 0 ? 1 : T.x;
+  const y = dy > 0 ? L.height : dy < 0 ? 1 : T.y;
+  return world.turfAt(x, y, T.z);
+}
+
+/** /datum/antagonist/magic_servant (antagonists/magic_servant/servant.dm) */
+export class MagicServant extends AntagDatum {
+  override id = "magic_servant";
+  override name = "Magic Servant";
+  override showRoundendReport = false;
+  setupMaster(M: Mob) {
+    this.objectives.push(new ServeObjective(this, `Serve ${M.realName ?? M.name}.`));
+  }
+}
+class ServeObjective extends Objective {
+  explanation: string;
+  constructor(owner: AntagDatum, text: string) {
+    super(owner);
+    this.explanation = text;
+  }
+  check() {
+    return true;
+  }
+}
+
+/** /obj/effect/proc_holder/spell/targeted/summonmob: calls the servant to your side */
+export class SummonMobSpell extends TargetedSpell {
+  override type = "/obj/effect/proc_holder/spell/targeted/summonmob";
+  override name = "Summon Servant";
+  override desc = "This spell can be used to call your servant, whenever you need it.";
+  override chargeMax = 100;
+  override clothesReq = false;
+  override invocation = "JE VES";
+  override invocationType: Spell["invocationType"] = "whisper";
+  override range = -1;
+  // It can't be improved
+  override levelMax = 0;
+  override cooldownMin = 100;
+  override includeUser = true;
+  override actionIconState = "summons";
+  targetMob: Living | null = null;
+  override cast(_targets: Atom[], user: Mob | null) {
+    if (!this.targetMob || !user) return;
+    const Start = user.getTurf();
+    if (!Start) return;
+    for (const direction of ALL_DIRS) {
+      const T = Start.getStep(direction);
+      // Move(): onto any tile it can enter, ending on the last one
+      if (T && !T.density && !T.isBlocked()) this.targetMob.forceMove(T);
+    }
+  }
+}
+registerSpell("/obj/effect/proc_holder/spell/targeted/summonmob", SummonMobSpell as unknown as new () => Spell);
 
 // ================= the sliding puzzle =================
 /** A piece of the picture drawn on the floor (the empty tile, and where pillars collapse) */

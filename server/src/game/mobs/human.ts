@@ -557,6 +557,8 @@ export class Human extends Carbon {
   /** An ethereal's charge-dependent brutemod */
   bruteModOverride: number | null = null;
   speciesArmorOverride: number | null = null;
+  /** physiology.brute_mod */
+  bruteMod = 1;
   /** physiology.burn_mod (Fiery Sweat halves it) */
   burnMod = 1;
   /** physiology.damage_resistance, in percent */
@@ -564,7 +566,7 @@ export class Human extends Carbon {
   /** species/apply_damage: the species' brute and burn modifiers, and the physiology's */
   override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
     amount = (amount * (100 - this.damageResistance)) / 100;
-    if (kind === "brute") amount *= this.bruteModOverride ?? this.species.bruteMod;
+    if (kind === "brute") amount *= (this.bruteModOverride ?? this.species.bruteMod) * this.bruteMod;
     else if (kind === "burn" || kind === "fire") amount *= (this.burnModOverride ?? this.species.burnMod) * this.burnMod;
     const dealt = super.applyDamage(amount, kind, zone, blocked);
     if (dealt > 0) world.events.emit("mobDamaged", this, dealt, kind);

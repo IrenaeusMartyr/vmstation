@@ -148,6 +148,10 @@ const soulOwners = new Map<string, Devil>();
 const damnation = new Map<string, string>();
 const hellbound = new Set<string>();
 export const isHellbound = (m: Mob) => !!m.ckey && hellbound.has(m.ckey);
+/** hellbound = TRUE: never to be revived */
+export function markHellbound(m: Mob) {
+  if (m.ckey) hellbound.add(m.ckey);
+}
 export const ownsSoul = (m: Mob) => !!m.ckey && !soulOwners.has(m.ckey);
 export function soulOwnerOf(m: Mob) {
   return m.ckey ? soulOwners.get(m.ckey) ?? null : null;
