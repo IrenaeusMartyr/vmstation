@@ -2,6 +2,7 @@
 // Easter Sunday to the day after. Easter bunnies hop aboard hiding prize eggs, eggs unwrap into prizes, and the
 // Easter basket shows how many eggs you've found.
 import { stationName } from "./station_name";
+import { randomReagentId } from "./reagents/holder";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -48,6 +49,11 @@ export class Egg extends Snack {
       const colour = pick(["blue", "green", "mime", "orange", "purple", "rainbow", "red", "yellow"]);
       this.iconState = `egg-${colour}`;
       (this as Snack & { itemColor?: string }).itemColor = colour;
+    }
+    // snacks_egg.dm egg/gland: what an abductor gland lays, full of something random
+    if (this.isType("/obj/item/reagent_containers/food/snacks/egg/gland")) {
+      this.reagents?.add(randomReagentId(), 15);
+      this.color = this.reagents?.mixColor() ?? this.color;
     }
   }
   override attackSelf(user: Mob) {

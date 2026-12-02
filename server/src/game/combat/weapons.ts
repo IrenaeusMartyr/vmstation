@@ -275,6 +275,56 @@ export class Gun extends Item {
   triggerGuard = 1;
   /** weapon_weight: WEAPON_LIGHT 1 (can be dual wielded), WEAPON_MEDIUM 2, WEAPON_HEAVY 3 (needs both hands) */
   weaponWeight = 1;
+  /** clumsy_check: clumsy people shoot themselves in the foot with it (laser tag guns turn it off) */
+  clumsyCheck = true;
+  /** The firing pin. Starts as the type's default pin path from the typetree, made into a real pin on initialize */
+  pin: (Item & { pinAuth(u: Mob): boolean; authFail(u: Mob): void }) | null = null;
+
+  override initialize() {
+    super.initialize();
+    // gun/Initialize(): pin = new pin(src)
+    const raw = this.pin as unknown;
+    const path = typeof raw === "string" ? raw : (raw as { $type?: string } | null)?.$type ?? null;
+    this.pin = null;
+    if (path && typeExists(path)) this.pin = world.spawn(path, this) as Gun["pin"];
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(this.pin ? `It has a ${escapeHtml(this.pin.name)} installed.` : "It doesn't have a <b>firing pin</b> installed, and won't fire.");
+    return l;
+  }
+  /** gun/unlock(): a plain firing pin in place of whatever it had (summon guns, admins) */
+  unlock() {
+    this.pin?.qdel();
+    this.pin = world.spawn("/obj/item/firing_pin", this) as Gun["pin"];
+  }
+  /** handle_pins() */
+  handlePins(user: Mob): boolean {
+    if (this.pin) {
+      if (this.pin.pinAuth(user) || this.pin.objFlags & 1) return true;
+      this.pin.authFail(user);
+      return false;
+    }
+    user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s trigger is locked. This weapon doesn't have a firing pin installed!</span>`);
+    return false;
+  }
+  /** can_trigger_gun(): fingers that fit, a willingness to shoot, and the pin's say */
+  canTriggerGun(user: Mob): boolean {
+    if (user instanceof Living && user.hasTrait(Trait.ChunkyFingers) && this.triggerGuard === 1 && !(this as Gun & { triggerGuardAll?: boolean }).triggerGuardAll) {
+      user.toChat("<span class='warning'>Your fingers don't fit in the trigger guard!</span>");
+      return false;
+    }
+    // TRAIT_NOGUNS (highlanders)
+    if (user instanceof Living && user.hasTrait("noguns" as Trait)) {
+      user.toChat("<span class='warning'>You can't bring yourself to use a ranged weapon!</span>");
+      return false;
+    }
+    if (user instanceof Living && user.hasTrait(Trait.Pacifism) && this.harmful()) {
+      user.toChat("<span class='warning'>You don't want to risk harming anyone!</span>");
+      return false;
+    }
+    return this.handlePins(user);
+  }
 
   /** What to shoot next (null = click, empty) */
   nextShot(): string | null {
@@ -299,8 +349,25 @@ export class Gun extends Item {
     super.attack(target, user);
   }
 
-  /** afterattack(): heavy guns take both hands, and a light gun in the other hand fires too (dual wielding) */
+  /** afterattack(): the trigger checks, the clumsy check, heavy guns taking both hands, and a light gun in the
+   * other hand firing too (dual wielding) */
   shoot(target: Atom, user: Mob, bonusSpread = 0, akimbo = false) {
+    const now = Date.now();
+    if (now - this.lastFire < this.fireDelay * 100 + 200) return;
+    if (!this.canTriggerGun(user)) {
+      this.lastFire = now;
+      return;
+    }
+    const from = user.getTurf();
+    if (!from) return;
+    // clumsy people shoot themselves in the foot 40% of the time
+    if (!akimbo && this.clumsyCheck && user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(40)) {
+      user.toChat(`<span class='userdanger'>You shoot yourself in the foot with ${escapeHtml(this.name)}!</span>`);
+      this.lastFire = now;
+      this.shootOwnLeg(user, pick(["l_leg", "r_leg"]));
+      user.dropItem(this);
+      return;
+    }
     if (!akimbo && this.weaponWeight >= 3 && user.getInactiveHeld()) {
       user.toChat(`<span class='warning'>You need both hands free to fire ${escapeHtml(this.name)}!</span>`);
       return;
@@ -310,6 +377,7 @@ export class Gun extends Item {
       let n = 0;
       for (const g of user.held) {
         if (!(g instanceof Gun) || g === this || g.weaponWeight >= 2) continue;
+        if (!g.canTriggerGun(user)) continue;
         // bonus_spread += 24 * weapon_weight (degrees, about two tiles at range here)
         extra += 2 * g.weaponWeight;
         n++;
@@ -318,33 +386,30 @@ export class Gun extends Item {
       }
       bonusSpread += extra;
     }
-    const now = Date.now();
-    if (now - this.lastFire < this.fireDelay * 100 + 200) return;
-    // Golems and the like can't fit a finger in most trigger guards
-    if (user instanceof Living && user.hasTrait(Trait.ChunkyFingers) && this.triggerGuard === 1 && !(this as Gun & { triggerGuardAll?: boolean }).triggerGuardAll) {
-      user.toChat("<span class='warning'>Your fingers don't fit in the trigger guard!</span>");
-      return;
-    }
-    // TRAIT_NOGUNS (highlanders)
-    if (user instanceof Living && user.hasTrait("noguns" as Trait)) {
-      user.toChat("<span class='warning'>You can't bring yourself to use a ranged weapon!</span>");
-      return;
-    }
-    if (user instanceof Living && user.hasTrait(Trait.Pacifism) && this.harmful()) {
-      user.toChat("<span class='warning'>You don't want to risk harming anyone!</span>");
-      return;
-    }
-    const from = user.getTurf();
-    if (!from) return;
-    // Firing pins (combat/pins.ts) get a say in whether the trigger actually goes
-    const trigger = { blocked: false };
-    world.events.emit("gunTrigger", this, user, trigger);
-    if (trigger.blocked) {
-      this.lastFire = now;
-      return;
-    }
     this.lastFire = now;
     user.changeNextMove(4);
+    this.processFire(target, user, from, bonusSpread);
+  }
+  /** process_fire() at the shooter's own leg: no flight, the shot lands where it's aimed */
+  shootOwnLeg(user: Living, zone: string) {
+    const shot = this.nextShot();
+    if (!shot) return;
+    const casing = resolvedVars(shot);
+    const projType = (casing.projectileType as { $type?: string } | string | null);
+    const path = typeof projType === "string" ? projType : projType?.$type;
+    if (!path || !typeExists(path)) return;
+    const p = world.spawn<Projectile>(path, user.getTurf());
+    p.firer = user;
+    p.original = user;
+    p.defZone = zone;
+    p.hit(user);
+    if (!p.destroyed) p.qdel();
+    const snd = (casing.fireSound as string) || this.fireSound;
+    this.playSound(snd, this.fireSoundVolume, true);
+    this.afterShot();
+    this.updateIcon();
+  }
+  processFire(target: Atom, user: Mob, from: Turf, bonusSpread: number) {
     let fired = 0;
     for (let i = 0; i < Math.max(1, this.burstSize); i++) {
       const shot = this.nextShot();
