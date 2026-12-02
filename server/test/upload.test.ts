@@ -28,7 +28,7 @@ test("ai law upload", async () => {
   assert.deepEqual(borg.laws.inherent, ai.laws.inherent, "borg synced");
   up("/obj/item/aiModule/supplied/freeform", (b) => (b.laws = ["Honk."]));
   assert.ok(ai.laws.supplied.includes("Honk."));
-  assert.ok(ai.lawText().some((l: string) => /^5\. Honk\.$/.test(l)), `freeform numbered after the core laws: ${ai.lawText()}`);
+  assert.ok(ai.lawText().some((l: string) => /^5: Honk\.$/.test(l)), `freeform numbered after the core laws: ${ai.lawText()}`);
   up("/obj/item/aiModule/zeroth/oneHuman", (b) => b.setInput(rd, "target", "Bob"));
   assert.equal(ai.laws.zeroth, "Only Bob is human");
   // A second zeroth law doesn't take

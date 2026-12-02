@@ -213,3 +213,16 @@ world.events.on("aiEmpSurge", (ai: AI) => {
   SSshuttle.call("ALERT: Energy surge detected in AI core! Station integrity may be compromised! Initiati--%m091#ar-BZZT", ai.name);
 });
 
+
+// show_laws_verb() (ai/laws.dm)
+addVerb({
+  name: "ai_show_laws",
+  label: "Show Laws",
+  category: "AI Commands",
+  available: isAI,
+  run: (p) => {
+    const ai = p.mob as AI;
+    if (ai.stat === Stat.Dead) return;
+    ai.showLaws();
+  },
+});

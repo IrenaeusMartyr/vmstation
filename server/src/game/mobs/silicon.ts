@@ -18,7 +18,7 @@ import { Airlock, Door } from "../machinery/doors";
 import { Machinery } from "../machinery/machinery";
 import { Cell } from "../combat/weapons";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { pick, prob, rand } from "../util";
 import { namesFile } from "../strings";
 import { registerUI, openUI, type UIHost } from "../ui";
 import { doSparks } from "../effects/effects";
@@ -94,6 +94,8 @@ export interface Laws {
   ion: string[];
   /** Hacked (syndicate board) laws, shown above the ion ones */
   hacked?: string[];
+  /** devillaws: a devil's 666 laws */
+  devillaws?: string[] | null;
 }
 /** ionnum(): the scrambled number ion and hacked laws show */
 const ionnum = () => `${pick(["!", "@", "#", "$", "%", "^", "&"])}${pick(["!", "@", "#", "$", "%", "^", "&", "*"])}${pick(["!", "@", "#", "$", "%", "^", "&", "*"])}${pick(["!", "@", "#", "$", "%", "^", "&", "*"])}`;
@@ -195,20 +197,276 @@ export class Silicon extends Living {
   /** Silicons don't breathe or feel temperature */
   override handleEnvironment() {}
 
+  /** get_law_list() as plain text (the stat panel and logs) */
   lawText(): string[] {
-    const out: string[] = [];
-    // get_law_list(): zeroth, hacked, ion, then inherent and supplied numbered on from 1
-    if (this.laws.zeroth) out.push(`0. ${this.laws.zeroth}`);
-    for (const l of this.laws.hacked ?? []) if (l) out.push(`${ionnum()}. ${l}`);
-    for (const l of this.laws.ion) if (l) out.push(`${ionnum()}. ${l}`);
-    let n = 1;
-    for (const l of this.laws.inherent) if (l) out.push(`${n++}. ${l}`);
-    for (const l of this.laws.supplied) if (l) out.push(`${n++}. ${l}`);
-    return out;
+    return this.getLawList(true, true, false);
   }
 
+  /** get_law_list(): devil, zeroth, hacked, ion, then inherent and supplied numbered on from 1 */
+  getLawList(includeZeroth = false, showNumbers = true, html = true): string[] {
+    const L = this.laws;
+    const data: string[] = [];
+    const col = (c: string, t: string, bold = false) => (html ? `<font color='${c}'>${bold ? `<b>${escapeHtml(t)}</b>` : escapeHtml(t)}</font>` : t);
+    if (includeZeroth && L.devillaws?.length) for (const i of L.devillaws) data.push(`${showNumbers ? "666:" : ""} ${col("#cc5500", i)}`);
+    if (includeZeroth && L.zeroth) data.push(`${showNumbers ? "0:" : ""} ${col("#ff0000", L.zeroth, true)}`);
+    for (const law of L.hacked ?? []) if (law.length) data.push(`${showNumbers ? `${ionnum()}:` : ""} ${col("#660000", law)}`);
+    for (const law of L.ion) if (law.length) data.push(`${showNumbers ? `${ionnum()}:` : ""} ${col("#547DFE", law)}`);
+    let number = 1;
+    for (const law of L.inherent) if (law.length) data.push(`${showNumbers ? `${number++}:` : ""} ${html ? escapeHtml(law) : law}`);
+    for (const law of L.supplied) if (law.length) data.push(`${showNumbers ? `${number++}:` : ""} ${col("#990099", law)}`);
+    return data;
+  }
+
+  /** show_laws() */
   showLaws() {
-    this.toChat(`<b>Obey these laws:</b><br>${this.lawText().map(escapeHtml).join("<br>")}`);
+    this.toChat("<b>Obey these laws:</b>");
+    for (const law of this.getLawList(true)) this.toChat(law);
+  }
+
+  /** post_lawchange(): the new law alert, and the laws shown again */
+  lastLawchangeAnnounce = -1;
+  lawChangeCounter = 0;
+  postLawchange(announce = true) {
+    world.events.emit("siliconNewLaw", this);
+    if (announce && this.lastLawchangeAnnounce !== world.time) {
+      this.toChat("<b>Your laws have been changed.</b>");
+      setTimeout(() => this.showLaws(), 0);
+      this.lastLawchangeAnnounce = world.time;
+    }
+  }
+
+  // ---- the law procs (silicon/laws.dm wrapping datums/ai_laws.dm) ----
+  setLawSixsixsix(law: string[], announce = true) {
+    this.laws.devillaws = law;
+    this.postLawchange(announce);
+  }
+  addInherentLaw(law: string, announce = true) {
+    if (!this.laws.inherent.includes(law)) this.laws.inherent.push(law);
+    this.postLawchange(announce);
+  }
+  clearInherentLaws(announce = true) {
+    this.laws.inherent = [];
+    this.postLawchange(announce);
+  }
+  /** add_supplied_law(): supplied[number] (0-based priority), padding with free slots */
+  addSuppliedLaw(number: number, law: string, announce = true) {
+    while (this.laws.supplied.length < number + 1) this.laws.supplied.push("");
+    this.laws.supplied[number] = law;
+    this.postLawchange(announce);
+  }
+  clearSuppliedLaws(announce = true) {
+    this.laws.supplied = [];
+    this.postLawchange(announce);
+  }
+  addIonLaw(law: string, announce = true) {
+    this.laws.ion.push(law);
+    this.postLawchange(announce);
+  }
+  addHackedLaw(law: string, announce = true) {
+    (this.laws.hacked ??= []).push(law);
+    this.postLawchange(announce);
+  }
+  clearIonLaws(announce = true) {
+    this.laws.ion = [];
+    this.postLawchange(announce);
+  }
+  clearHackedLaws(announce = true) {
+    this.laws.hacked = [];
+    this.postLawchange(announce);
+  }
+  /** clear_zeroth_law(): only removed from an antagonist when forced */
+  clearZerothLaw(force = false, announce = true) {
+    if (force || !this.isSpecialRole()) {
+      this.laws.zeroth = null;
+      this.laws.zerothBorg = null;
+    }
+    this.postLawchange(announce);
+  }
+  clearLawSixsixsix(force = false, announce = true) {
+    const devil = { is: false };
+    world.events.emit("isDevil", this, devil);
+    if (force || !devil.is) this.laws.devillaws = null;
+    this.postLawchange(announce);
+  }
+  /** Whether the silicon (or the shell its AI is deployed in) is an antagonist */
+  isSpecialRole() {
+    const out = { special: false };
+    world.events.emit("siliconSpecialRole", this, out);
+    return out.special;
+  }
+  /** remove_law(): by its number, inherent first then supplied */
+  removeLaw(number: number, announce = true): string | undefined {
+    let removed: string | undefined;
+    const L = this.laws;
+    if (number > 0) {
+      if (L.inherent.length && number <= L.inherent.length) removed = L.inherent.splice(number - 1, 1)[0];
+      else {
+        const supplied: number[] = [];
+        L.supplied.forEach((law, i) => law.length && supplied.push(i));
+        if (supplied.length && number <= L.inherent.length + supplied.length) removed = L.supplied.splice(supplied[number - L.inherent.length - 1], 1)[0];
+      }
+    }
+    this.postLawchange(announce);
+    return removed;
+  }
+  /** replace_random_law(): a random law in the given groups is swapped for this one */
+  replaceRandomLaw(law: string, groups: string[], announce = true): string | null {
+    const L = this.laws;
+    const weights: [string, number][] = [];
+    if (L.zeroth && groups.includes("zeroth")) weights.push(["zeroth", 1]);
+    if (L.ion.length && groups.includes("ion")) weights.push(["ion", L.ion.length]);
+    // The original files the hacked count under the ion group
+    if (L.hacked?.length && groups.includes("hacked")) {
+      const i = weights.findIndex(([g]) => g === "ion");
+      if (i >= 0) weights[i] = ["ion", L.hacked.length];
+      else weights.push(["ion", L.hacked.length]);
+    }
+    if (L.inherent.length && groups.includes("inherent")) weights.push(["inherent", L.inherent.length]);
+    if (L.supplied.length && groups.includes("supplied")) weights.push(["supplied", L.supplied.length]);
+    let replaced: string | null = null;
+    const total = weights.reduce((a, [, w]) => a + w, 0);
+    if (total) {
+      let r = Math.random() * total;
+      let picked = weights[0][0];
+      for (const [g, w] of weights) {
+        if ((r -= w) < 0) {
+          picked = g;
+          break;
+        }
+      }
+      const swap = (list: string[]) => {
+        const i = rand(0, list.length - 1);
+        replaced = list[i];
+        list[i] = law;
+      };
+      if (picked === "zeroth") {
+        replaced = L.zeroth;
+        L.zeroth = law;
+      } else if (picked === "ion") swap(L.ion);
+      else if (picked === "inherent") swap(L.inherent);
+      else if (picked === "supplied") swap(L.supplied);
+    }
+    this.postLawchange(announce);
+    return replaced;
+  }
+  /** shuffle_laws(): the laws in the given groups trade places */
+  shuffleLaws(groups: string[], announce = true) {
+    const L = this.laws;
+    const pool: string[] = [];
+    if (L.ion.length && groups.includes("ion")) pool.push(...L.ion);
+    if (L.hacked?.length && groups.includes("hacked")) pool.push(...L.hacked);
+    if (L.inherent.length && groups.includes("inherent")) pool.push(...L.inherent);
+    if (L.supplied.length && groups.includes("supplied")) pool.push(...L.supplied.filter((x) => x.length));
+    const take = () => pool.splice(rand(0, pool.length - 1), 1)[0];
+    if (L.ion.length && groups.includes("ion")) for (let i = 0; i < L.ion.length; i++) L.ion[i] = take();
+    if (L.hacked?.length && groups.includes("hacked")) for (let i = 0; i < L.hacked.length; i++) L.hacked[i] = take();
+    if (L.inherent.length && groups.includes("inherent")) for (let i = 0; i < L.inherent.length; i++) L.inherent[i] = take();
+    if (L.supplied.length && groups.includes("supplied")) {
+      for (let i = 0; i < L.supplied.length; i++) {
+        if (L.supplied[i].length) L.supplied[i] = take();
+        if (!pool.length) break;
+      }
+    }
+    this.postLawchange(announce);
+  }
+
+  // ---- stating the laws (silicon.dm checklaws/statelaws) ----
+  /** Which laws State Laws says: zeroth and inherent/supplied by number, ion, hacked and devil laws by index */
+  lawcheck: string[] = [];
+  ioncheck: string[] = [];
+  hackedcheck: string[] = [];
+  devillawcheck: string[] = [];
+
+  /** checklaws(): the window for choosing which laws to state */
+  checklaws() {
+    const L = this.laws;
+    const link = (key: string, index: number, label: string) => `<a data-act='toggle' data-p='${escapeHtml(JSON.stringify({ list: key, index }))}'>${label}</a>`;
+    let list = "<b>Which laws do you want to include when stating them for the crew?</b><br><br>";
+    (L.devillaws ?? []).forEach((law, i) => {
+      this.devillawcheck[i] ??= "No";
+      list += `${link("devil", i, `${this.devillawcheck[i]} 666:`)} <font color='#cc5500'>${escapeHtml(law)}</font><br>`;
+    });
+    if (L.zeroth) {
+      // Given law 0's usual nature, it defaults to not being stated
+      this.lawcheck[0] ??= "No";
+      list += `${link("law", 0, `${this.lawcheck[0]} 0:`)} <font color='#ff0000'><b>${escapeHtml(L.zeroth)}</b></font><br>`;
+    }
+    (L.hacked ?? []).forEach((law, i) => {
+      if (!law.length) return;
+      this.hackedcheck[i] ??= "No";
+      list += `${link("hacked", i, `${this.hackedcheck[i]} ${ionnum()}:`)} <font color='#660000'>${escapeHtml(law)}</font><br>`;
+    });
+    L.ion.forEach((law, i) => {
+      if (!law.length) return;
+      this.ioncheck[i] ??= "Yes";
+      list += `${link("ion", i, `${this.ioncheck[i]} ${ionnum()}:`)} <font color='#547DFE'>${escapeHtml(law)}</font><br>`;
+    });
+    let number = 1;
+    for (const law of L.inherent) {
+      if (!law.length) continue;
+      this.lawcheck[number] ??= "Yes";
+      list += `${link("law", number, `${this.lawcheck[number]} ${number}:`)} ${escapeHtml(law)}<br>`;
+      number++;
+    }
+    for (const law of L.supplied) {
+      if (!law.length) continue;
+      this.lawcheck[number] ??= "Yes";
+      list += `${link("law", number, `${this.lawcheck[number]} ${number}:`)} <font color='#990099'>${escapeHtml(law)}</font><br>`;
+      number++;
+    }
+    list += "<br><br><a data-act='statelaws' data-p='{}'>State Laws</a>";
+    this.client?.openWindow({ id: "laws:check", kind: "browse", title: "Laws", width: 500, height: 400, data: { html: list } });
+  }
+
+  /** statelaws(): say the chosen laws aloud, a second apart, through the auto-announce channel */
+  async statelaws(force = false) {
+    const { speak } = await import("../speech");
+    const L = this.laws;
+    const sleep = () => new Promise((r) => setTimeout(r, 1000));
+    const say = (t: string) => speak(this, `${this.radiomod} ${t}`);
+    say("Current Active Laws:");
+    let number = 1;
+    await sleep();
+    for (let i = 0; i < (L.devillaws?.length ?? 0); i++) {
+      if (force || this.devillawcheck[i] === "Yes") {
+        say(`666. ${L.devillaws![i]}`);
+        await sleep();
+      }
+    }
+    if (L.zeroth && (force || this.lawcheck[0] === "Yes")) {
+      say(`0. ${L.zeroth}`);
+      await sleep();
+    }
+    for (let i = 0; i < (L.hacked?.length ?? 0); i++) {
+      const law = L.hacked![i];
+      if (law.length && (force || this.hackedcheck[i] === "Yes")) {
+        say(`${ionnum()}. ${law}`);
+        await sleep();
+      }
+    }
+    for (let i = 0; i < L.ion.length; i++) {
+      const law = L.ion[i];
+      if (law.length && (force || this.ioncheck[i] === "Yes")) {
+        say(`${ionnum()}. ${law}`);
+        await sleep();
+      }
+    }
+    for (const law of L.inherent) {
+      if (!law.length) continue;
+      if (force || this.lawcheck[number] === "Yes") {
+        say(`${number}. ${law}`);
+        number++;
+        await sleep();
+      }
+    }
+    for (const law of L.supplied) {
+      if (!law.length) continue;
+      if (this.lawcheck.length >= number + 1 && (force || this.lawcheck[number] === "Yes")) {
+        say(`${number}. ${law}`);
+        number++;
+        await sleep();
+      }
+    }
   }
 
   setLawset(name: keyof typeof LAWSETS) {
@@ -516,6 +774,46 @@ export class AI extends Silicon {
       world.events.emit("holopadSpeech", T, this, message, language);
       this.toChat(`<i><span class='game say'>Holopad transmitted, <span class='name'>${escapeHtml(this.realName || this.name)}</span> <span class='message robot'>"${escapeHtml(message)}"</span></span></i>`);
     } else this.toChat("No holopad connected.");
+  }
+
+  /** show_laws(): the AI's laws; its synced cyborgs sync up and see theirs */
+  override showLaws(everyone = false) {
+    const who = everyone ? [...world.players].map((p) => p.mob).filter((m): m is Mob => !!m) : [this];
+    for (const m of who) {
+      m.toChat("<b>Obey these laws:</b>");
+      for (const law of this.getLawList(true)) m.toChat(law);
+    }
+    if (!everyone) {
+      for (const R of this.connectedRobots) {
+        if (R.lawupdate) {
+          R.lawsync?.();
+          R.showLaws();
+          R.lawChangeCounter++;
+        }
+      }
+    }
+  }
+
+  /** Stat(): integrity, backup power and the connected cyborgs */
+  override statTabs(): { name: string; lines: [string, string][] }[] {
+    const lines: [string, string][] = [];
+    if (!this.stat) {
+      lines.push(["", `System integrity: ${(this.health + 100) / 2}%`]);
+      // Only shown while in a core
+      if (this.loc?.isTurf()) lines.push(["", `Backup Power: ${this.battery / 2}%`]);
+      const robots = this.connectedRobots;
+      lines.push(["", `Connected cyborgs: ${robots.length}`]);
+      for (const R of robots) {
+        let status = "Nominal";
+        if (R.shell) status = "AI SHELL";
+        else if (R.stat || !R.client) status = "OFFLINE";
+        else if (!R.cell || R.cell.charge <= 0) status = "DEPOWERED";
+        lines.push(["", `${R.name} | S.Integrity: ${R.health}% | Cell: ${R.cell ? `${R.cell.charge}/${R.cell.maxcharge}` : "Empty"} | Module: ${R.module} | Loc: ${R.getTurf()?.area.name ?? "Unknown"} | Status: ${status}`]);
+      }
+      const shells = [...world.mobs].filter((m) => m instanceof Cyborg && m.shell && !m.deployed && m.stat !== Stat.Dead).length;
+      lines.push(["", `AI shell beacons detected: ${shells}`]);
+    } else lines.push(["", "Systems nonfunctional"]);
+    return [{ name: "Status", lines }];
   }
 
   /** last_announcement: the last VOX message, offered again next time */
@@ -1159,7 +1457,8 @@ export class AI extends Silicon {
   extraActions: { id: string; name: string; icon: string; state: string }[] = [];
   override useAction(id: string) {
     if (id === "core") this.viewCore();
-    if (id === "laws") this.showLaws();
+    // The State Laws button opens the law checklist (ai hud /obj/screen/ai/state_laws)
+    if (id === "laws") this.checklaws();
     if (id === "announce") this.client?.send("ai:announce", {});
     if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);
     else if (this.actions.some((a) => a.id === id)) super.useAction(id);
@@ -1227,6 +1526,52 @@ export class Cyborg extends Silicon {
   override type = "/mob/living/silicon/robot";
   /** connected_ai: the AI it's synced to */
   connectedAi: AI | null = null;
+
+  /** show_laws(): syncing first, if slaved to an AI */
+  override showLaws(everyone = false) {
+    if (this.lawupdate) {
+      if (this.connectedAi) {
+        if (this.connectedAi.stat || this.connectedAi.controlDisabled) this.toChat("<b>AI signal lost, unable to sync laws.</b>");
+        else {
+          this.lawsync();
+          this.toChat("<b>Laws synced with AI, be sure to note any changes.</b>");
+        }
+      } else {
+        this.toChat("<b>No AI selected to sync laws with, disabling lawsync protocol.</b>");
+        this.lawupdate = false;
+      }
+    }
+    const who = everyone ? [...world.players].map((p) => p.mob).filter((m): m is Mob => !!m) : [this];
+    for (const m of who) {
+      m.toChat("<b>Obey these laws:</b>");
+      for (const law of this.getLawList(true)) m.toChat(law);
+      if (this.shell) m.toChat("<b>Remember, you are an AI remotely controlling your shell, other AIs can be ignored.</b>");
+      else if (this.connectedAi) m.toChat(`<b>Remember, ${escapeHtml(this.connectedAi.name)} is your master, other AIs can be ignored.</b>`);
+      else if (this.emagged) m.toChat("<b>Remember, you are not required to listen to the AI.</b>");
+      else m.toChat("<b>Remember, you are not bound to any AI, you are not required to listen to them.</b>");
+    }
+  }
+
+  /** lawsync(): copy the master AI's laws (its borg zeroth law, if it has one) */
+  lawsync() {
+    const master = this.connectedAi?.laws;
+    if (master) {
+      const copy = (from: string[] | null | undefined, to: string[]) => {
+        to.length = from?.length ?? 0;
+        (from ?? []).forEach((t, i) => {
+          if (t.length) to[i] = t;
+        });
+        return to;
+      };
+      this.laws.devillaws = copy(master.devillaws, this.laws.devillaws ?? []);
+      copy(master.ion, this.laws.ion);
+      this.laws.hacked = copy(master.hacked, this.laws.hacked ?? []);
+      this.laws.zeroth = master.zerothBorg ? master.zerothBorg : master.zeroth;
+      copy(master.inherent, this.laws.inherent);
+      copy(master.supplied, this.laws.supplied);
+    }
+    world.events.emit("cyborgPictureSync", this);
+  }
 
   /** The module's name ("Medical"), and its type */
   module = "";
@@ -1863,5 +2208,17 @@ world.events.on("preSpeak", (mob: Mob, message: string, takeover: { handled: boo
     takeover.handled = true;
     mob.holopadTalk(message.slice(m[0].length), mob.defaultLanguage() ?? "common");
   }
+});
+
+// The law checklist window (silicon.dm Topic: lawc, lawi, lawh, lawdevil, laws)
+registerUI("laws", (p, action, params) => {
+  const S = p.mob;
+  if (!(S instanceof Silicon)) return;
+  if (action === "statelaws") return void S.statelaws();
+  if (action !== "toggle") return;
+  const index = Number(params.index);
+  const list = params.list === "ion" ? S.ioncheck : params.list === "hacked" ? S.hackedcheck : params.list === "devil" ? S.devillawcheck : S.lawcheck;
+  list[index] = list[index] === "Yes" ? "No" : "Yes";
+  S.checklaws();
 });
 

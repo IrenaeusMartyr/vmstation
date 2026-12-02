@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1201 ported, 1223 typetree only, 504 not ported, 2928 files.
+Totals: 1203 ported, 1222 typetree only, 503 not ported, 2928 files.
 
 ## code
 
@@ -368,7 +368,7 @@ Totals: 1201 ported, 1223 typetree only, 504 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | action.dm | typetree only | 69 | - |
-| ai_laws.dm | typetree only | 26 | - |
+| ai_laws.dm | ported | 26 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
 | armor.dm | typetree only | 1 | - |
 | beam.dm | ported | 2 | [src/game/effects/beam.ts](../server/src/game/effects/beam.ts) |
 | browser.dm | typetree only | 4 | - |
@@ -3607,7 +3607,7 @@ Totals: 1201 ported, 1223 typetree only, 504 not ported, 2928 files.
 | emote.dm | typetree only | 9 | - |
 | examine.dm | not ported | 0 | - |
 | inventory.dm | not ported | 0 | - |
-| laws.dm | not ported | 0 | - |
+| laws.dm | ported | 0 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
 | life.dm | not ported | 0 | - |
 | login.dm | not ported | 0 | - |
 | robot.dm | ported | 16 | [src/game/mobs/carrying.ts](../server/src/game/mobs/carrying.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts) |

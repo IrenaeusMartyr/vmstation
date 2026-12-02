@@ -83,6 +83,28 @@ test("the AI", async () => {
   // Examining an unattended core
   assert.ok(ai.examine(crew).some((l: string) => l.includes("Core.exe has stopped responding")), "unattended core");
 
+  // Laws: changing them announces it; the checklist chooses what State Laws says
+  said.length = 0;
+  // world.time stays 0 in tests, and one announcement per tick is allowed
+  ai.lastLawchangeAnnounce = -1;
+  ai.addIonLaw("THE STATION IS MADE OF CHEESE");
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(said.includes("<b>Your laws have been changed.</b>") && said.some((m) => m.includes("CHEESE")), "announced and shown");
+  assert.equal(ai.removeLaw(1), "You may not injure a human being or, through inaction, allow a human being to come to harm.", "law 1 removed");
+  ai.addSuppliedLaw(2, "Keep the bar stocked.");
+  assert.ok(ai.getLawList(true, true, false).some((l: string) => l.includes("3: Keep the bar stocked.")), "supplied laws number on after inherent");
+  ai.checklaws();
+  assert.equal(ai.ioncheck[0], "Yes", "ion laws are stated by default");
+  // A synced cyborg takes the AI's laws, with the borg zeroth law
+  ai.setZerothLaw("Serve the AI.", "Serve your AI.");
+  const R = world.spawn<any>("/mob/living/silicon/robot", at(6, 6));
+  R.toChat = () => {};
+  R.connectedAi = ai;
+  R.lawupdate = true;
+  R.lawsync();
+  assert.equal(R.laws.zeroth, "Serve your AI.");
+  assert.ok(R.laws.ion.includes("THE STATION IS MADE OF CHEESE"));
+
   // Death unbolts the core and stops the tracking
   ai.adjustOxyLoss(500);
   assert.equal(ai.stat, 3, "dead");
