@@ -651,7 +651,7 @@ export class AI extends Silicon {
   }
 
   /** blob_act() */
-  blobAct() {
+  override blobAct() {
     if (this.stat === Stat.Dead) return false;
     this.adjustBruteLoss(60);
     this.updateHealth();
@@ -1474,6 +1474,12 @@ const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof 
 
 export class Cyborg extends Silicon {
   override type = "/mob/living/silicon/robot";
+  /** blob_act(): hurt while alive, gibbed once dead */
+  override blobAct() {
+    if (this.stat !== Stat.Dead) this.adjustBruteLoss(30);
+    else this.gib();
+    return true;
+  }
   /** connected_ai: the AI it's synced to */
   connectedAi: AI | null = null;
   /** ident: the number in its standard name */

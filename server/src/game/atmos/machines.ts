@@ -33,6 +33,14 @@ function molesFor(pressure: number, volume: number, temp = T20C) {
 // ---- tanks ----
 export class Tank extends Item {
   override type = "/obj/item/tank";
+  /** blob_act(): the tank bursts, letting its air out */
+  override blobAct(B: Atom | null): unknown {
+    if (!B || B.loc !== this.loc) return undefined;
+    const location = this.getTurf();
+    if (location) airOf(location)?.merge(this.air);
+    this.qdel();
+    return undefined;
+  }
   air = new GasMixture(70);
   volume = 70;
   distributePressure = ONE_ATMOSPHERE;

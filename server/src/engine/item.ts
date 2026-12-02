@@ -141,6 +141,12 @@ export class Item extends Obj {
   }
 
   /** EMPs hit whatever's inside too (cells in guns, stuff in bags) */
+  /** blob_act(): items under a blob are eaten */
+  override blobAct(B: Atom | null): unknown {
+    if (B && B.loc === this.loc) this.qdel();
+    return undefined;
+  }
+
   override empAct(severity: number) {
     world.events.emit("empAct", this, severity);
     for (const c of this.contents) c.empAct(severity);

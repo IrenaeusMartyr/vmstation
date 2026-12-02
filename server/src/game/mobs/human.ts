@@ -6,6 +6,7 @@ import { Mob, Stat, Intent } from "../../engine/mob";
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
@@ -207,6 +208,14 @@ export class Carbon extends Living {
   static tongueRule: ((tongueType: string, language: string) => boolean) | null = null;
   static tongueOf: ((c: Carbon) => string | null | undefined) | null = null;
 
+  /** blob_act() */
+  override blobAct(_B: Atom | null): unknown {
+    if (this.stat === Stat.Dead) return undefined;
+    this.toChat("<span class='userdanger'>The blob attacks!</span>");
+    this.adjustBruteLoss(10);
+    return undefined;
+  }
+
   override life(seconds: number) {
     super.life(seconds);
     if (this.stat === Stat.Dead || this.destroyed) return;
@@ -269,6 +278,15 @@ export class Carbon extends Living {
 
 // ---- human ----
 export class Human extends Carbon {
+  /** blob_act(): a hit on the chest, a hand or a leg, through melee armor */
+  override blobAct(_B: Atom | null): unknown {
+    if (this.stat === Stat.Dead) return undefined;
+    this.toChat("<span class='userdanger'>The blob attacks you!</span>");
+    const zone = ranZone(pick(["chest", "l_hand", "r_hand", "l_leg", "r_leg"]));
+    this.applyDamage(5, "brute", zone, this.getArmor(zone, "melee"));
+    return undefined;
+  }
+
   /** The /datum/species type of this human's species */
   speciesPath() {
     return speciesPath(this.speciesId);

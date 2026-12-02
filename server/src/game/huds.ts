@@ -43,6 +43,11 @@ export function toggleSensors(m: Mob) {
   }
 }
 
+/** hud_to_check.hudusers[user]: does this mob see that data HUD */
+export function seesHud(viewer: Mob, type: HudType): boolean {
+  return hudsOf(viewer).includes(type);
+}
+
 function hudsOf(viewer: Mob): HudType[] {
   // Ghosts see the advanced data huds until they toggle them off (show_data_huds)
   if (viewer instanceof Observer) return viewer.dataHudsOn ? [HudType.Security, HudType.Medical, HudType.Diagnostic] : [];

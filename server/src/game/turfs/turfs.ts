@@ -500,6 +500,23 @@ export class Wall extends ClosedTurf implements Smoothable {
     return true;
   }
 
+  /** dent_decals: bullet holes and impact marks, at most MAX_DENT_DECALS (15) */
+  dentDecals: Overlay[] = [];
+  /** add_dent(): WALL_DENT_HIT (1) leaves an impact mark, WALL_DENT_SHOT (2) a bullet hole */
+  addDent(denttype: number, x = Math.floor(Math.random() * 17) - 8, y = Math.floor(Math.random() * 17) - 8) {
+    if (this.dentDecals.length >= 15) return;
+    const decal: Overlay = { icon: "icons/effects/effects", state: denttype === 2 ? "bullet_hole" : `impact${1 + Math.floor(Math.random() * 3)}`, px: x, py: y, layer: 0.5 };
+    this.dentDecals.push(decal);
+    this.addOverlay(decal);
+  }
+
+  /** blob_act(): half the time the wall comes down, otherwise it's dented */
+  override blobAct() {
+    if (prob(50)) this.dismantle(true);
+    else this.addDent(1);
+    return undefined;
+  }
+
   dismantle(disassembled: boolean) {
     const t = this as Turf;
     if (disassembled) world.spawn(this.girderType, t);

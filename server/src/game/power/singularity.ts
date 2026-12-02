@@ -75,6 +75,10 @@ const fieldBlocks = (m: Movable) => m instanceof Living || m instanceof Machiner
 
 export class ContainmentField extends Machinery {
   override type = "/obj/machinery/field/containment";
+  /** blob_act(): the field can't be eaten */
+  override blobAct() {
+    return false;
+  }
   override anchored = true;
   override density = false;
   fg1: FieldGenerator | null = null;
@@ -125,6 +129,11 @@ export class ContainmentField extends Machinery {
 
 export class FieldGenerator extends Machinery {
   override type = "/obj/machinery/field/generator";
+  /** blob_act(): an active generator holds */
+  override blobAct(B: import("../../engine/atom").Atom | null): unknown {
+    if (this.active !== FG.Offline) return 0;
+    return super.blobAct(B);
+  }
   powerLevel = 0;
   active = FG.Offline;
   power = 20;
@@ -348,6 +357,10 @@ const UNEATABLE = ["/mob/dead", "/obj/effect/landmark", "/obj/effect/mapping_hel
 
 export class Singularity extends Obj {
   override type = "/obj/singularity";
+  /** blob_act(): the singularity is not food */
+  override blobAct() {
+    return undefined;
+  }
   override anchored = true;
   override density = true;
   currentSize = STAGE.ONE;
@@ -769,6 +782,11 @@ export class PAPart extends Structure {
 
 export class PAControl extends Machinery implements UIHost {
   override type = "/obj/machinery/particle_accelerator/control_box";
+  /** blob_act() */
+  override blobAct() {
+    if (prob(50)) this.qdel();
+    return undefined;
+  }
   construction = PA.Unsecured;
   reference = "control_box";
   parts: PAPart[] = [];

@@ -1331,7 +1331,7 @@ export class Apc extends PowerMachine implements UIHost {
     this.addTimer(() => this.reset(APC_RESET_EMP), 600);
   }
 
-  blobAct() {
+  override blobAct() {
     this.setBroken();
   }
 

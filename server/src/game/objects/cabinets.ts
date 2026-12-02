@@ -239,7 +239,7 @@ export class FireaxeCabinet extends Structure {
     }
     this.qdel();
   }
-  blobAct() {
+  override blobAct() {
     if (this.fireaxe) {
       this.fireaxe.forceMove(this.loc);
       this.fireaxe = null;

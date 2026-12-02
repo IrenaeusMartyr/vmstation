@@ -8,7 +8,7 @@ import { Stat } from "../../engine/mob";
 import { Human, randomName } from "../mobs/human";
 import { AntagDatum } from "../antag/antag";
 import { makeAbductorTeam } from "../antag/abductor";
-import { Overmind } from "../antag/blob";
+import { blobEventSpawn } from "../antag/blob/index";
 import { NukeOp, nukeState } from "../antag/nukeops";
 import { giveUplink } from "../antag/traitor";
 import { equipOutfit, landmarks } from "../jobs";
@@ -48,23 +48,13 @@ registerEvent({ id: "abductor", name: "Abductors", path: "/datum/round_event_con
 })() });
 
 // ---- blob ----
+// /datum/round_event/ghost_role/blob: announceWhen = -1, so it only announces when faked; the real blob's core makes
+// its own outbreak announcement three minutes after it is placed
 registerEvent({ id: "blob", name: "Blob", path: "/datum/round_event_control/blob", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, run: () => void (async () => {
-  const starts = landmarks("/obj/effect/landmark/blobstart");
-  if (!starts.length) return;
-  const candidates = await pollGhosts("Do you want to play as a blob overmind?", 30);
+  if (!landmarks("/obj/effect/landmark/blobstart").length) return;
+  const candidates = (await pollGhosts("Do you want to play as a blob overmind?", 30)).filter((p) => !p.roleBans.has("blob"));
   if (!candidates.length) return;
-  const p = pick(candidates);
-  const t = pick(starts).getTurf()!;
-  // become_overmind()
-  const o = world.spawn<Overmind>("/mob/camera/blob", t);
-  o.name = o.realName = `Blob Overmind (${rand(1, 999)})`;
-  p.setMob(o);
-  o.spawnTile(t, "core");
-  o.toChat("<span class='big bold' style='color:#80a020'>You are the Blob!</span><br>Click tiles next to your blob to expand (4 resources). Use the buttons to build strong blobs, nodes, factories and resource blobs. Protect your core!");
-  messageAdmins(`${e(p.ckey)} has been made into a blob overmind by an event.`);
-  log(LogCategory.Game, `${p.ckey} was spawned as a blob overmind by an event.`);
-  // announceWhen = -1: the event announces itself only through the blob's own outbreak alert
-  setTimeout(() => priorityAnnounce(`Confirmed outbreak of level 5 biohazard aboard ${stationName()}. All personnel must contain the outbreak.`, "Biohazard Alert", "sound/ai/outbreak5"), 5 * 60 * 1000);
+  blobEventSpawn(pick(candidates));
 })() });
 
 // ---- lone operative ----

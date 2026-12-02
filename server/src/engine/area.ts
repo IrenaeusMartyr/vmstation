@@ -63,6 +63,8 @@ export class Area extends Atom {
   moodMessage = "";
   /** Is this outdoors-ish (space, lavaland) */
   outdoors = false;
+  /** blob_allowed: blobs here count towards critical mass, and the blob may be placed and relocated here */
+  blobAllowed = true;
   /** Valid territory for gang spraypainting, blob, etc */
   validTerritory = true;
   hasGravity = 1;

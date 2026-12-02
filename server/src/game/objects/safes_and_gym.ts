@@ -24,6 +24,10 @@ const link = (act: string, label: string, params: Record<string, unknown> = {}) 
 // ---- safes ----
 export class Safe extends Structure implements UIHost {
   override type = "/obj/structure/safe";
+  /** blob_act(): safes are too tough for the blob */
+  override blobAct() {
+    return undefined;
+  }
   open = false;
   /** Tumbler positions and where they open, 0 to 71 */
   tumbler1Pos = Math.floor(Math.random() * 72);

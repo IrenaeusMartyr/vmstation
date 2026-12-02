@@ -54,6 +54,12 @@ export class NukeOp extends AntagDatum {
 /** The nuke itself */
 export class Nuke extends Machinery implements UIHost {
   override type = "/obj/machinery/nuclearbomb";
+  /** blob_act(): eaten, unless it's already going off */
+  override blobAct() {
+    if (nukeState.detonated) return undefined;
+    this.qdel();
+    return undefined;
+  }
   timerSet = 90;
   timing = false;
   safety = true;

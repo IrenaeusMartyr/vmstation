@@ -65,7 +65,7 @@ export class BrainMob extends Living {
 
   /** You can't blow up brain mobs; it breaks transferring them out of exploding cyborgs */
   override exAct(_severity: number) {}
-  blobAct() {}
+  override blobAct() {}
   /** No eyes and no ears */
   getEyeProtection() {
     return 2;

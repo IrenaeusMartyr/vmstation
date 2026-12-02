@@ -85,6 +85,11 @@ export interface BodypartOwner extends Mob {
 /** /obj/item/bodypart */
 export class Bodypart extends Item {
   override type = "/obj/item/bodypart";
+  /** blob_act(): a severed limb is worn down rather than eaten */
+  override blobAct() {
+    this.takeDamage(this.maxDamage);
+    return undefined;
+  }
   owner: BodypartOwner | null = null;
   originalOwner: BodypartOwner | null = null;
   status = BODYPART_ORGANIC;

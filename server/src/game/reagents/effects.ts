@@ -30,6 +30,8 @@ export interface Effect {
   /** splashed/sprayed/patched onto a mob */
   touch?(m: Living, method: number, volume: number, data?: Record<string, unknown> | null): void;
   turf?(t: Turf, volume: number): void;
+  /** on_mob_end_metabolize(): the last of it left the body */
+  end?(m: Carbon): void;
 }
 
 const EFFECTS = new Map<string, Effect>();
@@ -286,6 +288,7 @@ export function metabolize(m: Carbon, seconds: number) {
       console.warn(`reagent ${r.path} threw an error:`, err);
     }
     h.remove(r.path, def.metabolizationRate * (seconds / 2));
+    if (!h.has(r.path)) e?.end?.(m);
   }
   drunkEffects(m);
 }

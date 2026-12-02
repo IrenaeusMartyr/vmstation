@@ -49,6 +49,13 @@ type MechActionId = "eject" | "internals" | "cycle" | "lights" | "stats" | "stra
 
 export class Mecha extends Obj {
   override type = "/obj/mecha";
+  /** blob_act() */
+  override blobAct(B: Atom | null): unknown {
+    log(LogCategory.Attack, `${this.name} was attacked by a blob`);
+    this.takeDamage(30, "brute", "melee");
+    void B;
+    return undefined;
+  }
   override density = true;
   override anchored = true;
   occupant: Living | null = null;

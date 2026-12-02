@@ -243,6 +243,10 @@ export class Atom extends Datum {
   }
   /** Fire touching you */
   fireAct(temp: number, volume: number): void {}
+  /** blob_act(): the blob (B, a blob structure) is eating or attacking this */
+  blobAct(B: Atom | null): unknown {
+    return undefined;
+  }
   /** rad_act(): a radiation wave passed through us */
   radAct(strength: number): void {}
   /** rad_insulation: how much of a passing wave gets through (1 = all of it) */

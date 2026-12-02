@@ -113,6 +113,8 @@ export function processSpacemove(AM: Movable, movementDir = 0): boolean {
   const M = AM as unknown as Mob;
   // A spacewalking mob, or the movable rules
   if ((M as Mob & { spacewalk?: boolean }).spacewalk || movableSpacemove(AM)) return true;
+  // Mobs with their own Process_Spacemove() (blob mobs hold on to any blob next to them)
+  if ((M as Mob & { processSpacemoveOverride?(): boolean }).processSpacemoveOverride?.()) return true;
   const backup = getSpacemoveBackup(M);
   if (backup) {
     // Pushing off something loose sends it the other way

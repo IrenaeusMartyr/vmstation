@@ -3,6 +3,8 @@ import { Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
+import type { Atom } from "./atom";
+import { initial } from "./typetree";
 import { world } from "./world";
 import { Intent } from "./mob";
 
@@ -199,6 +201,17 @@ export class Obj extends Movable {
       return true;
     }
     return false;
+  }
+
+  /** blob_act(): heavy damage, unless it's hidden under an intact floor */
+  override blobAct(B: Atom | null): unknown {
+    const T = this.loc;
+    if (T?.isTurf() && (T as Atom & { intact?: boolean }).intact) {
+      const level = (this as Obj & { level?: number }).level ?? initial<number>(this.type, "level") ?? 2;
+      if (level === 1) return undefined;
+    }
+    this.takeDamage(400, "brute", "melee", false);
+    return undefined;
   }
 
   override exAct(severity: number) {

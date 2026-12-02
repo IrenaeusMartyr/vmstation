@@ -106,6 +106,10 @@ export class PaiCard extends Item {
 
 export class Pai extends Silicon {
   override type = "/mob/living/silicon/pai";
+  /** blob_act(): the blob ignores pAIs */
+  override blobAct() {
+    return false;
+  }
   card: PaiCard | null = null;
   master: string | null = null;
   directive = "Serve your master.";

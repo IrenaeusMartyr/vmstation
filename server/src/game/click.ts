@@ -43,6 +43,8 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
 
   // The AI has its own ClickOn(), modifiers and double clicks included (_onclick/ai.dm)
   if (mob instanceof AI) return mob.aiClickOn(target, params);
+  // Other mobs with their own ClickOn() handle every click themselves (the blob overmind, _onclick/overmind.dm)
+  if ((mob as Mob & { customClickOn?(t: Atom, p: ClickParams): boolean }).customClickOn?.(target, params)) return;
 
   if (params.button === "middle") {
     if (params.shift) return pointAt(mob, target);

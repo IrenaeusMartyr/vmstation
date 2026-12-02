@@ -67,6 +67,10 @@ export class Structure extends Obj {
 
 export class Lattice extends Structure {
   override type = "/obj/structure/lattice";
+  /** blob_act(): the blob grows over lattices */
+  override blobAct() {
+    return undefined;
+  }
   override density = false;
   override buildingMaterial = "/obj/item/stack/rods";
   override buildingAmount = 1;

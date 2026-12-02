@@ -88,6 +88,22 @@ export let mainSupermatterEngine: Supermatter | null = null;
 
 export class Supermatter extends PowerMachine {
   override type = "/obj/machinery/power/supermatter_crystal";
+  /** blob_act(): the blob burns itself on the crystal, feeding it; a weak blob is consumed outright */
+  override blobAct(B: Atom | null): unknown {
+    if (!B || this.getTurf()?.isType("/turf/open/space")) return undefined;
+    const blob = B as Atom & { objIntegrity: number; takeDamage(a: number, t: string): number } & Movable;
+    this.playSound("sound/effects/supermatter.ogg", 50, true);
+    // Damage equal to half the blob's remaining health before it tried to eat the crystal
+    this.damage += blob.objIntegrity * 0.5;
+    if (blob.objIntegrity > 100) {
+      blob.visibleMessage(`<span class='danger'>${escapeHtml(blob.name)} strikes at ${escapeHtml(this.name)} and flinches away!</span>`, undefined, "<span class='italics'>You hear a loud crack as you are washed with a wave of heat.</span>");
+      blob.takeDamage(100, "burn");
+    } else {
+      blob.visibleMessage(`<span class='danger'>${escapeHtml(blob.name)} strikes at ${escapeHtml(this.name)} and rapidly flashes to ash.</span>`, undefined, "<span class='italics'>You hear a loud crack as you are washed with a wave of heat.</span>");
+      this.consume(blob);
+    }
+    return undefined;
+  }
   gasefficency = 0.15;
   baseIconState = "darkmatter";
   finalCountdown = false;

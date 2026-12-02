@@ -103,6 +103,11 @@ function allContents(a: Atom): Atom[] {
 
 export class HolodeckComputer extends Computer implements UIHost {
   override type = "/obj/machinery/computer/holodeck";
+  /** blob_act(): the program shuts down first */
+  override blobAct(B: import("../../engine/atom").Atom | null): unknown {
+    this.emergencyShutdown();
+    return super.blobAct(B);
+  }
   uiKind = "tgui_page";
   uiSize: [number, number] = [400, 500];
   linked: Area | null = null;

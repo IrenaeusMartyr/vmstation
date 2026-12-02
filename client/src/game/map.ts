@@ -779,6 +779,29 @@ export class MapScene extends Phaser.Scene {
         this.tweens.add({ targets: t.container, angle: (t.snap.turn ?? 0) + 360, duration: f.duration ?? 400, onComplete: () => t.container.setAngle(t.snap.turn ?? 0) });
         return;
       }
+      if (f.overlay && t && f.icon && f.state) {
+        // flick_overlay_view(): an icon state over the atom for a while, following it as it moves
+        const icon = f.icon;
+        const state = f.state;
+        void loadIcon(icon).then((meta) => {
+          const def = meta?.states[state];
+          if (!meta || !def || !t.container.active) return;
+          const img = this.add.sprite(-TILE / 2, TILE / 2, icon, frameIndex(def, SOUTH, 0)).setOrigin(0, 1);
+          const tint = colorToInt(f.color);
+          if (tint !== null) img.setTint(tint);
+          t.container.add(img);
+          let frame = 0;
+          const step = () => {
+            if (!img.active || def.frames <= 1) return;
+            frame = (frame + 1) % def.frames;
+            img.setFrame(frameIndex(def, SOUTH, frame));
+            this.time.delayedCall(Math.max(50, (def.delay?.[frame] ?? 1) * 100), step);
+          };
+          if (def.frames > 1) this.time.delayedCall(Math.max(50, (def.delay?.[0] ?? 1) * 100), step);
+          this.time.delayedCall(f.duration ?? 800, () => img.destroy());
+        });
+        return;
+      }
       if (f.icon && f.x !== undefined && f.y !== undefined && f.fall !== undefined) {
         // A drop pod coming in at an angle from 400 pixels out (supplypod.dm DPfall)
         const c = tileCenter(f.x, f.y);

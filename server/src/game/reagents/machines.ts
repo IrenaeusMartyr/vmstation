@@ -12,7 +12,8 @@ import { openUI } from "../ui";
 import { Reagents, REAGENTS, reagentName, TOUCH } from "./holder";
 import { ReagentContainer, GlassContainer, Snack } from "./containers";
 import { log, LogCategory } from "../../log";
-import { clamp } from "../util";
+import { clamp, prob } from "../util";
+import { explosion } from "../explosion";
 
 export class ChemDispenser extends Machinery implements UIHost {
   override type = "/obj/machinery/chem_dispenser";
@@ -112,6 +113,11 @@ export class ChemDispenser extends Machinery implements UIHost {
 /** ChemMaster 3000: pills, patches, bottles, and the buffer */
 export class ChemMaster extends Machinery implements UIHost {
   override type = "/obj/machinery/chem_master";
+  /** blob_act() */
+  override blobAct() {
+    if (prob(50)) this.qdel();
+    return undefined;
+  }
   beaker: ReagentContainer | null = null;
   buffer = new Reagents(100, null);
   /** 1 = move buffer back to beaker, 0 = destroy */
@@ -217,6 +223,16 @@ export class ChemMaster extends Machinery implements UIHost {
 /** Water tanks, fuel tanks, beer kegs, pepper spray refillers... */
 export class ReagentDispenserTank extends Structure {
   override type = "/obj/structure/reagent_dispensers";
+  /** blob_act(): fuel tanks explode and beer kegs burst */
+  override blobAct() {
+    if (this.isType("/obj/structure/reagent_dispensers/fueltank")) this.boom();
+    else if (this.isType("/obj/structure/reagent_dispensers/beerkeg")) {
+      const t = this.getTurf();
+      if (t) explosion(t, 0, 3, 5, 7, true);
+      if (!this.destroyed) this.qdel();
+    }
+    return undefined;
+  }
   tankVolume = 1000;
   reagentId = "/datum/reagent/water";
   reagents!: Reagents;

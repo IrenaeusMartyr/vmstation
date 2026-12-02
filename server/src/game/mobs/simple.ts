@@ -11,7 +11,7 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { resolvedVars } from "../../engine/typetree";
 import { Obj } from "../../engine/obj";
-import type { Trait } from "../../engine/traits";
+import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { Subsystem, Master } from "../../controllers/master";
 import { pick, prob, rand } from "../util";
@@ -61,6 +61,46 @@ export class SimpleAnimal extends Living {
 
   override hasHands() {
     return this.dextrous;
+  }
+
+  /** damage_coeff: how much of each damage type actually hurts. Stamina does nothing to simple animals by default */
+  damageCoeff: Record<string, number> = { brute: 1, fire: 1, tox: 1, clone: 1, stamina: 0, oxy: 1 };
+
+  /** adjustHealth(): every kind of damage a simple animal takes is kept as brute loss */
+  adjustHealth(amount: number, update = true, forced = false): number {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
+    this.bruteLoss = Math.round(Math.max(0, Math.min(this.bruteLoss + amount, this.maxHealth)) * 10) / 10;
+    if (update) this.updateHealth();
+    return amount;
+  }
+  private coeffed(kind: string, amount: number, update: boolean, forced: boolean): number {
+    if (forced) return this.adjustHealth(amount, update, forced);
+    const c = this.damageCoeff[kind] ?? 1;
+    return c ? this.adjustHealth(amount * c, update, forced) : 0;
+  }
+  override adjustBruteLoss(amount: number, update = true, forced = false) {
+    return this.coeffed("brute", amount, update, forced);
+  }
+  override adjustFireLoss(amount: number, update = true, forced = false) {
+    return this.coeffed("fire", amount, update, forced);
+  }
+  override adjustOxyLoss(amount: number, update = true, forced = false) {
+    return this.coeffed("oxy", amount, update, forced);
+  }
+  override adjustToxLoss(amount: number, update = true, forced = false) {
+    return this.coeffed("tox", amount, update, forced);
+  }
+  override adjustCloneLoss(amount: number, update = true, forced = false) {
+    return this.coeffed("clone", amount, update, forced);
+  }
+  override adjustStaminaLoss(_amount: number, _update = true) {
+    return 0;
+  }
+
+  /** blob_act() */
+  override blobAct(_B: Atom | null): unknown {
+    this.adjustBruteLoss(20);
+    return undefined;
   }
 
   /** speed: movement delay, where the default of 1 moves like a running human */

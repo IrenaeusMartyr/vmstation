@@ -16,6 +16,11 @@ export class Effect extends Obj {
     return 0;
   }
   override exAct(_severity?: number) {}
+  /** blob_act(): effects are left alone, but decals (except chem puffs) under a blob are eaten */
+  override blobAct(B: import("../../engine/atom").Atom | null): unknown {
+    if (this.isType("/obj/effect/decal") && !this.isType("/obj/effect/decal/chempuff") && B && B.loc === this.loc) this.qdel();
+    return undefined;
+  }
   /** Effects aren't blown about by spacewind */
   override experiencePressureDifference() {}
 }

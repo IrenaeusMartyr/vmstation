@@ -163,7 +163,7 @@ export class Cell extends Item {
     }
   }
 
-  blobAct() {
+  override blobAct() {
     this.exAct(1);
   }
 

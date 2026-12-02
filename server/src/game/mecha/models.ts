@@ -200,6 +200,14 @@ export class DurandShield extends Effect {
 
 export class Durand extends Mecha {
   override type = "/obj/mecha/combat/durand";
+  /** blob_act(): the defense grid soaks up attacks from in front */
+  override blobAct(B: Atom | null): unknown {
+    if (B && this.defenseCheck(B.getTurf())) {
+      this.absorb(400);
+      return undefined;
+    }
+    return super.blobAct(B);
+  }
   shield: DurandShield | null = null;
   override initialize() {
     super.initialize();

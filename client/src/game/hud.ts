@@ -85,6 +85,8 @@ export class Hud {
 
   set(d: HudPacket) {
     this.data = { ...this.data, ...d };
+    // Every hud packet is complete; screen objects belong to the mob that sent them
+    if (!("screenObjs" in d)) delete this.data.screenObjs;
     this.rebuild();
   }
 
@@ -214,6 +216,14 @@ export class Hud {
       const lang = this.addEl({ key: "language", tx: W - 4, ox: 6, ty: 1, oy: 21, bg: null, action: "language" });
       this.draw(lang, UI, "talk_wheel");
     }
+    // Screen objects at their original screen_locs (datum/hud/blob_overmind, datum/hud/blobbernaut)
+    for (const o of d.screenObjs ?? []) {
+      const loc = parseScreenLoc(o.loc, W, this.viewH());
+      if (!loc) continue;
+      const el = this.addEl({ key: `screen-${o.id}`, tx: loc.tx, ox: loc.ox, ty: loc.ty, oy: loc.oy, bg: null, action: o.clickable ? `act:${o.id}` : undefined });
+      this.draw(el, o.icon, o.state);
+      if (o.text) this.drawText(el, o.text, o.textColor ?? "#ffffff");
+    }
     // alerts down the right edge from the top (ui_alert1 and down), for everyone: ghosts get their notifications here
     // ui_alert1..5: EAST-1:28,CENTER+5:27 and down, two pixels closer each
     (d.alerts ?? []).forEach((a, i) => {
@@ -319,6 +329,15 @@ export class Hud {
     return null;
   }
 
+  /** maptext centred on an element (the blob's power and health readouts) */
+  private drawText(el: El, text: string, color: string) {
+    const p = this.pos(el.tx, el.ox, el.ty, el.oy);
+    const t = this.scene.add.text(p.x + TILE / 2 + 6, p.y + TILE / 2, text, { fontFamily: "Verdana, sans-serif", fontSize: "8px", color, resolution: 3 }).setOrigin(0.5, 0.5);
+    this.scene.hudLayer.add(t);
+    t.setDepth(3);
+    el.objs.push(t);
+  }
+
   /** Original storage boxes: block tiles from 4:16,2:16, items on them, the close button at the end of the row */
   private drawStorage(st: NonNullable<HudPacket["storage"]>) {
     const GEN = "icons/mob/screen_gen";
@@ -388,4 +407,26 @@ function zoneAt(x: number, y: number, current: string): string {
     if (x >= 16 && x <= 20) return "l_leg";
   }
   return current;
+}
+
+/**
+ * A BYOND screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,NORTH:-3") as hud tile coordinates: each
+ * axis is an anchor (WEST/EAST/CENTER/SOUTH/NORTH or a number) with an optional tile offset and a pixel offset
+ */
+export function parseScreenLoc(loc: string, viewW: number, viewH: number): { tx: number; ox: number; ty: number; oy: number } | null {
+  const parts = loc.split(",");
+  if (parts.length !== 2) return null;
+  const axis = (part: string, horizontal: boolean) => {
+    const m = /^\s*([A-Z]+|\d+)([+-]\d+)?(?::(-?\d+))?\s*$/.exec(part);
+    if (!m) return null;
+    const size = horizontal ? viewW : viewH;
+    const anchors: Record<string, number> = horizontal ? { WEST: 1, EAST: size, CENTER: Math.ceil(size / 2) } : { SOUTH: 1, NORTH: size, CENTER: Math.ceil(size / 2) };
+    const base = /^\d+$/.test(m[1]) ? Number(m[1]) : anchors[m[1]];
+    if (base === undefined) return null;
+    return { tile: base + Number(m[2] ?? 0), px: Number(m[3] ?? 0) };
+  };
+  const x = axis(parts[0], true);
+  const y = axis(parts[1], false);
+  if (!x || !y) return null;
+  return { tx: x.tile, ox: x.px, ty: y.tile, oy: y.px };
 }

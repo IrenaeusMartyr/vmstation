@@ -46,6 +46,11 @@ export class GravityPart extends Machinery {
 
 export class GravityGenerator extends Machinery implements UIHost {
   override type = "/obj/machinery/gravity_generator/main";
+  /** blob_act() */
+  override blobAct() {
+    if (prob(20)) this.setBroken();
+    return undefined;
+  }
   on = true;
   breaker = true;
   charging = Charging.Idle;

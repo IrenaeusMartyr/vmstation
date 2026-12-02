@@ -186,6 +186,9 @@ export interface HudPacket {
   alerts?: { id: string; icon: string; state: string; name: string; desc: string; overlay?: { icon: string; state: string } }[];
   /** Ghosts: draw the ghost buttons (jump to mob, orbit, re-enter corpse, teleport, pAI) */
   ghostButtons?: boolean;
+  /** Screen objects placed by their original screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,CENTER:17"),
+   *  optionally with maptext. Clicking one sends it as an action (the blob overmind's and blobbernaut's HUDs) */
+  screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   actions?: { id: string; name: string; icon: string; state: string }[];
   /** Full screen overlays like blindness, flash, nearsighted, crit */
@@ -321,4 +324,6 @@ export interface FxPacket {
   duration?: number;
   /** flick with an icon: drop the sprite onto the tile from far away at this angle (degrees), like a drop pod */
   fall?: number;
+  /** flick with an icon and overlay: flick_overlay_view(), the icon state drawn over the atom for `duration` ms */
+  overlay?: boolean;
 }

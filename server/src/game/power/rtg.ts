@@ -52,6 +52,11 @@ export class Rtg extends PowerMachine {
 
 export class VoidCore extends Rtg {
   override type = "/obj/machinery/power/rtg/abductor";
+  /** blob_act(): it overloads */
+  override blobAct() {
+    this.overload();
+    return undefined;
+  }
   override irradiate = false;
   /** is it about to explode? */
   goingKaboom = false;

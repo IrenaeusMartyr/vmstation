@@ -167,7 +167,7 @@ export class LightConstruct extends Structure {
     return super.attackBy(W, user, params);
   }
 
-  blobAct(B: { loc: unknown } | null) {
+  override blobAct(B: { loc: unknown } | null) {
     if (B && B.loc === this.loc) this.qdel();
   }
 

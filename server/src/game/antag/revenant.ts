@@ -29,6 +29,10 @@ const INVISIBILITY_REVENANT = 50;
 // ---- the revenant ----
 export class Revenant extends SimpleAnimal {
   override type = "/mob/living/simple_animal/revenant";
+  /** blob_act(): blobs aren't in tune with the spirit world */
+  override blobAct() {
+    return undefined;
+  }
   essence = 75;
   essenceRegenCap = 75;
   essenceRegenerating = true;
