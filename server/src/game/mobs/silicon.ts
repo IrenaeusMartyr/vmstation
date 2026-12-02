@@ -18,9 +18,10 @@ import { Airlock, Door } from "../machinery/doors";
 import { Machinery } from "../machinery/machinery";
 import { Cell } from "../combat/weapons";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
+import { pick, prob } from "../util";
 import { namesFile } from "../strings";
 import { registerUI, openUI, type UIHost } from "../ui";
+import { doSparks } from "../effects/effects";
 import { Radio, broadcast, FREQS } from "../radio";
 import { cameranet, USE_STATIC_NONE, USE_STATIC_OPAQUE, type CameraChunk } from "../silicon/cameranet";
 import { Camera } from "../machinery/camera";
@@ -43,6 +44,14 @@ const POWER_RESTORATION_APC_FOUND = 3;
 /** CALL_BOT_COOLDOWN */
 const CALL_BOT_COOLDOWN = 900;
 
+// ---- the core display (ai.dm pick_icon, GLOB.ai_core_display_screens) ----
+export const AI_CORE_DISPLAY_SCREENS = [":thinking:", "Alien", "Angel", "Banned", "Bliss", "Blue", "Clown", "Database", "Dorf", "Firewall", "Fuzzy", "Gentoo", "Glitchman", "Gondola", "Goon", "Hades", "Heartline", "Helios", "House", "Inverted", "Matrix", "Monochrome", "Murica", "Nanotrasen", "Not Malf", "President", "Random", "Rainbow", "Red", "Red October", "Static", "Syndicat Meow", "Text", "Too Deep", "Triumvirate", "Triumvirate-M", "Weird"];
+/** resolve_ai_icon() */
+export function resolveAiIcon(input: string | null) {
+  if (!input || !AI_CORE_DISPLAY_SCREENS.includes(input)) return "ai";
+  if (input === "Random") input = pick(AI_CORE_DISPLAY_SCREENS.filter((s) => s !== "Random"));
+  return `ai-${input.toLowerCase()}`;
+}
 /** The AI's click hooks on atoms: AICtrlClick(), AIShiftClick() and so on. True if the atom has one */
 function aiHook(A: Atom, name: "aiCtrlClick" | "aiShiftClick" | "aiAltClick" | "aiCtrlShiftClick", user: Mob) {
   const fn = (A as Atom & Record<string, unknown>)[name];
@@ -114,6 +123,8 @@ export class Silicon extends Living {
   builtInCamera: Camera | null = null;
   /** The built in radio. Silicons get every station channel */
   radio: Radio | null = null;
+  /** The radio prefix used for automatic announcements (stating laws): ";" for the AI */
+  radiomod = "";
   laws: Laws = { zeroth: null, inherent: [...LAWSETS.asimov], supplied: [], ion: [] };
 
   /** queueAlarm(): alarm messages are gathered for three seconds, then shown (summarised if there are many) */
@@ -217,7 +228,14 @@ export class Silicon extends Living {
   /** ; and :e go out over the built in radio */
   talkIntoRadio(text: string, key: string, language: string): boolean {
     if (!this.radio) return false;
-    if (this instanceof AI && !this.radioEnabled && key !== "binary") return false;
+    if (this instanceof AI && key !== "binary") {
+      // ai/radio(): nothing while depowered; the card's switch turns the transmitter off
+      if (this.incapacitated()) return false;
+      if (!this.radioEnabled) {
+        this.toChat("<span class='danger'>Your radio transmitter is offline!</span>");
+        return false;
+      }
+    }
     if (key === "binary") {
       this.binarySay(text);
       return true;
@@ -315,6 +333,7 @@ export const aiEyes = new Set<AIEye>();
 
 export class AI extends Silicon {
   override type = "/mob/living/silicon/ai";
+  override radiomod = ";";
   override anchored = true;
   aiEye: AIEye | null = null;
   core = "ai";
@@ -384,13 +403,101 @@ export class AI extends Silicon {
     this.deployedShell.toChat("<span class='danger'>Your remote connection has been reset!</span>");
     world.events.emit("aiShellUndeploy", this.deployedShell);
   }
+  // ---- ai_defense.dm ----
+
   override empAct(severity: number) {
     super.empAct(severity);
     this.disconnectShell();
+    if (prob(30)) {
+      if (prob(50)) this.viewCore();
+      else world.events.emit("aiEmpSurge", this);
+    }
   }
 
+  override exAct(severity: number) {
+    switch (severity) {
+      case 1:
+        this.gib();
+        break;
+      case 2:
+        if (this.stat !== Stat.Dead) {
+          this.adjustBruteLoss(60);
+          this.adjustFireLoss(60);
+        }
+        break;
+      case 3:
+        if (this.stat !== Stat.Dead) this.adjustBruteLoss(30);
+        break;
+    }
+  }
+
+  /** blob_act() */
+  blobAct() {
+    if (this.stat === Stat.Dead) return false;
+    this.adjustBruteLoss(60);
+    this.updateHealth();
+    return true;
+  }
+
+  /** attacked_by(): sparks when it takes real damage */
+  override attackedBy(item: Item, user: Mob) {
+    if (item.force && item.damtype !== "stamina" && this.stat !== Stat.Dead) doSparks(5, this);
+    super.attackedBy(item, user);
+  }
+
+  /** flash_act(): no eyes, no flashing */
+  override flash(_intensity: number, _ds: number) {}
+
+  // ---- examine.dm ----
+
+  override examine(user: Mob) {
+    const l = [`<span class='info'>*---------*\nThis is <em>${escapeHtml(this.name)}</em>!`];
+    if (this.stat === Stat.Dead) l.push("<span class='deadsay'>It appears to be powered-down.</span>");
+    else {
+      if (this.bruteLoss) l.push(this.bruteLoss < 30 ? "<span class='warning'>It looks slightly dented.</span>" : "<span class='warning'><b>It looks severely dented!</b></span>");
+      if (this.fireLoss) l.push(this.fireLoss < 30 ? "<span class='warning'>It looks slightly charred.</span>" : "<span class='warning'><b>Its casing is melted and heat-warped!</b></span>");
+      if (this.deployedShell) l.push("The wireless networking light is blinking.\n");
+      else if (!this.shunted && !this.client) l.push(`${escapeHtml(this.name)}Core.exe has stopped responding! NTOS is searching for a solution to the problem...\n`);
+    }
+    l.push("*---------*</span>");
+    return l;
+  }
+
+  // ---- say.dm ----
+
+  /** holopad_talk(): speak from the holopad the AI's hologram is on */
+  holopadTalk(message: string, language: string) {
+    message = message.trim();
+    if (!message) return;
+    const T = this.current;
+    if (T?.isType("/obj/machinery/holopad") && (T as Atom & { hologram?: { ai?: unknown } | null }).hologram?.ai === this) {
+      const padturf = T.getTurf();
+      log(LogCategory.Say, `${this.ckey}/${this.name} (HOLOPAD in ${padturf ? `${padturf.area.name} ${padturf.x},${padturf.y},${padturf.z}` : "(UNKNOWN)"}): ${message}`);
+      world.events.emit("holopadSpeech", T, this, message, language);
+      this.toChat(`<i><span class='game say'>Holopad transmitted, <span class='name'>${escapeHtml(this.realName || this.name)}</span> <span class='message robot'>"${escapeHtml(message)}"</span></span></i>`);
+    } else this.toChat("No holopad connected.");
+  }
+
+  /** last_announcement: the last VOX message, offered again next time */
+  lastVoxAnnouncement = "";
+  /** The core display picked by the player (pick_icon) */
+  displayIconOverride: string | null = null;
+  /** The core display's icon state, from resolve_ai_icon() */
+  coreDisplay = "ai";
+  /** set_core_display_icon() */
+  setCoreDisplayIcon(input: string | null) {
+    this.coreDisplay = resolveAiIcon(input);
+    this.updateIcon();
+  }
+  /** A shunted copy's parent core */
+  parent: AI | null = null;
+  shunted = false;
+  canShunt = true;
+  /** The hologram the AI appears as (ai_hologram_change) */
+  holoIcon: { icon: string; state: string; overlays?: import("@vmstation/shared").Overlay[] } = { icon: "icons/mob/ai", state: "default" };
+
   override updateIconState() {
-    const base = this.core.startsWith("llm:") ? this.core.slice(4) : this.core === "ai" ? "ai" : `ai-${this.core}`;
+    const base = this.core.startsWith("llm:") ? this.core.slice(4) : this.core === "ai" ? this.coreDisplay : `ai-${this.core}`;
     this.iconState = this.stat === Stat.Dead ? `${base}_dead` : base;
   }
 
@@ -1695,3 +1802,19 @@ world.events.on("paperHeldToCamera", (cam: Atom, U: Mob, itemname: string, info:
 world.events.on("cameraAttackAI", (C: Camera, user: Mob) => {
   if (user instanceof AI && C.canUse()) user.switchCamera(C);
 });
+
+// ai/say(): a shunted copy speaks with its parent's voice; ":h" talks through the holopad its hologram is on
+world.events.on("preSpeak", (mob: Mob, message: string, takeover: { handled: boolean }) => {
+  if (!(mob instanceof AI)) return;
+  if (mob.parent && mob.parent.stat !== Stat.Dead) {
+    takeover.handled = true;
+    void import("../speech").then(({ speak }) => speak(mob.parent!, message));
+    return;
+  }
+  const m = message.match(/^[:.#][hH]\s*/);
+  if (m) {
+    takeover.handled = true;
+    mob.holopadTalk(message.slice(m[0].length), mob.defaultLanguage() ?? "common");
+  }
+});
+

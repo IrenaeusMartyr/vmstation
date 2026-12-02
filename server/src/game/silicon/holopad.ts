@@ -104,8 +104,11 @@ export class Holopad extends Machinery implements UIHost {
     const holo = world.spawn<Hologram>("/obj/effect/overlay/holo_pad_hologram", t);
     holo.ai = ai;
     holo.name = ai.name;
-    holo.icon = "icons/mob/ai";
-    holo.iconState = "default";
+    // The AI's chosen hologram (ai_hologram_change)
+    holo.icon = ai.holoIcon.icon;
+    holo.iconState = ai.holoIcon.state;
+    holo.copied = ai.holoIcon.overlays ?? [];
+    ai.current = this;
     holo.alpha = 170;
     holo.color = "#7fbfff";
     holo.lightRange = 2;
@@ -116,6 +119,8 @@ export class Holopad extends Machinery implements UIHost {
     this.updateIcon();
   }
   clear() {
+    const ai = this.hologram?.ai;
+    if (ai && ai.current === this) ai.current = null;
     this.hologram?.qdel();
     this.hologram = null;
     this.updateIcon();
@@ -318,3 +323,9 @@ registerUI("holopad", (p, action, params) => {
 
 registerType("/obj/machinery/holopad", Holopad);
 registerType("/obj/effect/overlay/holo_pad_hologram", Hologram);
+
+// holopad_talk(): the AI's words come out of the pad it's projecting from
+world.events.on("holopadSpeech", (pad: Holopad, _ai: AI, message: string, language: string) => {
+  hearSay(pad.hologram ?? pad, message, language, "say", 7);
+});
+

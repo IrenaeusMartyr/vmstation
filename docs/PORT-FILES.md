@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1195 ported, 1226 typetree only, 507 not ported, 2928 files.
+Totals: 1198 ported, 1226 typetree only, 504 not ported, 2928 files.
 
 ## code
 
@@ -3558,7 +3558,7 @@ Totals: 1195 ported, 1226 typetree only, 507 not ported, 2928 files.
 | laws.dm | not ported | 0 | - |
 | login.dm | not ported | 0 | - |
 | say.dm | not ported | 0 | - |
-| silicon.dm | ported | 1 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
+| silicon.dm | ported | 1 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
 | silicon_defense.dm | not ported | 0 | - |
 | silicon_movement.dm | not ported | 0 | - |
 
@@ -3567,7 +3567,7 @@ Totals: 1195 ported, 1226 typetree only, 507 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | ai.dm | ported | 3 | [src/game/mecha/ai_pilot.ts](../server/src/game/mecha/ai_pilot.ts), [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_shells.ts](../server/src/game/silicon/ai_shells.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
-| ai_defense.dm | not ported | 0 | - |
+| ai_defense.dm | ported | 0 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts), [src/game/silicon/ai_verbs.ts](../server/src/game/silicon/ai_verbs.ts) |
 | death.dm | not ported | 0 | - |
 | examine.dm | not ported | 0 | - |
 | laws.dm | not ported | 0 | - |
@@ -3575,8 +3575,8 @@ Totals: 1195 ported, 1226 typetree only, 507 not ported, 2928 files.
 | login.dm | not ported | 0 | - |
 | logout.dm | not ported | 0 | - |
 | multicam.dm | typetree only | 5 | - |
-| say.dm | not ported | 0 | - |
-| vox_sounds.dm | not ported | 0 | - |
+| say.dm | ported | 0 | [src/game/silicon/vox.ts](../server/src/game/silicon/vox.ts) |
+| vox_sounds.dm | ported | 0 | [src/game/silicon/vox.ts](../server/src/game/silicon/vox.ts) |
 
 ## code/modules/mob/living/silicon/ai/freelook
 

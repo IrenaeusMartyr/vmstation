@@ -64,6 +64,25 @@ test("the AI", async () => {
   ai.life(2);
   assert.equal(ai.aiRestorePowerRoutine, 0, "power restored");
 
+  // VOX: the word list, and a word played to one listener
+  const { voxSounds, playVoxWord } = await import("../src/game/silicon/vox");
+  assert.ok(Object.keys(voxSounds()).length > 900, "the VOX words");
+  assert.ok(playVoxWord("alert", null, ai) && !playVoxWord("notaword", null, ai));
+  // Talking through a holopad
+  const pad = world.spawn<any>("/obj/machinery/holopad", at(11, 9));
+  pad.stat = 0;
+  pad.attackAI(ai);
+  assert.equal(ai.current, pad, "projecting from the pad");
+  const heard: string[] = [];
+  crew.toChat = (m: string) => heard.push(m);
+  ai.holopadTalk("Hello there", "common");
+  assert.ok(said.some((m) => m.includes("Holopad transmitted")), "the AI sees it went out");
+  // A core display
+  ai.setCoreDisplayIcon("Blue");
+  assert.equal(ai.iconState, "ai-blue");
+  // Examining an unattended core
+  assert.ok(ai.examine(crew).some((l: string) => l.includes("Core.exe has stopped responding")), "unattended core");
+
   // Death unbolts the core and stops the tracking
   ai.adjustOxyLoss(500);
   assert.equal(ai.stat, 3, "dead");

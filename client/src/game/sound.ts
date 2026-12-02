@@ -69,7 +69,12 @@ class Sound {
     return p;
   }
 
+  /** Per channel: when the queued (wait = 1) sounds end, in audio context time, and the chain that keeps them in order */
+  private queueEnd = new Map<string, number>();
+  private queueChain = new Map<string, Promise<void>>();
+
   async play(s: SoundPacket) {
+    if (s.wait && s.channel) return this.queue(s);
     if (s.channel === "jukebox") return this.playJukebox(s);
     if (s.channel === "admin" || s.channel === "lobby" || s.url) return this.playMusic(s);
     if (s.channel && s.stop) return this.stopChannel(s.channel);
@@ -107,6 +112,27 @@ class Sound {
       };
     }
     src.start();
+  }
+
+  /** A sound with wait set: plays when the channel's queued sounds have finished */
+  private queue(s: SoundPacket) {
+    const ch = s.channel!;
+    const prev = this.queueChain.get(ch) ?? Promise.resolve();
+    const next = prev.then(async () => {
+      const buf = await this.load(s.file);
+      if (!buf) return;
+      const ctx = this.audio();
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const gain = ctx.createGain();
+      gain.gain.value = (s.volume / 100) * this.volume;
+      src.connect(gain).connect(ctx.destination);
+      const start = Math.max(ctx.currentTime, this.queueEnd.get(ch) ?? 0);
+      this.queueEnd.set(ch, start + buf.duration);
+      src.start(start);
+    });
+    this.queueChain.set(ch, next.catch(() => {}));
+    return next;
   }
 
   stopChannel(ch: string) {

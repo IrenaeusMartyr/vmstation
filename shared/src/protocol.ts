@@ -147,6 +147,8 @@ export interface SoundPacket {
   loop?: boolean;
   url?: string;          // For admin youtube/url music
   stop?: boolean;
+  /** sound(wait = 1): queue after whatever is already playing on the channel instead of replacing it (AI VOX) */
+  wait?: boolean;
 }
 
 export interface UIWindowPacket {
