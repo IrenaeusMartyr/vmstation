@@ -32,6 +32,13 @@ export class Movable extends Atom {
   lastHighPressureMovementAirCycle = 0;
   /** pass_flags: what kind of stuff we can slip through (tables, glass, grilles) */
   passFlags = 0;
+  // Space drift (atoms_movable.dm inertia vars): the direction it keeps moving in, where it was when it last
+  // drifted, whether it is drifting right now, and when it drifts next (every inertia_move_delay deciseconds)
+  inertiaDir = 0;
+  inertiaLastLoc: Atom | null = null;
+  inertiaMoving = false;
+  inertiaNextMove = 0;
+  inertiaMoveDelay = 5;
   /** weight-ish for throwing, items override */
   throwSpeed = 2;
   throwRange = 7;
@@ -93,6 +100,11 @@ export class Movable extends Atom {
 
   /** Hook for after a successful step. pulling, buckled mobs, footstep sounds etc */
   afterMove(oldLoc: Atom | null, dir: number) {
+    // Moved(): a step under no gravity keeps going (newtonian_move, game/mobs/spacemove.ts)
+    if (!this.inertiaMoving) {
+      this.inertiaNextMove = world.time + this.inertiaMoveDelay;
+      world.events.emit("newtonianMove", this, dir);
+    }
     // Drag anyone buckled to you along
     for (const m of this.buckledMobs) if (m.loc !== this.loc && this.loc) m.setLoc(this.loc, true);
     // Pull stuff behind us

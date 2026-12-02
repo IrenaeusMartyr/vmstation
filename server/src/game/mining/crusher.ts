@@ -38,7 +38,7 @@ const isLarge = (l: Living) => l.mobSize >= 3 || l.isType("/mob/living/simple_an
 /** heal_ordered_damage(): brute first, then burns, then air */
 function healOrdered(l: Living, amount: number) {
   let left = amount;
-  for (const [get, adj] of [[() => l.bruteLoss, (n: number) => l.adjustBruteLoss(-n)], [() => l.fireLoss, (n: number) => l.adjustFireLoss(-n)], [() => l.oxyLoss, (n: number) => l.adjustOxyLoss(-n)]] as const) {
+  for (const [get, adj] of [[() => l.getBruteLoss(), (n: number) => l.adjustBruteLoss(-n)], [() => l.getFireLoss(), (n: number) => l.adjustFireLoss(-n)], [() => l.oxyLoss, (n: number) => l.adjustOxyLoss(-n)]] as const) {
     if (left <= 0) break;
     const n = Math.min(left, get());
     if (n > 0) adj(n);

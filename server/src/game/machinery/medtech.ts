@@ -88,7 +88,7 @@ export class OperatingComputer extends Computer implements UIHost {
     data.patient = null;
     if (p) {
       const stat = p.stat === Stat.Dead ? ["Dead", "bad"] : p.stat === Stat.Unconscious ? ["Unconscious", "average"] : p.stat === Stat.SoftCrit ? ["Conscious", "average"] : ["Conscious", "good"];
-      data.patient = { stat: stat[0], statstate: stat[1], health: p.health, bloodType: p.bloodType, maxHealth: p.maxHealth, minHealth: HEALTH_THRESHOLD_DEAD, bruteLoss: p.bruteLoss, fireLoss: p.fireLoss, toxLoss: p.toxLoss, oxyLoss: p.oxyLoss };
+      data.patient = { stat: stat[0], statstate: stat[1], health: p.health, bloodType: p.bloodType, maxHealth: p.maxHealth, minHealth: HEALTH_THRESHOLD_DEAD, bruteLoss: p.getBruteLoss(), fireLoss: p.getFireLoss(), toxLoss: p.toxLoss, oxyLoss: p.oxyLoss };
       const procs = activeOperations(p);
       if (procs.length) data.procedures = procs;
     }

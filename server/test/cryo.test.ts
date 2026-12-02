@@ -41,14 +41,14 @@ test("cryo cell heals with cryoxadone", async () => {
   }
   assert.ok(h.bodytemperature < 273.15, `chilled (${h.bodytemperature})`);
   assert.ok(h.isSleeping(), "asleep below freezing");
-  assert.ok(h.reagents.amount("/datum/reagent/medicine/cryoxadone") > 0 || h.bruteLoss < 40, "dripped the cryoxadone in");
+  assert.ok(h.reagents.amount("/datum/reagent/medicine/cryoxadone") > 0 || h.getBruteLoss() < 40, "dripped the cryoxadone in");
   for (let i = 0; i < 40; i++) {
     chill();
     cell.processAtmos();
     cell.process(2);
     h.life(2);
   }
-  assert.ok(h.bruteLoss < 40, `healed (${h.bruteLoss})`);
+  assert.ok(h.getBruteLoss() < 40, `healed (${h.getBruteLoss()})`);
   // No oxygen in its gas: it turns itself off
   cell.on = true;
   cell.airs[0].gases = { n2: 200 };

@@ -258,6 +258,12 @@ export class Airlock extends Door implements UIHost {
   animState = "closed";
   normalIntegrity = 300;
   securityLevel = 0;
+  /** The airlock electronics it was built with (null for a mapped airlock until it is taken apart) */
+  electronics: Item | null = null;
+  /** assemblytype: the assembly it comes apart into (a typetree path) */
+  assemblytype: unknown = "/obj/structure/door_assembly";
+  /** previous_airlock: the assembly the mineral plating went on */
+  previousAirlock: unknown = "/obj/structure/door_assembly";
   /** The airlock wires (see wires.ts). cut/pulse to hack */
   wiresCut = new Set<string>();
   mainPowerLostUntil = 0;
@@ -509,6 +515,13 @@ export class Airlock extends Door implements UIHost {
   /** Crowbar: pry open unpowered doors (or any door with a jaws of life) */
   async crowbarAct(user: Mob, tool: Item) {
     if (this.panelOpen && (this.stat & BROKEN)) return false;
+    // try_to_crowbar(): an open panel on an emagged airlock, or on a welded, unpowered, unbolted closed one, lets the
+    // electronics come out and the airlock become an assembly again
+    if (!this.securityLevel && this.panelOpen && (this.emagged || (this.density && this.welded && !this.operating && !this.hasPower() && !this.locked))) {
+      user.visibleMessage(`${escapeHtml(user.name)} removes the electronics from the airlock assembly.`, "<span class='notice'>You start to remove electronics from the airlock assembly...</span>");
+      if (await tool.useTool(this, user, 40, 100)) world.events.emit("airlockDeconstruct", this, true, user);
+      return true;
+    }
     if (this.locked || this.welded) {
       user.toChat(`<span class='warning'>The airlock's ${this.welded ? "welded shut" : "bolts are down"}, it won't budge!</span>`);
       return true;

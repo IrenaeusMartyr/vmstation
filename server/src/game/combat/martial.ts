@@ -293,7 +293,7 @@ export class SleepingCarp extends MartialArt {
     hit(D, verb, A);
     D.applyDamage(rand(10, 15), "brute");
     D.playSound("sound/weapons/punch1.ogg", 25, true, -1);
-    if (prob(D.bruteLoss) && !D.lying) {
+    if (prob(D.getBruteLoss()) && !D.lying) {
       D.visibleMessage(`<span class='warning'>${escapeHtml(D.name)} stumbles and falls!</span>`, "<span class='userdanger'>The blow sends you to the ground!</span>", undefined, D);
       D.paralyze(80);
     }
@@ -493,7 +493,7 @@ export class Boxing extends MartialArt {
     D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${verb}ed ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${verb}ed you!</span>`, undefined, D);
     D.adjustStaminaLoss(dmg);
     logc(A, D, "punched (boxing)");
-    if (D.staminaLoss > 50 && D.stat !== Stat.Dead && prob(D.staminaLoss + rand(-15, 15))) {
+    if (D.getStaminaLoss() > 50 && D.stat !== Stat.Dead && prob(D.getStaminaLoss() + rand(-15, 15))) {
       D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} knocks ${escapeHtml(D.name)} out with a haymaker!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} knocks you out with a haymaker!</span>`, undefined, D);
       D.knockdown(200);
       D.unconscious(100);

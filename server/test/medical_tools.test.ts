@@ -82,5 +82,5 @@ test("medical tools and implants", async () => {
   const gel = world.spawn<any>("/obj/item/reagent_containers/medigel/styptic", at(5, 5));
   patient.adjustBruteLoss(20);
   await gel.attack(patient, doc);
-  assert.ok(patient.reagents.total > 0 || patient.bruteLoss < 20, "applied");
+  assert.ok(patient.reagents.total > 0 || patient.getBruteLoss() < 20, "applied");
 });

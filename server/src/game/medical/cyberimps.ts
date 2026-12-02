@@ -223,11 +223,11 @@ export class Reviver extends CyberImp {
       o.adjustOxyLoss(-5);
       this.reviveCost += 5;
     }
-    if (o.bruteLoss) {
+    if (o.getBruteLoss()) {
       o.adjustBruteLoss(-2);
       this.reviveCost += 40;
     }
-    if (o.fireLoss) {
+    if (o.getFireLoss()) {
       o.adjustFireLoss(-2);
       this.reviveCost += 40;
     }

@@ -590,8 +590,8 @@ world.events.on("mobDeath", (m: Mob) => {
   const t = m.getTurf();
   void db.logDeath({
     roundId: SSticker.roundId, pod: t?.area.name ?? "?", x: t?.x ?? 0, y: t?.y ?? 0, z: t?.z ?? 0, name: m.realName, job: m.job ?? "?", ckey: m.ckey,
-    brute: Math.round(m.bruteLoss), brain: Math.round(m.brainLoss), fire: Math.round(m.fireLoss), oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss),
-    clone: Math.round(m.cloneLoss), stamina: Math.round(m.staminaLoss), suicide: m.suiciding,
+    brute: Math.round(m.getBruteLoss()), brain: Math.round(m.brainLoss), fire: Math.round(m.getFireLoss()), oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss),
+    clone: Math.round(m.cloneLoss), stamina: Math.round(m.getStaminaLoss()), suicide: m.suiciding,
   });
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
   // Original: the dead get told too, so they can come and point and laugh

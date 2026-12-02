@@ -24,9 +24,9 @@ test("wizard spells", async () => {
   spell("blind").cast(wiz, foe);
   assert.ok(foe.eyeBlind > 0, "blinded");
   // Lightning bolt
-  const burn = foe.fireLoss;
+  const burn = foe.getFireLoss();
   spell("lightningbolt").cast(wiz, foe);
-  assert.ok(foe.fireLoss > burn, "struck by lightning");
+  assert.ok(foe.getFireLoss() > burn, "struck by lightning");
   // Summon item: mark, drop, recall
   const staff = world.spawn<any>("/obj/item/pen", floor);
   wiz.putInHand(staff, wiz.activeHand);

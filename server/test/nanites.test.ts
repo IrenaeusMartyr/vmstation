@@ -56,7 +56,7 @@ test("nanites", async () => {
   // Hurt them, tick: inactive does nothing
   h.adjustBruteLoss(30);
   for (let i = 0; i < 5; i++) nan.process();
-  assert.equal(h.bruteLoss, 30, "inactive program does nothing");
+  assert.equal(h.getBruteLoss(), 30, "inactive program does nothing");
   // remote: signal 1234 to activate
   const remote = world.spawn<any>("/obj/item/nanite_remote", t);
   remote.uiAct(tech, "select_mode", { mode: "Targeted" });
@@ -64,13 +64,13 @@ test("nanites", async () => {
   remote.afterAttack(h, tech, false);
   assert.ok(regen.activated, "remote activated the program");
   for (let i = 0; i < 5; i++) nan.process();
-  assert.ok(h.bruteLoss < 30, `regenerating (${h.bruteLoss})`);
+  assert.ok(h.getBruteLoss() < 30, `regenerating (${h.getBruteLoss()})`);
   assert.ok(nan.volume < 100, "nanites spent");
   // safety threshold stops programs
   nan.volume = 50;
-  const before = h.bruteLoss;
+  const before = h.getBruteLoss();
   nan.process();
-  assert.equal(h.bruteLoss, before, "at safety threshold nothing runs");
+  assert.equal(h.getBruteLoss(), before, "at safety threshold nothing runs");
   nan.volume = 300;
   // cloud: backup 7 with a damage sensor + stun, host syncs
   const cloud = world.spawn<any>("/obj/machinery/computer/nanite_cloud_controller", t);

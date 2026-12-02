@@ -64,10 +64,10 @@ test("playable species, the dwarf portal and replica pods", async () => {
   vessel.storedAlcohol = 450;
   dwarf.adjustBruteLoss(10);
   vessel.booze(dwarf);
-  assert.equal(dwarf.bruteLoss, 9.5, "a full vessel heals");
+  assert.equal(dwarf.getBruteLoss(), 9.5, "a full vessel heals");
   // brutemod 0.9
   dwarf.applyDamage(10, "brute");
-  assert.equal(dwarf.bruteLoss, 18.5, "tough skin");
+  assert.equal(dwarf.getBruteLoss(), 18.5, "tough skin");
   dwarf.adjustBruteLoss(-18.5);
   // Dwarf clothes only fit dwarfs, and dwarfs can't hit the portal
   const tunic = world.spawn<any>("/obj/item/clothing/under/dwarf", at(0));

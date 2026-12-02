@@ -24,13 +24,13 @@ test("guns and batons", async () => {
   shooter.intent = "harm";
   gun.shoot(victim, shooter); // Disabler
   for (let i = 0; i < 10; i++) Master.tick();
-  console.log("after disabler: stamina", victim.staminaLoss, "brute", victim.bruteLoss, "burn", victim.fireLoss);
+  console.log("after disabler: stamina", victim.getStaminaLoss(), "brute", victim.getBruteLoss(), "burn", victim.getFireLoss());
   gun.attackSelf(shooter);
   gun.lastFire = 0;
   gun.shoot(victim, shooter); // Laser
   for (let i = 0; i < 10; i++) Master.tick();
-  console.log("after laser: burn", victim.fireLoss, "charge", gun.cell.charge);
-  assert.ok(victim.staminaLoss > 0 || victim.fireLoss > 0, "projectiles hit");
+  console.log("after laser: burn", victim.getFireLoss(), "charge", gun.cell.charge);
+  assert.ok(victim.getStaminaLoss() > 0 || victim.getFireLoss() > 0, "projectiles hit");
   const baton = world.spawn<any>("/obj/item/melee/baton/loaded", shooter.getTurf());
   console.log("baton cell", baton.cell?.charge);
   const cuffs = world.spawn<any>("/obj/item/restraints/handcuffs", null);

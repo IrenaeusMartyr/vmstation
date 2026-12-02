@@ -88,6 +88,6 @@ test("obsession", async () => {
     assert.ok(bot && ["officer Beepsky", "officer Johnson", "officer Pingsky"].includes(bot.name));
     bot.forceMove(crook.getTurf());
     tick(crook);
-    assert.ok(crook.staminaLoss > 0 && bot.destroyed, "the fist of the LAW");
+    assert.ok(crook.getStaminaLoss() > 0 && bot.destroyed, "the fist of the LAW");
   }
 });

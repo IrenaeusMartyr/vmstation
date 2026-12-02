@@ -9,7 +9,8 @@ import { Trait } from "../../engine/traits";
 import { Human } from "./human";
 import { Living, GRAB_AGGRESSIVE } from "./living";
 import { addSpecies, speciesBase, type Species } from "./species";
-import { LIMBS } from "./limbs";
+import { getNumLegs } from "./limbs";
+import { getBodypart, regenerateLimb, regenerateLimbs } from "./bodyparts";
 import { languageByPath } from "../languages";
 import { getDNA } from "../genetics/dna";
 import { registerUI } from "../ui";
@@ -40,47 +41,47 @@ export function moveMind(from: Human, to: Human) {
 }
 
 // ---- jellypeople ----
-/** regenerate_limbs: grow back what's missing out of jelly */
-function regenerateLimbs(h: Human) {
+/** The regenerate_limbs action: grow back what's missing out of jelly */
+function regenerateLimbsAction(h: Human) {
   if (h.stat !== Stat.Conscious) return;
-  let missing = LIMBS.filter((l) => l !== "head" && h.missingLimbs.has(l));
-  if (!missing.length) return h.toChat("<span class='notice'>You feel intact enough as it is.</span>");
-  h.toChat(`<span class='notice'>You focus intently on your missing ${missing.length >= 2 ? "limbs" : "limb"}...</span>`);
-  if (h.bloodVolume >= 40 * missing.length + BLOOD_VOLUME_OKAY) {
-    for (const l of missing) h.missingLimbs.delete(l);
-    h.bloodVolume -= 40 * missing.length;
-    h.updateIcon();
+  let limbsToHeal = getMissingLimbs(h);
+  if (limbsToHeal.length < 1) return h.toChat("<span class='notice'>You feel intact enough as it is.</span>");
+  h.toChat(`<span class='notice'>You focus intently on your missing ${limbsToHeal.length >= 2 ? "limbs" : "limb"}...</span>`);
+  if (h.bloodVolume >= 40 * limbsToHeal.length + BLOOD_VOLUME_OKAY) {
+    regenerateLimbs(h);
+    h.bloodVolume -= 40 * limbsToHeal.length;
     return h.toChat("<span class='notice'>...and after a moment you finish reforming!</span>");
   }
   if (h.bloodVolume >= 40) {
-    // We can partially heal some limbs
-    while (h.bloodVolume >= BLOOD_VOLUME_OKAY + 40 && missing.length) {
-      const l = pick(missing);
-      h.missingLimbs.delete(l);
-      missing = missing.filter((x) => x !== l);
+    // Some limbs can be partially healed; as in the original, the loop runs on the blood alone
+    while (h.bloodVolume >= BLOOD_VOLUME_OKAY + 40) {
+      const healedLimb = limbsToHeal.length ? pick(limbsToHeal) : null;
+      if (healedLimb) regenerateLimb(h, healedLimb);
+      limbsToHeal = limbsToHeal.filter((x) => x !== healedLimb);
       h.bloodVolume -= 40;
     }
-    h.updateIcon();
     return h.toChat("<span class='warning'>...but there is not enough of you to fix everything! You must attain more mass to heal completely!</span>");
   }
   h.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to heal!</span>");
 }
 
-/** Cannibalize_Body(): out of jelly, a limb gets drawn back in to keep going. Legs before arms */
+/** get_missing_limbs() */
+function getMissingLimbs(h: Human): string[] {
+  return ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"].filter((z) => !getBodypart(h, z));
+}
+
+/** Cannibalize_Body(): out of jelly, a limb is drawn back in to keep going. Legs go before arms */
 function cannibalizeBody(h: Human) {
-  let limbs = ["r_arm", "l_arm", "r_leg", "l_leg"].filter((l) => !h.missingLimbs.has(l));
-  if (!limbs.length) {
+  let limbsToConsume = ["r_arm", "l_arm", "r_leg", "l_leg"].filter((l) => getBodypart(h, l));
+  if (!limbsToConsume.length) {
     h.losebreath++;
     return;
   }
-  if (limbs.some((l) => l.endsWith("_leg"))) limbs = limbs.filter((l) => l.endsWith("_leg"));
-  const limb = pick(limbs);
-  const held = limb === "l_arm" ? h.held[0] : limb === "r_arm" ? h.held[1] : null;
-  if (held) h.dropItem(held);
-  h.missingLimbs.add(limb);
-  h.roboticLimbs.delete(limb);
-  h.updateIcon();
-  h.toChat(`<span class='userdanger'>Your ${limb.startsWith("l_") ? "left" : "right"} ${limb.endsWith("arm") ? "arm" : "leg"} is drawn back into your body, unable to maintain its shape!</span>`);
+  if (getNumLegs(h, false)) limbsToConsume = limbsToConsume.filter((l) => l !== "r_arm" && l !== "l_arm");
+  const consumedLimb = getBodypart(h, pick(limbsToConsume))!;
+  consumedLimb.dropLimb();
+  h.toChat(`<span class='userdanger'>Your ${e(consumedLimb.name)} is drawn back into your body, unable to maintain its shape!</span>`);
+  consumedLimb.qdel();
   h.bloodVolume += 20;
 }
 
@@ -104,7 +105,7 @@ function jellyGain(h: Human) {
   const lang = languageByPath("/datum/language/slime");
   if (lang) h.grantLanguage(lang);
   if (!h.faction.includes("slime")) h.faction.push("slime");
-  h.addAction({ id: "regenerate_limbs", name: "Regenerate Limbs", icon: SLIME_ICONS, state: "slimeheal", bg: "bg_alien", use: () => regenerateLimbs(h) });
+  h.addAction({ id: "regenerate_limbs", name: "Regenerate Limbs", icon: SLIME_ICONS, state: "slimeheal", bg: "bg_alien", use: () => regenerateLimbsAction(h) });
 }
 function jellyLose(h: Human) {
   h.removeAction("regenerate_limbs");

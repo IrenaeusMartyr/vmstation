@@ -19,6 +19,7 @@ import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
 import { Trait } from "../../engine/traits";
+import { Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, healOverallDamage, regenerateLimbs, damageOverlays, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
 /** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
@@ -56,6 +57,115 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 // ---- carbon ----
 export class Carbon extends Living {
   override type = "/mob/living/carbon";
+
+  // ---- bodyparts (carbon.dm create_bodyparts, damage_procs.dm) ----
+  /** The carbon's limbs. Its brute, burn and stamina damage live on them */
+  private _bodyparts: Bodypart[] = [];
+  get bodyparts(): Bodypart[] {
+    return this._bodyparts;
+  }
+  /** The typetree's list of bodypart paths shares the name; only real limbs are taken */
+  set bodyparts(v: Bodypart[]) {
+    if (Array.isArray(v) && v.every((B) => B instanceof Bodypart)) this._bodyparts = v;
+  }
+
+  override initialize() {
+    // create_bodyparts(): the typetree lists the limbs this kind of carbon is made with
+    const raw = resolvedVars(this.type).bodyparts;
+    const paths = (Array.isArray(raw) ? raw : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((x): x is string => !!x);
+    this.bodyparts = [];
+    createBodyparts(this, paths);
+    super.initialize();
+  }
+
+  /** The zones (head, arms and legs) this carbon has no limb in. A view: change limbs with the bodypart procs */
+  get missingLimbs(): ReadonlySet<string> {
+    const have = new Set(this.bodyparts.map((B) => B.bodyZone));
+    return new Set(["head", "l_arm", "r_arm", "l_leg", "r_leg"].filter((z) => !have.has(z)));
+  }
+  /** The zones with a robotic limb in them. A view: change limbs with the bodypart procs */
+  get roboticLimbs(): ReadonlySet<string> {
+    return new Set(this.bodyparts.filter((B) => B.status === BODYPART_ROBOTIC).map((B) => B.bodyZone));
+  }
+  override getNumLegs(checkDisabled = true) {
+    return this.bodyparts.filter((B) => (B.bodyZone === "l_leg" || B.bodyZone === "r_leg") && (!checkDisabled || !B.disabled)).length;
+  }
+  override getNumArms(checkDisabled = true) {
+    return this.bodyparts.filter((B) => (B.bodyZone === "l_arm" || B.bodyZone === "r_arm") && (!checkDisabled || !B.disabled)).length;
+  }
+  /** update_mobility(): no arms and no legs, no moving */
+  override canMove() {
+    return super.canMove() && (this.getLegIgnore() || this.getNumArms() > 0 || this.getNumLegs() > 0);
+  }
+  /** get_bodypart() */
+  getBodypart(zone: string): Bodypart | null {
+    return getBodypart(this, zone);
+  }
+
+  override getBruteLoss() {
+    let amount = 0;
+    for (const BP of this.bodyparts) amount += BP.bruteDam;
+    return Math.round(amount * 10) / 10;
+  }
+  override getFireLoss() {
+    let amount = 0;
+    for (const BP of this.bodyparts) amount += BP.burnDam;
+    return Math.round(amount * 10) / 10;
+  }
+  override getStaminaLoss() {
+    let amount = 0;
+    for (const BP of this.bodyparts) amount += Math.round(BP.staminaDam * BP.stamDamageCoeff * 10) / 10;
+    return Math.round(amount * 10) / 10;
+  }
+  /** adjustBruteLoss(): damage spreads over the limbs; healing mends only organic limbs unless told otherwise */
+  override adjustBruteLoss(amount: number, update = true, forced = false, requiredStatus: number | null = null) {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
+    if (amount > 0) takeOverallDamage(this, amount, 0, 0, update, requiredStatus);
+    else healOverallDamage(this, -amount, 0, 0, requiredStatus ?? BODYPART_ORGANIC, update);
+    return amount;
+  }
+  override adjustFireLoss(amount: number, update = true, forced = false, requiredStatus: number | null = null) {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
+    if (amount > 0) takeOverallDamage(this, 0, amount, 0, update, requiredStatus);
+    else healOverallDamage(this, 0, -amount, 0, requiredStatus ?? BODYPART_ORGANIC, update);
+    return amount;
+  }
+  override adjustStaminaLoss(amount: number, update = true, forced = false) {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
+    if (amount > 0) takeOverallDamage(this, 0, 0, amount, update);
+    else healOverallDamage(this, 0, 0, -amount, null, update);
+    return amount;
+  }
+  /** setStaminaLoss() */
+  setStaminaLoss(amount: number) {
+    const diff = amount - this.getStaminaLoss();
+    if (diff) this.adjustStaminaLoss(diff);
+  }
+  /** apply_damage(): brute, burn and stamina land on the limb aimed at (a random one if none) */
+  override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
+    if (kind !== "brute" && kind !== "burn" && kind !== "fire" && kind !== "stamina") return super.applyDamage(amount, kind, zone, blocked);
+    const hitPercent = (100 - Math.min(100, blocked)) / 100;
+    if (!amount || hitPercent <= 0) return 0;
+    let BP = this.bodyparts.length ? getBodypart(this, checkZone(zone ?? ranZone(null))) : null;
+    if (!BP && this.bodyparts.length) BP = this.bodyparts[0];
+    const dmg = amount * hitPercent;
+    if (BP) {
+      if (kind === "brute") BP.receiveDamage(dmg, 0);
+      else if (kind === "stamina") BP.receiveDamage(0, 0, dmg);
+      else BP.receiveDamage(0, dmg);
+      this.updateIcon();
+    } else if (kind === "brute") this.adjustBruteLoss(dmg);
+    else if (kind === "stamina") this.adjustStaminaLoss(dmg);
+    else this.adjustFireLoss(dmg);
+    world.events.emit("damageApplied", this, kind, dmg, zone);
+    return dmg;
+  }
+  /** fully_heal(): every limb mended; an admin heal grows back lost limbs too */
+  override fullyHeal(admin = false) {
+    if (admin) regenerateLimbs(this);
+    for (const BP of this.bodyparts) BP.healDamage(Infinity, Infinity, Infinity, null, false);
+    super.fullyHeal(admin);
+  }
 
   /** carbon/electrocute_act: shocks pass along grabs, stun, jitter, then a second stun */
   override electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
@@ -159,6 +269,14 @@ export class Carbon extends Living {
 
 // ---- human ----
 export class Human extends Carbon {
+  /** The /datum/species type of this human's species */
+  speciesPath() {
+    return speciesPath(this.speciesId);
+  }
+  /** get_leg_ignore(): a flying or floating human doesn't need legs */
+  override getLegIgnore() {
+    return this.hasTrait("flying" as Trait);
+  }
   /** human/experience_pressure_difference(): the wind howls; no-slip shoes keep you planted */
   override experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {
     this.playSound("sound/effects/space_wind.ogg", 50, true);
@@ -201,11 +319,6 @@ export class Human extends Carbon {
   movespeedModifiers = new Map<string, number>();
   undershirt = "Nude";
   socks = "Nude";
-  /** Limbs that got chopped off / are prosthetics (mobs/limbs.ts) */
-  missingLimbs = new Set<string>();
-  roboticLimbs = new Set<string>();
-  /** Augment styles for robotic limbs that aren't the standard one */
-  augIcons = new Map<string, string>();
   /** Lizard bits (issue #25). Mutant colour tints the body + parts */
   /** player-picked body colour for mutant-coloured species; null = the species default */
   mutantColor: string | null = null;
@@ -592,7 +705,8 @@ export class Human extends Carbon {
         if (this.missingLimbs.has(limb)) continue;
         if (this.roboticLimbs.has(limb)) {
           const st = part === "chest" || part === "head" ? `${part}_${g}` : part;
-          o.push({ icon: this.augIcons.get(limb) ?? "icons/mob/augmentation/augments", state: st, layer: 1 });
+          const BP = this.getBodypart(limb);
+          o.push({ icon: BP && !String(BP.icon).startsWith("icons/mob/augmentation/augments") ? String(BP.icon).replace(/\.dmi$/, "") : "icons/mob/augmentation/augments", state: st, layer: 1 });
           continue;
         }
         const gendered = part === "chest" || part === "head";
@@ -609,6 +723,8 @@ export class Human extends Carbon {
       const so = underwearState(this.socks);
       if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
     }
+    // update_damage_overlays(): cuts and burns on each limb, over the underwear
+    for (const d of damageOverlays(this)) o.push({ icon: d.icon, state: d.state, layer: 2.5 });
     const facePy = sp.faceYOffset || undefined;
     const hairPy = sp.hairYOffset || undefined;
     if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor, py: facePy });
@@ -712,13 +828,13 @@ export class Human extends Carbon {
   checkSelf() {
     const lines = [`<span class='notice'>You check yourself for injuries.</span>`];
     const describe = (amt: number, what: string) => (amt > 40 ? `<span class='danger'>${what} heavily</span>` : amt > 10 ? `<span class='warning'>${what}</span>` : amt > 0 ? `<span class='notice'>${what} slightly</span>` : "");
-    const b = describe(this.bruteLoss, "bruised");
-    const f = describe(this.fireLoss, "burned");
+    const b = describe(this.getBruteLoss(), "bruised");
+    const f = describe(this.getFireLoss(), "burned");
     if (!b && !f) lines.push("<span class='notice'>You feel fine.</span>");
     // TRAIT_SELF_AWARE: you know exactly how hurt you are
     const exact = this.hasTrait("self_aware" as Trait);
-    if (b) lines.push(`Your body is ${b}${exact ? ` (${Math.round(this.bruteLoss)} brute)` : ""}.`);
-    if (f) lines.push(`Your body is ${f}${exact ? ` (${Math.round(this.fireLoss)} burn)` : ""}.`);
+    if (b) lines.push(`Your body is ${b}${exact ? ` (${Math.round(this.getBruteLoss())} brute)` : ""}.`);
+    if (f) lines.push(`Your body is ${f}${exact ? ` (${Math.round(this.getFireLoss())} burn)` : ""}.`);
     if (exact && this.toxLoss > 0) lines.push(`<span class='warning'>You feel sick (${Math.round(this.toxLoss)} toxin).</span>`);
     if (exact && this.oxyLoss > 0) lines.push(`<span class='warning'>You feel faint (${Math.round(this.oxyLoss)} suffocation).</span>`);
     if (this.bloodVolume < 500) lines.push("<span class='warning'>You feel lightheaded.</span>");
@@ -879,8 +995,8 @@ export class Human extends Carbon {
     if (this.stat === Stat.Dead) {
       lines.push(`<span class='deadsay'>${he} ${is} limp and unresponsive; there are no signs of life${this.client || !this.ckey ? "" : " and their soul has departed"}...</span>`);
     } else {
-      if (this.bruteLoss >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.bruteLoss >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
-      if (this.fireLoss >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.fireLoss >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
+      if (this.getBruteLoss() >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.getBruteLoss() >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
+      if (this.getFireLoss() >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.getFireLoss() >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
       if (this.onFire) lines.push(`<span class='warning'>${he} ${is} on fire!</span>`);
       if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
       if (!this.client && this.ckey) lines.push(`${he} ${has} a blank, absent-minded stare and appears completely unresponsive to anything. ${he} may snap out of it soon.`);
@@ -974,7 +1090,7 @@ export class Human extends Carbon {
       }
       const oxy = this.oxyLoss;
       if (oxy) out.push(`oxy:${oxy >= 10 && oxy <= 20 ? 1 : oxy <= 25 && oxy > 20 ? 2 : oxy <= 30 && oxy > 25 ? 3 : oxy <= 35 && oxy > 30 ? 4 : oxy <= 40 && oxy > 35 ? 5 : oxy <= 45 && oxy > 40 ? 6 : oxy > 45 ? 7 : 0}`);
-      const hurt = this.bruteLoss + this.fireLoss;
+      const hurt = this.getBruteLoss() + this.getFireLoss();
       if (hurt) out.push(`brute:${hurt >= 5 && hurt <= 15 ? 1 : hurt <= 30 && hurt > 15 ? 2 : hurt <= 45 && hurt > 30 ? 3 : hurt <= 70 && hurt > 45 ? 4 : hurt <= 85 && hurt > 70 ? 5 : hurt > 85 ? 6 : 0}`);
       // update_tint(): a welding visor down darkens everything but a slit
       const tint = this.totalTint();
@@ -1147,11 +1263,9 @@ export class Human extends Carbon {
     }
     // Bleeding out: embedded objects and badly bruised limbs
     let tempBleed = 0;
-    for (const part of BODYPARTS) {
-      if (this.missingLimbs.has(part)) continue;
-      tempBleed += 0.5 * (Human.embeddedCount?.(this, part) ?? 0);
-      const brute = Human.limbBrute?.(this, part) ?? 0;
-      if (brute >= 20) tempBleed += brute * 0.013;
+    for (const BP of this.bodyparts) {
+      tempBleed += 0.5 * (Human.embeddedCount?.(this, BP.bodyZone) ?? 0);
+      if (BP.bruteDam >= 20) tempBleed += BP.bruteDam * 0.013;
     }
     this.bleedRate = Math.max(this.bleedRate - 0.5 * ticks, tempBleed);
     if (this.bleedRate && !this.bleedsuppress && !this.hasTrait(Trait.FakeDeath)) this.bleed(this.bleedRate * ticks);
@@ -1169,8 +1283,7 @@ export class Human extends Carbon {
     this.bloodVolume = BLOOD_VOLUME_NORMAL;
     this.bleedRate = 0;
   }
-  /** Set by limbs.ts and embedding.ts (they import us) */
-  static limbBrute: ((h: Human, part: string) => number) | null = null;
+  /** Set by embedding.ts (it imports us) */
   static embeddedCount: ((h: Human, part: string) => number) | null = null;
 
   /** A mime's vow of silence (mind.miming) */
@@ -1207,7 +1320,6 @@ export const BLOOD_VOLUME_SURVIVE = 122;
 const TCRYO = 225;
 const NOBLOOD = 6;
 const THICKMATERIAL = 1 << 5;
-const BODYPARTS = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"];
 
 export function randomName(gender: string) {
   const first = gender === "female" ? namesFile("first_female") : namesFile("first_male");

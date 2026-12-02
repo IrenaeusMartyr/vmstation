@@ -256,8 +256,8 @@ export class Rune extends Effect {
       for (const m of invokers) m.toChat(`<span class='warning'>Something is shielding ${e(l.name)}'s mind!</span>`);
       return;
     }
-    const brute = l.bruteLoss;
-    const burn = l.fireLoss;
+    const brute = l.getBruteLoss();
+    const burn = l.getFireLoss();
     l.adjustBruteLoss(-brute * 0.75);
     l.adjustFireLoss(-burn * 0.75);
     l.visibleMessage(`<span class='warning'>${e(l.name)} writhes in pain ${brute || burn ? "even as their wounds heal and close" : "as the markings below them glow a bloody red"}!</span>`, "<span class='cultlarge'><i>AAAAAAAAAAAAAA-</i></span>");

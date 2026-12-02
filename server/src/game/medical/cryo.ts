@@ -374,7 +374,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
       const stat = O.stat === Stat.Conscious ? ["Conscious", "good"] : O.stat === Stat.SoftCrit ? ["Conscious", "average"] : O.stat === Stat.Unconscious ? ["Unconscious", "average"] : ["Dead", "bad"];
       rows.push(row("Occupant", e(O.name)), row("State", `<span class='${stat[1]}'>${stat[0]}</span>`));
       rows.push(row("Health", `${Math.round(O.health)} / ${O.maxHealth} (min ${HEALTH_THRESHOLD_DEAD})`));
-      rows.push(row("Damage", `Brute ${Math.round(O.bruteLoss)}, Resp. ${Math.round(O.oxyLoss)}, Toxin ${Math.round(O.toxLoss)}, Burn ${Math.round(O.fireLoss)}`));
+      rows.push(row("Damage", `Brute ${Math.round(O.getBruteLoss())}, Resp. ${Math.round(O.oxyLoss)}, Toxin ${Math.round(O.toxLoss)}, Burn ${Math.round(O.getFireLoss())}`));
       const tclass = O.bodytemperature < TCRYO ? "good" : O.bodytemperature < T0C ? "average" : "bad";
       rows.push(row("Temperature", `<span class='${tclass}'>${Math.round(O.bodytemperature)} K</span>`));
     } else rows.push(row("Occupant", "No Occupant"));

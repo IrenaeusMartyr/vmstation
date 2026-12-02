@@ -36,5 +36,5 @@ test("electric chair", async () => {
   remote.code = pack.code;
   echair.lastTime = -100;
   remote.signal(user);
-  assert.ok(victim.fireLoss >= 85, `shocked (${victim.fireLoss})`);
+  assert.ok(victim.getFireLoss() >= 85, `shocked (${victim.getFireLoss()})`);
 });

@@ -23,7 +23,7 @@ test("reactions and metabolism", async () => {
   h.reagents.add("/datum/reagent/medicine/bicaridine", 10);
   h.reagents.add("/datum/reagent/consumable/ethanol/beer", 30);
   for (let i = 0; i < 5; i++) h.life(2);
-  console.log("brute", h.bruteLoss, "drunk", h.drunkenness.toFixed(1), "nutrition", h.nutrition.toFixed(0));
-  assert.ok(h.bruteLoss < 30, "bicaridine healed");
+  console.log("brute", h.getBruteLoss(), "drunk", h.drunkenness.toFixed(1), "nutrition", h.nutrition.toFixed(0));
+  assert.ok(h.getBruteLoss() < 30, "bicaridine healed");
   assert.ok(h.drunkenness > 0, "beer is beer");
 });

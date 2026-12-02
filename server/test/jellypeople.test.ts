@@ -29,7 +29,7 @@ test("jellypeople", async () => {
   assert.equal(j.toxLoss, 10, "antitoxin hurts");
   j.adjustToxLoss(10);
   assert.equal(j.toxLoss, 0, "toxins heal");
-  j.missingLimbs.add("l_arm");
+  j.getBodypart("l_arm").dropLimb();
   j.bloodVolume = 560;
   j.actions.find((a: any) => a.id === "regenerate_limbs").use(j);
   assert.ok(!j.missingLimbs.has("l_arm") && j.bloodVolume === 520, "limb regrown from jelly");

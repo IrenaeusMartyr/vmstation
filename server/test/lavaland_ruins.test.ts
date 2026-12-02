@@ -54,7 +54,7 @@ test("lavaland ruin objects", async () => {
   assert.ok(at(20, 20).contents.some((c: any) => c.name === "Cookie of Fate"), "11: a cookie");
   greedy.adjustBruteLoss(30);
   die.effect(greedy, 12);
-  assert.equal(greedy.bruteLoss, 0, "12: healed");
+  assert.equal(greedy.getBruteLoss(), 0, "12: healed");
   die.effect(greedy, 18);
   assert.ok(at(20, 20).contents.some((c: any) => c.isType("/obj/item/card/id/captains_spare")), "18: the spare ID");
   die.effect(greedy, 6);

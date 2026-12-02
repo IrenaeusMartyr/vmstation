@@ -6,6 +6,7 @@ import { escapeHtml } from "../../engine/atom";
 import { Stat, NOBLUDGEON, type Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { Item } from "../../engine/item";
+import { checkZone } from "../mobs/bodyparts";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { Human, Carbon } from "../mobs/human";
@@ -70,6 +71,8 @@ export class Organ extends Item {
 
   override initialize() {
     super.initialize();
+    // The typetree gives every organ its zone; anything without one falls back to where its slot lives
+    if (!this.zone || (this.zone === "chest" && ORGAN_ZONE[this.slot] === "head")) this.zone = ORGAN_ZONE[this.slot] ?? "chest";
     allOrgans.add(this);
   }
   get failing() {
@@ -652,4 +655,36 @@ world.events.on("humanScreens", (h: Human, out: string[]) => {
   const eyes = getOrgan(h, "eyes");
   if (!eyes || eyes.failing || eyes.damage <= 20) return;
   out.push(eyes.damage > 30 ? "impaired:2" : "impaired:1");
+});
+
+// ---- organs and the limbs they live in (dismemberment.dm transfer_to_limb, attach_limb) ----
+/** The organs in a body zone, by each organ's own zone (a dullahan's head organs live in its chest) */
+world.events.on("organsInZone", (C: Mob, zone: string, out: { organs: Item[] }) => {
+  if (!(C instanceof Human)) return;
+  for (const O of organs(C)) if (checkZone(O.zone) === zone) out.organs.push(O);
+});
+/** transfer_to_limb(): an organ is removed with its limb; the head keeps track of its brain, eyes, ears and tongue */
+world.events.on("organTransferToLimb", (C: Mob, O: Item, LB: Item) => {
+  if (!(C instanceof Human) || !(O instanceof Organ)) return;
+  removeOrgan(C, O, null);
+  const head = LB as Item & { brain?: Item | null; brainmob?: Mob | null; eyes?: Item | null; ears?: Item | null; tongue?: Item | null };
+  if (!LB.isType("/obj/item/bodypart/head")) return;
+  if (O instanceof Brain) {
+    head.brain = O;
+    if (O.brainmob) {
+      // The person stays in the brain, now inside the head, and is as dead as a head on the floor
+      head.brainmob = O.brainmob;
+      O.brainmob.stat = Stat.Dead;
+    }
+  } else if (O.slot === "eye_sight") head.eyes = O;
+  else if (O.slot === "ears") head.ears = O;
+  else if (O.slot === "tongue") head.tongue = O;
+});
+/** attach_limb(): the organs inside a limb go back in */
+world.events.on("organInsertFromLimb", (C: Mob, O: Item) => {
+  if (C instanceof Human && O instanceof Organ) insertOrgan(C, O, null);
+});
+/** The chest's dismember(): its organs spill out */
+world.events.on("organRemoveFor", (C: Mob, O: Item) => {
+  if (C instanceof Human && O instanceof Organ) removeOrgan(C, O, null);
 });

@@ -27,6 +27,6 @@ test("suit storage units", async () => {
   assert.equal(victim.loc, eva);
   eva.uiAct(h, "uv", {});
   for (let i = 0; i < 7; i++) eva.cook();
-  assert.ok(victim.fireLoss >= 50, `cooked (${victim.fireLoss})`);
+  assert.ok(victim.getFireLoss() >= 50, `cooked (${victim.getFireLoss()})`);
   assert.ok(eva.stateOpen && victim.loc !== eva, "door opens at the end");
 });

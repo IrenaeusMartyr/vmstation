@@ -55,6 +55,8 @@ test("assemblies, door wires, transfer valves", async () => {
   tm.uiAct(h, "toggle", {});
   s3.nextActivate = 0;
   tm.process();
+  // The other side of the holder is activated asynchronously (INVOKE_ASYNC)
+  await new Promise((r) => setTimeout(r, 5));
   assert.ok(!door.locked, "timer pulsed the signaler which pulsed the bolts again");
 
   // ttv: hot plasma + oxygen, signaler on the valve

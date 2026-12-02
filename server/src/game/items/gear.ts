@@ -87,7 +87,7 @@ export class MedicalStack extends Stack {
       return false;
     }
     const partName = MED_PART_NAMES[zone] ?? zone;
-    const dmg = c instanceof Human ? limbDamage(c, zone) : { brute: c.bruteLoss, burn: c.fireLoss };
+    const dmg = c instanceof Human ? limbDamage(c, zone) : { brute: c.getBruteLoss(), burn: c.getFireLoss() };
     if ((dmg.brute && brute) || (dmg.burn && burn)) {
       user.visibleMessage(`<span class='green'>${e(user.name)} applies the ${e(this.name)} on ${e(c.name)}'s ${partName}.</span>`, `<span class='green'>You apply the ${e(this.name)} on ${e(c.name)}'s ${partName}.</span>`);
       if (c instanceof Human) healLimb(c, zone, brute, burn);

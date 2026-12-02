@@ -22,7 +22,7 @@ test("embedding", async () => {
   h.hitByThrown(star, 4);
   assert.ok(emb.hasEmbeddedObjects(h), "embedded");
   assert.equal(star.loc, h);
-  assert.ok(h.bruteLoss > 0, "it hurt");
+  assert.ok(h.getBruteLoss() > 0, "it hurt");
   assert.ok(h.alerts().some((a: any) => a.id === "embeddedobject"), "the alert");
   // Shown on examine with a link
   const lines: string[] = [];
@@ -36,10 +36,10 @@ test("embedding", async () => {
 
   // Ripping it out by hand
   h.doAfter = async () => true;
-  const brute = h.bruteLoss;
+  const brute = h.getBruteLoss();
   assert.ok(await emb.ripOut(h, h, star));
   assert.ok(!emb.hasEmbeddedObjects(h), "out");
-  assert.ok(h.bruteLoss > brute, "that hurt");
+  assert.ok(h.getBruteLoss() > brute, "that hurt");
   assert.ok(h.held.includes(star), "in your hand");
 
   // Surgery takes everything out of the limb cleanly

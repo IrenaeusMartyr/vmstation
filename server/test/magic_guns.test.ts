@@ -76,5 +76,5 @@ test("magic guns", async () => {
   const c0 = wand.charges;
   wand.useOnSelf(wiz);
   assert.equal(wand.charges, c0 - 1);
-  assert.equal(wiz.bruteLoss, 0, "you feel great");
+  assert.equal(wiz.getBruteLoss(), 0, "you feel great");
 });

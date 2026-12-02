@@ -359,6 +359,16 @@ export class Stack extends Item implements UIHost {
     return this.mergeType ?? this.type;
   }
 
+  /** tool_use_check(): enough of the stack for the job */
+  override toolUseCheck(user: Mob, amount = 0): boolean {
+    if (this.amount < amount) {
+      if (this.singularName) user.toChat(`<span class='warning'>You need at least ${amount} ${escapeHtml(this.singularName)}${amount > 1 ? "s" : ""} to do this!</span>`);
+      else user.toChat(`<span class='warning'>You need at least ${amount} to do this!</span>`);
+      return false;
+    }
+    return true;
+  }
+
   override use(n: number): boolean {
     if (this.amount < n) return false;
     this.amount -= n;

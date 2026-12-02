@@ -116,7 +116,7 @@ test("supermatter engine", async () => {
   // Shocks: insulated gloves stop them
   const zapped = human(30, 5);
   const dealt = zapped.electrocuteAct(20, "test");
-  assert.ok(dealt > 0 && zapped.fireLoss > 0, "shocked");
+  assert.ok(dealt > 0 && zapped.getFireLoss() > 0, "shocked");
   const gloved = human(32, 5);
   const gloves = world.spawn<any>("/obj/item/clothing/gloves/color/yellow", at(32, 5));
   gloved.equipToSlot(gloves, "gloves", true);

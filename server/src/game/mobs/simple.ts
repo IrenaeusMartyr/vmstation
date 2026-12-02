@@ -109,7 +109,7 @@ export class SimpleAnimal extends Living {
 
   override updateHealth() {
     // Simple animals just have one health bar, the original did health = max - brute - fire (roughly)
-    this.health = this.maxHealth - this.bruteLoss - this.fireLoss - this.toxLoss - this.oxyLoss;
+    this.health = this.maxHealth - this.getBruteLoss() - this.getFireLoss() - this.toxLoss - this.oxyLoss;
     if (this.health <= 0 && this.stat !== Stat.Dead) this.death();
     this.updateHud();
   }

@@ -638,7 +638,7 @@ export class Slime extends SimpleAnimal {
     if (this.stat === Stat.Dead) l.push("<span class='deadsay'>It is limp and unresponsive.</span>");
     else {
       if (this.stat === Stat.Unconscious) l.push("<span class='deadsay'>It appears to be alive but unresponsive.</span>");
-      if (this.bruteLoss) l.push(`<span class='warning'>${this.bruteLoss < 40 ? "It has some punctures in its flesh!" : "<b>It has severe punctures and tears in its flesh!</b>"}</span>`);
+      if (this.getBruteLoss()) l.push(`<span class='warning'>${this.getBruteLoss() < 40 ? "It has some punctures in its flesh!" : "<b>It has severe punctures and tears in its flesh!</b>"}</span>`);
       const p = this.powerlevel;
       if (p >= 2 && p <= 3) l.push("It is flickering gently with a little electrical activity.");
       else if (p >= 4 && p <= 5) l.push("It is glowing gently with moderate levels of electrical activity.");

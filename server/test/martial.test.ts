@@ -32,7 +32,7 @@ test("martial arts", async () => {
   assert.ok(D.paralyzedUntil > Date.now(), "leg sweep knocks them down");
   fresh();
   D.attackHand(A);
-  assert.ok(D.bruteLoss >= 10, `krav punch hurts (${D.bruteLoss})`);
+  assert.ok(D.getBruteLoss() >= 10, `krav punch hurts (${D.getBruteLoss()})`);
   const gloves = A.slots.gloves;
   A.unequip(gloves, true);
   world.events.emit("equipChanged", A);
@@ -64,7 +64,7 @@ test("martial arts", async () => {
   new M.CQC().teach(B);
   B.throwMode = true;
   let blocked = 0;
-  for (let i = 0; i < 20; i++) { const o = { handled: false }; const hp = B.bruteLoss; world.events.emit("martialAttack", D, B, Intent.Harm, o); if (o.handled && B.bruteLoss === hp) blocked++; }
+  for (let i = 0; i < 20; i++) { const o = { handled: false }; const hp = B.getBruteLoss(); world.events.emit("martialAttack", D, B, Intent.Harm, o); if (o.handled && B.getBruteLoss() === hp) blocked++; }
   assert.ok(blocked > 5, `cqc blocks punches in throw mode (${blocked}/20)`);
 
   // Boxing is stamina only
@@ -73,7 +73,7 @@ test("martial arts", async () => {
   fresh();
   C.intent = Intent.Harm;
   D.attackHand(C);
-  assert.ok(D.staminaLoss > 0 && D.bruteLoss === 0, "boxing does stamina damage");
+  assert.ok(D.getStaminaLoss() > 0 && D.getBruteLoss() === 0, "boxing does stamina damage");
 
   // The cook
   world.events.emit("jobEquipped", C, "Cook");

@@ -11,7 +11,8 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Carbon, Human } from "./human";
 import { addSpecies, speciesBase, mutantParts, getSpecies, roundstartOverrides, type Species } from "./species";
-import { Bodypart, LIMBS } from "./limbs";
+import { Bodypart } from "./limbs";
+import { getBodypart, regenerateLimb, BODYPART_ROBOTIC, BODYPART_ORGANIC } from "./bodyparts";
 import { Storage } from "../items/storage";
 import { OpenTurf } from "../turfs/turfs";
 import { airOf } from "../atmos/air";
@@ -33,10 +34,10 @@ addSpecies(speciesBase({
   traits: ["nometabolism" as Trait, "toximmune" as Trait, Trait.ResistHeat, Trait.NoBreath, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, Trait.NoFire, Trait.PiercImmune, Trait.NoHunger, "limbattachment" as Trait],
   // Every limb goes robotic, and back again
   onGain: (h) => {
-    for (const l of LIMBS) h.roboticLimbs.add(l);
+    for (const O of h.bodyparts) O.changeBodypartStatus(BODYPART_ROBOTIC, false, true);
   },
   onLose: (h) => {
-    h.roboticLimbs.clear();
+    for (const O of h.bodyparts) O.changeBodypartStatus(BODYPART_ORGANIC, false, true);
   },
 }));
 world.events.on("speciesChanged", (h: Human) => {
@@ -360,10 +361,11 @@ type Dullahan = Human & { dullahanHead?: Bodypart | null; dullahanBlind?: boolea
 /** on_species_gain(): the head comes off and goes in your hands; you see and speak from it */
 function detachHead(h: Human) {
   const d = h as Dullahan;
-  h.missingLimbs.add("head");
-  const head = world.spawn<Bodypart>("/obj/item/bodypart/head", h.getTurf());
-  head.name = `${h.realName}'s head`;
-  head.ownerName = h.realName;
+  const head = getBodypart(h, "head") as Bodypart | null;
+  if (!head) return;
+  // A dullahan's own brain, eyes, ears and tongue live in its chest and stay with the body
+  for (const o of h.contents) if (o.isType("/obj/item/organ") && ["head", "eyes", "mouth"].includes((o as Item & { zone: string }).zone)) (o as Item & { zone: string }).zone = "chest";
+  head.dropLimb();
   head.throwforce = 25;
   (head as Bodypart & { dullahanOwner?: Human }).dullahanOwner = h;
   d.dullahanHead = head;
@@ -395,11 +397,9 @@ addSpecies(speciesBase({
     h.eye = null;
     const head = d.dullahanHead;
     d.dullahanHead = null;
-    if (head && !head.destroyed) {
-      (head as Bodypart & { dullahanOwner?: Human | null }).dullahanOwner = null;
-      head.qdel();
-    }
-    h.missingLimbs.delete("head");
+    // The relay in the old head goes; the head itself stays where it is
+    if (head && !head.destroyed) (head as Bodypart & { dullahanOwner?: Human | null }).dullahanOwner = null;
+    regenerateLimb(h, "head", false);
     h.updateIcon();
   },
   life: (h) => {

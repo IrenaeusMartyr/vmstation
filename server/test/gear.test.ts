@@ -16,7 +16,7 @@ test("gear", async () => {
   const pack = world.spawn<any>("/obj/item/stack/medical/bruise_pack", floor);
   doc.putInHand(pack, doc.activeHand);
   await pack.attack(pat, doc);
-  assert.ok(pat.bruteLoss < 50, "bruise pack heals");
+  assert.ok(pat.getBruteLoss() < 50, "bruise pack heals");
   doc.unequip(pack, true);
   const bin = world.spawn<any>("/obj/item/paper_bin", floor);
   bin.attackHand(doc);

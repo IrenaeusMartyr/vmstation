@@ -24,7 +24,7 @@ test("rare species", async () => {
   const states = (h: any) => h.buildOverlays().map((o: any) => o.state);
 
   const android = mk("android");
-  assert.equal(android.roboticLimbs.size, 5, "all robotic limbs");
+  assert.equal(android.roboticLimbs.size, 6, "all six bodyparts robotic");
   android.adjustToxLoss(20);
   assert.equal(android.toxLoss, 0, "toxin immune");
   assert.equal(android.species.sayMod, "states");
@@ -72,7 +72,7 @@ test("rare species", async () => {
   vamp.adjustBruteLoss(20);
   vamp.forceMove(coffin);
   vamp.species.life(vamp, 2);
-  assert.equal(vamp.bruteLoss, 16, "healing in a coffin");
+  assert.equal(vamp.getBruteLoss(), 16, "healing in a coffin");
   vamp.forceMove(here);
   const victim = mk("human");
   vamp.pulling = victim;
@@ -88,7 +88,7 @@ test("rare species", async () => {
   dull.species.life(dull, 2);
   assert.ok(!dull.destroyed, "fine while the head's around");
   dull.setSpecies("human");
-  assert.ok(!dull.missingLimbs.has("head") && head.destroyed, "head back on");
+  assert.ok(!dull.missingLimbs.has("head") && !dull.dullahanHead, "a new head grows back; the old one stays where it is");
 
   const fly = mk("moth");
   fly.setSpecies("synth");

@@ -172,7 +172,7 @@ export class Carp extends HostileAnimal {
   }
   override life(seconds: number) {
     super.life(seconds);
-    if (this.isType("/mob/living/simple_animal/hostile/carp/megacarp") && this.stat !== Stat.Dead && this.regenCooldown < world.time && this.bruteLoss + this.fireLoss > 0) {
+    if (this.isType("/mob/living/simple_animal/hostile/carp/megacarp") && this.stat !== Stat.Dead && this.regenCooldown < world.time && this.getBruteLoss() + this.getFireLoss() > 0) {
       this.adjustBruteLoss(-4);
     }
   }

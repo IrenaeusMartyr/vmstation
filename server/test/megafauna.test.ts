@@ -19,7 +19,7 @@ test("ash drake", async () => {
   const miner = world.spawn<any>("/mob/living/carbon/human", floor);
   const drake = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/dragon", world.turfAt(floor.x + 5, floor.y, floor.z));
   drake.adjustFireLoss(100);
-  assert.equal(drake.fireLoss, 50, "burns do half");
+  assert.equal(drake.getFireLoss(), 50, "burns do half");
   drake.gib();
   assert.ok(!drake.destroyed, "can't gib a living boss");
   const realRandom = Math.random;
@@ -27,14 +27,14 @@ test("ash drake", async () => {
   drake.fireCone(miner, false);
   Math.random = realRandom;
   await new Promise((r) => setTimeout(r, 1500));
-  assert.ok(miner.fireLoss >= 20, `burned by the breath (${miner.fireLoss})`);
-  const brute = miner.bruteLoss;
+  assert.ok(miner.getFireLoss() >= 20, `burned by the breath (${miner.getFireLoss()})`);
+  const brute = miner.getBruteLoss();
   drake.target = miner;
   drake.swoop(miner, 10);
   assert.ok(drake.swooping);
   await new Promise((r) => setTimeout(r, 3800));
   assert.ok(!drake.swooping, "landed");
-  assert.ok(miner.bruteLoss >= brute + 75 || miner.destroyed, `crushed (${miner.bruteLoss})`);
+  assert.ok(miner.getBruteLoss() >= brute + 75 || miner.destroyed, `crushed (${miner.getBruteLoss()})`);
 });
 
 test("colossus", async () => {
@@ -73,16 +73,16 @@ test("bubblegum", async () => {
   bg.step(8);
   assert.ok(world.turfAt(floor.x + 4, floor.y, floor.z)!.contents.some((c: any) => c.isType("/obj/effect/decal/cleanable/blood")), "a trail of blood");
   // A charge tramples the miner
-  const brute = miner.bruteLoss;
+  const brute = miner.getBruteLoss();
   bg.charge(miner, 1, 2);
   await new Promise((r) => setTimeout(r, 1500));
-  assert.ok(miner.bruteLoss >= brute + 30, `trampled (${miner.bruteLoss})`);
+  assert.ok(miner.getBruteLoss() >= brute + 30, `trampled (${miner.getBruteLoss()})`);
   // Standing in blood: a hand rends you
   world.spawn("/obj/effect/decal/cleanable/blood", miner.getTurf());
-  const before = miner.bruteLoss;
+  const before = miner.getBruteLoss();
   bg.bloodSmack(miner.getTurf());
   await new Promise((r) => setTimeout(r, 700));
-  assert.ok(miner.bruteLoss > before, "rent by the hand");
+  assert.ok(miner.getBruteLoss() > before, "rent by the hand");
   bg.qdel();
 });
 
@@ -109,11 +109,11 @@ test("blood-drunk miner", async () => {
   miner.adjustBruteLoss(300);
   victim.death();
   assert.equal(victim.stat, Stat.Dead);
-  const hurt = miner.bruteLoss;
+  const hurt = miner.getBruteLoss();
   miner.attackTarget(victim);
   assert.ok(victim.destroyed, "butchered");
   // NPC bosses only heal off the station (on lavaland)
-  assert.equal(miner.bruteLoss, hurt, "no healing on the station");
+  assert.equal(miner.getBruteLoss(), hurt, "no healing on the station");
   miner.qdel();
 });
 
@@ -128,10 +128,10 @@ test("hierophant", async () => {
   }
   const miner = world.spawn<any>("/mob/living/carbon/human", floor);
   const h = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/hierophant", world.turfAt(floor.x + 6, floor.y, floor.z));
-  const burn = miner.fireLoss;
+  const burn = miner.getFireLoss();
   h.blasts(miner, [1, 2, 4, 8]);
   await new Promise((r) => setTimeout(r, 1200));
-  assert.ok(miner.fireLoss > burn, `seared by the cross blast (${miner.fireLoss})`);
+  assert.ok(miner.getFireLoss() > burn, `seared by the cross blast (${miner.getFireLoss()})`);
   const start = h.getTurf();
   h.blink(miner);
   await new Promise((r) => setTimeout(r, 1200));

@@ -76,13 +76,11 @@ test("ai shells", async () => {
   void emag;
 
   // A finished robot frame takes the board in place of a brain
-  const suit = world.spawn<any>("/obj/item/robot_suit", at(10, 10));
-  for (const l of ["l_arm", "r_arm", "l_leg", "r_leg", "chest", "head"]) suit.limbs.add(l);
-  suit.cell = world.spawn<any>("/obj/item/stock_parts/cell/high", suit);
+  const suit = world.spawn<any>("/obj/item/robot_suit/prebuilt", at(10, 10));
   h.forceMove(at(10, 11));
   const board2 = world.spawn<any>("/obj/item/borg/upgrade/ai", at(10, 11));
   h.putInHands(board2);
-  suit.attackBy(board2, h);
+  await suit.attackBy(board2, h);
   const built = at(10, 10).contents.find((c: any) => c.isType("/mob/living/silicon/robot/shell"));
   assert.ok(built?.shell, "shell built from a frame");
 });

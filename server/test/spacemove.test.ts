@@ -1,4 +1,5 @@
-// zero-g: no handholds = no walking, pushing off = drifting, jetpack = freedom
+// Zero gravity (Process_Spacemove, newtonian_move, SSspacedrift, jetpack.dm): no handholds means no moving, pushing
+// off means drifting until something stops you, and a switched-on jetpack moves you and uses gas
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -27,12 +28,14 @@ test("space movement and jetpacks", async () => {
   h.nextStep = 0;
   h.relayMove(4);
   assert.equal(h.x, t.x + 1, "pushed off");
-  await new Promise((r) => setTimeout(r, 5));
-  assert.equal(sm.drifting.get(h), 4, "drifting east");
-  sm.SSdrift.fire();
-  assert.equal(h.x, t.x + 2, "newton says keep going");
-  sm.drifting.delete(h);
   lat.qdel();
+  assert.equal(h.inertiaDir, 4, "drifting east");
+  assert.ok(sm.SSspacedrift.processing.has(h));
+  h.inertiaNextMove = 0;
+  sm.SSspacedrift.fire();
+  assert.equal(h.x, t.x + 2, "newton says keep going");
+  h.inertiaDir = 0;
+  sm.SSspacedrift.processing.delete(h);
 
   // Jetpack: turn it on and fly wherever
   const jet = world.spawn<any>("/obj/item/tank/jetpack/oxygen", h.getTurf());

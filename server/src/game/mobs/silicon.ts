@@ -673,8 +673,8 @@ export class AI extends Silicon {
     const l = [`<span class='info'>*---------*\nThis is <em>${escapeHtml(this.name)}</em>!`];
     if (this.stat === Stat.Dead) l.push("<span class='deadsay'>It appears to be powered-down.</span>");
     else {
-      if (this.bruteLoss) l.push(this.bruteLoss < 30 ? "<span class='warning'>It looks slightly dented.</span>" : "<span class='warning'><b>It looks severely dented!</b></span>");
-      if (this.fireLoss) l.push(this.fireLoss < 30 ? "<span class='warning'>It looks slightly charred.</span>" : "<span class='warning'><b>Its casing is melted and heat-warped!</b></span>");
+      if (this.getBruteLoss()) l.push(this.getBruteLoss() < 30 ? "<span class='warning'>It looks slightly dented.</span>" : "<span class='warning'><b>It looks severely dented!</b></span>");
+      if (this.getFireLoss()) l.push(this.getFireLoss() < 30 ? "<span class='warning'>It looks slightly charred.</span>" : "<span class='warning'><b>Its casing is melted and heat-warped!</b></span>");
       if (this.deployedShell) l.push("The wireless networking light is blinking.\n");
       else if (!this.shunted && !this.client) l.push(`${escapeHtml(this.name)}Core.exe has stopped responding! NTOS is searching for a solution to the problem...\n`);
     }
@@ -1062,7 +1062,7 @@ export class AI extends Silicon {
 
   override updateHealth() {
     if (this.hasTrait(Trait.Godmode)) return;
-    this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.bruteLoss - this.fireLoss;
+    this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.getBruteLoss() - this.getFireLoss();
     this.updateStat();
     this.updateHud();
     this.disconnectShell();
@@ -1476,6 +1476,23 @@ export class Cyborg extends Silicon {
   override type = "/mob/living/silicon/robot";
   /** connected_ai: the AI it's synced to */
   connectedAi: AI | null = null;
+  /** ident: the number in its standard name */
+  ident = rand(1, 999);
+  /** custom_name: a name set on the frame before it was built */
+  customName = "";
+  /** robot_suit: the endoskeleton it was built from, dropped when it is taken apart */
+  robotSuit: Item | null = null;
+  /** get_standard_name(): "[designation ]braintype-ident", such as "Medical Cyborg-123" */
+  getStandardName() {
+    const designation = this.module ? `${this.module} ` : "";
+    return `${designation}${(this.mmi as MMI | null)?.braintype ?? "Cyborg"}-${this.ident}`;
+  }
+  /** updatename(): the custom name if one was set on the frame, otherwise the standard name */
+  updateName() {
+    if (this.shell) return;
+    this.realName = this.name = this.customName || this.getStandardName();
+    if (this.builtInCamera) this.builtInCamera.cTag = this.realName;
+  }
 
   /** show_laws(): syncing first, if slaved to an AI */
   override showLaws(everyone = false) {
@@ -1534,7 +1551,27 @@ export class Cyborg extends Silicon {
   wiresexposed = false;
   upgrades: Item[] = [];
   mmi: Item | null = null;
+  /** ionpulse: ion thrusters installed; ionpulse_on: switched on */
   ionpulse = false;
+  ionpulseOn = false;
+  /** ionpulse(): a little charge per push while the thrusters are on; an empty cell switches them off */
+  ionpulseThrust(): boolean {
+    if (!this.ionpulseOn) return false;
+    if (!this.cell || this.cell.charge <= 10) {
+      this.toggleIonpulse();
+      return false;
+    }
+    this.cell.charge -= 10;
+    return true;
+  }
+  /** toggle_ionpulse() */
+  toggleIonpulse() {
+    if (!this.ionpulse) return this.toChat("<span class='notice'>No thrusters are installed!</span>");
+    this.ionpulseOn = !this.ionpulseOn;
+    this.toChat(`<span class='notice'>You ${this.ionpulseOn ? "" : "de"}activate your ion thrusters.</span>`);
+    world.events.emit("ionTrail", this, this.ionpulseOn);
+    this.updateHud();
+  }
   hasExpanded = false;
   toner = 20;
   tonermax = 40;
@@ -1589,6 +1626,8 @@ export class Cyborg extends Silicon {
       m.updateIcon();
       this.mmi = m;
     }
+    // The hud's thruster button (_onclick/hud/robot.dm)
+    this.upgradeActions.push({ id: "ionpulse", name: "Toggle Ion Thrusters", icon: "icons/mob/screen_cyborg", state: "ionpulse0", run: () => this.toggleIonpulse() });
   }
 
   override hasHands() {
@@ -1979,22 +2018,51 @@ export class Cyborg extends Silicon {
     }
     return super.attackHand(user);
   }
-  /** deconstruct(): the robot suit and its parts, the flashes burnt out, the brain dropped */
+  /** deconstruct(): the endoskeleton it was built from and its parts (a new set if it had none), flashes burnt out */
   deconstructBorg() {
-    const t = this.getTurf();
-    if (!t) return;
-    for (const p of ["/obj/item/robot_suit", "/obj/item/bodypart/l_leg/robot", "/obj/item/bodypart/r_leg/robot", "/obj/item/bodypart/chest/robot", "/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot", "/obj/item/bodypart/head/robot"]) if (typeExists(p)) world.spawn(p, t);
-    world.spawn("/obj/item/stack/cable_coil", t, { amount: 1 });
-    for (let i = 0; i < 2; i++) {
-      const f = world.spawn<Item & { burnOut?(): void; burntOut?: boolean }>("/obj/item/assembly/flash/handheld", t);
+    const T = this.getTurf();
+    if (!T) return;
+    const burnOut = (F: Item | null) => {
+      if (!F) return;
+      F.forceMove(T);
+      const f = F as Item & { burnOut?(): void; burntOut?: boolean };
       if (f.burnOut) f.burnOut();
       else f.burntOut = true;
+    };
+    const suit = this.robotSuit as (Item & { lLeg: Item | null; rLeg: Item | null; lArm: Item | null; rArm: Item | null; chest: (Item & { wired: boolean }) | null; head: (Item & { flash1: Item | null; flash2: Item | null }) | null }) | null;
+    if (suit) {
+      suit.forceMove(T);
+      for (const k of ["lLeg", "rLeg", "lArm", "rArm"] as const) {
+        suit[k]?.forceMove(T);
+        suit[k] = null;
+      }
+      if (suit.chest) {
+        if (suit.chest.wired) world.spawn("/obj/item/stack/cable_coil", T, { amount: 1 });
+        suit.chest.forceMove(T);
+        suit.chest.wired = false;
+        suit.chest = null;
+      }
+      if (suit.head) {
+        suit.head.forceMove(T);
+        burnOut(suit.head.flash1);
+        suit.head.flash1 = null;
+        burnOut(suit.head.flash2);
+        suit.head.flash2 = null;
+        suit.head = null;
+      }
+      suit.updateIcon();
+      this.robotSuit = null;
+    } else {
+      for (const p of ["/obj/item/robot_suit", "/obj/item/bodypart/l_leg/robot", "/obj/item/bodypart/r_leg/robot"]) world.spawn(p, T);
+      world.spawn("/obj/item/stack/cable_coil", T, { amount: 1 });
+      for (const p of ["/obj/item/bodypart/chest/robot", "/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot", "/obj/item/bodypart/head/robot"]) world.spawn(p, T);
+      for (let i = 0; i < 2; i++) burnOut(world.spawn<Item>("/obj/item/assembly/flash/handheld", T));
     }
+    // Sanity check
     if (this.cell) {
-      this.cell.forceMove(t);
+      this.cell.forceMove(T);
       this.cell = null;
     }
-    this.dropBrain(t);
     this.qdel();
   }
   /** Destroy(): the MMI (and whoever's in it) comes out */

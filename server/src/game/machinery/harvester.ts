@@ -142,7 +142,7 @@ export class Harvester extends OccupantMachine {
       } else if (!c.missingLimbs.has(zone)) {
         dismember(c, zone, "harvested");
         c.emote("scream");
-        const part = here.contents.find((x): x is Bodypart => x instanceof Bodypart && x.limb === zone && x.ownerName === c.realName);
+        const part = here.contents.find((x): x is Bodypart => x instanceof Bodypart && x.limb === zone && x.originalOwner === c);
         if (part) {
           part.forceMove(target);
           // drop_organs()

@@ -2,6 +2,7 @@
 // They wander, do their thing every second, and go off when their time runs out. Signal the core's frequency and
 // code at them to neutralize one (the core drops for research). The supermatter makes flux, grav and pyro ones;
 // the anomaly events make all of them.
+import type { Signal } from "../radio_frequency";
 import { dirTo } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -340,8 +341,11 @@ export class VortexAnomaly extends Anomaly {
 export class AnomalyCore extends Signaler {
   override type = "/obj/item/assembly/signaler/anomaly";
   anomalyType = "/obj/effect/anomaly";
-  override receive() {
+  /** receive_signal(): the right code neutralises the anomalies on its tile */
+  override receiveSignal(signal: Signal) {
+    if (!signal || signal.data.code !== this.code) return false;
     for (const a of [...(this.getTurf()?.contents ?? [])]) if (a instanceof Anomaly && !a.destroyed) a.anomalyNeutralize();
+    return true;
   }
   override attackSelf() {
     return true;

@@ -43,7 +43,7 @@ test("blood and digestion", async () => {
   h.bleedMod = 1;
 
   // regeneration costs food
-  h.adjustBruteLoss(-h.bruteLoss);
+  h.adjustBruteLoss(-h.getBruteLoss());
   h.bleedRate = 0;
   h.bloodVolume = 400;
   h.nutrition = 400;

@@ -1,256 +1,147 @@
-// Limbs and dismemberment. Ported (simplified) from modules/surgery/bodyparts. sharp weapons on a badly
-// hurt limb, or a big explosion, can take an arm, a leg or (oof) the head off. A missing arm can't hold
-// anything, missing legs slow you down (no legs = crawling), no head = dead. limb attachment surgery
-// sticks a limb back on, organic or robotic
+// What a human's limbs do in play, on top of the bodyparts in mobs/bodyparts.ts: weapons and explosions cutting
+// limbs off (carbon_defense.dm, species.dm spec_attacked_by, human_defense.dm ex_act, items.dm
+// get_dismemberment_chance), no hand to hold things with, legs needed to stand (get_num_legs/get_num_arms in
+// helpers.dm and update_mobility), robotic limbs mended with welders and cable (item_heal_robotic), and the limb
+// procs other modules call by zone name.
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { type Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
-import { Item } from "../../engine/item";
-import { registerType } from "../../engine/registry";
-import { Human } from "./human";
-import { organs, ORGAN_ZONE } from "../medical/organs";
+import type { Item } from "../../engine/item";
+import { WEIGHT_CLASS_NORMAL } from "../../engine/item";
+import { Human, Carbon } from "./human";
+import { Bodypart, getBodypart, checkZone, BODYPART_ROBOTIC, BODYPART_ORGANIC, BODY_ZONE_HEAD, BODY_ZONE_CHEST } from "./bodyparts";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { pick, prob } from "../util";
 
+export { Bodypart };
 export const LIMBS = ["head", "l_arm", "r_arm", "l_leg", "r_leg"] as const;
-const LIMB_NAME: Record<string, string> = { head: "head", l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" };
-/** Which hand index each arm holds */
-const ARM_HAND: Record<string, number> = { l_arm: 0, r_arm: 1 };
 
-export class Bodypart extends Item {
-  override type = "/obj/item/bodypart";
-  /** Whose it was, for flavour */
-  ownerName = "";
-  /** The augment style icon a robotic limb is drawn from (the augment manipulator sets it) */
-  augIcon: string | null = null;
-  get limb(): string | null {
-    const m = this.type.match(/^\/obj\/item\/bodypart\/(head|l_arm|r_arm|l_leg|r_leg)/);
-    return m ? m[1] : null;
-  }
-  get robotic() {
-    return this.type.includes("/robot");
-  }
+/** get_num_legs(): legs that are there (and, by default, not disabled) */
+export function getNumLegs(C: Carbon, checkDisabled = true) {
+  return C.bodyparts.filter((B) => (B.bodyZone === "l_leg" || B.bodyZone === "r_leg") && (!checkDisabled || !B.disabled)).length;
+}
+/** get_num_arms() */
+export function getNumArms(C: Carbon, checkDisabled = true) {
+  return C.bodyparts.filter((B) => (B.bodyZone === "l_arm" || B.bodyZone === "r_arm") && (!checkDisabled || !B.disabled)).length;
 }
 
-export function dismember(h: Human, limb: string, cause: string) {
-  if (!LIMBS.includes(limb as never) || h.missingLimbs.has(limb)) return;
-  const t = h.getTurf();
-  h.missingLimbs.add(limb);
-  const wasRobotic = h.roboticLimbs.delete(limb);
-  const augIcon = h.augIcons.get(limb) ?? null;
-  h.augIcons.delete(limb);
-  // Drop whatever that hand was holding
-  if (limb in ARM_HAND) {
-    const held = h.held[ARM_HAND[limb]];
-    if (held) h.dropItem(held);
-  }
-  const part = world.spawn<Bodypart>(`/obj/item/bodypart/${limb}${wasRobotic ? "/robot" : ""}`, t);
-  part.name = `${h.realName}'s ${LIMB_NAME[limb]}`;
-  part.ownerName = h.realName;
-  if (augIcon) part.augIcon = part.icon = augIcon;
-  if (limb === "head") {
-    // The brain and friends go with the head
-    for (const o of organs(h)) if (ORGAN_ZONE[o.slot] === "head") o.forceMove(part);
-    if (h.stat !== Stat.Dead) h.death();
-  }
-  h.visibleMessage(`<span class='danger'><b>${escapeHtml(h.name)}'s ${LIMB_NAME[limb]} is ${cause}!</b></span>`);
-  h.playSound("sound/effects/splat.ogg", 60, true);
-  if (t) world.spawn("/obj/effect/decal/cleanable/blood", t);
-  h.updateIcon();
-  h.updateHud();
-  log(LogCategory.Attack, `${h.ckey ?? "npc"}/${h.realName} lost their ${limb} (${cause})`);
+/** Cuts a limb off by zone (dismember()), for modules that work with zone names. `cause` goes in the log */
+export function dismember(h: Carbon, limb: string, cause: string, damType = "brute") {
+  const BP = getBodypart(h, limb);
+  if (!BP) return false;
+  const ok = BP.dismember(damType);
+  if (ok) log(LogCategory.Attack, `${h.ckey ?? "npc"}/${h.realName} lost their ${limb} (${cause})`);
+  return ok;
 }
 
-export function attachLimb(h: Human, part: Bodypart, user: Mob | null) {
-  const limb = part.limb;
-  if (!limb || !h.missingLimbs.has(limb)) return false;
+/** Puts a dropped limb on (attach_limb()) if its zone is empty */
+export function attachLimb(h: Carbon, part: Bodypart, user: Mob | null) {
+  if (!part.bodyZone || getBodypart(h, part.bodyZone)) return false;
   user?.unequip(part, true);
-  // A head brings its brain back (good luck with the defib)
-  for (const c of [...part.contents]) c.forceMove(h);
-  h.missingLimbs.delete(limb);
-  if (part.robotic) h.roboticLimbs.add(limb);
-  if (part.robotic && part.augIcon) h.augIcons.set(limb, part.augIcon);
-  part.qdel();
+  part.attachLimb(h);
+  return true;
+}
+
+/** A limb's brute and burn damage, by zone */
+export function limbDamage(h: Carbon, part: string): { brute: number; burn: number } {
+  const BP = getBodypart(h, part);
+  return BP ? { brute: BP.bruteDam, burn: BP.burnDam } : { brute: 0, burn: 0 };
+}
+/** heal_damage() on a limb by zone; returns whether anything was healed */
+export function healLimb(h: Carbon, part: string, brute: number, burn: number, requiredStatus: number | null = null): boolean {
+  const BP = getBodypart(h, part);
+  if (!BP || (BP.bruteDam <= 0 && BP.burnDam <= 0)) return false;
+  BP.healDamage(brute, burn, 0, requiredStatus);
   h.updateIcon();
   return true;
 }
-
-// sharp things chop. Only when the target's already pretty beat up, and only sometimes
-world.events.on("meleeHit", (target: Atom, item: Item, user: Mob, zone: string) => {
-  if (!(target instanceof Human)) return;
-  const limb = zone === "eyes" || zone === "mouth" ? "head" : zone;
-  if (!LIMBS.includes(limb as never)) return;
-  const sharp = Number((item as Item & { sharpness?: number }).sharpness ?? 0) > 0;
-  if (!sharp || item.force < 15 || target.bruteLoss < 100) return;
-  if (prob(limb === "head" ? (item.force - 10) / 3 : item.force - 10)) dismember(target, limb, "sliced clean off");
-});
-
-// Big booms goodbye things off
-world.events.on("mobExploded", (m: Atom, severity: number) => {
-  if (!(m instanceof Human) || m.destroyed || severity > 2) return;
-  for (const limb of ["l_arm", "r_arm", "l_leg", "r_leg"]) if (prob(severity === 1 ? 50 : 15)) dismember(m, limb, "blown off");
-});
-
-/** No legs = slow, robot legs = a bit faster than nothing */
-world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
-  const legs = ["l_leg", "r_leg"].filter((l) => !h.missingLimbs.has(l)).length;
-  if (legs === 1) out.delay += 2;
-  if (legs === 0) out.delay += 6;
-});
-
-/** No arm, no holding stuff with that hand */
-world.events.on("tryPutInHand", (h: Mob, hand: number, result: { blocked: boolean }) => {
-  if (!(h instanceof Human)) return;
-  const arm = hand === 0 ? "l_arm" : "r_arm";
-  if (h.missingLimbs.has(arm)) result.blocked = true;
-});
-
-world.events.on("healthScan", (m: Atom, lines: string[]) => {
-  if (!(m instanceof Human)) return;
-  if (m.missingLimbs.size) lines.push(`<span class='danger'>Missing limbs: ${[...m.missingLimbs].map((l) => LIMB_NAME[l]).join(", ")}.</span>`);
-  if (m.roboticLimbs.size) lines.push(`<span class='notice'>Prosthetics: ${[...m.roboticLimbs].map((l) => LIMB_NAME[l]).join(", ")}.</span>`);
-});
-
-// ---- per-limb damage and disabled limbs (bodyparts.dm update_disabled) ----
-// The total damage stays the mob's own bruteLoss/fireLoss. Each limb remembers the aimed damage it took; damage
-// that wasn't aimed anywhere (gas, toxins turning to brute...) is shared out evenly, and healing shrinks every
-// limb's share in proportion
-const PARTS = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"] as const;
-const MAX_DAMAGE: Record<string, number> = { head: 200, chest: 200, l_arm: 50, r_arm: 50, l_leg: 50, r_leg: 50 };
-const ZONE_PART: Record<string, string> = { eyes: "head", mouth: "head", groin: "chest", l_hand: "l_arm", r_hand: "r_arm", l_foot: "l_leg", r_foot: "r_leg" };
-const EASY_LIMB_DISABLE = Trait.EasyLimbDisable;
-type LimbRecord = Record<string, { brute: number; burn: number }>;
-const records = new WeakMap<Human, LimbRecord>();
-const disabledLimbs = new WeakMap<Human, Set<string>>();
-function record(h: Human): LimbRecord {
-  let r = records.get(h);
-  if (!r) records.set(h, (r = Object.fromEntries(PARTS.map((p) => [p, { brute: 0, burn: 0 }]))));
-  return r;
+/** Whether the limb in a zone is disabled */
+export function isLimbDisabled(h: Carbon, part: string) {
+  return !!getBodypart(h, part)?.disabled;
 }
-/** A limb's damage right now: its aimed share plus an even cut of the rest */
-export function limbDamage(h: Human, part: string): { brute: number; burn: number } {
-  const r = record(h);
-  const present = PARTS.filter((p) => !h.missingLimbs.has(p));
-  const out = { brute: 0, burn: 0 };
-  for (const kind of ["brute", "burn"] as const) {
-    const total = kind === "brute" ? h.bruteLoss : h.fireLoss;
-    let aimed = 0;
-    for (const p of present) aimed += r[p][kind];
-    // Healed below what was aimed: everyone's share shrinks together
-    if (aimed > total && aimed > 0) {
-      for (const p of PARTS) r[p][kind] *= total / aimed;
-      aimed = total;
-    }
-    if (h.missingLimbs.has(part)) continue;
-    out[kind] = r[part][kind] + (total - aimed) / Math.max(1, present.length);
-  }
-  return out;
-}
-Human.limbBrute = (h, part) => limbDamage(h, part).brute;
-/** bodypart/heal_damage(): heal one limb, returns whether anything was healed */
-export function healLimb(h: Human, part: string, brute: number, burn: number): boolean {
-  const now = limbDamage(h, part);
-  const r = record(h)[part];
-  const b = Math.min(brute, now.brute), f = Math.min(burn, now.burn);
-  if (!r || (b <= 0 && f <= 0)) return false;
-  r.brute = Math.max(0, r.brute - b);
-  r.burn = Math.max(0, r.burn - f);
-  if (b > 0) h.adjustBruteLoss(-b);
-  if (f > 0) h.adjustFireLoss(-f);
-  return true;
-}
-/** item_heal_robotic(): cable coils mend burnt wiring and welders mend dents on the robotic part being aimed at */
+
+/**
+ * item_heal_robotic(): cable coils mend burnt wiring and welders mend dents on the robotic limb being aimed at.
+ */
 export function itemHealRobotic(H: Human, user: Mob, bruteHeal: number, burnHeal: number): boolean {
-  const part = checkZoneOf(user.zoneSelected);
-  if (part === "chest" || H.missingLimbs.has(part) || !H.roboticLimbs.has(part)) return false;
-  const name = LIMB_NAME[part] ?? part;
-  const dents = bruteHeal > burnHeal;
-  const dmg = limbDamage(H, part);
-  if ((bruteHeal > 0 && dmg.brute > 0) || (burnHeal > 0 && dmg.burn > 0)) {
-    healLimb(H, part, bruteHeal, burnHeal);
-    user.visibleMessage(`${escapeHtml(user.name)} has fixed some of the ${dents ? "dents on" : "burnt wires in"} ${escapeHtml(H.name)}'s ${name}.`, `<span class='notice'>You fix some of the ${dents ? "dents on" : "burnt wires in"} ${H === user ? "your" : `${escapeHtml(H.name)}'s`} ${name}.</span>`);
+  const affecting = getBodypart(H, checkZone(user.zoneSelected));
+  if (!affecting || affecting.status !== BODYPART_ROBOTIC) return false;
+  const dmgType = bruteHeal > burnHeal ? "brute" : "burn";
+  if ((bruteHeal > 0 && affecting.bruteDam > 0) || (burnHeal > 0 && affecting.burnDam > 0)) {
+    if (affecting.healDamage(bruteHeal, burnHeal, 0, BODYPART_ROBOTIC)) H.updateIcon();
+    user.visibleMessage(`${escapeHtml(user.name)} has fixed some of the ${dmgType === "brute" ? "dents on" : "burnt wires in"} ${escapeHtml(H.name)}'s ${escapeHtml(affecting.name)}.`, `<span class='notice'>You fix some of the ${dmgType === "brute" ? "dents on" : "burnt wires in"} ${H === user ? "your" : `${escapeHtml(H.name)}'s`} ${escapeHtml(affecting.name)}.</span>`);
     return true;
   }
-  user.toChat(`<span class='warning'>The ${name} is already in good condition!</span>`);
+  user.toChat(`<span class='warning'>${escapeHtml(affecting.name)} is already in good condition!</span>`);
   return false;
 }
-/** check_zone() */
-function checkZoneOf(z: string): string {
-  const map: Record<string, string> = { eyes: "head", mouth: "head", groin: "chest", l_hand: "l_arm", r_hand: "r_arm", l_foot: "l_leg", r_foot: "r_leg" };
-  return map[z] ?? z;
+
+/** get_dismemberment_chance(): sharp or burning things of normal size and 10 force, scaled by the limb's damage */
+export function getDismembermentChance(I: Item, affecting: Bodypart): number {
+  if (!affecting.canDismember(I)) return 0;
+  if ((I.sharpness > 0 || I.damtype === "fire") && I.wClass >= WEIGHT_CLASS_NORMAL && I.force >= 10) return I.force * (affecting.getDamage() / affecting.maxDamage);
+  return 0;
 }
-export function isLimbDisabled(h: Human, part: string) {
-  return disabledLimbs.get(h)?.has(part) ?? false;
+/** get_dismember_sound() */
+function dismemberSound(I: Item) {
+  return I.damtype === "fire" ? "sound/weapons/sear.ogg" : pick(["sound/misc/desceration-01.ogg", "sound/misc/desceration-02.ogg", "sound/misc/desceration-03.ogg"]);
 }
-/** is_disabled(): past max damage (60% of it with frail bones), and it stays useless until it's back under half */
-function updateDisabled(h: Human) {
-  let set = disabledLimbs.get(h);
-  if (!set) disabledLimbs.set(h, (set = new Set()));
-  for (const part of ["l_arm", "r_arm", "l_leg", "r_leg"]) {
-    if (h.missingLimbs.has(part)) {
-      set.delete(part);
-      continue;
-    }
-    const d = limbDamage(h, part);
-    const dmg = d.brute + d.burn;
-    const max = MAX_DAMAGE[part];
-    const was = set.has(part);
-    let now = dmg >= max || (h.traits.has(EASY_LIMB_DISABLE) && dmg >= max * 0.6);
-    if (was && !now) now = dmg > max * 0.5; // Inertia: a scratch healed doesn't bring it straight back
-    if (now === was) continue;
-    if (now) {
-      set.add(part);
-      h.toChat(`<span class='userdanger'>Your ${LIMB_NAME[part]} ${part.includes("arm") ? "goes limp" : "gives out"}!</span>`);
-      if (part in ARM_HAND) {
-        const held = h.held[ARM_HAND[part]];
-        if (held) h.dropItem(held);
-      }
-    } else {
-      set.delete(part);
-      h.toChat(`<span class='notice'>You can feel your ${LIMB_NAME[part]} again.</span>`);
-    }
-    h.updateHud();
+
+// A weapon hit can take the limb off (twice the chance with TRAIT_EASYDISMEMBER)
+world.events.on("meleeHit", (target: Atom, I: Item, _user: Mob, zone: string) => {
+  if (!(target instanceof Carbon) || !I.force) return;
+  const affecting = getBodypart(target, checkZone(zone));
+  if (!affecting) return;
+  const probability = getDismembermentChance(I, affecting);
+  if (prob(probability) || (target.hasTrait("easydismember" as Trait) && prob(probability))) {
+    if (affecting.dismember(I.damtype === "fire" ? "burn" : String(I.damtype))) target.playSound(dismemberSound(I), 80, true);
   }
-}
-world.events.on("damageApplied", (m: Atom, kind: string, dmg: number, zone: string | null) => {
-  if (!(m instanceof Human)) return;
-  if ((kind === "brute" || kind === "burn" || kind === "fire") && zone) {
-    const part = ZONE_PART[zone] ?? zone;
-    if ((PARTS as readonly string[]).includes(part) && !m.missingLimbs.has(part)) {
-      // A limb soaks no more than it can hold; the rest of the hit still counts against the body
-      const r = record(m)[part];
-      const k = kind === "brute" ? "brute" : "burn";
-      r[k] = Math.min(MAX_DAMAGE[part], r[k] + dmg);
+});
+
+// Explosions can tear off arms and legs; never more than four at the worst, fewer at weaker blasts
+world.events.on("mobExploded", (m: Atom, severity: number) => {
+  if (!(m instanceof Human) || m.destroyed) return;
+  const bombArmor = m.getArmor("chest", "bomb");
+  if (!(severity <= 2 || !bombArmor)) return;
+  let maxLimbLoss = Math.round(4 / severity);
+  for (const BP of [...m.bodyparts]) {
+    if (prob(50 / severity) && !prob(m.getArmor(BP.bodyZone, "bomb")) && BP.bodyZone !== BODY_ZONE_HEAD && BP.bodyZone !== BODY_ZONE_CHEST) {
+      BP.bruteDam = BP.maxDamage;
+      BP.dismember();
+      maxLimbLoss--;
+      if (!maxLimbLoss) break;
     }
   }
-  updateDisabled(m);
 });
-// Healing over time (or a toxin turning into brute) can change things between hits
-world.events.on("lifeEnvironment", (m: Atom) => m instanceof Human && updateDisabled(m));
-/** A disabled leg drags like a missing one */
-world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
-  const usable = ["l_leg", "r_leg"].filter((l) => !h.missingLimbs.has(l)).length;
-  const limp = ["l_leg", "r_leg"].filter((l) => isLimbDisabled(h, l)).length;
-  if (!limp) return;
-  // Count only the difference from what missing legs already cost
-  const delay = (n: number) => (n === 1 ? 2 : n === 0 ? 6 : 0);
-  out.delay += delay(usable - limp) - delay(usable);
-});
+
+// has_hand_for_held_index(): no arm, or a disabled one, can't hold anything
 world.events.on("tryPutInHand", (h: Mob, hand: number, result: { blocked: boolean }) => {
-  if (h instanceof Human && isLimbDisabled(h, hand === 0 ? "l_arm" : "r_arm")) result.blocked = true;
+  if (!(h instanceof Carbon) || !h.bodyparts.length) return;
+  const arm = getBodypart(h, hand === 0 ? "l_arm" : "r_arm");
+  if (!arm || arm.disabled) result.blocked = true;
 });
+
+// The health analyzer's limb lines
 world.events.on("healthScan", (m: Atom, lines: string[]) => {
   if (!(m instanceof Human)) return;
+  const missing = [...m.missingLimbs];
+  if (missing.length) lines.push(`<span class='danger'>Missing limbs: ${missing.map((l) => l.replace("l_", "left ").replace("r_", "right ")).join(", ")}.</span>`);
   const hurt: string[] = [];
-  for (const p of PARTS) {
-    if (m.missingLimbs.has(p)) continue;
-    const d = limbDamage(m, p);
-    if (d.brute + d.burn < 1) continue;
-    hurt.push(`${p === "chest" ? "chest" : LIMB_NAME[p]}: <font color='red'>${Math.round(d.brute)}</font>/<font color='#FF8000'>${Math.round(d.burn)}</font>${isLimbDisabled(m, p) ? " <span class='danger'>(disabled)</span>" : ""}`);
+  for (const BP of m.bodyparts) {
+    if (BP.bruteDam + BP.burnDam < 1) continue;
+    hurt.push(`${escapeHtml(BP.name)}${BP.status === BODYPART_ROBOTIC ? " (robotic)" : ""}: <font color='red'>${Math.round(BP.bruteDam)}</font>/<font color='#FF8000'>${Math.round(BP.burnDam)}</font>${BP.disabled ? " <span class='danger'>(disabled)</span>" : ""}`);
   }
   if (hurt.length) lines.push(`<span class='info'>Localized damage, brute/burn:</span><br>${hurt.join("<br>")}`);
 });
 
-registerType("/obj/item/bodypart", Bodypart);
+/** change_bodypart_status() by zone: make a limb robotic (an augment) or organic again */
+export function setLimbStatus(h: Carbon, zone: string, robotic: boolean, heal = false) {
+  getBodypart(h, zone)?.changeBodypartStatus(robotic ? BODYPART_ROBOTIC : BODYPART_ORGANIC, heal, true);
+}
+
+// update_body(): a new species (or husking) changes how each attached limb looks
+world.events.on("speciesChanged", (h: Human) => {
+  for (const BP of h.bodyparts) BP.updateLimb();
+});

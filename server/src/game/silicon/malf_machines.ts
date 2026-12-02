@@ -155,7 +155,7 @@ export class Transformer extends Machinery {
     // It is painful
     H.emote("scream");
     // Hurt the human, but don't try to kill them
-    H.adjustBruteLoss(Math.max(0, 80 - H.bruteLoss));
+    H.adjustBruteLoss(Math.max(0, 80 - H.getBruteLoss()));
     await new Promise((r) => setTimeout(r, 500));
     this.usePowerOnce(5000);
     const out = { robot: null as Cyborg | null };

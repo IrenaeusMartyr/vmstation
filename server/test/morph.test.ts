@@ -50,11 +50,11 @@ test("morph", async () => {
   assert.ok(m.health > 100, `healed (${m.health})`);
 
   // Bite a living human
-  const before = h.bruteLoss;
+  const before = h.getBruteLoss();
   h.forceMove(at(6, 5));
   locker.forceMove(at(9, 9));
   click(h);
-  assert.ok(h.bruteLoss > before, "bitten");
+  assert.ok(h.getBruteLoss() > before, "bitten");
 
   // Death barfs everything back up
   m.death();
@@ -64,7 +64,7 @@ test("morph", async () => {
   const corgi = world.spawn<any>("/mob/living/simple_animal/pet/dog/corgi", at(10, 10));
   corgi.toChat = () => {};
   const h2 = world.spawn<any>("/mob/living/carbon/human", at(11, 10));
-  const b2 = h2.bruteLoss;
+  const b2 = h2.getBruteLoss();
   assert.ok(corgi.unarmedAttackSpecial(h2));
-  assert.equal(h2.bruteLoss, b2, "nuzzled, not bitten");
+  assert.equal(h2.getBruteLoss(), b2, "nuzzled, not bitten");
 });

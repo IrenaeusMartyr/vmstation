@@ -29,7 +29,7 @@ import { log, LogCategory } from "../../log";
 import { Lathe } from "../research/research";
 import { MechEquipment } from "./equipment_base";
 import { pick, prob, rand } from "../util";
-import { noGravity, canPushOff } from "../mobs/spacemove";
+import { noGravity, movableSpacemove, getMovableSpacemoveBackup, pushOff } from "../mobs/spacemove";
 
 const e = escapeHtml;
 export const MECHA_INT_FIRE = 1 << 0;
@@ -532,9 +532,12 @@ export class Mecha extends Obj {
   domove(dir: number): number | undefined {
     if (this.canMoveAt >= Date.now()) return undefined;
     // Process_Spacemove(): something to push off from, or thrusters
-    const here = this.getTurf();
-    if (here && noGravity(here) && !canPushOff(here)) {
-      if (!this.thrustersActive || !this.usePower(this.stepEnergyDrain)) return undefined;
+    if (!movableSpacemove(this)) {
+      if (!(this.thrustersActive && this.usePower(this.stepEnergyDrain))) {
+        const backup = getMovableSpacemoveBackup(this);
+        if (!backup) return undefined;
+        if (pushOff(backup, dir)) this.occupantMessage(`<span class='info'>You push off ${backup.name} to propel yourself.</span>`);
+      }
     }
     if (!this.hasCharge(this.stepEnergyDrain)) return undefined;
     if (this.zoomMode) {

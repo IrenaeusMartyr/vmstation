@@ -52,7 +52,7 @@ test("space carp", async () => {
   mega.adjustBruteLoss(20);
   mega.regenCooldown = -1; // world.time is still 0 in tests
   mega.life(2);
-  assert.equal(mega.bruteLoss, 16, "regenerating");
+  assert.equal(mega.getBruteLoss(), 16, "regenerating");
   carp.qdel();
   mega.qdel();
 });
@@ -72,7 +72,7 @@ test("the regal rat", async () => {
   king.adjustBruteLoss(30);
   const wedge = world.spawn<any>("/obj/item/reagent_containers/food/snacks/cheesewedge", floor);
   king.eatCheese(wedge);
-  assert.equal(king.bruteLoss, 20, "cheese heals the king");
+  assert.equal(king.getBruteLoss(), 20, "cheese heals the king");
   king.qdel();
   rat.qdel();
 });

@@ -1,76 +1,136 @@
-// Assemblies: signalers, igniters, timers, proximity sensors, and the holder that pairs two of them up.
-// Ported (simplified) from modules/assembly/*.dm. signal a door wire, rig a timer to an igniter, strap the
-// lot to a plasma tank... you know the drill. Please don't bomb the bar
+// Assemblies (code/modules/assembly: assembly.dm, holder.dm, signaler.dm, igniter.dm, timer.dm, proximity.dm).
+// Small devices that do one thing when activated and pass a pulse on. Two unsecured assemblies screw together into
+// a holder, where one going off activates the other; an attachable assembly can be wired into a door or machine
+// (wires.ts), or fitted to a bomb, grenade or transfer valve, which then hears its pulses. Signalers talk over
+// SSradio by frequency and code, timers count down and go off, proximity sensors go off when something moves near
+// them once armed, and igniters spark and heat their tile.
 import { logSignaler } from "../../admin/secrets_logs";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { SSobj } from "../../controllers/subsystems";
-import { PROCESS_KILL } from "../../controllers/master";
 import { openUI, updateUIs, type UIHost } from "../ui";
-import { Living } from "../mobs/living";
 import { doSparks } from "../effects/effects";
+import { SSradio, Signal, RADIO_SIGNALER, type RadioFrequency } from "../radio_frequency";
 import { log, LogCategory } from "../../log";
 
-/** Something an assembly (or assembly holder) can be plugged into */
+/** Something an assembly (or assembly holder) is fitted to, which hears its pulses (the holder's master) */
 export interface PulseTarget {
   assemblyPulsed(device: Item, from: Assembly): void;
 }
 
+export const WIRE_RECEIVE = 1 << 0;
+export const WIRE_PULSE = 1 << 1;
+export const WIRE_PULSE_SPECIAL = 1 << 2;
+export const WIRE_RADIO_RECEIVE = 1 << 3;
+export const WIRE_RADIO_PULSE = 1 << 4;
+/** ASSEMBLY_BEEP_VOLUME */
+const ASSEMBLY_BEEP_VOLUME = 5;
 export const FREQ_SIGNALER = 1457;
 export const DEFAULT_SIGNALER_CODE = 30;
 
+/** format_frequency(): 1457 as "145.7" */
+const formatFrequency = (f: number) => (f / 10).toFixed(1);
+
+/** /obj/item/assembly */
 export class Assembly extends Item implements UIHost {
   override type = "/obj/item/assembly";
-  /** secured = ready to use. Unsecured (screwdriver) = can be attached to stuff */
+  /** is_position_sensitive: has its own icon for each side of a holder */
+  isPositionSensitive = false;
   secured = true;
-  /** The assembly_holder we're in, if any (not `holder`, that's the mob holding us) */
+  /** The overlays that show on the holder too */
+  attachedOverlays: string[] = [];
+  /** The holder it is in (assembly_holder), named apart from the mob holding it */
   pair: AssemblyHolder | null = null;
-  /** Original 3 second cooldown between activations, so you can't machine gun it */
+  /** wire_type: which pulses it takes and gives */
+  wireType = WIRE_RECEIVE | WIRE_PULSE;
+  /** attachable: whether it can be attached to wires */
+  attachable = false;
+  /** The wires it is attached to, if any (wires.ts) */
+  connected: { pulseAssembly(S: Item): boolean } | null = null;
+  /** next_activate: spam control, in deciseconds of world.time */
   nextActivate = 0;
   uiKind = "assembly";
   uiSize: [number, number] = [300, 220];
 
-  /** Do your thing. Returns false if on cooldown or not ready */
-  activate(): boolean {
-    if (this.destroyed || !this.secured || Date.now() < this.nextActivate) return false;
-    this.nextActivate = Date.now() + 3000;
+  /** get_part_rating() */
+  getPartRating() {
+    return 1;
+  }
+  onAttach() {}
+  /** on_detach(): out of the holder, onto the floor */
+  onDetach(): boolean {
+    if (!this.pair) return false;
+    this.forceMove(this.pair.getTurf());
+    this.pair = null;
     return true;
   }
-  /** We went off: tell whatever we're attached to */
-  pulse() {
-    // Whatever we're plugged into (a door wire, a transfer valve, a tank bomb) gets the pulse
-    if (this.pair) this.pair.processActivation(this);
-    else if (this.loc && (this.loc as Partial<PulseTarget>).assemblyPulsed) (this.loc as unknown as PulseTarget).assemblyPulsed(this, this);
-    world.events.emit("assemblyPulse", this);
+  /** holder_movement() */
+  holderMovement(): boolean {
+    if (!this.pair) return false;
+    this.dir = this.pair.dir;
+    return true;
   }
-  toggleSecure() {
+  /** is_secured() */
+  isSecured(user: Mob): boolean {
+    if (!this.secured) {
+      user.toChat(`<span class='warning'>The ${escapeHtml(this.name)} is unsecured!</span>`);
+      return false;
+    }
+    return true;
+  }
+  /** pulsed(): another assembly acting on this one; radio says where it came from */
+  pulsed(radio = false): boolean {
+    if (this.wireType & WIRE_RECEIVE) queueMicrotask(() => this.activate());
+    if (radio && this.wireType & WIRE_RADIO_RECEIVE) queueMicrotask(() => this.activate());
+    return true;
+  }
+  /** pulse(): this device acting on another: its wire, or the other side of its holder (and the holder's master) */
+  pulse(radio = false): boolean {
+    void radio;
+    if (this.connected && this.wireType) {
+      this.connected.pulseAssembly(this);
+      return true;
+    }
+    if (this.pair && this.wireType & WIRE_PULSE) this.pair.processActivation(this, true, false);
+    if (this.pair && this.wireType & WIRE_PULSE_SPECIAL) this.pair.processActivation(this, false, true);
+    // Fitted straight to a device (a transfer valve, a tank bomb, a chem grenade): it is the holder here
+    if (!this.pair && this.loc && (this.loc as Partial<PulseTarget>).assemblyPulsed) (this.loc as unknown as PulseTarget).assemblyPulsed(this, this);
+    world.events.emit("assemblyPulse", this);
+    return true;
+  }
+  /** activate(): what the device does; false while cooling down or unsecured */
+  activate(): boolean {
+    if (this.destroyed || !this.secured || this.nextActivate > world.time) return false;
+    this.nextActivate = world.time + 30;
+    return true;
+  }
+  /** toggle_secure() */
+  toggleSecure(): boolean {
     this.secured = !this.secured;
     this.updateIcon();
     return this.secured;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("screwdriver")) {
+  override attackBy(W: Item, user: Mob): boolean | Promise<boolean> {
+    if (W instanceof Assembly) {
+      const A = W;
+      if (!A.secured && !this.secured) {
+        const holder = world.spawn<AssemblyHolder>("/obj/item/assembly_holder", this.getTurf());
+        holder.assemble(this, A, user);
+        user.toChat(`<span class='notice'>You attach and secure ${escapeHtml(A.name)} to ${escapeHtml(this.name)}!</span>`);
+      } else user.toChat("<span class='warning'>Both devices must be in attachable mode to be attached together.</span>");
+      return true;
+    }
+    if (W.isTool("screwdriver")) {
       user.toChat(this.toggleSecure() ? `<span class='notice'>${escapeHtml(this.name)} is ready!</span>` : `<span class='notice'>${escapeHtml(this.name)} can now be attached!</span>`);
       return true;
     }
-    if (item instanceof Assembly) {
-      if (this.secured || item.secured) {
-        user.toChat("<span class='warning'>Both devices must be in attachable mode to be attached together.</span>");
-        return true;
-      }
-      const h = world.spawn<AssemblyHolder>("/obj/item/assembly_holder", this.getTurf());
-      const inHand = user.isHolding(this);
-      h.assemble(this, item, user);
-      if (inHand) user.putInHand(h, user.activeHand);
-      user.toChat(`<span class='notice'>You attach and secure ${escapeHtml(item.name)} to ${escapeHtml(this.name)}!</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
+    return super.attackBy(W, user);
   }
   override examine(user: Mob) {
     const l = super.examine(user);
@@ -78,296 +138,498 @@ export class Assembly extends Item implements UIHost {
     return l;
   }
   override attackSelf(user: Mob) {
+    if (!user) return;
     openUI(user, this);
   }
   uiData(_user: Mob): unknown {
     return { kind: "none" };
   }
   uiAct(_user: Mob, _action: string, _params: Record<string, unknown>): boolean | void {}
+  /** canUseTopic(BE_CLOSE) */
   uiCanUse(user: Mob) {
-    return !user.incapacitated() && (user.adjacent(this) || this.getTurf() === user.getTurf() || this.isInside(user));
+    return !user.incapacitated() && (user.adjacent(this) || this.isInside(user));
   }
   isInside(m: Mob) {
     for (let l = this.loc; l; l = l.loc) if (l === m) return true;
     return false;
   }
-  beep() {
-    this.audibleMessage("*beep* *beep* *beep*", 1);
-    this.playSound("sound/machines/triple_beep.ogg", 15, true);
+  /** The triple beep heard by those in range */
+  beep(hearingRange: number) {
+    this.audibleMessage("*beep* *beep* *beep*", hearingRange);
+    const T = this.getTurf();
+    if (!T) return;
+    for (const m of world.mobsInView(T, hearingRange)) m.client?.sendSound({ file: "sound/machines/triple_beep.ogg", volume: ASSEMBLY_BEEP_VOLUME });
+  }
+  /** update_icon(): its own overlays, and the holder's */
+  override updateIcon() {
+    super.updateIcon();
+    this.pair?.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    return this.attachedOverlays.map((state) => ({ icon: this.icon, state }));
   }
 }
 
-// ---- signaler ----
-const byFreq = new Map<number, Set<Signaler>>();
+// ---- signaler.dm ----
 
+/** /obj/item/assembly/signaler */
 export class Signaler extends Assembly {
   override type = "/obj/item/assembly/signaler";
+  override attachable = true;
+  /** wires: the original sets this (not wire_type) to the radio flags, and receive_signal() checks it */
+  wires = WIRE_RECEIVE | WIRE_PULSE | WIRE_RADIO_PULSE | WIRE_RADIO_RECEIVE;
   code = DEFAULT_SIGNALER_CODE;
   frequency = FREQ_SIGNALER;
+  delay = 0;
+  radioConnection: RadioFrequency | null = null;
+  hearingRange = 1;
+
   override initialize() {
     super.initialize();
     this.setFrequency(this.frequency);
   }
-  setFrequency(f: number) {
-    byFreq.get(this.frequency)?.delete(this);
-    this.frequency = Math.max(1201, Math.min(1599, Math.round(f)));
-    if (!byFreq.has(this.frequency)) byFreq.set(this.frequency, new Set());
-    byFreq.get(this.frequency)!.add(this);
-  }
-  override qdel() {
-    byFreq.get(this.frequency)?.delete(this);
-    super.qdel();
+  override destroy() {
+    SSradio.removeObject(this, this.frequency);
+    super.destroy();
   }
   override activate() {
     if (!super.activate()) return false;
     this.signal();
     return true;
   }
-  signal(user?: Mob | null) {
-    const t = this.getTurf();
-    if (user) {
-      log(LogCategory.Game, `${user.ckey} signaled ${(this.frequency / 10).toFixed(1)}/${this.code} at ${t?.x},${t?.y},${t?.z}`);
-      logSignaler(`${user.ckey ?? user.name} used ${this.name} @ location (${t?.x},${t?.y},${t?.z}) : ${(this.frequency / 10).toFixed(1)}/${this.code}`);
-    }
-    for (const s of [...(byFreq.get(this.frequency) ?? [])]) if (s !== this && !s.destroyed && s.code === this.code) s.receive();
-  }
-  receive() {
-    if (this.isType("/obj/item/assembly/signaler/receiver") && !(this as unknown as Receiver).on) return;
-    this.pulse();
-    this.beep();
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Signaler && !(item instanceof Assembly && item.isType("/obj/item/assembly/signaler/anomaly"))) {
-      if (this.secured && item.secured) {
-        this.code = item.code;
-        this.setFrequency(item.frequency);
-        user.toChat(`You transfer the frequency and code of ${escapeHtml(item.name)} to ${escapeHtml(this.name)}`);
-        return true;
+  override attackBy(W: Item, user: Mob) {
+    if (W instanceof Signaler) {
+      const signaler2 = W;
+      if (this.secured && signaler2.secured) {
+        this.code = signaler2.code;
+        this.setFrequency(signaler2.frequency);
+        user.toChat(`You transfer the frequency and code of ${escapeHtml(signaler2.name)} to ${escapeHtml(this.name)}`);
       }
     }
-    return super.attackBy(item, user);
+    return super.attackBy(W, user);
   }
-  override uiData() {
+  /** signal(): posts the code on its frequency; the last signalers are logged */
+  signal(user: Mob | null = null) {
+    if (!this.radioConnection) return;
+    this.radioConnection.postSignal(this, new Signal({ code: this.code }));
+    const T = this.getTurf();
+    if (user && T) {
+      logSignaler(`${user.ckey ?? user.name} used ${this.name} @ location (${T.x},${T.y},${T.z}) : ${formatFrequency(this.frequency)}/${this.code}`);
+      log(LogCategory.Game, `${user.ckey} signaled ${formatFrequency(this.frequency)}/${this.code} at ${T.x},${T.y},${T.z}`);
+    }
+  }
+  /** receive_signal(): the right code pulses it and it beeps */
+  receiveSignal(signal: Signal): boolean {
+    if (!signal || signal.data.code !== this.code) return false;
+    if (!(this.wires & WIRE_RADIO_RECEIVE)) return false;
+    this.pulse(true);
+    this.beep(this.hearingRange);
+    return true;
+  }
+  /** set_frequency() */
+  setFrequency(newFrequency: number) {
+    SSradio.removeObject(this, this.frequency);
+    this.frequency = newFrequency;
+    this.radioConnection = SSradio.addObject(this, this.frequency, RADIO_SIGNALER);
+  }
+  override uiData(user: Mob) {
+    if (!this.secured) return { kind: "none", unsecured: true, user: user.id };
     return { kind: "signaler", frequency: this.frequency, code: this.code };
   }
   override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "send") this.signal(user);
-    else if (action === "freq") this.setFrequency(Number(params.value) || FREQ_SIGNALER);
-    else if (action === "code") this.code = Math.max(1, Math.min(100, Math.round(Number(params.value) || 1)));
+    if (!this.isSecured(user)) return false;
+    if (action === "send") queueMicrotask(() => this.signal(user));
+    // sanitize_frequency(): between 120.1 and 159.9, odd tenths only
+    else if (action === "freq") {
+      let f = Math.round(Number(params.value) || FREQ_SIGNALER);
+      f = Math.max(1201, Math.min(1599, f));
+      if (f % 2 === 0) f += 1;
+      this.setFrequency(f);
+    } else if (action === "code") this.code = Math.max(1, Math.min(100, Math.round(Number(params.value) || 1)));
     else return false;
     return true;
   }
 }
 
-/** grenade-embedded signaler: has an off switch. pulse it to toggle */
+/** /obj/item/assembly/signaler/receiver: a signaler with an off switch that pulsing it flips */
 export class Receiver extends Signaler {
   override type = "/obj/item/assembly/signaler/receiver";
   on = false;
-  override activate() {
+  /** toggle_safety() */
+  toggleSafety() {
     this.on = !this.on;
+  }
+  override activate() {
+    this.toggleSafety();
     return true;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`<span class='notice'>The radio receiver is ${this.on ? "on" : "off"}.</span>`);
+    return l;
+  }
+  override receiveSignal(signal: Signal) {
+    if (!this.on) return false;
+    return super.receiveSignal(signal);
   }
 }
 
-// ---- igniter ----
+// ---- igniter.dm ----
+
+/** /obj/item/assembly/igniter */
 export class Igniter extends Assembly {
   override type = "/obj/item/assembly/igniter";
   override heat = 1000;
   override activate() {
     if (!super.activate()) return false;
-    const t = this.getTurf();
-    if (t) world.events.emit("heatSource", t, 1000);
+    const location = this.getTurf();
+    if (location) world.events.emit("heatSource", location, 1000);
     doSparks(2, this);
-    // Strapped to a tank? That's a tank bomb, and this is the moment of truth
+    // Fitted to a tank: the tank bomb's moment of truth
     const tank = this.pair?.loc as (Partial<{ ignite(): void }> & object) | null | undefined;
     if (tank?.ignite) tank.ignite();
     return true;
   }
-  override attackSelf(user: Mob) {
-    void user;
+  override attackSelf(_user: Mob) {
     this.activate();
   }
 }
 
-// ---- timer ----
+// ---- timer.dm ----
+
+/** /obj/item/assembly/timer: counts down a second at a time, then pulses; it can loop */
 export class Timer extends Assembly {
   override type = "/obj/item/assembly/timer";
+  override attachable = true;
   timing = false;
   time = 5;
   savedTime = 5;
   loop = false;
-  override activate() {
-    if (!super.activate()) return false;
-    this.timing = !this.timing;
-    if (this.timing) SSobj.processing.add(this);
-    this.updateIcon();
-    return true;
+  hearingRange = 3;
+
+  override initialize() {
+    super.initialize();
+    SSobj.processing.add(this);
   }
-  process() {
-    if (!this.timing) return PROCESS_KILL;
-    this.time -= 1; // SSobj fires once a second
-    if (this.time > 0) return;
-    this.timing = this.loop;
-    this.time = this.savedTime;
-    this.pulse();
-    this.beep();
-    this.updateIcon();
-    updateUIs(this);
-    if (!this.timing) return PROCESS_KILL;
-  }
-  override buildOverlays(): Overlay[] {
-    return this.timing ? [{ icon: this.icon, state: "timer_timing" }] : [];
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
   }
   override examine(user: Mob) {
     const l = super.examine(user);
     l.push(`<span class='notice'>The timer is ${this.timing ? `counting down from ${this.time}` : `set for ${this.time} seconds`}.</span>`);
     return l;
   }
-  override uiData() {
-    return { kind: "timer", timing: this.timing, time: this.time, loop: this.loop };
-  }
-  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "toggle") {
-      this.timing = !this.timing;
-      if (this.timing) {
-        SSobj.processing.add(this);
-        log(LogCategory.Game, `${user.ckey} started a timer (${this.time}s) at ${this.x},${this.y},${this.z}`);
-      }
-      this.updateIcon();
-    } else if (action === "time") {
-      this.time = this.savedTime = Math.max(1, Math.min(600, Math.round(Number(params.value) || 1)));
-    } else if (action === "loop") this.loop = !this.loop;
-    else return false;
-    return true;
-  }
-}
-
-// ---- proximity sensor ----
-export class ProxSensor extends Assembly {
-  override type = "/obj/item/assembly/prox_sensor";
-  scanning = false;
-  timing = false;
-  time = 10;
-  sensitivity = 1;
   override activate() {
     if (!super.activate()) return false;
     this.timing = !this.timing;
-    SSobj.processing.add(this);
+    this.updateIcon();
+    return true;
+  }
+  override toggleSecure() {
+    this.secured = !this.secured;
+    if (this.secured) SSobj.processing.add(this);
+    else {
+      this.timing = false;
+      SSobj.processing.delete(this);
+    }
+    this.updateIcon();
+    return this.secured;
+  }
+  /** timer_end() */
+  timerEnd() {
+    if (!this.secured || this.nextActivate > world.time) return false;
+    this.pulse(false);
+    this.beep(this.hearingRange);
+    if (this.loop) this.timing = true;
     this.updateIcon();
     return true;
   }
   process() {
-    if (this.timing) {
-      if (--this.time <= 0) {
-        this.timing = false;
-        this.time = 10;
-        this.scanning = true;
+    if (!this.timing) return;
+    this.time--;
+    if (this.time <= 0) {
+      this.timing = false;
+      this.timerEnd();
+      this.time = this.savedTime;
+    }
+    updateUIs(this);
+  }
+  override updateIcon() {
+    this.attachedOverlays = this.timing ? ["timer_timing"] : [];
+    super.updateIcon();
+  }
+  override uiData(user: Mob) {
+    if (!this.secured) return { kind: "none", unsecured: true, user: user.id };
+    return { kind: "timer", timing: this.timing, time: this.time, loop: this.loop };
+  }
+  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (!this.isSecured(user)) return false;
+    switch (action) {
+      case "toggle":
+        this.timing = !this.timing;
+        if (this.timing && this.pair?.loc?.isType("/obj/item/transfer_valve")) log(LogCategory.Attack, `${user.ckey} activated a ${this.name} attachment on ${this.pair.loc.name}`);
         this.updateIcon();
-        updateUIs(this);
-      }
-      return;
+        break;
+      case "loop":
+        this.loop = !this.loop;
+        break;
+      case "tp":
+        this.time = Math.min(Math.max(Math.round(this.time + Number(params.value)), 1), 600);
+        this.savedTime = this.time;
+        break;
+      case "time":
+        this.time = this.savedTime = Math.min(Math.max(Math.round(Number(params.value) || 1), 1), 600);
+        break;
+      default:
+        return false;
     }
-    if (!this.scanning) return PROCESS_KILL;
-    // Anyone walking around in range sets it off. Don't stand next to your own mine
-    const t = this.getTurf();
-    if (!t) return;
-    for (const m of world.mobsInView(t, this.sensitivity)) {
-      if (!(m instanceof Living) || this.isInside(m) || Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y)) > this.sensitivity) continue;
-      this.sense();
-      break;
-    }
+    return true;
   }
-  sense() {
-    if (!this.secured || !this.scanning || Date.now() < this.nextActivate) return;
-    this.nextActivate = Date.now() + 3000;
-    this.pulse();
-    this.beep();
+}
+
+// ---- proximity.dm ----
+
+/** The armed proximity sensors, for the proximity monitor */
+const scanningSensors = new Set<ProxSensor>();
+
+/** /obj/item/assembly/prox_sensor: once armed, anything moving within its range sets it off */
+export class ProxSensor extends Assembly {
+  override type = "/obj/item/assembly/prox_sensor";
+  override attachable = true;
+  scanning = false;
+  timing = false;
+  time = 10;
+  sensitivity = 1;
+  hearingRange = 3;
+
+  override initialize() {
+    super.initialize();
+    SSobj.processing.add(this);
   }
-  override crossed(thing: Movable) {
-    if (thing instanceof Living) this.sense();
-  }
-  override buildOverlays(): Overlay[] {
-    return this.timing ? [{ icon: this.icon, state: "prox_timing" }] : this.scanning ? [{ icon: this.icon, state: "prox_scanning" }] : [];
+  override destroy() {
+    SSobj.processing.delete(this);
+    scanningSensors.delete(this);
+    super.destroy();
   }
   override examine(user: Mob) {
     const l = super.examine(user);
     l.push(`<span class='notice'>The proximity sensor is ${this.timing ? "arming" : this.scanning ? "armed" : "disarmed"}.</span>`);
     return l;
   }
-  override uiData() {
+  override activate() {
+    if (!super.activate()) return false;
+    if (!this.scanning) this.timing = !this.timing;
+    else this.toggleScan(false);
+    this.updateIcon();
+    return true;
+  }
+  override toggleSecure() {
+    this.secured = !this.secured;
+    if (!this.secured) {
+      if (this.scanning) this.toggleScan(false);
+      this.timing = false;
+      SSobj.processing.delete(this);
+    } else SSobj.processing.add(this);
+    this.updateIcon();
+    return this.secured;
+  }
+  /** HasProximity() */
+  hasProximity(AM: Movable) {
+    if (AM.isType("/obj/effect/beam")) return;
+    this.sense();
+  }
+  /** sense() */
+  sense(): boolean {
+    if (!this.scanning || !this.secured || this.nextActivate > world.time) return false;
+    this.pulse(false);
+    this.beep(this.hearingRange);
+    this.nextActivate = world.time + 30;
+    return true;
+  }
+  process() {
+    if (!this.timing) return;
+    this.time--;
+    if (this.time <= 0) {
+      this.timing = false;
+      this.toggleScan(true);
+      this.time = 10;
+    }
+    updateUIs(this);
+  }
+  /** toggle_scan(): the proximity monitor watches its sensitivity range while scanning */
+  toggleScan(scan: boolean) {
+    if (!this.secured) return false;
+    this.scanning = scan;
+    if (scan) scanningSensors.add(this);
+    else scanningSensors.delete(this);
+    this.updateIcon();
+    return true;
+  }
+  /** sensitivity_change(): changing the range while armed checks it straight away */
+  sensitivityChange(value: number) {
+    const sense = Math.min(Math.max(this.sensitivity + value, 0), 5);
+    const changed = sense !== this.sensitivity;
+    this.sensitivity = sense;
+    if (this.scanning && changed) this.sense();
+  }
+  override updateIcon() {
+    this.attachedOverlays = [];
+    if (this.timing) this.attachedOverlays.push("prox_timing");
+    if (this.scanning) this.attachedOverlays.push("prox_scanning");
+    super.updateIcon();
+  }
+  override uiData(user: Mob) {
+    if (!this.secured) return { kind: "none", unsecured: true, user: user.id };
     return { kind: "prox", timing: this.timing, scanning: this.scanning, time: this.time, sensitivity: this.sensitivity };
   }
-  override uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "scan") {
-      this.scanning = !this.scanning;
-      if (this.scanning) SSobj.processing.add(this);
-    } else if (action === "arm") {
-      this.timing = !this.timing;
-      if (this.timing) SSobj.processing.add(this);
-    } else if (action === "time") this.time = Math.max(1, Math.min(600, Math.round(Number(params.value) || 1)));
-    else if (action === "sense") this.sensitivity = Math.max(0, Math.min(5, this.sensitivity + (params.value === "up" ? 1 : -1)));
-    else return false;
-    this.updateIcon();
+  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (!this.isSecured(user)) return false;
+    switch (action) {
+      case "sense":
+        this.sensitivityChange(params.value === "up" ? 1 : -1);
+        break;
+      case "scan":
+        this.toggleScan(!this.scanning);
+        break;
+      case "arm":
+        this.timing = !this.timing;
+        this.updateIcon();
+        break;
+      case "tp":
+        this.time = Math.min(Math.max(Math.round(this.time + Number(params.value)), 0), 600);
+        break;
+      case "time":
+        this.time = Math.min(Math.max(Math.round(Number(params.value) || 0), 0), 600);
+        break;
+      default:
+        return false;
+    }
     return true;
   }
 }
 
-// ---- the holder: two assemblies stuck together ----
+// The proximity monitor: anything that moves within an armed sensor's range sets it off
+world.events.on("newtonianMove", (AM: Movable) => {
+  if (!scanningSensors.size) return;
+  const T = AM.getTurf();
+  if (!T) return;
+  for (const S of scanningSensors) {
+    if (S === AM || S.pair === AM || S.destroyed) continue;
+    const ST = S.getTurf();
+    if (!ST || ST.z !== T.z || Math.max(Math.abs(ST.x - T.x), Math.abs(ST.y - T.y)) > S.sensitivity) continue;
+    S.hasProximity(AM);
+  }
+});
+
+// ---- holder.dm ----
+
+/** /obj/item/assembly_holder: two assemblies screwed together */
 export class AssemblyHolder extends Item {
   override type = "/obj/item/assembly_holder";
   left: Assembly | null = null;
   right: Assembly | null = null;
-  assemble(a: Assembly, b: Assembly, user: Mob | null) {
-    this.attach(a, user);
-    this.attach(b, user);
-    this.name = `${a.name}-${b.name} assembly`;
+
+  /** assemble() */
+  assemble(A: Assembly, A2: Assembly, user: Mob | null) {
+    this.attach(A, user);
+    this.attach(A2, user);
+    this.name = `${A.name}-${A2.name} assembly`;
     this.updateIcon();
   }
-  attach(a: Assembly, user: Mob | null) {
-    if (user?.isHolding(a)) user.transferItemTo(a, this);
-    else a.forceMove(this);
-    a.pair = this;
-    a.toggleSecure();
-    if (!this.left) this.left = a;
-    else this.right = a;
-  }
-  /** One side went off: the other side does its thing */
-  processActivation(from: Assembly) {
-    const other = from === this.left ? this.right : this.left;
-    other?.activate();
-    // The tank (or whatever) we're strapped to might care too
-    if (this.loc && (this.loc as Partial<PulseTarget>).assemblyPulsed) (this.loc as unknown as PulseTarget).assemblyPulsed(this, from);
+  /** attach() */
+  attach(A: Assembly, user: Mob | null) {
+    if (user?.held.includes(A)) user.transferItemTo(A, this);
+    else A.forceMove(this);
+    A.pair = this;
+    A.toggleSecure();
+    if (!this.left) this.left = A;
+    else this.right = A;
+    A.holderMovement();
   }
   override buildOverlays(): Overlay[] {
     const o: Overlay[] = [];
-    if (this.left) o.push({ icon: this.icon, state: `${this.left.iconState}_left` });
-    if (this.right) o.push({ icon: this.icon, state: `${this.right.iconState}_right` });
+    if (this.left) {
+      o.push({ icon: this.icon, state: `${this.left.iconState}_left` });
+      for (const O of this.left.attachedOverlays) o.push({ icon: this.icon, state: `${O}_l` });
+    }
+    if (this.right) {
+      if (this.right.isPositionSensitive) {
+        o.push({ icon: this.icon, state: `${this.right.iconState}_right` });
+        for (const O of this.right.attachedOverlays) o.push({ icon: this.icon, state: `${O}_r` });
+      } else {
+        // The left-hand sprite, mirrored
+        o.push({ icon: this.icon, state: `${this.right.iconState}_left`, flipX: true } as Overlay);
+        for (const O of this.right.attachedOverlays) o.push({ icon: this.icon, state: `${O}_l`, flipX: true } as Overlay);
+      }
+    }
     return o;
   }
-  override crossed(thing: Movable, old: import("../../engine/atom").Atom | null) {
-    this.left?.crossed(thing, old);
-    this.right?.crossed(thing, old);
+  override updateIcon() {
+    super.updateIcon();
+    // The master it is fitted to shows it
+    (this.loc as (Atom & { assemblyPulsed?: unknown; updateIcon?(): void }) | null)?.assemblyPulsed && (this.loc as Atom).updateIcon();
   }
-  override attackSelf(user: Mob) {
-    // Open whichever part has a window worth seeing
-    for (const a of [this.left, this.right]) if (a && !(a instanceof Igniter)) return openUI(user, a);
+  override crossed(AM: Movable, old: Atom | null) {
+    this.left?.crossed(AM, old);
+    this.right?.crossed(AM, old);
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("screwdriver")) {
-      // Pop it apart
-      const t = this.getTurf();
-      for (const a of [this.left, this.right]) if (a) {
-        a.pair = null;
-        a.forceMove(t);
-        a.secured = false;
-        a.updateIcon();
-      }
-      this.left = this.right = null;
+  /** on_found(): a mousetrap in it goes off on whoever finds it */
+  onFound(finder: Mob): boolean {
+    let r = false;
+    for (const A of [this.left, this.right]) r = !!(A as Assembly & { onFound?(f: Mob): boolean } | null)?.onFound?.(finder) || r;
+    return r;
+  }
+  /** setDir(): the parts turn with it */
+  setDir(d: number) {
+    this.dir = d;
+    this.left?.holderMovement();
+    this.right?.holderMovement();
+  }
+  override attackBy(W: Item, user: Mob): boolean | Promise<boolean> {
+    if (W.isTool("screwdriver")) {
       user.toChat(`<span class='notice'>You disassemble ${escapeHtml(this.name)}!</span>`);
+      if (this.left) {
+        this.left.onDetach();
+        this.left = null;
+      }
+      if (this.right) {
+        this.right.onDetach();
+        this.right = null;
+      }
       this.qdel();
       return true;
     }
-    return super.attackBy(item, user);
+    return super.attackBy(W, user);
+  }
+  override async attackSelf(user: Mob) {
+    if (!this.left || !this.right) {
+      user.toChat("<span class='danger'>Assembly part missing!</span>");
+      return;
+    }
+    // Two of the same kind would share a window, so the user picks a side
+    if (this.left.isType(this.right.type)) {
+      const { prompts } = await import("../input");
+      const side = await prompts.alert(user, "Which side would you like to use?", "", ["Left", "Right"]);
+      if (side === "Left") this.left.attackSelf(user);
+      else if (side === "Right") this.right.attackSelf(user);
+      return;
+    }
+    this.left.attackSelf(user);
+    this.right.attackSelf(user);
+  }
+  /** process_activation(): one side went off; the other side is pulsed, and the master hears it */
+  processActivation(D: Assembly | null, normal = true, special = true): boolean {
+    if (!D) return false;
+    if (normal && this.right && this.left) {
+      if (this.right !== D) this.right.pulsed(false);
+      if (this.left !== D) this.left.pulsed(false);
+    }
+    void special;
+    // master.receive_signal(): what the holder is fitted to (a tank, a grenade, a transfer valve)
+    const master = this.loc as (Partial<PulseTarget> & Atom) | null;
+    if (master?.assemblyPulsed) master.assemblyPulsed(this, D);
+    return true;
   }
   override examine(user: Mob) {
     const l = super.examine(user);

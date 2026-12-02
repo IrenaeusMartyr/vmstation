@@ -13,6 +13,8 @@ import { typeExists, initial, subtypesOf } from "../../engine/typetree";
 import { Structure, Chair } from "../objects/structures";
 import { POWER_EQUIP } from "../../engine/area";
 import { doSparks } from "../effects/effects";
+import type { Signal } from "../radio_frequency";
+import { CARDINALS } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Signaler } from "./assembly";
@@ -414,23 +416,32 @@ world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
 });
 
 // ---- electropacks: a signaler you wear. Guess what the signal does ----
+/**
+ * /obj/item/electropack (devices/radio/electropack.dm): a radio receiver worn on the back. The right code shocks the
+ * wearer (once every ten seconds while switched on), and in an electrohelmet it sets off the electric chair.
+ */
 export class Electropack extends Signaler {
   override type = "/obj/item/electropack";
   override secured = true;
-  override receive() {
-    // Part of an electrohelmet assembly: the signal goes to the electric chair it's wired into
-    if (this.loc instanceof ShockKit) {
-      this.loc.receiveSignal();
-      return;
+  override code = 2;
+  override frequency = 1449;
+  on = true;
+  shockCooldown = false;
+  override receiveSignal(signal: Signal) {
+    if (!signal || signal.data.code !== this.code) return false;
+    const L = this.loc;
+    if (L instanceof Living && this.on) {
+      if (this.shockCooldown) return false;
+      this.shockCooldown = true;
+      this.addTimer(() => (this.shockCooldown = false), 100);
+      L.step(pick(CARDINALS));
+      L.toChat("<span class='danger'>You feel a sharp shock!</span>");
+      doSparks(3, L);
+      L.paralyze(100);
     }
-    const wearer = this.loc;
-    if (!(wearer instanceof Living)) return;
-    if (Date.now() < this.nextActivate) return;
-    this.nextActivate = Date.now() + 1000;
-    wearer.toChat("<span class='danger'>You feel a sharp shock!</span>");
-    wearer.adjustFireLoss(5);
-    wearer.knockdown(100);
-    this.playSound("sound/effects/sparks4.ogg", 50, true);
+    // In an electrohelmet, the signal goes on to the electric chair it is wired into
+    if (this.loc instanceof ShockKit) this.loc.receiveSignal();
+    return true;
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/clothing/head/helmet")) {

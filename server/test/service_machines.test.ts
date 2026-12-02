@@ -67,12 +67,12 @@ test("service machines and the labor camp teleporter", async () => {
   u.putInHands(arm);
   aug.attackBy(arm, u);
   aug.uiAct(u, "paint", { style: "security" });
-  assert.equal(arm.augIcon, "icons/mob/augmentation/augments_security", "restyled");
+  assert.equal(arm.icon, "icons/mob/augmentation/augments_security", "restyled");
   const { attachLimb } = await import("../src/game/mobs/limbs");
   const patient = human(3, "patient");
-  patient.missingLimbs.add("l_arm");
+  patient.getBodypart("l_arm").dropLimb();
   attachLimb(patient, arm, u);
-  assert.equal(patient.augIcons.get("l_arm"), "icons/mob/augmentation/augments_security", "attached with its style");
+  assert.equal(patient.getBodypart("l_arm").icon, "icons/mob/augmentation/augments_security", "attached with its style");
 
   // The labor camp: a console beside the teleporter, a beacon somewhere, a reclaimer for their things
   const cons = world.spawn<any>("/obj/machinery/computer/prisoner/gulag_teleporter_computer", at(1));

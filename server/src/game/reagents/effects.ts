@@ -95,14 +95,14 @@ E("medicine/strange_reagent", {
   touch: (m, method, vol) => {
     // The original strange reagent brought people back from the dead if they werent too wrecked
     if (m.stat !== Stat.Dead || vol < 5) return;
-    if (m.bruteLoss + m.fireLoss >= 200 || (m as Human).husked) {
+    if (m.getBruteLoss() + m.getFireLoss() >= 200 || (m as Human).husked) {
       m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)}'s body convulses a bit, and then falls still once more.</span>`);
       return;
     }
     m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)}'s body convulses a bit.</span>`);
     m.adjustOxyLoss(-m.oxyLoss);
     m.adjustToxLoss(-m.toxLoss);
-    if (m.maxHealth - m.bruteLoss - m.fireLoss - m.cloneLoss > -100) {
+    if (m.maxHealth - m.getBruteLoss() - m.getFireLoss() - m.cloneLoss > -100) {
       world.events.emit("healAllOrgans", m);
       m.revive(false);
       m.toChat("<span class='notice'>You feel yourself being dragged back into your body!</span>");

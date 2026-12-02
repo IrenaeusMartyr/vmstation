@@ -18,5 +18,5 @@ test("grenades", async () => {
   assert.ok([...world.mobs].filter((m: any) => m.isType("/mob/living/simple_animal/hostile/carp")).length >= 8, "carp delivered");
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   world.spawn<any>("/obj/item/grenade/chem_grenade/cleaner", floor).detonate();
-  assert.equal(h.bruteLoss, 0, "cleaner grenade doesn't explode");
+  assert.equal(h.getBruteLoss(), 0, "cleaner grenade doesn't explode");
 });

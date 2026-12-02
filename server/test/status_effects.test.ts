@@ -49,8 +49,8 @@ test("status effects", async () => {
   const core = t.contents.find((a: any) => a.isType("/obj/item/organ/regenerative_core/legion"));
   assert.ok(core, "legion dropped its core");
   h.adjustBruteLoss(60);
-  const before = h.bruteLoss;
+  const before = h.getBruteLoss();
   core.applyTo(h, h);
-  assert.equal(h.bruteLoss, before - 25);
+  assert.equal(h.getBruteLoss(), before - 25);
   assert.ok(S.hasStatus(h, "Regenerative Core"));
 });

@@ -32,6 +32,7 @@ import { findGhost, Paddles } from "./medical";
 import { messageAdmins } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
+import { getBodypart as getBodypartObj, newBodyPart, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "../mobs/bodyparts";
 import { embeddedIn, removeEmbeddedFromLimb } from "../mobs/embedding";
 import { zombieInfect } from "../mobs/zombies";
 import { gainTrauma, gainTraumaType, cureAllTraumas } from "./traumas";
@@ -58,21 +59,15 @@ export function checkZone(z: string): string {
   }
 }
 
-// BODYPART_ORGANIC / BODYPART_ROBOTIC
-const BODYPART_ORGANIC = 1;
-const BODYPART_ROBOTIC = 2;
-/** The body part at a zone: whether there is one, its status and whether it's a pseudopart */
+/** The bodypart at a zone, as the surgery code wants it: its zone, status and whether it's a pseudopart */
 interface PartInfo { zone: string; status: number; pseudo: boolean }
 function getBodypart(m: Living, zone: string): PartInfo | null {
   const z = checkZone(zone);
   if (!(m instanceof Carbon)) return null;
-  if (!(m instanceof Human)) return { zone: z, status: BODYPART_ORGANIC, pseudo: false };
-  if (z !== "chest" && m.missingLimbs.has(z)) return null;
-  const pseudo = !!pseudoLimbs.get(m)?.has(z);
-  return { zone: z, status: m.roboticLimbs.has(z) ? BODYPART_ROBOTIC : BODYPART_ORGANIC, pseudo };
+  const BP = getBodypartObj(m, z);
+  if (!BP) return null;
+  return { zone: z, status: BP.status, pseudo: BP.isPseudopart };
 }
-/** is_pseudopart: limbs that are really a mounted chainsaw or arm blade */
-const pseudoLimbs = new WeakMap<Human, Set<string>>();
 
 // get_location_accessible(): clothing over the zone gets in the way
 const HEAD = 1 << 0, CHEST = 1 << 1, GROIN = 1 << 2, LEG_LEFT = 1 << 3, LEG_RIGHT = 1 << 4, FOOT_LEFT = 1 << 5, FOOT_RIGHT = 1 << 6;
@@ -364,7 +359,7 @@ export class SurgeryStep {
     if (this.is("/datum/surgery_step/heal")) {
       const brute = Number(this.def.vars.brutehealing ?? 0), burn = Number(this.def.vars.burnhealing ?? 0);
       if (!(await this.initiateOnce(user, target, zone, tool, surgery, tryToFail))) return false;
-      while ((brute && target.bruteLoss) || (burn && target.fireLoss)) if (!(await this.initiateOnce(user, target, zone, tool, surgery, tryToFail))) break;
+      while ((brute && target.getBruteLoss()) || (burn && target.getFireLoss())) if (!(await this.initiateOnce(user, target, zone, tool, surgery, tryToFail))) break;
       return true;
     }
     return this.initiateOnce(user, target, zone, tool, surgery, tryToFail);
@@ -853,7 +848,7 @@ registerStep("/datum/surgery_step/replace_limb", {
       if (tool?.isType("/obj/item/organ_storage")) resetOrganStorage(tool);
       if (part instanceof Bodypart) {
         user.unequip(part, true);
-        replaceLimb(target, part, zone);
+        part.replaceLimb(target, true);
       }
       displayResults(user, target, `<span class='notice'>You successfully augment ${e(target.name)}'s ${zoneOf(zone)}.</span>`, `${e(user.name)} successfully augments ${e(target.name)}'s ${zoneOf(zone)} with ${e(part?.name ?? "")}!`, `${e(user.name)} successfully augments ${e(target.name)}'s ${zoneOf(zone)}!`);
       log(LogCategory.Attack, `${user.ckey}/${user.name} augmented ${target.ckey ?? "npc"}/${target.realName} by giving them a new ${zoneOf(zone)}`);
@@ -861,29 +856,6 @@ registerStep("/datum/surgery_step/replace_limb", {
     return true;
   },
 });
-/** bodypart/replace_limb(special): the old one comes off, the augment goes on */
-function replaceLimb(h: Human, part: Bodypart, zone: string) {
-  const z = checkZone(zone);
-  if (z === "chest" || z === "head") {
-    // The core parts swap in place, organs and all
-    const old = world.spawn<Bodypart>(`/obj/item/bodypart/${z}`, h.getTurf());
-    old.name = `${h.realName}'s ${zoneOf(z)}`;
-    old.ownerName = h.realName;
-    h.roboticLimbs.add(z);
-    if (part.augIcon) h.augIcons.set(z, part.augIcon);
-    part.qdel();
-    h.updateIcon();
-    return;
-  }
-  if (!h.missingLimbs.has(z)) {
-    h.missingLimbs.add(z);
-    const old = world.spawn<Bodypart>(`/obj/item/bodypart/${z}${h.roboticLimbs.has(z) ? "/robot" : ""}`, h.getTurf());
-    old.name = `${h.realName}'s ${zoneOf(z)}`;
-    old.ownerName = h.realName;
-    h.roboticLimbs.delete(z);
-  }
-  attachLimb(h, part, null);
-}
 function resetOrganStorage(bag: Item) {
   const v = resolvedVars(bag.type);
   bag.iconState = String(v.iconState ?? "evidenceobj");
@@ -1109,11 +1081,11 @@ registerStep("/datum/surgery_step/add_prosthetic", {
       return true;
     }
     // A chainsaw or synthetic arm blade becomes the arm: a pseudopart holding it
-    target.missingLimbs.delete(zone);
-    let set = pseudoLimbs.get(target);
-    if (!set) pseudoLimbs.set(target, (set = new Set()));
-    set.add(zone);
-    target.updateIcon();
+    const L = newBodyPart(target, zone, false, false);
+    if (L) {
+      L.isPseudopart = true;
+      L.attachLimb(target);
+    }
     user.visibleMessage(`${e(user.name)} finishes attaching ${e(t.name)}!`, `<span class='notice'>You attach ${e(t.name)}.</span>`);
     displayResults(user, target, `<span class='notice'>You attach ${e(t.name)}.</span>`, `${e(user.name)} finishes attaching ${e(t.name)}!`, `${e(user.name)} finishes the attachment procedure!`);
     const chainsaw = t.isType("/obj/item/twohanded/required/chainsaw");

@@ -18,5 +18,5 @@ test("special reactions", async () => {
   const bomb = world.spawn<any>("/obj/item/reagent_containers/glass/beaker/large", floor);
   bomb.reagents.add("/datum/reagent/potassium", 50);
   bomb.reagents.add("/datum/reagent/water", 50);
-  assert.ok(victim.bruteLoss > 0 || victim.destroyed, "kaboom hurt someone");
+  assert.ok(victim.getBruteLoss() > 0 || victim.destroyed, "kaboom hurt someone");
 });

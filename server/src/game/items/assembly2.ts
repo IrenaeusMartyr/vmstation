@@ -145,7 +145,7 @@ export class HealthSensor extends Assembly {
     this.healthScan = a.health;
     if (a.health <= this.alarmHealth) {
       this.pulse();
-      this.beep();
+      this.beep(1);
       this.toggleScan();
       return PROCESS_KILL;
     }
@@ -234,11 +234,10 @@ export class InfraredEmitter extends Assembly {
     if (key !== this.builtAt || (key && this.beams.some((b) => b.destroyed || b.getTurf()?.contents.some((c) => c.density && c instanceof Living)))) this.refreshBeam();
   }
   triggerBeam(_thing: Movable) {
-    if (!this.secured || !this.on || Date.now() < this.nextActivate) return;
-    this.pulse();
-    this.audibleMessage("*beep* *beep* *beep*", 3);
-    this.playSound("sound/machines/triple_beep.ogg", 15, true);
-    this.nextActivate = Date.now() + 3000;
+    if (!this.secured || !this.on || this.nextActivate > world.time) return;
+    this.pulse(false);
+    this.beep(3);
+    this.nextActivate = world.time + 30;
   }
   altClick(user: Mob) {
     const host = this.pair ?? this;

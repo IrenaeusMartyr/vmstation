@@ -48,7 +48,7 @@ test("surgery steps", async () => {
   };
   // basic tending: careful incision, patch until there's nothing left, close
   await run("Tend Wounds (Bruises, Basic)", "chest", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/cautery"]);
-  assert.equal(pat.bruteLoss, 0, "patched every bruise");
+  assert.equal(pat.getBruteLoss(), 0, "patched every bruise");
 
   // a normal incision makes them bleed; clamping and closing stop it again
   doc.zoneSelected = "head";

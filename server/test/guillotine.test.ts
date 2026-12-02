@@ -49,5 +49,5 @@ test("the guillotine", async () => {
   v2.toChat = () => {};
   await g.buckleMob(v2, v2);
   g.dropBlade(exec);
-  assert.ok(!v2.missingLimbs.has("head") && v2.bruteLoss >= 40, "hurt, not beheaded");
+  assert.ok(!v2.missingLimbs.has("head") && v2.getBruteLoss() >= 40, "hurt, not beheaded");
 });

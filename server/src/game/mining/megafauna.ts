@@ -690,8 +690,8 @@ export class LegionBoss extends Megafauna {
     if (this.size < 1) return false;
     const max = this.size >= 3 ? this.maxHealth : this.size === 2 ? 350 : 200;
     this.maxHealth = max;
-    this.adjustBruteLoss(-this.bruteLoss);
-    this.adjustFireLoss(-this.fireLoss);
+    this.adjustBruteLoss(-this.getBruteLoss());
+    this.adjustFireLoss(-this.getFireLoss());
     if (this.size === 1) {
       this.icon = "icons/mob/lavaland/lavaland_monsters.dmi";
       this.pixelX = this.pixelY = 0;

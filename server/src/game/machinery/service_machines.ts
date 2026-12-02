@@ -306,7 +306,6 @@ export class AugManipulator extends Painter {
   }
   apply(style: string) {
     if (!(this.stored instanceof Bodypart)) return;
-    this.stored.augIcon = AUG_STYLES[style];
     this.stored.icon = AUG_STYLES[style];
   }
   override examine(user: Mob) {

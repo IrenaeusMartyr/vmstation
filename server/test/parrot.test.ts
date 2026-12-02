@@ -29,7 +29,7 @@ test("parrots", async () => {
   poly.adjustBruteLoss(20);
   const cracker = world.spawn<any>("/obj/item/reagent_containers/food/snacks/cracker", floor);
   poly.attackBy(cracker, human);
-  assert.equal(poly.bruteLoss, 10, "healed by the cracker");
+  assert.equal(poly.getBruteLoss(), 10, "healed by the cracker");
   assert.ok(cracker.destroyed);
 
   // Stealing a small thing from a hand

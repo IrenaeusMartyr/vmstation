@@ -294,7 +294,7 @@ export function crewMonitorData() {
         name: card?.registeredName ?? "Unknown",
         job: card?.assignment ?? "",
         alive: m.stat !== Stat.Dead,
-        vitals: mode >= 2 ? { oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss), burn: Math.round(m.fireLoss), brute: Math.round(m.bruteLoss) } : null,
+        vitals: mode >= 2 ? { oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss), burn: Math.round(m.getFireLoss()), brute: Math.round(m.getBruteLoss()) } : null,
         area: mode >= 3 ? m.getTurf()?.area.name ?? "?" : null,
         pos: mode >= 3 ? [m.x, m.y] : null,
       });

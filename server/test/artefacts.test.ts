@@ -77,6 +77,6 @@ test("wizard artefacts", async () => {
   heart.lastPump = -1000;
   wiz.adjustBruteLoss(40);
   heart.pump(wiz);
-  assert.ok(wiz.bruteLoss <= 15, "the wizard's heart heals");
+  assert.ok(wiz.getBruteLoss() <= 15, "the wizard's heart heals");
   wiz.client = null;
 });

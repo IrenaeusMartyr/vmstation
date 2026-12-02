@@ -118,6 +118,7 @@ export class Living extends Mob {
   // ---- damage ----
   getBruteLoss() { return this.bruteLoss; }
   getFireLoss() { return this.fireLoss; }
+  getStaminaLoss() { return this.staminaLoss; }
 
   adjustBruteLoss(amount: number, update = true) {
     if (this.hasTrait(Trait.Godmode)) return 0;
@@ -208,13 +209,13 @@ export class Living extends Mob {
       this.stat = Stat.Conscious;
       return;
     }
-    this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.fireLoss - this.bruteLoss - this.cloneLoss;
+    this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.getFireLoss() - this.getBruteLoss() - this.cloneLoss;
     this.updateStat();
     this.updateHud();
   }
 
   updateStamina() {
-    if (this.staminaLoss >= 100 && !this.hasTrait(Trait.StunImmune)) {
+    if (this.getStaminaLoss() >= 100 && !this.hasTrait(Trait.StunImmune)) {
       if (this.knockdownUntil < Date.now()) this.toChat("<span class='notice'>You're too exhausted to keep going...</span>");
       this.knockdown(100);
     }
@@ -238,10 +239,23 @@ export class Living extends Mob {
     this.updateMobility();
   }
 
+  /** get_num_legs(): mobs without bodyparts always have their legs */
+  getNumLegs(_checkDisabled = true) {
+    return 2;
+  }
+  /** get_num_arms() */
+  getNumArms(_checkDisabled = true) {
+    return 2;
+  }
+  /** get_leg_ignore(): whether legs don't matter for standing and moving */
+  getLegIgnore() {
+    return false;
+  }
+
   /** Works out if we're lying down etc and updates the sprite */
   updateMobility() {
     const now = Date.now();
-    const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now;
+    const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now || !(this.getLegIgnore() || this.getNumLegs() > 0);
     if (shouldLie !== this.lying) {
       this.lying = shouldLie;
       if (shouldLie && this.pulling) this.stopPulling();
@@ -531,7 +545,7 @@ export class Living extends Mob {
       if (this.stat === Stat.SoftCrit || this.stat === Stat.Unconscious) {
         if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoCritDamage)) this.adjustOxyLoss(1);
       }
-      if (this.staminaLoss > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
+      if (this.getStaminaLoss() > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
       if (this.onFire) {
         this.adjustFireStacks(-0.1 * seconds);
         if (this.onFire) this.adjustFireLoss(this.fireStacks * 0.5 + 1);
@@ -740,7 +754,7 @@ export class Living extends Mob {
       // resist_grab(): resting or TRAIT_GRABWEAKNESS counts as one grab state higher
       const weak = this.resting || this.hasTrait("grab_weakness" as Trait);
       const state = puller.grabState + (weak && puller.grabState < GRAB_KILL ? 1 : 0);
-      const chance = state ? Math.max(30 / state - Math.sqrt(Math.max(0, (this.staminaLoss + this.bruteLoss / 2) * (3 - state))), 0) : 100;
+      const chance = state ? Math.max(30 / state - Math.sqrt(Math.max(0, (this.getStaminaLoss() + this.getBruteLoss() / 2) * (3 - state))), 0) : 100;
       if (prob(chance)) {
         this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has broken free of ${escapeHtml(puller.name)}'s grip!</span>`);
         puller.stopPulling();
@@ -796,8 +810,8 @@ export class Living extends Mob {
   override examine(user: Mob) {
     const lines = super.examine(user);
     if (this.stat !== Stat.Dead) {
-      if (this.bruteLoss >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.bruteLoss >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
-      if (this.fireLoss >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.fireLoss >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
+      if (this.getBruteLoss() >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.getBruteLoss() >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
+      if (this.getFireLoss() >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.getFireLoss() >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
       if (this.onFire) lines.push(`<span class='warning'>${this.theyAre()} on fire!</span>`);
       if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${this.theyAre()} isn't responding to anything around them and seems to be asleep.`);
     }
@@ -810,7 +824,7 @@ export class Living extends Mob {
 
   override movementDelay() {
     let d = super.movementDelay();
-    if (this.staminaLoss >= 50) d += 1;
+    if (this.getStaminaLoss() >= 50) d += 1;
     if (this.bodytemperature < 283) d += (283 - this.bodytemperature) / 10 * 1.75;
     if (this.pulling && (this.pulling as Living).lying) d += 1;
     return d;

@@ -373,8 +373,8 @@ export function monkeyize(h: Human) {
   h.forceMove(mk);
   if (h.client) h.client.setMob(mk);
   else mk.ckey = h.ckey;
-  mk.adjustBruteLoss(h.bruteLoss);
-  mk.adjustFireLoss(h.fireLoss);
+  mk.adjustBruteLoss(h.getBruteLoss());
+  mk.adjustFireLoss(h.getFireLoss());
   mk.visibleMessage(`<span class='danger'>${escapeHtml(h.name)} transforms into a monkey!</span>`);
 }
 export function humanize(mk: Carbon & { storedHuman?: Human }) {

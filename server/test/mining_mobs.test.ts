@@ -34,7 +34,7 @@ test("mining mobs", async () => {
   const tentacle = floor.contents.find((c: any) => c.type === "/obj/effect/temp_visual/goliath_tentacle");
   assert.ok(tentacle, "a tentacle under the miner");
   await new Promise((r) => setTimeout(r, 1300));
-  assert.ok(miner.bruteLoss >= 10, `grabbed (${miner.bruteLoss})`);
+  assert.ok(miner.getBruteLoss() >= 10, `grabbed (${miner.getBruteLoss()})`);
   goliath.qdel();
   miner.revive?.(true);
   miner.stunnedUntil = 0;
@@ -64,7 +64,7 @@ test("mining mobs", async () => {
   const goliath2 = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/goliath/beast", at(1));
   const tile = world.spawn<any>("/obj/item/stack/tile/plasteel", floor);
   goliath2.hitByThrown(tile, 1);
-  assert.equal(goliath2.bruteLoss, 0, "no floor-tiling them to death");
+  assert.equal(goliath2.getBruteLoss(), 0, "no floor-tiling them to death");
   goliath2.qdel();
 
   // A legion skull infests someone lying unconscious

@@ -50,7 +50,7 @@ interface Behaviour {
   shockImmune?: boolean;
 }
 const chems = (m: Living) => (m instanceof Carbon ? [...m.reagents.list] : []);
-const hasAnyDamage = (m: Living) => m.bruteLoss > 0 || m.fireLoss > 0;
+const hasAnyDamage = (m: Living) => m.getBruteLoss() > 0 || m.getFireLoss() > 0;
 const heal = (m: Living, n: number) => (m.adjustBruteLoss(-n), m.adjustFireLoss(-n));
 /** Original sensor "spent" logic: fires once on the rising edge */
 function edge(p: NaniteProgram, detected: boolean) {
@@ -108,7 +108,7 @@ const B: Record<string, Behaviour> = {
         h.playSound("sound/machines/defib_charge.ogg", 50, false);
         h.addTimer(() => {
           h.playSound("sound/machines/defib_zap.ogg", 50, false);
-          const ok = h instanceof Carbon && h.stat === Stat.Dead && Date.now() - h.timeOfDeath < 180_000 && h.bruteLoss < 180 && h.fireLoss < 180 && (!(h instanceof Human) || !!getOrgan(h, "heart"));
+          const ok = h instanceof Carbon && h.stat === Stat.Dead && Date.now() - h.timeOfDeath < 180_000 && h.getBruteLoss() < 180 && h.getFireLoss() < 180 && (!(h instanceof Human) || !!getOrgan(h, "heart"));
           if (!ok) return h.playSound("sound/machines/defib_failed.ogg", 50, false);
           h.playSound("sound/machines/defib_success.ogg", 50, false);
           const heart = h instanceof Human ? getOrgan(h, "heart") : null;
@@ -403,7 +403,7 @@ const B: Record<string, Behaviour> = {
     settings: { "Sent Code": code(), "Damage Type": { kind: "choice", choices: ["Brute", "Burn", "Toxin", "Oxygen", "Cellular"], def: "Brute" }, Damage: { kind: "number", min: 0, max: 500, def: 50 }, Direction: dir },
     active: (p) => {
       const h = p.host!;
-      const v = { Brute: h.bruteLoss, Burn: h.fireLoss, Toxin: h.toxLoss, Oxygen: h.oxyLoss, Cellular: h.cloneLoss }[String(p.extra["Damage Type"])] ?? 0;
+      const v = { Brute: h.getBruteLoss(), Burn: h.getFireLoss(), Toxin: h.toxLoss, Oxygen: h.oxyLoss, Cellular: h.cloneLoss }[String(p.extra["Damage Type"])] ?? 0;
       if (edge(p, above(p, v, Number(p.extra.Damage)))) p.sendCode();
     },
   },

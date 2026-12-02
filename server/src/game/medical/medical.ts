@@ -30,7 +30,7 @@ export function healthScan(user: Mob, m: Living, advanced = false) {
   const lines = [
     `<b>Analyzing results for ${escapeHtml(m.name)}:</b>`,
     `Overall status: ${m.stat === Stat.Dead ? "<span class='danger'>Deceased</span>" : `${pct}% healthy`}`,
-    `Damage Specifics: <span style='color:#4fa0ff'>${Math.round(m.oxyLoss)}</span>-<span style='color:#46cd46'>${Math.round(m.toxLoss)}</span>-<span style='color:#ff8000'>${Math.round(m.fireLoss)}</span>-<span style='color:#ff3333'>${Math.round(m.bruteLoss)}</span> (oxy-tox-burn-brute)`,
+    `Damage Specifics: <span style='color:#4fa0ff'>${Math.round(m.oxyLoss)}</span>-<span style='color:#46cd46'>${Math.round(m.toxLoss)}</span>-<span style='color:#ff8000'>${Math.round(m.getFireLoss())}</span>-<span style='color:#ff3333'>${Math.round(m.getBruteLoss())}</span> (oxy-tox-burn-brute)`,
   ];
   if (m.cloneLoss) lines.push(`<span class='warning'>Subject appears to have ${m.cloneLoss > 30 ? "severe" : "minor"} cellular damage.</span>`);
   if (m.brainLoss) lines.push(`<span class='warning'>Subject has ${m.brainLoss > 100 ? "severe" : "minor"} brain damage.</span>`);
@@ -238,7 +238,7 @@ export class Paddles extends Item {
     target.visibleMessage(`<span class='warning'>${escapeHtml(target.name)}'s body convulses a bit.</span>`);
     this.playSound("sound/machines/defib_zap.ogg", 50, true);
     const tooLong = Date.now() - target.timeOfDeath > DEFIB_TIME_LIMIT;
-    const tooHurt = target.bruteLoss >= 180 || target.fireLoss >= 180;
+    const tooHurt = target.getBruteLoss() >= 180 || target.getFireLoss() >= 180;
     const noSoul = target.ckey && !target.client && !findGhost(target);
     const organCheck = { reason: null as string | null };
     world.events.emit("defibCheck", target, organCheck);
@@ -345,7 +345,7 @@ export class Sleeper extends OccupantMachine implements UIHost {
     const o = this.occupant;
     return {
       open: this.stateOpen,
-      occupant: o ? { name: o.name, stat: o.stat, health: Math.round(o.health), maxHealth: o.maxHealth, brute: Math.round(o.bruteLoss), burn: Math.round(o.fireLoss), tox: Math.round(o.toxLoss), oxy: Math.round(o.oxyLoss), reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.path), volume: Math.round(r.volume * 10) / 10 })) : [] } : null,
+      occupant: o ? { name: o.name, stat: o.stat, health: Math.round(o.health), maxHealth: o.maxHealth, brute: Math.round(o.getBruteLoss()), burn: Math.round(o.getFireLoss()), tox: Math.round(o.toxLoss), oxy: Math.round(o.oxyLoss), reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.path), volume: Math.round(r.volume * 10) / 10 })) : [] } : null,
       chems: this.available.map((p) => ({ id: p, name: reagentName(p), allowed: !o || o.health > this.minHealth || p.endsWith("epinephrine") })),
     };
   }

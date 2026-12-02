@@ -2,6 +2,7 @@
 // controllers/subsystem/processing/quirks.dm and the quirk menu in preferences.dm.
 // Names, descriptions, point values, gain/lose text, medical record text and mob traits come from
 // the /datum/quirk types in the typetree; the add/on_spawn/on_process behaviour is below.
+import { getBodypart, type Bodypart } from "./mobs/bodyparts";
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
@@ -263,8 +264,11 @@ const B: Record<string, Behaviour> = {
     onSpawn: (h, q) => {
       const limb = pick(["l_arm", "r_arm", "l_leg", "r_leg"]);
       q.data.where = { l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" }[limb];
-      h.roboticLimbs.add(limb);
-      h.updateIcon();
+      // A surplus prosthetic replaces the limb, and the old one is gone
+      const old = getBodypart(h, limb);
+      const prosthetic = world.spawn<Bodypart>(`/obj/item/bodypart/${limb}/robot/surplus`, h);
+      prosthetic.replaceLimb(h);
+      old?.qdel();
     },
     postAdd: (h, q) => h.toChat(`<span class='boldannounce'>Your ${q.data.where} has been replaced with a surplus prosthetic. It is fragile and will easily come apart under duress. Additionally, you need to use a welding tool and cables to repair it, instead of bruise packs and ointment.</span>`),
   },

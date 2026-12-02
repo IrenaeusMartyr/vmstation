@@ -35,14 +35,14 @@ test("office odds and ends", async () => {
   const victim = world.spawn<any>("/mob/living/carbon/human", floor);
   victim.forceMove(trap.getTurf());
   assert.equal(victim.slots.legcuffed, trap, "snap");
-  assert.ok(victim.bruteLoss >= 20);
+  assert.ok(victim.getBruteLoss() >= 20);
   // Electropack
   const pack = world.spawn<any>("/obj/item/electropack", floor);
   victim.equipToSlot(pack, "back", true);
   const sig = world.spawn<any>("/obj/item/assembly/signaler", floor);
   sig.setFrequency(pack.frequency); sig.code = pack.code;
   sig.signal(h);
-  assert.ok(victim.fireLoss >= 5, "zapped");
+  assert.ok(victim.paralyzedUntil > Date.now(), "zapped and down");
   // razor
   victim.facialHairStyle = "Full Beard";
   const razor = give("/obj/item/razor");

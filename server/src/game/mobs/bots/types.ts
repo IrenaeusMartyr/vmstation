@@ -213,9 +213,9 @@ export class Medbot extends Bot {
     if (c.stat === Stat.Dead || c.isType("/mob/living/carbon/monkey") && false) return null;
     if (this.botEmagged) return "/datum/reagent/toxin/chloralhydrate";
     const has = (p: string) => c.reagents.has(p);
-    if (c.bruteLoss >= this.healThreshold && !has("/datum/reagent/medicine/bicaridine")) return "/datum/reagent/medicine/bicaridine";
+    if (c.getBruteLoss() >= this.healThreshold && !has("/datum/reagent/medicine/bicaridine")) return "/datum/reagent/medicine/bicaridine";
     if (c.oxyLoss >= 15 && !has("/datum/reagent/medicine/dexalin")) return "/datum/reagent/medicine/dexalin";
-    if (c.fireLoss >= this.healThreshold && !has("/datum/reagent/medicine/kelotane")) return "/datum/reagent/medicine/kelotane";
+    if (c.getFireLoss() >= this.healThreshold && !has("/datum/reagent/medicine/kelotane")) return "/datum/reagent/medicine/kelotane";
     if (c.toxLoss >= this.healThreshold && !has("/datum/reagent/medicine/charcoal")) return "/datum/reagent/medicine/charcoal";
     return null;
   }

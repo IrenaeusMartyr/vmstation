@@ -31,9 +31,9 @@ test("weather", async () => {
   lava.start();
   assert.equal(lava.stage, 2, "main stage");
   assert.ok(out.screens().includes("weather:lava"), "the view is tinted");
-  const burn = out.fireLoss;
+  const burn = out.getFireLoss();
   SSweather.fire();
-  assert.ok(out.fireLoss > burn, "the floor is lava");
+  assert.ok(out.getFireLoss() > burn, "the floor is lava");
   lava.windDown();
   lava.end();
   assert.ok(!SSweather.active.has(lava));

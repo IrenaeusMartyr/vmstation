@@ -176,7 +176,7 @@ defineStatus({
   tick: (s) => {
     const L = s.owner;
     if (!L.isSleeping()) return void removeStatus(L, "sleeping");
-    if (L.staminaLoss) L.adjustStaminaLoss(-0.5);
+    if (L.getStaminaLoss()) L.adjustStaminaLoss(-0.5);
     if (L instanceof Human && L.drunkenness) L.drunkenness *= 0.997;
     if (Math.random() < 0.2) {
       if (L.isType("/mob/living/carbon")) world.events.emit("handleDreams", L);

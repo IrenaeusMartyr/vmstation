@@ -28,6 +28,6 @@ test("rooms vent into space and people take pressure damage", async () => {
   console.log("pressure after breach", p1.toFixed(1), "active turfs", SSair.activeTurfs.size);
   assert.ok(p1 < p0 * 0.5, "room vented");
   for (let i = 0; i < 3; i++) h.life(2);
-  console.log("human brute after life ticks", h.bruteLoss, "oxy", h.oxyLoss, "bodytemp", h.bodytemperature.toFixed(1));
-  assert.ok(h.bruteLoss > 0 || h.oxyLoss > 0, "took damage in vacuum");
+  console.log("human brute after life ticks", h.getBruteLoss(), "oxy", h.oxyLoss, "bodytemp", h.bodytemperature.toFixed(1));
+  assert.ok(h.getBruteLoss() > 0 || h.oxyLoss > 0, "took damage in vacuum");
 });
