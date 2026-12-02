@@ -255,7 +255,7 @@ export class ChemGrenade extends Grenade implements PulseTarget {
     if (this.stage === GRENADE_READY && !this.active) this.preprime(null);
   }
   /** preprime() */
-  preprime(user: Mob | null, delay?: number) {
+  override preprime(user: Mob | null, delay?: number | null) {
     log(LogCategory.Attack, `${user?.ckey ?? "an assembly"} primed ${this.name} at ${this.x},${this.y} containing ${this.beakers.map((b) => `${b.name}: ${(b as Item & { reagents?: Reagents }).reagents?.describe?.() ?? ""}`).join("; ")}`);
     if (user) {
       user.toChat(`<span class='warning'>You prime ${e(this.name)}! ${this.detTime / 10} seconds!</span>`);
@@ -268,14 +268,11 @@ export class ChemGrenade extends Grenade implements PulseTarget {
     this.changed();
     this.addTimer(() => this.prime(), delay ?? this.detTime);
   }
-  override detonate() {
-    this.prime();
-  }
   extraHeat() {
     return this.ignitionTemp;
   }
   /** prime(): mix it all and splash */
-  prime() {
+  override prime() {
     if (this.stage !== GRENADE_READY) return;
     const t = this.getTurf();
     if (!t) return;

@@ -16,10 +16,12 @@ import { Living, type DamageKind } from "../mobs/living";
 import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
-import { prob, rand, pick } from "../util";
+import { prob, rand, pick, pTheyre } from "../util";
 import { doSparks } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
+import { logBomber } from "../../admin/secrets_logs";
+import { prompts } from "../input";
 
 // Power cells live in power/cell.ts
 export { Cell } from "../power/cell";
@@ -788,64 +790,156 @@ export function flashProtection(m: Living): number {
 
 
 // ---- grenades ----
+/** clumsy_check values: clumsy users may fumble it, or only non-clumsy ones do (the clown's honk grenades) */
+export const GRENADE_CLUMSY_FUMBLE = 1;
+export const GRENADE_NONCLUMSY_FUMBLE = 2;
+
+/** DisplayTimeText(): deciseconds as "5 seconds" or "1 minute and 5 seconds" */
+export function displayTimeText(ds: number) {
+  const s = Math.round(ds / 10);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  const part = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  if (!m) return part(r, "second");
+  return r ? `${part(m, "minute")} and ${part(r, "second")}` : part(m, "minute");
+}
+
+/**
+ * /obj/item/grenade (grenades/grenade.dm): pull the pin and it primes after its timer. A multitool sets the timer
+ * between three and five seconds (or instant), a screwdriver cycles it. Each kind does its own thing in prime(); the
+ * kinds are in combat/grenades.ts and combat/chem_grenades.ts.
+ */
 export class Grenade extends Item {
   override type = "/obj/item/grenade";
   active = false;
   detTime = 50;
-  override attackSelf(user: Mob) {
-    if (this.active) return;
-    this.active = true;
-    this.iconState = `${this.iconState}_active`;
-    user.toChat(`<span class='warning'>You prime ${escapeHtml(this.name)}! ${this.detTime / 10} seconds!</span>`);
-    this.playSound("sound/weapons/armbomb.ogg", 60, true);
-    log(LogCategory.Game, `${user.ckey} primed ${this.name} at ${this.x},${this.y}`);
-    user.throwMode = true;
-    user.updateHud();
-    this.addTimer(() => this.detonate(), this.detTime);
+  displayTimer = true;
+  clumsyCheck = GRENADE_CLUMSY_FUMBLE;
+
+  /** suicide_act(): prime it, then eat it */
+  suicideAct(user: Living) {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} primes ${escapeHtml(this.name)}, then eats it! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    this.playSound("sound/items/eatfood.ogg", 50, true);
+    this.preprime(user, this.detTime);
+    user.transferItemTo(this, user);
+    return "brute";
   }
-  detonate() {
-    if (this.isType("/obj/item/grenade/flashbang")) {
-      // flashbang/prime()
-      const T = this.getTurf();
-      if (T) {
-        doSparks(rand(5, 9), this);
-        world.playSound(T, "sound/weapons/flashbang.ogg", 100, true, 8);
-        // The flash of light: a lighting_obj for a moment
-        const glow = world.spawn<Item>("/obj/effect/dummy/lighting_obj", T);
-        glow.lightRange = 7 + 2;
-        glow.lightPower = 4;
-        glow.lightColor = "#ffffff";
-        glow.addTimer(() => glow.qdel(), 2);
-        for (const M of world.mobsInView(T, 7)) if (M instanceof Living) this.bang(M.getTurf(), M);
+  override deconstruct(disassembled = true) {
+    if (!disassembled) this.prime();
+    if (!this.destroyed) this.qdel();
+  }
+  /** clown_check(): false if the user fumbled it and it's already primed */
+  clownCheck(user: Mob): boolean {
+    const clumsy = user instanceof Living && user.hasTrait(Trait.Clumsy);
+    if (clumsy && this.clumsyCheck === GRENADE_CLUMSY_FUMBLE) {
+      if (prob(50)) {
+        user.toChat("<span class='warning'>Huh? How does this thing work?</span>");
+        this.preprime(user, 5, false);
+        return false;
       }
-    } else if (!this.detonateHooked()) {
-      (world as any).explosion?.(this, 0, 1, 2, 3);
+    } else if (!clumsy && this.clumsyCheck === GRENADE_NONCLUMSY_FUMBLE) {
+      user.toChat(`<span class='warning'>You pull the pin on ${escapeHtml(this.name)}. Attached to it is a pink ribbon that says, "<span class='clown'>HONK</span>"</span>`);
+      this.preprime(user, 5, false);
+      return false;
     }
-    this.qdel();
+    return true;
   }
-  /** flashbang/bang(): the flash, then the bang, both worse the closer they are */
-  bang(T: Turf | null, M: Living) {
-    // They're dead
-    if (M.stat === Stat.Dead) return;
-    M.toChat("<span class='warning'>BANG</span>");
-    const here = this.getTurf();
-    const distance = here && T ? Math.max(0, Math.max(Math.abs(here.x - T.x), Math.abs(here.y - T.y))) : 0;
-    // Flash
-    if (M.flashAct(1, false, true)) M.paralyze(Math.max(200 / Math.max(1, distance), 60));
-    // Bang: no holding it in your hand to stun a whole room
-    if (!distance || this.loc === M || this.loc === M.loc) {
-      M.paralyze(200);
-      M.soundbangAct(1, 200, 10, 15);
-    } else {
-      if (distance <= 1) M.paralyze(30);
-      M.soundbangAct(1, Math.max(200 / Math.max(1, distance), 60), rand(0, 5));
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.displayTimer) {
+      if (this.detTime > 0) l.push(`The timer is set to ${displayTimeText(this.detTime)}.`);
+      else l.push(`The ${escapeHtml(this.name)} is set for instant detonation.`);
     }
+    return l;
   }
-  /** the other grenade kinds live in combat/grenades.ts */
-  detonateHooked(): boolean {
-    const r = { handled: false };
-    world.events.emit("grenadeDetonate", this, r);
-    return r.handled;
+  override attackSelf(user: Mob) {
+    if (!this.active && this.clownCheck(user)) this.preprime(user);
+  }
+  /** log_grenade() */
+  logGrenade(user: Mob | null, T: Turf | null) {
+    logBomber(`${user?.ckey ?? "*null*"} has primed a ${this.name} for detonation at ${T ? `${T.area?.name ?? ""} (${T.x}, ${T.y}, ${T.z})` : "nowhere"}`);
+    log(LogCategory.Attack, `${user?.ckey ?? "*null*"} has primed a ${this.name} for detonation`);
+  }
+  /** preprime(): arm it and start the timer (or the given delay) */
+  preprime(user: Mob | null, delayoverride?: number | null, msg = true, volume = 60) {
+    const T = this.getTurf();
+    this.logGrenade(user, T);
+    if (user && msg) {
+      const when = displayTimeText(this.detTime);
+      user.toChat(`<span class='warning'>You prime ${escapeHtml(this.name)}! ${when.charAt(0).toUpperCase()}${when.slice(1)}!</span>`);
+    }
+    this.playSound("sound/weapons/armbomb.ogg", volume, true);
+    this.active = true;
+    this.iconState = `${String(resolvedVars(this.type).iconState ?? this.iconState)}_active`;
+    this.addTimer(() => this.prime(), delayoverride ?? this.detTime);
+  }
+  /** prime(): what the grenade does when it goes off */
+  prime() {}
+  /** Kept for the callers that set grenades off directly */
+  detonate() {
+    this.prime();
+  }
+  /** update_mob(): whoever holds it drops it */
+  updateMob() {
+    if (this.loc instanceof Mob) this.loc.dropItem(this);
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (this.active) return super.attackBy(W, user, params);
+    if (W.isTool("multitool")) {
+      void (async () => {
+        const text = await prompts.text(user, this.name, "Please enter a new detonation time", 32);
+        const newtime = text === null ? null : Number(text);
+        if (newtime === null || !Number.isFinite(newtime) || !this.canReach(user)) return;
+        this.changeDetTime(newtime);
+        user.toChat(`<span class='notice'>You modify the time delay. It's set for ${displayTimeText(this.detTime)}.</span>`);
+        if (Math.round(newtime * 10) !== this.detTime) user.toChat("<span class='warning'>The new value is out of bounds. The lowest possible time is 3 seconds and highest is 5 seconds. Instant detonations are also possible.</span>");
+      })();
+      return true;
+    }
+    if (W.isTool("screwdriver")) {
+      this.changeDetTime();
+      user.toChat(`<span class='notice'>You modify the time delay. It's set for ${displayTimeText(this.detTime)}.</span>`);
+    }
+    return true;
+  }
+  /** change_det_time(): a time in seconds (at least three, at most five), or cycle instant, three and five */
+  changeDetTime(time?: number) {
+    if (time !== undefined && time !== null) {
+      if (time < 3) time = 3;
+      this.detTime = Math.round(Math.max(0, Math.min(50, time * 10)));
+      return;
+    }
+    const previous = this.detTime;
+    switch (this.detTime) {
+      case 0:
+        this.detTime = 30;
+        break;
+      case 30:
+        this.detTime = 50;
+        break;
+      case 50:
+        this.detTime = 0;
+        break;
+    }
+    if (this.detTime === previous) this.detTime = 50;
+  }
+  attackPaw(user: Mob) {
+    return this.attackHand(user);
+  }
+  /** hit_reaction(): a bullet has a chance of hitting the grenade instead, which sets it off */
+  hitReaction(owner: Living, hitby: Atom, attackText: string, _finalBlockChance: number, damage: number, attackType: string): boolean {
+    const P = hitby as Atom & { damageType?: string };
+    if (damage && attackType === "projectile" && P.damageType !== "stamina" && prob(15)) {
+      owner.visibleMessage(`<span class='danger'>${attackText} hits ${escapeHtml(owner.name)}'s ${escapeHtml(this.name)}, setting it off! What a shot!</span>`);
+      this.prime();
+      return true;
+    }
+    return false;
+  }
+  /** afterattack(): a primed grenade gets thrown at what you clicked */
+  override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
+    super.afterAttack(target, user, proximity, params);
+    if (this.active) void import("../click").then(({ throwItem }) => throwItem(user, target));
   }
 }
 

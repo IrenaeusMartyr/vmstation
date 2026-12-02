@@ -1,7 +1,7 @@
 // The gravity generator. Ported from modules/power/gravitygenerator.dm. Station areas don't have gravity of
 // their own: it comes from an active generator on the z-level. Flip the breaker and everyone starts floating
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import type { Item } from "../../engine/item";
@@ -18,12 +18,50 @@ enum Charging { Idle, Up, Down }
 /** z -> active generators. A z-level nobody ever put a generator on just has gravity (lavaland, centcom...) */
 const generators = new Map<number, Set<GravityGenerator>>();
 
-/** Original atom/has_gravity for turfs */
-export function hasGravity(t: Turf | null): boolean {
-  if (!t || t.isType("/turf/open/space")) return false;
-  if (initial(t.area.type, "hasGravity")) return true;
+/** /datum/component/forced_gravity: atoms (usually turfs) whose gravity is forced to a value */
+const forcedGravity = new Map<Atom, { gravity: number; ignoreSpace: boolean }[]>();
+/** AddComponent(/datum/component/forced_gravity, value); returns a function that removes it again */
+export function addForcedGravity(a: Atom, forcedValue = 1, ignoreSpace = false): () => void {
+  const entry = { gravity: forcedValue, ignoreSpace };
+  const list = forcedGravity.get(a) ?? [];
+  list.push(entry);
+  forcedGravity.set(a, list);
+  return () => {
+    const l = forcedGravity.get(a);
+    if (!l) return;
+    const i = l.indexOf(entry);
+    if (i >= 0) l.splice(i, 1);
+    if (!l.length) forcedGravity.delete(a);
+  };
+}
+/** COMSIG_ATOM_HAS_GRAVITY and COMSIG_TURF_HAS_GRAVITY: the values forced on an atom, checked at a location */
+function forcedValues(a: Atom, location: Turf): number[] {
+  const out: number[] = [];
+  for (const f of forcedGravity.get(a) ?? []) if (f.ignoreSpace || !location.isType("/turf/open/space")) out.push(f.gravity);
+  return out;
+}
+
+/**
+ * has_gravity(): forced gravity on the checking atom, then on the turf, wins outright. Otherwise space has none, an area
+ * with its own gravity has it, and anywhere else needs an active gravity generator on the z-level. A z-level nobody ever
+ * put a generator on just has gravity (lavaland, centcom...).
+ */
+export function gravityLevel(t: Turf | null, checker: Atom | null = null): number {
+  if (!t) return 0;
+  let forced = checker && checker !== t ? forcedValues(checker, t) : [];
+  if (!forced.length) forced = forcedValues(t, t);
+  if (forced.length) return Math.max(...forced);
+  if (t.isType("/turf/open/space")) return 0;
+  const areaGravity = Number(initial(t.area.type, "hasGravity") ?? 0);
+  if (areaGravity) return areaGravity;
   const g = generators.get(t.z);
-  return !g || g.size > 0;
+  if (!g) return 1;
+  let maxGrav = 0;
+  for (const G of g) maxGrav = Math.max(G.setting, maxGrav);
+  return maxGrav;
+}
+export function hasGravity(t: Turf | null, checker: Atom | null = null): boolean {
+  return gravityLevel(t, checker) > 0;
 }
 
 export class GravityPart extends Machinery {

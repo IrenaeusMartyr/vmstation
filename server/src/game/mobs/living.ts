@@ -721,6 +721,9 @@ export class Living extends Mob {
     if (this.stat !== Stat.Conscious || this.incapacitated()) return false;
     const mod = Math.round(damage / -3);
     for (const i of this.held) {
+      // An item's own hit_reaction() (a grenade a bullet sets off)
+      const own = i as (Item & { hitReaction?(owner: Living, by: Atom, text: string, finalBlockChance: number, damage: number, kind: string): boolean }) | null;
+      if (own && !own.isType("/obj/item/clothing") && own.hitReaction?.(this, by, text, 0, damage, kind)) return true;
       if (!i || (!i.blockChance && !(i as Item & { blockReaction?: unknown }).blockReaction) || i.isType("/obj/item/clothing")) continue;
       // Energy weapons only block while lit, and only shields stop bullets
       if ((i as Item & { active?: boolean }).active === false && i.isType("/obj/item/melee/transforming")) continue;

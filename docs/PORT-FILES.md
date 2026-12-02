@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1357 ported, 1106 typetree only, 465 not ported, 2928 files.
+Totals: 1366 ported, 1097 typetree only, 465 not ported, 2928 files.
 
 ## code
 
@@ -1402,17 +1402,17 @@ Totals: 1357 ported, 1106 typetree only, 465 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| antigravity.dm | typetree only | 1 | - |
+| antigravity.dm | ported | 1 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
 | chem_grenade.dm | ported | 22 | [src/game/combat/chem_grenades.ts](../server/src/game/combat/chem_grenades.ts) |
-| clusterbuster.dm | typetree only | 21 | - |
-| emgrenade.dm | typetree only | 1 | - |
-| flashbang.dm | typetree only | 1 | - |
-| ghettobomb.dm | typetree only | 1 | - |
+| clusterbuster.dm | ported | 21 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
+| emgrenade.dm | ported | 1 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
+| flashbang.dm | ported | 1 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
+| ghettobomb.dm | ported | 1 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
 | grenade.dm | ported | 1 | [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts) |
-| plastic.dm | typetree only | 2 | - |
-| smokebomb.dm | typetree only | 1 | - |
-| spawnergrenade.dm | typetree only | 7 | - |
-| syndieminibomb.dm | typetree only | 4 | - |
+| plastic.dm | ported | 2 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
+| smokebomb.dm | ported | 1 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
+| spawnergrenade.dm | ported | 7 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
+| syndieminibomb.dm | ported | 4 | [src/game/combat/grenades.ts](../server/src/game/combat/grenades.ts) |
 
 ## code/game/objects/items/implants
 
