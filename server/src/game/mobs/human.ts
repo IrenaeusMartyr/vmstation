@@ -14,7 +14,7 @@ import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars, define } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
-import { skinToneHex, hairState, facialHairState, underwearState } from "./appearance_data";
+import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
 import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
@@ -459,8 +459,18 @@ export class Human extends Carbon {
   /** makeup. Original lip_style ("lipstick", "spray_face"...) and lip_color */
   lipStyle: string | null = null;
   lipColor: string | null = null;
-  /** Original random_blood_type(), same weights */
-  bloodType = pickWeighted({ "O-": 4, "O+": 36, "A-": 28, "A+": 3, "B-": 20, "B+": 1, "AB-": 5, "AB+": 1 });
+  /** random_blood_type() */
+  bloodType = randomBloodType();
+  /** species.exotic_blood, kept per body (an abductor gland can change it): what this body bleeds instead of blood */
+  exoticBlood: string | null = null;
+  /** get_blood_id() */
+  getBloodId(): string | null {
+    if (this.noBlood()) return null;
+    if (this.exoticBlood) return this.exoticBlood;
+    const v = resolvedVars(this.speciesPath() ?? "/datum/species").exoticBlood;
+    const sp = typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null;
+    return sp || "/datum/reagent/blood";
+  }
   /** job title, set by SSjob */
   job: string | null = null;
   mindRole: string | null = null;
@@ -1493,6 +1503,52 @@ export const BLOOD_VOLUME_SURVIVE = 122;
 const TCRYO = 225;
 const NOBLOOD = 6;
 const THICKMATERIAL = 1 << 5;
+
+/** random_blood_type() */
+export function randomBloodType(): string {
+  return pickWeighted({ "O-": 4, "O+": 36, "A-": 3, "A+": 28, "B-": 1, "B+": 20, "AB-": 1, "AB+": 5 });
+}
+/** random_eye_color() */
+export function randomEyeColor(): string {
+  const digits = "0123456789".split("");
+  switch (pickWeighted({ brown: 20, hazel: 20, grey: 20, blue: 15, green: 15, amber: 1, albino: 1 })) {
+    case "brown": return "#663300";
+    case "hazel": return "#554422";
+    case "grey": return `#${pick(["666", "777", "888", "999", "aaa", "bbb", "ccc"]).split("").map((c) => c + c).join("")}`;
+    case "blue": return "#3366cc";
+    case "green": return "#006600";
+    case "amber": return "#ffcc00";
+    case "albino": return `#${[pick(["c", "d", "e", "f"]), pick(digits), pick(digits)].map((c) => c + c).join("")}`;
+  }
+  return "#000000";
+}
+/** random_short_color(): three hex digits */
+export function randomShortColor(): string {
+  const hex = "0123456789abcdef";
+  return `#${Array.from({ length: 3 }, () => hex[Math.floor(Math.random() * 16)]).map((c) => c + c).join("")}`;
+}
+/** randomize_human() (admin/create_mob.dm) */
+export function randomizeHuman(H: Human) {
+  H.gender = pick(["male", "female"]) as Human["gender"];
+  H.realName = H.name = randomName(H.gender);
+  const under = accessories("underwear").filter((a) => !a.gender || a.gender === H.gender);
+  if (under.length) H.underwear = pick(under).name;
+  H.skinTone = randomSkinTone();
+  H.hairStyle = randomHairStyle(H.gender);
+  H.facialHairStyle = randomFacialHairStyle(H.gender);
+  H.hairColor = randomShortColor();
+  H.facialHairColor = H.hairColor;
+  H.eyeColor = randomEyeColor();
+  H.bloodType = randomBloodType();
+  // Mutant randomizing, which only shows on the matching mutant
+  H.mutantColor = randomShortColor();
+  const pickAcc = (kind: string) => {
+    const l = accessories(kind);
+    return l.length ? pick(l).name : "None";
+  };
+  H.features = { ...H.features, tail: pickAcc("tails/lizard"), snout: pickAcc("snouts"), horns: pickAcc("horns"), frills: pickAcc("frills"), spines: pickAcc("spines"), body_markings: pickAcc("body_markings"), moth_wings: pickAcc("moth_wings") };
+  H.updateIcon();
+}
 
 export function randomName(gender: string) {
   const first = gender === "female" ? namesFile("first_female") : namesFile("first_male");

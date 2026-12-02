@@ -183,6 +183,12 @@ class EventSubsystem extends Subsystem {
       if (e.holiday && !eventHooks.holidayActive(e.holiday)) return false;
       if (e.canSpawn && !e.canSpawn()) return false;
       const v = resolvedVars(e.path);
+      // gamemode_blacklist and gamemode_whitelist, by the mode's config tag
+      const tag = SSticker.mode?.name ?? "";
+      const black = Array.isArray(v.gamemodeBlacklist) ? (v.gamemodeBlacklist as unknown[]).map(String) : [];
+      const white = Array.isArray(v.gamemodeWhitelist) ? (v.gamemodeWhitelist as unknown[]).map(String) : [];
+      if (black.length && black.includes(tag)) return false;
+      if (white.length && !white.includes(tag)) return false;
       const min = Number(v.minPlayers ?? e.minPlayers ?? 0);
       const max = Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);
       return players >= min && minutes >= (e.earliest ?? 0) && (this.counts.get(e.id) ?? 0) < max;

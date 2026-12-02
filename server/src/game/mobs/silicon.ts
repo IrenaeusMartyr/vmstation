@@ -2201,8 +2201,9 @@ export function spawnSilicon(p: Player, title: string, t: Turf): Silicon {
 
 // The AI's camera static (cameranet.obscured in client.images): turfs no camera sees, around an eye that uses static
 game.cameraStatic = (viewer: Mob) => {
-  const eye = viewer.eye;
-  if (!(eye instanceof AIEye) || eye.useStatic === USE_STATIC_NONE || !eye.visibleCameraChunks.size) return null;
+  // The AI's eye, or a camera console's remote eye
+  const eye = viewer.eye as (Atom & { visibleCameraChunks?: Set<CameraChunk>; useStatic?: number }) | null;
+  if (!eye?.visibleCameraChunks || !eye.useStatic || eye.useStatic === USE_STATIC_NONE || !eye.visibleCameraChunks.size) return null;
   return (t: Turf) => cameranet.isObscured(t);
 };
 

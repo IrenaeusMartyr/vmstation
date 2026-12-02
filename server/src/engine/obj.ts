@@ -116,6 +116,8 @@ export class Obj extends Movable {
   /** Does `user` have access? Checks their id card. Silicons always do */
   allowed(user: Mob | null): boolean {
     if (!user) return false;
+    // COMSIG_MOB_ALLOWED: something on the mob grants access everywhere (the abductors' access gland)
+    if ((user as Mob & { allowedOverride?: (o: Obj) => boolean }).allowedOverride?.(this)) return true;
     if (user.hasUnlimitedAccess()) return true;
     return this.checkAccessList(user.getAccess());
   }

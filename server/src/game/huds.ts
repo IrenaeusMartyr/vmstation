@@ -126,7 +126,16 @@ function diagOverlays(target: Atom): Overlay[] {
   return out;
 }
 
+/** Other data HUDs that belong to their own modules (DATA_HUD_ABDUCTOR's glands) */
+export const extraHudOverlays: ((viewer: Mob, target: Atom) => Overlay | null)[] = [];
+
 game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
+  const extra = extraHudOverlays.map((f) => f(viewer, target)).filter((o): o is Overlay => !!o);
+  const result = hudOverlaysFor(viewer, target);
+  if (!extra.length) return result;
+  return [...(result ?? []), ...extra];
+};
+function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   const types = hudsOf(viewer);
   if (!types.length || target === viewer) return null;
   const diag = types.includes(HudType.Diagnostic) || types.includes(HudType.DiagnosticBasic);
@@ -149,4 +158,4 @@ game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
     if (rec && CRIMINAL[rec.criminal]) out.push({ icon: ICON, state: CRIMINAL[rec.criminal], layer: 40.2 });
   }
   return out;
-};
+}

@@ -11,7 +11,9 @@ import { makeAbductorTeam } from "../antag/abductor";
 import { blobEventSpawn } from "../antag/blob/index";
 import { NukeOp, nukeState } from "../antag/nukeops";
 import { giveUplink } from "../antag/traitor";
-import { equipOutfit, landmarks } from "../jobs";
+import { equipOutfit, landmarks, spawnPointFor } from "../jobs";
+import { applyPrefsToHuman } from "../preferences";
+import type { Player } from "../../net/player";
 import { registerEvent } from "./events";
 import { pollGhosts } from "../ghost_poll";
 import { priorityAnnounce, messageAdmins } from "../announce";
@@ -28,23 +30,28 @@ function makeBody(t: import("../../engine/turf").Turf) {
 }
 
 // ---- abductors ----
+/** makeBody(): a new human at a latejoin spot with the ghost's own character, played by them */
+function makeBodyFor(p: Player): Human | null {
+  const T = spawnPointFor("", true);
+  if (!T) return null;
+  const h = world.spawn<Human>("/mob/living/carbon/human", T);
+  applyPrefsToHuman(h, p);
+  const old = p.mob;
+  p.setMob(h);
+  if (old && old !== h && old.isType("/mob/dead")) old.qdel();
+  return h;
+}
+/** /datum/round_event/ghost_role/abductor: two volunteers become a new team, while ships last */
 registerEvent({ id: "abductor", name: "Abductors", path: "/datum/round_event_control/abductor", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, run: () => void (async () => {
-  const candidates = shuffle(await pollGhosts("Do you want to play as an abductor?", 30));
+  const candidates = (await pollGhosts("Do you want to play as an abductor?", 30)).filter((p) => !p.roleBans.has("abductor"));
+  // minimum_required = 2
   if (candidates.length < 2) return;
-  const spot = world.levelsWithTrait("centcom")[0];
-  const t = spot ? world.turfAt(Math.round(spot.width / 2), Math.round(spot.height / 2), spot.z) : null;
-  if (!t) return;
-  const [pa, ps] = candidates;
-  const agent = makeBody(t), scientist = makeBody(t);
-  pa.setMob(agent);
-  ps.setMob(scientist);
-  const team = makeAbductorTeam(agent, scientist);
-  if (!team) {
-    // ABDUCTOR_MAX_TEAMS: no ship left for another team
-    messageAdmins("Abductor event failed: no free abductor ship.");
-    return;
-  }
-  log(LogCategory.Game, `${ps.ckey} has been selected as abductor scientist, ${pa.ckey} as abductor agent (event).`);
+  const pa = candidates.splice(Math.floor(Math.random() * candidates.length), 1)[0];
+  const ps = candidates.splice(Math.floor(Math.random() * candidates.length), 1)[0];
+  const agent = makeBodyFor(pa);
+  const scientist = makeBodyFor(ps);
+  if (!agent || !scientist) return;
+  if (!makeAbductorTeam(agent, scientist)) messageAdmins("Abductor event failed: no free abductor ship (MAP_ERROR).");
 })() });
 
 // ---- blob ----

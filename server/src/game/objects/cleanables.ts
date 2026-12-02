@@ -47,7 +47,8 @@ function clearReagentsToVomitPool(M: Carbon, V: Atom) {
 
 /** add_splatter_floor(): a drip (up to five on a turf), or a blood splatter that gets bloodier */
 export function addSplatterFloor(M: Living, T: Turf | null, smallDrip = false) {
-  if (M instanceof Human && M.noBlood()) return;
+  // get_blood_id(): only real blood splatters (monkeys bleed blood; most other mobs have none)
+  if (M instanceof Human ? M.getBloodId() !== "/datum/reagent/blood" : !(M instanceof Carbon)) return;
   if (!T) T = M.getTurf();
   if (!T) return;
   const viruses = getStaticViruses(M);

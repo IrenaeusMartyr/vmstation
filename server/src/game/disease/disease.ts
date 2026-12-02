@@ -298,7 +298,7 @@ export function hasDisease(m: Living, D: Disease) {
 }
 
 /** mob_biotypes: organic unless the mob says otherwise */
-function biotypesOf(m: Living): string[] {
+export function biotypesOf(m: Living): string[] {
   const b = (m as Living & { mobBiotypes?: string[] }).mobBiotypes;
   if (Array.isArray(b) && b.length) return b;
   if (m.isType("/mob/living/silicon")) return ["robotic"];
@@ -1488,6 +1488,7 @@ world.events.on("bloodViruses", (m: Living, method: number, viruses: unknown[]) 
 });
 
 /** The china virus (feature list): a preserved sample of the virus that locked down old earth */
+// todo: make this better
 defineDisease({
   id: "ancient_coronavirus",
   name: "Ancient Coronavirus",
@@ -1522,6 +1523,7 @@ export class VirusBottle extends GlassContainer {
   }
 }
 
+//todo: remove this garbage and clean up corona virus
 const CHINA_VIRUS = "/obj/item/reagent_containers/glass/bottle/ancient_coronavirus";
 defineType(CHINA_VIRUS, "/obj/item/reagent_containers/glass/bottle", {
   name: "Ancient Coronavirus culture bottle",

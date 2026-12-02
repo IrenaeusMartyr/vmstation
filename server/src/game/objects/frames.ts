@@ -30,6 +30,11 @@ const TABLE_RECIPES: Record<string, [string, string, number][]> = {
     ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/poker", 20],
   ],
   "/obj/structure/table_frame/brass": [["/obj/item/stack/tile/brass", "/obj/structure/table/reinforced/brass", 20]],
+  // abduction_gear.dm: alien alloy makes an alien table, silver an alien operating table
+  "/obj/structure/table_frame/abductor": [
+    ["/obj/item/stack/sheet/mineral/abductor", "/obj/structure/table/abductor", 50],
+    ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable/abductor", 50],
+  ],
 };
 
 export class TableFrame extends Structure {
@@ -41,7 +46,8 @@ export class TableFrame extends Structure {
       void this.disassemble(item, user);
       return true;
     }
-    const recipes = this.isType("/obj/structure/table_frame/wood") ? TABLE_RECIPES["/obj/structure/table_frame/wood"] : this.isType("/obj/structure/table_frame/brass") ? TABLE_RECIPES["/obj/structure/table_frame/brass"] : TABLE_RECIPES["/obj/structure/table_frame"];
+    const kind = ["/obj/structure/table_frame/wood", "/obj/structure/table_frame/brass", "/obj/structure/table_frame/abductor"].find((k) => this.isType(k)) ?? "/obj/structure/table_frame";
+    const recipes = TABLE_RECIPES[kind];
     const r = recipes.find(([sheet]) => item.isType(sheet));
     if (r) {
       void this.build(item as Stack, user, r[1], r[2]);
