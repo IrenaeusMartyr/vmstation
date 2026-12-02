@@ -4,7 +4,8 @@
 //   - food (consumable/*) feeds you by its nutriment_factor
 //   - booze (ethanol/*) gets you drunk by its boozepwr
 //   - toxins (toxin/*) hurt you by their toxpwr
-// and then the interesting ones get their own hand ported effects below. REM = 0.5 like the original
+// and then the interesting ones get their own hand ported effects below. REM is REAGENTS_EFFECT_MULTIPLIER,
+// REAGENTS_METABOLISM / 0.4, which is 1
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -21,7 +22,7 @@ import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { isEthereal, etherealStomach } from "../mobs/ethereal_charge";
 
-const REM = 0.5;
+const REM = 1;
 
 export interface Effect {
   /** Runs every life tick while in the bloodstream */
@@ -259,8 +260,9 @@ export function metabolize(m: Carbon, seconds: number) {
     try {
       if (m.stat !== Stat.Dead) {
         // Generic rules
-        if (r.path.startsWith("/datum/reagent/consumable") && m instanceof Human) {
-          m.nutrition = Math.min(600, m.nutrition + def.nutrimentFactor * REM * 2);
+        // consumable/on_mob_life(): adjust_nutrition(nutriment_factor), unless they never get hungry
+        if (r.path.startsWith("/datum/reagent/consumable") && m instanceof Human && !m.hasTrait(Trait.NoHunger)) {
+          m.nutrition = Math.max(0, m.nutrition + def.nutrimentFactor);
         }
         const boozepwr = boozePower(r);
         if (r.path.startsWith("/datum/reagent/consumable/ethanol") && boozepwr) {
