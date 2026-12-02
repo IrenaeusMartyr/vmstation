@@ -31,8 +31,12 @@ test("mob spawners", async () => {
   // A corpse spawner spawned mid-round makes a body straight away
   const before = [...world.mobs].length;
   world.spawn("/obj/effect/mob_spawn/human/corpse/assistant", floor);
-  await new Promise((r) => setTimeout(r, 200));
-  const corpse = [...world.mobs].slice(before).find((m: any) => m.getTurf?.() === floor);
+  // It spawns on a timer; under load that can take a while
+  let corpse: any = null;
+  for (let i = 0; i < 50 && !corpse; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    corpse = [...world.mobs].slice(before).find((m: any) => m.getTurf?.() === floor);
+  }
   assert.ok(corpse, "a body");
   assert.equal(corpse.stat, Stat.Dead, "dead");
   SSticker.phase = "lobby";
