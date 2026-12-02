@@ -17,7 +17,9 @@ test("space dragon", async () => {
   d.toChat = () => {};
   assert.equal(d.name, "space dragon");
   assert.equal(d.maxHealth, 250);
-  assert.ok(d.actions.some((a: any) => a.id === "tailsweep"));
+  const S = await import("../src/game/spells/spell");
+  const sweep = S.spellsOf(d).mob.find((sp: any) => sp.type === "/obj/effect/proc_holder/spell/aoe_turf/repulse/spacedragon") as any;
+  assert.ok(sweep, "Tail Sweep");
 
   // Fire down a line at a far victim
   const victim = world.spawn<any>("/mob/living/carbon/human", at(20, 26));
@@ -29,7 +31,7 @@ test("space dragon", async () => {
   // Tail sweep knocks back the adjacent
   const close = world.spawn<any>("/mob/living/carbon/human", at(21, 20));
   close.toChat = () => {};
-  d.useAction("tailsweep");
+  sweep.click(d);
   assert.ok(close.paralyzedUntil > Date.now(), "swept");
 
   // Devour a corpse to heal

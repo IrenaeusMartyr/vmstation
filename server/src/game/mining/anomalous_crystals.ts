@@ -18,7 +18,8 @@ import { SimpleAnimal } from "../mobs/simple";
 import { Observer, notifyGhosts } from "../mobs/observer";
 import { equipOutfit } from "../jobs";
 import { fireProjectile } from "../combat/weapons";
-import { addVerb } from "../verbs";
+import { transferMind } from "../mobs/observer";
+import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, mindRemoveSpell } from "../spells/spell";
 import { SSobj } from "../../controllers/subsystems";
 import { registerUI } from "../ui";
 import { pick, prob } from "../util";
@@ -306,9 +307,9 @@ export class StasisCloset extends Closet {
     l.traits.add(TraitE.Mute);
     l.traits.add(TraitE.Godmode);
     const a = this.holderAnimal;
-    if (a && l.client) {
-      const c = l.client;
-      c.setMob(a);
+    if (a) {
+      l.notransform = true;
+      if (transferMind(l, a)) mindAddSpell(a, createSpell(EXIT_POSSESSION));
       possessing.set(a, this);
     }
   }
@@ -327,9 +328,13 @@ export class StasisCloset extends Closet {
       if (!(l instanceof Living)) continue;
       l.traits.delete(TraitE.Mute);
       l.traits.delete(TraitE.Godmode);
+      l.notransform = false;
       l.forceMove(this.getTurf());
-      if (a?.client) a.client.setMob(l);
-      if (a) possessing.delete(a);
+      if (a) {
+        transferMind(a, l);
+        mindRemoveSpell(l, EXIT_POSSESSION);
+        possessing.delete(a);
+      }
       if (kill || !(this.loc instanceof SimpleAnimal)) l.death();
     }
   }
@@ -337,23 +342,36 @@ export class StasisCloset extends Closet {
   override exAct() {}
 }
 const possessing = new Map<Mob, StasisCloset>();
-/** Exit Possession: leave the animal (which blows up) and go back to your own body */
-addVerb({
-  name: "exit_possession",
-  label: "Exit Possession",
-  category: "Spells",
-  available: (p) => !!p.mob && possessing.has(p.mob),
-  run: (p) => {
-    const a = p.mob;
-    if (!a || !a.loc?.isTurf() || !a.getTurf()?.isType("/turf/open/floor")) return;
-    const s = possessing.get(a);
-    if (!s) return;
-    s.dumpContents(false);
-    s.qdel();
-    (a as Living).gib();
-  },
-});
+const EXIT_POSSESSION = "/obj/effect/proc_holder/spell/targeted/exit_possession";
 
+/** Exit Possession: leave the animal (which blows up) and go back to your own body */
+export class ExitPossessionSpell extends TargetedSpell {
+  override type = EXIT_POSSESSION;
+  override name = "Exit Possession";
+  override desc = "Exits the body you are possessing.";
+  override chargeMax = 60;
+  override clothesReq = false;
+  override invocationType: Spell["invocationType"] = "none";
+  override maxTargets = 1;
+  override range = -1;
+  override includeUser = true;
+  override selectionType: Spell["selectionType"] = "view";
+  override actionIcon = "icons/mob/actions/actions_spells";
+  override actionIconState = "exit_possession";
+  override sound = null;
+  override cast(_targets: Atom[], user: Mob | null) {
+    if (!user || !user.loc?.isType("/turf/open/floor")) return;
+    for (const i of [...user.contents]) {
+      if (!(i instanceof StasisCloset)) continue;
+      i.dumpContents(false);
+      i.qdel();
+      break;
+    }
+    (user as Living).gib();
+    // target_mind.RemoveSpell() happened in dump_contents(), with the mind back in its own body
+  }
+}
+registerSpell(EXIT_POSSESSION, ExitPossessionSpell as unknown as new () => Spell);
 
 registerType("/obj/machinery/anomalous_crystal", AnomalousCrystal);
 registerType("/obj/machinery/anomalous_crystal/honk", HonkCrystal);

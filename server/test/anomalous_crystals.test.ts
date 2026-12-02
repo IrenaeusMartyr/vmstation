@@ -53,6 +53,23 @@ test("anomalous crystals", async () => {
   p.activationReaction(ghostless, "touch");
   assert.ok(mouse.contents.some((x: any) => x.isType("/obj/structure/closet/stasis")), "a stasis field inside the mouse");
   assert.ok(ghostless.loc?.isType("/obj/structure/closet/stasis"), "the body is held inside it");
+  // With a player, the mind moves into the animal along with Exit Possession
+  const S = await import("../src/game/spells/spell");
+  const rat = world.spawn<any>("/mob/living/simple_animal/mouse", spots[5]);
+  const p2 = world.spawn<any>("/obj/machinery/anomalous_crystal/possessor", spots[5]);
+  const player = world.spawn<any>("/mob/living/carbon/human", spots[5]);
+  const fake: any = { setMob(m: any) { if (fake.mob) fake.mob.client = null; fake.mob = m; m.client = fake; }, toChat() {}, sendSound() {}, updateHud() {}, queueHud() {} };
+  fake.setMob(player);
+  player.ckey = "possessor";
+  for (const m of [...world.turfsInRange(spots[5], 7)].flatMap((t: any) => t.contents)) if (m !== rat && m.isType?.("/mob/living/simple_animal") && m !== mouse) m.qdel?.();
+  mouse.qdel();
+  p2.activationReaction(player, "touch");
+  const host = fake.mob;
+  assert.ok(host !== player && S.hasSpell(host, "/obj/effect/proc_holder/spell/targeted/exit_possession"), "Exit Possession");
+  const exit = S.spellsOf(host).mind.find((sp: any) => sp.type === "/obj/effect/proc_holder/spell/targeted/exit_possession") as any;
+  exit.cast([host], host);
+  assert.equal(fake.mob, player, "back in their own body");
+  assert.ok(!S.hasSpell(player, "/obj/effect/proc_holder/spell/targeted/exit_possession"), "and the spell is gone");
 
   // the colossus chest
   const chest = world.spawn<any>("/obj/structure/closet/crate/necropolis/colossus", spots[6]);

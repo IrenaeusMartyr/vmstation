@@ -20,15 +20,15 @@ import { landmarks, jobList } from "../jobs";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { createSpell, addSpell } from "../spells/spell";
 
 export class SpaceDragon extends AshDrake {
   override type = "/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon";
-  tailSweepReady = 0;
   override initialize() {
     super.initialize();
     this.faction = ["neutral"];
     this.lightRange = 0;
-    this.addAction({ id: "tailsweep", name: "Tail Sweep", icon: "icons/mob/actions/actions_xeno", state: "tailsweep", bg: "bg_alien", use: () => this.tailSweep() });
+    addSpell(this, createSpell("/obj/effect/proc_holder/spell/aoe_turf/repulse/spacedragon"));
   }
   /** OpenFire(): a single stream of fire, twenty tiles long */
   override openFire(at: Atom) {
@@ -42,34 +42,6 @@ export class SpaceDragon extends AshDrake {
     if (!t || !me) return;
     const angle = (Math.atan2(t.y - me.y, t.x - me.x) * 180) / Math.PI;
     this.fireLine(this.lineTarget(angle, 20));
-  }
-  /** spell/aoe_turf/repulse/spacedragon: range 1, 15 second cooldown, a 6 second stun */
-  tailSweep() {
-    if (this.stat !== Stat.Conscious || Date.now() < this.tailSweepReady) return;
-    this.tailSweepReady = Date.now() + 15000;
-    this.playSound("sound/magic/tail_swing.ogg", 80, true);
-    const here = this.getTurf();
-    if (!here) return;
-    for (const a of [...world.inRange(this, 1)]) {
-      if (a === this || a.isTurf() || !(a instanceof Movable) || a.anchored) continue;
-      const dist = Math.max(Math.abs(a.x - here.x), Math.abs(a.y - here.y));
-      if (dist === 0) {
-        if (a instanceof Living) {
-          a.paralyze(100);
-          a.adjustBruteLoss(5);
-          a.toChat(`<span class='userdanger'>You're slammed into the floor by ${e(this.name)}!</span>`);
-        }
-        continue;
-      }
-      if (a instanceof Living) {
-        a.paralyze(60);
-        a.toChat(`<span class='userdanger'>You're thrown back by ${e(this.name)}!</span>`);
-      }
-      const dx = Math.sign(a.x - here.x), dy = Math.sign(a.y - here.y);
-      const range = Math.max(3, Math.min(5, 5 - Math.max(0, dist - 2)));
-      const dest = world.turfAt(a.x + dx * range, a.y + dy * range, a.z);
-      if (dest) a.throwAt(dest, range, 1, this);
-    }
   }
   /** AltClickOn(): no swooping for this one */
   altClickOn() {

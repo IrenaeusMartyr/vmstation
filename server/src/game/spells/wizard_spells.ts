@@ -1049,6 +1049,31 @@ export class Repulse extends AoeTurfSpell {
     }
   }
 }
+/** /obj/effect/proc_holder/spell/aoe_turf/repulse/spacedragon (megafauna/drake.dm): the space dragon's Tail Sweep */
+export class SpaceDragonRepulse extends Repulse {
+  override type = `${SPELL}/aoe_turf/repulse/spacedragon`;
+  override name = "Tail Sweep";
+  override desc = "Throw back attackers with a sweep of your tail.";
+  override sound = "sound/magic/tail_swing.ogg";
+  override chargeMax = 150;
+  override clothesReq = false;
+  override antimagicAllowed = true;
+  override range = 1;
+  override cooldownMin = 150;
+  override invocationType: Spell["invocationType"] = "none";
+  override sparklePath = "/obj/effect/temp_visual/dir_setting/tailsweep";
+  override actionIcon = "icons/mob/actions/actions_xeno";
+  override actionIconState = "tailsweep";
+  override actionBackgroundIconState = "bg_alien";
+  override antiMagic = false;
+  override cast(targets: Atom[], user: Mob | null) {
+    if (user instanceof Carbon) {
+      user.playSound("sound/effects/hit_punch.ogg", 80, true, 1);
+      (user as Carbon & { spin?(d: number, s: number): void }).spin?.(6, 1);
+    }
+    super.cast(targets, user, 60);
+  }
+}
 export class XenoRepulse extends Repulse {
   override type = `${SPELL}/aoe_turf/repulse/xeno`;
   override name = "Tail Sweep";
@@ -1733,7 +1758,7 @@ for (const C of [
   GeneticSpell, InflictHandler, TriggerSpell, EmplosionSpell, ExplosionSpell, TurfTeleport, Blink, CultBlink, AreaTeleport,
   TeleportSpell, SantaTeleport, ConjureSpell, SummonEdSwarm, LinkWorlds, Timestop, SummonCarp, Artificer, SummonCreatures,
   SummonCreaturesCult, ConjureItem, SpellPacketSpell, Mutate, SmokeSpell, LesserSmoke, DisableTech, BlindSpell, InflictBlind,
-  GeneticBlind, Repulse, XenoRepulse, SacredFlame, Knock, Forcewall, EtherealJaunt, Charge, TouchSpell, Disintegrate, FleshToStone,
+  GeneticBlind, Repulse, XenoRepulse, SpaceDragonRepulse, SacredFlame, Knock, Forcewall, EtherealJaunt, Charge, TouchSpell, Disintegrate, FleshToStone,
   TeslaBlast, MindTransfer,
 ]) registerSpell(new C().type, C as unknown as new () => Spell);
 
