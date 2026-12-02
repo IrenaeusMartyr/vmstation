@@ -204,6 +204,61 @@ export class Hud {
         this.draw(hp, "icons/mob/screen_gen", d.health.state);
       }
     }
+    if (d.kind === "alien" || d.kind === "larva") {
+      // datum/hud/alien and datum/hud/larva, at their original screen_locs, in the screen_alien style
+      const AUI = "icons/mob/screen_alien";
+      const at = (key: string, loc: string, opts: { bg?: string | null; slot?: string; action?: string; h?: number }) => {
+        const l = parseScreenLoc(loc, W, this.viewH());
+        if (!l) return null;
+        return this.addEl({ key, tx: l.tx, ox: l.ox, ty: l.ty, oy: l.oy, bg: opts.bg ?? null, slot: opts.slot, action: opts.action, h: opts.h });
+      };
+      if (d.kind === "alien") {
+        // ui_hand_position(): the left hand right of centre, the right hand left of it
+        for (const [slot, loc, state] of [["l_hand", "CENTER:16,SOUTH:5", "hand_l"], ["r_hand", "CENTER-1:16,SOUTH:5", "hand_r"]] as const) {
+          const el = at(slot, loc, { bg: state, slot });
+          if (!el) continue;
+          this.draw(el, AUI, state);
+          const s = d.slots?.find((q) => q.slot === slot);
+          if (s?.item) this.drawItem(el, s.item);
+          if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, AUI, "hand_active", { depth: 1.5 });
+        }
+        const sw1 = at("swap1", "CENTER-1:16,SOUTH+1:5", { bg: "swap_1", action: "swap" });
+        if (sw1) this.draw(sw1, AUI, "swap_1");
+        const sw2 = at("swap2", "CENTER:16,SOUTH+1:5", { bg: "swap_2", action: "swap" });
+        if (sw2) this.draw(sw2, AUI, "swap_2");
+        // ui_drop_throw: drop is the bottom half, throw the top
+        const drop = at("drop", "EAST-1:28,SOUTH+1:7", { bg: "act_drop", action: "drop", h: TILE / 2 });
+        if (drop) {
+          drop.oy -= TILE / 2;
+          this.draw(drop, AUI, "act_drop", { py: TILE / 2 });
+        }
+        const thr = at("throw", "EAST-1:28,SOUTH+1:7", { bg: "act_throw_off", action: "throw", h: TILE / 2 });
+        if (thr) this.draw(thr, AUI, d.throwMode ? "act_throw_on" : "act_throw_off");
+        // ui_above_movement: resist below, pull above
+        const resist = at("resist", "EAST-2:26,SOUTH+1:7", { bg: "act_resist", action: "resist", h: TILE / 2 });
+        if (resist) {
+          resist.oy -= TILE / 2;
+          this.draw(resist, AUI, "act_resist", { py: TILE / 2 });
+        }
+      }
+      const pull = at("pull", "EAST-2:26,SOUTH+1:7", { bg: "pull", action: "pull", h: TILE / 2 });
+      if (pull) this.draw(pull, AUI, d.pulling ? "pull" : "pull0");
+      // act_intent/alien at ui_movi
+      const intent = at("intent", "EAST-2:26,SOUTH:5", { bg: d.intent ?? "help", action: "intent" });
+      if (intent) this.draw(intent, AUI, d.intent ?? "help");
+      const lang = at("language", "EAST-3:26,SOUTH:5", { action: "language" });
+      if (lang) this.draw(lang, UI, "talk_wheel");
+      const zone = at("zone", "EAST-1:28,SOUTH:5", { bg: "zone_sel", action: "zone" });
+      if (zone) {
+        this.draw(zone, AUI, "zone_sel");
+        if (d.zone) this.draw(zone, AUI, d.zone, { depth: 2 });
+      }
+      // ui_alien_health
+      if (d.health) {
+        const hp = at("health", "EAST,CENTER-1:15", {});
+        if (hp) this.draw(hp, AUI, d.health.state);
+      }
+    }
     if (d.kind === "ghost") {
       // datum/hud/ghost: jump to mob, orbit, re-enter corpse, teleport and pAI along the bottom, the language menu
       if (d.ghostButtons !== false) {

@@ -172,6 +172,9 @@ export function getBreathFromInternal(C: Carbon, volumeNeeded: number): GasMixtu
 /** check_breath(): humans breathe through their lungs; other carbons by the carbon's own rules */
 export function checkBreath(C: Carbon, breath: GasMixture | null) {
   if (C instanceof Human) return humanCheckBreath(C, breath);
+  // alien/check_breath(): plasma breathers (antag/xeno.ts)
+  const alien = C as Carbon & { alienCheckBreath?(b: GasMixture | null): void };
+  if (alien.alienCheckBreath) return alien.alienCheckBreath(breath);
   return carbonCheckBreath(C, breath);
 }
 

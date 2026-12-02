@@ -182,6 +182,8 @@ import "./antag/fugitives";
 import "./antag/monkey";
 import "./antag/clownops";
 import "./antag/brothers";
+import "./antag/xeno_organs";
+import "./antag/xeno_structures";
 import "./antag/xeno";
 import "./machinery/gateway";
 import { spawnRivers, digCaves } from "./mining/lavaland_gen";
