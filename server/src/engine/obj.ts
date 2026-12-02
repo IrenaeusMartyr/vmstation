@@ -29,6 +29,13 @@ export const UNIQUE_RENAME = 64;
 export const USES_TGUI = 128;
 export const FROZEN = 256;
 
+/** NODECONSTRUCT_1: can't be taken apart */
+export const NODECONSTRUCT_1 = 1 << 7;
+/** default_unfasten_wrench() results */
+export const CANT_UNFASTEN = 0;
+export const FAILED_UNFASTEN = 1;
+export const SUCCESSFUL_UNFASTEN = 2;
+
 export class Obj extends Movable {
   override type = "/obj";
 
@@ -143,6 +150,38 @@ export class Obj extends Movable {
   objDestruction(damageType: string) {
     world.events.emit("objDestroyed", this, damageType);
     this.deconstruct(false);
+  }
+
+  /**
+   * can_be_unfasten_wrench(): whether it can be (un)secured. Only something on a floor can be secured. Returns
+   * SUCCESSFUL_UNFASTEN, FAILED_UNFASTEN or CANT_UNFASTEN.
+   */
+  canBeUnfastenWrench(user: Mob, silent = false): number {
+    const L = this.loc;
+    if (!(L?.isType("/turf/open/floor") || L?.isType("/turf/open/indestructible")) && !this.anchored) {
+      if (!silent) user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be on the floor to be secured!</span>`);
+      return FAILED_UNFASTEN;
+    }
+    return SUCCESSFUL_UNFASTEN;
+  }
+
+  /** default_unfasten_wrench(): (un)secure it with a wrench over `time` deciseconds */
+  async defaultUnfastenWrench(user: Mob, I: Item, time = 20): Promise<number> {
+    if (this.flags1 & NODECONSTRUCT_1 || !I.isTool("wrench")) return CANT_UNFASTEN;
+    const can = this.canBeUnfastenWrench(user);
+    if (!can || can === FAILED_UNFASTEN) return can;
+    if (time) user.toChat(`<span class='notice'>You begin ${this.anchored ? "un" : ""}securing ${escapeHtml(this.name)}...</span>`);
+    I.playToolSound(this, 50);
+    const prevAnchored = this.anchored;
+    // As long as it stays as anchored as it was and can still be secured
+    if (await I.useTool(this, user, time, 50, 0, () => this.anchored === prevAnchored && this.canBeUnfastenWrench(user, true) === SUCCESSFUL_UNFASTEN)) {
+      user.toChat(`<span class='notice'>You ${this.anchored ? "un" : ""}secure ${escapeHtml(this.name)}.</span>`);
+      this.anchored = !this.anchored;
+      this.playSound("sound/items/deconstruct.ogg", 50, true);
+      world.events.emit("objUnfastenWrench", this, this.anchored);
+      return SUCCESSFUL_UNFASTEN;
+    }
+    return FAILED_UNFASTEN;
   }
 
   /** Take apart nicely (disassembled = true) or explode into bits (false). override to drop parts */

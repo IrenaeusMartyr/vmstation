@@ -148,14 +148,16 @@ function grantShadowWalk(m: Mob) {
 // ---- organs ----
 export class NightmareBrain extends Brain {
   override type = "/obj/item/organ/brain/nightmare";
-  onInsert(h: Human) {
+  override onInsert(h: Human) {
+    super.onInsert(h);
     if (h.species.id !== "nightmare") {
       h.setSpecies("nightmare");
       h.visibleMessage(`<span class='warning'>${e(h.name)} thrashes as ${e(this.name)} takes root in their body!</span>`);
     }
     grantShadowWalk(h);
   }
-  onRemove(h: Human) {
+  override onRemove(h: Human) {
+    super.onRemove(h);
     h.removeAction(SHADOWWALK);
     if (shadowWalking(h)) endShadows(h, true);
   }

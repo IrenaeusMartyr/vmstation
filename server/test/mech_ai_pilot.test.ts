@@ -24,15 +24,15 @@ test("mech ai pilot", async () => {
   };
   const ai = world.spawn<any>("/mob/living/silicon/ai", at(20, 20));
   ai.client = client();
+  ai.ckey = "mechai";
   ai.toChat = () => {};
 
   // Card the AI, then upload it into an empty ripley
   const card = give("/obj/item/aicard");
-  card.transfer(ai, h);
+  await card.afterAttack(ai, h, true);
   assert.equal(card.ai, ai, "carded");
   const mech = world.spawn<any>("/obj/mecha/working/ripley", at(5, 6));
-  const { cardTransfer } = await import("../src/game/mecha/ai_pilot");
-  cardTransfer(mech, card, h);
+  await card.afterAttack(mech, h, true);
   assert.equal(mech.occupant, ai, "AI is the pilot");
   assert.equal(ai.loc, mech);
   assert.ok(mech.siliconPilot);
@@ -46,10 +46,10 @@ test("mech ai pilot", async () => {
   assert.equal(mech.getTurf(), at(6, 6), "AI drove the mech");
 
   // Carding back out needs maintenance protocols
-  cardTransfer(mech, card, h);
+  await card.afterAttack(mech, h, true);
   assert.equal(mech.occupant, ai, "refused without maintenance");
   mech.state = 1;
-  cardTransfer(mech, card, h);
+  await card.afterAttack(mech, h, true);
   assert.equal(card.ai, ai, "back on the card");
   assert.equal(mech.occupant, null);
   assert.equal(ai.controlledMech, null);

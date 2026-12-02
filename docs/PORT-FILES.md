@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1204 ported, 1221 typetree only, 503 not ported, 2928 files.
+Totals: 1209 ported, 1219 typetree only, 500 not ported, 2928 files.
 
 ## code
 
@@ -3398,15 +3398,15 @@ Totals: 1204 ported, 1221 typetree only, 503 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| MMI.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
-| brain.dm | typetree only | 1 | - |
+| MMI.dm | ported | 2 | [src/game/silicon/mmi.ts](../server/src/game/silicon/mmi.ts) |
+| brain.dm | ported | 1 | [src/game/mobs/brain.ts](../server/src/game/mobs/brain.ts) |
 | brain_item.dm | ported | 2 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts), [src/game/medical/traumas.ts](../server/src/game/medical/traumas.ts) |
-| death.dm | not ported | 0 | - |
-| emote.dm | typetree only | 6 | - |
-| life.dm | not ported | 0 | - |
-| posibrain.dm | ported | 1 | [src/game/silicon/assembly.ts](../server/src/game/silicon/assembly.ts) |
-| say.dm | not ported | 0 | - |
-| status_procs.dm | not ported | 0 | - |
+| death.dm | ported | 0 | [src/game/mobs/brain.ts](../server/src/game/mobs/brain.ts) |
+| emote.dm | ported | 6 | [src/game/mobs/brain.ts](../server/src/game/mobs/brain.ts) |
+| life.dm | ported | 0 | [src/game/mobs/brain.ts](../server/src/game/mobs/brain.ts) |
+| posibrain.dm | ported | 1 | [src/game/silicon/assembly.ts](../server/src/game/silicon/assembly.ts), [src/game/silicon/mmi.ts](../server/src/game/silicon/mmi.ts) |
+| say.dm | ported | 0 | [src/game/mobs/brain.ts](../server/src/game/mobs/brain.ts) |
+| status_procs.dm | ported | 0 | [src/game/mobs/brain.ts](../server/src/game/mobs/brain.ts) |
 
 ## code/modules/mob/living/carbon
 
@@ -3489,7 +3489,7 @@ Totals: 1204 ported, 1221 typetree only, 503 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| damage_procs.dm | ported | 0 | [src/game/medical/organs.ts](../server/src/game/medical/organs.ts) |
+| damage_procs.dm | not ported | 0 | - |
 | death.dm | not ported | 0 | - |
 | dummy.dm | typetree only | 1 | - |
 | emote.dm | typetree only | 15 | - |

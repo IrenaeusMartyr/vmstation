@@ -10,14 +10,15 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Computer } from "./computer";
 import { NOPOWER, BROKEN } from "./machinery";
-import { openUI } from "../ui";
+import { openUI, updateUIs } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer } from "../mobs/observer";
+import { Observer, ghostOf } from "../mobs/observer";
 import { AI, Cyborg, Silicon } from "../mobs/silicon";
 import { Apc } from "../power/apc";
 import { Mecha } from "../mecha/mecha";
-import { Intellicard } from "../silicon/aicore";
+import type { Intellicard } from "../silicon/aicore";
+import { ionnum } from "../silicon/laws";
 import { Holochip } from "./slots";
 import { departmentBudgets } from "../economy";
 import { doSparks } from "../effects/effects";
@@ -275,13 +276,19 @@ export class ApcControlConsole extends Computer {
   }
 }
 
-// ---- the AI system integrity restorer ----
+// ---- the AI system integrity restorer (game/machinery/computer/aifixer.dm) ----
+/** /obj/machinery/computer/aifixer: restores a carded AI that has stopped working */
 export class AiFixer extends Computer {
   override type = "/obj/machinery/computer/aifixer";
+  override iconKeyboard = "tech_key";
+  override iconScreen = "ai-fixer";
   uiKind = "browse";
   uiSize: [number, number] = [400, 500];
   occupier: AI | null = null;
   active = false;
+  uiTitle() {
+    return "AI System Integrity Restorer";
+  }
   override attackHand(user: Mob) {
     if (!this.isOperational()) return false;
     openUI(user, this);
@@ -292,91 +299,97 @@ export class AiFixer extends Computer {
     user.toChat(this.stat & (NOPOWER | BROKEN) ? `<span class='warning'>The screws on ${e(this.name)}'s screen won't budge.</span>` : `<span class='warning'>The screws on ${e(this.name)}'s screen won't budge and it emits a warning beep.</span>`);
     return true;
   }
+  /** ui_interact() */
   uiData() {
     const ai = this.occupier;
-    if (!ai) return { html: "<i>No AI loaded. Use an intelliCard containing a nonfunctional AI on the console.</i>" };
+    if (!ai) return { html: "" };
     const L = ai.laws;
     let laws = "";
     if (L.zeroth) laws += `<b>0:</b> ${e(L.zeroth)}<BR>`;
-    for (const l of L.ion) laws += `<b>${Math.floor(Math.random() * 100)}:</b> ${e(l)}<BR>`;
-    let n = 1;
-    for (const l of [...L.inherent, ...L.supplied]) if (l) laws += `<b>${n++}:</b> ${e(l)}<BR>`;
-    let html = `<h3>Stored AI: ${e(ai.name)}</h3><b>System integrity:</b> ${Math.round((ai.health + 100) / 2)}%<br><b>Laws:</b><br>${laws}<br>`;
+    for (const law of L.hacked) if (law.length > 0) laws += `<b>${ionnum()}:</b> ${e(law)}<BR>`;
+    for (const law of L.ion) if (law.length > 0) laws += `<b>${ionnum()}:</b> ${e(law)}<BR>`;
+    let number = 1;
+    for (const law of L.inherent) if (law.length > 0) laws += `<b>${number++}:</b> ${e(law)}<BR>`;
+    for (const law of L.supplied) if (law.length > 0) laws += `<b>${number++}:</b> ${e(law)}<BR>`;
+    let html = `<h3>Stored AI: ${e(ai.name)}</h3><b>System integrity:</b> ${(ai.health + 100) / 2}%<br><b>Laws:</b><br>${laws}<br>`;
     html += ai.stat === Stat.Dead ? "<span class='bad'>AI non-functional</span>" : "<span class='good'>AI functional</span>";
     html += this.active ? "<br><br>Reconstruction in process, please wait.<br>" : `<br><br>${link("fix", "Begin Reconstruction")}`;
     return { html };
   }
+  /** Topic() */
   uiAct(user: Mob, action: string) {
-    if (action !== "fix" || !this.occupier || this.active) return false;
+    if (action !== "fix") return false;
     user.toChat("<span class='notice'>Reconstruction in progress. This will take several minutes.</span>");
     this.playSound("sound/machines/terminal_prompt_confirm.ogg", 25, false);
     this.active = true;
+    if (this.occupier) ghostOf(this.occupier)?.notifyCloning("Your core files are being restored!", "sound/effects/genetics", this);
     this.updateIcon();
-    const ghost = [...world.players].find((p) => p.ckey === this.occupier?.ckey && p.mob instanceof Observer);
-    ghost?.toChat("<span class='ghostalert'>Your core files are being restored! Return to your body if you want to be revived.</span>");
     return true;
   }
-  /** Fix(): one point of each damage a tick until it's whole */
-  tick() {
-    const ai = this.occupier;
-    if (!this.active || !ai || !this.isOperational()) return;
+  /** Fix(): one point of each damage a tick; returns whether there is more to do */
+  fix() {
+    const ai = this.occupier!;
     this.usePowerOnce(1000);
     ai.adjustOxyLoss(-1, false);
     ai.adjustFireLoss(-1, false);
     ai.adjustToxLoss(-1, false);
-    ai.adjustBruteLoss(-1);
-    if (ai.health >= 0 && ai.stat === Stat.Dead) {
-      ai.revive(false);
-      const p = [...world.players].find((x) => x.ckey === ai.ckey);
-      if (p && p.mob instanceof Observer) {
-        const ghost = p.mob;
-        p.setMob(ai);
-        ghost.qdel();
-      }
+    ai.adjustBruteLoss(-1, false);
+    ai.updateHealth();
+    if (ai.health >= 0 && ai.stat === Stat.Dead) ai.revive();
+    return ai.health < 100;
+  }
+  /** process() */
+  tick() {
+    if (!this.isOperational()) return;
+    if (this.active && this.occupier) {
+      const oldstat = this.occupier.stat;
+      this.active = this.fix();
+      if (oldstat !== this.occupier.stat) this.updateIcon();
     }
-    this.active = ai.health < 100;
-    this.updateIcon();
+    updateUIs(this);
   }
   override buildOverlays() {
     const o = super.buildOverlays();
     if (this.stat & (NOPOWER | BROKEN)) return o;
     if (this.active) o.push({ icon: this.icon, state: "ai-fixer-on" });
-    if (this.occupier) o.push({ icon: this.icon, state: this.occupier.stat === Stat.Dead ? "ai-fixer-404" : "ai-fixer-full" });
-    else o.push({ icon: this.icon, state: "ai-fixer-empty" });
+    if (this.occupier) {
+      if (this.occupier.stat === Stat.Conscious) o.push({ icon: this.icon, state: "ai-fixer-full" });
+      else if (this.occupier.stat === Stat.Dead) o.push({ icon: this.icon, state: "ai-fixer-404" });
+    } else o.push({ icon: this.icon, state: "ai-fixer-empty" });
     return o;
   }
-  /** transfer_ai(): cards go in and out */
-  transfer(card: Intellicard, user: Mob) {
-    if (card.ai) {
+  /** transfer_ai() */
+  transferAi(interaction: number, user: Mob, AI: AI | null, card: Intellicard) {
+    if (interaction === 2) {
+      // Downloading the AI from the card to the terminal
+      if (!AI) return;
       if (this.stat & (NOPOWER | BROKEN)) return user.toChat(`${e(this.name)} is offline and cannot take an AI at this time!`);
-      if (this.occupier) return user.toChat("<span class='boldannounce'>ERROR</span>: Reconstruction in progress.");
-      const ai = card.ai;
-      ai.forceMove(this);
-      this.occupier = ai;
-      ai.controlDisabled = true;
-      ai.radioEnabled = false;
-      ai.toChat("You have been uploaded to a stationary terminal. Sadly, there is no remote access from here.");
-      user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${e(ai.name)} (${1000 + Math.floor(Math.random() * 9000)}.exe) installed and executed successfully. Local copy has been removed.`);
-      card.ai = null;
+      AI.forceMove(this);
+      this.occupier = AI;
+      AI.controlDisabled = true;
+      AI.radioEnabled = false;
+      AI.toChat("You have been uploaded to a stationary terminal. Sadly, there is no remote access from here.");
+      user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${e(AI.name)} (${1000 + Math.floor(Math.random() * 9000)}.exe) installed and executed successfully. Local copy has been removed.`);
+      card.AI = null;
+      this.updateIcon();
     } else if (this.occupier && !this.active) {
+      // Uploading the AI from the terminal to the card
       const ai = this.occupier;
       ai.toChat("You have been downloaded to a mobile storage device. Still no remote access.");
       user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${e(ai.name)} (${1000 + Math.floor(Math.random() * 9000)}.exe) removed from host terminal and stored within local memory.`);
       ai.forceMove(card);
-      card.ai = ai;
+      card.AI = ai;
       this.occupier = null;
+      this.updateIcon();
     } else if (this.active) user.toChat("<span class='boldannounce'>ERROR</span>: Reconstruction in progress.");
-    else user.toChat("<span class='boldannounce'>ERROR</span>: Unable to locate artificial intelligence.");
-    card.updateIcon();
-    this.updateIcon();
+    else if (!this.occupier) user.toChat("<span class='boldannounce'>ERROR</span>: Unable to locate artificial intelligence.");
+  }
+  /** on_deconstruction(): the AI inside is lost */
+  onDeconstruction() {
+    this.occupier?.qdel();
+    this.occupier = null;
   }
 }
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (item instanceof Intellicard && target instanceof AiFixer) {
-    out.handled = true;
-    target.transfer(item, user);
-  }
-});
 
 // ---- exosuit tracking beacons and the exosuit control console ----
 const trackers = new WeakMap<Mecha, Set<MechaTracker>>();

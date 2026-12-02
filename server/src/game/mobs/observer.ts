@@ -496,3 +496,30 @@ export function notifyGhosts(message: string, opts: { sound?: string; enterLink?
     if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, until: Date.now() + 30000 });
   }
 }
+
+/**
+ * mind.transfer_to(): the person behind one mob becomes another. The port has no mind datum, so the person is
+ * whoever is connected to the mob or, if they've ghosted, the ghost whose body it is. A connected player moves into
+ * the new mob; a ghost now returns to the new mob instead. Returns false if nobody was behind the old mob.
+ */
+export function transferMind(from: Mob, to: Mob): boolean {
+  const p = from.client;
+  if (p) {
+    to.ckey = from.ckey;
+    p.setMob(to);
+    return true;
+  }
+  for (const g of world.mobs) {
+    if (!(g instanceof Observer) || g.body !== from) continue;
+    g.body = to;
+    to.ckey = from.ckey ?? g.ckey;
+    return true;
+  }
+  return false;
+}
+
+/** get_ghost(): the ghost that can return to this mob, if one exists */
+export function ghostOf(m: Mob, evenIfTheyCantReenter = false): Observer | null {
+  for (const g of world.mobs) if (g instanceof Observer && g.body === m && (evenIfTheyCantReenter || g.canReenter)) return g;
+  return null;
+}

@@ -64,7 +64,8 @@ test("control consoles", async () => {
   const card = world.spawn<any>("/obj/item/aicard", at(3));
   card.ai = ai;
   ai.forceMove(card);
-  fixer.transfer(card, u);
+  fixer.stat = 0;
+  await card.afterAttack(fixer, u, true);
   assert.equal(fixer.occupier, ai, "uploaded");
   fixer.uiAct(u, "fix");
   for (let i = 0; i < 400 && fixer.active; i++) fixer.tick();

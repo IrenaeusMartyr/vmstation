@@ -1,6 +1,7 @@
 // Exosuit wreckage, from code/game/mecha/mecha_wreckage.dm. Welders cut sheets, rods and sometimes a limb out of it,
 // wirecutters pull cable, a crowbar pries out whatever equipment, cell and tank survived. An AI that was piloting the
 // mech is left dead inside with a recovery beacon, and an intelliCard can pull it back out.
+import { ghostOf } from "../mobs/observer";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -104,17 +105,20 @@ export class MechWreckage extends Structure {
     return true;
   }
 
-  /** transfer_ai(AI_TRANS_TO_CARD): AIs only go from the wreck to the card */
-  transferAi(card: Item & { ai: Living | null; updateIcon(): void }, user: Mob) {
+  /** transfer_ai(): AIs only go one way, from the wreck to the card */
+  transferAi(interaction: number, user: Mob, _AI: Living | null, card: Item & { ai: Living | null; updateIcon(): void }) {
+    if (interaction !== 1) return;
+    // No AI in the wreck
     if (!this.ai) return user.toChat("<span class='warning'>No AI backups found.</span>");
-    if (card.ai) return user.toChat("<span class='warning'>The card already holds an AI!</span>");
     const ai = this.ai;
     this.ai = null;
+    // The recovery beacon overlay goes
     this.updateIcon();
     ai.forceMove(card);
     card.ai = ai;
-    card.updateIcon();
-    ai.toChat("The remains of your file system have been recovered on a mobile storage device.");
+    // A connected AI player hears about it; otherwise their ghost gets a heads-up that it is probably going to be fixed
+    if (ai.client) ai.toChat("The remains of your file system have been recovered on a mobile storage device.");
+    else ghostOf(ai)?.notifyCloning("You have been recovered from the wreckage!", "sound/effects/genetics", card);
     user.toChat(`<span class='boldnotice'>Backup files recovered</span>: ${e(ai.name)} (${1000 + Math.floor(Math.random() * 9000)}.exe) salvaged from ${e(this.name)} and stored within local memory.`);
   }
 }

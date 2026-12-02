@@ -22,8 +22,10 @@ function hasControlBeacon(m: Mecha) {
 
 /** ai_enter_mech() */
 export function aiEnterMech(m: Mecha, ai: AI) {
+  ai.aiRestorePower();
   ai.forceMove(m);
   m.occupant = ai;
+  ai.cancelCamera();
   ai.controlledMech = m;
   ai.eye = m;
   if (ai.aiEye) ai.aiEye.forceMove(m.getTurf());
@@ -37,14 +39,18 @@ export function aiEnterMech(m: Mecha, ai: AI) {
   log(LogCategory.Game, `AI ${ai.ckey} was loaded into ${m.name}`);
 }
 
-/** transfer_ai() with an intelliCard: AI_TRANS_FROM_CARD when the card holds one, AI_TRANS_TO_CARD otherwise */
-export function cardTransfer(m: Mecha, card: Card, user: Mob) {
-  if (!card.ai) {
+/** mecha/transfer_ai(): an intelliCard downloads the AI pilot (in maintenance mode) or uploads a carded AI */
+export function mechTransferAi(m: Mecha, interaction: number, user: Mob, card: Card) {
+  if (interaction === 1) {
+    // AI_TRANS_TO_CARD: the mech must be in maintenance mode
     if (!m.state) return user.toChat(`<span class='warning'>${e(m.name)} must have maintenance protocols active in order to allow a transfer.</span>`);
     const ai = m.occupant;
     if (!(ai instanceof AI)) return user.toChat(`<span class='warning'>No AI detected in the ${e(m.name)} onboard computer.</span>`);
+    // So the AI has power on the card
+    ai.aiRestorePower();
     ai.controlDisabled = true;
     ai.radioEnabled = false;
+    ai.disconnectShell();
     m.removeActions(ai);
     m.occupant = null;
     ai.forceMove(card);
@@ -52,23 +58,29 @@ export function cardTransfer(m: Mecha, card: Card, user: Mob) {
     ai.controlledMech = null;
     if (ai.eye === m) ai.eye = null;
     m.updateIcon();
-    card.updateIcon();
     ai.updateHud();
     ai.toChat("You have been downloaded to a mobile storage device. Wireless connection offline.");
     user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${e(ai.name)} (${1000 + Math.floor(Math.random() * 9000)}.exe) removed from ${e(m.name)} and stored within local memory.`);
-    log(LogCategory.Game, `${user.ckey} carded AI ${ai.ckey} out of ${m.name}`);
     return;
   }
+  if (interaction !== 2) return;
+  // AI_TRANS_FROM_CARD
   const ai = card.ai;
+  if (!ai) return user.toChat("<span class='warning'>There is no AI currently installed on this device.</span>");
+  // Recall a shelled AI so it can be checked for a client
+  if (ai.deployedShell) ai.disconnectShell();
   if (ai.stat !== Stat.Conscious || !ai.client) return user.toChat(`<span class='warning'>${e(ai.name)} is currently unresponsive, and cannot be uploaded.</span>`);
+  // Normal AIs cannot steal mechs
   if (m.occupant || m.dnaLock) return user.toChat(`<span class='warning'>Access denied. ${e(m.name)} is ${m.occupant ? "currently occupied" : "secured with a DNA lock"}.</span>`);
   ai.controlDisabled = false;
   ai.radioEnabled = true;
   user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${e(ai.name)} (${1000 + Math.floor(Math.random() * 9000)}.exe) installed and executed successfully. Local copy has been removed.`);
   card.ai = null;
-  card.updateIcon();
   aiEnterMech(m, ai);
 }
+(Mecha.prototype as Mecha & { transferAi?: unknown }).transferAi = function (this: Mecha, interaction: number, user: Mob, _AI: AI | null, card: Card) {
+  mechTransferAi(this, interaction, user, card);
+};
 
 /** AI_MECH_HACK: the AI leaves a dead core behind and takes the mech */
 export function aiTakeControl(m: Mecha, ai: AI) {
@@ -115,12 +127,6 @@ registerUI("mechai", (p, _a, params) => {
 // The AI clicking a mech from its core
 world.events.on("aiClickMech", (ai: AI, m: Mecha) => attackAI(m, ai));
 
-// intelliCards on mechs
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!(target instanceof Mecha) || !item.isType("/obj/item/aicard")) return;
-  out.handled = true;
-  cardTransfer(target, item as Card, user);
-});
 
 // Middle click: an AI pilot uses the mech's equipment
 world.events.on("middleClick", (mob: Mob, target: Atom) => {

@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("intellicard and holopad", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { Intellicard, AICore, CoreState } = await import("../src/game/silicon/aicore");
+  const { Intellicard, AICore, AI_READY_CORE } = await import("../src/game/silicon/aicore");
   const { Holopad } = await import("../src/game/silicon/holopad");
   const { hearSay } = await import("../src/game/speech");
   await bootGame();
@@ -31,12 +31,12 @@ test("intellicard and holopad", async () => {
   // Intellicard: card it out, core left behind, card it back in
   const card = world.spawn<any>("/obj/item/aicard", floor);
   assert.ok(card instanceof Intellicard);
-  card.transfer(ai, h);
+  await card.afterAttack(ai, h, true);
   assert.equal(ai.loc, card, "carded");
   assert.ok(ai.controlDisabled && !ai.radioEnabled, "no wireless in the card");
   const core = floor.contents.find((c: any) => c instanceof AICore) as any;
-  assert.ok(core && core.state === CoreState.AIReady, "dead terminal left behind");
-  card.transfer(core, h);
+  assert.ok(core && core.state === AI_READY_CORE, "dead terminal left behind");
+  await card.afterAttack(core, h, true);
   assert.equal(ai.loc, floor, "uploaded back");
   assert.ok(!ai.controlDisabled && core.destroyed);
 });

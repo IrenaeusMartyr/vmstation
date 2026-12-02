@@ -1,4 +1,4 @@
-// organs: everyone has them, losing them hurts, brains go in MMIs
+// organs: everyone has them, losing them hurts, and only a brain with someone in it goes in an MMI
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -27,5 +27,6 @@ test("organs", async () => {
   const doc = world.spawn<any>("/mob/living/carbon/human", floor);
   doc.putInHand(brain, doc.activeHand);
   mmi.attackBy(brain, doc);
-  assert.equal(mmi.brain, brain, "brain in the mmi");
+  // Nobody was playing this body, so its brain is empty and the MMI won't take it (test/brain_mmi covers a full one)
+  assert.equal(mmi.brain, null, "an empty brain is refused");
 });

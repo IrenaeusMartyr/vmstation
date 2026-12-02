@@ -1097,7 +1097,7 @@ export class Apc extends PowerMachine implements UIHost {
   }
 
   /** transfer_ai(AI_TRANS_TO_CARD): card a shunted AI out of the APC */
-  async transferAi(card: Item & { ai: Mob | null; updateIcon(): void }, user: Mob) {
+  async transferAi(interaction: number, user: Mob, _AI: Mob | null, card: Item & { ai: Mob | null; updateIcon(): void }) {
     if (card.ai) {
       user.toChat(`<span class='warning'>${escapeHtml(card.name)} is already occupied!</span>`);
       return;
@@ -1119,7 +1119,7 @@ export class Apc extends PowerMachine implements UIHost {
       user.toChat("<span class='warning'>There's already a transfer in progress!</span>");
       return;
     }
-    if (occupier.stat) return;
+    if (interaction !== 1 || occupier.stat) return;
     const T = user.getTurf();
     if (!T) return;
     this.transferInProgress = true;

@@ -12,10 +12,11 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon } from "../mobs/silicon";
-import { Posibrain } from "../silicon/assembly";
+import { Posibrain } from "../silicon/mmi";
+import { AiLaws } from "../silicon/laws";
 import { Sleeper } from "../medical/medical";
 import { Computer } from "../machinery/computer";
-import { getOrgan } from "../medical/organs";
+import { getOrgan, removeOrgan, type Brain } from "../medical/organs";
 import { applyStatus, defineStatus, removeStatus } from "../status_effects";
 import { doSparks } from "../effects/effects";
 import { registerUI } from "../ui";
@@ -26,21 +27,36 @@ import { clockState, clockObjects, isServant, addServant, isReebe } from "./cloc
 const e = escapeHtml;
 
 // ---- soul vessels ----
+/** /obj/item/mmi/posibrain/soul_vessel: an ancient positronic brain that serves only Ratvar */
 export class SoulVessel extends Posibrain {
   override type = "/obj/item/mmi/posibrain/soul_vessel";
   clockworkDesc = "A soul vessel, an ancient relic that can attract the souls of the damned or simply rip a mind from an unconscious or dead human.<br><span class='brass'>If active, can serve as a positronic brain, placable in cyborg shells or clockwork construct shells.</span>";
+  override braintype = "Servant";
+  override beginActivationMessage = "<span class='brass'>You activate the cogwheel. It hitches and stalls as it begins spinning.</span>";
+  override successMessage = "<span class='brass'>The cogwheel's rotation smooths out as the soul vessel activates.</span>";
+  override failMessage = "<span class='warning'>The cogwheel creaks and grinds to a halt. Maybe you could try again?</span>";
+  override newRole = "Soul Vessel";
+  override welcomeMessage = "<span class='warning'>ALL PAST LIVES ARE FORGOTTEN.</span>\n<b>You are a soul vessel - a clockwork mind created by Ratvar, the Clockwork Justiciar.\nYou answer to Ratvar and his servants. It is your discretion as to whether or not to answer to anyone else.\nThe purpose of your existence is to further the goals of the servants and Ratvar himself. Above all else, serve Ratvar.</b>";
+  override newMobMessage = "<span class='brass'>The soul vessel emits a jet of steam before its cogwheel smooths out.</span>";
+  override deadMessage = "<span class='deadsay'>Its cogwheel, scratched and dented, lies motionless.</span>";
+  override rechargeMessage = "<span class='warning'>The soul vessel's internal geis capacitor is still recharging!</span>";
+  override possibleNames = ["Judge", "Guard", "Servant", "Smith", "Auger"];
+  override autoping = false;
+  override forceReplaceAiName = true;
+  override overridesAicoreLaws = true;
+  /** picked_name: the vessel's title, which becomes its brain type */
   pickedName = "";
   override initialize() {
     super.initialize();
+    if (this.radio) this.radio.on = false;
+    this.laws = AiLaws.create("/datum/ai_laws/ratvar");
+    this.pickedName = this.brainmob?.name.replace(/-\d+$/, "") ?? pick(this.possibleNames);
+    this.braintype = this.pickedName;
     clockObjects.add(this);
-    this.pickedName = pick(["Judge", "Guard", "Servant", "Smith", "Auger"]);
   }
   override destroy() {
     clockObjects.delete(this);
     super.destroy();
-  }
-  override updateIconState() {
-    this.iconState = "soul_vessel";
   }
   override examine(user: Mob) {
     const desc = this.desc;
@@ -49,6 +65,11 @@ export class SoulVessel extends Posibrain {
     this.desc = desc;
     return out;
   }
+  override transferPersonality(candidate: Mob) {
+    const ok = super.transferPersonality(candidate);
+    if (ok && this.brainmob) addServant(this.brainmob, true);
+    return ok;
+  }
   override attackSelf(user: Mob) {
     if (!isServant(user)) return user.toChat(`<span class='warning'>You fiddle around with ${e(this.name)}, to no avail.</span>`);
     super.attackSelf(user);
@@ -56,22 +77,41 @@ export class SoulVessel extends Posibrain {
   /** Pressing it to a fallen heretic's head rips the mind out */
   override attack(target: Mob, user: Mob) {
     if (!isServant(user) || !(target instanceof Human)) return super.attack(target, user);
-    if (this.ghostCkey) return user.toChat("<span class='nezbere'>\"This vessel is filled, friend. Provide it with a body.\"</span>"), true;
+    const B = this.brainmob;
+    if (!B || B.destroyed) return true;
+    if (B.ckey) return user.toChat("<span class='nezbere'>\"This vessel is filled, friend. Provide it with a body.\"</span>"), true;
     if (isServant(target)) return user.toChat("<span class='nezbere'>\"It would be more wise to revive your allies, friend.\"</span>"), true;
+    if (target.suiciding) return user.toChat("<span class='nezbere'>\"This ally isn't able to be revived.\"</span>"), true;
     if (target.stat === Stat.Conscious) return user.toChat(`<span class='warning'>${e(target.name)} must be dead or unconscious for you to claim their mind!</span>`), true;
-    const covers = [target.slots.head, target.slots.wear_mask].find((i) => i && Number(resolvedVars(i.type).flagsInv ?? 0) & 8);
-    if (covers) return user.toChat(`<span class='warning'>${e(target.name)}'s head is covered, remove their ${e(covers.name)} first!</span>`), true;
-    const brain = getOrgan(target, "brain");
+    // A hat or mask that covers the skull (HIDEHAIR)
+    for (const I of [target.slots.head, target.slots.wear_mask]) if (I && Number(resolvedVars(I.type).flagsInv ?? 0) & 8) return user.toChat(`<span class='warning'>${e(target.name)}'s head is covered, remove their ${e(I.name)} first!</span>`), true;
+    if (target.missingLimbs?.has("head")) return user.toChat(`<span class='warning'>${e(target.name)} has no head, and thus no mind to claim!</span>`), true;
+    const brain = getOrgan(target, "brain") as Brain | null;
+    // Somebody already got to them, or robotics did
     if (!brain) return user.toChat(`<span class='warning'>${e(target.name)} has no brain, and thus no mind to claim!</span>`), true;
+    if (brain.suicided || brain.brainmob?.suiciding) return user.toChat("<span class='nezbere'>\"This ally isn't able to be revived.\"</span>"), true;
+    // Nobody's home
     if (!target.ckey) return user.toChat(`<span class='warning'>${e(target.name)} has no mind to claim!</span>`), true;
+    if (B.suiciding) B.suiciding = false;
     target.playSound("sound/misc/splort.ogg", 60, true, -1);
     target.playSound("sound/magic/clockwork/anima_fragment_attack.ogg", 40, true, -1);
-    if (target.stat !== Stat.Dead) target.death();
+    // Fake death first, so they don't gasp
+    if (target.stat !== Stat.Dead) {
+      const msg = target.deathMessage;
+      target.deathMessage = "";
+      target.death();
+      target.deathMessage = msg;
+    }
+    // Vitality matrices can still affect them
     applyStatus(target, "sigil_mark");
-    user.visibleMessage(`<span class='warning'>${e(user.name)} presses ${e(this.name)} to ${e(target.name)}'s head, ripping through the skull and carefully extracting the brain!</span>`, `<span class='brass'>You extract ${e(target.name)}'s consciousness from their body, trapping it in the soul vessel.</span>`, undefined, user);
-    this.ghostCkey = target.ckey;
     this.pickedName = "Slave";
-    this.name = `soul vessel (Slave ${target.realName})`;
+    this.braintype = this.pickedName;
+    B.timeOfHostDeath = target.timeOfDeath;
+    user.visibleMessage(`<span class='warning'>${e(user.name)} presses ${e(this.name)} to ${e(target.name)}'s head, ripping through the skull and carefully extracting the brain!</span>`, `<span class='brass'>You extract ${e(target.name)}'s consciousness from their body, trapping it in the soul vessel.</span>`, undefined, user);
+    this.transferPersonality(target);
+    B.setRealName(`${this.braintype} ${target.realName}`);
+    this.name = `${this.initialName()} (${B.name})`;
+    removeOrgan(target, brain, null, true);
     brain.qdel();
     target.updateIcon();
     log(LogCategory.Attack, `${user.ckey}/${user.name} trapped ${target.ckey}/${target.name} in a soul vessel`);

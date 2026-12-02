@@ -51,8 +51,23 @@ export function registerTraumaBehaviour(path: string, b: Behaviour) {
   B[path] = b;
 }
 
+/** The brain traumas live on the brain organ, so they go wherever the brain goes. No brain, no traumas */
 export function traumasOf(h: Human): Trauma[] {
-  return ((h as Human & { traumas?: Trauma[] }).traumas ??= []);
+  const brain = h.contents.find((c) => c.isType("/obj/item/organ/brain")) as (Atom & { traumas: Trauma[] }) | undefined;
+  return brain?.traumas ?? [];
+}
+function hasBrain(h: Human) {
+  return h.contents.some((c) => c.isType("/obj/item/organ/brain"));
+}
+/** on_gain() for a trauma coming back with its brain; silent skips the gain text */
+export function traumaGained(t: Trauma, silent = false) {
+  behaviour(t)?.gain?.(t);
+  if (!silent && t.gainText) t.owner.toChat(t.gainText);
+}
+/** on_lose(TRUE) for a trauma leaving with its brain */
+export function traumaLost(t: Trauma, silent = false) {
+  behaviour(t)?.lose?.(t);
+  if (!silent && t.loseText) t.owner.toChat(t.loseText);
 }
 
 /** brain/can_gain_trauma(): one of each type, and a cap per resilience tier */
@@ -60,6 +75,7 @@ export function canGainTrauma(h: Human, path: string, resilience?: number): bool
   const v = resolvedVars(path);
   if (v.canGain === false) return false;
   const res = resilience ?? Number(v.resilience ?? 1);
+  if (!hasBrain(h)) return false;
   const list = traumasOf(h);
   if (list.some((t) => isSubtype(t.path, path) || t.path === path)) return false;
   return list.filter((t) => t.resilience === res).length < (LIMITS[res] ?? 3);

@@ -126,9 +126,12 @@ class TickerSubsystem extends Subsystem {
     const t = cluwne ? spawnPointFor(title, true) : spawnPointFor(title, latejoin);
     if (job.silicon && !cluwne) {
       if (!t) return null;
+      // special_check_latejoin(): an AI joining late needs a networked core to download into
+      if (latejoin && title === "AI" && !aiLatejoinPossible()) return null;
       p.inLobby = false;
       p.ready = false;
-      spawnSilicon(p, title, t);
+      const s = spawnSilicon(p, title, t);
+      if (latejoin && title === "AI") world.events.emit("aiLatejoined", s);
       job.currentPositions += latejoin ? 1 : 0;
       this.manifest.push({ name: p.mob?.name ?? title, job: title, department: job.department });
       p.send(S2C.lobby, this.lobbyPacket(p));
@@ -260,6 +263,13 @@ const LATE_ORDER: [string, string[]][] = [
   ["Science", ["Research Director", "Scientist", "Roboticist"]],
   ["Security", ["Head of Security", "Warden", "Detective", "Security Officer"]],
 ];
+/** The AI job's special_check_latejoin(), answered by the networked AI cores (silicon/aicore.ts) */
+function aiLatejoinPossible() {
+  const out = { available: false };
+  world.events.emit("aiLatejoinCheck", out);
+  return out.available;
+}
+
 function lateJoinData(p: Player, startedAt: number): LobbyPacket["lateJoin"] {
   const sh = SSshuttleRef();
   const notice = sh?.mode === "escape" || sh?.mode === "endgame" ? "The station has been evacuated."
@@ -270,7 +280,7 @@ function lateJoinData(p: Player, startedAt: number): LobbyPacket["lateJoin"] {
     categories: LATE_ORDER.map(([name, titles]) => ({
       name,
       color: JOBS.get(titles[0])?.selectionColor ?? "#ffffff",
-      jobs: titles.map((t) => JOBS.get(t)).filter((j): j is NonNullable<typeof j> => !!j && !jobAvailableTo(j, p) && (j.totalPositions < 0 || j.currentPositions < j.totalPositions))
+      jobs: titles.map((t) => JOBS.get(t)).filter((j): j is NonNullable<typeof j> => !!j && !jobAvailableTo(j, p) && (j.totalPositions < 0 || j.currentPositions < j.totalPositions) && (j.title !== "AI" || aiLatejoinPossible()))
         .map((j) => ({ title: j.title, filled: j.currentPositions, command: LATE_ORDER[0][1].includes(j.title) })),
     })),
   };

@@ -125,6 +125,7 @@ registerUI("aishell", (p, _a, params) => {
 /** /mob/living/silicon/robot/shell: built as a shell from the start */
 export class ShellCyborg extends Cyborg {
   override type = "/mob/living/silicon/robot/shell";
+  override shell = true;
   override initialize() {
     super.initialize();
     makeShell(this);

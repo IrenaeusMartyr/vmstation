@@ -668,6 +668,8 @@ export interface DoAfter {
 }
 
 export const NODROP = 1 << 1;
+/** NOBLUDGEON: hitting with it is not an attack (no "hit by" message) */
+export const NOBLUDGEON = 1 << 7;
 
 export function inRange(a: Atom, b: Atom, range: number) {
   return a.z === b.z && distance(a, b) <= range;

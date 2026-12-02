@@ -10,45 +10,14 @@ import { initial } from "../../engine/typetree";
 import { Observer } from "../mobs/observer";
 import { AI, Cyborg, spawnSilicon } from "../mobs/silicon";
 import { Cell } from "../combat/weapons";
-import { MMI } from "../medical/organs";
+import { MMI, Posibrain } from "./mmi";
+import { DEFAULT_AI_LAWID } from "./laws";
+export { Posibrain };
 import { registerUI } from "../ui";
 import { playersByCkey } from "../../net/room";
 import { log, LogCategory } from "../../log";
 
 const LIMBS = ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg"];
-
-export class Posibrain extends Item {
-  override type = "/obj/item/mmi/posibrain";
-  ghostCkey: string | null = null;
-  searchingUntil = 0;
-  override attackSelf(user: Mob) {
-    if (this.ghostCkey) return user.toChat("<span class='notice'>The positronic brain is already active.</span>");
-    if (Date.now() < this.searchingUntil) return user.toChat(String(initial(this.type, "rechargeMessage") ?? "It's still searching."));
-    this.searchingUntil = Date.now() + 60_000;
-    user.toChat(String(initial(this.type, "beginActivationMessage") ?? "You boot the positronic brain."));
-    for (const p of world.players) if (p.mob instanceof Observer && !p.roleBans.has("Cyborg")) {
-      p.toChat(`<span class='ghostalert'>Someone is booting a positronic brain! <a href='#' data-action='ui' data-ui='posibrain' data-act='volunteer' data-brain='${this.id}'>(Become a cyborg brain)</a></span>`);
-      p.notify("Positronic brain", "Want to be a cyborg?");
-    }
-  }
-  override updateIconState() {
-    this.iconState = this.ghostCkey ? "posibrain-occupied" : "posibrain";
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(this.ghostCkey ? "Its lights are flashing. Someone is home." : String(initial(this.type, "deadMessage") ?? "It's inactive."));
-    return l;
-  }
-}
-
-registerUI("posibrain", (p, action, params) => {
-  const b = world.get(Number(params.brain));
-  if (action !== "volunteer" || !(b instanceof Posibrain) || b.ghostCkey || !(p.mob instanceof Observer) || Date.now() > b.searchingUntil) return p.toChat("<span class='warning'>Too late.</span>");
-  b.ghostCkey = p.ckey;
-  b.updateIcon();
-  b.visibleMessage(String(initial(b.type, "successMessage") ?? "The positronic brain pings."));
-  p.toChat("<span class='notice'>You're in a positronic brain now. Once robotics puts you in a cyborg body you'll wake up. ALL PAST LIVES ARE FORGOTTEN.</span>");
-});
 
 export class RobotSuit extends Item {
   override type = "/obj/item/robot_suit";
@@ -111,11 +80,18 @@ export class RobotSuit extends Item {
       this.qdel();
       return true;
     }
-    if (item instanceof Posibrain || item instanceof MMI) {
+    if (item instanceof MMI) {
       if (this.limbs.size < 6 || !this.cell) return user.toChat(`<span class='warning'>The frame isn't finished: ${[...LIMBS.filter((l) => !this.limbs.has(l)), ...(this.cell ? [] : ["a power cell"])].join(", ")} missing.</span>`), true;
-      const ck = item instanceof Posibrain ? item.ghostCkey : item.brain?.ownerCkey ?? null;
-      const p = ck ? playersByCkey.get(ck) : undefined;
-      if (!p || !(p.mob instanceof Observer)) return user.toChat(item instanceof MMI ? "<span class='warning'>The brain in the MMI doesn't respond.</span>" : "<span class='warning'>The positronic brain is inactive. Boot it first.</span>"), true;
+      if (!this.loc?.isTurf()) return user.toChat(`<span class='warning'>You can't put ${escapeHtml(item.name)} in, the frame has to be standing on the ground to be perfectly precise!</span>`), true;
+      const BM = item.brainmob;
+      if (!BM) return user.toChat(`<span class='warning'>Sticking an empty ${escapeHtml(item.name)} into the frame would sort of defeat the purpose!</span>`), true;
+      if (!BM.ckey) return user.toChat("<span class='warning'>The MMI indicates that their mind is completely unresponsive; there's no point!</span>"), true;
+      // Braindead
+      if (!BM.client) return user.toChat("<span class='warning'>The MMI indicates that their mind is currently inactive; it might change!</span>"), true;
+      if (BM.stat === Stat.Dead || BM.suiciding || (item.brain && (item.brain.brainDeath || item.brain.suicided))) return user.toChat("<span class='warning'>Sticking a dead brain into the frame would sort of defeat the purpose!</span>"), true;
+      if (item.brain?.failing) return user.toChat("<span class='warning'>The MMI indicates that the brain is damaged!</span>"), true;
+      if (BM.client.roleBans.has("Cyborg") || !user.adjacent(this)) return user.toChat(`<span class='warning'>This ${escapeHtml(item.name)} does not seem to fit!</span>`), true;
+      const p = BM.client;
       const t = this.getTurf() ?? user.getTurf();
       if (!t) return true;
       user.unequip(item);
@@ -123,6 +99,8 @@ export class RobotSuit extends Item {
       const borg = spawnSilicon(p, "Cyborg", t) as Cyborg;
       // The brain goes in with it, and the frame's own cell powers it (the nocell subtype)
       item.forceMove(borg);
+      // The MMI the cyborg made for itself makes way for the real one
+      borg.mmi?.qdel();
       borg.mmi = item;
       if (this.cell) {
         borg.cell?.qdel();
@@ -130,14 +108,21 @@ export class RobotSuit extends Item {
         this.cell.forceMove(borg);
         this.cell = null;
       }
-      // Fresh borgs come slaved to the AI if there's one
-      const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
-      if (ai) {
-        borg.laws = ai.laws.copy();
-        borg.lawupdate = true;
-        borg.showLaws();
+      // An MMI with its own lawset (a Syndicate MMI) keeps it and stays unslaved
+      if (item.laws.id !== DEFAULT_AI_LAWID) {
+        borg.laws = item.laws;
+        borg.lawupdate = false;
+        borg.connectedAi = null;
+      } else {
+        // Fresh borgs come slaved to the AI if there's one
+        const ai = [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead);
+        if (ai) {
+          borg.connectedAi = ai;
+          borg.lawupdate = true;
+          borg.lawsync();
+          borg.showLaws();
+        }
       }
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} slots the positronic brain into the frame. ${escapeHtml(borg.name)} whirs to life!</span>`);
       world.events.emit("cyborgBuilt", borg, item);
       log(LogCategory.Game, `${user.ckey} built cyborg ${borg.name} for ${p.ckey}`);
       this.qdel();
@@ -153,5 +138,4 @@ export class RobotSuit extends Item {
   }
 }
 
-registerType("/obj/item/mmi/posibrain", Posibrain);
 registerType("/obj/item/robot_suit", RobotSuit);

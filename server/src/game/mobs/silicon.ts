@@ -31,6 +31,8 @@ import { Trait } from "../../engine/traits";
 import { HEALTH_THRESHOLD_DEAD } from "./living";
 import { game } from "../hooks";
 import { AiLaws, makeLaws, ionnum } from "../silicon/laws";
+import { transferMind, ghostOf } from "./observer";
+import type { MMI } from "../silicon/mmi";
 
 
 // requires_power
@@ -1146,6 +1148,34 @@ export class AI extends Silicon {
     }
   }
 
+  /** transfer_ai(AI_TRANS_TO_CARD): the AI is downloaded onto an intelliCard, leaving an empty core behind */
+  transferAi(interaction: number, user: Mob, _AI: AI | null, card: Item & { AI: AI | null }) {
+    // The only possible interaction: an AI mob to a card
+    if (interaction !== 1) return;
+    if (!this.canBeCarded) {
+      user.toChat("<span class='boldwarning'>Transfer failed.</span>");
+      return;
+    }
+    // If the AI is controlling a cyborg, the player goes back to the core first
+    this.disconnectShell();
+    if (!this.ckey) {
+      user.toChat("<span class='warning'>No intelligence patterns detected.</span>");
+      return;
+    }
+    this.shutOffDoomsdayDevice();
+    const core = world.spawn<Atom & { circuit: { battery: number } | null }>("/obj/structure/AIcore/deactivated", this.loc);
+    if (core.circuit) core.circuit.battery = this.battery;
+    // So the AI has power on the card
+    this.aiRestorePower();
+    // No remote control or built-in radio while stuck in a card
+    this.controlDisabled = true;
+    this.radioEnabled = false;
+    this.forceMove(card);
+    card.AI = this;
+    this.toChat("You have been downloaded to a mobile storage device. Remote device connection severed.");
+    user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${escapeHtml(this.name)} (${rand(1000, 9999)}.exe) removed from host terminal and stored within local memory.`);
+  }
+
   /** ai_restore_power() */
   aiRestorePower() {
     if (!this.aiRestorePowerRoutine) return;
@@ -1545,6 +1575,20 @@ export class Cyborg extends Silicon {
     this.cell.forceMove(this);
     this.cell.initialize();
     this.held = [null, null];
+    // The MMI, made for a cyborg that didn't come with one; held together by magic
+    if (!this.shell && !this.mmi) {
+      const m = world.spawn<MMI>("/obj/item/mmi", this);
+      const brain = world.spawn<Item>("/obj/item/organ/brain", m);
+      brain.name = `${this.realName || this.name}'s brain`;
+      m.brain = brain as MMI["brain"];
+      m.name = `Man-Machine Interface: ${this.realName || this.name}`;
+      const B = world.spawn<NonNullable<MMI["brainmob"]>>("/mob/living/brain", m);
+      B.name = B.realName = this.realName || this.name;
+      B.container = m;
+      m.brainmob = B;
+      m.updateIcon();
+      this.mmi = m;
+    }
   }
 
   override hasHands() {
@@ -1908,6 +1952,7 @@ export class Cyborg extends Silicon {
   }
   override destroy() {
     if (this.deployed) world.events.emit("aiShellUndeploy", this);
+    this.dropBrain(this.loc?.isTurf() ? (this.loc as Turf) : this.getTurf());
     super.destroy();
   }
   /** attack_ai(): an AI clicking a free shell deploys into it */
@@ -1956,11 +2001,26 @@ export class Cyborg extends Silicon {
   dropBrain(t: Turf | null) {
     // A deployed AI goes home rather than out with the brain
     if (this.deployed) world.events.emit("aiShellUndeploy", this);
-    const m = this.mmi;
-    if (!m || !t) return;
+    const m = this.mmi as MMI | null;
+    // Safety for a cyborg that is dusted, or has no MMI: only someone behind it is moved
+    if (!m || !(this.client || ghostOf(this, true))) return;
+    if (t) m.forceMove(t);
+    const B = m.brainmob;
+    if (B) {
+      if (B.stat === Stat.Dead) B.stat = Stat.Conscious;
+      transferMind(this, B);
+      m.updateIcon();
+    } else {
+      this.toChat("<span class='boldannounce'>Oops! Something went very wrong, your MMI was unable to receive your mind. You have been ghosted. Please make a bug report so we can fix this bug.</span>");
+      this.ghostize();
+    }
     this.mmi = null;
-    m.forceMove(t);
-    if (this.client) world.ghostize(this, true);
+  }
+  /** dust(): the MMI goes too */
+  override dust() {
+    this.mmi?.qdel();
+    this.mmi = null;
+    super.dust();
   }
   override gib() {
     this.dropBrain(this.getTurf());
@@ -2016,6 +2076,35 @@ registerType("/mob/living/silicon/ai", AI);
 registerType("/mob/camera/aiEye", AIEye);
 registerType("/mob/living/silicon/robot", Cyborg);
 registerType("/obj/machinery/recharge_station", RechargeStation);
+
+/**
+ * new /mob/living/silicon/ai(loc, laws, target_ai): an AI made from a brain (an AI core being finished). Without a
+ * target there is only an empty terminal. The person behind the target becomes the AI.
+ */
+export function createAI(loc: Turf, L: AiLaws | null, targetAi: Mob | null): AI | null {
+  if (!targetAi) {
+    world.spawn("/obj/structure/AIcore/deactivated", loc);
+    return null;
+  }
+  const A = world.spawn<AI>("/mob/living/silicon/ai", loc);
+  if (L) A.laws = L;
+  A.name = A.realName = pick(namesFile("ai"));
+  if (transferMind(targetAi, A) && A.isSpecialRole()) {
+    A.toChat("<span class='userdanger'>You have been installed as an AI! </span>");
+    A.toChat("<span class='danger'>You must obey your silicon laws above all else. Your objectives will consider you to be dead.</span>");
+  }
+  A.toChat("<B>You are playing the station's AI. The AI cannot move, but can interact with many objects while viewing them (through cameras).</B>");
+  A.toChat("<B>To look at other parts of the station, click on yourself to get a camera menu.</B>");
+  A.toChat("<B>While observing through a camera, you can use most (networked) devices which you can see, such as computers, APCs, intercoms, doors, etc.</B>");
+  A.toChat("To use something, simply click on it.");
+  A.toChat("Use say :b to speak to your cyborgs through binary.");
+  A.toChat("For department channels, use the following say commands:");
+  A.toChat(":o - AI Private, :c - Command, :s - Security, :e - Engineering, :u - Supply, :v - Service, :m - Medical, :n - Science.");
+  A.showLaws();
+  A.toChat("<b>These laws may be changed by other players, or by you being the traitor.</b>");
+  log(LogCategory.Game, `${A.ckey ?? "?"} became the AI ${A.name} from a brain`);
+  return A;
+}
 
 /** Silicon job spawns (called by the ticker for AI and Cyborg) */
 export function spawnSilicon(p: Player, title: string, t: Turf): Silicon {

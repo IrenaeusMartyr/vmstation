@@ -34,13 +34,14 @@ test("clockwork extras", async () => {
   heretic.paralyze(100);
   heretic.unconscious(100);
   assert.ok(vessel.attack(heretic, s));
-  assert.equal(vessel.ghostCkey, "heretic", "the mind is trapped");
+  assert.equal(vessel.brainmob.ckey, "heretic", "the mind is trapped");
+  assert.ok(vessel.brainmob.name.startsWith("Slave "), "named a slave");
   assert.equal(heretic.stat, Stat.Dead);
   // Non-servants can't use one
   const crew = human(2, "crew");
-  vessel.ghostCkey = null;
+  vessel.brainmob.ckey = null;
   vessel.attackSelf(crew);
-  assert.equal(vessel.searchingUntil, 0, "nothing happens");
+  assert.ok(!vessel.searching, "nothing happens");
 
   // The soothing sleeper spends vitality to heal
   const sleeper = world.spawn<any>("/obj/machinery/sleeper/clockwork", at(3));

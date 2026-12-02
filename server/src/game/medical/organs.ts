@@ -3,14 +3,17 @@
 // surgery) and you find out what it was for. Brains go in MMIs, MMIs go in cyborgs (silicon/assembly.ts)
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, NOBLUDGEON, type Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { Human, Carbon } from "../mobs/human";
 import type { Species } from "../mobs/species";
-import { Observer } from "../mobs/observer";
+import { Observer, transferMind, ghostOf } from "../mobs/observer";
+import { BrainMob } from "../mobs/brain";
+import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
+import { type Trauma, traumaGained, traumaLost } from "./traumas";
 import { Subsystem, Master } from "../../controllers/master";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -108,7 +111,7 @@ export class Organ extends Item {
   }
   /** process(): organs out of a living body rot, unless they're synthetic, frozen or in an MMI */
   decay() {
-    if (this.organFlags & (ORGAN_SYNTHETIC | ORGAN_FROZEN) || this.loc instanceof MMI) return;
+    if (this.organFlags & (ORGAN_SYNTHETIC | ORGAN_FROZEN) || this.loc?.isType("/obj/item/mmi")) return;
     if (this.loc?.isType?.("/obj/machinery/smartfridge/organ")) return;
     if (this.damage >= this.maxHealth) {
       this.organFlags |= ORGAN_FAILING;
@@ -222,11 +225,170 @@ world.events.on("setOrganLoss", (m: Mob, slot: string, amount: number) => {
   if (m instanceof Human) setOrganLoss(m, slot, amount);
 });
 
-/** Brains remember whose head they came out of */
+/** carbon/is_eyes_covered(): the head, mask or glasses covering the eyes, if any */
+export function eyesCovered(C: Human): Item | null {
+  const { head, wear_mask: mask, glasses } = C.slots;
+  if (head && head.flagsCover & (1 << 2)) return head;
+  if (mask && mask.flagsCover & (1 << 1)) return mask;
+  if (glasses && glasses.flagsCover & (1 << 0)) return glasses;
+  return null;
+}
+
+/** BRAIN_DAMAGE_DEATH: the brain's maxHealth; at this much damage it dies for good */
+export const BRAIN_DAMAGE_DEATH = 200;
+
+/**
+ * /obj/item/organ/brain (mob/living/brain/brain_item.dm). The person lives in it: taken out of a head it carries a
+ * brain mob with them inside, and their traumas go with it. Put back in a head (or any head without a brain), the
+ * person goes with it. While in a body its damage is the body's brain damage.
+ */
 export class Brain extends Organ {
   override type = "/obj/item/organ/brain";
-  ownerCkey: string | null = null;
-  ownerName = "";
+  override maxHealth = BRAIN_DAMAGE_DEATH;
+  override lowThreshold = 45;
+  override highThreshold = 120;
+  suicided = false;
+  brainmob: BrainMob | null = null;
+  /** brain_death: the brain mob was killed after removal, or by severe brain damage */
+  brainDeath = false;
+  /** decoy_override: a fake brain with no brain mob that pretends to have one (changelings, dullahans) */
+  decoyOverride = false;
+  /** The brain traumas this brain carries */
+  traumas: Trauma[] = [];
+
+  /** Insert(): the person in the brain takes over the body; its traumas come back */
+  onInsert(C: Human) {
+    this.name = "brain";
+    C.brainLoss = this.damage;
+    const B = this.brainmob;
+    if (B) {
+      if (C.client) C.ghostize(false);
+      if (!transferMind(B, C)) C.ckey = B.ckey;
+      this.brainmob = null;
+      B.qdel();
+    }
+    for (const t of this.traumas) {
+      t.owner = C;
+      traumaGained(t, true);
+    }
+    C.updateIcon();
+  }
+
+  /** Remove(): the traumas go quiet and the person comes out with the brain */
+  onRemove(C: Human) {
+    this.damage = C.brainLoss;
+    for (const t of this.traumas) traumaLost(t, true);
+    if (!this.destroyed) this.transferIdentity(C);
+    C.updateIcon();
+  }
+
+  /** transfer_identity(): the brain takes the person's name, and the person moves into its brain mob */
+  transferIdentity(L: Living) {
+    this.name = `${L.name}'s brain`;
+    if (this.brainmob || this.decoyOverride) return;
+    // Nobody behind the body: an empty brain
+    if (!L.client && !ghostOf(L, true)) return;
+    const B = world.spawn<BrainMob>("/mob/living/brain", this);
+    this.brainmob = B;
+    B.name = L.realName || L.name;
+    B.realName = B.name;
+    B.timeOfHostDeath = L.timeOfDeath;
+    B.suiciding = (L as Living & { suiciding?: boolean }).suiciding ?? false;
+    B.storedDna = { realName: B.realName, bloodType: (L as Human).bloodType, species: (L as Human).species?.id };
+    transferMind(L, B);
+    B.toChat("<span class='notice'>You feel slightly disoriented. That's normal when you're just a brain.</span>");
+  }
+
+  override async attackBy(O: Item, user: Mob): Promise<boolean> {
+    // Borg organ bags shouldn't be killing brains
+    if (O.isType("/obj/item/organ_storage")) return true;
+    const R = (O as Item & { reagents?: { has(p: string, amount?: number): boolean; clear(): void } }).reagents;
+    if (this.failing && R && (O as Item & { isDrainable?(): boolean }).isDrainable?.() !== false && R.has("/datum/reagent/medicine/mannitol")) {
+      // Heal it with mannitol, unless it is too far gone
+      if (this.brainDeath || (this.brainmob && this.brainmob.health <= HEALTH_THRESHOLD_DEAD)) {
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)} is far too damaged, there's nothing else we can do for it!</span>`);
+        return true;
+      }
+      if (!R.has("/datum/reagent/medicine/mannitol", 10)) {
+        user.toChat(`<span class='warning'>There's not enough mannitol in ${escapeHtml(O.name)} to restore ${escapeHtml(this.name)}!</span>`);
+        return true;
+      }
+      user.visibleMessage(`${escapeHtml(user.name)} starts to pour the contents of ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}.`, `<span class='notice'>You start to slowly pour the contents of ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}.</span>`);
+      if (!(await user.doAfter(60, this))) {
+        user.toChat(`<span class='warning'>You failed to pour ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}!</span>`);
+        return true;
+      }
+      user.visibleMessage(`${escapeHtml(user.name)} pours the contents of ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}, causing it to reform its original shape and turn a slightly brighter shade of pink.`, `<span class='notice'>You pour the contents of ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}, causing it to reform its original shape and turn a slightly brighter shade of pink.</span>`);
+      // setOrganDamage clears the failing flag
+      this.setDamage(this.damage - 0.05 * this.maxHealth);
+      R.clear();
+      return true;
+    }
+    // Any other attack goes to the person in it
+    if (this.brainmob) O.attack(this.brainmob, user);
+    // Brains are fragile: a real hit fails it
+    if (O.force !== 0 && !(O.itemFlags & NOBLUDGEON)) this.setDamage(this.maxHealth);
+    return true;
+  }
+
+  override examine(user: Mob): string[] {
+    const out = Item.prototype.examine.call(this, user);
+    const B = this.brainmob;
+    if (this.suicided) out.push("<span class='info'>It's started turning slightly grey. They must not have been able to handle the stress of it all.</span>");
+    else if (B) {
+      if (B.client || ghostOf(B)) {
+        if (this.brainDeath || B.health <= HEALTH_THRESHOLD_DEAD) out.push("<span class='info'>It's lifeless and severely damaged.</span>");
+        else if (this.failing) out.push("<span class='info'>It seems to still have a bit of energy within it, but it's rather damaged... You may be able to restore it with some <b>mannitol</b>.</span>");
+        else out.push("<span class='info'>You can feel the small spark of life still left in this one.</span>");
+      } else if (this.failing) out.push("<span class='info'>It seems particularly lifeless and is rather damaged... You may be able to restore it with some <b>mannitol</b> incase it becomes functional again later.</span>");
+      else out.push("<span class='info'>This one seems particularly lifeless. Perhaps it will regain some of its luster later.</span>");
+    } else if (this.decoyOverride) {
+      if (this.failing) out.push("<span class='info'>It seems particularly lifeless and is rather damaged... You may be able to restore it with some <b>mannitol</b> incase it becomes functional again later.</span>");
+      else out.push("<span class='info'>This one seems particularly lifeless. Perhaps it will regain some of its luster later.</span>");
+    } else out.push("<span class='info'>This one is completely devoid of life.</span>");
+    return out;
+  }
+
+  /** attack(): aimed at the head of someone with no brain, it goes in */
+  override attack(C: Mob, user: Mob) {
+    if (!(C instanceof Human) || user.zoneSelected !== "head") return super.attack(C, user);
+    const targetHasBrain = !!getOrgan(C, "brain");
+    if (!targetHasBrain && eyesCovered(C)) {
+      user.toChat("<span class='warning'>You're going to need to remove their head cover first!</span>");
+      return true;
+    }
+    if (targetHasBrain) return super.attack(C, user);
+    if (C.missingLimbs?.has("head") || !user.unequip(this)) return true;
+    const msg = C === user ? `${escapeHtml(user.name)} inserts ${escapeHtml(this.name)} into their head!` : `${escapeHtml(C.name)} has ${escapeHtml(this.name)} inserted into their head by ${escapeHtml(user.name)}.`;
+    C.visibleMessage(`<span class='danger'>${msg}</span>`, `<span class='userdanger'>${msg}</span>`);
+    if (C !== user) {
+      C.toChat(`<span class='notice'>${escapeHtml(user.name)} inserts ${escapeHtml(this.name)} into your head.</span>`);
+      user.toChat(`<span class='notice'>You insert ${escapeHtml(this.name)} into ${escapeHtml(C.name)}'s head.</span>`);
+    } else user.toChat(`<span class='notice'>You insert ${escapeHtml(this.name)} into your head.</span>`);
+    insertOrgan(C, this, null);
+    return true;
+  }
+
+  override destroy() {
+    this.brainmob?.qdel();
+    this.brainmob = null;
+    this.traumas = [];
+    super.destroy();
+  }
+
+  /** on_life(): at full damage the last spark goes out */
+  override onLife(owner: Human) {
+    if (owner.brainLoss >= BRAIN_DAMAGE_DEATH) {
+      owner.toChat("<span class='userdanger'>The last spark of life in your brain fizzles out...</span>");
+      owner.death();
+      this.brainDeath = true;
+    }
+  }
+}
+
+/** /obj/item/organ/brain/alien */
+export class AlienBrain extends Brain {
+  override type = "/obj/item/organ/brain/alien";
 }
 
 // carbon/could_speak_in_language asks which tongue a body has
@@ -239,20 +401,13 @@ export function getOrgan(h: Human, slot: string): Organ | null {
   return organs(h).find((o) => o.slot === slot) ?? null;
 }
 
-/** Pull an organ out. The brain takes the person with it */
-export function removeOrgan(h: Human, o: Organ, user: Mob | null) {
+/** Remove(): pull an organ out. A vital organ (the brain) kills; the brain takes the person with it */
+export function removeOrgan(h: Human, o: Organ, user: Mob | null, special = false) {
   o.forceMove(h.getTurf());
+  if (o instanceof Brain && !special && h.stat !== Stat.Dead && !h.hasTrait(Trait.Godmode)) h.death();
   (o as Organ & { onRemove?(h: Human): void }).onRemove?.(h);
   world.events.emit("organRemoved", h, o);
   log(LogCategory.Attack, `${user?.ckey ?? "?"} removed ${o.name} from ${h.ckey ?? "npc"}/${h.realName}`);
-  if (o instanceof Brain) {
-    o.ownerCkey = h.ckey;
-    o.ownerName = h.realName;
-    o.name = `${h.realName}'s brain`;
-    if (h.stat !== Stat.Dead) h.death();
-    // The person is in the brain now, which means ghost with no way back into this body
-    if (h.client) h.ghostize(false);
-  }
 }
 
 export function insertOrgan(h: Human, o: Organ, user: Mob | null) {
@@ -391,38 +546,10 @@ world.events.on("defibCheck", (h: Human, result: { reason: string | null }) => {
   else if (!getOrgan(h, "brain")) result.reason = "Resuscitation failed - No brain activity detected.";
 });
 
-// ---- the man-machine interface ----
-export class MMI extends Item {
-  override type = "/obj/item/mmi";
-  brain: Brain | null = null;
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Brain && !this.brain) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.brain = item;
-      this.iconState = "mmi_full";
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} sticks ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override attackSelf(user: Mob) {
-    if (!this.brain) return;
-    this.brain.forceMove(user.getTurf());
-    user.putInHand(this.brain, user.activeHand);
-    this.brain = null;
-    this.iconState = "mmi_off";
-  }
-  /** The ghost of whoever's brain this is, if they're still around to be put in a borg */
-  occupant() {
-    const ck = this.brain?.ownerCkey;
-    if (!ck) return null;
-    return [...world.players].find((p) => p.ckey === ck && p.mob instanceof Observer) ?? null;
-  }
-}
-
 // Organ manipulation surgery picks: remove one or put the held one in
 registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
+registerType("/obj/item/organ/brain/alien", AlienBrain);
 registerType("/obj/item/organ/liver", Liver);
 registerType("/obj/item/organ/eyes", Eyes);
 
@@ -480,7 +607,6 @@ world.events.on("eyesFlashed", (m: Mob, damage: number) => {
     } else m.toChat("<span class='warning'>Your eyes are really starting to hurt. This can't be good for you!</span>");
   }
 });
-registerType("/obj/item/mmi", MMI);
 
 // heart/on_life(): the heartbeat in your ears. Slow once you're in crit, fast while you're shaking, quiet otherwise
 const BEAT_NONE = 0;
