@@ -402,7 +402,7 @@ export function mutantParts(h: Human): Overlay[] {
     // wagging tails, and angel wings open in flight
     const open = def.prefix === "wings" ? !!(h as Human & { wingsOpen?: boolean }).wingsOpen : wagging;
     const prefix = open && def.wagPrefix ? def.wagPrefix : def.prefix;
-    const color = def.color === "mutant" ? (h.mutantColor ?? h.species.fixedColor) : def.color === "hair" ? h.hairColor : def.color.startsWith("#") ? def.color : undefined;
+    const color = h.forcedColour ?? (def.color === "mutant" ? (h.mutantColor ?? h.species.fixedColor) : def.color === "hair" ? h.hairColor : def.color.startsWith("#") ? def.color : undefined);
     for (const [layerText, z] of def.layers) {
       out.push({ icon: def.icon, state: `m_${prefix}_${state}_${layerText}`, layer: z, color });
       if (def.inner && layerText === "FRONT") out.push({ icon: def.icon, state: `m_${prefix}inner_${state}_${layerText}`, layer: z + 0.01 });

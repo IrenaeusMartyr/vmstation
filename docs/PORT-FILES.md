@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1335 ported, 1125 typetree only, 468 not ported, 2928 files.
+Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 
 ## code
 
@@ -251,7 +251,7 @@ Totals: 1335 ported, 1125 typetree only, 468 not ported, 2928 files.
 | plane_master.dm | typetree only | 9 | - |
 | radial.dm | typetree only | 4 | - |
 | radial_persistent.dm | typetree only | 2 | - |
-| revenanthud.dm | not ported | 0 | - |
+| revenanthud.dm | ported | 0 | [src/game/antag/revenant.ts](../server/src/game/antag/revenant.ts) |
 | robot.dm | ported | 10 | [src/game/mobs/silicon.ts](../server/src/game/mobs/silicon.ts) |
 | screen_objects.dm | typetree only | 43 | - |
 | slime.dm | typetree only | 1 | - |
@@ -3727,7 +3727,7 @@ Totals: 1335 ported, 1125 typetree only, 468 not ported, 2928 files.
 | regalrat.dm | ported | 4 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
 | russian.dm | typetree only | 5 | - |
 | skeleton.dm | typetree only | 6 | - |
-| statue.dm | ported | 1 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts) |
+| statue.dm | ported | 1 | [src/game/mobs/animals/hostiles.ts](../server/src/game/mobs/animals/hostiles.ts), [src/game/spells/night_vision.ts](../server/src/game/spells/night_vision.ts) |
 | stickman.dm | typetree only | 3 | - |
 | syndicate.dm | typetree only | 23 | - |
 | tree.dm | typetree only | 2 | - |

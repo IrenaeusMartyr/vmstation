@@ -1,15 +1,19 @@
 // The revenant (antagonists/revenant/*.dm): invisible and incorporeal, unhurt unless revealed, harvests the
-// helpless for essence, unlocks and casts its powers, and leaves ectoplasm when it dies
+// helpless for essence, unlocks and casts its spells, spreads the blight, and leaves ectoplasm when it dies
 import { test } from "node:test";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
+const SPELL = "/obj/effect/proc_holder/spell";
 
 test("revenant", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Stat } = await import("../src/engine/mob");
+  const S = await import("../src/game/spells/spell");
+  const { diseasesOf } = await import("../src/game/disease/disease");
   await bootGame();
+  world.time = 10000;
   let floor: any = null;
   let wall: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
@@ -19,6 +23,13 @@ test("revenant", async () => {
   }
   const rev = world.spawn<any>("/mob/living/simple_animal/revenant", floor);
   assert.ok(rev.invisibility > 0, "invisible");
+  assert.match(rev.name, / of /, "a random spirit name");
+  // Its spells: night vision, transmit and the four locked powers
+  const spell = (p: string) => S.spellsOf(rev).mob.find((sp: any) => sp.type === `${SPELL}/${p}`) as any;
+  for (const p of ["targeted/night_vision/revenant", "targeted/telepathy/revenant", "aoe_turf/revenant/defile", "aoe_turf/revenant/overload", "aoe_turf/revenant/blight", "aoe_turf/revenant/malfunction"]) assert.ok(spell(p), p);
+  const defile = spell("aoe_turf/revenant/defile");
+  assert.equal(defile.name, "Defile (10SE)", "locked");
+  assert.equal(defile.panel, "Revenant Abilities (Locked)");
   // Through walls
   rev.relayMove(4);
   assert.equal(rev.getTurf(), wall, "drifted into the wall");
@@ -35,18 +46,43 @@ test("revenant", async () => {
   assert.equal(victim.stat, Stat.Dead, "harvested");
   assert.ok(rev.essence > 75 && rev.essenceExcess > 0, `fed (${rev.essence}E, ${rev.essenceExcess}SE)`);
   assert.ok(rev.revealed, "feeding revealed it");
-  // Unlock and cast Defile
-  const defile = rev.actions.find((a: any) => a.id === "defile");
-  defile.use(rev);
-  assert.ok(rev.unlocked.has("defile"), "unlocked");
-  rev.unstunTime = 0;
+  assert.ok(rev.notransform, "and froze it");
+  // Unlock Defile: the first cast unlocks it and costs nothing else
+  rev.notransform = false;
+  defile.click(rev);
+  assert.equal(defile.locked, false, "unlocked");
+  assert.equal(defile.name, "Defile (30E)");
+  assert.equal(defile.panel, "Revenant Abilities");
+  // Then a real cast costs essence
   const before = rev.essence;
-  defile.use(rev);
-  assert.equal(rev.essence, before - 30, "cast cost essence");
+  defile.click(rev);
+  assert.equal(rev.essence, before - 30, "the cast cost essence");
+  // Blight: the unnatural wasting, and a tinted head of hair
+  const blight = spell("aoe_turf/revenant/blight");
+  blight.locked = false;
+  blight.chargeCounter = blight.chargeMax;
+  rev.essence = 200;
+  const sick = world.spawn<any>("/mob/living/carbon/human", floor);
+  blight.click(rev);
+  assert.ok(diseasesOf(sick).some((d: any) => d.name === "Unnatural Wasting"), "blighted");
+  assert.equal(sick.forcedColour, "#1d2953", "hair tinted");
+  diseasesOf(sick).find((d: any) => d.name === "Unnatural Wasting")!.cure();
+  assert.equal(sick.forcedColour, null, "and restored when cured");
+  // A null rod suppresses its powers
+  const rod = world.spawn<any>("/obj/item/nullrod", floor);
+  rev.attackBy(rod, sick);
+  assert.ok(rev.inhibited, "inhibited");
+  assert.equal(rev.castcheck(0), false, "no casting while inhibited");
+  rev.inhibited = false;
   // Revealed, it can be hurt, and dies into ectoplasm
   rev.revealed = true;
   rev.adjustBruteLoss(1000);
   assert.ok(rev.stasis, "dying");
-  await new Promise((r) => setTimeout(r, 2500));
-  assert.ok(floor.contents.some((c: any) => c.isType("/obj/item/ectoplasm/revenant")), "ectoplasm left behind");
+  await new Promise((r) => setTimeout(r, 3500));
+  const ecto = floor.contents.find((c: any) => c.isType("/obj/item/ectoplasm/revenant"));
+  assert.ok(ecto, "ectoplasm left behind");
+  assert.equal(ecto.revenant, rev);
+  // Scattering it destroys the revenant for good
+  ecto.attackSelf(sick);
+  assert.ok(ecto.destroyed && rev.destroyed, "scattered");
 });

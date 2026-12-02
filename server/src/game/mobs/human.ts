@@ -442,6 +442,8 @@ export class Human extends Carbon {
   skinTone = "caucasian1";
   hairStyle = "Bald";
   hairColor = "#000000";
+  /** handle_hair() and handle_mutant_bodyparts() with a forced colour: the revenant's blight tints hair and mutant parts until it is cured */
+  forcedColour: string | null = null;
   facialHairStyle = "Shaved";
   facialHairColor = "#000000";
   eyeColor = "#000000";
@@ -953,9 +955,9 @@ export class Human extends Carbon {
     const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & 512);
     if (!this.husked && sp.hasHair && !this.missingLimbs.has("head")) {
       const fh = facialHairState(this.facialHairStyle);
-      if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.facialHairColor, py: hairPy });
+      if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.forcedColour ?? this.facialHairColor, py: hairPy });
       const h = hairState(this.hairStyle);
-      if (h && !hidesHair) o.push({ icon: "icons/mob/human_face", state: h, layer: 14.1, color: this.hairColor, py: hairPy });
+      if (h && !hidesHair) o.push({ icon: "icons/mob/human_face", state: h, layer: 14.1, color: this.forcedColour ?? this.hairColor, py: hairPy });
     }
 
     // Stuff in hands
