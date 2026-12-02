@@ -4308,7 +4308,7 @@ Totals: 1357 ported, 1106 typetree only, 465 not ported, 2928 files.
 | colors.dm | not ported | 0 | - |
 | holder.dm | ported | 1 | [src/game/reagents/addiction.ts](../server/src/game/reagents/addiction.ts) |
 | reagents.dm | ported | 1 | [src/game/reagents/effects.ts](../server/src/game/reagents/effects.ts) |
-| recipes.dm | ported | 1 | [src/game/reagents/special.ts](../server/src/game/reagents/special.ts) |
+| recipes.dm | ported | 1 | [src/game/reagents/slime_reactions.ts](../server/src/game/reagents/slime_reactions.ts), [src/game/reagents/special.ts](../server/src/game/reagents/special.ts) |
 
 ## code/modules/reagents/chemistry/machinery
 
