@@ -150,9 +150,12 @@ export class Wallframe extends Item {
       w.icon = String(initial(res, "icon") ?? w.icon);
       w.iconState = String(initial(res, "iconState") ?? w.iconState);
       made = w;
-    } else made = world.spawn(res, here, { dir: ndir });
+    } else made = world.spawn(res, here, { dir: ndir, built: true });
     // Air and fire alarms come up as an empty casing (Initialize(mapload, dir, building)) and build themselves
     if ("buildstage" in made) Object.assign(made, { buildstage: 0, panelOpen: true });
+    // a flasher frame keeps its channel id
+    const frameId = (this as unknown as { mapId?: unknown }).mapId;
+    if (made.isType("/obj/machinery/flasher") && frameId != null) (made as Atom & { mapId?: unknown }).mapId = frameId;
     made.dir = ndir;
     made.pixelX = px;
     made.pixelY = py;

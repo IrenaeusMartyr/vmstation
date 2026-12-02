@@ -20,12 +20,13 @@ import { ghostize } from "../mobs/observer";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
-import { Cell, EnergyGun, flashMob, fireProjectile } from "../combat/weapons";
+import { Cell, EnergyGun, Flash, flashMob, fireProjectile } from "../combat/weapons";
 import { GlassContainer, ReagentContainer } from "../reagents/containers";
 import { airOf, SSair } from "../atmos/air";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
+import { pick, prob } from "../util";
+import type { Overlay } from "@vmstation/shared";
 
 const sameId = (a: Machinery, b: Machinery) => a.mapId !== null && String(a.mapId) === String(b.mapId) && a.z === b.z;
 const machinesWithId = <T extends Machinery>(from: Machinery, cls: abstract new (...a: never[]) => T): T[] =>
@@ -188,17 +189,162 @@ export class Sparker extends Machinery {
 }
 
 // ---- mounted flashers ----
+/** Mounted and portable flashers (machinery/flasher.dm): a flashbulb (a handheld flash) that a button, the AI or,
+ * for the portable one, someone running past sets off. Bulbs burn out with heavy use; wirecutters take them out */
 export class Flasher extends Machinery {
   override type = "/obj/machinery/flasher";
+  bulb: Flash | null = null;
+  range = 2;
   lastFlash = 0;
+  /** how long the flashed stay down */
+  strength = 100;
+  baseState = "mflash";
+  override initialize() {
+    super.initialize();
+    this.baseState = String(initial(this.type, "baseState") ?? (this.isType("/obj/machinery/flasher/portable") ? "pflash" : "mflash"));
+    // built from a frame: no bulb yet
+    if (!this.built) this.bulb = world.spawn<Flash>("/obj/item/assembly/flash/handheld", this);
+    this.powerChange();
+  }
+  built = false;
+  isPortable() {
+    return this.isType("/obj/machinery/flasher/portable");
+  }
+  override powerChange() {
+    super.powerChange();
+    if (this.powered() && this.anchored && this.bulb) {
+      this.stat &= ~NOPOWER;
+      this.iconState = this.bulb.burnt ? `${this.baseState}1-p` : `${this.baseState}1`;
+    } else {
+      this.stat |= NOPOWER;
+      this.iconState = `${this.baseState}1-p`;
+    }
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    return this.isPortable() && this.anchored ? [{ icon: this.icon, state: `${this.baseState}-s` }] : [];
+  }
+  override async attackBy(item: Item, user: Mob) {
+    if (item.isTool("wirecutter")) {
+      if (!this.bulb) return true;
+      user.visibleMessage(`${escapeHtml(user.name)} begins to disconnect ${escapeHtml(this.name)}'s flashbulb.`, `<span class='notice'>You begin to disconnect ${escapeHtml(this.name)}'s flashbulb...</span>`);
+      if ((await item.useTool(this, user, 30, 50)) && this.bulb) {
+        user.visibleMessage(`${escapeHtml(user.name)} has disconnected ${escapeHtml(this.name)}'s flashbulb!`, `<span class='notice'>You disconnect ${escapeHtml(this.name)}'s flashbulb.</span>`);
+        this.bulb.forceMove(this.getTurf());
+        this.bulb = null;
+        this.powerChange();
+      }
+      return true;
+    }
+    if (item instanceof Flash && item.isType("/obj/item/assembly/flash/handheld")) {
+      if (this.bulb) return user.toChat(`<span class='warning'>A flashbulb is already installed in ${escapeHtml(this.name)}!</span>`), true;
+      if (!user.transferItemTo(item, this)) return true;
+      user.visibleMessage(`${escapeHtml(user.name)} installs ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.`, `<span class='notice'>You install ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.</span>`);
+      this.bulb = item;
+      this.powerChange();
+      return true;
+    }
+    if (item.isTool("wrench")) {
+      if (this.isPortable()) {
+        item.playSound("sound/items/ratchet.ogg", 100, true);
+        const t = this.getTurf();
+        if (!this.anchored && t && !t.isType("/turf/open/space")) {
+          user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now secured.</span>`);
+          this.anchored = true;
+        } else {
+          user.toChat(`<span class='notice'>${escapeHtml(this.name)} can now be moved.</span>`);
+          this.anchored = false;
+        }
+        this.powerChange();
+        return true;
+      }
+      if (this.bulb) return user.toChat(`<span class='warning'>Remove a flashbulb from ${escapeHtml(this.name)} first!</span>`), true;
+      user.toChat("<span class='notice'>You start unsecuring the flasher frame...</span>");
+      if (await item.useTool(this, user, 40, 50)) {
+        user.toChat("<span class='notice'>You unsecure the flasher frame.</span>");
+        this.deconstruct(true);
+      }
+      return true;
+    }
+    return super.attackBy(item, user);
+  }
+  /** the AI sets them off directly */
+  override attackAI() {
+    if (this.anchored) this.flash();
+    return true;
+  }
+  /** run_obj_armor(): weak melee hits do nothing */
+  override takeDamage(amount: number, type: "brute" | "burn" = "brute", flag: Parameters<Machinery["takeDamage"]>[2] = "melee", sound = true) {
+    if (flag === "melee" && amount < 10) return 0;
+    return super.takeDamage(amount, type, flag, sound);
+  }
   flash() {
-    if (this.stat & (NOPOWER | BROKEN) || Date.now() - this.lastFlash < 15_000) return;
-    this.lastFlash = Date.now();
+    if (!this.powered() || !this.bulb) return false;
+    if (this.bulb.burnt || (this.lastFlash && world.time < this.lastFlash + 150)) return false;
+    // flash_recharge(30): heavy use can burn the bulb out
+    const passed = (Date.now() - this.bulb.lastUsed) / 1000;
+    this.bulb.times = Math.max(0, this.bulb.times - Math.floor(passed / 30));
+    this.bulb.lastUsed = Date.now();
+    if (prob(this.bulb.times * 3)) {
+      this.bulb.burnt = true;
+      this.bulb.iconState = "flashburnt";
+      this.powerChange();
+      return false;
+    }
     this.playSound("sound/weapons/flash.ogg", 100, true);
-    const range = Number(initial(this.type, "range") ?? 2);
-    for (const m of world.mobsInView(this, range)) if (m instanceof Living && !(m instanceof Silicon)) flashMob(m, null, false);
+    world.fx({ kind: "flick", id: this.id, state: `${this.baseState}_flash`, duration: 400 }, this);
+    this.lastFlash = world.time || Date.now() / 100;
+    this.usePowerOnce(1000);
+    let flashed = false;
+    for (const m of world.mobsInView(this, 7)) {
+      if (!(m instanceof Living) || Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) > this.range) continue;
+      if (m.flashProtection() >= 1 || m.isBlind?.()) continue;
+      m.client?.sendFx({ kind: "flash", duration: 1500 });
+      m.paralyze(this.strength);
+      flashed = true;
+    }
+    if (flashed) this.bulb.times++;
+    return true;
+  }
+  override empAct(severity: number) {
+    super.empAct(severity);
+    if (this.stat & (BROKEN | NOPOWER) || !this.bulb || !prob(75 / severity)) return;
+    this.flash();
+    this.bulb.burnt = true;
+    this.bulb.iconState = "flashburnt";
+    this.powerChange();
+  }
+  override objBreak() {
+    if (this.stat & BROKEN) return;
+    this.stat |= BROKEN;
+    if (this.bulb) {
+      this.bulb.burnt = true;
+      this.powerChange();
+    }
+  }
+  override deconstruct(disassembled = true) {
+    const t = this.getTurf();
+    if (this.bulb) {
+      this.bulb.forceMove(t);
+      this.bulb = null;
+    }
+    if (disassembled) {
+      const f = world.spawn<Item & { mapId?: unknown }>("/obj/item/wallframe/flasher", t);
+      f.mapId = this.mapId;
+      this.playSound("sound/items/deconstruct.ogg", 50, true);
+    } else world.spawn("/obj/item/stack/sheet/metal", t, { amount: 2 });
+    this.qdel();
   }
 }
+/** the portable flasher's proximity sensor: anyone carbon running past it */
+world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
+  if (!old || !(m instanceof Living) || !m.isType("/mob/living/carbon") || m.moveIntent === "walk") return;
+  for (const f of world.instancesOf(Flasher)) {
+    if (!f.isPortable() || !f.anchored || f.z !== m.z || Math.max(Math.abs(f.x - m.x), Math.abs(f.y - m.y)) > f.range) continue;
+    if (f.lastFlash && world.time < f.lastFlash + 150) continue;
+    f.flash();
+  }
+});
 
 // ---- brig cell timers ----
 export class DoorTimer extends Machinery {
