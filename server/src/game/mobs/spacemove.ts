@@ -154,16 +154,15 @@ export function newtonianMove(AM: Movable, direction: number): boolean {
   return true;
 }
 
-/** get_jetpack(): the jetpack on the back, the one in suit storage, or the one built into the hardsuit */
+/** get_jetpack(): the jetpack on the back or, for a human, the one built into their hardsuit */
 export function getJetpack(M: Mob): Jetpack | null {
   const H = M as Human;
   if (!H.slots) return null;
   const back = H.slots.back;
   if (back instanceof Jetpack) return back;
-  const store = H.slots.s_store;
-  if (store instanceof Jetpack) return store;
-  const built = (H.slots.wear_suit as (Item & { suitJetpack?: SuitJetpack | null }) | null)?.suitJetpack;
-  return built ?? null;
+  if (!(M instanceof Human)) return null;
+  const suit = H.slots.wear_suit as (Item & { suitJetpack?: SuitJetpack | null }) | null;
+  return suit?.isType("/obj/item/clothing/suit/space/hardsuit") ? suit.suitJetpack ?? null : null;
 }
 
 /** /obj/item/tank/jetpack */

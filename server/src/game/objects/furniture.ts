@@ -14,6 +14,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { accessories } from "../mobs/appearance_data";
 import { registerUI } from "../ui";
+import "./cabinets";
 
 /** a structure that holds a few items of certain kinds. Click to pick one out, click with one to put it in */
 abstract class Holder extends Structure {
@@ -61,59 +62,6 @@ registerUI("holder", (p, action, params) => {
   const it = world.get(Number(params.item));
   if (h instanceof Holder && it instanceof Item && it.loc === h && p.mob?.adjacent(h)) h.take(it, p.mob);
 });
-
-export class ExtinguisherCabinet extends Holder {
-  override type = "/obj/structure/extinguisher_cabinet";
-  accepts = ["/obj/item/extinguisher"];
-  override starts = ["/obj/item/extinguisher"];
-  override capacity = 1;
-  /** Initialize(mapload, ndir, building): built from a wall frame, open and empty */
-  building = false;
-  override initialize() {
-    if (this.building) {
-      this.starts = [];
-      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -27 : 27;
-      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -30 : 30) : 0;
-    }
-    super.initialize();
-  }
-  override updateIconState() {
-    this.iconState = this.items().length ? "extinguisher_full" : "extinguisher_empty";
-  }
-}
-
-/** The fire axe lives behind glass. Break it (or have the right access) to get the axe */
-export class FireaxeCabinet extends Holder {
-  override type = "/obj/structure/fireaxecabinet";
-  accepts = ["/obj/item/twohanded/fireaxe"];
-  override starts = ["/obj/item/twohanded/fireaxe"];
-  override capacity = 1;
-  glassBroken = false;
-  override canOpen(user: Mob) {
-    if (this.glassBroken || this.allowed(user)) return true;
-    user.toChat("<span class='warning'>The glass is in the way. Smash it, or get someone with access.</span>");
-    return false;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (!this.glassBroken && item.force >= 10 && !item.isType("/obj/item/twohanded/fireaxe")) {
-      this.glassBroken = true;
-      this.playSound("sound/effects/glassbr3.ogg", 60, true);
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} smashes the glass of ${escapeHtml(this.name)}!</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-
-export class TankDispenser extends Holder {
-  override type = "/obj/structure/tank_dispenser";
-  accepts = ["/obj/item/tank/internals/oxygen", "/obj/item/tank/internals/plasma"];
-  override capacity = 20;
-  override initialize() {
-    this.starts = [...Array(this.isType("/obj/structure/tank_dispenser/plasma") ? 0 : 10).fill("/obj/item/tank/internals/oxygen"), ...Array(this.isType("/obj/structure/tank_dispenser/oxygen") ? 0 : 10).fill("/obj/item/tank/internals/plasma")];
-    super.initialize();
-  }
-}
 
 export class FilingCabinet extends Holder {
   override type = "/obj/structure/filingcabinet";
@@ -183,15 +131,6 @@ export class Mirror extends Structure {
     return true;
   }
 }
-export class Dresser extends Structure {
-  override type = "/obj/structure/dresser";
-  override attackHand(user: Mob) {
-    if (!(user instanceof Human)) return false;
-    const options = [...["Nude", ...accessories("underwear").map((a) => a.name)].map((n) => ({ id: `underwear:${n}`, name: `Underwear: ${n}` })), ...["Nude", ...accessories("undershirt").map((a) => a.name)].map((n) => ({ id: `undershirt:${n}`, name: `Undershirt: ${n}` })), ...["Nude", ...accessories("socks").map((a) => a.name)].map((n) => ({ id: `socks:${n}`, name: `Socks: ${n}` }))];
-    user.client?.openWindow({ id: "picker:dresser", kind: "picker", title: "Dresser", width: 320, height: 420, data: { ui: "mirror", action: "style", arg: "s", extra: { m: this.id }, options } });
-    return true;
-  }
-}
 registerUI("mirror", (p, action, params) => {
   const m = world.get(Number(params.m));
   const u = p.mob;
@@ -205,9 +144,6 @@ registerUI("mirror", (p, action, params) => {
   u.updateIcon();
 });
 
-registerType("/obj/structure/extinguisher_cabinet", ExtinguisherCabinet);
-registerType("/obj/structure/fireaxecabinet", FireaxeCabinet);
-registerType("/obj/structure/tank_dispenser", TankDispenser);
 registerType("/obj/structure/filingcabinet", FilingCabinet);
 registerType("/obj/structure/noticeboard", Noticeboard);
 registerType("/obj/structure/guncase", GunCase);
@@ -215,4 +151,3 @@ registerType("/obj/structure/janitorialcart", JanitorialCart);
 registerType("/obj/structure/mineral_door", MineralDoor);
 registerType("/obj/structure/plasticflaps", PlasticFlaps);
 registerType("/obj/structure/mirror", Mirror);
-registerType("/obj/structure/dresser", Dresser);

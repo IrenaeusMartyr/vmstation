@@ -166,7 +166,8 @@ export class Movable extends Atom {
       dest.entered(this, old);
       if (dest.isTurf()) for (const c of [...dest.contents]) if (c !== this) c.crossed(this, old);
     }
-    if (this.pulledBy && this.pulledBy.getTurf() && this.getTurf() && distance(this.pulledBy.getTurf()!, this.getTurf()!) > 1) {
+    // Going into something (a locker, a gibber, a bag) or too far away breaks the pull
+    if (this.pulledBy && (!dest?.isTurf() || (this.pulledBy.getTurf() && this.getTurf() && distance(this.pulledBy.getTurf()!, this.getTurf()!) > 1))) {
       this.pulledBy.stopPulling();
     }
     this.onLocChanged(old);

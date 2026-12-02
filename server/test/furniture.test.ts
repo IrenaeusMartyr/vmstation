@@ -1,4 +1,4 @@
-// Cabinets, tank dispensers, wooden doors
+// Cabinets, tank dispensers and wooden doors (extinguisher.dm, fireaxe.dm, tank_dispenser.dm, mineral_doors.dm)
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -16,7 +16,21 @@ test("furniture", async () => {
   assert.ok(u.getActiveHeld()?.isType("/obj/item/extinguisher"), "took the extinguisher");
   u.unequip(u.getActiveHeld(), true);
   const disp = world.spawn<any>("/obj/structure/tank_dispenser", floor);
-  assert.equal(disp.items().length, 20);
+  assert.equal(disp.contents.length, 20, "ten of each tank");
+  disp.uiAct(u, "oxygen");
+  assert.ok(u.getActiveHeld()?.isType("/obj/item/tank/internals/oxygen") && disp.oxygentanks === 9, "dispensed an oxygen tank");
+  // The fire axe cabinet is locked until a multitool resets it
+  const axe = world.spawn<any>("/obj/structure/fireaxecabinet", floor);
+  u.toChat = () => {};
+  u.doAfter = async () => true;
+  for (const x of [...u.held]) if (x) u.unequip(x, true);
+  axe.attackHand(u);
+  assert.ok(!axe.open, "won't budge while locked");
+  await axe.toggleLock(u);
+  axe.attackHand(u);
+  assert.ok(axe.open, "opened");
+  axe.attackHand(u);
+  assert.ok(u.held.some((h: any) => h?.isType("/obj/item/twohanded/fireaxe")), "took the axe");
   const door = world.spawn<any>("/obj/structure/mineral_door/wood", floor);
   const dense = door.density;
   door.attackHand(u);

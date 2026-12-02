@@ -36,7 +36,7 @@ test("gibber, fryer", async () => {
   assert.ok(meatMade.length >= 3, "monkey meat, one slab per matter bin rating");
 
   // The fryer
-  const fryer = world.spawn<any>("/obj/machinery/deepfryer", at(9, 8));
+  const fryer = world.spawn<any>("/obj/machinery/deepfryer", at(6, 8));
   fryer.stat = 0;
   assert.ok(fryer.reagents.has("/datum/reagent/consumable/cooking_oil", 25), "starts with oil");
   const bread = world.spawn<any>("/obj/item/reagent_containers/food/snacks/store/bread/plain", at(7, 8));

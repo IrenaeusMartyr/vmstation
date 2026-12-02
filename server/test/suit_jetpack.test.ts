@@ -25,7 +25,7 @@ test("hardsuit jetpacks", async () => {
   suit.suitJetpack.toggle(h);
   assert.ok(suit.suitJetpack.on, "on");
   const moles = tank.air.totalMoles();
-  assert.ok(suit.suitJetpack.thrust(), "thrusting");
+  assert.ok(suit.suitJetpack.allowThrust(0.01, h), "thrusting");
   assert.ok(tank.air.totalMoles() < moles, "using the tank's gas");
   // Taking the suit off turns it off
   h.unequip(suit);
