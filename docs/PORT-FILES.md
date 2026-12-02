@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1121 ported, 1290 typetree only, 517 not ported, 2928 files.
+Totals: 1123 ported, 1288 typetree only, 517 not ported, 2928 files.
 
 ## code
 
@@ -3264,8 +3264,8 @@ Totals: 1121 ported, 1290 typetree only, 517 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | abandoned_crates.dm | ported | 1 | [src/game/objects/odd_structures.ts](../server/src/game/objects/odd_structures.ts) |
-| aux_base.dm | typetree only | 7 | - |
-| aux_base_camera.dm | typetree only | 8 | - |
+| aux_base.dm | ported | 7 | [src/game/mining/aux_base.ts](../server/src/game/mining/aux_base.ts) |
+| aux_base_camera.dm | ported | 8 | [src/game/mining/aux_base.ts](../server/src/game/mining/aux_base.ts) |
 | fulton.dm | ported | 4 | [src/game/mining/fulton.ts](../server/src/game/mining/fulton.ts) |
 | machine_processing.dm | ported | 1 | [src/game/mining/processing.ts](../server/src/game/mining/processing.ts) |
 | machine_redemption.dm | ported | 1 | [src/game/mining/mining.ts](../server/src/game/mining/mining.ts) |

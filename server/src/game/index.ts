@@ -288,6 +288,7 @@ import "./ruins/hilberts_hotel";
 import "./objects/structure_odds2";
 import "./mining/anomalous_crystals";
 import "./machinery/turrets";
+import "./mining/aux_base";
 import { loadChiselMessages } from "./items/soapstone";
 import "./medical/limbgrower";
 import "./mobs/embedding";

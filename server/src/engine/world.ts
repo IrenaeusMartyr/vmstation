@@ -76,6 +76,8 @@ class World {
   /** atoms that want process() called. Machines etc register here via subsystems */
   pendingInit: Atom[] = [];
   loading = false;
+  /** set while atoms placed by a map load initialise (Initialize(mapload) in the original) */
+  mapload = false;
 
   get now() {
     return Date.now();
@@ -264,6 +266,8 @@ class World {
     this.loading = false;
     const pending = this.pendingInit;
     this.pendingInit = [];
+    // the original's Initialize(mapload): true while map-placed atoms initialise
+    this.mapload = true;
     for (const a of pending) {
       try {
         a.initialize();
@@ -271,6 +275,7 @@ class World {
         warn(`initialize() failed for ${a.type}: ${(e as Error).stack}`);
       }
     }
+    this.mapload = false;
     // a second pass for things that need all their neighbours to exist (smoothing, cables, pipes)
     for (const a of pending) (a as any).lateInitialize?.();
   }

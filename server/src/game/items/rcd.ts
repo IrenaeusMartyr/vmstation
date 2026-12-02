@@ -32,7 +32,7 @@ interface RcdJob {
 }
 
 /** Original airlock types the RCD can lay down */
-const AIRLOCKS: [string, string][] = [
+export const AIRLOCKS: [string, string][] = [
   ["Standard", "/obj/machinery/door/airlock"], ["Public", "/obj/machinery/door/airlock/public"], ["Engineering", "/obj/machinery/door/airlock/engineering"],
   ["Atmospherics", "/obj/machinery/door/airlock/atmos"], ["Security", "/obj/machinery/door/airlock/security"], ["Command", "/obj/machinery/door/airlock/command"],
   ["Medical", "/obj/machinery/door/airlock/medical"], ["Research", "/obj/machinery/door/airlock/research"], ["Mining", "/obj/machinery/door/airlock/mining"],
