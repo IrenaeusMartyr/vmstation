@@ -28,7 +28,8 @@ interface Sect {
   rites: { id: string; name: string; desc: string; cost: number; run(user: Human, altar: Altar): void }[];
 }
 
-export const religion = { sect: null as Sect | null, favor: 0, chaplainCkey: null as string | null };
+/** The station's religion. `deity` is GLOB.deity, the name the chaplain gave their god */
+export const religion = { sect: null as Sect | null, favor: 0, chaplainCkey: null as string | null, deity: null as string | null };
 
 function heal(target: Living, amt: number) {
   target.adjustBruteLoss(-amt);

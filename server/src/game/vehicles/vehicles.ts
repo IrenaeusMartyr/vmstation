@@ -17,7 +17,9 @@ import { Human } from "../mobs/human";
 import { hasGravity } from "../power/gravity";
 import { explosion } from "../explosion";
 import { REAGENTS, Reagents } from "../reagents/holder";
-import { cloud, dose } from "../reagents/special";
+import { cloud } from "../reagents/special";
+import { FoamSpread } from "../effects/foam";
+import { ChemSmokeSpread } from "../effects/smoke";
 import { SSobj } from "../../controllers/subsystems";
 import { prob, pick, rand } from "../util";
 
@@ -1124,10 +1126,7 @@ export class ClownCar extends Car {
         const r = new Reagents(300, this);
         const pool = [...REAGENTS.keys()].filter((p) => resolvedVars(p).canSynth !== 0 && resolvedVars(p).canSynth !== false);
         r.add(pick(pool), 100);
-        if (t) {
-          cloud(t, 4, "/obj/effect/particle_effect/foam", 8);
-          dose(r, t, 4, "get covered in foam");
-        }
+        if (t) new FoamSpread().setUp(200, t, r).start();
         break;
       }
       case 3:
@@ -1145,10 +1144,10 @@ export class ClownCar extends Car {
         press("the clown car spews out a cloud of laughing gas.");
         const r = new Reagents(300, this);
         r.add("/datum/reagent/consumable/superlaughter", 50);
-        if (t) {
-          cloud(t, 4, "/obj/effect/particle_effect/smoke/chem", 10);
-          dose(r, t, 4, "breathe in the smoke");
-        }
+        const smoke = new ChemSmokeSpread();
+        smoke.setUpChem(r, 4, this);
+        smoke.attach(this);
+        smoke.start();
         break;
       }
       case 5:

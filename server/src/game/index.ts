@@ -29,6 +29,7 @@ import "./ambience";
 import "./language_sources";
 import "./effects/effects";
 import "./effects/smoke";
+import "./effects/foam";
 import "./effects/teleport";
 import "./spells/spell";
 import "./spells/wizard_spells";

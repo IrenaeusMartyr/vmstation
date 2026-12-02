@@ -15,7 +15,8 @@ import { addSpecies, getSpecies, speciesBase, type Species } from "./species";
 import { SlimeExtract } from "../research/xenobiology";
 import { spawnAir } from "../reagents/slime_reactions";
 import { Reagents } from "../reagents/holder";
-import { cloud, dose } from "../reagents/special";
+import { cloud } from "../reagents/special";
+import { FoamSpread } from "../effects/foam";
 import { empulse, explosion } from "../explosion";
 import { scatterTeleport } from "../combat/magic";
 import { forceContractDisease, makeDisease } from "../disease/disease";
@@ -199,14 +200,9 @@ const ACTIVATIONS: Record<string, Activation> = {
       addReagent(h, "/datum/reagent/medicine/potass_iodide", 10);
       return 250;
     }
-    // foam_spread with everything in you
+    // A foam spread carrying everything in you
     const t = turfOf(h);
-    if (t) {
-      const r = new Reagents(1000, h);
-      h.reagents?.transferTo(r, h.reagents.total);
-      cloud(t, 3, "/obj/effect/particle_effect/foam", 8);
-      dose(r, t, 3, "get covered in foam");
-    }
+    if (t && h.reagents) new FoamSpread().setUp(20, t, h.reagents).start();
     h.reagents?.clear();
     h.visibleMessage(`<span class='danger'>Foam spews out from ${e(h.name)}'s skin!</span>`, `<span class='warning'>You activate ${e(x.name)}, and foam bursts out of your skin!</span>`);
     return 600;

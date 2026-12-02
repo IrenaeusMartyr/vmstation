@@ -53,6 +53,8 @@ export interface Reaction {
   requiredContainer: string | null;
   /** Slime cores and other "needs something special" reactions. The container decides */
   requiredOther: boolean;
+  /** mob_react: false for reactions that don't happen inside living mobs */
+  mobReact: boolean;
 }
 export const REACTIONS: Reaction[] = [];
 const reactionsByReagent = new Map<string, Reaction[]>();
@@ -103,6 +105,7 @@ export function loadReagents() {
       mixSound: typeof v.mixSound === "string" ? v.mixSound : "sound/effects/bubbles.ogg",
       requiredContainer: typeof v.requiredContainer === "string" ? v.requiredContainer : ((v.requiredContainer as any)?.$type ?? null),
       requiredOther: !!v.requiredOther,
+      mobReact: v.mobReact === undefined ? true : !!v.mobReact,
     };
     REACTIONS.push(r);
     for (const k of Object.keys(required)) {
@@ -283,57 +286,83 @@ export class Reagents {
     this.handleReactions();
   }
 
-  /** Check every reaction that could happen and do it until nothing else happens */
+  /**
+   * handle_reactions(): gather every reaction the mix meets the requirements of, carry out the one with the most extreme
+   * temperature requirement a whole number of times, and repeat until nothing else reacts. A reaction that may not
+   * happen inside a living mob stops the whole check there.
+   */
   handleReactions() {
     if (this.noReact) return;
-    for (let guard = 0; guard < 20; guard++) {
-      let reacted = false;
+    const myAtom = this.owner;
+    let reactionOccurred: boolean;
+    do {
+      reactionOccurred = false;
+      const possible: Reaction[] = [];
       const seen = new Set<Reaction>();
       for (const r of this.list) {
         for (const rx of reactionsByReagent.get(r.path) ?? []) {
           if (seen.has(rx)) continue;
           seen.add(rx);
-          const mult = this.canReact(rx);
-          if (mult <= 0) continue;
-          this.react(rx, mult);
-          reacted = true;
-          break;
+          if (!Object.entries(rx.required).every(([p, need]) => this.has(p, need))) continue;
+          if (!Object.entries(rx.catalysts).every(([p, need]) => this.has(p, need))) continue;
+          let matchingContainer = false;
+          let matchingOther = false;
+          if (myAtom) {
+            if (!rx.requiredContainer || myAtom.type === rx.requiredContainer) matchingContainer = true;
+            // Some reactions don't happen inside mobs
+            if (myAtom.isType("/mob/living") && !rx.mobReact) return;
+            if (!rx.requiredOther) matchingOther = true;
+            else if (myAtom.isType("/obj/item/slime_extract") && (myAtom as Atom & { uses: number }).uses > 0) matchingOther = true;
+          } else {
+            if (!rx.requiredContainer) matchingContainer = true;
+            if (!rx.requiredOther) matchingOther = true;
+          }
+          const temp = rx.requiredTemp;
+          const meetsTemp = temp === 0 || (rx.isColdRecipe && this.temperature <= temp) || (!rx.isColdRecipe && this.temperature >= temp);
+          if (matchingContainer && matchingOther && meetsTemp) possible.push(rx);
         }
-        if (reacted) break;
       }
-      if (!reacted) return;
-    }
+      if (!possible.length) break;
+      // The reaction with the most extreme temperature requirement wins
+      let selected = possible[0];
+      for (const competitor of possible) {
+        if (selected.isColdRecipe) {
+          if (competitor.requiredTemp <= selected.requiredTemp) selected = competitor;
+        } else if (competitor.requiredTemp >= selected.requiredTemp) selected = competitor;
+      }
+      this.react(selected);
+      reactionOccurred = true;
+    } while (reactionOccurred);
   }
 
-  private canReact(rx: Reaction): number {
-    let mult = Infinity;
-    for (const [p, need] of Object.entries(rx.required)) {
-      const have = this.amount(p);
-      if (have < need) return 0;
-      mult = Math.min(mult, have / need);
+  private react(rx: Reaction) {
+    let multiplier = Infinity;
+    for (const [p, need] of Object.entries(rx.required)) multiplier = Math.min(multiplier, Math.floor(this.amount(p) / need + 1e-9));
+    for (const [p, need] of Object.entries(rx.required)) this.remove(p, multiplier * need);
+    for (const [p, n] of Object.entries(rx.results)) {
+      multiplier = Math.max(multiplier, 1);
+      this.add(p, n * multiplier, null, this.temperature, true);
     }
-    for (const [p, need] of Object.entries(rx.catalysts)) if (this.amount(p) < need) return 0;
-    if (rx.requiredTemp) {
-      if (rx.isColdRecipe ? this.temperature > rx.requiredTemp : this.temperature < rx.requiredTemp) return 0;
+    const myAtom = this.owner;
+    if (myAtom) {
+      // No bubbling mobs
+      if (!myAtom.isType("/mob")) {
+        if (rx.mixSound) myAtom.playSound(rx.mixSound, 80, true);
+        world.visibleMessage(myAtom, `<span class='notice'>[${"⚗"}] ${escapeHtml(rx.mixMessage)}</span>`, undefined, undefined, null, 4);
+      }
+      if (myAtom.isType("/obj/item/slime_extract")) {
+        const ME2 = myAtom as Atom & { uses: number };
+        ME2.uses--;
+        // The slime core is spent
+        if (ME2.uses <= 0) {
+          world.visibleMessage(myAtom, `<span class='notice'>[${"⚗"}] The ${escapeHtml(myAtom.name)}'s power is consumed in the reaction.</span>`, undefined, undefined, null, 4);
+          myAtom.name = "used slime extract";
+          myAtom.desc = "This extract has been used up.";
+        }
+      }
     }
-    if (rx.requiredContainer && !(this.owner && (this.owner as any).isType?.(rx.requiredContainer))) return 0;
-    if (rx.requiredOther && !(this.owner as any)?.allowsSpecialReaction?.(rx)) return 0;
-    // Special reactions need their handler to do anything
-    return Number.isFinite(mult) ? Math.floor(mult * 100) / 100 : 0;
-  }
-
-  private react(rx: Reaction, mult: number) {
-    for (const [p, need] of Object.entries(rx.required)) this.remove(p, need * mult);
-    for (const [p, n] of Object.entries(rx.results)) this.add(p, n * mult, null, this.temperature, true);
-    const t = this.owner?.getTurf();
-    if (t && this.owner) {
-      const msg = `<span class='notice'>[${"⚗"}] ${escapeHtml(rx.mixMessage)}</span>`;
-      world.visibleMessage(this.owner, msg, undefined, undefined, null, 4);
-      if (rx.mixSound) this.owner.playSound(rx.mixSound, 50, true);
-    }
-    SPECIAL_REACTIONS.get(rx.path)?.(this, mult);
-    world.events.emit("reaction", this, rx, mult);
-    if (Object.keys(rx.results).length === 0) log(LogCategory.Game, `special reaction ${rx.name} x${mult} at ${t?.x},${t?.y}`);
+    SPECIAL_REACTIONS.get(rx.path)?.(this, multiplier);
+    world.events.emit("reaction", this, rx, multiplier);
   }
 
   /** What a scanner sees */

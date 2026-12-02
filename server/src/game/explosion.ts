@@ -10,6 +10,7 @@ import { log, LogCategory } from "../log";
 import { Living } from "./mobs/living";
 import { escapeHtml } from "../engine/atom";
 import { ChatType } from "@vmstation/shared";
+import { messageAdmins } from "./announce";
 
 export function explosion(epicenter: Atom | null, devastation: number, heavy: number, light: number, flash = 0, adminLog = true, ignorecap = false, flameRange = 0) {
   const center = epicenter?.getTurf();
@@ -72,14 +73,38 @@ export function explosion(epicenter: Atom | null, devastation: number, heavy: nu
 
 (world as any).explosion = explosion;
 
-/** empulse(): everything within heavyRange takes a strong pulse, out to lightRange a weak one */
-export function empulse(epicenter: Atom | null, heavyRange: number, lightRange: number) {
-  const t = epicenter?.getTurf();
+/**
+ * empulse(): everything (tiles and their contents) closer than heavyRange takes a heavy pulse, at exactly heavyRange
+ * an even chance of heavy or light, and out to lightRange a light one.
+ */
+export function empulse(epicenter: Atom | null, heavyRange: number, lightRange: number, logIt = false) {
+  if (!epicenter) return;
+  const t = epicenter.isTurf() ? (epicenter as Turf) : epicenter.loc?.getTurf();
   if (!t) return;
-  const range = Math.max(heavyRange, lightRange);
-  log(LogCategory.Game, `EMP with size (${heavyRange}, ${lightRange}) at ${t.x},${t.y},${t.z}`);
-  for (const n of world.turfsInRange(t, range)) {
-    const d = Math.max(Math.abs(n.x - t.x), Math.abs(n.y - t.y));
-    for (const c of [...n.contents]) c.empAct(d <= heavyRange ? 1 : 2);
+  if (logIt) {
+    messageAdmins(`EMP with size (${heavyRange}, ${lightRange}) in area ${escapeHtml(t.area?.name ?? "")} `);
+    log(LogCategory.Game, `EMP with size (${heavyRange}, ${lightRange}) in area ${t.area?.name ?? ""} `);
   }
+  if (heavyRange > 1) world.spawn("/obj/effect/temp_visual/emp/pulse", t);
+  if (heavyRange > lightRange) lightRange = heavyRange;
+  for (const n of world.turfsInRange(t, lightRange)) {
+    const distance = Math.max(0, Math.max(Math.abs(n.x - t.x), Math.abs(n.y - t.y)));
+    for (const T of [n, ...n.contents]) {
+      if (T.destroyed) continue;
+      if (distance < heavyRange) T.empAct(1);
+      else if (distance === heavyRange) T.empAct(Math.random() < 0.5 ? 1 : 2);
+      else if (distance <= lightRange) T.empAct(2);
+    }
+  }
+  return true;
+}
+
+/** GLOB.DYN_EX_SCALE */
+export const DYN_EX_SCALE = 0.5;
+/** dyn_explosion(): an explosion sized from a single power value (100 power is a 5/10/20 explosion) */
+export function dynExplosion(epicenter: Atom | null, power: number, flashRange: number, adminlog = true, ignorecap = true, flameRange = 0) {
+  if (!power) return;
+  // round() with one argument rounds down
+  const range = Math.floor((2 * power) ** DYN_EX_SCALE);
+  explosion(epicenter, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range), flashRange * range, adminlog, ignorecap, flameRange * range);
 }

@@ -121,7 +121,6 @@ const FIXED: [string, number, number][] = [
   ["/obj/item/soap", 80, 0],
   ["/obj/item/reagent_containers/food/snacks/butterdog", 80, 0],
   ["/obj/item/pda/clown", 120, NO_SLIP_WHEN_WALKING],
-  ["/obj/effect/particle_effect/foam", 100, 0],
   ["/obj/effect/decal/cleanable/oil/slippery", 80, NO_SLIP_WHEN_WALKING | SLIDE],
 ];
 world.events.on("atomSpawned", (a: Atom) => {

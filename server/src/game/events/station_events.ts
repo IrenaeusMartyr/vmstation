@@ -36,7 +36,8 @@ import { bounties } from "../cargo/bounties";
 import { explosion } from "../explosion";
 import { spawnAnomaly } from "../effects/anomalies";
 import { Reagents, REAGENTS, randomReagentId } from "../reagents/holder";
-import { dose, cloud } from "../reagents/special";
+import { cloud } from "../reagents/special";
+import { FoamSpread } from "../effects/foam";
 import { pollGhosts } from "../ghost_poll";
 import { LANGUAGES } from "../languages";
 import { log, LogCategory } from "../../log";
@@ -324,14 +325,13 @@ const SAFER_CHEMS = ["water", "carbon", "consumable/flour", "space_cleaner", "co
 function stationVents() {
   return [...world.instancesOf(Scrubber)].filter((v) => stationLevel(v) && !v.welded);
 }
-/** foam_spread with the vent's chemicals: covers and doses everyone nearby */
+/** A foam spread (set_up(200)) carrying the vent's chemicals */
 function ventFoam(v: Scrubber, reagent: string, amount: number) {
   const t = v.getTurf();
   if (!t || !REAGENTS.has(reagent)) return;
   const r = new Reagents(1000, v);
   r.add(reagent, amount);
-  cloud(t, 2, "/obj/effect/particle_effect/foam", 8);
-  dose(r, t, 2, "get covered in foam");
+  new FoamSpread().setUp(200, t, r).start();
 }
 function ventClog(id: string, name: string, path: string, fallbackWeight: number, randomProbability: number, amount: number, extra: { minPlayers?: number; maxOccurrences?: number; earliest?: number }) {
   registerEvent({ id, name, path, fallbackWeight, ...extra, run: () => {

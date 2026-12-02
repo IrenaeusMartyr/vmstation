@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1354 ported, 1109 typetree only, 465 not ported, 2928 files.
+Totals: 1357 ported, 1106 typetree only, 465 not ported, 2928 files.
 
 ## code
 
@@ -1223,7 +1223,7 @@ Totals: 1354 ported, 1109 typetree only, 465 not ported, 2928 files.
 |---|---|---|---|
 | effect_system.dm | typetree only | 2 | - |
 | effects_explosion.dm | typetree only | 5 | - |
-| effects_foam.dm | typetree only | 14 | - |
+| effects_foam.dm | ported | 14 | [src/game/effects/foam.ts](../server/src/game/effects/foam.ts) |
 | effects_other.dm | typetree only | 7 | - |
 | effects_smoke.dm | ported | 13 | [src/game/effects/smoke.ts](../server/src/game/effects/smoke.ts) |
 | effects_sparks.dm | ported | 6 | [src/game/effects/effects.ts](../server/src/game/effects/effects.ts) |
@@ -3008,7 +3008,7 @@ Totals: 1354 ported, 1109 typetree only, 465 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | drinks_recipes.dm | typetree only | 123 | - |
-| food_mixtures.dm | typetree only | 21 | - |
+| food_mixtures.dm | ported | 21 | [src/game/reagents/special.ts](../server/src/game/reagents/special.ts) |
 | processor_recipes.dm | typetree only | 12 | - |
 
 ## code/modules/food_and_drinks/recipes/tablecraft
@@ -4341,8 +4341,8 @@ Totals: 1354 ported, 1109 typetree only, 465 not ported, 2928 files.
 |---|---|---|---|
 | drugs.dm | typetree only | 7 | - |
 | medicine.dm | typetree only | 42 | - |
-| others.dm | ported | 76 | [src/game/disease/virology.ts](../server/src/game/disease/virology.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts) |
-| pyrotechnics.dm | typetree only | 36 | - |
+| others.dm | ported | 76 | [src/game/disease/virology.ts](../server/src/game/disease/virology.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/reagents/special.ts](../server/src/game/reagents/special.ts) |
+| pyrotechnics.dm | ported | 36 | [src/game/reagents/special.ts](../server/src/game/reagents/special.ts) |
 | slime_extracts.dm | ported | 54 | [src/game/reagents/slime_reactions.ts](../server/src/game/reagents/slime_reactions.ts) |
 | special.dm | typetree only | 3 | - |
 | toxins.dm | typetree only | 20 | - |

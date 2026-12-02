@@ -257,16 +257,8 @@ export function registerSlimeReactions() {
     const fx = FX[path.slice(R.length)];
     const results = (resolvedVars(path).results ?? {}) as Record<string, number>;
     const rx = { path, results } as unknown as Reaction;
+    // handle_reactions() spends the extract's use before this runs
     SPECIAL_REACTIONS.set(path, (h, mult) => {
-      const x = extractOf(h);
-      if (x) {
-        x.uses--;
-        if (x.uses <= 0) {
-          x.visibleMessage(`<span class='notice'>The ${escapeHtml(x.name)}'s power is consumed in the reaction.</span>`);
-          x.name = "used slime extract";
-          x.desc = "This extract has been used up.";
-        }
-      }
       if (fx?.(h, rx, mult) !== "keep") deleteExtract(h, rx);
     });
   }
