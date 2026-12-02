@@ -106,7 +106,7 @@ export class DnaProbe extends Item {
     }
     // humans
     if (target instanceof Human) {
-      const ui = getDNA(target).ui;
+      const ui = getDNA(target).uniIdentity;
       if (this.dna.has(ui)) return user.toChat("<span class='notice'>Humanoid data already present in local storage.</span>");
       this.dna.add(ui);
       user.toChat("<span class='notice'>Humanoid data added to local storage.</span>");

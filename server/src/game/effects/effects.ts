@@ -8,6 +8,10 @@ import { OpenTurf } from "../turfs/turfs";
 import { pick, prob, rand } from "../util";
 
 export class Effect extends Obj {
+  /** attack_hulk(): effects aren't smashed */
+  override attackHulk(_user: import("../../engine/mob").Mob, _doesAttackAnimation = false): boolean {
+    return false;
+  }
   override type = "/obj/effect";
   override anchored = true;
   override density = false;

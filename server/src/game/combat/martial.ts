@@ -305,7 +305,7 @@ export class SleepingCarp extends MartialArt {
     return this.checkStreak(A, D);
   }
   override onProjectileHit(A: Human, _p: Projectile) {
-    if (A.incapacitated() || A.hasTrait(Trait.Hulk) || !A.loc?.isTurf()) return false;
+    if (A.incapacitated() || A.hasMutation("/datum/mutation/human/hulk") || !A.loc?.isTurf()) return false;
     A.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} deflects the projectile; they can't be hit with ranged weapons!</span>`, "<span class='userdanger'>You deflect the projectile!</span>");
     A.playSound(pick(["sound/weapons/bulletflyby.ogg", "sound/weapons/bulletflyby2.ogg", "sound/weapons/bulletflyby3.ogg"]), 75, true);
     return true;

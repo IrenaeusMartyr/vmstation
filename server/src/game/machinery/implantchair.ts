@@ -168,8 +168,7 @@ export class GenePurgeChair extends ImplantChair {
     if (m.speciesId === "felinid") purrbationToggle(m, true);
     // hulks out
     const dna = getDNA(m);
-    dna.removeAll();
-    (dna as { scrambled?: boolean }).scrambled = false;
+    dna.removeAllMutations();
     return true;
   }
 }

@@ -38,6 +38,14 @@ export function mutationTable(colour: string): string[] {
 }
 
 export class Slime extends SimpleAnimal {
+  /** attack_hulk(): a punch that disciplines it */
+  override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
+    if (user.intent === Intent.Harm) {
+      this.disciplineSlime(user);
+      return super.attackHulk(user, doesAttackAnimation);
+    }
+    return false;
+  }
   override type = "/mob/living/simple_animal/slime";
   isAdult = false;
   docile = false;

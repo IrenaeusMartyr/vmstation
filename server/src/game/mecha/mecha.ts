@@ -48,6 +48,12 @@ const numList = (v: unknown) => (Array.isArray(v) ? v.map(Number).filter((n) => 
 type MechActionId = "eject" | "internals" | "cycle" | "lights" | "stats" | "strafe" | "thrusters" | "defense" | "overload" | "smoke" | "zoom" | "damtype" | "phasing";
 
 export class Mecha extends Obj {
+  /** attack_hulk(): the obj smash, logged */
+  override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
+    const r = super.attackHulk(user, doesAttackAnimation);
+    if (r) log(LogCategory.Attack, `${this.name}: attack by hulk. Attacker - ${user.ckey ?? "?"}/${user.name}.`);
+    return r;
+  }
   override type = "/obj/mecha";
   /** blob_act() */
   override blobAct(B: Atom | null): unknown {

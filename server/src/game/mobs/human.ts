@@ -557,10 +557,15 @@ export class Human extends Carbon {
   /** An ethereal's charge-dependent brutemod */
   bruteModOverride: number | null = null;
   speciesArmorOverride: number | null = null;
-  /** species/apply_damage: the species' brute and burn modifiers */
+  /** physiology.burn_mod (Fiery Sweat halves it) */
+  burnMod = 1;
+  /** physiology.damage_resistance, in percent */
+  damageResistance = 0;
+  /** species/apply_damage: the species' brute and burn modifiers, and the physiology's */
   override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
+    amount = (amount * (100 - this.damageResistance)) / 100;
     if (kind === "brute") amount *= this.bruteModOverride ?? this.species.bruteMod;
-    else if (kind === "burn" || kind === "fire") amount *= this.burnModOverride ?? this.species.burnMod;
+    else if (kind === "burn" || kind === "fire") amount *= (this.burnModOverride ?? this.species.burnMod) * this.burnMod;
     const dealt = super.applyDamage(amount, kind, zone, blocked);
     if (dealt > 0) world.events.emit("mobDamaged", this, dealt, kind);
     return dealt;
@@ -1112,7 +1117,6 @@ export class Human extends Carbon {
       log(LogCategory.Attack, `${user.ckey}/${user.name} missed a punch on ${this.ckey ?? "npc"}/${this.name}`);
       return true;
     }
-    if (user.hasTrait(Trait.Hulk)) damage += 15;
     this.attackedUnarmed(user, damage, `has ${verb}ed`, pick(sp.attackSounds), sp.attackType ?? "brute");
     // spec_unarmedattacked() and friends (golems: game/mobs/golems.ts)
     if (user instanceof Human) world.events.emit("humanPunched", user, this);
@@ -1153,6 +1157,43 @@ export class Human extends Carbon {
 
   override theyAre() {
     return this.gender === "female" ? "She is" : this.gender === "male" ? "He is" : "They are";
+  }
+
+  /** dna.check_mutation() for code that can't import the genetics module */
+  hasMutation(type: string): boolean {
+    const out = { has: false };
+    world.events.emit("checkMutation", this, type, out);
+    return out.has;
+  }
+
+  /** attack_hulk(): smashed or pummelled for fifteen brute, unless a shield takes it */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    if (user.intent !== Intent.Harm) return false;
+    const hulkVerb = Math.random() < 0.5 ? "smash" : "pummel";
+    if (this.checkShields(user, 15, `the ${hulkVerb}ing`, "melee")) return false;
+    super.attackHulk(user, true);
+    const sounds = (user as Human).species?.attackSounds ?? [];
+    this.playSound(sounds[0] ?? "punch", 25, true, -1);
+    const message = `${escapeHtml(user.name)} has ${hulkVerb}ed ${escapeHtml(this.name)}!`;
+    this.visibleMessage(`<span class='danger'>${message}</span>`, `<span class='userdanger'>${message}</span>`);
+    this.adjustBruteLoss(15);
+    return true;
+  }
+  /** UnarmedAttack(): no attack without a hand, and the mutations go first (a hulk's smash). True ends the click */
+  unarmedAttackSpecial(A: Atom, proximity = true): boolean {
+    if (this.missingLimbs.has(this.activeHand === 0 ? "l_arm" : "r_arm")) {
+      this.toChat("<span class='notice'>You look at your arm and sigh.</span>");
+      return true;
+    }
+    const out = { override: 0 };
+    world.events.emit("mutationsAttackHand", this, A, proximity, out);
+    return out.override !== 0;
+  }
+  /** RangedAttack(): the mutations' ranged powers (laser eyes, telekinesis), then dragging what you pull */
+  rangedAttack(A: Atom, params?: Record<string, unknown>) {
+    world.events.emit("mutationsRangedAttack", this, A, params);
+    const T = this.getTurf();
+    if (A.isTurf() && T && Math.max(Math.abs(A.x - T.x), Math.abs(A.y - T.y)) <= 1) world.events.emit("movePulled", this, A);
   }
 
   override examine(user: Mob): string[] {

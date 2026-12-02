@@ -4,7 +4,7 @@ import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living } from "./living";
-import { Mob, Stat } from "../../engine/mob";
+import { Mob, Stat, Intent } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
@@ -104,6 +104,15 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  /** attack_hulk(): ten to fifteen brute */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    if (user.intent !== Intent.Harm) return false;
+    super.attackHulk(user, true);
+    this.adjustBruteLoss(10 + Math.floor(Math.random() * 6));
+    this.playSound("punch", 25, true, -1);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} punches ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} punches you!</span>`);
+    return true;
+  }
   override type = "/mob/living/silicon";
   /** builtInCamera: the camera a silicon carries */
   builtInCamera: Camera | null = null;

@@ -14,7 +14,7 @@ import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { dirOffset } from "@vmstation/shared";
+import { dirOffset, dirTo } from "@vmstation/shared";
 import { Living } from "./living";
 import { Human, Carbon } from "./human";
 import { Tank } from "../atmos/machines";
@@ -336,3 +336,28 @@ world.events.on("preMove", (m: Mob, _dir: number, out: { blocked: boolean }) => 
   const traits = (m as { traits?: Set<string> }).traits;
   if (traits?.has("paralysis_l_leg") && traits.has("paralysis_r_leg") && !m.buckledTo && !(m as { lying?: boolean }).lying) out.blocked = true;
 });
+
+/** Move_Pulled(): click a tile next to what you're pulling to drag it there */
+export function movePulled(AM: Movable, A: Atom): boolean {
+  const pulling = AM.pulling;
+  if (!pulling) return false;
+  const moveForce = (AM as Movable & { moveForce?: number }).moveForce ?? 1000;
+  if (pulling.anchored || pulling.moveResist > moveForce || !world.adjacent(pulling, AM)) {
+    AM.stopPulling();
+    return false;
+  }
+  // Buckled to something that disallows pulling
+  if (pulling instanceof Living && (pulling.buckledTo as (Movable & { bucklePreventsPull?: boolean }) | null)?.bucklePreventsPull) {
+    AM.stopPulling();
+    return false;
+  }
+  if (A === AM.loc && pulling.density) return false;
+  const from = pulling.loc;
+  const to = A.getTurf();
+  if (!from?.isTurf() || !to) return false;
+  const dir = dirTo(from.x, from.y, to.x, to.y);
+  if (!processSpacemove(AM, dir)) return false;
+  pulling.step(dir);
+  return true;
+}
+world.events.on("movePulled", (AM: Movable, A: Atom) => void movePulled(AM, A));

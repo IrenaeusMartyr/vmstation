@@ -421,7 +421,7 @@ export class Bodypart extends Item {
           this.speciesColor = S.fixedColor ?? H.mutantColor ?? "";
           this.shouldDrawGreyscale = true;
         } else this.speciesColor = "";
-        this.mutationColor = !droppingLimb && H.hasMutation?.("hulk") ? "00aa00" : "";
+        this.mutationColor = !droppingLimb && H.hasMutation?.("/datum/mutation/human/hulk") ? "00aa00" : "";
         // damage_overlay_type, from the species' type
         const speciesType = (H as BodypartOwner & { speciesPath?(): string | null }).speciesPath?.();
         const t = speciesType ? resolvedVars(speciesType).damageOverlayType : undefined;

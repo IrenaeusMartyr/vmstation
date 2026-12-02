@@ -268,7 +268,7 @@ export class BlobStructure extends Structure {
   }
 
   /** hulk_damage() */
-  hulkDamage() {
+  override hulkDamage() {
     return 15;
   }
 

@@ -214,7 +214,7 @@ export function pointAt(mob: Mob, target: Atom) {
   mob.visibleMessage(`<b>${escapeHtml(mob.name)}</b> points at ${escapeHtml(target.name)}.`);
 }
 
-function throwItem(mob: Mob, target: Atom) {
+export function throwItem(mob: Mob, target: Atom) {
   mob.throwMode = false;
   mob.updateHud();
   const t = target.getTurf();

@@ -14,7 +14,8 @@ import { Subsystem, Master } from "../controllers/master";
 import { Living } from "./mobs/living";
 import { Human } from "./mobs/human";
 import { priorityAnnounce } from "./announce";
-import { getDNA, easyRandmut, randmutI, Quality } from "./genetics/dna";
+import { easyRandmut, randmuti, domutcheck } from "./genetics/dna";
+import { POSITIVE, NEGATIVE, MINOR_NEGATIVE } from "./genetics/mutation";
 import { registerEvent } from "./events/events";
 import { keycardState, makeMaintAllAccess } from "./machinery/keycard_auth";
 import { prob, rand } from "./util";
@@ -220,11 +221,11 @@ export const TYPES: WeatherType[] = [
       if (!prob(40)) return;
       const resist = l.getArmor("chest", "rad");
       if (l instanceof Human && !l.hasTrait(Trait.RadImmune) && prob(Math.max(0, 100 - resist))) {
-        randmutI(l);
+        randmuti(l);
         if (prob(50)) {
-          if (prob(90)) easyRandmut(l, Quality.Negative | Quality.MinorNegative);
-          else easyRandmut(l, Quality.Positive);
-          getDNA(l).applyUI?.();
+          if (prob(90)) easyRandmut(l, NEGATIVE + MINOR_NEGATIVE);
+          else easyRandmut(l, POSITIVE);
+          domutcheck(l);
         }
       }
       l.radiation += 20;

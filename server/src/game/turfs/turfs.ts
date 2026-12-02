@@ -6,6 +6,7 @@ import type { Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
+import { HULK_SHOUTS } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
@@ -517,6 +518,27 @@ export class Wall extends ClosedTurf implements Smoothable {
     return undefined;
   }
 
+  /** attack_hulk(): a chance in its hardness to tear it down, otherwise a dent */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    super.attackHulk(user, true);
+    const T = this as Turf;
+    if (prob(this.hardness)) {
+      T.playSound("sound/effects/meteorimpact.ogg", 100, true);
+      user.say(HULK_SHOUTS[Math.floor(Math.random() * HULK_SHOUTS.length)]);
+      this.dismantle(true);
+    } else {
+      T.playSound("sound/effects/bang.ogg", 50, true);
+      this.addDent(1);
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} smashes ${escapeHtml(T.name)}!</span>`, `<span class='danger'>You smash ${escapeHtml(T.name)}!</span>`, "<span class='italics'>You hear a booming smash!</span>");
+    }
+    // A superheated clockwork wall burns the hand that hits it
+    if (T.isType("/turf/closed/wall/clockwork") && (T as Turf & { heated?: boolean }).heated) {
+      user.toChat("<span class='userdanger'>The wall is searing hot to the touch!</span>");
+      (user as Mob & { adjustFireLoss?(n: number): unknown }).adjustFireLoss?.(5);
+      T.playSound("sound/machines/fryer/deep_fryer_emerge.ogg", 50, true);
+    }
+    return true;
+  }
   dismantle(disassembled: boolean) {
     const t = this as Turf;
     if (disassembled) world.spawn(this.girderType, t);

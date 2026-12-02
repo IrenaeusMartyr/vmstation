@@ -1183,6 +1183,17 @@ async function labelOrTag(pkg: Movable & { sortTag: number; giftwrapped: boolean
 
 /** /obj/item/smallDelivery: a wrapped item; open it in hand */
 export class SmallDelivery extends Item {
+  /** attack_self_tk(): unwrapped from a distance */
+  override attackSelfTk(_user: Mob) {
+    const M = this.loc;
+    if (M && M.isType("/mob")) {
+      const holder = M as Mob;
+      holder.unequip(this, true);
+      for (const AM of [...this.contents]) holder.putInHands(AM as Item);
+    } else for (const AM of [...this.contents]) (AM as Item).forceMove(this.loc);
+    this.playSound("sound/items/poster_ripped.ogg", 50, true);
+    this.qdel();
+  }
   override type = "/obj/item/smallDelivery";
   giftwrapped: boolean | number = 0;
   sortTag = 0;

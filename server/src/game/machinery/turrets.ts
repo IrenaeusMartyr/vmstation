@@ -573,6 +573,9 @@ function rotateDir(d: number, deg: number) {
 export class TurretCover extends Machinery {
   override type = "/obj/machinery/porta_turret_cover";
   parentTurret: PortaTurret | null = null;
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    return this.parentTurret?.attackHulk(user) ?? false;
+  }
   override attackHand(user: Mob) {
     return this.parentTurret?.attackHand(user) ?? false;
   }

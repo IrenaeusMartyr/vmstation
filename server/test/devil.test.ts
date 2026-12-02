@@ -42,7 +42,7 @@ test("devils", async () => {
   assert.ok(c.info.includes(d.truename), "names the devil");
   const pen = world.spawn<any>("/obj/item/pen", at(1));
   c.attackBy(pen, mark);
-  assert.ok(c.signed && getDNA(mark).has("hulk"), "signed for power");
+  assert.ok(c.signed && getDNA(mark).checkMutation("/datum/mutation/human/hulk"), "signed for power");
   assert.equal(dv.soulOwnerOf(mark), d, "the devil owns the soul");
   assert.ok(dv.isHellbound(mark) && d.souls.has("mark"));
   // Someone else can't sign it

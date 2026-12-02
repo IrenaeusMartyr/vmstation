@@ -1,367 +1,625 @@
-// The 2019 genetics model. Ported from datums/dna.dm + datums/mutations.dm.
-// Every carbon has 8 mutation blocks (gene sequences, some letters scrambled to X), a unique identity string
-// (hair, colours, gender in hex), and a list of active mutations. Fix a sequence on the DNA console and the
-// mutation switches on. Inject too many non-native ones and your DNA gets unstable. Then it melts. Don't do that
-import { Stat } from "../../engine/mob";
+// The DNA datum. Ported from datums/dna.dm and the DNA parts of mob/living/carbon/life.dm.
+//
+// Every carbon has a unique identity (hair, colours, skin tone and gender as hex blocks), a structural index of
+// eight gene sequences with some letters knocked out to X, and its active mutations. A sequence that reads true
+// switches its mutation on; mutations added on top (MUT_EXTRA) cost genetic stability, and at zero stability the
+// body starts to melt. Unique enzymes, blood type and real name stay on the human, as the rest of the port reads them
+// there; the accessors below read and write them through the DNA as the original did.
+import { createHash } from "node:crypto";
 import { world } from "../../engine/world";
-import { subtypesOf, resolvedVars } from "../../engine/typetree";
-import type { Carbon } from "../mobs/human";
-import { Human } from "../mobs/human";
+import { escapeHtml as e } from "../../engine/atom";
+import { Stat } from "../../engine/mob";
+import { Carbon, Human } from "../mobs/human";
+import { Living } from "../mobs/living";
 import { accessories, SKIN_TONES } from "../mobs/appearance_data";
 import { log, LogCategory } from "../../log";
-import { pick, shuffle } from "../util";
+import { pick, prob, shuffle } from "../util";
+import {
+  type Mutation, makeMutation, getSequence, getInitializedMutation, createSequence, setupGenetics,
+  goodMutations, badMutations, notGoodMutations, getMutationStabilizer,
+  MUT_NORMAL, MUT_EXTRA, MUT_OTHER, POSITIVE, NEGATIVE, MINOR_NEGATIVE, RACEMUT, DWARFISM,
+} from "./mutation";
 
 export const DNA_BLOCK_SIZE = 3;
 export const DNA_UNI_IDENTITY_BLOCKS = 7;
-export const DNA_SEQUENCE_LENGTH = 4;
+export const DNA_HAIR_COLOR_BLOCK = 1;
+export const DNA_FACIAL_HAIR_COLOR_BLOCK = 2;
+export const DNA_SKIN_TONE_BLOCK = 3;
+export const DNA_EYE_COLOR_BLOCK = 4;
+export const DNA_GENDER_BLOCK = 5;
+export const DNA_FACIAL_HAIR_STYLE_BLOCK = 6;
+export const DNA_HAIR_STYLE_BLOCK = 7;
+export const DNA_STRUC_ENZYMES_BLOCKS = 19;
+export const DNA_UNIQUE_ENZYMES_LEN = 32;
 export const DNA_MUTATION_BLOCKS = 8;
-export enum MutClass {
-  /** In the sequence: fix the gene to turn it on */
-  Normal = 1,
-  /** injected/added on top: costs stability */
-  Extra = 2,
-  /** Wizards, admins, races: not touchable */
-  Other = 3,
-}
-export enum Quality {
-  Positive = 1,
-  Negative = 2,
-  MinorNegative = 4,
-}
-export const UI_BLOCK = { HairColor: 1, FacialHairColor: 2, SkinTone: 3, EyeColor: 4, Gender: 5, FacialHairStyle: 6, HairStyle: 7 } as const;
-const RACEMUT = "race";
+export const G_MALE = 1;
+export const G_FEMALE = 2;
+export const G_PLURAL = 3;
+/** Keys of dna.temporary_mutations */
+export const UI_CHANGED = "ui changed";
+export const UE_CHANGED = "ue changed";
 
-/** Static per-type data, from the typetree */
-export interface MutationDef {
-  id: string; // Path tail: "hulk", "thermal/x_ray"
-  name: string;
-  desc: string;
-  quality: number;
-  difficulty: number;
-  instability: number;
-  locked: boolean;
-  blocks: number;
-  textGain: string;
-  textLose: string;
-  timeCoeff: number;
-  conflicts: string[];
-  speciesAllowed: string[];
-  healthReq: number | null;
-  /** Which chromosomes can touch it. -1 = locked (original stabilizer_coeff etc) */
-  coeffs: { stabilizer: number; synchronizer: number; power: number; energy: number };
-}
-/** a mutation living in someone (or in console storage) */
-export interface MutationInst {
-  id: string;
-  cls: MutClass;
-  scrambled: boolean;
-  /** chromosome coefficients (original stabilizer/synchronizer/power/energy) */
-  stabilizer: number;
-  synchronizer: number;
-  power: number;
-  energy: number;
-  chromosome: string | null;
-  mutadoneProof: boolean;
-  /** Timed (injected) mutations go away at this ms timestamp */
-  expires: number;
-}
+const HEX = "0123456789abcdef";
+const hairStyles = () => accessories("hair").map((a) => a.name);
+const facialHairStyles = () => accessories("facial_hair").map((a) => a.name);
+const skinTones = () => Object.keys(SKIN_TONES);
 
-export const DEFS = new Map<string, MutationDef>();
-function loadDefs() {
-  if (DEFS.size) return;
-  for (const p of subtypesOf("/datum/mutation/human")) {
-    const v = resolvedVars(p);
-    const id = p.replace("/datum/mutation/human/", "");
-    if (!v.name || v.name === "mutation") continue;
-    const conflicts = Array.isArray(v.conflicts) ? (v.conflicts as unknown[]).map((c) => String((c as { $type?: string })?.$type ?? c).replace("/datum/mutation/human/", "")) : [];
-    DEFS.set(id, {
-      id, name: String(v.name), desc: String(v.desc ?? ""), quality: Number(v.quality ?? 0), difficulty: Number(v.difficulty ?? 8),
-      instability: Number(v.instability ?? 0), locked: !!v.locked, blocks: Number(v.blocks ?? 4),
-      textGain: String(v.textGainIndication ?? ""), textLose: String(v.textLoseIndication ?? ""), timeCoeff: Number(v.timeCoeff ?? 1),
-      conflicts, speciesAllowed: Array.isArray(v.speciesAllowed) ? (v.speciesAllowed as unknown[]).map(String) : [], healthReq: v.healthReq == null ? null : Number(v.healthReq),
-      coeffs: { stabilizer: Number(v.stabilizerCoeff ?? 1), synchronizer: Number(v.synchronizerCoeff ?? -1), power: Number(v.powerCoeff ?? -1), energy: Number(v.energyCoeff ?? -1) },
-    });
-  }
-}
-
-// ---- per-round randomness: every gene's true sequence and its "Mutation #N" alias ----
-export const genetics = {
-  sequences: new Map<string, string>(),
-  aliases: new Map<string, string>(),
-  /** discovered by the station's research (the original techweb discovered_mutations) */
-  discovered: new Set<string>(),
-};
-const ACTIVE_PAIRS = ["AT", "TA", "GC", "CG"];
-function generateGeneSequence(blocks: number) {
-  let s = "";
-  for (let i = 0; i < blocks * DNA_SEQUENCE_LENGTH; i++) s += pick(ACTIVE_PAIRS);
-  return s;
-}
-export function initGenetics() {
-  loadDefs();
-  const nums = shuffle([...Array(DEFS.size).keys()].map((n) => n + 1));
-  let i = 0;
-  for (const d of DEFS.values()) {
-    genetics.sequences.set(d.id, generateGeneSequence(d.blocks));
-    genetics.aliases.set(d.id, `Mutation ${nums[i++]}`);
-  }
-}
-export const trueSequence = (id: string) => genetics.sequences.get(id) ?? "";
-export const mutationFromAlias = (alias: string) => [...genetics.aliases].find(([, a]) => a === alias)?.[0] ?? null;
-
-/** Original create_sequence(): the true sequence with `difficulty` letters knocked out to X */
-export function createSequence(id: string, active: boolean, difficulty?: number) {
-  const def = DEFS.get(id);
-  let seq = trueSequence(id);
-  if (active || !def) return seq;
-  let n = (difficulty ?? def.difficulty) + Math.floor(Math.random() * 7) - 2;
-  while (n-- > 0) {
-    const i = Math.floor(Math.random() * seq.length);
-    seq = seq.slice(0, i) + "X" + seq.slice(i + 1);
-  }
-  return seq;
-}
-
-export const goodMutations = () => [...DEFS.values()].filter((d) => d.quality === Quality.Positive && !d.locked);
-export const badMutations = () => [...DEFS.values()].filter((d) => d.quality === Quality.Negative && !d.locked);
-export const notGoodMutations = () => [...DEFS.values()].filter((d) => d.quality === Quality.MinorNegative && !d.locked);
-
-// ---- the dna datum ----
 export class DNA {
   holder: Carbon;
-  ui = "";
-  /** Mutation id -> its (possibly scrambled) gene string, 8 of them */
-  index = new Map<string, string>();
-  mutations: MutationInst[] = [];
+  uniIdentity = "";
+  /** Mutation type to its (possibly chipped) gene sequence, DNA_MUTATION_BLOCKS of them */
+  mutationIndex = new Map<string, string>();
+  /** Every active mutation */
+  mutations: Mutation[] = [];
+  /** Temporary changes to the UI or UE, and when they wear off */
+  temporaryMutations = new Map<string, number>();
+  /** What the temporary changes replaced */
+  previous: { UI?: string; UE?: string; name?: string; bloodType?: string } = {};
+  /** Cleared when a cloner scans the body, so the species isn't deleted with it */
+  deleteSpecies = true;
   stability = 100;
-  /** Mutagen'd: active genes show up as ????? on the console */
+  /** Mutagen'd: the genes can't be scanned while active */
   scrambled = false;
-  meltingSince = 0;
+
   constructor(holder: Carbon) {
     this.holder = holder;
   }
-  generateBlocks() {
-    loadDefs();
-    const pool = shuffle([...goodMutations(), ...badMutations(), ...notGoodMutations()].filter((d) => d.id !== RACEMUT));
-    this.index.clear();
-    const monkey = this.holder.isType("/mob/living/carbon/monkey");
-    this.index.set(RACEMUT, createSequence(RACEMUT, monkey));
-    for (const d of pool.slice(0, DNA_MUTATION_BLOCKS - 1)) this.index.set(d.id, createSequence(d.id, false));
-    // shuffle the order like the original shuffle_inplace(mutation_index)
-    this.index = new Map(shuffle([...this.index]));
-    if (monkey && !this.has(RACEMUT)) this.mutations.push(newInst(RACEMUT, MutClass.Normal));
+
+  // ---- the identity kept on the body ----
+  get uniqueEnzymes() {
+    return this.holder instanceof Human ? this.holder.dnaUE : "";
   }
-  get(id: string) {
-    return this.mutations.find((m) => m.id === id) ?? null;
+  set uniqueEnzymes(v: string) {
+    if (this.holder instanceof Human) this.holder.dnaUE = v;
   }
-  has(id: string) {
-    return !!this.get(id);
+  get bloodType() {
+    return this.holder instanceof Human ? this.holder.bloodType : "";
   }
-  inSequence(id: string) {
-    return this.index.has(id);
+  set bloodType(v: string) {
+    if (this.holder instanceof Human) this.holder.bloodType = v as Human["bloodType"];
   }
-  isGeneActive(id: string) {
-    return this.index.get(id) === trueSequence(id);
+  get realName() {
+    return this.holder.realName;
   }
-  /** Original domutcheck(): genes that read right switch on, ones that don't switch off */
-  check() {
-    for (const [id] of this.index) {
-      const m = this.get(id);
-      if (this.isGeneActive(id)) {
-        if (!m) this.add(id, MutClass.Normal);
-      } else if (m && m.cls === MutClass.Normal) this.remove(id);
+  set realName(v: string) {
+    this.holder.realName = v;
+  }
+
+  /** transfer_identity() */
+  transferIdentity(destination: Carbon, transferSE = false) {
+    const D = getDNA(destination);
+    D.uniqueEnzymes = this.uniqueEnzymes;
+    D.uniIdentity = this.uniIdentity;
+    D.bloodType = this.bloodType;
+    if (destination instanceof Human && this.holder instanceof Human) {
+      destination.setSpecies(this.holder.speciesId);
+      destination.features = { ...this.holder.features };
+    }
+    D.realName = this.realName;
+    D.temporaryMutations = new Map(this.temporaryMutations);
+    if (transferSE) D.mutationIndex = this.mutationIndex;
+  }
+
+  /** copy_dna() */
+  copyDna(newDna: DNA) {
+    newDna.uniqueEnzymes = this.uniqueEnzymes;
+    newDna.mutationIndex = this.mutationIndex;
+    newDna.uniIdentity = this.uniIdentity;
+    newDna.bloodType = this.bloodType;
+    newDna.realName = this.realName;
+    newDna.mutations = [...this.mutations];
+  }
+
+  /** add_mutation(): class decides player access, time is the deciseconds until it removes itself */
+  addMutation(mutation: string | Mutation, cls = MUT_OTHER, time = 0) {
+    const mutationType = typeof mutation === "string" ? mutation : mutation.type;
+    if (this.getMutation(mutationType)) return undefined;
+    return this.forceGive(makeMutation(mutationType).init(cls, time, typeof mutation === "string" ? null : mutation));
+  }
+  removeMutation(mutationType: string) {
+    return this.forceLose(this.getMutation(mutationType));
+  }
+  checkMutation(mutationType: string) {
+    return this.getMutation(mutationType);
+  }
+  removeAllMutations(classes = [MUT_NORMAL, MUT_EXTRA, MUT_OTHER], mutadone = false) {
+    this.removeMutationGroup(this.mutations, classes, mutadone);
+    this.scrambled = false;
+  }
+  removeMutationGroup(group: Mutation[] | null, classes = [MUT_NORMAL, MUT_EXTRA, MUT_OTHER], mutadone = false) {
+    if (!group) return;
+    for (const HM of [...group]) if (classes.includes(HM.cls) && !(HM.mutadoneProof && mutadone)) this.forceLose(HM);
+  }
+
+  /** generate_uni_identity() */
+  generateUniIdentity() {
+    const L: (string | undefined)[] = new Array(DNA_UNI_IDENTITY_BLOCKS + 1);
+    const g = (this.holder as Carbon & { gender?: string }).gender;
+    L[DNA_GENDER_BLOCK] = constructBlock(g === "male" ? G_MALE : g === "female" ? G_FEMALE : G_PLURAL, 3);
+    if (this.holder instanceof Human) {
+      const H = this.holder;
+      const hair = hairStyles();
+      const facial = facialHairStyles();
+      const tones = skinTones();
+      L[DNA_HAIR_STYLE_BLOCK] = constructBlock(hair.indexOf(H.hairStyle) + 1, hair.length);
+      L[DNA_HAIR_COLOR_BLOCK] = sanitizeHexcolor(H.hairColor);
+      L[DNA_FACIAL_HAIR_STYLE_BLOCK] = constructBlock(facial.indexOf(H.facialHairStyle) + 1, facial.length);
+      L[DNA_FACIAL_HAIR_COLOR_BLOCK] = sanitizeHexcolor(H.facialHairColor);
+      L[DNA_SKIN_TONE_BLOCK] = constructBlock(tones.indexOf(H.skinTone) + 1, tones.length);
+      L[DNA_EYE_COLOR_BLOCK] = sanitizeHexcolor(H.eyeColor);
+    }
+    let out = "";
+    for (let i = 1; i <= DNA_UNI_IDENTITY_BLOCKS; i++) out += L[i] ?? randomString(DNA_BLOCK_SIZE, HEX);
+    return out;
+  }
+
+  /** generate_dna_blocks(): seven random genes from the pools, plus the race gene, in a random order */
+  generateDnaBlocks() {
+    setupGenetics();
+    const mutationsTemp = [...goodMutations, ...badMutations, ...notGoodMutations];
+    if (this.holder instanceof Human) {
+      const bonus = getInitializedMutation(inertMutationOf(this.holder.species));
+      if (bonus) mutationsTemp.push(bonus);
+    }
+    if (!mutationsTemp.length) return;
+    this.mutationIndex.clear();
+    const shuffled = shuffle(mutationsTemp);
+    if (this.holder.isType("/mob/living/carbon/monkey")) {
+      if (!this.mutations.some((M) => M.type === RACEMUT)) this.mutations.push(makeMutation(RACEMUT).init(MUT_NORMAL));
+      this.mutationIndex.set(RACEMUT, getSequence(RACEMUT));
+    } else this.mutationIndex.set(RACEMUT, createSequence(RACEMUT, false));
+    for (let i = 2; i <= DNA_MUTATION_BLOCKS; i++) {
+      const M = shuffled[i - 1];
+      if (!M) break;
+      this.mutationIndex.set(M.type, createSequence(M.type, false, M.difficulty));
+    }
+    this.mutationIndex = new Map(shuffle([...this.mutationIndex]));
+  }
+
+  /** generate_unique_enzymes() */
+  generateUniqueEnzymes() {
+    if (this.holder instanceof Living) {
+      return createHash("md5").update(this.holder.realName ?? "").digest("hex");
+    }
+    return randomString(DNA_UNIQUE_ENZYMES_LEN, HEX);
+  }
+
+  /** update_ui_block(): one block of the identity rewritten from the body */
+  updateUiBlock(blocknumber: number) {
+    if (!blocknumber || !(this.holder instanceof Human)) return;
+    const H = this.holder;
+    const set = (v: string) => (this.uniIdentity = setblock(this.uniIdentity, blocknumber, v));
+    switch (blocknumber) {
+      case DNA_HAIR_COLOR_BLOCK:
+        return set(sanitizeHexcolor(H.hairColor));
+      case DNA_FACIAL_HAIR_COLOR_BLOCK:
+        return set(sanitizeHexcolor(H.facialHairColor));
+      case DNA_SKIN_TONE_BLOCK:
+        return set(constructBlock(skinTones().indexOf(H.skinTone) + 1, skinTones().length));
+      case DNA_EYE_COLOR_BLOCK:
+        return set(sanitizeHexcolor(H.eyeColor));
+      case DNA_GENDER_BLOCK:
+        return set(constructBlock(H.gender === "male" ? G_MALE : H.gender === "female" ? G_FEMALE : G_PLURAL, 3));
+      case DNA_FACIAL_HAIR_STYLE_BLOCK:
+        return set(constructBlock(facialHairStyles().indexOf(H.facialHairStyle) + 1, facialHairStyles().length));
+      case DNA_HAIR_STYLE_BLOCK:
+        return set(constructBlock(hairStyles().indexOf(H.hairStyle) + 1, hairStyles().length));
     }
   }
-  /** Turn a mutation on. Returns false if it was refused (conflict, wrong species, too hurt) */
-  add(id: string, cls: MutClass = MutClass.Other, timeMs = 0, from?: MutationInst): boolean {
-    const def = DEFS.get(id);
-    if (!def || this.has(id)) return false;
-    const h = this.holder;
-    if (h.stat === Stat.Dead) return false;
-    if (def.speciesAllowed.length && !(h instanceof Human && def.speciesAllowed.includes(h.speciesId))) return false;
-    if (def.healthReq !== null && h.health < def.healthReq) return false;
-    for (const other of this.mutations) {
-      if (DEFS.get(other.id)?.conflicts.includes(id) || def.conflicts.includes(other.id)) {
-        h.toChat("<span class='warning'>You feel your genes resisting something.</span>");
-        return false;
-      }
+
+  /** force_give(): use addMutation or activateMutation instead. Returns true when the mutation was refused */
+  forceGive(HM: Mutation | null) {
+    let refused: boolean | undefined;
+    if (this.holder && HM) {
+      if (HM.cls === MUT_NORMAL) this.setSe(true, HM);
+      refused = HM.onAcquiring(this.holder as Human);
+      if (refused) HM.qdel();
+      this.updateInstability();
     }
-    if (cls === MutClass.Normal && this.index.has(id)) this.index.set(id, trueSequence(id));
-    const inst = from ? { ...from, cls } : newInst(id, cls);
-    if (timeMs) inst.expires = Date.now() + timeMs;
-    this.mutations.push(inst);
-    if (def.textGain) h.toChat(def.textGain);
-    world.events.emit("mutationGained", h, inst);
-    this.updateInstability();
-    return true;
+    return refused;
   }
-  remove(id: string) {
-    const m = this.get(id);
-    if (!m) return false;
-    // Cluwne banned players keep their genes, whatever the geneticist does (game/cluwne.ts)
-    if ((this.holder.client?.cluwneUntil ?? 0) > Date.now()) return false;
-    this.mutations = this.mutations.filter((x) => x !== m);
-    if (m.cls === MutClass.Normal && this.index.get(id) === trueSequence(id)) this.index.set(id, createSequence(id, false));
-    const def = DEFS.get(id);
-    if (def?.textLose && this.holder.stat !== Stat.Dead) this.holder.toChat(def.textLose);
-    world.events.emit("mutationLost", this.holder, m);
+
+  /** force_lose(): use removeMutation instead */
+  forceLose(HM: Mutation | null) {
+    if (!this.holder || !HM || !this.mutations.includes(HM)) return undefined;
+    // Cluwne-banned players keep their genes, whatever the geneticist does (game/cluwne.ts)
+    if ((this.holder.client?.cluwneUntil ?? 0) > Date.now()) return true;
+    this.setSe(false, HM);
+    const out = HM.onLosing(this.holder as Human);
     this.updateInstability(false);
-    return true;
+    return out;
   }
-  /** mutadone passes true: reinforced (chromosome'd) mutations shrug it off */
-  removeAll(classes: MutClass[] = [MutClass.Normal, MutClass.Extra, MutClass.Other], mutadone = false) {
-    for (const m of [...this.mutations]) if (classes.includes(m.cls) && !(mutadone && m.mutadoneProof)) this.remove(m.id);
+
+  /** is_same_as() */
+  isSameAs(D: DNA) {
+    if (this.uniIdentity !== D.uniIdentity || this.realName !== D.realName) return false;
+    if (this.mutationIndex.size !== D.mutationIndex.size || [...this.mutationIndex].some(([k, v]) => D.mutationIndex.get(k) !== v)) return false;
+    const a = this.holder as Carbon & { speciesId?: string; features?: Record<string, string> };
+    const b = D.holder as Carbon & { speciesId?: string; features?: Record<string, string> };
+    return a.speciesId === b.speciesId && JSON.stringify(a.features) === JSON.stringify(b.features) && this.bloodType === D.bloodType;
   }
+
+  /** update_instability(): extra mutations cost stability; at zero the DNA melts */
   updateInstability(alert = true) {
     this.stability = 100;
-    for (const m of this.mutations) if (m.cls === MutClass.Extra) this.stability -= (DEFS.get(m.id)?.instability ?? 0) * m.stabilizer;
-    if (!alert) return;
-    const s = this.stability;
-    const msg = s >= 90 ? "" : s >= 70 ? "<span class='warning'>You shiver.</span>" : s >= 60 ? "<span class='warning'>You feel cold.</span>" : s >= 40 ? "<span class='warning'>You feel sick.</span>"
-      : s >= 20 ? "<span class='warning'>It feels like your skin is moving.</span>" : s >= 1 ? "<span class='warning'>You can feel your cells burning.</span>" : "<span class='boldwarning'>You can feel your DNA exploding, we need to do something fast!</span>";
-    if (msg) this.holder.toChat(msg);
-    if (s <= 0 && !this.meltingSince) this.meltingSince = Date.now();
-    if (s > 0) this.meltingSince = 0;
-  }
-  // ---- unique identity ----
-  generateUI() {
-    const h = this.holder;
-    const blocks: string[] = [];
-    for (let i = 1; i <= DNA_UNI_IDENTITY_BLOCKS; i++) blocks.push(randomHex(DNA_BLOCK_SIZE));
-    if (h instanceof Human) {
-      const hair = accessories("hair").map((a) => a.name);
-      const facial = accessories("facial_hair").map((a) => a.name);
-      const tones = Object.keys(SKIN_TONES);
-      blocks[UI_BLOCK.HairColor - 1] = colorToBlock(h.hairColor);
-      blocks[UI_BLOCK.FacialHairColor - 1] = colorToBlock(h.facialHairColor);
-      blocks[UI_BLOCK.SkinTone - 1] = constructBlock(tones.indexOf(h.skinTone) + 1, tones.length);
-      blocks[UI_BLOCK.EyeColor - 1] = colorToBlock(h.eyeColor);
-      blocks[UI_BLOCK.FacialHairStyle - 1] = constructBlock(facial.indexOf(h.facialHairStyle) + 1, facial.length);
-      blocks[UI_BLOCK.HairStyle - 1] = constructBlock(hair.indexOf(h.hairStyle) + 1, hair.length);
+    for (const M of this.mutations) if (M.cls === MUT_EXTRA) this.stability -= M.instability * getMutationStabilizer(M);
+    const holder = this.holder;
+    if (!holder) return;
+    let message = "";
+    if (alert) {
+      const s = this.stability;
+      if (s >= 70 && s <= 90) message = "<span class='warning'>You shiver.</span>";
+      else if (s >= 60 && s <= 69) message = "<span class='warning'>You feel cold.</span>";
+      else if (s >= 40 && s <= 59) message = "<span class='warning'>You feel sick.</span>";
+      else if (s >= 20 && s <= 39) message = "<span class='warning'>It feels like your skin is moving.</span>";
+      else if (s >= 1 && s <= 19) message = "<span class='warning'>You can feel your cells burning.</span>";
+      else if (s <= 0) message = "<span class='boldwarning'>You can feel your DNA exploding, we need to do something fast!</span>";
     }
-    blocks[UI_BLOCK.Gender - 1] = constructBlock(h instanceof Human ? (h.gender === "male" ? 1 : h.gender === "female" ? 2 : 3) : 3, 3);
-    this.ui = blocks.join("");
+    if (this.stability <= 0) world.events.emit("applyStatusEffect", holder, "dna_melt");
+    if (message) holder.toChat(message);
   }
-  /** Original updateappearance(): read the UI back onto the body */
-  applyUI() {
-    const h = this.holder;
-    if (!(h instanceof Human)) return;
-    const hair = accessories("hair").map((a) => a.name);
-    const facial = accessories("facial_hair").map((a) => a.name);
-    const tones = Object.keys(SKIN_TONES);
-    h.hairColor = blockToColor(getBlock(this.ui, UI_BLOCK.HairColor));
-    h.facialHairColor = blockToColor(getBlock(this.ui, UI_BLOCK.FacialHairColor));
-    h.eyeColor = blockToColor(getBlock(this.ui, UI_BLOCK.EyeColor));
-    h.skinTone = tones[deconstructBlock(getBlock(this.ui, UI_BLOCK.SkinTone), tones.length) - 1] ?? h.skinTone;
-    const g = deconstructBlock(getBlock(this.ui, UI_BLOCK.Gender), 3);
-    h.gender = g === 1 ? "male" : g === 2 ? "female" : "plural";
-    h.hairStyle = hair[deconstructBlock(getBlock(this.ui, UI_BLOCK.HairStyle), hair.length) - 1] ?? h.hairStyle;
-    h.facialHairStyle = facial[deconstructBlock(getBlock(this.ui, UI_BLOCK.FacialHairStyle), facial.length) - 1] ?? h.facialHairStyle;
-    h.updateIcon();
+
+  /** update_dna_identity() */
+  updateDnaIdentity() {
+    this.uniIdentity = this.generateUniIdentity();
+    this.uniqueEnzymes = this.generateUniqueEnzymes();
+  }
+
+  /** initialize_dna() */
+  initializeDna(newbloodType: string | null = null, skipIndex = false) {
+    if (newbloodType) this.bloodType = newbloodType;
+    this.uniqueEnzymes = this.generateUniqueEnzymes();
+    this.uniIdentity = this.generateUniIdentity();
+    if (!skipIndex) this.generateDnaBlocks();
+  }
+
+  /** check_block(): switches the mutation on or off to match its sequence */
+  checkBlock(mutation: string) {
+    const HM = this.getMutation(mutation);
+    if (this.checkBlockString(mutation)) {
+      if (!HM) return this.addMutation(mutation, MUT_NORMAL);
+      return undefined;
+    }
+    return this.forceLose(HM);
+  }
+
+  /** get_mutation(): the active mutation of a type, if there is one */
+  getMutation(A: string) {
+    return this.mutations.find((HM) => HM.type === A) ?? null;
+  }
+
+  checkBlockString(mutation: string) {
+    if (this.mutationIndex.size > DNA_MUTATION_BLOCKS || !this.mutationIndex.has(mutation)) return false;
+    return this.isGeneActive(mutation);
+  }
+
+  isGeneActive(mutation: string) {
+    return this.mutationIndex.get(mutation) === getSequence(mutation);
+  }
+
+  /** set_se(): writes the true sequence in, or chips it again */
+  setSe(on: boolean, HM: Mutation | null) {
+    if (!HM || !this.mutationIndex.has(HM.type) || this.mutationIndex.size < DNA_MUTATION_BLOCKS) return undefined;
+    if (on) this.mutationIndex.set(HM.type, getSequence(HM.type));
+    else if (getSequence(HM.type) === this.mutationIndex.get(HM.type)) this.mutationIndex.set(HM.type, createSequence(HM.type, false, HM.difficulty));
+    return true;
+  }
+
+  /** activate_mutation(): only for mutations already in the sequence; returns a boolean, not a new mob */
+  activateMutation(mutation: string | Mutation | null) {
+    if (!mutation) return false;
+    const mutationType = typeof mutation === "string" ? mutation : mutation.type;
+    if (!this.mutationInSequence(mutationType)) return false;
+    this.addMutation(mutation, MUT_NORMAL);
+    return true;
+  }
+
+  mutationInSequence(mutation: string | Mutation | null) {
+    if (!mutation) return false;
+    return this.mutationIndex.has(typeof mutation === "string" ? mutation : mutation.type);
   }
 }
 
-export function newInst(id: string, cls: MutClass): MutationInst {
-  return { id, cls, scrambled: false, stabilizer: 1, synchronizer: 1, power: 1, energy: 1, chromosome: null, mutadoneProof: false, expires: 0 };
+/** /datum/dna/stored: a brain's stored DNA, which never changes its mutations */
+export class StoredDNA extends DNA {
+  override addMutation() {
+    return undefined;
+  }
+  override removeMutation() {
+    return undefined;
+  }
+  override checkMutation() {
+    return null;
+  }
+  override removeAllMutations() {}
+  override removeMutationGroup() {}
 }
 
-// ---- hex block helpers (original construct_block / deconstruct_block / getblock / setblock) ----
-export function randomHex(n: number) {
-  let s = "";
-  for (let i = 0; i < n; i++) s += "0123456789abcdef"[Math.floor(Math.random() * 16)];
-  return s;
-}
-export function constructBlock(value: number, values: number, size = DNA_BLOCK_SIZE) {
-  const width = Math.floor(16 ** size / Math.max(1, values));
-  const v = Math.max(1, value) * width - (1 + Math.floor(Math.random() * width));
-  return Math.max(0, v).toString(16).padStart(size, "0").slice(-size);
-}
-export function deconstructBlock(hex: string, values: number, size = DNA_BLOCK_SIZE) {
-  const width = Math.floor(16 ** size / Math.max(1, values));
-  return Math.min(values, Math.floor(parseInt(hex, 16) / width) + 1);
-}
-export function getBlock(s: string, n: number, size = DNA_BLOCK_SIZE) {
-  return s.slice((n - 1) * size, n * size);
-}
-export function setBlock(s: string, n: number, rep: string, size = DNA_BLOCK_SIZE) {
-  return s.slice(0, (n - 1) * size) + rep + s.slice(n * size);
-}
-/** "#a0b0c0" -> "abc" (the original kept 3-digit colours in the UI) */
-function colorToBlock(c: string) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(c);
-  if (m) return `${m[1][0]}${m[1][2]}${m[1][4]}`.toLowerCase();
-  const s = /^#?([0-9a-f]{3})$/i.exec(c);
-  return s ? s[1].toLowerCase() : "000";
-}
-function blockToColor(b: string) {
-  return `#${b[0]}${b[0]}${b[1]}${b[1]}${b[2]}${b[2]}`;
-}
+// ---- attaching DNA to carbons: has_dna() and create_dna() ----
 
-// ---- attaching dna to carbons ----
 const dnaOf = new WeakMap<Carbon, DNA>();
+/** The carbon's DNA, created and initialised the first time it's asked for */
 export function getDNA(c: Carbon): DNA {
   let d = dnaOf.get(c);
   if (!d) {
     d = new DNA(c);
     dnaOf.set(c, d);
-    if (!genetics.sequences.size) initGenetics();
-    d.generateUI();
-    d.generateBlocks();
+    setupGenetics();
+    d.uniIdentity = d.generateUniIdentity();
+    d.generateDnaBlocks();
   }
   return d;
 }
 export function setDNA(c: Carbon, d: DNA) {
   dnaOf.set(c, d);
 }
+/** has_dna(): every carbon has DNA from creation (create_dna()), so it's made here the first time it's asked for */
 export function hasDNA(c: Carbon) {
-  return dnaOf.has(c);
-}
-
-/** Original easy_randmut(): give someone a random mutation from their own sequence */
-export function easyRandmut(c: Carbon, quality: number, scrambled = true, exclude = [RACEMUT]) {
-  const d = getDNA(c);
-  const pool = [...DEFS.values()].filter((m) => !m.locked && m.quality & quality && d.inSequence(m.id) && !d.has(m.id) && !exclude.includes(m.id));
-  if (!pool.length) return false;
-  const m = pick(pool);
-  d.add(m.id, MutClass.Normal);
-  const inst = d.get(m.id);
-  if (inst && scrambled) inst.scrambled = true;
+  if (dnaOf.has(c)) return true;
+  if (!(c instanceof Carbon) || c.destroyed) return false;
+  getDNA(c);
   return true;
 }
-/** Original randmuti(): scribble on a random UI block */
-export function randmutI(c: Carbon) {
-  const d = getDNA(c);
-  d.ui = setBlock(d.ui, 1 + Math.floor(Math.random() * DNA_UNI_IDENTITY_BLOCKS), randomHex(DNA_BLOCK_SIZE));
-  d.applyUI();
+
+// ---- mob procs ----
+
+/** updateappearance(): reads the unique identity back onto the body */
+export function updateappearance(C: Carbon, iconUpdate = true, _mutcolorUpdate = false, mutationsOverlayUpdate = false) {
+  if (!hasDNA(C)) return;
+  const D = getDNA(C);
+  const g = deconstructBlock(getblock(D.uniIdentity, DNA_GENDER_BLOCK), 3);
+  const G = C as Carbon & { gender?: string };
+  G.gender = g === G_MALE ? "male" : g === G_FEMALE ? "female" : "plural";
+  if (!(C instanceof Human)) return;
+  const structure = D.uniIdentity;
+  C.hairColor = hexBlockToColour(getblock(structure, DNA_HAIR_COLOR_BLOCK));
+  C.facialHairColor = hexBlockToColour(getblock(structure, DNA_FACIAL_HAIR_COLOR_BLOCK));
+  C.skinTone = skinTones()[deconstructBlock(getblock(structure, DNA_SKIN_TONE_BLOCK), skinTones().length) - 1] ?? C.skinTone;
+  C.eyeColor = hexBlockToColour(getblock(structure, DNA_EYE_COLOR_BLOCK));
+  C.facialHairStyle = facialHairStyles()[deconstructBlock(getblock(structure, DNA_FACIAL_HAIR_STYLE_BLOCK), facialHairStyles().length) - 1] ?? C.facialHairStyle;
+  C.hairStyle = hairStyles()[deconstructBlock(getblock(structure, DNA_HAIR_STYLE_BLOCK), hairStyles().length) - 1] ?? C.hairStyle;
+  if (iconUpdate) {
+    C.updateIcon();
+    if (mutationsOverlayUpdate) updateMutationsOverlay(C);
+  }
 }
 
-world.events.on("roundStart", () => {
-  if (!genetics.sequences.size) initGenetics();
-});
-export function logGenetics(text: string) {
-  log(LogCategory.Game, `[genetics] ${text}`);
+/** domutcheck(): every gene in the index switched on or off to match */
+export function domutcheck(C: Carbon) {
+  if (!hasDNA(C)) return;
+  const D = getDNA(C);
+  for (const mutation of [...D.mutationIndex.keys()]) {
+    D.checkBlock(mutation);
+    // Monkeyized or humanized: this mob is being deleted, so stop here
+    if (C.destroyed) return;
+  }
+  updateMutationsOverlay(C);
 }
 
-// dna.check_mutation(TK), for code that can't import genetics
-world.events.on("hasTelekinesis", (H: Carbon, out: { tk: boolean }) => {
-  if (getDNA(H).has("telekinesis")) out.tk = true;
-});
+/** update_mutations_overlay(): mutations the species can't have are lost, and the indicators redrawn */
+export function updateMutationsOverlay(C: Carbon) {
+  if (!(C instanceof Human) || !hasDNA(C)) return;
+  const D = getDNA(C);
+  for (const CM of [...D.mutations]) if (CM.speciesAllowed.length && !CM.speciesAllowed.includes(C.speciesId)) D.forceLose(CM);
+  C.updateIcon();
+}
 
-/**
- * scramble_dna(): the retrovirus. Structural enzymes are regenerated (per block, by chance) and the mutations they
- * read rechecked; or the unique identity's blocks are randomised by chance and the body's look follows
- */
-export function scrambleDna(M: Carbon, ui: boolean, se: boolean, probability: number) {
+/** The overlays a human's mutations draw (their visual indicators) */
+export function mutationOverlays(C: Carbon) {
+  if (!hasDNA(C)) return [];
+  const out: { icon: string; state: string; layer: number }[] = [];
+  for (const M of getDNA(C).mutations) {
+    const V = M.getVisualIndicator();
+    if (V) out.push(V);
+  }
+  return out;
+}
+
+/** randmut(): a random mutation from the candidates */
+export function randmut(C: Carbon, candidates: string[]) {
+  if (!hasDNA(C)) return undefined;
+  return getDNA(C).addMutation(pick(candidates));
+}
+
+/** easy_randmut(): a random mutation of the given qualities, from the holder's own sequence unless told otherwise */
+export function easyRandmut(C: Carbon, quality = POSITIVE + NEGATIVE + MINOR_NEGATIVE, scrambled = true, sequence = true, excludeMonkey = true) {
+  if (!hasDNA(C)) return undefined;
+  setupGenetics();
+  const D = getDNA(C);
+  const mutations: Mutation[] = [];
+  if (quality & POSITIVE) mutations.push(...goodMutations);
+  if (quality & NEGATIVE) mutations.push(...badMutations);
+  if (quality & MINOR_NEGATIVE) mutations.push(...notGoodMutations);
+  let possible: string[] = [];
+  for (const A of mutations) if ((!sequence || D.mutationInSequence(A.type)) && !D.getMutation(A.type) && !possible.includes(A.type)) possible.push(A.type);
+  if (excludeMonkey) possible = possible.filter((p) => p !== RACEMUT);
+  if (!possible.length) return undefined;
+  const mutation = pick(possible);
+  D.activateMutation(mutation);
+  if (scrambled) {
+    const HM = D.getMutation(mutation);
+    if (HM) HM.scrambled = true;
+  }
+  return true;
+}
+
+/** randmuti(): scribbles over one block of the unique identity */
+export function randmuti(C: Carbon) {
+  if (!hasDNA(C)) return;
+  const D = getDNA(C);
+  const num = 1 + Math.floor(Math.random() * DNA_UNI_IDENTITY_BLOCKS);
+  D.uniIdentity = setblock(D.uniIdentity, num, randomString(DNA_BLOCK_SIZE, HEX));
+  updateappearance(C, true, false, true);
+}
+
+/** clean_dna() */
+export function cleanDna(C: Carbon) {
+  if (!hasDNA(C)) return;
+  getDNA(C).removeAllMutations();
+}
+
+/** clean_randmut() */
+export function cleanRandmut(C: Carbon, candidates: string[]) {
+  cleanDna(C);
+  randmut(C, candidates);
+}
+
+/** scramble_dna(): the structural enzymes regenerated, or the identity's blocks randomised, by chance */
+export function scrambleDna(M: Carbon, ui = false, se = false, probability = 0) {
   if (!hasDNA(M)) return false;
-  const d = getDNA(M);
+  const D = getDNA(M);
   if (se) {
-    for (let i = 1; i <= DNA_MUTATION_BLOCKS; i++) if (Math.random() * 100 < probability) d.generateBlocks();
-    d.check();
+    for (let i = 1; i <= DNA_MUTATION_BLOCKS; i++) if (prob(probability)) D.generateDnaBlocks();
+    domutcheck(M);
   }
   if (ui) {
-    for (let i = 1; i <= DNA_UNI_IDENTITY_BLOCKS; i++) if (Math.random() * 100 < probability) d.ui = setBlock(d.ui, i, randomHex(DNA_BLOCK_SIZE));
-    d.applyUI();
+    for (let i = 1; i <= DNA_UNI_IDENTITY_BLOCKS; i++) if (prob(probability)) D.uniIdentity = setblock(D.uniIdentity, i, randomString(DNA_BLOCK_SIZE, HEX));
+    updateappearance(M, true, false, true);
   }
   return true;
 }
 world.events.on("scrambleDna", (M: Carbon, ui: boolean, probability: number) => void scrambleDna(M, ui, !ui, probability));
+
+/** hardset_dna(): a new identity forced on a human (cloners, changelings, DNA injectors) */
+export function hardsetDna(H: Human, opts: { ui?: string | null; mutationIndex?: Map<string, string> | null; newrealName?: string | null; newbloodType?: string | null; speciesId?: string | null; newfeatures?: Record<string, string> | null; mutations?: Mutation[] | null; forceTransferMutations?: boolean }) {
+  const D = getDNA(H);
+  if (opts.newfeatures) H.features = { ...opts.newfeatures };
+  if (opts.speciesId) H.setSpecies(opts.speciesId);
+  if (opts.newrealName) {
+    H.realName = opts.newrealName;
+    D.uniqueEnzymes = D.generateUniqueEnzymes();
+  }
+  if (opts.newbloodType) D.bloodType = opts.newbloodType;
+  if (opts.ui) {
+    D.uniIdentity = opts.ui;
+    updateappearance(H, false);
+  }
+  if (opts.mutationIndex?.size) {
+    D.mutationIndex = new Map(opts.mutationIndex);
+    domutcheck(H);
+  }
+  if (opts.speciesId || opts.newfeatures || opts.ui) {
+    H.updateIcon();
+    updateMutationsOverlay(H);
+  }
+  // Exotic mutations come through force_give; this can break conditional ones, so cloners shouldn't force it
+  for (const HM of opts.mutations ?? []) if (HM.allowTransfer || opts.forceTransferMutations) D.forceGive(makeMutation(HM.type).init(HM.cls, 0, HM));
+}
+
+// ---- handle_mutations_and_radiation(): the temporary identity changes wear off ----
+
+world.events.on("lifeEnvironment", (C: Living) => {
+  if (!(C instanceof Carbon) || !hasDNA(C)) return;
+  const D = getDNA(C);
+  if (!D.temporaryMutations.size) return;
+  for (const [mut, until] of [...D.temporaryMutations]) {
+    if (until >= world.time) continue;
+    if (mut === UI_CHANGED) {
+      if (D.previous.UI) {
+        D.uniIdentity = mergeText(D.uniIdentity, D.previous.UI);
+        updateappearance(C, true, false, true);
+        delete D.previous.UI;
+      }
+      D.temporaryMutations.delete(mut);
+      continue;
+    }
+    if (mut === UE_CHANGED) {
+      if (D.previous.name) {
+        C.realName = D.previous.name;
+        C.name = C.realName;
+        delete D.previous.name;
+      }
+      if (D.previous.UE) {
+        D.uniqueEnzymes = D.previous.UE;
+        delete D.previous.UE;
+      }
+      if (D.previous.bloodType) {
+        D.bloodType = D.previous.bloodType;
+        delete D.previous.bloodType;
+      }
+      D.temporaryMutations.delete(mut);
+      continue;
+    }
+  }
+  for (const HM of [...D.mutations]) if (HM.timed) D.removeMutation(HM.type);
+});
+
+// ---- helpers ----
+
+/** getleftblocks(), getrightblocks(), getblock() and setblock() */
+export function getblock(input: string, blocknumber: number, blocksize = DNA_BLOCK_SIZE) {
+  return input.slice(blocksize * (blocknumber - 1), blocksize * blocknumber);
+}
+export function setblock(istring: string, blocknumber: number, replacement: string, blocksize = DNA_BLOCK_SIZE) {
+  if (!istring || !blocknumber || !replacement || !blocksize) return istring;
+  return istring.slice(0, blocksize * (blocknumber - 1)) + replacement + istring.slice(blocksize * blocknumber);
+}
+
+/** construct_block(): a value from 1 to values, as a random hex number within its slice */
+export function constructBlock(value: number, values: number, blocksize = DNA_BLOCK_SIZE) {
+  const width = Math.floor(16 ** blocksize / values);
+  if (value < 1) value = 1;
+  value = value * width - (1 + Math.floor(Math.random() * width));
+  return num2hex(value, blocksize);
+}
+/** deconstruct_block(): the hex back to a value from 1 to values */
+export function deconstructBlock(value: string, values: number, blocksize = DNA_BLOCK_SIZE) {
+  const width = Math.floor(16 ** blocksize / values);
+  let v = Math.floor(parseInt(value, 16) / width) + 1;
+  if (v > values) v = values;
+  return v;
+}
+
+function num2hex(value: number, len: number) {
+  return Math.max(0, Math.floor(value)).toString(16).padStart(len, "0").slice(-len);
+}
+export function randomString(len: number, chars: string) {
+  let s = "";
+  for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+/** sanitize_hexcolor(): the three-digit colour the identity stores */
+export function sanitizeHexcolor(c: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(c ?? "");
+  if (m) return `${m[1][0]}${m[1][2]}${m[1][4]}`.toLowerCase();
+  const s = /^#?([0-9a-f]{3})$/i.exec(c ?? "");
+  return s ? s[1].toLowerCase() : "000";
+}
+function hexBlockToColour(b: string) {
+  const c = sanitizeHexcolor(b);
+  return `#${c[0]}${c[0]}${c[1]}${c[1]}${c[2]}${c[2]}`;
+}
+/** merge_text(): the second string over the first, except where it has the null character */
+export function mergeText(into: string, from: string, nullChar = "_") {
+  let out = "";
+  for (let i = 0; i < into.length; i++) out += from[i] === nullChar ? into[i] : from[i] ?? "";
+  return out;
+}
+
+/** The species' inert_mutation: dwarfism by default */
+export function inertMutationOf(species: { inertMutation?: string }) {
+  return species.inertMutation ?? DWARFISM;
+}
+
+/** on_species_loss(): a different inert mutation takes the old one's place in the index */
+world.events.on("speciesChanged", (H: Human, old: { inertMutation?: string }) => {
+  if (!hasDNA(H)) return;
+  const D = getDNA(H);
+  const from = inertMutationOf(old);
+  const to = inertMutationOf(H.species);
+  if (from === to || !D.mutationIndex.size || !D.mutationIndex.has(from)) return;
+  D.removeMutation(from);
+  // Kept at the same spot, so there are no shortcuts
+  D.mutationIndex = new Map([...D.mutationIndex].map(([k, v]) => (k === from ? [to, createSequence(to, false)] : [k, v])));
+});
+
+export function logGenetics(text: string) {
+  log(LogCategory.Game, `[genetics] ${text}`);
+}
+
+/** The genetic instability's horrible fate, for code that can't import the mutation behaviours */
+export const geneticsHooks = {
+  somethingHorrible: (_H: Human, _ignoreStability: boolean) => {},
+};
+void e;
+void Stat;

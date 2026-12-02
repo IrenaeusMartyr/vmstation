@@ -12,6 +12,8 @@ import { settings } from "../../config";
 export interface Species {
   id: string;
   name: string;
+  /** inert_mutation: the species' special gene in the pool (dwarfism unless it says otherwise) */
+  inertMutation?: string;
   /** Prefix for limb sprites in human_parts(_greyscale).dmi */
   limbsId: string;
   /** Limbs are greyscale and get tinted */
@@ -154,6 +156,7 @@ add(base({
 add(base({
   id: "lizard",
   name: "Lizardperson",
+  inertMutation: "/datum/mutation/human/firebreath",
   deathsound: "sound/voice/lizard/deathsound.ogg",
   fixedColor: "#66cc66",
   useMutantColor: true,
@@ -265,6 +268,7 @@ add(base({
 add(base({
   id: "ashwalker",
   name: "Ash Walker",
+  inertMutation: "/datum/mutation/human/firebreath",
   limbsId: "lizard",
   fixedColor: "#a06850",
   languages: ["draconic"],

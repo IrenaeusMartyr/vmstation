@@ -256,6 +256,26 @@ export class Alien extends Carbon {
 // ---- humanoids ----
 
 export class AlienHumanoid extends Alien {
+  /** attack_hulk(): fifteen brute, and anything smaller than large is knocked back two steps */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    if (user.intent !== Intent.Harm) return false;
+    super.attackHulk(user, true);
+    this.adjustBruteLoss(15);
+    let hitverb = "punches";
+    if (this.mobSize < 3) {
+      const away = () => {
+        const U = user.getTurf();
+        const T = this.getTurf();
+        if (U && T) this.step(dirTo(U.x, U.y, T.x, T.y));
+      };
+      away();
+      this.addTimer(away, 1);
+      hitverb = "slams";
+    }
+    this.playSound("punch", 25, true, -1);
+    this.visibleMessage(`<span class='danger'>${e(user.name)} ${hitverb} ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} ${hitverb} you!</span>`);
+    return true;
+  }
   override type = "/mob/living/carbon/alien/humanoid";
   caste = "";
   altIcon = "icons/mob/alienleap";
@@ -471,6 +491,25 @@ export class AlienQueen extends AlienRoyal {
 // ---- the larva (larva.dm, powers.dm) ----
 
 export class Larva extends Alien {
+  /** attack_hulk(): a few brute, and a forced flight away from the hulk */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    if (user.intent !== Intent.Harm) return false;
+    super.attackHulk(user, true);
+    this.adjustBruteLoss(5 + 1 + Math.floor(Math.random() * 9));
+    // forced_movement towards get_step_away(user, src, 30), one step a tick
+    const U = user.getTurf();
+    const T = this.getTurf();
+    const target = U && T ? U.getStep(dirTo(T.x, T.y, U.x, U.y)) : null;
+    if (target) {
+      const tryMove = () => {
+        const here = this.getTurf();
+        if (this.destroyed || !here || here === target || here.z !== target.z) return;
+        if (this.step(dirTo(here.x, here.y, target.x, target.y))) this.addTimer(tryMove, 1);
+      };
+      tryMove();
+    }
+    return true;
+  }
   override type = "/mob/living/carbon/alien/larva";
   amountGrown = 0;
   maxGrown = 100;

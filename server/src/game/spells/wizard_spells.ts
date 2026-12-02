@@ -415,7 +415,7 @@ export class GeneticSpell extends TargetedSpell {
       if (antiMagicCheck(target)) continue;
       const dna = getDNA(target);
       if (!dna) continue;
-      for (const A of this.mutations) dna.add(A);
+      for (const A of this.mutations) dna.addMutation(A);
       for (const A of this.traits) target.traits.add(A as never, "genetics_spell");
       this.activeOn.add(target);
       setTimeout(() => this.remove(target), this.duration * 100);
@@ -428,7 +428,7 @@ export class GeneticSpell extends TargetedSpell {
   remove(target: Carbon) {
     this.activeOn.delete(target);
     if (target.destroyed) return;
-    for (const A of this.mutations) getDNA(target)?.remove(A);
+    for (const A of this.mutations) getDNA(target)?.removeMutation(A);
     for (const A of this.traits) target.traits.delete(A as never, "genetics_spell");
   }
 }
@@ -925,7 +925,7 @@ export class Mutate extends GeneticSpell {
   override invocationType: Spell["invocationType"] = "shout";
   override range = -1;
   override includeUser = true;
-  override mutations = ["laser_eyes", "hulk"];
+  override mutations = ["/datum/mutation/human/laser_eyes", "/datum/mutation/human/hulk"];
   override duration = 300;
   override cooldownMin = 300;
   override actionIconState = "mutate";
@@ -997,7 +997,7 @@ export class InflictBlind extends InflictHandler {
 }
 export class GeneticBlind extends GeneticSpell {
   override type = `${SPELL}/targeted/genetic/blind`;
-  override mutations = ["blind"];
+  override mutations = ["/datum/mutation/human/blind"];
   override duration = 300;
   override sound = "sound/magic/blind.ogg";
 }

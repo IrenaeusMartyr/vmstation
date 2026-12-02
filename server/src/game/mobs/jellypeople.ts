@@ -194,8 +194,8 @@ export function makeDupe(h: Human): Human {
   spare.features = { ...h.features };
   const from = getDNA(h);
   const to = getDNA(spare);
-  to.ui = from.ui;
-  to.index = new Map(from.index);
+  to.uniIdentity = from.uniIdentity;
+  to.mutationIndex = new Map(from.mutationIndex);
   spare.setSpecies("slime");
   spare.mutantColor = "#" + pick(["FFFFFF", "7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F"]);
   spare.updateIcon();

@@ -29,7 +29,7 @@ test("wish granters", async () => {
   g.attackHand(a);
   assert.ok(a.antags.has("wishgranter"), "the avatar");
   const dna = getDNA(a);
-  for (const m of ["hulk", "thermal/x_ray", "space_adaptation", "telekinesis"]) assert.ok(dna.has(m), m);
+  for (const m of ["hulk", "thermal/x_ray", "space_adaptation", "telekinesis"]) assert.ok(dna.checkMutation(`/datum/mutation/human/${m}`), m);
   g.attackHand(mk());
   assert.equal(g.charges, 0);
 

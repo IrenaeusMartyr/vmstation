@@ -451,6 +451,21 @@ registerType("/obj/structure/dresser", Dresser);
 
 /** /obj/structure/filingcabinet: papers, folders, photos and documents, taken back out from its list */
 export class FilingCabinet extends Structure implements UIHost {
+  /** attack_tk(): an anchored cabinet gives up a random paper */
+  override attackTk(user: Mob) {
+    if (this.anchored) this.attackSelfTk(user);
+    else super.attackTk(user);
+  }
+  override attackSelfTk(user: Mob) {
+    if (this.contents.length && Math.random() * 100 < 40 + this.contents.length * 5) {
+      const I = this.contents[Math.floor(Math.random() * this.contents.length)] as Item;
+      I.forceMove(this.loc);
+      if (Math.random() < 0.25) I.step([1, 2, 4, 8][Math.floor(Math.random() * 4)]);
+      user.toChat(`<span class='notice'>You pull ${I.name} out of ${this.name} at random.</span>`);
+      return;
+    }
+    user.toChat(`<span class='notice'>You find nothing in ${this.name}.</span>`);
+  }
   override type = "/obj/structure/filingcabinet";
   override density = true;
   override anchored = true;

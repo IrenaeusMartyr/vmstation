@@ -391,6 +391,8 @@ import("../ui").then(({ registerUI }) => registerUI("armimplant", (p, _a, params
 }));
 // ---- the autosurgeon ----
 export class Autosurgeon extends Item {
+  /** attack_self_tk(): no telekinetic surgery */
+  override attackSelfTk(_user: Mob) {}
   override type = "/obj/item/autosurgeon";
   storedorgan: Organ | null = null;
   /** -1: unlimited */

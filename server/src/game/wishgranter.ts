@@ -45,7 +45,7 @@ export class WishgranterAvatar extends AntagDatum {
     const h = this.body;
     if (!h) return;
     const dna = getDNA(h);
-    for (const m of ["hulk", "thermal/x_ray", "space_adaptation", "telekinesis"]) dna.add(m);
+    for (const m of ["hulk", "thermal/x_ray", "space_adaptation", "telekinesis"]) dna.addMutation(`/datum/mutation/human/${m}`);
   }
 }
 export function makeAvatar(h: Human) {
@@ -136,7 +136,7 @@ export function grantWish(user: Human, granter: DarkWishGranter, wish: string) {
       user.toChat("<B>Your wish is granted, but at a terrible cost...</B>");
       user.toChat(selfish);
       const dna = getDNA(user);
-      for (const m of ["laser_eyes", "space_adaptation", "thermal/x_ray"]) dna.add(m);
+      for (const m of ["laser_eyes", "space_adaptation", "thermal/x_ray"]) dna.addMutation(`/datum/mutation/human/${m}`);
       user.setSpecies("shadow");
       break;
     }

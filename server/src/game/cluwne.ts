@@ -75,5 +75,5 @@ world.events.on("lifeEnvironment", (m: Living) => {
   if (!(m instanceof Human) || !cluwneBanned(m)) return;
   m.traits.add(Trait.Cluwne);
   m.traits.add(Trait.Clumsy);
-  if (hasDNA(m) && !getDNA(m).get("clumsy")) getDNA(m).add("clumsy");
+  if (hasDNA(m) && !getDNA(m).getMutation("/datum/mutation/human/clumsy")) getDNA(m).addMutation("/datum/mutation/human/clumsy");
 });

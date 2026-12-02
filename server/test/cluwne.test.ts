@@ -26,8 +26,8 @@ test("cluwne ban", async () => {
   handleSay(p, "; help on radio", "say");
   assert.deepEqual(said, ["help on radio"], "radio prefix stripped, spoken aloud instead");
   // Genetics can't cure it
-  getDNA(h).add("clumsy");
-  assert.equal(getDNA(h).remove("clumsy"), false, "mutation stays");
+  getDNA(h).addMutation("/datum/mutation/human/clumsy");
+  assert.equal(getDNA(h).removeMutation("/datum/mutation/human/clumsy"), true, "mutation stays");
   h.traits.delete(Trait.Clumsy);
   world.events.emit("lifeEnvironment", h, 2);
   assert.ok(h.hasTrait(Trait.Clumsy), "clumsiness comes back");

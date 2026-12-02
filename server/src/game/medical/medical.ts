@@ -397,20 +397,109 @@ interface CloneRecord {
 }
 let nextRecord = 1;
 
+/** The machine's component parts, set by the genetics module (machinery/construction.ts can't be imported here) */
+export const scannerHooks = { componentParts: (_m: Machinery): Item[] => [] };
+
+/** /obj/machinery/dna_scannernew (machinery/dna_scanner.dm): the genetics and cloning scanner */
 export class DnaScanner extends OccupantMachine {
   override type = "/obj/machinery/dna_scannernew";
   /** The genetics console can lock it shut with someone inside */
   locked = false;
-  override relaymove(user: Mob) {
-    if (this.locked) return user.toChat("<span class='warning'>The scanner door is locked!</span>");
-    super.relaymove(user);
+  /** The micro-laser rating: divides the radiation the console's pulses do */
+  damageCoeff = 1;
+  /** The scanning modules' total rating */
+  scanLevel = 1;
+  /** The matter bin rating: sharpens the console's pulses */
+  precisionCoeff = 1;
+  messageCooldown = 0;
+  breakoutTime = 1200;
+  override initialize() {
+    super.initialize();
+    this.refreshParts();
   }
-  override attackHand(user: Mob) {
-    if (this.locked && !this.stateOpen) return user.toChat("<span class='warning'>The scanner is locked!</span>"), true;
-    return super.attackHand(user);
+  /** RefreshParts() */
+  refreshParts() {
+    const P = scannerHooks.componentParts(this);
+    if (!P.length) return;
+    this.scanLevel = 0;
+    this.damageCoeff = 0;
+    this.precisionCoeff = 0;
+    const rating = (p: Item) => Number((p as Item & { rating?: number }).rating ?? 1);
+    for (const p of P) {
+      if (p.isType("/obj/item/stock_parts/scanning_module")) this.scanLevel += rating(p);
+      else if (p.isType("/obj/item/stock_parts/matter_bin")) this.precisionCoeff = rating(p);
+      else if (p.isType("/obj/item/stock_parts/micro_laser")) this.damageCoeff = rating(p);
+    }
+    this.damageCoeff ||= 1;
+    this.precisionCoeff ||= 1;
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (user.adjacent(this) || user instanceof Observer) out.push(`<span class='notice'>The status display reads: Radiation pulse accuracy increased by factor <b>${this.precisionCoeff ** 2}</b>.<br>Radiation pulse damage decreased by factor <b>${this.damageCoeff ** 2}</b>.</span>`);
+    return out;
   }
   override updateIconState() {
-    this.iconState = this.stateOpen ? "scanner_open" : this.occupant ? "scanner_occupied" : "scanner";
+    const base = "scanner";
+    // No power, or maintenance
+    if (this.stat & (NOPOWER | BROKEN)) return void (this.iconState = `${base}${this.stateOpen ? "_open" : ""}_unpowered`);
+    if (this.panelOpen) return void (this.iconState = `${base}${this.stateOpen ? "_open" : ""}_maintenance`);
+    // Running, and someone in there
+    if (this.occupant) return void (this.iconState = `${base}_occupied`);
+    this.iconState = `${base}${this.stateOpen ? "_open" : ""}`;
+  }
+  /** toggle_open() */
+  toggleOpen(user: Mob) {
+    if (this.panelOpen) return void user.toChat("<span class='notice'>Close the maintenance panel first.</span>");
+    if (this.stateOpen) return void this.closeMachine();
+    if (this.locked) return void user.toChat("<span class='notice'>The bolts are locked down, securing the door shut.</span>");
+    this.openMachine();
+  }
+  /** container_resist(): kicking the locked door open takes two minutes */
+  override containerResist(user: Living) {
+    if (!this.locked) return void this.openMachine();
+    user.changeNextMove(20);
+    user.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the door of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the door open... (this will take about ${this.breakoutTime / 10} seconds.)</span>`, "<span class='italics'>You hear a metallic creaking from the scanner.</span>");
+    void (async () => {
+      if (!(await user.doAfter(this.breakoutTime, this, { needHands: false }))) return;
+      if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen || !this.locked) return;
+      this.locked = false;
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} successfully broke out of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${escapeHtml(this.name)}!</span>`);
+      this.openMachine();
+    })();
+  }
+  /** close_machine(): DNA manipulators can't work on severed heads or brains */
+  closeMachine(target: Living | null = null) {
+    if (!this.stateOpen) return false;
+    const who = target ?? (this.getTurf()?.contents.find((c): c is Living => c instanceof Living && !c.buckledTo) ?? null);
+    this.closeWith(who);
+    if (this.occupant instanceof Carbon) world.events.emit("dnaScannerClosed", this);
+    return true;
+  }
+  openMachine() {
+    if (this.stateOpen) return false;
+    this.open();
+    return true;
+  }
+  override relaymove(user: Mob) {
+    if (user.stat || this.locked) {
+      if (this.messageCooldown <= world.time) {
+        this.messageCooldown = world.time + 50;
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
+      }
+      return;
+    }
+    this.openMachine();
+  }
+  /** interact(): open or shut it */
+  override attackHand(user: Mob) {
+    this.toggleOpen(user);
+    return true;
+  }
+  /** MouseDrop_T(): put someone in and shut the door */
+  override async mouseDrop(dropped: Atom, user: Mob) {
+    if (user.stat || (user instanceof Living && (user.lying || user.incapacitated())) || !user.adjacent(this) || !user.adjacent(dropped) || !(dropped instanceof Carbon) || !user.hasHands()) return false;
+    this.closeMachine(dropped);
+    return true;
   }
 }
 

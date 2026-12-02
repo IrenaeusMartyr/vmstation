@@ -563,6 +563,13 @@ export class ClockworkStructure extends Structure {
   clockworkDesc = "";
   constructionValue = 0;
   immuneToServantAttacks = false;
+  override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
+    if (isServant(user) && this.immuneToServantAttacks) return false;
+    return super.attackHulk(user, doesAttackAnimation);
+  }
+  override hulkDamage() {
+    return 20;
+  }
   canBeRepaired = true;
   /** unanchored_icon: doubles as whether it can be unanchored */
   unanchoredIcon: string | null = null;

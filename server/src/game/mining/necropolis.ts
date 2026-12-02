@@ -12,6 +12,9 @@ import type { Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { typeExists, initial, subtypesOf } from "../../engine/typetree";
+import type { Mob } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import { Trait } from "../../engine/traits";
 import { Structure } from "../objects/structures";
 import { Effect } from "../effects/effects";
 import { Crate } from "../cargo/cargo";
@@ -261,6 +264,77 @@ world.events.on("mobDeath", (m: Atom) => {
   for (const [path, n] of entries) if (typeExists(path)) for (let i = 0; i < Math.max(1, Number(n) || 1); i++) world.spawn(path, t);
 });
 
+// ---- necropolis_chests.dm: the immortality talisman ----
+
+/** /obj/item/immortality_talisman: steps out of reality for ten seconds, once a minute */
+export class ImmortalityTalisman extends Item {
+  override type = "/obj/item/immortality_talisman";
+  cooldown = 0;
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    user.addAction({ id: `immortality_${this.id}`, name: "Immortality", icon: this.icon, state: this.iconState, use: (m) => this.attackSelf(m) });
+  }
+  override dropped(user: Mob) {
+    user.removeAction(`immortality_${this.id}`);
+    super.dropped(user);
+  }
+  override attackSelf(user: Mob) {
+    if (this.cooldown < world.time) {
+      this.cooldown = world.time + 600;
+      const hole = world.spawn<ImmortalityHole>("/obj/effect/immortality_talisman", user.getTurf());
+      hole.vanish(user);
+    } else user.toChat(`<span class='warning'>${e(this.name)} is not ready yet!</span>`);
+  }
+}
+
+/** /obj/effect/immortality_talisman: the hole someone leaves in reality while they're out of it */
+export class ImmortalityHole extends Effect {
+  override type = "/obj/effect/immortality_talisman";
+  vanishDescription = "vanishes from reality";
+  canDestroy = true;
+  vanish(user: Mob) {
+    user.visibleMessage(`<span class='danger'>${e(user.name)} ${this.vanishDescription}, leaving a hole in ${pTheir(user)} place!</span>`);
+    this.desc = `It's shaped an awful lot like ${e(user.name)}.`;
+    this.dir = user.dir;
+    user.forceMove(this);
+    (user as Mob & { notransform?: boolean }).notransform = true;
+    if (user instanceof Living) user.traits.add(Trait.Godmode, "immortality_talisman");
+    this.canDestroy = false;
+    this.addTimer(() => this.unvanish(user), 100);
+  }
+  unvanish(user: Mob) {
+    if (user instanceof Living) user.traits.delete(Trait.Godmode);
+    (user as Mob & { notransform?: boolean }).notransform = false;
+    user.forceMove(this.getTurf());
+    user.visibleMessage(`<span class='danger'>${e(user.name)} pops back into reality!</span>`);
+    this.canDestroy = true;
+    this.qdel();
+  }
+  override attackBy() {
+    return true;
+  }
+  override exAct() {}
+  /** Destroy(): QDEL_HINT_LETMELIVE while someone is inside */
+  override qdel() {
+    if (!this.canDestroy) return;
+    super.qdel();
+  }
+}
+
+/** The Void Magnet's pull: the same hole, but dragged into the void */
+export class VoidHole extends ImmortalityHole {
+  override type = "/obj/effect/immortality_talisman/void";
+  override vanishDescription = "is dragged into the void";
+}
+
+function pTheir(m: Mob) {
+  const g = (m as Mob & { gender?: string }).gender;
+  return g === "male" ? "his" : g === "female" ? "her" : g === "plural" ? "their" : "its";
+}
+
+registerType("/obj/item/immortality_talisman", ImmortalityTalisman);
+registerType("/obj/effect/immortality_talisman", ImmortalityHole);
+registerType("/obj/effect/immortality_talisman/void", VoidHole);
 registerType("/obj/structure/spawner", Spawner);
 registerType("/obj/structure/spawner/lavaland", Tendril);
 registerType("/obj/effect/collapse", Collapse);

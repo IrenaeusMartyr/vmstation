@@ -108,6 +108,14 @@ export class Grille extends Structure {
     return true;
   }
   /** Electrified grilles bite. Needs a powered cable under it */
+  /** attack_hulk(): on harm intent, a smash unless the grille shocks the hulk first */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    if (user.intent === "harm") {
+      if (!this.shock(user, 70)) super.attackHulk(user, true);
+      return true;
+    }
+    return false;
+  }
   shock(user: Mob, chance: number): boolean {
     if (!this.anchored || this.broken || !prob(chance)) return false;
     const cable = this.getTurf()?.locate("/obj/structure/cable") as any;
@@ -133,6 +141,21 @@ export class Grille extends Structure {
 
 /** windows. fulltile ones block everything, directional ones only block one edge */
 export class Window extends Structure implements Smoothable {
+  /** can_be_reached(): a directional window can't be reached past whatever stands on its other side */
+  canBeReached(user: Mob) {
+    if (!this.fulltile) {
+      const U = user.getTurf();
+      const T = this.getTurf();
+      if (U && T && dirTo(U.x, U.y, T.x, T.y) & this.dir) {
+        for (const O of T.contents) if (O !== this && !O.canPass(user as unknown as Movable, T, U)) return false;
+      }
+    }
+    return true;
+  }
+  override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
+    if (!this.canBeReached(user)) return true;
+    return super.attackHulk(user, doesAttackAnimation);
+  }
   override type = "/obj/structure/window";
   override density = true;
   override flagsBorder = true;
@@ -547,6 +570,10 @@ export class Girder extends Structure {
 
 /** Lockers and crates. Hide in them, store stuff in them, get stuffed in them */
 export class Closet extends Structure {
+  /** attack_self_tk(): toggled from a distance as if by hand */
+  override attackSelfTk(user: Mob) {
+    this.attackHand(user);
+  }
   override type = "/obj/structure/closet";
   override density = true;
   opened = false;

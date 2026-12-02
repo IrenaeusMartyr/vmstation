@@ -71,6 +71,15 @@
 .win.theme-browser .browse-page .bad { color: #ff0000; }
 .win.theme-browser .browse-page table { border-collapse: collapse; }
 
+/* The DNA console (html/browser/scannernew.css) */
+.win.theme-browser .scannernew .dnaBlockNumber { font-family: Fixed, monospace; float: left; color: #fff; background: #363636; width: 20px; margin: 2px 2px 0 10px; text-align: center; }
+.win.theme-browser .scannernew .dnaBlock { font-family: Fixed, monospace; float: left; }
+.win.theme-browser .scannernew img.selected { border: 1px solid blue; }
+.win.theme-browser .scannernew img.unselected { border: 2px solid black; }
+.win.theme-browser .scannernew div > table { float: left; }
+.win.theme-browser .scannernew td { text-align: center; }
+.win.theme-browser .scannernew a.clean { background: none; border: none; margin: 0; padding: 0; }
+
 /* ---------- tgui, nanotrasen theme ---------- */
 .win.theme-tgui { color: #fff; border: 1px solid #161616; border-radius: 0; font-family: Verdana, Geneva, sans-serif; font-size: 12px;
   background: linear-gradient(to bottom, #2a2a2a 0%, #202020 100%); }

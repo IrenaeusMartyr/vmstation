@@ -8,7 +8,7 @@ Every `.dm` file in the original `code/` folder, and the files in this repositor
 - **typetree only**: its types exist in `server/data/types` with their vars (they can be spawned, mapped and examined), but nothing gives them behaviour beyond their parent type.
 - **not ported**: no types and nothing of ours refers to it (procs, helpers, defines, UI and subsystems that were rewritten or skipped).
 
-Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
+Totals: 1351 ported, 1112 typetree only, 465 not ported, 2928 files.
 
 ## code
 
@@ -128,7 +128,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | cmp.dm | not ported | 0 | - |
 | config.dm | not ported | 0 | - |
 | dates.dm | not ported | 0 | - |
-| dna.dm | not ported | 0 | - |
+| dna.dm | ported | 0 | [src/game/genetics/mutation.ts](../server/src/game/genetics/mutation.ts) |
 | files.dm | not ported | 0 | - |
 | game.dm | ported | 0 | [src/game/power/power_failure.ts](../server/src/game/power/power_failure.ts) |
 | global_lists.dm | not ported | 0 | - |
@@ -177,7 +177,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | bitfields.dm | not ported | 0 | - |
 | configuration.dm | not ported | 0 | - |
 | game_modes.dm | not ported | 0 | - |
-| genetics.dm | not ported | 0 | - |
+| genetics.dm | ported | 0 | [src/game/genetics/mutation.ts](../server/src/game/genetics/mutation.ts) |
 | logging.dm | not ported | 0 | - |
 | misc.dm | not ported | 0 | - |
 | regexes.dm | not ported | 0 | - |
@@ -211,7 +211,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 |---|---|---|---|
 | adjacent.dm | not ported | 0 | - |
 | ai.dm | ported | 0 | [src/game/click.ts](../server/src/game/click.ts), [src/game/machinery/doors.ts](../server/src/game/machinery/doors.ts) |
-| click.dm | ported | 1 | [src/game/click.ts](../server/src/game/click.ts) |
+| click.dm | ported | 1 | [src/game/click.ts](../server/src/game/click.ts), [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
 | cyborg.dm | not ported | 0 | - |
 | drag_drop.dm | ported | 2 | [src/engine/item.ts](../server/src/engine/item.ts), [src/game/antag/gang.ts](../server/src/game/antag/gang.ts), [src/game/combat/weapons.ts](../server/src/game/combat/weapons.ts), [src/game/items/items.ts](../server/src/game/items/items.ts), [src/game/mining/dwarf_industry.ts](../server/src/game/mining/dwarf_industry.ts), [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | item_attack.dm | not ported | 0 | - |
@@ -219,7 +219,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | other_mobs.dm | not ported | 0 | - |
 | overmind.dm | ported | 0 | [src/game/antag/blob/overmind.ts](../server/src/game/antag/blob/overmind.ts), [src/game/click.ts](../server/src/game/click.ts) |
 | pai.dm | not ported | 0 | - |
-| telekinesis.dm | typetree only | 1 | - |
+| telekinesis.dm | ported | 1 | [src/engine/atom.ts](../server/src/engine/atom.ts), [src/game/telekinesis.ts](../server/src/game/telekinesis.ts) |
 
 ## code/_onclick/hud
 
@@ -379,7 +379,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | datacore.dm | ported | 4 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | datum.dm | ported | 1 | [src/game/index.ts](../server/src/game/index.ts) |
 | datumvars.dm | not ported | 0 | - |
-| dna.dm | ported | 2 | [src/game/genetics/dna.ts](../server/src/game/genetics/dna.ts) |
+| dna.dm | ported | 2 | [src/game/genetics/dna.ts](../server/src/game/genetics/dna.ts), [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
 | dog_fashion.dm | ported | 26 | [src/game/mobs/animals/pets.ts](../server/src/game/mobs/animals/pets.ts) |
 | ductnet.dm | typetree only | 1 | - |
 | embedding_behavior.dm | ported | 1 | [src/game/mobs/embedding.ts](../server/src/game/mobs/embedding.ts) |
@@ -393,7 +393,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | martial.dm | ported | 1 | [src/game/combat/martial.ts](../server/src/game/combat/martial.ts) |
 | mind.dm | typetree only | 1 | - |
 | mutable_appearance.dm | not ported | 0 | - |
-| mutations.dm | ported | 2 | [src/game/genetics/dna.ts](../server/src/game/genetics/dna.ts), [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| mutations.dm | ported | 2 | [src/game/genetics/mutation.ts](../server/src/game/genetics/mutation.ts), [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
 | numbered_display.dm | typetree only | 1 | - |
 | outfit.dm | ported | 1 | [src/game/mining/dwarves.ts](../server/src/game/mining/dwarves.ts) |
 | position_point_vector.dm | typetree only | 3 | - |
@@ -573,7 +573,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | pierrot_throat.dm | typetree only | 1 | - |
 | retrovirus.dm | typetree only | 1 | - |
 | rhumba_beat.dm | typetree only | 1 | - |
-| transformation.dm | ported | 9 | [src/game/disease/transformations.ts](../server/src/game/disease/transformations.ts) |
+| transformation.dm | ported | 9 | [src/game/disease/transformations.ts](../server/src/game/disease/transformations.ts), [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
 | tuberculosis.dm | typetree only | 1 | - |
 | wizarditis.dm | typetree only | 1 | - |
 
@@ -683,19 +683,19 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 
 | Original file | Status | Types | Our files |
 |---|---|---|---|
-| _combined.dm | ported | 5 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts) |
-| actions.dm | typetree only | 5 | - |
-| antenna.dm | typetree only | 3 | - |
-| body.dm | typetree only | 18 | - |
-| chameleon.dm | typetree only | 1 | - |
+| _combined.dm | ported | 5 | [src/game/genetics/mutation.ts](../server/src/game/genetics/mutation.ts) |
+| actions.dm | ported | 5 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| antenna.dm | ported | 3 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| body.dm | ported | 18 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| chameleon.dm | ported | 1 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
 | cold.dm | typetree only | 2 | - |
-| hulk.dm | typetree only | 1 | - |
-| radioactive.dm | typetree only | 1 | - |
-| sight.dm | typetree only | 5 | - |
-| space_adaptation.dm | typetree only | 1 | - |
-| speech.dm | typetree only | 9 | - |
-| telekinesis.dm | typetree only | 1 | - |
-| touch.dm | typetree only | 2 | - |
+| hulk.dm | ported | 1 | [src/engine/atom.ts](../server/src/engine/atom.ts), [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| radioactive.dm | ported | 1 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| sight.dm | ported | 5 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| space_adaptation.dm | ported | 1 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| speech.dm | ported | 9 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| telekinesis.dm | ported | 1 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
+| touch.dm | ported | 2 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts) |
 
 ## code/datums/ruins
 
@@ -709,7 +709,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | Original file | Status | Types | Our files |
 |---|---|---|---|
 | buffs.dm | ported | 26 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
-| debuffs.dm | ported | 37 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
+| debuffs.dm | ported | 37 | [src/game/genetics/mutations.ts](../server/src/game/genetics/mutations.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | gas.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | neutral.dm | ported | 8 | [src/game/combat/magic_bolts_extra.ts](../server/src/game/combat/magic_bolts_extra.ts), [src/game/mining/kinetic.ts](../server/src/game/mining/kinetic.ts), [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
 | status_effect.dm | ported | 3 | [src/game/status_effects.ts](../server/src/game/status_effects.ts) |
@@ -926,7 +926,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | bank_machine.dm | ported | 1 | [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts) |
 | buttons.dm | ported | 22 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
 | cell_charger.dm | ported | 1 | [src/game/machinery/station.ts](../server/src/game/machinery/station.ts) |
-| cloning.dm | ported | 3 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
+| cloning.dm | ported | 3 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | constructable_frame.dm | ported | 2 | [src/game/machinery/construction.ts](../server/src/game/machinery/construction.ts) |
 | dance_machine.dm | ported | 4 | [src/game/machinery/jukebox.ts](../server/src/game/machinery/jukebox.ts) |
 | defibrillator_mount.dm | ported | 2 | [src/game/medical/defib_mount.ts](../server/src/game/medical/defib_mount.ts) |
@@ -996,16 +996,16 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | camera.dm | ported | 22 | [src/game/machinery/camera_console.ts](../server/src/game/machinery/camera_console.ts), [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | camera_advanced.dm | ported | 7 | [src/game/antag/abductor_machines.ts](../server/src/game/antag/abductor_machines.ts), [src/game/antag/clock_extras.ts](../server/src/game/antag/clock_extras.ts) |
 | card.dm | ported | 7 | [src/game/machinery/idconsole.ts](../server/src/game/machinery/idconsole.ts) |
-| cloning.dm | ported | 1 | [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
+| cloning.dm | ported | 1 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts), [src/game/medical/medical.ts](../server/src/game/medical/medical.ts) |
 | communications.dm | ported | 2 | [src/game/machinery/comms.ts](../server/src/game/machinery/comms.ts) |
 | crew.dm | ported | 3 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
-| dna_console.dm | ported | 1 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts) |
+| dna_console.dm | ported | 1 | [client/src/game/kinds_machines.ts](../client/src/game/kinds_machines.ts), [src/game/genetics/console.ts](../server/src/game/genetics/console.ts) |
 | launchpad_control.dm | ported | 1 | [src/game/machinery/launchpad.ts](../server/src/game/machinery/launchpad.ts) |
 | law.dm | ported | 3 | [src/game/silicon/upload.ts](../server/src/game/silicon/upload.ts) |
 | medical.dm | ported | 3 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | pod.dm | ported | 4 | [src/game/machinery/pod_control.ts](../server/src/game/machinery/pod_control.ts) |
 | robot.dm | ported | 1 | [src/game/machinery/control_consoles.ts](../server/src/game/machinery/control_consoles.ts) |
-| security.dm | ported | 3 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
+| security.dm | ported | 3 | [client/src/game/kinds_machines.ts](../client/src/game/kinds_machines.ts), [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
 | station_alert.dm | ported | 1 | [src/game/machinery/monitors.ts](../server/src/game/machinery/monitors.ts) |
 | teleporter.dm | ported | 1 | [src/game/machinery/teleporter.ts](../server/src/game/machinery/teleporter.ts) |
 | warrant.dm | ported | 1 | [src/game/machinery/consoles.ts](../server/src/game/machinery/consoles.ts) |
@@ -1278,7 +1278,7 @@ Totals: 1336 ported, 1125 typetree only, 467 not ported, 2928 files.
 | cardboard_cutouts.dm | ported | 2 | [src/game/objects/oddments.ts](../server/src/game/objects/oddments.ts) |
 | cards_ids.dm | ported | 49 | [src/game/items/items.ts](../server/src/game/items/items.ts) |
 | charter.dm | typetree only | 2 | - |
-| chromosome.dm | typetree only | 6 | - |
+| chromosome.dm | ported | 6 | [src/game/genetics/console.ts](../server/src/game/genetics/console.ts) |
 | chrono_eraser.dm | typetree only | 5 | - |
 | cigs_lighters.dm | ported | 30 | [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/items/matches.ts](../server/src/game/items/matches.ts), [src/game/items/vape.ts](../server/src/game/items/vape.ts) |
 | clown_items.dm | ported | 9 | [src/game/items/gear.ts](../server/src/game/items/gear.ts), [src/game/objects/janitorial.ts](../server/src/game/objects/janitorial.ts) |

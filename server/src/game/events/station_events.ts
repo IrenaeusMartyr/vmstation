@@ -214,8 +214,8 @@ registerEvent({ id: "disease_outbreak", name: "Disease Outbreak", path: "/datum/
           if (!hasDNA(H) || H.isBlind()) continue;
           D = makeDisease(virusType);
           D.strainData.name = H.realName;
-          D.strainData.UI = getDNA(H).ui;
-          D.strainData.SE = new Map(getDNA(H).index);
+          D.strainData.UI = getDNA(H).uniIdentity;
+          D.strainData.SE = new Map(getDNA(H).mutationIndex);
         } else D = makeDisease(virusType!);
       } else D = new AdvanceRandom("/datum/disease/advance/random", maxSeverity, maxSeverity);
       D.carrier = true;

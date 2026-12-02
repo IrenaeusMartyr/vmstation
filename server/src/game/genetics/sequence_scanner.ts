@@ -10,11 +10,14 @@ import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
 import { world } from "../../engine/world";
 import { Carbon } from "../mobs/human";
-import { getDNA, genetics, DEFS, DNA_MUTATION_BLOCKS } from "./dna";
+import { getDNA, hasDNA, DNA_MUTATION_BLOCKS } from "./dna";
+import { getInitializedMutation, discoveredMutations } from "./mutation";
 
 const e = escapeHtml;
 
 export class SequenceScanner extends Item {
+  /** attack_self_tk() */
+  override attackSelfTk(_user: Mob) {}
   override type = "/obj/item/sequence_scanner";
   /** The console's discovered mutations, as of the last time it was synced */
   discovered = new Set<string>();
@@ -32,21 +35,21 @@ export class SequenceScanner extends Item {
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity || !target.isType("/obj/machinery/computer/scan_consolenew")) return;
     user.toChat(`<span class='notice'>${e(this.name)} database updated.</span>`);
-    this.discovered = new Set(genetics.discovered);
+    this.discovered = discoveredMutations;
   }
   /** gene_scan() */
   geneScan(c: Mob, user: Mob) {
-    if (!(c instanceof Carbon)) return;
-    this.buffer = new Map(getDNA(c).index);
+    if (!(c instanceof Carbon) || !hasDNA(c)) return;
+    // The subject's own index, as the original keeps the list itself
+    this.buffer = getDNA(c).mutationIndex;
     user.toChat(`<span class='notice'>Subject ${e(c.name)}'s DNA sequence has been saved to buffer.</span>`);
     for (const id of this.buffer.keys()) user.toChat(`<span class='notice'>${e(this.displayName(id))}</span>`);
   }
   /** get_display_name() */
   displayName(id: string) {
-    const d = DEFS.get(id);
-    if (!d) return "ERROR";
-    const alias = genetics.aliases.get(id) ?? "Unknown";
-    return this.discovered.has(id) ? `${d.name} (${alias})` : alias;
+    const HM = getInitializedMutation(id);
+    if (!HM) return "ERROR";
+    return this.discovered.has(id) ? `${HM.name} (${HM.alias})` : HM.alias;
   }
   override attackSelf(user: Mob) {
     if (!this.buffer?.size || !this.ready) return;

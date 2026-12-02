@@ -18,6 +18,19 @@ import { pick, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
 
 export class SimpleAnimal extends Living {
+  /** attack_hulk(): a fifteen brute punch */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    if (user.intent !== Intent.Harm) return false;
+    if ((user as Living).hasTrait?.(Trait.Pacifism)) {
+      user.toChat(`<span class='warning'>You don't want to hurt ${escapeHtml(this.name)}!</span>`);
+      return false;
+    }
+    super.attackHulk(user, true);
+    this.playSound("punch", 25, true, -1);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} punches ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} punches you!</span>`);
+    this.adjustBruteLoss(15);
+    return true;
+  }
   override type = "/mob/living/simple_animal";
   iconLiving = "";
   iconDead = "";

@@ -1025,7 +1025,7 @@ export class InfernalContract extends Paper {
     if (!owner || !h.ckey) return false;
     switch (this.contractType) {
       case "power":
-        getDNA(h).add("hulk");
+        getDNA(h).addMutation("/datum/mutation/human/hulk");
         world.spawn<Item & { insert?(h: Human): void }>("/obj/item/organ/regenerative_core", h.getTurf()).insert?.(h);
         break;
       case "wealth": mindAddSpell(h, createSpell(`${SPELL}/targeted/summon_wealth`)); break;
@@ -1049,7 +1049,7 @@ export class InfernalContract extends Paper {
         mindAddSpell(h, createSpell(`${SPELL}/targeted/conjure_item/spellpacket/robeless`));
         mindAddSpell(h, createSpell(`${SPELL}/aoe_turf/knock`));
         break;
-      case "knowledge": getDNA(h).add("thermal/x_ray"); break;
+      case "knowledge": getDNA(h).addMutation("/datum/mutation/human/thermal/x_ray"); break;
       case "friend": mindAddSpell(h, createSpell(`${SPELL}/targeted/summon_friend`)); break;
     }
     this.signed = true;

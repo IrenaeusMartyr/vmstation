@@ -34,6 +34,8 @@ export class Mob extends Movable {
   client: Player | null = null;
   /** ckey of whoever last owned this mob, so we know whos body this is */
   ckey: string | null = null;
+  /** logging[LOG_SAY]: this mob's spoken lines, oldest first, as log_talk() wrote them */
+  sayLog: string[] = [];
   realName = "";
   stat: Stat = Stat.Conscious;
   intent: Intent = Intent.Help;
@@ -348,9 +350,13 @@ export class Mob extends Movable {
     if (d) this.dir = d;
   }
 
-  /** Wiggle at something we hit */
-  doAttackAnimation(target: Atom, item?: Item | null) {
-    world.fx({ kind: "attack", id: this.id, target: target.id, icon: item?.icon, state: item?.iconState }, this);
+  /** mob/attack_tk(): mobs can't be telekinetically grabbed or attacked */
+  override attackTk(_user: Mob) {}
+
+  /** do_attack_animation(): wiggle at something we hit, with the item or an effect icon (ATTACK_EFFECT_SMASH etc) over it */
+  doAttackAnimation(target: Atom, item?: Item | null, visualEffectIcon?: string | null) {
+    if (visualEffectIcon && !item) world.fx({ kind: "attack", id: this.id, target: target.id, icon: "icons/effects/effects", state: visualEffectIcon }, this);
+    else world.fx({ kind: "attack", id: this.id, target: target.id, icon: item?.icon, state: item?.iconState }, this);
   }
 
   /** examine something (shift click) */

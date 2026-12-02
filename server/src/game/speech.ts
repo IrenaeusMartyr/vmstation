@@ -528,7 +528,10 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
       messageMode = MODE_WHISPER_CRIT;
       succumbed = true;
     }
-  } else log(LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+  } else {
+    log(LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+    mob.sayLog.push(`"${message}"`);
+  }
   message = treatMessage(mob, message);
   // COMSIG_MOB_SAY: tongues, genes, brain traumas and anything else that changes what's said
   const args: SpeechArgs = { message, spans, language, mode: messageMode, uppercase: false };

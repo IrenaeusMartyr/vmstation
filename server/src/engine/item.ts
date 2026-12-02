@@ -215,4 +215,17 @@ export class Item extends Obj {
     if (this.anchored) return false;
     return user.putInActiveHand(this, true);
   }
+  /** attack_hulk(): items aren't smashed */
+  override attackHulk(_user: Mob, _doesAttackAnimation = false): boolean {
+    return false;
+  }
+  /** attack_tk(): always a telekinetic grab */
+  override attackTk(user: Mob) {
+    if (user.stat) return;
+    world.events.emit("attackTkGrab", this, user);
+  }
+  /** attack_self_tk(): the same as using it in hand */
+  override attackSelfTk(user: Mob) {
+    this.attackSelf(user);
+  }
 }

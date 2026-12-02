@@ -38,6 +38,9 @@ export const CANT_UNFASTEN = 0;
 export const FAILED_UNFASTEN = 1;
 export const SUCCESSFUL_UNFASTEN = 2;
 
+/** What a hulk shouts as it smashes something solid */
+export const HULK_SHOUTS = [";RAAAAAAAARGH!", ";HNNNNNNNNNGGGGGGH!", ";GWAAAAAAAARRRHHH!", "NNNNNNNNGGGGGGGGHH!", ";AAAAAAARRRGH!"];
+
 export class Obj extends Movable {
   override type = "/obj";
 
@@ -135,6 +138,29 @@ export class Obj extends Movable {
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
     if (this.objIntegrity <= 0) this.objDestruction(damageType);
     return dealt;
+  }
+
+  /** hulk_damage(): the damage a hulk's punch does to it, reduced by melee armour */
+  hulkDamage() {
+    return 150;
+  }
+  /** attack_hulk(): on harm intent, the hulk smashes it */
+  override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
+    if (user.intent !== Intent.Harm) return false;
+    super.attackHulk(user, true);
+    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} smashes ${escapeHtml(this.name)}!</span>`, `<span class='danger'>You smash ${escapeHtml(this.name)}!</span>`);
+    if (this.density) {
+      this.playSound("sound/effects/meteorimpact.ogg", 100, true);
+      user.say(HULK_SHOUTS[Math.floor(Math.random() * HULK_SHOUTS.length)]);
+    } else this.playSound("sound/effects/bang.ogg", 50, true);
+    this.takeDamage(this.hulkDamage(), "brute", "melee", false);
+    return true;
+  }
+  /** attack_tk(): anchored things get the unarmed attack, loose ones a telekinetic grab */
+  override attackTk(user: Mob) {
+    if (user.stat) return;
+    if (this.anchored) return super.attackTk(user);
+    world.events.emit("attackTkGrab", this, user);
   }
 
   /** play_attack_sound(): the clang (or glass knock, or squelch) of something getting hit */

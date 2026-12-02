@@ -389,6 +389,7 @@ import "./objects/artstuff";
 import "./items/office";
 import "./genetics/mutations";
 import "./genetics/console";
+import "./telekinesis";
 import "./genetics/sequence_scanner";
 import "./mobs/bots/bot";
 import "./mobs/bots/secbot";

@@ -9,7 +9,8 @@ import { Stat } from "../../engine/mob";
 import { Living } from "../mobs/living";
 import { Carbon, Human, BLOOD_VOLUME_NORMAL, randomName as randomHumanName } from "../mobs/human";
 import { takeOverallDamage, getDamagedBodyparts, BODYPART_ORGANIC } from "../mobs/bodyparts";
-import { getDNA, hasDNA, badMutations, notGoodMutations } from "../genetics/dna";
+import { getDNA, hasDNA, randmut, domutcheck } from "../genetics/dna";
+import { badMutations, notGoodMutations, getInitializedMutation, RACEMUT, type Mutation } from "../genetics/mutation";
 import { locationAccessible } from "../medical/surgery";
 import { metabolize } from "../reagents/effects";
 import { getLumcount } from "../lighting";
@@ -460,7 +461,8 @@ registerSymptom("/datum/symptom/flesh_death", FleshDeath);
 // ---- genetics.dm ----
 /** Deoxyribonucleic Acid Saboteur: random bad mutations, undone when cured */
 class GeneticMutation extends Symptom {
-  possibleMutations: string[] = [];
+  possibleMutations: Mutation[] = [];
+  /** The DNA's mutation index itself, as the original keeps the list rather than a copy */
   archivedDna: Map<string, string> | null = null;
   noReset = false;
   override start(A: AdvanceDisease) {
@@ -473,9 +475,10 @@ class GeneticMutation extends Symptom {
       this.symptomDelayMax = 60;
     }
     if (A.properties.resistance >= 8) this.power = 2;
-    this.possibleMutations = [...badMutations(), ...notGoodMutations()].map((d) => d.id).filter((id) => id !== "race");
+    const race = getInitializedMutation(RACEMUT);
+    this.possibleMutations = [...new Set([...badMutations, ...notGoodMutations])].filter((m) => m !== race);
     const M = A.affectedMob;
-    if (M instanceof Carbon && hasDNA(M)) this.archivedDna = new Map(getDNA(M).index);
+    if (M instanceof Carbon && hasDNA(M)) this.archivedDna = getDNA(M).mutationIndex;
     return true;
   }
   override activate(A: AdvanceDisease) {
@@ -485,8 +488,9 @@ class GeneticMutation extends Symptom {
     if (A.stage >= 4) {
       warn(C, ["Your skin feels itchy.", "You feel light headed."]);
       const d = getDNA(C);
-      for (const id of this.possibleMutations) d.remove(id);
-      for (let i = 0; i < this.power; i++) if (this.possibleMutations.length) d.add(pick(this.possibleMutations));
+      // The group holds the global instances, so nothing in it is ever removed, as in the original
+      d.removeMutationGroup(this.possibleMutations);
+      for (let i = 0; i < this.power; i++) if (this.possibleMutations.length) randmut(C, this.possibleMutations.map((m) => m.type));
     }
     return true;
   }
@@ -495,8 +499,8 @@ class GeneticMutation extends Symptom {
     const M = A.affectedMob;
     if (!this.noReset && M instanceof Carbon && this.archivedDna && hasDNA(M)) {
       const d = getDNA(M);
-      d.index = new Map(this.archivedDna);
-      d.check();
+      d.mutationIndex = this.archivedDna;
+      domutcheck(M);
     }
     return true;
   }

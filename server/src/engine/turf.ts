@@ -2,10 +2,17 @@
 import { dirOffset } from "@vmstation/shared";
 import { Atom } from "./atom";
 import type { Movable } from "./movable";
+import type { Mob } from "./mob";
 import type { Area } from "./area";
 import { world } from "./world";
 
 export class Turf extends Atom {
+  /** turf/attack_hand(): drags whatever the user is pulling onto this tile */
+  override attackHand(user: Mob): boolean {
+    if (super.attackHand(user)) return true;
+    world.events.emit("movePulled", user, this);
+    return false;
+  }
   override type = "/turf";
 
   // Turfs know where they are directly, no need to walk up the loc chain

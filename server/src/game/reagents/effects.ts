@@ -13,7 +13,8 @@ import { resolvedVars } from "../../engine/typetree";
 import type { Turf } from "../../engine/turf";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { getDNA, easyRandmut, randmutI, Quality, MutClass } from "../genetics/dna";
+import { getDNA, hasDNA, easyRandmut, randmuti, updateappearance, domutcheck } from "../genetics/dna";
+import { POSITIVE, NEGATIVE, MINOR_NEGATIVE, MUT_NORMAL, MUT_EXTRA } from "../genetics/mutation";
 import { Reagents, REAGENTS, TOUCH, INGEST, VAPOR, PATCH, INJECT, type ReagentEntry } from "./holder";
 import { prob, rand, pick } from "../util";
 import { OpenTurf } from "../turfs/turfs";
@@ -133,18 +134,22 @@ E("toxin/plasma", { life: (m) => { if (m instanceof Human && m.species.id === "p
 // genetics. Original mutagen: injected/drunk = scrambled ui + a (98% bad) random mutation, plus rads while its in you
 E("toxin/mutagen", {
   touch: (m, method, vol) => {
-    if (!(m instanceof Carbon)) return;
+    // No robots, AIs, aliens, Ians or other mobs
+    if (!(m instanceof Carbon) || !hasDNA(m)) return;
     if ((method === VAPOR && prob(Math.min(33, vol))) || method === INGEST || method === PATCH || method === INJECT) {
-      randmutI(m);
-      easyRandmut(m, prob(98) ? Quality.Negative | Quality.MinorNegative : Quality.Positive);
-      getDNA(m).check();
+      randmuti(m);
+      if (prob(98)) easyRandmut(m, NEGATIVE + MINOR_NEGATIVE);
+      else easyRandmut(m, POSITIVE);
+      updateappearance(m);
+      domutcheck(m);
     }
   },
   life: (m) => void (m.radiation += 5),
 });
 E("medicine/mutadone", { life: (m) => {
   m.jitteriness = 0;
-  getDNA(m).removeAll([MutClass.Normal, MutClass.Extra], true);
+  if (m instanceof Carbon && hasDNA(m)) getDNA(m).removeAllMutations([MUT_NORMAL, MUT_EXTRA], true);
+  if (!m.destroyed && m instanceof Carbon) updateappearance(m, true, false, true);
 } });
 E("medicine/potass_iodide", { life: (m) => void (m.radiation -= Math.min(m.radiation, 8)) });
 E("uranium", { life: (m) => void (m.radiation += 1) });

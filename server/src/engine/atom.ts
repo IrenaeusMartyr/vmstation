@@ -231,6 +231,22 @@ export class Atom extends Datum {
   attackAI(user: Mob): boolean {
     return this.attackHand(user);
   }
+  /** attack_hulk(): a hulk's punch (datums/mutations/hulk.dm). A true return replaces the unarmed attack */
+  attackHulk(user: Mob, doesAttackAnimation = false): boolean {
+    world.events.emit("hulkAttacked", this, user);
+    if (doesAttackAnimation) {
+      user.changeNextMove(8);
+      world.events.emit("logCombat", user, this, "punched", "hulk powers");
+      user.doAttackAnimation(this, null, "smash");
+    }
+    return false;
+  }
+  /** attack_tk(): a telekinetic click, by default the user's unarmed attack from a distance (_onclick/telekinesis.dm) */
+  attackTk(user: Mob): void {
+    world.events.emit("attackTk", this, user);
+  }
+  /** attack_self_tk(): using a telekinetically held thing on itself */
+  attackSelfTk(_user: Mob): void {}
   /** emag'd. return true if something happened */
   emagAct(user: Mob | null): boolean {
     return false;

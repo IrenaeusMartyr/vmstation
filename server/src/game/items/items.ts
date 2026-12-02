@@ -158,6 +158,10 @@ export class Emag extends Item {
 
 // ---- pda ----
 export class Pda extends Item implements UIHost {
+  /** attack_self_tk() */
+  override attackSelfTk(user: Mob) {
+    user.toChat("<span class='warning'>The PDA's capacitive touch screen doesn't seem to respond!</span>");
+  }
   override type = "/obj/item/pda";
   idCard: IdCard | null = null;
   owner: string | null = null;
