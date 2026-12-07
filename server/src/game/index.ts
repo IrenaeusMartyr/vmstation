@@ -250,7 +250,7 @@ import "./mobs/animals/farm";
 import "./mobs/animals/pets";
 import "./mobs/animals/morph";
 import "./mobs/animals/spiders";
-import "./mobs/animals/parrot";
+import { loadPoly } from "./mobs/animals/parrot";
 import "./mining/mobs";
 import "./mining/megafauna";
 import "./mining/processing";
@@ -550,7 +550,8 @@ export async function bootGame() {
   const djStation: [string, number, number] = ["RandomRuins/SpaceRuins/DJstation.json", 118, 116];
   world.loadSpaceLevel("Deep Space", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [djStation] : pickSpaceRuins(255, 255, [djStation]));
   placeLostRadio();
-  // SSpersistence: the engraved messages from earlier rounds
+  // SSpersistence: Poly's phrases, then the engraved messages from earlier rounds
+  loadPoly();
   if (process.env.VMSTATION_ENV !== "testing") info(`engraved messages: ${loadChiselMessages()}`);
   // away mission for the gateway, one random pick per boot like the original awaymissionconfig
   const away = settings.game.awayMissions ?? [];

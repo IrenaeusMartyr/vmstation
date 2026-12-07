@@ -2,6 +2,7 @@
 // repeat them (Poly yells at engineering over the radio), perch on consoles and machines, swoop down to steal
 // small things from tables and hands, peck whoever hits them (or flee if hurt), and love crackers. Poly remembers
 // what it learned and how many shifts it has survived, and sometimes comes back as a ghost
+import { twitterize } from "../../twitterize";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -417,6 +418,16 @@ export class Parrot extends SimpleAnimal {
 }
 
 /** Poly: the engineers' parrot, with a memory that outlives the shift */
+/** SSpersistence.LoadPoly(): the first living Poly's phrases go to polytalk.json */
+export function loadPoly(): void {
+  for (const P of world.mobs) {
+    if (!(P instanceof Poly) || P.stat === Stat.Dead) continue;
+    twitterize(P.speechBuffer, SAVES, "polytalk");
+    // Who's been duping the bird?!
+    break;
+  }
+}
+
 export class Poly extends Parrot {
   override type = "/mob/living/simple_animal/parrot/Poly";
   memorySaved = false;

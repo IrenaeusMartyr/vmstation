@@ -21,6 +21,8 @@ export interface AppSettings {
   game: { enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
+    /** LOG_TWITTER: export Poly's phrases to a JSON file of tweet sized lines */
+    logTwitter: boolean;
     /** USE_EXP_TRACKING: record playtime by job and role */
     useExpTracking: boolean;
     /** USE_EXP_RESTRICTIONS_HEADS: heads of staff and the AI need playtime */
@@ -175,6 +177,7 @@ export function loadSettings(): AppSettings {
     },
     links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD") },
     game: {
+      logTwitter: bool("LOG_TWITTER", false),
       useExpTracking: bool("USE_EXP_TRACKING", false),
       useExpRestrictionsHeads: bool("USE_EXP_RESTRICTIONS_HEADS", false),
       useExpRestrictionsHeadsHours: num("USE_EXP_RESTRICTIONS_HEADS_HOURS", 0),
