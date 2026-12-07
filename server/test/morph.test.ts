@@ -24,6 +24,10 @@ test("morph", async () => {
   click(locker, { shift: true });
   assert.ok(m.morphed && m.form === locker, "disguised");
   assert.equal(m.appearance().name, locker.name, "looks like the locker");
+  assert.equal(m.name, locker.name, "the appearance carries the name");
+  assert.ok((m.appearance().alpha ?? 255) >= 150);
+  const { canTrack } = await import("../src/game/mobs/silicon");
+  assert.ok(!canTrack(m, null), "cameras can't follow a disguised morph");
   const h = world.spawn<any>("/mob/living/carbon/human", at(7, 5));
   h.toChat = () => {};
   assert.ok(m.examine(h).join(" ").includes("doesn't look quite right"), "close examiners notice");
@@ -33,8 +37,16 @@ test("morph", async () => {
   await new Promise((r) => setTimeout(r, 5));
   assert.notEqual(crowbar.loc, m, "no eating in disguise");
   m.morphTime = 0;
+  const seen: string[] = [];
+  const watcher = h.toChat;
+  h.client = m.client;
+  h.toChat = (s: string) => seen.push(s);
   click(m, { shift: true });
+  h.toChat = watcher;
+  h.client = null;
   assert.ok(!m.morphed, "restored");
+  assert.equal(m.name, "morph");
+  assert.ok(seen.some((s) => s.includes(`${locker.name} suddenly collapses in on itself`)), "the collapse still wears the disguise's name");
 
   // Eat the crowbar, then a corpse to heal
   click(crowbar);
@@ -55,6 +67,21 @@ test("morph", async () => {
   locker.forceMove(at(9, 9));
   click(h);
   assert.ok(h.getBruteLoss() > before, "bitten");
+
+  // Wabbajacked, everything swallowed comes back up first
+  const { wabbajack } = await import("../src/game/combat/magic");
+  const m2 = world.spawn<any>("/mob/living/simple_animal/hostile/morph", at(15, 15));
+  const snack = world.spawn<any>("/obj/item/wrench", m2);
+  wabbajack(m2);
+  assert.ok(snack.loc?.isTurf?.(), "the wrench is back on the floor");
+
+  // The AI: with no target it disguises as something in view before going idle, and drops it to fight
+  const m3 = world.spawn<any>("/mob/living/simple_animal/hostile/morph", at(15, 3));
+  world.spawn<any>("/obj/structure/closet", at(16, 3));
+  m3.aiTick();
+  assert.ok(m3.morphed, "disguised while idle");
+  m3.aggro();
+  assert.ok(!m3.morphed, "restored to fight");
 
   // Death barfs everything back up
   m.death();

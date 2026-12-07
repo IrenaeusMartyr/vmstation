@@ -487,6 +487,7 @@ export function wabbajack(m: Living): Living | null {
   if (!(m instanceof Living) || m.stat === Stat.Dead || m.hasTrait(Trait.Godmode) || m.destroyed) return null;
   const at = m.getTurf();
   if (!at) return null;
+  m.wabbajackAct();
   // Everything they carry falls to the floor
   for (const i of [...m.contents]) if (i instanceof Item) {
     m.unequip(i, true);

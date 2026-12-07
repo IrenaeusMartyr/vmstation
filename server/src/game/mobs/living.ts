@@ -133,6 +133,9 @@ export class Living extends Mob {
   /** digitalinvis: the AI can't see this mob at all */
   digitalInvis = false;
   /** handle_diginvis(): hidden from the AI's view while digitally invisible */
+  /** wabbajack_act(): whatever a mob does just before the wabbajack replaces it */
+  wabbajackAct(): void {}
+
   visibleTo(m: Mob): boolean {
     return !(this.digitalInvis && m.isType("/mob/living/silicon/ai"));
   }

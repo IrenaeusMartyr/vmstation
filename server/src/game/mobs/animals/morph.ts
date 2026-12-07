@@ -37,6 +37,10 @@ export class Morph extends HostileAnimal {
   form: Movable | null = null;
   morphTime = 0;
   private baseSpeed = 2;
+  /** The copied thing's appearance at the moment of the change, its name included */
+  private disguise: Appearance | null = null;
+  /** The AI has gone idle (AI_IDLE) since it last had a target */
+  private aiIdle = false;
   override initialize() {
     super.initialize();
     this.faction = ["hostile"];
@@ -44,18 +48,13 @@ export class Morph extends HostileAnimal {
     this.visionRange = this.baseVisionRange = 1;
   }
 
-  /** The disguise is the copied thing's whole look, name and all */
+  /** appearance = target.appearance: the copied look, still turning with the morph */
   override appearance(): Appearance {
-    const f = this.form;
-    if (!this.morphed || !f || f.destroyed) return super.appearance();
-    const a = { ...f.appearance(), dir: f.dir };
-    a.alpha = Math.max(a.alpha ?? 255, 150);
-    delete (a as { px?: number }).px;
-    delete (a as { py?: number }).py;
-    return a;
+    if (!this.morphed || !this.disguise) return super.appearance();
+    return { ...this.disguise, dir: this.dir };
   }
   override examine(user: Mob): string[] {
-    if (!this.morphed || !this.form || this.form.destroyed) return super.examine(user);
+    if (!this.morphed || !this.form) return super.examine(user);
     const l = this.form.examine(user);
     if (Math.max(Math.abs(user.x - this.x), Math.abs(user.y - this.y)) <= 3) l.push("<span class='warning'>It doesn't look quite right...</span>");
     return l;
@@ -66,6 +65,7 @@ export class Morph extends HostileAnimal {
     return a instanceof Movable && (a instanceof Obj || a instanceof Mob) && !a.isType("/obj/effect") && !a.isType("/obj/singularity") && !(a instanceof Morph);
   }
 
+  /** ShiftClickOn(): only while the skin is still repairing does the click go on to examine */
   shiftClickOn(a: Atom): boolean {
     if (this.morphTime > Date.now() || this.stat) {
       this.toChat("<span class='warning'>Your chameleon skin is still repairing itself!</span>");
@@ -73,7 +73,6 @@ export class Morph extends HostileAnimal {
     }
     if (a === this) this.restore();
     else if (this.allowed(a)) this.assume(a);
-    else return false;
     return true;
   }
 
@@ -82,6 +81,20 @@ export class Morph extends HostileAnimal {
     this.morphed = true;
     this.form = target;
     this.visibleMessage(`<span class='warning'>${e(this.name)} suddenly twists and changes shape, becoming a copy of ${e(target.name)}!</span>`, `<span class='notice'>You twist your body and assume the form of ${e(target.name)}.</span>`);
+    // The appearance carries the name, but not the light, and the transform and pixel offsets go back to the morph's
+    const look: Appearance = { ...target.appearance() };
+    delete look.light;
+    delete look.lights;
+    delete look.opaque;
+    delete look.turn;
+    delete look.scale;
+    delete look.resize;
+    delete look.px;
+    delete look.py;
+    // Fucking chameleons
+    look.alpha = Math.max(look.alpha ?? 255, 150);
+    this.disguise = look;
+    this.name = target.name;
     // Morphed is weaker, and faster
     this.meleeDamageLower = this.meleeDamageUpper = this.meleeDamageDisguised;
     this.speed = 0;
@@ -93,7 +106,10 @@ export class Morph extends HostileAnimal {
     if (!this.morphed) return this.toChat("<span class='warning'>You're already in your normal form!</span>");
     this.morphed = false;
     this.form = null;
+    this.disguise = null;
+    // Still under the disguise's name
     this.visibleMessage("<span class='warning'>" + e(this.name) + " suddenly collapses in on itself, dissolving into a pile of green flesh!</span>", "<span class='notice'>You reform to your normal body.</span>");
+    this.name = "morph";
     this.meleeDamageLower = this.meleeDamageUpper = 20;
     this.speed = this.baseSpeed;
     this.morphTime = Date.now() + MORPH_COOLDOWN;
@@ -149,17 +165,25 @@ export class Morph extends HostileAnimal {
   }
   /** Aggro(), automated only: drop the disguise to fight */
   override aggro() {
+    this.aiIdle = false;
     super.aggro();
-    if (!this.client && this.morphed) this.restore();
+    this.restore();
   }
+  /** LoseAggro() only narrows the vision again. With no target the AI goes idle, which is AIShouldSleep() */
   override loseAggro() {
-    super.loseAggro();
     this.visionRange = 1;
-    // AIShouldSleep(): with nothing to do, disguise as something nearby
-    if (!this.client && !this.morphed && this.morphTime <= Date.now() && prob(10)) {
-      const things = [...world.inRange(this, 7)].filter((a): a is Movable => this.allowed(a) && a !== this);
-      if (things.length) this.assume(pick(things));
-    }
+    if (this.client || this.aiIdle) return;
+    this.aiIdle = true;
+    this.aiShouldSleep();
+  }
+  /** AIShouldSleep(): before dozing off, disguise as something in view */
+  private aiShouldSleep() {
+    const things = [...world.inRange(this, 7)].filter((a): a is Movable => this.allowed(a));
+    if (things.length) this.assume(pick(things));
+  }
+  /** wabbajack_act(): everything swallowed comes back up first */
+  override wabbajackAct() {
+    this.barfContents();
   }
   override death(gibbed = false) {
     if (this.morphed) {
@@ -179,6 +203,10 @@ export class Morph extends HostileAnimal {
   }
 }
 registerType("/mob/living/simple_animal/hostile/morph", Morph);
+// can_track(): the AI's cameras can't follow a disguised morph
+world.events.on("canTrack", (L: Living, block: { blocked: boolean }) => {
+  if (L instanceof Morph && L.morphed) block.blocked = true;
+});
 
 /** /datum/antagonist/morph: it does nothing! (Besides tracking) */
 export class MorphAntag extends AntagDatum {
