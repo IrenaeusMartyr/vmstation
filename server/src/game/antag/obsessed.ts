@@ -17,7 +17,7 @@ import { getOrganByType } from "../medical/organs";
 import { registerTraumaBehaviour, cureTrauma, gainTrauma, type Trauma } from "../medical/traumas";
 import { CIVILIAN_POSITIONS, ENGINEERING_POSITIONS, JOBS, MEDICAL_POSITIONS, NONHUMAN_POSITIONS, SCIENCE_POSITIONS, SECURITY_POSITIONS, SUPPLY_POSITIONS } from "../jobs";
 import type { Mind } from "../mind";
-import { AntagDatum, printObjectives, printPlayer } from "./antag";
+import { AntagDatum, printObjectives, printPlayer, registerAntag } from "./antag";
 import { AssassinateObjective, getAllContents, Objective, StealObjective } from "./objective";
 import { SpecialRole } from "./roles";
 import { log, LogCategory } from "../../log";
@@ -476,3 +476,4 @@ class ObsessedEvent extends RoundEvent {
   }
 }
 registerEvent({ id: "obsessed", name: "Obsession Awakening", path: "/datum/round_event_control/obsessed", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, event: ObsessedEvent });
+registerAntag(ObsessedAntag);

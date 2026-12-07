@@ -14,7 +14,7 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum, AntagTeam, allTeams, printPlayer, printObjectives } from "./antag";
+import { AntagDatum, AntagTeam, allTeams, printPlayer, printObjectives, registerAntag } from "./antag";
 import { Objective } from "./objective";
 import type { Mind } from "../mind";
 import { mindOf } from "../mind";
@@ -824,3 +824,4 @@ registerType("/obj/item/implant/abductor", RecallImplant);
 
 void messageAdmins;
 void (null as Turf | null);
+registerAntag(AbductorAgent, AbductorScientist, AbducteeAntag);

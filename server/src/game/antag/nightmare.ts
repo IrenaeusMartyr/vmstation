@@ -21,7 +21,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { takeOverallDamage, healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
 import { type Spell, TargetedSpell, registerSpell, createSpell, addSpell, removeSpell } from "../spells/spell";
 import { Space } from "../turfs/turfs";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { registerEvent } from "../events/events";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
@@ -363,4 +363,4 @@ class NightmareEvent extends GhostRole {
   }
 }
 registerEvent({ id: "nightmare", name: "Spawn Nightmare", path: "/datum/round_event_control/nightmare", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, event: NightmareEvent });
-
+registerAntag(NightmareAntag);

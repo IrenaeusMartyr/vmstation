@@ -12,7 +12,7 @@ import { registerType } from "../engine/registry";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Machinery } from "./machinery/machinery";
-import { AntagDatum } from "./antag/antag";
+import { AntagDatum, registerAntag } from "./antag/antag";
 import { HijackObjective } from "./antag/objective";
 import { getDNA } from "./genetics/dna";
 import { defineStatus, applyStatus, hasStatus } from "./status_effects";
@@ -228,3 +228,4 @@ export class MeatGrinder extends Obj {
   }
 }
 registerType("/obj/effect/meatgrinder", MeatGrinder);
+registerAntag(WishgranterAvatar);

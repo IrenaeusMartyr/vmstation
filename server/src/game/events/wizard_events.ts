@@ -20,7 +20,7 @@ import { Carp } from "../mobs/animals/hostiles";
 import { registerEvent, SSevents } from "./events";
 import { RoundEvent } from "./round_event";
 import { rightAndWrong, curseOfMadness, Imposter, isWizard } from "../antag/wizard";
-import { AntagDatum } from "../antag/antag";
+import { AntagDatum, registerAntag } from "../antag/antag";
 import { CustomObjective } from "../antag/objective";
 import { spellsOf, createSpell } from "../spells/spell";
 import { dnaOf, applyDna } from "../antag/changeling";
@@ -631,3 +631,4 @@ registerUI("ghostpossess", (p, _action, params) => {
 
 registerType("/obj/item/greentext", Greentext);
 registerType("/mob/living/simple_animal/hostile/carp/ranged", Magicarp);
+registerAntag(GreentextWinner);

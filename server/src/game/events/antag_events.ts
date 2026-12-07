@@ -5,7 +5,7 @@ import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { Human, randomName } from "../mobs/human";
-import { AntagDatum, AntagTeam } from "../antag/antag";
+import { AntagDatum, AntagTeam, registerAntag } from "../antag/antag";
 import { makeAbductorTeam } from "../antag/abductor";
 import { blobEventSpawn } from "../antag/blob/index";
 import { LoneOperative, OperativeRole } from "../antag/nukeops";
@@ -264,3 +264,4 @@ class PortalStormNarsie extends PortalStorm {
 }
 registerEvent({ id: "portal_storm_syndicate", name: "Portal Storm: Syndicate Shocktroops", path: "/datum/round_event_control/portal_storm_syndicate", fallbackWeight: 2, event: PortalStormSyndicate });
 registerEvent({ id: "portal_storm_narsie", name: "Portal Storm: Constructs", path: "/datum/round_event_control/portal_storm_narsie", fallbackWeight: 0, event: PortalStormNarsie });
+registerAntag(Separatist);

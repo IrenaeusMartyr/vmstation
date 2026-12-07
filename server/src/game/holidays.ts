@@ -13,7 +13,7 @@ import { Effect } from "./effects/effects";
 import { Human } from "./mobs/human";
 import { roundstartOverrides } from "./mobs/species";
 import { Living } from "./mobs/living";
-import { AntagDatum } from "./antag/antag";
+import { AntagDatum, registerAntag, registerAntagPrototype } from "./antag/antag";
 import { CustomObjective, MartyrObjective, ProtectNonhumanObjective, ProtectObjective } from "./antag/objective";
 import { registerEvent, eventHooks, SSevents } from "./events/events";
 import { RoundEvent } from "./events/round_event";
@@ -461,3 +461,6 @@ registerType("/obj/item/toy/xmas_cracker", XmasCracker);
 registerType("/obj/item/valentine", Valentine);
 registerType("/obj/item/reagent_containers/food/snacks/candyheart", CandyHeart);
 registerType("/obj/item/storage/spooky", TreatBag);
+registerAntag(Heartbreaker, SantaDatum);
+// The traitor panel's prototype: DM makes it with a bare new, so without the constructor's argument
+registerAntagPrototype(() => new ValentineDatum(null as never));

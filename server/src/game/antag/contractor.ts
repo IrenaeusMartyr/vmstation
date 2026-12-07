@@ -3,6 +3,7 @@
 // (modular_computers/file_system/programs/antagonist/contract_uplink.dm). A traitor who buys the contract kit logs
 // into its tablet to get kidnapping contracts: bring the target to the dropoff, call the extraction pod, put them
 // inside, and get paid in telecrystals and a cut of the ransom. Contract rep buys extras from the contractor hub.
+import { registerAntag } from "./antag";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -712,3 +713,4 @@ export class ContractorGuide extends Paper {
 registerType("/obj/item/computer_hardware/hard_drive/small/syndicate", SyndicateHardDrive);
 registerType("/obj/item/storage/box/syndicate/contract_kit", ContractKit);
 registerType("/obj/item/paper/contractor_guide", ContractorGuide);
+registerAntag(ContractorSupport);

@@ -18,6 +18,10 @@ import { ChatType } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Mind } from "../mind";
 import { addMoodEvent, clearMoodEvent } from "../mood";
+import { messageAdmins } from "../announce";
+import { keyName } from "../investigate";
+import { prompts } from "../input";
+import { MAX_MESSAGE_LEN } from "../speech";
 import type { Objective } from "./objective";
 
 /** can_hijack: how an antagonist alone on the shuttle affects a hijack */
@@ -34,6 +38,33 @@ type AntagClass = abstract new (...args: never[]) => AntagDatum;
 
 /** Every antagonist datum that exists (GLOB.antagonists) */
 export const allAntags: AntagDatum[] = [];
+
+/** subtypesof(/datum/antagonist): a prototype maker for every antagonist class, for the traitor panel */
+const antagFactories: (() => AntagDatum)[] = [];
+
+/** Adds antagonist classes to the traitor panel */
+export function registerAntag(...classes: (new () => AntagDatum)[]): void {
+  for (const C of classes) antagFactories.push(() => new C());
+}
+
+/** Adds an antagonist whose constructor takes arguments, with a maker for its prototype */
+export function registerAntagPrototype(make: () => AntagDatum): void {
+  antagFactories.push(make);
+}
+
+/** GLOB.antag_prototypes: one of each antagonist, by panel category. They are taken back out of GLOB.antagonists */
+export function antagPrototypes(): Map<string, AntagDatum[]> {
+  const out = new Map<string, AntagDatum[]>();
+  const types = subtypesOf("/datum/antagonist");
+  const ordered = antagFactories.map((make) => make()).sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type));
+  for (const A of ordered) {
+    allAntags.splice(allAntags.indexOf(A), 1);
+    const list = out.get(A.antagpanelCategory);
+    if (list) list.push(A);
+    else out.set(A.antagpanelCategory, [A]);
+  }
+  return new Map([...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
 
 /**
  * /datum/antagonist: an antagonist role held by a mind. Give one with `mind.addAntagDatum(new X())`,
@@ -208,16 +239,36 @@ export abstract class AntagDatum extends Datum {
     return !!p && p.prefs.beSpecial.includes(this.jobRank);
   }
 
-  /** admin_add(): an admin made someone into this */
-  adminAdd(newOwner: Mind, admin: Mob): void {
-    log(LogCategory.Admin, `${admin.ckey} made ${newOwner.key} into ${this.name}.`);
+  /** admin_add(): an admin made someone into this. Some ask the admin first, so the traitor panel waits */
+  adminAdd(newOwner: Mind, admin: Mob): void | Promise<void> {
+    messageAdmins(`${escapeHtml(keyName(admin))} made ${escapeHtml(keyName(newOwner.current))} into ${escapeHtml(this.name)}.`);
+    log(LogCategory.Admin, `${keyName(admin)} made ${keyName(newOwner.current)} into ${this.name}.`);
     newOwner.addAntagDatum(this);
   }
 
   /** admin_remove() */
-  adminRemove(admin: Mob): void {
-    log(LogCategory.Admin, `${admin.ckey} has removed ${this.name} antagonist status from ${this.ckey}.`);
+  adminRemove(admin: Mob | null): void {
+    if (!admin) return;
+    messageAdmins(`${escapeHtml(keyName(admin))} has removed ${escapeHtml(this.name)} antagonist status from ${escapeHtml(keyName(this.owner?.current))}.`);
+    log(LogCategory.Admin, `${keyName(admin)} has removed ${this.name} antagonist status from ${keyName(this.owner?.current)}.`);
     this.onRemoval();
+  }
+
+  /** show_in_antagpanel: false hides it from the traitor panel's add links, though a mind holding it still shows it */
+  get showInAntagpanel(): boolean {
+    return resolvedVars(this.type).showInAntagpanel !== false;
+  }
+
+  /** antagpanel_category: the traitor panel lists the antagonists of a category together */
+  get antagpanelCategory(): string {
+    return String(resolvedVars(this.type).antagpanelCategory ?? "Uncategorized");
+  }
+
+  /** edit_memory() */
+  async editMemory(user: Mob): Promise<void> {
+    const newMemo = await prompts.text(user, "Memory", "Write new memory", MAX_MESSAGE_LEN);
+    if (newMemo === null) return;
+    this.antagMemory = newMemo.trim().slice(0, MAX_MESSAGE_LEN - 1);
   }
 
   /** get_admin_commands(): extra buttons in the admin antagonist panel */
@@ -419,3 +470,27 @@ export function antagReport(): string {
   if (antagonists.length) result.push(antagonists[antagonists.length - 1].roundendReportFooter(), "</div>");
   return result.join("");
 }
+
+/** /datum/antagonist/custom: made by the traitor panel, for custom objectives */
+export class CustomAntag extends AntagDatum {
+  override type = "/datum/antagonist/custom";
+  override showNameInCheckAntagonists = true;
+  private customTeam: AntagTeam | null = null;
+
+  override createTeam(team: AntagTeam | null): void {
+    this.customTeam = team;
+  }
+
+  override getTeam(): AntagTeam | null {
+    return this.customTeam;
+  }
+
+  /** admin_add(): it needs a name first */
+  override async adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
+    const customName = await prompts.text(admin, "Custom antag", "Custom antagonist name:", MAX_MESSAGE_LEN);
+    if (!customName) return;
+    this.name = customName;
+    return super.adminAdd(newOwner, admin);
+  }
+}
+registerAntag(CustomAntag);

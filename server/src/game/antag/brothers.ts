@@ -1,7 +1,7 @@
 // Blood brothers, ported from modules/antagonists/brother/brother.dm: teams of two or three with shared
 // objectives and no uplink, who know each other from the start.
 import { escapeHtml } from "../../engine/atom";
-import { AntagDatum, AntagTeam, HijackStance, printPlayer } from "./antag";
+import { AntagDatum, AntagTeam, HijackStance, printPlayer, registerAntag } from "./antag";
 import { AssassinateObjective, DestroyObjective, EscapeObjective, HijackObjective, MaroonObjective, StealObjective, activeAIs, type Objective } from "./objective";
 import { SpecialRole } from "./roles";
 import { gameOptions } from "../gamemodes/game_options";
@@ -127,8 +127,8 @@ export class BloodBrother extends AntagDatum {
   }
 
   /** admin_add(): the admin picks the other brother from the living, and the two get a team of their own */
-  override adminAdd(newOwner: Mind, admin: Mob): void {
-    void this.adminAddBrother(newOwner, admin);
+  override adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
+    return this.adminAddBrother(newOwner, admin);
   }
 
   private async adminAddBrother(newOwner: Mind, admin: Mob): Promise<void> {
@@ -185,3 +185,4 @@ export class BloodBrother extends AntagDatum {
     this.giveMeetingArea();
   }
 }
+registerAntag(BloodBrother);

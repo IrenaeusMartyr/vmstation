@@ -12,7 +12,7 @@ import { Radio } from "../radio";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { addHeardSpeechMarker } from "../hearing";
-import { AntagDatum, HijackStance, printPlayer } from "./antag";
+import { AntagDatum, HijackStance, printPlayer, registerAntag } from "./antag";
 import { addMalfPicker, removeMalfPicker } from "./malf";
 import {
   AssassinateObjective,
@@ -424,3 +424,4 @@ export function makeMalf(ai: AI): Traitor | null {
 export function isMalfAi(ai: AI): boolean {
   return ai.mind?.hasAntagDatum(Traitor)?.traitorKind === TraitorKind.Ai;
 }
+registerAntag(Traitor);

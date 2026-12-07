@@ -1,5 +1,6 @@
 // admin verbs. The ranks (low to high): mentor, moderator, admin,
 // superadmin, developer, gamemaster. set them in VMSTATION_ADMINS
+import { showTraitorPanel } from "./traitor_panel";
 import { addVerb } from "../game/verbs";
 import { cluwnify } from "../game/cluwne";
 import { world } from "../engine/world";
@@ -259,6 +260,14 @@ registerUI("admin", async (p, action, params) => {
     case "setvar":
       if (!target) return;
       return setVar(p, target, String(params.var), String(params.value));
+    case "traitor":
+      if (!p.checkRights(R_ADMIN)) return;
+      if (!SSticker.hasRoundStarted()) {
+        p.toChat("The game hasn't started yet!");
+        return;
+      }
+      if (target) showTraitorPanel(p, target);
+      return;
     case "heal":
       if (target instanceof Living) {
         target.fullyHeal(true);

@@ -22,6 +22,9 @@ import { SlimeExtract } from "../research/xenobiology";
 import { Intellicard } from "../silicon/aicore";
 import { mainSupermatterEngine } from "../power/engine";
 import { pick, rand } from "../util";
+import { prompts } from "../input";
+import { MAX_MESSAGE_LEN } from "../speech";
+import { subtypesOf } from "../../engine/typetree";
 import { currentRoundState } from "../gamemodes/round_state";
 
 /** Where is_unique_objective() looks for duplicates: minds, antagonist datums or teams */
@@ -61,6 +64,22 @@ export abstract class Objective {
   /** check_completion() */
   checkCompletion(): boolean {
     return this.completed;
+  }
+
+  /** admin_edit(): what the traitor panel lets an admin set, once the objective is picked */
+  async adminEdit(_admin: Mob): Promise<void> {}
+
+  /** admin_simple_target_pick(): a human crewmember, a random one, or nobody */
+  protected async adminSimpleTargetPick(admin: Mob): Promise<void> {
+    const byName = new Map<string, Mob>();
+    // The original compares each mind with the objective itself, so no mind is left out
+    for (const M of minds) if (M.current instanceof Human) byName.set(M.current.name, M.current);
+    const newTarget = await prompts.choose(admin, "Select target:", ["Free objective", "Random", ...byName.keys()]);
+    if (!newTarget) return;
+    if (newTarget === "Free objective") this.target = null;
+    else if (newTarget === "Random") this.findTarget();
+    else this.target = byName.get(newTarget)?.mind ?? null;
+    this.updateExplanationText();
   }
 
   /** get_target(): what makes this objective a duplicate of another of its type */
@@ -187,6 +206,10 @@ export class AssassinateObjective extends Objective {
   override martyrCompatible = true;
   protected targetRoleType = false;
 
+  override adminEdit(admin: Mob): Promise<void> {
+    return this.adminSimpleTargetPick(admin);
+  }
+
   override findTargetByRole(role: string, roleType = false, invert = false): Mind | null {
     if (!invert) this.targetRoleType = roleType;
     return super.findTargetByRole(role, roleType, invert);
@@ -242,6 +265,10 @@ export class MaroonObjective extends Objective {
   override martyrCompatible = true;
   private targetRoleType = false;
 
+  override adminEdit(admin: Mob): Promise<void> {
+    return this.adminSimpleTargetPick(admin);
+  }
+
   override findTargetByRole(role: string, roleType = false, invert = false): Mind | null {
     if (!invert) this.targetRoleType = roleType;
     return super.findTargetByRole(role, roleType, invert);
@@ -261,6 +288,10 @@ export class MaroonObjective extends Objective {
 export class DebrainObjective extends Objective {
   override name = "debrain";
   private targetRoleType = false;
+
+  override adminEdit(admin: Mob): Promise<void> {
+    return this.adminSimpleTargetPick(admin);
+  }
 
   override findTargetByRole(role: string, roleType = false, invert = false): Mind | null {
     if (!invert) this.targetRoleType = roleType;
@@ -293,6 +324,10 @@ export class ProtectObjective extends Objective {
   override martyrCompatible = true;
   private targetRoleType = false;
   protected humanCheck = true;
+
+  override adminEdit(admin: Mob): Promise<void> {
+    return this.adminSimpleTargetPick(admin);
+  }
 
   override findTargetByRole(role: string, roleType = false, invert = false): Mind | null {
     if (!invert) this.targetRoleType = roleType;
@@ -405,6 +440,10 @@ export class EscapeWithIdentityObjective extends EscapeObjective {
   /** Stored because the target's real name can change during the round */
   private targetRealName: string | null = null;
   private targetMissingId = false;
+
+  override adminEdit(admin: Mob): Promise<void> {
+    return this.adminSimpleTargetPick(admin);
+  }
 
   override updateExplanationText(): void {
     const current = this.target?.current;
@@ -591,6 +630,25 @@ export class StealObjective extends Objective {
     return null;
   }
 
+  override async adminEdit(admin: Mob): Promise<void> {
+    const items = getPossibleItems();
+    const newTarget = await prompts.choose(admin, "Select target:", [...items.map((item) => item.name), "custom"]);
+    if (!newTarget) return;
+    if (newTarget !== "custom") {
+      this.setTarget(items.find((item) => item.name === newTarget) ?? null);
+      return;
+    }
+    // Can set custom items
+    const customPath = await prompts.text(admin, "Type", "Search for target item type:", 200);
+    if (!customPath) return;
+    const customTarget = await pickClosestPath(admin, customPath, subtypesOf("/obj/item"));
+    if (!customTarget) return;
+    const customName = await prompts.text(admin, "Objective target", "Enter target name:", 200);
+    if (!customName) return;
+    this.stealTarget = customTarget;
+    this.explanationText = `Steal ${customName}.`;
+  }
+
   /** set_target() with one of the original objective items, by its target type */
   setTargetItem(targetItem: string): void {
     this.setTarget(STEAL_ITEMS.find((item) => item.targetItem === targetItem) ?? null);
@@ -654,6 +712,8 @@ export class ExchangeObjective extends StealObjective {
   override name = "exchange";
   override martyrCompatible = false;
 
+  override async adminEdit(): Promise<void> {}
+
   /** set_faction(): the documents of the other side, held by the other agent */
   setFaction(faction: ExchangeFaction, otherAgent: Mind | null): void {
     this.target = otherAgent;
@@ -710,6 +770,18 @@ export function activeAIs(checkMind = false): AI[] {
 export class DestroyObjective extends Objective {
   override name = "destroy AI";
   override martyrCompatible = true;
+
+  override async adminEdit(admin: Mob): Promise<void> {
+    const possibleTargets = activeAIs(true);
+    if (possibleTargets.length) {
+      const byName = new Map(possibleTargets.map((A) => [A.name, A]));
+      const newTarget = await prompts.choose(admin, "Select target:", [...byName.keys()]);
+      // The original reads the mind of a cancelled choice too, and runtimes there
+      if (!newTarget) return;
+      this.target = byName.get(newTarget)!.mind;
+    } else admin.toChat("No active AIs with minds");
+    this.updateExplanationText();
+  }
 
   override findTarget(): Mind | null {
     const possibleTargets = activeAIs(true);
@@ -773,6 +845,12 @@ interface ResearchStore {
 export class DownloadObjective extends Objective {
   override name = "download";
 
+  override async adminEdit(admin: Mob): Promise<void> {
+    const count = await prompts.num(admin, "Nodes", "How many nodes ?");
+    if (count) this.targetAmount = count;
+    this.updateExplanationText();
+  }
+
   /** gen_amount_goal() */
   genAmountGoal(): number {
     this.targetAmount = rand(20, 40);
@@ -806,4 +884,17 @@ export class CustomObjective extends Objective {
     super(owner);
     this.explanationText = text;
   }
+
+  override async adminEdit(admin: Mob): Promise<void> {
+    const expl = await prompts.text(admin, "Objective", "Custom objective:", MAX_MESSAGE_LEN);
+    if (expl) this.explanationText = expl;
+  }
+}
+
+/** pick_closest_path(): the types whose path contains the text, one of them chosen if there are several */
+async function pickClosestPath(admin: Mob, value: string, matches: string[]): Promise<string | null> {
+  const found = matches.filter((path) => path.toLowerCase().includes(value.toLowerCase()));
+  if (!found.length) return null;
+  if (found.length === 1) return found[0];
+  return prompts.choose(admin, "Select a type", found);
 }

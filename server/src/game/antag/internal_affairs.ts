@@ -1,6 +1,7 @@
 // Internal affairs agents, ported from modules/antagonists/traitor/IAA/internal_affairs.dm. Each agent hunts the
 // next one along a ring; killing a target hands the agent that target's own targets, and the last agent standing
 // is told to go out in a blaze of glory. An integrated pinpointer points at the current target.
+import { registerAntag } from "./antag";
 import { escapeHtml } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { dirTo } from "@vmstation/shared";
@@ -232,3 +233,4 @@ export class InternalAffairsAgent extends Traitor {
     this.owner?.announceObjectives();
   }
 }
+registerAntag(InternalAffairsAgent);

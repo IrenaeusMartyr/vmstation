@@ -17,7 +17,7 @@ import { followLink } from "../mobs/observer";
 import { Clothing } from "../items/items";
 import { Brain, ORGAN_VITAL, getOrganByType } from "../medical/organs";
 import { domutcheck, getDNA, hasDNA } from "../genetics/dna";
-import { AntagDatum, allAntags, printPlayer } from "./antag";
+import { AntagDatum, allAntags, printPlayer, registerAntag } from "./antag";
 import { AssassinateObjective, DestroyObjective, DownloadObjective, EscapeObjective, EscapeWithIdentityObjective, MaroonObjective, Objective, StealObjective, activeAIs } from "./objective";
 import { SpecialRole } from "./roles";
 import { joinedPlayerCount, roundInProgress, roundSettingUp } from "../gamemodes/round_state";
@@ -968,8 +968,14 @@ registerReagent(BzMetabolitesReagent);
 // ---- objectives ----
 
 /** /datum/objective/absorb: extract a number of genomes */
-class AbsorbObjective extends Objective {
+export class AbsorbObjective extends Objective {
   override name = "absorb";
+
+  override async adminEdit(admin: Mob): Promise<void> {
+    const count = await prompts.num(admin, "absorb", "How many people to absorb?");
+    if (count) this.targetAmount = count;
+    this.updateExplanationText();
+  }
 
   /** gen_amount_goal(): never more than the people there are to absorb */
   genAmountGoal(lowbound = 4, highbound = 6): number {
@@ -1185,3 +1191,4 @@ export function drainBody(target: Human): void {
 
 // mind_transfer: a changeling's mind resists the swap
 mindswapResistantRoles.push(Changeling);
+registerAntag(Changeling, XenobioChangeling);

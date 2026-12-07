@@ -12,7 +12,7 @@ import { Machinery } from "../machinery/machinery";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { MobSpawn } from "../mob_spawn";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { CustomObjective } from "./objective";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
 import { createSpell, mindAddSpell } from "../spells/spell";
@@ -286,3 +286,4 @@ world.events.on("roundEndReport", (out: string[]) => {
   else result = ["neutraltext", "Bloody Stalemate", "Everyone died, and no fugitives were recovered!"];
   out.push(`<div class='panel redborder'>...And <B>${hunters.length}</B> ${e(story)}s tried to hunt them down!<br>${hunters.map((h) => `<b>${e(h.body?.realName ?? "?")}</b> (${e(h.ckey ?? "?")})`).join("<br>")}<br><span class='${result[0]} big'>${e(result[1])}</span><br><B>${e(result[2])}</B></div>`);
 });
+registerAntag(Fugitive, FugitiveHunter);

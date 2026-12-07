@@ -12,7 +12,7 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { StealObjective, HijackObjective } from "./objective";
 import { allStationAccess } from "../access";
 import { messageAdmins } from "../announce";
@@ -251,3 +251,4 @@ export function onlyOneDelayed(p: Player | null) {
   log(LogCategory.Admin, `${p?.ckey ?? "?"} used delayed THERE CAN BE ONLY ONE.`);
   setTimeout(() => onlyOne(p), 42000);
 }
+registerAntag(Highlander);

@@ -9,7 +9,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Heart } from "../medical/internal_organs/heart";
 import { registerType } from "../../engine/registry";
-import { AntagDatum, printPlayer } from "./antag";
+import { AntagDatum, printPlayer, registerAntag } from "./antag";
 import { Objective } from "./objective";
 import { monkeyize } from "../genetics/mutations";
 import { healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
@@ -245,3 +245,4 @@ export function checkMonkeyVictory() {
   for (const M of aliveMobs()) if (isMonkeyMob(M) && hasJungleFever(M) && onCentCom(M)) escaped++;
   return escaped >= 1;
 }
+registerAntag(MonkeyAntag, MonkeyLeader);

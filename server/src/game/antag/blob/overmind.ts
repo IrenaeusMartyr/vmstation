@@ -18,7 +18,7 @@ import { priorityAnnounce, setSecurityLevel, messageAdmins } from "../../announc
 import { pollGhosts } from "../../ghost_poll";
 import { prompts } from "../../input";
 import { addVerb } from "../../verbs";
-import { AntagDatum } from "../antag";
+import { AntagDatum, registerAntag } from "../antag";
 import { Objective } from "../objective";
 import { landmarks } from "../../jobs";
 import { log, LogCategory } from "../../../log";
@@ -873,3 +873,4 @@ export function blobEventSpawn(p: Player): Overmind | null {
 }
 
 registerType("/mob/camera/blob", Overmind);
+registerAntag(BlobAntag);

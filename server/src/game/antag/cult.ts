@@ -8,7 +8,7 @@ import { registerType } from "../../engine/registry";
 import { Effect } from "../effects/effects";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { Objective } from "./objective";
 import { cultHooks } from "./constructs";
 import { registerUI } from "../ui";
@@ -181,3 +181,4 @@ cultHooks.bloodTarget = () => cultState.bloodTarget;
 
 // mind_transfer: a cultist's mind resists the swap
 mindswapResistantRoles.push(Cultist);
+registerAntag(Cultist);

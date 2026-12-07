@@ -5,7 +5,7 @@ import { resolvedVars, subtypesOf } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
 import type { Mob } from "../../engine/mob";
 import { settings } from "../../config";
-import { AntagDatum, AntagTeam, HijackStance } from "./antag";
+import { AntagDatum, AntagTeam, HijackStance, registerAntag } from "./antag";
 import { CustomObjective, type Objective } from "./objective";
 import { Human } from "../mobs/human";
 import { equipOutfit } from "../jobs";
@@ -287,3 +287,4 @@ export function makeErtTemplate(type: string): ErtTemplate | null {
 export function ertTemplateTypes(): string[] {
   return subtypesOf("/datum/ert").filter((t) => t !== "/datum/ert");
 }
+registerAntag(Ert, ErtSecurity, ErtSecurityRed, ErtSecurityInquisitor, ErtEngineer, ErtEngineerRed, ErtMedic, ErtMedicRed, ErtMedicInquisitor, ErtCommander, ErtCommanderRed, ErtCommanderInquisitor, ErtChaplain, ErtChaplainInquisitor, ErtJanitor, ErtJanitorHeavy, Deathsquad, DeathsquadLeader, CentcomOfficial);

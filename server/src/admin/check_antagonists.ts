@@ -1,6 +1,7 @@
 // Check Antagonists (modules/admin/check_antagonists.dm): the Round Status window. The game mode, round duration and
 // emergency shuttle with their controls, the continuous round settings, the player counts, and every antagonist
 // grouped by team and then by round end category, with the mode's own antagonists at the top
+import { traitorPanel } from "./traitor_panel";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import { Stat } from "../engine/mob";
@@ -182,22 +183,6 @@ function confirm(p: Player, question: string, act: string, step: number): void {
   p.openWindow({ id: "checkantags:confirm", kind: "browse", title: "Confirmation", width: 420, height: 160, data: { html } });
 }
 
-/** traitor_panel(): the mind's antagonist roles and their objectives */
-function showObjectives(p: Player, antag: AntagDatum): void {
-  const mind = antag.owner;
-  if (!mind) return;
-  const parts = [`<b>${e(mind.name ?? "?")}</b> (${e(mind.key ?? "?")})<br>Assigned role: ${e(mind.assignedRole ?? "None")}<br>`];
-  for (const A of mind.antagDatums) {
-    parts.push(`<hr><b>${e(A.name)}</b><br>`);
-    if (A.objectives.length) parts.push(A.objectives.map((o, i) => `<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`).join("<br>"));
-    else parts.push("<i>No objectives</i>");
-    const extra = A.antagPanelData();
-    if (extra) parts.push(`<br>${extra}`);
-  }
-  if (mind.memory) parts.push(`<hr><b>Memory:</b><br>${mind.memory}`);
-  p.openWindow({ id: `checkantags:objectives:${antag.id}`, kind: "browse", title: `Traitor Panel: ${mind.name ?? "?"}`, width: 480, height: 480, data: { html: parts.join("") } });
-}
-
 /** The variables of a mind without a body, for the name link of a destroyed antagonist */
 function viewMind(p: Player, antag: AntagDatum): void {
   const mind = antag.owner;
@@ -243,7 +228,12 @@ registerUI("checkantags", async (p, action, params) => {
       if (antag) viewMind(p, antag);
       return;
     case "objectives":
-      if (antag) showObjectives(p, antag);
+      // The traitor Topic: its own round start check, then the owner's traitor panel
+      if (!SSticker.hasRoundStarted()) {
+        p.toChat("The game hasn't started yet!");
+        return;
+      }
+      if (antag?.owner) traitorPanel(p, antag.owner);
       return;
     case "call_shuttle": {
       if (SSshuttle.mode === "docked" || SSshuttle.mode === "escape" || SSshuttle.mode === "endgame") return;

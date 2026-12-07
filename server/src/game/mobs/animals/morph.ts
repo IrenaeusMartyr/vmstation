@@ -14,7 +14,7 @@ import { ALL_DIRS } from "@vmstation/shared";
 import { registerType } from "../../../engine/registry";
 import { HostileAnimal } from "../simple";
 import { Living } from "../living";
-import { AntagDatum } from "../../antag/antag";
+import { AntagDatum, registerAntag } from "../../antag/antag";
 import { registerEvent } from "../../events/events";
 import { GhostRole, SpawnStatus } from "../../events/round_event";
 import { SpecialRole } from "../../antag/roles";
@@ -216,3 +216,4 @@ class MorphEvent extends GhostRole {
 
 /** Spawn Morph: admin only (weight 0) */
 registerEvent({ id: "morph", name: "Spawn Morph", path: "/datum/round_event_control/morph", fallbackWeight: 0, maxOccurrences: 1, event: MorphEvent });
+registerAntag(MorphAntag);

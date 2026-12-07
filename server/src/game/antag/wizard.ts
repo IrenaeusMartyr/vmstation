@@ -9,7 +9,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Human } from "../mobs/human";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag, registerAntagPrototype } from "./antag";
 import { AssassinateObjective, CustomObjective, EscapeObjective, HijackObjective, Objective, ProtectObjective, StealObjective, SurviveObjective, getAllContents } from "./objective";
 import { messageAdmins } from "../announce";
 import { unlockGun } from "../combat/pins";
@@ -438,3 +438,8 @@ world.events.on("makeWizard", (h: Human) => void makeWizard(h));
 
 // mind_transfer: a wizard's mind resists the swap
 mindswapResistantRoles.push(Wizard);
+registerAntag(Wizard, AcademyTeacher);
+// The traitor panel's prototypes: DM makes them with a bare new, so without the constructors' arguments
+registerAntagPrototype(() => new Apprentice(null as never));
+registerAntagPrototype(() => new Imposter(null as never));
+registerAntagPrototype(() => new Survivalist(null as never));

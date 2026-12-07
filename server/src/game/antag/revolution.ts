@@ -13,7 +13,7 @@ import { Silicon } from "../mobs/silicon";
 import { Organ } from "../medical/organs";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
-import { AntagDatum, AntagTeam, adminListingLink, allAntags, printPlayer, printPlayerList } from "./antag";
+import { AntagDatum, AntagTeam, adminListingLink, allAntags, printPlayer, printPlayerList, registerAntag } from "./antag";
 import { toCkey } from "../../auth/session";
 import { SSticker } from "../ticker";
 import { MutinyObjective, getAllContents } from "./objective";
@@ -419,3 +419,4 @@ world.events.on("mobLogin", (mob: Mob) => {
 
 // mind_transfer: a revolutionary's mind resists the swap
 mindswapResistantRoles.push(Revolutionary);
+registerAntag(Revolutionary, HeadRevolutionary);

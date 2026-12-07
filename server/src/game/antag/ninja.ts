@@ -1,6 +1,7 @@
 // The space ninja. Ported from modules/ninja (the suit, its abilities and energy drain, the energy katana, the
 // energy net, the outfit and the event) and modules/antagonists/ninja/ninja.dm. A Spider Clan assassin arrives
 // mid-round, locks into a suit that runs on a power cell, and steals power, research and people.
+import { prompts } from "../input";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP, Stat } from "../../engine/mob";
@@ -25,7 +26,7 @@ import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
 import { station } from "../research/research";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { AssassinateObjective, DebrainObjective, DownloadObjective, Objective, ProtectObjective, StealSpecialObjective, SurviveObjective } from "./objective";
 import { minds, mindOf, type Mind } from "../mind";
 import { Dash } from "./cult_items";
@@ -590,8 +591,14 @@ export class EnergyKatana extends Item {
 // ---- the antagonist ----
 
 /** /datum/objective/capture: living things brought to the holding facility with an energy net */
-class CaptureObjective extends Objective {
+export class CaptureObjective extends Objective {
   override name = "capture";
+
+  override async adminEdit(admin: Mob): Promise<void> {
+    const count = await prompts.num(admin, "capture", "How many mobs to capture ?");
+    if (count) this.targetAmount = count;
+    this.updateExplanationText();
+  }
 
   /** gen_amount_goal() */
   genAmountGoal(): number {
@@ -789,3 +796,4 @@ registerType("/obj/item/clothing/suit/space/space_ninja", NinjaSuit);
 registerType("/obj/item/clothing/gloves/space_ninja", NinjaGloves);
 registerType("/obj/structure/energy_net", EnergyNet);
 registerType("/obj/item/energy_katana", EnergyKatana);
+registerAntag(Ninja);

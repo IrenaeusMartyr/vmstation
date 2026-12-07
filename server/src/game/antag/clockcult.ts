@@ -19,7 +19,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon, AI, Cyborg } from "../mobs/silicon";
-import { AntagDatum, AntagTeam, allTeams } from "./antag";
+import { AntagDatum, AntagTeam, allTeams, registerAntag } from "./antag";
 import { registerUI } from "../ui";
 import { speak } from "../speech";
 import { SSshuttle } from "../shuttle/emergency";
@@ -1324,3 +1324,4 @@ registerType("/obj/item/paper/servant_primer", ServantPrimer);
 
 // mind_transfer: a servant of Ratvar's mind resists the swap
 mindswapResistantRoles.push(ClockServant);
+registerAntag(ClockServant);

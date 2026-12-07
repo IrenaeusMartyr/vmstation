@@ -19,7 +19,7 @@ import { registerDiseaseClass, canContractDisease, forceContractDisease, airborn
 import { AdvanceDisease, Symptom, makeSymptom, archiveDiseases, ADVANCE_CURES } from "../disease/advance";
 import { addInfective } from "../disease/infective";
 import { REAGENTS } from "../reagents/holder";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { Objective } from "./objective";
 import { SSshuttle } from "../shuttle/emergency";
 import { GhostRole, SpawnStatus } from "../events/round_event";
@@ -676,10 +676,11 @@ export class DiseaseAntag extends AntagDatum {
   override name = "Sentient Disease";
   diseaseName = "";
   overmind: SentientDisease | null;
-  constructor(overmind: SentientDisease) {
+  /** The traitor panel's prototype has no overmind */
+  constructor(overmind: SentientDisease | null = null) {
     super();
     this.overmind = overmind;
-    overmind.antag = this;
+    if (overmind) overmind.antag = this;
   }
   override onGain() {
     if (this.owner) {
@@ -755,3 +756,4 @@ registerEvent({ id: "sentient_disease", name: "Spawn Sentient Disease", path: "/
 
 registerType("/mob/camera/disease", SentientDisease);
 registerDiseaseClass("/datum/disease/advance/sentient_disease", SentientDiseaseVirus as unknown as new (path?: string) => Disease);
+registerAntag(DiseaseAntag);

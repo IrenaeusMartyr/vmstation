@@ -32,7 +32,7 @@ import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
 import { jsonStrings } from "../strings";
 import { Disease, diseasesOf, forceContractDisease, registerDiseaseClass, DISEASE_SPREAD_NON_CONTAGIOUS, CURABLE, DISEASE_SEVERITY_HARMFUL } from "../disease/disease";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntagPrototype } from "./antag";
 import { Objective } from "./objective";
 import { type Spell, AoeTurfSpell, addSpell, registerSpell } from "../spells/spell";
 import { Telepathy } from "../spells/wizard_spells2";
@@ -1132,3 +1132,5 @@ registerEvent({ id: "revenant", name: "Spawn Revenant", path: "/datum/round_even
 
 registerType("/mob/living/simple_animal/revenant", Revenant);
 registerType("/obj/item/ectoplasm/revenant", Ectoplasm);
+// The traitor panel's prototype: DM makes it with a bare new, so without the constructor's argument
+registerAntagPrototype(() => new RevenantAntag(null as never));

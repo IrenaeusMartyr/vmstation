@@ -8,7 +8,7 @@ import { registerType } from "../../engine/registry";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Stat } from "../../engine/mob";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { SurviveObjective } from "./objective";
 import { Bloodbath } from "../objects/mines";
 import { messageAdmins } from "../announce";
@@ -94,3 +94,4 @@ export class BloodContract extends Item {
 }
 
 registerType("/obj/item/blood_contract", BloodContract);
+registerAntag(BloodContractTarget);

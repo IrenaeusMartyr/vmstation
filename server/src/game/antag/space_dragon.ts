@@ -7,7 +7,7 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { AshDrake } from "../mining/megafauna";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntagPrototype } from "./antag";
 import { AssassinateObjective, SurviveObjective } from "./objective";
 import { registerEvent } from "../events/events";
 import { GhostRole, SpawnStatus } from "../events/round_event";
@@ -120,3 +120,5 @@ class SpaceDragonEvent extends GhostRole {
 }
 
 registerEvent({ id: "space_dragon", name: "Spawn Space Dragon", path: "/datum/round_event_control/space_dragon", fallbackWeight: 8, maxOccurrences: 1, earliest: 70, minPlayers: 20, event: SpaceDragonEvent });
+// The traitor panel's prototype: DM makes it with a bare new, so without the constructor's argument
+registerAntagPrototype(() => new SpaceDragonAntag(null as never));

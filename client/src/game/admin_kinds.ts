@@ -218,6 +218,7 @@ registerWindow("playerpanel", (c) => {
         h("button", { onclick: () => c.act("get", { id }) }, "Get"),
         h("button", { onclick: () => c.act("follow", { id }) }, "Follow"),
         h("button", { onclick: () => c.act("heal", { id }) }, "Heal"),
+        h("button", { onclick: () => c.act("traitor", { id }) }, "Traitor panel"),
         h("button", { onclick: () => { const t = prompt2("PM"); if (t) c.act("pm", { ckey: d.ckey, text: t }); } }, "PM"),
         h("button", { onclick: () => c.act("notes", { ckey: d.ckey }) }, "Notes"),
       ),

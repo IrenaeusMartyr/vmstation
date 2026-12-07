@@ -5,7 +5,7 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Carbon } from "../mobs/human";
 import type { Living } from "../mobs/living";
-import { AntagDatum } from "./antag";
+import { AntagDatum, registerAntag } from "./antag";
 import { Objective } from "./objective";
 import { SpecialRole } from "./roles";
 import { deadchatBroadcast, MAX_MESSAGE_LEN } from "../speech";
@@ -52,8 +52,8 @@ export class Brainwashed extends AntagDatum {
   }
 
   /** admin_add(): the admin writes the directives one by one, then confirms */
-  override adminAdd(newOwner: Mind, admin: Mob): void {
-    void this.adminBrainwash(newOwner, admin);
+  override adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
+    return this.adminBrainwash(newOwner, admin);
   }
 
   private async adminBrainwash(newOwner: Mind, admin: Mob): Promise<void> {
@@ -98,3 +98,4 @@ export function brainwash(L: Living, directives: string | string[]): void {
 export function unbrainwash(L: Living): void {
   if (L.mind?.hasAntagDatum(Brainwashed)) L.mind.removeAntagDatum(Brainwashed);
 }
+registerAntag(Brainwashed);

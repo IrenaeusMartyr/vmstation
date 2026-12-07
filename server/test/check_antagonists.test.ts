@@ -31,7 +31,7 @@ test("check antagonists", async () => {
     }
   }
   assert.ok(floor, "an open floor");
-  const stub = () => new Proxy({ roleBans: new Map(), prefs: {} } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { beSpecial: [] } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const human = (name: string, job = "Assistant", client = true) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     if (client) h.client = stub();
@@ -173,10 +173,10 @@ test("check antagonists", async () => {
   assert.ok(SSticker.forceEnding, "ending");
   SSticker.forceEnding = false;
 
-  // Show Objective
+  // Show Objective: the owner's traitor panel
   await handleUIAction(admin, "checkantags", "objectives", { antag: traitor.id });
-  const panel = [...windows.values()].find((w) => w.id.startsWith("checkantags:objectives:"));
-  assert.ok(panel && panel.data.html.includes("Objective #1"), "the objectives");
+  const panel = windows.get("traitorpanel:panel");
+  assert.ok(panel && panel.data.html.includes("<i><b>Objectives</b></i>:<br><B>1</B>: "), "the traitor panel with the objectives");
 
   // Without rights nothing happens
   const nobody = new Proxy({ isAdmin: () => true, checkRights: () => false, toChat: (m: string) => adminChat.push(m) } as any, { get: (o, k) => (k in o ? o[k] : () => null) });
