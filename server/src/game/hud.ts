@@ -61,7 +61,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       // Z key / clicking the held item: use it in hand
       const held = mob.getActiveHeld();
       if (held && !mob.incapacitated()) {
-        held.attackSelf(mob);
+        held.useInHand(mob);
         mob.updateInhands();
       }
       return;
@@ -166,7 +166,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
       return;
     }
     if (inSlot) {
-      inSlot.attackSelf(mob);
+      inSlot.useInHand(mob);
       mob.updateInhands();
     }
     return;

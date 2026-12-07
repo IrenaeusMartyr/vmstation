@@ -357,6 +357,7 @@ registerType("/obj/effect/meteor/pumpkin", Pumpkin);
 /** /datum/game_mode/meteor: after the delay, a wave every process(), getting worse the longer it goes */
 export class MeteorMode extends GameMode {
   readonly name = "meteor";
+  override type = "/datum/game_mode/meteor";
   readonly configTag = "meteor";
   override reportType = "meteor";
   override falseReportWeight = 1;

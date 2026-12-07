@@ -1,4 +1,6 @@
 // SSticker. The round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
+import { rollSyndicateCodewords } from "./antag/codewords";
+import { setUplinkModeSource } from "./uplink/uplink_items";
 import { stationName } from "./station_name";
 import { S2C, type LobbyPacket, ChatType } from "@vmstation/shared";
 import { cluwnify } from "./cluwne";
@@ -60,6 +62,9 @@ class TickerSubsystem extends Subsystem {
   manifest: { name: string; job: string; department: string }[] = [];
 
   override init() {
+    rollSyndicateCodewords();
+    // Uplink stock depends on the round's game mode
+    setUplinkModeSource(() => this.mode?.type ?? null);
     this.startAt = Date.now() + settings.server.lobbyCountdownSeconds * 1000;
     this.tip = randomTip();
     const ticker = this;

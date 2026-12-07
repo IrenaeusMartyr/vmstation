@@ -53,6 +53,13 @@ export abstract class GameMode extends Datum {
   /** Modes with the same report type never appear in the intercept report together */
   reportType = "invalid";
   stationWasNuked = false;
+  /** traitors: every mind holding a traitor datum */
+  traitors: Mind[] = [];
+  /** exchange_red and exchange_blue: the two traitors set up to trade secret documents */
+  exchangeRed: Mind | null = null;
+  exchangeBlue: Mind | null = null;
+  /** exchange_blue = -1: roundstart passed without an exchange, so latejoiners don't get one */
+  exchangeBlocked = false;
   /** Where the nuke went off: see onNukeExplosion() */
   nukeOffStation = 0;
   /** The "one against the station" antagonists: the round ends with them */

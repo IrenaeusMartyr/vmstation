@@ -2,7 +2,7 @@
 import { ETHEREAL_COLOR_LIST } from "./mobs/ethereal_charge";
 import { settings } from "../config";
 import type { Player, Preferences } from "../net/player";
-import { defaultPreferences } from "../net/player";
+import { defaultPreferences, UplinkSpawnLoc } from "../net/player";
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessories } from "./mobs/appearance_data";
@@ -34,7 +34,7 @@ export function cleanName(raw: unknown): string | null {
 export const MAX_SAVE_SLOTS = 3;
 /** fields saved per character slot. everything else in Preferences is a game preference shared by all slots */
 const CHARACTER_KEYS = ["realName", "gender", "age", "species", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor",
-  "underwear", "undershirt", "socks", "backpack", "jobPrefs", "joinAsAssistant", "quirks", "randomName", "mutantColor", "features"] as const;
+  "underwear", "undershirt", "socks", "backpack", "uplinkSpawnLoc", "jobPrefs", "joinAsAssistant", "quirks", "randomName", "mutantColor", "features"] as const;
 type Character = Partial<Pick<Preferences, (typeof CHARACTER_KEYS)[number]>>;
 
 function characterOf(prefs: Preferences): Character {
@@ -104,6 +104,8 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     if (v && HEX.test(v)) prefs[k] = v;
   }
   if (str("backpack") && BACKPACKS.includes(str("backpack")!)) prefs.backpack = str("backpack")!;
+  const uplinkLoc = Object.values(UplinkSpawnLoc).find((loc) => loc === str("uplinkSpawnLoc"));
+  if (uplinkLoc) prefs.uplinkSpawnLoc = uplinkLoc;
   if (raw.jobPrefs && typeof raw.jobPrefs === "object") {
     const titles = new Set(jobList().map((j) => j.title));
     const jp: Preferences["jobPrefs"] = {};
@@ -214,6 +216,7 @@ export function prefsWindowData(p: Player) {
     undershirt: ["Nude", ...accessories("undershirt").map((a) => a.name)],
     socks: ["Nude", ...accessories("socks").map((a) => a.name)],
     backpacks: BACKPACKS,
+    uplinkSpawnLocs: Object.values(UplinkSpawnLoc),
     jobs: jobList().map((j) => ({ title: j.title, department: j.department, color: j.selectionColor, ban: banText(p, j.title, j.department) })),
     quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,

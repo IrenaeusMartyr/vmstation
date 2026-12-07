@@ -16,7 +16,7 @@ import { Trait } from "../../engine/traits";
 import { explosion } from "../explosion";
 import { HeadRevolutionary, Revolutionary } from "../antag/revolution";
 import { isCultist } from "../antag/cult";
-import { openUplink, giveUplink } from "../antag/traitor";
+import { addUplink, uplinkOf } from "../uplink/uplink";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 
@@ -218,14 +218,36 @@ export class EmpImplant extends Implant {
     }
   }
 }
+/** /obj/item/implant/uplink: an uplink under the skin, opened with the implant's button */
 export class UplinkImplant extends Implant {
   override type = "/obj/item/implant/uplink";
   override activated = true;
-  override onImplant(t: Human) {
-    giveUplink(this, t, this.isType("/obj/item/implant/uplink/precharged") ? 10 : 0);
+
+  override initialize() {
+    super.initialize();
+    // starting_tc: the precharged implant comes with ten
+    addUplink(this, { lockable: true, enabled: false, startingTc: this.isType("/obj/item/implant/uplink/precharged") ? 10 : 0 });
   }
+
+  override implant(target: Human, user: Mob | null, silent = false): boolean {
+    const U = uplinkOf(this);
+    // COMSIG_IMPLANT_IMPLANTING: the uplink is the implanter's
+    U?.implanting(user);
+    // COMSIG_IMPLANT_OTHER: an uplink implant already there takes this one's telecrystals instead
+    for (const existing of target.contents) {
+      if (!(existing instanceof Implant) || existing === this) continue;
+      const other = uplinkOf(existing);
+      if (!other || !U) continue;
+      other.absorbImplant(U);
+      this.qdel();
+      return true;
+    }
+    return super.implant(target, user, silent);
+  }
+
+  /** COMSIG_IMPLANT_ACTIVATED */
   override activate() {
-    if (this.imp) openUplink(this.imp, this);
+    uplinkOf(this)?.implantActivated(this.imp);
   }
 }
 export class RadioImplant extends Implant {

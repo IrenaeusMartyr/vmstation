@@ -16,6 +16,7 @@ import { GameMode, registerGameMode } from "./game_mode";
 /** /datum/game_mode/wizard */
 export class WizardMode extends GameMode {
   readonly name = "wizard";
+  override type = "/datum/game_mode/wizard";
   readonly configTag = "wizard";
   override reportType = "wizard";
   override antagFlag = SpecialRole.Wizard;

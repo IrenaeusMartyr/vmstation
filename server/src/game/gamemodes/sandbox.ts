@@ -233,6 +233,7 @@ addVerb({ name: "sandbox_panel", label: "Sandbox Panel", category: "IC", availab
 /** /datum/game_mode/sandbox */
 export class SandboxMode extends GameMode {
   readonly name = "sandbox";
+  override type = "/datum/game_mode/sandbox";
   readonly configTag = "sandbox";
   override reportType = "sandbox";
   override requiredPlayers = 0;

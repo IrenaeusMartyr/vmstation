@@ -12,9 +12,6 @@ import type { Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import { AI, Silicon } from "../mobs/silicon";
 import { Living } from "../mobs/living";
-import { AntagDatum } from "./antag";
-import { AssassinateObjective, BlockObjective, ExistObjective, MaroonObjective, ProtectObjective, PurgeObjective, RobotArmyObjective } from "./objective";
-import { gameOptions } from "../gamemodes/game_options";
 import { Apc, apcsList, type MalfAI as ApcMalfAI } from "../power/apc";
 import { Door } from "../machinery/doors";
 import { Machinery, BROKEN } from "../machinery/machinery";
@@ -35,8 +32,6 @@ import { addVerb } from "../verbs";
 import { prob, rand } from "../util";
 import type { Player } from "../../net/player";
 import { log, LogCategory } from "../../log";
-import { ChatType } from "@vmstation/shared";
-import { mindOf } from "../mind";
 
 const ICON = "icons/mob/actions/actions_AI";
 /** DEFAULT_DOOMSDAY_TIMER: 450 seconds */
@@ -323,7 +318,6 @@ export class DoomsdayDevice extends Machinery {
       L.dust();
     }
     world.broadcast("<b>The AI cleansed the station of life with the doomsday device!</b>");
-    for (const m of malfs) if (m.ai.doomsdayDevice === this) m.won = true;
     SSticker.endRound("The AI cleansed the station of life with the doomsday device.");
   }
 }
@@ -806,103 +800,6 @@ export class ModulePicker {
   }
 }
 
-// ---- the antagonist (datum_traitor.dm, TRAITOR_AI) ----
-
-export class MalfAntag extends AntagDatum {
-  override name = "Malfunctioning AI";
-  ai: AI;
-  won = false;
-
-  constructor(ai: AI) {
-    super();
-    this.ai = ai;
-  }
-
-  /** on_gain(): objectives, then finalize_traitor() */
-  override onGain() {
-    this.forgeAiObjectives();
-    // finalize_traitor(): add_law_zero() and the malf sting
-    this.addLawZero();
-    this.ai.client?.sendSound({ file: "sound/ambience/antag/malf", volume: 100 });
-    // apply_innate_effects(): the AI can use hacking abilities
-    this.ai.hackSoftware = true;
-    // Traitor AIs learn Codespeak
-    this.ai.grantLanguage("codespeak");
-    super.onGain();
-  }
-
-  /** forge_ai_objectives() */
-  forgeAiObjectives() {
-    let count = 0;
-    if (prob(30)) count += this.forgeSingleAiObjective();
-    for (let i = count; i < gameOptions.traitorObjectivesAmount; i++) {
-      const kill = new AssassinateObjective(this.owner);
-      kill.findTarget();
-      this.objectives.push(kill);
-    }
-    this.objectives.push(new ExistObjective(this.owner));
-  }
-
-  /** forge_single_AI_objective() */
-  forgeSingleAiObjective() {
-    switch (rand(1, 4)) {
-      case 1:
-        this.objectives.push(new BlockObjective(this.owner));
-        return 1;
-      case 2:
-        this.objectives.push(new PurgeObjective(this.owner));
-        return 1;
-      case 3:
-        this.objectives.push(new RobotArmyObjective(this.owner));
-        return 1;
-      default: {
-        // Protect and strand a target
-        const protect = new ProtectObjective(this.owner);
-        this.objectives.push(protect);
-        protect.findTarget();
-        const maroon = new MaroonObjective(this.owner);
-        maroon.target = protect.target;
-        maroon.updateExplanationText();
-        this.objectives.push(maroon);
-        return 2;
-      }
-    }
-  }
-
-  /** add_law_zero() */
-  addLawZero() {
-    const killer = this.ai;
-    killer.setZerothLaw("Accomplish your objectives at all costs.", "Accomplish your AI's objectives at all costs.");
-    // set_syndie_radio()
-    if (killer.radio) {
-      killer.radio.channels.Syndicate = true;
-      (killer.radio as unknown as { syndie?: boolean }).syndie = true;
-    }
-    killer.toChat("Your radio has been upgraded! Use :t to speak on an encrypted channel with Syndicate Agents!");
-    addMalfPicker(killer);
-  }
-
-  override greet() {
-    const lines = ["<span class='alertsyndie'>You are the Traitor.</span>"];
-    this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
-    this.ai.toChat(lines.join("<br>"), ChatType.Info);
-  }
-
-  override roundendReport(): string {
-    const ok = this.won || this.objectives.every((o) => o.checkCompletion());
-    return `<b>${e(this.ai.name)}</b> (${e(this.ckey ?? "?")}) was a traitor AI.<br>${this.objectives.map((o, i) => `<b>Objective #${i + 1}</b>: ${e(o.explanationText)} ${o.checkCompletion() ? "<span style='color:#3a3'>Success!</span>" : "<span style='color:#d33'>Fail.</span>"}`).join("<br>")}<br>${ok ? "<span style='color:#3a3'><b>The traitor was successful!</b></span>" : "<span style='color:#d33'><b>The traitor has failed!</b></span>"}`;
-  }
-
-  /** on_removal(): the malf powers go */
-  override onRemoval() {
-    const A = this.ai;
-    A.malfPicker?.removeMalfVerbs(A);
-    A.malfPicker = null;
-    refreshButtons(A);
-    super.onRemoval();
-  }
-}
-
 /** add_malf_picker() */
 export function addMalfPicker(ai: AI) {
   ai.toChat("In the top right corner of the screen you will find the Malfunctions tab, where you can purchase various abilities, from upgraded surveillance to station ending doomsday devices.");
@@ -913,11 +810,11 @@ export function addMalfPicker(ai: AI) {
   refreshButtons(ai);
 }
 
-export const malfs: MalfAntag[] = [];
-export function makeMalf(ai: AI) {
-  const m = mindOf(ai).addAntagDatum(new MalfAntag(ai));
-  if (m) malfs.push(m);
-  return m;
+/** The malfunction modules go: the traitor AI is no longer one */
+export function removeMalfPicker(ai: AI): void {
+  ai.malfPicker?.removeMalfVerbs(ai);
+  ai.malfPicker = null;
+  refreshButtons(ai);
 }
 
 // ---- the AI side of APC hacking and shunting (ai.dm, apc.dm) ----
@@ -1050,7 +947,6 @@ addVerb({
 });
 
 world.events.on("roundStart", () => {
-  malfs.length = 0;
   nukePinpointerMode.malfAI = null;
 });
 

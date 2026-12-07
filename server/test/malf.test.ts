@@ -9,7 +9,8 @@ process.env.VMSTATION_ENV = "testing";
 test("malf ai", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { makeMalf, malfhacked } = await import("../src/game/antag/malf");
+  const { malfhacked } = await import("../src/game/antag/malf");
+  const { makeMalf } = await import("../src/game/antag/traitor");
   const { apcsList } = await import("../src/game/power/apc");
   const { security } = await import("../src/game/announce");
   await bootGame();
@@ -88,5 +89,5 @@ test("malf ai", async () => {
   assert.ok(borg && borg.connectedAi === ai && borg.lockcharge, "a locked down cyborg synced to the AI");
   assert.ok(victim.destroyed, "the human is gone");
 
-  assert.ok(m.roundendReport().includes("traitor AI"));
+  assert.ok(/The traitor (was successful|has failed)!/.test(m.roundendReport()), "the traitor round end report");
 });

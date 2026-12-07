@@ -2,6 +2,7 @@
 // inflict_handler.dm, trigger.dm, emplosion.dm, explosion.dm, turf_teleport.dm, area_teleport.dm, conjure.dm,
 // knock.dm, forcewall.dm, ethereal_jaunt.dm, charge.dm, touch_attacks.dm and godhand.dm, lightning.dm).
 import { world } from "../../engine/world";
+import { teleportLocs } from "../../engine/area";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Movable } from "../../engine/movable";
@@ -614,17 +615,6 @@ export class CultBlink extends Blink {
   override chargeMax = 100;
   // The original sets clothes_req twice, and the second one stands
   override clothesReq = true;
-}
-
-/** GLOB.teleportlocs: every station area that isn't a shuttle or protected from teleports, by name */
-export function teleportLocs(): Map<string, import("../../engine/area").Area> {
-  const out = new Map<string, import("../../engine/area").Area>();
-  const stationZ = new Set(world.levelsWithTrait("station").map((l) => l.z));
-  for (const A of world.areas.values()) {
-    if (A.isType("/area/shuttle") || A.noteleport || !A.turfs.length || !stationZ.has(A.turfs[0].z)) continue;
-    if (!out.has(A.name)) out.set(A.name, A);
-  }
-  return new Map([...out].sort((a, b) => a[0].localeCompare(b[0])));
 }
 
 /** /obj/effect/proc_holder/spell/targeted/area_teleport: an area of the caster's choosing */

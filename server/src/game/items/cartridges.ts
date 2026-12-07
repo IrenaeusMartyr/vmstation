@@ -10,7 +10,6 @@ import { initial, typeExists } from "../../engine/typetree";
 import { Pda } from "./items";
 import { Signaler } from "./assembly";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
 import { Bot, botsList } from "../mobs/bots/bot";
 import { Mulebot } from "../mobs/bots/mulebot";
 import { datacore } from "../machinery/consoles";
@@ -24,10 +23,11 @@ import { airOf } from "../atmos/air";
 import { GasMixture } from "../atmos/gas";
 import { REAGENTS } from "../reagents/holder";
 import { explosion } from "../explosion";
-import { giveUplink, uplinkOf } from "../antag/traitor";
+import { addUplink, uplinkOf } from "../uplink/uplink";
+import { stringsFile } from "../strings";
 import { updateUIs, registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob, rand } from "../util";
+import { pick, prob, rand } from "../util";
 
 export const CART = {
   SECURITY: 1 << 0, ENGINE: 1 << 1, ATMOS: 1 << 2, MEDICAL: 1 << 3, MANIFEST: 1 << 4, CLOWN: 1 << 5, MIME: 1 << 6, JANITOR: 1 << 7,
@@ -364,17 +364,23 @@ function sendVirus(c: Cartridge, t: Pda, user: Mob) {
       for (let x = bits; x; x &= x - 1) difficulty++;
       difficulty += tc.has(CART.MANIFEST) ? 1 : 2;
     }
-    if (prob(difficulty * 15)) return user.toChat(`<span class='danger'>An error flashes on your ${escapeHtml(c.name)}.</span>`);
+    if (t.blocksDetonation() || prob(difficulty * 15)) return user.toChat(`<span class='danger'>An error flashes on your ${escapeHtml(c.name)}.</span>`);
     log(LogCategory.Attack, `${user.ckey} triggered a PDA explosion on ${t.owner} (${t.name})`);
     user.toChat("<span class='notice'>Success!</span>");
     explodePda(t);
   } else if (c.isType("/obj/item/cartridge/virus/frame")) {
-    const owner = t.holder instanceof Human ? t.holder : user instanceof Human ? user : null;
-    if (!owner) return;
-    const u = uplinkOf(t) ?? giveUplink(t, owner, 0);
-    u.telecrystals += c.telecrystals;
+    const lockCode = `${rand(100, 999)} ${pick(stringsFile("phonetic_alphabet.txt"))}`;
+    user.toChat(`<span class='notice'>Virus Sent!  The unlock code to the target is: ${escapeHtml(lockCode)}</span>`);
+    let hiddenUplink = uplinkOf(t);
+    if (!hiddenUplink) {
+      hiddenUplink = addUplink(t);
+      hiddenUplink.unlockCode = lockCode;
+    }
+    // Temporarily hide the PDA's own crystals, so they can't be stolen
+    else hiddenUplink.hiddenCrystals += hiddenUplink.telecrystals;
+    hiddenUplink.telecrystals = c.telecrystals;
     c.telecrystals = 0;
-    user.toChat(`<span class='notice'>Virus Sent!  The unlock code to the target is: ${escapeHtml(u.code)}</span>`);
+    hiddenUplink.active = true;
     log(LogCategory.Game, `${user.ckey} framed ${t.owner}'s PDA with an uplink`);
   }
 }

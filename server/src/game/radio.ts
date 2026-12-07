@@ -1,7 +1,7 @@
 // Radios! Headsets, intercoms, station bounced radios. Ported from modules/telecomms + game/objects/items/devices/radio.
 // Headsets and intercoms route through the real telecomms chain (machinery/telecomms.ts): smash tcomms and the
 // station goes quiet, skip the processors and it all comes out garbled
-import { Item } from "../engine/item";
+import { Item, type ItemAttachment } from "../engine/item";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import { escapeHtml } from "../engine/atom";
@@ -17,6 +17,7 @@ import type { UIHost } from "./ui";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { openUI } from "./ui";
 import { ChatType } from "@vmstation/shared";
+import { markHeardSpeech } from "./hearing";
 import { transmit, hasTelecomms, gibberish } from "./machinery/telecomms";
 
 export const FREQS: Record<string, number> = {
@@ -36,6 +37,12 @@ export class EncryptionKey extends Item {
   translateBinary = false;
   syndie = false;
   independent = false;
+}
+
+/** Something attached to a radio that wants to know when it's retuned (the uplink) */
+export interface RadioAttachment extends ItemAttachment {
+  /** COMSIG_RADIO_NEW_FREQUENCY */
+  frequencyChanged?(frequency: number): void;
 }
 
 export class Radio extends Item implements UIHost {
@@ -115,6 +122,20 @@ export class Radio extends Item implements UIHost {
     openUI(user, this);
   }
 
+  /** make_syndie(): turns a normal radio into a syndicate radio */
+  makeSyndie(): void {
+    if (this.keyslot instanceof Item) this.keyslot.qdel();
+    this.keyslot = world.spawn<EncryptionKey>("/obj/item/encryptionkey/syndicate", this);
+    this.syndie = true;
+    this.recalcChannels();
+  }
+
+  /** set_frequency() */
+  setFrequency(frequency: number): void {
+    for (const attachment of this.attachments as RadioAttachment[]) attachment.frequencyChanged?.(frequency);
+    this.frequency = frequency;
+  }
+
   uiKind = "radio";
   uiSize: [number, number] = [320, 320];
   uiCanUse(user: Mob) {
@@ -150,7 +171,7 @@ export class Radio extends Item implements UIHost {
         let f = Math.round(Number(params.value) || 1459);
         if (!this.freerange) f = Math.max(1441, Math.min(1489, f));
         if (f % 2 === 0) f += 1; // Byond radios only use odd frequencies
-        this.frequency = f;
+        this.setFrequency(f);
         return true;
       }
       case "broadcast": this.broadcasting = !this.broadcasting; return true;
@@ -254,10 +275,11 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
       if (heard.has(m)) continue;
       heard.add(m);
       let t = text;
-      if (!m.understands(language)) t = scramble(text, language);
+      const understood = m.understands(language);
+      if (!understood) t = scramble(text, language);
       const langIcon = languageIcon(language, m);
       const loud = source.useCommand ? " style='font-size:1.25em; font-weight:bold'" : "";
-      m.hearMessage(`<span class='${cls}'${loud}><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> ${langIcon}<span class='message'>says, "${escapeHtml(t)}"</span></span>`, ChatType.Radio, null);
+      m.hearMessage(`<span class='${cls}'${loud}><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> ${langIcon}<span class='message'>says, "${understood ? markHeardSpeech(m, escapeHtml(t)) : escapeHtml(t)}"</span></span>`, ChatType.Radio, null);
       // Mimics (parrots) get the words themselves
       (m as Mob & { heardRadio?(speaker: Atom, text: string): void }).heardRadio?.(speaker, t);
     }

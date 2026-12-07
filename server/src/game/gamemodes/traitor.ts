@@ -2,11 +2,9 @@
 // and changeling/traitor_chan.dm. All four pick traitors the same way; the others add their own antagonists.
 import type { Human } from "../mobs/human";
 import type { Mind } from "../mind";
-import { AI } from "../mobs/silicon";
-import { allAntags, type AntagDatum } from "../antag/antag";
+import type { AntagDatum } from "../antag/antag";
 import { AssassinateObjective, EscapeObjective } from "../antag/objective";
 import { Traitor } from "../antag/traitor";
-import { MalfAntag } from "../antag/malf";
 import { BrotherTeam, BloodBrother } from "../antag/brothers";
 import { Changeling } from "../antag/changeling";
 import { SpecialRole } from "../antag/roles";
@@ -17,6 +15,7 @@ import { gameOptions } from "./game_options";
 /** /datum/game_mode/traitor */
 export class TraitorMode extends GameMode {
   readonly name: string = "traitor";
+  override type = "/datum/game_mode/traitor";
   readonly configTag: string = "traitor";
   override reportType = "traitor";
   override antagFlag: SpecialRole = SpecialRole.Traitor;
@@ -65,6 +64,8 @@ export class TraitorMode extends GameMode {
 
   override postSetup(): boolean {
     for (const traitor of this.preTraitors) this.addTimer(() => traitor.addAntagDatum(this.newTraitorDatum(traitor)), rand(10, 100));
+    // Block latejoiners from getting exchange objectives
+    if (!this.exchangeBlue) this.exchangeBlocked = true;
     super.postSetup();
     // Not ready until every traitor has their role
     this.gamemodeReady = false;
@@ -72,16 +73,16 @@ export class TraitorMode extends GameMode {
     return true;
   }
 
-  /** antag_datum: a traitor, or a traitor AI when the mind is in the AI core */
-  protected newTraitorDatum(mind: Mind): AntagDatum {
-    return mind.current instanceof AI ? new MalfAntag(mind.current) : new Traitor();
+  /** antag_datum: the traitor datum turns into a traitor AI when the mind is in the AI core */
+  protected newTraitorDatum(_mind: Mind): AntagDatum {
+    return new Traitor();
   }
 
   override makeAntagChance(character: Human): void {
     const tsc = gameOptions.traitorScalingCoeff;
     const joined = joinedPlayerCount();
     const cap = Math.min(Math.round(joined / (tsc * 2)) + 2 + this.numModifier, Math.round(joined / tsc) + this.numModifier);
-    const count = traitorCount() + this.preTraitors.length;
+    const count = this.traitors.length + this.preTraitors.length;
     // The upper cap on latejoin antagonists
     if (count >= cap) return;
     if (count <= cap - 2 || prob(100 / (tsc * 2))) {
@@ -99,14 +100,11 @@ export class TraitorMode extends GameMode {
   }
 }
 
-/** SSticker.mode.traitors: every mind holding a traitor role */
-function traitorCount(): number {
-  return allAntags.filter((a) => a.owner && (a instanceof Traitor || a instanceof MalfAntag)).length;
-}
 
 /** /datum/game_mode/traitor/internal_affairs: every agent hunts the next one along the ring */
 export class InternalAffairsMode extends TraitorMode {
   override readonly name = "Internal Affairs";
+  override type = "/datum/game_mode/traitor/internal_affairs";
   override readonly configTag = "internal_affairs";
   override reportType = "internal_affairs";
   override falseReportWeight = 10;
@@ -180,6 +178,7 @@ function ringOf(agents: readonly Mind[]): Map<Mind, Mind> {
 /** /datum/game_mode/traitor/bros: teams of blood brothers alongside the traitors */
 export class TraitorBrothersMode extends TraitorMode {
   override readonly name = "traitor+brothers";
+  override type = "/datum/game_mode/traitor/bros";
   override readonly configTag = "traitorbro";
   override restrictedJobs = ["AI", "Cyborg"];
   override announceText = "There are Syndicate agents and Blood Brothers on the station!\n<span class='danger'>Traitors</span>: Accomplish your objectives.\n<span class='danger'>Blood Brothers</span>: Accomplish your objectives.\n<span class='notice'>Crew</span>: Do not let the traitors or brothers succeed!";
@@ -230,6 +229,7 @@ export class TraitorBrothersMode extends TraitorMode {
 /** /datum/game_mode/traitor/changeling: changelings alongside the traitors */
 export class TraitorChangelingMode extends TraitorMode {
   override readonly name = "traitor+changeling";
+  override type = "/datum/game_mode/traitor/changeling";
   override readonly configTag = "traitorchan";
   override reportType = "traitorchan";
   override falseReportWeight = 10;

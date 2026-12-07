@@ -26,6 +26,7 @@ enum RevolutionResult {
 /** /datum/game_mode/revolution */
 export class RevolutionMode extends GameMode {
   readonly name: string = "revolution";
+  override type = "/datum/game_mode/revolution";
   readonly configTag: string = "revolution";
   override reportType = "revolution";
   override antagFlag = SpecialRole.Rev;
@@ -168,6 +169,7 @@ export class RevolutionMode extends GameMode {
 /** /datum/game_mode/revolution/extended: the round goes on after the revolution is decided */
 export class ExtendedRevolutionMode extends RevolutionMode {
   override readonly name = "extended_revolution";
+  override type = "/datum/game_mode/revolution/extended";
   override readonly configTag = "extended_revolution";
   protected override endWhenHeadsDead = false;
 }
@@ -175,6 +177,7 @@ export class ExtendedRevolutionMode extends RevolutionMode {
 /** /datum/game_mode/revolution/speedy: twenty minutes in, every idle nuke on the station starts counting down */
 export class SpeedyRevolutionMode extends RevolutionMode {
   override readonly name = "speedy_revolution";
+  override type = "/datum/game_mode/revolution/speedy";
   override readonly configTag = "speedy_revolution";
   protected override endWhenHeadsDead = false;
   private endtime = 0;

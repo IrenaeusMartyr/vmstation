@@ -25,6 +25,14 @@ interface Known {
   y: number;
 }
 
+/** GLOB.uplink_spawn_loc_list: the items a traitor's uplink can be hidden in */
+export enum UplinkSpawnLoc {
+  Pda = "PDA",
+  Radio = "Radio",
+  /** Like a real spy! */
+  Pen = "Pen",
+}
+
 export interface Preferences {
   /** prefs.lastchangelog: the changelog this player last read (its hash). Empty until they've seen one */
   lastChangelog?: string;
@@ -42,6 +50,8 @@ export interface Preferences {
   undershirt: string;
   socks: string;
   backpack: string;
+  /** uplink_spawn_loc: where a traitor's uplink is hidden */
+  uplinkSpawnLoc: UplinkSpawnLoc;
   jobPrefs: Record<string, "high" | "medium" | "low" | "never">;
   /** Become an assistant if no job pref is available */
   joinAsAssistant: boolean;
@@ -96,6 +106,7 @@ export function defaultPreferences(name: string): Preferences {
     undershirt: "Nude",
     socks: "Nude",
     backpack: "Backpack",
+    uplinkSpawnLoc: UplinkSpawnLoc.Pda,
     jobPrefs: { Assistant: "high" },
     joinAsAssistant: true,
     beSpecial: [],

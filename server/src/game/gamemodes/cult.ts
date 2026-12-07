@@ -12,6 +12,7 @@ const CULT_SCALING_COEFFICIENT = 9.3;
 /** /datum/game_mode/cult */
 export class CultMode extends GameMode {
   readonly name = "cult";
+  override type = "/datum/game_mode/cult";
   readonly configTag = "cult";
   override reportType = "cult";
   override antagFlag = SpecialRole.Cultist;

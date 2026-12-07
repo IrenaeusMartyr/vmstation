@@ -6,6 +6,17 @@ import type { Mob } from "./mob";
 import type { Atom } from "./atom";
 import { world } from "./world";
 
+/**
+ * Behaviour given to an item from outside its class, the way the original attached components (the hidden uplink
+ * in a PDA, a radio or a pen). Attachments are asked before the item's own handlers.
+ */
+export interface ItemAttachment {
+  /** COMSIG_ITEM_ATTACK_SELF: true stops the item's own attack_self() */
+  attackSelf?(user: Mob): boolean;
+  /** COMSIG_PARENT_ATTACKBY: true stops the item's own attackby() */
+  attackBy?(tool: Item, user: Mob): boolean;
+}
+
 // Weight classes. Bigger = can't fit in your pocket
 export const WEIGHT_CLASS_TINY = 1;
 export const WEIGHT_CLASS_SMALL = 2;
@@ -96,8 +107,23 @@ export class Item extends Obj {
     return false;
   }
 
+  /** What other systems attached to this item (see ItemAttachment) */
+  readonly attachments: ItemAttachment[] = [];
+
   /** Using it in your hand (Z key / clicking it while holding it) */
   attackSelf(user: Mob): void {}
+
+  /** attack_self() as the player triggers it: the attachments first, then the item */
+  useInHand(user: Mob): void {
+    for (const attachment of this.attachments) if (attachment.attackSelf?.(user)) return;
+    this.attackSelf(user);
+  }
+
+  /** The attachments' answer to being hit with a tool: true when one of them handled it */
+  attachmentsAttackedBy(tool: Item, user: Mob): boolean {
+    for (const attachment of this.attachments) if (attachment.attackBy?.(tool, user)) return true;
+    return false;
+  }
 
   /** About to hit something. return true to cancel the normal attack */
   preAttack(target: Atom, user: Mob, params?: Record<string, unknown>): boolean {

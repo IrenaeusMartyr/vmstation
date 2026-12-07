@@ -93,7 +93,7 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
 
   const held = mob.getActiveHeld();
   if (held && held === target) {
-    held.attackSelf(mob);
+    held.useInHand(mob);
     mob.updateInhands();
     return;
   }
@@ -133,6 +133,7 @@ export function meleeAttackChain(item: Item, user: Mob, target: Atom, params: Cl
   if (combo.handled) return;
   let resolved = false;
   if (item.toolBehaviour) resolved = toolAct(item, user, target);
+  if (!resolved && target instanceof Item) resolved = target.attachmentsAttackedBy(item, user);
   if (!resolved) {
     const r = target.attackBy(item, user, p);
     // Async attackBy (stuff with a do_after) counts as handled right away

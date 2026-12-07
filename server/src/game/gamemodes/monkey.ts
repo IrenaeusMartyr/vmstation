@@ -15,6 +15,7 @@ import { GameMode, RoundConversion, registerGameMode, type RoundResult } from ".
 /** /datum/game_mode/monkey */
 export class MonkeyMode extends GameMode {
   readonly name = "monkey";
+  override type = "/datum/game_mode/monkey";
   readonly configTag = "monkey";
   override reportType = "monkey";
   override antagFlag = SpecialRole.Monkey;

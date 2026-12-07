@@ -15,6 +15,7 @@ const TEAM_OBJECTIVE_CHANCE_PER_LING = 20;
 /** /datum/game_mode/changeling */
 export class ChangelingMode extends GameMode {
   readonly name = "changeling";
+  override type = "/datum/game_mode/changeling";
   readonly configTag = "changeling";
   override reportType = "changeling";
   override antagFlag = SpecialRole.Changeling;

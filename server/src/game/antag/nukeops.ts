@@ -12,11 +12,13 @@ import { Machinery } from "../machinery/machinery";
 import { Human, randomName } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { fullyReplaceCharacterName } from "../mobs/naming";
-import { AntagDatum, AntagTeam, HijackStance, allAntags, printPlayerList } from "./antag";
+import { AntagDatum, AntagTeam, HijackStance, allAntags, allTeams, printPlayerList } from "./antag";
 import { NuclearObjective } from "./objective";
 import { SpecialRole } from "./roles";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
-import { findSyndicateUplink, giveUplink, NUCLEAR_MODE, CLOWNOPS_MODE } from "./traitor";
+import { findSyndicateUplink, spawnUplinkDevice } from "../uplink/uplink";
+import { purchaseLogOf } from "../uplink/purchase_log";
+import { setNuclearTeamSource, type DiscountTeam, type UplinkCategory } from "../uplink/uplink_items";
 import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { joinedPlayerCount } from "../gamemodes/game_mode";
@@ -370,7 +372,12 @@ export class ClownOperativeLeader extends NukeOpLeader {
 }
 
 /** /datum/team/nuclear */
-export class NuclearTeam extends AntagTeam {
+/** The team the nuclear uplinks share their discounts with */
+setNuclearTeamSource(() => allTeams.find((T): T is NuclearTeam => T instanceof NuclearTeam) ?? null);
+
+export class NuclearTeam extends AntagTeam implements DiscountTeam {
+  /** team_discounts: every operative's uplink shows the same sale */
+  teamDiscounts: Map<string, UplinkCategory> | null = null;
   syndicateName = syndicateName();
   trackedNuke: Nuke | null = null;
   memorizedCode: string | null = null;
@@ -476,14 +483,14 @@ export class NuclearTeam extends AntagTeam {
         parts.push("<span class='neutraltext big'>Neutral Victory</span>", "<B>Mission aborted!</B>");
     }
     let tcUses = 0;
-    const purchases: string[] = [];
+    let purchases = "";
     for (const syndicate of this.members) {
-      const U = findSyndicateUplink(syndicate);
-      if (!U) continue;
-      tcUses += U.spent;
-      purchases.push(...U.purchases.map(escapeHtml));
+      const H = purchaseLogOf(syndicate.key);
+      if (!H) continue;
+      tcUses += H.totalSpent;
+      purchases += H.generateRender(false);
     }
-    let text = `<br><span class='header'>The syndicate operatives were:</span>${printPlayerList(this.members)}<br>(Syndicates used ${tcUses} TC) ${purchases.join(", ")}`;
+    let text = `<br><span class='header'>The syndicate operatives were:</span>${printPlayerList(this.members)}<br>(Syndicates used ${tcUses} TC) ${purchases}`;
     if (tcUses === 0 && SSticker.mode?.stationWasNuked && !this.operativesDead()) text += "<BIG>(badass)</BIG>";
     parts.push(text);
     return `<div class='panel redborder'>${parts.join("<br>")}</div>`;
@@ -504,8 +511,7 @@ function postEquipSyndicate(H: Human, visualsOnly: boolean, outfit: string): voi
   const uplinkType = String((vars.uplinkType as { $type?: string } | undefined)?.$type ?? vars.uplinkType ?? "/obj/item/uplink/nuclear");
   // /obj/item/uplink/nuclear understands 0 telecrystals
   if (uplinkType.startsWith("/obj/item/uplink/nuclear") || tc) {
-    const U = world.spawn<Item>(uplinkType, H.getTurf());
-    giveUplink(U, H, tc, true, uplinkType.startsWith("/obj/item/uplink/clownop") ? CLOWNOPS_MODE : NUCLEAR_MODE);
+    const U = spawnUplinkDevice(uplinkType, H, H.mind?.key ?? H.ckey, tc);
     equipInOneOfSlots(H, U, [["backpack", SLOT_IN_BACKPACK]]);
   }
   for (const path of ["/obj/item/implant/weapons_auth", "/obj/item/implant/explosive"]) world.spawn<Implant>(path, H).implant(H, null, true);

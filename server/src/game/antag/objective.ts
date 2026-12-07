@@ -636,6 +636,49 @@ export class StealSpecialObjective extends StealObjective {
   }
 }
 
+/** The two syndicate groups trading secret documents in the exchange */
+export enum ExchangeFaction {
+  Red = "red",
+  Blue = "blue",
+}
+
+/** /datum/objective_item/unique/docs_red and docs_blue */
+const EXCHANGE_DOCUMENTS: Readonly<Record<ExchangeFaction, ObjectiveItem>> = {
+  [ExchangeFaction.Red]: { name: 'the "Red" secret documents.', targetItem: "/obj/item/documents/syndicate/red", difficulty: 10 },
+  [ExchangeFaction.Blue]: { name: 'the "Blue" secret documents.', targetItem: "/obj/item/documents/syndicate/blue", difficulty: 10 },
+};
+
+/** /datum/objective/steal/exchange: get the other group's documents from their agent */
+export class ExchangeObjective extends StealObjective {
+  override name = "exchange";
+  override martyrCompatible = false;
+
+  /** set_faction(): the documents of the other side, held by the other agent */
+  setFaction(faction: ExchangeFaction, otherAgent: Mind | null): void {
+    this.target = otherAgent;
+    this.targetInfo = EXCHANGE_DOCUMENTS[faction === ExchangeFaction.Red ? ExchangeFaction.Blue : ExchangeFaction.Red];
+    this.stealTarget = this.targetInfo.targetItem;
+    this.explanationText = `Acquire ${this.targetInfo.name} held by ${otherAgent?.current?.realName ?? "?"}, the ${otherAgent?.assignedRole ?? "?"} and syndicate agent`;
+  }
+
+  override updateExplanationText(): void {
+    super.updateExplanationText();
+    if (this.target?.current && this.targetInfo) this.explanationText = `Acquire ${this.targetInfo.name} held by ${this.target.name}, the ${this.target.assignedRole ?? "?"} and syndicate agent`;
+    else this.explanationText = "Free Objective";
+  }
+}
+
+/** /datum/objective/steal/exchange/backstab: keep your own documents */
+export class BackstabObjective extends ExchangeObjective {
+  override name = "prevent exchange";
+
+  override setFaction(faction: ExchangeFaction): void {
+    this.targetInfo = EXCHANGE_DOCUMENTS[faction];
+    this.stealTarget = this.targetInfo.targetItem;
+    this.explanationText = `Do not give up or lose ${this.targetInfo.name}.`;
+  }
+}
+
 /** /datum/objective/protect_object */
 export class ProtectObjectObjective extends Objective {
   override name = "protect object";

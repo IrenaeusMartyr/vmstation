@@ -157,3 +157,13 @@ export function theStationAreas(): Set<string> {
   return out;
 }
 
+/** GLOB.teleportlocs: every station area that isn't a shuttle or protected from teleports, by name */
+export function teleportLocs(): Map<string, Area> {
+  const out = new Map<string, Area>();
+  const stationZ = new Set(world.levelsWithTrait("station").map((l) => l.z));
+  for (const A of world.areas.values()) {
+    if (A.isType("/area/shuttle") || A.noteleport || !A.turfs.length || !stationZ.has(A.turfs[0].z)) continue;
+    if (!out.has(A.name)) out.set(A.name, A);
+  }
+  return new Map([...out].sort((a, b) => a[0].localeCompare(b[0])));
+}

@@ -2,7 +2,7 @@
 // names and sprites, these classes give them brains (small ones)
 import { cluwneDenied } from "../cluwne";
 import type { Overlay } from "@vmstation/shared";
-import { Item, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY } from "../../engine/item";
+import { Item, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -157,12 +157,29 @@ export class Emag extends Item {
 }
 
 // ---- pda ----
+/** Something attached to a PDA that listens to it (the uplink) */
+export interface PdaAttachment extends ItemAttachment {
+  /** COMSIG_PDA_CHANGE_RINGTONE: true stops the ringtone change */
+  ringtoneChanged?(user: Mob, ringtone: string): boolean;
+  /** COMSIG_PDA_CHECK_DETONATE: true when it keeps the PDA from being blown up */
+  blocksDetonation?(): boolean;
+}
+
+/** The PDAs too well protected for a detomatix (the captain's, and the AI's and pAIs') */
+const UNDETONATABLE_PDAS = ["/obj/item/pda/captain", "/obj/item/pda/ai"];
+
 export class Pda extends Item implements UIHost {
   /** attack_self_tk() */
   override attackSelfTk(user: Mob) {
     user.toChat("<span class='warning'>The PDA's capacitive touch screen doesn't seem to respond!</span>");
   }
   override type = "/obj/item/pda";
+
+  /** COMSIG_PDA_CHECK_DETONATE & COMPONENT_PDA_NO_DETONATE */
+  blocksDetonation(): boolean {
+    if (UNDETONATABLE_PDAS.some((path) => this.isType(path))) return true;
+    return (this.attachments as PdaAttachment[]).some((attachment) => attachment.blocksDetonation?.());
+  }
   idCard: IdCard | null = null;
   owner: string | null = null;
   ownjob: string | null = null;
@@ -245,10 +262,8 @@ export class Pda extends Item implements UIHost {
         return true;
       case "ringtone": {
         const text = String(params.text ?? "beep").slice(0, 20);
-        // Traitor uplinks unlock when you type the code in here (see antag/traitor.ts)
-        const result = { handled: false };
-        world.events.emit("pdaRingtone", this, user, text, result);
-        if (result.handled) return true;
+        // Traitor uplinks unlock when you type the code in here
+        if ((this.attachments as PdaAttachment[]).some((attachment) => attachment.ringtoneChanged?.(user, text))) return true;
         this.ttone = text;
         return true;
       }

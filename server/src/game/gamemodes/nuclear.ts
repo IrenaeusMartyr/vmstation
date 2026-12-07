@@ -15,6 +15,7 @@ const PLAYERS_PER_OPERATIVE = 10;
 /** /datum/game_mode/nuclear */
 export class NuclearMode extends GameMode {
   readonly name: string = "nuclear emergency";
+  override type = "/datum/game_mode/nuclear";
   readonly configTag: string = "nuclear";
   override reportType = "nuclear";
   override falseReportWeight = 10;
@@ -119,6 +120,7 @@ const NUCLEAR_RESULTS: ReadonlyMap<NukeResult | null, readonly [string, NewsRepo
 /** /datum/game_mode/nuclear/clown_ops: the same, with clowns and a bananium bomb */
 export class ClownOpsMode extends NuclearMode {
   override readonly name = "clown ops";
+  override type = "/datum/game_mode/nuclear/clown_ops";
   override readonly configTag = "clownops";
   override announceSpan = "danger";
   override announceText = "Clown empire forces are approaching the station in an attempt to HONK it!\n<span class='danger'>Operatives</span>: Secure the nuclear authentication disk and use your bananium fission explosive to HONK the station.\n<span class='notice'>Crew</span>: Defend the nuclear authentication disk and ensure that it leaves with you on the emergency shuttle.";

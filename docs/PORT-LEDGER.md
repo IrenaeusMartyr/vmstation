@@ -111,15 +111,14 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 
 1. [Game mode framework](#game-mode-framework): ported; what remains is the round end report (`roundend.dm`) and the station state check.
 2. [Revolution](#revolution): team, mutiny objectives, promotion and round end ported; deconversion by head trauma and the rev HUD remain.
-3. [Traitor and uplink](#traitor-and-uplinks): PDA uplinks only, a reduced objective set, no discounts, stock limits or job-restricted items, no AI traitors.
-4. [Reagents](#reagents): about 82 of 460 reagents have their own effects; the rest fall back to generic food, booze or toxin rules.
-5. [Teleportation](#teleportation-and-portals): the hand teleporter, portals and about 30 other original `do_teleport` callers use plain `forceMove`.
-6. [Bible and chaplain](#chaplain-bible-and-sects): the sects rewrite replaced the original bible.
-7. [pAI](#pai): replaced by an invented design; most of the original software is gone.
-8. [Random events](#random-events): many are three to ten line stand-ins; Shuttle Loan and Mass Hallucination were replaced.
-9. [Nuclear operatives](#nuclear-operatives): datum, team and mode ported; the nuke machine is still a fraction of `nuclearbomb.dm` and the disk does not stay on station.
-10. [Jobs](#jobs): no per-job spawn code (security departments, chaplain religion, clown and mime names).
-11. [Admin tools](#administration): about 1,500 lines against roughly 20,000.
+3. [Reagents](#reagents): about 82 of 460 reagents have their own effects; the rest fall back to generic food, booze or toxin rules.
+4. [Teleportation](#teleportation-and-portals): the hand teleporter, portals and about 30 other original `do_teleport` callers use plain `forceMove`.
+5. [Bible and chaplain](#chaplain-bible-and-sects): the sects rewrite replaced the original bible.
+6. [pAI](#pai): replaced by an invented design; most of the original software is gone.
+7. [Random events](#random-events): many are three to ten line stand-ins; Shuttle Loan and Mass Hallucination were replaced.
+8. [Nuclear operatives](#nuclear-operatives): datum, team and mode ported; the nuke machine is still a fraction of `nuclearbomb.dm` and the disk does not stay on station.
+9. [Jobs](#jobs): no per-job spawn code (security departments, chaplain religion, clown and mime names).
+10. [Admin tools](#administration): about 1,500 lines against roughly 20,000.
 
 ---
 
@@ -167,7 +166,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 
 | Antagonist | Status | Ev. | Notes |
 |---|---|---|---|
-| <a id="traitor-and-uplinks"></a>Traitor and uplinks | 🟡 | R | `antag/traitor.ts` is 197 lines against roughly 2,000. Uplink catalogue comes from the typetree and filters by game mode. Missing: uplink location preference (PDA, radio frequency, pen rotation), discounts, `limited_stock`, `player_minimum`, `restricted_roles` (job items), refunds, surplus and random items, purchase log in the round end report as the original formatted it, AI traitors (law 0 and their objectives), `forge_human_objectives` (hijack chance, die objective), codeword generation from the original word lists. Uses `(h as any).memory` and `(user.client as any).openUplinkItem`. |
+| <a id="traitor-and-uplinks"></a>Traitor and uplinks | ✅ | R | Re-ported natively. `antag/traitor.ts`: the traitor datum (human and AI kinds, employer, objectives forged as `forge_human_objectives` with the document exchange, hijack and martyr chances, AI objectives, law zero and the syndicate radio key for AIs with the malfunction modules, the clown mutation removal, codewords, the round end report with the uplink purchases and the "badass" bonus, and the codewords footer) and `equip_traitor` with the uplink spawn preference (PDA, radio or pen). `antag/objective.ts` adds the exchange and backstab objectives, and `antag/codewords.ts` ports `generate_code_phrase` with traitors hearing the words highlighted. `uplink/uplink.ts` ports `/datum/component/uplink` as an item attachment (ringtone, frequency and pen rotation unlocks, failsafe codes, locking, telecrystal loading and refunds, implants, merging), the uplink devices, telecrystals and the F.R.A.M.E. cartridge. `uplink/uplink_items.ts` builds the stock from the typetree with discounts, sales, `limited_stock`, `player_minimum`, restricted roles and species, game mode filters, surplus crates and random items; `uplink/purchase_log.ts` ports the purchase log. Missing: the captain's fountain pen reskin (no reskin system), the antag HUD icon and admin listing, and the illegal tech research hook beyond the existing node unlock. Covered by `test/traitor.test.ts`. |
 | Traitor contractor kit | ❌ | A | `syndicate_contract.dm`, `contractor.dm`, the contractor tablet program and extraction pods. |
 | Internal affairs | ❌ | R | The mode is registered but `internal_affairs.dm` (agent pinpointer, target chain, `iaa_process`) is not ported. |
 | Blood brothers | 🟡 | A | 82 lines against 165 plus the mode. Check team objectives and conversion. |
@@ -211,7 +210,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Station goals | ✅ | A | BSA, DNA vault and shield generator at 74%. |
 | Security levels | ✅ | A | 75%. |
 | Voting | 🟡 | A | Exists; check `vote.dm` options (restart, mode, map). |
-| Character preferences | 🟡 | A | Rewritten for the browser. `preferences.dm` (1,165 unmatched lines) needs a field-by-field check: underwear, socks, backpack type, jumpsuit style, uplink location, PDA style and colour, ghost options, toggles, keybindings, and the custom-name preferences. |
+| Character preferences | 🟡 | A | Rewritten for the browser. `preferences.dm` (1,165 unmatched lines) needs a field-by-field check: underwear, socks, backpack type, jumpsuit style, PDA style and colour, ghost options, toggles, keybindings, and the custom-name preferences. |
 | Quirks | ✅ | A | All 46 quirks load from the typetree with their traits; per-quirk behaviour is in `game/quirks.ts`. |
 
 ## Mobs
@@ -280,7 +279,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Devices | 🟡 | A | 66%. |
 | PDA | 🟡 | R | The PDA core is about 150 lines in `items/items.ts`: owner, ID, messaging and ringtone. Cartridges are in `items/cartridges.ts` (421 lines). Missing: notekeeper, crew manifest, atmospheric scan, the PDA painter, sending to all, photo attachment, `remove_id` and the full menu tree of `PDA.dm` (444 unmatched lines). |
 | Radios and headsets | 🟡 | A | 53%. |
-| Pens | ❌ | R | `/obj/item/pen` has no class: no click pen, four-colour pen, sleepy pen, energy dagger pen or uplink pen behaviour. |
+| Pens | ✅ | R | `items/pens.ts`: the pen with head rotation, stabbing and renaming of `UNIQUE_RENAME` objects, the four-colour pen, the sleepy pen and the energy dagger; the uplink pen lives in `uplink/uplink.ts`. Missing: the captain's fountain pen reskin, which needs a reskin system. Covered by `test/traitor.test.ts`. |
 | Paper, folders, clipboards, paper bins, stamps, photocopier | ➕/🟡 | R | Paper was rewritten as Markdown documents (an addition, see below). Folders, clipboards, paper bins, stamps and the photocopier exist in `items/office.ts`. Paper planes are missing. |
 | Grenades and C-4 | ✅ | C | Re-ported (e19df439). |
 | Flashes | ✅ | C | Re-ported (6f564e5a, 76a58b73). |

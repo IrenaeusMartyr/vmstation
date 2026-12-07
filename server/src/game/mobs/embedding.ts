@@ -40,7 +40,8 @@ export function embeddingOf(item: Item): Embedding {
     v = { ...DEFAULTS, ...(raw && typeof raw === "object" ? raw : {}) };
     cache.set(item.type, v);
   }
-  return v;
+  // Items that change their own embedding (the energy dagger) override the type's
+  return item.embedding ? { ...v, ...item.embedding } : v;
 }
 
 /** pointed_types and can_embed_types */

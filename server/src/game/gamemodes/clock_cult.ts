@@ -24,6 +24,7 @@ const PLAYERS_PER_ARK_MINUTE = 5;
 /** /datum/game_mode/clockwork_cult */
 export class ClockworkCultMode extends GameMode {
   readonly name = "clockwork cult";
+  override type = "/datum/game_mode/clockwork_cult";
   readonly configTag = "clockwork_cult";
   override reportType = "clockwork_cult";
   override antagFlag = SpecialRole.ServantOfRatvar;

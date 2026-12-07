@@ -25,7 +25,7 @@ import { Implant } from "../items/implants";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { doSparks, Landmark } from "../effects/effects";
 import { registerUI } from "../ui";
-import { Radio, EncryptionKey } from "../radio";
+import { Radio } from "../radio";
 import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import { stringsFile } from "../strings";
@@ -716,14 +716,6 @@ export class AbductorHeadset extends Radio {
   override initialize() {
     super.initialize();
     this.makeSyndie();
-  }
-  /** make_syndie(): the first key becomes a syndicate key */
-  makeSyndie() {
-    if (this.keyslot instanceof Item) this.keyslot.qdel();
-    const key = world.spawn<EncryptionKey>("/obj/item/encryptionkey/syndicate", this);
-    this.keyslot = key;
-    this.syndie = true;
-    this.recalcChannels();
   }
   override screwdriverAct(_user: Mob, _tool: Item) {
     // Stops humans from disassembling abductor headsets

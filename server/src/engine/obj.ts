@@ -45,6 +45,8 @@ export class Obj extends Movable {
   override type = "/obj";
 
   objFlags = CAN_BE_HIT;
+  /** renamedByPlayer: a pen gave it its name */
+  renamedByPlayer = false;
   /** make_frozen_visual(): freon frosts things over. The original tints with a colour matrix; the client takes one colour */
   makeFrozenVisual() {
     if (this.resistanceFlags & FREEZE_PROOF) return;

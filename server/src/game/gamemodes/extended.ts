@@ -8,6 +8,7 @@ import { GameMode, registerGameMode } from "./game_mode";
 /** /datum/game_mode/extended */
 export class SecretExtendedMode extends GameMode {
   readonly name: string = "secret extended";
+  override type = "/datum/game_mode/extended";
   readonly configTag: string = "secret_extended";
   override reportType = "extended";
   override falseReportWeight = 5;
@@ -27,6 +28,7 @@ export class SecretExtendedMode extends GameMode {
 /** /datum/game_mode/extended/announced */
 export class ExtendedMode extends SecretExtendedMode {
   override readonly name = "extended";
+  override type = "/datum/game_mode/extended/announced";
   override readonly configTag = "extended";
   override falseReportWeight = 0;
 

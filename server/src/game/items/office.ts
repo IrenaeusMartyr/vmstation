@@ -27,8 +27,23 @@ const picker = (user: Mob, id: string, title: string, ui: string, extra: Record<
   user.client?.openWindow({ id: `picker:${id}`, kind: "picker", title, width: 300, height: 320, data: { ui, action: "pick", arg: "choice", extra, options } });
 
 // ---- folders ----
+/** The folders that come with documents inside */
+const FOLDER_DOCUMENTS: ReadonlyMap<string, string> = new Map([
+  ["/obj/item/folder/documents", "/obj/item/documents/nanotrasen"],
+  ["/obj/item/folder/syndicate/red", "/obj/item/documents/syndicate/red"],
+  ["/obj/item/folder/syndicate/blue", "/obj/item/documents/syndicate/blue"],
+  ["/obj/item/folder/syndicate/mining", "/obj/item/documents/syndicate/mining"],
+]);
+
 export class Folder extends Item {
   override type = "/obj/item/folder";
+  override initialize() {
+    super.initialize();
+    const documents = FOLDER_DOCUMENTS.get(this.type);
+    if (!documents) return;
+    world.spawn(documents, this);
+    this.updateIcon();
+  }
   override updateIcon() {
     super.updateIcon();
   }

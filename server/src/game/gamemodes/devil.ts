@@ -14,6 +14,7 @@ const DEVIL_OBJECTIVE_COUNT = 2;
 /** /datum/game_mode/devil */
 export class DevilMode extends GameMode {
   readonly name: string = "devil";
+  override type = "/datum/game_mode/devil";
   readonly configTag: string = "devil";
   override reportType = "devil";
   override antagFlag = SpecialRole.Devil;
@@ -76,6 +77,7 @@ export class DevilMode extends GameMode {
 /** /datum/game_mode/devil/devil_agents: every devil is set against the next one in line */
 export class DevilAgentsMode extends DevilMode {
   override readonly name = "Devil Agents";
+  override type = "/datum/game_mode/devil/devil_agents";
   override readonly configTag = "devil_agents";
   override requiredPlayers = 25;
   override requiredEnemies = 3;

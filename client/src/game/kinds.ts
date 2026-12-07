@@ -265,6 +265,7 @@ registerWindow("prefs", (c) => {
         b("Undershirt:"), br(), pick("Undershirt", "undershirt", d.undershirt, p.undershirt), br(),
         b("Socks:"), br(), pick("Socks", "socks", d.socks, p.socks), br(),
         b("Backpack:"), br(), pick("Backpack", "backpack", d.backpacks, p.backpack), br(),
+        b("Uplink Spawn Location:"), br(), pick("Uplink Spawn Location", "uplinkSpawnLoc", d.uplinkSpawnLocs, p.uplinkSpawnLoc ?? "PDA"), br(),
       ),
       h("td", { valign: "top", width: "21%" },
         h("h3", null, "Skin Tone"), pick("Skin tone", "skinTone", d.skinTones, p.skinTone), br(),
@@ -319,16 +320,23 @@ registerWindow("prefs", (c) => {
 void clear;
 
 // ---- syndicate uplink ----
+interface UplinkEntry {
+  name: string;
+  cost: number;
+  desc: string;
+}
+
 registerWindow("uplink", (c) => {
-  const d = c.data;
-  const cats = [...new Set((d.items as any[]).map((i) => i.category))];
-  const cur = (c.state.cat ??= cats[0]);
+  const d = c.data as { telecrystals: number; lockable: boolean; categories: { name: string; items: UplinkEntry[] | null }[] };
+  const selected = d.categories.find((category) => category.items !== null);
   c.body.append(
-    h("div", { class: "row" }, h("b", { class: "bad" }, `Telecrystals: ${d.tc}`)),
-    h("div", { class: "row" }, ...cats.map((k) => h("button", { class: k === cur ? "selected" : "", onclick: () => { c.state.cat = k; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, k))),
-    ...(d.items as any[]).filter((i) => i.category === cur).map((i) => h("div", { class: "section" },
-      h("div", { class: "row" }, h("b", null, i.name), h("button", { disabled: i.cost > d.tc, onclick: () => c.act("buy", { path: i.path }) }, `${i.cost} TC`)),
-      h("div", { class: "dim" }, i.desc))),
+    h("div", { class: "row" },
+      h("b", { class: "bad" }, `Telecrystals: ${d.telecrystals}`), " ",
+      d.lockable ? h("button", { onclick: () => c.act("lock") }, "Lock") : ""),
+    h("div", { class: "row" }, ...d.categories.map((category) => h("button", { class: category === selected ? "selected" : "", onclick: () => c.act("select", { category: category.name }) }, category.name))),
+    ...(selected?.items ?? []).map((entry) => h("div", { class: "section" },
+      h("div", { class: "row" }, h("b", null, entry.name), h("button", { disabled: entry.cost > d.telecrystals, onclick: () => c.act("buy", { item: entry.name }) }, `${entry.cost} TC`)),
+      h("div", { class: "dim" }, entry.desc))),
   );
 });
 

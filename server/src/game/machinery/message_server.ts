@@ -17,7 +17,7 @@ import { Paper } from "../items/paperwork";
 import { RequestsConsole } from "./requests";
 import { recordHooks } from "./consoles";
 import { AI, Cyborg } from "../mobs/silicon";
-import { malfs } from "../antag/malf";
+import { isMalfAi } from "../antag/traitor";
 import { pick, rand, stationTime } from "../util";
 import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
@@ -184,7 +184,7 @@ function link(label: string, act: string, params: Record<string, unknown> = {}, 
 
 /** Malf AIs and emagged borgs can brute-force the key (hack_software) */
 function hasHackSoftware(m: Mob) {
-  return (m instanceof Cyborg && m.emagged) || (m instanceof AI && malfs.some((x) => x.ai === m));
+  return (m instanceof Cyborg && m.emagged) || (m instanceof AI && isMalfAi(m));
 }
 
 export class MessageMonitor extends Computer implements UIHost {

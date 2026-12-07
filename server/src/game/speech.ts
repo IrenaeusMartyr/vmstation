@@ -1,4 +1,5 @@
 // talking. say, radio, ooc, looc, deadchat, adminhelp, asay. All the ways to yell at each other
+import { markHeardSpeech } from "./hearing";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -423,17 +424,17 @@ export function sayMod(speaker: Atom, input: string, mode: string | null): strin
 }
 
 /** say_quote(): the verb and the quoted, spanned message */
-export function sayQuote(speaker: Atom, input: string, spans: string[], mode: string | null): string {
+export function sayQuote(speaker: Atom, input: string, spans: string[], mode: string | null, markup: (escaped: string) => string = (escaped) => escaped): string {
   if (!input) input = "...";
   const s = [...spans];
   if (input.endsWith("!!") && !s.includes(SPAN_YELL)) s.push(SPAN_YELL);
-  return `${sayMod(speaker, input, mode)}, "${attachSpans(escapeHtml(input), s)}"`;
+  return `${sayMod(speaker, input, mode)}, "${attachSpans(markup(escapeHtml(input)), s)}"`;
 }
 
 /** compose_message(): what a listener sees of a line of speech */
 export function composeMessage(listener: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null): string {
   let treated: string;
-  if (listener.understands(language)) treated = sayQuote(speaker, raw, spans, mode);
+  if (listener.understands(language)) treated = sayQuote(speaker, raw, spans, mode, (escaped) => markHeardSpeech(listener, escaped));
   else if (language) treated = sayQuote(speaker, scramble(raw, language), spans, mode);
   else treated = "makes a strange sound.";
   const langIcon = language ? languageIcon(language, listener) : "";
