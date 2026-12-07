@@ -5,18 +5,13 @@ import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Movable } from "../../engine/movable";
-import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { AshDrake } from "../mining/megafauna";
-import { Human } from "../mobs/human";
-import { Living } from "../mobs/living";
 import { AntagDatum } from "./antag";
 import { AssassinateObjective, SurviveObjective } from "./objective";
-import { SSshuttle } from "../shuttle/emergency";
 import { registerEvent } from "../events/events";
-import { runTimedEvent } from "../events/round_event";
-import { pollGhosts } from "../ghost_poll";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { SpecialRole } from "./roles";
 import { landmarks, getAllHeads } from "../jobs";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
@@ -89,22 +84,38 @@ export class SpaceDragonAntag extends AntagDatum {
   }
 }
 
-registerEvent({ id: "space_dragon", name: "Spawn Space Dragon", path: "/datum/round_event_control/space_dragon", fallbackWeight: 8, maxOccurrences: 1, earliest: 70, minPlayers: 20, run: () => {
-  runTimedEvent({
-    announceWhen: 10,
-    announce: () => priorityAnnounce(`It appears a lifeform with magical traces is approaching ${stationName()}, please stand-by.`, "Lifesign Alert"),
-    start: () => void (async () => {
-      const candidates = await pollGhosts("Do you want to play as a space dragon?", 30);
-      if (!candidates.length) return;
-      const spots = landmarks("/obj/effect/landmark/carpspawn").map((l) => l.getTurf()!).filter(Boolean);
-      if (!spots.length) return messageAdmins("No valid spawn locations found, aborting...");
-      const p = pick(candidates);
-      const d = world.spawn<SpaceDragon>("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", pick(spots));
-      p.setMob(d);
-      mindOf(d).addAntagDatum(new SpaceDragonAntag(d));
-      d.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
-      messageAdmins(`${e(p.ckey)} has been made into a Space Dragon by an event.`);
-      log(LogCategory.Game, `${p.ckey} was spawned as a Space Dragon by an event.`);
-    })(),
-  });
-} });
+class SpaceDragonEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/space_dragon";
+  override minimumRequired = 1;
+  override roleName = "Space Dragon";
+  override announceWhen = 10;
+
+  override announce(_fake: boolean) {
+    priorityAnnounce(`It appears a lifeform with magical traces is approaching ${stationName()}, please stand-by.`, "Lifesign Alert");
+  }
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    const candidates = await this.getCandidates(SpecialRole.Alien, SpecialRole.Alien);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selected = pick(candidates);
+    const spawnLocs = landmarks("/obj/effect/landmark/carpspawn").flatMap((C) => C.getTurf() ?? []);
+    if (!spawnLocs.length) {
+      messageAdmins("No valid spawn locations found, aborting...");
+      return SpawnStatus.MapError;
+    }
+    const S = world.spawn<SpaceDragon>("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", pick(spawnLocs));
+    selected.setMob(S);
+    const mind = mindOf(S);
+    mind.active = true;
+    mind.assignedRole = "Space Dragon";
+    mind.specialRole = "Space Dragon";
+    mind.addAntagDatum(new SpaceDragonAntag(S));
+    S.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
+    messageAdmins(`${e(selected.ckey)} has been made into a Space Dragon by an event.`);
+    log(LogCategory.Game, `${selected.ckey} was spawned as a Space Dragon by an event.`);
+    this.spawnedMobs.push(S);
+    return SpawnStatus.Successful;
+  }
+}
+
+registerEvent({ id: "space_dragon", name: "Spawn Space Dragon", path: "/datum/round_event_control/space_dragon", fallbackWeight: 8, maxOccurrences: 1, earliest: 70, minPlayers: 20, event: SpaceDragonEvent });

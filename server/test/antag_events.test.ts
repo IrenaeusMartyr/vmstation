@@ -50,6 +50,27 @@ test("antag events and cinematics", async () => {
   assert.ok(adminChat.some((m) => m.includes("lone operative cannot be spawned due to lack of players signing up.")), "not enough players");
   (world.players as Set<any>).delete(admin);
 
+  // The creature ghost roles: a volunteer is put in the new body, which has the antag role
+  const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+  for (const [id, path, role] of [
+    ["space_dragon", "/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", "Space Dragon"],
+    ["morph", "/mob/living/simple_animal/hostile/morph", "Morph"],
+  ] as const) {
+    const ev = await runGhostRole(id, volunteers(`${id}_ghost`));
+    const M = ev.spawnedMobs[0];
+    assert.ok(M?.isType(path), `${id} spawned`);
+    assert.equal(M.ckey, `${id}_ghost`, `${id}: the volunteer is in it`);
+    assert.equal(mindOf(M).specialRole, role);
+    assert.ok(mindOf(M).antagDatums.length, `${id}: an antagonist`);
+  }
+  // The nightmare only appears in the dark; the test station may have none
+  const nm = await runGhostRole("nightmare", volunteers("nightmare_ghost"));
+  if (nm.status === 2 /* MapError */) assert.equal(nm.spawnedMobs.length, 0);
+  else {
+    assert.equal(nm.spawnedMobs[0].species.id, "nightmare");
+    assert.equal(mindOf(nm.spawnedMobs[0]).specialRole, "Nightmare");
+  }
+
   // A cinematic holds its watchers still until it's done
   const sent: any[] = [];
   crew[0].client = { sendFx: (f: any) => sent.push(f), sendSound: () => {} };

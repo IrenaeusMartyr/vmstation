@@ -16,11 +16,12 @@ import { HostileAnimal } from "../simple";
 import { Living } from "../living";
 import { AntagDatum } from "../../antag/antag";
 import { registerEvent } from "../../events/events";
-import { pollGhosts } from "../../ghost_poll";
+import { GhostRole, SpawnStatus } from "../../events/round_event";
+import { SpecialRole } from "../../antag/roles";
 import { landmarks } from "../../jobs";
 import { messageAdmins } from "../../announce";
 import { log, LogCategory } from "../../../log";
-import { pick, prob } from "../../util";
+import { pick, pickNTake, prob } from "../../util";
 import { mindOf } from "../../mind";
 
 /** MORPH_COOLDOWN, in milliseconds */
@@ -185,18 +186,32 @@ export class MorphAntag extends AntagDatum {
   override name = "Morph";
 }
 
+class MorphEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/morph";
+  override minimumRequired = 1;
+  override roleName = "morphling";
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    const candidates = await this.getCandidates(SpecialRole.Alien, SpecialRole.Alien);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selected = pickNTake(candidates)!;
+    const xenoSpawn = landmarks("/obj/effect/landmark/xeno_spawn").flatMap((L) => L.getTurf() ?? []);
+    if (!xenoSpawn.length) return SpawnStatus.MapError;
+    const S = world.spawn<Morph>("/mob/living/simple_animal/hostile/morph", pick(xenoSpawn));
+    selected.setMob(S);
+    const mind = mindOf(S);
+    mind.active = true;
+    mind.assignedRole = "Morph";
+    mind.specialRole = "Morph";
+    mind.addAntagDatum(new MorphAntag());
+    S.toChat(MORPH_PLAYSTYLE);
+    S.client?.sendSound({ file: "sound/magic/mutate", volume: 100 });
+    messageAdmins(`${e(selected.ckey)} has been made into a morph by an event.`);
+    log(LogCategory.Game, `${selected.ckey} was spawned as a morph by an event.`);
+    this.spawnedMobs.push(S);
+    return SpawnStatus.Successful;
+  }
+}
+
 /** Spawn Morph: admin only (weight 0) */
-registerEvent({ id: "morph", name: "Spawn Morph", path: "/datum/round_event_control/morph", fallbackWeight: 0, maxOccurrences: 1, run: () => void (async () => {
-  const candidates = await pollGhosts("Do you want to play as a morph?", 30);
-  if (!candidates.length) return;
-  const spawns = landmarks("/obj/effect/landmark/xeno_spawn");
-  if (!spawns.length) return log(LogCategory.Game, "morph event: no xeno_spawn landmarks");
-  const p = pick(candidates);
-  const m = world.spawn<Morph>("/mob/living/simple_animal/hostile/morph", pick(spawns).getTurf());
-  p.setMob(m);
-  mindOf(m).addAntagDatum(new MorphAntag());
-  m.toChat(MORPH_PLAYSTYLE);
-  m.client?.sendSound({ file: "sound/magic/mutate", volume: 100 });
-  messageAdmins(`${e(p.ckey)} has been made into a morph by an event.`);
-  log(LogCategory.Game, `${p.ckey} was spawned as a morph by an event.`);
-})() });
+registerEvent({ id: "morph", name: "Spawn Morph", path: "/datum/round_event_control/morph", fallbackWeight: 0, maxOccurrences: 1, event: MorphEvent });

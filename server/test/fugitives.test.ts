@@ -51,32 +51,8 @@ test("fugitives", async () => {
   assert.match(con.realName, /^NTP #CC-0\d{3}$/);
 
   // The event: four volunteers land together in maintenance as one of the group backstories (or Waldo, alone)
-  const { SSevents } = await import("../src/game/events/events");
-  const { GhostRole } = await import("../src/game/events/round_event");
-  const { Player } = await import("../src/net/player");
-  const volunteers = ["fa", "fb", "fc", "fd"].map((ck) => {
-    const p: any = new Player(ck, ck, `id_${ck}`, null, null);
-    p.send = () => {};
-    p.inLobby = false;
-    p.openWindow = () => {};
-    p.toChat = () => {};
-    return p;
-  });
-  const proto = GhostRole.prototype as any;
-  const realCandidates = proto.getCandidates;
-  const realTry = proto.trySpawning;
-  let ev: any = null;
-  let spawning: Promise<void> | null = null;
-  proto.getCandidates = async () => [...volunteers];
-  proto.trySpawning = function (this: any, retry = 0) {
-    ev = this;
-    spawning = realTry.call(this, retry);
-    return spawning;
-  };
-  SSevents.trigger("fugitives");
-  await spawning;
-  proto.getCandidates = realCandidates;
-  proto.trySpawning = realTry;
+  const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+  const ev = await runGhostRole("fugitives", volunteers("fa", "fb", "fc", "fd"));
   const made = ev.spawnedMobs as any[];
   assert.ok(made.length === 4 || made.length === 1, "a group of four, or Waldo");
   assert.ok(made.every((M: any) => M.getTurf().area.isType("/area/maintenance")), "in maintenance");

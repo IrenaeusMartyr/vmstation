@@ -13,7 +13,7 @@ import { registerType } from "../../engine/registry";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { addSpecies, speciesBase } from "../mobs/species";
-import { Organ, Brain, getOrgan, organs } from "../medical/organs";
+import { Brain } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { getLumcount } from "../lighting";
 import { Obj } from "../../engine/obj";
@@ -23,7 +23,8 @@ import { type Spell, TargetedSpell, registerSpell, createSpell, addSpell, remove
 import { Space } from "../turfs/turfs";
 import { AntagDatum } from "./antag";
 import { registerEvent } from "../events/events";
-import { pollGhosts } from "../ghost_poll";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { SpecialRole } from "./roles";
 import { landmarks } from "../jobs";
 import { messageAdmins } from "../announce";
 import { namesFile } from "../strings";
@@ -80,21 +81,8 @@ addSpecies(speciesBase({
   onGain: (h) => {
     h.toChat(NIGHTMARE_INFO);
     h.name = h.realName = pick(namesFile("nightmare"));
-    // mutant_brain and mutant_organs: the tumorous mass and the heart of darkness replace the old ones
-    if (!getOrgan(h, "brain")?.isType("/obj/item/organ/brain/nightmare")) swapOrgan(h, "brain", "/obj/item/organ/brain/nightmare");
-    if (!getOrgan(h, "heart")?.isType("/obj/item/organ/heart/nightmare")) swapOrgan(h, "heart", "/obj/item/organ/heart/nightmare");
   },
 }));
-
-function swapOrgan(h: Human, slot: string, path: string) {
-  const old = organs(h).find((o) => o.slot === slot);
-  if (old) {
-    (old as Organ & { onRemove?(h: Human): void }).onRemove?.(h);
-    old.qdel();
-  }
-  const o = world.spawn<Organ>(path, h);
-  (o as Organ & { onInsert?(h: Human): void }).onInsert?.(h);
-}
 
 /** species/shadow/nightmare/bullet_act(): dancing in the shadows */
 world.events.on("mobProjectileHit", (h: Atom, proj: Atom, out: { pierce: boolean }) => {
@@ -342,24 +330,36 @@ export class NightmareAntag extends AntagDatum {
   override name = "Nightmare";
 }
 
-/** Spawn Nightmare: somewhere dark on the station */
-export async function spawnNightmare() {
-  const candidates = await pollGhosts("Do you want to play as a nightmare?", 30);
-  if (!candidates.length) return null;
-  const spots = landmarks("/obj/effect/landmark/xeno_spawn").map((l) => l.getTurf()!).filter((t) => t && getLumcount(t) < SHADOW_SPECIES_LIGHT_THRESHOLD);
-  if (!spots.length) {
-    messageAdmins("No valid spawn locations found, aborting...");
-    return null;
+class NightmareEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/nightmare";
+  override minimumRequired = 1;
+  override roleName = "nightmare";
+  override fakeable = false;
+
+  /** Somewhere dark on the station */
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    const candidates = await this.getCandidates(SpecialRole.Alien, SpecialRole.Alien);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selected = pick(candidates);
+    const spawnLocs = landmarks("/obj/effect/landmark/xeno_spawn").flatMap((X) => X.getTurf() ?? []).filter((T) => getLumcount(T) < SHADOW_SPECIES_LIGHT_THRESHOLD);
+    if (!spawnLocs.length) {
+      messageAdmins("No valid spawn locations found, aborting...");
+      return SpawnStatus.MapError;
+    }
+    const S = world.spawn<Human>("/mob/living/carbon/human", pick(spawnLocs));
+    selected.setMob(S);
+    const mind = mindOf(S);
+    mind.active = true;
+    mind.assignedRole = "Nightmare";
+    mind.specialRole = "Nightmare";
+    mind.addAntagDatum(new NightmareAntag());
+    S.setSpecies("nightmare");
+    S.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
+    messageAdmins(`${e(selected.ckey)} has been made into a Nightmare by an event.`);
+    log(LogCategory.Game, `${selected.ckey} was spawned as a Nightmare by an event.`);
+    this.spawnedMobs.push(S);
+    return SpawnStatus.Successful;
   }
-  const p = pick(candidates);
-  const h = world.spawn<Human>("/mob/living/carbon/human", pick(spots));
-  p.setMob(h);
-  h.setSpecies("nightmare");
-  mindOf(h).addAntagDatum(new NightmareAntag());
-  h.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
-  messageAdmins(`${e(p.ckey)} has been made into a Nightmare by an event.`);
-  log(LogCategory.Game, `${p.ckey} was spawned as a Nightmare by an event.`);
-  return h;
 }
-registerEvent({ id: "nightmare", name: "Spawn Nightmare", path: "/datum/round_event_control/nightmare", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, run: () => void spawnNightmare() });
+registerEvent({ id: "nightmare", name: "Spawn Nightmare", path: "/datum/round_event_control/nightmare", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, event: NightmareEvent });
 
