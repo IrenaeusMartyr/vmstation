@@ -483,6 +483,7 @@ import "../admin/investigate";
 import "../admin/messages";
 import "../admin/random_verbs";
 import "../admin/admin_jump";
+import { showLoginMessages } from "./client_verbs";
 import { Human } from "./mobs/human";
 
 registerType("/datum", Datum);
@@ -604,7 +605,7 @@ game.playerConnected = (p: Player) => {
   } else {
     p.inLobby = true;
     p.send(S2C.lobby, SSticker.lobbyPacket(p));
-    p.toChat(`<div class='motd'>${escapeHtml(settings.server.motd)}</div>`);
+    showLoginMessages(p);
     p.toChat(`<span class='notice'>Tip of the round: ${escapeHtml(SSticker.tip)}</span>`);
   }
   world.events.emit("playerConnected", p);

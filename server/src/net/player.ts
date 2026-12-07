@@ -103,6 +103,18 @@ export interface Preferences {
   deathrattle: boolean;
   arrivalrattle: boolean;
   ooccolor: string;
+  /** chat_toggles CHAT_OOC, CHAT_DEAD, CHAT_PRAYER, CHAT_RADIO and CHAT_BANKCARD: seeing OOC; and, for admins, deadchat,
+   * prayers and radio chatter; and the pay notices from your ID */
+  listenOoc: boolean;
+  listenDeadchat: boolean;
+  listenPrayers: boolean;
+  listenRadio: boolean;
+  listenBankCard: boolean;
+  /** toggles SOUND_ADMINHELP / SOUND_PRAYERS: admins hear a sound when an adminhelp or a chaplain's prayer comes in */
+  soundAdminhelp: boolean;
+  soundPrayers: boolean;
+  /** The keys whose OOC messages are hidden */
+  ignoring: string[];
   chatFontSize: number;
   theme: "dark" | "light";
   quirks: string[];
@@ -151,6 +163,14 @@ export function defaultPreferences(name: string): Preferences {
     deathrattle: true,
     arrivalrattle: true,
     ooccolor: "#c43b23",
+    listenOoc: true,
+    listenDeadchat: true,
+    listenPrayers: true,
+    listenRadio: true,
+    listenBankCard: true,
+    soundAdminhelp: true,
+    soundPrayers: true,
+    ignoring: [],
     chatFontSize: 13,
     theme: "dark",
     quirks: [],
@@ -198,7 +218,12 @@ export class Player {
   /** muted from ooc etc. Bitflags like the original */
   muted = 0;
   /** Last time they said something in ooc, for spam checks */
-  lastOOC = 0;
+  /** handle_spam_prevention(): messages sent since the count last reset, and when it next resets (world.time) */
+  totalMessageCount = 0;
+  totalCountReset = 0;
+  /** The last message sent, and how many times in a row */
+  lastMessage = "";
+  lastMessageCount = 0;
   /** They're in the lobby (not in a mob on the map) */
   inLobby = true;
   ready = false;

@@ -30,7 +30,7 @@ import { ZombieInfection } from "../game/mobs/zombies";
 import { wabbajack } from "../game/combat/magic";
 import { ionStorm, ADD_LAW_ONLY, ION_ANNOUNCE, ION_SILENT } from "../game/events/ion_storm";
 import { Nuke } from "../game/antag/nukeops";
-import { Mute } from "../game/speech";
+import { Mute, MUTE_NAMES, autoMute } from "../game/speech";
 import { Stat } from "../engine/mob";
 import { toCkey } from "../auth/session";
 import { defaultPreferences } from "../net/player";
@@ -204,14 +204,6 @@ function godmode(p: Player, M: Mob) {
   if (M.ckey) adminTicketLog(M.ckey, msg);
 }
 
-const MUTE_NAMES = new Map<Mute, string>([
-  [Mute.IC, "IC (say and emote)"],
-  [Mute.OOC, "OOC"],
-  [Mute.Pray, "pray"],
-  [Mute.Adminhelp, "adminhelp, admin PM and ASAY"],
-  [Mute.Deadchat, "deadchat and DSAY"],
-  [Mute.All, "everything"],
-]);
 
 /** cmd_admin_mute(): toggle one mute on a player, or the spam automute */
 export function cmdAdminMute(by: Player | null, whom: string, muteType: Mute, automute = false) {
@@ -219,13 +211,7 @@ export function cmdAdminMute(by: Player | null, whom: string, muteType: Mute, au
   if (!whom || !muteString) return;
   const C = playersByCkey.get(whom);
   if (!C) return;
-  if (automute) {
-    C.muted |= muteType;
-    adminLog(`SPAM AUTOMUTE: auto-muted ${keyName(whom)} from ${muteString}`);
-    messageAdmins(`SPAM AUTOMUTE: auto-muted ${keyName(whom)} from ${muteString}.`);
-    C.toChat(`You have been auto-muted from ${muteString} by the SPAM AUTOMUTE system. Contact an admin.`);
-    return;
-  }
+  if (automute) return autoMute(C, muteType);
   if (!by?.isAdmin()) return;
   let muteunmute: string;
   if ((C.muted & muteType) === muteType) {

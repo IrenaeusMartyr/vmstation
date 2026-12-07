@@ -25,7 +25,7 @@ import { Mind, minds } from "./mind";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSshuttle } from "./shuttle/emergency";
 import { db } from "../database/db";
-import { deadchatBroadcast } from "./speech";
+import { deadchatBroadcast, toggleOoc, toggleDooc } from "./speech";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -182,6 +182,7 @@ class TickerSubsystem extends Subsystem {
       const possibilities = [...new Set(runnable.map(([M]) => M.name))].sort();
       world.broadcast(`<b>The gamemode is: secret!<br>Possibilities:</b> ${escapeHtml(englishList(possibilities))}`);
     } else mode.announce();
+    if (!settings.game.oocDuringRound) toggleOoc(false);
     for (const [p, title] of jobs) this.spawnCrew(p, title, false);
     // Players the mode gave a role of its own (wizards, operatives) start where it put them
     for (const p of ready) {
@@ -344,6 +345,8 @@ class TickerSubsystem extends Subsystem {
     log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
     // SSpersistence.CollectRoundtype(), with the rest of CollectData()
     if (this.mode) collectRoundtype(this.mode.configTag);
+    toggleOoc(true);
+    toggleDooc(true);
     // round_end_events, then declare_completion() (game/roundend.ts)
     world.events.emit("roundEnd");
     world.events.emit("declareCompletion");

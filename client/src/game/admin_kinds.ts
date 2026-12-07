@@ -87,7 +87,7 @@ registerWindow("adminpanel", (c) => {
       ),
       h("div", { class: "section" }, h("h3", null, "Chat"),
         h("div", { class: "row" },
-          ...["oocEnabled", "loocEnabled", "deadchatEnabled"].map((k) => h("button", { class: d.chat[k] ? "selected" : "", onclick: () => c.act("toggle", { what: k }) }, `${k.replace("Enabled", "").toUpperCase()}: ${d.chat[k] ? "on" : "off"}`)),
+          ...["oocEnabled", "doocEnabled", "loocEnabled", "deadchatEnabled"].map((k) => h("button", { class: d.chat[k] ? "selected" : "", onclick: () => c.act("toggle", { what: k }) }, `${k.replace("Enabled", "").toUpperCase()}: ${d.chat[k] ? "on" : "off"}`)),
         ),
       ),
       h("div", { class: "section" }, h("h3", null, "Logs & Bans"),

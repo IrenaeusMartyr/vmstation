@@ -1,5 +1,6 @@
 // Jobs and outfits. The job list, slots, access and outfits come from the original /datum/job and
 // /datum/outfit vars in the typetree. The "who gets what job" logic is ported from SSjob
+import { getPolicy } from "./policy";
 import type { Trait } from "../engine/traits";
 import { settings } from "../config";
 import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
@@ -653,6 +654,8 @@ export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player |
     job.radioHelpMessage(M);
     if (settings.game.minimalAccessThreshold) M.toChat(`<span class='notice'><B>As this station was initially staffed with a ${jobState.minimalAccess ? "full crew, only your job's necessities" : "skeleton crew, additional access may"} have been added to your ID card.</B></span>`);
   }
+  const relatedPolicy = getPolicy(rank);
+  if (relatedPolicy) M.toChat(relatedPolicy);
   if (job && p) addAntagRepChange(p.ckey, job.getAntagRep());
   if (M instanceof Human && M.accountId !== null) M.mind?.storeMemory(`Your account ID is ${M.accountId}.`);
   // Note: this happens before the mob has a key in the original, so messages go to the player

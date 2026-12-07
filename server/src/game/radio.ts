@@ -273,6 +273,8 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
     } else if (r.z !== z && !(r.z === 1 && z === world.stationZ) && !(freq === FREQS.CentCom)) continue;
     for (const m of r.listeners()) {
       if (heard.has(m)) continue;
+      // Admins with radio chatter hidden hear none of it
+      if (m.client?.isAdmin() && !m.client.prefs.listenRadio) continue;
       heard.add(m);
       let t = text;
       const understood = m.understands(language);

@@ -5,7 +5,7 @@ import { escapeHtml } from "../engine/atom";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { ChatType } from "@vmstation/shared";
-import { Mute } from "../game/speech";
+import { Mute, handleSpamPrevention } from "../game/speech";
 
 export interface Ticket {
   id: number;
@@ -24,6 +24,7 @@ export function adminHelp(p: Player, text: string) {
     p.toChat("<span class='danger'>You are muted from adminhelps.</span>");
     return;
   }
+  if (handleSpamPrevention(p, text, Mute.Adminhelp)) return;
   text = text.slice(0, 2048);
   let t = tickets.find((x) => x.ckey === p.ckey && x.state === "open");
   if (!t) {
@@ -37,7 +38,7 @@ export function adminHelp(p: Player, text: string) {
   for (const a of admins) {
     a.toChat(html, ChatType.AdminHelp);
     a.notify("Adminhelp", `${p.key}: ${text.slice(0, 80)}`);
-    a.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
+    if (a.prefs.soundAdminhelp) a.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
   }
   p.toChat(`<span class='adminnotice'>PM to-<b>Admins</b>: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
   if (!admins.length) p.toChat("<span class='notice'>No admins are online right now. Your ticket was logged and will be looked at later.</span>");

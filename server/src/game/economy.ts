@@ -72,6 +72,7 @@ export function bankCardTalk(acc: Account, message: string) {
   for (const m of world.mobs) {
     const card = (m as { getIdCard?(): { account?: number | null } | null }).getIdCard?.();
     if (card?.account !== acc.id) continue;
+    if (m.client && !m.client.prefs.listenBankCard) continue;
     m.client?.sendSound({ file: "sound/machines/twobeep_high", volume: 50, vary: true });
     m.toChat(`*${escapeHtml(message)}*`);
   }

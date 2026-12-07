@@ -29,6 +29,7 @@ import { antagRep } from "../game/antag_rep";
 import { getExpLiving } from "../game/job_exp";
 import { Mute } from "../game/speech";
 import { chatState } from "../game/speech";
+import { toggleOocVerb, toggleDoocVerb } from "../game/client_verbs";
 import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
 import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
@@ -353,8 +354,10 @@ registerUI("admin", async (p, action, params) => {
       }
       return;
     case "toggle":
-      if (["oocEnabled", "loocEnabled", "deadchatEnabled"].includes(String(params.what))) {
-        const k = String(params.what) as keyof typeof chatState;
+      if (params.what === "oocEnabled") toggleOocVerb(p);
+      else if (params.what === "doocEnabled") toggleDoocVerb(p);
+      else if (params.what === "loocEnabled" || params.what === "deadchatEnabled") {
+        const k = params.what;
         chatState[k] = !chatState[k];
         adminLog(p, "toggle", k, `toggled ${k} ${chatState[k] ? "on" : "off"}`);
       }

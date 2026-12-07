@@ -20,6 +20,13 @@ import { runEmote } from "./emotes";
 import { adminHelp } from "../admin/ahelp";
 import { cluwneBanned, cluwneDenied } from "./cluwne";
 import { ChatType } from "@vmstation/shared";
+import { prompts } from "./input";
+import { messageAdmins } from "./announce";
+import { keyName } from "./investigate";
+import { R_ADMIN } from "../admin/rights";
+
+/** The role ban that keeps someone out of OOC */
+const ROLE_OOC = "OOC";
 
 /** radio channel prefixes, same keys as the original (:e engineering, :s security...) */
 export const RADIO_KEYS: Record<string, string> = {
@@ -38,7 +45,84 @@ export enum Mute {
   All = ~0,
 }
 
-export const chatState = { oocEnabled: true, loocEnabled: true, deadchatEnabled: true };
+/** GLOB.ooc_allowed, GLOB.dooc_allowed (OOC for the dead), the LOOC and deadchat switches, and GLOB.OOC_COLOR: the
+ * colour every non-admin OOC message is drawn in, null for the stylesheet's own */
+export const chatState = { oocEnabled: true, doocEnabled: true, loocEnabled: true, deadchatEnabled: true, oocColor: null as string | null };
+
+/** toggle_ooc(): set OOC on or off (or flip it), telling everyone when it changes */
+export function toggleOoc(toggle: boolean | null = null): void {
+  if (toggle !== null) {
+    if (toggle === chatState.oocEnabled) return;
+    chatState.oocEnabled = toggle;
+  } else chatState.oocEnabled = !chatState.oocEnabled;
+  world.broadcast(`<B>The OOC channel has been globally ${chatState.oocEnabled ? "enabled" : "disabled"}.</B>`);
+}
+
+/** toggle_dooc(): set OOC for the dead on or off, or flip it */
+export function toggleDooc(toggle: boolean | null = null): void {
+  if (toggle !== null) {
+    if (toggle === chatState.doocEnabled) return;
+    chatState.doocEnabled = toggle;
+  } else chatState.doocEnabled = !chatState.doocEnabled;
+}
+
+/** What each mute covers, for the mute messages */
+export const MUTE_NAMES = new Map<Mute, string>([
+  [Mute.IC, "IC (say and emote)"],
+  [Mute.OOC, "OOC"],
+  [Mute.Pray, "pray"],
+  [Mute.Adminhelp, "adminhelp, admin PM and ASAY"],
+  [Mute.Deadchat, "deadchat and DSAY"],
+  [Mute.All, "everything"],
+]);
+
+/** cmd_admin_mute() called by the spam filter: the mute is applied and the admins told */
+export function autoMute(C: Player, muteType: Mute): void {
+  const muteString = MUTE_NAMES.get(muteType);
+  if (!muteString) return;
+  C.muted |= muteType;
+  log(LogCategory.Admin, `SPAM AUTOMUTE: auto-muted ${keyName(C.ckey)} from ${muteString}`);
+  messageAdmins(`SPAM AUTOMUTE: auto-muted ${keyName(C.ckey)} from ${muteString}.`);
+  C.toChat(`You have been auto-muted from ${muteString} by the SPAM AUTOMUTE system. Contact an admin.`);
+}
+
+/** SPAM_TRIGGER_WARNING and SPAM_TRIGGER_AUTOMUTE: identical messages before the warning and the automute */
+const SPAM_TRIGGER_WARNING = 5;
+const SPAM_TRIGGER_AUTOMUTE = 10;
+
+/**
+ * handle_spam_prevention(): true if the message is dropped. More than SPAM_TRIGGER_AUTOMUTE messages in five seconds
+ * are suppressed, and twice that mutes the sender; with AUTOMUTE_ON, repeating the same message mutes them too.
+ */
+export function handleSpamPrevention(p: Player, message: string, muteType: Mute): boolean {
+  p.totalMessageCount += 1;
+  // The count acted on, kept through a reset
+  const cache = p.totalMessageCount;
+  if (p.totalCountReset <= world.time) {
+    p.totalMessageCount = 0;
+    p.totalCountReset = world.time + 50;
+  }
+  if (cache >= SPAM_TRIGGER_AUTOMUTE * 2) {
+    p.totalMessageCount = 0;
+    p.totalCountReset = 0;
+    autoMute(p, muteType);
+    return true;
+  }
+  if (cache >= SPAM_TRIGGER_AUTOMUTE) return true;
+  if (settings.game.automuteOn && !p.isAdmin() && p.lastMessage === message) {
+    p.lastMessageCount++;
+    if (p.lastMessageCount >= SPAM_TRIGGER_AUTOMUTE) {
+      p.toChat("<span class='danger'>You have exceeded the spam filter limit for identical messages. An auto-mute was applied.</span>");
+      autoMute(p, muteType);
+      return true;
+    }
+    if (p.lastMessageCount >= SPAM_TRIGGER_WARNING) p.toChat("<span class='danger'>You are nearing the spam filter limit for identical messages.</span>");
+    return false;
+  }
+  p.lastMessage = message;
+  p.lastMessageCount = 0;
+  return false;
+}
 
 /** Entry point from the network */
 export function handleSay(p: Player, raw: string, mode: string) {
@@ -54,7 +138,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
   }
   switch (mode) {
     case "ooc":
-      return ooc(p, text);
+      return void ooc(p, text);
     case "looc":
       return looc(p, text);
     case "adminhelp":
@@ -73,7 +157,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
       if (mob) return speak(mob, text, "whisper");
       return;
     default:
-      if (!mob) return ooc(p, text); // Lobby people typing in the say bar get ooc. The original did this too
+      if (!mob) return void ooc(p, text); // Lobby people typing in the say bar get ooc. The original did this too
       if (text.startsWith("*")) return mob.emote(text.slice(1));
       mob.say(text);
   }
@@ -87,31 +171,75 @@ function isMuted(p: Player, flag: number) {
   return false;
 }
 
-export function ooc(p: Player, text: string) {
-  if (isMuted(p, Mute.OOC)) return;
-  if (!chatState.oocEnabled && !p.isAdmin()) {
-    p.toChat("<span class='danger'>OOC is globally muted.</span>", ChatType.Warning);
+/** The start of a message that was probably meant for the game: a radio or say prefix, or "say" */
+const IN_GAME_PREFIXES = [".", ";", ":", "#"];
+
+/** client/verb/ooc() */
+export async function ooc(p: Player, text: string): Promise<void> {
+  // Players in the lobby have no mob; the original's new_player was one, and could never be dead
+  const mob = p.mob;
+  if (!p.isAdmin()) {
+    if (!chatState.oocEnabled) {
+      p.toChat("<span class='danger'>OOC is globally muted.</span>");
+      return;
+    }
+    if (!chatState.doocEnabled && mob?.stat === Stat.Dead) {
+      p.toChat("<span class='danger'>OOC for dead mobs has been turned off.</span>");
+      return;
+    }
+    if (p.muted & Mute.OOC) {
+      p.toChat("<span class='danger'>You cannot use OOC (muted).</span>");
+      return;
+    }
+  }
+  if (p.roleBans.has(ROLE_OOC)) {
+    p.toChat("<span class='danger'>You have been banned from OOC.</span>");
     return;
   }
-  if (Date.now() - p.lastOOC < 500 && !p.isAdmin()) return;
-  p.lastOOC = Date.now();
-  text = text.slice(0, 1024);
-  log(LogCategory.Ooc, `${p.ckey}: ${text}`);
-  const color = p.isAdmin() ? "#c43b23" : p.prefs.ooccolor || "#002eb8";
-  const tag = p.rank ? `<span class='prefix'>[${escapeHtml(rankTag(p.rank))}]</span> ` : "";
-  const html = `<span class='ooc'><span class='prefix'>OOC:</span> ${tag}<span class='name' style='color:${p.isAdmin() ? color : "inherit"}'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
-  world.broadcast(html, ChatType.Ooc);
-}
-
-function rankTag(rank: string) {
-  return rank.toUpperCase();
+  const raw = text.slice(0, MAX_MESSAGE_LEN - 1);
+  if (!raw) return;
+  const msg = escapeHtml(raw);
+  // Prompts go to a mob, so only a player with one can be asked
+  if (mob && (IN_GAME_PREFIXES.includes(raw.charAt(0)) || raw.slice(0, 4).toLowerCase().includes("say"))) {
+    const answer = await prompts.alert(mob, `Your message "${raw}" looks like it was meant for in game communication, say it in OOC?`, "Meant for OOC?", ["No", "Yes"]);
+    if (answer !== "Yes") return;
+  }
+  if (!p.isAdmin()) {
+    if (handleSpamPrevention(p, raw, Mute.OOC)) return;
+    if (raw.includes("byond://")) {
+      p.toChat("<B>Advertising other servers is not allowed.</B>");
+      log(LogCategory.Admin, `${keyName(p.ckey)} has attempted to advertise in OOC: ${raw}`);
+      messageAdmins(`${keyName(p.ckey)} has attempted to advertise in OOC: ${msg}`);
+      return;
+    }
+  }
+  if (!p.prefs.listenOoc) {
+    p.toChat("<span class='danger'>You have OOC muted.</span>");
+    return;
+  }
+  log(LogCategory.Ooc, `${p.ckey}: ${raw}`);
+  const keyname = escapeHtml(p.key);
+  const body = `<span class='prefix'>OOC:</span> <EM>${keyname}:</EM> <span class='message linkify'>${msg}</span>`;
+  const plain = chatState.oocColor ? `<font color='${chatState.oocColor}'><b>${body}</b></font>` : `<span class='ooc'>${body}</span>`;
+  let html = plain;
+  if (p.isAdmin()) {
+    if (p.checkRights(R_ADMIN)) {
+      const colour = settings.game.allowAdminOoccolor && p.prefs.ooccolor ? `<font color=${p.prefs.ooccolor}>` : "";
+      html = `<span class='adminooc'>${colour}${body}</span>${colour ? "</font>" : ""}`;
+    } else html = `<span class='adminobserverooc'>${body}</span>`;
+  }
+  for (const C of world.players) {
+    if (!C.connected || !C.prefs.listenOoc) continue;
+    if (!p.isAdmin() && C.prefs.ignoring.includes(p.key)) continue;
+    C.toChat(html, ChatType.Ooc);
+  }
 }
 
 export function looc(p: Player, text: string) {
   if (isMuted(p, Mute.OOC)) return;
   if (!chatState.loocEnabled && !p.isAdmin()) return;
   const mob = p.mob;
-  if (!mob) return ooc(p, text);
+  if (!mob) return void ooc(p, text);
   text = text.slice(0, 512);
   log(LogCategory.Looc, `${p.ckey}: ${text}`);
   const html = `<span class='looc'><span class='prefix'>LOOC:</span> <span class='name'>${escapeHtml(mob.name)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
@@ -152,7 +280,7 @@ export function deadchatBroadcast(message: string, speaker = "", opts: { follow?
     }
     // TRAIT_SIXTHSENSE (the death whispers trauma) lets the living hear the dead
     const sixth = !!(m as { traits?: Set<string> } | null)?.traits?.has("sixthsense");
-    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer || sixth))) pl.toChat(html, ChatType.Deadchat);
+    if ((pl.isAdmin() && pl.prefs.listenDeadchat) || (m && (m.stat === Stat.Dead || m instanceof Observer || sixth))) pl.toChat(html, ChatType.Deadchat);
   }
 }
 
@@ -160,11 +288,12 @@ export function deadchatBroadcast(message: string, speaker = "", opts: { follow?
 export function deadchatFrom(name: string, text: string, rankLabel: string | null, from: Player | null) {
   if (from && isMuted(from, Mute.Deadchat)) return;
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
+  if (from && handleSpamPrevention(from, text, Mute.Deadchat)) return;
   log(LogCategory.Dsay, `${from?.ckey ?? "?"} (${name}): ${text}`);
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
   for (const pl of world.players) {
     const m = pl.mob;
-    if (pl.isAdmin() || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);
+    if ((pl.isAdmin() && pl.prefs.listenDeadchat) || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);
   }
 }
 
@@ -489,6 +618,8 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   }
   if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, originalMessage, null, p);
   if (p && isMuted(p, Mute.IC)) return;
+  // can_speak_basic(): forced speech skips the spam filter
+  if (p && !opts.forced && handleSpamPrevention(p, originalMessage, Mute.IC)) return;
   if (inCritical) {
     if (!CRIT_ALLOWED_MODES.has(saymode ?? messageMode ?? "")) return;
   } else if (mob.stat === Stat.Unconscious) {

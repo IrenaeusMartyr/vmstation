@@ -72,6 +72,12 @@ export interface AppSettings {
     serverSqlName: string;
     /** SEE_OWN_NOTES: players can read their own non-secret notes (View Admin Remarks) */
     seeOwnNotes: boolean;
+    /** AUTOMUTE_ON: repeating the same message enough times mutes the sender */
+    automuteOn: boolean;
+    /** OOC_DURING_ROUND: OOC stays on while the round is played */
+    oocDuringRound: boolean;
+    /** ALLOW_ADMIN_OOCCOLOR: admins' OOC messages are drawn in their own colour */
+    allowAdminOoccolor: boolean;
     /** NOTE_FRESH_DAYS / NOTE_STALE_DAYS: notes fade out between these ages, and stale ones are hidden by default */
     noteFreshDays: number;
     noteStaleDays: number;
@@ -210,6 +216,9 @@ export function loadSettings(): AppSettings {
       greyAssistants: bool("GREY_ASSISTANTS", false),
       serverSqlName: env("SERVERSQLNAME"),
       seeOwnNotes: bool("SEE_OWN_NOTES", false),
+      automuteOn: bool("AUTOMUTE_ON", false),
+      oocDuringRound: bool("OOC_DURING_ROUND", true),
+      allowAdminOoccolor: bool("ALLOW_ADMIN_OOCCOLOR", true),
       noteFreshDays: num("NOTE_FRESH_DAYS", 91.31055),
       noteStaleDays: num("NOTE_STALE_DAYS", 365.2422),
       defaultLaws: num("DEFAULT_LAWS", 0),

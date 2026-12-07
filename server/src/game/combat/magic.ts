@@ -6,6 +6,7 @@
 // change (the wabbajack), animation (objects come to life), the spellblade's cutting energy, arcane barrage, the
 // locker bolt, flying, fetching, sapping, antimagic, necropotence, lightning and fireballs. Anti-magic stops all of
 // them (medical/traumas_magic.ts blocks the hit)
+import { getPolicy, PolicyKeyword } from "../policy";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -510,6 +511,8 @@ export function wabbajack(m: Living): Living | null {
   const player = [...world.players].find((p) => p.mob === m);
   if (player) player.setMob(n);
   n.toChat(`<span class='warning'>Your form morphs into that of a ${kind}.</span>`);
+  const polyMsg = getPolicy(PolicyKeyword.Polymorph);
+  if (polyMsg) n.toChat(polyMsg);
   log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} was wabbajacked into ${n.name} (${path})`);
   m.qdel();
   return n;
