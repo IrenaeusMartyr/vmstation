@@ -30,6 +30,9 @@ import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
 import { pick, prob, rand } from "../util";
 import { isCultist } from "./cult";
+import { CultAction } from "./cult_action";
+import { antiMagicCheck } from "../combat/anti_magic";
+import { isServant } from "./clockcult";
 import { Soulstone, ConstructShell, Construct, Shade } from "./constructs";
 
 const e = escapeHtml;
@@ -445,31 +448,10 @@ export class CultSpear extends TwoHanded {
   override forceUnwielded = 17;
   override forceWielded = 24;
   blocksProjectiles = true;
-  owner: Living | null = null;
-  bondCooldown = 0;
-  bind(user: Living) {
-    this.owner = user;
-    user.addAction({ id: `bloodspear_${this.id}`, name: "Bloody Bond", icon: "icons/mob/actions/actions_cult", state: "bloodspear", bg: "bg_demon", theme: "cult", use: () => this.recall() });
-  }
-  /** Bloody Bond: call the spear back to your hand */
-  recall() {
-    const o = this.owner;
-    if (!o || o.holds(this) || Date.now() < this.bondCooldown) return;
-    const st = this.getTurf();
-    const ot = o.getTurf();
-    if (!st || !ot || st.z !== ot.z || Math.max(Math.abs(st.x - ot.x), Math.abs(st.y - ot.y)) > 10) return o.toChat("<span class='cult'>The spear is too far away!</span>");
-    this.bondCooldown = Date.now() + 2000;
-    const holder = this.loc;
-    if (holder instanceof Living) {
-      holder.unequip(this, true);
-      this.forceMove(holder.getTurf());
-      holder.visibleMessage(`<span class='warning'>An unseen force pulls the blood spear from ${e(holder.name)}'s hands!</span>`);
-    }
-    this.throwAt(ot, 10, 2, o);
-  }
+  spearAct: SpearAction | null = null;
   override destroy() {
-    this.owner?.removeAction(`bloodspear_${this.id}`);
-    this.owner = null;
+    this.spearAct?.destroy();
+    this.spearAct = null;
     super.destroy();
   }
   override updateIconState() {
@@ -491,7 +473,7 @@ export class CultSpear extends TwoHanded {
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
       return;
     }
-    if (!hit.traits.has(Trait.AntiMagic)) hit.paralyze(50);
+    if (!antiMagicCheck(hit)) hit.paralyze(isServant(hit) ? 100 : 50);
     this.breakSpear(hit.getTurf());
   }
   breakSpear(t: Turf | null) {
@@ -505,8 +487,47 @@ export class CultSpear extends TwoHanded {
     this.qdel();
   }
 }
+
+/** /datum/action/innate/cult/spear: Bloody Bond, calling the blood spear back to hand */
+export class SpearAction extends CultAction {
+  override name = "Bloody Bond";
+  override desc = "Call the blood spear back to your hand!";
+  override backgroundIconState = "bg_demon";
+  override buttonIconState = "bloodspear";
+  spear: CultSpear | null = null;
+  cooldown = 0;
+
+  grantSpear(user: Mob, bloodSpear: CultSpear): void {
+    this.grant(user);
+    this.spear = bloodSpear;
+  }
+
+  override activate(): void {
+    const owner = this.owner;
+    const spear = this.spear;
+    if (!owner || !spear || owner === spear.loc || this.cooldown > world.time) return;
+    const ST = spear.getTurf();
+    const OT = owner.getTurf();
+    if (!ST || !OT || ST.z !== OT.z || Math.max(Math.abs(ST.x - OT.x), Math.abs(ST.y - OT.y)) > 10) {
+      owner.toChat("<span class='cult'>The spear is too far away!</span>");
+      return;
+    }
+    this.cooldown = world.time + 20;
+    const L = spear.loc;
+    if (L instanceof Living) {
+      L.unequip(spear, true);
+      spear.forceMove(L.getTurf());
+      L.visibleMessage(`<span class='warning'>An unseen force pulls the blood spear from ${e(L.name)}'s hands!</span>`);
+    }
+    spear.throwAt(owner.getTurf()!, 10, 2, owner);
+  }
+}
+// The Blood Spear rite: the bond comes with it
 world.events.on("cultSpearBound", (spear: Item, user: Living) => {
-  if (spear instanceof CultSpear) spear.bind(user);
+  if (!(spear instanceof CultSpear)) return;
+  const S = new SpearAction();
+  S.grantSpear(user, spear);
+  spear.spearAct = S;
 });
 
 // ---- enchanted rifles: fire once, then a fresh one takes its place ----

@@ -93,15 +93,16 @@ test("cult items", async () => {
 
   // The blood halberd shatters on an unbeliever and is caught by the faithful
   const spear = world.spawn<any>("/obj/item/twohanded/cult_spear", at(0));
-  spear.bind(cultist);
-  assert.ok(cultist.actions.some((a: any) => a.id === `bloodspear_${spear.id}`), "Bloody Bond");
+  world.events.emit("cultSpearBound", spear, cultist);
+  const bond = spear.spearAct;
+  assert.ok(bond && cultist.actions.some((a: any) => a.name === "Bloody Bond"), "Bloody Bond");
   spear.throwImpact(cultist, null);
   assert.ok(cultist.isHolding(spear), "caught");
   cultist.unequip(spear, true);
   spear.forceMove(at(1));
   spear.throwImpact(crew, cultist);
   assert.ok(spear.destroyed && crew.paralyzedUntil > Date.now(), "shattered and stunned");
-  assert.ok(!cultist.actions.some((a: any) => a.id === `bloodspear_${spear.id}`), "the bond is gone");
+  assert.ok(!cultist.actions.some((a: any) => a.name === "Bloody Bond") && !bond.owner, "the bond is gone");
   crew.paralyzedUntil = 0;
 
   // Enchanted rifles: the wizard's spells spawn real guns now

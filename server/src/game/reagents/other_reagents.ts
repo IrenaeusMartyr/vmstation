@@ -26,7 +26,8 @@ import { forceContractDisease, makeDisease } from "../disease/disease";
 import { adjustPlasma } from "../antag/xeno_organs";
 import { hasBane } from "../antag/devil";
 import { isCultist, removeCultist } from "../antag/cult";
-import { magicOf } from "../antag/cult_magic";
+import { BloodSpell } from "../antag/cult_magic";
+import { actionsOf } from "../action";
 import { isServant, removeServant, clockworkSay, text2ratvar } from "../antag/clockcult";
 import { atmosSpawnAir } from "../atmos/air";
 import { T20C, TCMB } from "../atmos/gas";
@@ -137,9 +138,7 @@ class HolywaterReagent extends WaterReagent {
     M.jitteriness = Math.min(M.jitteriness + 4, 10);
     if (isCultist(M)) {
       M.toChat("<span class='cultlarge'>Your blood rites falter as holy water scours your body!</span>");
-      for (const spell of [...magicOf(M).spells]) {
-        spell.remove();
-      }
+      for (const BS of actionsOf(M)) if (BS instanceof BloodSpell) BS.destroy();
     }
     if (exposure >= 25) { // 10 units, 45 seconds @ metabolism 0.4 units & tick rate 1.8 sec
       if (!M.stuttering) {

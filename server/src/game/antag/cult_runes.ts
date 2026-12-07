@@ -22,7 +22,7 @@ import { Observer, notifyGhosts } from "../mobs/observer";
 import { takeOverallDamage } from "../mobs/bodyparts";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { addDataHudTo, HudType, removeDataHudFrom } from "../huds";
-import { displayTimeText, englishList, pick, rand } from "../util";
+import { displayTimeText, englishList, pick, pTheir, pThem, rand } from "../util";
 import { livingSay } from "../speech";
 import { prompts } from "../input";
 import { equipOutfit } from "../jobs";
@@ -67,8 +67,6 @@ const wallRunes = new Set<WallRune>();
 /** The cult datum of a mob's mind, the Master's included */
 const cultDatumOf = (M: Mob | null | undefined) => M?.mind?.hasAntagDatum(Cultist) ?? null;
 
-const pTheir = (M: Atom) => ({ male: "his", female: "her", plural: "their" } as Record<string, string>)[(M as { gender?: string }).gender ?? ""] ?? "its";
-const pThem = (M: Atom) => ({ male: "him", female: "her", plural: "them" } as Record<string, string>)[(M as { gender?: string }).gender ?? ""] ?? "it";
 
 /** The area's map_name */
 const mapName = (A: { name: string } | null | undefined) => A?.name ?? "";
@@ -529,11 +527,11 @@ export class TeleportRune extends Rune {
   }
 }
 
-/** The teleport runes one can go to from `from` (on no away mission), by their listkey */
-export function teleportDestinations(from: Atom | null): Map<string, TeleportRune> {
+/** The teleport runes one can go to from `from`, by their listkey; the rune itself leaves out those on away missions */
+export function teleportDestinations(from: Atom | null, includeAway = false): Map<string, TeleportRune> {
   const potentialRunes = new Map<string, TeleportRune>();
   const teleportnames = new Map<string, number>();
-  for (const T of teleportRunes) if (T !== from && !isAwayLevel(T.z)) potentialRunes.set(avoidAssocDuplicateKeys(T.listkey, teleportnames), T);
+  for (const T of teleportRunes) if (T !== from && (includeAway || !isAwayLevel(T.z))) potentialRunes.set(avoidAssocDuplicateKeys(T.listkey, teleportnames), T);
   return potentialRunes;
 }
 

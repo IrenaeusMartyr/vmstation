@@ -1,35 +1,40 @@
-// Blood magic: the cult's prepared spells. Ported from modules/antagonists/cult/blood_magic.dm.
-// Cultists carve spells into their flesh (one without a rune, up to four at an Empower rune), then invoke
-// them from action buttons. Most spells charge the hand with an aura that acts on whatever it touches.
+// modules/antagonists/cult/blood_magic.dm: Prepare Blood Magic carves spells into the cultist's flesh (one without an
+// empowering rune, four beside one); each spell is its own action, most of them charging the hand with an aura that
+// acts on whatever it touches.
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { Human, isBlockedTurf } from "../mobs/human";
+import type { Overlay } from "@vmstation/shared";
+import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Cyborg } from "../mobs/silicon";
-import { Silicon } from "../mobs/silicon";
+import { Cyborg, Silicon } from "../mobs/silicon";
+import { SimpleAnimal } from "../mobs/simple";
 import { Stack } from "../items/items";
 import { Handcuffs } from "../combat/weapons";
 import { Airlock } from "../machinery/doors";
 import { beam } from "../effects/beam";
+import { doSparks } from "../effects/effects";
 import { empulse } from "../explosion";
 import { speak } from "../speech";
-import { registerUI } from "../ui";
+import { prompts } from "../input";
+import { game } from "../hooks";
+import { antiMagicCheck } from "../combat/anti_magic";
 import { log, LogCategory } from "../../log";
-import { pS, pThey } from "../util";
+import { keyName } from "../investigate";
+import { pS, pThey, pTheir, pTheyre, pThem } from "../util";
+import { ProcHolder } from "../spells/spell";
 import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
+import { isAwayLevel } from "../levels";
 import { isCultist } from "./cult";
-import { EmpowerRune, TeleportRune, teleportDestinations } from "./cult_runes";
-import { Construct, makeNewConstruct } from "./constructs";
 import { CultAction } from "./cult_action";
+import { EmpowerRune, Rune, teleportDestinations } from "./cult_runes";
+import { makeNewConstruct } from "./constructs";
+import { narsieAct } from "./narsie";
+import { isServant } from "./clockcult";
 
 const e = escapeHtml;
-function atomsInRange(t: Atom, r: number): Atom[] {
-  return [...world.turfsInRange(t, r)].flatMap((x) => [x as Atom, ...x.contents]);
-}
 export const MAX_BLOODCHARGE = 4;
 export const RUNELESS_MAX_BLOODCHARGE = 1;
 export const BLOOD_SPEAR_COST = 150;
@@ -37,191 +42,36 @@ export const BLOOD_BARRAGE_COST = 300;
 export const BLOOD_BEAM_COST = 500;
 export const METAL_TO_CONSTRUCT_SHELL_CONVERSION = 50;
 const BLOOD_VOLUME_SAFE = 475;
-const ACTION_ICON = "icons/mob/actions/actions_cult";
+const LIGHT_COLOR_BLOOD_MAGIC = "#D00000";
+const LIGHT_COLOR_HOLY_MAGIC = "#FFF743";
+const ABOVE_MOB_LAYER = 4.1;
+/** EMP_HEAVY */
+const EMP_HEAVY = 1;
 
-interface SpellDef {
-  id: string;
-  name: string;
-  desc: string;
-  state: string;
-  charges: number;
-  healthCost?: number;
-  /** The aura this spell charges the hand with */
-  hand?: string;
-  invocation?: string;
-}
-export const BLOOD_SPELLS: SpellDef[] = [
-  { id: "stun", name: "Stun", desc: "Empowers your hand to stun and mute a victim on contact.", state: "hand", charges: 1, healthCost: 10, hand: "/obj/item/melee/blood_magic/stun" },
-  { id: "teleport", name: "Teleport", desc: "Empowers your hand to teleport yourself or another cultist to a teleport rune on contact.", state: "tele", charges: 1, healthCost: 7, hand: "/obj/item/melee/blood_magic/teleport" },
-  { id: "emp", name: "Electromagnetic Pulse", desc: "Emits a large electromagnetic pulse.", state: "emp", charges: 1, healthCost: 10, invocation: "Ta'gh fara'qha fel d'amar det!" },
-  { id: "shackles", name: "Shadow Shackles", desc: "Empowers your hand to start handcuffing victim on contact, and mute them if successful.", state: "cuff", charges: 4, hand: "/obj/item/melee/blood_magic/shackles" },
-  { id: "construction", name: "Twisted Construction", desc: "Empowers your hand to corrupt certain metalic objects. Converts plasteel into runed metal, 50 metal into a construct shell, living cyborgs into constructs after a delay, cyborg shells into construct shells, and airlocks into brittle runed airlocks after a delay.", state: "transmute", charges: 1, healthCost: 12, hand: "/obj/item/melee/blood_magic/construction" },
-  { id: "equipment", name: "Summon Equipment", desc: "Allows you to summon a ritual dagger, or empowers your hand to summon combat gear onto a cultist you touch, including cult armor, a cult bola, and a cult sword.", state: "equip", charges: 1, hand: "/obj/item/melee/blood_magic/armor" },
-  { id: "horror", name: "Hallucinations", desc: "Gives hallucinations to a target at range. A silent and invisible spell.", state: "horror", charges: 4 },
-  { id: "veiling", name: "Conceal Presence", desc: "Alternates between hiding and revealing nearby cult structures and runes.", state: "gone", charges: 10, invocation: "Kla'atu barada nikt'o!" },
-  { id: "manipulation", name: "Blood Rites", desc: "Empowers your hand to absorb blood to be used for advanced rites, or heal a cultist on contact. Use the spell in-hand to cast advanced rites.", state: "manip", charges: 5, hand: "/obj/item/melee/blood_magic/manipulator", invocation: "Fel'th Dol Ab'orod!" },
-];
-const spellDef = (id: string) => BLOOD_SPELLS.find((s) => s.id === id) ?? null;
-
-let nextSpellId = 1;
-export class BloodSpell {
-  readonly uid = nextSpellId++;
-  charges: number;
-  hand: BloodHand | null = null;
-  /** Conceal Presence flips between hiding and revealing */
-  revealing = false;
-  constructor(readonly def: SpellDef, readonly owner: Living) {
-    this.charges = def.charges;
-  }
-  get actionId() {
-    return `bloodspell_${this.uid}`;
-  }
-  get displayName() {
-    if (this.def.id === "veiling") return this.revealing ? "Reveal Runes" : "Conceal Runes";
-    return this.def.name;
-  }
-  refresh() {
-    if (this.charges <= 0) return this.remove();
-    this.owner.addAction({ id: this.actionId, theme: "cult", name: `${this.displayName} (${this.charges} use${this.charges === 1 ? "" : "s"})`, icon: ACTION_ICON, state: this.def.id === "veiling" && this.revealing ? "back" : this.def.state, bg: "bg_demon", use: () => this.activate() });
-  }
-  remove() {
-    const m = magicOf(this.owner);
-    m.spells = m.spells.filter((s) => s !== this);
-    this.owner.removeAction(this.actionId);
-    if (horrorPending.get(this.owner) === this) horrorPending.delete(this.owner);
-    if (this.hand && !this.hand.destroyed) {
-      this.hand.source = null;
-      this.hand.dispose();
-    }
-    this.hand = null;
-  }
-  available() {
-    return isCultist(this.owner) && !this.owner.incapacitated() && this.charges > 0;
-  }
-  activate() {
-    const u = this.owner;
-    if (!this.available()) return;
-    if (this.def.hand) {
-      if (this.hand && !this.hand.destroyed) {
-        this.hand.dispose();
-        return u.toChat("<span class='warning'>You snuff out the spell, saving it for later.</span>");
-      }
-      if (this.def.id === "equipment") {
-        u.client?.openWindow({ id: "picker:cultequip", kind: "picker", title: "Choose your equipment type", width: 280, height: 200, data: { ui: "cultmagic", action: "equip", arg: "choice", extra: { spell: this.uid }, options: [{ id: "combat", name: "Combat Equipment" }, { id: "dagger", name: "Ritual Dagger" }] } });
-        return;
-      }
-      return this.chargeHand();
-    }
-    switch (this.def.id) {
-      case "emp":
-        u.visibleMessage(`<span class='warning'>${e(u.name)}'s hand flashes a bright blue!</span>`, "<span class='cult italic'>You speak the cursed words, emitting an EMP blast from your hand.</span>");
-        empulse(u.getTurf()!, 2, 5);
-        speak(u, this.def.invocation!, "whisper");
-        log(LogCategory.Attack, `${u.ckey} cast a cult EMP at ${u.getTurf()?.area.name}`);
-        this.charges--;
-        return this.refresh();
-      case "horror":
-        if (horrorPending.get(u) === this) {
-          horrorPending.delete(u);
-          return u.toChat("<span class='cult'>You dispel the magic...</span>");
-        }
-        horrorPending.set(u, this);
-        return u.toChat("<span class='cult'>You prepare to horrify a target...</span>");
-      case "veiling":
-        return this.veil();
-    }
-  }
-  chargeHand() {
-    const u = this.owner;
-    const hand = world.spawn<BloodHand>(this.def.hand!, u.getTurf()!);
-    hand.bind(this);
-    if (!u.putInHands(hand, false)) {
-      hand.source = null;
-      hand.dispose();
-      return u.toChat("<span class='warning'>You have no empty hand for invoking blood magic!</span>");
-    }
-    this.hand = hand;
-    u.toChat(`<span class='notice'>Your wounds glow as you invoke the ${e(this.def.name)}.</span>`);
-  }
-  veil() {
-    const u = this.owner;
-    const t = u.getTurf();
-    if (!t) return;
-    this.charges--;
-    speak(u, this.def.invocation!, "whisper");
-    if (!this.revealing) {
-      u.visibleMessage(`<span class='warning'>Thin grey dust falls from ${e(u.name)}'s hand!</span>`, "<span class='cult italic'>You invoke the veiling spell, hiding nearby runes.</span>");
-      u.playSound("sound/magic/smoke.ogg", 25, true);
-      for (const a of atomsInRange(t, 5)) (a as Atom & { conceal?(): void }).conceal?.();
-      this.revealing = true;
-    } else {
-      u.visibleMessage(`<span class='warning'>A flash of light shines from ${e(u.name)}'s hand!</span>`, "<span class='cult italic'>You invoke the counterspell, revealing nearby runes.</span>");
-      u.playSound("sound/magic/enter_blood.ogg", 25, true);
-      // More range in case you weren't standing in exactly the same spot
-      for (const a of atomsInRange(t, 7)) (a as Atom & { reveal?(): void }).reveal?.();
-      this.revealing = false;
-    }
-    this.refresh();
-  }
+/** Every atom within `r` tiles of `A`'s turf, the turfs included: range() */
+function atomsInRange(A: Atom, r: number): Atom[] {
+  const T = A.getTurf();
+  return T ? [...world.turfsInRange(T, r)].flatMap((x) => [x as Atom, ...x.contents]) : [];
 }
 
-/** Each cultist's prepared spells */
-const magic = new WeakMap<Living, { spells: BloodSpell[]; channeling: boolean }>();
-export function magicOf(m: Living) {
-  let r = magic.get(m);
-  if (!r) magic.set(m, (r = { spells: [], channeling: false }));
-  return r;
-}
-/** Hallucinations is a ranged spell: the next click picks the victim */
-const horrorPending = new WeakMap<Mob, BloodSpell>();
-
-function nearEmpowerRune(u: Living) {
-  const t = u.getTurf();
-  return !!t && atomsInRange(t, 1).some((a) => a instanceof EmpowerRune && !a.destroyed);
-}
-
-/** The Prepare Blood Magic action */
-export function prepareBloodMagic(u: Living) {
-  if (!isCultist(u)) return;
-  const m = magicOf(u);
-  const rune = nearEmpowerRune(u);
-  const limit = rune ? MAX_BLOODCHARGE : RUNELESS_MAX_BLOODCHARGE;
-  if (m.spells.length >= limit) {
-    u.toChat(rune ? `<span class='cult italic'>You cannot store more than ${MAX_BLOODCHARGE} spells. <b>Pick a spell to remove.</b></span>` : `<span class='cult italic'><b><u>You cannot store more than ${RUNELESS_MAX_BLOODCHARGE} spell${RUNELESS_MAX_BLOODCHARGE === 1 ? "" : "s"} without an empowering rune! Pick a spell to remove.</u></b></span>`);
-    return openRemovePicker(u);
+/** input() over datums: each listed by its name, a repeated name numbered */
+async function chooseByName<T extends { name: string }>(user: Mob, title: string, things: readonly T[]): Promise<T | null> {
+  const byKey = new Map<string, T>();
+  for (const T of things) {
+    let key = T.name;
+    for (let n = 2; byKey.has(key); n++) key = `${T.name} (${n})`;
+    byKey.set(key, T);
   }
-  u.client?.openWindow({ id: "picker:cultmagic", kind: "picker", title: "Pick a blood spell to prepare...", width: 340, height: 380, data: { ui: "cultmagic", action: "prepare", arg: "spell", options: [...BLOOD_SPELLS.map((s) => ({ id: s.id, name: `${s.name} - ${s.desc}${s.healthCost ? ` Deals ${s.healthCost} damage to your arm per use.` : ""}` })), { id: "remove", name: "(REMOVE SPELL)" }] } });
-}
-function openRemovePicker(u: Living) {
-  const m = magicOf(u);
-  if (!m.spells.length) return;
-  u.client?.openWindow({ id: "picker:cultmagicrm", kind: "picker", title: "Choose a spell to remove.", width: 300, height: 260, data: { ui: "cultmagic", action: "remove", arg: "spell", options: m.spells.map((s) => ({ id: String(s.uid), name: `${s.displayName} (${s.charges})` })) } });
+  const choice = await prompts.choose(user, title, [...byKey.keys()]);
+  return choice === null ? null : byKey.get(choice) ?? null;
 }
 
-/** Carving the chosen spell. Returns the new spell, or null if it was interrupted */
-export async function carveSpell(u: Living, id: string): Promise<BloodSpell | null> {
-  const d = spellDef(id);
-  const m = magicOf(u);
-  if (!d || !isCultist(u) || u.incapacitated()) return null;
-  const rune = nearEmpowerRune(u);
-  if (m.spells.length >= (rune ? MAX_BLOODCHARGE : RUNELESS_MAX_BLOODCHARGE)) return null;
-  if (m.channeling) {
-    u.toChat("<span class='cult italic'>You are already invoking blood magic!</span>");
-    return null;
-  }
-  u.toChat("<span class='warning'>You begin to carve unnatural symbols into your flesh!</span>");
-  u.client?.sendSound({ file: "sound/weapons/slice.ogg", volume: 10 });
-  m.channeling = true;
-  const ok = await u.doAfter(rune ? 40 : 100, u);
-  m.channeling = false;
-  if (!ok || !isCultist(u)) return null;
-  // Carving bleeds you. Far less with the rune's help
-  if (u instanceof Human) u.bloodVolume = Math.max(0, u.bloodVolume - (rune ? 8 : 40));
-  const s = new BloodSpell(d, u);
-  m.spells.push(s);
-  s.refresh();
-  u.toChat(`<span class='warning'>Your wounds glow with power, you have prepared a ${e(d.name)} invocation!</span>`);
-  return s;
+/** mob_light(): a light on the mob for a moment */
+function mobLight(L: Living, color: string, range: number, duration: number): void {
+  const glow = world.spawn("/obj/effect/dummy/lighting_obj/moblight", L);
+  glow.lightRange = range;
+  glow.lightColor = color;
+  glow.addTimer(() => glow.qdel(), duration);
 }
 
 /** /datum/action/innate/cult/blood_magic: Prepare Blood Magic */
@@ -229,533 +79,876 @@ export class BloodMagic extends CultAction {
   override name = "Prepare Blood Magic";
   override buttonIconState = "carve";
   override desc = "Prepare blood magic by carving runes into your flesh. This is easier with an <b>empowering rune</b>.";
+  readonly spells: BloodSpell[] = [];
+  channeling = false;
 
-  override activate(): void {
-    if (this.owner instanceof Living) prepareBloodMagic(this.owner);
+  override remove(M: Mob | null): void {
+    for (const X of [...this.spells]) X.destroy();
+    super.remove(M);
   }
 
-  /** The prepared spells go with it */
-  override remove(M: Mob | null): void {
-    if (M instanceof Living) for (const s of [...magicOf(M).spells]) s.remove();
-    super.remove(M);
+  override isAvailable(): boolean {
+    if (!isCultist(this.owner)) return false;
+    return super.isAvailable();
+  }
+
+  override activate(): void {
+    void this.prepare();
+  }
+
+  /** Activate(): pick a spell and carve it, or remove one */
+  async prepare(): Promise<BloodSpell | null> {
+    const owner = this.owner;
+    if (!(owner instanceof Living)) return null;
+    const runeNear = () => atomsInRange(owner, 1).some((R) => R instanceof EmpowerRune);
+    const rune = runeNear();
+    const limit = rune ? MAX_BLOODCHARGE : RUNELESS_MAX_BLOODCHARGE;
+    if (this.spells.length >= limit) {
+      if (rune) owner.toChat(`<span class='cultitalic'>You cannot store more than ${MAX_BLOODCHARGE} spells. <b>Pick a spell to remove.</b></span>`);
+      else owner.toChat(`<span class='cultitalic'><b><u>You cannot store more than ${RUNELESS_MAX_BLOODCHARGE} spells without an empowering rune! Pick a spell to remove.</b></u></span>`);
+      (await chooseByName(owner, "Current Spells: Choose a spell to remove.", this.spells))?.destroy();
+      return null;
+    }
+    const possibleSpells = new Map<string, new () => BloodSpell>();
+    for (const J of BLOOD_SPELL_TYPES) possibleSpells.set(new J().name, J);
+    const enteredSpellName = await prompts.choose(owner, "Spell Choices: Pick a blood spell to prepare...", [...possibleSpells.keys(), "(REMOVE SPELL)"]);
+    if (enteredSpellName === "(REMOVE SPELL)") {
+      (await chooseByName(owner, "Current Spells: Choose a spell to remove.", this.spells))?.destroy();
+      return null;
+    }
+    const BS = enteredSpellName === null ? null : possibleSpells.get(enteredSpellName) ?? null;
+    if (this.owner !== owner || owner.incapacitated() || !BS || (rune && !runeNear()) || this.spells.length >= limit) return null;
+    owner.toChat("<span class='warning'>You begin to carve unnatural symbols into your flesh!</span>");
+    owner.client?.sendSound({ file: "sound/weapons/slice.ogg", volume: 10 });
+    if (!this.channeling) this.channeling = true;
+    else {
+      owner.toChat("<span class='cultitalic'>You are already invoking blood magic!</span>");
+      return null;
+    }
+    let newSpell: BloodSpell | null = null;
+    if (await owner.doAfter(100 - Number(rune) * 60, owner)) {
+      if (owner instanceof Human) owner.bleed(40 - Number(rune) * 32);
+      newSpell = new BS();
+      newSpell.grantSpell(owner, this);
+      this.spells.push(newSpell);
+      owner.toChat(`<span class='warning'>Your wounds glow with power, you have prepared a ${e(newSpell.name)} invocation!</span>`);
+    }
+    this.channeling = false;
+    return newSpell;
   }
 }
 
-// Hallucinations: the next click on a non-cultist human in view curses them
-world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
-  const s = horrorPending.get(user);
-  if (!s) return;
-  if (!(user instanceof Living) || user.incapacitated() || !isCultist(user)) {
-    horrorPending.delete(user);
-    return;
-  }
-  result.handled = true;
-  if (!(target instanceof Human) || isCultist(target) || !world.inView(user, target, 7)) return;
-  const h = target as Human & { hallucination?: number };
-  h.hallucination = Math.max(h.hallucination ?? 0, 120);
-  user.client?.sendSound({ file: "sound/effects/ghost.ogg", volume: 50 });
-  user.toChat(`<span class='cult'><b>${e(h.name)} has been cursed with living nightmares!</b></span>`);
-  log(LogCategory.Attack, `${user.ckey} cursed ${h.ckey ?? "npc"}/${h.name} with cult hallucinations`);
-  s.charges--;
-  if (s.charges <= 0) {
-    horrorPending.delete(user);
-    user.toChat("<span class='cult'>You have exhausted the spell's power!</span>");
-  }
-  s.refresh();
-});
+/** /datum/action/innate/cult/blood_spell: a prepared spell, with its charges */
+export abstract class BloodSpell extends CultAction {
+  override name = "Blood Magic";
+  override buttonIconState = "telerune";
+  override desc = "Fear the Old Blood.";
+  charges = 1;
+  /** The aura the spell charges the hand with, if it flows from the hand */
+  readonly magicPath: string | null = null;
+  handMagic: BloodHand | null = null;
+  allMagic: BloodMagic | null = null;
+  /** To allow for updating tooltips */
+  baseDesc = "";
+  invocation: string | null = null;
+  healthCost = 0;
 
-// ---- the hand auras ----
+  /** Grant(): the tooltip gets the cost and the uses */
+  grantSpell(owner: Living, BM: BloodMagic): void {
+    if (this.healthCost) this.desc += `<br>Deals <u>${this.healthCost} damage</u> to your arm per use.`;
+    this.baseDesc = this.desc ?? "";
+    this.desc += `<br><b><u>Has ${this.charges} use${this.charges === 1 ? "" : "s"} remaining</u></b>.`;
+    this.allMagic = BM;
+    this.grant(owner);
+  }
+
+  /** The tooltip with the uses left */
+  updateUses(uses = this.charges): void {
+    this.desc = `${this.baseDesc}<br><b><u>Has ${uses} use${uses === 1 ? "" : "s"} remaining</u></b>.`;
+    this.updateButtonIcon();
+  }
+
+  override remove(M: Mob | null): void {
+    if (this.allMagic) {
+      const i = this.allMagic.spells.indexOf(this);
+      if (i >= 0) this.allMagic.spells.splice(i, 1);
+    }
+    if (this.handMagic) {
+      const hand = this.handMagic;
+      this.handMagic = null;
+      hand.qdel();
+    }
+    super.remove(M);
+  }
+
+  override destroy(): void {
+    this.remove(this.owner);
+  }
+
+  override isAvailable(): boolean {
+    if (!isCultist(this.owner) || this.owner!.incapacitated() || !this.charges) return false;
+    return super.isAvailable();
+  }
+
+  override activate(): void {
+    const owner = this.owner;
+    // If this spell flows from the hand
+    if (!this.magicPath || !owner) return;
+    if (!this.handMagic) {
+      const hand = world.spawn<BloodHand>(this.magicPath, owner);
+      hand.bind(this);
+      this.handMagic = hand;
+      if (!owner.putInHands(hand, false)) {
+        this.handMagic = null;
+        hand.qdel();
+        owner.toChat("<span class='warning'>You have no empty hand for invoking blood magic!</span>");
+        return;
+      }
+      owner.toChat(`<span class='notice'>Your wounds glow as you invoke the ${e(this.name)}.</span>`);
+      return;
+    }
+    const hand = this.handMagic;
+    this.handMagic = null;
+    hand.qdel();
+    owner.toChat("<span class='warning'>You snuff out the spell, saving it for later.</span>");
+  }
+}
+
+/** /datum/action/innate/cult/blood_spell/stun */
+export class StunSpell extends BloodSpell {
+  override name = "Stun";
+  override desc = "Empowers your hand to stun and mute a victim on contact.";
+  override buttonIconState = "hand";
+  override readonly magicPath = "/obj/item/melee/blood_magic/stun";
+  override healthCost = 10;
+}
+
+/** /datum/action/innate/cult/blood_spell/teleport */
+export class TeleportSpell extends BloodSpell {
+  override name = "Teleport";
+  override desc = "Empowers your hand to teleport yourself or another cultist to a teleport rune on contact.";
+  override buttonIconState = "tele";
+  override readonly magicPath = "/obj/item/melee/blood_magic/teleport";
+  override healthCost = 7;
+}
+
+/** /datum/action/innate/cult/blood_spell/emp */
+export class EmpSpell extends BloodSpell {
+  override name = "Electromagnetic Pulse";
+  override desc = "Emits a large electromagnetic pulse.";
+  override buttonIconState = "emp";
+  override healthCost = 10;
+  override invocation = "Ta'gh fara'qha fel d'amar det!";
+
+  override activate(): void {
+    const owner = this.owner!;
+    owner.visibleMessage(`<span class='warning'>${e(owner.name)}'s hand flashes a bright blue!</span>`, "<span class='cultitalic'>You speak the cursed words, emitting an EMP blast from your hand.</span>");
+    empulse(owner.getTurf()!, 2, 5);
+    speak(owner, this.invocation!, "whisper");
+    this.charges--;
+    if (this.charges <= 0) this.destroy();
+  }
+}
+
+/** /datum/action/innate/cult/blood_spell/shackles */
+export class ShacklesSpell extends BloodSpell {
+  override name = "Shadow Shackles";
+  override desc = "Empowers your hand to start handcuffing victim on contact, and mute them if successful.";
+  override buttonIconState = "cuff";
+  override charges = 4;
+  override readonly magicPath = "/obj/item/melee/blood_magic/shackles";
+}
+
+/** /datum/action/innate/cult/blood_spell/construction */
+export class ConstructionSpell extends BloodSpell {
+  override name = "Twisted Construction";
+  override desc = "Empowers your hand to corrupt certain metalic objects.<br><u>Converts:</u><br>Plasteel into runed metal<br>50 metal into a construct shell<br>Living cyborgs into constructs after a delay<br>Cyborg shells into construct shells<br>Airlocks into brittle runed airlocks after a delay (harm intent)";
+  override buttonIconState = "transmute";
+  override readonly magicPath = "/obj/item/melee/blood_magic/construction";
+  override healthCost = 12;
+}
+
+/** /datum/action/innate/cult/blood_spell/equipment: a ritual dagger, or the hand that arms a cultist */
+export class EquipmentSpell extends BloodSpell {
+  override name = "Summon Equipment";
+  override desc = "Allows you to summon a ritual dagger, or empowers your hand to summon combat gear onto a cultist you touch, including cult armor, a cult bola, and a cult sword.";
+  override buttonIconState = "equip";
+  override readonly magicPath = "/obj/item/melee/blood_magic/armor";
+
+  override activate(): void {
+    void this.choose();
+  }
+
+  async choose(): Promise<void> {
+    const owner = this.owner!;
+    const choice = await prompts.alert(owner, "Choose your equipment type", "", ["Combat Equipment", "Ritual Dagger", "Cancel"]);
+    if (choice === "Ritual Dagger") {
+      const T = owner.getTurf();
+      owner.visibleMessage(`<span class='warning'>${e(owner.name)}'s hand glows red for a moment.</span>`, "<span class='cultitalic'>Red light begins to shimmer and take form within your hand!</span>");
+      const O = world.spawn<Item>("/obj/item/melee/cultblade/dagger", T);
+      if (owner.putInHands(O, false)) owner.toChat("<span class='warning'>A ritual dagger appears in your hand!</span>");
+      else owner.visibleMessage(`<span class='warning'>A ritual dagger appears at ${e(owner.name)}'s feet!</span>`, "<span class='cultitalic'>A ritual dagger materializes at your feet.</span>");
+      owner.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+      this.charges--;
+      this.desc = `${this.baseDesc}<br><b><u>Has ${this.charges} use${this.charges === 1 ? "" : "s"} remaining</u></b>.`;
+      if (this.charges <= 0) this.destroy();
+    } else if (choice === "Combat Equipment") super.activate();
+  }
+}
+
+/** /datum/action/innate/cult/blood_spell/horror: the next click curses someone in view with nightmares */
+export class HorrorSpell extends BloodSpell {
+  override name = "Hallucinations";
+  override desc = "Gives hallucinations to a target at range. A silent and invisible spell.";
+  override buttonIconState = "horror";
+  override charges = 4;
+  readonly PH = new HorrorHolder(this);
+
+  override destroy(): void {
+    super.destroy();
+    if (!this.PH.destroyed) this.PH.destroy();
+  }
+
+  override activate(): void {
+    // The important bit
+    this.PH.toggle(this.owner!);
+  }
+}
+
+/** The cultists see the cursed sparkle with blood, until the curse lifts */
+const cursedTimers = new Map<Human, ReturnType<typeof setTimeout>>();
+
+/** /obj/effect/proc_holder/horror */
+class HorrorHolder extends ProcHolder {
+  override type = "/obj/effect/proc_holder/horror";
+  override rangedMousepointer = "icons/effects/cult_target.dmi";
+  override hasAction = false;
+
+  constructor(private attachedAction: HorrorSpell | null) {
+    super();
+  }
+
+  override destroy(): void {
+    const AA = this.attachedAction;
+    this.attachedAction = null;
+    super.destroy();
+    if (AA && AA.owner) AA.destroy();
+  }
+
+  toggle(user: Mob): void {
+    if (this.active) this.removeRangedAbility("<span class='cult'>You dispel the magic...</span>");
+    else this.addRangedAbility(user, "<span class='cult'>You prepare to horrify a target...</span>");
+  }
+
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom): boolean {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser!;
+    if (user.incapacitated() || !isCultist(caller)) {
+      this.removeRangedAbility();
+      return false;
+    }
+    const T = user.getTurf();
+    if (!T) return false;
+    const action = this.attachedAction;
+    if (!world.inView(T, target, 7) || !action) return false;
+    if (!(target instanceof Human) || isCultist(target)) return false;
+    const H = target;
+    H.hallucination = Math.max(H.hallucination, 120);
+    user.client?.sendSound({ file: "sound/effects/ghost.ogg", volume: 50 });
+    // TIMER_OVERRIDE: a fresh curse starts the clock again
+    const old = cursedTimers.get(H);
+    if (old) clearTimeout(old);
+    cursedTimers.set(H, setTimeout(() => {
+      cursedTimers.delete(H);
+      H.changed();
+    }, 2400 * 100));
+    H.changed();
+    user.toChat(`<span class='cult'><b>${e(H.name)} has been cursed with living nightmares!</b></span>`);
+    action.charges--;
+    action.updateUses();
+    if (action.charges <= 0) {
+      this.removeRangedAbility("<span class='cult'>You have exhausted the spell's power!</span>");
+      this.destroy();
+    }
+    return false;
+  }
+}
+
+const baseViewerAppearance = game.viewerAppearance.bind(game);
+game.viewerAppearance = (viewer, target, ap) => {
+  const out = baseViewerAppearance(viewer, target, ap);
+  if (!(target instanceof Human) || !cursedTimers.has(target) || !isCultist(viewer)) return out;
+  return { ...out, overlays: [...(out.overlays ?? []), { icon: "icons/effects/cult_effects", state: "bloodsparkles", layer: ABOVE_MOB_LAYER }] };
+};
+
+/** /datum/action/innate/cult/blood_spell/veiling: Conceal Presence, then its counterspell */
+export class VeilingSpell extends BloodSpell {
+  override name = "Conceal Presence";
+  override desc = "Alternates between hiding and revealing nearby cult structures and runes.";
+  override invocation = "Kla'atu barada nikt'o!";
+  override buttonIconState = "gone";
+  override charges = 10;
+  /** if it reveals or not */
+  revealing = false;
+
+  override activate(): void {
+    const owner = this.owner!;
+    type Veiled = Atom & { conceal(): void; reveal(): void };
+    const cultish = (A: Atom): A is Veiled => A instanceof Rune || A.isType("/obj/structure/destructible/cult") || A.isType("/turf/open/floor/engine/cult") || A.isType("/obj/machinery/door/airlock/cult");
+    if (!this.revealing) {
+      owner.visibleMessage(`<span class='warning'>Thin grey dust falls from ${e(owner.name)}'s hand!</span>`, "<span class='cultitalic'>You invoke the veiling spell, hiding nearby runes.</span>");
+      this.charges--;
+      owner.client?.sendSound({ file: "sound/magic/smoke.ogg", volume: 25 });
+      speak(owner, this.invocation!, "whisper");
+      for (const A of atomsInRange(owner, 5)) if (cultish(A)) A.conceal();
+      this.revealing = true;
+      this.name = "Reveal Runes";
+      this.buttonIconState = "back";
+    } else {
+      owner.visibleMessage(`<span class='warning'>A flash of light shines from ${e(owner.name)}'s hand!</span>`, "<span class='cultitalic'>You invoke the counterspell, revealing nearby runes.</span>");
+      this.charges--;
+      speak(owner, this.invocation!, "whisper");
+      owner.client?.sendSound({ file: "sound/magic/enter_blood.ogg", volume: 25 });
+      // More range in case you weren't standing in exactly the same spot
+      for (const A of atomsInRange(owner, 7)) if (A instanceof Rune) A.reveal();
+      for (const A of atomsInRange(owner, 6)) if (cultish(A) && !(A instanceof Rune)) A.reveal();
+      this.revealing = false;
+      this.name = "Conceal Runes";
+      this.buttonIconState = "gone";
+    }
+    if (this.charges <= 0) this.destroy();
+    this.updateUses();
+  }
+}
+
+/** /datum/action/innate/cult/blood_spell/manipulation: Blood Rites */
+export class ManipulationSpell extends BloodSpell {
+  override name = "Blood Rites";
+  override desc = "Empowers your hand to absorb blood to be used for advanced rites, or heal a cultist on contact. Use the spell in-hand to cast advanced rites.";
+  override invocation = "Fel'th Dol Ab'orod!";
+  override buttonIconState = "manip";
+  override charges = 5;
+  override readonly magicPath = "/obj/item/melee/blood_magic/manipulator";
+}
+
+/** subtypesof(/datum/action/innate/cult/blood_spell) */
+const BLOOD_SPELL_TYPES: (new () => BloodSpell)[] = [StunSpell, TeleportSpell, EmpSpell, ShacklesSpell, ConstructionSpell, EquipmentSpell, HorrorSpell, VeilingSpell, ManipulationSpell];
+
+/** /obj/item/melee/blood_magic: the "magic hand" items */
 export class BloodHand extends Item {
   override type = "/obj/item/melee/blood_magic";
-  source: BloodSpell | null = null;
+  invocation: string | null = null;
   uses = 1;
+  /** The amount of health taken from the user when invoking the spell */
   healthCost = 0;
-  invocation = "";
-  override initialize() {
+  source: BloodSpell | null = null;
+
+  /** New(loc, spell) */
+  bind(spell: BloodSpell): void {
+    this.source = spell;
+    this.uses = spell.charges;
+    this.healthCost = spell.healthCost;
+  }
+
+  override initialize(): void {
     super.initialize();
     this.itemFlags |= NODROP;
   }
-  bind(s: BloodSpell) {
-    this.source = s;
-    this.uses = s.charges;
-    this.healthCost = s.def.healthCost ?? 0;
-  }
-  /** Gone from the hand: the spell keeps whatever uses are left */
-  dispose() {
-    if (this.destroyed) return;
-    const s = this.source;
-    this.source = null;
-    if (s) {
-      s.hand = null;
-      s.charges = this.uses;
-      s.refresh();
+
+  override destroy(): void {
+    const source = this.source;
+    if (source?.owner) {
+      source.handMagic = null;
+      if (this.uses <= 0) {
+        this.source = null;
+        source.destroy();
+      } else {
+        source.charges = this.uses;
+        source.updateUses(this.uses);
+      }
     }
-    if (this.loc instanceof Mob) this.loc.unequip(this, true);
-    this.qdel();
+    super.destroy();
   }
-  override dropped(user: Mob) {
-    super.dropped(user);
-    this.dispose();
+
+  override attackSelf(user: Mob): void {
+    void this.afterAttack(user, user, true);
   }
-  override attack(target: Mob, user: Mob) {}
-  override preAttack(target: Atom, user: Mob) {
-    if (!(user instanceof Living) || !isCultist(user)) {
-      this.uses = 0;
-      this.dispose();
+
+  /** attack(), then afterattack(): the aura's spell runs on whoever it touches */
+  override preAttack(target: Atom, user: Mob): boolean {
+    if (target instanceof Mob) {
+      this.attack(target, user);
+      if (!this.destroyed) void this.afterAttack(target, user, true);
       return true;
     }
-    if (target instanceof Living) {
-      target.lastAttacker = user.ckey;
-      log(LogCategory.Attack, `${user.ckey} used a cult spell (${this.name}) on ${target.ckey ?? "npc"}/${target.name}`);
-    }
-    void this.touch(target, user);
-    return true;
-  }
-  override attackSelf(user: Mob) {
-    if (user instanceof Living && isCultist(user)) void this.touch(user, user);
-  }
-  /** The aura's effect. Return true if the spell went off (invocation and arm damage follow) */
-  async cast(target: Atom, user: Living): Promise<boolean> {
     return false;
   }
-  async touch(target: Atom, user: Living) {
-    if (!(await this.cast(target, user)) || this.destroyed) return;
-    this.finish(user);
-  }
-  finish(user: Living) {
-    if (this.invocation) speak(user, this.invocation, "whisper");
-    if (this.healthCost) user.applyDamage(this.healthCost, "brute", user.activeHand === 0 ? "l_arm" : "r_arm");
-    if (this.uses <= 0) this.dispose();
-    else if (this.source) {
-      this.source.charges = this.uses;
-      this.source.refresh();
+
+  override attack(M: Mob, user: Mob): void {
+    if (!(user instanceof Carbon) || !isCultist(user)) {
+      this.uses = 0;
+      this.qdel();
+      return;
     }
+    log(LogCategory.Attack, `${keyName(user)} used a cult spell on ${keyName(M)} (${this.source?.name ?? ""})`);
+    if (M instanceof Living) M.lastAttacker = user.ckey;
+  }
+
+  /** afterattack(): the whispered invocation, the arm's price, and the uses left */
+  override afterAttack(target: Atom, user: Mob, proximity: boolean): void | Promise<void> {
+    if (this.invocation) speak(user, this.invocation, "whisper");
+    if (this.healthCost && user instanceof Living) user.applyDamage(this.healthCost, "brute", user.activeHand === 0 ? "l_arm" : "r_arm");
+    if (this.uses <= 0) this.qdel();
+    else this.source?.updateUses(this.uses);
   }
 }
 
+/** /obj/item/melee/blood_magic/stun */
 export class StunAura extends BloodHand {
   override type = "/obj/item/melee/blood_magic/stun";
   override invocation = "Fuu ma'jin!";
-  override async cast(target: Atom, user: Living) {
-    if (!(target instanceof Living) || target === user || isCultist(target)) return false;
-    user.visibleMessage(`<span class='warning'>${e(user.name)} holds up their hand, which explodes in a flash of red light!</span>`, `<span class='cult italic'>You attempt to stun ${e(target.name)} with the spell!</span>`);
-    if (target.traits.has(Trait.AntiMagic)) {
-      target.visibleMessage(`<span class='warning'>${e(target.name)} starts to glow in a halo of light!</span>`, "<span class='userdanger'>A feeling of warmth washes over you, rays of holy light surround your body and protect you from the flash of light!</span>");
-    } else {
-      user.toChat(`<span class='cult italic'>In a brilliant flash of red, ${e(target.name)} falls to the ground!</span>`);
-      target.paralyze(160);
-      target.flashAct(1, true);
-      if (target instanceof Silicon) target.empAct(1);
-      else if (target instanceof Human) {
-        target.silent += 6;
-        target.stuttering += 15;
-        cultSlurring.set(target, Date.now() + 15_000);
-        target.jitteriness += 15;
+
+  override afterAttack(target: Atom, user: Mob, proximity: boolean): void {
+    if (!(target instanceof Living) || !proximity) return;
+    const L = target;
+    if (isCultist(target)) return;
+    if (isCultist(user) && user instanceof Living) {
+      user.visibleMessage(`<span class='warning'>${e(user.name)} holds up ${pTheir(user)} hand, which explodes in a flash of red light!</span>`, `<span class='cultitalic'>You attempt to stun ${e(L.name)} with the spell!</span>`);
+      mobLight(user, LIGHT_COLOR_BLOOD_MAGIC, 3, 2);
+      const antiMagicSource = antiMagicCheck(L);
+      if (antiMagicSource) {
+        mobLight(L, LIGHT_COLOR_HOLY_MAGIC, 2, 100);
+        // -MUTATIONS_LAYER: beneath everything the mob wears
+        const forbearance: Overlay = { icon: "icons/effects/genetics", state: "servitude", layer: 0.1 };
+        L.addOverlay(forbearance);
+        L.addTimer(() => L.cutOverlay(forbearance), 100);
+        if (antiMagicSource instanceof Item) target.visibleMessage(`<span class='warning'>${e(L.name)} starts to glow in a halo of light!</span>`, `<span class='userdanger'>Your ${e(antiMagicSource.name)} begins to glow, emitting a blanket of holy light which surrounds you and protects you from the flash of light!</span>`);
+        else target.visibleMessage(`<span class='warning'>${e(L.name)} starts to glow in a halo of light!</span>`, "<span class='userdanger'>A feeling of warmth washes over you, rays of holy light surround your body and protect you from the flash of light!</span>");
+      } else {
+        user.toChat(`<span class='cultitalic'>In a brilliant flash of red, ${e(L.name)} falls to the ground!</span>`);
+        L.paralyze(160);
+        L.flashAct(1, true);
+        if (target instanceof Silicon) target.empAct(EMP_HEAVY);
+        else if (target instanceof Carbon) {
+          target.silent += 6;
+          target.stuttering += 15;
+          target.cultslurring += 15;
+          target.jitter(15);
+        }
+        if (isServant(L)) L.adjustBruteLoss(15);
       }
+      this.uses--;
     }
-    this.uses--;
-    return true;
+    super.afterAttack(target, user, proximity);
   }
 }
-/** Victims of the stun aura: their blood is too tainted for blood rites while this lasts */
-export const cultSlurring = new WeakMap<Living, number>();
 
+/** /obj/item/melee/blood_magic/teleport */
 export class TeleportAura extends BloodHand {
   override type = "/obj/item/melee/blood_magic/teleport";
   override invocation = "Sas'so c'arta forbici!";
-  override async cast(target: Atom, user: Living) {
-    if (!(target instanceof Living) || !isCultist(target) || !user.adjacent(target)) {
+
+  override async afterAttack(target: Atom, user: Mob, proximity: boolean): Promise<void> {
+    if (!isCultist(target as Mob) || !proximity) {
       user.toChat("<span class='warning'>You can only teleport adjacent cultists with this spell!</span>");
-      return false;
+      return;
     }
-    const runes = teleportDestinations(null);
-    if (!runes.size) {
+    if (!isCultist(user)) return;
+    const potentialRunes = teleportDestinations(null, true);
+    if (!potentialRunes.size) {
       user.toChat("<span class='warning'>There are no valid runes to teleport to!</span>");
-      return false;
+      log(LogCategory.Game, "Teleport talisman failed - no other teleport runes");
+      return;
     }
-    if (world.level(user.z)?.trait === "away") {
-      user.toChat("<span class='cult italic'>You are not in the right dimension!</span>");
-      return false;
+    const T = this.getTurf();
+    if (T && isAwayLevel(T.z)) {
+      user.toChat("<span class='cultitalic'>You are not in the right dimension!</span>");
+      log(LogCategory.Game, "Teleport spell failed - user in away mission");
+      return;
     }
-    user.client?.openWindow({ id: "picker:cultteleaura", kind: "picker", title: "Choose a rune to teleport to.", width: 300, height: 320, data: { ui: "cultmagic", action: "teleport", arg: "dest", extra: { hand: this.id, target: target.id }, options: [...runes].map(([key, r]) => ({ id: String(r.id), name: key })) } });
-    return false;
-  }
-  teleportTo(user: Living, target: Living, dest: TeleportRune) {
-    if (!user.isHolding(this) || user.incapacitated() || dest.destroyed || !user.adjacent(target)) return;
-    const there = dest.getTurf();
-    if (!there || isBlockedTurf(there, true)) return user.toChat("<span class='warning'>The target rune is blocked. You cannot teleport there.</span>");
-    const origin = user.getTurf()!;
+    const inputRuneKey = await prompts.choose(user, "Rune to Teleport to: Choose a rune to teleport to.", [...potentialRunes.keys()]);
+    const actualSelectedRune = inputRuneKey === null ? null : potentialRunes.get(inputRuneKey) ?? null;
+    if (this.destroyed || !user.isHolding(this) || user.incapacitated() || !actualSelectedRune) return;
+    const dest = actualSelectedRune.getTurf()!;
+    if (isBlockedTurf(dest, true)) {
+      user.toChat("<span class='warning'>The target rune is blocked. You cannot teleport there.</span>");
+      return;
+    }
     this.uses--;
-    if (doTeleport(target, there, { channel: TELEPORT_CHANNEL_CULT })) {
-      origin.visibleMessage(`<span class='warning'>Dust flows from ${e(user.name)}'s hand, and ${pThey(user)} disappear${pS(user)} with a sharp crack!</span>`);
-      user.toChat("<span class='cult italic'>You speak the words of the talisman and find yourself somewhere else!</span>");
-      there.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>");
-      log(LogCategory.Game, `${user.ckey} teleported ${target.ckey ?? target.name} to a rune in ${there.area.name}`);
+    const origin = user.getTurf()!;
+    const L = target as Living;
+    if (doTeleport(L, dest, { channel: TELEPORT_CHANNEL_CULT })) {
+      origin.visibleMessage(`<span class='warning'>Dust flows from ${e(user.name)}'s hand, and ${pThey(user)} disappear${pS(user)} with a sharp crack!</span>`, "<span class='cultitalic'>You speak the words of the talisman and find yourself somewhere else!</span>", "<i>You hear a sharp crack.</i>");
+      dest.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>", undefined, "<i>You hear a boom.</i>");
     }
-    this.finish(user);
+    super.afterAttack(target, user, proximity);
   }
 }
 
+/** /obj/item/melee/blood_magic/shackles */
 export class ShacklesAura extends BloodHand {
   override type = "/obj/item/melee/blood_magic/shackles";
   override invocation = "In'totum Lig'abis!";
-  override async cast(target: Atom, user: Living) {
-    if (!(target instanceof Human) || target === user) return false;
-    if (target.handcuffed) {
-      user.toChat(`<span class='warning'>${e(target.name)} is already bound.</span>`);
-      return false;
+
+  override async afterAttack(target: Atom, user: Mob, proximity: boolean): Promise<void> {
+    if (!isCultist(user) || !(target instanceof Carbon) || !proximity || !(user instanceof Living)) return;
+    const C = target;
+    if (C.getNumArms(false) >= 2) await this.cuffAttack(C, user);
+    else {
+      user.visibleMessage("<span class='cultitalic'>This victim doesn't have enough arms to complete the restraint!</span>");
+      return;
+    }
+    super.afterAttack(target, user, proximity);
+  }
+
+  /** CuffAttack() */
+  private async cuffAttack(C: Carbon, user: Living): Promise<void> {
+    if (C.handcuffed) {
+      user.toChat(`<span class='warning'>${e(C.name)} is already bound.</span>`);
+      return;
     }
     this.playSound("sound/weapons/cablecuff.ogg", 30, true, -2);
-    target.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(target.name)} with dark magic!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping dark magic shackles around your wrists!</span>`, undefined, target);
-    if (!(await user.doAfter(30, target)) || this.destroyed) {
-      user.toChat(`<span class='warning'>You fail to shackle ${e(target.name)}.</span>`);
-      return false;
+    C.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(C.name)} with dark magic!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping dark magic shackles around your wrists!</span>`);
+    if (!(await user.doAfter(30, C))) {
+      user.toChat(`<span class='warning'>You fail to shackle ${e(C.name)}.</span>`);
+      return;
     }
-    if (target.handcuffed) {
-      user.toChat(`<span class='warning'>${e(target.name)} is already bound.</span>`);
-      return false;
+    if (C.handcuffed) {
+      user.toChat(`<span class='warning'>${e(C.name)} is already bound.</span>`);
+      return;
     }
-    const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/cult/used", target.getTurf()!);
-    target.equipToSlot(cuffs, "handcuffed", true);
-    target.dropAllHeld();
-    target.stopPulling();
-    target.silent += 5;
-    user.toChat(`<span class='notice'>You shackle ${e(target.name)}.</span>`);
-    log(LogCategory.Attack, `${user.ckey} shackled ${target.ckey ?? "npc"}/${target.name}`);
+    const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/cult/used", C);
+    if (C instanceof Human) C.equipToSlot(cuffs, "handcuffed", true);
+    else C.handcuffed = cuffs;
+    // update_handcuffed()
+    C.dropAllHeld();
+    C.stopPulling();
+    C.silent += 5;
+    user.toChat(`<span class='notice'>You shackle ${e(C.name)}.</span>`);
+    log(LogCategory.Attack, `${keyName(user)} shackled ${keyName(C)}`);
     this.uses--;
-    return true;
   }
 }
 
-/** For the shackling spell. They shatter when they come off */
+/** /obj/item/restraints/handcuffs/energy/cult: for the shackling spell; they shatter when they come off */
 export class CultShackles extends Handcuffs {
   override type = "/obj/item/restraints/handcuffs/energy/cult";
   override trashtype = "/obj/item/restraints/handcuffs/energy/used";
-  override dropped(user: Mob) {
-    super.dropped(user);
+
+  override dropped(user: Mob): void {
     if (this.isType("/obj/item/restraints/handcuffs/energy/cult/used")) user.visibleMessage(`<span class='danger'>${e(user.name)}'s shackles shatter in a discharge of dark magic!</span>`, `<span class='userdanger'>Your ${e(this.name)} shatters in a discharge of dark magic!</span>`);
-    if (!this.destroyed) this.addTimer(() => this.destroyed || this.qdel(), 0);
+    super.dropped(user);
   }
 }
 
+/** /obj/item/melee/blood_magic/construction: metal into shells, plasteel into runed metal, cyborgs into constructs */
 export class ConstructionAura extends BloodHand {
   override type = "/obj/item/melee/blood_magic/construction";
   override invocation = "Ethra p'ni dedol!";
   channeling = false;
-  override examine(user: Mob) {
-    return [...super.examine(user), `<u>A sinister spell used to convert:</u><br>Plasteel into runed metal<br>${METAL_TO_CONSTRUCT_SHELL_CONVERSION} metal into a construct shell<br>Living cyborgs into constructs after a delay<br>Cyborg shells into construct shells<br>Airlocks into brittle runed airlocks after a delay (harm intent)`];
+
+  override examine(user: Mob): string[] {
+    return [...super.examine(user), `<u>A sinister spell used to convert:</u>\n\n\tPlasteel into runed metal\n\n\t${METAL_TO_CONSTRUCT_SHELL_CONVERSION} metal into a construct shell\n\n\tLiving cyborgs into constructs after a delay\n\n\tCyborg shells into construct shells\n\n\tAirlocks into brittle runed airlocks after a delay (harm intent)`];
   }
-  override async cast(target: Atom, user: Living) {
+
+  override async afterAttack(target: Atom, user: Mob, proximity: boolean): Promise<void> {
+    if (!proximity || !isCultist(user)) return;
     if (this.channeling) {
-      user.toChat("<span class='cult italic'>You are already invoking twisted construction!</span>");
-      return false;
+      user.toChat("<span class='cultitalic'>You are already invoking twisted construction!</span>");
+      return;
     }
-    const t = target.getTurf();
-    if (!t) return false;
+    const T = target.getTurf()!;
     if (target instanceof Stack && target.isType("/obj/item/stack/sheet/metal")) {
-      if (!target.use(METAL_TO_CONSTRUCT_SHELL_CONVERSION)) {
-        user.toChat(`<span class='warning'>You need ${METAL_TO_CONSTRUCT_SHELL_CONVERSION} metal to produce a construct shell!</span>`);
-        return false;
-      }
-      this.uses--;
-      user.toChat("<span class='warning'>A dark cloud emanates from your hand and swirls around the metal, twisting it into a construct shell!</span>");
-      world.spawn("/obj/structure/constructshell", t);
-      user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
-      return true;
-    }
-    if (target instanceof Stack && target.isType("/obj/item/stack/sheet/plasteel")) {
-      const quantity = target.amount;
-      if (!target.use(quantity)) return false;
-      this.uses--;
-      world.spawn("/obj/item/stack/sheet/runed_metal", t, { amount: quantity });
-      user.toChat("<span class='warning'>A dark cloud emanates from your hand and swirls around the plasteel, transforming it into runed metal!</span>");
-      user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
-      return true;
-    }
-    if (target instanceof Cyborg) {
-      // A borg with someone in it becomes a construct; an empty shell becomes a construct shell
-      if (!target.ckey) {
+      if (target.use(METAL_TO_CONSTRUCT_SHELL_CONVERSION)) {
         this.uses--;
-        user.toChat(`<span class='warning'>A dark cloud emanates from your hand and swirls around ${e(target.name)} - twisting it into a construct shell!</span>`);
-        world.spawn("/obj/structure/constructshell", t);
+        user.toChat("<span class='warning'>A dark cloud emanates from your hand and swirls around the metal, twisting it into a construct shell!</span>");
+        world.spawn("/obj/structure/constructshell", T);
         user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
-        target.qdel();
-        return true;
+      } else {
+        user.toChat(`<span class='warning'>You need ${METAL_TO_CONSTRUCT_SHELL_CONVERSION} metal to produce a construct shell!</span>`);
+        return;
       }
-      this.channeling = true;
-      user.visibleMessage(`<span class='danger'>A dark cloud emanates from ${e(user.name)}'s hand and swirls around ${e(target.name)}!</span>`);
-      t.playSound("sound/machines/airlock_alien_prying.ogg", 80, true);
-      const prev = target.color;
-      target.color = "#000000";
-      const ok = await user.doAfter(90, target);
-      if (!ok || target.destroyed || this.destroyed) {
+    } else if (target instanceof Stack && target.isType("/obj/item/stack/sheet/plasteel")) {
+      const quantity = target.amount;
+      if (target.use(quantity)) {
+        this.uses--;
+        world.spawn("/obj/item/stack/sheet/runed_metal", T, { amount: quantity });
+        user.toChat("<span class='warning'>A dark cloud emanates from you hand and swirls around the plasteel, transforming it into runed metal!</span>");
+        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+      }
+    } else if (target instanceof Cyborg) {
+      const candidate = target;
+      if (candidate.mmi) {
+        this.channeling = true;
+        user.visibleMessage(`<span class='danger'>A dark cloud emanates from ${e(user.name)}'s hand and swirls around ${e(candidate.name)}!</span>`);
+        T.playSound("sound/machines/airlock_alien_prying.ogg", 80, true);
+        const prevColor = candidate.color;
+        candidate.color = "black";
+        if (!(await user.doAfter(90, candidate))) {
+          this.channeling = false;
+          candidate.color = prevColor;
+          return;
+        }
+        candidate.empAct(EMP_HEAVY);
+        const constructClass = await prompts.alert(user, "Please choose which type of construct you wish to create.", "", ["Juggernaut", "Wraith", "Artificer"]);
+        if (candidate.destroyed) {
+          this.channeling = false;
+          return;
+        }
+        user.visibleMessage(`<span class='danger'>The dark cloud receedes from what was formerly ${e(candidate.name)}, revealing a\n ${constructClass}!</span>`);
+        const path = { Juggernaut: "/mob/living/simple_animal/hostile/construct/armored", Wraith: "/mob/living/simple_animal/hostile/construct/wraith", Artificer: "/mob/living/simple_animal/hostile/construct/builder" }[constructClass ?? ""];
+        if (path) makeNewConstruct(path, candidate, user, false, T);
+        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+        this.uses--;
+        candidate.mmi = null;
+        if (!candidate.destroyed) candidate.qdel();
         this.channeling = false;
-        if (!target.destroyed) target.color = prev;
-        return false;
+      } else {
+        this.uses--;
+        user.toChat(`<span class='warning'>A dark cloud emanates from you hand and swirls around ${e(candidate.name)} - twisting it into a construct shell!</span>`);
+        world.spawn("/obj/structure/constructshell", T);
+        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+        candidate.qdel();
       }
-      target.empAct(1);
-      user.client?.openWindow({ id: "picker:cultborg", kind: "picker", title: "Please choose which type of construct you wish to create.", width: 300, height: 220, data: { ui: "cultmagic", action: "construct", arg: "kind", extra: { hand: this.id, borg: target.id }, options: ["Juggernaut", "Wraith", "Artificer"].map((k) => ({ id: k, name: k })) } });
-      return false;
-    }
-    if (target instanceof Airlock && !target.isType("/obj/machinery/door/airlock/cult")) {
+    } else if (target instanceof Airlock) {
       this.channeling = true;
-      t.playSound("sound/machines/airlockforced.ogg", 50, true);
-      world.spawn("/obj/effect/particle_effect/sparks", t);
-      const ok = await user.doAfter(50, user);
-      this.channeling = false;
-      if (!ok || target.destroyed || this.destroyed) return false;
-      corruptAirlock(target);
+      T.playSound("sound/machines/airlockforced.ogg", 50, true);
+      doSparks(5, target);
+      if (!(await user.doAfter(50, user))) {
+        this.channeling = false;
+        return;
+      }
+      if (target.destroyed) {
+        this.channeling = false;
+        return;
+      }
+      narsieAct(target);
       this.uses--;
       user.visibleMessage(`<span class='warning'>Black ribbons suddenly emanate from ${e(user.name)}'s hand and cling to the airlock - twisting and corrupting it!</span>`);
       user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
-      return true;
-    }
-    user.toChat(`<span class='warning'>The spell will not work on ${e(target.name)}!</span>`);
-    return false;
-  }
-  finishBorg(user: Living, borg: Cyborg, kind: string) {
-    this.channeling = false;
-    const paths: Record<string, string> = { Juggernaut: "/mob/living/simple_animal/hostile/construct/armored", Wraith: "/mob/living/simple_animal/hostile/construct/wraith", Artificer: "/mob/living/simple_animal/hostile/construct/builder" };
-    const t = borg.getTurf();
-    if (borg.destroyed || !paths[kind] || !t || this.destroyed) return;
-    user.visibleMessage(`<span class='danger'>The dark cloud receedes from what was formerly ${e(borg.name)}, revealing a ${kind}!</span>`);
-    makeNewConstruct(paths[kind], borg, user, false, t);
-    user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
-    log(LogCategory.Game, `${user.ckey} turned the cyborg ${borg.ckey ?? borg.name} into a ${kind}`);
-    if (!borg.destroyed) borg.qdel();
-    this.uses--;
-    this.finish(user);
-  }
-}
-
-/** Airlock narsie_act(): blood magic leaves a brittle cult airlock; with the Geometer here, a proper one */
-export function corruptAirlock(a: Airlock, narsieHere = false) {
-  const t = a.getTurf();
-  if (!t || a.isType("/obj/machinery/door/airlock/cult")) return null;
-  let path = "/obj/machinery/door/airlock/cult/weak";
-  if (narsieHere) {
-    const runed = Math.random() < 0.2;
-    path = a.glass ? (runed ? "/obj/machinery/door/airlock/cult/glass" : "/obj/machinery/door/airlock/cult/unruned/glass") : runed ? "/obj/machinery/door/airlock/cult" : "/obj/machinery/door/airlock/cult/unruned";
-  }
-  const name = a.name;
-  a.qdel();
-  const n = world.spawn<Airlock>(path, t);
-  if (narsieHere) n.name = name;
-  return n;
-}
-
-export class ArmingAura extends BloodHand {
-  override type = "/obj/item/melee/blood_magic/armor";
-  override async cast(target: Atom, user: Living) {
-    if (!(target instanceof Human)) return false;
-    this.uses--;
-    target.visibleMessage(`<span class='warning'>Otherworldly armor suddenly appears on ${e(target.name)}!</span>`);
-    const t = target.getTurf()!;
-    const gear: [string, "w_uniform" | "wear_suit" | "shoes" | "back"][] = [["/obj/item/clothing/under/color/black", "w_uniform"], ["/obj/item/clothing/suit/hooded/cultrobes/alt", "wear_suit"], ["/obj/item/clothing/shoes/cult/alt", "shoes"], ["/obj/item/storage/backpack/cultpack", "back"]];
-    for (const [path, slot] of gear) {
-      const it = world.spawn<Item>(path, t);
-      if (!target.equipToSlot(it, slot, true)) it.qdel();
-    }
-    // Arming yourself clears your hands for the sword
-    if (target === user) {
-      this.finish(user);
-      if (!this.destroyed) this.dispose();
-    }
-    for (const path of ["/obj/item/melee/cultblade", "/obj/item/restraints/legcuffs/bola/cult"]) target.putInHands(world.spawn<Item>(path, t));
-    return target !== user;
-  }
-}
-
-export class BloodRitesAura extends BloodHand {
-  override type = "/obj/item/melee/blood_magic/manipulator";
-  override examine(user: Mob) {
-    return [...super.examine(user), `Blood spear, blood bolt barrage, and blood beam cost ${BLOOD_SPEAR_COST}, ${BLOOD_BARRAGE_COST}, and ${BLOOD_BEAM_COST} charges respectively.`];
-  }
-  override attackSelf(user: Mob) {
-    if (!(user instanceof Living) || !isCultist(user)) return;
-    user.client?.openWindow({ id: "picker:cultrites", kind: "picker", title: "Choose a greater blood rite...", width: 300, height: 220, data: { ui: "cultmagic", action: "rite", arg: "rite", extra: { hand: this.id }, options: [{ id: "spear", name: `Blood Spear (${BLOOD_SPEAR_COST})` }, { id: "barrage", name: `Blood Bolt Barrage (${BLOOD_BARRAGE_COST})` }, { id: "beam", name: `Blood Beam (${BLOOD_BEAM_COST})` }] } });
-  }
-  override async cast(target: Atom, user: Living) {
-    if (target instanceof Human) {
-      if (target.traits.has("noblood" as Trait)) {
-        user.toChat("<span class='warning'>Blood rites do not work on species with no blood!</span>");
-        return false;
-      }
-      if (isCultist(target)) return this.healCultist(target, user);
-      if (target.stat === Stat.Dead) {
-        user.toChat("<span class='warning'>Their blood has stopped flowing, you'll have to find another way to extract it.</span>");
-        return false;
-      }
-      if ((cultSlurring.get(target) ?? 0) > Date.now()) {
-        user.toChat("<span class='danger'>Their blood has been tainted by an even stronger form of blood magic, it's no use to us like this!</span>");
-        return false;
-      }
-      if (target.bloodVolume <= BLOOD_VOLUME_SAFE) {
-        user.toChat("<span class='warning'>They're missing too much blood - you cannot drain them further!</span>");
-        return false;
-      }
-      target.bloodVolume -= 100;
-      this.uses += 50;
-      beam(user, target, "drainbeam", "icons/effects/beam.dmi", 10);
-      target.playSound("sound/magic/enter_blood.ogg", 50);
-      target.visibleMessage(`<span class='danger'>${e(user.name)} has drained some of ${e(target.name)}'s blood!</span>`);
-      user.toChat(`<span class='cult italic'>Your blood rite gains 50 charges from draining ${e(target.name)}'s blood.</span>`);
-      world.spawn("/obj/effect/temp_visual/cult/sparks", target.getTurf()!);
-      return true;
-    }
-    if (target instanceof Construct) {
-      const missing = target.maxHealth - target.health;
-      if (missing <= 0) return false;
-      const healed = Math.min(missing, this.uses);
-      target.adjustBruteLoss(-healed);
-      this.uses -= healed;
-      target.visibleMessage(`<span class='warning'>${e(target.name)} is ${healed === missing ? "fully" : "partially"} healed by ${e(user.name)}'s blood magic!</span>`);
-      target.playSound("sound/magic/staff_healing.ogg", 25);
-      beam(user, target, "sendbeam", "icons/effects/beam.dmi", 10);
-      return true;
-    }
-    if (target.isType("/obj/effect/decal/cleanable/blood")) return this.bloodDraw(target, user);
-    return false;
-  }
-  healCultist(h: Human, user: Living) {
-    if (h.stat === Stat.Dead) {
-      user.toChat("<span class='warning'>Only a revive rune can bring back the dead!</span>");
-      return false;
-    }
-    if (h.bloodVolume < BLOOD_VOLUME_SAFE) {
-      const restore = BLOOD_VOLUME_SAFE - h.bloodVolume;
-      if (this.uses * 2 < restore) {
-        h.bloodVolume += this.uses * 2;
-        user.toChat("<span class='danger'>You use the last of your blood rites to restore what blood you could!</span>");
-        this.uses = 0;
-        return true;
-      }
-      h.bloodVolume = BLOOD_VOLUME_SAFE;
-      this.uses -= Math.round(restore / 2);
-      user.toChat(`<span class='warning'>Your blood rites have restored ${h === user ? "your" : "their"} blood to safe levels!</span>`);
-    }
-    const overall = h.getBruteLoss() + h.getFireLoss() + h.toxLoss + h.oxyLoss;
-    if (overall === 0) {
-      user.toChat("<span class='cult'>That cultist doesn't require healing!</span>");
-      return true;
-    }
-    let ratio = this.uses / overall;
-    if (h === user) {
-      user.toChat("<span class='cult'><b>Your blood healing is far less efficient when used on yourself!</b></span>");
-      ratio *= 0.35;
-      this.uses -= Math.round(overall);
-    }
-    if (ratio > 1) {
-      ratio = 1;
-      this.uses -= Math.round(overall);
-      h.visibleMessage(`<span class='warning'>${e(h.name)} is fully healed by ${h === user ? "their" : `${e(user.name)}'s`} blood magic!</span>`);
+      this.channeling = false;
     } else {
-      h.visibleMessage(`<span class='warning'>${e(h.name)} is partially healed by ${h === user ? "their" : `${e(user.name)}'s`} blood magic.</span>`);
-      this.uses = 0;
-    }
-    this.uses = Math.max(0, this.uses);
-    const [brute, burn, tox, oxy] = [h.getBruteLoss(), h.getFireLoss(), h.toxLoss, h.oxyLoss];
-    h.adjustOxyLoss(-oxy * ratio, false);
-    h.adjustToxLoss(-tox * ratio, false);
-    h.adjustFireLoss(-burn * ratio, false);
-    h.adjustBruteLoss(-brute * ratio, false);
-    h.updateHealth();
-    h.playSound("sound/magic/staff_healing.ogg", 25);
-    world.spawn("/obj/effect/temp_visual/cult/sparks", h.getTurf()!);
-    beam(user, h, "sendbeam", "icons/effects/beam.dmi", 15);
-    return true;
-  }
-  bloodDraw(target: Atom, user: Living) {
-    const t = target.getTurf();
-    if (!t) return false;
-    let gained = 0;
-    for (const a of atomsInRange(t, 2)) {
-      if (a.destroyed || !world.inView(t, a, 2)) continue;
-      if (a.isType("/obj/effect/decal/cleanable/blood") && !a.isType("/obj/effect/decal/cleanable/blood/gibs/old") && !a.isType("/obj/effect/decal/cleanable/blood/old")) {
-        const bloodiness = Number((a as Atom & { bloodiness?: number }).bloodiness ?? 100);
-        // A bonus for "pristine" pools, which also stops footprint spam from paying out
-        gained += bloodiness >= 100 ? 30 : Math.max((bloodiness * bloodiness) / 800, 1);
-        world.spawn("/obj/effect/temp_visual/cult/turf/floor", a.getTurf()!);
-        a.qdel();
-      } else if (a.isType("/obj/effect/decal/cleanable/trail_holder")) a.qdel();
-    }
-    if (!gained) return false;
-    beam(user, t, "drainbeam", "icons/effects/beam.dmi", 15);
-    world.spawn("/obj/effect/temp_visual/cult/sparks", user.getTurf()!);
-    t.playSound("sound/magic/enter_blood.ogg", 50);
-    const n = Math.max(1, Math.round(gained));
-    user.toChat(`<span class='cult italic'>Your blood rite has gained ${n} charge${n === 1 ? "" : "s"} from blood sources around you!</span>`);
-    this.uses += n;
-    return true;
-  }
-  /** The greater rites: trade charges for a blood spear, a bolt barrage, or a blood beam */
-  greaterRite(user: Living, rite: string) {
-    const rites: Record<string, { cost: number; path: string; msg: string }> = {
-      spear: { cost: BLOOD_SPEAR_COST, path: "/obj/item/twohanded/cult_spear", msg: "" },
-      barrage: { cost: BLOOD_BARRAGE_COST, path: "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage/blood", msg: "<span class='cult'><b>Your hands glow with power!</b></span>" },
-      beam: { cost: BLOOD_BEAM_COST, path: "/obj/item/blood_beam", msg: "<span class='cultlarge'><b>Your hands glow with POWER OVERWHELMING!!!</b></span>" },
-    };
-    const r = rites[rite];
-    if (!r || !user.isHolding(this)) return;
-    if (this.uses < r.cost) return user.toChat(`<span class='cult italic'>You need ${r.cost} charges to perform this rite.</span>`);
-    this.uses -= r.cost;
-    const t = user.getTurf()!;
-    // The aura is spent on the rite; whatever charges remain go back to the spell
-    this.dispose();
-    const it = world.spawn<Item>(r.path, t);
-    log(LogCategory.Game, `${user.ckey} performed the ${rite} blood rite`);
-    if (rite === "spear") {
-      world.events.emit("cultSpearBound", it, user);
-      if (user.putInHands(it, false)) user.toChat(`<span class='cult italic'>A ${e(it.name)} appears in your hand!</span>`);
-      else user.visibleMessage(`<span class='warning'>A ${e(it.name)} appears at ${e(user.name)}'s feet!</span>`, `<span class='cult italic'>A ${e(it.name)} materializes at your feet.</span>`);
+      user.toChat(`<span class='warning'>The spell will not work on ${e(target.name)}!</span>`);
       return;
     }
-    if (user.putInHands(it, false)) user.toChat(r.msg);
-    else {
-      user.toChat("<span class='cult italic'>You need a free hand for this rite!</span>");
-      it.qdel();
-    }
+    super.afterAttack(target, user, proximity);
   }
 }
 
-registerUI("cultmagic", async (p, action, params) => {
-  const u = p.mob;
-  if (!(u instanceof Living) || !isCultist(u)) return;
-  const m = magicOf(u);
-  if (action === "prepare") {
-    if (params.spell === "remove") return openRemovePicker(u);
-    await carveSpell(u, String(params.spell));
-    return;
+/** /obj/item/melee/blood_magic/armor: a basic cultist combat loadout */
+export class ArmingAura extends BloodHand {
+  override type = "/obj/item/melee/blood_magic/armor";
+
+  override afterAttack(target: Atom, user: Mob, proximity: boolean): void {
+    if (!(target instanceof Carbon) || !proximity) return;
+    this.uses--;
+    const C = target;
+    C.visibleMessage(`<span class='warning'>Otherworldly armor suddenly appears on ${e(C.name)}!</span>`);
+    const gear: [string, "w_uniform" | "wear_suit" | "shoes" | "back"][] = [["/obj/item/clothing/under/color/black", "w_uniform"], ["/obj/item/clothing/suit/hooded/cultrobes/alt", "wear_suit"], ["/obj/item/clothing/shoes/cult/alt", "shoes"], ["/obj/item/storage/backpack/cultpack", "back"]];
+    // equip_to_slot_or_del()
+    for (const [path, slot] of gear) {
+      const I = world.spawn<Item>(path, user);
+      if (!(C instanceof Human) || !C.equipToSlot(I, slot)) I.qdel();
+    }
+    // Clears the hands
+    if (C === user) this.qdel();
+    C.putInHands(world.spawn<Item>("/obj/item/melee/cultblade", user));
+    C.putInHands(world.spawn<Item>("/obj/item/restraints/legcuffs/bola/cult", user));
+    super.afterAttack(target, user, proximity);
   }
-  if (action === "remove") {
-    m.spells.find((s) => String(s.uid) === String(params.spell))?.remove();
-    return;
+}
+
+/** /obj/item/melee/blood_magic/manipulator: Blood Rites */
+export class BloodRitesAura extends BloodHand {
+  override type = "/obj/item/melee/blood_magic/manipulator";
+
+  override examine(user: Mob): string[] {
+    return [...super.examine(user), `Blood spear, blood bolt barrage, and blood beam cost ${BLOOD_SPEAR_COST}, ${BLOOD_BARRAGE_COST}, and ${BLOOD_BEAM_COST} charges respectively.`];
   }
-  if (action === "equip") {
-    const s = m.spells.find((x) => String(x.uid) === String(params.spell));
-    if (!s || !s.available()) return;
-    if (params.choice === "combat") return s.chargeHand();
-    if (params.choice !== "dagger") return;
-    u.visibleMessage(`<span class='warning'>${e(u.name)}'s hand glows red for a moment.</span>`, "<span class='cult italic'>Red light begins to shimmer and take form within your hand!</span>");
-    const dagger = world.spawn<Item>("/obj/item/melee/cultblade/dagger", u.getTurf()!);
-    if (u.putInHands(dagger, false)) u.toChat("<span class='warning'>A ritual dagger appears in your hand!</span>");
-    else u.visibleMessage(`<span class='warning'>A ritual dagger appears at ${e(u.name)}'s feet!</span>`, "<span class='cult italic'>A ritual dagger materializes at your feet.</span>");
-    u.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
-    s.charges--;
-    return s.refresh();
+
+  override afterAttack(target: Atom, user: Mob, proximity: boolean): void {
+    if (!proximity || !(user instanceof Living)) return;
+    if (target instanceof Human) {
+      const H = target;
+      if (H.noBlood()) {
+        user.toChat("<span class='warning'>Blood rites do not work on species with no blood!</span>");
+        return;
+      }
+      if (isCultist(H)) {
+        if (H.stat === Stat.Dead) {
+          user.toChat("<span class='warning'>Only a revive rune can bring back the dead!</span>");
+          return;
+        }
+        if (H.bloodVolume < BLOOD_VOLUME_SAFE) {
+          const restoreBlood = BLOOD_VOLUME_SAFE - H.bloodVolume;
+          if (this.uses * 2 < restoreBlood) {
+            H.bloodVolume += this.uses * 2;
+            user.toChat("<span class='danger'>You use the last of your blood rites to restore what blood you could!</span>");
+            this.uses = 0;
+            super.afterAttack(target, user, proximity);
+            return;
+          }
+          H.bloodVolume = BLOOD_VOLUME_SAFE;
+          this.uses -= Math.round(restoreBlood / 2);
+          user.toChat(`<span class='warning'>Your blood rites have restored ${H === user ? "your" : pTheir(H)} blood to safe levels!</span>`);
+        }
+        const overallDamage = H.getBruteLoss() + H.getFireLoss() + H.getToxLoss() + H.getOxyLoss();
+        if (overallDamage === 0) user.toChat("<span class='cult'>That cultist doesn't require healing!</span>");
+        else {
+          let ratio = this.uses / overallDamage;
+          if (H === user) {
+            user.toChat("<span class='cult'><b>Your blood healing is far less efficient when used on yourself!</b></span>");
+            // Healing is half as effective if you can't perform a full heal
+            ratio *= 0.35;
+            // Healing is 65% more "expensive" even if you can still perform the full heal
+            this.uses -= Math.round(overallDamage);
+          }
+          if (ratio > 1) {
+            ratio = 1;
+            this.uses -= Math.round(overallDamage);
+            H.visibleMessage(`<span class='warning'>${e(H.name)} is fully healed by ${H === user ? pTheir(H) : `${e(H.name)}'s`}'s blood magic!</span>`);
+          } else {
+            H.visibleMessage(`<span class='warning'>${e(H.name)} is partially healed by ${H === user ? pTheir(H) : `${e(H.name)}'s`} blood magic.</span>`);
+            this.uses = 0;
+          }
+          ratio *= -1;
+          H.adjustOxyLoss(overallDamage * ratio * (H.getOxyLoss() / overallDamage), false);
+          H.adjustToxLoss(overallDamage * ratio * (H.getToxLoss() / overallDamage), false);
+          H.adjustFireLoss(overallDamage * ratio * (H.getFireLoss() / overallDamage), false);
+          H.adjustBruteLoss(overallDamage * ratio * (H.getBruteLoss() / overallDamage), false);
+          H.updateHealth();
+          H.getTurf()?.playSound("sound/magic/staff_healing.ogg", 25);
+          world.spawn("/obj/effect/temp_visual/cult/sparks", H.getTurf());
+          beam(user, H, "sendbeam", "icons/effects/beam.dmi", 15);
+        }
+      } else {
+        const They = pTheir(H, true);
+        if (H.stat === Stat.Dead) {
+          user.toChat(`<span class='warning'>${They} blood has stopped flowing, you'll have to find another way to extract it.</span>`);
+          return;
+        }
+        if (H.cultslurring) {
+          user.toChat(`<span class='danger'>${They} blood has been tainted by an even stronger form of blood magic, it's no use to us like this!</span>`);
+          return;
+        }
+        if (H.bloodVolume > BLOOD_VOLUME_SAFE) {
+          H.bloodVolume -= 100;
+          this.uses += 50;
+          beam(user, H, "drainbeam", "icons/effects/beam.dmi", 10);
+          H.getTurf()?.playSound("sound/magic/enter_blood.ogg", 50);
+          H.visibleMessage(`<span class='danger'>${e(user.name)} has drained some of ${e(H.name)}'s blood!</span>`);
+          user.toChat(`<span class='cultitalic'>Your blood rite gains 50 charges from draining ${e(H.name)}'s blood.</span>`);
+          world.spawn("/obj/effect/temp_visual/cult/sparks", H.getTurf());
+        } else {
+          user.toChat(`<span class='warning'>${pTheyre(H, true)} missing too much blood - you cannot drain ${pThem(H)} further!</span>`);
+          return;
+        }
+      }
+    }
+    if (target.isType("/mob/living/simple_animal/hostile/construct") && target instanceof SimpleAnimal) {
+      const M = target;
+      const missing = M.maxHealth - M.health;
+      if (missing) {
+        if (this.uses > missing) {
+          M.adjustHealth(-missing);
+          M.visibleMessage(`<span class='warning'>${e(M.name)} is fully healed by ${e(user.name)}'s blood magic!</span>`);
+          this.uses -= missing;
+        } else {
+          M.adjustHealth(-this.uses);
+          M.visibleMessage(`<span class='warning'>${e(M.name)} is partially healed by ${e(user.name)}'s blood magic!</span>`);
+          this.uses = 0;
+        }
+        M.getTurf()?.playSound("sound/magic/staff_healing.ogg", 25);
+        beam(user, M, "sendbeam", "icons/effects/beam.dmi", 10);
+      }
+    }
+    if (target.isType("/obj/effect/decal/cleanable/blood")) this.bloodDraw(target, user);
+    super.afterAttack(target, user, proximity);
   }
-  const hand = world.get(Number(params.hand));
-  if (!(hand instanceof BloodHand) || !u.isHolding(hand)) return;
-  if (action === "teleport" && hand instanceof TeleportAura) {
-    const target = world.get(Number(params.target));
-    const dest = world.get(Number(params.dest));
-    if (target instanceof Living && dest instanceof TeleportRune) hand.teleportTo(u, target, dest);
-  } else if (action === "construct" && hand instanceof ConstructionAura) {
-    const borg = world.get(Number(params.borg));
-    if (borg instanceof Cyborg) hand.finishBorg(u, borg, String(params.kind));
-    else hand.channeling = false;
-  } else if (action === "rite" && hand instanceof BloodRitesAura) hand.greaterRite(u, String(params.rite));
-});
+
+  /** blood_draw(): every pool of human blood in sight, and the blood on the user's shoes */
+  private bloodDraw(target: Atom, user: Living): void {
+    let temp = 0;
+    const T = target.getTurf();
+    if (!T) return;
+    for (const B of atomsInRange(T, 2)) {
+      if (!B.isType("/obj/effect/decal/cleanable/blood") || !world.inView(T, B, 2)) continue;
+      const decal = B as Atom & { bloodState?: string; bloodiness?: number };
+      if ((decal.bloodState ?? "blood") !== "blood") continue;
+      const bloodiness = decal.bloodiness ?? 0;
+      // Bonus for "pristine" bloodpools, also to prevent cheese with footprint spam
+      if (bloodiness === 100) temp += 30;
+      else temp += Math.max(bloodiness ** 2 / 800, 1);
+      world.spawn("/obj/effect/temp_visual/cult/turf/floor", B.getTurf());
+      B.qdel();
+    }
+    for (const TH of atomsInRange(T, 2)) if (TH.isType("/obj/effect/decal/cleanable/trail_holder") && world.inView(T, TH, 2)) TH.qdel();
+    const shoecheck = user instanceof Human ? (user.slots.shoes as (Item & { bloodyShoes?: Record<string, number> }) | null) : null;
+    const shoeBlood = shoecheck?.bloodyShoes?.["/datum/reagent/blood"] ?? 0;
+    if (shoecheck?.bloodyShoes && shoeBlood) {
+      temp += shoeBlood / 20;
+      shoecheck.bloodyShoes["/datum/reagent/blood"] = 0;
+    }
+    if (!temp) return;
+    beam(user, T, "drainbeam", "icons/effects/beam.dmi", 15);
+    world.spawn("/obj/effect/temp_visual/cult/sparks", user.getTurf());
+    T.playSound("sound/magic/enter_blood.ogg", 50);
+    user.toChat(`<span class='cultitalic'>Your blood rite has gained ${Math.round(temp)} charge${Math.round(temp) === 1 ? "" : "s"} from blood sources around you!</span>`);
+    this.uses += Math.max(1, Math.round(temp));
+  }
+
+  override attackSelf(user: Mob): void {
+    if (isCultist(user) && user instanceof Living) void this.greaterRite(user);
+  }
+
+  /** attack_self(): a greater blood rite, paid in charges */
+  private async greaterRite(user: Living): Promise<void> {
+    const choice = await prompts.choose(user, "Greater Blood Rites: Choose a greater blood rite...", ["Blood Spear (150)", "Blood Bolt Barrage (300)", "Blood Beam (500)"]);
+    if (!choice) {
+      user.toChat("<span class='cultitalic'>You decide against conducting a greater blood rite.</span>");
+      return;
+    }
+    if (choice === "Blood Spear (150)") {
+      if (this.uses < BLOOD_SPEAR_COST) {
+        user.toChat(`<span class='cultitalic'>You need ${BLOOD_SPEAR_COST} charges to perform this rite.</span>`);
+        return;
+      }
+      this.uses -= BLOOD_SPEAR_COST;
+      const T = user.getTurf();
+      this.qdel();
+      const rite = world.spawn<Item>("/obj/item/twohanded/cult_spear", T);
+      world.events.emit("cultSpearBound", rite, user);
+      if (user.putInHands(rite, false)) user.toChat(`<span class='cultitalic'>A ${e(rite.name)} appears in your hand!</span>`);
+      else user.visibleMessage(`<span class='warning'>A ${e(rite.name)} appears at ${e(user.name)}'s feet!</span>`, `<span class='cultitalic'>A ${e(rite.name)} materializes at your feet.</span>`);
+    } else if (choice === "Blood Bolt Barrage (300)") {
+      if (this.uses < BLOOD_BARRAGE_COST) {
+        user.toChat(`<span class='cultitalic'>You need ${BLOOD_BARRAGE_COST} charges to perform this rite.</span>`);
+        return;
+      }
+      const rite = world.spawn<Item>("/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage/blood", null);
+      this.uses -= BLOOD_BARRAGE_COST;
+      this.qdel();
+      if (user.putInHands(rite, false)) user.toChat("<span class='cult'><b>Your hands glow with power!</b></span>");
+      else {
+        user.toChat("<span class='cultitalic'>You need a free hand for this rite!</span>");
+        rite.qdel();
+      }
+    } else if (choice === "Blood Beam (500)") {
+      if (this.uses < BLOOD_BEAM_COST) {
+        user.toChat(`<span class='cultitalic'>You need ${BLOOD_BEAM_COST} charges to perform this rite.</span>`);
+        return;
+      }
+      const rite = world.spawn<Item>("/obj/item/blood_beam", null);
+      this.uses -= BLOOD_BEAM_COST;
+      this.qdel();
+      if (user.putInHands(rite, false)) user.toChat("<span class='cultlarge'><b>Your hands glow with POWER OVERWHELMING!!!</b></span>");
+      else {
+        user.toChat("<span class='cultitalic'>You need a free hand for this rite!</span>");
+        rite.qdel();
+      }
+    }
+  }
+}
 
 registerType("/obj/item/melee/blood_magic", BloodHand);
 registerType("/obj/item/melee/blood_magic/stun", StunAura);

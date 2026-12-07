@@ -23,7 +23,6 @@ import { pick, prob, rand } from "../util";
 import { Cultist, CultTeam, isCultist } from "./cult";
 import { allAntags } from "./antag";
 import { Construct, makeNewConstruct, cultHooks } from "./constructs";
-import { corruptAirlock } from "./cult_magic";
 
 const e = escapeHtml;
 const DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -31,6 +30,21 @@ const DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
 export let cultNarsie: CultNarsie | null = null;
 cultHooks.cultNarsie = () => (cultNarsie && !cultNarsie.destroyed ? cultNarsie : null);
 const narsieOnStation = () => !!cultNarsie && !cultNarsie.destroyed;
+
+/** /obj/machinery/door/airlock/narsie_act(): a brittle cult airlock; with the Geometer here, a proper one */
+function airlockNarsieAct(a: Airlock): boolean {
+  const T = a.getTurf();
+  if (!T || a.isType("/obj/machinery/door/airlock/cult")) return false;
+  let A: Airlock;
+  if (narsieOnStation()) {
+    const runed = prob(20);
+    if (a.glass) A = world.spawn<Airlock>(runed ? "/obj/machinery/door/airlock/cult/glass" : "/obj/machinery/door/airlock/cult/unruned/glass", T);
+    else A = world.spawn<Airlock>(runed ? "/obj/machinery/door/airlock/cult" : "/obj/machinery/door/airlock/cult/unruned", T);
+    A.name = a.name;
+  } else world.spawn<Airlock>("/obj/machinery/door/airlock/cult/weak", T);
+  a.qdel();
+  return true;
+}
 
 // ---- narsie_act() ----
 /** What Nar'Sie's touch does to a thing. Turfs pass it on to their contents (mobs always, the rest by chance) */
@@ -65,7 +79,7 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
     n.dir = dir;
     return true;
   };
-  if (a instanceof Airlock) return !!corruptAirlock(a, narsieOnStation());
+  if (a instanceof Airlock) return airlockNarsieAct(a);
   if (a.isType("/obj/structure/girder") && !a.isType("/obj/structure/girder/cult")) return swap("/obj/structure/girder/cult");
   if (a.isType("/obj/structure/table") && !a.isType("/obj/structure/table/wood")) return swap("/obj/structure/table/wood");
   if (a.isType("/obj/structure/table_frame") && !a.isType("/obj/structure/table_frame/wood")) return swap("/obj/structure/table_frame/wood");
