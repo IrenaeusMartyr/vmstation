@@ -11,7 +11,7 @@ import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { Human } from "../mobs/human";
+import { Carbon, Human, BLOOD_VOLUME_NORMAL } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { HostileAnimal } from "../mobs/simple";
 import { Flashlight } from "../items/items";
@@ -19,8 +19,10 @@ import { TwoHanded } from "../items/gear";
 import { HoodedSuit } from "../items/clothing_toggles";
 import { BallisticGun, Bola, type Projectile } from "../combat/weapons";
 import { beam } from "../effects/beam";
-import { registerReagentEffect } from "../reagents/effects";
-import { ReagentMethod } from "../reagents/reagent";
+import { ReagentMethod, registerReagent } from "../reagents/reagent";
+import type { Reagents } from "../reagents/holder";
+import { FuelReagent } from "../reagents/other_reagents";
+import { adjustOrganLoss } from "../medical/organs";
 import { SSshuttle } from "../shuttle/emergency";
 import { security, priorityAnnounce } from "../announce";
 import { registerUI } from "../ui";
@@ -270,33 +272,43 @@ export class CultBlindfold extends Item {
 }
 
 // ---- unholy water: mends the faithful, burns everyone else ----
-registerReagentEffect("fuel/unholywater", {
-  touch: (m, method, volume) => {
+/** /datum/reagent/fuel/unholywater */
+class UnholywaterReagent extends FuelReagent {
+  override type = "/datum/reagent/fuel/unholywater";
+
+  override reactionMob(M: Living, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
     // Splashed or sprayed, a quarter of it soaks in
-    if ((method === ReagentMethod.Touch || method === ReagentMethod.Vapor) && m instanceof Human) m.reagents?.add("/datum/reagent/fuel/unholywater", volume / 4);
-  },
-  life: (m, _r, holder) => {
-    if (isCultist(m)) {
-      const now = Date.now();
-      for (const k of ["stunnedUntil", "knockdownUntil", "paralyzedUntil", "unconsciousUntil"] as const) if (m[k] > now) m[k] = Math.max(now, m[k] - 4000);
-      m.adjustStaminaLoss(-10, false);
-      m.adjustToxLoss(-2, false);
-      m.adjustOxyLoss(-2, false);
-      m.adjustBruteLoss(-2, false);
-      m.adjustFireLoss(-2, false);
-      if (m instanceof Human && m.bloodVolume < 560) m.bloodVolume += 3;
-    } else {
-      // About 90 damage when 50 units are thrown
-      m.adjustBrainLoss(3);
-      m.adjustToxLoss(2, false);
-      m.adjustFireLoss(2, false);
-      m.adjustOxyLoss(2, false);
-      m.adjustBruteLoss(2, false);
+    if (method === ReagentMethod.Touch || method === ReagentMethod.Vapor) {
+      (M as Living & { reagents?: Reagents }).reagents?.add(this.type, reacVolume / 4);
+      return true;
     }
-    m.updateHealth();
-    holder.remove("/datum/reagent/fuel/unholywater", 1);
-  },
-});
+    return super.reactionMob(M, method, reacVolume, showMessage, touchProtection);
+  }
+
+  override onMobLife(M: Carbon): void {
+    if (isCultist(M)) {
+      M.drowsyness = Math.max(M.drowsyness - 5, 0);
+      M.adjustAllImmobility(-40);
+      M.adjustStaminaLoss(-10, false);
+      M.adjustToxLoss(-2, false);
+      M.adjustOxyLoss(-2, false);
+      M.adjustBruteLoss(-2, false);
+      M.adjustFireLoss(-2, false);
+      if (M instanceof Human && M.bloodVolume < BLOOD_VOLUME_NORMAL) {
+        M.bloodVolume += 3;
+      }
+    } else { // Will deal about 90 damage when 50 units are thrown
+      adjustOrganLoss(M, "brain", 3, 150);
+      M.adjustToxLoss(2, false);
+      M.adjustFireLoss(2, false);
+      M.adjustOxyLoss(2, false);
+      M.adjustBruteLoss(2, false);
+    }
+    M.updateHealth();
+    this.holder?.remove(this.type, 1);
+  }
+}
+registerReagent(UnholywaterReagent);
 
 // ---- the cursed orb: delays the escape shuttle ----
 let curseLimit = 0;

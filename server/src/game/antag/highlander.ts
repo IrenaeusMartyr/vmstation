@@ -39,6 +39,9 @@ const NOTCHES: [string, string][] = [
 ];
 const TINTS = ["", "#ffebeb", "#ffd7d7", "#ffc3c3", "#ffafaf", "#ff9b9b", "#ff8787", "#ff7373", "#ff5f5f"];
 
+/** The trait source for the claymore's powers */
+const HIGHLANDER = "highlander";
+
 export class HighlanderClaymore extends Item {
   override type = "/obj/item/claymore/highlander";
   notches = 0;
@@ -67,7 +70,7 @@ export class HighlanderClaymore extends Item {
     if (!(user instanceof Living)) return;
     user.toChat("<span class='notice'>The power of Scotland protects you! You are shielded from all stuns and knockdowns.</span>");
     user.addStunAbsorption("highlander", Infinity, 1, " is protected by the power of Scotland!", "The power of Scotland absorbs the stun!", " is protected by the power of Scotland!");
-    (user as Living & { ignoreSlowdown?: boolean }).ignoreSlowdown = true;
+    user.ignoreSlowdown(HIGHLANDER);
   }
   override destroy() {
     if (this.nukeDisk) {
@@ -81,7 +84,7 @@ export class HighlanderClaymore extends Item {
   /** dropped(): if this ever happens, it's because you lost an arm */
   override dropped(user: Mob) {
     super.dropped(user);
-    (user as Living & { ignoreSlowdown?: boolean }).ignoreSlowdown = false;
+    if (user instanceof Living) user.unignoreSlowdown(HIGHLANDER);
     if (!this.destroyed) this.addTimer(() => this.qdel(), 0);
   }
   override examine(user: Mob) {

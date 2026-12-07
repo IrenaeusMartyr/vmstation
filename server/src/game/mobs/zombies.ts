@@ -14,7 +14,7 @@ import { Human } from "./human";
 import { Living } from "./living";
 import { addSpecies, speciesBase, getSpecies } from "./species";
 import { Organ, getOrgan } from "../medical/organs";
-import { registerReagentEffect } from "../reagents/effects";
+import { Reagent, ReagentMethod, registerReagent } from "../reagents/reagent";
 import { findGhost } from "../medical/medical";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -208,7 +208,17 @@ world.events.on("mobStunned", (m: Mob, ds: number) => {
 });
 
 // ---- romerol: a silent tumour that only wakes up when you die ----
-registerReagentEffect("/datum/reagent/romerol", { touch: (m) => {
-  if (m instanceof Human) zombieInfect(m, true);
-} });
+/** /datum/reagent/romerol */
+class RomerolReagent extends Reagent {
+  override type = "/datum/reagent/romerol";
+
+  override reactionMob(H: Living, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
+    // Silently add the zombie infection organ to be activated upon death
+    if (H instanceof Human) {
+      zombieInfect(H, true);
+    }
+    return super.reactionMob(H, method, reacVolume, showMessage, touchProtection);
+  }
+}
+registerReagent(RomerolReagent);
 void Trait;

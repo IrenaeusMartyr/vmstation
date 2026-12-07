@@ -265,6 +265,15 @@ add(base({
   traits: ["nometabolism" as Trait, "toximmune" as Trait, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, "easydismember" as Trait, "limbattachment" as Trait, Trait.NoBreath, Trait.NoDeath, "fakedeath" as Trait],
 }));
 
+// /datum/species/krokodil_addict: your skin falls off. They look like zombies
+add(base({
+  id: "goofzombies",
+  name: "Human",
+  limbsId: "zombie",
+  greyscale: false,
+  sexes: false,
+}));
+
 add(base({
   id: "ashwalker",
   name: "Ash Walker",

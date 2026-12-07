@@ -32,6 +32,14 @@ export const BODY_ZONE_R_LEG = "r_leg";
 /** Every zone a carbon has a bodypart for, in the original's creation order */
 export const BODY_ZONES = [BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG] as const;
 
+/** The owner's brain-based paralysis trait for each limb */
+export const PARALYSIS_TRAITS: Readonly<Record<string, Trait>> = {
+  [BODY_ZONE_L_ARM]: Trait.ParalysisLArm,
+  [BODY_ZONE_R_ARM]: Trait.ParalysisRArm,
+  [BODY_ZONE_L_LEG]: Trait.ParalysisLLeg,
+  [BODY_ZONE_R_LEG]: Trait.ParalysisRLeg,
+};
+
 /** round(x, DAMAGE_PRECISION) */
 const roundP = (x: number) => Math.round(x * 10) / 10;
 
@@ -305,8 +313,8 @@ export class Bodypart extends Item {
   paralysed() {
     const O = this.owner;
     if (!O) return false;
-    const t: Record<string, string> = { l_arm: "para_l_arm", r_arm: "para_r_arm", l_leg: "para_l_leg", r_leg: "para_r_leg" };
-    return !!t[this.bodyZone] && O.hasTrait(t[this.bodyZone] as Trait);
+    const t = PARALYSIS_TRAITS[this.bodyZone];
+    return !!t && O.hasTrait(t);
   }
 
   /** set_disabled(): returns true if it changed */

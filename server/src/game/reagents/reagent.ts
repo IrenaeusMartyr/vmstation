@@ -123,6 +123,9 @@ export class Reagent extends Datum {
   /** on_move() */
   onMove(_M: Atom, _running: boolean): void {}
 
+  /** New(): the instance has its type's vars */
+  created(): void {}
+
   /** on_new(): add_reagent() just made it, with this data */
   onNew(_data: Record<string, unknown>): void {}
 
@@ -207,5 +210,6 @@ export function createReagent(path: string): Reagent {
   R.metabolizing = false;
   R.volume = 0;
   R.currentCycle = 0;
+  R.created();
   return R;
 }

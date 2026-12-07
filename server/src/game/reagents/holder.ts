@@ -102,6 +102,7 @@ interface ReagentOwner extends Atom {
 /** A carbon metabolizing its reagents: reagent_check() lets the species handle a reagent itself */
 interface Metabolizer extends ReagentMob {
   bodytemperature: number;
+  updateHealth?(): void;
   reagentCheck?(R: Reagent): boolean;
 }
 
@@ -555,6 +556,8 @@ export class Reagents {
       }
       R.onMobLife(C);
     }
+    // The reagents adjust damage without updating health each time
+    C.updateHealth?.();
     if (canOverdose) {
       if (this.addictionTick === 6) {
         this.addictionTick = 1;

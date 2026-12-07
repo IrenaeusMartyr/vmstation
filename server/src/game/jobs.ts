@@ -1,5 +1,6 @@
 // Jobs and outfits. The job list, slots, access and outfits come from the original /datum/job and
 // /datum/outfit vars in the typetree. The "who gets what job" logic is ported from SSjob
+import type { Trait } from "../engine/traits";
 import { settings } from "../config";
 import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
 import { world } from "../engine/world";
@@ -38,6 +39,8 @@ export interface Job {
   silicon: boolean;
   /** Original department_head: who's your boss (titles). The ID console uses it for demotions */
   departmentHead: string[];
+  /** Traits added to the mind of the mob assigned this job */
+  mindTraits: Trait[];
 }
 
 export const JOBS = new Map<string, Job>();
@@ -133,6 +136,7 @@ export function loadJobs() {
       isHead: DEPARTMENTS.Command.includes(title),
       silicon: title === "AI" || title === "Cyborg",
       departmentHead: (Array.isArray(v.departmentHead) ? v.departmentHead : []).map(String),
+      mindTraits: (Array.isArray(v.mindTraits) ? v.mindTraits : []).map((t) => String(t) as Trait),
     };
     // The captain's access was a proc call (get_all_accesses) so the typetree couldn't see it
     if (title === "Captain") job.access = job.minimalAccess = allStationAccess();
@@ -348,7 +352,9 @@ export function registerPostEquip(outfit: string, fn: PostEquip) {
 /** Gives a fresh human their job: outfit, id card with access, pda name */
 export function equipForJob(h: Human, job: Job, p: Player | null) {
   h.job = job.title;
-  mindOf(h).assignedRole = job.title;
+  const mind = mindOf(h);
+  mind.assignedRole = job.title;
+  for (const t of job.mindTraits) mind.traits.add(t);
   // ENFORCE_HUMAN_AUTHORITY: heads of staff must be human (or a species with qualifiesForCommand)
   if (settings.game.enforceHumanAuthority && job.isHead && !h.species.qualifiesForCommand) h.setSpecies("human");
   if (job.outfit) equipOutfit(h, job.outfit, { backpack: p?.prefs.backpack, jobTitle: job.title });

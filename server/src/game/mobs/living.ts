@@ -151,6 +151,30 @@ export class Living extends Mob {
   getBruteLoss() { return this.bruteLoss; }
   getFireLoss() { return this.fireLoss; }
   getStaminaLoss() { return this.staminaLoss; }
+  getToxLoss() { return this.toxLoss; }
+  getOxyLoss() { return this.oxyLoss; }
+  getCloneLoss() { return this.cloneLoss; }
+  /** setToxLoss() */
+  setToxLoss(amount: number, update = true, forced = false) {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
+    this.toxLoss = amount;
+    if (update) this.updateHealth();
+    return amount;
+  }
+  /** setOxyLoss() */
+  setOxyLoss(amount: number, update = true, forced = false) {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
+    this.oxyLoss = amount;
+    if (update) this.updateHealth();
+    return amount;
+  }
+  /** setCloneLoss() */
+  setCloneLoss(amount: number, update = true, forced = false) {
+    if (!forced && this.hasTrait(Trait.Godmode)) return 0;
+    this.cloneLoss = amount;
+    if (update) this.updateHealth();
+    return amount;
+  }
 
   adjustBruteLoss(amount: number, update = true) {
     if (this.hasTrait(Trait.Godmode)) return 0;
@@ -563,6 +587,175 @@ export class Living extends Mob {
     if (amount <= 0) return;
     this.eyeBlind = Math.max(this.eyeBlind, amount);
     this.updateHud();
+  }
+
+  /** set_blindness() */
+  setBlindness(amount: number) {
+    if (amount > 0) this.eyeBlind = amount;
+    else if (this.eyeBlind) {
+      // The blind and the unconscious stay blind
+      const blindMinimum = this.stat !== Stat.Conscious && this.stat !== Stat.SoftCrit ? 1 : this.hasTrait(Trait.Blind) ? 1 : 0;
+      this.eyeBlind = blindMinimum;
+    }
+    this.updateHud();
+  }
+  /** adjust_blindness() */
+  adjustBlindness(amount: number) {
+    if (amount > 0) {
+      this.eyeBlind += amount;
+      this.updateHud();
+    } else if (this.eyeBlind) {
+      this.setBlindness(this.eyeBlind + amount);
+    }
+  }
+  /** adjust_blurriness() */
+  adjustBlurriness(amount: number) {
+    this.eyeBlurry = Math.max(this.eyeBlurry + amount, 0);
+  }
+  /** set_blurriness() */
+  setBlurriness(amount: number) {
+    this.eyeBlurry = Math.max(amount, 0);
+  }
+
+  // ---- status_procs.dm ----
+  /** Jitter(): at least this jittery */
+  jitter(amount: number) {
+    this.jitteriness = Math.max(this.jitteriness, amount, 0);
+  }
+  /** Dizzy(): at least this dizzy */
+  dizzy(amount: number) {
+    this.dizziness = Math.max(this.dizziness, amount, 0);
+  }
+  /** do_jitter_animation(): shakes the sprite about for a moment, more the more jittery */
+  doJitterAnimation(jitteriness: number) {
+    const amplitude = Math.min(4, jitteriness / 100 + 1);
+    const finalX = this.pixelX;
+    const finalY = this.pixelY;
+    // Six two-decisecond shakes, then back where it was
+    for (let i = 0; i < 6; i++) {
+      this.addTimer(() => {
+        this.pixelX = finalX + rand(-amplitude, amplitude);
+        this.pixelY = finalY + rand(-amplitude / 3, amplitude / 3);
+      }, i * 2);
+    }
+    this.addTimer(() => {
+      this.pixelX = finalX;
+      this.pixelY = finalY;
+    }, 12);
+  }
+  /** set_dizziness() */
+  setDizziness(amount: number) {
+    this.dizziness = Math.max(amount, 0);
+  }
+  /** adjust_bodytemperature(): only within the bounds, and kept within them */
+  adjustBodytemperature(amount: number, minTemp = 0, maxTemp = Infinity) {
+    if (this.bodytemperature >= minTemp && this.bodytemperature <= maxTemp) this.bodytemperature = Math.min(Math.max(this.bodytemperature + amount, minTemp), maxTemp);
+  }
+  /** adjust_drugginess(): only carbons get high */
+  adjustDrugginess(_amount: number) {}
+  /** set_drugginess() */
+  setDrugginess(_amount: number) {}
+
+  /** Adds deciseconds to a timed state that is running, or starts it with the given proc */
+  private adjustTimed(key: "stunnedUntil" | "knockdownUntil" | "immobilizedUntil" | "paralyzedUntil", ds: number, start: (ds: number) => void) {
+    const now = Date.now();
+    if (this[key] > now) {
+      this[key] = Math.max(now, this[key] + ds * 100);
+      this.updateMobility();
+    } else if (ds > 0) start(ds);
+  }
+  /** Sets the time left on a timed state, ending it at zero */
+  private setTimed(key: "stunnedUntil" | "knockdownUntil" | "immobilizedUntil" | "paralyzedUntil", ds: number, start: (ds: number) => void) {
+    const now = Date.now();
+    if (ds <= 0) {
+      if (this[key] > now) this[key] = now;
+      this.updateMobility();
+    } else if (this[key] > now) {
+      this[key] = now + ds * 100;
+      this.updateMobility();
+    } else start(ds);
+  }
+  /** AdjustStun() */
+  adjustStun(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    this.adjustTimed("stunnedUntil", ds, (d) => this.stun(d));
+  }
+  /** SetStun() */
+  setStun(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || (ds > 0 && this.absorbStun(ds))) return;
+    this.setTimed("stunnedUntil", ds, (d) => this.stun(d));
+  }
+  /** AdjustKnockdown() */
+  adjustKnockdown(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    this.adjustTimed("knockdownUntil", ds, (d) => this.knockdown(d));
+  }
+  /** SetKnockdown() */
+  setKnockdown(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || (ds > 0 && this.absorbStun(ds))) return;
+    this.setTimed("knockdownUntil", ds, (d) => this.knockdown(d));
+  }
+  /** AdjustImmobilized() */
+  adjustImmobilized(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    this.adjustTimed("immobilizedUntil", ds, (d) => this.immobilize(d));
+  }
+  /** SetImmobilized() */
+  setImmobilized(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || (ds > 0 && this.absorbStun(ds))) return;
+    this.setTimed("immobilizedUntil", ds, (d) => this.immobilize(d));
+  }
+  /** AdjustParalyzed() */
+  adjustParalyzed(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    this.adjustTimed("paralyzedUntil", ds, (d) => this.paralyze(d));
+  }
+  /** SetParalyzed() */
+  setParalyzed(ds: number) {
+    if (this.hasTrait(Trait.StunImmune) || (ds > 0 && this.absorbStun(ds))) return;
+    this.setTimed("paralyzedUntil", ds, (d) => this.paralyze(d));
+  }
+  /** AdjustUnconscious() */
+  adjustUnconscious(ds: number) {
+    if (this.hasTrait(Trait.StunImmune)) return;
+    const now = Date.now();
+    if (this.unconsciousUntil > now) {
+      this.unconsciousUntil = Math.max(now, this.unconsciousUntil + ds * 100);
+      this.updateStat();
+    } else if (ds > 0) this.unconscious(ds);
+  }
+  /** SetUnconscious() */
+  setUnconscious(ds: number) {
+    if (this.hasTrait(Trait.StunImmune)) return;
+    const now = Date.now();
+    if (ds <= 0) {
+      if (this.unconsciousUntil > now) this.unconsciousUntil = now;
+      this.updateStat();
+    } else if (this.unconsciousUntil > now) {
+      this.unconsciousUntil = now + ds * 100;
+      this.updateStat();
+    } else this.unconscious(ds);
+  }
+  /** AdjustSleeping() */
+  adjustSleeping(ds: number) {
+    if (this.hasTrait(Trait.SleepImmune)) return;
+    const now = Date.now();
+    if (this.sleepingUntil > now) {
+      this.sleepingUntil = Math.max(now, this.sleepingUntil + ds * 100);
+      this.updateStat();
+    } else if (ds > 0) this.sleeping(ds);
+  }
+  /** SetSleeping() */
+  setSleeping(ds: number) {
+    if (this.hasTrait(Trait.SleepImmune)) return;
+    const now = Date.now();
+    if (ds <= 0) {
+      if (this.sleepingUntil > now) this.sleepingUntil = now;
+      this.updateStat();
+    } else if (this.sleepingUntil > now) {
+      this.sleepingUntil = now + ds * 100;
+      this.updateStat();
+    } else this.sleeping(ds);
   }
 
   /** update_sight(): carbons set theirs from their eyes and glasses (medical/internal_organs/eyes.ts) */
@@ -1007,9 +1200,35 @@ export class Living extends Mob {
     return "It is";
   }
 
+  /** Movespeed modifiers by id: their multiplicative slowdown, added to the movement delay */
+  movespeedModifiers = new Map<string, number>();
+
+  /** playsound_local(): a sound only this mob hears */
+  playSoundLocal(file: string, volume = 100) {
+    this.client?.sendSound({ file, volume });
+  }
+
+  /** add_movespeed_modifier() */
+  addMovespeedModifier(id: string, multiplicativeSlowdown: number) {
+    this.movespeedModifiers.set(id, multiplicativeSlowdown);
+  }
+  /** remove_movespeed_modifier() */
+  removeMovespeedModifier(id: string) {
+    this.movespeedModifiers.delete(id);
+  }
+  /** ignore_slowdown() */
+  ignoreSlowdown(source: string) {
+    this.traits.add(Trait.IgnoreSlowdown, source);
+  }
+  /** unignore_slowdown() */
+  unignoreSlowdown(source: string) {
+    this.traits.delete(Trait.IgnoreSlowdown, source);
+  }
+
   override movementDelay() {
     let d = super.movementDelay();
-    if (this.getStaminaLoss() >= 50) d += 1;
+    for (const v of this.movespeedModifiers.values()) d += v;
+    if (this.getStaminaLoss() >= 50 && !this.hasTrait(Trait.IgnoreSlowdown)) d += 1;
     if (this.bodytemperature < 283) d += (283 - this.bodytemperature) / 10 * 1.75;
     if (this.pulling && (this.pulling as Living).lying) d += 1;
     return d;

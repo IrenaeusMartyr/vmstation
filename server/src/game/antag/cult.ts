@@ -14,7 +14,7 @@ import { cultHooks } from "./constructs";
 import { registerUI } from "../ui";
 import { priorityAnnounce } from "../announce";
 import { log, LogCategory } from "../../log";
-import { pick, shuffle, prob } from "../util";
+import { pick, shuffle, pThey, pTheir } from "../util";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { minds, mindOf } from "../mind";
@@ -118,6 +118,11 @@ export class Cultist extends AntagDatum {
     world.events.emit("cultistGained", this.body);
     super.onGain();
   }
+  override farewell() {
+    const m = this.current!;
+    m.visibleMessage(`<span class='big'>${escapeHtml(m.name)} looks like ${pThey(m)} just reverted to ${pTheir(m)} old faith!</span>`, undefined, undefined, m);
+    m.toChat("<span class='userdanger'>An unfamiliar white light flashes through your mind, cleansing the taint of the Geometer and all your memories as her servant.</span>");
+  }
   override greet() {
     this.announceRole();
     this.body?.toChat("<span class='cult'>You catch a glimpse of the Realm of Nar'Sie, The Geometer of Blood. You now see how flimsy your world is, you see that it should be open to the knowledge of Nar'Sie. Use your ritual dagger (use it in hand) to scribe runes, and Communion to whisper to the rest of the cult.</span>");
@@ -151,17 +156,17 @@ export function makeCultist(h: Living) {
   return mindOf(h).addAntagDatum(new Cultist());
 }
 
-/** holy water slowly deconverts cultists, like the original */
-world.events.on("metabolize", (m: Mob) => {
-  if (!(m instanceof Human) || !isCultist(m)) return;
-  const holy = (m as any).reagents?.amount("/datum/reagent/water/holywater") ?? 0;
-  if (holy > 0 && prob(Math.min(30, holy * 2))) {
-    m.mind?.removeAntagDatum(Cultist);
-    world.events.emit("cultistLost", m);
-    m.toChat("<span class='userdanger'>A cooling water washes over your mind. The whispers of the Geometer fade... You are free!</span>");
-    log(LogCategory.Game, `${m.ckey} was deconverted from the cult with holy water`);
-  }
-});
+/** remove_cultist(): holy water and deconversion. Stunned, the convert is out cold for ten seconds */
+export function removeCultist(m: Mob, silent = false, stun = false): boolean {
+  const datum = m.mind?.hasAntagDatum(Cultist);
+  if (!datum) return false;
+  datum.silent = silent;
+  datum.onRemoval();
+  world.events.emit("cultistLost", m);
+  log(LogCategory.Game, `${m.ckey} has renounced the cult of Nar'Sie`);
+  if (stun && m instanceof Living) m.unconscious(100);
+  return true;
+}
 
 /** cultists hear each other's ",n" speech (handled by languages) and their own chat channel */
 

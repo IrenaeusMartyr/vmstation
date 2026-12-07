@@ -11,9 +11,8 @@ import type { Item } from "../../../engine/item";
 import { resolvedVars, subtypesOf, define } from "../../../engine/typetree";
 import { Living } from "../../mobs/living";
 import { Human } from "../../mobs/human";
-import type { Carbon } from "../../mobs/human";
 import { Observer } from "../../mobs/observer";
-import { OpenTurf } from "../../turfs/turfs";
+import { OpenTurf, TurfWet } from "../../turfs/turfs";
 import { registerReagentEffect } from "../../reagents/effects";
 import { ReagentMethod } from "../../reagents/reagent";
 import { empulse } from "../../explosion";
@@ -249,7 +248,7 @@ class ZombifyingPodsReagent extends BlobReagent {
 
 /** turf/open/MakeSlippery(TURF_WET_LUBE, min_wet_time = 10 SECONDS, wet_time_to_add = 5 SECONDS) */
 function lubeTile(T: OpenTurf) {
-  T.makeWet(2, 100);
+  T.makeWet(TurfWet.Lube, 100, 50);
 }
 
 // What the blob reagents do inside the body (on_mob_life and on_mob_end_metabolize)
@@ -269,13 +268,6 @@ registerReagentEffect("/datum/reagent/blob/regenerative_materia", {
   },
   end: (C) => {
     C.screwyHud = "";
-  },
-});
-/** toxin/spore (toxin_reagents.dm): toxpwr 1, and it fills the eyes. Its toxin damage is the generic toxin rule */
-registerReagentEffect("/datum/reagent/toxin/spore", {
-  life: (C: Carbon) => {
-    (C as Carbon & { damageoverlaytemp?: number }).damageoverlaytemp = 60;
-    C.eyeBlurry = Math.max(C.eyeBlurry, 3);
   },
 });
 

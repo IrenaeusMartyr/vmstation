@@ -15,8 +15,8 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { transferMind } from "../mobs/observer";
 import { Disease, registerDiseaseClass, forceContractDisease, makeDisease } from "./disease";
-import { registerReagentEffect } from "../reagents/effects";
-import { ReagentMethod } from "../reagents/reagent";
+import { Reagent, ReagentMethod, registerReagent } from "../reagents/reagent";
+import { enteredBody } from "../reagents/other_reagents";
 import { createSpell, mindAddSpell } from "../spells/spell";
 import { pollGhosts } from "../ghost_poll";
 import { messageAdmins } from "../announce";
@@ -287,17 +287,72 @@ registerDiseaseClass("/datum/disease/transformation/morph", asDisease(MorphTrans
 registerDiseaseClass("/datum/disease/transformation/gondola", asDisease(GondolaTransformation));
 registerDiseaseClass("/datum/disease/transformation/dragon", asDisease(TransformationDisease));
 
-// ---- the reagents that carry them ----
+// ---- the reagents that carry them (reagents/other_reagents.dm) ----
 /** ForceContractDisease(new type(), FALSE, TRUE) */
 const contract = (L: Living, path: string) => void forceContractDisease(L, makeDisease(path), false);
-// Patches, swallowing, injection, or breathing it in past whatever covers you
-const injected = (method: number, vol: number, touchProtection = 0) => method === ReagentMethod.Patch || method === ReagentMethod.Ingest || method === ReagentMethod.Inject || (method === ReagentMethod.Vapor && prob(Math.min(vol, 100) * (1 - touchProtection)));
-registerReagentEffect("/datum/reagent/nanomachines", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/robot"); } });
-registerReagentEffect("/datum/reagent/xenomicrobes", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/xeno"); } });
-registerReagentEffect("/datum/reagent/tranquility", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/gondola"); } });
-// Anything but a splash
-registerReagentEffect("/datum/reagent/aslimetoxin", { touch: (L, method) => { if (method !== ReagentMethod.Touch) contract(L, "/datum/disease/transformation/slime"); } });
-registerReagentEffect("/datum/reagent/gluttonytoxin", { touch: (L) => contract(L, "/datum/disease/transformation/morph") });
+
+/** /datum/reagent/nanomachines: robotic transformation, once they get into you */
+class NanomachinesReagent extends Reagent {
+  override type = "/datum/reagent/nanomachines";
+
+  override reactionMob(L: Living, method = ReagentMethod.Touch, reacVolume = 0, _showMessage = true, touchProtection = 0): boolean {
+    if (enteredBody(method, reacVolume, touchProtection)) {
+      contract(L, "/datum/disease/transformation/robot");
+    }
+    return true;
+  }
+}
+registerReagent(NanomachinesReagent);
+
+/** /datum/reagent/xenomicrobes: xenomorph transformation, once they get into you */
+class XenomicrobesReagent extends Reagent {
+  override type = "/datum/reagent/xenomicrobes";
+
+  override reactionMob(L: Living, method = ReagentMethod.Touch, reacVolume = 0, _showMessage = true, touchProtection = 0): boolean {
+    if (enteredBody(method, reacVolume, touchProtection)) {
+      contract(L, "/datum/disease/transformation/xeno");
+    }
+    return true;
+  }
+}
+registerReagent(XenomicrobesReagent);
+
+/** /datum/reagent/tranquility: gondola transformation, once it gets into you */
+class TranquilityReagent extends Reagent {
+  override type = "/datum/reagent/tranquility";
+
+  override reactionMob(L: Living, method = ReagentMethod.Touch, reacVolume = 0, _showMessage = true, touchProtection = 0): boolean {
+    if (enteredBody(method, reacVolume, touchProtection)) {
+      contract(L, "/datum/disease/transformation/gondola");
+    }
+    return true;
+  }
+}
+registerReagent(TranquilityReagent);
+
+/** /datum/reagent/aslimetoxin: slime transformation, any way but a splash */
+class AslimetoxinReagent extends Reagent {
+  override type = "/datum/reagent/aslimetoxin";
+
+  override reactionMob(L: Living, method = ReagentMethod.Touch): boolean {
+    if (method !== ReagentMethod.Touch) {
+      contract(L, "/datum/disease/transformation/slime");
+    }
+    return true;
+  }
+}
+registerReagent(AslimetoxinReagent);
+
+/** /datum/reagent/gluttonytoxin: morph transformation, however it reaches you */
+class GluttonytoxinReagent extends Reagent {
+  override type = "/datum/reagent/gluttonytoxin";
+
+  override reactionMob(L: Living): boolean {
+    contract(L, "/datum/disease/transformation/morph");
+    return true;
+  }
+}
+registerReagent(GluttonytoxinReagent);
 
 // ---- the bottle of dragon's blood ----
 export class DragonsBlood extends Item {

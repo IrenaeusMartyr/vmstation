@@ -158,6 +158,11 @@ export class Turf extends Atom {
     return this.baseturfs;
   }
 
+  /** fire_act(): COMSIG_ATOM_FIRE_ACT, for what is coating the turf (thermite) */
+  override fireAct(temp: number, volume: number): void {
+    world.events.emit("turfFireAct", this, temp, volume);
+  }
+
   /** ScrapeAway(): take off the top layers and become the turf below them. The very bottom never goes away */
   scrapeAway(amount = 1, flags = 0): Turf {
     if (!amount) return this;

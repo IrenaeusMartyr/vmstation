@@ -35,6 +35,10 @@ export function pickWeight<K extends string>(weights: Partial<Record<K, number>>
   }
   return null;
 }
+/** DM round(x, step): the nearest multiple of `step` */
+export function roundTo(x: number, step: number) {
+  return Math.round(x / step) * step;
+}
 export function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
 }

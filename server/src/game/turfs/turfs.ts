@@ -23,6 +23,16 @@ export const ENVIRONMENT_SMASH_STRUCTURES = 1 << 0;
 export const ENVIRONMENT_SMASH_WALLS = 1 << 1;
 export const ENVIRONMENT_SMASH_RWALLS = 1 << 2;
 
+/** How a floor is wet (TURF_WET_*): each is slipperier than the last */
+export enum TurfWet {
+  Dry = 0,
+  Water = 1,
+  Lube = 2,
+  Ice = 3,
+}
+/** MAXIMUM_WET_TIME: five minutes, in deciseconds */
+const MAXIMUM_WET_TIME = 3000;
+
 export class OpenTurf extends Turf {
   override type = "/turf/open";
   override density = false;
@@ -73,13 +83,38 @@ export class OpenTurf extends Turf {
   }
 
   /** Make the floor slippery for a while (deciseconds) */
-  makeWet(level: number, ds: number) {
+  /**
+   * MakeSlippery(): wet for at least minWetTime deciseconds. Already wet, it stays wet wetTimeToAdd longer, between
+   * the minimum and maxWetTime
+   */
+  makeWet(level: number, minWetTime: number, wetTimeToAdd = 0, maxWetTime = MAXIMUM_WET_TIME) {
+    if (minWetTime <= 0 || !level) return;
+    const now = Date.now();
+    const left = this.wetness && this.wetUntil > now ? (this.wetUntil - now) / 100 : 0;
+    const time = left ? Math.max(minWetTime, Math.min(maxWetTime, left + wetTimeToAdd)) : Math.min(minWetTime, maxWetTime);
     this.wetness = Math.max(this.wetness, level);
-    this.wetUntil = Math.max(this.wetUntil, Date.now() + ds * 100);
+    this.wetUntil = now + time * 100;
     this.updateIcon();
+    this.scheduleDrying();
+  }
+
+  /** MakeDry(): dries the floor out sooner, by durationDecrease deciseconds, or at once */
+  makeDry(durationDecrease = Infinity) {
+    if (!this.wetness) return;
+    this.wetUntil -= durationDecrease * 100;
+    this.scheduleDrying();
+  }
+
+  private scheduleDrying() {
+    const ds = Math.max(0, Math.ceil((this.wetUntil - Date.now()) / 100));
+    if (!ds) {
+      this.wetness = TurfWet.Dry;
+      this.updateIcon();
+      return;
+    }
     this.addTimer(() => {
-      if (Date.now() >= this.wetUntil) {
-        this.wetness = 0;
+      if (this.wetness && Date.now() >= this.wetUntil) {
+        this.wetness = TurfWet.Dry;
         this.updateIcon();
       }
     }, ds + 1);
@@ -222,6 +257,11 @@ export class Floor extends OpenTurf {
     this.updateIcon();
   }
 
+  /** make_plating(): the tile comes off, leaving the plating under it */
+  makePlating(): Turf {
+    return this.scrapeAway();
+  }
+
   /** Crowbar the tile off */
   crowbarAct(user: Mob, tool: Item) {
     if (!this.floorTile) return false;
@@ -297,6 +337,11 @@ export class Plating extends Floor {
   override type = "/turf/open/floor/plating";
   override floorTile = null;
   override intact = false;
+
+  /** Plating is already as bare as a floor gets */
+  override makePlating(): Turf {
+    return this;
+  }
 
   override attackBy(item: Item, user: Mob): boolean {
     if (item.isType("/obj/item/stack/tile")) {

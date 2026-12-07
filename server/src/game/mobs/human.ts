@@ -22,7 +22,7 @@ import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
-import { Trait } from "../../engine/traits";
+import { Trait, SPECIES_TRAIT } from "../../engine/traits";
 import { Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, healOverallDamage, regenerateLimbs, damageOverlays, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
 /** Weighted pick from {thing: weight} */
@@ -64,6 +64,9 @@ const WORN_LAYER: Partial<Record<SlotName, number>> = {
 export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves", "ears", "glasses", "wear_mask", "head", "neck", "back", "belt", "wear_id", "l_store", "r_store", "s_store", "handcuffed", "legcuffed"];
 
 // ---- carbon ----
+/** DISGUST_LEVEL_MAXEDOUT */
+const DISGUST_LEVEL_MAXEDOUT = 150;
+
 export class Carbon extends Living {
   /** flash_act(): the eyes take damage from a flash they aren't protected against */
   override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
@@ -311,6 +314,36 @@ export class Carbon extends Living {
   metabolismEfficiency = 1;
   /** Gets added to by gross food. Too much = puke */
   disgust = 0;
+  /** How high this carbon is */
+  druggy = 0;
+  /** blood_volume, in cl: 560 is normal */
+  bloodVolume = 560;
+
+  /** adjust_drugginess() */
+  override adjustDrugginess(amount: number) {
+    this.druggy = Math.max(this.druggy + amount, 0);
+    if (this.druggy) {
+      this.throwAlert("high", "/obj/screen/alert/high");
+      world.events.emit("moodEvent", this, "high", "high");
+    } else {
+      this.clearAlert("high");
+      world.events.emit("clearMoodEvent", this, "high");
+    }
+  }
+  /** set_drugginess() */
+  override setDrugginess(amount: number) {
+    this.druggy = Math.max(amount, 0);
+    if (this.druggy) this.throwAlert("high", "/obj/screen/alert/high");
+    else this.clearAlert("high");
+  }
+  /** adjust_disgust() */
+  adjustDisgust(amount: number) {
+    this.disgust = Math.min(Math.max(this.disgust + amount, 0), DISGUST_LEVEL_MAXEDOUT);
+  }
+  /** set_disgust() */
+  setDisgust(amount: number) {
+    this.disgust = Math.min(Math.max(amount, 0), DISGUST_LEVEL_MAXEDOUT);
+  }
 
   /** carbon/could_speak_in_language: the tongue decides; without one only TONGUELESS_SPEECH languages work */
   override couldSpeakLanguage(id: string): boolean {
@@ -427,6 +460,19 @@ export class Carbon extends Living {
     return (!maskOnly && !!head && !!(head.flagsCover & HEADCOVERSMOUTH)) || (!headOnly && !!mask && !!(mask.flagsCover & MASKCOVERSMOUTH));
   }
 
+  /** is_eyes_covered(): the helmet, mask or glasses over the eyes, if any */
+  isEyesCovered(checkGlasses = true, checkHead = true, checkMask = true): Item | null {
+    const GLASSESCOVERSEYES = 1 << 0, MASKCOVERSEYES = 1 << 1, HEADCOVERSEYES = 1 << 2;
+    const S = (this as Carbon & { slots?: Record<string, Item | null> }).slots;
+    const head = S?.head ?? null;
+    const mask = S?.wear_mask ?? null;
+    const glasses = S?.glasses ?? null;
+    if (checkHead && head && head.flagsCover & HEADCOVERSEYES) return head;
+    if (checkMask && mask && mask.flagsCover & MASKCOVERSEYES) return mask;
+    if (checkGlasses && glasses && glasses.flagsCover & GLASSESCOVERSEYES) return glasses;
+    return null;
+  }
+
   /**
    * carbon/vomit(): throw up, `distance` tiles ahead (projectile vomiting). With an empty stomach it is only dry
    * heaving; with the mouth covered it goes all over yourself. Vomiting blood hurts unless `harm` is off.
@@ -524,6 +570,9 @@ export class Human extends Carbon {
   }
   override type = "/mob/living/carbon/human";
 
+  /** physiology.siemens_coeff: how well electricity goes through them (teslium doubles it) */
+  siemensMod = 1;
+
   /** human/electrocute_act: the gloves (and for tesla bolts, the suit) decide the siemens coefficient */
   override electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
     const gloves = this.slots.gloves as (Item & { siemensCoefficient: number }) | null | undefined;
@@ -536,6 +585,7 @@ export class Human extends Carbon {
       }
       siemensCoeff = Math.max(siemensCoeff, 0);
     } else if (!safety && gloves) siemensCoeff *= gloves.siemensCoefficient;
+    siemensCoeff *= this.siemensMod;
     siemensCoeff *= this.species.siemensCoeff ?? 1;
     return super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
   }
@@ -555,8 +605,6 @@ export class Human extends Carbon {
   underwear = "Nude";
   /** mob/living faction: humans are neutral, syndicate ghost roles add "Syndicate" */
   faction: string[] = ["neutral"];
-  /** add_movespeed_modifier(): named extra slowdowns (the Die of Fate) */
-  movespeedModifiers = new Map<string, number>();
   undershirt = "Nude";
   socks = "Nude";
   /** Lizard bits (issue #25). Mutant colour tints the body + parts */
@@ -567,8 +615,14 @@ export class Human extends Carbon {
   mutantBodyparts: Set<string> | null = null;
   /** hunger. 400 = fed, 0 = starving */
   nutrition = 400;
-  /** blood in cl. 560 is normal */
-  bloodVolume = 560;
+  /** adjust_nutrition() */
+  adjustNutrition(change: number) {
+    this.nutrition = Math.max(0, this.nutrition + change);
+  }
+  /** set_nutrition() */
+  setNutrition(change: number) {
+    this.nutrition = Math.max(0, change);
+  }
   /** makeup. Original lip_style ("lipstick", "spray_face"...) and lip_color */
   lipStyle: string | null = null;
   lipColor: string | null = null;
@@ -631,12 +685,12 @@ export class Human extends Carbon {
     const old = this.species;
     const oldPath = speciesPath(this.speciesId);
     // The species' inherent traits come and go with it
-    for (const t of this.species.traits) if (!getSpecies(id).traits.includes(t)) this.traits.delete(t);
+    for (const t of this.species.traits) if (!getSpecies(id).traits.includes(t)) this.traits.delete(t, SPECIES_TRAIT);
     this.speciesId = id;
     this.species = getSpecies(id);
     // A new species brings its own mutant bodyparts; its organs add theirs again
     this.mutantBodyparts = null;
-    for (const t of this.species.traits) this.traits.add(t);
+    for (const t of this.species.traits) this.traits.add(t, SPECIES_TRAIT);
     this.species.onGain?.(this);
     for (const l of this.species.languages) this.grantLanguage(l);
     if (this.species.defaultLanguage) this.selectedLanguage = this.species.defaultLanguage;
@@ -1366,11 +1420,12 @@ export class Human extends Carbon {
 
   override movementDelay() {
     let d = super.movementDelay();
-    for (const i of this.allItems()) d += i.slowdown;
-    for (const v of this.movespeedModifiers.values()) d += v;
+    if (!this.hasTrait(Trait.IgnoreSlowdown)) {
+      for (const i of this.allItems()) d += i.slowdown;
+      if (this.nutrition < 50) d += 1;
+    }
     if (this.legcuffed) d += 7;
     d += this.species.speedMod;
-    if (this.nutrition < 50) d += 1;
     if (this.hasTrait(Trait.Cluwne)) d += 2;
     // Missing legs and such (mobs/limbs.ts)
     // MOVESPEED_ID_SANITY: low sanity drags your feet (game/mood.ts)
@@ -1847,4 +1902,9 @@ export function speciesPath(id: string): string | null {
     SPECIES_PATHS.set(id, subtypesOf("/datum/species").find((p) => resolvedVars(p).id === want) ?? null);
   }
   return SPECIES_PATHS.get(id)!;
+}
+/** The species id for an original /datum/species type, the inverse of speciesPath() */
+export function speciesIdOf(path: string): string {
+  const id = String(resolvedVars(path).id ?? "");
+  return id === "ashlizard" ? "ashwalker" : id;
 }

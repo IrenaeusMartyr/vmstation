@@ -309,7 +309,7 @@ export const C2S = {
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */
 export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
-  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic";
+  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen";
   /** cinematic: datums/cinematic.dm, a full-view sequence of station_explosion states. Each step either flicks the
    * state's animation once or shows it for `ms`; the last step stays up until the cinematic ends */
   steps?: { state: string; ms: number; flick?: boolean }[];
@@ -329,4 +329,8 @@ export interface FxPacket {
   overlay?: boolean;
   /** shake: shake_camera()'s strength, in tiles of offset */
   strength?: number;
+  /** screen: the transform of the map planes (not the hud), as BYOND's [a, b, d, e] (y up), animated to over `duration` ms */
+  matrix?: [number, number, number, number];
+  /** screen: after reaching `matrix`, sway between it and this one forever, `duration` ms each way */
+  back?: [number, number, number, number];
 }

@@ -13,7 +13,6 @@ import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
 const DEFAULT_SQUEAKS = ["sound/items/toysqueak1.ogg", "sound/items/toysqueak2.ogg", "sound/items/toysqueak3.ogg"];
-const NO_BREEDING = ["/obj/item/toy/plush/carpplushie/dehy_carp"];
 
 export class Plush extends Item {
   override type = "/obj/item/toy/plush";
@@ -156,7 +155,7 @@ export class Plush extends Item {
     this.updateDesc();
   }
   plop(daddy: Plush) {
-    if (this.partner !== daddy || NO_BREEDING.some((p) => daddy.isType(p))) return false;
+    if (this.partner !== daddy || daddy instanceof DehydratedCarp) return false;
     const child = world.spawn<Plush>(prob(50) ? this.type : daddy.type, this.getTurf());
     this.plushChild = child;
     daddy.plushChild = child;
@@ -207,4 +206,43 @@ export class Plush extends Item {
   }
 }
 
+/**
+ * /obj/item/toy/plush/carpplushie/dehy_carp (dehy_carp.dm): a plush that grows into a space carp when it gets wet.
+ * Whoever pets it first owns it, and the carp it becomes shares their factions
+ */
+export class DehydratedCarp extends Plush {
+  override type = "/obj/item/toy/plush/carpplushie/dehy_carp";
+  private owner: Mob | null = null;
+  /** The mob it grows into */
+  mobtype = "/mob/living/simple_animal/hostile/carp";
+
+  override attackSelf(user: Mob) {
+    if (this.owner) return super.attackSelf(user);
+    user.toChat(`<span class='notice'>You pet ${e(this.name)}. You swear it looks up at you.</span>`);
+    this.owner = user;
+  }
+
+  override plop(_daddy: Plush) {
+    return false;
+  }
+
+  /** Swell(): plays the swelling animation, then becomes a carp */
+  swell() {
+    this.desc = "It's growing!";
+    this.visibleMessage(`<span class='notice'>${e(this.name)} swells up!</span>`);
+    this.icon = "icons/mob/carp";
+    this.flick("carp_swell");
+    this.addTimer(() => {
+      if (this.destroyed) return;
+      const M = world.spawn<Mob & { faction?: string[] }>(this.mobtype, this.getTurf());
+      const ownerFactions = (this.owner as (Mob & { faction?: string[] }) | null)?.faction;
+      if (ownerFactions) M.faction = ownerFactions.filter((f) => f !== "neutral");
+      if (!ownerFactions || ownerFactions.join() !== M.faction?.join()) this.visibleMessage("<span class='warning'>You have a bad feeling about this.</span>");
+      else this.visibleMessage(`<span class='notice'>The newly grown ${e(M.name)} looks up at you with friendly eyes.</span>`);
+      this.qdel();
+    }, 6);
+  }
+}
+
 registerType("/obj/item/toy/plush", Plush);
+registerType("/obj/item/toy/plush/carpplushie/dehy_carp", DehydratedCarp);

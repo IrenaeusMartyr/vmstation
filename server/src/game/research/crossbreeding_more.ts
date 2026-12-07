@@ -647,7 +647,7 @@ stab("pyrite", {
   tick: (s) => void (s.owner.color = rgb()),
   remove: (s) => void (s.owner.color = (s.data.color as string | null) ?? null),
 });
-stab("red", { apply: (s) => void s.owner.traits.add("ignore_slowdown" as Trait), remove: (s) => void s.owner.traits.delete("ignore_slowdown" as Trait) });
+stab("red", { apply: (s) => void s.owner.traits.add(Trait.IgnoreSlowdown), remove: (s) => void s.owner.traits.delete(Trait.IgnoreSlowdown) });
 stab("green", {
   apply(s) {
     s.owner.toChat("<span class='warning'>You feel different...</span>");

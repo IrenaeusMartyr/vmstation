@@ -19,8 +19,10 @@ import { forceContractDisease } from "../disease/disease";
 import { randomVirus } from "../disease/virology";
 
 export const BODYTEMP_NORMAL = 310.15;
-const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
-const BODYTEMP_COLD_DAMAGE_LIMIT = BODYTEMP_NORMAL - 50;
+export const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
+export const BODYTEMP_COLD_DAMAGE_LIMIT = BODYTEMP_NORMAL - 50;
+/** TEMPERATURE_DAMAGE_COEFFICIENT: how much body temperature changes by */
+export const TEMPERATURE_DAMAGE_COEFFICIENT = 1.5;
 const STOPSPRESSUREDAMAGE = 2;
 const MASKINTERNALS = 8;
 const LOW_PRESSURE_DAMAGE = 4;

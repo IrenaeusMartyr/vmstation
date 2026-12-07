@@ -8,7 +8,8 @@ import { Stat } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { Trait } from "../../engine/traits";
 import { subtypesOf, resolvedVars, isSubtype } from "../../engine/typetree";
-import { Human } from "../mobs/human";
+import { Human, speciesIdOf } from "../mobs/human";
+import { PARALYSIS_TRAITS } from "../mobs/bodyparts";
 import { Living } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
 import { jsonStrings, stringsFile } from "../strings";
@@ -303,9 +304,9 @@ B[S + "paralysis"] = {
     t.data.limbs = limbs;
     t.gainText = `<span class='warning'>You can't feel ${subject} anymore!</span>`;
     t.loseText = `<span class='notice'>You can feel ${subject} again!</span>`;
-    for (const l of limbs) t.owner.traits.add(`paralysis_${l}` as Trait);
+    for (const l of limbs) t.owner.traits.add(PARALYSIS_TRAITS[l]);
   },
-  lose: (t) => { for (const l of t.data.limbs ?? []) t.owner.traits.delete(`paralysis_${l}` as Trait); },
+  lose: (t) => { for (const l of t.data.limbs ?? []) t.owner.traits.delete(PARALYSIS_TRAITS[l as string]); },
   life: (t) => {
     // paralysed arms can't hold anything; paralysed legs keep you on the floor
     const o = t.owner;
@@ -429,7 +430,7 @@ function phobias(): Phobias {
   return (PHOBIAS ??= readJson<Phobias>(path.join(DATA, "vm", "phobias.json")));
 }
 const isAny = (type: string, paths: string[] | undefined) => !!paths?.some((p) => type === p || type.startsWith(p + "/"));
-const speciesIds = (paths: string[] | undefined) => (paths ?? []).map((p) => String(resolvedVars(p).id ?? "")).map((id) => (id === "ashlizard" ? "ashwalker" : id));
+const speciesIds = (paths: string[] | undefined) => (paths ?? []).map(speciesIdOf);
 
 function freakOut(t: Trauma, reason: Atom | null, word?: string) {
   const o = t.owner;

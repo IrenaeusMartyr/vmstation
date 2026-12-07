@@ -38,10 +38,21 @@ export enum Trait {
   Hulk = "hulk",
   Dwarf = "dwarf",
   AlcoholTolerance = "alcohol_tolerance",
+  /** Ignores the slowdown from items, damage and hunger */
+  IgnoreSlowdown = "ignoreslow",
   // Antag / admin stuff
   Mindshield = "mindshield",
   /** TRAIT_DISK_VERIFIER: a mind that can tell the real nuclear disk from a fake */
   DiskVerifier = "disk-verifier",
+  /** Security and lawyers: donuts taste great, sprinkles heal and the security drinks work for them (a mind trait) */
+  LawEnforcementMetabolism = "law-enforcement-metabolism",
+  /** Just splashed with boiling oil, so it doesn't sizzle again for a moment */
+  OilFried = "oil_fried",
+  /** Brain-based paralysis of a limb: replacing the limb won't fix it */
+  ParalysisLArm = "para-l-arm",
+  ParalysisRArm = "para-r-arm",
+  ParalysisLLeg = "para-l-leg",
+  ParalysisRLeg = "para-r-leg",
   Jaunting = "jaunting",
   Cluwne = "cluwne",
   /** Original TRAIT_ANTIMAGIC: spells and magic projectiles don't take */
@@ -84,6 +95,12 @@ export enum Trait {
 
 /** The source for traits given without one */
 export const GENERIC_TRAIT = "generic";
+/** Traits a species gives */
+export const SPECIES_TRAIT = "species";
+/** Traits an organ gives */
+export const ORGAN_TRAIT = "organ";
+/** Traits from roundstart (quirks): cannot be removed without admin intervention */
+export const ROUNDSTART_TRAIT = "roundstart";
 /** Where traits come from, per trait (kept outside the Set so Set's constructor can call add() safely) */
 const traitSources = new WeakMap<TraitSet, Map<Trait, Set<string>>>();
 /**
@@ -119,6 +136,16 @@ export class TraitSet extends Set<Trait> {
   override clear() {
     this.map().clear();
     super.clear();
+  }
+  /** REMOVE_TRAITS_NOT_IN(): keeps only what these sources give */
+  removeAllExcept(sources: readonly string[]): void {
+    for (const [t, from] of [...this.map()]) {
+      for (const source of [...from]) if (!sources.includes(source)) from.delete(source);
+      if (!from.size) {
+        this.map().delete(t);
+        super.delete(t);
+      }
+    }
   }
   /** HAS_TRAIT_FROM() */
   hasFrom(t: Trait, source: string): boolean {

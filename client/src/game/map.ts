@@ -68,6 +68,9 @@ export class MapScene extends Phaser.Scene {
   visible: FramePacket["visible"] | null = null;
   /** hud icons per atom (only this player's huds see them) */
   private huds = new Map<number, Overlay[]>();
+  /** The map planes' transform (rotatium, skewium), BYOND's [a, b, d, e] with y up */
+  private screen = { a: 1, b: 0, d: 0, e: 1 };
+  private screenTween: Phaser.Tweens.Tween | null = null;
   private mask!: Phaser.GameObjects.Graphics;
   /** The AI camera net's static: one animated tile per obscured turf */
   private camStatic: FramePacket["camStatic"] = null;
@@ -93,6 +96,28 @@ export class MapScene extends Phaser.Scene {
     super("map");
   }
 
+  /** Applies `screen` around the view's centre on top of the world camera's own transform, each frame */
+  private transformWorldCamera() {
+    const cam = this.cameras.main;
+    const preRender = cam.preRender.bind(cam);
+    cam.preRender = () => {
+      preRender();
+      const s = this.screen;
+      if (s.a === 1 && s.b === 0 && s.d === 0 && s.e === 1) return;
+      // BYOND's y points up and the screen's down: flipping both axes' sense negates the off-diagonal terms
+      const ka = s.a;
+      const kb = -s.b;
+      const kd = -s.d;
+      const ke = s.e;
+      const m = (cam as unknown as { matrix: Phaser.GameObjects.Components.TransformMatrix }).matrix;
+      const cx = cam.width / 2;
+      const cy = cam.height / 2;
+      const tx = m.tx - cx;
+      const ty = m.ty - cy;
+      m.setTransform(ka * m.a + kb * m.b, kd * m.a + ke * m.b, ka * m.c + kb * m.d, kd * m.c + ke * m.d, ka * tx + kb * ty + cx, kd * tx + ke * ty + cy);
+    };
+  }
+
   create() {
     bindIconScene(this);
     this.worldLayer = this.add.layer();
@@ -101,6 +126,7 @@ export class MapScene extends Phaser.Scene {
     this.hudCam = this.cameras.add(0, 0, 10, 10);
     this.hudCam.ignore(this.worldLayer);
     this.cameras.main.ignore(this.hudLayer);
+    this.transformWorldCamera();
     this.mask = this.add.graphics();
     this.worldLayer.add(this.mask);
     this.mask.setDepth(99000);
@@ -736,6 +762,23 @@ export class MapScene extends Phaser.Scene {
       this.hudLayer.add(g);
       g.setDepth(1000);
       this.tweens.add({ targets: g, alpha: 0, duration: f.duration ?? 1000, ease: "Quad.easeIn", onComplete: () => g.destroy() });
+      return;
+    }
+    if (f.kind === "screen" && f.matrix) {
+      this.screenTween?.stop();
+      const [a, b, d, e] = f.matrix;
+      const back = f.back;
+      const duration = f.duration ?? 500;
+      this.screenTween = this.tweens.add({
+        targets: this.screen,
+        a, b, d, e,
+        duration,
+        ease: "Quad.easeInOut",
+        onComplete: () => {
+          if (!back) return;
+          this.screenTween = this.tweens.add({ targets: this.screen, a: back[0], b: back[1], d: back[2], e: back[3], duration, ease: "Quad.easeInOut", yoyo: true, repeat: -1 });
+        },
+      });
       return;
     }
     if (f.kind === "shake") {

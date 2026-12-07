@@ -5,6 +5,7 @@ import { world } from "../../engine/world";
 import { typeExists } from "../../engine/typetree";
 import type { Movable } from "../../engine/movable";
 import { OpenTurf } from "../turfs/turfs";
+import { Reagents } from "../reagents/holder";
 import { pick, prob, rand } from "../util";
 
 export class Effect extends Obj {
@@ -106,9 +107,12 @@ export class Cleanable extends Effect {
   override type = "/obj/effect/decal/cleanable";
   randomIconStates: string[] | null = null;
   bloodState = "";
+  /** What can be scooped up off the floor */
+  reagents!: Reagents;
   override initialize() {
     super.initialize();
     if (this.randomIconStates?.length) this.iconState = pick(this.randomIconStates);
+    this.reagents = new Reagents(300, this);
     // One splat of the same kind per tile is enough
     const t = this.getTurf();
     if (t) for (const c of t.contents) if (c !== this && c.type === this.type && !c.destroyed && !this.isType("/obj/effect/decal/cleanable/blood/gibs")) {

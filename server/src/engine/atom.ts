@@ -80,6 +80,24 @@ export class Atom extends Datum {
   set color(v: string | null) { if (v !== this._color) { this._color = typeof v === "string" ? v : null; this.changed(); } }
   get alpha() { return this._alpha; }
   set alpha(v: number) { if (v !== this._alpha) { this._alpha = v; this.changed(); } }
+
+  /** atom_colours: a colour at each priority; the most important one shows */
+  private atomColours: (string | null)[] | null = null;
+  /** add_atom_colour() */
+  addAtomColour(colour: string, priority: ColourPriority) {
+    (this.atomColours ??= [null, null, null, null])[priority] = colour;
+    this.updateAtomColour();
+  }
+  /** remove_atom_colour(): only if it's still `colour`, when given */
+  removeAtomColour(priority: ColourPriority, colour?: string) {
+    if (!this.atomColours || (colour !== undefined && this.atomColours[priority] !== colour)) return;
+    this.atomColours[priority] = null;
+    this.updateAtomColour();
+  }
+  /** update_atom_colour() */
+  private updateAtomColour() {
+    this.color = this.atomColours?.find((c) => c) ?? null;
+  }
   get pixelX() { return this._pixelX; }
   set pixelX(v: number) { if (v !== this._pixelX) { this._pixelX = v || 0; this.changed(); } }
   get pixelY() { return this._pixelY; }
@@ -343,6 +361,18 @@ export class Atom extends Datum {
     world.forget(this);
     super.destroy();
   }
+}
+
+/** The priorities of an atom's colours (*_COLOUR_PRIORITY): an earlier one shows over a later one */
+export enum ColourPriority {
+  /** Rare effects like greentext colouring mobs, and admins' edits */
+  Admin = 0,
+  /** The revenant's purple, the black of an electrocution */
+  Temporary = 1,
+  /** Colour splashed onto an atom (paint on a turf) */
+  Washable = 2,
+  /** Colour inherent to the atom (blob colour) */
+  Fixed = 3,
 }
 
 export function escapeHtml(s: string): string {

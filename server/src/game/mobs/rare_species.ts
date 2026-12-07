@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { Trait } from "../../engine/traits";
+import { Trait, SPECIES_TRAIT } from "../../engine/traits";
 import { Carbon, Human } from "./human";
 import { addSpecies, speciesBase, mutantParts, getSpecies, roundstartOverrides, type Species } from "./species";
 import { Bodypart } from "./limbs";
@@ -494,6 +494,6 @@ world.events.on("speciesChanged", (h: Human, old: Species) => {
     extraOverlays: old.extraOverlays,
     traits: [...new Set([...own.traits, ...old.traits])],
   };
-  for (const t of h.species.traits) h.traits.add(t);
+  for (const t of h.species.traits) h.traits.add(t, SPECIES_TRAIT);
   h.updateIcon();
 });

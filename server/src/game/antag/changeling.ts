@@ -23,7 +23,7 @@ import { SpecialRole } from "./roles";
 import { joinedPlayerCount, roundInProgress, roundSettingUp } from "../gamemodes/round_state";
 import { registerUI } from "../ui";
 import { prompts } from "../input";
-import { registerReagentEffect } from "../reagents/effects";
+import { Reagent, registerReagent } from "../reagents/reagent";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { mindOf, minds, type Mind } from "../mind";
@@ -940,15 +940,29 @@ world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean
   result.handled = true;
 });
 
-/** BZ metabolites: cut off from the hivemind, and the chemicals drain away */
-registerReagentEffect("bz_metabolites", {
-  life: (m) => {
-    m.traits.add(Trait.ChangelingHivemindMute, "/datum/reagent/bz_metabolites");
-    const changeling = lingOf(m);
-    if (changeling) changeling.chemCharges = Math.max(changeling.chemCharges - 2, 0);
-  },
-  end: (m) => m.traits.delete(Trait.ChangelingHivemindMute, "/datum/reagent/bz_metabolites"),
-});
+/** /datum/reagent/bz_metabolites: cut off from the hivemind, and the chemicals drain away */
+class BzMetabolitesReagent extends Reagent {
+  override type = "/datum/reagent/bz_metabolites";
+
+  override onMobMetabolize(L: Living): void {
+    super.onMobMetabolize(L);
+    L.traits.add(Trait.ChangelingHivemindMute, this.type);
+  }
+
+  override onMobEndMetabolize(L: Living): void {
+    super.onMobEndMetabolize(L);
+    L.traits.delete(Trait.ChangelingHivemindMute, this.type);
+  }
+
+  override onMobLife(L: Carbon): void {
+    const changeling = lingOf(L);
+    if (changeling) {
+      changeling.chemCharges = Math.max(changeling.chemCharges - 2, 0);
+    }
+    super.onMobLife(L);
+  }
+}
+registerReagent(BzMetabolitesReagent);
 
 // ---- objectives ----
 

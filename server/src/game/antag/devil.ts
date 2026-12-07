@@ -565,7 +565,7 @@ world.events.on("eyesFlashed", (m: Mob, _damage: number, delay: number) => {
   if (hasBane(m, "light") && m instanceof Human) disruptSpells(m, delay);
 });
 /** disrupt_spells(): every spell back to cooldown */
-function disruptSpells(h: Human, ds: number) {
+export function disruptSpells(h: Human, ds: number) {
   for (const S of spellsOf(h).mind) {
     S.chargeCounter = ds;
     S.updateButtonIcon();

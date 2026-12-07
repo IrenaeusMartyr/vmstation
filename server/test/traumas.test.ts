@@ -53,12 +53,12 @@ test("brain traumas", async () => {
   const p = world.spawn<any>("/mob/living/carbon/human", t);
   p.toChat = () => {};
   Q.addQuirk(p, "Paraplegic", false);
-  assert.ok(p.hasTrait("paralysis_l_leg") && p.hasTrait("paralysis_r_leg"));
+  assert.ok(p.hasTrait("para-l-leg") && p.hasTrait("para-r-leg"));
   const pre = { blocked: false };
   world.events.emit("preMove", p, 1, pre);
   assert.ok(pre.blocked);
   world.events.emit("cureTraumas", p, 4);
-  assert.ok(p.hasTrait("paralysis_l_leg"), "absolute resilience survives even magic");
+  assert.ok(p.hasTrait("para-l-leg"), "absolute resilience survives even magic");
 });
 
 test("phobias and special traumas", async () => {

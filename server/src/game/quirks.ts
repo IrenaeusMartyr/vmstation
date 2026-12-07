@@ -9,7 +9,7 @@ import { Stat } from "../engine/mob";
 import type { Item } from "../engine/item";
 import type { Turf } from "../engine/turf";
 import { escapeHtml } from "../engine/atom";
-import { Trait } from "../engine/traits";
+import { Trait, ROUNDSTART_TRAIT } from "../engine/traits";
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import type { Player } from "../net/player";
@@ -392,7 +392,7 @@ export function addQuirk(h: Human, name: string, spawnEffects: boolean) {
   HELD.set(h, list);
   if (!h.quirks.includes(name)) h.quirks.push(name);
   if (def.gainText) h.toChat(def.gainText);
-  if (def.mobTrait) h.traits.add(def.mobTrait as Trait);
+  if (def.mobTrait) h.traits.add(def.mobTrait as Trait, ROUNDSTART_TRAIT);
   const b = B[name];
   b?.add?.(h, q);
   if (spawnEffects) {

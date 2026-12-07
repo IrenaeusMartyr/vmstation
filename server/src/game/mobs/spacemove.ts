@@ -333,8 +333,8 @@ registerType("/obj/item/tank/jetpack/suit", SuitJetpack);
 // Paralysed legs (brain trauma paralysis, the Paraplegic quirk): no walking. Crawling still works, and a
 // wheelchair (handled before this hook) still moves you
 world.events.on("preMove", (m: Mob, _dir: number, out: { blocked: boolean }) => {
-  const traits = (m as { traits?: Set<string> }).traits;
-  if (traits?.has("paralysis_l_leg") && traits.has("paralysis_r_leg") && !m.buckledTo && !(m as { lying?: boolean }).lying) out.blocked = true;
+  const traits = (m as { traits?: { has(t: Trait): boolean } }).traits;
+  if (traits?.has(Trait.ParalysisLLeg) && traits.has(Trait.ParalysisRLeg) && !m.buckledTo && !(m as { lying?: boolean }).lying) out.blocked = true;
 });
 
 /** Move_Pulled(): click a tile next to what you're pulling to drag it there */
