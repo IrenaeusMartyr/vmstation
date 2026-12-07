@@ -320,9 +320,19 @@ export const C2S = {
 } as const;
 
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */
+/** One animate(client, color = ...) step: the matrix (BYOND's twelve numbers, null for none) reached over `ms` */
+export interface ClientColorStep {
+  matrix: number[] | null;
+  ms: number;
+  /** SINE_EASING|EASE_OUT instead of linear */
+  easeOut?: boolean;
+}
+
 export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
-  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen";
+  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color";
+  /** color: client.color set to the first step's matrix, then animated through the rest */
+  colorSteps?: ClientColorStep[];
   /** cinematic: datums/cinematic.dm, a full-view sequence of station_explosion states. Each step either flicks the
    * state's animation once or shows it for `ms`; the last step stays up until the cinematic ends */
   steps?: { state: string; ms: number; flick?: boolean }[];

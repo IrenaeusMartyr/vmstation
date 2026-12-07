@@ -7,6 +7,7 @@ import { loadIcon, frameIndex, colorToInt } from "./icons";
 import { net } from "./net";
 import type { MapScene } from "./map";
 import { tooltip, type TipContent } from "./tooltip";
+import { setClientCanvas, setMonochrome } from "./client_color";
 
 const UI = "icons/mob/screen_midnight";
 const TILE = 32;
@@ -348,8 +349,8 @@ export class Hud {
       if (w) g.fillStyle(w[0], w[1]).fillRect(0, 0, full, fh);
     }
     // client colour: monochrome (datum/client_colour/monochrome) greys out the whole game view
-    const canvas = this.scene.game.canvas;
-    canvas.style.filter = screens.includes("monochrome") ? "grayscale(100%)" : "";
+    setClientCanvas(this.scene.game.canvas);
+    setMonochrome(screens.includes("monochrome"));
     this.scene.hudLayer.add(g);
     g.setDepth(-1);
     this.screens.push(g);

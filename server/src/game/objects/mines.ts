@@ -14,6 +14,10 @@ import { atmosSpawnAir } from "../atmos/air";
 import { halDelusion } from "../hallucination";
 import { log, LogCategory } from "../../log";
 
+/** The bloodbath's client colour matrices */
+const RED_SPLASH = [1, 0, 0, 0.8, 0.2, 0, 0.8, 0, 0.2, 0.1, 0, 0];
+const PURE_RED = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0];
+
 /** MOVESPEED_ID_YELLOW_ORB */
 const MOVESPEED_ID_YELLOW_ORB = "YELLOW_ORB";
 
@@ -144,6 +148,15 @@ export class Bloodbath extends PickupMine {
     (chainsaw as Item & { wield?(user: Mob): void }).wield?.(victim);
     victim.reagents?.add("/datum/reagent/medicine/adminordrazine", 25);
     victim.toChat("<span class='warning'>KILL, KILL, KILL! YOU HAVE NO ALLIES ANYMORE, KILL THEM ALL!</span>");
+    // client.color: pure red at once, a red splash over a second, then back to normal over the frenzy
+    victim.client.sendFx({
+      kind: "color",
+      colorSteps: [
+        { matrix: PURE_RED, ms: 0 },
+        { matrix: RED_SPLASH, ms: 1000, easeOut: true },
+        { matrix: null, ms: this.duration * 100 },
+      ],
+    });
     await this.sleep(10 + this.duration);
     victim.toChat("<span class='notice'>Your bloodlust seeps back into the bog of your subconscious and you regain self control.</span>");
     chainsaw.qdel();

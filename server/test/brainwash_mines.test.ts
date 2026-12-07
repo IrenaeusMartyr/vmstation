@@ -108,7 +108,9 @@ test("brainwashing, mines and the blood contract", async () => {
   const buyer = human("Buy Er");
   withClient(buyer);
   const marked = human("Mark Ed");
-  withClient(marked);
+  const markedClient = withClient(marked);
+  const fx: any[] = [];
+  markedClient.sendFx = (f: any) => fx.push(f);
   const contract = world.spawn<any>("/obj/item/blood_contract", buyer.getTurf());
   prompts.choose = async (_u: any, _t: string, options: string[]) => (options.includes("Buy Er") ? "Buy Er" : null);
   contract.attackSelf(buyer);
@@ -123,6 +125,8 @@ test("brainwashing, mines and the blood contract", async () => {
   assert.ok(heard(marked, "You've been marked for death!") && heard(marked, "RIP AND TEAR"));
   const saw = marked.held.find((i: any) => i?.type === "/obj/item/twohanded/required/chainsaw/doomslayer");
   assert.ok(saw && saw.itemFlags & NODROP && saw.on && saw.force === 30, "THE GREAT COMMUNICATOR, running and stuck");
+  const red = fx.find((f) => f.kind === "color");
+  assert.deepEqual(red?.colorSteps.map((s: any) => s.ms), [0, 1000, 120000], "pure red, the splash, then back over two minutes");
   assert.ok(heard(buyer, "You have an overwhelming desire to kill Mark Ed."));
   assert.ok(buyer.held.some((i: any) => i?.type === "/obj/item/kitchen/knife/butcher"), "a knife for the hunt");
 });

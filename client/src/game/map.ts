@@ -8,6 +8,7 @@ import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colo
 import { net } from "./net";
 import { Hud } from "./hud";
 import { computeCorners, cornerColour, type LightSource } from "./lighting";
+import { animateClientColor } from "./client_color";
 
 export const TILE = 32;
 
@@ -756,6 +757,10 @@ export class MapScene extends Phaser.Scene {
         }
         this.time.delayedCall(at + (f.duration ?? 0), () => img.destroy());
       });
+      return;
+    }
+    if (f.kind === "color" && f.colorSteps) {
+      animateClientColor(f.colorSteps);
       return;
     }
     if (f.kind === "flash") {
