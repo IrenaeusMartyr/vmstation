@@ -5,18 +5,33 @@ import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { world } from "../engine/world";
 import { log, LogCategory } from "../log";
-import { pick } from "./util";
+import { pick, pS, pTheir, pThem } from "./util";
+import { Living } from "./mobs/living";
+import { canSpeakVocal } from "./speech";
 import { deadWith, followLink } from "./mobs/observer";
 
 interface EmoteDef {
   key: string;
   third: string;
   message: string;
+  /** message_mime, message_alien, message_larva, message_robot, message_AI, message_monkey, message_simple */
+  messageMime: string;
+  messageAlien: string;
+  messageLarva: string;
+  messageRobot: string;
+  messageAI: string;
+  messageMonkey: string;
+  messageSimple: string;
   messageParam: string;
   /** 1 = visible, 2 = audible */
   kind: number;
   sound: string | null;
   restraintCheck: boolean;
+  muzzleIgnore: boolean;
+  /** stat_allowed: the worst stat the emote still runs at */
+  statAllowed: number;
+  onlyForcedAudio: boolean;
+  vary: boolean;
   allowed: string[];
   path: string;
 }
@@ -37,10 +52,21 @@ export function loadEmotes() {
       key,
       third: String(v.keyThirdPerson ?? key),
       message: String(v.message),
+      messageMime: String(v.messageMime ?? ""),
+      messageAlien: String(v.messageAlien ?? ""),
+      messageLarva: String(v.messageLarva ?? ""),
+      messageRobot: String(v.messageRobot ?? ""),
+      messageAI: String(v.messageAI ?? ""),
+      messageMonkey: String(v.messageMonkey ?? ""),
+      messageSimple: String(v.messageSimple ?? ""),
       messageParam: String(v.messageParam ?? ""),
       kind: Number(v.emoteType ?? 1),
       sound: typeof v.sound === "string" ? v.sound : null,
       restraintCheck: !!v.restraintCheck,
+      muzzleIgnore: !!v.muzzleIgnore,
+      statAllowed: Number(v.statAllowed ?? Stat.Conscious),
+      onlyForcedAudio: !!v.onlyForcedAudio,
+      vary: !!v.vary,
       allowed: allowed.length ? allowed : ["/mob"],
       path: p,
     };
@@ -89,6 +115,29 @@ function emoteSound(def: EmoteDef, mob: Mob): string | null {
   return def.sound;
 }
 
+/** select_message_type(): what the emote looks like on this kind of mob */
+function selectMessageType(def: EmoteDef, mob: Mob): string {
+  const M = mob as Mob & { miming?: boolean; slots?: { wear_mask?: { isType(p: string): boolean } | null }; deathmessage?: string };
+  const muzzled = !!M.slots?.wear_mask?.isType("/obj/item/clothing/mask/muzzle");
+  if (!def.muzzleIgnore && muzzled && def.kind === 2) return `makes a ${pick(["strong ", "weak ", ""])}noise.`;
+  let msg = def.message;
+  if (M.miming && def.messageMime) msg = def.messageMime;
+  // deathgasp's run_emote(): a simple animal dies with its own deathmessage
+  const messageSimple = def.path === "/datum/emote/living/deathgasp" && M.deathmessage ? M.deathmessage : def.messageSimple;
+  if (mob.isType("/mob/living/carbon/alien/humanoid") && def.messageAlien) msg = def.messageAlien;
+  else if (mob.isType("/mob/living/carbon/alien/larva") && def.messageLarva) msg = def.messageLarva;
+  else if (mob.isType("/mob/living/silicon/robot") && def.messageRobot) msg = def.messageRobot;
+  else if (mob.isType("/mob/living/silicon/ai") && def.messageAI) msg = def.messageAI;
+  else if (mob.isType("/mob/living/carbon/monkey") && def.messageMonkey) msg = def.messageMonkey;
+  else if (mob.isType("/mob/living/simple_animal") && messageSimple) msg = messageSimple;
+  return msg;
+}
+
+/** replace_pronoun() */
+function replacePronoun(mob: Mob, message: string): string {
+  return message.replaceAll("their", pTheir(mob)).replaceAll("them", pThem(mob)).replaceAll("%s", pS(mob));
+}
+
 export function runEmote(mob: Mob, act: string, intentional = true) {
   const [rawKey, ...rest] = act.trim().split(/\s+/);
   const key = rawKey.toLowerCase();
@@ -111,9 +160,21 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
     if (intentional) mob.toChat(`<span class='notice'>'${escapeHtml(key)}' emote does not exist. Say *help for a list.</span>`);
     return;
   }
-  if (mob.stat === Stat.Dead && !mob.isType("/mob/dead")) return;
+  // can_run_emote()
+  if (mob.stat > def.statAllowed && !mob.isType("/mob/dead")) {
+    if (!intentional) return;
+    if (mob.stat === Stat.SoftCrit) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while in a critical condition!</span>`);
+    else if (mob.stat === Stat.Unconscious) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while unconscious!</span>`);
+    else if (mob.stat === Stat.Dead) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while dead!</span>`);
+    return;
+  }
+  const L = mob as Mob & { paralyzedUntil?: number; stunnedUntil?: number };
+  if (def.restraintCheck && ((L.paralyzedUntil ?? 0) > Date.now() || (L.stunnedUntil ?? 0) > Date.now())) {
+    if (intentional) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while stunned!</span>`);
+    return;
+  }
   if (def.restraintCheck && mob.restrained()) {
-    if (intentional) mob.toChat("<span class='warning'>You can't do that while restrained!</span>");
+    if (intentional) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while restrained!</span>`);
     return;
   }
   const hook = EMOTE_HOOKS.get(def.path);
@@ -122,12 +183,12 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   if (intentional && (cooldowns.get(mob) ?? 0) > now) return;
   cooldowns.set(mob, now + 800);
   if (hook?.run?.(mob) === false) return;
-  let msg = def.message;
+  let msg = selectMessageType(def, mob);
   if (param && def.messageParam) {
     const target = [...world.inRange(mob, 7)].find((a) => a.name.toLowerCase().includes(param.toLowerCase()) && a !== mob);
     if (target) msg = def.messageParam.replace("%t", escapeHtml(target.name));
   }
-  msg = msg.replace(/their/g, (mob as any).gender === "female" ? "her" : (mob as any).gender === "male" ? "his" : "their");
+  msg = replacePronoun(mob, msg);
   const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${msg}</span>`;
   log(LogCategory.Emote, `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
   if (def.kind === 2) mob.audibleMessage(html);
@@ -137,5 +198,10 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   // The client does a lil spin animation for flips
   if (key === "flip") world.fx({ kind: "flick", id: mob.id, state: "flip", duration: 400 }, mob);
   // Ghosts make no sound
-  if (sound && !mob.isType("/mob/dead")) mob.playSound(sound, 50, true);
+  if (sound && (!def.onlyForcedAudio || !intentional) && !mob.isType("/mob/dead")) mob.playSound(sound, 50, def.vary);
+  // deathgasp's run_emote(): the death sound, unless the voice is gone
+  const deathsound = (mob as Mob & { deathsound?: string | null }).deathsound;
+  if (def.path === "/datum/emote/living/deathgasp" && deathsound) {
+    if (!(mob instanceof Living) || (canSpeakVocal(mob) && mob.oxyLoss < 50)) mob.playSound(deathsound, 200, true, 1);
+  }
 }

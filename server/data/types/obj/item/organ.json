@@ -494,7 +494,7 @@
  "/obj/item/organ/cyberimp/chest/thrusters": {
   "vars": {
    "name": "implantable thrusters set",
-   "desc": "An implantable set of thruster ports. They use the gas from environment or subject's internals for propulsion in zero-gravity areas.  \tUnlike regular jetpacks, this device has no stabilization system.",
+   "desc": "An implantable set of thruster ports. They use the gas from environment or subject's internals for propulsion in zero-gravity areas. Unlike regular jetpacks, this device has no stabilization system.",
    "slot": "thrusters",
    "iconState": "imp_jetpack",
    "implantOverlay": null,

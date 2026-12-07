@@ -106,6 +106,11 @@ export const LAWSETS: Record<string, string[]> = {
 export class Silicon extends Living {
   /** contents_explosion(): what's inside a silicon never takes the explosion */
   override contentsExplosion() {}
+  /** silicon/death(): the death gasp, unless gibbed */
+  override death(gibbed = false) {
+    if (!gibbed && this.stat !== Stat.Dead) this.emote("deathgasp", false);
+    super.death(gibbed);
+  }
   override preventContentExplosion() {
     return true;
   }

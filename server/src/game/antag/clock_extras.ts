@@ -95,13 +95,10 @@ export class SoulVessel extends Posibrain {
     if (B.suiciding) B.suiciding = false;
     target.playSound("sound/misc/splort.ogg", 60, true, -1);
     target.playSound("sound/magic/clockwork/anima_fragment_attack.ogg", 40, true, -1);
-    // Fake death first, so they don't gasp
-    if (target.stat !== Stat.Dead) {
-      const msg = target.deathMessage;
-      target.deathMessage = "";
-      target.death();
-      target.deathMessage = msg;
-    }
+    // We want to make sure they don't deathgasp and maybe possibly explode
+    target.fakedeath("soul_vessel");
+    target.death();
+    target.cureFakedeath("soul_vessel");
     // Vitality matrices can still affect them
     applyStatus(target, "sigil_mark");
     this.pickedName = "Slave";

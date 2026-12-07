@@ -194,10 +194,12 @@ def logical_lines(text):
     joined = []
     acc = ""
     for line in out:
+        # DM drops the backslash, the line break and the next line's indentation
+        part = line.lstrip() if acc else line
         if line.rstrip().endswith("\\") and not line.rstrip().endswith("\\\\"):
-            acc += line.rstrip()[:-1] + " "
+            acc += part.rstrip()[:-1]
             continue
-        joined.append(acc + line)
+        joined.append(acc + part)
         acc = ""
     # third pass: open brackets keep the line going. list(\n a = 1,\n b = 2) is one line
     final = []

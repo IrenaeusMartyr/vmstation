@@ -319,7 +319,7 @@
    "lefthandFile": "icons/mob/inhands/weapons/hammers_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/weapons/hammers_righthand.dmi",
    "name": "proto-kinetic crusher",
-   "desc": "An early design of the proto-kinetic accelerator, it is little more than a combination of various mining tools cobbled together, forming a high-tech club.  \tWhile it is an effective mining tool, it did little to aid any but the most skilled and/or suicidal miners against local fauna.",
+   "desc": "An early design of the proto-kinetic accelerator, it is little more than a combination of various mining tools cobbled together, forming a high-tech club. While it is an effective mining tool, it did little to aid any but the most skilled and/or suicidal miners against local fauna.",
    "force": 0,
    "wClass": 4,
    "slotFlags": 1024,

@@ -1072,8 +1072,6 @@ export class Marauder extends ClockworkMob {
   }
   override death(gibbed = false) {
     this.visibleMessage(`<span class='danger'>${e(this.name)}'s equipment clatters lifelessly to the ground as the red flames within dissipate.</span>`, "<span class='userdanger'>Dented and scratched, your armor falls away, and your fragile form breaks apart without its protection.</span>", undefined, this);
-    const t = this.getTurf();
-    if (t) world.spawn("/obj/item/clockwork/component/geis_capacitor/fallen_armor", t);
     super.death(gibbed);
   }
 }
@@ -1113,10 +1111,6 @@ export class Cogscarab extends ClockworkMob {
     if (this.intent === "harm" || (target instanceof Living && !isServant(target) && target !== (this as Atom))) return super.unarmedAttackSpecial(target);
     void this.fabricator.fabricate(target, this);
     return true;
-  }
-  override death(gibbed = false) {
-    this.visibleMessage(`<span class='warning'>${e(this.name)} collapses in a heap of brass!</span>`);
-    super.death(gibbed);
   }
 }
 

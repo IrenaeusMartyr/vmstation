@@ -582,7 +582,7 @@ export function composeMessage(listener: Mob, speaker: Atom, language: string | 
 // ---- speaking ----
 
 /** can_speak_vocal(): mute, muzzled, a mime, out of breath or silenced */
-function canSpeakVocal(mob: Living): boolean {
+export function canSpeakVocal(mob: Living): boolean {
   if (mob.hasTrait(Trait.Mute)) return false;
   if (mob instanceof Human) {
     if ((mob.slots.wear_mask as (Atom & { muzzle?: boolean }) | null)?.muzzle) return false;

@@ -22,8 +22,8 @@
   "vars": {
    "name": "alien firing pin",
    "iconState": "firing_pin_ayy",
-   "desc": "This firing pin is slimy and warm; you can swear you feel it  \t\tconstantly trying to mentally probe you.",
-   "failMessage": "<span class='abductor'> \t\tFiring error, please contact Command.</span>"
+   "desc": "This firing pin is slimy and warm; you can swear you feel it constantly trying to mentally probe you.",
+   "failMessage": "<span class='abductor'>Firing error, please contact Command.</span>"
   },
   "parent": "/obj/item/firing_pin"
  },

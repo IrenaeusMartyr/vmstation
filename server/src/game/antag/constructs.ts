@@ -28,7 +28,7 @@ import { dismember } from "../mobs/limbs";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
+import { pick, pTheir } from "../util";
 import { Wizard } from "./wizard";
 
 const e = escapeHtml;
@@ -270,10 +270,8 @@ export class Shade extends SimpleAnimal {
     this.traits.add(Trait.NegatesGravity);
   }
   override death(gibbed = false) {
-    this.visibleMessage(`<span class='danger'>${e(this.name)} lets out a contented sigh as their form unwinds.</span>`);
-    world.spawn("/obj/item/ectoplasm", this.getTurf());
+    this.deathmessage = `lets out a contented sigh as ${pTheir(this)} form unwinds.`;
     super.death(gibbed);
-    this.addTimer(() => this.destroyed || this.qdel(), 1);
   }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Soulstone) {
@@ -371,11 +369,6 @@ export class Construct extends HostileAnimal {
   override aiTick() {
     if (this.aiOff) return;
     super.aiTick();
-  }
-  override death(gibbed = false) {
-    this.visibleMessage(`<span class='danger'>${e(this.name)} collapses in a shattered heap.</span>`);
-    world.spawn(this.holy ? "/obj/item/ectoplasm/angelic" : "/obj/item/ectoplasm", this.getTurf());
-    super.death(gibbed);
   }
 }
 

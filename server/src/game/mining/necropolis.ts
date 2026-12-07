@@ -11,7 +11,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { typeExists, initial, subtypesOf } from "../../engine/typetree";
+import { typeExists, subtypesOf } from "../../engine/typetree";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
@@ -249,20 +249,6 @@ export class NecropolisChest extends Crate {
     return this.isType("/obj/structure/closet/crate/necropolis/colossus") && P.isType("/obj/item/projectile/colossus");
   }
 }
-
-// Mobs drop their loot list when they die (megafauna chests, goliath plates...)
-world.events.on("mobDeath", (m: Atom) => {
-  if (!(m instanceof Living) || !m.isType("/mob/living/simple_animal")) return;
-  // Mobs that pick their own loot at death (the legion megafauna) drop it themselves
-  if ((m as Living & { customLoot?: boolean }).customLoot) return;
-  // Megafauna a kinetic crusher did most of the work on drop their crusher loot (a trophy with the chest) instead
-  const crusherKill = m.isType("/mob/living/simple_animal/hostile/megafauna") && ((m as Living & { crusherDamageTotal?: number }).crusherDamageTotal ?? 0) >= m.maxHealth * 0.6 && ((initial<unknown[]>(m.type, "crusherLoot") ?? []).length ?? 0) > 0;
-  const loot = initial<unknown>(m.type, crusherKill ? "crusherLoot" : "loot");
-  const t = m.getTurf();
-  if (!loot || !t) return;
-  const entries: [string, number][] = Array.isArray(loot) ? loot.map((x) => [(x as { $type?: string })?.$type ?? String(x), 1]) : Object.entries(loot as Record<string, number>);
-  for (const [path, n] of entries) if (typeExists(path)) for (let i = 0; i < Math.max(1, Number(n) || 1); i++) world.spawn(path, t);
-});
 
 // ---- necropolis_chests.dm: the immortality talisman ----
 

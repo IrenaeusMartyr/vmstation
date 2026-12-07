@@ -308,11 +308,6 @@ export class HostileWizard extends HostileAnimal {
     }
   }
   /** loot: a wizard's corpse and staff */
-  override death(gibbed = false) {
-    const T = this.getTurf();
-    if (T && this.stat !== Stat.Dead) for (const p of ["/obj/effect/mob_spawn/human/corpse/wizard", "/obj/item/staff"]) world.spawn(p, T);
-    super.death(gibbed);
-  }
 }
 registerType("/mob/living/simple_animal/hostile/wizard", HostileWizard);
 

@@ -798,11 +798,6 @@ export class Illusion extends HostileAnimal {
   override examine(user: Mob) {
     return this.parentMob && !this.parentMob.destroyed ? this.parentMob.examine(user) : super.examine(user);
   }
-  override death(gibbed = false) {
-    this.visibleMessage(`<span class='danger'>${e(this.name)} vanishes into thin air! It was a fake!</span>`);
-    super.death(gibbed);
-    if (!this.destroyed) this.qdel();
-  }
   override attackTarget(t: Living) {
     super.attackTarget(t);
     if (!prob(this.multiplyChance) || t.stat === Stat.Dead || !this.parentMob) return;

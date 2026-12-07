@@ -217,7 +217,7 @@
  "/obj/item/borg/upgrade/defib": {
   "vars": {
    "name": "medical cyborg defibrillator",
-   "desc": "An upgrade to the Medical module, installing a built-in  \t\tdefibrillator, for on the scene revival.",
+   "desc": "An upgrade to the Medical module, installing a built-in defibrillator, for on the scene revival.",
    "iconState": "cyborg_upgrade3",
    "requireModule": 1,
    "moduleType": {
@@ -249,7 +249,7 @@
  "/obj/item/borg/upgrade/hypospray": {
   "vars": {
    "name": "medical cyborg hypospray advanced synthesiser",
-   "desc": "An upgrade to the Medical module cyborg's hypospray, allowing it  \t\tto produce more advanced and complex medical reagents.",
+   "desc": "An upgrade to the Medical module cyborg's hypospray, allowing it to produce more advanced and complex medical reagents.",
    "iconState": "cyborg_upgrade3",
    "requireModule": 1,
    "moduleType": {
@@ -262,7 +262,7 @@
  "/obj/item/borg/upgrade/hypospray/expanded": {
   "vars": {
    "name": "medical cyborg expanded hypospray",
-   "desc": "An upgrade to the Medical module's hypospray, allowing it  \t\tto treat a wider range of conditions and problems.",
+   "desc": "An upgrade to the Medical module's hypospray, allowing it to treat a wider range of conditions and problems.",
    "additionalReagents": [
     {
      "$type": "/datum/reagent/medicine/mannitol"
@@ -530,7 +530,7 @@
  "/obj/item/borg/upgrade/piercing_hypospray": {
   "vars": {
    "name": "cyborg piercing hypospray",
-   "desc": "An upgrade to a cyborg's hypospray, allowing it to  \t\tpierce armor and thick material.",
+   "desc": "An upgrade to a cyborg's hypospray, allowing it to pierce armor and thick material.",
    "iconState": "cyborg_upgrade3"
   },
   "parent": "/obj/item/borg/upgrade"
@@ -551,7 +551,7 @@
  "/obj/item/borg/upgrade/processor": {
   "vars": {
    "name": "medical cyborg surgical processor",
-   "desc": "An upgrade to the Medical module, installing a processor  \t\tcapable of scanning surgery disks and carrying  \t\tout procedures",
+   "desc": "An upgrade to the Medical module, installing a processor capable of scanning surgery disks and carrying out procedures",
    "iconState": "cyborg_upgrade3",
    "requireModule": 1,
    "moduleType": {

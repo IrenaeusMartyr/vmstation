@@ -34,6 +34,15 @@ export class Megafauna extends HostileAnimal {
     this.recoveryTime = world.time + ds;
     this.rangedCooldown = world.time + ds;
   }
+  /** crusher_loot: dropped in place of the loot when crushers did most of the work */
+  crusherLoot: unknown = null;
+  /** The cheese check, and spawn_crusher_loot() on a crusher kill */
+  override death(gibbed = false) {
+    if (this.health > 0) return;
+    const crusherDamage = (this as Living & { crusherDamageTotal?: number }).crusherDamageTotal ?? 0;
+    if (crusherDamage && this.crusherLoot && crusherDamage >= this.maxHealth * 0.6) this.loot = this.crusherLoot;
+    super.death(gibbed);
+  }
   override gib() {
     if (this.health > 0) return;
     super.gib();
@@ -588,7 +597,6 @@ export class LegionBoss extends Megafauna {
   override type = "/mob/living/simple_animal/hostile/megafauna/legion";
   size = 3;
   charging = false;
-  customLoot = true;
   override openFire(t: Atom) {
     if (this.charging) return;
     this.rangedCooldown = world.time + this.rangedCooldownTime;
@@ -674,11 +682,12 @@ export class LegionBoss extends Megafauna {
   override death(gibbed = false) {
     if (this.health > 0 || this.stat === Stat.Dead) return;
     if (this.split()) return;
-    const t = this.getTurf();
-    const others = [...world.mobs].some((m) => m instanceof LegionBoss && m !== this && m.stat !== Stat.Dead);
-    if (t) {
-      if (!others) world.spawn("/obj/item/staff/storm", t);
-      else if (prob(20)) world.spawn("/obj/structure/closet/crate/necropolis/tendril", t);
+    // What loot it drops: the last of them leaves the staff, the others a chance at a tendril chest
+    const lastLegion = ![...world.mobs].some((m) => m instanceof LegionBoss && m !== this);
+    if (lastLegion) this.loot = ["/obj/item/staff/storm"];
+    else if (prob(20)) {
+      this.loot = ["/obj/structure/closet/crate/necropolis/tendril"];
+      if (!this.trueSpawn) this.loot = null;
     }
     super.death(gibbed);
   }

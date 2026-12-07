@@ -136,7 +136,6 @@ export class Living extends Mob {
   bloodColor = "#a10808";
   /** Whether this mob can be pulled by a grab, or is too big */
   mobSize = 2;
-  deathMessage = "seizes up and falls limp, their eyes dead and lifeless...";
   timeOfDeath = 0;
   /** Suicide flag, for the cloner to refuse */
   suiciding = false;
@@ -838,11 +837,6 @@ export class Living extends Mob {
   // ---- death and revival ----
   override death(gibbed = false) {
     if (this.stat === Stat.Dead) return;
-    // carbon/death(): the death gasp comes before the mob is dead
-    if (!gibbed && this.deathMessage) this.visibleMessage(`<b>${escapeHtml(this.name)}</b> ${this.deathMessage.replace(/their/g, () => {
-      const g = (this as Living & { gender?: string }).gender;
-      return g === "female" ? "her" : g === "male" ? "his" : "their";
-    })}`);
     this.stat = Stat.Dead;
     this.timeOfDeath = Date.now();
     log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);

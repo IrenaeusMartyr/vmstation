@@ -33,7 +33,7 @@
   "vars": {
    "name": "eminence spire",
    "desc": "A hulking machine made of powerful alloy, with three small obelisks and a huge plate in the center.",
-   "clockworkDesc": "This spire is used to become the Eminence, who functions as an invisible leader of the cult. Activate it to nominate yourself or propose that the Eminence should be  \tselected from available ghosts. Once an Eminence is selected, they can't normally be changed.",
+   "clockworkDesc": "This spire is used to become the Eminence, who functions as an invisible leader of the cult. Activate it to nominate yourself or propose that the Eminence should be selected from available ghosts. Once an Eminence is selected, they can't normally be changed.",
    "iconState": "tinkerers_daemon",
    "breakMessage": "<span class='warning'>The spire screeches with crackling power and collapses into scrap!</span>",
    "maxIntegrity": 400
@@ -44,7 +44,7 @@
   "vars": {
    "name": "herald's beacon",
    "desc": "An imposing spire formed of brass, with a thrumming gemstone at its peak.",
-   "clockworkDesc": "A massively-powerful beacon. If enough servants decide to activate it, it will send an incredibly large energy pulse to the Ark,  \tpermanently empowering many clockwork objects and reducing all power costs by 50%, but alerting the crew to your presence. It doesn't have enough  \tenergy to sustain itself for long, and if not activated within five minutes, it will permanently shut down.",
+   "clockworkDesc": "A massively-powerful beacon. If enough servants decide to activate it, it will send an incredibly large energy pulse to the Ark, permanently empowering many clockwork objects and reducing all power costs by 50%, but alerting the crew to your presence. It doesn't have enough energy to sustain itself for long, and if not activated within five minutes, it will permanently shut down.",
    "iconState": "interdiction_lens",
    "breakMessage": "<span class='warning'>The beacon crackles with power before collapsing into pieces!</span>",
    "maxIntegrity": 250,
@@ -69,7 +69,7 @@
   "vars": {
    "name": " Ark of the Clockwork Justicar",
    "desc": "A massive, hulking amalgamation of parts. It seems to be maintaining a very unstable bluespace anomaly.",
-   "clockworkDesc": "Nezbere's magnum opus: a hulking clockwork machine capable of combining bluespace and steam power to summon Ratvar. Once activated,  \tits instability will cause one-way bluespace rifts to open across the station to the City of Cogs, so be prepared to defend it at all costs.",
+   "clockworkDesc": "Nezbere's magnum opus: a hulking clockwork machine capable of combining bluespace and steam power to summon Ratvar. Once activated, its instability will cause one-way bluespace rifts to open across the station to the City of Cogs, so be prepared to defend it at all costs.",
    "maxIntegrity": 500,
    "mouseOpacity": 2,
    "icon": "icons/effects/clockwork_effects.dmi",

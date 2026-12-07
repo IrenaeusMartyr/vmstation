@@ -4,7 +4,7 @@
    "name": "station charter",
    "icon": "icons/obj/wizard.dmi",
    "iconState": "scroll2",
-   "desc": "An official document entrusting the governance of the station  \t\tand surrounding space to the Captain.",
+   "desc": "An official document entrusting the governance of the station and surrounding space to the Captain.",
    "used": false,
    "nameType": "station",
    "responseTimerId": null,

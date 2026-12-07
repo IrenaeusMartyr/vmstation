@@ -721,7 +721,7 @@
    "id": "cloth golem",
    "limbsId": "clothgolem",
    "sexes": false,
-   "infoText": "As a <span class='danger'>Cloth Golem</span>, you are able to reform yourself after death, provided your remains aren't burned or destroyed. You are, of course, very flammable.  \tBeing made of cloth, your body is magic resistant and faster than that of other golems, but weaker and less resilient.",
+   "infoText": "As a <span class='danger'>Cloth Golem</span>, you are able to reform yourself after death, provided your remains aren't burned or destroyed. You are, of course, very flammable. Being made of cloth, your body is magic resistant and faster than that of other golems, but weaker and less resilient.",
    "speciesTraits": [
     6,
     11
@@ -1622,7 +1622,7 @@
    "mutantBrain": {
     "$type": "/obj/item/organ/brain/nightmare"
    },
-   "infoText": "You are a <span class='danger'>Nightmare</span>. The ability <span class='warning'>shadow walk</span> allows unlimited, unrestricted movement in the dark while activated.  \t\t\t\t\tYour <span class='warning'>light eater</span> will destroy any light producing objects you attack, as well as destroy any lights a living creature may be holding. You will automatically dodge gunfire and melee attacks when on a dark tile. If killed, you will eventually revive if left in darkness."
+   "infoText": "You are a <span class='danger'>Nightmare</span>. The ability <span class='warning'>shadow walk</span> allows unlimited, unrestricted movement in the dark while activated. Your <span class='warning'>light eater</span> will destroy any light producing objects you attack, as well as destroy any lights a living creature may be holding. You will automatically dodge gunfire and melee attacks when on a dark tile. If killed, you will eventually revive if left in darkness."
   },
   "parent": "/datum/species/shadow"
  },

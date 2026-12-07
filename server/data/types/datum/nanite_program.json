@@ -226,7 +226,7 @@
  "/datum/nanite_program/meltdown": {
   "vars": {
    "name": "Meltdown",
-   "desc": "Causes an internal meltdown inside the nanites, causing internal burns inside the host as well as rapidly destroying the nanite population. \t\t\tSets the nanites' safety threshold to 0 when activated.",
+   "desc": "Causes an internal meltdown inside the nanites, causing internal burns inside the host as well as rapidly destroying the nanite population.Sets the nanites' safety threshold to 0 when activated.",
    "useRate": 10,
    "rogueTypes": [
     {
@@ -302,7 +302,7 @@
  "/datum/nanite_program/mitosis": {
   "vars": {
    "name": "Mitosis",
-   "desc": "The nanites gain the ability to self-replicate, using bluespace to power the process, instead of drawing from a template. This rapidly speeds up the replication rate, \t\t\tbut it causes occasional software errors due to faulty copies. Not compatible with cloud sync.",
+   "desc": "The nanites gain the ability to self-replicate, using bluespace to power the process, instead of drawing from a template. This rapidly speeds up the replication rate,but it causes occasional software errors due to faulty copies. Not compatible with cloud sync.",
    "useRate": 0,
    "rogueTypes": [
     {
@@ -442,7 +442,7 @@
  "/datum/nanite_program/purging_advanced": {
   "vars": {
    "name": "Selective Blood Purification",
-   "desc": "The nanites purge toxins and dangerous chemicals from the host's bloodstream, while ignoring beneficial chemicals.  \t\t\tThe added processing power required to analyze the chemicals severely increases the nanite consumption rate.",
+   "desc": "The nanites purge toxins and dangerous chemicals from the host's bloodstream, while ignoring beneficial chemicals. The added processing power required to analyze the chemicals severely increases the nanite consumption rate.",
    "useRate": 2,
    "rogueTypes": [
     {
@@ -500,7 +500,7 @@
  "/datum/nanite_program/regenerative_advanced": {
   "vars": {
    "name": "Bio-Reconstruction",
-   "desc": "The nanites manually repair and replace organic cells, acting much faster than normal regeneration.  \t\t\tHowever, this program cannot detect the difference between harmed and unharmed, causing it to consume nanites even if it has no effect.",
+   "desc": "The nanites manually repair and replace organic cells, acting much faster than normal regeneration. However, this program cannot detect the difference between harmed and unharmed, causing it to consume nanites even if it has no effect.",
    "useRate": 5.5,
    "rogueTypes": [
     {
@@ -683,7 +683,7 @@
  "/datum/nanite_program/spreading": {
   "vars": {
    "name": "Infective Exo-Locomotion",
-   "desc": "The nanites gain the ability to survive for brief periods outside of the human body, as well as the ability to start new colonies without an integration process;  \t\t\tresulting in an extremely infective strain of nanites.",
+   "desc": "The nanites gain the ability to survive for brief periods outside of the human body, as well as the ability to start new colonies without an integration process; resulting in an extremely infective strain of nanites.",
    "useRate": 1.5,
    "rogueTypes": [
     {

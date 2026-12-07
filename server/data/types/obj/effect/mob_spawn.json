@@ -141,7 +141,7 @@
    "anchored": false,
    "moveResist": 1000,
    "density": false,
-   "flavourText": "<span class='big bold'>You are an ash walker.</span><b> Your tribe worships <span class='danger'>the Necropolis</span>. The wastes are sacred ground, its monsters a blessed bounty.  \tYou have seen lights in the distance... they foreshadow the arrival of outsiders that seek to tear apart the Necropolis and its domain. Fresh sacrifices for your nest.</b>",
+   "flavourText": "<span class='big bold'>You are an ash walker.</span><b> Your tribe worships <span class='danger'>the Necropolis</span>. The wastes are sacred ground, its monsters a blessed bounty. You have seen lights in the distance... they foreshadow the arrival of outsiders that seek to tear apart the Necropolis and its domain. Fresh sacrifices for your nest.</b>",
    "assignedrole": "Ash Walker"
   },
   "parent": "/obj/effect/mob_spawn/human"
@@ -613,7 +613,7 @@
    "mobSpecies": {
     "$type": "/datum/species/shadow"
    },
-   "flavourText": "<span class='big bold'>You are cursed.</span><b> Years ago, you sacrificed the lives of your trusted friends and the humanity of yourself to reach the Wish Granter. Though you  \tdid so, it has come at a cost: your very body rejects the light, dooming you to wander endlessly in this horrible wasteland.</b>",
+   "flavourText": "<span class='big bold'>You are cursed.</span><b> Years ago, you sacrificed the lives of your trusted friends and the humanity of yourself to reach the Wish Granter. Though you did so, it has come at a cost: your very body rejects the light, dooming you to wander endlessly in this horrible wasteland.</b>",
    "assignedrole": "Exile"
   },
   "parent": "/obj/effect/mob_spawn/human"
@@ -715,7 +715,7 @@
    "hasOwner": false,
    "canTransfer": true,
    "owner": null,
-   "flavourText": "<span class='big bold'>You are a Free Golem.</span><b> Your family worships <span class='danger'>The Liberator</span>. In his infinite and divine wisdom, he set your clan free to  \ttravel the stars with a single declaration: \"Yeah go do whatever.\" Though you are bound to the one who created you, it is customary in your society to repeat those same words to newborn  \tgolems, so that no golem may ever be forced to serve again.</b>"
+   "flavourText": "<span class='big bold'>You are a Free Golem.</span><b> Your family worships <span class='danger'>The Liberator</span>. In his infinite and divine wisdom, he set your clan free to travel the stars with a single declaration: \"Yeah go do whatever.\" Though you are bound to the one who created you, it is customary in your society to repeat those same words to newborn golems, so that no golem may ever be forced to serve again.</b>"
   },
   "parent": "/obj/effect/mob_spawn/human"
  },
@@ -755,7 +755,7 @@
    "mobSpecies": {
     "$type": "/datum/species/human"
    },
-   "flavourText": "<span class='big bold'>You've been stranded in this godless prison of a planet for longer than you can remember.</span><b> Each day you barely scrape by, and between the terrible  \tconditions of your makeshift shelter, the hostile creatures, and the ash drakes swooping down from the cloudless skies, all you can wish for is the feel of soft grass between your toes and  \tthe fresh air of Earth. These thoughts are dispelled by yet another recollection of how you got here... ",
+   "flavourText": "<span class='big bold'>You've been stranded in this godless prison of a planet for longer than you can remember.</span><b> Each day you barely scrape by, and between the terrible conditions of your makeshift shelter, the hostile creatures, and the ash drakes swooping down from the cloudless skies, all you can wish for is the feel of soft grass between your toes and the fresh air of Earth. These thoughts are dispelled by yet another recollection of how you got here... ",
    "assignedrole": "Hermit"
   },
   "parent": "/obj/effect/mob_spawn/human"
@@ -774,7 +774,7 @@
    "outfit": {
     "$type": "/datum/outfit/hotelstaff"
    },
-   "flavourText": "<span class='big bold'>You are a staff member of a top-of-the-line space hotel!</span><b> Cater to guests and <font size=6><b>DON'T</b></font> leave the hotel, lest the manager fire you for \t\tdereliction of duty!</b>",
+   "flavourText": "<span class='big bold'>You are a staff member of a top-of-the-line space hotel!</span><b> Cater to guests and <font size=6><b>DON'T</b></font> leave the hotel, lest the manager fire you fordereliction of duty!</b>",
    "assignedrole": "Hotel Staff"
   },
   "parent": "/obj/effect/mob_spawn/human"
@@ -786,7 +786,7 @@
    "outfit": {
     "$type": "/datum/outfit/hotelstaff/security"
    },
-   "flavourText": "<span class='big bold'>You are a peacekeeper</span><b> assigned to this hotel to protect the interests of the company while keeping the peace between  \t\tguests and the staff. Do <font size=6>NOT</font> leave the hotel, as that is grounds for contract termination.</b>",
+   "flavourText": "<span class='big bold'>You are a peacekeeper</span><b> assigned to this hotel to protect the interests of the company while keeping the peace between guests and the staff. Do <font size=6>NOT</font> leave the hotel, as that is grounds for contract termination.</b>",
    "objectives": "Do not leave your assigned hotel. Try and keep the peace between staff and guests, non-lethal force heavily advised if possible."
   },
   "parent": "/obj/effect/mob_spawn/human/hotel_staff"
@@ -914,7 +914,7 @@
    "mobSpecies": {
     "$type": "/datum/species/human"
    },
-   "flavourText": "<span class='big bold'>You are an engineer working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a  \tcryogenics pod due to an oncoming radiation storm. The last thing you remember is the station's Artificial Program telling you that you would only be asleep for eight hours. As you open  \tyour eyes, everything seems rusted and broken, a dark feeling swells in your gut as you climb out of your pod.  \tWork as a team with your fellow survivors and do not abandon them.</b>",
+   "flavourText": "<span class='big bold'>You are an engineer working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a cryogenics pod due to an oncoming radiation storm. The last thing you remember is the station's Artificial Program telling you that you would only be asleep for eight hours. As you open your eyes, everything seems rusted and broken, a dark feeling swells in your gut as you climb out of your pod. Work as a team with your fellow survivors and do not abandon them.</b>",
    "uniform": {
     "$type": "/obj/item/clothing/under/rank/engineering/engineer"
    },
@@ -947,7 +947,7 @@
    "mobSpecies": {
     "$type": "/datum/species/human"
    },
-   "flavourText": "<span class='big bold'>You are a scientist working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a  \tcryogenics pod due to an oncoming radiation storm. The last thing you remember is the station's Artificial Program telling you that you would only be asleep for eight hours. As you open  \tyour eyes, everything seems rusted and broken, a dark feeling swells in your gut as you climb out of your pod.  \tWork as a team with your fellow survivors and do not abandon them.</b>",
+   "flavourText": "<span class='big bold'>You are a scientist working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a cryogenics pod due to an oncoming radiation storm. The last thing you remember is the station's Artificial Program telling you that you would only be asleep for eight hours. As you open your eyes, everything seems rusted and broken, a dark feeling swells in your gut as you climb out of your pod. Work as a team with your fellow survivors and do not abandon them.</b>",
    "uniform": {
     "$type": "/obj/item/clothing/under/rank/rnd/scientist"
    },
@@ -977,7 +977,7 @@
    "mobSpecies": {
     "$type": "/datum/species/human"
    },
-   "flavourText": "<span class='big bold'>You are a security officer working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a  \tcryogenics pod due to an oncoming radiation storm. The last thing you remember is the station's Artificial Program telling you that you would only be asleep for eight hours. As you open  \tyour eyes, everything seems rusted and broken, a dark feeling swells in your gut as you climb out of your pod.  \tWork as a team with your fellow survivors and do not abandon them.</b>",
+   "flavourText": "<span class='big bold'>You are a security officer working for Nanotrasen,</span><b> stationed onboard a state of the art research station. You vaguely recall rushing into a cryogenics pod due to an oncoming radiation storm. The last thing you remember is the station's Artificial Program telling you that you would only be asleep for eight hours. As you open your eyes, everything seems rusted and broken, a dark feeling swells in your gut as you climb out of your pod. Work as a team with your fellow survivors and do not abandon them.</b>",
    "uniform": {
     "$type": "/obj/item/clothing/under/rank/security/officer"
    },
@@ -1060,7 +1060,7 @@
    },
    "roundstart": false,
    "death": false,
-   "flavourText": "<b>Good. It seems as though your ship crashed. <span class='big bold'>You're a prisoner,</span> sentenced to hard work in one of Nanotrasen's labor camps, but it seems as  \tthough fate has other plans for you. You remember that you were convicted of ",
+   "flavourText": "<b>Good. It seems as though your ship crashed. <span class='big bold'>You're a prisoner,</span> sentenced to hard work in one of Nanotrasen's labor camps, but it seems as though fate has other plans for you. You remember that you were convicted of ",
    "assignedrole": "Escaped Prisoner"
   },
   "parent": "/obj/effect/mob_spawn/human"
@@ -1087,7 +1087,7 @@
    "mobSpecies": {
     "$type": "/datum/species/pod"
    },
-   "flavourText": "<span class='big bold'>You are a sentient ecosystem,</span><b> an example of the mastery over life that your creators possessed. Your masters, benevolent as they were, created uncounted  \tseed vaults and spread them across the universe to every planet they could chart. You are in one such seed vault. Your goal is to cultivate and spread life wherever it will go while waiting  \tfor contact from your creators. Estimated time of last contact: Deployment, 5x10^3 millennia ago.</b>",
+   "flavourText": "<span class='big bold'>You are a sentient ecosystem,</span><b> an example of the mastery over life that your creators possessed. Your masters, benevolent as they were, created uncounted seed vaults and spread them across the universe to every planet they could chart. You are in one such seed vault. Your goal is to cultivate and spread life wherever it will go while waiting for contact from your creators. Estimated time of last contact: Deployment, 5x10^3 millennia ago.</b>",
    "assignedrole": "Lifebringer"
   },
   "parent": "/obj/effect/mob_spawn/human"
@@ -1133,7 +1133,7 @@
  "/obj/effect/mob_spawn/human/syndicate/battlecruiser": {
   "vars": {
    "name": "Syndicate Battlecruiser Ship Operative",
-   "flavourText": "<span class='big bold'>You are a crewmember aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to follow your captain's orders, maintain the ship, and keep the engine running.</b></span> If you are not familiar with how the supermatter engine functions: <b>do not attempt to start it.</b><br> \t<br> \t<span class='danger'><b>The armory is not a candy store, and your role is not to assault the station directly, leave that work to the assault operatives.</b></span></font>",
+   "flavourText": "<span class='big bold'>You are a crewmember aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to follow your captain's orders, maintain the ship, and keep the engine running.</b></span> If you are not familiar with how the supermatter engine functions: <b>do not attempt to start it.</b><br><br><span class='danger'><b>The armory is not a candy store, and your role is not to assault the station directly, leave that work to the assault operatives.</b></span></font>",
    "outfit": {
     "$type": "/datum/outfit/syndicate_empty/SBC"
    }
@@ -1143,7 +1143,7 @@
  "/obj/effect/mob_spawn/human/syndicate/battlecruiser/assault": {
   "vars": {
    "name": "Syndicate Battlecruiser Assault Operative",
-   "flavourText": "<span class='big bold'>You are an assault operative aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to follow your captain's orders, keep intruders out of the ship, and assault Space Station 13.</b></span> There is an armory, multiple assault ships, and beam cannons to attack the station with.<br> \t<br> \t<span class='danger'><b>Work as a team with your fellow operatives and work out a plan of attack. If you are overwhelmed, escape back to your ship!</b></span></span>",
+   "flavourText": "<span class='big bold'>You are an assault operative aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to follow your captain's orders, keep intruders out of the ship, and assault Space Station 13.</b></span> There is an armory, multiple assault ships, and beam cannons to attack the station with.<br><br><span class='danger'><b>Work as a team with your fellow operatives and work out a plan of attack. If you are overwhelmed, escape back to your ship!</b></span></span>",
    "outfit": {
     "$type": "/datum/outfit/syndicate_empty/SBC/assault"
    }
@@ -1153,7 +1153,7 @@
  "/obj/effect/mob_spawn/human/syndicate/battlecruiser/captain": {
   "vars": {
    "name": "Syndicate Battlecruiser Captain",
-   "flavourText": "<span class='big bold'>You are the captain aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to oversee your crew, defend the ship, and destroy Space Station 13.</b></span> The ship has an armory, multiple ships, beam cannons, and multiple crewmembers to accomplish this goal.<br> \t<br> \t<span class='danger'><b>As the captain, this whole operation falls on your shoulders.</b></span> You do not need to nuke the station, causing sufficient damage and preventing your ship from being destroyed will be enough.</span>",
+   "flavourText": "<span class='big bold'>You are the captain aboard the syndicate flagship: the SBC Starfury.</span><span class='big'> <span class='danger'><b>Your job is to oversee your crew, defend the ship, and destroy Space Station 13.</b></span> The ship has an armory, multiple ships, beam cannons, and multiple crewmembers to accomplish this goal.<br><br><span class='danger'><b>As the captain, this whole operation falls on your shoulders.</b></span> You do not need to nuke the station, causing sufficient damage and preventing your ship from being destroyed will be enough.</span>",
    "outfit": {
     "$type": "/datum/outfit/syndicate_empty/SBC/assault/captain"
    },
@@ -1189,7 +1189,7 @@
    "outfit": {
     "$type": "/datum/outfit/snowsyndie"
    },
-   "flavourText": "<span class='big bold'>You are a syndicate operative recently awoken from cryostasis in an underground outpost. Monitor Nanotrasen communications and record information. All intruders should be  \tdisposed of swiftly to assure no gathered information is stolen or lost. Try not to wander too far from the outpost as the caves can be a deadly place even for a trained operative such as yourself.</span>"
+   "flavourText": "<span class='big bold'>You are a syndicate operative recently awoken from cryostasis in an underground outpost. Monitor Nanotrasen communications and record information. All intruders should be disposed of swiftly to assure no gathered information is stolen or lost. Try not to wander too far from the outpost as the caves can be a deadly place even for a trained operative such as yourself.</span>"
   },
   "parent": "/obj/effect/mob_spawn/human/syndicatesoldier/coldres"
  },

@@ -27,7 +27,7 @@ import { prob } from "../util";
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
-/** crusher_damage: how much of a mob's beating came from crushers (the megafauna loot in necropolis.ts reads it) */
+/** crusher_damage: how much of a mob's beating came from crushers (megafauna death() reads it for their crusher loot) */
 type Tracked = Living & { crusherDamageTotal?: number };
 const crusherDamage = { get: (l: Living) => (l as Tracked).crusherDamageTotal ?? 0 };
 const addCrusherDamage = (l: Living, n: number) => {
@@ -410,7 +410,7 @@ world.events.on("mobDeath", (m: Atom) => {
   if (!(m instanceof SimpleAnimal)) return;
   const dealt = crusherDamage.get(m) ?? 0;
   if (!dealt) return;
-  // Megafauna swap their whole drop for their crusher loot (necropolis.ts)
+  // Megafauna swap their whole drop for their crusher loot (Megafauna.death)
   if (m.isType("/mob/living/simple_animal/hostile/megafauna")) return;
   const loot = pathOf(initial(m.type, "crusherLoot"));
   const mod = Number(initial(m.type, "crusherDropMod") ?? 25);

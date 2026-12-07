@@ -1509,7 +1509,7 @@
    "lawupdate": false,
    "scrambledcodes": true,
    "ionpulse": true,
-   "playstyleString": "<span class='big bold'>You are a Syndicate assault cyborg!</span><br> \t\t\t\t\t\t\t<b>You are armed with powerful offensive tools to aid you in your mission: help the operatives secure the nuclear authentication disk.  \t\t\t\t\t\t\tYour cyborg LMG will slowly produce ammunition from your power supply, and your operative pinpointer will find and locate fellow nuclear operatives.  \t\t\t\t\t\t\t<i>Help the operatives secure the disk at all costs!</i></b>",
+   "playstyleString": "<span class='big bold'>You are a Syndicate assault cyborg!</span><br><b>You are armed with powerful offensive tools to aid you in your mission: help the operatives secure the nuclear authentication disk. Your cyborg LMG will slowly produce ammunition from your power supply, and your operative pinpointer will find and locate fellow nuclear operatives. <i>Help the operatives secure the disk at all costs!</i></b>",
    "setModule": {
     "$type": "/obj/item/robot_module/syndicate"
    },
@@ -1525,7 +1525,7 @@
  "/mob/living/silicon/robot/modules/syndicate/medical": {
   "vars": {
    "iconState": "synd_medical",
-   "playstyleString": "<span class='big bold'>You are a Syndicate medical cyborg!</span><br> \t\t\t\t\t\t<b>You are armed with powerful medical tools to aid you in your mission: help the operatives secure the nuclear authentication disk.  \t\t\t\t\t\tYour hypospray will produce Restorative Nanites, a wonder-drug that will heal most types of bodily damages, including clone and brain damage. It also produces morphine for offense.  \t\t\t\t\t\tYour defibrillator paddles can revive operatives through their hardsuits, or can be used on harm intent to shock enemies!  \t\t\t\t\t\tYour energy saw functions as a circular saw, but can be activated to deal more damage, and your operative pinpointer will find and locate fellow nuclear operatives.  \t\t\t\t\t\t<i>Help the operatives secure the disk at all costs!</i></b>",
+   "playstyleString": "<span class='big bold'>You are a Syndicate medical cyborg!</span><br><b>You are armed with powerful medical tools to aid you in your mission: help the operatives secure the nuclear authentication disk. Your hypospray will produce Restorative Nanites, a wonder-drug that will heal most types of bodily damages, including clone and brain damage. It also produces morphine for offense. Your defibrillator paddles can revive operatives through their hardsuits, or can be used on harm intent to shock enemies! Your energy saw functions as a circular saw, but can be activated to deal more damage, and your operative pinpointer will find and locate fellow nuclear operatives. <i>Help the operatives secure the disk at all costs!</i></b>",
    "setModule": {
     "$type": "/obj/item/robot_module/syndicate_medical"
    }
@@ -1535,7 +1535,7 @@
  "/mob/living/silicon/robot/modules/syndicate/saboteur": {
   "vars": {
    "iconState": "synd_engi",
-   "playstyleString": "<span class='big bold'>You are a Syndicate saboteur cyborg!</span><br> \t\t\t\t\t\t<b>You are armed with robust engineering tools to aid you in your mission: help the operatives secure the nuclear authentication disk.  \t\t\t\t\t\tYour destination tagger will allow you to stealthily traverse the disposal network across the station  \t\t\t\t\t\tYour welder will allow you to repair the operatives' exosuits, but also yourself and your fellow cyborgs  \t\t\t\t\t\tYour cyborg chameleon projector allows you to assume the appearance and registered name of a Nanotrasen engineering borg, and undertake covert actions on the station  \t\t\t\t\t\tBe aware that almost any physical contact or incidental damage will break your camouflage  \t\t\t\t\t\t<i>Help the operatives secure the disk at all costs!</i></b>",
+   "playstyleString": "<span class='big bold'>You are a Syndicate saboteur cyborg!</span><br><b>You are armed with robust engineering tools to aid you in your mission: help the operatives secure the nuclear authentication disk. Your destination tagger will allow you to stealthily traverse the disposal network across the station Your welder will allow you to repair the operatives' exosuits, but also yourself and your fellow cyborgs Your cyborg chameleon projector allows you to assume the appearance and registered name of a Nanotrasen engineering borg, and undertake covert actions on the station Be aware that almost any physical contact or incidental damage will break your camouflage <i>Help the operatives secure the disk at all costs!</i></b>",
    "setModule": {
     "$type": "/obj/item/robot_module/saboteur"
    }
@@ -2774,7 +2774,7 @@
    ],
    "picked": false,
    "colour": "grey",
-   "laws": "1. You may not involve yourself in the matters of another being, even if such matters conflict with Law Two or Law Three, unless the other being is another Drone.\n\"+ \t\"2. You may not harm any being, regardless of intent or circumstance.\n\"+ \t\"3. Your goals are to actively build, maintain, repair, improve, and provide power to the best of your abilities within the facility that housed your activation.",
+   "laws": "1. You may not involve yourself in the matters of another being, even if such matters conflict with Law Two or Law Three, unless the other being is another Drone.\n\"+\"2. You may not harm any being, regardless of intent or circumstance.\n\"+\"3. Your goals are to actively build, maintain, repair, improve, and provide power to the best of your abilities within the facility that housed your activation.",
    "heavyEmpDamage": 25,
    "alarms": {
     "Atmosphere": [],
@@ -2786,7 +2786,7 @@
    },
    "visualAppearence": "drone_maint",
    "hacked": false,
-   "flavortext": "\n<big><span class='warning'>DO NOT INTERFERE WITH THE ROUND AS A DRONE OR YOU WILL BE DRONE BANNED</span></big>\n\"+ \t\"<span class='notify'>Drones are a ghost role that are allowed to fix the station and build things. Interfering with the round as a drone is against the rules.</span>\n\"+ \t\"<span class='notify'>Actions that constitute interference include, but are not limited to:</span>\n\"+ \t\"<span class='notify'>     - Interacting with round critical objects (IDs, weapons, contraband, powersinks, bombs, etc.)</span>\n\"+ \t\"<span class='notify'>     - Interacting with living beings (communication, attacking, healing, etc.)</span>\n\"+ \t\"<span class='notify'>     - Interacting with non-living beings (dragging bodies, looting bodies, etc.)</span>\n\"+ \t\"<span class='warning'>These rules are at admin discretion and will be heavily enforced.</span>\n\"+ \t\"<span class='warning'><u>If you do not have the regular drone laws, follow your laws to the best of your ability.</u></span>"
+   "flavortext": "\n<big><span class='warning'>DO NOT INTERFERE WITH THE ROUND AS A DRONE OR YOU WILL BE DRONE BANNED</span></big>\n\"+\"<span class='notify'>Drones are a ghost role that are allowed to fix the station and build things. Interfering with the round as a drone is against the rules.</span>\n\"+\"<span class='notify'>Actions that constitute interference include, but are not limited to:</span>\n\"+\"<span class='notify'>     - Interacting with round critical objects (IDs, weapons, contraband, powersinks, bombs, etc.)</span>\n\"+\"<span class='notify'>     - Interacting with living beings (communication, attacking, healing, etc.)</span>\n\"+\"<span class='notify'>     - Interacting with non-living beings (dragging bodies, looting bodies, etc.)</span>\n\"+\"<span class='warning'>These rules are at admin discretion and will be heavily enforced.</span>\n\"+\"<span class='warning'><u>If you do not have the regular drone laws, follow your laws to the best of your ability.</u></span>"
   },
   "parent": "/mob/living/simple_animal"
  },
@@ -2832,7 +2832,7 @@
    "hacked": true,
    "visualAppearence": "drone_clock",
    "canBeHeld": false,
-   "flavortext": "<b><span class='nezbere'>You are a cogscarab,</span> a tiny building construct of Ratvar. While you're weak and can't recite scripture,  \tyou have a set of quick tools, as well as a replica fabricator that can create brass and convert objects.<br><br>Work with the servants of Ratvar  \tto construct and maintain defenses at the City of Cogs. If there are no servants, use this time to experiment with base designs!"
+   "flavortext": "<b><span class='nezbere'>You are a cogscarab,</span> a tiny building construct of Ratvar. While you're weak and can't recite scripture, you have a set of quick tools, as well as a replica fabricator that can create brass and convert objects.<br><br>Work with the servants of Ratvar to construct and maintain defenses at the City of Cogs. If there are no servants, use this time to experiment with base designs!"
   },
   "parent": "/mob/living/simple_animal/drone"
  },
@@ -2883,7 +2883,7 @@
    "name": "Bardrone",
    "desc": "A barkeeping drone, an indestructible robot built to tend bars.",
    "hacked": true,
-   "laws": "1. Serve drinks.\n \t\t2. Talk to patrons.\n \t\t3. Don't get messed up in their affairs.",
+   "laws": "1. Serve drinks.\n2. Talk to patrons.\n3. Don't get messed up in their affairs.",
    "statusFlags": 16,
    "uniqueName": false,
    "initialLanguageHolder": {
@@ -2912,7 +2912,7 @@
    ],
    "bubbleIcon": "syndibot",
    "heavyEmpDamage": 10,
-   "laws": "1. Interfere.\n\"+ \t\"2. Kill.\n\"+ \t\"3. Destroy.",
+   "laws": "1. Interfere.\n\"+\"2. Kill.\n\"+\"3. Destroy.",
    "defaultStorage": {
     "$type": "/obj/item/uplink"
    },
@@ -4623,7 +4623,7 @@
    ],
    "lightRange": 2,
    "lightPower": 1.1,
-   "playstyleString": "<span class='big bold'><span class='neovgre'>You are a clockwork marauder,</span></span><b> a well-rounded frontline construct of Ratvar. Although you have no  \tunique abilities, you're a fearsome fighter in one-on-one combat, and your shield protects from projectiles!<br><br>Obey the Servants and do as they  \ttell you. Your primary goal is to defend the Ark from destruction; they are your allies in this, and should be protected from harm.</b>",
+   "playstyleString": "<span class='big bold'><span class='neovgre'>You are a clockwork marauder,</span></span><b> a well-rounded frontline construct of Ratvar. Although you have no unique abilities, you're a fearsome fighter in one-on-one combat, and your shield protects from projectiles!<br><br>Obey the Servants and do as they tell you. Your primary goal is to defend the Ark from destruction; they are your allies in this, and should be protected from harm.</b>",
    "empowerString": "<span class='neovgre'>The Anima Bulwark's power flows through you! Your weapon will strike harder, your armor is sturdier, and your shield is more durable.</span>",
    "maxShieldHealth": 3,
    "shieldHealth": 3,
@@ -4734,7 +4734,7 @@
    "runetype": {
     "$type": "/datum/action/innate/cult/create_rune/wall"
    },
-   "playstyleString": "<b>You are a Juggernaut. Though slow, your shell can withstand heavy punishment,  \t\t\t\t\t\tcreate shield walls, rip apart enemies and walls alike, and even deflect energy weapons.</b>"
+   "playstyleString": "<b>You are a Juggernaut. Though slow, your shell can withstand heavy punishment, create shield walls, rip apart enemies and walls alike, and even deflect energy weapons.</b>"
   },
   "parent": "/mob/living/simple_animal/hostile/construct"
  },
@@ -4884,7 +4884,7 @@
      "$type": "/obj/effect/proc_holder/spell/targeted/forcewall/cult"
     }
    ],
-   "playstyleString": "<B>You are a Harvester. You are incapable of directly killing humans, but your attacks will remove their limbs:  \t\t\t\t\t\tBring those who still cling to this world of illusion back to the Geometer so they may know Truth. Your form and any you are pulling can pass through runed walls effortlessly.</B>",
+   "playstyleString": "<B>You are a Harvester. You are incapable of directly killing humans, but your attacks will remove their limbs: Bring those who still cling to this world of illusion back to the Geometer so they may know Truth. Your form and any you are pulling can pass through runed walls effortlessly.</B>",
    "canRepairConstructs": true
   },
   "parent": "/mob/living/simple_animal/hostile/construct"
@@ -5716,7 +5716,7 @@
  "/mob/living/simple_animal/hostile/jungle/seedling": {
   "vars": {
    "name": "seedling",
-   "desc": "This oversized, predatory flower conceals what can only be described as an organic energy cannon, and it will not die until its hidden vital organs are sliced out.  \t The concentrated streams of energy it sometimes produces require its full attention, attacking it during this time will prevent it from finishing its attack.",
+   "desc": "This oversized, predatory flower conceals what can only be described as an organic energy cannon, and it will not die until its hidden vital organs are sliced out. The concentrated streams of energy it sometimes produces require its full attention, attacking it during this time will prevent it from finishing its attack.",
    "icon": "icons/mob/jungle/seedling.dmi",
    "iconState": "seedling",
    "iconLiving": "seedling",
@@ -6726,7 +6726,7 @@
    "eatWhileDisguised": false,
    "form": null,
    "morphTime": 0,
-   "playstyleString": "<span class='big bold'>You are a morph,</span></b> an abomination of science created primarily with changeling cells.  \t\t\t\t\t\t\tYou may take the form of anything nearby by shift-clicking it. This process will alert any nearby  \t\t\t\t\t\t\tobservers, and can only be performed once every five seconds. While morphed, you move faster, but do  \t\t\t\t\t\t\tless damage. In addition, anyone within three tiles will note an uncanny wrongness if examining you.  \t\t\t\t\t\t\tYou can attack any item or dead creature to consume it - creatures will restore your health.  \t\t\t\t\t\t\tFinally, you can restore yourself to your original form while morphed by shift-clicking yourself.</b>"
+   "playstyleString": "<span class='big bold'>You are a morph,</span></b> an abomination of science created primarily with changeling cells. You may take the form of anything nearby by shift-clicking it. This process will alert any nearby observers, and can only be performed once every five seconds. While morphed, you move faster, but do less damage. In addition, anyone within three tiles will note an uncanny wrongness if examining you. You can attack any item or dead creature to consume it - creatures will restore your health. Finally, you can restore yourself to your original form while morphed by shift-clicking yourself.</b>"
   },
   "parent": "/mob/living/simple_animal/hostile"
  },
@@ -9888,7 +9888,7 @@
    "boost": 0,
    "bloodcrawl": 2,
    "consumedMobs": [],
-   "playstyleString": "<span class='big bold'>You are an imp,</span><B> a mischievous creature from hell. You are the lowest rank on the hellish totem pole   \t\t\t\t\t\t\tThough you are not obligated to help, perhaps by aiding a higher ranking devil, you might just get a promotion.  However, you are incapable\t \t\t\t\t\t\t\tof intentionally harming a fellow devil.</B>"
+   "playstyleString": "<span class='big bold'>You are an imp,</span><B> a mischievous creature from hell. You are the lowest rank on the hellish totem pole  Though you are not obligated to help, perhaps by aiding a higher ranking devil, you might just get a promotion.  However, you are incapable\tof intentionally harming a fellow devil.</B>"
   },
   "parent": "/mob/living/simple_animal"
  },
@@ -10978,7 +10978,7 @@
    "seeInDark": 8,
    "lightingAlpha": 128,
    "bloodcrawl": 2,
-   "playstyleString": "<span class='big bold'>You are a slaughter demon,</span><B> a terrible creature from another realm. You have a single desire: To kill.   \t\t\t\t\t\t\tYou may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will.  \t\t\t\t\t\t\tPulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to feast and regain your health.  \t\t\t\t\t\t\tYou move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish. </B>",
+   "playstyleString": "<span class='big bold'>You are a slaughter demon,</span><B> a terrible creature from another realm. You have a single desire: To kill.  You may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will. Pulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to feast and regain your health. You move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish. </B>",
    "loot": [
     {
      "$type": "/obj/effect/decal/cleanable/blood"
@@ -11016,12 +11016,12 @@
    "deathsound": "sound/misc/sadtrombone.ogg",
    "iconState": "bowmon",
    "iconLiving": "bowmon",
-   "deathmessage": "fades out, as all of its friends are released from its  \t\tprison of hugs.",
+   "deathmessage": "fades out, as all of its friends are released from its prison of hugs.",
    "loot": {
     "$raw": "list(/mob/living/simple_animal/pet/cat/kitten{name = \"Laughter\"})"
    },
    "consumedMobs": [],
-   "playstyleString": "<span class='big bold'>You are a laughter  \tdemon,</span><B> a wonderful creature from another realm. You have a single  \tdesire: <span class='clown'>To hug and tickle.</span><BR> \tYou may use the \"Blood Crawl\" ability near blood pools to travel  \tthrough them, appearing and disappearing from the station at will.  \tPulling a dead or unconscious mob while you enter a pool will pull  \tthem in with you, allowing you to hug them and regain your health.<BR>  \tYou move quickly upon leaving a pool of blood, but the material world  \twill soon sap your strength and leave you sluggish.<BR> \tWhat makes you a little sad is that people seem to die when you tickle  \tthem; but don't worry! When you die, everyone you hugged will be  \treleased and fully healed, because in the end it's just a jape,  \tsibling!</B>"
+   "playstyleString": "<span class='big bold'>You are a laughter demon,</span><B> a wonderful creature from another realm. You have a single desire: <span class='clown'>To hug and tickle.</span><BR>You may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will. Pulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to hug them and regain your health.<BR> You move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish.<BR>What makes you a little sad is that people seem to die when you tickle them; but don't worry! When you die, everyone you hugged will be released and fully healed, because in the end it's just a jape, sibling!</B>"
   },
   "parent": "/mob/living/simple_animal/slaughter"
  },

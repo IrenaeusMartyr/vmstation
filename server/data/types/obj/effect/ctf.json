@@ -12,7 +12,7 @@
  "/obj/effect/ctf/ammo": {
   "vars": {
    "name": "ammo pickup",
-   "desc": "You like revenge, right? Everybody likes revenge! Well,  \t\tlet's go get some!",
+   "desc": "You like revenge, right? Everybody likes revenge! Well, let's go get some!",
    "icon": "icons/effects/effects.dmi",
    "iconState": "at_shield1",
    "layer": 4.1,
@@ -44,7 +44,7 @@
   "vars": {
    "name": "blue flag landmark",
    "iconState": "banner-blue",
-   "desc": "This is where a blue banner used to play capture the flag  \t\twould go."
+   "desc": "This is where a blue banner used to play capture the flag would go."
   },
   "parent": "/obj/effect/ctf/flag_reset"
  },
@@ -52,7 +52,7 @@
   "vars": {
    "name": "red flag landmark",
    "iconState": "banner-red",
-   "desc": "This is where a red banner used to play capture the flag  \t\twould go."
+   "desc": "This is where a red banner used to play capture the flag would go."
   },
   "parent": "/obj/effect/ctf/flag_reset"
  }

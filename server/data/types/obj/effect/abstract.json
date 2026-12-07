@@ -76,7 +76,7 @@
  "/obj/effect/abstract/ripple": {
   "vars": {
    "name": "hyperspace ripple",
-   "desc": "Something is coming through hyperspace, you can see the  \t\tvisual disturbances. It's probably best not to be on top of these  \t\twhen whatever is tunneling comes through.",
+   "desc": "Something is coming through hyperspace, you can see the visual disturbances. It's probably best not to be on top of these when whatever is tunneling comes through.",
    "icon": "icons/effects/effects.dmi",
    "iconState": "medi_holo",
    "anchored": true,

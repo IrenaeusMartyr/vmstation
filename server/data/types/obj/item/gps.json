@@ -64,7 +64,7 @@
   "vars": {
    "name": "visible GPS",
    "gpstag": "ADMIN",
-   "desc": "This admin-spawn GPS unit leaves the coordinates visible  \t\ton any turf that it passes over, for debugging. Especially useful  \t\tfor marking the area around the transition edges."
+   "desc": "This admin-spawn GPS unit leaves the coordinates visible on any turf that it passes over, for debugging. Especially useful for marking the area around the transition edges."
   },
   "parent": "/obj/item/gps"
  }

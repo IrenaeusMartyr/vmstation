@@ -242,8 +242,7 @@ export class MiningDrone extends HostileAnimal {
   override death(gibbed = false) {
     this.dropOre(false);
     if (this.storedGun) for (const m of [...this.storedGun.modkits]) m.uninstall(this.storedGun);
-    world.spawn("/obj/effect/decal/cleanable/robot_debris", this.getTurf());
-    this.visibleMessage(`<span class='danger'>${e(this.name)} blows apart!</span>`);
+    this.deathmessage = "blows apart!";
     super.death(gibbed);
   }
   /** A mind of its own knows where it is shooting */

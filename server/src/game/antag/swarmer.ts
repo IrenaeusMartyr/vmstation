@@ -230,14 +230,6 @@ export class Swarmer extends HostileAnimal {
     );
   }
 
-  override deathMessage = "explodes with a sharp pop!";
-
-  /** drop_loot(): the debris and a bluespace crystal, then the death message, and the shell is deleted */
-  override death(gibbed = false) {
-    if (this.stat === Stat.Dead) return;
-    for (const path of ["/obj/effect/decal/cleanable/robot_debris", "/obj/item/stack/ore/bluespace_crystal"]) world.spawn(path, this.loc);
-    super.death(gibbed);
-  }
 
   override statTabs() {
     const tabs = super.statTabs();

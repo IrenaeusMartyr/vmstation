@@ -44,7 +44,7 @@
   "vars": {
    "name": null,
    "id": null,
-   "description": "In the middle of a clearing in the rockface, there's a chest filled with gold coins with Spanish engravings.  \tHow is there a wooden container filled with 18th century coinage in the middle of a lavawracked hellscape?  \tIt is clearly a mystery.",
+   "description": "In the middle of a clearing in the rockface, there's a chest filled with gold coins with Spanish engravings. How is there a wooden container filled with 18th century coinage in the middle of a lavawracked hellscape? It is clearly a mystery.",
    "unpickable": false,
    "alwaysPlace": false,
    "placementWeight": 1,
@@ -67,7 +67,7 @@
   "vars": {
    "name": "Ash Walker Nest",
    "id": "ash-walker",
-   "description": "A race of unbreathing lizards live here, that run faster than a human can, worship a broken dead city, and are capable of reproducing by something involving tentacles?  \tProbably best to stay clear.",
+   "description": "A race of unbreathing lizards live here, that run faster than a human can, worship a broken dead city, and are capable of reproducing by something involving tentacles? Probably best to stay clear.",
    "suffix": "lavaland_surface_ash_walker1.dmm",
    "cost": 20,
    "allowDuplicates": false
@@ -85,7 +85,7 @@
   "vars": {
    "name": "Biodome Beach",
    "id": "biodome-beach",
-   "description": "Seemingly plucked from a tropical destination, this beach is calm and cool, with the salty waves roaring softly in the background.  \tComes with a rustic wooden bar and suicidal bartender.",
+   "description": "Seemingly plucked from a tropical destination, this beach is calm and cool, with the salty waves roaring softly in the background. Comes with a rustic wooden bar and suicidal bartender.",
    "suffix": "lavaland_biodome_beach.dmm"
   },
   "parent": "/datum/map_template/ruin/lavaland/biodome"
@@ -103,7 +103,7 @@
   "vars": {
    "name": "Biodome Winter",
    "id": "biodome-winter",
-   "description": "For those getaways where you want to get back to nature, but you don't want to leave the fortified military compound where you spend your days.  \tIncludes a unique(*) laser pistol display case, and the recently introduced I.C.E(tm).",
+   "description": "For those getaways where you want to get back to nature, but you don't want to leave the fortified military compound where you spend your days. Includes a unique(*) laser pistol display case, and the recently introduced I.C.E(tm).",
    "suffix": "lavaland_surface_biodome_winter.dmm"
   },
   "parent": "/datum/map_template/ruin/lavaland/biodome"
@@ -169,7 +169,7 @@
   "vars": {
    "name": "Free Golem Ship",
    "id": "golem-ship",
-   "description": "Lumbering humanoids, made out of precious metals, move inside this ship. They frequently leave to mine more minerals, which they somehow turn into more of them.  \tSeem very intent on research and individual liberty, and also geology-based naming?",
+   "description": "Lumbering humanoids, made out of precious metals, move inside this ship. They frequently leave to mine more minerals, which they somehow turn into more of them. Seem very intent on research and individual liberty, and also geology-based naming?",
    "cost": 20,
    "suffix": "lavaland_surface_golem_ship.dmm",
    "allowDuplicates": false
@@ -256,7 +256,7 @@
   "vars": {
    "name": "Seed Vault",
    "id": "seed-vault",
-   "description": "The creators of these vaults were a highly advanced and benevolent race, and launched many into the stars, hoping to aid fledgling civilizations.  \tHowever, all the inhabitants seem to do is grow drugs and guns.",
+   "description": "The creators of these vaults were a highly advanced and benevolent race, and launched many into the stars, hoping to aid fledgling civilizations. However, all the inhabitants seem to do is grow drugs and guns.",
    "suffix": "lavaland_surface_seed_vault.dmm",
    "cost": 10,
    "allowDuplicates": false
@@ -292,7 +292,7 @@
   "vars": {
    "name": "Ruin of Greed",
    "id": "greed",
-   "description": "Sure you don't need magical powers, but you WANT them, and  \t\tthat's what's important.",
+   "description": "Sure you don't need magical powers, but you WANT them, and that's what's important.",
    "suffix": "lavaland_surface_greed.dmm"
   },
   "parent": "/datum/map_template/ruin/lavaland/sin"
@@ -362,7 +362,7 @@
   "vars": {
    "name": "Xenomorph Nest",
    "id": "xeno-nest",
-   "description": "These xenomorphs got bored of horrifically slaughtering people on space stations, and have settled down on a nice lava-filled hellscape to focus on what's really important in life.  \tQuality memes.",
+   "description": "These xenomorphs got bored of horrifically slaughtering people on space stations, and have settled down on a nice lava-filled hellscape to focus on what's really important in life. Quality memes.",
    "suffix": "lavaland_surface_xeno_nest.dmm",
    "cost": 20
   },
@@ -381,7 +381,7 @@
    "id": "abandonedteleporter",
    "suffix": "abandonedteleporter.dmm",
    "name": "Abandoned Teleporter",
-   "description": "In space construction the teleporter is often the first system brought online.  \tThis lonely, half-built teleporter is a sign of a proposed structure that for one reason or another just never got built."
+   "description": "In space construction the teleporter is often the first system brought online. This lonely, half-built teleporter is a sign of a proposed structure that for one reason or another just never got built."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -417,7 +417,7 @@
    "id": "asteroid4",
    "suffix": "asteroid4.dmm",
    "name": "Asteroid 4",
-   "description": "Nanotrasen Escape Pods have a 100%* success rate, and a 99%* customer satisfaction rate.  \t*Please note that these statistics are taken from pods that have successfully docked with a recovery vessel."
+   "description": "Nanotrasen Escape Pods have a 100%* success rate, and a 99%* customer satisfaction rate. *Please note that these statistics are taken from pods that have successfully docked with a recovery vessel."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -435,7 +435,7 @@
    "id": "bigderelict1",
    "suffix": "bigderelict1.dmm",
    "name": "Derelict Tradepost",
-   "description": "A once-bustling tradestation that handled imports and exports from nearby stations now lays eerily dormant.  \tThe last received message was a distress call from one of the on-board officers, but we had no success in making contact again."
+   "description": "A once-bustling tradestation that handled imports and exports from nearby stations now lays eerily dormant. The last received message was a distress call from one of the on-board officers, but we had no success in making contact again."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -444,7 +444,7 @@
    "id": "bus",
    "suffix": "bus.dmm",
    "name": "Waylaid Buses",
-   "description": "There seems to be a pair of buses that pulled over for repairs. What were they doing...? Their shipment sure  seems to be filled with a strange mix.  \tAnyway, it looks like some people tried to fix it up for a long time but didn't really get anywhere..."
+   "description": "There seems to be a pair of buses that pulled over for repairs. What were they doing...? Their shipment sure  seems to be filled with a strange mix. Anyway, it looks like some people tried to fix it up for a long time but didn't really get anywhere..."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -453,7 +453,7 @@
    "id": "space/caravanambush",
    "suffix": "caravanambush.dmm",
    "name": "Syndicate Ambush",
-   "description": "A caravan route used by passing cargo freights has been ambushed by a salvage team manned by the syndicate.  \tThe caravan managed to send off a distress message before being surrounded, their video feed cutting off as the sound of gunfire and a parrot was heard."
+   "description": "A caravan route used by passing cargo freights has been ambushed by a salvage team manned by the syndicate. The caravan managed to send off a distress message before being surrounded, their video feed cutting off as the sound of gunfire and a parrot was heard."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -462,7 +462,7 @@
    "id": "meow",
    "suffix": "mrow_thats_right.dmm",
    "name": "Feline-Human Combination Den",
-   "description": "With heated debates over the legality of the catperson and their status in the workforce, there's always a place for the blackmarket to slip in for some cash. Whether the results  \tare morally sound or not is another issue entirely."
+   "description": "With heated debates over the legality of the catperson and their status in the workforce, there's always a place for the blackmarket to slip in for some cash. Whether the results are morally sound or not is another issue entirely."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -480,7 +480,7 @@
    "id": "crashedclownship",
    "suffix": "crashedclownship.dmm",
    "name": "Crashed Clown Ship",
-   "description": "For centuries the promise of a new clown homeworld has been the siren call for countless clown vessels.  \tAlas, the clown's lust for shenanigans means that successful voyages are almost unheard of, with most vessels falling to hilarious consequences almost immediately."
+   "description": "For centuries the promise of a new clown homeworld has been the siren call for countless clown vessels. Alas, the clown's lust for shenanigans means that successful voyages are almost unheard of, with most vessels falling to hilarious consequences almost immediately."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -489,7 +489,7 @@
    "id": "crashedship",
    "suffix": "crashedship.dmm",
    "name": "Crashed Ship",
-   "description": "Among civilian vessels the most common cause of tragedy is lack of food.  \tThis ship was outfitted with a multitude of food-generating features, then summarily ran into an asteroid shortly after takeoff."
+   "description": "Among civilian vessels the most common cause of tragedy is lack of food. This ship was outfitted with a multitude of food-generating features, then summarily ran into an asteroid shortly after takeoff."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -498,7 +498,7 @@
    "id": "deep-storage",
    "suffix": "deepstorage.dmm",
    "name": "Survivalist Bunker",
-   "description": "Assume the best, prepare for the worst. Generally, you should do so by digging a three-man heavily fortified bunker into a giant unused asteroid.  \tThen make it self sufficient, mask any evidence of construction, hook it covertly into the telecommunications network and hope for the best."
+   "description": "Assume the best, prepare for the worst. Generally, you should do so by digging a three-man heavily fortified bunker into a giant unused asteroid. Then make it self sufficient, mask any evidence of construction, hook it covertly into the telecommunications network and hope for the best."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -507,7 +507,7 @@
    "id": "derelict1",
    "suffix": "derelict1.dmm",
    "name": "Derelict 1",
-   "description": "Nothing to see here citizen, move along, certainly no xeno outbreaks on this piece of station debris. That purple stuff? It's uh... station nectar.  \tIt's a top secret research installation."
+   "description": "Nothing to see here citizen, move along, certainly no xeno outbreaks on this piece of station debris. That purple stuff? It's uh... station nectar. It's a top secret research installation."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -516,7 +516,7 @@
    "id": "derelict2",
    "suffix": "derelict2.dmm",
    "name": "Dinner for Two",
-   "description": "Oh this is the night\n \t\tIt's a beautiful night\n \t\tAnd we call it bella notte"
+   "description": "Oh this is the night\nIt's a beautiful night\nAnd we call it bella notte"
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -534,7 +534,7 @@
    "id": "derelict4",
    "suffix": "derelict4.dmm",
    "name": "Derelict 4",
-   "description": "CentCom ferries have never crashed, will never crash, there is no current investigation into a crashed ferry, and we will not let Internal Affairs trample over high security  \tinformation in the name of this baseless witchhunt."
+   "description": "CentCom ferries have never crashed, will never crash, there is no current investigation into a crashed ferry, and we will not let Internal Affairs trample over high security information in the name of this baseless witchhunt."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -552,7 +552,7 @@
    "id": "derelict6",
    "suffix": "derelict6.dmm",
    "name": "Derelict 6",
-   "description": "The hush-hush of Nanotrasen when it comes to stations seemingly vanishing off the radar is an interesting topic, theories of nuclear destruction float about while Nanotrasen  \tflat-out denies said stations ever existing."
+   "description": "The hush-hush of Nanotrasen when it comes to stations seemingly vanishing off the radar is an interesting topic, theories of nuclear destruction float about while Nanotrasen flat-out denies said stations ever existing."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -561,7 +561,7 @@
    "id": "djstation",
    "suffix": "djstation.dmm",
    "name": "DJ Station",
-   "description": "Until very recently this pirate radio station was used to harangue local space stations over a variety of perceived \"ethics violations\".  \tIt seems like someone finally got sick of it, but the equipment still works."
+   "description": "Until very recently this pirate radio station was used to harangue local space stations over a variety of perceived \"ethics violations\". It seems like someone finally got sick of it, but the equipment still works."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -615,7 +615,7 @@
    "id": "listeningstation",
    "suffix": "listeningstation.dmm",
    "name": "Syndicate Listening Station",
-   "description": "Listening stations form the backbone of the syndicate's information-gathering operations.  \tAssignment to these stations is dreaded by most agents, as it entails long and lonely shifts listening to nearby stations chatter incessantly about the most meaningless things."
+   "description": "Listening stations form the backbone of the syndicate's information-gathering operations. Assignment to these stations is dreaded by most agents, as it entails long and lonely shifts listening to nearby stations chatter incessantly about the most meaningless things."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -651,7 +651,7 @@
    "id": "oldAIsat",
    "suffix": "oldAIsat.dmm",
    "name": "Abandoned Telecommunications Satellite",
-   "description": "When the inspector told the employees that they were all fired, and that their jobs \"could be done by trained lizards anyway\", they reacted badly.  \tThis event and others is the reason why Central always sends an ERT squad with their competent inspectors. Incompetent inspectors are told they can \"do it alone\" because they're \"that pro\".  \tIncompetent inspectors believe this."
+   "description": "When the inspector told the employees that they were all fired, and that their jobs \"could be done by trained lizards anyway\", they reacted badly. This event and others is the reason why Central always sends an ERT squad with their competent inspectors. Incompetent inspectors are told they can \"do it alone\" because they're \"that pro\". Incompetent inspectors believe this."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -669,7 +669,7 @@
    "id": "oldstation",
    "suffix": "oldstation.dmm",
    "name": "Ancient Space Station",
-   "description": "The crew of a space station awaken one hundred years after a crisis. Awaking to a derelict space station on the verge of collapse, and a hostile force of invading  \thivebots. Can the surviving crew overcome the odds and survive and rebuild, or will the cold embrace of the stars become their new home?"
+   "description": "The crew of a space station awaken one hundred years after a crisis. Awaking to a derelict space station on the verge of collapse, and a hostile force of invading hivebots. Can the surviving crew overcome the odds and survive and rebuild, or will the cold embrace of the stars become their new home?"
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -687,7 +687,7 @@
    "id": "onehalf",
    "suffix": "onehalf.dmm",
    "name": "DK Excavator 453",
-   "description": "Based on the trace elements we've detected on the gutted asteroids, we suspect that a mining ship using a restricted engine is somewhere in the area.  \tWe'd like to request a patrol vessel to investigate."
+   "description": "Based on the trace elements we've detected on the gutted asteroids, we suspect that a mining ship using a restricted engine is somewhere in the area. We'd like to request a patrol vessel to investigate."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -696,7 +696,7 @@
    "id": "paperwizard",
    "suffix": "originalcontent.dmm",
    "name": "A Giant Ball of Paper in Space",
-   "description": "Sightings of a giant wad of paper hurling through the depths of space have been recently reported by multiple outposts near this sector.  \tA giant wad of paper, really? Damn prank callers."
+   "description": "Sightings of a giant wad of paper hurling through the depths of space have been recently reported by multiple outposts near this sector. A giant wad of paper, really? Damn prank callers."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -732,7 +732,7 @@
    "id": "vaporwave",
    "suffix": "vaporwave.dmm",
    "name": "Aesthetic Outpost",
-   "description": "Pause and remember-- You are unique.You are special. Every mistake, trial, and hardship has helped to sculpt your real beauty.  \tStop hating yourself and start appreciating and loving yourself!"
+   "description": "Pause and remember-- You are unique.You are special. Every mistake, trial, and hardship has helped to sculpt your real beauty. Stop hating yourself and start appreciating and loving yourself!"
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -759,7 +759,7 @@
    "id": "whiteshipruin_box",
    "suffix": "whiteshipruin_box.dmm",
    "name": "NT Medical Ship",
-   "description": "An ancient ship, said to be among the first discovered derelicts near Space Station 13 that was still in working order.  \tAged and deprecated by time, this relic of a vessel is now broken beyond repair."
+   "description": "An ancient ship, said to be among the first discovered derelicts near Space Station 13 that was still in working order. Aged and deprecated by time, this relic of a vessel is now broken beyond repair."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -768,7 +768,7 @@
    "id": "zoo",
    "suffix": "abandonedzoo.dmm",
    "name": "Biological Storage Facility",
-   "description": "In case society crumbles, we will be able to restore our zoos to working order with the breeding stock kept in these 100% secure and unbreachable storage facilities.  \tAt no point has anything escaped. That's our story, and we're sticking to it."
+   "description": "In case society crumbles, we will be able to restore our zoos to working order with the breeding stock kept in these 100% secure and unbreachable storage facilities. At no point has anything escaped. That's our story, and we're sticking to it."
   },
   "parent": "/datum/map_template/ruin/space"
  },
@@ -780,7 +780,7 @@
   "vars": {
    "name": "Shelter Alpha",
    "shelterId": "shelter_alpha",
-   "description": "A cosy self-contained pressurized shelter, with  \t\tbuilt-in navigation, entertainment, medical facilities and a  \t\tsleeping area! Order now, and we'll throw in a TINY FAN,  \t\tabsolutely free!",
+   "description": "A cosy self-contained pressurized shelter, with built-in navigation, entertainment, medical facilities and a sleeping area! Order now, and we'll throw in a TINY FAN, absolutely free!",
    "mappath": "_maps/templates/shelter_1.dmm"
   },
   "parent": "/datum/map_template/shelter"
@@ -789,7 +789,7 @@
   "vars": {
    "name": "Shelter Beta",
    "shelterId": "shelter_beta",
-   "description": "An extremely luxurious shelter, containing all  \t\tthe amenities of home, including carpeted floors, hot and cold  \t\trunning water, a gourmet three course meal, cooking facilities,  \t\tand a deluxe companion to keep you from getting lonely during  \t\tan ash storm.",
+   "description": "An extremely luxurious shelter, containing all the amenities of home, including carpeted floors, hot and cold running water, a gourmet three course meal, cooking facilities, and a deluxe companion to keep you from getting lonely during an ash storm.",
    "mappath": "_maps/templates/shelter_2.dmm"
   },
   "parent": "/datum/map_template/shelter"
@@ -980,7 +980,7 @@
    "suffix": "bar",
    "name": "The Emergency Escape Bar",
    "description": "Features include sentient bar staff (a Bardrone and a Barmaid), bathroom, a quality lounge for the heads, and a large gathering table.",
-   "adminNotes": "Bardrone and Barmaid are GODMODE, will be automatically sentienced by the fun balloon at 60 seconds before arrival.  \tHas medical facilities.",
+   "adminNotes": "Bardrone and Barmaid are GODMODE, will be automatically sentienced by the fun balloon at 60 seconds before arrival. Has medical facilities.",
    "creditCost": 5000
   },
   "parent": "/datum/map_template/shuttle/emergency"
@@ -1007,7 +1007,7 @@
   "vars": {
    "suffix": "cere",
    "name": "Cere Station Emergency Shuttle",
-   "description": "The large, beefed-up version of the box-standard shuttle. Includes an expanded brig, fully stocked medbay, enhanced cargo storage with mech chargers,  \tan engine room stocked with various supplies, and a crew capacity of 80+ to top it all off. Live large, live Cere.",
+   "description": "The large, beefed-up version of the box-standard shuttle. Includes an expanded brig, fully stocked medbay, enhanced cargo storage with mech chargers, an engine room stocked with various supplies, and a crew capacity of 80+ to top it all off. Live large, live Cere.",
    "adminNotes": "Seriously big, even larger than the Delta shuttle.",
    "creditCost": 10000
   },
@@ -1017,7 +1017,7 @@
   "vars": {
    "suffix": "clown",
    "name": "Snappop(tm)!",
-   "description": "Hey kids and grownups!  \tAre you bored of DULL and TEDIOUS shuttle journeys after you're evacuating for probably BORING reasons. Well then order the Snappop(tm) today!  \tWe've got fun activities for everyone, an all access cockpit, and no boring security brig! Boo! Play dress up with your friends!  \tCollect all the bedsheets before your neighbour does! Check if the AI is watching you with our patent pending \"Peeping Tom AI Multitool Detector\" or PEEEEEETUR for short.  \tHave a fun ride!",
+   "description": "Hey kids and grownups! Are you bored of DULL and TEDIOUS shuttle journeys after you're evacuating for probably BORING reasons. Well then order the Snappop(tm) today! We've got fun activities for everyone, an all access cockpit, and no boring security brig! Boo! Play dress up with your friends! Collect all the bedsheets before your neighbour does! Check if the AI is watching you with our patent pending \"Peeping Tom AI Multitool Detector\" or PEEEEEETUR for short. Have a fun ride!",
    "adminNotes": "Brig is replaced by anchored greentext book surrounded by lavaland chasms, stationside door has been removed to prevent accidental dropping. No brig.",
    "creditCost": 8000
   },
@@ -1037,7 +1037,7 @@
   "vars": {
    "suffix": "cramped",
    "name": "Secure Transport Vessel 5 (STV5)",
-   "description": "Well, looks like CentCom only had this ship in the area, they probably weren't expecting you to need evac for a while.  \tProbably best if you don't rifle around in whatever equipment they were transporting. I hope you're friendly with your coworkers, because there is very little space in this thing.\n \t\n \tContains contraband armory guns, maintenance loot, and abandoned crates!",
+   "description": "Well, looks like CentCom only had this ship in the area, they probably weren't expecting you to need evac for a while. Probably best if you don't rifle around in whatever equipment they were transporting. I hope you're friendly with your coworkers, because there is very little space in this thing.\n\nContains contraband armory guns, maintenance loot, and abandoned crates!",
    "adminNotes": "Due to origin as a solo piloted secure vessel, has an active GPS onboard labeled STV5. Has roughly as much space as Hi Daniel, except with explosive crates.",
    "creditCost": 3500
   },
@@ -1086,7 +1086,7 @@
   "vars": {
    "suffix": "imfedupwiththisworld",
    "name": "Oh, Hi Daniel",
-   "description": "How was space work today? Oh, pretty good. We got a new space station and the company will make a lot of money. What space station? I cannot tell you; it's space confidential.  \tAw, come space on. Why not? No, I can't. Anyway, how is your space roleplay life?",
+   "description": "How was space work today? Oh, pretty good. We got a new space station and the company will make a lot of money. What space station? I cannot tell you; it's space confidential. Aw, come space on. Why not? No, I can't. Anyway, how is your space roleplay life?",
    "adminNotes": "Tiny, with a single airlock and wooden walls. What could go wrong?",
    "creditCost": 3500,
    "movementForce": {
@@ -1152,7 +1152,7 @@
    "suffix": "narnar",
    "name": "Shuttle 667",
    "description": "Looks like this shuttle may have wandered into the darkness between the stars on route to the station. Let's not think too hard about where all the bodies came from.",
-   "adminNotes": "Contains real cult ruins, mob eyeballs, and inactive constructs. Cult mobs will automatically be sentienced by fun balloon.  \tCloning pods in 'medbay' area are showcases and nonfunctional."
+   "adminNotes": "Contains real cult ruins, mob eyeballs, and inactive constructs. Cult mobs will automatically be sentienced by fun balloon. Cloning pods in 'medbay' area are showcases and nonfunctional."
   },
   "parent": "/datum/map_template/shuttle/emergency"
  },
@@ -1189,7 +1189,7 @@
   "vars": {
    "suffix": "raven",
    "name": "CentCom Raven Cruiser",
-   "description": "The CentCom Raven Cruiser is a former high-risk salvage vessel, now repurposed into an emergency escape shuttle.  \tOnce first to the scene to pick through warzones for valuable remains, it now serves as an excellent escape option for stations under heavy fire from outside forces.  \tThis escape shuttle boasts shields and numerous anti-personnel turrets guarding its perimeter to fend off meteors and enemy boarding attempts.",
+   "description": "The CentCom Raven Cruiser is a former high-risk salvage vessel, now repurposed into an emergency escape shuttle. Once first to the scene to pick through warzones for valuable remains, it now serves as an excellent escape option for stations under heavy fire from outside forces. This escape shuttle boasts shields and numerous anti-personnel turrets guarding its perimeter to fend off meteors and enemy boarding attempts.",
    "adminNotes": "Comes with turrets that will target anything without the neutral faction (nuke ops, xenos etc, but not pets).",
    "creditCost": 30000
   },
@@ -1223,8 +1223,8 @@
   "vars": {
    "suffix": "supermatter",
    "name": "Hyperfractal Gigashuttle",
-   "description": "\"I dunno, this seems kinda needlessly complicated.\"\n \t\"This shuttle has very a very high safety record, according to CentCom Officer Cadet Yins.\"\n \t\"Are you sure?\"\n \t\"Yes, it has a safety record of N-A-N, which is apparently larger than 100%.\"",
-   "adminNotes": "Supermatter that spawns on shuttle is special anchored 'hugbox' supermatter that cannot take damage and does not take in or emit gas.  \tOutside of admin intervention, it cannot explode.  \tIt does, however, still dust anything on contact, emits high levels of radiation, and induce hallucinations in anyone looking at it without protective goggles.  \tEmitters spawn powered on, expect admin notices, they are harmless.",
+   "description": "\"I dunno, this seems kinda needlessly complicated.\"\n\"This shuttle has very a very high safety record, according to CentCom Officer Cadet Yins.\"\n\"Are you sure?\"\n\"Yes, it has a safety record of N-A-N, which is apparently larger than 100%.\"",
+   "adminNotes": "Supermatter that spawns on shuttle is special anchored 'hugbox' supermatter that cannot take damage and does not take in or emit gas. Outside of admin intervention, it cannot explode. It does, however, still dust anything on contact, emits high levels of radiation, and induce hallucinations in anyone looking at it without protective goggles. Emitters spawn powered on, expect admin notices, they are harmless.",
    "creditCost": 100000,
    "movementForce": {
     "KNOCKDOWN": 3,
@@ -1237,7 +1237,7 @@
   "vars": {
    "suffix": "wabbajack",
    "name": "NT Lepton Violet",
-   "description": "The research team based on this vessel went missing one day, and no amount of investigation could discover what happened to them.  \tThe only occupants were a number of dead rodents, who appeared to have clawed each other to death.  \tNeedless to say, no engineering team wanted to go near the thing, and it's only being used as an Emergency Escape Shuttle because there is literally nothing else available.",
+   "description": "The research team based on this vessel went missing one day, and no amount of investigation could discover what happened to them. The only occupants were a number of dead rodents, who appeared to have clawed each other to death. Needless to say, no engineering team wanted to go near the thing, and it's only being used as an Emergency Escape Shuttle because there is literally nothing else available.",
    "adminNotes": "If the crew can solve the puzzle, they will wake the wabbajack statue. It will likely not end well. There's a reason it's boarded up. Maybe they should have just left it alone.",
    "creditCost": 15000
   },
@@ -1247,7 +1247,7 @@
   "vars": {
    "suffix": "zeta",
    "name": "Tr%nPo2r& Z3TA",
-   "description": "A glitch appears on your monitor, flickering in and out of the options laid before you.  \tIt seems strange and alien, you may need a special technology to access the signal..",
+   "description": "A glitch appears on your monitor, flickering in and out of the options laid before you. It seems strange and alien, you may need a special technology to access the signal..",
    "adminNotes": "Has an on-board experimental cloner that creates copies of its user, alien surgery tools, and a void core that provides unlimited power.",
    "creditCost": 8000
   },
@@ -1309,7 +1309,7 @@
   "vars": {
    "suffix": "lighthouse",
    "name": "The Lighthouse(?)",
-   "description": "*static*... part of a much larger vessel, possibly military in origin.  \tThe weapon markings aren't anything we've seen ...static... by almost never the same person twice, possible use of unknown storage ...static...  \tseeing ERT officers onboard, but no missions are on file for ...static...static...annoying jingle... only at The LIGHTHOUSE!  \tFulfilling needs you didn't even know you had. We've got EVERYTHING, and something else!",
+   "description": "*static*... part of a much larger vessel, possibly military in origin. The weapon markings aren't anything we've seen ...static... by almost never the same person twice, possible use of unknown storage ...static... seeing ERT officers onboard, but no missions are on file for ...static...static...annoying jingle... only at The LIGHTHOUSE! Fulfilling needs you didn't even know you had. We've got EVERYTHING, and something else!",
    "adminNotes": "Currently larger than ferry docking port on Box, will not hit anything, but must be force docked. Trader and ERT bodyguards are not included."
   },
   "parent": "/datum/map_template/shuttle/ferry"
@@ -1318,7 +1318,7 @@
   "vars": {
    "suffix": "meat",
    "name": "\"meat\" ferry",
-   "description": "Ahoy! We got all kinds o' meat aft here. Meat from plant people, people who be dark, not in a racist way, just they're dark black.  \tOh and lizard meat too,mighty popular that is. Definitely 100% fresh, just ask this guy here. *person on meatspike moans* See?  \tDefinitely high quality meat, nothin' wrong with it, nothin' added, definitely no zombifyin' reagents!",
+   "description": "Ahoy! We got all kinds o' meat aft here. Meat from plant people, people who be dark, not in a racist way, just they're dark black. Oh and lizard meat too,mighty popular that is. Definitely 100% fresh, just ask this guy here. *person on meatspike moans* See? Definitely high quality meat, nothin' wrong with it, nothin' added, definitely no zombifyin' reagents!",
    "adminNotes": "Meat currently contains no zombifying reagents, lizard on meatspike must be spawned in."
   },
   "parent": "/datum/map_template/shuttle/ferry"

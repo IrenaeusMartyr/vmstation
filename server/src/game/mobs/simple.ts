@@ -16,6 +16,68 @@ import { world } from "../../engine/world";
 import { Subsystem, Master } from "../../controllers/master";
 import { pick, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
+import { define } from "../../engine/typetree";
+
+/** One entry of a loot list: a path, and the vars of a modified type (`/obj/item/claymore/weak{name = "holy sword"}`) */
+interface LootEntry {
+  path: string;
+  vars?: Record<string, unknown>;
+}
+
+/** A var's value in a modified type: a string, a number, rgb(), or a #define */
+function parseLootValue(raw: string): unknown {
+  const s = raw.trim();
+  if (/^".*"$/.test(s)) return s.slice(1, -1);
+  if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+  const rgb = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(s);
+  if (rgb) return `#${rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  return define(s);
+}
+
+/** Split at the commas outside braces and parentheses */
+function splitTopLevel(s: string, sep: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of s) {
+    if (ch === "{" || ch === "(") depth++;
+    else if (ch === "}" || ch === ")") depth--;
+    if (ch === sep && depth === 0) {
+      out.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
+/** A loot list the typetree keeps as source because it holds modified types: `list(/obj/a{name = "b"}, /obj/c)` */
+function parseRawLoot(raw: string): LootEntry[] {
+  const body = /^list\((.*)\)$/s.exec(raw.trim())?.[1] ?? "";
+  return splitTopLevel(body, ",").map((entry): LootEntry | null => {
+    const m = /^\s*(\/[\w/]+)\s*(?:\{(.*)\})?\s*$/s.exec(entry);
+    if (!m) return null;
+    const vars: Record<string, unknown> = {};
+    for (const assignment of splitTopLevel(m[2] ?? "", ";")) {
+      const [k, ...v] = assignment.split("=");
+      if (k?.trim() && v.length) vars[k.trim().replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())] = parseLootValue(v.join("="));
+    }
+    return { path: m[1], vars: Object.keys(vars).length ? vars : undefined };
+  }).filter((x): x is LootEntry => !!x);
+}
+
+/** The loot list as drop_loot() walks it: a list of paths or parsed entries, or an associative list (each key once,
+ * as `for(var/i in loot)` walks it) */
+function lootList(loot: unknown): LootEntry[] {
+  const keys: unknown[] = Array.isArray(loot) ? loot : loot && typeof loot === "object" ? Object.keys(loot) : [];
+  return keys.map((k): LootEntry => {
+    if (k && typeof k === "object") {
+      const o = k as { path?: string; $type?: string; vars?: Record<string, unknown> };
+      return { path: o.path ?? o.$type ?? "", vars: o.vars };
+    }
+    return { path: /\/[\w/]+/.exec(String(k))?.[0] ?? "" };
+  }).filter((x) => x.path);
+}
 
 export class SimpleAnimal extends Living {
   /** attack_hulk(): a fifteen brute punch */
@@ -72,6 +134,8 @@ export class SimpleAnimal extends Living {
     const raw = typeof g === "string" ? g : g?.$raw;
     if (raw && ["MALE", "FEMALE", "NEUTER", "PLURAL"].includes(raw.toUpperCase())) this.gender = raw.toLowerCase() as SimpleAnimal["gender"];
     if (this.iconLiving) this.iconState = this.iconLiving;
+    const loot = resolvedVars(this.type).loot as { $raw?: string } | undefined;
+    if (loot && typeof loot === "object" && typeof loot.$raw === "string") this.loot = parseRawLoot(loot.$raw);
   }
 
   override hasHands() {
@@ -136,6 +200,12 @@ export class SimpleAnimal extends Living {
   aiOff = false;
   /** del_on_death: gone the moment it dies */
   delOnDeath = 0;
+  /** deathmessage: the deathgasp's message in its place */
+  deathmessage = "";
+  /** flip_on_death */
+  flipOnDeath = false;
+  /** loot: what it leaves behind when it dies */
+  loot: unknown = [];
 
   /** sentience_act(): called when the animal gains a mind of its own (sentience potions, the sentience event) */
   sentienceAct() {
@@ -216,14 +286,29 @@ export class SimpleAnimal extends Living {
     if (this.health <= 0) this.death();
   }
 
+  /** drop_loot() */
+  dropLoot(): void {
+    for (const { path, vars } of lootList(this.loot)) world.spawn(path, this.loc, vars);
+  }
+
   override death(gibbed = false) {
     if (this.stat === Stat.Dead) return;
-    super.death(gibbed);
+    this.dropLoot();
+    if (this.dextrous) this.dropAllHeld();
+    if (!gibbed && (this.deathsound || this.deathmessage || !this.delOnDeath)) this.emote("deathgasp", false);
+    if (this.delOnDeath) {
+      super.death(gibbed);
+      // Prevent infinite loops if the mob's destroy() is overridden in such a manner as to cause a call to death() again
+      this.delOnDeath = 0;
+      this.qdel();
+      return;
+    }
+    this.health = 0;
     if (this.iconDead) this.iconState = this.iconDead;
+    if (this.flipOnDeath) this.turn = (this.turn + 180) % 360;
     this.density = false;
     this.layer = 3.8;
-    if (this.deathsound) this.playSound(this.deathsound, 50, true);
-    if (this.delOnDeath && !this.destroyed) this.addTimer(() => this.qdel(), 1);
+    super.death(gibbed);
   }
 
   override revive(fullHeal = false) {
@@ -284,11 +369,6 @@ export class SimpleAnimal extends Living {
       this.glideMs = 200;
       this.step(pick(CARDINALS));
     }
-  }
-
-  override say(message: string) {
-    if (this.speakEmote.length) this.audibleMessage(`<span class='game say'><span class='name'>${escapeHtml(this.name)}</span> ${escapeHtml(pick(this.speakEmote))}, "${escapeHtml(message)}"</span>`);
-    else super.say(message);
   }
 
   override hudData(): HudPacket {

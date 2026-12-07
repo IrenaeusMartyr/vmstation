@@ -74,6 +74,14 @@ const DISGUST_LEVEL_MAXEDOUT = 150;
 
 export class Carbon extends Living {
   /** flash_act(): the eyes take damage from a flash they aren't protected against */
+  /** carbon/death(): breathing stops, and the death gasp unless gibbed */
+  override death(gibbed = false) {
+    if (this.stat === Stat.Dead) return;
+    this.silent = 0;
+    this.losebreath = 0;
+    if (!gibbed) this.emote("deathgasp", false);
+    super.death(gibbed);
+  }
   override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
     const C = this as unknown as Human;
     if (C.species?.traits?.includes?.("noflash" as Trait) || this.hasTrait("noflash" as Trait)) return false;
@@ -683,6 +691,10 @@ export class Human extends Carbon {
     this.updateIcon();
   }
 
+  /** deathsound: set_species() gives the body its species' death sound, played with the death gasp */
+  get deathsound(): string | null {
+    return this.species?.deathsound ?? null;
+  }
   setSpecies(id: string) {
     // species languages are extras on top of what the mob knows; swap the old species' set for the new one
     for (const l of this.species.languages) if (!getSpecies(id).languages.includes(l)) this.removeLanguage(l);
@@ -1659,10 +1671,6 @@ export class Human extends Carbon {
     if (this.stat === Stat.Dead) return;
     // human/death(): the heart stops, and with it the heartbeat in your ears
     this.client?.sendSound({ file: "sound/health/slowbeat", volume: 0, channel: "heartbeat", stop: true });
-    this.losebreath = 0;
-    // The species' death sound with the gasp (deathsound: lizards), unless you can't make a sound
-    const deathsound = this.species.deathsound;
-    if (!gibbed && deathsound && this.canSpeak() && this.oxyLoss < 50) this.playSound(deathsound, 200, true, 1);
     super.death(gibbed);
     // ismecha(loc): the pilot's body comes out
     const mech = this.loc as (typeof this.loc & { pilot?: unknown; eject?(): void }) | null;

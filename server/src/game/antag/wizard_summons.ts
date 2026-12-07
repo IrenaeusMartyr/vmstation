@@ -329,19 +329,6 @@ export class SlaughterDemon extends HostileAnimal {
   override movementDelay() {
     return super.movementDelay() - (Date.now() < this.speedUntil ? 1 : 0);
   }
-  override death(gibbed = false) {
-    const t = this.getTurf();
-    if (t) {
-      this.visibleMessage(`<span class='danger'>${e(this.name)} screams in anger as it collapses into a puddle of viscera!</span>`);
-      this.playSound("sound/magic/demon_dies.ogg", 50, true);
-      this.dropLoot(t);
-    }
-    super.death(gibbed);
-  }
-  dropLoot(t: Turf) {
-    for (const p of ["/obj/effect/decal/cleanable/blood", "/obj/effect/decal/cleanable/blood/innards", "/obj/item/organ/heart/demon"]) world.spawn(p, t);
-  }
-
 }
 export class LaughterDemon extends SlaughterDemon {
   override type = "/mob/living/simple_animal/slaughter/laughter";
@@ -349,13 +336,10 @@ export class LaughterDemon extends SlaughterDemon {
   override playstyle = "<span class='big bold'>You are a laughter demon,</span><b> a wonderful creature from another realm. You have a single desire: <span class='clown'>To hug and tickle.</span><br>You may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will. Pulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to hug them and regain your health.<br>You move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish.<br>What makes you a little sad is that people seem to die when you tickle them; but don't worry! When you die, everyone you hugged will be released and fully healed, because in the end it's just a jape, sibling!</b>";
   /** Everyone it hugged, kept safe until it dies */
   consumed: Living[] = [];
-  override death(gibbed = false) {
-    this.visibleMessage(`<span class='danger'>${e(this.name)} fades out, as all of its friends are released from its prison of hugs.</span>`);
+  /** Destroy(): everyone it hugged comes back */
+  override destroy() {
     this.releaseFriends();
-    super.death(gibbed);
-  }
-  override dropLoot(t: Turf) {
-    world.spawn("/mob/living/simple_animal/pet/cat/kitten", t, { name: "Laughter" });
+    super.destroy();
   }
   override exAct(severity: number) {
     if (severity === 1) this.death();
