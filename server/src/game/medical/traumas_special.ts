@@ -229,12 +229,13 @@ registerType("/mob/camera/imaginary_friend", ImaginaryFriend);
 registerType("/mob/living/split_personality", SplitPersonality);
 
 // ---- obsession (creepy_trauma.dm, antagonists/creep): the voices pick someone for you to stalk ----
-import { AntagDatum, Objective, possibleTargets } from "../antag/antag";
+import { AntagDatum } from "../antag/antag";
+import { Objective } from "../antag/objective";
 import { addMoodEvent } from "../mood";
 import { Living } from "../mobs/living";
 import { Photo } from "../items/camera";
 import { registerEvent } from "../events/events";
-import { mindOf } from "../mind";
+import { mindOf, type Mind } from "../mind";
 
 const DEPARTMENTS: string[][] = [
   ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"],
@@ -247,50 +248,47 @@ const DEPARTMENTS: string[][] = [
 ];
 
 class SpendTimeObjective extends Objective {
-  explanation = "";
   timer = 1800; // deciseconds, 3 minutes of the original's "5 minutes" comment
-  constructor(owner: AntagDatum, readonly target: Human) {
+  constructor(owner: Mind | null, readonly obsession: Human) {
     super(owner);
-    this.explanation = `Spend ${Math.round(this.timer / 600)} minutes around ${target.realName} while they're alive.`;
+    this.explanationText = `Spend ${Math.round(this.timer / 600)} minutes around ${obsession.realName} while they're alive.`;
   }
-  check() {
+  override checkCompletion(): boolean {
     return this.timer <= 0;
   }
 }
 class HugObjective extends Objective {
-  explanation = "";
   hugsNeeded = 4 + Math.floor(Math.random() * 3);
-  constructor(owner: AntagDatum, readonly trauma: Trauma, readonly target: Human) {
+  constructor(owner: Mind | null, readonly trauma: Trauma, readonly obsession: Human) {
     super(owner);
-    this.explanation = `Hug ${target.realName} ${this.hugsNeeded} times while they're alive.`;
+    this.explanationText = `Hug ${obsession.realName} ${this.hugsNeeded} times while they're alive.`;
   }
-  check() {
+  override checkCompletion(): boolean {
     return (this.trauma.data.hugs ?? 0) >= this.hugsNeeded;
   }
 }
 class PolaroidObjective extends Objective {
-  explanation = "";
-  constructor(owner: AntagDatum, readonly target: Human) {
+  constructor(owner: Mind | null, readonly obsession: Human) {
     super(owner);
-    this.explanation = `Take a photo of ${target.realName} while they're alive.`;
+    this.explanationText = `Take a photo of ${obsession.realName} while they're alive.`;
   }
-  check() {
-    const body = this.owner?.body;
+  override checkCompletion(): boolean {
+    const body = this.owner?.current;
     if (!body) return false;
     const stash: Atom[] = [];
     const walk = (a: Atom) => a.contents.forEach((c: Atom) => (stash.push(c), walk(c)));
     walk(body);
-    return stash.some((p) => p instanceof Photo && !!p.picture?.desc?.includes(this.target.realName));
+    return stash.some((p) => p instanceof Photo && !!p.picture?.desc?.includes(this.obsession.realName));
   }
 }
 class MurderObjective extends Objective {
-  explanation = "";
-  constructor(owner: AntagDatum, readonly target: Human | null, coworkerOf?: Human) {
+  constructor(owner: Mind | null, readonly victim: Human | null, coworkerOf?: Human) {
     super(owner);
-    this.explanation = !target ? "Free Objective" : coworkerOf ? `Murder ${target.realName}, ${coworkerOf.realName}'s coworker.` : `Murder ${target.realName}, the ${target.job}.`;
+    this.target = victim?.mind ?? null;
+    this.explanationText = !victim ? "Free Objective" : coworkerOf ? `Murder ${victim.realName}, ${coworkerOf.realName}'s coworker.` : `Murder ${victim.realName}, the ${victim.job}.`;
   }
-  check() {
-    const t = this.target;
+  override checkCompletion(): boolean {
+    const t = this.victim;
     return !t || t.destroyed || t.stat === Stat.Dead;
   }
 }
@@ -301,20 +299,20 @@ export class ObsessedAntag extends AntagDatum {
   forge(t: Trauma, target: Human) {
     const options: (() => Objective)[] = [
       () => {
-        const o = new SpendTimeObjective(this, target);
+        const o = new SpendTimeObjective(this.owner, target);
         t.data.spendtime = o;
         return o;
       },
-      () => new PolaroidObjective(this, target),
-      () => new HugObjective(this, t, target),
+      () => new PolaroidObjective(this.owner, target),
+      () => new HugObjective(this.owner, t, target),
     ];
     // Jealousy: a coworker of theirs (or anyone else) has to go
     const dept = DEPARTMENTS.find((d) => d.includes(target.job ?? ""));
-    const coworkers = possibleTargets([this.body!, target]).filter((h) => dept?.includes(h.job ?? ""));
-    const others = coworkers.length ? coworkers : possibleTargets([this.body!, target]);
-    if (others.length) options.push(() => new MurderObjective(this, pick(others), target));
+    const coworkers = crewHumans([this.body!, target]).filter((h) => dept?.includes(h.job ?? ""));
+    const others = coworkers.length ? coworkers : crewHumans([this.body!, target]);
+    if (others.length) options.push(() => new MurderObjective(this.owner, pick(others), target));
     for (let i = 0; i < 2 && options.length; i++) this.objectives.push(options.splice(Math.floor(Math.random() * options.length), 1)[0]());
-    this.objectives.push(new MurderObjective(this, target));
+    this.objectives.push(new MurderObjective(this.owner, target));
   }
   override greet() {
     const body = this.body;
@@ -330,9 +328,14 @@ export class ObsessedAntag extends AntagDatum {
   target: Human | null = null;
 }
 
+/** Living crew humans with a job and a player, apart from the ones given */
+function crewHumans(exclude: Human[]): Human[] {
+  return [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.ckey && m.stat !== Stat.Dead && !exclude.includes(m) && !!m.job);
+}
+
 /** Someone else on the crew with a job, who isn't us */
 function findObsession(owner: Human) {
-  const options = possibleTargets([owner]).filter((h) => !!h.client);
+  const options = crewHumans([owner]).filter((h) => !!h.client);
   return options.length ? pick(options) : null;
 }
 

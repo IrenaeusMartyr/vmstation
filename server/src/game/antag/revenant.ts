@@ -28,7 +28,8 @@ import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
 import { jsonStrings } from "../strings";
 import { Disease, diseasesOf, forceContractDisease, registerDiseaseClass, DISEASE_SPREAD_NON_CONTAGIOUS, CURABLE, DISEASE_SEVERITY_HARMFUL } from "../disease/disease";
-import { AntagDatum, Objective } from "./antag";
+import { AntagDatum } from "./antag";
+import { Objective } from "./objective";
 import { type Spell, AoeTurfSpell, addSpell, registerSpell } from "../spells/spell";
 import { Telepathy } from "../spells/wizard_spells2";
 import { NightVisionRevenant } from "../spells/night_vision";
@@ -1012,22 +1013,19 @@ registerDiseaseClass("/datum/disease/revblight", RevBlight as unknown as new (pa
 
 /** Absorb a few hundred essence from the crew */
 export class RevenantObjective extends Objective {
-  targetAmount = rand(350, 600);
-  explanation = "";
-  constructor(owner: AntagDatum, private R: Revenant) {
-    super(owner);
-    this.explanation = `Absorb ${this.targetAmount} points of essence from humans.`;
-  }
-  check() {
-    const R = this.R;
-    if (!R || R.destroyed || R.stat === Stat.Dead) return false;
+  override targetAmount = rand(350, 600);
+  override explanationText = `Absorb ${this.targetAmount} points of essence from humans.`;
+
+  override checkCompletion(): boolean {
+    const R = this.owner?.current;
+    if (!(R instanceof Revenant) || R.stat === Stat.Dead) return false;
     return R.essenceAccumulated >= this.targetAmount;
   }
 }
 
 /** A flavour objective, always complete */
 export class RevenantFluffObjective extends Objective {
-  explanation = pick([
+  override explanationText = pick([
     "Assist and exacerbate existing threats at critical moments.",
     "Avoid killing in plain sight.",
     "Cause as much chaos and anger as you can without being killed.",
@@ -1040,7 +1038,7 @@ export class RevenantFluffObjective extends Objective {
     "Make the captain as miserable as possible.",
     "Prevent the use of energy weapons where possible.",
   ]);
-  check() {
+  override checkCompletion(): boolean {
     return true;
   }
 }
@@ -1052,13 +1050,13 @@ export class RevenantAntag extends AntagDatum {
   }
   /** forge_objectives() */
   override onGain() {
-    this.objectives.push(new RevenantObjective(this, this.revenant), new RevenantFluffObjective(this));
+    this.objectives.push(new RevenantObjective(this.owner), new RevenantFluffObjective(this.owner));
     super.onGain();
   }
   /** greet(): just the objectives */
   override greet() {
     this.revenant.toChat("<b>Your current objectives:</b>");
-    this.objectives.forEach((o, i) => this.revenant.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => this.revenant.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
 }
 

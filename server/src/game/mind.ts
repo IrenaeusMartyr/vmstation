@@ -5,11 +5,13 @@
 // monkeyizing, mind swaps) instead of staying behind with the meat. Antagonist datums belong to the
 // mind, never to the body.
 import type { Mob } from "../engine/mob";
+import type { Trait } from "../engine/traits";
 import type { Player } from "../net/player";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { log, LogCategory } from "../log";
-import type { AntagDatum, AntagTeam, Objective } from "./antag/antag";
+import type { AntagDatum, AntagTeam } from "./antag/antag";
+import type { Objective } from "./antag/objective";
 
 /** MAX_MESSAGE_LEN: the longest a memory can grow */
 const MAX_MEMORY_LENGTH = 1024;
@@ -36,11 +38,15 @@ export class Mind {
   readonly antagDatums: AntagDatum[] = [];
   /** Chaplains and admin-made holy people can use bibles */
   isHoly = false;
+  /** Traits on the mind rather than the body (ADD_TRAIT(mind, ...)) */
+  readonly traits = new Set<Trait>();
   /** This mind's master, if it has one (adamantine golems, emagged clones) */
   enslavedTo: Mob | null = null;
   /** Can't be converted by cults or revolutions */
   unconvertable = false;
   lateJoiner = false;
+  /** The character is in the crew records (GLOB.data_core.locked): objectives pick their targets from these */
+  hasCrewRecord = false;
   /** world.time of the body's last death */
   lastDeath = 0;
   /** Set by the shuttle manipulator's "Into The Sunset" */
@@ -145,7 +151,7 @@ export class Mind {
   /** announce_objectives() */
   announceObjectives(): void {
     const lines = ["<span class='notice'>Your current objectives:</span>"];
-    this.getAllObjectives().forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
+    this.getAllObjectives().forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
     this.current?.toChat(lines.join("<br>"));
   }
 
@@ -157,7 +163,7 @@ export class Mind {
     const objectives = this.getAllObjectives();
     if (objectives.length) {
       lines.push("<b>Objectives:</b>");
-      objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
+      objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
     }
     recipient.toChat(lines.filter(Boolean).join("<br>"));
   }

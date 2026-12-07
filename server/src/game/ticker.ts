@@ -8,13 +8,18 @@ import { escapeHtml } from "../engine/atom";
 import { settings } from "../config";
 import { log, info, setRoundLog, LogCategory } from "../log";
 import type { Player } from "../net/player";
-import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipForJob, resetJobs } from "./jobs";
+import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipForJob, resetJobs, validateRequiredJobs } from "./jobs";
 import { Human } from "./mobs/human";
+import type { Turf } from "../engine/turf";
 import { makeObserver } from "./mobs/observer";
 import { applyPrefsToHuman } from "./preferences";
-import { pick, timeText } from "./util";
+import { englishList, pick, timeText } from "./util";
 import { stringsFile } from "./strings";
-import { modes, type GameMode, pickMode } from "./gamemodes/modes";
+import type { GameMode, NewsReport } from "./gamemodes/game_mode";
+import { bindRoundState } from "./gamemodes/round_state";
+import { Mind, minds } from "./mind";
+import { gameOptions } from "./gamemodes/game_options";
+import { SSshuttle } from "./shuttle/emergency";
 import { db } from "../database/db";
 import { antagReport } from "./antag/antag";
 import { spawnSilicon } from "./mobs/silicon";
@@ -33,8 +38,19 @@ class TickerSubsystem extends Subsystem {
   roundId = 0;
   roundStartedAt = 0;
   mode: GameMode | null = null;
-  /** What admins forced, or "secret" */
+  /** What admins forced (a mode's config tag), or "secret" (GLOB.master_mode) */
   modeChoice = "secret";
+  /** A secret round reveals nothing about its mode (hide_mode) */
+  hideMode = false;
+  /** An admin ended the round (force_ending) */
+  forceEnding = false;
+  /** SSticker.setup_done: the mode's post_setup() has run */
+  setupDone = false;
+  /** SSticker.mode_result and news_report, set as the round ends */
+  modeResult = "undefined";
+  newsReport: NewsReport | null = null;
+  /** GLOB.joined_player_list: the ckeys of everyone who joined the round */
+  readonly joinedPlayers = new Set<string>();
   delayed = false;
   /** The title screen image url (admins can swap it) */
   titleScreen: string | null = null;
@@ -46,6 +62,18 @@ class TickerSubsystem extends Subsystem {
   override init() {
     this.startAt = Date.now() + settings.server.lobbyCountdownSeconds * 1000;
     this.tip = randomTip();
+    const ticker = this;
+    bindRoundState({
+      get setupDone() {
+        return ticker.setupDone;
+      },
+      settingUp: () => ticker.phase === "setup",
+      roundInProgress: () => ticker.phase === "playing",
+      joinedPlayers: this.joinedPlayers,
+      roundStartTime: () => ticker.roundStartedAt,
+      forceEnding: () => ticker.forceEnding,
+      stationWasNuked: () => !!ticker.mode?.stationWasNuked,
+    });
   }
 
   override fire() {
@@ -56,8 +84,8 @@ class TickerSubsystem extends Subsystem {
         this.broadcastLobby();
         break;
       case "playing":
-        this.mode?.process?.();
-        if (this.mode?.checkFinished?.()) this.endRound(this.mode.finishedReason ?? "The round has ended.");
+        this.mode?.process();
+        if (this.mode?.checkFinished(this.forceEnding)) this.endRound("The round has ended.");
         if (world.tick % 200 === 0) this.broadcastLobby();
         break;
       case "ending":
@@ -76,7 +104,7 @@ class TickerSubsystem extends Subsystem {
       lateJoin: this.phase === "playing" ? lateJoinData(p, this.roundStartedAt) : undefined,
       roundId: this.roundId,
       map: world.levelsWithTrait("station")[0]?.name ?? "?",
-      mode: this.phase === "lobby" ? "secret" : this.mode?.publicName ?? "secret",
+      mode: this.phase === "lobby" || this.hideMode || !this.mode ? "secret" : this.mode.name,
       titleScreen: this.titleScreen ?? undefined,
       canJoinLate: this.phase === "playing",
       jobs: this.phase === "playing"
@@ -93,28 +121,108 @@ class TickerSubsystem extends Subsystem {
 
   async setupRound() {
     this.phase = "setup";
-    this.roundId = (await db.newRound()) || this.roundId + 1;
-    setRoundLog(this.roundId);
     // players who chose Observe in the lobby become observers as the round starts
     for (const p of [...world.players]) if (p.inLobby && p.readyObserve && p.connected) {
       p.readyObserve = false;
       this.observe(p);
     }
     const ready = [...world.players].filter((p) => p.inLobby && p.ready && p.connected);
-    this.mode = pickMode(this.modeChoice, ready.length);
-    info(`setting up round ${this.roundId} with ${ready.length} ready players, mode ${this.mode.name}`);
-    log(LogCategory.Game, `round ${this.roundId} starting, mode ${this.mode.name}`);
-    world.broadcast(`<span class='boldnotice'>Starting game...</span>`);
+    // new_player/Login(): every readied player has a mind for the mode to give roles to
+    for (const p of ready) {
+      if (p.mind) continue;
+      p.mind = new Mind(p.ckey);
+      minds.push(p.mind);
+    }
+    world.broadcast(`<span class='boldannounce'>Starting game...</span>`);
+    // Loaded here rather than with the ticker: the modes bring in most of the game
+    const modes = await import("./gamemodes/game_mode");
+    const runnable = modes.runnableModes(ready);
+    const mode = this.chooseMode(ready, runnable, modes);
+    if (!mode) return this.revertToLobby(ready);
+    this.mode = mode;
+    // Choose the antagonists, then hand out the jobs
+    let canContinue = mode.preSetup();
     const jobs = divideOccupations(ready);
+    const jobError = validateRequiredJobs(mode.requiredJobs);
+    if (jobError) {
+      mode.setupError = jobError;
+      canContinue = false;
+    }
+    if (!canContinue) {
+      log(LogCategory.Game, `${mode.name} failed pre_setup, cause: ${mode.setupError}`);
+      world.broadcast(`<b>Error setting up ${escapeHtml(this.modeChoice)}.</b> Reverting to pre-game lobby.`);
+      mode.qdel();
+      this.mode = null;
+      return this.revertToLobby(ready);
+    }
+    this.roundId = (await db.newRound()) || this.roundId + 1;
+    setRoundLog(this.roundId);
+    info(`setting up round ${this.roundId} with ${ready.length} ready players, mode ${mode.name}`);
+    log(LogCategory.Game, `round ${this.roundId} starting, mode ${mode.name}`);
+    if (this.hideMode) {
+      const possibilities = [...new Set(runnable.map(([M]) => M.name))].sort();
+      world.broadcast(`<b>The gamemode is: secret!<br>Possibilities:</b> ${escapeHtml(englishList(possibilities))}`);
+    } else mode.announce();
     for (const [p, title] of jobs) this.spawnCrew(p, title, false);
-    for (const p of ready) if (!jobs.has(p)) p.toChat("<span class='warning'>You couldn't get any of your preferred jobs, so you're staying in the lobby.</span>");
-    this.mode.postSetup?.([...jobs.keys()]);
+    // Players the mode gave a role of its own (wizards, operatives) start where it put them
+    for (const p of ready) {
+      const mind = p.mind;
+      if (jobs.has(p) || !mind?.assignedRole) continue;
+      this.spawnPreassigned(p, mode.preassignedSpawnPoint(mind) ?? spawnPointFor("Assistant", true));
+    }
+    for (const p of ready) {
+      if (!p.inLobby) continue;
+      p.mind = null;
+      p.toChat("<span class='warning'>You couldn't get any of your preferred jobs, so you're staying in the lobby.</span>");
+    }
     this.phase = "playing";
     this.roundStartedAt = Date.now();
     world.events.emit("roundStart");
-    world.broadcast(`<span class='boldnotice'><font size=3>Welcome to ${escapeHtml(stationName())}, enjoy your stay!</font></span>`);
-    this.mode.announce?.();
+    world.broadcast(`<span class='notice'><b>Welcome to ${escapeHtml(stationName())}, enjoy your stay!</b></span>`);
+    // PostSetup()
+    mode.postSetup();
+    this.setupDone = true;
     this.broadcastLobby();
+  }
+
+  /** The mode secret or an admin picked, or null when none can start */
+  private chooseMode(ready: Player[], runnable: [GameMode, number][], modes: typeof import("./gamemodes/game_mode")): GameMode | null {
+    this.hideMode = this.modeChoice === "secret";
+    if (this.hideMode) {
+      if (!runnable.length) {
+        world.broadcast("<b>Unable to choose playable game mode.</b> Reverting to pre-game lobby.");
+        return null;
+      }
+      return modes.pickWeighted(runnable);
+    }
+    const mode = modes.pickMode(this.modeChoice);
+    if (mode.canStart(ready)) return mode;
+    world.broadcast(`<b>Unable to start ${escapeHtml(mode.name)}.</b> Not enough players, ${mode.requiredPlayers} players and ${mode.requiredEnemies} eligible antagonists needed. Reverting to pre-game lobby.`);
+    mode.qdel();
+    return null;
+  }
+
+  /** Setup failed: everyone keeps waiting in the lobby for another countdown */
+  private revertToLobby(ready: Player[]): void {
+    resetJobs();
+    for (const p of ready) p.mind = null;
+    this.phase = "lobby";
+    this.startAt = Date.now() + settings.server.lobbyCountdownSeconds * 1000;
+    this.broadcastLobby();
+  }
+
+  /** A player whose role came from the game mode rather than a job: a plain body at the mode's spawn point */
+  private spawnPreassigned(p: Player, t: Turf | null): Human | null {
+    if (!t) return null;
+    const h = world.spawn<Human>("/mob/living/carbon/human", t);
+    applyPrefsToHuman(h, p);
+    p.inLobby = false;
+    p.ready = false;
+    this.joinedPlayers.add(p.ckey);
+    p.setMob(h);
+    h.updateName();
+    p.send(S2C.lobby, this.lobbyPacket(p));
+    return h;
   }
 
   /** spawn a player as a crewmember. Used at roundstart and for latejoin */
@@ -130,6 +238,7 @@ class TickerSubsystem extends Subsystem {
       if (latejoin && title === "AI" && !aiLatejoinPossible()) return null;
       p.inLobby = false;
       p.ready = false;
+      this.joinedPlayers.add(p.ckey);
       const s = spawnSilicon(p, title, t);
       if (latejoin && title === "AI") world.events.emit("aiLatejoined", s);
       job.currentPositions += latejoin ? 1 : 0;
@@ -142,6 +251,7 @@ class TickerSubsystem extends Subsystem {
     applyPrefsToHuman(h, p);
     p.inLobby = false;
     p.ready = false;
+    this.joinedPlayers.add(p.ckey);
     p.setMob(h);
     if (p.cluwneUntil > Date.now()) {
       // cluwne banned. No job for you. Only honk
@@ -152,14 +262,28 @@ class TickerSubsystem extends Subsystem {
     }
     h.updateName();
     this.manifest.push({ name: h.realName, job: title, department: job.department });
+    // data_core.manifest_inject(): the crew records objectives pick their targets from
+    if (h.mind) {
+      h.mind.hasCrewRecord = true;
+      h.mind.lateJoiner = latejoin;
+    }
     p.toChat(`<b>You are the ${escapeHtml(title)}.</b><br><b>As the ${escapeHtml(title)} you answer directly to ${escapeHtml(job.supervisors)}. Special circumstances may change this.</b>`);
     if (latejoin) {
       world.events.emit("latejoin", h, job);
       // QueueAnnounce(): held until the arrivals shuttle docks (shuttle/arrivals.ts)
       world.events.emit("queueArrivalAnnounce", h, title, job.isHead);
+      this.latejoinAntagChance(h);
     }
     p.send(S2C.lobby, this.lobbyPacket(p));
     return h;
+  }
+
+  /** Latejoiners may become antagonists, unless the shuttle is more than halfway here */
+  private latejoinAntagChance(h: Human): void {
+    if (!gameOptions.allowLatejoinAntagonists || !this.mode) return;
+    const shuttle = SSshuttle.mode;
+    if (shuttle === "recalled" || shuttle === "idle") this.mode.makeAntagChance(h);
+    else if (shuttle === "called" && SSshuttle.timeLeft() * 10 > SSshuttle.callTime() * 0.5) this.mode.makeAntagChance(h);
   }
 
   joinLate(p: Player, title: string) {
@@ -196,6 +320,13 @@ class TickerSubsystem extends Subsystem {
     this.endedAt = Date.now();
     this.rebootAt = Date.now() + 60_000;
     log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
+    // set_round_result(): how the round went, and the news report it makes
+    if (this.mode) {
+      const result = this.mode.setRoundResult();
+      this.modeResult = result.modeResult;
+      this.newsReport = result.newsReport;
+      log(LogCategory.Game, `round ${this.roundId} result: ${result.modeResult} (news: ${result.newsReport ?? "none"})`);
+    }
     world.events.emit("roundEnd");
     const report = this.roundEndReport(reason);
     world.broadcast(report, ChatType.RoundEnd);
@@ -210,7 +341,7 @@ class TickerSubsystem extends Subsystem {
     let alive = 0, dead = 0;
     for (const m of world.mobs) if (m instanceof Human && m.ckey) m.stat === Stat.Dead ? dead++ : alive++;
     lines.push(`<p>Survivors: ${alive}, Casualties: ${dead}</p>`);
-    if (this.mode) lines.push(this.mode.report?.() ?? "");
+    if (this.mode) lines.push(this.mode.specialReport());
     lines.push(antagReport());
     // Other parts of the round add their sections (medal commendations, ...)
     const extra: string[] = [];
@@ -248,8 +379,6 @@ export function reboot(reason: string) {
   setTimeout(() => process.exit(77), 1500);
 }
 
-void modes;
-void resetJobs;
 
 // LateChoices(): command, engineering, supply, silicon, service, medical, science, security, each
 // coloured like the first job in it (the department head), listing only the jobs this player can take

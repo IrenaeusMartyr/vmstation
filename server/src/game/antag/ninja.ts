@@ -25,13 +25,14 @@ import { pollGhosts } from "../ghost_poll";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
 import { station } from "../research/research";
-import { AntagDatum, Objective, AssassinateObjective, ProtectObjective, StealObjective, SurviveObjective } from "./antag";
+import { AntagDatum } from "./antag";
+import { AssassinateObjective, DebrainObjective, DownloadObjective, Objective, ProtectObjective, StealSpecialObjective, SurviveObjective } from "./objective";
+import { minds, mindOf, type Mind } from "../mind";
 import { Dash } from "./cult_items";
 import { messageAdmins } from "../announce";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
-import { mindOf } from "../mind";
 
 const e = escapeHtml;
 const ICON = "icons/mob/actions/actions_ninja";
@@ -587,49 +588,42 @@ export class EnergyKatana extends Item {
 }
 
 // ---- the antagonist ----
-class DownloadObjective extends Objective {
-  explanation: string;
-  target = rand(20, 40);
-  constructor(owner: AntagDatum) {
-    super(owner);
-    this.explanation = `Download ${this.target} research nodes.`;
-  }
-  check() {
-    const suit = this.owner?.body?.slots.wear_suit;
-    return suit instanceof NinjaSuit && this.owner?.body?.stat !== Stat.Dead && suit.storedResearch.size >= this.target;
-  }
-}
+
+/** /datum/objective/capture: living things brought to the holding facility with an energy net */
 class CaptureObjective extends Objective {
-  explanation: string;
-  target = rand(5, 10);
-  constructor(owner: AntagDatum) {
-    super(owner);
-    this.explanation = `Capture ${this.target} lifeforms with an energy net. Live, rare specimens are worth more.`;
+  override name = "capture";
+
+  /** gen_amount_goal() */
+  genAmountGoal(): number {
+    this.targetAmount = rand(5, 10);
+    this.updateExplanationText();
+    return this.targetAmount;
   }
-  check() {
-    let n = 0;
-    for (const t of world.areas.get("/area/centcom/holding")?.turfs ?? []) for (const m of t.contents) {
-      if (m instanceof Human) n += m.stat === Stat.Dead ? 0.5 : 1;
-      else if (m.isType("/mob/living/carbon/monkey")) n += 0.1;
-      else if (m.isType("/mob/living/carbon/alien/humanoid/royal/queen")) n += (m as Living).stat === Stat.Dead ? 1.5 : 3;
-      else if (m.isType("/mob/living/carbon/alien/humanoid")) n += (m as Living).stat === Stat.Dead ? 1 : 2;
-      else if (m.isType("/mob/living/carbon/alien/larva")) n += (m as Living).stat === Stat.Dead ? 0.5 : 1;
+
+  override updateExplanationText(): void {
+    super.updateExplanationText();
+    this.explanationText = `Capture ${this.targetAmount} lifeform${this.targetAmount === 1 ? "" : "s"} with an energy net. Live, rare specimens are worth more.`;
+  }
+
+  /** Every mob in the holding area is worth something */
+  override checkCompletion(): boolean {
+    let capturedAmount = 0;
+    for (const t of world.areas.get("/area/centcom/holding")?.turfs ?? []) for (const M of t.contents) {
+      if (!(M instanceof Living)) continue;
+      const dead = M.stat === Stat.Dead;
+      if (M instanceof Human) capturedAmount += dead ? 0.5 : 1;
+      // Monkeys are almost worthless
+      else if (M.isType("/mob/living/carbon/monkey")) capturedAmount += 0.1;
+      // Larvae are important for research
+      else if (M.isType("/mob/living/carbon/alien/larva")) capturedAmount += dead ? 0.5 : 1;
+      // Queens are worth three humans, other aliens two
+      else if (M.isType("/mob/living/carbon/alien/humanoid/royal/queen")) capturedAmount += dead ? 1.5 : 3;
+      else if (M.isType("/mob/living/carbon/alien/humanoid")) capturedAmount += dead ? 1 : 2;
     }
-    return n >= this.target;
+    return capturedAmount >= this.targetAmount;
   }
 }
-class DebrainObjective extends Objective {
-  explanation: string;
-  constructor(owner: AntagDatum, readonly target: Human) {
-    super(owner);
-    this.explanation = `Steal the brain of ${target.realName}.`;
-  }
-  check() {
-    const b = this.owner?.body;
-    const has = (a: Atom): boolean => a.contents.some((c) => (c.isType("/obj/item/organ/brain") && (c as Item & { ownerName?: string }).ownerName === this.target.realName) || has(c));
-    return !!b && b.stat !== Stat.Dead && has(b);
-  }
-}
+
 export class Ninja extends AntagDatum {
   override name = "Ninja";
   override roleColor = "#00ff00";
@@ -638,41 +632,65 @@ export class Ninja extends AntagDatum {
     this.addObjectives();
     super.onGain();
   }
-  addObjectives(quantity = 6) {
-    const me = this.body!;
-    const targets = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && m !== me && m.stat !== Stat.Dead && !!m.ckey && (!!m.mind?.isAntag() || COMMAND.includes(m.job ?? ""))));
-    const kinds = shuffle([1, 2, 3, 4]);
-    while (this.objectives.length < quantity && kinds.length) {
-      switch (kinds.pop()) {
-        case 1: this.objectives.push(new DownloadObjective(this)); break;
-        case 2: this.objectives.push(new StealObjective(this)); break;
+
+  /** addObjectives(): research, theft, and protecting or killing the crew that matters */
+  addObjectives(quantity = 6): void {
+    // Antagonists are worth 0 and heads of staff 1: the ninja kills the ones that don't match its side
+    const possibleTargets = new Map<Mind, number>();
+    for (const M of minds) {
+      if (!(M.current instanceof Human) || M.current.stat === Stat.Dead) continue;
+      if (M.specialRole) possibleTargets.set(M, 0);
+      else if (COMMAND.includes(M.assignedRole ?? "")) possibleTargets.set(M, 1);
+    }
+    const takeTarget = (): [Mind, boolean] | null => {
+      if (!possibleTargets.size) return null;
+      const M = pick([...possibleTargets.keys()]);
+      const kill = (possibleTargets.get(M)! === 1) !== this.helpingStation;
+      possibleTargets.delete(M);
+      return [M, kill];
+    };
+    const possibleObjectives = [1, 2, 3, 4];
+    while (this.objectives.length < quantity && possibleObjectives.length) {
+      switch (possibleObjectives.splice(Math.floor(Math.random() * possibleObjectives.length), 1)[0]) {
+        case 1: {
+          const O = new DownloadObjective(this.owner);
+          O.genAmountGoal();
+          this.objectives.push(O);
+          break;
+        }
+        case 2:
+          // The original never picks a target for this one, so it is a free objective
+          this.objectives.push(new StealSpecialObjective(this.owner));
+          break;
         case 3: {
-          const t = targets.pop();
-          if (!t) break;
-          const bad = !!t.mind?.isAntag();
-          if (bad !== this.helpingStation) {
-            const o = new ProtectObjective(this);
-            o.target = t;
-            o.explanation = `Protect the ${t.realName}, the ${t.job}, from harm.`;
-            this.objectives.push(o);
-          } else {
-            const o = new AssassinateObjective(this);
-            o.target = t;
-            o.explanation = `Slay the ${t.realName}, the ${t.job}.`;
-            this.objectives.push(o);
-          }
+          const picked = takeTarget();
+          if (!picked) break;
+          const [M, kill] = picked;
+          const O = kill ? new AssassinateObjective(this.owner) : new ProtectObjective(this.owner);
+          O.target = M;
+          O.explanationText = kill ? `Slay the ${M.current?.realName}, the ${M.assignedRole}.` : `Protect the ${M.current?.realName}, the ${M.assignedRole}, from harm.`;
+          this.objectives.push(O);
           break;
         }
         case 4: {
-          const t = targets.pop();
-          if (!t) break;
-          const bad = !!t.mind?.isAntag();
-          this.objectives.push(bad === this.helpingStation ? new DebrainObjective(this, t) : new CaptureObjective(this));
+          const picked = takeTarget();
+          if (!picked) break;
+          const [M, kill] = picked;
+          if (kill) {
+            const O = new DebrainObjective(this.owner);
+            O.target = M;
+            O.explanationText = `Steal the brain of ${M.current?.realName}.`;
+            this.objectives.push(O);
+          } else {
+            const O = new CaptureObjective(this.owner);
+            O.genAmountGoal();
+            this.objectives.push(O);
+          }
           break;
         }
       }
     }
-    this.objectives.push(new SurviveObjective(this));
+    this.objectives.push(new SurviveObjective(this.owner));
   }
   override greet() {
     this.body?.client?.sendSound({ file: "sound/effects/ninja_greeting.ogg", volume: 100 });

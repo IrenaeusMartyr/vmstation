@@ -5,22 +5,23 @@ import { removeAllEmbedded } from "../mobs/embedding";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
-import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Item as BaseItem } from "../../engine/item";
-import { Human, Carbon } from "../mobs/human";
+import { Human } from "../mobs/human";
 import { Living, GRAB_NECK } from "../mobs/living";
-import { AntagDatum, Objective, pickCandidates } from "./antag";
-import { registerMode, type GameMode } from "../gamemodes/modes";
-import { makeTraitor } from "./traitor";
+import { AntagDatum, allAntags } from "./antag";
+import { AssassinateObjective, DestroyObjective, DownloadObjective, EscapeObjective, EscapeWithIdentityObjective, MaroonObjective, Objective, StealObjective, activeAIs } from "./objective";
+import { SpecialRole } from "./roles";
+import { joinedPlayerCount, roundInProgress, roundSettingUp } from "../gamemodes/game_mode";
 import { registerUI } from "../ui";
 import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
-import type { Player } from "../../net/player";
+import { pick, prob, rand } from "../util";
 import { Stat } from "../../engine/mob";
 import { ChatType } from "@vmstation/shared";
-import { mindOf } from "../mind";
+import { mindOf, minds, type Mind } from "../mind";
+import { COMMAND_POSITIONS, JOBS, getLivingHeads } from "../jobs";
+import { onCentCom } from "../levels";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 export interface Dna {
@@ -56,13 +57,20 @@ interface Power {
   use(c: Changeling, h: Human): void | Promise<void>;
 }
 
+/** initial(geneticpoints): what a new changeling has to spend */
+const STARTING_GENETIC_POINTS = 10;
+
 export class Changeling extends AntagDatum {
   protected override greetSound = "sound/ambience/antag/ling_aler";
   override name = "Changeling";
   override roleColor = "#800080";
   chems = 20;
   chemsMax = 75;
-  geneticPoints = 10;
+  geneticPoints = STARTING_GENETIC_POINTS;
+  /** In a changeling round: no backstabbing the other changelings */
+  teamMode = false;
+  /** Another changeling exists, so the objectives may pit them against each other */
+  private competitiveObjectives = false;
   absorbed: Dna[] = [];
   absorbedCount = 0;
   powers = new Set<string>();
@@ -73,6 +81,7 @@ export class Changeling extends AntagDatum {
 
   constructor() {
     super();
+    this.competitiveObjectives = allAntags.some((C) => C !== this && C instanceof Changeling && !!C.owner);
     this.hiveName = `${pick(["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega"])}`;
   }
 
@@ -81,10 +90,83 @@ export class Changeling extends AntagDatum {
     this.absorbed.push(dnaOf(h));
     h.grantLanguage("changeling");
     for (const p of POWERS.filter((x) => x.innate)) this.addPower(p);
-    this.objectives.push(new AbsorbObjective(this, Math.floor(Math.random() * 3) + 2));
-    this.rollObjectives(1);
+    if (this.teamMode) this.forgeTeamObjectives();
+    this.forgeObjectives();
     lings.add(this);
     super.onGain();
+  }
+
+  /**
+   * forge_objectives(): absorbing, maybe theft, a target, and escaping. There's no escaping alone:
+   * changelings aren't suited for it
+   */
+  /** forge_team_objectives() */
+  private forgeTeamObjectives(): void {
+    const type = changelingRound.teamObjectiveType;
+    if (!type) return;
+    const teamObjective = new type(this.owner);
+    if (teamObjective.prepare()) this.objectives.push(teamObjective);
+  }
+
+  private forgeObjectives(): void {
+    // A team objective may rule out escaping
+    let escapeObjectivePossible = !this.objectives.some((O) => O instanceof ChangelingTeamObjective && !O.escapeObjectiveCompatible);
+    switch (this.competitiveObjectives ? (this.teamMode ? rand(1, 2) : rand(1, 3)) : 1) {
+      case 1: {
+        const absorb = new AbsorbObjective(this.owner);
+        absorb.genAmountGoal(6, 8);
+        this.objectives.push(absorb);
+        break;
+      }
+      case 2:
+        this.objectives.push(new AbsorbMostObjective(this.owner));
+        break;
+      case 3:
+        // Only outside a team: kill the other changelings
+        this.objectives.push(new AbsorbChangelingObjective(this.owner));
+        break;
+    }
+    if (prob(60)) {
+      if (prob(85)) {
+        const steal = new StealObjective(this.owner);
+        steal.findTarget();
+        this.objectives.push(steal);
+      } else {
+        const download = new DownloadObjective(this.owner);
+        download.genAmountGoal();
+        this.objectives.push(download);
+      }
+    }
+    // A team doesn't target its own
+    const pickTarget = (O: Objective) => (this.teamMode ? O.findTargetByRole(SpecialRole.Changeling, true, true) : O.findTarget());
+    if (activeAIs().length && prob(100 / Math.max(1, joinedPlayerCount()))) {
+      const destroy = new DestroyObjective(this.owner);
+      destroy.findTarget();
+      this.objectives.push(destroy);
+    } else if (prob(70)) {
+      const kill = new AssassinateObjective(this.owner);
+      pickTarget(kill);
+      this.objectives.push(kill);
+    } else {
+      const maroon = new MaroonObjective(this.owner);
+      pickTarget(maroon);
+      this.objectives.push(maroon);
+      if (escapeObjectivePossible && !this.objectives.some((O) => O instanceof EscapeObjective)) {
+        const identityTheft = new EscapeWithIdentityObjective(this.owner);
+        identityTheft.target = maroon.target;
+        identityTheft.updateExplanationText();
+        this.objectives.push(identityTheft);
+        escapeObjectivePossible = false;
+      }
+    }
+    if (escapeObjectivePossible && !this.objectives.some((O) => O instanceof EscapeObjective)) {
+      if (prob(50)) this.objectives.push(new EscapeObjective(this.owner));
+      else {
+        const identityTheft = new EscapeWithIdentityObjective(this.owner);
+        pickTarget(identityTheft);
+        this.objectives.push(identityTheft);
+      }
+    }
   }
 
   override greet() {
@@ -120,18 +202,213 @@ export class Changeling extends AntagDatum {
   }
 }
 
+/** /datum/objective/absorb: extract a number of genomes */
 class AbsorbObjective extends Objective {
-  explanation: string;
-  needed: number;
-  constructor(owner: AntagDatum, n: number) {
-    super(owner);
-    this.needed = n;
-    this.explanation = `Extract ${n} compatible genomes.`;
+  override name = "absorb";
+
+  /** gen_amount_goal(): never more than the people there are to absorb */
+  genAmountGoal(lowbound = 4, highbound = 6): number {
+    this.targetAmount = rand(lowbound, highbound);
+    const owners = this.getOwners();
+    // Counting yourself: an automatic win when nobody else is around
+    let possible = 1;
+    if (roundSettingUp()) {
+      for (const P of world.players) if (P.connected && P.inLobby && P.ready && !(P.mind && owners.includes(P.mind))) possible++;
+    } else if (roundInProgress()) {
+      for (const P of world.players) {
+        const H = P.mob;
+        if (H instanceof Human && H.mind && !H.mind.hasAntagDatum(Changeling) && !owners.includes(H.mind)) possible++;
+      }
+    }
+    this.targetAmount = Math.min(this.targetAmount, possible);
+    this.updateExplanationText();
+    return this.targetAmount;
   }
-  check() {
-    return (this.owner as Changeling).absorbedCount >= this.needed;
+
+  override updateExplanationText(): void {
+    super.updateExplanationText();
+    this.explanationText = `Extract ${this.targetAmount} compatible genome${this.targetAmount === 1 ? "" : "s"}.`;
+  }
+
+  override checkCompletion(): boolean {
+    let absorbed = 0;
+    for (const M of this.getOwners()) absorbed += M.hasAntagDatum(Changeling)?.absorbedCount ?? 0;
+    return absorbed >= this.targetAmount;
   }
 }
+
+/** /datum/objective/absorb_most */
+class AbsorbMostObjective extends Objective {
+  override name = "absorb most";
+  override explanationText = "Extract more compatible genomes than any other Changeling.";
+
+  override checkCompletion(): boolean {
+    let absorbed = 0;
+    for (const M of this.getOwners()) absorbed += M.hasAntagDatum(Changeling)?.absorbedCount ?? 0;
+    for (const other of allAntags) {
+      if (!(other instanceof Changeling) || !other.owner || other.owner === this.owner || other.absorbedCount < absorbed) continue;
+      return false;
+    }
+    return true;
+  }
+}
+
+/** /datum/objective/absorb_changeling: gaining another changeling's genetic points shows it was absorbed */
+class AbsorbChangelingObjective extends Objective {
+  override name = "absorb changeling";
+  override explanationText = "Absorb another Changeling.";
+
+  override checkCompletion(): boolean {
+    for (const M of this.getOwners()) {
+      const changeling = M.hasAntagDatum(Changeling);
+      if (!changeling) continue;
+      let total = changeling.geneticPoints;
+      for (const id of changeling.powers) total += POWERS.find((p) => p.id === id && !p.innate)?.cost ?? 0;
+      if (total > STARTING_GENETIC_POINTS) return true;
+    }
+    return false;
+  }
+}
+
+/** Minds holding a changeling datum (get_antag_minds(/datum/antagonist/changeling, TRUE)) */
+function changelingMinds(): Mind[] {
+  return allAntags.filter((A): A is Changeling => A instanceof Changeling).map((A) => A.owner).filter((M): M is Mind => !!M);
+}
+
+/** The heads of the departments a job answers to (get_department_heads()) */
+function departmentHeads(title: string | null): readonly string[] {
+  return title ? JOBS.get(title)?.departmentHead ?? [] : [];
+}
+
+/** /datum/objective/changeling_team_objective: shared by every changeling of a changeling round */
+abstract class ChangelingTeamObjective extends Objective {
+  // Suicide is not teamwork!
+  override martyrCompatible = false;
+  override explanationText = "Changeling Friendship!";
+  /** The fewest changelings that can take this objective on */
+  static readonly minLings: number = 3;
+  readonly escapeObjectiveCompatible: boolean = false;
+
+  /** prepare(): false when the objective can't be set up, and should be dropped */
+  abstract prepare(): boolean;
+}
+
+/** The department heads impersonate_department picks from, with the department each one leads */
+const IMPERSONATED_DEPARTMENTS: Readonly<Record<string, string>> = {
+  "Head of Security": "security",
+  "Research Director": "science",
+  "Chief Engineer": "engineering",
+  "Chief Medical Officer": "medical",
+};
+
+/**
+ * /datum/objective/changeling_team_objective/impersonate_department: as many members of one department as there
+ * are changelings must be killed, and replaced by changelings wearing their faces on the escape shuttle
+ */
+class ImpersonateDepartmentObjective extends ChangelingTeamObjective {
+  override explanationText = "Ensure X department are killed, impersonated, and replaced by Changelings";
+  /** Picks the heads of staff instead of one department */
+  protected readonly commandStaffOnly: boolean = false;
+  private departmentMinds: Mind[] = [];
+  private departmentRealNames: string[] = [];
+  private departmentString = "";
+
+  override prepare(): boolean {
+    const result = this.commandStaffOnly ? this.getHeads() : this.getDepartmentStaff();
+    if (!result) return false;
+    this.updateExplanationText();
+    return true;
+  }
+
+  private getDepartmentStaff(): boolean {
+    this.departmentMinds = [];
+    this.departmentRealNames = [];
+    const departmentHead = pick(Object.keys(IMPERSONATED_DEPARTMENTS));
+    this.departmentString = IMPERSONATED_DEPARTMENTS[departmentHead];
+    const changelings = changelingMinds();
+    let lingCount = changelings.length;
+    for (const M of minds) {
+      if (changelings.includes(M)) continue;
+      if (!departmentHeads(M.assignedRole).includes(departmentHead)) continue;
+      if (!lingCount) break;
+      lingCount--;
+      this.departmentMinds.push(M);
+      this.departmentRealNames.push(M.current instanceof Human ? M.current.realName : M.name ?? "");
+    }
+    if (this.departmentMinds.length) return true;
+    log(LogCategory.Game, `${this.constructor.name} has failed to find department staff, and has removed itself. the round will continue normally`);
+    return false;
+  }
+
+  /** Between minLings and every command position, but never more heads than there are changelings to fill them */
+  private getHeads(): boolean {
+    this.departmentMinds = [];
+    this.departmentRealNames = [];
+    const changelings = changelingMinds();
+    let neededHeads = Math.min(changelings.length, rand(ChangelingTeamObjective.minLings, COMMAND_POSITIONS.length));
+    for (const head of getLivingHeads()) {
+      // Looking at you, HoP
+      if (changelings.includes(head)) continue;
+      if (!neededHeads) break;
+      this.departmentMinds.push(head);
+      this.departmentRealNames.push(head.current instanceof Human ? head.current.realName : head.name ?? "");
+      neededHeads--;
+    }
+    if (this.departmentMinds.length) return true;
+    log(LogCategory.Game, `${this.constructor.name} has failed to find department heads, and has removed itself. the round will continue normally`);
+    return false;
+  }
+
+  override updateExplanationText(): void {
+    super.updateExplanationText();
+    if (!this.departmentRealNames.length || !this.departmentMinds.length) {
+      // Something went wrong: give them a win
+      this.explanationText = "Free Objective";
+      return;
+    }
+    const people = this.departmentMinds.map((M) => `${M.name} the ${M.assignedRole}`).join(", ");
+    this.explanationText = this.commandStaffOnly
+      ? `Ensure changelings impersonate and escape as the following heads of staff: ${people}, while the real heads are dead. This is a team objective.`
+      : `Ensure changelings impersonate and escape as the following members of the ${this.departmentString} department: ${people}, while the real members are dead. This is a team objective.`;
+  }
+
+  override checkCompletion(): boolean {
+    // Something went wrong: give them a win
+    if (!this.departmentRealNames.length || !this.departmentMinds.length) return true;
+    // Any of the real staff who made it to Central Command alive fails it
+    for (const M of this.departmentMinds) {
+      if (M.hasAntagDatum(Changeling)) continue;
+      if (M.current && M.current.stat !== Stat.Dead && onCentCom(M.current)) return false;
+    }
+    // Each living changeling at Central Command wearing one of their faces accounts for one of them
+    const checkNames = [...this.departmentRealNames];
+    let success = 0;
+    for (const changeling of changelingMinds()) {
+      if (success >= this.departmentMinds.length) return true;
+      const H = changeling.current;
+      if (!(H instanceof Human) || H.stat === Stat.Dead || !onCentCom(H)) continue;
+      const i = checkNames.indexOf(H.realName);
+      if (i < 0) continue;
+      checkNames.splice(i, 1);
+      success++;
+    }
+    return success >= this.departmentMinds.length;
+  }
+}
+
+/** /datum/objective/changeling_team_objective/impersonate_department/impersonate_heads */
+class ImpersonateHeadsObjective extends ImpersonateDepartmentObjective {
+  override explanationText = "Have X or more heads of staff escape on the shuttle disguised as heads, while the real heads are dead";
+  protected override readonly commandStaffOnly = true;
+}
+
+type ChangelingTeamObjectiveType = (new (owner: Mind | null) => ChangelingTeamObjective) & { readonly minLings: number };
+
+/** subtypesof(/datum/objective/changeling_team_objective) */
+export const CHANGELING_TEAM_OBJECTIVES: readonly ChangelingTeamObjectiveType[] = [ImpersonateDepartmentObjective, ImpersonateHeadsObjective];
+
+/** GLOB.changeling_team_objective_type: when set, every changeling is handed this objective */
+export const changelingRound = { teamObjectiveType: null as ChangelingTeamObjectiveType | null };
 
 const lings = new Set<Changeling>();
 export function lingOf(m: Mob | null | undefined): Changeling | null {
@@ -432,26 +709,6 @@ export class ArmBlade extends BaseItem {
 }
 registerType("/obj/item/melee/arm_blade", ArmBlade);
 
-function lingMode(id: string, name: string, withTraitors: boolean): GameMode {
-  return {
-    name: id,
-    publicName: "secret",
-    minPlayers: id === "changeling" ? 15 : 0,
-    probability: id === "changeling" ? 2 : 4,
-    postSetup(crew: Player[]) {
-      const n = Math.max(1, Math.floor(crew.length / 6));
-      for (const h of pickCandidates(crew, "changeling", n)) makeChangeling(h);
-      if (withTraitors) for (const h of pickCandidates(crew, "traitor", Math.max(1, Math.floor(crew.length / 10)))) makeTraitor(h);
-    },
-    announce() {
-      world.broadcast(`<b>The current game mode is - ${escapeHtml(name)}!</b><br><b>There are alien changelings on the station. Do not let the changelings succeed!</b>`);
-    },
-  };
-}
-registerMode("changeling", () => lingMode("changeling", "Changeling", false));
-registerMode("traitorchan", () => lingMode("traitorchan", "Traitor+Changeling", true));
-void ({} as Item);
-void Carbon;
 
 // mind_transfer: a changeling's mind resists the swap
 mindswapResistantRoles.push(Changeling);

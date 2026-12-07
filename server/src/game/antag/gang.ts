@@ -10,17 +10,17 @@ import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { Effect } from "../effects/effects";
 import { Human } from "../mobs/human";
-import { AntagDatum, Objective, pickCandidates } from "./antag";
-import { registerMode } from "../gamemodes/modes";
+import { AntagDatum } from "./antag";
+import { Objective } from "./objective";
 import { registerUI } from "../ui";
 import { SSticker } from "../ticker";
 import { Subsystem, Master } from "../../controllers/master";
 import { priorityAnnounce } from "../announce";
 import { log, LogCategory } from "../../log";
 import { shuffle, pick } from "../util";
-import type { Player } from "../../net/player";
 import { Trait } from "../../engine/traits";
-import { mindOf } from "../mind";
+import { mindOf, type Mind } from "../mind";
+import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 
 const GANG_NAMES = ["Omni", "Newton", "Clandestine", "Prima", "Zero-G", "Osiris", "Sirius", "Waffle", "Donk", "Gene", "Cyber", "Tunnel", "Diablo", "Psyke", "Kitty", "Electra"];
 const GANG_COLORS = ["#ff4040", "#4080ff", "#40ff40", "#ffcc00", "#ff80ff", "#40ffff"];
@@ -39,13 +39,12 @@ export const gangs: Gang[] = [];
 
 class DominateObjective extends Objective {
   gang: Gang;
-  explanation: string;
-  constructor(owner: AntagDatum, g: Gang) {
+  constructor(owner: Mind | null, g: Gang) {
     super(owner);
     this.gang = g;
-    this.explanation = `Take over the station with a Dominator for the ${g.name} Gang.`;
+    this.explanationText = `Take over the station with a Dominator for the ${g.name} Gang.`;
   }
-  check() {
+  override checkCompletion(): boolean {
     return gangWinner === this.gang;
   }
 }
@@ -64,7 +63,7 @@ export class Gangster extends AntagDatum {
     this.name = boss ? `${g.name} Gang Boss` : `${g.name} Gangster`;
   }
   override onGain() {
-    this.objectives.push(new DominateObjective(this, this.gang));
+    this.objectives.push(new DominateObjective(this.owner, this.gang));
     (this.boss ? this.gang.bosses : this.gang.members).push(this.body!);
     super.onGain();
   }
@@ -262,30 +261,25 @@ registerType("/obj/item/pen/gang", RecruitmentPen);
 registerType("/obj/item/device/gangtool", Gangtool);
 registerType("/obj/machinery/dominator", Dominator);
 
-registerMode("gang", () => ({
-  name: "gang",
-  publicName: "secret",
-  minPlayers: 20,
-  probability: 2,
-  postSetup(crew: Player[]) {
-    gangs.length = 0;
-    gangWinner = null;
-    const nGangs = crew.length >= 40 ? 3 : 2;
-    const names = shuffle([...GANG_NAMES]);
-    const bosses = pickCandidates(crew, "gangster", nGangs * 2, ["Captain", "Head of Security", "Warden", "Security Officer", "Detective", "Head of Personnel", "AI", "Cyborg"]);
-    for (let i = 0; i < nGangs; i++) {
-      const g: Gang = { name: names[i], color: GANG_COLORS[i], bosses: [], members: [], territories: new Set(), influence: 50, dominator: null };
-      gangs.push(g);
-      for (const h of bosses.slice(i * 2, i * 2 + 2)) {
-        for (const p of ["/obj/item/device/gangtool", "/obj/item/pen/gang", "/obj/item/toy/crayon/spraycan/gang"]) {
-          const it = world.spawn<Item>(p, h.getTurf());
-          if (!h.putInHands(it, false)) (h.slots.back as any)?.storageInsert?.(it, null, true);
-        }
-        mindOf(h).addAntagDatum(new Gangster(g, true));
+/** The bosses each gang starts with */
+export const BOSSES_PER_GANG = 2;
+
+/** Founds the gangs and arms their bosses: the minds are dealt out BOSSES_PER_GANG at a time */
+export function startGangWar(bosses: Mind[], gangCount: number): void {
+  gangs.length = 0;
+  gangWinner = null;
+  const names = shuffle([...GANG_NAMES]);
+  for (let i = 0; i < gangCount; i++) {
+    const g: Gang = { name: names[i], color: GANG_COLORS[i], bosses: [], members: [], territories: new Set(), influence: 50, dominator: null };
+    gangs.push(g);
+    for (const mind of bosses.slice(i * BOSSES_PER_GANG, (i + 1) * BOSSES_PER_GANG)) {
+      const h = mind.current;
+      if (!(h instanceof Human)) continue;
+      for (const path of ["/obj/item/device/gangtool", "/obj/item/pen/gang", "/obj/item/toy/crayon/spraycan/gang"]) {
+        const it = world.spawn<Item>(path, h.getTurf());
+        if (!h.putInHands(it, false)) equipInOneOfSlots(h, it, [["In your backpack", SLOT_IN_BACKPACK]], false);
       }
+      mind.addAntagDatum(new Gangster(g, true));
     }
-  },
-  announce() {
-    world.broadcast("<b>The current game mode is - Gang War!</b><br><b>A violent turf war has erupted on the station!<br>Gangsters - Take over the station with a dominator.<br>Crew - The gangs will try to keep you on the station. Successfully evacuate the station to win.</b>");
-  },
-}));
+  }
+}

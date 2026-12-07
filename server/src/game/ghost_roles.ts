@@ -14,7 +14,9 @@ import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { getSpecies } from "./mobs/species";
 import { notifyGhosts } from "./mobs/observer";
-import { AntagDatum, AntagTeam, Objective } from "./antag/antag";
+import { AntagDatum, AntagTeam } from "./antag/antag";
+import { Objective, ProtectObjectObjective } from "./antag/objective";
+import { PiratePadControl } from "./antag/pirates";
 import type { Atom } from "../engine/atom";
 import { Structure } from "./objects/structures";
 import { addMoodEvent } from "./mood";
@@ -49,22 +51,6 @@ export class SeedVaultSpawn extends MobSpawn {
 export class AshWalkerTeam extends AntagTeam {
   override name = "Ashwalkers";
   override showRoundendReport = false;
-}
-/** /datum/objective/protect_object: the target must survive */
-class ProtectObjectObjective extends Objective {
-  explanation = "";
-  private target: Atom | null = null;
-  constructor() {
-    super(null);
-  }
-  /** set_target() */
-  setTarget(target: Atom): void {
-    this.target = target;
-    this.explanation = `Protect ${target.name} at all costs.`;
-  }
-  check() {
-    return !!this.target && !this.target.destroyed;
-  }
 }
 /** /datum/antagonist/ashwalker: no greeting, no round end report, just the nest to protect */
 export class AshWalkerAntag extends AntagDatum {
@@ -301,10 +287,30 @@ export class SyndicateSpawn extends MobSpawn {
 }
 
 // ---- space pirates ----
+/** /datum/objective/loot: sell enough through the pirate ship's cargo hold */
 class LootObjective extends Objective {
-  explanation = "Acquire valuable loot and store it in designated area.";
-  check() {
-    return this.completed;
+  override explanationText = "Acquire valuable loot and store it in designated area.";
+  private cargoHold: PiratePadControl | null = null;
+  private readonly targetValue = 50000;
+
+  constructor() {
+    super();
+    for (const P of world.instancesOf(PiratePadControl)) {
+      if (P.getTurf()?.area.isType("/area/shuttle/pirate")) {
+        this.cargoHold = P;
+        break;
+      }
+    }
+    this.updateExplanationText();
+  }
+
+  override updateExplanationText(): void {
+    const storageArea = this.cargoHold?.getTurf()?.area;
+    if (storageArea) this.explanationText = `Acquire loot and store ${this.targetValue} of credits worth in ${storageArea.name} cargo hold.`;
+  }
+
+  override checkCompletion(): boolean {
+    return super.checkCompletion() || (this.cargoHold?.points ?? 0) >= this.targetValue;
   }
 }
 export class PirateAntag extends AntagDatum {
@@ -312,7 +318,7 @@ export class PirateAntag extends AntagDatum {
   override greet() {
     this.body?.toChat("<span class='boldannounce'>You are a Space Pirate!</span>");
     this.body?.toChat("<B>The station refused to pay for your protection, protect the ship, siphon the credits from the station and raid it for even more loot.</B>");
-    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
 }
 export class PirateSpawn extends MobSpawn {
@@ -328,7 +334,7 @@ export class PirateSpawn extends MobSpawn {
     m.realName = m.name = `${this.rank} ${pick(names.beginnings)}${pick(names.endings)}`;
     if (m instanceof Human) {
       const a = new PirateAntag();
-      a.objectives.push(new LootObjective(a));
+      a.objectives.push(new LootObjective());
       mindOf(m).addAntagDatum(a);
     }
   }

@@ -25,7 +25,8 @@ import { registerUI } from "../ui";
 import { explosion } from "../explosion";
 import { forceContractDisease, makeDisease } from "../disease/disease";
 import { markHellbound } from "../antag/devil";
-import { AntagDatum, Objective } from "../antag/antag";
+import { AntagDatum } from "../antag/antag";
+import { CustomObjective } from "../antag/objective";
 import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell } from "../spells/spell";
 import { doSmoke } from "../effects/smoke";
 import { ALL_DIRS, CARDINALS, dirOffset } from "@vmstation/shared";
@@ -669,17 +670,7 @@ export class MagicServant extends AntagDatum {
   override name = "Magic Servant";
   override showInRoundend = false;
   setupMaster(M: Mob) {
-    this.objectives.push(new ServeObjective(this, `Serve ${M.realName ?? M.name}.`));
-  }
-}
-class ServeObjective extends Objective {
-  explanation: string;
-  constructor(owner: AntagDatum, text: string) {
-    super(owner);
-    this.explanation = text;
-  }
-  check() {
-    return true;
+    this.objectives.push(new CustomObjective(this.owner, `Serve ${M.realName ?? M.name}.`));
   }
 }
 

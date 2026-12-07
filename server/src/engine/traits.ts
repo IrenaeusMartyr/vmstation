@@ -40,6 +40,8 @@ export enum Trait {
   AlcoholTolerance = "alcohol_tolerance",
   // Antag / admin stuff
   Mindshield = "mindshield",
+  /** TRAIT_DISK_VERIFIER: a mind that can tell the real nuclear disk from a fake */
+  DiskVerifier = "disk-verifier",
   Jaunting = "jaunting",
   Cluwne = "cluwne",
   /** Original TRAIT_ANTIMAGIC: spells and magic projectiles don't take */

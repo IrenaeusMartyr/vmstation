@@ -15,7 +15,6 @@ import { Machinery, BROKEN, NOPOWER } from "./machinery/machinery";
 import { log, LogCategory } from "../log";
 import type { UIHost } from "./ui";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
-import { prob } from "./util";
 import { openUI } from "./ui";
 import { ChatType } from "@vmstation/shared";
 import { transmit, hasTelecomms, gibberish } from "./machinery/telecomms";
@@ -58,9 +57,14 @@ export class Radio extends Item implements UIHost {
   useCommand = false;
   freerange = false;
   syndie = false;
+  /** freqlock: the frequency can't be changed */
+  freqlock = false;
+  /** command: the headset has a high-volume mode */
+  command = false;
 
   override initialize() {
     super.initialize();
+    this.command = !!resolvedVars(this.type).command;
     for (const k of ["keyslot", "keyslot2"] as const) {
       const v = this[k];
       if (typeof v === "string" && typeExists(v)) {
@@ -122,7 +126,7 @@ export class Radio extends Item implements UIHost {
   /** AltClick(): command headsets toggle high-volume mode */
   altClick(user: Mob) {
     if (!this.isType("/obj/item/radio/headset") || !user.adjacent(this) && !user.holds(this) || user.incapacitated()) return false;
-    if (resolvedVars(this.type).command) {
+    if (this.command) {
       this.useCommand = !this.useCommand;
       user.toChat(`<span class='notice'>You toggle high-volume mode ${this.useCommand ? "on" : "off"}.</span>`);
     }
@@ -142,6 +146,7 @@ export class Radio extends Item implements UIHost {
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     switch (action) {
       case "frequency": {
+        if (this.freqlock) return true;
         let f = Math.round(Number(params.value) || 1459);
         if (!this.freerange) f = Math.max(1441, Math.min(1489, f));
         if (f % 2 === 0) f += 1; // Byond radios only use odd frequencies
@@ -304,4 +309,3 @@ world.events.on("hear", (speaker: Atom, text: string, language: string, mode: st
 registerType("/obj/item/encryptionkey", EncryptionKey);
 registerType("/obj/item/radio", Radio);
 registerType("/obj/item/radio/intercom", Intercom);
-void prob;

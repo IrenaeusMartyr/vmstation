@@ -16,10 +16,12 @@ import type { AntagDatum, AntagTeam } from "./antag";
 import { Tank } from "../atmos/machines";
 import { Photo } from "../items/camera";
 import { Stack } from "../items/items";
+import { Storage } from "../items/storage";
 import { SlimeExtract } from "../research/xenobiology";
 import { Intellicard } from "../silicon/aicore";
 import { mainSupermatterEngine } from "../power/engine";
-import { pick } from "../util";
+import { pick, rand } from "../util";
+import { currentRoundState } from "../gamemodes/round_state";
 
 /** Where is_unique_objective() looks for duplicates: minds, antagonist datums or teams */
 export type DupeSearchRange = readonly (Mind | AntagDatum | AntagTeam)[];
@@ -68,8 +70,9 @@ export abstract class Objective {
   /** is_unique_objective(): nobody in the search range has this type of objective about this target */
   protected isUniqueObjective(possibleTarget: unknown, dupeSearchRange: DupeSearchRange): boolean {
     for (const A of dupeSearchRange) {
-      const toCompare = "getAllObjectives" in A ? A.getAllObjectives() : A.objectives;
-      for (const O of toCompare) if (O instanceof this.constructor && O.getTarget() === possibleTarget) return false;
+      const toCompare: readonly Objective[] = "getAllObjectives" in A ? A.getAllObjectives() : A.objectives;
+      const type = this.constructor as abstract new () => Objective;
+      for (const O of toCompare) if (O instanceof type && O.getTarget() === possibleTarget) return false;
     }
     return true;
   }
@@ -121,7 +124,9 @@ export abstract class Objective {
     if (!(H instanceof Human)) return;
     for (const path of specialEquipment) {
       const O = world.spawn<Item>(path, H.getTurf());
-      H.equipInOneOfSlots(O, ["backpack"]);
+      // equip_in_one_of_slots(): the backpack or nowhere
+      const back = H.slots.back;
+      if (!(back instanceof Storage && back.storageInsert(O, null, true))) O.qdel();
     }
   }
 }
@@ -160,19 +165,15 @@ export function consideredAfk(M: Mind | null): boolean {
 export function consideredEscaped(M: Mind): boolean {
   if (!consideredAlive(M) || consideredExiled(M)) return false;
   if (M.forceEscaped) return true;
-  if (objectiveHooks.roundForcedOver()) return true;
+  // SSticker.force_ending, or the station nuked: everyone counts as escaped
+  const round = currentRoundState();
+  if (round.forceEnding() || round.stationWasNuked()) return true;
   if (SSshuttle.mode !== "endgame") return false;
   const location = M.current?.getTurf();
   // Anyone in the shuttle brig doesn't count
   if (!location || location.isType("/turf/open/floor/plasteel/shuttle/red") || location.isType("/turf/open/floor/mineral/plastitanium/red/brig")) return false;
   return onCentCom(location) || onSyndieBase(location);
 }
-
-/** What the objectives need from the round, set by the ticker */
-export const objectiveHooks = {
-  /** SSticker.force_ending, or the station nuked: everyone counts as escaped */
-  roundForcedOver: (): boolean => false,
-};
 
 /** The target's job, or their special role for objectives found by special role */
 function targetRole(target: Mind, byRole: boolean): string {
@@ -422,7 +423,7 @@ export class EscapeWithIdentityObjective extends EscapeObjective {
     for (const M of this.getOwners()) {
       const H = M.current;
       if (!(H instanceof Human) || !consideredEscaped(M)) continue;
-      if (H.dna.realName === this.targetRealName && (H.getIdName() === this.targetRealName || this.targetMissingId)) return true;
+      if (H.realName === this.targetRealName && (H.getIdName() === this.targetRealName || this.targetMissingId)) return true;
     }
     return false;
   }
@@ -458,6 +459,17 @@ export class MartyrObjective extends Objective {
       if (M.current instanceof Living && M.current.suiciding) return false;
     }
     return true;
+  }
+}
+
+/** /datum/objective/nuclear */
+export class NuclearObjective extends Objective {
+  override name = "nuclear";
+  override explanationText = "Destroy the station with a nuclear device.";
+  override martyrCompatible = true;
+
+  override checkCompletion(): boolean {
+    return currentRoundState().stationWasNuked();
   }
 }
 
@@ -578,6 +590,11 @@ export class StealObjective extends Objective {
     return null;
   }
 
+  /** set_target() with one of the original objective items, by its target type */
+  setTargetItem(targetItem: string): void {
+    this.setTarget(STEAL_ITEMS.find((item) => item.targetItem === targetItem) ?? null);
+  }
+
   /** set_target() */
   protected setTarget(item: ObjectiveItem | null): void {
     if (!item) {
@@ -674,6 +691,43 @@ export class DestroyObjective extends Objective {
 export class InternalDestroyObjective extends DestroyObjective {
   /** Already eliminated */
   stolen = false;
+}
+
+/** The space ninja's suit, which keeps the research nodes it downloads */
+const NINJA_SUIT = "/obj/item/clothing/suit/space/space_ninja";
+
+/** Anything holding downloaded research nodes */
+interface ResearchStore {
+  readonly storedResearch: ReadonlySet<string>;
+}
+
+/** /datum/objective/download: research nodes, copied into the ninja suit (or onto tech disks) */
+export class DownloadObjective extends Objective {
+  override name = "download";
+
+  /** gen_amount_goal() */
+  genAmountGoal(): number {
+    this.targetAmount = rand(20, 40);
+    this.updateExplanationText();
+    return this.targetAmount;
+  }
+
+  override updateExplanationText(): void {
+    super.updateExplanationText();
+    this.explanationText = `Download ${this.targetAmount} research node${this.targetAmount === 1 ? "" : "s"}.`;
+  }
+
+  override checkCompletion(): boolean {
+    const checking = new Set<string>();
+    for (const owner of this.getOwners()) {
+      const M = owner.current;
+      if (!(M instanceof Human) || M.stat === Stat.Dead) continue;
+      const suit = M.slots.wear_suit;
+      if (!suit?.isType(NINJA_SUIT) || !("storedResearch" in suit)) continue;
+      for (const id of (suit as Item & ResearchStore).storedResearch) checking.add(id);
+    }
+    return checking.size >= this.targetAmount;
+  }
 }
 
 /** /datum/objective/custom: an admin's own words */

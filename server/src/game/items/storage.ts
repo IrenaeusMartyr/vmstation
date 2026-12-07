@@ -4,6 +4,7 @@ import { populate } from "../objects/populate";
 import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
+import type { Human, SlotName } from "../mobs/human";
 import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
@@ -313,4 +314,21 @@ export class Storage extends Item implements UIHost {
 }
 
 registerType("/obj/item/storage", Storage);
-void ({} as Atom);
+
+/** SLOT_IN_BACKPACK: equip_in_one_of_slots() puts the item in whatever is on the back */
+export const SLOT_IN_BACKPACK = "in_backpack";
+
+/**
+ * equip_in_one_of_slots(): the first of the labelled slots that takes the item, returning its label. If none
+ * does, the item is deleted unless told otherwise.
+ */
+export function equipInOneOfSlots(H: Human, item: Item, slots: readonly (readonly [string, SlotName | typeof SLOT_IN_BACKPACK])[], qdelOnFail = true): string | null {
+  for (const [label, slot] of slots) {
+    if (slot === SLOT_IN_BACKPACK) {
+      const back = H.slots.back;
+      if (back instanceof Storage && back.storageInsert(item, null, true)) return label;
+    } else if (H.equipToSlot(item, slot)) return label;
+  }
+  if (qdelOnFail) item.qdel();
+  return null;
+}

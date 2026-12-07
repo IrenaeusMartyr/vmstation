@@ -12,7 +12,8 @@ import { registerType } from "../engine/registry";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Machinery } from "./machinery/machinery";
-import { AntagDatum, HijackObjective } from "./antag/antag";
+import { AntagDatum } from "./antag/antag";
+import { HijackObjective } from "./antag/objective";
 import { getDNA } from "./genetics/dna";
 import { defineStatus, applyStatus, hasStatus } from "./status_effects";
 import { registerUI } from "./ui";
@@ -30,7 +31,7 @@ const isSpecial = (h: Human): boolean => !!h.mind?.isAntag();
 export class WishgranterAvatar extends AntagDatum {
   override name = "Wishgranter Avatar";
   override onGain() {
-    this.objectives.push(new HijackObjective(this));
+    this.objectives.push(new HijackObjective(this.owner));
     this.givePowers();
     super.onGain();
   }
@@ -38,7 +39,7 @@ export class WishgranterAvatar extends AntagDatum {
     const b = this.body;
     if (!b) return;
     b.toChat("<B>Your inhibitions are swept away, the bonds of loyalty broken, you are free to murder as you please!</B>");
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
   givePowers() {
     const h = this.body;

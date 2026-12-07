@@ -9,8 +9,8 @@ import { Human, randomName } from "../mobs/human";
 import { AntagDatum } from "../antag/antag";
 import { makeAbductorTeam } from "../antag/abductor";
 import { blobEventSpawn } from "../antag/blob/index";
-import { NukeOp, nukeState } from "../antag/nukeops";
-import { giveUplink } from "../antag/traitor";
+import { LoneOperative, OperativeRole } from "../antag/nukeops";
+import { SpecialRole } from "../antag/roles";
 import { equipOutfit, landmarks, spawnPointFor } from "../jobs";
 import { applyPrefsToHuman } from "../preferences";
 import type { Player } from "../../net/player";
@@ -66,32 +66,21 @@ registerEvent({ id: "blob", name: "Blob", path: "/datum/round_event_control/blob
 })() });
 
 // ---- lone operative ----
-/** /datum/antagonist/nukeop/lone: one operative with the full kit and the station self-destruct's code */
-class LoneOperative extends NukeOp {
-  override name = "Lone Operative";
-}
 registerEvent({ id: "operative", name: "Lone Operative", path: "/datum/round_event_control/operative", fallbackWeight: 0, maxOccurrences: 1, run: () => void (async () => {
-  const candidates = await pollGhosts("Do you want to play as a lone operative?", 30);
+  const candidates = (await pollGhosts("Do you want to play as a lone operative?", 30)).filter((p) => !p.roleBans.has(SpecialRole.Operative));
   if (!candidates.length) return;
-  const spots = landmarks("/obj/effect/landmark/carpspawn").map((l) => l.getTurf()!).filter(Boolean);
-  if (!spots.length) return;
-  const p = pick(candidates);
-  const h = makeBody(pick(spots));
-  p.setMob(h);
-  equipOutfit(h, "/datum/outfit/syndicate/full");
-  // assign_nuke(): the station's self-destruct takes the code they memorised
-  if (!nukeState.code) nukeState.code = String(rand(10000, 99999));
-  const op = new LoneOperative();
-  op.leader = true;
-  mindOf(h).addAntagDatum(op);
-  // /datum/outfit/syndicate/full: 25 telecrystals in the radio
-  const radio = h.slots.ears ?? h.getActiveHeld();
-  if (radio) {
-    const u = giveUplink(radio, h, 25, true);
-    h.toChat(`<span class='notice'>Your uplink is in your ${e(radio.name)}: use it in hand and type the code <b>${e(u.code)}</b> as its frequency... or just use the Uplink button.</span>`);
-  }
-  messageAdmins(`${e(p.ckey)} has been made into lone operative by an event.`);
-  log(LogCategory.Game, `${p.ckey} was spawned as a lone operative by an event.`);
+  const selected = pick(candidates);
+  const spawnLocs = landmarks("/obj/effect/landmark/carpspawn").flatMap((l) => l.getTurf() ?? []);
+  if (!spawnLocs.length) return;
+  const operative = makeBody(pick(spawnLocs));
+  selected.setMob(operative);
+  const mind = mindOf(operative);
+  mind.assignedRole = OperativeRole.Lone;
+  mind.specialRole = OperativeRole.Lone;
+  mind.active = true;
+  mind.addAntagDatum(new LoneOperative());
+  messageAdmins(`${e(selected.ckey)} has been made into lone operative by an event.`);
+  log(LogCategory.Game, `${selected.ckey} was spawned as a lone operative by an event.`);
 })() });
 
 // ---- the fake nuclear explosion ----

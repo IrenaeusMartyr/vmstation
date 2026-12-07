@@ -19,7 +19,8 @@ import { registerDiseaseClass, canContractDisease, forceContractDisease, airborn
 import { AdvanceDisease, Symptom, makeSymptom, archiveDiseases, ADVANCE_CURES } from "../disease/advance";
 import { addInfective } from "../disease/infective";
 import { REAGENTS } from "../reagents/holder";
-import { AntagDatum, Objective } from "./antag";
+import { AntagDatum } from "./antag";
+import { Objective } from "./objective";
 import { SSshuttle } from "../shuttle/emergency";
 import { pollGhosts } from "../ghost_poll";
 import { registerEvent } from "../events/events";
@@ -648,18 +649,19 @@ function sentientDiseaseOverminds(): SentientDisease[] {
 // ---- the antagonist (disease_datum.dm) ----
 
 export class DiseaseInfectObjective extends Objective {
-  explanation = "Survive and infect as many people as possible.";
-  check() {
-    const D = (this.owner as DiseaseAntag).overmind;
+  override explanationText = "Survive and infect as many people as possible.";
+  override checkCompletion(): boolean {
+    const D = this.owner?.current;
+    if (!(D instanceof SentientDisease)) return false;
     // It should not exist without hosts, but better safe than sorry
-    return !!D && !D.destroyed && D.hosts.size > 0;
+    return !D.destroyed && D.hosts.size > 0;
   }
 }
 export class DiseaseInfectCentcomObjective extends Objective {
-  explanation = "Ensure that at least one infected host escapes on the shuttle or an escape pod.";
-  check() {
-    const D = (this.owner as DiseaseAntag).overmind;
-    if (!D || D.destroyed) return false;
+  override explanationText = "Ensure that at least one infected host escapes on the shuttle or an escape pod.";
+  override checkCompletion(): boolean {
+    const D = this.owner?.current;
+    if (!(D instanceof SentientDisease) || D.destroyed) return false;
     for (const L of D.hosts.keys()) {
       const T = L.getTurf();
       if (SSshuttle.escaped(L) || T?.area.isType("/area/centcom") || T?.area.isType("/area/syndicate_mothership")) return true;
@@ -676,22 +678,29 @@ export class DiseaseAntag extends AntagDatum {
     super();
     this.overmind = overmind;
     overmind.antag = this;
-    this.objectives.push(new DiseaseInfectObjective(this), new DiseaseInfectCentcomObjective(this));
+  }
+  override onGain() {
+    if (this.owner) {
+      this.owner.specialRole = "Sentient Disease";
+      this.owner.assignedRole = "Sentient Disease";
+    }
+    this.objectives.push(new DiseaseInfectObjective(this.owner), new DiseaseInfectCentcomObjective(this.owner));
+    super.onGain();
   }
   override greet() {
     const D = this.overmind;
     D?.toChat("<span class='notice'>You are the Sentient Disease!</span>");
     D?.toChat("<span class='notice'>Infect members of the crew to gain adaptation points, and spread your infection further.</span>");
-    this.objectives.forEach((o, i) => D?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => D?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
   override roundendReport(): string {
     const result: string[] = [`<b>Disease name:</b> ${e(this.diseaseName)}`, `<b>${e(this.overmind?.realName ?? "?")}</b> (${e(this.ckey ?? "?")})`];
     let win = true;
     let objectivesText = "";
     this.objectives.forEach((o, i) => {
-      if (o.check()) objectivesText += `<br><b>Objective #${i + 1}</b>: ${e(o.explanation)} <span class='greentext' style='color:#3a3'>Success!</span>`;
+      if (o.checkCompletion()) objectivesText += `<br><b>Objective #${i + 1}</b>: ${e(o.explanationText)} <span class='greentext' style='color:#3a3'>Success!</span>`;
       else {
-        objectivesText += `<br><b>Objective #${i + 1}</b>: ${e(o.explanation)} <span class='redtext' style='color:#d33'>Fail.</span>`;
+        objectivesText += `<br><b>Objective #${i + 1}</b>: ${e(o.explanationText)} <span class='redtext' style='color:#d33'>Fail.</span>`;
         win = false;
       }
     });

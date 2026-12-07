@@ -9,7 +9,7 @@ import { escapeHtml } from "../../engine/atom";
 import { resolvedVars } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
 import { SSticker } from "../ticker";
-import { priorityAnnounce, minorAnnounce } from "../announce";
+import { priorityAnnounce, minorAnnounce, messageAdmins } from "../announce";
 import { Space } from "../turfs/turfs";
 import { Light } from "../machinery/lights";
 import { powerFail } from "../power/power_failure";
@@ -144,6 +144,10 @@ const EVENTS: RoundEvent[] = [
   } },
 ];
 
+/** The minutes between random events, before Summon Events speeds them up */
+const DEFAULT_FREQUENCY_LOWER = 5;
+const DEFAULT_FREQUENCY_UPPER = 10;
+
 class EventSubsystem extends Subsystem {
   override name = "events";
   override wait = 600;
@@ -152,8 +156,22 @@ class EventSubsystem extends Subsystem {
   counts = new Map<string, number>();
   /** Summon Events: wizard events only, between these many minutes apart */
   wizardMode = false;
-  frequencyLower = 5;
-  frequencyUpper = 10;
+  frequencyLower = DEFAULT_FREQUENCY_LOWER;
+  frequencyUpper = DEFAULT_FREQUENCY_UPPER;
+
+  /** toggleWizardmode() */
+  toggleWizardmode(): void {
+    this.wizardMode = !this.wizardMode;
+    const state = this.wizardMode ? `enabled, events will occur every ${this.frequencyLower} to ${this.frequencyUpper} minutes` : "disabled";
+    messageAdmins(`Summon Events has been ${state}!`);
+    log(LogCategory.Game, `Summon Events was ${state}!`);
+  }
+
+  /** resetFrequency() */
+  resetFrequency(): void {
+    this.frequencyLower = DEFAULT_FREQUENCY_LOWER;
+    this.frequencyUpper = DEFAULT_FREQUENCY_UPPER;
+  }
   /** summonevents(): the first casting turns wizard mode on, every later one makes events come faster */
   summonEvents() {
     if (!this.wizardMode) {
@@ -183,7 +201,7 @@ class EventSubsystem extends Subsystem {
       if (e.canSpawn && !e.canSpawn()) return false;
       const v = resolvedVars(e.path);
       // gamemode_blacklist and gamemode_whitelist, by the mode's config tag
-      const tag = SSticker.mode?.name ?? "";
+      const tag = SSticker.mode?.configTag ?? "";
       const black = Array.isArray(v.gamemodeBlacklist) ? (v.gamemodeBlacklist as unknown[]).map(String) : [];
       const white = Array.isArray(v.gamemodeWhitelist) ? (v.gamemodeWhitelist as unknown[]).map(String) : [];
       if (black.length && black.includes(tag)) return false;

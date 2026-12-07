@@ -11,12 +11,13 @@ import { registerType } from "../../engine/registry";
 import { AshDrake } from "../mining/megafauna";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum, Objective } from "./antag";
+import { AntagDatum } from "./antag";
+import { AssassinateObjective, SurviveObjective } from "./objective";
 import { SSshuttle } from "../shuttle/emergency";
 import { registerEvent } from "../events/events";
 import { runTimedEvent } from "../events/round_event";
 import { pollGhosts } from "../ghost_poll";
-import { landmarks, jobList } from "../jobs";
+import { landmarks, getAllHeads } from "../jobs";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
@@ -51,38 +52,25 @@ export class SpaceDragon extends AshDrake {
 }
 registerType("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", SpaceDragon);
 
-class KillHeadObjective extends Objective {
-  explanation = "Free objective.";
-  target: Human | null = null;
-  constructor(owner: AntagDatum) {
-    super(owner);
-    const heads = new Set(jobList().filter((j) => j.isHead).map((j) => j.title));
-    const pool = [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.ckey && m.stat !== Stat.Dead && !!m.job && heads.has(m.job));
-    if (pool.length) {
-      this.target = pick(pool);
-      this.explanation = `Assassinate ${this.target.realName}, the ${this.target.job}.`;
-    }
-  }
-  check() {
-    const t = this.target;
-    return !t || t.destroyed || t.stat === Stat.Dead || (t.z !== world.stationZ && !SSshuttle.escaped(t));
-  }
-}
-class DragonSurvive extends Objective {
-  explanation = "Stay alive until the end.";
-  constructor(owner: AntagDatum, private dragon: SpaceDragon) {
-    super(owner);
-  }
-  check() {
-    return !this.dragon.destroyed && this.dragon.stat !== Stat.Dead;
-  }
-}
 
 export class SpaceDragonAntag extends AntagDatum {
   override name = "Space Dragon";
   constructor(readonly dragon: SpaceDragon) {
     super();
-    this.objectives.push(new KillHeadObjective(this), new DragonSurvive(this, dragon));
+  }
+
+  /** forge_objectives(): kill one of the heads, and live */
+  private forgeObjectives(): void {
+    const heads = getAllHeads();
+    const kill = new AssassinateObjective(this.owner);
+    kill.target = heads.length ? pick(heads) : null;
+    kill.updateExplanationText();
+    this.objectives.push(kill, new SurviveObjective(this.owner));
+  }
+
+  override onGain(): void {
+    this.forgeObjectives();
+    super.onGain();
   }
   override greet() {
     const d = this.dragon;
@@ -95,7 +83,7 @@ export class SpaceDragonAntag extends AntagDatum {
       "<b>Attacking dead bodies will allow me to gib them to restore health.</b>",
       "<b>From the wizard's writings, he had been studying this station and its hierarchy.  From this, I know who leads the station, and will kill them so the station underlings see me as their new leader.</b>",
     ]) d.toChat(l);
-    this.objectives.forEach((o, i) => d.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => d.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
     d.client?.sendSound({ file: "sound/magic/demon_attack1", volume: 100 });
   }
 }

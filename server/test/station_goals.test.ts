@@ -21,7 +21,8 @@ test("station goals", async () => {
   h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
 
   // One goal a round, and its crates become orderable
-  goals.generateStationGoals();
+  const { pickMode } = await import("../src/game/gamemodes/game_mode");
+  pickMode("secret_extended").generateStationGoals();
   assert.equal(goals.stationGoals.length, 1);
   const g = goals.stationGoals[0];
   const special = cargo.supplyPacks().find((p) => p.id === g.packs[0]);

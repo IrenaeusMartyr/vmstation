@@ -3,14 +3,15 @@
 import type { Human } from "../mobs/human";
 import type { Mind } from "../mind";
 import { AI } from "../mobs/silicon";
-import { allAntags, type AntagDatum, AssassinateObjective, EscapeObjective } from "../antag/antag";
-import { Traitor, rollCodewords } from "../antag/traitor";
+import { allAntags, type AntagDatum } from "../antag/antag";
+import { AssassinateObjective, EscapeObjective } from "../antag/objective";
+import { Traitor } from "../antag/traitor";
 import { MalfAntag } from "../antag/malf";
 import { BrotherTeam, BloodBrother } from "../antag/brothers";
 import { Changeling } from "../antag/changeling";
 import { SpecialRole } from "../antag/roles";
 import { prob, rand, shuffle } from "../util";
-import { GameMode, registerGameMode } from "./game_mode";
+import { GameMode, joinedPlayerCount, registerGameMode } from "./game_mode";
 import { gameOptions } from "./game_options";
 
 /** /datum/game_mode/traitor */
@@ -63,7 +64,6 @@ export class TraitorMode extends GameMode {
   }
 
   override postSetup(): boolean {
-    rollCodewords();
     for (const traitor of this.preTraitors) this.addTimer(() => traitor.addAntagDatum(this.newTraitorDatum(traitor)), rand(10, 100));
     super.postSetup();
     // Not ready until every traitor has their role
@@ -79,7 +79,7 @@ export class TraitorMode extends GameMode {
 
   override makeAntagChance(character: Human): void {
     const tsc = gameOptions.traitorScalingCoeff;
-    const joined = this.joinedPlayerCount();
+    const joined = joinedPlayerCount();
     const cap = Math.min(Math.round(joined / (tsc * 2)) + 2 + this.numModifier, Math.round(joined / tsc) + this.numModifier);
     const count = traitorCount() + this.preTraitors.length;
     // The upper cap on latejoin antagonists
@@ -135,10 +135,10 @@ export class InternalAffairsMode extends TraitorMode {
     const target = this.targetList.get(mind);
     if (target) {
       agent.giveObjectives = false;
-      const kill = new AssassinateObjective(agent);
-      kill.target = target.current as Human | null;
-      kill.explanation = `Assassinate ${target.name}, the ${target.assignedRole ?? "crewmember"}. They're an agent too, and someone is coming for you.`;
-      agent.objectives.push(kill, new EscapeObjective(agent));
+      const kill = new AssassinateObjective(mind);
+      kill.target = target;
+      kill.updateExplanationText();
+      agent.objectives.push(kill, new EscapeObjective(mind));
     }
     return agent;
   }
@@ -276,7 +276,7 @@ export class TraitorChangelingMode extends TraitorMode {
 
   override makeAntagChance(character: Human): void {
     const csc = gameOptions.changelingScalingCoeff;
-    const joined = this.joinedPlayerCount();
+    const joined = joinedPlayerCount();
     const cap = Math.min(Math.round(joined / (csc * 4)) + 2, Math.round(joined / (csc * 2)));
     if (this.changelings.length >= cap) {
       super.makeAntagChance(character);

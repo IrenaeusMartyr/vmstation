@@ -22,7 +22,7 @@ import { registerUI } from "../ui";
 import { findSafeTurf } from "../combat/magic";
 import { getOrgan, Organ } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
-import { AntagDatum, Objective } from "./antag";
+import { AntagDatum } from "./antag";
 import { Apprentice, APPRENTICE_DESTRUCTION, APPRENTICE_BLUESPACE, APPRENTICE_HEALING, APPRENTICE_ROBELESS } from "./wizard";
 import { log, LogCategory } from "../../log";
 import { registerEvent } from "../events/events";

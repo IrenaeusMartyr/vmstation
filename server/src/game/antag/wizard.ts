@@ -9,24 +9,25 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Human } from "../mobs/human";
-import { AntagDatum, Objective, AssassinateObjective, StealObjective, EscapeObjective, SurviveObjective, HijackObjective, ProtectObjective } from "./antag";
+import { AntagDatum } from "./antag";
+import { AssassinateObjective, CustomObjective, EscapeObjective, HijackObjective, Objective, ProtectObjective, StealObjective, SurviveObjective, getAllContents } from "./objective";
 import { messageAdmins } from "../announce";
 import { unlockGun } from "../combat/pins";
 import { antiMagicCheck } from "../combat/anti_magic";
-import { registerMode } from "../gamemodes/modes";
 import { equipOutfit, landmarks } from "../jobs";
 import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, shuffle } from "../util";
+import { pick, prob, rand } from "../util";
 import { typeExists } from "../../engine/typetree";
 import { Observer } from "../mobs/observer";
 import { gainTraumaType } from "../medical/traumas";
 import { namesFile } from "../strings";
-import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
 import { createSpell, mindAddSpell, mindRemoveAllSpells, spellsOf, hasSpell } from "../spells/spell";
 import { timestopHooks } from "../effects/timestop";
-import { mindOf } from "../mind";
+import { mindOf, type Mind } from "../mind";
+import { SpellGranter } from "../spells/granters";
+import { Living } from "../mobs/living";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 const SPELL = "/obj/effect/proc_holder/spell";
@@ -84,14 +85,24 @@ export class Wizard extends AntagDatum {
   }
   /** create_objectives() */
   createObjectives() {
+    const has = (type: abstract new (...args: never[]) => Objective) => this.objectives.some((O) => O instanceof type);
+    const add = <T extends Objective>(O: T, findTarget = false): T => {
+      if (findTarget) O.findTarget();
+      this.objectives.push(O);
+      return O;
+    };
     const r = rand(1, 100);
     if (r <= 30) {
-      this.objectives.push(new AssassinateObjective(this), new EscapeObjective(this));
+      add(new AssassinateObjective(this.owner), true);
+      if (!has(EscapeObjective)) add(new EscapeObjective(this.owner));
     } else if (r <= 60) {
-      this.objectives.push(new StealObjective(this), new EscapeObjective(this));
+      add(new StealObjective(this.owner), true);
+      if (!has(EscapeObjective)) add(new EscapeObjective(this.owner));
     } else if (r <= 85) {
-      this.objectives.push(new AssassinateObjective(this), new StealObjective(this), new SurviveObjective(this));
-    } else this.objectives.push(new HijackObjective(this));
+      add(new AssassinateObjective(this.owner), true);
+      add(new StealObjective(this.owner), true);
+      if (!has(SurviveObjective)) add(new SurviveObjective(this.owner));
+    } else if (!has(HijackObjective)) add(new HijackObjective(this.owner));
   }
   /** on_removal(): every spell goes with it */
   override onRemoval() {
@@ -123,7 +134,7 @@ export class Wizard extends AntagDatum {
     if (!b) return;
     b.toChat("<span class='boldannounce'>You are the Space Wizard!</span>");
     b.toChat("<B>The Space Wizards Federation has given you the following tasks:</B>");
-    this.objectives.forEach((o, i) => b.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanation)}`));
+    this.objectives.forEach((o, i) => b.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanationText)}`));
     b.toChat("You will find a list of available spells in your spell book. Choose your magic arsenal carefully.");
     b.toChat("The spellbook is bound to you, and others cannot use it.");
     b.toChat("In your pockets you will find a teleport scroll. Use it as needed.");
@@ -170,18 +181,6 @@ export const wizards = new Set<Wizard>();
 /** iswizard() */
 export const isWizard = (m: Mob): boolean => !!m.mind?.hasAntagDatum(Wizard);
 
-/** /datum/objective/protect for the apprentice: their master */
-export class ProtectMasterObjective extends Objective {
-  explanation: string;
-  constructor(owner: AntagDatum, readonly master: Human) {
-    super(owner);
-    this.explanation = `Protect ${master.realName}, the wizard.`;
-  }
-  check() {
-    return !this.master.destroyed && this.master.stat !== Stat.Dead;
-  }
-}
-
 /** /datum/antagonist/wizard/apprentice */
 export class Apprentice extends Wizard {
   override name = "Wizard Apprentice";
@@ -193,7 +192,7 @@ export class Apprentice extends Wizard {
   }
   override greet() {
     this.body?.toChat(`<B>You are ${escapeHtml(this.master.realName)}'s apprentice! You are bound by magic contract to follow their orders and help them in accomplishing their goals.`);
-    this.objectives.forEach((o, i) => this.body?.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanation)}`));
+    this.objectives.forEach((o, i) => this.body?.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanationText)}`));
   }
   override register() {
     apprentices.add(this);
@@ -232,7 +231,10 @@ export class Apprentice extends Wizard {
     }
   }
   override createObjectives() {
-    this.objectives.push(new ProtectMasterObjective(this, this.master));
+    const protect = new ProtectObjective(this.owner);
+    protect.target = this.master.mind;
+    protect.explanationText = `Protect ${this.master.realName}, the wizard.`;
+    this.objectives.push(protect);
   }
 }
 /** SSticker.mode.apprentices */
@@ -245,7 +247,7 @@ export class Imposter extends Apprentice {
   override moveToLair = false;
   override greet() {
     this.body?.toChat("<B>You are an imposter! Trick and confuse the crew to misdirect malice from your handsome original!</B>");
-    this.objectives.forEach((o, i) => this.body?.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanation)}`));
+    this.objectives.forEach((o, i) => this.body?.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanationText)}`));
   }
   override equipWizard() {
     const masterMob = this.master;
@@ -279,12 +281,7 @@ export class AcademyTeacher extends Wizard {
     Implant.implant?.(M);
   }
   override createObjectives() {
-    this.objectives.push(new (class extends Objective {
-      explanation = "Protect Wizard Academy from the intruders";
-      check() {
-        return true;
-      }
-    })(this));
+    this.objectives.push(new CustomObjective(this.owner, "Protect Wizard Academy from the intruders"));
   }
 }
 
@@ -301,32 +298,28 @@ const SPECIALIST_MAGIC_PROB = 2;
 /** GLOB.summon_guns_triggered / summon_magic_triggered: the chance each recipient turns survivalist */
 const survivorChance = { guns: 0, magic: 0 };
 
-/** steal_five_of_type: hold five guns (or five magical artefacts, unused spellbooks counting) */
-class StealFiveObjective extends Objective {
-  explanation: string;
-  constructor(owner: AntagDatum, private kind: "guns" | "magic") {
+/** /datum/objective/steal_five_of_type/summon_guns and summon_magic: five guns, or five magical artefacts */
+class StealFiveOfTypeObjective extends Objective {
+  constructor(owner: Mind | null, private readonly kind: "guns" | "magic") {
     super(owner);
-    this.explanation = kind === "guns" ? "Steal at least five guns!" : "Steal at least five magical artefacts!";
+    this.name = kind === "guns" ? "steal guns" : "steal magic";
+    this.explanationText = kind === "guns" ? "Steal at least five guns!" : "Steal at least five magical artefacts!";
   }
-  check() {
-    const b = this.owner?.body;
-    if (!b || b.stat === Stat.Dead) return false;
-    let n = 0;
-    for (const i of b.allItems()) {
-      if (this.kind === "guns") {
-        if (i.isType("/obj/item/gun")) n++;
-      } else if (i.isType("/obj/item/book/granter/spell")) {
-        const g = i as Item & { used?: boolean; oneuse?: boolean };
-        if (!g.used || !g.oneuse) n++;
-      } else if (SUMMONED_MAGIC_OBJECTIVES.some((t) => i.isType(t))) n++;
+  override checkCompletion(): boolean {
+    let stolenCount = 0;
+    for (const M of this.getOwners()) {
+      if (!(M.current instanceof Living)) continue;
+      for (const I of getAllContents(M.current)) {
+        if (!I.isType("/obj")) continue;
+        if (this.kind === "guns") {
+          if (I.isType("/obj/item/gun")) stolenCount++;
+        } else if (I instanceof SpellGranter) {
+          // A spellbook still counts while it has powers
+          if (!I.used || !I.oneuse) stolenCount++;
+        } else if (SUMMONED_MAGIC_OBJECTIVES.some((t) => I.isType(t))) stolenCount++;
+      }
     }
-    return n >= 5;
-  }
-}
-class SurvivalistSurvive extends Objective {
-  explanation = "Stay alive until the end.";
-  check() {
-    return !!this.owner?.body && this.owner?.body.stat !== Stat.Dead;
+    return stolenCount >= 5;
   }
 }
 /** /datum/antagonist/survivalist/guns and /magic (the Amateur Magician) */
@@ -337,14 +330,14 @@ export class Survivalist extends AntagDatum {
     if (kind === "magic") this.name = "Amateur Magician";
   }
   override onGain() {
-    this.objectives.push(new StealFiveObjective(this, this.kind), new SurvivalistSurvive(this));
+    this.objectives.push(new StealFiveOfTypeObjective(this.owner, this.kind), new SurviveObjective(this.owner));
     super.onGain();
   }
   override greet() {
     const b = this.body;
     if (!b) return;
     b.toChat(`<B>You are the survivalist!${this.kind === "guns" ? "Your own safety matters above all else, and the only way to ensure your safety is to stockpile weapons! Grab as many guns as possible, by any means necessary. Kill anyone who gets in your way." : "Grow your newfound talent! Grab as many magical artefacts as possible, by any means necessary. Kill anyone who gets in your way."}</B>`);
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
+    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
     if (this.kind === "magic") b.toChat("<span class='notice'>As a wonderful magician, you should remember that spellbooks don't mean anything if they are used up.</span>");
   }
 }
@@ -428,28 +421,6 @@ export function summonEvents() {
   world.events.emit("summonEvents");
 }
 
-
-registerMode("wizard", () => ({
-  name: "wizard",
-  publicName: "secret",
-  minPlayers: 20,
-  probability: 4,
-  postSetup(crew: Player[]) {
-    const p = shuffle(crew.filter((x) => x.prefs.beSpecial.includes("wizard") && !x.roleBans.has("wizard")))[0];
-    if (!p) return;
-    const spot = wizardStart()[0];
-    if (!spot) return;
-    const old = p.mob;
-    const h = world.spawn<Human>("/mob/living/carbon/human", spot);
-    h.realName = h.name = `${pick(namesFile("wizardfirst"))} ${pick(namesFile("wizardsecond"))}`;
-    p.setMob(h);
-    old?.qdel();
-    makeWizard(h);
-  },
-  announce() {
-    world.broadcast("<b>The current game mode is - Wizard!</b><br><b>There is a <span class='danger'>SPACE WIZARD</span> on the station. You can't let him achieve his objective!</b>");
-  },
-}));
 
 /** mind.make_Wizard(): the wizard role, off to the lair */
 export function makeWizard(h: Human) {

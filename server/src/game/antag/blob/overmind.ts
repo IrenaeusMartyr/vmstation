@@ -18,7 +18,8 @@ import { priorityAnnounce, setSecurityLevel, messageAdmins } from "../../announc
 import { pollGhosts } from "../../ghost_poll";
 import { prompts } from "../../input";
 import { addVerb } from "../../verbs";
-import { AntagDatum, Objective } from "../antag";
+import { AntagDatum } from "../antag";
+import { Objective } from "../objective";
 import { landmarks } from "../../jobs";
 import { log, LogCategory } from "../../../log";
 import { pick, rand, shuffle, timeText } from "../../util";
@@ -789,8 +790,8 @@ addVerb({ name: "blob_help", label: "*Blob Help*", category: "Blob", available: 
 
 /** /datum/objective/blob_takeover */
 export class BlobTakeoverObjective extends Objective {
-  explanation = "Reach critical mass!";
-  check() {
+  override explanationText = "Reach critical mass!";
+  override checkCompletion(): boolean {
     return this.completed;
   }
 }
@@ -805,7 +806,7 @@ export class BlobAntag extends AntagDatum {
   constructor(overmind: Overmind | null = null) {
     super();
     this.overmind = overmind;
-    this.objectives.push(new BlobTakeoverObjective(this));
+    this.objectives.push(new BlobTakeoverObjective(this.owner));
   }
   override onGain() {
     // Non-overminds get the Pop action
@@ -829,7 +830,7 @@ export class BlobAntag extends AntagDatum {
   }
   override roundendReport(): string {
     const who = `<b>${e(this.overmind?.realName ?? this.body?.realName ?? "?")}</b> (${e(this.ckey ?? "?")})`;
-    const won = this.objectives.every((o) => o.check());
+    const won = this.objectives.every((o) => o.checkCompletion());
     let out = `${who} was a Blob.<br><b>Objective #1</b>: Reach critical mass! ${won ? "<span class='good' style='color:#3a3'>Success!</span>" : "<span class='bad' style='color:#d33'>Fail.</span>"}`;
     // The largest it grew, for blobs that lost
     if (this.overmind && !this.overmind.victoryInProgress) out += `<br><b>${e(this.ckey ?? "?")}</b> took over ${this.overmind.maxCount} tiles at the height of its growth.`;

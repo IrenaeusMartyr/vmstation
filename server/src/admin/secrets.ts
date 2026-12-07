@@ -251,18 +251,12 @@ const SECRETS: Record<string, Secret> = {
     const text = v.trim().slice(0, 1024);
     if (!text) return;
     const { Traitor } = await import("../game/antag/traitor");
-    const { Objective } = await import("../game/antag/antag");
-    class AdminObjective extends Objective {
-      explanation = text;
-      check() {
-        return true;
-      }
-    }
+    const { CustomObjective } = await import("../game/antag/objective");
     for (const m of world.mobs) {
       if (!(m instanceof Human) || m.stat === Stat.Dead || !m.client || m.mind?.isAntag()) continue;
       const t = new Traitor();
       t.giveObjectives = false;
-      t.objectives.push(new AdminObjective(t));
+      t.objectives.push(new CustomObjective(m.mind ?? mindOf(m), text));
       mindOf(m).addAntagDatum(t);
     }
     messageAdmins(`${p.ckey} used everyone is a traitor secret. Objective is ${text}`);

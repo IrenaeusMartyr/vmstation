@@ -8,11 +8,12 @@ test("monkey mode", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const M = await import("../src/game/antag/monkey");
-  const { modes } = await import("../src/game/gamemodes/modes");
+  const { mindOf } = await import("../src/game/mind");
+  const { modeTags } = await import("../src/game/gamemodes/game_mode");
   const { diseasesOf, forceContractDisease, HIDDEN_SCANNER } = await import("../src/game/disease/disease");
   const { JungleFever } = await import("../src/game/disease/transformations");
   await bootGame();
-  assert.ok(modes.has("monkey"));
+  assert.ok(modeTags().includes("monkey"));
   const lvl = world.loadSpaceLevel("monkey test", "space", 10, 10, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
@@ -23,7 +24,7 @@ test("monkey mode", async () => {
   zero.ckey = "zero";
   zero.client = mkClient(chat);
   zero.toChat = (m: string) => chat.push(m);
-  const a = M.addMonkeyLeader(zero)!;
+  const a = M.addMonkeyLeader(mindOf(zero))!;
   assert.ok(a instanceof M.MonkeyLeader, "patient zero");
   assert.ok(fever(zero), "infected");
   assert.ok(fever(zero).visibilityFlags & HIDDEN_SCANNER, "patient zero's strain is hidden");

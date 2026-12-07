@@ -14,7 +14,8 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum, AntagTeam, Objective, allTeams, printPlayer, printObjectives } from "./antag";
+import { AntagDatum, AntagTeam, allTeams, printPlayer, printObjectives } from "./antag";
+import { Objective } from "./objective";
 import type { Mind } from "../mind";
 import { mindOf } from "../mind";
 import { equipOutfit } from "../jobs";
@@ -83,7 +84,7 @@ export class AbductorTeam extends AntagTeam {
     this.objectives.push(O);
   }
   override roundendReport(): string {
-    const won = this.objectives.every((o) => o.check());
+    const won = this.objectives.every((o) => o.checkCompletion());
     const result = [
       won ? `<span class='greentext big'>${e(this.name)} team fulfilled its mission!</span>` : `<span class='redtext big'>${e(this.name)} team failed its mission.</span>`,
       `<span class='header'>The abductors of ${e(this.name)} were:</span>`,
@@ -100,12 +101,9 @@ export function abductorTeams(): AbductorTeam[] {
 
 /** /datum/objective/experiment */
 export class ExperimentObjective extends Objective {
-  targetAmount = 6;
-  explanation = `Experiment on ${this.targetAmount} humans.`;
-  constructor() {
-    super(null);
-  }
-  check() {
+  override targetAmount = 6;
+  override explanationText = `Experiment on ${this.targetAmount} humans.`;
+  override checkCompletion(): boolean {
     if (!(this.team instanceof AbductorTeam)) return false;
     const E = getAbductorConsole(this.team.teamNumber)?.experiment;
     return !!E && E.points >= this.targetAmount;
@@ -203,39 +201,39 @@ export class AbductorScientist extends AbductorAntag {
 
 /** /datum/objective/abductee: completed from the start */
 class AbducteeObjective extends Objective {
-  explanation = "";
-  constructor(owner: AntagDatum, kind: string) {
+  override explanationText = "";
+  constructor(owner: Mind | null, kind: string) {
     super(owner);
     this.completed = true;
     switch (kind) {
       case "steal":
-        this.explanation = `Steal all ${pick(["pets", "lights", "monkeys", "fruits", "shoes", "bars of soap", "weapons", "computers", "organs"])}.`;
+        this.explanationText = `Steal all ${pick(["pets", "lights", "monkeys", "fruits", "shoes", "bars of soap", "weapons", "computers", "organs"])}.`;
         break;
       case "paint":
-        this.explanation = `The station is hideous. You must color it all ${pick(["red", "blue", "green", "yellow", "orange", "purple", "black", "in rainbows", "in blood"])}!`;
+        this.explanationText = `The station is hideous. You must color it all ${pick(["red", "blue", "green", "yellow", "orange", "purple", "black", "in rainbows", "in blood"])}!`;
         break;
       case "speech":
-        this.explanation = `Your brain is broken... you can only communicate in ${pick(["pantomime", "rhyme", "haiku", "extended metaphors", "riddles", "extremely literal terms", "sound effects", "military jargon", "three word sentences"])}.`;
+        this.explanationText = `Your brain is broken... you can only communicate in ${pick(["pantomime", "rhyme", "haiku", "extended metaphors", "riddles", "extremely literal terms", "sound effects", "military jargon", "three word sentences"])}.`;
         break;
       case "capture": {
         const jobs = [...new Set([...world.mobs].map((m) => (m as Mob & { job?: string | null }).job).filter((j): j is string => !!j))];
-        this.explanation = `Capture${jobs.length ? ` a ${pick(jobs)}.` : " someone."}`;
+        this.explanationText = `Capture${jobs.length ? ` a ${pick(jobs)}.` : " someone."}`;
         break;
       }
       case "calling": {
         const dead = [...world.mobs].filter((m) => m.isType("/mob/dead"));
         const D = dead.length ? pick(dead) : null;
-        if (D) this.explanation = `You know that ${D.name} has perished. Hold a seance to call ${pronounThem(D)} from the spirit realm.`;
+        if (D) this.explanationText = `You know that ${D.name} has perished. Hold a seance to call ${pronounThem(D)} from the spirit realm.`;
         break;
       }
       case "forbiddennumber":
-        this.explanation = `Ignore anything in a set of ${Math.floor(Math.random() * 9) + 2}, they don't exist.`;
+        this.explanationText = `Ignore anything in a set of ${Math.floor(Math.random() * 9) + 2}, they don't exist.`;
         break;
       default:
-        this.explanation = pick(stringsFile("abductee_objectives.txt"));
+        this.explanationText = pick(stringsFile("abductee_objectives.txt"));
     }
   }
-  check() {
+  override checkCompletion(): boolean {
     return true;
   }
 }
@@ -251,7 +249,7 @@ export class AbducteeAntag extends AntagDatum {
     // give_objective(): a mild trauma, and usually a random objective
     if (this.body) gainTraumaType(this.body, "/datum/brain_trauma/mild", TRAUMA_RESILIENCE_LOBOTOMY);
     const kind = prob(75) ? "random" : pick(["steal", "paint", "speech", "capture", "calling", "forbiddennumber"]);
-    this.objectives.push(new AbducteeObjective(this, kind));
+    this.objectives.push(new AbducteeObjective(this.owner, kind));
     super.onGain();
   }
   override greet() {
@@ -259,7 +257,7 @@ export class AbducteeAntag extends AntagDatum {
     if (!H) return;
     H.toChat("<span class='warning'><b>Your mind snaps!</b></span>");
     H.toChat("<big><span class='warning'><b>You can't remember how you got here...</b></span></big>");
-    this.objectives.forEach((o, i) => H.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => H.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
 }
 

@@ -13,7 +13,8 @@ import { Effect } from "./effects/effects";
 import { Human } from "./mobs/human";
 import { roundstartOverrides } from "./mobs/species";
 import { Living } from "./mobs/living";
-import { AntagDatum, Objective, MartyrObjective } from "./antag/antag";
+import { AntagDatum } from "./antag/antag";
+import { CustomObjective, MartyrObjective, ProtectNonhumanObjective, ProtectObjective } from "./antag/objective";
 import { registerEvent, eventHooks, SSevents } from "./events/events";
 import { equipOutfit, landmarks } from "./jobs";
 import { pollGhosts } from "./ghost_poll";
@@ -297,16 +298,6 @@ export class CandyHeart extends Snack {
     this.iconState = pick(["candyheart", "candyheart2", "candyheart3", "candyheart4"]);
   }
 }
-class ProtectDateObjective extends Objective {
-  explanation: string;
-  constructor(owner: AntagDatum, readonly date: Living) {
-    super(owner);
-    this.explanation = `Protect ${date.name}, your date.`;
-  }
-  check() {
-    return !this.date.destroyed && this.date.stat !== Stat.Dead;
-  }
-}
 export class ValentineDatum extends AntagDatum {
   override name = "valentine";
   override roleColor = "#ff69b4";
@@ -314,7 +305,11 @@ export class ValentineDatum extends AntagDatum {
     super();
   }
   override onGain() {
-    this.objectives.push(new ProtectDateObjective(this, this.date));
+    // forge_objectives(): a date that isn't human can't fail the human check
+    const protect = this.date instanceof Human ? new ProtectObjective(this.owner) : new ProtectNonhumanObjective(this.owner);
+    protect.target = mindOf(this.date);
+    protect.explanationText = `Protect ${this.date.name}, your date.`;
+    this.objectives.push(protect);
     super.onGain();
   }
   override greet() {
@@ -324,12 +319,12 @@ export class ValentineDatum extends AntagDatum {
 export class Heartbreaker extends AntagDatum {
   override name = "heartbreaker";
   override onGain() {
-    this.objectives.push(new MartyrObjective(this));
+    this.objectives.push(new MartyrObjective(this.owner));
     super.onGain();
   }
   override greet() {
     this.body?.toChat("<span class='warning'><b>You didn't get a date! They're all having fun without you! you'll show them though...</b></span>");
-    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${o.explanation}`));
+    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${o.explanationText}`));
   }
 }
 function forgeValentine(lover: Human, date: Human) {
@@ -399,13 +394,11 @@ export class SantaDatum extends AntagDatum {
     equipOutfit(h, "/datum/outfit/santa");
     santas.add(h);
     mindAddSpell(h, createSpell("/obj/effect/proc_holder/spell/targeted/area_teleport/teleport/santa"));
-    const o = new (class extends Objective {
-      explanation = "Bring joy and presents to the station!";
-      check() {
-        return true; // Let's cut our santas some slack
-      }
-    })(this);
-    this.objectives.push(o);
+    // give_objective()
+    const objective = new CustomObjective(this.owner, "Bring joy and presents to the station!");
+    // Let's cut our santas some slack
+    objective.completed = true;
+    this.objectives.push(objective);
   }
   override greet() {
     this.announceRole();

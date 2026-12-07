@@ -10,13 +10,14 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
-import { AI, Cyborg, Silicon } from "../mobs/silicon";
-import { Human } from "../mobs/human";
+import { AI, Silicon } from "../mobs/silicon";
 import { Living } from "../mobs/living";
-import { AntagDatum, AssassinateObjective, ProtectObjective, Objective } from "./antag";
+import { AntagDatum } from "./antag";
+import { AssassinateObjective, BlockObjective, ExistObjective, MaroonObjective, ProtectObjective, PurgeObjective, RobotArmyObjective } from "./objective";
+import { gameOptions } from "../gamemodes/game_options";
 import { Apc, apcsList, type MalfAI as ApcMalfAI } from "../power/apc";
 import { Door } from "../machinery/doors";
-import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
+import { Machinery, BROKEN } from "../machinery/machinery";
 import { Camera } from "../machinery/camera";
 import { cameranet } from "../silicon/cameranet";
 import { explosion } from "../explosion";
@@ -31,7 +32,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { nukePinpointerMode } from "../items/gear";
 import { addVerb } from "../verbs";
-import { prob, rand, pick } from "../util";
+import { prob, rand } from "../util";
 import type { Player } from "../../net/player";
 import { log, LogCategory } from "../../log";
 import { ChatType } from "@vmstation/shared";
@@ -41,8 +42,6 @@ const ICON = "icons/mob/actions/actions_AI";
 /** DEFAULT_DOOMSDAY_TIMER: 450 seconds */
 const DEFAULT_DOOMSDAY_TIMER = 4500;
 const DOOMSDAY_ANNOUNCE_INTERVAL = 600;
-/** CONFIG traitor_objectives_amount */
-const TRAITOR_OBJECTIVES_AMOUNT = 2;
 const e = escapeHtml;
 
 /** GLOB.blacklisted_malf_machines */
@@ -51,64 +50,6 @@ const BLACKLISTED_MALF_MACHINES = [
   "/obj/machinery/nuclearbomb", "/obj/machinery/syndicatebomb",
 ];
 const blacklisted = (M: Atom) => BLACKLISTED_MALF_MACHINES.some((t) => M.isType(t));
-
-// ---- objectives (game/gamemodes/objective.dm) ----
-
-/** /datum/objective/block: no organics escape alive */
-class BlockObjective extends Objective {
-  explanation = "Do not allow any organic lifeforms to escape on the shuttle alive.";
-  check() {
-    if (SSshuttle.mode !== "endgame") return true;
-    for (const p of world.players) {
-      const M = p.mob;
-      if (M instanceof Living && M.stat !== Stat.Dead && !(M instanceof Silicon) && SSshuttle.escaped(M)) return false;
-    }
-    return true;
-  }
-}
-/** /datum/objective/purge: no mutant humanoids on the shuttle */
-class PurgeObjective extends Objective {
-  explanation = "Ensure no mutant humanoid species are present aboard the escape shuttle.";
-  check() {
-    if (SSshuttle.mode !== "endgame") return true;
-    for (const p of world.players) {
-      const M = p.mob;
-      if (M instanceof Human && M.stat !== Stat.Dead && SSshuttle.escaped(M) && M.species.id !== "human") return false;
-    }
-    return true;
-  }
-}
-/** /datum/objective/robot_army: eight cyborgs synced to the AI */
-class RobotArmyObjective extends Objective {
-  explanation = "Have at least eight active cyborgs synced to you.";
-  check() {
-    const ai = (this.owner as MalfAntag).ai;
-    let counter = 0;
-    for (const R of world.mobs) if (R instanceof Cyborg && R.connectedAi === ai && R.stat !== Stat.Dead) counter++;
-    return counter >= 8;
-  }
-}
-/** /datum/objective/maroon: the target must not escape alive */
-class MaroonObjective extends Objective {
-  target: Human | null = null;
-  explanation = "Free objective.";
-  setTarget(t: Human | null) {
-    this.target = t;
-    this.explanation = t ? `Prevent ${t.realName}, the ${t.job}, from escaping alive.` : "Free objective.";
-  }
-  check() {
-    const t = this.target;
-    return !t || t.destroyed || t.stat === Stat.Dead || !SSshuttle.escaped(t);
-  }
-}
-/** /datum/objective/survive/exist: the AI only has to exist */
-class ExistObjective extends Objective {
-  explanation = "Stay alive until the end.";
-  check() {
-    const ai = (this.owner as MalfAntag).ai;
-    return !ai.destroyed && ai.stat !== Stat.Dead;
-  }
-}
 
 // ---- the AI's malf actions (/datum/action/innate/ai) ----
 
@@ -894,28 +835,35 @@ export class MalfAntag extends AntagDatum {
   forgeAiObjectives() {
     let count = 0;
     if (prob(30)) count += this.forgeSingleAiObjective();
-    for (let i = count; i < TRAITOR_OBJECTIVES_AMOUNT; i++) this.objectives.push(new AssassinateObjective(this));
-    this.objectives.push(new ExistObjective(this));
+    for (let i = count; i < gameOptions.traitorObjectivesAmount; i++) {
+      const kill = new AssassinateObjective(this.owner);
+      kill.findTarget();
+      this.objectives.push(kill);
+    }
+    this.objectives.push(new ExistObjective(this.owner));
   }
 
   /** forge_single_AI_objective() */
   forgeSingleAiObjective() {
     switch (rand(1, 4)) {
       case 1:
-        this.objectives.push(new BlockObjective(this));
+        this.objectives.push(new BlockObjective(this.owner));
         return 1;
       case 2:
-        this.objectives.push(new PurgeObjective(this));
+        this.objectives.push(new PurgeObjective(this.owner));
         return 1;
       case 3:
-        this.objectives.push(new RobotArmyObjective(this));
+        this.objectives.push(new RobotArmyObjective(this.owner));
         return 1;
       default: {
         // Protect and strand a target
-        const protect = new ProtectObjective(this);
-        const maroon = new MaroonObjective(this);
-        maroon.setTarget(protect.target);
-        this.objectives.push(protect, maroon);
+        const protect = new ProtectObjective(this.owner);
+        this.objectives.push(protect);
+        protect.findTarget();
+        const maroon = new MaroonObjective(this.owner);
+        maroon.target = protect.target;
+        maroon.updateExplanationText();
+        this.objectives.push(maroon);
         return 2;
       }
     }
@@ -936,13 +884,13 @@ export class MalfAntag extends AntagDatum {
 
   override greet() {
     const lines = ["<span class='alertsyndie'>You are the Traitor.</span>"];
-    this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
     this.ai.toChat(lines.join("<br>"), ChatType.Info);
   }
 
   override roundendReport(): string {
-    const ok = this.won || this.objectives.every((o) => o.check());
-    return `<b>${e(this.ai.name)}</b> (${e(this.ckey ?? "?")}) was a traitor AI.<br>${this.objectives.map((o, i) => `<b>Objective #${i + 1}</b>: ${e(o.explanation)} ${o.check() ? "<span style='color:#3a3'>Success!</span>" : "<span style='color:#d33'>Fail.</span>"}`).join("<br>")}<br>${ok ? "<span style='color:#3a3'><b>The traitor was successful!</b></span>" : "<span style='color:#d33'><b>The traitor has failed!</b></span>"}`;
+    const ok = this.won || this.objectives.every((o) => o.checkCompletion());
+    return `<b>${e(this.ai.name)}</b> (${e(this.ckey ?? "?")}) was a traitor AI.<br>${this.objectives.map((o, i) => `<b>Objective #${i + 1}</b>: ${e(o.explanationText)} ${o.checkCompletion() ? "<span style='color:#3a3'>Success!</span>" : "<span style='color:#d33'>Fail.</span>"}`).join("<br>")}<br>${ok ? "<span style='color:#3a3'><b>The traitor was successful!</b></span>" : "<span style='color:#d33'><b>The traitor has failed!</b></span>"}`;
   }
 
   /** on_removal(): the malf powers go */
@@ -1101,16 +1049,9 @@ addVerb({
   },
 });
 
-// Traitor rounds: an AI that wants to be a traitor can be one of the traitors
-world.events.on("traitorSetup", (crew: Player[]) => {
-  for (const p of crew) if (p.mob instanceof AI && p.prefs.beSpecial.includes("traitor") && !p.roleBans.has("traitor") && prob(40)) makeMalf(p.mob);
-});
-
 world.events.on("roundStart", () => {
   malfs.length = 0;
   nukePinpointerMode.malfAI = null;
 });
 
 registerType("/obj/machinery/doomsday_device", DoomsdayDevice);
-void pick;
-void NOPOWER;

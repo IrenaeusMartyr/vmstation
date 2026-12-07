@@ -5,13 +5,14 @@ import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
 import type { Item } from "../engine/item";
+import { Stat, type Mob } from "../engine/mob";
 import { Human, type SlotName } from "./mobs/human";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { shuffle, pick } from "./util";
 import { allStationAccess, ACCESS } from "./access";
 import { openAccount } from "./economy";
-import { mindOf } from "./mind";
+import { mindOf, type Mind } from "./mind";
 
 export interface Job {
   id: string;
@@ -40,6 +41,41 @@ export interface Job {
 }
 
 export const JOBS = new Map<string, Job>();
+
+/** GLOB.command_positions: the heads of staff antagonists go after */
+export const COMMAND_POSITIONS: readonly string[] = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
+/** GLOB.security_positions */
+const SECURITY_POSITIONS: readonly string[] = ["Head of Security", "Warden", "Detective", "Security Officer"];
+
+/** The minds of the mobs whose assigned role is one of these jobs */
+function mindsInRoles(roles: readonly string[], mobs: Iterable<Mob>, livingOnly: boolean): Mind[] {
+  const found = new Set<Mind>();
+  for (const M of mobs) {
+    if (livingOnly && M.stat === Stat.Dead) continue;
+    if (M.mind && roles.includes(M.mind.assignedRole ?? "")) found.add(M.mind);
+  }
+  return [...found];
+}
+
+/** SSjob.get_all_heads(): the mind of every mob holding a command job */
+export function getAllHeads(): Mind[] {
+  return mindsInRoles(COMMAND_POSITIONS, world.mobs, false);
+}
+
+/** SSjob.get_living_heads(): only living humans */
+export function getLivingHeads(): Mind[] {
+  return mindsInRoles(COMMAND_POSITIONS, world.instancesOf(Human), true);
+}
+
+/** SSjob.get_all_sec() */
+export function getAllSec(): Mind[] {
+  return mindsInRoles(SECURITY_POSITIONS, world.instancesOf(Human), false);
+}
+
+/** SSjob.get_living_sec() */
+export function getLivingSec(): Mind[] {
+  return mindsInRoles(SECURITY_POSITIONS, world.instancesOf(Human), true);
+}
 
 const DEPARTMENTS: Record<string, string[]> = {
   Command: ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"],
@@ -275,7 +311,7 @@ export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: str
   for (let p: string | null = outfitPath; p && p !== "/datum/outfit"; p = p.slice(0, p.lastIndexOf("/")) || null) {
     const fn = POST_EQUIP.get(p);
     if (fn) {
-      fn(h, opts.visualsOnly ?? false);
+      fn(h, opts.visualsOnly ?? false, outfitPath);
       break;
     }
   }
@@ -283,8 +319,9 @@ export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: str
 }
 
 /** Outfits' post_equip() procs, by outfit type; a subtype without its own uses its parent's */
-const POST_EQUIP = new Map<string, (h: Human, visualsOnly: boolean) => void>();
-export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: boolean) => void) {
+type PostEquip = (h: Human, visualsOnly: boolean, outfit: string) => void;
+const POST_EQUIP = new Map<string, PostEquip>();
+export function registerPostEquip(outfit: string, fn: PostEquip) {
   POST_EQUIP.set(outfit, fn);
 }
 

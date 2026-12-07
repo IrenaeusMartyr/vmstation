@@ -7,13 +7,12 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { subtypesOf, typeExists } from "../../engine/typetree";
-import { registerMode } from "./modes";
+import { GameMode, registerGameMode } from "./game_mode";
 import { addVerb } from "../verbs";
 import { registerUI } from "../ui";
 import { Human } from "../mobs/human";
 import { SSshuttle } from "../shuttle/emergency";
 import { ACCESS_NAMES } from "../access";
-import { SSticker } from "../ticker";
 import type { Player } from "../../net/player";
 import { log, LogCategory } from "../../log";
 
@@ -229,26 +228,33 @@ registerUI("maker", (p, _action, params) => {
 });
 
 // ---- the mode ----
-const shuttleBlock = { destroyed: false };
 addVerb({ name: "sandbox_panel", label: "Sandbox Panel", category: "IC", available: () => sandboxActive, run: (p) => openSandboxPanel(p) });
-registerMode("sandbox", () => ({
-  name: "sandbox",
-  publicName: "sandbox",
-  minPlayers: 0,
-  probability: 0,
-  postSetup() {
+
+/** /datum/game_mode/sandbox */
+export class SandboxMode extends GameMode {
+  readonly name = "sandbox";
+  readonly configTag = "sandbox";
+  override reportType = "sandbox";
+  override requiredPlayers = 0;
+  override announceSpan = "info";
+  override announceText = "Build your own station... or just shoot each other!";
+  override allowPersistenceSave = false;
+
+  /** pre_setup(): CanBuild() for everyone */
+  override preSetup(): boolean {
     sandboxActive = true;
     hsboxspawn = true;
-    shuttleBlock.destroyed = false;
-    SSshuttle.hostileEnvironments.add(shuttleBlock);
-  },
-  announce() {
-    world.broadcast("<b>The current game mode is - Sandbox!</b><br><span class='info'>Build your own station... or just shoot each other!</span>");
-  },
-}));
-world.events.on("roundStart", () => {
-  if (SSticker.mode?.name !== "sandbox") {
-    sandboxActive = false;
-    shuttleBlock.destroyed = true;
+    return true;
   }
-});
+
+  override postSetup(): boolean {
+    super.postSetup();
+    SSshuttle.hostileEnvironments.add(this);
+    return true;
+  }
+
+  override generateReport(): string {
+    return "Sensors indicate that crewmembers have been all given psychic powers from which they can manifest various objects.<br><br>This can only end poorly.";
+  }
+}
+registerGameMode(SandboxMode);

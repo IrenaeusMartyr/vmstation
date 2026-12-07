@@ -28,7 +28,7 @@ test("space ninja", async () => {
   const suit = h.slots.wear_suit;
   assert.ok(suit instanceof ninja.NinjaSuit, "the suit");
   assert.ok(suit.katana instanceof ninja.EnergyKatana, "and its katana");
-  assert.ok(n.objectives.length >= 2 && n.objectives.at(-1)!.explanation.includes("alive"), "objectives, ending with survival");
+  assert.ok(n.objectives.length >= 2 && n.objectives.at(-1)!.explanationText.includes("alive"), "objectives, ending with survival");
 
   // Initializing locks the suit on and grants the abilities
   suit.delay = 1;

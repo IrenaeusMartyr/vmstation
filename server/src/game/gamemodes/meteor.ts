@@ -9,19 +9,18 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, typeExists } from "../../engine/typetree";
-import { registerMode } from "./modes";
+import { GameMode, registerGameMode, roundStartTime, type RoundResult } from "./game_mode";
+import { onCentCom, onSyndieBase } from "../levels";
 import { Subsystem, Master } from "../../controllers/master";
-import { priorityAnnounce } from "../announce";
 import { explosion } from "../explosion";
 import { radiationPulse } from "../radiation";
 import { SSair } from "../atmos/air";
 import { Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
 import { pick, rand, prob } from "../util";
-import { log, LogCategory } from "../../log";
 
 /** DEFAULT_METEOR_LIFETIME, in deciseconds */
 const DEFAULT_METEOR_LIFETIME = 1800;
@@ -355,35 +354,52 @@ registerType("/obj/effect/meteor/meaty/xeno", MeatyXeno);
 registerType("/obj/effect/meteor/tunguska", Tunguska);
 registerType("/obj/effect/meteor/pumpkin", Pumpkin);
 
-/** game_mode/meteor: after meteordelay, waves every process(), getting worse the longer it goes */
-const METEOR_DELAY_MS = 2000 * 100;
-const RAMP_UP_DELTA = 5;
-registerMode("meteor", () => {
-  let startedAt = 0;
-  return {
-    name: "meteor",
-    publicName: "meteor",
-    minPlayers: 0,
-    probability: 0,
-    postSetup() {
-      startedAt = Date.now();
-    },
-    process() {
-      if (!startedAt || Date.now() - startedAt < METEOR_DELAY_MS) return;
-      const minutes = (Date.now() - startedAt - METEOR_DELAY_MS) / 60000;
-      let wave = METEORS_NORMAL;
-      if (prob(minutes)) wave = METEORS_THREATENING;
-      if (prob(minutes / 2)) wave = METEORS_CATASTROPHIC;
-      spawnMeteors(Math.max(1, Math.min(10, Math.round(minutes / RAMP_UP_DELTA))), wave);
-    },
-    announce() {
-      world.broadcast("<b>The current game mode is - Meteor!</b><br><span class='danger'>A major meteor shower is bombarding the station! The crew needs to evacuate or survive the onslaught.</span>");
-      setTimeout(() => priorityAnnounce("Meteors have been detected on collision course with the station.", "Meteor Alert", "sound/ai/meteors"), 4 * 60 * 1000);
-    },
-    report() {
-      const survivors = [...world.mobs].filter((m) => m instanceof Living && m.client && m.stat !== 2);
-      if (!survivors.length) return "<div class='panel redborder'><span class='redtext big'>Nobody survived the meteor storm!</span></div>";
-      return `<div class='panel greenborder'><span class='header'>The following survived the meteor storm:</span><br>${survivors.map((m) => `<span class='neutraltext'>${e((m as Living).realName || m.name)} survived.</span>`).join("<br>")}</div>`;
-    },
-  };
-});
+/** /datum/game_mode/meteor: after the delay, a wave every process(), getting worse the longer it goes */
+export class MeteorMode extends GameMode {
+  readonly name = "meteor";
+  readonly configTag = "meteor";
+  override reportType = "meteor";
+  override falseReportWeight = 1;
+  override requiredPlayers = 0;
+  override announceSpan = "danger";
+  override announceText = "A major meteor shower is bombarding the station! The crew needs to evacuate or survive the onslaught.";
+  /** meteordelay, in deciseconds */
+  private readonly meteordelay = 2000;
+  nometeors = false;
+  private readonly rampupdelta = 5;
+
+  override process(): void {
+    const elapsed = (Date.now() - roundStartTime()) / 100;
+    if (this.nometeors || this.meteordelay > elapsed) return;
+    let wavetype = METEORS_NORMAL;
+    const meteorminutes = (elapsed - this.meteordelay) / 10 / 60;
+    if (prob(meteorminutes)) wavetype = METEORS_THREATENING;
+    if (prob(meteorminutes / 2)) wavetype = METEORS_CATASTROPHIC;
+    const rampUpFinal = Math.max(1, Math.min(10, Math.round(meteorminutes / this.rampupdelta)));
+    spawnMeteors(rampUpFinal, wavetype);
+  }
+
+  override specialReport(): string {
+    const survivorList: string[] = [];
+    for (const p of world.players) {
+      const player = p.mob;
+      if (!(player instanceof Living) || player.stat === Stat.Dead) continue;
+      if (onCentCom(player)) survivorList.push(`<span class='greentext'>${e(player.realName)} escaped to the safety of CentCom.</span>`);
+      else if (onSyndieBase(player)) survivorList.push(`<span class='greentext'>${e(player.realName)} escaped to the (relative) safety of Syndicate Space.</span>`);
+      else survivorList.push(`<span class='neutraltext'>${e(player.realName)} survived but is stranded without any hope of rescue.</span>`);
+    }
+    if (survivorList.length) return `<div class='panel greenborder'><span class='header'>The following survived the meteor storm:</span><br>${survivorList.join("<br>")}</div>`;
+    return "<div class='panel redborder'><span class='redtext big'>Nobody survived the meteor storm!</span></div>";
+  }
+
+  override setRoundResult(): RoundResult {
+    const result = super.setRoundResult();
+    result.modeResult = "end - evacuation";
+    return result;
+  }
+
+  override generateReport(): string {
+    return `${pick(["Asteroids have", "Meteors have", "Large rocks have", "Stellar minerals have", "Space hail has", "Debris has"])} been detected near your station, and a collision is possible, though unlikely.  Be prepared for largescale impacts and destruction.  Please note that the debris will prevent the escape shuttle from arriving quickly.`;
+  }
+}
+registerGameMode(MeteorMode);

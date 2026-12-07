@@ -4,7 +4,7 @@
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Mob, MobAction } from "../../engine/mob";
+import { Stat, type Mob, type MobAction } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
@@ -14,7 +14,8 @@ import { Reagents } from "../reagents/holder";
 import { Radio } from "../radio";
 import { Trait } from "../../engine/traits";
 import { explosion } from "../explosion";
-import { deconvert } from "../antag/revolution";
+import { HeadRevolutionary, Revolutionary } from "../antag/revolution";
+import { isCultist } from "../antag/cult";
 import { openUplink, giveUplink } from "../antag/traitor";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
@@ -41,12 +42,12 @@ export class Implant extends Item {
     return false;
   }
   onImplant(_t: Human, _silent: boolean) {}
-  removed(t: Human) {
+  removed(t: Human, silent = false) {
     t.removeAction(`implant_${this.id}`);
     this.imp = null;
-    this.onRemove(t);
+    this.onRemove(t, silent);
   }
-  onRemove(_t: Human) {}
+  onRemove(_t: Human, _silent = false) {}
   activate() {}
   useOnce(): boolean {
     if (this.uses === 0) return false;
@@ -64,20 +65,37 @@ export class Implant extends Item {
 
 export class MindshieldImplant extends Implant {
   override type = "/obj/item/implant/mindshield";
-  override onImplant(t: Human, silent: boolean) {
-    t.traits.add(Trait.Mindshield);
-    if (!silent) t.toChat("<span class='notice'>You feel a sense of peace and security. You are now protected from brainwashing.</span>");
+  override implant(target: Human, user: Mob | null, silent = false): boolean {
+    if (!super.implant(target, user, silent)) return false;
+    const mind = target.mind;
+    if (!mind) {
+      target.traits.add(Trait.Mindshield);
+      return true;
+    }
     // A mindshield clears a surgically imprinted directive (brainwashing.dm)
-    const bw = t as Human & { cloneDirective?: string };
+    const bw = target as Human & { cloneDirective?: string };
     if (bw.cloneDirective) {
       bw.cloneDirective = undefined;
-      t.toChat("<span class='notice'>The compulsion in your mind fades away. You are free.</span>");
+      target.toChat("<span class='notice'>The compulsion in your mind fades away. You are free.</span>");
     }
-    deconvert(t);
+    if (mind.hasAntagDatum(HeadRevolutionary) || mind.unconvertable) {
+      if (!silent) target.visibleMessage(`<span class='warning'>${escapeHtml(target.name)} seems to resist the implant!</span>`, "<span class='warning'>You feel something interfering with your mental conditioning, but you resist it!</span>", undefined, target);
+      this.removed(target, true);
+      // The implant is still used up
+      this.qdel();
+      return true;
+    }
+    mind.hasAntagDatum(Revolutionary)?.removeRevolutionary(false, user);
+    if (!silent) {
+      if (isCultist(target)) target.toChat("<span class='warning'>You feel something interfering with your mental conditioning, but you resist it!</span>");
+      else target.toChat("<span class='notice'>You feel a sense of peace and security. You are now protected from brainwashing.</span>");
+    }
+    target.traits.add(Trait.Mindshield);
+    return true;
   }
-  override onRemove(t: Human) {
+  override onRemove(t: Human, silent = false) {
     t.traits.delete(Trait.Mindshield);
-    t.toChat("<span class='boldnotice'>Your mind suddenly feels terribly vulnerable. You are no longer safe from brainwashing.</span>");
+    if (t.stat !== Stat.Dead && !silent) t.toChat("<span class='boldnotice'>Your mind suddenly feels terribly vulnerable. You are no longer safe from brainwashing.</span>");
   }
 }
 export class TrackingImplant extends Implant {

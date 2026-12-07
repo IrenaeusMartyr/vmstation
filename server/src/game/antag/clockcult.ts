@@ -19,8 +19,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon, AI, Cyborg } from "../mobs/silicon";
-import { AntagDatum, Objective, pickCandidates } from "./antag";
-import { registerMode } from "../gamemodes/modes";
+import { AntagDatum, AntagTeam, allTeams } from "./antag";
 import { registerUI } from "../ui";
 import { speak } from "../speech";
 import { SSshuttle } from "../shuttle/emergency";
@@ -34,10 +33,9 @@ import { explosion } from "../explosion";
 import { Paper } from "../items/paperwork";
 import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, shuffle, timeText } from "../util";
-import type { Player } from "../../net/player";
+import { pick, prob, rand, timeText } from "../util";
 import { Trait } from "../../engine/traits";
-import { isCultist, cultState } from "./cult";
+import { isCultist } from "./cult";
 import { cultNarsie } from "./narsie";
 import { mindOf } from "../mind";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
@@ -88,6 +86,8 @@ export const clockState = {
   ratvarApproaches: false,
   ratvarAwakens: 0,
   gatewayActivated: false,
+  /** The round is a clockwork cult round */
+  modeActive: false,
   scriptUnlocked: false,
   applicationUnlocked: false,
   ark: null as Ark | null,
@@ -258,19 +258,34 @@ export function isEligibleServant(m: Mob | null | undefined): boolean {
   return m instanceof Human || m instanceof Silicon || m.isType("/mob/living/brain") || m.isType("/mob/living/simple_animal/hostile/guardian") || m.isType("/mob/living/simple_animal/hostile/clockwork") || m.isType("/mob/living/simple_animal/drone/cogscarab") || m.isType("/mob/camera/eminence");
 }
 
-/** The servant datum, for the humans (silicons and constructs are tracked without one) */
-class ArkObjective extends Objective {
-  explanation = CLOCKCULT_OBJECTIVE;
-  check() {
-    return clockState.gatewayActivated;
+/** /datum/team/clockcult: every servant shares one team, whose report is the cult's round end section */
+export class ClockCultTeam extends AntagTeam {
+  override name = "Clockcult";
+  override memberName = "servant";
+  override roundendReport(): string {
+    return clockReport();
   }
 }
+
+/** The servant datum, for the humans (silicons and constructs are tracked without one) */
 export class ClockServant extends AntagDatum {
   override name = "Servant of Ratvar";
   override roleColor = "#BE8700";
+  private clockTeam: ClockCultTeam | null = null;
+  override getTeam(): ClockCultTeam | null {
+    return this.clockTeam;
+  }
+  /** create_team(): join the team another servant already has, or found it */
+  override createTeam(team: AntagTeam | null): void {
+    if (team instanceof ClockCultTeam) {
+      this.clockTeam = team;
+      return;
+    }
+    this.clockTeam = allTeams.find((t): t is ClockCultTeam => t instanceof ClockCultTeam) ?? new ClockCultTeam();
+  }
   override onGain() {
-    this.objectives.push(new ArkObjective(this));
     super.onGain();
+    this.antagMemory += `<b>Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}<br>`;
   }
   override greet() {}
 }
@@ -920,10 +935,9 @@ export class Ark extends ClockworkStructure {
     this.glow?.qdel();
     this.glow = null;
     for (const c of [...clockObjects]) if (c.isType("/obj/effect/clockwork/city_of_cogs_rift")) c.qdel();
-    if (!this.purposeFulfilled && clockMode) {
+    if (!this.purposeFulfilled && clockState.modeActive) {
       hierophantMessage("<span class='bold large_brass'>The Ark has fallen!</span>");
       for (const p of world.players) p.sendSound({ file: null, channel: "ark" } as never);
-      clockMode.arkFallen = true;
     }
     // Everyone on Reebe is thrown back to the station
     const spots = landmarks("/obj/effect/landmark/event_spawn").map((l) => l.getTurf()).filter((t): t is Turf => !!t);
@@ -1278,71 +1292,16 @@ class ClockSubsystem extends Subsystem {
 }
 Master.add(new ClockSubsystem());
 
-// ---- the game mode (clock_cult.dm) ----
-interface ClockMode {
-  arkFallen: boolean;
-  arkMinutes: number;
+// ---- the game mode's state (clock_cult.dm); the mode itself lives in gamemodes/clock_cult.ts ----
+/** The clockwork cult mode is running (istype(SSticker.mode, /datum/game_mode/clockwork_cult)) */
+export function clockModeActive(): boolean {
+  return clockState.modeActive;
 }
-let clockMode: ClockMode | null = null;
-export function clockModeActive() {
-  return !!clockMode;
-}
-const GREET = (arkMinutes: number) => [
-  "<span class='bold large_brass'>You are a servant of Ratvar, the Clockwork Justiciar!</span>",
-  `<span class='brass'>You have approximately <b>${arkMinutes}</b> minutes until the Ark activates.</span>`,
-  "<span class='brass'>Unlock <b>Script</b> scripture by converting a new servant.</span>",
-  "<span class='brass'><b>Application</b> scripture will be unlocked halfway until the Ark's activation.</span>",
-].join("<br>");
-
-registerMode("clockwork_cult", () => ({
-  name: "clockwork cult",
-  publicName: "secret",
-  minPlayers: 24,
-  probability: 1,
-  postSetup(crew: Player[]) {
-    if (!loadReebe()) {
-      log(LogCategory.Game, "Reebe failed to load!");
-      return;
-    }
-    // Four servants, plus one for every ten players above thirty, at most eight
-    let count = 4;
-    if (crew.length > 30) count += Math.floor((crew.length - 30) / 10);
-    count = Math.min(count, 8);
-    const arkMinutes = Math.min(30 + Math.round(crew.length / 5), 35);
-    clockMode = { arkFallen: false, arkMinutes };
-    const chosen = pickCandidates(crew, "servant of Ratvar", count, ["AI", "Cyborg", "Security Officer", "Warden", "Detective", "Head of Security", "Captain", "Chaplain"]);
-    let spawns: Turf[] = [];
-    for (const h of chosen) {
-      if (!spawns.length) spawns = shuffle([...clockState.servantSpawns]);
-      const t = spawns.pop();
-      if (t) h.forceMove(t);
-      h.toChat(GREET(arkMinutes));
-      h.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 100 });
-      equipServant(h);
-      addServant(h, true);
-      log(LogCategory.Game, `${h.ckey} was made an initial servant of Ratvar`);
-    }
-    clockState.ark?.finalCountdown(arkMinutes);
-  },
-  announce() {
-    world.broadcast("<b>The current game mode is - Clockwork Cult!</b><br><b>Servants of Ratvar are trying to summon the Justiciar!<br><span class='brass'>Servants</span>: Construct defenses to protect the Ark. Sabotage the station!<br><span class='notice'>Crew</span>: Stop the servants before they can summon the Clockwork Justiciar.</b>");
-  },
-  checkFinished() {
-    // Doesn't end until the Ark is destroyed or completed
-    if (clockState.ark && !clockState.ark.destroyed && !clockState.ratvarAwakens) return false;
-    return !!clockMode?.arkFallen;
-  },
-  finishedReason: "The Ark was destroyed! Ratvar will rust away for all eternity!",
-  report() {
-    return clockReport();
-  },
-}));
-world.events.on("roundStart", () => (clockMode = null));
 
 /** The team's round end report */
 export function clockReport() {
   const all = allServants();
-  if (!all.length && !clockMode) return "";
+  if (!all.length && !clockState.modeActive) return "";
   const parts = [clockState.gatewayActivated ? "<span class='greentext big'>Ratvar's servants defended the Ark until its activation!</span>" : "<span class='redtext big'>The Ark was destroyed! Ratvar will rust away for all eternity!</span>", " "];
   parts.push(`<b>The servants' objective was:</b> ${CLOCKCULT_OBJECTIVE}.`);
   parts.push(`<b>Construction Value(CV)</b> was: <b>${clockState.constructionValue}</b>`);
@@ -1353,9 +1312,6 @@ export function clockReport() {
   if (members.length) parts.push("<span class='header'>Ratvar's servants were:</span>", members.map((m) => `<b>${e((m as Mob & { realName?: string }).realName ?? m.name)}</b> (${e(m.ckey ?? "?")})${m.stat === Stat.Dead ? " <span class='redtext'>died</span>" : ""}`).join("<br>"));
   return `<div class='panel clockborder'>${parts.join("<br>")}</div>`;
 }
-
-// Nar'Sie's cult notices the brass (the summon objective and cult structures take damage from clockwork things live elsewhere)
-void cultState;
 
 registerType("/obj/structure/destructible/clockwork", ClockworkStructure);
 registerType("/obj/structure/destructible/clockwork/powered", ClockworkPowered);

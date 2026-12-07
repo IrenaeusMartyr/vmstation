@@ -9,8 +9,8 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Heart } from "../medical/internal_organs/heart";
 import { registerType } from "../../engine/registry";
-import { AntagDatum, Objective, printPlayer } from "./antag";
-import { registerMode, pickAntags } from "../gamemodes/modes";
+import { AntagDatum, printPlayer } from "./antag";
+import { Objective } from "./objective";
 import { monkeyize } from "../genetics/mutations";
 import { healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
 import { SSshuttle } from "../shuttle/emergency";
@@ -20,8 +20,7 @@ import { stationName } from "../station_name";
 import { followLink } from "../mobs/observer";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
-import type { Player } from "../../net/player";
-import { mindOf } from "../mind";
+import { mindOf, type Mind } from "../mind";
 
 const MONKEYS_ESCAPED = 1, MONKEYS_LIVED = 2, MONKEYS_DIED = 3, DISEASE_LIVED = 4;
 
@@ -32,7 +31,7 @@ export const isMonkey = (m: Mob): boolean => !!m.mind?.hasAntagDatum(MonkeyAntag
 /** is_monkey_leader() */
 export const isMonkeyLeader = (m: Mob): boolean => !!m.mind?.hasAntagDatum(MonkeyLeader);
 const isMonkeyMob = (m: Mob) => m.isType("/mob/living/carbon/monkey");
-const hasJungleFever = (m: Mob) => m instanceof Living && diseasesOf(m).some((D) => D instanceof JungleFever);
+export const hasJungleFever = (m: Mob) => m instanceof Living && diseasesOf(m).some((D) => D instanceof JungleFever);
 /** onCentCom() or onSyndieBase() */
 const onCentCom = (m: Mob) => {
   const T = m.getTurf();
@@ -44,10 +43,10 @@ const aliveMobs = () => [...world.mobs].filter((m): m is Living => m instanceof 
 
 /** /datum/objective/monkey: an infected monkey escapes */
 class MonkeyObjective extends Objective {
-  explanation = "Ensure that infected monkeys escape on the emergency shuttle!";
+  override explanationText = "Ensure that infected monkeys escape on the emergency shuttle!";
   monkeysToWin = 1;
   escapedMonkeys = 0;
-  check() {
+  override checkCompletion(): boolean {
     for (const M of aliveMobs()) if (isMonkeyMob(M) && hasJungleFever(M) && onCentCom(M)) this.escapedMonkeys++;
     return this.escapedMonkeys >= this.monkeysToWin;
   }
@@ -63,7 +62,7 @@ export class MonkeyAntag extends AntagDatum {
   }
   override onGain() {
     monkeyAntags.push(this);
-    this.objectives.push(new MonkeyObjective(this));
+    this.objectives.push(new MonkeyObjective(this.owner));
     const L = this.mob;
     if (L instanceof Living) {
       const D = new JungleFeverMonkeymode();
@@ -118,9 +117,14 @@ export class MonkeyLeader extends MonkeyAntag {
 }
 
 /** add_monkey_leader() */
-export function addMonkeyLeader(m: Mob) {
-  if (isMonkeyLeader(m)) return null;
-  return mindOf(m).addAntagDatum(new MonkeyLeader());
+export function addMonkeyLeader(monkeyMind: Mind) {
+  if (monkeyMind.hasAntagDatum(MonkeyLeader)) return null;
+  return monkeyMind.addAntagDatum(new MonkeyLeader());
+}
+
+/** SSticker.mode.ape_infectees: every mind given the monkey role */
+export function apeInfectees(): Mind[] {
+  return monkeyAntags.flatMap((a) => (a.owner ? [a.owner] : []));
 }
 /** add_monkey(): plain monkeys only (monkey_only) */
 export function addMonkey(m: Mob) {
@@ -232,52 +236,10 @@ world.events.on("roundEndReport", (extra: string[]) => {
   extra.push(`<div class='panel redborder'>${parts.join("<br>")}</div>`);
 });
 
-// ---- the mode ----
-
 /** check_monkey_victory() */
-function checkMonkeyVictory() {
+export function checkMonkeyVictory() {
   if (SSshuttle.mode !== "endgame") return false;
   let escaped = 0;
   for (const M of aliveMobs()) if (isMonkeyMob(M) && hasJungleFever(M) && onCentCom(M)) escaped++;
   return escaped >= 1;
-}
-
-registerMode("monkey", () => ({
-  name: "monkey",
-  publicName: "secret",
-  minPlayers: 20,
-  probability: 0,
-  postSetup(crew: Player[]) {
-    monkeyAntags.length = 0;
-    // players_per_carrier = 30
-    const n = Math.max(Math.round(crew.length / 30), 1);
-    for (const p of pickAntags(crew, "monkey", n, ["Cyborg", "AI"])) {
-      if (!p.mob) continue;
-      log(LogCategory.Game, `${p.ckey} has been selected as a Jungle Fever carrier`);
-      addMonkeyLeader(p.mob);
-    }
-  },
-  announce() {
-    world.broadcast("<b>The current game mode is - Monkey!</b><br><span class='Monkey'>One or more crewmembers have been infected with Jungle Fever! Crew: Contain the outbreak. None of the infected monkeys may escape alive to CentCom. Monkeys: Ensure that your kind lives on! Rise up against your captors!</span>");
-  },
-  checkFinished() {
-    if (SSshuttle.mode === "endgame") return true;
-    for (const a of monkeyAntags) if (a.mob && !a.mob.destroyed && a.mob.stat !== Stat.Dead) return false;
-    for (const H of aliveMobs()) {
-      if (!(H instanceof Human) || !world.levelsWithTrait("station").some((l) => l.z === H.z)) continue;
-      if (H.client && hasJungleFever(H)) return false;
-    }
-    return true;
-  },
-  finishedReason: "The staff managed to contain the monkey infestation!",
-  report() {
-    return checkMonkeyVictory()
-      ? "<div class='panel redborder'><span class='redtext big'>The monkeys have overthrown their captors! Eeek eeeek!!</span></div>"
-      : "<div class='panel redborder'><span class='redtext big'>The staff managed to contain the monkey infestation!</span></div>";
-  },
-}));
-
-/** generate_report(): the command report's line about this mode */
-export function monkeyModeReport() {
-  return `Reports of an ancient ${pick(["retrovirus", "flesh eating bacteria", "disease", "magical curse blamed on viruses", "banana blight"])} outbreak that turn humans into monkeys has been reported in your quadrant.  Any such infections may be treated with banana juice.  If an outbreak occurs, ensure the station is quarantined to prevent a largescale outbreak at CentCom.`;
 }

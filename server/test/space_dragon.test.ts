@@ -8,6 +8,7 @@ test("space dragon", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { SpaceDragonAntag } = await import("../src/game/antag/space_dragon");
+  const { mindOf } = await import("../src/game/mind");
   await bootGame();
   const lvl = world.loadSpaceLevel("dragon test", "space", 40, 40, []);
   for (let x = 2; x <= 38; x++) for (let y = 2; y <= 38; y++) world.changeTurf(world.turfAt(x, y, lvl.z)!, "/turf/open/floor/plasteel");
@@ -46,6 +47,7 @@ test("space dragon", async () => {
   assert.ok(corpse.destroyed, "gibbed");
   assert.ok(d.health > before, "healed");
 
-  const a = new SpaceDragonAntag(d);
+  // The objectives are forged as the datum is gained
+  const a = mindOf(d).addAntagDatum(new SpaceDragonAntag(d))!;
   assert.equal(a.objectives.length, 2);
 });

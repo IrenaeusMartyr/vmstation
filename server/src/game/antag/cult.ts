@@ -8,17 +8,19 @@ import { registerType } from "../../engine/registry";
 import { Effect } from "../effects/effects";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum, Objective, pickCandidates, possibleTargets } from "./antag";
+import { AntagDatum } from "./antag";
+import { Objective } from "./objective";
 import { cultHooks } from "./constructs";
-import { registerMode } from "../gamemodes/modes";
 import { registerUI } from "../ui";
 import { priorityAnnounce } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, shuffle, prob } from "../util";
-import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
-import { mindOf } from "../mind";
+import { minds, mindOf } from "../mind";
+import { Silicon } from "../mobs/silicon";
+import { Bot } from "../mobs/bots/bot";
+import { isServant } from "./clockcult";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 export const cultState = {
@@ -42,25 +44,68 @@ export const cultState = {
 /** Shades, constructs and the like: cultists without a Human body to hang the datum on */
 const cultMobs = new WeakSet<Mob>();
 
+/** /datum/objective/sacrifice */
 class SacrificeObjective extends Objective {
-  explanation = "Sacrifice the target.";
-  constructor(owner: AntagDatum) {
-    super(owner);
-    if (cultState.target) this.explanation = `Sacrifice ${cultState.target.realName}, the ${cultState.target.job}, via invoking an Offer rune with their body on it and three acolytes around it.`;
+  override updateExplanationText(): void {
+    const target = cultState.target;
+    this.explanationText = target ? `Sacrifice ${target.realName}, the ${target.job}, via invoking an Offer rune with their body on it and three acolytes around it.` : "The veil has already been weakened here, proceed to the final objective.";
   }
-  check() {
-    return cultState.sacrificed || !cultState.target;
+  override checkCompletion(): boolean {
+    return cultState.sacrificed || this.completed;
   }
 }
+
+/** /datum/objective/eldergod */
 class SummonObjective extends Objective {
-  explanation = "Summon Nar'Sie by invoking the rune 'Summon Nar'Sie'. The summoning can only be done in one of the designated areas.";
-  constructor(owner: AntagDatum) {
-    super(owner);
-    if (cultState.summonAreas.length) this.explanation = `Summon Nar'Sie by invoking the rune 'Summon Nar'Sie' in ${cultState.summonAreas.map((a) => world.areas.get(a)?.name ?? a).join(", ")}. It needs nine acolytes.`;
+  override updateExplanationText(): void {
+    this.explanationText = `Summon Nar'Sie by invoking the rune 'Summon Nar'Sie'. The summoning can only be accomplished in ${cultState.summonAreas.map((a) => world.areas.get(a)?.name ?? a).join(", ")} - where the veil is weak enough for the ritual to begin.`;
   }
-  check() {
-    return cultState.summoned;
+  override checkCompletion(): boolean {
+    return cultState.summoned || this.completed;
   }
+}
+
+/** The cult team's objectives, shared by every cultist */
+const cultObjectives: Objective[] = [];
+
+/** check_cult_victory(): every one of the cult's objectives done */
+export function checkCultVictory(): boolean {
+  return cultObjectives.every((O) => O.checkCompletion());
+}
+
+/** is_convertable_to_cult() */
+export function isConvertableToCult(M: Mob): boolean {
+  if (!(M instanceof Living) || !M.mind) return false;
+  if (M instanceof Human && M.mind.isHoly) return false;
+  if (M === cultState.target && !cultState.sacrificed) return false;
+  if (M.mind.enslavedTo && !isCultist(M.mind.enslavedTo)) return false;
+  if (M.mind.unconvertable) return false;
+  // Machines, the mindshielded, the braindead and Ratvar's servants can't be converted
+  if (M.hasTrait(Trait.Mindshield) || M instanceof Silicon || M instanceof Bot || M.isType("/mob/living/simple_animal/drone") || isServant(M) || !M.client) return false;
+  return true;
+}
+
+/** /datum/team/cult/setup_objectives(): a sacrifice target nobody can convert, if there is one, then the summoning */
+export function setupCultObjectives(): void {
+  const living = [...world.players].map((p) => p.mob).filter((m): m is Human => m instanceof Human && !!m.mind && !isCultist(m) && m.stat !== Stat.Dead);
+  let candidates = living.filter((m) => !isConvertableToCult(m));
+  if (!candidates.length) {
+    log(LogCategory.Admin, "Cult Sacrifice: Could not find unconvertible target, checking for convertible target.");
+    candidates = living;
+  }
+  cultState.target = candidates.length ? pick(candidates) : null;
+  cultObjectives.length = 0;
+  if (cultState.target) {
+    const sacrifice = new SacrificeObjective();
+    sacrifice.updateExplanationText();
+    cultObjectives.push(sacrifice);
+  } else log(LogCategory.Admin, "Cult Sacrifice: Could not find unconvertible or convertible target. WELP!");
+  const areas = shuffle([...world.areas.values()].filter((a) => a.turfs.length > 20 && a.turfs[0].z === world.stationZ && !a.type.includes("maintenance") && !a.type.includes("space"))).slice(0, 3);
+  cultState.summonAreas = areas.map((a) => a.type);
+  const summon = new SummonObjective();
+  summon.updateExplanationText();
+  cultObjectives.push(summon);
+  for (const M of minds) M.hasAntagDatum(Cultist)?.objectives.push(...cultObjectives);
 }
 
 export class Cultist extends AntagDatum {
@@ -68,7 +113,7 @@ export class Cultist extends AntagDatum {
   override name = "Cultist";
   override roleColor = "#960000";
   override onGain() {
-    this.objectives.push(new SacrificeObjective(this), new SummonObjective(this));
+    this.objectives.push(...cultObjectives);
     this.body!.grantLanguage("narsie");
     world.events.emit("cultistGained", this.body);
     super.onGain();
@@ -120,29 +165,6 @@ world.events.on("metabolize", (m: Mob) => {
 
 /** cultists hear each other's ",n" speech (handled by languages) and their own chat channel */
 
-registerMode("cult", () => ({
-  name: "cult",
-  publicName: "secret",
-  minPlayers: 24,
-  probability: 2,
-  postSetup(crew: Player[]) {
-    cultState.active = true;
-    cultState.sacrificed = false;
-    cultState.summoned = false;
-    const cultists = pickCandidates(crew, "cultist", Math.max(2, Math.min(4, Math.floor(crew.length / 8))), ["Captain", "Head of Security", "Warden", "Security Officer", "Detective", "Chaplain", "AI", "Cyborg", "Head of Personnel"]);
-    const targets = possibleTargets(cultists);
-    cultState.target = shuffle(targets)[0] ?? null;
-    const areas = shuffle([...world.areas.values()].filter((a) => a.turfs.length > 20 && a.turfs[0].z === world.stationZ && !a.type.includes("maintenance") && !a.type.includes("space"))).slice(0, 3);
-    cultState.summonAreas = areas.map((a) => a.type);
-    for (const h of cultists) {
-      makeCultist(h);
-      equipCultist(h);
-    }
-  },
-  announce() {
-    world.broadcast("<b>The current game mode is - Cult!</b><br><b>Some crewmembers are attempting to start a cult!<br>Cultists - complete your objectives. Convert crewmembers to your cause by using the offer rune. Remember - there is no you, there is only the cult.<br>Personnel - Do not let the cult succeed in its mission. Brainwashing them with holy water reverts them to whatever CentCom-allowed faith they had.</b>");
-  },
-}));
 // Nar'Sie's arrival (antag/narsie.ts) decides how the round ends
 // Soulstones and constructs (antag/constructs.ts) ask us who's in the cult
 cultHooks.isCultist = isCultist;

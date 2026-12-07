@@ -16,16 +16,11 @@ import { selectActiveAi } from "./upload";
 import { prompts } from "../input";
 import { openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
+import { rejectBadName } from "../util";
 
 export { Posibrain };
 const e = escapeHtml;
 
-/** reject_bad_name(): a name made of letters, numbers and simple punctuation, or nothing */
-function rejectBadName(t: string | null): string | null {
-  if (!t) return null;
-  const s = t.replace(/[<>"\\]/g, "").trim().slice(0, 42);
-  return /[a-zA-Z]/.test(s) ? s : null;
-}
 
 /** /obj/item/robot_suit */
 export class RobotSuit extends Item implements UIHost {

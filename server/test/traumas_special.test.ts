@@ -55,7 +55,7 @@ test("obsession", async () => {
   const antag: any = creep.mind?.hasAntagDatum(ObsessedAntag);
   assert.ok(antag, "an antagonist now");
   assert.ok(antag.objectives.length >= 2, "has objectives");
-  assert.match(antag.objectives[antag.objectives.length - 1].explanation, /Murder/);
+  assert.match(antag.objectives[antag.objectives.length - 1].explanationText, /Murder/);
 
   // ---- magic traumas and the Criminal (magic.dm, special.dm beepsky) ----
   {

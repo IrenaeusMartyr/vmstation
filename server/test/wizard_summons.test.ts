@@ -36,7 +36,7 @@ test("wizard summons", async () => {
   a.moveToLair = false;
   mindOf(app).addAntagDatum(a);
   assert.ok(app.mind?.hasAntagDatum(W.Apprentice));
-  assert.ok(a.objectives[0].explanation.includes("Merlin"), "protect the master");
+  assert.ok(a.objectives[0].explanationText.includes("Merlin"), "protect the master");
   assert.ok(S.hasSpell(app, "/obj/effect/proc_holder/spell/targeted/forcewall") && S.hasSpell(app, "/obj/effect/proc_holder/spell/targeted/charge"), "the healing school's spells");
   assert.ok(app.held.some((h: any) => h?.isType("/obj/item/gun/magic/staff/healing")), "a staff of healing");
 
@@ -97,7 +97,10 @@ test("wizard summons", async () => {
   const tele = world.spawn<any>("/obj/item/antag_spawner/nuke_ops/borg_tele/medical", at(0));
   assert.equal(tele.checkUsability(master), false, "not an operative");
   const { NukeOp } = await import("../src/game/antag/nukeops");
-  mindOf(master).addAntagDatum(new NukeOp());
+  // Kept where they stand rather than sent to the operatives' base
+  const op = new NukeOp();
+  op.sendToSpawnpoint = false;
+  mindOf(master).addAntagDatum(op);
   assert.equal(tele.checkUsability(master), false, "not at base");
   const fake: any = { mob: null, setMob(m: any) { this.mob = m; }, toChat() {} };
   tele.spawnReinforcement(fake, at(0), master);

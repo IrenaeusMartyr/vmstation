@@ -1811,9 +1811,10 @@ export function randomizeHuman(H: Human) {
   H.updateIcon();
 }
 
-export function randomName(gender: string) {
+/** /datum/species/human/random_name(): a first name, and a random last name unless one is given */
+export function randomName(gender: string, lastname: string | null = null) {
   const first = gender === "female" ? namesFile("first_female") : namesFile("first_male");
-  return `${pick(first)} ${pick(namesFile("last"))}`;
+  return `${pick(first)} ${lastname ?? pick(namesFile("last"))}`;
 }
 
 export function randomHex(n: number) {

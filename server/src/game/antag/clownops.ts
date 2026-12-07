@@ -1,5 +1,5 @@
 // Clown operatives, from gamemodes/clown_ops: the bananium fission explosive, clown weapons and the mk-honk shoes.
-// The clown ops mode itself is the nuclear mode with clown outfits (antag/nukeops.ts). When the bananium bomb goes
+// The clown ops mode itself is the nuclear mode with clown outfits (gamemodes/nuclear.ts). When the bananium bomb goes
 // off on a level, everyone on it ends up in a clown suit, shoes and mask they can't take off, with the clown
 // mutation and a lasting fear of clowns.
 import { world } from "../../engine/world";
@@ -8,38 +8,43 @@ import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { Trait } from "../../engine/traits";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Nuke, nukeState } from "./nukeops";
+import { Nuke, NukeOffStation } from "./nukeops";
+import { getDNA, hasDNA } from "../genetics/dna";
 import { TransformingWeapon } from "../items/gear";
 import { EnergyShield } from "../combat/shields";
 import { Clothing } from "../items/items";
 import { makeSlippery, setSlipperyEnabled, slip, GALOSHES_DONT_HELP } from "../slippery";
 import { playCinematic } from "../cinematic";
 import { gainTrauma, TRAUMA_RESILIENCE_LOBOTOMY } from "../medical/traumas";
-import { SSticker } from "../ticker";
-import { log, LogCategory } from "../../log";
 
 // ---- the bananium fission explosive ----
 export class BananiumBomb extends Nuke {
   override type = "/obj/machinery/nuclearbomb/syndicate/bananium";
   override updateIconState() {
-    this.iconState = this.timing ? "bananiumbomb_timing" : "bananiumbomb_base";
+    this.iconState = this.exploding ? "bananiumbomb_exploding" : this.timing ? "bananiumbomb_timing" : "bananiumbomb_base";
   }
-  /** really_actually_explode(): HONK */
-  override detonate() {
-    this.timing = false;
-    nukeState.detonated = true;
-    nukeState.onStation = this.z === world.stationZ;
-    log(LogCategory.Game, `BANANIUM BOMB DETONATED at z${this.z} (station: ${nukeState.onStation})`);
-    // get_cinematic_type(): the airhorn on the station, the miss if it's nearby, the bikehorn if it's far away
-    const off = nukeState.onStation ? 0 : world.levelsWithTrait("centcom").some((l) => l.z === this.z) ? 2 : 1;
-    const z = this.z;
-    void playCinematic(off === 0 ? "clownop" : off === 1 ? "nuke_miss" : "fake", "world", () => {
-      for (const m of [...world.mobs]) if (m instanceof Human && m.z === z) clownify(m);
-      if (off === 0) SSticker.endRound("The station was HONKed by a bananium fission explosive.");
-    });
+
+  /** The airhorn on the station, the miss nearby, and only a bikehorn when it's farther away */
+  protected override getCinematicType(offStation: NukeOffStation): string {
+    switch (offStation) {
+      case NukeOffStation.OnStation:
+        return "clownop";
+      case NukeOffStation.NearMiss:
+        return "nuke_miss";
+      default:
+        return "fake";
+    }
+  }
+
+  /** really_actually_explode(): HONK. Everyone on the bomb's level is clowned instead of killed */
+  protected override reallyActuallyExplode(offStation: NukeOffStation): void {
+    void playCinematic(this.getCinematicType(offStation), "world");
+    for (const H of [...world.instancesOf(Human)]) {
+      if (H.getTurf()?.z !== this.z) continue;
+      clownify(H);
+    }
   }
 }
 /** Everyone on the level: clown suit, shoes and mask stuck on, the clown mutation and coulrophobia */
@@ -53,7 +58,7 @@ function clownify(h: Human) {
     c.itemFlags |= 2;
     h.equipToSlot(c, slot, true);
   }
-  h.traits.add(Trait.Clumsy);
+  if (hasDNA(h)) getDNA(h).addMutation("/datum/mutation/human/clumsy");
   gainTrauma(h, "/datum/brain_trauma/mild/phobia/clowns", TRAUMA_RESILIENCE_LOBOTOMY);
 }
 registerType("/obj/machinery/nuclearbomb/syndicate/bananium", BananiumBomb);

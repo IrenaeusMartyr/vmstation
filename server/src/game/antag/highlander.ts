@@ -12,7 +12,8 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum, StealObjective, HijackObjective } from "./antag";
+import { AntagDatum } from "./antag";
+import { StealObjective, HijackObjective } from "./objective";
 import { allStationAccess } from "../access";
 import { messageAdmins } from "../announce";
 import type { Player } from "../../net/player";
@@ -162,11 +163,10 @@ export class Highlander extends AntagDatum {
   override name = "highlander";
   sword: HighlanderClaymore | null = null;
   override onGain() {
-    const steal = new StealObjective(this);
-    steal.target = { name: "the nuclear authentication disk", path: "/obj/item/disk/nuclear" };
-    steal.explanation = "Steal the nuclear authentication disk.";
-    const hijack = new HijackObjective(this);
-    hijack.explanation = "Escape on the shuttle alone. Ensure that nobody else makes it out.";
+    const steal = new StealObjective(this.owner);
+    steal.setTargetItem("/obj/item/disk/nuclear");
+    const hijack = new HijackObjective(this.owner);
+    hijack.explanationText = "Escape on the shuttle alone. Ensure that nobody else makes it out.";
     this.objectives.push(steal, hijack);
     this.body?.traits.add("noguns" as Trait);
     this.giveEquipment();
@@ -176,7 +176,7 @@ export class Highlander extends AntagDatum {
     const b = this.body;
     if (!b) return;
     b.toChat(`<span class='boldannounce'>Your ${e(this.sword?.name ?? "claymore")} cries out for blood. Claim the lives of others, and your own will be restored!<br>Activate it in your hand, and it will lead to the nearest target. Attack the nuclear authentication disk with it, and you will store it.</span>`);
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
   giveEquipment() {
     const h = this.body;

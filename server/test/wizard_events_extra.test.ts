@@ -79,11 +79,11 @@ test("more wizard events", async () => {
   const robe = world.spawn<any>("/obj/item/clothing/suit/wizrobe", at(0));
   wiz.equipToSlot(robe, "wear_suit", true);
   const twin = human(3);
-  const imp = new Imposter(twin, wiz);
-  imp.onGain();
+  const { mindOf } = await import("../src/game/mind");
+  const imp = mindOf(twin).addAntagDatum(new Imposter(wiz))!;
   assert.ok(twin.slots.wear_suit?.isType("/obj/item/clothing/suit/wizrobe"), "the same robe");
   assert.ok(S.hasSpell(twin, "/obj/effect/proc_holder/spell/targeted/ethereal_jaunt"), "and a way to flee");
-  assert.ok(imp.objectives[0].explanation.includes("Gandalf"), "protect the original");
+  assert.ok(imp.objectives[0].explanationText.includes("Gandalf"), "protect the original");
 
   // The last spells: Thrown Lightning puts a packet in your hand; Spacetime Distortion links tiles in pairs
   const mage = human(2);

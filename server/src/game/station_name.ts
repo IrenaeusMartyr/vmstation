@@ -77,6 +77,24 @@ export function newStationName(): string {
 }
 
 /** station_name(): the config's STATIONNAME, or a random one, picked once */
+/** syndicate_name(): a random name for a Syndicate front */
+export function syndicateName(): string {
+  let name = pick(["Clandestine", "Prima", "Blue", "Zero-G", "Max", "Blasto", "Waffle", "North", "Omni", "Newton", "Cyber", "Bonk", "Gene", "Gib"]);
+  if (prob(80)) {
+    name += " ";
+    if (prob(60)) name += pick(["Syndicate", "Consortium", "Collective", "Corporation", "Group", "Holdings", "Biotech", "Industries", "Systems", "Products", "Chemicals", "Enterprises", "Family", "Creations", "International", "Intergalactic", "Interplanetary", "Foundation", "Positronics", "Hive"]);
+    else {
+      name += pick(["Syndi", "Corp", "Bio", "System", "Prod", "Chem", "Inter", "Hive"]);
+      name += pick(["", "-"]);
+      name += pick(["Tech", "Sun", "Co", "Tek", "X", "Inc", "Code"]);
+    }
+  } else {
+    name += pick(["-", "*", ""]);
+    name += pick(["Tech", "Sun", "Co", "Tek", "X", "Inc", "Gen", "Star", "Dyne", "Code", "Hive"]);
+  }
+  return name;
+}
+
 export function stationName(): string {
   if (!current) setStationName(settings.game.stationName || newStationName());
   return current!;

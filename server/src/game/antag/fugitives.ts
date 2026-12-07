@@ -12,7 +12,8 @@ import { Machinery } from "../machinery/machinery";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { MobSpawn } from "../mob_spawn";
-import { AntagDatum, Objective } from "./antag";
+import { AntagDatum } from "./antag";
+import { CustomObjective } from "./objective";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
 import { createSpell, mindAddSpell } from "../spells/spell";
 import { registerEvent } from "../events/events";
@@ -25,15 +26,6 @@ import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
 import { mindOf } from "../mind";
 
-class FreeObjective extends Objective {
-  constructor(owner: AntagDatum, public explanation: string) {
-    super(owner);
-  }
-  check() {
-    return false;
-  }
-}
-
 export class Fugitive extends AntagDatum {
   override name = "Fugitive";
   /** The event greets them once their gear is on */
@@ -41,7 +33,8 @@ export class Fugitive extends AntagDatum {
   isCaptured = false;
   backstory = "error";
   override onGain() {
-    this.objectives.push(new FreeObjective(this, "Avoid capture from the fugitive hunters."));
+    // forge_objectives(): not the real survive objective, since it's about who in the team survives
+    this.objectives.push(new CustomObjective(this.owner, "Avoid capture from the fugitive hunters."));
     super.onGain();
   }
   override greet() {
@@ -56,7 +49,7 @@ export class Fugitive extends AntagDatum {
     };
     for (const l of lines[this.backstory] ?? []) b.toChat(l);
     b.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to avoid capture.</span>");
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
 }
 
@@ -66,7 +59,7 @@ export class FugitiveHunter extends AntagDatum {
   override silent = true;
   backstory = "error";
   override onGain() {
-    this.objectives.push(new FreeObjective(this, "Capture the fugitives in the station and put them into the bluespace capture machine on your ship."));
+    this.objectives.push(new CustomObjective(this.owner, "Capture the fugitives in the station and put them into the bluespace capture machine on your ship."));
     super.onGain();
   }
   override greet() {
@@ -83,7 +76,7 @@ export class FugitiveHunter extends AntagDatum {
       b.toChat("<span class='danger'>We will not be able to make ends meet without our cargo, so we must do as he says and capture them.</span>");
     }
     b.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to ensure the capture of the fugitives, even if that means going through the station.</span>");
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
 }
 

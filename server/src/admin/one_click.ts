@@ -10,7 +10,8 @@ import { Stat } from "../engine/mob";
 import { addVerb } from "../game/verbs";
 import { registerUI } from "../game/ui";
 import { Human, randomName } from "../game/mobs/human";
-import { AntagDatum, Objective } from "../game/antag/antag";
+import { AntagDatum, type AntagTeam } from "../game/antag/antag";
+import { CustomObjective } from "../game/antag/objective";
 import { equipOutfit, landmarks } from "../game/jobs";
 import { pollGhosts } from "../game/ghost_poll";
 import { messageAdmins } from "../game/announce";
@@ -51,13 +52,16 @@ const ACTIONS: Record<string, { label: string; run(admin: Player): Promise<boole
   traitors: { label: "Make Traitors", run: async () => makeCrewAntags("traitor", 3, ["Cyborg", "AI", ...SECURITY_JOBS], (h) => void import("../game/antag/traitor").then((m) => m.makeTraitor(h))) },
   changelings: { label: "Make Changelings", run: async () => makeCrewAntags("changeling", 3, ["Cyborg", "AI", ...SECURITY_JOBS], (h) => void import("../game/antag/changeling").then((m) => m.makeChangeling(h))) },
   revs: { label: "Make Revs", run: async () => {
-    const { Revolutionary } = await import("../game/antag/revolution");
-    return makeCrewAntags("revolutionary", 3, ["Cyborg", "AI", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster", "Warden", "Security Officer", "Detective"], (h) => {
-      const r = new Revolutionary();
-      r.head = true;
-      mindOf(h).addAntagDatum(r);
-      const flash = world.spawn<Item>("/obj/item/assembly/flash/handheld", h.getTurf());
-      if (!h.putInHands(flash, false)) (h.slots.back as Item & { storageInsert?(i: Item, u: null, s: boolean): boolean } | null)?.storageInsert?.(flash, null, true);
+    const { HeadRevolutionary } = await import("../game/antag/revolution");
+    const { SpecialRole } = await import("../game/antag/roles");
+    return makeCrewAntags("revolutionary", 3, ["Security Officer", "Warden", "Detective", "AI", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"], (h) => {
+      // make_Rev()
+      const head = new HeadRevolutionary();
+      head.giveFlash = true;
+      head.giveHud = true;
+      const mind = mindOf(h);
+      mind.addAntagDatum(head);
+      mind.specialRole = SpecialRole.RevHead;
     });
   } },
   cult: { label: "Make Cult", run: async () => {
@@ -89,25 +93,18 @@ const ACTIONS: Record<string, { label: string; run(admin: Player): Promise<boole
     return true;
   } },
   nukeops: { label: "Make Nuke Team (Requires Ghosts)", run: async () => {
-    const candidates = shuffle(await pollGhosts("Do you wish to be considered for a nuke team being sent in?", 30)).slice(0, 5);
-    // at least 3 nuke agents, because less than that is kinda bad
-    if (candidates.length < 3) return false;
-    const { NukeOp, nukeState } = await import("../game/antag/nukeops");
-    const { giveUplink, NUCLEAR_MODE } = await import("../game/antag/traitor");
-    if (!nukeState.code) nukeState.code = String(10000 + Math.floor(Math.random() * 90000));
-    const lead = landmarks("/obj/effect/landmark/start/nukeop_leader")[0]?.getTurf();
-    const ops = landmarks("/obj/effect/landmark/start/nukeop").map((l) => l.getTurf()!);
-    candidates.forEach((p, i) => {
-      const t = i === 0 ? lead ?? ops[0] : ops[i % Math.max(1, ops.length)] ?? lead;
-      if (!t) return;
-      const h = makeBody(p, t);
-      equipOutfit(h, i === 0 ? "/datum/outfit/syndicate/leader" : "/datum/outfit/syndicate");
-      const op = new NukeOp();
-      op.leader = i === 0;
-      mindOf(h).addAntagDatum(op);
-      const radio = h.slots.ears;
-      if (radio) giveUplink(radio, h, i === 0 ? 40 : 15, true, NUCLEAR_MODE);
-    });
+    const candidates = (await pollGhosts("Do you wish to be considered for a nuke team being sent in?", 30)).filter((p) => p.connected);
+    const chosen = shuffle(candidates).slice(0, 5);
+    // At least three operatives, because fewer than that is kinda bad
+    if (chosen.length < 3) return false;
+    const { NukeOp, NukeOpLeader } = await import("../game/antag/nukeops");
+    let nukeTeam: AntagTeam | null = null;
+    for (const c of chosen) {
+      const newCharacter = makeBody(c, c.mob?.getTurf() ?? world.turfAt(1, 1, world.stationZ)!);
+      const mind = mindOf(newCharacter);
+      if (!nukeTeam) nukeTeam = mind.addAntagDatum(new NukeOpLeader())?.getTeam() ?? null;
+      else mind.addAntagDatum(new NukeOp(), nukeTeam);
+    }
     return true;
   } },
   centcom: { label: "Make CentCom Response Team (Requires Ghosts)", run: (admin) => {
@@ -177,15 +174,6 @@ const TEMPLATES: Record<string, ErtTemplate> = {
 };
 const pollDesc = (t: ErtTemplate) => t.polldesc ?? `a Code ${t.code} Nanotrasen Emergency Response Team`;
 
-class MissionObjective extends Objective {
-  constructor(owner: AntagDatum, public explanation: string) {
-    super(owner);
-    this.completed = true;
-  }
-  check() {
-    return true;
-  }
-}
 /** /datum/antagonist/ert */
 export class ErtMember extends AntagDatum {
   role = "";
@@ -197,7 +185,9 @@ export class ErtMember extends AntagDatum {
   /** /datum/antagonist/ert/official: a lone CentCom official with a different briefing */
   official = false;
   override onGain() {
-    this.objectives.push(new MissionObjective(this, this.mission));
+    const mission = new CustomObjective(this.owner, this.mission);
+    mission.completed = true;
+    this.objectives.push(mission);
     this.equipErt();
     super.onGain();
     if (this.holy && this.owner) this.owner.isHoly = true;

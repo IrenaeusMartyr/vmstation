@@ -1,6 +1,7 @@
 // antagonists. The antag datum + objectives framework, ported from modules/antagonists/_common.
 // Each antag type (traitor, changeling, cultist...) lives in its own file and uses this
 import { world } from "../../engine/world";
+import { Datum } from "../../engine/datum";
 import { escapeHtml } from "../../engine/atom";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
 import type { Atom } from "../../engine/atom";
@@ -15,118 +16,7 @@ import { ChatType } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Mind } from "../mind";
 import { addMoodEvent, clearMoodEvent } from "../mood";
-
-export abstract class Objective {
-  abstract explanation: string;
-  owner: AntagDatum | null;
-  /** The team this objective belongs to, for team objectives */
-  team: AntagTeam | null = null;
-  completed = false;
-  constructor(owner: AntagDatum | null) {
-    this.owner = owner;
-  }
-  abstract check(): boolean;
-}
-
-/** Crew humans (not the owner) to pick as targets */
-export function possibleTargets(exclude: Human[]): Human[] {
-  return [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.ckey && m.stat !== Stat.Dead && !exclude.includes(m) && !!m.job);
-}
-
-export class AssassinateObjective extends Objective {
-  target: Human | null = null;
-  explanation = "Free objective.";
-  constructor(owner: AntagDatum) {
-    super(owner);
-    const t = shuffle(possibleTargets([owner.body!]))[0];
-    if (t) {
-      this.target = t;
-      this.explanation = `Assassinate ${t.realName}, the ${t.job}.`;
-    }
-  }
-  check() {
-    const t = this.target;
-    return !t || t.destroyed || t.stat === Stat.Dead || t.z !== world.stationZ && !SSshuttle.escaped(t);
-  }
-}
-
-export class ProtectObjective extends Objective {
-  target: Human | null = null;
-  explanation = "Free objective.";
-  constructor(owner: AntagDatum) {
-    super(owner);
-    const t = shuffle(possibleTargets([owner.body!]))[0];
-    if (t) {
-      this.target = t;
-      this.explanation = `Protect ${t.realName}, the ${t.job}.`;
-    }
-  }
-  check() {
-    return !this.target || (!this.target.destroyed && this.target.stat !== Stat.Dead);
-  }
-}
-
-interface StealTarget {
-  name: string;
-  path: string;
-}
-let stealTargets: StealTarget[] | null = null;
-function loadStealTargets() {
-  if (stealTargets) return stealTargets;
-  stealTargets = [];
-  for (const p of subtypesOf("/datum/objective_item/steal")) {
-    const v = resolvedVars(p);
-    const target = (v.targetitem as any)?.$type ?? v.targetitem;
-    if (typeof v.name === "string" && typeof target === "string" && typeExists(target) && !(v.special_equipment)) stealTargets.push({ name: v.name, path: target });
-  }
-  if (!stealTargets.length) stealTargets.push({ name: "the captain's antique laser gun", path: "/obj/item/gun/energy/laser/captain" });
-  return stealTargets;
-}
-
-export class StealObjective extends Objective {
-  target: StealTarget;
-  explanation: string;
-  constructor(owner: AntagDatum) {
-    super(owner);
-    this.target = pick(loadStealTargets());
-    this.explanation = `Steal ${this.target.name}.`;
-  }
-  check() {
-    const b = this.owner?.body;
-    if (!b) return false;
-    const has = (a: Atom): boolean => a.contents.some((c) => c.isType(this.target.path) || has(c));
-    return has(b);
-  }
-}
-
-export class EscapeObjective extends Objective {
-  explanation = "Escape on the shuttle or an escape pod alive and without being in custody.";
-  check() {
-    const b = this.owner?.body;
-    return !!b && SSshuttle.escaped(b) && !b.handcuffed;
-  }
-}
-export class SurviveObjective extends Objective {
-  explanation = "Stay alive until the end.";
-  check() {
-    return !!this.owner?.body && this.owner?.body.stat !== Stat.Dead;
-  }
-}
-export class MartyrObjective extends Objective {
-  explanation = "Die a glorious death.";
-  check() {
-    return !this.owner?.body || this.owner?.body.stat === Stat.Dead;
-  }
-}
-export class HijackObjective extends Objective {
-  explanation = "Hijack the emergency shuttle by hacking its navigational protocols through the control console (alt click emergency shuttle console).";
-  check() {
-    const em = SSshuttle.emergency;
-    if (!em || SSshuttle.mode !== "endgame" || !this.owner?.body || !SSshuttle.escaped(this.owner?.body)) return false;
-    // Nobody else alive on board who isn't also an antag
-    return em.mobsOnBoard().every((m) => m === this.owner?.body || m.stat === Stat.Dead || !(m instanceof Human) || !!m.mind?.isAntag());
-  }
-}
+import type { Objective } from "./objective";
 
 /** can_hijack: how an antagonist alone on the shuttle affects a hijack */
 export enum HijackStance {
@@ -147,7 +37,8 @@ export const allAntags: AntagDatum[] = [];
  * /datum/antagonist: an antagonist role held by a mind. Give one with `mind.addAntagDatum(new X())`,
  * which sets the owner, makes or joins the team and calls onGain().
  */
-export abstract class AntagDatum {
+export abstract class AntagDatum extends Datum {
+  override type = "/datum/antagonist";
   name = "Antagonist";
   /** Section of the round end report; datums in the same category are shown together */
   roundendCategory = "other antagonists";
@@ -179,6 +70,7 @@ export abstract class AntagDatum {
   protected failSound: string | null = null;
 
   constructor() {
+    super();
     allAntags.push(this);
   }
 
@@ -264,7 +156,7 @@ export abstract class AntagDatum {
     const current = this.current;
     if (!current) return;
     const lines = [`<span class='big bold' style='color:${this.roleColor}'>You are the ${escapeHtml(this.name)}!</span>`];
-    this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
+    this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
     current.toChat(lines.join("<br>"), ChatType.Info);
     if (this.greetSound) current.client?.sendSound({ file: this.greetSound, volume: 100 });
     current.client?.notify("You are an antagonist!", this.name);
@@ -286,7 +178,7 @@ export abstract class AntagDatum {
   roundendReport(): string {
     const report = [printPlayer(this.owner)];
     if (this.objectives.length) report.push(printObjectives(this.objectives));
-    const complete = this.objectives.every((o) => o.check());
+    const complete = this.objectives.every((o) => o.checkCompletion());
     if (complete) report.push(`<span class='greentext big'>The ${escapeHtml(this.name)} was successful!</span>`);
     else {
       report.push(`<span class='redtext big'>The ${escapeHtml(this.name)} has failed!</span>`);
@@ -334,25 +226,14 @@ export abstract class AntagDatum {
     return "";
   }
 
-  /** Standard traitor-style objective roll: 2 targets + escape/hijack/martyr */
-  rollObjectives(count = 2) {
-    for (let i = 0; i < count; i++) {
-      const roll = Math.random();
-      if (roll < 0.5) this.objectives.push(new AssassinateObjective(this));
-      else if (roll < 0.6) this.objectives.push(new ProtectObjective(this));
-      else this.objectives.push(new StealObjective(this));
-    }
-    if (prob(5)) this.objectives.push(new HijackObjective(this));
-    else if (prob(5)) this.objectives.push(new MartyrObjective(this));
-    else this.objectives.push(new EscapeObjective(this));
-  }
 }
 
 /**
  * /datum/team: a group of antagonist minds with shared objectives. Team antagonists create one in
  * createTeam() and return it from getTeam().
  */
-export class AntagTeam {
+export class AntagTeam extends Datum {
+  override type = "/datum/team";
   readonly members: Mind[] = [];
   name = "team";
   memberName = "member";
@@ -361,6 +242,7 @@ export class AntagTeam {
   showRoundendReport = true;
 
   constructor(startingMembers: Mind[] = []) {
+    super();
     allTeams.push(this);
     for (const m of startingMembers) this.addMember(m);
   }
@@ -386,9 +268,9 @@ export class AntagTeam {
       report.push("<span class='header'>Team had following objectives:</span>");
       let win = true;
       this.objectives.forEach((o, i) => {
-        const done = o.check();
+        const done = o.checkCompletion();
         if (!done) win = false;
-        report.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)} ${done ? "<span class='greentext'>Success!</span>" : "<span class='redtext'>Fail.</span>"}`);
+        report.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)} ${done ? "<span class='greentext'>Success!</span>" : "<span class='redtext'>Fail.</span>"}`);
       });
       report.push(win ? `<span class='greentext'>The ${escapeHtml(this.name)} was successful!</span>` : `<span class='redtext'>The ${escapeHtml(this.name)} have failed!</span>`);
     }
@@ -418,7 +300,7 @@ export function printPlayerList(minds: Mind[]): string {
 /** printobjectives() */
 export function printObjectives(objectives: Objective[]): string {
   return objectives
-    .map((o, i) => `<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)} ${o.check() ? "<span class='greentext'>Success!</span>" : "<span class='redtext'>Fail.</span>"}`)
+    .map((o, i) => `<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)} ${o.checkCompletion() ? "<span class='greentext'>Success!</span>" : "<span class='redtext'>Fail.</span>"}`)
     .join("<br>");
 }
 
@@ -444,16 +326,3 @@ export function antagReport(): string {
   }
   return parts.join("");
 }
-
-/** pick people for a role at roundstart, respecting prefs + role bans + protected jobs */
-export function pickCandidates(players: Player[], role: string, count: number, protectedJobs = ["Captain", "Head of Security", "Warden", "Security Officer", "Detective", "AI", "Cyborg"]): Human[] {
-  const out: Human[] = [];
-  for (const p of shuffle(players.filter((p) => p.mob instanceof Human && p.prefs.beSpecial.includes(role) && !p.roleBans.has(role) && !p.roleBans.has("Syndicate")))) {
-    const h = p.mob as Human;
-    if (protectedJobs.includes(h.job ?? "") || h.mind?.isAntag()) continue;
-    out.push(h);
-    if (out.length >= count) break;
-  }
-  return out;
-}
-

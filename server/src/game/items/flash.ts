@@ -10,13 +10,14 @@ import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { Carbon, Human } from "../mobs/human";
+import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Silicon } from "../mobs/silicon";
 import { Assembly } from "./assembly";
 import { applyStatus, hypnosisVulnerable } from "../status_effects";
 import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
+import { HeadRevolutionary } from "../antag/revolution";
 
 const CONFUSION_STACK_MAX_MULTIPLIER = 2;
 const FLASH_LIGHT_POWER = 3;
@@ -228,14 +229,12 @@ export class Flash extends Assembly {
   /** terrible_conversion_proc(): a head revolutionary's flash converts */
   terribleConversionProc(H: Living, user: Mob) {
     if (!(H instanceof Carbon) || H.stat === Stat.Dead) return;
-    const out = { isHead: false, converted: false };
-    world.events.emit("revFlashCheck", user, out);
-    if (!out.isHead) return;
+    const converter = user.mind?.hasAntagDatum(HeadRevolutionary);
+    if (!converter) return;
     if (!H.client) return void user.toChat("<span class='warning'>This mind is so vacant that it is not susceptible to influence!</span>");
     if (H.stat !== Stat.Conscious) return void user.toChat("<span class='warning'>They must be conscious before you can convert them!</span>");
-    world.events.emit("revFlashConvert", H, user, out);
     // Head revolutionaries' flashes are less likely to burn out when used to convert
-    if (out.converted) this.timesUsed--;
+    if (H.mind && converter.addRevolutionary(H.mind)) this.timesUsed--;
     else user.toChat("<span class='warning'>This mind seems resistant to the flash!</span>");
   }
 }
@@ -324,4 +323,3 @@ registerType("/obj/item/assembly/flash", Flash);
 registerType("/obj/item/assembly/flash/cyborg", CyborgFlash);
 registerType("/obj/item/assembly/flash/armimplant", ArmImplantFlash);
 registerType("/obj/item/assembly/flash/hypnotic", HypnoticFlash);
-void Human;

@@ -80,50 +80,6 @@ export function goalOf<T extends StationGoal>(cls: new () => T): T | null {
   return (stationGoals.find((g) => g instanceof cls) as T | undefined) ?? null;
 }
 
-/** STATION_GOAL_BUDGET */
-const STATION_GOAL_BUDGET = 1;
-
-/** generate_station_goals(): pick until the budget is spent */
-export function generateStationGoals() {
-  stationGoals.length = 0;
-  const possible = [...GOAL_TYPES];
-  let weights = 0;
-  while (possible.length && weights < STATION_GOAL_BUDGET) {
-    const picked = possible.splice(Math.floor(Math.random() * possible.length), 1)[0];
-    const g = new picked();
-    weights += g.weight;
-    stationGoals.push(g);
-  }
-}
-
-world.events.on("roundStart", async () => {
-  specialEnabled.clear();
-  const mode = (await import("../ticker")).SSticker.mode?.name;
-  // extended/announced: every goal at once, and Central Command says there's nothing to worry about
-  if (mode === "extended") {
-    stationGoals.length = 0;
-    for (const G of GOAL_TYPES) {
-      const g = new G();
-      stationGoals.push(g);
-      g.onReport();
-    }
-    setTimeout(() => priorityAnnounce("Thanks to the tireless efforts of our security and intelligence divisions, there are currently no credible threats to the station. All station construction projects have been authorized. Have a secure shift!", "Security Report", "sound/ai/commandreport"), rand(600, 1800) * 100);
-    return;
-  }
-  generateStationGoals();
-  // send_intercept(): the goals arrive with Central Command's status summary a little into the round
-  setTimeout(() => {
-    if (!stationGoals.length) return;
-    let text = "<b>Special Orders for the station:</b>";
-    for (const g of stationGoals) {
-      g.onReport();
-      text += `<hr>${g.getReport().replace(/\n/g, "<br>")}`;
-    }
-    printCommandReport(text, "Central Command Status Summary", false);
-    priorityAnnounce("A summary has been copied and printed to all communications consoles.", "Enemy communication intercepted. Security level elevated.", "sound/ai/intercept");
-  }, rand(600, 1800) * 100);
-});
-
 world.events.on("roundEndReport", (out: string[]) => {
   if (!stationGoals.length) return;
   out.push(`<b>The station goals were:</b><ul>${stationGoals.map((g) => g.getResult()).join("")}</ul>`);

@@ -93,7 +93,11 @@ export class TransformationDisease extends Disease {
     if (newMob instanceof Living) {
       const banned = this.bantype && M.client?.roleBans.has(this.bantype);
       newMob.intent = Intent.Harm;
-      if (!transferMind(M, newMob)) newMob.ckey = M.ckey;
+      // Without a mind, new_mob.key = affected_mob.key: the player moves to the new body
+      if (!transferMind(M, newMob)) {
+        if (M.client) M.client.setMob(newMob);
+        else newMob.ckey = M.ckey;
+      }
       if (banned) void this.replaceBannedPlayer(M, newMob);
     }
     newMob.name = M.realName;

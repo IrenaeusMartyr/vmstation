@@ -19,13 +19,13 @@ import { Observer } from "../mobs/observer";
 import { Silicon } from "../mobs/silicon";
 import { HostileAnimal } from "../mobs/simple";
 import { Paper } from "../items/paperwork";
-import { AntagDatum, Objective, pickCandidates, allAntags } from "./antag";
+import { AntagDatum, allAntags } from "./antag";
+import { Objective } from "./objective";
 import { Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, mindRemoveSpell, spellsOf, TARGET_RANDOM } from "../spells/spell";
 import { ConjureItem, FireballSpell, SpellPacketSpell } from "../spells/wizard_spells";
 import { SmokeSpread } from "../effects/smoke";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { fireProjectile } from "../combat/weapons";
-import { registerMode } from "../gamemodes/modes";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
 import { pollGhosts } from "../ghost_poll";
@@ -36,7 +36,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, shuffle } from "../util";
 import type { Player } from "../../net/player";
-import { mindOf } from "../mind";
+import { mindOf, type Mind } from "../mind";
 
 const e = escapeHtml;
 
@@ -169,42 +169,85 @@ export function returnSoul(m: Mob) {
 }
 
 // ---- the devil ----
+
+/** The devil datum of an objective's owner */
+const devilOfMind = (M: Mind | null): Devil | null => M?.hasAntagDatum(Devil) ?? null;
+/** How many of a devil's souls it still holds */
+const soulsHeld = (d: Devil | null): number => (d ? [...d.souls].filter((ck) => soulOwners.get(ck) === d).length : 0);
+
+/** /datum/objective/devil/soulquantity */
 class SoulQuantity extends Objective {
-  target = pick([6, 7, 8]);
-  explanation = `Purchase, and retain control over at least ${this.target} souls.`;
-  check() {
-    const d = this.owner as Devil;
-    return [...d.souls].filter((ck) => soulOwners.get(ck) === d).length >= this.target;
+  constructor(owner: Mind | null = null) {
+    super(owner);
+    this.targetAmount = pick([6, 7, 8]);
+    this.updateExplanationText();
+  }
+  override updateExplanationText(): void {
+    this.explanationText = `Purchase, and retain control over at least ${this.targetAmount} souls.`;
+  }
+  override checkCompletion(): boolean {
+    return soulsHeld(devilOfMind(this.owner)) >= this.targetAmount;
   }
 }
 const CONTRACT_NAMES: Record<string, string> = { power: "for power", wealth: "for wealth", prestige: "for prestige", magic: "for magic", revive: "of revival", knowledge: "for knowledge" };
+/** /datum/objective/devil/soulquality */
 class SoulQuality extends Objective {
-  contractType = pick(Object.keys(CONTRACT_NAMES));
-  target = pick([1, 2]);
-  explanation = `Have mortals sign at least ${this.target} contracts ${CONTRACT_NAMES[this.contractType]}`;
-  check() {
-    const d = this.owner as Devil;
-    return [...d.souls].filter((ck) => soulOwners.has(ck) && damnation.get(ck) === this.contractType).length >= this.target;
+  private readonly contractType = pick(Object.keys(CONTRACT_NAMES));
+  constructor(owner: Mind | null = null) {
+    super(owner);
+    this.targetAmount = pick([1, 2]);
+    this.updateExplanationText();
+  }
+  override updateExplanationText(): void {
+    this.explanationText = `Have mortals sign at least ${this.targetAmount} contracts ${CONTRACT_NAMES[this.contractType]}`;
+  }
+  override checkCompletion(): boolean {
+    const d = devilOfMind(this.owner);
+    return !!d && [...d.souls].filter((ck) => soulOwners.has(ck) && damnation.get(ck) === this.contractType).length >= this.targetAmount;
   }
 }
+/** /datum/objective/devil/sintouch */
 class SinTouchObjective extends Objective {
-  target = pick([4, 5]);
-  explanation = `Ensure at least ${this.target} mortals are sintouched.`;
-  check() {
-    return allAntags.filter((a) => a instanceof Sintouched).length >= this.target;
+  constructor(owner: Mind | null = null) {
+    super(owner);
+    this.targetAmount = pick([4, 5]);
+    this.explanationText = `Ensure at least ${this.targetAmount} mortals are sintouched.`;
+  }
+  override checkCompletion(): boolean {
+    return allAntags.filter((a) => a instanceof Sintouched && a.owner).length >= this.targetAmount;
   }
 }
-class OutsellObjective extends Objective {
-  explanation = "Free objective.";
-  rival: Devil | null = null;
-  setRival(r: Devil) {
-    this.rival = r;
-    this.explanation = `Purchase and retain control over more souls than ${r.truename}, known to mortals as ${r.body?.realName ?? "?"}, the ${r.body?.job ?? "crewmember"}.`;
+/** /datum/objective/devil/buy_target */
+class BuyTargetObjective extends Objective {
+  override updateExplanationText(): void {
+    this.explanationText = this.target ? `Purchase and retain the soul of ${this.target.name}, the ${this.target.assignedRole}.` : "Free objective.";
   }
-  check() {
-    const me = this.owner as Devil;
-    const count = (d: Devil) => [...d.souls].filter((ck) => soulOwners.get(ck) === d).length;
-    return !this.rival || count(me) > count(this.rival);
+  override checkCompletion(): boolean {
+    return !!this.target?.key && soulOwners.get(this.target.key) === devilOfMind(this.owner);
+  }
+}
+/** /datum/objective/devil/outsell: devil agents racing each other */
+export class OutsellObjective extends Objective {
+  override updateExplanationText(): void {
+    const opponent = devilOfMind(this.target);
+    this.explanationText = `Purchase and retain control over more souls than ${opponent?.truename ?? ""}, known to mortals as ${this.target?.name ?? ""}, the ${this.target?.assignedRole ?? ""}.`;
+  }
+  override checkCompletion(): boolean {
+    return soulsHeld(devilOfMind(this.owner)) > soulsHeld(devilOfMind(this.target));
+  }
+}
+
+/** add_devil_objectives(): no objective twice, except buying a particular soul */
+export function addDevilObjectives(devilMind: Mind, quantity: number): void {
+  const D = devilMind.hasAntagDatum(Devil);
+  if (!D) return;
+  const validTypes: (new (owner: Mind | null) => Objective)[] = [SoulQuantity, SoulQuality, SinTouchObjective, BuyTargetObjective];
+  for (let i = 1; i <= quantity; i++) {
+    const type = pick(validTypes);
+    const objective = new type(devilMind);
+    D.objectives.push(objective);
+    if (type !== BuyTargetObjective) validTypes.splice(validTypes.indexOf(type), 1);
+    else objective.findTarget();
   }
 }
 
@@ -250,10 +293,7 @@ export class Devil extends AntagDatum {
     m.toChat("You may not directly and knowingly physically harm a devil, other than yourself.");
     for (const k of [this.bane, this.ban, this.obligation, this.banish]) m.toChat(e(LAW[k]));
     m.toChat("<span class='warning'>Remember, the crew can research your weaknesses if they find out your devil name.</span><br>");
-    this.objectives.forEach((o, i) => m.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-  }
-  forgeObjectives(n: number) {
-    for (let i = 0; i < n; i++) this.objectives.push(prob(40) ? new SoulQuantity(this) : prob(50) ? new SoulQuality(this) : new SinTouchObjective(this));
+    this.objectives.forEach((o, i) => m.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
   override roundendReport() {
     const parts = [super.roundendReport(), `The devil's true name is: ${e(this.truename)}`, "The devil's bans were:"];
@@ -632,12 +672,11 @@ const SINS: Record<string, string> = {
   acedia: "Angels, devils, good, evil... who cares?  Just ignore any hellish threats and do your job.",
 };
 class SinObjective extends Objective {
-  explanation: string;
-  constructor(owner: AntagDatum, sin: string) {
+  constructor(owner: Mind | null, sin: string) {
     super(owner);
-    this.explanation = SINS[sin];
+    this.explanationText = SINS[sin];
   }
-  check() {
+  override checkCompletion(): boolean {
     return true;
   }
 }
@@ -646,11 +685,11 @@ export class Sintouched extends AntagDatum {
   override roleColor = "#AA4400";
   sin = pick(Object.keys(SINS));
   override onGain() {
-    this.objectives.push(new SinObjective(this, this.sin));
+    this.objectives.push(new SinObjective(this.owner, this.sin));
     super.onGain();
   }
   override greet() {
-    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
+    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
 }
 /** check_acedia(): the slothful can't be bothered to read the codex */
@@ -1239,36 +1278,7 @@ registerUI("codexgigas", (p, _action, params) => {
   book.openPicker(u);
 });
 
-// ---- the modes and the event ----
-function devilMode(id: string, name: string, minDevils: number, maxDevils: number, minPlayers: number, agents: boolean) {
-  registerMode(id, () => ({
-    name,
-    publicName: "secret",
-    minPlayers,
-    probability: 0,
-    postSetup(crew: Player[]) {
-      const count = Math.max(minDevils, Math.min(maxDevils, Math.round(crew.length / 6) + (agents ? 4 : 0)));
-      const chosen = pickCandidates(crew, "devil", count, ["Lawyer", "Curator", "Chaplain", "Head of Security", "Captain", "AI", "Cyborg"]);
-      const devils = chosen.map((h) => makeDevil(h, true)).filter((d): d is Devil => !!d);
-      devils.forEach((d, i) => {
-        if (agents && devils.length > 1) {
-          const o = new OutsellObjective(d);
-          o.setRival(devils[(i + 1) % devils.length]);
-          d.objectives.push(o);
-          d.forgeObjectives(1);
-        } else d.forgeObjectives(2);
-        d.owner?.announceObjectives();
-      });
-    },
-    announce() {
-      world.broadcast(agents
-        ? "<b>The current game mode is - Devil Agents!</b><br><b>There are devil agents onboard the station, trying to outbid each other!<br><span class='danger'>Devils</span>: Purchase souls and interfere with your rivals!<br><span class='notice'>Crew</span>: Resist the lure of sin and remain pure!</b>"
-        : "<b>The current game mode is - Devil!</b><br><b>There are devils onboard the station!<br><span class='danger'>Devils</span>: Purchase souls and tempt the crew to sin!<br><span class='notice'>Crew</span>: Resist the lure of sin and remain pure!</b>");
-    },
-  }));
-}
-devilMode("devil", "devil", 1, 4, 0, false);
-devilMode("devil_agents", "Devil Agents", 3, 10, 25, true);
+// ---- the event ----
 registerEvent({ id: "devil", name: "Create Devil", path: "/datum/round_event_control/devil", fallbackWeight: 0, maxOccurrences: 0, run: () => void (async () => {
   const candidates = await pollGhosts("Do you want to play as a devil?", 15);
   const p = candidates.length ? pick(candidates) : null;

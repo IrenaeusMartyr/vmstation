@@ -3,18 +3,22 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { Item } from "../../engine/item";
+import type { Atom } from "../../engine/atom";
+import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
 import { Human } from "../mobs/human";
 import { Pda } from "../items/items";
-import { AntagDatum, pickCandidates } from "./antag";
-import { registerMode, type GameMode } from "../gamemodes/modes";
+import { AntagDatum } from "./antag";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, rand } from "../util";
+import { pick, prob, rand } from "../util";
 import { stringsFile } from "../strings";
 import type { Player } from "../../net/player";
-import { mindOf } from "../mind";
+import { mindOf, type Mind } from "../mind";
+import { gameOptions } from "../gamemodes/game_options";
+import { joinedPlayerCount } from "../gamemodes/game_mode";
+import { AssassinateObjective, DestroyObjective, EscapeObjective, DownloadObjective, HijackObjective, MaroonObjective, MartyrObjective, StealObjective, activeAIs, type Objective } from "./objective";
 
 export interface UplinkItem {
   path: string;
@@ -71,18 +75,44 @@ export interface Uplink {
   /** The game mode it sells for: the nuclear and clown ops modes have their own stock */
   mode: string;
   purchases: string[];
+  /** total_spent */
+  spent: number;
 }
 const uplinks = new WeakMap<Item, Uplink>();
 
 export function giveUplink(item: Item, owner: Human, tc = 20, nukeops = false, mode = nukeops ? NUCLEAR_MODE : "/datum/game_mode/traitor"): Uplink {
   const code = `${rand(100, 999)} ${pick(["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"])}`;
-  const u: Uplink = { telecrystals: tc, owner: owner.ckey, code, nukeops, mode, purchases: [] };
+  const u: Uplink = { telecrystals: tc, owner: owner.ckey, code, nukeops, mode, purchases: [], spent: 0 };
   uplinks.set(item, u);
   return u;
 }
 export function uplinkOf(item: Item) {
   return uplinks.get(item);
 }
+
+/** mind.find_syndicate_uplink(): an uplink the mind's body carries that belongs to it */
+export function findSyndicateUplink(mind: Mind): Uplink | null {
+  const current = mind.current;
+  if (!current) return null;
+  const searching: Atom[] = [current];
+  for (let i = 0; i < searching.length; i++) {
+    const A = searching[i];
+    searching.push(...A.contents);
+    const U = A instanceof Item ? uplinks.get(A) : undefined;
+    if (U && U.owner === mind.key) return U;
+  }
+  return null;
+}
+
+/** /obj/item/uplink: a dedicated uplink device that opens when used in hand */
+export class UplinkDevice extends Item {
+  override type = "/obj/item/uplink";
+
+  override attackSelf(user: Mob): void {
+    openUplink(user, this);
+  }
+}
+registerType("/obj/item/uplink", UplinkDevice);
 
 export function openUplink(user: Mob, item: Item) {
   const u = uplinks.get(item);
@@ -107,6 +137,7 @@ registerUI("uplink", (p, action, params) => {
     const entry = uplinkCatalogue().find((i) => i.path === params.path);
     if (!entry || entry.cost > u.telecrystals || !uplinkSells(entry, u.mode)) return;
     u.telecrystals -= entry.cost;
+    u.spent += entry.cost;
     u.purchases.push(entry.name);
     const thing = world.spawn<Item>(entry.item, mob.getTurf());
     mob.putInHands(thing);
@@ -134,13 +165,57 @@ export class Traitor extends AntagDatum {
   giveObjectives = true;
 
   override onGain() {
-    if (this.giveObjectives) this.rollObjectives(2);
+    if (this.giveObjectives) this.forgeHumanObjectives();
     const h = this.body!;
     const pda = [h.slots.belt, h.slots.wear_id, ...h.held, h.slots.l_store, h.slots.r_store].find((i) => i instanceof Pda) as Item | undefined;
     if (pda) {
       this.uplink = giveUplink(pda, h, 20);
     }
     super.onGain();
+  }
+
+  /** forge_human_objectives(): one to three targets, then hijack, martyrdom or escape */
+  private forgeHumanObjectives(): void {
+    // Less murderboning on low population
+    const isHijacker = joinedPlayerCount() >= 30 && prob(10);
+    const martyrChance = prob(20);
+    // Hijacking counts towards the number of objectives
+    const objectiveCount = isHijacker ? 1 : 0;
+    const toa = gameOptions.traitorObjectivesAmount;
+    for (let i = objectiveCount; i < toa; i++) this.forgeSingleObjective();
+    // Not if it would go over the configured number of objectives
+    if (isHijacker && objectiveCount <= toa && !this.objectives.some((O) => O instanceof HijackObjective)) {
+      this.objectives.push(new HijackObjective(this.owner));
+      return;
+    }
+    // Stealing can't succeed once you're dead
+    if (martyrChance && this.objectives.every((O) => O.martyrCompatible)) {
+      this.objectives.push(new MartyrObjective(this.owner));
+      return;
+    }
+    if (!this.objectives.some((O) => O instanceof EscapeObjective)) this.objectives.push(new EscapeObjective(this.owner));
+  }
+
+  /** forge_single_human_objective() */
+  private forgeSingleObjective(): void {
+    if (prob(50)) {
+      let objective: Objective;
+      if (activeAIs().length && prob(100 / Math.max(1, joinedPlayerCount()))) objective = new DestroyObjective(this.owner);
+      else if (prob(30)) objective = new MaroonObjective(this.owner);
+      else objective = new AssassinateObjective(this.owner);
+      objective.findTarget();
+      this.objectives.push(objective);
+      return;
+    }
+    if (prob(15) && !this.objectives.some((O) => O instanceof DownloadObjective) && !["Research Director", "Scientist", "Roboticist"].includes(this.owner?.assignedRole ?? "")) {
+      const download = new DownloadObjective(this.owner);
+      download.genAmountGoal();
+      this.objectives.push(download);
+      return;
+    }
+    const steal = new StealObjective(this.owner);
+    steal.findTarget();
+    this.objectives.push(steal);
   }
 
   override greet() {
@@ -158,7 +233,8 @@ export class Traitor extends AntagDatum {
   }
 }
 
-export const codewords = { phrase: "", response: "" };
+const codewords = { phrase: "", response: "" };
+/** GLOB.syndicate_code_phrase and GLOB.syndicate_code_response, made when the world starts */
 function rollCodewords() {
   const words = [...stringsFile("1000_most_common.txt")];
   const drinks = ["vodka", "whiskey", "beer", "coffee", "tea", "milk", "wine", "rum"];
@@ -166,29 +242,9 @@ function rollCodewords() {
   codewords.phrase = gen();
   codewords.response = gen();
 }
+rollCodewords();
 
 export function makeTraitor(h: Human) {
   return mindOf(h).addAntagDatum(new Traitor());
 }
 
-function traitorMode(id: string, name: string, extra?: (crew: Player[]) => void): GameMode {
-  return {
-    name: id,
-    publicName: "secret",
-    minPlayers: 0,
-    probability: id === "traitor" ? 5 : 4,
-    postSetup(crew: Player[]) {
-      rollCodewords();
-      // TRAITOR_SCALING_COEFF 6 in the original config: one traitor per 6 crew, at least one
-      const n = Math.max(1, Math.floor(crew.length / 6));
-      for (const h of pickCandidates(crew, "traitor", n)) makeTraitor(h);
-      world.events.emit("traitorSetup", crew);
-      extra?.(crew);
-    },
-    announce() {
-      world.broadcast(`<b>The current game mode is - ${escapeHtml(name)}!</b><br><b>There are Syndicate agents on the station. Do not let them succeed!</b>`);
-    },
-  };
-}
-
-registerMode("traitor", () => traitorMode("traitor", "Traitor"));

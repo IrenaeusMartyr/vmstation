@@ -5,6 +5,17 @@ export function prob(pct: number) {
 export function pick<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)];
 }
+/** pick_n_take(): removes and returns a random element, or undefined from an empty list */
+export function pickNTake<T>(list: T[]): T | undefined {
+  if (!list.length) return undefined;
+  return list.splice(Math.floor(Math.random() * list.length), 1)[0];
+}
+/** english_list(): "a, b and c", or nothing when empty */
+export function englishList(items: readonly string[], nothingText = "nothing", and = " and ", comma = ", "): string {
+  if (!items.length) return nothingText;
+  if (items.length === 1) return items[0];
+  return `${items.slice(0, -1).join(comma)}${and}${items[items.length - 1]}`;
+}
 /** Inclusive on both ends like byond's rand(a, b) */
 export function rand(a: number, b: number) {
   return Math.floor(Math.random() * (b - a + 1)) + a;
@@ -46,6 +57,13 @@ export function timeText(ms: number) {
   if (sec && !h) parts.push(`${sec} second${sec === 1 ? "" : "s"}`);
   return parts.join(" ") || "0 seconds";
 }
+/** reject_bad_name(): a name made of letters, numbers and simple punctuation, or nothing */
+export function rejectBadName(t: string | null): string | null {
+  if (!t) return null;
+  const s = t.replace(/[<>"\\]/g, "").trim().slice(0, 42);
+  return /[a-zA-Z]/.test(s) ? s : null;
+}
+
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

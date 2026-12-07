@@ -12,7 +12,7 @@ import { Living } from "../game/mobs/living";
 import { Human } from "../game/mobs/human";
 import { Observer, ghostize } from "../game/mobs/observer";
 import { SSticker, reboot } from "../game/ticker";
-import { modes } from "../game/gamemodes/modes";
+import { modeTags } from "../game/gamemodes/game_mode";
 import { typeExists, subtypesOf } from "../engine/typetree";
 import { db } from "../database/db";
 import { log, recent, LogCategory } from "../log";
@@ -183,7 +183,7 @@ function adminPanelData(p: Player) {
     })),
     tickets: tickets.slice(-50).reverse(),
     round: { id: SSticker.roundId, phase: SSticker.phase, mode: SSticker.mode?.name ?? SSticker.modeChoice, delayed: SSticker.delayed },
-    modes: ["secret", ...modes.keys()],
+    modes: ["secret", ...modeTags()],
     events: eventListCached(),
     chat: chatState,
   };
@@ -330,12 +330,13 @@ registerUI("admin", async (p, action, params) => {
       world.broadcast(`<b>The game ${SSticker.delayed ? "start has been delayed" : "will start soon"}.</b>`);
       return;
     case "mode":
-      if (SSticker.phase === "lobby" && (params.mode === "secret" || modes.has(String(params.mode)))) {
+      if (SSticker.phase === "lobby" && (params.mode === "secret" || modeTags().includes(String(params.mode)))) {
         SSticker.modeChoice = String(params.mode);
         adminLog(p, "mode", "round", `set the mode to ${params.mode}`);
       }
       return;
     case "endround":
+      SSticker.forceEnding = true;
       SSticker.endRound(`Round ended by ${p.key}.`);
       return;
     case "reboot":
@@ -617,7 +618,7 @@ addVerb({ name: "admin_smite_menu", label: "Smite", category: "hidden", rights: 
 // ---- console commands for the server operator ----
 addConsoleCommand({ name: "start", help: "start the round now", run: () => { SSticker.startAt = Date.now(); SSticker.delayed = false; return "starting"; } });
 addConsoleCommand({ name: "delay", help: "toggle round start delay", run: () => { SSticker.delayed = !SSticker.delayed; return SSticker.delayed ? "delayed" : "undelayed"; } });
-addConsoleCommand({ name: "mode", help: "mode <name> - set next mode (secret, extended, traitor...)", run: (a) => { if (a[0] === "secret" || modes.has(a[0])) { SSticker.modeChoice = a[0]; return `mode set to ${a[0]}`; } return `modes: secret ${[...modes.keys()].join(" ")}`; } });
+addConsoleCommand({ name: "mode", help: "mode <name> - set next mode (secret, extended, traitor...)", run: (a) => { if (a[0] === "secret" || modeTags().includes(a[0])) { SSticker.modeChoice = a[0]; return `mode set to ${a[0]}`; } return `modes: secret ${modeTags().join(" ")}`; } });
 addConsoleCommand({ name: "endround", help: "end the round", run: () => { SSticker.endRound("Round ended from the server console."); } });
 addConsoleCommand({ name: "reboot", help: "reboot the world (restarts if run via build/run.sh)", run: () => { reboot("console"); return "rebooting"; } });
 addConsoleCommand({ name: "ban", rights: R_BAN, help: "ban <ckey> <minutes|0> <reason...>", run: async (a) => {

@@ -13,6 +13,7 @@ import { log, LogCategory } from "../../log";
 import type { Player } from "../../net/player";
 import type { Mind } from "../mind";
 import type { Human } from "../mobs/human";
+import type { Turf } from "../../engine/turf";
 import { messageAdmins, priorityAnnounce, security, setSecurityLevel } from "../announce";
 import { printCommandReport } from "../machinery/comms";
 import { stationName } from "../station_name";
@@ -37,21 +38,8 @@ const STATION_GOAL_BUDGET = 1;
 /** ROUNDSTART_LOGOUT_REPORT_TIME: six minutes */
 const ROUNDSTART_LOGOUT_REPORT_TIME = 6000;
 
-/** The ticker's view of the round that the modes read */
-export interface RoundState {
-  /** SSticker.setup_done */
-  setupDone: boolean;
-  /** SSticker.IsRoundInProgress() */
-  roundInProgress(): boolean;
-  /** GLOB.joined_player_list: everyone who joined this round */
-  joinedPlayers: ReadonlySet<string>;
-}
-
-let roundState: RoundState = { setupDone: false, roundInProgress: () => false, joinedPlayers: new Set() };
-/** Called once by the ticker so the modes can see the round without importing it */
-export function bindRoundState(state: RoundState): void {
-  roundState = state;
-}
+import { currentRoundState } from "./round_state";
+export { bindRoundState, joinedPlayerCount, roundInProgress, roundSettingUp, roundStartTime, type RoundState } from "./round_state";
 
 /** /datum/game_mode */
 export abstract class GameMode extends Datum {
@@ -101,8 +89,13 @@ export abstract class GameMode extends Datum {
 
   /** The players readied up in the lobby, given to canStart() */
   protected readyPlayers: Player[] = [];
+  /**
+   * Where the minds this mode gave a role in pre_setup() come into the world. The original moved their lobby
+   * mob there, so the character made from it started in the same place.
+   */
+  protected readonly preassignedSpawns = new Map<Mind, Turf>();
   private livingAntagPlayer: Mob | null = null;
-  private continuousSanityChecked = false;
+  protected continuousSanityChecked = false;
 
   /** The weight secret gives this mode (PROBABILITY) */
   get probability(): number {
@@ -122,6 +115,11 @@ export abstract class GameMode extends Datum {
     if (playerCount < this.requiredPlayers || (this.maximumPlayers >= 0 && playerCount > this.maximumPlayers)) return false;
     this.antagCandidates = this.antagFlag ? this.getPlayersForRole(this.antagFlag) : [];
     return this.antagCandidates.length >= this.requiredEnemies;
+  }
+
+  /** The spawn point pre_setup() picked for a mind with a preassigned role, if any */
+  preassignedSpawnPoint(mind: Mind): Turf | null {
+    return this.preassignedSpawns.get(mind) ?? null;
   }
 
   /** pre_setup(): choose the antagonists. False (with setupError) sends everyone back to the lobby */
@@ -153,10 +151,7 @@ export abstract class GameMode extends Datum {
     return this.ageCheck(client) && !this.restrictedJobs.includes(character.job ?? "");
   }
 
-  /** GLOB.joined_player_list.len */
-  protected joinedPlayerCount(): number {
-    return roundState.joinedPlayers.size;
-  }
+
 
   /** post_setup(): everyone is on the station with their normal gear; the antagonists get their extras here */
   postSetup(report = !gameOptions.noInterceptReport): boolean {
@@ -182,7 +177,7 @@ export abstract class GameMode extends Datum {
 
   /** check_finished(): whether the round should end now */
   checkFinished(forceEnding = false): boolean {
-    if (!roundState.setupDone || !this.gamemodeReady) return false;
+    if (!currentRoundState().setupDone || !this.gamemodeReady) return false;
     if (this.replacementMode && this.roundConverted === RoundConversion.Converted) return this.replacementMode.checkFinished();
     if (SSshuttle.mode === "endgame") return true;
     if (this.stationWasNuked) return true;
@@ -235,7 +230,8 @@ export abstract class GameMode extends Datum {
   async convertRoundtype(): Promise<RoundConversion> {
     const livingCrew = [...world.mobs].filter((M) => M.mind && M.stat !== Stat.Dead && !M.isType("/mob/living/brain") && !!M.client);
     const lifeCheck = gameOptions.midroundAntagLifeCheck;
-    if (roundState.joinedPlayers.size && livingCrew.length / roundState.joinedPlayers.size <= lifeCheck) {
+    const joined = currentRoundState().joinedPlayers.size;
+    if (joined && livingCrew.length / joined <= lifeCheck) {
       messageAdmins(`Convert_roundtype failed due to too many dead people. Limit is ${lifeCheck * 100}% living crew`);
       return RoundConversion.None;
     }
@@ -265,7 +261,7 @@ export abstract class GameMode extends Datum {
     log(LogCategory.Game, `Roundtype converted to ${replacement.name}`);
     // Somewhere between one and three minutes from now
     await new Promise<void>((resolve) => this.addTimer(resolve, rand(600, 1800)));
-    if (!roundState.roundInProgress()) {
+    if (!currentRoundState().roundInProgress()) {
       messageAdmins("Roundtype conversion cancelled, the game appears to have finished!");
       return RoundConversion.None;
     }
@@ -393,10 +389,29 @@ export abstract class GameMode extends Datum {
   }
 }
 
-/** The news reports at the end of a round (the ones the base game mode can set) */
+/** The endgame results: the news report the round ends with */
 export enum NewsReport {
+  NukeNearMiss = "nuke_near_miss",
+  NukeMissStation = "nuke_miss_station",
+  NukeSyndicateBase = "nuke_syndicate_base",
   StationDestroyedNuke = "station_destroyed_nuke",
   StationEvacuated = "station_evacuated",
+  BlobWin = "blob_win",
+  BlobNuke = "blob_nuke",
+  BlobDestroyed = "blob_destroyed",
+  CultEscape = "cult_escape",
+  CultFailure = "cult_failure",
+  CultSummon = "cult_summon",
+  NukeMiss = "nuke_miss",
+  OperativesKilled = "operatives_killed",
+  OperativeSkirmish = "operative_skirmish",
+  RevsWin = "revs_win",
+  RevsLose = "revs_lose",
+  WizardKilled = "wizard_killed",
+  StationNuked = "station_nuked",
+  ClockSummon = "clock_summon",
+  ClockSilicons = "clock_silicons",
+  ClockProselytization = "clock_proselytization",
   ShuttleHijack = "shuttle_hijack",
 }
 

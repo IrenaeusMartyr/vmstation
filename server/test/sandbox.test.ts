@@ -7,12 +7,13 @@ process.env.VMSTATION_ENV = "testing";
 test("sandbox", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { modes } = await import("../src/game/gamemodes/modes");
+  const { pickMode } = await import("../src/game/gamemodes/game_mode");
   const { handleUIAction } = await import("../src/game/ui");
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   await bootGame();
-  const mode = modes.get("sandbox")!();
-  mode.postSetup?.([]);
+  const mode = pickMode("sandbox");
+  assert.ok(mode.preSetup());
+  mode.postSetup(false);
   assert.ok(SSshuttle.hostileEnvironments.size > 0, "no evacuation in sandbox");
   const lvl = world.loadSpaceLevel("sandbox test", "space", 10, 10, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");

@@ -7,11 +7,11 @@ process.env.VMSTATION_ENV = "testing";
 test("clown ops", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { modes } = await import("../src/game/gamemodes/modes");
+  const { modeTags } = await import("../src/game/gamemodes/game_mode");
   const T = await import("../src/game/antag/traitor");
   const S = await import("../src/game/slippery");
   await bootGame();
-  assert.ok(modes.has("clownops"));
+  assert.ok(modeTags().includes("clownops"));
   // The clown uplink has the clown-only kit, the nuclear one doesn't
   const clownSword = T.uplinkCatalogue().find((i) => i.path === "/datum/uplink_item/dangerous/clownsword")!;
   assert.ok(clownSword && T.uplinkSells(clownSword, T.CLOWNOPS_MODE) && !T.uplinkSells(clownSword, T.NUCLEAR_MODE), "clown-only stock");
