@@ -24,6 +24,8 @@ import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
 import { adminPM, tickets, closeTicket } from "./ahelp";
 import { browseMessages } from "./messages";
+import { cmdAdminMute } from "./random_verbs";
+import { Mute } from "../game/speech";
 import { chatState } from "../game/speech";
 import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
@@ -286,10 +288,7 @@ registerUI("admin", async (p, action, params) => {
       }
       return;
     case "mute":
-      if (tp) {
-        tp.muted ^= Number(params.flag) || 0;
-        adminLog(p, "mute", tp.ckey, `toggled mute ${params.flag} on ${tp.ckey}`);
-      }
+      if (tp) cmdAdminMute(p, tp.ckey, Number(params.flag) as Mute);
       return;
     case "ban":
       return doBan(p, String(params.ckey ?? target?.ckey ?? ""), params);

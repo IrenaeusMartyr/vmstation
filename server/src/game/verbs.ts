@@ -8,7 +8,7 @@ import type { Atom } from "../engine/atom";
 import { Mob, Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
 import { Item } from "../engine/item";
-import { Observer, ghostize } from "./mobs/observer";
+import { Observer } from "./mobs/observer";
 import { settings } from "../config";
 import { prefsWindowData, saveAll } from "./preferences";
 import { openPolls } from "./polls";
@@ -97,6 +97,9 @@ export function statTabsFor(p: Player): StatTab[] {
 }
 
 /** The verbs one atom offers on the right click menu */
+/** Admin right click entries other modules add (the verbs that take a mob or an atom) */
+export const adminContextItems: ((p: Player, target: Atom) => { label: string; verb: string; args?: Record<string, unknown> }[])[] = [];
+
 function contextItems(p: Player, target: Atom) {
   const mob = p.mob!;
   const id = target.id;
@@ -113,6 +116,7 @@ function contextItems(p: Player, target: Atom) {
     if (target instanceof Mob && p.checkRights(R_FUN)) items.push({ label: "Smite", verb: "admin_smite_menu", args: { id } });
     if (p.checkRights(R_ADMIN)) items.push({ label: "Jump To", verb: "admin_jumpto", args: { id } });
     if (p.checkRights(R_SPAWN | R_DEBUG)) items.push({ label: "Delete", verb: "admin_delete", args: { id } });
+    for (const add of adminContextItems) items.push(...add(p, target));
   }
   return items;
 }

@@ -11,7 +11,6 @@ import { registerUI } from "../ui";
 import { voxSounds, playVoxWord, VOX_DELAY } from "./vox";
 import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
 
 // AI Commands
 const isAI = (p: Player) => p.mob instanceof AI;
