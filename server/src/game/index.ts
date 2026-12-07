@@ -365,6 +365,7 @@ import "./items/chameleon";
 import "./items/watertank";
 import "./machinery/launchpad";
 import "./religion/nullrod";
+import "./religion/banners";
 import "./items/plushes";
 import "./mob_spawn";
 import "./ghost_roles";

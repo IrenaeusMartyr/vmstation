@@ -105,4 +105,26 @@ test("bible", async () => {
   assert.equal(opened.length, 1, "the holy get the list");
   beacon.choose(chaplain, "Templar Kit");
   assert.ok(beacon.destroyed, "used up");
+
+  // A banner heals and steadies its holder and nearby allies of its allegiance, then needs a minute
+  const officer = human();
+  const bystander = human();
+  mindOf(officer).assignedRole = "Security Officer";
+  mindOf(bystander).assignedRole = "Assistant";
+  const flagbearer = human();
+  const banner = world.spawn<any>("/obj/item/banner/security", floor);
+  assert.deepEqual(banner.jobLoyalties, ["Security Officer", "Warden", "Detective", "Head of Security"], "loyalties from the original");
+  flagbearer.putInHands(banner);
+  for (const h of [officer, bystander, flagbearer]) h.adjustBruteLoss(30);
+  banner.attackSelf(flagbearer);
+  assert.equal(flagbearer.getBruteLoss(), 15, "the bearer is always inspired");
+  assert.equal(officer.getBruteLoss(), 15, "security rallies");
+  assert.equal(bystander.getBruteLoss(), 30, "not their banner");
+  banner.attackSelf(flagbearer);
+  assert.equal(flagbearer.getBruteLoss(), 15, "not inspired enough yet");
+  const mundane = world.spawn<any>("/obj/item/banner/security/mundane", floor);
+  flagbearer.dropAllHeld?.();
+  flagbearer.putInHands(mundane);
+  mundane.attackSelf(flagbearer);
+  assert.equal(flagbearer.getBruteLoss(), 15, "a crafted banner is just a flag");
 });
