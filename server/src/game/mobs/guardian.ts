@@ -352,9 +352,7 @@ async function resetGuardian(s: Living) {
     oldPlayer.setMob(ghost);
   }
   g.setTheme(g.look.theme);
-  const old = p.mob;
   p.setMob(g);
-  if (old && old !== g && old.isType("/mob/dead")) old.qdel();
   g.reset = true;
   s.toChat(`<span class='holoparasite bold'>Your <font color="${g.look.colour}">${e(g.realName)}</font> has been successfully reset.</span>`);
   g.welcome();
@@ -1023,9 +1021,7 @@ export class GuardianCreator extends Item {
     g.setTheme(this.theme);
     g.bindTo(user);
     if (p) {
-      const old = p.mob;
       p.setMob(g);
-      if (old && old !== g && old.isType("/mob/dead")) old.qdel();
     }
     g.welcome();
     log(LogCategory.Game, `${user.ckey} has summoned ${g.ckey}, a ${kind} holoparasite`);

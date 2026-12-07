@@ -37,4 +37,15 @@ test("swarmers", async () => {
   await s.disperse(victim);
   assert.ok(victim.handcuffed, "energy cuffed");
   assert.notEqual(victim.getTurf(), before, "teleported away");
+
+  // The event: a shell appears at the station's gateway
+  {
+    const G = await import("../src/game/machinery/gateway");
+    const { SSevents } = await import("../src/game/events/events");
+    const gate = G.theGateway ?? world.spawn<any>("/obj/machinery/gateway/centerstation", world.turfAt(8, 8, world.stationZ));
+    const shells = () => gate.getTurf().contents.filter((a: any) => a.isType("/obj/effect/mob_spawn/swarmer")).length;
+    const before = shells();
+    SSevents.trigger("spawn_swarmer");
+    assert.equal(shells(), before + 1, "a swarmer shell at the gateway");
+  }
 });

@@ -12,6 +12,8 @@ import { Photo } from "../items/camera";
 import { familyHeirloomOf } from "../quirks";
 import { addMoodEvent, moodOf, SANITY_GREAT } from "../mood";
 import { registerEvent } from "../events/events";
+import { RoundEvent } from "../events/round_event";
+import { getOrganByType } from "../medical/organs";
 import { registerTraumaBehaviour, cureTrauma, gainTrauma, type Trauma } from "../medical/traumas";
 import { CIVILIAN_POSITIONS, ENGINEERING_POSITIONS, JOBS, MEDICAL_POSITIONS, NONHUMAN_POSITIONS, SCIENCE_POSITIONS, SECURITY_POSITIONS, SUPPLY_POSITIONS } from "../jobs";
 import type { Mind } from "../mind";
@@ -454,14 +456,10 @@ world.events.on("hugged", (hugged: Mob, hugger: Mob) => {
 // ---- the event ----
 
 /** /datum/round_event/obsessed: one crewmember who opted in wakes up obsessed */
-registerEvent({
-  id: "obsessed",
-  name: "Obsession Awakening",
-  path: "/datum/round_event_control/obsessed",
-  fallbackWeight: 10,
-  maxOccurrences: 1,
-  minPlayers: 20,
-  run: () => {
+class ObsessedEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/obsessed";
+  override fakeable = false;
+  override start() {
     for (const P of shuffle([...world.players])) {
       const H = P.mob;
       if (!(H instanceof Human) || !H.client || !P.prefs.beSpecial.includes(SpecialRole.Obsessed)) continue;
@@ -470,10 +468,11 @@ registerEvent({
       const role = H.mind?.assignedRole ?? "";
       if (!JOBS.has(role) || NONHUMAN_POSITIONS.includes(role)) continue;
       if (H.mind?.hasAntagDatum(ObsessedAntag)) continue;
-      if (!H.contents.some((O) => O.isType("/obj/item/organ/brain"))) continue;
+      if (!getOrganByType(H, "/obj/item/organ/brain")) continue;
       gainTrauma(H, OBSESSED_TRAUMA);
-      for (const G of world.players) if (G.mob instanceof Observer) G.toChat(`<span class='ghostalert'>${e(H.realName)} has become obsessed.</span>`);
+      this.announceToGhosts(H);
       break;
     }
-  },
-});
+  }
+}
+registerEvent({ id: "obsessed", name: "Obsession Awakening", path: "/datum/round_event_control/obsessed", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, event: ObsessedEvent });

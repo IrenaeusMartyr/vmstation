@@ -19,7 +19,10 @@ import { registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { Machinery } from "../machinery/machinery";
 import { registerUI } from "../ui";
 import { registerEvent } from "../events/events";
-import { priorityAnnounce } from "../announce";
+import { printCommandReport } from "../machinery/comms";
+import { commandName } from "../station_name";
+import { theGateway } from "../machinery/gateway";
+import { RoundEvent } from "../events/round_event";
 import { doSparks } from "../effects/effects";
 import { prob } from "../util";
 import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
@@ -253,23 +256,25 @@ export class SwarmerBlockade extends Obj {
   }
 }
 
-// events/swarmer: a shell turns up at the gateway, maybe with a heads-up from Central Command
-registerEvent({
-  id: "spawn_swarmer",
-  name: "Spawn Swarmer Shell",
-  path: "/datum/round_event_control/spawn_swarmer",
-  fallbackWeight: 7,
-  maxOccurrences: 1,
-  earliest: 30,
-  minPlayers: 15,
-  run: () => {
-    if ([...world.mobs].some((m) => m instanceof Swarmer && m.client)) return;
-    const gateway = [...world.atoms.values()].find((a) => a.isType("/obj/machinery/gateway/centerstation") && a.z === world.stationZ);
-    if (!gateway) return;
-    world.spawn("/obj/effect/mob_spawn/swarmer", gateway.getTurf());
-    if (prob(25)) priorityAnnounce("Our long-range sensors have detected an odd signal emanating from your station's gateway. We recommend immediate investigation of your gateway, as something may have come through.", "Central Command High-Priority Update", null);
-  },
-});
+/** swarmer_event.dm: a shell turns up at the gateway, maybe with a report from Central Command */
+class SpawnSwarmer extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/spawn_swarmer";
+  override start() {
+    if (this.findSwarmer() || !theGateway) return;
+    world.spawn("/obj/effect/mob_spawn/swarmer", theGateway.getTurf());
+    // A 25% chance to tell the crew
+    if (prob(25)) {
+      let swarmerReport = `<span class='big bold'>${commandName()} High-Priority Update</span>`;
+      swarmerReport += "<br><br>Our long-range sensors have detected an odd signal emanating from your station's gateway. We recommend immediate investigation of your gateway, as something may have come through.";
+      printCommandReport(swarmerReport, "", true);
+    }
+  }
+  /** find_swarmer(): a swarmer with a player already about */
+  private findSwarmer() {
+    return [...world.mobs].some((L) => L instanceof Swarmer && L.client);
+  }
+}
+registerEvent({ id: "spawn_swarmer", name: "Spawn Swarmer Shell", path: "/datum/round_event_control/spawn_swarmer", fallbackWeight: 7, maxOccurrences: 1, earliest: 30, minPlayers: 15, event: SpawnSwarmer });
 
 registerType(SWARMER, Swarmer);
 registerType("/obj/effect/mob_spawn/swarmer", SwarmerShell);

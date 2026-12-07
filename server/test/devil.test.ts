@@ -104,4 +104,39 @@ test("devils", async () => {
   codex.add("ve");
   assert.equal(codex.current, "Lord halve");
   assert.equal(codex.section, 4);
+
+  // Summon Friend: a shell a ghost can take up; the friend is soullinked to the summoner
+  {
+    const { createSpell } = await import("../src/game/spells/spell");
+    const summoner = human(2, "summoner");
+    summoner.realName = summoner.name = "Sammy";
+    const spell: any = createSpell("/obj/effect/proc_holder/spell/targeted/summon_friend");
+    spell.cast([summoner], summoner);
+    const shell = spell.friendShell;
+    assert.ok(shell instanceof dv.DemonicFriendShell && shell.getTurf() === summoner.getTurf(), "the essence of friendship");
+    assert.ok(String(shell.objectives).includes("Sammy"), "keep Sammy alive");
+    const { volunteers } = await import("./helpers/ghost_role");
+    const [p] = volunteers("friend_ghost");
+    shell.create(p);
+    const friend = spell.friend;
+    assert.ok(friend && friend.ckey === "friend_ghost", "a friend");
+    assert.equal(friend.realName, "Sammy's best friend");
+    assert.equal(spell.chargeCounter, spell.chargeMax);
+    // The summoner dies: the friend goes back to hell
+    summoner.death();
+    assert.ok(friend.destroyed, "dusted");
+  }
+
+  // The event: a devil arrives on the shuttle in an assistant's clothes, and the occurrence is given back
+  {
+    const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+    const { SSevents } = await import("../src/game/events/events");
+    const ev = await runGhostRole("devil", volunteers("devil_ghost"));
+    const D = ev.spawnedMobs[0];
+    assert.ok(D && dv.isDevil(D) && D.ckey === "devil_ghost", "a devil");
+    assert.equal(mindOf(D).specialRole, "Devil");
+    assert.equal(D.job, "Assistant");
+    assert.ok(D.slots.w_uniform, "dressed");
+    assert.equal(SSevents.counts.get("devil") ?? 0, 0);
+  }
 });

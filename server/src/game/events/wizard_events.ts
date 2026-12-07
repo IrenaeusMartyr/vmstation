@@ -555,9 +555,7 @@ class WizImposter extends RoundEvent {
       world.spawn("/obj/effect/particle_effect/smoke", W.loc);
       const I = world.spawn<Human>("/mob/living/carbon/human", W.loc);
       applyDna(I, dnaOf(W), true);
-      const old = C.mob;
       C.setMob(I);
-      if (old && old !== I && old.isType("/mob/dead")) old.qdel();
       const mind = mindOf(I);
       mind.addAntagDatum(new Imposter(W));
       mind.specialRole = "imposter";

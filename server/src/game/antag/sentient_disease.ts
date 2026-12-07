@@ -12,7 +12,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
 import { NORTHWEST, dirTo, turnDir } from "@vmstation/shared";
-import { Human, Carbon } from "../mobs/human";
+import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { INVISIBILITY_OBSERVER } from "../mobs/observer";
 import { registerDiseaseClass, canContractDisease, forceContractDisease, airborneContractDisease, canSpreadAirborneDisease, diseaseAirSpreadWalk, type Disease } from "../disease/disease";
@@ -22,13 +22,14 @@ import { REAGENTS } from "../reagents/holder";
 import { AntagDatum } from "./antag";
 import { Objective } from "./objective";
 import { SSshuttle } from "../shuttle/emergency";
-import { pollGhosts } from "../ghost_poll";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
 import type { ClickParams } from "../click";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
-import { pick, shuffle, timeText } from "../util";
+import { pick, pickNTake, shuffle, timeText } from "../util";
 import { mindOf } from "../mind";
 
 const ICON = "icons/mob/actions/actions_minor_antag";
@@ -728,25 +729,28 @@ export function makeSentientDiseaseAntag(D: SentientDisease): DiseaseAntag | nul
 /** SSmapping.get_station_center() */
 function stationCenter() {
   const lvl = world.level(world.stationZ);
-  return world.turfAt(Math.round((lvl?.width ?? 255) / 2), Math.round((lvl?.height ?? 255) / 2), world.stationZ);
+  return world.turfAt(Math.round((lvl?.width ?? 255) * 0.5), Math.round((lvl?.height ?? 255) * 0.5), world.stationZ);
 }
 
-registerEvent({ id: "sentient_disease", name: "Spawn Sentient Disease", path: "/datum/round_event_control/sentient_disease", fallbackWeight: 7, maxOccurrences: 1, minPlayers: 5, run: () => void (async () => {
-  const candidates = await pollGhosts("Do you want to play as a sentient disease?", 15);
-  if (!candidates.length) return;
-  const selected = pick(candidates);
-  const virus = world.spawn<SentientDisease>("/mob/camera/disease", stationCenter());
-  const old = selected.mob;
-  selected.setMob(virus);
-  if (old && old !== virus && old.isType("/mob/dead")) old.qdel();
-  makeSentientDiseaseAntag(virus);
-  virus.pickName();
-  messageAdmins(`${e(selected.ckey)} has been made into a sentient disease by an event.`);
-  log(LogCategory.Game, `${selected.ckey} was spawned as a sentient disease by an event.`);
-})() });
+class SentientDiseaseEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/sentient_disease";
+  override roleName = "sentient disease";
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    const candidates = await this.getCandidates(SpecialRole.Alien, SpecialRole.Alien);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selected = pickNTake(candidates)!;
+    const virus = world.spawn<SentientDisease>("/mob/camera/disease", stationCenter());
+    selected.setMob(virus);
+    makeSentientDiseaseAntag(virus);
+    virus.pickName();
+    messageAdmins(`${e(selected.ckey)} has been made into a sentient disease by an event.`);
+    log(LogCategory.Game, `${selected.ckey} was spawned as a sentient disease by an event.`);
+    this.spawnedMobs.push(virus);
+    return SpawnStatus.Successful;
+  }
+}
+registerEvent({ id: "sentient_disease", name: "Spawn Sentient Disease", path: "/datum/round_event_control/sentient_disease", fallbackWeight: 7, maxOccurrences: 1, minPlayers: 5, event: SentientDiseaseEvent });
 
 registerType("/mob/camera/disease", SentientDisease);
 registerDiseaseClass("/datum/disease/advance/sentient_disease", SentientDiseaseVirus as unknown as new (path?: string) => Disease);
-
-void Item;
-void Carbon;

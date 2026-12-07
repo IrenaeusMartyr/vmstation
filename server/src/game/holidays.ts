@@ -436,9 +436,7 @@ class SantaEvent extends RoundEvent {
     if (!candidates.length || !starts.length) return;
     const C = pick(candidates);
     this.santa = world.spawn<Human>("/mob/living/carbon/human", pick(starts).loc);
-    const old = C.mob;
     C.setMob(this.santa);
-    if (old && old !== this.santa && old.isType("/mob/dead")) old.qdel();
     mindOf(this.santa).addAntagDatum(new SantaDatum());
   }
 }

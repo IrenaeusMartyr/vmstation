@@ -64,9 +64,7 @@ export class ApprenticeContract extends Item {
     world.spawn("/obj/effect/particle_effect/smoke", t);
     const m = world.spawn<Human>("/mob/living/carbon/human", t);
     applyPrefsToHuman(m, p);
-    const old = p.mob;
     p.setMob(m);
-    if (old && old !== m && old.isType("/mob/dead")) old.qdel();
     mindOf(m).addAntagDatum(new Apprentice(user, school));
     m.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
     log(LogCategory.Game, `${user.ckey} summoned ${m.ckey} as a ${school} apprentice`);
@@ -409,9 +407,7 @@ export class DemonBottle extends Item {
     if (!p) return user.toChat("<span class='warning'>You can't seem to work up the nerve to shatter the bottle! Perhaps you should try again later.</span>");
     this.used = true;
     const demon = this.spawnDemon(this.getTurf()!, user);
-    const old = p.mob;
     p.setMob(demon);
-    if (old && old !== demon && old.isType("/mob/dead")) old.qdel();
     demon.greetDemon(user);
     user.toChat("<span class='notice'>You shatter the bottle, no turning back now!</span>");
     user.toChat(this.veilMsg);
@@ -478,9 +474,7 @@ registerEvent({ id: "slaughter", name: "Spawn Slaughter Demon", path: "/datum/ro
   const bottle = world.spawn<DemonBottle>("/obj/item/antag_spawner/slaughter_demon", null);
   const demon = bottle.spawnDemon(pick(spots).getTurf()!, null);
   bottle.qdel();
-  const old = p.mob;
   p.setMob(demon);
-  if (old && old !== demon && old.isType("/mob/dead")) old.qdel();
   demon.greetDemon(null);
   demon.client?.sendSound({ file: "sound/magic/demon_dies.ogg", volume: 100 });
   messageAdmins(`${demon.ckey} has been made into a slaughter demon by an event.`);

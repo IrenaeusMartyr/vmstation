@@ -29,9 +29,7 @@ function makeBodyFor(p: Player): Human | null {
   if (!T) return null;
   const h = world.spawn<Human>("/mob/living/carbon/human", T);
   applyPrefsToHuman(h, p);
-  const old = p.mob;
   p.setMob(h);
-  if (old && old !== h && old.isType("/mob/dead")) old.qdel();
   return h;
 }
 /** /datum/round_event/ghost_role/abductor: two volunteers become a new team, while ships last */

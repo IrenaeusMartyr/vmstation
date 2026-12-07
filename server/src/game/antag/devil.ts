@@ -14,9 +14,13 @@ import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Living } from "../mobs/living";
-import { Carbon, Human } from "../mobs/human";
-import { Observer } from "../mobs/observer";
-import { Silicon } from "../mobs/silicon";
+import { Human, randomizeHuman } from "../mobs/human";
+import { messageAdmins } from "../announce";
+import { setSoul } from "../spells/wizard_spells2";
+import { Observer, notifyGhosts } from "../mobs/observer";
+import { MobSpawn } from "../mob_spawn";
+import { fullyReplaceCharacterName } from "../mobs/naming";
+import { IdCard } from "../items/items";
 import { HostileAnimal } from "../mobs/simple";
 import { Paper } from "../items/paperwork";
 import { AntagDatum, allAntags } from "./antag";
@@ -25,17 +29,16 @@ import { Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, mindRem
 import { ConjureItem, FireballSpell, SpellPacketSpell } from "../spells/wizard_spells";
 import { SmokeSpread } from "../effects/smoke";
 import { antiMagicCheck } from "../combat/anti_magic";
-import { fireProjectile } from "../combat/weapons";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
-import { pollGhosts } from "../ghost_poll";
-import { landmarks, equipOutfit } from "../jobs";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { SpecialRole } from "./roles";
+import { landmarks, equipOutfit, spawnPointFor } from "../jobs";
 import { getDNA } from "../genetics/dna";
 import { allStationAccess } from "../access";
 import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, shuffle } from "../util";
-import type { Player } from "../../net/player";
+import { pick, pickNTake, prob, pTheir, rand, shuffle } from "../util";
 import { mindOf, type Mind } from "../mind";
 
 const e = escapeHtml;
@@ -951,10 +954,79 @@ export class SummonFriendSpell extends TargetedSpell {
   override cooldownMin = 10;
   override actionIcon = "icons/mob/actions/actions_spells";
   override actionIconState = "sacredflame";
-  override cast(_targets: Atom[], user: Mob | null) {
-    if (user instanceof Human) void summonFriend(user);
+  friend: Living | null = null;
+  friendShell: DemonicFriendShell | null = null;
+  override cast(targets: Atom[], _user: Mob | null) {
+    if (this.friend && !this.friend.destroyed) {
+      this.friend.toChat("<span class='userdanger'>Your master has deemed you a poor friend.  Your durance in hell will now resume.</span>");
+      this.friend.dust();
+      this.friendShell?.qdel();
+      return;
+    }
+    if (this.friendShell && !this.friendShell.destroyed) {
+      this.friendShell.qdel();
+      return;
+    }
+    for (const C of targets) {
+      if (!(C instanceof Living) || !C.loc) continue;
+      const shell = world.spawn<DemonicFriendShell>("/obj/effect/mob_spawn/human/demonic_friend", C.loc);
+      shell.bind(mindOf(C), this);
+      this.friendShell = shell;
+    }
   }
 }
+
+/** /obj/effect/mob_spawn/human/demonic_friend: a ghost may take it up to be the summoner's friend */
+export class DemonicFriendShell extends MobSpawn {
+  override type = "/obj/effect/mob_spawn/human/demonic_friend";
+  spell: SummonFriendSpell | null = null;
+  owner: Mind | null = null;
+
+  /** The rest of Initialize(mapload, owner_mind, summoning_spell) */
+  bind(ownerMind: Mind, summoningSpell: SummonFriendSpell) {
+    this.owner = ownerMind;
+    const ownerName = ownerMind.current?.name ?? ownerMind.name ?? "";
+    const their = ownerMind.current ? pTheir(ownerMind.current) : "their";
+    this.flavourText = `<span class='big bold'>You have been given a reprieve from your eternity of torment, to be ${e(ownerName)}'s friend for ${their} short mortal coil.</span><b> Be aware that if you do not live up to ${e(ownerName)}'s expectations, they can send you back to hell with a single thought.  ${e(ownerName)}'s death will also return you to hell.</b>`;
+    const A = this.getTurf()?.area;
+    if (A) notifyGhosts(`A friendship shell has been completed in the ${e(A.name)}.`, { source: this, action: "attack" });
+    this.objectives = `Be ${ownerName}'s friend, and keep ${ownerName} alive, so you don't get sent back to hell.`;
+    this.spell = summoningSpell;
+  }
+
+  override special(L: Living) {
+    const owner = this.owner?.current;
+    if (owner && !owner.destroyed && owner.stat !== Stat.Dead && this.spell) {
+      fullyReplaceCharacterName(L, null, `${owner.name}'s best friend`);
+      // soullink(/datum/soullink/oneway): the friend goes back to hell when the owner dies
+      oneWaySoullinks.set(owner, L);
+      this.spell.friend = L;
+      this.spell.chargeCounter = this.spell.chargeMax;
+      setSoul(L, false);
+      const worn = L instanceof Human ? (L.slots.wear_id as (Item & { getId?(): unknown }) | null) : null;
+      const id = worn?.getId?.();
+      if (id instanceof IdCard) {
+        id.registeredName = L.realName;
+        id.updateLabel();
+      }
+    } else {
+      L.toChat("<span class='userdanger'>Your owner is already dead!  You will soon perish.</span>");
+      // Give them a few seconds as a mercy
+      L.addTimer(() => L.dust(), 150);
+    }
+  }
+}
+registerType("/obj/effect/mob_spawn/human/demonic_friend", DemonicFriendShell);
+
+/** /datum/soullink/oneway: owner to sharer. When the owner dies, the sharer is dusted */
+const oneWaySoullinks = new WeakMap<Mob, Living>();
+world.events.on("mobDeath", (owner: Mob) => {
+  const sharer = oneWaySoullinks.get(owner);
+  if (!sharer) return;
+  oneWaySoullinks.delete(owner);
+  if (!sharer.destroyed) sharer.dust();
+});
+
 export class RobelessSpellPacket extends SpellPacketSpell {
   override type = `${SPELL}/targeted/conjure_item/spellpacket/robeless`;
   override clothesReq = false;
@@ -962,30 +1034,6 @@ export class RobelessSpellPacket extends SpellPacketSpell {
 for (const C of [SummonPitchfork, SummonPitchforkGreater, SummonPitchforkAscended, SummonViolin, SummonContractSpell, Hellfire, InfernalJaunt, SinTouch, SinTouchAscended, SummonDancefloor, SummonWealth, SummonFriendSpell, RobelessSpellPacket]) {
   registerSpell(new C().type, C as unknown as new () => Spell);
 }
-/** Summon Friend: a demonic friend from a ghost; casting again sends them back */
-const friends = new WeakMap<Human, Living>();
-async function summonFriend(u: Human) {
-  const f = friends.get(u);
-  if (f && !f.destroyed) {
-    f.toChat("<span class='userdanger'>Your master has deemed you a poor friend.  Your durance in hell will now resume.</span>");
-    f.dust();
-    friends.delete(u);
-    return;
-  }
-  u.toChat("<span class='notice'>You call out for a friend...</span>");
-  const candidates = await pollGhosts(`Do you want to play as ${u.realName}'s demonic friend?`, 15);
-  const p = candidates[0];
-  const t = u.getTurf();
-  if (!p || !t) return u.toChat("<span class='warning'>Nobody answers.</span>");
-  const h = world.spawn<Human>("/mob/living/carbon/human", t);
-  const old = p.mob;
-  p.setMob(h);
-  old?.qdel();
-  equipOutfit(h, "/datum/outfit/demonic_friend");
-  h.toChat(`<span class='big bold'>You are the demonic friend of ${e(u.realName)}, and are bound to serve them.</span> Do your best to help them. You may never knowingly harm them.`);
-  friends.set(u, h);
-}
-
 // ---- infernal contracts ----
 const CONTRACT_TITLES: Record<string, string> = { power: "infernal power", wealth: "unlimited wealth", prestige: "prestige", magic: "magic", revive: "resurrection", knowledge: "knowledge", friend: "a friend", unwilling: "slave" };
 const CONTRACT_TERMS: Record<string, string> = {
@@ -1283,20 +1331,48 @@ registerUI("codexgigas", (p, _action, params) => {
 });
 
 // ---- the event ----
-registerEvent({ id: "devil", name: "Create Devil", path: "/datum/round_event_control/devil", fallbackWeight: 0, maxOccurrences: 0, run: () => void (async () => {
-  const candidates = await pollGhosts("Do you want to play as a devil?", 15);
-  const p = candidates.length ? pick(candidates) : null;
-  const spot = pick(landmarks("/obj/effect/landmark/latejoin"))?.getTurf() ?? pick(landmarks("/obj/effect/landmark/start"))?.getTurf();
-  if (!p || !spot) return;
-  const h = world.spawn<Human>("/mob/living/carbon/human", spot);
-  const old = p.mob;
-  p.setMob(h);
-  if (old?.isType("/mob/dead")) old.qdel();
-  h.job = "Assistant";
-  equipOutfit(h, "/datum/outfit/job/assistant", { jobTitle: "Assistant" });
-  makeDevil(h, false);
-  log(LogCategory.Game, `${h.ckey} was spawned as a devil by an event.`);
-})() });
+/** create_event_devil(): a randomised body, off the arrivals shuttle unless told where */
+function createEventDevil(spawnLoc: Turf | null = null) {
+  const newDevil = world.spawn<Human>("/mob/living/carbon/human", spawnLoc ?? spawnPointFor("Assistant", true));
+  randomizeHuman(newDevil);
+  newDevil.updateIcon();
+  return newDevil;
+}
+
+class DevilEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/devil";
+  override roleName = "devil";
+  override fakeable = false;
+
+  /** The original only counts the occurrence once a devil spawned, and never marks one as spawned */
+  override kill() {
+    this.control.refund?.();
+    super.kill();
+  }
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    // SSjob.latejoin_trackers: somewhere for them to arrive
+    if (!spawnPointFor("Assistant", true)) return SpawnStatus.MapError;
+    const candidates = await this.getCandidates(SpecialRole.Devil, SpecialRole.Devil);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selectedCandidate = pickNTake(candidates)!;
+    const devil = createEventDevil();
+    selectedCandidate.setMob(devil);
+    // create_devil_mind()
+    const mind = mindOf(devil);
+    mind.assignedRole = SpecialRole.Devil;
+    mind.specialRole = SpecialRole.Devil;
+    mind.active = true;
+    makeDevil(devil, false);
+    this.spawnedMobs.push(devil);
+    messageAdmins(`${e(devil.ckey ?? "?")} has been made into a devil by an event.`);
+    log(LogCategory.Game, `${devil.ckey} was spawned as a devil by an event.`);
+    devil.job = "Assistant";
+    equipOutfit(devil, "/datum/outfit/job/assistant", { jobTitle: "Assistant" });
+    return SpawnStatus.Successful;
+  }
+}
+registerEvent({ id: "devil", name: "Create Devil", path: "/datum/round_event_control/devil", fallbackWeight: 0, maxOccurrences: 0, event: DevilEvent });
 
 registerType("/obj/item/paper/contract/infernal", InfernalContract);
 registerType("/mob/living/carbon/true_devil", TrueDevil);

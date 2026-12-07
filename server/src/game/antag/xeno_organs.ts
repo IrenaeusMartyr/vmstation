@@ -569,9 +569,7 @@ export class AlienEmbryo extends BodyEgg {
     const overlay = { icon: "icons/mob/alien", state: "burst_lie", layer: 30 };
     o.addOverlay(overlay);
     const newXeno = world.spawn<Living & { notransform: boolean }>("/mob/living/carbon/alien/larva", o.getTurf());
-    const old = ghost.mob;
     ghost.setMob(newXeno);
-    if (old && old !== newXeno && old.isType("/mob/dead")) old.qdel();
     newXeno.client?.sendSound({ file: "sound/voice/hiss5", volume: 100 });
     // So it doesn't move during the bursting animation
     newXeno.notransform = true;

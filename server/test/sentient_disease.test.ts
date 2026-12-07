@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("sentient disease", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { mindOf } = await import("../src/game/mind");
   const sd = await import("../src/game/antag/sentient_disease");
   const { diseasesOf } = await import("../src/game/disease/disease");
   const { infectiveDiseases } = await import("../src/game/disease/infective");
@@ -80,4 +81,20 @@ test("sentient disease", async () => {
   // Curing everyone kills it
   for (const h of [...d.hosts.keys()]) instance(h).cure();
   assert.ok(d.destroyed, "the last host cured");
+
+  // The event: a volunteer becomes a disease overmind at the station's centre, its ghost left behind is deleted
+  {
+    const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+    const [ghostPlayer] = volunteers("disease_ghost");
+    const ghost = world.spawn<any>("/mob/dead/observer", world.turfAt(3, 3, world.stationZ));
+    ghostPlayer.setMob(ghost);
+    const ev = await runGhostRole("sentient_disease", [ghostPlayer]);
+    const V = ev.spawnedMobs[0];
+    assert.ok(V?.isType("/mob/camera/disease") && V.ckey === "disease_ghost", "the overmind");
+    const lvl = world.level(world.stationZ)!;
+    assert.equal(V.x, Math.round(lvl.width * 0.5));
+    assert.ok(mindOf(V).antagDatums.length, "the disease antagonist");
+    await new Promise((r) => setTimeout(r, 5));
+    assert.ok(ghost.destroyed, "the old ghost is gone");
+  }
 });

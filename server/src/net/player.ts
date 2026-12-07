@@ -500,8 +500,15 @@ export class Player {
   setMob(mob: Mob | null) {
     // coming out of the lobby (no mob yet): the ticker may already have cleared inLobby
     const fromLobby = this.inLobby || !this.mob;
-    if (this.mob && this.mob.client === this) this.mob.client = null;
+    const old = this.mob;
+    if (old && old.client === this) old.client = null;
     this.mob = mob;
+    // observer/Logout(): a ghost whose player moved on to another mob is deleted
+    if (old && old !== mob && old.isType("/mob/dead/observer")) {
+      setTimeout(() => {
+        if (!old.client && !old.destroyed) old.qdel();
+      }, 0);
+    }
     if (mob) {
       if (mob.client && mob.client !== this) mob.client.setMob(null);
       mob.client = this;
