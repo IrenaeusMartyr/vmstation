@@ -79,12 +79,6 @@ function explosionBlockOf(T: Turf): number {
   return block;
 }
 
-/** GetAllContents(): an atom and everything inside it, all the way down */
-function allContents(A: Atom): Atom[] {
-  const out: Atom[] = [A];
-  for (let i = 0; i < out.length; i++) for (const c of out[i].contents) out.push(c);
-  return out;
-}
 
 /**
  * explosion(): devastation, heavy and light impact ranges, with the flash range (which defaults to the devastation
@@ -190,7 +184,7 @@ function runExplosion(id: number, epicenter: Turf, devastationRange: number, hea
     // Explosives going off in a bag set off the other explosives in it
     if (T === epicenter && severity) {
       const items: Atom[] = [];
-      for (const A of T.contents) if (!A.preventContentExplosion()) items.push(...allContents(A));
+      for (const A of T.contents) if (!A.preventContentExplosion()) items.push(...A.getAllContents());
       for (const A of items) if (!A.destroyed) A.exAct(severity);
     }
 

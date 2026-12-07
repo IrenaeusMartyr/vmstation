@@ -58,6 +58,10 @@ export function removeImage(viewer: Mob, img: ViewerImage | null | undefined) {
   if (!set.size) imagesOf.delete(viewer);
   img.on.changed();
 }
+/** An image deleted: off every client that had it */
+export function removeImageEverywhere(img: ViewerImage) {
+  for (const viewer of [...imagesOf.keys()]) removeImage(viewer, img);
+}
 game.viewerAppearance = (viewer, target, ap) => {
   const set = imagesOf.get(viewer);
   if (!set) return ap;

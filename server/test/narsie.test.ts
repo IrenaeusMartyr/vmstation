@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("nar'sie", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { makeCultist, cultState } = await import("../src/game/antag/cult");
+  const { makeCultist, cultTeamOf } = await import("../src/game/antag/cult");
   const narsie = await import("../src/game/antag/narsie");
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   const { SSticker } = await import("../src/game/ticker");
@@ -52,8 +52,9 @@ test("nar'sie", async () => {
   world.events.emit("narsieSummoned", here);
   const her = narsie.cultNarsie as any;
   assert.ok(her && her.isType("/obj/singularity/narsie/large/cult"), "she has risen");
-  assert.ok(cultState.summoned, "the summon objective is done");
-  assert.equal(cultState.bloodTarget, her, "the cult's blood target");
+  const team = cultTeamOf(cultist)!;
+  assert.ok(team.summonObjective()!.summoned, "the summon objective is done");
+  assert.equal(team.bloodTarget, her, "the cult's blood target");
   // She moves, and doesn't stop for walls
   const before = her.getTurf();
   her.process();

@@ -36,7 +36,7 @@ export const prompts = {
     return Number.isFinite(n) ? n : null;
   },
   /** alert(): a question with a few buttons; null if dismissed */
-  alert: (user: Mob, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, `${title}: ${prompt}`, buttons),
+  alert: (user: Mob, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
 };
 
 registerUI("inputprompt", (p, _action, params) => {

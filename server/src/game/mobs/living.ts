@@ -13,6 +13,24 @@ import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { Trait, TraitSet } from "../../engine/traits";
 
+/** One alert on the HUD */
+export type AlertEntry = NonNullable<HudPacket["alerts"]>[number];
+
+/** An /obj/screen/alert that keeps a state of its own, such as an icon that turns as it processes */
+export interface ScreenAlert {
+  /** What it shows over its type's defaults */
+  hudEntry(): Partial<AlertEntry>;
+  destroy(): void;
+}
+
+/** The /obj/screen/alert types built as objects when thrown */
+const SCREEN_ALERT_CLASSES = new Map<string, (viewer: Living) => ScreenAlert>();
+
+/** Register an alert type that has its own object */
+export function registerScreenAlert(type: string, make: (viewer: Living) => ScreenAlert): void {
+  SCREEN_ALERT_CLASSES.set(type, make);
+}
+
 export const HEALTH_THRESHOLD_CRIT = 0;
 export const HEALTH_THRESHOLD_FULLCRIT = -30;
 export const HEALTH_THRESHOLD_DEAD = -100;
@@ -483,24 +501,35 @@ export class Living extends Mob {
   // ---- screen alerts (throw_alert/clear_alert) ----
   /** The alerts thrown on this mob: category -> /obj/screen/alert type */
   screenAlerts = new Map<string, string>();
-  /** throw_alert(): show an alert, by category, of a /obj/screen/alert type */
-  throwAlert(category: string, type: string): unknown {
+  /** The thrown alerts with a state of their own, by category */
+  private readonly screenAlertObjects = new Map<string, ScreenAlert>();
+  /** throw_alert(): show an alert, by category, of a /obj/screen/alert type; the alert's own object when it has one */
+  throwAlert(category: string, type: string): ScreenAlert | null {
     if (this.screenAlerts.get(category) === type) return null;
+    // A different type in the category is cleared first
+    if (this.screenAlerts.has(category)) this.clearAlert(category);
     this.screenAlerts.set(category, type);
+    const make = SCREEN_ALERT_CLASSES.get(type);
+    const thealert = make ? make(this) : null;
+    if (thealert) this.screenAlertObjects.set(category, thealert);
     this.updateHud();
-    return null;
+    return thealert;
   }
   /** clear_alert() */
   clearAlert(category: string) {
     if (!this.screenAlerts.delete(category)) return;
+    this.screenAlertObjects.get(category)?.destroy();
+    this.screenAlertObjects.delete(category);
     this.updateHud();
   }
-  /** The thrown alerts as HUD entries, read from their /obj/screen/alert types */
-  thrownAlerts(): { id: string; icon: string; state: string; name: string; desc: string; theme?: string }[] {
-    const out: { id: string; icon: string; state: string; name: string; desc: string; theme?: string }[] = [];
+  /** The thrown alerts as HUD entries, from their own state or read from their /obj/screen/alert types */
+  thrownAlerts(): AlertEntry[] {
+    const out: AlertEntry[] = [];
     for (const [id, type] of this.screenAlerts) {
       const v = resolvedVars(type);
-      out.push({ id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: String(v.iconState ?? "default"), name: String(v.name ?? "Alert"), desc: String(v.desc ?? ""), theme: v.alerttooltipstyle ? String(v.alerttooltipstyle) : undefined });
+      const entry: AlertEntry = { id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: String(v.iconState ?? "default"), name: String(v.name ?? "Alert"), desc: String(v.desc ?? ""), theme: v.alerttooltipstyle ? String(v.alerttooltipstyle) : undefined };
+      const own = this.screenAlertObjects.get(id);
+      out.push(own ? { ...entry, ...own.hudEntry() } : entry);
     }
     return out;
   }

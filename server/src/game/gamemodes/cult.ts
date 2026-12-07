@@ -1,8 +1,7 @@
 // The cult mode, ported from gamemodes/cult/cult.dm: a few crewmembers start in the cult of Nar'Sie.
 import type { Mind } from "../mind";
-import { Cultist, checkCultVictory, cultState, equipCultist, setupCultObjectives } from "../antag/cult";
+import { CultTeam, addCultist } from "../antag/cult";
 import { SpecialRole } from "../antag/roles";
-import { Human } from "../mobs/human";
 import { prob } from "../util";
 import { GameMode, NewsReport, registerGameMode, type RoundResult } from "./game_mode";
 
@@ -28,6 +27,8 @@ export class CultMode extends GameMode {
 
   /** cultists_to_cult: the minds picked in pre_setup() */
   private readonly cultistsToCult: Mind[] = [];
+  /** main_cult */
+  mainCult: CultTeam | null = null;
 
   override preSetup(): boolean {
     this.restrictProtectedJobs();
@@ -48,21 +49,16 @@ export class CultMode extends GameMode {
   }
 
   override postSetup(): boolean {
-    cultState.active = true;
-    cultState.sacrificed = false;
-    cultState.summoned = false;
-    for (const mind of this.cultistsToCult) {
-      if (!mind.addAntagDatum(new Cultist())) continue;
-      if (mind.current instanceof Human) equipCultist(mind.current);
-    }
+    this.mainCult = new CultTeam();
+    for (const cultMind of this.cultistsToCult) addCultist(cultMind, false, true, this.mainCult);
     // Wait until every cultist is in, so none of them is picked as the sacrifice
-    setupCultObjectives();
+    this.mainCult.setupObjectives();
     return super.postSetup();
   }
 
   override setRoundResult(): RoundResult {
     const result = super.setRoundResult();
-    if (checkCultVictory()) {
+    if (this.checkCultVictory()) {
       result.modeResult = "win - cult win";
       result.newsReport = NewsReport.CultSummon;
     } else {
@@ -70,6 +66,11 @@ export class CultMode extends GameMode {
       result.newsReport = NewsReport.CultFailure;
     }
     return result;
+  }
+
+  /** check_cult_victory() */
+  checkCultVictory(): boolean {
+    return this.mainCult!.checkCultVictory();
   }
 
   override generateReport(): string {

@@ -369,7 +369,7 @@ export function addUplink(item: Item, options: UplinkOptions = {}): Uplink {
 export function findSyndicateUplink(mind: Mind): Uplink | null {
   const current = mind.current;
   if (!current) return null;
-  for (const A of allContents(current)) {
+  for (const A of current.getAllContents()) {
     const U = A instanceof Item ? uplinkByItem.get(A) : undefined;
     if (U) return U;
   }
@@ -384,18 +384,12 @@ export function takeUplink(mind: Mind): void {
 /** mind.remove_antag_equip(): the uplinks on the body forget their codes */
 export function removeAntagEquip(mind: Mind): void {
   if (!mind.current) return;
-  for (const A of allContents(mind.current)) {
+  for (const A of mind.current.getAllContents()) {
     const U = A instanceof Item ? uplinkByItem.get(A) : undefined;
     if (U) U.unlockCode = null;
   }
 }
 
-/** GetAllContents() */
-function allContents(root: Atom): Atom[] {
-  const out: Atom[] = [root];
-  for (let i = 0; i < out.length; i++) out.push(...out[i].contents);
-  return out;
-}
 
 // ---- the window ----
 

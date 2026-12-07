@@ -7,7 +7,7 @@ import { Changeling } from "./changeling";
 import { Traitor } from "./traitor";
 import { NukeOp } from "./nukeops";
 import { Wizard } from "./wizard";
-import { Cultist, removeCultist } from "./cult";
+import { removeCultist } from "./cult";
 import { Revolutionary } from "./revolution";
 import { removeAntagEquip } from "../uplink/uplink";
 import { AntagHudKind, leaveAntagHud } from "./antag_hud";
@@ -27,7 +27,7 @@ function removeAllAntag(mind: Mind): void {
   mind.removeAntagDatum(Wizard);
   mind.specialRole = null;
   // remove_cultist()
-  if (mind.current && mind.hasAntagDatum(Cultist)) removeCultist(mind.current, false, false);
+  removeCultist(mind, false, false);
   mind.specialRole = null;
   removeAntagEquip(mind);
   const rev = mind.hasAntagDatum(Revolutionary);

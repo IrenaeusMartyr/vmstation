@@ -259,7 +259,7 @@ export class Bible extends HollowBook {
     for (const SS of sword.contents.filter((c): c is Soulstone => c instanceof Soulstone)) {
       SS.usability = true;
       for (const EX of SS.contents.filter((c) => c.isType("/mob/living/simple_animal/shade")) as Mob[]) {
-        removeCultist(EX, true, false);
+        removeCultist(EX.mind, true, false);
         EX.iconState = "ghost1";
         EX.name = `Purified ${EX.name}`;
       }

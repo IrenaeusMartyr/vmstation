@@ -11,7 +11,7 @@ import { MUTANT_PARTS, DEFAULT_FEATURES, allSpecies, isRoundstartRace, partOptio
 /** The headings preferences.dm gives each feature */
 const PART_LABELS: Record<string, string> = { tail: "Tail", snout: "Snout", horns: "Horns", frills: "Frills", spines: "Spines", ears: "Ears", tail_human: "Tail", moth_wings: "Moth wings", moth_markings: "Moth markings" };
 import { GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
-import { jobList, JOBS, equipOutfit } from "./jobs";
+import { jobList, JOBS, equipOutfit, type Job } from "./jobs";
 import { world } from "../engine/world";
 import { db } from "../database/db";
 import { S2C } from "@vmstation/shared";
@@ -210,22 +210,47 @@ export async function loadPrefs(p: Player) {
   saveAll(p);
 }
 
-/** The preview doll: a throwaway human wearing your prefs and the outfit of your top job. never touches the map */
-function previewDoll(p: Player) {
+/** One layer of a flattened human */
+export interface FlatLayer {
+  icon: string;
+  state: string;
+  color?: string;
+}
+
+/** The layers of a throwaway human, from the bottom up, after dress() has had its way with it. Never touches the map */
+function flatten(dress: (h: Human) => void): FlatLayer[] {
   const h = world.spawn<Human>("/mob/living/carbon/human", null);
   try {
-    applyPrefsToHuman(h, p);
-    const order = { high: 0, medium: 1, low: 2, never: 9 } as const;
-    const top = Object.entries(p.prefs.jobPrefs ?? {}).sort((a, b) => order[a[1]] - order[b[1]])[0]?.[0];
-    const job = JOBS.get(top ?? "Assistant") ?? JOBS.get("Assistant");
-    if (job?.outfit) equipOutfit(h, job.outfit, { backpack: p.prefs.backpack, jobTitle: job.title });
+    dress(h);
     const layers = h.buildOverlays().sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0));
-    return { job: job?.title ?? "Assistant", icon: h.icon, state: h.iconState, overlays: layers.map((o) => ({ icon: o.icon, state: o.state, color: o.color })) };
-  } catch {
-    return null;
+    return [{ icon: h.icon, state: h.iconState }, ...layers.map((o) => ({ icon: o.icon, state: o.state, color: o.color }))];
   } finally {
     for (const i of h.allItems()) i.qdel();
     h.qdel();
+  }
+}
+
+/** get_flat_human_icon(): a character's looks in a job's outfit, facing south */
+export function flatHumanIcon(job: Job | null, prefs: Preferences | null): FlatLayer[] {
+  return flatten((h) => {
+    if (prefs) copyPrefsTo(h, prefs);
+    if (job?.outfit) equipOutfit(h, job.outfit, { jobTitle: job.title });
+  });
+}
+
+/** The preview doll: a throwaway human wearing your prefs and the outfit of your top job */
+function previewDoll(p: Player) {
+  const order = { high: 0, medium: 1, low: 2, never: 9 } as const;
+  const top = Object.entries(p.prefs.jobPrefs ?? {}).sort((a, b) => order[a[1]] - order[b[1]])[0]?.[0];
+  const job = JOBS.get(top ?? "Assistant") ?? JOBS.get("Assistant");
+  try {
+    const [base, ...overlays] = flatten((h) => {
+      applyPrefsToHuman(h, p);
+      if (job?.outfit) equipOutfit(h, job.outfit, { backpack: p.prefs.backpack, jobTitle: job.title });
+    });
+    return { job: job?.title ?? "Assistant", icon: base.icon, state: base.state, overlays };
+  } catch {
+    return null;
   }
 }
 

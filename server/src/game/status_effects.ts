@@ -30,6 +30,8 @@ export interface StatusDef {
   apply?(s: StatusEffect, ...args: unknown[]): boolean | void;
   tick?(s: StatusEffect): void;
   remove?(s: StatusEffect): void;
+  /** on_remove_on_mob_delete: remove() runs when the owner is deleted too */
+  onRemoveOnMobDelete?: boolean;
 }
 export interface StatusEffect {
   def: StatusDef;
@@ -116,7 +118,11 @@ class StatusSubsystem extends Subsystem {
   override fire() {
     const now = Date.now();
     for (const s of [...ACTIVE]) {
-      if (s.owner.destroyed) { ACTIVE.delete(s); continue; }
+      if (s.owner.destroyed) {
+        ACTIVE.delete(s);
+        if (s.def.onRemoveOnMobDelete) s.def.remove?.(s);
+        continue;
+      }
       if (s.nextTick <= now) {
         s.def.tick?.(s);
         s.nextTick = now + (s.def.tickInterval ?? 10) * 100;

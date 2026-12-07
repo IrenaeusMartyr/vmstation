@@ -66,6 +66,8 @@ test("other reagents", async () => {
 
   // Holy water, kept down long enough, frees a cultist
   const cultist = human();
+  // Only the minded can be converted
+  cultist.client = new Proxy({}, { get: () => () => {} });
   makeCultist(cultist);
   assert.ok(isCultist(cultist), "a cultist");
   cultist.reagents.add("/datum/reagent/water/holywater", 30);

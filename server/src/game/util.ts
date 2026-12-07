@@ -100,6 +100,18 @@ export function stationTime(deciseconds: number) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+/** Get_Angle(): degrees clockwise from north, from one atom to another, pixel offsets and all */
+export function getAngle(start: { x: number; y: number; pixelX?: number; pixelY?: number } | null, end: { x: number; y: number; pixelX?: number; pixelY?: number } | null): number {
+  if (!start || !end) return 0;
+  const dy = 32 * end.y + (end.pixelY ?? 0) - (32 * start.y + (start.pixelY ?? 0));
+  const dx = 32 * end.x + (end.pixelX ?? 0) - (32 * start.x + (start.pixelX ?? 0));
+  if (!dy) return dx >= 0 ? 90 : 270;
+  let angle = (Math.atan(dx / dy) * 180) / Math.PI;
+  if (dy < 0) angle += 180;
+  else if (dx < 0) angle += 360;
+  return angle;
+}
+
 /** The pronoun helpers (p_their(), p_theyre(), p_them(), p_s(), p_they()) from an atom's gender */
 type Gendered = object;
 const pronoun = (a: Gendered, male: string, female: string, plural: string, neuter: string, capitalized: boolean) => {

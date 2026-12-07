@@ -1,446 +1,677 @@
-// The cult as a team. Ported from modules/antagonists/cult/cult_comms.dm and the team half of cult.dm:
-// Communion between cultists, electing a Master (Final Reckoning, blood marks, Eldritch Pulse), the
-// blood sense alert, and the red eyes and halos that give a large cult away.
-import type { Overlay } from "@vmstation/shared";
+// modules/antagonists/cult/cult_comms.dm: Communion and the spirits' Communion, the vote for a Master, and the Master's
+// Final Reckoning, blood mark and Eldritch Pulse, with the ghosts' blood mark. Also the blood sense alert
+// (_onclick/hud/alert.dm) that leads the cult to its target, and the Master's death rattle (status_effects/buffs.dm).
+import { SOUTH } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, Stat } from "../../engine/mob";
+import { Stat, type Mob } from "../../engine/mob";
+import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
-import { registerType } from "../../engine/registry";
-import { defineType } from "../../engine/typetree";
-import { Effect } from "../effects/effects";
+import { SSprocessing } from "../../controllers/subsystems";
+import { Human, isBlockedTurf } from "../mobs/human";
+import { Living, registerScreenAlert, type AlertEntry, type ScreenAlert } from "../mobs/living";
+import { Observer, followLink } from "../mobs/observer";
 import { beam } from "../effects/beam";
-import { Human } from "../mobs/human";
-import { Living } from "../mobs/living";
-import { Observer } from "../mobs/observer";
-import { speak } from "../speech";
+import { livingSay, MAX_MESSAGE_LEN } from "../speech";
 import { pollGroup } from "../ghost_poll";
-import { registerUI } from "../ui";
+import { prompts } from "../input";
+import { ProcHolder } from "../spells/spell";
+import { defineStatus } from "../status_effects";
+import { addImage, removeImageEverywhere, type ViewerImage } from "../hallucination";
 import { SSticker } from "../ticker";
 import { log, LogCategory } from "../../log";
-import { pick, timeText } from "../util";
-import { isCultist, cultState } from "./cult";
-import { Soulstone } from "./constructs";
-import { CultStructure } from "./cult_structures";
+import { displayTimeText, englishList, getAngle, pick, pTheir, pThem, pTheyre } from "../util";
 import type { Player } from "../../net/player";
+import { CultAction } from "./cult_action";
+import { cultHooks, Soulstone, type Construct } from "./constructs";
+import { CultStructure } from "./cult_structures";
+import { Cultist, CultMaster, CultTeam, EldergodObjective, SacrificeObjective, isCultist, removeCultist } from "./cult";
 
 const e = escapeHtml;
-const ICON = "icons/mob/actions/actions_cult";
-/** CULT_POLL_WAIT: nobody gets elected in the first four minutes */
+/** CULT_POLL_WAIT: no Master in the round's first four minutes */
 export const CULT_POLL_WAIT = 2400;
-const CULT_RISEN = 0.2;
-const CULT_ASCENDENT = 0.4;
+const ABOVE_MOB_LAYER = 4.1;
+const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
+/** \the: proper names, the capitalised ones, go without */
+const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${name}`);
+/** get_dist() */
+const getDist = (a: Turf, b: Turf) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
-/** Every living cultist with a player behind them */
-function cultists(): Living[] {
-  return [...world.players].map((p) => p.mob).filter((m): m is Living => m instanceof Living && isCultist(m));
+/** The cultist datum on a mob's mind, the Master's included: has_antag_datum(/datum/antagonist/cult, TRUE) */
+function cultDatumOf(M: Mob | null): Cultist | null {
+  return M?.mind?.hasAntagDatum(Cultist) ?? null;
 }
-const playerOf = (m: Mob) => [...world.players].find((p) => p.mob === m) ?? null;
 
-// ---- Communion ----
-export function cultistCommune(user: Living, message: string) {
-  message = message.trim().slice(0, 512);
-  if (!message || !isCultist(user)) return;
-  speak(user, `O bidai nabora se${pick(["'", "`"])}sma!`, "whisper");
-  speak(user, message, "whisper");
-  const master = cultState.master === user;
-  const title = master ? "Master" : user instanceof Human ? "Acolyte" : "Construct";
-  const span = master ? "cultlarge" : "cult italic";
-  const shown = user.name === user.realName ? e(user.name) : `${e(user.realName)} (as ${e(user.name)})`;
-  broadcastToCult(`<span class='${span}'><b>${title} ${shown}:</b> ${e(message)}</span>`);
-  log(LogCategory.Say, `CULT ${user.ckey}/${user.name}: ${message}`);
+/** stripped_input(): trimmed, cut to length and HTML-encoded, or null for nothing */
+function strippedInput(input: string | null): string | null {
+  const text = input?.trim().slice(0, MAX_MESSAGE_LEN);
+  return text ? e(text) : null;
 }
-/** Spiritual Communion: an ascended spirit speaking to the cult */
-export function spiritCommune(ghost: Mob, message: string) {
-  message = message.trim().slice(0, 512);
-  if (!message) return;
-  broadcastToCult(`<span class='cult bold italic'>The ${e(ghost.name)}: ${e(message)}</span>`);
-  log(LogCategory.Say, `CULT SPIRIT ${ghost.ckey}/${ghost.name}: ${message}`);
-}
-function broadcastToCult(msg: string) {
+
+/** What the cult hears, and the dead with a link to follow the speaker */
+function cultBroadcast(user: Atom, message: string): void {
   for (const p of world.players) {
-    const m = p.mob;
-    if (!m) continue;
-    if (isCultist(m)) m.toChat(msg);
-    else if (m instanceof Observer) m.toChat(msg);
+    const M = p.mob;
+    if (!M) continue;
+    if (isCultist(M)) M.toChat(message);
+    else if (M instanceof Observer || M.stat === Stat.Dead) M.toChat(`${followLink(user)} ${message}`);
   }
 }
 
-// ---- the actions every cultist gets ----
-function grantCultActions(m: Living) {
-  m.addAction({ id: "cult_comm", name: "Communion", icon: ICON, state: "cult_comms", bg: "bg_demon", theme: "cult", use: () => openCommune(m, "commune") });
-  if (m instanceof Human && !cultState.master && !cultState.voteCalled) m.addAction({ id: "cult_vote", name: "Assert Leadership", icon: ICON, state: "cultvote", bg: "bg_demon", theme: "cult", use: () => confirmLeadership(m) });
-  if (cultState.risen) rise(m);
-  if (cultState.ascendent) ascend(m);
-  checkSize();
-}
-function openCommune(m: Mob, action: string) {
-  m.client?.openWindow({ id: "cultcommune", kind: "textinput", title: "Voice of Blood", width: 360, height: 180, data: { ui: "cultcomms", action, arg: "text", prompt: "Please choose a message to tell to the other acolytes.", maxLength: 512 } });
-}
-world.events.on("cultistGained", (m: Mob) => {
-  if (m instanceof Living) grantCultActions(m);
-});
-world.events.on("cultistLost", (m: Mob) => {
-  for (const id of ["cult_comm", "cult_vote", "cult_reckoning", "cult_mark", "cult_pulse"]) m.removeAction(id);
-  if (m instanceof Human) {
-    m.eyeColor = eyeColors.get(m) ?? m.eyeColor;
-    halos.delete(m);
-    m.updateIcon();
-  }
-  if (cultState.master === m) cultState.master = null;
-});
+/** /datum/action/innate/cult/comm */
+export class CultComm extends CultAction {
+  override name = "Communion";
+  override desc = "Whispered words that all cultists can hear.<br><b>Warning:</b>Nearby non-cultists can still hear you.";
+  override buttonIconState = "cult_comms";
 
-// ---- electing a master ----
-function confirmLeadership(m: Human) {
-  if (cultState.voteCalled || cultState.master) return;
-  m.client?.openWindow({ id: "picker:cultvote", kind: "picker", title: "The mantle of leadership is heavy. Success in this role requires an expert level of communication and experience. Are you sure?", width: 360, height: 200, data: { ui: "cultcomms", action: "vote", arg: "choice", options: [{ id: "yes", name: "Yes" }, { id: "no", name: "No" }] } });
+  override activate(): void {
+    void this.askMessage();
+  }
+
+  private async askMessage(): Promise<void> {
+    const usr = this.owner;
+    if (!usr) return;
+    const input = strippedInput(await prompts.text(usr, "Voice of Blood", "Please choose a message to tell to the other acolytes.", MAX_MESSAGE_LEN));
+    if (!input || !this.isAvailable()) return;
+    this.cultistCommune(usr, input);
+  }
+
+  /** cultist_commune(): the message comes HTML-encoded */
+  cultistCommune(user: Mob, message: string): void {
+    if (!message || !(user instanceof Living)) return;
+    livingSay(user, `#O bidai nabora se${pick(["'", "`"])}sma!`, { language: "common" });
+    livingSay(user, `#${decodeHtml(message)}`);
+    let title = "Acolyte";
+    let span = "cult italic";
+    if (user.mind?.hasAntagDatum(CultMaster)) {
+      span = "cultlarge";
+      title = "Master";
+    } else if (!(user instanceof Human)) title = "Construct";
+    const who = user.name.includes(user.realName) ? e(user.name) : `${e(user.realName)} (as ${e(user.name)})`;
+    cultBroadcast(user, `<span class='${span}'><b>${title} ${who}:</b> ${message}</span>`);
+    log(LogCategory.Say, `[cult] ${user.ckey}/${user.name}: ${decodeHtml(message)}`);
+  }
 }
-export async function pollCultists(nominee: Human): Promise<boolean> {
-  const since = (Date.now() - SSticker.roundStartedAt) / 100;
-  if (since < CULT_POLL_WAIT) {
-    nominee.toChat(`It would be premature to select a leader while everyone is still settling in, try again in ${timeText((CULT_POLL_WAIT - since) * 100)}.`);
+
+/** html_decode() */
+function decodeHtml(text: string): string {
+  return text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+}
+
+/** /datum/action/innate/cult/comm/spirit: a Dark Spirit's voice */
+export class CultSpiritComm extends CultComm {
+  override name = "Spiritual Communion";
+  override desc = "Conveys a message from the spirit realm that all cultists can hear.";
+
+  /** Its body a cultist, the spirit needs nothing else */
+  override isAvailable(): boolean {
+    return isCultist(this.owner?.mind?.current);
+  }
+
+  override cultistCommune(user: Mob, message: string): void {
+    if (!message) return;
+    cultBroadcast(user, `<span class='cultboldtalic'>The ${e(user.name)}: ${message}</span>`);
+  }
+}
+
+/** Every vote button there is, so a Master's election can take them all away */
+const masterVotes = new Set<MasterVote>();
+
+/** /datum/action/innate/cult/mastervote */
+export class MasterVote extends CultAction {
+  override name = "Assert Leadership";
+  override buttonIconState = "cultvote";
+
+  constructor() {
+    super();
+    masterVotes.add(this);
+  }
+
+  override isAvailable(): boolean {
+    const C = cultDatumOf(this.owner);
+    if (!C || C.cultTeam?.cultVoteCalled || !(this.owner instanceof Human)) return false;
+    return super.isAvailable();
+  }
+
+  override activate(): void {
+    void this.confirm();
+  }
+
+  private async confirm(): Promise<void> {
+    const owner = this.owner;
+    if (!owner) return;
+    const choice = await prompts.alert(owner, "The mantle of leadership is heavy. Success in this role requires an expert level of communication and experience. Are you sure?", "", ["Yes", "No"]);
+    if (choice !== "Yes" || !this.isAvailable()) return;
+    const C = cultDatumOf(owner);
+    if (C?.cultTeam && owner instanceof Living) void pollCultists(owner, C.cultTeam);
+  }
+
+  override destroy(): void {
+    masterVotes.delete(this);
+    super.destroy();
+  }
+}
+
+/** pollCultists(): the cult votes on a Master; a majority of those asked makes one */
+export async function pollCultists(nominee: Living, team: CultTeam): Promise<boolean> {
+  if (world.time < CULT_POLL_WAIT) {
+    nominee.toChat(`It would be premature to select a leader while everyone is still settling in, try again in ${displayTimeText(CULT_POLL_WAIT - world.time)}.`);
     return false;
   }
-  // Somebody's trying to be master; nobody else gets to try
-  cultState.voteCalled = true;
-  for (const c of cultists()) {
-    c.removeAction("cult_vote");
-    if (c.incapacitated()) continue;
-    c.client?.sendSound({ file: "sound/hallucinations/im_here1.ogg", volume: 100 });
-    c.toChat(`<span class='cultlarge'>Acolyte ${e(nominee.name)} has asserted that they're worthy of leading the cult. A vote will be called shortly.</span>`);
+  // Somebody's trying to be a master; nobody else gets to try
+  team.cultVoteCalled = true;
+  for (const B of team.members) {
+    const current = B.current;
+    if (!current) continue;
+    current.updateHud();
+    if (current.incapacitated()) continue;
+    current.client?.sendSound({ file: "sound/hallucinations/im_here1.ogg", volume: 100 });
+    current.toChat(`<span class='cultlarge'>Acolyte ${e(nominee.name)} has asserted that ${pTheyre(nominee)} worthy of leading the cult. A vote will be called shortly.</span>`);
   }
-  await new Promise((r) => setTimeout(r, process.env.VMSTATION_ENV === "testing" ? 10 : 10_000));
-  const asked: Player[] = [];
-  for (const c of cultists()) {
-    if (c === nominee || c.incapacitated()) continue;
-    c.client?.sendSound({ file: "sound/magic/exit_blood.ogg", volume: 100 });
-    const p = playerOf(c);
-    if (p) asked.push(p);
+  await sleep(100);
+  const askedCultists: Mob[] = [];
+  for (const B of team.members) {
+    const current = B.current;
+    if (!current || current === nominee || current.incapacitated()) continue;
+    current.client?.sendSound({ file: "sound/magic/exit_blood.ogg", volume: 100 });
+    askedCultists.push(current);
   }
-  const yes = await pollGroup(`${nominee.name} seeks to lead your cult, do you support them?`, asked, 30);
-  const fail = (msg: string) => {
-    cultState.voteCalled = false;
-    for (const c of cultists()) {
-      if (c instanceof Human && !cultState.master) c.addAction({ id: "cult_vote", name: "Assert Leadership", icon: ICON, state: "cultvote", bg: "bg_demon", theme: "cult", use: () => confirmLeadership(c) });
-      if (!c.incapacitated()) c.toChat(`<span class='cultlarge'>${msg}</span>`);
+  const asked = askedCultists.map((M) => M.client).filter((p): p is Player => !!p);
+  const yesVoters = await pollGroup(`${nominee.name} seeks to lead your cult, do you support ${pThem(nominee)}?`, asked, 30);
+  const fail = (message: string) => {
+    team.cultVoteCalled = false;
+    for (const B of team.members) {
+      const current = B.current;
+      if (!current) continue;
+      current.updateHud();
+      if (!current.incapacitated()) current.toChat(`<span class='cultlarge'>${message}</span>`);
     }
     return false;
   };
   if (nominee.destroyed || nominee.incapacitated()) return fail(`${e(nominee.name)} has died in the process of attempting to win the cult's support!`);
-  if (!playerOf(nominee)) return fail(`${e(nominee.name)} has gone catatonic in the process of attempting to win the cult's support!`);
-  if (yes.length <= asked.length * 0.5) return fail(`${e(nominee.name)} could not win the cult's support and shall continue to serve as an acolyte.`);
-  makeMaster(nominee);
-  for (const c of cultists()) {
-    c.removeAction("cult_vote");
-    if (!c.incapacitated()) c.toChat(`<span class='cultlarge'>${e(nominee.name)} has won the cult's support and is now their master. Follow their orders to the best of your ability!</span>`);
+  if (!nominee.mind) return fail(`${e(nominee.name)} has gone catatonic in the process of attempting to win the cult's support!`);
+  if (yesVoters.length <= askedCultists.length * 0.5) return fail(`${e(nominee.name)} could not win the cult's support and shall continue to serve as an acolyte.`);
+  team.cultMaster = nominee;
+  removeCultist(nominee.mind, true);
+  nominee.mind.addAntagDatum(new CultMaster());
+  for (const B of team.members) {
+    const current = B.current;
+    if (!current) continue;
+    for (const vote of [...masterVotes]) if (vote.owner === current) vote.remove(current);
+    if (!current.incapacitated()) current.toChat(`<span class='cultlarge'>${e(nominee.name)} has won the cult's support and is now their master. Follow ${pTheir(nominee)} orders to the best of your ability!</span>`);
   }
   return true;
 }
-export function makeMaster(h: Human) {
-  cultState.master = h;
-  log(LogCategory.Game, `${h.ckey} became the cult's master`);
-  h.toChat("<span class='cultlarge'>You are the cult's Master</span>. As the cult's Master, you have a unique title and loud voice when communicating, are capable of marking targets, such as a location or a noncultist, to direct the cult to them, and, finally, you are capable of summoning the entire living cult to your location <b><i>once</i></b>.");
-  h.toChat("Use these abilities to direct the cult to victory at any cost.");
-  if (!cultState.reckoningComplete) h.addAction({ id: "cult_reckoning", name: "Final Reckoning", icon: ICON, state: "sintouch", bg: "bg_demon", theme: "cult", use: () => void finalReckoning(h) });
-  h.addAction({ id: "cult_mark", name: "Mark Target", icon: ICON, state: "cult_mark", bg: "bg_demon", theme: "cult", use: () => toggleMarking(h) });
-  h.addAction({ id: "cult_pulse", name: "Eldritch Pulse", icon: "icons/mob/actions/actions_spells", state: "arcane_barrage", bg: "bg_demon", theme: "cult", use: () => togglePulse(h) });
-}
-const masterActive = () => ![...world.atoms.values()].some((a) => a.isType("/obj/singularity/narsie") && !a.destroyed);
 
-// The master's death rattle
-world.events.on("mobDeath", (m: Mob) => {
-  if (m !== cultState.master || !masterActive()) return;
-  const area = m.getTurf()?.area.name ?? "somewhere";
-  for (const c of cultists()) {
-    c.client?.sendSound({ file: "sound/hallucinations/veryfar_noise.ogg", volume: 100 });
-    c.toChat(`<span class='cultlarge'>The Cult's Master, ${e(m.name)}, has fallen in ${e(area)}!</span>`);
+/** /datum/action/innate/cult/master: the Master's, until Nar'Sie comes */
+abstract class MasterAction extends CultAction {
+  override isAvailable(): boolean {
+    if (!this.owner?.mind?.hasAntagDatum(CultMaster) || cultHooks.cultNarsie?.()) return false;
+    return super.isAvailable();
   }
-});
+}
 
-// ---- Final Reckoning: the whole cult, here, once ----
 const RECKONING_CHANTS = ["C'arta forbici!", "Pleggh e'ntrath!", "Barhah hra zar'garis!", "N'ath reth sh'yro eth d'rekkathnor!!!"];
-export async function finalReckoning(master: Human) {
-  if (cultState.master !== master || cultState.reckoningComplete || !masterActive()) return;
-  for (let i = 1; i <= 4; i++) {
-    speak(master, RECKONING_CHANTS[i - 1]);
-    if (i > 1) master.playSound("sound/magic/clockwork/narsie_attack.ogg", 25 + 25 * (i - 1), true);
-    const here = master.getTurf();
-    if (!here) return;
-    const destinations = [...world.turfsInRange(here, 1)].filter((t) => t !== here && !t.density && !t.contents.some((c) => c.density && (c as Movable).anchored));
-    if (!destinations.length) return master.toChat("<span class='warning'>You need more space to summon your cult!</span>");
-    if (!(await master.doAfter(30, master))) return;
-    for (const c of cultists()) {
-      if (c.stat === Stat.Dead) continue;
-      const loc = c.getTurf();
-      if (!loc) continue;
-      switch (i) {
-        case 1:
-          world.spawn("/obj/effect/temp_visual/cult/sparks", loc, { dir: c.dir });
-          loc.playSound("sparks", 50, true);
-          break;
-        case 2:
-          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", loc, { dir: c.dir });
-          loc.playSound("sparks", 75, true);
-          break;
-        case 3:
-          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", loc, { dir: c.dir });
-          loc.playSound("sparks", 100, true);
-          break;
-        case 4: {
-          loc.playSound("sound/magic/exit_blood.ogg", 100, true);
-          if (c === master) break;
-          const final = pick(destinations);
-          if (c.loc instanceof Soulstone) c.loc.releaseShades(master);
-          c.dir = 2;
-          world.spawn("/obj/effect/temp_visual/cult/blood", final);
-          c.addTimer(() => {
-            const from = c.getTurf();
-            if (from) world.spawn("/obj/effect/temp_visual/cult/blood/out", from);
-            c.forceMove(final);
-          }, 10);
+
+/** /datum/action/innate/cult/master/finalreck: once, the whole living cult to the Master's side */
+export class FinalReckoning extends MasterAction {
+  override name = "Final Reckoning";
+  override desc = "A single-use spell that brings the entire cult to the master's location.";
+  override buttonIconState = "sintouch";
+
+  override activate(): void {
+    void this.reckoning();
+  }
+
+  private async reckoning(): Promise<void> {
+    const owner = this.owner;
+    const antag = cultDatumOf(owner);
+    if (!owner || !antag?.cultTeam) return;
+    for (let i = 1; i <= 4; i++) {
+      this.chant(owner, i);
+      const here = owner.getTurf();
+      const destinations = here ? [...world.turfsInRange(here, 1)].filter((T) => T !== here && !isBlockedTurf(T, true)) : [];
+      if (!destinations.length) {
+        owner.toChat("<span class='warning'>You need more space to summon your cult!</span>");
+        return;
+      }
+      if (!(await owner.doAfter(30, owner))) return;
+      for (const B of antag.cultTeam.members) {
+        const current = B.current;
+        if (!current || current.stat === Stat.Dead) continue;
+        const mobloc = current.getTurf();
+        switch (i) {
+          case 1:
+            if (mobloc) world.spawn("/obj/effect/temp_visual/cult/sparks", mobloc, { dir: current.dir });
+            mobloc?.playSound("sparks", 50, true);
+            break;
+          case 2:
+            if (mobloc) world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", mobloc, { dir: current.dir });
+            mobloc?.playSound("sparks", 75, true);
+            break;
+          case 3:
+            if (mobloc) world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", mobloc, { dir: current.dir });
+            mobloc?.playSound("sparks", 100, true);
+            break;
+          case 4: {
+            mobloc?.playSound("sound/magic/exit_blood.ogg", 100, true);
+            if (current === owner) break;
+            const final = pick(destinations);
+            if (current.loc instanceof Soulstone) current.loc.releaseShades(owner);
+            current.dir = SOUTH;
+            world.spawn("/obj/effect/temp_visual/cult/blood", final);
+            current.addTimer(() => reckon(current, final), 10);
+          }
         }
       }
     }
+    antag.cultTeam.reckoningComplete = true;
+    this.remove(owner);
   }
-  cultState.reckoningComplete = true;
-  master.removeAction("cult_reckoning");
-  log(LogCategory.Game, `${master.ckey} performed the Final Reckoning`);
+
+  private chant(owner: Mob, chantNumber: number): void {
+    if (owner instanceof Living) livingSay(owner, RECKONING_CHANTS[chantNumber - 1], { language: "common", forced: "cult invocation" });
+    if (chantNumber > 1) owner.getTurf()?.playSound("sound/magic/clockwork/narsie_attack.ogg", 25 + 25 * chantNumber, true);
+  }
 }
 
-// ---- blood marks ----
-defineType("/obj/effect/cult_mark", "/obj/effect", { name: "blood mark", icon: "icons/effects/cult_target.dmi", iconState: "glow", mouseOpacity: 0 });
-/** The mark only the cult can see, following its target about */
-export class CultMark extends Effect {
-  override type = "/obj/effect/cult_mark";
-  target: Atom | null = null;
-  override initialize() {
-    super.initialize();
-    this.icon = "icons/effects/cult_target.dmi";
-    this.iconState = "glow";
-    this.layer = 4.1;
-    this.follow();
-  }
-  visibleTo(m: Mob) {
-    return isCultist(m) || m instanceof Observer;
-  }
-  follow() {
-    if (this.destroyed) return;
-    const t = this.target?.getTurf();
-    if (this.target && (this.target.destroyed || !t)) return void clearBloodTarget(true);
-    if (t && t !== this.loc) this.forceMove(t);
-    this.addTimer(() => this.follow(), 2);
-  }
-}
-let mark: CultMark | null = null;
-let markExpiry: ReturnType<typeof setTimeout> | null = null;
-export function setBloodTarget(target: Atom, by: Atom, durationDs: number, announce = true) {
-  const t = target.getTurf();
-  if (!t) return false;
-  cultState.bloodTarget = target;
-  mark = world.spawn<CultMark>("/obj/effect/cult_mark", t);
-  mark.target = target;
-  if (announce) for (const c of cultists()) {
-    if (c.stat === Stat.Dead) continue;
-    c.toChat(`<span class='cultlarge'><b>${e(by.name)} has marked ${e(target.name)} in the ${e(t.area.name)} as the cult's top priority, get there immediately!</b></span>`);
-    c.client?.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 75 });
-  }
-  log(LogCategory.Game, `${(by as Mob).ckey ?? by.name} marked ${target.name} as the cult's blood target`);
-  if (markExpiry) clearTimeout(markExpiry);
-  markExpiry = setTimeout(() => clearBloodTarget(true), durationDs * 100);
-  return true;
-}
-export function clearBloodTarget(announce: boolean) {
-  if (markExpiry) clearTimeout(markExpiry);
-  markExpiry = null;
-  if (announce && cultState.bloodTarget) for (const c of cultists()) if (c.stat !== Stat.Dead) c.toChat("<span class='cultlarge'><b>The blood mark has expired!</b></span>");
-  cultState.bloodTarget = null;
-  if (mark && !mark.destroyed) mark.qdel();
-  mark = null;
+/** /mob/proc/reckon(): out of the blood beside the Master */
+function reckon(M: Mob, final: Turf): void {
+  const T = M.getTurf();
+  if (T) world.spawn("/obj/effect/temp_visual/cult/blood/out", T);
+  M.forceMove(final);
 }
 
-/** Clicking is borrowed for a moment by the master's ranged rites */
-const pending = new WeakMap<Mob, "mark" | "pulse">();
-const cooldowns = new WeakMap<Mob, { mark: number; pulse: number; ghostmark: number }>();
-const cd = (m: Mob) => {
-  let c = cooldowns.get(m);
-  if (!c) cooldowns.set(m, (c = { mark: 0, pulse: 0, ghostmark: 0 }));
-  return c;
-};
-const throwees = new WeakMap<Mob, Movable>();
-function toggleMarking(m: Human) {
-  if (cultState.master !== m || !masterActive()) return;
-  if (pending.get(m) === "mark") {
-    pending.delete(m);
-    return m.toChat("<span class='cult'>You cease the marking ritual.</span>");
-  }
-  if (cd(m).mark > Date.now()) return m.toChat(`<span class='cultlarge'><b>You need to wait ${timeText(cd(m).mark - Date.now())} before you can mark another target!</b></span>`);
-  pending.set(m, "mark");
-  m.toChat("<span class='cult'>You prepare to mark a target for your cult...</span>");
+/** The glowing mark on the cult's target, for the cult's eyes only */
+function bloodTargetImage(target: Atom): ViewerImage {
+  // RESET_COLOR, and set against the target's own pixel offsets
+  return { on: target, overlay: { icon: "icons/effects/cult_target", state: "glow", layer: ABOVE_MOB_LAYER, px: -target.pixelX, py: -target.pixelY } };
 }
-function togglePulse(m: Human) {
-  if (cultState.master !== m || !masterActive()) return;
-  if (pending.get(m) === "pulse") {
-    pending.delete(m);
-    throwees.delete(m);
-    return m.toChat("<span class='cult'>You cease your preparations...</span>");
+
+/** The cult hears of its new target and sees it marked */
+function announceBloodTarget(team: CultTeam, marker: Mob): void {
+  const target = team.bloodTarget!;
+  const A = target.getTurf()?.area;
+  for (const B of SSticker.mode?.cult ?? []) {
+    const current = B.current;
+    if (!current || current.stat === Stat.Dead || !current.client) continue;
+    current.toChat(`<span class='cultlarge'><b>${e(marker.name)} has marked ${e(target.name)} in the ${e(A?.name ?? "")} as the cult's top priority, get there immediately!</b></span>`);
+    current.client.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 75 });
+    addImage(current, team.bloodTargetImage!);
   }
-  if (cd(m).pulse > Date.now()) return m.toChat(`<span class='cultlarge'><b>You need to wait ${timeText(cd(m).pulse - Date.now())} before you can pulse again!</b></span>`);
-  pending.set(m, "pulse");
-  m.toChat("<span class='cult'>You prepare to tear through the fabric of reality...</span>");
 }
-export function markTarget(m: Mob, target: Atom) {
-  const here = m.getTurf();
-  if (!here || !world.inView(m, target, 7)) return false;
-  if (cultState.bloodTarget) {
-    m.toChat("<span class='cult'>The cult has already designated a target!</span>");
+
+/** reset_blood_target(): the mark expires */
+export function resetBloodTarget(team: CultTeam): void {
+  for (const B of team.members) {
+    const current = B.current;
+    if (!current || current.stat === Stat.Dead || !current.client) continue;
+    if (team.bloodTarget) current.toChat("<span class='cultlarge'><b>The blood mark has expired!</b></span>");
+  }
+  // QDEL_NULL(): gone from every client that saw it
+  if (team.bloodTargetImage) removeImageEverywhere(team.bloodTargetImage);
+  team.bloodTargetImage = null;
+  team.bloodTarget = null;
+}
+
+/** /datum/action/innate/cult/master/cultmark */
+export class MasterCultMark extends MasterAction {
+  override name = "Mark Target";
+  override desc = "Marks a target for the cult.";
+  override buttonIconState = "cult_mark";
+  cooldown = 0;
+  readonly baseCooldown = 1200;
+  readonly CM = new CultMarkHolder(this);
+
+  override isAvailable(): boolean {
+    if (this.cooldown > world.time) {
+      if (!this.CM.active) this.owner?.toChat(`<span class='cultlarge'><b>You need to wait ${displayTimeText(this.cooldown - world.time)} before you can mark another target!</b></span>`);
+      return false;
+    }
+    return super.isAvailable();
+  }
+
+  protected override buttonAvailable(): boolean {
+    return this.cooldown <= world.time && super.isAvailable();
+  }
+
+  override activate(): void {
+    if (this.owner) this.CM.toggle(this.owner);
+  }
+
+  override destroy(): void {
+    this.CM.destroy();
+    super.destroy();
+  }
+}
+
+/** /obj/effect/proc_holder/cultmark: the Master's next click marks the target */
+class CultMarkHolder extends ProcHolder {
+  override type = "/obj/effect/proc_holder/cultmark";
+  override rangedMousepointer = "icons/effects/cult_target.dmi";
+  override hasAction = false;
+
+  constructor(private attachedAction: MasterCultMark | null) {
+    super();
+  }
+
+  toggle(user: Mob): void {
+    if (this.active) this.removeRangedAbility("<span class='cult'>You cease the marking ritual.</span>");
+    else this.addRangedAbility(user, "<span class='cult'>You prepare to mark a target for your cult...</span>");
+  }
+
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom): boolean {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser!;
+    if (user.incapacitated()) {
+      this.removeRangedAbility();
+      return true;
+    }
+    const T = user.getTurf();
+    if (!T) return false;
+    const C = cultDatumOf(caller);
+    const action = this.attachedAction;
+    if (!world.inView(T, target, 7) || !C?.cultTeam || !action) return false;
+    const team = C.cultTeam;
+    if (team.bloodTarget) {
+      user.toChat("<span class='cult'>The cult has already designated a target!</span>");
+      return false;
+    }
+    team.bloodTarget = target;
+    action.cooldown = world.time + action.baseCooldown;
+    const owner = action.owner;
+    owner?.addTimer(() => owner.updateHud(), action.baseCooldown);
+    team.bloodTargetImage = bloodTargetImage(target);
+    announceBloodTarget(team, user);
+    owner?.updateHud();
+    this.removeRangedAbility("<span class='cult'>The marking rite is complete! It will last for 90 seconds.</span>");
+    team.bloodTargetResetTimer = setTimeout(() => resetBloodTarget(team), 900 * 100);
     return false;
   }
-  if (!setBloodTarget(target, m, 900)) return false;
-  cd(m).mark = Date.now() + 120_000;
-  pending.delete(m);
-  m.toChat("<span class='cult'>The marking rite is complete! It will last for 90 seconds.</span>");
-  return true;
-}
-/** Eldritch Pulse: seize a cultist or cult structure, then put it somewhere else within sight */
-export function pulseClick(m: Mob, target: Atom) {
-  if (!world.inView(m, target, 7)) return;
-  const held = throwees.get(m);
-  if (!held) {
-    if (target === m || !((target instanceof Living && isCultist(target)) || target instanceof CultStructure)) return;
-    throwees.set(m, target as Movable);
-    m.client?.sendSound({ file: "sound/weapons/thudswoosh.ogg", volume: 100 });
-    m.toChat(`<span class='cult'><b>You reach through the veil with your mind's eye and seize ${e(target.name)}!</b></span>`);
-    return;
-  }
-  const from = held.getTurf();
-  const to = target.getTurf();
-  if (!from || !to || held.destroyed) return void throwees.delete(m);
-  world.spawn("/obj/effect/temp_visual/cult/sparks", from, { dir: m.dir });
-  if (from.z !== to.z || Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y)) >= 16) return;
-  to.playSound("sound/magic/exit_blood.ogg", 50);
-  beam(held, to, "sendbeam", "icons/effects/beam.dmi", 4);
-  held.forceMove(to);
-  world.spawn("/obj/effect/temp_visual/cult/sparks", to, { dir: m.dir });
-  throwees.delete(m);
-  pending.delete(m);
-  cd(m).pulse = Date.now() + 15_000;
-  m.toChat(`<span class='cult'>A pulse of blood magic surges through you as you shift ${e(held.name)} through time and space.</span>`);
-}
-world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
-  const mode = pending.get(user);
-  if (!mode) return;
-  if (user instanceof Living && user.incapacitated()) {
-    pending.delete(user);
-    return;
-  }
-  result.handled = true;
-  if (mode === "mark") markTarget(user, target);
-  else pulseClick(user, target);
-});
 
-// ---- the spirits of the cult (Spirit Realm's ascension) ----
-function ghostMark(g: Observer) {
-  const c = cd(g);
-  if (cultState.bloodTarget) {
-    if (c.ghostmark > Date.now()) {
-      clearBloodTarget(false);
-      return g.toChat("<span class='cult bold'>You have cleared the cult's blood target!</span>");
+  override destroy(): void {
+    this.attachedAction = null;
+    super.destroy();
+  }
+}
+
+/** /datum/action/innate/cult/ghostmark: a Dark Spirit marks whatever it orbits */
+export class GhostMark extends CultAction {
+  override name = "Blood Mark your Target";
+  override desc = "Marks whatever you are orbitting - for the entire cult to track.";
+  override buttonIconState = "cult_mark";
+  cooldown = 0;
+  readonly baseCooldown = 600;
+
+  /** A spirit whose body has left the cult loses the button */
+  override isAvailable(): boolean {
+    if (this.owner instanceof Observer && isCultist(this.owner.mind?.current)) return true;
+    this.destroy();
+    return false;
+  }
+
+  /** reset_button() */
+  private resetButton(): void {
+    const owner = this.owner;
+    if (!owner) return;
+    this.name = "Blood Mark your Target";
+    this.desc = "Marks whatever you are orbitting - for the entire cult to track.";
+    this.buttonIconState = "cult_mark";
+    this.updateButtonIcon();
+    owner.client?.sendSound({ file: "sound/magic/enter_blood.ogg", volume: 100 });
+    owner.toChat("<span class='cultbold'>Your previous mark is gone - you are now ready to create a new blood mark.</span>");
+  }
+
+  override activate(): void {
+    const owner = this.owner as Observer;
+    const team = cultDatumOf(owner)?.cultTeam;
+    if (!team) return;
+    if (team.bloodTarget) {
+      if (this.cooldown > world.time) {
+        resetBloodTarget(team);
+        owner.toChat("<span class='cultbold'>You have cleared the cult's blood target!</span>");
+        if (team.bloodTargetResetTimer) clearTimeout(team.bloodTargetResetTimer);
+        return;
+      }
+      owner.toChat("<span class='cultbold'>The cult has already designated a target!</span>");
+      return;
     }
-    return g.toChat("<span class='cult bold'>The cult has already designated a target!</span>");
-  }
-  if (c.ghostmark > Date.now()) return g.toChat("<span class='cult bold'>You aren't ready to place another blood mark yet!</span>");
-  const target = g.orbiting ?? g.getTurf();
-  if (!target || !setBloodTarget(target, g, 600)) return;
-  c.ghostmark = Date.now() + 60_000;
-  g.toChat(`<span class='cult bold'>You have marked ${e(target.name)} for the cult! It will last for ${timeText(60_000)}.</span>`);
-  g.addTimer(() => {
-    if (g.destroyed) return;
-    g.client?.sendSound({ file: "sound/magic/enter_blood.ogg", volume: 100 });
-    g.toChat("<span class='cult bold'>Your previous mark is gone - you are now ready to create a new blood mark.</span>");
-  }, 600);
-}
-world.events.on("cultAscended", (g: Observer) => {
-  g.addAction({ id: "cult_spirit_comm", name: "Spiritual Communion", icon: ICON, state: "cult_comms", bg: "bg_demon", theme: "cult", use: () => openCommune(g, "spirit") });
-  g.addAction({ id: "cult_ghostmark", name: "Blood Mark your Target", icon: ICON, state: "cult_mark", bg: "bg_demon", theme: "cult", use: () => ghostMark(g) });
-});
-
-// ---- a growing cult can't hide: red eyes, then halos ----
-const eyeColors = new WeakMap<Human, string>();
-const halos = new WeakMap<Human, string>();
-export function checkSize() {
-  if (cultState.ascendent) return;
-  let alive = 0;
-  let cult = 0;
-  for (const p of world.players) {
-    const m = p.mob;
-    if (!m || m.stat === Stat.Dead || m instanceof Observer || !(m instanceof Living)) continue;
-    if (isCultist(m)) cult++;
-    else alive++;
-  }
-  const ratio = alive ? cult / alive : cult ? Infinity : 0;
-  if (ratio > CULT_RISEN && !cultState.risen) {
-    cultState.risen = true;
-    for (const c of cultists()) {
-      c.client?.sendSound({ file: "sound/hallucinations/i_see_you2.ogg", volume: 100 });
-      c.toChat("<span class='cultlarge'>The veil weakens as your cult grows, your eyes begin to glow...</span>");
-      c.addTimer(() => rise(c), 200);
+    if (this.cooldown > world.time) {
+      owner.toChat("<span class='cultbold'>You aren't ready to place another blood mark yet!</span>");
+      return;
     }
+    const target = owner.orbiting ?? owner.getTurf();
+    if (!target) return;
+    team.bloodTarget = target;
+    this.cooldown = world.time + this.baseCooldown;
+    owner.addTimer(() => owner.updateHud(), this.baseCooldown);
+    team.bloodTargetImage = bloodTargetImage(target);
+    owner.client?.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 75 });
+    addImage(owner, team.bloodTargetImage);
+    announceBloodTarget(team, owner);
+    owner.toChat(`<span class='cultbold'>You have marked the ${e(target.name)} for the cult! It will last for ${displayTimeText(this.baseCooldown)}.</span>`);
+    this.name = "Clear the Blood Mark";
+    this.desc = "Remove the Blood Mark you previously set.";
+    this.buttonIconState = "emp";
+    this.updateButtonIcon();
+    team.bloodTargetResetTimer = setTimeout(() => resetBloodTarget(team), this.baseCooldown * 100);
+    owner.addTimer(() => this.resetButton(), this.baseCooldown);
   }
-  if (ratio > CULT_ASCENDENT && !cultState.ascendent) {
-    cultState.ascendent = true;
-    for (const c of cultists()) {
-      c.client?.sendSound({ file: "sound/hallucinations/im_here1.ogg", volume: 100 });
-      c.toChat("<span class='cultlarge'>Your cult is ascendent and the red harvest approaches - you cannot hide your true nature for much longer!!</span>");
-      c.addTimer(() => ascend(c), 200);
+}
+
+/** /datum/action/innate/cult/master/pulse: seize a cultist or cult structure, then put it somewhere else */
+export class MasterPulse extends MasterAction {
+  override name = "Eldritch Pulse";
+  override desc = "Seize upon a fellow cultist or cult structure and teleport it to a nearby location.";
+  override iconIcon = "icons/mob/actions/actions_spells";
+  override buttonIconState = "arcane_barrage";
+  cooldown = 0;
+  readonly baseCooldown = 150;
+  throwing = false;
+  throwee: Movable | null = null;
+  readonly PM = new PulseHolder(this);
+
+  override isAvailable(): boolean {
+    if (!this.owner?.mind?.hasAntagDatum(CultMaster)) return false;
+    if (this.cooldown > world.time) {
+      if (!this.PM.active) this.owner.toChat(`<span class='cultlarge'><b>You need to wait ${displayTimeText(this.cooldown - world.time)} before you can pulse again!</b></span>`);
+      return false;
     }
+    return super.isAvailable();
+  }
+
+  protected override buttonAvailable(): boolean {
+    return !!this.owner?.mind?.hasAntagDatum(CultMaster) && this.cooldown <= world.time && super.isAvailable();
+  }
+
+  override activate(): void {
+    if (this.owner) this.PM.toggle(this.owner);
+  }
+
+  override destroy(): void {
+    this.PM.destroy();
+    super.destroy();
   }
 }
-export function rise(m: Mob) {
-  if (!(m instanceof Human) || !isCultist(m) || eyeColors.has(m)) return;
-  eyeColors.set(m, m.eyeColor);
-  m.eyeColor = "#ff0000";
-  m.updateIcon();
-}
-export function ascend(m: Mob) {
-  if (!(m instanceof Human) || !isCultist(m) || halos.has(m)) return;
-  const t = m.getTurf();
-  if (t) world.spawn("/obj/effect/temp_visual/cult/sparks", t, { dir: m.dir });
-  halos.set(m, pick(["halo1", "halo2", "halo3", "halo4", "halo5", "halo6"]));
-  m.updateIcon();
-}
-world.events.on("humanOverlays", (h: Human, out: Overlay[]) => {
-  const halo = halos.get(h);
-  if (halo && isCultist(h)) out.push({ icon: "icons/effects/32x64.dmi", state: halo, layer: 18 });
-});
 
-// ---- blood sense: where the cult should be heading ----
-const DIR_NAMES: Record<string, string> = { "0,1": "north", "0,-1": "south", "1,0": "east", "-1,0": "west", "1,1": "northeast", "-1,1": "northwest", "1,-1": "southeast", "-1,-1": "southwest" };
-world.events.on("humanAlerts", (h: Human, out: { id: string; icon: string; state: string; name: string; desc: string }[]) => bloodSense(h, out));
-// Constructs see it too, and a seeking construct follows its master instead
-world.events.on("constructAlerts", (c: Mob, out: { id: string; icon: string; state: string; name: string; desc: string }[]) => bloodSense(c, out));
-function bloodSense(h: Mob, out: { id: string; icon: string; state: string; name: string; desc: string }[]) {
-  if (!isCultist(h)) return;
-  const C = h as Mob & { seeking?: boolean; master?: Atom | null };
-  const target = C.seeking && C.master ? C.master : cultState.bloodTarget;
-  const tt = target?.getTurf();
-  const here = h.getTurf();
-  if (target && tt && here) {
-    const dx = Math.sign(tt.x - here.x);
-    const dy = Math.sign(tt.y - here.y);
-    const where = tt.z !== here.z ? "on another level" : dx || dy ? `to the ${DIR_NAMES[`${dx},${dy}`]}` : "right here";
-    out.push({ id: "bloodsense", icon: "icons/mob/screen_alert", state: "cult_sense", name: "Blood Sense", desc: `Your blood sense is leading you to ${e(target.name)}, ${where}.` });
-    return;
+/** /obj/effect/proc_holder/pulse: one click to seize, another to send */
+class PulseHolder extends ProcHolder {
+  override type = "/obj/effect/proc_holder/pulse";
+  override rangedMousepointer = "icons/effects/throw_target.dmi";
+  override hasAction = false;
+
+  constructor(private attachedAction: MasterPulse | null) {
+    super();
   }
-  if (cultState.target && !cultState.sacrificed) out.push({ id: "bloodsense", icon: "icons/mob/screen_alert", state: "runed_sense0", name: "Blood Sense", desc: `Nar'Sie demands that ${e(cultState.target.realName)} be sacrificed before the summoning ritual can begin.` });
-  else out.push({ id: "bloodsense", icon: "icons/mob/screen_alert", state: "runed_sense1", name: "Blood Sense", desc: `The sacrifice is complete, summon Nar'Sie! The summoning can only take place in ${cultState.summonAreas.map((a) => world.areas.get(a)?.name ?? a).join(", ")}!` });
+
+  toggle(user: Mob): void {
+    if (this.active) {
+      this.removeRangedAbility("<span class='cult'>You cease your preparations...</span>");
+      if (this.attachedAction) this.attachedAction.throwing = false;
+    } else this.addRangedAbility(user, "<span class='cult'>You prepare to tear through the fabric of reality...</span>");
+  }
+
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom): boolean {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser!;
+    if (user.incapacitated()) {
+      this.removeRangedAbility();
+      return true;
+    }
+    const T = user.getTurf();
+    const action = this.attachedAction;
+    if (!T || !action || !world.inView(T, target, 7)) return false;
+    if ((!(isCultist(target as Mob) || target instanceof CultStructure) || target === caller) && !action.throwing) return false;
+    if (!action.throwing) {
+      action.throwing = true;
+      action.throwee = target as Movable;
+      user.client?.sendSound({ file: "sound/weapons/thudswoosh.ogg", volume: 100 });
+      user.toChat(`<span class='cult'><b>You reach through the veil with your mind's eye and seize ${e(target.name)}!</b></span>`);
+      return false;
+    }
+    const throwee = action.throwee!;
+    const from = throwee.getTurf();
+    if (from) world.spawn("/obj/effect/temp_visual/cult/sparks", from, { dir: user.dir });
+    const to = target.getTurf();
+    if (!from || !to || getDist(from, to) >= 16) return false;
+    // No volume given, so the sound plays at none
+    target.playSound("sound/magic/exit_blood.ogg", 0);
+    beam(throwee, target, "sendbeam", "icons/effects/beam.dmi", 4);
+    throwee.forceMove(to);
+    world.spawn("/obj/effect/temp_visual/cult/sparks", to, { dir: user.dir });
+    action.throwing = false;
+    action.cooldown = world.time + action.baseCooldown;
+    this.removeRangedAbility(`<span class='cult'>A pulse of blood magic surges through you as you shift ${e(throwee.name)} through time and space.</span>`);
+    caller.updateHud();
+    caller.addTimer(() => caller.updateHud(), action.baseCooldown);
+    return false;
+  }
+
+  override destroy(): void {
+    this.attachedAction = null;
+    super.destroy();
+  }
 }
 
-registerUI("cultcomms", async (p, action, params) => {
-  const m = p.mob;
-  if (!m) return;
-  if (action === "commune" && m instanceof Living) return cultistCommune(m, String(params.text ?? ""));
-  if (action === "spirit" && m instanceof Observer) return spiritCommune(m, String(params.text ?? ""));
-  if (action === "vote" && params.choice === "yes" && m instanceof Human && isCultist(m) && !cultState.voteCalled && !cultState.master) await pollCultists(m);
-});
+/** /obj/screen/alert/bloodsense: where the cult must go next, turning to point at its target */
+class BloodsenseAlert implements ScreenAlert {
+  private iconState = "cult_sense";
+  private desc = "Allows you to sense blood that is manipulated by dark magicks.";
+  /** The arrow's turn, in degrees clockwise */
+  private angle = 0;
+  private overlays: NonNullable<AlertEntry["image"]> = [];
+  /** A construct following its master instead */
+  cviewer: Construct | null = null;
+  destroyed = false;
+  private shown = "";
 
-registerType("/obj/effect/cult_mark", CultMark);
+  constructor(private readonly mobViewer: Living) {
+    SSprocessing.processing.add(this);
+  }
+
+  hudEntry(): Partial<AlertEntry> {
+    return { state: this.iconState, desc: this.desc, angle: this.angle || undefined, image: this.overlays.length ? this.overlays : undefined };
+  }
+
+  process(): void {
+    this.sense();
+    const shown = JSON.stringify(this.hudEntry());
+    if (shown === this.shown) return;
+    this.shown = shown;
+    this.mobViewer.updateHud();
+  }
+
+  private sense(): void {
+    if (!this.mobViewer.mind) return;
+    const antag = cultDatumOf(this.mobViewer);
+    const team = antag?.cultTeam;
+    if (!team) return;
+    const sacObjective = team.objectives.find((O): O is SacrificeObjective => O instanceof SacrificeObjective);
+    let bloodTarget: Atom | null = null;
+    if (team.bloodTarget) {
+      if (!team.bloodTarget.getTurf()) team.bloodTarget = null;
+      else bloodTarget = team.bloodTarget;
+    }
+    const C = this.cviewer;
+    if (C?.seeking && C.master) {
+      bloodTarget = C.master;
+      this.desc = `Your blood sense is leading you to ${e(C.master.name)}`;
+    }
+    if (!bloodTarget) {
+      if (sacObjective && !sacObjective.checkCompletion()) {
+        if (this.iconState === "runed_sense0") return;
+        this.angle = 0;
+        this.iconState = "runed_sense0";
+        this.desc = `Nar'Sie demands that ${e(sacObjective.target?.name ?? "")} be sacrificed before the summoning ritual can begin.`;
+        // The flattened target, shifted and cropped to fit
+        this.overlays = (sacObjective.sacImage ?? []).map((L) => ({ ...L, px: 1, py: -3, crop: [5, 0, 20, 25] as [number, number, number, number] }));
+        return;
+      }
+      const summonObjective = team.objectives.find((O): O is EldergodObjective => O instanceof EldergodObjective);
+      if (!summonObjective) return;
+      this.desc = `The sacrifice is complete, summon Nar'Sie! The summoning can only take place in ${e(englishList(summonObjective.summonSpots.map((A) => A.name)))}!`;
+      if (this.iconState === "runed_sense1") return;
+      this.angle = 0;
+      this.iconState = "runed_sense1";
+      this.overlays = [{ icon: "icons/mob/screen_alert", state: "mini_nar" }];
+      return;
+    }
+    const P = bloodTarget.getTurf();
+    const Q = this.mobViewer.getTurf();
+    // On another level, the target is past sensing; the arrow keeps its turn
+    if (!P || !Q || P.z !== Q.z) {
+      this.iconState = "runed_sense2";
+      this.desc = "You can no longer sense your target's presence.";
+      return;
+    }
+    const areaName = e(P.area?.name ?? "");
+    if (bloodTarget instanceof Living) this.desc = `You are currently tracking ${e(bloodTarget.realName)} in ${areaName}.`;
+    else this.desc = `You are currently tracking ${e(bloodTarget.name)} in ${areaName}.`;
+    const targetDist = getDist(P, Q);
+    this.overlays = [];
+    if (targetDist <= 1) this.iconState = "runed_sense2";
+    else if (targetDist <= 64) this.iconState = `arrow${8 - Math.floor((targetDist - 2) / 7)}`;
+    else if (targetDist <= 400) this.iconState = "arrow";
+    this.angle = getAngle(Q, P);
+  }
+
+  destroy(): void {
+    this.cviewer = null;
+    this.destroyed = true;
+    SSprocessing.processing.delete(this);
+  }
+}
+registerScreenAlert("/obj/screen/alert/bloodsense", (viewer) => new BloodsenseAlert(viewer));
+
+/** deathrattle(): the cult hears where its Master fell, unless Nar'Sie is here */
+function masterDeathrattle(owner: Living): void {
+  if (cultHooks.cultNarsie?.()) return;
+  const A = owner.getTurf()?.area;
+  for (const B of SSticker.mode?.cult ?? []) {
+    const M = B.current;
+    if (!(M instanceof Living)) continue;
+    M.client?.sendSound({ file: "sound/hallucinations/veryfar_noise.ogg", volume: 100 });
+    M.toChat(`<span class='cultlarge'>The Cult's Master, ${e(owner.name)}, has fallen in ${e(theName(A?.name ?? ""))}!</span>`);
+  }
+}
+
+// /datum/status_effect/cult_master: the death rattle, on death and when the mastery ends
+defineStatus({
+  id: "cult_master",
+  duration: -1,
+  onRemoveOnMobDelete: true,
+  apply: (s) => {
+    s.data.alive = true;
+  },
+  tick: (s) => {
+    if (s.owner.stat !== Stat.Dead && !s.data.alive) {
+      s.data.alive = true;
+      return;
+    }
+    if (s.owner.stat === Stat.Dead && s.data.alive) {
+      s.data.alive = false;
+      masterDeathrattle(s.owner);
+    }
+  },
+  remove: (s) => masterDeathrattle(s.owner),
+});

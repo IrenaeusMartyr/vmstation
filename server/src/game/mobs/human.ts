@@ -42,6 +42,11 @@ export type SlotName =
   | "head" | "shoes" | "wear_suit" | "w_uniform" | "l_store" | "r_store" | "s_store" | "legcuffed";
 
 /** slot -> which item slot_flags bit lets you put stuff there */
+/** BLOODCULT_EYE: the eye colour a risen cult gives */
+export const BLOODCULT_EYE = "#ff0000";
+/** initial(eye_color) */
+export const INITIAL_EYE_COLOR = "#000000";
+
 export const SLOT_FLAG: Partial<Record<SlotName, number>> = {
   back: SLOT_BACK, wear_mask: SLOT_MASK, neck: SLOT_NECK, belt: SLOT_BELT, wear_id: SLOT_ID, ears: SLOT_EARS,
   glasses: SLOT_EYES, gloves: SLOT_GLOVES, head: SLOT_HEAD, shoes: SLOT_FEET, wear_suit: SLOT_OCLOTHING, w_uniform: SLOT_ICLOTHING,
@@ -601,7 +606,7 @@ export class Human extends Carbon {
   forcedColour: string | null = null;
   facialHairStyle = "Shaved";
   facialHairColor = "#000000";
-  eyeColor = "#000000";
+  eyeColor = INITIAL_EYE_COLOR;
   underwear = "Nude";
   /** mob/living faction: humans are neutral, syndicate ghost roles add "Syndicate" */
   faction: string[] = ["neutral"];
@@ -1495,6 +1500,10 @@ export class Human extends Carbon {
     for (const [slot, prefix] of worn) {
       const i = this.slots[slot];
       if (i) lines.push(`${prefix} ${escapeHtml(i.name)}.`);
+      // iscultist(): a risen cultist's eyes show when nothing covers them
+      else if (slot === "glasses" && this.eyeColor === BLOODCULT_EYE && this.mind?.antagDatums.some((A) => A.isType("/datum/antagonist/cult")) && this.hasTrait(Trait.CultEyes)) {
+        lines.push(`<span class='warning'><B>${their[0].toUpperCase()}${their.slice(1)} eyes are glowing an unnatural red!</B></span>`);
+      }
     }
     for (let h = 0; h < 2; h++) {
       const i = this.held[h];

@@ -190,7 +190,7 @@ export interface HudPacket {
   /** Which hud kind to draw. "human", "ghost", "silicon", "lobby", "none" */
   kind?: string;
   /** alerts down the right side. Like "oxy", "hot", "cold", "buckled" */
-  alerts?: { id: string; icon: string; state: string; name: string; desc: string; dir?: number; overlay?: { icon: string; state: string }; theme?: string }[];
+  alerts?: { id: string; icon: string; state: string; name: string; desc: string; dir?: number; overlay?: { icon: string; state: string }; theme?: string; angle?: number; image?: { icon: string; state: string; color?: string; px?: number; py?: number; crop?: [number, number, number, number] }[] }[];
   /** Ghosts: draw the ghost buttons (jump to mob, orbit, re-enter corpse, teleport, pAI) */
   ghostButtons?: boolean;
   /** Screen objects placed by their original screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,CENTER:17"),

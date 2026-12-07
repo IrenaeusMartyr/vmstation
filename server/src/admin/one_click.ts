@@ -67,11 +67,8 @@ const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<bool
     });
   } },
   cult: { label: "Make Cult", run: async () => {
-    const { makeCultist, equipCultist } = await import("../game/antag/cult");
-    return makeCrewAntags("cultist", 4, ["Cyborg", "AI", "Chaplain", ...SECURITY_JOBS], (h) => {
-      makeCultist(h);
-      equipCultist(h);
-    });
+    const { mindMakeCultist } = await import("../game/antag/cult");
+    return makeCrewAntags("cultist", 4, ["Cyborg", "AI", "Chaplain", ...SECURITY_JOBS], (h) => mindMakeCultist(mindOf(h)));
   } },
   clockcult: { label: "Make Clockwork Cult", run: async () => {
     const { addServant, equipServant } = await import("../game/antag/clockcult");

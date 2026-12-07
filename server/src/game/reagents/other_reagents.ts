@@ -168,7 +168,7 @@ class HolywaterReagent extends WaterReagent {
     if (exposure >= 60) { // 30 units, 135 seconds
       if (isCultist(M) || isServant(M)) {
         if (isCultist(M)) {
-          removeCultist(M, false, true);
+          removeCultist(M.mind, false, true);
         } else {
           removeServant(M);
         }

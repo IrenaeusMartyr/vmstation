@@ -20,10 +20,10 @@ import { SSticker } from "../ticker";
 import { priorityAnnounce, setSecurityLevel } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
-import { isCultist, cultState } from "./cult";
+import { Cultist, CultTeam, isCultist } from "./cult";
+import { allAntags } from "./antag";
 import { Construct, makeNewConstruct, cultHooks } from "./constructs";
 import { corruptAirlock } from "./cult_magic";
-import { clearBloodTarget, setBloodTarget } from "./cult_comms";
 
 const e = escapeHtml;
 const DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -252,17 +252,22 @@ export class CultNarsie extends NarsieLarge {
   override initialize() {
     super.initialize();
     cultNarsie = this;
-    cultState.summoned = true;
-    // Every cult's blood mark becomes her
-    clearBloodTarget(false);
-    setBloodTarget(this, this, 6000, false);
+    // Every cult's blood mark becomes her, and every cult has summoned her
+    const allCults = new Set<CultTeam>();
+    for (const C of allAntags) if (C instanceof Cultist && C.owner && C.cultTeam) allCults.add(C.cultTeam);
+    for (const T of allCults) {
+      if (T.bloodTargetResetTimer) clearTimeout(T.bloodTargetResetTimer);
+      T.bloodTarget = this;
+      const summonObjective = T.summonObjective();
+      if (summonObjective) summonObjective.summoned = true;
+    }
     // Her own are taken first
-    for (const p of [...world.players]) if (p.mob instanceof Living && isCultist(p.mob)) narsieAct(p.mob);
+    for (const cultMind of [...(SSticker.mode?.cult ?? [])]) if (cultMind.current instanceof Living) narsieAct(cultMind.current);
     for (const p of world.players) {
       const m = p.mob;
       if (m instanceof Living && m.stat !== Stat.Dead && m.z === world.stationZ && !isCultist(m) && !(m instanceof SimpleAnimal)) this.soulsNeeded.add(m);
     }
-    this.soulGoal = Math.round(1 + this.soulsNeeded.size * 0.75);
+    this.soulGoal = Math.floor(1 + this.soulsNeeded.size * 0.75);
     void this.beginTheEnd();
   }
   async beginTheEnd() {

@@ -289,7 +289,7 @@ export class SimpleAnimal extends Living {
   }
 
   override hudData(): HudPacket {
-    return { kind: "simple", intent: this.intent, health: this.healthHud(), actions: this.actionButtons() };
+    return { kind: "simple", intent: this.intent, health: this.healthHud(), actions: this.actionButtons(), alerts: this.thrownAlerts() };
   }
 
   /** Butchering with a sharp thing (the original needed a knife) */

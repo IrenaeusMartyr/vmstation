@@ -278,6 +278,13 @@ export class Atom extends Datum {
   }
   /** contents_explosion(): pass an explosion on to what's inside, for the atoms that do */
   contentsExplosion(_severity: number, _target?: Atom): void {}
+
+  /** GetAllContents(): this atom and everything inside it, all the way down */
+  getAllContents(): Atom[] {
+    const out: Atom[] = [this];
+    for (let i = 0; i < out.length; i++) out.push(...out[i].contents);
+    return out;
+  }
   /** prevent_content_explosion(): true if an explosion right on top of this mustn't reach its contents */
   preventContentExplosion(): boolean {
     return false;

@@ -8,7 +8,7 @@ test("blood cult runes and constructs", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Stat } = await import("../src/engine/mob");
-  const { makeCultist, isCultist, cultState } = await import("../src/game/antag/cult");
+  const { makeCultist, isCultist } = await import("../src/game/antag/cult");
   const { makeNewConstruct } = await import("../src/game/antag/constructs");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -39,9 +39,10 @@ test("blood cult runes and constructs", async () => {
   // A dead body is sacrificed instead, and counts towards revives
   const corpse = world.spawn<any>("/mob/living/carbon/human", here);
   corpse.death();
-  const before = cultState.sacrifices;
+  const heardA: string[] = [];
+  a.toChat = (m: string) => heardA.push(m);
   await offer.invoke([a, b]);
-  assert.equal(cultState.sacrifices, before + 1, "a sacrifice");
+  assert.ok(heardA.some((m) => m.includes("I accept this sacrifice.")), "a sacrifice");
   assert.ok(corpse.destroyed, "gibbed");
   assert.ok(here.contents.some((c: any) => c.isType("/obj/item/soulstone")), "a soulstone left behind");
 
@@ -76,8 +77,13 @@ test("blood cult runes and constructs", async () => {
 
   // A shade becomes a construct
   const shade = world.spawn<any>("/mob/living/simple_animal/shade", here);
+  // The soul's player moves with it: the cult only takes the minded
+  const soul: any = new Proxy({ mob: shade, setMob(m: any) { this.mob = m; m.client = soul; } }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
+  shade.client = soul;
+  (world.players as Set<any>).add(soul);
   const jug = makeNewConstruct("/mob/living/simple_animal/hostile/construct/armored", shade, a, false, here);
   assert.ok(jug && isCultist(jug) && shade.destroyed, "a cult juggernaut");
+  (world.players as Set<any>).delete(soul);
   assert.ok(jug!.actions.some((x: any) => x.name === "Shield"), "with its abilities");
   assert.ok(jug!.actions.some((x: any) => x.id === "construct_summon_rune" && x.name === "Summon Barrier Rune"), "and its rune");
   // Its spells are real spells: the shield puts up cult forcefields

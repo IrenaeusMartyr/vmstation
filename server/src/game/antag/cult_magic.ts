@@ -24,6 +24,7 @@ import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
 import { isCultist } from "./cult";
 import { Rune } from "./cult_runes";
 import { Construct, makeNewConstruct } from "./constructs";
+import { CultAction } from "./cult_action";
 
 const e = escapeHtml;
 function atomsInRange(t: Atom, r: number): Atom[] {
@@ -223,17 +224,22 @@ export async function carveSpell(u: Living, id: string): Promise<BloodSpell | nu
   return s;
 }
 
-function grantPrepare(u: Living) {
-  u.addAction({ id: "blood_magic", theme: "cult", name: "Prepare Blood Magic", icon: ACTION_ICON, state: "carve", bg: "bg_demon", use: () => prepareBloodMagic(u) });
+/** /datum/action/innate/cult/blood_magic: Prepare Blood Magic */
+export class BloodMagic extends CultAction {
+  override name = "Prepare Blood Magic";
+  override buttonIconState = "carve";
+  override desc = "Prepare blood magic by carving runes into your flesh. This is easier with an <b>empowering rune</b>.";
+
+  override activate(): void {
+    if (this.owner instanceof Living) prepareBloodMagic(this.owner);
+  }
+
+  /** The prepared spells go with it */
+  override remove(M: Mob | null): void {
+    if (M instanceof Living) for (const s of [...magicOf(M).spells]) s.remove();
+    super.remove(M);
+  }
 }
-world.events.on("cultistGained", (m: Mob) => {
-  if (m instanceof Human) grantPrepare(m);
-});
-world.events.on("cultistLost", (m: Mob) => {
-  if (!(m instanceof Living)) return;
-  m.removeAction("blood_magic");
-  for (const s of [...magicOf(m).spells]) s.remove();
-});
 
 // Hallucinations: the next click on a non-cultist human in view curses them
 world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {

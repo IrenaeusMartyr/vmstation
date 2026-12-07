@@ -18,7 +18,11 @@ import { Effect } from "../effects/effects";
 import { Human, isBlockedTurf } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Observer, ghostize, INVISIBILITY_OBSERVER } from "../mobs/observer";
-import { isCultist, makeCultist, cultState } from "./cult";
+import { englishList } from "../util";
+import { SacrificeObjective, addCultist, cultTeamOf, isCultist, makeCultist } from "./cult";
+import { mindOf } from "../mind";
+import { CultSpiritComm, GhostMark } from "./cult_comms";
+import type { Area } from "../../engine/area";
 import { Soulstone } from "./constructs";
 import { CultBlade } from "./cult_items";
 import { equipOutfit } from "../jobs";
@@ -115,7 +119,7 @@ export class Rune extends Effect {
     if (isCultist(user) || user instanceof Observer || (user as Living).stat === Stat.Dead) {
       out.push(`<b>Name:</b> ${e(this.cultistName())}\n<b>Effects:</b> ${e(d ? d.desc[0].toUpperCase() + d.desc.slice(1) : "A senseless rune written in gibberish. No good can come from invoking this.")}\n<b>Required Acolytes:</b> ${e(d?.cultistsText ?? String(d?.cultists ?? 1))}`);
       if (d?.keyword && this.keyword) out.push(`<b>Keyword:</b> ${e(this.keyword)}`);
-      if (this.kind === "raise_dead") out.push(`<b>Revives Remaining:</b> ${cultState.sacrifices - cultState.revivesUsed}`);
+      if (this.kind === "raise_dead") out.push(`<b>Revives Remaining:</b> ${Math.floor((sacrificed.length - revivesUsed) / SOULS_TO_REVIVE)}`);
     }
     return out;
   }
@@ -239,7 +243,7 @@ export class Rune extends Effect {
     this.inUse = true;
     this.visibleMessage(`<span class='warning'>${e(this.name)} pulses blood red!</span>`);
     const l = targets[Math.floor(Math.random() * targets.length)];
-    const convertable = l instanceof Human && l.stat !== Stat.Dead && !l.hasTrait(Trait.Mindshield) && l.job !== "Chaplain" && l !== cultState.target && !!l.client;
+    const convertable = l instanceof Human && l.stat !== Stat.Dead && !l.hasTrait(Trait.Mindshield) && l.job !== "Chaplain" && !cultTeamOf(invokers[0])?.isSacrificeTarget(mindOf(l)) && !!l.client;
     if (l.stat !== Stat.Dead && convertable) {
       this.chant(invokers, "Mah'weyh pleggh at e'ntrath!");
       this.convert(l, invokers);
@@ -263,7 +267,8 @@ export class Rune extends Effect {
     l.adjustBruteLoss(-brute * 0.75);
     l.adjustFireLoss(-burn * 0.75);
     l.visibleMessage(`<span class='warning'>${e(l.name)} writhes in pain ${brute || burn ? "even as their wounds heal and close" : "as the markings below them glow a bloody red"}!</span>`, "<span class='cultlarge'><i>AAAAAAAAAAAAAA-</i></span>");
-    makeCultist(l);
+    addCultist(l.mind, true);
+    cultTeamOf(l)?.checkSize();
     world.spawn("/obj/item/melee/cultblade/dagger", this.getTurf());
     l.toChat("<span class='cult italic'><b>Your blood pulses. Your head throbs. The world goes red. All at once you are aware of a horrible, horrible, truth. The veil of reality has been ripped away and something evil takes root.</b></span>");
     l.toChat("<span class='cult italic'><b>Assist your new compatriots in their dark dealings. Your goal is theirs, and theirs is yours. You serve the Geometer above all else. Bring it back.</b></span>");
@@ -277,16 +282,24 @@ export class Rune extends Effect {
     log(LogCategory.Game, `${invokers[0].ckey} converted ${l.ckey}/${l.realName} to the cult`);
   }
   async sacrifice(l: Living, invokers: Living[]) {
-    const target = l === cultState.target;
+    const team = cultTeamOf(invokers[0]);
+    const target = !!l.mind && !!team?.isSacrificeTarget(l.mind);
     if ((((l instanceof Human || l.isType("/mob/living/silicon/robot")) && l.stat !== Stat.Dead) || target) && invokers.length < 3) {
       for (const m of invokers) m.toChat(`<span class='cult italic'>${e(l.name)} is too greatly linked to the world! You need three acolytes!</span>`);
       return;
     }
-    cultState.sacrifices++;
     if (target) {
-      cultState.sacrificed = true;
+      sacrificed.push(l.mind);
+      for (const sacObjective of team!.objectives) {
+        if (!(sacObjective instanceof SacrificeObjective) || sacObjective.target !== l.mind) continue;
+        sacObjective.sacced = true;
+        sacObjective.updateExplanationText();
+      }
       for (const p of world.players) if (isCultist(p.mob)) p.toChat("<span class='cultlarge'>\"Yes! This is the one I desire! You have done well.\"</span>");
-    } else for (const m of invokers) m.toChat(l instanceof Human || l.isType("/mob/living/silicon/robot") ? "<span class='cultlarge'>\"I accept this sacrifice.\"</span>" : "<span class='cultlarge'>\"I accept this meager sacrifice.\"</span>");
+    } else {
+      sacrificed.push(l);
+    }
+    if (!target) for (const m of invokers) m.toChat(l instanceof Human || l.isType("/mob/living/silicon/robot") ? "<span class='cultlarge'>\"I accept this sacrifice.\"</span>" : "<span class='cultlarge'>\"I accept this meager sacrifice.\"</span>");
     world.spawn("/obj/effect/temp_visual/cult/sac", this.getTurf());
     log(LogCategory.Attack, `${invokers[0].ckey} sacrificed ${l.ckey ?? "npc"}/${l.name} on an Offer rune`);
     // Their soul goes into a stone for the cult to use
@@ -384,12 +397,12 @@ export class Rune extends Effect {
     const m = dead[0];
     this.chant(invokers, user.name === "Herbert West" ? "To life, to life, I bring them!" : undefined);
     if (m.stat === Stat.Dead) {
-      const diff = cultState.sacrifices - cultState.revivesUsed - 1;
+      const diff = sacrificed.length - revivesUsed - SOULS_TO_REVIVE;
       if (diff < 0) {
         user.toChat(`<span class='warning'>Your cult must carry out ${-diff} more sacrifice${-diff === 1 ? "" : "s"} before it can revive another cultist!</span>`);
         return this.failInvoke();
       }
-      cultState.revivesUsed++;
+      revivesUsed += SOULS_TO_REVIVE;
       m.revive(true);
       // Bring their ghost home
       const ghost = [...world.players].find((p) => p.mob instanceof Observer && (p.mob as Observer).body === m);
@@ -532,8 +545,8 @@ export class Rune extends Effect {
     if (g) {
       g.name = `Dark Spirit of ${g.name}`;
       g.color = "#FF0000";
-      // Spiritual Communion and the ghost's blood mark (cult_comms.ts)
-      world.events.emit("cultAscended", g, user);
+      new CultSpiritComm().grant(g);
+      new GhostMark().grant(g);
     }
     const hold = () => {
       if (user.destroyed) return void (this.inUse = false);
@@ -563,10 +576,11 @@ export class Rune extends Effect {
     if (this.inUse) return;
     const user = invokers[0];
     const place = this.getTurf()!.area;
-    if (cultState.summonAreas.length <= 1) return user.toChat("<span class='cultlarge'>Only one ritual site remains - it must be reserved for the final summoning!</span>");
-    if (!cultState.summonAreas.includes(place.type)) return user.toChat(`<span class='cultlarge'>The Apocalypse rune will remove a ritual site, where Nar'Sie can be summoned, it can only be scribed in ${cultState.summonAreas.map((a) => world.areas.get(a)?.name ?? a).join(", ")}!</span>`);
+    const summonSpots = summonSpotsOf(user);
+    if (summonSpots.length <= 1) return user.toChat("<span class='cultlarge'>Only one ritual site remains - it must be reserved for the final summoning!</span>");
+    if (!summonSpots.includes(place)) return user.toChat(`<span class='cultlarge'>The Apocalypse rune will remove a ritual site, where Nar'Sie can be summoned, it can only be scribed in ${e(englishList(summonSpots.map((a) => a.name)))}!</span>`);
     this.chant(invokers);
-    cultState.summonAreas = cultState.summonAreas.filter((a) => a !== place.type);
+    summonSpots.splice(summonSpots.indexOf(place), 1);
     this.inUse = true;
     const t = this.getTurf()!;
     // The fewer of you there are, the harder it hits
@@ -598,8 +612,10 @@ export class Rune extends Effect {
     const user = invokers[0];
     const t = this.getTurf()!;
     if (this.inUse || t.z !== world.stationZ) return;
-    if (!cultState.summonAreas.includes(t.area.type)) return user.toChat(`<span class='cultlarge'>The Geometer can only be summoned where the veil is weak - in ${cultState.summonAreas.map((a) => world.areas.get(a)?.name ?? a).join(", ")}!</span>`);
-    if (cultState.summoned) {
+    const summonObjective = cultTeamOf(user)?.summonObjective();
+    if (!summonObjective) return;
+    if (!summonObjective.summonSpots.includes(t.area)) return user.toChat(`<span class='cultlarge'>The Geometer can only be summoned where the veil is weak - in ${e(englishList(summonObjective.summonSpots.map((a) => a.name)))}!</span>`);
+    if (summonObjective.summoned) {
       for (const m of invokers) m.toChat("<span class='warning'>Nar'Sie is already on this plane!</span>");
       return;
     }
@@ -608,12 +624,22 @@ export class Rune extends Effect {
     for (const p of world.players) p.sendSound({ file: "sound/effects/dimensional_rend", volume: 100 });
     await new Promise((r) => setTimeout(r, 4000));
     if (!this.destroyed) this.color = COLORS.red;
-    cultState.summoned = true;
+    summonObjective.summoned = true;
     log(LogCategory.Game, "Nar'Sie was summoned");
     // Nar'Sie comes through even if the rune is gone
     world.events.emit("narsieSummoned", t);
   }
 }
+
+/** SOULS_TO_REVIVE: the sacrifices each revive costs */
+const SOULS_TO_REVIVE = 3;
+/** GLOB.sacrificed: every soul given to the Geometer */
+const sacrificed: unknown[] = [];
+/** rune/raise_dead's revives_used: the cult gets its first revive free */
+let revivesUsed = -SOULS_TO_REVIVE;
+
+/** Where the invoker's cult may summon Nar'Sie */
+const summonSpotsOf = (M: Mob): Area[] => cultTeamOf(M)?.summonObjective()?.summonSpots ?? [];
 
 // ---- scribing with the ritual dagger ----
 export class RitualDagger extends CultBlade {
@@ -649,8 +675,10 @@ async function scribe(u: Human, id: string, keyword = "") {
   if (!d || !t || t.contents.some((c) => c instanceof Rune)) return u.toChat("<span class='cult'>There is already a rune here.</span>");
   if (!(u.held.some((h) => h?.isType("/obj/item/melee/cultblade/dagger")))) return;
   if (id === "narsie" || id === "apocalypse") {
-    if (id === "narsie" && !cultState.sacrificed) return u.toChat("<span class='cultlarge'>The sacrifice is not complete. The veil is still too strong!</span>");
-    if (!cultState.summonAreas.includes(t.area.type)) return u.toChat(`<span class='cultlarge'>The veil is not weak enough here. The ritual sites are ${cultState.summonAreas.map((a) => world.areas.get(a)?.name ?? a).join(", ")}.</span>`);
+    const sacObjective = cultTeamOf(u)?.sacrificeObjective();
+    if (id === "narsie" && sacObjective && !sacObjective.checkCompletion()) return u.toChat("<span class='cultlarge'>The sacrifice is not complete. The veil is still too strong!</span>");
+    const summonSpots = summonSpotsOf(u);
+    if (!summonSpots.includes(t.area)) return u.toChat(`<span class='cultlarge'>The veil is not weak enough here. The ritual sites are ${e(englishList(summonSpots.map((a) => a.name)))}.</span>`);
     if (id === "narsie") {
       priorityAnnounce(`Figments from an eldritch god are being summoned by someone in ${t.area.name} from an unknown dimension. Disrupt the ritual at all costs!`, "Central Command Higher Dimensional Affairs", "sound/ai/spanomalies");
       for (const n of world.turfsInRange(t, 1)) if (n !== t) world.spawn("/obj/structure/emergency_shield/sanguine", n);

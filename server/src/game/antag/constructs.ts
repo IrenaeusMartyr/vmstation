@@ -18,7 +18,7 @@ import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { SimpleAnimal, HostileAnimal } from "../mobs/simple";
-import { Living } from "../mobs/living";
+import { Living, type ScreenAlert } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Structure } from "../objects/structures";
@@ -36,11 +36,12 @@ const e = escapeHtml;
 export const cultHooks = {
   isCultist: (_m: Mob | null | undefined) => false,
   makeCultist: (_m: Living) => {},
-  isSacrificeTarget: (_m: Mob) => false,
-  /** The summoning objective is complete */
-  narsieSummoned: null as (() => boolean) | null,
-  /** The cult team's blood target */
-  bloodTarget: null as (() => Atom | null) | null,
+  /** The user's cult team has the victim as its sacrifice */
+  isSacrificeTarget: (_victim: Mob, _user: Mob) => false,
+  /** The summoning objective of the mob's cult is complete */
+  narsieSummoned: null as ((m: Mob) => boolean) | null,
+  /** The blood target of the mob's cult */
+  bloodTarget: null as ((m: Mob) => Atom | null) | null,
   /** GLOB.cult_narsie */
   cultNarsie: null as (() => { soulsNeeded: Set<Living> } | null) | null,
 };
@@ -116,7 +117,7 @@ export class Soulstone extends Item {
   }
   /** transfer_soul("VICTIM"): out of a body that's down (or dead, for old shards) */
   async captureVictim(t: Human, user: Mob) {
-    if (cultHooks.isSacrificeTarget(t)) {
+    if (cultHooks.isSacrificeTarget(t, user)) {
       if (cultHooks.isCultist(user)) user.toChat("<span class='cult'><b>\"This soul is mine.</b></span> <span class='cultlarge'>SACRIFICE THEM!\"</span>");
       else user.toChat("<span class='danger'>The soulstone seems to reject this soul.</span>");
       return false;
@@ -249,6 +250,10 @@ export function makeNewConstruct(path: string, soul: Mob, maker: Mob | null, cul
     cultHooks.makeCultist(c);
     c.toChat(`<b>You are still bound to serve the cult${maker ? ` and ${e(maker.name)}` : ""}, follow their orders and help them complete their goals at all costs.</b>`);
   } else if (maker) c.toChat(`<b>You are still bound to serve your creator, ${e(maker.name)}, follow their orders and help them complete their goals at all costs.</b>`);
+  // The blood sense follows the construct's master while it seeks
+  c.clearAlert("bloodsense");
+  const BS = c.throwAlert("bloodsense", "/obj/screen/alert/bloodsense") as (ScreenAlert & { cviewer?: Construct | null }) | null;
+  if (BS) BS.cviewer = c;
   return c;
 }
 
@@ -372,13 +377,6 @@ export class Construct extends HostileAnimal {
     world.spawn(this.holy ? "/obj/item/ectoplasm/angelic" : "/obj/item/ectoplasm", this.getTurf());
     super.death(gibbed);
   }
-  /** The blood sense alert follows the master while seeking */
-  override hudData() {
-    const data = super.hudData();
-    const out: { id: string; icon: string; state: string; name: string; desc: string }[] = [];
-    world.events.emit("constructAlerts", this, out);
-    return out.length ? { ...data, alerts: [...(data.alerts ?? []), ...out] } : data;
-  }
 }
 
 // Login(): every construct is told what it is when a player takes it over
@@ -391,8 +389,7 @@ export function seekMasterAction(C: Construct) {
   let tracking = false;
   C.addAction({ id: "seek_master", name: "Seek your Master", icon: "icons/mob/actions/actions_cult", state: "cult_mark", bg: "bg_demon", theme: "cult", use: () => {
     if (!cultHooks.isCultist(C)) return;
-    const summoned = cultHooks.narsieSummoned?.();
-    if (summoned) C.master = cultHooks.bloodTarget?.() ?? C.master;
+    if (cultHooks.narsieSummoned?.(C)) C.master = cultHooks.bloodTarget?.(C) ?? null;
     if (!C.master) {
       C.toChat("<span class='cult italic'>You have no master to seek!</span>");
       C.seeking = false;

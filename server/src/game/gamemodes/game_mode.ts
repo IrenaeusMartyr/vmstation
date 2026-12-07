@@ -62,6 +62,8 @@ export abstract class GameMode extends Datum {
   traitors: Mind[] = [];
   /** brothers: every mind holding a blood brother datum */
   brothers: Mind[] = [];
+  /** cult: every mind holding a cultist datum */
+  cult: Mind[] = [];
   /** brother_teams: the teams traitor+brothers made at round start */
   brotherTeams: AntagTeam[] = [];
   /** exchange_red and exchange_blue: the two traitors set up to trade secret documents */

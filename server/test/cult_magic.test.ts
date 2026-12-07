@@ -21,7 +21,7 @@ test("cult blood magic", async () => {
   a.client = stub();
   a.doAfter = async () => true;
   makeCultist(a);
-  assert.ok(a.actions.some((x: any) => x.id === "blood_magic"), "prepare action granted");
+  assert.ok(a.actions.some((x: any) => x.name === "Prepare Blood Magic"), "prepare action granted");
 
   // Without a rune: one spell, and it costs blood
   const blood = a.bloodVolume;

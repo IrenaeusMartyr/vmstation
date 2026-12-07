@@ -3,7 +3,7 @@
 import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
-import { Living } from "./living";
+import { Living, type ScreenAlert } from "./living";
 import { Mob, Stat, Intent } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -638,10 +638,10 @@ export class AI extends Silicon {
     return [...world.mobs].filter((m): m is Cyborg => m instanceof Cyborg && m.connectedAi === this);
   }
   /** throw_alert()/clear_alert() for the hacking alert */
-  override throwAlert(id: string, _type: string): { target?: Atom } | null {
+  override throwAlert(id: string, _type: string): ScreenAlert & { target?: Atom } {
     this.hackingAlert = id === "hackingapc";
     this.updateHud();
-    return {};
+    return { hudEntry: () => ({}), destroy: () => {} };
   }
   override clearAlert(id: string) {
     if (id === "hackingapc") this.hackingAlert = false;

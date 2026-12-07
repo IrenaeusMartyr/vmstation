@@ -44,6 +44,8 @@ export enum Trait {
   IgnoreSlowdown = "ignoreslow",
   // Antag / admin stuff
   Mindshield = "mindshield",
+  /** CULT_EYES: a risen cult's red eyes */
+  CultEyes = "cult_eyes",
   /** TRAIT_DISK_VERIFIER: a mind that can tell the real nuclear disk from a fake */
   DiskVerifier = "disk-verifier",
   /** Security and lawyers: donuts taste great, sprinkles heal and the security drinks work for them (a mind trait) */

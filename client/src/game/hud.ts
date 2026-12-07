@@ -124,7 +124,7 @@ export class Hud {
   }
 
   /** Draws an icon state at an element, async because icons load lazily */
-  private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number } = {}) {
+  private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number; angle?: number; crop?: [number, number, number, number] } = {}) {
     void loadIcon(icon).then((meta) => {
       if (!meta || !this.els.includes(el)) return;
       const def = meta.states[state];
@@ -135,6 +135,9 @@ export class Hud {
       this.scene.hudLayer.add(img);
       img.setOrigin(0, 1).setDepth(opts.depth ?? 1);
       if (opts.scale) img.setScale(opts.scale);
+      if (opts.crop) img.setCrop(...opts.crop);
+      // A transform's turn(): clockwise about the icon's centre
+      if (opts.angle) img.setOrigin(0.5, 0.5).setPosition(img.x + TILE / 2, img.y - TILE / 2).setAngle(opts.angle);
       const tint = colorToInt(opts.color);
       if (tint !== null) img.setTint(tint);
       if (opts.alpha !== undefined) img.setAlpha(opts.alpha);
@@ -300,9 +303,11 @@ export class Hud {
     // ui_alert1..5: EAST-1:28,CENTER+5:27 and down, two pixels closer each
     (d.alerts ?? []).forEach((a, i) => {
       const el = this.addEl({ key: `alert-${a.id}`, tx: W - 1, ox: 28, ty: Math.ceil(this.viewH() / 2) + 5 - i, oy: 27 - 2 * i, bg: null, action: `alert:${a.id}` });
-      this.draw(el, a.icon, a.state, { dir: a.dir });
+      this.draw(el, a.icon, a.state, { dir: a.dir, angle: a.angle });
       el.tip = { title: a.name, content: a.desc, theme: a.theme ?? "" };
       if (a.overlay) this.draw(el, a.overlay.icon, a.overlay.state, { depth: 2 });
+      // An image overlay of its own, such as a flattened human
+      (a.image ?? []).forEach((o, j) => this.draw(el, o.icon, o.state, { depth: 2 + j * 0.01, color: o.color, px: o.px, py: o.py, crop: o.crop }));
     });
     // action buttons along the top, left to right (changeling powers, spells...)
     (d.actions ?? []).forEach((a, i) => {
