@@ -13,7 +13,7 @@ import { Snack } from "./reagents/containers";
 import { Storage } from "./items/storage";
 import { Space } from "./turfs/turfs";
 import { registerEvent } from "./events/events";
-import { runTimedEvent } from "./events/round_event";
+import { RoundEvent } from "./events/round_event";
 import { priorityAnnounce } from "./announce";
 import { pick, prob } from "./util";
 
@@ -98,15 +98,23 @@ export class EasterBasket extends Storage {
 registerType("/obj/item/storage/bag/easterbasket", EasterBasket);
 
 // ---- the events ----
-registerEvent({ id: "easter", name: "Easter Eggselence", path: "/datum/round_event_control/easter", fallbackWeight: 0, maxOccurrences: 1, holiday: EASTER, run: () => runTimedEvent({
-  announce: () => priorityAnnounce(pick(["Hip-hop into Easter!", "Find some Bunny's stash!", "Today is National 'Hunt a Wabbit' Day.", "Be kind, give Chocolate Eggs!"])),
-}) });
-registerEvent({ id: "rabbitrelease", name: "Release the Rabbits!", path: "/datum/round_event_control/rabbitrelease", fallbackWeight: 5, maxOccurrences: 10, holiday: EASTER, run: () => runTimedEvent({
-  announce: () => priorityAnnounce(`Unidentified furry objects detected coming aboard ${stationName()}. Beware of Adorable-ness.`, "Fluffy Alert", "sound/ai/aliens"),
-  start: () => {
-    for (const l of world.atoms.values()) {
-      if (!l.isType("/obj/effect/landmark") || l.name === "blobspawn" || !l.loc || !prob(35)) continue;
-      world.spawn(l.loc instanceof Space ? "/mob/living/simple_animal/chicken/rabbit/space" : "/mob/living/simple_animal/chicken/rabbit", l.loc);
+class EasterEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/easter";
+  override announce() {
+    priorityAnnounce(pick(["Hip-hop into Easter!", "Find some Bunny's stash!", "Today is National 'Hunt a Wabbit' Day.", "Be kind, give Chocolate Eggs!"]), "", "sound/ai/attention");
+  }
+}
+class RabbitRelease extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/rabbitrelease";
+  override announce() {
+    priorityAnnounce(`Unidentified furry objects detected coming aboard ${stationName()}. Beware of Adorable-ness.`, "Fluffy Alert", "sound/ai/aliens");
+  }
+  override start() {
+    for (const R of world.atoms.values()) {
+      if (!R.isType("/obj/effect/landmark") || R.name === "blobspawn" || !R.loc || !prob(35)) continue;
+      world.spawn(R.loc instanceof Space ? "/mob/living/simple_animal/chicken/rabbit/space" : "/mob/living/simple_animal/chicken/rabbit", R.loc);
     }
-  },
-}) });
+  }
+}
+registerEvent({ id: "easter", name: "Easter Eggselence", path: "/datum/round_event_control/easter", fallbackWeight: -1, holiday: EASTER, event: EasterEvent });
+registerEvent({ id: "rabbitrelease", name: "Release the Rabbits!", path: "/datum/round_event_control/rabbitrelease", fallbackWeight: 5, holiday: EASTER, event: RabbitRelease });

@@ -16,8 +16,10 @@ import { Living } from "./mobs/living";
 import { AntagDatum } from "./antag/antag";
 import { CustomObjective, MartyrObjective, ProtectNonhumanObjective, ProtectObjective } from "./antag/objective";
 import { registerEvent, eventHooks, SSevents } from "./events/events";
+import { RoundEvent } from "./events/round_event";
+import { Corgi } from "./mobs/animals/pets";
 import { equipOutfit, landmarks } from "./jobs";
-import { pollGhosts } from "./ghost_poll";
+import { pollGhostCandidates } from "./ghost_poll";
 import { registerUI } from "./ui";
 import { Storage } from "./items/storage";
 import { Snack } from "./reagents/containers";
@@ -25,7 +27,7 @@ import { createSpell, mindAddSpell } from "./spells/spell";
 import { priorityAnnounce } from "./announce";
 import { jsonStrings } from "./strings";
 import { log, LogCategory } from "../log";
-import { pick, rand, shuffle } from "./util";
+import { pick, pickNTake, prob, rand, shuffle } from "./util";
 import { EASTER, isEasterTime } from "./easter";
 import { mindOf } from "./mind";
 
@@ -328,35 +330,44 @@ export class Heartbreaker extends AntagDatum {
     this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${o.explanationText}`));
   }
 }
-function forgeValentine(lover: Human, date: Human) {
-  mindOf(lover).addAntagDatum(new ValentineDatum(date));
+/** forge_valentines_objective() */
+function forgeValentine(lover: Living, date: Living) {
+  const mind = mindOf(lover);
+  mind.specialRole = "valentine";
+  // These really should be teams, but third wheels make that awkward
+  mind.addAntagDatum(new ValentineDatum(date));
 }
-registerEvent({ id: "holiday_valentines", name: "Valentines!", path: "/datum/round_event_control/valentines", fallbackWeight: 0, maxOccurrences: 1, holiday: VALENTINES, run: () => {
-  if (!isHoliday(VALENTINES)) return;
-  priorityAnnounce("It's Valentine's Day! Give a valentine to that special someone!");
-  const people = [...world.mobs].filter((m): m is Human => m instanceof Human && m.stat === Stat.Conscious && !!m.ckey);
-  for (const h of people) {
-    h.putInHands(world.spawn<Item>("/obj/item/valentine", h.getTurf()));
-    const bag = h.slots.back as (Item & { storageInsert?(i: Item, u: null, silent: boolean): boolean }) | null;
-    for (const p of ["/obj/item/reagent_containers/food/snacks/candyheart", "/obj/item/storage/fancy/heart_box"]) {
-      const it = world.spawn<Item>(p, h.getTurf());
-      if (!bag?.storageInsert?.(it, null, true)) h.putInHands(it);
+class ValentinesEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/valentines";
+  override start() {
+    for (const H of [...world.mobs]) {
+      if (!(H instanceof Human) || H.stat === Stat.Dead) continue;
+      H.putInHands(world.spawn<Item>("/obj/item/valentine", H));
+      const b = H.contents.find((c) => c.isType("/obj/item/storage/backpack"));
+      if (!b) continue;
+      world.spawn("/obj/item/reagent_containers/food/snacks/candyheart", b);
+      world.spawn("/obj/item/storage/fancy/heart_box", b);
+    }
+    const valentines: Living[] = [];
+    for (const p of world.players) {
+      const M = p.mob;
+      if (M instanceof Living && !M.stat && M.client && M.mind && !valentines.includes(M)) valentines.push(M);
+    }
+    while (valentines.length) {
+      const L = pickNTake(valentines)!;
+      if (valentines.length) {
+        const date = pickNTake(valentines)!;
+        forgeValentine(L, date);
+        forgeValentine(date, L);
+        if (valentines.length && prob(4)) forgeValentine(pickNTake(valentines)!, date);
+      } else mindOf(L).addAntagDatum(new Heartbreaker());
     }
   }
-  const pool = shuffle(people);
-  while (pool.length) {
-    const lover = pool.pop()!;
-    if (!pool.length) {
-      mindOf(lover).addAntagDatum(new Heartbreaker());
-      break;
-    }
-    const date = pool.pop()!;
-    forgeValentine(lover, date);
-    forgeValentine(date, lover);
-    // Sometimes there's a third wheel
-    if (pool.length && Math.random() < 0.04) forgeValentine(pool.pop()!, date);
+  override announce() {
+    priorityAnnounce("It's Valentine's Day! Give a valentine to that special someone!", "", "sound/ai/attention");
   }
-} });
+}
+registerEvent({ id: "holiday_valentines", name: "Valentines!", path: "/datum/round_event_control/valentines", fallbackWeight: -1, holiday: VALENTINES, event: ValentinesEvent });
 
 // ---- Halloween (holiday/halloween.dm) ----
 export class TreatBag extends Storage {
@@ -366,24 +377,26 @@ export class TreatBag extends Storage {
     for (let i = 0; i < 6; i++) world.spawn(pick(["/obj/item/reagent_containers/food/snacks/sugarcookie/spookyskull", "/obj/item/reagent_containers/food/snacks/sugarcookie/spookycoffin", "/obj/item/reagent_containers/food/snacks/candy_corn", "/obj/item/reagent_containers/food/snacks/candy", "/obj/item/reagent_containers/food/snacks/candiedapple", "/obj/item/reagent_containers/food/snacks/chocolatebar", "/obj/item/organ/brain"]), this); // OH GOD THIS ISN'T CANDY!
   }
 }
-registerEvent({ id: "holiday_spooky", name: "2 SPOOKY! (Halloween)", path: "/datum/round_event_control/spooky", fallbackWeight: 0, maxOccurrences: 1, holiday: HALLOWEEN, run: () => {
-  if (!isHoliday(HALLOWEEN)) return;
-  for (const m of [...world.mobs]) {
-    if (m instanceof Human) {
-      const bag = m.slots.back as (Item & { storageInsert?(i: Item, u: null, silent: boolean): boolean }) | null;
-      if (bag?.isType("/obj/item/storage/backpack")) {
-        const treats = world.spawn<Item>("/obj/item/storage/spooky", m.getTurf());
-        if (!bag.storageInsert?.(treats, null, true)) treats.qdel();
-      }
+class SpookyEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/spooky";
+  override start() {
+    for (const H of [...world.mobs]) {
+      if (!(H instanceof Human)) continue;
+      const b = H.contents.find((c) => c.isType("/obj/item/storage/backpack"));
+      if (b) world.spawn("/obj/item/storage/spooky", b);
     }
-    if (m.isType("/mob/living/simple_animal/pet/dog/corgi/Ian")) (m as Mob & { placeOnHead?(i: Item, u: Mob | null): boolean }).placeOnHead?.(world.spawn<Item>("/obj/item/bedsheet", m.getTurf()), null);
-    if (m.isType("/mob/living/simple_animal/parrot/Poly") && !m.isType("/mob/living/simple_animal/parrot/Poly/ghost")) {
-      world.spawn("/mob/living/simple_animal/parrot/Poly/ghost", m.getTurf());
-      m.qdel();
+    for (const Ian of [...world.mobs]) if (Ian instanceof Corgi && Ian.isType("/mob/living/simple_animal/pet/dog/corgi/Ian")) Ian.placeOnHead(world.spawn<Item>("/obj/item/bedsheet", Ian), null);
+    for (const Poly of [...world.mobs]) {
+      if (!Poly.isType("/mob/living/simple_animal/parrot/Poly")) continue;
+      world.spawn("/mob/living/simple_animal/parrot/Poly/ghost", Poly.loc);
+      Poly.qdel();
     }
   }
-  priorityAnnounce(pick(["RATTLE ME BONES!", "THE RIDE NEVER ENDS!", "A SKELETON POPS OUT!", "SPOOKY SCARY SKELETONS!", "CREWMEMBERS BEWARE, YOU'RE IN FOR A SCARE!"]), "THE CALL IS COMING FROM INSIDE THE HOUSE");
-} });
+  override announce() {
+    priorityAnnounce(pick(["RATTLE ME BONES!", "THE RIDE NEVER ENDS!", "A SKELETON POPS OUT!", "SPOOKY SCARY SKELETONS!", "CREWMEMBERS BEWARE, YOU'RE IN FOR A SCARE!"]), "THE CALL IS COMING FROM INSIDE THE HOUSE", "sound/ai/attention");
+  }
+}
+registerEvent({ id: "holiday_spooky", name: "2 SPOOKY! (Halloween)", path: "/datum/round_event_control/spooky", fallbackWeight: -1, holiday: HALLOWEEN, event: SpookyEvent });
 
 // ---- a visit by Santa (xmas.dm, antagonists/santa) ----
 export class SantaDatum extends AntagDatum {
@@ -407,19 +420,29 @@ export class SantaDatum extends AntagDatum {
     this.body?.toChat("<span class='boldannounce'>You are Santa! Your objective is to bring joy to the people on this station. You have a magical bag, which generates presents as long as you have it! You can examine the presents to take a peek inside, to make sure that you give the right gift to the right person.</span>");
   }
 }
-registerEvent({ id: "holiday_santa", name: "Visit by Santa", path: "/datum/round_event_control/santa", fallbackWeight: 20, maxOccurrences: 1, earliest: 30, holiday: CHRISTMAS, run: () => void (async () => {
-  priorityAnnounce("Santa is coming to town!", "Unknown Transmission");
-  const candidates = await pollGhosts("Santa is coming to town! Do you want to be Santa?", 15);
-  const p = candidates.length ? pick(candidates) : null;
-  const spot = pick(landmarks("/obj/effect/landmark/blobstart"))?.getTurf();
-  if (!p || !spot) return;
-  const santa = world.spawn<Human>("/mob/living/carbon/human", spot);
-  santa.realName = santa.name = "Santa Claus";
-  const old = p.mob;
-  p.setMob(santa);
-  if (old && old !== santa && old.isType("/mob/dead")) old.qdel();
-  mindOf(santa).addAntagDatum(new SantaDatum());
-})() });
+class SantaEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/santa";
+  /** Who is our santa? */
+  santa: Human | null = null;
+  override announce() {
+    priorityAnnounce("Santa is coming to town!", "Unknown Transmission", "sound/ai/attention");
+  }
+  override start() {
+    void this.findSanta();
+  }
+  private async findSanta() {
+    const candidates = await pollGhostCandidates("Santa is coming to town! Do you want to be Santa?", null, null, 15);
+    const starts = landmarks("/obj/effect/landmark/blobstart");
+    if (!candidates.length || !starts.length) return;
+    const C = pick(candidates);
+    this.santa = world.spawn<Human>("/mob/living/carbon/human", pick(starts).loc);
+    const old = C.mob;
+    C.setMob(this.santa);
+    if (old && old !== this.santa && old.isType("/mob/dead")) old.qdel();
+    mindOf(this.santa).addAntagDatum(new SantaDatum());
+  }
+}
+registerEvent({ id: "holiday_santa", name: "Visit by Santa", path: "/datum/round_event_control/santa", fallbackWeight: 20, holiday: CHRISTMAS, event: SantaEvent });
 
 registerUI("valentine", (p, action, params) => {
   const v = world.get(Number(params.v));

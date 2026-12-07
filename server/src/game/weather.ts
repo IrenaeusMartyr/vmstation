@@ -17,7 +17,7 @@ import { priorityAnnounce } from "./announce";
 import { easyRandmut, randmuti, domutcheck } from "./genetics/dna";
 import { POSITIVE, NEGATIVE, MINOR_NEGATIVE } from "./genetics/mutation";
 import { registerEvent } from "./events/events";
-import { keycardState, makeMaintAllAccess } from "./machinery/keycard_auth";
+import { RoundEvent } from "./events/round_event";
 import { prob, rand } from "./util";
 import { log, LogCategory } from "../log";
 
@@ -285,11 +285,31 @@ world.events.on("humanScreens", (h: Human, out: string[]) => {
 });
 
 // The radiation storm event
-registerEvent({ id: "radiation_storm", name: "Radiation Storm", path: "/datum/round_event_control/radiation_storm", fallbackWeight: 10, run: () => {
-  priorityAnnounce("High levels of radiation detected near the station. Maintenance is best shielded from radiation.", "Anomaly Alert", "sound/ai/radiation");
-  // Make sure everyone can get into maintenance
-  if (!keycardState.emergencyAccess) makeMaintAllAccess();
-  SSweather.run("rad_storm");
-} });
-// The floor is lava, by wizard event
-registerEvent({ id: "wiz_lava", name: "The Floor Is LAVA!", path: "/datum/round_event_control/wizard/lava", fallbackWeight: 2, maxOccurrences: 3, wizard: true, run: () => void SSweather.run("floor_is_lava") });
+class RadiationStorm extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/radiation_storm";
+  override setup() {
+    this.startWhen = 3;
+    this.endWhen = this.startWhen + 1;
+    this.announceWhen = 1;
+  }
+  override announce() {
+    // The sound no longer matches the text, but an audible warning is probably good
+    priorityAnnounce("High levels of radiation detected near the station. Maintenance is best shielded from radiation.", "Anomaly Alert", "sound/ai/radiation");
+  }
+  override start() {
+    SSweather.run("rad_storm");
+  }
+}
+registerEvent({ id: "radiation_storm", name: "Radiation Storm", path: "/datum/round_event_control/radiation_storm", fallbackWeight: 10, event: RadiationStorm });
+
+/** The floor is lava, by wizard event. THE LEGEND NEVER DIES */
+class WizLava extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/wizard/lava";
+  private started = false;
+  override start() {
+    if (this.started) return;
+    this.started = true;
+    SSweather.run("floor_is_lava");
+  }
+}
+registerEvent({ id: "wiz_lava", name: "The Floor Is LAVA!", path: "/datum/round_event_control/wizard/lava", fallbackWeight: 2, wizard: true, event: WizLava });

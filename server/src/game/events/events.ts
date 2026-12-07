@@ -417,6 +417,14 @@ const EVENTS: EventControl[] = [
   { id: "aurora_caelus", name: "Aurora Caelus", path: "/datum/round_event_control/aurora_caelus", fallbackWeight: 1, event: AuroraCaelus, canSpawn: () => false },
 ];
 
+/** What preRunEvent() decided */
+export enum EventResult {
+  CantRun,
+  Ready,
+  Cancelled,
+  Interrupted,
+}
+
 /** The minutes between random events, before Summon Events speeds them up */
 const DEFAULT_FREQUENCY_LOWER = 5;
 const DEFAULT_FREQUENCY_UPPER = 10;
@@ -470,7 +478,7 @@ class EventSubsystem extends Subsystem {
     if (!this.nextEvent) this.nextEvent = now + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
     if (now < this.nextEvent) return;
     this.nextEvent = now + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
-    this.runRandom();
+    void this.runRandom();
   }
 
   /** canSpawnEvent(): occurrences, earliest start, wizard mode, players, game mode lists, holiday and its own checks */
@@ -492,34 +500,53 @@ class EventSubsystem extends Subsystem {
     return true;
   }
 
-  /** spawnEvent(): a weighted pick from what can happen now */
-  runRandom() {
-    const players = getActivePlayerCount(true, true, true);
+  /** The control's weight: the typetree's, or the fallback for controls it doesn't give one, times any round modifier */
+  private weightOf(e: EventControl): number {
+    const w = typeExists(e.path) ? resolvedVars(e.path).weight : undefined;
+    return (typeof w === "number" ? w : e.fallbackWeight) * (eventWeightMods.get(e.path) ?? 1);
+  }
+
+  /** spawnEvent(): controls with a negative weight are forced; otherwise a weighted pick from what can happen now */
+  async runRandom() {
     const gamemode = SSticker.mode?.configTag ?? "";
-    const pool = EVENTS.filter((e) => this.canSpawnEvent(e, players, gamemode));
-    if (!pool.length) return;
-    // The typetree weight wins, including a deliberate 0; the fallback is for events the typetree doesn't give one
-    const weights = pool.map((e) => {
-      const w = typeExists(e.path) ? resolvedVars(e.path).weight : undefined;
-      return Math.max(0, typeof w === "number" ? w : e.fallbackWeight) * (eventWeightMods.get(e.path) ?? 1);
-    });
-    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-    let chosen = pool[0];
-    for (let i = 0; i < pool.length; i++) {
-      r -= weights[i];
-      if (r <= 0) {
-        chosen = pool[i];
-        break;
+    // Only alive, non-AFK human players count towards this
+    const playersAmt = getActivePlayerCount(true, true, true);
+    let sumOfWeights = 0;
+    for (const E of EVENTS) {
+      if (!this.canSpawnEvent(E, playersAmt, gamemode)) continue;
+      const weight = this.weightOf(E);
+      // Round-start events and the like
+      if (weight < 0) {
+        const res = await this.triggerEvent(E);
+        // Like it never happened
+        if (res === EventResult.Interrupted) continue;
+        if (res === EventResult.CantRun) return;
       }
+      sumOfWeights += weight;
     }
-    void this.preRunEvent(chosen);
+    // Now the weight we want to select
+    sumOfWeights = rand(0, Math.floor(sumOfWeights));
+    for (const E of EVENTS) {
+      if (!this.canSpawnEvent(E, playersAmt, gamemode)) continue;
+      sumOfWeights -= this.weightOf(E);
+      // We've hit our goal
+      if (sumOfWeights <= 0 && (await this.triggerEvent(E))) return;
+    }
+  }
+
+  /** TriggerEvent(): an event that can't run never runs again */
+  private async triggerEvent(E: EventControl): Promise<EventResult> {
+    const res = await this.preRunEvent(E);
+    if (res === EventResult.CantRun) this.cantRun.add(E.id);
+    else if (res === EventResult.Ready) this.trigger(E.id, true);
+    return res;
   }
 
   /** preRunEvent(): admins get ten seconds to cancel, then the conditions are checked again */
-  async preRunEvent(e: EventControl) {
+  async preRunEvent(e: EventControl): Promise<EventResult> {
     if (e.preRun && !e.preRun()) {
       this.cantRun.add(e.id);
-      return;
+      return EventResult.CantRun;
     }
     this.triggering.add(e.id);
     if (alertsObservers(e)) {
@@ -529,14 +556,13 @@ class EventSubsystem extends Subsystem {
       await new Promise((resolve) => setTimeout(resolve, CANCEL_WINDOW_MS));
       if (!this.canSpawnEvent(e, getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "")) {
         messageAdmins(`Second pre-condition check for ${e.name} failed, skipping...`);
-        this.triggering.delete(e.id);
-        return;
+        return EventResult.Interrupted;
       }
     }
     // An admin cancelled it
-    if (!this.triggering.has(e.id)) return;
+    if (!this.triggering.has(e.id)) return EventResult.Cancelled;
     this.triggering.delete(e.id);
-    this.trigger(e.id, true);
+    return EventResult.Ready;
   }
 
   /** runEvent(): a new event from the control */
