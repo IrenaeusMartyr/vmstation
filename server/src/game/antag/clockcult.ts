@@ -269,6 +269,7 @@ export class ClockCultTeam extends AntagTeam {
 
 /** The servant datum, for the humans (silicons and constructs are tracked without one) */
 export class ClockServant extends AntagDatum {
+  override type = "/datum/antagonist/clockcult";
   override name = "Servant of Ratvar";
   override roleColor = "#BE8700";
   private clockTeam: ClockCultTeam | null = null;

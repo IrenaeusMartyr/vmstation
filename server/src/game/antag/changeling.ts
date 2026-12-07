@@ -658,6 +658,7 @@ export class Changeling extends AntagDatum {
 
 /** /datum/antagonist/changeling/xenobio: a changeling hatched from a headslug egg with no ling to return to */
 export class XenobioChangeling extends Changeling {
+  override type = "/datum/antagonist/changeling/xenobio";
   override name = "Xenobio Changeling";
 
   override antagListingName(): string {

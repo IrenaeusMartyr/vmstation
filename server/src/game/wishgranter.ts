@@ -29,6 +29,7 @@ const isSpecial = (h: Human): boolean => !!h.mind?.isAntag();
 
 // ---- the avatar ----
 export class WishgranterAvatar extends AntagDatum {
+  override type = "/datum/antagonist/wishgranter";
   override showNameInCheckAntagonists = true;
   override name = "Wishgranter Avatar";
   override onGain() {

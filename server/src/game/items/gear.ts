@@ -15,7 +15,7 @@ import { newtonianMove } from "../mobs/spacemove";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { typeExists } from "../../engine/typetree";
+import { initial, typeExists } from "../../engine/typetree";
 import { Stack } from "./items";
 import { Snack } from "../reagents/containers";
 import { Living } from "../mobs/living";
@@ -412,6 +412,42 @@ export class TwoHanded extends Item {
   }
 }
 
+/** /obj/item/twohanded/required/chainsaw: pull the cord to start it */
+export class Chainsaw extends TwoHanded {
+  override type = "/obj/item/twohanded/required/chainsaw";
+  forceOn = 24;
+  on = false;
+
+  override attackSelf(user: Mob) {
+    this.on = !this.on;
+    user.toChat(`As you pull the starting cord dangling from ${escapeHtml(this.name)}, ${this.on ? "it begins to whirr." : "the chain stops moving."}`);
+    const off = Number(initial(this.type, "force") ?? 0);
+    this.force = this.on ? this.forceOn : off;
+    this.throwforce = this.on ? this.forceOn : off;
+    this.iconState = `chainsaw_${this.on ? "on" : "off"}`;
+    this.hitsound = this.on ? "sound/weapons/chainsawhit.ogg" : "swing_hit";
+    user.updateInhands?.();
+  }
+
+  /** wield(): /twohanded/required wields as soon as it is in a hand */
+  wield(_user: Mob) {
+    this.wielded = true;
+  }
+}
+
+/** /obj/item/twohanded/required/chainsaw/doomslayer: THE GREAT COMMUNICATOR, which shrugs off anything shot at its owner */
+export class Doomslayer extends Chainsaw {
+  override type = "/obj/item/twohanded/required/chainsaw/doomslayer";
+  override forceOn = 30;
+
+  hitReaction(owner: Living, _by: Atom, _text: string, _finalBlockChance: number, _damage: number, kind: string): boolean {
+    if (kind !== "projectile") return false;
+    owner.visibleMessage(`<span class='danger'>Ranged attacks just make ${escapeHtml(owner.name)} angrier!</span>`);
+    this.playSound(pick(["sound/weapons/bulletflyby.ogg", "sound/weapons/bulletflyby2.ogg", "sound/weapons/bulletflyby3.ogg"]), 75, true);
+    return true;
+  }
+}
+
 // ---- lighters and smokes ----
 export class Lighter extends Item {
   override type = "/obj/item/lighter";
@@ -787,6 +823,8 @@ registerType("/obj/item/extinguisher/advanced", AdvancedExtinguisher);
 registerType("/obj/item/paper_bin", PaperBin);
 registerType("/obj/item/melee/transforming", TransformingWeapon);
 registerType("/obj/item/twohanded", TwoHanded);
+registerType("/obj/item/twohanded/required/chainsaw", Chainsaw);
+registerType("/obj/item/twohanded/required/chainsaw/doomslayer", Doomslayer);
 registerType("/obj/item/lighter", Lighter);
 registerType("/obj/item/clothing/mask/cigarette", Cigarette);
 registerType("/obj/item/bikehorn", BikeHorn);

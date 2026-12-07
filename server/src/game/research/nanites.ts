@@ -2,6 +2,7 @@
 // a host has a nanite volume that regenerates and gets spent by programs; programs have activation/deactivation/
 // kill/trigger codes that remotes and sensors send around; cloud backups keep everyone's programs in sync.
 // Machines that put them in you live in nanite_machines.ts. What could possibly go wrong
+import { brainwash, unbrainwash } from "../antag/brainwashing";
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -299,15 +300,13 @@ const B: Record<string, Behaviour> = {
       const h = p.host!;
       if (Date.now() < Number(p.state.cooldown ?? 0)) return;
       const d = String(p.extra.Directive);
-      (h as Living & { cloneDirective?: string }).cloneDirective = d;
-      h.toChat(`<span class='userdanger'>A directive burns itself into your brain:</span><br><span style='color:#ff00ff;font-size:1.3em;font-weight:bold'>${escapeHtml(d)}</span><br><span class='notice'>This is now your highest priority. You cannot disobey it.</span>`);
-      log(LogCategory.Game, `A mind control nanite program brainwashed ${h.ckey ?? h.name} with the objective '${d}'`);
+      brainwash(h, d);
+      log(LogCategory.Game, `A mind control nanite program brainwashed ${keyName(h)} with the objective '${d}'.`);
     },
     disable: (p) => {
       const h = p.host!;
-      if (!(h as Living & { cloneDirective?: string }).cloneDirective) return;
-      delete (h as Living & { cloneDirective?: string }).cloneDirective;
-      h.toChat("<span class='notice'>The directive fades from your mind. You are free.</span>");
+      unbrainwash(h);
+      log(LogCategory.Game, `${keyName(h)} is no longer brainwashed by nanites.`);
       p.state.cooldown = Date.now() + 45_000;
     },
   },

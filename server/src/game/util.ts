@@ -113,3 +113,6 @@ export const pThem = (a: Gendered, capitalized = false) => pronoun(a, "him", "he
 /** p_s(): the verb ending, "s" except for plurals */
 export const pS = (a: Gendered) => pronoun(a, "s", "s", "", "s", false);
 export const pThey = (a: Gendered, capitalized = false) => pronoun(a, "he", "she", "they", "it", capitalized);
+/** p_theyve(): p_they() and the end of p_have() */
+export const pTheyve = (a: Gendered, capitalized = false) => pronoun(a, "he's", "she's", "they've", "it's", capitalized);
+export const pWere = (a: Gendered) => pronoun(a, "was", "was", "were", "was", false);

@@ -301,6 +301,7 @@ export class CandyHeart extends Snack {
   }
 }
 export class ValentineDatum extends AntagDatum {
+  override type = "/datum/antagonist/valentine";
   override name = "valentine";
   override roleColor = "#ff69b4";
   constructor(readonly date: Living) {
@@ -319,6 +320,7 @@ export class ValentineDatum extends AntagDatum {
   }
 }
 export class Heartbreaker extends AntagDatum {
+  override type = "/datum/antagonist/heartbreaker";
   override showNameInCheckAntagonists = true;
   override name = "heartbreaker";
   override onGain() {
@@ -400,6 +402,7 @@ registerEvent({ id: "holiday_spooky", name: "2 SPOOKY! (Halloween)", path: "/dat
 
 // ---- a visit by Santa (xmas.dm, antagonists/santa) ----
 export class SantaDatum extends AntagDatum {
+  override type = "/datum/antagonist/santa";
   override showNameInCheckAntagonists = true;
   override name = "Santa";
   override roleColor = "#cc0000";

@@ -326,6 +326,7 @@ registerType("/obj/item/organ/heart/nightmare", NightmareHeart);
 registerType("/obj/item/light_eater", LightEater);
 
 export class NightmareAntag extends AntagDatum {
+  override type = "/datum/antagonist/nightmare";
   override showNameInCheckAntagonists = true;
   override name = "Nightmare";
 }

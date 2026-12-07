@@ -667,6 +667,7 @@ function edgeTargetTurf(A: Atom, direction: number) {
 
 /** /datum/antagonist/magic_servant (antagonists/magic_servant/servant.dm) */
 export class MagicServant extends AntagDatum {
+  override type = "/datum/antagonist/magic_servant";
   override showNameInCheckAntagonists = true;
   override name = "Magic Servant";
   override showInRoundend = false;

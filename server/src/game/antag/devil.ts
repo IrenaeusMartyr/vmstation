@@ -255,6 +255,7 @@ export function addDevilObjectives(devilMind: Mind, quantity: number): void {
 }
 
 export class Devil extends AntagDatum {
+  override type = "/datum/antagonist/devil";
   override name = "Devil";
   override roleColor = "#BB0000";
   truename = randomDevilName();
@@ -688,6 +689,7 @@ class SinObjective extends Objective {
   }
 }
 export class Sintouched extends AntagDatum {
+  override type = "/datum/antagonist/sintouched";
   override name = "sintouched";
   override roleColor = "#AA4400";
   sin = pick(Object.keys(SINS));

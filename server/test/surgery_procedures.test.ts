@@ -83,10 +83,11 @@ test("surgery procedures", async () => {
   (await import("../src/game/mind")).mindOf(pat);
   typed = "Obey the clown.";
   await run(pat, "Brainwashing", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
-  assert.equal(pat.cloneDirective, "Obey the clown.", "brainwashed");
+  const { Brainwashed } = await import("../src/game/antag/brainwashing");
+  assert.equal(pat.mind.hasAntagDatum(Brainwashed)?.objectives[0].explanationText, "Obey the clown.", "brainwashed");
   const shield = tool("/obj/item/implant/mindshield");
   shield.implant?.(pat, doc, true) ?? shield.onImplant(pat, true);
-  assert.equal(pat.cloneDirective, undefined, "mindshield clears it");
+  assert.ok(!pat.mind.hasAntagDatum(Brainwashed), "mindshield clears it");
 
   const D = (await import("../src/game/disease/disease")) as any;
   D.infect(pat, "cold");

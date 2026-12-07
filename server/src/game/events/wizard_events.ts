@@ -366,6 +366,7 @@ registerEvent({ id: "wiz_greentext", name: "Greentext", path: "/datum/round_even
 
 /** /datum/antagonist/greentext: the winner */
 export class GreentextWinner extends AntagDatum {
+  override type = "/datum/antagonist/greentext";
   override name = "winner";
   // Not that it will be there for long
   override showNameInCheckAntagonists = true;

@@ -111,6 +111,7 @@ function nukeopLeaderStart(): Turf[] {
 
 /** /datum/antagonist/nukeop */
 export class NukeOp extends AntagDatum {
+  override type = "/datum/antagonist/nukeop";
   override name = "Nuclear Operative";
   override roundendCategory = "syndicate operatives";
   override jobRank = SpecialRole.Operative;
@@ -268,6 +269,7 @@ export class NukeOp extends AntagDatum {
 
 /** /datum/antagonist/nukeop/leader */
 export class NukeOpLeader extends NukeOp {
+  override type = "/datum/antagonist/nukeop/leader";
   override name = "Nuclear Operative Leader";
   override nukeopOutfit = "/datum/outfit/syndicate/leader";
   protected override alwaysNewTeam = true;
@@ -331,6 +333,7 @@ export class NukeOpLeader extends NukeOp {
 
 /** /datum/antagonist/nukeop/lone: one operative with the full kit, after the station's self-destruct */
 export class LoneOperative extends NukeOp {
+  override type = "/datum/antagonist/nukeop/lone";
   override name = "Lone Operative";
   protected override alwaysNewTeam = true;
   // The event puts them in place
@@ -355,12 +358,14 @@ export class LoneOperative extends NukeOp {
 
 /** /datum/antagonist/nukeop/reinforcement */
 export class NukeOpReinforcement extends NukeOp {
+  override type = "/datum/antagonist/nukeop/reinforcement";
   override sendToSpawnpoint = false;
   override nukeopOutfit = "/datum/outfit/syndicate/no_crystals";
 }
 
 /** /datum/antagonist/nukeop/clownop */
 export class ClownOperative extends NukeOp {
+  override type = "/datum/antagonist/nukeop/clownop";
   override name = "Clown Operative";
   override roundendCategory = "clown operatives";
   override nukeopOutfit = "/datum/outfit/syndicate/clownop";
@@ -375,6 +380,7 @@ export class ClownOperative extends NukeOp {
 
 /** /datum/antagonist/nukeop/leader/clownop */
 export class ClownOperativeLeader extends NukeOpLeader {
+  override type = "/datum/antagonist/nukeop/leader/clownop";
   override name = "Clown Operative Leader";
   override roundendCategory = "clown operatives";
   override nukeopOutfit = "/datum/outfit/syndicate/clownop/leader";

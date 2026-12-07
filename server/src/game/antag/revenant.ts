@@ -1048,6 +1048,7 @@ export class RevenantFluffObjective extends Objective {
 }
 
 export class RevenantAntag extends AntagDatum {
+  override type = "/datum/antagonist/revenant";
   override showNameInCheckAntagonists = true;
   override name = "Revenant";
   constructor(readonly revenant: Revenant) {

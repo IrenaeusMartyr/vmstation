@@ -46,6 +46,7 @@ export function wizardStart() {
 
 /** /datum/antagonist/wizard */
 export class Wizard extends AntagDatum {
+  override type = "/datum/antagonist/wizard";
   override name = "Space Wizard";
   override roleColor = "#7b2cbf";
   giveObjectives = true;
@@ -183,6 +184,7 @@ export const isWizard = (m: Mob): boolean => !!m.mind?.hasAntagDatum(Wizard);
 
 /** /datum/antagonist/wizard/apprentice */
 export class Apprentice extends Wizard {
+  override type = "/datum/antagonist/wizard/apprentice";
   override name = "Wizard Apprentice";
   override hudVersion = "apprentice";
   override outfitType = "/datum/outfit/wizard/apprentice";
@@ -242,6 +244,7 @@ export const apprentices = new Set<Apprentice>();
 
 /** /datum/antagonist/wizard/apprentice/imposter: the random event's double */
 export class Imposter extends Apprentice {
+  override type = "/datum/antagonist/wizard/apprentice/imposter";
   override name = "Wizard Imposter";
   override allowRename = false;
   override moveToLair = false;
@@ -268,6 +271,7 @@ export class Imposter extends Apprentice {
 
 /** /datum/antagonist/wizard/academy: a teacher defending the Wizard Academy */
 export class AcademyTeacher extends Wizard {
+  override type = "/datum/antagonist/wizard/academy";
   override name = "Academy Teacher";
   override outfitType = "/datum/outfit/wizard/academy";
   override equipWizard() {
@@ -324,6 +328,7 @@ class StealFiveOfTypeObjective extends Objective {
 }
 /** /datum/antagonist/survivalist/guns and /magic (the Amateur Magician) */
 export class Survivalist extends AntagDatum {
+  override type = "/datum/antagonist/survivalist";
   override showNameInCheckAntagonists = true;
   override name = "Survivalist";
   constructor(public kind: "guns" | "magic") {

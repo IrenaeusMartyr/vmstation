@@ -439,6 +439,7 @@ export class TickleBottle extends DemonBottle {
 
 /** /datum/antagonist/slaughter */
 export class SlaughterAntag extends AntagDatum {
+  override type = "/datum/antagonist/slaughter";
   override name = "Slaughter demon";
   override showNameInCheckAntagonists = true;
   objectiveVerb = "Kill";
@@ -463,6 +464,7 @@ export class SlaughterAntag extends AntagDatum {
 }
 /** /datum/antagonist/slaughter/laughter */
 export class LaughterAntag extends SlaughterAntag {
+  override type = "/datum/antagonist/slaughter/laughter";
   override name = "Laughter demon";
   override objectiveVerb = "Hug and Tickle";
 }

@@ -54,6 +54,7 @@ export class AshWalkerTeam extends AntagTeam {
 }
 /** /datum/antagonist/ashwalker: no greeting, no round end report, just the nest to protect */
 export class AshWalkerAntag extends AntagDatum {
+  override type = "/datum/antagonist/ashwalker";
   override name = "Ash Walker";
   override jobRank = "lavaland";
   override preventRoundtypeConversion = false;
@@ -314,6 +315,7 @@ class LootObjective extends Objective {
   }
 }
 export class PirateAntag extends AntagDatum {
+  override type = "/datum/antagonist/pirate";
   override name = "Space Pirate";
   override greet() {
     this.body?.toChat("<span class='boldannounce'>You are a Space Pirate!</span>");

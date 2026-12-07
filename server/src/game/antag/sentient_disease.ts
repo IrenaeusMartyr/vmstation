@@ -672,6 +672,7 @@ export class DiseaseInfectCentcomObjective extends Objective {
 }
 
 export class DiseaseAntag extends AntagDatum {
+  override type = "/datum/antagonist/disease";
   override name = "Sentient Disease";
   diseaseName = "";
   overmind: SentientDisease | null;

@@ -53,6 +53,7 @@ class MonkeyObjective extends Objective {
 }
 
 export class MonkeyAntag extends AntagDatum {
+  override type = "/datum/antagonist/monkey";
   override name = "Monkey";
   /** The team prints the round end report */
   override showInRoundend = false;
@@ -91,6 +92,7 @@ export class MonkeyAntag extends AntagDatum {
 }
 
 export class MonkeyLeader extends MonkeyAntag {
+  override type = "/datum/antagonist/monkey/leader";
   override name = "Monkey Leader";
   override onGain() {
     // The heart of freedom replaces their heart

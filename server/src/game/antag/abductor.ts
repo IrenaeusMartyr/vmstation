@@ -112,6 +112,7 @@ export class ExperimentObjective extends Objective {
 
 /** /datum/antagonist/abductor */
 export abstract class AbductorAntag extends AntagDatum {
+  override type = "/datum/antagonist/abductor";
   override name = "Abductor";
   override roundendCategory = "abductors";
   override jobRank = "abductor";
@@ -172,6 +173,7 @@ export abstract class AbductorAntag extends AntagDatum {
 }
 
 export class AbductorAgent extends AbductorAntag {
+  override type = "/datum/antagonist/abductor/agent";
   override name = "Abductor Agent";
   protected readonly subRole = "Agent";
   protected readonly outfit = "/datum/outfit/abductor/agent";
@@ -180,6 +182,7 @@ export class AbductorAgent extends AbductorAntag {
 }
 
 export class AbductorScientist extends AbductorAntag {
+  override type = "/datum/antagonist/abductor/scientist";
   override name = "Abductor Scientist";
   protected readonly subRole = "Scientist";
   protected readonly outfit = "/datum/outfit/abductor/scientist";
@@ -243,6 +246,7 @@ const pronounThem = (A: Atom) => {
 };
 
 export class AbducteeAntag extends AntagDatum {
+  override type = "/datum/antagonist/abductee";
   override name = "Abductee";
   override roundendCategory = "abductees";
   override onGain() {

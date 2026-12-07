@@ -109,6 +109,7 @@ export function setupCultObjectives(): void {
 }
 
 export class Cultist extends AntagDatum {
+  override type = "/datum/antagonist/cult";
   protected override greetSound = "sound/ambience/antag/bloodcult";
   override name = "Cultist";
   override roleColor = "#960000";

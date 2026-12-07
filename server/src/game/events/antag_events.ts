@@ -117,6 +117,7 @@ export class Nation extends AntagTeam {
 }
 /** /datum/antagonist/separatist */
 export class Separatist extends AntagDatum {
+  override type = "/datum/antagonist/separatist";
   override name = "Separatists";
   override showNameInCheckAntagonists = true;
   nation: Nation | null = null;

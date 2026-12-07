@@ -31,6 +31,7 @@ const HEAD_UPDATE_PERIOD = 300;
 
 /** /datum/antagonist/rev */
 export class Revolutionary extends AntagDatum {
+  override type = "/datum/antagonist/rev";
   override name = "Revolutionary";
   override roundendCategory = "revolutionaries";
   override jobRank = SpecialRole.Rev;
@@ -160,6 +161,7 @@ export class Revolutionary extends AntagDatum {
 
 /** /datum/antagonist/rev/head */
 export class HeadRevolutionary extends Revolutionary {
+  override type = "/datum/antagonist/rev/head";
   override name = "Head Revolutionary";
 
   override antagListingName(): string {

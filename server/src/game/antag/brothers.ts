@@ -92,6 +92,7 @@ export class BrotherTeam extends AntagTeam {
 
 /** /datum/antagonist/brother */
 export class BloodBrother extends AntagDatum {
+  override type = "/datum/antagonist/brother";
   protected override greetSound = "sound/ambience/antag/tatoralert";
   override name = "Brother";
   override jobRank = SpecialRole.Brother;

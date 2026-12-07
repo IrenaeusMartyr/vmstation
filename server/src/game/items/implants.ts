@@ -1,6 +1,7 @@
 // implants. Ported from modules/implants/*. implanters (and implant cases) put a little chip in someone; some sit
 // quietly (mindshield, tracking), some get a button (freedom, adrenal, emp, microbomb, uplink, storage), some wait
 // for a remote (chem implants, via the prisoner management console). Surgery's implant removal digs them out
+import { unbrainwash } from "../antag/brainwashing";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -72,12 +73,7 @@ export class MindshieldImplant extends Implant {
       target.traits.add(Trait.Mindshield);
       return true;
     }
-    // A mindshield clears a surgically imprinted directive (brainwashing.dm)
-    const bw = target as Human & { cloneDirective?: string };
-    if (bw.cloneDirective) {
-      bw.cloneDirective = undefined;
-      target.toChat("<span class='notice'>The compulsion in your mind fades away. You are free.</span>");
-    }
+    unbrainwash(target);
     if (mind.hasAntagDatum(HeadRevolutionary) || mind.unconvertable) {
       if (!silent) target.visibleMessage(`<span class='warning'>${escapeHtml(target.name)} seems to resist the implant!</span>`, "<span class='warning'>You feel something interfering with your mental conditioning, but you resist it!</span>", undefined, target);
       this.removed(target, true);

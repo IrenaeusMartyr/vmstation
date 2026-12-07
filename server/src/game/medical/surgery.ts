@@ -36,7 +36,7 @@ import { getBodypart as getBodypartObj, newBodyPart, BODYPART_ORGANIC, BODYPART_
 import { embeddedIn, removeEmbeddedFromLimb } from "../mobs/embedding";
 import { zombieInfect } from "../mobs/zombies";
 import { gainTrauma, gainTraumaType, cureAllTraumas } from "./traumas";
-import { brainwash } from "../machinery/implantchair";
+import { brainwash, unbrainwash } from "../antag/brainwashing";
 import { Implant, implantsOf } from "../items/implants";
 import { REAGENTS, reagentName } from "../reagents/holder";
 
@@ -538,7 +538,7 @@ registerStep("/datum/surgery_step/fix_brain", {
   preop: (_s, user, target) => displayResults(user, target, `<span class='notice'>You begin to fix ${e(target.name)}'s brain...</span>`, `${e(user.name)} begins to fix ${e(target.name)}'s brain.`, `${e(user.name)} begins to perform surgery on ${e(target.name)}'s brain.`),
   success: (_s, user, target) => {
     displayResults(user, target, `<span class='notice'>You succeed in fixing ${e(target.name)}'s brain.</span>`, `${e(user.name)} successfully fixes ${e(target.name)}'s brain!`, `${e(user.name)} completes the surgery on ${e(target.name)}'s brain.`);
-    removeBrainwashing(target);
+    unbrainwash(target);
     setOrganLoss(target as Human, "brain", getOrganLoss(target as Human, "brain") - 60);
     if (target instanceof Human) cureAllTraumas(target, TRAUMA_RESILIENCE_SURGERY);
     return true;
@@ -555,12 +555,6 @@ registerStep("/datum/surgery_step/fix_brain", {
 const TRAUMA_RESILIENCE_SURGERY = 2;
 const TRAUMA_RESILIENCE_LOBOTOMY = 3;
 const TRAUMA_RESILIENCE_MAGIC = 4;
-/** mind.remove_antag_datum(/datum/antagonist/brainwashed): the imprinted directive goes */
-function removeBrainwashing(t: Living) {
-  const tt = t as Living & { cloneDirective?: string };
-  if (tt.cloneDirective) t.toChat("<span class='notice'>The words burned into your mind fade away. You are free.</span>");
-  tt.cloneDirective = undefined;
-}
 
 // cavity_implant.dm
 const cavity = (t: Living) => t as Living & { cavityItem?: Item | null };
@@ -1146,6 +1140,7 @@ registerStep("/datum/surgery_step/brainwash", {
     }
     displayResults(user, target, `<span class='notice'>You succeed in brainwashing ${e(target.name)}.</span>`, `${e(user.name)} successfully fixes ${e(target.name)}'s brain!`, `${e(user.name)} completes the surgery on ${e(target.name)}'s brain.`);
     const objective = String(s.data.objective);
+    target.toChat("<span class='userdanger'>A new compulsion fills your mind... you feel forced to obey it!</span>");
     brainwash(target, objective);
     messageAdmins(`${user.ckey} surgically brainwashed ${target.ckey} with the objective '${e(objective)}'.`);
     log(LogCategory.Game, `${user.ckey}/${user.name} surgically brainwashed ${target.ckey}/${target.name} with the objective '${objective}'.`);
@@ -1172,7 +1167,7 @@ registerStep("/datum/surgery_step/lobotomize", {
   success: (_s, user, target) => {
     displayResults(user, target, `<span class='notice'>You succeed in lobotomizing ${e(target.name)}.</span>`, `${e(user.name)} successfully lobotomizes ${e(target.name)}!`, `${e(user.name)} completes the surgery on ${e(target.name)}'s brain.`);
     if (target instanceof Human) cureAllTraumas(target, TRAUMA_RESILIENCE_LOBOTOMY);
-    removeBrainwashing(target);
+    unbrainwash(target);
     lobotomyTrauma(target, rand(1, 4));
     return true;
   },

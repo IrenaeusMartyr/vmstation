@@ -1,6 +1,7 @@
 // The implant chairs, from game/objects/items/implants/implantchair.dm: the mindshield implanter (five implants
 // that slowly replenish), the genetic purifier (back to plain human, no cat ears, no mutations) and the neural
 // imprinter (brainwashes an objective into anyone without a mindshield). Close someone inside and press the button.
+import { brainwash } from "../antag/brainwashing";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -178,8 +179,8 @@ export class BrainwashChair extends ImplantChair {
   objective = "Obey the law. Praise Nanotrasen.";
   custom = false;
   override async implantAction(m: Living, user: Mob | null) {
-    // laws trump objectives, but a mindless body can't take one either way
-    if (!m.ckey) return false;
+    // Silicons' laws trump objectives anyway; a mindless body can't take one
+    if (!m.mind) return false;
     if (this.custom) {
       if (!user || !user.adjacent(this)) return false;
       const text = await new Promise<string | null>((resolve) => {
@@ -199,12 +200,6 @@ export class BrainwashChair extends ImplantChair {
   }
 }
 
-/** brainwash(): the same imprinted directive the brainwashing surgery gives, which only a mindshield clears */
-export function brainwash(m: Living, objective: string) {
-  (m as Living & { cloneDirective?: string }).cloneDirective = objective;
-  m.toChat(`<span class='userdanger'>A new compulsion fills your mind... you feel forced to obey it!</span><br><span style='color:#ff00ff;font-size:1.3em;font-weight:bold'>${e(objective)}</span>`);
-  m.client?.notify("Brainwashed", objective);
-}
 
 const pending = new Map<Mob, (text: string | null) => void>();
 registerUI("brainwashchair", (p, _action, params) => {

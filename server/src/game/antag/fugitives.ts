@@ -30,6 +30,7 @@ import { pick, pickNTake, prob, rand } from "../util";
 import { mindOf } from "../mind";
 
 export class Fugitive extends AntagDatum {
+  override type = "/datum/antagonist/fugitive";
   override name = "Fugitive";
   /** The event greets them once their gear is on */
   override silent = true;
@@ -57,6 +58,7 @@ export class Fugitive extends AntagDatum {
 }
 
 export class FugitiveHunter extends AntagDatum {
+  override type = "/datum/antagonist/fugitive_hunter";
   override name = "Fugitive Hunter";
   /** The spawner greets them */
   override silent = true;

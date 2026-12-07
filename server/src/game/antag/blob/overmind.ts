@@ -798,6 +798,7 @@ export class BlobTakeoverObjective extends Objective {
 
 /** /datum/antagonist/blob */
 export class BlobAntag extends AntagDatum {
+  override type = "/datum/antagonist/blob";
   override name = "Blob";
 
   /** The listing adds how close the blob is to critical mass */

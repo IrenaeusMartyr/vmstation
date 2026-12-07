@@ -58,9 +58,11 @@ test("the implant chairs", async () => {
   bw.closeMachine(v);
   assert.equal(await bw.implantAction(v, op), false, "no mind");
   v.ckey = "testvictim";
+  (await import("../src/game/mind")).mindOf(v);
   assert.equal(await bw.implantAction(v, op), true);
-  assert.equal(v.cloneDirective, "Obey the law. Praise Nanotrasen.");
-  assert.ok(vs.some((m) => m.includes("new compulsion")));
+  const { Brainwashed } = await import("../src/game/antag/brainwashing");
+  assert.equal(v.mind.hasAntagDatum(Brainwashed).objectives[0].explanationText, "Obey the law. Praise Nanotrasen.");
+  assert.ok(vs.some((m) => m.includes("Follow the Directives, at any cost!")));
   v.traits.add(Trait.Mindshield);
   assert.equal(await bw.implantAction(v, op), false, "the mindshield protects");
 });
