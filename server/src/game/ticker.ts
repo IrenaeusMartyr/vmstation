@@ -44,6 +44,10 @@ class TickerSubsystem extends Subsystem {
   hideMode = false;
   /** An admin ended the round (force_ending) */
   forceEnding = false;
+  /** roundend_check_paused: a nuke is about to go off, so the mode's end check waits */
+  roundendCheckPaused = false;
+  /** GLOB.enter_allowed: latejoining is open (a detonated nuke closes it) */
+  enterAllowed = true;
   /** SSticker.setup_done: the mode's post_setup() has run */
   setupDone = false;
   /** SSticker.mode_result and news_report, set as the round ends */
@@ -90,7 +94,7 @@ class TickerSubsystem extends Subsystem {
         break;
       case "playing":
         this.mode?.process();
-        if (this.mode?.checkFinished(this.forceEnding)) this.endRound("The round has ended.");
+        if ((!this.roundendCheckPaused && this.mode?.checkFinished(this.forceEnding)) || this.forceEnding) this.endRound("The round has ended.");
         if (world.tick % 200 === 0) this.broadcastLobby();
         break;
       case "ending":
@@ -297,6 +301,10 @@ class TickerSubsystem extends Subsystem {
       return;
     }
     if (!p.inLobby) return;
+    if (!this.enterAllowed) {
+      p.toChat("<span class='notice'>There is an administrative lock on entering the game!</span>");
+      return;
+    }
     const job = JOBS.get(title);
     if (!job) return;
     const why = jobAvailableTo(job, p);

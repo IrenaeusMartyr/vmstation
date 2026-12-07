@@ -29,6 +29,8 @@ import { pick } from "../util";
 import { Spell, TargetedSpell, SelfSpell, registerSpell, spellsOf, mindAddSpell, mindRemoveSpell } from "./spell";
 import { ConjureSpell } from "./wizard_spells";
 
+import { stationLovingOf } from "../components/stationloving";
+
 const SPELL = "/obj/effect/proc_holder/spell";
 
 // ---- souls (mind.hasSoul): lost to lichdom, soul tapping and devils ----
@@ -157,8 +159,8 @@ export class Lichdom extends TargetedSpell {
     if (!hasSoul(M)) return void user?.toChat("<span class='caution'>You do not possess a soul.</span>");
     let marked: Item | null = null;
     for (const item of handItems) {
-      // Ensouling the nuke disk is a really mean tactic
-      if (!item || item.itemFlags & NODROP || item.isType("/obj/item/disk/nuclear")) continue;
+      // Ensouling the nuke disk is a really mean tactic (COMSIG_ITEM_IMBUE_SOUL)
+      if (!item || item.itemFlags & NODROP || stationLovingOf(item)?.disallowSoulImbue) continue;
       marked = item;
       M.toChat(`<span class='warning'>You begin to focus your very being into ${e(item.name)}...</span>`);
       break;
@@ -713,6 +715,8 @@ export class InstantSummons extends TargetedSpell {
         message = "<span class='notice'>";
         for (const item of handItems) {
           if (item.isType("/obj/item/melee/touch_attack")) continue;
+          // COMSIG_ITEM_MARK_RETRIEVAL: station-loving things can't be marked
+          if (stationLovingOf(item)) continue;
           if (item.itemFlags & NODROP) message += "Though it feels redundant, ";
           this.markedItem = item;
           message += `You mark ${e(item.name)} for recall.</span>`;

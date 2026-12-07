@@ -10,7 +10,7 @@ import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Nuke, NukeOffStation } from "./nukeops";
+import { NukeOffStation, SyndicateNuke } from "./nukeops";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { TransformingWeapon } from "../items/gear";
 import { EnergyShield } from "../combat/shields";
@@ -20,11 +20,9 @@ import { playCinematic } from "../cinematic";
 import { gainTrauma, TRAUMA_RESILIENCE_LOBOTOMY } from "../medical/traumas";
 
 // ---- the bananium fission explosive ----
-export class BananiumBomb extends Nuke {
+export class BananiumBomb extends SyndicateNuke {
   override type = "/obj/machinery/nuclearbomb/syndicate/bananium";
-  override updateIconState() {
-    this.iconState = this.exploding ? "bananiumbomb_exploding" : this.timing ? "bananiumbomb_timing" : "bananiumbomb_base";
-  }
+  protected override iconBase = "bananiumbomb";
 
   /** The airhorn on the station, the miss nearby, and only a bikehorn when it's farther away */
   protected override getCinematicType(offStation: NukeOffStation): string {

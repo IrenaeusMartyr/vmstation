@@ -1,7 +1,7 @@
 // Nuclear operatives + the nuke. Ported from modules/antagonists/nukeop + game/machinery/nuclearbomb.dm
 // ops spawn at the syndicate base with the infiltrator shuttle, the station has the disk. You know the drill
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
@@ -23,7 +23,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { joinedPlayerCount } from "../gamemodes/game_mode";
 import { isCentcomLevel, isStationLevel, onCentCom, onSyndieBase } from "../levels";
-import { messageAdmins, priorityAnnounce, setSecurityLevel } from "../announce";
+import { messageAdmins, security, setSecurityLevel, type SecLevel } from "../announce";
 import { Radio, FREQS } from "../radio";
 import { Implant } from "../items/implants";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
@@ -32,7 +32,7 @@ import { prompts } from "../input";
 import { stationName, syndicateName } from "../station_name";
 import type { UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { capitalize, pick, prob, rand, rejectBadName } from "../util";
+import { capitalize, pick, prob, pTheyre, rand, rejectBadName } from "../util";
 import type { Player } from "../../net/player";
 import { Cyborg } from "../mobs/silicon";
 import { MMI } from "../silicon/mmi";
@@ -42,6 +42,20 @@ import { applyPrefsToHuman } from "../preferences";
 import { doSparks } from "../effects/effects";
 import { namesFile } from "../strings";
 import type { Mind } from "../mind";
+import { SSobj } from "../../controllers/subsystems";
+import type { Countdown } from "../effects/countdown";
+import { FoamSpread } from "../effects/foam";
+import { explosion } from "../explosion";
+import { TESLA } from "../power/singularity";
+import { ReagentDispenserTank } from "../reagents/machines";
+import { Reagents } from "../reagents/holder";
+import { SSevents, eventWeight, setEventWeight } from "../events/events";
+import { addStationLoving, stationLovingOf } from "../components/stationloving";
+import { NukePinpointerMode, nukePinpointerHooks, switchNukePinpointers } from "../items/gear";
+import { NukeCore, NukeCoreContainer } from "../items/theft_tools";
+import { Observer } from "../mobs/observer";
+import { addFingerprint } from "../forensics";
+import type { Overlay } from "@vmstation/shared";
 
 /** What the station's state report needs from the last detonation */
 export const nukeState = { detonated: false, onStation: false };
@@ -554,133 +568,415 @@ registerPostEquip("/datum/outfit/syndicate/clownop", (H, visualsOnly, outfit) =>
   if (hasDNA(H)) getDNA(H).addMutation("/datum/mutation/human/clumsy");
 });
 
-/** The nuke itself */
+/** NUKESTATE_*: how far a thief has got into the self-destruct terminal for its plutonium core */
+export enum NukeDeconstruction {
+  CoreRemoved = 0,
+  CoreExposed = 1,
+  Welded = 2,
+  PanelRemoved = 3,
+  Unscrewed = 4,
+  Intact = 5,
+}
+
+/** NUKE_OFF_LOCKED and the rest: what the lights show */
+enum NukeStatus {
+  OffLocked = 0,
+  OffUnlocked = 1,
+  OnTiming = 2,
+  OnExploding = 3,
+}
+
+/** REFILLABLE: containers the beer nuke's tap can fill */
+const REFILLABLE = 1 << 2;
+
+/** The nuclear fission explosive, from modules/antagonists/nukeop/equipment/nuclearbomb.dm */
 export class Nuke extends Machinery implements UIHost {
   override type = "/obj/machinery/nuclearbomb";
-  /** blob_act(): eaten, unless it's already going off */
-  override blobAct() {
-    if (nukeState.detonated) return undefined;
-    this.qdel();
-    return undefined;
-  }
   timerSet = 90;
+  protected readonly defaultTimerSet = 90;
+  protected readonly minimumTimerSet = 90;
+  protected readonly maximumTimerSet = 3600;
+  /** numeric_input: what's been typed on the keypad */
+  private numericInput = "";
+  timing = false;
+  exploding = false;
+  /** exploded: a decommissioned bomb that's already had its go */
+  protected exploded = false;
+  /** detonation_timer: the world.time it goes off at, while timing */
+  protected detonationTimer: number | null = null;
   /** r_code: the authorization code, until something assigns one */
   rCode = NUKE_CODE_UNSET;
+  /** yes_code: the right code has been entered */
+  private yesCode = false;
+  safety = true;
+  /** auth: the inserted disk */
+  auth: NukeDisk | null = null;
+  /** previous_level: the security level to go back to if it's disarmed */
+  protected previousLevel: SecLevel = "green";
+  /** core: the plutonium core a thief can take out of it */
+  core: NukeCore | null = null;
+  deconstructionState = NukeDeconstruction.Intact;
   /** proper_bomb: a real bomb rather than the beer keg */
   properBomb = true;
-  exploding = false;
-  timing = false;
-  safety = true;
-  disk: Item | null = null;
-  typedCode = "";
-  authorized = false;
-  detonateAt = 0;
+  protected countdown: Countdown | null = null;
+  /** The icon state family: nuclearbomb, or the bananium bomb's */
+  protected iconBase = "nuclearbomb";
   uiKind = "nuke";
-  uiSize: [number, number] = [300, 420];
+  uiSize: [number, number] = [500, 600];
   uiWorksUnpowered = true;
 
   override initialize() {
     super.initialize();
     this.usePower = 0;
+    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/nuclearbomb", null);
+    this.countdown.name = "nuclear bomb countdown";
+    this.countdown.textColor = "#81FF14";
+    this.countdown.attach(this);
+    this.countdown.getValue = () => (this.timing ? Math.round(this.getTimeLeft()) : null);
+    this.core = world.spawn<NukeCore>("/obj/item/nuke_core", this);
+    SSobj.processing.delete(this.core);
     this.updateIcon();
+    this.previousLevel = security.level;
+  }
+  override destroy() {
+    this.safety = false;
+    // If we're not exploding, set the alert level back to normal
+    if (!this.exploding) this.setSafety();
+    this.countdown?.qdel();
+    this.countdown = null;
+    this.core?.qdel();
+    this.core = null;
+    super.destroy();
   }
   override powerChange() {}
-  override updateIconState() {
-    this.iconState = this.timing ? "nuclearbomb_timing" : this.safety ? "nuclearbomb_base" : "nuclearbomb_exploding";
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.exploding) l.push("It is in the process of exploding. Perhaps reviewing your affairs is in order.");
+    if (this.timing) l.push(`There are ${this.getTimeLeft()} seconds until detonation.`);
+    return l;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/disk/nuclear") && !item.isType("/obj/item/disk/nuclear/fake")) {
-      if (this.disk) return true;
-      if (!user.transferItemTo(item, this)) return true;
-      this.disk = item;
-      this.playSound("sound/machines/terminal_insert_disc.ogg", 50, false);
-      return true;
+
+  /** disk_check(): fakes are refused */
+  protected diskCheck(D: NukeDisk): boolean {
+    if (D.fake) {
+      this.say("Authentication failure; disk not recognised.");
+      return false;
     }
-    return super.attackBy(item, user);
-  }
-  uiData() {
-    return {
-      disk: !!this.disk,
-      authorized: this.authorized,
-      entered: this.authorized ? "OK" : "*".repeat(this.typedCode.length),
-      timing: this.timing,
-      timeLeft: this.timing ? Math.max(0, Math.round((this.detonateAt - Date.now()) / 1000)) : this.timerSet,
-      safety: this.safety,
-      anchored: this.anchored,
-    };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    switch (action) {
-      case "key": {
-        const k = String(params.key);
-        if (k === "C") {
-          this.typedCode = "";
-          this.authorized = false;
-        } else if (k === "E") {
-          this.authorized = !!this.disk && this.typedCode === this.rCode;
-          this.typedCode = "";
-        } else if (/^\d$/.test(k) && this.typedCode.length < 5) this.typedCode += k;
-        return true;
-      }
-      case "eject":
-        if (this.disk && !this.timing) {
-          const d = this.disk;
-          this.disk = null;
-          this.authorized = false;
-          d.forceMove(this.getTurf());
-          user.putInHands(d);
-        }
-        return true;
-    }
-    if (!this.authorized) return false;
-    switch (action) {
-      case "safety":
-        this.safety = !this.safety;
-        if (this.safety && this.timing) this.disarm(user);
-        break;
-      case "anchor":
-        this.anchored = !this.anchored;
-        break;
-      case "timer":
-        this.timerSet = Math.max(90, Math.min(3600, Number(params.value) || 90));
-        break;
-      case "toggle":
-        if (this.timing) this.disarm(user);
-        else if (!this.safety) this.arm(user);
-        break;
-      default:
-        return false;
-    }
-    this.updateIcon();
     return true;
   }
-  arm(user: Mob) {
-    this.timing = true;
-    this.detonateAt = Date.now() + this.timerSet * 1000;
-    log(LogCategory.Game, `${user.ckey} ARMED the nuke at ${this.getTurf()?.area.name}`);
-    setSecurityLevel("delta");
-    for (const p of world.players) p.sendSound({ file: "sound/machines/alarm", volume: 70 });
-    this.addTimer(() => this.tick(), 10);
+
+  override attackBy(I: Item, user: Mob): boolean | Promise<boolean> {
+    if (I instanceof NukeDisk) {
+      if (!this.diskCheck(I)) return true;
+      if (!user.transferItemTo(I, this)) return true;
+      this.auth = I;
+      addFingerprint(this, user);
+      return true;
+    }
+    switch (this.deconstructionState) {
+      case NukeDeconstruction.Intact:
+        if (I.isType("/obj/item/screwdriver/nuke")) return this.unscrew(I, user);
+        break;
+      case NukeDeconstruction.PanelRemoved:
+        if (I.isTool("welder")) return this.cutPlate(I, user);
+        break;
+      case NukeDeconstruction.CoreExposed:
+        if (I instanceof NukeCoreContainer) return this.removeCore(I, user);
+        if (I.isType("/obj/item/stack/sheet/metal")) return this.repairPlate(I, user);
+        break;
+    }
+    return super.attackBy(I, user);
   }
-  disarm(user: Mob) {
-    this.timing = false;
-    log(LogCategory.Game, `${user.ckey} disarmed the nuke`);
-    priorityAnnounce("The nuclear device has been disarmed.", "Nuclear Detonation Averted", null);
+  private async unscrew(I: Item, user: Mob) {
+    user.toChat(`<span class='notice'>You start removing ${escapeHtml(this.name)}'s front panel's screws...</span>`);
+    if (await I.useTool(this, user, 60, 100)) {
+      this.deconstructionState = NukeDeconstruction.Unscrewed;
+      user.toChat(`<span class='notice'>You remove the screws from ${escapeHtml(this.name)}'s front panel.</span>`);
+      this.updateIcon();
+    }
+    return true;
   }
-  tick() {
-    if (!this.timing || this.destroyed) return;
-    if (Date.now() >= this.detonateAt) {
-      this.detonate();
+  private async cutPlate(I: Item, user: Mob) {
+    if (!I.toolStartCheck(user, 1)) return true;
+    user.toChat(`<span class='notice'>You start cutting ${escapeHtml(this.name)}'s inner plate...</span>`);
+    if (await I.useTool(this, user, 80, 100, 1)) {
+      user.toChat(`<span class='notice'>You cut ${escapeHtml(this.name)}'s inner plate.</span>`);
+      this.deconstructionState = NukeDeconstruction.Welded;
+      this.updateIcon();
+    }
+    return true;
+  }
+  private async removeCore(coreBox: NukeCoreContainer, user: Mob) {
+    user.toChat(`<span class='notice'>You start loading the plutonium core into ${escapeHtml(coreBox.name)}...</span>`);
+    if (await user.doAfter(50, this)) {
+      if (this.core && coreBox.load(this.core, user)) {
+        user.toChat(`<span class='notice'>You load the plutonium core into ${escapeHtml(coreBox.name)}.</span>`);
+        this.deconstructionState = NukeDeconstruction.CoreRemoved;
+        this.updateIcon();
+        this.core = null;
+      } else user.toChat(`<span class='warning'>You fail to load the plutonium core into ${escapeHtml(coreBox.name)}. ${escapeHtml(coreBox.name)} has already been used!</span>`);
+    }
+    return true;
+  }
+  private async repairPlate(I: Item, user: Mob) {
+    if (!I.toolStartCheck(user, 20)) return true;
+    user.toChat(`<span class='notice'>You begin repairing ${escapeHtml(this.name)}'s inner metal plate...</span>`);
+    if (await I.useTool(this, user, 100, 50, 20)) {
+      user.toChat(`<span class='notice'>You repair ${escapeHtml(this.name)}'s inner metal plate. The radiation is contained.</span>`);
+      this.deconstructionState = NukeDeconstruction.PanelRemoved;
+      if (this.core) SSobj.processing.delete(this.core);
+      this.updateIcon();
+    }
+    return true;
+  }
+
+  /** crowbar_act(): the front panel off, then the welded inner plate */
+  crowbarAct(user: Mob, tool: Item): boolean | Promise<boolean> {
+    switch (this.deconstructionState) {
+      case NukeDeconstruction.Unscrewed:
+        return (async () => {
+          user.toChat(`<span class='notice'>You start removing ${escapeHtml(this.name)}'s front panel...</span>`);
+          if (await tool.useTool(this, user, 30, 100)) {
+            user.toChat(`<span class='notice'>You remove ${escapeHtml(this.name)}'s front panel.</span>`);
+            this.deconstructionState = NukeDeconstruction.PanelRemoved;
+            this.updateIcon();
+          }
+          return true;
+        })();
+      case NukeDeconstruction.Welded:
+        return (async () => {
+          user.toChat(`<span class='notice'>You start prying off ${escapeHtml(this.name)}'s inner plate...</span>`);
+          if (await tool.useTool(this, user, 30, 100)) {
+            user.toChat(`<span class='notice'>You pry off ${escapeHtml(this.name)}'s inner plate. You can see the core's green glow!</span>`);
+            this.deconstructionState = NukeDeconstruction.CoreExposed;
+            this.updateIcon();
+            if (this.core) SSobj.processing.add(this.core);
+          }
+          return true;
+        })();
+    }
+    return false;
+  }
+
+  /** get_nuke_state() */
+  private getNukeState(): NukeStatus {
+    if (this.exploding) return NukeStatus.OnExploding;
+    if (this.timing) return NukeStatus.OnTiming;
+    return this.safety ? NukeStatus.OffLocked : NukeStatus.OffUnlocked;
+  }
+  override updateIconState() {
+    const state = this.getNukeState();
+    if (this.deconstructionState === NukeDeconstruction.Intact && state === NukeStatus.OnTiming) this.iconState = `${this.iconBase}_timing`;
+    else if (this.deconstructionState === NukeDeconstruction.Intact && state === NukeStatus.OnExploding) this.iconState = `${this.iconBase}_exploding`;
+    else this.iconState = `${this.iconBase}_base`;
+  }
+  /** update_icon_interior() and update_icon_lights(): only while it's not counting down, or once it's been opened up */
+  override buildOverlays(): Overlay[] {
+    const state = this.getNukeState();
+    if (this.deconstructionState === NukeDeconstruction.Intact && state >= NukeStatus.OnTiming) return [];
+    const out: Overlay[] = [];
+    const interior = {
+      [NukeDeconstruction.Unscrewed]: "panel-unscrewed",
+      [NukeDeconstruction.PanelRemoved]: "panel-removed",
+      [NukeDeconstruction.Welded]: "plate-welded",
+      [NukeDeconstruction.CoreExposed]: "plate-removed",
+      [NukeDeconstruction.CoreRemoved]: "core-removed",
+      [NukeDeconstruction.Intact]: "",
+    }[this.deconstructionState];
+    if (interior) out.push({ icon: this.icon, state: interior });
+    const lights = { [NukeStatus.OffLocked]: "", [NukeStatus.OffUnlocked]: "lights-safety", [NukeStatus.OnTiming]: "lights-timing", [NukeStatus.OnExploding]: "lights-exploding" }[state];
+    if (lights) out.push({ icon: this.icon, state: lights });
+    return out;
+  }
+
+  override process() {
+    if (this.timing && !this.exploding) {
+      if ((this.detonationTimer ?? 0) < world.time) this.explode();
+      else this.playSound("sound/items/timer.ogg", this.getTimeLeft() <= 20 ? 30 : 5, false);
+    }
+    return undefined;
+  }
+
+  uiData() {
+    let firstStatus: string;
+    if (this.auth) firstStatus = this.yesCode ? (this.timing ? "Func/Set" : "Functional") : "Auth S2.";
+    else firstStatus = this.timing ? "Set" : "Auth S1.";
+    const secondStatus = this.exploded ? "Warhead triggered, thanks for flying Nanotrasen" : this.safety ? "Safe" : "Engaged";
+    let message = "AUTH";
+    if (this.auth) message = this.yesCode ? "*****" : this.numericInput;
+    return {
+      diskPresent: !!this.auth,
+      codeApproved: this.yesCode,
+      status1: firstStatus,
+      status2: secondStatus,
+      anchored: this.anchored,
+      safety: this.safety,
+      timing: this.timing,
+      timeLeft: this.getTimeLeft(),
+      timerSet: this.timerSet,
+      timerIsNotDefault: this.timerSet !== this.defaultTimerSet,
+      timerIsNotMin: this.timerSet !== this.minimumTimerSet,
+      timerIsNotMax: this.timerSet !== this.maximumTimerSet,
+      message,
+    };
+  }
+  uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean | Promise<boolean> {
+    switch (action) {
+      case "eject_disk":
+        if (this.auth && this.auth.loc === this) {
+          this.auth.forceMove(this.getTurf());
+          this.auth = null;
+          return true;
+        }
+        return false;
+      case "insert_disk": {
+        if (this.auth) return false;
+        const I = user.held.find((h): h is NukeDisk => h instanceof NukeDisk);
+        if (I && this.diskCheck(I) && user.transferItemTo(I, this)) {
+          this.auth = I;
+          return true;
+        }
+        return false;
+      }
+      case "keypad":
+        return this.keypad(String(params.digit ?? ""));
+      case "timer":
+        if (!this.auth || !this.yesCode) return false;
+        switch (params.change) {
+          case "reset":
+            this.timerSet = this.defaultTimerSet;
+            return true;
+          case "decrease":
+            this.timerSet = Math.max(this.minimumTimerSet, this.timerSet - 10);
+            return true;
+          case "increase":
+            this.timerSet = Math.min(this.maximumTimerSet, this.timerSet + 10);
+            return true;
+          case "input":
+            return (async () => {
+              const N = await prompts.num(user, this.name, "Set time to detonation.");
+              if (!N) return false;
+              this.timerSet = Math.max(this.minimumTimerSet, Math.min(this.maximumTimerSet, N));
+              return true;
+            })();
+        }
+        return false;
+      case "safety":
+        if (this.auth && this.yesCode && !this.exploded) this.setSafety();
+        return true;
+      case "anchor":
+        if (this.auth && this.yesCode) this.setAnchor(user);
+        return true;
+      case "toggle_timer":
+        if (this.auth && this.yesCode && !this.safety && !this.exploded) this.setActive(user);
+        return true;
+    }
+    return false;
+  }
+  /** The keypad: R clears, E checks the code, digits up to five */
+  private keypad(digit: string): boolean {
+    if (!this.auth) return false;
+    if (digit === "R") {
+      this.numericInput = "";
+      this.yesCode = false;
+      return true;
+    }
+    if (digit === "E") {
+      if (this.numericInput === this.rCode) {
+        this.numericInput = "";
+        this.yesCode = true;
+        return true;
+      }
+      this.numericInput = "ERROR";
+      return false;
+    }
+    if (/^\d$/.test(digit)) {
+      if (this.numericInput === "ERROR") return false;
+      this.numericInput += digit;
+      if (this.numericInput.length > 5) this.numericInput = "ERROR";
+      return true;
+    }
+    return false;
+  }
+
+  /** set_anchor(): nothing to anchor to in space */
+  protected setAnchor(user: Mob | null): void {
+    if (this.getTurf()?.isType("/turf/open/space") && !this.anchored) user?.toChat("<span class='warning'>There is nothing to anchor to!</span>");
+    else this.anchored = !this.anchored;
+  }
+  /** set_safety(): turning the safety on stops the countdown */
+  setSafety(): void {
+    this.safety = !this.safety;
+    if (this.safety) {
+      if (this.timing) {
+        setSecurityLevel(this.previousLevel);
+        switchNukePinpointers(NukePinpointerMode.NukeDisk, true, true);
+      }
+      this.timing = false;
+      this.detonationTimer = null;
+      this.countdown?.stop();
+    }
+    this.updateIcon();
+  }
+  /** set_active(): start or stop the countdown */
+  setActive(user: Mob | null = null): void {
+    if (this.safety) {
+      user?.toChat("<span class='danger'>The safety is still on.</span>");
       return;
     }
-    this.addTimer(() => this.tick(), 10);
+    this.timing = !this.timing;
+    if (this.timing) {
+      this.previousLevel = security.level;
+      this.detonationTimer = world.time + this.timerSet * 10;
+      switchNukePinpointers(NukePinpointerMode.Infiltrator, false, true);
+      this.countdown?.start();
+      setSecurityLevel("delta");
+    } else {
+      this.detonationTimer = null;
+      setSecurityLevel(this.previousLevel);
+      switchNukePinpointers(NukePinpointerMode.NukeDisk, true, true);
+      this.countdown?.stop();
+    }
+    this.updateIcon();
   }
-  /** actually_explode(): how far from the station it went off decides what the round makes of it */
-  detonate() {
-    this.timing = false;
+  /** get_time_left(): seconds */
+  getTimeLeft(): number {
+    if (this.timing) return Math.round(Math.max(0, (this.detonationTimer ?? 0) - world.time) / 10);
+    return this.timerSet;
+  }
+
+  /** blob_act(): eaten, unless it's already going off */
+  override blobAct() {
+    if (this.exploding) return undefined;
+    this.qdel();
+    return undefined;
+  }
+
+  /** explode(): the alarm, and ten seconds to say your goodbyes */
+  explode(): void {
+    if (this.safety) {
+      this.timing = false;
+      return;
+    }
     this.exploding = true;
-    const bombLocation = this.getTurf();
+    this.yesCode = false;
+    this.safety = true;
+    this.updateIcon();
+    for (const p of world.players) if (p.mob) p.sendSound({ file: "sound/machines/alarm.ogg", volume: 100 });
+    if (SSticker.mode) SSticker.roundendCheckPaused = true;
+    this.addTimer(() => this.actuallyExplode(), 100);
+  }
+
+  /** actually_explode(): how far from the station it went off decides what the round makes of it */
+  actuallyExplode(): void {
+    if (!this.core) {
+      void playCinematic("no_core", "world");
+      SSticker.roundendCheckPaused = false;
+      return;
+    }
+    SSticker.enterAllowed = false;
     let offStation = NukeOffStation.OnStation;
+    const bombLocation = this.getTurf();
     if (bombLocation && isStationLevel(bombLocation.z)) {
       if (bombLocation.area.isType("/area/space")) offStation = NukeOffStation.NearMiss;
       if (bombLocation.x < 128 - NUKERANGE || bombLocation.x > 128 + NUKERANGE || bombLocation.y < 128 - NUKERANGE || bombLocation.y > 128 + NUKERANGE) offStation = NukeOffStation.NearMiss;
@@ -688,36 +984,131 @@ export class Nuke extends Machinery implements UIHost {
     else offStation = NukeOffStation.MissStation;
     nukeState.detonated = true;
     nukeState.onStation = offStation < NukeOffStation.MissStation;
-    log(LogCategory.Game, `NUKE DETONATED at z${this.z} (off station: ${offStation})`);
+    log(LogCategory.Game, `${this.name} detonated at ${bombLocation ? `${bombLocation.x},${bombLocation.y},${bombLocation.z}` : "nullspace"} (off station: ${offStation})`);
     if (offStation < NukeOffStation.MissStation) {
       SSshuttle.hostileEnvironments.add(this);
       SSshuttle.lockdown = true;
     }
+    // Cinematic
     SSticker.mode?.onNukeExplosion(offStation);
     this.reallyActuallyExplode(offStation);
+    SSticker.roundendCheckPaused = false;
   }
 
-  /** really_actually_explode(): the cinematic, the bomb gone, and everyone on its level dead */
+  /** really_actually_explode(): the cinematic, then the blast, and everyone on its level dead */
   protected reallyActuallyExplode(offStation: NukeOffStation): void {
     const z = this.z;
-    void playCinematic(this.getCinematicType(offStation), "world", () => this.qdel());
+    void playCinematic(this.getCinematicType(offStation), "world", () => stationExplosionDetonation(this));
     killEveryoneOnZLevel(z);
   }
 
   /** get_cinematic_type() */
   protected getCinematicType(offStation: NukeOffStation): string {
-    if (this.isType("/obj/machinery/nuclearbomb/syndicate")) {
-      switch (offStation) {
-        case NukeOffStation.OnStation:
-          // A nuclear round's team that didn't get away goes up with the station
-          return nuclearRound.team && !nuclearRound.team.syndiesEscaped() ? "annihilation" : "nuke_win";
-        case NukeOffStation.NearMiss:
-          return "nuke_miss";
-        default:
-          return "nuke_far";
-      }
-    }
     return offStation < NukeOffStation.MissStation ? "selfdestruct" : "selfdestruct_miss";
+  }
+}
+
+/** SSticker.station_explosion_detonation(): BOOM */
+function stationExplosionDetonation(bomb: Atom) {
+  const epi = bomb.loc;
+  bomb.qdel();
+  if (epi) explosion(epi, 0, 256, 512, 0, true, true, 0, true);
+}
+
+/** /obj/machinery/nuclearbomb/selfdestruct: the station's own; it can't be unanchored, and the floor around it turns red while it counts down */
+export class SelfDestructTerminal extends Nuke {
+  override type = "/obj/machinery/nuclearbomb/selfdestruct";
+  protected override setAnchor(): void {}
+  override setActive(user: Mob | null = null): void {
+    super.setActive(user);
+    world.events.emit("nukeThreat", this, this.timing);
+  }
+  override setSafety(): void {
+    super.setSafety();
+    world.events.emit("nukeThreat", this, this.timing);
+  }
+}
+
+/** /obj/machinery/nuclearbomb/syndicate: the operatives' stolen bomb */
+export class SyndicateNuke extends Nuke {
+  override type = "/obj/machinery/nuclearbomb/syndicate";
+  protected override getCinematicType(offStation: NukeOffStation): string {
+    switch (offStation) {
+      case NukeOffStation.OnStation:
+        // A nuclear round's team that didn't get away goes up with the station
+        return nuclearRound.team && !nuclearRound.team.syndiesEscaped() ? "annihilation" : "nuke_win";
+      case NukeOffStation.NearMiss:
+        return "nuke_miss";
+      default:
+        return "nuke_far";
+    }
+  }
+}
+
+/** /obj/machinery/nuclearbomb/beer: decommissioned and full of beer. It still counts down, then foams */
+export class BeerNuke extends Nuke {
+  override type = "/obj/machinery/nuclearbomb/beer";
+  override properBomb = false;
+  private keg: ReagentDispenserTank | null = null;
+  override initialize() {
+    super.initialize();
+    this.keg = world.spawn<ReagentDispenserTank>("/obj/structure/reagent_dispensers/beerkeg", this);
+    this.core?.qdel();
+    this.core = null;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.keg?.reagents.total) l.push(`<span class='notice'>It has ${this.keg.reagents.total} unit${this.keg.reagents.total === 1 ? "" : "s"} left.</span>`);
+    else l.push("<span class='danger'>It's empty.</span>");
+    return l;
+  }
+  override attackBy(W: Item, user: Mob): boolean | Promise<boolean> {
+    if (this.keg && ((W as Item & { reagentFlags?: number }).reagentFlags ?? 0) & REFILLABLE) {
+      // Redirect refillable containers to the keg, allowing them to be filled; pretend we handled the attack, too
+      W.afterAttack(this.keg, user, true, {});
+      return true;
+    }
+    if (W instanceof NukeCoreContainer) {
+      user.toChat(`<span class='notice'>${escapeHtml(this.name)} has had its plutonium core removed as a part of being decommissioned.</span>`);
+      return true;
+    }
+    return super.attackBy(W, user);
+  }
+  override actuallyExplode(): void {
+    // Unblock roundend, we're not actually exploding
+    SSticker.roundendCheckPaused = false;
+    const bombLocation = this.getTurf();
+    if (!bombLocation) {
+      this.disarm();
+      return;
+    }
+    if (isStationLevel(bombLocation.z)) {
+      SSevents.trigger("vent_clog_beer");
+      this.addTimer(() => this.disarm(), 110);
+    } else {
+      this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} fizzes ominously.</span>`);
+      this.addTimer(() => this.fizzbuzz(), 110);
+    }
+  }
+  /** disarm(): it's had its fun */
+  private disarm() {
+    this.detonationTimer = null;
+    this.exploding = false;
+    this.exploded = true;
+    setSecurityLevel(this.previousLevel);
+    switchNukePinpointers(NukePinpointerMode.NukeDisk, true, true);
+    this.countdown?.stop();
+    this.updateIcon();
+  }
+  /** fizzbuzz(): beer foam all over */
+  private fizzbuzz() {
+    const R = new Reagents(1000, this);
+    R.add("/datum/reagent/consumable/ethanol/beer", 100);
+    new FoamSpread().setUp(200, this.getTurf(), R).start();
+    this.disarm();
+  }
+  protected override reallyActuallyExplode(): void {
+    this.disarm();
   }
 }
 
@@ -731,19 +1122,107 @@ function killEveryoneOnZLevel(z: number): void {
 }
 
 registerType("/obj/machinery/nuclearbomb", Nuke);
+registerType("/obj/machinery/nuclearbomb/selfdestruct", SelfDestructTerminal);
+registerType("/obj/machinery/nuclearbomb/syndicate", SyndicateNuke);
+registerType("/obj/machinery/nuclearbomb/beer", BeerNuke);
+
+// An explosive tesla zap deletes it, like the singularity does, which stops it from exploding over and over
+world.events.on("teslaShockMachine", (M: Atom, flags: number) => {
+  if (M instanceof Nuke && flags & TESLA.MACHINE_EXPLOSIVE) M.qdel();
+});
 
 // speedy_revolution: timer_set = 200, safety off, active
 world.events.on("speedyRevolutionNukes", () => {
-  for (const n of [...world.instancesOf(Nuke)]) {
-    if (n.timing) continue;
-    n.timerSet = 200;
-    n.safety = false;
-    n.timing = true;
-    n.detonateAt = Date.now() + n.timerSet * 1000;
-    n.updateIcon();
-    n.tick();
+  for (const N of [...world.instancesOf(Nuke)]) {
+    if (N.timing) continue;
+    N.timerSet = 200;
+    N.safety = false;
+    N.setActive();
   }
 });
+
+// The operatives' pinpointers: the infiltrator once the bomb is armed, and who counts as an operative
+nukePinpointerHooks.infiltrator = () => {
+  const sh = SSshuttle.shuttles.get("syndicate") ?? [...SSshuttle.shuttles.values()].find((s) => s.id === "syndicate");
+  return sh ? world.turfAt(sh.x, sh.y, sh.z) : null;
+};
+nukePinpointerHooks.isOperative = (mind: Mind) => mind.antagDatums.some((A) => A instanceof NukeOp);
+
+// ---- the nuclear authentication disk ----
+/** /obj/item/disk/nuclear: it never leaves the station, and the longer it sits still the likelier a lone operative */
+export class NukeDisk extends Item {
+  override type = "/obj/item/disk/nuclear";
+  fake = false;
+  private lastLocation: Turf | null = null;
+  private lastDiskMove = 0;
+  override initialize() {
+    super.initialize();
+    if (!this.fake) {
+      this.lastDiskMove = world.time;
+      SSobj.processing.add(this);
+    }
+    addStationLoving(this, !this.fake);
+  }
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
+  }
+  /** Destroy(force): the stationloving component relocates it instead, unless it's forced */
+  override qdel(force = false) {
+    if (stationLovingOf(this)?.checkDeletion(force)) return;
+    super.qdel();
+  }
+  process() {
+    const newturf = this.getTurf();
+    const loneop = "/datum/round_event_control/operative";
+    if (newturf && this.lastLocation === newturf) {
+      if (this.lastDiskMove < world.time - 5000 && prob((world.time - 5000 - this.lastDiskMove) * 0.0001)) {
+        const weight = eventWeight(loneop) + 1;
+        setEventWeight(loneop, weight);
+        if (weight % 5 === 0) messageAdmins(`${this.name} is stationary in ${locName(newturf)}. The weight of Lone Operative is now ${weight}.`);
+        log(LogCategory.Game, `${this.name} is stationary for too long in ${locName(newturf)}, and has increased the weight of the Lone Operative event to ${weight}.`);
+      }
+    } else {
+      this.lastLocation = newturf;
+      this.lastDiskMove = world.time;
+      if (prob(eventWeight(loneop))) {
+        const weight = Math.max(eventWeight(loneop) - 1, 0);
+        setEventWeight(loneop, weight);
+        if (weight % 5 === 0) messageAdmins(`${this.name} is on the move (currently in ${locName(newturf)}). The weight of Lone Operative is now ${weight}.`);
+        log(LogCategory.Game, `${this.name} being on the move has reduced the weight of the Lone Operative event to ${weight}.`);
+      }
+    }
+    return undefined;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.fake && (user instanceof Observer || user.mind?.traits.has(Trait.DiskVerifier))) l.push(`<span class='warning'>The serial numbers on ${escapeHtml(this.name)} are incorrect.</span>`);
+    return l;
+  }
+  /** suicide_act(): going delta */
+  suicideAct(user: Mob): string {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is going delta! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    this.playSound("sound/machines/alarm.ogg", 50, false);
+    for (let i = 1; i <= 100; i++) user.addTimer(() => (user.color = i % 2 ? "#00FF00" : "#FF0000"), i);
+    this.addTimer(() => {
+      user.color = null;
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} was destroyed by the nuclear blast!</span>`);
+      if (user instanceof Living) {
+        user.adjustOxyLoss(200);
+        user.death(false);
+      }
+    }, 101);
+    return "manual";
+  }
+}
+/** /obj/item/disk/nuclear/fake */
+export class FakeNukeDisk extends NukeDisk {
+  override type = "/obj/item/disk/nuclear/fake";
+  override fake = true;
+}
+const locName = (T: Turf | null) => (T ? `${T.area.name} (${T.x}, ${T.y}, ${T.z})` : "nullspace");
+registerType("/obj/item/disk/nuclear", NukeDisk);
+registerType("/obj/item/disk/nuclear/fake", FakeNukeDisk);
 
 
 // ---- reinforcements (antag_spawner.dm): single-use teleporters, bought from the uplink, that only work at base ----

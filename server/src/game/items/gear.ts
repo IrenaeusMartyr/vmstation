@@ -5,7 +5,8 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Stat, Intent, Mob } from "../../engine/mob";
+import { Stat, Intent, Mob, NODROP } from "../../engine/mob";
+import type { Mind } from "../mind";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
@@ -14,7 +15,7 @@ import { newtonianMove } from "../mobs/spacemove";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { initial, typeExists } from "../../engine/typetree";
+import { typeExists } from "../../engine/typetree";
 import { Stack } from "./items";
 import { Snack } from "../reagents/containers";
 import { Living } from "../mobs/living";
@@ -486,9 +487,7 @@ export class BikeHorn extends Item {
 }
 
 // ---- pinpointers (game/objects/items/pinpointer.dm) ----
-/** switch_mode_to(TRACK_MALF_AI / TRACK_NUKE_DISK) for every nuke pinpointer: the AI they track, or null for the disk */
-export const nukePinpointerMode: { malfAI: Atom | null } = { malfAI: null };
-/** The base pinpointer, and the captain's (the nuke ops') tracker for the nuclear authentication disk */
+/** The base pinpointer: points at whatever its subtype locks onto */
 export class Pinpointer extends Item {
   override type = "/obj/item/pinpointer";
   active = false;
@@ -499,14 +498,8 @@ export class Pinpointer extends Item {
   /** What it's locked onto */
   tracked: Atom | null = null;
   private arrow: string | null = null;
-  /** scan_for_target(): the nuke disk, by default; nuke pinpointers switch to the malf AI during its doomsday */
-  scanForTarget() {
-    if (this.isType("/obj/item/pinpointer/nuke") && nukePinpointerMode.malfAI && !nukePinpointerMode.malfAI.destroyed) {
-      this.tracked = nukePinpointerMode.malfAI;
-      return;
-    }
-    this.tracked = [...world.atoms.values()].find((a) => a.isType("/obj/item/disk/nuclear") && !a.destroyed) ?? null;
-  }
+  /** scan_for_target(): each kind of pinpointer finds its own target */
+  scanForTarget() {}
   target(): Atom | null {
     return this.tracked;
   }
@@ -556,6 +549,112 @@ export class Pinpointer extends Item {
     const t = this.target()?.getTurf();
     if (this.active && me && t) l.push(t.z === me.z ? `It's pointing ${["north", "south", "", "east", "", "", "", "west"][Math.log2(dirTowards(me, t) & 15 || 1)] ?? "somewhere"}, ${Math.max(Math.abs(t.x - me.x), Math.abs(t.y - me.y))} tiles away.` : "The arrow is spinning. Its target isn't on this level.");
     return l;
+  }
+}
+
+/** The pinpointer/nuke's tracking modes */
+export enum NukePinpointerMode {
+  NukeDisk = 1,
+  MalfAI = 2,
+  Infiltrator = 3,
+}
+/** The nuclear device machines a nuke pinpointer listens for (antag/nukeops.ts) */
+interface ArmingSignal extends Atom {
+  timing: boolean;
+  getTimeLeft(): number;
+}
+const nukesTiming = () => [...world.atoms.values()].filter((a): a is ArmingSignal => a.isType("/obj/machinery/nuclearbomb") && !!(a as ArmingSignal).timing);
+
+/** /obj/item/pinpointer/nuke: the captain's and the operatives' tracker, for the disk unless something changes it */
+export class NukePinpointer extends Pinpointer {
+  override type = "/obj/item/pinpointer/nuke";
+  mode = NukePinpointerMode.NukeDisk;
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    switch (this.mode) {
+      case NukePinpointerMode.NukeDisk:
+        l.push("Its tracking indicator reads \"nuclear_disk\".");
+        break;
+      case NukePinpointerMode.MalfAI:
+        l.push("Its tracking indicator reads \"01000001 01001001\".");
+        break;
+      case NukePinpointerMode.Infiltrator:
+        l.push("Its tracking indicator reads \"vasvygengbefuvc\".");
+        break;
+      default:
+        l.push("Its tracking indicator is blank.");
+    }
+    for (const bomb of nukesTiming()) l.push(`Extreme danger. Arming signal detected. Time remaining: ${bomb.getTimeLeft()}.`);
+    return l;
+  }
+  override process() {
+    const r = super.process();
+    // If shit's going down
+    if (this.active && nukesTiming().length && !this.alert) {
+      this.alert = true;
+      this.playSound("sound/items/nuke_toy_lowpower.ogg", 50, false);
+      if (this.loc instanceof Living) this.loc.toChat(`<span class='userdanger'>Your ${escapeHtml(this.name)} vibrates and lets out a tinny alarm. Uh oh.</span>`);
+    }
+    return r;
+  }
+  override scanForTarget() {
+    this.tracked = null;
+    switch (this.mode) {
+      case NukePinpointerMode.NukeDisk:
+        this.tracked = [...world.atoms.values()].find((a) => a.isType("/obj/item/disk/nuclear") && !a.isType("/obj/item/disk/nuclear/fake") && !a.destroyed) ?? null;
+        break;
+      case NukePinpointerMode.MalfAI:
+        for (const A of world.mobs) if (A.isType("/mob/living/silicon/ai") && (A as Mob & { nuking?: boolean }).nuking) this.tracked = A;
+        for (const A of world.atoms.values()) if (A.isType("/obj/machinery/power/apc") && (A as Atom & { malfhack?: boolean; occupier?: unknown }).malfhack && (A as Atom & { occupier?: unknown }).occupier) this.tracked = A;
+        break;
+      case NukePinpointerMode.Infiltrator:
+        this.tracked = nukePinpointerHooks.infiltrator();
+        break;
+    }
+  }
+  /** switch_mode_to() */
+  switchModeTo(newMode: NukePinpointerMode) {
+    if (this.loc instanceof Living) {
+      this.loc.toChat(`<span class='userdanger'>Your ${escapeHtml(this.name)} beeps as it reconfigures it's tracking algorithms.</span>`);
+      this.loc.playSound("sound/machines/triple_beep.ogg", 50, true);
+    }
+    this.mode = newMode;
+    this.scanForTarget();
+  }
+}
+/** SSshuttle.getShuttle("syndicate") and get_antag_minds(/datum/antagonist/nukeop), which antag/nukeops.ts provides */
+export const nukePinpointerHooks = { infiltrator: (): Atom | null => null, isOperative: (_mind: Mind): boolean => false };
+/** Every nuke pinpointer, or only the operatives' syndicate ones, switches to a new mode (GLOB.pinpointer_list) */
+export function switchNukePinpointers(mode: NukePinpointerMode, clearAlert: boolean, syndicateOnly = false) {
+  for (const P of world.instancesOf(NukePinpointer)) {
+    if (syndicateOnly && !P.isType("/obj/item/pinpointer/nuke/syndicate")) continue;
+    P.switchModeTo(mode);
+    if (clearAlert) P.alert = false;
+  }
+}
+
+/** /obj/item/pinpointer/syndicate_cyborg: the nearest living operative */
+export class SyndicateCyborgPinpointer extends Pinpointer {
+  override type = "/obj/item/pinpointer/syndicate_cyborg";
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+  }
+  override scanForTarget() {
+    this.tracked = null;
+    const here = this.getTurf();
+    if (!here) return;
+    let best: Atom | null = null;
+    let bestDist = Infinity;
+    for (const M of world.mobs) {
+      if (!(M instanceof Human) || M.stat === Stat.Dead || !M.mind || !nukePinpointerHooks.isOperative(M.mind)) continue;
+      const d = Math.hypot(M.x - here.x, M.y - here.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = M;
+      }
+    }
+    this.tracked = best;
   }
 }
 
@@ -693,6 +792,8 @@ registerType("/obj/item/clothing/mask/cigarette", Cigarette);
 registerType("/obj/item/bikehorn", BikeHorn);
 registerType("/obj/item/pinpointer", Pinpointer);
 registerType("/obj/item/pinpointer/crew", CrewPinpointer);
+registerType("/obj/item/pinpointer/nuke", NukePinpointer);
+registerType("/obj/item/pinpointer/syndicate_cyborg", SyndicateCyborgPinpointer);
 registerType("/obj/item/gps", GPS);
 registerType("/obj/item/clothing/neck/stethoscope", Stethoscope);
 registerType("/obj/item/reagent_containers/food/snacks/monkeycube", MonkeyCube);

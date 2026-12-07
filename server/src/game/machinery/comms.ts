@@ -12,7 +12,7 @@ import { world } from "../../engine/world";
 import { EMAGGED } from "../../engine/obj";
 import { closeUIFor, openUI, type UIHost } from "../ui";
 import { SSshuttle } from "../shuttle/emergency";
-import { isStationLevel } from "../levels";
+import { isCentcomLevel, isReservedLevel, isStationLevel } from "../levels";
 import { commandName } from "../station_name";
 import { priorityAnnounce, minorAnnounce, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
 import { keycardState, makeMaintAllAccess, revokeMaintAllAccess } from "./keycard_auth";
@@ -96,8 +96,7 @@ export class CommsConsole extends Computer implements UIHost {
   }
   /** Only on the station or in transit */
   connected() {
-    const trait = world.level(this.z)?.trait;
-    return trait === "station" || trait === "reserved" || trait === "centcom";
+    return isStationLevel(this.z) || isReservedLevel(this.z) || isCentcomLevel(this.z);
   }
   override attackHand(user: Mob) {
     if (this.stat & (NOPOWER | BROKEN)) return false;

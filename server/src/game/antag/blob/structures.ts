@@ -15,6 +15,8 @@ import { Observer } from "../../mobs/observer";
 import { ProcessingSubsystem, Master } from "../../../controllers/master";
 import { airUpdate } from "../../atmos/air";
 import { priorityAnnounce } from "../../announce";
+import { addStationLoving } from "../../components/stationloving";
+import { isStationLevel } from "../../levels";
 import { stationName } from "../../station_name";
 import { seesHud, HudType } from "../../huds";
 import { prob, pick, shuffle } from "../../util";
@@ -632,7 +634,12 @@ export class BlobCore extends BlobStructure {
       return;
     }
     super.initialize();
+    addStationLoving(this, false, true);
     this.addTimer(() => this.generateAnnouncement(), 1800);
+  }
+  /** onTransitZ(): the overmind follows its core back onto the station. Like the original, this replaces the parent's */
+  override onTransitZ(_oldZ: number, newZ: number) {
+    if (this.overmind && isStationLevel(newZ)) this.overmind.forceMove(this.getTurf());
   }
   generateAnnouncement() {
     priorityAnnounce(`Confirmed outbreak of level 5 biohazard aboard ${stationName()}. All personnel must contain the outbreak.`, "Biohazard Alert", "sound/ai/outbreak5");

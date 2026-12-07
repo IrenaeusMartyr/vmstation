@@ -233,14 +233,26 @@ registerWindow("cloning", (c) => {
 
 registerWindow("nuke", (c) => {
   const d = c.data;
-  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "E"];
+  const authed = d.diskPresent && d.codeApproved;
+  const key = (digit: string) => h("button", { disabled: !d.diskPresent, onclick: () => c.act("keypad", { digit }) }, digit);
+  const timer = (change: string, label: string, enabled: boolean) => h("button", { disabled: !enabled, onclick: () => c.act("timer", { change }) }, label);
   c.body.append(
-    h("div", { class: "section" },
-      h("div", null, `Disk: ${d.disk ? "inserted" : "none"} `, d.disk ? h("button", { onclick: () => c.act("eject") }, "Eject") : ""),
-      h("div", null, `Status: ${d.authorized ? "AUTHORIZED" : "Locked"} [${d.entered}]`),
-      h("div", { class: d.timing ? "bad" : "" }, `Timer: ${d.timeLeft}s ${d.timing ? "(COUNTING DOWN)" : ""}`)),
-    h("div", { style: "display:grid; grid-template-columns: repeat(3, 60px); gap: 4px" }, ...keys.map((k) => h("button", { onclick: () => c.act("key", { key: k }) }, k))),
-    h("div", { class: "row" }, h("button", { disabled: !d.authorized, onclick: () => c.act("safety") }, `Safety: ${d.safety ? "on" : "OFF"}`), h("button", { disabled: !d.authorized, onclick: () => c.act("anchor") }, d.anchored ? "Unanchor" : "Anchor"), h("button", { disabled: !d.authorized, onclick: () => c.act("toggle") }, d.timing ? "STOP" : "ARM")),
+    h("div", { class: "section" }, h("h3", null, "Auth. Disk:"),
+      d.diskPresent ? h("button", { class: "selected", onclick: () => c.act("eject_disk") }, "++++++++++") : h("button", { onclick: () => c.act("insert_disk") }, "----------")),
+    h("div", { class: "section" }, h("h3", null, "Status"), h("span", null, `${d.status1}-${d.status2}`)),
+    h("div", { class: "section" }, h("h3", null, "Timer"),
+      h("div", { class: "row" }, h("span", { style: "flex:1" }, "Time to Detonation"), h("span", null, String(d.timing ? d.timeLeft : d.timerSet))),
+      d.timing ? "" : h("div", { class: "row" }, h("span", { style: "flex:1" }, "Adjust Timer"),
+        timer("reset", "Reset", authed && d.timerIsNotDefault), timer("decrease", "Decrease", authed && d.timerIsNotMin), timer("input", "Set", authed), timer("increase", "Increase", authed && d.timerIsNotMax)),
+      h("div", { class: "row" }, h("span", { style: "flex:1" }, "Timer"),
+        h("button", { class: d.timing ? "bad" : "average", disabled: !(authed && !d.safety), onclick: () => c.act("toggle_timer") }, d.timing ? "On" : "Off"))),
+    h("div", { class: "section" }, h("h3", null, "Anchoring"),
+      h("button", { class: d.anchored ? "" : "average", disabled: !authed, onclick: () => c.act("anchor") }, d.anchored ? "Engaged" : "Off")),
+    h("div", { class: "section" }, h("h3", null, "Safety"),
+      h("button", { class: d.safety ? "average" : "bad", disabled: !authed, onclick: () => c.act("safety") }, d.safety ? "On" : "Off")),
+    h("div", { class: "section" }, h("h3", null, "Code"),
+      h("div", { class: "row" }, h("span", { style: "flex:1" }, "Message"), h("span", null, d.message)),
+      h("div", { style: "display:grid; grid-template-columns: repeat(3, 40px); gap: 4px" }, ...["1", "2", "3", "4", "5", "6", "7", "8", "9", "R", "0", "E"].map(key))),
   );
 });
 

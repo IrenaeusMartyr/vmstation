@@ -44,7 +44,7 @@ test("clown ops", async () => {
   const bomb = world.spawn<any>("/obj/machinery/nuclearbomb/syndicate/bananium", at(12, 12));
   const { playCinematic } = await import("../src/game/cinematic");
   void playCinematic;
-  bomb.detonate();
+  bomb.actuallyExplode();
   await new Promise((r) => setTimeout(r, 6000));
   assert.ok(victim.slots.w_uniform?.isType("/obj/item/clothing/under/rank/civilian/clown"), "clown suit");
   assert.ok(victim.slots.wear_mask?.isType("/obj/item/clothing/mask/gas/clown_hat"), "clown mask");

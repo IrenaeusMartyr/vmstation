@@ -157,6 +157,7 @@ export class Movable extends Atom {
   setLoc(dest: Atom | null, glide: boolean) {
     const old = this.loc;
     if (old === dest) return;
+    const oldZ = old?.getTurf()?.z ?? 0;
     if (old) {
       const i = old.contents.indexOf(this);
       if (i >= 0) old.contents.splice(i, 1);
@@ -189,6 +190,15 @@ export class Movable extends Atom {
       this.pulledBy.stopPulling();
     }
     this.onLocChanged(old);
+    // Being created somewhere (out of nullspace) isn't a move between levels, as New() isn't in the original
+    const newZ = this.getTurf()?.z ?? 0;
+    if (old && oldZ !== newZ) this.onTransitZ(oldZ, newZ);
+  }
+
+  /** onTransitZ(): this and everything inside it changed z-level (COMSIG_MOVABLE_Z_CHANGED) */
+  onTransitZ(oldZ: number, newZ: number) {
+    world.events.emit("movableZChanged", this, oldZ, newZ);
+    for (const AM of this.contents) if (AM instanceof Movable) AM.onTransitZ(oldZ, newZ);
   }
 
   /** override to react to being moved (lights, view updates) */

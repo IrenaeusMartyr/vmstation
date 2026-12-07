@@ -65,6 +65,8 @@ export const eventHooks = { holidayActive: (_name: string) => false };
 
 /** E.weight *= mod: things that change an event's odds for the rest of the round (emagged meteor satellites) */
 export const eventWeightMods = new Map<string, number>();
+/** E.weight = N: a control's weight changed outright for the rest of the round, keyed by its typepath */
+const eventWeightSets = new Map<string, number>();
 
 /** Other modules add their own events (alien infestation etc) */
 export function registerEvent(e: EventControl) {
@@ -500,8 +502,7 @@ class EventSubsystem extends Subsystem {
 
   /** The control's weight: the typetree's, or the fallback for controls it doesn't give one, times any round modifier */
   private weightOf(e: EventControl): number {
-    const w = typeExists(e.path) ? resolvedVars(e.path).weight : undefined;
-    return (typeof w === "number" ? w : e.fallbackWeight) * (eventWeightMods.get(e.path) ?? 1);
+    return eventWeight(e.path) * (eventWeightMods.get(e.path) ?? 1);
   }
 
   /** spawnEvent(): controls with a negative weight are forced; otherwise a weighted pick from what can happen now */
@@ -593,7 +594,20 @@ world.events.on("roundStart", () => {
   SSevents.nextEvent = 0;
   SSevents.wizardMode = false;
   SSevents.resetFrequency();
+  eventWeightSets.clear();
 });
+
+/** A control's weight (E.weight): set this round, the typetree's, or the fallback for controls it gives none */
+export function eventWeight(path: string): number {
+  const set = eventWeightSets.get(path);
+  if (set !== undefined) return set;
+  const w = typeExists(path) ? resolvedVars(path).weight : undefined;
+  return typeof w === "number" ? w : (EVENTS.find((e) => e.path === path)?.fallbackWeight ?? 0);
+}
+/** E.weight = weight */
+export function setEventWeight(path: string, weight: number) {
+  eventWeightSets.set(path, weight);
+}
 export const eventList = () => EVENTS.map((e) => ({ id: e.id, name: e.name }));
 /** The events running right now */
 export const eventsRunning = () => [...runningEvents];

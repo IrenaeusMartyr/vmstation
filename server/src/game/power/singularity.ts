@@ -1033,6 +1033,7 @@ export function teslaZap(source: Atom, range: number, power: number, flags = TES
     beingShocked.add(best);
     best.addTimer(() => beingShocked.delete(best!), 10);
     teslaZap(best, 3, power / 2, flags, shocked);
+    if (best instanceof Machinery) world.events.emit("teslaShockMachine", best, flags);
     if (best instanceof Machinery && flags & TESLA.MACHINE_EXPLOSIVE && prob(85)) {
       const t = best.getTurf();
       if (t) explosion(t, 1, 2, 4, 0, false);

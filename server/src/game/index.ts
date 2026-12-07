@@ -235,6 +235,7 @@ import "./mobs/limbs";
 import "./reagents/special";
 import "./combat/grenades";
 import "./items/gear";
+import "./items/theft_tools";
 import "./machinery/station";
 import "./machinery/conveyors";
 import "./machinery/announcer";

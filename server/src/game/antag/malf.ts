@@ -27,7 +27,7 @@ import { SSfastprocess, SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
-import { nukePinpointerMode } from "../items/gear";
+import { NukePinpointerMode, switchNukePinpointers } from "../items/gear";
 import { addVerb } from "../verbs";
 import { prob, rand } from "../util";
 import type { Player } from "../../net/player";
@@ -240,7 +240,7 @@ class NukeStationAction extends MalfAction {
     owner.doomsdayDevice = DOOM;
     DOOM.start();
     // Pinpointers start tracking the AI wherever it goes
-    nukePinpointerMode.malfAI = owner;
+    switchNukePinpointers(NukePinpointerMode.MalfAI, false);
     removeAction(owner, this);
   }
 }
@@ -891,7 +891,7 @@ world.events.on("malfReturn", (occupier: AI, parent: AI, apc: Apc) => {
 
 /** The shunted AI's core died: the pinpointers go back to the disk */
 world.events.on("malfCoreLost", () => {
-  nukePinpointerMode.malfAI = null;
+  switchNukePinpointers(NukePinpointerMode.NukeDisk, true);
 });
 
 /** ShutOffDoomsdayDevice() */
@@ -899,8 +899,8 @@ world.events.on("aiShutOffDoomsday", (ai: AI) => {
   if (ai.nuking) {
     setSecurityLevel("red");
     ai.nuking = false;
-    // Party's over, back to work
-    nukePinpointerMode.malfAI = null;
+    // Party's over, back to work, everyone
+    switchNukePinpointers(NukePinpointerMode.NukeDisk, true);
   }
   const D = ai.doomsdayDevice as DoomsdayDevice | null;
   if (D) {
@@ -944,10 +944,6 @@ addVerb({
     if (!(apc instanceof Apc)) return void ai.toChat("<span class='notice'>You are already in your Main Core.</span>");
     apc.malfvacate();
   },
-});
-
-world.events.on("roundStart", () => {
-  nukePinpointerMode.malfAI = null;
 });
 
 registerType("/obj/machinery/doomsday_device", DoomsdayDevice);

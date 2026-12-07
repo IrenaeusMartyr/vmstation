@@ -9,6 +9,8 @@ export enum LevelTrait {
   CentCom = "centcom",
   Mining = "mining",
   Reserved = "reserved",
+  /** Hyperspace for moving shuttles, which the original keeps on its reserved level */
+  Transit = "transit",
   Away = "away",
   /** SSmapping.empty_space: the level with no ruins, for ships that arrive from deep space */
   Empty = "empty",
@@ -43,7 +45,7 @@ export function isCentcomLevel(z: number): boolean {
 
 /** is_reserved_level(): transit space and other reserved turfs */
 export function isReservedLevel(z: number): boolean {
-  return levelHas(z, LevelTrait.Reserved);
+  return levelHas(z, LevelTrait.Reserved) || levelHas(z, LevelTrait.Transit);
 }
 
 /** is_away_level(): an away mission */

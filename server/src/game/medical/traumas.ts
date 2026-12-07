@@ -20,6 +20,7 @@ import { CARDINALS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 import { escapeHtml } from "../../engine/atom";
 import { log, LogCategory } from "../../log";
+import { secludedLocation } from "../components/stationloving";
 
 export const TRAUMA_RESILIENCE_BASIC = 1, TRAUMA_RESILIENCE_SURGERY = 2, TRAUMA_RESILIENCE_LOBOTOMY = 3, TRAUMA_RESILIENCE_MAGIC = 4, TRAUMA_RESILIENCE_ABSOLUTE = 5;
 const LIMITS: Record<number, number> = { 1: 3, 2: 2, 3: 3, 4: 3, 5: Infinity };
@@ -572,6 +573,7 @@ B[SP + "existential_crisis"] = {
     t.data.veil = veil;
     o.toChat(`<span class='warning'>${pick(["You stop thinking for a moment. Therefore you are not.", "To be or not to be...", "Why exist?", "You stop keeping it real.", "Your grip on existence slips.", "Do you even exist?", "You simply fade away."])}</span>`);
     o.forceMove(veil);
+    secludedLocation(o);
     t.data.nextCrisis = Date.now() + 60_000;
     o.addTimer(() => fadeIn(t), rand(50, 450));
   },
