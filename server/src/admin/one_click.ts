@@ -1,23 +1,26 @@
-// The one-click antagonist panel and emergency response teams, from admin/verbs/one_click_antag.dm, datums/ert.dm,
-// antagonists/ert and antagonists/official. Admins can turn a few willing crewmembers into traitors, changelings,
-// revolutionaries, cultists or servants of Ratvar, pull a wizard, nuke team, abductors, a revenant, aliens or a
-// ninja in from the ghosts, and send an ERT (any of the original templates, customised) from CentCom.
-import { stationName } from "../game/station_name";
+// admin/verbs/one_click_antag.dm and its makeAntag Topic: the one-click antagonist panel. Admins can turn a few willing
+// crewmembers into traitors, changelings, revolutionaries, cultists or servants of Ratvar, pull a wizard, nuke team,
+// abductors or a revenant in from the ghosts, and send an emergency response team from any /datum/ert template.
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import { Stat } from "../engine/mob";
+import { settings } from "../config";
 import { addVerb } from "../game/verbs";
 import { registerUI } from "../game/ui";
 import { Human, randomName } from "../game/mobs/human";
-import { AntagDatum, type AntagTeam } from "../game/antag/antag";
+import type { AntagTeam } from "../game/antag/antag";
 import { CustomObjective } from "../game/antag/objective";
-import { equipOutfit, landmarks } from "../game/jobs";
-import { pollGhosts } from "../game/ghost_poll";
+import { ErtTeam, ertTemplateTypes, makeErtTemplate, type ErtTemplate } from "../game/antag/ert";
+import { landmarks } from "../game/jobs";
+import { pollGhosts, pollGhostCandidates } from "../game/ghost_poll";
 import { messageAdmins } from "../game/announce";
-import { R_FUN } from "./rights";
+import { applyPrefsToHuman } from "../game/preferences";
+import { SSticker } from "../game/ticker";
+import { keyName } from "../game/investigate";
+import { R_ADMIN, R_FUN } from "./rights";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
-import { shuffle } from "../game/util";
+import { pickNTake, shuffle } from "../game/util";
 import { mindOf } from "../game/mind";
 
 /** isReadytoRumble(): opted in, on the station, awake, not already special, not banned */
@@ -47,7 +50,7 @@ async function makeCrewAntags(role: string, count: number, restricted: string[],
   return c.length > 0;
 }
 
-const ACTIONS: Record<string, { label: string; run(admin: Player): Promise<boolean> | boolean }> = {
+const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<boolean> | boolean }> = {
   traitors: { label: "Make Traitors", run: async () => makeCrewAntags("traitor", 3, ["Cyborg", "AI", ...SECURITY_JOBS], (h) => void import("../game/antag/traitor").then((m) => m.makeTraitor(h))) },
   changelings: { label: "Make Changelings", run: async () => makeCrewAntags("changeling", 3, ["Cyborg", "AI", ...SECURITY_JOBS], (h) => void import("../game/antag/changeling").then((m) => m.makeChangeling(h))) },
   revs: { label: "Make Revs", run: async () => {
@@ -106,183 +109,195 @@ const ACTIONS: Record<string, { label: string; run(admin: Player): Promise<boole
     }
     return true;
   } },
-  centcom: { label: "Make CentCom Response Team (Requires Ghosts)", run: (admin) => {
-    ertSetup(admin, "centcom_official");
-    return true;
-  } },
+  centcom: { label: "Make CentCom Response Team (Requires Ghosts)", run: (admin) => makeEmergencyResponseTeam(admin) },
   abductors: { label: "Make Abductor Team (Requires Ghosts)", run: async () => (await import("../game/events/events")).SSevents.trigger("abductor") },
   revenant: { label: "Make Revenant (Requires Ghost)", run: async () => {
     (await import("../game/antag/revenant")).makeRevenant();
     return true;
   } },
-  aliens: { label: "Make Aliens (Requires Ghosts)", run: async () => (await import("../game/events/events")).SSevents.trigger("alien_infestation") },
-  ninja: { label: "Make Space Ninja (Requires Ghosts)", run: async () => (await import("../game/events/events")).SSevents.trigger("ninja") },
+  // Topic only: the panel has no links to these
+  aliens: { run: async () => (await import("../game/events/events")).SSevents.trigger("alien_infestation") },
+  ninja: { run: async () => (await import("../game/events/events")).SSevents.trigger("ninja") },
+  deathsquad: { run: (admin) => makeEmergencyResponseTeam(admin, "/datum/ert/deathsquad") },
+};
+
+/** The makeAntag Topic's admin messages: said before it starts (if anything), then on success and on failure. The
+ * ninja and aliens report before they run and say nothing after. A failure is logged as "failed to <failed>". */
+const REPORTS: Record<string, { before?: string; success?: string; failure?: string; failed?: string }> = {
+  traitors: { success: "created traitors.", failure: "tried to create traitors. Unfortunately, there were no candidates available.", failed: "create traitors" },
+  changelings: { success: "created changelings.", failure: "tried to create changelings. Unfortunately, there were no candidates available.", failed: "create changelings" },
+  revs: { success: "started a revolution.", failure: "tried to start a revolution. Unfortunately, there were no candidates available.", failed: "start a revolution" },
+  cult: { success: "started a cult.", failure: "tried to start a cult. Unfortunately, there were no candidates available.", failed: "start a cult" },
+  wizard: { before: "is creating a wizard...", success: "created a wizard.", failure: "tried to create a wizard. Unfortunately, there were no candidates available.", failed: "create a wizard" },
+  nukeops: { before: "is creating a nuke team...", success: "created a nuke team.", failure: "tried to create a nuke team. Unfortunately, there were not enough candidates available.", failed: "create a nuke team" },
+  ninja: { before: "spawned a ninja." },
+  aliens: { before: "started an alien infestation." },
+  deathsquad: { before: "is creating a death squad...", success: "created a death squad.", failure: "tried to create a death squad. Unfortunately, there were not enough candidates available.", failed: "create a death squad" },
+  blob: { before: "spawned a blob." },
+  centcom: { before: "is creating a CentCom response team...", success: "created a CentCom response team.", failure: "tried to create a CentCom response team. Unfortunately, there were not enough candidates available.", failed: "create a CentCom response team" },
+  abductors: { before: "is creating an abductor team...", success: "created an abductor team.", failure: "tried to create an abductor team. Unfortunatly there were not enough candidates available.", failed: "create an abductor team" },
+  clockcult: { success: "started a clockwork cult.", failure: "tried to start a clockwork cult. Unfortunately, there were no candidates available.", failed: "start a clockwork cult" },
+  revenant: { success: "created a revenant.", failure: "tried to create a revenant. Unfortunately, there were no candidates available.", failed: "create a revenant" },
 };
 
 function openOneClick(p: Player) {
-  const html = Object.entries(ACTIONS).map(([k, a]) => `<a href='#' data-act='make' data-p='${e(JSON.stringify({ antag: k }))}'>${e(a.label)}</a>`).join("<br>");
+  const html = Object.entries(ACTIONS)
+    .filter(([, a]) => a.label)
+    .map(([k, a]) => `<a href='#' data-act='make' data-p='${e(JSON.stringify({ antag: k }))}'>${e(a.label!)}</a><br>`)
+    .join("");
   p.openWindow({ id: "oneclick:panel", kind: "browse", title: "Quick-Create Antagonist", width: 400, height: 400, data: { html } });
 }
 registerUI("oneclick", async (p, _action, params) => {
-  if (!p.checkRights(R_FUN)) return;
-  const a = ACTIONS[String(params.antag)];
+  if (!p.checkRights(R_ADMIN)) return;
+  if (!SSticker.mode) return p.toChat("<span class='danger'>Not until the round starts!</span>");
+  const key = String(params.antag);
+  const a = ACTIONS[key];
   if (!a) return;
-  log(LogCategory.Admin, `${p.ckey} used one-click antag: ${a.label}`);
-  messageAdmins(`${e(p.ckey)} is creating antagonists: ${e(a.label)}`);
+  const who = keyName(p.mob ?? p.ckey);
+  const report = (text: string | undefined) => {
+    if (!text) return;
+    messageAdmins(`${e(who)} ${e(text)}`);
+    log(LogCategory.Admin, `${who} ${text}`);
+  };
+  const r = REPORTS[key];
+  report(r.before);
   const ok = await a.run(p);
-  p.toChat(ok ? `<span class='adminnotice'>${e(a.label)}: done.</span>` : `<span class='adminnotice'>${e(a.label)}: failed (not enough candidates).</span>`);
+  if (ok) report(r.success);
+  else if (r.failure) {
+    messageAdmins(`${e(who)} ${e(r.failure)}`);
+    log(LogCategory.Admin, `${who} failed to ${r.failed}.`);
+  }
 });
-addVerb({ name: "one_click_antag", label: "Create Antagonist", category: "Fun", rights: R_FUN, run: (p) => openOneClick(p) });
+addVerb({ name: "one_click_antag", label: "Create Antagonist", category: "Admin", rights: R_FUN, run: (p) => openOneClick(p) });
 
 // ---- emergency response teams ----
-interface ErtTemplate {
-  code: string;
+/** The Customize ERT window's settings (presentpreflikepicker's mainsettings) */
+interface ErtSettings {
+  template: ErtTemplate;
   teamsize: number;
-  opendoors: boolean;
-  leader: string;
-  roles: string[];
-  renameTeam?: string;
   mission: string;
-  polldesc?: string;
+  polldesc: string;
+  enforceHuman: boolean;
+  openArmory: boolean;
 }
-/** /datum/antagonist/ert roles: name, rank and outfit */
-const ROLES: Record<string, { name: string; role: string; outfit: string; holy?: boolean }> = {
-  security: { name: "Emergency Response Officer", role: "Security Officer", outfit: "/datum/outfit/ert/security" },
-  security_red: { name: "Emergency Response Officer", role: "Security Officer", outfit: "/datum/outfit/ert/security/alert" },
-  engineer: { name: "Emergency Response Officer", role: "Engineer", outfit: "/datum/outfit/ert/engineer" },
-  engineer_red: { name: "Emergency Response Officer", role: "Engineer", outfit: "/datum/outfit/ert/engineer/alert" },
-  medic: { name: "Emergency Response Officer", role: "Medical Officer", outfit: "/datum/outfit/ert/medic" },
-  medic_red: { name: "Emergency Response Officer", role: "Medical Officer", outfit: "/datum/outfit/ert/medic/alert" },
-  commander: { name: "Emergency Response Officer", role: "Commander", outfit: "/datum/outfit/ert/commander" },
-  commander_red: { name: "Emergency Response Officer", role: "Commander", outfit: "/datum/outfit/ert/commander/alert" },
-  deathsquad: { name: "Deathsquad Trooper", role: "Trooper", outfit: "/datum/outfit/death_commando" },
-  deathsquad_leader: { name: "Deathsquad Officer", role: "Officer", outfit: "/datum/outfit/death_commando" },
-  medic_inquisitor: { name: "Emergency Response Officer", role: "Medical Officer", outfit: "/datum/outfit/ert/medic/inquisitor" },
-  security_inquisitor: { name: "Emergency Response Officer", role: "Security Officer", outfit: "/datum/outfit/ert/security/inquisitor" },
-  chaplain_inquisitor: { name: "Emergency Response Officer", role: "Chaplain", outfit: "/datum/outfit/ert/chaplain/inquisitor", holy: true },
-  commander_inquisitor: { name: "Emergency Response Officer", role: "Commander", outfit: "/datum/outfit/ert/commander/inquisitor", holy: true },
-  janitor: { name: "Emergency Response Officer", role: "Janitor", outfit: "/datum/outfit/ert/janitor" },
-  janitor_heavy: { name: "Emergency Response Officer", role: "Heavy Duty Janitor", outfit: "/datum/outfit/ert/janitor/heavy" },
-  official: { name: "CentCom Official", role: "CentCom Official", outfit: "/datum/outfit/centcom_official" },
-};
-const TEMPLATES: Record<string, ErtTemplate> = {
-  blue: { code: "Blue", teamsize: 5, opendoors: false, leader: "commander", roles: ["security", "medic", "engineer"], mission: "Assist the station." },
-  amber: { code: "Amber", teamsize: 5, opendoors: true, leader: "commander", roles: ["security", "medic", "engineer"], mission: "Assist the station." },
-  red: { code: "Red", teamsize: 5, opendoors: true, leader: "commander_red", roles: ["security_red", "medic_red", "engineer_red"], mission: "Assist the station." },
-  deathsquad: { code: "Delta", teamsize: 5, opendoors: true, leader: "deathsquad_leader", roles: ["deathsquad"], renameTeam: "Deathsquad", mission: "Leave no witnesses.", polldesc: "an elite Nanotrasen Strike Team" },
-  centcom_official: { code: "Green", teamsize: 1, opendoors: false, leader: "official", roles: ["official"], renameTeam: "CentCom Officials", get mission() { return `Conduct a routine performance review of ${stationName()} and its Captain.`; }, polldesc: "a CentCom Official" },
-  inquisition: { code: "", teamsize: 5, opendoors: true, leader: "commander_inquisitor", roles: ["chaplain_inquisitor", "security_inquisitor", "medic_inquisitor"], renameTeam: "Inquisition", mission: "Destroy any traces of paranormal activity aboard the station.", polldesc: "a Nanotrasen paranormal response team" },
-  janitor: { code: "", teamsize: 4, opendoors: false, leader: "janitor_heavy", roles: ["janitor", "janitor_heavy"], renameTeam: "Janitor", mission: "Clean up EVERYTHING.", polldesc: "a Nanotrasen Janitorial Response Team" },
-};
-const pollDesc = (t: ErtTemplate) => t.polldesc ?? `a Code ${t.code} Nanotrasen Emergency Response Team`;
 
-/** /datum/antagonist/ert */
-export class ErtMember extends AntagDatum {
-  role = "";
-  leader = false;
-  mission = "";
-  outfit = "";
-  /** The chaplain and the inquisitor commander are holy */
-  holy = false;
-  /** /datum/antagonist/ert/official: a lone CentCom official with a different briefing */
-  official = false;
-  override onGain() {
-    const mission = new CustomObjective(this.owner, this.mission);
-    mission.completed = true;
-    this.objectives.push(mission);
-    this.equipErt();
-    super.onGain();
-    if (this.holy && this.owner) this.owner.isHoly = true;
-  }
-  /** equipERT(), then update_name(): "<rank> <name>" */
-  private equipErt() {
-    const h = this.body;
-    if (!(h instanceof Human)) return;
-    equipOutfit(h, this.outfit);
-    h.name = h.realName = `${this.role} ${h.realName}`;
-  }
-  override greet() {
-    const h = this.body;
-    if (!h) return;
-    h.toChat(`<B><font size=3 color=red>You are the ${e(this.name)}.</font></B>`);
-    if (this.official) {
-      h.toChat(`Central Command is sending you to ${e(stationName())} with the task: ${e(this.mission)}`);
-      return;
+/** Each admin's open Customize ERT window, and what it resolves with */
+const pending = new Map<Player, { s: ErtSettings; done(s: ErtSettings | null): void }>();
+
+/** makeERTTemplateModified(): a new template resets the size, mission, poll description and armory doors */
+function settingsFor(template: ErtTemplate, enforceHuman: boolean): ErtSettings {
+  return { template, teamsize: template.teamsize, mission: template.mission, polldesc: template.polldesc, enforceHuman, openArmory: template.opendoors };
+}
+
+function showErtWindow(p: Player, s: ErtSettings) {
+  const link = (act: string, label: string, extra = "") => `<a href='#' data-act='${act}' data-p='{}'${extra}>${label}</a>`;
+  const yesNo = (v: boolean) => (v ? "Yes" : "No");
+  const templates = ertTemplateTypes()
+    .map((t) => `<a href='#' data-act='template' data-p='${e(JSON.stringify({ t }))}'>${t === s.template.type ? `<b>${t}</b>` : t}</a>`)
+    .join("<br>");
+  const html = `<b>Customize ERT</b><hr>Template:<br>${templates}<br><br>Team Size: ${s.teamsize} ${link("teamsize", "(set)", " data-prompt='Team Size'")}<br>Mission: ${e(s.mission)} ${link("mission", "(set)", " data-prompt='Mission'")}<br>Ghost poll description: ${e(s.polldesc)} ${link("polldesc", "(set)", " data-prompt='Ghost poll description'")}<br>Enforce human authority: ${link("human", yesNo(s.enforceHuman))}<br>Open armory doors: ${link("armory", yesNo(s.openArmory))}<hr>${link("send", "<b>Ok</b>")}`;
+  p.openWindow({ id: ERT_WINDOW, kind: "browse", title: "Customize ERT", width: 600, height: 420, data: { html } });
+}
+const ERT_WINDOW = "ert:setup";
+
+registerUI("ert", (p, action, params) => {
+  const open = pending.get(p);
+  if (!open) return;
+  const s = open.s;
+  const v = typeof params.value === "string" ? params.value : "";
+  switch (action) {
+    case "template": {
+      const t = makeErtTemplate(String(params.t));
+      if (t) open.s = settingsFor(t, s.enforceHuman);
+      break;
     }
-    let desc = `Your squad is being sent on a mission to ${stationName()} by Nanotrasen's Security Division.`;
-    desc += this.leader ? " Lead your squad to ensure the completion of the mission. Board the shuttle when your team is ready." : " Follow orders given to you by your squad leader.";
-    if (!this.leader && this.name !== "Deathsquad Trooper") desc += "Avoid civilian casualties when possible.";
-    desc += `<BR><B>Your Mission</B> : ${e(this.mission)}`;
-    h.toChat(desc);
+    case "teamsize":
+      if (v.trim() && Number.isFinite(Number(v))) s.teamsize = Number(v);
+      break;
+    case "mission":
+      s.mission = v;
+      break;
+    case "polldesc":
+      s.polldesc = v;
+      break;
+    case "human":
+      s.enforceHuman = !s.enforceHuman;
+      break;
+    case "armory":
+      s.openArmory = !s.openArmory;
+      break;
+    case "send":
+      pending.delete(p);
+      p.closeWindow(ERT_WINDOW);
+      open.done(open.s);
+      return;
   }
-}
-
-interface ErtSettings { template: string; teamsize: number; mission: string; polldesc: string; enforceHuman: boolean; openArmory: boolean }
-const pending = new Map<Player, ErtSettings>();
-function ertSetup(p: Player, template: string) {
-  const t = TEMPLATES[template];
-  const s: ErtSettings = pending.get(p) && pending.get(p)!.template === template ? pending.get(p)! : { template, teamsize: t.teamsize, mission: t.mission, polldesc: pollDesc(t), enforceHuman: true, openArmory: t.opendoors };
-  pending.set(p, s);
-  const a = (act: string, label: string, extra = "") => `<a href='#' data-act='${act}' data-p='{}'${extra}>${label}</a>`;
-  const tl = Object.keys(TEMPLATES).map((k) => `<a href='#' data-act='template' data-p='${e(JSON.stringify({ t: k }))}'>${k === template ? `<b>${k}</b>` : k}</a>`).join(" ");
-  const html = `<b>Customize ERT</b><hr>Template: ${tl}<br>Team Size: ${s.teamsize} ${a("teamsize", "(set)", " data-prompt='Team size'")}<br>Mission: ${e(s.mission)} ${a("mission", "(set)", " data-prompt='Mission'")}<br>Ghost poll description: ${e(s.polldesc)} ${a("polldesc", "(set)", " data-prompt='Poll description'")}<br>Enforce human authority: ${a("human", s.enforceHuman ? "Yes" : "No")}<br>Open armory doors: ${a("armory", s.openArmory ? "Yes" : "No")}<hr>${a("send", "<b>Ok</b>")}`;
-  p.openWindow({ id: "ert:setup", kind: "browse", title: "Customize ERT", width: 600, height: 320, data: { html } });
-}
-registerUI("ert", async (p, action, params) => {
-  if (!p.checkRights(R_FUN)) return;
-  const s = pending.get(p);
-  if (action === "template" && TEMPLATES[String(params.t)]) return ertSetup(p, String(params.t));
-  if (!s) return;
-  const v = typeof params.value === "string" ? params.value.trim() : "";
-  if (action === "teamsize" && Number(v) > 0) s.teamsize = Math.min(20, Math.floor(Number(v)));
-  if (action === "mission" && v) s.mission = v.slice(0, 300);
-  if (action === "polldesc" && v) s.polldesc = v.slice(0, 200);
-  if (action === "human") s.enforceHuman = !s.enforceHuman;
-  if (action === "armory") s.openArmory = !s.openArmory;
-  if (action !== "send") return ertSetup(p, s.template);
-  p.closeWindow("ert:setup");
+  showErtWindow(p, open.s);
+});
+world.events.on("uiClosed", (p: Player, id: string) => {
+  if (id !== ERT_WINDOW) return;
+  const open = pending.get(p);
   pending.delete(p);
-  const n = await makeErt(s);
-  p.toChat(`<span class='adminnotice'>${n ? `${n} responders sent.` : "No ghosts volunteered."}</span>`);
+  open?.done(null);
 });
 
-/** makeEmergencyresponseteam() */
-export async function makeErt(s: ErtSettings, volunteers?: Player[]) {
-  const t = TEMPLATES[s.template];
-  const candidates = shuffle([...(volunteers ?? (await pollGhosts(`Do you wish to be considered for ${s.polldesc} ?`, 30)))]);
-  if (!candidates.length) return 0;
-  const spawns = landmarks("/obj/effect/landmark/ert_spawn").map((l) => l.getTurf()!).filter(Boolean);
-  let numagents = Math.min(s.teamsize, candidates.length);
-  let spawned = 0;
+/** makeEmergencyresponseteam(): customise the template, then poll the ghosts and send them in */
+export async function makeEmergencyResponseTeam(admin: Player, templateType = "/datum/ert/centcom_official"): Promise<boolean> {
+  const template = makeErtTemplate(templateType);
+  if (!template) return false;
+  const s = settingsFor(template, settings.game.enforceHumanAuthority);
+  pending.get(admin)?.done(null);
+  const chosen = await new Promise<ErtSettings | null>((done) => {
+    pending.set(admin, { s, done });
+    showErtWindow(admin, s);
+  });
+  return chosen ? sendErt(chosen) : false;
+}
+
+/** The second half of makeEmergencyresponseteam(): the team, its mission, and a body for each volunteer */
+export async function sendErt(s: ErtSettings, candidates?: Player[]): Promise<boolean> {
+  const ertemplate = { ...s.template, teamsize: s.teamsize, mission: s.mission, polldesc: s.polldesc, enforceHuman: s.enforceHuman, opendoors: s.openArmory };
+  candidates = [...(candidates ?? (await pollGhostCandidates(`Do you wish to be considered for ${ertemplate.polldesc} ?`, "deathsquad", null)))];
+  if (!candidates.length) return false;
+  let numagents = Math.min(ertemplate.teamsize, candidates.length);
+  // Create the team, and its objective
+  const ertTeam = new ErtTeam();
+  if (ertemplate.renameTeam) ertTeam.name = ertemplate.renameTeam;
+  const missionobj = new CustomObjective(null, ertemplate.mission);
+  missionobj.team = ertTeam;
+  missionobj.completed = true;
+  ertTeam.objectives.push(missionobj);
+  ertTeam.mission = missionobj;
+
+  const spawnpoints = landmarks("/obj/effect/landmark/ert_spawn").flatMap((l) => l.getTurf() ?? []);
+  let teamSpawned = 0;
   while (numagents && candidates.length) {
-    // not enough spawn points: this one's unlucky
-    if (numagents > spawns.length) {
+    // This one's unlucky: not enough spawn points
+    if (numagents > spawnpoints.length) {
       numagents--;
       continue;
     }
-    const p = candidates.shift()!;
-    const h = makeBody(p, spawns[numagents - 1]);
-    if (s.enforceHuman && h.species.id !== "human") h.setSpecies("human");
-    const roleKey = numagents === 1 ? t.leader : t.roles[(numagents - 1) % t.roles.length];
-    const r = ROLES[roleKey];
-    const a = new ErtMember();
-    a.official = roleKey === "official";
-    a.outfit = r.outfit;
-    a.holy = !!r.holy;
-    a.name = r.name;
-    a.role = r.role;
-    a.leader = numagents === 1;
-    a.mission = s.mission;
-    mindOf(h).addAntagDatum(a);
-    log(LogCategory.Game, `${p.ckey} has been selected as an ${r.name}`);
+    const spawnloc = spawnpoints[numagents - 1];
+    const chosen = pickNTake(candidates)!;
+    if (!chosen.ckey) continue;
+    // The body
+    const operative = world.spawn<Human>("/mob/living/carbon/human", spawnloc);
+    applyPrefsToHuman(operative, chosen);
+    chosen.setMob(operative);
+    // The original also tests "!changesource_flags & ERT_SPAWN", which its precedence makes always false
+    if (ertemplate.enforceHuman) operative.setSpecies("human");
+    // The antagonist datum: the leader last, the roles in turn before
+    const Role = numagents === 1 ? ertemplate.leaderRole : ertemplate.roles[(numagents - 1) % ertemplate.roles.length];
+    const ertAntag = new Role();
+    const mind = mindOf(operative);
+    mind.addAntagDatum(ertAntag, ertTeam);
+    mind.assignedRole = ertAntag.name;
+    log(LogCategory.Game, `${keyName(operative)} has been selected as an ${ertAntag.name}`);
     numagents--;
-    spawned++;
+    teamSpawned++;
   }
-  if (spawned) messageAdmins(`${e(s.polldesc)} has spawned with the mission: ${e(s.mission)}`);
+  if (teamSpawned) messageAdmins(`${e(ertemplate.polldesc)} has spawned with the mission: ${e(ertemplate.mission)}`);
   // Open the armory doors
-  if (s.openArmory) for (const d of world.atoms.values()) if (d.isType("/obj/machinery/door/poddoor/ert")) (d as typeof d & { open?(): void }).open?.();
-  return spawned;
+  if (ertemplate.opendoors) for (const d of world.atoms.values()) if (d.isType("/obj/machinery/door/poddoor/ert")) (d as typeof d & { open?(): void }).open?.();
+  return true;
 }
-addVerb({ name: "make_ert", label: "Make Emergency Response Team", category: "Fun", rights: R_FUN, run: (p) => ertSetup(p, "amber") });
-addVerb({ name: "make_deathsquad", label: "Make Deathsquad", category: "Fun", rights: R_FUN, run: (p) => ertSetup(p, "deathsquad") });
-

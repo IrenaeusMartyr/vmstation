@@ -40,7 +40,7 @@ import { BloodBrother } from "../antag/brothers";
 import { Ninja } from "../antag/ninja";
 import { Fugitive } from "../antag/fugitives";
 import { AshWalkerAntag, PirateAntag } from "../ghost_roles";
-import { ErtMember } from "../../admin/one_click";
+import { Ert } from "../antag/ert";
 import { Wizard } from "../antag/wizard";
 
 const e = escapeHtml;
@@ -456,7 +456,7 @@ const syndicateCrap = (): [AntagClass, string][] => [
   [Ninja, "FOR THE SPIDER CLAN!"],
   [Fugitive, "FOR FREEDOM!"],
   [AshWalkerAntag, "I HAVE NO IDEA WHAT THIS THING DOES!"],
-  [ErtMember, "FOR NANOTRASEN!"],
+  [Ert, "FOR NANOTRASEN!"],
   [PirateAntag, "FOR ME MATEYS!"],
   [Wizard, "FOR THE FEDERATION!"],
 ];
