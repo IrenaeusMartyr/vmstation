@@ -19,7 +19,6 @@ import { prompts } from "../input";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { minorAnnounce } from "../announce";
 import { rand } from "../util";
 
 const e = escapeHtml;
@@ -385,15 +384,6 @@ export function takeLatejoinCore(ai: AI): boolean {
   }
   return false;
 }
-world.events.on("aiLatejoined", (ai: AI) => {
-  takeLatejoinCore(ai);
-  // announce(): held until the round has started, which it has
-  const T = ai.getTurf();
-  minorAnnounce(`${ai.name} has been downloaded to an empty bluespace-networked AI core at ${T ? `${T.area.name} (${T.x}, ${T.y}, ${T.z})` : "an unknown location"}.`);
-});
-world.events.on("aiLatejoinCheck", (out: { available: boolean }) => {
-  if (latejoinCoreAvailable()) out.available = true;
-});
 /** special_check_latejoin(): an AI can only latejoin if a networked core is available */
 export function latejoinCoreAvailable() {
   for (const P of latejoinAiCores) if (P.isAvailable()) return true;

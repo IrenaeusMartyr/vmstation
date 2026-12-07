@@ -5,7 +5,7 @@ import { registerType } from "../../engine/registry";
 import { Machinery } from "./machinery";
 import { Radio, FREQS, broadcast } from "../radio";
 import type { Human } from "../mobs/human";
-import { departmentOf } from "../jobs";
+import { pick } from "../util";
 
 export class AnnouncementSystem extends Machinery {
   override type = "/obj/machinery/announcement_system";
@@ -31,11 +31,17 @@ export class AnnouncementSystem extends Machinery {
   }
 }
 
-world.events.on("announceArrival", (h: Human, rank: string, isHead: boolean) => {
-  const aas = [...world.instancesOf(AnnouncementSystem)].find((a) => !a.destroyed && a.z === world.stationZ);
-  if (!aas) return;
-  aas.announce("ARRIVAL", h.realName, rank);
-  if (isHead) aas.announce("NEWHEAD", h.realName, rank, [rank === "Captain" ? "Command" : departmentOf(rank)]);
+/** AnnounceArrival(): a random announcement system tells the station who just arrived */
+world.events.on("announceArrival", (h: Human, rank: string) => {
+  const mind = h.mind;
+  if (h.destroyed || !mind || mind.assignedRole === "Cyborg" || mind.assignedRole === mind.specialRole) return;
+  const systems = [...world.instancesOf(AnnouncementSystem)].filter((a) => !a.destroyed);
+  if (systems.length) pick(systems).announce("ARRIVAL", h.realName, rank);
+});
+/** announce_head(): the new department head, told on their department channels */
+world.events.on("announceNewHead", (h: Human, channels: string[]) => {
+  const systems = [...world.instancesOf(AnnouncementSystem)].filter((a) => !a.destroyed);
+  if (systems.length) pick(systems).announce("NEWHEAD", h.realName, h.job ?? "", channels);
 });
 
 registerType("/obj/machinery/announcement_system", AnnouncementSystem);

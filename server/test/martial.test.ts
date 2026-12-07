@@ -76,7 +76,7 @@ test("martial arts", async () => {
   assert.ok(D.getStaminaLoss() > 0 && D.getBruteLoss() === 0, "boxing does stamina damage");
 
   // The cook
-  world.events.emit("jobEquipped", C, "Cook");
+  (await import("../src/game/jobs")).equipRank(C, "Cook", false, null);
   assert.ok(M.martialArtOf(C) instanceof M.CloseQuartersCooking, "the cook knows CQC");
   assert.equal(M.martialArtOf(C)!.canUse(C), !!C.getTurf().area.isType("/area/crew_quarters/kitchen"));
 

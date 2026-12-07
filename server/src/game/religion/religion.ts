@@ -24,13 +24,14 @@ import { Soulstone } from "../antag/constructs";
 import { CultBastard } from "../antag/cult_items";
 import { isCultist, removeCultist } from "../antag/cult";
 import { mindOf } from "../mind";
+import { Job, registerJob } from "../jobs";
+import { DEFAULT_DEITY, DEFAULT_RELIGION } from "../mobs/naming";
+import type { Player } from "../../net/player";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob, pThem, pTheyre } from "../util";
 
 const e = escapeHtml;
-const DEFAULT_RELIGION = "Christianity";
-const DEFAULT_DEITY = "Space Jesus";
 /** BRUTELOSS: the suicide is brute damage */
 const BRUTELOSS = 1;
 
@@ -381,40 +382,42 @@ function bookNameFor(newReligion: string, H: Human, B: Bible): string {
   }
 }
 
-/** /datum/job/chaplain/after_spawn(): the chaplain is holy, and founds the station's religion or joins it */
-world.events.on("jobEquipped", (H: Human, title: string) => {
-  if (title !== "Chaplain") {
-    return;
-  }
-  if (H.mind) {
-    mindOf(H).isHoly = true;
-  }
-  const B = world.spawn<Bible>("/obj/item/storage/book/bible/booze", H);
-  if (religion.name) {
-    B.deityName = religion.deity ?? B.deityName;
-    B.name = religion.bibleName ?? B.name;
-    if (religion.bibleIconState) {
-      B.iconState = religion.bibleIconState;
+/** /datum/job/chaplain: the chaplain is holy, and founds the station's religion or joins it */
+class ChaplainJob extends Job {
+  override afterSpawn(H: Mob, M: Player | null, latejoin: boolean): void {
+    super.afterSpawn(H, M, latejoin);
+    if (!(H instanceof Human)) return;
+    if (H.mind) {
+      mindOf(H).isHoly = true;
     }
-    if (religion.bibleItemState) {
-      B.itemState = religion.bibleItemState;
+    const B = world.spawn<Bible>("/obj/item/storage/book/bible/booze", H);
+    if (religion.name) {
+      B.deityName = religion.deity ?? B.deityName;
+      B.name = religion.bibleName ?? B.name;
+      if (religion.bibleIconState) {
+        B.iconState = religion.bibleIconState;
+      }
+      if (religion.bibleItemState) {
+        B.itemState = religion.bibleItemState;
+      }
+      H.toChat(`There is already an established religion onboard the station. You are an acolyte of ${e(religion.deity ?? "")}. Defer to the Chaplain.`);
+      equipInOneOfSlots(H, B, [["backpack", SLOT_IN_BACKPACK]]);
+      const N = world.spawn<Item>(holyWeaponTypeHook.get() ?? "/obj/item/nullrod", H);
+      H.putInHands(N);
+      return;
     }
-    H.toChat(`There is already an established religion onboard the station. You are an acolyte of ${e(religion.deity ?? "")}. Defer to the Chaplain.`);
+    const names = M?.prefs.customNames;
+    const newReligion = names?.religion || DEFAULT_RELIGION;
+    B.deityName = names?.deity || DEFAULT_DEITY;
+    B.name = bookNameFor(newReligion, H, B);
+    religion.name = newReligion;
+    religion.bibleName = B.name;
+    religion.deity = B.deityName;
     equipInOneOfSlots(H, B, [["backpack", SLOT_IN_BACKPACK]]);
-    const N = world.spawn<Item>(holyWeaponTypeHook.get() ?? "/obj/item/nullrod", H);
-    H.putInHands(N);
-    return;
+    log(LogCategory.Game, `religion_name: ${newReligion}; religion_deity: ${B.deityName}`);
   }
-  const names = H.client?.prefs.customNames;
-  const newReligion = names?.religion || DEFAULT_RELIGION;
-  B.deityName = names?.deity || DEFAULT_DEITY;
-  B.name = bookNameFor(newReligion, H, B);
-  religion.name = newReligion;
-  religion.bibleName = B.name;
-  religion.deity = B.deityName;
-  equipInOneOfSlots(H, B, [["backpack", SLOT_IN_BACKPACK]]);
-  log(LogCategory.Game, `religion_name: ${newReligion}; religion_deity: ${B.deityName}`);
-});
+}
+registerJob("/datum/job/chaplain", ChaplainJob);
 
 /** GLOB.holy_weapon_type, owned by the null rod */
 export const holyWeaponTypeHook: { get(): string | null } = { get: () => null };

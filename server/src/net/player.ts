@@ -25,6 +25,27 @@ interface Known {
   y: number;
 }
 
+/** The backbag preferences (GLOB.backbaglist) */
+export enum Backbag {
+  DepartmentBackpack = "Department Backpack",
+  DepartmentSatchel = "Department Satchel",
+  DepartmentDuffelBag = "Department Duffel Bag",
+  GreyBackpack = "Grey Backpack",
+  GreySatchel = "Grey Satchel",
+  GreyDuffelBag = "Grey Duffel Bag",
+  LeatherSatchel = "Leather Satchel",
+}
+
+/** The security departments an officer may prefer to be posted to (GLOB.security_depts_prefs) */
+export enum SecurityDepartment {
+  Random = "Random",
+  None = "None",
+  Engineering = "Engineering",
+  Medical = "Medical",
+  Science = "Science",
+  Supply = "Supply",
+}
+
 /** GLOB.uplink_spawn_loc_list: the items a traitor's uplink can be hidden in */
 export enum UplinkSpawnLoc {
   Pda = "PDA",
@@ -49,11 +70,13 @@ export interface Preferences {
   underwear: string;
   undershirt: string;
   socks: string;
-  backpack: string;
+  backpack: Backbag;
+  /** prefered_security_department */
+  preferedSecurityDepartment: SecurityDepartment;
   /** uplink_spawn_loc: where a traitor's uplink is hidden */
   uplinkSpawnLoc: UplinkSpawnLoc;
   jobPrefs: Record<string, "high" | "medium" | "low" | "never">;
-  /** custom_names: the names picked for roles (religion, deity) */
+  /** custom_names: the names picked for roles (the clown, the AI, the chaplain's religion and deity...) */
   customNames?: Record<string, string>;
   /** Become an assistant if no job pref is available */
   joinAsAssistant: boolean;
@@ -107,7 +130,8 @@ export function defaultPreferences(name: string): Preferences {
     underwear: "Nude",
     undershirt: "Nude",
     socks: "Nude",
-    backpack: "Backpack",
+    backpack: Backbag.DepartmentBackpack,
+    preferedSecurityDepartment: SecurityDepartment.Random,
     uplinkSpawnLoc: UplinkSpawnLoc.Pda,
     jobPrefs: { Assistant: "high" },
     joinAsAssistant: true,

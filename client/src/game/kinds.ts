@@ -255,6 +255,14 @@ registerWindow("prefs", (c) => {
         b("Always Random Name: "), link(p.randomName ? "Yes" : "No", () => send({ randomName: !p.randomName })), br(), br(),
         b("Gender: "), link(p.gender === "male" ? "Male" : p.gender === "female" ? "Female" : "Plural", () => send({ gender: p.gender === "male" ? "female" : "male" })), br(),
         b("Age: "), link(String(p.age), () => { const a = window.prompt("Choose your character's age (17-85):", String(p.age)); if (a) send({ age: Number(a) }); }), br(),
+        b("Special Names:"), br(),
+        // The role names, a line break between each group
+        ...(d.customNames as { id: string; prefName: string; qdesc: string; group: string; value: string }[]).flatMap((n, i, all) => [
+          i && all[i - 1].group !== n.group ? br() : "",
+          link(`${n.prefName}: ${n.value}`, () => { const v = window.prompt(`Choose your character's ${n.qdesc}:`, n.value); if (v !== null) send({ customName: { id: n.id, name: v } }); }), " ",
+        ]), br(), br(),
+        b("Custom Job Preferences:"), br(),
+        b("Preferred Security Department: "), pick("Preferred security department", "preferedSecurityDepartment", d.securityDepartments, p.preferedSecurityDepartment ?? "Random"), br(),
       ),
       h("td", { valign: "top" }, preview),
     )));

@@ -30,7 +30,7 @@ test("bible", async () => {
   // The first chaplain founds the religion; their bible is titled for it
   const chaplain = human();
   chaplain.job = "Chaplain";
-  world.events.emit("jobEquipped", chaplain, "Chaplain");
+  (await import("../src/game/jobs")).equipRank(chaplain, "Chaplain", false, null);
   assert.ok(mindOf(chaplain).isHoly, "the chaplain is holy");
   assert.equal(religion.name, "Christianity");
   assert.equal(religion.deity, "Space Jesus");
@@ -42,7 +42,7 @@ test("bible", async () => {
 
   // A second chaplain is an acolyte, with a null rod
   const acolyte = human();
-  world.events.emit("jobEquipped", acolyte, "Chaplain");
+  (await import("../src/game/jobs")).equipRank(acolyte, "Chaplain", false, null);
   assert.ok(acolyte.held.some((i: any) => i?.isType("/obj/item/nullrod")), "an acolyte's null rod");
 
   // Healing: a hurt human is healed or beaten; whatever happens, the chaplain can't heal themself

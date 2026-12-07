@@ -8,7 +8,7 @@ import { escapeHtml } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { AI, Cyborg, spawnSilicon } from "../mobs/silicon";
+import { AI, Cyborg } from "../mobs/silicon";
 import { Bodypart, RobotChest, RobotHead } from "../mobs/bodyparts";
 import { MMI, Posibrain } from "./mmi";
 import { DEFAULT_AI_LAWID } from "./laws";
@@ -252,7 +252,9 @@ export class RobotSuit extends Item implements UIHost {
     if (user.unequip(M) === null) return true;
     const T = this.getTurf()!;
     const p = BM.client;
-    const O = spawnSilicon(p, "Cyborg", T) as Cyborg;
+    const O = world.spawn<Cyborg>("/mob/living/silicon/robot", T);
+    if (BM.mind) BM.mind.transferTo(O, true);
+    else p.setMob(O);
     let aisync = this.aisync;
     let lawsync = this.lawsync;
     // An MMI with its own lawset (a Syndicate MMI, a soul vessel) keeps it and stays unslaved

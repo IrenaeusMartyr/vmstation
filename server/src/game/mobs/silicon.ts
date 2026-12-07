@@ -14,7 +14,6 @@ import { world } from "../../engine/world";
 import { explosion } from "../explosion";
 import type { Turf } from "../../engine/turf";
 import type { Player } from "../../net/player";
-import { Airlock, Door } from "../machinery/doors";
 import { Machinery } from "../machinery/machinery";
 import { Cell } from "../combat/weapons";
 import { log, LogCategory } from "../../log";
@@ -1546,6 +1545,21 @@ export class Cyborg extends Silicon {
   customName = "";
   /** robot_suit: the endoskeleton it was built from, dropped when it is taken apart */
   robotSuit: Item | null = null;
+  /** TryConnectToAI(): slaved to the active AI with the fewest cyborgs */
+  tryConnectToAi(): boolean {
+    let selected: AI | null = null;
+    for (const A of world.instancesOf(AI)) {
+      if (A.stat === Stat.Dead || A.controlDisabled) continue;
+      if (!selected || selected.connectedRobots.length > A.connectedRobots.length) selected = A;
+    }
+    this.connectedAi = selected;
+    if (selected) {
+      this.lawsync();
+      this.lawupdate = true;
+      return true;
+    }
+    return false;
+  }
   /** get_standard_name(): "[designation ]braintype-ident", such as "Medical Cyborg-123" */
   getStandardName() {
     const designation = this.module ? `${this.module} ` : "";
@@ -2234,22 +2248,32 @@ export function createAI(loc: Turf, L: AiLaws | null, targetAi: Mob | null): AI 
   return A;
 }
 
-/** Silicon job spawns (called by the ticker for AI and Cyborg) */
-export function spawnSilicon(p: Player, title: string, t: Turf): Silicon {
-  const s = world.spawn<Silicon>(title === "AI" ? "/mob/living/silicon/ai" : "/mob/living/silicon/robot", t);
+/** The AI and cyborg jobs' equip(): AIize() and Robotize(). The new silicon takes the human's place and its player */
+export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Player | null): Silicon {
+  const s = world.spawn<Silicon>(title === "AI" ? "/mob/living/silicon/ai" : "/mob/living/silicon/robot", H.getTurf());
   if (s instanceof AI) {
-    const core = p.prefs.aiCore;
+    // The AI core display skin from their preferences
+    const core = p?.prefs.aiCore ?? "";
     s.core = ["claude", "chatgpt", "gemini", "grok"].includes(core) ? `llm:${core}` : "ai";
     if (s.core.startsWith("llm:")) s.setLawset("llm");
     s.icon = s.core.startsWith("llm:") ? "icons/vm/ai_llm" : "icons/mob/ai";
     s.updateIcon();
+    s.name = s.realName = H.realName;
   }
-  s.name = s.realName = title === "AI" ? pick(namesFile("ai")) : `${pick(["NTR", "TUR", "BOT", "SUN", "LIN", "KER", "XAN"])}-${Math.floor(Math.random() * 900 + 100)}`;
-  p.setMob(s);
+  if (s instanceof Cyborg) {
+    s.tryConnectToAi();
+    s.updateName();
+  }
+  const mind = H.mind;
+  if (mind) {
+    mind.assignedRole = title;
+    mind.transferTo(s);
+  } else p?.setMob(s);
+  H.qdel();
   s.toChat(`<b>You are ${title === "AI" ? "the AI" : "a Cyborg"}.</b>`);
   s.showLaws();
   if (s instanceof Cyborg) s.toChat("<span class='notice'>Choose your module with the button at the top of your screen.</span>");
-  log(LogCategory.Game, `${p.ckey} spawned as ${title} ${s.name}`);
+  log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${title} ${s.name}`);
   return s;
 }
 

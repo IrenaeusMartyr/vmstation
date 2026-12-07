@@ -14,8 +14,6 @@ import { Implant } from "../items/implants";
 import { addVerb } from "../verbs";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, pTheir } from "../util";
-import { explosion } from "../explosion";
-import { Trait } from "../../engine/traits";
 import { Granter } from "../spells/granters";
 
 const arts = new WeakMap<Human, MartialArt>();
@@ -940,11 +938,6 @@ export class OddMushroom extends Item {
     this.qdel();
   }
 }
-
-// The cook gets Close Quarters Cooking, the original "justacook"
-world.events.on("jobEquipped", (h: Human, job: string) => {
-  if (job === "Cook") newArt("under_siege")?.teach(h);
-});
 
 registerType("/obj/item/implant/krav_maga", KravMagaImplant);
 registerType("/obj/item/book/granter/martial", MartialGranter);

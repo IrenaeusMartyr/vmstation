@@ -640,6 +640,8 @@ export class Human extends Carbon {
   }
   /** job title, set by SSjob */
   job: string | null = null;
+  /** account_id: the bank account opened for their job */
+  accountId: number | null = null;
   mindRole: string | null = null;
   /** The stuff we're wearing */
   slots: Partial<Record<SlotName, Item | null>> = {};

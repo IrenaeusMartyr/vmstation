@@ -5,46 +5,185 @@ import { settings } from "../config";
 import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
+import { escapeHtml, type Atom } from "../engine/atom";
 import type { Item } from "../engine/item";
 import { Stat, type Mob } from "../engine/mob";
 import { Human, speciesPath, type SlotName } from "./mobs/human";
-import type { Player } from "../net/player";
+import { Backbag, type Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { shuffle, pick } from "./util";
-import { allStationAccess, ACCESS } from "./access";
+import { ACCESS } from "./access";
 import { openAccount } from "./economy";
 import { mindOf, type Mind } from "./mind";
+import { IdCard } from "./items/items";
+import { applyPrefName, CustomNameId } from "./mobs/naming";
 
-export interface Job {
-  id: string;
-  title: string;
-  department: string;
-  departmentFlag: number;
-  flag: number;
-  faction: string;
+/** /datum/job: a station job, its slots, access and outfit, and what happens when someone spawns as it */
+export class Job {
+  readonly id: string;
+  readonly title: string;
+  readonly department: string;
+  readonly departmentFlag: number;
+  readonly flag: number;
+  readonly faction: string;
   totalPositions: number;
   spawnPositions: number;
   /** The job's own slots, restored when it stops being the overflow role */
-  initialTotalPositions: number;
-  initialSpawnPositions: number;
-  currentPositions: number;
-  supervisors: string;
-  selectionColor: string;
-  outfit: string | null;
+  readonly initialTotalPositions: number;
+  readonly initialSpawnPositions: number;
+  currentPositions = 0;
+  readonly supervisors: string;
+  readonly selectionColor: string;
+  readonly outfit: string | null;
   access: number[];
   minimalAccess: number[];
   /** Hours of playtime needed */
-  expRequirements: number;
-  minimalPlayerAge: number;
-  displayOrder: number;
-  paycheck: number;
-  isHead: boolean;
-  silicon: boolean;
-  /** Original department_head: who's your boss (titles). The ID console uses it for demotions */
-  departmentHead: string[];
-  /** Traits added to the mind of the mob assigned this job */
-  mindTraits: Trait[];
+  readonly expRequirements: number;
+  readonly minimalPlayerAge: number;
+  readonly displayOrder: number;
+  readonly paycheck: number;
+  readonly isHead: boolean;
+  readonly silicon: boolean;
+  /** department_head: who's your boss (titles). The ID console uses it for demotions */
+  readonly departmentHead: string[];
+  /** head_announce: the channels told the new department head's name */
+  readonly headAnnounce: string[];
+  /** mind_traits: traits added to the mind of the mob assigned this job */
+  readonly mindTraits: Trait[];
+
+  constructor(readonly path: string) {
+    const v = resolvedVars(path);
+    const num = (x: unknown) => (Array.isArray(x) ? (x.filter((n) => typeof n === "number") as number[]) : []);
+    const strs = (x: unknown) => (Array.isArray(x) ? x.map(String) : []);
+    this.id = path.split("/").pop()!;
+    this.title = String(v.title ?? "");
+    this.department = departmentOf(this.title);
+    this.departmentFlag = Number(v.departmentFlag ?? 0);
+    this.flag = Number(v.flag ?? 0);
+    this.faction = String(v.faction ?? "Station");
+    this.totalPositions = this.initialTotalPositions = Number(v.totalPositions ?? 0);
+    this.spawnPositions = this.initialSpawnPositions = Number(v.spawnPositions ?? 0);
+    this.supervisors = String(v.supervisors ?? "");
+    this.selectionColor = String(v.selectionColor ?? "#ffffff");
+    this.outfit = (v.outfit as { $type?: string } | null)?.$type ?? null;
+    this.access = num(v.access);
+    this.minimalAccess = num(v.minimalAccess);
+    this.expRequirements = Number(v.expRequirements ?? 0);
+    this.minimalPlayerAge = Number(v.minimalPlayerAge ?? 0);
+    this.displayOrder = Number(v.displayOrder ?? 0);
+    this.paycheck = Number(v.paycheck ?? 5);
+    this.isHead = COMMAND_POSITIONS.includes(this.title);
+    this.silicon = NONHUMAN_POSITIONS.includes(this.title);
+    this.departmentHead = strs(v.departmentHead);
+    this.headAnnounce = strs(v.headAnnounce);
+    this.mindTraits = strs(v.mindTraits) as Trait[];
+  }
+
+  /** after_spawn(): H is the new mob; messages go to the player, whose key may not have moved over yet */
+  afterSpawn(H: Mob, _M: Player | null, _latejoin: boolean): void {
+    const mind = H.mind;
+    if (mind) for (const t of this.mindTraits) mind.traits.add(t);
+  }
+
+  /** announce(): the new department head on their channels, once the round has started */
+  announce(H: Mob): void {
+    if (this.headAnnounce.length) SSjobHooks.onRoundstart(() => world.events.emit("announceNewHead", H, this.headAnnounce));
+  }
+
+  /** override_latejoin_spawn(): true when the job places latejoiners itself rather than on the arrivals shuttle */
+  overrideLatejoinSpawn(): boolean {
+    return false;
+  }
+
+  /** special_check_latejoin(): a job-specific check on joining late */
+  specialCheckLatejoin(_p: Player): boolean {
+    return true;
+  }
+
+  /** A new round: nobody has the job yet */
+  resetRound(): void {
+    this.currentPositions = 0;
+  }
+
+  /** config_check() */
+  configCheck(): boolean {
+    return true;
+  }
+
+  /**
+   * equip(): the bank account, the human-authority species check, then the outfit. Jobs that turn the human into
+   * something else (the AI and cyborgs) return the new mob
+   */
+  equip(H: Human, visualsOnly = false, announce = true, _latejoin = false, outfitOverride: string | null = null, p: Player | null = null): Mob {
+    if (!visualsOnly) H.accountId = openAccount(H.realName, this.title).id;
+    if (settings.game.enforceHumanAuthority && COMMAND_POSITIONS.includes(this.title) && H.speciesId !== "human") {
+      H.setSpecies("human");
+      applyPrefName(H, CustomNameId.Human, p);
+    }
+    speciesBeforeEquipJob(this, H, visualsOnly);
+    const outfit = outfitOverride ?? this.outfit;
+    if (outfit) equipOutfit(H, outfit, { visualsOnly, backpack: p?.prefs.backpack, jobTitle: this.title });
+    speciesAfterEquipJob(H);
+    if (!visualsOnly && announce) this.announce(H);
+    return H;
+  }
+
+  /** get_access(): minimal or full access by config, plus maintenance if everyone gets it */
+  getAccess(): number[] {
+    const L = [...(jobState.minimalAccess ? this.minimalAccess : this.access)];
+    if (settings.game.everyoneHasMaintAccess && !L.includes(ACCESS.maint_tunnels)) L.push(ACCESS.maint_tunnels);
+    return L;
+  }
+
+  /** check_config_for_sec_maint(): the warden and officers add this to their access */
+  protected checkConfigForSecMaint(): number[] {
+    return settings.game.securityHasMaintAccess ? [ACCESS.maint_tunnels] : [];
+  }
+
+  /** radio_help_message() */
+  radioHelpMessage(M: Mob): void {
+    M.toChat("<b>Prefix your message with :h to speak on your department's radio. To see other prefixes, look closely at your headset.</b>");
+  }
 }
+
+/** The plasmaman envirosuits each job gets (datum/species/plasmaman/before_equip_job()) */
+const PLASMAMAN_OUTFITS: Readonly<Record<string, string>> = {
+  Chaplain: "chaplain", Curator: "curator", Janitor: "janitor", Botanist: "botany", Bartender: "bar", Lawyer: "bar", Cook: "chef",
+  "Security Officer": "security", Detective: "detective", Warden: "warden", "Cargo Technician": "cargo", Quartermaster: "cargo",
+  "Shaft Miner": "mining", "Medical Doctor": "medical", Chemist: "chemist", Geneticist: "genetics", Roboticist: "robotics",
+  Virologist: "viro", Scientist: "science", "Station Engineer": "engineering", "Atmospheric Technician": "atmospherics", Mime: "mime", Clown: "clown",
+};
+
+/** species/before_equip_job(): plasmamen are suited up first, internals on, so the job's own jumpsuit and hat don't fit */
+function speciesBeforeEquipJob(J: Job, H: Human, visualsOnly: boolean) {
+  if (H.speciesId !== "plasmaman") return;
+  const sub = PLASMAMAN_OUTFITS[J.title];
+  equipOutfit(H, sub ? `/datum/outfit/plasmaman/${sub}` : "/datum/outfit/plasmaman", { visualsOnly });
+  const tank = H.held[1];
+  if (tank?.isType("/obj/item/tank") && !H.internal) H.toggleInternals();
+}
+
+/** species/after_equip_job(): lizards and mushroom people get their languages, and the body is redrawn */
+function speciesAfterEquipJob(H: Human) {
+  if (H.speciesId === "lizard") H.grantLanguage("draconic");
+  else if (H.speciesId === "mush") H.grantLanguage("mushroom");
+  // Plasmamen clip their tank on (rather than carrying it) when the belt or suit storage is free
+  const tank = H.speciesId === "plasmaman" ? H.held.find((i) => i?.isType("/obj/item/tank")) : null;
+  if (tank) {
+    H.unequip(tank, true);
+    if (!H.equipToSlot(tank, "belt", true) && !H.equipToSlot(tank, "s_store", true)) H.putInHands(tank);
+  }
+  H.updateIcon();
+}
+
+/** Job classes by /datum/job path, for the jobs with procs of their own (game/job_types.ts and the like) */
+const JOB_CLASSES = new Map<string, new (path: string) => Job>();
+export function registerJob(path: string, cls: new (path: string) => Job) {
+  JOB_CLASSES.set(path, cls);
+}
+
+/** SSticker.OnRoundstart(), which the ticker provides: run now if the round has started, otherwise once it does */
+export const SSjobHooks = { onRoundstart: (fn: () => void) => fn() };
 
 export const JOBS = new Map<string, Job>();
 
@@ -58,7 +197,11 @@ export const ALL_JOBS: readonly string[] = [
 /** OVERFLOW_CAP: the overflow job's slots (-1 is unlimited) */
 const OVERFLOW_CAP = -1;
 /** SSjob.overflow_role: the job everyone left over gets (OVERFLOW_JOB) */
-export const jobState = { overflowRole: "Assistant" };
+export const jobState = {
+  overflowRole: "Assistant",
+  /** CONFIG_GET(flag/jobs_have_minimal_access), which the minimal access threshold sets for each round */
+  minimalAccess: settings.game.jobsHaveMinimalAccess,
+};
 
 /** set_overflow_role(): the new overflow job gets the overflow cap, the old one its own slots back */
 export function setOverflowRole(newOverflowRole: string) {
@@ -140,40 +283,12 @@ export function departmentOf(title: string): string {
 }
 
 export function loadJobs() {
+  JOBS.clear();
   for (const p of subtypesOf("/datum/job")) {
-    const v = resolvedVars(p);
-    const title = String(v.title ?? "");
+    const title = String(resolvedVars(p).title ?? "");
     if (!title || title === "NOPE") continue;
-    const num = (x: unknown) => (Array.isArray(x) ? x.filter((n) => typeof n === "number") as number[] : []);
-    const job: Job = {
-      id: p.split("/").pop()!,
-      title,
-      department: departmentOf(title),
-      departmentFlag: Number(v.departmentFlag ?? 0),
-      flag: Number(v.flag ?? 0),
-      faction: String(v.faction ?? "Station"),
-      totalPositions: Number(v.totalPositions ?? 0),
-      spawnPositions: Number(v.spawnPositions ?? 0),
-      initialTotalPositions: Number(v.totalPositions ?? 0),
-      initialSpawnPositions: Number(v.spawnPositions ?? 0),
-      currentPositions: 0,
-      supervisors: String(v.supervisors ?? ""),
-      selectionColor: String(v.selectionColor ?? "#ffffff"),
-      outfit: (v.outfit as any)?.$type ?? null,
-      access: num(v.access),
-      minimalAccess: num(v.minimalAccess),
-      expRequirements: Number(v.expRequirements ?? 0),
-      minimalPlayerAge: Number(v.minimalPlayerAge ?? 0),
-      displayOrder: Number(v.displayOrder ?? 0),
-      paycheck: Number(v.paycheck ?? 5),
-      isHead: DEPARTMENTS.Command.includes(title),
-      silicon: title === "AI" || title === "Cyborg",
-      departmentHead: (Array.isArray(v.departmentHead) ? v.departmentHead : []).map(String),
-      mindTraits: (Array.isArray(v.mindTraits) ? v.mindTraits : []).map((t) => String(t) as Trait),
-    };
-    // The captain's access was a proc call (get_all_accesses) so the typetree couldn't see it
-    if (title === "Captain") job.access = job.minimalAccess = allStationAccess();
-    if (title === "Head of Personnel" && !job.access.length) job.access = job.minimalAccess = allStationAccess().filter((a) => a !== ACCESS.captain);
+    const job = new (JOB_CLASSES.get(p) ?? Job)(p);
+    if (!job.configCheck()) continue;
     JOBS.set(title, job);
   }
   // SSjob Initialize(): set_overflow_role(OVERFLOW_JOB)
@@ -186,8 +301,15 @@ export function jobList(): Job[] {
   return [...JOBS.values()].sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
+/** A new round: every job's own slots and nobody in them, as a world reboot leaves SSjob */
 export function resetJobs() {
-  for (const j of JOBS.values()) j.currentPositions = 0;
+  for (const j of JOBS.values()) {
+    j.totalPositions = j.initialTotalPositions;
+    j.spawnPositions = j.initialSpawnPositions;
+    j.resetRound();
+  }
+  const overflow = JOBS.get(jobState.overflowRole);
+  if (overflow) overflow.spawnPositions = overflow.totalPositions = OVERFLOW_CAP;
 }
 
 function hasOpenSlot(job: Job, roundstart: boolean) {
@@ -212,6 +334,9 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
   const out = new Map<Player, string>();
   // Players the game mode already gave a role (wizards, operatives) don't take a station job
   const unassigned = shuffle(players.filter((p) => !p.mind?.assignedRole));
+  // Scale the number of open security officer slots to the population, and pick the round's access level
+  setupOfficerPositions(unassigned.length);
+  applyMinimalAccessThreshold(unassigned.length);
   // A job the game mode ruled out for this player's antagonist role
   const restricted = (p: Player, job: Job) => !!p.mind?.restrictedRoles.includes(job.title);
   const assign = (p: Player, job: Job) => {
@@ -326,7 +451,6 @@ const OUTFIT_SLOTS: [string, SlotName | "l_hand" | "r_hand"][] = [
   ["suitStore", "s_store"], ["lPocket", "l_store"], ["rPocket", "r_store"], ["lHand", "l_hand"], ["rHand", "r_hand"],
 ];
 
-/** Dress a human in an outfit datum from the typetree. used for jobs and admin "select equipment" */
 /** give_important_for_life(): the outfit a species needs to stay alive, like a plasmaman's envirosuit */
 export function giveImportantForLife(h: Human): void {
   const species = speciesPath(h.speciesId);
@@ -335,100 +459,179 @@ export function giveImportantForLife(h: Human): void {
   if (path) equipOutfit(h, path);
 }
 
-export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: string; jobTitle?: string; visualsOnly?: boolean } = {}) {
-  if (!typeExists(outfitPath)) return false;
-  const v = resolvedVars(outfitPath);
-  const path = (x: unknown) => (typeof x === "string" ? x : (x as any)?.$type ?? null) as string | null;
-  // backpack pref
-  let back = path(v.back);
-  if (back && opts.backpack === "Satchel" && path(v.satchel)) back = path(v.satchel);
-  if (back && opts.backpack === "Duffel Bag" && path(v.duffelbag)) back = path(v.duffelbag);
-  if (back && back === "/obj/item/storage/backpack" && path(v.backpack)) back = path(v.backpack);
+/** An outfit's vars for one equip: pre_equip() may change them before anything is spawned */
+export type OutfitVars = Record<string, unknown>;
+/** A typepath out of an outfit var, which the typetree gives as a path or a { $type } */
+export const outfitPath = (x: unknown) => (typeof x === "string" ? x : ((x as { $type?: string } | null)?.$type ?? null));
+
+export interface EquipOptions {
+  /** The player's backbag preference */
+  backpack?: string;
+  jobTitle?: string;
+  visualsOnly?: boolean;
+}
+
+/** equipOutfit() / datum/outfit/equip(): pre_equip, every slot, the box and backpack contents, implants, post_equip */
+export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = {}) {
+  if (!typeExists(outfitPath_)) return false;
+  const v: OutfitVars = { ...resolvedVars(outfitPath_) };
+  const visualsOnly = opts.visualsOnly ?? false;
+  outfitHandler(PRE_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts);
   for (const [key, slot] of OUTFIT_SLOTS) {
-    const t = key === "back" ? back : path(v[key]);
+    const t = outfitPath(v[key]);
     if (!t || !typeExists(t) || t.startsWith("/obj/item/modular_computer")) continue;
     const item = world.spawn<Item>(t, null);
     if (slot === "l_hand" || slot === "r_hand") h.putInHand(item, slot === "l_hand" ? 0 : 1);
-    else if (!h.equipToSlot(item, slot, true)) item.forceMove(h.getTurf());
+    // equip_to_slot_or_del()
+    else if (!h.equipToSlot(item, slot, true)) item.qdel();
   }
-  // The survival box + backpack contents
-  const bag = h.slots.back as any;
-  const box = path(v.box);
-  if (bag?.storageInsert && box && typeExists(box)) bag.storageInsert(world.spawn(box, null), null, true);
-  const contents = v.backpackContents;
-  if (bag?.storageInsert && contents && typeof contents === "object") {
-    for (const [t, n] of Object.entries(contents as Record<string, number>)) {
-      if (!typeExists(t)) continue;
-      for (let i = 0; i < (Number(n) || 1); i++) bag.storageInsert(world.spawn(t, null), null, true);
+  if (!visualsOnly) {
+    // The survival box and the backpack contents
+    const bag = h.slots.back as (Item & { storageInsert?(I: Atom, user: Mob | null, silent: boolean): boolean }) | null;
+    const box = outfitPath(v.box);
+    if (bag?.storageInsert && box && typeExists(box)) bag.storageInsert(world.spawn(box, null), null, true);
+    const contents = v.backpackContents;
+    if (bag?.storageInsert && contents && typeof contents === "object") {
+      for (const [t, n] of Object.entries(contents as Record<string, number>)) {
+        if (!typeExists(t)) continue;
+        for (let i = 0; i < (Number(n) || 1); i++) bag.storageInsert(world.spawn(t, null), null, true);
+      }
     }
   }
-  // Original outfit implants (sec and heads get mindshields). items/implants.ts does the implanting
-  const imps = Array.isArray(v.implants) ? (v.implants as unknown[]).map(path).filter((x): x is string => !!x && typeExists(x)) : [];
-  if (imps.length) world.events.emit("outfitImplants", h, imps);
-  // post_equip(): the outfit's own finishing touches
-  for (let p: string | null = outfitPath; p && p !== "/datum/outfit"; p = p.slice(0, p.lastIndexOf("/")) || null) {
-    const fn = POST_EQUIP.get(p);
-    if (fn) {
-      fn(h, opts.visualsOnly ?? false, outfitPath);
-      break;
-    }
+  // An outfit's undershirt sprite accessory
+  const undershirt = outfitPath(v.undershirt);
+  if (undershirt && typeExists(undershirt)) h.undershirt = String(resolvedVars(undershirt).name ?? h.undershirt);
+  outfitHandler(POST_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts);
+  if (!visualsOnly) {
+    // Implants (sec and heads get mindshields). items/implants.ts does the implanting
+    const imps = Array.isArray(v.implants) ? (v.implants as unknown[]).map(outfitPath).filter((x): x is string => !!x && typeExists(x)) : [];
+    if (imps.length) world.events.emit("outfitImplants", h, imps);
   }
+  h.updateIcon();
   return true;
 }
 
-/** Outfits' post_equip() procs, by outfit type; a subtype without its own uses its parent's */
-type PostEquip = (h: Human, visualsOnly: boolean, outfit: string) => void;
-const POST_EQUIP = new Map<string, PostEquip>();
-export function registerPostEquip(outfit: string, fn: PostEquip) {
-  POST_EQUIP.set(outfit, fn);
+/** An outfit's pre_equip() or post_equip(), by outfit type; a subtype without its own uses its parent's */
+type OutfitProc = (h: Human, v: OutfitVars, visualsOnly: boolean, opts: EquipOptions) => void;
+const PRE_EQUIP = new Map<string, OutfitProc>();
+const POST_EQUIP = new Map<string, OutfitProc>();
+function outfitHandler(table: Map<string, OutfitProc>, outfit: string): OutfitProc | null {
+  for (let p: string | null = outfit; p && p !== "/datum/outfit"; p = p.slice(0, p.lastIndexOf("/")) || null) {
+    const fn = table.get(p);
+    if (fn) return fn;
+  }
+  return null;
+}
+/** An outfit's post_equip(). The handler for a subtype replaces its parent's, so it calls the parent's itself */
+export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: boolean, outfit: string) => void) {
+  POST_EQUIP.set(outfit, (h, _v, visualsOnly) => fn(h, visualsOnly, outfit));
+}
+/** A job outfit's pre_equip() and post_equip(), each run after /datum/outfit/job's own as the original's ..() does */
+export function registerJobOutfit(outfit: string, procs: { pre?: OutfitProc; post?: OutfitProc }) {
+  const pre = procs.pre;
+  const post = procs.post;
+  if (pre) PRE_EQUIP.set(outfit, (h, v, visualsOnly, opts) => (jobOutfitPreEquip(h, v, visualsOnly, opts), pre(h, v, visualsOnly, opts)));
+  if (post) POST_EQUIP.set(outfit, (h, v, visualsOnly, opts) => (jobOutfitPostEquip(h, v, visualsOnly, opts), post(h, v, visualsOnly, opts)));
 }
 
-/** Gives a fresh human their job: outfit, id card with access, pda name */
-export function equipForJob(h: Human, job: Job, p: Player | null) {
-  h.job = job.title;
-  const mind = mindOf(h);
-  mind.assignedRole = job.title;
-  for (const t of job.mindTraits) mind.traits.add(t);
-  // ENFORCE_HUMAN_AUTHORITY: heads of staff must be human (or a species with qualifiesForCommand)
-  if (settings.game.enforceHumanAuthority && job.isHead && !h.species.qualifiesForCommand) h.setSpecies("human");
-  if (job.outfit) equipOutfit(h, job.outfit, { backpack: p?.prefs.backpack, jobTitle: job.title });
-  const card = h.getIdCard();
-  if (card) {
-    card.access = [...(job.access.length ? job.access : job.minimalAccess)];
-    card.registeredName = h.realName;
-    card.assignment = job.title;
-    card.updateLabel?.();
-    card.account = openAccount(h.realName, job.title).id;
+
+/** /datum/outfit/job/pre_equip(): the bag the player prefers */
+function jobOutfitPreEquip(_h: Human, v: OutfitVars, _visualsOnly: boolean, opts: EquipOptions) {
+  switch (opts.backpack) {
+    case Backbag.GreyBackpack:
+      v.back = "/obj/item/storage/backpack";
+      break;
+    case Backbag.GreySatchel:
+      v.back = "/obj/item/storage/backpack/satchel";
+      break;
+    case Backbag.GreyDuffelBag:
+      v.back = "/obj/item/storage/backpack/duffelbag";
+      break;
+    case Backbag.LeatherSatchel:
+      v.back = "/obj/item/storage/backpack/satchel/leather";
+      break;
+    case Backbag.DepartmentSatchel:
+      v.back = v.satchel;
+      break;
+    case Backbag.DepartmentDuffelBag:
+      v.back = v.duffelbag;
+      break;
+    default:
+      v.back = v.backpack;
   }
-  const pda = h.slots.belt as any;
-  if (pda?.setOwner) pda.setOwner(h.realName, job.title);
-  // job perks that aren't items (the cook's Close Quarters Cooking lives in combat/martial.ts)
-  world.events.emit("jobEquipped", h, job.title);
-  // Plasmamen QoL (issue #3): spawn sealed in an envirosuit with internals already running
-  if (h.speciesId === "plasmaman") {
-    // Taking off the jumpsuit drops whatever clips onto it, so hold onto those and put them back after
-    const keep: [SlotName, Item][] = [];
-    for (const slot of ["wear_id", "belt", "l_store", "r_store"] as SlotName[]) {
-      const it = h.slots[slot];
-      if (it) {
-        h.unequip(it, true);
-        keep.push([slot, it]);
-      }
-    }
-    for (const slot of ["w_uniform", "head", "wear_mask"] as SlotName[]) {
-      const old = h.slots[slot];
-      if (!old) continue;
-      h.unequip(old, true);
-      old.qdel();
-    }
-    equipOutfit(h, "/datum/outfit/plasmaman");
-    for (const [slot, it] of keep) if (!h.equipToSlot(it, slot, true)) h.putInHands(it);
-    const tank = [h.getActiveHeld(), h.getInactiveHeld()].find((i) => i?.isType("/obj/item/tank"));
-    if (tank) {
-      h.unequip(tank, true);
-      if (!h.equipToSlot(tank, "belt", true) && !h.equipToSlot(tank, "s_store", true)) h.putInHands(tank);
-    }
-    h.toggleInternals();
+}
+
+/** /datum/outfit/job/post_equip(): the ID card gets the job's access and the bank account, the PDA its owner */
+function jobOutfitPostEquip(h: Human, v: OutfitVars, visualsOnly: boolean, opts: EquipOptions) {
+  if (visualsOnly) return;
+  const jobtype = outfitPath(v.jobtype);
+  const J = [...JOBS.values()].find((j) => j.path === jobtype) ?? JOBS.get(h.job ?? opts.jobTitle ?? "");
+  if (!J) return;
+  const C = h.slots.wear_id;
+  if (C instanceof IdCard) {
+    C.access = shuffle(J.getAccess());
+    C.registeredName = h.realName;
+    C.assignment = J.title;
+    C.updateLabel();
+    if (h.accountId !== null) C.account = h.accountId;
   }
-  log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${h.realName}, the ${job.title}`);
+  const pdaSlot = (typeof v.pdaSlot === "string" ? v.pdaSlot : "belt") as SlotName;
+  const PDA = h.slots[pdaSlot] as (Item & { setOwner?(name: string, job: string): void }) | null;
+  PDA?.setOwner?.(h.realName, J.title);
+}
+PRE_EQUIP.set("/datum/outfit/job", jobOutfitPreEquip);
+/** /datum/outfit/job/post_equip(), for a subtype's registerPostEquip() handler to run first as the original's ..() does */
+export function runJobOutfitPost(h: Human, visualsOnly: boolean, outfit: string) {
+  jobOutfitPostEquip(h, { ...resolvedVars(outfit) }, visualsOnly, { jobTitle: h.job ?? undefined });
+}
+POST_EQUIP.set("/datum/outfit/job", jobOutfitPostEquip);
+
+/** SSjob.EquipRank(): the job's gear, the welcome messages, then after_spawn(). Returns the mob, which may be a new one */
+export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player | null): Mob {
+  const job = JOBS.get(rank);
+  H.job = rank;
+  const mind = mindOf(H);
+  mind.assignedRole = rank;
+  let M: Mob = H;
+  if (job) M = job.equip(H, false, true, latejoin, null, p);
+  M.toChat(`<b>You are the ${escapeHtml(rank)}.</b>`);
+  if (job) {
+    M.toChat(`<b>As the ${escapeHtml(rank)} you answer directly to ${escapeHtml(job.supervisors)}. Special circumstances may change this.</b>`);
+    job.radioHelpMessage(M);
+    if (settings.game.minimalAccessThreshold) M.toChat(`<span class='notice'><B>As this station was initially staffed with a ${jobState.minimalAccess ? "full crew, only your job's necessities" : "skeleton crew, additional access may"} have been added to your ID card.</B></span>`);
+  }
+  if (M instanceof Human && M.accountId !== null) M.mind?.storeMemory(`Your account ID is ${M.accountId}.`);
+  // Note: this happens before the mob has a key in the original, so messages go to the player
+  job?.afterSpawn(M, p, latejoin);
+  log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${M.realName}, the ${rank}`);
+  return M;
+}
+
+/** SSjob.setup_officer_positions(): officer slots scale with the crew, and big teams get extra lockers */
+export function setupOfficerPositions(unassigned: number) {
+  const J = JOBS.get("Security Officer");
+  if (!J) return;
+  const ssc = settings.game.securityScalingCoeff;
+  if (ssc > 0 && J.spawnPositions > 0) {
+    const officerPositions = Math.min(12, Math.max(J.spawnPositions, Math.round(unassigned / ssc)));
+    log(LogCategory.Game, `Setting open security officer positions to ${officerPositions}`);
+    J.totalPositions = officerPositions;
+    J.spawnPositions = officerPositions;
+  }
+  // Spawn some extra equipment lockers if we have more than 5 officers
+  const equipNeeded = J.totalPositions < 0 ? 12 : J.totalPositions;
+  const spots = landmarks("/obj/effect/landmark/secequipment");
+  for (let i = equipNeeded - 5; i > 0; i--) {
+    const spawnloc = spots.shift();
+    // We ran out of spare locker spawns!
+    if (!spawnloc) break;
+    world.spawn("/obj/structure/closet/secure_closet/security/sec", spawnloc.getTurf());
+    spawnloc.qdel();
+  }
+}
+
+/** The minimal access threshold: a full crew gets only what their job needs */
+export function applyMinimalAccessThreshold(unassigned: number) {
+  const mat = settings.game.minimalAccessThreshold;
+  if (mat) jobState.minimalAccess = mat <= unassigned;
 }

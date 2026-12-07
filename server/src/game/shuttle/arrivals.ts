@@ -205,8 +205,8 @@ class ArrivalsSubsystem extends Subsystem {
 
 export const SSarrivals = Master.add(new ArrivalsSubsystem());
 
-world.events.on("queueArrivalAnnounce", (h: Human, title: string, isHead: boolean) => {
-  SSarrivals.queueAnnounce(() => world.events.emit("announceArrival", h, title, isHead));
+world.events.on("queueArrivalAnnounce", (h: Human, title: string) => {
+  SSarrivals.queueAnnounce(() => world.events.emit("announceArrival", h, title));
 });
 
 /** AttemptLateSpawn(): a latejoiner aboard a shuttle in hyperspace gets the splash and the "Approaching" voice */

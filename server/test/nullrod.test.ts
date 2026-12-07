@@ -22,8 +22,9 @@ test("null rod", async () => {
   rod.attackSelf(chap);
   chap.client = null; // just needed it for the picker
   assert.ok(picker?.data.options.length > 3, "a list of holy weapons");
-  const choice = picker.data.options.find((o: any) => o.id === "/obj/item/nullrod/claymore") ?? picker.data.options[1];
-  await ui.handleUIAction({ ckey: "x", mob: chap, toChat() {} }, "nullrod", "reskin", { rod: rod.id, path: choice.id });
+  const choice = picker.data.options.find((o: any) => o.id === "holy claymore") ?? picker.data.options[1];
+  const path = rod.choices.get(choice.id);
+  await ui.handleUIAction({ ckey: "x", mob: chap, toChat() {} }, "nullrod", "reskin", { rod: rod.id, choice: choice.id });
   assert.ok(rod.destroyed, "the rod became something else");
-  assert.ok(chap.held.some((h: any) => h?.type === choice.id), `holding ${choice.name}`);
+  assert.ok(chap.held.some((h: any) => h?.type === path), `holding ${choice.name}`);
 });

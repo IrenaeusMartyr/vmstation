@@ -236,6 +236,7 @@ import "./reagents/special";
 import "./combat/grenades";
 import "./items/gear";
 import "./items/theft_tools";
+import "./job_types";
 import "./machinery/station";
 import "./machinery/conveyors";
 import "./machinery/announcer";

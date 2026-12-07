@@ -5,7 +5,7 @@
 // A mime starts under a vow of silence, with the Speech spell to make or break it. The Guide to Dank Mimery teaches
 // one routine (an invisible wall, chair or box), and the Guide for Advanced Mimery books sold to mime traitors teach
 // the Invisible Blockade and Finger Guns. Every routine needs the vow.
-import { world } from "../engine/world";
+import { registerJobOutfit } from "./jobs";
 import { escapeHtml as e, type Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Item } from "../engine/item";
@@ -273,11 +273,13 @@ export class MimeryGunsBook extends SpellGranter {
 
 // ---- jobs/job_types/mime.dm ----
 
-// post_equip(): the vow, and the Speech spell
-world.events.on("jobEquipped", (h: Mob, title: string) => {
-  if (title !== "Mime" || !(h instanceof Human)) return;
-  mindAddSpell(h, createSpell(SPEAK));
-  h.miming = true;
+/** /datum/outfit/job/mime/post_equip(): the vow, and the Speech spell */
+registerJobOutfit("/datum/outfit/job/mime", {
+  post: (H, _v, visualsOnly) => {
+    if (visualsOnly || !H.mind) return;
+    mindAddSpell(H, createSpell(SPEAK));
+    H.miming = true;
+  },
 });
 
 /** Guide to Dank Mimery: teaches one routine, then vanishes */

@@ -2,7 +2,8 @@
 import { ETHEREAL_COLOR_LIST } from "./mobs/ethereal_charge";
 import { settings } from "../config";
 import type { Player, Preferences } from "../net/player";
-import { defaultPreferences, UplinkSpawnLoc } from "../net/player";
+import { Backbag, defaultPreferences, SecurityDepartment, UplinkSpawnLoc } from "../net/player";
+import { CUSTOM_NAMES, CustomNameId, getDefaultName, MAX_NAME_LEN, rejectBadName } from "./mobs/naming";
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessories } from "./mobs/appearance_data";
@@ -17,7 +18,6 @@ import { S2C } from "@vmstation/shared";
 import { toggleQuirk, quirkMenuData } from "./quirks";
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const BACKPACKS = ["Backpack", "Satchel", "Duffel Bag"];
 
 /** Cleans a name like the original reject_bad_name(). Letters, spaces, a few symbols, 2-42 chars */
 export function cleanName(raw: unknown): string | null {
@@ -34,7 +34,8 @@ export function cleanName(raw: unknown): string | null {
 export const MAX_SAVE_SLOTS = 3;
 /** fields saved per character slot. everything else in Preferences is a game preference shared by all slots */
 const CHARACTER_KEYS = ["realName", "gender", "age", "species", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor",
-  "underwear", "undershirt", "socks", "backpack", "uplinkSpawnLoc", "jobPrefs", "joinAsAssistant", "quirks", "randomName", "mutantColor", "features"] as const;
+  "underwear", "undershirt", "socks", "backpack", "uplinkSpawnLoc", "jobPrefs", "joinAsAssistant", "quirks", "randomName", "mutantColor", "features",
+  "customNames", "preferedSecurityDepartment"] as const;
 type Character = Partial<Pick<Preferences, (typeof CHARACTER_KEYS)[number]>>;
 
 function characterOf(prefs: Preferences): Character {
@@ -103,7 +104,14 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     const v = str(k);
     if (v && HEX.test(v)) prefs[k] = v;
   }
-  if (str("backpack") && BACKPACKS.includes(str("backpack")!)) prefs.backpack = str("backpack")!;
+  const backbag = Object.values(Backbag).find((b) => b === str("backpack"));
+  if (backbag) prefs.backpack = backbag;
+  const dept = Object.values(SecurityDepartment).find((d) => d === str("preferedSecurityDepartment"));
+  if (dept) prefs.preferedSecurityDepartment = dept;
+  if (raw.customName && typeof raw.customName === "object") {
+    const warn = setCustomName(prefs, raw.customName as { id?: unknown; name?: unknown });
+    if (warn) p.toChat(warn);
+  }
   const uplinkLoc = Object.values(UplinkSpawnLoc).find((loc) => loc === str("uplinkSpawnLoc"));
   if (uplinkLoc) prefs.uplinkSpawnLoc = uplinkLoc;
   if (raw.jobPrefs && typeof raw.jobPrefs === "object") {
@@ -162,6 +170,23 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   p.send(S2C.uiUpdate, { id: "prefs", data: prefsWindowData(p) });
 }
 
+/** ask_for_custom_name(): a role name, checked like a character name; an empty one is the default where allowed */
+function setCustomName(prefs: Preferences, raw: { id?: unknown; name?: unknown }): string | null {
+  const id = Object.values(CustomNameId).find((x) => x === raw.id);
+  if (!id) return null;
+  const namedata = CUSTOM_NAMES[id];
+  const names = (prefs.customNames ??= {});
+  const rawName = typeof raw.name === "string" ? raw.name : "";
+  if (!rawName) {
+    if (namedata.allowNull) names[id] = getDefaultName(id, prefs.gender);
+    return null;
+  }
+  const sanitized = rejectBadName(rawName, namedata.allowNumbers, MAX_NAME_LEN);
+  if (!sanitized) return `<font color='red'>Invalid name. Your name should be at least 2 and at most ${MAX_NAME_LEN} characters long. It may only contain the characters A-Z, a-z,${namedata.allowNumbers ? ",0-9," : ""} -, ' and .</font>`;
+  names[id] = sanitized;
+  return null;
+}
+
 export async function loadPrefs(p: Player) {
   const saved = await db.loadPrefs(p.ckey);
   p.prefs = { ...defaultPreferences(""), ...(saved ?? {}) } as Preferences;
@@ -215,7 +240,9 @@ export function prefsWindowData(p: Player) {
     underwear: ["Nude", ...accessories("underwear").map((a) => a.name)],
     undershirt: ["Nude", ...accessories("undershirt").map((a) => a.name)],
     socks: ["Nude", ...accessories("socks").map((a) => a.name)],
-    backpacks: BACKPACKS,
+    backpacks: Object.values(Backbag),
+    securityDepartments: Object.values(SecurityDepartment),
+    customNames: Object.entries(CUSTOM_NAMES).map(([id, n]) => ({ id, prefName: n.prefName, qdesc: n.qdesc, group: n.group, value: p.prefs.customNames?.[id] ?? "" })),
     uplinkSpawnLocs: Object.values(UplinkSpawnLoc),
     jobs: jobList().map((j) => ({ title: j.title, department: j.department, color: j.selectionColor, ban: banText(p, j.title, j.department) })),
     quirks: quirkMenuData(p.prefs.quirks),

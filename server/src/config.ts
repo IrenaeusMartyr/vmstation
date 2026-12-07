@@ -36,6 +36,20 @@ export interface AppSettings {
     roundstartNoHardCheck: string[];
     /** REVIVAL_POD_PLANTS: replica pods can grow dead people back as podpeople */
     revivalPodPlants: boolean;
+    /** MINIMAL_ACCESS_THRESHOLD: with at least this many players ready, jobs get minimal access (0 disables the toggle) */
+    minimalAccessThreshold: number;
+    /** JOBS_HAVE_MINIMAL_ACCESS: jobs get only their minimal access, when the threshold doesn't decide it */
+    jobsHaveMinimalAccess: boolean;
+    /** ASSISTANTS_HAVE_MAINT_ACCESS, SECURITY_HAS_MAINT_ACCESS, EVERYONE_HAS_MAINT_ACCESS */
+    assistantsHaveMaintAccess: boolean;
+    securityHasMaintAccess: boolean;
+    everyoneHasMaintAccess: boolean;
+    /** SEC_START_BRIG: officers start in the brig rather than at their department's checkpoint */
+    secStartBrig: boolean;
+    /** SECURITY_SCALING_COEFF: players per open security officer slot */
+    securityScalingCoeff: number;
+    /** GREY_ASSISTANTS: assistants wear grey rather than a random colour */
+    greyAssistants: boolean;
     /** DEFAULT_LAWS: 0 Asimov, 1 the custom laws file, 2 random from randomLaws, 3 weighted by lawWeights */
     defaultLaws: number;
     /** silicon_laws.txt: the custom laws */
@@ -153,6 +167,14 @@ export function loadSettings(): AppSettings {
       spaceBudget: num("SPACE_BUDGET", 16),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       revivalPodPlants: bool("REVIVAL_POD_PLANTS", true),
+      minimalAccessThreshold: num("MINIMAL_ACCESS_THRESHOLD", 20),
+      jobsHaveMinimalAccess: bool("JOBS_HAVE_MINIMAL_ACCESS", false),
+      assistantsHaveMaintAccess: bool("ASSISTANTS_HAVE_MAINT_ACCESS", false),
+      securityHasMaintAccess: bool("SECURITY_HAS_MAINT_ACCESS", false),
+      everyoneHasMaintAccess: bool("EVERYONE_HAS_MAINT_ACCESS", false),
+      secStartBrig: bool("SEC_START_BRIG", true),
+      securityScalingCoeff: num("SECURITY_SCALING_COEFF", 8),
+      greyAssistants: bool("GREY_ASSISTANTS", false),
       defaultLaws: num("DEFAULT_LAWS", 0),
       siliconLawsFile: env("SILICON_LAWS_FILE", "server/data/original-config/silicon_laws.txt"),
       randomLaws: list("RANDOM_LAWS"),

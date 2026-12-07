@@ -4,13 +4,14 @@ import { setUplinkModeSource } from "./uplink/uplink_items";
 import { stationName } from "./station_name";
 import { S2C, type LobbyPacket } from "@vmstation/shared";
 import { cluwnify } from "./cluwne";
+import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { settings } from "../config";
 import { log, info, setRoundLog, LogCategory } from "../log";
 import type { Player } from "../net/player";
-import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipForJob, resetJobs, validateRequiredJobs } from "./jobs";
+import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipRank, resetJobs, validateRequiredJobs, SSjobHooks } from "./jobs";
 import { Human } from "./mobs/human";
 import type { Turf } from "../engine/turf";
 import { makeObserver } from "./mobs/observer";
@@ -23,7 +24,6 @@ import { Mind, minds } from "./mind";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSshuttle } from "./shuttle/emergency";
 import { db } from "../database/db";
-import { spawnSilicon } from "./mobs/silicon";
 import { deadchatBroadcast } from "./speech";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
@@ -50,6 +50,8 @@ class TickerSubsystem extends Subsystem {
   enterAllowed = true;
   /** SSticker.setup_done: the mode's post_setup() has run */
   setupDone = false;
+  /** round_start_events: callbacks waiting for the round to start */
+  private roundStartEvents: (() => void)[] = [];
   /** SSticker.mode_result and news_report, set as the round ends */
   modeResult = "undefined";
   newsReport: NewsReport | null = null;
@@ -65,7 +67,14 @@ class TickerSubsystem extends Subsystem {
   rebootAt = 0;
   manifest: { name: string; job: string; department: string }[] = [];
 
+  /** OnRoundstart(): run now if the round has started, otherwise once it does */
+  onRoundstart(fn: () => void): void {
+    if (this.phase === "playing") fn();
+    else this.roundStartEvents.push(fn);
+  }
+
   override init() {
+    SSjobHooks.onRoundstart = (fn) => this.onRoundstart(fn);
     rollSyndicateCodewords();
     // Uplink stock depends on the round's game mode
     setUplinkModeSource(() => this.mode?.type ?? null);
@@ -187,6 +196,7 @@ class TickerSubsystem extends Subsystem {
     this.phase = "playing";
     this.roundStartedAt = Date.now();
     world.events.emit("roundStart");
+    for (const fn of this.roundStartEvents.splice(0)) fn();
     world.broadcast(`<span class='notice'><b>Welcome to ${escapeHtml(stationName())}, enjoy your stay!</b></span>`);
     // PostSetup()
     mode.postSetup();
@@ -214,6 +224,7 @@ class TickerSubsystem extends Subsystem {
   /** Setup failed: everyone keeps waiting in the lobby for another countdown */
   private revertToLobby(ready: Player[]): void {
     resetJobs();
+    this.roundStartEvents = [];
     for (const p of ready) p.mind = null;
     this.phase = "lobby";
     this.startAt = Date.now() + settings.server.lobbyCountdownSeconds * 1000;
@@ -234,27 +245,14 @@ class TickerSubsystem extends Subsystem {
     return h;
   }
 
-  /** spawn a player as a crewmember. Used at roundstart and for latejoin */
-  spawnCrew(p: Player, title: string, latejoin: boolean): Human | null {
+  /** A player as a crewmember (create_character() and EquipRank()), at roundstart or joining late */
+  spawnCrew(p: Player, title: string, latejoin: boolean): Mob | null {
     const job = JOBS.get(title);
     if (!job) return null;
-    // cluwne banned folks always come in on the arrivals shuttle, whatever job they rolled
+    // Cluwne banned folks always come in on the arrivals shuttle, whatever job they rolled
     const cluwne = p.cluwneUntil > Date.now();
-    const t = cluwne ? spawnPointFor(title, true) : spawnPointFor(title, latejoin);
-    if (job.silicon && !cluwne) {
-      if (!t) return null;
-      // special_check_latejoin(): an AI joining late needs a networked core to download into
-      if (latejoin && title === "AI" && !aiLatejoinPossible()) return null;
-      p.inLobby = false;
-      p.ready = false;
-      this.joinedPlayers.add(p.ckey);
-      const s = spawnSilicon(p, title, t);
-      if (latejoin && title === "AI") world.events.emit("aiLatejoined", s);
-      job.currentPositions += latejoin ? 1 : 0;
-      this.manifest.push({ name: p.mob?.name ?? title, job: title, department: job.department });
-      p.send(S2C.lobby, this.lobbyPacket(p));
-      return null;
-    }
+    if (latejoin && !cluwne && !job.specialCheckLatejoin(p)) return null;
+    const t = spawnPointFor(title, latejoin || cluwne);
     if (!t) return null;
     const h = world.spawn<Human>("/mob/living/carbon/human", t);
     applyPrefsToHuman(h, p);
@@ -262,29 +260,33 @@ class TickerSubsystem extends Subsystem {
     p.ready = false;
     this.joinedPlayers.add(p.ckey);
     p.setMob(h);
-    if (p.cluwneUntil > Date.now()) {
-      // cluwne banned. No job for you. Only honk
+    let character: Mob = h;
+    if (cluwne) {
+      // Cluwne banned. No job for you. Only honk
       cluwnify(h, p);
     } else {
-      equipForJob(h, job, p);
+      character = equipRank(h, title, latejoin, p);
       if (latejoin) job.currentPositions++;
     }
-    h.updateName();
-    this.manifest.push({ name: h.realName, job: title, department: job.department });
-    // data_core.manifest_inject(): the crew records objectives pick their targets from
-    if (h.mind) {
-      h.mind.hasCrewRecord = true;
-      h.mind.lateJoiner = latejoin;
-    }
-    p.toChat(`<b>You are the ${escapeHtml(title)}.</b><br><b>As the ${escapeHtml(title)} you answer directly to ${escapeHtml(job.supervisors)}. Special circumstances may change this.</b>`);
-    if (latejoin) {
-      world.events.emit("latejoin", h, job);
-      // QueueAnnounce(): held until the arrivals shuttle docks (shuttle/arrivals.ts)
-      world.events.emit("queueArrivalAnnounce", h, title, job.isHead);
-      this.latejoinAntagChance(h);
-    }
+    if (character instanceof Human) {
+      character.updateName();
+      this.manifest.push({ name: character.realName, job: title, department: job.department });
+      // data_core.manifest_inject(): the crew records objectives pick their targets from
+      if (character.mind) {
+        character.mind.hasCrewRecord = true;
+        character.mind.lateJoiner = latejoin;
+      }
+      // AssignQuirks()
+      world.events.emit("jobEquipped", character, title);
+      if (latejoin) {
+        world.events.emit("latejoin", character, job);
+        // QueueAnnounce(): held until the arrivals shuttle docks (shuttle/arrivals.ts)
+        world.events.emit("queueArrivalAnnounce", character, title);
+        this.latejoinAntagChance(character);
+      }
+    } else this.manifest.push({ name: character.name, job: title, department: job.department });
     p.send(S2C.lobby, this.lobbyPacket(p));
-    return h;
+    return character;
   }
 
   /** Latejoiners may become antagonists, unless the shuttle is more than halfway here */
@@ -314,6 +316,10 @@ class TickerSubsystem extends Subsystem {
     }
     if (job.totalPositions >= 0 && job.currentPositions >= job.totalPositions) {
       p.toChat(`<span class='warning'>${escapeHtml(title)} is full!</span>`);
+      return;
+    }
+    if (!job.specialCheckLatejoin(p)) {
+      p.toChat(`<span class='warning'>${escapeHtml(title)} is unavailable.</span>`);
       return;
     }
     const crew = this.spawnCrew(p, title, true);
@@ -397,12 +403,6 @@ const LATE_ORDER: [string, string[]][] = [
   ["Science", ["Research Director", "Scientist", "Roboticist"]],
   ["Security", ["Head of Security", "Warden", "Detective", "Security Officer"]],
 ];
-/** The AI job's special_check_latejoin(), answered by the networked AI cores (silicon/aicore.ts) */
-function aiLatejoinPossible() {
-  const out = { available: false };
-  world.events.emit("aiLatejoinCheck", out);
-  return out.available;
-}
 
 function lateJoinData(p: Player, startedAt: number): LobbyPacket["lateJoin"] {
   const sh = SSshuttleRef();
@@ -414,7 +414,7 @@ function lateJoinData(p: Player, startedAt: number): LobbyPacket["lateJoin"] {
     categories: LATE_ORDER.map(([name, titles]) => ({
       name,
       color: JOBS.get(titles[0])?.selectionColor ?? "#ffffff",
-      jobs: titles.map((t) => JOBS.get(t)).filter((j): j is NonNullable<typeof j> => !!j && !jobAvailableTo(j, p) && (j.totalPositions < 0 || j.currentPositions < j.totalPositions) && (j.title !== "AI" || aiLatejoinPossible()))
+      jobs: titles.map((t) => JOBS.get(t)).filter((j): j is NonNullable<typeof j> => !!j && !jobAvailableTo(j, p) && (j.totalPositions < 0 || j.currentPositions < j.totalPositions) && j.specialCheckLatejoin(p))
         .map((j) => ({ title: j.title, filled: j.currentPositions, command: LATE_ORDER[0][1].includes(j.title) })),
     })),
   };

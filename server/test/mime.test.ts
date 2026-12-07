@@ -16,7 +16,7 @@ test("mime", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
   const mime = world.spawn<any>("/mob/living/carbon/human", floor);
   mime.doAfter = async () => true;
-  world.events.emit("jobEquipped", mime, "Mime");
+  (await import("../src/game/jobs")).equipRank(mime, "Mime", false, null);
   assert.ok(mime.miming, "under a vow of silence");
   assert.equal(mime.canSpeak(), false, "can't speak");
   const spell = (p: string) => S.spellsOf(mime).mind.find((sp: any) => sp.type === `${SPELL}/${p}`) as any;
