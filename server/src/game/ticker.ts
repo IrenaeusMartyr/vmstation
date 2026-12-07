@@ -1,4 +1,5 @@
 // SSticker. The round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
+import { collectRoundtype } from "./gamemodes/recent_modes";
 import { rollSyndicateCodewords } from "./antag/codewords";
 import { setUplinkModeSource } from "./uplink/uplink_items";
 import { stationName } from "./station_name";
@@ -341,6 +342,8 @@ class TickerSubsystem extends Subsystem {
     this.endedAt = Date.now();
     this.rebootAt = Date.now() + 60_000;
     log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
+    // SSpersistence.CollectRoundtype(), with the rest of CollectData()
+    if (this.mode) collectRoundtype(this.mode.configTag);
     // round_end_events, then declare_completion() (game/roundend.ts)
     world.events.emit("roundEnd");
     world.events.emit("declareCompletion");

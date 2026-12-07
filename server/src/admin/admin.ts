@@ -24,7 +24,8 @@ import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
 import { adminPM, tickets, closeTicket } from "./ahelp";
 import { browseMessages } from "./messages";
-import { cmdAdminMute, showExpPanel } from "./random_verbs";
+import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel } from "./random_verbs";
+import { antagRep } from "../game/antag_rep";
 import { getExpLiving } from "../game/job_exp";
 import { Mute } from "../game/speech";
 import { chatState } from "../game/speech";
@@ -148,6 +149,7 @@ export function openPlayerPanel(admin: Player, target: Mob) {
       connected: !!tp?.connected,
       rank: tp?.rank ?? null,
       expLiving: tp ? getExpLiving(tp) : null,
+      antagRep: tp ? (antagRep.get(tp.ckey) ?? 0) : null,
       muted: tp?.muted ?? 0,
       antags: target.mind ? target.mind.antagDatums.map((a) => a.name) : [],
       area: target.getTurf()?.area.name ?? "nullspace",
@@ -219,7 +221,7 @@ function debugData() {
 /** Original check_rights() per panel action. 0 = any admin. Actions missing here are refused */
 const ACTION_RIGHTS: Record<string, number> = {
   refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0,
-  pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN, playtime: R_ADMIN,
+  pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN, playtime: R_ADMIN, modantagrep: R_ADMIN,
   mode: R_ADMIN, toggle: R_ADMIN, announce: R_ADMIN, aghost: R_ADMIN, jumpcoord: R_ADMIN,
   setvar: R_VAREDIT,
   ban: R_BAN, unban: R_BAN, bans: R_BAN,
@@ -301,6 +303,10 @@ registerUI("admin", async (p, action, params) => {
       p.openWindow({ id: "admin:bans", kind: "bans", title: "Ban Panel", width: 640, height: 520, data: { bans } });
       return;
     }
+    case "modantagrep":
+      await cmdAdminModAntagRep(p, tp, String(params.operation ?? ""));
+      if (target) openPlayerPanel(p, target);
+      return;
     case "playtime":
       await showExpPanel(p, playersByCkey.get(String(params.ckey ?? "")));
       return;

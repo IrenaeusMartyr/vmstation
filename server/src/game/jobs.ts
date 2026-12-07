@@ -20,6 +20,8 @@ import { mindOf, type Mind } from "./mind";
 import { IdCard } from "./items/items";
 import { applyPrefName, CustomNameId } from "./mobs/naming";
 import { playtimeLock } from "./job_exp";
+import { addAntagRepChange, antagRepChange } from "./antag_rep";
+import { gameOptions } from "./gamemodes/game_options";
 
 /** /datum/job: a station job, its slots, access and outfit, and what happens when someone spawns as it */
 export class Job {
@@ -42,6 +44,8 @@ export class Job {
   minimalAccess: number[];
   /** exp_requirements: minutes of playtime needed */
   readonly expRequirements: number;
+  /** antag_rep: the reputation a round in this job banks, unless antag_rep.txt says otherwise */
+  readonly antagRep: number;
   /** exp_type: the playtime type the requirement is counted in */
   readonly expType: string;
   /** exp_type_department: the department type heads are counted in under USE_EXP_RESTRICTIONS_HEADS_DEPARTMENT */
@@ -77,6 +81,7 @@ export class Job {
     this.minimalAccess = num(v.minimalAccess);
     this.expRequirements = Number(v.expRequirements ?? 0);
     this.expType = String(v.expType ?? "");
+    this.antagRep = Number(v.antagRep ?? 10);
     this.expTypeDepartment = String(v.expTypeDepartment ?? "");
     this.minimalPlayerAge = Number(v.minimalPlayerAge ?? 0);
     this.displayOrder = Number(v.displayOrder ?? 0);
@@ -110,6 +115,11 @@ export class Job {
   }
 
   /** A new round: nobody has the job yet */
+  /** GetAntagRep(): the ANTAG_REP config value for this job, or its own */
+  getAntagRep(): number {
+    return gameOptions.antagRep.get(this.title.toLowerCase()) ?? this.antagRep;
+  }
+
   resetRound(): void {
     this.currentPositions = 0;
   }
@@ -319,6 +329,8 @@ export function resetJobs() {
   }
   const overflow = JOBS.get(jobState.overflowRole);
   if (overflow) overflow.spawnPositions = overflow.totalPositions = OVERFLOW_CAP;
+  // ResetOccupations(): nobody in the lobby has banked anything this round yet
+  for (const p of world.players) if (p.inLobby && p.mind) antagRepChange.set(p.ckey, 0);
 }
 
 function hasOpenSlot(job: Job, roundstart: boolean) {
@@ -641,6 +653,7 @@ export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player |
     job.radioHelpMessage(M);
     if (settings.game.minimalAccessThreshold) M.toChat(`<span class='notice'><B>As this station was initially staffed with a ${jobState.minimalAccess ? "full crew, only your job's necessities" : "skeleton crew, additional access may"} have been added to your ID card.</B></span>`);
   }
+  if (job && p) addAntagRepChange(p.ckey, job.getAntagRep());
   if (M instanceof Human && M.accountId !== null) M.mind?.storeMemory(`Your account ID is ${M.accountId}.`);
   // Note: this happens before the mob has a key in the original, so messages go to the player
   job?.afterSpawn(M, p, latejoin);

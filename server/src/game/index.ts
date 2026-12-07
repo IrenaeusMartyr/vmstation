@@ -472,12 +472,17 @@ import { loadEmotes } from "./emotes";
 import { loadDiseaseVars } from "./disease/disease";
 import { loadJobs } from "./jobs";
 import { setExpFromDb, setDbPlayerFlags, updateExp } from "./job_exp";
+import { loadAntagReputation } from "./antag_rep";
+import { loadRecentModes } from "./gamemodes/recent_modes";
+import { loadRandomizedRecipes } from "./reagents/randomized";
+import { gameOptions } from "./gamemodes/game_options";
 import "../admin/admin";
 import "../admin/one_click";
 import "../admin/check_antagonists";
 import "../admin/investigate";
 import "../admin/messages";
 import "../admin/random_verbs";
+import "../admin/admin_jump";
 import { Human } from "./mobs/human";
 
 registerType("/datum", Datum);
@@ -516,6 +521,10 @@ export async function bootGame() {
   loadNaniteDesigns();
   info(`research: ${rnd.nodes} techweb nodes, ${rnd.designs} designs`);
   await db.init();
+  // SSpersistence.Initialize()
+  loadRecentModes();
+  loadRandomizedRecipes();
+  if (gameOptions.useAntagRep) loadAntagReputation();
   world.ghostizeHook = ghostize;
 
   // Centcom first (z1), then the station (z2), like the original

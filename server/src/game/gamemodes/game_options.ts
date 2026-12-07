@@ -9,6 +9,7 @@ import { ROOT } from "../../config";
 import { log, LogCategory } from "../../log";
 
 const OPTIONS_FILE = path.join(ROOT, "server/data/original-config/game_options.txt");
+const ANTAG_REP_FILE = path.join(ROOT, "server/data/original-config/antag_rep.txt");
 
 /** The parts of game_options.txt that the game modes read */
 export interface GameModeOptions {
@@ -40,6 +41,10 @@ export interface GameModeOptions {
   antagRepMaximum: number;
   defaultAntagTickets: number;
   maxTicketsPerRoll: number;
+  /** REPEATED_MODE_ADJUST: percent off a mode's weight for each of the last three rounds it was played */
+  repeatedModeAdjust: number[];
+  /** ANTAG_REP (antag_rep.txt): job title, lowercased, to the reputation a round in it banks */
+  antagRep: Map<string, number>;
   /** SHOW_GAME_TYPE_ODDS: list each mode's odds in the secret announcement */
   showGameTypeOdds: boolean;
 }
@@ -67,6 +72,8 @@ function defaults(): GameModeOptions {
     antagRepMaximum: 200,
     defaultAntagTickets: 100,
     maxTicketsPerRoll: 100,
+    antagRep: new Map(),
+    repeatedModeAdjust: [],
     showGameTypeOdds: false,
   };
 }
@@ -117,6 +124,15 @@ export function parseGameOptions(text: string): GameModeOptions {
       case "MAX_POP":
         if (tag) options.maxPop.set(tag, Number(rest[1]) || -1);
         continue;
+      case "REPEATED_MODE_ADJUST":
+        options.repeatedModeAdjust = rest.map(Number).filter((n) => Number.isFinite(n));
+        continue;
+      case "ANTAG_REP": {
+        // A keyed list split at the first space, so a title with spaces in it never reads as a number
+        const value = Number(rest.slice(1).join(" "));
+        if (tag && rest.length === 2 && Number.isFinite(value)) options.antagRep.set(tag, value);
+        continue;
+      }
     }
     const numberKey = numbers[upper];
     if (numberKey && rest.length) {
@@ -132,7 +148,14 @@ export function parseGameOptions(text: string): GameModeOptions {
 
 function load(): GameModeOptions {
   try {
-    return parseGameOptions(fs.readFileSync(OPTIONS_FILE, "utf8"));
+    // config.txt includes antag_rep.txt, whose ANTAG_REP entries are read along with the game options
+    let antagRep = "";
+    try {
+      antagRep = fs.readFileSync(ANTAG_REP_FILE, "utf8");
+    } catch {
+      antagRep = "";
+    }
+    return parseGameOptions(`${fs.readFileSync(OPTIONS_FILE, "utf8")}\n${antagRep}`);
   } catch (err) {
     log(LogCategory.Game, `game_options.txt could not be read (${(err as Error).message}); using the defaults`);
     return defaults();

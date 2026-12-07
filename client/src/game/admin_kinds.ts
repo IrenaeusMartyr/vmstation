@@ -207,6 +207,9 @@ registerWindow("playerpanel", (c) => {
       h("div", null, `type: ${d.type}`), h("div", null, `job: ${d.job ?? "-"}   stat: ${["conscious", "soft crit", "unconscious", "dead"][d.stat] ?? d.stat}   health: ${d.health ?? "-"}`),
       h("div", null, `area: ${d.area} (${d.pos.join(", ")})`), d.expLiving !== null ? h("div", null, "playtime: [", h("a", { href: "#", onclick: (ev: Event) => { ev.preventDefault(); c.act("playtime", { ckey: d.ckey }); } }, d.expLiving), "]") : null,
       d.antags.length ? h("div", { class: "bad" }, `antag: ${d.antags.join(", ")}`) : null,
+      d.antagRep !== null ? h("div", null, `Antagonist reputation: ${d.antagRep} `,
+        ...[["add", "increase"], ["subtract", "decrease"], ["set", "set"], ["zero", "zero"]].map(([operation, label]) =>
+          h("a", { href: "#", onclick: (ev: Event) => { ev.preventDefault(); c.act("modantagrep", { id, ckey: d.ckey, operation }); } }, `[${label}] `))) : null,
     ),
     h("div", { class: "section" }, h("h3", null, "Actions"),
       h("div", { class: "row" },

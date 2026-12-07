@@ -79,6 +79,21 @@ export function loadReagents() {
   return { reagents: REAGENTS.size, reactions: REACTIONS.length };
 }
 
+/** add_chemical_reaction(): a reaction made at runtime (the randomized recipes) */
+export function addChemicalReaction(r: Reaction): void {
+  REACTIONS.push(r);
+  for (const k of Object.keys(r.required)) {
+    const list = reactionsByReagent.get(k) ?? [];
+    list.push(r);
+    reactionsByReagent.set(k, list);
+  }
+}
+
+/** GLOB.chemical_reactions_list[reagent]: the reactions that need a reagent */
+export function reactionsNeeding(reagent: string): readonly Reaction[] {
+  return reactionsByReagent.get(reagent) ?? [];
+}
+
 /** "bicaridine" or "/datum/reagent/medicine/bicaridine" -> full path */
 export function reagentPath(idOrPath: string): string | null {
   if (REAGENTS.has(idOrPath)) return idOrPath;

@@ -37,6 +37,8 @@ import { defaultPreferences } from "../net/player";
 import { copyPrefsTo, randomCharacter } from "../game/preferences";
 import { equipRank, JOBS, landmarks, sendToLateJoin } from "../game/jobs";
 import { registerUI } from "../game/ui";
+import { antagRep } from "../game/antag_rep";
+import { gameOptions } from "../game/gamemodes/game_options";
 import { DB_FLAG_EXEMPT, getExpLiving, getExpReport, setDbPlayerFlags, updateFlagDb } from "../game/job_exp";
 import { GOAL_TYPES, StationGoal, stationGoals } from "../game/station_goals/goals";
 import { mindInitialize } from "../game/mind";
@@ -900,6 +902,47 @@ addVerb({ name: "modify_traits", label: "Modify Traits", category: "hidden", rig
   const D = world.get(Number(a.id));
   if (D instanceof Living) void modifyTraits(p, D);
 } });
+/** The antagonist reputation operations of the player panel */
+export enum AntagRepOperation {
+  Add = "add",
+  Subtract = "subtract",
+  Set = "set",
+  Zero = "zero",
+}
+
+/** cmd_admin_mod_antag_rep(): changes a player's banked antagonist reputation */
+export async function cmdAdminModAntagRep(p: Player, C: Player | undefined, operation: string): Promise<void> {
+  if (!p.checkRights(R_ADMIN) || !C || !p.mob) return;
+  let logText: string;
+  if (operation === AntagRepOperation.Zero) {
+    logText = "Set to 0";
+    antagRep.delete(C.ckey);
+  } else {
+    const prompt = operation === AntagRepOperation.Set ? "Please enter the new reputation value:" : `Please enter the amount of reputation to ${operation}:`;
+    const msg = await prompts.num(p.mob, prompt, "Message:");
+    if (!msg) return;
+    const maximum = gameOptions.antagRepMaximum;
+    const current = antagRep.get(C.ckey) ?? 0;
+    if (operation === AntagRepOperation.Set) {
+      logText = `Set to ${msg}`;
+      antagRep.set(C.ckey, Math.max(0, Math.min(msg, maximum)));
+    } else if (operation === AntagRepOperation.Add) {
+      logText = `Added ${msg}`;
+      antagRep.set(C.ckey, Math.min(current + msg, maximum));
+    } else if (operation === AntagRepOperation.Subtract) {
+      logText = `Subtracted ${msg}`;
+      antagRep.set(C.ckey, Math.max(current - msg, 0));
+    } else {
+      p.toChat(`Invalid operation for antag rep modification: ${e(operation)} by user ${e(usr(p))}`);
+      return;
+    }
+    if ((antagRep.get(C.ckey) ?? 0) <= 0) antagRep.delete(C.ckey);
+  }
+  const who = C.mob ? keyName(C.mob) : C.ckey;
+  adminLog(`${usr(p)}: Modified ${who}'s antagonist reputation ${logText}`);
+  messageAdmins(`${usr(p)}: Modified ${who}'s antagonist reputation (${logText})`);
+}
+
 /** cmd_admin_check_player_exp(): every connected player's living time, each linking to their full report */
 function checkPlayerExp(p: Player): void {
   if (!p.checkRights(R_ADMIN)) return;

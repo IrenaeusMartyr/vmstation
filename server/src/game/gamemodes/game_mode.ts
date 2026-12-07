@@ -20,7 +20,10 @@ import { printCommandReport } from "../machinery/comms";
 import { stationName } from "../station_name";
 import { SSshuttle } from "../shuttle/emergency";
 import { GOAL_TYPES, stationGoals, type StationGoal } from "../station_goals/goals";
-import { rand, shuffle } from "../util";
+import { pick, rand, shuffle } from "../util";
+import { toCkey } from "../../auth/session";
+import { antagRep, antagRepChange } from "../antag_rep";
+import { repeatedModeWeight } from "./recent_modes";
 import { gameOptions } from "./game_options";
 import type { SpecialRole } from "../antag/roles";
 
@@ -323,8 +326,26 @@ export abstract class GameMode extends Datum {
    * (USE_ANTAG_REP) players can spend up to MAX_TICKETS_PER_ROLL extra tickets to improve their odds
    */
   antagPick(candidates: Mind[]): Mind {
-    // The port keeps no reputation between rounds, so every ticket count is the same and this is a plain pick
-    return candidates[Math.floor(Math.random() * candidates.length)];
+    if (!gameOptions.useAntagRep) return pick(candidates);
+    // Tickets start at DEFAULT_ANTAG_TICKETS, and up to MAX_TICKETS_PER_ROLL more come out of the bank
+    const defaultTickets = gameOptions.defaultAntagTickets;
+    const maxTicketsPerRoll = gameOptions.maxTicketsPerRoll + defaultTickets;
+    const tickets = (mind: Mind) => Math.min((antagRep.get(toCkey(mind.key ?? "")) ?? 0) + defaultTickets, maxTicketsPerRoll);
+    let totalTickets = 0;
+    for (const mind of candidates) totalTickets += tickets(mind);
+    const antagSelect = rand(1, totalTickets);
+    let current = 1;
+    for (const mind of candidates) {
+      const previous = current;
+      const spend = tickets(mind);
+      current += spend;
+      if (antagSelect >= previous && antagSelect <= current - 1) {
+        antagRepChange.set(toCkey(mind.key ?? ""), -(spend - defaultTickets));
+        return mind;
+      }
+    }
+    log(LogCategory.Game, "Something has gone terribly wrong. /datum/game_mode/proc/antag_pick failed to select a candidate. Falling back to pick()");
+    return pick(candidates);
   }
 
   /**
@@ -466,7 +487,7 @@ export function runnableModes(readyPlayers: Player[]): [GameMode, number][] {
     const M = new type();
     if (M.probability <= 0) continue;
     applyPopulationLimits(M);
-    if (M.canStart(readyPlayers)) out.push([M, M.probability]);
+    if (M.canStart(readyPlayers)) out.push([M, repeatedModeWeight(M.configTag, M.probability)]);
   }
   return out;
 }
@@ -541,10 +562,14 @@ function displayRoundstartLogoutReport(): void {
       else if (!(ghost as Mob & { canReenter?: boolean }).canReenter) lines.push(`${who} (<span class='boldannounce'>Ghosted</span>)`);
       continue;
     }
+    let failed = true;
     if (client.isAfk(ROUNDSTART_LOGOUT_REPORT_TIME * 50)) lines.push(`${who} (<font color='#ffcc00'><b>Connected, Inactive</b></font>)`);
-    else if ((L as Mob & { suiciding?: boolean }).suiciding) lines.push(`${who} (<span class='boldannounce'>Suicide</span>)`);
+    else if (L.stat && (L as Mob & { suiciding?: boolean }).suiciding) lines.push(`${who} (<span class='boldannounce'>Suicide</span>)`);
     else if (L.stat === Stat.Unconscious) lines.push(`${who} (Dying)`);
     else if (L.stat === Stat.Dead) lines.push(`${who} (Dead)`);
+    else failed = false;
+    // People who died or left gain no reputation; people who rolled antagonist still lose theirs
+    if (failed && (antagRepChange.get(client.ckey) ?? 0) > 0) antagRepChange.set(client.ckey, 0);
   }
   for (const p of world.players) if (p.isAdmin()) p.toChat(lines.join("<br>"));
 }
