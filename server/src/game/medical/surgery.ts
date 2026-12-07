@@ -1133,7 +1133,7 @@ registerStep("/datum/surgery_step/brainwash", {
     displayResults(user, target, `<span class='notice'>You begin to brainwash ${e(target.name)}...</span>`, `${e(user.name)} begins to fix ${e(target.name)}'s brain.`, `${e(user.name)} begins to perform surgery on ${e(target.name)}'s brain.`);
   },
   success: (s, user, target) => {
-    if (!target.ckey && !(target as Living & { mindKey?: string }).mindKey) {
+    if (!target.mind) {
       user.toChat(`<span class='warning'>${e(target.name)} doesn't respond to the brainwashing, as if ${they(target)} lacked a mind...</span>`);
       return false;
     }

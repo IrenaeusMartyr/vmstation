@@ -80,6 +80,7 @@ test("surgery procedures", async () => {
   assert.ok(T.traumasOf(pat).some((t: any) => t.path === "/datum/brain_trauma/severe/pacifism"), "pacified");
 
   pat.ckey = "brainwash_test";
+  (await import("../src/game/mind")).mindOf(pat);
   typed = "Obey the clown.";
   await run(pat, "Brainwashing", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
   assert.equal(pat.cloneDirective, "Obey the clown.", "brainwashed");
