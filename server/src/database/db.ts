@@ -91,6 +91,7 @@ class Database {
   private memBooks: any[] = [];
   private memNotes: MessageRow[] = [];
   private memPlayers = new Map<string, string>();
+  private memPlayerFlags = new Map<string, number>();
   private memRound = 0;
   private nextBanId = 1;
 
@@ -176,6 +177,7 @@ class Database {
         timestamp: typeof r.timestamp === "number" ? sqlTime(new Date(r.timestamp)) : r.timestamp,
       }));
       this.memPlayers = new Map(Object.entries(d.players ?? {}));
+      this.memPlayerFlags = new Map(Object.entries(d.playerFlags ?? {}));
       for (const [ckey, jobs] of Object.entries(d.playtime ?? {})) this.memPlaytime.set(ckey, new Map(Object.entries(jobs as Record<string, number>)));
     } catch {
       // No file yet, fresh start
@@ -185,7 +187,7 @@ class Database {
     if (this.pool) return;
     const playtime: Record<string, Record<string, number>> = {};
     for (const [k, m] of this.memPlaytime) playtime[k] = Object.fromEntries(m);
-    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, votes: this.memVotes, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers) }, null, 1));
+    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, votes: this.memVotes, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
   }
 
   // ---- rounds ----
@@ -509,6 +511,24 @@ class Database {
   }
 
   /** Whether a ckey has ever connected */
+  /** The player table's flags, or null for an unknown player */
+  async playerFlags(ckey: string): Promise<number | null> {
+    if (!this.pool) return this.memPlayers.has(ckey) ? (this.memPlayerFlags.get(ckey) ?? 0) : null;
+    const r = await this.query(`SELECT flags FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);
+    return r.length ? Number(r[0].flags) : null;
+  }
+
+  async setPlayerFlags(ckey: string, flags: number): Promise<boolean> {
+    if (!this.pool) {
+      if (!this.memPlayers.has(ckey)) return false;
+      this.memPlayerFlags.set(ckey, flags);
+      this.saveMemory();
+      return true;
+    }
+    await this.exec(`UPDATE ${this.t("player")} SET flags = ? WHERE ckey = ?`, [flags, ckey]);
+    return true;
+  }
+
   async playerSeen(ckey: string): Promise<boolean> {
     if (!this.pool) return this.memPlayers.has(ckey);
     return (await this.query(`SELECT ckey FROM ${this.t("player")} WHERE ckey = ?`, [ckey])).length > 0;

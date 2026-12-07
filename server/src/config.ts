@@ -18,9 +18,21 @@ export interface AppSettings {
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
-  game: { jobPlaytimeRequirements: boolean; enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+  game: { enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
+    /** USE_EXP_TRACKING: record playtime by job and role */
+    useExpTracking: boolean;
+    /** USE_EXP_RESTRICTIONS_HEADS: heads of staff and the AI need playtime */
+    useExpRestrictionsHeads: boolean;
+    /** USE_EXP_RESTRICTIONS_HEADS_HOURS: replaces the heads' own requirements with this many hours (0 keeps them) */
+    useExpRestrictionsHeadsHours: number;
+    /** USE_EXP_RESTRICTIONS_HEADS_DEPARTMENT: heads need the time in their department rather than as crew */
+    useExpRestrictionsHeadsDepartment: boolean;
+    /** USE_EXP_RESTRICTIONS_OTHER: the other jobs with requirements need playtime */
+    useExpRestrictionsOther: boolean;
+    /** USE_EXP_RESTRICTIONS_ADMIN_BYPASS: admins can take any job */
+    useExpRestrictionsAdminBypass: boolean;
     /** FORCE_RANDOM_NAMES: every new character gets a random name */
     forceRandomNames: boolean;
     /** FORCE_RANDOM_NAMES_AND_APPEARANCES: every new character is entirely random */
@@ -163,7 +175,12 @@ export function loadSettings(): AppSettings {
     },
     links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD") },
     game: {
-      jobPlaytimeRequirements: bool("JOB_PLAYTIME_REQUIREMENTS", true),
+      useExpTracking: bool("USE_EXP_TRACKING", false),
+      useExpRestrictionsHeads: bool("USE_EXP_RESTRICTIONS_HEADS", false),
+      useExpRestrictionsHeadsHours: num("USE_EXP_RESTRICTIONS_HEADS_HOURS", 0),
+      useExpRestrictionsHeadsDepartment: bool("USE_EXP_RESTRICTIONS_HEADS_DEPARTMENT", false),
+      useExpRestrictionsOther: bool("USE_EXP_RESTRICTIONS_OTHER", false),
+      useExpRestrictionsAdminBypass: bool("USE_EXP_RESTRICTIONS_ADMIN_BYPASS", false),
       enforceHumanAuthority: bool("ENFORCE_HUMAN_AUTHORITY", true),
       bombCap: { devastation: num("BOMB_CAP_DEVASTATION", 20), heavy: num("BOMB_CAP_HEAVY", 40), light: num("BOMB_CAP_LIGHT", 80), flash: num("BOMB_CAP_FLASH", 80) },
       pollMinimumHours: num("POLL_MINIMUM_HOURS", 5),

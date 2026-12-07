@@ -205,7 +205,7 @@ registerWindow("playerpanel", (c) => {
       h("h3", null, `${d.name} (${d.realName})`),
       h("div", null, `ckey: ${d.ckey ?? "none"} ${d.connected ? "" : "(not connected)"} ${d.rank ? `[${d.rank}]` : ""}`),
       h("div", null, `type: ${d.type}`), h("div", null, `job: ${d.job ?? "-"}   stat: ${["conscious", "soft crit", "unconscious", "dead"][d.stat] ?? d.stat}   health: ${d.health ?? "-"}`),
-      h("div", null, `area: ${d.area} (${d.pos.join(", ")})`), h("div", null, `playtime: ${Math.round(d.livingMinutes / 60)}h`),
+      h("div", null, `area: ${d.area} (${d.pos.join(", ")})`), d.expLiving !== null ? h("div", null, "playtime: [", h("a", { href: "#", onclick: (ev: Event) => { ev.preventDefault(); c.act("playtime", { ckey: d.ckey }); } }, d.expLiving), "]") : null,
       d.antags.length ? h("div", { class: "bad" }, `antag: ${d.antags.join(", ")}`) : null,
     ),
     h("div", { class: "section" }, h("h3", null, "Actions"),

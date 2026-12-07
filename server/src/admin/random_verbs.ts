@@ -37,6 +37,7 @@ import { defaultPreferences } from "../net/player";
 import { copyPrefsTo, randomCharacter } from "../game/preferences";
 import { equipRank, JOBS, landmarks, sendToLateJoin } from "../game/jobs";
 import { registerUI } from "../game/ui";
+import { DB_FLAG_EXEMPT, getExpLiving, getExpReport, setDbPlayerFlags, updateFlagDb } from "../game/job_exp";
 import { GOAL_TYPES, StationGoal, stationGoals } from "../game/station_goals/goals";
 import { mindInitialize } from "../game/mind";
 import { SpecialRole } from "../game/antag/roles";
@@ -899,6 +900,64 @@ addVerb({ name: "modify_traits", label: "Modify Traits", category: "hidden", rig
   const D = world.get(Number(a.id));
   if (D instanceof Living) void modifyTraits(p, D);
 } });
+/** cmd_admin_check_player_exp(): every connected player's living time, each linking to their full report */
+function checkPlayerExp(p: Player): void {
+  if (!p.checkRights(R_ADMIN)) return;
+  if (!settings.game.useExpTracking) {
+    p.toChat("<span class='warning'>Tracking is disabled in the server configuration file.</span>");
+    return;
+  }
+  const msg = ["Playtime:<BR><UL>"];
+  for (const C of world.players) {
+    if (!C.connected) continue;
+    const who = C.mob ? keyName(C.mob) : C.ckey;
+    msg.push(`<LI> - ${e(who)}: <a href='#' data-act='getplaytimewindow' data-p='${e(JSON.stringify({ ckey: C.ckey }))}'>${getExpLiving(C)}</a></LI>`);
+  }
+  msg.push("</UL>");
+  p.openWindow({ id: "playtime:check", kind: "browse", title: "Playtime Report", width: 480, height: 480, data: { html: msg.join("") } });
+}
+
+/** cmd_show_exp_panel(): one player's exp report, with the exempt toggle */
+export async function showExpPanel(p: Player, C: Player | undefined): Promise<void> {
+  if (!p.checkRights(R_ADMIN)) return;
+  if (!C) {
+    p.toChat("<span class='danger'>ERROR: Client not found.</span>");
+    return;
+  }
+  if (!settings.game.useExpTracking) {
+    p.toChat("<span class='warning'>Tracking is disabled in the server configuration file.</span>");
+    return;
+  }
+  const body = `<BR>Playtime:${await getExpReport(C)}<a href='#' data-act='toggleexempt' data-p='${e(JSON.stringify({ ckey: C.ckey }))}'>Toggle Exempt status</a>`;
+  p.openWindow({ id: `playtime:${C.ckey}`, kind: "browse", title: `Playtime for ${C.key}`, width: 550, height: 615, data: { html: body } });
+}
+
+/** toggle_exempt_status(): unlocks, or locks again, every playtime-locked job for a player */
+async function toggleExemptStatus(p: Player, C: Player | undefined): Promise<void> {
+  if (!p.checkRights(R_ADMIN)) return;
+  if (!C) {
+    p.toChat("<span class='danger'>ERROR: Client not found.</span>");
+    return;
+  }
+  if (!(await setDbPlayerFlags(C))) p.toChat("<span class='danger'>ERROR: Unable read player flags from database. Please check logs.</span>");
+  const newstate = !(C.dbFlags & DB_FLAG_EXEMPT);
+  if (!(await updateFlagDb(C, DB_FLAG_EXEMPT, newstate))) {
+    p.toChat("<span class='danger'>ERROR: Unable to update player flags. Please check logs.</span>");
+    return;
+  }
+  const who = C.mob ? keyName(C.mob) : C.ckey;
+  messageAdmins(`${usr(p)} has ${newstate ? "activated" : "deactivated"} job exp exempt status on ${who}`);
+  adminLog(`${usr(p)} has ${newstate ? "activated" : "deactivated"} job exp exempt status on ${who}`);
+}
+
+/** The playtime window links */
+registerUI("playtime", (p, action, params) => {
+  const C = [...world.players].find((x) => x.ckey === String(params.ckey));
+  if (action === "getplaytimewindow") void showExpPanel(p, C);
+  else if (action === "toggleexempt") void toggleExemptStatus(p, C);
+});
+
+addVerb({ name: "cmd_admin_check_player_exp", label: "Player Playtime", category: "Admin", rights: R_ADMIN, run: (p) => checkPlayerExp(p) });
 addVerb({ name: "modify_goals", label: "Modify goals", category: "Debug", rights: R_ADMIN, run: (p) => modifyGoals(p) });
 addVerb({ name: "cmd_admin_list_open_jobs", label: "Manage Job Slots", category: "Admin", rights: R_ADMIN, run: (p) => manageFreeSlots(p) });
 

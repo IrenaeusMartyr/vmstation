@@ -9,7 +9,7 @@ import { Atom } from "../engine/atom";
 import { Movable } from "../engine/movable";
 import { Obj } from "../engine/obj";
 import { Area } from "../engine/area";
-import { Mob, Stat } from "../engine/mob";
+import { Mob } from "../engine/mob";
 import { settings } from "../config";
 import { info, warn, log, LogCategory } from "../log";
 import { game } from "./hooks";
@@ -470,7 +470,8 @@ import "./mood_sources";
 import "./slippery";
 import { loadEmotes } from "./emotes";
 import { loadDiseaseVars } from "./disease/disease";
-import { loadJobs, JOBS } from "./jobs";
+import { loadJobs } from "./jobs";
+import { setExpFromDb, setDbPlayerFlags, updateExp } from "./job_exp";
 import "../admin/admin";
 import "../admin/one_click";
 import "../admin/check_antagonists";
@@ -575,14 +576,14 @@ game.ckeyForDiscord = (id, wanted) => db.ckeyForDiscord(id, wanted);
 
 game.loadPlayer = async (p: Player) => {
   await loadPrefs(p);
-  const pt = await db.playtime(p.ckey);
-  p.livingMinutes = pt.Living ?? 0;
-  p.ghostMinutes = pt.Ghost ?? 0;
+  p.exp = await db.playtime(p.ckey);
+  await setExpFromDb(p);
   for (const b of await db.activeBans(p.ckey)) {
     if (b.kind === "role" && b.role) p.roleBans.set(b.role, { until: b.expires, reason: b.reason });
     if (b.kind === "cluwne") p.cluwneUntil = b.expires || Number.MAX_SAFE_INTEGER;
   }
   await db.touchPlayer(p.ckey, p.discordId, p.key, p.ip, p.rank, SSticker.roundId);
+  await setDbPlayerFlags(p);
 };
 
 game.playerConnected = (p: Player) => {
@@ -609,25 +610,18 @@ game.playerDisconnected = (p: Player) => {
 
 game.statTabs = (p: Player) => statTabsFor(p);
 
-/** Records playtime every minute. The original had a bug where this never hit the db, this one actually saves */
+/** SSblackbox's playtime half: ten minutes of exp for everyone not AFK every ten minutes, skipping the roundstart fire */
 class PlaytimeSubsystem extends Subsystem {
   override name = "playtime";
-  override wait = 600;
+  override wait = 6000;
   override priority = 80;
+  private triggertime = 0;
+  override init() {
+    this.triggertime = world.time;
+  }
   override fire() {
-    for (const p of world.players) {
-      if (!p.connected || !p.mob) continue;
-      const m = p.mob;
-      if (m instanceof Observer || m.stat === Stat.Dead) {
-        p.ghostMinutes++;
-        void db.addPlaytime(p.ckey, "Ghost", 1);
-      } else {
-        p.livingMinutes++;
-        void db.addPlaytime(p.ckey, "Living", 1);
-        const job = (m as Human).job;
-        if (job && JOBS.has(job)) void db.addPlaytime(p.ckey, job, 1);
-      }
-    }
+    if (!settings.game.useExpTracking) return;
+    if (world.time > this.triggertime + 3000) updateExp(world.players, 10);
     db.saveMemory();
   }
 }

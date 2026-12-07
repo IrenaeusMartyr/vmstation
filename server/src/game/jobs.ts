@@ -19,6 +19,7 @@ import { openAccount } from "./economy";
 import { mindOf, type Mind } from "./mind";
 import { IdCard } from "./items/items";
 import { applyPrefName, CustomNameId } from "./mobs/naming";
+import { playtimeLock } from "./job_exp";
 
 /** /datum/job: a station job, its slots, access and outfit, and what happens when someone spawns as it */
 export class Job {
@@ -39,8 +40,12 @@ export class Job {
   readonly outfit: string | null;
   access: number[];
   minimalAccess: number[];
-  /** Hours of playtime needed */
+  /** exp_requirements: minutes of playtime needed */
   readonly expRequirements: number;
+  /** exp_type: the playtime type the requirement is counted in */
+  readonly expType: string;
+  /** exp_type_department: the department type heads are counted in under USE_EXP_RESTRICTIONS_HEADS_DEPARTMENT */
+  readonly expTypeDepartment: string;
   readonly minimalPlayerAge: number;
   readonly displayOrder: number;
   readonly paycheck: number;
@@ -71,6 +76,8 @@ export class Job {
     this.access = num(v.access);
     this.minimalAccess = num(v.minimalAccess);
     this.expRequirements = Number(v.expRequirements ?? 0);
+    this.expType = String(v.expType ?? "");
+    this.expTypeDepartment = String(v.expTypeDepartment ?? "");
     this.minimalPlayerAge = Number(v.minimalPlayerAge ?? 0);
     this.displayOrder = Number(v.displayOrder ?? 0);
     this.paycheck = Number(v.paycheck ?? 5);
@@ -323,8 +330,7 @@ function hasOpenSlot(job: Job, roundstart: boolean) {
 export function jobAvailableTo(job: Job, p: Player): string | null {
   const ban = p.roleBans.get(job.title) ?? p.roleBans.get(job.department);
   if (ban && (ban.until === 0 || ban.until > Date.now())) return ban.until ? `BANNED (${Math.ceil((ban.until - Date.now()) / 3600000)}h left)` : "BANNED";
-  if (settings.game.jobPlaytimeRequirements && job.expRequirements && p.livingMinutes < job.expRequirements && !p.isAdmin()) return `${job.expRequirements - p.livingMinutes} more minutes`;
-  return null;
+  return playtimeLock(job, p);
 }
 
 /**

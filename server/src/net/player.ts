@@ -181,9 +181,18 @@ export class Player {
   isAfk(duration = 10 * 60_000): boolean {
     return Date.now() - this.lastInput > duration;
   }
-  /** Minutes played total, loaded from db */
-  livingMinutes = 0;
-  ghostMinutes = 0;
+  /** prefs.exp: minutes played by job, role and category, loaded from the database */
+  exp: Record<string, number> = {};
+  /** prefs.db_flags: the player table's flags (DB_FLAG_EXEMPT) */
+  dbFlags = 0;
+  /** Minutes played alive */
+  get livingMinutes(): number {
+    return this.exp.Living ?? 0;
+  }
+  /** Minutes played as a ghost */
+  get ghostMinutes(): number {
+    return this.exp.Ghost ?? 0;
+  }
   /** Deadminned admins keep the rank here but rank becomes null */
   holdRank: AdminRank | null = null;
   /** muted from ooc etc. Bitflags like the original */
