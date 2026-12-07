@@ -13,14 +13,13 @@ import { familyHeirloomOf } from "../quirks";
 import { addMoodEvent, moodOf, SANITY_GREAT } from "../mood";
 import { registerEvent } from "../events/events";
 import { registerTraumaBehaviour, cureTrauma, gainTrauma, type Trauma } from "../medical/traumas";
-import { displayTimeText } from "../combat/weapons";
 import { CIVILIAN_POSITIONS, ENGINEERING_POSITIONS, JOBS, MEDICAL_POSITIONS, NONHUMAN_POSITIONS, SCIENCE_POSITIONS, SECURITY_POSITIONS, SUPPLY_POSITIONS } from "../jobs";
 import type { Mind } from "../mind";
 import { AntagDatum, printObjectives, printPlayer } from "./antag";
 import { AssassinateObjective, getAllContents, Objective, StealObjective } from "./objective";
 import { SpecialRole } from "./roles";
 import { log, LogCategory } from "../../log";
-import { pick, rand, shuffle } from "../util";
+import { pick, rand, shuffle, displayTimeText } from "../util";
 
 const e = escapeHtml;
 const OBSESSED_TRAUMA = "/datum/brain_trauma/special/obsessed";

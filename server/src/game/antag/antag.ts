@@ -3,6 +3,7 @@
 import { world } from "../../engine/world";
 import { Datum } from "../../engine/datum";
 import { toCkey } from "../../auth/session";
+import { isStationLevel } from "../levels";
 import { escapeHtml } from "../../engine/atom";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
 import type { Atom } from "../../engine/atom";
@@ -361,20 +362,25 @@ export function adminListingLink(act: string, id: number | string, text: string,
 /** GLOB.antagonist_teams */
 export const allTeams: AntagTeam[] = [];
 
-/** printplayer(): "name (key) the job and survived/died" */
-export function printPlayer(mind: Mind | null): string {
+/** printplayer(): "key was name the job and survived/died", optionally noting a survivor who fled the station */
+export function printPlayer(mind: Mind | null, fleecheck = false): string {
   if (!mind) return "";
+  const jobtext = mind.assignedRole ? ` the <b>${escapeHtml(mind.assignedRole)}</b>` : "";
+  let text = `<b>${escapeHtml(mind.key ?? "")}</b> was <b>${escapeHtml(mind.name ?? "")}</b>${jobtext} and`;
   const current = mind.current;
-  let text = `<b>${escapeHtml(mind.key ?? "?")}</b> was <b>${escapeHtml(mind.name ?? "?")}</b> the ${escapeHtml(mind.assignedRole ?? "Unassigned")} and`;
-  if (!current) text += " <span class='redtext'>had their body destroyed</span>";
-  else if (current.stat === Stat.Dead) text += " <span class='redtext'>died</span>";
-  else text += " <span class='greentext'>survived</span>";
+  if (!current) return `${text} <span class='redtext'>had their body destroyed</span>`;
+  text += current.stat === Stat.Dead ? " <span class='redtext'>died</span>" : " <span class='greentext'>survived</span>";
+  if (fleecheck) {
+    const T = current.getTurf();
+    if (!T || !isStationLevel(T.z)) text += " while <span class='redtext'>fleeing the station</span>";
+  }
+  if (current.realName !== mind.name) text += ` as <b>${escapeHtml(current.realName)}</b>`;
   return text;
 }
 
 /** printplayerlist() */
-export function printPlayerList(minds: Mind[]): string {
-  return minds.map(printPlayer).join("<br>");
+export function printPlayerList(minds: Mind[], fleecheck = false): string {
+  return `<ul class='playerlist'>${minds.map((M) => `<li>${printPlayer(M, fleecheck)}</li>`).join("")}</ul>`;
 }
 
 /** printobjectives() */
@@ -384,25 +390,32 @@ export function printObjectives(objectives: Objective[]): string {
     .join("<br>");
 }
 
-/** The round end antagonist section: teams first, then the datums grouped by category */
+/**
+ * antag_report(): every team's report, then the remaining antagonists sorted by round end category, each category in
+ * its own panel with that category's header and footer
+ */
 export function antagReport(): string {
-  const parts: string[] = [];
-  const reportedTeams = new Set<AntagTeam>();
-  for (const team of allTeams) {
-    if (!team.members.length) continue;
-    reportedTeams.add(team);
-    const r = team.roundendReport();
-    if (r) parts.push(r);
+  const result: string[] = [];
+  let antagonists = allAntags.filter((A) => A.owner);
+  for (const T of allTeams) {
+    result.push(T.roundendReport());
+    antagonists = antagonists.filter((X) => X.getTeam() !== T);
+    result.push(" ");
   }
-  const groups = new Map<string, AntagDatum[]>();
-  for (const a of allAntags) {
-    if (!a.showInRoundend || !a.owner) continue;
-    const team = a.getTeam();
-    if (team && reportedTeams.has(team) && !a.objectives.length) continue;
-    groups.set(a.roundendCategory, [...(groups.get(a.roundendCategory) ?? []), a]);
+  // cmp_antag_category: a stable, alphabetical sort
+  antagonists.sort((a, b) => (a.roundendCategory < b.roundendCategory ? -1 : a.roundendCategory > b.roundendCategory ? 1 : 0));
+  let currentCategory: string | null = null;
+  let previous: AntagDatum | null = null;
+  for (const A of antagonists) {
+    if (!A.showInRoundend) continue;
+    if (A.roundendCategory !== currentCategory) {
+      if (previous) result.push(previous.roundendReportFooter(), "</div>");
+      result.push("<div class='panel redborder'>", A.roundendReportHeader());
+      currentCategory = A.roundendCategory;
+      previous = A;
+    }
+    result.push(A.roundendReport(), "<br><br>");
   }
-  for (const list of groups.values()) {
-    parts.push(`<div class='panel redborder'>${list[0].roundendReportHeader()}${list.map((a) => a.roundendReport()).join("<br><br>")}${list[0].roundendReportFooter()}</div>`);
-  }
-  return parts.join("");
+  if (antagonists.length) result.push(antagonists[antagonists.length - 1].roundendReportFooter(), "</div>");
+  return result.join("");
 }

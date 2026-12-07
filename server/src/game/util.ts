@@ -46,6 +46,27 @@ export function shuffle<T>(list: T[]): T[] {
   return list;
 }
 /** "1 minute 30 seconds" style time text */
+/** DisplayTimeText(): deciseconds as "right now", "5.5 seconds" or "1 hour and 2 minutes and 5 seconds" */
+export function displayTimeText(timeValue: number, roundSecondsTo = 0.1): string {
+  const floorTo = (x: number, to: number) => Math.round(Math.floor(x / to) * to * 1000) / 1000;
+  const plural = (n: number, word: string) => `${n} ${word}${n !== 1 ? "s" : ""}`;
+  let second = floorTo(timeValue * 0.1, roundSecondsTo);
+  if (!second) return "right now";
+  if (second < 60) return plural(second, "second");
+  let minute = Math.floor(second / 60);
+  second = floorTo(second % 60, roundSecondsTo);
+  const secondT = second ? ` and ${plural(second, "second")}` : "";
+  if (minute < 60) return `${plural(minute, "minute")}${secondT}`;
+  let hour = Math.floor(minute / 60);
+  minute %= 60;
+  const minuteT = minute ? ` and ${plural(minute, "minute")}` : "";
+  if (hour < 24) return `${plural(hour, "hour")}${minuteT}${secondT}`;
+  const day = Math.floor(hour / 24);
+  hour %= 24;
+  const hourT = hour ? ` and ${plural(hour, "hour")}` : "";
+  return `${plural(day, "day")}${hourT}${minuteT}${secondT}`;
+}
+
 export function timeText(ms: number) {
   const s = Math.max(0, Math.round(ms / 1000));
   const h = Math.floor(s / 3600);

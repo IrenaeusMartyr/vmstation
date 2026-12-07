@@ -3,7 +3,6 @@
 // Station Integrity is how much of the first survived in the second.
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
-import { nukeState } from "./antag/nukeops";
 
 export class StationState {
   floor = 0;
@@ -69,8 +68,3 @@ export function stationIntegrity(): number {
   endState.count();
   return Math.min(Math.round(startState.score(endState) * 100 * 10) / 10, 100);
 }
-
-world.events.on("roundEndReport", (out: string[]) => {
-  const destroyed = nukeState.detonated && nukeState.onStation;
-  out.push(`&nbsp;&nbsp;&nbsp;&nbsp;Station Integrity: <B>${destroyed ? "<span class='redtext'>Destroyed</span>" : `${stationIntegrity()}%`}</B>`);
-});

@@ -5,13 +5,20 @@ import { ROOT } from "./config";
 
 const LOG_DIR = path.join(ROOT, "logs");
 let currentFile: string | null = null;
+let currentDir: string | null = null;
 const listeners: ((line: string) => void)[] = [];
 
 export function setRoundLog(roundId: number) {
   const day = new Date().toISOString().slice(0, 10);
   const dir = path.join(LOG_DIR, day, `round-${roundId}`);
   fs.mkdirSync(dir, { recursive: true });
+  currentDir = dir;
   currentFile = path.join(dir, "game.log");
+}
+
+/** GLOB.log_directory: this round's log folder, once the round has one */
+export function roundLogDir(): string | null {
+  return currentDir;
 }
 
 /** log categories, same as the original log_* procs. The values end up in the log files */

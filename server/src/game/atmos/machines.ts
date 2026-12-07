@@ -22,7 +22,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { prob, displayTimeText } from "../util";
 import { ChatType } from "@vmstation/shared";
 
 
@@ -305,16 +305,6 @@ export class GasAnalyzer extends Item {
     return displayTimeText(Math.max(1, amount));
   }
 }
-/** DisplayTimeText(): deciseconds as "1 minute and 5 seconds" */
-function displayTimeText(ds: number) {
-  const s = Math.round(ds / 10);
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  const part = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
-  if (!m) return part(r, "second");
-  return r ? `${part(m, "minute")} and ${part(r, "second")}` : part(m, "minute");
-}
-
 // ---- vents & scrubbers ----
 /** level 1 = under the floor. Hidden until someone pulls up the tile, like the original hide() */
 export function hideUnderfloor(o: Obj) {

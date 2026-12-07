@@ -300,11 +300,6 @@ registerUI("commend", async (p, _action, params) => {
   if (!u || !(medal instanceof Medal) || !(target instanceof Human) || !u.holds(medal) || !u.adjacent(target)) return;
   await medal.pin(u, target, String(params.text ?? "").replace(/[<>]/g, "").slice(0, 140).trim());
 });
-// The round end report lists who got what
-world.events.on("roundEndReport", (lines: string[]) => {
-  if (!commendations.length) return;
-  lines.push("<b><font size=3>Medal Commendations:</font></b>", ...commendations);
-});
 
 export class LawyersBadge extends Accessory {
   override type = "/obj/item/clothing/accessory/lawyers_badge";

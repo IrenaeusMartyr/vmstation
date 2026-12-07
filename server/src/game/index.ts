@@ -96,6 +96,7 @@ import "./antag/cult";
 import "./antag/gang";
 import "./antag/blob/index";
 import "./station_state";
+import "./roundend";
 import "./mobs/silicon";
 import "./cargo/cargo";
 import "./station_goals/goals";

@@ -80,11 +80,6 @@ export function goalOf<T extends StationGoal>(cls: new () => T): T | null {
   return (stationGoals.find((g) => g instanceof cls) as T | undefined) ?? null;
 }
 
-world.events.on("roundEndReport", (out: string[]) => {
-  if (!stationGoals.length) return;
-  out.push(`<b>The station goals were:</b><ul>${stationGoals.map((g) => g.getResult()).join("")}</ul>`);
-});
-
 // ---- the meteor shield (shield.dm) ----
 export class StationShieldGoal extends StationGoal {
   name = "Station Shield";

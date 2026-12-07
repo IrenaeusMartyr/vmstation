@@ -16,7 +16,7 @@ import { Observer } from "../game/mobs/observer";
 import { isCentcomLevel } from "../game/levels";
 import { messageAdmins, minorAnnounce } from "../game/announce";
 import { secretsHooks } from "./secrets";
-import { timeText } from "../game/util";
+import { displayTimeText } from "../game/util";
 import { log, LogCategory } from "../log";
 import { R_ADMIN, R_SERVER } from "./rights";
 
@@ -139,7 +139,7 @@ export function roundStatusHtml(): string | null {
   } else {
     dat.push(`Current Game Mode: <B>${e(mode.name)}</B><BR>`);
   }
-  dat.push(`Round Duration: <B>${timeText(Date.now() - SSticker.roundStartedAt)}</B><BR>`, "<B>Emergency shuttle</B><BR>");
+  dat.push(`Round Duration: <B>${displayTimeText((Date.now() - SSticker.roundStartedAt) / 100)}</B><BR>`, "<B>Emergency shuttle</B><BR>");
   if (SSshuttle.mode === "idle" || SSshuttle.mode === "recalled") {
     dat.push(`${link("call_shuttle", "Call Shuttle", { which: 1 })}<br>`);
   } else if (SSshuttle.mode === "called") {

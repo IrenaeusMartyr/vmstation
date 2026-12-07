@@ -377,8 +377,8 @@ export class RevolutionTeam extends AntagTeam {
     if (numSurvivors) result.push(`Command's Approval Rating: <B>${100 - Math.round((numRevs / numSurvivors) * 1000) / 10}%</B><br>`);
     const headrevs = antagMinds(HeadRevolutionary, false);
     const revs = antagMinds(Revolutionary, true);
-    if (headrevs.length) result.push(["<span class='header'>The head revolutionaries were:</span>", printPlayerList(headrevs)].join("<br>"));
-    if (revs.length) result.push(["<span class='header'>The revolutionaries were:</span>", printPlayerList(revs)].join("<br>"));
+    if (headrevs.length) result.push(["<span class='header'>The head revolutionaries were:</span>", printPlayerList(headrevs, true)].join("<br>"));
+    if (revs.length) result.push(["<span class='header'>The revolutionaries were:</span>", printPlayerList(revs, true)].join("<br>"));
     const heads = getAllHeads();
     if (heads.length) {
       let headText = "<span class='header'>The heads of staff were:</span><ul class='playerlist'>";

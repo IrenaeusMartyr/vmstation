@@ -2,7 +2,7 @@
 import { rollSyndicateCodewords } from "./antag/codewords";
 import { setUplinkModeSource } from "./uplink/uplink_items";
 import { stationName } from "./station_name";
-import { S2C, type LobbyPacket, ChatType } from "@vmstation/shared";
+import { S2C, type LobbyPacket } from "@vmstation/shared";
 import { cluwnify } from "./cluwne";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
@@ -15,7 +15,7 @@ import { Human } from "./mobs/human";
 import type { Turf } from "../engine/turf";
 import { makeObserver } from "./mobs/observer";
 import { applyPrefsToHuman } from "./preferences";
-import { englishList, pick, timeText } from "./util";
+import { englishList, pick, timeText, displayTimeText } from "./util";
 import { stringsFile } from "./strings";
 import type { GameMode, NewsReport } from "./gamemodes/game_mode";
 import { bindRoundState } from "./gamemodes/round_state";
@@ -23,9 +23,7 @@ import { Mind, minds } from "./mind";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSshuttle } from "./shuttle/emergency";
 import { db } from "../database/db";
-import { antagReport } from "./antag/antag";
 import { spawnSilicon } from "./mobs/silicon";
-import { Stat } from "../engine/mob";
 import { deadchatBroadcast } from "./speech";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
@@ -96,7 +94,7 @@ class TickerSubsystem extends Subsystem {
         if (world.tick % 200 === 0) this.broadcastLobby();
         break;
       case "ending":
-        if (now >= this.rebootAt && !this.delayed) reboot("Round ended");
+        if (now >= this.rebootAt && !this.delayed) reboot(this.rebootReason());
         break;
     }
   }
@@ -327,35 +325,25 @@ class TickerSubsystem extends Subsystem {
     this.endedAt = Date.now();
     this.rebootAt = Date.now() + 60_000;
     log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
-    // set_round_result(): how the round went, and the news report it makes
-    if (this.mode) {
-      const result = this.mode.setRoundResult();
-      this.modeResult = result.modeResult;
-      this.newsReport = result.newsReport;
-      log(LogCategory.Game, `round ${this.roundId} result: ${result.modeResult} (news: ${result.newsReport ?? "none"})`);
-    }
+    // round_end_events, then declare_completion() (game/roundend.ts)
     world.events.emit("roundEnd");
-    const report = this.roundEndReport(reason);
-    world.broadcast(report, ChatType.RoundEnd);
-    for (const p of world.players) p.openWindow({ id: "roundend", kind: "html", title: "Round End Report", width: 600, height: 600, data: { html: report } });
-    world.broadcast(`<span class='boldannounce'>Rebooting World in 60 seconds. Thanks for playing!</span>`);
+    world.events.emit("declareCompletion");
+    world.broadcast(`<span class='boldannounce'>Rebooting World in ${displayTimeText(600)}. ${this.rebootReason()}</span>`);
     db.endRound(this.roundId).catch(() => {});
   }
 
-  roundEndReport(reason: string) {
-    const lines = [`<div class='roundend'><h2>The round has ended.</h2><p>${escapeHtml(reason)}</p>`];
-    lines.push(`<p>Round duration: ${timeText(Date.now() - this.roundStartedAt)}</p>`);
-    let alive = 0, dead = 0;
-    for (const m of world.mobs) if (m instanceof Human && m.ckey) m.stat === Stat.Dead ? dead++ : alive++;
-    lines.push(`<p>Survivors: ${alive}, Casualties: ${dead}</p>`);
-    if (this.mode) lines.push(this.mode.specialReport());
-    lines.push(antagReport());
-    // Other parts of the round add their sections (medal commendations, ...)
-    const extra: string[] = [];
-    world.events.emit("roundEndReport", extra);
-    if (extra.length) lines.push(`<p>${extra.join("<br>")}</p>`);
-    lines.push("</div>");
-    return lines.join("");
+  /** set_round_result(): how the round went, and the news report it makes */
+  recordRoundResult() {
+    if (!this.mode) return;
+    const result = this.mode.setRoundResult();
+    this.modeResult = result.modeResult;
+    this.newsReport = result.newsReport;
+    log(LogCategory.Game, `round ${this.roundId} result: ${result.modeResult} (news: ${result.newsReport ?? "none"})`);
+  }
+
+  /** standard_reboot(): the reason the world gives for going down */
+  rebootReason(): string {
+    return this.mode?.stationWasNuked ? "Station destroyed by Nuclear Device." : "Round ended.";
   }
 
   statLines(): [string, string][] {
@@ -378,6 +366,8 @@ export function randomTip() {
 /** "reboot the world". the run script restarts us when we exit with code 77 */
 export function reboot(reason: string) {
   log(LogCategory.Game, `rebooting: ${reason}`);
+  // SSticker/Shutdown(): what has to be saved before the world goes down
+  world.events.emit("shutdown");
   world.broadcast(`<span class='boldannounce'>Rebooting world...</span>`);
   // SSticker/Shutdown(): a jingle as the world goes down (round_end_sound, or one of these)
   const jingle = pick(["newroundsexy", "apcdestroyed", "bangindonk", "leavingtg", "its_only_game", "yeehaw", "disappointed", "scrunglartiy"]);

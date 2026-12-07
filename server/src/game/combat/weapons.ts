@@ -16,7 +16,7 @@ import { Living, type DamageKind } from "../mobs/living";
 import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
-import { prob, rand, pick, pTheyre } from "../util";
+import { prob, rand, pick, pTheyre, displayTimeText } from "../util";
 import { doSparks } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
@@ -793,16 +793,6 @@ export function flashProtection(m: Living): number {
 /** clumsy_check values: clumsy users may fumble it, or only non-clumsy ones do (the clown's honk grenades) */
 export const GRENADE_CLUMSY_FUMBLE = 1;
 export const GRENADE_NONCLUMSY_FUMBLE = 2;
-
-/** DisplayTimeText(): deciseconds as "5 seconds" or "1 minute and 5 seconds" */
-export function displayTimeText(ds: number) {
-  const s = Math.round(ds / 10);
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  const part = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
-  if (!m) return part(r, "second");
-  return r ? `${part(m, "minute")} and ${part(r, "second")}` : part(m, "minute");
-}
 
 /**
  * /obj/item/grenade (grenades/grenade.dm): pull the pin and it primes after its timer. A multitool sets the timer
