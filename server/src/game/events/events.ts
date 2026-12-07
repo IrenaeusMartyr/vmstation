@@ -1,39 +1,53 @@
-// random events. Ported from modules/events. weights + min players come from the original round_event_control vars.
-// includes the "log shuttle" (shuttle loan) and economy events from the issue list
+// SSevents and the random events of modules/events. Each event control's weight, earliest start, minimum players,
+// maximum occurrences, holiday and alert settings come from its /datum/round_event_control type.
 import { debrisLocs } from "../gamemodes/meteor";
 import { spawnRod } from "../effects/immovable_rod";
 import { stationName } from "../station_name";
 import { hasStatus } from "../status_effects";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import { resolvedVars } from "../../engine/typetree";
+import { resolvedVars, typeExists } from "../../engine/typetree";
+import { Stat } from "../../engine/mob";
 import { Subsystem, Master } from "../../controllers/master";
 import { SSticker } from "../ticker";
-import { priorityAnnounce, minorAnnounce, messageAdmins } from "../announce";
+import { priorityAnnounce, messageAdmins } from "../announce";
+import { deadchatBroadcast } from "../speech";
 import { Space } from "../turfs/turfs";
-import { Light } from "../machinery/lights";
+import { Apc } from "../power/apc";
+import { Telecomms } from "../machinery/telecomms";
+import { Vending } from "../machinery/vending";
+import { CopyMimic } from "../combat/magic";
 import { powerFail } from "../power/power_failure";
 import { ionStorm } from "./ion_storm";
-import { Human } from "../mobs/human";
-import { Vending } from "../machinery/vending";
-import { departmentBudgets } from "../economy";
-import { cargo, supplyPacks } from "../cargo/cargo";
+import { Carbon, Human } from "../mobs/human";
+import { canHeartattack, undergoingCardiacArrest } from "../medical/internal_organs/heart";
+import { diseasesOf, forceContractDisease, makeDisease } from "../disease/disease";
+import { halSounds, halWeirdSounds, halStationMessage, hallucinate } from "../hallucination";
+import { findSafeTurf } from "../effects/teleport";
 import { explosion } from "../explosion";
-import { jsonStrings } from "../strings";
+import { ALL_JOBS, landmarks, setOverflowRole } from "../jobs";
+import { isStationLevel } from "../levels";
+import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, shuffle } from "../util";
-import { Stat } from "../../engine/mob";
 import { ChatType } from "@vmstation/shared";
+import { ShuttleLoan } from "./shuttle_loan";
+import { RoundEvent, durationDs, getActivePlayerCount, runningEvents } from "./round_event";
 
-export interface RoundEvent {
+/** /datum/round_event_control */
+export interface EventControl {
   id: string;
   name: string;
-  /** Original typepath for weight/min players */
+  /** The control's typepath, for its weight, earliest start, minimum players and maximum occurrences */
   path: string;
-  run(): void;
+  /** typepath: the event made each time the control runs */
+  event?: new () => RoundEvent;
+  /** Events that run as one call instead of an event class */
+  run?(): void;
+  /** Weight for controls the typetree has no weight for */
   fallbackWeight: number;
   minPlayers?: number;
-  /** minutes into the round before this can happen */
+  /** Minutes into the round, for controls the typetree has no earliest_start for */
   earliest?: number;
   maxOccurrences?: number;
   /** /datum/round_event_control/wizard: only runs once Summon Events has replaced the normal pool */
@@ -43,117 +57,380 @@ export interface RoundEvent {
   /** canSpawnEvent(): extra conditions */
   canSpawn?(): boolean;
 }
+/** The original's name for a control */
+export type RoundEventDef = EventControl;
+
 /** game/holidays.ts tells us what's being celebrated */
 export const eventHooks = { holidayActive: (_name: string) => false };
-
-function stationTurfs() {
-  return world.level(world.stationZ)!.turfs.filter(Boolean);
-}
-function randomStationArea() {
-  const areas = [...world.areas.values()].filter((a) => a.turfs.length > 8 && a.turfs[0].z === world.stationZ && a.requiresPower);
-  return pick(areas);
-}
 
 /** E.weight *= mod: things that change an event's odds for the rest of the round (emagged meteor satellites) */
 export const eventWeightMods = new Map<string, number>();
 
 /** Other modules add their own events (alien infestation etc) */
-export function registerEvent(e: RoundEvent) {
+export function registerEvent(e: EventControl) {
   EVENTS.push(e);
 }
 
-const EVENTS: RoundEvent[] = [
-  { id: "carp_migration", name: "Carp Migration", path: "/datum/round_event_control/carp_migration", fallbackWeight: 15, minPlayers: 2, run: () => {
-    minorAnnounce("Unknown biological entities have been detected near the station, please stand-by.", "Lifesign Alert");
-    const spots = [...world.atoms.values()].filter((a) => a.isType("/obj/effect/landmark/carpspawn"));
-    for (const s of shuffle(spots).slice(0, rand(4, 8))) world.spawn("/mob/living/simple_animal/hostile/carp", s.getTurf());
-  } },
-  { id: "comms_blackout", name: "Communications Blackout", path: "/datum/round_event_control/communications_blackout", fallbackWeight: 30, run: () => {
-    priorityAnnounce(pick(["Ionospheric anomalies detected. Temporary telecommunication failure imminent. Please contact you*%fj00)`5vc-BZZT", "Ionospheric anomalies detected. Temporary telecommunication failu*3mga;b4;'1v¬-BZZZT"]), "Anomaly Alert", null);
-    for (const a of world.atoms.values()) if (a.isType("/obj/machinery/telecomms")) {
-      (a as any).emped = true;
-      a.addTimer(() => ((a as any).emped = false), rand(300, 900));
+/** alert_observers */
+function alertsObservers(e: EventControl) {
+  const v = typeExists(e.path) ? resolvedVars(e.path).alertObservers : undefined;
+  return v === undefined ? true : !!v;
+}
+
+// ---- carp migration ----
+class CarpMigration extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/carp_migration";
+  private hasAnnounced = false;
+  override setup() {
+    this.startWhen = rand(40, 60);
+  }
+  override announce() {
+    priorityAnnounce(`Unknown biological entities have been detected near ${stationName()}, please stand-by.`, "Lifesign Alert", "sound/ai/attention");
+  }
+  override start() {
+    let fish = null;
+    for (const C of landmarks("/obj/effect/landmark/carpspawn")) {
+      if (prob(95)) fish = world.spawn("/mob/living/simple_animal/hostile/carp", C.loc);
+      else {
+        fish = world.spawn("/mob/living/simple_animal/hostile/carp/megacarp", C.loc);
+        // Prefer to announce the megacarps over the regular fishies
+        this.fishannounce(fish);
+      }
     }
-  } },
-  { id: "electrical_storm", name: "Electrical Storm", path: "/datum/round_event_control/electrical_storm", fallbackWeight: 20, minPlayers: 5, run: () => {
-    minorAnnounce("An electrical storm has been detected in your area, please repair potential electronic overloads.", "Electrical Storm Alert");
-    for (let i = 0; i < 3; i++) {
-      const area = randomStationArea();
-      for (const t of area?.turfs ?? []) for (const c of t.contents) if (c instanceof Light && prob(75)) c.breakLightTube();
+    this.fishannounce(fish);
+  }
+  /** Only the first fish is announced */
+  private fishannounce(fish: import("../../engine/atom").Atom | null) {
+    if (this.hasAnnounced) return;
+    this.announceToGhosts(fish);
+    this.hasAnnounced = true;
+  }
+}
+
+// ---- communications blackout ----
+class CommunicationsBlackout extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/communications_blackout";
+  override announce(fake: boolean) {
+    const alert = pick(["Ionospheric anomalies detected. Temporary telecommunication failure imminent. Please contact you*%fj00)`5vc-BZZT", "Ionospheric anomalies detected. Temporary telecommunication failu*3mga;b4;'1v¬-BZZZT", "Ionospheric anomalies detected. Temporary telec#MCi46:5.;@63-BZZZZT", "Ionospheric anomalies dete'fZ\\kg5_0-BZZZZZT", "Ionospheri:%£ MCayj^j<.3-BZZZZZZT", "#4nd%;f4y6,>£%-BZZZZZZZT"]);
+    // AIs are always aware of communication blackouts
+    for (const A of world.mobs) if (A.isType("/mob/living/silicon/ai")) A.toChat(`<br><span class='warning'><b>${escapeHtml(alert)}</b></span><br>`);
+    // Most of the time there's no announcement, so AIs can fake blackouts
+    if (prob(30) || fake) priorityAnnounce(alert, "", "sound/ai/attention");
+  }
+  override start() {
+    for (const T of world.instancesOf(Telecomms)) T.empAct(1);
+  }
+}
+
+// ---- electrical storm ----
+class ElectricalStorm extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/electrical_storm";
+  lightsoutAmount = 1;
+  lightsoutRange = 25;
+  override announce() {
+    priorityAnnounce("An electrical storm has been detected in your area, please repair potential electronic overloads.", "Electrical Storm Alert", "sound/ai/attention");
+  }
+  override start() {
+    const epicentreList = [];
+    for (let i = 1; i <= this.lightsoutAmount; i++) {
+      const T = findSafeTurf();
+      if (T) epicentreList.push(T);
     }
-  } },
-  { id: "grid_check", name: "Grid Check", path: "/datum/round_event_control/grid_check", fallbackWeight: 10, run: () => {
+    for (const centre of epicentreList) {
+      for (const A of world.instancesOf(Apc)) {
+        const T = A.getTurf();
+        if (T && T.z === centre.z && Math.max(Math.abs(T.x - centre.x), Math.abs(T.y - centre.y)) <= this.lightsoutRange) A.overloadLighting();
+      }
+    }
+  }
+}
+
+// ---- grid check ----
+class GridCheck extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/grid_check";
+  override announce() {
     priorityAnnounce(`Abnormal activity detected in ${stationName()}'s powernet. As a precautionary measure, the station's power will be shut off for an indeterminate duration.`, "Critical Power Failure", "sound/ai/poweroff");
+  }
+  override start() {
     powerFail(30, 120);
-  } },
-  { id: "ion_storm", name: "Ion Storm", path: "/datum/round_event_control/ion_storm", fallbackWeight: 15, minPlayers: 2, run: () => ionStorm() },
-  { id: "brand_intelligence", name: "Brand Intelligence", path: "/datum/round_event_control/brand_intelligence", fallbackWeight: 5, minPlayers: 15, run: () => {
-    const vendors = [...world.instancesOf(Vending)] as Vending[];
-    priorityAnnounce("Rampant brand intelligence has been detected aboard the station. Please stand by.", "Machine Learning Alert", null);
-    for (const v of shuffle(vendors).slice(0, 6)) v.say(pick(["Shopping never felt so good!", "Get your stuff today!", "You know you want it!", "Buy, buy, buy!", "Our products are the best!"]));
-  } },
-  { id: "falsealarm", name: "False Alarm", path: "/datum/round_event_control/falsealarm", fallbackWeight: 20, run: () => {
-    priorityAnnounce(pick(["Meteors have been detected on collision course with the station.", "Unknown biological entities have been detected near the station, please stand-by.", "Confirmed outbreak of level 7 viral biohazard aboard the station."]), "Alert", "sound/ai/attention");
-  } },
-  { id: "heart_attack", name: "Random Heart Attack", path: "/datum/round_event_control/heart_attack", fallbackWeight: 20, minPlayers: 40, run: () => {
-    const h = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat === Stat.Conscious && !hasStatus(m, "exercised")))[0];
-    if (!h) return;
-    h.toChat("<span class='userdanger'>Your chest suddenly seizes up!</span>");
-    h.adjustOxyLoss(60);
-    h.paralyze(60);
-  } },
-  { id: "immovable_rod", name: "Immovable Rod", path: "/datum/round_event_control/immovable_rod", fallbackWeight: 4, minPlayers: 15, earliest: 30, run: () => {
-    priorityAnnounce("What the fuck was that?!", "General Alert", null);
-    // start(): from one side of a station level to the other
+  }
+}
+
+// ---- ion storm ----
+class IonStorm extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/ion_storm";
+  override start() {
+    ionStorm();
+  }
+}
+
+// ---- brand intelligence ----
+const RAMPANT_SPEECHES = ["Try our aggressive new marketing strategies!", "You should buy products to feed your lifestyle obsession!", "Consume!", "Your money can buy happiness!", "Engage direct marketing!", "Advertising is legalized lying! But don't let that put you off our great deals!", "You don't want to buy anything? Yeah, well, I didn't want to buy your mom either."];
+class BrandIntelligence extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/brand_intelligence";
+  vendingMachines: Vending[] = [];
+  infectedMachines: Vending[] = [];
+  originMachine: Vending | null = null;
+  override announce(fake: boolean) {
+    let source = "unknown machine";
+    if (fake) source = String(resolvedVars("/obj/machinery/vending/cola").name ?? source);
+    else if (this.originMachine) source = this.originMachine.name;
+    priorityAnnounce(`Rampant brand intelligence has been detected aboard ${stationName()}. Please stand by. The origin is believed to be ${/^[aeiou]/i.test(source) ? "an" : "a"} ${source}.`, "Machine Learning Alert", "sound/ai/attention");
+  }
+  override start() {
+    this.vendingMachines = [...world.instancesOf(Vending)].filter((V) => isStationLevel(V.z));
+    if (!this.vendingMachines.length) {
+      this.kill();
+      return;
+    }
+    this.originMachine = pick(this.vendingMachines);
+    this.vendingMachines.splice(this.vendingMachines.indexOf(this.originMachine), 1);
+    this.originMachine.shutUp = 0;
+    this.originMachine.shootInventory = 1;
+    this.announceToGhosts(this.originMachine);
+  }
+  override tick() {
+    const origin = this.originMachine;
+    // The original vending machine is gone, or its voice switch was flipped
+    if (!origin || origin.destroyed || origin.shutUp) {
+      for (const saved of this.infectedMachines) saved.shootInventory = 0;
+      if (origin) {
+        origin.speak("I am... vanquished. My people will remem...ber...meeee.");
+        origin.visibleMessage(`${escapeHtml(origin.name)} beeps and seems lifeless.`);
+      }
+      this.kill();
+      return;
+    }
+    this.vendingMachines = this.vendingMachines.filter((V) => !V.destroyed);
+    // Every machine is infected
+    if (!this.vendingMachines.length) {
+      for (const upriser of this.infectedMachines) {
+        if (upriser.destroyed) continue;
+        if (prob(70)) {
+          const M = world.spawn<CopyMimic>("/mob/living/simple_animal/hostile/mimic/copy", upriser.loc);
+          M.copy(upriser, null);
+          M.faction = ["profit"];
+          M.speak = [...RAMPANT_SPEECHES];
+          M.speakChance = 7;
+        } else {
+          explosion(upriser.getTurf(), -1, 1, 2, 4, false);
+          upriser.qdel();
+        }
+      }
+      this.kill();
+      return;
+    }
+    if (this.activeFor % 4 === 0) {
+      const rebel = pick(this.vendingMachines);
+      this.vendingMachines.splice(this.vendingMachines.indexOf(rebel), 1);
+      this.infectedMachines.push(rebel);
+      rebel.shutUp = 0;
+      rebel.shootInventory = 1;
+      if (this.activeFor % 8 === 0) origin.speak(pick(RAMPANT_SPEECHES));
+    }
+  }
+}
+
+// ---- false alarm ----
+class FalseAlarm extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/falsealarm";
+  override announce(fake: boolean) {
+    // What are you doing
+    if (fake) return;
+    const eventsList = gatherFalseEvents(getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "");
+    const control = falseAlarmState.forcedType ?? (eventsList.length ? pick(eventsList) : null);
+    falseAlarmState.forcedType = null;
+    if (!control?.event) return;
+    const E = new control.event();
+    E.control = { name: control.name, alertObservers: alertsObservers(control) };
+    messageAdmins(`False Alarm: ${control.name}`);
+    // Not processed: no starts, no ticks, no ends; just announced like it's happening
+    E.setup();
+    E.announce(true);
+  }
+}
+/** The falsealarm control's forced_type: the scare an admin picked */
+export const falseAlarmState: { forcedType: EventControl | null } = { forcedType: null };
+/** gather_false_events(): every event that could happen now and can be faked */
+function gatherFalseEvents(playersAmt: number, gamemode: string): EventControl[] {
+  return EVENTS.filter((E) => E.id !== "falsealarm" && E.event && SSevents.canSpawnEvent(E, playersAmt, gamemode) && new E.event().fakeable);
+}
+
+// ---- random heart attack ----
+class HeartAttack extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/heart_attack";
+  override start() {
+    const contestants = new Map<Human, number>();
+    for (const p of shuffle([...world.players])) {
+      const H = p.mob;
+      if (!(H instanceof Human) || !H.client || H.stat === Stat.Dead) continue;
+      const inCritical = H.health <= H.critThreshold && (H.stat === Stat.SoftCrit || H.stat === Stat.Unconscious);
+      if (inCritical || !canHeartattack(H) || hasStatus(H, "exercised") || diseasesOf(H).some((D) => D.path === "/datum/disease/heart_failure") || undergoingCardiacArrest(H)) continue;
+      // Multiple junk food items recently
+      contestants.set(H, H.satiety <= -60 ? 3 : 1);
+    }
+    if (!contestants.size) return;
+    let r = Math.random() * [...contestants.values()].reduce((a, b) => a + b, 0);
+    let winner = [...contestants.keys()][0];
+    for (const [H, w] of contestants) {
+      r -= w;
+      if (r <= 0) {
+        winner = H;
+        break;
+      }
+    }
+    forceContractDisease(winner, makeDisease("/datum/disease/heart_failure"), false);
+    this.announceToGhosts(winner);
+  }
+}
+
+// ---- immovable rod ----
+/** The immovablerod control's special_target: where an admin aimed it */
+export const immovableRodState: { specialTarget: import("../../engine/atom").Atom | null } = { specialTarget: null };
+class ImmovableRodEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/immovable_rod";
+  override announce() {
+    priorityAnnounce("What the fuck was that?!", "General Alert", "sound/ai/attention");
+  }
+  override start() {
     const startside = pick([1, 2, 4, 8]);
     const z = pick(world.levelsWithTrait("station")).z;
     const [startT, endT] = debrisLocs(startside, z);
-    if (startT && endT) spawnRod("/obj/effect/immovablerod", startT, endT, null);
-  } },
-  { id: "mass_hallucination", name: "Mass Hallucination", path: "/datum/round_event_control/mass_hallucination", fallbackWeight: 10, run: () => {
-    for (const m of world.mobs) if (m instanceof Human && m.client) {
-      m.toChat(`<span class='warning'>${pick(["You hear a distant explosion.", "You feel like you're being watched...", "The walls seem to be breathing.", "You hear the airlock bolts drop behind you."])}</span>`);
-      m.client.sendSound({ file: pick(["sound/effects/explosionfar", "sound/machines/boltsdown", "sound/hallucinations/im_here1"]), volume: 50 });
+    if (!startT) return;
+    const rod = spawnRod("/obj/effect/immovablerod", startT, endT, immovableRodState.specialTarget);
+    this.announceToGhosts(rod);
+  }
+}
+
+// ---- mass hallucination ----
+class MassHallucination extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/mass_hallucination";
+  override start() {
+    const targets = [...world.mobs].filter((C): C is Carbon => C instanceof Carbon && C.stat !== Stat.Dead);
+    switch (rand(1, 4)) {
+      case 1: {
+        // The same sound for everyone
+        const sound = pick(["airlock", "airlock_pry", "console", "explosion", "far_explosion", "mech", "glass", "alarm", "beepsky", "mech", "wall_decon", "door_hack", "tesla"]);
+        for (const C of targets) void halSounds(C, sound);
+        break;
+      }
+      case 2: {
+        const weirdsound = pick(["phone", "hallelujah", "highlander", "hyperspace", "game_over", "creepy", "tesla"]);
+        for (const C of targets) void halWeirdSounds(C, weirdsound);
+        break;
+      }
+      case 3: {
+        const stationmessage = pick(["ratvar", "shuttle_dock", "blob_alert", "malf_ai", "meteors", "supermatter"]);
+        for (const C of targets) void halStationMessage(C, stationmessage);
+        break;
+      }
+      default: {
+        const picked = pick(["bolts", "chat", "message", "bolts", "fake_flood", "battle", "fire", "self_delusion", "death", "delusion", "oh_yeah"]);
+        for (const C of targets) hallucinate(C, picked);
+        break;
+      }
     }
-  } },
-  // The issue list's "log shuttle": centcom borrows the cargo shuttle for a shipment of logs and pays for it
-  { id: "shuttle_loan", name: "Shuttle Loan (log shipment)", path: "/datum/round_event_control/shuttle_loan", fallbackWeight: 10, run: () => {
-    const pay = rand(2, 5) * 1000;
-    departmentBudgets.CAR += pay;
-    priorityAnnounce(`Cargo: Central Command's timber division needs to borrow your shuttle to ship a load of space logs. We have paid ${pay} credits into your cargo budget for the trouble. The shuttle will be back shortly, possibly with a few logs left over.`, "CentCom Logistics", null);
-    // a couple of crates of logs show up with the next delivery
-    const logs = supplyPacks().find((p) => p.contains.some((c) => c.includes("grown/log")));
-    if (logs) cargo.orders.push({ id: cargo.nextId++, pack: logs, orderer: "CentCom", reason: "leftover logs, sorry", approved: true });
-  } },
-  // Economy events (issue list). Centcom fiddles with your department budgets
-  { id: "economy_boom", name: "Market Boom", path: "/datum/round_event_control/economy_boom", fallbackWeight: 8, run: () => {
-    for (const k of Object.keys(departmentBudgets)) departmentBudgets[k] += 1000;
-    priorityAnnounce("A boom in the galactic market has resulted in increased funding for all station departments. Enjoy!", "Nanotrasen Economics Division", null);
-  } },
-  { id: "economy_crash", name: "Market Crash", path: "/datum/round_event_control/economy_crash", fallbackWeight: 8, earliest: 20, run: () => {
-    for (const k of Object.keys(departmentBudgets)) departmentBudgets[k] = Math.floor(departmentBudgets[k] * 0.7);
-    priorityAnnounce("Due to a stock market crash on Mars, all department budgets have been reduced by 30%. Please spend responsibly.", "Nanotrasen Economics Division", null);
-  } },
-  { id: "bureaucratic_error", name: "Bureaucratic Error", path: "/datum/round_event_control/bureaucratic_error", fallbackWeight: 5, run: () => {
-    priorityAnnounce("A recent bureaucratic error in the Organic Resources Department may result in personnel shortages in some departments and redundant staffing in others.", "Paperwork Mishap Alert", null);
-  } },
-  // Needs the STARLIGHT config flag, which the original's game_options leaves off, so it never comes up by itself
-  { id: "aurora_caelus", name: "Aurora Caelus", path: "/datum/round_event_control/aurora_caelus", fallbackWeight: 1, canSpawn: () => false, run: () => {
-    priorityAnnounce(`${stationName()}: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.`, "Nanotrasen Meteorology Division", "sound/misc/notice2");
-    for (const p of world.players) if (p.mob && p.mob.z === world.stationZ) p.sendSound({ file: "sound/ambience/aurora_caelus", volume: 20 });
-  } },
+  }
+}
+
+// ---- bureaucratic error ----
+class BureaucraticError extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/bureaucratic_error";
+  override announce() {
+    priorityAnnounce("A recent bureaucratic error in the Organic Resources Department may result in personnel shortages in some departments and redundant staffing in others.", "Paperwork Mishap Alert", "sound/ai/attention");
+  }
+  override start() {
+    setOverflowRole(pick(ALL_JOBS));
+  }
+}
+
+// ---- aurora caelus ----
+const AURORA_COLORS = ["#A2FF80", "#A2FF8B", "#A2FF96", "#A2FFA5", "#A2FFB6", "#A2FFC7", "#A2FFDE", "#A2FFEE"];
+/** DYNAMIC_LIGHTING_IFSTARLIGHT: areas lit by starlight */
+const DYNAMIC_LIGHTING_IFSTARLIGHT = 3;
+function starlitSpace(): Space[] {
+  const out: Space[] = [];
+  for (const A of world.areas.values()) {
+    if (resolvedVars(A.type).dynamicLighting !== DYNAMIC_LIGHTING_IFSTARLIGHT) continue;
+    for (const S of A.turfs) if (S instanceof Space) out.push(S);
+  }
+  return out;
+}
+class AuroraCaelus extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/aurora_caelus";
+  /** Cycles from 1 to 8, slowly changing colours from gentle green to gentle blue */
+  auroraProgress = 0;
+  override announce() {
+    priorityAnnounce(`${stationName()}: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.`, "", "sound/misc/notice2", "Nanotrasen Meteorology Division");
+    for (const p of world.players) if (p.mob && isStationLevel(p.mob.z) && p.prefs.midis !== false) p.sendSound({ file: "sound/ambience/aurora_caelus", volume: 20 });
+  }
+  override start() {
+    for (const S of starlitSpace()) {
+      S.lightRange *= 3;
+      S.lightPower *= 0.5;
+    }
+  }
+  override tick() {
+    if (this.activeFor % 5 !== 0) return;
+    this.auroraProgress++;
+    const color = AURORA_COLORS[this.auroraProgress - 1];
+    if (!color) return;
+    for (const S of starlitSpace()) S.lightColor = color;
+  }
+  override end() {
+    for (const S of starlitSpace()) this.fadeToBlack(S);
+    priorityAnnounce(`The aurora caelus event is now ending. Starlight conditions will slowly return to normal. When this has concluded, please return to your workplace and continue work as normal. Have a pleasant shift, ${stationName()}, and thank you for watching with us.`, "", "sound/misc/notice2", "Nanotrasen Meteorology Division");
+  }
+  private fadeToBlack(S: Space) {
+    const v = resolvedVars(S.type);
+    const newLight = Number(v.lightRange ?? 0);
+    const step = () => {
+      if (S.destroyed) return;
+      if (S.lightRange > newLight) {
+        S.lightRange = Math.max(newLight, S.lightRange - 0.2);
+        S.addTimer(step, 30);
+        return;
+      }
+      S.lightRange = newLight;
+      S.lightPower = Number(v.lightPower ?? 1);
+      S.lightColor = typeof v.lightColor === "string" ? v.lightColor : "";
+    };
+    step();
+  }
+}
+
+const EVENTS: EventControl[] = [
+  { id: "carp_migration", name: "Carp Migration", path: "/datum/round_event_control/carp_migration", fallbackWeight: 15, event: CarpMigration },
+  { id: "comms_blackout", name: "Communications Blackout", path: "/datum/round_event_control/communications_blackout", fallbackWeight: 30, event: CommunicationsBlackout },
+  { id: "electrical_storm", name: "Electrical Storm", path: "/datum/round_event_control/electrical_storm", fallbackWeight: 20, event: ElectricalStorm },
+  { id: "grid_check", name: "Grid Check", path: "/datum/round_event_control/grid_check", fallbackWeight: 10, event: GridCheck },
+  { id: "ion_storm", name: "Ion Storm", path: "/datum/round_event_control/ion_storm", fallbackWeight: 15, event: IonStorm },
+  { id: "brand_intelligence", name: "Brand Intelligence", path: "/datum/round_event_control/brand_intelligence", fallbackWeight: 5, event: BrandIntelligence },
+  { id: "falsealarm", name: "False Alarm", path: "/datum/round_event_control/falsealarm", fallbackWeight: 20, event: FalseAlarm, canSpawn: () => gatherFalseEvents(getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "").length > 0 },
+  { id: "heart_attack", name: "Random Heart Attack", path: "/datum/round_event_control/heart_attack", fallbackWeight: 20, event: HeartAttack },
+  { id: "immovable_rod", name: "Immovable Rod", path: "/datum/round_event_control/immovable_rod", fallbackWeight: 10, event: ImmovableRodEvent },
+  { id: "mass_hallucination", name: "Mass Hallucination", path: "/datum/round_event_control/mass_hallucination", fallbackWeight: 10, event: MassHallucination },
+  { id: "shuttle_loan", name: "Shuttle Loan", path: "/datum/round_event_control/shuttle_loan", fallbackWeight: 10, event: ShuttleLoan },
+  { id: "bureaucratic_error", name: "Bureaucratic Error", path: "/datum/round_event_control/bureaucratic_error", fallbackWeight: 5, event: BureaucraticError },
+  // Needs the STARLIGHT config flag, which the original's game_options leaves off
+  { id: "aurora_caelus", name: "Aurora Caelus", path: "/datum/round_event_control/aurora_caelus", fallbackWeight: 1, event: AuroraCaelus, canSpawn: () => false },
 ];
 
 /** The minutes between random events, before Summon Events speeds them up */
 const DEFAULT_FREQUENCY_LOWER = 5;
 const DEFAULT_FREQUENCY_UPPER = 10;
+/** The admins' ten seconds to cancel a random event, in milliseconds */
+const CANCEL_WINDOW_MS = 10_000;
 
 class EventSubsystem extends Subsystem {
   override name = "events";
   override wait = 600;
   override priority = 95;
   nextEvent = 0;
+  /** Each control's occurrences */
   counts = new Map<string, number>();
+  /** Controls an admin can still cancel (triggering) */
+  triggering = new Set<string>();
   /** Summon Events: wizard events only, between these many minutes apart */
   wizardMode = false;
   frequencyLower = DEFAULT_FREQUENCY_LOWER;
@@ -192,28 +469,34 @@ class EventSubsystem extends Subsystem {
     this.nextEvent = now + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
     this.runRandom();
   }
+
+  /** canSpawnEvent(): occurrences, earliest start, wizard mode, players, game mode lists, holiday and its own checks */
+  canSpawnEvent(e: EventControl, playersAmt: number, gamemode: string) {
+    const v = typeExists(e.path) ? resolvedVars(e.path) : {};
+    if ((this.counts.get(e.id) ?? 0) >= Number(v.maxOccurrences ?? e.maxOccurrences ?? 20)) return false;
+    const earliestDs = v.earliestStart !== undefined ? durationDs(v.earliestStart, 12000) : (e.earliest ?? 0) * 600;
+    if (earliestDs >= (Date.now() - SSticker.roundStartedAt) / 100) return false;
+    if (!!(v.wizardevent ?? e.wizard) !== this.wizardMode) return false;
+    if (playersAmt < Number(v.minPlayers ?? e.minPlayers ?? 0)) return false;
+    const black = Array.isArray(v.gamemodeBlacklist) ? (v.gamemodeBlacklist as unknown[]).map(String) : [];
+    const white = Array.isArray(v.gamemodeWhitelist) ? (v.gamemodeWhitelist as unknown[]).map(String) : [];
+    if (black.length && black.includes(gamemode)) return false;
+    if (white.length && !white.includes(gamemode)) return false;
+    const holiday = String(v.holidayID ?? e.holiday ?? "");
+    if (holiday && !eventHooks.holidayActive(holiday)) return false;
+    if (e.canSpawn && !e.canSpawn()) return false;
+    return true;
+  }
+
+  /** spawnEvent(): a weighted pick from what can happen now */
   runRandom() {
-    const players = [...world.players].filter((p) => p.connected && !p.inLobby).length;
-    const minutes = (Date.now() - SSticker.roundStartedAt) / 60000;
-    const pool = EVENTS.filter((e) => {
-      if (!!e.wizard !== this.wizardMode) return false;
-      if (e.holiday && !eventHooks.holidayActive(e.holiday)) return false;
-      if (e.canSpawn && !e.canSpawn()) return false;
-      const v = resolvedVars(e.path);
-      // gamemode_blacklist and gamemode_whitelist, by the mode's config tag
-      const tag = SSticker.mode?.configTag ?? "";
-      const black = Array.isArray(v.gamemodeBlacklist) ? (v.gamemodeBlacklist as unknown[]).map(String) : [];
-      const white = Array.isArray(v.gamemodeWhitelist) ? (v.gamemodeWhitelist as unknown[]).map(String) : [];
-      if (black.length && black.includes(tag)) return false;
-      if (white.length && !white.includes(tag)) return false;
-      const min = Number(v.minPlayers ?? e.minPlayers ?? 0);
-      const max = Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);
-      return players >= min && minutes >= (e.earliest ?? 0) && (this.counts.get(e.id) ?? 0) < max;
-    });
+    const players = getActivePlayerCount(true, true, true);
+    const gamemode = SSticker.mode?.configTag ?? "";
+    const pool = EVENTS.filter((e) => this.canSpawnEvent(e, players, gamemode));
     if (!pool.length) return;
     // The typetree weight wins, including a deliberate 0; the fallback is for events the typetree doesn't give one
     const weights = pool.map((e) => {
-      const w = resolvedVars(e.path).weight;
+      const w = typeExists(e.path) ? resolvedVars(e.path).weight : undefined;
       return Math.max(0, typeof w === "number" ? w : e.fallbackWeight) * (eventWeightMods.get(e.path) ?? 1);
     });
     let r = Math.random() * weights.reduce((a, b) => a + b, 0);
@@ -225,16 +508,45 @@ class EventSubsystem extends Subsystem {
         break;
       }
     }
-    this.trigger(chosen.id);
+    void this.preRunEvent(chosen);
   }
-  trigger(id: string) {
+
+  /** preRunEvent(): admins get ten seconds to cancel, then the conditions are checked again */
+  async preRunEvent(e: EventControl) {
+    this.triggering.add(e.id);
+    if (alertsObservers(e)) {
+      const link = `<a href='#' data-action='ui' data-ui='eventcontrol' data-act='cancel' data-id='${escapeHtml(e.id)}'>CANCEL</a>`;
+      log(LogCategory.Admin, `Random Event triggering in 10 seconds: ${e.name}`);
+      for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>Random Event triggering in 10 seconds: ${escapeHtml(e.name)} (${link})</span></span>`, ChatType.Admin);
+      await new Promise((resolve) => setTimeout(resolve, CANCEL_WINDOW_MS));
+      if (!this.canSpawnEvent(e, getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "")) {
+        messageAdmins(`Second pre-condition check for ${e.name} failed, skipping...`);
+        this.triggering.delete(e.id);
+        return;
+      }
+    }
+    // An admin cancelled it
+    if (!this.triggering.has(e.id)) return;
+    this.triggering.delete(e.id);
+    this.trigger(e.id, true);
+  }
+
+  /** runEvent(): a new event from the control */
+  trigger(id: string, random = false) {
     const e = EVENTS.find((x) => x.id === id);
     if (!e) return false;
     this.counts.set(e.id, (this.counts.get(e.id) ?? 0) + 1);
-    log(LogCategory.Game, `random event: ${e.name}`);
-    for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>Random event: ${escapeHtml(e.name)}</span>`, ChatType.Admin);
+    if (random) log(LogCategory.Game, `Random Event triggering: ${e.name} (${e.path})`);
+    const alert = alertsObservers(e);
+    if (alert) deadchatBroadcast(` has just been${random ? " randomly" : ""} triggered!`, e.name);
     try {
-      e.run();
+      if (e.event) {
+        const E = new e.event();
+        E.currentPlayers = getActivePlayerCount(true, true, true);
+        E.control = { name: e.name, alertObservers: alert };
+        E.run();
+        E.process();
+      } else e.run?.();
     } catch (err) {
       console.warn(`event ${e.id} failed`, err);
     }
@@ -244,4 +556,17 @@ class EventSubsystem extends Subsystem {
 
 export const SSevents = Master.add(new EventSubsystem());
 export const eventList = () => EVENTS.map((e) => ({ id: e.id, name: e.name }));
-void explosion;
+/** The events running right now */
+export const eventsRunning = () => [...runningEvents];
+
+registerUI("eventcontrol", (p, action, params) => {
+  if (action !== "cancel" || !p.isAdmin()) return;
+  const e = EVENTS.find((x) => x.id === String(params.id));
+  if (!e) return;
+  if (!SSevents.triggering.has(e.id)) {
+    p.toChat("<span class='admin'>You are too late to cancel that event</span>", ChatType.Admin);
+    return;
+  }
+  SSevents.triggering.delete(e.id);
+  messageAdmins(`${p.ckey} cancelled event ${e.name}.`);
+});

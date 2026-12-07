@@ -5,6 +5,7 @@ import { datacore } from "../machinery/consoles";
 import { teleportLocs } from "../../engine/area";
 import { jsonStrings, namesFile } from "../strings";
 import { pick, pickWeight, prob, rand } from "../util";
+import { ALL_JOBS } from "../jobs";
 
 /** ION_FILE's lists the phrases draw on */
 function ionList(key: string): string[] {
@@ -17,12 +18,6 @@ function lizardName(male: boolean): string {
   return `${pick(names)}-${pick(names)}`;
 }
 
-/** get_all_jobs() */
-const ALL_JOBS = [
-  "Assistant", "Captain", "Head of Personnel", "Bartender", "Cook", "Botanist", "Quartermaster", "Cargo Technician", "Shaft Miner", "Clown", "Mime",
-  "Janitor", "Curator", "Lawyer", "Chaplain", "Chief Engineer", "Station Engineer", "Atmospheric Technician", "Chief Medical Officer", "Medical Doctor",
-  "Chemist", "Geneticist", "Virologist", "Research Director", "Scientist", "Roboticist", "Head of Security", "Warden", "Detective", "Security Officer",
-];
 
 /** Which kind of word comes next: a name or job, a food, drink or place, or an abstract word */
 enum WordKind {

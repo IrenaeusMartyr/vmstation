@@ -12,7 +12,7 @@ import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { charge, getAccount } from "../economy";
 import { doSparks } from "../effects/effects";
-import { pick, prob } from "../util";
+import { pick, prob, shuffle } from "../util";
 import { log, LogCategory } from "../../log";
 
 interface Record_ {
@@ -41,6 +41,9 @@ export class Vending extends Machinery implements UIHost {
   freeVend = false;
   extendedInventory = 0;
   shutUp = 0;
+  /** shoot_inventory: the machine flings its stock at people (a hacked wire, or brand intelligence) */
+  shootInventory = 0;
+  shootInventoryChance = 2;
   records: Record_[] = [];
   lastSlogan = 0;
   uiKind = "vending";
@@ -88,14 +91,40 @@ export class Vending extends Machinery implements UIHost {
 
   override process(seconds: number) {
     super.process(seconds);
-    if (this.stat & (NOPOWER | BROKEN) || this.shutUp) return undefined;
+    if (this.stat & (NOPOWER | BROKEN)) return undefined;
     // Slogans every 10 minutes or so, like the original slogan_delay
-    if (Date.now() - this.lastSlogan > 600_000 && prob(10)) {
+    if (!this.shutUp && Date.now() - this.lastSlogan > 600_000 && prob(10)) {
       const lines = this.productSlogans.split(";").filter(Boolean);
-      if (lines.length && world.mobsInView(this, 7).some((m) => m.client)) this.say(pick(lines));
+      if (lines.length && world.mobsInView(this, 7).some((m) => m.client)) this.speak(pick(lines));
       this.lastSlogan = Date.now();
     }
+    if (this.shootInventory && prob(this.shootInventoryChance)) this.throwItem();
     return undefined;
+  }
+
+  /** speak(): said out loud, if the machine has power */
+  speak(message: string) {
+    if (this.stat & (BROKEN | NOPOWER) || !message) return;
+    this.say(message);
+  }
+
+  /** throw_item(): something from stock flung at someone in view */
+  throwItem(): boolean {
+    const target = world.mobsInView(this, 7).find((m) => m.isType("/mob/living"));
+    const t = target?.getTurf();
+    if (!target || !t) return false;
+    let thrown: Item | null = null;
+    for (const R of shuffle([...this.records])) {
+      // Try to use a record that actually has something to dump
+      if (R.amount <= 0) continue;
+      R.amount--;
+      thrown = world.spawn<Item>(R.path, this.loc);
+      break;
+    }
+    if (!thrown) return false;
+    thrown.throwAt(t, 16, 3, this);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} launches ${escapeHtml(thrown.name)} at ${escapeHtml(target.name)}!</span>`);
+    return true;
   }
 
   priceOf(r: Record_) {

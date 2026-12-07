@@ -60,7 +60,7 @@ test("pai", async () => {
   assert.ok(ghostPlayer.chat.some((c: string) => c.includes("is requesting a pAI personality")), "ghosts with the pAI role hear about it");
   assert.ok(ownerPlayer.windows.at(-1).data.html.includes("Download Buddyb"), "the candidate is listed");
   const pai: any = downloadPai(owner, "volunteer", card);
-  assert.ok(pai instanceof Pai, "downloaded");
+  assert.ok((pai as unknown) instanceof Pai, "downloaded");
   assert.equal(card.pai, pai);
   assert.equal(pai.loc, card, "lives in the card");
   assert.equal(pai.name, "Buddyb");

@@ -103,6 +103,8 @@ export const cargo = {
   lastExport: "",
   /** export_categories: emagged consoles sell contraband too */
   exportCategories: EXPORT_CARGO,
+  /** SSshuttle.shuttle_loan: CentCom wants to borrow the shuttle (events/shuttle_loan.ts) */
+  shuttleLoan: null as { dispatched: boolean; loanShuttle(): void } | null,
 };
 
 function supplyShuttle() {
@@ -175,9 +177,8 @@ export function buy() {
   }
 }
 
-/** supply_order/generate(): the crate, its contents and the manifest */
-/** SupplyOrder.generate() into anything (a crate on the shuttle, a drop pod) */
-export function generatePackInto(pack: SupplyPack, where: Atom, id: string) {
+/** supply_pack/generate(): the filled crate, without a manifest */
+export function generatePack(pack: SupplyPack, where: Atom) {
   const crate = world.spawn<Crate>(pack.crateType, where);
   crate.name = pack.crateName;
   for (const p of pack.contains) world.spawn(p, crate);
@@ -187,6 +188,12 @@ export function generatePackInto(pack: SupplyPack, where: Atom, id: string) {
     crate.reqAccess = [pack.access];
   }
   crate.updateIcon();
+  return crate;
+}
+
+/** SupplyOrder.generate() into anything (a crate on the shuttle, a drop pod): the crate and its manifest */
+export function generatePackInto(pack: SupplyPack, where: Atom, id: string) {
+  const crate = generatePack(pack, where);
   generateManifest(crate, id, pack.name, pack.cost);
   return crate;
 }
@@ -258,8 +265,8 @@ export function sell() {
   log(LogCategory.Game, `cargo export: ${earned} credits`);
 }
 
-/** Send the shuttle: a minute each way. It packs the orders as it leaves CentCom and sells everything when it gets there */
-export function sendSupplyShuttle(user: Mob | null) {
+/** Send the shuttle: a minute each way unless told otherwise. It packs the orders as it leaves CentCom and sells everything when it gets there */
+export function sendSupplyShuttle(user: Mob | null, travelMs = SUPPLY_CALL_TIME) {
   const sh = supplyShuttle();
   if (!sh || cargo.moving) return false;
   const atStation = sh.currentDock === "supply_home";
@@ -284,7 +291,7 @@ export function sendSupplyShuttle(user: Mob | null) {
       minorAnnounce("The supply shuttle has arrived at the station.", "Cargo");
     }
     cargo.moving = false;
-  }, SUPPLY_CALL_TIME);
+  }, travelMs);
   return true;
 }
 
@@ -301,6 +308,9 @@ export class CargoConsole extends Computer implements UIHost {
       moving: cargo.moving,
       requestOnly: this.requestonly,
       lastExport: cargo.lastExport,
+      away: supplyShuttle()?.currentDock === "supply_away",
+      loan: !!cargo.shuttleLoan,
+      loanDispatched: !!cargo.shuttleLoan?.dispatched,
       packs: supplyPacks().filter((p) => packAvailable(p) && (!p.contraband || this.contraband || this.emagged)).map((p) => ({ id: p.id, name: p.name, group: p.group, cost: p.cost, desc: p.desc })),
       orders: cargo.orders.map((o) => ({ id: o.id, name: o.pack.name, cost: o.pack.cost, orderer: o.orderer, approved: o.approved })),
       requests: cargo.requests.map((o) => ({ id: o.id, name: o.pack.name, cost: o.pack.cost, orderer: o.orderer, reason: o.reason })),
@@ -349,6 +359,18 @@ export class CargoConsole extends Computer implements UIHost {
         // get_export_categories(): an emagged or hacked console sells the other stuff too
         cargo.exportCategories = EXPORT_CARGO | (this.contraband ? EXPORT_CONTRABAND : 0) | (this.emagged ? EXPORT_EMAG : 0);
         return sendSupplyShuttle(user);
+      case "loan": {
+        const loan = cargo.shuttleLoan;
+        if (!loan) return false;
+        if (supplyBlocked()) {
+          this.say(BLOCKADE_WARNING);
+          return false;
+        }
+        if (cargo.moving || supplyShuttle()?.currentDock !== "supply_away") return false;
+        loan.loanShuttle();
+        this.say("The supply shuttle has been loaned to CentCom.");
+        return true;
+      }
     }
     return false;
   }

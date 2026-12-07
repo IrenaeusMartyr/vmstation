@@ -258,7 +258,8 @@ registerWindow("cargo", (c) => {
   reason.addEventListener("input", () => (c.state.reason = reason.value));
   c.body.append(
     h("div", { class: "section" }, h("div", null, `Cargo budget: ${d.budget} credits`), h("div", null, `Shuttle: ${d.status}`), d.lastExport ? h("div", { class: "dim" }, d.lastExport) : "",
-      d.requestOnly ? "" : h("button", { disabled: d.moving, onclick: () => c.act("send") }, "Send shuttle")),
+      d.requestOnly ? "" : h("button", { disabled: d.moving, onclick: () => c.act("send") }, "Send shuttle"),
+      d.loan && !d.requestOnly ? (d.loanDispatched ? h("div", { class: "dim" }, "Loaned to CentCom") : h("button", { disabled: d.moving || !d.away, title: "CentCom wants to borrow the supply shuttle", onclick: () => c.act("loan") }, "Loan shuttle")) : ""),
     d.requests.length ? h("div", { class: "section" }, h("h3", null, "Requests"), ...d.requests.map((o: any) => h("div", { class: "row" }, `#${o.id} ${o.name} (${o.cost}) by ${o.orderer}: ${o.reason}`, d.requestOnly ? "" : h("button", { onclick: () => c.act("approve", { id: o.id }) }, "Approve"), d.requestOnly ? "" : h("button", { onclick: () => c.act("deny", { id: o.id }) }, "Deny")))) : "",
     d.orders.length ? h("div", { class: "section" }, h("h3", null, "Approved orders"), ...d.orders.map((o: any) => h("div", { class: "row" }, `#${o.id} ${o.name} (${o.cost}) by ${o.orderer}`, d.requestOnly ? "" : h("button", { onclick: () => c.act("cancel", { id: o.id }) }, "Cancel")))) : "",
     reason,

@@ -115,7 +115,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 4. [Teleportation](#teleportation-and-portals): done.
 5. [Bible and chaplain](#chaplain-bible-and-sects): done.
 6. [pAI](#pai): done.
-7. [Random events](#random-events): many are three to ten line stand-ins; Shuttle Loan and Mass Hallucination were replaced.
+7. [Random events](#random-events): the `_event.dm` lifecycle and the core events in `events.dm`'s folder are ported as classes; the events in their own files still run through `runTimedEvent`.
 8. [Nuclear operatives](#nuclear-operatives): datum, team and mode ported; the nuke machine is still a fraction of `nuclearbomb.dm` and the disk does not stay on station.
 9. [Jobs](#jobs): no per-job spawn code (security departments, chaplain religion, clown and mime names).
 10. [Admin tools](#administration): about 1,500 lines against roughly 20,000.
@@ -379,7 +379,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 
 | System | Status | Ev. | Notes |
 |---|---|---|---|
-| <a id="random-events"></a>Random events | 🟡 | R | Every one of the 70 original `round_event_control` types is registered, but many are short stand-ins. In `events/events.ts`: grid check (4 lines), brand intelligence (5), carp migration (5), electrical storm (7), comms blackout (7), heart attack (7) and immovable rod (8) are far shorter than their originals. **Shuttle Loan** was replaced by an invented "log shipment" event; the original's eight dispatch types (syndicate hijack, Russian party, spider gift, department resupply, antidote needed, pizza delivery, "it's hip to", "my god JC") are gone. **Mass Hallucination** prints random chat lines and plays sounds instead of giving each human a hallucination. Larger events (spacevines, ion storm, station events, antagonist events, wizard events) live in their own files and need individual reads. |
+| <a id="random-events"></a>Random events | 🟡 | R | The `/datum/round_event` lifecycle (`events/round_event.ts`: setup, start, announce, tick, end on the original's counters, processed every two seconds) and the control checks (earliest start, maximum occurrences, minimum players over `get_active_player_count`, game mode lists, holidays, wizard mode, the ten second admin cancel window and the dead chat alert) are ported. Carp migration, communications blackout, electrical storm, grid check, ion storm, brand intelligence (rampant vendors throw their stock, then become mimics or explode), false alarm, random heart attack, immovable rod, mass hallucination, bureaucratic error (SSjob overflow role), aurora caelus and the shuttle loan (all eight dispatch types, the cargo console's loan button, CentCom's message and the shuttle loan bomb) are event classes; the invented market boom and crash events are gone. Aurora caelus needs the `STARLIGHT` config, which is off, so it never spawns. Brand intelligence skips the `wires.is_all_cut()` check because vendors have no wires. The immovable rod's admin aiming is part of the admin tools row. The events in their own files (station, antagonist, wizard, meteor, spacevine, holiday and weather events) still run as `runTimedEvent` callbacks and need converting to classes. |
 | Wizard events | 🟡 | A | 14% by name. The shuffle event teleports with `doTeleport` on the magic channel. |
 | Meteors and the meteor mode | ✅ | A | 57 to 67%. |
 | Ion storms and AI laws | ✅ | C | Re-ported (9e6841dc). |

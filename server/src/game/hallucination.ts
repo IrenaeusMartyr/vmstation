@@ -301,7 +301,7 @@ function halMessage(t: Living) {
 }
 
 /** sounds: an airlock, an explosion, a mech stomping about */
-async function halSounds(t: Living, type?: string) {
+export async function halSounds(t: Living, type?: string) {
   let src = randomFarTurf(t);
   const kind = type ?? pick(["airlock", "airlock pry", "console", "explosion", "far explosion", "mech", "glass", "alarm", "beepsky", "mech", "wall decon", "door hack"]);
   const play = (f: string, v: number, vary = true) => playSoundLocal(t, src, f, v, vary);
@@ -348,7 +348,7 @@ async function halSounds(t: Living, type?: string) {
 }
 
 /** weird_sounds: a phone ringing, laughter, the tesla getting closer */
-async function halWeirdSounds(t: Living, type?: string) {
+export async function halWeirdSounds(t: Living, type?: string) {
   const src = randomFarTurf(t);
   const kind = type ?? pick(["phone", "hallelujah", "highlander", "laughter", "hyperspace", "game over", "creepy", "tesla"]);
   const play = (s: Atom | null, f: string, v: number, vary = false) => playSoundLocal(t, s, f, v, vary);
@@ -482,7 +482,7 @@ async function halFakeAlert(t: Living, specific?: string, duration = 150) {
 }
 
 /** stationmessage: an announcement nobody else heard */
-async function halStationMessage(t: Living, msg?: string) {
+export async function halStationMessage(t: Living, msg?: string) {
   const kind = msg ?? pick(["ratvar", "shuttle dock", "blob alert", "malf ai", "meteors", "supermatter"]);
   const announce = (title: string, text: string, sound: string) => {
     t.toChat(`<h1 class='alert'>${title}</h1>`);

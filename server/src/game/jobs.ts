@@ -24,6 +24,9 @@ export interface Job {
   faction: string;
   totalPositions: number;
   spawnPositions: number;
+  /** The job's own slots, restored when it stops being the overflow role */
+  initialTotalPositions: number;
+  initialSpawnPositions: number;
   currentPositions: number;
   supervisors: string;
   selectionColor: string;
@@ -44,6 +47,34 @@ export interface Job {
 }
 
 export const JOBS = new Map<string, Job>();
+
+/** get_all_jobs() */
+export const ALL_JOBS: readonly string[] = [
+  "Assistant", "Captain", "Head of Personnel", "Bartender", "Cook", "Botanist", "Quartermaster", "Cargo Technician", "Shaft Miner", "Clown", "Mime",
+  "Janitor", "Curator", "Lawyer", "Chaplain", "Chief Engineer", "Station Engineer", "Atmospheric Technician", "Chief Medical Officer", "Medical Doctor",
+  "Chemist", "Geneticist", "Virologist", "Research Director", "Scientist", "Roboticist", "Head of Security", "Warden", "Detective", "Security Officer",
+];
+
+/** OVERFLOW_CAP: the overflow job's slots (-1 is unlimited) */
+const OVERFLOW_CAP = -1;
+/** SSjob.overflow_role: the job everyone left over gets (OVERFLOW_JOB) */
+export const jobState = { overflowRole: "Assistant" };
+
+/** set_overflow_role(): the new overflow job gets the overflow cap, the old one its own slots back */
+export function setOverflowRole(newOverflowRole: string) {
+  const newOverflow = JOBS.get(newOverflowRole);
+  if (!newOverflow) return;
+  newOverflow.spawnPositions = newOverflow.totalPositions = OVERFLOW_CAP;
+  if (newOverflowRole !== jobState.overflowRole) {
+    const old = JOBS.get(jobState.overflowRole);
+    if (old) {
+      old.spawnPositions = old.initialSpawnPositions;
+      old.totalPositions = old.initialTotalPositions;
+    }
+    jobState.overflowRole = newOverflowRole;
+    log(LogCategory.Game, `Overflow role set to : ${newOverflowRole}`);
+  }
+}
 
 /** GLOB.command_positions: the heads of staff antagonists go after */
 export const COMMAND_POSITIONS: readonly string[] = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
@@ -123,6 +154,8 @@ export function loadJobs() {
       faction: String(v.faction ?? "Station"),
       totalPositions: Number(v.totalPositions ?? 0),
       spawnPositions: Number(v.spawnPositions ?? 0),
+      initialTotalPositions: Number(v.totalPositions ?? 0),
+      initialSpawnPositions: Number(v.spawnPositions ?? 0),
       currentPositions: 0,
       supervisors: String(v.supervisors ?? ""),
       selectionColor: String(v.selectionColor ?? "#ffffff"),
@@ -141,10 +174,11 @@ export function loadJobs() {
     // The captain's access was a proc call (get_all_accesses) so the typetree couldn't see it
     if (title === "Captain") job.access = job.minimalAccess = allStationAccess();
     if (title === "Head of Personnel" && !job.access.length) job.access = job.minimalAccess = allStationAccess().filter((a) => a !== ACCESS.captain);
-    // Assistants have infinite slots in the original config (-1)
-    if (title === "Assistant") job.totalPositions = job.spawnPositions = -1;
     JOBS.set(title, job);
   }
+  // SSjob Initialize(): set_overflow_role(OVERFLOW_JOB)
+  jobState.overflowRole = "";
+  setOverflowRole("Assistant");
   return JOBS.size;
 }
 
@@ -195,17 +229,17 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
   }
   // Pass 2: everyone else
   for (const level of levels) {
-    for (const job of shuffle(jobList().filter((j) => !j.isHead && j.title !== "Assistant"))) {
+    for (const job of shuffle(jobList().filter((j) => !j.isHead && j.title !== jobState.overflowRole))) {
       for (const p of [...unassigned]) {
         if (!hasOpenSlot(job, true)) break;
         if (p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p) && !restricted(p, job)) assign(p, job);
       }
     }
   }
-  // Leftovers become assistants (or go back to the lobby if they said so)
-  const asst = JOBS.get("Assistant")!;
+  // Leftovers get the overflow role (or go back to the lobby if they said so)
+  const asst = JOBS.get(jobState.overflowRole)!;
   for (const p of [...unassigned]) {
-    if (p.prefs.joinAsAssistant || p.prefs.jobPrefs.Assistant) assign(p, asst);
+    if (p.prefs.joinAsAssistant || p.prefs.jobPrefs[asst.title]) assign(p, asst);
   }
   // Antagonists can't back out to the lobby: they get a random open job, or the overflow role
   for (const p of [...unassigned]) {
