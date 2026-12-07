@@ -213,6 +213,7 @@ class HeirloomThiefObjective extends StealObjective {
 
 /** /datum/antagonist/obsessed */
 export class ObsessedAntag extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override type = "/datum/antagonist/obsessed";
   override name = "Obsessed";
   override jobRank = SpecialRole.Obsessed;

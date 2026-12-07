@@ -625,6 +625,7 @@ class CaptureObjective extends Objective {
 }
 
 export class Ninja extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "Ninja";
   override roleColor = "#00ff00";
   helpingStation = Math.random() < 0.5;

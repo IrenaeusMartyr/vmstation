@@ -54,6 +54,8 @@ class TickerSubsystem extends Subsystem {
   /** GLOB.joined_player_list: the ckeys of everyone who joined the round */
   readonly joinedPlayers = new Set<string>();
   delayed = false;
+  /** admin_delay_notice: why an admin delayed the round end */
+  adminDelayNotice: string | null = null;
   /** The title screen image url (admins can swap it) */
   titleScreen: string | null = null;
   tip = "";

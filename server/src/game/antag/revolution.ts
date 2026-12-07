@@ -13,10 +13,12 @@ import { Silicon } from "../mobs/silicon";
 import { Organ } from "../medical/organs";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
-import { AntagDatum, AntagTeam, allAntags, printPlayer, printPlayerList } from "./antag";
+import { AntagDatum, AntagTeam, adminListingLink, allAntags, printPlayer, printPlayerList } from "./antag";
+import { toCkey } from "../../auth/session";
+import { SSticker } from "../ticker";
 import { MutinyObjective, getAllContents } from "./objective";
 import { SpecialRole } from "./roles";
-import { COMMAND_POSITIONS, getAllHeads, getAllSec } from "../jobs";
+import { COMMAND_POSITIONS, getAllHeads, getAllSec, getLivingHeads } from "../jobs";
 import { roundInProgress } from "../gamemodes/game_mode";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
@@ -159,6 +161,10 @@ export class Revolutionary extends AntagDatum {
 /** /datum/antagonist/rev/head */
 export class HeadRevolutionary extends Revolutionary {
   override name = "Head Revolutionary";
+
+  override antagListingName(): string {
+    return `${super.antagListingName()}(Leader)`;
+  }
   removeClumsy = false;
   giveFlash = false;
   giveHud = true;
@@ -283,6 +289,31 @@ export class HeadRevolutionary extends Revolutionary {
 export class RevolutionTeam extends AntagTeam {
   override name = "Revolution";
   private readonly maxHeadrevs = 3;
+
+  /** The leaders first, then the rest, followed by where every living head of staff is */
+  override antagListingEntry(): string {
+    const heads = this.getTeamAntags(HeadRevolutionary, true);
+    const all = [...new Set([...heads, ...this.getTeamAntags()])];
+    const common = `<b>${this.antagListingName()}</b><br><table cellspacing=5>${all.map((A) => A.antagListingEntry()).join("")}</table>${this.antagListingFooter()}`;
+    let headsReport = "<b>Heads of Staff</b><br><table cellspacing=5>";
+    for (const N of getLivingHeads()) {
+      const M = N.current;
+      if (M) {
+        headsReport += `<tr><td>${adminListingLink("pp", M.id, M.realName)}${M.client ? "" : " <i>(No Client)</i>"}${M.stat === Stat.Dead ? " <b><font color=red>(DEAD)</font></b>" : ""}</td>`;
+        headsReport += `<td>${adminListingLink("pm", M.ckey ?? "", "PM", "ckey")}</td>`;
+        headsReport += `<td>${adminListingLink("follow", M.id, "FLW")}</td>`;
+        headsReport += `<td>${escapeHtml(M.getTurf()?.area?.name ?? "")}</td></tr>`;
+      } else {
+        headsReport += `<tr><td>${escapeHtml(`${N.name ?? "?"}(${N.key ?? "?"})`)}<i>Head body destroyed!</i></td>`;
+        headsReport += `<td>${adminListingLink("pm", toCkey(N.key ?? ""), "PM", "ckey")}</td></tr>`;
+      }
+    }
+    return `${common}${headsReport}</table>`;
+  }
+
+  override isGamemodeHero(): boolean {
+    return SSticker.mode?.name === "revolution";
+  }
 
   /** update_objectives(): a mutiny objective for every head of staff not already targeted */
   updateObjectives(): void {

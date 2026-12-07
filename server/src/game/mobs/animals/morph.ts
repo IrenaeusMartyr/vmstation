@@ -181,6 +181,7 @@ registerType("/mob/living/simple_animal/hostile/morph", Morph);
 
 /** /datum/antagonist/morph: it does nothing! (Besides tracking) */
 export class MorphAntag extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "Morph";
 }
 

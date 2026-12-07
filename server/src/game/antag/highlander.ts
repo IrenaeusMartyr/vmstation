@@ -160,6 +160,7 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
 
 // ---- the antagonist ----
 export class Highlander extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "highlander";
   sword: HighlanderClaymore | null = null;
   override onGain() {

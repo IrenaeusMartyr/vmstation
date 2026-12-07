@@ -54,6 +54,7 @@ registerType("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", 
 
 
 export class SpaceDragonAntag extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "Space Dragon";
   constructor(readonly dragon: SpaceDragon) {
     super();

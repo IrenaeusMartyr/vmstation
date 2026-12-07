@@ -17,6 +17,10 @@ export class BrotherTeam extends AntagTeam {
   override memberName = "blood brother";
   meetingArea: string | null = null;
 
+  override antagListingName(): string {
+    return `${escapeHtml(this.name)} blood brothers`;
+  }
+
   override isSolo(): boolean {
     return false;
   }

@@ -2,6 +2,7 @@
 // Each antag type (traitor, changeling, cultist...) lives in its own file and uses this
 import { world } from "../../engine/world";
 import { Datum } from "../../engine/datum";
+import { toCkey } from "../../auth/session";
 import { escapeHtml } from "../../engine/atom";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
 import type { Atom } from "../../engine/atom";
@@ -64,6 +65,8 @@ export abstract class AntagDatum extends Datum {
   canHijack = HijackStance.Neutral;
   /** Colour of the role name in the greeting */
   roleColor = "#ff0000";
+  /** show_name_in_check_antagonists: append the datum's name to the listing, for antagonists whose category is shared */
+  showNameInCheckAntagonists = false;
   /** The alert each antagonist's greet() plays (traitors and brothers, changelings, cultists, nuke ops) */
   protected greetSound: string | null = null;
   /** Played to an antagonist who failed, with the round end report */
@@ -226,6 +229,48 @@ export abstract class AntagDatum extends Datum {
     return "";
   }
 
+  /** antag_listing_name(): the name shown in Check Antagonists, linking to the player panel or the mind's variables */
+  antagListingName(): string {
+    const owner = this.owner;
+    if (!owner) return "Unassigned";
+    const current = owner.current;
+    if (current) return `${adminListingLink("pp", current.id, current.realName)} `;
+    return `${adminListingLink("vvmind", this.id, owner.name ?? "?", "antag")} `;
+  }
+
+  /** antag_listing_status(): what admins should know about this antagonist at a glance */
+  antagListingStatus(): string {
+    const owner = this.owner;
+    if (!owner) return "(Unassigned)";
+    const current = owner.current;
+    if (!current) return "<font color=red>(Body destroyed)</font>";
+    if (current.stat === Stat.Dead) return "<font color=red>(DEAD)</font>";
+    if (!current.client) return "(No client)";
+    return "";
+  }
+
+  /** antag_listing_commands(): the PM, FLW and Show Objective cells */
+  antagListingCommands(): string[] {
+    const owner = this.owner;
+    if (!owner) return [];
+    return [
+      adminListingLink("pm", toCkey(owner.key ?? ""), "PM", "ckey"),
+      owner.current ? adminListingLink("follow", owner.current.id, "FLW") : "",
+      adminListingLink("objectives", this.id, "Show Objective", "antag"),
+    ];
+  }
+
+  /** antag_listing_entry(): this antagonist's row in a Check Antagonists table */
+  antagListingEntry(): string {
+    const name = this.showNameInCheckAntagonists ? `${this.antagListingName()}(${escapeHtml(this.name)})` : this.antagListingName();
+    return `<tr><td>${[name, this.antagListingStatus(), ...this.antagListingCommands()].join("</td><td>")}</td></tr>`;
+  }
+
+  /** is_gamemode_hero(): moves this antagonist's section to the top of Check Antagonists */
+  isGamemodeHero(): boolean {
+    return false;
+  }
+
 }
 
 /**
@@ -260,6 +305,31 @@ export class AntagTeam extends Datum {
     if (i >= 0) this.members.splice(i, 1);
   }
 
+  /** get_team_antags(): this team's antagonist datums, optionally only those of a type (or exactly that type) */
+  getTeamAntags(antagType?: abstract new (...args: never[]) => AntagDatum, specific = false): AntagDatum[] {
+    return [...allAntags].filter((A) => A.getTeam() === this && (!antagType || (specific ? A.constructor === antagType : A instanceof antagType)));
+  }
+
+  /** antag_listing_entry(): the team's section in Check Antagonists */
+  antagListingEntry(): string {
+    return `<b>${this.antagListingName()}</b><br><table cellspacing=5>${this.getTeamAntags()
+      .map((A) => A.antagListingEntry())
+      .join("")}</table>${this.antagListingFooter()}`;
+  }
+
+  antagListingName(): string {
+    return escapeHtml(this.name);
+  }
+
+  antagListingFooter(): string {
+    return "";
+  }
+
+  /** is_gamemode_hero(): moves the team's section to the top of Check Antagonists */
+  isGamemodeHero(): boolean {
+    return false;
+  }
+
   /** roundend_report(): the team's members, objectives and result */
   roundendReport(): string {
     if (!this.showRoundendReport) return "";
@@ -276,6 +346,16 @@ export class AntagTeam extends Datum {
     }
     return `<div class='panel redborder'>${report.join("<br>")}</div>`;
   }
+}
+
+/**
+ * A link in the Check Antagonists window. The window routes data-act to the checkantags UI handler, with the atom
+ * id, antagonist datum id or ckey under `key`
+ */
+export function adminListingLink(act: string, id: number | string, text: string, key = "id"): string {
+  // A private message asks for its text first, like the original priv_msg link
+  const prompt = act === "pm" ? " data-prompt='Private message:'" : "";
+  return `<a href='#' data-act='${act}' data-p='${escapeHtml(JSON.stringify({ [key]: id }))}'${prompt}>${escapeHtml(text)}</a>`;
 }
 
 /** GLOB.antagonist_teams */

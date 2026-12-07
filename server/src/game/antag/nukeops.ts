@@ -12,7 +12,7 @@ import { Machinery } from "../machinery/machinery";
 import { Human, randomName } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { fullyReplaceCharacterName } from "../mobs/naming";
-import { AntagDatum, AntagTeam, HijackStance, allAntags, allTeams, printPlayerList } from "./antag";
+import { AntagDatum, AntagTeam, HijackStance, adminListingLink, allAntags, allTeams, printPlayerList } from "./antag";
 import { NuclearObjective } from "./objective";
 import { SpecialRole } from "./roles";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
@@ -381,6 +381,33 @@ export class NuclearTeam extends AntagTeam implements DiscountTeam {
   syndicateName = syndicateName();
   trackedNuke: Nuke | null = null;
   memorizedCode: string | null = null;
+
+  override antagListingName(): string {
+    return this.syndicateName ? `${escapeHtml(this.syndicateName)} Syndicates` : "Syndicates";
+  }
+
+  /** The team, then where every nuclear disk is and who is carrying it */
+  override antagListingEntry(): string {
+    let diskReport = "<b>Nuclear Disk(s)</b><br><table cellspacing=5>";
+    for (const N of world.atoms.values()) {
+      if (!N.isType("/obj/item/disk/nuclear") || N.destroyed) continue;
+      diskReport += `<tr><td>${escapeHtml(N.name)}, `;
+      let diskLoc = N.loc;
+      while (diskLoc && !diskLoc.isType("/turf")) {
+        if (diskLoc instanceof Mob) diskReport += `carried by ${adminListingLink("pp", diskLoc.id, diskLoc.realName)} `;
+        else if (diskLoc.isType("/obj")) diskReport += `in ${/^[aeiou]/i.test(diskLoc.name) ? "an" : "a"} ${escapeHtml(diskLoc.name)} `;
+        diskLoc = diskLoc.loc;
+      }
+      const T = diskLoc as Turf | null;
+      if (T) diskReport += `in ${escapeHtml(T.area?.name ?? "")} at (${T.x}, ${T.y}, ${T.z})`;
+      diskReport += `</td><td>${adminListingLink("follow", N.id, "FLW")}</td></tr>`;
+    }
+    return `${super.antagListingEntry()}${diskReport}</table>`;
+  }
+
+  override isGamemodeHero(): boolean {
+    return SSticker.mode?.name === "nuclear emergency";
+  }
 
   /** update_objectives(): the core objective, destroying the station */
   updateObjectives(): void {

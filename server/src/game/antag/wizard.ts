@@ -324,6 +324,7 @@ class StealFiveOfTypeObjective extends Objective {
 }
 /** /datum/antagonist/survivalist/guns and /magic (the Amateur Magician) */
 export class Survivalist extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "Survivalist";
   constructor(public kind: "guns" | "magic") {
     super();

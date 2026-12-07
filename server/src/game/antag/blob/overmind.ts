@@ -799,6 +799,12 @@ export class BlobTakeoverObjective extends Objective {
 /** /datum/antagonist/blob */
 export class BlobAntag extends AntagDatum {
   override name = "Blob";
+
+  /** The listing adds how close the blob is to critical mass */
+  override antagListingStatus(): string {
+    const B = this.owner?.current;
+    return super.antagListingStatus() + (B instanceof Overmind ? `(Progress: ${B.blobsLegit.size}/${B.blobwincount})` : "");
+  }
   /** The overmind this antagonist plays, once it is one */
   overmind: Overmind | null = null;
   startingPointsHumanBlob = 60;

@@ -317,6 +317,7 @@ export class ValentineDatum extends AntagDatum {
   }
 }
 export class Heartbreaker extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "heartbreaker";
   override onGain() {
     this.objectives.push(new MartyrObjective(this.owner));
@@ -386,6 +387,7 @@ registerEvent({ id: "holiday_spooky", name: "2 SPOOKY! (Halloween)", path: "/dat
 
 // ---- a visit by Santa (xmas.dm, antagonists/santa) ----
 export class SantaDatum extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "Santa";
   override roleColor = "#cc0000";
   override onGain() {

@@ -255,6 +255,10 @@ export class Devil extends AntagDatum {
   override name = "Devil";
   override roleColor = "#BB0000";
   truename = randomDevilName();
+
+  override antagListingName(): string {
+    return `${super.antagListingName()}(${escapeHtml(this.truename)})`;
+  }
   obligation = pick(OBLIGATIONS);
   ban = pick(BANS);
   bane = pick(BANES);

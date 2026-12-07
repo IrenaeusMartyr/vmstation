@@ -462,6 +462,7 @@ import { loadDiseaseVars } from "./disease/disease";
 import { loadJobs, JOBS } from "./jobs";
 import "../admin/admin";
 import "../admin/one_click";
+import "../admin/check_antagonists";
 import { Human } from "./mobs/human";
 
 registerType("/datum", Datum);

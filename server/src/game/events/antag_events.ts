@@ -102,6 +102,7 @@ const UPRISINGS: Record<string, { jobs: string[]; names: string[] }> = {
 };
 const NATION_SUFFIXES = ["stan", "topia", "land", "nia", "ca", "tova", "dor", "ador", "tia", "sia", "ano", "tica", "tide", "cis", "marea", "co", "taoide", "slavia", "stotzka"];
 export class Separatist extends AntagDatum {
+  override showNameInCheckAntagonists = true;
   override name = "Separatists";
   nation = "Nation";
   override greet() {

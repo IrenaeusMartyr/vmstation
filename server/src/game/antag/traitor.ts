@@ -324,7 +324,7 @@ export class Traitor extends AntagDatum {
   }
 
   /** is_gamemode_hero() */
-  isGamemodeHero(): boolean {
+  override isGamemodeHero(): boolean {
     return SSticker.mode?.name === "traitor";
   }
 }

@@ -183,6 +183,15 @@ export class Changeling extends AntagDatum {
   override type = "/datum/antagonist/changeling";
   override name = "Changeling";
   override roundendCategory = "changelings";
+
+  override antagListingName(): string {
+    return `${super.antagListingName()}(${escapeHtml(this.changelingID)})`;
+  }
+
+  /** The base listing name, for subtypes that replace the changeling ID */
+  protected baseListingName(): string {
+    return super.antagListingName();
+  }
   override jobRank = SpecialRole.Changeling;
   override roleColor = "#800080";
   protected override antagMoodlet = "focused";
@@ -650,6 +659,10 @@ export class Changeling extends AntagDatum {
 /** /datum/antagonist/changeling/xenobio: a changeling hatched from a headslug egg with no ling to return to */
 export class XenobioChangeling extends Changeling {
   override name = "Xenobio Changeling";
+
+  override antagListingName(): string {
+    return `${this.baseListingName()}(Xenobio)`;
+  }
   protected override giveObjectives = false;
   protected override youAreGreet = false;
   override showInRoundend = false;
