@@ -100,7 +100,7 @@ export function stationTime(deciseconds: number) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-/** The pronoun helpers (p_their(), p_theyre(), p_they()) from an atom's gender */
+/** The pronoun helpers (p_their(), p_theyre(), p_them(), p_they()) from an atom's gender */
 type Gendered = object;
 const pronoun = (a: Gendered, male: string, female: string, plural: string, neuter: string, capitalized: boolean) => {
   const g = (a as { gender?: string }).gender;
@@ -109,4 +109,5 @@ const pronoun = (a: Gendered, male: string, female: string, plural: string, neut
 };
 export const pTheir = (a: Gendered, capitalized = false) => pronoun(a, "his", "her", "their", "its", capitalized);
 export const pTheyre = (a: Gendered, capitalized = false) => pronoun(a, "he's", "she's", "they're", "it's", capitalized);
+export const pThem = (a: Gendered, capitalized = false) => pronoun(a, "him", "her", "them", "it", capitalized);
 export const pThey = (a: Gendered, capitalized = false) => pronoun(a, "he", "she", "they", "it", capitalized);

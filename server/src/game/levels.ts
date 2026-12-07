@@ -31,6 +31,11 @@ export function isReservedLevel(z: number): boolean {
   return levelHas(z, LevelTrait.Reserved);
 }
 
+/** is_away_level(): an away mission */
+export function isAwayLevel(z: number): boolean {
+  return levelHas(z, LevelTrait.Away);
+}
+
 /** Aboard the emergency shuttle after it has left the station */
 function onDepartedShuttle(A: Atom): boolean {
   const T = A.getTurf();

@@ -13,6 +13,7 @@ import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 
 const e = escapeHtml;
 
@@ -52,13 +53,15 @@ export class Launchpad extends Machinery {
       const to = sending ? target : here;
       this.playSound("sound/weapons/emitter2.ogg", 25, true);
       const moved: string[] = [];
+      let first = true;
       for (const a of [...from.contents]) {
         if (a === (this as Atom) || !(a as Movable).forceMove) continue;
         const mv = a as Movable;
         // Anchored things stay, unless it's someone on an unanchored chair
         if (mv.anchored && !(a instanceof Observer)) continue;
         if (a instanceof Living && a.buckledTo && (a.buckledTo as Movable).anchored) continue;
-        mv.forceMove(to);
+        doTeleport(mv, to, { noEffects: !first, channel: TELEPORT_CHANNEL_BLUESPACE });
+        first = false;
         moved.push(a instanceof Living ? `${a.ckey ?? "npc"}/${a.name}` : a.name);
       }
       if (moved.length) log(LogCategory.Game, `${user.ckey} ${sending ? "sent" : "pulled"} ${moved.join(", ")} via ${this.name} (${from.x},${from.y} -> ${to.x},${to.y})`);

@@ -3,7 +3,6 @@
 // the tesla energy relay that charges the cell from the area's power, and the plasma and uranium generators
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
@@ -14,7 +13,10 @@ import { dirTo, turnAround } from "@vmstation/shared";
 import type { Overlay } from "@vmstation/shared";
 import { SSobj } from "../../controllers/subsystems";
 import { radiationPulse } from "../radiation";
-import { Portal } from "../items/hand_tele";
+import { createPortalPair } from "../effects/portals";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
+import { Obj } from "../../engine/obj";
+import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { MechEquipment, MECHA_MELEE, MECHA_RANGED } from "./equipment_base";
 import { Mecha, MECHA_INT_SHORT_CIRCUIT, MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH } from "./mecha";
@@ -24,16 +26,6 @@ const e = escapeHtml;
 const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const onCentcom = (a: Atom) => world.levelsWithTrait("centcom").some((l) => l.z === a.z);
 
-/** do_teleport(): somewhere within `precision` tiles of the destination */
-function teleport(thing: Movable, dest: Turf, precision: number) {
-  const opts = [...world.turfsInRange(dest, precision)].filter((t) => !t.density);
-  const to = opts.length ? pick(opts) : dest;
-  world.events.emit("sparks", thing);
-  thing.forceMove(to);
-  world.events.emit("sparks", thing);
-  thing.playSound("sound/effects/phasein.ogg", 50, true);
-}
-
 export class MechTeleporter extends MechEquipment {
   override type = "/obj/item/mecha_parts/mecha_equipment/teleporter";
   override async action(target: Atom) {
@@ -41,7 +33,7 @@ export class MechTeleporter extends MechEquipment {
     if (!c || !this.actionChecks(target) || onCentcom(c)) return false;
     const t = target.getTurf();
     if (!t) return false;
-    teleport(c, t, 4);
+    doTeleport(c, t, { precision: 4, channel: TELEPORT_CHANNEL_BLUESPACE });
     return true;
   }
 }
@@ -51,19 +43,17 @@ export class WormholeGenerator extends MechEquipment {
   override async action(target: Atom) {
     const c = this.chassis;
     if (!c || !this.actionChecks(target) || onCentcom(c)) return false;
-    const here = c.getTurf()!;
-    // A random area within a hundred tiles, and a clear spot in it
-    const areas = new Set([...world.turfsInRange(here, 100)].map((t) => t.area).filter(Boolean));
-    if (!areas.size) return false;
-    const area = pick([...areas]);
-    const spots = [...world.turfsInRange(here, 100)].filter((t) => t.area === area && !t.density && !t.contents.some((o) => o.density));
-    if (!spots.length) return false;
-    const a = world.spawn<Portal>("/obj/effect/portal", here);
-    const b = world.spawn<Portal>("/obj/effect/portal", pick(spots));
-    a.partner = b;
-    b.partner = a;
-    a.iconState = b.iconState = "anom";
-    for (const p of [a, b]) p.addTimer(() => p.qdel(), rand(150, 300));
+    const here = this.getTurf()!;
+    // A random area within a hundred tiles, and a clear spot in it on this level
+    const theareas = new Set([...world.turfsInRange(c.getTurf()!, 100)].map((t) => t.area));
+    if (!theareas.size) return false;
+    const thearea = pick([...theareas]);
+    const L = [...world.areas.values()].filter((A) => A.type === thearea.type).flatMap((A) => A.turfs).filter((T) => !T.density && T.z === here.z && !T.contents.some((O) => O instanceof Obj && O.density));
+    if (!L.length) return false;
+    const created = createPortalPair(here, pick(L), null, 300, 1, "/obj/effect/portal/anom");
+    const T = target.getTurf();
+    if (T) messageAdmins(`${c.occupant?.ckey ?? "nobody"} used a Wormhole Generator at ${T.x},${T.y},${T.z}`);
+    if (created) for (const P of created) P.addTimer(() => P.qdel(), rand(150, 300));
     log(LogCategory.Game, `${c.occupant?.ckey} used a Wormhole Generator at ${here.x},${here.y},${here.z}`);
     return true;
   }

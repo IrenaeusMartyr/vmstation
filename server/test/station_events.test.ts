@@ -30,12 +30,13 @@ test("station events", async () => {
   assert.ok(hasStatus(h, "fake_virus"), "imaginary symptoms");
   assert.ok(infect(h, "magnitis") && infect(h, "brainrot"), "the outbreak diseases exist");
 
-  // Wormholes send you next to another wormhole
+  // Wormholes send you next to a random wormhole (possibly the same one)
   const w1 = world.spawn<any>("/obj/effect/portal/wormhole", world.turfAt(3, 3, lvl.z));
   const w2 = world.spawn<any>("/obj/effect/portal/wormhole", world.turfAt(15, 15, lvl.z));
   const crate = world.spawn<any>("/obj/item/crowbar", world.turfAt(3, 4, lvl.z));
-  w1.crossed(crate);
-  assert.ok(Math.abs(crate.x - 15) <= 1 && Math.abs(crate.y - 15) <= 1, "through the wormhole");
+  assert.ok(w1.teleport(crate), "went through");
+  const near = (w: any) => Math.max(Math.abs(crate.x - w.x), Math.abs(crate.y - w.y)) <= 1;
+  assert.ok(near(w1) || near(w2), "through the wormhole");
   w1.qdel();
   w2.qdel();
 

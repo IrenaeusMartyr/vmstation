@@ -4,7 +4,9 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
+import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { Computer } from "./computer";
 import { Human } from "../mobs/human";
@@ -12,7 +14,7 @@ import { Living } from "../mobs/living";
 import { partRating } from "./construction";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { prob, rand } from "../util";
 
 const CARDINALS = [1, 2, 4, 8];
 const near = <T>(m: Atom, cls: new (...a: never[]) => T): T | null => {
@@ -56,31 +58,29 @@ export class TeleportHub extends Machinery {
   }
   override bumpedBy(thing: Atom) {
     if (isCentcom(this)) return void (thing as Mob).toChat?.("<span class='warning'>You can't use this here!</span>");
-    if (this.ready()) this.teleport(thing as Atom & { forceMove(a: Atom): void });
+    if (this.ready() && thing instanceof Movable) this.teleport(thing);
   }
-  teleport(m: Atom & { forceMove(a: Atom): void }) {
+  teleport(M: Movable) {
     const com = this.station()?.console();
     if (!com || com.destroyed) return;
-    const target = com.target;
-    if (!target || target.destroyed) {
+    if (!com.target || com.target.destroyed) {
       com.target = null;
-      return this.visibleMessage("<span class='alert'>Cannot authenticate locked on coordinates. Please reinstate coordinate matrix.</span>");
+      this.visibleMessage("<span class='alert'>Cannot authenticate locked on coordinates. Please reinstate coordinate matrix.</span>");
+      return;
     }
-    const t = target.getTurf();
-    if (!t) return;
-    // Original do_teleport precision: beacons get you close, not exact
-    const land = target instanceof TeleportHub ? t : pick([...world.turfsInRange(t, 1)].filter((n) => !n.density && !n.isBlocked())) ?? t;
-    m.forceMove(land);
-    land.playSound("sound/weapons/emitter2.ogg", 30, true);
+    if (!doTeleport(M, com.target, { channel: TELEPORT_CHANNEL_BLUESPACE })) return;
     this.usePowerOnce(5000);
     if (!this.calibrated && prob(30 - this.accuracy * 10)) {
       // Oh dear a problem
-      log(LogCategory.Game, `${m.name} was turned into a fly person by an uncalibrated teleporter`);
-      if (m instanceof Human && m.speciesId === "human") {
-        m.toChat("<span class='italics'>You hear a buzzing in your ears.</span>");
-        m.setSpecies("fly");
+      log(LogCategory.Game, `${M.name} was turned into a fly person by an uncalibrated teleporter`);
+      // Don't remove people from the round randomly
+      if (M instanceof Human) {
+        if (M.speciesId === "human") {
+          M.toChat("<span class='italics'>You hear a buzzing in your ears.</span>");
+          M.setSpecies("fly");
+        }
+        M.radiation += rand(120 - this.accuracy * 40, 180 - this.accuracy * 60);
       }
-      if (m instanceof Living) m.radiation += rand(120 - this.accuracy * 40, 180 - this.accuracy * 60);
     }
     this.calibrated = false;
   }

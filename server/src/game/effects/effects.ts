@@ -149,11 +149,12 @@ export class Sparks extends Effect {
   }
 }
 
-export function doSparks(n: number, loc: import("../../engine/atom").Atom) {
+/** do_sparks(), or a spark_spread of another kind of sparks (the quantum ones) */
+export function doSparks(n: number, loc: import("../../engine/atom").Atom, sparkType = "/obj/effect/particle_effect/sparks") {
   const t = loc.getTurf();
   if (!t) return;
   for (let i = 0; i < Math.min(n, 3); i++) {
-    const s = world.spawn("/obj/effect/particle_effect/sparks", t);
+    const s = world.spawn(sparkType, t);
     if (prob(50)) {
       s.pixelX = rand(-8, 8);
       s.pixelY = rand(-8, 8);
@@ -183,3 +184,4 @@ registerType("/obj/effect/spawner/structure", StructureSpawner);
 registerType("/obj/effect/decal/cleanable", Cleanable);
 registerType("/obj/effect/gibspawner", GibSpawner);
 registerType("/obj/effect/particle_effect/sparks", Sparks);
+registerType("/obj/effect/particle_effect/sparks/quantum", Sparks);

@@ -35,6 +35,10 @@ import { getDNA, hasDNA } from "../genetics/dna";
 import { bounties } from "../cargo/bounties";
 import { explosion } from "../explosion";
 import { spawnAnomaly } from "../effects/anomalies";
+import { Portal } from "../effects/portals";
+import { Effect } from "../effects/effects";
+import { doTeleport, TELEPORT_CHANNEL_WORMHOLE } from "../effects/teleport";
+import { Mecha } from "../mecha/mecha";
 import { Reagents, REAGENTS, randomReagentId } from "../reagents/holder";
 import { cloud } from "../reagents/special";
 import { FoamSpread } from "../effects/foam";
@@ -246,26 +250,38 @@ registerEvent({ id: "high_priority_bounty", name: "High Priority Bounty", path: 
 }) });
 
 // ---- wormholes ----
-export class Wormhole extends Movable {
+/** /obj/effect/portal/wormhole: each sends you beside another, picked at random */
+export class Wormhole extends Portal {
   override type = "/obj/effect/portal/wormhole";
+  override mechSized = true;
+
   override initialize() {
     super.initialize();
-    this.anchored = true;
     wormholes.add(this);
+    this.hardlinked = false;
   }
-  override crossed(m: Movable) {
-    // sparks don't teleport; anchored things only if they're mechs
-    if (m.isType("/obj/effect") || (m.anchored && !m.isType("/obj/mecha"))) return;
-    const others = [...wormholes].filter((w) => w !== this && w.loc?.isTurf());
-    const target = others.length ? pick(others).getTurf() : null;
-    if (!target) return;
-    // do_teleport with precision 1: next to the far wormhole
-    const spots = [...world.turfsInRange(target, 1)].filter((t) => !t.density);
-    m.forceMove(spots.length ? pick(spots) : target);
+
+  override teleport(M: Movable): boolean {
+    if (M instanceof Effect) { // sparks don't teleport
+      return false;
+    }
+    if (M.anchored && !(M instanceof Mecha && this.mechSized)) {
+      return false;
+    }
+    const P = wormholes.size ? pick([...wormholes]) : null;
+    if (P && P.loc?.isTurf()) {
+      this.hardTarget = P.loc as Turf;
+    }
+    if (!this.hardTarget) {
+      return false;
+    }
+    // You will appear adjacent to the beacon
+    return doTeleport(M, this.hardTarget, { precision: 1, channel: TELEPORT_CHANNEL_WORMHOLE });
   }
+
   override destroy() {
-    wormholes.delete(this);
     super.destroy();
+    wormholes.delete(this);
   }
 }
 const wormholes = new Set<Wormhole>();

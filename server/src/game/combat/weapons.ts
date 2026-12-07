@@ -10,13 +10,13 @@ import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { resolvedVars, typeExists, initial } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
 import { Living, type DamageKind } from "../mobs/living";
 import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
-import { prob, rand, pick, pTheyre, displayTimeText } from "../util";
+import { prob, rand, pick, pTheir, pThem, pTheyre, displayTimeText } from "../util";
 import { doSparks } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
@@ -26,6 +26,9 @@ import { prompts } from "../input";
 // Power cells live in power/cell.ts
 export { Cell } from "../power/cell";
 import { Cell } from "../power/cell";
+import { addFingerprint } from "../forensics";
+import { Igniter } from "../items/assembly";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 
 // ---- projectiles ----
 export class Projectile extends Obj {
@@ -49,6 +52,8 @@ export class Projectile extends Obj {
   speed = 0.8;
   hitsound: string | null = "sound/weapons/pierce.ogg";
   firer: Mob | null = null;
+  /** ignore_source_check: it can hit whoever fired it (it came back through a portal) */
+  ignoreSourceCheck = false;
   /** Step direction (unit vector, can be diagonal-ish) */
   vx = 0;
   vy = 0;
@@ -147,7 +152,7 @@ export class Projectile extends Obj {
       return false;
     }
     for (const c of next.contents) {
-      if (c === this || c === this.firer) continue;
+      if (c === this || (c === this.firer && !this.ignoreSourceCheck)) continue;
       if (!this.canHitTarget(c)) continue;
       if (c instanceof Living) {
         // Incorporeal things (an unrevealed revenant) let shots straight through
@@ -632,76 +637,248 @@ export class BallisticGun extends Gun {
 }
 
 // ---- stun baton ----
+/** /obj/item/melee/baton (stunbaton.dm): on, it paralyzes whoever it touches, as long as its cell holds out */
 export class StunBaton extends Item {
   override type = "/obj/item/melee/baton";
   stunforce = 140;
   status = 0;
-  hitcost = 1000;
   cell: Cell | null = null;
-  preloadCellType = "/obj/item/stock_parts/cell/high";
+  hitcost = 1000;
+  /** The chance a thrown baton that's on stuns whoever it hits */
+  throwHitChance = 35;
+  /** The cell it starts with, if any */
+  preloadCellType: string | null = null;
+
   override initialize() {
     super.initialize();
-    if (typeExists(this.preloadCellType) && !this.isType("/obj/item/melee/baton/cattleprod")) {
-      this.cell = create<Cell>(this.preloadCellType);
-      world.register(this.cell);
-      this.cell.forceMove(this);
-      this.cell.initialize();
+    if (this.preloadCellType) {
+      if (!this.preloadCellType.startsWith("/obj/item/stock_parts/cell") || !typeExists(this.preloadCellType)) {
+        log(LogCategory.Game, `${this.name} at ${this.x},${this.y},${this.z} had an invalid preload_cell_type: ${this.preloadCellType}.`);
+      } else {
+        this.cell = world.spawn<Cell>(this.preloadCellType, this);
+      }
     }
     this.updateIcon();
   }
-  override updateIconState() {
-    const base = this.iconState.replace(/_(active|nocell)$/, "");
-    this.iconState = this.status ? `${base}_active` : !this.cell ? `${base}_nocell` : base;
-    this.lightRange = this.status ? 2 : 0;
-    this.lightColor = "#FFFF55";
+
+  getCell(): Cell | null {
+    return this.cell;
   }
+
+  /** suicide_act() */
+  suicideAct(user: Mob): string {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is putting the live ${escapeHtml(this.name)} in ${pTheir(user)} mouth! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    return "fireloss";
+  }
+
+  throwImpact(hit: Atom, _thrower: Atom | null) {
+    // Only mob/living types have stun handling
+    if (this.status && prob(this.throwHitChance) && hit instanceof Carbon) {
+      this.batonStun(hit, null);
+    }
+  }
+
+  /** deductcharge(): whether there was the charge to use. Below the cost of a hit, it turns off */
+  deductCharge(amount: number): boolean {
+    if (!this.cell) {
+      return false;
+    }
+    const used = this.cell.use(amount);
+    if (this.status && this.cell.charge < this.hitcost) {
+      // we're below minimum, turn off
+      this.status = 0;
+      this.updateIcon();
+      this.playSound("sparks", 75, true, -1);
+    }
+    return used;
+  }
+
+  override updateIconState() {
+    const base = String(initial(this.type, "icon_state") ?? this.iconState);
+    this.iconState = this.status ? `${base}_active` : !this.cell ? `${base}_nocell` : base;
+  }
+
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    if (this.cell) {
+      out.push(`<span class='notice'>\The ${escapeHtml(this.name)} is ${Math.round(this.cell.percent())}% charged.</span>`);
+    } else {
+      out.push(`<span class='warning'>\The ${escapeHtml(this.name)} does not have a power source installed.</span>`);
+    }
+    return out;
+  }
+
+  override attackBy(W: Item, user: Mob): boolean | Promise<boolean> {
+    if (W instanceof Cell) {
+      if (this.cell) {
+        user.toChat(`<span class='notice'>${escapeHtml(this.name)} already has a cell.</span>`);
+      } else {
+        if (W.maxcharge < this.hitcost) {
+          user.toChat(`<span class='notice'>${escapeHtml(this.name)} requires a higher capacity cell.</span>`);
+          return true;
+        }
+        user.unequip(W, true);
+        W.forceMove(this);
+        this.cell = W;
+        user.toChat(`<span class='notice'>You install a cell in ${escapeHtml(this.name)}.</span>`);
+        this.updateIcon();
+      }
+      return true;
+    }
+    if (W.toolBehaviour === "screwdriver") {
+      if (this.cell) {
+        this.cell.updateIcon();
+        this.cell.forceMove(this.getTurf());
+        this.cell = null;
+        user.toChat(`<span class='notice'>You remove the cell from ${escapeHtml(this.name)}.</span>`);
+        this.status = 0;
+        this.updateIcon();
+      }
+      return true;
+    }
+    return super.attackBy(W, user);
+  }
+
   override attackSelf(user: Mob) {
-    if (this.cell && this.cell.charge >= this.hitcost) {
+    if (this.cell && this.cell.charge > this.hitcost) {
       this.status = this.status ? 0 : 1;
       user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now ${this.status ? "on" : "off"}.</span>`);
       this.playSound("sparks", 75, true, -1);
     } else {
       this.status = 0;
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} ${this.cell ? "is out of charge" : "does not have a power source"}!</span>`);
+      if (!this.cell) {
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)} does not have a power source!</span>`);
+      } else {
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)} is out of charge.</span>`);
+      }
     }
     this.updateIcon();
-    user.updateInhands();
+    addFingerprint(this, user);
   }
-  override attack(target: Mob, user: Mob) {
-    if (!(target instanceof Living)) return super.attack(target, user);
+
+  override attack(M: Mob, user: Mob) {
     if (this.status && user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
-      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} accidentally hits themself with ${escapeHtml(this.name)}!</span>`);
-      this.stun(user, user);
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} accidentally hits ${pThem(user)}self with ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>You accidentally hit yourself with ${escapeHtml(this.name)}!</span>`);
+      user.paralyze(this.stunforce * 3);
+      this.deductCharge(this.hitcost);
       return;
     }
-    if (user.intent === Intent.Harm) {
-      super.attack(target, user);
-      if (this.status) this.stun(target, user);
+    if (M.isType("/mob/living/silicon/robot")) {
+      super.attack(M, user);
       return;
     }
-    if (!this.status) {
-      target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} has prodded ${escapeHtml(target.name)} with ${escapeHtml(this.name)}. Luckily it was off.</span>`);
+    if (M instanceof Human && user instanceof Human && martialCounterHook.check?.(this, M, user)) {
       return;
     }
-    this.stun(target, user);
+    if (user.intent !== Intent.Harm) {
+      if (this.status) {
+        if (M instanceof Living && this.batonStun(M, user)) {
+          user.doAttackAnimation(M, this);
+          return;
+        }
+      } else {
+        M.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} has prodded ${escapeHtml(M.name)} with ${escapeHtml(this.name)}. Luckily it was off.</span>`, `<span class='warning'>${escapeHtml(user.name)} has prodded you with ${escapeHtml(this.name)}. Luckily it was off</span>`, undefined, M);
+      }
+    } else {
+      if (this.status && M instanceof Living) {
+        this.batonStun(M, user);
+      }
+      super.attack(M, user);
+    }
   }
-  stun(target: Living, user: Mob) {
-    if (!this.cell?.use(this.hitcost)) {
-      this.status = 0;
-      this.updateIcon();
+
+  /** baton_stun(): blocked by a shield, or out of charge, it does nothing */
+  batonStun(L: Living, user: Mob | null): boolean {
+    if (L instanceof Human && L.checkShields(this, 0, `${user ? user.name : "someone"}'s ${this.name}`, "melee")) { // No message; check_shields() handles that
+      L.playSound("sound/weapons/genhit.ogg", 50, true);
+      return false;
+    }
+    const robot = this.loc?.isType("/mob/living/silicon/robot") ? (this.loc as Mob & { cell?: Cell | null }) : null;
+    if (robot) {
+      if (!robot.cell?.use(this.hitcost)) {
+        return false;
+      }
+    } else if (!this.deductCharge(this.hitcost)) {
+      return false;
+    }
+    L.paralyze(this.stunforce);
+    L.stuttering = Math.max(L.stuttering, this.stunforce);
+    world.events.emit("minorShock", L);
+    if (user) {
+      L.lastAttacker = user.ckey;
+      L.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has stunned ${escapeHtml(L.name)} with ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has stunned you with ${escapeHtml(this.name)}!</span>`, undefined, L);
+      log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${L.ckey ?? "npc"}/${L.name} with ${this.name}`);
+    }
+    this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
+    return true;
+  }
+
+  override empAct(severity: number): void {
+    super.empAct(severity);
+    this.deductCharge(1000 / severity);
+  }
+}
+
+/** check_martial_counter(), filled in by the martial arts, which load after the weapons */
+export const martialCounterHook: { check: ((weapon: Item, target: Human, user: Human) => boolean) | null } = { check: null };
+
+/** /obj/item/melee/baton/cattleprod: an improvised baton. Its igniter has to spark for it to stun */
+export class Cattleprod extends StunBaton {
+  override type = "/obj/item/melee/baton/cattleprod";
+  private sparkler: Igniter | null = null;
+
+  override initialize() {
+    super.initialize();
+    this.sparkler = world.spawn<Igniter>("/obj/item/assembly/igniter", this);
+  }
+
+  override batonStun(L: Living, user: Mob | null): boolean {
+    if (this.sparkler?.activate()) {
+      return super.batonStun(L, user);
+    }
+    return false;
+  }
+
+  /** A bluespace crystal on the end, with no cell in it, makes a teleprod */
+  override attackBy(I: Item, user: Mob): boolean | Promise<boolean> {
+    if (I.isType("/obj/item/stack/ore/bluespace_crystal")) {
+      if (!this.cell) {
+        const S = world.spawn<Item>("/obj/item/melee/baton/cattleprod/teleprod", user.getTurf());
+        user.unequip(this, true);
+        this.qdel();
+        (I as Item & { use(n: number): boolean }).use(1);
+        user.putInHands(S);
+        user.toChat("<span class='notice'>You place the bluespace crystal firmly into the igniter.</span>");
+      } else {
+        user.visibleMessage("<span class='warning'>You can't put the crystal onto the stunprod while it has a power cell installed!</span>");
+      }
+      return true;
+    }
+    return super.attackBy(I, user);
+  }
+}
+
+/** /obj/item/melee/baton/cattleprod/teleprod (teleprod.dm): whoever it stuns ends up somewhere nearby */
+export class Teleprod extends Cattleprod {
+  override type = "/obj/item/melee/baton/cattleprod/teleprod";
+
+  override attack(M: Mob, user: Mob) {
+    super.attack(M, user);
+    if (this.status && user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} accidentally hits ${pThem(user)}self with ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>You accidentally hit yourself with ${escapeHtml(this.name)}!</span>`);
+      const T = user.getTurf();
+      const teleported = !!T && doTeleport(user, T, { precision: 50, channel: TELEPORT_CHANNEL_BLUESPACE }); // honk honk
+      world.events.emit("minorShock", user);
+      user.paralyze(this.stunforce * 3);
+      this.deductCharge(teleported ? this.hitcost : this.hitcost / 4);
       return;
     }
-    user.doAttackAnimation(target, this);
-    user.changeNextMove(8);
-    target.knockdown(this.stunforce);
-    target.adjustStaminaLoss(this.stunforce * 0.5);
-    target.stuttering += 20;
-    target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has stunned ${escapeHtml(target.name)} with ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has stunned you with ${escapeHtml(this.name)}!</span>`, undefined, target);
-    this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
-    if (this.cell.charge < this.hitcost) {
-      this.status = 0;
-      this.updateIcon();
+    if (this.status && M instanceof Living && !M.anchored) {
+      world.events.emit("minorShock", M);
+      const T = M.getTurf();
+      if (T) {
+        doTeleport(M, T, { precision: 15, channel: TELEPORT_CHANNEL_BLUESPACE });
+      }
     }
   }
 }
@@ -939,6 +1116,8 @@ registerType("/obj/item/gun/energy", EnergyGun);
 registerType("/obj/item/gun/ballistic", BallisticGun);
 registerType("/obj/item/ammo_box", AmmoBox);
 registerType("/obj/item/melee/baton", StunBaton);
+registerType("/obj/item/melee/baton/cattleprod", Cattleprod);
+registerType("/obj/item/melee/baton/cattleprod/teleprod", Teleprod);
 registerType("/obj/item/restraints/handcuffs", Handcuffs);
 registerType("/obj/item/restraints/legcuffs/bola", Bola);
 registerType("/obj/item/grenade", Grenade);

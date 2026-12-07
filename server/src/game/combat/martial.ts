@@ -9,11 +9,11 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Projectile } from "./weapons";
+import { Projectile, martialCounterHook } from "./weapons";
 import { Implant } from "../items/implants";
 import { addVerb } from "../verbs";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { pick, prob, rand, pTheir } from "../util";
 import { explosion } from "../explosion";
 import { Trait } from "../../engine/traits";
 import { Granter } from "../spells/granters";
@@ -121,6 +121,18 @@ export abstract class MartialArt {
     return false;
   }
 }
+
+/** check_martial_counter(): a martial artist braced to block twists the attacker's arm behind their back */
+function checkMartialCounter(weapon: Item, target: Human, user: Human): boolean {
+  const art = martialArtOf(target);
+  if (art && prob(art.blockChance) && art.canUse(target) && target.throwMode && !target.incapacitated()) {
+    target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} blocks ${escapeHtml(weapon.name)} and twists ${escapeHtml(user.name)}'s arm behind ${pTheir(user)} back!</span>`, "<span class='userdanger'>You block the attack!</span>");
+    user.stun(40);
+    return true;
+  }
+  return false;
+}
+martialCounterHook.check = checkMartialCounter;
 
 // ---- krav maga ----
 export class KravMaga extends MartialArt {

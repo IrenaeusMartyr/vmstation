@@ -1,79 +1,163 @@
-// The hand teleporter. Ported from objects/items/teleportation.dm: pick a beacon (or "none" for a random spot
-// nearby, dangerous!) and it opens a portal pair for 30 seconds. Walk in, come out the other side
+// The hand teleporter (game/objects/items/teleportation.dm). It locks on to any teleporter console's target (Active if
+// that teleporter is engaged), or a random spot nearby, and opens a portal pair for thirty seconds; three pairs at a
+// time. Using it on one of its own portals closes the pair.
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
-import { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { Effect } from "../effects/effects";
+import { Portal, createPortalPair, tryMoveAdjacent, type PortalCreator } from "../effects/portals";
+import { getTeleportTurf } from "../effects/teleport";
+import { TeleporterConsole } from "../machinery/teleporter";
+import { Carbon } from "../mobs/human";
+import { getBodypart, BODY_ZONE_HEAD } from "../mobs/bodyparts";
+import { isAwayLevel, LevelTrait } from "../levels";
+import { addFingerprint } from "../forensics";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
+import { pick, pTheir, pTheyre, rand } from "../util";
 
-export class Portal extends Effect {
-  override type = "/obj/effect/portal";
-  partner: Portal | null = null;
-  override initialize() {
-    super.initialize();
-    this.icon = "icons/obj/stationobjs";
-    this.iconState = "portal";
-    this.lightRange = 2;
-    this.lightColor = "#4060ff";
-  }
-  override crossed(thing: Movable) {
-    const p = this.partner;
-    if (!p || p.destroyed || thing.anchored || thing instanceof Effect) return;
-    const dest = p.getTurf();
-    if (!dest) return;
-    // Don't bounce straight back through the other portal
-    (thing as Movable & { lastPortal?: number }).lastPortal = Date.now();
-    if (Date.now() - ((thing as Movable & { portalLock?: number }).portalLock ?? 0) < 500) return;
-    (thing as Movable & { portalLock?: number }).portalLock = Date.now();
-    thing.forceMove(dest);
-  }
-}
+const e = escapeHtml;
 
-export class HandTele extends Item {
+export class HandTele extends Item implements PortalCreator {
   override type = "/obj/item/hand_tele";
-  active: Portal[] = [];
-  override attackSelf(user: Mob) {
-    const t = user.getTurf();
-    if (!t) return;
-    if (t.z === 1) return user.toChat("<span class='notice'>[src] is malfunctioning.</span>");
-    this.active = this.active.filter((p) => !p.destroyed);
-    if (this.active.length >= 4) return user.toChat(`<span class='notice'>${escapeHtml(this.name)} is recharging!</span>`);
-    const beacons = [...world.atoms.values()].filter((a) => (a.isType("/obj/item/beacon") || a.isType("/obj/machinery/bluespace_beacon")) && a.getTurf()?.z === t.z);
-    const opts = [...beacons.map((b) => ({ id: String(b.id), name: `${b.name} (${b.getTurf()!.area.name})` })), { id: "none", name: "None (Dangerous)" }];
-    user.client?.openWindow({ id: `picker:htele${this.id}`, kind: "picker", title: "Hand teleporter: destination", width: 320, height: 320, data: { ui: "handtele", action: "go", arg: "dest", extra: { h: this.id }, options: opts } });
+  /** Each pair's source portal, to its destination */
+  private activePortalPairs = new Map<Portal, Portal>();
+  maxPortalPairs = 3;
+  /** Whether its portals join the air of their two ends; null leaves it to the portal */
+  atmosLinkOverride: boolean | null = null;
+  /** The choices offered when it was last used, by name */
+  private choices = new Map<string, Atom>();
+
+  override preAttack(target: Atom, user: Mob): boolean {
+    if (this.tryDispelPortal(target, user)) {
+      return true;
+    }
+    return super.preAttack(target, user);
   }
-  open(user: Mob, dest: Turf) {
-    const here = user.getTurf()?.getStep(user.dir) ?? user.getTurf();
-    if (!here || here.density) return user.toChat("<span class='warning'>Something is in the way.</span>");
-    const a = world.spawn<Portal>("/obj/effect/portal", here);
-    const b = world.spawn<Portal>("/obj/effect/portal", dest);
-    a.partner = b;
-    b.partner = a;
-    this.active.push(a, b);
-    for (const p of [a, b]) setTimeout(() => p.destroyed || p.qdel(), 30_000);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} opens a portal.</span>`);
-    log(LogCategory.Game, `${user.ckey} opened a hand tele portal to ${dest.x},${dest.y},${dest.z}`);
+
+  private tryDispelPortal(target: Atom, user: Mob): boolean {
+    if (this.isParentOfPortal(target)) {
+      target.qdel();
+      user.toChat(`<span class='notice'>You dispel ${e(target.name)} with \\the ${e(this.name)}!</span>`);
+      return true;
+    }
+    return false;
+  }
+
+  override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
+    this.tryDispelPortal(target, user);
+    super.afterAttack(target, user, proximity, params);
+  }
+
+  /** Whether the teleporter can work from where the user stands */
+  private usable(user: Mob): Turf | null {
+    const T = user.getTurf();
+    if (!T || T.area.noteleport || isAwayLevel(T.z) || !user.loc?.isTurf()) {
+      user.toChat(`<span class='notice'>\\The ${e(this.name)} is malfunctioning.</span>`);
+      return null;
+    }
+    return T;
+  }
+
+  override attackSelf(user: Mob) {
+    const here = this.usable(user);
+    if (!here) {
+      return;
+    }
+    this.choices.clear();
+    for (const com of world.atoms.values()) {
+      if (!(com instanceof TeleporterConsole) || !com.target) {
+        continue;
+      }
+      const A = com.target.getTurf()?.area;
+      if (!A || A.noteleport) {
+        continue;
+      }
+      const station = com.station();
+      this.choices.set(`${A.name} (${station?.hub() && station.engaged ? "Active" : "Inactive"})`, com.target);
+    }
+    const L = world.level(here.z);
+    const turfs = [...world.turfsInRange(here, 10)].filter((T) => T !== here && L && T.x <= L.width - 8 && T.x >= 8 && T.y <= L.height - 8 && T.y >= 8 && !T.area.noteleport); // putting them at the edge is dumb
+    if (turfs.length) {
+      this.choices.set("None (Dangerous)", pick(turfs));
+    }
+    user.client?.openWindow({ id: `picker:htele${this.id}`, kind: "picker", title: "Hand Teleporter", width: 320, height: 320, data: { ui: "handtele", action: "go", arg: "dest", extra: { h: this.id }, prompt: "Please select a teleporter to lock in on.", options: [...this.choices.keys()].map((k) => ({ id: k, name: k })) } });
+  }
+
+  /** The rest of attack_self(), once a destination is picked */
+  lockIn(user: Mob, choice: string): void {
+    const T = this.choices.get(choice);
+    if (!T || user.getActiveHeld() !== this || user.incapacitated()) {
+      return;
+    }
+    if (this.activePortalPairs.size >= this.maxPortalPairs) {
+      user.toChat(`<span class='notice'>\\The ${e(this.name)} is recharging!</span>`);
+      return;
+    }
+    if (T.getTurf()?.area.noteleport) {
+      user.toChat(`<span class='notice'>\\The ${e(this.name)} is malfunctioning.</span>`);
+      return;
+    }
+    const here = this.usable(user);
+    if (!here) {
+      return;
+    }
+    user.toChat("<span class='notice'>Locked In.</span>");
+    const created = createPortalPair(here, getTeleportTurf(T.getTurf()), this, 300, 1, "/obj/effect/portal", this.atmosLinkOverride);
+    if (!created) {
+      return;
+    }
+    const [c1, c2] = created;
+    tryMoveAdjacent(c1);
+    this.activePortalPairs.set(c1, c2);
+    log(LogCategory.Game, `${this.name} was used by ${user.ckey}/${user.name} at ${here.x},${here.y},${here.z} to create a portal pair with destinations ${c1.x},${c1.y},${c1.z} and ${c2.x},${c2.y},${c2.z}.`);
+    addFingerprint(this, user);
+  }
+
+  onPortalDestroy(P: Portal): void {
+    // If this portal pair is made by us it'll be erased along with the other portal by the portal
+    this.activePortalPairs.delete(P);
+  }
+
+  private isParentOfPortal(P: Atom): boolean {
+    if (!(P instanceof Portal)) {
+      return false;
+    }
+    return this.activePortalPairs.has(P) || [...this.activePortalPairs.values()].includes(P);
+  }
+
+  /** suicide_act() */
+  suicideAct(user: Mob): number {
+    if (user instanceof Carbon) {
+      user.visibleMessage(`<span class='suicide'>${e(user.name)} is creating a weak portal and sticking ${pTheir(user)} head through! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+      const head = getBodypart(user, BODY_ZONE_HEAD);
+      if (head) {
+        head.dropLimb();
+        const safeLevels = [LevelTrait.Station, LevelTrait.Mining, "space_ruins", "lava_ruins"].flatMap((t) => world.levelsWithTrait(t));
+        const L = pick(safeLevels);
+        const landing = L ? world.turfAt(rand(1, L.width), rand(1, L.height), L.z) : null;
+        if (landing) {
+          head.forceMove(landing);
+        }
+        user.visibleMessage(`<span class='suicide'>The portal snaps closed taking ${e(user.name)}'s head with it!</span>`);
+      } else {
+        user.visibleMessage(`<span class='suicide'>${e(user.name)} looks even further depressed as they realize they do not have a head...and suddenly dies of shame!</span>`);
+      }
+    }
+    return BRUTELOSS;
   }
 }
+/** BRUTELOSS: the suicide is brute damage */
+const BRUTELOSS = 1;
+
 registerUI("handtele", (p, _a, params) => {
   const h = world.get(Number(params.h));
   const m = p.mob;
-  if (!(h instanceof HandTele) || !m || h.loc !== m) return;
-  let dest: Turf | null = null;
-  if (params.dest === "none") {
-    const t = m.getTurf()!;
-    for (let i = 0; i < 30 && !dest; i++) {
-      const c = world.turfAt(t.x + Math.floor(Math.random() * 31) - 15, t.y + Math.floor(Math.random() * 31) - 15, t.z);
-      if (c && !c.density) dest = c;
-    }
-  } else dest = world.get(Number(params.dest))?.getTurf() ?? null;
-  if (dest) h.open(m, dest);
+  if (h instanceof HandTele && m instanceof Mob) {
+    h.lockIn(m, String(params.dest));
+  }
 });
 
-registerType("/obj/effect/portal", Portal);
 registerType("/obj/item/hand_tele", HandTele);

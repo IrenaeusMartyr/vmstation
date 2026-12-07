@@ -15,8 +15,8 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { SimpleAnimal, HostileAnimal, RetaliateAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
-import { Portal } from "../items/hand_tele";
+import { Carbon, Human } from "../mobs/human";
+import { Portal, tryMoveAdjacent } from "../effects/portals";
 import { Stack } from "../items/items";
 import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
@@ -70,31 +70,26 @@ world.events.on("hostileTargetFilter", (mob: HostileAnimal, candidate: Living, o
 });
 
 // ---- wormhole jaunter ----
+/** /obj/effect/portal/jaunt_tunnel: always gets you somewhere near a beacon, roughly */
 export class JauntTunnel extends Portal {
   override type = "/obj/effect/portal/jaunt_tunnel";
-  destination: Atom | null = null;
-  override initialize() {
-    super.initialize();
-    const v = resolvedVars(this.type) as { icon?: string; iconState?: string };
-    this.icon = v.icon ?? "icons/effects/effects.dmi";
-    this.iconState = v.iconState ?? "bhole3";
-    this.addTimer(() => this.destroyed || this.qdel(), 100);
-  }
-  override crossed(thing: Movable) {
-    const dest = this.destination?.getTurf();
-    if (!dest || thing.anchored || thing === (this as Movable) || thing.isType("/obj/effect")) return;
-    // innate_accuracy_penalty: it gets you somewhere near the beacon
-    const near = [...world.turfsInRange(dest, 6)].filter((t) => !t.density && t.isType("/turf/open"));
-    thing.forceMove(near.length ? pick(near) : dest);
+  override mechSized = true; // save your ripley
+  override innateAccuracyPenalty = 6;
+
+  override teleport(M: Movable, force = false): boolean {
+    if (!super.teleport(M, force)) {
+      return false;
+    }
     // KERPLUNK
-    thing.playSound("sound/weapons/resonator_blast.ogg", 50, true);
-    if (thing instanceof Living && thing.isType("/mob/living/carbon")) {
-      thing.paralyze(60);
-      if (thing instanceof Human) {
-        world.fx({ kind: "shake", duration: 2000 }, thing);
-        thing.addTimer(() => (thing as Human & { vomit?(): void }).vomit?.(), 20);
+    M.playSound("sound/weapons/resonator_blast.ogg", 50, true);
+    if (M instanceof Carbon) {
+      M.paralyze(60);
+      if (M instanceof Human) {
+        world.fx({ kind: "shake", duration: 2000 }, M);
+        M.addTimer(() => M.vomit(), 20);
       }
     }
+    return true;
   }
 }
 export class WormholeJaunter extends Item {
@@ -121,20 +116,13 @@ export class WormholeJaunter extends Item {
     if (!dests.length) return user.toChat(`<span class='notice'>The ${e(this.name)} found no beacons in the world to anchor a wormhole to.</span>`);
     const here = this.getTurf();
     if (!here) return;
-    const j = world.spawn<JauntTunnel>("/obj/effect/portal/jaunt_tunnel", here);
-    j.destination = pick(dests);
+    const J = world.spawn<JauntTunnel>("/obj/effect/portal/jaunt_tunnel", here);
+    J.setUp(null, 100, null, false, pick(dests).getTurf());
     log(LogCategory.Game, `${user.ckey} opened a jaunt tunnel at ${here.x},${here.y},${here.z}`);
-    this.playSound("sound/effects/sparks4.ogg", 50, true);
     if (adjacent) {
-      // try_move_adjacent(): the tunnel opens beside you
-      for (const d of [1, 2, 4, 8]) {
-        const n = here.getStep(d);
-        if (n && !n.density) {
-          j.forceMove(n);
-          break;
-        }
-      }
-    } else j.crossed(user);
+      tryMoveAdjacent(J);
+    }
+    this.playSound("sound/effects/sparks4.ogg", 50, true);
     this.qdel();
   }
   wornOnBelt(m: Mob) {
