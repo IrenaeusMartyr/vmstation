@@ -39,6 +39,8 @@ import type { Player } from "../../net/player";
 import { Trait } from "../../engine/traits";
 import { isCultist, cultState } from "./cult";
 import { cultNarsie } from "./narsie";
+import { mindOf } from "../mind";
+import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 const e = escapeHtml;
 
@@ -101,11 +103,6 @@ export const clockState = {
 export const clockObjects = new Set<Atom>();
 /** Everyone who serves, humans or not (GLOB.all_clockwork_mobs plus the minds) */
 const servants = new Set<Mob>();
-
-world.events.on("roundStart", () => {
-  Object.assign(clockState, { power: 0, vitality: 0, constructionValue: 0, servantsActive: false, ratvarApproaches: false, gatewayActivated: false, scriptUnlocked: false, applicationUnlocked: false });
-  clockState.scriptureStates = { [SCRIPTURE_DRIVER]: true, [SCRIPTURE_SCRIPT]: false, [SCRIPTURE_APPLICATION]: false };
-});
 
 // ---- the component spans and colours (component_helpers.dm) ----
 export function componentSpan(id?: string) {
@@ -269,12 +266,11 @@ class ArkObjective extends Objective {
   }
 }
 export class ClockServant extends AntagDatum {
-  override id = "servant";
   override name = "Servant of Ratvar";
   override roleColor = "#BE8700";
   override onGain() {
-    super.onGain();
     this.objectives.push(new ArkObjective(this));
+    super.onGain();
   }
   override greet() {}
 }
@@ -292,10 +288,7 @@ export function addServant(m: Mob, silent = false): boolean {
     return false;
   }
   servants.add(m);
-  if (m instanceof Human) {
-    const d = new ClockServant(m);
-    d.onGain();
-  }
+  if (m instanceof Human) mindOf(m).addAntagDatum(new ClockServant());
   m.grantLanguage("ratvar");
   const f = (m as Mob & { faction?: string[] }).faction;
   if (f && !f.includes("ratvar")) f.push("ratvar");
@@ -319,7 +312,7 @@ export function addServant(m: Mob, silent = false): boolean {
 /** remove_servant_of_ratvar() */
 export function removeServant(m: Mob, silent = false) {
   if (!servants.delete(m)) return false;
-  if (m instanceof Human) m.antags.delete("servant");
+  m.mind?.removeAntagDatum(ClockServant);
   m.removeLanguage?.("ratvar");
   const f = (m as Mob & { faction?: string[] }).faction;
   if (f?.includes("ratvar")) f.splice(f.indexOf("ratvar"), 1);
@@ -512,7 +505,6 @@ export function reebeHome(): Turf | null {
   }
   return clockState.servantSpawns.length ? pick(clockState.servantSpawns) : null;
 }
-
 
 // ---- the Ratvarian temporary visuals (effects/temporary_visuals/clockcult.dm, which the typetree extraction missed) ----
 const RV = "icons/effects/clockwork_effects.dmi";
@@ -1372,3 +1364,6 @@ registerType("/obj/structure/destructible/clockwork/massive/ratvar", Ratvar);
 registerType("/obj/effect/clockwork/city_of_cogs_rift", CogsRift);
 registerType("/obj/effect/clockwork/servant_blocker", ServantBlocker);
 registerType("/obj/item/paper/servant_primer", ServantPrimer);
+
+// mind_transfer: a servant of Ratvar's mind resists the swap
+mindswapResistantRoles.push(ClockServant);

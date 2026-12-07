@@ -19,6 +19,7 @@ import { explosion } from "../explosion";
 import { REAGENTS } from "../reagents/holder";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { Revolutionary } from "../antag/revolution";
 
 export const NANITE_SYNC_DELAY = 300;
 export const NANITE_PROGRAM_LIMIT = 20;
@@ -141,7 +142,7 @@ const B: Record<string, Behaviour> = {
   conductive: { shockImmune: true, enable: (p) => void p.host!.traits.add(Trait.ShockImmune), disable: (p) => void p.host!.traits.delete(Trait.ShockImmune) },
   mindshield: {
     enable: (p) => {
-      if ((p.host as Human).antags?.has("rev")) return;
+      if (p.host?.mind?.hasAntagDatum(Revolutionary)) return;
       p.host!.traits.add(Trait.Mindshield);
     },
     disable: (p) => void p.host!.traits.delete(Trait.Mindshield),

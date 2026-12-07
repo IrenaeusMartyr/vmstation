@@ -21,25 +21,24 @@ import { doSparks } from "./effects/effects";
 import { explosion } from "./explosion";
 import { log, LogCategory } from "../log";
 import { pick } from "./util";
+import { mindOf } from "./mind";
 
 /** is_special_character(): already an antagonist */
-const isSpecial = (h: Human) => h.antags.size > 0;
+const isSpecial = (h: Human): boolean => !!h.mind?.isAntag();
 
 // ---- the avatar ----
 export class WishgranterAvatar extends AntagDatum {
-  override id = "wishgranter";
   override name = "Wishgranter Avatar";
   override onGain() {
     this.objectives.push(new HijackObjective(this));
-    super.onGain();
     this.givePowers();
+    super.onGain();
   }
   override greet() {
     const b = this.body;
     if (!b) return;
     b.toChat("<B>Your inhibitions are swept away, the bonds of loyalty broken, you are free to murder as you please!</B>");
     this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
   givePowers() {
     const h = this.body;
@@ -49,10 +48,7 @@ export class WishgranterAvatar extends AntagDatum {
   }
 }
 export function makeAvatar(h: Human) {
-  const a = new WishgranterAvatar(h);
-  a.onGain();
-  a.greet();
-  return a;
+  return mindOf(h).addAntagDatum(new WishgranterAvatar());
 }
 
 // ---- the wish granter in the lavaland cube ----

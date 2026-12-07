@@ -1,0 +1,202 @@
+// Minds, ported from datums/mind.dm.
+//
+// A mind is the "person" behind a mob: their key, the job they were given, their memory and every
+// antagonist role they hold. It moves with the player when they change bodies (cloning, borging,
+// monkeyizing, mind swaps) instead of staying behind with the meat. Antagonist datums belong to the
+// mind, never to the body.
+import type { Mob } from "../engine/mob";
+import type { Player } from "../net/player";
+import { world } from "../engine/world";
+import { escapeHtml } from "../engine/atom";
+import { log, LogCategory } from "../log";
+import type { AntagDatum, AntagTeam, Objective } from "./antag/antag";
+
+/** MAX_MESSAGE_LEN: the longest a memory can grow */
+const MAX_MEMORY_LENGTH = 1024;
+
+/** Anything constructable as an antagonist datum, for has_antag_datum() style type checks */
+export type AntagClass<T extends AntagDatum = AntagDatum> = abstract new (...args: never[]) => T;
+
+export class Mind {
+  /** The ckey this mind belongs to */
+  key: string | null;
+  /** The character's real name when the mind was made (replaces mob/var/original_name) */
+  name: string | null = null;
+  /** The body this mind is in. Observers keep pointing at it through `Observer.body` */
+  current: Mob | null = null;
+  /** Synced with a client: transfer_to() moves the key along with the mind */
+  active = false;
+  memory = "";
+  /** The job SSjob gave this mind */
+  assignedRole: string | null = null;
+  /** The antagonist role name game modes use while setting up ("traitor", "Changeling"...) */
+  specialRole: string | null = null;
+  /** Jobs the game mode decided this mind can't have (a pre_setup antagonist can't be the Captain) */
+  restrictedRoles: string[] = [];
+  readonly antagDatums: AntagDatum[] = [];
+  /** Chaplains and admin-made holy people can use bibles */
+  isHoly = false;
+  /** This mind's master, if it has one (adamantine golems, emagged clones) */
+  enslavedTo: Mob | null = null;
+  /** Can't be converted by cults or revolutions */
+  unconvertable = false;
+  lateJoiner = false;
+  /** world.time of the body's last death */
+  lastDeath = 0;
+  /** Set by the shuttle manipulator's "Into The Sunset" */
+  forceEscaped = false;
+  /** Recipe types learned from books and the like */
+  readonly learnedRecipes = new Set<string>();
+
+  constructor(key: string | null) {
+    this.key = key;
+  }
+
+  /** The player connected to this mind: in its body, in a ghost carrying it, or anywhere under its key */
+  private get player(): Player | null {
+    if (this.current?.client) return this.current.client;
+    for (const m of world.mobs) if (m.mind === this && m.client && m.isType("/mob/dead/observer")) return m.client;
+    if (!this.key) return null;
+    for (const p of world.players) if (p.ckey === this.key) return p;
+    return null;
+  }
+
+  /** transfer_to(): move this mind (and its key, if active) into another body */
+  transferTo(newCharacter: Mob, forceKeyMove = false): void {
+    const oldCurrent = this.current;
+    // The key moves with whoever is connected: the old body's client, or a ghost carrying this mind
+    const player = this.active || forceKeyMove ? this.player : null;
+    if (oldCurrent) oldCurrent.mind = null;
+    if (this.key) {
+      // Transferring into a body that someone else is playing: they get ghosted out of it
+      if (newCharacter.ckey && newCharacter.ckey !== this.key && newCharacter.client) newCharacter.ghostize(true);
+    } else this.key = newCharacter.ckey;
+    if (newCharacter.mind) newCharacter.mind.current = null;
+    this.current = newCharacter;
+    newCharacter.mind = this;
+    for (const datum of this.antagDatums) datum.onBodyTransfer(oldCurrent, newCharacter);
+    if (oldCurrent) world.events.emit("mindTransferred", oldCurrent, newCharacter, this);
+    if (player && player.mob !== newCharacter) player.setMob(newCharacter);
+  }
+
+  /** set_death_time() */
+  setDeathTime(): void {
+    this.lastDeath = world.time;
+  }
+
+  /** store_memory() */
+  storeMemory(text: string): void {
+    if (this.memory.length + text.length > MAX_MEMORY_LENGTH) return;
+    this.memory += `${text}<br>`;
+  }
+
+  /** wipe_memory() */
+  wipeMemory(): void {
+    this.memory = "";
+  }
+
+  /** add_antag_datum(): gives this mind an antagonist role, creating or joining its team */
+  addAntagDatum<T extends AntagDatum>(datum: T, team: AntagTeam | null = null): T | null {
+    if (!datum.canBeOwned(this)) return null;
+    const specialized = datum.specialization(this) as T;
+    specialized.owner = this;
+    this.antagDatums.push(specialized);
+    specialized.createTeam(team);
+    specialized.getTeam()?.addMember(this);
+    specialized.onGain();
+    return specialized;
+  }
+
+  /** remove_antag_datum() */
+  removeAntagDatum(type: AntagClass): void {
+    this.hasAntagDatum(type)?.onRemoval();
+  }
+
+  /** remove_all_antag_datums() */
+  removeAllAntagDatums(): void {
+    for (const datum of [...this.antagDatums]) datum.onRemoval();
+  }
+
+  /** has_antag_datum(): the first datum of this type (or a subtype, unless checkSubtypes is false) */
+  hasAntagDatum<T extends AntagDatum>(type: AntagClass<T>, checkSubtypes = true): T | null {
+    for (const datum of this.antagDatums) {
+      if (checkSubtypes ? datum instanceof type : datum.constructor === type) return datum as T;
+    }
+    return null;
+  }
+
+  /** Whether this mind holds any antagonist role at all (special_role || antag_datums.len) */
+  isAntag(): boolean {
+    return this.antagDatums.length > 0 || !!this.specialRole;
+  }
+
+  /** get_all_objectives() */
+  getAllObjectives(): Objective[] {
+    const all: Objective[] = [];
+    for (const datum of this.antagDatums) all.push(...datum.objectives);
+    return all;
+  }
+
+  /** has_objective() */
+  hasObjective(type: abstract new (...args: never[]) => Objective): boolean {
+    return this.getAllObjectives().some((o) => o instanceof type);
+  }
+
+  /** announce_objectives() */
+  announceObjectives(): void {
+    const lines = ["<span class='notice'>Your current objectives:</span>"];
+    this.getAllObjectives().forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
+    this.current?.toChat(lines.join("<br>"));
+  }
+
+  /** show_memory(): the Notes verb */
+  showMemory(recipient: Mob): void {
+    const name = this.current?.realName ?? this.name ?? "Unknown";
+    const lines = [`<b>${escapeHtml(name)}'s Memories:</b>`, this.memory];
+    for (const datum of this.antagDatums) if (datum.antagMemory) lines.push(datum.antagMemory);
+    const objectives = this.getAllObjectives();
+    if (objectives.length) {
+      lines.push("<b>Objectives:</b>");
+      objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
+    }
+    recipient.toChat(lines.filter(Boolean).join("<br>"));
+  }
+
+  /** enslave_mind_to_creator(): golems and emagged clones serve whoever made them */
+  enslaveMindToCreator(creator: Mob): void {
+    this.enslavedTo = creator;
+    const creatorMind = creator.mind;
+    // A servant of an antagonist is on their side; a servant of the crew is not an antagonist
+    if (creatorMind?.isAntag()) this.specialRole = creatorMind.specialRole ?? "servant";
+    log(LogCategory.Game, `${this.key} was enslaved to ${creator.ckey}`);
+  }
+}
+
+/** SSticker.minds: every mind made this round */
+export const minds: Mind[] = [];
+
+/** mob/proc/mind_initialize(): updates the mob's mind, or creates one if it has none */
+export function mindInitialize(mob: Mob): Mind {
+  let mind = mob.mind;
+  if (mind) mind.key = mob.ckey;
+  else {
+    mind = new Mind(mob.ckey);
+    minds.push(mind);
+    mob.mind = mind;
+  }
+  if (!mind.name) mind.name = mob.realName || mob.name;
+  mind.current = mob;
+  return mind;
+}
+
+/** mob/proc/sync_mind(): called when a client takes control of a living mob */
+export function syncMind(mob: Mob): Mind {
+  const mind = mindInitialize(mob);
+  mind.active = true;
+  return mind;
+}
+
+/** The mind of a mob, creating one for keyless mobs that need one (admin-made antagonists) */
+export function mindOf(mob: Mob): Mind {
+  return mob.mind ?? mindInitialize(mob);
+}

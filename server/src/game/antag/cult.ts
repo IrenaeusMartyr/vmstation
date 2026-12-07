@@ -18,6 +18,8 @@ import { pick, shuffle, prob } from "../util";
 import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
+import { mindOf } from "../mind";
+import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 export const cultState = {
   active: false,
@@ -62,18 +64,17 @@ class SummonObjective extends Objective {
 }
 
 export class Cultist extends AntagDatum {
-  override greetSound = "sound/ambience/antag/bloodcult";
-  override id = "cultist";
+  protected override greetSound = "sound/ambience/antag/bloodcult";
   override name = "Cultist";
   override roleColor = "#960000";
   override onGain() {
-    super.onGain();
     this.objectives.push(new SacrificeObjective(this), new SummonObjective(this));
     this.body!.grantLanguage("narsie");
     world.events.emit("cultistGained", this.body);
+    super.onGain();
   }
   override greet() {
-    super.greet();
+    this.announceRole();
     this.body?.toChat("<span class='cult'>You catch a glimpse of the Realm of Nar'Sie, The Geometer of Blood. You now see how flimsy your world is, you see that it should be open to the knowledge of Nar'Sie. Use your ritual dagger (use it in hand) to scribe runes, and Communion to whisper to the rest of the cult.</span>");
   }
 }
@@ -91,7 +92,7 @@ export function equipCultist(h: Human, metal = true) {
 
 export function isCultist(m: Mob | null | undefined) {
   if (!m) return false;
-  return m instanceof Human ? m.antags.has("cultist") : cultMobs.has(m);
+  return m instanceof Human ? !!m.mind?.hasAntagDatum(Cultist) : cultMobs.has(m);
 }
 
 export function makeCultist(h: Living) {
@@ -102,10 +103,7 @@ export function makeCultist(h: Living) {
     world.events.emit("cultistGained", h);
     return;
   }
-  const c = new Cultist(h);
-  c.onGain();
-  c.greet();
-  return c;
+  return mindOf(h).addAntagDatum(new Cultist());
 }
 
 /** holy water slowly deconverts cultists, like the original */
@@ -113,7 +111,7 @@ world.events.on("metabolize", (m: Mob) => {
   if (!(m instanceof Human) || !isCultist(m)) return;
   const holy = (m as any).reagents?.amount("/datum/reagent/water/holywater") ?? 0;
   if (holy > 0 && prob(Math.min(30, holy * 2))) {
-    m.antags.delete("cultist");
+    m.mind?.removeAntagDatum(Cultist);
     world.events.emit("cultistLost", m);
     m.toChat("<span class='userdanger'>A cooling water washes over your mind. The whispers of the Geometer fade... You are free!</span>");
     log(LogCategory.Game, `${m.ckey} was deconverted from the cult with holy water`);
@@ -152,3 +150,6 @@ cultHooks.makeCultist = (m) => void makeCultist(m);
 cultHooks.isSacrificeTarget = (m) => m === cultState.target && !cultState.sacrificed;
 cultHooks.narsieSummoned = () => cultState.summoned;
 cultHooks.bloodTarget = () => cultState.bloodTarget;
+
+// mind_transfer: a cultist's mind resists the swap
+mindswapResistantRoles.push(Cultist);

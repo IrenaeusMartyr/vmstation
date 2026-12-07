@@ -16,8 +16,8 @@ let holyWeaponType: string | null = null;
 world.events.on("roundStart", () => (holyWeaponType = null));
 
 /** mind.isholy: the chaplain (and anyone the gods have marked) */
-export function isHoly(m: Mob) {
-  return m instanceof Human && (m.job === "Chaplain" || m.hasTrait("holy" as never));
+export function isHoly(m: Mob): boolean {
+  return !!m.mind?.isHoly;
 }
 
 export class NullRod extends Item {

@@ -516,8 +516,8 @@ function godLine(kind: string): string {
   return expand(pick(lists[`god_${kind}`] ?? lists.god_neutral ?? ["..."]));
 }
 B[SP + "godwoken"] = {
-  gain: (t) => void t.owner.traits.add("holy" as Trait),
-  lose: (t) => void t.owner.traits.delete("holy" as Trait),
+  gain: (t) => void t.owner.traits.add(Trait.Holy),
+  lose: (t) => void t.owner.traits.delete(Trait.Holy),
   life: (t) => {
     const o = t.owner;
     if (!prob(4)) return;

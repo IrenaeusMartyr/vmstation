@@ -20,6 +20,8 @@ import { pick, prob } from "../util";
 import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
 import { ChatType } from "@vmstation/shared";
+import { mindOf } from "../mind";
+import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 export interface Dna {
   name: string;
@@ -55,8 +57,7 @@ interface Power {
 }
 
 export class Changeling extends AntagDatum {
-  override greetSound = "sound/ambience/antag/ling_aler";
-  override id = "changeling";
+  protected override greetSound = "sound/ambience/antag/ling_aler";
   override name = "Changeling";
   override roleColor = "#800080";
   chems = 20;
@@ -70,13 +71,12 @@ export class Changeling extends AntagDatum {
   stingPower: string | null = null;
   blade: BaseItem | null = null;
 
-  constructor(body: Human) {
-    super(body);
+  constructor() {
+    super();
     this.hiveName = `${pick(["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega"])}`;
   }
 
   override onGain() {
-    super.onGain();
     const h = this.body!;
     this.absorbed.push(dnaOf(h));
     h.grantLanguage("changeling");
@@ -84,10 +84,11 @@ export class Changeling extends AntagDatum {
     this.objectives.push(new AbsorbObjective(this, Math.floor(Math.random() * 3) + 2));
     this.rollObjectives(1);
     lings.add(this);
+    super.onGain();
   }
 
   override greet() {
-    super.greet();
+    this.announceRole();
     this.body?.toChat(`<span class='boldannounce'>We are ${escapeHtml(this.body!.realName)}. We can absorb people (grab them by the neck and use Absorb DNA) to take their identity. Our hivemind is :g. Use the Evolution Menu to gain new powers.</span>`);
   }
 
@@ -114,8 +115,8 @@ export class Changeling extends AntagDatum {
     h.updateHud();
   }
 
-  override report() {
-    return super.report() + `<br>Absorbed ${this.absorbedCount} genomes.`;
+  override roundendReport() {
+    return super.roundendReport() + `<br>Absorbed ${this.absorbedCount} genomes.`;
   }
 }
 
@@ -134,7 +135,7 @@ class AbsorbObjective extends Objective {
 
 const lings = new Set<Changeling>();
 export function lingOf(m: Mob | null | undefined): Changeling | null {
-  return (m instanceof Human ? (m.antags.get("changeling") as Changeling | undefined) : undefined) ?? null;
+  return m?.mind?.hasAntagDatum(Changeling) ?? null;
 }
 
 // ---- the powers ----
@@ -148,7 +149,7 @@ const POWERS: Power[] = [
         h.toChat("<span class='warning'>We must be tightly grabbing a creature by the neck to absorb them!</span>");
         return;
       }
-      if (target.antags.has("changeling")) {
+      if (target.mind?.hasAntagDatum(Changeling)) {
         h.toChat("<span class='warning'>We can't absorb another changeling... yet.</span>");
         return;
       }
@@ -398,7 +399,6 @@ class ChangelingSubsystem extends Subsystem {
   }
 }
 Master.add(new ChangelingSubsystem());
-world.events.on("roundStart", () => lings.clear());
 
 world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean }, channel?: string) => {
   if (channel && channel !== "changeling") return;
@@ -416,10 +416,7 @@ export function hivemindSay(h: Human, text: string) {
 }
 
 export function makeChangeling(h: Human) {
-  const c = new Changeling(h);
-  c.onGain();
-  c.greet();
-  return c;
+  return mindOf(h).addAntagDatum(new Changeling());
 }
 
 /** The armblade item */
@@ -455,3 +452,6 @@ registerMode("changeling", () => lingMode("changeling", "Changeling", false));
 registerMode("traitorchan", () => lingMode("traitorchan", "Traitor+Changeling", true));
 void ({} as Item);
 void Carbon;
+
+// mind_transfer: a changeling's mind resists the swap
+mindswapResistantRoles.push(Changeling);

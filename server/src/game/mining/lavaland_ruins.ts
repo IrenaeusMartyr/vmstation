@@ -35,6 +35,8 @@ import { pollGhosts } from "../ghost_poll";
 import { equipOutfit, landmarks } from "../jobs";
 import { pick, prob, rand, shuffle } from "../util";
 import { log, LogCategory } from "../../log";
+import { Mind, minds } from "../mind";
+import { isWizard } from "../antag/wizard";
 
 const e = escapeHtml;
 const ALERT = (p: Mob, id: string, message: string, buttons: string[], ui: string, action: string, extra: Record<string, unknown>) =>
@@ -472,7 +474,7 @@ export class DieOfFate extends Dice {
     }
   }
   restricted(user: Mob) {
-    return !(user instanceof Human) || !user.ckey || user.antags.has("wizard");
+    return !(user instanceof Human) || !user.ckey || isWizard(user);
   }
   override diceroll(user: Mob | null) {
     const roll = super.diceroll(user);
@@ -606,16 +608,17 @@ export class DieOfFate extends Dice {
         const H = world.spawn<Human>("/mob/living/carbon/human", dropLocation);
         smoke();
         equipOutfit(H, "/datum/outfit/butler");
-        const A = new MagicServant(H, null);
+        const servantMind = new Mind(null);
+        minds.push(servantMind);
+        const A = new MagicServant();
+        servantMind.addAntagDatum(A);
         A.setupMaster(user);
-        A.onGain();
+        servantMind.transferTo(H);
         void pollGhosts(`Do you want to play as ${user.realName} Servant?`, 50).then((candidates) => {
           if (!candidates.length || H.destroyed) return;
           const C = pick(candidates);
           messageAdmins(`${e(C.ckey)} was spawned as Dice Servant`);
           C.setMob(H);
-          A.ckey = C.ckey;
-          A.greet();
         });
         const S = createSpell<SummonMobSpell>("/obj/effect/proc_holder/spell/targeted/summonmob");
         S.targetMob = H;
@@ -663,9 +666,8 @@ function edgeTargetTurf(A: Atom, direction: number) {
 
 /** /datum/antagonist/magic_servant (antagonists/magic_servant/servant.dm) */
 export class MagicServant extends AntagDatum {
-  override id = "magic_servant";
   override name = "Magic Servant";
-  override showRoundendReport = false;
+  override showInRoundend = false;
   setupMaster(M: Mob) {
     this.objectives.push(new ServeObjective(this, `Serve ${M.realName ?? M.name}.`));
   }

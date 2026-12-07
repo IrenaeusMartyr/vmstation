@@ -93,7 +93,7 @@ export function antiMagicCheck(m: Mob, magic = true, holy = false, tinfoil = fal
   }
   if (sources.length) return pick(sources);
   const traits = (m as Mob & { traits?: Set<Trait> }).traits;
-  if ((magic && traits?.has(Trait.AntiMagic)) || (holy && traits?.has("holy" as Trait))) return m;
+  if ((magic && traits?.has(Trait.AntiMagic)) || (holy && traits?.has(Trait.Holy))) return m;
   return null;
 }
 

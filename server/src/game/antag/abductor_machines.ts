@@ -24,9 +24,10 @@ import { antiMagicCheck } from "../combat/anti_magic";
 import { Gland } from "./abductor_glands";
 import {
   abductorConsoles, ABDUCTOR_TRAINING, ABDUCTOR_SCIENTIST_TRAINING, AbductorGizmo, AbductorVest, makeAbductee,
-  type AbductorAntag, type AbductorConsoleLike, type IconSnapshot,
+  AbductorAntag, type AbductorConsoleLike, type IconSnapshot,
 } from "./abductor";
 import { pick, shuffle, rand } from "../util";
+import { mindOf } from "../mind";
 
 const VEST_STEALTH = 1;
 const ABDUCTOR_VEST_TRAIT = "abductor_vest";
@@ -536,7 +537,7 @@ export class AbductorExperiment extends AbductorMachine {
 
   /** Experiment(): a specimen with a gland is started up, sent home and scored */
   async experiment(H: Human, type: number, user: Mob): Promise<string> {
-    const userAbductor = (user as Human).antags?.get("abductor") as AbductorAntag | undefined;
+    const userAbductor = user.mind?.hasAntagDatum(AbductorAntag);
     if (!userAbductor) return "<span class='bad'>Authorization failure. Contact mothership immidiately.</span>";
     let pointReward = 0;
     if (this.history.includes(H)) return "<span class='bad'>Specimen already in database.</span>";
@@ -558,7 +559,7 @@ export class AbductorExperiment extends AbductorMachine {
       else if (type === 2) H.toChat("<span class='warning'>You feel yourself being sliced apart and put back together.</span>");
       else if (type === 3) H.toChat("<span class='warning'>You feel intensely watched.</span>");
       await new Promise((r) => setTimeout(r, 500));
-      userAbductor.team.abductees.push(H);
+      userAbductor.getTeam()?.abductees.push(mindOf(H));
       makeAbductee(H);
       for (const G of H.contents) if (G instanceof Gland && G.owner === H) {
         G.start();

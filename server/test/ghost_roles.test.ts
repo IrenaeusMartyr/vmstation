@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("ghost role spawners", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { AshWalkerAntag, PirateAntag } = await import("../src/game/ghost_roles");
   const { Stat } = await import("../src/engine/mob");
   const { defaultPreferences } = await import("../src/net/player");
   const { mobSpawners } = await import("../src/game/mob_spawn");
@@ -54,7 +55,7 @@ test("ghost role spawners", async () => {
   const nest = world.spawn<any>("/obj/structure/lavaland/ash_walker", spot());
   const ash = become("/obj/effect/mob_spawn/human/ash_walker");
   assert.ok(watcher.chat.some((h: string) => h.includes("ash walker egg is ready to hatch")), "ghosts were told");
-  assert.ok(ash.m.speciesId === "ashwalker" && ash.m.selectedLanguage === "draconic" && ash.m.antags.has("ashwalker"), "an ash walker");
+  assert.ok(ash.m.speciesId === "ashwalker" && ash.m.selectedLanguage === "draconic" && ash.m.mind?.hasAntagDatum(AshWalkerAntag), "an ash walker");
   // The nest eats a corpse and lays eggs
   const before = mobSpawners().get("ash walker egg")?.length ?? 0;
   const corpse = world.spawn<any>("/mob/living/carbon/human", nest.getTurf());
@@ -73,7 +74,7 @@ test("ghost role spawners", async () => {
   const prisoner = become("/obj/effect/mob_spawn/human/prisoner_transport");
   assert.ok(/^NTP #LL-0\d{3}$/.test(prisoner.m.realName), "a numbered prisoner");
   const pirate = become("/obj/effect/mob_spawn/human/pirate/captain");
-  assert.ok(pirate.m.realName.startsWith("Captain ") && pirate.m.antags.has("pirate"), "a pirate captain");
+  assert.ok(pirate.m.realName.startsWith("Captain ") && pirate.m.mind?.hasAntagDatum(PirateAntag), "a pirate captain");
   const syndie = become("/obj/effect/mob_spawn/human/lavaland_syndicate");
   assert.ok(syndie.m.hasLanguage("codespeak") && syndie.m.faction.includes("Syndicate"), "a codespeaking syndicate agent");
   const doc = become("/obj/effect/mob_spawn/human/doctor/alive");

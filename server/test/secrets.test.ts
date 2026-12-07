@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("secrets panel", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { Highlander } = await import("../src/game/antag/highlander");
   const { Player } = await import("../src/net/player");
   const { handleUIAction } = await import("../src/game/ui");
   const sec = await import("../src/admin/secrets");
@@ -106,7 +107,7 @@ test("secrets panel", async () => {
   world.players.add(h.client);
   h.ckey = "scot";
   await run("onlyone");
-  assert.ok(h.antags.has("highlander"), "a highlander");
+  assert.ok(h.mind?.hasAntagDatum(Highlander), "a highlander");
   assert.ok(h.held.some((i: any) => i?.isType("/obj/item/claymore/highlander")), "claymore in hand");
   assert.ok(h.slots.w_uniform?.isType("/obj/item/clothing/under/costume/kilt/highlander"), "kilt");
   assert.ok(h.hasTrait("noguns"));

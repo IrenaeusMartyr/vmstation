@@ -16,6 +16,7 @@ import { DATA } from "../../config";
 import { SSticker } from "../ticker";
 import { Stat } from "../../engine/mob";
 import { readJson } from "../../util/json";
+import { HijackStance } from "../antag/antag";
 
 export type EmergencyMode = "idle" | "called" | "recalled" | "docked" | "escape" | "endgame";
 
@@ -103,6 +104,46 @@ class ShuttleSubsystem extends Subsystem {
 
   timeLeft() {
     return Math.max(0, Math.round((this.timerEnd - world.time) / 10));
+  }
+
+  /** initial(SSshuttle.emergencyCallTime), in deciseconds */
+  callTime(): number {
+    return CALL_TIME;
+  }
+
+  /**
+   * is_hijacked(): only antagonists aboard the emergency shuttle (crew in the brig don't count), and at least one
+   * of them is out to hijack it
+   */
+  isHijacked(): boolean {
+    const shuttle = this.emergency;
+    if (!shuttle) return false;
+    const aboard = new Set(shuttle.turfs());
+    let hasPeople = false;
+    let hijackerPresent = false;
+    for (const p of world.players) {
+      const player = p.mob;
+      if (!(player instanceof Living) || !player.mind || player.stat === Stat.Dead) continue;
+      // Borgs are technically dead anyway, animals don't count, and neither do brains
+      if (player.isType("/mob/living/silicon") || player.isType("/mob/living/simple_animal") || player.isType("/mob/living/brain")) continue;
+      const location = player.getTurf();
+      if (!location || !aboard.has(location)) continue;
+      hasPeople = true;
+      const inBrig = location.isType("/turf/open/floor/plasteel/shuttle/red") || location.isType("/turf/open/floor/mineral/plastitanium/red/brig");
+      if (!player.mind.antagDatums.length && !inBrig) return false;
+      let prevent = false;
+      for (const A of player.mind.antagDatums) {
+        if (A.canHijack === HijackStance.Hijacker) {
+          // Both kinds aboard: assume they want to hijack
+          hijackerPresent = true;
+          prevent = false;
+          break;
+        }
+        if (A.canHijack === HijackStance.Prevent) prevent = true;
+      }
+      if (prevent) return false;
+    }
+    return hasPeople && hijackerPresent;
   }
 
   // ---- the emergency shuttle ----

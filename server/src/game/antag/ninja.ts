@@ -31,10 +31,11 @@ import { messageAdmins } from "../announce";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
+import { mindOf } from "../mind";
 
 const e = escapeHtml;
 const ICON = "icons/mob/actions/actions_ninja";
-export const isNinja = (m: Mob | null | undefined): boolean => m instanceof Human && m.antags.has("ninja");
+export const isNinja = (m: Mob | null | undefined): boolean => m instanceof Human && !!m.mind?.hasAntagDatum(Ninja);
 
 // ---- the suit ----
 export class NinjaSuit extends Clothing {
@@ -594,8 +595,8 @@ class DownloadObjective extends Objective {
     this.explanation = `Download ${this.target} research nodes.`;
   }
   check() {
-    const suit = this.owner.body?.slots.wear_suit;
-    return suit instanceof NinjaSuit && this.owner.body?.stat !== Stat.Dead && suit.storedResearch.size >= this.target;
+    const suit = this.owner?.body?.slots.wear_suit;
+    return suit instanceof NinjaSuit && this.owner?.body?.stat !== Stat.Dead && suit.storedResearch.size >= this.target;
   }
 }
 class CaptureObjective extends Objective {
@@ -624,23 +625,22 @@ class DebrainObjective extends Objective {
     this.explanation = `Steal the brain of ${target.realName}.`;
   }
   check() {
-    const b = this.owner.body;
+    const b = this.owner?.body;
     const has = (a: Atom): boolean => a.contents.some((c) => (c.isType("/obj/item/organ/brain") && (c as Item & { ownerName?: string }).ownerName === this.target.realName) || has(c));
     return !!b && b.stat !== Stat.Dead && has(b);
   }
 }
 export class Ninja extends AntagDatum {
-  override id = "ninja";
   override name = "Ninja";
   override roleColor = "#00ff00";
   helpingStation = Math.random() < 0.5;
   override onGain() {
-    super.onGain();
     this.addObjectives();
+    super.onGain();
   }
   addObjectives(quantity = 6) {
     const me = this.body!;
-    const targets = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && m !== me && m.stat !== Stat.Dead && !!m.ckey && (m.antags.size > 0 || COMMAND.includes(m.job ?? ""))));
+    const targets = shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && m !== me && m.stat !== Stat.Dead && !!m.ckey && (!!m.mind?.isAntag() || COMMAND.includes(m.job ?? ""))));
     const kinds = shuffle([1, 2, 3, 4]);
     while (this.objectives.length < quantity && kinds.length) {
       switch (kinds.pop()) {
@@ -649,7 +649,7 @@ export class Ninja extends AntagDatum {
         case 3: {
           const t = targets.pop();
           if (!t) break;
-          const bad = t.antags.size > 0;
+          const bad = !!t.mind?.isAntag();
           if (bad !== this.helpingStation) {
             const o = new ProtectObjective(this);
             o.target = t;
@@ -666,7 +666,7 @@ export class Ninja extends AntagDatum {
         case 4: {
           const t = targets.pop();
           if (!t) break;
-          const bad = t.antags.size > 0;
+          const bad = !!t.mind?.isAntag();
           this.objectives.push(bad === this.helpingStation ? new DebrainObjective(this, t) : new CaptureObjective(this));
           break;
         }
@@ -679,7 +679,7 @@ export class Ninja extends AntagDatum {
     this.body?.toChat("I am an elite mercenary assassin of the mighty Spider Clan. A <font color='red'><b>SPACE NINJA</b></font>!");
     this.body?.toChat("Surprise is my weapon. Shadows are my armor. Without them, I am nothing. (Initialize your suit with its button to use abilities like stealth)!");
     this.body?.toChat(`Officially, ${this.helpingStation ? "Nanotrasen" : "The Syndicate"} are my employer.`);
-    super.greet();
+    this.announceRole();
   }
 }
 const COMMAND = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"];
@@ -688,7 +688,7 @@ const COMMAND = ["Captain", "Head of Personnel", "Head of Security", "Chief Engi
 export function makeNinja(t: Turf, helpingStation = Math.random() < 0.5) {
   const h = world.spawn<Human>("/mob/living/carbon/human", t);
   h.realName = h.name = `${pick(namesFile("ninjatitle"))} ${pick(namesFile("ninjaname"))}`;
-  const n = new Ninja(h);
+  const n = new Ninja();
   n.helpingStation = helpingStation;
   equipOutfit(h, "/datum/outfit/ninja");
   const suit = h.slots.wear_suit;
@@ -711,8 +711,7 @@ registerEvent({ id: "ninja", name: "Space Ninja", path: "/datum/round_event_cont
   p.setMob(h);
   if (old && old !== h && old.isType("/mob/dead")) old.qdel();
   h.job = "Space Ninja";
-  n.onGain();
-  n.greet();
+  mindOf(h).addAntagDatum(n);
   messageAdmins(`${h.ckey} has been made into a ninja by an event.`);
   log(LogCategory.Game, `${h.ckey} was spawned as a ninja by an event`);
 })() });

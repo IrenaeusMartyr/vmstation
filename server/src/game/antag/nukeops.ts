@@ -26,6 +26,7 @@ import { explosion } from "../explosion";
 import { applyPrefsToHuman } from "../preferences";
 import { doSparks } from "../effects/effects";
 import { namesFile } from "../strings";
+import { mindOf } from "../mind";
 
 export const nukeState = { code: "", detonated: false, onStation: false, syndicateName: "" };
 
@@ -37,16 +38,15 @@ class NukeObjective extends Objective {
 }
 
 export class NukeOp extends AntagDatum {
-  override greetSound = "sound/ambience/antag/ops";
-  override id = "nukeop";
+  protected override greetSound = "sound/ambience/antag/ops";
   override name = "Nuclear Operative";
   leader = false;
   override onGain() {
-    super.onGain();
     this.objectives.push(new NukeObjective(this));
+    super.onGain();
   }
   override greet() {
-    super.greet();
+    this.announceRole();
     this.body?.toChat(`<span class='notice'>The nuclear authorization code is: <b>${escapeHtml(nukeState.code)}</b>. ${this.leader ? "You are the team leader. Use your uplink (in your PDA... er, your radio... we put it on your uplink item) to buy gear for the team." : "Follow your leader."}</span>`);
   }
 }
@@ -239,16 +239,15 @@ function nuclearMode(id: string, clown: boolean) {
       equipOutfit(h, clown ? (i === 0 ? "/datum/outfit/syndicate/clownop/leader" : "/datum/outfit/syndicate/clownop") : i === 0 ? "/datum/outfit/syndicate/leader" : "/datum/outfit/syndicate");
       // the clown mutation
       if (clown) h.traits.add(Trait.Clumsy);
-      const op = new NukeOp(h);
+      const op = new NukeOp();
       op.leader = i === 0;
-      op.onGain();
+      mindOf(h).addAntagDatum(op);
       const radio = h.slots.ears ?? h.getActiveHeld();
       if (radio) {
         const u = giveUplink(radio, h, i === 0 ? 40 : 15, true, clown ? CLOWNOPS_MODE : NUCLEAR_MODE);
         h.toChat(`<span class='notice'>Your uplink is in your ${escapeHtml(radio.name)}: use it in hand and type the code <b>${escapeHtml(u.code)}</b> as its frequency... or just use the Uplink button.</span>`);
         h.addAction({ id: "uplink", name: "Open Uplink", icon: "icons/obj/radio", state: "radio", use: () => import("./traitor").then((m) => m.openUplink(h, radio)) });
       }
-      op.greet();
     });
   },
   announce() {
@@ -269,7 +268,7 @@ export class OperativeTeleporter extends Item {
   clown = false;
   checkUsability(user: Mob) {
     if (this.used) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is out of power!</span>`), false;
-    if (!(user instanceof Human) || !user.antags.has("nukeop")) return user.toChat("<span class='danger'>AUTHENTICATION FAILURE. ACCESS DENIED.</span>"), false;
+    if (!(user instanceof Human) || !user.mind?.hasAntagDatum(NukeOp)) return user.toChat("<span class='danger'>AUTHENTICATION FAILURE. ACCESS DENIED.</span>"), false;
     const area = user.getTurf()?.area;
     if (!area || !(area.isType("/area/syndicate_mothership") || area.isType("/area/shuttle/syndicate"))) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is out of range! It can only be used at your base!</span>`), false;
     return true;
@@ -308,9 +307,7 @@ export class OperativeTeleporter extends Item {
     p.setMob(h);
     if (old && old !== h && old.isType("/mob/dead")) old.qdel();
     equipOutfit(h, this.clown ? "/datum/outfit/syndicate/clownop/no_crystals" : "/datum/outfit/syndicate/no_crystals");
-    const op = new NukeOp(h);
-    op.onGain();
-    op.greet();
+    mindOf(h).addAntagDatum(new NukeOp());
     log(LogCategory.Game, `${user.ckey} called in ${h.ckey} as a nuclear operative reinforcement`);
   }
 }

@@ -16,6 +16,8 @@ import { log, LogCategory } from "../../log";
 import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
+import { mindOf } from "../mind";
+import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 const HEADS = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
 
@@ -33,18 +35,17 @@ class KillHeadsObjective extends Objective {
 }
 
 export class Revolutionary extends AntagDatum {
-  override id = "rev";
   override name = "Revolutionary";
   override roleColor = "#c00";
   head = false;
   override onGain() {
-    super.onGain();
     this.objectives.push(new KillHeadsObjective(this));
     (this.head ? revState.headrevs : revState.revs).push(this.body!);
     if (this.head) this.name = "Head Revolutionary";
+    super.onGain();
   }
   override greet() {
-    if (this.head) super.greet();
+    if (this.head) this.announceRole();
     else this.body?.toChat("<span class='userdanger'>You are now a revolutionary! Help your cause. Do not harm your fellow freedom fighters. You can identify your comrades by... well, they'll tell you. Help them kill the heads to win the revolution!</span>");
     const all = [...revState.headrevs, ...revState.revs].filter((h) => h !== this.body).map((h) => escapeHtml(h.realName));
     if (all.length) this.body?.toChat(`<span class='notice'>Your comrades: ${all.join(", ")}</span>`);
@@ -52,22 +53,20 @@ export class Revolutionary extends AntagDatum {
 }
 
 export function isRev(m: Mob) {
-  return m instanceof Human && m.antags.has("rev");
+  return m instanceof Human && !!m.mind?.hasAntagDatum(Revolutionary);
 }
 
 export function convert(h: Human, by: Human | null) {
-  if (h.antags.has("rev") || h.hasTrait(Trait.Mindshield) || (h.job && HEADS.includes(h.job))) return false;
-  const r = new Revolutionary(h);
-  r.onGain();
-  r.greet();
+  if (h.mind?.hasAntagDatum(Revolutionary) || h.hasTrait(Trait.Mindshield) || (h.job && HEADS.includes(h.job))) return false;
+  mindOf(h).addAntagDatum(new Revolutionary());
   log(LogCategory.Game, `${by?.ckey ?? "?"} converted ${h.ckey}/${h.realName} to the revolution`);
   return true;
 }
 
 export function deconvert(h: Human) {
-  const r = h.antags.get("rev") as Revolutionary | undefined;
+  const r = h.mind?.hasAntagDatum(Revolutionary);
   if (!r || r.head) return;
-  h.antags.delete("rev");
+  r.onRemoval();
   revState.revs = revState.revs.filter((x) => x !== h);
   h.toChat("<span class='userdanger'>You have been brainwashed! You are no longer a revolutionary! Your memory is hazy from the time you were a rebel...</span>");
   h.visibleMessage(`<span class='notice'>${escapeHtml(h.name)} looks like they just remembered their real allegiance!</span>`);
@@ -75,7 +74,7 @@ export function deconvert(h: Human) {
 
 // terrible_conversion_proc(): a head revolutionary's flash converts whoever it blinds
 world.events.on("revFlashCheck", (user: Mob, out: { isHead: boolean }) => {
-  const r = user instanceof Human ? (user.antags.get("rev") as Revolutionary | undefined) : undefined;
+  const r = user.mind?.hasAntagDatum(Revolutionary);
   if (revState.active && r?.head) out.isHead = true;
 });
 world.events.on("revFlashConvert", (target: Mob, user: Mob, out: { converted: boolean }) => {
@@ -129,12 +128,11 @@ function revolutionMode(id: string, opts: { endWhenHeadsDead: boolean; speedy: b
       revState.speedyDone = false;
       const n = Math.max(1, Math.min(3, Math.floor(crew.length / 8)));
       for (const h of pickCandidates(crew, "revolutionary", n, [...HEADS, "Warden", "Security Officer", "Detective", "AI", "Cyborg"])) {
-        const r = new Revolutionary(h);
+        const r = new Revolutionary();
         r.head = true;
-        r.onGain();
         const flash = world.spawn<Item>("/obj/item/assembly/flash/handheld", h.getTurf());
         if (!h.putInHands(flash, false)) (h.slots.back as any)?.storageInsert?.(flash, null, true);
-        r.greet();
+        mindOf(h).addAntagDatum(r);
       }
       void JOBS;
     },
@@ -146,3 +144,6 @@ function revolutionMode(id: string, opts: { endWhenHeadsDead: boolean; speedy: b
 revolutionMode("revolution", { endWhenHeadsDead: true, speedy: false });
 revolutionMode("extended_revolution", { endWhenHeadsDead: false, speedy: false });
 revolutionMode("speedy_revolution", { endWhenHeadsDead: false, speedy: true });
+
+// mind_transfer: a revolutionary's mind resists the swap
+mindswapResistantRoles.push(Revolutionary);

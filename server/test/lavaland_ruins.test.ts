@@ -8,6 +8,7 @@ process.env.VMSTATION_ENV = "testing";
 test("lavaland ruin objects", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { MagicServant } = await import("../src/game/mining/lavaland_ruins");
   const { Stat } = await import("../src/engine/mob");
   const { handleUIAction } = await import("../src/game/ui");
   await bootGame();
@@ -63,7 +64,7 @@ test("lavaland ruin objects", async () => {
   const Sp = await import("../src/game/spells/spell");
   die.effect(greedy, 16);
   const summon = Sp.spellsOf(greedy).mind.find((sp: any) => sp.type === "/obj/effect/proc_holder/spell/targeted/summonmob") as any;
-  assert.ok(summon?.targetMob?.antags?.has?.("magic_servant") || summon?.targetMob, "Summon Servant");
+  assert.ok(summon?.targetMob?.mind?.hasAntagDatum(MagicServant), "Summon Servant");
   // 19: physiology halves brute and burn
   die.effect(greedy, 19);
   assert.equal(greedy.bruteMod, 0.5);

@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("wizard summons", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { mindOf } = await import("../src/game/mind");
   const { Stat } = await import("../src/engine/mob");
   const ws = await import("../src/game/antag/wizard_summons");
   const W = await import("../src/game/antag/wizard");
@@ -30,12 +31,11 @@ test("wizard summons", async () => {
 
   // An apprentice of the healing school: forcewall and charge, and a staff of healing
   const app = human(1);
-  const a = new W.Apprentice(app, master, "healing");
+  const a = new W.Apprentice(master, "healing");
   a.allowRename = false;
   a.moveToLair = false;
-  a.onGain();
-  a.greet();
-  assert.ok(app.antags.has("apprentice"));
+  mindOf(app).addAntagDatum(a);
+  assert.ok(app.mind?.hasAntagDatum(W.Apprentice));
   assert.ok(a.objectives[0].explanation.includes("Merlin"), "protect the master");
   assert.ok(S.hasSpell(app, "/obj/effect/proc_holder/spell/targeted/forcewall") && S.hasSpell(app, "/obj/effect/proc_holder/spell/targeted/charge"), "the healing school's spells");
   assert.ok(app.held.some((h: any) => h?.isType("/obj/item/gun/magic/staff/healing")), "a staff of healing");
@@ -97,8 +97,7 @@ test("wizard summons", async () => {
   const tele = world.spawn<any>("/obj/item/antag_spawner/nuke_ops/borg_tele/medical", at(0));
   assert.equal(tele.checkUsability(master), false, "not an operative");
   const { NukeOp } = await import("../src/game/antag/nukeops");
-  const op = new NukeOp(master);
-  op.onGain();
+  mindOf(master).addAntagDatum(new NukeOp());
   assert.equal(tele.checkUsability(master), false, "not at base");
   const fake: any = { mob: null, setMob(m: any) { this.mob = m; }, toChat() {} };
   tele.spawnReinforcement(fake, at(0), master);

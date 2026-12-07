@@ -26,6 +26,7 @@ import { jsonStrings } from "./strings";
 import { log, LogCategory } from "../log";
 import { pick, rand, shuffle } from "./util";
 import { EASTER, isEasterTime } from "./easter";
+import { mindOf } from "./mind";
 
 const e = escapeHtml;
 export const HALLOWEEN = "Halloween";
@@ -307,26 +308,24 @@ class ProtectDateObjective extends Objective {
   }
 }
 export class ValentineDatum extends AntagDatum {
-  override id = "valentine";
   override name = "valentine";
   override roleColor = "#ff69b4";
-  constructor(body: Human, readonly date: Living) {
-    super(body);
+  constructor(readonly date: Living) {
+    super();
   }
   override onGain() {
-    super.onGain();
     this.objectives.push(new ProtectDateObjective(this, this.date));
+    super.onGain();
   }
   override greet() {
     this.body?.toChat(`<span class='warning'><b>You're on a date with ${e(this.date.name)}! Protect them at all costs. This takes priority over all other loyalties.</b></span>`);
   }
 }
 export class Heartbreaker extends AntagDatum {
-  override id = "heartbreaker";
   override name = "heartbreaker";
   override onGain() {
-    super.onGain();
     this.objectives.push(new MartyrObjective(this));
+    super.onGain();
   }
   override greet() {
     this.body?.toChat("<span class='warning'><b>You didn't get a date! They're all having fun without you! you'll show them though...</b></span>");
@@ -334,9 +333,7 @@ export class Heartbreaker extends AntagDatum {
   }
 }
 function forgeValentine(lover: Human, date: Human) {
-  const v = new ValentineDatum(lover, date);
-  v.onGain();
-  v.greet();
+  mindOf(lover).addAntagDatum(new ValentineDatum(date));
 }
 registerEvent({ id: "holiday_valentines", name: "Valentines!", path: "/datum/round_event_control/valentines", fallbackWeight: 0, maxOccurrences: 1, holiday: VALENTINES, run: () => {
   if (!isHoliday(VALENTINES)) return;
@@ -354,9 +351,7 @@ registerEvent({ id: "holiday_valentines", name: "Valentines!", path: "/datum/rou
   while (pool.length) {
     const lover = pool.pop()!;
     if (!pool.length) {
-      const hb = new Heartbreaker(lover);
-      hb.onGain();
-      hb.greet();
+      mindOf(lover).addAntagDatum(new Heartbreaker());
       break;
     }
     const date = pool.pop()!;
@@ -396,7 +391,6 @@ registerEvent({ id: "holiday_spooky", name: "2 SPOOKY! (Halloween)", path: "/dat
 
 // ---- a visit by Santa (xmas.dm, antagonists/santa) ----
 export class SantaDatum extends AntagDatum {
-  override id = "santa";
   override name = "Santa";
   override roleColor = "#cc0000";
   override onGain() {
@@ -414,7 +408,7 @@ export class SantaDatum extends AntagDatum {
     this.objectives.push(o);
   }
   override greet() {
-    super.greet();
+    this.announceRole();
     this.body?.toChat("<span class='boldannounce'>You are Santa! Your objective is to bring joy to the people on this station. You have a magical bag, which generates presents as long as you have it! You can examine the presents to take a peek inside, to make sure that you give the right gift to the right person.</span>");
   }
 }
@@ -429,9 +423,7 @@ registerEvent({ id: "holiday_santa", name: "Visit by Santa", path: "/datum/round
   const old = p.mob;
   p.setMob(santa);
   if (old && old !== santa && old.isType("/mob/dead")) old.qdel();
-  const d = new SantaDatum(santa);
-  d.onGain();
-  d.greet();
+  mindOf(santa).addAntagDatum(new SantaDatum());
 })() });
 
 registerUI("valentine", (p, action, params) => {

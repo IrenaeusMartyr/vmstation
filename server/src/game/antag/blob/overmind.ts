@@ -29,6 +29,7 @@ import { BlobStructure, BlobCore, BlobNode, BlobFactory, BlobShield, SSblobProce
 import { BlobSpore, Blobbernaut, sendBlobTelepathy } from "./mobs";
 import type { BlobMob } from "./mobs";
 import type { BlobResource } from "./structures";
+import { mindOf } from "../../mind";
 
 /** CLICK_CD_MELEE and CLICK_CD_RAPID, in deciseconds */
 const CLICK_CD_MELEE = 8;
@@ -796,24 +797,23 @@ export class BlobTakeoverObjective extends Objective {
 
 /** /datum/antagonist/blob */
 export class BlobAntag extends AntagDatum {
-  override id = "blob";
   override name = "Blob";
   /** The overmind this antagonist plays, once it is one */
   overmind: Overmind | null = null;
   startingPointsHumanBlob = 60;
   pointRateHumanBlob = 2;
-  constructor(overmind: Overmind | null, ckey: string | null, body: Human | null = null) {
-    super(body, ckey);
+  constructor(overmind: Overmind | null = null) {
+    super();
     this.overmind = overmind;
     this.objectives.push(new BlobTakeoverObjective(this));
   }
   override onGain() {
-    super.onGain();
     // Non-overminds get the Pop action
     if (this.body && !this.overmind) {
       this.body.addAction({ id: "blobpop", name: "Pop", icon: "icons/mob/blob", state: "blob", use: () => this.pop() });
       this.body.toChat("<span class='userdanger'>You feel bloated.</span>");
     }
+    super.onGain();
   }
   /** /datum/action/innate/blobpop: burst out of the body as an overmind, core and all */
   pop() {
@@ -823,12 +823,11 @@ export class BlobAntag extends AntagDatum {
     oldBody.removeAction("blobpop");
     const B = world.spawn<Overmind>("/mob/camera/blob", t, { startingPoints: this.startingPointsHumanBlob });
     this.overmind = B;
-    blobAntags.set(B, this);
     transferMind(oldBody, B);
     oldBody.gib();
     B.placeBlobCore(this.pointRateHumanBlob, true);
   }
-  override report(): string {
+  override roundendReport(): string {
     const who = `<b>${e(this.overmind?.realName ?? this.body?.realName ?? "?")}</b> (${e(this.ckey ?? "?")})`;
     const won = this.objectives.every((o) => o.check());
     let out = `${who} was a Blob.<br><b>Objective #1</b>: Reach critical mass! ${won ? "<span class='good' style='color:#3a3'>Success!</span>" : "<span class='bad' style='color:#d33'>Fail.</span>"}`;
@@ -838,9 +837,8 @@ export class BlobAntag extends AntagDatum {
   }
 }
 
-const blobAntags = new WeakMap<Overmind, BlobAntag>();
-export function blobAntagOf(o: Overmind): BlobAntag | undefined {
-  return blobAntags.get(o);
+export function blobAntagOf(o: Overmind): BlobAntag | null {
+  return o.mind?.hasAntagDatum(BlobAntag) ?? null;
 }
 
 /** mob/become_overmind(): put a player in a new overmind here */
@@ -849,9 +847,7 @@ export function becomeOvermind(p: Player, t: Turf, startingPoints = 60): Overmin
   const B = world.spawn<Overmind>("/mob/camera/blob", t, { startingPoints });
   p.setMob(B);
   // mind_initialize(): every overmind has the blob antagonist datum
-  const antag = new BlobAntag(B, p.ckey);
-  blobAntags.set(B, antag);
-  antag.onGain();
+  mindOf(B).addAntagDatum(new BlobAntag(B));
   if (old && old !== B) old.qdel();
   return B;
 }

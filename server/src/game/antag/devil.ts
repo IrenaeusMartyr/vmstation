@@ -36,6 +36,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, shuffle } from "../util";
 import type { Player } from "../../net/player";
+import { mindOf } from "../mind";
 
 const e = escapeHtml;
 
@@ -166,12 +167,6 @@ export function returnSoul(m: Mob) {
   damnation.delete(ck);
   d?.removeSoul(ck);
 }
-world.events.on("roundStart", () => {
-  soulOwners.clear();
-  damnation.clear();
-  hellbound.clear();
-  allDevils.clear();
-});
 
 // ---- the devil ----
 class SoulQuantity extends Objective {
@@ -214,7 +209,6 @@ class OutsellObjective extends Objective {
 }
 
 export class Devil extends AntagDatum {
-  override id = "devil";
   override name = "Devil";
   override roleColor = "#BB0000";
   truename = randomDevilName();
@@ -227,14 +221,15 @@ export class Devil extends AntagDatum {
   form = Form.Basic;
   ascendable = false;
   /** The current body may be a true devil wearing the human inside */
-  mob: Living | null = null;
+  get mob(): Living | null {
+    const current = this.current;
+    return current instanceof Living ? current : null;
+  }
   disruptedUntil = 0;
   get soulValue() {
     return this.souls.size - this.reviveNumber;
   }
   override onGain() {
-    super.onGain();
-    this.mob = this.body;
     allDevils.set(this.truename.toLowerCase(), this);
     const h = this.body!;
     if (h.job === "Clown") {
@@ -244,6 +239,7 @@ export class Devil extends AntagDatum {
     h.grantAllLanguages();
     this.giveSpells();
     world.events.emit("devilGained", h, this);
+    super.onGain();
   }
   override greet() {
     const m = this.mob;
@@ -255,13 +251,12 @@ export class Devil extends AntagDatum {
     for (const k of [this.bane, this.ban, this.obligation, this.banish]) m.toChat(e(LAW[k]));
     m.toChat("<span class='warning'>Remember, the crew can research your weaknesses if they find out your devil name.</span><br>");
     this.objectives.forEach((o, i) => m.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
   forgeObjectives(n: number) {
     for (let i = 0; i < n; i++) this.objectives.push(prob(40) ? new SoulQuantity(this) : prob(50) ? new SoulQuality(this) : new SinTouchObjective(this));
   }
-  override report() {
-    const parts = [super.report(), `The devil's true name is: ${e(this.truename)}`, "The devil's bans were:"];
+  override roundendReport() {
+    const parts = [super.roundendReport(), `The devil's true name is: ${e(this.truename)}`, "The devil's bans were:"];
     for (const k of [this.ban, this.bane, this.obligation, this.banish]) parts.push(`&nbsp;&nbsp;&nbsp;&nbsp;${e(LORE[k])}`);
     return parts.join("<br>");
   }
@@ -328,8 +323,7 @@ export class Devil extends AntagDatum {
     d.toChat("<span class='warning'>Your powers weaken, have more contracts be signed to regain power.</span>");
     const old = d.oldform;
     old.forceMove(d.getTurf());
-    [...world.players].find((p) => p.mob === d)?.setMob(old);
-    this.mob = old;
+    this.owner?.transferTo(old);
     d.oldform = null;
     d.qdel();
     this.form = Form.BloodLizard;
@@ -359,9 +353,7 @@ export class Devil extends AntagDatum {
     d.oldform = old;
     d.devil = this;
     old.forceMove(d);
-    [...world.players].find((p) => p.mob === old)?.setMob(d);
-    d.antags.set("devil", this);
-    this.mob = d;
+    this.owner?.transferTo(d);
     d.name = d.realName = this.truename;
     this.form = Form.True;
     this.giveSpells();
@@ -452,11 +444,8 @@ export class Devil extends AntagDatum {
     for (const [path, slot] of [["/obj/item/clothing/under/rank/civilian/lawyer/black", "w_uniform"], ["/obj/item/clothing/shoes/laceup", "shoes"], ["/obj/item/pen", "l_store"]] as const) h.equipToSlot(world.spawn<Item>(path, spot), slot, true);
     h.putInHands(world.spawn<Item>("/obj/item/storage/briefcase", spot));
     const old = player.mob;
-    player.setMob(h);
+    this.owner?.transferTo(h, true);
     if (old?.isType("/mob/dead")) old.qdel();
-    this.body = h;
-    this.mob = h;
-    h.antags.set("devil", this);
     h.grantAllLanguages();
     if (this.soulValue >= BLOOD_THRESHOLD) {
       h.setSpecies("lizard");
@@ -472,21 +461,18 @@ export class Devil extends AntagDatum {
   }
 }
 let devilAscended = 0;
-world.events.on("roundStart", () => (devilAscended = 0));
 const wait = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * (process.env.VMSTATION_ENV === "testing" ? 1 : 100)));
 export function devilOf(m: Mob | null | undefined): Devil | null {
   if (!m) return null;
-  if (m instanceof Human) return (m.antags.get("devil") as Devil | undefined) ?? null;
-  return null;
+  return m.mind?.hasAntagDatum(Devil) ?? null;
 }
 export const isDevil = (m: Mob | null | undefined) => !!devilOf(m);
 /** add_devil() */
 export function makeDevil(h: Human, ascendable = false) {
   if (isDevil(h)) return devilOf(h)!;
-  const d = new Devil(h);
+  const d = new Devil();
   d.ascendable = ascendable;
-  d.onGain();
-  return d;
+  return mindOf(h).addAntagDatum(d);
 }
 /** has_bane(): only devils have them */
 export const hasBane = (m: Mob, bane: string) => devilOf(m)?.bane === bane;
@@ -656,20 +642,19 @@ class SinObjective extends Objective {
   }
 }
 export class Sintouched extends AntagDatum {
-  override id = "sintouched";
   override name = "sintouched";
   override roleColor = "#AA4400";
   sin = pick(Object.keys(SINS));
   override onGain() {
-    super.onGain();
     this.objectives.push(new SinObjective(this, this.sin));
+    super.onGain();
   }
   override greet() {
     this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
   }
 }
 /** check_acedia(): the slothful can't be bothered to read the codex */
-const hasAcedia = (h: Human) => (h.antags.get("sintouched") as Sintouched | undefined)?.sin === "acedia";
+const hasAcedia = (h: Human) => h.mind?.hasAntagDatum(Sintouched)?.sin === "acedia";
 
 // ---- the devil's spells ----
 const SPELL = "/obj/effect/proc_holder/spell";
@@ -719,11 +704,9 @@ async function infernalJaunt(u: Human) {
   u.traits.add(Trait.Jaunting);
 }
 function sintouch(u: Human, range: number, max: number) {
-  const targets = shuffle(world.mobsInView(u, range).filter((m): m is Human => m instanceof Human && m !== u && !!m.ckey && !m.antags.has("sintouched") && !m.traits.has(Trait.Holy))).slice(0, max);
+  const targets = shuffle(world.mobsInView(u, range).filter((m): m is Human => m instanceof Human && m !== u && !!m.ckey && !m.mind?.hasAntagDatum(Sintouched) && !m.traits.has(Trait.Holy))).slice(0, max);
   for (const h of targets) {
-    const s = new Sintouched(h);
-    s.onGain();
-    s.greet();
+    mindOf(h).addAntagDatum(new Sintouched());
     h.paralyze(400);
   }
 }
@@ -854,11 +837,9 @@ export class SinTouch extends TargetedSpell {
   override cast(targets: Atom[]) {
     for (const H of targets) {
       if (!(H instanceof Human) || !H.ckey) continue;
-      if (H.antags.has("sintouched")) continue;
+      if (H.mind?.hasAntagDatum(Sintouched)) continue;
       if (antiMagicCheck(H, false, true)) continue;
-      const s = new Sintouched(H);
-      s.onGain();
-      s.greet();
+      mindOf(H).addAntagDatum(new Sintouched());
       H.paralyze(400);
     }
   }
@@ -1268,7 +1249,7 @@ function devilMode(id: string, name: string, minDevils: number, maxDevils: numbe
     postSetup(crew: Player[]) {
       const count = Math.max(minDevils, Math.min(maxDevils, Math.round(crew.length / 6) + (agents ? 4 : 0)));
       const chosen = pickCandidates(crew, "devil", count, ["Lawyer", "Curator", "Chaplain", "Head of Security", "Captain", "AI", "Cyborg"]);
-      const devils = chosen.map((h) => makeDevil(h, true));
+      const devils = chosen.map((h) => makeDevil(h, true)).filter((d): d is Devil => !!d);
       devils.forEach((d, i) => {
         if (agents && devils.length > 1) {
           const o = new OutsellObjective(d);
@@ -1276,7 +1257,7 @@ function devilMode(id: string, name: string, minDevils: number, maxDevils: numbe
           d.objectives.push(o);
           d.forgeObjectives(1);
         } else d.forgeObjectives(2);
-        d.greet();
+        d.owner?.announceObjectives();
       });
     },
     announce() {
@@ -1299,11 +1280,9 @@ registerEvent({ id: "devil", name: "Create Devil", path: "/datum/round_event_con
   if (old?.isType("/mob/dead")) old.qdel();
   h.job = "Assistant";
   equipOutfit(h, "/datum/outfit/job/assistant", { jobTitle: "Assistant" });
-  const d = makeDevil(h, false);
-  d.greet();
+  makeDevil(h, false);
   log(LogCategory.Game, `${h.ckey} was spawned as a devil by an event.`);
 })() });
-
 
 registerType("/obj/item/paper/contract/infernal", InfernalContract);
 registerType("/mob/living/carbon/true_devil", TrueDevil);

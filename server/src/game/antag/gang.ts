@@ -20,6 +20,7 @@ import { log, LogCategory } from "../../log";
 import { shuffle, pick } from "../util";
 import type { Player } from "../../net/player";
 import { Trait } from "../../engine/traits";
+import { mindOf } from "../mind";
 
 const GANG_NAMES = ["Omni", "Newton", "Clandestine", "Prima", "Zero-G", "Osiris", "Sirius", "Waffle", "Donk", "Gene", "Cyber", "Tunnel", "Diablo", "Psyke", "Kitty", "Electra"];
 const GANG_COLORS = ["#ff4040", "#4080ff", "#40ff40", "#ffcc00", "#ff80ff", "#40ffff"];
@@ -52,31 +53,30 @@ class DominateObjective extends Objective {
 let gangWinner: Gang | null = null;
 
 export class Gangster extends AntagDatum {
-  override id = "gangster";
   override name = "Gangster";
   gang: Gang;
   boss: boolean;
-  constructor(h: Human, g: Gang, boss: boolean) {
-    super(h);
+  constructor(g: Gang, boss: boolean) {
+    super();
     this.gang = g;
     this.boss = boss;
     this.roleColor = g.color;
     this.name = boss ? `${g.name} Gang Boss` : `${g.name} Gangster`;
   }
   override onGain() {
-    super.onGain();
     this.objectives.push(new DominateObjective(this, this.gang));
     (this.boss ? this.gang.bosses : this.gang.members).push(this.body!);
+    super.onGain();
   }
   override greet() {
-    super.greet();
+    this.announceRole();
     if (this.boss) this.body?.toChat("<span class='notice'>You have a gangtool (in your hands or bag): use it to buy gear with influence. Tag areas with your spraycan to claim territory, recruit with your pen (stab people with it). Get a Dominator running in your territory and hold it to win.</span>");
     else this.body?.toChat(`<span class='notice'>Follow your bosses: ${this.gang.bosses.map((b) => escapeHtml(b.realName)).join(", ")}.</span>`);
   }
 }
 
 export function gangOf(m: Mob | null | undefined): Gang | null {
-  return m instanceof Human ? ((m.antags.get("gangster") as Gangster | undefined)?.gang ?? null) : null;
+  return m?.mind?.hasAntagDatum(Gangster)?.gang ?? null;
 }
 
 /** Spraycan tags. One per area, most recent tag owns the area */
@@ -134,9 +134,7 @@ export class RecruitmentPen extends Item {
       target.toChat("<span class='warning'>You feel a headache, but it passes.</span>");
       return;
     }
-    const gs = new Gangster(target, g, false);
-    gs.onGain();
-    gs.greet();
+    mindOf(target).addAntagDatum(new Gangster(g, false));
     log(LogCategory.Game, `${user.ckey} recruited ${target.ckey}/${target.realName} into ${g.name}`);
   }
 }
@@ -279,13 +277,11 @@ registerMode("gang", () => ({
       const g: Gang = { name: names[i], color: GANG_COLORS[i], bosses: [], members: [], territories: new Set(), influence: 50, dominator: null };
       gangs.push(g);
       for (const h of bosses.slice(i * 2, i * 2 + 2)) {
-        const gs = new Gangster(h, g, true);
-        gs.onGain();
         for (const p of ["/obj/item/device/gangtool", "/obj/item/pen/gang", "/obj/item/toy/crayon/spraycan/gang"]) {
           const it = world.spawn<Item>(p, h.getTurf());
           if (!h.putInHands(it, false)) (h.slots.back as any)?.storageInsert?.(it, null, true);
         }
-        gs.greet();
+        mindOf(h).addAntagDatum(new Gangster(g, true));
       }
     }
   },

@@ -60,7 +60,7 @@ test("abductors", async () => {
   assert.ok(res.includes("Experiment successful"), res);
   assert.equal(X.points, 1);
   assert.ok(gland.active, "started");
-  assert.ok(victim.antags.has("abductee"), "an abductee");
+  assert.ok(victim.mind?.hasAntagDatum(A.AbducteeAntag), "an abductee");
   assert.notEqual(victim.z, consoleM.z, "sent home");
 
   // One credit: a baton costs two, the helmet one

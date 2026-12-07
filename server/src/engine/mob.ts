@@ -6,6 +6,7 @@ import { Movable, distance } from "./movable";
 import type { Atom } from "./atom";
 import type { Item } from "./item";
 import type { Player } from "../net/player";
+import type { Mind } from "../game/mind";
 import { world } from "./world";
 import { escapeHtml } from "./atom";
 import { Trait } from "./traits";
@@ -34,6 +35,8 @@ export class Mob extends Movable {
   client: Player | null = null;
   /** ckey of whoever last owned this mob, so we know whos body this is */
   ckey: string | null = null;
+  /** The mind in this body (datums/mind.dm). Observers share their body's mind for re-entry */
+  mind: Mind | null = null;
   /** logging[LOG_SAY]: this mob's spoken lines, oldest first, as log_talk() wrote them */
   sayLog: string[] = [];
   realName = "";

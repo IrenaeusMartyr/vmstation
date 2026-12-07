@@ -35,6 +35,7 @@ import { pick, prob, rand } from "../util";
 import {
   Spell, TargetedSpell, AoeTurfSpell, SelfSpell, registerSpell, createSpell, viewOrRange, losCheck, spellsOf, allSpellsOf,
 } from "./spell";
+import type { AntagClass } from "../mind";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
@@ -1680,6 +1681,12 @@ export class TeslaBlast extends TargetedSpell {
 
 // ---- mind transfer (mind_transfer.dm) ----
 
+/**
+ * The antagonist roles whose minds resist a mind swap (wizards, cultists, servants of Ratvar, changelings and
+ * revolutionaries). Each antagonist module adds its own datum, so the spells don't depend on the antagonists.
+ */
+export const mindswapResistantRoles: AntagClass[] = [];
+
 export class MindTransfer extends TargetedSpell {
   override type = `${SPELL}/targeted/mind_transfer`;
   override name = "Mind Transfer";
@@ -1710,8 +1717,7 @@ export class MindTransfer extends TargetedSpell {
     if (target.stat === Stat.Dead) return say("<span class='warning'>You don't particularly want to be dead!</span>"), false;
     if (!target.ckey) return say(`<span class='warning'>${e(target.name)} appears to be catatonic! Not even magic can affect their vacant mind.</span>`), false;
     if (user.suiciding) return say("<span class='warning'>You're killing yourself! You can't concentrate enough to do this!</span>"), false;
-    const antags = (target as Living & { antags?: Map<string, unknown> }).antags;
-    const resists = ["wizard", "cultist", "clockcult", "changeling", "rev", "rev_head"].some((id) => antags?.has(id));
+    const resists = mindswapResistantRoles.some((type) => target.mind?.hasAntagDatum(type));
     if (antiMagicCheck(target, true, false) || resists || target.ckey.startsWith("@")) return say("<span class='warning'>Their mind is resisting your spell!</span>"), false;
     const stand = target as Living & { summoner?: Living | null };
     if (target.isType("/mob/living/simple_animal/hostile/guardian") && stand.summoner) {
@@ -1721,14 +1727,11 @@ export class MindTransfer extends TargetedSpell {
     const victim = target;
     const caster = user;
     // The swap: the victim's mind waits in a ghost while the caster takes their body, then takes the caster's
+    const victimMind = victim.mind;
     const victimSpells = spellsOf(victim).mind.splice(0);
     const ghost = victim.ghostize(false);
     transferMind(caster, victim);
-    const ghostPlayer = ghost?.client ?? null;
-    if (ghost && ghostPlayer) {
-      caster.ckey = ghost.ckey;
-      ghostPlayer.setMob(caster);
-    }
+    victimMind?.transferTo(caster, true);
     for (const S of victimSpells) {
       spellsOf(caster).mind.push(S);
       S.grant(caster);

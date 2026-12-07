@@ -21,6 +21,7 @@ import { priorityAnnounce, messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { createSpell, addSpell } from "../spells/spell";
+import { mindOf } from "../mind";
 
 export class SpaceDragon extends AshDrake {
   override type = "/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon";
@@ -78,10 +79,9 @@ class DragonSurvive extends Objective {
 }
 
 export class SpaceDragonAntag extends AntagDatum {
-  override id = "space_dragon";
   override name = "Space Dragon";
-  constructor(public dragon: SpaceDragon, ckey: string | null) {
-    super(null, ckey);
+  constructor(readonly dragon: SpaceDragon) {
+    super();
     this.objectives.push(new KillHeadObjective(this), new DragonSurvive(this, dragon));
   }
   override greet() {
@@ -97,7 +97,6 @@ export class SpaceDragonAntag extends AntagDatum {
     ]) d.toChat(l);
     this.objectives.forEach((o, i) => d.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
     d.client?.sendSound({ file: "sound/magic/demon_attack1", volume: 100 });
-    this.greeted = true;
   }
 }
 
@@ -113,9 +112,7 @@ registerEvent({ id: "space_dragon", name: "Spawn Space Dragon", path: "/datum/ro
       const p = pick(candidates);
       const d = world.spawn<SpaceDragon>("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", pick(spots));
       p.setMob(d);
-      const a = new SpaceDragonAntag(d, p.ckey);
-      a.onGain();
-      a.greet();
+      mindOf(d).addAntagDatum(new SpaceDragonAntag(d));
       d.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
       messageAdmins(`${e(p.ckey)} has been made into a Space Dragon by an event.`);
       log(LogCategory.Game, `${p.ckey} was spawned as a Space Dragon by an event.`);

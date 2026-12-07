@@ -54,8 +54,8 @@ test("holidays", async () => {
   }
   h.ckey = "solo";
   SSevents.trigger("holiday_valentines");
-  const dated = [a, b, h].filter((m: any) => m.antags.has("valentine"));
-  const alone = [a, b, h].filter((m: any) => m.antags.has("heartbreaker"));
+  const dated = [a, b, h].filter((m: any) => m.mind?.hasAntagDatum(hol.ValentineDatum));
+  const alone = [a, b, h].filter((m: any) => m.mind?.hasAntagDatum(hol.Heartbreaker));
   assert.ok(dated.length >= 2 && dated.length + alone.length === 3, "dates and a heartbreaker");
   assert.ok([a, b, h].every((m: any) => m.held.some((x: any) => x?.isType("/obj/item/valentine"))), "everyone gets a card");
 });

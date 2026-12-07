@@ -14,13 +14,15 @@ import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { getSpecies } from "./mobs/species";
 import { notifyGhosts } from "./mobs/observer";
-import { AntagDatum, Objective } from "./antag/antag";
+import { AntagDatum, AntagTeam, Objective } from "./antag/antag";
+import type { Atom } from "../engine/atom";
 import { Structure } from "./objects/structures";
 import { addMoodEvent } from "./mood";
 import { jsonStrings } from "./strings";
 import { pick, rand, prob } from "./util";
 import { log, LogCategory } from "../log";
 import { registerUI } from "./ui";
+import { mindOf } from "./mind";
 
 const e = escapeHtml;
 const areaOf = (a: { getTurf(): { area: { name: string } } | null }) => a.getTurf()?.area.name ?? null;
@@ -43,35 +45,41 @@ export class SeedVaultSpawn extends MobSpawn {
 }
 
 // ---- ash walkers: eggs from the nest ----
-/** datum/team/ashwalkers: everyone from one nest, sworn to protect it */
-export class AshWalkerTeam {
-  nest: AshWalkerNest | null;
-  constructor(nest: AshWalkerNest | null) {
-    this.nest = nest;
-  }
+/** /datum/team/ashwalkers: everyone from one nest */
+export class AshWalkerTeam extends AntagTeam {
+  override name = "Ashwalkers";
+  override showRoundendReport = false;
 }
-class ProtectNestObjective extends Objective {
-  explanation: string;
-  team: AshWalkerTeam;
-  constructor(owner: AntagDatum, team: AshWalkerTeam) {
-    super(owner);
-    this.team = team;
-    this.explanation = `Protect ${team.nest?.name ?? "the nest"} at all costs.`;
+/** /datum/objective/protect_object: the target must survive */
+class ProtectObjectObjective extends Objective {
+  explanation = "";
+  private target: Atom | null = null;
+  constructor() {
+    super(null);
+  }
+  /** set_target() */
+  setTarget(target: Atom): void {
+    this.target = target;
+    this.explanation = `Protect ${target.name} at all costs.`;
   }
   check() {
-    return !!this.team.nest && !this.team.nest.destroyed;
+    return !!this.target && !this.target.destroyed;
   }
 }
-/** datum/antagonist/ashwalker: no greeting, no round end report, just the nest to protect */
+/** /datum/antagonist/ashwalker: no greeting, no round end report, just the nest to protect */
 export class AshWalkerAntag extends AntagDatum {
-  override id = "ashwalker";
   override name = "Ash Walker";
-  override showRoundendReport = false;
-  team: AshWalkerTeam;
-  constructor(body: Human, team: AshWalkerTeam) {
-    super(body);
-    this.team = team;
-    this.objectives.push(new ProtectNestObjective(this, team));
+  override jobRank = "lavaland";
+  override preventRoundtypeConversion = false;
+  private ashieTeam: AshWalkerTeam | null = null;
+  override createTeam(team: AntagTeam | null) {
+    if (team instanceof AshWalkerTeam) {
+      this.ashieTeam = team;
+      for (const o of team.objectives) if (!this.objectives.includes(o)) this.objectives.push(o);
+    } else this.ashieTeam = new AshWalkerTeam();
+  }
+  override getTeam(): AshWalkerTeam | null {
+    return this.ashieTeam;
   }
 }
 
@@ -89,7 +97,7 @@ export class AshWalkerEgg extends MobSpawn {
     m.grantLanguage("draconic");
     m.selectedLanguage = "draconic";
     if (m instanceof Human) {
-      new AshWalkerAntag(m, this.team ?? new AshWalkerTeam(null)).onGain();
+      mindOf(m).addAntagDatum(new AshWalkerAntag(), this.team);
       m.underwear = "Nude";
       m.updateIcon();
     }
@@ -104,7 +112,10 @@ export class AshWalkerNest extends Structure {
   team!: AshWalkerTeam;
   override initialize() {
     super.initialize();
-    this.team = new AshWalkerTeam(this);
+    this.team = new AshWalkerTeam();
+    const objective = new ProtectObjectObjective();
+    objective.setTarget(this);
+    this.team.objectives.push(objective);
     const tick = () => {
       if (this.destroyed) return;
       this.consume();
@@ -131,7 +142,7 @@ export class AshWalkerNest extends Structure {
         this.objIntegrity = Math.min(this.objIntegrity + this.maxIntegrity * 0.05, this.maxIntegrity);
         for (const m of world.mobsInView(this, 5)) {
           if (!(m instanceof Living)) continue;
-          addMoodEvent(m, "oogabooga", (m as Human).antags?.has("ashwalker") ? "sacrifice_good" : "sacrifice_bad");
+          addMoodEvent(m, "oogabooga", m.mind?.hasAntagDatum(AshWalkerAntag) ? "sacrifice_good" : "sacrifice_bad");
         }
       }
     }
@@ -297,13 +308,11 @@ class LootObjective extends Objective {
   }
 }
 export class PirateAntag extends AntagDatum {
-  override id = "pirate";
   override name = "Space Pirate";
   override greet() {
     this.body?.toChat("<span class='boldannounce'>You are a Space Pirate!</span>");
     this.body?.toChat("<B>The station refused to pay for your protection, protect the ship, siphon the credits from the station and raid it for even more loot.</B>");
     this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
 }
 export class PirateSpawn extends MobSpawn {
@@ -318,10 +327,9 @@ export class PirateSpawn extends MobSpawn {
     const names = jsonStrings<{ beginnings: string[]; endings: string[] }>("pirates.json");
     m.realName = m.name = `${this.rank} ${pick(names.beginnings)}${pick(names.endings)}`;
     if (m instanceof Human) {
-      const a = new PirateAntag(m);
+      const a = new PirateAntag();
       a.objectives.push(new LootObjective(a));
-      a.onGain();
-      a.greet();
+      mindOf(m).addAntagDatum(a);
     }
   }
   override leaves() {

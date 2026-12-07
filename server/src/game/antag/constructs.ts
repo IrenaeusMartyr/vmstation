@@ -29,6 +29,7 @@ import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { Wizard } from "./wizard";
 
 const e = escapeHtml;
 /** These are set by the cult module so this one doesn't depend on it */
@@ -43,7 +44,7 @@ export const cultHooks = {
   /** GLOB.cult_narsie */
   cultNarsie: null as (() => { soulsNeeded: Set<Living> } | null) | null,
 };
-const isWizard = (m: Mob | null | undefined) => m instanceof Human && m.antags.has("wizard");
+const isWizard = (m: Mob | null | undefined) => m instanceof Human && !!m.mind?.hasAntagDatum(Wizard);
 const playerOf = (m: Mob) => [...world.players].find((p) => p.mob === m) ?? null;
 
 // ---- the soulstone ----

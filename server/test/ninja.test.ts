@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("space ninja", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { mindOf } = await import("../src/game/mind");
   const { Stat, NODROP } = await import("../src/engine/mob");
   const ninja = await import("../src/game/antag/ninja");
   await bootGame();
@@ -23,7 +24,7 @@ test("space ninja", async () => {
   h.client = stub();
   h.ckey = "ninja";
   h.doAfter = async () => true;
-  n.onGain();
+  mindOf(h).addAntagDatum(n);
   const suit = h.slots.wear_suit;
   assert.ok(suit instanceof ninja.NinjaSuit, "the suit");
   assert.ok(suit.katana instanceof ninja.EnergyKatana, "and its katana");

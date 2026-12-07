@@ -25,9 +25,9 @@ test("wish granters", async () => {
   const g = world.spawn<any>("/obj/machinery/wish_granter", here);
   const a = mk();
   g.attackHand(a);
-  assert.ok(!a.antags.has("wishgranter") && a.said.some((m: string) => m.includes("Are you really sure")));
+  assert.ok(!a.mind?.hasAntagDatum(wg.WishgranterAvatar) && a.said.some((m: string) => m.includes("Are you really sure")));
   g.attackHand(a);
-  assert.ok(a.antags.has("wishgranter"), "the avatar");
+  assert.ok(a.mind?.hasAntagDatum(wg.WishgranterAvatar), "the avatar");
   const dna = getDNA(a);
   for (const m of ["hulk", "thermal/x_ray", "space_adaptation", "telekinesis"]) assert.ok(dna.checkMutation(`/datum/mutation/human/${m}`), m);
   g.attackHand(mk());

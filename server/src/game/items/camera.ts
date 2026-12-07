@@ -31,6 +31,8 @@ export interface Picture {
   name: string;
   caption: string;
   mobs: string[];
+  /** The station blueprints were in frame (they count for the blueprints theft objective) */
+  hasBlueprints: boolean;
 }
 
 /** Original captureimage(): everything visible in a (2n+1) square around the target */
@@ -41,9 +43,11 @@ export function capture(user: Mob, target: Atom, size = 1, from: Atom = user): P
   const atoms: PictureAtom[] = [];
   const mobs: string[] = [];
   const dead: string[] = [];
+  let blueprints = false;
   for (let dy = -size; dy <= size; dy++) for (let dx = -size; dx <= size; dx++) {
     const t = world.turfAt(c.x + dx, c.y + dy, c.z);
     if (!t || !world.lineOfSight(eye, t)) continue;
+    if (t.contents.some((a) => a.isType("/obj/item/areaeditor/blueprints"))) blueprints = true;
     for (const a of [t, ...t.contents]) {
       if (a.invisibility > 0 || !a.icon) continue;
       const ap = a.appearance() as unknown as { icon: string; state: string; dir?: number; color?: string; alpha?: number; px?: number; py?: number; layer?: number; plane?: number; overlays?: { icon: string; state: string; color?: string; dir?: number }[] };
@@ -58,7 +62,7 @@ export function capture(user: Mob, target: Atom, size = 1, from: Atom = user): P
   let desc = `This is a photo of an area of ${n} meters by ${n} meters.`;
   if (mobs.length) desc += ` You can see ${mobs.map(escapeHtml).join(", ")} in the photo.`;
   if (dead.length) desc += ` ${dead.map(escapeHtml).join(", ")} ${dead.length === 1 ? "looks" : "look"} dead.`;
-  return { w: n, h: n, atoms: atoms.sort((a, b) => a.layer - b.layer), desc, name: "photo", caption: "", mobs };
+  return { w: n, h: n, atoms: atoms.sort((a, b) => a.layer - b.layer), desc, name: "photo", caption: "", mobs, hasBlueprints: blueprints };
 }
 
 export class Camera extends Item {

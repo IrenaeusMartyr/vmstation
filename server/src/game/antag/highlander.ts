@@ -18,6 +18,7 @@ import { messageAdmins } from "../announce";
 import type { Player } from "../../net/player";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { mindOf } from "../mind";
 
 const NODROP = 2;
 /** GLOB.highlander: the admin button was pressed (claymores spawned some other way get left alone) */
@@ -90,7 +91,7 @@ export class HighlanderClaymore extends Item {
   }
   override attack(target: Mob, user: Mob) {
     const r = super.attack(target, user);
-    if (!target.destroyed && target instanceof Human && target.stat === Stat.Dead && target.antags.has("highlander") && user instanceof Living) {
+    if (!target.destroyed && target instanceof Human && target.stat === Stat.Dead && !!target.mind?.hasAntagDatum(Highlander) && user instanceof Living) {
       // steal the life of our fallen foes
       user.fullyHeal();
       this.addNotch(user);
@@ -105,7 +106,7 @@ export class HighlanderClaymore extends Item {
     let best = 255;
     for (const p of world.players) {
       const h = p.mob;
-      if (!(h instanceof Human) || h === user || !h.antags.has("highlander")) continue;
+      if (!(h instanceof Human) || h === user || !h.mind?.hasAntagDatum(Highlander)) continue;
       const d = h.z === user.z ? Math.max(Math.abs(h.x - user.x), Math.abs(h.y - user.y)) : 255;
       if (!closest || d < best) {
         closest = h;
@@ -158,7 +159,6 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
 
 // ---- the antagonist ----
 export class Highlander extends AntagDatum {
-  override id = "highlander";
   override name = "highlander";
   sword: HighlanderClaymore | null = null;
   override onGain() {
@@ -177,7 +177,6 @@ export class Highlander extends AntagDatum {
     if (!b) return;
     b.toChat(`<span class='boldannounce'>Your ${e(this.sword?.name ?? "claymore")} cries out for blood. Claim the lives of others, and your own will be restored!<br>Activate it in your hand, and it will lead to the nearest target. Attack the nuclear authentication disk with it, and you will store it.</span>`);
     this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
   giveEquipment() {
     const h = this.body;
@@ -223,11 +222,8 @@ function centcomAccess(): number[] {
 
 /** make_scottish() */
 export function makeScottish(h: Human) {
-  if (h.antags.has("highlander")) return null;
-  const a = new Highlander(h);
-  a.onGain();
-  a.greet();
-  return a;
+  if (h.mind?.hasAntagDatum(Highlander)) return null;
+  return mindOf(h).addAntagDatum(new Highlander());
 }
 
 /** only_one(): everyone, at once */

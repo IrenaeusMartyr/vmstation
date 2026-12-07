@@ -9,7 +9,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Heart } from "../medical/internal_organs/heart";
 import { registerType } from "../../engine/registry";
-import { AntagDatum, Objective } from "./antag";
+import { AntagDatum, Objective, printPlayer } from "./antag";
 import { registerMode, pickAntags } from "../gamemodes/modes";
 import { monkeyize } from "../genetics/mutations";
 import { healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
@@ -21,16 +21,16 @@ import { followLink } from "../mobs/observer";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import type { Player } from "../../net/player";
+import { mindOf } from "../mind";
 
 const MONKEYS_ESCAPED = 1, MONKEYS_LIVED = 2, MONKEYS_DIED = 3, DISEASE_LIVED = 4;
 
-/** SSticker.mode.ape_infectees and ape_leaders, as antagonist datums (the port has no minds) */
+/** SSticker.mode.ape_infectees and ape_leaders */
 const monkeyAntags: MonkeyAntag[] = [];
-const active = () => monkeyAntags.filter((a) => !a.removed);
 /** is_monkey() */
-export const isMonkey = (m: Mob) => active().some((a) => a.mob === m);
+export const isMonkey = (m: Mob): boolean => !!m.mind?.hasAntagDatum(MonkeyAntag);
 /** is_monkey_leader() */
-export const isMonkeyLeader = (m: Mob) => active().some((a) => a.mob === m && a instanceof MonkeyLeader);
+export const isMonkeyLeader = (m: Mob): boolean => !!m.mind?.hasAntagDatum(MonkeyLeader);
 const isMonkeyMob = (m: Mob) => m.isType("/mob/living/carbon/monkey");
 const hasJungleFever = (m: Mob) => m instanceof Living && diseasesOf(m).some((D) => D instanceof JungleFever);
 /** onCentCom() or onSyndieBase() */
@@ -54,19 +54,14 @@ class MonkeyObjective extends Objective {
 }
 
 export class MonkeyAntag extends AntagDatum {
-  override id = "monkey";
   override name = "Monkey";
   /** The team prints the round end report */
-  override showRoundendReport = false;
-  removed = false;
+  override showInRoundend = false;
   /** The current body: the human at first, then the monkey */
-  mob: Mob;
-  constructor(mob: Mob) {
-    super(mob instanceof Human ? mob : null, mob.ckey ?? null);
-    this.mob = mob;
+  get mob(): Mob | null {
+    return this.current;
   }
   override onGain() {
-    super.onGain();
     monkeyAntags.push(this);
     this.objectives.push(new MonkeyObjective(this));
     const L = this.mob;
@@ -74,31 +69,34 @@ export class MonkeyAntag extends AntagDatum {
       const D = new JungleFeverMonkeymode();
       if (!hasDisease(L, D)) forceContractDisease(L, D);
     }
+    super.onGain();
   }
   override greet() {
     const m = this.mob;
+    if (!m) return;
     m.toChat("<b>You are a monkey now!</b>");
     m.toChat("<b>Bite humans to infect them, follow the orders of the monkey leaders, and help fellow monkeys!</b>");
     m.toChat("<b>Ensure at least one infected monkey escapes on the Emergency Shuttle!</b>");
     m.toChat("<b><i>As an intelligent monkey, you know how to use technology and how to ventcrawl while wearing things.</i></b>");
     m.toChat("<b>You can use :k to talk to fellow monkeys!</b>");
     m.client?.sendSound({ file: "sound/ambience/antag/monkey", volume: 100 });
-    this.greeted = true;
   }
   /** on_removal(): the Jungle Fever goes with it */
-  onRemoval() {
-    this.removed = true;
+  override onRemoval() {
     const L = this.mob;
     if (L instanceof Living) for (const D of [...diseasesOf(L)]) if (D instanceof JungleFever) D.destroy();
+    const i = monkeyAntags.indexOf(this);
+    if (i >= 0) monkeyAntags.splice(i, 1);
+    super.onRemoval();
   }
 }
 
 export class MonkeyLeader extends MonkeyAntag {
   override name = "Monkey Leader";
   override onGain() {
-    super.onGain();
     // The heart of freedom replaces their heart
     if (this.mob instanceof Carbon) world.spawn<Heart>("/obj/item/organ/heart/freedom", null).insert(this.mob, false, false);
+    super.onGain();
   }
   override onRemoval() {
     // Replace the heart of freedom with a normal heart
@@ -107,6 +105,7 @@ export class MonkeyLeader extends MonkeyAntag {
   }
   override greet() {
     const m = this.mob;
+    if (!m) return;
     m.toChat("<B><span class='notice'>You are the Jungle Fever patient zero!!</B></span>");
     m.toChat("<b>You have been planted onto this station by the Animal Rights Consortium.</b>");
     m.toChat("<b>Soon the disease will transform you into an ape. Afterwards, you will be able spread the infection to others with a bite.</b>");
@@ -115,29 +114,23 @@ export class MonkeyLeader extends MonkeyAntag {
     m.toChat("<b>As an initial infectee, you will be considered a 'leader' by your fellow monkeys.</b>");
     m.toChat("<b>You can use :k to talk to fellow monkeys!</b>");
     m.client?.sendSound({ file: "sound/ambience/antag/monkey", volume: 100 });
-    this.greeted = true;
   }
 }
 
 /** add_monkey_leader() */
 export function addMonkeyLeader(m: Mob) {
   if (isMonkeyLeader(m)) return null;
-  const a = new MonkeyLeader(m);
-  a.onGain();
-  a.greet();
-  return a;
+  return mindOf(m).addAntagDatum(new MonkeyLeader());
 }
 /** add_monkey(): plain monkeys only (monkey_only) */
 export function addMonkey(m: Mob) {
   if (isMonkey(m)) return null;
-  const a = new MonkeyAntag(m);
-  a.onGain();
-  a.greet();
-  return a;
+  return mindOf(m).addAntagDatum(new MonkeyAntag());
 }
 /** remove_monkey() */
 export function removeMonkey(m: Mob) {
-  const a = active().find((x) => x.mob === m && !(x instanceof MonkeyLeader)) ?? active().find((x) => x.mob === m);
+  const mind = m.mind;
+  const a = mind?.antagDatums.find((x) => x instanceof MonkeyAntag && !(x instanceof MonkeyLeader)) ?? mind?.hasAntagDatum(MonkeyAntag);
   if (!a) return false;
   a.onRemoval();
   return true;
@@ -148,11 +141,7 @@ monkeyHooks.isMonkeyLeader = isMonkeyLeader;
 monkeyHooks.addMonkey = (m) => void addMonkey(m);
 monkeyHooks.removeMonkey = (m) => void removeMonkey(m);
 // The antagonist follows its person into the monkey's body
-monkeyHooks.monkeyize = (h) => {
-  const mk = monkeyize(h);
-  if (mk) for (const a of active()) if (a.mob === h) a.mob = mk;
-  return mk;
-};
+monkeyHooks.monkeyize = monkeyize;
 
 /** The heart of freedom: refuses to give up */
 export class FreedomHeart extends Heart {
@@ -213,6 +202,7 @@ function printPlayers(list: MonkeyAntag[]) {
   return list
     .map((a) => {
       const m = a.mob;
+      if (!m) return printPlayer(a.owner);
       const status = m.destroyed || m.stat === Stat.Dead ? "<span class='redtext'>died</span>" : onCentCom(m) || SSshuttle.escaped(m as never) ? "<span class='greentext'>escaped</span>" : "<span class='greentext'>survived</span>";
       return `<b>${e(m.ckey ?? a.ckey ?? "?")}</b> was <b>${e(m.realName || m.name)}</b> and ${status}`;
     })
@@ -241,7 +231,6 @@ world.events.on("roundEndReport", (extra: string[]) => {
   if (monkeys.length) parts.push("<span class='header'>The monkeys were:</span>", printPlayers(monkeyAntags));
   extra.push(`<div class='panel redborder'>${parts.join("<br>")}</div>`);
 });
-world.events.on("roundStart", () => (monkeyAntags.length = 0));
 
 // ---- the mode ----
 
@@ -273,7 +262,7 @@ registerMode("monkey", () => ({
   },
   checkFinished() {
     if (SSshuttle.mode === "endgame") return true;
-    for (const a of active()) if (!a.mob.destroyed && a.mob.stat !== Stat.Dead) return false;
+    for (const a of monkeyAntags) if (a.mob && !a.mob.destroyed && a.mob.stat !== Stat.Dead) return false;
     for (const H of aliveMobs()) {
       if (!(H instanceof Human) || !world.levelsWithTrait("station").some((l) => l.z === H.z)) continue;
       if (H.client && hasJungleFever(H)) return false;

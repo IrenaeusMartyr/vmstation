@@ -14,6 +14,7 @@ import { log, LogCategory } from "../../log";
 import { pick, rand } from "../util";
 import { stringsFile } from "../strings";
 import type { Player } from "../../net/player";
+import { mindOf } from "../mind";
 
 export interface UplinkItem {
   path: string;
@@ -125,26 +126,25 @@ world.events.on("pdaRingtone", (pda: Pda, user: Mob, text: string, result: { han
 });
 
 export class Traitor extends AntagDatum {
-  override greetSound = "sound/ambience/antag/tatoralert";
-  override failSound = "sound/ambience/ambifailure";
-  override id = "traitor";
+  protected override greetSound = "sound/ambience/antag/tatoralert";
+  protected override failSound = "sound/ambience/ambifailure";
   override name = "Traitor";
   uplink: Uplink | null = null;
   /** give_objectives: the Secrets panel's "everyone is a traitor" brings its own */
   giveObjectives = true;
 
   override onGain() {
-    super.onGain();
     if (this.giveObjectives) this.rollObjectives(2);
     const h = this.body!;
     const pda = [h.slots.belt, h.slots.wear_id, ...h.held, h.slots.l_store, h.slots.r_store].find((i) => i instanceof Pda) as Item | undefined;
     if (pda) {
       this.uplink = giveUplink(pda, h, 20);
     }
+    super.onGain();
   }
 
   override greet() {
-    super.greet();
+    this.announceRole();
     const h = this.body!;
     if (this.uplink) {
       h.toChat(`<span class='notice'>The Syndicate have cunningly disguised a Syndicate Uplink as your PDA. Simply enter the code <b>"${escapeHtml(this.uplink.code)}"</b> into the ringtone select to unlock its hidden features.</span>`);
@@ -153,8 +153,8 @@ export class Traitor extends AntagDatum {
     h.toChat(`<b>The Syndicate have provided you with the following code words to identify fellow agents:</b><br><b>Code Phrase:</b> <span class='warning'>${escapeHtml(codewords.phrase)}</span><br><b>Code Response:</b> <span class='warning'>${escapeHtml(codewords.response)}</span>`);
   }
 
-  override report() {
-    return super.report() + (this.uplink?.purchases.length ? `<br>Bought: ${this.uplink.purchases.map(escapeHtml).join(", ")}` : "");
+  override roundendReport() {
+    return super.roundendReport() + (this.uplink?.purchases.length ? `<br>Bought: ${this.uplink.purchases.map(escapeHtml).join(", ")}` : "");
   }
 }
 
@@ -168,10 +168,7 @@ function rollCodewords() {
 }
 
 export function makeTraitor(h: Human) {
-  const t = new Traitor(h);
-  t.onGain();
-  t.greet();
-  return t;
+  return mindOf(h).addAntagDatum(new Traitor());
 }
 
 function traitorMode(id: string, name: string, extra?: (crew: Player[]) => void): GameMode {

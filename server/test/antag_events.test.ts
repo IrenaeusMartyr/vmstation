@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("antag events and cinematics", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { Separatist } = await import("../src/game/events/antag_events");
   const { SSevents, eventList } = await import("../src/game/events/events");
   const { playCinematic, cinematicLocked } = await import("../src/game/cinematic");
   await bootGame();
@@ -24,7 +25,7 @@ test("antag events and cinematics", async () => {
   };
   const crew = ["Assistant", "Medical Doctor", "Station Engineer", "Scientist", "Cargo Technician", "Cook"].map(mk);
   SSevents.trigger("wiz_deprevolt");
-  const seps = crew.filter((h: any) => h.antags.has("separatist"));
+  const seps = crew.filter((h: any) => h.mind?.hasAntagDatum(Separatist));
   assert.equal(seps.length, 1, "one department rose up");
 
   // A cinematic holds its watchers still until it's done

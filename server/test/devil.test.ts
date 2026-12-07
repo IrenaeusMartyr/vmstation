@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("devils", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { mindOf } = await import("../src/game/mind");
   const { Stat } = await import("../src/engine/mob");
   const dv = await import("../src/game/antag/devil");
   const { hasSpell } = await import("../src/game/spells/spell");
@@ -29,7 +30,7 @@ test("devils", async () => {
 
   // A devil with a true name and four rules
   const devilBody = human(0, "devil");
-  const d = dv.makeDevil(devilBody, true);
+  const d = dv.makeDevil(devilBody, true)!;
   assert.ok(d.truename && dv.isDevil(devilBody), "a devil");
   assert.ok(hasSpell(devilBody, "/obj/effect/proc_holder/spell/targeted/summon_contract") && hasSpell(devilBody, "/obj/effect/proc_holder/spell/aimed/fireball/hellish"), "with its starting powers");
   // The codex knows its true name
@@ -93,9 +94,8 @@ test("devils", async () => {
 
   // Sin touch
   const sinner = human(1, "sinner");
-  const st = new dv.Sintouched(sinner);
-  st.onGain();
-  assert.ok(sinner.antags.has("sintouched") && st.objectives.length === 1, "sintouched");
+  const st = mindOf(sinner).addAntagDatum(new dv.Sintouched())!;
+  assert.ok(sinner.mind?.hasAntagDatum(dv.Sintouched) && st.objectives.length === 1, "sintouched");
 
   // The codex builds a name from its parts
   const codex = world.spawn<any>("/obj/item/book/codex_gigas", at(0));

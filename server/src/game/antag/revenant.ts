@@ -35,6 +35,7 @@ import { NightVisionRevenant } from "../spells/night_vision";
 import { LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE } from "../medical/internal_organs/eyes";
 import { pick, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
+import { mindOf } from "../mind";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 export const INVISIBILITY_REVENANT = 50;
@@ -156,9 +157,7 @@ export class Revenant extends SimpleAnimal {
     if (!this.generatedObjectivesAndSpells) {
       this.generatedObjectivesAndSpells = true;
       this.client?.sendSound({ file: "sound/effects/ghost.ogg", volume: 100 });
-      this.antag = new RevenantAntag(this, this.ckey ?? null);
-      this.antag.onGain();
-      this.antag.greet();
+      this.antag = mindOf(this).addAntagDatum(new RevenantAntag(this));
     }
   }
 
@@ -1047,10 +1046,9 @@ export class RevenantFluffObjective extends Objective {
 }
 
 export class RevenantAntag extends AntagDatum {
-  override id = "revenant";
   override name = "Revenant";
-  constructor(public revenant: Revenant, ckey: string | null) {
-    super(null, ckey);
+  constructor(readonly revenant: Revenant) {
+    super();
   }
   /** forge_objectives() */
   override onGain() {
@@ -1061,7 +1059,6 @@ export class RevenantAntag extends AntagDatum {
   override greet() {
     this.revenant.toChat("<b>Your current objectives:</b>");
     this.objectives.forEach((o, i) => this.revenant.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
 }
 

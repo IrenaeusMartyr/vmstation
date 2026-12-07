@@ -23,6 +23,7 @@ import { registerUI } from "../ui";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick, prob, timeText } from "../util";
+import { Changeling } from "../antag/changeling";
 
 const e = escapeHtml;
 const ICON = "icons/mob/guardian";
@@ -993,7 +994,7 @@ export class GuardianCreator extends Item {
     if (!(user instanceof Living)) return;
     if (user instanceof Guardian) return user.toChat(`<span class='holoparasite'>${e(this.mobName)} chains are not allowed.</span>`);
     if (guardiansOf(user).length && !this.allowMultiple) return user.toChat(`<span class='holoparasite'>You already have a ${e(this.mobName)}!</span>`);
-    if (user instanceof Human && user.antags.has("changeling") && !this.allowLing) return user.toChat(this.lingFailure);
+    if (user instanceof Human && !!user.mind?.hasAntagDatum(Changeling) && !this.allowLing) return user.toChat(this.lingFailure);
     if (this.used) return user.toChat(this.usedMessage);
     this.used = true;
     user.toChat(this.useMessage);

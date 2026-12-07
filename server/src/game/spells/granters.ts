@@ -16,6 +16,7 @@ import { pick } from "../util";
 import { type Spell, createSpell, mindAddSpell, spellsOf, addSpell, removeSpell, spellPaths } from "./spell";
 import { MindTransfer } from "./wizard_spells";
 import { cursedMask } from "./wizard_spells2";
+import { Wizard } from "../antag/wizard";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
@@ -99,7 +100,7 @@ export class SpellGranter extends Granter {
     if (!this.spell) return true;
     for (const known of spellsOf(user).mind) {
       if (known.type !== this.spell) continue;
-      if (user instanceof Human && user.antags.has("wizard")) user.toChat("<span class='notice'>You're already far more versed in this spell than this flimsy how-to book can provide.</span>");
+      if (user instanceof Human && !!user.mind?.hasAntagDatum(Wizard)) user.toChat("<span class='notice'>You're already far more versed in this spell than this flimsy how-to book can provide.</span>");
       else user.toChat("<span class='notice'>You've already read this one.</span>");
       return true;
     }

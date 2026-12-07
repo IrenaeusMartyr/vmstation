@@ -6,36 +6,47 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Player } from "../../net/player";
 import { Human } from "../mobs/human";
-import { AntagDatum, AssassinateObjective, StealObjective, EscapeObjective, pickCandidates } from "./antag";
+import { AntagDatum, AntagTeam, AssassinateObjective, StealObjective, EscapeObjective, pickCandidates } from "./antag";
 import { Traitor, makeTraitor } from "./traitor";
 import { registerMode, type GameMode } from "../gamemodes/modes";
 import { shuffle } from "../util";
 import { ChatType } from "@vmstation/shared";
+import { mindOf } from "../mind";
+
+class BrotherTeam extends AntagTeam {
+  override name = "blood brothers";
+  override memberName = "blood brother";
+}
 
 export class BloodBrother extends AntagDatum {
-  override greetSound = "sound/ambience/antag/tatoralert";
-  override id = "brother";
+  protected override greetSound = "sound/ambience/antag/tatoralert";
   override name = "Blood Brother";
-  team: BloodBrother[] = [];
+  private team: BrotherTeam | null = null;
+
+  override createTeam(team: AntagTeam | null) {
+    if (team instanceof BrotherTeam) this.team = team;
+  }
+
+  override getTeam(): BrotherTeam | null {
+    return this.team;
+  }
 
   override greet() {
-    super.greet();
-    const others = this.team.filter((b) => b !== this).map((b) => escapeHtml(b.body?.realName ?? "?"));
-    this.body?.toChat(`<span class='notice'>Your blood brother${others.length > 1 ? "s are" : " is"} <b>${others.join(", ")}</b>. You share the same objectives. Work together, no uplink this time.</span>`, ChatType.Info);
+    this.announceRole();
+    const others = (this.team?.members ?? []).filter((m) => m !== this.owner).map((m) => escapeHtml(m.current?.realName ?? m.name ?? "?"));
+    this.current?.toChat(`<span class='notice'>Your blood brother${others.length > 1 ? "s are" : " is"} <b>${others.join(", ")}</b>. You share the same objectives. Work together, no uplink this time.</span>`, ChatType.Info);
   }
 }
 
 function makeTeam(members: Human[]) {
-  const team = members.map((h) => new BloodBrother(h));
-  // Shared objectives: the first brother rolls them, everyone gets the same ones
-  const lead = team[0];
-  lead.objectives.push(new AssassinateObjective(lead), new StealObjective(lead), new EscapeObjective(lead));
-  for (const b of team) {
-    b.team = team;
-    if (b !== lead) b.objectives = lead.objectives;
-    b.onGain();
-  }
-  for (const b of team) b.greet();
+  const team = new BrotherTeam();
+  // Shared objectives: rolled once for the team, everyone gets the same ones
+  const datums = members.map(() => new BloodBrother());
+  const lead = datums[0];
+  team.objectives.push(new AssassinateObjective(lead), new StealObjective(lead), new EscapeObjective(lead));
+  for (const b of datums) b.objectives = team.objectives;
+  for (const m of members) team.addMember(mindOf(m));
+  members.forEach((h, i) => mindOf(h).addAntagDatum(datums[i], team));
 }
 
 registerMode("traitorbro", (): GameMode => ({
@@ -60,11 +71,13 @@ registerMode("internal_affairs", (): GameMode => ({
   minPlayers: 12,
   probability: 3,
   postSetup(crew: Player[]) {
-    const agents = shuffle(pickCandidates(crew, "traitor", Math.max(3, Math.floor(crew.length / 5)))).map((h) => {
+    const agents: Traitor[] = [];
+    for (const h of shuffle(pickCandidates(crew, "traitor", Math.max(3, Math.floor(crew.length / 5))))) {
       const t = makeTraitor(h);
+      if (!t) continue;
       t.name = "Internal Affairs Agent";
-      return t;
-    });
+      agents.push(t);
+    }
     if (agents.length < 2) return;
     // The ring: everyone hunts the next one along
     agents.forEach((t: Traitor, i) => {

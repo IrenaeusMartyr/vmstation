@@ -14,7 +14,9 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum, Objective } from "./antag";
+import { AntagDatum, AntagTeam, Objective, allTeams, printPlayer, printObjectives } from "./antag";
+import type { Mind } from "../mind";
+import { mindOf } from "../mind";
 import { equipOutfit } from "../jobs";
 import { gainTraumaType, TRAUMA_RESILIENCE_LOBOTOMY } from "../medical/traumas";
 import { getOrgan } from "../medical/organs";
@@ -27,6 +29,7 @@ import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import { stringsFile } from "../strings";
 import { pick, prob, timeText } from "../util";
+import { Changeling } from "./changeling";
 
 /** ABDUCTOR_MAX_TEAMS */
 export const ABDUCTOR_MAX_TEAMS = 4;
@@ -59,85 +62,110 @@ export function getAbductorConsole(teamNumber: number): AbductorConsoleLike | nu
 }
 
 let teamCount = 1;
-export class AbductorTeam {
-  teamNumber: number;
-  name: string;
-  members: AbductorAntag[] = [];
-  objectives: Objective[] = [];
-  /** abductees: the people they experimented on */
-  abductees: Mob[] = [];
+/** /datum/team/abductor_team */
+export class AbductorTeam extends AntagTeam {
+  override memberName = "abductor";
+  readonly teamNumber: number;
+  /** The minds they experimented on */
+  readonly abductees: Mind[] = [];
   constructor() {
+    super();
     this.teamNumber = teamCount++;
     this.name = `Mothership ${pick(CHANGELING_IDS)}`;
+    this.addObjective(new ExperimentObjective());
+  }
+  override isSolo(): boolean {
+    return false;
+  }
+  /** add_objective() */
+  addObjective(O: Objective): void {
+    O.team = this;
+    this.objectives.push(O);
+  }
+  override roundendReport(): string {
+    const won = this.objectives.every((o) => o.check());
+    const result = [
+      won ? `<span class='greentext big'>${e(this.name)} team fulfilled its mission!</span>` : `<span class='redtext big'>${e(this.name)} team failed its mission.</span>`,
+      `<span class='header'>The abductors of ${e(this.name)} were:</span>`,
+      ...this.members.map((m) => printPlayer(m)),
+      printObjectives(this.objectives),
+    ];
+    return `<div class='panel redborder'>${result.join("<br>")}</div>`;
   }
 }
-export const abductorTeams: AbductorTeam[] = [];
+/** get_all_teams(/datum/team/abductor_team) */
+export function abductorTeams(): AbductorTeam[] {
+  return allTeams.filter((T): T is AbductorTeam => T instanceof AbductorTeam);
+}
 
 /** /datum/objective/experiment */
 export class ExperimentObjective extends Objective {
   targetAmount = 6;
   explanation = `Experiment on ${this.targetAmount} humans.`;
-  team: AbductorTeam;
-  constructor(owner: AntagDatum, team: AbductorTeam) {
-    super(owner);
-    this.team = team;
+  constructor() {
+    super(null);
   }
   check() {
-    const C = getAbductorConsole(this.team.teamNumber);
-    const E = C?.experiment;
+    if (!(this.team instanceof AbductorTeam)) return false;
+    const E = getAbductorConsole(this.team.teamNumber)?.experiment;
     return !!E && E.points >= this.targetAmount;
   }
 }
 
-export class AbductorAntag extends AntagDatum {
-  override id = "abductor";
+/** /datum/antagonist/abductor */
+export abstract class AbductorAntag extends AntagDatum {
   override name = "Abductor";
-  /** The team prints the round end report */
-  override showRoundendReport = false;
-  subRole = "";
-  outfit = "";
-  landmarkType = "";
-  greetText = "";
-  team: AbductorTeam;
-  constructor(body: Human, team: AbductorTeam) {
-    super(body, body.ckey ?? null);
-    this.team = team;
+  override roundendCategory = "abductors";
+  override jobRank = "abductor";
+  protected abstract readonly subRole: string;
+  protected abstract readonly outfit: string;
+  protected abstract readonly landmarkType: string;
+  protected abstract readonly greetText: string;
+  private team: AbductorTeam | null = null;
+
+  override createTeam(team: AntagTeam | null) {
+    if (team instanceof AbductorTeam) this.team = team;
+  }
+  override getTeam(): AbductorTeam | null {
+    return this.team;
   }
   override onGain() {
-    this.objectives.push(...this.team.objectives);
-    this.team.members.push(this);
+    if (this.owner) {
+      this.owner.specialRole = `${this.name} ${this.subRole}`;
+      this.owner.assignedRole = `${this.name} ${this.subRole}`;
+    }
+    if (this.team) this.objectives.push(...this.team.objectives);
     this.finalizeAbductor();
     this.body?.traits.add(ABDUCTOR_TRAINING, ABDUCTOR_ANTAGONIST);
     super.onGain();
   }
-  onRemoval() {
+  override onRemoval() {
     const H = this.body;
-    if (H) {
-      H.toChat(`<span class='userdanger'>You are no longer the ${e(this.name)} ${e(this.subRole)}!</span>`);
-      H.traits.delete(ABDUCTOR_TRAINING, ABDUCTOR_ANTAGONIST);
-      H.antags.delete(this.id);
-    }
+    H?.toChat(`<span class='userdanger'>You are no longer the ${e(this.owner?.specialRole ?? this.name)}!</span>`);
+    if (this.owner) this.owner.specialRole = null;
+    H?.traits.delete(ABDUCTOR_TRAINING, ABDUCTOR_ANTAGONIST);
+    super.onRemoval();
   }
   override greet() {
     const H = this.body;
     if (!H) return;
-    H.toChat(`<span class='notice'>You are the ${e(this.name)} ${e(this.subRole)}!</span>`);
+    H.toChat(`<span class='notice'>You are the ${e(this.owner?.specialRole ?? this.name)}!</span>`);
     H.toChat("<span class='notice'>With the help of your teammate, kidnap and experiment on station crew members!</span>");
     H.toChat(`<span class='notice'>${e(this.greetText)}</span>`);
-    this.objectives.forEach((o, i) => H.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
+    this.owner?.announceObjectives();
   }
   /** finalize_abductor(): the species, the tongue attuned to the mothership, the gear, and the trip to the ship */
-  finalizeAbductor() {
+  private finalizeAbductor() {
     const H = this.body;
-    if (!H) return;
+    const team = this.team;
+    if (!H || !team) return;
     H.setSpecies("abductor");
     const T = getOrgan(H, "tongue") as (Atom & { mothership?: string | null }) | null;
-    if (T && T.isType("/obj/item/organ/tongue/abductor")) T.mothership = this.team.name;
-    H.realName = H.name = `${this.team.name} ${this.subRole}`;
-    equipAbductorOutfit(H, this.outfit, this.team.teamNumber);
+    if (T && T.isType("/obj/item/organ/tongue/abductor")) T.mothership = team.name;
+    H.realName = H.name = `${team.name} ${this.subRole}`;
+    equipAbductorOutfit(H, this.outfit, team.teamNumber);
     for (const LM of world.atoms.values()) {
-      if (LM.isType(this.landmarkType) && (LM as Atom & { teamNumber?: number }).teamNumber === this.team.teamNumber && LM.loc) {
+      if (LM.isType(this.landmarkType) && (LM as Atom & { teamNumber?: number }).teamNumber === team.teamNumber && LM.loc) {
         H.forceMove(LM.getTurf());
         break;
       }
@@ -147,18 +175,18 @@ export class AbductorAntag extends AntagDatum {
 
 export class AbductorAgent extends AbductorAntag {
   override name = "Abductor Agent";
-  override subRole = "Agent";
-  override outfit = "/datum/outfit/abductor/agent";
-  override landmarkType = "/obj/effect/landmark/abductor/agent";
-  override greetText = "Use your stealth technology and equipment to incapacitate humans for your scientist to retrieve.";
+  protected readonly subRole = "Agent";
+  protected readonly outfit = "/datum/outfit/abductor/agent";
+  protected readonly landmarkType = "/obj/effect/landmark/abductor/agent";
+  protected readonly greetText = "Use your stealth technology and equipment to incapacitate humans for your scientist to retrieve.";
 }
 
 export class AbductorScientist extends AbductorAntag {
   override name = "Abductor Scientist";
-  override subRole = "Scientist";
-  override outfit = "/datum/outfit/abductor/scientist";
-  override landmarkType = "/obj/effect/landmark/abductor/scientist";
-  override greetText = "Use your stealth technology and equipment to incapacitate humans for your scientist to retrieve.";
+  protected readonly subRole = "Scientist";
+  protected readonly outfit = "/datum/outfit/abductor/scientist";
+  protected readonly landmarkType = "/obj/effect/landmark/abductor/scientist";
+  protected readonly greetText = "Use your stealth technology and equipment to incapacitate humans for your scientist to retrieve.";
   override onGain() {
     this.body?.traits.add(ABDUCTOR_SCIENTIST_TRAINING, ABDUCTOR_ANTAGONIST);
     this.body?.traits.add(Trait.Surgeon, ABDUCTOR_ANTAGONIST);
@@ -170,34 +198,6 @@ export class AbductorScientist extends AbductorAntag {
     super.onRemoval();
   }
 }
-
-/** A new team: its experiment objective */
-export function newAbductorTeam(): AbductorTeam {
-  const T = new AbductorTeam();
-  T.objectives.push(new ExperimentObjective(new AntagDatum(null, null), T));
-  abductorTeams.push(T);
-  return T;
-}
-
-// /datum/team/abductor_team/roundend_report()
-world.events.on("roundEndReport", (extra: string[]) => {
-  for (const T of abductorTeams) {
-    const result: string[] = [];
-    const won = T.objectives.every((o) => o.check());
-    result.push(won ? `<span class='greentext big'>${e(T.name)} team fulfilled its mission!</span>` : `<span class='redtext big'>${e(T.name)} team failed its mission.</span>`);
-    result.push(`<span class='header'>The abductors of ${e(T.name)} were:</span>`);
-    for (const a of T.members) {
-      const B = a.body;
-      result.push(`<b>${e(a.ckey ?? "?")}</b> was <b>${e(B?.realName ?? "?")}</b> and ${!B || B.destroyed || B.stat === Stat.Dead ? "<span class='redtext'>died</span>" : "<span class='greentext'>survived</span>"}`);
-    }
-    T.objectives.forEach((o, i) => result.push(`<b>Objective #${i + 1}</b>: ${e(o.explanation)} ${o.check() ? "<span class='greentext'>Success!</span>" : "<span class='redtext'>Fail.</span>"}`));
-    extra.push(`<div class='panel redborder'>${result.join("<br>")}</div>`);
-  }
-});
-world.events.on("roundStart", () => {
-  abductorTeams.length = 0;
-  teamCount = 1;
-});
 
 // ---- the abductees (abductee_objectives.dm) ----
 
@@ -245,8 +245,8 @@ const pronounThem = (A: Atom) => {
 };
 
 export class AbducteeAntag extends AntagDatum {
-  override id = "abductee";
   override name = "Abductee";
+  override roundendCategory = "abductees";
   override onGain() {
     // give_objective(): a mild trauma, and usually a random objective
     if (this.body) gainTraumaType(this.body, "/datum/brain_trauma/mild", TRAUMA_RESILIENCE_LOBOTOMY);
@@ -260,7 +260,6 @@ export class AbducteeAntag extends AntagDatum {
     H.toChat("<span class='warning'><b>Your mind snaps!</b></span>");
     H.toChat("<big><span class='warning'><b>You can't remember how you got here...</b></span></big>");
     this.objectives.forEach((o, i) => H.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
 }
 
@@ -274,8 +273,7 @@ export function equipAbductorOutfit(H: Human, outfit: string, teamNumber = 0) {
 }
 function linkToConsole(H: Human, teamNumber: number) {
   if (!teamNumber) {
-    const A = H.antags.get("abductor") as AbductorAntag | undefined;
-    teamNumber = A?.team.teamNumber ?? 1;
+    teamNumber = H.mind?.hasAntagDatum(AbductorAntag)?.getTeam()?.teamNumber ?? 1;
   }
   const console = getAbductorConsole(teamNumber);
   if (!console) return;
@@ -681,7 +679,7 @@ export class AbductorBaton extends AbductorItem {
     let helptext = "<span class='warning'>Species unsuitable for experiments.</span>";
     if (L instanceof Human) {
       species = `<span class='notice'>${e(L.species.name)}</span>`;
-      if (L.antags.has("changeling")) species = "<span class='warning'>Changeling lifeform</span>";
+      if (L.mind?.hasAntagDatum(Changeling)) species = "<span class='warning'>Changeling lifeform</span>";
       const heart = getOrgan(L, "heart") as (Atom & { isGland?: boolean }) | null;
       if (L.contents.some((c) => (c as Atom & { isGland?: boolean }).isGland)) helptext = "<span class='warning'>Experimental gland detected!</span>";
       else if (heart) helptext = "<span class='notice'>Subject suitable for experiments.</span>";
@@ -783,8 +781,8 @@ export class RecallImplant extends Implant {
   }
   override implant(target: Human, user: Mob | null, silent = false): boolean {
     if (!super.implant(target, user, silent)) return false;
-    const A = target.antags.get("abductor") as AbductorAntag | undefined;
-    if (A) this.home = getAbductorConsole(A.team.teamNumber)?.pad ?? null;
+    const team = target.mind?.hasAntagDatum(AbductorAntag)?.getTeam();
+    if (team) this.home = getAbductorConsole(team.teamNumber)?.pad ?? null;
     if (!this.home) {
       const consoles = [...abductorConsoles].filter((c) => !c.destroyed);
       if (consoles.length) this.home = pick(consoles).pad;
@@ -797,31 +795,21 @@ export class RecallImplant extends Implant {
 
 /** spawn_role(): two volunteers become a new team's agent and scientist */
 export function makeAbductorTeam(agent: Human, scientist: Human): AbductorTeam | null {
-  const T = newAbductorTeam();
+  const T = new AbductorTeam();
   if (T.teamNumber > ABDUCTOR_MAX_TEAMS) {
-    abductorTeams.splice(abductorTeams.indexOf(T), 1);
+    allTeams.splice(allTeams.indexOf(T), 1);
     return null;
   }
   log(LogCategory.Game, `${scientist.ckey} has been selected as ${T.name} abductor scientist.`);
   log(LogCategory.Game, `${agent.ckey} has been selected as ${T.name} abductor agent.`);
-  const S = new AbductorScientist(scientist, T);
-  scientist.antags.set(S.id, S);
-  S.onGain();
-  S.greet();
-  const A = new AbductorAgent(agent, T);
-  agent.antags.set(A.id, A);
-  A.onGain();
-  A.greet();
+  mindOf(scientist).addAntagDatum(new AbductorScientist(), T);
+  mindOf(agent).addAntagDatum(new AbductorAgent(), T);
   return T;
 }
 
 /** add_antag_datum(/datum/antagonist/abductee) */
-export function makeAbductee(H: Human): AbducteeAntag {
-  const A = new AbducteeAntag(H);
-  H.antags.set(A.id, A);
-  A.onGain();
-  A.greet();
-  return A;
+export function makeAbductee(H: Human): AbducteeAntag | null {
+  return mindOf(H).addAntagDatum(new AbducteeAntag());
 }
 
 /** /obj/effect/landmark/abductor: where each team's agent and scientist arrive */

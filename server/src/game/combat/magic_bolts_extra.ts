@@ -67,7 +67,7 @@ export async function possessionTest(m: Human) {
   trapped.add(m);
   let question = `Do you want to play as ${m.realName}?`;
   if (m.job) question += ` Job:${m.job}.`;
-  const antag = [...m.antags.values()][0] as { name?: string } | undefined;
+  const antag = m.mind?.antagDatums[0];
   if (antag?.name) question += ` Status:${antag.name}.`;
   const candidates = await pollGhosts(question, 10);
   if (m.destroyed || m.stat === Stat.Dead || !candidates.length) {

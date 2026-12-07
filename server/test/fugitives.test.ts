@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("fugitives", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { mindOf } = await import("../src/game/mind");
   const F = await import("../src/game/antag/fugitives");
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   await bootGame();
@@ -25,9 +26,9 @@ test("fugitives", async () => {
   const machine = world.spawn<any>("/obj/machinery/fugitive_capture", at(5, 5));
   const fugitive = world.spawn<any>("/mob/living/carbon/human", at(5, 6));
   fugitive.toChat = () => {};
-  const f = new F.Fugitive(fugitive);
+  const f = new F.Fugitive();
   f.backstory = "prisoner";
-  f.onGain();
+  mindOf(fugitive).addAntagDatum(f);
   const hunter = world.spawn<any>("/mob/living/carbon/human", at(6, 5));
   hunter.toChat = () => {};
   hunter.doAfter = async () => true;

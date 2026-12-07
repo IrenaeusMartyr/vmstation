@@ -16,6 +16,7 @@ import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import { Stat, Intent } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
+import { mindOf } from "../mind";
 
 interface Sect {
   id: string;
@@ -176,6 +177,11 @@ export class Altar extends Structure {
     return true;
   }
 }
+
+// /datum/job/chaplain/after_spawn(): the chaplain's mind is holy
+world.events.on("jobEquipped", (h: Human, title: string) => {
+  if (title === "Chaplain") mindOf(h).isHoly = true;
+});
 
 registerUI("sect", async (p, action, params) => {
   const u = p.mob;

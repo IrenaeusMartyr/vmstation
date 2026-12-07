@@ -29,6 +29,7 @@ import { messageAdmins } from "../announce";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { mindOf } from "../mind";
 
 const SHADOW_SPECIES_LIGHT_THRESHOLD = 0.2;
 /** get_lumcount() of the turf something is on, or -1 off a turf */
@@ -337,7 +338,6 @@ registerType("/obj/item/organ/heart/nightmare", NightmareHeart);
 registerType("/obj/item/light_eater", LightEater);
 
 export class NightmareAntag extends AntagDatum {
-  override id = "nightmare";
   override name = "Nightmare";
 }
 
@@ -354,8 +354,7 @@ export async function spawnNightmare() {
   const h = world.spawn<Human>("/mob/living/carbon/human", pick(spots));
   p.setMob(h);
   h.setSpecies("nightmare");
-  const a = new NightmareAntag(h, p.ckey);
-  a.onGain();
+  mindOf(h).addAntagDatum(new NightmareAntag());
   h.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
   messageAdmins(`${e(p.ckey)} has been made into a Nightmare by an event.`);
   log(LogCategory.Game, `${p.ckey} was spawned as a Nightmare by an event.`);

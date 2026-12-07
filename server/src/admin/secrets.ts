@@ -26,6 +26,7 @@ import { movementRemap } from "../net/input";
 import { secretsLogs } from "./secrets_logs";
 import { log, LogCategory } from "../log";
 import { pick, rand } from "../game/util";
+import { mindOf } from "../game/mind";
 
 type Secret = { label: string; rights: number; run(p: Player, value?: string): void | Promise<void> };
 
@@ -258,12 +259,11 @@ const SECRETS: Record<string, Secret> = {
       }
     }
     for (const m of world.mobs) {
-      if (!(m instanceof Human) || m.stat === Stat.Dead || !m.client || m.antags.size) continue;
-      const t = new Traitor(m);
+      if (!(m instanceof Human) || m.stat === Stat.Dead || !m.client || m.mind?.isAntag()) continue;
+      const t = new Traitor();
       t.giveObjectives = false;
       t.objectives.push(new AdminObjective(t));
-      t.onGain();
-      t.greet();
+      mindOf(m).addAntagDatum(t);
     }
     messageAdmins(`${p.ckey} used everyone is a traitor secret. Objective is ${text}`);
   } },

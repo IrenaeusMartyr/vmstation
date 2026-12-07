@@ -421,7 +421,7 @@ export class Slime extends SimpleAnimal {
     }
     const heir = pick(babies);
     heir.intent = Intent.Harm;
-    if (this.client) this.client.setMob(heir);
+    this.mind?.transferTo(heir);
     this.qdel();
   }
 

@@ -49,6 +49,8 @@ export function getLine(a: Turf, b: Turf): Turf[] {
 export abstract class StationGoal {
   abstract name: string;
   weight = 1;
+  /** Config tags of the modes this goal never comes up in */
+  gamemodeBlacklist: string[] = [];
   completed = false;
   /** The cargo packs the goal unlocks */
   packs: string[] = [];

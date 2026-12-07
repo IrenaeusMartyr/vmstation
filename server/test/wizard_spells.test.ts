@@ -155,12 +155,13 @@ test("more wizard spells", async () => {
 
   // ---- the spellbook ----
   const { Wizard } = await import("../src/game/antag/wizard");
+  const { mindOf } = await import("../src/game/mind");
   const mage = world.spawn<any>("/mob/living/carbon/human", floor);
   mage.doAfter = async () => true;
-  const w = new Wizard(mage);
+  const w = new Wizard();
   w.allowRename = false;
   w.moveToLair = false;
-  w.onGain();
+  mindOf(mage).addAntagDatum(w);
   const book = mage.held.find((h: any) => h?.isType("/obj/item/spellbook"));
   assert.ok(book, "the spellbook in hand");
   assert.equal(book.owner, mage, "bound to the wizard");

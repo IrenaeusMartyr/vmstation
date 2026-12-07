@@ -11,7 +11,9 @@ import type { AdminRank } from "../config";
 import { rightsOf } from "../admin/rights";
 import { log, LogCategory } from "../log";
 import { game } from "../game/hooks";
+import { syncMind } from "../game/mind";
 import { soundFile } from "../engine/sound_files";
+import type { Mind } from "../game/mind";
 
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
 export const VIEW_HALF_H = 7;
@@ -44,6 +46,8 @@ export interface Preferences {
   /** Become an assistant if no job pref is available */
   joinAsAssistant: boolean;
   beSpecial: string[];
+  /** allow_midround_antag: can be made an antagonist when a round converts to another mode */
+  allowMidroundAntag: boolean;
   ghostForm: string;
   ghostOrbit: string;
   /** ghost_accs: "full" (hair on your ghost), "dir" (directional sprites only), "none" */
@@ -95,6 +99,7 @@ export function defaultPreferences(name: string): Preferences {
     jobPrefs: { Assistant: "high" },
     joinAsAssistant: true,
     beSpecial: [],
+    allowMidroundAntag: true,
     ghostForm: "ghost",
     ghostOrbit: "circle",
     ghostAccs: "full",
@@ -151,6 +156,8 @@ export class Player {
   /** They're in the lobby (not in a mob on the map) */
   inLobby = true;
   ready = false;
+  /** new_player.mind: the mind a readied player takes into their character at round start */
+  mind: Mind | null = null;
   /** Pregame "Observe" choice: become an observer when the round starts (PLAYER_READY_TO_OBSERVE) */
   readyObserve = false;
   /** Active cluwne ban, if any (forced to be a cluwne until this time) */
@@ -491,6 +498,14 @@ export class Player {
       // client.change_view(default_view): only ghosts look further than normal
       if (!mob.isType("/mob/dead")) this.viewRange = VIEW_HALF_W;
       this.inLobby = false;
+      // create_character(): the mind the game mode prepared in the lobby goes into the new character
+      if (fromLobby && this.mind && !mob.mind && !mob.isType("/mob/dead")) {
+        mob.mind = this.mind;
+        this.mind.current = mob;
+      }
+      this.mind = null;
+      // Login(): every mob a player takes over (except a ghost) gets its mind synced to the player
+      if (!mob.isType("/mob/dead")) syncMind(mob);
       mob.possessedBy(this);
       world.events.emit("mobLogin", mob, this);
       log(LogCategory.Game, `${this.ckey} took control of ${mob.name} (${mob.type})`);

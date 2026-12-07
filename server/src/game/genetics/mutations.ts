@@ -1691,7 +1691,7 @@ export function corgize(H: Human) {
   H.invisibility = 101;
   const corgi = world.spawn<Living>("/mob/living/simple_animal/pet/dog/corgi", H.getTurf());
   corgi.intent = Intent.Harm;
-  if (H.client) H.client.setMob(corgi);
+  if (H.mind) H.mind.transferTo(corgi);
   else corgi.ckey = H.ckey;
   corgi.toChat("<B>You are now a Corgi. Yap Yap!</B>");
   H.ckey = null;
@@ -1719,7 +1719,7 @@ export function monkeyize(h: Human): Carbon | null {
     if (box.occupant === h) box.occupant = mk;
   }
   h.forceMove(mk);
-  if (h.client) h.client.setMob(mk);
+  if (h.mind) h.mind.transferTo(mk);
   else mk.ckey = h.ckey;
   mk.adjustBruteLoss(h.getBruteLoss());
   mk.adjustFireLoss(h.getFireLoss());
@@ -1749,7 +1749,7 @@ export function humanize(mk: Carbon & { storedHuman?: Human }) {
   shareDNA(mk, h);
   updateappearance(h);
   world.events.emit("transferDiseases", mk, h);
-  if (mk.client) mk.client.setMob(h);
+  if (mk.mind) mk.mind.transferTo(h);
   else h.ckey = mk.ckey;
   h.visibleMessage(`<span class='danger'>${e(mk.name)} transforms into a human!</span>`);
   mk.storedHuman = undefined;

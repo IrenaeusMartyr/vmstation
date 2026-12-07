@@ -18,7 +18,7 @@ test("malf ai", async () => {
   const ai = world.spawn<any>("/mob/living/silicon/ai", floor);
   const said: string[] = [];
   ai.toChat = (m: string) => said.push(m);
-  const m = makeMalf(ai);
+  const m = makeMalf(ai)!;
   assert.equal(ai.laws.zeroth, "Accomplish your objectives at all costs.", "law zero");
   assert.ok(ai.radio.channels.Syndicate, "a Syndicate radio");
   assert.ok(ai.malfPicker && ai.malfPicker.processingTime === 50, "the module picker");
@@ -88,5 +88,5 @@ test("malf ai", async () => {
   assert.ok(borg && borg.connectedAi === ai && borg.lockcharge, "a locked down cyborg synced to the AI");
   assert.ok(victim.destroyed, "the human is gone");
 
-  assert.ok(m.report().includes("traitor AI"));
+  assert.ok(m.roundendReport().includes("traitor AI"));
 });

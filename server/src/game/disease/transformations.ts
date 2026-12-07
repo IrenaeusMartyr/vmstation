@@ -94,12 +94,6 @@ export class TransformationDisease extends Disease {
       const banned = this.bantype && M.client?.roleBans.has(this.bantype);
       newMob.intent = Intent.Harm;
       if (!transferMind(M, newMob)) newMob.ckey = M.ckey;
-      const antags = (M as Carbon & { antags?: Map<string, unknown> }).antags;
-      if (antags) for (const [id, a] of [...antags]) {
-        antags.delete(id);
-        (newMob as Living & { antags?: Map<string, unknown> }).antags?.set(id, a);
-        (a as { body?: unknown }).body = newMob;
-      }
       if (banned) void this.replaceBannedPlayer(M, newMob);
     }
     newMob.name = M.realName;

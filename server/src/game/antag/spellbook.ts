@@ -14,6 +14,7 @@ import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
 import { type Spell, createSpell, spellsOf, mindAddSpell } from "../spells/spell";
 import { rightAndWrong, curseOfMadness, summonEvents } from "./wizard";
+import { Apprentice } from "./wizard";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
@@ -437,7 +438,7 @@ export class Spellbook extends Item {
   /** Topic() */
   async topic(H: Mob, params: Record<string, unknown>) {
     if (!(H instanceof Human) || H.stat || H.incapacitated()) return;
-    if ((H.antags.get("wizard_apprentice") as unknown) || H.antags.has("apprentice")) {
+    if (H.mind?.hasAntagDatum(Apprentice)) {
       this.temp = "If you got caught sneaking a peek from your teacher's spellbook, you'd likely be expelled from the Wizard Academy. Better not.";
       return;
     }

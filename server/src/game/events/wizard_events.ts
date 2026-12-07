@@ -12,7 +12,7 @@ import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Observer } from "../mobs/observer";
 import { Carp } from "../mobs/animals/hostiles";
 import { registerEvent, SSevents } from "./events";
-import { rightAndWrong, curseOfMadness, Imposter } from "../antag/wizard";
+import { rightAndWrong, curseOfMadness, Imposter, isWizard } from "../antag/wizard";
 import { spellsOf, createSpell } from "../spells/spell";
 import { dnaOf, applyDna } from "../antag/changeling";
 import { applyFantasy } from "../items/fantasy";
@@ -23,6 +23,8 @@ import { log, LogCategory } from "../../log";
 import { priorityAnnounce } from "../announce";
 import { jsonStrings } from "../strings";
 import { pick, prob, shuffle } from "../util";
+import { mindOf } from "../mind";
+import { MindTransfer } from "../spells/wizard_spells";
 
 const NODROP = 2;
 const living = () => [...world.mobs].filter((m): m is Human => m instanceof Human && m.stat !== Stat.Dead);
@@ -114,7 +116,7 @@ registerEvent({ id: "wiz_cursed_items", name: "Cursed Items", path: "/datum/roun
   for (const h of living()) {
     // #savetheminers
     if ((spaceworthy && h.z !== world.stationZ) || h.getTurf()?.isType("/turf/open/space") || h.species?.id === "plasmaman") continue;
-    if (set === "catgirls2015" && h.antags.has("wizard")) continue;
+    if (set === "catgirls2015" && isWizard(h)) continue;
     if (set === "catgirls2015") h.gender = "female";
     for (const [slot, path] of CURSED_SETS[set]) {
       if (!typeExists(path)) continue;
@@ -164,7 +166,7 @@ export class Greentext extends Item {
     super.equipped(user, slot);
     if (!(user instanceof Human)) return;
     user.toChat("<font color='green'>So long as you leave this place with greentext in hand you know will be happy...</font>");
-    if (user.antags.size) user.toChat("<span class='warning'>... so long as you still perform your other objectives that is!</span>");
+    if (user.mind?.isAntag()) user.toChat("<span class='warning'>... so long as you still perform your other objectives that is!</span>");
     this.holders.add(user);
     user.color = "#00FF00";
   }
@@ -237,19 +239,17 @@ registerEvent({ id: "wiz_improvedcasting", name: "Improved Casting", path: "/dat
 } });
 registerEvent({ id: "wiz_shuffleminds", name: "Change Minds!", path: "/datum/round_event_control/wizard/shuffleminds", fallbackWeight: 1, maxOccurrences: 3, wizard: true, run: () => {
   // Basically a mass ranged mindswap. The wizards are spared
-  const bodies = shuffle(living().filter((h) => h.stat === Stat.Conscious && !h.antags.has("wizard") && [...world.players].some((p) => p.mob === h)));
+  const bodies = shuffle(living().filter((h) => h.stat === Stat.Conscious && h.mind && !isWizard(h)));
+  const swapper = new MindTransfer();
   while (bodies.length > 1) {
     const a = bodies.pop()!;
     const b = bodies.pop()!;
-    const pa = [...world.players].find((p) => p.mob === a);
-    const pb = [...world.players].find((p) => p.mob === b);
-    pa?.setMob(b);
-    pb?.setMob(a);
+    swapper.swap([a], b, true);
   }
   for (const h of living()) smokeAt(h);
 } });
 registerEvent({ id: "wiz_imposter", name: "Imposter Wizard", path: "/datum/round_event_control/wizard/imposter", fallbackWeight: 1, maxOccurrences: 1, wizard: true, run: () => void (async () => {
-  for (const w of living().filter((h) => h.antags.has("wizard"))) {
+  for (const w of living().filter(isWizard)) {
     const ghosts = await pollGhosts("Would you like to be an imposter wizard?", 15);
     const p = ghosts.length ? pick(ghosts) : null;
     if (!p || w.destroyed) return;
@@ -259,9 +259,7 @@ registerEvent({ id: "wiz_imposter", name: "Imposter Wizard", path: "/datum/round
     const old = p.mob;
     p.setMob(twin);
     if (old && old !== twin && old.isType("/mob/dead")) old.qdel();
-    const imp = new Imposter(twin, w);
-    imp.onGain();
-    imp.greet();
+    mindOf(twin).addAntagDatum(new Imposter(w));
     twin.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
     log(LogCategory.Game, `${twin.ckey} is an imposter of the wizard ${w.realName}`);
   }

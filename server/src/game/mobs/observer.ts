@@ -446,6 +446,8 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   ghost.body = mob instanceof Observer ? null : mob;
   ghost.canReenter = canReenter;
   ghost.ckey = p.ckey;
+  // The ghost carries its body's mind so it can re-enter, but the mind stays in the body
+  ghost.mind = mob.mind;
   // A body with hair leaves a ghost with hair
   const h = mob as Mob & { hairStyle?: string; hairColor?: string; facialHairStyle?: string; facialHairColor?: string; species?: { hasHair?: boolean } };
   if (h.species?.hasHair) {
@@ -498,27 +500,20 @@ export function notifyGhosts(message: string, opts: { sound?: string; enterLink?
 }
 
 /**
- * mind.transfer_to(): the person behind one mob becomes another. The port has no mind datum, so the person is
- * whoever is connected to the mob or, if they've ghosted, the ghost whose body it is. A connected player moves into
- * the new mob; a ghost now returns to the new mob instead. Returns false if nobody was behind the old mob.
+ * Moves the mind behind one mob into another (mind.transfer_to() with the key forced along). Whoever is connected,
+ * or ghosted out of the old body, ends up in the new one. Returns false if the old mob had no mind.
  */
 export function transferMind(from: Mob, to: Mob): boolean {
-  const p = from.client;
-  if (p) {
-    to.ckey = from.ckey;
-    p.setMob(to);
-    world.events.emit("mindTransferred", from, to);
-    return true;
-  }
-  for (const g of world.mobs) {
-    if (!(g instanceof Observer) || g.body !== from) continue;
-    g.body = to;
-    to.ckey = from.ckey ?? g.ckey;
-    world.events.emit("mindTransferred", from, to);
-    return true;
-  }
-  return false;
+  const mind = from.mind;
+  if (!mind) return false;
+  mind.transferTo(to, true);
+  return true;
 }
+
+// A ghost re-enters wherever its mind went
+world.events.on("mindTransferred", (from: Mob, to: Mob) => {
+  for (const g of world.mobs) if (g instanceof Observer && g.body === from) g.body = to;
+});
 
 /** get_ghost(): the ghost that can return to this mob, if one exists */
 export function ghostOf(m: Mob, evenIfTheyCantReenter = false): Observer | null {

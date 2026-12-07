@@ -18,11 +18,12 @@ import { R_FUN } from "./rights";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { shuffle } from "../game/util";
+import { mindOf } from "../game/mind";
 
 /** isReadytoRumble(): opted in, on the station, awake, not already special, not banned */
 function readyToRumble(h: Human, role: string, restricted: string[], onStation = true, conscious = true) {
   const p = h.client as unknown as Player | null;
-  if (!p || h.antags.size) return false;
+  if (!p || h.mind?.isAntag()) return false;
   if (!p.prefs?.beSpecial?.includes(role)) return false;
   if (onStation && h.z !== world.stationZ) return false;
   if (conscious && h.stat !== Stat.Conscious) return false;
@@ -52,12 +53,11 @@ const ACTIONS: Record<string, { label: string; run(admin: Player): Promise<boole
   revs: { label: "Make Revs", run: async () => {
     const { Revolutionary } = await import("../game/antag/revolution");
     return makeCrewAntags("revolutionary", 3, ["Cyborg", "AI", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster", "Warden", "Security Officer", "Detective"], (h) => {
-      const r = new Revolutionary(h);
+      const r = new Revolutionary();
       r.head = true;
-      r.onGain();
+      mindOf(h).addAntagDatum(r);
       const flash = world.spawn<Item>("/obj/item/assembly/flash/handheld", h.getTurf());
       if (!h.putInHands(flash, false)) (h.slots.back as Item & { storageInsert?(i: Item, u: null, s: boolean): boolean } | null)?.storageInsert?.(flash, null, true);
-      r.greet();
     });
   } },
   cult: { label: "Make Cult", run: async () => {
@@ -102,12 +102,11 @@ const ACTIONS: Record<string, { label: string; run(admin: Player): Promise<boole
       if (!t) return;
       const h = makeBody(p, t);
       equipOutfit(h, i === 0 ? "/datum/outfit/syndicate/leader" : "/datum/outfit/syndicate");
-      const op = new NukeOp(h);
+      const op = new NukeOp();
       op.leader = i === 0;
-      op.onGain();
+      mindOf(h).addAntagDatum(op);
       const radio = h.slots.ears;
       if (radio) giveUplink(radio, h, i === 0 ? 40 : 15, true, NUCLEAR_MODE);
-      op.greet();
     });
     return true;
   } },
@@ -187,16 +186,34 @@ class MissionObjective extends Objective {
     return true;
   }
 }
+/** /datum/antagonist/ert */
 export class ErtMember extends AntagDatum {
-  override id = "ert";
   role = "";
   leader = false;
   mission = "";
+  outfit = "";
+  /** The chaplain and the inquisitor commander are holy */
+  holy = false;
+  /** /datum/antagonist/ert/official: a lone CentCom official with a different briefing */
+  official = false;
+  override onGain() {
+    this.objectives.push(new MissionObjective(this, this.mission));
+    this.equipErt();
+    super.onGain();
+    if (this.holy && this.owner) this.owner.isHoly = true;
+  }
+  /** equipERT(), then update_name(): "<rank> <name>" */
+  private equipErt() {
+    const h = this.body;
+    if (!(h instanceof Human)) return;
+    equipOutfit(h, this.outfit);
+    h.name = h.realName = `${this.role} ${h.realName}`;
+  }
   override greet() {
     const h = this.body;
     if (!h) return;
     h.toChat(`<B><font size=3 color=red>You are the ${e(this.name)}.</font></B>`);
-    if (this.id === "official") {
+    if (this.official) {
       h.toChat(`Central Command is sending you to ${e(stationName())} with the task: ${e(this.mission)}`);
       return;
     }
@@ -205,7 +222,6 @@ export class ErtMember extends AntagDatum {
     if (!this.leader && this.name !== "Deathsquad Trooper") desc += "Avoid civilian casualties when possible.";
     desc += `<BR><B>Your Mission</B> : ${e(this.mission)}`;
     h.toChat(desc);
-    this.greeted = true;
   }
 }
 
@@ -257,19 +273,15 @@ export async function makeErt(s: ErtSettings, volunteers?: Player[]) {
     if (s.enforceHuman && h.species.id !== "human") h.setSpecies("human");
     const roleKey = numagents === 1 ? t.leader : t.roles[(numagents - 1) % t.roles.length];
     const r = ROLES[roleKey];
-    const a = new ErtMember(h);
-    if (roleKey === "official") a.id = "official";
+    const a = new ErtMember();
+    a.official = roleKey === "official";
+    a.outfit = r.outfit;
+    a.holy = !!r.holy;
     a.name = r.name;
     a.role = r.role;
     a.leader = numagents === 1;
     a.mission = s.mission;
-    a.objectives.push(new MissionObjective(a, s.mission));
-    a.onGain();
-    equipOutfit(h, r.outfit);
-    // update_name(): "<rank> <name>"
-    h.name = h.realName = `${r.role} ${h.realName}`;
-    if (r.holy) h.traits.add("holy" as never);
-    a.greet();
+    mindOf(h).addAntagDatum(a);
     log(LogCategory.Game, `${p.ckey} has been selected as an ${r.name}`);
     numagents--;
     spawned++;

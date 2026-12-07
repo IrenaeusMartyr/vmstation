@@ -7,7 +7,8 @@ process.env.VMSTATION_ENV = "testing";
 test("one click antag and ert", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { makeErt } = await import("../src/admin/one_click");
+  const { Traitor } = await import("../src/game/antag/traitor");
+  const { makeErt, ErtMember } = await import("../src/admin/one_click");
   const { handleUIAction } = await import("../src/game/ui");
   await bootGame();
   const mkPlayer = (ckey: string, special: string[] = []) => {
@@ -27,7 +28,7 @@ test("one click antag and ert", async () => {
   assert.equal(n, 3, "three responders");
   const leader = ghosts.map((g) => g.mob).find((m: any) => m.name.startsWith("Commander"));
   assert.ok(leader, "a commander leads them");
-  assert.ok(leader.antags.has("ert"));
+  assert.ok(leader.mind?.hasAntagDatum(ErtMember));
   assert.ok(ghosts.every((g) => g.mob.slots.w_uniform), "dressed in their outfits");
 
   // One-click traitors: a willing crewmember on the station
@@ -41,5 +42,5 @@ test("one click antag and ert", async () => {
   const admin = mkPlayer("admin");
   await handleUIAction(admin, "oneclick:panel", "make", { antag: "traitors" });
   await new Promise((r) => setTimeout(r, 50));
-  assert.ok(h.antags.has("traitor"), "made a traitor");
+  assert.ok(h.mind?.hasAntagDatum(Traitor), "made a traitor");
 });

@@ -580,8 +580,6 @@ export class Human extends Carbon {
   /** job title, set by SSjob */
   job: string | null = null;
   mindRole: string | null = null;
-  /** Antag datums or whatever, id -> data */
-  antags = new Map<string, unknown>();
   /** The stuff we're wearing */
   slots: Partial<Record<SlotName, Item | null>> = {};
   /** DNA unique enzymes, for forensics and cloning */

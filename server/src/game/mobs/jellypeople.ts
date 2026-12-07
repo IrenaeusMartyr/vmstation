@@ -17,6 +17,7 @@ import { registerUI } from "../ui";
 import type { AntagDatum } from "../antag/antag";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
+import { mindOf } from "../mind";
 
 export const BLOOD_VOLUME_SLIME_SPLIT = 1120;
 const BLOOD_VOLUME_NORMAL = 560;
@@ -31,14 +32,7 @@ export const isJelly = (m: Mob): m is Human => m instanceof Human && JELLY_IDS.h
 
 /** Move a mind (the player and their antagonist roles) from one body to another */
 export function moveMind(from: Human, to: Human) {
-  for (const [id, a] of [...from.antags]) {
-    from.antags.delete(id);
-    to.antags.set(id, a);
-    (a as AntagDatum).body = to;
-  }
-  const player = [...world.players].find((p) => p.mob === from);
-  player?.setMob(to);
-  world.events.emit("mindTransferred", from, to);
+  mindOf(from).transferTo(to, true);
 }
 
 // ---- jellypeople ----

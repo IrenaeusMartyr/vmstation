@@ -13,7 +13,7 @@ import { Stat } from "../../engine/mob";
 import { AI, Cyborg, Silicon } from "../mobs/silicon";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AntagDatum, AssassinateObjective, ProtectObjective, Objective, allAntags } from "./antag";
+import { AntagDatum, AssassinateObjective, ProtectObjective, Objective } from "./antag";
 import { Apc, apcsList, type MalfAI as ApcMalfAI } from "../power/apc";
 import { Door } from "../machinery/doors";
 import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
@@ -35,6 +35,7 @@ import { prob, rand, pick } from "../util";
 import type { Player } from "../../net/player";
 import { log, LogCategory } from "../../log";
 import { ChatType } from "@vmstation/shared";
+import { mindOf } from "../mind";
 
 const ICON = "icons/mob/actions/actions_AI";
 /** DEFAULT_DOOMSDAY_TIMER: 450 seconds */
@@ -867,20 +868,17 @@ export class ModulePicker {
 // ---- the antagonist (datum_traitor.dm, TRAITOR_AI) ----
 
 export class MalfAntag extends AntagDatum {
-  override id = "malf";
   override name = "Malfunctioning AI";
   ai: AI;
   won = false;
 
   constructor(ai: AI) {
-    super(null, ai.ckey);
+    super();
     this.ai = ai;
   }
 
   /** on_gain(): objectives, then finalize_traitor() */
   override onGain() {
-    allAntags.push(this);
-    log(LogCategory.Game, `${this.ckey}/${this.ai.name} became a traitor AI`);
     this.forgeAiObjectives();
     // finalize_traitor(): add_law_zero() and the malf sting
     this.addLawZero();
@@ -889,6 +887,7 @@ export class MalfAntag extends AntagDatum {
     this.ai.hackSoftware = true;
     // Traitor AIs learn Codespeak
     this.ai.grantLanguage("codespeak");
+    super.onGain();
   }
 
   /** forge_ai_objectives() */
@@ -939,20 +938,20 @@ export class MalfAntag extends AntagDatum {
     const lines = ["<span class='alertsyndie'>You are the Traitor.</span>"];
     this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
     this.ai.toChat(lines.join("<br>"), ChatType.Info);
-    this.greeted = true;
   }
 
-  override report(): string {
+  override roundendReport(): string {
     const ok = this.won || this.objectives.every((o) => o.check());
     return `<b>${e(this.ai.name)}</b> (${e(this.ckey ?? "?")}) was a traitor AI.<br>${this.objectives.map((o, i) => `<b>Objective #${i + 1}</b>: ${e(o.explanation)} ${o.check() ? "<span style='color:#3a3'>Success!</span>" : "<span style='color:#d33'>Fail.</span>"}`).join("<br>")}<br>${ok ? "<span style='color:#3a3'><b>The traitor was successful!</b></span>" : "<span style='color:#d33'><b>The traitor has failed!</b></span>"}`;
   }
 
   /** on_removal(): the malf powers go */
-  onRemoval() {
+  override onRemoval() {
     const A = this.ai;
     A.malfPicker?.removeMalfVerbs(A);
     A.malfPicker = null;
     refreshButtons(A);
+    super.onRemoval();
   }
 }
 
@@ -968,10 +967,8 @@ export function addMalfPicker(ai: AI) {
 
 export const malfs: MalfAntag[] = [];
 export function makeMalf(ai: AI) {
-  const m = new MalfAntag(ai);
-  m.onGain();
-  m.greet();
-  malfs.push(m);
+  const m = mindOf(ai).addAntagDatum(new MalfAntag(ai));
+  if (m) malfs.push(m);
   return m;
 }
 

@@ -28,6 +28,7 @@ import { log, LogCategory } from "../../log";
 import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
 import { pick } from "../util";
+import { mindOf } from "../mind";
 
 const e = escapeHtml;
 const testing = () => process.env.VMSTATION_ENV === "testing";
@@ -66,9 +67,7 @@ export class ApprenticeContract extends Item {
     const old = p.mob;
     p.setMob(m);
     if (old && old !== m && old.isType("/mob/dead")) old.qdel();
-    const app = new Apprentice(m, user, school);
-    app.onGain();
-    app.greet();
+    mindOf(m).addAntagDatum(new Apprentice(user, school));
     m.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
     log(LogCategory.Game, `${user.ckey} summoned ${m.ckey} as a ${school} apprentice`);
   }

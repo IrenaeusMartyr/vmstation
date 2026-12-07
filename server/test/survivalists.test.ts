@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("survivalists", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { rightAndWrong } = await import("../src/game/antag/wizard");
+  const { rightAndWrong, Survivalist } = await import("../src/game/antag/wizard");
   await bootGame();
   const lvl = world.loadSpaceLevel("summons test", "space", 10, 10, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
@@ -20,6 +20,6 @@ test("survivalists", async () => {
   players.add?.(p) ?? players.push?.(p);
   rightAndWrong("guns", null, 100);
   assert.ok(h.allItems().some((i: any) => i.isType("/obj/item/gun") || i.isType("/obj/item/pneumatic_cannon")) || world.turfAt(5, 5, lvl.z)!.contents.some((c: any) => c.isType("/obj/item/gun")), "got a gun");
-  assert.ok(h.antags.has("survivalist"), "trusts no one");
+  assert.ok(h.mind?.hasAntagDatum(Survivalist), "trusts no one");
   players.delete?.(p);
 });

@@ -11,6 +11,7 @@ import { log, LogCategory } from "../log";
 import { shuffle, pick } from "./util";
 import { allStationAccess, ACCESS } from "./access";
 import { openAccount } from "./economy";
+import { mindOf } from "./mind";
 
 export interface Job {
   id: string;
@@ -123,7 +124,10 @@ export function jobAvailableTo(job: Job, p: Player): string | null {
 export function divideOccupations(players: Player[]): Map<Player, string> {
   resetJobs();
   const out = new Map<Player, string>();
-  const unassigned = shuffle([...players]);
+  // Players the game mode already gave a role (wizards, operatives) don't take a station job
+  const unassigned = shuffle(players.filter((p) => !p.mind?.assignedRole));
+  // A job the game mode ruled out for this player's antagonist role
+  const restricted = (p: Player, job: Job) => !!p.mind?.restrictedRoles.includes(job.title);
   const assign = (p: Player, job: Job) => {
     out.set(p, job.title);
     job.currentPositions++;
@@ -133,7 +137,7 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
   // Pass 1: heads of staff, so the station always has someone in charge if anyone wants it
   for (const level of levels) {
     for (const job of jobList().filter((j) => j.isHead)) {
-      const candidates = unassigned.filter((p) => p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p));
+      const candidates = unassigned.filter((p) => p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p) && !restricted(p, job));
       if (candidates.length && hasOpenSlot(job, true)) assign(pick(candidates), job);
     }
   }
@@ -142,7 +146,7 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
     for (const job of shuffle(jobList().filter((j) => !j.isHead && j.title !== "Assistant"))) {
       for (const p of [...unassigned]) {
         if (!hasOpenSlot(job, true)) break;
-        if (p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p)) assign(p, job);
+        if (p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p) && !restricted(p, job)) assign(p, job);
       }
     }
   }
@@ -151,7 +155,34 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
   for (const p of [...unassigned]) {
     if (p.prefs.joinAsAssistant || p.prefs.jobPrefs.Assistant) assign(p, asst);
   }
+  // Antagonists can't back out to the lobby: they get a random open job, or the overflow role
+  for (const p of [...unassigned]) {
+    if (!p.mind?.specialRole) continue;
+    const open = shuffle(jobList().filter((j) => !j.isHead && j !== asst && hasOpenSlot(j, true) && !jobAvailableTo(j, p) && !restricted(p, j)));
+    assign(p, open[0] ?? asst);
+  }
   return out;
+}
+
+/**
+ * validate_required_jobs(): a game mode's alternative job groups. [{Captain: 1}, {"Head of Security": 1}] is
+ * satisfied by a captain or a head of security. Returns the setup error, or null when a group is filled
+ */
+export function validateRequiredJobs(requiredJobs: readonly Readonly<Record<string, number>>[]): string | null {
+  if (!requiredJobs.length) return null;
+  for (const group of requiredJobs) {
+    let groupOk = true;
+    for (const [rank, amount] of Object.entries(group)) {
+      const job = JOBS.get(rank);
+      if (!job) return `Invalid job ${rank} in gamemode required jobs.`;
+      if (job.currentPositions < amount) {
+        groupOk = false;
+        break;
+      }
+    }
+    if (groupOk) return null;
+  }
+  return "Required jobs not present.";
 }
 
 /** Where should a job spawn. roundstart: the job's start landmark. latejoin: the arrivals shuttle like
@@ -260,6 +291,7 @@ export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: bo
 /** Gives a fresh human their job: outfit, id card with access, pda name */
 export function equipForJob(h: Human, job: Job, p: Player | null) {
   h.job = job.title;
+  mindOf(h).assignedRole = job.title;
   // ENFORCE_HUMAN_AUTHORITY: heads of staff must be human (or a species with qualifiesForCommand)
   if (settings.game.enforceHumanAuthority && job.isHead && !h.species.qualifiesForCommand) h.setSpecies("human");
   if (job.outfit) equipOutfit(h, job.outfit, { backpack: p?.prefs.backpack, jobTitle: job.title });

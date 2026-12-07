@@ -234,6 +234,7 @@ import { addMoodEvent } from "../mood";
 import { Living } from "../mobs/living";
 import { Photo } from "../items/camera";
 import { registerEvent } from "../events/events";
+import { mindOf } from "../mind";
 
 const DEPARTMENTS: string[][] = [
   ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"],
@@ -274,7 +275,7 @@ class PolaroidObjective extends Objective {
     this.explanation = `Take a photo of ${target.realName} while they're alive.`;
   }
   check() {
-    const body = this.owner.body;
+    const body = this.owner?.body;
     if (!body) return false;
     const stash: Atom[] = [];
     const walk = (a: Atom) => a.contents.forEach((c: Atom) => (stash.push(c), walk(c)));
@@ -294,8 +295,7 @@ class MurderObjective extends Objective {
   }
 }
 
-class ObsessedAntag extends AntagDatum {
-  override id = "obsessed";
+export class ObsessedAntag extends AntagDatum {
   override name = "Obsessed";
   override roleColor = "#bd5fb5";
   forge(t: Trauma, target: Human) {
@@ -367,12 +367,10 @@ registerTraumaBehaviour("/datum/brain_trauma/special/obsessed", {
     t.data.away = 0;
     t.data.hugs = 0;
     t.owner.toChat("<span class='warning'>You hear a sickening, raspy voice in your head. It wants one small task of you...</span>");
-    const antag = new ObsessedAntag(t.owner);
+    const antag = new ObsessedAntag();
     antag.target = target;
     antag.forge(t, target);
-    antag.onGain();
-    antag.greet();
-    t.data.antag = antag;
+    t.data.antag = mindOf(t.owner).addAntagDatum(antag);
   },
   life(t) {
     const target = t.data.obsession as Human | undefined;
@@ -399,8 +397,7 @@ registerTraumaBehaviour("/datum/brain_trauma/special/obsessed", {
     if (sanity >= 125 && socialInteraction(t.owner)) out.text = "";
   },
   lose(t) {
-    const a = t.data.antag as ObsessedAntag | undefined;
-    if (a) t.owner.antags.delete(a.id);
+    t.owner.mind?.removeAntagDatum(ObsessedAntag);
   },
 });
 world.events.on("hugged", (target: Mob, user: Mob) => {
@@ -417,10 +414,10 @@ registerEvent({
   maxOccurrences: 1,
   minPlayers: 20,
   run: () => {
-    const candidates = [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat !== Stat.Dead && !!m.job && !m.antags.has("obsessed") && !!(playerOf(m)?.prefs as { beSpecial?: string[] } | undefined)?.beSpecial?.includes("obsessed"));
+    const candidates = [...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat !== Stat.Dead && !!m.job && !m.mind?.hasAntagDatum(ObsessedAntag) && !!(playerOf(m)?.prefs as { beSpecial?: string[] } | undefined)?.beSpecial?.includes("obsessed"));
     for (const h of candidates.sort(() => Math.random() - 0.5)) {
       world.events.emit("gainTrauma", h, "/datum/brain_trauma/special/obsessed", 2);
-      if (h.antags.has("obsessed")) {
+      if (h.mind?.hasAntagDatum(ObsessedAntag)) {
         for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>${e(h.realName)} has become obsessed.</span>`);
         break;
       }

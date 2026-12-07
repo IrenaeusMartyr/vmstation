@@ -51,8 +51,9 @@ test("obsession", async () => {
   const t = T.gainTrauma(creep, "/datum/brain_trauma/special/obsessed", 2);
   assert.ok(t, "gained");
   assert.equal(t.data.obsession, crush, "obsessed with the only other crewmember");
-  assert.ok(creep.antags.has("obsessed"), "an antagonist now");
-  const antag = creep.antags.get("obsessed");
+  const { ObsessedAntag } = await import("../src/game/medical/traumas_special");
+  const antag: any = creep.mind?.hasAntagDatum(ObsessedAntag);
+  assert.ok(antag, "an antagonist now");
   assert.ok(antag.objectives.length >= 2, "has objectives");
   assert.match(antag.objectives[antag.objectives.length - 1].explanation, /Murder/);
 

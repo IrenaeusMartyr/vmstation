@@ -26,6 +26,8 @@ import type { Player } from "../../net/player";
 import { Stat } from "../../engine/mob";
 import { createSpell, mindAddSpell, mindRemoveAllSpells, spellsOf, hasSpell } from "../spells/spell";
 import { timestopHooks } from "../effects/timestop";
+import { mindOf } from "../mind";
+import { mindswapResistantRoles } from "../spells/wizard_spells";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 /** WIZARD_AGE_MIN and APPRENTICE_AGE_MIN: wizards by nature cannot be too young */
@@ -43,7 +45,6 @@ export function wizardStart() {
 
 /** /datum/antagonist/wizard */
 export class Wizard extends AntagDatum {
-  override id = "wizard";
   override name = "Space Wizard";
   override roleColor = "#7b2cbf";
   giveObjectives = true;
@@ -60,9 +61,8 @@ export class Wizard extends AntagDatum {
     this.equipWizard();
     if (this.giveObjectives) this.createObjectives();
     if (this.moveToLair) this.sendToLair();
-    super.onGain();
-    this.applyInnateEffects();
     if (this.allowRename) void this.renameWizard();
+    super.onGain();
   }
   register() {
     wizards.add(this);
@@ -94,11 +94,10 @@ export class Wizard extends AntagDatum {
     } else this.objectives.push(new HijackObjective(this));
   }
   /** on_removal(): every spell goes with it */
-  onRemoval() {
+  override onRemoval() {
     this.unregister();
     if (this.body) mindRemoveAllSpells(this.body);
-    this.removeInnateEffects();
-    this.body?.antags.delete(this.id);
+    super.onRemoval();
   }
   /** equip_wizard(): stripped, human, and old enough */
   equipWizard() {
@@ -129,9 +128,8 @@ export class Wizard extends AntagDatum {
     b.toChat("The spellbook is bound to you, and others cannot use it.");
     b.toChat("In your pockets you will find a teleport scroll. Use it as needed.");
     b.toChat("<B>Remember:</B> do not forget to prepare your spells.");
-    this.greeted = true;
   }
-  farewell() {
+  override farewell() {
     this.body?.toChat("<span class='userdanger'>You have been brainwashed! You are no longer a wizard!</span>");
   }
   /** rename_wizard(): a wizardly name, or one of their own */
@@ -145,12 +143,12 @@ export class Wizard extends AntagDatum {
     M.name = name;
   }
   /** apply_innate_effects(): the wizard faction */
-  applyInnateEffects() {
-    const f = (this.body as (Human & { faction?: string[] }) | null)?.faction;
+  override applyInnateEffects(mobOverride: Mob | null = null) {
+    const f = ((mobOverride ?? this.body) as (Human & { faction?: string[] }) | null)?.faction;
     if (f && !f.includes("wizard")) f.push("wizard");
   }
-  removeInnateEffects() {
-    const f = (this.body as (Human & { faction?: string[] }) | null)?.faction;
+  override removeInnateEffects(mobOverride: Mob | null = null) {
+    const f = ((mobOverride ?? this.body) as (Human & { faction?: string[] }) | null)?.faction;
     if (f?.includes("wizard")) f.splice(f.indexOf("wizard"), 1);
   }
   /** Send to Lair, from the admin panel */
@@ -159,8 +157,8 @@ export class Wizard extends AntagDatum {
     if (starts.length) this.body?.forceMove(pick(starts));
   }
   /** roundend_report(): with the spells they used */
-  override report(): string {
-    let out = super.report();
+  override roundendReport(): string {
+    let out = super.roundendReport();
     const b = this.body;
     const spells = b ? spellsOf(b).mind : [];
     if (spells.length) out += `<br><B>${escapeHtml(b!.name)} used the following spells: </B><br>${spells.map((S) => escapeHtml(S.name)).join(", ")}`;
@@ -170,7 +168,7 @@ export class Wizard extends AntagDatum {
 /** SSticker.mode.wizards */
 export const wizards = new Set<Wizard>();
 /** iswizard() */
-export const isWizard = (m: Mob) => m instanceof Human && m.antags.has("wizard");
+export const isWizard = (m: Mob): boolean => !!m.mind?.hasAntagDatum(Wizard);
 
 /** /datum/objective/protect for the apprentice: their master */
 export class ProtectMasterObjective extends Objective {
@@ -186,18 +184,16 @@ export class ProtectMasterObjective extends Objective {
 
 /** /datum/antagonist/wizard/apprentice */
 export class Apprentice extends Wizard {
-  override id = "apprentice";
   override name = "Wizard Apprentice";
   override hudVersion = "apprentice";
   override outfitType = "/datum/outfit/wizard/apprentice";
   override wizAge = APPRENTICE_AGE_MIN;
-  constructor(body: Human, readonly master: Human, public school = APPRENTICE_DESTRUCTION) {
-    super(body);
+  constructor(readonly master: Human, public school = APPRENTICE_DESTRUCTION) {
+    super();
   }
   override greet() {
     this.body?.toChat(`<B>You are ${escapeHtml(this.master.realName)}'s apprentice! You are bound by magic contract to follow their orders and help them in accomplishing their goals.`);
     this.objectives.forEach((o, i) => this.body?.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanation)}`));
-    this.greeted = true;
   }
   override register() {
     apprentices.add(this);
@@ -250,7 +246,6 @@ export class Imposter extends Apprentice {
   override greet() {
     this.body?.toChat("<B>You are an imposter! Trick and confuse the crew to misdirect malice from your handsome original!</B>");
     this.objectives.forEach((o, i) => this.body?.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanation)}`));
-    this.greeted = true;
   }
   override equipWizard() {
     const masterMob = this.master;
@@ -314,7 +309,7 @@ class StealFiveObjective extends Objective {
     this.explanation = kind === "guns" ? "Steal at least five guns!" : "Steal at least five magical artefacts!";
   }
   check() {
-    const b = this.owner.body;
+    const b = this.owner?.body;
     if (!b || b.stat === Stat.Dead) return false;
     let n = 0;
     for (const i of b.allItems()) {
@@ -331,15 +326,14 @@ class StealFiveObjective extends Objective {
 class SurvivalistSurvive extends Objective {
   explanation = "Stay alive until the end.";
   check() {
-    return !!this.owner.body && this.owner.body.stat !== Stat.Dead;
+    return !!this.owner?.body && this.owner?.body.stat !== Stat.Dead;
   }
 }
 /** /datum/antagonist/survivalist/guns and /magic (the Amateur Magician) */
 export class Survivalist extends AntagDatum {
-  override id = "survivalist";
   override name = "Survivalist";
-  constructor(body: Human, public kind: "guns" | "magic") {
-    super(body);
+  constructor(public kind: "guns" | "magic") {
+    super();
     if (kind === "magic") this.name = "Amateur Magician";
   }
   override onGain() {
@@ -352,7 +346,6 @@ export class Survivalist extends AntagDatum {
     b.toChat(`<B>You are the survivalist!${this.kind === "guns" ? "Your own safety matters above all else, and the only way to ensure your safety is to stockpile weapons! Grab as many guns as possible, by any means necessary. Kill anyone who gets in your way." : "Grow your newfound talent! Grab as many magical artefacts as possible, by any means necessary. Kill anyone who gets in your way."}</B>`);
     this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanation)}`));
     if (this.kind === "magic") b.toChat("<span class='notice'>As a wonderful magician, you should remember that spellbooks don't mean anything if they are used up.</span>");
-    this.greeted = true;
   }
 }
 
@@ -369,11 +362,9 @@ export function rightAndWrong(kind: "guns" | "magic", user: Mob | null, survivor
     const h = p.mob;
     if (!(h instanceof Human) || h.stat === Stat.Dead || !h.client) continue;
     if (world.levelsWithTrait("away").some((l) => l.z === h.z)) continue;
-    if (h.antags.has("wizard") || (h.antags.get("survivalist") as Survivalist | undefined)?.kind === kind) continue;
-    if (prob(survivorChance[kind]) && !h.antags.size) {
-      const s = new Survivalist(h, kind);
-      s.onGain();
-      s.greet();
+    if (isWizard(h) || h.mind?.hasAntagDatum(Survivalist)?.kind === kind) continue;
+    if (prob(survivorChance[kind]) && !h.mind?.isAntag()) {
+      mindOf(h).addAntagDatum(new Survivalist(kind));
       log(LogCategory.Attack, `${h.ckey} was made into a survivalist, and trusts no one!`);
     }
     let path = kind === "guns" ? pick(SUMMONED_GUNS) : pick(SUMMONED_MAGIC);
@@ -462,11 +453,11 @@ registerMode("wizard", () => ({
 
 /** mind.make_Wizard(): the wizard role, off to the lair */
 export function makeWizard(h: Human) {
-  if (h.antags.has("wizard")) return null;
-  const w = new Wizard(h);
-  w.onGain();
-  w.greet();
-  return w;
+  if (isWizard(h)) return null;
+  return mindOf(h).addAntagDatum(new Wizard());
 }
 // The Die of Fate's 20
 world.events.on("makeWizard", (h: Human) => void makeWizard(h));
+
+// mind_transfer: a wizard's mind resists the swap
+mindswapResistantRoles.push(Wizard);

@@ -21,6 +21,7 @@ import { landmarks } from "../../jobs";
 import { messageAdmins } from "../../announce";
 import { log, LogCategory } from "../../../log";
 import { pick, prob } from "../../util";
+import { mindOf } from "../../mind";
 
 /** MORPH_COOLDOWN, in milliseconds */
 const MORPH_COOLDOWN = 5000;
@@ -180,7 +181,6 @@ registerType("/mob/living/simple_animal/hostile/morph", Morph);
 
 /** /datum/antagonist/morph: it does nothing! (Besides tracking) */
 export class MorphAntag extends AntagDatum {
-  override id = "morph";
   override name = "Morph";
 }
 
@@ -193,7 +193,7 @@ registerEvent({ id: "morph", name: "Spawn Morph", path: "/datum/round_event_cont
   const p = pick(candidates);
   const m = world.spawn<Morph>("/mob/living/simple_animal/hostile/morph", pick(spawns).getTurf());
   p.setMob(m);
-  new MorphAntag(null, p.ckey).onGain();
+  mindOf(m).addAntagDatum(new MorphAntag());
   m.toChat(MORPH_PLAYSTYLE);
   m.client?.sendSound({ file: "sound/magic/mutate", volume: 100 });
   messageAdmins(`${e(p.ckey)} has been made into a morph by an event.`);

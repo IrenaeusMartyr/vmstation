@@ -28,6 +28,7 @@ import type { ClickParams } from "../click";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, shuffle, timeText } from "../util";
+import { mindOf } from "../mind";
 
 const ICON = "icons/mob/actions/actions_minor_antag";
 /** MAX_NAME_LEN */
@@ -668,12 +669,11 @@ export class DiseaseInfectCentcomObjective extends Objective {
 }
 
 export class DiseaseAntag extends AntagDatum {
-  override id = "disease";
   override name = "Sentient Disease";
   diseaseName = "";
   overmind: SentientDisease | null;
-  constructor(overmind: SentientDisease, ckey: string | null) {
-    super(null, ckey);
+  constructor(overmind: SentientDisease) {
+    super();
     this.overmind = overmind;
     overmind.antag = this;
     this.objectives.push(new DiseaseInfectObjective(this), new DiseaseInfectCentcomObjective(this));
@@ -683,9 +683,8 @@ export class DiseaseAntag extends AntagDatum {
     D?.toChat("<span class='notice'>You are the Sentient Disease!</span>");
     D?.toChat("<span class='notice'>Infect members of the crew to gain adaptation points, and spread your infection further.</span>");
     this.objectives.forEach((o, i) => D?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
-  override report(): string {
+  override roundendReport(): string {
     const result: string[] = [`<b>Disease name:</b> ${e(this.diseaseName)}`, `<b>${e(this.overmind?.realName ?? "?")}</b> (${e(this.ckey ?? "?")})`];
     let win = true;
     let objectivesText = "";
@@ -709,10 +708,8 @@ export class DiseaseAntag extends AntagDatum {
 }
 
 /** mind_initialize(): the overmind is always the antagonist */
-export function makeSentientDiseaseAntag(D: SentientDisease): DiseaseAntag {
-  const A = new DiseaseAntag(D, D.ckey ?? null);
-  A.onGain();
-  A.greet();
+export function makeSentientDiseaseAntag(D: SentientDisease): DiseaseAntag | null {
+  const A = mindOf(D).addAntagDatum(new DiseaseAntag(D));
   D.onLogin();
   return A;
 }

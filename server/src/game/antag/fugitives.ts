@@ -23,6 +23,7 @@ import type { DockingPort } from "../shuttle/shuttle";
 import { typeExists } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
+import { mindOf } from "../mind";
 
 class FreeObjective extends Objective {
   constructor(owner: AntagDatum, public explanation: string) {
@@ -34,8 +35,9 @@ class FreeObjective extends Objective {
 }
 
 export class Fugitive extends AntagDatum {
-  override id = "fugitive";
   override name = "Fugitive";
+  /** The event greets them once their gear is on */
+  override silent = true;
   isCaptured = false;
   backstory = "error";
   override onGain() {
@@ -55,13 +57,13 @@ export class Fugitive extends AntagDatum {
     for (const l of lines[this.backstory] ?? []) b.toChat(l);
     b.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to avoid capture.</span>");
     this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
 }
 
 export class FugitiveHunter extends AntagDatum {
-  override id = "fugitive_hunter";
   override name = "Fugitive Hunter";
+  /** The spawner greets them */
+  override silent = true;
   backstory = "error";
   override onGain() {
     this.objectives.push(new FreeObjective(this, "Capture the fugitives in the station and put them into the bluespace capture machine on your ship."));
@@ -82,18 +84,12 @@ export class FugitiveHunter extends AntagDatum {
     }
     b.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to ensure the capture of the fugitives, even if that means going through the station.</span>");
     this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanation)}`));
-    this.greeted = true;
   }
 }
 
 const fugitives: Fugitive[] = [];
 const hunters: FugitiveHunter[] = [];
 let hunterBackstory = "";
-world.events.on("roundStart", () => {
-  fugitives.length = 0;
-  hunters.length = 0;
-  hunterBackstory = "";
-});
 
 /** /obj/machinery/fugitive_capture: drag a fugitive in and they're gone for good */
 export class FugitiveCapture extends Machinery {
@@ -132,9 +128,9 @@ export class HunterSpawn extends MobSpawn {
   override special(m: Living) {
     if (!(m instanceof Human)) return;
     const back = String((this as MobSpawn & { backStory?: string }).backStory ?? "error");
-    const h = new FugitiveHunter(m);
+    const h = new FugitiveHunter();
     h.backstory = back;
-    h.onGain();
+    if (!mindOf(m).addAntagDatum(h)) return;
     hunters.push(h);
     h.greet();
     messageAdmins(`${e(m.ckey ?? m.name)} has been made into a Fugitive Hunter by an event.`);
@@ -183,9 +179,9 @@ const OUTFITS: Record<string, string> = { prisoner: "/datum/outfit/prisoner", cu
 function gearFugitive(p: import("../../net/player").Player, t: Turf, backstory: string) {
   const h = world.spawn<Human>("/mob/living/carbon/human", t);
   p.setMob(h);
-  const f = new Fugitive(h);
+  const f = new Fugitive();
   f.backstory = backstory;
-  f.onGain();
+  mindOf(h).addAntagDatum(f);
   fugitives.push(f);
   equipOutfit(h, OUTFITS[backstory]);
   // some fugitives have a sleep on their greet, so the fluff comes a moment later

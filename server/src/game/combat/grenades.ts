@@ -29,6 +29,19 @@ import { messageAdmins } from "../announce";
 import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
 import { pick, pickWeight, prob, rand, pTheir, pTheyre } from "../util";
+import type { AntagClass } from "../mind";
+import { NukeOp } from "../antag/nukeops";
+import { Traitor } from "../antag/traitor";
+import { Changeling } from "../antag/changeling";
+import { Cultist } from "../antag/cult";
+import { ClockServant } from "../antag/clockcult";
+import { Revolutionary } from "../antag/revolution";
+import { BloodBrother } from "../antag/brothers";
+import { Ninja } from "../antag/ninja";
+import { Fugitive } from "../antag/fugitives";
+import { AshWalkerAntag, PirateAntag } from "../ghost_roles";
+import { ErtMember } from "../../admin/one_click";
+import { Wizard } from "../antag/wizard";
 
 const e = escapeHtml;
 const getDist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -431,20 +444,21 @@ class C4Wires extends Wires {
 }
 
 /** The battle cries for a C-4 suicide */
-const SYNDICATE_CRAP: [string, string][] = [
-  ["nukeop", "FOR THE SYNDICATE!"],
-  ["traitor", "FOR THE SYNDICATE!"],
-  ["changeling", "FOR THE HIVE!"],
-  ["cultist", "FOR NAR'SIE!"],
-  ["servant", "FOR RATVAR!"],
-  ["rev", "VIVA LA REVOLUTION!"],
-  ["brother", "FOR MY BROTHER!"],
-  ["ninja", "FOR THE SPIDER CLAN!"],
-  ["fugitive", "FOR FREEDOM!"],
-  ["ashwalker", "I HAVE NO IDEA WHAT THIS THING DOES!"],
-  ["ert", "FOR NANOTRASEN!"],
-  ["pirate", "FOR ME MATEYS!"],
-  ["wizard", "FOR THE FEDERATION!"],
+/** shout_syndicate_crap(): the battle cry for each allegiance, first match wins */
+const syndicateCrap = (): [AntagClass, string][] => [
+  [NukeOp, "FOR THE SYNDICATE!"],
+  [Traitor, "FOR THE SYNDICATE!"],
+  [Changeling, "FOR THE HIVE!"],
+  [Cultist, "FOR NAR'SIE!"],
+  [ClockServant, "FOR RATVAR!"],
+  [Revolutionary, "VIVA LA REVOLUTION!"],
+  [BloodBrother, "FOR MY BROTHER!"],
+  [Ninja, "FOR THE SPIDER CLAN!"],
+  [Fugitive, "FOR FREEDOM!"],
+  [AshWalkerAntag, "I HAVE NO IDEA WHAT THIS THING DOES!"],
+  [ErtMember, "FOR NANOTRASEN!"],
+  [PirateAntag, "FOR ME MATEYS!"],
+  [Wizard, "FOR THE FEDERATION!"],
 ];
 
 /** C-4: plant it on something, and after its timer it blows a hole there. The wires set it off when tampered with */
@@ -553,8 +567,8 @@ export class C4 extends Grenade {
   shoutSyndicateCrap(M: Mob | null) {
     if (!M) return;
     let messageSay = "FOR NO RAISIN!";
-    const antags = (M as Mob & { antags?: Map<string, unknown> }).antags;
-    if (antags) for (const [id, cry] of SYNDICATE_CRAP) if (antags.has(id)) {
+    const mind = M.mind;
+    if (mind) for (const [type, cry] of syndicateCrap()) if (mind.hasAntagDatum(type)) {
       messageSay = cry;
       break;
     }

@@ -1,0 +1,143 @@
+// The game mode settings from the original's config/game_options.txt (controllers/configuration/entries/game_options.dm).
+//
+// The file is read as the original wrote it: a bare KEY switches a flag on, KEY VALUE sets a number, and the
+// keyed lists (PROBABILITY, CONTINUOUS, MIDROUND_ANTAG, MIN_POP, MAX_POP) take a mode's config tag before the value.
+// A missing file leaves every option at the original's default.
+import fs from "node:fs";
+import path from "node:path";
+import { ROOT } from "../../config";
+import { log, LogCategory } from "../../log";
+
+const OPTIONS_FILE = path.join(ROOT, "server/data/original-config/game_options.txt");
+
+/** The parts of game_options.txt that the game modes read */
+export interface GameModeOptions {
+  /** PROBABILITY: each mode's weight when secret picks one */
+  probabilities: Map<string, number>;
+  /** CONTINUOUS: modes that carry on after their antagonists are dead */
+  continuous: Set<string>;
+  /** MIDROUND_ANTAG: continuous modes that make new antagonists when theirs die */
+  midroundAntag: Set<string>;
+  /** MIN_POP / MAX_POP: the population a mode needs, and the most it allows (-1 for no limit) */
+  minPop: Map<string, number>;
+  maxPop: Map<string, number>;
+  traitorScalingCoeff: number;
+  brotherScalingCoeff: number;
+  changelingScalingCoeff: number;
+  securityScalingCoeff: number;
+  traitorObjectivesAmount: number;
+  brotherObjectivesAmount: number;
+  protectRolesFromAntagonist: boolean;
+  protectAssistantFromAntagonist: boolean;
+  allowLatejoinAntagonists: boolean;
+  /** NO_INTERCEPT_REPORT: Central Command doesn't send its status summary */
+  noInterceptReport: boolean;
+  /** MIDROUND_ANTAG_TIME_CHECK, in minutes */
+  midroundAntagTimeCheck: number;
+  /** MIDROUND_ANTAG_LIFE_CHECK: the share of the crew that must be alive for midround antagonists */
+  midroundAntagLifeCheck: number;
+  useAntagRep: boolean;
+  antagRepMaximum: number;
+  defaultAntagTickets: number;
+  maxTicketsPerRoll: number;
+  /** SHOW_GAME_TYPE_ODDS: list each mode's odds in the secret announcement */
+  showGameTypeOdds: boolean;
+}
+
+function defaults(): GameModeOptions {
+  return {
+    probabilities: new Map(),
+    continuous: new Set(),
+    midroundAntag: new Set(),
+    minPop: new Map(),
+    maxPop: new Map(),
+    traitorScalingCoeff: 6,
+    brotherScalingCoeff: 6,
+    changelingScalingCoeff: 6,
+    securityScalingCoeff: 8,
+    traitorObjectivesAmount: 2,
+    brotherObjectivesAmount: 2,
+    protectRolesFromAntagonist: false,
+    protectAssistantFromAntagonist: false,
+    allowLatejoinAntagonists: false,
+    noInterceptReport: false,
+    midroundAntagTimeCheck: 60,
+    midroundAntagLifeCheck: 0.7,
+    useAntagRep: false,
+    antagRepMaximum: 200,
+    defaultAntagTickets: 100,
+    maxTicketsPerRoll: 100,
+    showGameTypeOdds: false,
+  };
+}
+
+/** Parses the text of a game_options.txt */
+export function parseGameOptions(text: string): GameModeOptions {
+  const options = defaults();
+  const numbers: Partial<Record<string, keyof GameModeOptions>> = {
+    TRAITOR_SCALING_COEFF: "traitorScalingCoeff",
+    BROTHER_SCALING_COEFF: "brotherScalingCoeff",
+    CHANGELING_SCALING_COEFF: "changelingScalingCoeff",
+    SECURITY_SCALING_COEFF: "securityScalingCoeff",
+    TRAITOR_OBJECTIVES_AMOUNT: "traitorObjectivesAmount",
+    BROTHER_OBJECTIVES_AMOUNT: "brotherObjectivesAmount",
+    MIDROUND_ANTAG_TIME_CHECK: "midroundAntagTimeCheck",
+    MIDROUND_ANTAG_LIFE_CHECK: "midroundAntagLifeCheck",
+    ANTAG_REP_MAXIMUM: "antagRepMaximum",
+    DEFAULT_ANTAG_TICKETS: "defaultAntagTickets",
+    MAX_TICKETS_PER_ROLL: "maxTicketsPerRoll",
+  };
+  const flags: Partial<Record<string, keyof GameModeOptions>> = {
+    PROTECT_ROLES_FROM_ANTAGONIST: "protectRolesFromAntagonist",
+    PROTECT_ASSISTANT_FROM_ANTAGONIST: "protectAssistantFromAntagonist",
+    ALLOW_LATEJOIN_ANTAGONISTS: "allowLatejoinAntagonists",
+    NO_INTERCEPT_REPORT: "noInterceptReport",
+    USE_ANTAG_REP: "useAntagRep",
+    SHOW_GAME_TYPE_ODDS: "showGameTypeOdds",
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const [key, ...rest] = line.split(/\s+/);
+    const upper = key.toUpperCase();
+    const tag = rest[0]?.toLowerCase();
+    switch (upper) {
+      case "PROBABILITY":
+        if (tag) options.probabilities.set(tag, Number(rest[1]) || 0);
+        continue;
+      case "CONTINUOUS":
+        if (tag) options.continuous.add(tag);
+        continue;
+      case "MIDROUND_ANTAG":
+        if (tag) options.midroundAntag.add(tag);
+        continue;
+      case "MIN_POP":
+        if (tag) options.minPop.set(tag, Number(rest[1]) || 0);
+        continue;
+      case "MAX_POP":
+        if (tag) options.maxPop.set(tag, Number(rest[1]) || -1);
+        continue;
+    }
+    const numberKey = numbers[upper];
+    if (numberKey && rest.length) {
+      const value = Number(rest[0]);
+      if (Number.isFinite(value)) (options[numberKey] as number) = value;
+      continue;
+    }
+    const flagKey = flags[upper];
+    if (flagKey) (options[flagKey] as boolean) = true;
+  }
+  return options;
+}
+
+function load(): GameModeOptions {
+  try {
+    return parseGameOptions(fs.readFileSync(OPTIONS_FILE, "utf8"));
+  } catch (err) {
+    log(LogCategory.Game, `game_options.txt could not be read (${(err as Error).message}); using the defaults`);
+    return defaults();
+  }
+}
+
+/** The loaded options. Admins can change the keyed lists during a round (continuous, midround antagonists) */
+export const gameOptions: GameModeOptions = load();

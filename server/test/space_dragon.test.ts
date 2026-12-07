@@ -46,6 +46,6 @@ test("space dragon", async () => {
   assert.ok(corpse.destroyed, "gibbed");
   assert.ok(d.health > before, "healed");
 
-  const a = new SpaceDragonAntag(d, "dragonplayer");
+  const a = new SpaceDragonAntag(d);
   assert.equal(a.objectives.length, 2);
 });

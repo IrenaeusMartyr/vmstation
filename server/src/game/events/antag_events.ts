@@ -21,6 +21,7 @@ import { playCinematic } from "../cinematic";
 import { runTimedEvent } from "./round_event";
 import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
+import { mindOf } from "../mind";
 
 /** makeBody(): a fresh human for a ghost */
 function makeBody(t: import("../../engine/turf").Turf) {
@@ -80,10 +81,9 @@ registerEvent({ id: "operative", name: "Lone Operative", path: "/datum/round_eve
   equipOutfit(h, "/datum/outfit/syndicate/full");
   // assign_nuke(): the station's self-destruct takes the code they memorised
   if (!nukeState.code) nukeState.code = String(rand(10000, 99999));
-  const op = new LoneOperative(h);
+  const op = new LoneOperative();
   op.leader = true;
-  op.onGain();
-  op.greet();
+  mindOf(h).addAntagDatum(op);
   // /datum/outfit/syndicate/full: 25 telecrystals in the radio
   const radio = h.slots.ears ?? h.getActiveHeld();
   if (radio) {
@@ -113,12 +113,10 @@ const UPRISINGS: Record<string, { jobs: string[]; names: string[] }> = {
 };
 const NATION_SUFFIXES = ["stan", "topia", "land", "nia", "ca", "tova", "dor", "ador", "tia", "sia", "ano", "tica", "tide", "cis", "marea", "co", "taoide", "slavia", "stotzka"];
 export class Separatist extends AntagDatum {
-  override id = "separatist";
   override name = "Separatists";
   nation = "Nation";
   override greet() {
     this.body?.toChat(`<B>You are a separatist! ${e(this.nation)} forever! Protect the sovereignty of your newfound land with your comrades in arms!</B>`);
-    this.greeted = true;
   }
 }
 registerEvent({ id: "wiz_deprevolt", name: "Departmental Uprising", path: "/datum/round_event_control/wizard/deprevolt", fallbackWeight: 0, maxOccurrences: 1, wizard: true, run: () => {
@@ -126,11 +124,10 @@ registerEvent({ id: "wiz_deprevolt", name: "Departmental Uprising", path: "/datu
   const nation = pick(tide.names) + pick(NATION_SUFFIXES);
   const citizens: Human[] = [];
   for (const m of world.mobs) {
-    if (!(m instanceof Human) || !m.ckey || !m.job || m.antags.size || m.stat === Stat.Dead || !tide.jobs.includes(m.job)) continue;
-    const s = new Separatist(m);
+    if (!(m instanceof Human) || !m.ckey || !m.job || m.mind?.isAntag() || m.stat === Stat.Dead || !tide.jobs.includes(m.job)) continue;
+    const s = new Separatist();
     s.nation = nation;
-    s.onGain();
-    s.greet();
+    mindOf(m).addAntagDatum(s);
     citizens.push(m);
     log(LogCategory.Attack, `${m.ckey} was made into a separatist, long live ${nation}!`);
   }

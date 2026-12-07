@@ -106,5 +106,4 @@ class EconomySubsystem extends Subsystem {
 }
 export const SSeconomy = Master.add(new EconomySubsystem());
 
-world.events.on("roundStart", () => accounts.clear());
 void escapeHtml;
