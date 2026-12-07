@@ -4,547 +4,808 @@
 import { prompts } from "../input";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, NODROP, Stat } from "../../engine/mob";
+import { Mob, NODROP, Stat, type MobAction } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
+import { Obj, EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { Human, randomizeHuman } from "../mobs/human";
+import { Carbon, Human, randomizeHuman } from "../mobs/human";
 import { Living } from "../mobs/living";
+import { Cyborg, Silicon } from "../mobs/silicon";
 import { Clothing } from "../items/items";
 import { Structure } from "../objects/structures";
 import { Cell } from "../combat/weapons";
 import { Apc } from "../power/apc";
-import { EMAGGED } from "../../engine/obj";
 import { Smes } from "../power/smes";
+import { Cable, Terminal, displayEnergy } from "../power/power";
+import { Mecha } from "../mecha/mecha";
+import type { Reagents } from "../reagents/holder";
 import { doSparks } from "../effects/effects";
+import { SmokeSpread } from "../effects/smoke";
 import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
-import { cloud } from "../reagents/special";
-import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
+import { equipOutfit, giveImportantForLife, landmarks, registerPostEquip } from "../jobs";
+import { holdingFacility } from "../cargo/supplypod";
+import { getLine } from "../station_goals/goals";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
-import { registerUI } from "../ui";
 import { station } from "../research/research";
-import { AntagDatum, registerAntag } from "./antag";
+import { AntagDatum, HijackStance, registerAntag } from "./antag";
 import { AssassinateObjective, DebrainObjective, DownloadObjective, Objective, ProtectObjective, StealSpecialObjective, SurviveObjective } from "./objective";
 import { minds, mindOf, type Mind } from "../mind";
 import { Dash } from "./cult_items";
 import { messageAdmins } from "../announce";
+import { keyName } from "../investigate";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
-import { pick, pickNTake, prob, rand } from "../util";
+import { pick, pickNTake, prob, pTheir, pThey, rand } from "../util";
 
 const e = escapeHtml;
-const ICON = "icons/mob/actions/actions_ninja";
 export const isNinja = (m: Mob | null | undefined): boolean => m instanceof Human && !!m.mind?.hasAntagDatum(Ninja);
+
+/** ninjacost()'s specificCheck */
+enum NinjaCheck {
+  None,
+  StealthCancel,
+  SmokeBomb,
+  Adrenaline,
+}
+
+/** ninjadrain_act()'s results that aren't an amount of energy */
+enum NinjaDrain {
+  /** The drain can't go ahead, or the thing has nothing to drain */
+  Invalid = "INVALID",
+  RdHackFailed = "RDHACKFAIL",
+  MobShock = "MOBSHOCK",
+  MobShockFailed = "MOBSHOCKFAIL",
+}
+
+/** /datum/action/item_action's IsAvailable(): not restrained, stunned, lying or unconscious */
+function itemActionAvailable(m: Mob): boolean {
+  if (m.restrained()) return false;
+  if (m instanceof Living) {
+    const now = Date.now();
+    if (m.paralyzedUntil > now || m.stunnedUntil > now || m.lying) return false;
+  }
+  return m.stat === Stat.Conscious;
+}
+
+/** \the before a name: proper nouns (capitalised) go without it */
+const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${name}`);
 
 // ---- the suit ----
 export class NinjaSuit extends Clothing {
   override type = "/obj/item/clothing/suit/space/space_ninja";
   affecting: Human | null = null;
   cell: Cell | null = null;
-  /** Research copied out of consoles and servers */
+  /** The research copied out of consoles and servers */
   storedResearch = new Set<string>();
-  katana: EnergyKatana | null = null;
-  hood: Item | null = null;
-  shoes: Item | null = null;
-  gloves: NinjaGloves | null = null;
-  initialized = false;
-  /** Ticks of cooldown left on the last ability */
-  cooldown = 0;
-  /** Energy per second; more again while cloaked */
-  cost = 5;
-  stealthCost = 25;
-  /** Deciseconds per step of the suit's boot and shutdown, and how long hacking takes */
-  delay = 40;
-  adrenalineTransfer = 20;
-  adrenalineMax = 7;
-  smokeMax = 20;
+  energyKatana: EnergyKatana | null = null;
+  nHood: Item | null = null;
+  nShoes: Item | null = null;
+  nGloves: NinjaGloves | null = null;
+  sInitialized = false;
+  /** Ticks of cooldown left on the last ability, counted down each second by ntick() */
+  sCoold = 0;
+  /** Energy each ntick, and the extra while cloaked */
+  sCost = 5;
+  sAcost = 25;
+  /** Deciseconds per step of the boot and shutdown, and how long hacking takes */
+  sDelay = 40;
+  /** Radium per adrenaline boost */
+  aTransfer = 20;
+  aMaxamount = 7;
+  sMaxamount = 20;
   stealth = false;
-  busy = false;
-  smokeBombs = 10;
-  adrenaline = 3;
+  sBusy = false;
+  sBombs = 10;
+  aBoost = 3;
+
   override initialize() {
     super.initialize();
-    this.cell = world.spawn<Cell>("/obj/item/stock_parts/cell/high", this);
-    this.cell.maxcharge = Math.max(this.cell.maxcharge, 10000);
+    this.cell = world.spawn<Cell>("/obj/item/stock_parts/cell/high", null);
     this.cell.charge = 9000;
     this.cell.name = "black power cell";
     this.cell.iconState = "bscell";
   }
-  randomizeParams() {
-    this.cost = rand(1, 20);
-    this.stealthCost = rand(20, 100);
-    this.delay = rand(10, 100);
-    this.smokeBombs = rand(5, 20);
-    this.adrenaline = rand(1, 7);
+
+  getCell(): Cell | null {
+    return this.cell;
   }
+
+  /** randomize_param() */
+  randomizeParam() {
+    this.sCost = rand(1, 20);
+    this.sAcost = rand(20, 100);
+    this.sDelay = rand(10, 100);
+    this.sBombs = rand(5, 20);
+    this.aBoost = rand(1, 7);
+  }
+
+  /** actions_types: every button is there while it's worn; all but the first need the suit running */
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot === "wear_suit") user.addAction({ id: "ninja_init", name: "Initialize Suit", icon: ICON, state: "initialize_ninja_suit", use: () => this.toggleOnOff() });
+    if (slot !== "wear_suit") return;
+    const action = (id: string, name: string, icon: string, state: string, use: () => void, desc?: string, anyState = false): MobAction => ({ id, name, icon, state, desc, isAvailable: anyState ? undefined : itemActionAvailable, use });
+    const online = (fn: () => void) => () => {
+      if (!this.sInitialized) return void user.toChat("<span class='warning'><b>ERROR</b>: suit offline.  Please activate suit.</span>");
+      fn();
+    };
+    for (const a of [
+      action("ninja_init", "Toggle ninja suit", "icons/obj/clothing/suits.dmi", this.iconState, () => void this.toggleOnOff()),
+      action("ninja_smoke", "Smoke Bomb", "icons/mob/actions/actions_spells.dmi", "smoke", online(() => this.ninjasmoke()), "Blind your enemies momentarily with a well-placed smoke bomb."),
+      action("ninja_boost", "Adrenaline Boost", "icons/mob/actions/actions_spells.dmi", "repulse", online(() => this.ninjaboost()), "Inject a secret chemical that will counteract all movement-impairing effect.", true),
+      action("ninja_pulse", "EM Burst (25E)", "icons/mob/actions/actions_spells.dmi", "emp", online(() => this.ninjapulse()), "Disable any nearby technology with an electro-magnetic pulse."),
+      action("ninja_star", "Create Throwing Stars (1E)", "icons/obj/items_and_weapons.dmi", "throwingstar", online(() => this.ninjastar()), "Creates some throwing stars"),
+      action("ninja_net", "Energy Net (20E)", "icons/effects/effects.dmi", "energynet", online(() => void this.ninjanet()), "Captures a fallen opponent in a net of energy. Will teleport them to a holding facility after 30 seconds."),
+      action("ninja_recall", "Recall Energy Katana (Variable Cost)", "icons/obj/items_and_weapons.dmi", "energy_katana", online(() => this.ninjaSwordRecall()), "Teleports the Energy Katana linked to this suit to its wearer, cost based on distance."),
+      action("ninja_stealth", "Toggle Stealth", "icons/mob/actions/actions_minor_antag.dmi", "ninja_cloak", online(() => this.stealthAction()), "Toggles stealth mode on and off."),
+      action("ninja_glove", "Toggle interaction", "icons/obj/clothing/gloves.dmi", "s-ninjan", online(() => this.nGloves?.toggledrain()), "Switch between normal interaction and drain mode."),
+    ]) user.addAction(a);
   }
   override dropped(user: Mob) {
     super.dropped(user);
     for (const a of [...user.actions]) if (a.id.startsWith("ninja_")) user.removeAction(a.id);
   }
-  grantAbilities(h: Human) {
-    const abilities: [string, string, string, () => void][] = [
-      ["ninja_smoke", "Smoke Bomb", "smoke", () => this.smoke()],
-      ["ninja_boost", "Adrenaline Boost", "repulse", () => this.boost()],
-      ["ninja_pulse", "EM Burst", "emp", () => this.pulse()],
-      ["ninja_star", "Create Throwing Stars", "throwingstar", () => this.star()],
-      ["ninja_net", "Energy Net", "energynet", () => this.netPicker()],
-      ["ninja_recall", "Recall Energy Katana", "energy_katana", () => this.swordRecall()],
-      ["ninja_stealth", "Toggle Stealth", "ninja_cloak", () => this.toggleStealth()],
-      ["ninja_glove", "Toggle Interaction", "s-ninjan", () => this.gloves?.toggleDrain()],
-    ];
-    for (const [id, name, state, use] of abilities) h.addAction({ id, name, icon: ICON, state, use: () => (this.initialized ? use() : h.toChat("<span class='warning'><b>ERROR</b>: suit offline.  Please activate suit.</span>")) });
+
+  /** terminate(): the hood, gloves, shoes and suit all go */
+  terminate() {
+    this.nHood?.qdel();
+    this.nGloves?.qdel();
+    this.nShoes?.qdel();
+    this.qdel();
   }
-  override examine(user: Mob) {
-    const out = super.examine(user);
-    if (this.initialized && user === this.affecting) out.push(`All systems operational. Current energy capacity: <b>${Math.round(this.cell?.charge ?? 0)}</b>.<br>The CLOAK-tech device is <b>${this.stealth ? "active" : "inactive"}</b>.<br>There are <b>${this.smokeBombs}</b> smoke bombs remaining.<br>There are <b>${this.adrenaline}</b> adrenaline boosters remaining.`);
-    return out;
-  }
+
   /** lock_suit(): only a ninja may wear it, and only with the hood, shoes and gloves */
-  lockSuit(h: Human) {
-    if (!isNinja(h)) {
-      h.toChat("<span class='danger'><b>fÄTaL ÈÈRRoR</b>: 382200-*#00CÖDE <b>RED</b><br>UNAUHORIZED USÈ DETÈCeD<br>CoMMÈNCING SUB-R0UIN3 13...<br>TÈRMInATING U-U-USÈR...</span>");
-      h.gib();
+  lockSuit(H: Mob | null): boolean {
+    if (!(H instanceof Human)) return false;
+    if (!isNinja(H)) {
+      H.toChat("<span class='danger'><B>fÄTaL ÈÈRRoR</B>: 382200-*#00CÖDE <B>RED</B><br>UNAUHORIZED USÈ DETÈCeD<br>CoMMÈNCING SUB-R0UIN3 13...<br>TÈRMInATING U-U-USÈR...</span>");
+      H.gib();
       return false;
     }
-    const need: [string, string, string][] = [["head", "/obj/item/clothing/head/helmet/space/space_ninja", "100113 UNABLE TO LOCATE HEAD GEAR"], ["shoes", "/obj/item/clothing/shoes/space_ninja", "122011 UNABLE TO LOCATE FOOT GEAR"], ["gloves", "/obj/item/clothing/gloves/space_ninja", "110223 UNABLE TO LOCATE HAND GEAR"]];
-    for (const [slot, path, err] of need) if (!h.slots[slot as "head"]?.isType(path)) return h.toChat(`<span class='userdanger'>ERROR</span>: ${err}<br>ABORTING...`), false;
-    this.affecting = h;
-    this.hood = h.slots.head ?? null;
-    this.shoes = h.slots.shoes ?? null;
-    this.gloves = h.slots.gloves as NinjaGloves;
-    for (const i of [this, this.hood, this.shoes, this.gloves]) if (i) i.itemFlags |= NODROP;
+    if (!H.slots.head?.isType("/obj/item/clothing/head/helmet/space/space_ninja")) {
+      H.toChat("<span class='userdanger'>ERROR</span>: 100113 UNABLE TO LOCATE HEAD GEAR<br>ABORTING...");
+      return false;
+    }
+    if (!H.slots.shoes?.isType("/obj/item/clothing/shoes/space_ninja")) {
+      H.toChat("<span class='userdanger'>ERROR</span>: 122011 UNABLE TO LOCATE FOOT GEAR<br>ABORTING...");
+      return false;
+    }
+    if (!(H.slots.gloves instanceof NinjaGloves)) {
+      H.toChat("<span class='userdanger'>ERROR</span>: 110223 UNABLE TO LOCATE HAND GEAR<br>ABORTING...");
+      return false;
+    }
+    this.affecting = H;
+    this.itemFlags |= NODROP;
     this.slowdown = 0;
-    if (this.shoes) this.shoes.slowdown -= 1;
+    this.nHood = H.slots.head;
+    this.nHood.itemFlags |= NODROP;
+    this.nShoes = H.slots.shoes;
+    this.nShoes.itemFlags |= NODROP;
+    this.nShoes.slowdown--;
+    this.nGloves = H.slots.gloves;
+    this.nGloves.itemFlags |= NODROP;
     return true;
   }
-  unlockSuit() {
-    this.affecting = null;
-    for (const i of [this, this.hood, this.shoes, this.gloves]) if (i) i.itemFlags &= ~NODROP;
-    this.slowdown = 1;
-    if (this.shoes) this.shoes.slowdown += 1;
-    if (this.gloves) {
-      this.gloves.canDrain = false;
-      this.gloves.draining = false;
+
+  /** lockIcons() */
+  private lockIcons(H: Human) {
+    this.iconState = H.gender === "female" ? "s-ninjanf" : "s-ninjan";
+    const G = H.slots.gloves;
+    if (G) {
+      G.iconState = "s-ninjan";
+      G.itemState = "s-ninjan";
     }
   }
-  toggleOnOff() {
-    const h = this.loc;
-    if (!(h instanceof Human)) return;
-    if (this.busy) return h.toChat("<span class='warning'>ERROR</span>: You cannot use this function at this time.");
-    if (this.initialized) return this.deinitialize(h);
-    this.ninitialize(h);
+
+  /** unlock_suit() */
+  unlockSuit() {
+    this.affecting = null;
+    this.itemFlags &= ~NODROP;
+    this.slowdown = 1;
+    this.iconState = "s-ninja";
+    if (this.nHood) this.nHood.itemFlags &= ~NODROP;
+    if (this.nShoes) {
+      this.nShoes.itemFlags &= ~NODROP;
+      this.nShoes.slowdown++;
+    }
+    if (this.nGloves) {
+      this.nGloves.iconState = "s-ninja";
+      this.nGloves.itemState = "s-ninja";
+      this.nGloves.itemFlags &= ~NODROP;
+      this.nGloves.candrain = false;
+      this.nGloves.draining = false;
+    }
   }
-  /** The boot sequence, a line at a time */
-  ninitialize(h: Human) {
-    this.busy = true;
-    h.toChat("<span class='notice'>Now initializing...</span>");
-    const steps: (() => boolean | void)[] = [
+
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.sInitialized && user === this.affecting) {
+      out.push(`All systems operational. Current energy capacity: <B>${displayEnergy(this.cell?.charge ?? 0)}</B>.<br>The CLOAK-tech device is <B>${this.stealth ? "active" : "inactive"}</B>.<br>There are <B>${this.sBombs}</B> smoke bomb${this.sBombs === 1 ? "" : "s"} remaining.<br>There are <B>${this.aBoost}</B> adrenaline booster${this.aBoost === 1 ? "" : "s"} remaining.`);
+    }
+    return out;
+  }
+
+  /** toggle_on_off() */
+  async toggleOnOff() {
+    if (this.sBusy) {
+      (this.loc as Mob | null)?.toChat?.("<span class='warning'>ERROR</span>: You cannot use this function at this time.");
+      return false;
+    }
+    if (this.sInitialized) await this.deinitialize();
+    else this.ninitialize();
+    return true;
+  }
+
+  /** ninitialize() and its steps, each after the suit's delay */
+  ninitialize(delay = this.sDelay) {
+    const U = this.loc;
+    if (!(U instanceof Human) || !U.mind) return;
+    this.sBusy = true;
+    U.toChat("<span class='notice'>Now initializing...</span>");
+    const steps: (() => boolean)[] = [
       () => {
-        if (!this.lockSuit(h)) return false;
-        h.toChat("<span class='notice'>Securing external locking mechanism...<br>Neural-net established.</span>");
-      },
-      () => void h.toChat("<span class='notice'>Extending neural-net interface...<br>Now monitoring brain wave pattern...</span>"),
-      () => {
-        if (h.stat === Stat.Dead || h.health <= 0) {
-          h.toChat("<span class='danger'><b>FÄAL ERRoR</b>: 344--93#&&21 BRAiN |/|/aVe PATT$RN <b>RED</b><br>A-A-aBoRTiNG...</span>");
-          this.unlockSuit();
+        if (!this.lockSuit(U)) {
+          this.sBusy = false;
           return false;
         }
-        this.iconState = h.gender === "female" ? "s-ninjanf" : "s-ninjan";
-        h.updateIcon();
-        h.toChat("<span class='notice'>Linking neural-net interface...<br>Pattern</span> <span style='color:green'><b>GREEN</b></span><span class='notice'>, continuing operation.</span>");
+        U.toChat("<span class='notice'>Securing external locking mechanism...<br>Neural-net established.</span>");
+        return true;
       },
-      () => void h.toChat("<span class='notice'>VOID-shift device status: <b>ONLINE</b>.<br>CLOAK-tech device status: <b>ONLINE</b>.</span>"),
-      () => void h.toChat(`<span class='notice'>Primary system status: <b>ONLINE</b>.<br>Backup system status: <b>ONLINE</b>.<br>Current energy capacity: <b>${Math.round(this.cell?.charge ?? 0)}</b>.</span>`),
+      () => (U.toChat("<span class='notice'>Extending neural-net interface...<br>Now monitoring brain wave pattern...</span>"), true),
       () => {
-        h.toChat(`<span class='notice'>All systems operational. Welcome to <b>SpiderOS</b>, ${e(h.realName)}.</span>`);
-        this.initialized = true;
-        this.busy = false;
-        this.grantAbilities(h);
-        this.tick();
-      },
-    ];
-    this.runSteps(steps);
-  }
-  deinitialize(h: Human) {
-    if (this.affecting !== h) return;
-    this.busy = true;
-    const steps: (() => boolean | void)[] = [
-      () => void h.toChat("<span class='notice'>Now de-initializing...</span>"),
-      () => void h.toChat(`<span class='notice'>Logging off, ${e(h.realName)}. Shutting down <b>SpiderOS</b>.</span>`),
-      () => void h.toChat("<span class='notice'>Primary system status: <b>OFFLINE</b>.<br>Backup system status: <b>OFFLINE</b>.</span>"),
-      () => {
-        h.toChat("<span class='notice'>VOID-shift device status: <b>OFFLINE</b>.<br>CLOAK-tech device status: <b>OFFLINE</b>.</span>");
-        this.cancelStealth();
-      },
-      () => void h.toChat("<span class='notice'>Disconnecting neural-net interface...</span> <span style='color:green'><b>Success</b></span>"),
-      () => void h.toChat("<span class='notice'>Disengaging neural-net interface...</span> <span style='color:green'><b>Success</b></span>"),
-      () => {
-        h.toChat("<span class='notice'>Unsecuring external locking mechanism...<br>Neural-net abolished.<br>Operation status: <b>FINISHED</b>.</span>");
-        this.unlockSuit();
-        this.iconState = "s-ninja";
-        for (const a of [...h.actions]) if (a.id.startsWith("ninja_") && a.id !== "ninja_init") h.removeAction(a.id);
-        h.updateIcon();
-        this.initialized = false;
-        this.busy = false;
-      },
-    ];
-    this.runSteps(steps);
-  }
-  runSteps(steps: (() => boolean | void)[]) {
-    const next = (i: number) => {
-      if (i >= steps.length || this.destroyed) return;
-      this.addTimer(() => {
-        if (steps[i]() === false) {
-          this.busy = false;
-          return;
+        if (U.stat === Stat.Dead || U.health <= 0) {
+          U.toChat("<span class='danger'><B>FÄAL ï¿½Rrï¿½R</B>: 344--93#ï¿½&&21 BRï¿½ï¿½N |/|/aVï¿½ PATT$RN <B>RED</B><br>A-A-aBï¿½rTï¿½NG...</span>");
+          this.unlockSuit();
+          this.sBusy = false;
+          return false;
         }
-        next(i + 1);
-      }, this.delay);
+        this.lockIcons(U);
+        U.updateIcon();
+        U.toChat("<span class='notice'>Linking neural-net interface...<br>Pattern</span> <font color='green'><B>GREEN</B></font><span class='notice'>, continuing operation.</span>");
+        return true;
+      },
+      () => (U.toChat("<span class='notice'>VOID-shift device status: <B>ONLINE</B>.<br>CLOAK-tech device status: <B>ONLINE</B>.</span>"), true),
+      () => (U.toChat(`<span class='notice'>Primary system status: <B>ONLINE</B>.<br>Backup system status: <B>ONLINE</B>.<br>Current energy capacity: <B>${displayEnergy(this.cell?.charge ?? 0)}</B>.</span>`), true),
+      () => {
+        U.toChat(`<span class='notice'>All systems operational. Welcome to <B>SpiderOS</B>, ${e(U.realName)}.</span>`);
+        this.sInitialized = true;
+        this.ntick();
+        this.sBusy = false;
+        return true;
+      },
+    ];
+    this.runSteps(steps, delay);
+  }
+
+  /** deinitialize(): only "No" stops it */
+  async deinitialize(delay = this.sDelay) {
+    if (this.affecting !== this.loc) return;
+    const U = this.affecting;
+    if (!U) return;
+    if ((await prompts.alert(U, "Are you certain you wish to remove the suit? This will take time and remove all abilities.", "", ["Yes", "No"])) === "No") return;
+    this.sBusy = true;
+    const say = (msg: string) => () => (U.toChat(msg), true);
+    this.runSteps([
+      say("<span class='notice'>Now de-initializing...</span>"),
+      say(`<span class='notice'>Logging off, ${e(U.realName)}. Shutting down <B>SpiderOS</B>.</span>`),
+      say("<span class='notice'>Primary system status: <B>OFFLINE</B>.<br>Backup system status: <B>OFFLINE</B>.</span>"),
+      () => {
+        U.toChat("<span class='notice'>VOID-shift device status: <B>OFFLINE</B>.<br>CLOAK-tech device status: <B>OFFLINE</B>.</span>");
+        this.cancelStealth();
+        return true;
+      },
+      say("<span class='notice'>Disconnecting neural-net interface...</span><font color='green'><B>Success</B></font><span class='notice'>.</span>"),
+      say("<span class='notice'>Disengaging neural-net interface...</span><font color='green'><B>Success</B></font><span class='notice'>.</span>"),
+      () => {
+        U.toChat("<span class='notice'>Unsecuring external locking mechanism...<br>Neural-net abolished.<br>Operation status: <B>FINISHED</B>.</span>");
+        this.unlockSuit();
+        U.updateIcon();
+        this.sInitialized = false;
+        this.sBusy = false;
+        return true;
+      },
+    ], delay);
+  }
+
+  private runSteps(steps: (() => boolean)[], delay: number) {
+    const next = (i: number) => {
+      if (i >= steps.length) return;
+      this.addTimer(() => {
+        if (steps[i]()) next(i + 1);
+      }, delay);
     };
     next(0);
   }
-  /** ntick(): the suit's running costs, once a second */
-  tick() {
-    if (!this.initialized || this.destroyed) return;
-    this.addTimer(() => this.tick(), 10);
-    if (!this.affecting || this.affecting.slots.wear_suit !== this) return this.terminate();
-    const cell = this.cell!;
-    if (cell.charge > 0) {
-      if (this.cooldown) this.cooldown--;
-      cell.charge = Math.max(0, cell.charge - this.cost - (this.stealth ? this.stealthCost : 0));
+
+  /** ntick(): the running costs, once a second while the suit is on */
+  ntick() {
+    if (!this.sInitialized) return;
+    if (!this.affecting) this.terminate();
+    else if (this.cell!.charge > 0) {
+      if (this.sCoold) this.sCoold--;
+      this.cell!.charge -= this.sCost;
+      if (this.stealth) this.cell!.charge -= this.sAcost;
     } else {
-      cell.charge = 0;
+      this.cell!.charge = 0;
       this.cancelStealth();
     }
+    if (!this.destroyed) this.addTimer(() => this.ntick(), 10);
   }
-  /** Removed from its ninja, the whole kit destroys itself */
-  terminate() {
-    for (const i of [this.hood, this.gloves, this.shoes]) if (i && !i.destroyed) i.qdel();
-    this.initialized = false;
-    this.qdel();
-  }
-  /** ninjacost(): returns true if the ability can't go ahead */
-  ninjaCost(cost: number, check: "stealth_cancel" | "smoke" | "adrenaline" | null = null) {
-    const h = this.affecting;
+
+  /** ninjacost(): true if the ability can't go ahead. The energy is spent before the other checks */
+  ninjacost(cost = 0, specificCheck = NinjaCheck.None): boolean {
+    const H = this.affecting;
     const cell = this.cell!;
-    if (cost && cell.charge < cost * 10) {
-      h?.toChat("<span class='warning'>Not enough energy!</span>");
+    const actualCost = cost * 10;
+    if (cost && cell.charge < actualCost) {
+      H?.toChat("<span class='warning'>Not enough energy!</span>");
       return true;
     }
-    cell.charge -= cost * 10;
-    if (check === "stealth_cancel") this.cancelStealth();
-    if (check === "smoke" && !this.smokeBombs) return h?.toChat("<span class='warning'>There are no more smoke bombs remaining!</span>"), true;
-    if (check === "adrenaline" && !this.adrenaline) return h?.toChat("<span class='warning'>You do not have any more adrenaline boosters!</span>"), true;
-    return this.cooldown > 0;
-  }
-  // ---- the abilities ----
-  smoke() {
-    const h = this.affecting;
-    if (!h || this.ninjaCost(0, "smoke")) return;
-    const t = h.getTurf();
-    if (t) cloud(t, 4, "/obj/effect/particle_effect/smoke/bad", 10);
-    h.playSound("sound/effects/bamf.ogg", 50, true);
-    this.smokeBombs--;
-    h.toChat(`<span class='notice'>There are <b>${this.smokeBombs}</b> smoke bombs remaining.</span>`);
-    this.cooldown = 1;
-  }
-  boost() {
-    const h = this.affecting;
-    if (!h || this.ninjaCost(0, "adrenaline")) return;
-    h.unconsciousUntil = h.stunnedUntil = h.knockdownUntil = h.paralyzedUntil = 0;
-    h.adjustStaminaLoss(-75);
-    h.stuttering = 0;
-    h.setResting(false, true);
-    h.reagents?.add("/datum/reagent/medicine/stimulants", 5);
-    h.say(pick(["A CORNERED FOX IS MORE DANGEROUS THAN A JACKAL!", "HURT ME MOOORRREEE!", "IMPRESSIVE!"]));
-    this.adrenaline--;
-    h.toChat(`<span class='notice'>There are <b>${this.adrenaline}</b> adrenaline boosts remaining.</span>`);
-    this.cooldown = 3;
-    this.addTimer(() => {
-      h.reagents?.add("/datum/reagent/uranium/radium", this.adrenalineTransfer);
-      h.toChat("<span class='danger'>You are beginning to feel the after-effect of the injection.</span>");
-    }, 70);
-  }
-  pulse() {
-    const h = this.affecting;
-    if (!h || this.ninjaCost(250, "stealth_cancel")) return;
-    h.playSound("sound/effects/empulse.ogg", 60, true);
-    empulse(h.getTurf(), 4, 6);
-    this.cooldown = 2;
-  }
-  star() {
-    const h = this.affecting;
-    if (!h || this.ninjaCost(10)) return;
-    const s = world.spawn<Item>("/obj/item/throwing_star/ninja", h.getTurf());
-    if (h.putInHands(s, false)) h.toChat("<span class='notice'>A throwing star has been created in your hand!</span>");
-    else s.qdel();
-    h.throwMode = true;
-    h.updateHud();
-  }
-  netPicker() {
-    const h = this.affecting;
-    if (!h) return;
-    const options = world.mobsInView(h, 7).filter((m): m is Human => m instanceof Human && m !== h);
-    h.client?.openWindow({ id: "picker:ninjanet", kind: "picker", title: "Capture who?", width: 280, height: 300, data: { ui: "ninja", action: "net", arg: "target", options: options.map((m) => ({ id: String(m.id), name: m.name })) } });
-  }
-  net(target: Human) {
-    const h = this.affecting;
-    if (!h || target.destroyed || !world.inView(h, target, 7)) return;
-    if (!target.client) return h.toChat("<span class='warning'>They will bring no honor to your Clan!</span>");
-    const t = target.getTurf()!;
-    if (t.contents.some((c) => c instanceof EnergyNet)) return h.toChat("<span class='warning'>They are already trapped inside an energy net!</span>");
-    // No shooting nets through walls
-    const from = h.getTurf()!;
-    const steps = Math.max(Math.abs(t.x - from.x), Math.abs(t.y - from.y));
-    for (let i = 1; i < steps; i++) {
-      const x = world.turfAt(Math.round(from.x + ((t.x - from.x) * i) / steps), Math.round(from.y + ((t.y - from.y) * i) / steps), from.z);
-      if (x?.density) return h.toChat("<span class='warning'>You may not use an energy net through solid obstacles!</span>");
+    cell.charge -= actualCost;
+    switch (specificCheck) {
+      case NinjaCheck.StealthCancel:
+        this.cancelStealth();
+        break;
+      case NinjaCheck.SmokeBomb:
+        if (!this.sBombs) {
+          H?.toChat("<span class='warning'>There are no more smoke bombs remaining!</span>");
+          return true;
+        }
+        break;
+      case NinjaCheck.Adrenaline:
+        if (!this.aBoost) {
+          H?.toChat("<span class='warning'>You do not have any more adrenaline boosters!</span>");
+          return true;
+        }
+        break;
     }
-    if (this.ninjaCost(200, "stealth_cancel")) return;
-    beam(h, target, "n_beam", "icons/effects/beam.dmi", 15);
-    h.say("Get over here!");
-    const n = world.spawn<EnergyNet>("/obj/structure/energy_net", t);
-    n.catch(target, h);
-    h.visibleMessage(`<span class='danger'>${e(h.name)} caught ${e(target.name)} with an energy net!</span>`, `<span class='notice'>You caught ${e(target.name)} with an energy net!</span>`);
+    return this.sCoold > 0;
   }
-  swordRecall() {
-    const h = this.affecting;
-    const k = this.katana;
-    if (!h) return;
-    if (!k || k.destroyed) return h.toChat("<span class='warning'>Could not locate Energy Katana!</span>");
-    if (h.holds(k)) return;
-    const inView = world.inView(h, k, 7);
-    const distance = k.z === h.z ? Math.max(Math.abs(k.x - h.x), Math.abs(k.y - h.y)) : 50;
-    if (this.ninjaCost(inView ? 0 : distance)) return;
-    const holder = k.loc;
-    if (holder instanceof Mob) {
-      holder.unequip(k, true);
-      k.forceMove(holder.getTurf());
-    } else k.forceMove(k.getTurf());
-    if (inView) {
-      doSparks(5, k);
-      h.visibleMessage(`<span class='danger'>${e(k.name)} flies towards ${e(h.name)}!</span>`, `<span class='warning'>You hold out your hand and ${e(k.name)} flies towards you!</span>`);
-      k.throwAt(h.getTurf()!, distance + 1, 2, h);
-    } else k.returnToOwner(h, true);
+
+  // ---- the abilities (n_suit_verbs) ----
+
+  /** ninjaboost(): wakes the wearer up, then the radium */
+  ninjaboost() {
+    if (this.ninjacost(0, NinjaCheck.Adrenaline)) return;
+    const H = this.affecting!;
+    H.unconsciousUntil = H.stunnedUntil = H.knockdownUntil = H.immobilizedUntil = H.paralyzedUntil = 0;
+    H.adjustStaminaLoss(-75);
+    H.stuttering = 0;
+    H.lying = false;
+    H.updateMobility();
+    H.reagents?.add("/datum/reagent/medicine/stimulants", 5);
+    H.say(pick(["A CORNERED FOX IS MORE DANGEROUS THAN A JACKAL!", "HURT ME MOOORRREEE!", "IMPRESSIVE!"]));
+    this.aBoost--;
+    H.toChat(`<span class='notice'>There are <B>${this.aBoost}</B> adrenaline boosts remaining.</span>`);
+    this.sCoold = 3;
+    this.addTimer(() => this.ninjaboostAfter(), 70);
   }
+  private ninjaboostAfter() {
+    const H = this.affecting;
+    H?.reagents?.add("/datum/reagent/uranium/radium", this.aTransfer);
+    H?.toChat("<span class='danger'>You are beginning to feel the after-effect of the injection.</span>");
+  }
+
+  /** ninjapulse(): disables nearby technology */
+  ninjapulse() {
+    if (this.ninjacost(250, NinjaCheck.StealthCancel)) return;
+    const H = this.affecting!;
+    H.getTurf()?.playSound("sound/effects/empulse.ogg", 60, true);
+    // Slightly weaker than the wizard's Disable Tech
+    empulse(H.getTurf(), 4, 6);
+    this.sCoold = 2;
+  }
+
+  /** ninjanet(): kidnapping */
+  async ninjanet() {
+    const H = this.affecting;
+    if (!H) return;
+    const options = world.mobsInView(H, 7).filter((m) => m !== H);
+    const picked = await prompts.choose(H, "Capture who?", options.map((m) => `${m.name} (${m.id})`));
+    const C = options.find((m) => `${m.name} (${m.id})` === picked);
+    if (!C || C.destroyed || !world.mobsInView(H, 7).includes(C) || C === H) return;
+    // Monkeys without a client can still step_to() out of the net, and netting the inactive is lame
+    if (!C.client) return void H.toChat(`<span class='warning'>${pThey(C, true)} will bring no honor to your Clan!</span>`);
+    const CT = C.getTurf();
+    const HT = H.getTurf();
+    if (!CT || !HT) return;
+    if (CT.contents.some((c) => c instanceof EnergyNet)) return void H.toChat(`<span class='warning'>${pThey(C, true)} are already trapped inside an energy net!</span>`);
+    // Nets through walls would be cheesy
+    if (getLine(HT, CT).some((T) => T.density)) return void H.toChat("<span class='warning'>You may not use an energy net through solid obstacles!</span>");
+    if (this.ninjacost(200, NinjaCheck.StealthCancel)) return;
+    beam(H, C, "n_beam", "icons/effects/beam.dmi", 15);
+    H.say("Get over here!");
+    const E = world.spawn<EnergyNet>("/obj/structure/energy_net", CT);
+    E.affecting = C as Living;
+    E.master = H;
+    H.visibleMessage(`<span class='danger'>${e(H.name)} caught ${e(C.name)} with an energy net!</span>`, `<span class='notice'>You caught ${e(C.name)} with an energy net!</span>`);
+    // The original unbuckles the ninja rather than the target, so a target already buckled stays as it is
+    if (C instanceof Living && !C.buckledTo) E.buckle(C);
+    E.startProcessing();
+  }
+
+  /** ninjasmoke() */
+  ninjasmoke() {
+    if (this.ninjacost(0, NinjaCheck.SmokeBomb)) return;
+    const H = this.affecting!;
+    const T = H.getTurf();
+    if (T) new SmokeSpread("/obj/effect/particle_effect/smoke/bad").setUp(4, T).start();
+    T?.playSound("sound/effects/bamf.ogg", 50, true);
+    this.sBombs--;
+    H.toChat(`<span class='notice'>There are <B>${this.sBombs}</B> smoke bombs remaining.</span>`);
+    this.sCoold = 1;
+  }
+
+  /** ninjastar() */
+  ninjastar() {
+    if (this.ninjacost(10)) return;
+    const H = this.affecting!;
+    const N = world.spawn<Item>("/obj/item/throwing_star/ninja", H);
+    if (H.putInHands(N)) H.toChat("<span class='notice'>A throwing star has been created in your hand!</span>");
+    else N.qdel();
+    // So they can quickly throw it
+    H.throwMode = true;
+    H.updateHud();
+  }
+
+  /** toggle_stealth() */
   toggleStealth() {
-    const h = this.affecting;
-    if (!h) return;
-    if (this.busy) return h.toChat("<span class='danger'>Stealth does not appear to work!</span>");
+    const U = this.affecting;
+    if (!U) return;
     if (this.stealth) return void this.cancelStealth();
-    if ((this.cell?.charge ?? 0) <= 0) return h.toChat("<span class='warning'>You don't have enough power to enable Stealth!</span>");
+    if (this.cell!.charge <= 0) return void U.toChat("<span class='warning'>You don't have enough power to enable Stealth!</span>");
     this.stealth = true;
-    h.alpha = 50;
-    h.visibleMessage(`<span class='warning'>${e(h.name)} vanishes into thin air!</span>`, "<span class='notice'>You are now mostly invisible to normal detection.</span>");
+    // animate(alpha = 50, time = 15): the client has no alpha animation, so it fades at once
+    U.alpha = 50;
+    U.visibleMessage(`<span class='warning'>${e(U.name)} vanishes into thin air!</span>`, "<span class='notice'>You are now mostly invisible to normal detection.</span>");
   }
-  cancelStealth() {
-    const h = this.affecting;
-    if (!h || !this.stealth) return false;
+
+  /** cancel_stealth() */
+  cancelStealth(): boolean {
+    const U = this.affecting;
+    if (!U || !this.stealth) return false;
     this.stealth = false;
-    h.alpha = 255;
-    h.visibleMessage(`<span class='warning'>${e(h.name)} appears from thin air!</span>`, "<span class='notice'>You are now visible.</span>");
+    U.alpha = 255;
+    U.visibleMessage(`<span class='warning'>${e(U.name)} appears from thin air!</span>`, "<span class='notice'>You are now visible.</span>");
     return true;
   }
-  /** Radium for adrenaline, smoke powder for smoke bombs, a bigger cell for a bigger battery */
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if (user !== this.affecting) return super.attackBy(item, user, params);
-    const r = (item as Item & { reagents?: { amount(p: string): number; remove(p: string, n: number): number } }).reagents;
-    if (r && item.isType("/obj/item/reagent_containers/glass")) {
-      if (r.amount("/datum/reagent/uranium/radium") >= this.adrenalineTransfer && this.adrenaline < this.adrenalineMax) {
-        r.remove("/datum/reagent/uranium/radium", this.adrenalineTransfer);
-        this.adrenaline++;
-        return user.toChat(`<span class='notice'>There are now ${this.adrenaline} adrenaline boosts remaining.</span>`), true;
-      }
-      if (r.amount("/datum/reagent/smoke_powder") >= this.adrenalineTransfer && this.smokeBombs < this.smokeMax) {
-        r.remove("/datum/reagent/smoke_powder", this.adrenalineTransfer);
-        this.smokeBombs++;
-        return user.toChat(`<span class='notice'>There are now ${this.smokeBombs} smoke bombs remaining.</span>`), true;
-      }
+
+  /** stealth() */
+  stealthAction() {
+    if (!this.sBusy) this.toggleStealth();
+    else this.affecting?.toChat("<span class='danger'>Stealth does not appear to work!</span>");
+  }
+
+  /** ninja_sword_recall(): free if it can see the katana, otherwise a cost by distance */
+  ninjaSwordRecall() {
+    const H = this.affecting!;
+    const K = this.energyKatana;
+    if (!K || K.destroyed) return void H.toChat("<span class='warning'>Could not locate Energy Katana!</span>");
+    if (K.loc === H) return;
+    const KT = K.getTurf();
+    const HT = H.getTurf();
+    const distance = KT && HT && KT.z === HT.z ? Math.max(Math.abs(KT.x - HT.x), Math.abs(KT.y - HT.y)) : 0;
+    let cost = 0;
+    let inview = true;
+    if (!world.inView(H, K, 7)) {
+      // The actual cost is ten times this, so five tiles is fifty energy
+      cost = distance;
+      inview = false;
     }
-    if (item instanceof Cell && this.cell && item.maxcharge > this.cell.maxcharge && this.gloves?.canDrain) {
-      user.toChat("<span class='notice'>Higher maximum capacity detected.<br>Upgrading...</span>");
-      void user.doAfter(this.delay, this).then((ok) => {
-        if (!ok || !this.gloves?.canDrain || !user.holds(item) || !this.cell) return user.toChat("<span class='danger'>Procedure interrupted. Protocol terminated.</span>");
-        user.unequip(item, true);
-        item.forceMove(this);
-        item.charge = Math.min(item.charge + this.cell.charge, item.maxcharge);
-        const old = this.cell;
-        old.charge = 0;
-        old.forceMove(user.getTurf());
-        user.putInHands(old);
-        this.cell = item;
-        user.toChat(`<span class='notice'>Upgrade complete. Maximum capacity: <b>${Math.round(item.maxcharge / 100)}</b>%</span>`);
+    if (this.ninjacost(cost)) return;
+    const holder = K.loc;
+    if (holder instanceof Mob) holder.unequip(K, true);
+    K.forceMove(KT);
+    if (inview) {
+      // Thrown back, hurting whoever's in the way
+      doSparks(5, K);
+      H.playSound("sparks", 50, true);
+      H.visibleMessage(`<span class='danger'>${e(theName(K.name))} flies towards ${e(H.name)}!</span>`, `<span class='warning'>You hold out your hand and ${e(theName(K.name))} flies towards you!</span>`);
+      // Reaching the ninja's tile is a hit on the ninja, who catches it
+      K.throwAt(HT!, distance + 1, K.throwSpeed, H, () => {
+        if (!K.destroyed && K.loc === H.getTurf()) K.catchThrow(H);
       });
+    } else K.returnToOwner(H, true);
+  }
+
+  /** attackby(): radium and smoke powder refill it, a bigger cell replaces its own, and data disks never have research */
+  override attackBy(I: Item, U: Mob, params?: Record<string, unknown>) {
+    // In case someone tries it without wearing the suit
+    if (U !== this.affecting) return super.attackBy(I, U, params);
+    if (I.isType("/obj/item/reagent_containers/glass")) {
+      const R = (I as Item & { reagents?: Reagents | null }).reagents;
+      if (R && R.has("/datum/reagent/uranium/radium", this.aTransfer) && this.aBoost < this.aMaxamount) {
+        R.remove("/datum/reagent/uranium/radium", this.aTransfer);
+        this.aBoost++;
+        U.toChat(`<span class='notice'>There are now ${this.aBoost} adrenaline boosts remaining.</span>`);
+        return true;
+      }
+      if (R && R.has("/datum/reagent/smoke_powder", this.aTransfer) && this.sBombs < this.sMaxamount) {
+        R.remove("/datum/reagent/smoke_powder", this.aTransfer);
+        this.sBombs++;
+        U.toChat(`<span class='notice'>There are now ${this.sBombs} smoke bombs remaining.</span>`);
+        return true;
+      }
+    } else if (I instanceof Cell) {
+      const old = this.cell!;
+      if (I.maxcharge > old.maxcharge && this.nGloves?.candrain) {
+        U.toChat("<span class='notice'>Higher maximum capacity detected.<br>Upgrading...</span>");
+        void U.doAfter(this.sDelay, this).then((ok) => {
+          if (!ok || !this.nGloves?.candrain) return void U.toChat("<span class='danger'>Procedure interrupted. Protocol terminated.</span>");
+          U.unequip(I, true);
+          I.forceMove(null);
+          I.charge = Math.min(I.charge + this.cell!.charge, I.maxcharge);
+          const oldCell = this.cell!;
+          oldCell.charge = 0;
+          U.putInHands(oldCell);
+          oldCell.corrupt();
+          oldCell.updateIcon();
+          this.cell = I;
+          U.toChat(`<span class='notice'>Upgrade complete. Maximum capacity: <b>${Math.round(I.maxcharge / 100)}</b>%</span>`);
+        });
+      }
+      return true;
+    } else if (I.isType("/obj/item/disk/tech_disk")) {
+      // The original checks a has_research that is never set, so no disk ever has any
+      U.toChat("<span class='notice'>No research information detected.</span>");
       return true;
     }
-    return super.attackBy(item, user, params);
+    return super.attackBy(I, U, params);
   }
 }
 
 export class NinjaGloves extends Clothing {
   override type = "/obj/item/clothing/gloves/space_ninja";
-  canDrain = false;
   draining = false;
-  minDrain = 200;
-  maxDrain = 400;
-  toggleDrain() {
-    const u = this.loc;
-    if (u instanceof Mob) u.toChat(`You <b>${this.canDrain ? "disable" : "enable"}</b> special interaction.`);
-    this.canDrain = !this.canDrain;
+  candrain = false;
+  mindrain = 200;
+  maxdrain = 400;
+
+  /** toggledrain() */
+  toggledrain() {
+    (this.loc as Mob | null)?.toChat?.(`You <b>${this.candrain ? "disable" : "enable"}</b> special interaction.`);
+    this.candrain = !this.candrain;
   }
+
   override examine(user: Mob) {
     const out = super.examine(user);
-    if (this.itemFlags & NODROP) out.push(`The energy drain mechanism is <b>${this.canDrain ? "active" : "inactive"}</b>.`);
+    if (this.itemFlags & NODROP && (this.loc as Human | null)?.slots?.wear_suit instanceof NinjaSuit) out.push(`The energy drain mechanism is <B>${this.candrain ? "active" : "inactive"}</B>.`);
     return out;
   }
-  /** Touch(): drain whatever's touched, if it holds power or research */
-  async touch(target: Atom, h: Human, suit: NinjaSuit) {
+
+  /** Touch(): drains what it touches. True ends the click; a drain of nothing, a hack or a shock goes on to the hand */
+  async touch(A: Atom): Promise<boolean> {
+    const H = this.loc as Human;
+    const suit = H.slots.wear_suit as NinjaSuit;
     this.draining = true;
-    let drained: number | null = null;
-    try {
-      drained = await drain(target, suit, h, this);
-    } finally {
-      this.draining = false;
-    }
-    if (drained === null) return false;
-    if (drained) h.toChat(`<span class='notice'>Gained <b>${Math.round(drained)}</b> of energy from ${e(target.name)}.</span>`);
-    else h.toChat(`<span class='danger'>${e(target.name)} has run dry of energy, you must find another source!</span>`);
-    return true;
+    const drained = await ninjadrainAct(A, suit, H, this);
+    this.draining = false;
+    if (typeof drained !== "number") return false;
+    if (drained) H.toChat(`<span class='notice'>Gained <B>${displayEnergy(drained)}</B> of energy from ${e(A.name)}.</span>`);
+    else H.toChat(`<span class='danger'>${e(theName(A.name).replace(/^the /, "The "))} has run dry of energy, you must find another source!</span>`);
+    return drained > 0;
   }
 }
-/** ninjadrain_act(): returns the energy drained, or null if it isn't something to drain */
-async function drain(target: Atom, suit: NinjaSuit, h: Human, g: NinjaGloves): Promise<number | null> {
-  const cell = suit.cell!;
+
+// ---- ninjaDrainAct.dm ----
+
+/** The drain loop the APC, SMES, mech and cyborg share: as much as the gloves take each second, until the suit is full */
+async function drainLoop(target: Atom, S: NinjaSuit, H: Human, G: NinjaGloves, available: () => number, take: (n: number) => void, sparkAt: Atom | null, needTarget = true): Promise<number> {
   let total = 0;
-  const loop = async (available: () => number, take: (n: number) => void, perStep = 10) => {
-    let full = false;
-    while (g.canDrain && available() > 0 && !full) {
-      let amount = rand(g.minDrain, g.maxDrain);
-      amount = Math.min(amount, available());
-      if (cell.charge + amount > cell.maxcharge) {
-        amount = cell.maxcharge - cell.charge;
-        full = true;
+  let maxcapacity = false;
+  while (G.candrain && available() > 0 && !maxcapacity) {
+    let drain = rand(G.mindrain, G.maxdrain);
+    if (available() < drain) drain = available();
+    if (S.cell!.charge + drain > S.cell!.maxcharge) {
+      drain = S.cell!.maxcharge - S.cell!.charge;
+      maxcapacity = true;
+    }
+    if (!(await H.doAfter(10, needTarget ? target : null))) break;
+    if (sparkAt) doSparks(5, sparkAt);
+    target.getTurf()?.playSound("sparks", 50, true);
+    take(drain);
+    S.cell!.give(drain);
+    total += drain;
+  }
+  return total;
+}
+
+/** AI_notify_hack(): every AI hears of it, with the turf it happened on */
+function aiNotifyHack(M: Atom) {
+  const location = M.getTurf();
+  const alertstr = `<span class='userdanger'>Network Alert: Hacking attempt detected${location ? ` in ${e(location.name)}` : ". Unable to pinpoint location"}</span>.`;
+  for (const p of world.players) if (p.mob?.isType("/mob/living/silicon/ai")) p.mob.toChat(alertstr);
+}
+
+/** The research console's and server's hack: the station's research copied into the suit */
+async function hackResearch(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): Promise<NinjaDrain> {
+  H.toChat(`<span class='notice'>Hacking ${e(theName(A.name))}...</span>`);
+  aiNotifyHack(A);
+  H.toChat("<span class='notice'>Copying files...</span>");
+  if ((await H.doAfter(S.sDelay, A)) && G.candrain && !A.destroyed) for (const id of station.researched) S.storedResearch.add(id);
+  H.toChat("<span class='notice'>Data analyzed. Process finished.</span>");
+  return NinjaDrain.RdHackFailed;
+}
+
+/** ninjadrain_act(): the energy drained, or what happened instead */
+async function ninjadrainAct(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): Promise<number | NinjaDrain> {
+  const sc = S.cell!;
+  if (A instanceof Apc) {
+    let total = 0;
+    const C = A.cell;
+    if (C && C.charge) {
+      total = await drainLoop(A, S, H, G, () => C.charge, (n) => C.use(n), A);
+      if (!(A.objFlags & EMAGGED)) {
+        G.flick("apc-spark");
+        A.getTurf()?.playSound("sparks", 50, true);
+        A.objFlags |= EMAGGED;
+        A.locked = false;
+        A.updateIcon();
       }
-      if (!(await h.doAfter(perStep, target))) break;
-      doSparks(5, target);
-      target.playSound("sparks", 50, true);
-      take(amount);
-      cell.give(amount);
-      total += amount;
-    }
-  };
-  if (target instanceof Apc) {
-    const C = target.cell;
-    if (!C || !C.charge) return 0;
-    await loop(() => C.charge, (n) => C.use(n));
-    if (!(target.objFlags & EMAGGED)) {
-      g.flick("apc-spark");
-      target.playSound("sparks", 50, true);
-      target.objFlags |= EMAGGED;
-      target.locked = false;
-      target.updateIcon();
     }
     return total;
   }
-  if (target instanceof Smes) {
-    await loop(() => target.charge, (n) => (target.charge -= n));
-    return total;
+  if (A instanceof Smes) {
+    if (!A.charge) return 0;
+    return drainLoop(A, S, H, G, () => A.charge, (n) => (A.charge -= n), A);
   }
-  if (target instanceof Cell) {
-    if (!target.charge || !g.canDrain || !(await h.doAfter(30, target))) return 0;
-    const got = target.charge;
-    if (cell.charge + got > cell.maxcharge) cell.charge = cell.maxcharge;
-    else cell.give(got);
-    target.charge = 0;
-    target.corrupt();
-    target.updateIcon();
+  if (A instanceof Cell) {
+    if (!A.charge) return 0;
+    if (!G.candrain || !(await H.doAfter(30, A))) return 0;
+    const got = A.charge;
+    if (sc.charge + got > sc.maxcharge) sc.charge = sc.maxcharge;
+    else sc.give(got);
+    A.charge = 0;
+    A.corrupt();
+    A.updateIcon();
     return got;
   }
-  if (target.isType("/obj/machinery/computer/rdconsole") || target.isType("/obj/machinery/rnd/server")) {
-    h.toChat(`<span class='notice'>Hacking ${e(target.name)}...</span>`);
-    const where = target.getTurf();
-    for (const p of world.players) if (p.mob?.isType("/mob/living/silicon/ai")) p.mob.toChat(`<span class='userdanger'>Network Alert: Hacking attempt detected${where ? ` in ${e(where.area.name)}` : ". Unable to pinpoint location"}</span>.`);
-    h.toChat("<span class='notice'>Copying files...</span>");
-    if (await h.doAfter(suit.delay, target) && g.canDrain) for (const id of station.researched) suit.storedResearch.add(id);
-    h.toChat("<span class='notice'>Data analyzed. Process finished.</span>");
-    return null;
+  if (A.isType("/obj/machinery/computer/rdconsole") || A.isType("/obj/machinery/rnd/server")) return hackResearch(A, S, H, G);
+  if (A instanceof Cable) {
+    let total = 0;
+    let maxcapacity = false;
+    const PN = A.powernet;
+    while (G.candrain && !maxcapacity && !A.destroyed) {
+      const drain = Math.round(rand(G.mindrain, G.maxdrain) / 2);
+      let drained = 0;
+      if (!PN || !(await H.doAfter(10, A))) break;
+      drained = Math.min(drain, A.delayedSurplus());
+      A.addDelayedload(drained);
+      // With no power on the net, the APCs pay
+      if (drained < drain) {
+        for (const T of PN.nodes) {
+          if (!(T instanceof Terminal) || !(T.master instanceof Apc)) continue;
+          const AP = T.master;
+          if (AP.operating && AP.cell && AP.cell.charge > 0) {
+            AP.cell.charge = Math.max(0, AP.cell.charge - 5);
+            drained += 5;
+          }
+        }
+      }
+      // The suit gets the whole drain, whatever was actually drawn
+      sc.give(drain);
+      if (sc.charge > sc.maxcharge) {
+        total += drained - (sc.charge - sc.maxcharge);
+        sc.charge = sc.maxcharge;
+        maxcapacity = true;
+      } else total += drained;
+      doSparks(5, S);
+    }
+    return total;
   }
-  return null;
+  if (A instanceof Mecha) {
+    A.occupantMessage("<span class='danger'>Warning: Unauthorized access through sub-route 4, block H, detected.</span>");
+    const C = A.cell;
+    if (!A.getCharge() || !C) return 0;
+    return drainLoop(A, S, H, G, () => C.charge, (n) => C.use(n), A);
+  }
+  if (A instanceof Cyborg) {
+    A.toChat("<span class='danger'>Warning: Unauthorized access through sub-route 12, block C, detected.</span>");
+    const C = A.cell;
+    if (!C || !C.charge) return 0;
+    return drainLoop(A, S, H, G, () => C.charge, (n) => C.use(n), A, false);
+  }
+  if (A instanceof Carbon) {
+    // A default cell holds ten shocks
+    if (!sc.charge || !sc.use(1000)) return NinjaDrain.MobShockFailed;
+    A.playSound("sparks", 50, true);
+    A.visibleMessage(`<span class='danger'>${e(H.name)} electrocutes ${e(A.name)} with ${pTheir(H)} touch!</span>`, `<span class='userdanger'>${e(H.name)} electrocutes you with ${pTheir(H)} touch!</span>`);
+    A.electrocuteAct(25, H);
+    return NinjaDrain.MobShock;
+  }
+  return NinjaDrain.Invalid;
 }
-// The gloves' touch, before anything else gets the click
+
+// human/UnarmedAttack(): the gloves' Touch() comes before the hand, and the hand goes on if they don't end the click
 world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
-  if (!(user instanceof Human) || user.getActiveHeld() || !user.adjacent(target) || target.isTurf()) return;
-  const g = user.slots.gloves;
-  const suit = user.slots.wear_suit;
-  if (!(g instanceof NinjaGloves) || !(suit instanceof NinjaSuit) || !g.canDrain || g.draining) return;
-  if (!(target instanceof Apc || target instanceof Smes || target instanceof Cell || target.isType("/obj/machinery/computer/rdconsole") || target.isType("/obj/machinery/rnd/server"))) return;
+  if (!(user instanceof Human) || user.stat !== Stat.Conscious || user.getActiveHeld() || target.isTurf() || !user.adjacent(target)) return;
+  if (user.missingLimbs.has(user.activeHand === 0 ? "l_arm" : "r_arm")) return;
+  const G = user.slots.gloves;
+  if (!(G instanceof NinjaGloves) || !G.candrain || G.draining || !(user.slots.wear_suit instanceof NinjaSuit)) return;
   result.handled = true;
-  void g.touch(target, user, suit);
+  void G.touch(target).then((ended) => {
+    if (!ended && !user.destroyed && !target.destroyed) world.events.emit("resumeUnarmedAttack", user, target);
+  });
 });
 
 // ---- the energy net ----
+/** /obj/structure/energy_net: thirty seconds, then off to the holding facility */
 export class EnergyNet extends Structure {
   override type = "/obj/structure/energy_net";
-  override density = true;
-  affecting: Human | null = null;
+  affecting: Living | null = null;
   master: Human | null = null;
+  /** Thirty seconds before the teleport */
+  check = 15;
   success = false;
-  countdown = 15;
-  catch(target: Human, master: Human) {
-    this.affecting = target;
-    this.master = master;
-    const t = this.getTurf()!;
-    if (target.buckledTo) (target.buckledTo as Atom & { unbuckle?(m: Living): void }).unbuckle?.(target);
-    target.forceMove(t);
-    target.buckledTo = this;
-    this.buckledMobs.push(target);
-    this.tick();
+
+  buckle(C: Living) {
+    C.forceMove(this.getTurf());
+    C.buckledTo = this;
+    this.buckledMobs.push(C);
+    C.updateHud();
   }
-  tick() {
+
+  /** START_PROCESSING(SSobj): every two seconds */
+  startProcessing() {
+    this.addTimer(() => this.process(), 20);
+  }
+
+  process() {
     if (this.destroyed) return;
-    const a = this.affecting;
-    if (!a || a.destroyed || a.loc !== this.loc) return void this.qdel();
-    if (this.countdown-- > 0) return void this.addTimer(() => this.tick(), 20);
-    this.success = true;
-    // Off to the holding facility, with nothing but a jumpsuit and shoes
-    const t = a.getTurf()!;
-    for (const i of [...a.contents]) if (i instanceof Item && i !== a.slots.w_uniform && i !== a.slots.shoes && !i.isType("/obj/item/organ") && !i.isType("/obj/item/implant")) {
-      a.unequip(i, true);
-      i.forceMove(t);
+    const A = this.affecting;
+    if (!A || A.destroyed || A.loc !== this.loc) return void this.qdel();
+    if (this.check > 0) {
+      this.check--;
+      return void this.startProcessing();
     }
-    world.spawn("/obj/effect/temp_visual/dir_setting/ninja/phase/out", t, { dir: a.dir });
-    this.visibleMessage(`${e(a.name)} suddenly vanishes!`);
-    this.release();
-    const holding = world.areas.get("/area/centcom/holding")?.turfs.filter((x) => !x.density) ?? [];
-    const dest = holding.length ? pick(holding) : null;
-    if (dest) a.forceMove(dest);
-    a.toChat("<span class='danger'>You appear in a strange place!</span>");
-    this.master?.toChat(`<span class='notice'><b>SUCCESS</b>: transport procedure of ${e(a.name)} complete.</span>`);
-    doSparks(5, a);
-    a.playSound("sound/effects/phasein.ogg", 25, true);
+    this.success = true;
     this.qdel();
+    if (A instanceof Human) {
+      // All they're left with are the uniform and shoes; the original doesn't force anything worn with NODROP
+      const T = A.getTurf();
+      for (const W of [...A.contents]) {
+        if (!(W instanceof Item) || W === A.slots.w_uniform || W === A.slots.shoes || W.isType("/obj/item/organ") || W.isType("/obj/item/bodypart")) continue;
+        if (W.itemFlags & NODROP) continue;
+        A.unequip(W, true);
+        W.forceMove(T);
+      }
+      // At least what they need to live
+      giveImportantForLife(A);
+    }
+    A.playSound("sound/effects/sparks4.ogg", 50, true);
+    world.spawn("/obj/effect/temp_visual/dir_setting/ninja/phase/out", A.getTurf(), { dir: A.dir });
+    // The net is already gone, so nobody sees it vanish
+    const facility = holdingFacility();
+    if (facility.length) A.forceMove(pick(facility));
+    A.toChat("<span class='danger'>You appear in a strange place!</span>");
+    if (this.master && !this.master.destroyed) this.master.toChat(`<span class='notice'><b>SUCCESS</b>: transport procedure of ${e(A.name)} complete.</span>`);
+    doSparks(5, A);
+    A.playSound("sound/effects/phasein.ogg", 25, true);
+    A.playSound("sound/effects/sparks2.ogg", 50, true);
+    world.spawn("/obj/effect/temp_visual/dir_setting/ninja/phase", A.getTurf(), { dir: A.dir });
   }
-  release() {
-    const a = this.affecting;
-    if (!a) return;
-    a.buckledTo = null;
-    this.buckledMobs = this.buckledMobs.filter((x) => x !== a);
-    a.updateHud();
+
+  /** Only the target is buckled in, and only destroying the net frees them */
+  userBuckleMob(): boolean {
+    return false;
   }
+  userUnbuckleMob(): boolean {
+    return false;
+  }
+
   override destroy() {
+    const A = this.affecting;
+    if (A) {
+      A.buckledTo = null;
+      this.buckledMobs = this.buckledMobs.filter((x) => x !== A);
+      A.updateHud();
+    }
     if (!this.success) {
-      const a = this.affecting;
-      this.release();
-      if (a && !a.destroyed) a.visibleMessage(`${e(a.name)} was recovered from the energy net!`, "You were recovered from the energy net!", "<span class='italics'>You hear a grunt.</span>", a);
-      this.master?.toChat("<span class='userdanger'>ERROR</span>: unable to initiate transport protocol. Procedure terminated.");
+      if (A && !A.destroyed) A.visibleMessage(`${e(A.name)} was recovered from the energy net!`, "You were recovered from the energy net!", "<span class='italics'>You hear a grunt.</span>", A);
+      if (this.master && !this.master.destroyed) this.master.toChat("<span class='userdanger'>ERROR</span>: unable to initiate transport protocol. Procedure terminated.");
     }
     super.destroy();
   }
@@ -554,37 +815,64 @@ export class EnergyNet extends Structure {
 export class EnergyKatana extends Item {
   override type = "/obj/item/energy_katana";
   dashToggled = true;
-  dash = new Dash(this, { charges: 3, maxCharges: 3, chargeRate: 30, name: "Dash", dashSound: "sound/magic/blink.ogg", rechargeSound: null, beamState: "blur", phaseIn: "/obj/effect/temp_visual/dir_setting/ninja/phase", phaseOut: "/obj/effect/temp_visual/dir_setting/ninja/phase/out" });
+  /** /datum/action/innate/dash/ninja: three charges, one back every three seconds, no recharge sound */
+  jaunt = new Dash(this, { charges: 3, maxCharges: 3, chargeRate: 30, rechargeSound: null, phaseIn: "/obj/effect/temp_visual/dir_setting/ninja/phase", phaseOut: "/obj/effect/temp_visual/dir_setting/ninja/phase/out" });
+
   override attackSelf(user: Mob) {
     this.dashToggled = !this.dashToggled;
     user.toChat(`<span class='notice'>You ${this.dashToggled ? "enable" : "disable"} the dash function on ${e(this.name)}.</span>`);
   }
+
+  /** afterattack(): the dash wherever it's clicked, and anything it touches that isn't a turf or an organic is emagged */
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (this.dashToggled && user instanceof Living && !proximity) this.dash.teleport(user, target);
-    // Machines and silicons get the full treatment: sparks, and an emag
-    if (proximity && (!(target instanceof Mob) || target.isType("/mob/living/silicon"))) {
+    if (this.dashToggled && user instanceof Living) this.jaunt.teleport(user, target);
+    if (proximity && ((target instanceof Obj && !target.isTurf()) || target instanceof Silicon)) {
       doSparks(5, this);
+      user.playSound("sparks", 50, true);
       user.playSound("sound/weapons/blade1.ogg", 50, true);
       target.emagAct(user);
     }
   }
+
+  /** pickup(): the dash button */
   override pickup(user: Mob) {
     super.pickup(user);
+    user.addAction({ id: "katana_dash", name: "Dash", desc: "Teleport to the targeted location.", icon: "icons/mob/actions/actions_items.dmi", state: "jetboot", isAvailable: () => this.jaunt.charges > 0, use: (m) => this.attackSelf(m) });
+    user.updateIcon();
     this.playSound("sound/items/unsheath.ogg", 25, true);
   }
-  /** Thrown at (or by) its ninja: caught */
-  throwImpact(hit: Atom) {
-    if (hit instanceof Human && hit.slots.wear_suit instanceof NinjaSuit && hit.slots.wear_suit.katana === this) this.returnToOwner(hit, false, true);
+  override dropped(user: Mob) {
+    super.dropped(user);
+    user.removeAction("katana_dash");
+    user.updateIcon();
   }
-  returnToOwner(h: Human, spark = true, caught = false) {
-    this.forceMove(h.getTurf());
-    if (spark) {
-      doSparks(5, this);
-      this.playSound("sparks", 50, true);
+
+  /** throw_impact(): its own ninja catches it, whoever threw it */
+  catchThrow(hitAtom: Atom): boolean {
+    if (hitAtom instanceof Human) {
+      const SN = hitAtom.slots.wear_suit;
+      if (SN instanceof NinjaSuit && SN.energyKatana === this) {
+        this.returnToOwner(hitAtom, false, true);
+        return true;
+      }
     }
-    let msg = h.putInHands(this, false) ? "Your Energy Katana teleports into your hand!" : h.equipToSlot(this, "belt") ? "Your Energy Katana teleports back to you, sheathing itself as it does so!" : "Your Energy Katana teleports to your location!";
-    if (caught) msg = this.loc === h ? "You catch your Energy Katana!" : "Your Energy Katana lands at your feet!";
-    h.toChat(`<span class='notice'>${msg}</span>`);
+    return false;
+  }
+
+  /** returnToOwner() */
+  returnToOwner(user: Mob, doSpark = true, caught = false) {
+    if (!(user instanceof Human)) return;
+    this.forceMove(user.getTurf());
+    if (doSpark) {
+      doSparks(5, this);
+      this.getTurf()?.playSound("sparks", 50, true);
+    }
+    let msg: string;
+    if (user.putInHands(this)) msg = "Your Energy Katana teleports into your hand!";
+    else if (user.equipToSlot(this, "belt")) msg = "Your Energy Katana teleports back to you, sheathing itself as it does so!</span>";
+    else msg = "Your Energy Katana teleports to your location!";
+    if (caught) msg = this.loc === user ? "You catch your Energy Katana!" : "Your Energy Katana lands at your feet!";
+    user.toChat(`<span class='notice'>${msg}</span>`);
   }
 }
 
@@ -636,9 +924,17 @@ export class Ninja extends AntagDatum {
   override showNameInCheckAntagonists = true;
   override name = "Ninja";
   override roleColor = "#00ff00";
-  helpingStation = Math.random() < 0.5;
+  override jobRank = SpecialRole.Ninja;
+  protected override antagMoodlet = "focused";
+  helpingStation = false;
   giveObjectives = true;
   giveEquipment = true;
+
+  constructor() {
+    super();
+    // Set before anything could have made it true, so only the admin's choice prevents hijacking
+    if (this.helpingStation) this.canHijack = HijackStance.Prevent;
+  }
   override onGain() {
     if (this.giveObjectives) this.addObjectives();
     this.addMemories();
@@ -692,7 +988,8 @@ export class Ninja extends AntagDatum {
           const [M, kill] = picked;
           const O = kill ? new AssassinateObjective(this.owner) : new ProtectObjective(this.owner);
           O.target = M;
-          O.explanationText = kill ? `Slay the ${M.current?.realName}, the ${M.assignedRole}.` : `Protect the ${M.current?.realName}, the ${M.assignedRole}, from harm.`;
+          const who = theName(M.current?.realName ?? "");
+          O.explanationText = kill ? `Slay ${who}, the ${M.assignedRole}.` : `Protect ${who}, the ${M.assignedRole}, from harm.`;
           this.objectives.push(O);
           break;
         }
@@ -717,11 +1014,43 @@ export class Ninja extends AntagDatum {
     this.objectives.push(new SurviveObjective(this.owner));
   }
   override greet() {
-    this.body?.client?.sendSound({ file: "sound/effects/ninja_greeting.ogg", volume: 100 });
-    this.body?.toChat("I am an elite mercenary assassin of the mighty Spider Clan. A <font color='red'><b>SPACE NINJA</b></font>!");
-    this.body?.toChat("Surprise is my weapon. Shadows are my armor. Without them, I am nothing. (Initialize your suit with its button to use abilities like stealth)!");
-    this.body?.toChat(`Officially, ${this.helpingStation ? "Nanotrasen" : "The Syndicate"} are my employer.`);
-    this.announceRole();
+    const current = this.owner?.current;
+    current?.client?.sendSound({ file: "sound/effects/ninja_greeting.ogg", volume: 100 });
+    current?.toChat("I am an elite mercenary assassin of the mighty Spider Clan. A <font color='red'><B>SPACE NINJA</B></font>!");
+    current?.toChat("Surprise is my weapon. Shadows are my armor. Without them, I am nothing. (//initialize your suit by right clicking on it, to use abilities like stealth)!");
+    current?.toChat(`Officially, ${this.helpingStation ? "Nanotrasen" : "The Syndicate"} are my employer.`);
+    this.owner?.announceObjectives();
+  }
+
+  /** admin_add(): the admin picks the kind of ninja */
+  override async adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
+    let adj: string;
+    switch (await prompts.choose(admin, "What kind of ninja?", ["Random", "Syndicate", "Nanotrasen", "No objectives"])) {
+      case "Random":
+        this.helpingStation = prob(50);
+        adj = "";
+        break;
+      case "Syndicate":
+        this.helpingStation = false;
+        adj = "syndie";
+        break;
+      case "Nanotrasen":
+        this.helpingStation = true;
+        adj = "friendly";
+        break;
+      case "No objectives":
+        this.giveObjectives = false;
+        adj = "objectiveless";
+        break;
+      default:
+        return;
+    }
+    if (this.helpingStation) this.canHijack = HijackStance.Prevent;
+    newOwner.assignedRole = SpecialRole.Ninja;
+    newOwner.specialRole = SpecialRole.Ninja;
+    newOwner.addAntagDatum(this);
+    messageAdmins(`${e(keyName(admin))} has ${adj} ninja'ed ${e(keyName(newOwner.current))}.`);
+    log(LogCategory.Admin, `${keyName(admin)} has ${adj} ninja'ed ${keyName(newOwner.current)}.`);
   }
 }
 const COMMAND = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"];
@@ -730,8 +1059,8 @@ const COMMAND = ["Captain", "Head of Personnel", "Head of Security", "Chief Engi
 registerPostEquip("/datum/outfit/ninja", (H) => {
   const S = H.slots.wear_suit;
   if (!(S instanceof NinjaSuit)) return;
-  if (H.slots.belt instanceof EnergyKatana) S.katana = H.slots.belt;
-  S.randomizeParams();
+  if (H.slots.belt instanceof EnergyKatana) S.energyKatana = H.slots.belt;
+  S.randomizeParam();
 });
 
 /** create_space_ninja(): a body with a random appearance and a ninja's name */
@@ -783,14 +1112,6 @@ class NinjaEvent extends GhostRole {
   }
 }
 registerEvent({ id: "ninja", name: "Space Ninja", path: "/datum/round_event_control/ninja", fallbackWeight: 10, maxOccurrences: 1, earliest: 40, minPlayers: 15, event: NinjaEvent });
-
-registerUI("ninja", (p, action, params) => {
-  const m = p.mob;
-  if (action !== "net" || !(m instanceof Human)) return;
-  const suit = m.slots.wear_suit;
-  const target = world.get(Number(params.target));
-  if (suit instanceof NinjaSuit && suit.initialized && target instanceof Human) suit.net(target);
-});
 
 registerType("/obj/item/clothing/suit/space/space_ninja", NinjaSuit);
 registerType("/obj/item/clothing/gloves/space_ninja", NinjaGloves);

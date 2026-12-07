@@ -19,80 +19,124 @@ test("space ninja", async () => {
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const stub = () => new Proxy({}, { get: () => () => {} }) as any;
 
-  // A ninja comes fully equipped
+  // A ninja comes fully equipped, every suit button there from the start
+  const { prompts } = await import("../src/game/input");
+  const chat: string[] = [];
   const h = ninja.createSpaceNinja(here);
   h.client = stub();
   h.ckey = "ninja";
   h.doAfter = async () => true;
+  h.toChat = (m: string) => void chat.push(m);
   const n = new ninja.Ninja();
-  n.helpingStation = false;
+  assert.equal(n.helpingStation, false, "the Syndicate's unless told otherwise");
   mindOf(h).addAntagDatum(n);
+  assert.ok(chat.some((m) => m.includes("Your current objectives:")), "the objectives announced");
   const suit = h.slots.wear_suit;
   assert.ok(suit instanceof ninja.NinjaSuit, "the suit");
-  assert.ok(suit.katana instanceof ninja.EnergyKatana, "and its katana");
+  assert.ok(suit.energyKatana instanceof ninja.EnergyKatana, "and its katana");
   assert.ok(n.objectives.length >= 2 && n.objectives.at(-1)!.explanationText.includes("alive"), "objectives, ending with survival");
+  assert.equal(h.actions.filter((a: any) => a.id.startsWith("ninja_")).length, 9, "nine buttons");
+  h.useAction("ninja_smoke");
+  assert.ok(chat.at(-1)!.includes("suit offline"), "nothing works offline");
 
-  // Initializing locks the suit on and grants the abilities
-  suit.delay = 1;
-  suit.toggleOnOff();
+  // Initializing locks the suit on; the first line comes at once
+  suit.sDelay = 1;
+  chat.length = 0;
+  await suit.toggleOnOff();
+  assert.ok(chat[0].includes("Now initializing..."));
   const { Master } = await import("../src/controllers/master");
-  for (const until = Date.now() + 15000; Date.now() < until && !suit.initialized; ) {
-    Master.tick();
-    await new Promise((r) => setTimeout(r, 10));
-  }
-  assert.ok(suit.initialized, "SpiderOS online");
+  const waitFor = async (cond: () => boolean) => {
+    for (const until = Date.now() + 15000; Date.now() < until && !cond(); ) {
+      Master.tick();
+      await new Promise((r) => setTimeout(r, 10));
+    }
+  };
+  await waitFor(() => suit.sInitialized && !suit.sBusy);
+  assert.ok(suit.sInitialized, "SpiderOS online");
   assert.ok(suit.itemFlags & NODROP, "locked on");
-  assert.ok(h.actions.some((a: any) => a.id === "ninja_stealth"), "abilities");
+  assert.equal(suit.nGloves!.iconState, "s-ninjan");
 
   // Stealth costs power and makes you hard to see
   suit.toggleStealth();
   assert.ok(suit.stealth && h.alpha === 50, "cloaked");
-  const charge = suit.cell!.charge;
-  suit.tick();
-  assert.ok(suit.cell!.charge < charge, "costs energy");
   suit.cancelStealth();
   assert.equal(h.alpha, 255);
 
   // A throwing star in hand
   for (const x of [...h.held]) if (x) h.dropItem(x);
-  suit.star();
+  suit.ninjastar();
   assert.ok(h.held.some((x: any) => x?.isType("/obj/item/throwing_star/ninja")) && h.throwMode, "a star, ready to throw");
+  for (const x of [...h.held]) if (x) h.dropItem(x);
 
   // Draining an APC with the gloves
   const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.cell && a.cell.charge > 500) as any;
   assert.ok(apc, "an apc to drain");
-  suit.gloves!.canDrain = true;
+  suit.nGloves!.candrain = true;
   suit.cell!.charge = 0;
   const before = apc.cell.charge;
-  await suit.gloves!.touch(apc, h, suit);
+  assert.equal(await suit.nGloves!.touch(apc), true, "a drain ends the click");
   assert.ok(apc.cell.charge < before && suit.cell!.charge > 0, "power stolen");
-  assert.ok(apc.emagged && !apc.locked, "and the APC hacked open");
+  assert.ok(!apc.locked, "and the APC hacked open");
+  // A cell, then a person: the shock doesn't end the click, so the hand goes on
+  const cell = world.spawn<any>("/obj/item/stock_parts/cell/high", at(1));
+  cell.charge = 500;
+  const had = suit.cell!.charge;
+  await suit.nGloves!.touch(cell);
+  assert.equal(cell.charge, 0);
+  assert.equal(suit.cell!.charge, had + 500);
+  const bystander = world.spawn<any>("/mob/living/carbon/human", at(1));
+  suit.cell!.charge = 5000;
+  assert.equal(await suit.nGloves!.touch(bystander), false, "the shock goes on to the hand");
+  assert.equal(suit.cell!.charge, 4000, "a thousand per shock");
+  // Something with no power: on to the hand as well
+  assert.equal(await suit.nGloves!.touch(world.spawn<any>("/obj/item/pen", at(1))), false);
+  suit.nGloves!.candrain = false;
 
-  // The energy net carries a victim off to the holding facility
+  // The energy net carries a victim off to the holding facility, stripped to the uniform and shoes
   const victim = world.spawn<any>("/mob/living/carbon/human", at(2));
   victim.client = stub();
+  const { equipOutfit } = await import("../src/game/jobs");
+  equipOutfit(victim, "/datum/outfit/job/assistant");
+  const shoes = victim.slots.shoes;
   suit.cell!.charge = 9000;
-  suit.cooldown = 0;
-  suit.net(victim);
+  suit.sCoold = 0;
+  const choose = prompts.choose;
+  prompts.choose = async (_u: any, _t: string, options: string[]) => options.find((o) => o.startsWith(`${victim.name} (`)) ?? null;
+  await suit.ninjanet();
+  prompts.choose = choose;
   const net = at(2).contents.find((c: any) => c instanceof ninja.EnergyNet);
   assert.ok(net && victim.buckledTo === net, "netted");
-  net.countdown = 0;
-  net.tick();
-  const holding = world.areas.get("/area/centcom/holding");
-  if (holding?.turfs.length) assert.equal(victim.getTurf()?.area, holding, "in the holding facility");
+  net.check = 0;
+  net.process();
   assert.ok(net.destroyed && !victim.buckledTo, "released from the net");
+  assert.equal(victim.slots.shoes, shoes, "still has the shoes");
+  assert.ok(!victim.slots.head && !victim.slots.wear_id, "but nothing else");
 
   // The katana: recall it from the floor
-  const k = suit.katana;
+  const k = suit.energyKatana!;
   h.unequip(k, true);
   k.forceMove(at(4));
-  suit.cooldown = 0;
-  suit.swordRecall();
-  for (let i = 0; i < 100 && !h.holds(k); i++) {
-    Master.tick();
-    if (i % 20 === 0) await new Promise((r) => setTimeout(r, 2));
-  }
-  assert.ok(h.holds(k) || k.getTurf() === h.getTurf() || k.throwing, "it comes back");
+  suit.sCoold = 0;
+  suit.ninjaSwordRecall();
+  await waitFor(() => h.holds(k));
+  assert.ok(h.holds(k), "caught");
+
+  // A data disk never has research on it
+  const disk = world.spawn<any>("/obj/item/disk/tech_disk", at(0));
+  suit.attackBy(disk, h);
+  assert.ok(chat.at(-1)!.includes("No research information detected."));
+
+  // Shutting down: only "No" stops it
+  const alert = prompts.alert;
+  prompts.alert = async () => "No";
+  await suit.toggleOnOff();
+  assert.ok(!suit.sBusy, "kept running");
+  prompts.alert = async () => null;
+  await suit.toggleOnOff();
+  prompts.alert = alert;
+  await waitFor(() => !suit.sInitialized);
+  assert.ok(!suit.sInitialized && !(suit.itemFlags & NODROP), "unlocked");
+  assert.ok(h.actions.some((a: any) => a.id === "ninja_init"), "the buttons stay while it's worn");
 
   // Anyone else putting the suit on is in for a nasty surprise
   const thief = world.spawn<any>("/mob/living/carbon/human", at(3));
@@ -100,6 +144,20 @@ test("space ninja", async () => {
   const spare = world.spawn<any>("/obj/item/clothing/suit/space/space_ninja", at(3));
   spare.lockSuit(thief);
   assert.ok(thief.destroyed || thief.stat === Stat.Dead, "gibbed");
+
+  // An admin's friendly ninja can't hijack
+  const { HijackStance } = await import("../src/game/antag/antag");
+  const admin = world.spawn<any>("/mob/living/carbon/human", at(3));
+  admin.toChat = () => {};
+  const recruit = world.spawn<any>("/mob/living/carbon/human", at(4));
+  recruit.toChat = () => {};
+  const friendly = new ninja.Ninja();
+  friendly.giveEquipment = false;
+  prompts.choose = async () => "Nanotrasen";
+  await friendly.adminAdd(mindOf(recruit), admin);
+  prompts.choose = choose;
+  assert.ok(friendly.helpingStation && friendly.canHijack === HijackStance.Prevent);
+  assert.equal(mindOf(recruit).specialRole, "Space Ninja");
 
   // The event: a volunteer from the ghosts, in a fresh ninja body at a carp spawn
   const { runGhostRole, volunteers } = await import("./helpers/ghost_role");

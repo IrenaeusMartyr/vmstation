@@ -157,6 +157,11 @@ function toolAct(item: Item, user: Mob, target: Atom): boolean {
   return out.handled;
 }
 
+// Gloves whose Touch() (the ninja's drain) didn't end the click hand it back to the unarmed attack
+world.events.on("resumeUnarmedAttack", (mob: Mob, target: Atom) => {
+  if (mob.stat === Stat.Conscious && mob.adjacent(target)) unarmedAttack(mob, target, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+});
+
 /** Clicking something next to you with an empty hand */
 function unarmedAttack(mob: Mob, target: Atom, params: ClickParams) {
   if (!mob.hasHands() && !(mob instanceof Living && (mob as any).unarmedAttackSpecial)) {

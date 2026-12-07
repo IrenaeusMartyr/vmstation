@@ -591,7 +591,8 @@ export class Mob extends Movable {
   }
   useAction(id: string) {
     const a = this.actions.find((x) => x.id === id);
-    if (a && this.canClick()) a.use(this);
+    // Trigger(): nothing happens while IsAvailable() says no
+    if (a && this.canClick() && (!a.isAvailable || a.isAvailable(this))) a.use(this);
   }
 
   // ---- life ----

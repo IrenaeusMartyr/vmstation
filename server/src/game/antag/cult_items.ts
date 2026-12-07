@@ -88,10 +88,11 @@ export class Dash {
     Object.assign(this, opts);
   }
   teleport(user: Living, target: Atom) {
+    // IsAvailable(): a charge left. Anything in view will do, a wall included
     if (this.charges <= 0) return false;
     const t = target.getTurf();
     const from = user.getTurf();
-    if (!t || !from || t.density || !world.inView(user, t, 7)) return false;
+    if (!t || !from || !world.inView(user, target, 7)) return false;
     const out = world.spawn(this.phaseOut, from, { dir: user.dir });
     user.forceMove(t);
     t.playSound(this.dashSound, 25, true);

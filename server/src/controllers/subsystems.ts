@@ -78,6 +78,11 @@ class ThrowingSubsystem extends Subsystem {
     const t = thing.throwing;
     thing.throwing = null;
     this.flying.delete(thing);
+    // A throw_impact() that returns before its parent's (a ninja catching their katana) skips hitby()
+    if (hit && (thing as { catchThrow?(hit: import("../engine/atom").Atom): boolean }).catchThrow?.(hit)) {
+      t?.callback?.();
+      return;
+    }
     if (hit) {
       hit.hitByThrown(thing, t?.speed ?? 1);
       (thing as any).throwImpact?.(hit, t?.thrower ?? null);
