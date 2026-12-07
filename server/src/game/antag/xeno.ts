@@ -12,27 +12,28 @@ import { registerType } from "../../engine/registry";
 import { createSpell, addSpell } from "../spells/spell";
 import { Trait } from "../../engine/traits";
 import type { HudPacket } from "@vmstation/shared";
-import { dirTo, turnDir } from "@vmstation/shared";
+import { dirTo } from "@vmstation/shared";
 import { Carbon, Human, adjustEarDamageOf } from "../mobs/human";
 import { takeOverallDamage } from "../mobs/bodyparts";
 import { Living } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
 import { Silicon, Cyborg, AI } from "../mobs/silicon";
-import { Organ, getOrgan, getOrganByType, organs } from "../medical/organs";
+import { Organ, getOrgan, getOrganByType } from "../medical/organs";
 import { getBodypart, ranZone } from "../mobs/bodyparts";
 import { airOf } from "../atmos/air";
 import { R_IDEAL_GAS_EQUATION, type GasMixture } from "../atmos/gas";
 import { BREATH_VOLUME } from "../medical/internal_organs/lungs";
-import { antiMagicCheck } from "../combat/anti_magic";
 import { followLink } from "../mobs/observer";
 import { registerEvent } from "../events/events";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { stationName } from "../station_name";
-import { pollGhosts } from "../ghost_poll";
-import { runTimedEvent } from "../events/round_event";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { SpecialRole } from "./roles";
+import { isStationLevel } from "../levels";
+import { VentPump } from "../atmos/unary_devices";
 import type { ClickParams } from "../click";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, shuffle } from "../util";
+import { pick, pickNTake, prob, rand, shuffle } from "../util";
 import { hasGravity } from "../power/gravity";
 import { SSticker } from "../ticker";
 import {
@@ -1100,33 +1101,60 @@ extraHudOverlays.push((viewer, target) => {
 
 // ---- the infestation event (events/alien_infestation.dm) ----
 
-registerEvent({ id: "alien_infestation", name: "Alien Infestation", path: "/datum/round_event_control/alien_infestation", fallbackWeight: 5, minPlayers: 10,
-  // canSpawnEvent(): never while a living alien has a player
-  canSpawn: () => ![...world.mobs].some((A) => A instanceof Alien && A.client && A.stat !== Stat.Dead),
-  run: () => void (async () => {
-    let spawncount = 1;
-    if (prob(50)) spawncount++;
-    const announceAt = rand(400, 450);
-    const vents = [...world.atoms.values()].filter((v) => v.isType("/obj/machinery/atmospherics/components/unary/vent_pump") && !(v as Atom & { welded?: boolean }).welded && world.levelsWithTrait("station").some((l) => l.z === v.z) && ((v as Atom & { networkSize?(): number }).networkSize?.() ?? 21) > 20);
-    if (!vents.length) return void messageAdmins("An event attempted to spawn an alien but no suitable vents were found. Shutting down.");
-    const candidates = (await pollGhosts("Do you want to play as an alien larva?", 30)).filter((p) => !p.roleBans.has("alien"));
-    if (!candidates.length) return;
-    while (spawncount > 0 && vents.length && candidates.length) {
-      const vent = vents.splice(Math.floor(Math.random() * vents.length), 1)[0];
-      const C = candidates.splice(Math.floor(Math.random() * candidates.length), 1)[0];
+/** A living alien with a player behind it (an alien in GLOB.player_list that isn't dead) */
+const livingAliens = () => [...world.mobs].some((A) => A instanceof Alien && A.client && A.stat !== Stat.Dead);
+
+class AlienInfestation extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/alien_infestation";
+  override announceWhen = 400;
+  override minimumRequired = 1;
+  override roleName = "alien larva";
+  override fakeable = true;
+  /** 50% chance of being incremented by one */
+  spawncount = 1;
+
+  override setup() {
+    this.announceWhen = rand(this.announceWhen, this.announceWhen + 50);
+    if (prob(50)) this.spawncount++;
+  }
+
+  override announce(fake: boolean) {
+    if (livingAliens() || fake) priorityAnnounce(`Unidentified lifesigns detected coming aboard ${stationName()}. Secure any exterior access, including ducting and ventilation.`, "Lifesign Alert", "sound/ai/aliens");
+  }
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    const vents: VentPump[] = [];
+    for (const tempVent of world.instancesOf(VentPump)) {
+      if (tempVent.destroyed || !isStationLevel(tempVent.z) || tempVent.welded) continue;
+      const tempVentParent = tempVent.parents[0];
+      // No parent vent
+      if (!tempVentParent) continue;
+      // Stops aliens getting stuck in small networks, like security's and virology's
+      if (tempVentParent.otherAtmosmch.size > 20) vents.push(tempVent);
+    }
+    if (!vents.length) {
+      messageAdmins("An event attempted to spawn an alien but no suitable vents were found. Shutting down.");
+      return SpawnStatus.MapError;
+    }
+    const candidates = await this.getCandidates(SpecialRole.Alien, SpecialRole.Alien);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    while (this.spawncount > 0 && vents.length && candidates.length) {
+      const vent = pickNTake(vents)!;
+      const C = pickNTake(candidates)!;
       const newXeno = world.spawn<Larva>("/mob/living/carbon/alien/larva", vent.loc);
-      const old = C.mob;
       C.setMob(newXeno);
-      if (old && old !== newXeno && old.isType("/mob/dead")) old.qdel();
-      spawncount--;
+      this.spawncount--;
       messageAdmins(`${e(C.ckey)} has been made into an alien by an event.`);
       log(LogCategory.Game, `${C.ckey} was spawned as an alien by an event.`);
+      this.spawnedMobs.push(newXeno);
     }
-    runTimedEvent({ announceWhen: announceAt / 2, announce: () => {
-      // Only announced while aliens live
-      if ([...world.mobs].some((A) => A instanceof Alien && A.client && A.stat !== Stat.Dead)) priorityAnnounce(`Unidentified lifesigns detected coming aboard ${stationName()}. Secure any exterior access, including ducting and ventilation.`, "Lifesign Alert", "sound/ai/aliens");
-    } });
-  })() });
+    return SpawnStatus.Successful;
+  }
+}
+
+registerEvent({ id: "alien_infestation", name: "Alien Infestation", path: "/datum/round_event_control/alien_infestation", fallbackWeight: 5, minPlayers: 10, event: AlienInfestation,
+  // canSpawnEvent(): never while a living alien has a player
+  canSpawn: () => !livingAliens() });
 
 registerType("/mob/living/carbon/alien", Alien);
 registerType("/mob/living/carbon/alien/humanoid", AlienHumanoid);
@@ -1137,6 +1165,3 @@ registerType("/mob/living/carbon/alien/humanoid/royal", AlienRoyal);
 registerType("/mob/living/carbon/alien/humanoid/royal/praetorian", AlienPraetorian);
 registerType("/mob/living/carbon/alien/humanoid/royal/queen", AlienQueen);
 registerType("/mob/living/carbon/alien/larva", Larva);
-
-void organs;
-void (null as Turf | null);

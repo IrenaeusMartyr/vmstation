@@ -17,7 +17,10 @@ import { Structure } from "../../objects/structures";
 import { SSobj } from "../../../controllers/subsystems";
 import { PROCESS_KILL } from "../../../controllers/master";
 import { CARDINALS } from "@vmstation/shared";
-import { pick, prob, rand } from "../../util";
+import { pick, pickNTake, prob, rand } from "../../util";
+import { RoundEvent } from "../../events/round_event";
+import { isStationLevel } from "../../levels";
+import { VentPump } from "../../atmos/unary_devices";
 import { log, LogCategory } from "../../../log";
 import { registerUI } from "../../ui";
 import { registerEvent } from "../../events/events";
@@ -345,25 +348,37 @@ registerUI("spiderdirective", (p, _a, params) => {
   if (m instanceof GiantSpider) m.directive = String(params.text ?? "").replace(/[<>]/g, "").slice(0, 256);
 });
 
-// events/spider_infestation.dm: spiderlings (mostly nurses) crawl out of station vents
-registerEvent({
-  id: "spider_infestation",
-  name: "Spider Infestation",
-  path: "/datum/round_event_control/spider_infestation",
-  fallbackWeight: 5,
-  maxOccurrences: 1,
-  minPlayers: 15,
-  run: () => {
-    const vents = [...world.atoms.values()].filter((a) => a.z === world.stationZ && a.isType("/obj/machinery/atmospherics/components/unary/vent_pump") && !(a as Atom & { welded?: boolean }).welded);
-    for (let n = rand(5, 8); n > 0 && vents.length; n--) {
-      const vent = vents.splice(rand(0, vents.length - 1), 1)[0];
-      const ling = world.spawn(prob(66) ? "/obj/structure/spider/spiderling/nurse" : "/obj/structure/spider/spiderling", vent.getTurf());
-      for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>A spiderling has crawled out of a vent at ${e(ling.getTurf()?.area.name ?? "?")}.</span>`);
+/** events/spider_infestation.dm: spiderlings, mostly nurses, crawl out of the station's vents */
+class SpiderInfestation extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/spider_infestation";
+  override announceWhen = 400;
+  spawncount = 1;
+
+  override setup() {
+    this.announceWhen = rand(this.announceWhen, this.announceWhen + 50);
+    this.spawncount = rand(5, 8);
+  }
+
+  override announce(_fake: boolean) {
+    priorityAnnounce(`Unidentified lifesigns detected coming aboard ${stationName()}. Secure any exterior access, including ducting and ventilation.`, "Lifesign Alert", "sound/ai/aliens");
+  }
+
+  override start() {
+    const vents: VentPump[] = [];
+    for (const tempVent of world.instancesOf(VentPump)) {
+      if (tempVent.destroyed || !isStationLevel(tempVent.z) || tempVent.welded) continue;
+      const tempVentParent = tempVent.parents[0];
+      if (tempVentParent && tempVentParent.otherAtmosmch.size > 20) vents.push(tempVent);
     }
-    // announceWhen = 400-450 event ticks of 2 seconds: the station hears about it 13 to 15 minutes later
-    setTimeout(() => priorityAnnounce(`Unidentified lifesigns detected coming aboard ${stationName()}. Secure any exterior access, including ducting and ventilation.`, "Lifesign Alert", "sound/ai/aliens"), rand(400, 450) * 2000);
-  },
-});
+    while (this.spawncount >= 1 && vents.length) {
+      const vent = pickNTake(vents)!;
+      const spawnType = prob(66) ? "/obj/structure/spider/spiderling/nurse" : "/obj/structure/spider/spiderling";
+      this.announceToGhosts(world.spawn(spawnType, vent.getTurf()));
+      this.spawncount--;
+    }
+  }
+}
+registerEvent({ id: "spider_infestation", name: "Spider Infestation", path: "/datum/round_event_control/spider_infestation", fallbackWeight: 5, maxOccurrences: 1, minPlayers: 15, event: SpiderInfestation });
 
 registerType("/mob/living/simple_animal/hostile/poison", PoisonAnimal);
 registerType(SPIDER, GiantSpider);

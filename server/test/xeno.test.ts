@@ -100,4 +100,20 @@ test("xeno life cycle", async () => {
     const q = w.spawn<any>("/mob/living/carbon/alien/humanoid/royal/praetorian", T);
     assert.ok(S.hasSpell(q, "/obj/effect/proc_holder/spell/aoe_turf/repulse/xeno"), "Tail Sweep");
   }
+
+  // The infestation: larvae crawl out of vents on big enough networks, one or two of them
+  {
+    const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+    const ev = await runGhostRole("alien_infestation", volunteers("xa", "xb", "xc"));
+    assert.ok(ev.announceWhen >= 400 && ev.announceWhen <= 450, "announced a while later");
+    assert.ok(ev.fakeable, "the false alarm can fake it");
+    const { SpawnStatus } = await import("../src/game/events/round_event");
+    if (ev.status === SpawnStatus.Successful) {
+      assert.ok(ev.spawnedMobs.length >= 1 && ev.spawnedMobs.length <= 2, "one or two larvae");
+      for (const L of ev.spawnedMobs) {
+        assert.ok(L.isType("/mob/living/carbon/alien/larva") && L.ckey, "a larva with a player");
+        assert.ok(L.getTurf().contents.some((v: any) => v.isType("/obj/machinery/atmospherics/components/unary/vent_pump")), "on a vent");
+      }
+    } else assert.equal(ev.status, SpawnStatus.MapError, "no big enough vent network");
+  }
 });

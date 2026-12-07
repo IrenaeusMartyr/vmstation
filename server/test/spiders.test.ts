@@ -58,4 +58,17 @@ test("giant spiders", async () => {
   ling.process();
   Math.random = realRandom;
   assert.ok(ling.destroyed, "grew up");
+
+  // The infestation: five to eight spiderlings out of vents on big networks, announced much later
+  {
+    const { SSevents, eventsRunning } = await import("../src/game/events/events");
+    const before = [...world.atoms.values()].filter((a: any) => a.isType("/obj/structure/spider/spiderling")).length;
+    SSevents.trigger("spider_infestation");
+    const ev = eventsRunning().at(-1) as any;
+    assert.ok(ev.announceWhen >= 400 && ev.announceWhen <= 450, "announced a while later");
+    const lings = [...world.atoms.values()].filter((a: any) => a.isType("/obj/structure/spider/spiderling")).length - before;
+    assert.ok(lings >= 5 && lings <= 8, `spiderlings (${lings})`);
+    const { stopTimedEvents } = await import("../src/game/events/round_event");
+    stopTimedEvents();
+  }
 });
