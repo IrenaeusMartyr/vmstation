@@ -157,7 +157,8 @@ export class Export {
     return true;
   }
   /** total_printout(): a line for the CentCom message */
-  printout(report: ExportReport) {
+  /** total_printout(): notes adds the crate recycling thanks */
+  printout(report: ExportReport, notes = true) {
     const total = report.totalValue.get(this) ?? 0;
     const n = report.totalAmount.get(this) ?? 0;
     if (!n || !total) return "";
@@ -168,7 +169,7 @@ export class Export {
     }
     if (this.message) msg += this.message;
     msg += ".";
-    if (this.is("/datum/export/large/crate")) msg += " Thanks for participating in Nanotrasen Crates Recycling Program.";
+    if (notes && this.is("/datum/export/large/crate")) msg += " Thanks for participating in Nanotrasen Crates Recycling Program.";
     return msg;
   }
 }

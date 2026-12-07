@@ -56,6 +56,25 @@ test("pirates", async () => {
   padControl.send();
   assert.equal(padControl.points, 500, "holochip sold at face value");
 
+  // The crew: the first pirate founds it and its loot objective on the ship's cargo hold, the next joins it
+  const { PirateAntag, PirateTeam } = await import("../src/game/ghost_roles");
+  const { mindOf } = await import("../src/game/mind");
+  const pirates = [0, 1].map((i) => {
+    const h = world.spawn<any>("/mob/living/carbon/human", pad.getTurf());
+    h.realName = h.name = `Mate Pirate${i}`;
+    h.toChat = () => {};
+    mindOf(h).addAntagDatum(new PirateAntag());
+    return h.mind.hasAntagDatum(PirateAntag);
+  });
+  assert.ok(pirates[0].crew instanceof PirateTeam && pirates[1].crew === pirates[0].crew, "one crew");
+  const loot = pirates[0].crew.objectives[0];
+  assert.equal(loot.cargoHold, padControl);
+  assert.ok(pirates.every((P: any) => P.objectives.includes(loot)), "the crew's objective on every pirate");
+  assert.match(loot.explanationText, /^Acquire loot and store 50000 of credits worth in .+ cargo hold\.$/);
+  const report = pirates[0].crew.roundendReport();
+  assert.ok(report.includes("Space Pirates were:") && report.includes("Total loot value : 500/50000 credits") && report.includes("The pirate crew has failed."));
+  assert.ok(/Loot stolen: <br>\+500 credits/.test(report), "the holochips sold");
+
   // The event: CentCom hails every station console with the pirates' demand; paying the whole ransom sends them away
   const { SSevents, eventsRunning } = await import("../src/game/events/events");
   const { stopTimedEvents } = await import("../src/game/events/round_event");

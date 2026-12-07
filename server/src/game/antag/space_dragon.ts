@@ -80,7 +80,7 @@ export class SpaceDragonAntag extends AntagDatum {
       "<b>Attacking dead bodies will allow me to gib them to restore health.</b>",
       "<b>From the wizard's writings, he had been studying this station and its hierarchy.  From this, I know who leads the station, and will kill them so the station underlings see me as their new leader.</b>",
     ]) d.toChat(l);
-    this.objectives.forEach((o, i) => d.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
+    this.owner?.announceObjectives();
     d.client?.sendSound({ file: "sound/magic/demon_attack1", volume: 100 });
   }
 }

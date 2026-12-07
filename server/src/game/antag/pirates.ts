@@ -229,6 +229,8 @@ export class PiratePadControl extends Computer {
   warmupTime = 100;
   sending = false;
   points = 0;
+  /** total_report: everything sold so far, for the round end loot listing */
+  totalReport: ExportReport | null = null;
   override initialize() {
     super.initialize();
     // LateInitialize(): the pad in range
@@ -308,6 +310,14 @@ export class PiratePadControl extends Computer {
       value += ex.totalValue.get(x) ?? 0;
     }
     this.statusReport = `Sold:<br>${lines.join("<br>")}`;
+    if (!this.totalReport) this.totalReport = ex;
+    else {
+      this.totalReport.exportedAtoms.push(...ex.exportedAtoms);
+      for (const [E, n] of ex.totalAmount) {
+        this.totalReport.totalAmount.set(E, (this.totalReport.totalAmount.get(E) ?? 0) + n);
+        this.totalReport.totalValue.set(E, (this.totalReport.totalValue.get(E) ?? 0) + (ex.totalValue.get(E) ?? 0));
+      }
+    }
     this.points += value;
     this.pad.visibleMessage(`<span class='notice'>${e(this.pad.name)} activates!</span>`);
     world.fx({ kind: "flick", target: this.pad.id, icon: this.pad.icon, state: this.pad.sendingState, duration: 1000, x: this.pad.x, y: this.pad.y } as never, this.pad);

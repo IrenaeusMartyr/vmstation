@@ -14,8 +14,9 @@ import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { getSpecies } from "./mobs/species";
 import { notifyGhosts } from "./mobs/observer";
-import { AntagDatum, AntagTeam, registerAntag } from "./antag/antag";
-import { Objective, ProtectObjectObjective } from "./antag/objective";
+import { AntagDatum, AntagTeam, allAntags, printPlayerList, registerAntag } from "./antag/antag";
+import { Objective, ProtectObjectObjective, consideredAlive } from "./antag/objective";
+import { SpecialRole } from "./antag/roles";
 import { PiratePadControl } from "./antag/pirates";
 import type { Atom } from "../engine/atom";
 import { Structure } from "./objects/structures";
@@ -288,40 +289,110 @@ export class SyndicateSpawn extends MobSpawn {
   }
 }
 
-// ---- space pirates ----
+// ---- space pirates (antagonists/pirate/pirate.dm) ----
 /** /datum/objective/loot: sell enough through the pirate ship's cargo hold */
-class LootObjective extends Objective {
+export class LootObjective extends Objective {
   override explanationText = "Acquire valuable loot and store it in designated area.";
-  private cargoHold: PiratePadControl | null = null;
-  private readonly targetValue = 50000;
-
-  constructor() {
-    super();
-    for (const P of world.instancesOf(PiratePadControl)) {
-      if (P.getTurf()?.area.isType("/area/shuttle/pirate")) {
-        this.cargoHold = P;
-        break;
-      }
-    }
-    this.updateExplanationText();
-  }
+  cargoHold: PiratePadControl | null = null;
+  readonly targetValue = 50000;
 
   override updateExplanationText(): void {
     const storageArea = this.cargoHold?.getTurf()?.area;
     if (storageArea) this.explanationText = `Acquire loot and store ${this.targetValue} of credits worth in ${storageArea.name} cargo hold.`;
   }
 
+  /** loot_listing(): the five most valuable exports sold */
+  lootListing(): string {
+    const report = this.cargoHold?.totalReport;
+    if (!report) return "Nothing";
+    const sorted = [...report.totalValue.entries()].sort((a, b) => b[1] - a[1]).map(([E]) => E);
+    return sorted.slice(0, 5).map((E) => E.printout(report, false)).join(", ");
+  }
+
+  getLootValue(): number {
+    return this.cargoHold?.points ?? 0;
+  }
+
   override checkCompletion(): boolean {
-    return super.checkCompletion() || (this.cargoHold?.points ?? 0) >= this.targetValue;
+    return super.checkCompletion() || this.getLootValue() >= this.targetValue;
   }
 }
+
+/** /datum/team/pirate */
+export class PirateTeam extends AntagTeam {
+  override type = "/datum/team/pirate";
+  override name = "Pirate crew";
+
+  /** forge_objectives(): the loot objective, tied to the cargo hold aboard the pirate shuttle */
+  forgeObjectives(): void {
+    const getbooty = new LootObjective();
+    getbooty.team = this;
+    for (const P of world.instancesOf(PiratePadControl)) {
+      if (P.getTurf()?.area.isType("/area/shuttle/pirate")) {
+        getbooty.cargoHold = P;
+        break;
+      }
+    }
+    getbooty.updateExplanationText();
+    this.objectives.push(getbooty);
+    for (const M of this.members) {
+      const P = M.hasAntagDatum(PirateAntag);
+      if (P) for (const o of this.objectives) if (!P.objectives.includes(o)) P.objectives.push(o);
+    }
+  }
+
+  override roundendReport(): string {
+    const parts = ["<span class='header'>Space Pirates were:</span>"];
+    const allDead = !this.members.some((M) => consideredAlive(M));
+    parts.push(printPlayerList(this.members));
+    parts.push("Loot stolen: ");
+    const L = this.objectives.find((o): o is LootObjective => o instanceof LootObjective)!;
+    parts.push(L.lootListing());
+    parts.push(`Total loot value : ${L.getLootValue()}/${L.targetValue} credits`);
+    if (L.checkCompletion() && !allDead) parts.push("<span class='greentext big'>The pirate crew was successful!</span>");
+    else parts.push("<span class='redtext big'>The pirate crew has failed.</span>");
+    return `<div class='panel redborder'>${parts.join("<br>")}</div>`;
+  }
+}
+
+/** /datum/antagonist/pirate */
 export class PirateAntag extends AntagDatum {
   override type = "/datum/antagonist/pirate";
   override name = "Space Pirate";
+  override jobRank = SpecialRole.Traitor;
+  override roundendCategory = "space pirates";
+  crew: PirateTeam | null = null;
+
   override greet() {
-    this.body?.toChat("<span class='boldannounce'>You are a Space Pirate!</span>");
-    this.body?.toChat("<B>The station refused to pay for your protection, protect the ship, siphon the credits from the station and raid it for even more loot.</B>");
-    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
+    this.owner?.current?.toChat("<span class='boldannounce'>You are a Space Pirate!</span>");
+    this.owner?.current?.toChat("<B>The station refused to pay for your protection, protect the ship, siphon the credits from the station and raid it for even more loot.</B>");
+    this.owner?.announceObjectives();
+  }
+
+  override getTeam(): PirateTeam | null {
+    return this.crew;
+  }
+
+  /** create_team(): join the crew any other pirate already has, or found one */
+  override createTeam(newTeam: AntagTeam | null) {
+    if (!newTeam) {
+      for (const P of allAntags) {
+        if (!(P instanceof PirateAntag) || !P.owner) continue;
+        if (P.crew) {
+          this.crew = P.crew;
+          return;
+        }
+      }
+      this.crew = new PirateTeam();
+      this.crew.forgeObjectives();
+      return;
+    }
+    if (newTeam instanceof PirateTeam) this.crew = newTeam;
+  }
+
+  override onGain() {
+    if (this.crew) for (const o of this.crew.objectives) if (!this.objectives.includes(o)) this.objectives.push(o);
+    super.onGain();
   }
 }
 export class PirateSpawn extends MobSpawn {
@@ -335,11 +406,7 @@ export class PirateSpawn extends MobSpawn {
   override special(m: Living) {
     const names = jsonStrings<{ beginnings: string[]; endings: string[] }>("pirates.json");
     m.realName = m.name = `${this.rank} ${pick(names.beginnings)}${pick(names.endings)}`;
-    if (m instanceof Human) {
-      const a = new PirateAntag();
-      a.objectives.push(new LootObjective());
-      mindOf(m).addAntagDatum(a);
-    }
+    mindOf(m).addAntagDatum(new PirateAntag());
   }
   override leaves() {
     return "/obj/structure/showcase/machinery/oldpod/used";
