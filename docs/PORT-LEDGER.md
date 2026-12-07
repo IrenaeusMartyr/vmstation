@@ -291,7 +291,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | RCD and RPD | 🟡 | A | `RCD.dm` has 242 unmatched lines (window type, airlock access, the radial menu). Floors and walls are built with `PlaceOnTop`, as in the original, so deconstructing them uncovers what was underneath. |
 | Defibrillator | 🟡 | A | `defib.dm` paddles have 229 unmatched lines. |
 | His Grace | 🟡 | A | 166 unmatched lines. |
-| Chrono suit | ❌ | A | `chronosuit.dm` 151 unmatched lines. |
+| Chrono suit | ✅ | A | `items/chronosuit.ts` ports `chronosuit.dm`: the suit and helmet (mounting the helmet, locking both on, the boot and shutdown text, the cooldown), the chronos view steered with the movement keys through the new `Mob.remoteControl` (`remote_control`), the walk to where the view stops (exposed belt, back and held items left behind unless chronosafe, the phases, the move delay), Teleport Now, EMPs and losing the helmet forcing a hard landing. The colour-matrix fade is approximated with colour and alpha steps, and the target display (a `vis_contents` screen object showing the body at the centre of the view) has no equivalent. Covered by `test/chronosuit.test.ts`. |
 | Guns: ballistic, energy, magic, misc | 🟡 | A | 42 to 63%. `gun.dm` and `ballistic.dm` core procs (`process_chamber`, `rack`, `drop_bolt`, magazine handling) need a read. Firing pins were ported faithfully (33d8284f). |
 | Projectiles | 🟡 | A | 49 to 81%. Ricochet and hitscan collision storage unmatched. |
 | Clothing | 🟡 | A | 43 to 78% by category. Outfits at 0% (they are typetree data). Spacesuits and hardsuits at 68%. Flight suits exist. |

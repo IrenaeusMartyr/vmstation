@@ -106,6 +106,8 @@ export class Mob extends Movable {
   } | null = null;
   /** for mobs that are an AI eye / camera: where the view is centered. null = on us */
   eye: Atom | null = null;
+  /** remote_control: something the movement keys steer instead of us, wherever the view is */
+  remoteControl: (Atom & { remoteMove(user: Mob, dir: number): void }) | null = null;
   /** machine: the machine being used (set_machine); its check_eye() runs every Life() */
   machine: (Atom & { checkEye?(user: Mob): void; onUnsetMachine?(user: Mob): void }) | null = null;
   /** set_machine() */
@@ -278,7 +280,7 @@ export class Mob extends Movable {
   relayMove(dir: number) {
     const now = Date.now();
     // camera_advanced remote control: the keys move the remote eye instead of us
-    const remote = this.eye as (Atom & { remoteMove?(user: Mob, dir: number): void }) | null;
+    const remote = this.remoteControl ?? (this.eye as (Atom & { remoteMove?(user: Mob, dir: number): void }) | null);
     if (remote?.remoteMove) {
       remote.remoteMove(this, dir);
       this.nextStep = now + 50;
