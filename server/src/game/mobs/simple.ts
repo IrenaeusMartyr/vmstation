@@ -2,7 +2,7 @@
 // Most of them are all data (the typetree has their stats), this is the shared brain
 import type { HudPacket } from "@vmstation/shared";
 import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
-import { Living } from "./living";
+import { Living, type DamageKind } from "./living";
 import { type Mob, Stat, Intent } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
@@ -49,6 +49,8 @@ export class SimpleAnimal extends Living {
   harmIntentDamage = 3;
   meleeDamageLower = 0;
   meleeDamageUpper = 0;
+  /** melee_damage_type: what its attacks deal (swarmers shock for stamina) */
+  meleeDamageType: DamageKind = "brute";
   attacktext = "attacks";
   attackSound: string | null = null;
   friendlyVerb = "nuzzles";
@@ -157,7 +159,7 @@ export class SimpleAnimal extends Living {
         this.toChat(`<span class='warning'>You don't want to hurt ${escapeHtml(target.name)}!</span>`);
         return true;
       }
-      target.attackedUnarmed(this, rand(this.meleeDamageLower, this.meleeDamageUpper), this.attacktext, this.attackSound ?? "sound/weapons/punch1.ogg");
+      target.attackedUnarmed(this, rand(this.meleeDamageLower, this.meleeDamageUpper), this.attacktext, this.attackSound ?? "sound/weapons/punch1.ogg", this.meleeDamageType);
       return true;
     }
     if (target instanceof Obj && !target.isType("/obj/item")) {
@@ -442,7 +444,7 @@ export class HostileAnimal extends SimpleAnimal {
     this.lastAttack = Date.now();
     this.faceAtom(t);
     const dmg = rand(this.meleeDamageLower, this.meleeDamageUpper);
-    t.attackedUnarmed(this, dmg, this.attacktext, this.attackSound ?? "sound/weapons/bite.ogg");
+    t.attackedUnarmed(this, dmg, this.attacktext, this.attackSound ?? "sound/weapons/bite.ogg", this.meleeDamageType);
   }
 }
 

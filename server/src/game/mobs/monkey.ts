@@ -58,7 +58,6 @@ export class Monkey extends Carbon {
   disposingBody = false;
   override initialize() {
     super.initialize();
-    if (!this.name || this.name === "monkey") this.name = `monkey (${rand(1, 999)})`;
     this.realName = this.name;
     // create_internal_organs() (medical/organs.ts)
     world.events.emit("monkeyCreated", this);

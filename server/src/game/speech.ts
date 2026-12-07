@@ -538,6 +538,9 @@ function pronoun(A: Atom, which: "their" | "them"): string {
 
 /** say_mod(): the verb a speaker uses for this message */
 export function sayMod(speaker: Atom, input: string, mode: string | null): string {
+  // simple_animal/say_mod(): the say verb is picked from speak_emote, and kept
+  const emotes = (speaker as Atom & { speakEmote?: unknown }).speakEmote;
+  if (Array.isArray(emotes) && emotes.length) (speaker as Atom & { verbSay?: string }).verbSay = String(pick(emotes));
   if (speaker instanceof Living) {
     // human/say_mod(): the species' verb, and slurring before anything else
     if (speaker instanceof Human && speaker.slurring) return "slurs";

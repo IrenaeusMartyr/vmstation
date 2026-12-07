@@ -140,8 +140,15 @@ export class Living extends Mob {
     return !(this.digitalInvis && m.isType("/mob/living/silicon/ai"));
   }
 
+  /** unique_name: a number after the name, so a swarm of them can be told apart */
+  uniqueName = 0;
+
   override initialize() {
     super.initialize();
+    if (this.uniqueName) {
+      this.name = `${this.name} (${rand(1, 1000)})`;
+      this.realName = this.name;
+    }
     world.mobs.add(this);
     this.updateHealth();
   }

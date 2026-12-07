@@ -5,19 +5,24 @@
 // would wreck the station outright (the engine, the AI's comms, the nuke, airlocks to space...)
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob, type MobAction } from "../../engine/mob";
+import { Intent, Stat, type Mob, type MobAction } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
-import type { Turf } from "../../engine/turf";
-import { Obj } from "../../engine/obj";
+import { Movable } from "../../engine/movable";
+import { Obj, INDESTRUCTIBLE } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
+import { typeExists } from "../../engine/typetree";
 import { HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer, notifyGhosts } from "../mobs/observer";
-import { registerSpawner, unregisterSpawner } from "../mob_spawn";
+import { Silicon, Cyborg } from "../mobs/silicon";
+import { BrainMob } from "../mobs/brain";
+import { Observer, followLink, notifyGhosts } from "../mobs/observer";
+import { MobSpawn } from "../mob_spawn";
 import { Machinery } from "../machinery/machinery";
-import { registerUI } from "../ui";
+import { componentParts } from "../machinery/construction";
+import { Stack } from "../items/items";
+import { prompts } from "../input";
+import { sayQuote } from "../speech";
 import { registerEvent } from "../events/events";
 import { printCommandReport } from "../machinery/comms";
 import { commandName } from "../station_name";
@@ -31,203 +36,425 @@ import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
 const SWARMER = "/mob/living/simple_animal/hostile/swarmer";
+/** CLICK_CD_MELEE */
+const CLICK_CD_MELEE = 8;
+/** MAX_MESSAGE_LEN, stripped_input()'s limit */
+const MAX_MESSAGE_LEN = 1024;
+/** EXPLODE_LIGHT */
+const EXPLODE_LIGHT = 3;
 
-/** Machines and things swarmers won't touch, with their reason (the swarmer_act overrides) */
-const REFUSE: [string, string][] = [
-  ["/obj/item/gun", "This object is an energy or projectile weapon. Interaction would be dangerous."],
-  ["/obj/structure/cable", "Disrupting the power grid would bring no benefit to us. Aborting."],
-  ["/obj/item/stack/cable_coil", "This object does not contain enough materials to work with."],
-  ["/obj/machinery/atmospherics", "Destroying this object would compromise the atmosphere. Aborting."],
-  ["/obj/structure/disposalpipe", "Destroying this object would compromise the disposal network. Aborting."],
-  ["/obj/machinery/door", "Disrupting this would endanger the station's atmosphere. Aborting."],
-  ["/obj/machinery/camera", "Disrupting this would alert the station's security. Aborting."],
-  ["/obj/machinery/particle_accelerator/control_box", "Disrupting the power grid would bring no benefit to us. Aborting."],
-  ["/obj/machinery/field/generator", "Destroying this object would cause a catastrophic chain reaction. Aborting."],
-  ["/obj/machinery/gravity_generator", "Destroying this object would cause a catastrophic chain reaction. Aborting."],
-  ["/obj/machinery/turretid", "Disrupting this would endanger us. Aborting."],
-  ["/obj/machinery/chem_dispenser", "The volatile chemicals in this machine would destroy us. Aborting."],
-  ["/obj/machinery/nuclearbomb", "This device's destruction would result in the extermination of everything in the area. Aborting."],
-  ["/obj/effect/rune", "Searching... sensor malfunction! Target lost. Aborting."],
-  ["/obj/structure/reagent_dispensers/fueltank", "Destroying this object would cause a chain reaction. Aborting."],
-  ["/obj/machinery/portable_atmospherics/canister", "An inhospitable area may be created as a result of destroying this object. Aborting."],
-  ["/obj/machinery/telecomms", "This communications relay should be preserved, it will be a useful resource to our masters in the future. Aborting."],
-  ["/obj/machinery/deepfryer", "This kitchen appliance should be preserved, it will make delicious unhealthy snacks for our masters in the future. Aborting."],
-  ["/obj/machinery/power", "Disrupting the power grid would bring no benefit to us. Aborting."],
-  ["/obj/machinery/gateway", "This bluespace source will be important to us later. Aborting."],
-  ["/obj/machinery/porta_turret", "Attempting to dismantle this machine would result in an immediate counterattack. Aborting."],
-  ["/obj/machinery/light", "Disrupting the power grid would bring no benefit to us. Aborting."],
-  ["/obj/structure/swarmer", "We cannot integrate our own structures."],
-];
+/** IntegrateAmount() overrides by type; anything else with iron or glass gives one */
+const INTEGRATE_AMOUNTS: Record<string, number> = {
+  "/obj/effect/mob_spawn/swarmer": 50,
+  "/obj/item/deactivated_swarmer": 50,
+  "/obj/item/clockwork/alloy_shards": 10,
+  "/obj/item/clockwork/alloy_shards/large": 3,
+  "/obj/item/clockwork/alloy_shards/medium": 2,
+  "/obj/item/clockwork/alloy_shards/medium/gear_bit/large": 4,
+  "/obj/item/clockwork/alloy_shards/small": 1,
+  "/obj/item/stack/tile/brass": 5,
+};
+
+/** The most specific of these types the atom is, as DM picks an override */
+function mostSpecific<T>(A: Atom, table: Record<string, T>): T | undefined {
+  let best: string | null = null;
+  for (const p of Object.keys(table)) if (A.isType(p) && (!best || p.length > best.length)) best = p;
+  return best ? table[best] : undefined;
+}
+
+/** IntegrateAmount() */
+function integrateAmount(A: Atom): number {
+  const own = mostSpecific(A, INTEGRATE_AMOUNTS);
+  if (own !== undefined) return own;
+  if (!(A instanceof Item)) return 0;
+  const m = A.materials;
+  return m && (m["/datum/material/iron"] || m["/datum/material/glass"]) ? 1 : 0;
+}
+
+/** The swarmer_act() overrides that only refuse, with what they tell the swarmer */
+const REFUSALS: Record<string, string> = {
+  "/obj/machinery/chem_dispenser": "The volatile chemicals in this machine would destroy us. Aborting.",
+  "/obj/machinery/nuclearbomb": "This device's destruction would result in the extermination of everything in the area. Aborting.",
+  "/obj/effect/rune": "Searching... sensor malfunction! Target lost. Aborting.",
+  "/obj/structure/reagent_dispensers/fueltank": "Destroying this object would cause a chain reaction. Aborting.",
+  "/obj/structure/cable": "Disrupting the power grid would bring no benefit to us. Aborting.",
+  "/obj/machinery/portable_atmospherics/canister": "An inhospitable area may be created as a result of destroying this object. Aborting.",
+  "/obj/machinery/telecomms": "This communications relay should be preserved, it will be a useful resource to our masters in the future. Aborting.",
+  "/obj/machinery/deepfryer": "This kitchen appliance should be preserved, it will make delicious unhealthy snacks for our masters in the future. Aborting.",
+  "/obj/machinery/power": "Disrupting the power grid would bring no benefit to us. Aborting.",
+  "/obj/machinery/gateway": "This bluespace source will be important to us later. Aborting.",
+  // Wiring would be too effective as a resource
+  "/obj/item/stack/cable_coil": "This object does not contain enough materials to work with.",
+  "/obj/machinery/porta_turret": "Attempting to dismantle this machine would result in an immediate counterattack. Aborting.",
+  "/obj/machinery/porta_turret_cover": "Attempting to dismantle this machine would result in an immediate counterattack. Aborting.",
+  "/mob/living/simple_animal/slime": "This biological resource is somehow resisting our bluespace transceiver. Aborting.",
+  "/obj/machinery/droneDispenser/swarmer": "This object is receiving unactivated swarmer shells to help us. Aborting.",
+  "/obj/structure/destructible/clockwork/massive/celestial_gateway": "This object is multiplying existing resources. Aborting.",
+  "/obj/machinery/hydroponics/soil": "This object does not contain enough materials to work with.",
+  // The second of the generator's two overrides, which is the one that counts
+  "/obj/machinery/field/generator": "Destroying this object would cause a catastrophic chain reaction. Aborting.",
+  "/obj/machinery/field/containment": "This object does not contain solid matter. Aborting.",
+  "/obj/machinery/power/shieldwallgen": "Destroying this object would have an unpredictable effect on structure integrity. Aborting.",
+  "/obj/machinery/shieldwall": "This object does not contain solid matter. Aborting.",
+};
+
+/** The walls, windows and doors whose loss would open the station to space or the supermatter. Tells the swarmer why */
+function breachRisk(A: Atom, S: Swarmer): boolean {
+  const T0 = A.getTurf();
+  if (!T0) return false;
+  const isonshuttle = T0.area.isType("/area/shuttle");
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      const T = world.turfAt(T0.x + dx, T0.y + dy, T0.z);
+      if (!T) continue;
+      const area = T.area;
+      if (T.isType("/turf/open/space") || (!isonshuttle && (area.isType("/area/shuttle") || area.isType("/area/space"))) || (isonshuttle && !area.isType("/area/shuttle"))) {
+        S.toChat("<span class='warning'>Destroying this object has the potential to cause a hull breach. Aborting.</span>");
+        S.target = null;
+        return true;
+      }
+      if (area.isType("/area/engine/supermatter")) {
+        S.toChat("<span class='warning'>Disrupting the containment of a supermatter crystal would not be to our benefit. Aborting.</span>");
+        S.target = null;
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** /obj/swarmer_act(): nothing indestructible, nothing with an organism inside, otherwise taken apart */
+function objSwarmerAct(A: Atom, S: Swarmer): boolean {
+  if (A instanceof Obj && A.resistanceFlags & INDESTRUCTIBLE) return false;
+  for (const L of A.contents) {
+    if (L instanceof Living && !(L instanceof Silicon) && !(L instanceof BrainMob)) {
+      S.toChat("<span class='warning'>An organism has been detected inside this object. Aborting.</span>");
+      return false;
+    }
+  }
+  S.disIntegrate(A);
+  return true;
+}
+
+/** swarmer_act(): what each kind of thing does when a swarmer goes for it. The result says whether an AI swarmer should
+ * try again, not whether it worked */
+const SWARMER_ACTS: Record<string, (A: Atom, S: Swarmer) => boolean> = {
+  "/atom": (A, S) => (S.disIntegrate(A), true),
+  "/obj": objSwarmerAct,
+  // Would logically be true, but AI swarmers shouldn't eat players' spawn chances
+  "/obj/effect/mob_spawn/swarmer": (A, S) => (S.integrate(A as Movable), false),
+  "/turf/closed/indestructible": () => false,
+  "/obj/item": (A, S) => S.integrate(A as Movable),
+  // Stops you from eating the entire armory
+  "/obj/item/gun": () => false,
+  // A turf's ex_act() hits its contents, so the floor is off limits
+  "/turf/open": () => false,
+  "/obj/structure/lattice/catwalk/swarmer_catwalk": () => false,
+  "/obj/structure/swarmer": (A, S) => (S.aiOff ? objSwarmerAct(A, S) : false),
+  "/obj/effect": () => false,
+  "/obj/effect/decal/cleanable/robot_debris": (A, S) => {
+    S.disIntegrate(A);
+    A.qdel();
+    return true;
+  },
+  "/obj/structure/flora": () => false,
+  "/turf/open/lava": (A) => {
+    const safe = A.contents.some((c) => c.isType("/obj/structure/lattice/catwalk") || (c.isType("/obj/structure/stone_tile") && !(c as Atom & { fallen?: boolean }).fallen));
+    if (!safe) world.spawn("/obj/structure/lattice/catwalk/swarmer_catwalk", A);
+    return false;
+  },
+  "/obj/machinery/atmospherics": () => false,
+  "/obj/structure/disposalpipe": () => false,
+  "/obj/machinery": (A, S) => (void S.dismantleMachine(A as Machinery), true),
+  "/obj/machinery/light": (A, S) => (S.disIntegrate(A), true),
+  "/obj/machinery/door": (A, S) => {
+    if (breachRisk(A, S)) return false;
+    S.disIntegrate(A);
+    return true;
+  },
+  "/obj/machinery/camera": (A, S) => {
+    S.disIntegrate(A);
+    (A as Machinery & { toggleCam(user: Mob | null, displaymessage: boolean): void }).toggleCam(S, false);
+    return true;
+  },
+  "/obj/machinery/particle_accelerator/control_box": (A, S) => (S.disIntegrate(A), true),
+  "/obj/machinery/gravity_generator": (A, S) => (S.disIntegrate(A), true),
+  // It's more visually interesting than dismantling the machine
+  "/obj/machinery/vending": (A, S) => (S.disIntegrate(A), true),
+  "/obj/machinery/turretid": (A, S) => (S.disIntegrate(A), true),
+  "/turf/closed/wall": (A, S) => {
+    if (breachRisk(A, S)) return true;
+    S.disIntegrate(A);
+    return true;
+  },
+  "/obj/structure/window": (A, S) => (breachRisk(A, S) ? true : objSwarmerAct(A, S)),
+  "/mob/living": (A, S) => (void S.disperseTarget(A as Living), true),
+  "/obj/structure/lattice/catwalk": (A, S) => {
+    // Taken apart first, then the cable check
+    const r = objSwarmerAct(A, S);
+    const here = A.getTurf();
+    if (here?.contents.some((c) => c.isType("/obj/structure/cable"))) {
+      S.toChat("<span class='warning'>Disrupting the power grid would bring no benefit to us. Aborting.</span>");
+      return false;
+    }
+    return r;
+  },
+};
+for (const [type, message] of Object.entries(REFUSALS)) {
+  SWARMER_ACTS[type] = (_A, S) => {
+    S.toChat(`<span class='warning'>${message}</span>`);
+    return false;
+  };
+}
+
+/** swarmer_act() on anything */
+export function swarmerAct(A: Atom, S: Swarmer): boolean {
+  return mostSpecific(A, SWARMER_ACTS)!(A, S);
+}
 
 export class Swarmer extends HostileAnimal {
   override type = SWARMER;
+  /** Resource points, from consuming metal and glass */
   resources = 0;
   maxResources = 100;
-  lightOn = false;
   override initialize() {
     super.initialize();
+    this.aiOff = true;
     this.actions.push(
-      act("trap", "Create trap (5)", "trap", (m) => (m as Swarmer).fabricate("/obj/structure/swarmer/trap", 5)),
-      act("barricade", "Create barricade (5)", "barricade", (m) => void (m as Swarmer).createBarricade()),
-      act("replicate", "Replicate (50)", "replicate", (m) => void (m as Swarmer).replicate()),
-      act("repair", "Self repair", "repair", (m) => void (m as Swarmer).repairSelf()),
-      act("light", "Toggle light", "toggle_light", (m) => (m as Swarmer).toggleLight()),
-      act("contact", "Contact swarmers", "contact_swarmers", (m) => m.client?.openWindow({ id: "swarmerchat", kind: "textinput", title: "Contact swarmers", width: 320, height: 160, data: { ui: "swarmer", action: "chat", arg: "text", prompt: "Message all other swarmers", maxLength: 256 } })),
+      act("trap", "Create trap (Costs 5 Resources)", "ui_trap", (m) => (m as Swarmer).createTrap()),
+      act("barricade", "Create barricade (Costs 5 Resources)", "ui_barricade", (m) => void (m as Swarmer).createBarricade()),
+      act("replicate", "Replicate (Costs 50 Resources)", "ui_replicate", (m) => void (m as Swarmer).createSwarmer()),
+      act("repair", "Repair self", "ui_self_repair", (m) => void (m as Swarmer).repairSelf()),
+      act("light", "Toggle light", "ui_light", (m) => (m as Swarmer).toggleLight()),
+      act("contact", "Contact swarmers", "ui_contact_swarmers", (m) => void (m as Swarmer).contactSwarmers()),
     );
   }
-  /** Swarmers pass through each other */
-  override canPass(mover: Movable, target: Turf, from: Turf | null) {
-    return mover instanceof Swarmer || super.canPass(mover, target, from);
+
+  override deathMessage = "explodes with a sharp pop!";
+
+  /** drop_loot(): the debris and a bluespace crystal, then the death message, and the shell is deleted */
+  override death(gibbed = false) {
+    if (this.stat === Stat.Dead) return;
+    for (const path of ["/obj/effect/decal/cleanable/robot_debris", "/obj/item/stack/ore/bluespace_crystal"]) world.spawn(path, this.loc);
+    super.death(gibbed);
   }
-  /** swarmer_act(): what happens when a swarmer goes for something */
-  async swarmerAct(t: Atom) {
-    if (t === this) return;
-    const refusal = REFUSE.find(([p]) => t.isType(p));
-    if (refusal) return this.toChat(`<span class='warning'>${refusal[1]}</span>`);
-    if (t instanceof Living) return this.disperse(t);
-    if (t.isType("/obj/structure/window")) {
-      const nearSpace = (t.getTurf() ? [1, 2, 4, 8].some((d) => t.getTurf()!.getStep(d)?.isType("/turf/open/space")) : false);
-      if (nearSpace) return this.toChat("<span class='warning'>Destroying this object has the potential to cause a hull breach. Aborting.</span>");
+
+  override statTabs() {
+    const tabs = super.statTabs();
+    const line: [string, string] = ["Resources:", String(this.resources)];
+    const s = tabs.find((t) => t.name === "Status");
+    if (s) s.lines.push(line);
+    else tabs.unshift({ name: "Status", lines: [line] });
+    return tabs;
+  }
+
+  override empAct(severity: number) {
+    super.empAct(severity);
+    if (this.health > 1) this.adjustHealth(this.health - 1);
+    else this.death();
+  }
+
+  /** CanPass(): disabler beams (so swarmers can fight as a group) and other swarmers; the original's fallthrough
+   * returns nothing, so everything else is blocked */
+  override canPass(mover: Movable) {
+    return mover.isType("/obj/item/projectile/beam/disabler") || mover instanceof Swarmer;
+  }
+
+  /** electrocute_act(): meant to let only tesla shocks through, but its fifth argument, which it calls tesla_shock, is
+   * the caller's override */
+  override electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
+    if (!override) return false;
+    return super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
+  }
+
+  /** AttackingTarget(): anything but the living gets swarmer_act() */
+  override unarmedAttackSpecial(target: Atom): boolean {
+    if (this.stat !== Stat.Conscious) return false;
+    if (!(target instanceof Living)) {
+      swarmerAct(target, this);
+      return true;
     }
-    if (t instanceof Machinery) return this.dismantle(t);
-    if (t instanceof Item || t.isType("/obj/structure")) return this.integrate(t as Obj);
+    return super.unarmedAttackSpecial(target);
   }
-  integrateAmount(t: Atom) {
-    if (t.isType("/obj/item/stack/sheet/metal") || t.isType("/obj/item/stack/sheet/glass") || t.isType("/obj/item/stack/rods")) return (t as Atom & { amount?: number }).amount ?? 1;
-    const mats = (t as Atom & { materials?: Record<string, number> }).materials;
-    if (mats && Object.keys(mats).length) return Math.max(1, Math.round(Object.values(mats).reduce((a, b) => a + Number(b), 0) / 2000));
-    if (t.isType("/obj/structure/window") || t.isType("/obj/structure/grille") || t.isType("/obj/structure/table") || t.isType("/obj/structure/rack")) return 2;
-    return 0;
-  }
-  integrate(t: Obj) {
-    const gain = this.integrateAmount(t);
-    if (!gain) return this.toChat("<span class='warning'>This object does not contain enough materials to work with.</span>");
-    if (this.resources + gain > this.maxResources) return this.toChat("<span class='warning'>We cannot hold more materials!</span>");
-    this.resources += gain;
-    this.doAttackAnimation(t);
-    this.visibleMessage(`<span class='notice'>${e(this.name)} disintegrates ${e(t.name)}.</span>`);
-    const fx = world.spawn<Atom>("/obj/effect/temp_visual/swarmer/integrate", t.getTurf());
-    fx.addTimer?.(() => fx.qdel(), 5);
-    t.qdel();
+
+  /** CtrlClickOn(): swarmer_act() on anything next to it, the living included */
+  ctrlClickOn(A: Atom): boolean {
+    this.faceAtom(A);
+    if (!this.loc?.isTurf()) return true;
+    if (this.nextMove > world.time) return true;
+    if (!this.adjacent(A)) return true;
+    swarmerAct(A, this);
     return true;
   }
-  /** Take a machine apart into sheets, which can then be eaten */
-  async dismantle(t: Machinery) {
-    this.doAttackAnimation(t);
-    this.toChat("<span class='info'>We begin to dismantle this machine. We will need to be uninterrupted.</span>");
-    const fx = world.spawn<Atom>("/obj/effect/temp_visual/swarmer/dismantle", t.getTurf());
-    fx.addTimer?.(() => fx.qdel(), 100);
-    if (!(await this.doAfter(100, t, { needHands: false })) || t.destroyed) return;
-    const turf = t.getTurf();
-    const sheets = world.spawn<Atom & { amount?: number }>("/obj/item/stack/sheet/metal", turf);
-    sheets.amount = 5;
-    const board = (t as Machinery & { circuit?: string | null }).circuit;
-    if (board) world.spawn(board, turf);
-    doSparks(3, t);
-    this.visibleMessage(`<span class='warning'>${e(this.name)} dismantles ${e(t.name)}.</span>`);
-    t.qdel();
+
+  /** Fabricate(): the warning about a bad spot doesn't stop it */
+  fabricate(path: string, cost = 0): Atom | null {
+    if (!this.loc?.isTurf()) this.toChat("<span class='warning'>This is not a suitable location for fabrication. We need more space.</span>");
+    if (this.resources >= cost) this.resources -= cost;
+    else {
+      this.toChat("<span class='warning'>You do not have the necessary resources to fabricate this object.</span>");
+      return null;
+    }
+    return world.spawn(path, this.loc);
   }
-  /** Not killing, just removing: energy cuffs and a bluespace hop somewhere else on the station */
-  async disperse(t: Living) {
-    if (t === this) return;
-    if (!isStationLevel(this.z) && !isMiningLevel(this.z)) return this.toChat("<span class='warning'>Our bluespace transceiver cannot locate a viable bluespace link, our teleportation abilities are useless in this area.</span>");
+
+  /** Integrate(): materials into resources */
+  integrate(target: Movable): boolean {
+    const resourceGain = integrateAmount(target);
+    if (this.resources + resourceGain > this.maxResources) {
+      this.toChat("<span class='warning'>We cannot hold more materials!</span>");
+      return true;
+    }
+    if (resourceGain) {
+      this.resources += resourceGain;
+      this.doAttackAnimation(target);
+      this.changeNextMove(CLICK_CD_MELEE);
+      world.spawn("/obj/effect/temp_visual/swarmer/integrate", target.getTurf());
+      if (target instanceof Stack) {
+        target.use(1);
+        if (target.amount) return true;
+      }
+      target.qdel();
+      return true;
+    }
+    this.toChat(`<span class='warning'>${e(target.name)} is incompatible with our internal matter recycler.</span>`);
+    return false;
+  }
+
+  /** DisIntegrate(): a light explosion on just that */
+  disIntegrate(target: Atom) {
+    world.spawn("/obj/effect/temp_visual/swarmer/disintegration", target.getTurf());
+    this.doAttackAnimation(target);
+    this.changeNextMove(CLICK_CD_MELEE);
+    target.exAct(EXPLODE_LIGHT);
+  }
+
+  /** DisperseTarget(): not killing, just removing. Energy cuffs and a bluespace hop somewhere safe */
+  async disperseTarget(target: Living) {
+    if (target === this) return;
+    if (!isStationLevel(this.z) && !isMiningLevel(this.z)) {
+      this.toChat("<span class='warning'>Our bluespace transceiver cannot locate a viable bluespace link, our teleportation abilities are useless in this area.</span>");
+      return;
+    }
     this.toChat("<span class='info'>Attempting to remove this being from our presence.</span>");
-    if (!(await this.doAfter(30, t, { needHands: false }))) return;
+    if (!(await this.doAfter(30, target, { needHands: false }))) return;
     const F = findSafeTurf(this.z, null, true);
     if (!F) return;
-    if (t instanceof Human && !t.handcuffed) {
-      const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", t);
-      t.handcuffed = cuffs;
-      t.updateIcon();
-      log(LogCategory.Attack, `${this.ckey}/${this.name} (swarmer) energy-cuffed ${t.ckey ?? "npc"}/${t.name}`);
+    // Energy cuffs keep a human away a little longer
+    if (target instanceof Human && !target.handcuffed) {
+      target.handcuffed = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", target);
+      target.updateIcon();
+      log(LogCategory.Attack, `${this.ckey}/${this.name} has handcuffed ${target.ckey ?? "npc"}/${target.name}`);
     }
-    doSparks(4, t);
+    doSparks(4, target);
     this.playSound("sound/effects/sparks4.ogg", 50, true);
-    doTeleport(t, F, { channel: TELEPORT_CHANNEL_BLUESPACE });
+    doTeleport(target, F, { channel: TELEPORT_CHANNEL_BLUESPACE });
   }
-  fabricate(path: string, cost: number) {
-    if (this.resources < cost) return this.toChat("<span class='warning'>You do not have the necessary resources to fabricate this object.</span>"), null;
-    this.resources -= cost;
-    return world.spawn(path, this.getTurf());
+
+  /** DismantleMachine(): five sheets of metal, the parts, the contents and any computer board */
+  async dismantleMachine(target: Machinery) {
+    this.doAttackAnimation(target);
+    this.toChat("<span class='info'>We begin to dismantle this machine. We will need to be uninterrupted.</span>");
+    world.spawn("/obj/effect/temp_visual/swarmer/dismantle", target.getTurf());
+    if (!(await this.doAfter(100, target, { needHands: false }))) return;
+    this.toChat("<span class='info'>Dismantling complete.</span>");
+    const Tsec = target.getTurf();
+    world.spawn<Stack>("/obj/item/stack/sheet/metal", Tsec).amount = 5;
+    for (const I of componentParts(target)) I.forceMove(Tsec);
+    world.spawn("/obj/effect/temp_visual/swarmer/disintegration", target.getTurf());
+    for (const c of [...target.contents]) if (c instanceof Movable) c.forceMove(Tsec);
+    if (target.isType("/obj/machinery/computer") && target.circuit && typeExists(target.circuit)) world.spawn(target.circuit, Tsec);
+    target.qdel();
   }
+
+  /** CreateTrap() */
+  createTrap() {
+    if (this.loc?.contents.some((c) => c.isType("/obj/structure/swarmer/trap"))) {
+      this.toChat("<span class='warning'>There is already a trap here. Aborting.</span>");
+      return;
+    }
+    this.fabricate("/obj/structure/swarmer/trap", 5);
+  }
+
+  /** CreateBarricade() */
   async createBarricade() {
-    if (this.resources < 5) return this.toChat("<span class='warning'>We do not have the resources for this!</span>");
-    if (await this.doAfter(10, this.getTurf(), { needHands: false })) this.fabricate("/obj/structure/swarmer/blockade", 5);
+    if (this.loc?.contents.some((c) => c.isType("/obj/structure/swarmer/blockade"))) {
+      this.toChat("<span class='warning'>There is already a blockade here. Aborting.</span>");
+      return;
+    }
+    if (this.resources < 5) {
+      this.toChat("<span class='warning'>We do not have the resources for this!</span>");
+      return;
+    }
+    if (await this.doAfter(10, this, { needHands: false })) this.fabricate("/obj/structure/swarmer/blockade", 5);
   }
-  async replicate() {
-    if (this.resources < 50) return this.toChat("<span class='warning'>We do not have the resources for this!</span>");
-    if (await this.doAfter(100, this.getTurf(), { needHands: false })) this.fabricate("/obj/effect/mob_spawn/swarmer", 50);
+
+  /** CreateSwarmer(): a new shell, which a ghost can wake */
+  async createSwarmer() {
+    this.toChat("<span class='info'>We are attempting to replicate ourselves. We will need to stand still until the process is complete.</span>");
+    if (this.resources < 50) {
+      this.toChat("<span class='warning'>We do not have the resources for this!</span>");
+      return;
+    }
+    if (!this.loc?.isTurf()) {
+      this.toChat("<span class='warning'>This is not a suitable location for replicating ourselves. We need more room.</span>");
+      return;
+    }
+    if (!(await this.doAfter(100, this, { needHands: false }))) return;
+    if (this.fabricate("/obj/effect/mob_spawn/swarmer", 50)) this.playSound("sound/items/poster_being_created.ogg", 50, true, -1);
   }
+
+  /** RepairSelf() */
   async repairSelf() {
     if (!this.loc?.isTurf()) return;
     this.toChat("<span class='info'>Attempting to repair damage to our body, stand by...</span>");
     if (await this.doAfter(100, this, { needHands: false })) {
-      this.adjustBruteLoss(-100);
+      this.adjustHealth(-100);
       this.toChat("<span class='info'>We successfully repaired ourselves.</span>");
     }
   }
+
+  /** ToggleLight() */
   toggleLight() {
-    this.lightOn = !this.lightOn;
-    this.lightRange = this.lightOn ? 3 : 0;
+    this.lightRange = this.lightRange ? 0 : 3;
   }
-  override emagAct() {
-    return false;
+
+  /** swarmer_chat(): every swarmer hears it, and every ghost with a follow link */
+  swarmerChat(msg: string) {
+    const rendered = `<B>Swarm communication - ${e(this.name)}</b> ${sayQuote(this, msg, ["robot"], null)}`;
+    for (const M of world.mobs) {
+      if (M instanceof Swarmer) M.toChat(rendered);
+      if (M instanceof Observer) M.toChat(`${followLink(this)} ${rendered}`);
+    }
+  }
+
+  /** ContactSwarmers() */
+  async contactSwarmers() {
+    const message = (await prompts.text(this, "Swarmer contact", "Announce to other swarmers", MAX_MESSAGE_LEN))?.trim();
+    if (message) this.swarmerChat(message);
   }
 }
 
 function act(id: string, name: string, state: string, use: (m: Mob) => void): MobAction {
-  return { id, name, icon: "icons/mob/actions/actions_swarmer.dmi", state, bg: "bg_alien", use };
+  return { id, name, icon: "icons/mob/swarmer.dmi", state, bg: "bg_alien", use };
 }
 
-// A swarmer's clicks go to swarmer_act, not the usual interactions
-world.events.on("preClick", (m: Mob, target: Atom, pre: { handled: boolean }) => {
-  if (!(m instanceof Swarmer) || m.stat !== Stat.Conscious) return;
-  if (target.isTurf() || !m.adjacent(target)) return;
-  pre.handled = true;
-  void m.swarmerAct(target);
-});
-registerUI("swarmer", (p, action, params) => {
-  const m = p.mob;
-  if (!(m instanceof Swarmer) || action !== "chat") return;
-  const text = String(params.text ?? "").replace(/[<>]/g, "").trim().slice(0, 256);
-  if (!text) return;
-  for (const o of world.mobs) if (o instanceof Swarmer || o instanceof Observer) o.toChat(`<b>Swarm communication</b> - ${e(m.name)}: ${e(text)}`);
-});
-
 /** The dormant shell a ghost wakes up */
-export class SwarmerShell extends Obj {
+export class SwarmerShell extends MobSpawn {
   override type = "/obj/effect/mob_spawn/swarmer";
-  flavourText = "<b>You are a swarmer, a weapon of a long dead civilization. Until further orders from your original masters are received, you must continue to consume and replicate.</b>";
   override initialize() {
     super.initialize();
-    registerSpawner(this);
-    const a = this.getTurf()?.area;
-    if (a && !world.loading) notifyGhosts(`A swarmer shell has been created in ${e(a.name)}.`, { sound: "sound/effects/bin_close.ogg", source: this, action: "attack", ignoreKey: "swarmer" });
-  }
-  override destroy() {
-    unregisterSpawner(this);
-    super.destroy();
+    const A = this.getTurf()?.area;
+    if (A) notifyGhosts(`A swarmer shell has been created in ${e(A.name)}.`, { sound: "sound/effects/bin_close.ogg", source: this, action: "attack", ignoreKey: "swarmer" });
   }
   override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
     user.toChat("<span class='notice'>Picking up the swarmer may cause it to activate. You should be careful about this.</span>");
-    return super.attackHand(user);
-  }
-  override attackGhost(user: Mob) {
-    const player = [...world.players].find((p) => p.mob === user);
-    if (!player || !(user instanceof Observer)) return false;
-    const s = world.spawn<Swarmer>(SWARMER, this.getTurf());
-    player.setMob(s);
-    s.toChat("<b>You are a swarmer, a weapon of a long dead civilization. Until further orders from your original masters are received, you must continue to consume and replicate.</b>");
-    s.toChat("<b>Clicking on any object will try to consume it, either deconstructing it into its components, destroying it, or integrating any materials it has into you if successful.</b>");
-    s.toChat("<b>Clicking on a living being will try to remove it from your presence.</b>");
-    s.toChat("<b>Objectives:</b><br>1. Consume resources and replicate until there are no more resources left.<br>2. Ensure that this location is fit for invasion at a later date; do not perform actions that would render it dangerous or inhospitable.<br>3. Biological resources will be harvested at a later date; do not harm them.");
-    log(LogCategory.Game, `${player.ckey} became a swarmer`);
-    this.qdel();
-    return true;
+    return false;
   }
   override attackBy(item: Item, user: Mob) {
-    if (item.isTool("screwdriver")) {
-      user.visibleMessage(`<span class='warning'>${e(user.name)} deactivates ${e(this.name)}.</span>`, `<span class='notice'>After some fiddling, you find a way to disable ${e(this.name)}'s power source.</span>`);
+    if (item.isTool("screwdriver") && user.intent !== Intent.Harm) {
+      user.visibleMessage(`<span class='warning'>${e(user.name)} deactivates ${e(this.name)}.</span>`, `<span class='notice'>After some fiddling, you find a way to disable ${e(this.name)}'s power source.</span>`, "<span class='italics'>You hear clicking.</span>");
       world.spawn("/obj/item/deactivated_swarmer", this.getTurf());
       this.qdel();
       return true;
@@ -236,16 +463,17 @@ export class SwarmerShell extends Obj {
   }
 }
 
-/** A trap that zaps (and stuns) anything that isn't a swarmer, then falls apart */
+/** A trap that shocks anything living but a swarmer, without hurting it, then falls apart */
 export class SwarmerTrap extends Obj {
   override type = "/obj/structure/swarmer/trap";
-  override crossed(thing: Movable) {
-    if (!(thing instanceof Living) || thing instanceof Swarmer) return;
-    thing.visibleMessage(`<span class='danger'>${e(thing.name)} is electrocuted by ${e(this.name)}!</span>`, "<span class='userdanger'>You're electrocuted by the trap!</span>");
-    thing.paralyze(100);
-    thing.adjustFireLoss(5);
-    doSparks(3, this);
-    this.qdel();
+  override crossed(thing: Movable, oldLoc: Atom | null) {
+    if (thing instanceof Living && !(thing instanceof Swarmer)) {
+      this.playSound("sound/effects/snap.ogg", 50, true, -1);
+      thing.electrocuteAct(0, this, 1, true, true);
+      if (thing instanceof Cyborg) thing.paralyze(100);
+      this.qdel();
+    }
+    super.crossed(thing, oldLoc);
   }
 }
 /** Barricades: walls to everyone but swarmers */
