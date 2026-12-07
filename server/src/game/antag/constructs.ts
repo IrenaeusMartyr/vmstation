@@ -411,7 +411,7 @@ export function seekMasterAction(C: Construct) {
 export class Juggernaut extends Construct {
   override type = "/mob/living/simple_animal/hostile/construct/armored";
   override constructSpells = ["targeted/forcewall/cult", "targeted/projectile/dumbfire/juggernaut"];
-  override runetype = "wall";
+  override runetype = "/datum/action/innate/cult/create_rune/wall";
   override playstyleString = "<b>You are a Juggernaut. Though slow, your shell can withstand heavy punishment, create shield walls, rip apart enemies and walls alike, and even deflect energy weapons.</b>";
   /** bullet_act(): energy and beam shots may bounce back the way they came */
   override bulletAct(p: Atom) {
@@ -447,7 +447,7 @@ export class JuggernautAngelic extends Juggernaut {
 export class Wraith extends Construct {
   override type = "/mob/living/simple_animal/hostile/construct/wraith";
   override constructSpells = ["targeted/ethereal_jaunt/shift"];
-  override runetype = "teleport";
+  override runetype = "/datum/action/innate/cult/create_rune/tele";
   override playstyleString = "<b>You are a Wraith. Though relatively fragile, you are fast, deadly, can phase through walls, and your attacks will lower the cooldown on phasing.</b>";
   /** A second a hit */
   attackRefund = 10;
@@ -480,7 +480,7 @@ export class WraithAngelic extends Wraith {
 export class Artificer extends Construct {
   override type = "/mob/living/simple_animal/hostile/construct/builder";
   override constructSpells = ["aoe_turf/conjure/wall", "aoe_turf/conjure/floor", "aoe_turf/conjure/soulstone", "aoe_turf/conjure/construct/lesser", "targeted/projectile/magic_missile/lesser"];
-  override runetype = "revive";
+  override runetype = "/datum/action/innate/cult/create_rune/revive";
   override playstyleString = "<b>You are an Artificer. You are incredibly weak and fragile, but you are able to construct fortifications, use magic missile, repair allied constructs, shades, and yourself (by clicking on them), <i>and, most important of all,</i> create new constructs by producing soulstones to capture souls, and shells to place those soulstones into.</b>";
   override canRepairConstructs = true;
   override canRepairSelf = true;

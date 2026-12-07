@@ -95,7 +95,7 @@ export class Atom extends Datum {
     this.updateAtomColour();
   }
   /** update_atom_colour() */
-  private updateAtomColour() {
+  updateAtomColour() {
     this.color = this.atomColours?.find((c) => c) ?? null;
   }
   get pixelX() { return this._pixelX; }
@@ -354,7 +354,8 @@ export class Atom extends Datum {
   // ---- telling people about stuff ----
   /** "Bob hits the window!" to everyone who can see. selfMsg goes to `self` instead */
   visibleMessage(msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
-    world.visibleMessage(this, msg, selfMsg, blindMsg, self, range);
+    // mob/visible_message(): a mob's self_message goes to the mob itself
+    world.visibleMessage(this, msg, selfMsg, blindMsg, self !== undefined ? self : this.isType("/mob") ? (this as unknown as Mob) : null, range);
   }
   audibleMessage(msg: string, range = 7) {
     world.audibleMessage(this, msg, range);

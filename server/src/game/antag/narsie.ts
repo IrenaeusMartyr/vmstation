@@ -304,11 +304,6 @@ export function cultEnding(nuke: boolean) {
   });
 }
 
-// The Nar'Sie rune calls her through
-world.events.on("narsieSummoned", (t: Turf) => {
-  if (cultNarsie && !cultNarsie.destroyed) return;
-  world.spawn("/obj/singularity/narsie/large/cult", t);
-});
 // The blood beam's corruption and anything else that asks
 world.events.on("narsieAct", (a: Atom, force?: boolean, ignoreMobs?: boolean, probability?: number) => void narsieAct(a, !!force, !!ignoreMobs, probability ?? 20));
 

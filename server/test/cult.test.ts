@@ -27,10 +27,11 @@ test("blood cult runes and constructs", async () => {
   assert.ok(isCultist(a) && isCultist(b));
 
   // An Offer rune converts with two
-  const offer = world.spawn<any>("/obj/effect/rune", here);
-  offer.setup("convert");
+  const offer = world.spawn<any>("/obj/effect/rune/convert", here);
   const crew = world.spawn<any>("/mob/living/carbon/human", here);
   crew.client = stub();
+  const { mindOf } = await import("../src/game/mind");
+  mindOf(crew);
   crew.job = "Assistant";
   await offer.invoke([a, b]);
   assert.ok(isCultist(crew), "converted");
@@ -47,10 +48,8 @@ test("blood cult runes and constructs", async () => {
   assert.ok(here.contents.some((c: any) => c.isType("/obj/item/soulstone")), "a soulstone left behind");
 
   // Teleport runes
-  const t1 = world.spawn<any>("/obj/effect/rune", at(3));
-  t1.setup("teleport", "alpha");
-  const t2 = world.spawn<any>("/obj/effect/rune", at(4));
-  t2.setup("teleport", "beta");
+  const t1 = world.spawn<any>("/obj/effect/rune/teleport", at(3), { keyword: "alpha" });
+  const t2 = world.spawn<any>("/obj/effect/rune/teleport", at(4), { keyword: "beta" });
   const crate = world.spawn<any>("/obj/item/toy/crayon/red", at(3));
   a.forceMove(at(3));
   t1.teleportTo(a, t2);
@@ -58,21 +57,19 @@ test("blood cult runes and constructs", async () => {
   assert.equal(a.getTurf(), at(4), "and the invoker");
 
   // Barrier: up, and a nearby barrier rune goes up with it
-  const w1 = world.spawn<any>("/obj/effect/rune", at(1));
-  w1.setup("wall");
-  const w2 = world.spawn<any>("/obj/effect/rune", at(2));
-  w2.setup("wall");
-  w1.setBarrier(true);
+  const w1 = world.spawn<any>("/obj/effect/rune/wall", at(1));
+  const w2 = world.spawn<any>("/obj/effect/rune/wall", at(2));
+  w1.invoke([a]);
   assert.ok(w1.density && w2.density, "barriers spread");
-  w1.setBarrier(false);
-  w2.setBarrier(false);
+  w1.invoke([a]);
+  w2.invoke([a]);
 
   // Revive a dead cultist (the first one is free)
-  const rev = world.spawn<any>("/obj/effect/rune", at(2));
-  rev.setup("raise_dead");
+  const rev = world.spawn<any>("/obj/effect/rune/raise_dead", at(2));
   b.forceMove(at(2));
   b.death();
-  rev.raiseDead(a, [a]);
+  a.forceMove(at(3));
+  await rev.invoke([a]);
   assert.notEqual(b.stat, Stat.Dead, "revived");
 
   // A shade becomes a construct
@@ -85,7 +82,9 @@ test("blood cult runes and constructs", async () => {
   assert.ok(jug && isCultist(jug) && shade.destroyed, "a cult juggernaut");
   (world.players as Set<any>).delete(soul);
   assert.ok(jug!.actions.some((x: any) => x.name === "Shield"), "with its abilities");
-  assert.ok(jug!.actions.some((x: any) => x.id === "construct_summon_rune" && x.name === "Summon Barrier Rune"), "and its rune");
+  const { actionsOf } = await import("../src/game/action");
+  const summon = actionsOf(jug!).find((x: any) => x.name === "Summon Barrier Rune") as any;
+  assert.ok(summon, "and its rune");
   // Its spells are real spells: the shield puts up cult forcefields
   const { spellsOf } = await import("../src/game/spells/spell");
   const shield = spellsOf(jug!).mob.find((sp: any) => sp.type === "/obj/effect/proc_holder/spell/targeted/forcewall/cult") as any;
@@ -95,13 +94,12 @@ test("blood cult runes and constructs", async () => {
   assert.ok(spellsOf(jug!).mob.some((sp: any) => sp.type === "/obj/effect/proc_holder/spell/targeted/projectile/dumbfire/juggernaut"), "and Gauntlet Echo");
 
   // A construct summons its rune where it stands
-  const { constructRune } = await import("../src/game/antag/cult_runes");
   (jug as any).doAfter = async () => true;
   jug!.forceMove(at(3));
   for (const r of at(3).contents.filter((c: any) => c.isType("/obj/effect/rune"))) r.qdel();
-  const barrier = await constructRune(jug as any, "wall");
-  assert.ok(barrier && barrier.kind === "wall" && barrier.density, "an active barrier rune");
-  assert.equal(await constructRune(jug as any, "wall"), null, "then a cooldown");
+  const barrier = await summon.create();
+  assert.ok(barrier && barrier.type === "/obj/effect/rune/wall" && barrier.density, "an active barrier rune");
+  assert.ok(!summon.isAvailable(), "then a cooldown");
 
   // The dagger purges holy water from a fellow cultist
   a.reagents.add("/datum/reagent/water/holywater", 10);

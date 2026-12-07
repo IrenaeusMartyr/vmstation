@@ -49,7 +49,8 @@ test("nar'sie", async () => {
   let ended = "";
   const end = SSticker.endRound.bind(SSticker);
   SSticker.endRound = (r: string) => void (ended = r);
-  world.events.emit("narsieSummoned", here);
+  // The Nar'Sie rune calls her through
+  world.spawn("/obj/singularity/narsie/large/cult", here);
   const her = narsie.cultNarsie as any;
   assert.ok(her && her.isType("/obj/singularity/narsie/large/cult"), "she has risen");
   const team = cultTeamOf(cultist)!;

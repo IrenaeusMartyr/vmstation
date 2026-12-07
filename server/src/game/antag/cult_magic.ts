@@ -22,7 +22,7 @@ import { log, LogCategory } from "../../log";
 import { pS, pThey } from "../util";
 import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
 import { isCultist } from "./cult";
-import { Rune } from "./cult_runes";
+import { EmpowerRune, TeleportRune, teleportDestinations } from "./cult_runes";
 import { Construct, makeNewConstruct } from "./constructs";
 import { CultAction } from "./cult_action";
 
@@ -177,7 +177,7 @@ const horrorPending = new WeakMap<Mob, BloodSpell>();
 
 function nearEmpowerRune(u: Living) {
   const t = u.getTurf();
-  return !!t && atomsInRange(t, 1).some((a) => a instanceof Rune && a.kind === "empower" && !a.destroyed);
+  return !!t && atomsInRange(t, 1).some((a) => a instanceof EmpowerRune && !a.destroyed);
 }
 
 /** The Prepare Blood Magic action */
@@ -368,8 +368,8 @@ export class TeleportAura extends BloodHand {
       user.toChat("<span class='warning'>You can only teleport adjacent cultists with this spell!</span>");
       return false;
     }
-    const runes = [...world.instancesOf(Rune)].filter((a) => a.kind === "teleport" && !a.destroyed && world.level(a.z)?.trait !== "away");
-    if (!runes.length) {
+    const runes = teleportDestinations(null);
+    if (!runes.size) {
       user.toChat("<span class='warning'>There are no valid runes to teleport to!</span>");
       return false;
     }
@@ -377,10 +377,10 @@ export class TeleportAura extends BloodHand {
       user.toChat("<span class='cult italic'>You are not in the right dimension!</span>");
       return false;
     }
-    user.client?.openWindow({ id: "picker:cultteleaura", kind: "picker", title: "Choose a rune to teleport to.", width: 300, height: 320, data: { ui: "cultmagic", action: "teleport", arg: "dest", extra: { hand: this.id, target: target.id }, options: runes.map((r) => ({ id: String(r.id), name: `${r.keyword ? `${r.keyword} ` : ""}${r.getTurf()?.area.name ?? "somewhere"}` })) } });
+    user.client?.openWindow({ id: "picker:cultteleaura", kind: "picker", title: "Choose a rune to teleport to.", width: 300, height: 320, data: { ui: "cultmagic", action: "teleport", arg: "dest", extra: { hand: this.id, target: target.id }, options: [...runes].map(([key, r]) => ({ id: String(r.id), name: key })) } });
     return false;
   }
-  teleportTo(user: Living, target: Living, dest: Rune) {
+  teleportTo(user: Living, target: Living, dest: TeleportRune) {
     if (!user.isHolding(this) || user.incapacitated() || dest.destroyed || !user.adjacent(target)) return;
     const there = dest.getTurf();
     if (!there || isBlockedTurf(there, true)) return user.toChat("<span class='warning'>The target rune is blocked. You cannot teleport there.</span>");
@@ -749,7 +749,7 @@ registerUI("cultmagic", async (p, action, params) => {
   if (action === "teleport" && hand instanceof TeleportAura) {
     const target = world.get(Number(params.target));
     const dest = world.get(Number(params.dest));
-    if (target instanceof Living && dest instanceof Rune) hand.teleportTo(u, target, dest);
+    if (target instanceof Living && dest instanceof TeleportRune) hand.teleportTo(u, target, dest);
   } else if (action === "construct" && hand instanceof ConstructionAura) {
     const borg = world.get(Number(params.borg));
     if (borg instanceof Cyborg) hand.finishBorg(u, borg, String(params.kind));

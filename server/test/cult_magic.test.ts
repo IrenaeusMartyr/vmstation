@@ -32,8 +32,7 @@ test("cult blood magic", async () => {
   assert.equal(await carveSpell(a, "emp"), null, "runeless limit");
 
   // An empower rune allows more, for less blood
-  const empower = world.spawn<any>("/obj/effect/rune", at(1));
-  empower.setup("empower");
+  const empower = world.spawn<any>("/obj/effect/rune/empower", at(1));
   const before = a.bloodVolume;
   const shackles = await carveSpell(a, "shackles");
   assert.ok(shackles && a.bloodVolume === before - 8);

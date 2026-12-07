@@ -57,8 +57,21 @@ export function setComboDataHuds(M: Mob, on: boolean): void {
   else comboDataHudUsers.delete(M);
 }
 
+/** Viewers taken out of a data HUD by remove_hud_from() until add_hud_to() puts them back */
+const removedFrom = new Map<HudType, WeakSet<Mob>>();
+/** remove_hud_from() for a data HUD */
+export function removeDataHudFrom(M: Mob, type: HudType): void {
+  let set = removedFrom.get(type);
+  if (!set) removedFrom.set(type, (set = new WeakSet()));
+  set.add(M);
+}
+/** add_hud_to() for a data HUD */
+export function addDataHudTo(M: Mob, type: HudType): void {
+  removedFrom.get(type)?.delete(M);
+}
+
 function hudsOf(viewer: Mob): HudType[] {
-  const own = ownHudsOf(viewer);
+  const own = ownHudsOf(viewer).filter((t) => !removedFrom.get(t)?.has(viewer));
   if (!comboDataHudUsers.has(viewer)) return own;
   return [...new Set([...own, HudType.Security, HudType.Medical, HudType.Diagnostic])];
 }

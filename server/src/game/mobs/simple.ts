@@ -162,6 +162,9 @@ export class SimpleAnimal extends Living {
       target.attackedUnarmed(this, rand(this.meleeDamageLower, this.meleeDamageUpper), this.attacktext, this.attackSound ?? "sound/weapons/punch1.ogg", this.meleeDamageType);
       return true;
     }
+    // attack_animal() overrides of their own (runes)
+    const special = target as Atom & { attackAnimal?(M: Living): boolean };
+    if (special.attackAnimal?.(this)) return true;
     if (target instanceof Obj && !target.isType("/obj/item")) {
       this.changeNextMove(8);
       if (!this.meleeDamageUpper && !this.objDamage) {

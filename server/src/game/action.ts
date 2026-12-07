@@ -27,6 +27,13 @@ export function actionChecksPass(owner: Mob | null, checkFlags: number): boolean
 }
 
 let nextButtonId = 1;
+/** The action datum behind each HUD button */
+const actionOfButton = new WeakMap<MobAction, Action>();
+
+/** mob.actions: the action datums on a mob's HUD */
+export function actionsOf(M: Mob): Action[] {
+  return M.actions.map((b) => actionOfButton.get(b)).filter((A): A is Action => !!A);
+}
 
 /** /datum/action */
 export abstract class Action {
@@ -50,6 +57,7 @@ export abstract class Action {
       isAvailable: () => this.buttonAvailable(),
       use: () => void this.trigger(),
     };
+    actionOfButton.set(this.button, this);
   }
 
   /** Grant(): on the mob's HUD, taken from any other owner first */

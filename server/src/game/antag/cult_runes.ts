@@ -1,785 +1,1488 @@
-// Blood cult runes. Ported from modules/antagonists/cult/runes.dm and the ritual dagger.
-//
-// Scribe runes in your own blood with the ritual dagger. Each needs enough cultists standing around it to invoke:
-// Offer (convert, or sacrifice into a soulstone), Empower (prepare blood magic), Teleport (to another teleport rune
-// by its keyword), Revive (a dead cultist, one per sacrifice), Barrier (an invisible wall, spreading to nearby
-// barrier runes), Summon Cultist, Boil Blood, Spirit Realm (manifest a ghost as a cult servant, or ascend yourself),
-// Apocalypse (burn out a summoning site for chaos), and Nar'Sie. The dagger or a null rod erases them
+// modules/antagonists/cult/runes.dm: the runes a cult scribes in blood, each its own type with its own invoke(); with
+// ritual.dm's scribing with the ritual dagger and rune_spawn_action.dm's runes that constructs summon under themselves.
+import { dirName, dirTo, type Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { ColourPriority, escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Mob } from "../../engine/mob";
-import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
-import { isMiningLevel } from "../levels";
 import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
+import { resolvedVars, subtypesOf } from "../../engine/typetree";
+import { game } from "../hooks";
 import { Effect } from "../effects/effects";
-import { Human, isBlockedTurf } from "../mobs/human";
+import { beam } from "../effects/beam";
+import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
+import { isAwayLevel, isMiningLevel, isStationLevel } from "../levels";
+import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Observer, ghostize, INVISIBILITY_OBSERVER } from "../mobs/observer";
-import { englishList } from "../util";
-import { SacrificeObjective, addCultist, cultTeamOf, isCultist, makeCultist } from "./cult";
-import { mindOf } from "../mind";
-import { CultSpiritComm, GhostMark } from "./cult_comms";
-import type { Area } from "../../engine/area";
-import { Soulstone } from "./constructs";
-import { CultBlade } from "./cult_items";
+import { Silicon, Cyborg } from "../mobs/silicon";
+import { Observer, notifyGhosts } from "../mobs/observer";
+import { takeOverallDamage } from "../mobs/bodyparts";
+import { antiMagicCheck } from "../combat/anti_magic";
+import { addDataHudTo, HudType, removeDataHudFrom } from "../huds";
+import { displayTimeText, englishList, pick, rand } from "../util";
+import { livingSay } from "../speech";
+import { prompts } from "../input";
 import { equipOutfit } from "../jobs";
-import { pollGhosts } from "../ghost_poll";
-import { registerUI } from "../ui";
+import { isBannedFrom, pollGhostCandidates } from "../ghost_poll";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { empulse } from "../explosion";
 import { SSevents } from "../events/events";
+import { SSticker } from "../ticker";
+import { applyStatus, defineStatus, hasStatus } from "../status_effects";
+import { keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
+import { mindOf } from "../mind";
+import { addCultist, Cultist, isConvertableToCult, isCultist, SacrificeObjective } from "./cult";
+import { CultSpiritComm, GhostMark } from "./cult_comms";
+import { CultAction } from "./cult_action";
+import { actionsOf } from "../action";
+import { BloodMagic } from "./cult_magic";
+import { Soulstone } from "./constructs";
+import { CultBlade } from "./cult_items";
+import { isServant } from "./clockcult";
+import { SpecialRole } from "./roles";
+import { Narsie } from "./narsie";
 
 const e = escapeHtml;
-const COLORS = { red: "#FF0000", offer: "#FFFFFF", darkred: "#7D1717", mediumred: "#C80000", burntorange: "#CC5500", teleport: "#551A8B", talisman: "#9F003A", summon: "#00FF00" };
+const RUNE_COLOR_RED = "#FF0000";
+const RUNE_COLOR_DARKRED = "#7D1717";
+const RUNE_COLOR_MEDIUMRED = "#C80000";
+/** SOULS_TO_REVIVE: the sacrifices each revive costs */
+const SOULS_TO_REVIVE = 3;
+const ABOVE_MOB_LAYER = 4.1;
+/** SEE_INVISIBLE_OBSERVER */
+const SEE_INVISIBLE_OBSERVER = 60;
+const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 
-interface RuneDef {
-  id: string;
-  name: string;
-  desc: string;
-  invocation: string;
-  icon: string;
-  color: string;
-  cultists: number;
-  cultistsText?: string;
-  scribeDelay?: number;
-  scribeDamage?: number;
-  invokeDamage?: number;
-  big?: boolean;
-  keyword?: boolean;
+/** GLOB.sacrificed: the minds, and the mindless mobs, given to the Geometer */
+const sacrificed: unknown[] = [];
+/** GLOB.teleport_runes */
+const teleportRunes = new Set<TeleportRune>();
+/** GLOB.wall_runes */
+const wallRunes = new Set<WallRune>();
+
+/** The cult datum of a mob's mind, the Master's included */
+const cultDatumOf = (M: Mob | null | undefined) => M?.mind?.hasAntagDatum(Cultist) ?? null;
+
+const pTheir = (M: Atom) => ({ male: "his", female: "her", plural: "their" } as Record<string, string>)[(M as { gender?: string }).gender ?? ""] ?? "its";
+const pThem = (M: Atom) => ({ male: "him", female: "her", plural: "them" } as Record<string, string>)[(M as { gender?: string }).gender ?? ""] ?? "it";
+
+/** The area's map_name */
+const mapName = (A: { name: string } | null | undefined) => A?.name ?? "";
+
+/** blood_volume */
+const bloodVolumeOf = (L: Living) => (L as Living & { bloodVolume?: number }).bloodVolume ?? 0;
+
+/** avoid_assoc_duplicate_keys(): a second "key" becomes "key (2)" */
+function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, number>): string {
+  const used = usedKeys.get(inputKey);
+  if (used) {
+    usedKeys.set(inputKey, used + 1);
+    return `${inputKey} (${used + 1})`;
+  }
+  usedKeys.set(inputKey, 1);
+  return inputKey;
 }
-export const RUNE_DEFS: RuneDef[] = [
-  { id: "convert", name: "Offer", desc: "offers a noncultist above it to Nar'Sie, either converting them or sacrificing them.", invocation: "Mah'weyh pleggh at e'ntrath!", icon: "3", color: COLORS.offer, cultists: 1, cultistsText: "2 for conversion, 3 for living sacrifices and sacrifice targets." },
-  { id: "empower", name: "Empower", desc: "allows cultists to prepare greater amounts of blood magic at far less of a cost.", invocation: "H'drak v'loso, mir'kanas verbot!", icon: "3", color: COLORS.talisman, cultists: 1 },
-  { id: "teleport", name: "Teleport", desc: "warps everything above it to another chosen teleport rune.", invocation: "Sas'so c'arta forbici!", icon: "2", color: COLORS.teleport, cultists: 1, keyword: true },
-  { id: "raise_dead", name: "Revive", desc: "requires a dead, mindless, or inactive cultist placed upon the rune. Provided there have been sufficient sacrifices, they will be given a new life.", invocation: "Pasnar val'keriam usinar. Savrae ines amutan. Yam'toth remium il'tarat!", icon: "1", color: COLORS.mediumred, cultists: 1 },
-  { id: "wall", name: "Barrier", desc: "when invoked, makes a temporary invisible wall to block passage. Can be invoked again to reverse this.", invocation: "Khari'd! Eske'te tannin!", icon: "4", color: COLORS.darkred, cultists: 1 },
-  { id: "summon", name: "Summon Cultist", desc: "summons a single cultist to the rune. Requires 2 invokers.", invocation: "N'ath reth sh'yro eth d'rekkathnor!", icon: "3", color: COLORS.summon, cultists: 2, invokeDamage: 10 },
-  { id: "blood_boil", name: "Boil Blood", desc: "boils the blood of non-believers who can see the rune, rapidly dealing extreme amounts of damage. Requires 3 invokers.", invocation: "Dedo ol'btoh!", icon: "4", color: COLORS.burntorange, cultists: 3, invokeDamage: 10 },
-  { id: "manifest", name: "Spirit Realm", desc: "manifests a spirit servant of the Geometer and allows you to ascend as a spirit yourself. The invoker must not move from atop the rune, and will take damage for each summoned spirit.", invocation: "Gal'h'rfikk harfrandid mud'gib!", icon: "7", color: COLORS.darkred, cultists: 1, invokeDamage: 10 },
-  { id: "apocalypse", name: "Apocalypse", desc: "a harbinger of the end times. Grows in strength with the cult's desperation - but at the risk of... side effects.", invocation: "Ta'gh fara'qha fel d'amar det!", icon: "apoc", color: COLORS.darkred, cultists: 3, scribeDelay: 100, big: true },
-  { id: "narsie", name: "Nar'Sie", desc: "tears apart dimensional barriers, calling forth the Geometer. Requires 9 invokers.", invocation: "TOK-LYR RQA-NAP G'OLT-ULOFT!!", icon: "rune_large", color: COLORS.darkred, cultists: 9, scribeDelay: 500, scribeDamage: 40.1, big: true },
-];
-const def = (id: string) => RUNE_DEFS.find((d) => d.id === id) ?? null;
 
+/** grab_ghost(): the body's ghost back into it, if it may re-enter */
+function grabGhost(M: Mob): void {
+  if (M.client) return;
+  const ghost = [...world.players].find((p) => p.mob instanceof Observer && p.mob.body === M && p.mob.canReenter);
+  ghost?.setMob(M);
+}
+
+/** uncuff(): handcuffs and legcuffs fall to the floor */
+function uncuff(H: Human): void {
+  for (const cuffs of [H.handcuffed, H.legcuffed]) {
+    if (!cuffs) continue;
+    H.unequip(cuffs, true);
+    cuffs.forceMove(H.getTurf());
+  }
+}
+
+/** take_overall_damage() */
+function overallDamage(L: Living, brute: number, burn: number): void {
+  if (L instanceof Carbon) takeOverallDamage(L, brute, burn);
+  else {
+    L.adjustBruteLoss(brute);
+    L.adjustFireLoss(burn);
+  }
+}
+
+/** /obj/effect/rune */
 export class Rune extends Effect {
   override type = "/obj/effect/rune";
-  kind = "malformed";
-  keyword = "";
-  inUse = false;
-  /** Barrier runes */
-  recharging = false;
-  densityTimer: ReturnType<typeof setTimeout> | null = null;
-  ghosts = 0;
-  /** Conceal Presence: hidden runes are only visible to ghosts (drawn faint so they can tell) */
-  conceal() {
-    if (this.kind === "narsie" || this.invisibility) return; // You can't hide this, and you wouldn't want to
-    this.visibleMessage(`<span class='danger'>${e(this.name)} fades away.</span>`);
-    this.invisibility = INVISIBILITY_OBSERVER;
-    this.alpha = 100;
-  }
-  reveal() {
-    if (!this.invisibility) return;
-    this.invisibility = 0;
-    this.visibleMessage(`<span class='danger'>${e(this.name)} suddenly appears!</span>`);
-    this.alpha = 255;
-  }
-  setup(kind: string, keyword = "") {
-    this.kind = kind;
-    this.keyword = keyword;
-    const d = def(kind);
-    if (d) {
-      this.iconState = d.icon;
-      this.color = d.color;
-      if (d.big) {
-        this.icon = "icons/effects/96x96.dmi";
-        this.pixelX = this.pixelY = -32;
-      }
-    } else {
-      // A malformed rune: random scribbles
-      this.iconState = String(1 + Math.floor(Math.random() * 7));
-      this.color = `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0")}`;
-    }
-  }
-  override initialize() {
+  cultistName = "basic rune";
+  /** Shown to cultists who examine the rune */
+  cultistDesc = "a basic rune with no function.";
+  /** Said by every invoker */
+  invocation: string | null = "Aiy ele-mayo!";
+  /** How many cultists must be around it; with one, any cultist can invoke it */
+  reqCultists = 1;
+  reqCultistsText: string | null = null;
+  runeInUse = false;
+  scribeDelay = 40;
+  scribeDamage = 0.1;
+  invokeDamage = 0;
+  /** Whether constructs can invoke it */
+  constructInvoke = true;
+  reqKeyword: boolean | number = 0;
+  keyword: string | null = null;
+
+  override initialize(): void {
     super.initialize();
-    this.icon = "icons/obj/rune.dmi";
-    this.color = COLORS.red;
-    this.layer = 2.54;
+    // atom/Initialize(): the starting colour is the fixed one
+    if (this.color) this.addAtomColour(this.color, ColourPriority.Fixed);
   }
-  cultistName() {
-    return def(this.kind)?.name ?? "malformed rune";
-  }
-  override examine(user: Mob) {
+
+  override examine(user: Mob): string[] {
     const out = super.examine(user);
-    const d = def(this.kind);
-    if (isCultist(user) || user instanceof Observer || (user as Living).stat === Stat.Dead) {
-      out.push(`<b>Name:</b> ${e(this.cultistName())}\n<b>Effects:</b> ${e(d ? d.desc[0].toUpperCase() + d.desc.slice(1) : "A senseless rune written in gibberish. No good can come from invoking this.")}\n<b>Required Acolytes:</b> ${e(d?.cultistsText ?? String(d?.cultists ?? 1))}`);
-      if (d?.keyword && this.keyword) out.push(`<b>Keyword:</b> ${e(this.keyword)}`);
-      if (this.kind === "raise_dead") out.push(`<b>Revives Remaining:</b> ${Math.floor((sacrificed.length - revivesUsed) / SOULS_TO_REVIVE)}`);
+    if (isCultist(user) || user.stat === Stat.Dead) {
+      out.push(`<b>Name:</b> ${e(this.cultistName)}\n<b>Effects:</b> ${e(this.cultistDesc.charAt(0).toUpperCase() + this.cultistDesc.slice(1))}\n<b>Required Acolytes:</b> ${e(this.reqCultistsText ? this.reqCultistsText : String(this.reqCultists))}`);
+      if (this.reqKeyword && this.keyword) out.push(`<b>Keyword:</b> ${e(this.keyword)}`);
     }
     return out;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/melee/cultblade/dagger") && isCultist(user)) {
-      user.client?.sendSound({ file: "sound/items/sheath", volume: 50 });
-      void user.doAfter(this.kind === "narsie" ? 50 : 15, this).then((ok) => {
-        if (!ok || this.destroyed) return;
-        user.toChat(`<span class='notice'>You carefully erase the ${e(this.cultistName().toLowerCase())} rune.</span>`);
-        if (this.kind === "narsie") messageAdmins(`${e(user.ckey ?? "?")} erased a Nar'Sie rune`);
+
+  override attackBy(I: Item, user: Mob): boolean {
+    if (I.isType("/obj/item/melee/cultblade/dagger") && isCultist(user)) {
+      user.client?.sendSound({ file: "sound/items/sheath.ogg", volume: 100 });
+      void user.doAfter(15, this).then((ok) => {
+        if (!ok) return;
+        user.toChat(`<span class='notice'>You carefully erase the ${e(this.cultistName.toLowerCase())} rune.</span>`);
         this.qdel();
       });
       return true;
     }
-    if (item.isType("/obj/item/nullrod")) {
-      user.say("BEGONE FOUL MAGIKS!!");
-      user.toChat(`<span class='danger'>You disrupt the magic of ${e(this.name)} with ${e(item.name)}.</span>`);
-      if (this.kind === "narsie") messageAdmins(`${e(user.ckey ?? "?")} erased a Nar'Sie rune with a null rod`);
+    if (I.isType("/obj/item/nullrod")) {
+      if (user instanceof Living) livingSay(user, "BEGONE FOUL MAGIKS!!", { forced: "nullrod" });
+      user.toChat(`<span class='danger'>You disrupt the magic of ${e(this.name)} with ${e(I.name)}.</span>`);
       this.qdel();
-      return true;
     }
-    return super.attackBy(item, user);
+    return true;
   }
-  override attackHand(user: Mob) {
-    // A concealed rune can't be touched until it's revealed
-    if (this.invisibility) return false;
+
+  override attackHand(user: Mob): boolean {
     if (!isCultist(user)) {
       user.toChat(`<span class='warning'>You aren't able to understand the words of ${e(this.name)}.</span>`);
       return true;
     }
     if (!(user instanceof Living)) return true;
     const invokers = this.canInvoke(user);
-    const need = def(this.kind)?.cultists ?? 1;
-    if (invokers.length >= need) void this.invoke(invokers);
+    if (invokers.length >= this.reqCultists) void this.invoke(invokers);
     else {
-      user.toChat(`<span class='danger'>You need ${need - invokers.length} more adjacent cultists to use this rune in such a manner.</span>`);
+      user.toChat(`<span class='danger'>You need ${this.reqCultists - invokers.length} more adjacent cultists to use this rune in such a manner.</span>`);
       this.failInvoke();
     }
     return true;
   }
-  /** can_invoke(): you, and every able-bodied, unmuted cultist next to the rune */
-  canInvoke(user: Living): Living[] {
-    if (this.kind === "manifest" && user.getTurf() !== this.getTurf()) {
-      user.toChat(`<span class='cult italic'>You must be standing on ${e(this.name)}!</span>`);
-      this.failInvoke();
-      return [];
-    }
-    const out: Living[] = [user];
-    const d = def(this.kind);
-    if ((d?.cultists ?? 1) > 1 || this.kind === "convert") {
-      for (const t of world.turfsInRange(this.getTurf()!, 1)) for (const c of t.contents) {
-        if (!(c instanceof Living) || c === user || !isCultist(c) || c.stat !== Stat.Conscious) continue;
-        if (c.hasTrait(Trait.Mute)) continue;
-        out.push(c);
-      }
-    }
-    return out;
-  }
-  /** The chanting, the price in blood, and a glow */
-  chant(invokers: Living[], invocation?: string) {
-    const d = def(this.kind);
-    for (const l of invokers) {
-      l.say(invocation ?? d?.invocation ?? "Ra'sha yoka!");
-      const dmg = this.kind === "malformed" ? 30 : d?.invokeDamage ?? 0;
-      if (dmg) {
-        l.applyDamage(dmg, "brute");
-        l.toChat(`<span class='cult italic'>${e(this.name)} saps your strength!</span>`);
-      }
-    }
-  }
-  failInvoke() {
-    this.visibleMessage("<span class='warning'>The markings pulse with a small flash of red light, then fall dark.</span>");
-  }
-  async invoke(invokers: Living[]) {
-    const user = invokers[0];
-    const t = this.getTurf()!;
-    switch (this.kind) {
-      case "malformed":
-        this.chant(invokers);
-        this.qdel();
-        return;
-      case "convert": return this.offer(invokers);
-      case "empower":
-        this.chant(invokers);
-        world.events.emit("cultEmpower", user);
-        return;
-      case "teleport": return this.teleport(user);
-      case "raise_dead": return this.raiseDead(user, invokers);
-      case "wall": {
-        if (this.recharging) return;
-        this.chant(invokers);
-        this.setBarrier(!this.density);
-        user.visibleMessage(`<span class='warning'>${e(user.name)} places their hands on ${e(this.name)}, and ${this.density ? "the air above it begins to shimmer" : "the shimmer above it fades"}.</span>`, `<span class='cult italic'>You channel your life energy into ${e(this.name)}, ${this.density ? "temporarily preventing" : "allowing"} passage above it.</span>`);
-        user.applyDamage(2, "brute", Math.random() < 0.5 ? "l_arm" : "r_arm");
-        return;
-      }
-      case "summon": {
-        const cultists = [...world.players].map((p) => p.mob).filter((m): m is Living => m instanceof Living && isCultist(m) && m.stat !== Stat.Dead && !invokers.includes(m));
-        if (!cultists.length) return user.toChat("<span class='cult italic'>You require a summoning target!</span>"), this.failInvoke();
-        user.client?.openWindow({ id: `picker:cultsummon${this.id}`, kind: "picker", title: "Followers of the Geometer", width: 280, height: 320, data: { ui: "cultrune", action: "summon", arg: "target", extra: { rune: this.id }, options: cultists.map((c) => ({ id: String(c.id), name: c.name })) } });
-        return;
-      }
-      case "blood_boil": return this.bloodBoil(invokers);
-      case "manifest": {
-        this.chant(invokers);
-        user.client?.openWindow({ id: `picker:cultmanifest${this.id}`, kind: "picker", title: "You tear open a connection to the spirit realm...", width: 300, height: 200, data: { ui: "cultrune", action: "manifest", arg: "choice", extra: { rune: this.id }, options: [{ id: "ghost", name: "Summon a Cult Ghost" }, { id: "ascend", name: "Ascend as a Dark Spirit" }] } });
-        return;
-      }
-      case "apocalypse": return this.apocalypse(invokers);
-      case "narsie": return this.narsie(invokers);
-    }
-    void t;
+
+  /** attack_animal(): shades and constructs invoke it, and the angelic ones purge it */
+  attackAnimal(M: Living): boolean {
+    if (!M.isType("/mob/living/simple_animal/shade") && !M.isType("/mob/living/simple_animal/hostile/construct")) return false;
+    if (M.isType("/mob/living/simple_animal/hostile/construct/wraith/angelic") || M.isType("/mob/living/simple_animal/hostile/construct/armored/angelic") || M.isType("/mob/living/simple_animal/hostile/construct/builder/angelic")) {
+      M.toChat("<span class='warning'>You purge the rune!</span>");
+      this.qdel();
+    } else if (this.constructInvoke || !isCultist(M)) this.attackHand(M);
+    else M.toChat("<span class='warning'>You are unable to invoke the rune!</span>");
+    return true;
   }
 
-  // ---- Offer ----
-  async offer(invokers: Living[]) {
-    if (this.inUse) return;
-    const t = this.getTurf()!;
-    const targets = t.contents.filter((c): c is Living => c instanceof Living && !isCultist(c));
-    if (!targets.length) return this.failInvoke();
-    this.inUse = true;
+  /** conceal(): Conceal Presence */
+  conceal(): void {
+    this.visibleMessage(`<span class='danger'>${e(this.name)} fades away.</span>`);
+    this.invisibility = SEE_INVISIBLE_OBSERVER;
+    // To help ghosts distinguish hidden runes
+    this.alpha = 100;
+  }
+
+  /** reveal() */
+  reveal(): void {
+    this.invisibility = 0;
+    this.visibleMessage(`<span class='danger'>${e(this.name)} suddenly appears!</span>`);
+    this.alpha = 255;
+  }
+
+  /** can_invoke(): the user, and with more than one needed (or to offer), every able cultist beside the rune */
+  canInvoke(user: Living | null = null): Living[] {
+    const invokers: Living[] = [];
+    if (user) invokers.push(user);
+    if (this.reqCultists > 1 || this instanceof ConvertRune) {
+      const T = this.getTurf();
+      for (const t of T ? world.turfsInRange(T, 1) : []) {
+        for (const L of t.contents) {
+          if (!(L instanceof Living) || !isCultist(L) || L === user) continue;
+          if (L instanceof Human && (L.hasTrait(Trait.Mute) || L.silent)) continue;
+          if (L.stat) continue;
+          invokers.push(L);
+        }
+      }
+    }
+    return invokers;
+  }
+
+  /** invoke(): the chant, the price in blood and the glow; each rune's effects follow */
+  invoke(invokers: Living[]): void | Promise<void> {
+    for (const M of invokers) {
+      if (this.invocation) livingSay(M, this.invocation, { language: "common", forced: "cult invocation" });
+      if (this.invokeDamage) {
+        M.applyDamage(this.invokeDamage, "brute");
+        M.toChat(`<span class='cult italic'>${e(this.name)} saps your strength!</span>`);
+      }
+    }
+    this.doInvokeGlow();
+  }
+
+  /** do_invoke_glow(): it fades out, then is back */
+  doInvokeGlow(): void {
+    this.alpha = 0;
+    this.addTimer(() => (this.alpha = 255), 5);
+  }
+
+  /** fail_invoke(): a flash of red light, then dark */
+  failInvoke(): void {
+    this.visibleMessage("<span class='warning'>The markings pulse with a small flash of red light, then fall dark.</span>");
+    this.color = RUNE_COLOR_RED;
+    this.addTimer(() => this.updateAtomColour(), 5);
+  }
+}
+
+/** /obj/effect/rune/malformed: drawn wrong; invoking it only hurts */
+export class MalformedRune extends Rune {
+  override type = "/obj/effect/rune/malformed";
+
+  override initialize(): void {
+    this.iconState = String(rand(1, 7));
+    this.color = `#${[0, 0, 0].map(() => rand(0, 255).toString(16).padStart(2, "0")).join("")}`;
+    super.initialize();
+  }
+
+  override invoke(invokers: Living[]): void {
+    super.invoke(invokers);
+    this.qdel();
+  }
+}
+
+/** /obj/effect/rune/convert: Rite of Offering, which converts or sacrifices whoever is on it */
+export class ConvertRune extends Rune {
+  override type = "/obj/effect/rune/convert";
+
+  override doInvokeGlow(): void {}
+
+  override async invoke(invokers: Living[]): Promise<void> {
+    if (this.runeInUse) return;
+    const T = this.getTurf()!;
+    const myriadTargets = T.contents.filter((M): M is Living => M instanceof Living && !isCultist(M));
+    if (!myriadTargets.length) {
+      this.failInvoke();
+      log(LogCategory.Game, "Offer rune failed - no eligible targets");
+      return;
+    }
+    this.runeInUse = true;
     this.visibleMessage(`<span class='warning'>${e(this.name)} pulses blood red!</span>`);
-    const l = targets[Math.floor(Math.random() * targets.length)];
-    const convertable = l instanceof Human && l.stat !== Stat.Dead && !l.hasTrait(Trait.Mindshield) && l.job !== "Chaplain" && !cultTeamOf(invokers[0])?.isSacrificeTarget(mindOf(l)) && !!l.client;
-    if (l.stat !== Stat.Dead && convertable) {
-      this.chant(invokers, "Mah'weyh pleggh at e'ntrath!");
-      this.convert(l, invokers);
+    this.color = RUNE_COLOR_DARKRED;
+    const L = pick(myriadTargets);
+    const isClock = isServant(L);
+    const C = cultDatumOf(invokers[0]);
+    const isConvertable = isConvertableToCult(L, C?.cultTeam ?? null);
+    if (L.stat !== Stat.Dead && (isClock || isConvertable)) {
+      this.invocation = "Mah'weyh pleggh at e'ntrath!";
+      super.invoke(invokers);
+      if (isClock) {
+        L.visibleMessage(`<span class='warning'>${e(L.name)}'s eyes glow a defiant yellow!</span>`, "<span class='cultlarge'>\"Stop resisting. You <i>will</i> be mi-\"</span>\n<span class='large_brass'>\"Give up and you will feel pain unlike anything you've ever felt!\"</span>");
+        L.paralyze(80);
+      } else this.doConvert(L, invokers);
     } else {
-      this.chant(invokers, "Barhah hra zar'garis!");
-      await this.sacrifice(l, invokers);
+      this.invocation = "Barhah hra zar'garis!";
+      super.invoke(invokers);
+      await this.doSacrifice(L, invokers);
     }
-    this.inUse = false;
+    this.addTimer(() => this.updateAtomColour(), 5);
+    // The eyes glow, or the halos show, once the cult is large enough
+    C?.cultTeam?.checkSize();
+    this.runeInUse = false;
   }
-  convert(l: Human, invokers: Living[]) {
+
+  /** do_convert(): two invokers and an unshielded mind */
+  private doConvert(convertee: Living, invokers: Living[]): boolean {
     if (invokers.length < 2) {
-      for (const m of invokers) m.toChat(`<span class='warning'>You need at least two invokers to convert ${e(l.name)}!</span>`);
-      return;
+      for (const M of invokers) M.toChat(`<span class='warning'>You need at least two invokers to convert ${e(convertee.name)}!</span>`);
+      log(LogCategory.Game, "Offer rune failed - tried conversion with one invoker");
+      return false;
     }
-    if (l.traits.has(Trait.AntiMagic)) {
-      for (const m of invokers) m.toChat(`<span class='warning'>Something is shielding ${e(l.name)}'s mind!</span>`);
-      return;
+    // Not chargecost, as it can be spammed
+    if (antiMagicCheck(convertee, true, true, false, 0)) {
+      for (const M of invokers) M.toChat(`<span class='warning'>Something is shielding ${e(convertee.name)}'s mind!</span>`);
+      log(LogCategory.Game, "Offer rune failed - convertee had anti-magic");
+      return false;
     }
-    const brute = l.getBruteLoss();
-    const burn = l.getFireLoss();
-    l.adjustBruteLoss(-brute * 0.75);
-    l.adjustFireLoss(-burn * 0.75);
-    l.visibleMessage(`<span class='warning'>${e(l.name)} writhes in pain ${brute || burn ? "even as their wounds heal and close" : "as the markings below them glow a bloody red"}!</span>`, "<span class='cultlarge'><i>AAAAAAAAAAAAAA-</i></span>");
-    addCultist(l.mind, true);
-    cultTeamOf(l)?.checkSize();
+    const brutedamage = convertee.getBruteLoss();
+    const burndamage = convertee.getFireLoss();
+    if (brutedamage || burndamage) {
+      convertee.adjustBruteLoss(-(brutedamage * 0.75));
+      convertee.adjustFireLoss(-(burndamage * 0.75));
+    }
+    convertee.visibleMessage(`<span class='warning'>${e(convertee.name)} writhes in pain ${brutedamage || burndamage ? `even as ${pTheir(convertee)} wounds heal and close` : `as the markings below ${pThem(convertee)} glow a bloody red`}!</span>`, "<span class='cultlarge'><i>AAAAAAAAAAAAAA-</i></span>");
+    addCultist(convertee.mind, true);
     world.spawn("/obj/item/melee/cultblade/dagger", this.getTurf());
-    l.toChat("<span class='cult italic'><b>Your blood pulses. Your head throbs. The world goes red. All at once you are aware of a horrible, horrible, truth. The veil of reality has been ripped away and something evil takes root.</b></span>");
-    l.toChat("<span class='cult italic'><b>Assist your new compatriots in their dark dealings. Your goal is theirs, and theirs is yours. You serve the Geometer above all else. Bring it back.</b></span>");
-    // The cuffs fall away
-    const cuffs = l.slots.handcuffed;
-    if (cuffs) {
-      l.unequip(cuffs, true);
-      cuffs.forceMove(l.getTurf());
+    if (convertee.mind) convertee.mind.specialRole = SpecialRole.Cultist;
+    convertee.toChat("<span class='cult italic'><b>Your blood pulses. Your head throbs. The world goes red. All at once you are aware of a horrible, horrible, truth. The veil of reality has been ripped away and something evil takes root.</b></span>");
+    convertee.toChat("<span class='cult italic'><b>Assist your new compatriots in their dark dealings. Your goal is theirs, and theirs is yours. You serve the Geometer above all else. Bring it back.</b></span>");
+    if (convertee instanceof Human) {
+      uncuff(convertee);
+      convertee.stuttering = 0;
+      convertee.cultslurring = 0;
     }
-    l.stuttering = 0;
-    log(LogCategory.Game, `${invokers[0].ckey} converted ${l.ckey}/${l.realName} to the cult`);
+    return true;
   }
-  async sacrifice(l: Living, invokers: Living[]) {
-    const team = cultTeamOf(invokers[0]);
-    const target = !!l.mind && !!team?.isSacrificeTarget(l.mind);
-    if ((((l instanceof Human || l.isType("/mob/living/silicon/robot")) && l.stat !== Stat.Dead) || target) && invokers.length < 3) {
-      for (const m of invokers) m.toChat(`<span class='cult italic'>${e(l.name)} is too greatly linked to the world! You need three acolytes!</span>`);
-      return;
+
+  /** do_sacrifice(): three for the living and the cult's target; the soul goes into a stone */
+  private async doSacrifice(sacrificial: Living, invokers: Living[]): Promise<boolean> {
+    const firstInvoker = invokers[0];
+    if (!firstInvoker) return false;
+    const C = cultDatumOf(firstInvoker);
+    if (!C?.cultTeam) return false;
+    let bigSac = false;
+    if ((((sacrificial instanceof Human || sacrificial instanceof Cyborg) && sacrificial.stat !== Stat.Dead) || (!!sacrificial.mind && C.cultTeam.isSacrificeTarget(sacrificial.mind))) && invokers.length < 3) {
+      for (const M of invokers) M.toChat(`<span class='cult italic'>${e(sacrificial.name)} is too greatly linked to the world! You need three acolytes!</span>`);
+      log(LogCategory.Game, "Offer rune failed - not enough acolytes and target is living or sac target");
+      return false;
     }
-    if (target) {
-      sacrificed.push(l.mind);
-      for (const sacObjective of team!.objectives) {
-        if (!(sacObjective instanceof SacrificeObjective) || sacObjective.target !== l.mind) continue;
+    if (sacrificial.mind) {
+      sacrificed.push(sacrificial.mind);
+      for (const sacObjective of C.cultTeam.objectives) {
+        if (!(sacObjective instanceof SacrificeObjective) || sacObjective.target !== sacrificial.mind) continue;
         sacObjective.sacced = true;
         sacObjective.updateExplanationText();
+        bigSac = true;
       }
-      for (const p of world.players) if (isCultist(p.mob)) p.toChat("<span class='cultlarge'>\"Yes! This is the one I desire! You have done well.\"</span>");
-    } else {
-      sacrificed.push(l);
-    }
-    if (!target) for (const m of invokers) m.toChat(l instanceof Human || l.isType("/mob/living/silicon/robot") ? "<span class='cultlarge'>\"I accept this sacrifice.\"</span>" : "<span class='cultlarge'>\"I accept this meager sacrifice.\"</span>");
+    } else sacrificed.push(sacrificial);
     world.spawn("/obj/effect/temp_visual/cult/sac", this.getTurf());
-    log(LogCategory.Attack, `${invokers[0].ckey} sacrificed ${l.ckey ?? "npc"}/${l.name} on an Offer rune`);
-    // Their soul goes into a stone for the cult to use
-    const stone = world.spawn<Soulstone>("/obj/item/soulstone", this.getTurf());
-    if (l instanceof Human && l.client) await stone.forceCapture(l, invokers[0]);
-    if (l.destroyed) return;
-    if (l.isType("/mob/living/silicon/robot")) {
-      l.playSound("sound/magic/disable_tech.ogg", 100, true);
-      (l as Living & { dust?(): void }).dust?.();
-    } else {
-      l.playSound("sound/magic/disintegrate.ogg", 100, true);
-      l.gib();
+    for (const M of invokers) {
+      if (bigSac) M.toChat("<span class='cultlarge'>\"Yes! This is the one I desire! You have done well.\"</span>");
+      else if (sacrificial instanceof Human || sacrificial instanceof Cyborg) M.toChat("<span class='cultlarge'>\"I accept this sacrifice.\"</span>");
+      else M.toChat("<span class='cultlarge'>\"I accept this meager sacrifice.\"</span>");
     }
+    const stone = world.spawn<Soulstone>("/obj/item/soulstone", this.getTurf());
+    if (sacrificial.mind && !sacrificial.suiciding && sacrificial instanceof Human) {
+      // So it's not picked up during the transfer
+      stone.invisibility = 101;
+      await stone.forceCapture(sacrificial, firstInvoker);
+      stone.invisibility = 0;
+    }
+    if (sacrificial.destroyed) return true;
+    if (sacrificial instanceof Cyborg) {
+      sacrificial.playSound("sound/magic/disable_tech.ogg", 100, true);
+      // So the MMI doesn't remain
+      sacrificial.dust();
+    } else {
+      sacrificial.playSound("sound/magic/disintegrate.ogg", 100, true);
+      sacrificial.gib();
+    }
+    return true;
+  }
+}
+
+/** /obj/effect/rune/empower: more blood magic, prepared for less */
+export class EmpowerRune extends Rune {
+  override type = "/obj/effect/rune/empower";
+  override constructInvoke = false;
+
+  override invoke(invokers: Living[]): void {
+    super.invoke(invokers);
+    // The first invoker is always the user
+    const user = invokers[0];
+    for (const BM of actionsOf(user)) if (BM instanceof BloodMagic) BM.activate();
+  }
+}
+
+/** /obj/effect/rune/teleport: warps everything on it to another teleport rune */
+export class TeleportRune extends Rune {
+  override type = "/obj/effect/rune/teleport";
+  /** The portal "hint" for off-station teleportations */
+  private innerPortal: Atom | null = null;
+  private outerPortal: Atom | null = null;
+  listkey = "";
+  private portalTimer: ReturnType<typeof setTimeout> | null = null;
+
+  override initialize(): void {
+    super.initialize();
+    const A = this.getTurf()?.area;
+    const locname = A ? String(resolvedVars(A.type).name ?? A.name) : "";
+    this.listkey = this.keyword ? `${this.keyword} ${locname}` : locname;
+    teleportRunes.add(this);
   }
 
-  // ---- Teleport ----
-  teleport(user: Living) {
-    const runes = [...world.instancesOf(Rune)].filter((a) => a.kind === "teleport" && a !== this && world.level(a.z)?.trait !== "away");
-    if (!runes.length) {
-      user.toChat("<span class='warning'>There are no valid runes to teleport to!</span>");
-      return this.failInvoke();
-    }
-    if (world.level(this.z)?.trait === "away") {
-      user.toChat("<span class='cult italic'>You are not in the right dimension!</span>");
-      return this.failInvoke();
-    }
-    user.client?.openWindow({ id: `picker:culttele${this.id}`, kind: "picker", title: "Choose a rune to teleport to.", width: 300, height: 320, data: { ui: "cultrune", action: "teleport", arg: "dest", extra: { rune: this.id }, options: runes.map((r) => ({ id: String(r.id), name: `${r.keyword ? `${r.keyword} ` : ""}${r.getTurf()?.area.name ?? "somewhere"}` })) } });
+  override destroy(): void {
+    teleportRunes.delete(this);
+    if (this.portalTimer) clearTimeout(this.portalTimer);
+    super.destroy();
   }
-  /** The rest of the teleport rune's invoke(), once a destination is picked */
-  teleportTo(user: Living, dest: Rune) {
-    if (!user.adjacent(this) || user.incapacitated() || dest.destroyed) return this.failInvoke();
-    const here = this.getTurf()!;
-    const there = dest.getTurf();
-    if (!there || isBlockedTurf(there, true)) {
-      user.toChat("<span class='warning'>The target rune is blocked. Attempting to teleport to it would be massively unwise.</span>");
-      return this.failInvoke();
+
+  override async invoke(invokers: Living[]): Promise<void> {
+    const user = invokers[0];
+    const potentialRunes = teleportDestinations(this);
+    if (!potentialRunes.size) {
+      user.toChat("<span class='warning'>There are no valid runes to teleport to!</span>");
+      log(LogCategory.Game, "Teleport rune failed - no other teleport runes");
+      this.failInvoke();
+      return;
     }
-    let movedSomething = false;
-    let moveUserLater = false;
-    let moveSuccess = false;
-    for (const A of [...here.contents] as Movable[]) {
-      if (A === (this as Movable) || !A.forceMove || A.isType("/obj/effect/dummy/phased_mob")) continue;
+    if (isAwayLevel(this.getTurf()!.z)) {
+      user.toChat("<span class='cult italic'>You are not in the right dimension!</span>");
+      log(LogCategory.Game, "Teleport rune failed - user in away mission");
+      this.failInvoke();
+      return;
+    }
+    const inputRuneKey = await prompts.choose(user, "Rune to Teleport to: Choose a rune to teleport to.", [...potentialRunes.keys()]);
+    const actualSelectedRune = inputRuneKey === null ? null : potentialRunes.get(inputRuneKey) ?? null;
+    if (!actualSelectedRune || !user.adjacent(this) || this.destroyed || user.incapacitated()) {
+      this.failInvoke();
+      return;
+    }
+    this.teleportTo(user, actualSelectedRune);
+  }
+
+  /** The rest of invoke(), with the destination picked */
+  teleportTo(user: Living, actualSelectedRune: TeleportRune): void {
+    const T = this.getTurf()!;
+    const target = actualSelectedRune.getTurf()!;
+    if (isBlockedTurf(target, true)) {
+      user.toChat("<span class='warning'>The target rune is blocked. Attempting to teleport to it would be massively unwise.</span>");
+      this.failInvoke();
+      return;
+    }
+    let movedsomething = false;
+    let moveuserlater = false;
+    let movesuccess = false;
+    for (const A of [...T.contents] as Movable[]) {
+      if (A.isType("/obj/effect/dummy/phased_mob")) continue;
       if (A instanceof Mob) {
-        if (!(A instanceof Living)) continue; // Let's not teleport ghosts and AI eyes.
+        // Not ghosts or AI eyes
+        if (!(A instanceof Living)) continue;
         if (A instanceof Human) {
-          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", here, { dir: A.dir });
-          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", there, { dir: A.dir });
+          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", T, { dir: A.dir });
+          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", target, { dir: A.dir });
         }
       }
       if (A === user) {
-        moveUserLater = true;
-        movedSomething = true;
+        moveuserlater = true;
+        movedsomething = true;
         continue;
       }
       if (!A.anchored) {
-        movedSomething = true;
-        if (doTeleport(A, there, { forceMove: true, channel: TELEPORT_CHANNEL_CULT })) moveSuccess = true;
+        movedsomething = true;
+        if (doTeleport(A, target, { forceMove: true, channel: TELEPORT_CHANNEL_CULT })) movesuccess = true;
       }
     }
-    if (!movedSomething) return this.failInvoke();
-    this.chant([user]);
-    if (moveUserLater && doTeleport(user, there, { channel: TELEPORT_CHANNEL_CULT })) moveSuccess = true;
-    if (moveSuccess) {
+    if (!movedsomething) {
+      this.failInvoke();
+      return;
+    }
+    super.invoke([user]);
+    if (moveuserlater && doTeleport(user, target, { channel: TELEPORT_CHANNEL_CULT })) movesuccess = true;
+    if (movesuccess) {
       this.visibleMessage("<span class='warning'>There is a sharp crack of inrushing air, and everything above the rune disappears!</span>");
-      user.toChat(`<span class='cult'>You${moveUserLater ? "r vision blurs, and you suddenly appear somewhere else" : " send everything above the rune away"}.</span>`);
+      user.toChat(`<span class='cult'>You${moveuserlater ? "r vision blurs, and you suddenly appear somewhere else" : " send everything above the rune away"}.</span>`);
+    } else user.toChat(`<span class='cult'>You${moveuserlater ? "r vision blurs briefly, but nothing happens" : "  try send everything above the rune away, but the teleportation fails"}.</span>`);
+    // No effect if you stay on lavaland
+    if (isMiningLevel(this.z) && !isMiningLevel(target.z)) actualSelectedRune.handlePortal("lava");
+    else if (mapName(T.area) === "Space") actualSelectedRune.handlePortal("space", T);
+    if (movesuccess) target.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>");
+  }
+
+  /** handle_portal(): the tear in reality that shows where something came from */
+  handlePortal(portalType: "lava" | "space", origin: Turf | null = null): void {
+    const T = this.getTurf()!;
+    // To avoid stacking descriptions
+    this.closePortal();
+    T.playSound(pick(["sound/effects/sparks1.ogg", "sound/effects/sparks2.ogg", "sound/effects/sparks3.ogg", "sound/effects/sparks4.ogg"]), 100, true, 14);
+    this.innerPortal = world.spawn("/obj/effect/temp_visual/cult/portal", T);
+    if (portalType === "space") {
+      this.lightColor = this.color ?? "#ffffff";
+      this.desc = `${this.desc}<br><b>A tear in reality reveals a black void interspersed with dots of light... something recently teleported here from space.<br><u>The void feels like it's trying to pull you to the ${origin ? dirName(dirTo(T.x, T.y, origin.x, origin.y)) : ""}!</u></b>`;
     } else {
-      user.toChat(`<span class='cult'>You${moveUserLater ? "r vision blurs briefly, but nothing happens" : "  try send everything above the rune away, but the teleportation fails"}.</span>`);
+      this.innerPortal.iconState = "lava";
+      // LIGHT_COLOR_FIRE
+      this.lightColor = "#FAA019";
+      this.desc = `${this.desc}<br><b>A tear in reality reveals a coursing river of lava... something recently teleported here from the Lavaland Mines!</b>`;
     }
-    // No effect if you stay on lavaland; out of space, the destination shows where it came from
-    if (isMiningLevel(here.z) && !isMiningLevel(there.z)) dest.portal("lava");
-    else if (here.area.isType("/area/space")) dest.portal("space");
-    if (moveSuccess) dest.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>");
-  }
-  portal(kind: "lava" | "space") {
-    this.playSound("sound/effects/sparks1.ogg", 100, true);
-    const p = world.spawn<Atom>("/obj/effect/temp_visual/cult/portal", this.getTurf());
-    if (kind === "lava") p.iconState = "lava";
-    this.desc = `${this.desc ?? ""}<br><b>A tear in reality reveals ${kind === "lava" ? "a coursing river of lava... something recently teleported here from the Lavaland Mines!" : "a black void interspersed with dots of light... something recently teleported here from space."}</b>`;
+    this.outerPortal = world.spawn("/obj/effect/temp_visual/cult/rune_spawn/rune2", T, { duration: 600, color: this.color });
     this.lightRange = 4;
-    this.addTimer(() => {
-      this.desc = "An odd collection of symbols drawn in what seems to be blood.";
-      this.lightRange = 0;
-    }, 600);
+    // TIMER_UNIQUE: the first timer stands
+    this.portalTimer ??= setTimeout(() => {
+      this.portalTimer = null;
+      this.closePortal();
+    }, 600 * 100);
   }
 
-  // ---- Revive ----
-  raiseDead(user: Living, invokers: Living[]) {
-    if (this.inUse) return;
-    const t = this.getTurf()!;
-    const dead = t.contents.filter((c): c is Living => c instanceof Living && isCultist(c) && (c.stat === Stat.Dead || !c.client));
-    if (!dead.length) {
-      user.toChat("<span class='cult italic'>There are no dead cultists on the rune!</span>");
-      return this.failInvoke();
-    }
-    const m = dead[0];
-    this.chant(invokers, user.name === "Herbert West" ? "To life, to life, I bring them!" : undefined);
-    if (m.stat === Stat.Dead) {
-      const diff = sacrificed.length - revivesUsed - SOULS_TO_REVIVE;
-      if (diff < 0) {
-        user.toChat(`<span class='warning'>Your cult must carry out ${-diff} more sacrifice${-diff === 1 ? "" : "s"} before it can revive another cultist!</span>`);
-        return this.failInvoke();
-      }
-      revivesUsed += SOULS_TO_REVIVE;
-      m.revive(true);
-      // Bring their ghost home
-      const ghost = [...world.players].find((p) => p.mob instanceof Observer && (p.mob as Observer).body === m);
-      ghost?.setMob(m);
-    }
-    if (!m.client) {
-      this.inUse = true;
-      void pollGhosts(`Do you want to play as a ${m.name}, an inactive blood cultist?`, 5).then((ps) => {
-        this.inUse = false;
-        const p = ps.find((x) => x.mob instanceof Observer);
-        if (!p) return this.failInvoke();
-        messageAdmins(`${e(p.ckey)} has taken control of ${e(m.name)} to replace an AFK cultist`);
-        p.setMob(m);
-        this.arise(m);
-      });
-      return;
-    }
-    this.arise(m);
-  }
-  arise(m: Living) {
-    m.client?.sendSound({ file: "sound/ambience/antag/bloodcult", volume: 100 });
-    m.toChat("<span class='cultlarge'>\"PASNAR SAVRAE YAM'TOTH. Arise.\"</span>");
-    m.visibleMessage(`<span class='warning'>${e(m.name)} draws in a huge breath, red light shining from their eyes.</span>`, "<span class='cultlarge'>You awaken suddenly from the void. You're alive!</span>");
-  }
-
-  // ---- Barrier ----
-  setBarrier(on: boolean) {
-    this.density = on;
-    this.color = on ? COLORS.red : COLORS.mediumred;
-    if (this.densityTimer) clearTimeout(this.densityTimer);
-    if (!on) return;
-    // Nearby barrier runes go up with it
-    for (const a of [...world.instancesOf(Rune)]) {
-      if (a === this || a.kind !== "wall" || a.z !== this.z || a.density || a.recharging) continue;
-      if (Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) <= 2) a.setBarrier(true);
-    }
-    this.densityTimer = setTimeout(() => this.loseDensity(), 300_000);
-  }
-  loseDensity() {
-    if (!this.density || this.destroyed) return;
-    this.recharging = true;
-    this.density = false;
-    this.color = "#696969";
-    this.addTimer(() => {
-      this.recharging = false;
-      this.color = COLORS.mediumred;
-    }, 50);
-  }
-
-  // ---- Boil Blood ----
-  async bloodBoil(invokers: Living[]) {
-    if (this.inUse) return;
-    this.chant(invokers);
-    this.inUse = true;
-    const t = this.getTurf()!;
-    this.visibleMessage(`<span class='warning'>${e(this.name)} turns a bright, glowing orange!</span>`);
-    this.color = "#FC9B54";
-    this.lightRange = 6;
-    const victims = () => world.mobsInView(this, 7).filter((l): l is Living => l instanceof Living && !isCultist(l) && l.stat !== Stat.Dead && l instanceof Human);
-    for (const l of victims()) {
-      if (l.traits.has(Trait.AntiMagic)) continue;
-      l.toChat("<span class='cultlarge'>Your blood boils in your veins!</span>");
-    }
-    const burn = (mult: number) => {
-      for (const l of victims()) if (!l.traits.has(Trait.AntiMagic)) {
-        l.adjustBruteLoss(25 * mult);
-        l.adjustFireLoss(25 * mult);
-      }
-    };
-    const wait = (ds: number) => new Promise((r) => this.addTimer(() => r(null), ds));
-    await wait(4);
-    if (this.destroyed) return;
-    burn(0.5);
-    await wait(5);
-    if (this.destroyed) return;
-    burn(1);
-    await wait(6);
-    if (this.destroyed) return;
-    burn(1.5);
-    world.spawn("/obj/effect/hotspot", t);
-    log(LogCategory.Attack, `${invokers[0].ckey} invoked Boil Blood at ${t.x},${t.y},${t.z}`);
-    this.qdel();
-  }
-
-  // ---- Spirit Realm ----
-  async manifestGhost(user: Living) {
-    const t = this.getTurf()!;
-    if (world.level(t.z)?.trait === "mining" || t.isType("/turf/open/space")) return user.toChat("<span class='cultitalic'><b>The veil is not weak enough here to manifest spirits, you must be on station!</b></span>");
-    if (this.ghosts >= 3) {
-      user.toChat("<span class='cultitalic'>You are sustaining too many ghosts to summon more!</span>");
-      return this.failInvoke();
-    }
-    for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>Manifest rune invoked in ${e(t.area.name)}.</span>`);
-    const onRune = [...world.players].filter((p) => p.mob instanceof Observer && p.mob.getTurf() === t);
-    if (!onRune.length) {
-      user.toChat(`<span class='cultitalic'>There are no spirits near ${e(this.name)}!</span>`);
-      return this.failInvoke();
-    }
-    const p = onRune[Math.floor(Math.random() * onRune.length)];
-    const h = world.spawn<Human>("/mob/living/carbon/human", t);
-    h.realName = h.name = p.mob!.name;
-    h.alpha = 150;
-    h.seeInvisible = 60; // SEE_INVISIBLE_OBSERVER: a cult ghost sees the other spirits
-    equipOutfit(h, "/datum/outfit/ghost_cultist");
-    this.ghosts++;
-    this.playSound("sound/magic/exit_blood.ogg", 50, true);
-    this.visibleMessage(`<span class='warning'>A cloud of red mist forms above ${e(this.name)}, and from within steps... a ${h.gender === "female" ? "wo" : ""}man.</span>`);
-    user.toChat(`<span class='cultitalic'>Your blood begins flowing into ${e(this.name)}. You must remain in place and conscious to maintain the forms of those summoned. This will hurt you slowly but surely...</span>`);
-    const shield = world.spawn<Atom>("/obj/structure/emergency_shield/invoker", t);
-    p.setMob(h);
-    makeCultist(h);
-    h.traits.add("summoned_ghost" as Trait);
-    h.toChat("<span class='cultitalic'><b>You are a servant of the Geometer. You have been made semi-corporeal by the cult of Nar'Sie, and you are to serve them at all costs.</b></span>");
-    // The invoker bleeds for as long as the servant stands
-    const sustain = () => {
-      if (this.destroyed || user.destroyed || h.destroyed || user.getTurf() !== t || user.stat !== Stat.Conscious || h.stat !== Stat.Conscious) {
-        shield.qdel();
-        this.ghosts--;
-        if (!h.destroyed) {
-          h.visibleMessage(`<span class='warning'>${e(h.name)} suddenly dissolves into bones and ashes.</span>`, "<span class='cultlarge'>Your link to the world fades. Your form breaks apart.</span>");
-          for (const i of [...h.contents]) if (i instanceof Item && !i.isType("/obj/item/organ")) {
-            h.unequip(i, true);
-            i.forceMove(h.getTurf());
-          }
-          (h as Human & { dust?(): void }).dust?.() ?? h.gib();
-        }
-        return;
-      }
-      user.applyDamage(1, "brute");
-      setTimeout(sustain, 1000);
-    };
-    setTimeout(sustain, 1000);
-  }
-  ascend(user: Living) {
-    const t = this.getTurf()!;
-    this.inUse = true;
-    user.color = COLORS.darkred;
-    user.visibleMessage(`<span class='warning'>${e(user.name)} freezes statue-still, glowing an unearthly red.</span>`, "<span class='cult'>You see what lies beyond. All is revealed. In this form you find that your voice booms louder and you can mark targets for the entire cult</span>");
-    const g = ghostize(user, true) as Observer | null;
-    if (g) {
-      g.name = `Dark Spirit of ${g.name}`;
-      g.color = "#FF0000";
-      new CultSpiritComm().grant(g);
-      new GhostMark().grant(g);
-    }
-    const hold = () => {
-      if (user.destroyed) return void (this.inUse = false);
-      if (user.getTurf() !== t) {
-        user.visibleMessage(`<span class='warning'>A spectral tendril wraps around ${e(user.name)} and pulls them back to the rune!</span>`);
-        user.forceMove(t);
-      }
-      if (user.client || user.health <= 10) {
-        if (user.health <= 10) g?.toChat("<span class='cultitalic'>Your body can no longer sustain the connection!</span>");
-        else {
-          user.visibleMessage(`<span class='warning'>${e(user.name)} slowly relaxes, the glow around them dimming.</span>`, `<span class='danger'>You are re-united with your physical form. ${e(this.name)} releases its hold over you.</span>`);
-          user.paralyze(40);
-        }
-        user.color = null;
-        const ghostPlayer = [...world.players].find((p) => p.mob === g);
-        ghostPlayer?.setMob(user);
-        this.inUse = false;
-        return;
-      }
-      setTimeout(hold, 500);
-    };
-    setTimeout(hold, 500);
-  }
-
-  // ---- Apocalypse ----
-  apocalypse(invokers: Living[]) {
-    if (this.inUse) return;
-    const user = invokers[0];
-    const place = this.getTurf()!.area;
-    const summonSpots = summonSpotsOf(user);
-    if (summonSpots.length <= 1) return user.toChat("<span class='cultlarge'>Only one ritual site remains - it must be reserved for the final summoning!</span>");
-    if (!summonSpots.includes(place)) return user.toChat(`<span class='cultlarge'>The Apocalypse rune will remove a ritual site, where Nar'Sie can be summoned, it can only be scribed in ${e(englishList(summonSpots.map((a) => a.name)))}!</span>`);
-    this.chant(invokers);
-    summonSpots.splice(summonSpots.indexOf(place), 1);
-    this.inUse = true;
-    const t = this.getTurf()!;
-    // The fewer of you there are, the harder it hits
-    const players = [...world.players].filter((p) => p.mob instanceof Living);
-    const cultists = players.filter((p) => isCultist(p.mob)).length;
-    const intensity = Math.max(60, 360 - 360 * (cultists / Math.max(1, players.length) + 0.3) ** 2);
-    this.playSound("sound/magic/enter_blood.ogg", 100, true);
-    this.visibleMessage("<span class='warning'>A colossal shockwave of energy bursts from the rune, disintegrating it in the process!</span>");
-    for (const l of world.mobsInView(this, 3)) if (l instanceof Living) l.paralyze(30);
-    empulse(t, Math.round(0.42 * intensity), 1);
-    for (const p of players) if (isCultist(p.mob)) {
-      p.toChat(`<span class='cultlarge'>An Apocalypse Rune was invoked in the ${e(place.name)}, it is no longer available as a summoning site!</span>`);
-      p.sendSound({ file: "sound/effects/pope_entry", volume: 100 });
-    }
-    // A desperate cult gets the side effects too
-    if (intensity >= 285) {
-      const roll = Math.random() * 100;
-      if (roll < 10) SSevents.trigger("disease_outbreak");
-      else if (roll < 20) SSevents.trigger("mice_migration");
-      else if (roll < 30) SSevents.trigger("anomaly");
-      else if (roll < 40) SSevents.trigger("meteor_wave");
-    }
-    log(LogCategory.Game, `${user.ckey} invoked an Apocalypse rune in ${place.name}`);
-    this.qdel();
-  }
-
-  // ---- Nar'Sie ----
-  async narsie(invokers: Living[]) {
-    const user = invokers[0];
-    const t = this.getTurf()!;
-    if (this.inUse || t.z !== world.stationZ) return;
-    const summonObjective = cultTeamOf(user)?.summonObjective();
-    if (!summonObjective) return;
-    if (!summonObjective.summonSpots.includes(t.area)) return user.toChat(`<span class='cultlarge'>The Geometer can only be summoned where the veil is weak - in ${e(englishList(summonObjective.summonSpots.map((a) => a.name)))}!</span>`);
-    if (summonObjective.summoned) {
-      for (const m of invokers) m.toChat("<span class='warning'>Nar'Sie is already on this plane!</span>");
-      return;
-    }
-    this.inUse = true;
-    this.chant(invokers);
-    for (const p of world.players) p.sendSound({ file: "sound/effects/dimensional_rend", volume: 100 });
-    await new Promise((r) => setTimeout(r, 4000));
-    if (!this.destroyed) this.color = COLORS.red;
-    summonObjective.summoned = true;
-    log(LogCategory.Game, "Nar'Sie was summoned");
-    // Nar'Sie comes through even if the rune is gone
-    world.events.emit("narsieSummoned", t);
+  /** close_portal() */
+  closePortal(): void {
+    if (this.innerPortal && !this.innerPortal.destroyed) this.innerPortal.qdel();
+    if (this.outerPortal && !this.outerPortal.destroyed) this.outerPortal.qdel();
+    this.innerPortal = this.outerPortal = null;
+    this.desc = String(resolvedVars(this.type).desc ?? "");
+    this.lightRange = 0;
   }
 }
 
-/** SOULS_TO_REVIVE: the sacrifices each revive costs */
-const SOULS_TO_REVIVE = 3;
-/** GLOB.sacrificed: every soul given to the Geometer */
-const sacrificed: unknown[] = [];
-/** rune/raise_dead's revives_used: the cult gets its first revive free */
-let revivesUsed = -SOULS_TO_REVIVE;
+/** The teleport runes one can go to from `from` (on no away mission), by their listkey */
+export function teleportDestinations(from: Atom | null): Map<string, TeleportRune> {
+  const potentialRunes = new Map<string, TeleportRune>();
+  const teleportnames = new Map<string, number>();
+  for (const T of teleportRunes) if (T !== from && !isAwayLevel(T.z)) potentialRunes.set(avoidAssocDuplicateKeys(T.listkey, teleportnames), T);
+  return potentialRunes;
+}
 
-/** Where the invoker's cult may summon Nar'Sie */
-const summonSpotsOf = (M: Mob): Area[] => cultTeamOf(M)?.summonObjective()?.summonSpots ?? [];
+/** /obj/effect/rune/narsie: the Ritual of Dimensional Rending */
+export class NarsieRune extends Rune {
+  override type = "/obj/effect/rune/narsie";
+  used = false;
 
-// ---- scribing with the ritual dagger ----
-export class RitualDagger extends CultBlade {
-  override type = "/obj/item/melee/cultblade/dagger";
-  override examine(user: Mob) {
+  /** You can't hide this, and you wouldn't want to */
+  override conceal(): void {}
+
+  override async invoke(invokers: Living[]): Promise<void> {
+    if (this.used) return;
+    if (!isStationLevel(this.z)) return;
+    const user = invokers[0];
+    const summonObjective = cultDatumOf(user)?.cultTeam?.summonObjective();
+    if (!summonObjective) return;
+    const place = this.getTurf()!.area;
+    if (!summonObjective.summonSpots.includes(place)) {
+      user.toChat(`<span class='cultlarge'>The Geometer can only be summoned where the veil is weak - in ${e(englishList(summonObjective.summonSpots.map((A) => A.name)))}!</span>`);
+      return;
+    }
+    if ([...world.instancesOf(Narsie)].some((N) => !N.destroyed)) {
+      for (const M of invokers) M.toChat("<span class='warning'>Nar'Sie is already on this plane!</span>");
+      log(LogCategory.Game, "Nar'Sie rune failed - already summoned");
+      return;
+    }
+    // Begin the summoning
+    this.used = true;
+    super.invoke(invokers);
+    for (const p of world.players) p.sendSound({ file: "sound/effects/dimensional_rend.ogg", volume: 100 });
+    const T = this.getTurf()!;
+    await sleep(40);
+    if (!this.destroyed) this.color = RUNE_COLOR_RED;
+    // Nar'Sie comes even if the rune is gone
+    world.spawn("/obj/singularity/narsie/large/cult", T);
+  }
+
+  /** Erasing it takes longer, and the admins hear of it */
+  override attackBy(I: Item, user: Mob): boolean {
+    if (I.isType("/obj/item/melee/cultblade/dagger") && isCultist(user)) {
+      user.visibleMessage(`<span class='warning'>${e(user.name)} begins erasing ${e(this.name)}...</span>`, `<span class='notice'>You begin erasing ${e(this.name)}...</span>`);
+      void user.doAfter(50, this).then((ok) => {
+        if (!ok) return;
+        log(LogCategory.Game, `Summon Narsie rune erased by ${keyName(user)} with ${I.name}`);
+        messageAdmins(`${e(keyName(user))} erased a Narsie rune with ${e(I.name)}`);
+        super.attackBy(I, user);
+      });
+      return true;
+    }
+    if (I.isType("/obj/item/nullrod")) {
+      log(LogCategory.Game, `Summon Narsie rune erased by ${keyName(user)} using a null rod`);
+      messageAdmins(`${e(keyName(user))} erased a Narsie rune with a null rod`);
+      return super.attackBy(I, user);
+    }
+    return true;
+  }
+}
+
+/** /obj/effect/rune/raise_dead: Rite of Resurrection, one revive for every three sacrifices after the first */
+export class RaiseDeadRune extends Rune {
+  override type = "/obj/effect/rune/raise_dead";
+  /** revives_used: the cult gets its first revive free */
+  static revivesUsed = -SOULS_TO_REVIVE;
+
+  override examine(user: Mob): string[] {
     const out = super.examine(user);
-    if (isCultist(user) || user instanceof Observer) out.push("<span class='cult'>The scriptures of the Geometer. Allows the scribing of runes and access to the knowledge archives of the cult of Nar'Sie.<br>Striking a cult structure will unanchor or reanchor it.<br>Striking another cultist with it will purge holy water from them.<br>Striking a noncultist, however, will tear their flesh.</span>");
+    if (isCultist(user) || user.stat === Stat.Dead) out.push(`<b>Revives Remaining:</b> ${sacrificed.length - RaiseDeadRune.revivesUsed}`);
     return out;
   }
-  /** A cultist struck with the dagger has the holy water purged from them (turned unholy) */
-  override attack(target: Mob, user: Mob) {
-    if (isCultist(target)) {
-      const r = (target as Living & { reagents?: { amount(p: string): number; remove(p: string, n: number): number; add(p: string, n: number): number } }).reagents;
-      const holy = r?.amount("/datum/reagent/water/holywater") ?? 0;
-      if (r && holy > 0) {
-        user.toChat(`<span class='cult'>You remove the taint from ${e(target.name)}.</span>`);
-        r.remove("/datum/reagent/water/holywater", holy);
-        r.add("/datum/reagent/fuel/unholywater", holy);
-        log(LogCategory.Attack, `${user.ckey} purged the holy water from ${target.ckey ?? target.name}`);
+
+  override async invoke(invokers: Living[]): Promise<void> {
+    const T = this.getTurf()!;
+    const user = invokers[0];
+    if (this.runeInUse) return;
+    this.runeInUse = true;
+    const potentialReviveMobs = T.contents.filter((M): M is Living => M instanceof Living && isCultist(M) && (M.stat === Stat.Dead || !M.client || M.client.isAfk()));
+    if (!potentialReviveMobs.length) {
+      user.toChat("<span class='cult italic'>There are no dead cultists on the rune!</span>");
+      log(LogCategory.Game, "Raise Dead rune failed - no cultists to revive");
+      this.failInvoke();
+      return;
+    }
+    let mobToRevive: Living | null;
+    if (potentialReviveMobs.length > 1) {
+      const names = new Map<string, Living>();
+      const used = new Map<string, number>();
+      for (const M of potentialReviveMobs) names.set(avoidAssocDuplicateKeys(M.name, used), M);
+      const choice = await prompts.choose(user, "Cultist to Revive: Choose a cultist to revive.", [...names.keys()]);
+      mobToRevive = choice === null ? null : names.get(choice) ?? null;
+    } else mobToRevive = potentialReviveMobs[0];
+    if (this.destroyed || !mobToRevive || !this.validnessChecks(mobToRevive, user)) {
+      this.failInvoke();
+      return;
+    }
+    this.invocation = user.name === "Herbert West" ? "To life, to life, I bring them!" : String(resolvedVars(this.type).invocation);
+    super.invoke(invokers);
+    if (mobToRevive.stat === Stat.Dead) {
+      const diff = sacrificed.length - RaiseDeadRune.revivesUsed - SOULS_TO_REVIVE;
+      if (diff < 0) {
+        user.toChat(`<span class='warning'>Your cult must carry out ${Math.abs(diff)} more sacrifice${Math.abs(diff) === 1 ? "" : "s"} before it can revive another cultist!</span>`);
+        this.failInvoke();
+        return;
+      }
+      RaiseDeadRune.revivesUsed += SOULS_TO_REVIVE;
+      // This removes traits and such, but the rune might see some use because of it
+      mobToRevive.revive(true);
+      grabGhost(mobToRevive);
+    }
+    if (!mobToRevive.client || mobToRevive.client.isAfk()) {
+      const candidates = await pollGhostCandidates(`Do you want to play as a ${mobToRevive.name}, an inactive blood cultist?`, SpecialRole.Cultist, SpecialRole.Cultist, 5);
+      if (!candidates.length) {
+        this.failInvoke();
+        return;
+      }
+      const C = pick(candidates);
+      mobToRevive.toChat("Your physical form has been taken over by another soul due to your inactivity! Ahelp if you wish to regain your form.");
+      messageAdmins(`${e(C.ckey)} has taken control of (${e(keyName(mobToRevive))}) to replace an AFK player.`);
+      mobToRevive.ghostize(false);
+      C.setMob(mobToRevive);
+    }
+    mobToRevive.client?.sendSound({ file: "sound/ambience/antag/bloodcult.ogg", volume: 100 });
+    mobToRevive.toChat("<span class='cultlarge'>\"PASNAR SAVRAE YAM'TOTH. Arise.\"</span>");
+    mobToRevive.visibleMessage(`<span class='warning'>${e(mobToRevive.name)} draws in a huge breath, red light shining from ${pTheir(mobToRevive)} eyes.</span>`, "<span class='cultlarge'>You awaken suddenly from the void. You're alive!</span>");
+    this.runeInUse = false;
+  }
+
+  /** validness_checks() */
+  private validnessChecks(targetMob: Living, user: Living): boolean {
+    if (user.destroyed) return false;
+    if (!user.adjacent(this) || user.incapacitated()) return false;
+    if (targetMob.destroyed) return false;
+    if (targetMob.loc !== this.getTurf()) {
+      user.toChat("<span class='cult italic'>The cultist to revive has been moved!</span>");
+      log(LogCategory.Game, "Raise Dead rune failed - revival target moved");
+      return false;
+    }
+    return true;
+  }
+
+  override failInvoke(): void {
+    super.failInvoke();
+    this.runeInUse = false;
+    const T = this.getTurf();
+    for (const t of T ? world.turfsInRange(T, 1) : []) for (const M of t.contents) if (M instanceof Living && isCultist(M) && M.stat === Stat.Dead) M.visibleMessage(`<span class='warning'>${e(M.name)} twitches.</span>`);
+  }
+}
+
+/** /obj/effect/rune/wall: Rite of the Corporeal Shield, an invisible wall until invoked again */
+export class WallRune extends Rune {
+  override type = "/obj/effect/rune/wall";
+  private densityTimer: ReturnType<typeof setTimeout> | null = null;
+  /** When the density timer runs out, in world.time */
+  private densityTimerAt = 0;
+  recharging = false;
+
+  override initialize(): void {
+    super.initialize();
+    wallRunes.add(this);
+  }
+
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    if (this.density && isCultist(user) && this.densityTimer) out.push(`<span class='cultitalic'>The air above this rune has hardened into a barrier that will last ${displayTimeText(this.densityTimerAt - world.time)}.</span>`);
+    return out;
+  }
+
+  override destroy(): void {
+    wallRunes.delete(this);
+    if (this.densityTimer) clearTimeout(this.densityTimer);
+    super.destroy();
+  }
+
+  /** BlockSuperconductivity(): the barrier holds the heat in while it stands */
+  blockSuperconductivity(): boolean {
+    return this.density;
+  }
+
+  override invoke(invokers: Living[]): void {
+    if (this.recharging) return;
+    const user = invokers[0];
+    super.invoke(invokers);
+    this.density = !this.density;
+    this.updateState();
+    if (this.density) this.spreadDensity();
+    const carbonUser = user instanceof Carbon;
+    user.visibleMessage(`<span class='warning'>${e(user.name)} ${carbonUser ? `places ${pTheir(user)} hands on` : "stares intently at"} ${e(this.name)}, and ${this.density ? "the air above it begins to shimmer" : "the shimmer above it fades"}.</span>`, `<span class='cult italic'>You channel ${carbonUser ? "your life " : ""}energy into ${e(this.name)}, ${this.density ? "temporarily preventing" : "allowing"} passage above it.</span>`);
+    if (carbonUser) user.applyDamage(2, "brute", pick(["l_arm", "r_arm"]));
+  }
+
+  /** spread_density(): barrier runes within two tiles go up too */
+  spreadDensity(): void {
+    for (const W of wallRunes) {
+      if (W.z === this.z && Math.max(Math.abs(W.x - this.x), Math.abs(W.y - this.y)) <= 2 && !W.density && !W.recharging) {
+        W.density = true;
+        W.updateState();
+        W.spreadDensity();
+      }
+    }
+    this.densityTimerAt = world.time + 3000;
+    this.densityTimer = setTimeout(() => this.loseDensity(), 3000 * 100);
+  }
+
+  /** lose_density(): down, greyed out while it recharges */
+  private loseDensity(): void {
+    this.densityTimer = null;
+    if (!this.density) return;
+    this.recharging = true;
+    this.density = false;
+    this.updateState();
+    this.addAtomColour("#696969", ColourPriority.Fixed);
+    this.addTimer(() => this.recharge(), 50);
+  }
+
+  private recharge(): void {
+    this.recharging = false;
+    this.addAtomColour(RUNE_COLOR_MEDIUMRED, ColourPriority.Fixed);
+  }
+
+  /** update_state(): the shimmer while it stands */
+  private updateState(): void {
+    if (this.densityTimer) clearTimeout(this.densityTimer);
+    this.densityTimer = null;
+    world.events.emit("airUpdateTurf", this.getTurf());
+    this.addAtomColour(this.density ? RUNE_COLOR_RED : RUNE_COLOR_MEDIUMRED, ColourPriority.Fixed);
+    this.updateIcon();
+  }
+
+  override buildOverlays(): Overlay[] {
+    const out = super.buildOverlays();
+    if (this.density) out.push({ icon: "icons/effects/effects", state: "barriershimmer", layer: ABOVE_MOB_LAYER, alpha: 60, color: "#701414" });
+    return out;
+  }
+}
+
+/** /obj/effect/rune/summon: Rite of Joined Souls, a single cultist brought to the rune */
+export class SummonRune extends Rune {
+  override type = "/obj/effect/rune/summon";
+
+  override async invoke(invokers: Living[]): Promise<void> {
+    const user = invokers[0];
+    const cultists = new Map<string, Mob>();
+    const used = new Map<string, number>();
+    for (const M of SSticker.mode?.cult ?? []) {
+      const current = M.current;
+      if (current && !invokers.includes(current as Living) && current.stat !== Stat.Dead && ![...cultists.values()].includes(current)) cultists.set(avoidAssocDuplicateKeys(current.name, used), current);
+    }
+    const choice = await prompts.choose(user, `Followers of the Geometer: Who do you wish to call to ${this.name}?`, [...cultists.keys()]);
+    if (!user.adjacent(this) || this.destroyed || user.incapacitated()) return;
+    const cultistToSummon = choice === null ? null : cultists.get(choice) ?? null;
+    if (!cultistToSummon) {
+      user.toChat("<span class='cult italic'>You require a summoning target!</span>");
+      this.failInvoke();
+      log(LogCategory.Game, "Summon Cultist rune failed - no target");
+      return;
+    }
+    if (cultistToSummon.stat === Stat.Dead) {
+      user.toChat(`<span class='cult italic'>${e(cultistToSummon.name)} has died!</span>`);
+      this.failInvoke();
+      log(LogCategory.Game, "Summon Cultist rune failed - target died");
+      return;
+    }
+    if (cultistToSummon.pulledBy || cultistToSummon.buckledTo) {
+      user.toChat(`<span class='cult italic'>${e(cultistToSummon.name)} is being held in place!</span>`);
+      this.failInvoke();
+      log(LogCategory.Game, "Summon Cultist rune failed - target restrained");
+      return;
+    }
+    if (!isCultist(cultistToSummon)) {
+      user.toChat(`<span class='cult italic'>${e(cultistToSummon.name)} is not a follower of the Geometer!</span>`);
+      this.failInvoke();
+      log(LogCategory.Game, "Summon Cultist rune failed - target was deconverted");
+      return;
+    }
+    if (isAwayLevel(cultistToSummon.z)) {
+      user.toChat(`<span class='cult italic'>${e(cultistToSummon.name)} is not in our dimension!</span>`);
+      this.failInvoke();
+      log(LogCategory.Game, "Summon Cultist rune failed - target in away mission");
+      return;
+    }
+    cultistToSummon.visibleMessage(`<span class='warning'>${e(cultistToSummon.name)} suddenly disappears in a flash of red light!</span>`, "<span class='cult italic'><b>Overwhelming vertigo consumes you as you are hurled through the air!</b></span>");
+    super.invoke(invokers);
+    this.visibleMessage(`<span class='warning'>A foggy shape materializes atop ${e(this.name)} and solidifes into ${e(cultistToSummon.name)}!</span>`);
+    cultistToSummon.forceMove(this.getTurf());
+    this.qdel();
+  }
+}
+
+/** /obj/effect/rune/blood_boil: Rite of Boiling Blood, burning every unbeliever who can see it */
+export class BloodBoilRune extends Rune {
+  override type = "/obj/effect/rune/blood_boil";
+  override constructInvoke = false;
+  tickDamage = 25;
+
+  override doInvokeGlow(): void {}
+
+  override async invoke(invokers: Living[]): Promise<void> {
+    if (this.runeInUse) return;
+    super.invoke(invokers);
+    this.runeInUse = true;
+    const T = this.getTurf()!;
+    this.visibleMessage(`<span class='warning'>${e(this.name)} turns a bright, glowing orange!</span>`);
+    this.color = "#FC9B54";
+    this.setLight(6, 1, this.color);
+    for (const L of world.mobsInView(T, 7)) {
+      if (!(L instanceof Living) || isCultist(L) || !bloodVolumeOf(L)) continue;
+      const I = antiMagicCheck(L, true, false, false, 0);
+      if (I) {
+        if (I instanceof Item) L.toChat(`<span class='userdanger'>${e(I.name)} suddenly burns hotly before returning to normal!</span>`);
+        continue;
+      }
+      L.toChat("<span class='cultlarge'>Your blood boils in your veins!</span>");
+      if (isServant(L)) L.toChat("<span class='userdanger'>You feel an unholy darkness dimming the Justiciar's light!</span>");
+    }
+    this.color = "#FCB56D";
+    await sleep(4);
+    if (this.destroyed) return;
+    this.doAreaBurn(T, 0.5);
+    this.color = "#FFDF80";
+    await sleep(5);
+    if (this.destroyed) return;
+    this.doAreaBurn(T, 1);
+    this.color = "#FFFDF4";
+    await sleep(6);
+    if (this.destroyed) return;
+    this.doAreaBurn(T, 1.5);
+    world.spawn("/obj/effect/hotspot", T);
+    this.qdel();
+  }
+
+  /** do_area_burn() */
+  private doAreaBurn(T: Turf, multiplier: number): void {
+    this.setLight(6, 1, this.color ?? "#ffffff");
+    for (const L of world.mobsInView(T, 7)) {
+      if (!(L instanceof Living) || isCultist(L) || !bloodVolumeOf(L)) continue;
+      if (antiMagicCheck(L, true, false, false, 0)) continue;
+      overallDamage(L, this.tickDamage * multiplier, this.tickDamage * multiplier);
+      if (isServant(L)) L.adjustStaminaLoss(this.tickDamage * multiplier * 1.5);
+    }
+  }
+
+  /** set_light() */
+  private setLight(range: number, power: number, color: string): void {
+    this.lightRange = range;
+    this.lightPower = power;
+    this.lightColor = color;
+  }
+}
+
+// /datum/status_effect/cultghost: a manifested spirit sees the dead, and holy water won't stay in it
+defineStatus({
+  id: "cult_ghost",
+  duration: -1,
+  apply: (s) => {
+    s.owner.seeInvisible = SEE_INVISIBLE_OBSERVER;
+    s.owner.seeInDark = 2;
+  },
+  tick: (s) => {
+    (s.owner as Living & { reagents?: { delReagent(p: string): void } }).reagents?.delReagent("/datum/reagent/water/holywater");
+  },
+});
+
+/** /obj/effect/rune/manifest: Rite of Spectral Manifestation, a ghost made flesh or the invoker made spirit */
+export class ManifestRune extends Rune {
+  override type = "/obj/effect/rune/manifest";
+  override constructInvoke = false;
+  affecting: Living | null = null;
+  ghostLimit = 3;
+  ghosts = 0;
+
+  override canInvoke(user: Living | null = null): Living[] {
+    if (!user || user.loc !== this.getTurf()) {
+      user?.toChat(`<span class='cult italic'>You must be standing on ${e(this.name)}!</span>`);
+      this.failInvoke();
+      log(LogCategory.Game, "Manifest rune failed - user not standing on rune");
+      return [];
+    }
+    if (hasStatus(user, "cult_ghost")) {
+      user.toChat("<span class='cult italic'>Ghosts can't summon more ghosts!</span>");
+      this.failInvoke();
+      log(LogCategory.Game, "Manifest rune failed - user is a ghost");
+      return [];
+    }
+    return super.canInvoke(user);
+  }
+
+  override async invoke(invokers: Living[]): Promise<void> {
+    super.invoke(invokers);
+    const user = invokers[0];
+    const T = this.getTurf()!;
+    const choice = await prompts.alert(user, "You tear open a connection to the spirit realm...", "", ["Summon a Cult Ghost", "Ascend as a Dark Spirit", "Cancel"]);
+    if (choice === "Summon a Cult Ghost") await this.summonGhost(user, T);
+    else if (choice === "Ascend as a Dark Spirit") await this.ascend(user, T);
+  }
+
+  private async summonGhost(user: Living, T: Turf): Promise<void> {
+    if (mapName(T.area) === "Space" || isMiningLevel(T.z)) {
+      user.toChat("<span class='cultitalic'><b>The veil is not weak enough here to manifest spirits, you must be on station!</b></span>");
+      return;
+    }
+    if (this.ghosts >= this.ghostLimit) {
+      user.toChat("<span class='cultitalic'>You are sustaining too many ghosts to summon more!</span>");
+      this.failInvoke();
+      log(LogCategory.Game, "Manifest rune failed - too many summoned ghosts");
+      return;
+    }
+    notifyGhosts(`Manifest rune invoked in ${T.area.name}.`, { sound: "sound/effects/ghost2.ogg", source: this });
+    const ghostsOnRune = [...world.players].filter((p) => p.mob instanceof Observer && p.mob.loc === T && !isBannedFrom(p, SpecialRole.Cultist));
+    if (!ghostsOnRune.length) {
+      user.toChat(`<span class='cultitalic'>There are no spirits near ${e(this.name)}!</span>`);
+      this.failInvoke();
+      log(LogCategory.Game, "Manifest rune failed - no nearby ghosts");
+      return;
+    }
+    const ghostToSpawn = pick(ghostsOnRune);
+    const newHuman = world.spawn<Human>("/mob/living/carbon/human/cult_ghost", T);
+    newHuman.realName = ghostToSpawn.mob!.realName;
+    newHuman.name = newHuman.realName;
+    // Translucent
+    newHuman.alpha = 150;
+    equipOutfit(newHuman, "/datum/outfit/ghost_cultist");
+    applyStatus(newHuman, "cult_ghost");
+    this.ghosts++;
+    this.playSound("sound/magic/exit_blood.ogg", 50, true);
+    this.visibleMessage(`<span class='warning'>A cloud of red mist forms above ${e(this.name)}, and from within steps... a ${newHuman.gender === "female" ? "wo" : ""}man.</span>`);
+    user.toChat(`<span class='cultitalic'>Your blood begins flowing into ${e(this.name)}. You must remain in place and conscious to maintain the forms of those summoned. This will hurt you slowly but surely...</span>`);
+    const N = world.spawn("/obj/structure/emergency_shield/invoker", T);
+    ghostToSpawn.setMob(newHuman);
+    addCultist(mindOf(newHuman), false);
+    newHuman.toChat("<span class='cultitalic'><b>You are a servant of the Geometer. You have been made semi-corporeal by the cult of Nar'Sie, and you are to serve them at all costs.</b></span>");
+    while (!this.destroyed && !user.destroyed && !newHuman.destroyed && user.loc === T) {
+      if (user.stat || newHuman.inCritical()) break;
+      user.applyDamage(0.1, "brute");
+      await sleep(1);
+    }
+    if (!N.destroyed) N.qdel();
+    this.ghosts--;
+    if (newHuman.destroyed) return;
+    newHuman.visibleMessage(`<span class='warning'>${e(newHuman.name)} suddenly dissolves into bones and ashes.</span>`, "<span class='cultlarge'>Your link to the world fades. Your form breaks apart.</span>");
+    for (const I of [...newHuman.contents]) {
+      if (!(I instanceof Item) || I.isType("/obj/item/organ") || I.isType("/obj/item/bodypart")) continue;
+      newHuman.unequip(I, true);
+      I.forceMove(newHuman.getTurf());
+    }
+    newHuman.dust();
+  }
+
+  private async ascend(user: Living, T: Turf): Promise<void> {
+    const affecting = (this.affecting = user);
+    affecting.addAtomColour(RUNE_COLOR_DARKRED, ColourPriority.Admin);
+    affecting.visibleMessage(`<span class='warning'>${e(affecting.name)} freezes statue-still, glowing an unearthly red.</span>`, "<span class='cult'>You see what lies beyond. All is revealed. In this form you find that your voice booms louder and you can mark targets for the entire cult</span>");
+    const G = affecting.ghostize(true);
+    const CM = new CultSpiritComm();
+    const GM = new GhostMark();
+    if (G) {
+      G.name = `Dark Spirit of ${G.name}`;
+      G.color = "#FF0000";
+      CM.grant(G);
+      GM.grant(G);
+    }
+    while (!affecting.destroyed) {
+      if (affecting.loc !== T) {
+        affecting.visibleMessage(`<span class='warning'>A spectral tendril wraps around ${e(affecting.name)} and pulls ${pThem(affecting)} back to the rune!</span>`);
+        beam(this, affecting, "drainbeam", "icons/effects/beam.dmi", 2);
+        // No escape
+        affecting.forceMove(this.getTurf());
+      }
+      if (affecting.client) {
+        affecting.visibleMessage(`<span class='warning'>${e(affecting.name)} slowly relaxes, the glow around ${pThem(affecting)} dimming.</span>`, `<span class='danger'>You are re-united with your physical form. ${e(this.name)} releases its hold over you.</span>`);
+        affecting.paralyze(40);
+        break;
+      }
+      if (affecting.health <= 10) {
+        G?.toChat("<span class='cultitalic'>Your body can no longer sustain the connection!</span>");
+        break;
+      }
+      await sleep(5);
+    }
+    CM.remove(G);
+    GM.remove(G);
+    affecting.removeAtomColour(ColourPriority.Admin, RUNE_COLOR_DARKRED);
+    grabGhost(affecting);
+    this.affecting = null;
+    this.runeInUse = false;
+  }
+}
+
+/** An alternate appearance the Apocalypse rune puts on a mob: in its place, or over it */
+interface ApocImage {
+  on: Mob;
+  /** basic/cult: only the cult sees it; basic/noncult: only the rest */
+  shownToCult: boolean;
+  icon: string;
+  state: string;
+  override: boolean;
+  alpha: number;
+}
+const apocImages = new Set<ApocImage>();
+
+/** /obj/effect/rune/apocalypse: burns out a summoning site; the weaker the cult, the harder it hits */
+export class ApocalypseRune extends Rune {
+  override type = "/obj/effect/rune/apocalypse";
+
+  override invoke(invokers: Living[]): void {
+    if (this.runeInUse) return;
+    const place = this.getTurf()!.area;
+    const user = invokers[0];
+    const summonObjective = cultDatumOf(user)?.cultTeam?.summonObjective();
+    if (!summonObjective) return;
+    if (summonObjective.summonSpots.length <= 1) {
+      user.toChat("<span class='cultlarge'>Only one ritual site remains - it must be reserved for the final summoning!</span>");
+      return;
+    }
+    if (!summonObjective.summonSpots.includes(place)) {
+      user.toChat(`<span class='cultlarge'>The Apocalypse rune will remove a ritual site, where Nar'Sie can be summoned, it can only be scribed in ${e(englishList(summonObjective.summonSpots.map((A) => A.name)))}!</span>`);
+      return;
+    }
+    summonObjective.summonSpots.splice(summonObjective.summonSpots.indexOf(place), 1);
+    this.runeInUse = true;
+    super.invoke(invokers);
+    const T = this.getTurf()!;
+    world.spawn("/obj/effect/temp_visual/dir_setting/curse/grasp_portal/fading", T);
+    const players = [...world.players].map((p) => p.mob).filter((M): M is Mob => !!M);
+    let intensity = players.filter((M) => isCultist(M)).length;
+    // Significantly lower for "winning" cults
+    intensity = Math.max(60, 360 - 360 * (intensity / players.length + 0.3) ** 2);
+    const duration = intensity * 10;
+    T.playSound("sound/magic/enter_blood.ogg", 100, true);
+    this.visibleMessage("<span class='warning'>A colossal shockwave of energy bursts from the rune, disintegrating it in the process!</span>");
+    for (const t of world.turfsInRange(T, 3)) for (const L of t.contents) if (L instanceof Living) L.paralyze(30);
+    empulse(T, 0.42 * intensity, 1);
+    const images: ApocImage[] = [];
+    for (const M of [...world.mobs]) {
+      if (!(M instanceof Living) || M.stat === Stat.Dead || M.z !== T.z) continue;
+      if (M instanceof Human) {
+        if (!isCultist(M)) {
+          removeDataHudFrom(M, HudType.Security);
+          setTimeout(() => hudFix(M), duration * 100);
+        }
+        images.push({ on: M, shownToCult: false, icon: "icons/mob/mob", state: "cultist", override: true, alpha: 255 });
+        M.client?.sendSound({ file: pick(["sound/ambience/antag/bloodcult.ogg", "sound/spookoween/ghost_whisper.ogg", "sound/spookoween/ghosty_wind.ogg"]), volume: 100 });
+      } else images.push({ on: M, shownToCult: false, icon: "icons/mob/mob", state: pick(["floater", "artificer", "behemoth"]), override: true, alpha: 255 });
+      if (!isCultist(M)) {
+        if (M.client) images.push({ on: M, shownToCult: true, icon: "icons/effects/cult_effects", state: "bloodsparkles", override: false, alpha: 255 });
+      } else {
+        M.toChat(`<span class='cultlarge'>An Apocalypse Rune was invoked in the ${e(place.name)}, it is no longer available as a summoning site!</span>`);
+        M.client?.sendSound({ file: "sound/effects/pope_entry.ogg", volume: 100 });
+      }
+    }
+    for (const I of images) {
+      apocImages.add(I);
+      I.on.changed();
+      setTimeout(() => {
+        apocImages.delete(I);
+        I.on.changed();
+      }, duration * 100);
+    }
+    void imageHandler(images, duration);
+    // The cult makes up less than 15% of the players
+    if (intensity >= 285) {
+      switch (Math.ceil(rand(1, 100) / 10)) {
+        case 1:
+          SSevents.trigger("disease_outbreak");
+          SSevents.trigger("mice_migration");
+          break;
+        case 2:
+          SSevents.trigger("radiation_storm");
+          break;
+        case 3:
+          SSevents.trigger("brand_intelligence");
+          break;
+        case 4:
+          for (let i = 0; i < 3; i++) SSevents.trigger("immovable_rod");
+          break;
+        case 5:
+          SSevents.trigger("meteor_wave");
+          break;
+        case 6:
+          SSevents.trigger("spider_infestation");
+          break;
+        case 7:
+          // The anomalies are spawned on an empty list, which runtimes before the rune is deleted
+          return;
+        case 8:
+          SSevents.trigger("spacevine");
+          SSevents.trigger("grey_tide");
+          break;
+        default:
+          SSevents.trigger("portal_storm_narsie");
+      }
+    }
+    this.qdel();
+  }
+}
+
+/** image_handler(): the images fade out to the true look and back, over and over */
+async function imageHandler(images: ApocImage[], duration: number): Promise<void> {
+  const end = Date.now() + duration * 100;
+  const refresh = () => {
+    for (const I of images) I.on.changed();
+  };
+  // Each animate() over 25 deciseconds turns at its midpoint
+  while (end > Date.now()) {
+    for (const I of images) I.override = false;
+    refresh();
+    await sleep(12);
+    for (const I of images) I.alpha = 0;
+    refresh();
+    await sleep(35);
+    for (const I of images) I.alpha = 255;
+    refresh();
+    await sleep(13);
+    for (const I of images) if (I.state !== "bloodsparkles") I.override = true;
+    refresh();
+    await sleep(190);
+  }
+}
+
+/** hudFix(): the security HUD back for those still wearing one */
+function hudFix(target: Human): void {
+  if (target.destroyed || !target.client) return;
+  if (target.slots.glasses?.isType("/obj/item/clothing/glasses/hud/security")) addDataHudTo(target, HudType.Security);
+}
+
+// The alternate appearances: silicons see runes as blood, and the Apocalypse rune's visions
+const baseViewerAppearance = game.viewerAppearance.bind(game);
+game.viewerAppearance = (viewer, target, ap) => {
+  let out = baseViewerAppearance(viewer, target, ap);
+  if (viewer instanceof Silicon && target instanceof Rune) return { ...out, icon: "icons/effects/blood", state: "", overlays: undefined };
+  for (const I of apocImages) {
+    if (I.on !== target || I.shownToCult !== isCultist(viewer)) continue;
+    if (I.override) out = { ...out, icon: I.icon, state: I.state, overlays: undefined };
+    else out = { ...out, overlays: [...(out.overlays ?? []), { icon: I.icon, state: I.state, layer: ABOVE_MOB_LAYER, alpha: I.alpha }] };
+  }
+  return out;
+};
+
+/** GLOB.rune_types: every rune a ritual dagger can scribe, by its cultist name */
+function runeTypes(): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const path of subtypesOf("/obj/effect/rune")) {
+    if (path === "/obj/effect/rune" || path === "/obj/effect/rune/malformed") continue;
+    out.set(String(resolvedVars(path).cultistName), path);
+  }
+  return out;
+}
+
+/** /obj/item/melee/cultblade/dagger: the ritual dagger (ritual.dm) */
+export class RitualDagger extends CultBlade {
+  override type = "/obj/item/melee/cultblade/dagger";
+
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    if (isCultist(user) || user instanceof Observer) out.push("<span class='cult'>The scriptures of the Geometer. Allows the scribing of runes and access to the knowledge archives of the cult of Nar'Sie.\n\n\t\tStriking a cult structure will unanchor or reanchor it.\n\n\t\tStriking another cultist with it will purge holy water from them.\n\n\t\tStriking a noncultist, however, will tear their flesh.</span>");
+    return out;
+  }
+
+  /** attack(): a cultist struck has the holy water purged from them */
+  override attack(M: Mob, user: Mob) {
+    if (isCultist(M)) {
+      const reagents = (M as Living & { reagents?: { amount(p: string): number; delReagent(p: string): void; add(p: string, n: number): number } }).reagents;
+      const holy2unholy = reagents?.amount("/datum/reagent/water/holywater") ?? 0;
+      if (reagents && holy2unholy > 0) {
+        user.toChat(`<span class='cult'>You remove the taint from ${e(M.name)}.</span>`);
+        reagents.delReagent("/datum/reagent/water/holywater");
+        reagents.add("/datum/reagent/fuel/unholywater", holy2unholy);
+        log(LogCategory.Attack, `${keyName(user)} smacked ${keyName(M)} with ${this.name} removing the holy water from them`);
       }
       return;
     }
-    super.attack(target, user);
+    return super.attack(M, user);
   }
+
   override attackSelf(user: Mob) {
-    if (!isCultist(user)) return user.toChat("<span class='warning'>You can't make sense of the markings on the blade.</span>");
-    user.client?.openWindow({ id: "picker:cultrune", kind: "picker", title: "Scribe Rune", width: 360, height: 420, data: { ui: "cultrune", action: "scribe", arg: "rune", options: RUNE_DEFS.map((d) => ({ id: d.id, name: `${d.name} - ${d.desc}` })) } });
-  }
-}
-async function scribe(u: Human, id: string, keyword = "") {
-  const d = def(id);
-  const t = u.getTurf();
-  if (!d || !t || t.contents.some((c) => c instanceof Rune)) return u.toChat("<span class='cult'>There is already a rune here.</span>");
-  if (!(u.held.some((h) => h?.isType("/obj/item/melee/cultblade/dagger")))) return;
-  if (id === "narsie" || id === "apocalypse") {
-    const sacObjective = cultTeamOf(u)?.sacrificeObjective();
-    if (id === "narsie" && sacObjective && !sacObjective.checkCompletion()) return u.toChat("<span class='cultlarge'>The sacrifice is not complete. The veil is still too strong!</span>");
-    const summonSpots = summonSpotsOf(u);
-    if (!summonSpots.includes(t.area)) return u.toChat(`<span class='cultlarge'>The veil is not weak enough here. The ritual sites are ${e(englishList(summonSpots.map((a) => a.name)))}.</span>`);
-    if (id === "narsie") {
-      priorityAnnounce(`Figments from an eldritch god are being summoned by someone in ${t.area.name} from an unknown dimension. Disrupt the ritual at all costs!`, "Central Command Higher Dimensional Affairs", "sound/ai/spanomalies");
-      for (const n of world.turfsInRange(t, 1)) if (n !== t) world.spawn("/obj/structure/emergency_shield/sanguine", n);
-    }
-  }
-  u.visibleMessage(`<span class='warning'>${e(u.name)} cuts open their arm and begins writing in their own blood!</span>`, "<span class='cult'>You slice open your arm and begin drawing a sigil of the Geometer.</span>");
-  u.applyDamage(d.scribeDamage ?? 0.1, "brute", Math.random() < 0.5 ? "l_arm" : "r_arm");
-  const ok = await u.doAfter(d.scribeDelay ?? 40, null);
-  // The shield comes down either way
-  if (id === "narsie") for (const n of world.turfsInRange(t, 1)) for (const c of [...n.contents]) if (c.isType("/obj/structure/emergency_shield/sanguine")) c.qdel();
-  if (!ok || t.contents.some((c) => c instanceof Rune)) return;
-  const rune = world.spawn<Rune>("/obj/effect/rune", t);
-  rune.setup(id, keyword);
-  u.toChat(`<span class='cult'>The ${e(d.name.toLowerCase())} rune ${d.name === "Nar'Sie" ? "" : "is "}complete.</span>`);
-  log(LogCategory.Game, `${u.ckey} scribed a ${d.name} rune in ${t.area.name}`);
-}
-registerUI("cultrune", async (p, action, params) => {
-  const u = p.mob;
-  if (!(u instanceof Living) || !isCultist(u)) return;
-  if (action === "scribe" && u instanceof Human) {
-    const id = String(params.rune);
-    if (def(id)?.keyword) {
-      u.client?.openWindow({ id: "cultrunekey", kind: "textinput", title: "Teleport Rune", width: 300, height: 160, data: { ui: "cultrune", action: "keyword", arg: "text", extra: { rune: id }, prompt: "Please name this rune's keyword.", maxLength: 30 } });
+    if (!isCultist(user)) {
+      user.toChat(`<span class='warning'>${e(this.name)} is covered in unintelligible shapes and markings.</span>`);
       return;
     }
-    return scribe(u, id);
+    if (user instanceof Living) void this.scribeRune(user);
   }
-  if (action === "keyword" && u instanceof Human) return scribe(u, String(params.rune), String(params.text ?? "").trim().slice(0, 30));
-  if (action === "construct_keyword") {
-    const word = String(params.text ?? "").trim().slice(0, 30);
-    if (word) void constructRune(u, "teleport", word);
-    return;
-  }
-  const rune = world.get(Number(params.rune));
-  if (!(rune instanceof Rune) || !u.adjacent(rune)) return;
-  if (action === "teleport") {
-    const dest = world.get(Number(params.dest));
-    if (dest instanceof Rune && dest.kind === "teleport") rune.teleportTo(u, dest);
-  } else if (action === "summon") {
-    const target = world.get(Number(params.target));
-    if (!(target instanceof Living) || !isCultist(target)) return u.toChat(`<span class='cult italic'>They are not a follower of the Geometer!</span>`), rune.failInvoke();
-    if (target.stat === Stat.Dead) return u.toChat(`<span class='cult italic'>${e(target.name)} has died!</span>`), rune.failInvoke();
-    if (target.pulledBy || target.buckledTo) return u.toChat(`<span class='cult italic'>${e(target.name)} is being held in place!</span>`), rune.failInvoke();
-    if (world.level(target.z)?.trait === "away") return u.toChat(`<span class='cult italic'>${e(target.name)} is not in our dimension!</span>`), rune.failInvoke();
-    const invokers = rune.canInvoke(u);
-    if (invokers.length < 2) return rune.failInvoke();
-    target.visibleMessage(`<span class='warning'>${e(target.name)} suddenly disappears in a flash of red light!</span>`, "<span class='cult italic'><b>Overwhelming vertigo consumes you as you are hurled through the air!</b></span>");
-    rune.chant(invokers);
-    rune.visibleMessage(`<span class='warning'>A foggy shape materializes atop ${e(rune.name)} and solidifes into ${e(target.name)}!</span>`);
-    target.forceMove(rune.getTurf());
-    rune.qdel();
-  } else if (action === "manifest") {
-    if (u.traits.has("summoned_ghost" as Trait)) return u.toChat("<span class='cult italic'>Ghosts can't summon more ghosts!</span>");
-    if (params.choice === "ghost") await rune.manifestGhost(u);
-    else if (params.choice === "ascend") rune.ascend(u);
-  }
-});
 
-// ---- constructs summoning runes (rune_spawn_action.dm) ----
-const CONSTRUCT_RUNES: { path: string; kind: string; name: string; state: string; word: string; color: string }[] = [
-  { path: "/mob/living/simple_animal/hostile/construct/armored", kind: "wall", name: "Summon Barrier Rune", state: "barrier", word: "rune4", color: COLORS.darkred },
-  { path: "/mob/living/simple_animal/hostile/construct/wraith", kind: "teleport", name: "Summon Teleport Rune", state: "telerune", word: "rune2", color: COLORS.teleport },
-  { path: "/mob/living/simple_animal/hostile/construct/builder", kind: "raise_dead", name: "Summon Revive Rune", state: "revive", word: "rune1", color: COLORS.mediumred },
-];
-const runeCooldowns = new WeakMap<Mob, number>();
-/** Summon Rune: after a delay, a rune appears under the construct as though it had been there all along */
-export async function constructRune(c: Living, kind: string, keyword = "") {
-  const spec = CONSTRUCT_RUNES.find((r) => r.kind === kind);
-  const t = c.getTurf();
-  if (!spec || !t || !isCultist(c) || (runeCooldowns.get(c) ?? 0) > Date.now()) return null;
-  if (t.isType("/turf/open/space")) return c.toChat("<span class='warning'>You cannot scribe runes in space!</span>"), null;
-  if (t.contents.some((x) => x instanceof Rune)) return c.toChat("<span class='cult'>There is already a rune here.</span>"), null;
-  const lvl = world.level(t.z);
-  if (t.z !== world.stationZ && lvl?.trait !== "mining" && lvl?.trait !== "lavaland") return c.toChat("<span class='warning'>The veil is not weak enough here.</span>"), null;
-  const fx = [`/obj/effect/temp_visual/cult/rune_spawn`, `/obj/effect/temp_visual/cult/rune_spawn/${spec.word}`, `/obj/effect/temp_visual/cult/rune_spawn/${spec.word}/inner`, `/obj/effect/temp_visual/cult/rune_spawn/${spec.word}/center`].map((p) => world.spawn(p, t, { color: spec.color }));
-  runeCooldowns.set(c, Date.now() + 180_000);
-  t.playSound("sound/magic/enter_blood.ogg", 100);
-  // Engraved floor halves the time
-  const ok = await c.doAfter(t.isType("/turf/open/floor/engine/cult") ? 30 : 60, c);
-  if (!ok || c.getTurf() !== t || t.contents.some((x) => x instanceof Rune)) {
-    for (const f of fx) if (!f.destroyed) f.qdel();
-    runeCooldowns.delete(c);
+  /** scribe_rune() */
+  async scribeRune(user: Living): Promise<void> {
+    let T = user.getTurf();
+    let chosenKeyword: string | null = null;
+    const shields: Atom[] = [];
+    let A = this.getTurf()?.area;
+    const team = cultDatumOf(user)?.cultTeam;
+    if (!team || !T) return;
+    if (!this.checkRuneTurf(T, user)) return;
+    const types = runeTypes();
+    const enteredRuneName = await prompts.choose(user, "Sigils of Power: Choose a rite to scribe.", [...types.keys()]);
+    if (this.destroyed || !user.adjacent(this) || user.incapacitated() || !this.checkRuneTurf(T, user)) return;
+    const runeToScribe = enteredRuneName === null ? null : types.get(enteredRuneName) ?? null;
+    if (!runeToScribe) return;
+    const initial = resolvedVars(runeToScribe);
+    if (initial.reqKeyword) {
+      const input = await prompts.text(user, "Words of Power", "Enter a keyword for the new rune.", 1024);
+      chosenKeyword = input?.trim() ? e(input.trim()) : null;
+      // Back a menu
+      if (!chosenKeyword) return this.scribeRune(user);
+    }
+    // We may have moved
+    T = user.getTurf();
+    A = this.getTurf()?.area;
+    if (!T || this.destroyed || !user.adjacent(this) || user.incapacitated() || !this.checkRuneTurf(T, user)) return;
+    if (runeToScribe === "/obj/effect/rune/summon" && (!isStationLevel(T.z) || mapName(A) === "Space")) {
+      user.toChat("<span class='cultitalic'><b>The veil is not weak enough here to summon a cultist, you must be on station!</b></span>");
+      return;
+    }
+    if (runeToScribe === "/obj/effect/rune/apocalypse") {
+      const since = (Date.now() - SSticker.roundStartedAt) / 100;
+      if (since <= 6000) {
+        user.toChat(`<span class='cult italic'>The veil is not yet weak enough for this rune - it will be available in ${displayTimeText(6000 - since)}.</span>`);
+        return;
+      }
+      const summonObjective = team.summonObjective();
+      if (!summonObjective || !A || !summonObjective.summonSpots.includes(A)) {
+        user.toChat(`<span class='cultlarge'>The Apocalypse rune will remove a ritual site (where Nar'Sie can be summoned), it can only be scribed in ${e(englishList(summonObjective?.summonSpots.map((S) => S.name) ?? []))}!</span>`);
+        return;
+      }
+      if (summonObjective.summonSpots.length < 2) {
+        user.toChat("<span class='cultlarge'>Only one ritual site remains - it must be reserved for the final summoning!</span>");
+        return;
+      }
+    }
+    if (runeToScribe === "/obj/effect/rune/narsie") {
+      const summonObjective = team.summonObjective();
+      const sacObjective = team.sacrificeObjective();
+      if (!summonObjective) {
+        user.toChat("<span class='warning'>Nar'Sie does not wish to be summoned!</span>");
+        return;
+      }
+      if (sacObjective && !sacObjective.checkCompletion()) {
+        user.toChat("<span class='warning'>The sacrifice is not complete. The portal would lack the power to open if you tried!</span>");
+        return;
+      }
+      if (summonObjective.checkCompletion()) {
+        user.toChat("<span class='cultlarge'>\"I am already here. There is no need to try to summon me now.\"</span>");
+        return;
+      }
+      const spots = () => e(englishList(summonObjective.summonSpots.map((S) => S.name)));
+      if (!A || !summonObjective.summonSpots.includes(A)) {
+        user.toChat(`<span class='cultlarge'>The Geometer can only be summoned where the veil is weak - in ${spots()}!</span>`);
+        return;
+      }
+      const confirmFinal = await prompts.alert(user, "This is the FINAL step to summon Nar'Sie; it is a long, painful ritual and the crew will be alerted to your presence", "Are you prepared for the final battle?", ["My life for Nar'Sie!", "No"]);
+      if (confirmFinal === "No") {
+        user.toChat("<span class='cult'>You decide to prepare further before scribing the rune.</span>");
+        return;
+      }
+      T = user.getTurf()!;
+      A = this.getTurf()?.area;
+      // Again, in case they moved
+      if (!A || !summonObjective.summonSpots.includes(A)) {
+        user.toChat(`<span class='cultlarge'>The Geometer can only be summoned where the veil is weak - in ${spots()}!</span>`);
+        return;
+      }
+      priorityAnnounce(`Figments from an eldritch god are being summoned by ${user.name} into ${mapName(A)} from an unknown dimension. Disrupt the ritual at all costs!`, "Central Command Higher Dimensional Affairs", "sound/ai/spanomalies.ogg");
+      for (const B of world.turfsInRange(T, 1)) if (B !== T) shields.push(world.spawn("/obj/structure/emergency_shield/sanguine", B));
+    }
+    const bloody = !!bloodVolumeOf(user);
+    user.visibleMessage(`<span class='warning'>${e(user.name)} ${bloody ? `cuts open ${pTheir(user)} arm and begins writing in ${pTheir(user)} own blood` : "begins sketching out a strange design"}!</span>`, `<span class='cult'>You ${bloody ? "slice open your arm and " : ""}begin drawing a sigil of the Geometer.</span>`);
+    if (bloody) user.applyDamage(Number(initial.scribeDamage), "brute", pick(["l_arm", "r_arm"]));
+    let scribeMod = Number(initial.scribeDelay);
+    if (user.getTurf()?.isType("/turf/open/floor/engine/cult") && runeToScribe !== "/obj/effect/rune/narsie") scribeMod *= 0.5;
+    if (!(await user.doAfter(scribeMod, user.getTurf()))) {
+      for (const S of shields) if (!S.destroyed) S.qdel();
+      return;
+    }
+    if (!this.checkRuneTurf(T, user)) return;
+    user.visibleMessage(`<span class='warning'>${e(user.name)} creates a strange circle${bloody ? ` in ${pTheir(user)} own blood` : ""}.</span>`, "<span class='cult'>You finish drawing the arcane markings of the Geometer.</span>");
+    for (const S of shields) if (!S.destroyed) S.qdel();
+    const R = world.spawn<Rune>(runeToScribe, T, { keyword: chosenKeyword });
+    user.toChat(`<span class='cult'>The ${e(R.cultistName.toLowerCase())} rune ${R.cultistDesc}</span>`);
+  }
+
+  /** check_rune_turf() */
+  private checkRuneTurf(T: Turf, user: Mob): boolean {
+    if (T.isType("/turf/open/space")) {
+      user.toChat("<span class='warning'>You cannot scribe runes in space!</span>");
+      return false;
+    }
+    if (T.contents.some((R) => R instanceof Rune)) {
+      user.toChat("<span class='cult'>There is already a rune here.</span>");
+      return false;
+    }
+    if ((!isStationLevel(T.z) && !isMiningLevel(T.z)) || !T.area.blobAllowed) {
+      user.toChat("<span class='warning'>The veil is not weak enough here.</span>");
+      return false;
+    }
+    return true;
+  }
+}
+
+/** /datum/action/innate/cult/create_rune: after a delay, a rune below the construct */
+abstract class CreateRune extends CultAction {
+  override name = "Summon Rune";
+  override desc = "Summons a rune";
+  override backgroundIconState = "bg_demon";
+  protected abstract readonly runeType: string;
+  cooldown = 0;
+  private readonly baseCooldown = 1800;
+  private readonly scribeTime = 60;
+  private readonly damageInterrupt = true;
+  private readonly actionInterrupt = true;
+  protected abstract readonly runeWordType: string;
+  protected abstract readonly runeInnerringType: string;
+  protected abstract readonly runeCenterType: string;
+  protected abstract readonly runeColor: string;
+
+  override isAvailable(): boolean {
+    if (this.cooldown > world.time) return false;
+    return super.isAvailable();
+  }
+
+  /** turf_check() */
+  private turfCheck(T: Turf | null): T is Turf {
+    if (!T) return false;
+    if (T.isType("/turf/open/space")) {
+      this.owner?.toChat("<span class='warning'>You cannot scribe runes in space!</span>");
+      return false;
+    }
+    if (T.contents.some((R) => R instanceof Rune)) {
+      this.owner?.toChat("<span class='cult'>There is already a rune here.</span>");
+      return false;
+    }
+    if (!isStationLevel(T.z) && !isMiningLevel(T.z)) {
+      this.owner?.toChat("<span class='warning'>The veil is not weak enough here.</span>");
+      return false;
+    }
+    return true;
+  }
+
+  override activate(): void {
+    void this.create();
+  }
+
+  /** Activate(): the timer, the visuals, then the rune */
+  protected async create(): Promise<Rune | null> {
+    const owner = this.owner;
+    const T = owner?.getTurf() ?? null;
+    if (!owner || !this.turfCheck(T)) return null;
+    let chosenKeyword: string | null = null;
+    if (resolvedVars(this.runeType).reqKeyword) {
+      const input = await prompts.text(owner, "Words of Power", "Enter a keyword for the new rune.", 1024);
+      chosenKeyword = input?.trim() ? e(input.trim()) : null;
+      if (!chosenKeyword) return null;
+    }
+    // The outer ring is the same for every rune
+    const fx: Atom[] = [world.spawn("/obj/effect/temp_visual/cult/rune_spawn", T, { duration: this.scribeTime, color: this.runeColor })];
+    for (const type of [this.runeWordType, this.runeInnerringType, this.runeCenterType]) fx.push(world.spawn(type, T, { duration: this.scribeTime, color: this.runeColor }));
+    this.cooldown = this.baseCooldown + world.time;
+    this.updateButtonIcon();
+    owner.addTimer(() => this.updateButtonIcon(), this.baseCooldown);
+    let health = owner instanceof Living ? owner.health : 0;
+    let scribeMod = this.scribeTime;
+    if (T.isType("/turf/open/floor/engine/cult")) scribeMod *= 0.5;
+    T.playSound("sound/magic/enter_blood.ogg", 100, false);
+    // break_do_after_checks(): any damage, or another action, breaks it
+    const ok = await owner.doAfter(scribeMod, owner, {
+      extraChecks: () => {
+        if (this.damageInterrupt && owner instanceof Living) {
+          if (owner.health < health) return false;
+          health = owner.health;
+        }
+        return !(this.actionInterrupt && owner.nextMove > Date.now());
+      },
+    });
+    if (ok) {
+      const newRune = world.spawn<Rune>(this.runeType, owner.loc, { keyword: chosenKeyword });
+      return newRune;
+    }
+    for (const R of fx) if (!R.destroyed) R.qdel();
+    this.cooldown = 0;
+    this.updateButtonIcon();
     return null;
   }
-  const rune = world.spawn<Rune>("/obj/effect/rune", t);
-  rune.setup(kind, keyword);
-  if (kind === "wall") rune.setBarrier(true);
-  return rune;
 }
-world.events.on("constructCreated", (c: Living) => {
-  const spec = CONSTRUCT_RUNES.find((r) => c.type === r.path || c.type.startsWith(`${r.path}/`));
-  if (!spec || c.type.endsWith("/hostile")) return;
-  c.addAction({ id: "construct_summon_rune", name: spec.name, icon: "icons/mob/actions/actions_cult", state: spec.state, bg: "bg_demon", theme: "cult", use: () => {
-    if (!isCultist(c)) return;
-    if (spec.kind === "teleport") {
-      c.client?.openWindow({ id: "construnekey", kind: "textinput", title: "Words of Power", width: 300, height: 160, data: { ui: "cultrune", action: "construct_keyword", arg: "text", prompt: "Enter a keyword for the new rune.", maxLength: 30 } });
-      return;
+
+/** /datum/action/innate/cult/create_rune/tele */
+export class CreateTeleportRune extends CreateRune {
+  override name = "Summon Teleport Rune";
+  override desc = "Summons a teleport rune to your location, as though it has been there all along...";
+  override buttonIconState = "telerune";
+  protected readonly runeType = "/obj/effect/rune/teleport";
+  protected readonly runeWordType = "/obj/effect/temp_visual/cult/rune_spawn/rune2";
+  protected readonly runeInnerringType = "/obj/effect/temp_visual/cult/rune_spawn/rune2/inner";
+  protected readonly runeCenterType = "/obj/effect/temp_visual/cult/rune_spawn/rune2/center";
+  protected readonly runeColor = "#551A8B";
+}
+
+/** /datum/action/innate/cult/create_rune/wall: the barrier comes up already standing */
+export class CreateWallRune extends CreateRune {
+  override name = "Summon Barrier Rune";
+  override desc = "Summons an active barrier rune to your location, as though it has been there all along...";
+  override buttonIconState = "barrier";
+  protected readonly runeType = "/obj/effect/rune/wall";
+  protected readonly runeWordType = "/obj/effect/temp_visual/cult/rune_spawn/rune4";
+  protected readonly runeInnerringType = "/obj/effect/temp_visual/cult/rune_spawn/rune4/inner";
+  protected readonly runeCenterType = "/obj/effect/temp_visual/cult/rune_spawn/rune4/center";
+  protected readonly runeColor = RUNE_COLOR_DARKRED;
+
+  protected override async create(): Promise<Rune | null> {
+    const R = await super.create();
+    if (R instanceof WallRune) {
+      R.density = true;
+      R.spreadDensity();
+      R.addAtomColour(RUNE_COLOR_RED, ColourPriority.Fixed);
+      R.updateIcon();
     }
-    void constructRune(c, spec.kind);
-  } });
+    return R;
+  }
+}
+
+/** /datum/action/innate/cult/create_rune/revive */
+export class CreateReviveRune extends CreateRune {
+  override name = "Summon Revive Rune";
+  override desc = "Summons a revive rune to your location, as though it has been there all along...";
+  override buttonIconState = "revive";
+  protected readonly runeType = "/obj/effect/rune/raise_dead";
+  protected readonly runeWordType = "/obj/effect/temp_visual/cult/rune_spawn/rune1";
+  protected readonly runeInnerringType = "/obj/effect/temp_visual/cult/rune_spawn/rune1/inner";
+  protected readonly runeCenterType = "/obj/effect/temp_visual/cult/rune_spawn/rune1/center";
+  protected readonly runeColor = RUNE_COLOR_MEDIUMRED;
+}
+
+/** A construct's runetype, granted when it is made */
+const CREATE_RUNE_ACTIONS: Record<string, new () => CreateRune> = {
+  "/datum/action/innate/cult/create_rune/tele": CreateTeleportRune,
+  "/datum/action/innate/cult/create_rune/wall": CreateWallRune,
+  "/datum/action/innate/cult/create_rune/revive": CreateReviveRune,
+};
+world.events.on("constructCreated", (c: Living & { runetype: unknown }) => {
+  const path = typeof c.runetype === "string" ? c.runetype : (c.runetype as { $type?: string } | null)?.$type;
+  const R = path ? CREATE_RUNE_ACTIONS[path] : undefined;
+  if (R) new R().grant(c);
 });
 
 registerType("/obj/effect/rune", Rune);
+registerType("/obj/effect/rune/malformed", MalformedRune);
+registerType("/obj/effect/rune/convert", ConvertRune);
+registerType("/obj/effect/rune/empower", EmpowerRune);
+registerType("/obj/effect/rune/teleport", TeleportRune);
+registerType("/obj/effect/rune/narsie", NarsieRune);
+registerType("/obj/effect/rune/raise_dead", RaiseDeadRune);
+registerType("/obj/effect/rune/wall", WallRune);
+registerType("/obj/effect/rune/summon", SummonRune);
+registerType("/obj/effect/rune/blood_boil", BloodBoilRune);
+registerType("/obj/effect/rune/manifest", ManifestRune);
+registerType("/obj/effect/rune/apocalypse", ApocalypseRune);
 registerType("/obj/item/melee/cultblade/dagger", RitualDagger);
