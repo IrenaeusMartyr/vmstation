@@ -23,7 +23,7 @@ test("random events", async () => {
   assert.ok(!ids.includes("economy_boom") && !ids.includes("economy_crash"), "no invented events");
 
   // Earliest start: the shuttle loan waits seven minutes into the round, and happens once
-  const loanControl = { id: "shuttle_loan", name: "Shuttle Loan", path: "/datum/round_event_control/shuttle_loan", fallbackWeight: 10 };
+  const loanControl = { id: "shuttle_loan", name: "Shuttle Loan", path: "/datum/round_event_control/shuttle_loan", fallbackWeight: 10, event: RoundEvent };
   SSticker.roundStartedAt = Date.now();
   assert.ok(!SSevents.canSpawnEvent(loanControl, 0, ""), "too early");
   SSticker.roundStartedAt = Date.now() - 8 * 60_000;
@@ -64,7 +64,7 @@ test("random events", async () => {
   ai.toChat = (m: string) => aiChat.push(m);
   SSevents.trigger("comms_blackout");
   runOut(latest());
-  assert.ok(aiChat.some((m) => m.includes("Ionospheric")), "the AI was warned");
+  assert.ok(aiChat.some((m) => m.includes("-BZZ")), "the AI was warned");
 
   // False alarm: announces something that can happen now, without running it
   stopTimedEvents();

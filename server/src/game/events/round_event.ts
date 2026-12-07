@@ -225,52 +225,6 @@ function processRunningEvents() {
   }, EVENT_TICK_MS);
 }
 
-/** The timing and stage callbacks of an event that runs without a class of its own */
-export interface TimedEvent {
-  /** activeFor values (in event ticks) for each stage. All default to 0 */
-  startWhen?: number;
-  announceWhen?: number;
-  endWhen?: number;
-  start?(): void;
-  announce?(): void;
-  tick?(activeFor: number): void;
-  end?(): void;
-}
-
-class CallbackEvent extends RoundEvent {
-  constructor(private readonly ev: TimedEvent) {
-    super();
-    this.startWhen = ev.startWhen ?? 0;
-    this.announceWhen = ev.announceWhen ?? 0;
-    this.endWhen = ev.endWhen ?? 0;
-    this.fakeable = false;
-  }
-  override start() {
-    this.ev.start?.();
-  }
-  override announce() {
-    this.ev.announce?.();
-  }
-  override tick() {
-    this.ev.tick?.(this.activeFor);
-  }
-  override end() {
-    this.ev.end?.();
-  }
-  override process() {
-    // endWhen can change while it runs (the portal storm ends once everything's through)
-    this.endWhen = this.ev.endWhen ?? 0;
-    super.process();
-  }
-}
-
-/** Run an event from its stage callbacks, processed like any other running event */
-export function runTimedEvent(ev: TimedEvent) {
-  const E = new CallbackEvent(ev).run();
-  E.process();
-  return E;
-}
-
 /** New rounds start clean */
 export function stopTimedEvents() {
   runningEvents.clear();

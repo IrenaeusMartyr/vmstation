@@ -106,4 +106,30 @@ test("wizard summons", async () => {
   tele.spawnReinforcement(fake, at(0), master);
   assert.ok(fake.mob?.isType("/mob/living/silicon/robot/modules/syndicate/medical"), "a syndicate medical cyborg");
 
+
+  // Shattering a bottle: the demon's role, with the original's objectives (the summoner isn't its target)
+  {
+    const { volunteers } = await import("./helpers/ghost_role");
+    const [p] = volunteers("bottle_ghost");
+    const vial = world.spawn<any>("/obj/item/antag_spawner/slaughter_demon", at(1));
+    const D = vial.spawnAntag(p, at(1));
+    const A = D.mind.hasAntagDatum(ws.SlaughterAntag);
+    assert.ok(A && D.ckey === "bottle_ghost", "a slaughter demon");
+    assert.equal(D.mind.specialRole, D.name);
+    assert.deepEqual(A.objectives.map((o: any) => o.explanationText), ["Kill everyone."]);
+    const tickle = world.spawn<any>("/obj/item/antag_spawner/slaughter_demon/laughter", at(1));
+    const L = tickle.spawnAntag(volunteers("tickle_ghost")[0], at(1));
+    assert.deepEqual(L.mind.hasAntagDatum(ws.LaughterAntag).objectives.map((o: any) => o.explanationText), ["Hug and Tickle everyone."]);
+  }
+
+  // The event: a slaughter demon waiting beyond the veil at a carp spawn
+  {
+    const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+    const ev = await runGhostRole("slaughter", volunteers("slaughter_ghost"));
+    const D = ev.spawnedMobs[0];
+    assert.ok(D?.isType("/mob/living/simple_animal/slaughter") && D.ckey === "slaughter_ghost", "a demon");
+    assert.ok(ws.isBloodcrawling(D), "phased out");
+    assert.equal(D.mind.specialRole, "Slaughter Demon");
+    assert.ok(D.mind.hasAntagDatum(ws.SlaughterAntag));
+  }
 });

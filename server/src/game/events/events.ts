@@ -41,9 +41,7 @@ export interface EventControl {
   /** The control's typepath, for its weight, earliest start, minimum players and maximum occurrences */
   path: string;
   /** typepath: the event made each time the control runs */
-  event?: new () => RoundEvent;
-  /** Events that run as one call instead of an event class */
-  run?(): void;
+  event: new () => RoundEvent;
   /** Weight for controls the typetree has no weight for */
   fallbackWeight: number;
   minPlayers?: number;
@@ -255,7 +253,7 @@ class FalseAlarm extends RoundEvent {
 export const falseAlarmState: { forcedType: EventControl | null } = { forcedType: null };
 /** gather_false_events(): every event that could happen now and can be faked */
 function gatherFalseEvents(playersAmt: number, gamemode: string): EventControl[] {
-  return EVENTS.filter((E) => E.id !== "falsealarm" && E.event && SSevents.canSpawnEvent(E, playersAmt, gamemode) && new E.event().fakeable);
+  return EVENTS.filter((E) => E.id !== "falsealarm" && SSevents.canSpawnEvent(E, playersAmt, gamemode) && new E.event().fakeable);
 }
 
 // ---- random heart attack ----
@@ -574,13 +572,11 @@ class EventSubsystem extends Subsystem {
     const alert = alertsObservers(e);
     if (alert) deadchatBroadcast(` has just been${random ? " randomly" : ""} triggered!`, e.name);
     try {
-      if (e.event) {
-        const E = new e.event();
-        E.currentPlayers = getActivePlayerCount(true, true, true);
-        E.control = { name: e.name, alertObservers: alert, refund: () => this.counts.set(e.id, Math.max(0, (this.counts.get(e.id) ?? 0) - 1)) };
-        E.run();
-        E.process();
-      } else e.run?.();
+      const E = new e.event();
+      E.currentPlayers = getActivePlayerCount(true, true, true);
+      E.control = { name: e.name, alertObservers: alert, refund: () => this.counts.set(e.id, Math.max(0, (this.counts.get(e.id) ?? 0) - 1)) };
+      E.run();
+      E.process();
     } catch (err) {
       console.warn(`event ${e.id} failed`, err);
     }

@@ -7,7 +7,6 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
-import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { Obj } from "../../engine/obj";
 import { Spell, registerSpell, createSpell, addSpell, spellsOf, mindAddSpell, mindRemoveSpell } from "../spells/spell";
@@ -15,9 +14,15 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { HostileAnimal } from "../mobs/simple";
 import { Observer } from "../mobs/observer";
-import { equipOutfit } from "../jobs";
+import { landmarks } from "../jobs";
 import { applyPrefsToHuman } from "../preferences";
-import { pollGhosts } from "../ghost_poll";
+import { pollGhosts, pollGhostCandidates } from "../ghost_poll";
+import { SpecialRole } from "./roles";
+import { isStationLevel } from "../levels";
+import { resolvedVars } from "../../engine/typetree";
+import type { Player } from "../../net/player";
+import { AssassinateObjective, CustomObjective } from "./objective";
+import { GhostRole, SpawnStatus } from "../events/round_event";
 import { registerUI } from "../ui";
 import { findSafeTurf } from "../effects/teleport";
 import { getOrgan, Organ } from "../medical/organs";
@@ -27,8 +32,8 @@ import { Apprentice, APPRENTICE_DESTRUCTION, APPRENTICE_BLUESPACE, APPRENTICE_HE
 import { log, LogCategory } from "../../log";
 import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
-import { pick } from "../util";
-import { mindOf } from "../mind";
+import { pick, pickNTake } from "../util";
+import { mindOf, type Mind } from "../mind";
 
 const e = escapeHtml;
 const testing = () => process.env.VMSTATION_ENV === "testing";
@@ -286,7 +291,6 @@ export class SlaughterDemon extends HostileAnimal {
   override type = "/mob/living/simple_animal/slaughter";
   feastSound = "sound/magic/demon_consume.ogg";
   playstyle = "<span class='big bold'>You are a slaughter demon,</span><b> a terrible creature from another realm. You have a single desire: To kill. You may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will. Pulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to feast and regain your health. You move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish.</b>";
-  objectiveVerb = "Kill";
   speedUntil = 0;
   override initialize() {
     super.initialize();
@@ -329,18 +333,11 @@ export class SlaughterDemon extends HostileAnimal {
   dropLoot(t: Turf) {
     for (const p of ["/obj/effect/decal/cleanable/blood", "/obj/effect/decal/cleanable/blood/innards", "/obj/item/organ/heart/demon"]) world.spawn(p, t);
   }
-  greetDemon(summoner: Mob | null) {
-    this.toChat(this.playstyle);
-    this.toChat("<b>You are currently not currently in the same plane of existence as the station. Use Blood Crawl near a blood pool to manifest.</b>");
-    const lines = [`<b>Objective #1</b>: ${summoner ? `${this.objectiveVerb} ${e(summoner.realName)}, the one who summoned you.` : `${this.objectiveVerb} everyone.`}`];
-    if (summoner) lines.push(`<b>Objective #2</b>: ${this.objectiveVerb} everyone else while you're at it.`);
-    this.toChat(lines.join("<br>"));
-  }
+
 }
 export class LaughterDemon extends SlaughterDemon {
   override type = "/mob/living/simple_animal/slaughter/laughter";
   override feastSound = "sound/spookoween/scary_horn2.ogg";
-  override objectiveVerb = "Hug and Tickle";
   override playstyle = "<span class='big bold'>You are a laughter demon,</span><b> a wonderful creature from another realm. You have a single desire: <span class='clown'>To hug and tickle.</span><br>You may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will. Pulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to hug them and regain your health.<br>You move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish.<br>What makes you a little sad is that people seem to die when you tickle them; but don't worry! When you die, everyone you hugged will be released and fully healed, because in the end it's just a jape, sibling!</b>";
   /** Everyone it hugged, kept safe until it dies */
   consumed: Living[] = [];
@@ -393,27 +390,36 @@ export class DemonBottle extends Item {
   override type = "/obj/item/antag_spawner/slaughter_demon";
   demonType = "/mob/living/simple_animal/slaughter";
   demonName = "slaughter demon";
+  shatterMsg = "<span class='notice'>You shatter the bottle, no turning back now!</span>";
   veilMsg = "<span class='warning'>You sense a dark presence lurking just beyond the veil...</span>";
+  antagType: new () => SlaughterAntag = SlaughterAntag;
   used = false;
-  polling = false;
   override async attackSelf(user: Mob) {
-    if (user.z !== world.stationZ) return user.toChat("<span class='warning'>You should probably wait until you reach the station.</span>");
-    if (this.used || this.polling) return;
-    this.polling = true;
-    const candidates = await pollGhosts(`Do you want to play as a ${this.demonName}?`, 5);
-    this.polling = false;
+    if (!isStationLevel(user.z)) return user.toChat("<span class='warning'>You should probably wait until you reach the station.</span>");
+    if (this.used) return;
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${resolvedVars(this.demonType).name ?? this.demonName}?`, SpecialRole.Alien, SpecialRole.Alien, 5);
+    if (!candidates.length) return user.toChat("<span class='warning'>You can't seem to work up the nerve to shatter the bottle! Perhaps you should try again later.</span>");
     if (this.used || this.destroyed) return;
-    const p = candidates.length ? pick(candidates) : null;
-    if (!p) return user.toChat("<span class='warning'>You can't seem to work up the nerve to shatter the bottle! Perhaps you should try again later.</span>");
     this.used = true;
-    const demon = this.spawnDemon(this.getTurf()!, user);
-    p.setMob(demon);
-    demon.greetDemon(user);
-    user.toChat("<span class='notice'>You shatter the bottle, no turning back now!</span>");
+    const C = pick(candidates);
+    this.spawnAntag(C, this.getTurf()!);
+    user.toChat(this.shatterMsg);
     user.toChat(this.veilMsg);
-    user.playSound("sound/effects/glassbr1.ogg", 100, true);
-    log(LogCategory.Game, `${user.ckey} summoned a ${this.demonName} (${demon.ckey})`);
+    user.getTurf()?.playSound("sound/effects/glassbr1.ogg", 100, true);
+    log(LogCategory.Game, `${user.ckey} summoned a ${this.demonName} (${C.ckey})`);
     this.qdel();
+  }
+  /** spawn_antag(): the demon, phased out, with its role. The summoner isn't made its target */
+  spawnAntag(C: Player, T: Turf) {
+    const S = this.spawnDemon(T, null);
+    C.setMob(S);
+    const mind = mindOf(S);
+    mind.assignedRole = S.name;
+    mind.specialRole = S.name;
+    mind.addAntagDatum(new this.antagType());
+    S.toChat(S.playstyle);
+    S.toChat("<B>You are currently not currently in the same plane of existence as the station. Ctrl+Click a blood pool to manifest.</B>");
+    return S;
   }
   /** The demon arrives already phased out, in a holder, waiting for blood */
   spawnDemon(t: Turf, _summoner: Mob | null): SlaughterDemon {
@@ -428,6 +434,37 @@ export class TickleBottle extends DemonBottle {
   override demonType = "/mob/living/simple_animal/slaughter/laughter";
   override demonName = "laughter demon";
   override veilMsg = "<span class='warning'>You sense an adorable presence lurking just beyond the veil...</span>";
+  override antagType: new () => SlaughterAntag = LaughterAntag;
+}
+
+/** /datum/antagonist/slaughter */
+export class SlaughterAntag extends AntagDatum {
+  override name = "Slaughter demon";
+  override showNameInCheckAntagonists = true;
+  objectiveVerb = "Kill";
+  summoner: Mind | null = null;
+  override onGain() {
+    this.forgeObjectives();
+    super.onGain();
+  }
+  override greet() {
+    this.owner?.announceObjectives();
+  }
+  /** forge_objectives() */
+  private forgeObjectives() {
+    if (this.summoner) {
+      const newObjective = new AssassinateObjective(this.owner);
+      newObjective.target = this.summoner;
+      newObjective.explanationText = `${this.objectiveVerb} ${this.summoner.name}, the one who summoned you.`;
+      this.objectives.push(newObjective);
+    }
+    this.objectives.push(new CustomObjective(this.owner, `${this.objectiveVerb} everyone${this.summoner ? " else while you're at it" : ""}.`));
+  }
+}
+/** /datum/antagonist/slaughter/laughter */
+export class LaughterAntag extends SlaughterAntag {
+  override name = "Laughter demon";
+  override objectiveVerb = "Hug and Tickle";
 }
 
 /** The demon heart: eat it and gain the power to blood crawl */
@@ -464,22 +501,40 @@ registerUI("wizsummons", async (p, action, params) => {
   }
 });
 
-// The Spawn Slaughter Demon event (slaughterevent.dm): very rare, and never early
-registerEvent({ id: "slaughter", name: "Spawn Slaughter Demon", path: "/datum/round_event_control/slaughter", fallbackWeight: 1, maxOccurrences: 1, earliest: 60, minPlayers: 20, run: () => void (async () => {
-  const candidates = await pollGhosts("Do you want to play as a slaughter demon?", 15);
-  const p = candidates.length ? pick(candidates) : null;
-  const spots = [...world.atoms.values()].filter((a) => a.isType("/obj/effect/landmark/carpspawn") && a.loc?.isTurf());
-  if (!p) return;
-  if (!spots.length) return messageAdmins("No valid spawn locations found, aborting...");
-  const bottle = world.spawn<DemonBottle>("/obj/item/antag_spawner/slaughter_demon", null);
-  const demon = bottle.spawnDemon(pick(spots).getTurf()!, null);
-  bottle.qdel();
-  p.setMob(demon);
-  demon.greetDemon(null);
-  demon.client?.sendSound({ file: "sound/magic/demon_dies.ogg", volume: 100 });
-  messageAdmins(`${demon.ckey} has been made into a slaughter demon by an event.`);
-  log(LogCategory.Game, `${demon.ckey} was spawned as a slaughter demon by an event`);
-})() });
+/** The Spawn Slaughter Demon event (slaughterevent.dm): very rare, and never early */
+class SlaughterEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/slaughter";
+  override minimumRequired = 1;
+  override roleName = "slaughter demon";
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    const candidates = await this.getCandidates(SpecialRole.Alien, SpecialRole.Alien);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selected = pickNTake(candidates)!;
+    const spawnLocs = landmarks("/obj/effect/landmark/carpspawn").flatMap((L) => (L.loc?.isTurf() ? [L.loc as Turf] : []));
+    if (!spawnLocs.length) {
+      messageAdmins("No valid spawn locations found, aborting...");
+      return SpawnStatus.MapError;
+    }
+    const holder = world.spawn<SlaughterPhase>("/obj/effect/dummy/phased_mob/slaughter", pick(spawnLocs));
+    const S = world.spawn<SlaughterDemon>("/mob/living/simple_animal/slaughter", holder);
+    S.enteredHolder(holder);
+    selected.setMob(S);
+    const mind = mindOf(S);
+    mind.active = true;
+    mind.assignedRole = "Slaughter Demon";
+    mind.specialRole = "Slaughter Demon";
+    mind.addAntagDatum(new SlaughterAntag());
+    S.toChat(S.playstyle);
+    S.toChat("<B>You are currently not currently in the same plane of existence as the station. Blood Crawl near a blood pool to manifest.</B>");
+    S.client?.sendSound({ file: "sound/magic/demon_dies", volume: 100 });
+    messageAdmins(`${escapeHtml(S.ckey ?? "?")} has been made into a slaughter demon by an event.`);
+    log(LogCategory.Game, `${S.ckey} was spawned as a slaughter demon by an event.`);
+    this.spawnedMobs.push(S);
+    return SpawnStatus.Successful;
+  }
+}
+registerEvent({ id: "slaughter", name: "Spawn Slaughter Demon", path: "/datum/round_event_control/slaughter", fallbackWeight: 1, maxOccurrences: 1, earliest: 60, minPlayers: 20, event: SlaughterEvent });
 
 registerType("/obj/item/antag_spawner/contract", ApprenticeContract);
 registerType("/obj/item/antag_spawner/slaughter_demon", DemonBottle);
