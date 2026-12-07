@@ -68,8 +68,8 @@ function broadcastToCult(msg: string) {
 
 // ---- the actions every cultist gets ----
 function grantCultActions(m: Living) {
-  m.addAction({ id: "cult_comm", name: "Communion", icon: ICON, state: "cult_comms", bg: "bg_demon", use: () => openCommune(m, "commune") });
-  if (m instanceof Human && !cultState.master && !cultState.voteCalled) m.addAction({ id: "cult_vote", name: "Assert Leadership", icon: ICON, state: "cultvote", bg: "bg_demon", use: () => confirmLeadership(m) });
+  m.addAction({ id: "cult_comm", name: "Communion", icon: ICON, state: "cult_comms", bg: "bg_demon", theme: "cult", use: () => openCommune(m, "commune") });
+  if (m instanceof Human && !cultState.master && !cultState.voteCalled) m.addAction({ id: "cult_vote", name: "Assert Leadership", icon: ICON, state: "cultvote", bg: "bg_demon", theme: "cult", use: () => confirmLeadership(m) });
   if (cultState.risen) rise(m);
   if (cultState.ascendent) ascend(m);
   checkSize();
@@ -121,7 +121,7 @@ export async function pollCultists(nominee: Human): Promise<boolean> {
   const fail = (msg: string) => {
     cultState.voteCalled = false;
     for (const c of cultists()) {
-      if (c instanceof Human && !cultState.master) c.addAction({ id: "cult_vote", name: "Assert Leadership", icon: ICON, state: "cultvote", bg: "bg_demon", use: () => confirmLeadership(c) });
+      if (c instanceof Human && !cultState.master) c.addAction({ id: "cult_vote", name: "Assert Leadership", icon: ICON, state: "cultvote", bg: "bg_demon", theme: "cult", use: () => confirmLeadership(c) });
       if (!c.incapacitated()) c.toChat(`<span class='cultlarge'>${msg}</span>`);
     }
     return false;
@@ -141,9 +141,9 @@ export function makeMaster(h: Human) {
   log(LogCategory.Game, `${h.ckey} became the cult's master`);
   h.toChat("<span class='cultlarge'>You are the cult's Master</span>. As the cult's Master, you have a unique title and loud voice when communicating, are capable of marking targets, such as a location or a noncultist, to direct the cult to them, and, finally, you are capable of summoning the entire living cult to your location <b><i>once</i></b>.");
   h.toChat("Use these abilities to direct the cult to victory at any cost.");
-  if (!cultState.reckoningComplete) h.addAction({ id: "cult_reckoning", name: "Final Reckoning", icon: ICON, state: "sintouch", bg: "bg_demon", use: () => void finalReckoning(h) });
-  h.addAction({ id: "cult_mark", name: "Mark Target", icon: ICON, state: "cult_mark", bg: "bg_demon", use: () => toggleMarking(h) });
-  h.addAction({ id: "cult_pulse", name: "Eldritch Pulse", icon: "icons/mob/actions/actions_spells", state: "arcane_barrage", bg: "bg_demon", use: () => togglePulse(h) });
+  if (!cultState.reckoningComplete) h.addAction({ id: "cult_reckoning", name: "Final Reckoning", icon: ICON, state: "sintouch", bg: "bg_demon", theme: "cult", use: () => void finalReckoning(h) });
+  h.addAction({ id: "cult_mark", name: "Mark Target", icon: ICON, state: "cult_mark", bg: "bg_demon", theme: "cult", use: () => toggleMarking(h) });
+  h.addAction({ id: "cult_pulse", name: "Eldritch Pulse", icon: "icons/mob/actions/actions_spells", state: "arcane_barrage", bg: "bg_demon", theme: "cult", use: () => togglePulse(h) });
 }
 const masterActive = () => ![...world.atoms.values()].some((a) => a.isType("/obj/singularity/narsie") && !a.destroyed);
 
@@ -360,8 +360,8 @@ function ghostMark(g: Observer) {
   }, 600);
 }
 world.events.on("cultAscended", (g: Observer) => {
-  g.addAction({ id: "cult_spirit_comm", name: "Spiritual Communion", icon: ICON, state: "cult_comms", bg: "bg_demon", use: () => openCommune(g, "spirit") });
-  g.addAction({ id: "cult_ghostmark", name: "Blood Mark your Target", icon: ICON, state: "cult_mark", bg: "bg_demon", use: () => ghostMark(g) });
+  g.addAction({ id: "cult_spirit_comm", name: "Spiritual Communion", icon: ICON, state: "cult_comms", bg: "bg_demon", theme: "cult", use: () => openCommune(g, "spirit") });
+  g.addAction({ id: "cult_ghostmark", name: "Blood Mark your Target", icon: ICON, state: "cult_mark", bg: "bg_demon", theme: "cult", use: () => ghostMark(g) });
 });
 
 // ---- a growing cult can't hide: red eyes, then halos ----

@@ -743,7 +743,7 @@ export async function constructRune(c: Living, kind: string, keyword = "") {
 world.events.on("constructCreated", (c: Living) => {
   const spec = CONSTRUCT_RUNES.find((r) => c.type === r.path || c.type.startsWith(`${r.path}/`));
   if (!spec || c.type.endsWith("/hostile")) return;
-  c.addAction({ id: "construct_summon_rune", name: spec.name, icon: "icons/mob/actions/actions_cult", state: spec.state, bg: "bg_demon", use: () => {
+  c.addAction({ id: "construct_summon_rune", name: spec.name, icon: "icons/mob/actions/actions_cult", state: spec.state, bg: "bg_demon", theme: "cult", use: () => {
     if (!isCultist(c)) return;
     if (spec.kind === "teleport") {
       c.client?.openWindow({ id: "construnekey", kind: "textinput", title: "Words of Power", width: 300, height: 160, data: { ui: "cultrune", action: "construct_keyword", arg: "text", prompt: "Enter a keyword for the new rune.", maxLength: 30 } });

@@ -389,7 +389,7 @@ world.events.on("mobLogin", (m: Mob) => {
 /** /datum/action/innate/seek_master */
 export function seekMasterAction(C: Construct) {
   let tracking = false;
-  C.addAction({ id: "seek_master", name: "Seek your Master", icon: "icons/mob/actions/actions_cult", state: "cult_mark", bg: "bg_demon", use: () => {
+  C.addAction({ id: "seek_master", name: "Seek your Master", icon: "icons/mob/actions/actions_cult", state: "cult_mark", bg: "bg_demon", theme: "cult", use: () => {
     if (!cultHooks.isCultist(C)) return;
     const summoned = cultHooks.narsieSummoned?.();
     if (summoned) C.master = cultHooks.bloodTarget?.() ?? C.master;

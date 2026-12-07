@@ -171,3 +171,40 @@ canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -web
 .announce h2.alert { font-size: 1.1em; }
 .big { font-size: 1.2em; }
 .bold { font-weight: bold; }
+
+/* modules/tooltip/tooltip.html: the hover box and its themes */
+.vm-tooltip { position: fixed; z-index: 10000; pointer-events: none; }
+.vm-tooltip .wrap { max-width: 298px; border: 2px solid #1B2967; }
+.vm-tooltip .content { font: bold 12px Arial, 'Helvetica Neue', Helvetica, sans-serif; color: #ffffff; padding: 8px; border: 2px solid #0033CC; background: #005CB8; }
+.vm-tooltip h1 { margin: -5px 0 2px 0; font-size: 1.2em; line-height: 1.4; }
+.vm-tooltip p { margin: 0; line-height: 1.2; }
+.vm-tooltip.blob .wrap { border-color: #2E2E2E; }
+.vm-tooltip.blob .content { color: #82ED00; border-color: #4E4C4A; background-color: #191918; }
+.vm-tooltip.parasite .wrap { border-color: #88868D; }
+.vm-tooltip.parasite .content { color: #EFEEEF; border-color: #35333A; background-color: #636169; }
+.vm-tooltip.alien .wrap { border-color: #33165B; }
+.vm-tooltip.alien .content { color: #25004A; border-color: #5A3076; background-color: #6D3A8E; }
+.vm-tooltip.wraith .wrap { border-color: #492136; }
+.vm-tooltip.wraith .content { border-color: #331726; background-color: #471962; }
+.vm-tooltip.cult .wrap { border-color: #292222; }
+.vm-tooltip.cult .content { color: #FF0000; border-color: #4C4343; background-color: #3C3434; }
+.vm-tooltip.clockcult .wrap { border-color: #170800; }
+.vm-tooltip.clockcult .content { color: #B18B25; border-color: #000000; background-color: #5F380E; }
+.vm-tooltip.pod .wrap { border-color: #052401; }
+.vm-tooltip.pod .content { border-color: #326D29; background-color: #569F4B; }
+.vm-tooltip.colo-pod .wrap { border-color: #256fb9; }
+.vm-tooltip.colo-pod .content { border-color: #000000; background-color: #000000; }
+.vm-tooltip.hisgrace .wrap { border-color: #7C1414; }
+.vm-tooltip.hisgrace .content { color: #15D512; border-color: #9D1414; background-color: #861414; }
+.vm-tooltip.midnight .wrap { border-color: #2B2B33; }
+.vm-tooltip.midnight .content { color: #6087A0; border-color: #2B2B33; background-color: #36363C; }
+.vm-tooltip.plasmafire .wrap { border-color: #21213D; }
+.vm-tooltip.plasmafire .content { color: #FFA800; border-color: #21213D; background-color: #1D1D36; }
+.vm-tooltip.retro .wrap { border-color: #005E00; }
+.vm-tooltip.retro .content { color: #003366; border-color: #005E00; background-color: #00BD00; }
+.vm-tooltip.slimecore .wrap { border-color: #18640E; }
+.vm-tooltip.slimecore .content { color: #6EA161; border-color: #11450B; background-color: #354E35; }
+.vm-tooltip.operative .wrap { border-color: #1E0101; }
+.vm-tooltip.operative .content { color: #FFFFFF; border-color: #750000; background-color: #350000; }
+.vm-tooltip.clockwork .wrap { border-color: #170800; }
+.vm-tooltip.clockwork .content { color: #B18B25; border-color: #000000; background-color: #5F380E; }

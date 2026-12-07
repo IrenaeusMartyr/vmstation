@@ -316,7 +316,7 @@ export function addServant(m: Mob, silent = false): boolean {
   }
   if (m instanceof Silicon) convertSilicon(m, silent);
   const title = m instanceof Silicon ? "Silicon" : m.isType("/mob/living/brain") ? "Vessel" : m.isType("/mob/living/simple_animal/hostile/clockwork") ? "Construct" : "Servant";
-  m.addAction({ id: "clock_hierophant", name: "Hierophant Network", icon: "icons/mob/actions/actions_clockcult", state: "hierophant", bg: "bg_clock", use: () => openHierophant(m, title) });
+  m.addAction({ id: "clock_hierophant", name: "Hierophant Network", icon: "icons/mob/actions/actions_clockcult", state: "hierophant", bg: "bg_clock", theme: "clockcult", use: () => openHierophant(m, title) });
   if (m instanceof Silicon || m.isType("/mob/living/brain") || m.isType("/mob/living/simple_animal/hostile/clockwork")) m.toChat(`<span class='${m instanceof Silicon ? "heavy_brass" : "nezbere"}'>You can communicate with other servants by using the Hierophant Network action button in the upper left.</span>`);
   m.toChat(`<b>This is Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}`);
   if (clockState.ark?.active && m instanceof Human) m.updateIcon();

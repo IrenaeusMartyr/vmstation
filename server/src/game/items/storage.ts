@@ -199,7 +199,7 @@ export class Storage extends Item implements UIHost {
     const items = this.contents.filter((c): c is Item => c instanceof Item);
     const cols = Math.max(1, Math.min(this.storageSlots, 7));
     const rows = Math.max(1, Math.ceil(items.length / cols));
-    return { id: this.id, name: this.name, cols, rows, items: items.map((c) => ({ id: c.id, name: c.name, icon: c.icon, state: c.iconState, overlays: c.overlays.length ? c.overlays : undefined })) };
+    return { id: this.id, name: this.name, cols, rows, items: items.map((c) => c.hudItem()) };
   }
   refreshViewers() {
     for (const m of [...this.viewers]) {

@@ -582,7 +582,7 @@ export class Mob extends Movable {
 
   /** The action buttons as the HUD draws them */
   actionButtons(): NonNullable<HudPacket["actions"]> {
-    return this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false }));
+    return this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false, desc: a.desc, theme: a.theme }));
   }
 
   /** Hud stuff the player needs. Subclasses add health, slots etc */
@@ -668,6 +668,9 @@ export interface MobAction {
   bg?: string;
   /** IsAvailable(): an unavailable button is tinted red */
   isAvailable?(m: Mob): boolean;
+  /** desc and buttontooltipstyle: the button's tooltip */
+  desc?: string;
+  theme?: string;
   use(m: Mob): void;
 }
 

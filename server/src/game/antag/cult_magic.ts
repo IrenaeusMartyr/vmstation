@@ -81,7 +81,7 @@ export class BloodSpell {
   }
   refresh() {
     if (this.charges <= 0) return this.remove();
-    this.owner.addAction({ id: this.actionId, name: `${this.displayName} (${this.charges} use${this.charges === 1 ? "" : "s"})`, icon: ACTION_ICON, state: this.def.id === "veiling" && this.revealing ? "back" : this.def.state, bg: "bg_demon", use: () => this.activate() });
+    this.owner.addAction({ id: this.actionId, theme: "cult", name: `${this.displayName} (${this.charges} use${this.charges === 1 ? "" : "s"})`, icon: ACTION_ICON, state: this.def.id === "veiling" && this.revealing ? "back" : this.def.state, bg: "bg_demon", use: () => this.activate() });
   }
   remove() {
     const m = magicOf(this.owner);
@@ -224,7 +224,7 @@ export async function carveSpell(u: Living, id: string): Promise<BloodSpell | nu
 }
 
 function grantPrepare(u: Living) {
-  u.addAction({ id: "blood_magic", name: "Prepare Blood Magic", icon: ACTION_ICON, state: "carve", bg: "bg_demon", use: () => prepareBloodMagic(u) });
+  u.addAction({ id: "blood_magic", theme: "cult", name: "Prepare Blood Magic", icon: ACTION_ICON, state: "carve", bg: "bg_demon", use: () => prepareBloodMagic(u) });
 }
 world.events.on("cultistGained", (m: Mob) => {
   if (m instanceof Human) grantPrepare(m);

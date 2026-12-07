@@ -288,6 +288,23 @@ addVerb({ name: "pray", label: "Pray", category: "IC", run: async (p, a) => {
 } });
 addVerb({ name: "colorooc", label: "Set Your OOC Color", category: "Preferences", available: (p) => p.checkRights(R_ADMIN), run: (p) => void colorOoc(p) });
 addVerb({ name: "listen_ooc", label: "Show/Hide OOC", category: "Preferences", run: (p) => flip(p, "listenOoc", (on) => `You will ${on ? "now" : "no longer"} see messages on the OOC channel.`) });
+// etips.dm: the examine tooltips on inventory items
+addVerb({ name: "toggle_tips", label: "Toggle Examine Tooltips", category: "Preferences", run: (p) => {
+  p.prefs.enableTips = !p.prefs.enableTips;
+  saveAll(p);
+  p.mob?.updateHud();
+  p.toChat(`<span class='danger'>Examine tooltips ${p.prefs.enableTips ? "en" : "dis"}abled.</span>`);
+} });
+addVerb({ name: "change_tip_delay", label: "Set Examine Tooltip Delay", category: "Preferences", run: async (p) => {
+  if (!p.mob) return;
+  const raw = await prompts.text(p.mob, "Enter tooltip delay", "Enter the tooltip delay in milliseconds (default: 500)", 10);
+  // text2num(): anything that isn't a number is no delay at all
+  const indelay = raw === null ? Number.NaN : Number.parseFloat(raw);
+  p.prefs.tipDelay = Number.isFinite(indelay) ? indelay : 0;
+  saveAll(p);
+  p.mob.updateHud();
+  p.toChat(`<span class='danger'>Tooltip delay set to ${Number.isFinite(indelay) ? indelay : ""} milliseconds.</span>`);
+} });
 addVerb({ name: "listen_bank_card", label: "Show/Hide Income Updates", category: "Preferences", run: (p) => flip(p, "listenBankCard", (on) => `You will ${on ? "now" : "no longer"} be notified when you get paid.`) });
 
 // Admin preferences (Prefs - Admin)

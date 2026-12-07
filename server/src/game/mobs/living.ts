@@ -486,11 +486,11 @@ export class Living extends Mob {
     this.updateHud();
   }
   /** The thrown alerts as HUD entries, read from their /obj/screen/alert types */
-  thrownAlerts(): { id: string; icon: string; state: string; name: string; desc: string }[] {
-    const out: { id: string; icon: string; state: string; name: string; desc: string }[] = [];
+  thrownAlerts(): { id: string; icon: string; state: string; name: string; desc: string; theme?: string }[] {
+    const out: { id: string; icon: string; state: string; name: string; desc: string; theme?: string }[] = [];
     for (const [id, type] of this.screenAlerts) {
       const v = resolvedVars(type);
-      out.push({ id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: String(v.iconState ?? "default"), name: String(v.name ?? "Alert"), desc: String(v.desc ?? "") });
+      out.push({ id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: String(v.iconState ?? "default"), name: String(v.name ?? "Alert"), desc: String(v.desc ?? ""), theme: v.alerttooltipstyle ? String(v.alerttooltipstyle) : undefined });
     }
     return out;
   }

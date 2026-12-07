@@ -165,7 +165,8 @@ export interface UIWindowPacket {
 
 export interface HudSlot {
   slot: string;          // "l_hand", "r_hand", "head", "back" etc
-  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[] };
+  /** tip: the examine tooltip's text (openTip: the description and how hard it hits) */
+  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; tip?: string };
 }
 
 export interface HudPacket {
@@ -183,7 +184,7 @@ export interface HudPacket {
   /** Which hud kind to draw. "human", "ghost", "silicon", "lobby", "none" */
   kind?: string;
   /** alerts down the right side. Like "oxy", "hot", "cold", "buckled" */
-  alerts?: { id: string; icon: string; state: string; name: string; desc: string; dir?: number; overlay?: { icon: string; state: string } }[];
+  alerts?: { id: string; icon: string; state: string; name: string; desc: string; dir?: number; overlay?: { icon: string; state: string }; theme?: string }[];
   /** Ghosts: draw the ghost buttons (jump to mob, orbit, re-enter corpse, teleport, pAI) */
   ghostButtons?: boolean;
   /** Screen objects placed by their original screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,CENTER:17"),
@@ -191,7 +192,9 @@ export interface HudPacket {
   screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
-  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean }[];
+  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; desc?: string; theme?: string }[];
+  /** enable_tips and tip_delay (milliseconds): examine tooltips on the items in your inventory */
+  tips?: { enabled: boolean; delay: number };
   /** Full screen overlays like blindness, flash, nearsighted, crit */
   screens?: string[];
   /** obj/screen/mood and obj/screen/sanity icon states (screen_gen), click for print_mood() */

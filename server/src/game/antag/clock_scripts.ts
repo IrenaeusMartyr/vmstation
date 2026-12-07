@@ -619,7 +619,7 @@ export class JudicialVisor extends Clothing {
       return;
     }
     this.updateStatus(isServant(user));
-    if (isServant(user)) user.addAction({ id: `visor${this.id}`, name: "Smite", icon: CLOCK_ICON, state: "visor", bg: "bg_clock", use: (u) => this.toggleAim(u) });
+    if (isServant(user)) user.addAction({ id: `visor${this.id}`, name: "Smite", icon: CLOCK_ICON, state: "visor", bg: "bg_clock", theme: "clockcult", use: (u) => this.toggleAim(u) });
     if (isCultist(user) && user instanceof Living) {
       user.toChat("<span class='heavy_brass'>\"Consider yourself judged, whelp.\"</span>");
       user.toChat("<span class='userdanger'>You suddenly catch fire!</span>");
@@ -1232,8 +1232,8 @@ export function bindArmaments(m: Mob) {
   armamentStates.set(m, state);
   const binding = new SpearBinding(m);
   spearBindings.set(m, binding);
-  m.addAction({ id: "clock_armaments", name: "Clockwork Armaments", icon: CLOCK_ICON, state: "clockwork_armor", bg: "bg_clock", use: (u) => armaments(u, state) });
-  m.addAction({ id: "clock_spear", name: "Call Spear", icon: CLOCK_ICON, state: "ratvarian_spear", bg: "bg_clock", use: () => binding.activate() });
+  m.addAction({ id: "clock_armaments", name: "Clockwork Armaments", icon: CLOCK_ICON, state: "clockwork_armor", bg: "bg_clock", theme: "clockcult", use: (u) => armaments(u, state) });
+  m.addAction({ id: "clock_spear", name: "Call Spear", icon: CLOCK_ICON, state: "ratvarian_spear", bg: "bg_clock", theme: "clockcult", use: () => binding.activate() });
 }
 export function spearBindingOf(m: Mob) {
   return spearBindings.get(m) ?? null;

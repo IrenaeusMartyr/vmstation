@@ -51,6 +51,8 @@ export class Item extends Obj {
 
   wClass = WEIGHT_CLASS_NORMAL;
   force = 0;
+  /** force_string: the tooltip's word for how hard it hits, set by the type to override set_force_string() */
+  forceString = "";
   throwforce = 0;
   damtype: DamageType = "brute";
   attackVerb: string[] | null = null;
@@ -237,6 +239,29 @@ export class Item extends Obj {
   /** A weight class name for examine text */
   weightName(): string {
     return ["", "tiny", "small", "normal-sized", "bulky", "huge", "gigantic"][this.wClass] ?? "weird";
+  }
+
+  /** set_force_string(): how hard it hits, in words (twelve, a toolbox, is robust) */
+  private forceWords(): string {
+    const f = this.force;
+    if (f >= 0 && f <= 4) return "very low";
+    if (f >= 4 && f <= 7) return "low";
+    if (f >= 7 && f <= 10) return "medium";
+    if (f >= 10 && f <= 11) return "high";
+    if (f >= 11 && f <= 20) return "robust";
+    if (f >= 20 && f <= 25) return "very robust";
+    return "exceptionally robust";
+  }
+
+  /** openTip(): the examine tooltip's text, the description and the force (or the type's own word for it) */
+  tipContent(): string {
+    if (this.forceString) return `${this.desc ?? ""}<br><b>Force:</b> ${this.forceString}`;
+    return `${this.desc ?? ""}<br>${this.force ? `<b>Force:</b> ${this.forceWords()}` : ""}`;
+  }
+
+  /** The item as an inventory slot or storage box shows it, with its tooltip */
+  hudItem(): { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; tip: string } {
+    return { id: this.id, name: this.name, icon: this.icon, state: this.iconState, overlays: this.overlays.length ? this.overlays : undefined, tip: this.tipContent() };
   }
 
   override examine(user: Mob): string[] {

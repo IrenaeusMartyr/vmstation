@@ -141,7 +141,7 @@ export class CultBastard extends Item {
     }
     this.force = 35;
     user.addAction({ id: `bastard_dash_${this.id}`, name: "Rend the Veil", icon: "icons/mob/actions/actions_cult", state: "phaseshift", use: () => this.attackSelf(user) });
-    user.addAction({ id: `bastard_spin_${this.id}`, name: "Geometer's Fury", icon: "icons/mob/actions/actions_cult", state: "sintouch", bg: "bg_demon", use: () => this.spin(user) });
+    user.addAction({ id: `bastard_spin_${this.id}`, name: "Geometer's Fury", icon: "icons/mob/actions/actions_cult", state: "sintouch", bg: "bg_demon", theme: "cult", use: () => this.spin(user) });
   }
   override dropped(user: Mob) {
     super.dropped(user);
@@ -448,7 +448,7 @@ export class CultSpear extends TwoHanded {
   bondCooldown = 0;
   bind(user: Living) {
     this.owner = user;
-    user.addAction({ id: `bloodspear_${this.id}`, name: "Bloody Bond", icon: "icons/mob/actions/actions_cult", state: "bloodspear", bg: "bg_demon", use: () => this.recall() });
+    user.addAction({ id: `bloodspear_${this.id}`, name: "Bloody Bond", icon: "icons/mob/actions/actions_cult", state: "bloodspear", bg: "bg_demon", theme: "cult", use: () => this.recall() });
   }
   /** Bloody Bond: call the spear back to your hand */
   recall() {

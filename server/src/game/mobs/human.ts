@@ -1541,7 +1541,7 @@ export class Human extends Carbon {
   override hudData(): HudPacket {
     const slots: HudSlot[] = [];
     const add = (slot: string, item: Item | null | undefined) => {
-      slots.push({ slot, item: item ? { id: item.id, name: item.name, icon: item.icon, state: item.iconState, overlays: item.overlays.length ? item.overlays : undefined } : undefined });
+      slots.push({ slot, item: item ? item.hudItem() : undefined });
     };
     add("l_hand", this.held[0]);
     add("r_hand", this.held[1]);

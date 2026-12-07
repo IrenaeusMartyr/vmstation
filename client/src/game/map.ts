@@ -148,6 +148,8 @@ export class MapScene extends Phaser.Scene {
     this.input.mouse?.disableContextMenu();
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPointerDown(p));
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onPointerUp(p));
+    this.input.on("pointermove", (p: Phaser.Input.Pointer) => this.hud.hover(p));
+    this.input.on("gameout", () => this.hud.hover(null));
     this.scale.on("resize", () => this.layoutCameras());
     this.layoutCameras();
     mapHooks.ready(this);

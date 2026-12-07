@@ -212,7 +212,7 @@ export class Alien extends Carbon {
   override hudData(): HudPacket {
     const slot = (s: "l_hand" | "r_hand", i: number) => {
       const it = this.held[i];
-      return { slot: s, item: it ? { id: it.id, name: it.name, icon: it.icon, state: it.iconState, overlays: it.overlays.length ? it.overlays : undefined } : undefined };
+      return { slot: s, item: it ? it.hudItem() : undefined };
     };
     const screenObjs: NonNullable<HudPacket["screenObjs"]> = [];
     if (getOrganByType(this, "/obj/item/organ/alien/plasmavessel") && !this.isType("/mob/living/carbon/alien/larva")) {

@@ -453,7 +453,7 @@ export class Eminence extends Mob {
     this.toChat("<span class='brass'>Additionally, unless the herald's beacon is activated, you can't understand any speech while away from Reebe.</span>");
     this.help();
     for (const a of [...this.actions]) this.removeAction(a.id);
-    const add = (id: string, name: string, state: string, use: () => void) => this.addAction({ id, name, icon: CLOCK_ICON, state, bg: "bg_clock", use });
+    const add = (id: string, name: string, state: string, use: () => void) => this.addAction({ id, name, icon: CLOCK_ICON, state, bg: "bg_clock", theme: "clockcult", use });
     add("eminence_help", "Eminence Powers", "eminence_rally", () => this.help());
     add("eminence_ark", "Return to Ark", "Abscond", () => {
       const t = clockState.ark?.getTurf();

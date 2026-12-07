@@ -6,6 +6,7 @@ import { SOUTH } from "@vmstation/shared";
 import { loadIcon, frameIndex, colorToInt } from "./icons";
 import { net } from "./net";
 import type { MapScene } from "./map";
+import { tooltip, type TipContent } from "./tooltip";
 
 const UI = "icons/mob/screen_midnight";
 const TILE = 32;
@@ -23,6 +24,8 @@ interface El {
   action?: string;
   objs: Phaser.GameObjects.GameObject[];
   itemId?: number;
+  /** The hover tooltip; examine tooltips (inventory items) wait out tip_delay and follow enable_tips */
+  tip?: TipContent & { examine?: boolean };
   w: number;
   h: number;
 }
@@ -131,6 +134,7 @@ export class Hud {
 
   private drawItem(el: El, item: NonNullable<HudSlot["item"]>) {
     el.itemId = item.id;
+    if (item.tip !== undefined) el.tip = { title: item.name, content: item.tip, theme: "", examine: true };
     this.draw(el, item.icon, item.state, { depth: 2 });
     for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: 2 + (o.layer ?? 0) * 0.01, color: o.color });
   }
@@ -278,17 +282,21 @@ export class Hud {
       const el = this.addEl({ key: `screen-${o.id}`, tx: loc.tx, ox: loc.ox, ty: loc.ty, oy: loc.oy, bg: null, action: o.clickable ? `act:${o.id}` : undefined });
       this.draw(el, o.icon, o.state);
       if (o.text) this.drawText(el, o.text, o.textColor ?? "#ffffff");
+      // obj/screen/blob MouseEntered()
+      el.tip = { title: o.name, content: o.desc ?? "", theme: "blob" };
     }
     // alerts down the right edge from the top (ui_alert1 and down), for everyone: ghosts get their notifications here
     // ui_alert1..5: EAST-1:28,CENTER+5:27 and down, two pixels closer each
     (d.alerts ?? []).forEach((a, i) => {
       const el = this.addEl({ key: `alert-${a.id}`, tx: W - 1, ox: 28, ty: Math.ceil(this.viewH() / 2) + 5 - i, oy: 27 - 2 * i, bg: null, action: `alert:${a.id}` });
       this.draw(el, a.icon, a.state, { dir: a.dir });
+      el.tip = { title: a.name, content: a.desc, theme: a.theme ?? "" };
       if (a.overlay) this.draw(el, a.overlay.icon, a.overlay.state, { depth: 2 });
     });
     // action buttons along the top, left to right (changeling powers, spells...)
     (d.actions ?? []).forEach((a, i) => {
       const el = this.addEl({ key: `action-${a.id}`, tx: 1 + i, ox: 0, ty: this.viewH(), oy: 0, bg: null, action: `act:${a.id}` });
+      el.tip = { title: a.name, content: a.desc ?? "", theme: a.theme ?? "" };
       // UpdateButtonIcon(): an unavailable action's button is tinted rgba(128, 0, 0, 128)
       const tint = a.unavailable ? { color: "#800000", alpha: 0.5 } : {};
       this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
@@ -372,6 +380,29 @@ export class Hud {
   }
 
   update(_now: number) {}
+
+  /** The element whose tooltip is showing or waiting to show, and the wait */
+  private tipKey: string | null = null;
+  private tipTimer: number | null = null;
+
+  /** MouseEntered() / MouseExited(): show the hovered element's tooltip, hide it on leaving */
+  hover(p: Phaser.Input.Pointer | null): void {
+    const el = p ? this.pick(p)?.el : undefined;
+    const key = el?.tip ? el.key : null;
+    if (key === this.tipKey) return;
+    this.tipKey = key;
+    if (this.tipTimer !== null) window.clearTimeout(this.tipTimer);
+    this.tipTimer = null;
+    tooltip.hide();
+    const tip = el?.tip;
+    if (!tip || !p) return;
+    const ev = p.event as MouseEvent;
+    const show = () => tooltip.show(tip, ev.clientX, ev.clientY);
+    if (!tip.examine) return show();
+    const prefs = this.data.tips ?? { enabled: true, delay: 500 };
+    if (!prefs.enabled) return;
+    this.tipTimer = window.setTimeout(show, Math.max(0, prefs.delay));
+  }
 
   /** What's under the pointer on the hud */
   pick(p: Phaser.Input.Pointer): HudHit | null {

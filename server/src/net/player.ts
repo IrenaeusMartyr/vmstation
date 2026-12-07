@@ -117,6 +117,9 @@ export interface Preferences {
   ignoring: string[];
   /** preferred_map: the map counted for this player in map rotation and map votes they sit out */
   preferredMap: string | null;
+  /** enable_tips / tip_delay: examine tooltips on inventory items, and how long (milliseconds) before they show */
+  enableTips: boolean;
+  tipDelay: number;
   chatFontSize: number;
   theme: "dark" | "light";
   quirks: string[];
@@ -174,6 +177,8 @@ export function defaultPreferences(name: string): Preferences {
     soundPrayers: true,
     ignoring: [],
     preferredMap: null,
+    enableTips: true,
+    tipDelay: 500,
     chatFontSize: 13,
     theme: "dark",
     quirks: [],
@@ -367,7 +372,7 @@ export class Player {
     if (frame) this.send(S2C.frame, frame);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;
-      this.send(S2C.hud, this.mob.hudData() satisfies HudPacket);
+      this.send(S2C.hud, { ...this.mob.hudData(), tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
     }
     // stat panel every second-ish
     if (++this.statTick % 20 === 0) {
