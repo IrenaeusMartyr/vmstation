@@ -31,6 +31,7 @@ import {
   PurgeObjective,
   RobotArmyObjective,
   StealObjective,
+  SurviveObjective,
   activeAIs,
   type Objective,
 } from "./objective";
@@ -116,7 +117,7 @@ export class Traitor extends AntagDatum {
   }
 
   /** forge_traitor_objectives() */
-  private forgeTraitorObjectives(): void {
+  protected forgeTraitorObjectives(): void {
     if (this.traitorKind === TraitorKind.Ai) this.forgeAiObjectives();
     else this.forgeHumanObjectives();
   }
@@ -168,7 +169,7 @@ export class Traitor extends AntagDatum {
   }
 
   /** forge_single_objective(): how many objectives were added */
-  private forgeSingleObjective(): number {
+  protected forgeSingleObjective(): number {
     return this.traitorKind === TraitorKind.Ai ? this.forgeSingleAiObjective() : this.forgeSingleHumanObjective();
   }
 
@@ -220,6 +221,19 @@ export class Traitor extends AntagDatum {
         return 2;
       }
     }
+  }
+
+  /** replace_escape_objective(): the escape objectives give way to martyrdom */
+  protected replaceEscapeObjective(): void {
+    if (!this.owner || !this.objectives.length) return;
+    this.objectives = this.objectives.filter((O) => !(O instanceof EscapeObjective || O instanceof SurviveObjective));
+    this.objectives.push(new MartyrObjective(this.owner));
+  }
+
+  /** reinstate_escape_objective(): martyrdom is off again */
+  protected reinstateEscapeObjective(): void {
+    if (!this.owner || !this.objectives.length) return;
+    this.objectives = this.objectives.filter((O) => !(O instanceof MartyrObjective));
   }
 
   override greet(): void {

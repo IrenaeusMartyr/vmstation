@@ -60,6 +60,8 @@ export abstract class GameMode extends Datum {
   exchangeBlue: Mind | null = null;
   /** exchange_blue = -1: roundstart passed without an exchange, so latejoiners don't get one */
   exchangeBlocked = false;
+  /** target_list: each internal affairs agent's mark */
+  targetList = new Map<Mind, Mind>();
   /** Where the nuke went off: see onNukeExplosion() */
   nukeOffStation = 0;
   /** The "one against the station" antagonists: the round ends with them */

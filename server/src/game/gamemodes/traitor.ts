@@ -1,9 +1,10 @@
 // The traitor modes, ported from gamemodes/traitor/traitor.dm, traitor/double_agents.dm, brother/traitor_bro.dm
 // and changeling/traitor_chan.dm. All four pick traitors the same way; the others add their own antagonists.
-import type { Human } from "../mobs/human";
+import { Human } from "../mobs/human";
+import { Stat } from "../../engine/mob";
 import type { Mind } from "../mind";
 import type { AntagDatum } from "../antag/antag";
-import { AssassinateObjective, EscapeObjective } from "../antag/objective";
+import { InternalAffairsAgent } from "../antag/internal_affairs";
 import { Traitor } from "../antag/traitor";
 import { BrotherTeam, BloodBrother } from "../antag/brothers";
 import { Changeling } from "../antag/changeling";
@@ -117,8 +118,6 @@ export class InternalAffairsMode extends TraitorMode {
   protected override traitorName = "Nanotrasen Internal Affairs Agent";
   protected override traitorsPossible = 10;
   protected override numModifier = 4;
-  /** target_list: each agent's mark */
-  private targetList = new Map<Mind, Mind>();
   /** late_joining_list: latejoin agents wait until there are enough of them to make a ring */
   private lateJoiningList: Mind[] = [];
 
@@ -127,18 +126,8 @@ export class InternalAffairsMode extends TraitorMode {
     return super.postSetup();
   }
 
-  protected override newTraitorDatum(mind: Mind): AntagDatum {
-    const agent = new Traitor();
-    agent.name = "Internal Affairs Agent";
-    const target = this.targetList.get(mind);
-    if (target) {
-      agent.giveObjectives = false;
-      const kill = new AssassinateObjective(mind);
-      kill.target = target;
-      kill.updateExplanationText();
-      agent.objectives.push(kill, new EscapeObjective(mind));
-    }
-    return agent;
+  protected override newTraitorDatum(_mind: Mind): AntagDatum {
+    return new InternalAffairsAgent();
   }
 
   protected override addLatejoinTraitor(character: Mind): void {
@@ -159,7 +148,7 @@ export class InternalAffairsMode extends TraitorMode {
   private checkPotentialAgents(): void {
     this.lateJoiningList = this.lateJoiningList.filter((m) => {
       const H = m.current;
-      return !!H && H.isType("/mob/living/carbon/human") && H.stat !== 2 && !!H.client;
+      return H instanceof Human && H.stat !== Stat.Dead && !!H.client;
     });
   }
 

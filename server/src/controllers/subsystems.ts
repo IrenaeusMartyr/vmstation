@@ -136,6 +136,8 @@ class MachinesSubsystem extends ProcessingSubsystem {
 export const SSmachines = Master.add(new MachinesSubsystem());
 /** SSobj: process() every two seconds (welders, cigarettes, burning things, smoke) */
 export const SSobj = Master.add(new ProcessingSubsystem("objects", 20, 41));
+/** SSprocessing: process() every second (datums that tick on their own, like internal affairs agents) */
+export const SSprocessing = Master.add(new ProcessingSubsystem("processing", 10, 43));
 /** Really fast stuff every 0.2s (beams, conveyor belts) */
 export const SSfastprocess = Master.add(new ProcessingSubsystem("fastprocess", 2, 42));
 
