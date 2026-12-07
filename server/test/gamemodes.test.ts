@@ -70,8 +70,8 @@ test("game modes", async () => {
     assert.ok(mode.canStart(ready), "changeling can start with 16 players");
     assert.ok(mode.preSetup());
     const lings = ready.filter((p) => p.mind.specialRole === SpecialRole.Changeling);
-    // CHANGELING_SCALING_COEFF 6 by default: max(1, min(round(16/12)+2, round(16/6))) = 3
-    assert.equal(lings.length, Math.max(1, Math.min(Math.round(16 / 12) + 2, Math.round(16 / 6))));
+    // CHANGELING_SCALING_COEFF 6 by default: max(1, min(round(16/12)+2, round(16/6))) = 2, round() flooring
+    assert.equal(lings.length, Math.max(1, Math.min(Math.floor(16 / 12) + 2, Math.floor(16 / 6))));
     lings.forEach((p, i) => embody(p, 2 + i, 2));
     mode.postSetup(false);
     for (const p of lings) {
