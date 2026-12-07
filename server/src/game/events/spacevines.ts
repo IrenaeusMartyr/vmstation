@@ -19,6 +19,7 @@ import { airOf } from "../atmos/air";
 import { explosion } from "../explosion";
 import { messageAdmins } from "../announce";
 import { registerEvent } from "./events";
+import { RoundEvent } from "./round_event";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 
@@ -369,8 +370,9 @@ export class VineController {
   spreadCap = 30;
   mutativeness = 1;
   private timer: ReturnType<typeof setInterval>;
-  constructor(location: Turf, muts: VineMutation[] = [], potency: number | null = null, production: number | null = null) {
-    this.spawnPiece(location, null, muts);
+  constructor(location: Turf, muts: VineMutation[] = [], potency: number | null = null, production: number | null = null, event: RoundEvent | null = null) {
+    const SV = this.spawnPiece(location, null, muts);
+    event?.announceToGhosts(SV);
     if (potency !== null) this.mutativeness = potency / 10;
     if (production !== null) {
       this.spreadCap *= production / 5;
@@ -512,12 +514,17 @@ registerType("/obj/structure/spacevine", Spacevine);
 registerType("/obj/item/seeds/kudzu", Kudzu);
 
 // ---- the event ----
-registerEvent({ id: "spacevine", name: "Spacevine", path: "/datum/round_event_control/spacevine", fallbackWeight: 15, maxOccurrences: 3, minPlayers: 10, run: () => {
-  // the empty floor turfs in the hallways
-  const turfs: Turf[] = [];
-  for (const a of world.areas.values()) {
-    if (!a.isType("/area/hallway")) continue;
-    for (const t of a.turfs) if (!t.density && !(t instanceof Space) && !t.contents.some((c) => c.density)) turfs.push(t);
+class SpacevineEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/spacevine";
+  override start() {
+    // All the empty floor turfs in the hallway areas
+    const turfs: Turf[] = [];
+    for (const A of world.areas.values()) {
+      if (!A.isType("/area/hallway")) continue;
+      for (const F of A.turfs) if (!F.density && !(F instanceof Space) && !F.contents.some((c) => c.density)) turfs.push(F);
+    }
+    // Pick a turf to spawn at if we can
+    if (turfs.length) new VineController(pick(turfs), [], null, null, this);
   }
-  if (turfs.length) new VineController(pick(turfs));
-} });
+}
+registerEvent({ id: "spacevine", name: "Spacevine", path: "/datum/round_event_control/spacevine", fallbackWeight: 15, event: SpacevineEvent });

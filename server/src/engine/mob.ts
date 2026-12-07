@@ -475,13 +475,13 @@ export class Mob extends Movable {
       this.toChat(`<span class='warning'>${escapeHtml(item.name)} is stuck to your hand!</span>`);
       return false;
     }
-    this.unequip(item);
+    // Silently, so dropped() runs once, after it lands
+    this.unequip(item, true);
     const t = this.getTurf();
     if (t) item.forceMove(t);
     else item.qdel();
     item.layer = 3;
     item.dropped(this);
-    world.events.emit("itemUnequipped", item, this);
     return true;
   }
 

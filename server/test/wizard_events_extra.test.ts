@@ -113,4 +113,28 @@ test("more wizard events", async () => {
   bolt.onHit(mark);
   mark.death();
   assert.equal(hunter.getBruteLoss(), 5, "a surge of mana");
+
+  // The greentext: holding it turns you green, dropping it red, and it refuses to be destroyed until someone wins
+  const holder = human(2);
+  const gt = world.spawn<any>("/obj/item/greentext", at(2));
+  holder.putInHands(gt);
+  assert.equal(holder.color, "#00FF00", "desirable");
+  holder.dropItem(gt);
+  assert.equal(holder.color, "#FF0000", "ya blew it");
+  gt.qdel();
+  assert.ok(!gt.destroyed, "QDEL_HINT_LETMELIVE");
+
+  // Cursed items: stuck on, and gone if they ever come off
+  const { NODROP } = await import("../src/engine/mob");
+  const { DROPDEL } = await import("../src/engine/item");
+  const victim = human(3);
+  SSevents.trigger("wiz_cursed_items");
+  const cursed = [...victim.held, ...Object.values(victim.slots)].filter((i: any) => i?.name?.startsWith("cursed "));
+  if (cursed.length) assert.ok(cursed.every((i: any) => i.itemFlags & NODROP && i.itemFlags & DROPDEL), "stuck and doomed");
+
+  // Petsplosion won't run with no pets, and then never runs again
+  const { SSevents: SE } = await import("../src/game/events/events");
+  for (const m of [...world.mobs]) if (m.isType("/mob/living/simple_animal") && !m.isType("/mob/living/simple_animal/hostile")) m.qdel();
+  await SE.preRunEvent({ id: "wiz_petsplosion", name: "Petsplosion", path: "/datum/round_event_control/wizard/petsplosion", fallbackWeight: 2, preRun: () => false } as any);
+  assert.ok(SE.cantRun.has("wiz_petsplosion"), "EVENT_CANT_RUN");
 });

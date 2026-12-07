@@ -33,6 +33,9 @@ export const SLOT_EYES = 1 << 3;
 export const SLOT_EARS = 1 << 4;
 export const SLOT_MASK = 1 << 5;
 export const SLOT_HEAD = 1 << 6;
+
+/** item_flags DROPDEL: deleted the moment it's dropped */
+export const DROPDEL = 1 << 6;
 export const SLOT_FEET = 1 << 7;
 export const SLOT_ID = 1 << 8;
 export const SLOT_BELT = 1 << 9;
@@ -146,6 +149,7 @@ export class Item extends Obj {
   /** dropped or unequipped */
   dropped(user: Mob) {
     if (this.dropSound) this.playSound(this.dropSound, 30, true);
+    if (this.itemFlags & DROPDEL) this.qdel();
   }
   /** Put in a slot (hands count as slots: "l_hand"/"r_hand") */
   equipped(user: Mob, slot: string) {}

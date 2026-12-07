@@ -56,6 +56,8 @@ export interface EventControl {
   holiday?: string;
   /** canSpawnEvent(): extra conditions */
   canSpawn?(): boolean;
+  /** preRunEvent(): false is EVENT_CANT_RUN, and the control never runs again */
+  preRun?(): boolean;
 }
 /** The original's name for a control */
 export type RoundEventDef = EventControl;
@@ -430,6 +432,8 @@ class EventSubsystem extends Subsystem {
   counts = new Map<string, number>();
   /** Controls an admin can still cancel (triggering) */
   triggering = new Set<string>();
+  /** Controls whose max_occurrences an EVENT_CANT_RUN set to 0 */
+  cantRun = new Set<string>();
   /** Summon Events: wizard events only, between these many minutes apart */
   wizardMode = false;
   frequencyLower = DEFAULT_FREQUENCY_LOWER;
@@ -472,7 +476,8 @@ class EventSubsystem extends Subsystem {
   /** canSpawnEvent(): occurrences, earliest start, wizard mode, players, game mode lists, holiday and its own checks */
   canSpawnEvent(e: EventControl, playersAmt: number, gamemode: string) {
     const v = typeExists(e.path) ? resolvedVars(e.path) : {};
-    if ((this.counts.get(e.id) ?? 0) >= Number(v.maxOccurrences ?? e.maxOccurrences ?? 20)) return false;
+    const maxOccurrences = this.cantRun.has(e.id) ? 0 : Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);
+    if ((this.counts.get(e.id) ?? 0) >= maxOccurrences) return false;
     const earliestDs = v.earliestStart !== undefined ? durationDs(v.earliestStart, 12000) : (e.earliest ?? 0) * 600;
     if (earliestDs >= (Date.now() - SSticker.roundStartedAt) / 100) return false;
     if (!!(v.wizardevent ?? e.wizard) !== this.wizardMode) return false;
@@ -512,6 +517,10 @@ class EventSubsystem extends Subsystem {
 
   /** preRunEvent(): admins get ten seconds to cancel, then the conditions are checked again */
   async preRunEvent(e: EventControl) {
+    if (e.preRun && !e.preRun()) {
+      this.cantRun.add(e.id);
+      return;
+    }
     this.triggering.add(e.id);
     if (alertsObservers(e)) {
       const link = `<a href='#' data-action='ui' data-ui='eventcontrol' data-act='cancel' data-id='${escapeHtml(e.id)}'>CANCEL</a>`;
@@ -554,6 +563,15 @@ class EventSubsystem extends Subsystem {
 }
 
 export const SSevents = Master.add(new EventSubsystem());
+// Every round starts with fresh controls, as the original's world reboot gives it
+world.events.on("roundStart", () => {
+  SSevents.counts.clear();
+  SSevents.cantRun.clear();
+  SSevents.triggering.clear();
+  SSevents.nextEvent = 0;
+  SSevents.wizardMode = false;
+  SSevents.resetFrequency();
+});
 export const eventList = () => EVENTS.map((e) => ({ id: e.id, name: e.name }));
 /** The events running right now */
 export const eventsRunning = () => [...runningEvents];
