@@ -20,6 +20,14 @@ export enum Stat {
 }
 
 /** What clicking someone with an empty hand does. The values go over the wire as is */
+/** One /datum/client_colour on a mob (game/client_colour.ts) */
+export interface ClientColour {
+  readonly type: string;
+  /** client.color as BYOND's twelve-number matrix, null for none */
+  readonly colour: number[] | null;
+  readonly priority: number;
+}
+
 /** HUD_STYLE_STANDARD, HUD_STYLE_REDUCED and HUD_STYLE_NOHUD */
 export enum HudStyle {
   Standard = 1,
@@ -53,6 +61,8 @@ export class Mob extends Movable {
   possibleAIntents: Intent[] | null = null;
   /** hud_used.hud_version: the standard, reduced or hidden HUD, cycled with F12 */
   hudVersion: HudStyle = HudStyle.Standard;
+  /** client_colours: highest priority first; the first is the client's colour */
+  clientColours: ClientColour[] = [];
   /** hud_used.hotkey_ui_hidden: the buttons the hotkeys stand in for are off the HUD */
   hotkeyUiHidden = false;
   /**

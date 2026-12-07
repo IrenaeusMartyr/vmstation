@@ -660,8 +660,6 @@ export class Human extends Carbon {
   static sanityOf: ((h: Human) => number | undefined) | null = null;
   /** set by game/mood.ts: the mood + sanity HUD icons */
   static moodHud: ((h: Human) => { state: string; color?: string; sanity: string } | null) | null = null;
-  /** add_client_colour(): full screen colour filters, e.g. "monochrome" */
-  clientColours = new Set<string>();
   /** for the "Unknown" thing when your face is covered */
   faceHidden = false;
   /** Humans who are husked/disfigured */
@@ -1614,8 +1612,6 @@ export class Human extends Carbon {
     }
     if (this.eyeBlurry) out.push(`blurry:${this.eyeBlurry}`);
     if (this.drunkenness > 20) out.push("drunk");
-    // client colours (the Monochromacy quirk)
-    for (const c of this.clientColours) out.push(c);
     // Weather overhead and friends (game/weather.ts)
     world.events.emit("humanScreens", this, out);
     return out;

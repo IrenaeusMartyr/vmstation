@@ -24,6 +24,7 @@ import { DATA } from "../../config";
 import { readJson } from "../../util/json";
 import { parentOf, resolvedVars } from "../../engine/typetree";
 import path from "node:path";
+import { toggleGlassesColour } from "../client_colour";
 
 // ---- clothing ----
 export class Clothing extends Item {
@@ -58,6 +59,8 @@ export class Clothing extends Item {
   /** Glasses: vision_flags (SEE_TURFS, SEE_MOBS...) and lighting_alpha (how much of the dark they see through) */
   visionFlags = 0;
   lightingAlpha: number | null = null;
+  /** glass_colour_type: the client colour glasses tint their wearer's view with */
+  glassColourType: string | null = null;
   override initialize() {
     super.initialize();
     if (this.isType("/obj/item/clothing/under")) this.sensorMode = this.hasSensor ? 3 : 0;
@@ -90,8 +93,17 @@ export class Clothing extends Item {
     if (this.isWeldingVisor()) return void this.weldingVisorToggle(user);
     return super.attackSelf(user);
   }
-  /** The welding hard hat flips its screen with alt click */
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.glassColourType && user instanceof Human) out.push("<span class='notice'>Alt-click to toggle its colors.</span>");
+    return out;
+  }
+  /** The welding hard hat flips its screen with alt click; coloured glasses toggle the wearer's glasses colours */
   altClick(user: Mob) {
+    if (this.glassColourType && user instanceof Human) {
+      if (user.client && user.getSlot("glasses") === this) toggleGlassesColour(user, this);
+      return true;
+    }
     if (!this.isType("/obj/item/clothing/head/hardhat/weldhat") || !user.adjacent(this)) return false;
     this.weldingVisorToggle(user);
     return true;

@@ -125,6 +125,8 @@ export interface Preferences {
   quirks: string[];
   /** hotkeys: the Hotkeys macro set instead of typing into the input bar. Off by default, as in the original */
   hotkeys: boolean;
+  /** uses_glasses_colour: coloured glasses tint the view. Off by default, toggled by alt-clicking worn glasses */
+  usesGlassesColour: boolean;
   /** AI display skin ("claude", "chatgpt", "gemini", "grok" or the original ones) */
   aiCore: string;
   randomName: boolean;
@@ -184,6 +186,7 @@ export function defaultPreferences(name: string): Preferences {
     theme: "dark",
     quirks: [],
     hotkeys: false,
+    usesGlassesColour: false,
     aiCore: "ai",
     randomName: false,
     mutantColor: "#66cc66",
@@ -377,7 +380,7 @@ export class Player {
     if (frame) this.send(S2C.frame, frame);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;
-      this.send(S2C.hud, { ...this.mob.hudData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
+      this.send(S2C.hud, { ...this.mob.hudData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
     }
     // stat panel every second-ish
     if (++this.statTick % 20 === 0) {

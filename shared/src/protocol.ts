@@ -185,6 +185,8 @@ export interface HudPacket {
   hudStyle?: number;
   /** hotkey_ui_hidden: the hotkey buttons (resist and throw on the human HUD) are hidden */
   hotkeyUiHidden?: boolean;
+  /** client.color: the highest priority client colour as BYOND's twelve-number colour matrix, null for none */
+  clientColour?: number[] | null;
   /** Which hud kind to draw. "human", "ghost", "silicon", "lobby", "none" */
   kind?: string;
   /** alerts down the right side. Like "oxy", "hot", "cold", "buckled" */

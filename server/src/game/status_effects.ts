@@ -11,6 +11,7 @@ import { Living } from "./mobs/living";
 import { Human } from "./mobs/human";
 import { pick } from "./util";
 import { gainTrauma, cureTraumaType } from "./medical/traumas";
+import { addClientColour, removeClientColour } from "./client_colour";
 
 export type StatusType = "unique" | "replace" | "refresh" | "multiple";
 export interface StatusDef {
@@ -143,7 +144,7 @@ defineStatus({
     if (typeof duration === "number") s.data.duration = duration;
     s.data.stun = stun !== false;
     s.owner.traits.add(Trait.Mute);
-    s.owner.clientColours.add("monochrome");
+    addClientColour(s.owner, "/datum/client_colour/monochrome/trance");
     s.owner.visibleMessage(s.data.stun ? `<span class='warning'>${s.owner.name} stands still as their eyes seem to focus on a distant point.</span>` : "",
       `<span class='warning'>${pick(["You feel your thoughts slow down...", "You suddenly feel extremely dizzy...", "You feel like you're in the middle of a dream...", "You feel incredibly relaxed..."])}</span>`);
     return true;
@@ -154,7 +155,7 @@ defineStatus({
   },
   remove: (s) => {
     s.owner.traits.delete(Trait.Mute);
-    if (s.owner instanceof Human) s.owner.clientColours.delete("monochrome");
+    removeClientColour(s.owner, "/datum/client_colour/monochrome/trance");
     s.owner.dizziness = 0;
     s.owner.toChat("<span class='warning'>You snap out of your trance!</span>");
   },

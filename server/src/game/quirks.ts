@@ -17,6 +17,7 @@ import { REAGENTS } from "./reagents/holder";
 import { prob, pick, rand } from "./util";
 import { addMoodEvent, clearMoodEvent, moodOf } from "./mood";
 import { gainTrauma } from "./medical/traumas";
+import { addClientColour, removeClientColour } from "./client_colour";
 
 /** MAX_QUIRKS: the most positive quirks one character can have */
 export const MAX_QUIRKS = 6;
@@ -314,7 +315,7 @@ const B: Record<string, Behaviour> = {
     add: (h) => { h.removeLanguage("galactic_common"); h.grantLanguage("galactic_uncommon"); },
   },
   "Monochromacy": {
-    add: (h) => { h.clientColours.add("monochrome"); h.updateHud(); },
+    add: (h) => addClientColour(h, "/datum/client_colour/monochrome"),
     postAdd: (h) => {
       if (h.job !== "Detective") return;
       h.toChat("<span class='boldannounce'>Mmm. Nothing's ever clear on this station. It's all shades of gray...</span>");
@@ -410,7 +411,7 @@ export function removeQuirk(h: Human, name: string) {
   h.quirks = h.quirks.filter((x) => x !== name);
   if (q.def.mobTrait) h.traits.delete(q.def.mobTrait as Trait);
   if (name === "Illegal Immigrant") { h.grantLanguage("galactic_common"); h.removeLanguage("galactic_uncommon"); }
-  if (name === "Monochromacy") { h.clientColours.delete("monochrome"); h.updateHud(); }
+  if (name === "Monochromacy") removeClientColour(h, "/datum/client_colour/monochrome");
   if (name === "Blind") h.traits.delete(Trait.Blind);
   if (["Vegetarian", "Ananas Affinity", "Ananas Aversion", "Deviant Tastes"].includes(name)) h.resetFoodPrefs();
   if (name === "Apathetic") { const m = moodOf(h); if (m) m.moodModifier += 0.2; }

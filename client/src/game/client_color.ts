@@ -1,5 +1,5 @@
-// client.color: a colour matrix over the whole view, as an SVG feColorMatrix on the game canvas, animated between
-// matrices like animate(client, color = ...). The monochrome client colour shares the canvas filter.
+// client.color: a colour matrix over the whole view, as an SVG feColorMatrix on the game canvas. The mob's highest
+// priority client colour sets it; animate(client, color = ...) runs through matrices and back to it.
 import type { ClientColorStep } from "@vmstation/shared";
 
 /** BYOND's twelve-number colour matrix: the red, green and blue rows, then the constant row */
@@ -9,8 +9,10 @@ const IDENTITY: ColorMatrix = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
 const FILTER_ID = "client-color";
 
 let canvas: HTMLCanvasElement | null = null;
-let monochrome = false;
+/** The mob's client colour, which an animation returns to */
+let base: ColorMatrix = IDENTITY;
 let current: ColorMatrix = IDENTITY;
+let animating = false;
 let colorMatrix: SVGFEColorMatrixElement | null = null;
 let animation = 0;
 
@@ -45,13 +47,12 @@ function isIdentity(m: ColorMatrix): boolean {
 
 function apply(): void {
   if (!canvas) return;
-  const filters: string[] = [];
-  if (!isIdentity(current)) {
-    matrixElement().setAttribute("values", toFeValues(current));
-    filters.push(`url(#${FILTER_ID})`);
+  if (isIdentity(current)) {
+    canvas.style.filter = "";
+    return;
   }
-  if (monochrome) filters.push("grayscale(100%)");
-  canvas.style.filter = filters.join(" ");
+  matrixElement().setAttribute("values", toFeValues(current));
+  canvas.style.filter = `url(#${FILTER_ID})`;
 }
 
 export function setClientCanvas(c: HTMLCanvasElement): void {
@@ -59,20 +60,24 @@ export function setClientCanvas(c: HTMLCanvasElement): void {
   apply();
 }
 
-/** The monochrome client colour (datum/client_colour/monochrome) */
-export function setMonochrome(on: boolean): void {
-  if (on === monochrome) return;
-  monochrome = on;
+/** update_client_colour(): the highest priority client colour, or none */
+export function setClientColour(matrix: number[] | null | undefined): void {
+  base = matrix?.length === 12 ? matrix : IDENTITY;
+  if (animating) return;
+  current = base;
   apply();
 }
 
 /** SINE_EASING|EASE_OUT */
 const sineOut = (t: number) => Math.sin((t * Math.PI) / 2);
 
-/** client.color = the first step's matrix at once, then animate() through the rest, each over its own time */
+/** client.color = the first step's matrix at once, then animate() through the rest, each over its own time. A null
+ * matrix is the colour from before the animation */
 export function animateClientColor(steps: ClientColorStep[]): void {
   cancelAnimationFrame(animation);
-  const queue = steps.map((s) => ({ to: s.matrix ?? IDENTITY, ms: s.ms, ease: s.easeOut ? sineOut : (t: number) => t }));
+  const old = base;
+  const queue = steps.map((s) => ({ to: s.matrix ?? old, ms: s.ms, ease: s.easeOut ? sineOut : (t: number) => t }));
+  animating = true;
   let from = current;
   let started = performance.now();
   const frame = (now: number) => {
@@ -88,6 +93,11 @@ export function animateClientColor(steps: ClientColorStep[]): void {
       started = now;
     }
     if (queue.length) animation = requestAnimationFrame(frame);
+    else {
+      animating = false;
+      current = base;
+      apply();
+    }
   };
   animation = requestAnimationFrame(frame);
 }

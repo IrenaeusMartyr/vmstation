@@ -26,6 +26,10 @@ import { ghostize } from "../mobs/observer";
 import { registerUI } from "../ui";
 import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
+import { addClientColour, removeClientColour } from "../client_colour";
+
+/** BLOOD_VOLUME_MAXIMUM */
+const BLOOD_VOLUME_MAXIMUM = 2000;
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
@@ -377,6 +381,8 @@ export class CursedHeart extends Heart {
   override iconBase = "cursedheart";
   override decayFactor = 0;
   lastPump = 0;
+  /** So we're not constantly recreating colour datums */
+  addColour = true;
   pumpDelay = 30;
   bloodLoss = 100;
   healBrute = 0;
@@ -392,29 +398,42 @@ export class CursedHeart extends Heart {
     h.toChat("<span class='userdanger'>Your heart has been replaced with a cursed one, you have to pump this one manually otherwise you'll die!</span>");
     h.addAction({ id: `cursedheart_${this.id}`, name: "Pump your blood", icon: this.icon, state: "cursedheart-on", use: (m) => this.pump(m) });
   }
+  override onRemove(h: Human) {
+    h.removeAction(`cursedheart_${this.id}`);
+    removeClientColour(h, "/datum/client_colour/cursed_heart_blood");
+  }
   pump(m: Mob) {
     if (!(m instanceof Human) || this.loc !== m) return;
     if (world.time < this.lastPump + (this.pumpDelay - 10)) return m.toChat("<span class='userdanger'>Too soon!</span>");
     this.lastPump = world.time;
     m.playSound("sound/effects/singlebeat.ogg", 40, true);
     m.toChat("<span class='notice'>Your heart beats.</span>");
-    m.bloodVolume = Math.min(m.bloodVolume + this.bloodLoss * 0.5, 1000);
+    if (m.noBlood()) return;
+    m.bloodVolume = Math.min(m.bloodVolume + this.bloodLoss * 0.5, BLOOD_VOLUME_MAXIMUM);
+    removeClientColour(m, "/datum/client_colour/cursed_heart_blood");
+    this.addColour = true;
     m.adjustBruteLoss(-this.healBrute);
     m.adjustFireLoss(-this.healBurn);
     m.adjustOxyLoss(-this.healOxy);
   }
-  /** on_life(): miss a beat and you lose blood (only if you're connected to pump it). It replaces the heart's own */
+  /** on_life(): every beat missed drains blood and reddens the screen, until the next pump (only while connected to
+   * pump it). It replaces the heart's own */
   override onLife() {
-    const h = this.owner;
-    if (!(h instanceof Human)) return;
     if (world.time <= this.lastPump + this.pumpDelay) return;
-    if (!h.client) {
+    const h = this.owner;
+    if (!(h instanceof Human) || !h.client) {
+      // They can't control disconnects
       this.lastPump = world.time;
       return;
     }
+    if (h.noBlood()) return;
     h.bloodVolume = Math.max(h.bloodVolume - this.bloodLoss, 0);
     h.toChat("<span class='userdanger'>You have to keep pumping your blood!</span>");
-    this.lastPump = world.time;
+    if (this.addColour) {
+      // Bloody screen so real
+      addClientColour(h, "/datum/client_colour/cursed_heart_blood");
+      this.addColour = false;
+    }
   }
 }
 

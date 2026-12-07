@@ -74,9 +74,15 @@ test("wizard artefacts", async () => {
   heart.lastPump = -1000;
   heart.onLife();
   assert.ok(wiz.bloodVolume < blood, "forgot to pump");
+  assert.equal(wiz.clientColours[0]?.type, "/datum/client_colour/cursed_heart_blood", "a bloody screen");
+  const drained = wiz.bloodVolume;
+  heart.onLife();
+  assert.ok(wiz.bloodVolume < drained, "every beat missed until the next pump");
+  assert.equal(wiz.clientColours.length, 1, "one colour datum, not one a beat");
   heart.lastPump = -1000;
   wiz.adjustBruteLoss(40);
   heart.pump(wiz);
   assert.ok(wiz.getBruteLoss() <= 15, "the wizard's heart heals");
+  assert.equal(wiz.clientColours.length, 0, "pumping clears the screen");
   wiz.client = null;
 });
