@@ -36,7 +36,8 @@ test("mineral turfs", async () => {
   assert.ok(pulses > 0 && (h.radiation ?? 0) >= rad, "irradiated");
 
   // A lit welder on a plasma wall: a girder and a cloud of burning plasma
-  world.changeTurf(at(8, 8), "/turf/closed/wall/mineral/plasma");
+  // Built on top of the floor, so burning it away leaves the floor (and its air) behind
+  at(8, 8).placeOnTop("/turf/closed/wall/mineral/plasma");
   const weld = world.spawn<any>("/obj/item/weldingtool", at(5, 5));
   weld.welding = true;
   at(8, 8).attackBy(weld, h);

@@ -47,6 +47,8 @@ test("doppler arrays and the smoke machine", async () => {
   arr.dir = EAST;
   arr.nextAnnounce = 0;
   explosion(epicenter, 0, 0, 1);
+  // The explosion waits a tick before it goes off
+  await new Promise((r) => setTimeout(r, 30));
   assert.equal(arr.messageLog.length, 3, "heard a real explosion");
 
   // Smoke machine: fill it, switch it on, and it puffs

@@ -13,6 +13,8 @@ test("null rod", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
   const chap = world.spawn<any>("/mob/living/carbon/human", floor);
   chap.job = "Chaplain";
+  // Holiness belongs to the mind (the chaplain job sets it)
+  (await import("../src/game/mind")).mindOf(chap).isHoly = true;
   const rod = world.spawn<any>("/obj/item/nullrod", floor);
   chap.putInHand(rod, chap.activeHand);
   let picker: any = null;

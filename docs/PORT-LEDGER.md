@@ -290,7 +290,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Robot items | ✅ | A | 83%. |
 | Tanks | 🟡 | A | 57%. |
 | Tools | 🟡 | A | 55%. |
-| RCD and RPD | 🟡 | A | `RCD.dm` has 242 unmatched lines (window type, airlock access, the radial menu). |
+| RCD and RPD | 🟡 | A | `RCD.dm` has 242 unmatched lines (window type, airlock access, the radial menu). Floors and walls are built with `PlaceOnTop`, as in the original, so deconstructing them uncovers what was underneath. |
 | Defibrillator | 🟡 | A | `defib.dm` paddles have 229 unmatched lines. |
 | His Grace | 🟡 | A | 166 unmatched lines. |
 | Chrono suit | ❌ | A | `chronosuit.dm` 151 unmatched lines. |

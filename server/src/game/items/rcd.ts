@@ -214,7 +214,7 @@ export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
     return null;
   }
   if (target.isType("/obj/structure/girder")) {
-    if (mode === RcdMode.FloorWall) return { delay: 20, cost: 8, act: () => (target.qdel(), t.changeTurf("/turf/closed/wall"), "You finish a wall.") };
+    if (mode === RcdMode.FloorWall) return { delay: 20, cost: 8, act: () => (target.qdel(), t.placeOnTop("/turf/closed/wall"), "You finish a wall.") };
     if (mode === RcdMode.Deconstruct) return { delay: 20, cost: 13, act: () => (target.qdel(), "You deconstruct the girder.") };
     return null;
   }
@@ -223,7 +223,7 @@ export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
     return { delay: 0, cost: 2, act: () => {
       if (!t.isType("/turf/open/space")) return false;
       target.qdel();
-      t.changeTurf("/turf/open/floor/plating");
+      t.placeOnTop("/turf/open/floor/plating");
       return "You build a floor.";
     } };
   }
@@ -236,7 +236,7 @@ export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
   if (t.isType("/turf/open/space")) {
     if (mode !== RcdMode.FloorWall) return null;
     const lat = has("/obj/structure/lattice");
-    return { delay: 0, cost: lat ? 1 : 3, act: () => (t.changeTurf("/turf/open/floor/plating"), "You build a floor.") };
+    return { delay: 0, cost: lat ? 1 : 3, act: () => (t.placeOnTop("/turf/open/floor/plating"), "You build a floor.") };
   }
   if (t.isType("/turf/closed/wall")) {
     if (mode !== RcdMode.Deconstruct) return null;
@@ -249,7 +249,7 @@ export function rcdJob(rcd: Rcd, target: Atom): RcdJob | null {
   if (t.isType("/turf/open/floor")) {
     switch (mode) {
       case RcdMode.FloorWall:
-        return { delay: 20, cost: 16, act: () => (t.isBlocked() ? false : (t.changeTurf("/turf/closed/wall"), "You build a wall.")) };
+        return { delay: 20, cost: 16, act: () => (t.isBlocked() ? false : (t.placeOnTop("/turf/closed/wall"), "You build a wall.")) };
       case RcdMode.Airlock: {
         const glass = rcd.airlockType.includes("glass");
         return { delay: 50, cost: glass ? 20 : 16, act: () => {

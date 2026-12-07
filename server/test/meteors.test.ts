@@ -19,6 +19,8 @@ test("meteors", async () => {
   m.launch(at(20, 3), at(20, 35));
   assert.equal(m.name, "meteor");
   assert.equal(m.dropamt, 3);
+  // A heavy hit may bring the wall down at once; with one hit left the first impact breaks it up regardless
+  m.hits = 1;
   for (let i = 0; i < 60 && !m.destroyed; i++) m.stepOnce();
   assert.ok(m.destroyed, "meteor spent");
   const ore = [...world.atoms.values()].filter((a: any) => a.z === lvl.z && a.isType("/obj/item/stack/ore/iron"));

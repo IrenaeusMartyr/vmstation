@@ -16,7 +16,10 @@ test("explosions", async () => {
   for (const t of world.level(world.stationZ)!.turfs) {
     if (!t || t.type !== "/turf/open/floor/plasteel") continue;
     const cand = [0, 1, 2, 3, 4].map((i) => world.turfAt(t.x + i, t.y, t.z));
-    if (cand.every((c: any) => c && c.type === "/turf/open/floor/plasteel" && !c.contents.length)) {
+    if (!cand.every((c: any) => c && c.type === "/turf/open/floor/plasteel" && !c.contents.length)) continue;
+    // Clear of anything a blast would set off in turn (fuel tanks, canisters)
+    const volatile = [...world.turfsInRange(t, 9)].some((n: any) => n.contents.some((c: any) => c.isType("/obj/structure/reagent_dispensers") || c.isType("/obj/machinery/portable_atmospherics")));
+    if (!volatile) {
       row = cand;
       break;
     }
@@ -54,7 +57,8 @@ test("explosions", async () => {
     hits.push(sev);
     return orig(sev, target);
   };
-  explosion(at(0), 0, 0, 4, 0, false);
+  // No flames: they could set off something nearby on the station (a fuel tank) and muddy the result
+  explosion(at(0), 0, 0, 4, 0, false, false, 0);
   await tick();
   assert.deepEqual(hits, [], "the tile behind the wall wasn't hit");
   // Without the wall, it is
@@ -66,7 +70,7 @@ test("explosions", async () => {
     hits2.push(sev);
     return orig2(sev, target);
   };
-  explosion(at(0), 0, 0, 4, 0, false);
+  explosion(at(0), 0, 0, 4, 0, false, false, 0);
   await tick();
   assert.deepEqual(hits2, [3], "a light hit with nothing in the way");
 
