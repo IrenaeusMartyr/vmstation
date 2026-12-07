@@ -17,7 +17,8 @@ import { world } from "../../engine/world";
 import { dirTo } from "@vmstation/shared";
 import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Reagents, INJECT } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { SSobj } from "../../controllers/subsystems";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -115,9 +116,9 @@ export class MechSleeper extends MechMedical {
     s += "</div><h3>Reagents in bloodstream</h3><div style='padding-left:15px'>";
     const r = (p as Carbon & { reagents?: Reagents }).reagents;
     const list = r?.list.filter((x) => x.volume > 0) ?? [];
-    s += list.length ? list.map((x) => `${e(reagentName(x.path))}: ${Math.round(x.volume * 100) / 100}<br>`).join("") : "None";
+    s += list.length ? list.map((x) => `${e(reagentName(x.type))}: ${Math.round(x.volume * 100) / 100}<br>`).join("") : "None";
     s += "</div><div style='padding-left:15px'>";
-    for (const x of this.syringeGun()?.reagents.list ?? []) if (x.volume > 0) s += `<a href='#' data-act='inject' data-p='${e(JSON.stringify({ eq: this.id, r: x.path }))}'>Inject ${e(reagentName(x.path))}</a><br>`;
+    for (const x of this.syringeGun()?.reagents.list ?? []) if (x.volume > 0) s += `<a href='#' data-act='inject' data-p='${e(JSON.stringify({ eq: this.id, r: x.type }))}'>Inject ${e(reagentName(x.type))}</a><br>`;
     s += "</div>";
     return s;
   }
@@ -215,7 +216,7 @@ export class MechSyringeGun extends MechMedical {
         const hit: Carbon | undefined = pick(next.contents.filter((m: Atom): m is Carbon => m instanceof Carbon));
         if (hit) {
           syr.visibleMessage(`<span class='attack'> ${e(hit.name)} was hit by the syringe!</span>`);
-          syr.reagents.reaction(hit, INJECT);
+          syr.reagents.reaction(hit, ReagentMethod.Inject);
           const into = (hit as Carbon & { reagents?: Reagents }).reagents;
           if (into) syr.reagents.transferTo(into, syr.reagents.total);
           hit.adjustBruteLoss(2);
@@ -254,10 +255,10 @@ export class MechSyringeGun extends MechMedical {
     if (!r || (a as Mob).isMob?.()) return this.occupantMessage(`<span class='alert'>No reagent info gained from ${e(a.name)}.</span>`), false;
     this.occupantMessage("Analyzing reagents...");
     for (const x of r.list) {
-      if (resolvedVars(x.path).canSynth === false || resolvedVars(x.path).canSynth === 0) continue;
-      if (!this.knownReagents[x.path]) {
-        this.knownReagents[x.path] = reagentName(x.path);
-        this.occupantMessage(`Reagent analyzed, identified as ${e(reagentName(x.path))} and added to database.`);
+      if (resolvedVars(x.type).canSynth === false || resolvedVars(x.type).canSynth === 0) continue;
+      if (!this.knownReagents[x.type]) {
+        this.knownReagents[x.type] = reagentName(x.type);
+        this.occupantMessage(`Reagent analyzed, identified as ${e(reagentName(x.type))} and added to database.`);
       }
     }
     this.occupantMessage("Analyzis complete.");
@@ -266,7 +267,7 @@ export class MechSyringeGun extends MechMedical {
   reagentsHtml() {
     let s = "<h3>Current reagents:</h3><div>";
     const l = this.reagents.list.filter((x) => x.volume > 0);
-    s += l.length ? l.map((x) => `${e(reagentName(x.path))}: ${Math.round(x.volume * 1000) / 1000} - <a href='#' data-act='purge' data-p='${e(JSON.stringify({ eq: this.id, r: x.path }))}'>Purge Reagent</a><br>`).join("") + `Total: ${Math.round(this.reagents.total * 1000) / 1000}/${this.maxVolume} - <a href='#' data-act='purge_all' data-p='${e(JSON.stringify({ eq: this.id }))}'>Purge All</a>` : "None";
+    s += l.length ? l.map((x) => `${e(reagentName(x.type))}: ${Math.round(x.volume * 1000) / 1000} - <a href='#' data-act='purge' data-p='${e(JSON.stringify({ eq: this.id, r: x.type }))}'>Purge Reagent</a><br>`).join("") + `Total: ${Math.round(this.reagents.total * 1000) / 1000}/${this.maxVolume} - <a href='#' data-act='purge_all' data-p='${e(JSON.stringify({ eq: this.id }))}'>Purge All</a>` : "None";
     s += "</div><h3>Reagents production:</h3><div>";
     for (const [path, name] of Object.entries(this.knownReagents)) s += `<a href='#' data-act='toggle_synth' data-p='${e(JSON.stringify({ eq: this.id, r: path }))}'>[${this.processedReagents.includes(path) ? "x" : " "}]</a> ${e(name)}<br>`;
     s += `<span style='font-size:80%'>Only the first ${this.synthSpeed} selected reagents will be added to production</span></div>`;

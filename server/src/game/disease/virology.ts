@@ -13,8 +13,9 @@ import type { Overlay } from "@vmstation/shared";
 import { NOPOWER, BROKEN } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
 import { ReagentContainer, GlassContainer } from "../reagents/containers";
-import { REAGENT_DATA_HOOKS, INGEST, INJECT, type Reagents, type Reaction, type ReagentEntry } from "../reagents/holder";
-import { registerReagentEffect } from "../reagents/effects";
+import type { Reagents, Reaction } from "../reagents/holder";
+import { Reagent, ReagentMethod, registerReagent, type ReagentMob } from "../reagents/reagent";
+import type { Turf } from "../../engine/turf";
 import { Living } from "../mobs/living";
 import { openUI, registerUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -39,25 +40,60 @@ export function getDiseaseName(id: string): string {
   return A?.name ? A.name : "Unknown";
 }
 
-REAGENT_DATA_HOOKS.set("/datum/reagent/blood", {
-  // on_new() and SetViruses(): the blood gets its own copies of the viruses it is given
-  onNew(entry: ReagentEntry, data: Record<string, unknown>) {
+/** get_safe_blood(): the blood types each blood type can safely receive */
+const SAFE_BLOOD: Record<string, string[]> = {
+  "O-": ["O-"],
+  "O+": ["O-", "O+"],
+  "A-": ["O-", "A-"],
+  "A+": ["O-", "O+", "A-", "A+"],
+  "B-": ["O-", "B-"],
+  "B+": ["O-", "O+", "B-", "B+"],
+  "AB-": ["O-", "A-", "B-", "AB-"],
+  "AB+": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+};
+/** BLOOD_VOLUME_MAXIMUM */
+const BLOOD_VOLUME_MAXIMUM = 2000;
+
+/** A carbon that can take a transfusion */
+interface Transfusable extends ReagentMob {
+  bloodType: string;
+  bloodVolume: number;
+}
+
+/** /datum/reagent/blood: carries its donor's viruses, and tops up or poisons whoever it is put into */
+export class BloodReagent extends Reagent {
+  override type = "/datum/reagent/blood";
+
+  override reactionMob(L: ReagentMob, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
+    const viruses = this.data?.viruses as unknown[] | undefined;
+    if (viruses?.length) world.events.emit("bloodViruses", L, method, viruses);
+    if (method === ReagentMethod.Inject && L.isType("/mob/living/carbon/human")) {
+      const C = L as Transfusable;
+      const bloodType = this.data?.bloodType;
+      // Universal blood suits everyone
+      const safe = typeof bloodType === "string" && (bloodType === "U" || (SAFE_BLOOD[C.bloodType] ?? [C.bloodType]).includes(bloodType));
+      if (!safe) C.reagents?.add("/datum/reagent/toxin", reacVolume * 0.5);
+      else C.bloodVolume = Math.min(C.bloodVolume + Math.round(reacVolume * 10) / 10, BLOOD_VOLUME_MAXIMUM);
+    }
+    return super.reactionMob(L, method, reacVolume, showMessage, touchProtection);
+  }
+
+  /** on_new() and SetViruses(): the blood gets its own copies of the viruses it is given */
+  override onNew(data: Record<string, unknown>): void {
     const list = Array.isArray(data.viruses) ? data.viruses : null;
     const preserve: Disease[] = [];
     if (list) for (const v of list) {
       const D = toDisease(v);
       if (D) preserve.push(D.copy());
     }
-    entry.data = { ...data };
-    if (preserve.length) entry.data.viruses = preserve;
-  },
-  // on_merge(): mixing blood samples mixes the advanced diseases in them into one
-  onMerge(entry: ReagentEntry, mix: Record<string, unknown> | null) {
-    const data = entry.data;
-    if (!data || !mix) {
-      if (mix && !data) entry.data = { ...mix };
-      return;
-    }
+    this.data = { ...data };
+    if (preserve.length) this.data.viruses = preserve;
+  }
+
+  /** on_merge(): mixing blood samples mixes the advanced diseases in them into one */
+  override onMerge(mix: Record<string, unknown> | null): void {
+    const data = this.data;
+    if (!data || !mix) return;
     // A sample that does not match is no longer viable for pod cloning
     if (data.dna !== mix.dna) data.cloneable = false;
     if (!data.viruses && !mix.viruses) return;
@@ -69,37 +105,54 @@ REAGENT_DATA_HOOKS.set("/datum/reagent/blood", {
     const preserve: Disease[] = [AD];
     for (const D of mix1) if (D && !(D instanceof AdvanceDisease)) preserve.push(D);
     data.viruses = preserve;
-  },
-});
+  }
 
-/** get_diseases() */
-function bloodDiseases(B: ReagentEntry | undefined): Disease[] {
-  const list = B?.data?.viruses;
-  if (!Array.isArray(list)) return [];
-  return list.map(toDisease).filter((D): D is Disease => !!D);
+  /** get_diseases() */
+  getDiseases(): Disease[] {
+    const list = this.data?.viruses;
+    if (!Array.isArray(list)) return [];
+    return list.map(toDisease).filter((D): D is Disease => !!D);
+  }
+
+  /** Splash the blood all over the place */
+  override reactionTurf(T: Turf, reacVolume: number): void {
+    if (reacVolume < 3) return;
+    if (!T.contents.some((c) => c.isType("/obj/effect/decal/cleanable/blood"))) world.spawn("/obj/effect/decal/cleanable/blood", T);
+  }
+}
+registerReagent(BloodReagent);
+
+/** The diseases in a blood sample */
+function bloodDiseases(B: Reagent | undefined): Disease[] {
+  return B instanceof BloodReagent ? B.getDiseases() : [];
 }
 
 // ---- the vaccine reagent ----
 
-REAGENT_DATA_HOOKS.set("/datum/reagent/vaccine", {
-  // on_merge(): the antibodies add up
-  onMerge(entry: ReagentEntry, data: Record<string, unknown> | null) {
+/** /datum/reagent/vaccine: its data is the ids of the diseases it carries antibodies for */
+class VaccineReagent extends Reagent {
+  override type = "/datum/reagent/vaccine";
+
+  /** Swallowed or injected, it cures those diseases and leaves the antibodies */
+  override reactionMob(L: ReagentMob, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
+    const ids = Array.isArray(this.data?.diseases) ? (this.data!.diseases as string[]) : null;
+    if (ids && (method === ReagentMethod.Ingest || method === ReagentMethod.Inject) && L instanceof Living) {
+      for (const D of [...diseasesOf(L)]) if (ids.includes(D.getDiseaseId())) D.cure();
+      for (const id of ids) resistancesOf(L).add(id);
+    }
+    return super.reactionMob(L, method, reacVolume, showMessage, touchProtection);
+  }
+
+  /** on_merge(): the antibodies add up */
+  override onMerge(data: Record<string, unknown> | null): void {
     const ids = Array.isArray(data?.diseases) ? (data!.diseases as string[]) : null;
     if (!ids) return;
-    entry.data ??= { diseases: [] };
-    const have = Array.isArray(entry.data.diseases) ? (entry.data.diseases as string[]) : [];
-    entry.data.diseases = [...new Set([...have, ...ids])];
-  },
-});
-// vaccine/reaction_mob(): swallowed or injected, it cures those diseases and leaves the antibodies
-registerReagentEffect("vaccine", {
-  touch: (L, method, _vol, data) => {
-    const ids = Array.isArray(data?.diseases) ? (data!.diseases as string[]) : null;
-    if (!ids || !(method === INGEST || method === INJECT)) return;
-    for (const D of [...diseasesOf(L)]) if (ids.includes(D.getDiseaseId())) D.cure();
-    for (const id of ids) resistancesOf(L).add(id);
-  },
-});
+    this.data ??= { diseases: [] };
+    const have = Array.isArray(this.data.diseases) ? (this.data.diseases as string[]) : [];
+    this.data.diseases = [...new Set([...have, ...ids])];
+  }
+}
+registerReagent(VaccineReagent);
 
 // ---- the virus food reactions (recipes/others.dm) ----
 
@@ -175,7 +228,7 @@ export class Pandemic extends Computer implements UIHost {
     }
   }
 
-  blood(): ReagentEntry | undefined {
+  blood(): Reagent | undefined {
     return this.beaker?.reagents.get("/datum/reagent/blood");
   }
 
@@ -190,7 +243,7 @@ export class Pandemic extends Computer implements UIHost {
   }
 
   /** get_viruses_data(): every virus the PanD.E.M.I.C can see; the index counts only the visible ones */
-  virusesData(B: ReagentEntry) {
+  virusesData(B: Reagent) {
     const out: Record<string, unknown>[] = [];
     let index = 1;
     for (const D of bloodDiseases(B)) {
@@ -233,7 +286,7 @@ export class Pandemic extends Computer implements UIHost {
   }
 
   /** get_resistance_data(): the antibodies in the sample, by their archived names */
-  resistanceData(B: ReagentEntry) {
+  resistanceData(B: Reagent) {
     const list = B.data?.resistances;
     if (!Array.isArray(list)) return [];
     return (list as string[]).map((id) => {

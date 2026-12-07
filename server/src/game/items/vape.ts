@@ -8,7 +8,8 @@ import type { Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Clothing } from "./items";
-import { Reagents, INGEST } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { cloud, dose } from "../reagents/special";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -115,7 +116,7 @@ export class Vape extends Clothing {
     if (!this.reagents.total) return;
     if (c) {
       const fraction = Math.min(REAGENTS_METABOLISM / this.reagents.total, 1);
-      this.reagents.reaction(c, INGEST, fraction);
+      this.reagents.reaction(c, ReagentMethod.Ingest, fraction);
       const into = (c as Carbon & { reagents?: Reagents }).reagents;
       if (!into || !this.reagents.transferTo(into, REAGENTS_METABOLISM)) this.reagents.removeAll(REAGENTS_METABOLISM);
       if (this.reagents.amount("/datum/reagent/fuel")) {

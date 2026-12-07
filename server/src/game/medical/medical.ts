@@ -16,7 +16,6 @@ import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Cell } from "../combat/weapons";
 import { reagentName, Reagents } from "../reagents/holder";
-import { addictionsOf } from "../reagents/addiction";
 import { station } from "../research/research";
 import type { UIHost } from "../ui";
 import { openUI, updateUIs, registerUI } from "../ui";
@@ -31,12 +30,12 @@ export function chemscan(user: Mob, M: Atom) {
   if (!(M instanceof Carbon)) return;
   if (M.reagents.list.length) {
     user.toChat("<span class='notice'>Subject contains the following reagents:</span>");
-    for (const R of M.reagents.list) user.toChat(`<span class='notice'>${Math.round(R.volume * 1000) / 1000} units of ${escapeHtml(reagentName(R.path))}${R.overdosed ? "</span> - <span class='boldannounce'>OVERDOSING</span>" : ".</span>"}`);
+    for (const R of M.reagents.list) user.toChat(`<span class='notice'>${Math.round(R.volume * 1000) / 1000} units of ${escapeHtml(reagentName(R.type))}${R.overdosed ? "</span> - <span class='boldannounce'>OVERDOSING</span>" : ".</span>"}`);
   } else user.toChat("<span class='notice'>Subject contains no reagents.</span>");
-  const addictions = addictionsOf(M);
+  const addictions = M.reagents.addictionList;
   if (addictions.length) {
     user.toChat("<span class='boldannounce'>Subject is addicted to the following reagents:</span>");
-    for (const A of addictions) user.toChat(`<span class='danger'>${escapeHtml(reagentName(A.path))}</span>`);
+    for (const A of addictions) user.toChat(`<span class='danger'>${escapeHtml(A.name)}</span>`);
   } else user.toChat("<span class='notice'>Subject is not addicted to any reagents.</span>");
 }
 
@@ -60,7 +59,7 @@ export function healthScan(user: Mob, m: Living, advanced = false) {
   }
   if (m instanceof Carbon && m.reagents.list.length) {
     lines.push("Subject contains the following reagents:");
-    for (const r of m.reagents.list) lines.push(`&nbsp;&nbsp;${r.volume.toFixed(1)} units of ${escapeHtml(reagentName(r.path))}${r.overdosed ? " <span class='danger'>- OVERDOSING</span>" : ""}`);
+    for (const r of m.reagents.list) lines.push(`&nbsp;&nbsp;${r.volume.toFixed(1)} units of ${escapeHtml(reagentName(r.type))}${r.overdosed ? " <span class='danger'>- OVERDOSING</span>" : ""}`);
   }
   if (m.stat === Stat.Dead && m.ckey && !m.client && !findGhost(m)) lines.push("<span class='danger'>The patient's soul has departed. They cannot be revived.</span>");
   user.toChat(`<div class='examine'>${lines.join("<br>")}</div>`);
@@ -360,7 +359,7 @@ export class Sleeper extends OccupantMachine implements UIHost {
     const o = this.occupant;
     return {
       open: this.stateOpen,
-      occupant: o ? { name: o.name, stat: o.stat, health: Math.round(o.health), maxHealth: o.maxHealth, brute: Math.round(o.getBruteLoss()), burn: Math.round(o.getFireLoss()), tox: Math.round(o.toxLoss), oxy: Math.round(o.oxyLoss), reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.path), volume: Math.round(r.volume * 10) / 10 })) : [] } : null,
+      occupant: o ? { name: o.name, stat: o.stat, health: Math.round(o.health), maxHealth: o.maxHealth, brute: Math.round(o.getBruteLoss()), burn: Math.round(o.getFireLoss()), tox: Math.round(o.toxLoss), oxy: Math.round(o.oxyLoss), reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.type), volume: Math.round(r.volume * 10) / 10 })) : [] } : null,
       chems: this.available.map((p) => ({ id: p, name: reagentName(p), allowed: !o || o.health > this.minHealth || p.endsWith("epinephrine") })),
     };
   }

@@ -235,7 +235,7 @@ export class SmokeMachine extends Machinery implements UIHost {
     let html = `<div class='statusDisplay'><b>Power:</b> ${link("power", this.on ? "On" : "Off")}<br>`;
     html += `<b>Range:</b> ${Array.from({ length: this.maxRange }, (_, i) => (i + 1 === this.setting ? `<b>${(i + 1) * 3}</b>` : link("setting", String((i + 1) * 3), { amount: i + 1 }))).join(" ")}</div>`;
     html += `<h3>Tank (${Math.round(this.reagents.total)}/${this.reagents.maxVolume})</h3>`;
-    html += this.reagents.list.length ? this.reagents.list.map((r) => `${e(REAGENTS.get(r.path)?.name ?? r.path)}: ${Math.round(r.volume * 10) / 10}u`).join("<br>") : "Empty.";
+    html += this.reagents.list.length ? this.reagents.list.map((r) => `${e(REAGENTS.get(r.type)?.name ?? r.type)}: ${Math.round(r.volume * 10) / 10}u`).join("<br>") : "Empty.";
     html += `<br><br>${link("purge", "Purge")}`;
     return { html };
   }
@@ -255,7 +255,7 @@ export class SmokeMachine extends Machinery implements UIHost {
         this.on = !this.on;
         this.updateIcon();
         if (this.on) {
-          const what = this.reagents.list.map((r) => REAGENTS.get(r.path)?.name ?? r.path).join(", ") || "nothing";
+          const what = this.reagents.list.map((r) => REAGENTS.get(r.type)?.name ?? r.type).join(", ") || "nothing";
           log(LogCategory.Attack, `${user.ckey} activated a smoke machine that contains ${what} at ${this.x},${this.y},${this.z}`);
           for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${e(user.ckey ?? user.name)} activated a smoke machine that contains ${e(what)} at ${e(this.getTurf()?.area.name ?? "")}.</span>`);
         }

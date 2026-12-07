@@ -7,7 +7,7 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Food } from "../reagents/containers";
-import { INGEST } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
 
 const e = escapeHtml;
@@ -78,7 +78,7 @@ export class Condiment extends Food {
       target.visibleMessage(`<span class='warning'>${e(user.name)} fed ${e(target.name)} from ${e(this.name)}.</span>`);
     }
     const into = (target as Mob & { reagents?: Reagents }).reagents;
-    this.reagents.reaction(target, INGEST, Math.min(10 / this.reagents.total, 1));
+    this.reagents.reaction(target, ReagentMethod.Ingest, Math.min(10 / this.reagents.total, 1));
     if (into) this.reagents.transferTo(into, 10);
     target.playSound("sound/items/drink.ogg", 10 + Math.floor(Math.random() * 40), true);
   }

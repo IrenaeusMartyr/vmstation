@@ -2,10 +2,9 @@
 // larger ones, and it is what metabolizes reagents at all: without a working liver only self-consuming reagents do
 // anything, and a failed one poisons its owner.
 import { prob } from "../../util";
-import { world } from "../../../engine/world";
 import { registerType } from "../../../engine/registry";
-import { metabolize } from "../../reagents/effects";
-import { resolvedVars } from "../../../engine/typetree";
+import { drunkEffects } from "../../reagents/effects";
+import { ToxinReagent } from "../../reagents/toxin_reagents";
 import { Organ, ORGAN_SYNTHETIC, STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY } from "../organs";
 import type { Carbon } from "../../mobs/human";
 
@@ -43,20 +42,21 @@ export class Liver extends Organ {
       if (this.filterToxins && !C.hasTrait("toxinlover" as never)) {
         // Filter out small amounts of toxins; larger amounts hurt the liver
         for (const T of [...C.reagents.list]) {
-          if (!T.path.startsWith("/datum/reagent/toxin")) continue;
-          const thisamount = C.reagents.amount(T.path);
-          if (thisamount && thisamount <= this.toxTolerance) C.reagents.remove(T.path, 1);
+          if (!(T instanceof ToxinReagent)) continue;
+          const thisamount = C.reagents.amount(T.type);
+          if (thisamount && thisamount <= this.toxTolerance) C.reagents.remove(T.type, 1);
           else {
             this.damage += thisamount * this.toxLethality;
-            if (providePainMessage !== HAS_PAINFUL_TOXIN) providePainMessage = resolvedVars(T.path).silentToxin ? HAS_SILENT_TOXIN : HAS_PAINFUL_TOXIN;
+            if (providePainMessage !== HAS_PAINFUL_TOXIN) providePainMessage = T.silentToxin ? HAS_SILENT_TOXIN : HAS_PAINFUL_TOXIN;
           }
         }
       }
-      metabolize(C, 2, true, false);
+      C.reagents.metabolize(C, true, false);
+      drunkEffects(C);
       if (providePainMessage && this.damage > 10 && prob(this.damage / 3)) C.toChat("<span class='warning'>You feel a dull pain in your abdomen.</span>");
     } else {
       // A failing liver: only self-consuming reagents work, and it poisons its owner
-      metabolize(C, 2, false, true);
+      C.reagents.metabolize(C, false, true);
       if (!C.hasTrait("stable_liver" as never)) {
         C.adjustToxLoss(4, true, true);
         if (prob(30)) C.toChat("<span class='warning'>You feel a stabbing pain in your abdomen!</span>");
@@ -82,12 +82,6 @@ export class CyberneticLiver extends Liver {
     else if (severity === 2) this.damage += 50;
   }
 }
-
-// ethanol on_mob_life(): drinking hurts the liver by its alcohol tolerance
-world.events.on("liverAlcohol", (m: Carbon, power: number) => {
-  const liver = m.contents.find((o) => o instanceof Liver && o.owner === m) as Liver | undefined;
-  if (liver) liver.applyDamage(Math.max(power * liver.alcoholTolerance, 0) / 150);
-});
 
 /** undergoing_liver_failure() */
 export function undergoingLiverFailure(C: Carbon): boolean {

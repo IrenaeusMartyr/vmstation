@@ -14,7 +14,7 @@ import { Human } from "../mobs/human";
 import { notifyGhosts } from "../mobs/observer";
 import { MobSpawn } from "../mob_spawn";
 import type { Living } from "../mobs/living";
-import { boozePower } from "../reagents/effects";
+import { EthanolReagent } from "../reagents/alcohol_reagents";
 import { mineralScanPulse } from "../items/scanners";
 import { applyPrefsToHuman } from "../preferences";
 import { equipOutfit } from "../jobs";
@@ -136,9 +136,8 @@ export class AlcoholVessel extends Organ {
   /** Booze tops the vessel up, a full one heals, an empty one hurts */
   booze(owner: Human) {
     for (const r of owner.reagents?.list ?? []) {
-      if (!r.path.startsWith("/datum/reagent/consumable/ethanol")) continue;
-      const pwr = boozePower(r);
-      this.storedAlcohol = Math.min(this.maxAlcohol, this.storedAlcohol + pwr / 50);
+      if (!(r instanceof EthanolReagent)) continue;
+      this.storedAlcohol = Math.min(this.maxAlcohol, this.storedAlcohol + r.boozepwr / 50);
     }
     this.storedAlcohol -= this.alcoholRate * 0.025;
     if (this.storedAlcohol > 400) {

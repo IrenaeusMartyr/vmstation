@@ -1,21 +1,21 @@
-// What reagents do inside you (and on you). Ported from modules/reagents/chemistry/reagents/*.dm
-//
-// three generic rules cover most of the 500 reagents:
-//   - food (consumable/*) feeds you by its nutriment_factor
-//   - booze (ethanol/*) gets you drunk by its boozepwr
-//   - toxins (toxin/*) hurt you by their toxpwr
-// and then the interesting ones get their own hand ported effects below. REM is REAGENTS_EFFECT_MULTIPLIER,
-// REAGENTS_METABOLISM / 0.4, which is 1
+// Reagent effects that have not yet been ported into their reagent's own class (the per-category files ported from
+// modules/reagents/chemistry/reagents/*.dm). Each entry here becomes a class for its type that extends the class the
+// type would otherwise have, so a toxin still does its toxpwr and food still feeds; a type without an entry acts like
+// its nearest ancestor with one.
 import { world } from "../../engine/world";
-import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
-import { resolvedVars } from "../../engine/typetree";
 import type { Turf } from "../../engine/turf";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { getDNA, hasDNA, easyRandmut, randmuti, updateappearance, domutcheck } from "../genetics/dna";
 import { POSITIVE, NEGATIVE, MINOR_NEGATIVE, MUT_NORMAL, MUT_EXTRA } from "../genetics/mutation";
-import { Reagents, REAGENTS, TOUCH, INGEST, VAPOR, PATCH, INJECT, type ReagentEntry } from "./holder";
+import type { Reagents } from "./holder";
+import { Reagent, ReagentMethod, REM, registerDerivedReagent, type ReagentClass, type ReagentMob } from "./reagent";
+import "./food_reagents";
+import "./alcohol_reagents";
+import "./toxin_reagents";
+import "./medicine_reagents";
+import "./drug_reagents";
 import { prob, rand, pick } from "../util";
 import { OpenTurf } from "../turfs/turfs";
 import { log, LogCategory } from "../../log";
@@ -23,31 +23,70 @@ import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { isEthereal, etherealStomach } from "../mobs/ethereal_charge";
 
-const REM = 1;
 /** The movespeed modifier changeling haste applies */
 const CHANGELING_HASTE_SPEED_ID = "/datum/reagent/medicine/changelinghaste";
 
 export interface Effect {
-  /** Runs every life tick while in the bloodstream */
-  life?(m: Carbon, r: ReagentEntry, holder: Reagents): void;
-  overdose?(m: Carbon, r: ReagentEntry, holder: Reagents): void;
-  /** splashed/sprayed/patched onto a mob */
-  touch?(m: Living, method: number, volume: number, data?: Record<string, unknown> | null, touchProtection?: number): void;
+  /** on_mob_life(): every life tick while being metabolized */
+  life?(m: Carbon, r: Reagent, holder: Reagents): void;
+  /** overdose_process(): every life tick while overdosed */
+  overdose?(m: Carbon, r: Reagent, holder: Reagents): void;
+  /** reaction_mob(): splashed, sprayed, patched, eaten or injected */
+  touch?(m: Living, method: ReagentMethod, volume: number, data?: Record<string, unknown> | null, touchProtection?: number): void;
+  /** reaction_turf() */
   turf?(t: Turf, volume: number): void;
   /** on_mob_end_metabolize(): the last of it left the body */
   end?(m: Carbon): void;
 }
 
-const EFFECTS = new Map<string, Effect>();
-function E(path: string, e: Effect) {
-  EFFECTS.set(path.startsWith("/") ? path : `/datum/reagent/${path}`, e);
+/** The class each effect class was derived from that is not itself an effect class */
+const PORTED_BASES = new WeakMap<ReagentClass, ReagentClass>();
+
+/**
+ * The class for an effect. Where the effect leaves a proc out, the type's ported class handles it rather than an
+ * ancestor's effect, as each effect is the whole of its type's behaviour beyond the ported classes
+ */
+function effectClass(Base: ReagentClass, e: Effect): ReagentClass {
+  const Ported = PORTED_BASES.get(Base) ?? Base;
+  const base = Ported.prototype;
+  const cls = class extends Base {
+    override onMobLife(M: ReagentMob): void {
+      if (e.life && this.holder) e.life(M as Carbon, this, this.holder);
+      base.onMobLife.call(this, M);
+    }
+    override overdoseProcess(M: ReagentMob): void {
+      if (e.overdose && this.holder) e.overdose(M as Carbon, this, this.holder);
+      else base.overdoseProcess.call(this, M);
+    }
+    override reactionMob(M: ReagentMob, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
+      if (e.touch && M instanceof Living) e.touch(M, method, reacVolume, this.data, touchProtection);
+      return base.reactionMob.call(this, M, method, reacVolume, showMessage, touchProtection);
+    }
+    override reactionTurf(T: Turf, volume: number): void {
+      e.turf?.(T, volume);
+      base.reactionTurf.call(this, T, volume);
+    }
+    override onMobEndMetabolize(M: ReagentMob): void {
+      if (e.end && M instanceof Carbon) e.end(M);
+      base.onMobEndMetabolize.call(this, M);
+    }
+  };
+  PORTED_BASES.set(cls, Ported);
+  return cls;
+}
+
+/** Registers the effect of a reagent type: its type path, or the path under /datum/reagent */
+function E(path: string, e: Effect): void {
+  registerDerivedReagent(path.startsWith("/") ? path : `/datum/reagent/${path}`, (Base) => effectClass(Base, e));
 }
 /** For reagents whose effects live with their antagonist (unholy water needs to know who's in the cult) */
-export const registerReagentEffect = E;
+export function registerReagentEffect(path: string, e: Effect): void {
+  E(path, e);
+}
 
 /** Removes some of every reagent in a list (antitoxin/charcoal purging) */
 function purge(h: Reagents, prefix: string, amount: number, except?: string) {
-  for (const r of [...h.list]) if (r.path.startsWith(prefix) && r.path !== except) h.remove(r.path, amount);
+  for (const r of [...h.list]) if (r.type.startsWith(prefix) && r.type !== except) h.remove(r.type, amount);
 }
 
 // ================= medicine =================
@@ -68,7 +107,7 @@ E("medicine/epinephrine", {
   },
   overdose: (m) => { if (prob(33)) { m.adjustStaminaLoss(2.5 * REM); m.adjustToxLoss(REM); m.losebreath++; } },
 });
-E("medicine/charcoal", { life: (m, r, h) => { m.adjustToxLoss(-2 * REM); for (const o of [...h.list]) if (o.path !== r.path) h.remove(o.path, 1); } });
+E("medicine/charcoal", { life: (m, r, h) => { m.adjustToxLoss(-2 * REM); for (const o of [...h.list]) if (o.type !== r.type) h.remove(o.type, 1); } });
 E("medicine/omnizine", { life: (m) => { m.adjustToxLoss(-0.5 * REM); m.adjustOxyLoss(-0.5 * REM); m.adjustBruteLoss(-0.5 * REM); m.adjustFireLoss(-0.5 * REM); }, overdose: (m) => { m.adjustToxLoss(1.5 * REM); m.adjustOxyLoss(1.5 * REM); m.adjustBruteLoss(1.5 * REM); m.adjustFireLoss(1.5 * REM); } });
 E("medicine/salglu_solution", { life: (m) => { if (prob(33)) { m.adjustBruteLoss(-0.5 * REM); m.adjustFireLoss(-0.5 * REM); } if (m instanceof Human && m.bloodVolume < 560) m.bloodVolume += 0.5; } });
 E("medicine/mannitol", { life: (m) => m.adjustBrainLoss(-2 * REM) });
@@ -78,15 +117,15 @@ E("medicine/leporazine", { life: (m) => { m.bodytemperature += m.bodytemperature
 E("medicine/spaceacillin", {});
 E("medicine/morphine", {
   life: (m, r) => {
-    if (r.cycle >= 12) m.confused = Math.max(m.confused, 2);
-    if (r.cycle >= 36) m.unconscious(40);
+    if (r.currentCycle >= 12) m.confused = Math.max(m.confused, 2);
+    if (r.currentCycle >= 36) m.unconscious(40);
     m.adjustStaminaLoss(-2);
   },
   overdose: (m) => { if (prob(33)) m.dropAllHeld(); m.adjustToxLoss(REM); m.jitteriness += 2; },
 });
-E("medicine/synthflesh", { touch: (m, method, vol) => { if (method === TOUCH || method === PATCH) { m.adjustBruteLoss(-1.25 * vol); m.adjustFireLoss(-1.25 * vol); if (m instanceof Human && m.husked && vol >= 100) { m.husked = false; m.updateIcon(); } m.toChat("<span class='danger'>You feel your burns and bruises healing! It stings like hell!</span>"); } } });
-E("medicine/styptic_powder", { touch: (m, method, vol) => { if (method === TOUCH || method === PATCH) { m.adjustBruteLoss(-vol); m.toChat("<span class='danger'>You feel your bruises healing! It stings like hell!</span>"); } }, life: (m) => m.adjustBruteLoss(-0.5 * REM) });
-E("medicine/silver_sulfadiazine", { touch: (m, method, vol) => { if (method === TOUCH || method === PATCH) { m.adjustFireLoss(-vol); m.toChat("<span class='danger'>You feel your burns healing! It stings like hell!</span>"); } }, life: (m) => m.adjustFireLoss(-0.5 * REM) });
+E("medicine/synthflesh", { touch: (m, method, vol) => { if (method === ReagentMethod.Touch || method === ReagentMethod.Patch) { m.adjustBruteLoss(-1.25 * vol); m.adjustFireLoss(-1.25 * vol); if (m instanceof Human && m.husked && vol >= 100) { m.husked = false; m.updateIcon(); } m.toChat("<span class='danger'>You feel your burns and bruises healing! It stings like hell!</span>"); } } });
+E("medicine/styptic_powder", { touch: (m, method, vol) => { if (method === ReagentMethod.Touch || method === ReagentMethod.Patch) { m.adjustBruteLoss(-vol); m.toChat("<span class='danger'>You feel your bruises healing! It stings like hell!</span>"); } }, life: (m) => m.adjustBruteLoss(-0.5 * REM) });
+E("medicine/silver_sulfadiazine", { touch: (m, method, vol) => { if (method === ReagentMethod.Touch || method === ReagentMethod.Patch) { m.adjustFireLoss(-vol); m.toChat("<span class='danger'>You feel your burns healing! It stings like hell!</span>"); } }, life: (m) => m.adjustFireLoss(-0.5 * REM) });
 E("medicine/cryoxadone", { life: (m) => { if (m.bodytemperature < 270) { const p = 0.00006 * (270 - m.bodytemperature) ** 2; m.adjustCloneLoss(-p); m.adjustOxyLoss(-p); m.adjustBruteLoss(-p); m.adjustFireLoss(-p); m.adjustToxLoss(-p); } } });
 E("medicine/clonexadone", { life: (m) => { if (m.bodytemperature < 225) { m.adjustCloneLoss(-1); m.adjustOxyLoss(-1); m.adjustBruteLoss(-1); m.adjustFireLoss(-1); m.adjustToxLoss(-1); } } });
 E("medicine/rezadone", { life: (m) => { m.adjustCloneLoss(-1); m.adjustBruteLoss(-1); m.adjustFireLoss(-1); if (m instanceof Human && m.husked) { m.husked = false; m.updateIcon(); } }, overdose: (m) => { m.adjustToxLoss(1); m.dizziness += 5; } });
@@ -95,7 +134,7 @@ E("medicine/ephedrine", { life: (m) => { m.adjustStaminaLoss(-1); m.stunnedUntil
 E("medicine/diphenhydramine", { life: (m) => { if (prob(10)) m.confused += 2; m.jitteriness = Math.max(0, m.jitteriness - 1); } });
 E("medicine/haloperidol", { life: (m) => { m.jitteriness = 0; m.dizziness = 0; m.adjustStaminaLoss(1); } });
 E("medicine/neurine", { life: (m) => { if (prob(15)) world.events.emit("cureTraumaType", m, 1); } }); // neurine: cure_trauma_type(TRAUMA_RESILIENCE_BASIC)
-E("medicine/pen_acid", { life: (m, r, h) => { m.radiation -= Math.max(m.radiation - 500, 0) / 50; m.adjustToxLoss(-2 * REM); for (const o of [...h.list]) if (o.path !== r.path) h.remove(o.path, 2); } });
+E("medicine/pen_acid", { life: (m, r, h) => { m.radiation -= Math.max(m.radiation - 500, 0) / 50; m.adjustToxLoss(-2 * REM); for (const o of [...h.list]) if (o.type !== r.type) h.remove(o.type, 2); } });
 E("medicine/insulin", { life: (m, r, h) => { h.remove("/datum/reagent/consumable/sugar", 3); } });
 E("medicine/strange_reagent", {
   touch: (m, method, vol) => {
@@ -121,24 +160,24 @@ E("medicine/strange_reagent", {
 // heparin: bleeding gets worse, and so does the bruising
 E("toxin/heparin", { life: (m) => { const h = m as typeof m & { bleedRate?: number }; if (typeof h.bleedRate === "number") { h.bleedRate = Math.min(h.bleedRate + 2, 8); m.adjustBruteLoss(1); } } });
 E("toxin/lexorin", { life: (m) => { m.adjustOxyLoss(5); m.losebreath += 2; if (prob(20)) m.emote("gasp", false); } });
-E("toxin/chloralhydrate", { life: (m, r) => { if (r.cycle >= 10) m.unconscious(40); else if (r.cycle >= 1) m.confused += 2; if (r.cycle >= 50) m.adjustToxLoss(REM); } });
+E("toxin/chloralhydrate", { life: (m, r) => { if (r.currentCycle >= 10) m.unconscious(40); else if (r.currentCycle >= 1) m.confused += 2; if (r.currentCycle >= 50) m.adjustToxLoss(REM); } });
 E("toxin/mindbreaker", { life: (m) => { (m as any).hallucination = ((m as any).hallucination ?? 0) + 5; } });
 E("toxin/cyanide", { life: (m) => { if (prob(5)) m.losebreath++; if (prob(8)) { m.toChat("<span class='danger'>You feel horrendously weak!</span>"); m.stun(40); m.adjustToxLoss(2 * REM); } m.adjustToxLoss(1.25 * REM); m.adjustOxyLoss(1.25 * REM); } });
 E("toxin/staminatoxin", { life: (m) => m.adjustStaminaLoss(5 * REM) });
 E("toxin/histamine", { life: (m) => { if (prob(20)) m.emote(pick(["twitch", "grumble", "sneeze", "cough"]), false); if (prob(10)) m.toChat("<span class='danger'>Your eyes itch.</span>"); } , overdose: (m) => { m.adjustOxyLoss(2); m.adjustBruteLoss(2); m.adjustToxLoss(2); } });
 E("toxin/zombiepowder", { life: (m) => { m.adjustOxyLoss(0.5 * REM); m.unconscious(40); } });
-E("toxin/pancuronium", { life: (m, r) => { if (r.cycle >= 10) m.paralyze(40); if (prob(20)) m.losebreath += 4; } });
-E("toxin/sodium_thiopental", { life: (m, r) => { if (r.cycle >= 10) m.unconscious(40); m.adjustStaminaLoss(10 * REM); } });
+E("toxin/pancuronium", { life: (m, r) => { if (r.currentCycle >= 10) m.paralyze(40); if (prob(20)) m.losebreath += 4; } });
+E("toxin/sodium_thiopental", { life: (m, r) => { if (r.currentCycle >= 10) m.unconscious(40); m.adjustStaminaLoss(10 * REM); } });
 E("toxin/initropidril", { life: (m) => { if (prob(25)) { m.adjustToxLoss(2.5); if (prob(33)) m.paralyze(60); } } });
 E("toxin/lipolicide", { life: (m) => { if (m instanceof Human) m.nutrition = Math.max(0, m.nutrition - 10); if (m instanceof Human && m.nutrition <= 0) m.adjustToxLoss(1); } });
-E("toxin/acid", { touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) { m.adjustFireLoss(Math.min(vol, 25) * 0.6); m.toChat("<span class='userdanger'>The acid burns you!</span>"); } } });
+E("toxin/acid", { touch: (m, method, vol) => { if (method === ReagentMethod.Touch || method === ReagentMethod.Vapor) { m.adjustFireLoss(Math.min(vol, 25) * 0.6); m.toChat("<span class='userdanger'>The acid burns you!</span>"); } } });
 E("toxin/plasma", { life: (m) => { if (m instanceof Human && m.species.id === "plasmaman") { m.adjustBruteLoss(-0.5); m.adjustFireLoss(-0.5); } } });
 // genetics. Original mutagen: injected/drunk = scrambled ui + a (98% bad) random mutation, plus rads while its in you
 E("toxin/mutagen", {
   touch: (m, method, vol) => {
     // No robots, AIs, aliens, Ians or other mobs
     if (!(m instanceof Carbon) || !hasDNA(m)) return;
-    if ((method === VAPOR && prob(Math.min(33, vol))) || method === INGEST || method === PATCH || method === INJECT) {
+    if ((method === ReagentMethod.Vapor && prob(Math.min(33, vol))) || method === ReagentMethod.Ingest || method === ReagentMethod.Patch || method === ReagentMethod.Inject) {
       randmuti(m);
       if (prob(98)) easyRandmut(m, NEGATIVE + MINOR_NEGATIVE);
       else easyRandmut(m, POSITIVE);
@@ -176,33 +215,16 @@ E("uranium/radium", { life: (m) => void (m.radiation += 1) });
 // ================= the rest =================
 E("water", {
   // Splashing people with water helps put them out
-  touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) { m.adjustFireStacks(-(vol / 10)); m.extinguish(); } },
+  touch: (m, method, vol) => { if (method === ReagentMethod.Touch || method === ReagentMethod.Vapor) { m.adjustFireStacks(-(vol / 10)); m.extinguish(); } },
   turf: (t, vol) => { if (t instanceof OpenTurf && vol >= 5) t.makeWet(1, Math.min(vol * 30, 1200)); extinguishTurf(t); },
 });
 E("water/holywater", { life: (m) => { m.jitteriness = Math.max(0, m.jitteriness - 1); } });
 E("lube", { turf: (t, vol) => { if (t instanceof OpenTurf && vol >= 1) t.makeWet(2, vol * 20); } });
 E("space_cleaner", { turf: (t) => { for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel(); }, touch: (m) => { world.events.emit("cleanAct", m, 3); } });
-/** Original get_safe_blood(): what each blood type can safely receive */
-const SAFE_BLOOD: Record<string, string[]> = {
-  "O-": ["O-"], "O+": ["O-", "O+"], "A-": ["O-", "A-"], "A+": ["O-", "O+", "A-", "A+"], "B-": ["O-", "B-"], "B+": ["O-", "O+", "B-", "B+"],
-  "AB-": ["O-", "A-", "B-", "AB-"], "AB+": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
-};
-E("blood", {
-  // Transfusions: matching blood tops you up, the wrong type poisons you. Original blood/reaction_mob
-  touch: (m, method, vol, data) => {
-    // The viruses in it (disease/disease.ts)
-    const viruses = data?.viruses as unknown[] | undefined;
-    if (viruses?.length) world.events.emit("bloodViruses", m, method, viruses);
-    if (method !== INJECT || !(m instanceof Human)) return;
-    const type = String(data?.bloodType ?? "O-");
-    if (type === "U" || (SAFE_BLOOD[m.bloodType] ?? [m.bloodType]).includes(type)) m.bloodVolume = Math.min(2000, m.bloodVolume + Math.round(vol * 10) / 10);
-    else m.reagents.add("/datum/reagent/toxin", vol * 0.5);
-  },
-  turf: (t, vol) => { if (vol >= 3 && !t.contents.some((c) => c.isType("/obj/effect/decal/cleanable/blood"))) world.spawn("/obj/effect/decal/cleanable/blood", t); } });
-E("fuel", { touch: (m, method, vol) => { if (method === TOUCH || method === VAPOR) m.adjustFireStacks(vol / 10); }, life: (m) => m.adjustToxLoss(REM) });
+E("fuel", { touch: (m, method, vol) => { if (method === ReagentMethod.Touch || method === ReagentMethod.Vapor) m.adjustFireStacks(vol / 10); }, life: (m) => m.adjustToxLoss(REM) });
 E("consumable/condensedcapsaicin", { touch: (m, method) => {
   // Pepper spray. Right in the eyes
-  if (method !== TOUCH && method !== VAPOR) return;
+  if (method !== ReagentMethod.Touch && method !== ReagentMethod.Vapor) return;
   const h = m as Human;
   const covered = h.slots?.wear_mask || (h.slots?.glasses as any)?.flashProtect || (h.slots?.head as any)?.flashProtect;
   if (covered) return;
@@ -222,7 +244,7 @@ E("consumable/space_cola", { life: (m) => { m.dizziness = Math.max(0, m.dizzines
 E("consumable/nuka_cola", { life: (m) => { m.jitteriness = Math.max(m.jitteriness, 5); m.dizziness += 1; m.adjustStaminaLoss(-1); if (prob(5)) m.toChat("<span class='notice'>You feel a bit too wired.</span>"); } });
 // Ethereal blood: food for them, a nasty shock for anyone else
 E("consumable/liquidelectricity", {
-  touch: (m, method, vol) => { if (method === INGEST || method === INJECT || method === PATCH) etherealStomach(m)?.adjustCharge(vol * REM); },
+  touch: (m, method, vol) => { if (method === ReagentMethod.Ingest || method === ReagentMethod.Inject || method === ReagentMethod.Patch) etherealStomach(m)?.adjustCharge(vol * REM); },
   life: (m) => {
     if (prob(25) && !isEthereal(m)) {
       m.electrocuteAct(rand(10, 15), "Liquid Electricity in their body", 1);
@@ -231,7 +253,6 @@ E("consumable/liquidelectricity", {
   },
 });
 E("consumable/sugar", { overdose: (m) => { if (prob(10)) m.unconscious(20); } });
-E("consumable/nutriment", { life: (m) => { if (prob(50)) m.adjustBruteLoss(-0.5); } });
 E("consumable/sodiumchloride", { overdose: (m) => { m.adjustToxLoss(0.5); } });
 
 function extinguishTurf(t: Turf) {
@@ -243,95 +264,8 @@ function extinguishTurf(t: Turf) {
   }
 }
 
-/** Find the effect for a reagent, walking up the type path so subtypes inherit (fluacid acts like acid) */
-/** A reagent's effects, for reagents that carry others inside them (brewed ale) */
-export function reagentEffect(path: string): Effect | undefined {
-  return effectFor(path);
-}
-function effectFor(path: string): Effect | undefined {
-  for (let cur = path; cur.startsWith("/datum/reagent/"); cur = cur.slice(0, cur.lastIndexOf("/"))) {
-    const e = EFFECTS.get(cur);
-    if (e) return e;
-  }
-  return undefined;
-}
-
-const toxpwrCache = new Map<string, number>();
-function toxpwr(path: string) {
-  let v = toxpwrCache.get(path);
-  if (v === undefined) {
-    v = Number(resolvedVars(path).toxpwr ?? 0);
-    toxpwrCache.set(path, v);
-  }
-  return v;
-}
-
-/** A drink's boozepwr. Brewed ale carries its own in its data, set by what went into the barrel */
-export function boozePower(r: ReagentEntry): number {
-  const own = r.data?.boozepwr;
-  return typeof own === "number" ? own : REAGENTS.get(r.path)?.boozepwr ?? 0;
-}
-
-/** One life tick of metabolism for a carbon */
-/**
- * reagents/metabolize(): every reagent's on_mob_life(), its overdose once it passes its threshold, and addictions.
- * The liver calls this; a missing or failed liver means can_overdose is off and only self-consuming reagents (the
- * ones that use themselves up, like holy water or corazone) do anything
- */
-export function metabolize(m: Carbon, seconds: number, canOverdose = true, liverless = false) {
-  const h = (m as any).reagents as Reagents | undefined;
-  if (!h || !h.list.length) return;
-  for (const r of [...h.list]) {
-    const def = REAGENTS.get(r.path);
-    if (!def) {
-      h.remove(r.path, r.volume);
-      continue;
-    }
-    if (liverless && !def.selfConsuming) continue;
-    r.cycle++;
-    const e = effectFor(r.path);
-    try {
-      if (m.stat !== Stat.Dead) {
-        // Generic rules
-        // consumable/on_mob_life(): adjust_nutrition(nutriment_factor), unless they never get hungry
-        if (r.path.startsWith("/datum/reagent/consumable") && m instanceof Human && !m.hasTrait(Trait.NoHunger)) {
-          m.nutrition = Math.max(0, m.nutrition + def.nutrimentFactor);
-        }
-        const boozepwr = boozePower(r);
-        if (r.path.startsWith("/datum/reagent/consumable/ethanol") && boozepwr) {
-          // ALCOHOL_RATE 0.005 * sqrt(volume) * boozepwr; TRAIT_ALCOHOL_TOLERANCE x0.7, TRAIT_LIGHT_DRINKER x2
-          const tolerance = (m.hasTrait(Trait.AlcoholTolerance) ? 0.7 : 1) * (m.hasTrait("light_drinker" as Trait) ? 2 : 1);
-          m.drunkenness = Math.max(0, m.drunkenness + Math.sqrt(r.volume) * boozepwr * 0.005 * tolerance);
-          // ...and the liver takes sqrt(volume) * boozepwr^ALCOHOL_EXPONENT (1.6) * alcohol_tolerance / 150
-          world.events.emit("liverAlcohol", m, Math.sqrt(r.volume) * boozepwr ** 1.6);
-        }
-        if (r.path.startsWith("/datum/reagent/toxin")) {
-          const p = toxpwr(r.path);
-          if (p) m.adjustToxLoss(p * REM);
-        }
-        e?.life?.(m, r, h);
-        if (canOverdose && def.overdoseThreshold && r.volume >= def.overdoseThreshold) {
-          if (!r.overdosed) {
-            r.overdosed = true;
-            m.toChat(`<span class='userdanger'>You feel like you took too much of ${escapeHtml(def.name)}!</span>`);
-            log(LogCategory.Game, `${m.ckey ?? "npc"}/${m.name} overdosed on ${def.name}`);
-          }
-          e?.overdose?.(m, r, h);
-        }
-      }
-    } catch (err) {
-      console.warn(`reagent ${r.path} threw an error:`, err);
-    }
-    h.remove(r.path, def.metabolizationRate * (seconds / 2));
-    if (!h.has(r.path)) e?.end?.(m);
-  }
-  // Addictions only progress with a working liver
-  if (canOverdose) world.events.emit("metabolizeAddictions", m);
-  drunkEffects(m);
-}
-
 /** The original's drunkenness thresholds (carbon/life.dm handle_status_effects) */
-function drunkEffects(m: Carbon) {
+export function drunkEffects(m: Carbon): void {
   const d = m.drunkenness;
   // TRAIT_DRUNK_HEALING (Drunken Resilience): heals a little at 6+, more at 41+ and 61+
   const heal = m.hasTrait("drunk_healing" as Trait);
@@ -363,28 +297,6 @@ function drunkEffects(m: Carbon) {
   }
   if (d >= 101) m.adjustToxLoss(2);
 }
-
-/** Something got splashed/sprayed/patched/injected with these reagents */
-export function touchReagents(h: Reagents, target: Atom, method: number, volumeModifier = 1) {
-  for (const r of h.list) {
-    const e = effectFor(r.path);
-    const vol = r.volume * volumeModifier;
-    if (target instanceof Living) {
-      // Vapor is kept out by covering clothes
-      const touchProtection = method === VAPOR ? target.getPermeabilityProtection() : 0;
-      e?.touch?.(target, method, vol, r.data, touchProtection);
-      if ((method === INGEST || method === INJECT) && target instanceof Carbon) {
-        // Goes straight in. Handled by the transfer itself
-      }
-    } else if (target.isTurf()) e?.turf?.(target, vol);
-    // reaction_obj(): objects that care (vines and plant-b-gone) listen for this
-    else world.events.emit("reagentTouchObj", target, r.path, vol, method);
-  }
-}
-
-world.events.on("reagentsTouch", touchReagents);
-// The liver metabolizes (medical/internal_organs/liver.ts)
-void PATCH;
 
 // Space drugs: set_drugginess(15). While druggy, humans speak Beachtongue (game/language_sources.ts)
 E("drug/space_drugs", { life: (m) => { (m as Carbon & { druggy?: number }).druggy = Math.max((m as Carbon & { druggy?: number }).druggy ?? 0, 15); } });

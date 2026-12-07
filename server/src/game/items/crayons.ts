@@ -13,7 +13,8 @@ import { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { Reagents, TOUCH, INGEST, VAPOR } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Cleanable } from "../effects/effects";
@@ -192,7 +193,7 @@ export class Crayon extends Item implements UIHost {
     const eaten = this.useCharges(user, 5, false);
     if (this.checkEmpty(user) || !eaten) return;
     const fraction = Math.min(eaten / Math.max(1, this.reagents.total), 1);
-    this.reagents.reaction(target, INGEST, fraction * this.volumeMultiplier);
+    this.reagents.reaction(target, ReagentMethod.Ingest, fraction * this.volumeMultiplier);
     const into = (target as Mob & { reagents?: Reagents }).reagents;
     if (into) this.reagents.transferTo(into, eaten, this.volumeMultiplier);
   }
@@ -269,7 +270,7 @@ export class Crayon extends Item implements UIHost {
     }
     let fraction = Math.min(1, used / Math.max(1, this.reagents.maxVolume));
     if (affected.length) fraction /= affected.length;
-    for (const t of affected) this.reagents.reaction(t, TOUCH, fraction * this.volumeMultiplier);
+    for (const t of affected) this.reagents.reaction(t, ReagentMethod.Touch, fraction * this.volumeMultiplier);
     this.checkEmpty(user);
     return used;
   }
@@ -334,7 +335,7 @@ export class Spraycan extends Crayon {
     if (target instanceof Obj) {
       if (this.actuallyPaints) target.color = this.paintColor;
       const used = this.useCharges(user, 2);
-      this.reagents.reaction(target, TOUCH, Math.min(1, used / Math.max(1, this.reagents.maxVolume)) * this.volumeMultiplier);
+      this.reagents.reaction(target, ReagentMethod.Touch, Math.min(1, used / Math.max(1, this.reagents.maxVolume)) * this.volumeMultiplier);
       if (this.preNoise || this.postNoise) user.playSound("sound/effects/spray.ogg", 5, true, 5);
       user.visibleMessage(`${e(user.name)} coats ${e(target.name)} with spray paint!`, `<span class='notice'>You coat ${e(target.name)} with spray paint.</span>`);
       return;
@@ -362,7 +363,7 @@ export class Spraycan extends Crayon {
       c.updateIcon();
     }
     const used = this.useCharges(user, 10, false);
-    this.reagents.reaction(c, VAPOR, Math.min(1, used / Math.max(1, this.reagents.maxVolume)) * this.volumeMultiplier);
+    this.reagents.reaction(c, ReagentMethod.Vapor, Math.min(1, used / Math.max(1, this.reagents.maxVolume)) * this.volumeMultiplier);
     log(LogCategory.Attack, `${user.ckey} sprayed ${c.ckey ?? "npc"}/${c.name} with ${this.name}`);
   }
 }

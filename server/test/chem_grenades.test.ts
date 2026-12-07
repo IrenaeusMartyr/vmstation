@@ -63,7 +63,7 @@ test("chem grenades", async () => {
   assert.equal(cleaner.beakers.length, 2);
   assert.ok(cleaner.beakers.some((b: any) => b.reagents.amount("/datum/reagent/space_cleaner") === 10));
   const glitter = world.spawn<any>("/obj/item/grenade/chem_grenade/glitter/pink", at(5, 5));
-  assert.ok(glitter.beakers[0].reagents.list.some((r: any) => r.path.includes("glitter")), "glitter type from the var");
+  assert.ok(glitter.beakers[0].reagents.list.some((r: any) => r.type.includes("glitter")), "glitter type from the var");
 
   // A dud: wired but empty casings drop their beakers
   const dud = world.spawn<any>("/obj/item/grenade/chem_grenade", at(5, 5));

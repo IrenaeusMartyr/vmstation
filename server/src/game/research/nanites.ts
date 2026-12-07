@@ -80,14 +80,14 @@ const B: Record<string, Behaviour> = {
     check: (p) => p.host!.toxLoss > 0 || chems(p.host!).length > 0,
     active: (p) => {
       p.host!.adjustToxLoss(-1);
-      for (const r of chems(p.host!)) (p.host as Carbon).reagents.remove(r.path, 1);
+      for (const r of chems(p.host!)) (p.host as Carbon).reagents.remove(r.type, 1);
     },
   },
   purging_advanced: {
-    check: (p) => p.host!.toxLoss > 0 || chems(p.host!).some((r) => r.path.startsWith("/datum/reagent/toxin")),
+    check: (p) => p.host!.toxLoss > 0 || chems(p.host!).some((r) => r.type.startsWith("/datum/reagent/toxin")),
     active: (p) => {
       p.host!.adjustToxLoss(-1);
-      for (const r of chems(p.host!)) if (r.path.startsWith("/datum/reagent/toxin")) (p.host as Carbon).reagents.remove(r.path, 1);
+      for (const r of chems(p.host!)) if (r.type.startsWith("/datum/reagent/toxin")) (p.host as Carbon).reagents.remove(r.type, 1);
     },
   },
   brain_heal: { check: (p) => p.host!.brainLoss > 0, active: (p) => p.host!.adjustBrainLoss(-1) },
@@ -172,7 +172,7 @@ const B: Record<string, Behaviour> = {
       if (t === "Chemical") {
         if (!chems(h).length) return h.toChat("<span class='notice'>Subject contains no reagents.</span>");
         h.toChat("<span class='notice'>Subject contains the following reagents:</span>");
-        for (const r of chems(h)) h.toChat(`<span class='notice'>${r.volume.toFixed(1)} units of ${escapeHtml(REAGENTS.get(r.path)?.name ?? r.path)}</span>`);
+        for (const r of chems(h)) h.toChat(`<span class='notice'>${r.volume.toFixed(1)} units of ${escapeHtml(REAGENTS.get(r.type)?.name ?? r.type)}</span>`);
         return;
       }
       healthScan(h, h);

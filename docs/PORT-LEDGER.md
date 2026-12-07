@@ -111,7 +111,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 
 1. [Game mode framework](#game-mode-framework): ported, including the round end report (`roundend.dm`) and the station state check; `replace_jobbaned_player` remains.
 2. [Revolution](#revolution): team, mutiny objectives, promotion, round end and head trauma deconversion ported; the rev HUD remains.
-3. [Reagents](#reagents): about 82 of 460 reagents have their own effects; the rest fall back to generic food, booze or toxin rules.
+3. [Reagents](#reagents): reagents are classes now, but about 80 of 460 have their own effects; the rest only do what their category (food, booze, toxin, medicine, drug) does.
 4. [Teleportation](#teleportation-and-portals): the hand teleporter, portals and about 30 other original `do_teleport` callers use plain `forceMove`.
 5. [Bible and chaplain](#chaplain-bible-and-sects): the sects rewrite replaced the original bible.
 6. [pAI](#pai): replaced by an invented design; most of the original software is gone.
@@ -256,7 +256,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Bodyparts and dismemberment | 🟡 | A | 68%. |
 | Diseases (core and common) | ✅ | C | Re-ported (a4ea2176); one class per disease. |
 | Virology and symptoms | ✅ | C | Re-ported (df9e73f7); symptoms at 94%. |
-| <a id="reagents"></a>Reagents | 🟡 | R | About 82 of 460 reagent types have their own effects. The rest fall back to three generic rules in `reagents/effects.ts` (food feeds by nutriment, booze makes you drunk, toxins deal toxin damage), so everything else the original reagents do is lost. Missing examples: synaptizine, methamphetamine, bath salts, krokodil, crank, spray tan, thermite, earthsblood, stimulants, slime jelly, amatoxin, fentanyl, polonium, curare, coniine, rotatium, anacea, bungotoxin, most drinks' special effects. Each reagent should be a class with `on_mob_life`, `overdose_process`, `reaction_mob`, `reaction_turf`, `reaction_obj`, like the original. |
+| <a id="reagents"></a>Reagents | 🟡 | R | `/datum/reagent` and `/datum/reagents` are ported as classes (`reagents/reagent.ts`, `reagents/holder.ts`): each type path gets its nearest registered class, with `on_mob_life`, `overdose_process`, `reaction_mob/turf/obj`, `on_new`/`on_merge`, metabolism, addictions, taste and the transfer methods as in the original. The category classes (consumable, ethanol, toxin, medicine, drug), nutriment, blood, vaccine and brewed ale are ported; tasting (`taste.dm`) is ported. About 80 other reagent types still have their effects as entries in `reagents/effects.ts`, each made into a subclass of its category class, and the rest of the 460 types only do what their category does. Missing examples: synaptizine, methamphetamine, bath salts, krokodil, crank, spray tan, thermite, earthsblood, stimulants, slime jelly, fentanyl, polonium, curare, coniine, rotatium, anacea, bungotoxin, most drinks' special effects. Next: port `medicine_reagents.dm`, `toxin_reagents.dm`, `drug_reagents.dm`, `food_reagents.dm`, `alcohol_reagents.dm`, `drink_reagents.dm`, `other_reagents.dm` and `pyrotechnic_reagents.dm` into their files and remove the `effects.ts` entries. |
 | Chemical reactions | ✅ | C | Re-ported (6c9a58b2), including foam. |
 | Slime extract reactions | ✅ | C | Re-ported (0ab8a8e3). |
 | Chemistry machinery | 🟡 | A | 67%. |

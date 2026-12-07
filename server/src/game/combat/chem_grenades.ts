@@ -16,7 +16,8 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Grenade } from "./weapons";
-import { Reagents, TOUCH } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { ReagentContainer } from "../reagents/containers";
 import { cloud } from "../reagents/special";
 import { atmosCanPass } from "../atmos/air";
@@ -56,12 +57,12 @@ export function chemSplash(epicenter: Turf, range: number, reactants: Reagents[]
   const holder = new Reagents(total * threatscale, epicenter);
   let temps = 0;
   for (const r of reactants) {
-    temps += r.temperature;
+    temps += r.chemTemp;
     holder.noReact = true;
     r.transferTo(holder, r.total, threatscale);
     holder.noReact = false;
   }
-  holder.temperature = temps / reactants.length + extraHeat;
+  holder.chemTemp = temps / reactants.length + extraHeat;
   holder.handleReactions();
   if (holder.total <= 0 || range < 0) return true;
   // The steam puff, then everything the splash can reach without going round corners
@@ -94,7 +95,7 @@ export function chemSplash(epicenter: Turf, range: number, reactants: Reagents[]
     walk(t);
     for (const a of things) {
       const d = Math.max(1, Math.max(Math.abs(t.x - epicenter.x), Math.abs(t.y - epicenter.y)));
-      holder.reaction(a, TOUCH, 0.5 / 2 ** d);
+      holder.reaction(a, ReagentMethod.Touch, 0.5 / 2 ** d);
     }
     if (extraHeat >= 300) world.events.emit("heatSource", t, extraHeat * 2);
   }
@@ -167,7 +168,7 @@ export class ChemGrenade extends Grenade implements PulseTarget {
     if (scanner) {
       if (this.beakers.length) {
         l.push("<span class='notice'>You scan the grenade and detect the following reagents:</span>");
-        for (const b of this.beakers) for (const r of (b as ReagentContainer).reagents?.list ?? []) l.push(`<span class='notice'>${Math.round(r.volume * 10) / 10} units of ${e(reagentName(r.path))} in the ${e(b.name)}.</span>`);
+        for (const b of this.beakers) for (const r of (b as ReagentContainer).reagents?.list ?? []) l.push(`<span class='notice'>${Math.round(r.volume * 10) / 10} units of ${e(reagentName(r.type))} in the ${e(b.name)}.</span>`);
         if (this.beakers.length === 1) l.push("<span class='notice'>You detect no second beaker in the grenade.</span>");
       } else l.push("<span class='notice'>You scan the grenade, but detect nothing.</span>");
     } else if (this.stage !== GRENADE_READY && this.beakers.length) {

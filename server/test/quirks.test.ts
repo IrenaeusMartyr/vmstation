@@ -8,7 +8,6 @@ test("quirks, slots and lobby music", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const Q = await import("../src/game/quirks");
-  const { addictionsOf } = await import("../src/game/reagents/addiction");
   const { Player } = await import("../src/net/player");
   const { loadPrefs, changeSlot } = await import("../src/game/preferences");
   const { medicalRecordText } = Q;
@@ -41,7 +40,7 @@ test("quirks, slots and lobby music", async () => {
   h.equipToSlot(world.spawn("/obj/item/storage/backpack", t), "back", true);
   Q.assignQuirks(h, p, true);
   assert.ok(h.getSlot("glasses")?.isType("/obj/item/clothing/glasses/regular"), "nearsighted spawns glasses");
-  assert.ok(addictionsOf(h).some((a: any) => a.path === "/datum/reagent/drug/nicotine"), "smoker is addicted to nicotine");
+  assert.ok(h.reagents.addictionList.some((A: any) => A.type === "/datum/reagent/drug/nicotine"), "smoker is addicted to nicotine");
   assert.equal(h.roboticLimbs.size, 1, "one prosthetic");
   assert.ok(medicalRecordText(h).length >= 3, "medical record text");
 

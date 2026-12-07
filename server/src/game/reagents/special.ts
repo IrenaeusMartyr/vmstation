@@ -219,7 +219,7 @@ on("beesplosion", (holder, createdVolume) => {
   }
   world.playSound(location, "sound/creatures/bee.ogg", 100, true);
   const required = resolvedVars(RX + "beesplosion").requiredReagents as Record<string, number>;
-  const beeagents = holder.list.map((R) => R.path).filter((p) => !required[p]);
+  const beeagents = holder.list.map((R) => R.type).filter((p) => !required[p]);
   const beeAmount = Math.floor(createdVolume * 0.2);
   for (let i = 1; i <= beeAmount; i++) {
     const bee = world.spawn<Bee>("/mob/living/simple_animal/hostile/poison/bees/short", location);
@@ -231,7 +231,7 @@ on("beesplosion", (holder, createdVolume) => {
 function hotspotsAround(holder: Reagents) {
   const T = turfOf(holder);
   if (T) for (const turf of world.turfsInRange(T, 1)) world.spawn("/obj/effect/hotspot", turf);
-  holder.temperature = 1000;
+  holder.chemTemp = 1000;
 }
 on("clf3", (holder) => hotspotsAround(holder));
 for (const id of ["reagent_explosion/methsplosion", "reagent_explosion/methsplosion/methboom2"]) {
@@ -321,16 +321,16 @@ on("phlogiston", (holder, createdVolume) => {
 });
 
 on("cryostylane", (holder) => {
-  holder.temperature = 20;
+  holder.chemTemp = 20;
 });
 on("cryostylane_oxygen", (holder, createdVolume) => {
-  holder.temperature = Math.max(holder.temperature - 10 * createdVolume, 0);
+  holder.chemTemp = Math.max(holder.chemTemp - 10 * createdVolume, 0);
 });
 on("pyrosium_oxygen", (holder, createdVolume) => {
-  holder.temperature += 10 * createdVolume;
+  holder.chemTemp += 10 * createdVolume;
 });
 on("pyrosium", (holder) => {
-  holder.temperature = 20;
+  holder.chemTemp = 20;
 });
 
 /**

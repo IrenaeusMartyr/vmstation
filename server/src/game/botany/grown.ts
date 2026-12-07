@@ -486,7 +486,7 @@ export class CherryBomb extends Grown {
     this.iconState = "cherry_bomb_lit";
     this.changed();
     this.playSound("sound/effects/fuse.ogg", this.seed?.potency ?? 50, false);
-    this.reagents.temperature = 1000;
+    this.reagents.chemTemp = 1000;
     this.reagents.handleReactions();
   }
 }

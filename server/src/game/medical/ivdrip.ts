@@ -9,7 +9,7 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { ReagentContainer } from "../reagents/containers";
-import { INJECT } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
@@ -29,7 +29,7 @@ export class BloodPack extends ReagentContainer {
     this.onReagentChange();
   }
   override onReagentChange() {
-    const b = this.reagents?.list.find((r) => r.path === "/datum/reagent/blood");
+    const b = this.reagents?.list.find((r) => r.type === "/datum/reagent/blood");
     this.bloodType = (b?.data?.bloodType as string | undefined) ?? null;
     if (!this.labelled) this.name = this.bloodType ? `blood pack - ${this.bloodType}` : "blood pack";
     super.onReagentChange();
@@ -146,10 +146,9 @@ export class IVDrip extends Machinery {
     if (this.injecting) {
       if (!b.reagents.total) return;
       const n = b.isType("/obj/item/reagent_containers/blood") ? 10 : 5;
-      const ratio = Math.min(1, n / b.reagents.total);
-      b.reagents.reaction(m, INJECT, ratio);
       const r = (m as Living & { reagents?: import("../reagents/holder").Reagents }).reagents;
-      if (r) b.reagents.transferTo(r, n, 1, INJECT);
+      // React, but don't spam messages
+      if (r) b.reagents.transferTo(r, n, 1, true, false, ReagentMethod.Inject, false);
       else b.reagents.remove("/datum/reagent/blood", n);
       // The blood went into your veins, not your stomach: don't let it sit in the reagent list forever
       if (r && b.isType("/obj/item/reagent_containers/blood")) r.remove("/datum/reagent/blood", n);

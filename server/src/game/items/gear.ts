@@ -7,7 +7,8 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { dirTo, turnDir } from "@vmstation/shared";
-import { Reagents, TOUCH } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { OpenTurf } from "../turfs/turfs";
 import { newtonianMove } from "../mobs/spacemove";
 import { Item } from "../../engine/item";
@@ -184,7 +185,7 @@ export class Extinguisher extends Item {
     if (transferred > 0) {
       user.toChat(`<span class='notice'>${escapeHtml(this.name)} has been refilled by ${Math.round(transferred)} units.</span>`);
       this.playSound("sound/effects/refill.ogg", 50, true, -6);
-      for (const R of this.reagents.list) if (R.path === "/datum/reagent/water") R.data = { ...(R.data ?? {}), coolingTemperature: this.coolingPower };
+      for (const R of this.reagents.list) if (R.type === "/datum/reagent/water") R.data = { ...(R.data ?? {}), coolingTemperature: this.coolingPower };
     } else user.toChat(`<span class='warning'>${escapeHtml(target.name)} is empty!</span>`);
     this.safety = safetySave;
     return true;
@@ -237,8 +238,8 @@ export class Extinguisher extends Item {
       if (!W.reagents) continue;
       const here = W.getTurf();
       if (here) {
-        W.reagents.reaction(here, TOUCH);
-        for (const A of [...here.contents]) W.reagents.reaction(A, TOUCH);
+        W.reagents.reaction(here, ReagentMethod.Touch);
+        for (const A of [...here.contents]) W.reagents.reaction(A, ReagentMethod.Touch);
       }
       if (W.loc === myTarget) particles.delete(W);
     }
@@ -313,7 +314,7 @@ export class WaterParticle extends Obj {
     // Bump(): something dense in the way gets splashed instead
     const blocker = newloc.contents.find((c) => c !== this && c.density);
     if (blocker) {
-      this.reagents?.reaction(blocker, TOUCH);
+      this.reagents?.reaction(blocker, ReagentMethod.Touch);
       return false;
     }
     this.forceMove(newloc);

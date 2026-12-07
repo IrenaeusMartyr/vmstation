@@ -16,8 +16,9 @@ import { TwoHanded } from "../items/gear";
 import { Shield } from "../combat/shields";
 import { BallisticGun, AmmoBox, Projectile } from "../combat/weapons";
 import { GlassContainer, Drink } from "../reagents/containers";
-import { Reagents, REAGENTS, TOUCH, type ReagentEntry } from "../reagents/holder";
-import { touchReagents, reagentEffect, registerReagentEffect } from "../reagents/effects";
+import { Reagents, REAGENTS } from "../reagents/holder";
+import { ReagentMethod, Reagent, createReagent, registerReagent, type ReagentMob } from "../reagents/reagent";
+import { EthanolReagent } from "../reagents/alcohol_reagents";
 import { SurvivalCapsule, SHELTERS } from "./shelters";
 import { EXTRA_MINERALS } from "./mining";
 import { isDwarf, MigrantSpawner, dwarves } from "./dwarves";
@@ -119,7 +120,7 @@ world.events.on("meleeHit", (target: Living, item: Smelted) => {
   // reaction_mob(M, TOUCH, 30)
   const dose = new Reagents(30, null);
   dose.add(m, 30, null, 300, true);
-  touchReagents(dose, target, TOUCH);
+  dose.reaction(target, ReagentMethod.Touch);
   item.takeDamage(smithStats(m).durability, "brute", "melee", false);
 });
 world.events.on("objDestroyed", (o: Atom) => {
@@ -196,10 +197,8 @@ export class Mold extends GlassContainer {
   override type = "/obj/item/reagent_containers/glass/mold";
   produceType: string | null = null;
   /** get_master_reagent() */
-  master(): ReagentEntry | null {
-    let best: ReagentEntry | null = null;
-    for (const r of this.reagents?.list ?? []) if (!best || r.volume > best.volume) best = r;
-    return best;
+  master(): Reagent | null {
+    return this.reagents?.masterReagent() ?? null;
   }
 }
 registerType("/obj/item/reagent_containers/glass/mold", Mold);
@@ -276,12 +275,12 @@ export class Anvil extends Machinery {
     if (r) {
       if (mold.produceType && typeExists(mold.produceType)) {
         const part = world.spawn<MoldResult>(mold.produceType, t);
-        part.postSmithing(r.path);
+        part.postSmithing(r.type);
       } else {
-        const bars = world.spawn<Stack>(smithStats(r.path).produceType, t);
+        const bars = world.spawn<Stack>(smithStats(r.type).produceType, t);
         if (bars instanceof Stack) bars.amount = 5;
       }
-      log(LogCategory.Game, `${user.ckey} cast ${reagentName(r.path)} in ${mold.name}`);
+      log(LogCategory.Game, `${user.ckey} cast ${reagentName(r.type)} in ${mold.name}`);
     }
     this.currentMold = null;
     mold.qdel();
@@ -813,13 +812,28 @@ defineType(R("consumable/ethanol/customizable"), R("consumable/ethanol"), {
   glassDesc: "A glass of ale. You feel a fey mood coming on just looking at it.",
 });
 const ALE = R("consumable/ethanol/customizable");
-// Brewed ale works every reagent its ingredients had, at the ale's own volume
-registerReagentEffect(ALE, {
-  life: (m, r, h) => {
-    const contained = (r.data?.contained as string[] | undefined) ?? [];
-    for (const path of contained) reagentEffect(path)?.life?.(m, { ...r, path, volume: r.volume }, h);
-  },
-});
+/** Brewed ale: as strong as what went into the barrel, and it works every reagent its ingredients had */
+class AleReagent extends EthanolReagent {
+  override type = ALE;
+  /** The reagents of everything brewed into it */
+  contained: Reagent[] = [];
+
+  override onNew(data: Record<string, unknown>): void {
+    super.onNew(data);
+    if (typeof data.boozepwr === "number") this.boozepwr = data.boozepwr;
+    this.contained = ((data.contained as string[] | undefined) ?? []).filter((path) => REAGENTS.has(path)).map((path) => createReagent(path));
+  }
+
+  override onMobLife(M: ReagentMob): void {
+    // The ingredients act at the ale's own volume, but only the ale is used up
+    for (const R of this.contained) {
+      R.volume = this.volume;
+      R.onMobLife(M);
+    }
+    super.onMobLife(M);
+  }
+}
+registerReagent(AleReagent);
 
 /** booze_power per crop (the PR's grown/*.dm), 10 for anything else */
 const BOOZE_POWER: [string, number][] = [
@@ -849,7 +863,7 @@ interface Brewable {
 export function onBrew(item: Item): Brewable | null {
   if (!item.isType("/obj/item/reagent_containers/food/snacks/grown") && !item.isType("/obj/item/grown")) return null;
   const pwr = BOOZE_POWER.find(([p]) => isSubtype(item.type, p))?.[1] ?? 10;
-  const reagents = ((item as Item & { reagents?: Reagents }).reagents?.list ?? []).map((r) => r.path);
+  const reagents = ((item as Item & { reagents?: Reagents }).reagents?.list ?? []).map((r) => r.type);
   return { reagents, boozePower: pwr, prefix: item.name };
 }
 

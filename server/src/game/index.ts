@@ -22,6 +22,7 @@ import { escapeHtml } from "../engine/atom";
 // content. Each of these registers its classes when imported
 import "./mobs/living";
 import "./mobs/human";
+import "./mobs/taste";
 import { ghostize, Observer } from "./mobs/observer";
 import "./turfs/turfs";
 import "./footsteps";
@@ -458,7 +459,6 @@ import { loadQuirks } from "./quirks";
 import { loadMoodEvents } from "./mood";
 import "./mood_sources";
 import "./slippery";
-import "./reagents/addiction";
 import { loadEmotes } from "./emotes";
 import { loadDiseaseVars } from "./disease/disease";
 import { loadJobs, JOBS } from "./jobs";

@@ -26,9 +26,9 @@ import { broadcast, FREQS, type Radio } from "../radio";
 import { log, LogCategory } from "../../log";
 import { getColdProtection } from "../atmos/breathing";
 import { reagentName } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 
 const CRYOMOBS = "icons/obj/cryo_mobs";
-const VAPOR = 2;
 
 /** /obj/machinery/atmospherics/components/unary/cryo_cell */
 export class CryoCell extends UnaryComponent implements UIHost {
@@ -247,7 +247,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
         if (this.reagentTransfer === 0) {
           const into = (O as Living & { reagents?: import("../reagents/holder").Reagents }).reagents;
           if (into) this.beaker.reagents.transferTo(into, 1, this.efficiency * 0.25);
-          this.beaker.reagents.reaction(O, VAPOR);
+          this.beaker.reagents.reaction(O, ReagentMethod.Vapor);
           // The original takes away all but 2/efficiency moles of oxygen here
           air1.gases.o2 = (air1.gases.o2 ?? 0) - Math.max(0, (air1.gases.o2 ?? 0) - 2 / this.efficiency);
           air1.garbageCollect();
@@ -321,7 +321,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
       if (!user.transferItemTo(I, this)) return true;
       this.beaker = I as CryoCell["beaker"];
       user.visibleMessage(`${e(user.name)} places ${e(I.name)} in ${e(this.name)}.`, `<span class='notice'>You place ${e(I.name)} in ${e(this.name)}.</span>`);
-      const list = this.beaker!.reagents.list.map((r) => `${r.path} (${r.volume})`).join(", ");
+      const list = this.beaker!.reagents.list.map((r) => `${r.type} (${r.volume})`).join(", ");
       log(LogCategory.Game, `${user.ckey} added an ${I.name} to cryo containing ${list}`);
       return true;
     }
@@ -380,7 +380,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
     } else rows.push(row("Occupant", "No Occupant"));
     rows.push(row("Cell", `${btn("power", this.on ? "On" : "Off", !!this.on)} ${btn("door", this.stateOpen ? "Closed" : "Open")} ${btn("autoeject", this.autoeject ? "Auto" : "Manual", this.autoeject)}`));
     rows.push(row("Temperature", `${Math.round(this.airs[0]?.temperature ?? 0)} K`));
-    const contents = this.beaker?.reagents.list.map((r) => `${Math.round(r.volume * 100) / 100} units of ${e(reagentName(r.path))}`).join("<br>") ?? "";
+    const contents = this.beaker?.reagents.list.map((r) => `${Math.round(r.volume * 100) / 100} units of ${e(reagentName(r.type))}`).join("<br>") ?? "";
     rows.push(row("Beaker", this.beaker ? `${btn("ejectbeaker", "Eject")}<br>${contents || "Beaker Empty"}` : "No Beaker"));
     return { html: `<div class='statusDisplay'>${rows.join("")}<div class='clearBoth'></div></div>` };
   }

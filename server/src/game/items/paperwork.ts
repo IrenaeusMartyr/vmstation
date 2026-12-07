@@ -47,6 +47,14 @@ export class Paper extends Item implements UIHost {
     this.updateIcon();
   }
 
+  /** clearpaper(): the ink washed away */
+  clearPaper(): void {
+    this.info = "";
+    this.stamps = [];
+    this.signatures = [];
+    this.updateIcon();
+  }
+
   override updateIconState() {
     if (this.isType("/obj/item/paper/carbon")) return;
     this.iconState = this.info.trim() ? "paper_words" : "paper";

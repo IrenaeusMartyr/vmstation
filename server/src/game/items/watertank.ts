@@ -117,7 +117,7 @@ export class AtmosNozzle extends Extinguisher {
     user.toChat(this.mode === "launcher" ? "Swapped to resin launcher" : this.mode === "foamer" ? "Swapped to resin foamer" : "Swapped to water extinguisher");
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    const tankWater = () => this.tank?.reagents.list.find((r) => r.path === "/datum/reagent/water")?.volume ?? 0;
+    const tankWater = () => this.tank?.reagents.list.find((r) => r.type === "/datum/reagent/water")?.volume ?? 0;
     if (this.mode === "extinguisher") {
       // The nozzle sprays straight from the tank's reagents
       if (this.tank) this.reagents = this.tank.reagents;

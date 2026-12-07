@@ -5,8 +5,6 @@ import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import { Human } from "./mobs/human";
 import { addMoodEvent, clearMoodEvent, moodOf, SANITY_GREAT, SANITY_DISTURBED } from "./mood";
-import { addictionsOf } from "./reagents/addiction";
-import { REAGENTS } from "./reagents/holder";
 
 // area/Entered -> check_area_mood: the chapel, the bar and friends have a mood_bonus
 world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
@@ -36,7 +34,6 @@ world.events.on("vomited", (m: Mob, overSelf: boolean) => {
 });
 
 // the ongoing states, checked every life tick like carbon/life.dm does
-const WITHDRAWAL = ["", "withdrawal_light", "withdrawal_medium", "withdrawal_severe", "withdrawal_critical"];
 world.events.on("lifeEnvironment", (m: Mob) => {
   if (!(m instanceof Human)) return;
   // drunk: "Everything just feels better after a drink or two."
@@ -56,13 +53,6 @@ world.events.on("lifeEnvironment", (m: Mob) => {
   else clearMoodEvent(m, "hot");
   if (m.bodytemperature < 260.15) addMoodEvent(m, "cold", "cold");
   else clearMoodEvent(m, "cold");
-  // withdrawal moods follow the addiction stage (addiction_act_stage1-4)
-  for (const a of addictionsOf(m)) {
-    const cat = `${a.path}_overdose`;
-    const tier = a.stage < 1 ? 0 : a.stage < 10 ? 1 : a.stage < 20 ? 2 : a.stage < 30 ? 3 : 4;
-    if (tier) addMoodEvent(m, cat, WITHDRAWAL[tier], REAGENTS.get(a.path)?.name ?? "it");
-    else clearMoodEvent(m, cat);
-  }
 });
 
 /** a generic COMSIG_ADD_MOOD_EVENT for code that can't import mood directly (food, items) */

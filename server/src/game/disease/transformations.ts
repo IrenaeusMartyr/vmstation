@@ -16,7 +16,7 @@ import { Living } from "../mobs/living";
 import { transferMind } from "../mobs/observer";
 import { Disease, registerDiseaseClass, forceContractDisease, makeDisease } from "./disease";
 import { registerReagentEffect } from "../reagents/effects";
-import { INGEST, INJECT, PATCH, VAPOR, TOUCH } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { createSpell, mindAddSpell } from "../spells/spell";
 import { pollGhosts } from "../ghost_poll";
 import { messageAdmins } from "../announce";
@@ -291,12 +291,12 @@ registerDiseaseClass("/datum/disease/transformation/dragon", asDisease(Transform
 /** ForceContractDisease(new type(), FALSE, TRUE) */
 const contract = (L: Living, path: string) => void forceContractDisease(L, makeDisease(path), false);
 // Patches, swallowing, injection, or breathing it in past whatever covers you
-const injected = (method: number, vol: number, touchProtection = 0) => method === PATCH || method === INGEST || method === INJECT || (method === VAPOR && prob(Math.min(vol, 100) * (1 - touchProtection)));
+const injected = (method: number, vol: number, touchProtection = 0) => method === ReagentMethod.Patch || method === ReagentMethod.Ingest || method === ReagentMethod.Inject || (method === ReagentMethod.Vapor && prob(Math.min(vol, 100) * (1 - touchProtection)));
 registerReagentEffect("/datum/reagent/nanomachines", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/robot"); } });
 registerReagentEffect("/datum/reagent/xenomicrobes", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/xeno"); } });
 registerReagentEffect("/datum/reagent/tranquility", { touch: (L, method, vol, _d, tp) => { if (injected(method, vol, tp)) contract(L, "/datum/disease/transformation/gondola"); } });
 // Anything but a splash
-registerReagentEffect("/datum/reagent/aslimetoxin", { touch: (L, method) => { if (method !== TOUCH) contract(L, "/datum/disease/transformation/slime"); } });
+registerReagentEffect("/datum/reagent/aslimetoxin", { touch: (L, method) => { if (method !== ReagentMethod.Touch) contract(L, "/datum/disease/transformation/slime"); } });
 registerReagentEffect("/datum/reagent/gluttonytoxin", { touch: (L) => contract(L, "/datum/disease/transformation/morph") });
 
 // ---- the bottle of dragon's blood ----

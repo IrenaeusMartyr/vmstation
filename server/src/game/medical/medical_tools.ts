@@ -6,7 +6,7 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { ReagentContainer } from "../reagents/containers";
-import { PATCH } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { Living } from "../mobs/living";
 import { crewMonitorData } from "../machinery/consoles";
 import { openUI, type UIHost } from "../ui";
@@ -39,11 +39,10 @@ export class Medigel extends ReagentContainer {
     }
     log(LogCategory.Attack, `${user.ckey ?? "?"} applied ${this.name} to ${target.ckey ?? target.name}`);
     this.playSound("sound/effects/spray.ogg", 30, true, -6);
-    // trans_to(method = PATCH): it soaks in like a patch
+    // trans_to(method = apply_type): it soaks in like a patch
     const amount = Math.min(this.amountPerTransferFromThis, this.reagents.total);
-    this.reagents.reaction(target, PATCH, amount / this.reagents.total);
     const r = (target as Living & { reagents?: Medigel["reagents"] }).reagents;
-    if (r) this.reagents.transferTo(r, amount, 1, PATCH);
+    if (r) this.reagents.transferTo(r, amount, 1, true, false, ReagentMethod.Patch);
   }
 }
 

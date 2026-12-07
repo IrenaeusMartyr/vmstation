@@ -150,7 +150,7 @@ export class Slime extends SimpleAnimal {
     if (this.stat === Stat.Conscious) {
       this.handleNutrition();
       if (this.destroyed) return;
-      for (const r of [...this.reagents.list]) this.reagents.remove(r.path, 0.5 * 0.2 * this.reagents.list.length);
+      for (const r of [...this.reagents.list]) this.reagents.remove(r.type, 0.5 * 0.2 * this.reagents.list.length);
       this.handleTargets();
       if (!this.client) {
         this.handleMood();

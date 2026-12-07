@@ -352,7 +352,7 @@ export class DeepFryer extends Machinery {
   override process() {
     const C = this.reagents.get(COOKING_OIL);
     if (!C) return;
-    this.reagents.temperature = Number(resolvedVars(COOKING_OIL).fryTemperature) || 450;
+    this.reagents.chemTemp = Number(resolvedVars(COOKING_OIL).fryTemperature) || 450;
     if (this.frying) {
       // Fried foods gain more of the oil thanks to space magic
       this.reagents.transferTo(this.frying.reagents, this.oilUse, this.frySpeed * 3);

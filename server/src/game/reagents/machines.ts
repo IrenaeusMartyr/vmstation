@@ -9,7 +9,8 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
-import { Reagents, REAGENTS, reagentName, TOUCH } from "./holder";
+import { Reagents, REAGENTS, reagentName } from "./holder";
+import { ReagentMethod } from "./reagent";
 import { ReagentContainer, GlassContainer, Snack } from "./containers";
 import { log, LogCategory } from "../../log";
 import { clamp, prob } from "../util";
@@ -63,7 +64,7 @@ export class ChemDispenser extends Machinery implements UIHost {
       energy: Math.round(this.energy),
       maxEnergy: this.maxEnergy,
       reagents: list.filter((p) => REAGENTS.has(p)).map((p) => ({ id: p, name: reagentName(p) })),
-      beaker: this.beaker ? { name: this.beaker.name, volume: this.beaker.reagents.total, max: this.beaker.reagents.maxVolume, contents: this.beaker.reagents.list.map((r) => ({ id: r.path, name: reagentName(r.path), volume: Math.round(r.volume * 10) / 10 })) } : null,
+      beaker: this.beaker ? { name: this.beaker.name, volume: this.beaker.reagents.total, max: this.beaker.reagents.maxVolume, contents: this.beaker.reagents.list.map((r) => ({ id: r.type, name: reagentName(r.type), volume: Math.round(r.volume * 10) / 10 })) } : null,
     };
   }
 
@@ -144,7 +145,7 @@ export class ChemMaster extends Machinery implements UIHost {
     return super.attackBy(item, user);
   }
   uiData() {
-    const list = (r: Reagents) => r.list.map((e) => ({ id: e.path, name: reagentName(e.path), volume: Math.round(e.volume * 10) / 10 }));
+    const list = (r: Reagents) => r.list.map((e) => ({ id: e.type, name: reagentName(e.type), volume: Math.round(e.volume * 10) / 10 }));
     return {
       beaker: this.beaker ? { name: this.beaker.name, volume: this.beaker.reagents.total, contents: list(this.beaker.reagents) } : null,
       buffer: list(this.buffer),
@@ -187,7 +188,7 @@ export class ChemMaster extends Machinery implements UIHost {
         const count = clamp(Math.round(Number(params.count) || 1), 1, 20);
         const per = Math.min(kind === "pill" ? 50 : kind === "patch" ? 40 : 30, this.buffer.total / count);
         if (per <= 0) return false;
-        const name = String(params.name ?? "").replace(/[<>]/g, "").slice(0, 30) || this.buffer.list.map((e) => reagentName(e.path)).join("-").slice(0, 30);
+        const name = String(params.name ?? "").replace(/[<>]/g, "").slice(0, 30) || this.buffer.list.map((e) => reagentName(e.type)).join("-").slice(0, 30);
         // The CondiMaster makes condiment packs and bottles instead of pills and bottles, and no patches
         if (this.condi) {
           if (kind === "patch") return false;
@@ -253,7 +254,7 @@ export class ReagentDispenserTank extends Structure {
     }
     if (severity <= 2) {
       const t = this.getTurf();
-      if (t) this.reagents.reaction(t, TOUCH);
+      if (t) this.reagents.reaction(t, ReagentMethod.Touch);
       this.qdel();
     }
   }

@@ -13,7 +13,6 @@ import { Trait } from "../engine/traits";
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import type { Player } from "../net/player";
-import { addAddiction, addictionsOf } from "./reagents/addiction";
 import { REAGENTS } from "./reagents/holder";
 import { prob, pick, rand } from "./util";
 import { addMoodEvent, clearMoodEvent, moodOf } from "./mood";
@@ -170,7 +169,7 @@ const JUNKIE_DRUGS = ["/datum/reagent/drug/crank", "/datum/reagent/drug/krokodil
 function junkieSpawn(h: Human, q: Held, smoker: boolean) {
   const reagent = smoker ? "/datum/reagent/drug/nicotine" : pick(JUNKIE_DRUGS);
   q.data.reagent = reagent;
-  addAddiction(h, reagent);
+  h.reagents.addAddiction(reagent);
   let container: Item;
   if (smoker) {
     container = spawnAt(h, pick(CIG_PACKS));
@@ -357,8 +356,8 @@ function relapse(h: Human, q: Held) {
   if (now < Number(q.data.next ?? 0)) return;
   q.data.next = now + 30_000;
   const reagent = String(q.data.reagent ?? "");
-  if (!reagent || addictionsOf(h).some((a) => a.path === reagent)) return;
-  addAddiction(h, reagent);
+  if (!reagent || h.reagents.addictionList.some((A) => A.isType(reagent))) return;
+  h.reagents.addAddiction(reagent);
   h.toChat(`<span class='danger'>You thought you kicked it, but you suddenly feel like you need ${escapeHtml(REAGENTS.get(reagent)?.name ?? "it")} again...</span>`);
 }
 

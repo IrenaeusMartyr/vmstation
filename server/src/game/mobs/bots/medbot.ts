@@ -11,7 +11,8 @@ import { Trait } from "../../../engine/traits";
 import { dirTo, turnAround } from "@vmstation/shared";
 import { Bot, BotMode, DEFAULT_SCAN_RANGE, MED_BOT } from "./bot";
 import { Carbon, Human } from "../human";
-import { REAGENTS, INJECT, reagentName } from "../../reagents/holder";
+import { REAGENTS, reagentName } from "../../reagents/holder";
+import { ReagentMethod } from "../../reagents/reagent";
 import { diseasesOf, HIDDEN_SCANNER, HIDDEN_PANDEMIC, DISEASE_SEVERITY_POSITIVE, DISEASE_SPREAD_AIRBORNE } from "../../disease/disease";
 import { chemscan } from "../../medical/medical";
 import { doSparks } from "../../effects/effects";
@@ -334,7 +335,7 @@ export class Medbot extends Bot {
     const t = this.healThreshold;
     // Injured, using a beaker, and missing one of its reagents (the original checks toxin damage twice, and not burns)
     if (this.reagentGlass && this.useBeaker && (C.getBruteLoss() >= t || C.toxLoss >= t || C.toxLoss >= t || C.oxyLoss >= t + 15)) {
-      for (const R of this.reagentGlass.reagents.list) if (!C.reagents.has(R.path)) return true;
+      for (const R of this.reagentGlass.reagents.list) if (!C.reagents.has(R.type)) return true;
     }
     // Injured enough, and not already medicated
     if (!this.has(C, this.treatmentBruteAvoid) && C.getBruteLoss() >= t && !this.has(C, this.treatmentBrute)) return true;
@@ -391,7 +392,7 @@ export class Medbot extends Bot {
       // An injured patient without one of the beaker's reagents gets that first
       if (reagentId && this.useBeaker && this.reagentGlass?.reagents.total) {
         for (const R of this.reagentGlass.reagents.list) {
-          if (!C.reagents.has(R.path) && !this.checkOverdose(this.patient, R.path, this.injectionAmount)) {
+          if (!C.reagents.has(R.type) && !this.checkOverdose(this.patient, R.type, this.injectionAmount)) {
             reagentId = "internal_beaker";
             break;
           }
@@ -418,10 +419,10 @@ export class Medbot extends Bot {
           const glass = this.reagentGlass;
           if (this.useBeaker && glass?.reagents.total) {
             const fraction = Math.min(this.injectionAmount / glass.reagents.total, 1);
-            const reagentlist = glass.reagents.list.map((R) => `${reagentName(R.path)} (${R.volume}u)`).join(", ");
+            const reagentlist = glass.reagents.list.map((R) => `${reagentName(R.type)} (${R.volume}u)`).join(", ");
             log(LogCategory.Attack, `${this.name} injected ${patient.ckey ?? "npc"}/${patient.name} (beaker source, ${reagentlist}:${this.injectionAmount})`);
-            glass.reagents.reaction(patient, INJECT, fraction);
-            glass.reagents.transferTo(patient.reagents, this.injectionAmount, 1, INJECT);
+            glass.reagents.reaction(patient, ReagentMethod.Inject, fraction);
+            glass.reagents.transferTo(patient.reagents, this.injectionAmount, 1);
           }
         } else {
           patient.reagents.add(reagentId, this.injectionAmount);

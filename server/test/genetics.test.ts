@@ -90,8 +90,7 @@ test("genetics", async () => {
 
   // Mutadone clears it
   victim.reagents.add("/datum/reagent/medicine/mutadone", 5);
-  const { metabolize } = await import("../src/game/reagents/effects");
-  metabolize(victim, 2);
+  victim.reagents.metabolize(victim, true);
   assert.ok(!vd.getMutation(M.HULK), "mutadone");
   assert.ok(!victim.hasTrait("stunimmune"), "no longer stun immune");
 
@@ -110,7 +109,7 @@ test("genetics", async () => {
   const md = G.getDNA(monkey);
   assert.ok(md.getMutation(M.RACEMUT), "monkeys are monkeys");
   monkey.reagents.add("/datum/reagent/medicine/mutadone", 5);
-  metabolize(monkey, 2);
+  monkey.reagents.metabolize(monkey, true);
   assert.ok(monkey.destroyed, "monkey gone");
   assert.ok(md.holder.isType("/mob/living/carbon/human"), "a human stands where the monkey was");
 

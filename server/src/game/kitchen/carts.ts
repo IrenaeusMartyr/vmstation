@@ -26,7 +26,7 @@ function transferId(from: Reagents, to: Reagents, path: string, amount: number) 
   if (!entry || n <= 0) return 0;
   const data = entry.data;
   from.remove(path, n);
-  to.add(path, n, data, from.temperature, true);
+  to.add(path, n, data, from.chemTemp, true);
   return n;
 }
 
@@ -84,11 +84,11 @@ export class IceCreamVat extends Machinery implements UIHost {
     html += "</div><br>";
     if (this.beaker) {
       html += "<b>BEAKER CONTENT</b><br><div class='statusDisplay'>";
-      for (const r of this.beaker.reagents.list) html += `${e(rname(r.path))}: ${Math.round(r.volume * 10) / 10}u<br>`;
+      for (const r of this.beaker.reagents.list) html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10}u<br>`;
       html += `${link("refill", "<b>Refill from beaker</b>")}</div>`;
     }
     html += "<br><b>VAT CONTENT</b><br>";
-    for (const r of this.reagents.list) html += `${e(rname(r.path))}: ${Math.round(r.volume * 10) / 10} ${link("dispose", "Purge", { path: r.path })}<br>`;
+    for (const r of this.reagents.list) html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10} ${link("dispose", "Purge", { path: r.type })}<br>`;
     return { html };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
@@ -132,8 +132,8 @@ export class IceCreamVat extends Machinery implements UIHost {
   refillFromBeaker() {
     if (!this.beaker) return;
     for (const r of [...this.beaker.reagents.list]) {
-      if (!VAT_REAGENTS.includes(r.path)) continue;
-      transferId(this.beaker.reagents, this.reagents, r.path, r.volume);
+      if (!VAT_REAGENTS.includes(r.type)) continue;
+      transferId(this.beaker.reagents, this.reagents, r.type, r.volume);
       this.say("Internalizing reagent.");
       this.playSound("sound/items/drink.ogg", 25, true);
     }
@@ -307,14 +307,14 @@ export class FoodCart extends Machinery implements UIHost {
     let html = `<br><b>STORED INGREDIENTS AND DRINKS</b><br><div class='statusDisplay'>Remaining glasses: ${this.glasses}<br>`;
     html += `Portion: ${link("portion", String(this.portion), {}, " data-prompt='How much drink do you want to dispense per glass?'")}<br>`;
     for (const r of this.reagents.list) {
-      html += `${e(rname(r.path))}: ${Math.round(r.volume * 10) / 10} ${link("dispose", "Purge", { path: r.path })}`;
-      if (this.glasses > 0) html += ` ${link("pour", "Pour in a glass", { path: r.path })}`;
-      html += ` ${link("mix", "Add to the mixer", { path: r.path })}<br>`;
+      html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10} ${link("dispose", "Purge", { path: r.type })}`;
+      if (this.glasses > 0) html += ` ${link("pour", "Pour in a glass", { path: r.type })}`;
+      html += ` ${link("mix", "Add to the mixer", { path: r.type })}<br>`;
     }
     html += "</div><br><b>MIXER CONTENTS</b><br><div class='statusDisplay'>";
     for (const r of this.mixer.list) {
-      html += `${e(rname(r.path))}: ${Math.round(r.volume * 10) / 10} ${link("transfer", "Transfer back", { path: r.path })}`;
-      if (this.glasses > 0) html += ` ${link("m_pour", "Pour in a glass", { path: r.path })}`;
+      html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10} ${link("transfer", "Transfer back", { path: r.type })}`;
+      if (this.glasses > 0) html += ` ${link("m_pour", "Pour in a glass", { path: r.type })}`;
       html += "<br>";
     }
     html += "</div><br><b>STORED FOOD</b><br><div class='statusDisplay'>";

@@ -307,6 +307,8 @@ export class Carbon extends Living {
   internal: Item | null = null;
   /** What's in your bloodstream (and stomach, the original didn't bother separating them in 2019 either) */
   reagents = new Reagents(1000, this);
+  /** metabolism_efficiency: how fast reagents are used up; medicines stay longer with a better metabolism */
+  metabolismEfficiency = 1;
   /** Gets added to by gross food. Too much = puke */
   disgust = 0;
 

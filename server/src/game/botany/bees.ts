@@ -12,8 +12,8 @@ import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
-import { REAGENTS, Reagents, reagentName, INJECT, TOUCH } from "../reagents/holder";
-import { touchReagents } from "../reagents/effects";
+import { REAGENTS, Reagents, reagentName } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { ReagentContainer, Syringe } from "../reagents/containers";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -138,7 +138,7 @@ export class Bee extends HostileAnimal {
     // the queen's sting touches, a worker's injects
     const sting = new Reagents(1, null);
     sting.add(this.beegent, 1, null, 300, true);
-    touchReagents(sting, t, this.isqueen ? TOUCH : INJECT);
+    sting.reaction(t, this.isqueen ? ReagentMethod.Touch : ReagentMethod.Inject);
     r.add(this.beegent, rand(1, 5));
   }
   /** handle_automated_action() and the bee side of FindTarget/AttackingTarget for trays and the hive */
@@ -250,7 +250,7 @@ export class QueenBeeItem extends Item {
           user.visibleMessage(`<span class='notice'>${e(user.name)} injects ${e(this.name)} with royal bee jelly, causing it to split into two bees, MORE BEES!</span>`, `<span class='warning'>You inject ${e(this.name)} with royal bee jelly, causing it to split into two bees, MORE BEES!</span>`);
         } else user.toChat("<span class='warning'>You don't have enough royal bee jelly to split a bee in two!</span>");
       } else {
-        const R = S.list.slice().sort((a, b) => b.volume - a.volume)[0]?.path ?? null;
+        const R = S.list.slice().sort((a, b) => b.volume - a.volume)[0]?.type ?? null;
         if (R && S.has(R, 5) && this.queen) {
           S.remove(R, 5);
           this.queen.assignReagent(R);

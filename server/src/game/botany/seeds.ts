@@ -10,7 +10,8 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
-import { REAGENTS, reagentName, randomReagentId, INJECT } from "../reagents/holder";
+import { REAGENTS, reagentName, randomReagentId } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
 import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -293,7 +294,7 @@ export class TraitGene extends PlantGene {
     if (!L.reagents || !L.canInject(null, false)) return;
     const amount = Math.max(1, S0(G).potency * 0.2);
     const fraction = Math.min(amount / G.reagents.total, 1);
-    G.reagents.reaction(L, INJECT, fraction);
+    G.reagents.reaction(L, ReagentMethod.Inject, fraction);
     G.reagents.transferTo(L.reagents, amount);
     target.toChat(`<span class='danger'>You are pricked by ${e(G.name)}!</span>`);
   }

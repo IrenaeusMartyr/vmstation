@@ -212,8 +212,11 @@ export class Surgery {
   operatedBodypart: PartInfo | null;
   /** state the procedure keeps between steps (healing's antispam) */
   data: Record<string, unknown> = {};
+  /** Added to the success chance of every step; sterilising alcohol raises it */
+  successMultiplier: number;
   constructor(def: SurgeryDef, target: Living, location: string, part: PartInfo | null) {
     this.def = def;
+    this.successMultiplier = def.successMultiplier;
     this.target = target;
     this.location = location;
     this.operatedBodypart = part;
@@ -262,7 +265,7 @@ export class Surgery {
     else if (has("/obj/machinery/stasis")) p = 0.9;
     else if (has("/obj/structure/table")) p = 0.8;
     else if (has("/obj/structure/bed")) p = 0.7;
-    return p + this.def.successMultiplier;
+    return p + this.successMultiplier;
   }
 }
 const SURGICAL_TOOL = 1 << 10;

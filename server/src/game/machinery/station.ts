@@ -589,7 +589,7 @@ export class ChemHeater extends Machinery {
     const opts = [
       { id: "power", name: this.on ? "Turn off" : "Turn on" },
       ...[273, 300, 374, 400, 474, 600, 800].map((k) => ({ id: `t${k}`, name: `Target: ${k} K${k === this.targetTemperature ? " (set)" : ""}` })),
-      ...(this.beaker ? [{ id: "eject", name: `Eject beaker (${Math.round(this.beaker.reagents.temperature)} K)` }] : []),
+      ...(this.beaker ? [{ id: "eject", name: `Eject beaker (${Math.round(this.beaker.reagents.chemTemp)} K)` }] : []),
     ];
     user.client?.openWindow({ id: `picker:chemheater${this.id}`, kind: "picker", title: "Chemical heater", width: 280, height: 320, data: { ui: "chemheater", action: "opt", arg: "opt", extra: { m: this.id }, options: opts } });
     return true;
@@ -598,7 +598,7 @@ export class ChemHeater extends Machinery {
     super.process(seconds);
     const r = this.beaker?.reagents;
     if (!this.on || !r || r.total <= 0 || this.stat & (NOPOWER | BROKEN)) return undefined;
-    const diff = this.targetTemperature - r.temperature;
+    const diff = this.targetTemperature - r.chemTemp;
     if (Math.abs(diff) > 0.5) r.heat(Math.sign(diff) * Math.min(Math.abs(diff), 10 * seconds + Math.abs(diff) * 0.2));
     return undefined;
   }

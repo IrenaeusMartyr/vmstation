@@ -12,7 +12,6 @@ import { takeOverallDamage, getDamagedBodyparts, BODYPART_ORGANIC } from "../mob
 import { getDNA, hasDNA, randmut, domutcheck } from "../genetics/dna";
 import { badMutations, notGoodMutations, getInitializedMutation, RACEMUT, type Mutation } from "../genetics/mutation";
 import { locationAccessible } from "../medical/surgery";
-import { metabolize } from "../reagents/effects";
 import { getLumcount } from "../lighting";
 import { airOf } from "../atmos/air";
 import { MOLES_GAS_VISIBLE } from "../atmos/gas";
@@ -703,8 +702,8 @@ class MetabolicBoost extends Heal {
   override heal(C: Living, _A: AdvanceDisease) {
     if (!(C instanceof Carbon)) return;
     // This works without a liver: the virus is metabolizing by itself
-    metabolize(C, 2, true);
-    if (this.tripleMetabolism) metabolize(C, 2, true);
+    C.reagents.metabolize(C, true);
+    if (this.tripleMetabolism) C.reagents.metabolize(C, true);
     if (C instanceof Human) {
       C.overeatduration = Math.max(C.overeatduration - 2, 0);
       // Hunger depletes ten times as fast
@@ -1064,7 +1063,7 @@ class MindRestoration extends Symptom {
       M.confused = Math.max(0, M.confused - 2);
       if (this.purgeAlcohol) {
         // remove_all_type(/datum/reagent/consumable/ethanol, 3)
-        if (R) for (const r of [...R.list]) if (r.path.startsWith("/datum/reagent/consumable/ethanol")) R.remove(r.path, 3);
+        if (R) for (const r of [...R.list]) if (r.type.startsWith("/datum/reagent/consumable/ethanol")) R.remove(r.type, 3);
         if (M instanceof Human) M.drunkenness = Math.max(M.drunkenness - 5, 0);
       }
     }

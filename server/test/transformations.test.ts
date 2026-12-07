@@ -10,7 +10,7 @@ test("transformation diseases", async () => {
   const { Trait } = await import("../src/engine/traits");
   const { diseasesOf, makeDisease, forceContractDisease } = await import("../src/game/disease/disease");
   const T = await import("../src/game/disease/transformations");
-  const { INJECT } = await import("../src/game/reagents/holder");
+  const { ReagentMethod: { Inject: INJECT } } = await import("../src/game/reagents/reagent");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));

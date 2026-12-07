@@ -16,7 +16,8 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { SSfastprocess } from "../../controllers/subsystems";
 import { Living } from "../mobs/living";
-import { Reagents, VAPOR } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { Structure, PASSGLASS } from "../objects/structures";
 import { makeSlippery } from "../slippery";
 import { Hotspot, airUpdate, airUpdateTurf, moveUpdateAir } from "../atmos/air";
@@ -97,13 +98,13 @@ export class Foam extends Obj {
       if (!(O instanceof Obj) || O === this || O.type === this.type) continue;
       // Hidden under the floor
       if ((here as Turf & { intact?: boolean }).intact && (O as Obj & { level?: number }).level === 1) continue;
-      if (this.lifetime % this.reagentDivisor) this.reagents.reaction(O, VAPOR, fraction);
+      if (this.lifetime % this.reagentDivisor) this.reagents.reaction(O, ReagentMethod.Vapor, fraction);
     }
     let hit = 0;
     for (const L of [...here.contents]) if (L instanceof Living) hit += this.foamMob(L);
     // So the decrease from the mobs hit and the natural decrease don't add up
     if (hit) this.lifetime++;
-    if (this.lifetime % this.reagentDivisor) this.reagents.reaction(here, VAPOR, fraction);
+    if (this.lifetime % this.reagentDivisor) this.reagents.reaction(here, ReagentMethod.Vapor, fraction);
 
     if (--this.amount < 0) return;
     this.spreadFoam();
@@ -118,7 +119,7 @@ export class Foam extends Obj {
     if (this.lifetime < 1) return 0;
     if (!(L instanceof Living)) return 0;
     const fraction = 1 / this.initialReagentDivisor();
-    if (this.lifetime % this.reagentDivisor) this.reagents.reaction(L, VAPOR, fraction);
+    if (this.lifetime % this.reagentDivisor) this.reagents.reaction(L, ReagentMethod.Vapor, fraction);
     this.lifetime--;
     return 1;
   }

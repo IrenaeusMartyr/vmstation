@@ -20,6 +20,7 @@ import { HoodedSuit } from "../items/clothing_toggles";
 import { BallisticGun, Bola, type Projectile } from "../combat/weapons";
 import { beam } from "../effects/beam";
 import { registerReagentEffect } from "../reagents/effects";
+import { ReagentMethod } from "../reagents/reagent";
 import { SSshuttle } from "../shuttle/emergency";
 import { security, priorityAnnounce } from "../announce";
 import { registerUI } from "../ui";
@@ -272,7 +273,7 @@ export class CultBlindfold extends Item {
 registerReagentEffect("fuel/unholywater", {
   touch: (m, method, volume) => {
     // Splashed or sprayed, a quarter of it soaks in
-    if ((method === 0 || method === 3) && m instanceof Human) m.reagents?.add("/datum/reagent/fuel/unholywater", volume / 4);
+    if ((method === ReagentMethod.Touch || method === ReagentMethod.Vapor) && m instanceof Human) m.reagents?.add("/datum/reagent/fuel/unholywater", volume / 4);
   },
   life: (m, _r, holder) => {
     if (isCultist(m)) {

@@ -23,7 +23,8 @@ import { Human, Carbon } from "../mobs/human";
 import { Wall, RWall, Mineral, Space, Floor, AsteroidFloor } from "../turfs/turfs";
 import { mineralScanPulse } from "../items/scanners";
 import { dismember } from "../mobs/limbs";
-import { Reagents, TOUCH } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { SSobj } from "../../controllers/subsystems";
 import { log, LogCategory } from "../../log";
 import { MechEquipment, MECHA_MELEE, MECHA_RANGED } from "./equipment_base";
@@ -276,8 +277,8 @@ export class MechExtinguisher extends MechEquipment {
           if (next && !next.density) w.forceMove(next);
           const here = w.getTurf();
           if (here) {
-            r.reaction(here, TOUCH);
-            for (const at of here.contents) r.reaction(at, TOUCH);
+            r.reaction(here, ReagentMethod.Touch);
+            for (const at of here.contents) r.reaction(at, ReagentMethod.Touch);
           }
           if (w.getTurf() === goal.getTurf()) break;
           await sleep(2);

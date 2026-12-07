@@ -9,7 +9,7 @@ test("virology", async () => {
   const { world } = await import("../src/engine/world");
   const { AdvanceDisease, makeSymptom, archiveDiseases } = await import("../src/game/disease/advance");
   const { diseasesOf, resistancesOf, forceContractDisease } = await import("../src/game/disease/disease");
-  const { INJECT } = await import("../src/game/reagents/holder");
+  const { ReagentMethod: { Inject: INJECT } } = await import("../src/game/reagents/reagent");
   await bootGame();
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }

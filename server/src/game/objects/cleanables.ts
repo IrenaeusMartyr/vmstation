@@ -6,7 +6,8 @@ import type { Atom } from "../../engine/atom";
 import { Living } from "../mobs/living";
 import { Carbon, Human, VOMIT_PURPLE, VOMIT_TOXIC } from "../mobs/human";
 import { addInfective, getStaticViruses } from "../disease/infective";
-import { REAGENTS, type Reagents } from "../reagents/holder";
+import type { Reagents } from "../reagents/holder";
+import { ConsumableReagent } from "../reagents/food_reagents";
 import { pick } from "../util";
 
 /** MAX_SHOE_BLOODINESS and BLOOD_AMOUNT_PER_DECAL */
@@ -40,8 +41,7 @@ function clearReagentsToVomitPool(M: Carbon, V: Atom) {
   const pool = (V as Atom & { reagents?: Reagents }).reagents;
   if (pool) M.reagents.transferTo(pool, M.reagents.total / 10);
   for (const R of [...M.reagents.list]) {
-    if (!R.path.startsWith("/datum/reagent/consumable")) continue;
-    if ((REAGENTS.get(R.path)?.nutrimentFactor ?? 0) > 0) M.reagents.remove(R.path, R.volume);
+    if (R instanceof ConsumableReagent && R.nutrimentFactor > 0) M.reagents.remove(R.type, R.volume);
   }
 }
 

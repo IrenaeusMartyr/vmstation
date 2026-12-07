@@ -9,7 +9,8 @@ import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { prompts } from "../input";
-import { INJECT, Reagents } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
@@ -136,8 +137,8 @@ class SleepyPen extends Pen {
     if (!super.stab(target, user, stealth)) return false;
     const R = this.reagents;
     if (R.total && target instanceof Carbon) {
-      R.reaction(target, INJECT, R.total);
-      R.transferTo(target.reagents, R.total, 1, INJECT);
+      R.reaction(target, ReagentMethod.Inject, R.total);
+      R.transferTo(target.reagents, R.total, 1);
     }
     return true;
   }

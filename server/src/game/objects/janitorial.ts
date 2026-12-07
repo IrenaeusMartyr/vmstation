@@ -8,7 +8,8 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Structure } from "./structures";
 import { Living } from "../mobs/living";
-import { Reagents, TOUCH } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { OpenTurf } from "../turfs/turfs";
 
 function cleanTurf(t: Atom) {
@@ -40,7 +41,7 @@ export class Mop extends Item {
     user.visibleMessage(`${escapeHtml(user.name)} begins to clean ${escapeHtml(t.name)} with ${escapeHtml(this.name)}.`);
     if (!(await user.doAfter(30, t))) return;
     cleanTurf(t);
-    this.reagents.reaction(t, TOUCH, 0.2);
+    this.reagents.reaction(t, ReagentMethod.Touch, 0.2);
     this.reagents.removeAll(1);
     user.toChat(`<span class='notice'>You finish mopping.</span>`);
   }

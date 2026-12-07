@@ -11,7 +11,8 @@ import { registerType } from "../engine/registry";
 import { resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
-import { Reagents, TOUCH, INGEST } from "./reagents/holder";
+import { Reagents } from "./reagents/holder";
+import { ReagentMethod } from "./reagents/reagent";
 import { stationTime, prob } from "./util";
 
 const e = escapeHtml;
@@ -205,9 +206,9 @@ export class ForensicScanner extends Item {
       prints = [...(d?.fingerprints ?? [])];
       const r = (a as Atom & { reagents?: Reagents }).reagents;
       for (const x of r?.list ?? []) {
-        reagents.push([String(resolvedVars(x.path).name ?? x.path), x.volume]);
+        reagents.push([String(resolvedVars(x.type).name ?? x.type), x.volume]);
         const data = (x as { data?: { bloodDNA?: string; bloodType?: string } }).data;
-        if (x.path === "/datum/reagent/blood" && data?.bloodDNA) blood.set(data.bloodDNA, data.bloodType ?? "?");
+        if (x.type === "/datum/reagent/blood" && data?.bloodDNA) blood.set(data.bloodDNA, data.bloodType ?? "?");
       }
     }
     const wait = () => new Promise((res) => setTimeout(res, process.env.VMSTATION_ENV === "testing" ? 1 : 3000));
@@ -324,10 +325,10 @@ export class Rag extends Item {
     if (target instanceof Living && target.isType("/mob/living/carbon") && this.reagents.total) {
       const c = target as Living & { reagents?: Reagents; isMouthCovered?(): boolean };
       if (user.intent === "harm" && !c.isMouthCovered?.() && c.reagents) {
-        this.reagents.transferTo(c.reagents, this.reagents.total, 1, INGEST);
+        this.reagents.transferTo(c.reagents, this.reagents.total, 1, true, false, ReagentMethod.Ingest);
         c.visibleMessage(`<span class='danger'>${e(user.name)} has smothered ${e(c.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has smothered you with ${e(this.name)}!</span>`, "<span class='italics'>You hear some struggling and muffled cries of surprise.</span>");
       } else {
-        this.reagents.reaction(c, TOUCH);
+        this.reagents.reaction(c, ReagentMethod.Touch);
         this.reagents.clear();
         c.visibleMessage(`<span class='notice'>${e(user.name)} has touched ${e(c.name)} with ${e(this.name)}.</span>`);
       }

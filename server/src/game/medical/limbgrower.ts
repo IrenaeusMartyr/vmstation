@@ -89,11 +89,11 @@ export class LimbGrower extends Machinery implements UIHost {
   uiData() {
     const link = (label: string, act: string, p: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${e(label)}</a>`;
     const synth = this.reagents.get(SYNTHFLESH)?.volume ?? 0;
-    const printout = `<div class='statusDisplay'><b>Total amount:</b> ${Math.round(this.reagents.total)} / ${this.reagents.maxVolume}<br>${this.reagents.list.map((r) => `${e(r.path.split("/").pop() ?? r.path)}: ${Math.round(r.volume)}`).join("<br>") || "Nothing stored."}</div>`;
+    const printout = `<div class='statusDisplay'><b>Total amount:</b> ${Math.round(this.reagents.total)} / ${this.reagents.maxVolume}<br>${this.reagents.list.map((r) => `${e(r.type.split("/").pop() ?? r.type)}: ${Math.round(r.volume)}`).join("<br>") || "Nothing stored."}</div>`;
     let html = "";
     if (this.screen === "chemical") {
       html += link("Return to main menu", "menu", { to: "main" }) + "<div class='statusDisplay'><h3>Browsing Chemical Storage:</h3>";
-      for (const r of this.reagents.list) html += `${e(r.path.split("/").pop() ?? r.path)}: ${Math.round(r.volume)} ${link("Purge", "dispose", { path: r.path })}<br>`;
+      for (const r of this.reagents.list) html += `${e(r.type.split("/").pop() ?? r.type)}: ${Math.round(r.volume)} ${link("Purge", "dispose", { path: r.type })}<br>`;
       html += "</div>";
     } else if (this.screen === "category" && this.selectedCategory) {
       html += link("Return to main menu", "menu", { to: "main" }) + `<div class='statusDisplay'><h3>Browsing ${e(this.selectedCategory)}:</h3>` + printout;

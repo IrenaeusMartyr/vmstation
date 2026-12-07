@@ -16,7 +16,8 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
-import { Reagents, TOUCH, INGEST } from "../reagents/holder";
+import { Reagents } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import { pick } from "../util";
@@ -186,9 +187,9 @@ export class ChemSmoke extends Smoke {
       if (AM.type === this.type) continue;
       // Hidden under the floor
       if ((T as Turf & { intact?: boolean }).intact && (AM as Atom & { level?: number }).level === 1) continue;
-      this.reagents.reaction(AM, TOUCH, fraction);
+      this.reagents.reaction(AM, ReagentMethod.Touch, fraction);
     }
-    this.reagents.reaction(T, TOUCH, fraction);
+    this.reagents.reaction(T, ReagentMethod.Touch, fraction);
     return 1;
   }
   override smokeMob(M: Living): boolean {
@@ -197,7 +198,7 @@ export class ChemSmoke extends Smoke {
     if ((M as Carbon & { internal?: Item | null }).internal || hasSmokeProtection(M)) return false;
     const fraction = 1 / (initial<number>(this.type, "lifetime") ?? 10);
     this.reagents.copyTo(M.reagents, fraction * this.reagents.total);
-    this.reagents.reaction(M, INGEST, fraction);
+    this.reagents.reaction(M, ReagentMethod.Ingest, fraction);
     return true;
   }
 }
@@ -242,7 +243,7 @@ export class ChemSmokeSpread extends SmokeSpread {
     this.amount = radius;
     carry.copyTo(this.chemholder, carry.total);
     if (!silent) {
-      const contained = carry.list.map((R) => ` ${R.path.split("/").pop()} `).join("");
+      const contained = carry.list.map((R) => ` ${R.type.split("/").pop()} `).join("");
       const where = this.location ? `${this.location.area.name} (${this.location.x}, ${this.location.y}, ${this.location.z})` : "nowhere";
       const key = (carry.owner as (Atom & { fingerprintslast?: string | null }) | null)?.fingerprintslast ?? null;
       messageAdmins(`Smoke: (${where})${contained ? `[${contained}]` : ""}. ${key ? `Key: ${key}` : "No associated key"}.`);

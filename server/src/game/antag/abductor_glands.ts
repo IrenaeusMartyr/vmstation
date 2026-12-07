@@ -243,7 +243,7 @@ class HealGland extends Gland {
     }
     if (o.toxLoss > 40) return void this.replaceBlood();
     let toxAmount = 0;
-    for (const R of o.reagents.list) if (R.path.startsWith("/datum/reagent/toxin")) toxAmount += R.volume;
+    for (const R of o.reagents.list) if (R.type.startsWith("/datum/reagent/toxin")) toxAmount += R.volume;
     if (toxAmount > 10) return void this.replaceBlood();
     if (o.bloodVolume < BLOOD_VOLUME_OKAY) {
       o.bloodVolume = BLOOD_VOLUME_NORMAL;
@@ -337,9 +337,9 @@ class HealGland extends Gland {
     if (o.bloodVolume < BLOOD_VOLUME_NORMAL) keepGoing = true;
     if (o.toxLoss) keepGoing = true;
     for (const R of [...o.reagents.list]) {
-      if (!R.path.startsWith("/datum/reagent/toxin")) continue;
-      o.reagents.remove(R.path, 4);
-      if (o.reagents.has(R.path)) keepGoing = true;
+      if (!R.type.startsWith("/datum/reagent/toxin")) continue;
+      o.reagents.remove(R.type, 4);
+      if (o.reagents.has(R.type)) keepGoing = true;
     }
     if (keepGoing) this.addTimer(() => this.keepReplacingBlood(), 30);
   }

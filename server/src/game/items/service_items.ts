@@ -10,7 +10,7 @@ import { Intent } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Drink, Snack } from "../reagents/containers";
-import { TOUCH } from "../reagents/holder";
+import { ReagentMethod } from "../reagents/reagent";
 import { Human } from "../mobs/human";
 import { addMoodEvent } from "../mood";
 import { rand } from "../util";
@@ -71,7 +71,7 @@ export class CreamPie extends Snack {
     if (this.loc && !this.loc.isTurf()) return; // someone caught us!
     const t = hit.getTurf();
     if (t) world.spawn("/obj/effect/decal/cleanable/food/pie_smudge", t);
-    if (this.reagents?.total) this.reagents.reaction(hit, TOUCH);
+    if (this.reagents?.total) this.reagents.reaction(hit, ReagentMethod.Touch);
     if (hit instanceof Human) {
       if (this.stunning) hit.paralyze(20);
       hit.eyeBlurry = Math.max(hit.eyeBlurry, 1);
