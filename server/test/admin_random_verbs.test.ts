@@ -244,8 +244,17 @@ test("admin random verbs", async () => {
   await handleUIAction(admin, "goals", "remove", { index: goalCount });
   assert.equal(stationGoals.length, goalCount);
 
+  // Modify traits: add from the list, then remove from one source or all of them
+  await run("modify_traits", { id: respawned.id }, "Add", "TRAIT_NOBREATH");
+  assert.ok(respawned.traits.hasFrom(Trait.NoBreath, "adminabuse"));
+  respawned.traits.add(Trait.NoBreath, "other");
+  await run("modify_traits", { id: respawned.id }, "Remove", "TRAIT_NOBREATH", "Specific", "adminabuse");
+  assert.ok(respawned.traits.has(Trait.NoBreath) && !respawned.traits.hasFrom(Trait.NoBreath, "adminabuse"));
+  await run("modify_traits", { id: respawned.id }, "Remove", "TRAIT_NOBREATH", "All");
+  assert.ok(!respawned.traits.has(Trait.NoBreath));
+
   // The right click menu offers the mob verbs to admins
   const { adminContextItems } = await import("../src/game/verbs");
   const items = adminContextItems.flatMap((f) => f(admin, bob));
-  for (const v of ["cmd_admin_subtle_message", "cmd_admin_headset_message", "cmd_admin_godmode", "cmd_admin_gib", "cmd_admin_explosion"]) assert.ok(items.some((i) => i.verb === v), v);
+  for (const v of ["cmd_admin_subtle_message", "cmd_admin_headset_message", "cmd_admin_godmode", "cmd_admin_gib", "cmd_admin_explosion", "modify_traits"]) assert.ok(items.some((i) => i.verb === v), v);
 });

@@ -807,6 +807,98 @@ registerUI("goals", async (p, action, params) => {
   } else if (action === "remove") stationGoals.splice(stationGoals.indexOf(S), 1);
 });
 
+/**
+ * GLOB.traits_by_type[/mob]: the traits an admin can give a mob, by define name. The original also lists TRAIT_DEAF,
+ * TRAIT_HUSK, TRAIT_NEARSIGHT and others that are not traits here (deafness, husking and the like are kept on the mob
+ * by other means); its /obj/item and /obj/item/bodypart lists are left out because items carry no traits here.
+ */
+const MOB_TRAITS = new Map<string, Trait>([
+  ["TRAIT_BLIND", Trait.Blind],
+  ["TRAIT_MUTE", Trait.Mute],
+  ["TRAIT_FAT", Trait.Fat],
+  ["TRAIT_BADDNA", Trait.BadDna],
+  ["TRAIT_CLUMSY", Trait.Clumsy],
+  ["TRAIT_DUMB", Trait.Dumb],
+  ["TRAIT_MONKEYLIKE", Trait.MonkeyLike],
+  ["TRAIT_PACIFISM", Trait.Pacifism],
+  ["TRAIT_IGNORESLOWDOWN", Trait.IgnoreSlowdown],
+  ["TRAIT_DEATHCOMA", Trait.DeathComa],
+  ["TRAIT_FAKEDEATH", Trait.FakeDeath],
+  ["TRAIT_DISFIGURED", Trait.Disfigured],
+  ["TRAIT_XENO_HOST", Trait.XenoHost],
+  ["TRAIT_STUNIMMUNE", Trait.StunImmune],
+  ["TRAIT_SLEEPIMMUNE", Trait.SleepImmune],
+  ["TRAIT_PUSHIMMUNE", Trait.PushImmune],
+  ["TRAIT_SHOCKIMMUNE", Trait.ShockImmune],
+  ["TRAIT_STABLEHEART", Trait.StableHeart],
+  ["TRAIT_RESISTHEAT", Trait.ResistHeat],
+  ["TRAIT_RESISTHEATHANDS", Trait.ResistHeatHands],
+  ["TRAIT_RESISTCOLD", Trait.ResistCold],
+  ["TRAIT_RESISTHIGHPRESSURE", Trait.ResistHighPressure],
+  ["TRAIT_RESISTLOWPRESSURE", Trait.ResistLowPressure],
+  ["TRAIT_RADIMMUNE", Trait.RadImmune],
+  ["TRAIT_VIRUSIMMUNE", Trait.VirusImmune],
+  ["TRAIT_NODISMEMBER", Trait.NoDismember],
+  ["TRAIT_NOFIRE", Trait.NoFire],
+  ["TRAIT_NOHUNGER", Trait.NoHunger],
+  ["TRAIT_EASYDISMEMBER", Trait.EasyDismember],
+  ["TRAIT_LIMBATTACHMENT", Trait.LimbAttachment],
+  ["TRAIT_EASYLIMBDISABLE", Trait.EasyLimbDisable],
+  ["TRAIT_NOBREATH", Trait.NoBreath],
+  ["TRAIT_ANTIMAGIC", Trait.AntiMagic],
+  ["TRAIT_HOLY", Trait.Holy],
+  ["TRAIT_NOCRITDAMAGE", Trait.NoCritDamage],
+  ["TRAIT_NOSLIPWATER", Trait.NoSlipWater],
+  ["TRAIT_NOSLIPALL", Trait.NoSlip],
+  ["TRAIT_NODEATH", Trait.NoDeath],
+  ["TRAIT_NOSOFTCRIT", Trait.NoSoftCrit],
+  ["TRAIT_MINDSHIELD", Trait.Mindshield],
+  ["TRAIT_PARALYSIS_L_ARM", Trait.ParalysisLArm],
+  ["TRAIT_PARALYSIS_R_ARM", Trait.ParalysisRArm],
+  ["TRAIT_PARALYSIS_L_LEG", Trait.ParalysisLLeg],
+  ["TRAIT_PARALYSIS_R_LEG", Trait.ParalysisRLeg],
+  ["TRAIT_DISK_VERIFIER", Trait.DiskVerifier],
+  ["TRAIT_NOMOBSWAP", Trait.NoMobSwap],
+  ["TRAIT_SURGEON", Trait.Surgeon],
+  ["TRAIT_LAW_ENFORCEMENT_METABOLISM", Trait.LawEnforcementMetabolism],
+  ["TRAIT_OIL_FRIED", Trait.OilFried],
+]);
+
+/** modify_traits(): add a trait from the list, or remove one from all or one of its sources */
+async function modifyTraits(p: Player, D: Living): Promise<void> {
+  if (!p.mob) return;
+  const addOrRemove = await prompts.choose(p.mob, "Trait Remove/Add", ["Add", "Remove"]);
+  if (!addOrRemove) return;
+  const available = new Map<string, Trait>();
+  if (addOrRemove === "Add") for (const [name, t] of MOB_TRAITS) available.set(name, t);
+  else {
+    // generate_trait_name_map(): the define name where there is one, otherwise the trait itself
+    const traitNameMap = new Map([...MOB_TRAITS].map(([name, t]) => [t, name]));
+    for (const t of D.traits) available.set(traitNameMap.get(t) ?? t, t);
+  }
+  const chosenName = await prompts.choose(p.mob, "Trait", [...available.keys()]);
+  const chosen = chosenName ? available.get(chosenName) : undefined;
+  if (!chosen) return;
+  if (addOrRemove === "Add") {
+    // No choice of source here, to keep it quick: View Variables can do that
+    D.traits.add(chosen, "adminabuse");
+    return;
+  }
+  const specific = await prompts.choose(p.mob, "Trait Remove/Add", ["All", "Specific"]);
+  if (!specific) return;
+  if (specific === "All") {
+    D.traits.delete(chosen);
+    return;
+  }
+  const source = await prompts.choose(p.mob, "Trait Remove/Add", D.traits.sourcesOf(chosen));
+  if (!source) return;
+  D.traits.delete(chosen, source);
+}
+
+addVerb({ name: "modify_traits", label: "Modify Traits", category: "hidden", rights: R_ADMIN, run: (p, a) => {
+  const D = world.get(Number(a.id));
+  if (D instanceof Living) void modifyTraits(p, D);
+} });
 addVerb({ name: "modify_goals", label: "Modify goals", category: "Debug", rights: R_ADMIN, run: (p) => modifyGoals(p) });
 addVerb({ name: "cmd_admin_list_open_jobs", label: "Manage Job Slots", category: "Admin", rights: R_ADMIN, run: (p) => manageFreeSlots(p) });
 
@@ -825,7 +917,7 @@ adminContextItems.push((p, target) => {
       { label: "Gib", verb: "cmd_admin_gib", args: { id } },
     );
     if (isHuman(target)) items.push({ label: "Headset Message", verb: "cmd_admin_headset_message", args: { id } });
-    if (isLiving(target)) items.push({ label: "Check Contents", verb: "cmd_admin_check_contents", args: { id } });
+    if (isLiving(target)) items.push({ label: "Check Contents", verb: "cmd_admin_check_contents", args: { id } }, { label: "Modify Traits", verb: "modify_traits", args: { id } });
   }
   items.push(
     { label: "Local Narrate", verb: "cmd_admin_local_narrate", args: { id } },

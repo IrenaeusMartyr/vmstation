@@ -149,6 +149,10 @@ export class TraitSet extends Set<Trait> {
       }
     }
   }
+  /** The sources giving a trait */
+  sourcesOf(t: Trait): string[] {
+    return [...(this.map().get(t) ?? [])];
+  }
   /** HAS_TRAIT_FROM() */
   hasFrom(t: Trait, source: string): boolean {
     return !!this.map().get(t)?.has(source);
