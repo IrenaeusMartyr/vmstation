@@ -15,6 +15,7 @@ import { Trait } from "../../engine/traits";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { AntagDatum, AntagTeam, allTeams, printPlayer, printObjectives, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { Objective } from "./objective";
 import type { Mind } from "../mind";
 import { mindOf } from "../mind";
@@ -169,6 +170,8 @@ export abstract class AbductorAntag extends AntagDatum {
         break;
       }
     }
+    // update_abductor_icons_added(): the hidden HUD, which an abductor never leaves
+    joinAntagHud(AntagHudKind.Abductor, this.owner?.current ?? null, "abductor");
   }
 }
 
@@ -249,6 +252,15 @@ export class AbducteeAntag extends AntagDatum {
   override type = "/datum/antagonist/abductee";
   override name = "Abductee";
   override roundendCategory = "abductees";
+  /** apply_innate_effects(): the hidden abductor HUD, through the given body's mind */
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    const mind = mobOverride ? mobOverride.mind : this.owner;
+    joinAntagHud(AntagHudKind.Abductor, mind?.current ?? null, "abductee");
+  }
+  override removeInnateEffects(mobOverride: Mob | null = null): void {
+    const mind = mobOverride ? mobOverride.mind : this.owner;
+    leaveAntagHud(AntagHudKind.Abductor, mind?.current ?? null);
+  }
   override onGain() {
     // give_objective(): a mild trauma, and usually a random objective
     if (this.body) gainTraumaType(this.body, "/datum/brain_trauma/mild", TRAUMA_RESILIENCE_LOBOTOMY);

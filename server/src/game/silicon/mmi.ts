@@ -357,6 +357,7 @@ export class Posibrain extends MMI {
     B.stat = Stat.Conscious;
     transferMind(C, B);
     world.events.emit("removeAllAntag", B);
+    B.mind?.wipeMemory();
     this.updateIcon();
   }
 

@@ -12,6 +12,7 @@ import { escapeHtml } from "../engine/atom";
 import { log, LogCategory } from "../log";
 import type { AntagDatum, AntagTeam } from "./antag/antag";
 import type { Objective } from "./antag/objective";
+import { type AntagHud, transferAntagHuds } from "./antag/antag_hud";
 
 /** MAX_MESSAGE_LEN: the longest a memory can grow */
 const MAX_MEMORY_LENGTH = 1024;
@@ -55,6 +56,13 @@ export class Mind {
   forceEscaped = false;
   /** Recipe types learned from books and the like */
   readonly learnedRecipes = new Set<string>();
+  /** antag_hud: the global antag HUD this mind's body is in */
+  antagHud: AntagHud | null = null;
+  /** team_antag_hud: its team's own HUD */
+  teamAntagHud: AntagHud | null = null;
+  /** antag_hud_icon_state: the icon its body wears, given to the next one */
+  antagHudIconState: string | null = null;
+  teamAntagHudIconState: string | null = null;
 
   constructor(key: string | null) {
     this.key = key;
@@ -80,9 +88,13 @@ export class Mind {
       if (newCharacter.ckey && newCharacter.ckey !== this.key && newCharacter.client) newCharacter.ghostize(true);
     } else this.key = newCharacter.ckey;
     if (newCharacter.mind) newCharacter.mind.current = null;
+    // Taken before the datums move their HUDs, which clears them
+    const globalHudToTransfer = this.antagHud;
+    const teamHudToTransfer = this.teamAntagHud;
     this.current = newCharacter;
     newCharacter.mind = this;
     for (const datum of this.antagDatums) datum.onBodyTransfer(oldCurrent, newCharacter);
+    transferAntagHuds(this, globalHudToTransfer, teamHudToTransfer);
     if (oldCurrent) world.events.emit("mindTransferred", oldCurrent, newCharacter, this);
     if (player && player.mob !== newCharacter) player.setMob(newCharacter);
   }

@@ -15,6 +15,7 @@ import { diseasesOf } from "./disease/disease";
 import { Silicon, Cyborg } from "./mobs/silicon";
 import { Bot, BotMode } from "./mobs/bots/bot";
 import { Mecha } from "./mecha/mecha";
+import { antagHudOverlay } from "./antag/antag_hud";
 
 /** The original hud_type values */
 export enum HudType {
@@ -48,7 +49,21 @@ export function seesHud(viewer: Mob, type: HudType): boolean {
   return hudsOf(viewer).includes(type);
 }
 
+/** Admins with the combo HUD on: the advanced security, medical and diagnostic HUDs */
+const comboDataHudUsers = new WeakSet<Mob>();
+/** toggle_combo_hud()'s add_hud_to() and remove_hud_from() of the three advanced data HUDs */
+export function setComboDataHuds(M: Mob, on: boolean): void {
+  if (on) comboDataHudUsers.add(M);
+  else comboDataHudUsers.delete(M);
+}
+
 function hudsOf(viewer: Mob): HudType[] {
+  const own = ownHudsOf(viewer);
+  if (!comboDataHudUsers.has(viewer)) return own;
+  return [...new Set([...own, HudType.Security, HudType.Medical, HudType.Diagnostic])];
+}
+
+function ownHudsOf(viewer: Mob): HudType[] {
   // Ghosts see the advanced data huds until they toggle them off (show_data_huds)
   if (viewer instanceof Observer) return viewer.dataHudsOn ? [HudType.Security, HudType.Medical, HudType.Diagnostic] : [];
   // A pAI switches its security and medical HUD packages on one at a time
@@ -133,7 +148,7 @@ function diagOverlays(target: Atom, advanced = false): Overlay[] {
 }
 
 /** Other data HUDs that belong to their own modules (DATA_HUD_ABDUCTOR's glands) */
-export const extraHudOverlays: ((viewer: Mob, target: Atom) => Overlay | null)[] = [];
+export const extraHudOverlays: ((viewer: Mob, target: Atom) => Overlay | null)[] = [antagHudOverlay];
 
 game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
   const extra = extraHudOverlays.map((f) => f(viewer, target)).filter((o): o is Overlay => !!o);

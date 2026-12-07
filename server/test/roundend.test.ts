@@ -139,6 +139,10 @@ test("round end", async () => {
   assert.ok(dead.startsWith("<div class='panel redborder'><span class='redtext'>You did not survive the events on"), "did not survive");
   assert.equal(SSticker.modeResult, mode.setRoundResult().modeResult, "the mode result is recorded");
 
+  // Every antag HUD is shown to the players
+  const { AntagHudKind, antagHud } = await import("../src/game/antag/antag_hud");
+  assert.ok(antagHud(AntagHudKind.Traitor).isUser(survivor) && antagHud(AntagHudKind.Cult).isUser(survivor), "the antag HUD reveal");
+
   // Seeing it again: the chat link and the button
   assert.ok(chat.get(pSurvivor)!.some((m) => m.includes("Show roundend report again")), "the chat link");
   assert.ok(survivor.actions.some((a: any) => a.id === "roundend_report"), "the button");

@@ -99,6 +99,7 @@ import "./antag/nukeops";
 import "./antag/revolution";
 import "./antag/wizard";
 import "./antag/cult";
+import "./antag/remove_all_antag";
 import "./antag/gang";
 import "./antag/blob/index";
 import "./station_state";

@@ -23,6 +23,7 @@ import { keyName } from "../investigate";
 import { prompts } from "../input";
 import { MAX_MESSAGE_LEN } from "../speech";
 import type { Objective } from "./objective";
+import { AntagHud, allAntagHuds, setAntagHud } from "./antag_hud";
 
 /** can_hijack: how an antagonist alone on the shuttle affects a hijack */
 export enum HijackStance {
@@ -337,11 +338,24 @@ export class AntagTeam extends Datum {
   /** Common objectives; subtypes add and remove them */
   objectives: Objective[] = [];
   showRoundendReport = true;
+  /** team_hud: every team has one; only a team with has_hud puts it in GLOB.huds and its members in it */
+  protected readonly teamHud = new AntagHud(true, true);
 
   constructor(startingMembers: Mind[] = []) {
     super();
     allTeams.push(this);
+    if (this.hasHud) allAntagHuds.push(this.teamHud);
     for (const m of startingMembers) this.addMember(m);
+  }
+
+  /** has_hud: whether the team has its own HUD */
+  protected get hasHud(): boolean {
+    return false;
+  }
+
+  /** hud_icon_state */
+  protected get hudIconState(): string {
+    return "traitor";
   }
 
   isSolo(): boolean {
@@ -349,10 +363,20 @@ export class AntagTeam extends Datum {
   }
 
   addMember(member: Mind): void {
+    if (this.hasHud) {
+      // join_hud() runtimes on a mind without a body, and the member is never added
+      if (!member.current) return;
+      this.teamHud.joinHud(member.current);
+      setAntagHud(member.current, this.hudIconState, true);
+    }
     if (!this.members.includes(member)) this.members.push(member);
   }
 
   removeMember(member: Mind): void {
+    if (this.hasHud) {
+      this.teamHud.leaveHud(member.current);
+      setAntagHud(member.current, null, true);
+    }
     const i = this.members.indexOf(member);
     if (i >= 0) this.members.splice(i, 1);
   }

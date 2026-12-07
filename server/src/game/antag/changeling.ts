@@ -18,6 +18,7 @@ import { Clothing } from "../items/items";
 import { Brain, ORGAN_VITAL, getOrganByType } from "../medical/organs";
 import { domutcheck, getDNA, hasDNA } from "../genetics/dna";
 import { AntagDatum, allAntags, printPlayer, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { AssassinateObjective, DestroyObjective, DownloadObjective, EscapeObjective, EscapeWithIdentityObjective, MaroonObjective, Objective, StealObjective, activeAIs } from "./objective";
 import { SpecialRole } from "./roles";
 import { joinedPlayerCount, roundInProgress, roundSettingUp } from "../gamemodes/round_state";
@@ -501,11 +502,17 @@ export class Changeling extends AntagDatum {
   /** Brains optional: the brain is a decoy that doesn't kill the changeling when it goes */
   override applyInnateEffects(mobOverride: Mob | null = null): void {
     const C = mobOverride ?? this.owner?.current;
-    if (!(C instanceof Carbon)) return;
-    const B = getOrganByType(C, "/obj/item/organ/brain") as Brain | null;
-    if (!B) return;
-    B.organFlags &= ~ORGAN_VITAL;
-    B.decoyOverride = true;
+    const B = C instanceof Carbon ? (getOrganByType(C, "/obj/item/organ/brain") as Brain | null) : null;
+    if (B) {
+      B.organFlags &= ~ORGAN_VITAL;
+      B.decoyOverride = true;
+    }
+    // update_changeling_icons_added(): the hidden HUD, on the mind's body
+    joinAntagHud(AntagHudKind.Changeling, this.owner?.current ?? null, "changeling");
+  }
+
+  override removeInnateEffects(): void {
+    leaveAntagHud(AntagHudKind.Changeling, this.owner?.current ?? null);
   }
 
   override greet(): void {

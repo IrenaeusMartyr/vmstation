@@ -42,6 +42,8 @@ import { gameOptions } from "../game/gamemodes/game_options";
 import { DB_FLAG_EXEMPT, getExpLiving, getExpReport, setDbPlayerFlags, updateFlagDb } from "../game/job_exp";
 import { GOAL_TYPES, StationGoal, stationGoals } from "../game/station_goals/goals";
 import { mindInitialize } from "../game/mind";
+import { setComboDataHuds } from "../game/huds";
+import { allAntagHuds, hasAntagHud } from "../game/antag/antag_hud";
 import { SpecialRole } from "../game/antag/roles";
 import { Traitor } from "../game/antag/traitor";
 import { Wizard, wizardStart } from "../game/antag/wizard";
@@ -417,6 +419,24 @@ async function toggleNuke(p: Player) {
   messageAdmins(`${usr(p)} ${N.timing ? "activated" : "deactivated"} a nuke at ${areaCoord(N)}.`);
 }
 
+/**
+ * toggle_combo_hud(): the advanced data HUDs and every antag HUD at once. The Combo HUD Lighting preference that makes
+ * the view full-bright with it is in the preferences window's admin settings, which are not ported.
+ */
+export function toggleComboHud(p: Player) {
+  if (!p.checkRights(R_ADMIN) || !p.mob) return;
+  const M = p.mob;
+  const addingHud = !hasAntagHud(M);
+  setComboDataHuds(M, addingHud);
+  for (const H of allAntagHuds) {
+    if (addingHud) H.addHudTo(M);
+    else H.removeHudFrom(M);
+  }
+  p.toChat(`You toggled your admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
+  messageAdmins(`${usr(p)} toggled their admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
+  adminLog(`${usr(p)} toggled their admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
+}
+
 /** run_weather() */
 async function runWeather(p: Player) {
   if (!p.isAdmin() || !p.mob) return;
@@ -504,6 +524,7 @@ addVerb({ name: "run_weather", label: "Run Weather", category: "Fun", rights: R_
 addVerb({ name: "mass_zombie_infection", label: "Mass Zombie Infection", category: "Fun", rights: R_FUN, run: (p) => massZombieInfection(p) });
 addVerb({ name: "mass_zombie_cure", label: "Mass Zombie Cure", category: "Fun", rights: R_FUN, run: (p) => massZombieCure(p) });
 addVerb({ name: "polymorph_all", label: "Polymorph All", category: "Fun", rights: R_FUN, run: (p) => polymorphAll(p) });
+addVerb({ name: "toggle_combo_hud", label: "Toggle Combo HUD", category: "Admin", rights: R_ADMIN, run: (p) => toggleComboHud(p) });
 addVerb({ name: "show_tip", label: "Show Tip", category: "Admin", rights: R_ADMIN, run: (p) => showTip(p) });
 
 /** The xeno castes an admin can spawn, and their types */

@@ -25,7 +25,8 @@ import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
 import { adminPM, tickets, closeTicket } from "./ahelp";
 import { browseMessages } from "./messages";
-import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel } from "./random_verbs";
+import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel, toggleComboHud } from "./random_verbs";
+import { hasAntagHud } from "../game/antag/antag_hud";
 import { antagRep } from "../game/antag_rep";
 import { getExpLiving } from "../game/job_exp";
 import { Mute } from "../game/speech";
@@ -596,6 +597,7 @@ function smite(p: Player, target: Living, kind: string) {
 /** Original deadmin / readmin. The rank is held back so you can take it again without a reconnect */
 export function toggleAdmin(p: Player) {
   if (p.rank) {
+    if (p.mob && hasAntagHud(p.mob)) toggleComboHud(p);
     p.holdRank = p.rank;
     p.rank = null;
     p.closeWindow("admin:panel");

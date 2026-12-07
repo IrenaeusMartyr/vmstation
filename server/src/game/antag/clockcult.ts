@@ -20,6 +20,7 @@ import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon, AI, Cyborg } from "../mobs/silicon";
 import { AntagDatum, AntagTeam, allTeams, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { registerUI } from "../ui";
 import { speak } from "../speech";
 import { SSshuttle } from "../shuttle/emergency";
@@ -285,8 +286,15 @@ export class ClockServant extends AntagDatum {
     this.clockTeam = allTeams.find((t): t is ClockCultTeam => t instanceof ClockCultTeam) ?? new ClockCultTeam();
   }
   override onGain() {
+    // update_servant_icons_added()
+    joinAntagHud(AntagHudKind.Clockwork, this.owner?.current ?? null, "clockwork");
     super.onGain();
     this.antagMemory += `<b>Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}<br>`;
+  }
+  override onRemoval() {
+    // update_servant_icons_removed()
+    leaveAntagHud(AntagHudKind.Clockwork, this.owner?.current ?? null);
+    super.onRemoval();
   }
   override greet() {}
 }

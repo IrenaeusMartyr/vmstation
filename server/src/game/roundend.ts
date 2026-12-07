@@ -30,6 +30,7 @@ import { playTitleMusic } from "./ambience";
 import { registerUI } from "./ui";
 import { addVerb } from "./verbs";
 import { displayTimeText } from "./util";
+import { allAntagHuds } from "./antag/antag_hud";
 
 /** The popcount gather_roundend_feedback() hands to the survivor report */
 interface Popcount {
@@ -382,6 +383,8 @@ function declareCompletion(): void {
   for (const p of world.players) playTitleMusic(p, 40);
   const popcount = gatherRoundendFeedback();
   displayReport(popcount);
+  // Every antag HUD for everyone: see who was really evil the whole time
+  for (const H of allAntagHuds) for (const p of world.players) if (p.mob) H.addHudTo(p.mob);
   // Set the news report and the mode result
   SSticker.recordRoundResult();
   // The antagonists, for the log

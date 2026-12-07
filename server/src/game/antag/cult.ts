@@ -9,6 +9,7 @@ import { Effect } from "../effects/effects";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { AntagDatum, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { Objective } from "./objective";
 import { cultHooks } from "./constructs";
 import { registerUI } from "../ui";
@@ -118,6 +119,13 @@ export class Cultist extends AntagDatum {
     this.body!.grantLanguage("narsie");
     world.events.emit("cultistGained", this.body);
     super.onGain();
+    // update_cult_icons_added()
+    joinAntagHud(AntagHudKind.Cult, this.owner?.current ?? null, "cult");
+  }
+  override onRemoval() {
+    // update_cult_icons_removed()
+    leaveAntagHud(AntagHudKind.Cult, this.owner?.current ?? null);
+    super.onRemoval();
   }
   override farewell() {
     const m = this.current!;

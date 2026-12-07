@@ -2,6 +2,7 @@
 // objectives and no uplink, who know each other from the start.
 import { escapeHtml } from "../../engine/atom";
 import { AntagDatum, AntagTeam, HijackStance, printPlayer, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud } from "./antag_hud";
 import { AssassinateObjective, DestroyObjective, EscapeObjective, HijackObjective, MaroonObjective, StealObjective, activeAIs, type Objective } from "./objective";
 import { SpecialRole } from "./roles";
 import { gameOptions } from "../gamemodes/game_options";
@@ -25,6 +26,14 @@ export class BrotherTeam extends AntagTeam {
   override name = "brotherhood";
   override memberName = "blood brother";
   meetingArea: string | null = null;
+
+  protected override get hasHud(): boolean {
+    return true;
+  }
+
+  protected override get hudIconState(): string {
+    return "brother";
+  }
 
   override antagListingName(): string {
     return `${escapeHtml(this.name)} blood brothers`;
@@ -113,7 +122,8 @@ export class BloodBrother extends AntagDatum {
     if (this.owner) SSticker.mode?.brothers.push(this.owner);
     if (this.team) this.objectives.push(...this.team.objectives);
     if (this.owner) this.owner.specialRole = this.specialRole;
-    // finalize_brother()
+    // finalize_brother(): the hidden brother HUD, which removal never leaves
+    joinAntagHud(AntagHudKind.Brother, this.owner?.current ?? null, "brother");
     if (this.greetSound) this.owner?.current?.client?.sendSound({ file: this.greetSound, volume: 100 });
     super.onGain();
   }

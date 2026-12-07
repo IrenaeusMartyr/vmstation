@@ -24,6 +24,7 @@ import { IdCard } from "../items/items";
 import { HostileAnimal } from "../mobs/simple";
 import { Paper } from "../items/paperwork";
 import { AntagDatum, allAntags, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { Objective } from "./objective";
 import { Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, mindRemoveSpell, spellsOf, TARGET_RANDOM } from "../spells/spell";
 import { ConjureItem, FireballSpell, SpellPacketSpell } from "../spells/wizard_spells";
@@ -696,6 +697,13 @@ export class Sintouched extends AntagDatum {
   override onGain() {
     this.objectives.push(new SinObjective(this.owner, this.sin));
     super.onGain();
+  }
+  /** add_hud(): the hidden sintouched HUD, on the mind's body */
+  override applyInnateEffects() {
+    joinAntagHud(AntagHudKind.Sintouched, this.owner?.current ?? null, "sintouched");
+  }
+  override removeInnateEffects() {
+    leaveAntagHud(AntagHudKind.Sintouched, this.owner?.current ?? null);
   }
   override greet() {
     this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));

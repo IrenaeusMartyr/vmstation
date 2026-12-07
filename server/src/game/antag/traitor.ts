@@ -13,6 +13,7 @@ import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { addHeardSpeechMarker } from "../hearing";
 import { AntagDatum, HijackStance, printPlayer, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { addMalfPicker, removeMalfPicker } from "./malf";
 import {
   AssassinateObjective,
@@ -89,8 +90,9 @@ export class Traitor extends AntagDatum {
     super.onGain();
   }
 
-  /** apply_innate_effects(): clowns train out of their clumsiness; the AI can hack */
+  /** apply_innate_effects(): the hidden traitor HUD on the mind's body; clowns train out of their clumsiness; the AI can hack */
   override applyInnateEffects(mobOverride: Mob | null = null): void {
+    joinAntagHud(AntagHudKind.Traitor, this.owner?.current ?? null, "traitor");
     const current = mobOverride ?? this.owner?.current;
     if (this.owner?.assignedRole === "Clown" && current instanceof Human && hasDNA(current)) {
       if (!this.silent) current.toChat("Your training has allowed you to overcome your clownish nature, allowing you to wield weapons without harming yourself.");
@@ -100,6 +102,7 @@ export class Traitor extends AntagDatum {
   }
 
   override removeInnateEffects(mobOverride: Mob | null = null): void {
+    leaveAntagHud(AntagHudKind.Traitor, this.owner?.current ?? null);
     const current = mobOverride ?? this.owner?.current;
     if (this.owner?.assignedRole === "Clown" && current instanceof Human && hasDNA(current)) getDNA(current).addMutation(CLOWN_MUTATION);
     if (current instanceof AI && this.traitorKind === TraitorKind.Ai) current.hackSoftware = false;

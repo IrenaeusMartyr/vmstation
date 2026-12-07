@@ -13,6 +13,7 @@ import { Human, randomName } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { fullyReplaceCharacterName } from "../mobs/naming";
 import { AntagDatum, AntagTeam, HijackStance, adminListingLink, allAntags, allTeams, printPlayerList, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { NuclearObjective } from "./objective";
 import { SpecialRole } from "./roles";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
@@ -125,12 +126,12 @@ export class NukeOp extends AntagDatum {
   nukeopOutfit = "/datum/outfit/syndicate";
 
   override applyInnateEffects(mobOverride: Mob | null = null): void {
-    super.applyInnateEffects(mobOverride);
+    joinAntagHud(AntagHudKind.Ops, mobOverride ?? this.owner?.current ?? null, "synd");
     if (this.owner) this.owner.traits.add(Trait.DiskVerifier);
   }
 
   override removeInnateEffects(mobOverride: Mob | null = null): void {
-    super.removeInnateEffects(mobOverride);
+    leaveAntagHud(AntagHudKind.Ops, mobOverride ?? this.owner?.current ?? null);
     if (this.owner) this.owner.traits.delete(Trait.DiskVerifier);
   }
 

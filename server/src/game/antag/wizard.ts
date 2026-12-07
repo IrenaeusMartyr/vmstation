@@ -9,7 +9,8 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Human } from "../mobs/human";
-import { AntagDatum, registerAntag, registerAntagPrototype } from "./antag";
+import { AntagDatum, AntagTeam, printPlayerList, registerAntag, registerAntagPrototype } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { AssassinateObjective, CustomObjective, EscapeObjective, HijackObjective, Objective, ProtectObjective, StealObjective, SurviveObjective, getAllContents } from "./objective";
 import { messageAdmins } from "../announce";
 import { unlockGun } from "../combat/pins";
@@ -57,6 +58,8 @@ export class Wizard extends AntagDatum {
   moveToLair = true;
   outfitType = "/datum/outfit/wizard";
   wizAge = WIZARD_AGE_MIN;
+  /** wiz_team: only made once the wizard summons an apprentice */
+  wizTeam: WizardTeam | null = null;
 
   override onGain() {
     this.register();
@@ -154,13 +157,33 @@ export class Wizard extends AntagDatum {
     if (M instanceof Human) M.realName = name;
     M.name = name;
   }
-  /** apply_innate_effects(): the wizard faction */
+  /** create_team(): only a team handed over is kept */
+  override createTeam(team: AntagTeam | null): void {
+    if (!team) return;
+    this.wizTeam = team as WizardTeam;
+  }
+  override getTeam(): AntagTeam | null {
+    return this.wizTeam;
+  }
+  /** create_wiz_team(): the wizard's own team, for the apprentices they summon */
+  createWizTeam(): void {
+    const owner = this.owner!;
+    this.wizTeam = new WizardTeam([owner]);
+    this.wizTeam.name = `${owner.current?.realName} team`;
+    this.wizTeam.masterWizard = this;
+    joinAntagHud(AntagHudKind.Wiz, owner.current, this.hudVersion);
+  }
+  /** apply_innate_effects(): the wizard HUD, solo or not, and the wizard faction */
   override applyInnateEffects(mobOverride: Mob | null = null) {
-    const f = ((mobOverride ?? this.body) as (Human & { faction?: string[] }) | null)?.faction;
+    const M = mobOverride ?? this.body;
+    joinAntagHud(AntagHudKind.Wiz, M, this.hudVersion);
+    const f = (M as (Human & { faction?: string[] }) | null)?.faction;
     if (f && !f.includes("wizard")) f.push("wizard");
   }
   override removeInnateEffects(mobOverride: Mob | null = null) {
-    const f = ((mobOverride ?? this.body) as (Human & { faction?: string[] }) | null)?.faction;
+    const M = mobOverride ?? this.body;
+    leaveAntagHud(AntagHudKind.Wiz, M);
+    const f = (M as (Human & { faction?: string[] }) | null)?.faction;
     if (f?.includes("wizard")) f.splice(f.indexOf("wizard"), 1);
   }
   /** Send to Lair, from the admin panel */
@@ -175,6 +198,26 @@ export class Wizard extends AntagDatum {
     const spells = b ? spellsOf(b).mind : [];
     if (spells.length) out += `<br><B>${escapeHtml(b!.name)} used the following spells: </B><br>${spells.map((S) => escapeHtml(S.name)).join(", ")}`;
     return out;
+  }
+}
+/** /datum/team/wizard */
+export class WizardTeam extends AntagTeam {
+  override type = "/datum/team/wizard";
+  override name = "wizard team";
+  masterWizard: Wizard | null = null;
+
+  /** roundend_report(): the master's own report, then their apprentices */
+  override roundendReport(): string {
+    const master = this.masterWizard!;
+    const ownerName = escapeHtml(master.owner?.name ?? "");
+    const parts = [
+      `<span class='header'>Wizards/witches of ${ownerName} team were:</span>`,
+      master.roundendReport(),
+      " ",
+      `<span class='header'>${ownerName} apprentices were:</span>`,
+      printPlayerList(this.members.filter((m) => m !== master.owner)),
+    ];
+    return `<div class='panel redborder'>${parts.join("<br>")}</div>`;
   }
 }
 /** SSticker.mode.wizards */

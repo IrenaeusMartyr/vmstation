@@ -18,6 +18,7 @@ import { registerTraumaBehaviour, cureTrauma, gainTrauma, type Trauma } from "..
 import { CIVILIAN_POSITIONS, ENGINEERING_POSITIONS, JOBS, MEDICAL_POSITIONS, NONHUMAN_POSITIONS, SCIENCE_POSITIONS, SECURITY_POSITIONS, SUPPLY_POSITIONS } from "../jobs";
 import type { Mind } from "../mind";
 import { AntagDatum, printObjectives, printPlayer, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { AssassinateObjective, getAllContents, Objective, StealObjective } from "./objective";
 import { SpecialRole } from "./roles";
 import { log, LogCategory } from "../../log";
@@ -250,6 +251,14 @@ export class ObsessedAntag extends AntagDatum {
     current.toChat("<B>The Voices will retaliate if you fail to complete your tasks or spend too long away from your target.</B>");
     current.toChat("<span class='boldannounce'>This role does NOT enable you to otherwise surpass what's deemed creepy behavior per the rules.</span>");
     this.owner?.announceObjectives();
+  }
+
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    joinAntagHud(AntagHudKind.Obsessed, mobOverride ?? this.owner?.current ?? null, "obsessed");
+  }
+
+  override removeInnateEffects(mobOverride: Mob | null = null): void {
+    leaveAntagHud(AntagHudKind.Obsessed, mobOverride ?? this.owner?.current ?? null);
   }
 
   override onRemoval(): void {

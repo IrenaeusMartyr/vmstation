@@ -22,6 +22,8 @@ export class CameraConsole extends Computer {
   longRanged = false;
 
   override initialize() {
+    // The challenge away mission maps its telescreens with network = "": no network, so nothing to watch
+    if (!Array.isArray(this.network)) this.network = [];
     this.network = this.network.map((n) => n.toLowerCase());
     super.initialize();
   }

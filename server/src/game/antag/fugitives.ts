@@ -13,6 +13,7 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { MobSpawn } from "../mob_spawn";
 import { AntagDatum, AntagTeam, allAntags, printPlayer, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { CustomObjective } from "./objective";
 import { equipOutfit, landmarks, registerPostEquip, registerPreEquip } from "../jobs";
 import { IdCard } from "../items/items";
@@ -76,6 +77,14 @@ export class Fugitive extends AntagDatum {
   fugitiveTeam: FugitiveTeam | null = null;
   isCaptured = false;
   backstory = "error";
+
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    joinAntagHud(AntagHudKind.Fugitive, mobOverride ?? this.owner?.current ?? null, "fugitive");
+  }
+
+  override removeInnateEffects(mobOverride: Mob | null = null): void {
+    leaveAntagHud(AntagHudKind.Fugitive, mobOverride ?? this.owner?.current ?? null);
+  }
 
   override onGain() {
     // forge_objectives(): not the real survive objective, since it's about who in the team survives
@@ -197,6 +206,14 @@ export class FugitiveHunter extends AntagDatum {
   override preventRoundtypeConversion = false;
   hunterTeam: FugitiveHunterTeam | null = null;
   backstory = "error";
+
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    joinAntagHud(AntagHudKind.Fugitive, mobOverride ?? this.owner?.current ?? null, "fugitive_hunter");
+  }
+
+  override removeInnateEffects(mobOverride: Mob | null = null): void {
+    leaveAntagHud(AntagHudKind.Fugitive, mobOverride ?? this.owner?.current ?? null);
+  }
 
   override onGain() {
     // forge_objectives(): not an actual objective, since it's about round end rosters

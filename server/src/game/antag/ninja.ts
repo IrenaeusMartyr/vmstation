@@ -32,6 +32,8 @@ import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
 import { station } from "../research/research";
 import { AntagDatum, HijackStance, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
+import { ActionCheck, actionChecksPass } from "../action";
 import { AssassinateObjective, DebrainObjective, DownloadObjective, Objective, ProtectObjective, StealSpecialObjective, SurviveObjective } from "./objective";
 import { minds, mindOf, type Mind } from "../mind";
 import { Dash } from "./cult_items";
@@ -63,12 +65,7 @@ enum NinjaDrain {
 
 /** /datum/action/item_action's IsAvailable(): not restrained, stunned, lying or unconscious */
 function itemActionAvailable(m: Mob): boolean {
-  if (m.restrained()) return false;
-  if (m instanceof Living) {
-    const now = Date.now();
-    if (m.paralyzedUntil > now || m.stunnedUntil > now || m.lying) return false;
-  }
-  return m.stat === Stat.Conscious;
+  return actionChecksPass(m, ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Lying | ActionCheck.Conscious);
 }
 
 /** \the before a name: proper nouns (capitalised) go without it */
@@ -935,6 +932,14 @@ export class Ninja extends AntagDatum {
     // Set before anything could have made it true, so only the admin's choice prevents hijacking
     if (this.helpingStation) this.canHijack = HijackStance.Prevent;
   }
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    joinAntagHud(AntagHudKind.Ninja, mobOverride ?? this.owner?.current ?? null, "ninja");
+  }
+
+  override removeInnateEffects(mobOverride: Mob | null = null): void {
+    leaveAntagHud(AntagHudKind.Ninja, mobOverride ?? this.owner?.current ?? null);
+  }
+
   override onGain() {
     if (this.giveObjectives) this.addObjectives();
     this.addMemories();

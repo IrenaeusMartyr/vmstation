@@ -14,6 +14,7 @@ import { Organ } from "../medical/organs";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 import { AntagDatum, AntagTeam, adminListingLink, allAntags, printPlayer, printPlayerList, registerAntag } from "./antag";
+import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { toCkey } from "../../auth/session";
 import { SSticker } from "../ticker";
 import { MutinyObjective, getAllContents } from "./objective";
@@ -38,6 +39,8 @@ export class Revolutionary extends AntagDatum {
   protected override antagMoodlet = "revolution";
   override roleColor = "#c00";
   protected revTeam: RevolutionTeam | null = null;
+  /** hud_type: the icon over the revolutionary */
+  protected hudType = "rev";
 
   /** can_be_owned(): not the heads, the unconvertable or the mindshielded */
   override canBeOwned(newOwner: Mind): boolean {
@@ -46,6 +49,15 @@ export class Revolutionary extends AntagDatum {
     if (newOwner.unconvertable) return false;
     const current = newOwner.current;
     return !(current instanceof Living && current.hasTrait(Trait.Mindshield));
+  }
+
+  /** update_rev_icons_added() */
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    joinAntagHud(AntagHudKind.Rev, mobOverride ?? this.owner?.current ?? null, this.hudType);
+  }
+
+  override removeInnateEffects(mobOverride: Mob | null = null): void {
+    leaveAntagHud(AntagHudKind.Rev, mobOverride ?? this.owner?.current ?? null);
   }
 
   /** equip_rev(): only the leadership gets equipment */
@@ -163,6 +175,7 @@ export class Revolutionary extends AntagDatum {
 export class HeadRevolutionary extends Revolutionary {
   override type = "/datum/antagonist/rev/head";
   override name = "Head Revolutionary";
+  protected override hudType = "rev_head";
 
   override antagListingName(): string {
     return `${super.antagListingName()}(Leader)`;

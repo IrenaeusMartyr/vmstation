@@ -19,7 +19,7 @@ import { Observer } from "../mobs/observer";
 import { Carp } from "../mobs/animals/hostiles";
 import { registerEvent, SSevents } from "./events";
 import { RoundEvent } from "./round_event";
-import { rightAndWrong, curseOfMadness, Imposter, isWizard } from "../antag/wizard";
+import { rightAndWrong, curseOfMadness, Imposter, isWizard, Wizard } from "../antag/wizard";
 import { AntagDatum, registerAntag } from "../antag/antag";
 import { CustomObjective } from "../antag/objective";
 import { spellsOf, createSpell } from "../spells/spell";
@@ -558,7 +558,12 @@ class WizImposter extends RoundEvent {
       applyDna(I, dnaOf(W), true);
       C.setMob(I);
       const mind = mindOf(I);
-      mind.addAntagDatum(new Imposter(W));
+      const master = W.mind!.hasAntagDatum(Wizard)!;
+      if (!master.wizTeam) master.createWizTeam();
+      const imposter = new Imposter(W);
+      imposter.wizTeam = master.wizTeam;
+      // The original's add_member(imposter) puts the datum among the members, where the minds' loops never see it
+      mind.addAntagDatum(imposter);
       mind.specialRole = "imposter";
       log(LogCategory.Attack, `${I.ckey} is an imposter!`);
       I.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });

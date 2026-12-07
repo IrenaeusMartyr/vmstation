@@ -28,7 +28,7 @@ import { findSafeTurf } from "../effects/teleport";
 import { getOrgan, Organ } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { AntagDatum, registerAntag } from "./antag";
-import { Apprentice, APPRENTICE_DESTRUCTION, APPRENTICE_BLUESPACE, APPRENTICE_HEALING, APPRENTICE_ROBELESS } from "./wizard";
+import { Apprentice, Wizard, APPRENTICE_DESTRUCTION, APPRENTICE_BLUESPACE, APPRENTICE_HEALING, APPRENTICE_ROBELESS } from "./wizard";
 import { log, LogCategory } from "../../log";
 import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
@@ -70,7 +70,15 @@ export class ApprenticeContract extends Item {
     const m = world.spawn<Human>("/mob/living/carbon/human", t);
     applyPrefsToHuman(m, p);
     p.setMob(m);
-    mindOf(m).addAntagDatum(new Apprentice(user, school));
+    const appMind = mindOf(m);
+    const app = new Apprentice(user, school);
+    const masterWizard = user.mind?.hasAntagDatum(Wizard);
+    if (masterWizard) {
+      if (!masterWizard.wizTeam) masterWizard.createWizTeam();
+      app.wizTeam = masterWizard.wizTeam;
+      masterWizard.wizTeam!.addMember(appMind);
+    }
+    appMind.addAntagDatum(app);
     m.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
     log(LogCategory.Game, `${user.ckey} summoned ${m.ckey} as a ${school} apprentice`);
   }
