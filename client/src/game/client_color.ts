@@ -12,7 +12,6 @@ let canvas: HTMLCanvasElement | null = null;
 /** The mob's client colour, which an animation returns to */
 let base: ColorMatrix = IDENTITY;
 let current: ColorMatrix = IDENTITY;
-let animating = false;
 let colorMatrix: SVGFEColorMatrixElement | null = null;
 let animation = 0;
 
@@ -60,10 +59,13 @@ export function setClientCanvas(c: HTMLCanvasElement): void {
   apply();
 }
 
-/** update_client_colour(): the highest priority client colour, or none */
+/** update_client_colour(): the highest priority client colour, or none. Every HUD update carries it, so only a change
+ * of colour replaces whatever an animation left behind */
 export function setClientColour(matrix: number[] | null | undefined): void {
-  base = matrix?.length === 12 ? matrix : IDENTITY;
-  if (animating) return;
+  const next = matrix?.length === 12 ? matrix : IDENTITY;
+  if (next.every((v, i) => v === base[i])) return;
+  cancelAnimationFrame(animation);
+  base = next;
   current = base;
   apply();
 }
@@ -71,13 +73,12 @@ export function setClientColour(matrix: number[] | null | undefined): void {
 /** SINE_EASING|EASE_OUT */
 const sineOut = (t: number) => Math.sin((t * Math.PI) / 2);
 
-/** client.color = the first step's matrix at once, then animate() through the rest, each over its own time. A null
- * matrix is the colour from before the animation */
+/** animate(client, color = ...): through each step's matrix over its own time (0 sets it at once), staying on the last.
+ * A null matrix is the mob's client colour */
 export function animateClientColor(steps: ClientColorStep[]): void {
   cancelAnimationFrame(animation);
   const old = base;
   const queue = steps.map((s) => ({ to: s.matrix ?? old, ms: s.ms, ease: s.easeOut ? sineOut : (t: number) => t }));
-  animating = true;
   let from = current;
   let started = performance.now();
   const frame = (now: number) => {
@@ -93,11 +94,6 @@ export function animateClientColor(steps: ClientColorStep[]): void {
       started = now;
     }
     if (queue.length) animation = requestAnimationFrame(frame);
-    else {
-      animating = false;
-      current = base;
-      apply();
-    }
   };
   animation = requestAnimationFrame(frame);
 }

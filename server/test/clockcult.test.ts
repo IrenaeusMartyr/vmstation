@@ -127,8 +127,12 @@ test("clockwork cult", async () => {
   // Abscond: home to Reebe, once the slab has finished with the manacles
   for (let i = 0; i < 60 && slab.busy; i++) await new Promise((r) => setTimeout(r, 50));
   hold();
+  const fx: any[] = [];
+  s.client = new Proxy({ sendFx: (f: any) => fx.push(f) }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
   assert.ok(await slab.recite("abscond", s));
   assert.equal(s.z, cc.clockState.reebeZ, "back on Reebe");
+  assert.deepEqual(fx.filter((f) => f.kind === "color").map((f) => f.colorSteps[0].ms), [5000, 2500], "purple over the recital, back on arrival");
+  s.client = null;
 
   // The integration cog siphons an APC
   const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.cell && a.cell.charge > 1000) as any;

@@ -106,6 +106,9 @@ function offstation(z: number) {
   return z !== world.stationZ && trait !== "centcom" && trait !== "mining" && !isReebe(z);
 }
 
+/** Abscond's client colour, #AF0AAF */
+const ABSCOND_PURPLE = [0xaf / 255, 0, 0, 0, 0x0a / 255, 0, 0, 0, 0xaf / 255, 0, 0, 0];
+
 /** run_scripture() */
 export async function runScripture(def: Scripture, slab: ClockworkSlab, invoker: Living): Promise<boolean> {
   const r: Recital = { def, invoker, slab, channelTime: def.channelTime, powerCost: def.powerCost, chantInterval: 10 };
@@ -1319,6 +1322,13 @@ addScripture({
   specialPowerText: "POWERCOST to bring pulled creature", specialPowerCost: ABSCOND_ABDUCTION_COST,
   tier: SCRIPTURE_DRIVER, primary: GEIS_CAPACITOR, sortPriority: 8, important: true, quickbind: true,
   quickbindDesc: "Returns you to Reebe.",
+  preRecital(r) {
+    // The invoker's view goes purple over the recital
+    r.invoker.client?.sendFx({ kind: "color", colorSteps: [{ matrix: ABSCOND_PURPLE, ms: 5000 }] });
+  },
+  fail(r) {
+    r.invoker.client?.sendFx({ kind: "color", colorSteps: [{ matrix: null, ms: 1000 }] });
+  },
   check(r) {
     if (isReebe(r.invoker.z)) return r.invoker.toChat("<span class='danger'>You're already at Reebe.</span>"), false;
     if (!reebeHome()) return r.invoker.toChat("<span class='danger'>There is nowhere to return to.</span>"), false;
@@ -1340,6 +1350,7 @@ addScripture({
       pulled.forceMove(t);
     }
     u.forceMove(t);
+    u.client?.sendFx({ kind: "color", colorSteps: [{ matrix: null, ms: 2500 }] });
     return true;
   },
 });
