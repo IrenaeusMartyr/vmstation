@@ -85,4 +85,32 @@ test("revenant", async () => {
   // Scattering it destroys the revenant for good
   ecto.attackSelf(sick);
   assert.ok(ecto.destroyed && rev.destroyed, "scattered");
+
+  // The event waits for twenty dead before it asks for a volunteer
+  const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+  const { GhostRole, SpawnStatus } = await import("../src/game/events/round_event");
+  const waiting = await runGhostRole("revenant", volunteers("rev_early"));
+  assert.equal(waiting.status, SpawnStatus.WaitingForSomething, "not enough dead yet");
+  assert.equal(waiting.spawnedMobs.length, 0);
+  // The admins' Make Revenant doesn't wait
+  const { makeRevenant } = await import("../src/game/antag/revenant");
+  const proto = GhostRole.prototype as any;
+  const realCandidates = proto.getCandidates;
+  const realTry = proto.trySpawning;
+  let made: any = null;
+  let spawning: Promise<void> | null = null;
+  proto.getCandidates = async () => volunteers("rev_admin");
+  proto.trySpawning = function (this: any, retry = 0) {
+    made = this;
+    spawning = realTry.call(this, retry);
+    return spawning;
+  };
+  const { eventsRunning } = await import("../src/game/events/events");
+  makeRevenant();
+  (eventsRunning().at(-1) as any).process();
+  await spawning;
+  proto.getCandidates = realCandidates;
+  proto.trySpawning = realTry;
+  assert.equal(made.status, SpawnStatus.Successful);
+  assert.ok(made.spawnedMobs[0]?.isType("/mob/living/simple_animal/revenant") && made.spawnedMobs[0].ckey === "rev_admin", "a revenant");
 });

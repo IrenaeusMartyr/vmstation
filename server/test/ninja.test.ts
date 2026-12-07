@@ -20,10 +20,12 @@ test("space ninja", async () => {
   const stub = () => new Proxy({}, { get: () => () => {} }) as any;
 
   // A ninja comes fully equipped
-  const { h, n } = ninja.makeNinja(here, false);
+  const h = ninja.createSpaceNinja(here);
   h.client = stub();
   h.ckey = "ninja";
   h.doAfter = async () => true;
+  const n = new ninja.Ninja();
+  n.helpingStation = false;
   mindOf(h).addAntagDatum(n);
   const suit = h.slots.wear_suit;
   assert.ok(suit instanceof ninja.NinjaSuit, "the suit");
@@ -98,4 +100,16 @@ test("space ninja", async () => {
   const spare = world.spawn<any>("/obj/item/clothing/suit/space/space_ninja", at(3));
   spare.lockSuit(thief);
   assert.ok(thief.destroyed || thief.stat === Stat.Dead, "gibbed");
+
+  // The event: a volunteer from the ghosts, in a fresh ninja body at a carp spawn
+  const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
+  const { SSevents } = await import("../src/game/events/events");
+  const ev = await runGhostRole("ninja", volunteers("ninja_ghost"));
+  const N = ev.spawnedMobs[0];
+  assert.ok(N, "a ninja spawned");
+  assert.equal(N.ckey, "ninja_ghost");
+  assert.ok(N.slots.wear_suit instanceof ninja.NinjaSuit, "equipped by the antag datum");
+  assert.equal(mindOf(N).specialRole, "Space Ninja");
+  assert.match(N.realName, /^\S+ \S+/);
+  assert.equal(SSevents.counts.get("ninja") ?? 0, 0, "the occurrence is given back");
 });

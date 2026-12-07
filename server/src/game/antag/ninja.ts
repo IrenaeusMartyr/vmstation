@@ -7,7 +7,7 @@ import { Mob, NODROP, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
-import { Human } from "../mobs/human";
+import { Human, randomizeHuman } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Clothing } from "../items/items";
 import { Structure } from "../objects/structures";
@@ -19,9 +19,9 @@ import { doSparks } from "../effects/effects";
 import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
 import { cloud } from "../reagents/special";
-import { equipOutfit } from "../jobs";
-import { applyPrefsToHuman } from "../preferences";
-import { pollGhosts } from "../ghost_poll";
+import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
 import { station } from "../research/research";
@@ -32,7 +32,7 @@ import { Dash } from "./cult_items";
 import { messageAdmins } from "../announce";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
-import { pick, rand, shuffle } from "../util";
+import { pick, pickNTake, prob, rand } from "../util";
 
 const e = escapeHtml;
 const ICON = "icons/mob/actions/actions_ninja";
@@ -629,9 +629,19 @@ export class Ninja extends AntagDatum {
   override name = "Ninja";
   override roleColor = "#00ff00";
   helpingStation = Math.random() < 0.5;
+  giveObjectives = true;
+  giveEquipment = true;
   override onGain() {
-    this.addObjectives();
+    if (this.giveObjectives) this.addObjectives();
+    this.addMemories();
+    if (this.giveEquipment && this.body instanceof Human) equipOutfit(this.body, "/datum/outfit/ninja");
     super.onGain();
+  }
+  /** addMemories() */
+  private addMemories() {
+    this.antagMemory += "I am an elite mercenary assassin of the mighty Spider Clan. A <font color='red'><B>SPACE NINJA</B></font>!<br>";
+    this.antagMemory += "Surprise is my weapon. Shadows are my armor. Without them, I am nothing. (//initialize your suit by clicking the initialize UI button, to use abilities like stealth)!<br>";
+    this.antagMemory += `Officially, ${this.helpingStation ? "Nanotrasen" : "The Syndicate"} are my employer.<br>`;
   }
 
   /** addObjectives(): research, theft, and protecting or killing the crew that matters */
@@ -703,37 +713,63 @@ export class Ninja extends AntagDatum {
 }
 const COMMAND = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"];
 
-/** create_space_ninja() and the equipment */
-export function makeNinja(t: Turf, helpingStation = Math.random() < 0.5) {
-  const h = world.spawn<Human>("/mob/living/carbon/human", t);
-  h.realName = h.name = `${pick(namesFile("ninjatitle"))} ${pick(namesFile("ninjaname"))}`;
-  const n = new Ninja();
-  n.helpingStation = helpingStation;
-  equipOutfit(h, "/datum/outfit/ninja");
-  const suit = h.slots.wear_suit;
-  if (suit instanceof NinjaSuit) {
-    if (h.slots.belt instanceof EnergyKatana) suit.katana = h.slots.belt;
-    suit.randomizeParams();
-  }
-  return { h, n };
+/** /datum/outfit/ninja/post_equip(): the suit knows its katana, and gets its own settings */
+registerPostEquip("/datum/outfit/ninja", (H) => {
+  const S = H.slots.wear_suit;
+  if (!(S instanceof NinjaSuit)) return;
+  if (H.slots.belt instanceof EnergyKatana) S.katana = H.slots.belt;
+  S.randomizeParams();
+});
+
+/** create_space_ninja(): a body with a random appearance and a ninja's name */
+export function createSpaceNinja(spawnLoc: Turf) {
+  const newNinja = world.spawn<Human>("/mob/living/carbon/human", spawnLoc);
+  randomizeHuman(newNinja);
+  newNinja.realName = newNinja.name = `${pick(namesFile("ninjatitle"))} ${pick(namesFile("ninjaname"))}`;
+  newNinja.updateIcon();
+  return newNinja;
 }
-registerEvent({ id: "ninja", name: "Space Ninja", path: "/datum/round_event_control/ninja", fallbackWeight: 10, maxOccurrences: 1, earliest: 40, minPlayers: 15, run: () => void (async () => {
-  const spots = [...world.atoms.values()].filter((a) => a.isType("/obj/effect/landmark/carpspawn") && a.loc?.isTurf());
-  if (!spots.length) return;
-  const candidates = await pollGhosts("Do you want to play as a space ninja?", 15);
-  const p = candidates.length ? pick(candidates) : null;
-  if (!p) return;
-  const { h, n } = makeNinja(pick(spots).getTurf()!);
-  applyPrefsToHuman(h, p);
-  h.realName = h.name = `${pick(namesFile("ninjatitle"))} ${pick(namesFile("ninjaname"))}`;
-  const old = p.mob;
-  p.setMob(h);
-  if (old && old !== h && old.isType("/mob/dead")) old.qdel();
-  h.job = "Space Ninja";
-  mindOf(h).addAntagDatum(n);
-  messageAdmins(`${h.ckey} has been made into a ninja by an event.`);
-  log(LogCategory.Game, `${h.ckey} was spawned as a ninja by an event`);
-})() });
+
+class NinjaEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/ninja";
+  override roleName = "space ninja";
+  override minimumRequired = 1;
+  spawnLoc: Turf | null = null;
+
+  /** The original only counts the occurrence once a ninja spawned, and never marks one as spawned */
+  override kill() {
+    this.control.refund?.();
+    super.kill();
+  }
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    if (!this.spawnLoc) {
+      const spawnLocs = landmarks("/obj/effect/landmark/carpspawn").flatMap((L) => (L.loc?.isTurf() ? [L.loc as Turf] : []));
+      if (!spawnLocs.length) {
+        this.kill();
+        return SpawnStatus.MapError;
+      }
+      this.spawnLoc = pick(spawnLocs);
+    }
+    const candidates = await this.getCandidates(SpecialRole.Ninja, SpecialRole.Ninja);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selectedCandidate = pickNTake(candidates)!;
+    const ninja = createSpaceNinja(this.spawnLoc);
+    selectedCandidate.setMob(ninja);
+    const mind = mindOf(ninja);
+    mind.assignedRole = SpecialRole.Ninja;
+    mind.specialRole = SpecialRole.Ninja;
+    mind.active = true;
+    const ninjaDatum = new Ninja();
+    ninjaDatum.helpingStation = prob(50);
+    mind.addAntagDatum(ninjaDatum);
+    this.spawnedMobs.push(ninja);
+    messageAdmins(`${escapeHtml(ninja.ckey ?? "?")} has been made into a ninja by an event.`);
+    log(LogCategory.Game, `${ninja.ckey} was spawned as a ninja by an event.`);
+    return SpawnStatus.Successful;
+  }
+}
+registerEvent({ id: "ninja", name: "Space Ninja", path: "/datum/round_event_control/ninja", fallbackWeight: 10, maxOccurrences: 1, earliest: 40, minPlayers: 15, event: NinjaEvent });
 
 registerUI("ninja", (p, action, params) => {
   const m = p.mob;

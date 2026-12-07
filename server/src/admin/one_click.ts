@@ -5,7 +5,6 @@
 import { stationName } from "../game/station_name";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
-import type { Item } from "../engine/item";
 import { Stat } from "../engine/mob";
 import { addVerb } from "../game/verbs";
 import { registerUI } from "../game/ui";
@@ -112,7 +111,10 @@ const ACTIONS: Record<string, { label: string; run(admin: Player): Promise<boole
     return true;
   } },
   abductors: { label: "Make Abductor Team (Requires Ghosts)", run: async () => (await import("../game/events/events")).SSevents.trigger("abductor") },
-  revenant: { label: "Make Revenant (Requires Ghost)", run: async () => (await import("../game/events/events")).SSevents.trigger("revenant") },
+  revenant: { label: "Make Revenant (Requires Ghost)", run: async () => {
+    (await import("../game/antag/revenant")).makeRevenant();
+    return true;
+  } },
   aliens: { label: "Make Aliens (Requires Ghosts)", run: async () => (await import("../game/events/events")).SSevents.trigger("alien_infestation") },
   ninja: { label: "Make Space Ninja (Requires Ghosts)", run: async () => (await import("../game/events/events")).SSevents.trigger("ninja") },
 };

@@ -23,7 +23,11 @@ import { Light } from "../machinery/lights";
 import { beam } from "../effects/beam";
 import { doSparks } from "../effects/effects";
 import { antiMagicCheck } from "../combat/anti_magic";
-import { pollGhosts } from "../ghost_poll";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { pollGhostCandidates } from "../ghost_poll";
+import { landmarks } from "../jobs";
+import { SpecialRole } from "./roles";
+import { isStationLevel } from "../levels";
 import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
 import { jsonStrings } from "../strings";
@@ -34,7 +38,7 @@ import { type Spell, AoeTurfSpell, addSpell, registerSpell } from "../spells/spe
 import { Telepathy } from "../spells/wizard_spells2";
 import { NightVisionRevenant } from "../spells/night_vision";
 import { LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE } from "../medical/internal_organs/eyes";
-import { pick, prob, rand } from "../util";
+import { pick, pickNTake, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
 import { mindOf } from "../mind";
 
@@ -598,7 +602,7 @@ export class Ectoplasm extends Item {
     let player = this.oldKey ? [...world.players].find((p) => p.ckey === this.oldKey && p.mob && (p.mob instanceof Observer || p.mob.stat === Stat.Dead)) ?? null : null;
     if (!player) {
       messageAdmins("The new revenant's old client either could not be found or is in a new, living mob - grabbing a random candidate instead...");
-      const candidates = await pollGhosts(`Do you want to be ${rev.name} (reforming)?`, 5);
+      const candidates = await pollGhostCandidates(`Do you want to be ${rev.name} (reforming)?`, SpecialRole.Revenant, SpecialRole.Revenant, 5);
       if (this.destroyed || rev.destroyed) return;
       if (!candidates.length) {
         rev.qdel();
@@ -1064,77 +1068,66 @@ export class RevenantAntag extends AntagDatum {
 // ---- revenant_spawn_event.dm ----
 
 const REVENANT_SPAWN_THRESHOLD = 20;
-const MAX_SPAWN_ATTEMPT = 3;
 
-/** spawn_role(): needs enough dead to feed on, then a volunteer near the bodies or the morgue */
-async function spawnRevenant(ignoreMobcheck = false): Promise<"waiting" | "players" | "map" | "success"> {
-  if (!ignoreMobcheck) {
-    const deadMobs = [...world.mobs].filter((m) => m instanceof Observer || m.stat === Stat.Dead).length;
-    if (deadMobs < REVENANT_SPAWN_THRESHOLD) {
-      messageAdmins(`Event attempted to spawn a revenant, but there were only ${deadMobs}/${REVENANT_SPAWN_THRESHOLD} dead mobs.`);
-      return "waiting";
+class RevenantEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/revenant";
+  override roleName = "revenant";
+
+  /** ignoreMobcheck: the admins' Make Revenant doesn't wait for the dead to pile up */
+  constructor(private readonly ignoreMobcheck = false) {
+    super();
+  }
+
+  /** spawn_role(): needs enough dead to feed on, then a volunteer near the bodies or the morgue */
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    if (!this.ignoreMobcheck) {
+      const deadMobs = [...world.mobs].filter((M) => M instanceof Observer || M.stat === Stat.Dead).length;
+      if (deadMobs < REVENANT_SPAWN_THRESHOLD) {
+        messageAdmins(`Event attempted to spawn a revenant, but there were only ${deadMobs}/${REVENANT_SPAWN_THRESHOLD} dead mobs.`);
+        return SpawnStatus.WaitingForSomething;
+      }
     }
-  }
-  const candidates = await pollGhosts("Do you wish to be considered for the special role of 'revenant'?", 30);
-  if (!candidates.length) return "players";
-  const selected = pick(candidates);
-  const onStation = (T: Turf | null) => !!T && world.level(T.z)?.trait === "station";
-  let spawnLocs: Turf[] = [];
-  // Any dead bodies
-  for (const L of world.mobs) {
-    if (!(L instanceof Living) || L.stat !== Stat.Dead) continue;
-    const T = L.getTurf();
-    if (T && (onStation(T) || T.z === world.stationZ)) spawnLocs.push(T);
-  }
-  // The morgue trays and crematoriums, if there weren't many bodies on the station
-  if (spawnLocs.length < 15) {
-    for (const bc of world.atoms.values()) {
-      if (!bc.isType("/obj/structure/bodycontainer")) continue;
-      const T = bc.getTurf();
-      if (T && (onStation(T) || T.z === world.stationZ)) spawnLocs.push(T);
+    const candidates = await this.getCandidates(SpecialRole.Revenant, SpecialRole.Revenant);
+    if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
+    const selected = pickNTake(candidates)!;
+    const spawnLocs: Turf[] = [];
+    // Any dead bodies
+    for (const L of world.mobs) {
+      if (!(L instanceof Living) || L.stat !== Stat.Dead) continue;
+      const T = L.getTurf();
+      if (T && isStationLevel(T.z)) spawnLocs.push(T);
     }
+    // The morgue trays and crematoriums, if there weren't a lot of dead bodies on the station to pick from
+    if (spawnLocs.length < 15) {
+      for (const bc of world.atoms.values()) {
+        if (!bc.isType("/obj/structure/bodycontainer")) continue;
+        const T = bc.getTurf();
+        if (T && isStationLevel(T.z)) spawnLocs.push(T);
+      }
+    }
+    // Then the carp spawns
+    if (!spawnLocs.length) for (const L of landmarks("/obj/effect/landmark/carpspawn")) if (L.loc?.isTurf()) spawnLocs.push(L.loc as Turf);
+    // Then wherever the player is
+    if (!spawnLocs.length) {
+      const T = selected.mob?.getTurf();
+      if (T) spawnLocs.push(T);
+    }
+    if (!spawnLocs.length) return SpawnStatus.MapError;
+    const revvie = world.spawn<Revenant>("/mob/living/simple_animal/revenant", pick(spawnLocs));
+    selected.setMob(revvie);
+    messageAdmins(`${e(revvie.ckey ?? "?")}/${e(revvie.name)} has been made into a revenant by an event.`);
+    log(LogCategory.Game, `${revvie.ckey}/${revvie.name} was spawned as a revenant by an event.`);
+    this.spawnedMobs.push(revvie);
+    return SpawnStatus.Successful;
   }
-  // The carp spawns
-  if (!spawnLocs.length) for (const L of world.atoms.values()) if (L.isType("/obj/effect/landmark/carpspawn") && L.loc?.isTurf()) spawnLocs.push(L.loc as Turf);
-  // The player's own location
-  if (!spawnLocs.length) {
-    const T = selected.mob?.getTurf();
-    if (T) spawnLocs = [T];
-  }
-  if (!spawnLocs.length) return "map";
-  const revvie = world.spawn<Revenant>("/mob/living/simple_animal/revenant", pick(spawnLocs));
-  selected.setMob(revvie);
-  messageAdmins(`${e(revvie.ckey ?? "?")}/${e(revvie.name)} has been made into a revenant by an event.`);
-  log(LogCategory.Game, `${revvie.ckey}/${revvie.name} was spawned as a revenant by an event.`);
-  for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='deadsay'>${followLink(revvie)} A revenant has risen: <b>${e(revvie.name)}</b>.</span>`);
-  return "success";
 }
 
-/** ghost_role/try_spawning(): waits and retries while there aren't enough dead */
-async function trySpawning(retry = 0) {
-  const status = await spawnRevenant();
-  if (status === "waiting") {
-    if (retry >= MAX_SPAWN_ATTEMPT) return messageAdmins("revenant event has exceeded maximum spawn attempts. Aborting and refunding.");
-    // The original computes 300 * (2^retry), and ^ is exclusive-or in DM
-    const waittime = 300 * (2 ^ retry);
-    messageAdmins(`The event will not spawn a revenant until certain conditions are met. Waiting ${waittime / 10}s and then retrying.`);
-    setTimeout(() => void trySpawning(retry + 1), waittime * 100);
-    return;
-  }
-  if (status === "map") messageAdmins("revenant cannot be spawned due to a map error.");
-  else if (status === "players") messageAdmins("revenant cannot be spawned due to lack of players signing up.");
-  else messageAdmins("revenant spawned successfully.");
+/** makeRevenant(): the admins' revenant, outside the event controls and whatever the body count */
+export function makeRevenant() {
+  new RevenantEvent(true).run();
 }
 
-registerEvent({
-  id: "revenant",
-  name: "Spawn Revenant",
-  path: "/datum/round_event_control/revenant",
-  fallbackWeight: 7,
-  maxOccurrences: 1,
-  minPlayers: 5,
-  run: () => void trySpawning(),
-});
+registerEvent({ id: "revenant", name: "Spawn Revenant", path: "/datum/round_event_control/revenant", fallbackWeight: 7, maxOccurrences: 1, minPlayers: 5, event: RevenantEvent });
 
 registerType("/mob/living/simple_animal/revenant", Revenant);
 registerType("/obj/item/ectoplasm/revenant", Ectoplasm);
