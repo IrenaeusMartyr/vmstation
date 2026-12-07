@@ -77,8 +77,6 @@ export interface AppSettings {
     seeOwnNotes: boolean;
     /** AUTOMUTE_ON: repeating the same message enough times mutes the sender */
     automuteOn: boolean;
-    /** OOC_DURING_ROUND: OOC stays on while the round is played */
-    oocDuringRound: boolean;
     /** ALLOW_ADMIN_OOCCOLOR: admins' OOC messages are drawn in their own colour */
     allowAdminOoccolor: boolean;
     /** ALLOW_VOTE_RESTART / ALLOW_VOTE_MODE / ALLOW_VOTE_MAP: players may start these votes */
@@ -234,7 +232,6 @@ export function loadSettings(): AppSettings {
       serverSqlName: env("SERVERSQLNAME"),
       seeOwnNotes: bool("SEE_OWN_NOTES", false),
       automuteOn: bool("AUTOMUTE_ON", false),
-      oocDuringRound: bool("OOC_DURING_ROUND", true),
       allowAdminOoccolor: bool("ALLOW_ADMIN_OOCCOLOR", true),
       allowVoteRestart: bool("ALLOW_VOTE_RESTART", true),
       allowVoteMode: bool("ALLOW_VOTE_MODE", true),

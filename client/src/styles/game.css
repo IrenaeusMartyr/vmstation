@@ -53,6 +53,8 @@
 .adminooc { color: #700038; }
 .theme-dark .adminooc, body:not(.theme-light) .adminooc { color: #3d5bc3; }
 .adminobserverooc { color: #0099cc; }
+/* emoji_parse(): an icon from the emoji sheet, inline with the text */
+.emoji { display: inline-block; vertical-align: middle; image-rendering: pixelated; }
 .looc { color: #6699cc; }
 .deadsay { color: #b779d8; }
 .notice { color: #6685f5; }

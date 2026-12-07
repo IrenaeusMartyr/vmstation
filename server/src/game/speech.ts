@@ -21,6 +21,7 @@ import { adminHelp } from "../admin/ahelp";
 import { cluwneBanned, cluwneDenied } from "./cluwne";
 import { ChatType } from "@vmstation/shared";
 import { prompts } from "./input";
+import { emojiParse } from "./emoji";
 import { messageAdmins } from "./announce";
 import { keyName } from "./investigate";
 import { R_ADMIN } from "../admin/rights";
@@ -198,7 +199,7 @@ export async function ooc(p: Player, text: string): Promise<void> {
   }
   const raw = text.slice(0, MAX_MESSAGE_LEN - 1);
   if (!raw) return;
-  const msg = escapeHtml(raw);
+  const msg = emojiParse(escapeHtml(raw));
   // Prompts go to a mob, so only a player with one can be asked
   if (mob && (IN_GAME_PREFIXES.includes(raw.charAt(0)) || raw.slice(0, 4).toLowerCase().includes("say"))) {
     const answer = await prompts.alert(mob, `Your message "${raw}" looks like it was meant for in game communication, say it in OOC?`, "Meant for OOC?", ["No", "Yes"]);
@@ -256,7 +257,7 @@ export function looc(p: Player, text: string) {
 export function asay(p: Player, text: string) {
   if (!p.isAdmin()) return;
   log(LogCategory.AdminPrivate, `ASAY ${p.ckey}: ${text}`);
-  const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${escapeHtml(text)}</span></span>`;
+  const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${emojiParse(escapeHtml(text))}</span></span>`;
   for (const a of world.players) if (a.isAdmin()) a.toChat(html, ChatType.AdminChat);
 }
 
@@ -290,7 +291,7 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
   if (from && handleSpamPrevention(from, text, Mute.Deadchat)) return;
   log(LogCategory.Dsay, `${from?.ckey ?? "?"} (${name}): ${text}`);
-  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
+  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${emojiParse(escapeHtml(text))}"</span></span>`;
   for (const pl of world.players) {
     const m = pl.mob;
     if ((pl.isAdmin() && pl.prefs.listenDeadchat) || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);

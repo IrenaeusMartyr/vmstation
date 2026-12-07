@@ -6,6 +6,7 @@ import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { ChatType } from "@vmstation/shared";
 import { Mute, handleSpamPrevention } from "../game/speech";
+import { emojiParse } from "../game/emoji";
 
 export interface Ticket {
   id: number;
@@ -53,16 +54,18 @@ export function adminPM(from: Player, to: Player, text: string) {
     if (from.isAdmin() && !t.handler) t.handler = from.ckey;
   }
   log(LogCategory.Admin, `PM ${from.ckey}->${to.ckey}: ${text}`);
+  // An admin's message gets its emoji
+  const shown = from.isAdmin() ? emojiParse(escapeHtml(text)) : escapeHtml(text);
   if (from.isAdmin()) {
-    to.toChat(`<span class='adminsay' style='font-size:1.3em'>-- Administrator private message --</span><br><span class='adminsay'>Admin PM from-<b><a href='#' data-action='admin:reply' data-ckey='${escapeHtml(from.ckey)}'>${escapeHtml(from.key)}</a></b>: ${escapeHtml(text)}</span><br><i>Click on the administrator's name to reply.</i>`, ChatType.AdminPm);
+    to.toChat(`<span class='adminsay' style='font-size:1.3em'>-- Administrator private message --</span><br><span class='adminsay'>Admin PM from-<b><a href='#' data-action='admin:reply' data-ckey='${escapeHtml(from.ckey)}'>${escapeHtml(from.key)}</a></b>: ${shown}</span><br><i>Click on the administrator's name to reply.</i>`, ChatType.AdminPm);
     to.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
     to.notify("Admin PM", text.slice(0, 80));
   } else {
-    to.toChat(`<span class='adminnotice'>Reply PM from-<b>${escapeHtml(from.key)}</b>: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
+    to.toChat(`<span class='adminnotice'>Reply PM from-<b>${escapeHtml(from.key)}</b>: ${shown}</span>`, ChatType.AdminPm);
   }
-  from.toChat(`<span class='adminnotice'>PM to-<b>${escapeHtml(to.key)}</b>: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
+  from.toChat(`<span class='adminnotice'>PM to-<b>${escapeHtml(to.key)}</b>: ${shown}</span>`, ChatType.AdminPm);
   for (const a of world.players) {
-    if (a !== from && a !== to && a.isAdmin()) a.toChat(`<span class='adminnotice'>PM: ${escapeHtml(from.key)}-&gt;${escapeHtml(to.key)}: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
+    if (a !== from && a !== to && a.isAdmin()) a.toChat(`<span class='adminnotice'>PM: ${escapeHtml(from.key)}-&gt;${escapeHtml(to.key)}: ${shown}</span>`, ChatType.AdminPm);
   }
 }
 

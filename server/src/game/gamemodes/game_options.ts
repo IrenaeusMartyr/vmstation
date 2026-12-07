@@ -47,6 +47,10 @@ export interface GameModeOptions {
   antagRep: Map<string, number>;
   /** SHOW_GAME_TYPE_ODDS: list each mode's odds in the secret announcement */
   showGameTypeOdds: boolean;
+  /** OOC_DURING_ROUND: OOC stays on while the round is played */
+  oocDuringRound: boolean;
+  /** EMOJIS: :name: in OOC, admin chat and deadchat becomes the emoji */
+  emojis: boolean;
 }
 
 function defaults(): GameModeOptions {
@@ -75,6 +79,8 @@ function defaults(): GameModeOptions {
     antagRep: new Map(),
     repeatedModeAdjust: [],
     showGameTypeOdds: false,
+    oocDuringRound: false,
+    emojis: false,
   };
 }
 
@@ -101,6 +107,8 @@ export function parseGameOptions(text: string): GameModeOptions {
     NO_INTERCEPT_REPORT: "noInterceptReport",
     USE_ANTAG_REP: "useAntagRep",
     SHOW_GAME_TYPE_ODDS: "showGameTypeOdds",
+    OOC_DURING_ROUND: "oocDuringRound",
+    EMOJIS: "emojis",
   };
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();

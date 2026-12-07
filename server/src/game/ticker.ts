@@ -189,7 +189,7 @@ class TickerSubsystem extends Subsystem {
       const possibilities = [...new Set(runnable.map(([M]) => M.name))].sort();
       world.broadcast(`<b>The gamemode is: secret!<br>Possibilities:</b> ${escapeHtml(englishList(possibilities))}`);
     } else mode.announce();
-    if (!settings.game.oocDuringRound) toggleOoc(false);
+    if (!gameOptions.oocDuringRound) toggleOoc(false);
     for (const [p, title] of jobs) this.spawnCrew(p, title, false);
     // Players the mode gave a role of its own (wizards, operatives) start where it put them
     for (const p of ready) {
