@@ -426,11 +426,26 @@ export class Silicon extends Living {
     return [{ name: "Status", lines }];
   }
 
+  /** The built-in radio's type, created in Initialize */
+  protected radioType = "/obj/item/radio/headset/silicon/ai";
+  /** Whether the built-in radio is wired for station-wide silicon channel access */
+  protected radioAllChannels = true;
+
   override initialize() {
     super.initialize();
-    this.radio = world.spawn<Radio>("/obj/item/radio/headset/silicon/ai", null);
+    this.radio = world.spawn<Radio>(this.radioType, null);
     this.radio.forceMove(this);
-    for (const ch of Object.keys(FREQS)) if (ch !== "Syndicate" && ch !== "CentCom") this.radio.channels[ch] = true;
+    if (this.radioAllChannels) for (const ch of Object.keys(FREQS)) if (ch !== "Syndicate" && ch !== "CentCom") this.radio.channels[ch] = true;
+  }
+
+  /** binarycheck(): whether this silicon speaks and hears the binary channel */
+  binarycheck() {
+    return true;
+  }
+
+  /** Whether the radio's transmit wire is intact */
+  canRadioTransmit() {
+    return true;
   }
 
   /** ; and :e go out over the built in radio */
@@ -445,9 +460,11 @@ export class Silicon extends Living {
       }
     }
     if (key === "binary") {
+      if (!this.binarycheck()) return false;
       this.binarySay(text);
       return true;
     }
+    if (!this.canRadioTransmit()) return false;
     const ch = key === "Common" || key === "department" || key.endsWith("ear") ? "Common" : key;
     if (ch !== "Common" && !this.radio.channels[ch]) return false;
     broadcast(this.radio, this, text, language, FREQS[ch] ?? FREQS.Common);
@@ -457,7 +474,7 @@ export class Silicon extends Living {
   /** :b binary chat between silicons */
   binarySay(text: string) {
     for (const p of world.players) {
-      if (p.mob instanceof Silicon || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, ChatType.Radio);
+      if ((p.mob instanceof Silicon && p.mob.binarycheck()) || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, ChatType.Radio);
     }
     log(LogCategory.Say, `BINARY ${this.ckey}/${this.name}: ${text}`);
   }

@@ -13,6 +13,7 @@ import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
+import { getDamagedBodyparts } from "../mobs/bodyparts";
 import { Observer } from "../mobs/observer";
 import { Cell } from "../combat/weapons";
 import { reagentName, Reagents } from "../reagents/holder";
@@ -39,13 +40,20 @@ export function chemscan(user: Mob, M: Atom) {
   } else user.toChat("<span class='notice'>Subject is not addicted to any reagents.</span>");
 }
 
-export function healthScan(user: Mob, m: Living, advanced = false) {
+export function healthScan(user: Mob, m: Living, advanced = false, mode = HealthScanMode.Limbs) {
   const pct = Math.round((m.health / m.maxHealth) * 100);
   const lines = [
     `<b>Analyzing results for ${escapeHtml(m.name)}:</b>`,
     `Overall status: ${m.stat === Stat.Dead ? "<span class='danger'>Deceased</span>" : `${pct}% healthy`}`,
     `Damage Specifics: <span style='color:#4fa0ff'>${Math.round(m.oxyLoss)}</span>-<span style='color:#46cd46'>${Math.round(m.toxLoss)}</span>-<span style='color:#ff8000'>${Math.round(m.getFireLoss())}</span>-<span style='color:#ff3333'>${Math.round(m.getBruteLoss())}</span> (oxy-tox-burn-brute)`,
   ];
+  // Body part damage report
+  if (m instanceof Carbon && mode === HealthScanMode.Limbs) {
+    const damaged = getDamagedBodyparts(m, true, true);
+    if (damaged.length || m.oxyLoss > 0 || m.toxLoss > 0 || m.getFireLoss() > 0) {
+      for (const org of damaged) lines.push(`&nbsp;&nbsp;${escapeHtml(org.name.charAt(0).toUpperCase() + org.name.slice(1))}: <font color='red'>${Math.round(org.bruteDam)}</font>-<font color='#FF8000'>${Math.round(org.burnDam)}</font>`);
+    }
+  }
   if (m.cloneLoss) lines.push(`<span class='warning'>Subject appears to have ${m.cloneLoss > 30 ? "severe" : "minor"} cellular damage.</span>`);
   if (m.brainLoss) lines.push(`<span class='warning'>Subject has ${m.brainLoss > 100 ? "severe" : "minor"} brain damage.</span>`);
   lines.push(`Body temperature: ${(m.bodytemperature - 273.15).toFixed(1)} &deg;C`);
@@ -66,15 +74,38 @@ export function healthScan(user: Mob, m: Living, advanced = false) {
   void advanced;
 }
 
+/** A health analyzer's verbosity: whether its scans list the damage to each limb */
+export enum HealthScanMode {
+  Brief = 0,
+  Limbs = 1,
+}
+
 export class HealthAnalyzer extends Item {
   override type = "/obj/item/healthanalyzer";
+  mode = HealthScanMode.Limbs;
+  /** scanmode: 0 checks physical health, 1 scans chemical contents */
+  scanmode = 0;
+  advanced = false;
   override attack(target: Mob, user: Mob) {
     if (!(target instanceof Living)) return;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} analyzes ${escapeHtml(target.name)}'s vitals.</span>`);
-    healthScan(user, target);
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} analyzes ${escapeHtml(target.name)}'s vitals.</span>`, `<span class='notice'>You analyze ${escapeHtml(target.name)}'s vitals.</span>`);
+    if (this.scanmode === 0) healthScan(user, target, this.advanced, this.mode);
+    else chemscan(user, target);
   }
   override attackSelf(user: Mob) {
-    if (user instanceof Living) healthScan(user, user);
+    if (!this.scanmode) {
+      user.toChat("<span class='notice'>You switch the health analyzer to scan chemical contents.</span>");
+      this.scanmode = 1;
+    } else {
+      user.toChat("<span class='notice'>You switch the health analyzer to check physical health.</span>");
+      this.scanmode = 0;
+    }
+  }
+  /** toggle_mode(): Switch Verbosity */
+  toggleMode(user: Mob) {
+    if (user.incapacitated()) return;
+    this.mode = this.mode === HealthScanMode.Limbs ? HealthScanMode.Brief : HealthScanMode.Limbs;
+    user.toChat(this.mode === HealthScanMode.Limbs ? "The scanner now shows specific limb damage." : "The scanner no longer shows limb damage.");
   }
 }
 

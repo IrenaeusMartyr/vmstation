@@ -16,7 +16,7 @@ test("ghosts", async () => {
   const { game } = await import("../src/game/hooks");
   const { speak } = await import("../src/game/speech");
   const { mobSpawners } = await import("../src/game/mob_spawn");
-  const { PAI_CANDIDATES, findPai } = await import("../src/game/mobs/pai");
+  const { paiCandidates, findPai } = await import("../src/game/mobs/pai");
   const { handleUIAction } = await import("../src/game/ui");
   const { SSticker } = await import("../src/game/ticker");
   await bootGame();
@@ -148,7 +148,7 @@ test("ghosts", async () => {
   runVerb(p, "paisetup", {});
   await handleUIAction(p, "pairecruit:main", "new", { option: "name", value: "Buddy" });
   await handleUIAction(p, "pairecruit:main", "new", { option: "submit" });
-  assert.ok(PAI_CANDIDATES.get("watcher")?.ready, "submitted");
+  assert.ok(paiCandidates.find((c: any) => c.key === "watcher")?.ready, "submitted");
   const card = world.spawn<any>("/obj/item/paicard", at(2));
   const holder = makePlayer("holder");
   holder.setMob(alice);

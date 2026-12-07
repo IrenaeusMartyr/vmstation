@@ -191,6 +191,14 @@ export const AIRLOCK_SECURITY_NONE = 0;
 /** airlocks. Access, bolts, wires, emags, crowbars, the full ss13 experience */
 export class Airlock extends Door implements UIHost {
   override type = "/obj/machinery/door/airlock";
+  /** A pAI's data cable jacks into the airlock's data port */
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (item.isType("/obj/item/pai_cable")) {
+      (item as Item & { plugin?(m: Machinery, u: Mob): void }).plugin?.(this, user);
+      return true;
+    }
+    return super.attackBy(item, user, params);
+  }
   /** hostile_lockdown(): powered airlocks the AI can control slam shut, bolt and electrify */
   override hostileLockdown(origin: Mob | null) {
     if (this.aiControlDisabled || this.stat) return;

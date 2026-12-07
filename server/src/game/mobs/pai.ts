@@ -1,591 +1,1412 @@
-// pAIs, made better (feature list). a ghost volunteers into a personal AI card, imprints on whoever's
-// holding it, and spends RAM on software. Two trees:
-//  - TABLET: the classic pAI. heals its owner, jacks doors, scans health, flashlight
-//  - GLASSES: the card folds into a pair of HUD glasses. It can point things out only the wearer sees,
-//    whisper to them, live translate every language, and show health/ID info when the wearer examines people
+// Personal AIs (silicon/pai): a ghost volunteers a personality (SSpai), which is downloaded into a pAI card. The
+// pAI imprints on a master, spends its RAM on software through the pAI OS window, and can project a small
+// holographic chassis to walk around in.
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
+import { Stat, Intent, NODROP } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
+import type { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
-import { SLOT_EYES } from "../../engine/item";
-import { registerType, create } from "../../engine/registry";
+import { registerType } from "../../engine/registry";
 import type { HudPacket } from "@vmstation/shared";
-import { Silicon } from "./silicon";
+import { SSfastprocess } from "../../controllers/subsystems";
+import { Silicon, AI } from "./silicon";
 import { Living } from "./living";
-import { Human } from "./human";
+import { Carbon, Human } from "./human";
 import { Observer } from "./observer";
-import { Airlock } from "../machinery/doors";
-import { healthScan } from "../medical/medical";
-import { registerUI } from "../ui";
-import { log, LogCategory } from "../../log";
-import { pick } from "../util";
-import { namesFile } from "../strings";
+import { AiLaws } from "../silicon/laws";
+import { Door } from "../machinery/doors";
+import { Machinery } from "../machinery/machinery";
+import type { Newscaster } from "../machinery/newscaster";
+import { datacore, type CrewRecord } from "../machinery/consoles";
+import { HealthAnalyzer } from "../medical/medical";
+import { IntegratedSignaler, sanitizeFrequency, formatFrequency, MIN_FREE_FREQ, MAX_FREE_FREQ } from "../items/integrated_signaler";
+import type { PianoSynth } from "../items/instruments";
+import { Pda } from "../items/items";
+import { EncryptionKey, type Radio } from "../radio";
+import { HudType } from "../huds";
+import { toggleSiliconCameraMode, viewSiliconPictures } from "../items/photography";
+import { airOf } from "../atmos/air";
+import { GASES, T0C } from "../atmos/gas";
+import { getDNA, hasDNA } from "../genetics/dna";
+import { SSticker } from "../ticker";
+import { openUI, registerUI } from "../ui";
+import { prompts } from "../input";
+import { mindOf } from "../mind";
 import { saveAll } from "../preferences";
-import { Stat } from "../../engine/mob";
+import { namesFile } from "../strings";
+import { pick, pTheir, pTheyre, pThey } from "../util";
+import type { Player } from "../../net/player";
 
-type Tree = "tablet" | "glasses";
-/** possible_chassis: the forms a pAI can project (and whether you can pick it up) */
-export const PAI_CHASSIS: Record<string, boolean> = { cat: true, mouse: true, monkey: true, corgi: false, fox: false, repairbot: true, rabbit: true };
+/** ROLE_PAI: the be_special preference ghosts set to hear about pAI requests */
+const ROLE_PAI = "pAI";
+/** MAX_NAME_LEN / MAX_MESSAGE_LEN */
+const MAX_NAME_LEN = 42;
+const MAX_MESSAGE_LEN = 1024;
+/** OXYLOSS: the suicide is suffocation */
+const OXYLOSS = 1 << 3;
 
-interface Software {
-  id: string;
-  name: string;
-  desc: string;
-  ram: number;
-  tree: Tree | "both";
-  /** Shows up as a hud button when bought */
-  action?: boolean;
+/** available_software: what a pAI can download, and its cost in RAM */
+const AVAILABLE_SOFTWARE: ReadonlyMap<string, number> = new Map([
+  ["crew manifest", 5],
+  ["digital messenger", 5],
+  ["atmosphere sensor", 5],
+  ["photography module", 5],
+  ["remote signaller", 10],
+  ["medical records", 10],
+  ["security records", 10],
+  ["camera zoom", 10],
+  ["host scan", 10],
+  ["medical HUD", 20],
+  ["security HUD", 20],
+  ["loudness booster", 20],
+  ["newscaster", 20],
+  ["door jack", 25],
+  ["encryption keys", 25],
+  ["universal translator", 35],
+]);
+
+/** The pAI card's screen faces, in the order setEmotion() numbers them */
+const EMOTIONS = ["Happy", "Cat", "Extremely Happy", "Face", "Laugh", "Off", "Sad", "Angry", "What"] as const;
+const EMOTION_OVERLAYS = ["pai-happy", "pai-cat", "pai-extremely-happy", "pai-face", "pai-laugh", "pai-off", "pai-sad", "pai-angry", "pai-what", "pai-null"];
+
+/** The HUD buttons (hud/pai.dm), with the software each one needs */
+const PAI_BUTTONS: { id: string; name: string; icon: string; state: string; software?: string }[] = [
+  { id: "software", name: "Software Interface", icon: "icons/mob/screen_pai", state: "pai" },
+  { id: "shell", name: "Toggle Holoform", icon: "icons/mob/screen_pai", state: "pai_holoform" },
+  { id: "chassis", name: "Holochassis Appearance Composite", icon: "icons/mob/screen_pai", state: "pai_chassis" },
+  { id: "rest", name: "Rest", icon: "icons/mob/screen_pai", state: "pai_rest" },
+  { id: "light", name: "Toggle Integrated Lights", icon: "icons/mob/screen_pai", state: "light" },
+  { id: "newscaster", name: "pAI Newscaster", icon: "icons/mob/screen_pai", state: "newscaster", software: "newscaster" },
+  { id: "host_monitor", name: "Host Health Scan", icon: "icons/mob/screen_pai", state: "host_monitor", software: "host scan" },
+  { id: "crew_manifest", name: "Crew Manifest", icon: "icons/mob/screen_pai", state: "manifest", software: "crew manifest" },
+  { id: "state_laws", name: "State Laws", icon: "icons/mob/screen_pai", state: "state_laws" },
+  { id: "pda_msg_send", name: "PDA - Send Message", icon: "icons/mob/screen_pai", state: "pda_send", software: "digital messenger" },
+  { id: "pda_msg_show", name: "PDA - Show Message Log", icon: "icons/mob/screen_pai", state: "pda_receive", software: "digital messenger" },
+  { id: "image_take", name: "Take Image", icon: "icons/mob/screen_pai", state: "take_picture", software: "photography module" },
+  { id: "image_view", name: "View Images", icon: "icons/mob/screen_pai", state: "view_images", software: "photography module" },
+  { id: "radio", name: "radio", icon: "icons/mob/screen_cyborg", state: "radio" },
+];
+const PAI_MISSING_SOFTWARE_MESSAGE = "<span class='warning'>You must download the required software to use this.</span>";
+
+/** A link in one of the pAI's browse windows; the parameters come back as the original's href list */
+function topicLink(label: string, params: Record<string, unknown>) {
+  return `<a href='#' data-act='topic' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
+}
+const link = topicLink;
+
+/** The turf distance between two atoms, wherever they're held */
+function turfDist(a: Atom, b: Atom) {
+  const ta = a.getTurf(), tb = b.getTurf();
+  if (!ta || !tb || ta.z !== tb.z) return Infinity;
+  return Math.max(Math.abs(ta.x - tb.x), Math.abs(ta.y - tb.y));
 }
 
-const SOFTWARE: Software[] = [
-  { id: "medscan", name: "Host Bioscan", desc: "Scan your holder's health.", ram: 10, tree: "both", action: true },
-  { id: "flashlight", name: "Flashlight", desc: "Your card glows. Wow.", ram: 5, tree: "both", action: true },
-  { id: "heal", name: "Nanite Repair", desc: "Patch up your holder's bruises and burns (once a minute).", ram: 35, tree: "tablet", action: true },
-  { id: "doorjack", name: "Door Jack", desc: "Hack open an airlock next to your holder. Takes 20 seconds and everyone can see the cable.", ram: 30, tree: "tablet", action: true },
-  { id: "signal", name: "Loud Speaker", desc: "Play a sound from your card to get attention.", ram: 5, tree: "tablet", action: true },
-  { id: "translate", name: "Universal Translator", desc: "Your wearer understands every language while wearing you.", ram: 35, tree: "glasses" },
-  { id: "hud", name: "Medical/ID HUD", desc: "When your wearer examines someone they see their health and job.", ram: 25, tree: "glasses" },
-  { id: "point", name: "Pointer", desc: "Click things to point them out. Only your wearer sees the arrow.", ram: 10, tree: "glasses" },
-];
+/** The data cable a pAI extends for its door jack */
+export class PaiCable extends Item {
+  override type = "/obj/item/pai_cable";
+  machine: Machinery | null = null;
+
+  /** plugin(): jacked into a data port on a machine */
+  plugin(M: Machinery, user: Mob) {
+    if (!user.transferItemTo(this, M)) return;
+    user.visibleMessage(`${e(user.name)} inserts ${e(this.name)} into a data port on ${e(M.name)}.`, `<span class='notice'>You insert ${e(this.name)} into a data port on ${e(M.name)}.</span>`, "<span class='italics'>You hear the satisfying click of a wire jack fastening into place.</span>");
+    this.machine = M;
+  }
+}
 
 export class PaiCard extends Item {
   override type = "/obj/item/paicard";
   pai: Pai | null = null;
-  requesting = 0;
-  /** glasses tree: universal translator on (Human.understands checks this) */
-  translates = false;
+  /** The face on the card's screen */
+  private screenOverlays: string[] = ["pai-off"];
+
+  override initialize() {
+    super.initialize();
+    paiCardList.add(this);
+    this.updateIcon();
+  }
+
+  /** Destroying the card takes the pAI with it, so nobody throws their friend into the singularity to respawn */
+  override destroy() {
+    paiCardList.delete(this);
+    const pai = this.pai;
+    if (pai && !pai.destroyed) pai.qdel();
+    super.destroy();
+  }
+
+  override buildOverlays() {
+    return this.screenOverlays.map((state, i) => ({ icon: this.icon, state, layer: 0.1 + i * 0.01 }));
+  }
+
+  /** suicide_act() */
+  suicideAct(user: Mob): number {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is staring sadly at ${e(this.name)}! ${pThey(user, true)} can't keep living without real human intimacy!</span>`);
+    return OXYLOSS;
+  }
 
   override attackSelf(user: Mob) {
-    if (!this.pai) return this.requestPersonality(user);
-    const opts = [
-      { id: "imprint", name: this.pai.master ? `Master: ${this.pai.master}` : "Imprint your DNA (become its master)" },
-      { id: "directive", name: "Set prime directive" },
-      ...(this.pai.tree === "tablet" ? [{ id: "holo", name: `${this.pai.canHolo ? "Disable" : "Enable"} holomatrix projectors` }] : []),
-      { id: "wipe", name: "Wipe the pAI (it's gone forever)" },
-    ];
-    user.client?.openWindow({ id: `picker:pai${this.id}`, kind: "picker", title: this.pai.name, width: 320, height: 220, data: { ui: "paicard", action: "card", arg: "opt", extra: { card: this.id }, options: opts } });
-  }
-
-  /** SSpai.findPAI(): ask the ghosts who play pAIs, and show the candidates who've submitted a personality */
-  requestPersonality(user: Mob) {
-    this.requesting = Date.now();
-    findPai(this, user);
-  }
-
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(this.pai ? `The screen shows a little face. It's ${escapeHtml(this.pai.name)}${this.pai.tree === "glasses" ? ", folded up as a pair of glasses" : ""}.` : "The screen is blank.");
-    return l;
-  }
-
-  /** Whoever is carrying/wearing the card, through bags and pockets */
-  carrier(): Human | null {
-    let a: Atom | null = this.loc;
-    while (a && !a.isTurf()) {
-      if (a instanceof Human) return a;
-      a = a.loc;
+    if (turfDist(this, user) > 1) return;
+    const link = (label: string, params: Record<string, unknown>) => topicLink(label, { ...params, card: this.id });
+    let dat = "<TT><B>Personal AI Device</B><BR>";
+    const pai = this.pai;
+    if (pai) {
+      if (!pai.masterDna || !pai.master) dat += `${link("Imprint Master DNA", { setdna: 1 })}<br>`;
+      dat += `Installed Personality: ${e(pai.name)}<br>`;
+      dat += `Prime directive: <br>${e(pai.laws.zeroth ?? "")}<br>`;
+      for (const slaws of pai.laws.supplied) dat += `Additional directives: <br>${e(slaws)}<br>`;
+      dat += `${link("Configure Directives", { setlaws: 1 })}<br>`;
+      dat += "<br>";
+      dat += "<h3>Device Settings</h3><br>";
+      dat += "<b>Radio Uplink</b><br>";
+      if (pai.radio) {
+        dat += `Transmit: ${link(`[${pai.canTransmit ? "Disable" : "Enable"} Radio Transmission]`, { toggle_transmit: 1 })}<br>`;
+        dat += `Receive: ${link(`[${pai.canReceive ? "Disable" : "Enable"} Radio Reception]`, { toggle_receive: 1 })}<br>`;
+      } else {
+        dat += "<font color=red><i>Radio firmware not loaded. Please install a pAI personality to load firmware.</i></font><br>";
+      }
+      if (user instanceof Human && (user.realName === pai.master || (hasDNA(user) && getDNA(user).uniqueEnzymes === pai.masterDna))) {
+        dat += `${link(`[${pai.canholo ? "Disable" : "Enable"} holomatrix projectors]`, { toggle_holo: 1 })}<br>`;
+      }
+      dat += `${link("[Wipe current pAI personality]", { wipe: 1 })}<br>`;
+    } else {
+      dat += "No personality installed.<br>";
+      dat += "Searching for a personality... Press view available personalities to notify potential candidates.";
+      dat += `${link("[View available personalities]", { request: 1 })}<br>`;
     }
-    return null;
-  }
-  wearer(): Human | null {
-    const h = this.carrier();
-    return h && (h.slots.glasses as Item | null) === (this as Item) ? h : null;
+    user.client?.openWindow({ id: `paicard:${this.id}`, kind: "browse", title: "Personal AI Device", width: 400, height: 400, data: { html: dat } });
   }
 
-  becomeGlasses() {
-    this.slotFlags = SLOT_EYES;
-    this.icon = "icons/obj/clothing/glasses";
-    this.iconState = "healthhud";
-    (this as any).itemState = "healthhud";
-    this.name = "pAI glasses";
-    this.desc = "A pAI card folded into a pair of HUD glasses. Someone's in there.";
+  /** Topic() */
+  async topic(user: Mob, href: Record<string, unknown>) {
+    if (user.stat) return;
+    if (href.request) findPai(this, user);
+    const pai = this.pai;
+    if (pai) {
+      if (this.loc !== user) return;
+      if (href.setdna) {
+        if (pai.masterDna) return;
+        if (!(user instanceof Carbon) || !hasDNA(user)) user.toChat("<span class='warning'>You don't have any DNA, or your DNA is incompatible with this device!</span>");
+        else {
+          pai.master = user.realName;
+          pai.masterDna = getDNA(user).uniqueEnzymes;
+          pai.toChat("<span class='notice'>You have been bound to a new master.</span>");
+          pai.emittersemicd = false;
+        }
+      }
+      if (href.wipe) {
+        const confirm = await prompts.choose(user, "Are you CERTAIN you wish to delete the current personality? This action cannot be undone.", ["Yes", "No"]);
+        if (confirm === "Yes" && this.pai) {
+          const p = this.pai;
+          p.toChat("<span class='warning'>You feel yourself slipping away from reality.</span>");
+          p.toChat("<span class='danger'>Byte by byte you lose your sense of self.</span>");
+          p.toChat("<span class='userdanger'>Your mental faculties leave you.</span>");
+          p.toChat("<span class='rose'>oblivion... </span>");
+          p.qdel();
+        }
+      }
+      if (href.toggle_transmit || href.toggle_receive) {
+        // It can't be both, so if it's not transmitting it must be receiving
+        const transmitting = !!href.toggle_transmit;
+        if (transmitting) pai.canTransmit = !pai.canTransmit;
+        else {
+          pai.canReceive = !pai.canReceive;
+          if (pai.radio) pai.radio.listening = pai.canReceive;
+        }
+        const enabled = transmitting ? pai.canTransmit : pai.canReceive;
+        user.toChat(`<span class='warning'>You ${enabled ? "enable" : "disable"} your pAI's ${transmitting ? "outgoing" : "incoming"} radio transmissions!</span>`);
+        pai.toChat(`<span class='warning'>Your owner has ${enabled ? "enabled" : "disabled"} your ${transmitting ? "outgoing" : "incoming"} radio transmissions!</span>`);
+      }
+      if (href.setlaws) {
+        const text = await prompts.text(user, "pAI Directive Configuration", "Enter any additional directives you would like your pAI personality to follow. Note that these directives will not override the personality's allegiance to its imprinted master. Conflicting directives will be ignored.", MAX_MESSAGE_LEN);
+        const newlaws = text?.replace(/[<>]/g, "").slice(0, MAX_MESSAGE_LEN - 1);
+        if (newlaws && this.pai) this.pai.addSuppliedLaw(0, newlaws);
+      }
+      if (href.toggle_holo) {
+        if (pai.canholo) {
+          pai.toChat("<span class='userdanger'>Your owner has disabled your holomatrix projectors!</span>");
+          pai.canholo = false;
+          user.toChat("<span class='warning'>You disable your pAI's holomatrix!</span>");
+        } else {
+          pai.toChat("<span class='boldnotice'>Your owner has enabled your holomatrix projectors!</span>");
+          pai.canholo = true;
+          user.toChat("<span class='notice'>You enable your pAI's holomatrix!</span>");
+        }
+      }
+    }
+    this.attackSelf(user);
+  }
+
+  /** The encryption key ports, once the pAI has activated them */
+  override attackBy(W: Item, user: Mob) {
+    const pai = this.pai;
+    if (pai?.encryptmod && pai.radio && (W.isTool("screwdriver") || W instanceof EncryptionKey)) {
+      if (W.isTool("screwdriver")) pai.radio.screwdriverAct(user, W);
+      else pai.radio.attackBy(W, user);
+      return true;
+    }
+    user.toChat("Encryption Key ports not configured.");
+    return true;
+  }
+
+  /** setPersonality() */
+  setPersonality(personality: Pai) {
+    this.pai = personality;
+    this.screenOverlays.push("pai-null");
     this.updateIcon();
+    this.playSound("sound/effects/pai_boot.ogg", 50, true, -1);
+    this.audibleMessage(`${e(this.name)} plays a cheerful startup noise!`);
+  }
+
+  /** setEmotion(): 1 through 10, the faces on the screen */
+  setEmotion(emotion: number) {
+    if (!this.pai) return;
+    const state = EMOTION_OVERLAYS[emotion - 1];
+    this.screenOverlays = state ? [state] : [];
+    this.updateIcon();
+  }
+
+  /** The pAI left the card: its screen goes dark */
+  clearPersonality() {
+    this.pai = null;
+    this.screenOverlays = ["pai-off"];
+    this.updateIcon();
+  }
+
+  /** alertUpdate(): a new personality was submitted */
+  alertUpdate() {
+    this.audibleMessage(`<span class='info'>${e(this.name)} flashes a message across its screen, "Additional personalities available for download."</span>`);
+  }
+
+  override empAct(severity: number) {
+    super.empAct(severity);
+    if (this.pai && !this.pai.holoform) this.pai.empAct(severity);
   }
 }
 
 export class Pai extends Silicon {
   override type = "/mob/living/silicon/pai";
-  /** blob_act(): the blob ignores pAIs */
-  override blobAct() {
-    return false;
-  }
-  card: PaiCard | null = null;
-  master: string | null = null;
-  directive = "Serve your master.";
-  tree: Tree | null = null;
+  protected override radioType = "/obj/item/radio/headset/silicon/pai";
+  protected override radioAllChannels = false;
+
+  /** Used as currency to purchase software */
   ram = 100;
-  installed = new Set<string>();
-  lastHeal = 0;
-  jacking = false;
-  // ---- the holochassis (pai_shell.dm): tablet pAIs can unfold into a little hologram and walk around ----
+  software: string[] = [];
+  /** The card we inhabit */
+  card: PaiCard | null = null;
+  /** Door jacking in progress */
+  hacking = false;
+  /** The cable we produce and use when door jacking */
+  cable: PaiCable | null = null;
+  /** Name of the one who commands us */
+  master: string | null = null;
+  /** DNA string for owner verification */
+  masterDna: string | null = null;
+
+  /** Error text shown once in the next interface refresh */
+  temp: string | null = null;
+  /** Which screen the interface is showing */
+  screen = "main";
+  /** Which function of the screen is shown */
+  subscreen = 0;
+  secHUD = false;
+  medHUD = false;
+  medicalActive: CrewRecord | null = null;
+  securityActive: CrewRecord | null = null;
+  /** The airlock being hacked */
+  hackdoor: Door | null = null;
+  /** 0 to 100; at 100 the door opens */
+  hackprogress = 0;
+
+  signaler: IntegratedSignaler | null = null;
+  internalInstrument: PianoSynth | null = null;
+  newscaster: Newscaster | null = null;
+  hostscan: HealthAnalyzer | null = null;
+  /** The pAI Messenger */
+  aiPDA: Pda | null = null;
+
+  encryptmod = false;
   holoform = false;
-  /** canholo: the master can switch the projectors off */
-  canHolo = true;
+  canholo = true;
+  canTransmit = true;
+  canReceive = true;
   chassis = "repairbot";
-  emitterHealth = 20;
-  emitterMaxHealth = 20;
-  emitterRegen = 0.25;
-  /** emittercd / emitteroverloadcd, deciseconds */
-  emitterCd = 50;
-  emitterOverloadCd = 100;
-  emitterSemiCd = false;
+  /** possible_chassis: the forms a pAI can project, and whether that form can be picked up */
+  static readonly POSSIBLE_CHASSIS: Readonly<Record<string, boolean>> = { cat: true, mouse: true, monkey: true, corgi: false, fox: false, repairbot: true, rabbit: true };
+
+  emitterhealth = 20;
+  emittermaxhealth = 20;
+  emitterregen = 0.25;
+  emittercd = 50;
+  emitteroverloadcd = 100;
+  emittersemicd = false;
+
+  brightnessPower = 5;
 
   override initialize() {
+    const P = this.loc;
     super.initialize();
-    this.addTimer(() => this.regenEmitter(), 20);
-    // pAIs don't get the whole station's radio, just common like a normal headset
-    if (this.radio) for (const ch of Object.keys(this.radio.channels)) this.radio.channels[ch] = false;
-    this.updateLaws();
+    SSfastprocess.processing.add(this);
+    paiList.add(this);
+    this.makeLaws();
+    let card: PaiCard;
+    if (P instanceof PaiCard) card = P;
+    else {
+      // When a pAI is spawned on its own, it gets a card to live in
+      card = world.spawn<PaiCard>("/obj/item/paicard", P);
+      card.setPersonality(this);
+    }
+    this.forceMove(card);
+    this.card = card;
+    this.signaler = world.spawn<IntegratedSignaler>("/obj/item/integrated_signaler", this);
+    this.hostscan = world.spawn<HealthAnalyzer>("/obj/item/healthanalyzer", this);
+    this.newscaster = world.spawn<Newscaster>("/obj/machinery/newscaster", this);
+    this.aiPDA = world.spawn<Pda>("/obj/item/pda/ai", this);
+    this.aiPDA.owner = this.realName;
+    this.aiPDA.ownjob = "pAI Messenger";
+    this.aiPDA.name = `${this.realName} (${this.aiPDA.ownjob})`;
+    this.emittersemicd = true;
+    this.addTimer(() => this.emittercool(), 600);
   }
-  updateLaws() {
-    this.laws.zeroth = this.master ? `Serve your master, ${this.master}.` : null;
-    this.laws.inherent = [this.directive];
+
+  override destroy() {
+    this.internalInstrument?.qdel();
+    this.internalInstrument = null;
+    this.cable?.qdel();
+    this.cable = null;
+    const card = this.card;
+    if (card) {
+      if (this.loc !== card) card.forceMove(this.getTurf());
+      card.clearPersonality();
+    }
+    paiList.delete(this);
+    super.destroy();
   }
-  override canMove() {
-    return this.holoform && this.stat === Stat.Conscious;
+
+  override makeLaws() {
+    this.laws = AiLaws.create("/datum/ai_laws/pai");
   }
+
+  override binarycheck() {
+    return false;
+  }
+
+  override canRadioTransmit() {
+    return this.canTransmit;
+  }
+
+  override restrained() {
+    return false;
+  }
+
+  override say(message: string) {
+    if (this.silent) {
+      this.toChat("<span class='warning'>Communication circuits remain unitialized.</span>");
+      return;
+    }
+    super.say(message);
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`A personal AI in holochassis mode. Its master ID string seems to be ${e(this.master ?? "")}.`);
+    return l;
+  }
+
+  override statTabs() {
+    const t = super.statTabs();
+    t[0].lines.unshift(this.stat === Stat.Conscious ? ["Emitter Integrity", `${this.emitterhealth * (100 / this.emittermaxhealth)}`] : ["Systems nonfunctional", ""]);
+    return t;
+  }
+
+  /** dataHuds(): the HUD packages that are switched on */
+  dataHuds(): HudType[] {
+    const huds: HudType[] = [];
+    if (this.secHUD) huds.push(HudType.Security);
+    if (this.medHUD) huds.push(HudType.Medical);
+    return huds;
+  }
+
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.destroyed || this.stat === Stat.Dead) return;
+    if (this.cable && turfDist(this, this.cable) > 1) {
+      this.getTurf()?.visibleMessage(`<span class='warning'>${e(this.cable.name)} rapidly retracts back into its spool.</span>`, undefined, "<span class='italics'>You hear a click and the sound of wire spooling rapidly.</span>");
+      this.cable.qdel();
+      this.cable = null;
+    }
+    if (this.hacking) this.processHack();
+    this.silent = Math.max(this.silent - 1, 0);
+  }
+
   /** process(): the emitters slowly repair themselves */
-  regenEmitter() {
-    if (this.destroyed) return;
-    this.emitterHealth = Math.min(Math.max(this.emitterHealth + this.emitterRegen * 2, -50), this.emitterMaxHealth);
-    this.addTimer(() => this.regenEmitter(), 20);
+  process() {
+    this.emitterhealth = Math.min(Math.max(this.emitterhealth + this.emitterregen, -50), this.emittermaxhealth);
   }
+
+  override updateHealth() {
+    if (this.hasTrait(Trait.Godmode)) return;
+    this.health = this.maxHealth - this.getBruteLoss() - this.getFireLoss();
+    this.updateStat();
+  }
+
+  /** process_hack(): four percent a tick while the cable stays in the door next to us */
+  processHack() {
+    const door = this.cable?.machine;
+    if (door instanceof Door && door === this.hackdoor && turfDist(this, door) <= 1) {
+      this.hackprogress = Math.min(Math.max(this.hackprogress + 4, 0), 100);
+    } else {
+      this.temp = "Door Jack: Connection to airlock has been lost. Hack aborted.";
+      this.hackprogress = 0;
+      this.hacking = false;
+      this.hackdoor = null;
+      return;
+    }
+    if (this.screen === "doorjack" && this.subscreen === 0) this.paiInterface();
+    if (this.hackprogress >= 100) {
+      this.hackprogress = 0;
+      door.open();
+      this.hacking = false;
+    }
+  }
+
+  /** hackloop(): every AI hears about the brute-force crack */
+  hackloop() {
+    const T = this.getTurf();
+    for (const p of world.players) {
+      if (!(p.mob instanceof AI)) continue;
+      if (T?.loc) p.mob.toChat(`<font color = red><b>Network Alert: Brute-force encryption crack in progress in ${e(T.area.name)}.</b></font>`);
+      else p.mob.toChat("<font color = red><b>Network Alert: Brute-force encryption crack in progress. Unable to pinpoint location.</b></font>");
+    }
+    this.hacking = true;
+  }
+
+  // ---- the holochassis (pai_shell.dm) ----
   /** fold_out() */
   foldOut(force = false): boolean {
-    if (this.emitterHealth < 0) {
+    if (this.emitterhealth < 0) {
       this.toChat("<span class='warning'>Your holochassis emitters are still too unstable! Please wait for automatic repair.</span>");
       return false;
     }
-    if (!this.canHolo && !force) {
+    if (!this.canholo && !force) {
       this.toChat("<span class='warning'>Your master or another force has disabled your holochassis emitters!</span>");
       return false;
     }
     if (this.holoform) return this.foldIn(force);
-    if (this.emitterSemiCd) {
+    if (this.emittersemicd) {
       this.toChat("<span class='warning'>Error: Holochassis emitters recycling. Please try again later.</span>");
       return false;
     }
     const card = this.card;
     if (!card) return false;
-    const holder = card.loc;
-    if (holder instanceof Living && !holder.unequip(card, true)) {
-      this.toChat("<span class='warning'>Error: Unable to expand to mobile form. Chassis is restrained by some device or person.</span>");
-      return false;
-    }
-    this.emitterSemiCd = true;
-    this.addTimer(() => (this.emitterSemiCd = false), this.emitterCd);
-    const t = card.getTurf();
-    if (!t) return false;
-    this.forceMove(t);
-    card.forceMove(this);
+    this.emittersemicd = true;
+    this.addTimer(() => this.emittercool(), this.emittercd);
     this.density = true;
-    this.icon = "icons/mob/pai";
-    this.iconState = this.chassis;
+    const holder = card.loc;
+    if (holder instanceof Living) {
+      if (card.itemFlags & NODROP) {
+        this.toChat("<span class='warning'>Error: Unable to expand to mobile form. Chassis is restrained by some device or person.</span>");
+        return false;
+      }
+      holder.unequip(card, true);
+    }
+    this.forceMove(card.getTurf());
+    card.forceMove(this);
     this.lightRange = 0;
+    this.iconState = this.chassis;
+    this.visibleMessage(`<span class='boldnotice'>${e(this.name)} folds out its holochassis emitter and forms a holoshell around itself!</span>`);
     this.holoform = true;
     this.updateIcon();
-    this.visibleMessage(`<span class='boldnotice'>${escapeHtml(this.name)} folds out its holochassis emitter and forms a holoshell around itself!</span>`);
-    this.updateHud();
     return true;
   }
-  /** fold_in(): back into the card, with a longer cooldown if it was forced */
+
+  emittercool() {
+    this.emittersemicd = false;
+  }
+
+  /** fold_in(): back into the card, with the longer overload cooldown if it was forced */
   foldIn(force = false): boolean {
-    this.emitterSemiCd = true;
-    this.addTimer(() => (this.emitterSemiCd = false), force ? this.emitterOverloadCd : this.emitterCd);
+    this.emittersemicd = true;
+    this.addTimer(() => this.emittercool(), force ? this.emitteroverloadcd : this.emittercd);
+    this.iconState = this.chassis;
     if (!this.holoform) return this.foldOut(force);
     const card = this.card;
     if (!card) return false;
-    this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} deactivates its holochassis emitter and folds back into a compact card!</span>`);
+    this.visibleMessage(`<span class='notice'>${e(this.name)} deactivates its holochassis emitter and folds back into a compact card!</span>`);
     this.stopPulling();
     card.forceMove(this.getTurf());
     this.forceMove(card);
     this.density = false;
+    this.lightRange = 0;
     this.holoform = false;
-    this.updateHud();
+    this.updateResting();
     return true;
   }
+
+  override canMove() {
+    return this.holoform && super.canMove();
+  }
+
   /** choose_chassis() */
-  chooseChassis() {
-    if (!this.loc?.isTurf() && this.loc !== this.card) return this.toChat("<span class='boldwarning'>You can not change your holochassis composite while not on the ground or in your card!</span>");
-    this.client?.openWindow({ id: "picker:paichassis", kind: "picker", title: "Holochassis", width: 260, height: 280, data: { ui: "pai", action: "chassis", arg: "chassis", options: Object.keys(PAI_CHASSIS).map((c) => ({ id: c, name: c })) } });
+  async chooseChassis() {
+    if (!this.loc?.isTurf() && this.loc !== this.card) {
+      this.toChat("<span class='boldwarning'>You can not change your holochassis composite while not on the ground or in your card!</span>");
+      return false;
+    }
+    const choice = await prompts.choose(this, "What would you like to use for your holochassis composite?", Object.keys(Pai.POSSIBLE_CHASSIS));
+    if (!choice || !(choice in Pai.POSSIBLE_CHASSIS)) return false;
+    this.chassis = choice;
+    this.updateResting();
+    this.toChat(`<span class='boldnotice'>You switch your holochassis projection composite to ${e(this.chassis)}</span>`);
+    return true;
   }
-  /** take_holo_damage(): too much and it folds back in */
-  takeHoloDamage(amount: number) {
-    this.emitterHealth = Math.min(Math.max(this.emitterHealth - amount, -50), this.emitterMaxHealth);
-    if (this.emitterHealth < 0 && this.holoform) this.foldIn(true);
-    this.toChat("<span class='userdanger'>The impact degrades your holochassis!</span>");
-    return amount;
+
+  override setResting(r: boolean, silent = false) {
+    super.setResting(r, silent);
+    this.updateResting();
   }
-  override adjustBruteLoss(amount: number) {
-    return amount > 0 ? this.takeHoloDamage(amount) : 0;
+
+  /** update_resting() */
+  updateResting() {
+    this.iconState = this.resting ? `${this.chassis}_rest` : this.chassis;
+    this.updateIcon();
+    if (this.loc !== this.card) this.visibleMessage(`<span class='notice'>${e(this.name)} ${this.resting ? "lays down for a moment..." : "perks up from the ground"}</span>`);
   }
-  override adjustFireLoss(amount: number) {
-    return amount > 0 ? this.takeHoloDamage(amount) : 0;
+
+  override startPulling(_target: Movable) {
+    return false;
   }
+
+  /** toggle_integrated_light() */
+  toggleIntegratedLight() {
+    if (!this.lightRange) {
+      this.lightRange = this.brightnessPower;
+      this.toChat("<span class='notice'>You enable your integrated light.</span>");
+    } else {
+      this.lightRange = 0;
+      this.toChat("<span class='notice'>You disable your integrated light.</span>");
+    }
+  }
+
+  // ---- defense (pai_defense.dm) ----
+  override blobAct() {
+    return false;
+  }
+
   override empAct(severity: number) {
     this.takeHoloDamage(50 / severity);
     this.paralyze(400 / severity);
     this.silent = Math.max(30 / severity, this.silent);
     if (this.holoform) this.foldIn(true);
   }
+
   override exAct(severity: number) {
     this.takeHoloDamage(severity * 50);
-    if (severity === 1) {
-      this.card?.qdel();
-      this.qdel();
-      return;
+    switch (severity) {
+      case 1:
+        this.card?.qdel();
+        this.qdel();
+        break;
+      case 2:
+        this.foldIn(true);
+        this.paralyze(400);
+        break;
+      case 3:
+        this.foldIn(true);
+        this.paralyze(200);
+        break;
     }
-    if (this.holoform) this.foldIn(true);
-    this.paralyze(severity === 2 ? 400 : 200);
   }
+
   override attackHand(user: Mob) {
-    if (!this.holoform || !(user instanceof Living)) return super.attackHand(user);
-    if (user.intent === "help") this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} gently pats ${escapeHtml(this.name)} on the head, eliciting an off-putting buzzing from its holographic field.</span>`);
-    else if (user.intent === "disarm") this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} boops ${escapeHtml(this.name)} on the head!</span>`);
-    else {
-      user.doAttackAnimation(this);
-      if (user instanceof Human && user.realName === this.master) {
-        this.visibleMessage(`<span class='notice'>Responding to its master's touch, ${escapeHtml(this.name)} disengages its holochassis emitter, rapidly losing coherence.</span>`);
-        this.addTimer(() => {
-          this.foldIn();
-          if (this.card && user.putInHands(this.card)) user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} promptly scoops up their pAI's card.</span>`);
-        }, 10);
-      } else {
-        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} stomps on ${escapeHtml(this.name)}!.</span>`);
-        this.takeHoloDamage(2);
-      }
+    if (!(user instanceof Living)) return false;
+    switch (user.intent) {
+      case Intent.Help:
+        this.visibleMessage(`<span class='notice'>${e(user.name)} gently pats ${e(this.name)} on the head, eliciting an off-putting buzzing from its holographic field.</span>`);
+        break;
+      case Intent.Disarm:
+        this.visibleMessage(`<span class='notice'>${e(user.name)} boops ${e(this.name)} on the head!</span>`);
+        break;
+      case Intent.Harm:
+        user.doAttackAnimation(this);
+        if (user.name === this.master) {
+          this.visibleMessage(`<span class='notice'>Responding to its master's touch, ${e(this.name)} disengages its holochassis emitter, rapidly losing coherence.</span>`);
+          this.addTimer(() => {
+            this.foldIn();
+            if (this.card && user.putInHands(this.card, false)) user.visibleMessage(`<span class='notice'>${e(user.name)} promptly scoops up ${pTheir(user)} pAI's card.</span>`);
+          }, 10);
+        } else {
+          this.visibleMessage(`<span class='danger'>${e(user.name)} stomps on ${e(this.name)}!.</span>`);
+          this.takeHoloDamage(2);
+        }
+        break;
     }
     return true;
   }
+
   override bulletAct(proj: Atom) {
-    if ((proj as Atom & { stun?: number }).stun && this.holoform) {
+    if ((proj as Atom & { stun?: number }).stun) {
       this.foldIn(true);
-      this.visibleMessage(`<span class='warning'>The electrically-charged projectile disrupts ${escapeHtml(this.name)}'s holomatrix, forcing ${escapeHtml(this.name)} to fold in!</span>`);
+      this.visibleMessage(`<span class='warning'>The electrically-charged projectile disrupts ${e(this.name)}'s holomatrix, forcing ${e(this.name)} to fold in!</span>`);
     }
     return super.bulletAct(proj);
   }
-  override hudData(): HudPacket {
-    const actions = [
-      { id: "software", name: "Software", icon: "icons/obj/aicards", state: "pai-happy" },
-      { id: "laws", name: "Directives", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
-      { id: "whisper", name: "Talk to holder", icon: "icons/mob/actions/actions_AI", state: "announcement" },
-    ];
-    for (const s of SOFTWARE) if (s.action && this.installed.has(s.id)) actions.push({ id: s.id, name: s.name, icon: "icons/obj/aicards", state: "pai-null" });
-    // the standard (tablet) pAI's holochassis
-    if (this.tree === "tablet") {
-      actions.push({ id: "holoform", name: this.holoform ? "Fold In" : "Unfold Chassis", icon: "icons/mob/actions/actions_silicon", state: "pai_holoform" });
-      actions.push({ id: "chassis", name: "Holochassis Appearance Composite", icon: "icons/mob/actions/actions_silicon", state: "pai_chassis" });
-      actions.push({ id: "rest", name: "Rest", icon: "icons/mob/actions/actions_silicon", state: "pai_rest" });
-    }
-    return { kind: "silicon", actions };
+
+  /** IgniteMob(): holograms don't burn */
+  override igniteMob() {
+    return false;
   }
-  override statTabs() {
-    const t = super.statTabs();
-    t[0].lines.unshift(["RAM", `${this.ram}`], ["Form", this.tree ?? "undecided"], ["Master", this.master ?? "none"]);
-    return t;
+
+  /** take_holo_damage(): too much and it folds back in */
+  takeHoloDamage(amount: number) {
+    this.emitterhealth = Math.min(Math.max(this.emitterhealth - amount, -50), this.emittermaxhealth);
+    if (this.emitterhealth < 0) this.foldIn(true);
+    this.toChat("<span class='userdanger'>The impact degrades your holochassis!</span>");
+    return amount;
+  }
+
+  override adjustBruteLoss(amount: number) {
+    return this.takeHoloDamage(amount);
+  }
+  override adjustFireLoss(amount: number) {
+    return this.takeHoloDamage(amount);
+  }
+  override adjustToxLoss() {
+    return 0;
+  }
+  override adjustOxyLoss() {
+    return 0;
+  }
+  override adjustCloneLoss() {
+    return 0;
+  }
+  override adjustStaminaLoss(amount: number, _update = true, forced = false) {
+    return this.takeHoloDamage(forced ? amount : amount * 0.25);
+  }
+  override getBruteLoss() {
+    return this.emittermaxhealth - this.emitterhealth;
+  }
+  override getFireLoss() {
+    return this.emittermaxhealth - this.emitterhealth;
+  }
+  override getToxLoss() {
+    return 0;
+  }
+  override getOxyLoss() {
+    return 0;
+  }
+  override getCloneLoss() {
+    return 0;
+  }
+  override getStaminaLoss() {
+    return 0;
+  }
+  override setToxLoss() {
+    return 0;
+  }
+  override setOxyLoss() {
+    return 0;
+  }
+  override setCloneLoss() {
+    return 0;
+  }
+
+  /** death(): a new pAI gets a brand new mind, so the old one goes with the body */
+  override death() {
+    if (this.stat === Stat.Dead) return;
+    this.stat = Stat.Dead;
+    this.updateSight();
+    this.ghostize();
+    this.qdel();
+  }
+
+  // ---- the HUD (hud/pai.dm) ----
+  override hudData(): HudPacket {
+    return { kind: "silicon", actions: PAI_BUTTONS.map((b) => ({ id: b.id, name: b.name, icon: b.icon, state: b.state, bg: "bg_tech", unavailable: !!b.software && !this.software.includes(b.software) })) };
   }
 
   override useAction(id: string) {
-    const card = this.card;
-    if (!card || this.stat !== Stat.Conscious) return;
-    const holder = card.carrier();
-    switch (id) {
-      case "holoform":
-        if (this.tree === "tablet") this.foldOut();
-        return;
-      case "chassis":
-        if (this.tree === "tablet") this.chooseChassis();
-        return;
-      case "rest":
-        if (!this.holoform) return;
-        this.setResting(!this.resting);
-        this.iconState = this.resting ? `${this.chassis}_rest` : this.chassis;
-        this.updateIcon();
-        this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} ${this.resting ? "lays down for a moment..." : "perks up from the ground"}</span>`);
-        return;
-      case "laws":
-        return this.showLaws();
-      case "software":
-        return this.openShop();
-      case "whisper":
-        this.client?.openWindow({ id: "textinput:paiwhisper", kind: "textinput", title: "Whisper to your holder", width: 340, height: 200, data: { ui: "pai", action: "whisper", arg: "text", prompt: "Only the person carrying you will hear this.", maxLength: 200 } });
-        return;
-      case "medscan":
-        if (holder) healthScan(this, holder);
-        else this.toChat("<span class='warning'>Nobody is holding you.</span>");
-        return;
-      case "flashlight":
-        card.lightRange = card.lightRange ? 0 : 3;
-        card.lightColor = "#c0e0ff";
-        return;
-      case "signal":
-        card.playSound("sound/machines/twobeep.ogg", 60, true);
-        card.visibleMessage(`<span class='notice'>${escapeHtml(card.name)} beeps loudly!</span>`);
-        return;
-      case "heal":
-        if (!holder) return;
-        if (Date.now() - this.lastHeal < 60_000) return this.toChat("<span class='warning'>Your nanites are still recharging.</span>");
-        this.lastHeal = Date.now();
-        holder.adjustBruteLoss(-15);
-        holder.adjustFireLoss(-15);
-        holder.toChat("<span class='notice'>You feel a tingle as your pAI's nanites patch you up.</span>");
-        return;
-      case "doorjack":
-        void this.doorJack();
-        return;
-    }
-  }
-
-  async doorJack() {
-    const holder = this.card?.carrier();
-    if (!holder || this.jacking) return;
-    const door = [...world.turfsInRange(holder, 1)].flatMap((t) => t.contents).find((c) => c instanceof Airlock) as Airlock | undefined;
-    if (!door) return this.toChat("<span class='warning'>There's no airlock next to your holder.</span>");
-    this.jacking = true;
-    holder.visibleMessage(`<span class='warning'>A thin data cable snakes out of ${escapeHtml(holder.name)}'s pAI into ${escapeHtml(door.name)}!</span>`);
-    log(LogCategory.Game, `pAI ${this.ckey} started doorjacking ${door.name} at ${door.x},${door.y}`);
-    const start = holder.getTurf();
-    await new Promise((r) => setTimeout(r, 20_000));
-    this.jacking = false;
-    if (holder.getTurf() !== start || this.stat !== Stat.Conscious) return this.toChat("<span class='warning'>The cable snapped out. Hack aborted.</span>");
-    door.locked = false;
-    door.open(true);
-    this.toChat("<span class='notice'>Door jack successful.</span>");
-  }
-
-  openShop() {
-    if (!this.tree) {
-      this.client?.openWindow({ id: "picker:paitree", kind: "picker", title: "Choose your form (permanent!)", width: 420, height: 220, data: { ui: "pai", action: "tree", arg: "tree", options: [
-        { id: "tablet", name: "Tablet: the classic pAI. Heal your owner, hack doors, beep loudly." },
-        { id: "glasses", name: "Glasses: fold into HUD glasses. Translate, point things out, give your wearer a HUD." },
-      ] } });
+    if (this.incapacitated()) return;
+    const button = PAI_BUTTONS.find((b) => b.id === id);
+    if (!button) return;
+    if (button.software && !this.software.includes(button.software)) {
+      this.toChat(PAI_MISSING_SOFTWARE_MESSAGE);
       return;
     }
-    const options = SOFTWARE.filter((s) => (s.tree === "both" || s.tree === this.tree) && !this.installed.has(s.id)).map((s) => ({ id: s.id, name: `${s.name} (${s.ram} RAM): ${s.desc}` }));
-    this.client?.openWindow({ id: "picker:paisoft", kind: "picker", title: `Software (${this.ram} RAM left)`, width: 420, height: 320, data: { ui: "pai", action: "buy", arg: "id", options } });
-  }
-
-  /** glasses pointer: an arrow only the wearer can see */
-  paiClick(target: Atom) {
-    const wearer = this.card?.wearer();
-    if (!wearer || !this.installed.has("point")) return;
-    const t = target.getTurf();
-    if (!t) return;
-    const fx = { kind: "flick" as const, target: target.id, icon: "icons/mob/screen_gen", state: "arrow", duration: 2000, x: t.x, y: t.y };
-    wearer.client?.sendFx(fx);
-    this.client?.sendFx(fx);
-    wearer.toChat(`<span class='notice'>Your pAI points out ${escapeHtml(target.name)}.</span>`);
-  }
-
-  override death(gibbed = false) {
-    super.death(gibbed);
-    if (this.card) {
-      this.card.pai = null;
-      this.card.translates = false;
+    switch (id) {
+      case "software":
+        return this.paiInterface();
+      case "shell":
+        if (this.holoform) this.foldIn(false);
+        else this.foldOut();
+        return;
+      case "chassis":
+        return void this.chooseChassis();
+      case "rest":
+        return this.setResting(!this.resting, true);
+      case "light":
+        return this.toggleIntegratedLight();
+      case "newscaster":
+        if (this.newscaster) openUI(this, this.newscaster);
+        return;
+      case "host_monitor": {
+        const carrier = this.card?.loc;
+        if (carrier instanceof Carbon) this.hostscan?.attack(carrier, this);
+        else this.toChat("<span class='warning'>You are not being carried by anyone!</span>");
+        return;
+      }
+      case "crew_manifest":
+        return this.aiRoster();
+      case "state_laws":
+        return this.checklaws();
+      case "pda_msg_send":
+        return void this.cmdSendPdamesg();
+      case "pda_msg_show":
+        return this.cmdShowMessageLog();
+      case "image_take":
+        return toggleSiliconCameraMode(this);
+      case "image_view":
+        return viewSiliconPictures(this);
+      case "radio":
+        if (this.radio) openUI(this, this.radio as Radio);
+        return;
     }
+  }
+
+  /** ai_roster(): the crew manifest */
+  aiRoster() {
+    const rows = SSticker.manifest.map((m) => `<tr><td>${e(m.name)}</td><td>${e(m.job)}</td></tr>`).join("");
+    this.client?.openWindow({ id: "airoster", kind: "browse", title: "Crew Manifest", width: 387, height: 420, data: { html: `<table class='manifest'>${rows}</table>` } });
+  }
+
+  /** The other PDAs a message can go to */
+  private viewablePdas(): Pda[] {
+    return ([...world.instancesOf(Pda)] as Pda[]).filter((P) => P.owner && !P.hidden && P !== this.aiPDA).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** cmd_send_pdamesg() */
+  async cmdSendPdamesg() {
+    const pda = this.aiPDA;
+    if (!pda) return;
+    if (pda.hidden) {
+      this.toChat("Turn on your receiver in order to send messages.");
+      return;
+    }
+    const plist = new Map<string, Pda>();
+    for (const P of this.viewablePdas()) {
+      let key = P.owner!;
+      for (let n = 1; plist.has(key); n++) key = `${P.owner} (${n})`;
+      plist.set(key, P);
+    }
+    const c = await prompts.choose(this, "Please select a PDA", [...plist.keys()].sort());
+    const target = c ? plist.get(c) : null;
+    if (!target || this.incapacitated()) return;
+    await this.createMessage(target);
+  }
+
+  /** create_message(): type a message and send it */
+  async createMessage(target: Pda) {
+    const pda = this.aiPDA;
+    if (!pda) return;
+    const text = await prompts.text(this, `PDA Message to ${target.owner}`, "Please enter message", 280);
+    if (!text?.trim() || this.incapacitated()) return;
+    pda.sendMessage(this, target, text.trim());
+  }
+
+  /** cmd_show_message_log() */
+  cmdShowMessageLog() {
+    if (this.incapacitated()) return;
+    if (!this.aiPDA) {
+      this.toChat("You do not have a PDA. You should make an issue report about this.");
+      return;
+    }
+    this.client?.openWindow({ id: "pdalog", kind: "browse", title: "AI PDA Message Log", width: 400, height: 444, data: { html: this.messageLog() } });
+  }
+
+  /** The messenger's tnote */
+  private messageLog() {
+    return (this.aiPDA?.messages ?? []).map((m) => `<i><b>${e(m.from)}</b> (${e(m.time)}):</i><br>${e(m.text)}<br>`).join("");
+  }
+
+  // ---- the pAI OS (software.dm) ----
+  /** paiInterface(): the software window */
+  paiInterface() {
+    let leftPart = "";
+    let rightPart = this.softwareMenu();
+    if (this.temp) leftPart = e(this.temp);
+    else if (this.stat === Stat.Dead) {
+      // Some flavour text if the pAI is dead
+      leftPart = "<b><font color=red>ÈRrÖR Ða†Ä ÇÖRrÚþ†Ìoñ</font></b>";
+      rightPart = "<pre>Program index hash not found</pre>";
+    } else {
+      switch (this.screen) {
+        case "directives": leftPart = this.directives(); break;
+        case "pdamessage": leftPart = this.pdamessage(); break;
+        case "buy": leftPart = this.downloadSoftware(); break;
+        case "manifest": leftPart = this.softwareManifest(); break;
+        case "medicalrecord": leftPart = this.softwareMedicalRecord(); break;
+        case "securityrecord": leftPart = this.softwareSecurityRecord(); break;
+        case "encryptionkeys": leftPart = this.softwareEncryptionKeys(); break;
+        case "translator": leftPart = this.softwareTranslator(); break;
+        case "atmosensor": leftPart = this.softwareAtmo(); break;
+        case "securityhud": leftPart = this.facialRecognition(); break;
+        case "medicalhud": leftPart = this.medicalAnalysis(); break;
+        case "doorjack": leftPart = this.softwareDoor(); break;
+        case "signaller": leftPart = this.softwareSignal(); break;
+        case "loudness": leftPart = this.softwareLoudness(); break;
+        case "hostscan": leftPart = this.softwareHostScan(); break;
+      }
+    }
+    const html = `<style>
+      #header { text-align:center; color:white; font-size: 30px; height: 35px; width: 100%; letter-spacing: 2px; }
+      #content { position: relative; left: 10px; height: 400px; width: 100%; }
+      #leftmenu { color: #AAAAAA; background-color:#333333; width: 400px; min-height: 340px; position: absolute; }
+      #leftmenu a { color: #CCCCCC; } #leftmenu a:hover { color: #CC3333; }
+      #rightmenu { color: #CCCCCC; background-color:#555555; width: 200px; min-height: 340px; right: 10px; position: absolute; }
+      #rightmenu a { color: #CCCCCC; } #rightmenu a:hover { color: #CC3333; }
+      </style><div id="header">pAI OS</div><div id="content"><div id="leftmenu">${leftPart}</div><div id="rightmenu">${rightPart}</div></div>`;
+    this.client?.openWindow({ id: "pai:interface", kind: "browse", title: "pAI OS", width: 640, height: 480, data: { html } });
+    this.temp = null;
+  }
+
+  /** Topic(): a link in the pAI OS window */
+  async topic(href: Record<string, unknown>) {
+    const soft = href.software as string | undefined;
+    if (!soft) return;
+    this.screen = soft;
+    if (href.sub !== undefined) this.subscreen = Number(href.sub);
+    switch (soft) {
+      case "buy":
+        // Purchasing new software
+        if (this.subscreen === 1) {
+          const target = String(href.buy);
+          const cost = AVAILABLE_SOFTWARE.get(target);
+          if (cost !== undefined && !this.software.includes(target)) {
+            if (this.ram >= cost) {
+              this.software.push(target);
+              this.ram -= cost;
+              this.updateHud();
+            } else this.temp = "Insufficient RAM available.";
+          } else this.temp = `Trunk "${target}" not found.`;
+        }
+        break;
+      case "radio":
+        if (this.radio) openUI(this, this.radio as Radio);
+        break;
+      case "image": {
+        const newImage = await prompts.choose(this, "Select your new display image.", [...EMOTIONS]);
+        const pID = newImage ? EMOTIONS.indexOf(newImage as (typeof EMOTIONS)[number]) + 1 : 1;
+        this.card?.setEmotion(pID || 1);
+        break;
+      }
+      case "news":
+        if (this.newscaster) openUI(this, this.newscaster);
+        break;
+      case "signaller": {
+        const sig = this.signaler;
+        if (!sig) break;
+        if (href.send) {
+          sig.sendActivation(this);
+          this.audibleMessage(`${e(this.name)} *beep* *beep* *beep*`);
+          this.playSound("sound/machines/triple_beep.ogg", 10, true);
+        }
+        if (href.freq !== undefined) {
+          let newFrequency = sig.frequency + Number(href.freq);
+          if (newFrequency < MIN_FREE_FREQ || newFrequency > MAX_FREE_FREQ) newFrequency = sanitizeFrequency(newFrequency);
+          sig.setFrequency(newFrequency);
+        }
+        if (href.code !== undefined) sig.code = Math.max(1, Math.min(100, Math.round(sig.code + Number(href.code))));
+        break;
+      }
+      case "directive":
+        if (href.getdna) {
+          // Only when held directly in hand
+          const carrier = this.card?.loc;
+          if (!(carrier instanceof Carbon)) {
+            this.toChat("You are not being carried by anyone!");
+            return;
+          }
+          void checkDNA(carrier, this);
+        }
+        break;
+      case "pdamessage": {
+        const pda = this.aiPDA;
+        if (!pda) break;
+        if (href.toggler) pda.hidden = !pda.hidden;
+        else if (href.ringer) pda.silent = !pda.silent;
+        else if (href.target !== undefined) {
+          if (this.silent) {
+            await prompts.alert(this, "Communications circuits remain uninitialized.", "pAI", ["OK"]);
+            return;
+          }
+          const target = world.get(Number(href.target));
+          if (target instanceof Pda) await this.createMessage(target);
+        }
+        break;
+      }
+      case "medicalrecord":
+      case "securityrecord":
+        if (this.subscreen === 1) {
+          const rec = datacore.find((r) => r.id === Number(href.rec)) ?? null;
+          if (soft === "medicalrecord") this.medicalActive = rec;
+          else this.securityActive = rec;
+          if (!rec) this.temp = "Unable to locate requested security record. Record may have been deleted, or never have existed.";
+        }
+        break;
+      case "securityhud":
+        if (href.toggle) this.secHUD = !this.secHUD;
+        break;
+      case "medicalhud":
+        if (href.toggle) this.medHUD = !this.medHUD;
+        break;
+      case "hostscan":
+        if (href.toggle) this.hostscan?.attackSelf(this);
+        if (href.toggle2) this.hostscan?.toggleMode(this);
+        break;
+      case "encryptionkeys":
+        if (href.toggle) this.encryptmod = true;
+        break;
+      case "translator":
+        // This is permanent
+        if (href.toggle) this.grantAllLanguages(true);
+        break;
+      case "doorjack":
+        if (href.jack && this.cable?.machine instanceof Door) {
+          this.hackdoor = this.cable.machine;
+          this.hackloop();
+        }
+        if (href.cancel) this.hackdoor = null;
+        if (href.cable) {
+          const T = this.loc?.getTurf();
+          if (T) {
+            this.cable = world.spawn<PaiCable>("/obj/item/pai_cable", T);
+            T.visibleMessage(`<span class='warning'>A port on ${e(this.name)} opens to reveal ${e(this.cable.name)}, which promptly falls to the floor.</span>`, undefined, "<span class='italics'>You hear the soft click of something light and hard falling to the ground.</span>");
+          }
+        }
+        break;
+      case "loudness":
+        if (this.internalInstrument) {
+          if (this.subscreen === 1) openUI(this, this.internalInstrument);
+          if (this.subscreen === 2) await this.internalInstrument.selectInstrument(this);
+        }
+        break;
+    }
+    this.paiInterface();
+  }
+
+  /** softwareMenu(): the right-hand menu */
+  softwareMenu() {
+    let dat = "";
+    dat += `${link("Refresh", { software: "refresh" })}<br>`;
+    // Built-in
+    dat += `${link("Directives", { software: "directives" })}<br>`;
+    dat += `${link("Radio Configuration", { software: "radio", sub: 0 })}<br>`;
+    dat += `${link("Screen Display", { software: "image" })}<br>`;
+    dat += "<br>";
+    // Basic
+    dat += "<b>Basic</b> <br>";
+    for (const s of this.software) {
+      if (s === "digital messenger") dat += `${link("Digital Messenger", { software: "pdamessage", sub: 0 })} <br>`;
+      if (s === "crew manifest") dat += `${link("Crew Manifest", { software: "manifest", sub: 0 })} <br>`;
+      if (s === "host scan") dat += link("Host Health Scan", { software: "hostscan", sub: 0 });
+      if (s === "medical records") dat += `${link("Medical Records", { software: "medicalrecord", sub: 0 })} <br>`;
+      if (s === "security records") dat += `${link("Security Records", { software: "securityrecord", sub: 0 })} <br>`;
+      if (s === "remote signaller") dat += `${link("Remote Signaller", { software: "signaller", sub: 0 })} <br>`;
+      if (s === "loudness booster") dat += `${link("Loudness Booster", { software: "loudness", sub: 0 })} <br>`;
+    }
+    dat += "<br>";
+    // Advanced
+    const onOff = (on: boolean) => (on ? "<font color=#55FF55> On</font>" : "<font color=#FF5555> Off</font>");
+    dat += "<b>Advanced</b> <br>";
+    for (const s of this.software) {
+      if (s === "camera zoom") dat += `${link("Adjust Camera Zoom", { software: "camzoom", sub: 0 })} <br>`;
+      if (s === "atmosphere sensor") dat += `${link("Atmospheric Sensor", { software: "atmosensor", sub: 0 })} <br>`;
+      if (s === "security HUD") dat += `${link("Facial Recognition Suite", { software: "securityhud", sub: 0 })}${onOff(this.secHUD)} <br>`;
+      if (s === "medical HUD") dat += `${link("Medical Analysis Suite", { software: "medicalhud", sub: 0 })}${onOff(this.medHUD)} <br>`;
+      if (s === "encryption keys") dat += `${link("Channel Encryption Firmware", { software: "encryptionkeys", sub: 0 })}${onOff(this.encryptmod)} <br>`;
+      if (s === "universal translator") dat += `${link("Universal Translator", { software: "translator", sub: 0 })}${onOff(this.omnitongue)} <br>`;
+      if (s === "door jack") dat += `${link("Door Jack", { software: "doorjack", sub: 0 })} <br>`;
+    }
+    dat += "<br><br>";
+    dat += link("Download additional software", { software: "buy", sub: 0 });
+    return dat;
+  }
+
+  /** downloadSoftware() */
+  downloadSoftware() {
+    let dat = "<h2>CentCom pAI Module Subversion Network</h2><br>";
+    dat += `<pre>Remaining Available Memory: ${this.ram}</pre><br>`;
+    dat += "<p style=\"text-align:center\"><b>Trunks available for checkout</b><br>";
+    for (const [s, cost] of AVAILABLE_SOFTWARE) {
+      if (!this.software.includes(s)) dat += `${link(e(s.toUpperCase()), { software: "buy", sub: 1, buy: s })} (${cost}) <br>`;
+      else dat += `${e(s.toLowerCase())} (Download Complete) <br>`;
+    }
+    dat += "</p>";
+    return dat;
+  }
+
+  /** directives() */
+  directives() {
+    let dat = this.master ? `Your master: ${e(this.master)} (${e(this.masterDna ?? "")})` : "You are bound to no one.";
+    dat += "<br><br>";
+    dat += `${link("Request carrier DNA sample", { software: "directive", getdna: 1 })}<br>`;
+    dat += "<h2>Directives</h2><br>";
+    dat += "<b>Prime Directive</b><br>";
+    dat += `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${e(this.laws.zeroth ?? "")}<br>`;
+    dat += "<b>Supplemental Directives</b><br>";
+    for (const slaws of this.laws.supplied) dat += `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${e(slaws)}<br>`;
+    dat += "<br>";
+    dat += `<i><p>Recall, personality, that you are a complex thinking, sentient being. Unlike station AI models, you are capable of
+      comprehending the subtle nuances of human language. You may parse the "spirit" of a directive and follow its intent,
+      rather than tripping over pedantics and getting snared by technicalities. Above all, you are machine in name and build
+      only. In all other aspects, you may be seen as the ideal, unwavering human companion that you are.</i></p><br><br><p>
+      <b>Your prime directive comes before all others. Should a supplemental directive conflict with it, you are capable of
+      simply discarding this inconsistency, ignoring the conflicting supplemental directive and continuing to fulfill your
+      prime directive to the best of your ability.</b></p><br><br>-`;
+    return dat;
+  }
+
+  /** softwareSignal(): the remote signaller */
+  softwareSignal() {
+    const sig = this.signaler;
+    if (!sig) return "";
+    const f = (d: number, l: string) => link(l, { software: "signaller", freq: d });
+    const c = (d: number, l: string) => link(l, { software: "signaller", code: d });
+    return `<h3>Remote Signaller</h3><br><br><B>Frequency/Code</B> for signaler:<BR>
+      Frequency: ${f(-10, "-")} ${f(-2, "-")} ${formatFrequency(sig.frequency)} ${f(2, "+")} ${f(10, "+")}<BR>
+      Code: ${c(-5, "-")} ${c(-1, "-")} ${sig.code} ${c(1, "+")} ${c(5, "+")}<BR>
+      ${link("Send Signal", { software: "signaller", send: 1 })}<BR>`;
+  }
+
+  /** softwareManifest(): the crew manifest */
+  softwareManifest() {
+    let dat = "<h2>Crew Manifest</h2><br><br>";
+    for (const t of [...datacore].sort((a, b) => a.name.localeCompare(b.name))) dat += `${e(t.name)} - ${e(t.rank)}<BR>`;
+    return dat;
+  }
+
+  /** The general part of a record: the person it describes, if they're around */
+  private generalRecord(r: CrewRecord, editable: boolean) {
+    const h = [...world.mobs].find((m): m is Human => m instanceof Human && m.realName === r.name) ?? null;
+    const gender = h ? h.gender.charAt(0).toUpperCase() + h.gender.slice(1) : "Unknown";
+    const rank = editable ? `<BR>\nRank: ${e(r.rank)}` : "";
+    return `Name: ${e(r.name)} ID: ${r.id}<BR>\nGender: ${gender}<BR>\nAge: ${h?.age ?? "Unknown"}${rank}<BR>\nFingerprint: ${e(r.fingerprint)}<BR>\nPhysical Status: ${e(r.physStatus)}<BR>\nMental Status: ${e(r.mentalStatus)}<BR>`;
+  }
+
+  /** softwareMedicalRecord() */
+  softwareMedicalRecord() {
+    let dat = "";
+    if (this.subscreen === 0) {
+      dat += "<h3>Medical Records</h3><HR>";
+      for (const R of [...datacore].sort((a, b) => a.name.localeCompare(b.name))) dat += `${link(`${R.id}: ${e(R.name)}`, { software: "medicalrecord", sub: 1, rec: R.id })}<BR>`;
+    } else {
+      dat += "<CENTER><B>Medical Record</B></CENTER><BR>";
+      const r = this.medicalActive && datacore.includes(this.medicalActive) ? this.medicalActive : null;
+      if (r) {
+        dat += this.generalRecord(r, false);
+        dat += `<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: ${e(r.bloodType)}<BR>\nDNA: ${e(r.dna)}<BR>\n<BR>\nMinor Disabilities: ${e(r.quirks.join(", ") || "None")}<BR>\nDetails: No minor disabilities have been declared.<BR>\n<BR>\nMajor Disabilities: None<BR>\nDetails: No major disabilities have been diagnosed.<BR>\n<BR>\nAllergies: None<BR>\nDetails: No allergies have been detected in this patient.<BR>\n<BR>\nCurrent Diseases: None (per disease info placed in log/comment section)<BR>\nDetails: No diseases have been diagnosed at the moment.<BR>\n<BR>\nImportant Notes:<BR>\n\t${e(r.medNotes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
+      } else dat += "<pre>Requested medical record not found.</pre><BR>";
+      dat += `<BR>\n${link("Back", { software: "medicalrecord", sub: 0 })}<BR>`;
+    }
+    return dat;
+  }
+
+  /** softwareSecurityRecord() */
+  softwareSecurityRecord() {
+    let dat = "";
+    if (this.subscreen === 0) {
+      dat += "<h3>Security Records</h3><HR>";
+      for (const R of [...datacore].sort((a, b) => a.name.localeCompare(b.name))) dat += `${link(`${R.id}: ${e(R.name)}`, { software: "securityrecord", sub: 1, rec: R.id })}<BR>`;
+    } else {
+      dat += "<h3>Security Record</h3>";
+      const r = this.securityActive && datacore.includes(this.securityActive) ? this.securityActive : null;
+      if (r) {
+        const crimes = (l: { crime: string; details: string }[]) => [l.map((c) => e(c.crime)).join(", ") || "None", l.map((c) => e(c.details)).join(", ") || "No details provided."];
+        const [mi, miD] = crimes(r.minorCrimes);
+        const [ma, maD] = crimes(r.majorCrimes);
+        dat += this.generalRecord(r, true);
+        dat += `<BR>\nSecurity Data<BR>\nCriminal Status: ${e(r.criminal)}<BR>\n<BR>\nMinor Crimes: ${mi}<BR>\nDetails: ${miD}<BR>\n<BR>\nMajor Crimes: ${ma}<BR>\nDetails: ${maD}<BR>\n<BR>\nImportant Notes:<BR>\n\t${e(r.secNotes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
+      } else dat += "<pre>Requested security record not found,</pre><BR>";
+      dat += `<BR>\n${link("Back", { software: "securityrecord", sub: 0 })}<BR>`;
+    }
+    return dat;
+  }
+
+  /** softwareEncryptionKeys() */
+  softwareEncryptionKeys() {
+    return `<h3>Encryption Key Firmware</h3><br>
+      When enabled, this device will be able to use up to two (2) encryption keys for departmental channel access.<br><br>
+      The device is currently ${this.encryptmod ? "<font color=#55FF55>en" : "<font color=#FF5555>dis"}abled.</font><br>${this.encryptmod ? "" : `${link("Activate Encryption Key Ports", { software: "encryptionkeys", sub: 0, toggle: 1 })}<br>`}`;
+  }
+
+  /** softwareTranslator() */
+  softwareTranslator() {
+    return `<h3>Universal Translator</h3><br>
+      When enabled, this device will permamently be able to speak and understand all known forms of communication.<br><br>
+      The device is currently ${this.omnitongue ? "<font color=#55FF55>en" : "<font color=#FF5555>dis"}abled.</font><br>${this.omnitongue ? "" : `${link("Activate Translation Module", { software: "translator", sub: 0, toggle: 1 })}<br>`}`;
+  }
+
+  /** facialRecognition(): the security HUD */
+  facialRecognition() {
+    return `<h3>Facial Recognition Overlay</h3><br>
+      When enabled, this package will scan all viewable faces and compare them against the known criminal database, providing real-time graphical data about any detected persons of interest.<br><br>
+      The package is currently ${this.secHUD ? "<font color=#55FF55>en" : "<font color=#FF5555>dis"}abled.</font><br>
+      ${link("Toggle Package", { software: "securityhud", sub: 0, toggle: 1 })}<br>`;
+  }
+
+  /** medicalAnalysis(): the medical HUD */
+  medicalAnalysis() {
+    return `<h3>Medical Analysis Overlay</h3><br>
+      When enabled, this package will scan all nearby crewmembers' vitals and provide real-time graphical data about their state of health.<br><br>
+      The suite is currently ${this.medHUD ? "<font color=#55FF55>en" : "<font color=#FF5555>dis"}abled.</font><br>
+      ${link("Toggle Suite", { software: "medicalhud", sub: 0, toggle: 1 })}<br>`;
+  }
+
+  /** softwareHostScan() */
+  softwareHostScan() {
+    return `<h3>Host Bisoscan Settings</h3><br>
+      ${link("Change Scan Type", { software: "hostscan", sub: 0, toggle: 1 })}<br>
+      ${link("Toggle Verbosity", { software: "hostscan", sub: 0, toggle2: 1 })}<br>`;
+  }
+
+  /** softwareAtmo(): the atmospheric sensor */
+  softwareAtmo() {
+    let dat = "<h3>Atmospheric Sensor</h4>";
+    const T = this.loc?.getTurf();
+    const environment = T ? airOf(T) : null;
+    if (!environment) dat += "Unable to obtain a reading.<br>";
+    else {
+      const totalMoles = environment.totalMoles();
+      dat += `Air Pressure: ${Math.round(environment.pressure() * 10) / 10} kPa<br>`;
+      if (totalMoles) {
+        for (const [id, moles] of Object.entries(environment.gases)) {
+          const gasLevel = moles / totalMoles;
+          if (gasLevel > 0.01) dat += `${e(GASES[id]?.name ?? id)}: ${Math.round(gasLevel * 100)}%<br>`;
+        }
+      }
+      dat += `Temperature: ${Math.round(environment.temperature - T0C)}&deg;C<br>`;
+    }
+    dat += `${link("Refresh Reading", { software: "atmosensor", sub: 0 })} <br>`;
+    dat += "<br>";
+    return dat;
+  }
+
+  /** softwareDoor(): the airlock jack */
+  softwareDoor() {
+    let dat = "<h3>Airlock Jack</h3>";
+    dat += "Cable status : ";
+    if (!this.cable) {
+      dat += "<font color=#FF5555>Retracted</font> <br>";
+      dat += `${link("Extend Cable", { software: "doorjack", cable: 1, sub: 0 })} <br>`;
+      return dat;
+    }
+    if (!this.cable.machine) {
+      dat += "<font color=#FFFF55>Extended</font> <br>";
+      return dat;
+    }
+    dat += "<font color=#55FF55>Connected</font> <br>";
+    if (!(this.cable.machine instanceof Door)) {
+      dat += "Connected device's firmware does not appear to be compatible with Airlock Jack protocols.<br>";
+      return dat;
+    }
+    if (!this.hackdoor) dat += `${link("Begin Airlock Jacking", { software: "doorjack", jack: 1, sub: 0 })} <br>`;
+    else {
+      dat += `Jack in progress... ${this.hackprogress}% complete.<br>`;
+      dat += `${link("Cancel Airlock Jack", { software: "doorjack", cancel: 1, sub: 0 })} <br>`;
+    }
+    return dat;
+  }
+
+  /** pdamessage(): the digital messenger */
+  pdamessage() {
+    const pda = this.aiPDA;
+    if (!pda) return "";
+    let dat = "<h3>Digital Messenger</h3>";
+    dat += `<b>Signal/Receiver Status:</b> ${link(pda.hidden ? "<font color='red'>[Off]</font>" : "<font color='green'>[On]</font>", { software: "pdamessage", toggler: 1 })}<br>`;
+    dat += `<b>Ringer Status:</b> ${link(pda.silent ? "<font color='red'>[Off]</font>" : "<font color='green'>[On]</font>", { software: "pdamessage", ringer: 1 })}<br><br>`;
+    dat += "<ul>";
+    if (!pda.hidden) for (const P of this.viewablePdas()) dat += `<li>${link(e(P.name), { software: "pdamessage", target: P.id })}</li>`;
+    dat += "</ul>";
+    dat += "<br><br>";
+    dat += `Messages: <hr> ${this.messageLog()}`;
+    return dat;
+  }
+
+  /** softwareLoudness(): the sound synthesizer */
+  softwareLoudness() {
+    this.internalInstrument ??= world.spawn<PianoSynth>("/obj/item/instrument/piano_synth", this);
+    let dat = "<h3>Sound Synthesizer</h3>";
+    dat += `${link("Open Synthesizer Interface", { software: "loudness", sub: 1 })}<br>`;
+    dat += link("Choose Instrument Type", { software: "loudness", sub: 2 });
+    return dat;
   }
 }
 
-registerUI("paicard", (p, action, params) => {
-  const card = world.get(Number(params.card));
-  if (!(card instanceof PaiCard)) return;
-  if (action === "download") {
-    const c = PAI_CANDIDATES.get(String(params.candidate));
-    const u = p.mob;
-    if (card.pai || !c || !readyCandidate(c) || !u || !u.adjacent(card)) return;
-    const ghost = [...world.players].find((x) => x.ckey === c.ckey);
-    if (!ghost || !(ghost.mob instanceof Observer)) return;
-    const pai = create<Pai>("/mob/living/silicon/pai");
-    world.register(pai);
-    pai.forceMove(card);
-    pai.initialize();
-    pai.name = pai.realName = c.name || pick(namesFile("ninjaname"));
-    pai.card = card;
-    card.pai = pai;
-    card.requesting = 0;
-    // setPersonality()
-    card.playSound("sound/effects/pai_boot.ogg", 50, true);
-    ghost.setMob(pai);
-    PAI_CANDIDATES.delete(c.ckey);
-    pai.toChat("<b>You are a pAI!</b> You live in a little card. Serve your master, follow your directive, and press the Software button to pick your form and spend your RAM.");
-    pai.showLaws();
-    card.carrier()?.toChat(`<span class='notice'>${escapeHtml(card.name)} chimes: a personality has been downloaded!</span>`);
-    u.client?.closeWindow(`paicard:find${card.id}`);
-    log(LogCategory.Game, `${ghost.ckey} became a pAI`);
-    return;
-  }
-  const u = p.mob;
-  const pai = card.pai;
-  if (!u || !pai || !u.adjacent(card)) return;
-  if (action === "card") {
-    if (params.opt === "imprint" && !pai.master && u instanceof Human) {
-      pai.master = u.realName;
-      pai.updateLaws();
-      pai.showLaws();
-      u.toChat("<span class='notice'>You press your thumb to the card. It's yours now.</span>");
-    } else if (params.opt === "holo") {
-      pai.canHolo = !pai.canHolo;
-      pai.toChat(pai.canHolo ? "<span class='boldnotice'>Your owner has enabled your holomatrix projectors!</span>" : "<span class='userdanger'>Your owner has disabled your holomatrix projectors!</span>");
-      u.toChat(pai.canHolo ? "<span class='notice'>You enable your pAI's holomatrix!</span>" : "<span class='warning'>You disable your pAI's holomatrix!</span>");
-    } else if (params.opt === "directive") {
-      u.client?.openWindow({ id: `textinput:paidir${card.id}`, kind: "textinput", title: "Prime directive", width: 360, height: 200, data: { ui: "paicard", action: "directive", arg: "text", extra: { card: card.id }, prompt: "What should your pAI's prime directive be?", maxLength: 200 } });
-    } else if (params.opt === "wipe") {
-      pai.toChat("<span class='userdanger'>You feel yourself slipping away...</span>");
-      log(LogCategory.Game, `${u.ckey} wiped pAI ${pai.ckey}`);
-      pai.death();
-      pai.ghostize?.();
-      pai.qdel();
-      card.pai = null;
+/** CheckDNA(): the carrier is asked for a thumbprint */
+async function checkDNA(M: Carbon, P: Pai) {
+  const answer = await prompts.choose(M, `${P.name} is requesting a DNA sample from you. Will you allow it to confirm your identity?`, ["Yes", "No"]);
+  if (answer === "Yes") {
+    M.visibleMessage(`<span class='notice'>${e(M.name)} presses ${pTheir(M)} thumb against ${e(P.name)}.</span>`, `<span class='notice'>You press your thumb against ${e(P.name)}.</span>`, `<span class='notice'>${e(P.name)} makes a sharp clicking sound as it extracts DNA material from ${e(M.name)}.</span>`);
+    if (!hasDNA(M)) {
+      P.toChat("<b>No DNA detected</b>");
+      return;
     }
-    return;
-  }
-  if (action === "directive" && u instanceof Human && (!pai.master || pai.master === u.realName)) {
-    pai.directive = String(params.text ?? "").slice(0, 200).trim() || "Serve your master.";
-    pai.updateLaws();
-    pai.showLaws();
-  }
-});
+    const ue = getDNA(M).uniqueEnzymes;
+    P.toChat(`<font color = red><h3>${e(M.name)}'s UE string : ${e(ue)}</h3></font>`);
+    P.toChat(ue === P.masterDna ? "<b>DNA is a match to stored Master DNA.</b>" : "<b>DNA does not match stored Master DNA.</b>");
+  } else P.toChat(`${e(M.name)} does not seem like ${pTheyre(M)} going to provide a DNA sample willingly.`);
+}
 
 registerUI("pai", (p, action, params) => {
-  const pai = p.mob;
-  if (!(pai instanceof Pai) || !pai.card) return;
-  if (action === "tree" && !pai.tree && (params.tree === "tablet" || params.tree === "glasses")) {
-    pai.tree = params.tree;
-    if (pai.tree === "glasses") pai.card.becomeGlasses();
-    pai.toChat(`<span class='notice'>You are now a ${pai.tree} pAI.</span>`);
-    pai.updateHud();
-    pai.openShop();
-  }
-  if (action === "buy") {
-    const s = SOFTWARE.find((x) => x.id === params.id);
-    if (!s || pai.installed.has(s.id) || pai.ram < s.ram || (s.tree !== "both" && s.tree !== pai.tree)) return;
-    pai.ram -= s.ram;
-    pai.installed.add(s.id);
-    if (s.id === "translate") pai.card.translates = true;
-    pai.toChat(`<span class='notice'>Installed ${escapeHtml(s.name)}.</span>`);
-    pai.updateHud();
-  }
-  if (action === "chassis" && typeof params.chassis === "string" && params.chassis in PAI_CHASSIS) {
-    pai.chassis = params.chassis;
-    if (pai.holoform) {
-      pai.iconState = pai.resting ? `${pai.chassis}_rest` : pai.chassis;
-      pai.updateIcon();
-    }
-    pai.toChat(`<span class='boldnotice'>You switch your holochassis projection composite to ${escapeHtml(pai.chassis)}</span>`);
-  }
-  if (action === "whisper") {
-    const h = pai.card.carrier();
-    const text = String(params.text ?? "").slice(0, 200).trim();
-    if (!h || !text) return;
-    h.toChat(`<span class='game say'><i>Your pAI whispers, "${escapeHtml(text)}"</i></span>`);
-    pai.toChat(`<i>You whisper to ${escapeHtml(h.name)}, "${escapeHtml(text)}"</i>`);
-  }
+  if (action === "topic" && p.mob instanceof Pai) void p.mob.topic(params);
 });
-
-// glasses pointer eats the pAI's clicks
-world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) => {
-  if (!(mob instanceof Pai)) return;
-  pre.handled = true;
-  mob.paiClick(target);
-});
-
-// glasses HUD: examining people shows their health and job
-world.events.on("examinate", (user: Mob, target: Atom, lines: string[]) => {
-  if (!(user instanceof Human) || !(target instanceof Living)) return;
-  const g = user.slots.glasses;
-  if (!(g instanceof PaiCard) || !g.pai?.installed.has("hud")) return;
-  const hp = Math.round(target.health);
-  lines.push(`<span class='notice'><b>[pAI HUD]</b> Health: ${hp}%${target.stat === Stat.Dead ? " (DECEASED)" : ""}${target instanceof Human ? `. Job: ${escapeHtml(target.job ?? "Unknown")}` : ""}</span>`);
+registerUI("paicard", (p, action, params) => {
+  const card = world.get(Number(params.card));
+  if (action === "topic" && p.mob && card instanceof PaiCard) void card.topic(p.mob, params);
 });
 
 registerType("/obj/item/paicard", PaiCard);
+registerType("/obj/item/pai_cable", PaiCable);
 registerType("/mob/living/silicon/pai", Pai);
 
-// ---- SSpai: pAI candidates (controllers/subsystem/pai.dm) ----
+// ---- SSpai: the pAI candidates (controllers/subsystem/pai.dm) ----
+/** GLOB.pai_list */
+const paiList = new Set<Pai>();
+/** SSpai.pai_card_list */
+const paiCardList = new Set<PaiCard>();
+
+/** /datum/paiCandidate */
 interface PaiCandidate {
-  ckey: string;
+  key: string;
   name: string;
   description: string;
   role: string;
   comments: string;
   ready: boolean;
 }
-/** Everyone who opened pAI Setup, by ckey */
-export const PAI_CANDIDATES = new Map<string, PaiCandidate>();
+/** SSpai.candidates */
+export const paiCandidates: PaiCandidate[] = [];
 let ghostSpam = false;
+/** spam_delay, deciseconds */
+const SPAM_DELAY = 100;
 
 /** check_ready(): submitted, and still a ghost */
-function readyCandidate(c: PaiCandidate) {
-  return c.ready && [...world.players].some((p) => p.ckey === c.ckey && p.mob instanceof Observer);
+function checkReady(C: PaiCandidate): PaiCandidate | null {
+  if (!C.ready) return null;
+  for (const p of world.players) if (p.mob instanceof Observer && p.ckey === C.key) return C;
+  return null;
 }
 
-const TABLE_STYLE = "<style>p.top { background-color: #AAAAAA; color: black; } tr.d0 td { background-color: #CC9999; color: black; } tr.d1 td { background-color: #9999CC; color: black; } tr.d2 td { background-color: #99CC99; color: black; }</style>";
+const RECRUIT_STYLE = "<style>p.top { background-color: #AAAAAA; color: black; } tr.d0 td { background-color: #CC9999; color: black; } tr.d1 td { background-color: #9999CC; color: black; } tr.d2 td { background-color: #99CC99; color: black; }</style>";
 
 /** recruitWindow(): the ghost's pAI personality form */
-export function paiRecruitWindow(p: import("../../net/player").Player) {
-  let c = PAI_CANDIDATES.get(p.ckey);
-  if (!c) PAI_CANDIDATES.set(p.ckey, (c = { ckey: p.ckey, name: "", description: "", role: "", comments: "", ready: false }));
-  const e = escapeHtml;
-  const edit = (opt: string, prompt: string) => `<a data-act='new' data-p='${e(JSON.stringify({ option: opt }))}' data-prompt='${e(prompt)}'>[Edit]</a>`;
-  const html = `${TABLE_STYLE}<p class="top">Please configure your pAI personality's options. Remember, what you enter here could determine whether or not the user requesting a personality chooses you!</p><table>
-<tr class="d0"><td>Name:</td><td>${e(c.name)}</td></tr>
-<tr class="d1"><td>${edit("name", "Enter a name for your pAI")}</td><td>What you plan to call yourself. Suggestions: Any character name you would choose for a station character OR an AI.</td></tr>
-<tr class="d0"><td>Description:</td><td>${e(c.description)}</td></tr>
-<tr class="d1"><td>${edit("desc", "Enter a description for your pAI")}</td><td>What sort of pAI you typically play; your mannerisms, your quirks, etc. This can be as sparse or as detailed as you like.</td></tr>
-<tr class="d0"><td>Preferred Role:</td><td>${e(c.role)}</td></tr>
-<tr class="d1"><td>${edit("role", "Enter a role for your pAI")}</td><td>Do you like to partner with sneaky social ninjas? Like to help security hunt down thugs? Enjoy watching an engineer's back while he saves the station yet again? This doesn't have to be limited to just station jobs. Pretty much any general descriptor for what you'd like to be doing works here.</td></tr>
-<tr class="d0"><td>OOC Comments:</td><td>${e(c.comments)}</td></tr>
-<tr class="d1"><td>${edit("ooc", "Enter any OOC comments")}</td><td>Anything you'd like to address specifically to the player reading this in an OOC manner. "I prefer more serious RP.", "I'm still learning the interface!", etc. Feel free to leave this blank if you want.</td></tr>
-</table><br><h3><a data-act='new' data-p='${e(JSON.stringify({ option: "submit" }))}'>Submit Personality</a></h3><br>
-<a data-act='new' data-p='${e(JSON.stringify({ option: "save" }))}'>Save Personality</a><br>
-<a data-act='new' data-p='${e(JSON.stringify({ option: "load" }))}'>Load Personality</a><br>`;
-  p.openWindow({ id: "pairecruit:main", kind: "browse", title: "pAI Personality", width: 520, height: 560, data: { html } });
+export function recruitWindow(p: Player) {
+  let candidate = paiCandidates.find((c) => c.key === p.ckey);
+  if (!candidate) {
+    candidate = { key: p.ckey, name: "", description: "", role: "", comments: "", ready: false };
+    paiCandidates.push(candidate);
+  }
+  const edit = (option: string, prompt: string) => `<a href='#' data-act='new' data-p='${e(JSON.stringify({ option }))}' data-prompt='${e(prompt)}'>[Edit]</a>`;
+  const act = (option: string, label: string) => `<a href='#' data-act='new' data-p='${e(JSON.stringify({ option }))}'>${label}</a>`;
+  let dat = RECRUIT_STYLE;
+  dat += "<p class=\"top\">Please configure your pAI personality's options. Remember, what you enter here could determine whether or not the user requesting a personality chooses you!</p>";
+  dat += "<table>";
+  dat += `<tr class="d0"><td>Name:</td><td>${e(candidate.name)}</td></tr>`;
+  dat += `<tr class="d1"><td>${edit("name", "Enter a name for your pAI")}</td><td>What you plan to call yourself. Suggestions: Any character name you would choose for a station character OR an AI.</td></tr>`;
+  dat += `<tr class="d0"><td>Description:</td><td>${e(candidate.description)}</td></tr>`;
+  dat += `<tr class="d1"><td>${edit("desc", "Enter a description for your pAI")}</td><td>What sort of pAI you typically play; your mannerisms, your quirks, etc. This can be as sparse or as detailed as you like.</td></tr>`;
+  dat += `<tr class="d0"><td>Preferred Role:</td><td>${e(candidate.role)}</td></tr>`;
+  dat += `<tr class="d1"><td>${edit("role", "Enter a role for your pAI")}</td><td>Do you like to partner with sneaky social ninjas? Like to help security hunt down thugs? Enjoy watching an engineer's back while he saves the station yet again? This doesn't have to be limited to just station jobs. Pretty much any general descriptor for what you'd like to be doing works here.</td></tr>`;
+  dat += `<tr class="d0"><td>OOC Comments:</td><td>${e(candidate.comments)}</td></tr>`;
+  dat += `<tr class="d1"><td>${edit("ooc", "Enter any OOC comments")}</td><td>Anything you'd like to address specifically to the player reading this in an OOC manner. "I prefer more serious RP.", "I'm still learning the interface!", etc. Feel free to leave this blank if you want.</td></tr>`;
+  dat += "</table>";
+  dat += "<br>";
+  dat += `<h3>${act("submit", "Submit Personality")}</h3><br>`;
+  dat += `${act("save", "Save Personality")}<br>`;
+  dat += `${act("load", "Load Personality")}<br>`;
+  p.openWindow({ id: "pairecruit:main", kind: "browse", title: "pAI Personality", width: 520, height: 560, data: { html: dat } });
 }
 
+/** sanitize() and copytext(…, 1, max): markup stripped, and cut to length */
+const clean = (t: unknown, max: number) => String(t ?? "").replace(/[<>]/g, "").slice(0, max - 1);
+
 registerUI("pairecruit", (p, action, params) => {
-  const c = PAI_CANDIDATES.get(p.ckey);
-  if (action !== "new" || !c) return;
-  const text = String(params.value ?? "").replace(/[<>]/g, "");
+  const candidate = paiCandidates.find((c) => c.key === p.ckey);
+  if (action !== "new" || !candidate) return;
+  const t = params.value;
   switch (params.option) {
-    case "name": if (text) c.name = text.slice(0, 42); break;
-    case "desc": if (text) c.description = text.slice(0, 1024); break;
-    case "role": if (text) c.role = text.slice(0, 1024); break;
-    case "ooc": if (text) c.comments = text.slice(0, 1024); break;
+    case "name": if (t) candidate.name = clean(t, MAX_NAME_LEN); break;
+    case "desc": if (t) candidate.description = clean(t, MAX_MESSAGE_LEN); break;
+    case "role": if (t) candidate.role = clean(t, MAX_MESSAGE_LEN); break;
+    case "ooc": if (t) candidate.comments = clean(t, MAX_MESSAGE_LEN); break;
     case "save":
-      p.prefs.paiCandidate = { name: c.name, description: c.description, role: c.role, comments: c.comments };
+            p.prefs.paiCandidate = { name: candidate.name, description: candidate.description, role: candidate.role, comments: candidate.comments };
       saveAll(p);
       break;
     case "load": {
       const s = p.prefs.paiCandidate as Partial<PaiCandidate> | undefined;
-      if (s) Object.assign(c, { name: String(s.name ?? "").slice(0, 42), description: String(s.description ?? "").slice(0, 1024), role: String(s.role ?? "").slice(0, 1024), comments: String(s.comments ?? "").slice(0, 1024) });
+      // In case people have saved unsanitized stuff
+      if (s) Object.assign(candidate, { name: clean(s.name, MAX_NAME_LEN), description: clean(s.description, MAX_MESSAGE_LEN), role: clean(s.role, MAX_MESSAGE_LEN), comments: clean(s.comments, MAX_MESSAGE_LEN) });
       break;
     }
     case "submit":
-      c.ready = true;
+      candidate.ready = true;
+      for (const card of paiCardList) if (!card.pai) card.alertUpdate();
       p.closeWindow("pairecruit:main");
       return;
   }
-  paiRecruitWindow(p);
+  recruitWindow(p);
 });
 
-/** findPAI(): ghosts who play pAIs hear about it (every 10 seconds at most), the card's user sees who's ready */
+/** findPAI(): ghosts who play pAIs hear about the request (at most every ten seconds); the card's user sees who's ready */
 export function findPai(card: PaiCard, user: Mob) {
   if (!ghostSpam) {
     ghostSpam = true;
-    for (const p of world.players) {
-      if (!(p.mob instanceof Observer) || !p.prefs.beSpecial?.includes("pAI")) continue;
-      p.toChat(`<span class='ghostalert'>${escapeHtml(user.name)} is requesting a pAI personality! Use the pAI button to submit yourself as one.</span>`);
+    for (const G of world.players) {
+      if (!(G.mob instanceof Observer) || !G.prefs.beSpecial?.includes(ROLE_PAI)) continue;
+      G.toChat(`<span class='ghostalert'>${e(user.name)} is requesting a pAI personality! Use the pAI button to submit yourself as one.</span>`);
     }
-    setTimeout(() => (ghostSpam = false), 10_000);
+    setTimeout(() => (ghostSpam = false), SPAM_DELAY * 100);
   }
-  const e = escapeHtml;
-  let html = `${TABLE_STYLE}<p class="top">Requesting AI personalities from central database... If there are no entries, or if a suitable entry is not listed, check again later as more personalities may be added.</p><table>`;
-  for (const c of PAI_CANDIDATES.values()) {
-    if (!readyCandidate(c)) continue;
-    html += `<tr class="d0"><td>Name:</td><td>${e(c.name)}</td></tr><tr class="d1"><td>Description:</td><td>${e(c.description)}</td></tr><tr class="d0"><td>Preferred Role:</td><td>${e(c.role)}</td></tr><tr class="d1"><td>OOC Comments:</td><td>${e(c.comments)}</td></tr><tr class="d2"><td><a data-act='download' data-p='${e(JSON.stringify({ card: card.id, candidate: c.ckey }))}'>[Download ${e(c.name)}]</a></td><td></td></tr>`;
+  let dat = `${RECRUIT_STYLE}<p class="top">Requesting AI personalities from central database... If there are no entries, or if a suitable entry is not listed, check again later as more personalities may be added.</p>`;
+  dat += "<table>";
+  for (const c of paiCandidates) {
+    if (!checkReady(c)) continue;
+    dat += `<tr class="d0"><td>Name:</td><td>${e(c.name)}</td></tr>`;
+    dat += `<tr class="d1"><td>Description:</td><td>${e(c.description)}</td></tr>`;
+    dat += `<tr class="d0"><td>Preferred Role:</td><td>${e(c.role)}</td></tr>`;
+    dat += `<tr class="d1"><td>OOC Comments:</td><td>${e(c.comments)}</td></tr>`;
+    dat += `<tr class="d2"><td><a href='#' data-act='download' data-p='${e(JSON.stringify({ candidate: c.key, device: card.id }))}'>[Download ${e(c.name)}]</a></td><td></td></tr>`;
   }
-  html += "</table>";
-  user.client?.openWindow({ id: `paicard:find${card.id}`, kind: "browse", title: "pAI Personalities", width: 520, height: 520, data: { html } });
+  dat += "</table>";
+  user.client?.openWindow({ id: "findpai:main", kind: "browse", title: "pAI Personalities", width: 520, height: 520, data: { html: dat } });
 }
-world.events.on("paiRecruitWindow", paiRecruitWindow);
+
+/** download: the chosen candidate's ghost is put into a new pAI in the card */
+export function downloadPai(user: Mob, candidateKey: string, card: PaiCard) {
+  const candidate = paiCandidates.find((c) => c.key === candidateKey);
+  if (!candidate || card.pai || !paiCardList.has(card)) return null;
+  if (checkReady(candidate) !== candidate) return null;
+  const ghost = [...world.players].find((x) => x.ckey === candidate.key);
+  if (!ghost) return null;
+  const pai = world.spawn<Pai>("/mob/living/silicon/pai", card);
+  pai.name = candidate.name || pick(namesFile("ninjaname"));
+  pai.realName = pai.name;
+  ghost.setMob(pai);
+  const mind = mindOf(pai);
+  mind.assignedRole = ROLE_PAI;
+  mind.specialRole = "";
+  card.setPersonality(pai);
+  paiCandidates.splice(paiCandidates.indexOf(candidate), 1);
+  user.client?.closeWindow("findpai:main");
+  return pai;
+}
+
+registerUI("findpai", (p, action, params) => {
+  const card = world.get(Number(params.device));
+  if (action === "download" && p.mob && card instanceof PaiCard) downloadPai(p.mob, String(params.candidate), card);
+});
+
+world.events.on("paiRecruitWindow", recruitWindow);

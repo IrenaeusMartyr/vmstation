@@ -114,7 +114,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 3. [Reagents](#reagents): done. Every reagent category is ported as classes; only the blob strains' reagents still go through `effects.ts`.
 4. [Teleportation](#teleportation-and-portals): done.
 5. [Bible and chaplain](#chaplain-bible-and-sects): done.
-6. [pAI](#pai): replaced by an invented design; most of the original software is gone.
+6. [pAI](#pai): done.
 7. [Random events](#random-events): many are three to ten line stand-ins; Shuttle Loan and Mass Hallucination were replaced.
 8. [Nuclear operatives](#nuclear-operatives): datum, team and mode ported; the nuke machine is still a fraction of `nuclearbomb.dm` and the disk does not stay on station.
 9. [Jobs](#jobs): no per-job spawn code (security departments, chaplain religion, clown and mime names).
@@ -225,7 +225,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Aliens | ✅ | C | Re-ported. |
 | Silicons: AI | ✅ | C | AI speech, VOX, holograms, power, alarms, camera net, laws, intelliCards and cores re-ported in a series of commits. |
 | Silicons: cyborgs | 🟡 | A | 48%. Robot modules, upgrades, emag and lockdown exist; `robot.dm` has 353 unmatched lines (alerts, ion thrusters, `unlock_own_cover`). |
-| <a id="pai"></a>pAI | 🔁 | R | Replaced. `mobs/pai.ts` describes itself as "pAIs, made better": two invented software trees (tablet and glasses). Of the original 17 software modules (crew manifest, messenger, medical and security records, camera zoom, host scan, camera jack, heartbeat sensor, atmosphere sensor, photography, remote signaller, projection array, loudness booster, newscaster, door jack, encryption keys, universal translator) only door jack and the translator exist. The holoform chassis, directives screen and `SSpai` recruitment need re-porting. Re-port the original pAI, then add improvements on top. |
+| <a id="pai"></a>pAI | ✅ | R | Re-ported in `mobs/pai.ts`; the invented tablet and glasses trees are gone. Present: the card (`paicard.dm`) with its window (imprint master DNA, directives, radio transmit and receive switches, holomatrix switch for the master, wipe), the screen faces, the startup sound, the "personalities available" alert, EMPs passing through, and the encryption key ports; `SSpai` recruitment (the ghost's personality form with save and load, the ghost alert to the pAI role at most every ten seconds, the candidate list, `check_ready`, the download); the pAI lawset; the pAI OS window with all 16 purchasable modules and their RAM costs (crew manifest, digital messenger, atmosphere sensor, photography, remote signaller via `items/integrated_signaler.ts`, medical and security records, host scan, medical and security HUDs, loudness booster via the synthesizer, newscaster, door jack with the data cable, encryption keys and the permanent universal translator); the HUD buttons greyed out until their software is bought; the holochassis (`pai_shell.dm`), its defense (`pai_defense.dm`), silence, no binary channel, and death. The health analyzer gained its scan mode and verbosity switches for the host scan. Not ported: camera zoom (the photography port captures one square size, see [Photography](#photography)), picking up the holochassis (there is no mob holder), and the space-walk slowdown. Covered by `test/pai.test.ts`. |
 | Brains, MMIs, positronic brains | ✅ | C | Re-ported (9992d0ae). |
 | Observers | 🟡 | A | Follow, jump, orbit and ghost verbs exist; `observer.dm` has 340 unmatched lines. |
 | New player (lobby) | 🟡 | A | Rewritten lobby. `IsJobUnavailable` and `AttemptLateSpawn` checks need comparing. Player polls in the lobby exist. |
@@ -303,7 +303,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Areas | 🟡 | A | 54%. |
 | Vehicles | 🟡 | A | 65%. The riding component (`riding.dm`, 146 lines) needs checking. |
 | Library | 🟡 | A | Books, bookcases and the database exist; `lib_machines.dm` has 270 unmatched lines. |
-| Photography | 🟡 | A | Cameras at 11%, photos at 74%. |
+| <a id="photography"></a>Photography | 🟡 | A | Cameras at 11%, photos at 74%. Pictures are always square (one `size`), so `adjust_zoom` with separate width and height is missing; the pAI camera zoom waits on it. |
 | Detective work | 🟡 | A | Forensics component present; 56%. |
 | Holiday items and events | 🟡 | A | 17%. |
 | Toys, plushes, crayons, soapstone | 🟡 | A | Present; not audited in detail. |
@@ -409,7 +409,6 @@ reimagined.
 | Ancient coronavirus | ➕ | R | Added as a one-off `defineDisease` table entry with a generic `TableDisease`, while every original disease is its own class with `stage_act`. Severity is a string, the code still carries "todo: make this better" and "todo: remove this garbage" comments, and the culture bottle is defined with `defineType` in the disease file. Rewrite as `/datum/disease/ancient_coronavirus` in the same style as the original diseases. |
 | Gang war mode | ➕ | R | 295 lines "based on" the old /tg/ gang code, which ran to thousands of lines (gangtools, territories, influence, gang uniforms and weapons, dominators, implants). The mode is now a `GameMode` (`gamemodes/gang.ts`: two gangs of two bosses, three gangs from forty players). Should be ported from the last /tg/ version that had it. |
 | Lava dwarfs | ➕ | A | Ported from tgstation PR #27761 (species, `mining/dwarves.ts`, `mining/dwarf_industry.ts`, about 1,400 lines). Check against the PR. |
-| pAI "made better" | 🔁 | R | See [pAI](#pai). |
 | Paperwork as Markdown | ➕ | R | Requested. Keep the original paper features (fields, crayons, burning, stamps) working inside it. |
 | Cluwne bans | ➕ | R | `game/cluwne.ts` (79 lines), built from clown gear because the original had no cluwne items. |
 | Hypnotic flash | ➕ | A | In `items/flash.ts`, with the trance status effect. |

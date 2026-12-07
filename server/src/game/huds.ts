@@ -51,6 +51,9 @@ export function seesHud(viewer: Mob, type: HudType): boolean {
 function hudsOf(viewer: Mob): HudType[] {
   // Ghosts see the advanced data huds until they toggle them off (show_data_huds)
   if (viewer instanceof Observer) return viewer.dataHudsOn ? [HudType.Security, HudType.Medical, HudType.Diagnostic] : [];
+  // A pAI switches its security and medical HUD packages on one at a time
+  const own = (viewer as Mob & { dataHuds?(): HudType[] }).dataHuds?.();
+  if (own) return own;
   // Silicons have all three built into their sensors, switched on with Sensor Augmentation
   if (viewer instanceof Silicon) return sensorsOn.has(viewer) ? [HudType.Security, HudType.Medical, HudType.DiagnosticBasic] : [];
   // The sentient disease has the advanced medical HUD (mind_initialize's medsensor)

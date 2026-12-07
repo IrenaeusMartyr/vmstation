@@ -16,6 +16,7 @@ import { Wallframe } from "../objects/wallframes";
 import { Structure } from "../objects/structures";
 import { AI, Cyborg, Silicon } from "../mobs/silicon";
 import { addVerb } from "../verbs";
+import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { rand } from "../util";
 import { readJson } from "../../util/json";
@@ -237,17 +238,31 @@ const pickImage = (p: { mob: Mob | null; openWindow(w: unknown): void }, verb: s
   if (!pics.length) return void s.toChat("<span class='boldannounce'>No images saved</span>");
   p.openWindow({ id: `picker:${verb}`, kind: "picker", title: "Select image", width: 300, height: 360, data: { verb, arg: "n", options: pics.map((x, i) => ({ id: String(i), name: x.name })) } });
 };
+/** toggle_camera_mode(): the next click takes a picture */
+export function toggleSiliconCameraMode(s: Silicon) {
+  const l = lib(s);
+  l.mode = !l.mode;
+  s.toChat(`<B>Camera Mode ${l.mode ? "activated" : "deactivated"}</B>`);
+}
+/** viewpictures(): pick one of the stored images to look at */
+export function viewSiliconPictures(s: Silicon) {
+  const p = s.client;
+  if (!p) return;
+  const pics = siliconLibrary(s).pics;
+  if (!pics.length) return void s.toChat("<span class='boldannounce'>No images saved</span>");
+  p.openWindow({ id: "picker:siliconpictures", kind: "picker", title: "Select image", width: 300, height: 360, data: { ui: "siliconpictures", action: "view", arg: "n", options: pics.map((x, i) => ({ id: String(i), name: x.name })) } });
+}
+registerUI("siliconpictures", (p, action, params) => {
+  if (action !== "view" || !(p.mob instanceof Silicon)) return;
+  const pic = siliconLibrary(p.mob).pics[Number(params.n)];
+  if (pic) p.openWindow({ id: "siliconphoto", kind: "photo", title: pic.name, width: Math.max(220, pic.w * 64 + 30), height: pic.h * 64 + 110, data: { picture: pic } });
+});
 addVerb({
   name: "siliconcameramode",
   label: "Take Image",
   category: "Silicon Commands",
   available: isSilicon,
-  run: (p) => {
-    const s = p.mob as Silicon;
-    const l = lib(s);
-    l.mode = !l.mode;
-    s.toChat(`<B>Camera Mode ${l.mode ? "activated" : "deactivated"}</B>`);
-  },
+  run: (p) => toggleSiliconCameraMode(p.mob as Silicon),
 });
 addVerb({
   name: "siliconviewimages",

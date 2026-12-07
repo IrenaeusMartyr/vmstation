@@ -13,6 +13,7 @@ import { openUI, updateUIs, registerUI, type UIHost } from "../ui";
 import { prob, rand } from "../util";
 import { defineStatus } from "../status_effects";
 import { addMoodEvent } from "../mood";
+import { prompts } from "../input";
 
 const e = escapeHtml;
 const MAX_LINES = 300;
@@ -260,13 +261,30 @@ export class Instrument extends Item implements UIHost {
     return this.name;
   }
   uiCanUse(user: Mob) {
-    return (user.holds(this) || user.adjacent(this)) && !user.incapacitated();
+    // A pAI plays the synthesizer built into it
+    return (user.holds(this) || this.loc === user || user.adjacent(this)) && !user.incapacitated();
   }
   uiData() {
     return { html: this.song.html() };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     return this.song.act(user, action, params);
+  }
+}
+
+/** The synthesizer: one instrument that can sound like most of the others (no electric guitar) */
+export class PianoSynth extends Instrument {
+  override type = "/obj/item/instrument/piano_synth";
+  static readonly INS_TYPES: Record<string, string> = { accordion: "mid", bikehorn: "ogg", glockenspiel: "mid", guitar: "ogg", harmonica: "mid", piano: "ogg", recorder: "mid", saxophone: "mid", trombone: "mid", violin: "mid", xylophone: "mid" };
+  changeInstrument(name = "piano") {
+    this.song.instrumentDir = name;
+    this.song.ext = PianoSynth.INS_TYPES[name];
+  }
+  /** selectInstrument(): shared by the synth's action button and the pAI's software panel */
+  async selectInstrument(user: Mob) {
+    const chosen = await prompts.choose(user, "Choose the type of instrument you want to use", Object.keys(PianoSynth.INS_TYPES));
+    if (!chosen || !PianoSynth.INS_TYPES[chosen]) return;
+    this.changeInstrument(chosen);
   }
 }
 
@@ -294,3 +312,4 @@ registerUI("instrument", (p, action, params) => {
 
 registerType("/obj/structure/piano", Piano);
 registerType("/obj/item/instrument", Instrument);
+registerType("/obj/item/instrument/piano_synth", PianoSynth);
