@@ -38,6 +38,8 @@ export class Mind {
   readonly antagDatums: AntagDatum[] = [];
   /** Chaplains and admin-made holy people can use bibles */
   isHoly = false;
+  /** linglink: a changeling's Hivemind Link let this mind into the changeling hivemind */
+  linglink = false;
   /** Traits on the mind rather than the body (ADD_TRAIT(mind, ...)) */
   readonly traits = new Set<Trait>();
   /** This mind's master, if it has one (adamantine golems, emagged clones) */

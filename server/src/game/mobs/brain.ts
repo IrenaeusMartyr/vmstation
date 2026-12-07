@@ -79,7 +79,7 @@ export class BrainMob extends Living {
   override flashAct() {
     return false;
   }
-  blindEyes() {}
+  override blindEyes() {}
   override blurEyes() {}
 
   /** can_be_revived(): only in a container, and not beaten past death */

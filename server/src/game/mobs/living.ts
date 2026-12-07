@@ -25,6 +25,14 @@ export const GRAB_AGGRESSIVE = 1;
 export const GRAB_NECK = 2;
 export const GRAB_KILL = 3;
 
+export type ScreenObj = NonNullable<HudPacket["screenObjs"]>[number];
+/** A module's screen objects on living mobs' huds, and what clicking them does */
+export interface ScreenObjProvider {
+  objects(m: Living): ScreenObj[];
+  /** True when the click was this provider's */
+  click?(m: Living, id: string): boolean;
+}
+
 export class Living extends Mob {
   /** has_limbs: arms and legs to brace against walls when the wind blows */
   hasLimbs = false;
@@ -115,6 +123,14 @@ export class Living extends Mob {
   traits = new TraitSet();
   /** Where we are relative to the station for the round end report */
   hasBeenRevived = false;
+  /** digitalcamo: the AI can't track this mob through the cameras, and it looks uncanny up close */
+  digitalCamo = false;
+  /** digitalinvis: the AI can't see this mob at all */
+  digitalInvis = false;
+  /** handle_diginvis(): hidden from the AI's view while digitally invisible */
+  visibleTo(m: Mob): boolean {
+    return !(this.digitalInvis && m.isType("/mob/living/silicon/ai"));
+  }
 
   override initialize() {
     super.initialize();
@@ -388,6 +404,22 @@ export class Living extends Mob {
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
+  /** AdjustAllImmobility(): shortens (or lengthens) every running stun, knockdown, immobilization and paralysis */
+  adjustAllImmobility(ds: number) {
+    const now = Date.now();
+    const adjust = (until: number) => (until > now ? Math.max(now, until + ds * 100) : until);
+    this.stunnedUntil = adjust(this.stunnedUntil);
+    this.knockdownUntil = adjust(this.knockdownUntil);
+    this.immobilizedUntil = adjust(this.immobilizedUntil);
+    this.paralyzedUntil = adjust(this.paralyzedUntil);
+    this.updateMobility();
+  }
+  /** SetSleeping(0), SetUnconscious(0), SetStun(0), SetKnockdown(0), SetImmobilized(0) and SetParalyzed(0) */
+  clearAllImmobility() {
+    this.sleepingUntil = this.unconsciousUntil = this.stunnedUntil = this.knockdownUntil = this.immobilizedUntil = this.paralyzedUntil = 0;
+    this.updateStat();
+    this.updateMobility();
+  }
   /** Sleeping(): asleep for at least this long (the sleeping status effect, status_effects.ts) */
   sleepingUntil = 0;
   sleeping(ds: number, ignoreCanstun = false) {
@@ -525,6 +557,12 @@ export class Living extends Mob {
   /** blur_eyes(): at least this much blur */
   blurEyes(amount: number) {
     if (amount > 0) this.eyeBlurry = Math.max(amount, this.eyeBlurry);
+  }
+  /** blind_eyes(): blinded for at least this long */
+  blindEyes(amount: number) {
+    if (amount <= 0) return;
+    this.eyeBlind = Math.max(this.eyeBlind, amount);
+    this.updateHud();
   }
 
   /** update_sight(): carbons set theirs from their eyes and glasses (medical/internal_organs/eyes.ts) */
@@ -923,7 +961,18 @@ export class Living extends Mob {
       zone: this.zoneSelected,
       moveIntent: this.moveIntent,
       actions: this.actionButtons(),
+      screenObjs: this.providedScreenObjs(),
     };
+  }
+
+  /** Screen objects other modules put on the hud (the changeling's chemical and sting displays) */
+  static readonly screenObjProviders: ScreenObjProvider[] = [];
+  providedScreenObjs(): ScreenObj[] {
+    return Living.screenObjProviders.flatMap((provider) => provider.objects(this));
+  }
+  override useAction(id: string) {
+    if (this.canClick() && Living.screenObjProviders.some((provider) => provider.click?.(this, id))) return;
+    super.useAction(id);
   }
 
   /** set by game/status_effects.ts: carbon/hypnosis_vulnerable() */

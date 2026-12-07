@@ -315,6 +315,8 @@ export class HostileAnimal extends SimpleAnimal {
   lastAttack = 0;
   nextMoveAt = 0;
   override faction = ["hostile"];
+  /** stat_attack = DEAD: corpses are targets too (headslugs looking for a host) */
+  attacksDead = false;
   // hostile.dm ranged attacks
   ranged = 0;
   rapid = 0;
@@ -379,7 +381,7 @@ export class HostileAnimal extends SimpleAnimal {
     let best: Living | null = null;
     let bestD = Infinity;
     for (const m of world.mobsInView(this, this.visionRange)) {
-      if (!(m instanceof Living) || m === this || m.stat === Stat.Dead) continue;
+      if (!(m instanceof Living) || m === this || (m.stat === Stat.Dead && !this.attacksDead)) continue;
       if (m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f))) continue;
       if (m.isType("/mob/living/silicon/ai")) continue;
       const filter = { skip: false };
@@ -400,7 +402,7 @@ export class HostileAnimal extends SimpleAnimal {
 
   override aiTick() {
     if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
-    if (!this.target || this.target.stat === Stat.Dead || this.target.destroyed || this.target.z !== this.z || Math.max(Math.abs(this.target.x - this.x), Math.abs(this.target.y - this.y)) > this.visionRange) {
+    if (!this.target || (this.target.stat === Stat.Dead && !this.attacksDead) || this.target.destroyed || this.target.z !== this.z || Math.max(Math.abs(this.target.x - this.x), Math.abs(this.target.y - this.y)) > this.visionRange) {
       this.target = this.findTarget();
     }
     const t = this.target;

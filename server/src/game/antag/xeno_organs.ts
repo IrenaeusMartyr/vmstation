@@ -473,7 +473,7 @@ export class BodyEgg extends Organ {
   }
   override onInsert(M: Carbon) {
     super.onInsert(M);
-    M.traits.add("xeno_host" as Trait, "generic");
+    M.traits.add(Trait.XenoHost, "generic");
     if (!this.processing) {
       this.processing = true;
       this.processTick();
@@ -482,7 +482,7 @@ export class BodyEgg extends Organ {
   }
   override onRemove(M: Carbon, noIdTransfer = false) {
     this.processing = false;
-    M.traits.delete("xeno_host" as Trait, "generic");
+    M.traits.delete(Trait.XenoHost, "generic");
     M.updateHud();
     super.onRemove(M, noIdTransfer);
   }
@@ -594,7 +594,7 @@ export class AlienEmbryo extends BodyEgg {
 
 /** The infection icons aliens see on their hosts (AddInfectionImages) */
 export function infectionStateFor(viewer: Mob, target: Atom): string | null {
-  if (!isAlien(viewer) || !(target instanceof Carbon) || !target.hasTrait("xeno_host" as Trait)) return null;
+  if (!isAlien(viewer) || !(target instanceof Carbon) || !target.hasTrait(Trait.XenoHost)) return null;
   const A = getOrganByType(target, "/obj/item/organ/body_egg/alien_embryo") as AlienEmbryo | null;
   return A ? `infected${A.stage}` : null;
 }

@@ -15,7 +15,7 @@ import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { Door, PodDoor, Airlock } from "./doors";
 import { Structure, PASSTABLE } from "../objects/structures";
 import { PortaTurret, TURRET_LETHAL, TURRET_STUN } from "./turrets";
-import type { Trait } from "../../engine/traits";
+import { Trait } from "../../engine/traits";
 import { ghostize } from "../mobs/observer";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -902,7 +902,7 @@ export class BodyContainer extends Structure {
     if (!mobs.length) return void (this.iconState = "morgue3");
     this.iconState = "morgue2";
     for (const m of mobs) {
-      if (m.client && !(m as Living & { suiciding?: boolean }).suiciding && !m.hasTrait("baddna" as Trait)) {
+      if (m.client && !(m as Living & { suiciding?: boolean }).suiciding && !m.hasTrait(Trait.BadDna)) {
         // cloneable
         this.iconState = "morgue4";
         if (m.stat === Stat.Dead && this.beeper && world.time > this.nextBeep) {

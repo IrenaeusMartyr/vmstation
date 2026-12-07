@@ -111,16 +111,15 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 
 1. [Game mode framework](#game-mode-framework): ported; what remains is the round end report (`roundend.dm`) and the station state check.
 2. [Revolution](#revolution): team, mutiny objectives, promotion and round end ported; deconversion by head trauma and the rev HUD remain.
-3. [Changeling](#changeling): about 15 of 40 powers.
-4. [Traitor and uplink](#traitor-and-uplinks): PDA uplinks only, a reduced objective set, no discounts, stock limits or job-restricted items, no AI traitors.
-5. [Reagents](#reagents): about 82 of 460 reagents have their own effects; the rest fall back to generic food, booze or toxin rules.
-6. [Teleportation](#teleportation-and-portals): the hand teleporter, portals and about 30 other original `do_teleport` callers use plain `forceMove`.
-7. [Bible and chaplain](#chaplain-bible-and-sects): the sects rewrite replaced the original bible.
-8. [pAI](#pai): replaced by an invented design; most of the original software is gone.
-9. [Random events](#random-events): many are three to ten line stand-ins; Shuttle Loan and Mass Hallucination were replaced.
-10. [Nuclear operatives](#nuclear-operatives): datum, team and mode ported; the nuke machine is still a fraction of `nuclearbomb.dm` and the disk does not stay on station.
-11. [Jobs](#jobs): no per-job spawn code (security departments, chaplain religion, clown and mime names).
-12. [Admin tools](#administration): about 1,500 lines against roughly 20,000.
+3. [Traitor and uplink](#traitor-and-uplinks): PDA uplinks only, a reduced objective set, no discounts, stock limits or job-restricted items, no AI traitors.
+4. [Reagents](#reagents): about 82 of 460 reagents have their own effects; the rest fall back to generic food, booze or toxin rules.
+5. [Teleportation](#teleportation-and-portals): the hand teleporter, portals and about 30 other original `do_teleport` callers use plain `forceMove`.
+6. [Bible and chaplain](#chaplain-bible-and-sects): the sects rewrite replaced the original bible.
+7. [pAI](#pai): replaced by an invented design; most of the original software is gone.
+8. [Random events](#random-events): many are three to ten line stand-ins; Shuttle Loan and Mass Hallucination were replaced.
+9. [Nuclear operatives](#nuclear-operatives): datum, team and mode ported; the nuke machine is still a fraction of `nuclearbomb.dm` and the disk does not stay on station.
+10. [Jobs](#jobs): no per-job spawn code (security departments, chaplain religion, clown and mime names).
+11. [Admin tools](#administration): about 1,500 lines against roughly 20,000.
 
 ---
 
@@ -172,7 +171,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Traitor contractor kit | ❌ | A | `syndicate_contract.dm`, `contractor.dm`, the contractor tablet program and extraction pods. |
 | Internal affairs | ❌ | R | The mode is registered but `internal_affairs.dm` (agent pinpointer, target chain, `iaa_process`) is not ported. |
 | Blood brothers | 🟡 | A | 82 lines against 165 plus the mode. Check team objectives and conversion. |
-| <a id="changeling"></a>Changeling | 🟡 | R | About 15 of roughly 40 powers: absorb, transform, reviving stasis, hivemind, evolution menu, arm blade, fleshmend, adrenaline sacs, resonant shriek, extract/blind/mute stings. Missing: tentacle, shield, organic armour and space suit, headcrab (last resort), lesser form and human form, biodegrade, chameleon skin, digital camouflage, augmented eyesight, anatomic panacea, regenerate, strained muscles, mimic voice, hive link, pheromone receptors, dissonant shriek, spider (arachnid), transformation sting, false arm blade sting, hallucination sting, cryogenic sting, readapt, DNA storage limits and the cellular emporium layout. 457 lines against 2,716. |
+| <a id="changeling"></a>Changeling | ✅ | R | Re-ported natively across `antag/changeling.ts` (the datum, DNA profiles and flesh disguises, the cellular emporium, the chemical and sting HUD, the hivemind, BZ metabolites, objectives), `antag/changeling_powers.ts` (every power in `powers/`: absorb, adrenaline, augmented eyesight, biodegrade, chameleon skin, digital camouflage, reviving stasis, fleshmend, last resort, hivemind comms/upload/download, human and lesser form, hive link, mimic voice, anatomic panacea, pheromone receptors, regenerate, resonant and dissonant shriek, spread infestation, strained muscles, transform), `antag/changeling_stings.ts` (transformation, false arm blade, extract DNA, mute, blind, hallucination, cryogenic), `antag/changeling_mutations.ts` (arm blade, tentacle, shield, organic space suit, chitinous armour) and `mobs/animals/headslug.ts` (the headslug and its egg). Each power is a `ChangelingPower` subclass; readapting, DNA storage limits and protected profiles work as in the original. Missing: the changeling antag HUD icon and the admin listing name, both waiting on a shared antag HUD and listing system. Covered by `test/changeling.test.ts`. |
 | <a id="revolution"></a>Revolution | 🟡 | R | `antag/revolution.ts` and `gamemodes/revolution.ts`, re-ported from `antagonists/revolution` and `gamemodes/revolution`. Present: `RevolutionTeam` with one mutiny objective per head (rechecked every 30 seconds as heads arrive), promotion of a new head revolutionary when none is left (`update_heads`), head revolutionaries with a flash placed by `equip_in_one_of_slots`, the syndicate security HUD implant and the clown losing clumsiness, `can_be_converted` (heads, unconvertable minds and mindshields), flash conversion through the head revolutionary's datum, mindshield deconversion and resistance, deconversion when borged, the admin promote, demote and flash commands, the three modes (revolution, extended and speedy, which arms the nukes), the victory checks and the original round end report and news results. Missing: deconversion by head trauma (species combat), the revolution HUD icons, latejoin head revolutionaries, `enslave_mind_to_creator` deconversion. |
 | Cult of Nar'Sie | 🟡 | A | Runes, blood magic, items, structures, constructs, communion, master election and Nar'Sie are all present (about 3,800 lines). The mode (`gamemodes/cult.ts`) is re-ported from `gamemodes/cult/cult.dm`: cultist scaling, the sacrifice target picked after every cultist is in (`setup_cult_objectives`, with `is_convertable_to_cult`), the summon objective with its summon spots, `check_cult_victory` and the news results. Still to read: `cult.dm` (antagonist datum) against `antag/cult.ts`, and the cult team. |
 | Clockwork cult | 🟡 | A | About 5,600 lines across six files. Scripture, slab, structures, Reebe and the Eminence are present. The mode (`gamemodes/clock_cult.ts`) is re-ported from `clock_cult.dm`: Reebe loads in `pre_setup`, four servants plus one per ten players above thirty (at most eight), the servants spawn spread over Reebe, the Ark counts down 30 minutes plus one per five players (at most 35), the round cannot end while the Ark stands, and the summon or failure news result. Servants share a `ClockCultTeam` whose report is the cult's round end section. Scripture definitions (`clock_scriptures/*`) and `fabrication_helpers.dm` show 0% by name and need a read. |
@@ -475,7 +474,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/area/areas | 6 | 5 | 32 | 84% |
 | code/game/gamemodes | 140 | 16 | 1144 | 8% |
 | code/game/gamemodes/brother | 5 | 0 | 39 | 0% |
-| code/game/gamemodes/changeling | 15 | 0 | 134 | 0% |
+| code/game/gamemodes/changeling | 15 | 1 | 134 | 23% |
 | code/game/gamemodes/clock_cult | 19 | 4 | 186 | 16% |
 | code/game/gamemodes/clown_ops | 32 | 18 | 170 | 54% |
 | code/game/gamemodes/cult | 13 | 1 | 93 | 1% |
@@ -562,8 +561,8 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/antagonists/blob/blobstrains | 71 | 45 | 303 | 61% |
 | code/modules/antagonists/blob/structures | 58 | 51 | 396 | 90% |
 | code/modules/antagonists/brother | 18 | 2 | 107 | 9% |
-| code/modules/antagonists/changeling | 55 | 8 | 479 | 8% |
-| code/modules/antagonists/changeling/powers | 110 | 29 | 1088 | 13% |
+| code/modules/antagonists/changeling | 55 | 40 | 479 | 80% |
+| code/modules/antagonists/changeling/powers | 110 | 75 | 1088 | 66% |
 | code/modules/antagonists/clockcult | 88 | 38 | 549 | 26% |
 | code/modules/antagonists/clockcult/clock_effects | 59 | 40 | 515 | 73% |
 | code/modules/antagonists/clockcult/clock_helpers | 91 | 17 | 582 | 19% |

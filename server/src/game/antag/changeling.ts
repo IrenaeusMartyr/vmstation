@@ -1,105 +1,518 @@
-// changelings. Ported from modules/antagonists/changeling. The important powers:
-// Absorb, transform, regenerative stasis, armblade, fleshmend, adrenaline, stings, the hivemind.
-// Chemicals regenerate over time, genetic points buy more powers from the evolution menu
-import { removeAllEmbedded } from "../mobs/embedding";
+// Changelings, ported from modules/antagonists/changeling/changeling.dm, cellular_emporium.dm and
+// gamemodes/changeling/changeling.dm: the antagonist datum with its stored DNA profiles, chemicals and genetic
+// points, the cellular emporium its powers are bought from, the hivemind, the flesh disguises, and the changeling
+// objectives. Each power is its own class, in changeling_powers.ts, changeling_stings.ts and changeling_mutations.ts.
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Mob, MobAction } from "../../engine/mob";
+import type { Mob } from "../../engine/mob";
+import { NODROP, Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { Item as BaseItem } from "../../engine/item";
-import { Human } from "../mobs/human";
-import { Living, GRAB_NECK } from "../mobs/living";
-import { AntagDatum, allAntags } from "./antag";
+import { Item } from "../../engine/item";
+import { ChatType } from "@vmstation/shared";
+import { Carbon, Human, speciesPath, type SlotName } from "../mobs/human";
+import { define, resolvedVars } from "../../engine/typetree";
+import { Living, type ScreenObj } from "../mobs/living";
+import { followLink } from "../mobs/observer";
+import { Clothing } from "../items/items";
+import { Brain, ORGAN_VITAL, getOrganByType } from "../medical/organs";
+import { domutcheck, getDNA, hasDNA } from "../genetics/dna";
+import { AntagDatum, allAntags, printPlayer } from "./antag";
 import { AssassinateObjective, DestroyObjective, DownloadObjective, EscapeObjective, EscapeWithIdentityObjective, MaroonObjective, Objective, StealObjective, activeAIs } from "./objective";
 import { SpecialRole } from "./roles";
-import { joinedPlayerCount, roundInProgress, roundSettingUp } from "../gamemodes/game_mode";
+import { joinedPlayerCount, roundInProgress, roundSettingUp } from "../gamemodes/round_state";
 import { registerUI } from "../ui";
-import { Subsystem, Master } from "../../controllers/master";
+import { prompts } from "../input";
+import { registerReagentEffect } from "../reagents/effects";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
-import { Stat } from "../../engine/mob";
-import { ChatType } from "@vmstation/shared";
 import { mindOf, minds, type Mind } from "../mind";
 import { COMMAND_POSITIONS, JOBS, getLivingHeads } from "../jobs";
 import { onCentCom } from "../levels";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
+import type { ChangelingPower } from "./changeling_powers";
+import type { ChangelingSting } from "./changeling_stings";
 
+/** LING_FAKEDEATH_TIME: how long Reviving Stasis takes before the changeling can rise */
+export const LING_FAKEDEATH_TIME = 400;
+/** LING_DEAD_GENETICDAMAGE_HEAL_CAP: genetic damage never heals below this while dead */
+const LING_DEAD_GENETICDAMAGE_HEAL_CAP = 50;
+/** LING_ABSORB_RECENT_SPEECH: how many of a victim's recent lines an absorption reveals */
+export const LING_ABSORB_RECENT_SPEECH = 8;
+/** CHANGELING_TRAIT: the source of the traits a changeling's powers grant */
+export const CHANGELING_TRAIT = "changeling";
+/** CHANGELING_DRAIN: the source of an absorbed victim's husking and ruined DNA */
+const CHANGELING_DRAIN = "drain";
+/** The clown mutation a changeling evolves past */
+const CLOWN_MUTATION = "/datum/mutation/human/clumsy";
+/** The option select_dna() offers for shedding the flesh disguise */
+const DROP_FLESH_DISGUISE = "Drop Flesh Disguise";
+
+/** GLOB.possible_changeling_IDs: each changeling takes one of these as its hivemind name */
+export const possibleChangelingIds = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega"];
+
+// ---- stored DNA ----
+
+/** A copy of someone's DNA, kept apart from any body: their identity, appearance and genes */
 export interface Dna {
   name: string;
   ue: string;
+  uniIdentity: string;
+  bloodType: string;
   species: string;
   gender: Human["gender"];
-  look: Record<string, unknown>;
+  features: Record<string, string>;
+  /** The mutation index (the structural enzymes), carried over by transformations that transfer genes */
+  mutationIndex: ReadonlyMap<string, string>;
+  look: Pick<Human, "skinTone" | "hairStyle" | "hairColor" | "facialHairStyle" | "facialHairColor" | "eyeColor">;
 }
 
+/** copy_dna(): a stored copy of a human's DNA */
 export function dnaOf(h: Human): Dna {
-  return { name: h.realName, ue: h.dnaUE, species: h.speciesId, gender: h.gender, look: { skinTone: h.skinTone, hairStyle: h.hairStyle, hairColor: h.hairColor, facialHairStyle: h.facialHairStyle, facialHairColor: h.facialHairColor, eyeColor: h.eyeColor } };
+  const D = getDNA(h);
+  return {
+    name: h.realName,
+    ue: h.dnaUE,
+    uniIdentity: D.uniIdentity,
+    bloodType: h.bloodType,
+    species: h.speciesId,
+    gender: h.gender,
+    features: { ...h.features },
+    mutationIndex: new Map(D.mutationIndex),
+    look: { skinTone: h.skinTone, hairStyle: h.hairStyle, hairColor: h.hairColor, facialHairStyle: h.facialHairStyle, facialHairColor: h.facialHairColor, eyeColor: h.eyeColor },
+  };
 }
 
-export function applyDna(h: Human, d: Dna) {
+/** dna/is_same_as(): the same person, down to the genes */
+export function sameDna(a: Dna, b: Dna): boolean {
+  if (a.uniIdentity !== b.uniIdentity || a.name !== b.name || a.species !== b.species || a.bloodType !== b.bloodType) return false;
+  if (JSON.stringify(a.features) !== JSON.stringify(b.features)) return false;
+  if (a.mutationIndex.size !== b.mutationIndex.size) return false;
+  for (const [k, v] of a.mutationIndex) if (b.mutationIndex.get(k) !== v) return false;
+  return true;
+}
+
+/** transfer_identity(): the body takes on the stored identity, and the stored genes too when transferSE is set */
+export function applyDna(h: Human, d: Dna, transferSE = false): void {
+  const D = getDNA(h);
+  if (h.speciesId !== d.species) h.setSpecies(d.species);
   h.realName = d.name;
   h.dnaUE = d.ue;
+  D.uniIdentity = d.uniIdentity;
+  h.bloodType = d.bloodType as Human["bloodType"];
   h.gender = d.gender;
+  h.features = { ...d.features };
+  if (transferSE) D.mutationIndex = new Map(d.mutationIndex);
   Object.assign(h, d.look);
-  h.setSpecies(d.species);
   h.updateName();
   h.updateIcon();
 }
 
-interface Power {
-  id: string;
+// ---- profiles ----
+
+/** GLOB.slots: the slots a profile remembers, and the flesh a transformation grows into each (GLOB.slot2type) */
+const FLESH_DISGUISE_TYPES: Readonly<Partial<Record<SlotName, string>>> = {
+  head: "/obj/item/clothing/head/changeling",
+  wear_mask: "/obj/item/clothing/mask/changeling",
+  back: "/obj/item/changeling",
+  wear_suit: "/obj/item/clothing/suit/changeling",
+  w_uniform: "/obj/item/clothing/under/changeling",
+  shoes: "/obj/item/clothing/shoes/changeling",
+  belt: "/obj/item/changeling",
+  gloves: "/obj/item/clothing/gloves/changeling",
+  glasses: "/obj/item/clothing/glasses/changeling",
+  ears: "/obj/item/changeling",
+  wear_id: "/obj/item/changeling",
+  s_store: "/obj/item/changeling",
+};
+const DISGUISE_SLOTS = Object.keys(FLESH_DISGUISE_TYPES) as SlotName[];
+
+/** What a worn item looked like: the appearance, name, flags_cover, item_color and item_state a profile keeps */
+interface WornAppearance {
   name: string;
+  desc: string | null;
   icon: string;
-  cost: number; // Genetic points
-  chem: number; // Chemical cost to use
-  desc: string;
-  innate?: boolean;
-  use(c: Changeling, h: Human): void | Promise<void>;
+  iconState: string;
+  color: string | null;
+  itemState: string | null;
+  wornIconState: string | null;
+  mobOverlayIcon: string | null;
+  flagsCover: number;
+  itemColor: string | null;
 }
 
-/** initial(geneticpoints): what a new changeling has to spend */
-const STARTING_GENETIC_POINTS = 10;
+/** /datum/changelingprofile: one identity a changeling can take, and what that person was wearing */
+export class ChangelingProfile {
+  name = "a bug";
+  /** Protected profiles are never pushed out to make room */
+  isProtected = false;
+  dna: Dna;
+  /** Each worn slot's appearance (name_list, appearance_list, flags_cover_list, item_color_list, item_state_list) */
+  readonly worn = new Map<SlotName, WornAppearance>();
+  underwear = "Nude";
+  undershirt = "Nude";
+  socks = "Nude";
 
+  constructor(dna: Dna) {
+    this.dna = dna;
+  }
+
+  /** copy_profile() */
+  copyProfile(): ChangelingProfile {
+    const copy = new ChangelingProfile({ ...this.dna, features: { ...this.dna.features }, mutationIndex: new Map(this.dna.mutationIndex), look: { ...this.dna.look } });
+    copy.name = this.name;
+    copy.isProtected = this.isProtected;
+    for (const [slot, look] of this.worn) copy.worn.set(slot, { ...look });
+    copy.underwear = this.underwear;
+    copy.undershirt = this.undershirt;
+    copy.socks = this.socks;
+    return copy;
+  }
+}
+
+/** The power classes, in the order they were registered (all_powers) */
+export type ChangelingPowerType = new () => ChangelingPower;
+const allPowers: ChangelingPowerType[] = [];
+/** Adds a power class to the ones changelings can be given or buy */
+export function registerChangelingPower(type: ChangelingPowerType): void {
+  allPowers.push(type);
+}
+
+/** /datum/antagonist/changeling */
 export class Changeling extends AntagDatum {
-  protected override greetSound = "sound/ambience/antag/ling_aler";
+  override type = "/datum/antagonist/changeling";
   override name = "Changeling";
+  override roundendCategory = "changelings";
+  override jobRank = SpecialRole.Changeling;
   override roleColor = "#800080";
-  chems = 20;
-  chemsMax = 75;
-  geneticPoints = STARTING_GENETIC_POINTS;
-  /** In a changeling round: no backstabbing the other changelings */
+  protected override antagMoodlet = "focused";
+  protected override greetSound = "sound/ambience/antag/ling_aler";
+  protected youAreGreet = true;
+  protected giveObjectives = true;
+  /** Should we assign team objectives? */
   teamMode = false;
   /** Another changeling exists, so the objectives may pit them against each other */
   private competitiveObjectives = false;
-  absorbed: Dna[] = [];
+
+  /** Every identity this changeling can take, oldest first */
+  storedProfiles: ChangelingProfile[] = [];
+  firstProf: ChangelingProfile | null = null;
+  /** How many extra DNA strands the changeling can store for transformation */
+  dnaMax = 6;
   absorbedCount = 0;
-  powers = new Set<string>();
-  hiveName: string;
-  inStasis = false;
-  stingPower: string | null = null;
-  blade: BaseItem | null = null;
+  /** DNA gained using Absorb, not the DNA sting */
+  trueAbsorbs = 0;
+  chemCharges = 20;
+  chemStorage = 75;
+  chemRechargeRate = 1;
+  chemRechargeSlowdown = 0;
+  stingRange = 2;
+  changelingID = "Changeling";
+  geneticDamage = 0;
+  /** Already absorbed by another changeling */
+  wasAbsorbed = false;
+  isAbsorbing = false;
+  isLinking = false;
+  geneticPoints = 10;
+  purchasedPowers: ChangelingPower[] = [];
+  /** The voice Mimic Voice is putting on, if any */
+  mimicing = "";
+  /** Set by absorbing someone: the evolutions can be refunded once */
+  canRespec = false;
+  /** Hivemind Communication: can speak in the hivemind */
+  changelingSpeak = false;
+  chosenSting: ChangelingSting | null = null;
 
   constructor() {
     super();
-    this.competitiveObjectives = allAntags.some((C) => C !== this && C instanceof Changeling && !!C.owner);
-    this.hiveName = `${pick(["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega"])}`;
+    for (const C of allAntags) {
+      if (!(C instanceof Changeling) || C === this || !C.owner || C.wasAbsorbed) continue;
+      this.competitiveObjectives = true;
+      break;
+    }
   }
 
-  override onGain() {
-    const h = this.body!;
-    this.absorbed.push(dnaOf(h));
-    h.grantLanguage("changeling");
-    for (const p of POWERS.filter((x) => x.innate)) this.addPower(p);
-    if (this.teamMode) this.forgeTeamObjectives();
-    this.forgeObjectives();
-    lings.add(this);
+  /** generate_name() */
+  private generateName(): void {
+    const current = this.owner?.current as (Mob & { gender?: string }) | null;
+    const honorific = current?.gender === "female" ? "Ms." : current?.gender === "male" ? "Mr." : "Mx.";
+    if (possibleChangelingIds.length) {
+      const id = pick(possibleChangelingIds);
+      possibleChangelingIds.splice(possibleChangelingIds.indexOf(id), 1);
+      this.changelingID = `${honorific} ${id}`;
+    } else this.changelingID = `${honorific} ${rand(1, 999)}`;
+  }
+
+  /** create_actions(): the Cellular Emporium button */
+  private createActions(): void {
+    this.owner?.current?.addAction(this.emporiumAction());
+  }
+
+  private emporiumAction() {
+    return {
+      id: CELLULAR_EMPORIUM_ACTION,
+      name: "Cellular Emporium",
+      icon: "icons/obj/drinks",
+      state: "changelingsting",
+      bg: "bg_changeling",
+      use: (m: Mob) => openCellularEmporium(this, m),
+    };
+  }
+
+  override onGain(): void {
+    this.generateName();
+    this.createActions();
+    this.resetPowers();
+    this.createInitialProfile();
+    if (this.giveObjectives) {
+      if (this.teamMode) this.forgeTeamObjectives();
+      this.forgeObjectives();
+    }
+    this.removeClownmut();
     super.onGain();
   }
 
-  /**
-   * forge_objectives(): absorbing, maybe theft, a target, and escaping. There's no escaping alone:
-   * changelings aren't suited for it
-   */
+  override onRemoval(): void {
+    const C = this.owner?.current;
+    if (C instanceof Carbon) {
+      const B = getOrganByType(C, "/obj/item/organ/brain") as Brain | null;
+      if (B?.decoyOverride) {
+        B.organFlags |= ORGAN_VITAL;
+        B.decoyOverride = false;
+      }
+    }
+    this.removeChangelingPowers();
+    this.owner?.current?.removeAction(CELLULAR_EMPORIUM_ACTION);
+    super.onRemoval();
+  }
+
+  /** remove_clownmut(): changelings are past clumsiness */
+  private removeClownmut(): void {
+    const H = this.owner?.current;
+    if (!(H instanceof Human) || this.owner?.assignedRole !== "Clown") return;
+    H.toChat("You have evolved beyond your clownish nature, allowing you to wield weapons without harming yourself.");
+    if (hasDNA(H)) getDNA(H).removeMutation(CLOWN_MUTATION);
+  }
+
+  /** reset_properties() */
+  private resetProperties(): void {
+    this.changelingSpeak = false;
+    this.chosenSting = null;
+    this.geneticPoints = 10;
+    this.stingRange = 2;
+    this.chemStorage = 75;
+    this.chemRechargeRate = 1;
+    this.chemCharges = Math.min(this.chemCharges, this.chemStorage);
+    this.chemRechargeSlowdown = 0;
+    this.mimicing = "";
+  }
+
+  /** remove_changeling_powers() */
+  removeChangelingPowers(): void {
+    const current = this.owner?.current;
+    if (current && isChangelingForm(current)) {
+      this.resetProperties();
+      for (const p of [...this.purchasedPowers]) {
+        this.purchasedPowers.splice(this.purchasedPowers.indexOf(p), 1);
+        p.remove(current);
+      }
+    }
+    current?.updateHud();
+  }
+
+  /** reset_powers(): everything refunded, then the free powers given back */
+  resetPowers(): void {
+    if (this.purchasedPowers.length) this.removeChangelingPowers();
+    const current = this.owner?.current;
+    if (!current) return;
+    for (const type of allPowers) {
+      const S = new type();
+      if (S.dnaCost || this.hasSting(S)) continue;
+      this.purchasedPowers.push(S);
+      S.onPurchase(current, true);
+    }
+  }
+
+  /** regain_powers(): the buttons back after the mind moves into a new body */
+  regainPowers(): void {
+    const current = this.owner?.current;
+    if (!current) return;
+    current.addAction(this.emporiumAction());
+    for (const S of this.purchasedPowers) if (S.needsButton) S.grant(current);
+  }
+
+  /** has_sting(): the power is already evolved */
+  hasSting(power: ChangelingPower): boolean {
+    return this.purchasedPowers.some((other) => other.constructor === power.constructor);
+  }
+
+  /** purchase_power(): buys the power with this name from the emporium */
+  purchasePower(stingName: string): void {
+    const user = this.owner?.current;
+    if (!user) return;
+    const type = allPowers.find((T) => new T().name === stingName);
+    if (!type) {
+      user.toChat("This is awkward. Changeling power purchase failed, please report this bug to a coder!");
+      return;
+    }
+    const thepower = new type();
+    if (this.absorbedCount < thepower.reqDna) return user.toChat("<span class='warning'>We lack the energy to evolve this ability!</span>");
+    if (this.hasSting(thepower)) return user.toChat("<span class='warning'>We have already evolved this ability!</span>");
+    if (thepower.dnaCost < 0) return user.toChat("<span class='warning'>We cannot evolve this ability!</span>");
+    if (this.geneticPoints < thepower.dnaCost) return user.toChat("<span class='warning'>We have reached our capacity for abilities!</span>");
+    // Buying powers in stasis could slip past its checks
+    if (user instanceof Living && user.hasTrait(Trait.DeathComa)) return user.toChat("<span class='warning'>We lack the energy to evolve new abilities right now!</span>");
+    this.geneticPoints -= thepower.dnaCost;
+    this.purchasedPowers.push(thepower);
+    thepower.onPurchase(user);
+  }
+
+  /** readapt(): refunds every evolution, once per absorption */
+  readapt(): boolean {
+    const user = this.owner?.current;
+    if (!(user instanceof Human)) {
+      user?.toChat("<span class='warning'>We can't remove our evolutions in this form!</span>");
+      return false;
+    }
+    if (!this.canRespec) {
+      user.toChat("<span class='warning'>You lack the power to readapt your evolutions!</span>");
+      return false;
+    }
+    user.toChat("<span class='notice'>We have removed our evolutions from this form, and are now ready to readapt.</span>");
+    this.resetPowers();
+    this.canRespec = false;
+    return true;
+  }
+
+  /** regenerate(): chemicals and genetic damage recover each Life() tick, more slowly while dead */
+  regenerate(ticks = 1): void {
+    const theLing = this.owner?.current;
+    if (!(theLing instanceof Carbon)) return;
+    const gain = (this.chemRechargeRate - this.chemRechargeSlowdown) * ticks;
+    if (theLing.stat === Stat.Dead) {
+      this.chemCharges = Math.min(Math.max(0, this.chemCharges + gain), this.chemStorage * 0.5);
+      this.geneticDamage = Math.max(LING_DEAD_GENETICDAMAGE_HEAL_CAP, this.geneticDamage - ticks);
+    } else {
+      this.chemCharges = Math.min(Math.max(0, this.chemCharges + gain), this.chemStorage);
+      this.geneticDamage = Math.max(0, this.geneticDamage - ticks);
+    }
+  }
+
+  /** get_dna(): the profile with this name */
+  getDna(dnaOwner: string): ChangelingProfile | null {
+    return this.storedProfiles.find((prof) => prof.name === dnaOwner) ?? null;
+  }
+
+  /** has_dna() */
+  hasDna(dna: Dna): boolean {
+    return this.storedProfiles.some((prof) => sameDna(dna, prof.dna));
+  }
+
+  /** can_absorb_dna(): whether the target's DNA can be taken, explaining why not when verbose */
+  canAbsorbDna(target: Mob | null, verbose = true): boolean {
+    const user = this.owner?.current;
+    if (!(user instanceof Carbon)) return false;
+    const say = (text: string) => {
+      if (verbose) user.toChat(`<span class='warning'>${text}</span>`);
+      return false;
+    };
+    if (this.storedProfiles.length) {
+      // Our current DNA being the stalest, it would have to go
+      const prof = this.storedProfiles[0];
+      if (user instanceof Human && sameDna(prof.dna, dnaOf(user)) && this.storedProfiles.length >= this.dnaMax) return say("We have reached our capacity to store genetic information! We must transform before absorbing more.");
+    }
+    if (!target) return false;
+    const name = escapeHtml(target.name);
+    if (target instanceof Human && speciesHasTrait(target.speciesId, DnaBarrier.NoDnaCopy)) return say(`${name} is not compatible with our biology.`);
+    if (target instanceof Living && target.hasTrait(Trait.BadDna)) return say(`DNA of ${name} is ruined beyond usability!`);
+    if (target instanceof Human && target.husked) return say(`${name}'s body is ruined beyond usability!`);
+    // Absorbing monkeys is possible, but lesser form is there for that
+    if (!(target instanceof Human)) return say("We could gain no benefit from absorbing a lesser creature.");
+    if (this.hasDna(dnaOf(target))) return say("We already have this DNA in storage!");
+    if (!hasDNA(target)) return say(`${name} is not compatible with our biology.`);
+    return true;
+  }
+
+  /** create_profile(): a profile of the human as they are now, worn clothes included */
+  createProfile(H: Human, protect = false): ChangelingProfile {
+    const prof = new ChangelingProfile(dnaOf(H));
+    prof.name = H.realName;
+    prof.isProtected = protect;
+    prof.underwear = H.underwear;
+    prof.undershirt = H.undershirt;
+    prof.socks = H.socks;
+    for (const slot of DISGUISE_SLOTS) {
+      const I = H.slots[slot];
+      if (!I) continue;
+      const clothing = I instanceof Clothing ? I : null;
+      prof.worn.set(slot, { name: I.name, desc: I.desc, icon: I.icon, iconState: I.iconState, color: I.color, itemState: I.itemState, wornIconState: I.wornIconState, mobOverlayIcon: I.mobOverlayIcon, flagsCover: I.flagsCover, itemColor: clothing?.itemColor ?? null });
+    }
+    return prof;
+  }
+
+  /** add_profile() */
+  addProfile(prof: ChangelingProfile): void {
+    if (this.storedProfiles.length > this.dnaMax && !this.pushOutProfile()) return;
+    if (!this.firstProf) this.firstProf = prof;
+    this.storedProfiles.push(prof);
+    this.absorbedCount++;
+  }
+
+  /** add_new_profile() */
+  addNewProfile(H: Human, protect = false): ChangelingProfile {
+    const prof = this.createProfile(H, protect);
+    this.addProfile(prof);
+    return prof;
+  }
+
+  /** remove_profile() */
+  removeProfile(H: Human, force = false): void {
+    this.storedProfiles = this.storedProfiles.filter((prof) => prof.name !== H.realName || (prof.isProtected && !force));
+  }
+
+  /** get_profile_to_remove(): the oldest unprotected profile */
+  private getProfileToRemove(): ChangelingProfile | null {
+    return this.storedProfiles.find((prof) => !prof.isProtected) ?? null;
+  }
+
+  /** push_out_profile() */
+  private pushOutProfile(): boolean {
+    const removeprofile = this.getProfileToRemove();
+    if (!removeprofile) return false;
+    this.storedProfiles.splice(this.storedProfiles.indexOf(removeprofile), 1);
+    return true;
+  }
+
+  /** create_initial_profile() */
+  private createInitialProfile(): void {
+    const C = this.owner?.current;
+    if (C instanceof Human) this.addNewProfile(C);
+  }
+
+  /** Brains optional: the brain is a decoy that doesn't kill the changeling when it goes */
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    const C = mobOverride ?? this.owner?.current;
+    if (!(C instanceof Carbon)) return;
+    const B = getOrganByType(C, "/obj/item/organ/brain") as Brain | null;
+    if (!B) return;
+    B.organFlags &= ~ORGAN_VITAL;
+    B.decoyOverride = true;
+  }
+
+  override greet(): void {
+    const current = this.owner?.current;
+    if (!current) return;
+    if (this.youAreGreet) current.toChat(`<span class='boldannounce'>You are ${escapeHtml(this.changelingID)}, a changeling! You have absorbed and taken the form of a human.</span>`);
+    current.toChat("<span class='boldannounce'>Use say \":g message\" to communicate with your fellow changelings.</span>");
+    current.toChat("<b>You must complete the following tasks:</b>");
+    if (this.greetSound) current.client?.sendSound({ file: this.greetSound, volume: 100 });
+    this.owner?.announceObjectives();
+  }
+
+  override farewell(): void {
+    this.owner?.current?.toChat("<span class='userdanger'>You grow weak and lose your powers! You are no longer a changeling and are stuck in your current form!</span>");
+  }
+
   /** forge_team_objectives() */
   private forgeTeamObjectives(): void {
     const type = changelingRound.teamObjectiveType;
@@ -108,6 +521,10 @@ export class Changeling extends AntagDatum {
     if (teamObjective.prepare()) this.objectives.push(teamObjective);
   }
 
+  /**
+   * forge_objectives(): absorbing, maybe theft, a target, and escaping. There's no escaping alone: changelings
+   * aren't suited for it
+   */
   private forgeObjectives(): void {
     // A team objective may rule out escaping
     let escapeObjectivePossible = !this.objectives.some((O) => O instanceof ChangelingTeamObjective && !O.escapeObjectiveCompatible);
@@ -169,38 +586,358 @@ export class Changeling extends AntagDatum {
     }
   }
 
-  override greet() {
-    this.announceRole();
-    this.body?.toChat(`<span class='boldannounce'>We are ${escapeHtml(this.body!.realName)}. We can absorb people (grab them by the neck and use Absorb DNA) to take their identity. Our hivemind is :g. Use the Evolution Menu to gain new powers.</span>`);
+  override adminAdd(newOwner: Mind, admin: Mob): void {
+    super.adminAdd(newOwner, admin);
+    newOwner.current?.toChat(`<span class='boldannounce'>Our powers have awoken. A flash of memory returns to us...we are ${escapeHtml(this.changelingID)}, a changeling!</span>`);
   }
 
-  addPower(p: Power) {
-    this.powers.add(p.id);
-    this.body?.addAction({ id: `ling_${p.id}`, name: p.name, icon: "icons/mob/actions/actions_changeling", state: p.icon, use: () => this.usePower(p) } as MobAction);
+  override getAdminCommands(): Map<string, (admin: Mob) => void> {
+    const commands = super.getAdminCommands();
+    if (this.firstProf && this.owner?.current?.realName !== this.firstProf.name) commands.set("Transform to initial appearance.", (admin) => this.adminRestoreAppearance(admin));
+    return commands;
   }
 
-  async usePower(p: Power) {
-    const h = this.body;
-    if (!h || h.destroyed) return;
-    if (this.inStasis && p.id !== "revive") {
-      h.toChat("<span class='warning'>We are regenerating!</span>");
+  /** admin_restore_appearance() */
+  private adminRestoreAppearance(admin: Mob): void {
+    const C = this.owner?.current;
+    if (!this.storedProfiles.length || !this.firstProf || !(C instanceof Human)) {
+      admin.toChat("<span class='danger'>Resetting DNA failed!</span>");
       return;
     }
-    if (h.stat === Stat.Dead && p.id !== "fakedeath" && p.id !== "revive") return;
-    if (this.chems < p.chem) {
-      h.toChat(`<span class='warning'>We require at least ${p.chem} units of chemicals to do that!</span>`);
-      return;
-    }
-    this.chems -= p.chem;
-    h.changeNextMove(5);
-    await p.use(this, h);
-    h.updateHud();
+    applyDna(C, this.firstProf.dna, true);
+    C.realName = this.firstProf.name;
+    domutcheck(C);
   }
 
-  override roundendReport() {
-    return super.roundendReport() + `<br>Absorbed ${this.absorbedCount} genomes.`;
+  /** select_dna(): asks which stored identity to use; shedding the flesh disguise is one of the answers */
+  async selectDna(prompt: string, title: string): Promise<ChangelingProfile | null> {
+    const user = this.owner?.current;
+    if (!(user instanceof Carbon)) return null;
+    const names = [DROP_FLESH_DISGUISE, ...this.storedProfiles.map((prof) => prof.name)];
+    const chosenName = await prompts.choose(user, `${title}: ${prompt}`, names);
+    if (!chosenName) return null;
+    if (chosenName === DROP_FLESH_DISGUISE && user instanceof Human) {
+      for (const slot of DISGUISE_SLOTS) {
+        const worn = user.slots[slot];
+        if (isFleshDisguise(worn)) worn.qdel();
+      }
+    }
+    return this.getDna(chosenName);
+  }
+
+  override roundendReport(): string {
+    const parts = [printPlayer(this.owner)];
+    let changelingwin = !!this.owner?.current;
+    parts.push(`<b>Changeling ID:</b> ${escapeHtml(this.changelingID)}.`);
+    parts.push(`<b>Genomes Extracted:</b> ${this.absorbedCount}`);
+    parts.push(" ");
+    this.objectives.forEach((objective, i) => {
+      if (objective.checkCompletion()) parts.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(objective.explanationText)} <span class='greentext'>Success!</span>`);
+      else {
+        parts.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(objective.explanationText)} <span class='redtext'>Fail.</span>`);
+        changelingwin = false;
+      }
+    });
+    parts.push(changelingwin ? "<span class='greentext'>The changeling was successful!</span>" : "<span class='redtext'>The changeling has failed.</span>");
+    return parts.join("<br>");
+  }
+
+  override antagPanelData(): string {
+    return `(${escapeHtml(this.changelingID)})`;
   }
 }
+
+/** /datum/antagonist/changeling/xenobio: a changeling hatched from a headslug egg with no ling to return to */
+export class XenobioChangeling extends Changeling {
+  override name = "Xenobio Changeling";
+  protected override giveObjectives = false;
+  protected override youAreGreet = false;
+  override showInRoundend = false;
+
+  override antagPanelData(): string {
+    return `${super.antagPanelData()}(Xenobio)`;
+  }
+}
+
+/** Only humans and monkeys can use or lose changeling powers */
+export function isChangelingForm(m: Mob): boolean {
+  return m instanceof Human || m.isType("/mob/living/carbon/monkey");
+}
+
+/** The species traits that keep a changeling from copying or forcing a body's DNA */
+export enum DnaBarrier {
+  NoDnaCopy = "NO_DNA_COPY",
+  NoTransformationSting = "NOTRANSSTING",
+}
+
+/** NO_DNA_COPY and NOTRANSSTING in the species' traits */
+export function speciesHasTrait(speciesId: string, barrier: DnaBarrier): boolean {
+  const path = speciesPath(speciesId);
+  const traits = path ? resolvedVars(path).speciesTraits : null;
+  return Array.isArray(traits) && traits.includes(define<number>(barrier));
+}
+
+/** The changeling datum of the mob's mind */
+export function lingOf(m: Mob | null | undefined): Changeling | null {
+  return m?.mind?.hasAntagDatum(Changeling) ?? null;
+}
+
+/** Gives the human a changeling datum */
+export function makeChangeling(h: Human): Changeling | null {
+  return mindOf(h).addAntagDatum(new Changeling());
+}
+
+// ---- transforming ----
+
+/** changeling_transform(): the body, DNA and clothes of the profile, flesh grown where they're missing */
+export function changelingTransform(user: Human, chosenProf: ChangelingProfile): void {
+  user.realName = chosenProf.name;
+  user.underwear = chosenProf.underwear;
+  user.undershirt = chosenProf.undershirt;
+  user.socks = chosenProf.socks;
+  applyDna(user, chosenProf.dna, true);
+  domutcheck(user);
+  for (const slot of DISGUISE_SLOTS) {
+    const fleshType = FLESH_DISGUISE_TYPES[slot]!;
+    const worn = user.slots[slot];
+    const look = chosenProf.worn.get(slot);
+    // Flesh the new identity has no use for goes
+    if (isFleshDisguise(worn) && !look) {
+      worn.qdel();
+      continue;
+    }
+    // Real clothing stays as it is
+    if ((worn && !isFleshDisguise(worn)) || !look) continue;
+    let C: Item | null | undefined = worn;
+    if (!C) {
+      C = world.spawn<Item>(fleshType, user.getTurf());
+      if (!user.equipToSlot(C, slot, true)) {
+        C.qdel();
+        continue;
+      }
+    }
+    C.name = look.name;
+    C.desc = look.desc;
+    C.icon = look.icon;
+    C.iconState = look.iconState;
+    C.color = look.color;
+    C.itemState = look.itemState;
+    C.wornIconState = look.wornIconState;
+    C.mobOverlayIcon = look.mobOverlayIcon;
+    C.flagsCover = look.flagsCover;
+    if (C instanceof Clothing) C.itemColor = look.itemColor;
+  }
+  user.updateName();
+  user.updateIcon();
+}
+
+/** /obj/item/changeling and the flesh clothing: grown to look like what an identity wore, and reabsorbed with a touch */
+interface FleshDisguise {
+  readonly fleshDisguise: true;
+}
+
+function isFleshDisguise(thing: unknown): thing is Item & FleshDisguise {
+  return thing instanceof Item && (thing as Partial<FleshDisguise>).fleshDisguise === true;
+}
+
+/** The flesh reabsorbed by its changeling on a touch (attack_hand() on a worn flesh item) */
+function reabsorbFlesh(item: Item, user: Mob): boolean {
+  if (item.loc !== user || !lingOf(user)) return false;
+  user.toChat(`<span class='notice'>You reabsorb ${escapeHtml(item.name)} into your body.</span>`);
+  item.qdel();
+  return true;
+}
+
+/** /obj/item/clothing/(slot)/changeling */
+class FleshClothing extends Clothing implements FleshDisguise {
+  readonly fleshDisguise = true;
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+  }
+  override attackHandWorn(user: Mob): boolean {
+    return reabsorbFlesh(this, user) || super.attackHandWorn(user);
+  }
+}
+
+/** /obj/item/changeling: flesh in the slots clothing doesn't go in */
+class FleshItem extends Item implements FleshDisguise {
+  override type = "/obj/item/changeling";
+  readonly fleshDisguise = true;
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+  }
+  override attackHandWorn(user: Mob): boolean {
+    return reabsorbFlesh(this, user) || super.attackHandWorn(user);
+  }
+}
+for (const path of Object.values(FLESH_DISGUISE_TYPES)) registerType(path!, path === "/obj/item/changeling" ? FleshItem : FleshClothing);
+
+// ---- the cellular emporium ----
+
+const CELLULAR_EMPORIUM_ACTION = "cellular_emporium";
+const CELLULAR_EMPORIUM_WINDOW = "cellular_emporium";
+
+/** /datum/cellular_emporium/ui_data() */
+function emporiumData(changeling: Changeling) {
+  const abilities = allPowers
+    .map((type) => new type())
+    .filter((ability) => ability.dnaCost > 0)
+    .map((ability) => ({
+      name: ability.name,
+      desc: ability.desc,
+      helptext: ability.helptext,
+      owned: changeling.hasSting(ability),
+      dna_cost: ability.dnaCost,
+      can_purchase: ability.reqAbsorbs <= changeling.trueAbsorbs && ability.reqDna <= changeling.absorbedCount && ability.dnaCost <= changeling.geneticPoints,
+    }));
+  return { can_readapt: changeling.canRespec, genetic_points_remaining: changeling.geneticPoints, absorbed_dna_count: changeling.absorbedCount, abilities };
+}
+
+/** /datum/cellular_emporium/ui_interact() */
+function openCellularEmporium(changeling: Changeling, user: Mob): void {
+  user.client?.openWindow({ id: CELLULAR_EMPORIUM_WINDOW, kind: CELLULAR_EMPORIUM_WINDOW, title: "cellular emporium", width: 900, height: 480, data: emporiumData(changeling) });
+}
+
+/** Actions the cellular emporium window sends */
+enum EmporiumAction {
+  Readapt = "readapt",
+  Evolve = "evolve",
+}
+
+registerUI(CELLULAR_EMPORIUM_WINDOW, (p, action, params) => {
+  const user = p.mob;
+  const changeling = lingOf(user);
+  if (!user || !changeling) return;
+  switch (action) {
+    case EmporiumAction.Readapt:
+      if (changeling.canRespec) changeling.readapt();
+      break;
+    case EmporiumAction.Evolve:
+      changeling.purchasePower(String(params.name ?? ""));
+      break;
+  }
+  openCellularEmporium(changeling, user);
+});
+
+// ---- the hud: the chemical counter and the prepared sting ----
+
+const LING_STING_DISPLAY = "ling_sting_display";
+Living.screenObjProviders.push({
+  objects(m) {
+    const changeling = lingOf(m);
+    if (!changeling || !(m instanceof Carbon)) return [];
+    const objects: ScreenObj[] = [{ id: "ling_chems", icon: "icons/mob/screen_gen", state: "power_display", loc: "WEST,CENTER-1:15", name: "chemical storage", text: String(Math.round(changeling.chemCharges)), textColor: "#dd66dd" }];
+    const sting = changeling.chosenSting;
+    if (sting) objects.push({ id: LING_STING_DISPLAY, icon: sting.icon, state: sting.buttonIconState, loc: "WEST:6,CENTER-3:11", name: "current sting", clickable: true });
+    return objects;
+  },
+  click(m, id) {
+    if (id !== LING_STING_DISPLAY) return false;
+    lingOf(m)?.chosenSting?.unsetSting(m);
+    return true;
+  },
+});
+
+/** handle_changeling(): chemicals each Life() tick */
+Carbon.handleChangelingHook = (C, seconds) => {
+  const changeling = lingOf(C);
+  if (!changeling) return;
+  changeling.regenerate(seconds / 2);
+  C.updateHud();
+};
+
+// ---- stinging: middle or alt click with a sting prepared ----
+
+/** carbon/MiddleClickOn() and carbon/AltClickOn() */
+function stingClick(user: Mob, target: Mob, result: { handled: boolean }): void {
+  if (user.stat !== Stat.Conscious || !(user instanceof Carbon) || !(target instanceof Carbon) || target === user) return;
+  const changeling = lingOf(user);
+  if (!changeling?.chosenSting) return;
+  result.handled = true;
+  void changeling.chosenSting.tryToSting(user, target);
+  user.changeNextMove(5);
+}
+world.events.on("middleClick", stingClick);
+world.events.on("carbonAltClick", stingClick);
+
+// ---- the hivemind ----
+
+/** lingcheck(): how the mob takes part in the changeling hivemind */
+export enum LingHive {
+  None,
+  /** A changeling that hasn't evolved Hivemind Communication */
+  Outsider,
+  Ling,
+  /** Linked in by a changeling's Hivemind Link */
+  Link,
+}
+
+export function lingcheck(m: Mob): LingHive {
+  const changeling = lingOf(m);
+  if (changeling) return changeling.changelingSpeak ? LingHive.Ling : LingHive.Outsider;
+  if (m.mind?.linglink) return LingHive.Link;
+  return LingHive.None;
+}
+
+/** /datum/saymode/changeling/handle_message() */
+export function hivemindSay(user: Mob, message: string): void {
+  const hive = lingcheck(user);
+  if (hive === LingHive.None) return;
+  if (hive === LingHive.Outsider) {
+    user.toChat("<span class='changeling'>Our senses have not evolved enough to be able to communicate this way...</span>");
+    return;
+  }
+  if (hive === LingHive.Ling && user instanceof Living && user.hasTrait(Trait.ChangelingHivemindMute)) {
+    user.toChat("<span class='warning'>The poison in the air hinders our ability to interact with the hivemind.</span>");
+    return;
+  }
+  const speaker = hive === LingHive.Ling ? lingOf(user)!.changelingID : user.mind?.name ?? user.name;
+  const msg = `<span class='changeling'><b>${escapeHtml(speaker)}:</b> ${escapeHtml(message)}</span>`;
+  if (hive === LingHive.Ling) log(LogCategory.Say, `changeling ${speaker} ${user.ckey}: ${message}`);
+  const outsiderSense = hive === LingHive.Ling ? "We can faintly sense another of our kind trying to communicate through the hivemind..." : "We can faintly sense an outsider trying to communicate through the hivemind...";
+  for (const p of world.players) {
+    const M = p.mob;
+    if (!M) continue;
+    if (M.isType("/mob/dead") || M.stat === Stat.Dead) {
+      M.toChat(`${followLink(user)} ${msg}`, ChatType.Deadchat);
+      continue;
+    }
+    switch (lingcheck(M)) {
+      case LingHive.Link:
+        M.toChat(msg, ChatType.Say);
+        break;
+      case LingHive.Ling:
+        if (!(M instanceof Living && M.hasTrait(Trait.ChangelingHivemindMute))) M.toChat(msg, ChatType.Say);
+        break;
+      case LingHive.Outsider:
+        if (prob(40)) M.toChat(`<span class='changeling'>${outsiderSense}</span>`);
+        break;
+      case LingHive.None:
+        break;
+    }
+  }
+}
+
+world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean }, channel?: string) => {
+  if (channel && channel !== "changeling") return;
+  if (lingcheck(m) === LingHive.None) return;
+  hivemindSay(m, text);
+  result.handled = true;
+});
+
+/** BZ metabolites: cut off from the hivemind, and the chemicals drain away */
+registerReagentEffect("bz_metabolites", {
+  life: (m) => {
+    m.traits.add(Trait.ChangelingHivemindMute, "/datum/reagent/bz_metabolites");
+    const changeling = lingOf(m);
+    if (changeling) changeling.chemCharges = Math.max(changeling.chemCharges - 2, 0);
+  },
+  end: (m) => m.traits.delete(Trait.ChangelingHivemindMute, "/datum/reagent/bz_metabolites"),
+});
+
+// ---- objectives ----
 
 /** /datum/objective/absorb: extract a number of genomes */
 class AbsorbObjective extends Objective {
@@ -253,7 +990,7 @@ class AbsorbMostObjective extends Objective {
   }
 }
 
-/** /datum/objective/absorb_changeling: gaining another changeling's genetic points shows it was absorbed */
+/** /datum/objective/absorb_changeling: more genetic points than a changeling starts with shows one was absorbed */
 class AbsorbChangelingObjective extends Objective {
   override name = "absorb changeling";
   override explanationText = "Absorb another Changeling.";
@@ -262,9 +999,9 @@ class AbsorbChangelingObjective extends Objective {
     for (const M of this.getOwners()) {
       const changeling = M.hasAntagDatum(Changeling);
       if (!changeling) continue;
-      let total = changeling.geneticPoints;
-      for (const id of changeling.powers) total += POWERS.find((p) => p.id === id && !p.innate)?.cost ?? 0;
-      if (total > STARTING_GENETIC_POINTS) return true;
+      let totalGeneticPoints = changeling.geneticPoints;
+      for (const p of changeling.purchasedPowers) totalGeneticPoints += p.dnaCost;
+      if (totalGeneticPoints > new Changeling().geneticPoints) return true;
     }
     return false;
   }
@@ -410,305 +1147,13 @@ export const CHANGELING_TEAM_OBJECTIVES: readonly ChangelingTeamObjectiveType[] 
 /** GLOB.changeling_team_objective_type: when set, every changeling is handed this objective */
 export const changelingRound = { teamObjectiveType: null as ChangelingTeamObjectiveType | null };
 
-const lings = new Set<Changeling>();
-export function lingOf(m: Mob | null | undefined): Changeling | null {
-  return m?.mind?.hasAntagDatum(Changeling) ?? null;
+/** Drain(): an absorbed body is husked, its DNA ruined and its blood gone */
+export function drainBody(target: Human): void {
+  target.husked = true;
+  target.traits.add(Trait.BadDna, CHANGELING_DRAIN);
+  target.bloodVolume = 0;
+  target.updateIcon();
 }
-
-// ---- the powers ----
-const POWERS: Power[] = [
-  {
-    id: "absorb", name: "Absorb DNA", icon: "absorb_dna", cost: 0, chem: 0, innate: true,
-    desc: "Absorb the DNA of our victim. Requires a neck grab.",
-    async use(c, h) {
-      const target = h.pulling;
-      if (!(target instanceof Human) || h.grabState < GRAB_NECK) {
-        h.toChat("<span class='warning'>We must be tightly grabbing a creature by the neck to absorb them!</span>");
-        return;
-      }
-      if (target.mind?.hasAntagDatum(Changeling)) {
-        h.toChat("<span class='warning'>We can't absorb another changeling... yet.</span>");
-        return;
-      }
-      for (const stage of [1, 2, 3]) {
-        if (stage === 1) h.toChat("<span class='notice'>This creature is compatible. We must hold still...</span>");
-        if (stage === 2) h.visibleMessage(`<span class='warning'>${escapeHtml(h.name)} extends a proboscis!</span>`, "<span class='notice'>We extend a proboscis.</span>", undefined, h);
-        if (stage === 3) {
-          h.visibleMessage(`<span class='danger'>${escapeHtml(h.name)} stabs ${escapeHtml(target.name)} with the proboscis!</span>`, `<span class='notice'>We stab ${escapeHtml(target.name)} with the proboscis.</span>`, undefined, h);
-          target.toChat("<span class='userdanger'>You feel a sharp stabbing pain!</span>");
-          target.adjustBruteLoss(60);
-        }
-        if (!(await h.doAfter(150, target, { needHands: false })) || h.pulling !== target) {
-          h.toChat("<span class='warning'>Our absorption of the creature has been interrupted!</span>");
-          return;
-        }
-      }
-      h.visibleMessage(`<span class='danger'>${escapeHtml(h.name)} sucks the fluids from ${escapeHtml(target.name)}!</span>`, `<span class='notice'>We have absorbed ${escapeHtml(target.name)}.</span>`, undefined, h);
-      c.absorbed.push(dnaOf(target));
-      c.absorbedCount++;
-      c.geneticPoints += 2;
-      c.chems = Math.min(c.chemsMax, c.chems + 10);
-      target.death();
-      target.husked = true;
-      target.updateIcon();
-      log(LogCategory.Attack, `${h.ckey}/${h.name} absorbed ${target.ckey ?? "npc"}/${target.realName}`);
-    },
-  },
-  {
-    id: "transform", name: "Transform", icon: "transform", cost: 0, chem: 5, innate: true,
-    desc: "We take on the appearance and voice of one we have absorbed.",
-    use(c, h) {
-      if (c.absorbed.length < 2) {
-        h.toChat("<span class='warning'>We have no other DNA to become!</span>");
-        c.chems += 5;
-        return;
-      }
-      h.client?.openWindow({ id: "picker:lingtransform", kind: "picker", title: "Transform", width: 280, height: 360, data: { ui: "lingpick", action: "transform", arg: "i", options: c.absorbed.map((d, i) => ({ id: String(i), name: d.name })) } });
-    },
-  },
-  {
-    id: "fakedeath", name: "Reviving Stasis", icon: "fake_death", cost: 0, chem: 15, innate: true,
-    desc: "We fall into a stasis, allowing us to regenerate and trick our enemies.",
-    use(c, h) {
-      c.inStasis = true;
-      if (h.stat !== Stat.Dead) {
-        h.death();
-        h.toChat("<span class='notice'>We begin our stasis, preparing energy to arise once more.</span>");
-      }
-      h.addTimer(() => {
-        c.inStasis = false;
-        if (h.destroyed) return;
-        h.toChat("<span class='notice'>We are ready to revive.</span>");
-        h.addAction({ id: "ling_revive", name: "Revive", icon: "icons/mob/actions/actions_changeling", state: "revive", use: () => {
-          h.fullyHeal(true);
-          h.revive(true);
-          removeAllEmbedded(h);
-          h.removeAction("ling_revive");
-          h.toChat("<span class='notice'>We have regenerated.</span>");
-          h.visibleMessage(`<span class='warning'>${escapeHtml(h.name)} appears to wake from the dead, having healed all wounds!</span>`);
-        } });
-      }, 400);
-    },
-  },
-  {
-    id: "hivemind", name: "Hivemind", icon: "hivemind_channel", cost: 0, chem: 0, innate: true,
-    desc: "Talk to other changelings with :g",
-    use(c, h) {
-      h.toChat("<span class='changeling'>Prefix your message with :g to speak to the hivemind.</span>");
-    },
-  },
-  {
-    id: "evolution", name: "Evolution Menu", icon: "panacea", cost: 0, chem: 0, innate: true,
-    desc: "Buy new powers with genetic points.",
-    use(c, h) {
-      openEvolution(c, h);
-    },
-  },
-  {
-    id: "armblade", name: "Arm Blade", icon: "armblade", cost: 2, chem: 20,
-    desc: "We reform one of our arms into a deadly blade.",
-    use(c, h) {
-      if (c.blade && !c.blade.destroyed) {
-        h.visibleMessage(`<span class='warning'>With a sickening crunch, ${escapeHtml(h.name)} reforms their blade into an arm!</span>`);
-        c.blade.qdel();
-        c.blade = null;
-        c.chems += 20;
-        return;
-      }
-      if (h.getActiveHeld()) {
-        h.toChat("<span class='warning'>Our active hand must be empty!</span>");
-        c.chems += 20;
-        return;
-      }
-      const blade = world.spawn<BaseItem>("/obj/item/melee/arm_blade", h.getTurf());
-      blade.itemFlags |= 2; // NODROP
-      h.putInActiveHand(blade);
-      c.blade = blade;
-      h.visibleMessage(`<span class='warning'>A grotesque blade forms around ${escapeHtml(h.name)}'s arm!</span>`);
-      h.playSound("sound/effects/blobattack.ogg", 30, true);
-    },
-  },
-  {
-    id: "fleshmend", name: "Fleshmend", icon: "fleshmend", cost: 2, chem: 20,
-    desc: "Our flesh rapidly regenerates, healing our burns, bruises and shortness of breath.",
-    use(c, h) {
-      h.toChat("<span class='notice'>We begin to heal rapidly.</span>");
-      let n = 0;
-      const tick = () => {
-        if (h.destroyed || n++ >= 10) return;
-        h.adjustBruteLoss(-10);
-        h.adjustFireLoss(-5);
-        h.adjustOxyLoss(-10);
-        h.addTimer(tick, 10);
-      };
-      tick();
-    },
-  },
-  {
-    id: "adrenaline", name: "Adrenaline Sacs", icon: "adrenaline", cost: 2, chem: 30,
-    desc: "We evolve additional sacs of adrenaline throughout our body, allowing us to get up instantly.",
-    use(c, h) {
-      h.toChat("<span class='notice'>Energy rushes through us.</span>");
-      h.stunnedUntil = h.knockdownUntil = h.paralyzedUntil = h.unconsciousUntil = 0;
-      h.adjustStaminaLoss(-100);
-      if (h.resting) h.setResting(false, true);
-      h.updateMobility();
-    },
-  },
-  {
-    id: "shriek", name: "Resonant Shriek", icon: "resonant_shriek", cost: 1, chem: 20,
-    desc: "Our lungs and vocal cords shift, allowing us to briefly emit a noise that deafens and confuses the weak-minded.",
-    use(c, h) {
-      for (const m of world.mobsInView(h, 4)) {
-        if (!(m instanceof Living) || m === h || lingOf(m)) continue;
-        m.earDeaf = Math.max(m.earDeaf, 30);
-        m.confused = Math.max(m.confused, 20);
-        m.jitteriness += 50;
-        m.toChat("<span class='userdanger'>You hear a ear piercing shriek and your senses dull!</span>");
-      }
-      for (const t of world.turfsInRange(h, 4)) for (const l of t.contents) if ((l as any).breakLightTube && prob(70)) (l as any).breakLightTube();
-      h.playSound("sound/effects/screech.ogg", 100, true);
-    },
-  },
-  {
-    id: "sting_extract", name: "Extract DNA Sting", icon: "sting_extract", cost: 0, chem: 0, innate: true,
-    desc: "We stealthily sting a target and extract their DNA (middle click a target with the sting ready).",
-    use(c, h) {
-      c.stingPower = c.stingPower === "extract" ? null : "extract";
-      h.toChat(`<span class='notice'>${c.stingPower ? "We prepare to extract DNA. Middle click a target." : "We retract our sting."}</span>`);
-    },
-  },
-  {
-    id: "sting_blind", name: "Blind Sting", icon: "sting_blind", cost: 1, chem: 0,
-    desc: "We temporarily blind our victim.",
-    use(c, h) {
-      c.stingPower = c.stingPower === "blind" ? null : "blind";
-      h.toChat(`<span class='notice'>${c.stingPower ? "We prepare our blind sting. Middle click a target." : "We retract our sting."}</span>`);
-    },
-  },
-  {
-    id: "sting_mute", name: "Mute Sting", icon: "sting_mute", cost: 2, chem: 0,
-    desc: "We silently sting our victim, completely silencing them for a short time.",
-    use(c, h) {
-      c.stingPower = c.stingPower === "mute" ? null : "mute";
-      h.toChat(`<span class='notice'>${c.stingPower ? "We prepare our mute sting. Middle click a target." : "We retract our sting."}</span>`);
-    },
-  },
-];
-
-/** Stinging: middle click (the original MiddleClickOn for carbons) */
-world.events.on("middleClick", (user: Mob, target: Mob) => {
-  if (user instanceof Human) sting(user, target);
-});
-function sting(self: Human, target: Mob) {
-  const c = lingOf(self);
-  if (!c?.stingPower || !(target instanceof Human) || target === self) return;
-  if (Math.max(Math.abs(target.x - self.x), Math.abs(target.y - self.y)) > 2) return;
-  const costs: Record<string, number> = { extract: 25, blind: 20, mute: 20 };
-  if (c.chems < costs[c.stingPower]) {
-    self.toChat("<span class='warning'>Not enough chemicals!</span>");
-    return;
-  }
-  c.chems -= costs[c.stingPower];
-  self.changeNextMove(5);
-  log(LogCategory.Attack, `${self.ckey} used ${c.stingPower} sting on ${target.ckey ?? "npc"}/${target.name}`);
-  switch (c.stingPower) {
-    case "extract":
-      c.absorbed.push(dnaOf(target));
-      self.toChat(`<span class='notice'>We extract the DNA of ${escapeHtml(target.realName)}.</span>`);
-      break;
-    case "blind":
-      target.eyeBlind = Math.max(target.eyeBlind, 20);
-      target.eyeBlurry = Math.max(target.eyeBlurry, 40);
-      target.toChat("<span class='danger'>Your eyes burn horrifically!</span>");
-      break;
-    case "mute":
-      target.silent = Math.max(target.silent, 30);
-      break;
-  }
-  target.toChat("<span class='warning'>You feel a tiny prick.</span>");
-  c.stingPower = null;
-}
-
-function openEvolution(c: Changeling, h: Human) {
-  h.client?.openWindow({
-    id: "lingevo",
-    kind: "lingevo",
-    title: "Changeling Evolution Menu",
-    width: 420,
-    height: 480,
-    data: { points: c.geneticPoints, powers: POWERS.filter((p) => !p.innate).map((p) => ({ id: p.id, name: p.name, desc: p.desc, cost: p.cost, owned: c.powers.has(p.id) })) },
-  });
-}
-
-registerUI("lingevo", (p, action, params) => {
-  const h = p.mob as Human;
-  const c = lingOf(h);
-  if (!c || action !== "buy") return;
-  const pw = POWERS.find((x) => x.id === params.id);
-  if (!pw || pw.innate || c.powers.has(pw.id) || c.geneticPoints < pw.cost) return;
-  c.geneticPoints -= pw.cost;
-  c.addPower(pw);
-  h.toChat(`<span class='notice'>We have evolved ${escapeHtml(pw.name)}.</span>`);
-  openEvolution(c, h);
-});
-registerUI("lingpick", (p, action, params) => {
-  const h = p.mob as Human;
-  const c = lingOf(h);
-  const d = c?.absorbed[Number(params.i)];
-  if (!c || !d || action !== "transform") return;
-  applyDna(h, d);
-  h.visibleMessage(`<span class='warning'>${escapeHtml(h.name)} transforms!</span>`);
-  h.toChat(`<span class='notice'>We transform into ${escapeHtml(d.name)}.</span>`);
-});
-
-/** chem regen: 1 per second like the original */
-class ChangelingSubsystem extends Subsystem {
-  override name = "changelings";
-  override wait = 10;
-  override priority = 85;
-  override fire() {
-    for (const c of lings) {
-      if (!c.body || c.body.destroyed) continue;
-      c.chems = Math.min(c.chemsMax, c.chems + (c.body.stat === Stat.Dead ? 0.5 : 1));
-      (c.body as any).extraStatus = [["Chemical Storage", `${Math.round(c.chems)}/${c.chemsMax}`], ["Absorbed DNA", String(c.absorbed.length)]];
-    }
-  }
-}
-Master.add(new ChangelingSubsystem());
-
-world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean }, channel?: string) => {
-  if (channel && channel !== "changeling") return;
-  if (m instanceof Human && hivemindSay(m, text)) result.handled = true;
-});
-
-/** Hivemind chat (:g) */
-export function hivemindSay(h: Human, text: string) {
-  const c = lingOf(h);
-  if (!c) return false;
-  for (const l of lings) l.body?.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)}:</b> ${escapeHtml(text)}</span>`, ChatType.Say);
-  for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='changeling'><b>${escapeHtml(c.hiveName)} (${escapeHtml(h.realName)}):</b> ${escapeHtml(text)}</span>`, ChatType.Deadchat);
-  log(LogCategory.Say, `HIVEMIND ${h.ckey}/${c.hiveName}: ${text}`);
-  return true;
-}
-
-export function makeChangeling(h: Human) {
-  return mindOf(h).addAntagDatum(new Changeling());
-}
-
-/** The armblade item */
-export class ArmBlade extends BaseItem {
-  override type = "/obj/item/melee/arm_blade";
-  override initialize() {
-    super.initialize();
-    this.force = 25;
-    this.sharpness = 1;
-    this.toolBehaviour = "crowbar"; // Armblades pry open airlocks in the original (with a delay, but whatever)
-    (this as any).forceOpenDoors = true;
-  }
-}
-registerType("/obj/item/melee/arm_blade", ArmBlade);
-
 
 // mind_transfer: a changeling's mind resists the swap
 mindswapResistantRoles.push(Changeling);

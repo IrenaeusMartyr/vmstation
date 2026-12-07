@@ -288,6 +288,8 @@ export class Carbon extends Living {
   }
   /** handle_organs(): set by medical/organs.ts */
   static handleOrgansHook: ((C: Carbon) => void) | null = null;
+  /** Set by antag/changeling.ts: handle_changeling() */
+  static handleChangelingHook: ((c: Carbon, seconds: number) => void) | null = null;
   /** The carbon's ears, set by medical/internal_organs/ears.ts: deafness is theirs */
   static earsOf: ((C: Carbon) => { deaf: number } | null) | null = null;
   /** can_hear(): only with ears that aren't deafened. No ears, no hearing */
@@ -336,7 +338,10 @@ export class Carbon extends Living {
     const inStasis = !!(this as Carbon & { stasisFrom?: unknown }).stasisFrom;
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleOrgansHook?.(this);
     super.life(seconds);
-    if (this.stat === Stat.Dead || this.destroyed) return;
+    if (this.destroyed) return;
+    // handle_changeling(): a changeling's chemicals come back, dead or alive
+    Carbon.handleChangelingHook?.(this, seconds);
+    if (this.stat === Stat.Dead) return;
     // handle_status_effects(): drowsiness wears off faster while resting
     if (this.drowsyness) {
       const restingpwr = 1 + 4 * (this.resting ? 1 : 0);
@@ -592,7 +597,7 @@ export class Human extends Carbon {
   dislikedFood = 1024;
   toxicFood = 2048;
   /** set by game/status_effects.ts: the alerts for status effects and traumas */
-  static statusAlerts: ((h: Human) => { id: string; icon: string; state: string; name: string; desc: string }[]) | null = null;
+  static statusAlerts: ((h: Human) => { id: string; icon: string; state: string; name: string; desc: string; dir?: number }[]) | null = null;
   /** set by game/mood.ts: someone's sanity, for the Empath quirk */
   static sanityOf: ((h: Human) => number | undefined) | null = null;
   /** set by game/mood.ts: the mood + sanity HUD icons */
@@ -922,9 +927,15 @@ export class Human extends Carbon {
       if (mask.vchange && this.slots.wear_id) return id ? id.registeredName ?? this.realName : this.realName;
       return this.realName;
     }
+    for (const override of Human.voiceOverrides) {
+      const voice = override(this);
+      if (voice) return voice;
+    }
     if (this.getSpecialVoice()) return this.getSpecialVoice();
     return this.realName;
   }
+  /** Voices other modules put on a human before the special voice (a changeling's Mimic Voice) */
+  static readonly voiceOverrides: ((H: Human) => string | null)[] = [];
   /** human/get_alt_name() */
   override getAltName(): string {
     if (this.name !== this.getVoice()) return ` (as ${this.getIdName("Unknown")})`;
@@ -1441,6 +1452,7 @@ export class Human extends Carbon {
       if (this.onFire) lines.push(`<span class='warning'>${he} ${is} on fire!</span>`);
       if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
       if (!this.client && this.ckey) lines.push(`${he} ${has} a blank, absent-minded stare and appears completely unresponsive to anything. ${he} may snap out of it soon.`);
+      if (this.digitalCamo) lines.push(`<span class='warning'>${he} ${is} moving ${plural ? "their" : this.gender === "female" ? "her" : "his"} body in an unnatural and blatantly inhuman manner.</span>`);
     }
     // blood.dm: pale from blood loss, bandaged, or bleeding
     if (!this.noBlood()) {
@@ -1494,6 +1506,7 @@ export class Human extends Carbon {
       screens: this.screens(),
       mood: Human.moodHud?.(this) ?? null,
       actions: this.actionButtons(),
+      screenObjs: this.providedScreenObjs(),
     };
   }
 
@@ -1562,8 +1575,6 @@ export class Human extends Carbon {
     status.push(["Intent", this.intent.toUpperCase()]);
     status.push(["Move Mode", this.moveIntent.toUpperCase()]);
     if (this.internal) status.push(["Internal Atmosphere Info", this.internal.name]);
-    // Antag status lines (changeling chems etc)
-    for (const [k, v] of ((this as any).extraStatus ?? []) as [string, string][]) status.push([k, v]);
     tabs.unshift({ name: "Status", lines: status });
     return tabs;
   }

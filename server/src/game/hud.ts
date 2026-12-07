@@ -6,7 +6,7 @@ import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
 import { meleeAttackChain } from "./click";
 import { world } from "../engine/world";
-import { Intent } from "../engine/mob";
+import { Intent, NODROP } from "../engine/mob";
 import { moodOf } from "./mood";
 import { openLanguageMenu } from "./languages";
 
@@ -177,6 +177,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
       meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
       return;
     }
+    if (inSlot.attackHandWorn(mob)) return;
     // Empty hand on a storage item opens it, anything else takes it off
     if ((inSlot as any).openStorage && !payload.ctrl) {
       (inSlot as any).openStorage(mob);
@@ -194,6 +195,8 @@ async function takeOff(mob: Human, item: Item) {
   if (item.equipDelaySelf && !(await mob.doAfter(item.equipDelaySelf, item, { needHands: false }))) return;
   if (mob.slotOf(item) === null) return;
   if (mob.getActiveHeld()) return;
+  // canUnEquip(): TRAIT_NODROP keeps it on
+  if (item.itemFlags & NODROP) return;
   mob.unequip(item);
   mob.putInActiveHand(item);
 }

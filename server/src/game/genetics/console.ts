@@ -188,7 +188,7 @@ export class DnaConsole extends Computer implements UIHost {
     if (C && C.isOperational()) {
       const O = C.occupant;
       if (O) {
-        if ((O instanceof Carbon && hasDNA(O) && !O.hasTrait(Trait.RadImmune) && !O.hasTrait("baddna" as Trait)) || C.scanLevel === 3) {
+        if ((O instanceof Carbon && hasDNA(O) && !O.hasTrait(Trait.RadImmune) && !O.hasTrait(Trait.BadDna)) || C.scanLevel === 3) {
           viable = O as Carbon;
           occupantState = "viable";
           occupant = {
@@ -691,7 +691,7 @@ export class DnaConsole extends Computer implements UIHost {
 
   getViableOccupant(): Carbon | null {
     const O = this.connected?.occupant;
-    if (!(O instanceof Carbon) || !hasDNA(O) || O.hasTrait(Trait.RadImmune) || O.hasTrait("baddna" as Trait)) return null;
+    if (!(O instanceof Carbon) || !hasDNA(O) || O.hasTrait(Trait.RadImmune) || O.hasTrait(Trait.BadDna)) return null;
     return O;
   }
 
@@ -831,7 +831,7 @@ export class DnaInjector extends Item {
     if (Array.isArray(v.removeMutations)) this.removeMutations = (v.removeMutations as unknown[]).map(typeOf);
   }
   canTake(M: Carbon) {
-    return hasDNA(M) && !M.hasTrait(Trait.RadImmune) && !M.hasTrait("baddna" as Trait);
+    return hasDNA(M) && !M.hasTrait(Trait.RadImmune) && !M.hasTrait(Trait.BadDna);
   }
   inject(M: Carbon, user: Mob): boolean {
     if (!this.canTake(M)) return false;
@@ -893,7 +893,7 @@ export class TimedInjector extends DnaInjector {
       user.toChat(`<span class='notice'>You can't modify ${e(M.name)}'s DNA while they're dead.</span>`);
       return false;
     }
-    if (!hasDNA(M) || M.hasTrait("baddna" as Trait)) return false;
+    if (!hasDNA(M) || M.hasTrait(Trait.BadDna)) return false;
     M.radiation += rand(Math.floor(20 / this.damageCoeff ** 2), Math.floor(50 / this.damageCoeff ** 2));
     let logMsg = `${user.ckey ?? "?"}/${user.name} injected ${M.ckey ?? "npc"}/${M.name} with the ${this.name}`;
     const endtime = world.time + this.duration;

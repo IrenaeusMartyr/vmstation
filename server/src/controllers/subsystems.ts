@@ -83,6 +83,8 @@ class ThrowingSubsystem extends Subsystem {
       (thing as any).throwImpact?.(hit, t?.thrower ?? null);
     }
     (thing as any).landed?.();
+    // throw_at()'s callback, once it's down
+    t?.callback?.();
   }
 }
 

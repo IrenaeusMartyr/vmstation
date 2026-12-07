@@ -23,7 +23,7 @@ export class Movable extends Atom {
   /** What we're pulling */
   pulling: Movable | null = null;
   /** Thrown things fly. this is set while airborne */
-  throwing: { target: Turf; speed: number; range: number; thrower: Atom | null; paused?: boolean } | null = null;
+  throwing: { target: Turf; speed: number; range: number; thrower: Atom | null; paused?: boolean; callback?: () => void } | null = null;
   /** thrownby: whoever last threw it */
   thrownBy: Atom | null = null;
   /** acted_explosions: the explosions this has already been caught in */
@@ -210,9 +210,9 @@ export class Movable extends Atom {
   uncrossed(thing: Movable) {}
 
   /** yeet. Handled by the throwing subsystem */
-  throwAt(target: Turf, range: number, speed: number, thrower: Atom | null) {
+  throwAt(target: Turf, range: number, speed: number, thrower: Atom | null, callback?: () => void) {
     if (this.anchored) return false;
-    this.throwing = { target, range, speed, thrower };
+    this.throwing = { target, range, speed, thrower, callback };
     this.thrownBy = thrower;
     world.flying.add(this);
     return true;

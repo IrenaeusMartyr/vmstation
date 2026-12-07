@@ -71,6 +71,7 @@ export function canTrack(L: Living, user: Mob | null) {
   if (world.level(T.z)?.trait !== "station" && user && T.z !== user.z) return false;
   if (user && L === user) return false;
   if (L.invisibility || L.alpha === 0) return false;
+  if (L.digitalCamo || L.digitalInvis) return false;
   const block = { blocked: false };
   world.events.emit("canTrack", L, block);
   if (block.blocked) return false;

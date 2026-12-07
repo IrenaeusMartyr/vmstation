@@ -49,8 +49,11 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   if (params.button === "middle") {
     if (params.shift) return pointAt(mob, target);
     if (params.alt) return;
-    // Same as the original: humans do nothing unless they're a changeling with a sting ready (antag/changeling.ts listens)
-    world.events.emit("middleClick", mob, target);
+    // MiddleClickOn(): a changeling with a sting ready stings (antag/changeling.ts listens); carbons and drones
+    // otherwise swap hands
+    const result = { handled: false };
+    world.events.emit("middleClick", mob, target, result);
+    if (!result.handled && (mob.isType("/mob/living/carbon") || mob.isType("/mob/living/simple_animal/drone"))) mob.swapHand();
     return;
   }
   if (params.shift && params.ctrl) {
@@ -186,6 +189,10 @@ function ctrlClick(mob: Mob, target: Atom) {
 }
 
 function altClick(mob: Mob, target: Atom) {
+  // carbon/AltClickOn(): a changeling with a sting ready stings (antag/changeling.ts listens)
+  const sting = { handled: false };
+  world.events.emit("carbonAltClick", mob, target, sting);
+  if (sting.handled) return;
   // AltClickOn(): some mobs have their own alt click (guardians' bombs and beacons)
   if ((mob as Mob & { altClickOn?(t: Atom): boolean }).altClickOn?.(target)) return;
   // COMSIG_CLICK_ALT: components (clothing pockets) can take the click first

@@ -24,6 +24,8 @@ import { Trait } from "../../engine/traits";
 import { isEthereal, etherealStomach } from "../mobs/ethereal_charge";
 
 const REM = 1;
+/** The movespeed modifier changeling haste applies */
+const CHANGELING_HASTE_SPEED_ID = "/datum/reagent/medicine/changelinghaste";
 
 export interface Effect {
   /** Runs every life tick while in the bloodstream */
@@ -151,6 +153,22 @@ E("medicine/mutadone", { life: (m) => {
   if (m instanceof Carbon && hasDNA(m)) getDNA(m).removeAllMutations([MUT_NORMAL, MUT_EXTRA], true);
   if (!m.destroyed && m instanceof Carbon) updateappearance(m, true, false, true);
 } });
+E("medicine/antihol", { life: (m, _r, h) => {
+  m.dizziness = m.drowsyness = m.slurring = m.confused = 0;
+  purge(h, "/datum/reagent/consumable/ethanol", 3 * REM);
+  m.adjustToxLoss(-0.2 * REM);
+  if (m instanceof Human) m.drunkenness = Math.max(m.drunkenness - 10, 0);
+} });
+/** Changeling adrenaline: stuns wear off faster and stamina returns, at the cost of toxins past 30u */
+E("medicine/changelingadrenaline", { life: (m) => { m.adjustAllImmobility(-20); m.adjustStaminaLoss(-1); }, overdose: (m) => m.adjustToxLoss(1) });
+/** Changeling haste: a burst of speed that eats away at the body */
+E("medicine/changelinghaste", {
+  life: (m) => {
+    if (m instanceof Human) m.movespeedModifiers.set(CHANGELING_HASTE_SPEED_ID, -2);
+    m.adjustToxLoss(2);
+  },
+  end: (m) => void (m instanceof Human && m.movespeedModifiers.delete(CHANGELING_HASTE_SPEED_ID)),
+});
 E("medicine/potass_iodide", { life: (m) => void (m.radiation -= Math.min(m.radiation, 8)) });
 E("uranium", { life: (m) => void (m.radiation += 1) });
 E("uranium/radium", { life: (m) => void (m.radiation += 1) });

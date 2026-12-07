@@ -10,7 +10,7 @@ import { Human } from "./human";
 import { Living, GRAB_AGGRESSIVE } from "./living";
 import { addSpecies, speciesBase, type Species } from "./species";
 import { getNumLegs } from "./limbs";
-import { getBodypart, regenerateLimb, regenerateLimbs } from "./bodyparts";
+import { getBodypart, getMissingLimbs, regenerateLimb, regenerateLimbs } from "./bodyparts";
 import { languageByPath } from "../languages";
 import { getDNA } from "../genetics/dna";
 import { registerUI } from "../ui";
@@ -58,11 +58,6 @@ function regenerateLimbsAction(h: Human) {
     return h.toChat("<span class='warning'>...but there is not enough of you to fix everything! You must attain more mass to heal completely!</span>");
   }
   h.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to heal!</span>");
-}
-
-/** get_missing_limbs() */
-function getMissingLimbs(h: Human): string[] {
-  return ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"].filter((z) => !getBodypart(h, z));
 }
 
 /** Cannibalize_Body(): out of jelly, a limb is drawn back in to keep going. Legs go before arms */

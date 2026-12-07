@@ -91,6 +91,11 @@ export class Item extends Obj {
     return l && (l as Mob).isMob?.() ? (l as Mob) : null;
   }
 
+  /** attack_hand() on something the user is wearing, before it comes off: true when the item handled the click */
+  attackHandWorn(_user: Mob): boolean {
+    return false;
+  }
+
   /** Using it in your hand (Z key / clicking it while holding it) */
   attackSelf(user: Mob): void {}
 

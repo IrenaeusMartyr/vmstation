@@ -7,7 +7,7 @@ import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Mob, Stat } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
-import { Trait as TraitE, type Trait } from "../../engine/traits";
+import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { subtypesOf } from "../../engine/typetree";
 import { Machinery } from "../machinery/machinery";
@@ -186,7 +186,7 @@ export class DarkRepriseCrystal extends AnomalousCrystal {
         if (!(h instanceof Human) || h.stat !== Stat.Dead) continue;
         h.setSpecies("shadow");
         h.revive(true);
-        h.traits.add("baddna" as Trait);
+        h.traits.add(Trait.BadDna);
         // grab_ghost(): back into the body
         const ghost = [...world.mobs].find((m): m is Observer => m instanceof Observer && m.body === h && !!m.client);
         if (ghost) ghost.reenterCorpse();
@@ -304,8 +304,8 @@ export class StasisCloset extends Closet {
   /** Entered(): the body goes still and quiet, and the player moves into the animal */
   take(l: Living) {
     l.forceMove(this);
-    l.traits.add(TraitE.Mute);
-    l.traits.add(TraitE.Godmode);
+    l.traits.add(Trait.Mute);
+    l.traits.add(Trait.Godmode);
     const a = this.holderAnimal;
     if (a) {
       l.notransform = true;
@@ -326,8 +326,8 @@ export class StasisCloset extends Closet {
     const a = this.holderAnimal;
     for (const l of [...this.contents]) {
       if (!(l instanceof Living)) continue;
-      l.traits.delete(TraitE.Mute);
-      l.traits.delete(TraitE.Godmode);
+      l.traits.delete(Trait.Mute);
+      l.traits.delete(Trait.Godmode);
       l.notransform = false;
       l.forceMove(this.getTurf());
       if (a) {

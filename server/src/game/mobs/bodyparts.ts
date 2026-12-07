@@ -994,6 +994,11 @@ export function takeOverallDamage(C: BodypartOwner, brute = 0, burn = 0, stamina
   C.updateStamina();
 }
 
+/** get_missing_limbs(): the body zones with no limb in them */
+export function getMissingLimbs(C: { bodyparts?: Bodypart[] }): string[] {
+  return [BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG].filter((z) => !getBodypart(C, z));
+}
+
 /** regenerate_limb(): a fresh limb in an empty zone; returns whether one was made */
 export function regenerateLimb(C: BodypartOwner & { isType(p: string): boolean }, zone: string, noheal = false): boolean {
   if (getBodypart(C, zone)) return false;

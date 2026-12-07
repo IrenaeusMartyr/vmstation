@@ -283,7 +283,7 @@ export class Hud {
     // ui_alert1..5: EAST-1:28,CENTER+5:27 and down, two pixels closer each
     (d.alerts ?? []).forEach((a, i) => {
       const el = this.addEl({ key: `alert-${a.id}`, tx: W - 1, ox: 28, ty: Math.ceil(this.viewH() / 2) + 5 - i, oy: 27 - 2 * i, bg: null, action: `alert:${a.id}` });
-      this.draw(el, a.icon, a.state);
+      this.draw(el, a.icon, a.state, { dir: a.dir });
       if (a.overlay) this.draw(el, a.overlay.icon, a.overlay.state, { depth: 2 });
     });
     // action buttons along the top, left to right (changeling powers, spells...)

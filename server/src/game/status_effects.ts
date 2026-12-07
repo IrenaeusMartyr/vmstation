@@ -22,6 +22,10 @@ export interface StatusDef {
   /** /obj/screen/alert/status_effect/<alert> for the name, desc and icon state */
   alert?: string;
   examineText?: string;
+  /** The alert's icon state when it changes as the effect runs (linked_alert.icon_state) */
+  alertState?(s: StatusEffect): string;
+  /** The alert's direction, for alerts that point somewhere (linked_alert.setDir()) */
+  alertDir?(s: StatusEffect): number;
   apply?(s: StatusEffect, ...args: unknown[]): boolean | void;
   tick?(s: StatusEffect): void;
   remove?(s: StatusEffect): void;
@@ -94,11 +98,12 @@ export function hasStatus(m: Living, id: string) {
 
 /** the screen alerts for a mob's effects */
 export function statusAlerts(m: Living) {
-  const out: { id: string; icon: string; state: string; name: string; desc: string }[] = [];
+  const out: { id: string; icon: string; state: string; name: string; desc: string; dir?: number }[] = [];
   for (const s of statusEffects(m)) {
     if (!s.def.alert) continue;
     const v = resolvedVars(`/obj/screen/alert/status_effect/${s.def.alert}`);
-    out.push({ id: `status_${s.def.id}`, icon: "icons/mob/screen_alert", state: String(v.iconState ?? s.def.alert), name: String(v.name ?? s.def.id), desc: String(v.desc ?? "") });
+    const icon = typeof v.icon === "string" ? v.icon.replace(/\.dmi$/, "") : "icons/mob/screen_alert";
+    out.push({ id: `status_${s.def.id}`, icon, state: s.def.alertState?.(s) ?? String(v.iconState ?? s.def.alert), name: String(v.name ?? s.def.id), desc: String(v.desc ?? ""), dir: s.def.alertDir?.(s) });
   }
   return out;
 }

@@ -58,6 +58,12 @@ export enum Trait {
   NoTeleport = "no-teleport",
   /** TRAIT_FAKEDEATH: looks dead (changeling stasis, zombie powder) */
   FakeDeath = "fakedeath",
+  /** TRAIT_BADDNA: DNA ruined beyond use by changelings and cloners (a changeling's drained husks) */
+  BadDna = "baddna",
+  /** TRAIT_XENO_HOST: carrying an embryo or egg */
+  XenoHost = "xeno_host",
+  /** CHANGELING_HIVEMIND_MUTE: BZ in the blood cuts a changeling off from the hivemind */
+  ChangelingHivemindMute = "ling_mute",
   /** TRAIT_FAT: from overeating */
   Fat = "fat",
   /** TRAIT_DISFIGURED: a botched plastic surgery (or acid) leaves you unrecognisable */

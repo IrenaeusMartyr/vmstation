@@ -1726,13 +1726,14 @@ export function monkeyize(h: Human): Carbon | null {
   // TR_KEEPVIRUS: the diseases go with them
   world.events.emit("transferDiseases", h, mk);
   mk.visibleMessage(`<span class='danger'>${e(h.name)} transforms into a monkey!</span>`);
+  world.events.emit("monkeyized", h, mk);
   return mk;
 }
 
 /** humanize(): the race gene switched off */
-export function humanize(mk: Carbon & { storedHuman?: Human }) {
+export function humanize(mk: Carbon & { storedHuman?: Human }): Human | null {
   const t = mk.getTurf();
-  if (!t) return;
+  if (!t) return null;
   const box = mk.loc as (Atom & { occupant?: unknown }) | null;
   let h = mk.storedHuman ?? null;
   if (!h || h.destroyed) {
@@ -1752,8 +1753,10 @@ export function humanize(mk: Carbon & { storedHuman?: Human }) {
   if (mk.mind) mk.mind.transferTo(h);
   else h.ckey = mk.ckey;
   h.visibleMessage(`<span class='danger'>${e(mk.name)} transforms into a human!</span>`);
+  world.events.emit("humanized", mk, h);
   mk.storedHuman = undefined;
   mk.qdel();
+  return h;
 }
 
 /** One genome, new body: the DNA moves with them */

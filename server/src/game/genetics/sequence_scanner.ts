@@ -27,7 +27,7 @@ export class SequenceScanner extends Item {
   cooldown = 200;
   override async attack(target: Mob, user: Mob) {
     const living = target as Mob & { hasTrait?(t: Trait): boolean; husked?: boolean };
-    if (!living.hasTrait?.(Trait.RadImmune) && !living.hasTrait?.("baddna" as Trait) && !living.husked) {
+    if (!living.hasTrait?.(Trait.RadImmune) && !living.hasTrait?.(Trait.BadDna) && !living.husked) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} analyzes ${e(target.name)}'s genetic sequence.</span>`, `<span class='notice'>You analyze ${e(target.name)}'s genetic sequence.</span>`);
       this.geneScan(target, user);
     } else user.visibleMessage(`<span class='notice'>${e(user.name)} failed to analyse ${e(target.name)}'s genetic sequence.</span>`, `<span class='warning'>${e(target.name)} has no readable genetic sequence!</span>`);

@@ -332,12 +332,36 @@ registerWindow("uplink", (c) => {
   );
 });
 
-registerWindow("lingevo", (c) => {
-  const d = c.data;
-  c.body.append(h("div", { class: "row" }, h("b", null, `Genetic points: ${d.points}`)),
-    ...d.powers.map((p: any) => h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, p.name), p.owned ? h("span", { class: "good" }, "Evolved") : h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { id: p.id }) }, `Evolve (${p.cost})`)), h("div", { class: "dim" }, p.desc))));
-});
+// ---- the changeling's cellular emporium (tgui "CellularEmporium") ----
+interface EmporiumAbility {
+  name: string;
+  desc: string;
+  helptext: string;
+  owned: boolean;
+  dna_cost: number;
+  can_purchase: boolean;
+}
 
+registerWindow("cellular_emporium", (c) => {
+  const d = c.data;
+  const search = String(c.state.search ?? "").toLowerCase();
+  const abilities = (d.abilities as EmporiumAbility[]).filter((a) => !search || a.name.toLowerCase().includes(search) || a.desc.toLowerCase().includes(search));
+  c.body.append(
+    h("div", { class: "row" },
+      h("b", null, `Genetic Points: ${d.genetic_points_remaining}`), " ",
+      h("button", { disabled: !d.can_readapt, onclick: () => c.act("readapt") }, "Readapt"),
+      h("input", { type: "text", placeholder: "Search abilities", value: c.state.search ?? "", onchange: (e: Event) => { c.state.search = (e.target as HTMLInputElement).value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } })),
+    h("div", { class: "dim" }, `Absorbed DNA: ${d.absorbed_dna_count}`),
+    ...abilities.map((a) => h("div", { class: "section" },
+      h("div", { class: "row" },
+        h("b", null, a.name), " ",
+        a.owned
+          ? h("span", { class: "good" }, "Evolved")
+          : h("button", { disabled: !a.can_purchase, onclick: () => c.act("evolve", { name: a.name }) }, `Evolve (${a.dna_cost})`)),
+      h("div", null, a.desc),
+      h("div", { class: "dim" }, a.helptext))),
+  );
+});
 
 registerWindow("gangtool", (c) => {
   const d = c.data;
