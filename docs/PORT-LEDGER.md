@@ -187,7 +187,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Monkey mode | ✅ | C | Re-ported with the transformation diseases (e5983565). |
 | Sentient disease | ✅ | C | Re-ported (df9e73f7). |
 | Morph | 🟡 | A | 56%. |
-| Slaughter demon | 🟡 | A | Demon at 94%; the antagonist datum and event at 0%. |
+| Slaughter demon | ✅ | R | `antag/wizard_summons.ts`: the demon, blood crawl and the demon heart; `/datum/antagonist/slaughter` and the laughter demon (the summoner's assassinate objective and the everyone objective with the objective verb, `announce_objectives` greeting); the bottles of blood and tickles (`spawn_antag` without making the summoner a target, as the original); and the Spawn Slaughter Demon event (`slaughterevent.dm`: a carp spawn, phased out, the roles, the sound and admin message; weight 1, once, after an hour, 20 players). Covered by `test/wizard_summons.test.ts`. |
 | Nightmare | ✅ | C | Shadow Walk re-ported (0b65b589). |
 | Space dragon | 🟡 | A | Spells re-ported (1317bb1e); the antagonist datum shows 0%. |
 | Fugitives and hunters | 🟡 | A | 267 lines against 497; hunters at 10%, outfits at 0%. |
