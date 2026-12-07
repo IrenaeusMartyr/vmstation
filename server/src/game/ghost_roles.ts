@@ -20,6 +20,7 @@ import { PiratePadControl } from "./antag/pirates";
 import type { Atom } from "../engine/atom";
 import { Structure } from "./objects/structures";
 import { addMoodEvent } from "./mood";
+import { HeadPike } from "./objects/small_structures";
 import { jsonStrings } from "./strings";
 import { pick, rand, prob } from "./util";
 import { log, LogCategory } from "../log";
@@ -391,3 +392,9 @@ registerType("/obj/effect/mob_spawn/human/pirate", PirateSpawn);
 registerType("/obj/effect/mob_spawn/human/doctor/alive", AliveDoctorSpawn);
 registerType("/obj/effect/mob_spawn/human/alive/space_bar_patron", BarPatronSpawn);
 registerAntag(AshWalkerAntag, PirateAntag);
+
+/** The ash walker's on_examinate(): a look at a head on a pike pleases the gods */
+world.events.on("examinate", (user: Mob, target: Atom) => {
+  if (!(target instanceof HeadPike) || !(user instanceof Living)) return;
+  if (user.mind?.current === user && user.mind.hasAntagDatum(AshWalkerAntag)) addMoodEvent(user, "oogabooga", "sacrifice_good");
+});

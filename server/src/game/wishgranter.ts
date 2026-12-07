@@ -12,7 +12,7 @@ import { registerType } from "../engine/registry";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Machinery } from "./machinery/machinery";
-import { AntagDatum, registerAntag } from "./antag/antag";
+import { AntagDatum, HijackStance, registerAntag } from "./antag/antag";
 import { HijackObjective } from "./antag/objective";
 import { getDNA } from "./genetics/dna";
 import { defineStatus, applyStatus, hasStatus } from "./status_effects";
@@ -32,16 +32,16 @@ export class WishgranterAvatar extends AntagDatum {
   override type = "/datum/antagonist/wishgranter";
   override showNameInCheckAntagonists = true;
   override name = "Wishgranter Avatar";
+  override canHijack = HijackStance.Hijacker;
   override onGain() {
+    if (this.owner) this.owner.specialRole = "Avatar of the Wish Granter";
     this.objectives.push(new HijackObjective(this.owner));
-    this.givePowers();
     super.onGain();
+    this.givePowers();
   }
   override greet() {
-    const b = this.body;
-    if (!b) return;
-    b.toChat("<B>Your inhibitions are swept away, the bonds of loyalty broken, you are free to murder as you please!</B>");
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
+    this.owner?.current?.toChat("<B>Your inhibitions are swept away, the bonds of loyalty broken, you are free to murder as you please!</B>");
+    this.owner?.announceObjectives();
   }
   givePowers() {
     const h = this.body;

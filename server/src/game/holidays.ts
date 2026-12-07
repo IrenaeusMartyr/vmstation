@@ -4,7 +4,8 @@
 import { stationNameHooks } from "./station_name";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
-import { Stat, type Mob } from "../engine/mob";
+import { Mob, Stat } from "../engine/mob";
+import { Trait } from "../engine/traits";
 import { Item } from "../engine/item";
 import { registerType } from "../engine/registry";
 import { subtypesOf, resolvedVars, initial } from "../engine/typetree";
@@ -174,8 +175,6 @@ export class FestivusPoleSpawner extends XmasTreeSpawner {
 // ---- presents (gift.dm) ----
 let anyGift: string[] | null = null;
 const GIFTS = ["/obj/item/sord", "/obj/item/storage/wallet", "/obj/item/storage/photo_album", "/obj/item/storage/box/snappops", "/obj/item/storage/crayons", "/obj/item/storage/backpack/holding", "/obj/item/storage/belt/champion", "/obj/item/soap/deluxe", "/obj/item/pickaxe/diamond", "/obj/item/pen/invisible", "/obj/item/lipstick/random", "/obj/item/grenade/smokebomb", "/obj/item/grown/corncob", "/obj/item/poster/random_contraband", "/obj/item/poster/random_official", "/obj/item/book/manual/wiki/barman_recipes", "/obj/item/book/manual/chef_recipes", "/obj/item/bikehorn", "/obj/item/toy/beach_ball", "/obj/item/toy/beach_ball/holoball", "/obj/item/banhammer", "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus", "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris", "/obj/item/paicard", "/obj/item/instrument/violin", "/obj/item/instrument/guitar", "/obj/item/storage/belt/utility/full", "/obj/item/clothing/neck/tie/horrible", "/obj/item/clothing/suit/jacket/leather", "/obj/item/clothing/suit/jacket/leather/overcoat", "/obj/item/clothing/suit/poncho", "/obj/item/clothing/suit/poncho/green", "/obj/item/clothing/suit/poncho/red", "/obj/item/clothing/suit/snowman", "/obj/item/clothing/head/snowman", "/obj/item/trash/coal"];
-/** Santa and his helpers can't open presents, but can see inside them */
-const santas = new WeakSet<Mob>();
 export class Gift extends Item {
   override type = "/obj/item/a_gift";
   containsType = "";
@@ -192,11 +191,11 @@ export class Gift extends Item {
   }
   override examine(user: Mob) {
     const out = super.examine(user);
-    if (santas.has(user) || user.isType("/mob/dead")) out.push(`<span class='notice'>It contains a ${e(String(initial(this.containsType, "name") ?? "something"))}.</span>`);
+    if ((user instanceof Living && user.hasTrait(Trait.PresentVision)) || user.isType("/mob/dead")) out.push(`<span class='notice'>It contains a ${e(String(initial(this.containsType, "name") ?? "something"))}.</span>`);
     return out;
   }
   override attackSelf(user: Mob) {
-    if (santas.has(user)) return user.toChat("<span class='warning'>You're supposed to be spreading gifts, not opening them yourself!</span>");
+    if (user instanceof Living && user.hasTrait(Trait.CannotOpenPresents)) return user.toChat("<span class='warning'>You're supposed to be spreading gifts, not opening them yourself!</span>");
     const t = user.getTurf();
     user.unequip(this, true);
     this.qdel();
@@ -224,9 +223,10 @@ export class SantaBag extends Storage {
   regenerate() {
     if (this.destroyed) return;
     this.addTimer(() => this.regenerate(), rand(300, 600));
+    // get(loc, /mob)
     let m = this.loc;
-    while (m && !(m instanceof Living)) m = m.loc;
-    if (!(m instanceof Living) || !santas.has(m)) return;
+    while (m && !(m instanceof Mob)) m = m.loc;
+    if (!(m instanceof Living) || !m.hasTrait(Trait.CannotOpenPresents)) return;
     const gift = world.spawn<Item>("/obj/item/a_gift/anything", this.getTurf());
     if (!this.storageInsert(gift, null, true)) gift.qdel();
   }
@@ -303,33 +303,46 @@ export class CandyHeart extends Snack {
 export class ValentineDatum extends AntagDatum {
   override type = "/datum/antagonist/valentine";
   override name = "valentine";
+  // There's going to be a ton of them so put them in a separate category
+  override roundendCategory = "valentines";
+  override preventRoundtypeConversion = false;
   override roleColor = "#ff69b4";
   constructor(readonly date: Living) {
     super();
   }
   override onGain() {
     // forge_objectives(): a date that isn't human can't fail the human check
+    const date = mindOf(this.date);
     const protect = this.date instanceof Human ? new ProtectObjective(this.owner) : new ProtectNonhumanObjective(this.owner);
-    protect.target = mindOf(this.date);
-    protect.explanationText = `Protect ${this.date.name}, your date.`;
+    protect.target = date;
+    protect.explanationText = `Protect ${date.name}, your date.`;
     this.objectives.push(protect);
+    // The in-love status effect went to isliving(owner), and the owner is a mind, so nobody ever got it
     super.onGain();
   }
   override greet() {
-    this.body?.toChat(`<span class='warning'><b>You're on a date with ${e(this.date.name)}! Protect them at all costs. This takes priority over all other loyalties.</b></span>`);
+    // date.p_them() on a mind is the datum's "it"
+    this.owner?.current?.toChat(`<span class='warning'><B>You're on a date with ${e(mindOf(this.date).name ?? "")}! Protect it at all costs. This takes priority over all other loyalties.</B></span>`);
+  }
+  /** Squashed up a bit; owner.p_their() on a mind is "its" */
+  override roundendReport(): string {
+    const name = e(this.owner?.name ?? "");
+    if (this.objectives.every((o) => o.checkCompletion())) return `<span class='greentext big'>${name} protected its date</span>`;
+    return `<span class='redtext big'>${name} date failed!</span>`;
   }
 }
 export class Heartbreaker extends AntagDatum {
   override type = "/datum/antagonist/heartbreaker";
   override showNameInCheckAntagonists = true;
   override name = "heartbreaker";
+  override roundendCategory = "valentines";
   override onGain() {
     this.objectives.push(new MartyrObjective(this.owner));
     super.onGain();
   }
   override greet() {
-    this.body?.toChat("<span class='warning'><b>You didn't get a date! They're all having fun without you! you'll show them though...</b></span>");
-    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${o.explanationText}`));
+    this.owner?.current?.toChat("<span class='warning'><B>You didn't get a date! They're all having fun without you! you'll show them though...</B></span>");
+    this.owner?.announceObjectives();
   }
 }
 /** forge_valentines_objective() */
@@ -408,18 +421,20 @@ export class SantaDatum extends AntagDatum {
   override roleColor = "#cc0000";
   override onGain() {
     super.onGain();
-    const h = this.body!;
-    equipOutfit(h, "/datum/outfit/santa");
-    santas.add(h);
-    mindAddSpell(h, createSpell("/obj/effect/proc_holder/spell/targeted/area_teleport/teleport/santa"));
+    // give_equipment()
+    const h = this.body;
+    if (h instanceof Human) equipOutfit(h, "/datum/outfit/santa");
+    if (h) mindAddSpell(h, createSpell("/obj/effect/proc_holder/spell/targeted/area_teleport/teleport/santa"));
     // give_objective()
     const objective = new CustomObjective(this.owner, "Bring joy and presents to the station!");
     // Let's cut our santas some slack
     objective.completed = true;
     this.objectives.push(objective);
+    // ADD_TRAIT(owner, ...): the mind holds them, where the presents and the bag never look
+    this.owner?.traits.add(Trait.CannotOpenPresents);
+    this.owner?.traits.add(Trait.PresentVision);
   }
   override greet() {
-    this.announceRole();
     this.body?.toChat("<span class='boldannounce'>You are Santa! Your objective is to bring joy to the people on this station. You have a magical bag, which generates presents as long as you have it! You can examine the presents to take a peek inside, to make sure that you give the right gift to the right person.</span>");
   }
 }

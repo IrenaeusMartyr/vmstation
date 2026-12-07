@@ -336,14 +336,15 @@ export class Survivalist extends AntagDatum {
     if (kind === "magic") this.name = "Amateur Magician";
   }
   override onGain() {
+    if (this.owner) this.owner.specialRole = "survivalist";
     this.objectives.push(new StealFiveOfTypeObjective(this.owner, this.kind), new SurviveObjective(this.owner));
     super.onGain();
   }
   override greet() {
-    const b = this.body;
+    const b = this.owner?.current;
     if (!b) return;
     b.toChat(`<B>You are the survivalist!${this.kind === "guns" ? "Your own safety matters above all else, and the only way to ensure your safety is to stockpile weapons! Grab as many guns as possible, by any means necessary. Kill anyone who gets in your way." : "Grow your newfound talent! Grab as many magical artefacts as possible, by any means necessary. Kill anyone who gets in your way."}</B>`);
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
+    this.owner!.announceObjectives();
     if (this.kind === "magic") b.toChat("<span class='notice'>As a wonderful magician, you should remember that spellbooks don't mean anything if they are used up.</span>");
   }
 }

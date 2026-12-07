@@ -95,6 +95,10 @@ export enum Trait {
   EasyLimbDisable = "easy_limb_disable",
   /** TRAIT_STABLEHEART: blood keeps moving without a heart (vein muscle membrane) */
   StableHeart = "stableheart",
+  /** TRAIT_CANNOT_OPEN_PRESENTS: Santa's. Given to the mind, so the mob checks never see it */
+  CannotOpenPresents = "cannot-open-presents",
+  /** TRAIT_PRESENT_VISION: seeing what a present holds. Santa's, on the mind like the one above */
+  PresentVision = "present-vision",
 }
 
 /** The source for traits given without one */
