@@ -6,7 +6,7 @@ import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
 import type { Item } from "../engine/item";
 import { Stat, type Mob } from "../engine/mob";
-import { Human, type SlotName } from "./mobs/human";
+import { Human, speciesPath, type SlotName } from "./mobs/human";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { shuffle, pick } from "./util";
@@ -277,6 +277,14 @@ const OUTFIT_SLOTS: [string, SlotName | "l_hand" | "r_hand"][] = [
 ];
 
 /** Dress a human in an outfit datum from the typetree. used for jobs and admin "select equipment" */
+/** give_important_for_life(): the outfit a species needs to stay alive, like a plasmaman's envirosuit */
+export function giveImportantForLife(h: Human): void {
+  const species = speciesPath(h.speciesId);
+  const outfit = species ? resolvedVars(species).outfitImportantForLife : null;
+  const path = typeof outfit === "string" ? outfit : (outfit as { $type?: string } | null)?.$type;
+  if (path) equipOutfit(h, path);
+}
+
 export function equipOutfit(h: Human, outfitPath: string, opts: { backpack?: string; jobTitle?: string; visualsOnly?: boolean } = {}) {
   if (!typeExists(outfitPath)) return false;
   const v = resolvedVars(outfitPath);

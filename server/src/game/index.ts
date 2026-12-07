@@ -81,6 +81,7 @@ import "./combat/melee_misc";
 import "./medical/medical";
 import "./antag/antag";
 import "./antag/traitor";
+import "./antag/contractor";
 import "./antag/changeling";
 import "./antag/changeling_powers";
 import "./antag/changeling_stings";

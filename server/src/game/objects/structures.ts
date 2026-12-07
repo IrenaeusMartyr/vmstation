@@ -669,6 +669,34 @@ export class Closet extends Structure {
     return true;
   }
 
+  /** MouseDrop_T(): stuffing someone or something into an open closet */
+  override async mouseDrop(dropped: Atom, user: Mob): Promise<boolean> {
+    if (!(dropped instanceof Movable) || dropped.anchored) return false;
+    if (!(user instanceof Living) || user.incapacitated() || user.lying) return false;
+    if (!user.adjacent(this) || !user.adjacent(dropped)) return false;
+    // Trying to climb onto it
+    if (user === dropped) return super.mouseDrop(dropped, user);
+    if (!this.opened || !dropped.loc?.isType("/turf")) return false;
+    const actuallyIsMob = dropped instanceof Living;
+    if (!actuallyIsMob && !dropped.isType("/obj/item")) return false;
+    const T = this.getTurf();
+    if (!T) return false;
+    const name = escapeHtml(dropped.name);
+    const here = escapeHtml(this.name);
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${actuallyIsMob ? "tries to " : ""}stuff ${name} into ${here}.</span>`, `<span class='warning'>You ${actuallyIsMob ? "try to " : ""}stuff ${name} into ${here}.</span>`, "<span class='italics'>You hear clanging.</span>", user);
+    if (!actuallyIsMob) {
+      dropped.forceMove(T);
+      return true;
+    }
+    if (await user.doAfter(40, dropped)) {
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} stuffs ${name} into ${here}.</span>`, `<span class='notice'>You stuff ${name} into ${here}.</span>`, "<span class='italics'>You hear a loud metal bang.</span>", user);
+      if (!dropped.isType("/mob/living/silicon")) dropped.paralyze(40);
+      dropped.forceMove(T);
+      this.close(user);
+    }
+    return true;
+  }
+
   toggle(user: Mob | null) {
     return this.opened ? this.close(user) : this.open(user);
   }

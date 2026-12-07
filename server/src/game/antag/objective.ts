@@ -5,7 +5,8 @@
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
-import { Stat } from "../../engine/mob";
+import { Stat, type Mob } from "../../engine/mob";
+import type { Area } from "../../engine/area";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { AI } from "../mobs/silicon";
@@ -734,6 +735,30 @@ export class DestroyObjective extends Objective {
 export class InternalDestroyObjective extends DestroyObjective {
   /** Already eliminated */
   stolen = false;
+}
+
+/** /datum/objective/contract: a contractor's kidnapping target, and where to bring them */
+export class ContractObjective extends Objective {
+  /** Paid whatever state the target arrives in */
+  payout = 0;
+  /** Paid on top when the target arrives alive */
+  payoutBonus = 0;
+  dropoff: Area | null = null;
+
+  /** generate_dropoff(): a random station area that counts as territory */
+  generateDropoff(): void {
+    const candidates = [...world.areas.values()].filter((A) => A.validTerritory && A.turfs.length && isStationLevel(A.turfs[0].z));
+    this.dropoff = candidates.length ? pick(candidates) : null;
+  }
+
+  /** dropoff_check(): both the contractor and the target are at the dropoff */
+  dropoffCheck(user: Mob, target: Mob | null): boolean {
+    const dropoff = this.dropoff;
+    if (!dropoff || !target) return false;
+    const userArea = user.getTurf()?.area;
+    const targetArea = target.getTurf()?.area;
+    return !!userArea?.isType(dropoff.type) && !!targetArea?.isType(dropoff.type);
+  }
 }
 
 /** The space ninja's suit, which keeps the research nodes it downloads */

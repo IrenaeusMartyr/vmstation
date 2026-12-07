@@ -6,6 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
+import { Movable } from "../../engine/movable";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
@@ -57,6 +58,11 @@ export class SupplyPod extends Closet {
   fallDuration = 4;
   explosionSize: [number, number, number, number] = [0, 0, 2, 3];
   adminNamed = false;
+  /** stay_after_drop: whoever called the pod decides when it leaves */
+  stayAfterDrop = false;
+  /** reversing: after opening, it picks up what's on its turf and flies back */
+  reversing = false;
+  leavingSound: string | null = null;
   override initialize() {
     super.initialize();
     if (this.isType("/obj/structure/closet/supplypod/bluespacepod")) {
@@ -127,7 +133,8 @@ export class SupplyPod extends Closet {
     for (const c of [...this.contents]) c.forceMove(t);
     if (!this.effectQuiet) this.playSound("sound/machines/click.ogg", 15, true, -3);
     this.updateIcon();
-    this.addTimer(() => this.depart(), this.departureDelay);
+    // Departing is handled manually
+    if (!this.stayAfterDrop) this.addTimer(() => this.depart(), this.departureDelay);
   }
   /** depart(): bluespace pods go home in a shower of sparks */
   depart() {
@@ -143,6 +150,63 @@ export class SupplyPod extends Closet {
   }
 }
 registerType("/obj/structure/closet/supplypod", SupplyPod);
+
+/** /obj/structure/closet/supplypod/extractionpod: picks up whoever is put inside and takes them to the holding facility */
+export class ExtractionPod extends SupplyPod {
+  override type = "/obj/structure/closet/supplypod/extractionpod";
+  /** COMSIG_ATOM_ENTERED: whoever called the pod hears what goes inside */
+  private readonly enteredListeners: ((pod: ExtractionPod, thing: Movable) => void)[] = [];
+
+  onEntered(listener: (pod: ExtractionPod, thing: Movable) => void): void {
+    this.enteredListeners.push(listener);
+  }
+
+  override entered(thing: Movable, oldLoc: Atom | null): void {
+    super.entered(thing, oldLoc);
+    for (const listener of [...this.enteredListeners]) listener(this, thing);
+  }
+
+  /** send_up(): close over whatever is on the turf and launch away from the station */
+  sendUp(): void {
+    if (this.leavingSound) this.playSound(this.leavingSound, 80, false);
+    // handleReturningClose(holder, FALSE)
+    this.opened = false;
+    this.updateIcon();
+    const T = this.getTurf();
+    if (T) {
+      for (const O of [...T.contents]) {
+        // No ghosts, and nothing bolted down
+        if (O === this || !(O instanceof Movable) || O.anchored || (O.isType("/mob") && !(O instanceof Living)) || O.isType("/obj/effect")) continue;
+        O.forceMove(this);
+      }
+    }
+    this.reversing = false;
+    // So the pod doesn't stay at the holding facility forever
+    this.bluespace = true;
+    this.audibleMessage("<span class='notice'>The pod hisses, closing quickly and launching itself away from the station.</span>");
+    this.stayAfterDrop = false;
+    this.specialisedPod();
+  }
+
+  /** specialisedPod(): land in the holding facility, and let everyone out */
+  private specialisedPod(): void {
+    const facility = holdingFacility();
+    if (facility.length) this.forceMove(pick(facility));
+    this.podOpen();
+  }
+}
+registerType("/obj/structure/closet/supplypod/extractionpod", ExtractionPod);
+
+/** GLOB.holdingfacility: where captured people are kept, marked by landmarks at Central Command */
+export function holdingFacility(): Turf[] {
+  const out: Turf[] = [];
+  for (const L of world.atoms.values()) {
+    if (!L.isType("/obj/effect/landmark/holding_facility")) continue;
+    const T = L.getTurf();
+    if (T) out.push(T);
+  }
+  return out;
+}
 
 /** DPtarget: the landing marker. Starts the fall, then puts the pod down */
 export function launchPod(at: Turf, podPathOrPod: string | SupplyPod, payload?: { pack: SupplyPack; id: string } | import("../../engine/movable").Movable | null) {

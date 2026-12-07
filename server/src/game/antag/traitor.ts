@@ -36,6 +36,7 @@ import {
   type Objective,
 } from "./objective";
 import { SpecialRole } from "./roles";
+import type { ContractorData } from "./contractor";
 import { highlightCodewords, syndicateCodePhrase, syndicateCodeResponse } from "./codewords";
 import { gameOptions } from "../gamemodes/game_options";
 import { joinedPlayerCount } from "../gamemodes/round_state";
@@ -74,6 +75,8 @@ export class Traitor extends AntagDatum {
   shouldEquip = true;
   /** Set on initial assignment */
   traitorKind = TraitorKind.Human;
+  /** The contracts, payments and hub, once they log into a contract uplink */
+  contractor: ContractorData | null = null;
 
   override onGain(): void {
     const owner = this.owner;
@@ -306,6 +309,8 @@ export class Traitor extends AntagDatum {
     }
     result.push(objectivesText);
     const specialRoleText = this.name.toLowerCase();
+    // contractor_round_end(): only for traitors who became contractors
+    if (this.contractor) result.push(this.contractor.roundEnd());
     if (traitorwin) result.push(`<span class='greentext'>The ${e(specialRoleText)} was successful!</span>`);
     else {
       result.push(`<span class='redtext'>The ${e(specialRoleText)} has failed!</span>`);
