@@ -7,7 +7,9 @@ process.env.VMSTATION_ENV = "testing";
 test("antag events and cinematics", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { Separatist } = await import("../src/game/events/antag_events");
+  const { Separatist, Nation } = await import("../src/game/events/antag_events");
+  const { mindOf } = await import("../src/game/mind");
+  const { eventsRunning } = await import("../src/game/events/events");
   const { SSevents, eventList } = await import("../src/game/events/events");
   const { playCinematic, cinematicLocked } = await import("../src/game/cinematic");
   await bootGame();
@@ -19,7 +21,7 @@ test("antag events and cinematics", async () => {
   const mk = (job: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(3, 3, lvl.z));
     h.ckey = `p_${job}`;
-    h.job = job;
+    mindOf(h).assignedRole = job;
     h.toChat = () => {};
     return h;
   };
@@ -27,6 +29,26 @@ test("antag events and cinematics", async () => {
   SSevents.trigger("wiz_deprevolt");
   const seps = crew.filter((h: any) => h.mind?.hasAntagDatum(Separatist));
   assert.equal(seps.length, 1, "one department rose up");
+  const nation = seps[0].mind.hasAntagDatum(Separatist).getTeam();
+  assert.ok(nation instanceof Nation && nation.members.length === 1, "the separatists are one nation");
+
+  // Portal storm: two stormtroopers and ten shocktroops come through, then it ends
+  const countTroops = () => [...world.mobs].filter((m: any) => m.isType("/mob/living/simple_animal/hostile/syndicate") && m.z === world.stationZ).length;
+  const troopsBefore = countTroops();
+  SSevents.trigger("portal_storm_syndicate");
+  const storm = eventsRunning().at(-1) as any;
+  for (let i = 0; i < 100 && eventsRunning().includes(storm); i++) storm.process();
+  assert.ok(!eventsRunning().includes(storm), "the storm passed");
+  assert.equal(countTroops() - troopsBefore, 12, "every hostile and boss came through");
+
+  // Ghost role events: no volunteers is reported to the admins
+  const adminChat: string[] = [];
+  const admin: any = new Proxy({ ckey: "admin", prefs: {}, mob: null, toChat: (m: string) => adminChat.push(m), isAdmin: () => true, checkRights: () => true }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
+  (world.players as Set<any>).add(admin);
+  SSevents.trigger("operative");
+  await new Promise((r) => setTimeout(r, 1000));
+  assert.ok(adminChat.some((m) => m.includes("lone operative cannot be spawned due to lack of players signing up.")), "not enough players");
+  (world.players as Set<any>).delete(admin);
 
   // A cinematic holds its watchers still until it's done
   const sent: any[] = [];
