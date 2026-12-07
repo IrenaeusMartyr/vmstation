@@ -59,4 +59,69 @@ test("fugitives", async () => {
   assert.ok(made.every((M: any) => mindOf(M).specialRole === "Fugitive" && mindOf(M).assignedRole === "Fugitive"));
   assert.ok(made[0].getTurf().contents.some((a: any) => a.isType("/obj/item/storage/toolbox/mechanical")), "a toolbox to get out of maint");
   assert.equal(ev.roleName, "fugitive hunter");
+
+  // Every fugitive joins the one fugitive team, whose report lists them and never closes its panel
+  const team = f.getTeam()!;
+  assert.ok(made.every((M: any) => mindOf(M).hasAntagDatum(F.Fugitive)!.getTeam() === team), "one fugitive team");
+  assert.ok(team.members.length === made.length + 1);
+  const fugReport = team.roundendReport();
+  assert.match(fugReport, /<B>\d<\/B> fugitives took refuge on /);
+  assert.ok(!fugReport.includes("</div>"), "the panel is left open");
+
+  // The hunters: the sleeper's backstory names their team; the russians' story goes nowhere
+  const chat = new Map<any, string[]>();
+  const wake = (path: string, x: number) => {
+    const pod = world.spawn<any>(path, at(x, 8));
+    const h = world.spawn<any>("/mob/living/carbon/human", at(x, 7));
+    const log: string[] = [];
+    chat.set(h, log);
+    h.toChat = (m: string) => log.push(m);
+    mindOf(h);
+    pod.special(h);
+    return h;
+  };
+  const cop = wake("/obj/effect/mob_spawn/human/fugitive/spacepol", 1);
+  const cop2 = wake("/obj/effect/mob_spawn/human/fugitive/russian", 2);
+  const hunt = mindOf(cop).hasAntagDatum(F.FugitiveHunter)!;
+  const hunters = hunt.getTeam()!;
+  assert.equal(mindOf(cop2).hasAntagDatum(F.FugitiveHunter)!.getTeam(), hunters, "one hunter team");
+  assert.equal(hunters.backstory, "space cop", "the first hunter's backstory");
+  assert.equal(hunt.roundendCategory, "Fugitive");
+  assert.ok(chat.get(cop)!.some((m) => m.includes("I am a member of the Spacepol!")));
+  assert.ok(chat.get(cop)!.some((m) => m.includes("Your current objectives:")));
+  assert.ok(!chat.get(cop2)!.some((m) => m.includes("Ay blyat")), "the russian story goes to the datum");
+
+  // One fugitive captured while the (human) hunters live; every one captured is never the badass victory
+  assert.equal(hunters.getResult(), F.FugitiveResult.HunterVictory);
+  assert.match(hunters.roundendReport(), /\.\.\.And <B>2<\/B> space cops tried to hunt them down!.*Space cop Victory/s);
+  const all = [...team.members].map((M: any) => M.hasAntagDatum(F.Fugitive));
+  for (const A of all) A.isCaptured = true;
+  assert.equal(hunters.getResult(), F.FugitiveResult.MajorHunter, "alive or not, never the badass victory");
+  // Nobody captured: the fugitives only ever get the minor victory while a human hunter stands
+  for (const A of all) A.isCaptured = false;
+  assert.equal(hunters.getResult(), F.FugitiveResult.MinorFugitive);
+  // A dead human hunter still stands as far as the original's count goes
+  cop.death();
+  cop2.death();
+  assert.equal(hunters.getResult(), F.FugitiveResult.MinorFugitive);
+
+  // The capture machine finds the fugitive through the mind
+  const runner = made[0];
+  runner.forceMove(at(5, 6));
+  await machine.mouseDrop(runner, hunter);
+  assert.equal(runner.loc, machine, "dragged into the machine");
+  assert.ok(mindOf(runner).hasAntagDatum(F.Fugitive)!.isCaptured);
+
+  // The hunters' outfits label their cards; the bounty synth is a plain synth
+  const pol = world.spawn<any>("/mob/living/carbon/human", at(8, 3));
+  equipOutfit(pol, "/datum/outfit/spacepol");
+  assert.equal(pol.slots.wear_id.assignment, "Police Officer");
+  const syn = world.spawn<any>("/mob/living/carbon/human", at(8, 4));
+  equipOutfit(syn, "/datum/outfit/bountysynth");
+  assert.equal(syn.slots.wear_id.assignment, "Bounty Hunter");
+  assert.equal(syn.speciesId, "synth");
+  assert.equal(syn.species.name, "Synth", "no disguise");
+  const hook = world.spawn<any>("/mob/living/carbon/human", at(8, 5));
+  equipOutfit(hook, "/datum/outfit/bountyhook");
+  assert.notEqual(hook.slots.wear_id?.assignment, "Bounty Hunter", "the hook hunter's card is never labelled");
 });

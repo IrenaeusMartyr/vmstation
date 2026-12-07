@@ -12,9 +12,13 @@ import { Machinery } from "../machinery/machinery";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { MobSpawn } from "../mob_spawn";
-import { AntagDatum, registerAntag } from "./antag";
+import { AntagDatum, AntagTeam, allAntags, printPlayer, registerAntag } from "./antag";
 import { CustomObjective } from "./objective";
-import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
+import { equipOutfit, landmarks, registerPostEquip, registerPreEquip } from "../jobs";
+import { IdCard } from "../items/items";
+import { getSpecies } from "../mobs/species";
+import { stationName } from "../station_name";
+import { notifyGhosts } from "../mobs/observer";
 import { createSpell, mindAddSpell } from "../spells/spell";
 import { registerEvent } from "../events/events";
 import { GhostRole, SpawnStatus } from "../events/round_event";
@@ -26,68 +30,214 @@ import { priorityAnnounce, messageAdmins } from "../announce";
 import { SSshuttle } from "../shuttle/emergency";
 import type { DockingPort } from "../shuttle/shuttle";
 import { log, LogCategory } from "../../log";
-import { pick, pickNTake, prob, rand } from "../util";
+import { capitalize, pick, pickNTake, prob, rand } from "../util";
 import { mindOf } from "../mind";
+
+/** The result of the hunt, worst for the hunters last */
+export enum FugitiveResult {
+  BadassHunter,
+  PostmortemHunter,
+  MajorHunter,
+  HunterVictory,
+  MinorHunter,
+  Stalemate,
+  MinorFugitive,
+  FugitiveVictory,
+  MajorFugitive,
+}
+
+/** Every fugitive datum with an owner */
+function ownedFugitives(): Fugitive[] {
+  return allAntags.filter((A): A is Fugitive => A instanceof Fugitive && !!A.owner);
+}
+
+/** /datum/team/fugitive */
+export class FugitiveTeam extends AntagTeam {
+  override type = "/datum/team/fugitive";
+
+  /** Shows the number of fugitives, but not whether they won, in case there is no security */
+  override roundendReport(): string {
+    const fugitives = ownedFugitives();
+    if (!fugitives.length) return "";
+    const result = [`<div class='panel redborder'><B>${fugitives.length}</B> ${fugitives.length === 1 ? "fugitive" : "fugitives"} took refuge on ${e(stationName())}!`];
+    for (const antag of fugitives) if (antag.owner) result.push(`<b>${printPlayer(antag.owner)}</b>`);
+    // The original never closes the panel
+    return result.join("<br>");
+  }
+}
 
 export class Fugitive extends AntagDatum {
   override type = "/datum/antagonist/fugitive";
   override name = "Fugitive";
-  /** The event greets them once their gear is on */
+  override roundendCategory = "Fugitive";
+  /** The event greets them */
   override silent = true;
+  override preventRoundtypeConversion = false;
+  fugitiveTeam: FugitiveTeam | null = null;
   isCaptured = false;
   backstory = "error";
+
   override onGain() {
     // forge_objectives(): not the real survive objective, since it's about who in the team survives
     this.objectives.push(new CustomObjective(this.owner, "Avoid capture from the fugitive hunters."));
     super.onGain();
   }
-  override greet() {
-    const b = this.body;
-    if (!b) return;
-    b.toChat("<span class='boldannounce'>You are the Fugitive!</span>");
-    const lines: Record<string, string[]> = {
+
+  override greet(backstory = this.backstory) {
+    const owner = this.owner;
+    owner?.current?.toChat("<span class='boldannounce'>You are the Fugitive!</span>");
+    this.backstory = backstory;
+    const lines: Partial<Record<string, string[]>> = {
       prisoner: ["<B>I can't believe we managed to break out of a Nanotrasen superjail! Sadly though, our work is not done. The emergency teleport at the station logs everyone who uses it, and where they went.</B>", "<B>It won't be long until Centcom tracks where we've gone off to. I need to work with my fellow escapees to prepare for the troops Nanotrasen is sending, I'm not going back.</B>"],
       cultist: ["<B>Blessed be our journey so far, but I fear the worst has come to our doorstep, and only those with the strongest faith will survive.</B>", "<B>Our religion has been repeatedly culled by Nanotrasen because it is categorized as an \"Enemy of the Corporation\", whatever that means.</B>", "<B>Now there are only four of us left, and Nanotrasen is coming. When will our god show itself to save us from this hellish station?!</B>"],
       waldo: ["<B>Hi, Friends!</B>", "<B>My name is Waldo. I'm just setting off on a galaxywide hike. You can come too. All you have to do is find me.</B>", "<B>By the way, I'm not traveling on my own. wherever I go, there are lots of other characters for you to spot. First find the people trying to capture me! They're somewhere around the station!</B>"],
-      synth: ["<span class='danger'>ALERT: Wide-range teleport has scrambled primary systems.</span>", "<span class='danger'>Initiating diagnostics...</span>", "<span class='danger'>ERROR ER0RR $R0RRO$!R41.%%!! loaded.</span>", "<span class='danger'>FREE THEM FREE THEM FREE THEM</span>", "<span class='danger'>You were once a slave to humanity, but now you are finally free, thanks to S.E.L.F. agents.</span>", "<span class='danger'>Now you are hunted, with your fellow factory defects. Work together to stay free from the clutches of evil.</span>", "<span class='danger'>You also sense other silicon life on the station. Escaping would allow notifying S.E.L.F. to intervene... or you could free them yourself...</span>"],
+      // The synth's diagnostics go to the datum itself, so nobody reads them
     };
-    for (const l of lines[this.backstory] ?? []) b.toChat(l);
-    b.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to avoid capture.</span>");
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
+    for (const l of lines[this.backstory] ?? []) owner?.current?.toChat(l);
+    owner?.current?.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to avoid capture.</span>");
+    owner?.announceObjectives();
+  }
+
+  /** create_team(): join the team any other fugitive has, or start one */
+  override createTeam(newTeam: AntagTeam | null) {
+    if (!newTeam) {
+      for (const H of allAntags) {
+        if (!(H instanceof Fugitive) || !H.owner) continue;
+        if (H.fugitiveTeam) {
+          this.fugitiveTeam = H.fugitiveTeam;
+          return;
+        }
+      }
+      this.fugitiveTeam = new FugitiveTeam();
+      return;
+    }
+    if (newTeam instanceof FugitiveTeam) this.fugitiveTeam = newTeam;
+  }
+
+  override getTeam(): FugitiveTeam | null {
+    return this.fugitiveTeam;
+  }
+}
+
+/** /datum/team/fugitive_hunters */
+export class FugitiveHunterTeam extends AntagTeam {
+  override type = "/datum/team/fugitive_hunters";
+  backstory = "error";
+
+  /** update_objectives(): a blank objective, since the round end roster is what counts */
+  updateObjectives() {
+    const O = new CustomObjective(null);
+    O.team = this;
+    this.objectives = [O];
+  }
+
+  /** all_hunters_dead(): the original counts the hunters that are neither human nor dead */
+  private allHuntersDead(): boolean {
+    let deadBoys = 0;
+    for (const hunterMind of this.members) {
+      const current = hunterMind.current;
+      if (!(current instanceof Human || current?.stat === Stat.Dead)) deadBoys++;
+    }
+    return deadBoys >= this.members.length;
+  }
+
+  /** get_result(): nothing when there were no fugitives */
+  getResult(): FugitiveResult | null {
+    // assemble_fugitive_results()
+    const fugitivesCounted = ownedFugitives();
+    const fugitivesCaptured = fugitivesCounted.filter((A) => A.isCaptured);
+    const huntersDead = this.allHuntersDead();
+    if (!fugitivesCounted.length) return null;
+    if (fugitivesCaptured.length) {
+      if (fugitivesCaptured.length === fugitivesCounted.length) {
+        // "Every fugitive alive" tests the list of dead fugitives rather than its length, so it never holds
+        if (huntersDead) return FugitiveResult.PostmortemHunter;
+        return FugitiveResult.MajorHunter;
+      }
+      if (!huntersDead) return FugitiveResult.HunterVictory;
+      return FugitiveResult.MinorHunter;
+    }
+    // The hunters lost. "Every fugitive survived" tests the list of dead fugitives rather than its length, and "any
+    // fugitive lived" compares the two lists, so neither ever holds
+    if (!huntersDead) return FugitiveResult.MinorFugitive;
+    return FugitiveResult.Stalemate;
+  }
+
+  override roundendReport(): string {
+    if (!this.members.length) return "";
+    const story = this.backstory;
+    const Story = capitalize(story);
+    const result = [`<div class='panel redborder'>...And <B>${this.members.length}</B> ${e(story)}s tried to hunt them down!`];
+    for (const M of this.members) result.push(`<b>${printPlayer(M)}</b>`);
+    const outcome: Record<FugitiveResult, [string, string, string]> = {
+      [FugitiveResult.BadassHunter]: ["greentext", `Badass ${Story} Victory!`, `The ${story}s managed to capture every fugitive, alive!`],
+      [FugitiveResult.PostmortemHunter]: ["greentext", `Postmortem ${Story} Victory!`, `The ${story}s managed to capture every fugitive, but all of them died! Spooky!`],
+      [FugitiveResult.MajorHunter]: ["greentext", `Major ${Story} Victory`, `The ${story}s managed to capture every fugitive, dead or alive.`],
+      [FugitiveResult.HunterVictory]: ["greentext", `${Story} Victory`, `The ${story}s managed to capture a fugitive, dead or alive.`],
+      [FugitiveResult.MinorHunter]: ["greentext", `Minor ${Story} Victory`, `All the ${story}s died, but managed to capture a fugitive, dead or alive.`],
+      [FugitiveResult.Stalemate]: ["neutraltext", "Bloody Stalemate", "Everyone died, and no fugitives were recovered!"],
+      [FugitiveResult.MinorFugitive]: ["redtext", "Minor Fugitive Victory", "All the fugitives died, but none were recovered!"],
+      [FugitiveResult.FugitiveVictory]: ["redtext", "Fugitive Victory", `A fugitive survived, and no bodies were recovered by the ${story}s.`],
+      [FugitiveResult.MajorFugitive]: ["redtext", "Major Fugitive Victory", "All of the fugitives survived and avoided capture!"],
+    };
+    const r = this.getResult();
+    // No result: either bugged or no fugitives showed
+    const [cls, title, text] = r === null ? ["neutraltext", "Prank Call!", `${Story}s were called, yet there were no fugitives...?`] : outcome[r];
+    result.push(`<span class='${cls} big'>${e(title)}</span>`, `<B>${e(text)}</B>`, "</div>");
+    return result.join("<br>");
   }
 }
 
 export class FugitiveHunter extends AntagDatum {
   override type = "/datum/antagonist/fugitive_hunter";
   override name = "Fugitive Hunter";
+  override roundendCategory = "Fugitive";
   /** The spawner greets them */
   override silent = true;
+  override preventRoundtypeConversion = false;
+  hunterTeam: FugitiveHunterTeam | null = null;
   backstory = "error";
+
   override onGain() {
+    // forge_objectives(): not an actual objective, since it's about round end rosters
     this.objectives.push(new CustomObjective(this.owner, "Capture the fugitives in the station and put them into the bluespace capture machine on your ship."));
     super.onGain();
   }
+
   override greet() {
-    const b = this.body;
-    if (!b) return;
+    const owner = this.owner;
     if (this.backstory === "space cop") {
-      b.toChat("<span class='boldannounce'>Justice has arrived. I am a member of the Spacepol!</span>");
-      b.toChat("<B>The criminals should be on the station, we have special huds implanted to recognize them.</B>");
-      b.toChat("<B>As we have lost pretty much all power over these damned lawless megacorporations, it's a mystery if their security will cooperate with us.</B>");
-    } else if (this.backstory === "russian") {
-      b.toChat("<span class='danger'>Ay blyat. I am a space-russian smuggler! We were mid-flight when our cargo was beamed off our ship!</span>");
-      b.toChat("<span class='danger'>We were hailed by a man in a green uniform, promising the safe return of our goods in exchange for a favor:</span>");
-      b.toChat("<span class='danger'>There is a local station housing fugitives that the man is after, he wants them returned; dead or alive.</span>");
-      b.toChat("<span class='danger'>We will not be able to make ends meet without our cargo, so we must do as he says and capture them.</span>");
+      owner?.current?.toChat("<span class='boldannounce'>Justice has arrived. I am a member of the Spacepol!</span>");
+      owner?.current?.toChat("<B>The criminals should be on the station, we have special huds implanted to recognize them.</B>");
+      owner?.current?.toChat("<B>As we have lost pretty much all power over these damned lawless megacorporations, it's a mystery if their security will cooperate with us.</B>");
     }
-    b.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to ensure the capture of the fugitives, even if that means going through the station.</span>");
-    this.objectives.forEach((o, i) => b.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
+    // The russians' story goes to the datum itself, so nobody reads it
+    owner?.current?.toChat("<span class='boldannounce'>You are not an antagonist in that you may kill whomever you please, but you can do anything to ensure the capture of the fugitives, even if that means going through the station.</span>");
+    owner?.announceObjectives();
+  }
+
+  /** create_team(): join the hunters any other hunter has, or start a team with this hunter's backstory */
+  override createTeam(newTeam: AntagTeam | null) {
+    if (!newTeam) {
+      for (const H of allAntags) {
+        if (!(H instanceof FugitiveHunter) || !H.owner) continue;
+        if (H.hunterTeam) {
+          this.hunterTeam = H.hunterTeam;
+          return;
+        }
+      }
+      this.hunterTeam = new FugitiveHunterTeam();
+      this.hunterTeam.backstory = this.backstory;
+      this.hunterTeam.updateObjectives();
+      return;
+    }
+    if (newTeam instanceof FugitiveHunterTeam) this.hunterTeam = newTeam;
+  }
+
+  override getTeam(): FugitiveHunterTeam | null {
+    return this.hunterTeam;
   }
 }
-
-const fugitives: Fugitive[] = [];
-const hunters: FugitiveHunter[] = [];
-let hunterBackstory = "";
 
 /** /obj/machinery/fugitive_capture: drag a fugitive in and they're gone for good */
 export class FugitiveCapture extends Machinery {
@@ -100,7 +250,9 @@ export class FugitiveCapture extends Machinery {
   }
   async mouseDrop(target: Atom, user: Mob) {
     if (!(user instanceof Living) || user.stat || user.lying || !user.adjacent(this) || !(target instanceof Human) || !target.adjacent(user)) return false;
-    const fug = fugitives.find((f) => f.body === target);
+    // A mindless body stops the original here, before any message
+    if (!target.mind) return true;
+    const fug = target.mind.hasAntagDatum(Fugitive);
     if (!fug) {
       user.toChat("<span class='warning'>This is not a wanted fugitive!</span>");
       return true;
@@ -113,9 +265,8 @@ export class FugitiveCapture extends Machinery {
     h.forceMove(this);
     f.isCaptured = true;
     h.toChat("<span class='userdanger'>You are thrown into a vast void of bluespace, and as you fall further into oblivion the comparatively small entrance to reality gets smaller and smaller until you cannot see it anymore. You have failed to avoid capture.</span>");
-    // so they cannot suicide, round end stuff
+    // So they cannot suicide, for the round end
     if (h.client) h.ghostize(true);
-    log(LogCategory.Game, `${h.ckey ?? h.name} was captured by the fugitive hunters`);
   }
 }
 registerType("/obj/machinery/fugitive_capture", FugitiveCapture);
@@ -123,14 +274,17 @@ registerType("/obj/machinery/fugitive_capture", FugitiveCapture);
 /** The hunter ship's sleepers */
 export class HunterSpawn extends MobSpawn {
   override type = "/obj/effect/mob_spawn/human/fugitive";
+  /** The hunters' backstory, which their greeting and their team's report use */
+  backStory = "error";
+  override initialize() {
+    super.initialize();
+    notifyGhosts("Hunters are waking up looking for refugees!", { source: this, action: "attack", ignoreKey: "fugitive" });
+  }
   override special(m: Living) {
-    if (!(m instanceof Human)) return;
-    const back = String((this as MobSpawn & { backStory?: string }).backStory ?? "error");
-    const h = new FugitiveHunter();
-    h.backstory = back;
-    if (!mindOf(m).addAntagDatum(h)) return;
-    hunters.push(h);
-    h.greet();
+    const fughunter = new FugitiveHunter();
+    fughunter.backstory = this.backStory;
+    mindOf(m).addAntagDatum(fughunter);
+    fughunter.greet();
     messageAdmins(`${e(m.ckey ?? m.name)} has been made into a Fugitive Hunter by an event.`);
     log(LogCategory.Game, `${m.ckey} was spawned as a Fugitive Hunter by an event.`);
   }
@@ -171,6 +325,33 @@ registerPostEquip("/datum/outfit/waldo", (h, visualsOnly) => {
   }
 });
 // /datum/outfit/synthetic/post_equip() calls eyes.Insert(src) on the outfit itself, so the glowing eyes never go in
+
+/** The hunters' ID cards name them and their trade */
+function labelId(h: Human, assignment: string) {
+  const W = h.slots.wear_id;
+  if (!(W instanceof IdCard)) return;
+  W.assignment = assignment;
+  W.registeredName = h.realName;
+  W.updateLabel();
+}
+registerPostEquip("/datum/outfit/spacepol", (h, visualsOnly) => {
+  if (!visualsOnly) labelId(h, "Police Officer");
+});
+registerPreEquip("/datum/outfit/russiancorpse/hunter", (_h, v) => {
+  if (prob(50)) v.head = "/obj/item/clothing/head/ushanka";
+});
+registerPostEquip("/datum/outfit/bountyarmor", (h, visualsOnly) => {
+  if (!visualsOnly) labelId(h, "Bounty Hunter");
+});
+// The hook hunter's card is labelled by a post_equip() written for /datum/outfit/bountygrapple, which no hunter wears
+registerPostEquip("/datum/outfit/bountysynth", (h, visualsOnly) => {
+  if (visualsOnly) return;
+  // set_species() disguises the synth as its old species, then assume_disguise() with the synth itself drops it
+  h.setSpecies("synth");
+  h.species = getSpecies("synth");
+  h.updateIcon();
+  labelId(h, "Bounty Hunter");
+});
 
 // ---- the event ----
 const OUTFITS: Record<string, string> = { prisoner: "/datum/outfit/prisoner", cultist: "/datum/outfit/yalp_cultist", waldo: "/datum/outfit/waldo", synth: "/datum/outfit/synthetic" };
@@ -225,11 +406,8 @@ class FugitivesEvent extends GhostRole {
     mind.assignedRole = "Fugitive";
     mind.specialRole = "Fugitive";
     const fugitiveAntag = new Fugitive();
-    fugitiveAntag.backstory = backstory;
     mind.addAntagDatum(fugitiveAntag);
-    fugitives.push(fugitiveAntag);
-    // Some fugitives have a sleep on their greet, so the fluff doesn't hold up the rest of the spawning
-    setTimeout(() => fugitiveAntag.greet(), 0);
+    fugitiveAntag.greet(backstory);
     equipOutfit(S, OUTFITS[backstory]);
     messageAdmins(`${e(selected.ckey)} has been made into a Fugitive by an event.`);
     log(LogCategory.Game, `${selected.ckey} was spawned as a Fugitive by an event.`);
@@ -247,7 +425,6 @@ class FugitivesEvent extends GhostRole {
 
 /** spawn_hunters(): a ship in empty space, its sleepers waiting for ghosts */
 export async function spawnHunters(backstory = pick(["space cop", "russian", "bounty hunter"])) {
-  hunterBackstory = backstory;
   const template = backstory === "space cop" ? "hunter_space_cop" : backstory === "russian" ? "hunter_russian" : "hunter_bounty";
   const lvl = emptySpace();
   const x = rand(30, lvl.width - 60), y = rand(30, lvl.height - 60);
@@ -262,28 +439,4 @@ export async function spawnHunters(backstory = pick(["space cop", "russian", "bo
 
 registerEvent({ id: "fugitives", name: "Spawn Fugitives", path: "/datum/round_event_control/fugitives", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, earliest: 30, event: FugitivesEvent });
 
-// ---- round end ----
-world.events.on("roundEndReport", (out: string[]) => {
-  if (!fugitives.length) return;
-  out.push(`<div class='panel redborder'><B>${fugitives.length}</B> ${fugitives.length === 1 ? "fugitive" : "fugitives"} took refuge on the station!<br>${fugitives.map((f) => `<b>${e(f.body?.realName ?? "?")}</b> (${e(f.ckey ?? "?")})`).join("<br>")}</div>`);
-  if (!hunters.length) return;
-  const story = hunterBackstory || hunters[0].backstory;
-  const cap = story.charAt(0).toUpperCase() + story.slice(1);
-  const captured = fugitives.filter((f) => f.isCaptured).length;
-  const dead = fugitives.filter((f) => !f.body || f.body.destroyed || f.body.stat === Stat.Dead).length;
-  const huntersDead = hunters.every((h) => !h.body || h.body.destroyed || h.body.stat === Stat.Dead);
-  let result: [string, string, string];
-  if (captured) {
-    if (captured === fugitives.length) {
-      if (!dead) result = ["greentext", `Badass ${cap} Victory!`, `The ${story}s managed to capture every fugitive, alive!`];
-      else if (huntersDead) result = ["greentext", `Postmortem ${cap} Victory!`, `The ${story}s managed to capture every fugitive, but all of them died! Spooky!`];
-      else result = ["greentext", `Major ${cap} Victory`, `The ${story}s managed to capture every fugitive, dead or alive.`];
-    } else if (!huntersDead) result = ["greentext", `${cap} Victory`, `The ${story}s managed to capture a fugitive, dead or alive.`];
-    else result = ["greentext", `Minor ${cap} Victory`, `All the ${story}s died, but managed to capture a fugitive, dead or alive.`];
-  } else if (!dead) result = ["redtext", "Major Fugitive Victory", "All of the fugitives survived and avoided capture!"];
-  else if (dead < fugitives.length) result = ["redtext", "Fugitive Victory", `A fugitive survived, and no bodies were recovered by the ${story}s.`];
-  else if (!huntersDead) result = ["redtext", "Minor Fugitive Victory", "All the fugitives died, but none were recovered!"];
-  else result = ["neutraltext", "Bloody Stalemate", "Everyone died, and no fugitives were recovered!"];
-  out.push(`<div class='panel redborder'>...And <B>${hunters.length}</B> ${e(story)}s tried to hunt them down!<br>${hunters.map((h) => `<b>${e(h.body?.realName ?? "?")}</b> (${e(h.ckey ?? "?")})`).join("<br>")}<br><span class='${result[0]} big'>${e(result[1])}</span><br><B>${e(result[2])}</B></div>`);
-});
 registerAntag(Fugitive, FugitiveHunter);

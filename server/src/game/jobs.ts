@@ -580,6 +580,10 @@ function outfitHandler(table: Map<string, OutfitProc>, outfit: string): OutfitPr
 export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: boolean, outfit: string) => void) {
   POST_EQUIP.set(outfit, (h, _v, visualsOnly) => fn(h, visualsOnly, outfit));
 }
+/** An outfit's pre_equip(), which can change the outfit's slots before anything is worn */
+export function registerPreEquip(outfit: string, fn: (h: Human, v: OutfitVars) => void) {
+  PRE_EQUIP.set(outfit, (h, v) => fn(h, v));
+}
 /** A job outfit's pre_equip() and post_equip(), each run after /datum/outfit/job's own as the original's ..() does */
 export function registerJobOutfit(outfit: string, procs: { pre?: OutfitProc; post?: OutfitProc }) {
   const pre = procs.pre;
