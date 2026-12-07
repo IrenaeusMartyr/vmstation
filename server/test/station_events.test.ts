@@ -26,6 +26,8 @@ test("station events", async () => {
 
   SSevents.trigger("spontaneous_appendicitis");
   assert.ok(diseasesOf(h).some((i: any) => i.def.id === "appendicitis"), "appendicitis");
+  // The fake virus picks from the player list
+  (world.players as Set<any>).add(new Proxy({ mob: h, ckey: "eventtester", prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) }));
   SSevents.trigger("fake_virus");
   assert.ok(hasStatus(h, "fake_virus"), "imaginary symptoms");
   assert.ok(infect(h, "magnitis") && infect(h, "brainrot"), "the outbreak diseases exist");
@@ -44,4 +46,50 @@ test("station events", async () => {
   for (const id of ["camera_failure", "processor_overload", "mice_migration", "brain_trauma", "disease_outbreak", "high_priority_bounty", "anomaly_grav", "vent_clog", "grey_tide", "meteor_wave_meaty", "major_dust", "space_dust"]) assert.ok(SSevents.trigger(id), id);
   stopTimedEvents();
   assert.equal(typeof SE.triggerMigration, "function");
+
+  const { eventsRunning } = await import("../src/game/events/events");
+  const latest = () => eventsRunning().at(-1) as any;
+  const runOut = (E: any) => {
+    for (let i = 0; i < 200 && eventsRunning().includes(E); i++) E.process();
+  };
+
+  // High priority bounty: a new bounty worth three times its reward
+  const { bounties } = await import("../src/game/cargo/bounties");
+  const before = bounties.length;
+  SSevents.trigger("high_priority_bounty");
+  runOut(latest());
+  assert.equal(bounties.length, before + 1, "a new bounty");
+  assert.ok(bounties.at(-1)!.highPriority, "marked high priority");
+
+  // Grey tide: the doors of the picked departments open and stay locked open
+  SSevents.trigger("grey_tide");
+  const tide = latest();
+  assert.ok(tide.areasToOpen.length, "picked some departments");
+  const doorArea = tide.areasToOpen.find((A: any) => A.turfs.some((T: any) => T.contents.some((c: any) => c.isType("/obj/machinery/door/airlock") && !c.criticalMachine)));
+  runOut(tide);
+  if (doorArea) {
+    const door = doorArea.turfs.flatMap((T: any) => T.contents).find((c: any) => c.isType("/obj/machinery/door/airlock") && !c.criticalMachine && !c.emagged);
+    assert.ok(door.locked && (door.operating || !door.density), "opened and bolted");
+  }
+
+  // Plasma decontamination: smoke from the vents turns plasma into nitrogen
+  const { airOf } = await import("../src/game/atmos/air");
+  const ventT = world.level(world.stationZ)!.turfs.find((t: any) => t?.isType("/turf/open/floor") && airOf(t) && !t.contents.some((c: any) => c.density))!;
+  const vent = world.spawn<any>("/obj/machinery/atmospherics/components/unary/vent_scrubber", ventT);
+  const air = airOf(ventT)!;
+  air.gases.plasma = 50;
+  SSevents.trigger("vent_clog_plasma_decon");
+  const decon = latest();
+  assert.ok(decon.vents.includes(vent), "our vent is on the list");
+  runOut(decon);
+  assert.ok(!air.gases.plasma, "the plasma is gone");
+
+  // The anomaly events throw when there's nowhere to put one, and spawn it otherwise
+  SSevents.trigger("anomaly_grav");
+  const anomaly = latest();
+  if (anomaly) {
+    runOut(anomaly);
+    assert.ok(anomaly.impactArea, "an area was picked");
+  }
+  stopTimedEvents();
 });

@@ -132,6 +132,14 @@ export class SimpleAnimal extends Living {
    */
   /** toggle_ai(AI_OFF): frozen in time, or otherwise switched off */
   aiOff = false;
+  /** del_on_death: gone the moment it dies */
+  delOnDeath = 0;
+
+  /** sentience_act(): called when the animal gains a mind of its own (sentience potions, the sentience event) */
+  sentienceAct() {
+    // To prevent any weirdness
+    this.aiOff = true;
+  }
 
   /** Called after an alien's attack_alien() on this animal (the securitron turns on its attacker) */
   afterAttackAlien(_user: Mob) {}
@@ -210,6 +218,7 @@ export class SimpleAnimal extends Living {
     this.density = false;
     this.layer = 3.8;
     if (this.deathsound) this.playSound(this.deathsound, 50, true);
+    if (this.delOnDeath && !this.destroyed) this.addTimer(() => this.qdel(), 1);
   }
 
   override revive(fullHeal = false) {
@@ -332,7 +341,6 @@ export class HostileAnimal extends SimpleAnimal {
   /** Don't come closer than this */
   minimumDistance = 1;
   iconAggro: string | null = null;
-  delOnDeath = 0;
 
   override initialize() {
     super.initialize();
@@ -372,11 +380,6 @@ export class HostileAnimal extends SimpleAnimal {
     if (this.projectilesound) this.playSound(this.projectilesound, 100, true);
     combatHooks.fireProjectile(type, from, t, this);
   }
-  override death(gibbed = false) {
-    super.death(gibbed);
-    if (this.delOnDeath && !this.destroyed) this.addTimer(() => this.qdel(), 1);
-  }
-
   findTarget(): Living | null {
     let best: Living | null = null;
     let bestD = Infinity;

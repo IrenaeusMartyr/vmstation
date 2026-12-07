@@ -64,6 +64,8 @@ test("minebot", async () => {
   ai.afterSuccess(user, bot);
   assert.equal(bot.maxHealth, 130);
   assert.equal(bot.meleeDamageUpper, 16);
+  // sentience_act(): a mind of its own knows where it is shooting
+  bot.sentienceAct();
   assert.equal(bot.checkFriendlyFire, false);
   // An ordinary sentience potion won't take
   const msgs: string[] = [];

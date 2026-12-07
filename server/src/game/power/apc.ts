@@ -17,7 +17,7 @@ import { EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Stat } from "../../engine/mob";
-import { BROKEN, MAINT, NOPOWER } from "../machinery/machinery";
+import { BROKEN, MAINT, Machinery, NOPOWER } from "../machinery/machinery";
 import { NODECONSTRUCT_1 } from "../machinery/construction";
 import { PowerMachine, Terminal, CableCoil, getCableNode, electrocuteMob, displayPower, CELLRATE, CHARGELEVEL } from "./power";
 import { Cell } from "./cell";
@@ -1394,7 +1394,7 @@ export class Apc extends PowerMachine implements UIHost {
   energyFail(duration: number) {
     const A = this.area;
     if (!A) return;
-    for (const T of A.turfs) for (const M of T.contents) if ((M as Atom & { criticalMachine?: boolean }).criticalMachine) return;
+    for (const T of A.turfs) for (const M of T.contents) if (M instanceof Machinery && M.criticalMachine) return;
     for (const AI of world.mobs) if (AI.isType("/mob/living/silicon/ai") && AI.getTurf()?.area === A) return;
     this.failureTimer = Math.max(this.failureTimer, Math.round(duration));
   }

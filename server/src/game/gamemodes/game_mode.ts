@@ -6,6 +6,7 @@
 // The round start goes: canStart() with the ready players, preSetup() picks the antagonists (and marks the
 // jobs they can't have), the jobs are divided, the crew is spawned, then postSetup() gives the antagonists their
 // roles and starts the intercept report timer.
+import { isBannedFrom } from "../ghost_poll";
 import { world } from "../../engine/world";
 import { Datum } from "../../engine/datum";
 import { Stat, type Mob } from "../../engine/mob";
@@ -514,14 +515,6 @@ function pickWeightAllowZero(weights: Map<string, number>): string | null {
   return entries.length ? pickWeighted(entries) : null;
 }
 
-/** is_banned_from(ckey, list(role, ROLE_SYNDICATE)) */
-function isBannedFrom(p: Player, role: SpecialRole): boolean {
-  for (const name of [role, "Syndicate"]) {
-    const ban = p.roleBans.get(name);
-    if (ban && (ban.until === 0 || ban.until > Date.now())) return true;
-  }
-  return false;
-}
 
 /** is_centcom_level() */
 function isCentcomLevel(z: number): boolean {

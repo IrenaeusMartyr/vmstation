@@ -36,6 +36,8 @@ export class Machinery extends Obj {
   /** 1 = equip, 2 = light, 3 = environ (original numbers so the typetree works) */
   powerChannel = 1;
   panelOpen = false;
+  /** critical_machine: exempts its area from the grid check, and an airlock from the grey tide */
+  criticalMachine = false;
   /** A mob inside us (cryo, sleeper, cloner) */
   occupant: Mob | null = null;
   /** circuit board this was built from */

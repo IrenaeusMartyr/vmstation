@@ -89,6 +89,11 @@ export class Living extends Mob {
   set earDeaf(v: number) {
     this._earDeaf = v;
   }
+  /** InCritical() */
+  inCritical() {
+    return this.health <= this.critThreshold && (this.stat === Stat.SoftCrit || this.stat === Stat.Unconscious);
+  }
+
   /** Deafness wears off by itself; a carbon's ears count it down instead */
   tickDeafness(seconds: number) {
     if (this.earDeaf) this.earDeaf = Math.max(0, this.earDeaf - seconds);

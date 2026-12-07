@@ -8,6 +8,11 @@ import { resolvedVars } from "../../engine/typetree";
 import { Stat } from "../../engine/mob";
 import { notifyGhosts, Observer } from "../mobs/observer";
 import { Human } from "../mobs/human";
+import type { Mob } from "../../engine/mob";
+import type { Player } from "../../net/player";
+import { messageAdmins } from "../announce";
+import { pollGhostCandidates } from "../ghost_poll";
+import { shuffle } from "../util";
 
 /** SSevents wait: 20 deciseconds */
 export const EVENT_TICK_MS = 2000;
@@ -44,6 +49,8 @@ export interface EventControlInfo {
   name: string;
   /** alert_observers: ghosts and admins hear about this event */
   alertObservers: boolean;
+  /** control.occurrences--: an event that never happened doesn't count */
+  refund?(): void;
 }
 
 /** /datum/round_event. Times are in event ticks (two seconds) */
@@ -128,6 +135,70 @@ export class RoundEvent {
   /** kill(): no more processing */
   kill() {
     runningEvents.delete(this);
+  }
+}
+
+/** The outcomes of a ghost role event's spawn_role() */
+export enum SpawnStatus {
+  /** The conditions aren't right yet; try again later */
+  WaitingForSomething,
+  NotEnoughPlayers,
+  MapError,
+  Successful,
+}
+
+/** MAX_SPAWN_ATTEMPT */
+const MAX_SPAWN_ATTEMPT = 3;
+
+/** /datum/round_event/ghost_role: polls ghosts and puts the volunteers into something */
+export abstract class GhostRole extends RoundEvent {
+  static override readonly TYPE: string = "/datum/round_event/ghost_role";
+  /** Candidates asked before the ghosts, in priority order */
+  priorityCandidates: Player[] = [];
+  minimumRequired = 1;
+  roleName = "debug rat with cancer";
+  spawnedMobs: Mob[] = [];
+  status: SpawnStatus | null = null;
+
+  override start() {
+    void this.trySpawning();
+  }
+
+  /** try_spawning(): the event does not run on until the spawning has been attempted */
+  async trySpawning(retry = 0) {
+    this.processing = false;
+    this.status = await this.spawnRole();
+    if (this.status === SpawnStatus.WaitingForSomething) {
+      if (retry >= MAX_SPAWN_ATTEMPT) {
+        messageAdmins(`${this.roleName} event has exceeded maximum spawn attempts. Aborting and refunding.`);
+        this.control.refund?.();
+        return;
+      }
+      // DM's 2^retry is a bitwise XOR
+      const waittime = 300 * (2 ^ retry);
+      messageAdmins(`The event will not spawn a ${this.roleName} until certain conditions are met. Waiting ${waittime / 10}s and then retrying.`);
+      setTimeout(() => void this.trySpawning(retry + 1), waittime * 100);
+      return;
+    }
+    if (this.status === SpawnStatus.MapError) messageAdmins(`${this.roleName} cannot be spawned due to a map error.`);
+    else if (this.status === SpawnStatus.NotEnoughPlayers) messageAdmins(`${this.roleName} cannot be spawned due to lack of players signing up.`);
+    else if (this.spawnedMobs.length) {
+      messageAdmins(`${this.roleName} spawned successfully.`);
+      for (const M of this.spawnedMobs) this.announceToGhosts(M);
+    } else {
+      messageAdmins(`${this.roleName} spawned successfully.`);
+      messageAdmins("No mobs found in the `spawned_mobs` list, this is a bug.");
+    }
+    this.processing = true;
+  }
+
+  /** spawn_role(): put the candidates into their bodies */
+  protected abstract spawnRole(): Promise<SpawnStatus>;
+
+  /** get_candidates(): the priority candidates first, then the ghosts who volunteered, shuffled */
+  protected async getCandidates(jobban: string | null, beSpecial: string | null): Promise<Player[]> {
+    const regular = this.priorityCandidates.length < this.minimumRequired ? await pollGhostCandidates(`Do you wish to be considered for the special role of '${this.roleName}'?`, jobban, beSpecial) : [];
+    return [...this.priorityCandidates, ...shuffle(regular)];
   }
 }
 

@@ -191,6 +191,13 @@ export const AIRLOCK_SECURITY_NONE = 0;
 /** airlocks. Access, bolts, wires, emags, crowbars, the full ss13 experience */
 export class Airlock extends Door implements UIHost {
   override type = "/obj/machinery/door/airlock";
+  /** prison_open(): the grey tide opens it and leaves it locked open */
+  prisonOpen() {
+    if (this.emagged) return;
+    this.locked = false;
+    this.open();
+    this.locked = true;
+  }
   /** A pAI's data cable jacks into the airlock's data port */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (item.isType("/obj/item/pai_cable")) {

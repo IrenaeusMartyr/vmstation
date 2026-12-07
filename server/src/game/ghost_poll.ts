@@ -9,9 +9,27 @@ import { registerUI } from "./ui";
 const polls = new Map<number, Set<Player>>();
 let nextPoll = 1;
 export function pollGhosts(question: string, seconds = 30): Promise<Player[]> {
+  return pollObservers(question, seconds, () => true);
+}
+
+/** is_banned_from(ckey, list(role, ROLE_SYNDICATE)) */
+export function isBannedFrom(p: Player, role: string): boolean {
+  for (const name of [role, "Syndicate"]) {
+    const ban = p.roleBans.get(name);
+    if (ban && (ban.until === 0 || ban.until > Date.now())) return true;
+  }
+  return false;
+}
+
+/** pollGhostCandidates(): only ghosts who opted into the role and aren't banned from it are asked */
+export function pollGhostCandidates(question: string, jobbanType: string | null, beSpecialFlag: string | null, seconds = 30): Promise<Player[]> {
+  return pollObservers(question, seconds, (p) => (!beSpecialFlag || !!p.prefs?.beSpecial?.includes(beSpecialFlag)) && (!jobbanType || !isBannedFrom(p, jobbanType)));
+}
+
+function pollObservers(question: string, seconds: number, eligible: (p: Player) => boolean): Promise<Player[]> {
   const id = nextPoll++;
   polls.set(id, new Set());
-  for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Volunteer)</a></span>`);
+  for (const p of world.players) if (p.mob instanceof Observer && eligible(p)) p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Volunteer)</a></span>`);
   return new Promise((resolve) => setTimeout(() => {
     const out = [...(polls.get(id) ?? [])].filter((p) => p.mob instanceof Observer);
     polls.delete(id);

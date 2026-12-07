@@ -380,11 +380,12 @@ export class DoorTimer extends Machinery {
     this.maptext = `${minutes}:00`;
     log(LogCategory.Game, `${user.ckey} set brig timer ${this.mapId} to ${minutes} minutes`);
   }
-  release() {
+  /** timer_end(): forced releases (the grey tide) don't announce it */
+  release(forced = false) {
     this.releaseAt = 0;
     this.maptext = null;
     for (const d of this.doors()) d.open(true);
-    this.say("Timer has expired. Releasing prisoner.");
+    if (!forced) this.say("Timer has expired. Releasing prisoner.");
   }
   override process(seconds: number) {
     super.process(seconds);

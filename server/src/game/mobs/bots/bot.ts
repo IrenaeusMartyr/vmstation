@@ -212,6 +212,9 @@ export abstract class Bot extends SimpleAnimal {
   allowPai = true;
   botName = "";
   playerAccess: number[] = [];
+  override sentienceAct() {
+    this.faction = this.faction.filter((f) => f !== "silicon");
+  }
   /** 0: normal, 1: controls bypassed, 2: hostile for good */
   emagged = 0;
   prevAccess: number[] = [];

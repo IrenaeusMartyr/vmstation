@@ -82,6 +82,9 @@ export class Statue extends HostileAnimal {
   cannotBeSeen = true;
   /** Whoever made it, and isn't attacked by it */
   creator: Living | null = null;
+  override sentienceAct() {
+    this.faction = this.faction.filter((f) => f !== "neutral");
+  }
   override initialize() {
     super.initialize();
     this.gender = "neuter";

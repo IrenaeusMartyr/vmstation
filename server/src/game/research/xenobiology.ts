@@ -263,6 +263,7 @@ registerUI("sentience", (p, action, params) => {
   if (sm.destroyed || sm.client || sm.stat) return;
   pot.beingUsed = false;
   p.setMob(sm);
+  sm.sentienceAct();
   sm.toChat("<span class='warning'>All at once it makes sense: you know what you are and who you are! Self awareness is yours!</span>");
   sm.toChat(`<span class='userdanger'>You are grateful to be self aware and owe ${e(user.realName || user.name)} a great debt. Serve ${e(user.realName || user.name)}, and assist them in completing their goals at any cost.</span>`);
   user.toChat(`<span class='notice'>${e(sm.name)} accepts ${e(pot.name)} and suddenly becomes attentive and aware. It worked!</span>`);
@@ -295,9 +296,11 @@ registerUI("transference", (p, action, params) => {
     return;
   }
   user.toChat(`<span class='notice'>You drink the potion then place your hands on ${e(sm.name)}...</span>`);
-  sm.faction = [...((user as Living & { faction?: string[] }).faction ?? ["neutral"])];
   const oldName = user.realName || user.name;
   p.setMob(sm);
+  sm.faction = [...((user as Living & { faction?: string[] }).faction ?? ["neutral"])];
+  // Same deal here as with sentience
+  sm.sentienceAct();
   user.death();
   sm.toChat(`<span class='notice'>In a quick flash, you feel your consciousness flow into ${e(sm.name)}!</span>`);
   sm.toChat(`<span class='warning'>You are now ${e(sm.name)}. Your allegiances, alliances, and role is still the same as it was prior to consciousness transfer!</span>`);

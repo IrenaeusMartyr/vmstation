@@ -4,7 +4,8 @@
 // choke, and halves the laser beams passing through; sleeping smoke puts them to sleep; chemical smoke carries
 // reagents, touching everything it covers and being breathed in. Internals, a gas mask or no need to breathe protect.
 import { world } from "../../engine/world";
-import type { Atom } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import { distance } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
 import { Obj } from "../../engine/obj";
@@ -21,6 +22,8 @@ import { ReagentMethod } from "../reagents/reagent";
 import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import { pick } from "../util";
+import { airOf, airUpdateTurf, Hotspot } from "../atmos/air";
+import { Scrubber, VentPump } from "../atmos/unary_devices";
 
 const CARDINALS = [1, 2, 4, 8];
 /** BLOCK_GAS_SMOKE_EFFECT: masks, glasses and helmets that keep smoke out */
@@ -230,6 +233,61 @@ export class SmokeSpread {
     S.amount = this.amount;
     if (S.amount) S.spreadSmoke();
   }
+}
+
+/** /datum/effect_system/smoke_spread/freezing: nanofrost. Chills the air around it, turns plasma into nitrogen, puts out fires and freezes vents shut */
+export class FreezingSmokeSpread extends SmokeSpread {
+  blast = 0;
+  temperature = 2;
+  weldvents = true;
+  distcheck = true;
+  constructor() {
+    super("/obj/effect/particle_effect/smoke/freezing");
+  }
+  /** set_up(radius, loca, blast_radius) */
+  override setUp(radius = 5, loca: Atom | null, blastRadius = 0) {
+    super.setUp(radius, loca);
+    this.blast = blastRadius;
+    return this;
+  }
+  /** Chilled() */
+  private chilled(T: Turf) {
+    if (!T.isType("/turf/open")) return;
+    const G = airOf(T);
+    if (G) {
+      // Otherwise we'd get silliness like people using Nanofrost to kill people through walls with cold air
+      if (!this.distcheck || (this.location && distance(T, this.location) < this.blast)) G.temperature = this.temperature;
+      airUpdateTurf(T);
+      for (const H of [...T.contents]) if (H instanceof Hotspot) H.qdel();
+      if (G.gases.plasma) {
+        G.gases.nitrogen = (G.gases.nitrogen ?? 0) + G.gases.plasma;
+        G.gases.plasma = 0;
+        G.garbageCollect();
+      }
+    }
+    if (this.weldvents) {
+      for (const U of T.contents) {
+        // Must be an unwelded vent pump or vent scrubber
+        if (!(U instanceof VentPump || U instanceof Scrubber) || U.welded) continue;
+        U.welded = true;
+        U.updateIcon();
+        U.visibleMessage(`<span class='danger'>${escapeHtml(U.name)} was frozen shut!</span>`);
+      }
+    }
+    for (const L of T.contents) if (L instanceof Living) L.extinguish();
+    for (const I of T.contents) if (I instanceof Item) (I as Item & { extinguish?(): void }).extinguish?.();
+  }
+  override start() {
+    if (this.blast && this.location) for (const T of world.turfsInRange(this.location, this.blast)) this.chilled(T);
+    super.start();
+  }
+}
+
+/** /datum/effect_system/smoke_spread/freezing/decon: room temperature, and leaves the vents alone */
+export class DeconSmokeSpread extends FreezingSmokeSpread {
+  override temperature = 293.15;
+  override distcheck = false;
+  override weldvents = false;
 }
 
 /** /datum/effect_system/smoke_spread/chem: carries a copy of the reagents, coloured by them, and tells the admins */

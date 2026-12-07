@@ -246,8 +246,9 @@ export class MiningDrone extends HostileAnimal {
     this.visibleMessage(`<span class='danger'>${e(this.name)} blows apart!</span>`);
     super.death(gibbed);
   }
-  /** sentience_act(): a mind of its own knows where it is shooting */
-  onSentience() {
+  /** A mind of its own knows where it is shooting */
+  override sentienceAct() {
+    super.sentienceAct();
     this.checkFriendlyFire = false;
   }
   /** Kinetic bolts with the passthrough mod, and destabilizer shots, fly straight through */
@@ -295,7 +296,6 @@ export class MinebotAIUpgrade extends SentiencePotion {
     sm.moveToDelay = (base.moveToDelay ?? 10) + (v.baseSpeedAdd ?? 1);
     if (sm.storedGun) sm.storedGun.overheatTime += v.baseCooldownAdd ?? 10;
     sm.updateHealth();
-    sm.onSentience();
   }
 }
 

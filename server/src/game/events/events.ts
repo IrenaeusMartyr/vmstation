@@ -264,8 +264,7 @@ class HeartAttack extends RoundEvent {
     for (const p of shuffle([...world.players])) {
       const H = p.mob;
       if (!(H instanceof Human) || !H.client || H.stat === Stat.Dead) continue;
-      const inCritical = H.health <= H.critThreshold && (H.stat === Stat.SoftCrit || H.stat === Stat.Unconscious);
-      if (inCritical || !canHeartattack(H) || hasStatus(H, "exercised") || diseasesOf(H).some((D) => D.path === "/datum/disease/heart_failure") || undergoingCardiacArrest(H)) continue;
+      if (H.inCritical() || !canHeartattack(H) || hasStatus(H, "exercised") || diseasesOf(H).some((D) => D.path === "/datum/disease/heart_failure") || undergoingCardiacArrest(H)) continue;
       // Multiple junk food items recently
       contestants.set(H, H.satiety <= -60 ? 3 : 1);
     }
@@ -543,7 +542,7 @@ class EventSubsystem extends Subsystem {
       if (e.event) {
         const E = new e.event();
         E.currentPlayers = getActivePlayerCount(true, true, true);
-        E.control = { name: e.name, alertObservers: alert };
+        E.control = { name: e.name, alertObservers: alert, refund: () => this.counts.set(e.id, Math.max(0, (this.counts.get(e.id) ?? 0) - 1)) };
         E.run();
         E.process();
       } else e.run?.();

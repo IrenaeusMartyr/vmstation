@@ -47,7 +47,7 @@ test("random events", async () => {
   stopTimedEvents();
   SSevents.trigger("brand_intelligence");
   const brand = latest();
-  assert.ok(brand instanceof RoundEvent);
+  assert.ok((brand as unknown) instanceof RoundEvent);
   for (let i = 0; i < 25; i++) brand.process();
   if (brand.originMachine) {
     assert.equal(brand.originMachine.shootInventory, 1, "the origin is rampant");

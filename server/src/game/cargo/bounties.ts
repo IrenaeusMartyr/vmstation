@@ -11,7 +11,7 @@ import { openUI, type UIHost } from "../ui";
 import { departmentBudgets } from "../economy";
 import { minorAnnounce } from "../announce";
 import { log, LogCategory } from "../../log";
-import { shuffle } from "../util";
+import { pick, shuffle } from "../util";
 
 export interface Bounty {
   id: string;
@@ -23,26 +23,52 @@ export interface Bounty {
   wanted: string[];
   includeSubtypes: boolean;
   claimed: boolean;
+  /** Shown first, and worth more */
+  highPriority: boolean;
 }
 
 export const bounties: Bounty[] = [];
+
+/** new /datum/bounty/item/x: its wanted types and reward from the typetree */
+function makeItemBounty(p: string): Bounty | null {
+  const v = resolvedVars(p);
+  if (!v.name || !Array.isArray(v.wantedTypes)) return null;
+  const wanted = (v.wantedTypes as unknown[]).map((w) => String((w as { $type?: string })?.$type ?? w)).filter((w) => typeExists(w));
+  if (!wanted.length) return null;
+  return { id: p, name: String(v.name), description: String(v.description ?? ""), reward: Number(v.reward ?? 1000), required: Number(v.requiredCount ?? 1), shipped: 0, wanted, includeSubtypes: v.includeSubtypes !== false, claimed: false, highPriority: false };
+}
+
 export function setupBounties(n = 12) {
   bounties.length = 0;
-  const pool = shuffle(subtypesOf("/datum/bounty/item").filter((p) => {
-    const v = resolvedVars(p);
-    return v.name && Array.isArray(v.wantedTypes) && (v.wantedTypes as unknown[]).length;
-  }));
   const seen = new Set<string>();
-  for (const p of pool) {
+  for (const p of shuffle(subtypesOf("/datum/bounty/item"))) {
     if (bounties.length >= n) break;
-    const v = resolvedVars(p);
-    const name = String(v.name);
-    if (seen.has(name)) continue;
-    seen.add(name);
-    const wanted = (v.wantedTypes as unknown[]).map((w) => String((w as { $type?: string })?.$type ?? w)).filter((w) => typeExists(w));
-    if (!wanted.length) continue;
-    bounties.push({ id: p, name, description: String(v.description ?? ""), reward: Number(v.reward ?? 1000), required: Number(v.requiredCount ?? 1), shipped: 0, wanted, includeSubtypes: v.includeSubtypes !== false, claimed: false });
+    const B = makeItemBounty(p);
+    if (!B || seen.has(B.name)) continue;
+    seen.add(B.name);
+    bounties.push(B);
   }
+}
+
+/** random_bounty(): a new bounty of a random type, not yet on the list */
+export function randomBounty(): Bounty | null {
+  const pool = subtypesOf("/datum/bounty/item");
+  return pool.length ? makeItemBounty(pick(pool)) : null;
+}
+
+/** mark_high_priority() */
+export function markHighPriority(B: Bounty, scaleReward = 2) {
+  if (B.highPriority) return;
+  B.highPriority = true;
+  B.reward = Math.round(B.reward * scaleReward);
+}
+
+/** try_add_bounty(): item bounties of the same type aren't compatible */
+export function tryAddBounty(B: Bounty | null): boolean {
+  if (!B || !B.name || !B.description) return false;
+  if (bounties.some((O) => O.id === B.id)) return false;
+  bounties.push(B);
+  return true;
 }
 const matches = (b: Bounty, a: Atom) => b.wanted.some((w) => (b.includeSubtypes ? a.isType(w) : a.type === w));
 
