@@ -19,6 +19,7 @@ import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
 import { NaniteProgram, TimerType, TIMER_NAMES, addNanites, naniteOf, cloudBackups, createBackup, naniteDesigns, relaySignal, relayComm } from "./nanites";
 import { researchedDesignIds } from "./research";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 const DEFAULT_DISK = "nanite program disk";
 const num = (v: unknown, min: number, max: number) => Math.max(min, Math.min(max, Math.round(Number(v) || 0)));
@@ -194,14 +195,14 @@ export class NaniteCloudController extends Computer implements UIHost {
         this.owned.add(id);
         this.view = id;
         this.playSound("sound/machines/terminal_prompt.ogg", 50, false);
-        log(LogCategory.Game, `${user.ckey} created a new nanite cloud backup with id #${id}`);
+        investigateLog(this, `${keyName(user)} created a new nanite cloud backup with id #${id}`, InvestigateSubject.Nanites);
         return true;
       }
       case "delete_backup":
         if (!this.owned.has(this.view)) return false;
         cloudBackups.delete(this.view);
         this.owned.delete(this.view);
-        log(LogCategory.Game, `${user.ckey} deleted the nanite cloud backup #${this.view}`);
+        investigateLog(this, `${keyName(user)} deleted the nanite cloud backup #${this.view}`, InvestigateSubject.Nanites);
         this.view = 0;
         return true;
       case "upload_program": {
@@ -209,7 +210,7 @@ export class NaniteCloudController extends Computer implements UIHost {
         if (!b || !this.disk?.program || !this.owned.has(this.view)) return false;
         b.addProgram(this.disk.program.copy());
         this.playSound("sound/machines/terminal_prompt.ogg", 50, false);
-        log(LogCategory.Game, `${user.ckey} uploaded program ${this.disk.program.name} to cloud #${this.view}`);
+        investigateLog(this, `${keyName(user)} uploaded program ${this.disk.program.name} to cloud #${this.view}`, InvestigateSubject.Nanites);
         return true;
       }
       case "remove_program": {
@@ -217,7 +218,7 @@ export class NaniteCloudController extends Computer implements UIHost {
         const p = b?.programs[num(params.id, 0, 99)];
         if (!b || !p || !this.owned.has(this.view)) return false;
         p.remove();
-        log(LogCategory.Game, `${user.ckey} deleted program ${p.name} from cloud #${this.view}`);
+        investigateLog(this, `${keyName(user)} deleted program ${p.name} from cloud #${this.view}`, InvestigateSubject.Nanites);
         return true;
       }
     }
@@ -359,31 +360,32 @@ export class NaniteChamberControl extends Computer implements UIHost {
       case "set_safety":
         if (!n || c?.busy) return false;
         n.safety = num(params.value, 0, 500);
-        log(LogCategory.Game, `${user.ckey} set ${occ!.name}'s nanite safety threshold to ${n.safety}`);
+        investigateLog(occ!, `'s nanites' safety threshold was set to ${n.safety} by ${keyName(user)} via ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
         return true;
       case "set_cloud":
         if (!n || c?.busy) return false;
         n.cloudId = num(params.value, 0, 100);
-        log(LogCategory.Game, `${user.ckey} set ${occ!.name}'s nanite cloud id to ${n.cloudId}`);
+        investigateLog(occ!, `'s nanites' cloud id was set to ${n.cloudId} by ${keyName(user)} via ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
         return true;
       case "nanite_injection":
         if (!c || !occ || n) return false;
         this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
         c.injectNanites();
         log(LogCategory.Attack, `${user.ckey} injected ${occ.ckey ?? "npc"}/${occ.name} with nanites via ${this.name}`);
+        investigateLog(occ, `was injected with nanites by ${keyName(user)} via ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
         return true;
       case "add_program":
         if (!c || !n || !this.disk?.program) return false;
         this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
         c.installProgram(this.disk.program);
-        log(LogCategory.Attack, `${user.ckey} installed ${this.disk.program.name} into ${occ!.ckey ?? "npc"}/${occ!.name}'s nanites`);
+        investigateLog(occ!, `had program of type ${this.disk.program.path} installed by ${keyName(user)} via ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
         return true;
       case "remove_program": {
         const p = n?.programs[num(params.id, 0, 99)];
         if (!c || !p) return false;
         this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
         c.uninstallProgram(p);
-        log(LogCategory.Attack, `${user.ckey} uninstalled ${p.name} from ${occ!.ckey ?? "npc"}/${occ!.name}'s nanites`);
+        investigateLog(occ!, `had program of type ${p.path} uninstalled by ${keyName(user)} via ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
         return true;
       }
     }

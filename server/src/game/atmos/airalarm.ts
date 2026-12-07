@@ -21,8 +21,8 @@ import { EMAGGED } from "../../engine/obj";
 import { NODECONSTRUCT_1 } from "../machinery/construction";
 import { doSparks } from "../effects/effects";
 import { electrocuteMob } from "../power/power";
-import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 const e = escapeHtml;
 
@@ -467,13 +467,13 @@ export class AirAlarm extends Machinery implements UIHost {
         const v = String(params.var) as "min2" | "min1" | "max1" | "max2";
         if (!t || !["min2", "min1", "max1", "max2"].includes(v) || !Number.isFinite(value)) return false;
         t[v] = value < 0 ? -1 : Math.round(value * 100) / 100;
-        log(LogCategory.Game, `[atmos] ${this.name} treshold value for ${params.env}:${v} was set to ${value} by ${user.ckey}`);
+        investigateLog(this, ` treshold value for ${params.env}:${v} was set to ${value} by ${keyName(user)}`, InvestigateSubject.Atmos);
         break;
       }
       case "mode":
         this.mode = Number(params.mode) || AALARM_MODE_SCRUBBING;
         if (this.mode === AALARM_MODE_FLOOD && !this.safetiesOff) this.mode = AALARM_MODE_SCRUBBING;
-        log(LogCategory.Game, `[atmos] ${this.name} was turned to ${MODE_NAMES[this.mode]} mode by ${user.ckey}`);
+        investigateLog(this, `was turned to ${MODE_NAMES[this.mode]} mode by ${keyName(user)}`, InvestigateSubject.Atmos);
         this.applyMode(user);
         break;
       case "alarm":

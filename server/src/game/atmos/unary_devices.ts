@@ -14,7 +14,7 @@ import { initial } from "../../engine/typetree";
 import { IDLE_POWER_USE, ACTIVE_POWER_USE } from "../machinery/machinery";
 import { partRating } from "../machinery/construction";
 import { openUI } from "../ui";
-import { log, LogCategory } from "../../log";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { Living } from "../mobs/living";
 import { UnaryComponent, getpipeimage, canUseTopicClose, MAX_TRANSFER_RATE, PIPING_ONE_PER_TURF, PIPING_DEFAULT_LAYER_ONLY, PIPING_LAYER_DEFAULT, PIPING_LAYER_P_X, PIPING_LAYER_P_Y, Pipeline } from "./atmosmachinery";
 import { GasMixture, GASES, gasId, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, TCMB } from "./gas";
@@ -24,8 +24,6 @@ import { row, btn, page, numericParam, clamp } from "./atmos_ui";
 import { addFingerprint } from "../forensics";
 import type { Turf } from "../../engine/turf";
 
-const investigate = (M: { name: string; x: number; y: number; z: number }, what: string) => log(LogCategory.Game, `[atmos] ${M.name} (${M.x},${M.y},${M.z}) ${what}`);
-const who = (user: Atom | null | undefined) => (user ? (user as Mob).ckey ?? user.name : "an unknown source");
 
 const EXT_BOUND = 1;
 const INT_BOUND = 2;
@@ -97,7 +95,7 @@ abstract class VentBase extends UnaryComponent {
         this.welded = false;
       }
       this.updateIcon();
-      investigate(this, `was ${this.welded ? "welded shut" : "unwelded"} by ${who(user)}`);
+      investigateLog(this, `was ${this.welded ? "welded shut" : "unwelded"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       addFingerprint(this, user);
     }
     return true;
@@ -241,19 +239,19 @@ export class VentPump extends VentBase {
     if ("checks" in d) {
       const old = this.pressureChecks;
       this.pressureChecks = n(d.checks);
-      if (this.pressureChecks !== old) investigate(this, `pressure checks were set to ${this.pressureChecks} by ${who(sender)}`);
+      if (this.pressureChecks !== old) investigateLog(this, `pressure checks were set to ${this.pressureChecks} by ${keyName(sender)}`, InvestigateSubject.Atmos);
     }
     if ("checks_toggle" in d) this.pressureChecks = this.pressureChecks ? 0 : NO_BOUND;
     if ("direction" in d) this.pumpDirection = n(d.direction);
     if ("set_internal_pressure" in d) {
       const old = this.internalPressureBound;
       this.internalPressureBound = clamp(n(d.set_internal_pressure), 0, ONE_ATMOSPHERE * 50);
-      if (old !== this.internalPressureBound) investigate(this, `internal pressure was set to ${this.internalPressureBound} by ${who(sender)}`);
+      if (old !== this.internalPressureBound) investigateLog(this, `internal pressure was set to ${this.internalPressureBound} by ${keyName(sender)}`, InvestigateSubject.Atmos);
     }
     if ("set_external_pressure" in d) {
       const old = this.externalPressureBound;
       this.externalPressureBound = clamp(n(d.set_external_pressure), 0, ONE_ATMOSPHERE * 50);
-      if (old !== this.externalPressureBound) investigate(this, `external pressure was set to ${this.externalPressureBound} by ${who(sender)}`);
+      if (old !== this.externalPressureBound) investigateLog(this, `external pressure was set to ${this.externalPressureBound} by ${keyName(sender)}`, InvestigateSubject.Atmos);
     }
     if ("reset_external_pressure" in d) this.externalPressureBound = ONE_ATMOSPHERE;
     if ("reset_internal_pressure" in d) this.internalPressureBound = 0;
@@ -407,7 +405,7 @@ export class Scrubber extends VentBase {
     const oldScrubbing = this.scrubbing;
     if ("scrubbing" in d) this.scrubbing = n(d.scrubbing);
     if ("toggle_scrubbing" in d) this.scrubbing = this.scrubbing ? 0 : 1;
-    if (this.scrubbing !== oldScrubbing) investigate(this, `was toggled to ${this.scrubbing ? "scrubbing" : "siphon"} mode by ${who(sender)}`);
+    if (this.scrubbing !== oldScrubbing) investigateLog(this, `was toggled to ${this.scrubbing ? "scrubbing" : "siphon"} mode by ${keyName(sender)}`, InvestigateSubject.Atmos);
     if ("toggle_filter" in d) {
       const g = gasId(String(d.toggle_filter));
       const i = this.filterTypes.indexOf(g);
@@ -531,13 +529,13 @@ export class OutletInjector extends UnaryComponent {
     let changed = false;
     if (action === "power") {
       this.on = !this.on;
-      investigate(this, `was turned ${this.on ? "on" : "off"} by ${who(user)}`);
+      investigateLog(this, `was turned ${this.on ? "on" : "off"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       changed = true;
     } else if (action === "rate") {
       const v = numericParam(params, "rate", MAX_TRANSFER_RATE);
       if (v !== null) {
         this.volumeRate = clamp(v, 0, MAX_TRANSFER_RATE);
-        investigate(this, `was set to ${this.volumeRate} L/s by ${who(user)}`);
+        investigateLog(this, `was set to ${this.volumeRate} L/s by ${keyName(user)}`, InvestigateSubject.Atmos);
         changed = true;
       }
     }
@@ -815,7 +813,7 @@ export class Thermomachine extends UnaryComponent {
     if (action === "power") {
       this.on = !this.on;
       this.usePower = this.on ? ACTIVE_POWER_USE : IDLE_POWER_USE;
-      investigate(this, `was turned ${this.on ? "on" : "off"} by ${who(user)}`);
+      investigateLog(this, `was turned ${this.on ? "on" : "off"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       changed = true;
     } else if (action === "target") {
       const adjust = Number(params.adjust);
@@ -825,7 +823,7 @@ export class Thermomachine extends UnaryComponent {
       else if (Number.isFinite(Number(params.target))) target = Number(params.target);
       if (target !== null && Number.isFinite(target)) {
         this.targetTemperature = clamp(target, this.minTemperature, this.maxTemperature);
-        investigate(this, `was set to ${this.targetTemperature} K by ${who(user)}`);
+        investigateLog(this, `was set to ${this.targetTemperature} K by ${keyName(user)}`, InvestigateSubject.Atmos);
         changed = true;
       }
     }

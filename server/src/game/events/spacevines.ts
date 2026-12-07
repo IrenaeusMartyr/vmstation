@@ -20,8 +20,8 @@ import { explosion } from "../explosion";
 import { messageAdmins } from "../announce";
 import { registerEvent } from "./events";
 import { RoundEvent } from "./round_event";
-import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 const POSITIVE = 1, NEGATIVE = 2, MINOR_NEGATIVE = 3;
 
@@ -476,8 +476,8 @@ export class Kudzu extends Seed {
       return false;
     }
     user.toChat(`<span class='notice'>You plant ${e(this.name)}.</span>`);
-    messageAdmins(`Kudzu planted by ${e(user.ckey ?? user.name)} at ${e(t.area?.name ?? "somewhere")} (${t.x}, ${t.y}, ${t.z})`);
-    log(LogCategory.Game, `${user.ckey} planted kudzu at ${t.x},${t.y},${t.z}`);
+    messageAdmins(`Kudzu planted by ${keyName(user)} at ${areaCoord(user)}`);
+    investigateLog(this, `was planted by ${keyName(user)} at ${areaCoord(user)}`, InvestigateSubject.Botany);
     new VineController(t as Turf, this.mutations, this.potency, this.production);
     this.qdel();
     return true;

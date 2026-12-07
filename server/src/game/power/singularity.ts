@@ -29,6 +29,8 @@ import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { Trait } from "../../engine/traits";
 import { Stat } from "../../engine/mob";
+import { Area } from "../../engine/area";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 const CARDINALS = [1, 2, 4, 8];
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -167,8 +169,8 @@ export class FieldGenerator extends Machinery {
     if (dist(this, user) > 1) return false;
     if (this.active >= FG.Charging) return user.toChat(`<span class='warning'>You are unable to turn off ${escapeHtml(this.name)} once it is online!</span>`), true;
     user.visibleMessage(`${escapeHtml(user.name)} turns on ${escapeHtml(this.name)}.`, `<span class='notice'>You turn on ${escapeHtml(this.name)}.</span>`);
-    log(LogCategory.Game, `${user.ckey} activated a field generator at ${this.x},${this.y},${this.z}`);
     this.turnOn();
+    investigateLog(this, `<font color='green'>activated</font> by ${keyName(user)}.`, InvestigateSubject.Singulo);
     return true;
   }
   async wrenchAct(user: Mob, tool: Item) {
@@ -237,8 +239,8 @@ export class FieldGenerator extends Machinery {
       return true;
     }
     this.visibleMessage(`<span class='danger'>The ${escapeHtml(this.name)} shuts down!</span>`);
-    log(LogCategory.Game, `field generator at ${this.x},${this.y},${this.z} ran out of power and deactivated`);
     this.turnOff();
+    investigateLog(this, "ran out of power and <font color='red'>deactivated</font>", InvestigateSubject.Singulo);
     this.power = 0;
     this.checkPowerLevel();
     return false;
@@ -319,8 +321,8 @@ export class FieldGenerator extends Machinery {
     for (const s of singularities) {
       if (s.lastWarning && world.time - s.lastWarning > 50) {
         const t = this.getTurf();
-        messageAdmins(`A singulo exists and a containment field has failed at ${t?.area?.name ?? "?"} (${this.x},${this.y},${this.z}).`);
-        log(LogCategory.Game, `containment field failed whilst a singulo exists at ${this.x},${this.y},${this.z}`);
+        messageAdmins(`A singulo exists and a containment field has failed at ${areaCoord(t)}.`);
+        investigateLog(this, `has <font color='red'>failed</font> whilst a singulo exists at ${areaCoord(t)}.`, InvestigateSubject.Singulo);
       }
       s.lastWarning = world.time;
       break;
@@ -395,8 +397,8 @@ export class Singularity extends Obj {
     this.lastWarning = world.time;
     const t = this.getTurf();
     const contained = t ? [...world.turfsInRange(t, 30)].some((x) => x.contents.some((c) => c instanceof ContainmentField)) : false;
-    if (!contained) messageAdmins(`A singulo has been created without containment fields active at ${t?.area?.name ?? "?"} (${this.x},${this.y},${this.z}).`);
-    log(LogCategory.Game, `${this.name} was created at ${this.x},${this.y},${this.z}.${contained ? "" : " No containment fields were active"}`);
+    if (!contained) messageAdmins(`A singulo has been created without containment fields active at ${areaCoord(t)}.`);
+    investigateLog(this, `was created at ${areaCoord(t)}. ${contained ? "" : "<font color='red'>No containment fields were active</font>"}`, InvestigateSubject.Singulo);
   }
   override qdel() {
     singularities.delete(this);
@@ -446,7 +448,7 @@ export class Singularity extends Obj {
     const room: Record<number, number> = { [STAGE.TWO]: 1, [STAGE.THREE]: 2, [STAGE.FOUR]: 3 };
     if (size === STAGE.ONE || size >= STAGE.FIVE || this.checkCardinalsRange(room[size], true)) this.applyLook(size);
     if (this.currentSize === this.allowedSize) {
-      log(LogCategory.Game, `${this.name} grew to size ${this.currentSize}`);
+      investigateLog(this, `<font color='red'>grew to size ${this.currentSize}</font>`, InvestigateSubject.Singulo);
       return true;
     }
     size -= 2;
@@ -455,7 +457,7 @@ export class Singularity extends Obj {
   }
   checkEnergy() {
     if (this.energy <= 0) {
-      log(LogCategory.Game, `${this.name} collapsed at ${this.x},${this.y},${this.z}`);
+      investigateLog(this, "collapsed.", InvestigateSubject.Singulo);
       this.qdel();
       return false;
     }
@@ -521,7 +523,7 @@ export class Singularity extends Obj {
       // Engineers taste better. The clown is a gamble
       const job = (a as Living & { mind?: { assignedRole?: string } }).mind?.assignedRole;
       const gain = job === "Station Engineer" ? 100 : job === "Clown" ? rand(-300, 300) : 20;
-      log(LogCategory.Attack, `${a.ckey ?? a.name} was consumed by the singularity at ${this.x},${this.y},${this.z}`);
+      investigateLog(a, `(${keyName(a)}) has been consumed by the singularity.`, InvestigateSubject.Singulo);
       a.gib();
       return gain;
     }
@@ -627,7 +629,7 @@ export class Singularity extends Obj {
   override exAct(severity: number) {
     if (severity === 1) {
       if (this.currentSize <= STAGE.TWO) {
-        log(LogCategory.Game, `${this.name} was destroyed by a heavy explosion`);
+        investigateLog(this, "has been destroyed by a heavy explosion.", InvestigateSubject.Singulo);
         return this.qdel();
       }
       this.energy -= Math.round((this.energy + 1) / 2);
@@ -751,7 +753,7 @@ export class PAPart extends Structure {
     super.onLocChanged(old);
     if (this.master?.active) {
       this.master.togglePower(null);
-      log(LogCategory.Game, `a particle accelerator part was moved whilst active; it powered down`);
+      investigateLog(this, "was moved whilst active; it <font color='red'>powered down</font>.", InvestigateSubject.Singulo);
     }
   }
   override examine(user: Mob) {
@@ -841,7 +843,7 @@ export class PAControl extends Machinery implements UIHost {
     if (!this.active) return undefined;
     // a part is missing!
     if (this.parts.length < 6 || this.parts.some((p) => p.destroyed)) {
-      log(LogCategory.Game, "a particle accelerator lost a connected part; it powered down");
+      investigateLog(this, "lost a connected part; It <font color='red'>powered down</font>.", InvestigateSubject.Singulo);
       this.togglePower(null);
       return undefined;
     }
@@ -883,9 +885,10 @@ export class PAControl extends Machinery implements UIHost {
   }
   togglePower(user: Mob | null) {
     this.active = !this.active;
-    const who = user ? `${user.ckey}/${user.name}` : "outside forces";
-    log(LogCategory.Game, `PA Control Computer turned ${this.active ? "ON" : "OFF"} by ${who} at ${this.x},${this.y},${this.z}`);
-    messageAdmins(`PA Control Computer turned ${this.active ? "ON" : "OFF"} by ${escapeHtml(who)} in ${escapeHtml(this.getTurf()?.area?.name ?? "?")} (${this.x},${this.y},${this.z})`);
+    const who = user ? keyName(user) : "outside forces";
+    investigateLog(this, `turned ${this.active ? "<font color='green'>ON</font>" : "<font color='red'>OFF</font>"} by ${who} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
+    messageAdmins(`PA Control Computer turned ${this.active ? "ON" : "OFF"} by ${who} in ${areaCoord(this)}`);
+    log(LogCategory.Game, `PA Control Computer turned ${this.active ? "ON" : "OFF"} by ${who} at ${areaCoord(this)}`);
     this.usePower = this.active ? ACTIVE_POWER_USE : IDLE_POWER_USE;
     for (const p of this.parts) {
       p.strength = this.active ? this.strength : null;
@@ -897,9 +900,14 @@ export class PAControl extends Machinery implements UIHost {
   }
   setStrength(s: number, user: Mob) {
     if (!this.assembled) return;
+    const old = this.strength;
     this.strength = Math.max(0, Math.min(this.strengthUpperLimit, s));
-    log(LogCategory.Game, `PA strength set to ${this.strength} by ${user.ckey}`);
-    if (this.strength > 1) messageAdmins(`PA Control Computer increased to ${this.strength} by ${escapeHtml(user.ckey ?? user.name)} in ${escapeHtml(this.getTurf()?.area?.name ?? "?")}`);
+    if (this.strength !== old) {
+      const change = this.strength > old ? "increased" : "decreased";
+      messageAdmins(`PA Control Computer ${change} to ${this.strength} by ${keyName(user)} in ${areaCoord(this)}`);
+      log(LogCategory.Game, `PA Control Computer ${change} to ${this.strength} by ${keyName(user)} in ${areaCoord(this)}`);
+      investigateLog(this, `${change} to <font color='${this.strength > old ? "red" : "green"}'>${this.strength}</font> by ${keyName(user)} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
+    }
     for (const p of this.parts) {
       if (p.powered) p.strength = this.strength;
       p.updateIcon();
@@ -1240,6 +1248,15 @@ export class GroundingRod extends Machinery {
   }
 }
 
+/** singularity/investigate.dm: engineering logs its power alarms to the singulo investigate log */
+class EngineeringArea extends Area {
+  override poweralert(state: boolean, source: Atom | null) {
+    if (state !== this.poweralm) investigateLog(this, "has a power alarm!", InvestigateSubject.Singulo);
+    super.poweralert(state, source);
+  }
+}
+
+registerType("/area/engine/engineering", EngineeringArea);
 registerType("/obj/machinery/field/containment", ContainmentField);
 registerType("/obj/machinery/field/generator", FieldGenerator);
 registerType("/obj/singularity", Singularity);

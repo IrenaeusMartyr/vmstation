@@ -268,11 +268,6 @@ registerWindow("bans", (c) => {
   c.body.append(t);
 });
 
-registerWindow("notes", (c) => {
-  const ta = h("textarea", { "data-key": "note", style: "width:100%;height:60px", placeholder: "add a note" }) as HTMLTextAreaElement;
-  c.body.append(ta, h("button", { onclick: () => c.act("notes", { ckey: c.data.ckey, text: ta.value }) }, "Add Note"), ...c.data.notes.map((n: any) => h("div", { class: "section" }, h("div", { class: "dim" }, `${new Date(n.timestamp).toLocaleString()} by ${n.adminckey}`), n.text)));
-});
-
 registerWindow("spawn", (c) => {
   const q = h("input", { placeholder: "search types (e.g. toolbox)", "data-key": "q", value: c.state.q ?? c.data.q ?? "", style: "width:100%" }) as HTMLInputElement;
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") { c.state.q = q.value; c.act("searchtypes", { q: q.value }); } });

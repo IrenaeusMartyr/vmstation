@@ -23,6 +23,62 @@ export interface BanRow {
   roundId: number;
 }
 
+/** The messages table's type column */
+export enum MessageType {
+  Memo = "memo",
+  Message = "message",
+  MessageSent = "message sent",
+  Note = "note",
+  Watchlist = "watchlist entry",
+}
+
+/** A note's severity, lowercase as stored */
+export enum NoteSeverity {
+  High = "high",
+  Medium = "medium",
+  Minor = "minor",
+  None = "none",
+}
+
+/** A row of the messages table. Times are SQLtime() strings, "YYYY-MM-DD HH:MM:SS" */
+export interface MessageRow {
+  id: number;
+  type: MessageType;
+  targetckey: string;
+  adminckey: string;
+  text: string;
+  timestamp: string;
+  server: string | null;
+  roundId: number;
+  secret: boolean;
+  expireTimestamp: string | null;
+  severity: NoteSeverity | null;
+  lasteditor: string | null;
+  edits: string | null;
+  deleted: boolean;
+  deletedCkey: string | null;
+}
+
+export type NewMessage = Pick<MessageRow, "type" | "targetckey" | "adminckey" | "text" | "timestamp" | "server" | "roundId" | "secret" | "expireTimestamp" | "severity">;
+
+/** One update to a message; editText is appended to its edit log */
+export interface MessageChange {
+  text?: string;
+  expireTimestamp?: string | null;
+  severity?: NoteSeverity;
+  toggleSecret?: boolean;
+  type?: MessageType;
+  deletedCkey?: string;
+  lasteditor?: string;
+  editText?: string;
+}
+
+/** SQLtime(): a date as "YYYY-MM-DD HH:MM:SS" in server time */
+export function sqlTime(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
 const RUNTIME = path.join(DATA, "runtime");
 
 class Database {
@@ -33,7 +89,8 @@ class Database {
   private memPolls: any[] = [];
   private memVotes: { pollid: number; optionid: number; ckey: string }[] = [];
   private memBooks: any[] = [];
-  private memNotes: any[] = [];
+  private memNotes: MessageRow[] = [];
+  private memPlayers = new Map<string, string>();
   private memRound = 0;
   private nextBanId = 1;
 
@@ -105,7 +162,20 @@ class Database {
       this.memPolls = d.polls ?? [];
       this.memVotes = d.votes ?? [];
       this.memBooks = d.books ?? [];
-      this.memNotes = d.notes ?? [];
+      this.memNotes = (d.notes ?? []).map((r: Partial<MessageRow> & { timestamp: string | number; round_id?: number }) => ({
+        server: null,
+        secret: false,
+        expireTimestamp: null,
+        severity: null,
+        lasteditor: null,
+        edits: null,
+        deleted: false,
+        deletedCkey: null,
+        ...r,
+        roundId: r.roundId ?? r.round_id ?? 0,
+        timestamp: typeof r.timestamp === "number" ? sqlTime(new Date(r.timestamp)) : r.timestamp,
+      }));
+      this.memPlayers = new Map(Object.entries(d.players ?? {}));
       for (const [ckey, jobs] of Object.entries(d.playtime ?? {})) this.memPlaytime.set(ckey, new Map(Object.entries(jobs as Record<string, number>)));
     } catch {
       // No file yet, fresh start
@@ -115,7 +185,7 @@ class Database {
     if (this.pool) return;
     const playtime: Record<string, Record<string, number>> = {};
     for (const [k, m] of this.memPlaytime) playtime[k] = Object.fromEntries(m);
-    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, votes: this.memVotes, books: this.memBooks, notes: this.memNotes }, null, 1));
+    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, votes: this.memVotes, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers) }, null, 1));
   }
 
   // ---- rounds ----
@@ -145,7 +215,11 @@ class Database {
   }
 
   async touchPlayer(ckey: string, discordId: string, name: string, ip: string, rank: string | null, roundId: number) {
-    if (!this.pool) return;
+    if (!this.pool) {
+      this.memPlayers.set(ckey, name);
+      this.saveMemory();
+      return;
+    }
     await this.exec(
       `INSERT INTO ${this.t("player")} (ckey, discord_id, display_name, firstseen, firstseen_round_id, lastseen, lastseen_round_id, ip, lastadminrank)
        VALUES (?, ?, ?, NOW(), ?, NOW(), ?, ?, ?)
@@ -331,18 +405,118 @@ class Database {
     return this.exec(`INSERT INTO ${this.t("library")} (author, title, content, category, ckey, datetime, round_id_created) VALUES (?, ?, ?, ?, ?, NOW(), ?)`, [author, title, content, category, ckey, roundId]);
   }
 
-  // ---- notes ----
-  async addNote(target: string, admin: string, text: string, type = "note", roundId = 0) {
+  // ---- messages: notes, messages, memos and watchlist entries (sql_message_system.dm) ----
+  async createMessage(m: NewMessage): Promise<number> {
     if (!this.pool) {
-      this.memNotes.push({ id: this.memNotes.length + 1, type, targetckey: target, adminckey: admin, text, timestamp: Date.now(), round_id: roundId });
+      const id = this.memNotes.reduce((n, r: MessageRow) => Math.max(n, r.id), 0) + 1;
+      this.memNotes.push({ ...m, id, lasteditor: null, edits: null, deleted: false, deletedCkey: null });
+      this.saveMemory();
+      return id;
+    }
+    return this.exec(
+      `INSERT INTO ${this.t("messages")} (type, targetckey, adminckey, text, timestamp, server, round_id, secret, expire_timestamp, severity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [m.type, m.targetckey, m.adminckey, m.text, m.timestamp, m.server, m.roundId, m.secret ? 1 : 0, m.expireTimestamp, m.severity],
+    );
+  }
+  /** A message that has not been deleted */
+  async message(id: number): Promise<MessageRow | null> {
+    if (!this.pool) return this.memNotes.find((r: MessageRow) => r.id === id && !r.deleted) ?? null;
+    return (await this.query<MessageRow>(`${this.messageSelect()} WHERE id = ? AND deleted = 0`, [id]))[0] ?? null;
+  }
+  /** Any message, deleted or not (the edit log link) */
+  async messageEdits(id: number): Promise<string | null> {
+    if (!this.pool) return this.memNotes.find((r: MessageRow) => r.id === id)?.edits ?? null;
+    return (await this.query<{ edits: string | null }>(`SELECT edits FROM ${this.t("messages")} WHERE id = ?`, [id]))[0]?.edits ?? null;
+  }
+  /** Change a message. An edit log entry is appended to its edits */
+  async updateMessage(id: number, change: MessageChange) {
+    if (!this.pool) {
+      const r: MessageRow | undefined = this.memNotes.find((x: MessageRow) => x.id === id);
+      if (!r) return;
+      if (change.text !== undefined) r.text = change.text;
+      if (change.expireTimestamp !== undefined) r.expireTimestamp = change.expireTimestamp;
+      if (change.severity !== undefined) r.severity = change.severity;
+      if (change.toggleSecret) r.secret = !r.secret;
+      if (change.type !== undefined) r.type = change.type;
+      if (change.deletedCkey !== undefined) {
+        r.deleted = true;
+        r.deletedCkey = change.deletedCkey;
+      }
+      if (change.lasteditor !== undefined) r.lasteditor = change.lasteditor;
+      if (change.editText !== undefined) r.edits = (r.edits ?? "") + change.editText;
       this.saveMemory();
       return;
     }
-    await this.exec(`INSERT INTO ${this.t("messages")} (type, targetckey, adminckey, text, timestamp, round_id) VALUES (?, ?, ?, ?, NOW(), ?)`, [type, target, admin, text, roundId]);
+    const sets: string[] = [];
+    const params: unknown[] = [];
+    const set = (sql: string, v?: unknown) => {
+      sets.push(sql);
+      if (v !== undefined) params.push(v);
+    };
+    if (change.text !== undefined) set("text = ?", change.text);
+    if (change.expireTimestamp !== undefined) set("expire_timestamp = ?", change.expireTimestamp);
+    if (change.severity !== undefined) set("severity = ?", change.severity);
+    if (change.toggleSecret) set("secret = NOT secret");
+    if (change.type !== undefined) set("type = ?", change.type);
+    if (change.deletedCkey !== undefined) {
+      set("deleted = 1");
+      set("deleted_ckey = ?", change.deletedCkey);
+    }
+    if (change.lasteditor !== undefined) set("lasteditor = ?", change.lasteditor);
+    if (change.editText !== undefined) set("edits = CONCAT(IFNULL(edits,''), ?)", change.editText);
+    if (!sets.length) return;
+    await this.exec(`UPDATE ${this.t("messages")} SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
   }
-  async notes(target: string): Promise<any[]> {
-    if (!this.pool) return this.memNotes.filter((n) => n.targetckey === target && !n.deleted);
-    return this.query(`SELECT * FROM ${this.t("messages")} WHERE targetckey = ? AND deleted = 0 ORDER BY timestamp DESC`, [target]);
+  /** Live (not deleted, not expired) messages of one type, for everyone, or only one player's where the type is per player */
+  async messagesOfType(type: MessageType, targetckey?: string): Promise<MessageRow[]> {
+    const now = sqlTime(new Date());
+    if (!this.pool) return this.memNotes.filter((r: MessageRow) => r.type === type && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now) && (targetckey === undefined || r.targetckey === targetckey));
+    return this.query<MessageRow>(
+      `${this.messageSelect()} WHERE type = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)${targetckey === undefined ? "" : " AND targetckey = ?"}`,
+      targetckey === undefined ? [type] : [type, targetckey],
+    );
+  }
+  /** A player's live notes, messages and watchlist entries, newest first */
+  async messagesFor(targetckey: string): Promise<MessageRow[]> {
+    const now = sqlTime(new Date());
+    if (!this.pool) {
+      return this.memNotes
+        .filter((r: MessageRow) => r.type !== MessageType.Memo && r.targetckey === targetckey && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now))
+        .sort((a: MessageRow, b: MessageRow) => (a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0));
+    }
+    return this.query<MessageRow>(`${this.messageSelect()} WHERE type <> 'memo' AND targetckey = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL) ORDER BY timestamp DESC`, [targetckey]);
+  }
+  /** The ckeys with live non-memo messages whose ckey matches the pattern, in order */
+  async messageTargets(pattern: RegExp): Promise<string[]> {
+    const now = sqlTime(new Date());
+    const live = this.pool
+      ? (await this.query<{ targetckey: string }>(`SELECT DISTINCT targetckey FROM ${this.t("messages")} WHERE type <> 'memo' AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)`)).map((r) => r.targetckey)
+      : this.memNotes.filter((r: MessageRow) => r.type !== MessageType.Memo && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now)).map((r: MessageRow) => r.targetckey);
+    return [...new Set(live)].filter((c) => pattern.test(c)).sort();
+  }
+  /** The most recent live message about a player */
+  async latestMessage(targetckey: string): Promise<MessageRow | null> {
+    const now = sqlTime(new Date());
+    if (!this.pool) {
+      const live = this.memNotes.filter((r: MessageRow) => r.targetckey === targetckey && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now));
+      return live.sort((a: MessageRow, b: MessageRow) => (a.timestamp < b.timestamp ? 1 : -1))[0] ?? null;
+    }
+    return (await this.query<MessageRow>(`${this.messageSelect()} WHERE targetckey = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL) ORDER BY timestamp DESC LIMIT 1`, [targetckey]))[0] ?? null;
+  }
+  private messageSelect() {
+    const time = (c: string) => `DATE_FORMAT(${c}, '%Y-%m-%d %H:%i:%s')`;
+    return `SELECT id, type, targetckey, adminckey, text, ${time("timestamp")} AS timestamp, server, round_id AS roundId, secret, ${time("expire_timestamp")} AS expireTimestamp, severity, lasteditor, edits, deleted, deleted_ckey AS deletedCkey FROM ${this.t("messages")}`;
+  }
+
+  /** Whether a ckey has ever connected */
+  async playerSeen(ckey: string): Promise<boolean> {
+    if (!this.pool) return this.memPlayers.has(ckey);
+    return (await this.query(`SELECT ckey FROM ${this.t("player")} WHERE ckey = ?`, [ckey])).length > 0;
+  }
+  /** The display name ("byond_key") a ckey last connected with, or null */
+  async playerKey(ckey: string): Promise<string | null> {
+    if (!this.pool) return this.memPlayers.get(ckey) ?? null;
+    return (await this.query<{ display_name: string }>(`SELECT display_name FROM ${this.t("player")} WHERE ckey = ?`, [ckey]))[0]?.display_name ?? null;
   }
 
   async logDeath(d: Record<string, unknown>) {

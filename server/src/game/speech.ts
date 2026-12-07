@@ -28,11 +28,15 @@ export const RADIO_KEYS: Record<string, string> = {
   o: "AI Private",
 };
 
-export const MUTE_IC = 1;
-export const MUTE_OOC = 2;
-export const MUTE_PRAY = 4;
-export const MUTE_ADMINHELP = 8;
-export const MUTE_DEADCHAT = 16;
+/** MUTE_* (__DEFINES/admin.dm): what a player is muted from, as bit flags on Player.muted */
+export enum Mute {
+  IC = 1 << 0,
+  OOC = 1 << 1,
+  Pray = 1 << 2,
+  Adminhelp = 1 << 3,
+  Deadchat = 1 << 4,
+  All = ~0,
+}
 
 export const chatState = { oocEnabled: true, loocEnabled: true, deadchatEnabled: true };
 
@@ -84,7 +88,7 @@ function isMuted(p: Player, flag: number) {
 }
 
 export function ooc(p: Player, text: string) {
-  if (isMuted(p, MUTE_OOC)) return;
+  if (isMuted(p, Mute.OOC)) return;
   if (!chatState.oocEnabled && !p.isAdmin()) {
     p.toChat("<span class='danger'>OOC is globally muted.</span>", ChatType.Warning);
     return;
@@ -104,7 +108,7 @@ function rankTag(rank: string) {
 }
 
 export function looc(p: Player, text: string) {
-  if (isMuted(p, MUTE_OOC)) return;
+  if (isMuted(p, Mute.OOC)) return;
   if (!chatState.loocEnabled && !p.isAdmin()) return;
   const mob = p.mob;
   if (!mob) return ooc(p, text);
@@ -154,7 +158,7 @@ export function deadchatBroadcast(message: string, speaker = "", opts: { follow?
 
 /** deadchat. Ghosts and the dead can always hear it. Admins too */
 export function deadchatFrom(name: string, text: string, rankLabel: string | null, from: Player | null) {
-  if (from && isMuted(from, MUTE_DEADCHAT)) return;
+  if (from && isMuted(from, Mute.Deadchat)) return;
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
   log(LogCategory.Dsay, `${from?.ckey ?? "?"} (${name}): ${text}`);
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${escapeHtml(text)}"</span></span>`;
@@ -484,7 +488,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
     return;
   }
   if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, originalMessage, null, p);
-  if (p && isMuted(p, MUTE_IC)) return;
+  if (p && isMuted(p, Mute.IC)) return;
   if (inCritical) {
     if (!CRIT_ALLOWED_MODES.has(saymode ?? messageMode ?? "")) return;
   } else if (mob.stat === Stat.Unconscious) {
@@ -672,7 +676,7 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
     return;
   }
   const p = mob.client;
-  if (p && isMuted(p, MUTE_IC)) return;
+  if (p && isMuted(p, Mute.IC)) return;
   if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, message, null, p);
   message = message.trim().slice(0, MAX_MESSAGE_LEN);
   if (!message || !mob.canSpeak()) return;
@@ -686,7 +690,7 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
 
 export function customEmote(mob: Mob, text: string) {
   const p = mob.client;
-  if (p && isMuted(p, MUTE_IC)) return;
+  if (p && isMuted(p, Mute.IC)) return;
   if (mob.stat === Stat.Dead) return;
   text = escapeHtml(text.slice(0, 512));
   log(LogCategory.Emote, `${mob.ckey}/${mob.name}: ${text}`);

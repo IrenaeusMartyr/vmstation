@@ -9,6 +9,7 @@ import type { Turf } from "../engine/turf";
 import { Master, ProcessingSubsystem, PROCESS_KILL } from "../controllers/master";
 import { log, LogCategory } from "../log";
 import { prob } from "./util";
+import { investigateLog, InvestigateSubject } from "./investigate";
 
 export const RAD_BACKGROUND_RADIATION = 9;
 export const RAD_MOB_COEFFICIENT = 0.2;
@@ -209,14 +210,13 @@ export function cleanseContamination(thing: Atom) {
   (thing as Contaminated).radioactive?.remove();
 }
 
-/** SSradiation.warn(): admins hear about strong contamination once per thing */
+/** SSradiation.warn(): strong contamination goes in the radiation investigate log, once per thing */
 const warned = new WeakSet<Atom>();
 function warnContamination(c: Radioactive) {
   const master = c.parent;
   if (warned.has(master)) return;
   warned.add(master);
-  const t = master.getTurf();
-  log(LogCategory.Game, `Radioactive contamination of ${master.name} (strength ${Math.round(c.strength)}) at ${t?.x},${t?.y},${t?.z} from ${c.source}`);
+  investigateLog(master, `has become contaminated with enough radiation to contaminate other objects. || Source: ${c.source} || Strength: ${c.strength}`, InvestigateSubject.Radiation);
 }
 
 // Examining something contaminated tells you; hitting things with it irradiates them

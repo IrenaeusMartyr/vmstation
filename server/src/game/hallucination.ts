@@ -25,6 +25,7 @@ import { atmosCanPass } from "./atmos/air";
 import { jsonStrings, namesFile } from "./strings";
 import { pick, prob, rand } from "./util";
 import { warn } from "../log";
+import { investigateLog, InvestigateSubject } from "./investigate";
 
 const e = escapeHtml;
 const CARDINALS = [1, 2, 4, 8];
@@ -920,12 +921,15 @@ function pickWeighted() {
   for (const [k, w] of WEIGHTS) if ((r -= w) < 0) return k;
   return "chat";
 }
-/** new /datum/hallucination/x(target): start one now */
-export function hallucinate(t: Living, kind?: string) {
+/** new /datum/hallucination/x(target, forced): start one now. Natural ones come from the hallucination status.
+ * When it ends (Destroy()) the target's hallucinations investigate log records it */
+export function hallucinate(t: Living, kind?: string, forced = true) {
   const k = kind ?? pickWeighted();
   const fn = HALLUCINATIONS[k];
   if (!fn) return false;
-  Promise.resolve(fn(t)).catch((err) => warn(`hallucination ${k} failed: ${err instanceof Error ? err.stack : err}`));
+  Promise.resolve(fn(t))
+    .catch((err) => warn(`hallucination ${k} failed: ${err instanceof Error ? err.stack : err}`))
+    .finally(() => investigateLog(t, `was afflicted with a hallucination of type /datum/hallucination/${k} by ${forced ? "an external source" : "hallucination status"}. `, InvestigateSubject.Hallucinations));
   return true;
 }
 
@@ -938,7 +942,7 @@ world.events.on("metabolize", (m: Mob) => {
   c.hallucination = Math.max(0, c.hallucination - 1);
   if (Date.now() < (nextHallucination.get(c) ?? 0)) return;
   nextHallucination.set(c, Date.now() + rand(100, 600) * 100);
-  hallucinate(c);
+  hallucinate(c, undefined, false);
 });
 
 registerType("/obj/effect/hallucination", HalEffect);

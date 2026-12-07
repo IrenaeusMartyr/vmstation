@@ -11,8 +11,8 @@ import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE } from "..
 import { Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { messageAdmins } from "../announce";
-import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 enum Charging { Idle, Up, Down }
 /** z -> active generators. A z-level nobody ever put a generator on just has gravity (lavaland, centcom...) */
@@ -151,10 +151,12 @@ export class GravityGenerator extends Machinery implements UIHost {
   }
   override powerChange() {
     super.powerChange();
+    investigateLog(this, `has ${this.stat & NOPOWER ? "lost" : "regained"} power.`, InvestigateSubject.Gravity);
     this.setPower();
   }
   setPower() {
     this.charging = this.stat & (NOPOWER | BROKEN) || !this.breaker ? Charging.Down : Charging.Up;
+    investigateLog(this, `is now ${this.charging === Charging.Up ? "charging" : "discharging"}.`, InvestigateSubject.Gravity);
     this.updateIcon();
   }
   setState(on: boolean) {
@@ -169,7 +171,7 @@ export class GravityGenerator extends Machinery implements UIHost {
     const after = z !== undefined ? (generators.get(z)?.size ?? 0) : 0;
     if ((before === 0) !== (after === 0)) {
       messageAdmins(`The gravity generator was brought ${on ? "online" : "offline"}${on ? "" : " with no backup generator"} at ${this.x},${this.y},${this.z}.`);
-      log(LogCategory.Game, `gravity generator brought ${on ? "online" : "offline"} at ${this.x},${this.y},${this.z}`);
+      investigateLog(this, on ? "was brought online and is now producing gravity for this level." : "was brought offline and there is now no gravity for this level.", InvestigateSubject.Gravity);
       this.shakeEveryone();
     }
   }
@@ -191,7 +193,7 @@ export class GravityGenerator extends Machinery implements UIHost {
     this.setPower();
     this.setState(false);
     this.updateOverlay();
-    log(LogCategory.Game, "the gravity generator broke down");
+    investigateLog(this, "has broken down.", InvestigateSubject.Gravity);
   }
   setFix() {
     this.stat &= ~BROKEN;
@@ -262,11 +264,12 @@ export class GravityGenerator extends Machinery implements UIHost {
   uiAct(user: Mob, action: string) {
     if (action !== "toggle" || this.stat & BROKEN) return false;
     this.breaker = !this.breaker;
-    log(LogCategory.Game, `${user.ckey} toggled the gravity generator ${this.breaker ? "ON" : "OFF"}`);
+    investigateLog(this, `was toggled ${this.breaker ? "<font color='green'>ON</font>" : "<font color='red'>OFF</font>"} by ${keyName(user)}.`, InvestigateSubject.Gravity);
     this.setPower();
     return true;
   }
   override qdel() {
+    investigateLog(this, "was destroyed!", InvestigateSubject.Gravity);
     this.on = false;
     this.updateList();
     for (const p of this.parts) if (!p.destroyed) p.qdel();

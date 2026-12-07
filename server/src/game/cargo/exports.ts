@@ -6,10 +6,12 @@
 // The rule from the original: export cost of goods in a shipping crate must be equal to or lower than the package
 // cost minus the crate and manifest cost, so nothing can be bought and sold at a profit.
 import type { Atom } from "../../engine/atom";
+import { Mob } from "../../engine/mob";
 import { subtypesOf, resolvedVars, isSubtype } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
 import { Subsystem, Master } from "../../controllers/master";
 import { Paper } from "../items/paperwork";
+import { investigateLog, InvestigateSubject } from "../investigate";
 
 /** EXPORT_CARGO and friends */
 export const EXPORT_CARGO = 1;
@@ -203,7 +205,10 @@ export function exportItemAndContents(a: Atom, categories = EXPORT_CARGO, opts: 
       report.exportedAtoms.push(thing.name);
       break;
     }
-    if (!dryRun && (sold || deleteUnsold) && !thing.destroyed) thing.qdel();
+    if (!dryRun && (sold || deleteUnsold) && !thing.destroyed) {
+      if (thing instanceof Mob) investigateLog(thing, "deleted through cargo export", InvestigateSubject.Cargo);
+      thing.qdel();
+    }
   }
   return report;
 }

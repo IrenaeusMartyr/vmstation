@@ -20,6 +20,7 @@ import { REAGENTS } from "../reagents/holder";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { Revolutionary } from "../antag/revolution";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 export const NANITE_SYNC_DELAY = 300;
 export const NANITE_PROGRAM_LIMIT = 20;
@@ -202,7 +203,7 @@ const B: Record<string, Behaviour> = {
       if (!prob(100 - protection * 100)) return;
       const n = addNanites(t, 10);
       n.sync(p.nanites);
-      log(LogCategory.Game, `${t.name} was infected by spreading nanites from ${p.host!.name}`);
+      investigateLog(t, `was infected by spreading nanites by ${keyName(p.host)} at ${areaCoord(t)}.`, InvestigateSubject.Nanites);
     },
   },
   mitosis: {
@@ -675,17 +676,17 @@ export class NaniteProgram {
     const h = this.host;
     if (this.activationCode && c === this.activationCode && !this.activated) {
       this.activate();
-      log(LogCategory.Game, `${h.name}'s ${this.name} nanite program was activated by ${source} with code ${c}`);
+      investigateLog(h, `'s ${this.name} nanite program was activated by ${source} with code ${c}.`, InvestigateSubject.Nanites);
     } else if (this.deactivationCode && c === this.deactivationCode && this.activated) {
       this.deactivate();
-      log(LogCategory.Game, `${h.name}'s ${this.name} nanite program was deactivated by ${source} with code ${c}`);
+      investigateLog(h, `'s ${this.name} nanite program was deactivated by ${source} with code ${c}.`, InvestigateSubject.Nanites);
     }
     if (this.canTrigger && this.triggerCode && c === this.triggerCode) {
       this.trigger();
-      log(LogCategory.Game, `${h.name}'s ${this.name} nanite program was triggered by ${source} with code ${c}`);
+      investigateLog(h, `'s ${this.name} nanite program was triggered by ${source} with code ${c}.`, InvestigateSubject.Nanites);
     }
     if (this.killCode && c === this.killCode) {
-      log(LogCategory.Game, `${h.name}'s ${this.name} nanite program was deleted by ${source} with code ${c}`);
+      investigateLog(h, `'s ${this.name} nanite program was deleted by ${source} with code ${c}.`, InvestigateSubject.Nanites);
       this.remove();
     }
   }
@@ -793,7 +794,7 @@ export class Nanites {
       if (!p.path.includes("/triggered/comm/") || !p.activated) continue;
       const cc = Number(p.extra["Comm Code"]) || 0;
       if (!cc || cc !== commCode) continue;
-      log(LogCategory.Game, `${this.host?.name}'s ${p.name} nanite program was messaged by ${source} with comm code ${commCode}: '${message}'`);
+      if (this.host) investigateLog(this.host, `'s ${p.name} nanite program was messaged by ${source} with comm code ${commCode} and message '${message}'.`, InvestigateSubject.Nanites);
       p.trigger(message);
     }
   }

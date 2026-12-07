@@ -3,7 +3,8 @@
 // whatever is there back. Traitors get a briefcase that unfolds into a pad, with a remote to drive it
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
+import { Obj } from "../../engine/obj";
 import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
@@ -12,8 +13,8 @@ import { Computer } from "./computer";
 import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { openUI, updateUIs, type UIHost } from "../ui";
-import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 const e = escapeHtml;
 
@@ -60,11 +61,16 @@ export class Launchpad extends Machinery {
         // Anchored things stay, unless it's someone on an unanchored chair
         if (mv.anchored && !(a instanceof Observer)) continue;
         if (a instanceof Living && a.buckledTo && (a.buckledTo as Movable).anchored) continue;
+        if (a instanceof Mob) moved.push(`${keyName(a)}${a instanceof Living && a.buckledTo ? " (on a chair)" : ""}`);
+        else if (a.isType("/obj/structure/closet")) {
+          const inside = a.contents.filter((q) => q instanceof Mob || q instanceof Obj).map((q) => (q instanceof Mob ? keyName(q) : q.name));
+          moved.push(`${a.name} (${inside.length ? inside.join(", ") : "empty"})`);
+        } else moved.push(a.name);
         doTeleport(mv, to, { noEffects: !first, channel: TELEPORT_CHANNEL_BLUESPACE });
         first = false;
-        moved.push(a instanceof Living ? `${a.ckey ?? "npc"}/${a.name}` : a.name);
       }
-      if (moved.length) log(LogCategory.Game, `${user.ckey} ${sending ? "sent" : "pulled"} ${moved.join(", ")} via ${this.name} (${from.x},${from.y} -> ${to.x},${to.y})`);
+      const A = target.area;
+      investigateLog(this, `: ${keyName(user)} has teleported ${moved.length ? moved.join(", ") : "nothing"} ${sending ? "to" : "from"} ${target.x}, ${target.y}, ${target.z} (${A ? A.name : "null area"})`, InvestigateSubject.Telesci);
     }, this.teleportSpeed);
   }
 }

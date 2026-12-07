@@ -22,6 +22,7 @@ import { Seed } from "./seeds";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const CARDINALS = [1, 2, 4, 8];
@@ -532,7 +533,7 @@ export class HydroTray extends Machinery {
     if (O instanceof ReagentContainer) return this.useReagentContainer(O, user);
     if (O instanceof Seed && !O.isType("/obj/item/seeds/sample")) {
       if (this.myseed) return user.toChat(`<span class='warning'>${e(this.name)} already has seeds in it!</span>`), true;
-      if (O.isType("/obj/item/seeds/kudzu")) log(LogCategory.Game, `${user.ckey} planted kudzu in a hydroponics tray at ${this.x},${this.y},${this.z}`);
+      if (O.isType("/obj/item/seeds/kudzu")) investigateLog(this, `had Kudzu planted in it by ${keyName(user)} at ${areaCoord(this)}`, InvestigateSubject.Kudzu);
       if (!user.transferItemTo(O, this)) return true;
       user.toChat(`<span class='notice'>You plant ${e(O.name)}.</span>`);
       this.dead = 0;

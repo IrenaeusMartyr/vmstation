@@ -17,7 +17,10 @@ import { updateUIs, type UIHost } from "../ui";
 import { prompts } from "../input";
 import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
+import { messageAdmins } from "../announce";
+import { roundInProgress } from "../gamemodes/round_state";
 import { prob, clamp, rand } from "../util";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 /** The rate of internal charge to external power */
 const SMESRATE = 0.05;
@@ -210,7 +213,9 @@ export class Smes extends PowerMachine implements UIHost {
       return true;
     }
     const T = this.getTurf();
-    log(LogCategory.Admin, `${this.name} has been deconstructed by ${user.ckey ?? user.name} at ${T?.x},${T?.y},${T?.z}`);
+    messageAdmins(`${this.name} has been deconstructed by ${keyName(user)} in ${areaCoord(T)}`);
+    log(LogCategory.Game, `${this.name} has been deconstructed by ${keyName(user)} at ${areaCoord(this)}`);
+    investigateLog(this, `SMES deconstructed by ${keyName(user)} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
     this.onDeconstruction();
     deconstructMachine(this, user);
     return true;
@@ -226,8 +231,12 @@ export class Smes extends PowerMachine implements UIHost {
   }
 
   override destroy() {
-    const T = this.getTurf();
-    if (T) log(LogCategory.Admin, `SMES deleted at ${T.x},${T.y},${T.z}`);
+    if (roundInProgress()) {
+      const T = this.getTurf();
+      messageAdmins(`SMES deleted at ${areaCoord(T)}`);
+      log(LogCategory.Game, `SMES deleted at ${areaCoord(T)}`);
+      investigateLog(this, `<font color='red'>deleted</font> at ${areaCoord(T)}`, InvestigateSubject.Singulo);
+    }
     if (this.terminal) this.disconnectTerminal();
     super.destroy();
   }
@@ -303,7 +312,7 @@ export class Smes extends PowerMachine implements UIHost {
         // Either no charge or the output set to 0
         if (this.outputUsed < 0.0001) {
           this.outputting = false;
-          log(LogCategory.Game, `${this.name} at ${this.x},${this.y},${this.z} lost power and turned off`);
+          investigateLog(this, "lost power and turned <font color='red'>off</font>", InvestigateSubject.Singulo);
         }
       } else if (this.outputAttempt && this.charge > this.outputLevel && this.outputLevel > 0) this.outputting = true;
       else this.outputUsed = 0;
@@ -395,7 +404,11 @@ export class Smes extends PowerMachine implements UIHost {
 
   /** log_smes() */
   logSmes(user: Mob | null) {
-    log(LogCategory.Game, `${this.name} at ${this.x},${this.y},${this.z} input/output; ${this.inputLevel}/${this.outputLevel} | Charge: ${Math.round(this.charge)} | Output-mode: ${this.outputAttempt ? "on" : "off"} | Input-mode: ${this.inputAttempt ? "auto" : "off"} by ${user ? user.ckey ?? user.name : "outside forces"}`);
+    const color = (good: boolean) => (good ? "<font color='green'>" : "<font color='red'>");
+    const levels = `${color(this.inputLevel > this.outputLevel)}${this.inputLevel}/${this.outputLevel}</font>`;
+    const output = `${color(this.outputAttempt)}${this.outputAttempt ? "on" : "off"}</font>`;
+    const input = `${color(this.inputAttempt)}${this.inputAttempt ? "auto" : "off"}</font>`;
+    investigateLog(this, `input/output; ${levels} | Charge: ${this.charge} | Output-mode: ${output} | Input-mode: ${input} by ${user ? keyName(user) : "outside forces"}`, InvestigateSubject.Singulo);
   }
 
   override empAct(severity: number) {

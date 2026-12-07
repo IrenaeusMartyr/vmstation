@@ -4,7 +4,6 @@ import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import type { Item } from "../../engine/item";
 import { Item as ItemBase } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
@@ -16,13 +15,13 @@ import { departmentBudgets } from "../economy";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
-import { minorAnnounce } from "../announce";
-import { Stat } from "../../engine/mob";
+import { minorAnnounce, messageAdmins } from "../announce";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { exportItemAndContents, ExportReport, EXPORT_CARGO, EXPORT_EMAG, EXPORT_CONTRABAND, MANIFEST_ERRORS, type Manifest } from "./exports";
 import { settings } from "../../config";
 import { pick } from "../util";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 export interface SupplyPack {
   id: string;
@@ -90,6 +89,7 @@ interface Order {
   id: number;
   pack: SupplyPack;
   orderer: string;
+  ordererCkey: string | null;
   reason: string;
   approved: boolean;
 }
@@ -145,6 +145,8 @@ const SUPPLY_CALL_TIME = 60_000;
 export function buy() {
   const sh = supplyShuttle();
   if (!sh || !cargo.orders.length) return;
+  let purchases = 0;
+  let value = 0;
   const floors = sh.turfs().filter((t) => t.isType("/turf/open/floor") && !t.density && !t.contents.some((c) => c.density));
   let miscbox: Crate | null = null;
   const miscContents: string[] = [];
@@ -154,6 +156,7 @@ export function buy() {
     // Paid out of the cargo budget as it ships; if there isn't enough, it waits for the next shuttle
     if (departmentBudgets.CAR < o.pack.cost) continue;
     departmentBudgets.CAR -= o.pack.cost;
+    value += o.pack.cost;
     cargo.orders = cargo.orders.filter((x) => x !== o);
     if (o.pack.smallItem) {
       if (!miscbox) {
@@ -165,8 +168,9 @@ export function buy() {
       if (o.pack.access) miscbox.reqAccess!.push(o.pack.access);
       miscIds += `#${o.id}  `;
     } else generateOrder(o, floors.shift()!);
-    log(LogCategory.Game, `order #${o.id} (${o.pack.name}, placed by ${o.orderer}) has shipped`);
-    if (o.pack.dangerous) for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>A ${escapeHtml(o.pack.name)} ordered by ${escapeHtml(o.orderer)} has shipped.</span>`);
+    investigateLog(sh, `Order #${o.id} (${o.pack.name}, placed by ${keyName(o.ordererCkey)}), paid by Cargo Budget has shipped.`, InvestigateSubject.Cargo);
+    if (o.pack.dangerous) messageAdmins(`A ${o.pack.name} ordered by ${keyName(o.ordererCkey)}, paid by Cargo Budget has shipped.`);
+    purchases++;
   }
   if (miscbox) {
     for (const p of miscContents) world.spawn(p, miscbox);
@@ -175,6 +179,7 @@ export function buy() {
     miscbox.updateIcon();
     generateManifest(miscbox, miscIds, null, 0);
   }
+  investigateLog(sh, `${purchases} orders in this shipment, worth ${value} credits. ${departmentBudgets.CAR} credits left.`, InvestigateSubject.Cargo);
 }
 
 /** supply_pack/generate(): the filled crate, without a manifest */
@@ -262,7 +267,7 @@ export function sell() {
   }
   departmentBudgets.CAR += earned;
   cargo.lastExport = msg || "Nothing of value was sold.";
-  log(LogCategory.Game, `cargo export: ${earned} credits`);
+  investigateLog(sh, `Shuttle contents sold for ${earned} credits. Contents: ${report.exportedAtoms.length ? report.exportedAtoms.map((a) => ` ${a}`).join(",") + "." : "none."} Message: ${msg || "none."}`, InvestigateSubject.Cargo);
 }
 
 /** Send the shuttle: a minute each way unless told otherwise. It packs the orders as it leaves CentCom and sells everything when it gets there */
@@ -277,7 +282,6 @@ export function sendSupplyShuttle(user: Mob | null, travelMs = SUPPLY_CALL_TIME)
   }
   cargo.moving = true;
   cargo.status = atStation ? "Departing for CentCom" : "En route to the station";
-  log(LogCategory.Game, `${user?.ckey ?? "?"} sent the supply shuttle ${atStation ? "away" : "to the station"}`);
   if (!atStation) buy();
   SSshuttle.moveToTransit(sh);
   setTimeout(() => {
@@ -322,7 +326,7 @@ export class CargoConsole extends Computer implements UIHost {
       case "order": {
         const pack = supplyPacks().find((p) => p.id === params.id);
         if (!pack || !packAvailable(pack)) return false;
-        const o: Order = { id: cargo.nextId++, pack, orderer: name, reason: String(params.reason ?? "").slice(0, 200), approved: false };
+        const o: Order = { id: cargo.nextId++, pack, orderer: name, ordererCkey: user.ckey, reason: String(params.reason ?? "").slice(0, 200), approved: false };
         // Requests wait for approval; the main console's orders go straight on the shopping list (paid when they ship)
         if (this.requestonly) cargo.requests.push(o);
         else {
@@ -358,7 +362,9 @@ export class CargoConsole extends Computer implements UIHost {
         }
         // get_export_categories(): an emagged or hacked console sells the other stuff too
         cargo.exportCategories = EXPORT_CARGO | (this.contraband ? EXPORT_CONTRABAND : 0) | (this.emagged ? EXPORT_EMAG : 0);
-        return sendSupplyShuttle(user);
+        if (!sendSupplyShuttle(user)) return false;
+        investigateLog(this, cargo.status === "Departing for CentCom" ? `${keyName(user)} sent the supply shuttle away.` : `${keyName(user)} called the supply shuttle.`, InvestigateSubject.Cargo);
+        return true;
       case "loan": {
         const loan = cargo.shuttleLoan;
         if (!loan) return false;

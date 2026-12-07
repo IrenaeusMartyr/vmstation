@@ -14,6 +14,7 @@ import { NODECONSTRUCT_1 } from "../machinery/construction";
 import { Living } from "../mobs/living";
 import { openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { messageAdmins as adminNotice } from "../announce";
 import { prob, rand } from "../util";
 import { GasMixture, GASES, gasId, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T0C, T20C, O2STANDARD, N2STANDARD, MOLES_GAS_VISIBLE } from "./gas";
@@ -24,8 +25,6 @@ import { row, btn, page, numericParam, clamp } from "./atmos_ui";
 import { prompts } from "../input";
 import { ACCESS } from "../access";
 
-const investigate = (M: { name: string; x: number; y: number; z: number }, what: string) => log(LogCategory.Game, `[atmos] ${M.name} (${M.x},${M.y},${M.z}) ${what}`);
-const who = (user: Mob | null) => (user ? user.ckey ?? user.name : "?");
 
 type HeldTank = Item & { air: GasMixture };
 
@@ -164,7 +163,7 @@ export abstract class PortableAtmospherics extends Machinery implements UIHost {
       this.takeDamage(0);
       return true;
     }
-    investigate(this, `was smacked with ${W.name} by ${who(user)}.`);
+    investigateLog(this, `was smacked with ${W.name} by ${keyName(user)}.`, InvestigateSubject.Atmos);
     return super.attackBy(W, user, params);
   }
 
@@ -352,7 +351,7 @@ export class Canister extends PortableAtmospherics {
     this.density = false;
     this.playSound("sound/effects/spray.ogg", 10, true, -3);
     this.updateIcon();
-    investigate(this, "was destroyed.");
+    investigateLog(this, "was destroyed.", InvestigateSubject.Atmos);
     if (this.holding && T) {
       this.holding.forceMove(T);
       this.holding = null;
@@ -364,8 +363,8 @@ export class Canister extends PortableAtmospherics {
       if (closeValve) {
         this.valveOpen = false;
         this.updateIcon();
-        investigate(this, `Valve was closed by ${who(user)}.`);
-      } else if (this.valveOpen && this.holding) investigate(this, `${who(user)} started a transfer into ${this.holding.name}.`);
+        investigateLog(this, `Valve was <b>closed</b> by ${keyName(user)}.<br>`, InvestigateSubject.Atmos);
+      } else if (this.valveOpen && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
     }
     return r;
   }
@@ -437,7 +436,7 @@ export class Canister extends PortableAtmospherics {
         else pressure = numericParam(params, "pressure", this.canMaxReleasePressure);
         if (pressure !== null) {
           this.releasePressure = clamp(Math.round(pressure), this.canMinReleasePressure, this.canMaxReleasePressure);
-          investigate(this, `was set to ${this.releasePressure} kPa by ${who(user)}.`);
+          investigateLog(this, `was set to ${this.releasePressure} kPa by ${keyName(user)}.`, InvestigateSubject.Atmos);
           changed = true;
         }
         break;
@@ -446,7 +445,7 @@ export class Canister extends PortableAtmospherics {
         this.valveOpen = !this.valveOpen;
         let logmsg: string;
         if (this.valveOpen) {
-          logmsg = `Valve was opened by ${who(user)}, starting a transfer into ${this.holding?.name ?? "air"}.`;
+          logmsg = `Valve was <b>opened</b> by ${keyName(user)}, starting a transfer into the ${this.holding?.name ?? "air"}.<br>`;
           if (!this.holding) {
             const danger: [string, number][] = [];
             for (const id in this.airContents.gases) {
@@ -456,13 +455,13 @@ export class Canister extends PortableAtmospherics {
             }
             if (danger.length) {
               const T = this.getTurf();
-              adminNotice(`${who(user)} opened a canister that contains the following at ${T?.area.name ?? "?"} (${this.x},${this.y},${this.z}):`);
+              adminNotice(`${keyName(user)} opened a canister that contains the following at ${T?.area.name ?? "?"} (${this.x},${this.y},${this.z}):`);
               for (const [name, moles] of danger) adminNotice(`${name}: ${moles} moles.`);
             }
           }
-        } else logmsg = `Valve was closed by ${who(user)}, stopping the transfer into ${this.holding?.name ?? "air"}.`;
-        investigate(this, logmsg);
-        this.releaseLog += `${logmsg}<br>`;
+        } else logmsg = `Valve was <b>closed</b> by ${keyName(user)}, stopping the transfer into the ${this.holding?.name ?? "air"}.<br>`;
+        investigateLog(this, logmsg, InvestigateSubject.Atmos);
+        this.releaseLog += logmsg;
         changed = true;
         break;
       }
@@ -481,7 +480,7 @@ export class Canister extends PortableAtmospherics {
             const N = Number(params.value);
             if (!N) return false;
             this.timerSet = clamp(N, this.minimumTimerSet, this.maximumTimerSet);
-            log(LogCategory.Admin, `${who(user)} has activated a prototype valve timer`);
+            log(LogCategory.Admin, `${keyName(user)} has activated a prototype valve timer`);
             changed = true;
             break;
           }
@@ -493,8 +492,8 @@ export class Canister extends PortableAtmospherics {
       case "eject":
         if (this.holding) {
           if (this.valveOpen) {
-            adminNotice(`${who(user)} removed ${this.holding.name} from ${this.name} with valve still open at ${this.x},${this.y},${this.z} releasing contents into the air.`);
-            investigate(this, `${who(user)} removed the ${this.holding.name}, leaving the valve open and transferring into the air.`);
+            adminNotice(`${keyName(user)} removed ${this.holding.name} from ${this.name} with valve still open at ${this.x},${this.y},${this.z} releasing contents into the air.`);
+            investigateLog(this, `${keyName(user)} removed the ${this.holding.name}, leaving the valve open and transferring into the <span class='boldannounce'>air</span>.`, InvestigateSubject.Atmos);
           }
           this.replaceTank(user, false);
           changed = true;
@@ -584,7 +583,7 @@ export class PortablePump extends PortableAtmospherics {
           this.on = false;
           this.updateIcon();
         }
-      } else if (this.on && this.holding && this.direction === PUMP_OUT) investigate(this, `${who(user)} started a transfer into ${this.holding.name}.`);
+      } else if (this.on && this.holding && this.direction === PUMP_OUT) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
     }
     return r;
   }
@@ -610,16 +609,16 @@ export class PortablePump extends PortableAtmospherics {
           const n2o = this.airContents.gases.n2o;
           if (n2o || plasma) {
             const what = `${n2o ? "N2O" : ""}${n2o && plasma ? " & " : ""}${plasma ? "Plasma" : ""}`;
-            adminNotice(`${who(user)} turned on a pump that contains ${what} at ${this.x},${this.y},${this.z}`);
-            log(LogCategory.Admin, `${who(user)} turned on a pump that contains ${what} at ${this.getTurf()?.area.name ?? "?"} (${this.x},${this.y},${this.z})`);
+            adminNotice(`${keyName(user)} turned on a pump that contains ${what} at ${this.x},${this.y},${this.z}`);
+            log(LogCategory.Admin, `${keyName(user)} turned on a pump that contains ${what} at ${this.getTurf()?.area.name ?? "?"} (${this.x},${this.y},${this.z})`);
           }
-        } else if (this.on && this.direction === PUMP_OUT) investigate(this, `${who(user)} started a transfer into ${this.holding?.name}.`);
+        } else if (this.on && this.direction === PUMP_OUT) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding?.name}.<br>`, InvestigateSubject.Atmos);
         changed = true;
         break;
       case "direction":
         if (this.direction === PUMP_OUT) this.direction = PUMP_IN;
         else {
-          if (this.on && this.holding) investigate(this, `${who(user)} started a transfer into ${this.holding.name}.`);
+          if (this.on && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
           this.direction = PUMP_OUT;
         }
         changed = true;
@@ -633,7 +632,7 @@ export class PortablePump extends PortableAtmospherics {
         else pressure = numericParam(params, "pressure", PUMP_MAX_PRESSURE);
         if (pressure !== null && this.pump) {
           this.pump.targetPressure = clamp(Math.round(pressure), PUMP_MIN_PRESSURE, PUMP_MAX_PRESSURE);
-          investigate(this, `was set to ${this.pump.targetPressure} kPa by ${who(user)}.`);
+          investigateLog(this, `was set to ${this.pump.targetPressure} kPa by ${keyName(user)}.`, InvestigateSubject.Atmos);
           changed = true;
         }
         break;
@@ -725,7 +724,7 @@ export class PortableScrubber extends PortableAtmospherics {
           this.on = false;
           this.updateIcon();
         }
-      } else if (this.on && this.holding) investigate(this, `${who(user)} started a transfer into ${this.holding.name}.`);
+      } else if (this.on && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
     }
     return r;
   }

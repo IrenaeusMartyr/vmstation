@@ -12,8 +12,8 @@ import { Computer } from "../machinery/computer";
 import { Stack } from "../items/items";
 import { Subsystem, Master } from "../../controllers/master";
 import type { UIHost } from "../ui";
-import { log, LogCategory } from "../../log";
 import { Intent } from "../../engine/mob";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 export const IMPRINTER = 1;
 export const PROTOLATHE = 2;
@@ -285,7 +285,7 @@ export class Lathe extends Machinery implements UIHost {
       for (let i = 0; i < count; i++) world.spawn(d.buildPath, this.getTurf());
       this.busy = false;
     }, 10 + count * 5);
-    log(LogCategory.Game, `${user.ckey} printed ${count}x ${d.name} at ${this.name}`);
+    investigateLog(this, `${keyName(user)} built ${count} of ${d.buildPath} at ${this.name}(${this.type}).`, InvestigateSubject.Research);
     return true;
   }
 }
@@ -305,11 +305,11 @@ export class RndConsole extends Computer implements UIHost {
     if (action !== "research") return false;
     const n = nodes.get(String(params.id));
     if (!n || !nodeVisible(n) || !available(n) || station.points < n.cost) return false;
+    investigateLog(this, `${keyName(user)} researched ${n.id}(${JSON.stringify({ "General Research": n.cost })}) on techweb id SCIENCE.`, InvestigateSubject.Research);
     station.points -= n.cost;
     station.researched.add(n.id);
     station.log.push({ name: n.name, cost: n.cost, who: (user as Mob & { realName?: string }).realName ?? user.name, where: this.getTurf()?.area?.name ?? "?" });
     this.say(`Researched ${n.name}.`);
-    log(LogCategory.Game, `${user.ckey} researched ${n.name}`);
     return true;
   }
 }

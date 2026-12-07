@@ -50,6 +50,13 @@ export interface AppSettings {
     securityScalingCoeff: number;
     /** GREY_ASSISTANTS: assistants wear grey rather than a random colour */
     greyAssistants: boolean;
+    /** SERVERSQLNAME: short server name stored with each note, memo and message */
+    serverSqlName: string;
+    /** SEE_OWN_NOTES: players can read their own non-secret notes (View Admin Remarks) */
+    seeOwnNotes: boolean;
+    /** NOTE_FRESH_DAYS / NOTE_STALE_DAYS: notes fade out between these ages, and stale ones are hidden by default */
+    noteFreshDays: number;
+    noteStaleDays: number;
     /** DEFAULT_LAWS: 0 Asimov, 1 the custom laws file, 2 random from randomLaws, 3 weighted by lawWeights */
     defaultLaws: number;
     /** silicon_laws.txt: the custom laws */
@@ -175,6 +182,10 @@ export function loadSettings(): AppSettings {
       secStartBrig: bool("SEC_START_BRIG", true),
       securityScalingCoeff: num("SECURITY_SCALING_COEFF", 8),
       greyAssistants: bool("GREY_ASSISTANTS", false),
+      serverSqlName: env("SERVERSQLNAME"),
+      seeOwnNotes: bool("SEE_OWN_NOTES", false),
+      noteFreshDays: num("NOTE_FRESH_DAYS", 91.31055),
+      noteStaleDays: num("NOTE_STALE_DAYS", 365.2422),
       defaultLaws: num("DEFAULT_LAWS", 0),
       siliconLawsFile: env("SILICON_LAWS_FILE", "server/data/original-config/silicon_laws.txt"),
       randomLaws: list("RANDOM_LAWS"),

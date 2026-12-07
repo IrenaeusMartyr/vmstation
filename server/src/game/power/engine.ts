@@ -32,8 +32,10 @@ import { spawnAnomaly, stepTowards, type FluxAnomaly } from "../effects/anomalie
 import { partRating } from "../machinery/construction";
 import { addMoodEvent } from "../mood";
 import { messageAdmins } from "../announce";
+import { roundInProgress } from "../gamemodes/round_state";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 const e = escapeHtml;
 
@@ -164,9 +166,11 @@ export class Supermatter extends PowerMachine {
     this.radio = world.spawn<Radio>("/obj/item/radio", null);
     this.radio.forceMove(this);
     this.radio.channels.Engineering = true;
+    investigateLog(this, "has been created.", InvestigateSubject.Supermatter);
     if (this.isMainEngine) mainSupermatterEngine = this;
   }
   override destroy() {
+    investigateLog(this, "has been destroyed.", InvestigateSubject.Supermatter);
     SSair.atmosMachinery.delete(this);
     this.radio?.qdel();
     this.countdown?.qdel();
@@ -263,7 +267,7 @@ export class Supermatter extends PowerMachine {
       addMoodEvent(p.mob, "delam", "/datum/mood_event/delam");
     }
     const t = this.getTurf();
-    log(LogCategory.Game, `supermatter at ${t?.x},${t?.y},${t?.z} has collapsed into a singularity`);
+    investigateLog(this, "has collapsed into a singularity.", InvestigateSubject.Supermatter);
     const power = this.power;
     if (t) {
       const s = world.spawn<Obj & { energy: number; consume(a: Atom): void }>("/obj/singularity", t);
@@ -272,6 +276,7 @@ export class Supermatter extends PowerMachine {
     }
     if (!this.destroyed) this.qdel();
     if (t && power > POWER_PENALTY_THRESHOLD) {
+      investigateLog(this, "has spawned additional energy balls.", InvestigateSubject.Supermatter);
       const ball = world.spawn<Obj & { energy: number }>("/obj/singularity/energy_ball", t);
       ball.energy = power;
     }
@@ -387,7 +392,7 @@ export class Supermatter extends PowerMachine {
           this.smSay(`${this.emergencyAlert} Integrity: ${this.getIntegrity()}%`, false);
           this.lastwarning = now;
           if (!this.hasReachedEmergency) {
-            log(LogCategory.Game, `supermatter at ${turf.x},${turf.y},${turf.z} has reached the emergency point for the first time`);
+            investigateLog(this, "has reached the emergency point for the first time.", InvestigateSubject.Supermatter);
             messageAdmins(`${this.name} has reached the emergency point.`);
             this.hasReachedEmergency = true;
           }
@@ -411,10 +416,11 @@ export class Supermatter extends PowerMachine {
 
   override bulletAct(p: Atom) {
     if (!this.loc?.isTurf() || !(p instanceof Projectile)) return true;
+    if (!(p.firer instanceof Emitter)) investigateLog(this, `has been hit by ${p.name} fired by ${keyName(p.firer)}`, InvestigateSubject.Supermatter);
     if (p.flag !== "bullet") {
       this.power += p.damage * this.configBulletEnergy;
       if (!this.hasBeenPowered) {
-        log(LogCategory.Game, `supermatter at ${this.x},${this.y},${this.z} has been powered for the first time`);
+        investigateLog(this, "has been powered for the first time.", InvestigateSubject.Supermatter);
         messageAdmins(`${this.name} has been powered for the first time.`);
         this.hasBeenPowered = true;
       }
@@ -424,6 +430,9 @@ export class Supermatter extends PowerMachine {
 
   /** singularity_act(): eaten by the singularity */
   singularityAct() {
+    investigateLog(this, "Supermatter shard consumed by singularity.", InvestigateSubject.Singulo);
+    messageAdmins("Singularity has consumed a supermatter shard and can now become stage six.");
+    this.visibleMessage(`<span class='userdanger'>${e(this.name)} is consumed by the singularity!</span>`);
     for (const p of world.players) if (p.mob?.z === this.z) {
       p.sendSound({ file: "sound/effects/supermatter", volume: 100 });
       p.mob.toChat("<span class='boldannounce'>A horrible screeching fills your ears, and a wave of dread washes over you...</span>");
@@ -448,7 +457,7 @@ export class Supermatter extends PowerMachine {
     visMsg ??= `<span class='danger'>${e(nom.name)} reaches out and touches ${e(this.name)}, inducing a resonance... their body starts to glow and burst into flames before flashing into dust!</span>`;
     mobMsg ??= `<span class='userdanger'>You reach out and touch ${e(this.name)}. Everything starts burning and all you can hear is ringing. Your last thought is "That was not a wise decision."</span>`;
     nom.visibleMessage(visMsg, mobMsg, "<span class='italics'>You hear an unearthly noise as a wave of heat washes over you.</span>");
-    log(LogCategory.Attack, `supermatter has been attacked (${cause}) by ${nom.ckey ?? nom.name}`);
+    investigateLog(this, `has been attacked (${cause}) by ${keyName(nom)}`, InvestigateSubject.Supermatter);
     this.playSound("sound/effects/supermatter.ogg", 50, true);
     this.consume(nom);
   }
@@ -504,7 +513,7 @@ export class Supermatter extends PowerMachine {
     }
     if (user.unequip(w, true)) {
       user.visibleMessage(`<span class='danger'>As ${e(user.name)} touches ${e(this.name)} with ${e(w.name)}, silence fills the room...</span>`, `<span class='userdanger'>You touch ${e(this.name)} with ${e(w.name)}, and everything suddenly goes silent.</span><br><span class='notice'>${e(w.name)} flashes into dust as you flinch away from ${e(this.name)}.</span>`, "<span class='italics'>Everything suddenly goes silent.</span>");
-      log(LogCategory.Attack, `supermatter has been attacked (${w.name}) by ${user.ckey ?? user.name}`);
+      investigateLog(this, `has been attacked (${w.name}) by ${keyName(user)}`, InvestigateSubject.Supermatter);
       this.consume(w);
       this.playSound("sound/effects/supermatter.ogg", 50, true);
       radiationPulse(this, 150, 4);
@@ -524,16 +533,17 @@ export class Supermatter extends PowerMachine {
   consume(am: Movable) {
     if (am instanceof Living) {
       if (am.hasTrait(Trait.Godmode)) return;
-      messageAdmins(`${this.name} has consumed ${am.ckey ?? am.name}.`);
-      log(LogCategory.Attack, `supermatter has consumed ${am.ckey ?? am.name}`);
+      messageAdmins(`${this.name} has consumed ${keyName(am)}.`);
+      investigateLog(this, `has consumed ${keyName(am)}.`, InvestigateSubject.Supermatter);
       am.dust();
       this.matterPower += 200;
     } else if (am.isType("/obj/singularity")) return;
     else if (am instanceof Obj) {
       if (!(am instanceof Effect)) {
         const last = (am as Obj & { fingerprintslast?: string }).fingerprintslast;
-        if (last) messageAdmins(`${this.name} has consumed ${am.name}, last touched by ${last}.`);
-        log(LogCategory.Game, `supermatter has consumed ${am.name}${last ? ` - last touched by ${last}` : ""}`);
+        const suspicion = last ? `last touched by ${last}` : "";
+        if (last) messageAdmins(`${this.name} has consumed ${am.name}, ${suspicion}.`);
+        investigateLog(this, `has consumed ${am.name} - ${suspicion}.`, InvestigateSubject.Supermatter);
       }
       am.qdel();
     }
@@ -542,6 +552,7 @@ export class Supermatter extends PowerMachine {
     const seen = new Set(world.mobsInView(this, 10));
     for (const a of world.inRange(this, 10)) {
       if (!(a instanceof Living)) continue;
+      investigateLog(this, `has irradiated ${keyName(a)} after consuming ${am.name}.`, InvestigateSubject.Supermatter);
       if (seen.has(a)) a.toChat(`<span class='danger'>As ${e(this.name)} slowly stops resonating, you find your skin covered in new radiation burns.</span>`);
       else a.toChat("<span class='italics'>You hear an unearthly ringing and notice your skin is covered in fresh radiation burns.</span>");
     }
@@ -686,8 +697,9 @@ export class Emitter extends PowerMachine {
       this.shotNumber = 0;
       this.fireDelay = this.maximumFireDelay;
     }
-    messageAdmins(`Emitter turned ${this.active ? "ON" : "OFF"} by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
-    log(LogCategory.Game, `Emitter turned ${this.active ? "ON" : "OFF"} by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
+    messageAdmins(`Emitter turned ${this.active ? "ON" : "OFF"} by ${keyName(user)} in ${areaCoord(this)}`);
+    log(LogCategory.Game, `Emitter turned ${this.active ? "ON" : "OFF"} by ${keyName(user)} in ${areaCoord(this)}`);
+    investigateLog(this, `turned ${this.active ? "<font color='green'>ON</font>" : "<font color='red'>OFF</font>"} by ${keyName(user)} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
     this.updateIcon();
     return true;
   }
@@ -707,12 +719,14 @@ export class Emitter extends PowerMachine {
       if (!this.beamPowered) {
         this.beamPowered = true;
         this.updateIcon();
+        investigateLog(this, `regained power and turned <font color='green'>ON</font> at ${areaCoord(this)}`, InvestigateSubject.Singulo);
       }
     } else {
       if (this.beamPowered) {
         this.beamPowered = false;
         this.updateIcon();
-        log(LogCategory.Game, `Emitter lost power at ${this.x},${this.y},${this.z}`);
+        investigateLog(this, `lost power and turned <font color='red'>OFF</font> at ${areaCoord(this)}`, InvestigateSubject.Singulo);
+        log(LogCategory.Game, `Emitter lost power in ${areaCoord(this)}`);
       }
       return undefined;
     }
@@ -829,7 +843,12 @@ export class Emitter extends PowerMachine {
     return true;
   }
   override destroy() {
-    log(LogCategory.Game, `Emitter deleted at ${this.x},${this.y},${this.z}`);
+    if (roundInProgress()) {
+      const T = this.getTurf();
+      messageAdmins(`Emitter deleted at ${areaCoord(T)}`);
+      log(LogCategory.Game, `Emitter deleted at ${areaCoord(T)}`);
+      investigateLog(this, `<font color='red'>deleted</font> at ${areaCoord(T)}`, InvestigateSubject.Singulo);
+    }
     super.destroy();
   }
 }
@@ -868,6 +887,7 @@ export class RadCollector extends PowerMachine {
     const air = this.loadedTank.air;
     if (!this.bitcoinmining) {
       if (!air.get("plasma")) {
+        investigateLog(this, "<font color='red'>out of fuel</font>.", InvestigateSubject.Singulo);
         this.playSound("sound/machines/ding.ogg", 50, true);
         this.eject();
         return undefined;
@@ -903,7 +923,8 @@ export class RadCollector extends PowerMachine {
     this.togglePower();
     user.visibleMessage(`${e(user.name)} turns the ${e(this.name)} ${this.active ? "on" : "off"}.`, `<span class='notice'>You turn the ${e(this.name)} ${this.active ? "on" : "off"}.</span>`);
     const fuel = this.loadedTank?.air.get("plasma") ?? 0;
-    log(LogCategory.Game, `rad collector at ${this.x},${this.y},${this.z} turned ${this.active ? "on" : "off"} by ${user.ckey}. ${this.loadedTank ? `Fuel: ${Math.round(fuel / 0.29)}%` : "It is empty"}`);
+    const state = this.active ? "<font color='green'>on</font>" : "<font color='red'>off</font>";
+    investigateLog(this, `turned ${state} by ${keyName(user)}. ${this.loadedTank ? `Fuel: ${Math.round(fuel / 0.29)}%` : "<font color='red'>It is empty</font>"}.`, InvestigateSubject.Singulo);
     return true;
   }
   override async attackBy(w: Item, user: Mob) {

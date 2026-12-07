@@ -23,8 +23,9 @@ import { OpenTurf } from "../turfs/turfs";
 import { GasMixture, gasHooks, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, THERMAL_ENERGY } from "./gas";
 import { SSair, returnAir, assumeAir, airUpdate } from "./air";
 import { transferFingerprints, addFingerprint } from "../forensics";
-import { log, LogCategory, warn } from "../../log";
+import { warn } from "../../log";
 import { pick } from "../util";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 export const UNARY = 1;
 export const BINARY = 2;
@@ -277,7 +278,7 @@ export class AtmosMachinery extends Machinery {
     }
     if (await I.useTool(this, user, 20, 50)) {
       user.visibleMessage(`${e(user.name)} unfastens ${e(this.name)}.`, `<span class='notice'>You unfasten ${e(this.name)}.</span>`, "<span class='italics'>You hear ratchet.</span>");
-      log(LogCategory.Game, `${this.name} at ${this.x},${this.y},${this.z} was REMOVED by ${user.ckey ?? user.name}`);
+      investigateLog(this, `was <span class='warning'>REMOVED</span> by ${keyName(user)}`, InvestigateSubject.Atmos);
       if (unsafeWrenching) this.unsafePressureRelease(user, internalPressure);
       this.deconstruct(true);
     }

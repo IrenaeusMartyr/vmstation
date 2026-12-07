@@ -8,15 +8,14 @@ import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { Computer } from "./computer";
-import { Machinery } from "./machinery";
 import { Human } from "../mobs/human";
 import { Clothing } from "../items/items";
 import type { UIHost } from "../ui";
-import { log, LogCategory } from "../../log";
 import { Stat } from "../../engine/mob";
 import { Holochip } from "./slots";
 import { departmentBudgets } from "../economy";
 import { stationTime } from "../util";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 // ---- the datacore ----
 export interface CrewRecord {
@@ -128,8 +127,9 @@ export class RecordsConsole extends Computer implements UIHost {
       case "status":
         if (this.kind !== "sec") return false;
         if (!["None", "*Arrest*", "Incarcerated", "Paroled", "Discharged"].includes(String(params.value))) return false;
+        const old = r.criminal;
         r.criminal = params.value as CrewRecord["criminal"];
-        log(LogCategory.Game, `${user.ckey} set ${r.name}'s criminal status to ${r.criminal}`);
+        investigateLog(this, `${r.name} has been set from ${old} to ${r.criminal} by ${keyName(user)}.`, InvestigateSubject.Records);
         return true;
       case "crime": {
         if (this.kind !== "sec") return false;
@@ -137,7 +137,7 @@ export class RecordsConsole extends Computer implements UIHost {
         if (!crime) return false;
         const entry = createCrimeEntry(crime, String(params.details ?? "").slice(0, 300), by);
         (params.kind === "minor" ? r.minorCrimes : r.majorCrimes).push(entry);
-        log(LogCategory.Game, `${user.ckey} added a ${params.kind === "minor" ? "minor" : "major"} crime to ${r.name}: ${crime}`);
+        investigateLog(this, `New ${params.kind === "minor" ? "Minor" : "Major"} Crime: <strong>${crime}</strong>: ${entry.details} | Added to ${r.name} by ${keyName(user)}`, InvestigateSubject.Records);
         return true;
       }
       case "crime_delete": {
@@ -159,12 +159,12 @@ export class RecordsConsole extends Computer implements UIHost {
         fine = Math.min(fine, MAX_FINE);
         r.citations.push(createCrimeEntry(crime, "", by, fine));
         recordHooks.notify?.(this, "Security Citation", "Citation Server", r.name, `You have been fined ${fine} credits for '${crime}'. Fines may be paid at security.`);
-        log(LogCategory.Game, `${user.ckey} fined ${r.name} ${fine} credits for ${crime}`);
+        investigateLog(this, `New Citation: <strong>${crime}</strong> Fine: ${fine} | Added to ${r.name} by ${keyName(user)}`, InvestigateSubject.Records);
         return true;
       }
       case "pay":
         if (this.kind !== "sec") return false;
-        return payWithHolochip(user, r, Number(params.cid));
+        return payWithHolochip(this, user, r, Number(params.cid));
       case "notes":
         if (this.kind === "sec") r.secNotes = String(params.text ?? "").slice(0, 1000);
         else r.medNotes = String(params.text ?? "").slice(0, 1000);
@@ -181,7 +181,7 @@ export class RecordsConsole extends Computer implements UIHost {
 }
 
 /** Pay towards a citation with the holochip in your hands (Topic "Pay" in security.dm and warrant.dm) */
-export function payWithHolochip(user: Mob, r: CrewRecord, dataId: number) {
+export function payWithHolochip(console: Atom, user: Mob, r: CrewRecord, dataId: number) {
   const c = r.citations.find((x) => x.dataId === dataId);
   if (!c) return false;
   const chip = [user.getActiveHeld(), user.getInactiveHeld()].find((i): i is Holochip => i instanceof Holochip);
@@ -199,7 +199,7 @@ export function payWithHolochip(user: Mob, r: CrewRecord, dataId: number) {
   user.toChat(`<span class='notice'>You have paid ${pay} credit${pay === 1 ? "" : "s"} towards your fine</span>`);
   if (pay >= diff) {
     user.toChat("<span class='notice'>The fine has been paid in full</span>");
-    log(LogCategory.Game, `Citation paid off: ${c.crime}, fine ${c.fine}, paid by ${user.ckey}`);
+    investigateLog(console, `Citation Paid off: <strong>${c.crime}</strong> Fine: ${c.fine} | Paid off by ${keyName(user)}`, InvestigateSubject.Records);
   }
   chip.qdel();
   return true;
@@ -260,7 +260,7 @@ export class WarrantConsole extends Computer implements UIHost {
         return true;
       case "pay":
         if (!this.current) return false;
-        if (payWithHolochip(user, this.current, Number(params.cid))) this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
+        if (payWithHolochip(this, user, this.current, Number(params.cid))) this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
         return true;
     }
     return false;

@@ -7,7 +7,7 @@ import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { openUI } from "../ui";
-import { log, LogCategory } from "../../log";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { OpenTurf } from "../turfs/turfs";
 import { BinaryComponent, Pipeline, canUseTopicClose, MAX_OUTPUT_PRESSURE, MAX_TRANSFER_RATE, VOLUME_PUMP_LEAK_AMOUNT, PIPING_CARDINAL_AUTONORMALIZE } from "./atmosmachinery";
 import { GasMixture, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION } from "./gas";
@@ -15,8 +15,6 @@ import { assumeAir, airUpdate, removeAir, returnAir } from "./air";
 import { SSradio, Signal, RadioFrequency, RADIO_ATMOSIA } from "../radio_frequency";
 import { row, btn, page, numericParam, clamp } from "./atmos_ui";
 
-const investigate = (M: { name: string; x: number; y: number; z: number }, what: string) => log(LogCategory.Game, `[atmos] ${M.name} (${M.x},${M.y},${M.z}) ${what}`);
-const who = (user: Mob | null) => (user ? user.ckey ?? user.name : "a remote signal");
 
 /** Shared by the pumps: radio, ctrl-click power, the tgui window and the turn-it-off-first wrench check */
 abstract class RadioBinary extends BinaryComponent {
@@ -81,7 +79,7 @@ abstract class RadioBinary extends BinaryComponent {
     let changed = false;
     if (action === "power") {
       this.on = !this.on;
-      investigate(this, `was turned ${this.on ? "on" : "off"} by ${who(user)}`);
+      investigateLog(this, `was turned ${this.on ? "on" : "off"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       changed = true;
     } else changed = this.deviceAct(user, action, params);
     this.updateIcon();
@@ -138,7 +136,7 @@ export class GasPump extends RadioBinary {
     const v = numericParam(params, "pressure", MAX_OUTPUT_PRESSURE);
     if (v === null) return false;
     this.targetPressure = clamp(v, 0, MAX_OUTPUT_PRESSURE);
-    investigate(this, `was set to ${this.targetPressure} kPa by ${who(user)}`);
+    investigateLog(this, `was set to ${this.targetPressure} kPa by ${keyName(user)}`, InvestigateSubject.Atmos);
     return true;
   }
   receiveSignal(signal: Signal) {
@@ -148,7 +146,7 @@ export class GasPump extends RadioBinary {
     if ("power" in d) this.on = !!Number(d.power);
     if ("power_toggle" in d) this.on = !this.on;
     if ("set_output_pressure" in d) this.targetPressure = clamp(Number(d.set_output_pressure) || 0, 0, ONE_ATMOSPHERE * 50);
-    if (this.on !== oldOn) investigate(this, `was turned ${this.on ? "on" : "off"} by a remote signal`);
+    if (this.on !== oldOn) investigateLog(this, `was turned ${this.on ? "on" : "off"} by a remote signal`, InvestigateSubject.Atmos);
     if ("status" in d) return void this.broadcastStatus();
     this.broadcastStatus();
     this.updateIcon();
@@ -220,7 +218,7 @@ export class VolumePump extends RadioBinary {
     const v = numericParam(params, "rate", MAX_TRANSFER_RATE);
     if (v === null) return false;
     this.transferRate = clamp(v, 0, MAX_TRANSFER_RATE);
-    investigate(this, `was set to ${this.transferRate} L/s by ${who(user)}`);
+    investigateLog(this, `was set to ${this.transferRate} L/s by ${keyName(user)}`, InvestigateSubject.Atmos);
     return true;
   }
   receiveSignal(signal: Signal) {
@@ -230,7 +228,7 @@ export class VolumePump extends RadioBinary {
     if ("power" in d) this.on = !!Number(d.power);
     if ("power_toggle" in d) this.on = !this.on;
     if ("set_transfer_rate" in d) this.transferRate = clamp(Number(d.set_transfer_rate) || 0, 0, this.airs[0]?.volume ?? 200);
-    if (this.on !== oldOn) investigate(this, `was turned ${this.on ? "on" : "off"} by a remote signal`);
+    if (this.on !== oldOn) investigateLog(this, `was turned ${this.on ? "on" : "off"} by a remote signal`, InvestigateSubject.Atmos);
     if ("status" in d) return void this.broadcastStatus();
     this.broadcastStatus();
     this.updateIcon();
@@ -292,7 +290,7 @@ export class PassiveGate extends RadioBinary {
     const v = numericParam(params, "pressure", MAX_OUTPUT_PRESSURE);
     if (v === null) return false;
     this.targetPressure = clamp(v, 0, MAX_OUTPUT_PRESSURE);
-    investigate(this, `was set to ${this.targetPressure} kPa by ${who(user)}`);
+    investigateLog(this, `was set to ${this.targetPressure} kPa by ${keyName(user)}`, InvestigateSubject.Atmos);
     return true;
   }
   receiveSignal(signal: Signal) {
@@ -302,7 +300,7 @@ export class PassiveGate extends RadioBinary {
     if ("power" in d) this.on = !!Number(d.power);
     if ("power_toggle" in d) this.on = !this.on;
     if ("set_output_pressure" in d) this.targetPressure = clamp(Number(d.set_output_pressure) || 0, 0, ONE_ATMOSPHERE * 50);
-    if (this.on !== oldOn) investigate(this, `was turned ${this.on ? "on" : "off"} by a remote signal`);
+    if (this.on !== oldOn) investigateLog(this, `was turned ${this.on ? "on" : "off"} by a remote signal`, InvestigateSubject.Atmos);
     if ("status" in d) return void this.broadcastStatus();
     this.broadcastStatus();
     this.updateIcon();
@@ -335,13 +333,13 @@ export class Valve extends BinaryComponent {
     if (this.on) {
       this.on = false;
       this.updateIcon();
-      investigate(this, `was closed by ${who(user)}`);
+      investigateLog(this, `was closed by ${user ? keyName(user) : "a remote signal"}`, InvestigateSubject.Atmos);
     } else {
       this.on = true;
       this.updateIcon();
       this.updateParents();
       this.parents[0]?.reconcileAir();
-      investigate(this, `was opened by ${who(user)}`);
+      investigateLog(this, `was opened by ${user ? keyName(user) : "a remote signal"}`, InvestigateSubject.Atmos);
     }
   }
   /** interact(): a second to turn the wheel */

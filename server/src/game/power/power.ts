@@ -28,6 +28,7 @@ import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
 import { prob, rand, clamp } from "../util";
 import { prompts } from "../input";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 /** GLOB.CELLRATE: the conversion between a watt over one machines tick and a unit of cell charge */
 export const CELLRATE = 0.002;
@@ -594,7 +595,7 @@ export class Cable extends Obj {
     if (W.isTool("wirecutter")) {
       if (this.shock(user, 50)) return true;
       user.visibleMessage(`${escapeHtml(user.name)} cuts the cable.`, "<span class='notice'>You cut the cable.</span>");
-      log(LogCategory.Game, `${this.name} was cut by ${user.ckey ?? user.name} at ${T.x},${T.y},${T.z} (${T.area.name})`);
+      investigateLog(this, `was cut by ${keyName(user)} in ${areaCoord(this)}`, InvestigateSubject.Wires);
       this.deconstruct();
       return true;
     }

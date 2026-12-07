@@ -15,8 +15,8 @@ import { getBodypart, BODY_ZONE_HEAD } from "../mobs/bodyparts";
 import { isAwayLevel, LevelTrait } from "../levels";
 import { addFingerprint } from "../forensics";
 import { registerUI } from "../ui";
-import { log, LogCategory } from "../../log";
 import { pick, pTheir, pTheyre, rand } from "../util";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 const e = escapeHtml;
 
@@ -112,7 +112,7 @@ export class HandTele extends Item implements PortalCreator {
     const [c1, c2] = created;
     tryMoveAdjacent(c1);
     this.activePortalPairs.set(c1, c2);
-    log(LogCategory.Game, `${this.name} was used by ${user.ckey}/${user.name} at ${here.x},${here.y},${here.z} to create a portal pair with destinations ${c1.x},${c1.y},${c1.z} and ${c2.x},${c2.y},${c2.z}.`);
+    investigateLog(this, `was used by ${keyName(user)} at ${areaCoord(user)} to create a portal pair with destinations ${areaCoord(c1)} and ${areaCoord(c2)}.`, InvestigateSubject.Portal);
     addFingerprint(this, user);
   }
 

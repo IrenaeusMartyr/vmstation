@@ -30,7 +30,7 @@ test("cargo exports", async () => {
   assert.ok(sh, "a supply shuttle");
   const pack = supplyPacks().find((p) => !p.smallItem && !p.access && p.cost < 3000)!;
   departmentBudgets.CAR = 10000;
-  cargo.orders = [{ id: 99, pack, orderer: "tester", reason: "", approved: true }];
+  cargo.orders = [{ id: 99, pack, orderer: "tester", ordererCkey: "tester", reason: "", approved: true }];
   buy();
   assert.equal(departmentBudgets.CAR, 10000 - pack.cost, "paid on shipping");
   const crate = sh!.turfs().flatMap((t: any) => t.contents).find((c: any) => c.isType("/obj/structure/closet/crate"));

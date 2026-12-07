@@ -5,6 +5,7 @@ import { escapeHtml } from "../engine/atom";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { ChatType } from "@vmstation/shared";
+import { Mute } from "../game/speech";
 
 export interface Ticket {
   id: number;
@@ -19,7 +20,7 @@ export const tickets: Ticket[] = [];
 let nextTicket = 1;
 
 export function adminHelp(p: Player, text: string) {
-  if (p.muted & 8) {
+  if (p.muted & Mute.Adminhelp) {
     p.toChat("<span class='danger'>You are muted from adminhelps.</span>");
     return;
   }
@@ -72,4 +73,11 @@ export function closeTicket(admin: Player, id: number, state: "closed" | "resolv
   log(LogCategory.Admin, `${admin.ckey} ${state} ticket #${id}`);
   const owner = [...world.players].find((p) => p.ckey === t.ckey);
   owner?.toChat(`<span class='adminnotice'>Your ticket #${id} has been ${state} by an admin.</span>`);
+}
+
+/** admin_ticket_log(): add a line to the interaction log of a player's open ticket, if they have one */
+export function adminTicketLog(ckey: string, text: string) {
+  const t = tickets.find((x) => x.ckey === ckey && x.state === "open");
+  if (!t) return;
+  t.messages.push({ from: "", text, time: Date.now(), admin: true });
 }

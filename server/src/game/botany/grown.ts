@@ -24,6 +24,7 @@ import { log, LogCategory } from "../../log";
 import { SSobj } from "../../controllers/subsystems";
 import { messageAdmins } from "../announce";
 import { pick, prob, rand } from "../util";
+import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 const traitsOf = (s: Seed | null) => (s ? s.genes.filter((g): g is TraitGene => g instanceof TraitGene) : []);
@@ -638,7 +639,7 @@ export class GlowshroomGrown extends Grown {
     if (count >= maxcount) return void user.toChat(`<span class='warning'>There are too many shrooms here to plant ${e(this.name)}.</span>`);
     world.spawn(pathOf(this.effectPath) ?? "/obj/structure/glowshroom", t, { seedSource: this.seed });
     user.toChat(`<span class='notice'>You plant ${e(this.name)}.</span>`);
-    if (this.isType("/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom")) log(LogCategory.Game, `${user.ckey} planted a shadowshroom at ${t.x},${t.y},${t.z}`);
+    if (this.isType("/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom")) investigateLog(this, `was planted by ${keyName(user)} at ${areaCoord(user)}`, InvestigateSubject.Botany);
     this.qdel();
   }
 }

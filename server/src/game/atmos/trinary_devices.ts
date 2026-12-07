@@ -7,14 +7,12 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { openUI } from "../ui";
-import { log, LogCategory } from "../../log";
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { TrinaryComponent, getpipeimage, canUseTopicClose, MAX_OUTPUT_PRESSURE, MAX_TRANSFER_RATE } from "./atmosmachinery";
 import { GasMixture, GASES, gasId, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION } from "./gas";
 import { SSradio, RadioFrequency, RADIO_ATMOSIA } from "../radio_frequency";
 import { row, btn, page, numericParam, clamp } from "./atmos_ui";
 
-const investigate = (M: { name: string; x: number; y: number; z: number }, what: string) => log(LogCategory.Game, `[atmos] ${M.name} (${M.x},${M.y},${M.z}) ${what}`);
-const who = (user: Mob) => user.ckey ?? user.name;
 
 /** The caps both devices draw on each connected side, coloured to the pipe they connect to */
 function capOverlays(D: TrinaryComponent): Overlay[] {
@@ -66,7 +64,7 @@ abstract class TrinaryDevice extends TrinaryComponent {
     let changed = false;
     if (action === "power") {
       this.on = !this.on;
-      investigate(this, `was turned ${this.on ? "on" : "off"} by ${who(user)}`);
+      investigateLog(this, `was turned ${this.on ? "on" : "off"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       changed = true;
     } else changed = this.deviceAct(user, action, params);
     this.updateIcon();
@@ -148,7 +146,7 @@ export class GasFilter extends TrinaryDevice {
       const v = numericParam(params, "rate", MAX_TRANSFER_RATE);
       if (v === null) return false;
       this.transferRate = clamp(v, 0, MAX_TRANSFER_RATE);
-      investigate(this, `was set to ${this.transferRate} L/s by ${who(user)}`);
+      investigateLog(this, `was set to ${this.transferRate} L/s by ${keyName(user)}`, InvestigateSubject.Atmos);
       return true;
     }
     if (action === "filter") {
@@ -159,7 +157,7 @@ export class GasFilter extends TrinaryDevice {
         this.filterType = gas;
         filterName = GASES[gas].name;
       }
-      investigate(this, `was set to filter ${filterName} by ${who(user)}`);
+      investigateLog(this, `was set to filter ${filterName} by ${keyName(user)}`, InvestigateSubject.Atmos);
       return true;
     }
     return false;
@@ -244,13 +242,13 @@ export class GasMixer extends TrinaryDevice {
       const v = numericParam(params, "pressure", MAX_OUTPUT_PRESSURE);
       if (v === null) return false;
       this.targetPressure = clamp(v, 0, MAX_OUTPUT_PRESSURE);
-      investigate(this, `was set to ${this.targetPressure} kPa by ${who(user)}`);
+      investigateLog(this, `was set to ${this.targetPressure} kPa by ${keyName(user)}`, InvestigateSubject.Atmos);
       return true;
     }
     if (action === "node1" || action === "node2") {
       const value = Number(params.concentration) || 0;
       this.adjustNode1Value(action === "node1" ? value : -value);
-      investigate(this, `was set to ${action === "node1" ? this.node1Concentration : this.node2Concentration} % on ${action === "node1" ? "node 1" : "node 2"} by ${who(user)}`);
+      investigateLog(this, `was set to ${action === "node1" ? this.node1Concentration : this.node2Concentration} % on ${action === "node1" ? "node 1" : "node 2"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       return true;
     }
     return false;

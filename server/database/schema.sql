@@ -127,12 +127,22 @@ CREATE TABLE IF NOT EXISTS `SS13_messages` (
   `timestamp` DATETIME NOT NULL,
   `round_id` INT(11) UNSIGNED NOT NULL DEFAULT 0,
   `secret` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+  `server` VARCHAR(32) NULL,
   `expire_timestamp` DATETIME NULL,
   `severity` ENUM('high', 'medium', 'minor', 'none') NULL,
+  `lasteditor` VARCHAR(32) NULL,
+  `edits` TEXT NULL,
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+  `deleted_ckey` VARCHAR(32) NULL,
   PRIMARY KEY (`id`),
   KEY `idx_msg_ckey_time` (`targetckey`, `timestamp`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- revision 1.1: the columns the message system (sql_message_system.dm) edits
+ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `server` VARCHAR(32) NULL AFTER `round_id`;
+ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `lasteditor` VARCHAR(32) NULL AFTER `severity`;
+ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `edits` TEXT NULL AFTER `lasteditor`;
+ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `deleted_ckey` VARCHAR(32) NULL AFTER `deleted`;
+INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 1);
 
 -- the library. books persist across rounds. markdown now instead of byond html soup
 CREATE TABLE IF NOT EXISTS `SS13_library` (

@@ -26,10 +26,10 @@ import { Snack } from "./reagents/containers";
 import { createSpell, mindAddSpell } from "./spells/spell";
 import { priorityAnnounce } from "./announce";
 import { jsonStrings } from "./strings";
-import { log, LogCategory } from "../log";
 import { pick, pickNTake, prob, rand, shuffle } from "./util";
 import { EASTER, isEasterTime } from "./easter";
 import { mindOf } from "./mind";
+import { investigateLog, InvestigateSubject, keyName } from "./investigate";
 
 const e = escapeHtml;
 export const HALLOWEEN = "Halloween";
@@ -203,7 +203,7 @@ export class Gift extends Item {
     if (!t) return;
     const it = world.spawn<Item>(this.containsType || "/obj/item/trash/coal", t);
     user.visibleMessage(`<span class='notice'>${e(user.name)} unwraps ${e(this.name)}, finding a ${e(it.name)} inside!</span>`);
-    log(LogCategory.Game, `${user.ckey} found ${it.type} in a present`);
+    investigateLog(it, `(${it.type}) was found in a present by ${keyName(user)}.`, InvestigateSubject.Presents);
     user.putInHands(it);
   }
 }

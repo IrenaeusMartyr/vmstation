@@ -474,6 +474,8 @@ import { loadJobs, JOBS } from "./jobs";
 import "../admin/admin";
 import "../admin/one_click";
 import "../admin/check_antagonists";
+import "../admin/investigate";
+import "../admin/messages";
 import { Human } from "./mobs/human";
 
 registerType("/datum", Datum);

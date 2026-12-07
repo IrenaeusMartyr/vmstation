@@ -23,6 +23,7 @@ import { airOf } from "../game/atmos/air";
 import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
 import { adminPM, tickets, closeTicket } from "./ahelp";
+import { browseMessages } from "./messages";
 import { chatState } from "../game/speech";
 import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
@@ -300,12 +301,9 @@ registerUI("admin", async (p, action, params) => {
       p.openWindow({ id: "admin:bans", kind: "bans", title: "Ban Panel", width: 640, height: 520, data: { bans } });
       return;
     }
-    case "notes": {
-      const ck = String(params.ckey ?? "");
-      if (typeof params.text === "string" && params.text.trim()) await db.addNote(ck, p.ckey, params.text.trim(), "note", SSticker.roundId);
-      p.openWindow({ id: `admin:notes:${ck}`, kind: "notes", title: `Notes: ${ck}`, width: 480, height: 480, data: { ckey: ck, notes: await db.notes(ck) } });
+    case "notes":
+      await browseMessages(p, { targetCkey: String(params.ckey ?? ""), agegate: true });
       return;
-    }
     case "ticket":
       if (params.close) closeTicket(p, Number(params.ticket), params.close === "resolved" ? "resolved" : "closed");
       p.updateWindow("admin:panel", adminPanelData(p));
