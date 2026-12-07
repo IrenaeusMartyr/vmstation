@@ -36,7 +36,8 @@ function nonStandardPlantsCount() {
 }
 
 export class DnaVaultGoal extends StationGoal {
-  name = "DNA Vault";
+  override type = "/datum/station_goal/dna_vault";
+  override name = "DNA Vault";
   override packs = ["/datum/supply_pack/engineering/dna_vault", "/datum/supply_pack/engineering/dna_probes"];
   // might be too few given ~15 roundstart stationside ones
   animalCount = rand(15, 20);
@@ -50,7 +51,7 @@ export class DnaVaultGoal extends StationGoal {
     const rare = nonStandardPlantsCount();
     this.plantCount = rand(Math.round(0.5 * rare), Math.round(0.7 * rare));
   }
-  getReport() {
+  override getReport() {
     return `Our long term prediction systems indicate a 99% chance of system-wide cataclysm in the near future.
 We need you to construct a DNA Vault aboard your station.
 

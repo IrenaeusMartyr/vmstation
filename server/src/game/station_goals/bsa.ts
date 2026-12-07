@@ -25,10 +25,11 @@ const EAST = 4;
 const WEST = 8;
 
 export class BluespaceCannonGoal extends StationGoal {
-  name = "Bluespace Artillery";
+  override type = "/datum/station_goal/bluespace_cannon";
+  override name = "Bluespace Artillery";
   override packs = ["/datum/supply_pack/engineering/bsa"];
   number = 1 + Math.floor(Math.random() * 99);
-  getReport() {
+  override getReport() {
     return `Our military presence is inadequate in your sector.
 We need you to construct BSA-${this.number} Artillery position aboard your station.
 

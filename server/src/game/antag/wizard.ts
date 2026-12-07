@@ -14,7 +14,7 @@ import { AssassinateObjective, CustomObjective, EscapeObjective, HijackObjective
 import { messageAdmins } from "../announce";
 import { unlockGun } from "../combat/pins";
 import { antiMagicCheck } from "../combat/anti_magic";
-import { equipOutfit, landmarks } from "../jobs";
+import { equipOutfit, landmarks, sendToLateJoin } from "../jobs";
 import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -77,7 +77,7 @@ export class Wizard extends AntagDatum {
     if (!M) return;
     const starts = wizardStart();
     if (!starts.length) {
-      world.events.emit("sendToLateJoin", M);
+      sendToLateJoin(M);
       M.toChat("HOT INSERTION, GO GO GO");
       return;
     }

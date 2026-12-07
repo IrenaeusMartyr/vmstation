@@ -134,7 +134,7 @@ export class NukeOp extends AntagDatum {
   }
 
   /** equip_op(): human, in the team's gear */
-  protected equipOp(): boolean {
+  equipOp(): boolean {
     const H = this.current;
     if (!(H instanceof Human)) return false;
     // Plasmamen burn up otherwise, and lizards are vulnerable to asimov AIs

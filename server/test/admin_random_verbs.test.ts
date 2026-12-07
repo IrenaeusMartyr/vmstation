@@ -157,6 +157,93 @@ test("admin random verbs", async () => {
   await run("cmd_admin_gib", { id: victim.id }, "No");
   assert.ok(victim.destroyed);
 
+  // Respawn character: a ghost with no body in use comes back as a random human on the arrivals shuttle or a latejoin spot
+  const { Observer } = await import("../src/game/mobs/observer");
+  const { Human } = await import("../src/game/mobs/human");
+  const { sendToLateJoin } = await import("../src/game/jobs");
+  const ghost: any = world.spawn("/mob/dead/observer", floor);
+  target.setMob(ghost);
+  bob.client = null;
+  assert.ok(target.mob instanceof Observer);
+  await run("respawn_character", {}, "nobody");
+  assert.ok(adminChat.at(-1)!.includes("There is no active key like that"));
+  await run("respawn_character", {}, "ck_bob", "No", "No");
+  await new Promise((r) => setTimeout(r, 30));
+  const respawned: any = target.mob;
+  assert.ok(respawned instanceof Human && respawned !== bob, "a new human");
+  assert.ok(bobChat.includes("You have been fully respawned. Enjoy the game."));
+  assert.ok(adminChat.some((c) => c.includes(`has respawned ck_bob as ${respawned.realName}.`)));
+  assert.equal(respawned.mind?.assignedRole, "Assistant");
+
+  // SendToLateJoin puts a mob somewhere on the station's arrivals
+  const lost: any = world.spawn("/mob/living/carbon/monkey", null);
+  sendToLateJoin(lost);
+  assert.ok(lost.getTurf(), "placed");
+
+  // Random names and appearances: only before the round, and the verb toggles the config
+  SSticker.phase = "lobby";
+  await run("randomized_names", {}, "No");
+  assert.equal(settings.game.forceRandomNames, true);
+  await run("everyone_random", {}, "Yes");
+  assert.equal(settings.game.forceRandomNamesAndAppearances, true);
+  assert.ok(bobChat.some((c) => c.includes("has forced the players to have completely random identities!")));
+  const { forceRandomCharacter } = await import("../src/game/preferences");
+  target.prefs.realName = "Fixed Name";
+  forceRandomCharacter(target);
+  assert.notEqual(target.prefs.realName, "Fixed Name");
+  await run("everyone_random");
+  assert.equal(settings.game.forceRandomNamesAndAppearances, false);
+  assert.equal(adminChat.at(-1), "Disabled.");
+  SSticker.phase = "playing";
+  await run("randomized_names");
+  assert.ok(adminChat.at(-1)!.includes("the game's already started"));
+  settings.game.forceRandomNames = false;
+
+  // Manage Job Slots: add, remove, unlimit, limit and a custom count
+  const { JOBS } = await import("../src/game/jobs");
+  const { handleUIAction } = await import("../src/game/ui");
+  const windows: any[] = [];
+  admin.openWindow = (w: any) => windows.push(w);
+  const cook = JOBS.get("Cook")!;
+  const slots = cook.totalPositions;
+  await run("cmd_admin_list_open_jobs");
+  assert.equal(windows.at(-1).title, "Manage Free Slots");
+  assert.ok(windows.at(-1).data.html.includes(`Cook:</td> <td>${cook.currentPositions}/${slots}`));
+  const slot = async (action: string, ...a: string[]) => {
+    answers = a;
+    await handleUIAction(admin, "jobmanagement", action, { title: "Cook" });
+  };
+  await slot("addjobslot");
+  assert.equal(cook.totalPositions, slots + 1);
+  await slot("removejobslot");
+  assert.equal(cook.totalPositions, slots);
+  await slot("unlimitjobslot");
+  assert.equal(cook.totalPositions, -1);
+  assert.ok(windows.at(-1).data.html.includes("(unlimited)"));
+  await slot("limitjobslot");
+  assert.equal(cook.totalPositions, cook.currentPositions);
+  await slot("customjobslot", "5");
+  assert.equal(cook.totalPositions, 5);
+  await slot("customjobslot");
+  assert.equal(adminChat.at(-1), "Setting to amount of positions filled for the job");
+  cook.totalPositions = slots;
+
+  // Modify goals: add a custom goal, announce it, remove it
+  const { stationGoals } = await import("../src/game/station_goals/goals");
+  const goalCount = stationGoals.length;
+  await run("modify_goals");
+  assert.ok(windows.at(-1).data.html.includes("Add New Goal"));
+  answers = ["/datum/station_goal", "Build a statue", "Build a statue of the captain."];
+  await handleUIAction(admin, "goals", "add_station_goal", {});
+  assert.equal(stationGoals.length, goalCount + 1);
+  const goal = stationGoals.at(-1)!;
+  assert.equal(goal.getReport(), "Build a statue of the captain.");
+  assert.ok(adminChat.some((c) => c.includes("created &quot;Build a statue&quot; station goal.")));
+  assert.ok(windows.at(-1).data.html.includes("Build a statue - "));
+  await handleUIAction(admin, "goals", "announce", { index: goalCount });
+  await handleUIAction(admin, "goals", "remove", { index: goalCount });
+  assert.equal(stationGoals.length, goalCount);
+
   // The right click menu offers the mob verbs to admins
   const { adminContextItems } = await import("../src/game/verbs");
   const items = adminContextItems.flatMap((f) => f(admin, bob));

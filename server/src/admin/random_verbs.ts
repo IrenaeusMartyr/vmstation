@@ -1,6 +1,7 @@
 // verbs/randomverbs.dm: the Special Verbs, Admin and Fun tab verbs. Messages to players (subtle, headset, narrates),
 // godmode, mute, rejuvenate, gib, explosions and EM pulses, command reports, the shuttle, the security level,
-// nukes, weather, mass zombie infection and cure, polymorph all, custom AI laws and the tip of the round.
+// nukes, weather, mass zombie infection and cure, polymorph all, custom AI laws, the tip of the round, respawning a
+// ghost as a xeno, a monkey or a new character, and forcing random names and appearances before the round.
 import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
 import { world } from "../engine/world";
@@ -30,6 +31,22 @@ import { wabbajack } from "../game/combat/magic";
 import { ionStorm, ADD_LAW_ONLY, ION_ANNOUNCE, ION_SILENT } from "../game/events/ion_storm";
 import { Nuke } from "../game/antag/nukeops";
 import { Mute } from "../game/speech";
+import { Stat } from "../engine/mob";
+import { toCkey } from "../auth/session";
+import { defaultPreferences } from "../net/player";
+import { copyPrefsTo, randomCharacter } from "../game/preferences";
+import { equipRank, JOBS, landmarks, sendToLateJoin } from "../game/jobs";
+import { registerUI } from "../game/ui";
+import { GOAL_TYPES, StationGoal, stationGoals } from "../game/station_goals/goals";
+import { mindInitialize } from "../game/mind";
+import { SpecialRole } from "../game/antag/roles";
+import { Traitor } from "../game/antag/traitor";
+import { Wizard, wizardStart } from "../game/antag/wizard";
+import { NukeOp, nukeopStart } from "../game/antag/nukeops";
+import { Ninja } from "../game/antag/ninja";
+import { makeJobSilicon } from "../game/mobs/silicon";
+import { Silicon } from "../game/mobs/silicon";
+import { pick } from "../game/util";
 import { adminTicketLog } from "./ahelp";
 import { R_ADMIN, R_FUN, R_DEBUG } from "./rights";
 
@@ -499,6 +516,299 @@ addVerb({ name: "mass_zombie_infection", label: "Mass Zombie Infection", categor
 addVerb({ name: "mass_zombie_cure", label: "Mass Zombie Cure", category: "Fun", rights: R_FUN, run: (p) => massZombieCure(p) });
 addVerb({ name: "polymorph_all", label: "Polymorph All", category: "Fun", rights: R_FUN, run: (p) => polymorphAll(p) });
 addVerb({ name: "show_tip", label: "Show Tip", category: "Admin", rights: R_ADMIN, run: (p) => showTip(p) });
+
+/** The xeno castes an admin can spawn, and their types */
+const XENO_CASTES: Record<string, string> = {
+  Queen: "/mob/living/carbon/alien/humanoid/royal/queen",
+  Praetorian: "/mob/living/carbon/alien/humanoid/royal/praetorian",
+  Hunter: "/mob/living/carbon/alien/humanoid/hunter",
+  Sentinel: "/mob/living/carbon/alien/humanoid/sentinel",
+  Drone: "/mob/living/carbon/alien/humanoid/drone",
+  Larva: "/mob/living/carbon/alien/larva",
+};
+
+/** GLOB.xeno_spawn */
+const xenoSpawn = () => landmarks("/obj/effect/landmark/xeno_spawn").flatMap((l) => l.getTurf() ?? []);
+
+/** mob.key = key: the player with that key, if connected, takes the mob */
+function giveKey(M: Mob, ckey: string): void {
+  const player = playersByCkey.get(ckey);
+  if (player) player.setMob(M);
+  else M.ckey = ckey;
+}
+
+/** create_xeno(): a dead player who wants to be an alien, or the given key, as the caste the admin picks */
+async function createXeno(p: Player, ckey: string | null): Promise<boolean> {
+  if (!p.mob) return false;
+  if (!ckey) {
+    const candidates: string[] = [];
+    for (const P of world.players) {
+      const M = P.mob;
+      if (!M || M.stat !== Stat.Dead) continue;
+      if (!P.prefs.beSpecial.includes(SpecialRole.Alien)) continue;
+      if (P.isAfk()) continue;
+      if (M.mind?.current && M.mind.current.stat !== Stat.Dead) continue;
+      candidates.push(P.ckey);
+    }
+    if (candidates.length) ckey = await prompts.choose(p.mob, "Suitable Candidates", candidates);
+    else p.toChat("<span class='danger'>Error: create_xeno(): no suitable candidates.</span>");
+  }
+  if (!ckey) return false;
+  const alienCaste = await prompts.choose(p.mob, "Pick a caste", Object.keys(XENO_CASTES));
+  if (!alienCaste || !XENO_CASTES[alienCaste]) return false;
+  const spawns = xenoSpawn();
+  const spawnHere = spawns.length ? pick(spawns) : null;
+  const newXeno = world.spawn<Mob>(XENO_CASTES[alienCaste], spawnHere);
+  if (!spawnHere) sendToLateJoin(newXeno, false);
+  giveKey(newXeno, ckey);
+  const msg = `${usr(p)} has spawned ${ckey} as a filthy xeno ${alienCaste}.`;
+  messageAdmins(msg);
+  adminTicketLog(ckey, msg);
+  return true;
+}
+
+/**
+ * respawn_character(): a ghost back in the game. Their old mind comes along if nothing else is using it, so an
+ * alien or a monkey can come back as one, and antagonists get their gear again. The mind counts as unused when its
+ * body has no player (the original clears mind.active when the key leaves a living body).
+ * The original looks the character up in the locked crew records first; there are no such records here, so the
+ * character is always a random one and the player is always asked about the records and the arrival announcement.
+ */
+async function respawnCharacter(p: Player): Promise<Mob | null> {
+  if (!p.checkRights(R_ADMIN) || !p.mob) return null;
+  const input = toCkey((await prompts.text(p.mob, "Key", "Please specify which key will be respawned.", 64)) ?? "");
+  if (!input) return null;
+  const G = [...world.players].find((P) => P.mob instanceof Observer && toCkey(P.ckey) === input);
+  const ghost = G?.mob;
+  if (!G || !ghost) {
+    p.toChat("<font color='red'>There is no active key like that in the game or the person is not currently a ghost.</font>");
+    return null;
+  }
+  const mind = ghost.mind;
+  const freeMind = !!mind && !mind.current?.client;
+
+  if (mind && freeMind) {
+    // An alien comes back as the caste they were
+    if (mind.assignedRole === SpecialRole.Alien) {
+      if ((await yes(p, "This character appears to have been an alien. Would you like to respawn them as such?", "")) === "Yes") {
+        const spawns = xenoSpawn();
+        const T = spawns.length ? pick(spawns) : null;
+        const caste = mind.specialRole ?? "";
+        if (caste === "Larva" || !XENO_CASTES[caste]) {
+          await createXeno(p, G.ckey);
+          return null;
+        }
+        const newXeno = world.spawn<Mob>(XENO_CASTES[caste], T);
+        if (!T) sendToLateJoin(newXeno, false);
+        mind.transferTo(newXeno);
+        G.setMob(newXeno);
+        newXeno.toChat("You have been fully respawned. Enjoy the game.");
+        const msg = `${usr(p)} has respawned ${G.ckey} as a filthy xeno.`;
+        messageAdmins(msg);
+        adminTicketLog(G.ckey, msg);
+        return newXeno;
+      }
+    } else if (ghost.realName.toLowerCase().includes("monkey")) {
+      if ((await yes(p, "This character appears to have been a monkey. Would you like to respawn them as such?", "")) === "Yes") {
+        const newMonkey = world.spawn<Mob>("/mob/living/carbon/monkey", null);
+        sendToLateJoin(newMonkey);
+        mind.transferTo(newMonkey);
+        G.setMob(newMonkey);
+        newMonkey.toChat("You have been fully respawned. Enjoy the game.");
+        const msg = `${usr(p)} has respawned ${G.ckey} as a filthy xeno.`;
+        messageAdmins(msg);
+        adminTicketLog(G.ckey, msg);
+        return newMonkey;
+      }
+    }
+  }
+
+  // Otherwise a human: a fresh random character
+  let newCharacter: Mob = world.spawn<Human>("/mob/living/carbon/human", null);
+  const H = newCharacter as Human;
+  sendToLateJoin(H);
+  const A = defaultPreferences(G.ckey);
+  Object.assign(A, randomCharacter(A));
+  H.gender = A.gender;
+  H.age = A.age;
+  H.realName = A.realName;
+  copyPrefsTo(H, A);
+  H.name = H.realName;
+
+  if (mind && freeMind) mind.transferTo(H);
+  else mindInitialize(H);
+  const newMind = H.mind!;
+  if (!newMind.assignedRole) newMind.assignedRole = "Assistant";
+  G.setMob(H);
+
+  const admin = usr(p);
+  const playerKey = G.ckey;
+
+  // Antagonists get their gear back
+  const traitor = newMind.hasAntagDatum(Traitor);
+  if (traitor) {
+    equipRank(H, newMind.assignedRole, true, G);
+    traitor.equip();
+  }
+  switch (newMind.specialRole) {
+    case SpecialRole.Wizard: {
+      H.forceMove(pick(wizardStart()));
+      newMind.hasAntagDatum(Wizard, true)?.equipWizard();
+      break;
+    }
+    case SpecialRole.Syndicate: {
+      H.forceMove(pick(nukeopStart()));
+      newMind.hasAntagDatum(NukeOp, true)?.equipOp();
+      break;
+    }
+    case SpecialRole.Ninja: {
+      const ninjaSpawn = landmarks("/obj/effect/landmark/carpspawn").flatMap((l) => l.getTurf() ?? []);
+      newMind.hasAntagDatum(Ninja)?.equipSpaceNinja();
+      if (ninjaSpawn.length) H.forceMove(pick(ninjaSpawn));
+      break;
+    }
+    default:
+      // They may also be a cyborg or an AI
+      if (newMind.assignedRole === "Cyborg" || newMind.assignedRole === "AI") newCharacter = makeJobSilicon(H, newMind.assignedRole, false, G);
+      else newCharacter = equipRank(H, newMind.assignedRole, true, G);
+  }
+
+  // With no crew record, the player decides whether the station hears about them
+  if (!(newCharacter instanceof Silicon) && newMind.assignedRole !== newMind.specialRole) {
+    if ((await prompts.alert(newCharacter, "Warning: No data core entry detected. Would you like to announce the arrival of this character by adding them to various databases, such as medical records?", "", ["No", "Yes"])) === "Yes") {
+      SSticker.manifest.push({ name: newCharacter.realName, job: newMind.assignedRole, department: "" });
+      newMind.hasCrewRecord = true;
+    }
+    if ((await prompts.alert(newCharacter, "Would you like an active AI to announce this character?", "", ["No", "Yes"])) === "Yes") world.events.emit("announceArrival", newCharacter, newMind.assignedRole);
+  }
+
+  const msg = `${admin} has respawned ${playerKey} as ${newCharacter.realName}.`;
+  messageAdmins(msg);
+  adminTicketLog(playerKey, msg);
+  newCharacter.toChat("You have been fully respawned. Enjoy the game.");
+  return newCharacter;
+}
+
+/** everyone_random() and randomized_names(): toggles the config before the round starts */
+async function forceRandom(p: Player, appearances: boolean) {
+  if (SSticker.phase === "playing" || SSticker.phase === "ending") {
+    p.toChat("Nope you can't do this, the game's already started. This only works before rounds!");
+    return;
+  }
+  const key = appearances ? "forceRandomNamesAndAppearances" : "forceRandomNames";
+  if (settings.game[key]) {
+    settings.game[key] = false;
+    messageAdmins(`Admin ${usr(p)} has disabled "${appearances ? "Everyone is Special" : "Randomized Names"}" mode.`);
+    p.toChat("Disabled.");
+    return;
+  }
+  const notifyPlayers = await yes(p, "Do you want to notify the players?", "Options", ["Yes", "No", "Cancel"]);
+  if (notifyPlayers === "Cancel" || notifyPlayers === null) return;
+  adminLog(`Admin ${usr(p)} has forced the players to have random appearances.`);
+  messageAdmins(`Admin ${usr(p)} has forced the players to have random appearances.`);
+  if (notifyPlayers === "Yes") world.broadcast(`<span class='adminnotice'>Admin ${e(p.ckey)} has forced the players to have completely random ${appearances ? "identities" : "names"}!</span>`);
+  p.toChat("<i>Remember: you can always disable the randomness by using the verb again, assuming the round hasn't started yet</i>.");
+  settings.game[key] = true;
+}
+
+addVerb({ name: "respawn_character", label: "Respawn Character", category: "Special Verbs", rights: R_ADMIN, run: (p) => void respawnCharacter(p) });
+addVerb({ name: "everyone_random", label: "Make Everyone Random", category: "Fun", rights: R_FUN, run: (p) => forceRandom(p, true) });
+addVerb({ name: "randomized_names", label: "Make Everyones Name Random", category: "Fun", rights: R_FUN, run: (p) => forceRandom(p, false) });
+
+/** manage_free_slots(): every job's filled and open slots, with links to change them */
+function manageFreeSlots(p: Player): void {
+  if (!p.checkRights(R_ADMIN)) return;
+  const link = (action: string, title: string, text: string) => `<a href='#' data-act='${action}' data-p='${e(JSON.stringify({ title }))}'>${text}</a>`;
+  const dat = ["<table>"];
+  let count = 0;
+  for (const job of JOBS.values()) {
+    count++;
+    dat.push(`<tr><td>${e(job.title)}:</td> <td>${job.currentPositions}/${job.totalPositions < 0 ? " (unlimited)" : job.totalPositions}`);
+    dat.push("</td><td>");
+    if (job.totalPositions >= 0) {
+      dat.push(`${link("customjobslot", job.title, "Custom")} | ${link("addjobslot", job.title, "Add 1")} | `);
+      dat.push(job.totalPositions > job.currentPositions ? `${link("removejobslot", job.title, "Remove")} | ` : "Remove | ");
+      dat.push(`${link("unlimitjobslot", job.title, "Unlimit")}</td>`);
+    } else dat.push(`${link("limitjobslot", job.title, "Limit")}</td>`);
+  }
+  p.openWindow({ id: "jobmanagement:panel", kind: "browse", title: "Manage Free Slots", width: 520, height: Math.min(100 + count * 20, 650), data: { html: dat.join("") } });
+}
+
+/** The job slot links from Topic() */
+registerUI("jobmanagement", async (p, action, params) => {
+  if (!p.checkRights(R_ADMIN)) return;
+  const job = JOBS.get(String(params.title));
+  if (!job) return;
+  switch (action) {
+    case "addjobslot":
+      job.totalPositions += 1;
+      break;
+    case "customjobslot": {
+      const newtime = p.mob ? await prompts.num(p.mob, "Add wanted posters", "How many jebs do you want?") : null;
+      if (!newtime) {
+        p.toChat("Setting to amount of positions filled for the job");
+        job.totalPositions = job.currentPositions;
+      } else job.totalPositions = newtime;
+      break;
+    }
+    case "removejobslot":
+      if (job.totalPositions - job.currentPositions > 0) job.totalPositions -= 1;
+      break;
+    case "unlimitjobslot":
+      job.totalPositions = -1;
+      break;
+    case "limitjobslot":
+      job.totalPositions = job.currentPositions;
+      break;
+    default:
+      return;
+  }
+  manageFreeSlots(p);
+});
+
+/** modify_goals(): the round's station goals, to announce or remove, and a link to add one */
+function modifyGoals(p: Player): void {
+  let dat = "";
+  stationGoals.forEach((S, i) => {
+    const ref = e(JSON.stringify({ index: i }));
+    dat += `${e(S.name)} - <a href='#' data-act='announce' data-p='${ref}'>Announce</a> | <a href='#' data-act='remove' data-p='${ref}'>Remove</a><br>`;
+  });
+  dat += "<br><a href='#' data-act='add_station_goal'>Add New Goal</a>";
+  p.openWindow({ id: "goals:panel", kind: "browse", title: "goals", width: 400, height: 400, data: { html: dat } });
+}
+
+/** The station goal links: station_goal/Topic() and the add_station_goal link of Topic() */
+registerUI("goals", async (p, action, params) => {
+  if (!p.checkRights(R_ADMIN)) return;
+  if (action === "add_station_goal") {
+    if (!p.mob) return;
+    const typeChoices = [StationGoal, ...GOAL_TYPES].map((C) => new C());
+    const picked = await prompts.choose(p.mob, "Choose goal type", typeChoices.map((G) => G.type));
+    const G = typeChoices.find((g) => g.type === picked);
+    if (!G) return;
+    if (G.type === "/datum/station_goal") {
+      const newname = await prompts.text(p.mob, "", "Enter goal name:", 256);
+      if (!newname) return;
+      G.name = newname;
+      const description = await prompts.text(p.mob, "", "Enter CentCom message contents:", 4096);
+      if (!description) return;
+      G.reportMessage = description;
+    }
+    messageAdmins(`${usr(p)} created "${G.name}" station goal.`);
+    stationGoals.push(G);
+    modifyGoals(p);
+    return;
+  }
+  const S = stationGoals[Number(params.index)];
+  if (!S) return;
+  if (action === "announce") {
+    S.onReport();
+    S.sendReport();
+  } else if (action === "remove") stationGoals.splice(stationGoals.indexOf(S), 1);
+});
+
+addVerb({ name: "modify_goals", label: "Modify goals", category: "Debug", rights: R_ADMIN, run: (p) => modifyGoals(p) });
+addVerb({ name: "cmd_admin_list_open_jobs", label: "Manage Job Slots", category: "Admin", rights: R_ADMIN, run: (p) => manageFreeSlots(p) });
 
 // The right click menu: the verbs that take a mob or an atom
 adminContextItems.push((p, target) => {

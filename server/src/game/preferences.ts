@@ -268,6 +268,21 @@ function banText(p: Player, job: string, dept: string): string | null {
   return hours >= 48 ? `BANNED (${Math.ceil(hours / 24)} days left)` : `BANNED (${Math.ceil(hours)} hours left)`;
 }
 
+/**
+ * The start of new_player/create_character(): a random name under FORCE_RANDOM_NAMES, and a random character under
+ * FORCE_RANDOM_NAMES_AND_APPEARANCES or an appearance ban. As in the original, the appearance setting only counts
+ * while random names are forced too: otherwise the ban check replaces it.
+ */
+export function forceRandomCharacter(p: Player): void {
+  const frn = settings.game.forceRandomNames;
+  let frnap = settings.game.forceRandomNamesAndAppearances;
+  if (!frn || !frnap) frnap = !!p.roleBans.get("Appearance");
+  if (!frn && !frnap) return;
+  const sp = allSpecies().find((x) => x.id === p.prefs.species);
+  p.prefs.realName = sp?.randomName?.(p.prefs.gender) ?? randomName(p.prefs.gender);
+  if (frnap) Object.assign(p.prefs, randomCharacter(p.prefs));
+}
+
 /** Make a fresh human look like the player's character */
 export function applyPrefsToHuman(h: Human, p: Player) {
   const pr = p.prefs;
@@ -284,6 +299,11 @@ export function applyPrefsToHuman(h: Human, p: Player) {
     pr.species = "human";
     saveAll(p);
   }
+  copyPrefsTo(h, pr);
+}
+
+/** preferences/copy_to(): the character's species and looks onto a human */
+export function copyPrefsTo(h: Human, pr: Preferences) {
   h.setSpecies(pr.species);
   h.skinTone = pr.skinTone;
   h.hairStyle = pr.hairStyle;

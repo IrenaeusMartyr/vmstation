@@ -21,6 +21,10 @@ export interface AppSettings {
   game: { jobPlaytimeRequirements: boolean; enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
+    /** FORCE_RANDOM_NAMES: every new character gets a random name */
+    forceRandomNames: boolean;
+    /** FORCE_RANDOM_NAMES_AND_APPEARANCES: every new character is entirely random */
+    forceRandomNamesAndAppearances: boolean;
     /** Away mission maps (paths under server/data/maps), one gets picked each boot. Empty = no gateway trips */
     awayMissions: string[]; gatewayDelayMinutes: number;
     /** ROUNDSTART_RACES: species ids selectable in character setup */
@@ -165,6 +169,8 @@ export function loadSettings(): AppSettings {
       pollMinimumHours: num("POLL_MINIMUM_HOURS", 5),
       allowedRandomEvents: bool("RANDOM_EVENTS", true),
       allowHolidays: bool("ALLOW_HOLIDAYS", true),
+      forceRandomNames: bool("FORCE_RANDOM_NAMES", false),
+      forceRandomNamesAndAppearances: bool("FORCE_RANDOM_NAMES_AND_APPEARANCES", false),
       awayMissions: list("AWAY_MISSIONS"),
       gatewayDelayMinutes: num("GATEWAY_DELAY_MINUTES", 20),
       roundstartRaces: list("ROUNDSTART_RACES"),

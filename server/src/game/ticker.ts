@@ -15,7 +15,7 @@ import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipR
 import { Human } from "./mobs/human";
 import type { Turf } from "../engine/turf";
 import { makeObserver } from "./mobs/observer";
-import { applyPrefsToHuman } from "./preferences";
+import { applyPrefsToHuman, forceRandomCharacter } from "./preferences";
 import { englishList, pick, timeText, displayTimeText } from "./util";
 import { stringsFile } from "./strings";
 import type { GameMode, NewsReport } from "./gamemodes/game_mode";
@@ -235,6 +235,7 @@ class TickerSubsystem extends Subsystem {
   private spawnPreassigned(p: Player, t: Turf | null): Human | null {
     if (!t) return null;
     const h = world.spawn<Human>("/mob/living/carbon/human", t);
+    forceRandomCharacter(p);
     applyPrefsToHuman(h, p);
     p.inLobby = false;
     p.ready = false;
@@ -255,6 +256,7 @@ class TickerSubsystem extends Subsystem {
     const t = spawnPointFor(title, latejoin || cluwne);
     if (!t) return null;
     const h = world.spawn<Human>("/mob/living/carbon/human", t);
+    forceRandomCharacter(p);
     applyPrefsToHuman(h, p);
     p.inLobby = false;
     p.ready = false;

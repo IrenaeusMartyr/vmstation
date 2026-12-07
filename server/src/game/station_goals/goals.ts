@@ -45,16 +45,21 @@ export function getLine(a: Turf, b: Turf): Turf[] {
   return out;
 }
 
-/** /datum/station_goal */
-export abstract class StationGoal {
-  abstract name: string;
+/** /datum/station_goal: the plain one is an admin's own goal, with a name and a report they write */
+export class StationGoal {
+  type = "/datum/station_goal";
+  name = "Generic Goal";
+  reportMessage = "Complete this goal.";
   weight = 1;
   /** Config tags of the modes this goal never comes up in */
   gamemodeBlacklist: string[] = [];
   completed = false;
   /** The cargo packs the goal unlocks */
   packs: string[] = [];
-  abstract getReport(): string;
+  /** get_report() */
+  getReport(): string {
+    return this.reportMessage;
+  }
   /** on_report(): unlock the goal's crates */
   onReport() {
     for (const p of this.packs) specialEnabled.add(p);
@@ -82,10 +87,11 @@ export function goalOf<T extends StationGoal>(cls: new () => T): T | null {
 
 // ---- the meteor shield (shield.dm) ----
 export class StationShieldGoal extends StationGoal {
-  name = "Station Shield";
+  override type = "/datum/station_goal/station_shield";
+  override name = "Station Shield";
   coverageGoal = 500;
   override packs = ["/datum/supply_pack/engineering/shield_sat", "/datum/supply_pack/engineering/shield_sat_control"];
-  getReport() {
+  override getReport() {
     return `The station is located in a zone full of space debris.
 We have a prototype shielding system you must deploy to reduce collision-related accidents.
 

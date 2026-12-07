@@ -286,7 +286,7 @@ export class Traitor extends AntagDatum {
   }
 
   /** equip() */
-  private equip(silent = false): void {
+  equip(silent = false): void {
     if (this.traitorKind === TraitorKind.Human && this.owner) equipTraitor(this.owner, this.employer, silent, this);
   }
 

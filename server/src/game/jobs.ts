@@ -9,6 +9,8 @@ import { escapeHtml, type Atom } from "../engine/atom";
 import type { Item } from "../engine/item";
 import { Stat, type Mob } from "../engine/mob";
 import { Human, speciesPath, type SlotName } from "./mobs/human";
+import { Living } from "./mobs/living";
+import { messageAdmins } from "./announce";
 import { Backbag, type Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { shuffle, pick } from "./util";
@@ -431,6 +433,39 @@ export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
   if (any.length) return pick(any).getTurf();
   if (starts.length) return pick(starts).getTurf();
   return world.turfAt(128, 128, world.stationZ);
+}
+
+/** JoinPlayerHere(): onto the spot, buckled in if it is a chair and that was asked for */
+function joinPlayerHere(dest: Atom, M: Mob, buckle: boolean): void {
+  const chair = dest as Atom & { buckledMobs?: Mob[] };
+  if (buckle && M instanceof Living && dest.isType("/obj/structure/chair") && chair.buckledMobs && !chair.buckledMobs.length && !M.buckledTo) {
+    // buckle_mob(M, FALSE, FALSE): no location check, and no message
+    M.forceMove(dest.getTurf()!);
+    M.buckledTo = dest as never;
+    chair.buckledMobs.push(M);
+    world.events.emit("movableBuckle", dest, M);
+    M.dir = dest.dir;
+    return;
+  }
+  M.forceMove(dest.getTurf()!);
+}
+
+/** SSjob.SendToLateJoin(): a latejoin spot, or a chair on the arrivals shuttle, or an open spot on it, or any spot on it */
+export function sendToLateJoin(M: Mob, buckle = true): void {
+  const late = landmarks("/obj/effect/landmark/latejoin");
+  if (late.length) return joinPlayerHere(pick(late).getTurf()!, M, buckle);
+  const A = [...world.areas.values()].find((a) => a.type === "/area/shuttle/arrival");
+  if (A) {
+    const C = A.turfs.flatMap((t) => t.contents).find((c) => c.isType("/obj/structure/chair"));
+    if (C) return joinPlayerHere(C, M, buckle);
+    const avail = A.turfs.filter((t) => !t.isBlocked());
+    if (avail.length) return joinPlayerHere(pick(avail), M, false);
+  }
+  const arrivalsTurfs = shuffle([...world.areas.values()].filter((a) => a.isType("/area/shuttle/arrival")).flatMap((a) => a.turfs));
+  if (arrivalsTurfs.length) return joinPlayerHere(arrivalsTurfs.find((t) => !t.isBlocked()) ?? arrivalsTurfs[0], M, false);
+  const msg = `Unable to send mob ${M.name} to late join!`;
+  messageAdmins(msg);
+  log(LogCategory.Game, msg);
 }
 
 const landmarkCache = new Map<string, import("../engine/atom").Atom[]>();

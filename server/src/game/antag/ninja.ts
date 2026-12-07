@@ -634,8 +634,13 @@ export class Ninja extends AntagDatum {
   override onGain() {
     if (this.giveObjectives) this.addObjectives();
     this.addMemories();
-    if (this.giveEquipment && this.body instanceof Human) equipOutfit(this.body, "/datum/outfit/ninja");
+    if (this.giveEquipment) this.equipSpaceNinja();
     super.onGain();
+  }
+
+  /** equip_space_ninja() */
+  equipSpaceNinja(H: Mob | null = this.owner?.current ?? null): boolean {
+    return H instanceof Human && !!equipOutfit(H, "/datum/outfit/ninja");
   }
   /** addMemories() */
   private addMemories() {
