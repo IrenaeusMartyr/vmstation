@@ -31,6 +31,9 @@ export interface Picture {
   name: string;
   caption: string;
   mobs: string[];
+  /** mobs_seen and dead_seen: the ids of the mobs in frame, and of those dead */
+  mobsSeen?: number[];
+  deadSeen?: number[];
   /** The station blueprints were in frame (they count for the blueprints theft objective) */
   hasBlueprints: boolean;
 }
@@ -43,6 +46,8 @@ export function capture(user: Mob, target: Atom, size = 1, from: Atom = user): P
   const atoms: PictureAtom[] = [];
   const mobs: string[] = [];
   const dead: string[] = [];
+  const mobsSeen: number[] = [];
+  const deadSeen: number[] = [];
   let blueprints = false;
   for (let dy = -size; dy <= size; dy++) for (let dx = -size; dx <= size; dx++) {
     const t = world.turfAt(c.x + dx, c.y + dy, c.z);
@@ -54,7 +59,11 @@ export function capture(user: Mob, target: Atom, size = 1, from: Atom = user): P
       atoms.push({ x: dx + size, y: dy + size, icon: ap.icon, state: ap.state ?? "", dir: ap.dir ?? 2, color: ap.color, alpha: ap.alpha, px: ap.px, py: ap.py, layer: (ap.plane ?? 0) * 100 + (ap.layer ?? 2) + (a.isTurf() ? 0 : 0.5), overlays: (ap.overlays ?? []).filter((o) => o.icon).map((o) => ({ icon: o.icon, state: o.state, color: o.color, dir: o.dir })) });
       if ((a as Atom & { isMob?: () => boolean }).isMob?.() && !a.isType("/mob/dead") && !a.isType("/mob/camera")) {
         mobs.push(a.name);
-        if ((a as Mob).stat === Stat.Dead) dead.push(a.name);
+        mobsSeen.push(a.id);
+        if ((a as Mob).stat === Stat.Dead) {
+          dead.push(a.name);
+          deadSeen.push(a.id);
+        }
       }
     }
   }
@@ -62,7 +71,7 @@ export function capture(user: Mob, target: Atom, size = 1, from: Atom = user): P
   let desc = `This is a photo of an area of ${n} meters by ${n} meters.`;
   if (mobs.length) desc += ` You can see ${mobs.map(escapeHtml).join(", ")} in the photo.`;
   if (dead.length) desc += ` ${dead.map(escapeHtml).join(", ")} ${dead.length === 1 ? "looks" : "look"} dead.`;
-  return { w: n, h: n, atoms: atoms.sort((a, b) => a.layer - b.layer), desc, name: "photo", caption: "", mobs, hasBlueprints: blueprints };
+  return { w: n, h: n, atoms: atoms.sort((a, b) => a.layer - b.layer), desc, name: "photo", caption: "", mobs, mobsSeen, deadSeen, hasBlueprints: blueprints };
 }
 
 export class Camera extends Item {

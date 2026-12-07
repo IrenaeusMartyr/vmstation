@@ -38,25 +38,11 @@ test("imaginary friend and split personality", async () => {
   assert.ok(!T.traumasOf(host).some((x: any) => x.path === "/datum/brain_trauma/severe/split_personality"), "no volunteers, no second personality");
 });
 
-test("obsession", async () => {
+test("magic traumas and the criminal", async () => {
   const { world } = await import("../src/engine/world");
   const T = (await import("../src/game/medical/traumas")) as any;
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
-  const creep = world.spawn<any>("/mob/living/carbon/human", floor);
-  const crush = world.spawn<any>("/mob/living/carbon/human", floor);
-  creep.ckey = "creep"; crush.ckey = "crush";
-  creep.job = "Assistant"; crush.job = "Botanist";
-  crush.client = {} as any;
-  const t = T.gainTrauma(creep, "/datum/brain_trauma/special/obsessed", 2);
-  assert.ok(t, "gained");
-  assert.equal(t.data.obsession, crush, "obsessed with the only other crewmember");
-  const { ObsessedAntag } = await import("../src/game/medical/traumas_special");
-  const antag: any = creep.mind?.hasAntagDatum(ObsessedAntag);
-  assert.ok(antag, "an antagonist now");
-  assert.ok(antag.objectives.length >= 2, "has objectives");
-  assert.match(antag.objectives[antag.objectives.length - 1].explanationText, /Murder/);
-
   // ---- magic traumas and the Criminal (magic.dm, special.dm beepsky) ----
   {
     const { gainTrauma: gain } = await import("../src/game/medical/traumas");

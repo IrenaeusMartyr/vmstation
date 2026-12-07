@@ -351,6 +351,7 @@ import "./antag/revenant";
 import "./mobs/monkey";
 import "./antag/swarmer";
 import "./medical/traumas_special";
+import "./antag/obsessed";
 import "./mobs/animals/hostiles";
 import "./mobs/animals/headslug";
 import "./mime";

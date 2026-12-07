@@ -54,7 +54,7 @@ test("contractor", async () => {
   // The kit: the tablet, the loadout, the baton, the guide and three extras
   const kit = world.spawn<any>("/obj/item/storage/box/syndicate/contract_kit", floor);
   assert.ok(kit instanceof C.ContractKit);
-  const tablet = kit.contents.find((I: any) => I.isType("/obj/item/modular_computer/tablet/syndicate_contract_uplink"));
+  const tablet: any = kit.contents.find((I: any) => I.isType("/obj/item/modular_computer/tablet/syndicate_contract_uplink"));
   assert.ok(tablet, "the tablet");
   assert.ok(kit.contents.some((I: any) => I.isType("/obj/item/storage/box/syndicate/contractor_loadout")), "the loadout");
   assert.ok(kit.contents.some((I: any) => I.isType("/obj/item/melee/classic_baton/telescopic/contractor_baton")), "the baton");

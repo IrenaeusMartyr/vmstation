@@ -44,8 +44,20 @@ export const JOBS = new Map<string, Job>();
 
 /** GLOB.command_positions: the heads of staff antagonists go after */
 export const COMMAND_POSITIONS: readonly string[] = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
+/** GLOB.engineering_positions */
+export const ENGINEERING_POSITIONS: readonly string[] = ["Chief Engineer", "Station Engineer", "Atmospheric Technician"];
+/** GLOB.medical_positions */
+export const MEDICAL_POSITIONS: readonly string[] = ["Chief Medical Officer", "Medical Doctor", "Geneticist", "Virologist", "Chemist"];
+/** GLOB.science_positions */
+export const SCIENCE_POSITIONS: readonly string[] = ["Research Director", "Scientist", "Roboticist"];
+/** GLOB.supply_positions */
+export const SUPPLY_POSITIONS: readonly string[] = ["Head of Personnel", "Quartermaster", "Cargo Technician", "Shaft Miner"];
+/** GLOB.civilian_positions */
+export const CIVILIAN_POSITIONS: readonly string[] = ["Bartender", "Botanist", "Cook", "Janitor", "Curator", "Lawyer", "Chaplain", "Clown", "Mime", "Assistant"];
 /** GLOB.security_positions */
-const SECURITY_POSITIONS: readonly string[] = ["Head of Security", "Warden", "Detective", "Security Officer"];
+export const SECURITY_POSITIONS: readonly string[] = ["Head of Security", "Warden", "Detective", "Security Officer"];
+/** GLOB.nonhuman_positions */
+export const NONHUMAN_POSITIONS: readonly string[] = ["AI", "Cyborg", "pAI"];
 
 /** The minds of the mobs whose assigned role is one of these jobs */
 function mindsInRoles(roles: readonly string[], mobs: Iterable<Mob>, livingOnly: boolean): Mind[] {

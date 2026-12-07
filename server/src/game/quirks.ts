@@ -362,6 +362,12 @@ function relapse(h: Human, q: Held) {
   h.toChat(`<span class='danger'>You thought you kicked it, but you suddenly feel like you need ${escapeHtml(REAGENTS.get(reagent)?.name ?? "it")} again...</span>`);
 }
 
+/** The heirloom of a human with the Family Heirloom quirk */
+export function familyHeirloomOf(h: Human): Item | null {
+  const quirk = (HELD.get(h) ?? []).find((q) => q.def.name === "Family Heirloom");
+  return (quirk?.data.heirloom as Item | undefined) ?? null;
+}
+
 export function hasQuirk(h: Human, name: string) {
   return (HELD.get(h) ?? []).some((q) => q.def.name === name);
 }
