@@ -143,16 +143,6 @@ world.events.on("touched", (a: Atom, m: Mob, item: Item | null) => {
   if (item) addFingerprint(item, m);
 });
 world.events.on("cleanAct", (a: Atom, strength: number) => cleanAct(a, strength));
-// A good hit with something blunt or sharp gets blood on it, and sometimes on you
-world.events.on("meleeHit", (target: Atom, item: Item, user: Mob) => {
-  if (!(target instanceof Human) || !item.force || item.damtype !== "brute") return;
-  const blood = bloodOf(target);
-  if (!blood.size || !prob(25 + item.force * 2)) return;
-  addBloodDNA(item, blood);
-  if (user.adjacent(target) && prob(33)) addBloodDNA(user, blood);
-  const t = target.getTurf();
-  if (t && prob(33)) addBloodDNA(t, blood);
-});
 
 // ---- the forensic scanner ----
 export class ForensicScanner extends Item {

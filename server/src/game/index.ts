@@ -76,6 +76,7 @@ import "./explosion";
 import "./economy";
 import "./machinery/vending";
 import "./combat/weapons";
+import "./combat/species_melee";
 import "./combat/revolvers";
 import "./combat/chem_grenades";
 import "./combat/melee_misc";

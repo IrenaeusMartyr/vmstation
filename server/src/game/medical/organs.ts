@@ -441,13 +441,29 @@ export function insertOrgan(h: Carbon, o: Organ, user: Mob | null, special = fal
 
 /** organ helpers on the carbon (damage_procs.dm adjustOrganLoss, setOrganLoss, getOrganLoss) */
 export function adjustOrganLoss(h: Carbon, slot: string, amount: number, maximum = 500) {
-  getOrgan(h, slot)?.applyDamage(amount, maximum);
+  const organ = getOrgan(h, slot);
+  if (!organ) return;
+  // A brain in its body keeps its damage as the body's brainLoss, so the traumas and brain death see it
+  if (slot === "brain") {
+    const next = amount > 0 ? Math.min(h.brainLoss + amount, Math.max(maximum, h.brainLoss)) : h.brainLoss + amount;
+    h.adjustBrainLoss(next - h.brainLoss);
+    return;
+  }
+  organ.applyDamage(amount, maximum);
 }
 export function setOrganLoss(h: Carbon, slot: string, amount: number) {
-  getOrgan(h, slot)?.setDamage(amount);
+  const organ = getOrgan(h, slot);
+  if (!organ) return;
+  if (slot === "brain") {
+    h.adjustBrainLoss(amount - h.brainLoss);
+    return;
+  }
+  organ.setDamage(amount);
 }
 export function getOrganLoss(h: Carbon, slot: string) {
-  return getOrgan(h, slot)?.damage ?? 0;
+  const organ = getOrgan(h, slot);
+  if (!organ) return 0;
+  return slot === "brain" ? h.brainLoss : organ.damage;
 }
 world.events.on("adjustOrganLoss", (m: Mob, slot: string, amount: number, maximum?: number) => {
   if (m instanceof Carbon) adjustOrganLoss(m, slot, amount, maximum);
