@@ -5,12 +5,11 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Shuttle, DockingPort, docks, hyperspaceSound } from "./shuttle";
-import { priorityAnnounce, security } from "../announce";
+import { priorityAnnounce, AnnounceType, security } from "../announce";
 import { info, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { timeText } from "../util";
-import fs from "node:fs";
 import path from "node:path";
 import { DATA } from "../../config";
 import { SSticker } from "../ticker";
@@ -156,7 +155,7 @@ class ShuttleSubsystem extends Subsystem {
     this.timerEnd = world.time + time;
     this.callReason = reason;
     log(LogCategory.Game, `${by} called the emergency shuttle: ${reason}`);
-    priorityAnnounce(`The emergency shuttle has been called. ${red ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${timeText(time * 100)}.${reason ? `\n\nNature of emergency:\n\n${reason}` : ""}`, "Priority Announcement", "sound/ai/shuttlecalled");
+    priorityAnnounce(`The emergency shuttle has been called. ${red ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${timeText(time * 100)}.${reason ? `\n\nNature of emergency:\n\n${reason}` : ""}`, "", "sound/ai/shuttlecalled", AnnounceType.Priority);
     return true;
   }
 
@@ -167,7 +166,7 @@ class ShuttleSubsystem extends Subsystem {
     const flown = CALL_TIME - (this.timerEnd - world.time);
     this.timerEnd = world.time + flown;
     log(LogCategory.Game, `${by} recalled the emergency shuttle`);
-    priorityAnnounce("The emergency shuttle has been recalled.", "Priority Announcement", "sound/ai/shuttlerecalled");
+    priorityAnnounce("The emergency shuttle has been recalled.", "", "sound/ai/shuttlerecalled", AnnounceType.Priority);
     return true;
   }
 
@@ -190,7 +189,7 @@ class ShuttleSubsystem extends Subsystem {
           if (!this.moveToDock(this.emergency, "emergency_home")) return;
           this.mode = "docked";
           this.timerEnd = world.time + DOCK_TIME;
-          priorityAnnounce(`The emergency shuttle has docked with the station. You have ${timeText(DOCK_TIME * 100)} to board the emergency shuttle.`, "Priority Announcement", "sound/ai/shuttledock");
+          priorityAnnounce(`The emergency shuttle has docked with the station. You have ${timeText(DOCK_TIME * 100)} to board the emergency shuttle.`, "", "sound/ai/shuttledock", AnnounceType.Priority);
         }
         break;
       case "docked":
@@ -212,7 +211,7 @@ class ShuttleSubsystem extends Subsystem {
           }
           this.mode = "escape";
           this.timerEnd = world.time + ESCAPE_TIME;
-          priorityAnnounce(`The emergency shuttle has left the station. Estimate ${timeText(ESCAPE_TIME * 100)} until the shuttle docks at Central Command.`, "Priority Announcement", null);
+          priorityAnnounce(`The emergency shuttle has left the station. Estimate ${timeText(ESCAPE_TIME * 100)} until the shuttle docks at Central Command.`, "", null, AnnounceType.Priority);
           world.events.emit("shuttleDeparted");
         }
         break;

@@ -55,5 +55,36 @@ test("pirates", async () => {
   padControl.startSending();
   padControl.send();
   assert.equal(padControl.points, 500, "holochip sold at face value");
-  void departmentBudgets;
+
+  // The event: CentCom hails every station console with the pirates' demand; paying the whole ransom sends them away
+  const { SSevents, eventsRunning } = await import("../src/game/events/events");
+  const { stopTimedEvents } = await import("../src/game/events/round_event");
+  const comms = world.spawn<any>("/obj/machinery/computer/communications", world.turfAt(10, 10, world.stationZ));
+  comms.stat = 0;
+  departmentBudgets.CAR = 50000;
+  SSevents.trigger("pirates");
+  const ev = eventsRunning().at(-1) as any;
+  assert.ok(ev.shipName && ev.shipName !== "Space Privateers Association", "a pirate ship name");
+  const threat = comms.messages.at(-1);
+  assert.equal(threat.title, "Business proposition");
+  assert.equal(ev.payoff, 40000, "80% of the cargo budget, rounded down to the thousand");
+  assert.ok(threat.content.includes(ev.shipName));
+  threat.answered = 1;
+  threat.answerCallback(1);
+  assert.ok(ev.paidOff && departmentBudgets.CAR === 10000, "paid off");
+  for (let i = 0; i < 61; i++) ev.process();
+  assert.ok(!ev.shuttleSpawned && !eventsRunning().includes(ev), "they leave");
+
+  // Not enough money: they come anyway
+  stopTimedEvents();
+  SSevents.trigger("pirates");
+  const ev2 = eventsRunning().at(-1) as any;
+  let polled = false;
+  ev2.spawnShuttle = async () => {
+    polled = true;
+    ev2.shuttleSpawned = true;
+  };
+  comms.messages.at(-1).answerCallback(1);
+  assert.ok(polled && !ev2.paidOff && departmentBudgets.CAR === 10000, "trying to cheat them");
+  stopTimedEvents();
 });

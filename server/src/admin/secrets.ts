@@ -309,13 +309,13 @@ const SECRETS: Record<string, Secret> = {
       d.reqOneAccess = [];
     }
     messageAdmins(`${p.ckey} activated Egalitarian Station mode`);
-    priorityAnnounce("CentCom airlock control override activated. Please take this time to get acquainted with your coworkers.", "Priority Announcement", "sound/ai/commandreport");
+    priorityAnnounce("CentCom airlock control override activated. Please take this time to get acquainted with your coworkers.", "", "sound/ai/commandreport");
   } },
   ancap: { label: "Anarcho-Capitalist Station Mode", rights: R_FUN, run: async (p) => {
     const econ = await import("../game/economy");
     econ.economyFlags.fullAncap = !econ.economyFlags.fullAncap;
     messageAdmins(`${p.ckey} toggled Anarcho-capitalist mode`);
-    priorityAnnounce(econ.economyFlags.fullAncap ? "The NAP is now in full effect." : "The NAP has been revoked.", "Priority Announcement", "sound/ai/commandreport");
+    priorityAnnounce(econ.economyFlags.fullAncap ? "The NAP is now in full effect." : "The NAP has been revoked.", "", "sound/ai/commandreport");
   } },
   blackout: { label: "Break all lights", rights: R_FUN, run: (p) => {
     messageAdmins(`${p.ckey} broke all lights`);

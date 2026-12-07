@@ -17,13 +17,16 @@ import { CustomObjective } from "./objective";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
 import { createSpell, mindAddSpell } from "../spells/spell";
 import { registerEvent } from "../events/events";
-import { pollGhosts } from "../ghost_poll";
+import { GhostRole, SpawnStatus } from "../events/round_event";
+import { SpecialRole } from "./roles";
+import { emptySpace } from "../levels";
+import type { Player } from "../../net/player";
+import type { Item } from "../../engine/item";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { SSshuttle } from "../shuttle/emergency";
 import type { DockingPort } from "../shuttle/shuttle";
-import { typeExists } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
-import { pick, rand, shuffle } from "../util";
+import { pick, pickNTake, prob, rand } from "../util";
 import { mindOf } from "../mind";
 
 export class Fugitive extends AntagDatum {
@@ -169,55 +172,82 @@ registerPostEquip("/datum/outfit/waldo", (h, visualsOnly) => {
 
 // ---- the event ----
 const OUTFITS: Record<string, string> = { prisoner: "/datum/outfit/prisoner", cultist: "/datum/outfit/yalp_cultist", waldo: "/datum/outfit/waldo", synth: "/datum/outfit/synthetic" };
-function gearFugitive(p: import("../../net/player").Player, t: Turf, backstory: string) {
-  const h = world.spawn<Human>("/mob/living/carbon/human", t);
-  p.setMob(h);
-  const f = new Fugitive();
-  f.backstory = backstory;
-  mindOf(h).addAntagDatum(f);
-  fugitives.push(f);
-  equipOutfit(h, OUTFITS[backstory]);
-  // some fugitives have a sleep on their greet, so the fluff comes a moment later
-  setTimeout(() => f.greet(), 100);
-  messageAdmins(`${e(p.ckey)} has been made into a Fugitive by an event.`);
-  log(LogCategory.Game, `${p.ckey} was spawned as a Fugitive by an event.`);
-  return h;
-}
 
-export async function spawnFugitives() {
-  // Some xeno spawns would instantly kill the refugees (atmos): maintenance only
-  const spots = landmarks("/obj/effect/landmark/xeno_spawn").map((l) => l.getTurf()!).filter((t) => t?.area.isType("/area/maintenance"));
-  if (!spots.length) return messageAdmins("No valid spawn locations found, aborting...");
-  const landing = pick(spots);
-  const candidates = shuffle(await pollGhosts("Do you want to play as a fugitive?", 30));
-  const stories: string[] = [];
-  if (candidates.length >= 1 && Math.random() < 0.3) stories.push("waldo");
-  if (candidates.length >= 4) stories.push("prisoner", "cultist", "synth");
-  if (!stories.length) return;
-  const backstory = pick(stories);
-  let members = 3;
-  let leader: (typeof candidates)[number] | undefined;
-  if (backstory === "synth") leader = candidates.shift();
-  if (backstory === "waldo") members = 0;
-  // no leader role: the would-be leader is a normal member
-  if (!leader) members++;
-  for (let i = 0; i < members && candidates.length; i++) gearFugitive(candidates.shift()!, landing, backstory);
-  if (leader) {
-    const h = gearFugitive(leader, landing, backstory);
-    if (typeExists("/obj/item/choice_beacon/augments")) h.putInHands(world.spawn("/obj/item/choice_beacon/augments", landing));
-    world.spawn("/obj/item/autosurgeon", landing);
+class FugitivesEvent extends GhostRole {
+  static override readonly TYPE = "/datum/round_event/ghost_role/fugitives";
+  override minimumRequired = 1;
+  override roleName = "fugitive";
+  override fakeable = false;
+
+  protected override async spawnRole(): Promise<SpawnStatus> {
+    // Some xeno spawns are in spots that would instantly kill the refugees (atmos): maintenance only
+    const possibleSpawns = landmarks("/obj/effect/landmark/xeno_spawn").map((l) => l.getTurf()!).filter((t) => t?.area.isType("/area/maintenance"));
+    if (!possibleSpawns.length) {
+      messageAdmins("No valid spawn locations found, aborting...");
+      return SpawnStatus.MapError;
+    }
+    const landingTurf = pick(possibleSpawns);
+    const possibleBackstories: string[] = [];
+    const candidates = await this.getCandidates(SpecialRole.Traitor, SpecialRole.Traitor);
+    // Solo refugees; waldo is less common, as it comes with magicks
+    if (candidates.length >= 1 && prob(30)) possibleBackstories.push("waldo");
+    // Group refugees
+    if (candidates.length >= 4) possibleBackstories.push("prisoner", "cultist", "synth");
+    if (!possibleBackstories.length) return SpawnStatus.NotEnoughPlayers;
+
+    const backstory = pick(possibleBackstories);
+    let memberSize = 3;
+    let leader: Player | null = null;
+    if (backstory === "synth") leader = pickNTake(candidates) ?? null;
+    // Solo refugees have no leader, so the member size gets bumped to one below
+    else if (backstory === "waldo") memberSize = 0;
+    // Without a leader role, the would-be leader is a normal member of the team
+    if (!leader) memberSize++;
+    const members: Player[] = [];
+    for (let i = 0; i < memberSize && candidates.length; i++) members.push(pickNTake(candidates)!);
+    for (const selected of members) this.gearFugitive(selected, landingTurf, backstory);
+    if (leader) this.gearFugitiveLeader(leader, landingTurf, backstory);
+
+    // So they can actually escape maint
+    world.spawn("/obj/item/storage/toolbox/mechanical", landingTurf);
+    setTimeout(() => void spawnHunters(), 10 * 60 * 1000);
+    this.roleName = "fugitive hunter";
+    return SpawnStatus.Successful;
   }
-  landing.playSound("sound/weapons/emitter.ogg", 50, true);
-  // so they can actually escape maint
-  world.spawn("/obj/item/storage/toolbox/mechanical", landing);
-  setTimeout(() => void spawnHunters(), 10 * 60 * 1000);
+
+  /** gear_fugitive(): a normal fugitive */
+  private gearFugitive(selected: Player, landingTurf: Turf, backstory: string) {
+    const S = world.spawn<Human>("/mob/living/carbon/human", landingTurf);
+    selected.setMob(S);
+    const mind = mindOf(S);
+    mind.assignedRole = "Fugitive";
+    mind.specialRole = "Fugitive";
+    const fugitiveAntag = new Fugitive();
+    fugitiveAntag.backstory = backstory;
+    mind.addAntagDatum(fugitiveAntag);
+    fugitives.push(fugitiveAntag);
+    // Some fugitives have a sleep on their greet, so the fluff doesn't hold up the rest of the spawning
+    setTimeout(() => fugitiveAntag.greet(), 0);
+    equipOutfit(S, OUTFITS[backstory]);
+    messageAdmins(`${e(selected.ckey)} has been made into a Fugitive by an event.`);
+    log(LogCategory.Game, `${selected.ckey} was spawned as a Fugitive by an event.`);
+    this.spawnedMobs.push(S);
+    return S;
+  }
+
+  /** gear_fugitive_leader(): one member with special items */
+  private gearFugitiveLeader(leader: Player, landingTurf: Turf, backstory: string) {
+    const S = this.gearFugitive(leader, landingTurf, backstory);
+    S.putInHands(world.spawn<Item>("/obj/item/choice_beacon/augments", S));
+    world.spawn("/obj/item/autosurgeon", landingTurf);
+  }
 }
 
 /** spawn_hunters(): a ship in empty space, its sleepers waiting for ghosts */
 export async function spawnHunters(backstory = pick(["space cop", "russian", "bounty hunter"])) {
   hunterBackstory = backstory;
   const template = backstory === "space cop" ? "hunter_space_cop" : backstory === "russian" ? "hunter_russian" : "hunter_bounty";
-  const lvl = world.levelsWithTrait("space").find((l) => l.name.toLowerCase().includes("empty")) ?? world.loadSpaceLevel("Empty Area", "space", 255, 255, []);
+  const lvl = emptySpace();
   const x = rand(30, lvl.width - 60), y = rand(30, lvl.height - 60);
   const t = world.turfAt(x, y, lvl.z);
   if (!t) return log(LogCategory.Game, "Fugitive Hunters (Created from fugitive event) found no turf to load in");
@@ -228,7 +258,7 @@ export async function spawnHunters(backstory = pick(["space cop", "russian", "bo
   return sh;
 }
 
-registerEvent({ id: "fugitives", name: "Spawn Fugitives", path: "/datum/round_event_control/fugitives", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, earliest: 30, run: () => void spawnFugitives() });
+registerEvent({ id: "fugitives", name: "Spawn Fugitives", path: "/datum/round_event_control/fugitives", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, earliest: 30, event: FugitivesEvent });
 
 // ---- round end ----
 world.events.on("roundEndReport", (out: string[]) => {

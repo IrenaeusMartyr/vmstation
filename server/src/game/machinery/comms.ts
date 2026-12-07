@@ -12,7 +12,9 @@ import { world } from "../../engine/world";
 import { EMAGGED } from "../../engine/obj";
 import { closeUIFor, openUI, type UIHost } from "../ui";
 import { SSshuttle } from "../shuttle/emergency";
-import { priorityAnnounce, minorAnnounce, security, setSecurityLevel, SEC_LEVELS } from "../announce";
+import { isStationLevel } from "../levels";
+import { commandName } from "../station_name";
+import { priorityAnnounce, minorAnnounce, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
 import { keycardState, makeMaintAllAccess, revokeMaintAllAccess } from "./keycard_auth";
 import { statusDisplays } from "./status_display";
 import { NOPOWER, BROKEN } from "./machinery";
@@ -44,24 +46,33 @@ export interface CommMessage {
   answerCallback?: (answer: number) => void;
 }
 
-/** Send a message to every communications console */
-export function addCommMessage(title: string, content: string, possibleAnswers: string[] = [], answerCallback?: (answer: number) => void): CommMessage {
-  const m: CommMessage = { title, content, possibleAnswers, answered: 0, answerCallback };
-  for (const a of [...world.instancesOf(CommsConsole)]) a.messages.push(m);
-  return m;
+/** datum/comm_message's constructor */
+export function newCommMessage(title: string, content: string, possibleAnswers: string[] = [], answerCallback?: (answer: number) => void): CommMessage {
+  return { title, content, possibleAnswers, answered: 0, answerCallback };
 }
 
-/** print_command_report: a paper at every working station console, and a message in its list */
-export function printCommandReport(text: string, title = "Central Command Update", announce = true) {
-  if (announce) priorityAnnounce("A report has been downloaded and printed out at all communications consoles.", "Incoming Classified Message", "sound/ai/commandreport");
-  for (const a of [...world.instancesOf(CommsConsole)]) {
-    if (a.stat & (BROKEN | NOPOWER) || world.level(a.z)?.trait !== "station") continue;
-    const paper = world.spawn<Item & { info: string }>("/obj/item/paper", a.getTurf()!);
-    paper.name = `paper- '${title}'`;
-    paper.info = text;
-    paper.updateIcon();
-    a.messages.push({ title, content: text, possibleAnswers: [], answered: 0 });
+/**
+ * SScommunications.send_message(): every working console on the station gets the message, and prints it when print is
+ * set. A unique message is shared, so the first answer is everyone's; otherwise each console gets its own copy.
+ */
+export function sendCommMessage(sending: CommMessage, print = true, unique = false) {
+  for (const C of [...world.instancesOf(CommsConsole)]) {
+    if (C.stat & (BROKEN | NOPOWER) || !isStationLevel(C.z)) continue;
+    C.messages.push(unique ? sending : newCommMessage(sending.title, sending.content, [...sending.possibleAnswers]));
+    if (print) {
+      const P = world.spawn<Item & { info: string }>("/obj/item/paper", C.getTurf()!);
+      P.name = `paper - '${sending.title}'`;
+      P.info = sending.content;
+      P.updateIcon();
+    }
   }
+}
+
+/** print_command_report() */
+export function printCommandReport(text: string, title = "", announce = true) {
+  if (!title) title = `Classified ${commandName()} Update`;
+  if (announce) priorityAnnounce("A report has been downloaded and printed out at all communications consoles.", "Incoming Classified Message", "sound/ai/commandreport");
+  sendCommMessage(newCommMessage(title, text));
 }
 
 export class CommsConsole extends Computer implements UIHost {
@@ -494,7 +505,7 @@ export class CommsConsole extends Computer implements UIHost {
     lastAnnounce.set(key, world.time);
     const msg = text.slice(0, 2000);
     if (silicon) minorAnnounce(msg, `${user.name} Announces:`);
-    else priorityAnnounce(msg, "Captain Announces", "sound/misc/announce", (user as Mob & { realName?: string }).realName ?? user.name);
+    else priorityAnnounce(msg, "", "sound/misc/announce", AnnounceType.Captain);
     log(LogCategory.Game, `${user.ckey} made a priority announcement: ${msg}`);
   }
   postStatus(command: string, picture: string) {

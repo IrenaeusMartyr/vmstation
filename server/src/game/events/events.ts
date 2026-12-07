@@ -362,7 +362,7 @@ class AuroraCaelus extends RoundEvent {
   /** Cycles from 1 to 8, slowly changing colours from gentle green to gentle blue */
   auroraProgress = 0;
   override announce() {
-    priorityAnnounce(`${stationName()}: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.`, "", "sound/misc/notice2", "Nanotrasen Meteorology Division");
+    priorityAnnounce(`${stationName()}: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.`, "", "sound/misc/notice2", null, "Nanotrasen Meteorology Division");
     for (const p of world.players) if (p.mob && isStationLevel(p.mob.z) && p.prefs.midis !== false) p.sendSound({ file: "sound/ambience/aurora_caelus", volume: 20 });
   }
   override start() {
@@ -380,7 +380,7 @@ class AuroraCaelus extends RoundEvent {
   }
   override end() {
     for (const S of starlitSpace()) this.fadeToBlack(S);
-    priorityAnnounce(`The aurora caelus event is now ending. Starlight conditions will slowly return to normal. When this has concluded, please return to your workplace and continue work as normal. Have a pleasant shift, ${stationName()}, and thank you for watching with us.`, "", "sound/misc/notice2", "Nanotrasen Meteorology Division");
+    priorityAnnounce(`The aurora caelus event is now ending. Starlight conditions will slowly return to normal. When this has concluded, please return to your workplace and continue work as normal. Have a pleasant shift, ${stationName()}, and thank you for watching with us.`, "", "sound/misc/notice2", null, "Nanotrasen Meteorology Division");
   }
   private fadeToBlack(S: Space) {
     const v = resolvedVars(S.type);

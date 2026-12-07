@@ -13,17 +13,20 @@ import { Computer } from "../machinery/computer";
 import { Human } from "../mobs/human";
 import { openUI, registerUI } from "../ui";
 import { priorityAnnounce } from "../announce";
-import { addCommMessage } from "../machinery/comms";
+import { newCommMessage, sendCommMessage } from "../machinery/comms";
 import { departmentBudgets } from "../economy";
 import { tradeBlockade } from "../cargo/cargo";
 import { exportItemAndContents, ExportReport, EXPORT_PIRATE, EXPORT_CARGO, EXPORT_CONTRABAND, EXPORT_EMAG, PIRATE_HOOKS } from "../cargo/exports";
 import { jobList } from "../jobs";
 import { SSshuttle } from "../shuttle/emergency";
-import { Shuttle, DockingPort } from "../shuttle/shuttle";
+import { DockingPort } from "../shuttle/shuttle";
 import { GPS } from "../items/gear";
 import { registerEvent } from "../events/events";
-import { runTimedEvent } from "../events/round_event";
-import { pollGhosts } from "../ghost_poll";
+import { RoundEvent } from "../events/round_event";
+import { pollGhostCandidates } from "../ghost_poll";
+import { SpecialRole } from "./roles";
+import { emptySpace } from "../levels";
+import { MobSpawn } from "../mob_spawn";
 import { jsonStrings } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
@@ -33,61 +36,73 @@ PIRATE_HOOKS.isHead = (job) => jobList().some((j) => j.isHead && j.title === job
 
 // ---- the event ----
 const TRANSITIONEDGE = 7;
-registerEvent({ id: "pirates", name: "Space Pirates", path: "/datum/round_event_control/pirates", fallbackWeight: 8, maxOccurrences: 1, minPlayers: 10, earliest: 30, run: () => {
-  const shipName = pick(jsonStrings<{ ship_names: string[] }>("pirates.json").ship_names ?? ["Space Privateers Association"]);
-  let paidOff = false, shuttleSpawned = false;
-  let payoff = 0;
-  const spawnShuttle = () => {
-    if (shuttleSpawned) return;
-    shuttleSpawned = true;
-    void spawnPirateShip();
-  };
-  runTimedEvent({
-    // 2 minutes to answer
-    startWhen: 60,
-    announce: () => {
-      priorityAnnounce("Incoming subspace communication. Secure channel opened at all communication consoles.", "Incoming Message", "sound/ai/commandreport");
-      payoff = Math.max(20000, Math.floor((departmentBudgets.CAR * 0.8) / 1000) * 1000);
-      addCommMessage("Business proposition", `This is ${shipName}. Pay up ${payoff} credits or you'll walk the plank.`, ["We'll pay.", "No way."], (answer) => {
-        if (answer === 1) {
-          if (departmentBudgets.CAR >= payoff) {
-            departmentBudgets.CAR -= payoff;
-            priorityAnnounce("Thanks for the credits, landlubbers.", "Priority Announcement", null, shipName);
-            paidOff = true;
-            return;
-          }
-          priorityAnnounce("Trying to cheat us? You'll regret this!", "Priority Announcement", null, shipName);
-        }
-        spawnShuttle();
-      });
-    },
-    start: () => {
-      if (!paidOff) spawnShuttle();
-    },
-  });
-} });
 
-/** spawn_shuttle(): load the ship somewhere in empty space and fill its crew spawners with volunteers */
-export async function spawnPirateShip() {
-  const candidates = shuffle(await pollGhosts("Do you wish to be considered for pirate crew?", 30));
-  const lvl = world.levelsWithTrait("space").find((l) => l.name.toLowerCase().includes("empty")) ?? world.loadSpaceLevel("Empty Area", "space", 255, 255, []);
-  // the ship is 17 by 16
-  const x = rand(TRANSITIONEDGE + 10, lvl.width - TRANSITIONEDGE - 27);
-  const y = rand(TRANSITIONEDGE + 10, lvl.height - TRANSITIONEDGE - 26);
-  const t = world.turfAt(x, y, lvl.z);
-  if (!t) return log(LogCategory.Game, "Pirate event found no turf to load in");
-  const home = world.spawn<DockingPort>("/obj/docking_port/stationary", t, { mapId: "pirateship_home", name: "Deep Space" });
-  const sh = SSshuttle.load("pirateship", "pirate_default", home);
-  if (!sh) return log(LogCategory.Game, "Loading pirate ship failed!");
-  for (const tt of sh.turfs()) for (const c of [...tt.contents]) {
-    if (!c.isType("/obj/effect/mob_spawn/human/pirate")) continue;
-    const p = candidates.shift();
-    if (p) (c as Atom & { create?(player: unknown): void }).create?.(p);
+class PiratesEvent extends RoundEvent {
+  static override readonly TYPE = "/datum/round_event/pirates";
+  payoff = 0;
+  payoffMin = 20000;
+  paidOff = false;
+  shipName = "Space Privateers Association";
+  shuttleSpawned = false;
+
+  override setup() {
+    this.shipName = pick(jsonStrings<{ ship_names: string[] }>("pirates.json").ship_names);
   }
-  priorityAnnounce("Unidentified armed ship detected near the station.");
-  log(LogCategory.Game, `pirate ship spawned at ${x},${y},${lvl.z}`);
-  return sh as Shuttle;
+
+  override announce(fake: boolean) {
+    priorityAnnounce("Incoming subspace communication. Secure channel opened at all communication consoles.", "Incoming Message", "sound/ai/commandreport");
+    if (fake) return;
+    this.payoff = Math.max(this.payoffMin, Math.floor((departmentBudgets.CAR * 0.8) / 1000) * 1000);
+    const threat = newCommMessage("Business proposition", `This is ${this.shipName}. Pay up ${this.payoff} credits or you'll walk the plank.`, ["We'll pay.", "No way."], (answer) => this.answered(answer));
+    sendCommMessage(threat, true, true);
+  }
+
+  /** answered(): paying the whole ransom sends them away; anything else brings the ship */
+  private answered(answer: number) {
+    if (answer === 1) {
+      if (departmentBudgets.CAR >= this.payoff) {
+        departmentBudgets.CAR -= this.payoff;
+        priorityAnnounce("Thanks for the credits, landlubbers.", "", "sound/ai/attention", null, this.shipName);
+        this.paidOff = true;
+        return;
+      }
+      priorityAnnounce("Trying to cheat us? You'll regret this!", "", "sound/ai/attention", null, this.shipName);
+    }
+    if (!this.shuttleSpawned) void this.spawnShuttle();
+  }
+
+  override start() {
+    if (!this.paidOff && !this.shuttleSpawned) void this.spawnShuttle();
+  }
+
+  /** spawn_shuttle(): load the ship somewhere in empty space and fill its crew spawners with volunteers */
+  async spawnShuttle() {
+    this.shuttleSpawned = true;
+    const candidates = shuffle(await pollGhostCandidates("Do you wish to be considered for pirate crew?", SpecialRole.Traitor, null));
+    const lvl = emptySpace();
+    // The pirate ship template is 17 by 16
+    const x = rand(TRANSITIONEDGE, lvl.width - TRANSITIONEDGE - 17);
+    const y = rand(TRANSITIONEDGE, lvl.height - TRANSITIONEDGE - 16);
+    const t = world.turfAt(x, y, lvl.z);
+    if (!t) return log(LogCategory.Game, "Pirate event found no turf to load in");
+    const home = world.spawn<DockingPort>("/obj/docking_port/stationary", t, { mapId: "pirateship_home", name: "Deep Space" });
+    const sh = SSshuttle.load("pirateship", "pirate_default", home);
+    if (!sh) return log(LogCategory.Game, "Loading pirate ship failed!");
+    for (const tt of sh.turfs()) {
+      for (const spawner of [...tt.contents]) {
+        if (!(spawner instanceof MobSpawn) || !spawner.isType("/obj/effect/mob_spawn/human/pirate")) continue;
+        const M = candidates.shift();
+        if (M) {
+          spawner.create(M);
+          this.announceToGhosts(M.mob);
+        } else this.announceToGhosts(spawner);
+      }
+    }
+    priorityAnnounce("Unidentified armed ship detected near the station.");
+  }
 }
+
+registerEvent({ id: "pirates", name: "Space Pirates", path: "/datum/round_event_control/pirates", fallbackWeight: 8, maxOccurrences: 1, minPlayers: 10, earliest: 30, event: PiratesEvent, preRun: () => !!emptySpace() });
 
 // ---- the data siphon ----
 export class ShuttleScrambler extends Machinery {

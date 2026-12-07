@@ -159,3 +159,8 @@ body:not(.theme-light) .secradio { color: #ff4040; }
 /* The map, HUD and stat panel are game surfaces: no selecting or dragging them like page content */
 canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
 .stat-atom img { -webkit-user-drag: none; pointer-events: none; }
+.announce h1.alert, .announce h2.alert { margin: 0; color: #f33; }
+.announce h1.alert { font-size: 1.3em; }
+.announce h2.alert { font-size: 1.1em; }
+.big { font-size: 1.2em; }
+.bold { font-weight: bold; }

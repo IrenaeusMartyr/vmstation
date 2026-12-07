@@ -182,7 +182,7 @@ export class SyndicateContract {
   private async collectRansom(): Promise<void> {
     const pointsToCheck = departmentBudgets.CAR ?? 0;
     departmentBudgets.CAR = pointsToCheck - Math.min(pointsToCheck, this.ransom);
-    priorityAnnounce("One of your crew was captured by a rival organisation - we've needed to pay their ransom to bring them back. As is policy we've taken a portion of the station's funds to offset the overall cost.", undefined, "sound/ai/attention", "Nanotrasen Asset Protection");
+    priorityAnnounce("One of your crew was captured by a rival organisation - we've needed to pay their ransom to bring them back. As is policy we've taken a portion of the station's funds to offset the overall cost.", "", "sound/ai/attention", null, "Nanotrasen Asset Protection");
     await sleep(30);
     if (this.status !== ContractStatus.Complete) return;
     const H = this.contract.owner?.current;

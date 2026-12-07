@@ -10,10 +10,20 @@ export enum LevelTrait {
   Mining = "mining",
   Reserved = "reserved",
   Away = "away",
+  /** SSmapping.empty_space: the level with no ruins, for ships that arrive from deep space */
+  Empty = "empty",
 }
 
 function levelHas(z: number, trait: LevelTrait): boolean {
   return world.levelsWithTrait(trait).some((l) => l.z === z);
+}
+
+/**
+ * SSmapping.empty_space: the original adds one ruinless space level at init (space_empty_levels = 1). Here it is made
+ * the first time something needs it, to spare every round the memory of a level that is rarely used.
+ */
+export function emptySpace() {
+  return world.levelsWithTrait(LevelTrait.Empty)[0] ?? world.loadSpaceLevel("Empty Area", LevelTrait.Empty, 255, 255, []);
 }
 
 /** is_station_level() */

@@ -68,7 +68,7 @@ test("communications console", async () => {
 
   // Messages from Central Command, with answers
   let answered = 0;
-  comms.addCommMessage("Shuttle Loan", "Can we borrow your shuttle?", ["Yes", "No"], (a) => (answered = a));
+  comms.sendCommMessage(comms.newCommMessage("Shuttle Loan", "Can we borrow your shuttle?", ["Yes", "No"], (a) => (answered = a)), false, true);
   c.uiAct(u, "messagelist", {});
   assert.ok(page().includes("Shuttle Loan"));
   c.uiAct(u, "viewmessage", { n: 0 });

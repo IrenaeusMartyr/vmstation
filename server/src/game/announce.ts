@@ -3,21 +3,56 @@ import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { log, LogCategory } from "../log";
 import { ChatType } from "@vmstation/shared";
+import { commandName } from "./station_name";
 
-/** Big red announcement to everyone (or one z-level). sound is optional */
-export function priorityAnnounce(text: string, title = "Priority Announcement", sound: string | null = "sound/misc/notice2", sender = "") {
-  const html = `<span class='announce'><h3 style='margin:0'>${escapeHtml(title)}</h3>${escapeHtml(text).replace(/\n/g, "<br>")}${sender ? `<br><span class='dim'>-${escapeHtml(sender)}</span>` : ""}</span>`;
+/** The kinds of priority announcement with their own header (priority_announce()'s type) */
+export enum AnnounceType {
+  Priority = "Priority",
+  Captain = "Captain",
+}
+
+/**
+ * priority_announce(): a headed announcement to every player in the round who can hear it. Without a type it is a
+ * Central Command update (or comes from senderOverride) and is filed with the newscaster's station announcements.
+ */
+export function priorityAnnounce(text: string, title = "", sound: string | null = "sound/ai/attention", type: AnnounceType | null = null, senderOverride = "") {
+  if (!text) return;
+  let announcement = "";
+  if (type === AnnounceType.Priority) {
+    announcement += "<h1 class='alert'>Priority Announcement</h1>";
+    if (title) announcement += `<br><h2 class='alert'>${escapeHtml(title)}</h2>`;
+  } else if (type === AnnounceType.Captain) {
+    announcement += "<h1 class='alert'>Captain Announces</h1>";
+    world.events.emit("newsArticle", text, "Captain's Announcement", "Station Announcements");
+  } else {
+    announcement += `<h1 class='alert'>${senderOverride ? escapeHtml(senderOverride) : `${escapeHtml(commandName())} Update`}</h1>`;
+    if (title) announcement += `<br><h2 class='alert'>${escapeHtml(title)}</h2>`;
+    if (!senderOverride) {
+      if (title === "") world.events.emit("newsArticle", text, "Central Command Update", "Station Announcements");
+      else world.events.emit("newsArticle", `${title}<br><br>${text}`, "Central Command", "Station Announcements");
+    }
+  }
+  announcement += `<br><span class='alert'>${escapeHtml(text).replace(/\n/g, "<br>")}</span><br><br>`;
   log(LogCategory.Game, `announcement "${title}": ${text}`);
   for (const p of world.players) {
     if (p.inLobby) continue;
-    p.toChat(html, ChatType.Announce);
+    const M = p.mob as { canHear?: () => boolean } | null;
+    if (M?.canHear && !M.canHear()) continue;
+    p.toChat(`<span class='announce'>${announcement}</span>`, ChatType.Announce);
     if (sound) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 60, channel: "announce" });
   }
 }
 
-/** Minor announcements (like the ai's) */
-export function minorAnnounce(text: string, title = "Attention:") {
-  for (const p of world.players) if (!p.inLobby) p.toChat(`<span class='announce'><b>${escapeHtml(title)}</b> ${escapeHtml(text)}</span>`, ChatType.Announce);
+/** minor_announce(): a smaller red notice to every player in the round who can hear it; alert picks the sharper chime */
+export function minorAnnounce(message: string, title = "Attention:", alert = false) {
+  if (!message) return;
+  for (const p of world.players) {
+    if (p.inLobby) continue;
+    const M = p.mob as { canHear?: () => boolean } | null;
+    if (M?.canHear && !M.canHear()) continue;
+    p.toChat(`<span class='big bold'><font color='red'>${escapeHtml(title)}</font><br>${escapeHtml(message)}</span><br>`, ChatType.Announce);
+    p.sendSound({ file: alert ? "sound/misc/notice1" : "sound/misc/notice2", volume: 60, channel: "announce" });
+  }
 }
 
 export const SEC_LEVELS = ["green", "blue", "red", "delta"] as const;
@@ -36,7 +71,21 @@ export function setSecurityLevel(level: SecLevel) {
   const up = SEC_LEVELS.indexOf(level) > SEC_LEVELS.indexOf(security.level);
   security.level = level;
   const t = SEC_TEXT[level];
-  priorityAnnounce(up ? t.up : t.down || t.up, `Attention! Security level ${up ? "elevated" : "lowered"} to ${level}:`, level === "delta" ? "sound/misc/airraid" : "sound/misc/notice1");
+  switch (level) {
+    case "green":
+      minorAnnounce(t.down, "Attention! Security level lowered to green:");
+      break;
+    case "blue":
+      if (up) minorAnnounce(t.up, "Attention! Security level elevated to blue:", true);
+      else minorAnnounce(t.down, "Attention! Security level lowered to blue:");
+      break;
+    case "red":
+      minorAnnounce(up ? t.up : t.down, "Attention! Code red!", up);
+      break;
+    case "delta":
+      minorAnnounce(t.up, "Attention! Delta security level reached!", true);
+      break;
+  }
   world.events.emit("securityLevel", level);
 }
 
