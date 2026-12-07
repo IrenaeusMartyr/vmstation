@@ -7,6 +7,7 @@
 // jobs they can't have), the jobs are divided, the crew is spawned, then postSetup() gives the antagonists their
 // roles and starts the intercept report timer.
 import { isBannedFrom } from "../ghost_poll";
+import type { AntagTeam } from "../antag/antag";
 import { world } from "../../engine/world";
 import { Datum } from "../../engine/datum";
 import { Stat, type Mob } from "../../engine/mob";
@@ -59,6 +60,10 @@ export abstract class GameMode extends Datum {
   stationWasNuked = false;
   /** traitors: every mind holding a traitor datum */
   traitors: Mind[] = [];
+  /** brothers: every mind holding a blood brother datum */
+  brothers: Mind[] = [];
+  /** brother_teams: the teams traitor+brothers made at round start */
+  brotherTeams: AntagTeam[] = [];
   /** exchange_red and exchange_blue: the two traitors set up to trade secret documents */
   exchangeRed: Mind | null = null;
   exchangeBlue: Mind | null = null;

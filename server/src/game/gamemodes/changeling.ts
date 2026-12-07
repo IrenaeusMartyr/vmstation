@@ -38,7 +38,7 @@ export class ChangelingMode extends GameMode {
     const players = this.numPlayers();
     const csc = gameOptions.changelingScalingCoeff;
     const numChangelings = csc
-      ? Math.max(1, Math.min(Math.round(players / (csc * 2)) + 2, Math.round(players / csc)))
+      ? Math.max(1, Math.min(Math.floor(players / (csc * 2)) + 2, Math.floor(players / csc)))
       : Math.max(1, Math.min(players, ChangelingMode.CHANGELING_AMOUNT));
     if (!this.antagCandidates.length) {
       this.setupError = "Not enough changeling candidates";
@@ -72,7 +72,7 @@ export class ChangelingMode extends GameMode {
   override makeAntagChance(character: Human): void {
     const csc = gameOptions.changelingScalingCoeff;
     const joined = joinedPlayerCount();
-    const cap = Math.min(Math.round(joined / (csc * 2)) + 2, Math.round(joined / csc));
+    const cap = Math.min(Math.floor(joined / (csc * 2)) + 2, Math.floor(joined / csc));
     if (this.changelings.length >= cap) return;
     if (this.changelings.length > cap - 2 && !prob(100 - csc * 2)) return;
     if (!this.latejoinEligible(character, SpecialRole.Changeling) || !character.mind) return;

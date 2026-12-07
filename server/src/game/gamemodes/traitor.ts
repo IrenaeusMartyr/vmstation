@@ -48,7 +48,7 @@ export class TraitorMode extends GameMode {
     const players = this.numPlayers();
     const tsc = gameOptions.traitorScalingCoeff;
     const numTraitors = tsc
-      ? Math.max(1, Math.min(Math.round(players / (tsc * 2)) + 2 + this.numModifier, Math.round(players / tsc) + this.numModifier))
+      ? Math.max(1, Math.min(Math.floor(players / (tsc * 2)) + 2 + this.numModifier, Math.floor(players / tsc) + this.numModifier))
       : Math.max(1, Math.min(players, this.traitorsPossible));
     for (let j = 0; j < numTraitors && this.antagCandidates.length; j++) {
       const traitor = this.antagPick(this.antagCandidates);
@@ -82,7 +82,7 @@ export class TraitorMode extends GameMode {
   override makeAntagChance(character: Human): void {
     const tsc = gameOptions.traitorScalingCoeff;
     const joined = joinedPlayerCount();
-    const cap = Math.min(Math.round(joined / (tsc * 2)) + 2 + this.numModifier, Math.round(joined / tsc) + this.numModifier);
+    const cap = Math.min(Math.floor(joined / (tsc * 2)) + 2 + this.numModifier, Math.floor(joined / tsc) + this.numModifier);
     const count = this.traitors.length + this.preTraitors.length;
     // The upper cap on latejoin antagonists
     if (count >= cap) return;
@@ -182,7 +182,7 @@ export class TraitorBrothersMode extends TraitorMode {
     this.restrictProtectedJobs();
     const possibleBrothers = this.getPlayersForRole(SpecialRole.Brother);
     const bsc = gameOptions.brotherScalingCoeff;
-    const numTeams = bsc ? Math.max(1, Math.round(this.numPlayers() / bsc)) : TraitorBrothersMode.TEAM_AMOUNT;
+    const numTeams = bsc ? Math.max(1, Math.floor(this.numPlayers() / bsc)) : TraitorBrothersMode.TEAM_AMOUNT;
     for (let j = 1; j <= numTeams; j++) {
       if (possibleBrothers.length < TraitorBrothersMode.MIN_TEAM_SIZE || this.antagCandidates.length <= this.requiredEnemies) break;
       const team = new BrotherTeam();
@@ -207,6 +207,7 @@ export class TraitorBrothersMode extends TraitorMode {
       for (const M of team.members) M.addAntagDatum(new BloodBrother(), team);
       team.updateName();
     }
+    this.brotherTeams.push(...this.preBrotherTeams);
     return super.postSetup();
   }
 
@@ -244,7 +245,7 @@ export class TraitorChangelingMode extends TraitorMode {
     const players = this.numPlayers();
     const csc = gameOptions.changelingScalingCoeff;
     const numChangelings = csc
-      ? Math.max(1, Math.min(Math.round(players / (csc * 4)) + 2, Math.round(players / (csc * 2))))
+      ? Math.max(1, Math.min(Math.floor(players / (csc * 4)) + 2, Math.floor(players / (csc * 2))))
       : Math.max(1, Math.min(players, TraitorChangelingMode.CHANGELING_AMOUNT / 2));
     if (!possibleChangelings.length) return false;
     for (let j = 0; j < numChangelings && possibleChangelings.length; j++) {
@@ -266,7 +267,7 @@ export class TraitorChangelingMode extends TraitorMode {
   override makeAntagChance(character: Human): void {
     const csc = gameOptions.changelingScalingCoeff;
     const joined = joinedPlayerCount();
-    const cap = Math.min(Math.round(joined / (csc * 4)) + 2, Math.round(joined / (csc * 2)));
+    const cap = Math.min(Math.floor(joined / (csc * 4)) + 2, Math.floor(joined / (csc * 2)));
     if (this.changelings.length >= cap) {
       super.makeAntagChance(character);
       return;

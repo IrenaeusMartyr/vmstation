@@ -39,7 +39,7 @@ export class DevilMode extends GameMode {
     const players = this.numPlayers();
     const tsc = gameOptions.traitorScalingCoeff;
     const numDevils = tsc
-      ? Math.max(this.minimumDevils, Math.min(Math.round(players / (tsc * 3)) + 2 + this.numModifier, Math.round(players / (tsc * 1.5)) + this.numModifier))
+      ? Math.max(this.minimumDevils, Math.min(Math.floor(players / (tsc * 3)) + 2 + this.numModifier, Math.floor(players / (tsc * 1.5)) + this.numModifier))
       : Math.max(this.minimumDevils, Math.min(players, this.traitorsPossible));
     for (let j = 0; j < numDevils && this.antagCandidates.length; j++) {
       const devil = this.antagPick(this.antagCandidates);

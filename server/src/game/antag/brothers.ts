@@ -7,6 +7,15 @@ import { SpecialRole } from "./roles";
 import { gameOptions } from "../gamemodes/game_options";
 import { joinedPlayerCount } from "../gamemodes/game_mode";
 import { pick, prob } from "../util";
+import { world } from "../../engine/world";
+import { Stat, type Mob } from "../../engine/mob";
+import { Living } from "../mobs/living";
+import type { Mind } from "../mind";
+import { prompts } from "../input";
+import { messageAdmins } from "../announce";
+import { keyName } from "../investigate";
+import { log, LogCategory } from "../../log";
+import { SSticker } from "../ticker";
 
 /** The places a team can be told to meet. Each one is only given out once */
 const meetingAreas = ["The Bar", "Dorms", "Escape Dock", "Arrivals", "Holodeck", "Primary Tool Storage", "Recreation Area", "Chapel", "Library"];
@@ -100,6 +109,7 @@ export class BloodBrother extends AntagDatum {
   }
 
   override onGain(): void {
+    if (this.owner) SSticker.mode?.brothers.push(this.owner);
     if (this.team) this.objectives.push(...this.team.objectives);
     if (this.owner) this.owner.specialRole = this.specialRole;
     // finalize_brother()
@@ -108,9 +118,37 @@ export class BloodBrother extends AntagDatum {
   }
 
   override onRemoval(): void {
+    const brothers = SSticker.mode?.brothers;
+    if (brothers && this.owner && brothers.includes(this.owner)) brothers.splice(brothers.indexOf(this.owner), 1);
     this.owner?.current?.toChat(`<span class='userdanger'>You are no longer the ${this.specialRole}!</span>`);
     if (this.owner) this.owner.specialRole = null;
     super.onRemoval();
+  }
+
+  /** admin_add(): the admin picks the other brother from the living, and the two get a team of their own */
+  override adminAdd(newOwner: Mind, admin: Mob): void {
+    void this.adminAddBrother(newOwner, admin);
+  }
+
+  private async adminAddBrother(newOwner: Mind, admin: Mob): Promise<void> {
+    const candidates = new Map<string, Mind>();
+    for (const L of world.mobs) {
+      if (!(L instanceof Living) || L.stat === Stat.Dead || !L.mind || L.mind === newOwner || !this.canBeOwned(L.mind)) continue;
+      candidates.set(L.mind.name ?? "", L.mind);
+    }
+    const choice = await prompts.choose(admin, "Choose the blood brother.", [...candidates.keys()]);
+    if (!choice) return;
+    const bro = candidates.get(choice)!;
+    const T = new BrotherTeam();
+    T.addMember(newOwner);
+    T.addMember(bro);
+    T.pickMeetingArea();
+    T.forgeBrotherObjectives();
+    newOwner.addAntagDatum(new BloodBrother(), T);
+    bro.addAntagDatum(new BloodBrother(), T);
+    T.updateName();
+    messageAdmins(`${escapeHtml(keyName(admin))} made ${escapeHtml(keyName(newOwner.current))} and ${escapeHtml(keyName(bro.current))} into blood brothers.`);
+    log(LogCategory.Admin, `${keyName(admin)} made ${keyName(newOwner.current)} and ${keyName(bro.current)} into blood brothers.`);
   }
 
   override antagPanelData(): string {

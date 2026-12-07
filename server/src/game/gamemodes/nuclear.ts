@@ -43,7 +43,7 @@ export class NuclearMode extends GameMode {
   }
 
   override preSetup(): boolean {
-    const nAgents = Math.min(Math.round(this.numPlayers() / PLAYERS_PER_OPERATIVE), this.antagCandidates.length, NuclearMode.AGENTS_POSSIBLE);
+    const nAgents = Math.min(Math.floor(this.numPlayers() / PLAYERS_PER_OPERATIVE), this.antagCandidates.length, NuclearMode.AGENTS_POSSIBLE);
     if (nAgents < this.requiredEnemies) {
       this.setupError = "Not enough nuke op candidates";
       return false;
