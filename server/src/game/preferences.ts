@@ -143,10 +143,9 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     if (warn) p.toChat(warn);
   }
   if (raw.resetQuirks === true) prefs.quirks = [];
-  if (raw.keybinds && typeof raw.keybinds === "object") {
-    const kb: Record<string, string> = {};
-    for (const [k, v] of Object.entries(raw.keybinds as Record<string, unknown>)) if (typeof v === "string" && k.length < 40 && v.length < 30) kb[k] = v;
-    prefs.keybinds = kb;
+  if (raw.toggleHotkeys === true) {
+    prefs.hotkeys = !prefs.hotkeys;
+    p.send(S2C.macro, { hotkeys: prefs.hotkeys });
   }
   if (["ai", "claude", "chatgpt", "gemini", "grok"].includes(String(raw.aiCore))) prefs.aiCore = String(raw.aiCore);
   if (raw.preferredMap === "") prefs.preferredMap = null;
@@ -193,6 +192,9 @@ function setCustomName(prefs: Preferences, raw: { id?: unknown; name?: unknown }
 export async function loadPrefs(p: Player) {
   const saved = await db.loadPrefs(p.ckey);
   p.prefs = { ...defaultPreferences(""), ...(saved ?? {}) } as Preferences;
+  // sanitize_integer(hotkeys, 0, 1, initial(hotkeys))
+  if (typeof p.prefs.hotkeys !== "boolean") p.prefs.hotkeys = false;
+  delete p.prefs.keybinds;
   const slots = p.prefs.slots as (Character | null)[] | undefined;
   if (!saved) {
     // a new player: "let's create a random character then - rather than a fat, bald and naked man"

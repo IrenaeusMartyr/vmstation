@@ -12,7 +12,7 @@ import { stat } from "./stat";
 import { lobby } from "./lobby";
 import { windows, registerWindow } from "./windows";
 import { sound } from "./sound";
-import { input, BIND_LABELS, DEFAULT_BINDS } from "./input";
+import { input } from "./input";
 import "./kinds";
 import "./admin_kinds";
 import "./kinds_machines";
@@ -153,7 +153,9 @@ net.on(S2C.hello, (d: HelloPacket) => {
   scene?.setParallax(d.parallax);
   scene?.clearAll();
   maybeShowChangelog();
+  input.setHotkeys(d.hotkeys);
 });
+net.on(S2C.macro, (d: { hotkeys: boolean }) => input.setHotkeys(d.hotkeys));
 net.on(S2C.frame, (f: FramePacket) => {
   if (!scene) {
     pendingFrames.push(f);
@@ -195,7 +197,6 @@ net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }
 net.on("open:link", (d: { url: string; confirm?: boolean }) => openLink(d.url, d.confirm));
 net.on("open:say", (d: { mode: any }) => chat.focus(d.mode));
 net.on("open:changelog", () => void showChangelog());
-net.on("open:keybinds", () => showKeybinds());
 net.on("ai:announce", () => {
   const t = prompt("A.I. Announcement (read out loud to the station):");
   if (t) net.verb("ai_announce", { text: t });
@@ -314,38 +315,6 @@ export function renderMarkdown(md: string): HTMLElement {
 }
 registerWindow("markdown", (c) => c.body.append(renderMarkdown(String(c.data.md ?? ""))));
 
-// ---- keybinds window ----
-function showKeybinds() {
-  windows.open({ id: "keybinds", kind: "keybinds", title: "Keybindings", width: 380, height: 520, data: { binds: input.binds } });
-}
-function renderKeybinds(body: HTMLElement, rerender: () => void) {
-  body.append(h("div", { class: "dim" }, "Click a key, then press the new key. Alt+arrows turns on the spot."));
-  const t = h("table");
-  for (const [action, label] of Object.entries(BIND_LABELS)) {
-    const btn = h("button", null, input.binds[action] ?? "-") as HTMLButtonElement;
-    btn.addEventListener("click", () => {
-      btn.textContent = "press a key...";
-      const grab = (e: KeyboardEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        window.removeEventListener("keydown", grab, true);
-        input.binds[action] = e.key === "Control" ? "ctrl" : e.key.toLowerCase();
-        btn.textContent = input.binds[action];
-        net.send("prefs", { keybinds: input.binds });
-      };
-      window.addEventListener("keydown", grab, true);
-    });
-    t.append(h("tr", null, h("td", null, label), h("td", null, btn)));
-  }
-  body.append(t, h("button", { onclick: () => { input.binds = { ...DEFAULT_BINDS }; net.send("prefs", { keybinds: input.binds }); rerender(); } }, "Reset to defaults"));
-}
-window.addEventListener("render-keybinds", (e) => renderKeybinds((e as CustomEvent).detail, () => {}));
-registerWindow("keybinds", (c) => renderKeybinds(c.body, () => windows.update("keybinds", { binds: input.binds })));
-window.addEventListener("open-keybinds", () => showKeybinds());
-net.on(S2C.uiOpen, (w: UIWindowPacket) => {
-  if (w.kind === "prefs") input.setBinds((w.data as any)?.prefs?.keybinds);
-});
-
 window.addEventListener("settings-changed", (e) => {
   const s = (e as CustomEvent).detail;
   sound.volume = s.volume / 100;
@@ -368,6 +337,17 @@ window.addEventListener("mousedown", () => sound.ctx?.resume(), { once: true });
 (window as any).vm = { scene: () => scene, net, windows, chat };
 
 input.install();
+// F2: .screenshot auto, saving the game view without asking where (the original's Shift check read "shift", a key
+// name that never comes, so it always saved automatically)
+input.onScreenshot = () => {
+  scene?.game.renderer.snapshot((img) => {
+    if (!(img instanceof HTMLImageElement)) return;
+    const a = document.createElement("a");
+    a.href = img.src;
+    a.download = `screenshot-${new Date().toISOString().replace(/[:.]/g, "-")}.png`;
+    a.click();
+  });
+};
 // Alt-click is a game action (list a tile's contents, open bags): stop the browser turning alt+mousedown into a
 // text selection or a native drag of whatever's under the pointer, and stop native drags of images and the canvas
 window.addEventListener("mousedown", (e) => {

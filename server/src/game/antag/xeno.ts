@@ -814,7 +814,7 @@ export function attackAlien(A: Atom, M: Alien) {
     if (!A.lying) {
       const I = A.getActiveHeld();
       if (I) {
-        (A as Cyborg & { uneqActive?(): void }).uneqActive?.();
+        A.uneqActive();
         A.visibleMessage(`<span class='danger'>${e(M.name)} disarmed ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} has disabled ${e(A.name)}'s active module!</span>`);
       } else {
         A.stun(40);

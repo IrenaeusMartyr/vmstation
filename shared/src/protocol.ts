@@ -181,6 +181,10 @@ export interface HudPacket {
   resting?: boolean;
   internals?: boolean;
   zone?: string;
+  /** hud_version: 1 the full HUD, 2 the reduced one (hands, intent and the info displays), 3 none */
+  hudStyle?: number;
+  /** hotkey_ui_hidden: the hotkey buttons (resist and throw on the human HUD) are hidden */
+  hotkeyUiHidden?: boolean;
   /** Which hud kind to draw. "human", "ghost", "silicon", "lobby", "none" */
   kind?: string;
   /** alerts down the right side. Like "oxy", "hot", "cold", "buckled" */
@@ -255,6 +259,8 @@ export interface HelloPacket {
    *  button just goes bold when there's something new (client/New: lastchangelog != changelog_hash) */
   changelogHash?: string;
   lastChangelog?: string;
+  /** set_macros(): the Hotkeys macro set ("default") when true, the old input-focused one ("old_default") when false */
+  hotkeys: boolean;
 }
 
 // ---- client -> server ----
@@ -292,6 +298,8 @@ export const S2C = {
   notify: "notify",
   kicked: "kicked",
   fx: "fx",
+  /** The hotkeys preference toggled: switch the macro set ({ hotkeys }) */
+  macro: "macro",
 } as const;
 
 export const C2S = {
@@ -307,6 +315,8 @@ export const C2S = {
   lobby: "lobby",
   prefs: "prefs",
   typing: "typing",
+  /** keyDown/keyUp: a key pressed or released, by its BYOND name ({ key, down }) */
+  key: "key",
 } as const;
 
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */

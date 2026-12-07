@@ -20,6 +20,13 @@ export enum Stat {
 }
 
 /** What clicking someone with an empty hand does. The values go over the wire as is */
+/** HUD_STYLE_STANDARD, HUD_STYLE_REDUCED and HUD_STYLE_NOHUD */
+export enum HudStyle {
+  Standard = 1,
+  Reduced = 2,
+  NoHud = 3,
+}
+
 export enum Intent {
   Help = "help",
   Disarm = "disarm",
@@ -42,6 +49,12 @@ export class Mob extends Movable {
   realName = "";
   stat: Stat = Stat.Conscious;
   intent: Intent = Intent.Help;
+  /** possible_a_intents: the intents the intent hotkeys pick and cycle through. Null for mobs without any */
+  possibleAIntents: Intent[] | null = null;
+  /** hud_used.hud_version: the standard, reduced or hidden HUD, cycled with F12 */
+  hudVersion: HudStyle = HudStyle.Standard;
+  /** hud_used.hotkey_ui_hidden: the buttons the hotkeys stand in for are off the HUD */
+  hotkeyUiHidden = false;
   /**
    * Which body part you target: "chest", "head", "eyes", "mouth", "l_arm" and so on. The typetree
    * declares the mob var as null, but the original zone selector starts on the chest and copies

@@ -10,9 +10,10 @@ import { hudAction } from "../game/hud";
 import { lobbyAction } from "../game/lobby";
 import { updatePrefs } from "../game/preferences";
 import { handleSay } from "../game/speech";
-import { Stat } from "../engine/mob";
+import { keyDown, keyUp } from "../game/keybindings";
 
 const VALID_DIRS = new Set<number>([0, ...ALL_DIRS]);
+const KEY_NAME = /^(?:[A-Za-z0-9]{1,12}|`)$/;
 /** The Secrets panel's movement key overrides: pressed direction -> direction moved */
 export const movementRemap = new Map<number, number>();
 
@@ -43,11 +44,12 @@ export function handleInput(p: Player, type: string, payload: any) {
       if (dir && Date.now() >= mob.nextStep) mob.relayMove(dir);
       return;
     }
-    case C2S.face: {
-      const dir = Number(payload?.dir) | 0;
-      if (!mob || !VALID_DIRS.has(dir) || !dir) return;
-      // alt+arrows: turn in place. Not while you're out cold or strapped to a chair
-      if (mob.stat === Stat.Conscious && !mob.buckledTo && !mob.incapacitated()) mob.dir = dir;
+    case C2S.key: {
+      // keyDown/keyUp: a BYOND key name ("W", "Numpad8", "Northwest", "F12", "Ctrl", "`")
+      const key = payload?.key;
+      if (typeof key !== "string" || !KEY_NAME.test(key)) return;
+      if (payload.down) keyDown(p, key);
+      else keyUp(p, key);
       return;
     }
     case C2S.click: {

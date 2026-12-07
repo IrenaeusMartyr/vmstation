@@ -1800,6 +1800,21 @@ export class Cyborg extends Silicon {
     this.updateHud();
   }
 
+  /** toggle_module(): the number keys select a module slot that holds a tool. The hands here are always one selected,
+   * so the original's deselection (pressing the selected slot again, or an empty one) leaves the selection be */
+  toggleModule(module: number) {
+    if (module < 1 || module > 3) return;
+    if (this.held[module - 1]) {
+      this.activeHand = module - 1;
+      this.updateHud();
+    }
+  }
+
+  /** uneq_active(): put the selected tool away */
+  uneqActive() {
+    this.dropItem(this.getActiveHeld());
+  }
+
   override dropItem(item: Item | null) {
     // Borgs can't drop their module tools, they just store them
     if (!item) return false;

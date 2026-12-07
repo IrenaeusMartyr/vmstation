@@ -11,6 +11,16 @@ import { tooltip, type TipContent } from "./tooltip";
 const UI = "icons/mob/screen_midnight";
 const TILE = 32;
 
+/** HUD_STYLE_STANDARD, HUD_STYLE_REDUCED and HUD_STYLE_NOHUD */
+enum HudStyle {
+  Standard = 1,
+  Reduced = 2,
+  NoHud = 3,
+}
+
+/** What the reduced HUD keeps: the hand slots, the intent switcher, and the infodisplay (health, internals, mood) */
+const REDUCED_HUD = new Set(["l_hand", "r_hand", "intent", "health", "internals", "mood"]);
+
 interface El {
   key: string;
   /** Tile x/y (1 based, from bottom left) + pixel offsets like screen_loc */
@@ -302,6 +312,8 @@ export class Hud {
       this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
       this.draw(el, a.icon, a.state, { depth: 2, ...tint });
     });
+    if (d.hotkeyUiHidden && d.kind === "human") this.removeEls((el) => el.key === "resist" || el.key === "throw");
+    this.applyHudStyle(d.hudStyle ?? HudStyle.Standard, W);
     // The fullscreen overlays (obj/screen/fullscreen), stretched over the view like update_for_view() did, in the
     // original's layer order: impaired and high, then damage (brute, oxy), then blind and crit vision, then crit
     const screens = d.screens ?? [];
@@ -341,6 +353,28 @@ export class Hud {
     this.scene.hudLayer.add(g);
     g.setDepth(-1);
     this.screens.push(g);
+  }
+
+  /** Takes elements off the screen, along with any icon still loading for them */
+  private removeEls(remove: (el: El) => boolean) {
+    for (const el of this.els) if (remove(el)) for (const o of el.objs) o.destroy();
+    this.els = this.els.filter((el) => !remove(el));
+  }
+
+  /** show_hud(): the reduced HUD keeps the hands, the intent switcher (moved to where the zone selector was) and the
+   *  info displays; no HUD keeps nothing. Both take the alerts and the action buttons away. An open container's
+   *  boxes are not the HUD's and stay */
+  private applyHudStyle(style: number, W: number) {
+    if (style === HudStyle.Standard) return;
+    this.removeEls((el) => !el.key.startsWith("storage") && !(style === HudStyle.Reduced && REDUCED_HUD.has(el.key)));
+    const intent = this.els.find((el) => el.key === "intent");
+    if (intent) {
+      // ui_acti_alt: EAST-1:28,SOUTH:5
+      intent.tx = W - 1;
+      intent.ox = 28;
+      intent.ty = 1;
+      intent.oy = 5;
+    }
   }
 
   /** One fullscreen overlay, animated with the icon's own frame delays. tiled: screen_loc WEST,SOUTH to EAST,NORTH */

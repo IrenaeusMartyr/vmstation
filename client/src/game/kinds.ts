@@ -297,6 +297,9 @@ registerWindow("prefs", (c) => {
       h("td", { width: "340px", valign: "top" },
         h("h2", null, "General Settings"),
         b("AI Core Display: "), pick("AI core", "aiCore", ["ai", "claude", "chatgpt", "gemini", "grok"], p.aiCore), br(),
+        br(),
+        b("Keybindings: "), link(p.hotkeys ? "Hotkeys" : "Default", () => send({ toggleHotkeys: true })), br(),
+        br(),
         ...(d.preferredMaps ? [b("Preferred Map: "), pick("Choose your preferred map. This will be used to help weight random map selection.", "preferredMap", d.preferredMaps.options, p.preferredMap ?? ""), br()] : []),
         b("Ghost Ears: "), link(p.ghostEars !== false ? "All Speech" : "Nearest Creatures", () => send({ ghostEars: p.ghostEars === false })), br(),
         b("Ghost Radio: "), link(p.ghostRadio !== false ? "All Messages" : "No Messages", () => send({ ghostRadio: p.ghostRadio === false })), br(),
@@ -318,9 +321,6 @@ registerWindow("prefs", (c) => {
         }),
       ),
     )));
-    const keys = h("div");
-    c.body.append(h("h2", null, "Keybindings"), keys);
-    window.dispatchEvent(new CustomEvent("render-keybinds", { detail: keys }));
   } else {
     c.body.append(h("h2", null, "OOC Settings"), b("OOC Color: "), colour("ooccolor", p.ooccolor));
   }

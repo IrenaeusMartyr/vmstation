@@ -123,7 +123,8 @@ export interface Preferences {
   chatFontSize: number;
   theme: "dark" | "light";
   quirks: string[];
-  keybinds: Record<string, string>;
+  /** hotkeys: the Hotkeys macro set instead of typing into the input bar. Off by default, as in the original */
+  hotkeys: boolean;
   /** AI display skin ("claude", "chatgpt", "gemini", "grok" or the original ones) */
   aiCore: string;
   randomName: boolean;
@@ -182,7 +183,7 @@ export function defaultPreferences(name: string): Preferences {
     chatFontSize: 13,
     theme: "dark",
     quirks: [],
-    keybinds: {},
+    hotkeys: false,
     aiCore: "ai",
     randomName: false,
     mutantColor: "#66cc66",
@@ -203,6 +204,10 @@ export class Player {
   mob: Mob | null = null;
   prefs: Preferences;
   connectedAt = Date.now();
+  /** keys_held: the keys down now (by their BYOND names), each with the world.time it went down */
+  keysHeld = new Map<string, number>();
+  /** last_turn: the world.time until which a Ctrl+direction turn is refused */
+  lastTurn = 0;
   /** client.inactivity: when this player last sent any input */
   lastInput = Date.now();
   /** is_afk(): no input for ten minutes */
@@ -372,7 +377,7 @@ export class Player {
     if (frame) this.send(S2C.frame, frame);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;
-      this.send(S2C.hud, { ...this.mob.hudData(), tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
+      this.send(S2C.hud, { ...this.mob.hudData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
     }
     // stat panel every second-ish
     if (++this.statTick % 20 === 0) {

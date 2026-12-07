@@ -160,7 +160,6 @@ addVerb({ name: "wiki", label: "Wiki", category: "OOC", run: (p) => p.send("open
 addVerb({ name: "github", label: "Source Code", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.sourceCode, confirm: true }) });
 addVerb({ name: "reportissue", label: "Report Issue", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.bugReport, confirm: true }) });
 addVerb({ name: "adminhelp_open", label: "Adminhelp", category: "Admin", run: (p) => p.send("open:say", { mode: "adminhelp" }) });
-addVerb({ name: "keybinds", label: "Keybindings", category: "OOC", run: (p) => p.send("open:keybinds", {}) });
 
 // ---- IC ----
 addVerb({ name: "rest", label: "Rest", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).setResting(!(p.mob as Living).resting) });

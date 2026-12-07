@@ -101,6 +101,7 @@ export class StationRoom extends Room {
       parallax: { ...PLANET, stationZ: world.stationZ },
       changelogHash: changelogHash(),
       lastChangelog: player.prefs.lastChangelog ?? "",
+      hotkeys: player.prefs.hotkeys,
     };
     client.send(S2C.hello, hello);
     log(LogCategory.Access, `${player.ckey} connected (${player.ip})`);
