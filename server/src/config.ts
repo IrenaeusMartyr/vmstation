@@ -12,7 +12,10 @@ export type AdminRank = "mentor" | "moderator" | "admin" | "developer" | "supera
 export interface AppSettings {
   server: {
     name: string; port: number; publicUrl: string; tabTitle: string; maxPlayers: number;
-    tickRate: number; map: string; mapRotation: string[]; lobbyCountdownSeconds: number; motd: string;
+    tickRate: number;
+    /** FORCE_MAP: always load this station (a key of the map table in game/index.ts); empty loads data/next_map.json */
+    map: string;
+    lobbyCountdownSeconds: number; motd: string;
   };
   auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
@@ -78,6 +81,21 @@ export interface AppSettings {
     oocDuringRound: boolean;
     /** ALLOW_ADMIN_OOCCOLOR: admins' OOC messages are drawn in their own colour */
     allowAdminOoccolor: boolean;
+    /** ALLOW_VOTE_RESTART / ALLOW_VOTE_MODE / ALLOW_VOTE_MAP: players may start these votes */
+    allowVoteRestart: boolean;
+    allowVoteMode: boolean;
+    allowVoteMap: boolean;
+    /** VOTE_DELAY / VOTE_PERIOD, in deciseconds: the wait between votes, and how long one runs */
+    voteDelay: number;
+    votePeriod: number;
+    /** NO_DEAD_VOTE: the dead can't vote. DEFAULT_NO_VOTE: non-voters aren't counted for the default option */
+    noDeadVote: boolean;
+    defaultNoVote: boolean;
+    /** MAPROTATION: the next map may be picked at random late in the round, MAPROTATIONCHANCEDELTA the chance per
+     * minute played. PREFERENCE_MAP_VOTING: the pick is weighted by players' preferred maps */
+    maprotation: boolean;
+    maprotateChanceDelta: number;
+    preferenceMapVoting: boolean;
     /** NOTE_FRESH_DAYS / NOTE_STALE_DAYS: notes fade out between these ages, and stale ones are hidden by default */
     noteFreshDays: number;
     noteStaleDays: number;
@@ -160,8 +178,7 @@ export function loadSettings(): AppSettings {
       tabTitle: env("TAB_TITLE", "/vm/station 13"),
       maxPlayers: num("MAX_PLAYERS", 80),
       tickRate: num("TICK_RATE", 20),
-      map: env("MAP", "BoxStation"),
-      mapRotation: list("MAP_ROTATION"),
+      map: env("MAP"),
       lobbyCountdownSeconds: num("LOBBY_SECONDS", 180),
       motd: env("MOTD"),
     },
@@ -219,6 +236,16 @@ export function loadSettings(): AppSettings {
       automuteOn: bool("AUTOMUTE_ON", false),
       oocDuringRound: bool("OOC_DURING_ROUND", true),
       allowAdminOoccolor: bool("ALLOW_ADMIN_OOCCOLOR", true),
+      allowVoteRestart: bool("ALLOW_VOTE_RESTART", true),
+      allowVoteMode: bool("ALLOW_VOTE_MODE", true),
+      allowVoteMap: bool("ALLOW_VOTE_MAP", true),
+      voteDelay: num("VOTE_DELAY", 6000),
+      votePeriod: num("VOTE_PERIOD", 600),
+      noDeadVote: bool("NO_DEAD_VOTE", false),
+      defaultNoVote: bool("DEFAULT_NO_VOTE", false),
+      maprotation: bool("MAPROTATION", true),
+      maprotateChanceDelta: num("MAPROTATIONCHANCEDELTA", 0.75),
+      preferenceMapVoting: bool("PREFERENCE_MAP_VOTING", true),
       noteFreshDays: num("NOTE_FRESH_DAYS", 91.31055),
       noteStaleDays: num("NOTE_STALE_DAYS", 365.2422),
       defaultLaws: num("DEFAULT_LAWS", 0),

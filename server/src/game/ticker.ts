@@ -9,7 +9,10 @@ import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
-import { settings } from "../config";
+import fs from "node:fs";
+import path from "node:path";
+import { DATA, settings } from "../config";
+import { maprotate } from "./map_config";
 import { log, info, setRoundLog, LogCategory } from "../log";
 import type { Player } from "../net/player";
 import { divideOccupations, JOBS, jobList, jobAvailableTo, spawnPointFor, equipRank, resetJobs, validateRequiredJobs, SSjobHooks } from "./jobs";
@@ -17,7 +20,7 @@ import { Human } from "./mobs/human";
 import type { Turf } from "../engine/turf";
 import { makeObserver } from "./mobs/observer";
 import { applyPrefsToHuman, forceRandomCharacter } from "./preferences";
-import { englishList, pick, timeText, displayTimeText } from "./util";
+import { englishList, pick, prob, timeText, displayTimeText } from "./util";
 import { stringsFile } from "./strings";
 import type { GameMode, NewsReport } from "./gamemodes/game_mode";
 import { bindRoundState } from "./gamemodes/round_state";
@@ -39,8 +42,10 @@ class TickerSubsystem extends Subsystem {
   roundId = 0;
   roundStartedAt = 0;
   mode: GameMode | null = null;
-  /** What admins forced (a mode's config tag), or "secret" (GLOB.master_mode) */
+  /** GLOB.master_mode: a mode's config tag, or "secret"; load_mode() sets it at boot */
   modeChoice = "secret";
+  /** check_maprotate() has rolled this round */
+  private maprotatechecked = false;
   /** A secret round reveals nothing about its mode (hide_mode) */
   hideMode = false;
   /** An admin ended the round (force_ending) */
@@ -75,6 +80,7 @@ class TickerSubsystem extends Subsystem {
   }
 
   override init() {
+    this.modeChoice = loadMode();
     SSjobHooks.onRoundstart = (fn) => this.onRoundstart(fn);
     rollSyndicateCodewords();
     // Uplink stock depends on the round's game mode
@@ -104,6 +110,7 @@ class TickerSubsystem extends Subsystem {
         break;
       case "playing":
         this.mode?.process();
+        this.checkMaprotate();
         if ((!this.roundendCheckPaused && this.mode?.checkFinished(this.forceEnding)) || this.forceEnding) this.endRound("The round has ended.");
         if (world.tick % 200 === 0) this.broadcastLobby();
         break;
@@ -337,6 +344,22 @@ class TickerSubsystem extends Subsystem {
     p.inLobby = false;
   }
 
+  /** HasRoundStarted() */
+  hasRoundStarted(): boolean {
+    return this.phase === "playing" || this.phase === "ending";
+  }
+
+  /** check_maprotate(): once the shuttle has left, a chance growing with the round's length to rotate the map */
+  private checkMaprotate(): void {
+    if (!settings.game.maprotation) return;
+    // canRecall() needs a called shuttle, so only an escaping one gets past this
+    if (SSshuttle.emergency && SSshuttle.mode !== "escape") return;
+    if (this.maprotatechecked) return;
+    this.maprotatechecked = true;
+    if (!prob((world.time / 600) * settings.game.maprotateChanceDelta)) return;
+    maprotate();
+  }
+
   endRound(reason: string) {
     if (this.phase === "ending") return;
     this.phase = "ending";
@@ -383,6 +406,27 @@ export const SSticker = Master.add(new TickerSubsystem());
 export function randomTip() {
   const tips = [...stringsFile("tips.txt"), ...stringsFile("sillytips.txt"), ...stringsFile("../vm/tips.txt")];
   return tips.length ? pick(tips) : "Robust.";
+}
+
+const MODE_FILE = path.join(DATA, "runtime/mode.txt");
+
+/** load_mode(): the mode saved by the last vote or admin, or extended */
+export function loadMode(): string {
+  let mode = "";
+  try {
+    mode = fs.readFileSync(MODE_FILE, "utf8").trim();
+  } catch {
+    mode = "";
+  }
+  const masterMode = mode || "extended";
+  log(LogCategory.Game, `Saved mode is '${masterMode}'`);
+  return masterMode;
+}
+
+/** save_mode(): the mode the server starts with from now on */
+export function saveMode(theMode: string): void {
+  fs.mkdirSync(path.dirname(MODE_FILE), { recursive: true });
+  fs.writeFileSync(MODE_FILE, theMode);
 }
 
 /** "reboot the world". the run script restarts us when we exit with code 77 */

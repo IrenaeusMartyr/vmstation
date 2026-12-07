@@ -16,6 +16,7 @@ import { world } from "../engine/world";
 import { db } from "../database/db";
 import { S2C } from "@vmstation/shared";
 import { toggleQuirk, quirkMenuData } from "./quirks";
+import { maplist, defaultMap } from "./map_config";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -148,6 +149,8 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     prefs.keybinds = kb;
   }
   if (["ai", "claude", "chatgpt", "gemini", "grok"].includes(String(raw.aiCore))) prefs.aiCore = String(raw.aiCore);
+  if (raw.preferredMap === "") prefs.preferredMap = null;
+  else if (typeof raw.preferredMap === "string" && maplist.get(raw.preferredMap)?.votable) prefs.preferredMap = raw.preferredMap;
   if (typeof raw.ghostForm === "string" && GHOST_FORMS.includes(raw.ghostForm)) prefs.ghostForm = raw.ghostForm;
   if (typeof raw.ghostOrbit === "string" && GHOST_ORBITS.includes(raw.ghostOrbit)) prefs.ghostOrbit = raw.ghostOrbit;
   if (raw.ghostAccs === "full" || raw.ghostAccs === "dir" || raw.ghostAccs === "none") prefs.ghostAccs = raw.ghostAccs;
@@ -225,6 +228,17 @@ function previewDoll(p: Player) {
 }
 
 /** Everything the character setup window needs */
+/** The Preferred Map choice (MAPROTATION with PREFERENCE_MAP_VOTING): "Default", then each votable map */
+function preferredMapChoices(): { options: { id: string; name: string }[] } | null {
+  if (!settings.game.maprotation || !settings.game.preferenceMapVoting) return null;
+  const options = [{ id: "", name: `Default${defaultMap() ? ` (${defaultMap()!.mapName})` : ""}` }];
+  for (const VM of maplist.values()) {
+    if (!VM.votable) continue;
+    options.push({ id: VM.mapName, name: `${VM.mapName} ${VM.voteweight <= 0 ? " (disabled)" : ""}` });
+  }
+  return { options };
+}
+
 export function prefsWindowData(p: Player) {
   const slots = (p.prefs.slots as (Character | null)[] | undefined) ?? [];
   return {
@@ -248,6 +262,7 @@ export function prefsWindowData(p: Player) {
     quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,
     ghostOrbits: GHOST_ORBITS,
+    preferredMaps: preferredMapChoices(),
     // mutant_bodyparts choices for each species that has them
     mutantParts: Object.fromEntries(Object.entries(MUTANT_PARTS).map(([sp, parts]) => [sp, Object.fromEntries(Object.keys(parts).map((k) => [k, {
       label: PART_LABELS[k] ?? k,

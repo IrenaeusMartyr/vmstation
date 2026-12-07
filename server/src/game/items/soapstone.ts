@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { SSmapping } from "../map_config";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -11,7 +12,7 @@ import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
-import { DATA, settings } from "../../config";
+import { DATA } from "../../config";
 import { Structure } from "../objects/structures";
 import { R_ADMIN } from "../../admin/rights";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
@@ -33,7 +34,7 @@ interface Packed {
   like_keys: string[];
   dislike_keys: string[];
 }
-const mapName = () => process.env.VMSTATION_MAP ?? settings.server.map;
+const mapName = () => SSmapping.config.mapName;
 const saveFile = () => path.join(DATA, `runtime/chisel_messages_${mapName()}.json`);
 /** messages erased or destroyed this round that still persist (SaveChiselMessage) */
 const savedMessages: Packed[] = [];

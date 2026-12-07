@@ -1,5 +1,6 @@
 // SSshuttle: loads the roundstart shuttles and runs the emergency shuttle timeline.
 // IDLE (at centcom) -> CALLED (10 min) -> DOCKED at the station (3 min) -> ESCAPE (2 min in hyperspace) -> round over
+import { SSmapping } from "../map_config";
 import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -10,11 +11,8 @@ import { info, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { timeText } from "../util";
-import path from "node:path";
-import { DATA } from "../../config";
 import { SSticker } from "../ticker";
 import { Stat } from "../../engine/mob";
-import { readJson } from "../../util/json";
 import { HijackStance } from "../antag/antag";
 
 export type EmergencyMode = "idle" | "called" | "recalled" | "docked" | "escape" | "endgame";
@@ -49,8 +47,7 @@ class ShuttleSubsystem extends Subsystem {
   autoCallAfterDs = 2.5 * 60 * 60 * 10;
 
   override init() {
-    const station = world.levelsWithTrait("station")[0];
-    this.mapShuttles = this.readMapJson(station?.name ?? "");
+    this.mapShuttles = SSmapping.config.shuttles;
     // The hyperspace level. One empty z of transit turfs
     const lvl = world.addLevel("Transit", "transit", 64, 64);
     this.transitZ = lvl.z;
@@ -70,17 +67,6 @@ class ShuttleSubsystem extends Subsystem {
       if (tpl) this.load(String(dock.mapId ?? tpl), tpl, dock);
     }
     info(`shuttles: ${[...this.shuttles.keys()].join(", ")}`);
-  }
-
-  readMapJson(name: string): Record<string, string> {
-    // _maps/<map>.json from the original (boxstation.json -> shuttles: { emergency: "emergency_box" ... })
-    const files: Record<string, string> = { BoxStation: "boxstation", MetaStation: "metastation", DeltaStation2: "deltastation", PubbyStation: "pubbystation", ministation: "ministation", Donutstation: "donutstation" };
-    const f = path.join(DATA, "maps", `${files[name] ?? name.toLowerCase()}.json`);
-    try {
-      return readJson(f).shuttles ?? {};
-    } catch {
-      return {};
-    }
   }
 
   load(id: string, template: string, dock: DockingPort) {

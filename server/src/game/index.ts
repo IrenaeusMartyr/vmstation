@@ -484,6 +484,8 @@ import "../admin/messages";
 import "../admin/random_verbs";
 import "../admin/admin_jump";
 import { showLoginMessages } from "./client_verbs";
+import "./vote";
+import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
 import { Human } from "./mobs/human";
 
 registerType("/datum", Datum);
@@ -530,9 +532,11 @@ export async function bootGame() {
 
   // Centcom first (z1), then the station (z2), like the original
   world.loadMap("map_files/generic/CentCom.json", "centcom");
-  const mapName = process.env.VMSTATION_MAP ?? settings.server.map;
-  const file = MAPS[mapName] ?? MAPS.BoxStation;
-  world.loadMap(file, "station");
+  // SSmapping.PreInit(): FORCE_MAP, or the map data/next_map.json names; then the maps that can be voted or rotated to
+  const forced = process.env.VMSTATION_MAP || settings.server.map;
+  const station = forced ? forceMapConfig(MAPS[forced] ?? MAPS.BoxStation, forced) : loadStationConfig();
+  loadMapList();
+  world.loadMap(station.stationJson(), "station");
   // Lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
   if (process.env.VMSTATION_NO_LAVALAND !== "1") {
     const [lava] = world.loadMap("map_files/Mining/Lavaland.json", "mining");

@@ -465,6 +465,14 @@ export function modeTags(): string[] {
   return [...modeTypes.keys()];
 }
 
+/** config.votable_modes: every mode marked votable, and secret */
+export function votableModes(): string[] {
+  const out: string[] = [];
+  for (const [tag, type] of modeTypes) if (new type().votable && !out.includes(tag)) out.push(tag);
+  out.push("secret");
+  return out;
+}
+
 /** config.pick_mode(): the mode with this config tag, or extended */
 export function pickMode(tag: string): GameMode {
   const type = modeTypes.get(tag) ?? modeTypes.get("extended");

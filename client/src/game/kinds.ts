@@ -297,6 +297,7 @@ registerWindow("prefs", (c) => {
       h("td", { width: "340px", valign: "top" },
         h("h2", null, "General Settings"),
         b("AI Core Display: "), pick("AI core", "aiCore", ["ai", "claude", "chatgpt", "gemini", "grok"], p.aiCore), br(),
+        ...(d.preferredMaps ? [b("Preferred Map: "), pick("Choose your preferred map. This will be used to help weight random map selection.", "preferredMap", d.preferredMaps.options, p.preferredMap ?? ""), br()] : []),
         b("Ghost Ears: "), link(p.ghostEars !== false ? "All Speech" : "Nearest Creatures", () => send({ ghostEars: p.ghostEars === false })), br(),
         b("Ghost Radio: "), link(p.ghostRadio !== false ? "All Messages" : "No Messages", () => send({ ghostRadio: p.ghostRadio === false })), br(),
         b("Ghost Sight: "), link(p.ghostSight !== false ? "All Emotes" : "Nearest Creatures", () => send({ ghostSight: p.ghostSight === false })), br(),

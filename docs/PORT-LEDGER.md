@@ -209,7 +209,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Economy | 🟡 | A | Accounts, paychecks and department budgets. Two invented budget events were added (see events). |
 | Station goals | ✅ | A | BSA, DNA vault and shield generator at 74%. |
 | Security levels | ✅ | A | 75%. |
-| Voting | 🟡 | A | Exists; check `vote.dm` options (restart, mode, map). |
+| Voting | ✅ | R | `controllers/subsystem/vote.dm` (`game/vote.ts`): restart, game mode, map and custom votes with the original's voting panel, Vote! button and `vote` verb; VOTE_DELAY (admins exempt) and VOTE_PERIOD; NO_DEAD_VOTE; non-voters counted for Continue Playing, the current mode or their preferred map unless DEFAULT_NO_VOTE; ties settled at random; the admin cancel and the ALLOW_VOTE_* toggles; a passed restart vote reboots only with no active +SERVER admin. The mode vote saves `mode.txt` (`load_mode`/`save_mode`, so with no saved mode the round is extended, as in the original). The map side (`game/map_config.ts`): `map_config.dm`, `maps.txt` (min/max players, vote weight, default, votable), `next_map.json` read at boot (VMSTATION_MAP is FORCE_MAP), `changemap`, `maprotate` with PREFERENCE_MAP_VOTING and `check_maprotate` (MAPROTATION, MAPROTATIONCHANCEDELTA), the Preferred Map preference, and the station's shuttle templates from its map config. |
 | Character preferences | 🟡 | A | Rewritten for the browser. `preferences.dm` (1,165 unmatched lines) needs a field-by-field check: underwear, socks, backpack type, jumpsuit style, PDA style and colour, ghost options, toggles, keybindings, and the custom-name preferences. |
 | Quirks | ✅ | A | All 46 quirks load from the typetree with their traits; per-quirk behaviour is in `game/quirks.ts`. |
 

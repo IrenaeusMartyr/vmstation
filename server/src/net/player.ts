@@ -115,6 +115,8 @@ export interface Preferences {
   soundPrayers: boolean;
   /** The keys whose OOC messages are hidden */
   ignoring: string[];
+  /** preferred_map: the map counted for this player in map rotation and map votes they sit out */
+  preferredMap: string | null;
   chatFontSize: number;
   theme: "dark" | "light";
   quirks: string[];
@@ -171,6 +173,7 @@ export function defaultPreferences(name: string): Preferences {
     soundAdminhelp: true,
     soundPrayers: true,
     ignoring: [],
+    preferredMap: null,
     chatFontSize: 13,
     theme: "dark",
     quirks: [],
