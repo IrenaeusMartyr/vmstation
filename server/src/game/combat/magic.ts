@@ -30,39 +30,14 @@ import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
 import { Subsystem, Master } from "../../controllers/master";
 import { Closet } from "../objects/structures";
+import { doTeleport, TELEPORT_CHANNEL_MAGIC, findSafeTurf } from "../effects/teleport";
+import { SmokeSpread } from "../effects/smoke";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 const antiMagic = (m: Atom) => m instanceof Living && m.traits.has(Trait.AntiMagic);
 const inDen = (m: Mob) => !!m.getTurf()?.area.isType("/area/wizard_station");
 
-/** A random safe station floor: breathable, on the station, not in space (find_safe_turf) */
-export function findSafeTurf(): Turf | null {
-  const lvl = world.level(world.stationZ);
-  if (!lvl) return null;
-  for (let i = 0; i < 300; i++) {
-    const t = lvl.turfs[Math.floor(Math.random() * lvl.turfs.length)];
-    const air = (t as Turf & { air?: { pressure(): number } | null } | null)?.air;
-    if (!t || t.density || !t.isType("/turf/open/floor") || t.contents.some((c) => c.density)) continue;
-    if (!air || air.pressure() < 80 || air.pressure() > 130) continue;
-    return t;
-  }
-  return null;
-}
-/** do_teleport(thing, thing, radius): somewhere random within the radius */
-export function scatterTeleport(thing: Movable, radius: number) {
-  const here = thing.getTurf();
-  if (!here) return false;
-  for (let i = 0; i < 30; i++) {
-    const t = world.turfAt(here.x + Math.round((Math.random() * 2 - 1) * radius), here.y + Math.round((Math.random() * 2 - 1) * radius), here.z);
-    if (t && !t.density) {
-      thing.forceMove(t);
-      return true;
-    }
-  }
-  return false;
-}
-const smoke = (t: Turf | null) => t && typeExists("/obj/effect/particle_effect/smoke") && world.spawn("/obj/effect/particle_effect/smoke", t);
 
 // ---- the guns ----
 export class MagicGun extends Gun {
@@ -218,8 +193,8 @@ export class PolymorphWand extends Wand {
 export class TeleportWand extends Wand {
   override type = "/obj/item/gun/magic/wand/teleport";
   override zapSelf(user: Mob) {
-    if (scatterTeleport(user, 10)) {
-      smoke(user.getTurf());
+    if (doTeleport(user, user, { precision: 10, channel: TELEPORT_CHANNEL_MAGIC })) {
+      new SmokeSpread().setUp(3, user.loc).start();
       this.charges--;
     }
     super.zapSelf(user);
@@ -228,12 +203,12 @@ export class TeleportWand extends Wand {
 export class SafetyWand extends Wand {
   override type = "/obj/item/gun/magic/wand/safety";
   override zapSelf(user: Mob) {
-    const from = user.getTurf();
-    const to = findSafeTurf();
-    if (to) {
-      user.forceMove(to);
-      smoke(from);
-      smoke(to);
+    const origin = user.getTurf();
+    const destination = findSafeTurf();
+    if (destination && doTeleport(user, destination, { channel: TELEPORT_CHANNEL_MAGIC })) {
+      for (const t of [origin, destination]) {
+        new SmokeSpread().setUp(0, t).start();
+      }
     }
     super.zapSelf(user);
   }
@@ -289,13 +264,13 @@ export class TeleportBolt extends MagicBolt {
   override onHit(target: Atom) {
     const t = target.isTurf() ? target : target.getTurf();
     if (!t) return;
-    let moved = 0;
-    for (const thing of [...t.contents] as Movable[]) {
-      if (thing.anchored || thing instanceof Observer || thing === (this as Movable) || !thing.forceMove) continue;
-      if (scatterTeleport(thing, 10)) {
-        moved++;
-        // Smoke drops off if a lot of stuff is moved
-        if (4 - moved > 0) smoke(thing.getTurf());
+    let teleammount = 0;
+    for (const stuff of [...t.contents] as Movable[]) {
+      if (stuff.anchored || !stuff.loc || stuff instanceof Observer || stuff === (this as Movable) || !stuff.forceMove) continue;
+      if (doTeleport(stuff, stuff, { precision: 10, channel: TELEPORT_CHANNEL_MAGIC })) {
+        teleammount++;
+        // Smoke drops off if a lot of stuff is moved for the sake of sanity
+        new SmokeSpread().setUp(Math.max(4 - teleammount, 0), stuff.loc).start();
       }
     }
   }
@@ -304,12 +279,13 @@ export class SafetyBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/safety";
   override onHit(target: Atom) {
     if (target.isTurf() || !(target as Movable).forceMove) return;
-    const from = target.getTurf();
-    const to = findSafeTurf();
-    if (!to) return;
-    (target as Movable).forceMove(to);
-    smoke(from);
-    smoke(to);
+    const origin = target.getTurf();
+    const destination = findSafeTurf();
+    if (destination && doTeleport(target as Movable, destination, { channel: TELEPORT_CHANNEL_MAGIC })) {
+      for (const t of [origin, destination]) {
+        new SmokeSpread().setUp(0, t).start();
+      }
+    }
   }
 }
 const DOOR_TYPES = ["/obj/structure/mineral_door/wood", "/obj/structure/mineral_door/iron", "/obj/structure/mineral_door/silver", "/obj/structure/mineral_door/gold", "/obj/structure/mineral_door/uranium", "/obj/structure/mineral_door/sandstone", "/obj/structure/mineral_door/transparent/plasma", "/obj/structure/mineral_door/transparent/diamond"];

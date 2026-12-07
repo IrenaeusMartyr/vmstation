@@ -19,7 +19,7 @@ import { equipOutfit } from "../jobs";
 import { applyPrefsToHuman } from "../preferences";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
-import { findSafeTurf } from "../combat/magic";
+import { findSafeTurf } from "../effects/teleport";
 import { getOrgan, Organ } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { AntagDatum } from "./antag";

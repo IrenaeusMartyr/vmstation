@@ -112,8 +112,8 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 1. [Game mode framework](#game-mode-framework): ported, including the round end report (`roundend.dm`) and the station state check; `replace_jobbaned_player` remains.
 2. [Revolution](#revolution): team, mutiny objectives, promotion, round end and head trauma deconversion ported; the rev HUD remains.
 3. [Reagents](#reagents): done. Every reagent category is ported as classes; only the blob strains' reagents still go through `effects.ts`.
-4. [Teleportation](#teleportation-and-portals): the hand teleporter, portals and about 30 other original `do_teleport` callers use plain `forceMove`.
-5. [Bible and chaplain](#chaplain-bible-and-sects): the sects rewrite replaced the original bible.
+4. [Teleportation](#teleportation-and-portals): done.
+5. [Bible and chaplain](#chaplain-bible-and-sects): the bible, null rods and armaments are re-ported; the banners remain.
 6. [pAI](#pai): replaced by an invented design; most of the original software is gone.
 7. [Random events](#random-events): many are three to ten line stand-ins; Shuttle Loan and Mass Hallucination were replaced.
 8. [Nuclear operatives](#nuclear-operatives): datum, team and mode ported; the nuke machine is still a fraction of `nuclearbomb.dm` and the disk does not stay on station.
@@ -235,7 +235,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Friendly animals | 🟡 | A | 64%. Corgi inventory and hats need checking. |
 | Parrots | 🟡 | A | `parrot.dm` 340 unmatched lines. |
 | Drones | 🟡 | A | 31%. |
-| Guardians (holoparasites) | 🟡 | A | Types at 67%. The explosive and support guardians teleport with `forceMove` rather than `do_teleport`. |
+| Guardians (holoparasites) | 🟡 | A | Types at 67%. The explosive and support guardians teleport with `doTeleport` on the bluespace channel. |
 | Bots | ✅ | C | Re-ported (cc81cf88). |
 | Constructs | ✅ | C | Re-ported (835268e8). |
 | Slimes | 🟡 | A | 69%. |
@@ -264,14 +264,14 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Plumbing | 🟡 | A | 23 to 52%. |
 | Hydroponics and beekeeping | ✅ | C | Re-ported (e0d7a551). |
 | Kitchen and food | 🟡 | A | Machinery at 70%, food at 69%. Personal crafting uses every `/datum/crafting_recipe`. |
-| Xenobiology and crossbreeding | 🟡 | A | Xenobiology at 39%, crossbreeding at 55%. Several extract effects teleport with `forceMove`. |
+| Xenobiology and crossbreeding | 🟡 | A | Xenobiology at 39%, crossbreeding at 55%. The burning, consuming and stabilized bluespace extracts and the luminescent bluespace extract teleport with `doTeleport` as the original does. |
 | Cloning | 🟡 | A | `cloning.dm` console (432 unmatched lines) needs a read. The pod's emag and directive feature is an addition (see below). |
 
 ## Items, objects and structures
 
 | System | Status | Ev. | Notes |
 |---|---|---|---|
-| <a id="teleportation-and-portals"></a>Teleportation and portals | 🟡 | R | `effects/teleport.ts` ports `do_teleport`, the channels and `get_teleport_turf`. `effects/portals.ts` ports `portals.dm`: `create_portal_pair`, `try_move_adjacent`, hard-linked pairs closing together, the atmos link, mech-sized and anomalous portals, permanent and one-way portals, the anchored, mech and projectile rules and one set of sparks per tick. The teleporter hub, quantum pad, launchpad, exosuit teleporter and wormhole generator, wormhole jaunter, wormhole event, teleprod, quantum spin inverter (`items/swapper.ts`) and scroll of teleportation (`items/scrolls.ts`) call `doTeleport`. Still moving things with `forceMove` or their own code: bluespace crystals, wands and magic bolts, net snare, bluespace golems, guardians, beetlejuice, experimentor, xenobiology and crossbreeding extracts, plant genes, the bluespace reagents, spatial gateways, blood magic, cult items, swarmers, artefacts, the teleport spells and the wizard shuffle event. Covered by `test/teleportation.test.ts`. |
+| <a id="teleportation-and-portals"></a>Teleportation and portals | ✅ | R | `effects/teleport.ts` ports `do_teleport`, the channels, `get_teleport_turf` and `find_safe_turf`. `effects/portals.ts` ports `portals.dm`: `create_portal_pair`, `try_move_adjacent`, hard-linked pairs closing together, the atmos link, mech-sized and anomalous portals, permanent and one-way portals, the anchored, mech and projectile rules and one set of sparks per tick. Every original `do_teleport` caller now calls `doTeleport` with its channel, precision and sounds: the teleporter hub, quantum pads (`machinery/quantum_pad.ts`), launchpads, portals, bluespace crystals (`items/bscrystal.ts`), the teleprod, the quantum spin inverter (`items/swapper.ts`), the scroll of teleportation (`items/scrolls.ts`), wands and magic bolts, the DRAGnet field (`combat/net_snare.ts`), bluespace golems, guardians, the experimentor, xenobiology and crossbreeding extracts, plant genes, the bluespace reagents, spatial gateways, blood magic, the teleport rune, the veil shifter, swarmers, the warp whistle, the teleport spells, the bluespace anomaly, the quantum gland, the wizard shuffle event, wormholes, the exosuit teleporter and wormhole generator, and the warp mutation. Not ported: the beetlejuice component, which nothing in the original attaches (only an admin adding it by hand). Covered by `test/teleportation.test.ts`. |
 | Hand teleporter | ✅ | R | `items/hand_tele.ts` ports `teleportation.dm`: the teleporter consoles' locked targets (Active or Inactive), the "None (Dangerous)" turf within 10 tiles and 8 from the edge, away-level and `noteleport` checks, `max_portal_pairs = 3`, `create_portal_pair` with `try_move_adjacent`, `try_dispel_portal`, the investigate log and the suicide act (not yet dispatched: there is no suicide verb). Covered by `test/teleportation.test.ts`. |
 | Storage (`datums/components/storage`) | 🟡 | A | `items/storage.ts` (316 lines) has insertion rules, alt-click and dumping. 7 to 17% coverage. Check quick-gather (`collection_mode` for ore bags and trash bags), `allow_quick_empty`, hold descriptions, the storage UI layout, locking. |
 | Storage items (`items/storage/`) | 🟡 | A | 25%. Boxes, belts, backpacks and fancy boxes exist; `book.dm` was overwritten by the sects rewrite (see [chaplain](#chaplain-bible-and-sects)). |
@@ -359,7 +359,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 |---|---|---|---|
 | Techwebs and nodes | 🟡 | A | 11% by name. Nodes and designs load from the typetree; `_techweb.dm` point handling (191 unmatched lines) and the R&D console (887 unmatched lines) need a read. |
 | R&D machinery | 🟡 | A | 3% by name. Destructive analyser, protolathe and circuit imprinter exist. |
-| Experimentor | 🟡 | A | Present; teleports with `forceMove`. |
+| Experimentor | 🟡 | A | Present; the relic's teleport calls `doTeleport` on the bluespace channel. |
 | Nanites | ✅ | A | All 44 programs exist as a behaviour table in `research/nanites.ts` rather than classes. Behaviour present; style should follow the porting rules. |
 | Xenobiology | 🟡 | A | See above. |
 | Integrated circuits | ❌ | R | Not in the original codebase; requested ("readd circuits"). Would need porting from a /tg/ version that still had them. |
@@ -380,7 +380,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | System | Status | Ev. | Notes |
 |---|---|---|---|
 | <a id="random-events"></a>Random events | 🟡 | R | Every one of the 70 original `round_event_control` types is registered, but many are short stand-ins. In `events/events.ts`: grid check (4 lines), brand intelligence (5), carp migration (5), electrical storm (7), comms blackout (7), heart attack (7) and immovable rod (8) are far shorter than their originals. **Shuttle Loan** was replaced by an invented "log shipment" event; the original's eight dispatch types (syndicate hijack, Russian party, spider gift, department resupply, antidote needed, pizza delivery, "it's hip to", "my god JC") are gone. **Mass Hallucination** prints random chat lines and plays sounds instead of giving each human a hallucination. Larger events (spacevines, ion storm, station events, antagonist events, wizard events) live in their own files and need individual reads. |
-| Wizard events | 🟡 | A | 14% by name. The shuffle event does not use `do_teleport`. |
+| Wizard events | 🟡 | A | 14% by name. The shuffle event teleports with `doTeleport` on the magic channel. |
 | Meteors and the meteor mode | ✅ | A | 57 to 67%. |
 | Ion storms and AI laws | ✅ | C | Re-ported (9e6841dc). |
 
@@ -405,7 +405,7 @@ reimagined.
 
 | Addition | Status | Ev. | Notes |
 |---|---|---|---|
-| <a id="chaplain-bible-and-sects"></a>Chaplain sects (`religion/religion.ts`) | 🔁 | R | Not a port of /tg/ sects; four invented sects with invented rites (for example, Synthetic Conversion makes a cyborg, while in /tg/ it makes an android). Worse, the rewrite **replaced the original bible**: `Bible` extends plain `Item` and is registered on `/obj/item/storage/book/bible`, so the bible lost its storage, the bible-style picker (and the honk and insuls styles), anti-magic, the clumsy and non-chaplain checks, the 60% heal roll with brain damage on failure, no self-heal, the corpse smack, revealing runes, blessing water and purifying unholy water, converting other bibles and exorcising the cult bastard sword. Fix: re-port `book.dm` faithfully, then port /tg/'s sects (`religious_sects.dm`, `rites.dm`) on top. |
+| <a id="chaplain-bible-and-sects"></a>Bible and chaplain (`religion/religion.ts`) | 🟡 | R | Re-ported from `book.dm` and `chaplain.dm` `after_spawn()`; the invented sects, favor, rites and altar are gone (the original has none). Present: the hollowed book, the bible as storage with holy anti-magic, the once-a-round style picker (with the honk and insuls extras), the clumsy, dexterity and non-holy checks, the 60% heal roll with brain damage on failure, the metallic taint refusal, no self-heal, the corpse smack, revealing runes, blessing water, purifying unholy water, conforming other bibles, exorcising the cult bastard sword and soulstones, the booze bible, the syndicate tome, `bible_check()`, and the chaplain founding the religion (the book titles by religion) or joining it as an acolyte with a null rod. The religion and deity custom names are read from `prefs.customNames`, which the preferences window cannot set yet (see [Jobs](#jobs)). `religion/nullrod.ts` ports the null rod family from `holy_weapons.dm`: holy anti-magic, the once-a-round weapon theme, the god hand, arm blade and chainsaw that can't be dropped, the staff that blocks bolts, the possessed blade a ghost can wake and name, the pride hammer, the carp rod's blessing and the tribal knife's shifting weight (the butchering component they add is not ported). `items/choice_beacons.ts` ports the choice beacons, including the chaplain's armaments beacon with its one kit a round. The banners (`religion.dm`) are not yet ported. Covered by `test/bible.test.ts`. |
 | Ancient coronavirus | ➕ | R | Added as a one-off `defineDisease` table entry with a generic `TableDisease`, while every original disease is its own class with `stage_act`. Severity is a string, the code still carries "todo: make this better" and "todo: remove this garbage" comments, and the culture bottle is defined with `defineType` in the disease file. Rewrite as `/datum/disease/ancient_coronavirus` in the same style as the original diseases. |
 | Gang war mode | ➕ | R | 295 lines "based on" the old /tg/ gang code, which ran to thousands of lines (gangtools, territories, influence, gang uniforms and weapons, dominators, implants). The mode is now a `GameMode` (`gamemodes/gang.ts`: two gangs of two bosses, three gangs from forty players). Should be ported from the last /tg/ version that had it. |
 | Lava dwarfs | ➕ | A | Ported from tgstation PR #27761 (species, `mining/dwarves.ts`, `mining/dwarf_industry.ts`, about 1,400 lines). Check against the PR. |

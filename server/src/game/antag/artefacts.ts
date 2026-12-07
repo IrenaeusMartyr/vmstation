@@ -20,7 +20,7 @@ import { Living } from "../mobs/living";
 import { Organ, insertOrgan } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { peek } from "../forensics";
-import { findSafeTurf } from "../combat/magic";
+import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_MAGIC } from "../effects/teleport";
 import { isLitFlame } from "../items/gear";
 import { ghostize } from "../mobs/observer";
 import { registerUI } from "../ui";
@@ -328,7 +328,7 @@ export class WarpWhistle extends Item {
           const dest = findSafeTurf();
           if (!dest) break;
           if (dest.z !== t!.z || Math.hypot(dest.x - t!.x, dest.y - t!.y) > 50 - i) {
-            user.forceMove(dest);
+            doTeleport(user, dest, { channel: TELEPORT_CHANNEL_MAGIC });
             t = dest;
             break;
           }

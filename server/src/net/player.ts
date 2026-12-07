@@ -53,6 +53,8 @@ export interface Preferences {
   /** uplink_spawn_loc: where a traitor's uplink is hidden */
   uplinkSpawnLoc: UplinkSpawnLoc;
   jobPrefs: Record<string, "high" | "medium" | "low" | "never">;
+  /** custom_names: the names picked for roles (religion, deity) */
+  customNames?: Record<string, string>;
   /** Become an assistant if no job pref is available */
   joinAsAssistant: boolean;
   beSpecial: string[];

@@ -150,4 +150,29 @@ test("teleportation", async () => {
   prompts.choose = choose;
   assert.equal(wizard.getTurf().area, area, "arrived in the area");
   assert.equal(scroll.uses, 3, "a use spent");
+
+  // Crushing a bluespace crystal blinks you up to eight tiles away; a polycrystal breaks one off into your hand
+  const crusher = human(b);
+  const crystal2 = world.spawn<any>("/obj/item/stack/ore/bluespace_crystal", b);
+  crystal2.amount = 2;
+  crusher.putInHands(crystal2);
+  crystal2.attackSelf(crusher);
+  assert.ok(dist(crusher, b) <= 8, "blinked nearby");
+  assert.equal(crystal2.amount, 1, "one crystal used");
+  const poly = world.spawn<any>("/obj/item/stack/sheet/bluespace_crystal", b);
+  poly.amount = 2;
+  const breaker = human(b);
+  breaker.putInHands(poly);
+  breaker.swapHand();
+  assert.equal(breaker.getInactiveHeld(), poly, "held in the other hand");
+  poly.attackHand(breaker);
+  assert.equal(poly.amount, 1, "one broken off");
+  assert.ok(breaker.getActiveHeld()?.isType("/obj/item/stack/ore/bluespace_crystal/refined"), "a refined crystal in hand");
+
+  // A DRAGnet field warps whoever stands in it up to fifteen tiles away when no teleporter is engaged
+  const netted = human(b);
+  const field = world.spawn<any>("/obj/effect/nettingportal", b);
+  field.pop(null);
+  assert.ok(dist(netted, b) <= 15, "warped nearby");
+  assert.ok(field.destroyed, "the field is gone");
 });

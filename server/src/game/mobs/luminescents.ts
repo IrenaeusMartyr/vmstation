@@ -18,7 +18,7 @@ import { Reagents } from "../reagents/holder";
 import { cloud } from "../reagents/special";
 import { FoamSpread } from "../effects/foam";
 import { empulse, explosion } from "../explosion";
-import { scatterTeleport } from "../combat/magic";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { forceContractDisease, makeDisease } from "../disease/disease";
 import { pick } from "../util";
 
@@ -312,8 +312,8 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.toChat("<span class='warning'>You feel your body vibrating...</span>");
       if (!(await h.doAfter(25, h))) return 0;
       h.toChat("<span class='warning'>You teleport!</span>");
-      h.playSound("sound/weapons/emitter2.ogg", 50, true);
-      scatterTeleport(h, 6);
+      const T = h.getTurf();
+      if (T) doTeleport(h, T, { precision: 6, asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
       return 300;
     }
     const anchor = bluespaceAnchors.get(x);
@@ -325,8 +325,7 @@ const ACTIVATIONS: Record<string, Activation> = {
     }
     bluespaceAnchors.delete(x);
     h.toChat("<span class='notice'>You snap back to your anchor point!</span>");
-    h.playSound("sound/weapons/emitter2.ogg", 50, true);
-    h.forceMove(anchor);
+    doTeleport(h, anchor, { asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
     return 450;
   },
   pyrite: (h, _x, k) => {

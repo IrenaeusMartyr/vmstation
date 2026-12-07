@@ -59,6 +59,8 @@ export enum Trait {
   AntiMagic = "anti_magic",
   /** TRAIT_NOFIRE: can't be set alight */
   NoFire = "nofire",
+  /** TRAIT_MONKEYLIKE: not an advanced tool user (IsAdvancedToolUser()) */
+  MonkeyLike = "monkeylike",
   /** TRAIT_CHUNKYFINGERS: too big for most trigger guards */
   ChunkyFingers = "chunkyfingers",
   /** TRAIT_HOLY: blessed, like a chaplain */

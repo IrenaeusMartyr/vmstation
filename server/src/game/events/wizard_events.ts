@@ -20,6 +20,8 @@ import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
+import { doTeleport, TELEPORT_CHANNEL_MAGIC } from "../effects/teleport";
+import { isStationLevel } from "../levels";
 import { priorityAnnounce } from "../announce";
 import { jsonStrings } from "../strings";
 import { pick, prob, shuffle } from "../util";
@@ -77,10 +79,14 @@ registerEvent({ id: "wiz_petsplosion", name: "Petsplosion", path: "/datum/round_
 } });
 
 registerEvent({ id: "wiz_shuffleloc", name: "Change Places!", path: "/datum/round_event_control/wizard/shuffleloc", fallbackWeight: 2, maxOccurrences: 5, wizard: true, run: () => {
-  // Not into space or the wizard's den
-  const mobs = shuffle(living().filter((h) => h.z === world.stationZ));
-  const spots = shuffle(mobs.map((h) => h.getTurf()!));
-  mobs.forEach((h, i) => spots[i] && h.forceMove(spots[i]));
+  // lets not try to strand people in space or stuck in the wizards den
+  const mobs = shuffle(living().filter((h) => isStationLevel(h.z)));
+  const moblocs = shuffle(mobs.map((h) => h.loc!).filter(Boolean));
+  for (const H of mobs) {
+    const dest = moblocs.pop();
+    if (!dest) break; // locs aren't always unique, so this may come into play
+    doTeleport(H, dest, { channel: TELEPORT_CHANNEL_MAGIC });
+  }
   for (const h of living()) smokeAt(h);
 } });
 

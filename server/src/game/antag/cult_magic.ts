@@ -7,8 +7,7 @@ import { Mob, NODROP, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import type { Movable } from "../../engine/movable";
-import { Human } from "../mobs/human";
+import { Human, isBlockedTurf } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Cyborg } from "../mobs/silicon";
 import { Silicon } from "../mobs/silicon";
@@ -20,6 +19,8 @@ import { empulse } from "../explosion";
 import { speak } from "../speech";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
+import { pS, pThey } from "../util";
+import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
 import { isCultist } from "./cult";
 import { Rune } from "./cult_runes";
 import { Construct, makeNewConstruct } from "./constructs";
@@ -376,14 +377,15 @@ export class TeleportAura extends BloodHand {
   teleportTo(user: Living, target: Living, dest: Rune) {
     if (!user.isHolding(this) || user.incapacitated() || dest.destroyed || !user.adjacent(target)) return;
     const there = dest.getTurf();
-    if (!there || there.density || there.contents.some((c) => c.density && (c as Movable).anchored)) return user.toChat("<span class='warning'>The target rune is blocked. You cannot teleport there.</span>");
+    if (!there || isBlockedTurf(there, true)) return user.toChat("<span class='warning'>The target rune is blocked. You cannot teleport there.</span>");
     const origin = user.getTurf()!;
     this.uses--;
-    target.forceMove(there);
-    origin.visibleMessage(`<span class='warning'>Dust flows from ${e(user.name)}'s hand, and ${target === user ? "they disappear" : `${e(target.name)} disappears`} with a sharp crack!</span>`);
-    user.toChat("<span class='cult italic'>You speak the words of the talisman and find yourself somewhere else!</span>");
-    there.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>");
-    log(LogCategory.Game, `${user.ckey} teleported ${target.ckey ?? target.name} to a rune in ${there.area.name}`);
+    if (doTeleport(target, there, { channel: TELEPORT_CHANNEL_CULT })) {
+      origin.visibleMessage(`<span class='warning'>Dust flows from ${e(user.name)}'s hand, and ${pThey(user)} disappear${pS(user)} with a sharp crack!</span>`);
+      user.toChat("<span class='cult italic'>You speak the words of the talisman and find yourself somewhere else!</span>");
+      there.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>");
+      log(LogCategory.Game, `${user.ckey} teleported ${target.ckey ?? target.name} to a rune in ${there.area.name}`);
+    }
     this.finish(user);
   }
 }

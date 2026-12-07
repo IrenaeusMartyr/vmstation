@@ -21,9 +21,8 @@ import { cloud, dose } from "../reagents/special";
 import { explosion, empulse } from "../explosion";
 import { airOf, airUpdate } from "../atmos/air";
 import { fireProjectile, Grenade } from "../combat/weapons";
-import { scatterTeleport } from "../combat/magic";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { boostWithPath, boostableNodes, nodeVisible, station } from "./research";
-import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 
@@ -574,10 +573,8 @@ export class Relic extends Item {
       if (this.loc !== user || !t || world.level(t.z)?.trait === "centcom") return;
       this.visibleMessage(`<span class='notice'>${e(this.name)} twists and bends, relocating itself!</span>`);
       throwSmoke(t);
-      scatterTeleport(user, 8);
-      user.playSound("sound/effects/phasein.ogg", 50, true);
+      doTeleport(user, t, { precision: 8, asoundin: "sound/effects/phasein.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
       throwSmoke(user.getTurf());
-      doSparks(3, user);
       this.warnAdmins(user, "Teleport", false);
     }, 10 + Math.floor(Math.random() * 21));
   }

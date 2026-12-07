@@ -21,6 +21,11 @@ export function isStationLevel(z: number): boolean {
   return levelHas(z, LevelTrait.Station);
 }
 
+/** is_mining_level() */
+export function isMiningLevel(z: number): boolean {
+  return levelHas(z, LevelTrait.Mining);
+}
+
 /** is_centcom_level() */
 export function isCentcomLevel(z: number): boolean {
   return levelHas(z, LevelTrait.CentCom);

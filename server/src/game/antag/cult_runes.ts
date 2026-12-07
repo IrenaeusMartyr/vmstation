@@ -7,13 +7,15 @@
 // Apocalypse (burn out a summoning site for chaos), and Nar'Sie. The dagger or a null rod erases them
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, Mob } from "../../engine/mob";
+import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
+import { isMiningLevel } from "../levels";
 import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { Effect } from "../effects/effects";
-import { Human } from "../mobs/human";
+import { Human, isBlockedTurf } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Observer, ghostize, INVISIBILITY_OBSERVER } from "../mobs/observer";
 import { isCultist, makeCultist, cultState } from "./cult";
@@ -313,36 +315,50 @@ export class Rune extends Effect {
     }
     user.client?.openWindow({ id: `picker:culttele${this.id}`, kind: "picker", title: "Choose a rune to teleport to.", width: 300, height: 320, data: { ui: "cultrune", action: "teleport", arg: "dest", extra: { rune: this.id }, options: runes.map((r) => ({ id: String(r.id), name: `${r.keyword ? `${r.keyword} ` : ""}${r.getTurf()?.area.name ?? "somewhere"}` })) } });
   }
-  doTeleport(user: Living, dest: Rune) {
+  /** The rest of the teleport rune's invoke(), once a destination is picked */
+  teleportTo(user: Living, dest: Rune) {
     if (!user.adjacent(this) || user.incapacitated() || dest.destroyed) return this.failInvoke();
     const here = this.getTurf()!;
     const there = dest.getTurf();
-    if (!there || there.density || there.contents.some((c) => c.density && (c as Movable).anchored)) {
+    if (!there || isBlockedTurf(there, true)) {
       user.toChat("<span class='warning'>The target rune is blocked. Attempting to teleport to it would be massively unwise.</span>");
       return this.failInvoke();
     }
-    let moved = false;
-    let userToo = false;
-    for (const a of [...here.contents] as Movable[]) {
-      if (a === (this as Movable) || a instanceof Observer || !a.forceMove) continue;
-      if (a === user) {
-        userToo = true;
-        moved = true;
+    let movedSomething = false;
+    let moveUserLater = false;
+    let moveSuccess = false;
+    for (const A of [...here.contents] as Movable[]) {
+      if (A === (this as Movable) || !A.forceMove || A.isType("/obj/effect/dummy/phased_mob")) continue;
+      if (A instanceof Mob) {
+        if (!(A instanceof Living)) continue; // Let's not teleport ghosts and AI eyes.
+        if (A instanceof Human) {
+          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", here, { dir: A.dir });
+          world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", there, { dir: A.dir });
+        }
+      }
+      if (A === user) {
+        moveUserLater = true;
+        movedSomething = true;
         continue;
       }
-      if (a.anchored) continue;
-      a.forceMove(there);
-      moved = true;
+      if (!A.anchored) {
+        movedSomething = true;
+        if (doTeleport(A, there, { forceMove: true, channel: TELEPORT_CHANNEL_CULT })) moveSuccess = true;
+      }
     }
-    if (!moved) return this.failInvoke();
+    if (!movedSomething) return this.failInvoke();
     this.chant([user]);
-    if (userToo) user.forceMove(there);
-    this.visibleMessage("<span class='warning'>There is a sharp crack of inrushing air, and everything above the rune disappears!</span>");
-    user.toChat(`<span class='cult'>You${userToo ? "r vision blurs, and you suddenly appear somewhere else" : " send everything above the rune away"}.</span>`);
-    dest.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>");
-    // Off the mining level or out of space: the destination shows where it came from for a minute
-    if (world.level(here.z)?.trait === "mining" && world.level(there.z)?.trait !== "mining") dest.portal("lava");
-    else if (here.isType("/turf/open/space")) dest.portal("space");
+    if (moveUserLater && doTeleport(user, there, { channel: TELEPORT_CHANNEL_CULT })) moveSuccess = true;
+    if (moveSuccess) {
+      this.visibleMessage("<span class='warning'>There is a sharp crack of inrushing air, and everything above the rune disappears!</span>");
+      user.toChat(`<span class='cult'>You${moveUserLater ? "r vision blurs, and you suddenly appear somewhere else" : " send everything above the rune away"}.</span>`);
+    } else {
+      user.toChat(`<span class='cult'>You${moveUserLater ? "r vision blurs briefly, but nothing happens" : "  try send everything above the rune away, but the teleportation fails"}.</span>`);
+    }
+    // No effect if you stay on lavaland; out of space, the destination shows where it came from
+    if (isMiningLevel(here.z) && !isMiningLevel(there.z)) dest.portal("lava");
+    else if (here.area.isType("/area/space")) dest.portal("space");
+    if (moveSuccess) dest.visibleMessage("<span class='warning'>There is a boom of outrushing air as something appears above the rune!</span>");
   }
   portal(kind: "lava" | "space") {
     this.playSound("sound/effects/sparks1.ogg", 100, true);
@@ -672,7 +688,7 @@ registerUI("cultrune", async (p, action, params) => {
   if (!(rune instanceof Rune) || !u.adjacent(rune)) return;
   if (action === "teleport") {
     const dest = world.get(Number(params.dest));
-    if (dest instanceof Rune && dest.kind === "teleport") rune.doTeleport(u, dest);
+    if (dest instanceof Rune && dest.kind === "teleport") rune.teleportTo(u, dest);
   } else if (action === "summon") {
     const target = world.get(Number(params.target));
     if (!(target instanceof Living) || !isCultist(target)) return u.toChat(`<span class='cult italic'>They are not a follower of the Geometer!</span>`), rune.failInvoke();

@@ -24,7 +24,7 @@ import { dose, cloud } from "../reagents/special";
 import { chemicalMobSpawn, spawnAir } from "../reagents/slime_reactions";
 import { airOf, airUpdate } from "../atmos/air";
 import { explosion } from "../explosion";
-import { scatterTeleport } from "../combat/magic";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { doSparks } from "../effects/effects";
 import { applyStatus, hasStatus, removeStatus, defineStatus } from "../status_effects";
 import { gainTrauma, TRAUMA_RESILIENCE_SURGERY } from "../medical/traumas";
@@ -520,9 +520,11 @@ export class BurningExtract extends ActivatedExtract {
       case "bluespace":
         user.visibleMessage(`<span class='danger'>${n} sparks, and lets off a shockwave of bluespace energy!</span>`);
         for (const m of near(t, 1)) if (m !== user) {
-          scatterTeleport(m, 6);
-          doSparks(2, m);
-          m.playSound("sound/effects/phasein.ogg", 50, true);
+          const mt = m.getTurf();
+          if (mt) doTeleport(m, mt, { precision: 6, asoundin: "sound/effects/phasein.ogg", channel: TELEPORT_CHANNEL_BLUESPACE }); // Somewhere between the effectiveness of fake and real BS crystal
+          const landed = m.getTurf();
+          if (landed) world.spawn("/obj/effect/particle_effect/sparks", landed);
+          m.playSound("sparks", 50, true);
         }
         return;
       case "sepia":

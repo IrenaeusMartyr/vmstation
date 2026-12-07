@@ -20,6 +20,7 @@ import { Clothing } from "../items/items";
 import { applyStatus, hasStatus } from "../status_effects";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
+import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
 import { pick, prob } from "../util";
 import { isCultist } from "./cult";
 import {
@@ -1082,8 +1083,10 @@ export class SpatialGateway extends Structure {
     if (!this.sender) return this.visibleMessage(`<span class='warning'>${e(a.name)} bounces off ${e(this.name)}!</span>`), false;
     if (!this.uses) return false;
     const dest = other.getTurf();
-    if (!dest) return false;
-    a.forceMove(dest);
+    if (!dest || !doTeleport(a, dest, { forceMove: true, channel: TELEPORT_CHANNEL_CULT })) {
+      this.visibleMessage(`<span class='warning'>${e(a.name)} bounces off ${e(this.name)}!</span>`);
+      return false;
+    }
     if (a instanceof Living) a.toChat(`<span class='warning'><b>You pass through ${e(this.name)} and appear elsewhere!</b></span>`);
     other.visibleMessage(`<span class='warning'>A shape appears in ${e(other.name)} before emerging!</span>`);
     this.playSound("sound/effects/empulse.ogg", 50, true);

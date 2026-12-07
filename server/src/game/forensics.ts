@@ -93,9 +93,15 @@ export function addFingerprint(a: Atom, m: Mob, ignoreGloves = false) {
   }
   if (m.fingerprint) forensics(a).fingerprints.add(m.fingerprint);
 }
+/** Things whose add_blood_DNA() refuses blood (the syndicate tome) */
+const bloodProof = new WeakSet<Atom>();
+export function makeBloodProof(a: Atom) {
+  bloodProof.add(a);
+}
+
 /** add_blood_DNA() */
 export function addBloodDNA(a: Atom, dna: Map<string, string>) {
-  if (!dna.size) return;
+  if (!dna.size || bloodProof.has(a)) return;
   if (a.isTurf()) {
     // The floor gets a splatter that carries the blood
     let splat = a.contents.find((c) => c.isType("/obj/effect/decal/cleanable/blood"));

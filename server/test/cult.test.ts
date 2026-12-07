@@ -52,7 +52,7 @@ test("blood cult runes and constructs", async () => {
   t2.setup("teleport", "beta");
   const crate = world.spawn<any>("/obj/item/toy/crayon/red", at(3));
   a.forceMove(at(3));
-  t1.doTeleport(a, t2);
+  t1.teleportTo(a, t2);
   assert.equal(crate.getTurf(), at(4));
   assert.equal(a.getTurf(), at(4), "and the invoker");
 

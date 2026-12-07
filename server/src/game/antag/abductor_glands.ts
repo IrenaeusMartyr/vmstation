@@ -26,6 +26,7 @@ import { extraHudOverlays } from "../huds";
 import { registerStep } from "../medical/surgery";
 import { ABDUCTOR_SCIENTIST_TRAINING } from "./abductor";
 import { pick, prob, rand } from "../util";
+import { doTeleport, TELEPORT_CHANNEL_QUANTUM } from "../effects/teleport";
 
 const BLOOD_VOLUME_OKAY = 336;
 const EGG_LAYING_MESSAGES = ["lays an egg.", "squats down and croons.", "begins making a huge racket.", "begins clucking raucously."];
@@ -468,9 +469,8 @@ class QuantumGland extends Gland {
     if (!o) return;
     const T = o.getTurf();
     const ET = E.getTurf();
-    // do_teleport(..., channel = TELEPORT_CHANNEL_QUANTUM)
-    if (ET && !ET.area.noteleport) o.forceMove(ET);
-    if (T && !T.area.noteleport) E.forceMove(T);
+    if (ET) doTeleport(o, ET, { forceMove: true, channel: TELEPORT_CHANNEL_QUANTUM });
+    if (T) doTeleport(E, T, { forceMove: true, channel: TELEPORT_CHANNEL_QUANTUM });
     o.toChat("<span class='warning'>You suddenly find yourself somewhere else!</span>");
     E.toChat("<span class='warning'>You suddenly find yourself somewhere else!</span>");
     // Do not reset the entangled mob while mind control is active

@@ -17,7 +17,7 @@ import { Slime, SLIME_COLOURS } from "../mobs/slime";
 import { Projectile } from "../combat/weapons";
 import { Clothing } from "../items/items";
 import { explosion } from "../explosion";
-import { scatterTeleport } from "../combat/magic";
+import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { doSparks } from "../effects/effects";
 import { defineStatus, applyStatus, hasStatus, removeStatus, statusEffects, type StatusEffect } from "../status_effects";
 import { registerUI } from "../ui";
@@ -345,9 +345,10 @@ export class SlimeCookie extends Item {
         const area = t?.area;
         const spots = area?.turfs.filter((x) => !x.density && !x.contents.some((c) => c.density) && world.level(x.z)?.trait !== "centcom") ?? [];
         if (spots.length) {
-          m.forceMove(pick(spots));
-          doSparks(2, m);
-          m.playSound("sound/effects/phasein.ogg", 50, true);
+          doTeleport(m, pick(spots), { asoundin: "sound/effects/phasein.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
+          const landed = m.getTurf();
+          if (landed) world.spawn("/obj/effect/particle_effect/sparks", landed);
+          m.playSound("sparks", 50, true);
         }
         return;
       }
@@ -595,10 +596,17 @@ stab("bluespace", {
     if (last !== undefined && last - o.health > 5) {
       o.visibleMessage(`<span class='warning'>${e(x.name)} notices the sudden change in ${e(o.name)}'s physical health, and activates!</span>`);
       doSparks(5, o);
-      scatterTeleport(o, 50);
-      o.toChat(`<span class='notice'>${e(x.name)} will take some time to re-align you on the bluespace axis.</span>`);
-      doSparks(5, o);
-      applyStatus(o, "bluespacestabilization");
+      let F = findSafeTurf(o.z, null, true);
+      let range = 0;
+      if (!F) {
+        F = o.getTurf();
+        range = 50;
+      }
+      if (F && doTeleport(o, F, { precision: range, channel: TELEPORT_CHANNEL_BLUESPACE })) {
+        o.toChat(`<span class='notice'>${e(x.name)} will take some time to re-align you on the bluespace axis.</span>`);
+        doSparks(5, o);
+        applyStatus(o, "bluespacestabilization");
+      }
     }
     s.data.health = o.health;
   },

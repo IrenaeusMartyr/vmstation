@@ -25,6 +25,7 @@ import { airOf, airUpdate } from "../atmos/air";
 import { GasMixture } from "../atmos/gas";
 import { pollGhosts } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "./teleport";
 import { pick, prob, rand } from "../util";
 
 const e = escapeHtml;
@@ -249,16 +250,10 @@ export class BluespaceAnomaly extends Anomaly {
   }
 }
 /** do_teleport(M, M's turf, radius) */
+/** do_teleport(M, locate(M.x, M.y, M.z), radius) on the bluespace channel */
 function blink(m: Movable, radius: number) {
   const here = m.getTurf();
-  if (!here) return;
-  for (let i = 0; i < 20; i++) {
-    const t = world.turfAt(here.x + rand(-radius, radius), here.y + rand(-radius, radius), here.z);
-    if (t && !t.density && !t.contents.some((c) => c.density)) {
-      m.forceMove(t);
-      return;
-    }
-  }
+  if (here) doTeleport(m, here, { precision: radius, channel: TELEPORT_CHANNEL_BLUESPACE });
 }
 
 /** The pyroclastic anomaly: puffs out burning plasma, and becomes a fire slime at the end */

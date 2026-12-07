@@ -21,7 +21,9 @@ import { registerUI } from "../ui";
 import { registerEvent } from "../events/events";
 import { priorityAnnounce } from "../announce";
 import { doSparks } from "../effects/effects";
-import { pick, prob } from "../util";
+import { prob } from "../util";
+import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
+import { isMiningLevel, isStationLevel } from "../levels";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
@@ -124,11 +126,12 @@ export class Swarmer extends HostileAnimal {
   }
   /** Not killing, just removing: energy cuffs and a bluespace hop somewhere else on the station */
   async disperse(t: Living) {
-    if (this.z !== world.stationZ && !this.getTurf()?.area.type.includes("mine")) return this.toChat("<span class='warning'>Our bluespace transceiver cannot locate a viable bluespace link, our teleportation abilities are useless in this area.</span>");
+    if (t === this) return;
+    if (!isStationLevel(this.z) && !isMiningLevel(this.z)) return this.toChat("<span class='warning'>Our bluespace transceiver cannot locate a viable bluespace link, our teleportation abilities are useless in this area.</span>");
     this.toChat("<span class='info'>Attempting to remove this being from our presence.</span>");
     if (!(await this.doAfter(30, t, { needHands: false }))) return;
-    const floors = world.level(world.stationZ)?.turfs.filter((x): x is Turf => !!x && x.isType("/turf/open/floor") && !x.density && !x.contents.some((c) => c.density)) ?? [];
-    if (!floors.length) return;
+    const F = findSafeTurf(this.z, null, true);
+    if (!F) return;
     if (t instanceof Human && !t.handcuffed) {
       const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", t);
       t.handcuffed = cuffs;
@@ -137,7 +140,7 @@ export class Swarmer extends HostileAnimal {
     }
     doSparks(4, t);
     this.playSound("sound/effects/sparks4.ogg", 50, true);
-    t.forceMove(pick(floors));
+    doTeleport(t, F, { channel: TELEPORT_CHANNEL_BLUESPACE });
   }
   fabricate(path: string, cost: number) {
     if (this.resources < cost) return this.toChat("<span class='warning'>You do not have the necessary resources to fabricate this object.</span>"), null;

@@ -353,7 +353,7 @@ const STAGE_LOOK: Record<number, [string, string, number, number, number, number
   [STAGE.SIX]: ["icons/effects/352x352", "singularity_s11", -160, 15, 5, 10, 10, 0],
 };
 /** Things the singularity politely ignores */
-const UNEATABLE = ["/mob/dead", "/obj/effect/landmark", "/obj/effect/mapping_helpers", "/obj/effect/accelerated_particle", "/obj/effect/overlay", "/mob/camera"];
+const UNEATABLE = ["/mob/dead", "/obj/effect/nettingportal", "/obj/effect/landmark", "/obj/effect/mapping_helpers", "/obj/effect/accelerated_particle", "/obj/effect/overlay", "/mob/camera"];
 
 export class Singularity extends Obj {
   override type = "/obj/singularity";

@@ -27,6 +27,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { security, priorityAnnounce } from "../announce";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
+import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
 import { pick, prob, rand } from "../util";
 import { isCultist } from "./cult";
 import { Soulstone, ConstructShell, Construct, Shade } from "./constructs";
@@ -394,11 +395,13 @@ export class VeilShifter extends Item {
     from.playSound("sparks", 50, true);
     world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase/out", from, { dir: user.dir });
     const pulled = user.pulling;
-    if (pulled) pulled.forceMove(dest);
-    user.forceMove(dest);
-    if (pulled && !pulled.destroyed) user.startPulling(pulled, true);
-    world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", dest, { dir: user.dir });
-    dest.playSound("sound/effects/phasein.ogg", 25, true);
+    if (pulled) doTeleport(pulled, dest, { channel: TELEPORT_CHANNEL_CULT });
+    if (doTeleport(user, dest, { channel: TELEPORT_CHANNEL_CULT })) {
+      if (pulled && !pulled.destroyed) user.startPulling(pulled, true); // forcemove resets pulls, so we need to re-pull
+      world.spawn("/obj/effect/temp_visual/dir_setting/cult/phase", dest, { dir: user.dir });
+      dest.playSound("sound/effects/phasein.ogg", 25, true);
+      dest.playSound("sparks", 50, true);
+    }
   }
 }
 

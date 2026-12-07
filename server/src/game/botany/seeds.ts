@@ -16,7 +16,7 @@ import type { Reagents } from "../reagents/holder";
 import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { makeSlippery } from "../slippery";
-import { scatterTeleport } from "../combat/magic";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { chemSmokeSpread } from "../reagents/special";
 import { pick, prob, rand } from "../util";
 
@@ -226,9 +226,10 @@ export class TraitGene extends PlantGene {
         const radius = Math.max(Math.round(S.potency / 10), 1);
         const T = C.getTurf();
         C.toChat("<span class='warning'>You slip through spacetime!</span>");
-        scatterTeleport(C, radius);
-        if (prob(50)) scatterTeleport(G, radius);
-        else {
+        if (T) doTeleport(C, T, { precision: radius, channel: TELEPORT_CHANNEL_BLUESPACE });
+        if (prob(50)) {
+          if (T) doTeleport(G, T, { precision: radius, channel: TELEPORT_CHANNEL_BLUESPACE });
+        } else {
           if (T) world.spawn("/obj/effect/decal/cleanable/molten_object", T);
           G.qdel();
         }
@@ -251,8 +252,9 @@ export class TraitGene extends PlantGene {
       case this.is("/datum/plant_gene/trait/teleport"): {
         if (!(target instanceof Living)) return;
         const T = target.getTurf();
-        if (T) world.spawn("/obj/effect/decal/cleanable/molten_object", T);
-        scatterTeleport(target, Math.max(Math.round(S.potency / 10), 1));
+        if (!T) return;
+        world.spawn("/obj/effect/decal/cleanable/molten_object", T); // Leave a pile of goo behind for dramatic effect...
+        doTeleport(target, T, { precision: Math.max(Math.round(S.potency / 10), 1), channel: TELEPORT_CHANNEL_BLUESPACE });
         return;
       }
       case this.is("/datum/plant_gene/trait/noreact"):

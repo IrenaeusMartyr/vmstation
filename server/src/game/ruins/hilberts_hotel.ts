@@ -17,7 +17,7 @@ import { Observer } from "../mobs/observer";
 import { GasAnalyzer } from "../atmos/machines";
 import { Paper } from "../items/paperwork";
 import { doSparks } from "../effects/effects";
-import { findSafeTurf } from "../combat/magic";
+import { findSafeTurf } from "../effects/teleport";
 import { messageAdmins } from "../announce";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";

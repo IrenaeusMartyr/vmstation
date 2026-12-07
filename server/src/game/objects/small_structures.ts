@@ -15,7 +15,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer, notifyGhosts } from "../mobs/observer";
 import { Bodypart } from "../mobs/limbs";
-import { findSafeTurf } from "../combat/magic";
+import { findSafeTurf } from "../effects/teleport";
 import { lit } from "../quirks";
 import { messageAdmins } from "../announce";
 import { SSobj } from "../../controllers/subsystems";

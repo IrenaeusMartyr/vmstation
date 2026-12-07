@@ -22,6 +22,7 @@ import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { pick, prob, timeText } from "../util";
 import { Changeling } from "../antag/changeling";
 
@@ -587,14 +588,7 @@ export class ExplosiveGuardian extends Guardian {
     if (!(t instanceof Living) || !prob(40) || t.anchored || t === this.summoner || this.matches(t)) return true;
     const from = t.getTurf();
     if (from) world.spawn("/obj/effect/temp_visual/guardian/phase/out", from);
-    // do_teleport(M, M, 10): somewhere within ten tiles
-    for (let i = 0; i < 20 && from; i++) {
-      const dest = world.turfAt(from.x + Math.round(Math.random() * 20 - 10), from.y + Math.round(Math.random() * 20 - 10), from.z);
-      if (dest && !dest.density) {
-        t.forceMove(dest);
-        break;
-      }
-    }
+    doTeleport(t, t, { precision: 10, channel: TELEPORT_CHANNEL_BLUESPACE });
     const at = t.getTurf();
     if (at) {
       for (const n of world.turfsInRange(at, 1)) for (const l of n.contents) if (l instanceof Living && l !== this && l !== this.summoner && !this.matches(l)) l.applyDamage(15, "brute");
@@ -877,7 +871,7 @@ export class SupportGuardian extends Guardian {
     world.spawn("/obj/effect/temp_visual/guardian/phase/out", t);
     if (a instanceof Living) a.flashAct();
     a.visibleMessage(`<span class='danger'>${e(a.name)} disappears in a flash of light!</span>`, "<span class='userdanger'>Your vision is obscured by a flash of light!</span>");
-    a.forceMove(this.beacon.getTurf());
+    doTeleport(a, this.beacon, { channel: TELEPORT_CHANNEL_BLUESPACE });
     world.spawn("/obj/effect/temp_visual/guardian/phase", a.getTurf()!);
   }
 }

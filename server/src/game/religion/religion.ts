@@ -1,221 +1,431 @@
-// The clergy update (feature list): religious sects like newer /tg/. the chaplain picks a sect the
-// first time they use their bible. Each sect earns favor its own way and spends it on rites at the altar
+// Bibles (game/objects/items/storage/book.dm) and the station's religion (the GLOB.religion globals and
+// /datum/job/chaplain/after_spawn()). The first chaplain names the religion and its deity, which titles their bible;
+// later chaplains are acolytes of it. A holy person's bible heals the faithful (or knocks some sense out of them),
+// reveals runes, blesses water, purifies unholy water and other bibles, and exorcises cult blades and soulstones.
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import type { Atom } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import { Mob, Stat, Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { Structure } from "../objects/structures";
+import { initial } from "../../engine/typetree";
+import { Storage, equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
-import { Silicon, Cyborg, spawnSilicon } from "../mobs/silicon";
-import { Cell } from "../combat/weapons";
+import { Carbon, Human } from "../mobs/human";
+import { BODYPART_ORGANIC, BODYPART_ROBOTIC, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, getDamagedBodyparts, takeBodypartDamage } from "../mobs/bodyparts";
+import { adjustOrganLoss } from "../medical/organs";
+import { addAntiMagic } from "../combat/anti_magic";
+import { canRead } from "../spells/granters";
+import { getDNA, hasDNA } from "../genetics/dna";
+import { CLOWNMUT } from "../genetics/mutation";
+import { addMoodEvent } from "../mood";
+import { makeBloodProof } from "../forensics";
+import { Soulstone } from "../antag/constructs";
+import { CultBastard } from "../antag/cult_items";
+import { isCultist, removeCultist } from "../antag/cult";
+import { mindOf } from "../mind";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
-import { Stat, Intent } from "../../engine/mob";
-import { Trait } from "../../engine/traits";
-import { mindOf } from "../mind";
+import { pick, prob, pThem, pTheyre } from "../util";
 
-interface Sect {
-  id: string;
-  name: string;
-  desc: string;
-  /** What the bible does when you whack someone on help intent */
-  bless(user: Human, target: Living): boolean;
-  /** Offering something on the altar. Returns favor gained */
-  offer?(item: Item, user: Human): number;
-  rites: { id: string; name: string; desc: string; cost: number; run(user: Human, altar: Altar): void }[];
-}
+const e = escapeHtml;
+const DEFAULT_RELIGION = "Christianity";
+const DEFAULT_DEITY = "Space Jesus";
+/** BRUTELOSS: the suicide is brute damage */
+const BRUTELOSS = 1;
 
-/** The station's religion. `deity` is GLOB.deity, the name the chaplain gave their god */
-export const religion = { sect: null as Sect | null, favor: 0, chaplainCkey: null as string | null, deity: null as string | null };
-
-function heal(target: Living, amt: number) {
-  target.adjustBruteLoss(-amt);
-  target.adjustFireLoss(-amt);
-}
-
-const SECTS: Sect[] = [
-  {
-    id: "puritanism",
-    name: "Puritanism (Default)",
-    desc: "Nanotrasen-approved 2563 branch of Christianity. Your bible heals the faithful, and you gain favor by... praying. Boring, but reliable.",
-    bless(user, target) {
-      if (target instanceof Silicon) return false;
-      heal(target, 10);
-      return true;
-    },
-    offer(item) {
-      return item.isType("/obj/item/reagent_containers/food/snacks") ? 5 : 0;
-    },
-    rites: [
-      { id: "holywater", name: "Bless Water", desc: "Turns the water in containers on the altar into holy water.", cost: 25, run(user, altar) {
-        for (const c of altar.getTurf()?.contents ?? []) { const r = (c as any).reagents; if (r?.has("/datum/reagent/water")) { const n = r.amount("/datum/reagent/water"); r.remove("/datum/reagent/water", n); r.add("/datum/reagent/water/holywater", n); } }
-      } },
-    ],
-  },
-  {
-    id: "technophile",
-    name: "Technophile",
-    desc: "Followers of the Omnissiah. Your bible repairs silicons instead of the meatbags. Feed power cells to the altar for favor.",
-    bless(user, target) {
-      if (!(target instanceof Silicon)) return false;
-      heal(target, 15);
-      return true;
-    },
-    offer(item) {
-      return item instanceof Cell ? Math.round(item.charge / 500) : 0;
-    },
-    rites: [
-      { id: "synthconvert", name: "Synthetic Conversion", desc: "Turns a (willing, buckled or lying) human on the altar into a cyborg.", cost: 200, run(user, altar) {
-        const victim = altar.getTurf()?.contents.find((c) => c instanceof Human && c !== user) as Human | undefined;
-        if (!victim?.client) {
-          user.toChat("<span class='warning'>There's nobody (awake in spirit) on the altar!</span>");
-          religion.favor += 200;
-          return;
-        }
-        const t = victim.getTurf()!;
-        const p = victim.client;
-        victim.visibleMessage(`<span class='warning'>${escapeHtml(victim.name)}'s flesh gives way to the machine!</span>`);
-        spawnSilicon(p, "Cyborg", t);
-        victim.dropAllHeld();
-        victim.qdel();
-        log(LogCategory.Game, `${user.ckey} converted ${p.ckey} into a cyborg via technophile rite`);
-      } },
-    ],
-  },
-  {
-    id: "candle",
-    name: "Ever-Burning Candle",
-    desc: "The candle's flame must never go out. Lit candles on the altar slowly give favor, and your bible blesses people with burn immunity for a while.",
-    bless(user, target) {
-      target.traits.add(Trait.ResistHeat);
-      target.addTimer(() => target.traits.delete(Trait.ResistHeat), 600);
-      target.extinguish();
-      target.toChat("<span class='notice'>You feel the warmth of the eternal flame. Fire can't hurt you for now.</span>");
-      return true;
-    },
-    offer(item) {
-      return item.isType("/obj/item/candle") ? 10 : 0;
-    },
-    rites: [
-      { id: "flame", name: "Rite of the Pyre", desc: "Ignites everyone except the faithful around the altar. Use responsibly (don't).", cost: 150, run(user, altar) {
-        for (const m of world.mobsInView(altar, 2)) if (m instanceof Living && m !== user) { m.adjustFireStacks(3); m.igniteMob(); }
-        log(LogCategory.Attack, `${user.ckey} used the Rite of the Pyre`);
-      } },
-    ],
-  },
-  {
-    id: "greedy",
-    name: "The Greedy God",
-    desc: "Money is holy. Offer cash and ID funds at the altar for favor. Your bible can't heal, but your rites can buy things.",
-    bless() {
-      return false;
-    },
-    offer(item, user) {
-      if (item.isType("/obj/item/stack/spacecash")) return ((item as any).amount ?? 1) * 2;
-      return 0;
-    },
-    rites: [
-      { id: "vend", name: "Holy Vending", desc: "Summons a vending machine of the faithful.", cost: 100, run(user, altar) { world.spawn("/obj/machinery/vending/snack", altar.getTurf()); } },
-    ],
-  },
-];
-
-export class Bible extends Item {
-  override type = "/obj/item/storage/book/bible";
-  override attackSelf(user: Mob) {
-    if (!(user instanceof Human) || user.job !== "Chaplain") return;
-    if (!religion.sect) {
-      user.client?.openWindow({ id: "picker:sect", kind: "picker", title: "Choose your sect", width: 420, height: 380, data: { ui: "sect", action: "pick", arg: "id", options: SECTS.map((s) => ({ id: s.id, name: `${s.name}: ${s.desc}` })) } });
-      return;
-    }
-    user.toChat(`<span class='notice'>Sect: ${escapeHtml(religion.sect.name)}. Favor: ${religion.favor}.</span>`);
-  }
-  override attack(target: Mob, user: Mob) {
-    if (!(user instanceof Human) || user.job !== "Chaplain" || user.intent !== Intent.Help || !(target instanceof Living)) return super.attack(target, user);
-    user.changeNextMove(8);
-    const sect = religion.sect ?? SECTS[0];
-    if (target.stat === Stat.Dead) {
-      user.toChat("<span class='warning'>It's too late for them. Maybe the medbay can help.</span>");
-      return;
-    }
-    if (sect.bless(user, target)) {
-      target.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} heals ${escapeHtml(target.name)} with the power of ${escapeHtml(sect.name.split(" (")[0])}!</span>`);
-      this.playSound("sound/effects/pray_chaplain.ogg", 50, true);
-      religion.favor += 2;
-    } else {
-      // Bible thumping. The original had a chance to give brain damage instead. Still funny
-      if (prob(20)) target.adjustBrainLoss(5);
-      target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} beats ${escapeHtml(target.name)} over the head with ${escapeHtml(this.name)}!</span>`);
-    }
-  }
-}
-
-export class Altar extends Structure {
-  override type = "/obj/structure/altar_of_gods";
-  override attackBy(item: Item, user: Mob) {
-    const sect = religion.sect;
-    if (!sect || !(user instanceof Human) || user.job !== "Chaplain") return super.attackBy(item, user);
-    const favor = sect.offer?.(item, user) ?? 0;
-    if (!favor) {
-      user.toChat(`<span class='warning'>${escapeHtml(sect.name)} has no use for ${escapeHtml(item.name)}.</span>`);
-      return true;
-    }
-    user.unequip(item);
-    item.qdel();
-    religion.favor += favor;
-    user.toChat(`<span class='notice'>You offer ${escapeHtml(item.name)}. Favor: ${religion.favor} (+${favor})</span>`);
-    return true;
-  }
-  override attackHand(user: Mob) {
-    const sect = religion.sect;
-    if (!sect || !(user instanceof Human) || user.job !== "Chaplain") return false;
-    user.client?.openWindow({ id: "picker:rites", kind: "picker", title: `Rites (favor ${religion.favor})`, width: 380, height: 300, data: { ui: "sect", action: "rite", arg: "id", extra: { altar: this.id }, options: sect.rites.map((r) => ({ id: r.id, name: `${r.name} (${r.cost} favor): ${r.desc}` })) } });
-    return true;
-  }
-}
-
-// /datum/job/chaplain/after_spawn(): the chaplain's mind is holy
-world.events.on("jobEquipped", (h: Human, title: string) => {
-  if (title === "Chaplain") mindOf(h).isHoly = true;
-});
-
-registerUI("sect", async (p, action, params) => {
-  const u = p.mob;
-  if (!(u instanceof Human) || u.job !== "Chaplain") return;
-  if (action === "pick" && !religion.sect) {
-    const s = SECTS.find((x) => x.id === params.id);
-    if (!s) return;
-    religion.sect = s;
-    religion.chaplainCkey = u.ckey;
-    world.broadcast(`<span class='notice'><b>The station's religion is now ${escapeHtml(s.name)}.</b></span>`);
-    log(LogCategory.Game, `${u.ckey} chose the sect ${s.name}`);
-  }
-  if (action === "rite") {
-    const s = religion.sect;
-    const r = s?.rites.find((x) => x.id === params.id);
-    const altar = world.get(Number(params.altar));
-    if (!s || !r || !(altar instanceof Altar) || !u.adjacent(altar)) return;
-    if (religion.favor < r.cost) {
-      u.toChat("<span class='warning'>You don't have enough favor!</span>");
-      return;
-    }
-    u.say(`O great ${s.name.split(" (")[0]}, hear my plea!`);
-    if (!(await u.doAfter(50, altar))) return;
-    religion.favor -= r.cost;
-    r.run(u, altar);
-  }
-});
+/** GLOB.religion, GLOB.deity, GLOB.bible_name, GLOB.bible_icon_state, GLOB.bible_item_state */
+export const religion = { name: null as string | null, deity: null as string | null, bibleName: null as string | null, bibleIconState: null as string | null, bibleItemState: null as string | null };
 
 world.events.on("roundStart", () => {
-  religion.sect = null;
-  religion.favor = 0;
+  religion.name = religion.deity = religion.bibleName = religion.bibleIconState = religion.bibleItemState = null;
 });
 
+// If you get these lists not matching in size, there will be runtimes. If your bible has no custom item state, use
+// one of the existing ones
+const BIBLE_NAMES = ["Bible", "Quran", "Scrapbook", "Burning Bible", "Clown Bible", "Banana Bible", "Creeper Bible", "White Bible", "Holy Light", "The God Delusion", "Tome", "The King in Yellow", "Ithaqua", "Scientology", "Melted Bible", "Necronomicon", "Insulationism"];
+const BIBLE_STATES = ["bible", "koran", "scrapbook", "burning", "honk1", "honk2", "creeper", "white", "holylight", "atheist", "tome", "kingyellow", "ithaqua", "scientology", "melted", "necronomicon", "insuls"];
+const BIBLE_ITEM_STATES = ["bible", "koran", "scrapbook", "burning", "honk1", "honk2", "creeper", "white", "holylight", "atheist", "tome", "kingyellow", "ithaqua", "scientology", "melted", "necronomicon", "kingyellow"];
+
+const isHolyPerson = (m: Mob) => !!m.mind && mindOf(m).isHoly;
+
+/** bible_check(): the bible, if held, might protect against certain things */
+export function bibleCheck(m: Mob): Bible | null {
+  const B = m.contents.find((c): c is Bible => c instanceof Bible) ?? null;
+  return B && m.isHolding(B) ? B : null;
+}
+
+/** /obj/item/storage/book: a hollowed book */
+export class HollowBook extends Storage {
+  override type = "/obj/item/storage/book";
+  title = "book";
+
+  override attackSelf(user: Mob) {
+    user.toChat(`<span class='notice'>The pages of ${e(this.title)} have been cut out!</span>`);
+  }
+}
+
+/** /obj/item/storage/book/bible */
+export class Bible extends HollowBook {
+  override type = "/obj/item/storage/book/bible";
+  deityName = "Christ";
+
+  override initialize() {
+    super.initialize();
+    addAntiMagic(this, false, true);
+  }
+
+  /** suicide_act() */
+  suicideAct(user: Mob): number {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is offering ${pThem(user)}self to ${e(this.deityName)}! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    return BRUTELOSS;
+  }
+
+  /** The chaplain picks the bible's style, once a round */
+  override attackSelf(H: Mob) {
+    if (!(H instanceof Human) || !canRead(H, this)) {
+      return;
+    }
+    if (!religion.bibleIconState && H.job === "Chaplain") {
+      const rows = BIBLE_NAMES.map((nicename, i) => `<tr><td><a href='#' data-act='seticon' data-p='${JSON.stringify({ src: this.id, i })}'>${e(nicename)}</a></td></tr>`).join("");
+      const dat = `<center><h2>Pick a bible style</h2></center><table>${rows}</table>`;
+      H.client?.openWindow({ id: "editicon", kind: "browse", title: "Pick Bible Style", width: 250, height: 650, data: { html: dat } });
+    }
+  }
+
+  /** Topic(): a style picked */
+  setIcon(user: Mob, i: number): void {
+    if (user.incapacitated() || !(user.adjacent(this) || user.holds(this)) || religion.bibleIconState || !BIBLE_STATES[i]) {
+      return;
+    }
+    const biblename = BIBLE_NAMES[i];
+    this.iconState = BIBLE_STATES[i];
+    this.itemState = BIBLE_ITEM_STATES[i];
+    if ((this.iconState === "honk1" || this.iconState === "honk2") && user instanceof Human) {
+      if (hasDNA(user)) {
+        getDNA(user).addMutation(CLOWNMUT);
+      }
+      const mask = world.spawn<Item>("/obj/item/clothing/mask/gas/clown_hat", user);
+      if (!user.equipToSlot(mask, "wear_mask")) {
+        mask.qdel();
+      }
+    }
+    if (this.iconState === "insuls" && user instanceof Human) {
+      const insuls = world.spawn<Item>("/obj/item/clothing/gloves/color/fyellow", user);
+      insuls.name = "insuls";
+      insuls.desc = "A mere copy of the true insuls.";
+      insuls.siemensCoefficient = 0.99999;
+      user.equipToSlot(insuls, "gloves");
+    }
+    religion.bibleIconState = this.iconState;
+    religion.bibleItemState = this.itemState;
+    log(LogCategory.Game, `religion_book: ${biblename}`);
+    user.client?.closeWindow("editicon");
+  }
+
+  /** bless(): heals ten brute and burn from each hurt organic limb; robotic limbs refuse it */
+  private bless(H: Human, user: Mob): boolean {
+    if (H.bodyparts.some((BP) => BP.status === BODYPART_ROBOTIC)) {
+      user.toChat(`<span class='warning'>${e(this.deityName)} refuses to heal this metallic taint!</span>`);
+      return false;
+    }
+    const healAmt = 10;
+    const hurtLimbs = getDamagedBodyparts(H, true, true, false, BODYPART_ORGANIC);
+    if (hurtLimbs.length) {
+      for (const affecting of hurtLimbs) {
+        if (affecting.healDamage(healAmt, healAmt, 0, BODYPART_ORGANIC)) {
+          H.updateIcon();
+        }
+      }
+      H.visibleMessage(`<span class='notice'>${e(user.name)} heals ${e(H.name)} with the power of ${e(this.deityName)}!</span>`);
+      H.toChat(`<span class='boldnotice'>May the power of ${e(this.deityName)} compel you to be healed!</span>`);
+      this.playSound("punch", 25, true, -1);
+      addMoodEvent(H, "blessing", "blessing");
+    }
+    return true;
+  }
+
+  override attack(M: Mob, user: Mob) {
+    this.bibleAttack(M, user, true);
+  }
+
+  protected bibleAttack(M: Mob, user: Mob, healMode: boolean): void {
+    if (!(user instanceof Human) || user.hasTrait(Trait.MonkeyLike)) {
+      user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+      return;
+    }
+    if (user.hasTrait(Trait.Clumsy) && prob(50)) {
+      user.toChat(`<span class='danger'>${e(this.name)} slips out of your hand and hits your head.</span>`);
+      takeBodypartDamage(user, 10);
+      user.unconscious(400);
+      return;
+    }
+    if (!isHolyPerson(user)) {
+      user.toChat("<span class='danger'>The book sizzles in your hands.</span>");
+      takeBodypartDamage(user, 0, 10);
+      return;
+    }
+    if (!healMode) {
+      super.attack(M, user);
+      return;
+    }
+    if (!(M instanceof Living)) {
+      return;
+    }
+    if (M.stat !== Stat.Dead) {
+      if (user === M) {
+        user.toChat("<span class='warning'>You can't heal yourself!</span>");
+        return;
+      }
+      let smack = true;
+      if (M instanceof Human && prob(60) && this.bless(M, user)) {
+        smack = false;
+      } else if (M instanceof Carbon) {
+        if (!(M as Carbon & { slots?: Record<string, Item | null | undefined> }).slots?.head?.isType("/obj/item/clothing/head/helmet")) {
+          adjustOrganLoss(M, "brain", 5, 60);
+          M.toChat("<span class='danger'>You feel dumber.</span>");
+        }
+      }
+      if (smack) {
+        M.visibleMessage(`<span class='danger'>${e(user.name)} beats ${e(M.name)} over the head with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} beats ${e(M.name)} over the head with ${e(this.name)}!</span>`);
+        this.playSound("punch", 25, true, -1);
+        log(LogCategory.Attack, `${user.ckey}/${user.name} attacked ${M.ckey ?? "npc"}/${M.name} with ${this.name}`);
+      }
+    } else {
+      M.visibleMessage(`<span class='danger'>${e(user.name)} smacks ${e(M.name)}'s lifeless corpse with ${e(this.name)}.</span>`);
+      this.playSound("punch", 25, true, -1);
+    }
+  }
+
+  override afterAttack(A: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
+    super.afterAttack(A, user, proximity, params);
+    if (!proximity) {
+      return;
+    }
+    const holy = isHolyPerson(user);
+    if (A.isType("/turf/open/floor")) {
+      user.toChat("<span class='notice'>You hit the floor with the bible.</span>");
+      if (holy) {
+        for (const T of world.turfsInRange(user.getTurf()!, 2)) {
+          for (const R of T.contents) {
+            if (R.isType("/obj/effect/rune")) {
+              R.invisibility = 0;
+            }
+          }
+        }
+      }
+    }
+    if (holy) {
+      this.blessContents(A, user);
+    }
+    if (A instanceof CultBastard && !isCultist(user)) {
+      void this.exorciseSword(A, user);
+    } else if (A instanceof Soulstone && !isCultist(user)) {
+      void this.exorciseSoulstone(A, user);
+    }
+  }
+
+  /** Blesses all the water in a container, purifies unholy water, and conforms other bibles to this one */
+  private blessContents(A: Atom, user: Mob): void {
+    const R = (A as Atom & { reagents?: import("../reagents/holder").Reagents | null }).reagents;
+    if (R?.has("/datum/reagent/water")) {
+      user.toChat(`<span class='notice'>You bless ${e(A.name)}.</span>`);
+      const water2holy = R.amount("/datum/reagent/water");
+      R.delReagent("/datum/reagent/water");
+      R.add("/datum/reagent/water/holywater", water2holy);
+    }
+    if (R?.has("/datum/reagent/fuel/unholywater")) {
+      user.toChat(`<span class='notice'>You purify ${e(A.name)}.</span>`);
+      const unholy2clean = R.amount("/datum/reagent/fuel/unholywater");
+      R.delReagent("/datum/reagent/fuel/unholywater");
+      R.add("/datum/reagent/water/holywater", unholy2clean);
+    }
+    if (A instanceof Bible && !(A instanceof SyndicateTome)) {
+      user.toChat(`<span class='notice'>You purify ${e(A.name)}, conforming it to your belief.</span>`);
+      A.name = this.name;
+      A.iconState = this.iconState;
+      A.itemState = this.itemState;
+    }
+  }
+
+  private async exorciseSword(sword: CultBastard, user: Mob): Promise<void> {
+    user.toChat(`<span class='notice'>You begin to exorcise ${e(sword.name)}.</span>`);
+    this.playSound("sound/hallucinations/veryfar_noise.ogg", 40, true);
+    if (!(await user.doAfter(40, sword))) {
+      return;
+    }
+    this.playSound("sound/effects/pray_chaplain.ogg", 60, true);
+    for (const SS of sword.contents.filter((c): c is Soulstone => c instanceof Soulstone)) {
+      SS.usability = true;
+      for (const EX of SS.contents.filter((c) => c.isType("/mob/living/simple_animal/shade")) as Mob[]) {
+        removeCultist(EX, true, false);
+        EX.iconState = "ghost1";
+        EX.name = `Purified ${EX.name}`;
+      }
+      SS.releaseShades(user);
+      SS.qdel();
+    }
+    world.spawn("/obj/item/nullrod/claymore", sword.getTurf());
+    user.visibleMessage(`<span class='notice'>${e(user.name)} has purified ${e(sword.name)}!</span>`);
+    sword.qdel();
+  }
+
+  private async exorciseSoulstone(SS: Soulstone, user: Mob): Promise<void> {
+    if (SS.purified) {
+      return;
+    }
+    user.toChat(`<span class='notice'>You begin to exorcise ${e(SS.name)}.</span>`);
+    this.playSound("sound/hallucinations/veryfar_noise.ogg", 40, true);
+    if (!(await user.doAfter(40, SS))) {
+      return;
+    }
+    this.playSound("sound/effects/pray_chaplain.ogg", 60, true);
+    SS.usability = true;
+    SS.purified = true;
+    SS.iconState = "purified_soulstone";
+    for (const M of SS.contents) {
+      if (M instanceof Mob && M.mind) {
+        SS.iconState = "purified_soulstone2";
+      }
+    }
+    for (const EX of SS.contents.filter((c) => c.isType("/mob/living/simple_animal/shade")) as Mob[]) {
+      EX.iconState = "ghost1";
+      EX.name = `Purified ${String(initial(EX.type, "name") ?? "shade")}`;
+    }
+    user.visibleMessage(`<span class='notice'>${e(user.name)} has purified ${e(SS.name)}!</span>`);
+  }
+}
+
+/** /obj/item/storage/book/bible/syndicate: makes its first reader holy, at the cost of a bite */
+export class SyndicateTome extends Bible {
+  override type = "/obj/item/storage/book/bible/syndicate";
+  uses = 1;
+
+  override initialize() {
+    super.initialize();
+    makeBloodProof(this);
+  }
+
+  override attackSelf(H: Mob) {
+    if (!this.uses || !(H instanceof Human)) {
+      return;
+    }
+    mindOf(H).isHoly = true;
+    this.uses--;
+    H.toChat("<span class='userdanger'>You try to open the book AND IT BITES YOU!</span>");
+    this.playSound("sound/effects/snap.ogg", 50, true);
+    H.applyDamage(5, "brute", pick([BODY_ZONE_L_ARM, BODY_ZONE_R_ARM]));
+    H.toChat("<span class='notice'>Your name appears on the inside cover, in blood.</span>");
+    this.desc = `${this.desc ?? ""}<span class='warning'>The name ${e(H.realName)} is written in blood inside the cover.</span>`;
+  }
+
+  override attack(M: Mob, user: Mob) {
+    this.bibleAttack(M, user, user.intent === Intent.Help);
+  }
+}
+
+/** The holy book's title for a religion (after_spawn()'s switch) */
+function bookNameFor(newReligion: string, H: Human, B: Bible): string {
+  switch (newReligion.toLowerCase()) {
+    case "christianity": // DEFAULT_RELIGION
+      return pick(["The Holy Bible", "The Dead Sea Scrolls"]);
+    case "buddhism":
+      return "The Sutras";
+    case "clownism": case "honkmother": case "honk": case "honkism": case "comedy":
+      return pick(["The Holy Joke Book", "Just a Prank", "Hymns to the Honkmother"]);
+    case "chaos":
+      return "The Book of Lorgar";
+    case "cthulhu":
+      return "The Necronomicon";
+    case "hinduism":
+      return "The Vedas";
+    case "homosexuality":
+      return pick(["Guys Gone Wild", "Coming Out of The Closet"]);
+    case "imperium":
+      return "Uplifting Primer";
+    case "islam":
+      return "Quran";
+    case "judaism":
+      return "The Torah";
+    case "lampism":
+      return "Fluorescent Incandescence";
+    case "lol": case "wtf": case "gay": case "penis": case "ass": case "poo": case "badmin": case "shitmin": case "deadmin": case "cock": case "cocks": case "meme": case "memes":
+      adjustOrganLoss(H, "brain", 100);
+      return pick(["Woodys Got Wood: The Aftermath", "War of the Cocks", "Sweet Bro and Hella Jef: Expanded Edition", "F.A.T.A.L. Rulebook"]);
+    case "monkeyism": case "apism": case "gorillism": case "primatism":
+      return pick(["Going Bananas", "Bananas Out For Harambe"]);
+    case "mormonism":
+      return "The Book of Mormon";
+    case "pastafarianism":
+      return "The Gospel of the Flying Spaghetti Monster";
+    case "rastafarianism": case "rasta":
+      return "The Holy Piby";
+    case "satanism":
+      return "The Unholy Bible";
+    case "science":
+      return pick(["Principle of Relativity", "Quantum Enigma: Physics Encounters Consciousness", "Programming the Universe", "Quantum Physics and Theology", "String Theory for Dummies", "How To: Build Your Own Warp Drive", "The Mysteries of Bluespace", "Playing God: Collector's Edition"]);
+    case "scientology":
+      return pick(["The Biography of L. Ron Hubbard", "Dianetics"]);
+    case "servicianism": case "partying":
+      B.deityName = pick(["Servicia", "Space Bacchus", "Space Dionysus"]);
+      B.desc = "Happy, Full, Clean. Live it and give it.";
+      return "The Tenets of Servicia";
+    case "subgenius":
+      return "Book of the SubGenius";
+    case "toolboxia": case "greytide":
+      return pick(["Toolbox Manifesto", "iGlove Assistants"]);
+    case "weeaboo": case "kawaii":
+      return pick(["Fanfiction Compendium", "Japanese for Dummies", "The Manganomicon", "Establishing Your O.T.P"]);
+    default:
+      return `The Holy Book of ${newReligion}`;
+  }
+}
+
+/** /datum/job/chaplain/after_spawn(): the chaplain is holy, and founds the station's religion or joins it */
+world.events.on("jobEquipped", (H: Human, title: string) => {
+  if (title !== "Chaplain") {
+    return;
+  }
+  if (H.mind) {
+    mindOf(H).isHoly = true;
+  }
+  const B = world.spawn<Bible>("/obj/item/storage/book/bible/booze", H);
+  if (religion.name) {
+    B.deityName = religion.deity ?? B.deityName;
+    B.name = religion.bibleName ?? B.name;
+    if (religion.bibleIconState) {
+      B.iconState = religion.bibleIconState;
+    }
+    if (religion.bibleItemState) {
+      B.itemState = religion.bibleItemState;
+    }
+    H.toChat(`There is already an established religion onboard the station. You are an acolyte of ${e(religion.deity ?? "")}. Defer to the Chaplain.`);
+    equipInOneOfSlots(H, B, [["backpack", SLOT_IN_BACKPACK]]);
+    const N = world.spawn<Item>(holyWeaponTypeHook.get() ?? "/obj/item/nullrod", H);
+    H.putInHands(N);
+    return;
+  }
+  const names = H.client?.prefs.customNames;
+  const newReligion = names?.religion || DEFAULT_RELIGION;
+  B.deityName = names?.deity || DEFAULT_DEITY;
+  B.name = bookNameFor(newReligion, H, B);
+  religion.name = newReligion;
+  religion.bibleName = B.name;
+  religion.deity = B.deityName;
+  equipInOneOfSlots(H, B, [["backpack", SLOT_IN_BACKPACK]]);
+  log(LogCategory.Game, `religion_name: ${newReligion}; religion_deity: ${B.deityName}`);
+});
+
+/** GLOB.holy_weapon_type, owned by the null rod */
+export const holyWeaponTypeHook: { get(): string | null } = { get: () => null };
+
+registerUI("editicon", (p, _action, params) => {
+  const B = world.get(Number(params.src));
+  if (p.mob && B instanceof Bible) {
+    B.setIcon(p.mob, Number(params.i));
+  }
+});
+
+registerType("/obj/item/storage/book", HollowBook);
 registerType("/obj/item/storage/book/bible", Bible);
-registerType("/obj/structure/altar_of_gods", Altar);
-void Cyborg;
-void ({} as Atom);
+registerType("/obj/item/storage/book/bible/syndicate", SyndicateTome);

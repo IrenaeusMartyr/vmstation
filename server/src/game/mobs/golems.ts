@@ -21,6 +21,7 @@ import { explosion } from "../explosion";
 import { addMoodEvent } from "../mood";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
+import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { pick, prob, rand } from "../util";
 import { registerUI } from "../ui";
 import { createSpell, addSpell, removeSpell } from "../spells/spell";
@@ -89,15 +90,7 @@ const cooldown = (h: Human, key: string, ms: number) => {
 const cooldowns = new WeakMap<Human, Map<string, number>>();
 const randomTeleport = (h: Human, range: number) => {
   const t = h.getTurf();
-  if (!t) return;
-  for (let i = 0; i < 30; i++) {
-    const d = world.turfAt(t.x + rand(-range, range), t.y + rand(-range, range), t.z);
-    if (d && !d.density && !d.contents.some((c) => c.density)) {
-      h.forceMove(d);
-      d.playSound("sound/weapons/emitter2.ogg", 50, true);
-      return;
-    }
-  }
+  if (t) doTeleport(h, t, { precision: range, asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
 };
 const golemAction = (h: Human, id: string, name: string, icon: string, state: string, use: () => void) => h.addAction({ id, name, icon, state, use });
 
@@ -285,6 +278,7 @@ function reactiveTeleport(h: Human) {
   if (!cooldown(h, "reactive_teleport", 10_000)) return;
   h.visibleMessage(`<span class='warning'>${e(h.name)} teleports!</span>`, "<span class='danger'>You destabilize and teleport!</span>");
   world.spawn("/obj/effect/particle_effect/sparks", h.getTurf()!);
+  h.playSound("sparks", 50, true);
   randomTeleport(h, 6);
 }
 golem("bananium golem", { prefix: "Bananium", infoText: "As a <span class='danger'>Bananium Golem</span>, you are made for pranking. Your body emits natural honks, and you can barely even hurt people when punching them. Your skin also bleeds banana peels when damaged.", nameFn: () => pick(namesFile("clown")).toUpperCase() }, {

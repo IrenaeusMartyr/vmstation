@@ -365,7 +365,7 @@ B[S + "monophobia"] = {
     }
   },
 };
-B[S + "discoordination"] = { gain: (t) => void t.owner.traits.add("monkeylike" as Trait), lose: (t) => void t.owner.traits.delete("monkeylike" as Trait) };
+B[S + "discoordination"] = { gain: (t) => void t.owner.traits.add(Trait.MonkeyLike), lose: (t) => void t.owner.traits.delete(Trait.MonkeyLike) };
 B[S + "pacifism"] = { gain: (t) => void t.owner.traits.add(Trait.Pacifism), lose: (t) => void t.owner.traits.delete(Trait.Pacifism) };
 B[S + "hypnotic_stupor"] = {
   // now and then a trance without the stun (apply_status_effect(trance, rand(100,300), FALSE))
