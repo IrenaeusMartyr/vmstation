@@ -5,6 +5,7 @@
 // tip and grenades for an explosive lance with an alt-click war cry; the Grey Tide sends out illusions of its wielder.
 // Demonic pitchforks burn anyone with a soul who isn't a devil, and the ascended one blasts walls apart. The vibro sword
 // parries everything and deflects bullets wielded.
+import { addJousting, getJousting } from "../components/jousting";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item, type AttackType } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -210,6 +211,21 @@ export class Spear extends TwoHanded {
   override type = "/obj/item/twohanded/spear";
   warCry = "AAAAARGH!!!";
   iconPrefix = "spearglass";
+
+  override initialize() {
+    super.initialize();
+    addJousting(this);
+  }
+
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    getJousting(this)?.onEquip(user);
+  }
+
+  override dropped(user: Mob) {
+    super.dropped(user);
+    getJousting(this)?.onDrop(user);
+  }
 
   override updateIconState() {
     this.iconState = `${this.iconPrefix}${this.wielded ? 1 : 0}`;

@@ -8,7 +8,6 @@ import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { Turf } from "../../engine/turf";
-import { isLitFlame } from "../items/gear";
 import { addHiddenprint } from "../forensics";
 import { Floor } from "./turfs";
 
@@ -88,7 +87,7 @@ world.events.on("cleanAct", (A: Atom) => {
 
 // attackby_react(): anything hot sets it off
 world.events.on("itemUsedOn", (thing: Item, user: Mob, target: Atom) => {
-  if (target instanceof Turf && coated.has(target) && isLitFlame(thing)) {
+  if (target instanceof Turf && coated.has(target) && thing.isHot()) {
     thermiteMelt(target, user);
   }
 });

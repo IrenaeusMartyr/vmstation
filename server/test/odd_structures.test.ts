@@ -77,9 +77,9 @@ test("odd structures", async () => {
   assert.ok(out.handled && h.held.some((i: any) => i?.isType("/obj/item/reagent_containers/food/drinks/sillycup")), "a paper cup");
   assert.equal(cooler.paperCups, 24);
 
-  // The firepit
+  // The firepit: Initialize() toggles it, so it starts out cold, and touching a cold one does nothing
   const pit = world.spawn<any>("/obj/structure/firepit", here);
-  assert.ok(pit.active && pit.lightRange === 8);
+  assert.ok(!pit.active && pit.lightRange === 0 && pit.iconState === "firepit");
   pit.attackHand(h);
   assert.ok(!pit.active);
 });

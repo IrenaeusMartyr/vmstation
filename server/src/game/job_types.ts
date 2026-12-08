@@ -16,7 +16,7 @@ import { minorAnnounce } from "./announce";
 import { SSticker } from "./ticker";
 import { isHoliday } from "./holidays";
 import { newArt } from "./combat/martial";
-import { Cigarette } from "./items/gear";
+import { Cigarette } from "./items/smoking";
 import { getDNA, hasDNA } from "./genetics/dna";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "./items/storage";
 import { IdCard } from "./items/items";
@@ -178,7 +178,7 @@ registerJobOutfit("/datum/outfit/job/detective", {
   post: (H) => {
     const cig = H.slots.wear_mask;
     // Some species specific changes can mess this up (plasmamen)
-    if (cig instanceof Cigarette) cig.light(null);
+    if (cig instanceof Cigarette) cig.light();
   },
 });
 

@@ -29,7 +29,7 @@ import { Wires, isWireTool, WIRE_THROW, WIRE_SHOCK, WIRE_SPEAKER, WIRE_CONTRABAN
 import { componentParts, VENDING_NAMES_PATHS, type BoardState } from "./construction";
 import { Storage } from "../items/storage";
 import { Snack } from "../reagents/containers";
-import { Lighter } from "../items/gear";
+import type { Lighter } from "../items/smoking";
 import { Grenade } from "../combat/weapons";
 import { Flashlight } from "../items/items";
 
@@ -735,7 +735,7 @@ export class Vending extends Machinery implements UIHost {
 
   /** pre_throw(): readies a thrown item; the subtypes light, prime and switch things on */
   preThrow(I: Item) {
-    if (this.isType("/obj/machinery/vending/cigarette") && I instanceof Lighter) I.setLit(true);
+    if (this.isType("/obj/machinery/vending/cigarette") && I.isType("/obj/item/lighter")) (I as Lighter).setLit(true);
     else if (this.isType("/obj/machinery/vending/security")) {
       if (I instanceof Grenade) I.preprime(null);
       else if (I instanceof Flashlight) {

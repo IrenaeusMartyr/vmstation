@@ -309,17 +309,45 @@ export class ChemSmokeSpread extends SmokeSpread {
     }
     return this;
   }
+  /** Where the first puff appears: its location */
+  protected startLocation(): Atom | null {
+    return this.location;
+  }
   override start() {
     const mixcolor = this.chemholder.mixColor();
     if (this.holder) this.location = this.holder.getTurf();
-    if (!this.location) return;
-    const S = world.spawn<ChemSmoke>(this.effectType, this.location);
+    const where = this.startLocation();
+    if (!where) return;
+    const S = world.spawn<ChemSmoke>(this.effectType, where);
     // One unit can't be split
     if (this.chemholder.total > 1) this.chemholder.copyTo(S.reagents, this.chemholder.total);
     if (mixcolor) S.color = mixcolor;
     S.amount = this.amount;
     // Spread straight away, so the smoke attacks mobs at once
     if (S.amount) S.spreadSmoke();
+  }
+}
+
+/**
+ * /datum/effect_system/smoke_spread/chem/smoke_machine: faint smoke carrying up to twenty units of a copy, which uses
+ * up a little more of the source the less efficient its maker is. It starts wherever it's told, even inside a mob (the
+ * vape's), and spreads from that turf
+ */
+export class SmokeMachineSpread extends ChemSmokeSpread {
+  private loc: Atom | null = null;
+  constructor() {
+    super();
+    this.effectType = "/obj/effect/particle_effect/smoke/chem/smoke_machine";
+  }
+  setUpMachine(carry: Reagents, setting = 1, efficiency = 10, loc: Atom | null = null) {
+    this.amount = setting;
+    carry.copyTo(this.chemholder, 20);
+    carry.removeAny((this.amount * 16) / efficiency);
+    this.loc = loc;
+    return this;
+  }
+  protected override startLocation(): Atom | null {
+    return this.holder ? this.location : this.loc;
   }
 }
 

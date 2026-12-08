@@ -21,7 +21,7 @@ import { ExtractionPod, SupplyPod, STYLE_SYNDICATE, launchPod } from "../cargo/s
 import { HardDrive } from "../computers/hardware";
 import { Program, link, registerProgram } from "../computers/programs";
 import { Box } from "../items/fancy";
-import { Cigarette } from "../items/gear";
+import type { Cigarette } from "../items/smoking";
 import { Paper } from "../items/paperwork";
 import { canHeartattack, setHeartattack } from "../medical/internal_organs/heart";
 import { powerFail } from "../power/power_failure";
@@ -340,7 +340,8 @@ class ContractorPartnerItem extends ContractorItem {
     equipOutfit(partner, "/datum/outfit/contractor_partner");
     // Their cigarette comes pre-lit
     const cig = partner.slots.wear_mask;
-    if (cig instanceof Cigarette) cig.light(null);
+    // Checked by type path: this module loads before the smoking code can
+    if (cig?.isType("/obj/item/clothing/mask/cigarette")) (cig as Cigarette).light();
     const arrivalPod = world.spawn<SupplyPod>("/obj/structure/closet/supplypod", null);
     arrivalPod.setStyle(STYLE_SYNDICATE);
     arrivalPod.explosionSize = [0, 0, 0, 1];

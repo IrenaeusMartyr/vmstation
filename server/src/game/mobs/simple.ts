@@ -169,7 +169,6 @@ export class SimpleAnimal extends Living {
   attacktext = "attacks";
   attackSound: string | null = null;
   friendlyVerb = "nuzzles";
-  butcherResults: Record<string, number> | null = null;
   /** Don't need air/temperature (carp live in space) */
   atmosRequirements: Record<string, number> | null = null;
   minbodytemp = 250;
@@ -540,25 +539,6 @@ export class SimpleAnimal extends Living {
 
   override hudData(): HudPacket {
     return { kind: "simple", intent: this.intent, health: this.healthHud(), actions: this.actionButtons(), alerts: this.thrownAlerts() };
-  }
-
-  /** Butchering with a sharp thing (the original needed a knife) */
-  override attackBy(item: Item, user: Mob) {
-    if (this.stat === Stat.Dead && item.sharpness && this.butcherResults && user.intent === Intent.Harm) {
-      void (async () => {
-        user.toChat(`<span class='notice'>You begin to butcher ${escapeHtml(this.name)}...</span>`);
-        if (!(await user.doAfter(40, this))) return;
-        const t = this.getTurf();
-        for (const [p, n] of Object.entries(this.butcherResults ?? {})) for (let i = 0; i < Number(n); i++) world.spawn(p, t);
-        // Removed, so gibbing doesn't drop them again
-        this.butcherResults = null;
-        user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} butchers ${escapeHtml(this.name)}.</span>`);
-        this.harvest(user);
-        this.gib();
-      })();
-      return true;
-    }
-    return super.attackBy(item, user);
   }
 }
 

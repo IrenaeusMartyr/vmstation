@@ -37,7 +37,7 @@ test("showcases, fireplaces, bonfires and the hoop", async () => {
   // A fireplace needs fuel, then a flame
   const fp = world.spawn<any>("/obj/structure/fireplace", at(2));
   const lighter = world.spawn<any>("/obj/item/weldingtool", at(0));
-  lighter.heat = 3800;
+  lighter.toggle(null);
   fp.attackBy(lighter, u);
   assert.ok(!fp.lit, "no fuel");
   const wood = world.spawn<any>("/obj/item/stack/sheet/mineral/wood", at(0), { amount: 5 });

@@ -1,6 +1,7 @@
 // Everyday gear that was just sitting there doing nothing: medical stacks, fire extinguishers, paper bins,
 // implanters, energy swords, two-handed weapons, lighters + cigarettes, the bike horn, pinpointers, the GPS,
 // mesons/thermals, monkey cubes, crayons and stethoscopes. Each one a little port of its original .dm
+import { getButchering } from "../components/butchering";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -553,6 +554,8 @@ export class Chainsaw extends TwoHanded {
     this.throwforce = this.on ? this.forceOn : off;
     this.iconState = `chainsaw_${this.on ? "on" : "off"}`;
     this.hitsound = this.on ? "sound/weapons/chainsawhit.ogg" : "swing_hit";
+    const butchering = getButchering(this);
+    if (butchering) butchering.butcheringEnabled = this.on;
     user.updateInhands?.();
   }
 
@@ -568,76 +571,6 @@ export class Doomslayer extends Chainsaw {
     owner.visibleMessage(`<span class='danger'>Ranged attacks just make ${escapeHtml(owner.name)} angrier!</span>`);
     this.playSound(pick(["sound/weapons/bulletflyby.ogg", "sound/weapons/bulletflyby2.ogg", "sound/weapons/bulletflyby3.ogg"]), 75, true);
     return true;
-  }
-}
-
-// ---- lighters and smokes ----
-export class Lighter extends Item {
-  override type = "/obj/item/lighter";
-  lit = false;
-  /** set_lit(): a lit lighter burns what it hits */
-  setLit(lit: boolean) {
-    this.lit = lit;
-    this.force = lit ? 5 : 0;
-    this.damtype = lit ? "fire" : "brute";
-    this.hitSound = lit ? "sound/items/welder.ogg" : "swing_hit";
-    this.lightRange = lit ? 1 : 0;
-    this.lightColor = "#ffcc66";
-    const base = this.iconState.replace(/_on$/, "");
-    this.iconState = lit ? `${base}_on` : base;
-  }
-  /** is_hot(): only lit */
-  override isHot(): number {
-    return this.lit ? this.heat : 0;
-  }
-  override attackSelf(user: Mob) {
-    this.setLit(!this.lit);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.lit ? "lights" : "snuffs"} ${escapeHtml(this.name)}.</span>`);
-  }
-}
-export function isLitFlame(item: Item | null | undefined) {
-  return !!item && ((item instanceof Lighter && item.lit) || (item as Item & { welding?: boolean }).welding === true || (item instanceof Cigarette && item.lit) || ((item as Item & { isHot?(): number }).isHot?.() ?? 0) > 0);
-}
-
-export class Cigarette extends Item {
-  override type = "/obj/item/clothing/mask/cigarette";
-  lit = false;
-  /** is_hot(): only lit */
-  override isHot(): number {
-    return this.lit ? this.heat : 0;
-  }
-  smoketime = 180;
-  iconOn = "cigon";
-  iconOff = "cigoff";
-  override attackBy(item: Item, user: Mob) {
-    if (!this.lit && isLitFlame(item)) {
-      this.light(user);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  light(user: Mob | null) {
-    this.lit = true;
-    this.iconState = this.iconOn;
-    this.lightRange = 1;
-    this.lightColor = "#ffaa55";
-    user?.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} lights ${escapeHtml(this.name)}.</span>`);
-    SSobj.processing.add(this);
-  }
-  process(seconds: number) {
-    if (!this.lit) return PROCESS_KILL;
-    this.smoketime -= seconds;
-    // Smoking it: a little nicotine if its in someones mouth
-    const smoker = this.loc instanceof Human && this.loc.slots.wear_mask === this ? this.loc : null;
-    if (smoker) (smoker as unknown as { reagents?: { add(p: string, n: number): number } }).reagents?.add("/datum/reagent/drug/nicotine", 0.1 * seconds);
-    if (this.smoketime <= 0) {
-      const t = this.getTurf();
-      if (t && typeExists("/obj/item/cigbutt")) world.spawn("/obj/item/cigbutt", t);
-      smoker?.toChat(`<span class='notice'>Your ${escapeHtml(this.name)} goes out.</span>`);
-      this.qdel();
-      return PROCESS_KILL;
-    }
-    return undefined;
   }
 }
 
@@ -963,8 +896,6 @@ registerType("/obj/item/twohanded/offhand", Offhand);
 registerType("/obj/item/twohanded", TwoHanded);
 registerType("/obj/item/twohanded/required/chainsaw", Chainsaw);
 registerType("/obj/item/twohanded/required/chainsaw/doomslayer", Doomslayer);
-registerType("/obj/item/lighter", Lighter);
-registerType("/obj/item/clothing/mask/cigarette", Cigarette);
 registerType("/obj/item/bikehorn", BikeHorn);
 registerType("/obj/item/pinpointer", Pinpointer);
 registerType("/obj/item/pinpointer/crew", CrewPinpointer);

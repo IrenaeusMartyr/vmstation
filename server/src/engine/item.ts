@@ -84,6 +84,17 @@ export function registerSuicideAct(path: string, act: SuicideAct) {
   suicideActs.set(path, act);
 }
 
+/** Components an item may take on at Initialize (the butchering every sharp thing gets), added by game code */
+const itemInitializers: ((item: Item) => void)[] = [];
+export function onItemInitialize(fn: (item: Item) => void) {
+  itemInitializers.push(fn);
+}
+/** COMSIG_ITEM_ATTACK handlers. One returning true is COMPONENT_ITEM_NO_ATTACK: it took the attack over */
+const itemAttackHandlers: ((item: Item, target: Mob, user: Mob) => boolean)[] = [];
+export function onItemAttack(fn: (item: Item, target: Mob, user: Mob) => boolean) {
+  itemAttackHandlers.push(fn);
+}
+
 export class Item extends Obj {
   override type = "/obj/item";
 
@@ -131,6 +142,12 @@ export class Item extends Obj {
   coldProtection = 0;
   /** Gets heat > 0 when its a lighter or welder or whatever */
   heat = 0;
+
+  override initialize() {
+    super.initialize();
+    for (const init of itemInitializers) init(this);
+  }
+
   /** is_hot() */
   isHot(): number {
     return this.heat;
@@ -287,6 +304,9 @@ export class Item extends Obj {
    *  of a harmless item, and the mob's attacked_by() */
   attack(target: Mob, user: Mob): unknown {
     world.events.emit("itemAttack", this, target, user);
+    let noAttack = false;
+    for (const handler of itemAttackHandlers) if (handler(this, target, user)) noAttack = true;
+    if (noAttack) return;
     if (this.itemFlags & NOBLUDGEON) return;
     if (this.force && (user as Mob & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.Pacifism)) {
       user.toChat("<span class='warning'>You don't want to harm other living beings!</span>");

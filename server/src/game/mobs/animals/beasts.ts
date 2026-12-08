@@ -348,7 +348,7 @@ export class Mushroom extends HostileAnimal {
   }
 
   /** harvest(): a slice for every level, dosed with its power */
-  override harvest(_user: Mob | null) {
+  override harvest(_user: Atom | null) {
     for (let counter = 0; counter <= this.powerlevel; counter++) {
       const S = world.spawn<Item & { reagents: { add(t: string, n: number): number } | null }>("/obj/item/reagent_containers/food/snacks/hugemushroomslice", this.loc);
       S.reagents?.add("/datum/reagent/drug/mushroomhallucinogen", this.powerlevel);

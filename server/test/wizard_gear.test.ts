@@ -67,7 +67,7 @@ test("wizard gear", async () => {
   // A syndicate shielded suit recharges on its own
   const syndi = world.spawn<any>("/obj/item/clothing/suit/space/hardsuit/shielded/syndi", at(0));
   syndi.rechargeDelay = 0;
-  syndi.wornHitReaction(victim, wiz, "the attack");
+  syndi.hitReaction(victim, wiz, "the attack", 0, 0, "melee");
   assert.equal(syndi.currentCharges, syndi.maxCharges - 1);
   const { Master } = await import("../src/controllers/master");
   for (const until = Date.now() + 20000; Date.now() < until && syndi.currentCharges < syndi.maxCharges; ) {

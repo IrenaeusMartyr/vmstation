@@ -7,6 +7,7 @@
 //  - the extinguisher sprays water three tiles out and refills from a water tank
 //  - the mounted RCD deconstructs, builds floors and walls, or builds airlocks
 //  - the APLU MK-II conversion kit rebuilds a Ripley as a MK-II
+import { getButchering } from "../components/butchering";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -49,6 +50,16 @@ export class MechDrill extends MechEquipment {
   }
   override canAttach(m: Mecha) {
     return super.canAttach(m) && (m.isType("/obj/mecha/working") || m.isType("/obj/mecha/combat"));
+  }
+  override attach(m: Mecha) {
+    super.attach(m);
+    const butchering = getButchering(this);
+    if (butchering) butchering.butcheringEnabled = true;
+  }
+  override detach(to?: Atom | null) {
+    super.detach(to);
+    const butchering = getButchering(this);
+    if (butchering) butchering.butcheringEnabled = false;
   }
   override async action(target: Atom) {
     const c = this.chassis;
@@ -105,12 +116,10 @@ export class MechDrill extends MechEquipment {
     target.visibleMessage(`<span class='danger'>${e(c.name)} is drilling ${e(target.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(c.name)} is drilling you with ${e(this.name)}!</span>`);
     log(LogCategory.Attack, `${user?.ckey} drilled ${target.ckey ?? target.name} with ${this.name}`);
     if (target.stat === Stat.Dead && target.getBruteLoss() >= 200) {
-      const butcher = (target as Living & { butcherResults?: Record<string, number> | null }).butcherResults;
-      if (butcher && Object.keys(butcher).length) {
-        const t = target.getTurf();
-        for (const [p, n] of Object.entries(butcher)) for (let i = 0; i < Number(n); i++) world.spawn(p, t);
-        target.qdel();
-      } else target.gib();
+      log(LogCategory.Attack, `${user?.ckey} gibbed ${target.ckey ?? target.name} with ${this.name}`);
+      const lazyLen = (L: Record<string, number> | null) => !!L && Object.keys(L).length > 0;
+      if (lazyLen(target.butcherResults) || lazyLen(target.guaranteedButcherResults)) getButchering(this)?.butcher(c, target);
+      else target.gib();
       return;
     }
     target.applyDamage(10, "brute", "chest");

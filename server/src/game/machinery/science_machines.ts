@@ -15,7 +15,7 @@ import { departmentBudgets } from "../economy";
 import { HardsuitHelmet } from "../items/clothing_toggles";
 import { Reagents, REAGENTS } from "../reagents/holder";
 import { GlassContainer } from "../reagents/containers";
-import { cloud, dose } from "../reagents/special";
+import { SmokeMachineSpread } from "../effects/smoke";
 import { partRating } from "./construction";
 import { log, LogCategory } from "../../log";
 
@@ -199,13 +199,7 @@ export class SmokeMachine extends Machinery implements UIHost {
   }
   /** One cloud: up to 20 units ride along, and the machine uses up a little more the less efficient it is */
   puff(t: Turf) {
-    const range = this.setting * 3;
-    const carry = new Reagents(20, this);
-    const sample = this.reagents.copy();
-    sample.transferTo(carry, 20);
-    this.reagents.removeAll((range * 16) / this.efficiency);
-    cloud(t, Math.min(range, 6), "/obj/effect/particle_effect/smoke/chem", 6);
-    dose(carry, t, Math.min(range, 6), "breathe in the smoke");
+    new SmokeMachineSpread().setUpMachine(this.reagents, this.setting * 3, this.efficiency, t).start();
   }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof GlassContainer && item.reagents.total) {

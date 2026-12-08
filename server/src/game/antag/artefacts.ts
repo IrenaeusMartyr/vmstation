@@ -21,7 +21,6 @@ import { Organ, insertOrgan } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { peek } from "../forensics";
 import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_MAGIC } from "../effects/teleport";
-import { isLitFlame } from "../items/gear";
 import { ghostize } from "../mobs/observer";
 import { registerUI } from "../ui";
 import { pick, prob } from "../util";
@@ -187,7 +186,7 @@ export class VoodooDoll extends Item {
   override attackBy(item: Item, user: Mob) {
     if (this.target && this.cooldown < world.time) {
       const zone = user.zoneSelected ?? "chest";
-      if (isLitFlame(item)) {
+      if (item.isHot()) {
         this.target.toChat("<span class='userdanger'>You suddenly feel very hot</span>");
         this.target.bodytemperature += 50;
         this.hint(this.target);

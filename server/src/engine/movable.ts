@@ -268,6 +268,11 @@ export class Movable extends Atom {
     }
     // Drag anyone buckled to you along
     for (const m of this.buckledMobs) if (m.loc !== this.loc && this.loc) m.setLoc(this.loc, true);
+    // COMSIG_MOVABLE_MOVED, for us and for whoever rode along
+    if (world.events.listenerCount("movableMoved")) {
+      world.events.emit("movableMoved", this, dir);
+      for (const m of this.buckledMobs) world.events.emit("movableMoved", m, dir);
+    }
     // Pull stuff behind us
     const pulled = this.pulling;
     if (pulled && oldLoc && oldLoc.isTurf()) {

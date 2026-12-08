@@ -1078,8 +1078,14 @@ export class Living extends Mob {
     this.updateMobility();
   }
 
-  /** harvest(): extra things it gives up when butchered */
-  harvest(_user: Mob | null) {}
+  /** butcher_results: yielded from butchering, each with the butchering tool's effectiveness as its chance */
+  butcherResults: Record<string, number> | null = null;
+  /** guaranteed_butcher_results: always yielded from butchering */
+  guaranteedButcherResults: Record<string, number> | null = null;
+  /** butcher_difficulty: taken off the butchering tool's effectiveness; negative makes it easier */
+  butcherDifficulty = 0;
+  /** harvest(): extra things it gives up when butchered, by whoever (or whatever mech) butchered it */
+  harvest(_user: Atom | null) {}
 
   /** mob_light(): a light carried about on the mob, gone after `duration` deciseconds if one is given */
   mobLight(color: string | null, range: number, power = 0, duration = 0): Atom {

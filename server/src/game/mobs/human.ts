@@ -606,6 +606,18 @@ export class Carbon extends Living {
   private internalOrgans(): (Item & { slot: string; zone: string; remove(C: Carbon): void })[] {
     return this.contents.filter((c) => c.isType("/obj/item/organ") && (c as Item & { owner?: unknown }).owner === this) as (Item & { slot: string; zone: string; remove(C: Carbon): void })[];
   }
+  /** carbon/harvest(): butchering pulls out about half the organs */
+  override harvest(user: Atom | null) {
+    if (this.destroyed) return;
+    let organsAmt = 0;
+    for (const O of this.internalOrgans()) {
+      if (!prob(50)) continue;
+      organsAmt++;
+      O.remove(this);
+      O.forceMove(this.getTurf());
+    }
+    if (organsAmt && user instanceof Mob) user.toChat(`<span class='notice'>You retrieve some of ${escapeHtml(this.name)}'s internal organs!</span>`);
+  }
   /** spew_organ(): organs thrown up and out the way they're facing */
   spewOrgan(power = 5, amt = 1) {
     for (let i = 0; i < amt; i++) {
