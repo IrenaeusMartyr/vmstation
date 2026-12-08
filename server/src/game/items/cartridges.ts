@@ -12,7 +12,7 @@ import { Signaler } from "./assembly";
 import { Living } from "../mobs/living";
 import { Bot, botsList } from "../mobs/bots/bot";
 import { Mulebot } from "../mobs/bots/mulebot";
-import { datacore } from "../machinery/consoles";
+import { dataCore, findRecord, sortRecord, type DataRecord } from "../datacore";
 import { PowerMonitor } from "../machinery/monitors";
 import { statusDisplays } from "../machinery/status_display";
 import { newsNetwork } from "../machinery/newscaster";
@@ -44,6 +44,10 @@ export class Cartridge extends Item {
   charges = 0;
   telecrystals = 0;
   radio: Signaler | null = null;
+  /** The general, medical and security records being viewed */
+  active1: DataRecord | null = null;
+  active2: DataRecord | null = null;
+  active3: DataRecord | null = null;
   override initialize() {
     super.initialize();
     this.cartAccess = Number(initial(this.type, "access") ?? 0) | 0;
@@ -130,7 +134,7 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
   const back: Row = { buttons: [{ label: "Back", act: "cartback" }] };
   switch (p.program) {
     case "manifest":
-      return { title: "Crew Manifest", rows: datacore.length ? datacore.map((r) => ({ text: `${e(r.name)} - ${e(r.rank)}` })) : [{ text: "Nobody on the manifest." }] };
+      return { title: "Crew Manifest", rows: [{ text: "Entries cannot be modified from this terminal.<br><br>" }, ...sortRecord(dataCore.general, "name").map((t) => ({ text: `${t.fields.name} - ${t.fields.rank}` }))] };
     case "status":
       return { title: "Station Status Display Interlink", rows: [
         { text: `Current mode: ${e(statusDisplays.mode)}` },
@@ -150,14 +154,34 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
     }
     case "medrec":
     case "secrec": {
+      if (!c) return null;
       const med = p.program === "medrec";
-      const r = s !== null ? datacore[s] : null;
-      if (!r) return { title: med ? "Medical Record List" : "Security Record List", rows: datacore.map((x, i) => ({ buttons: [{ label: `${x.name}`, act: "cartsel", params: { id: i } }] })) };
-      const rows: Row[] = [{ text: `Name: ${e(r.name)}<br>Rank: ${e(r.rank)}<br>Fingerprint: ${e(r.fingerprint)}` }];
-      if (med) rows.push({ text: `Blood Type: ${e(r.bloodType)}<br>DNA: ${e(r.dna)}<br>Physical Status: ${e(r.physStatus)}<br>Mental Status: ${e(r.mentalStatus)}<br>Disabilities: ${e(r.quirks.join(", ") || "None")}<br>Notes: ${e(r.medNotes || "None")}` });
-      else rows.push({ text: `Criminal Status: ${e(r.criminal)}<br>Crimes: ${r.majorCrimes.length + r.minorCrimes.length ? [...r.majorCrimes, ...r.minorCrimes].map((x) => `${e(x.crime)} (${e(x.details)}, by ${e(x.author)} at ${e(x.time)})`).join("<br>") : "None"}<br>Notes: ${e(r.secNotes || "None")}` });
-      rows.push(back);
-      return { title: med ? "Medical Record" : "Security Record", rows };
+      // The lists by id and name; picking one finds its records by id
+      if (s === null) return { title: med ? "Medical Record List" : "Security Record List", rows: sortRecord(dataCore.general, "name").map((R) => ({ buttons: [{ label: `${R.fields.id}: ${R.fields.name}`, act: "cartrec", params: { target: R.fields.id } }] })) };
+      const G = c.active1 && dataCore.general.includes(c.active1) ? c.active1.fields : null;
+      let general = "<b>Record Lost!</b><br>";
+      if (G) general = `Name: ${G.name} ID: ${G.id}<br>Gender: ${G.gender}<br>Age: ${G.age}<br>Rank: ${G.rank}<br>Fingerprint: ${G.fingerprint}<br>Physical Status: ${G.p_stat}<br>Mental Status: ${G.m_stat}<br>`;
+      general += "<br>";
+      let data = "<b>Record Lost!</b><br>";
+      if (med) {
+        const M = c.active2 && dataCore.medical.includes(c.active2) ? c.active2.fields : null;
+        if (M) {
+          data = `Blood Type: ${M.blood_type}<br><br>`;
+          data += `Minor Disabilities: ${M.mi_dis}<br>Details: ${M.mi_dis_d}<br><br>`;
+          data += `Major Disabilities: ${M.ma_dis}<br>Details: ${M.ma_dis_d}<br><br>`;
+          data += `Allergies: ${M.alg}<br>Details: ${M.alg_d}<br><br>`;
+          data += `Current Diseases: ${M.cdi}<br>Details: ${M.cdi_d}<br><br>`;
+          data += `Important Notes: ${M.notes}<br>`;
+        }
+      } else {
+        const S = c.active3 && dataCore.security.includes(c.active3) ? c.active3.fields : null;
+        if (S) {
+          const crimes = (list: typeof S.mi_crim) => `<table style="text-align:center;" border="1" cellspacing="0" width="100%"><tr><th>Crime</th><th>Details</th><th>Author</th><th>Time Added</th></tr>${(list ?? []).map((x) => `<tr><td>${x.crimeName}</td><td>${x.crimeDetails}</td><td>${x.author}</td><td>${x.time}</td></tr>`).join("")}</table>`;
+          data = `Criminal Status: ${S.criminal}<br><BR>\nMinor Crimes:${crimes(S.mi_crim)}<BR>\nMajor Crimes:${crimes(S.ma_crim)}<BR>\nImportant Notes:<br>${S.notes}`;
+        }
+      }
+      data += "<br>";
+      return { title: med ? "Medical Record" : "Security Record", rows: [{ text: general }, { text: `<h4>${med ? "Medical Data" : "Security Data"}</h4>${data}` }, back] };
     }
     case "supply":
       return { title: "Supply Record Interlink", rows: [
@@ -292,6 +316,22 @@ world.events.on("pdaAct", (p: Pda, user: Mob, action: string, params: Record<str
     case "cartsel":
       sel.set(p, Number(params.id));
       return done();
+    case "cartrec": {
+      // Topic's "Medical Records" and "Security Records": the general record and its partner by id; without the
+      // partner the general one is dropped too
+      if (!c || (p.program !== "medrec" && p.program !== "secrec")) return done(false);
+      const target = String(params.target ?? "");
+      c.active1 = findRecord("id", target, dataCore.general);
+      if (p.program === "medrec") {
+        if (c.active1) c.active2 = findRecord("id", target, dataCore.medical);
+        if (!c.active2) c.active1 = null;
+      } else {
+        if (c.active1) c.active3 = findRecord("id", target, dataCore.security);
+        if (!c.active3) c.active1 = null;
+      }
+      sel.set(p, 1);
+      return done();
+    }
     case "setstatus": {
       if (!c?.has(CART.STATUS_DISPLAY)) return done(false);
       const mode = String(params.mode);

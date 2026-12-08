@@ -1,6 +1,7 @@
 // What a ghost can do, ported from modules/mob/dead/observer (observer.dm's verbs, notificationprefs.dm),
 // _onclick/observer.dm (clicking as a ghost), _onclick/hud/ghost.dm (the ghost's buttons), datums/spawners_menu.dm,
 // the ghost chat toggles from client/preferences_toggles.dm, and getpois() for the orbit and jump lists
+import { dataCore } from "../datacore";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -228,8 +229,7 @@ addVerb({ name: "restoreghost", label: "Restore Ghost Character", category: "Gho
 } });
 
 addVerb({ name: "ghostmanifest", label: "View Crew Manifest", category: "Ghost", available: isGhost, run: (p) => {
-  const rows = SSticker.manifest.map((m) => `<tr><td>${e(m.name)}</td><td>${e(m.job)}</td></tr>`).join("");
-  p.openWindow({ id: "manifest", kind: "browse", title: "Crew Manifest", width: 387, height: 420, data: { html: `<h4>Crew Manifest</h4><table class='manifest'>${rows}</table>` } });
+  p.openWindow({ id: "manifest", kind: "browse", title: "Crew Manifest", width: 387, height: 420, data: { html: `<h4>Crew Manifest</h4>${dataCore.getManifest()}` } });
 } });
 
 addVerb({ name: "paisetup", label: "pAI Setup", category: "Ghost", available: isGhost, run: (p) => { world.events.emit("paiRecruitWindow", p); } });

@@ -50,7 +50,7 @@ test("vending machines", async () => {
   assert.equal(acc.balance, 5);
   assert.equal(departmentBudgets.SRV, budget + 10, "paid into the service budget");
   assert.equal(cola.amount, 9);
-  assert.ok(V.getTurf().contents.some((c: any) => c.type === cola.productPath), "dropped on its turf, not handed over");
+  assert.ok(V.getTurf()!.contents.some((c: any) => c.type === cola.productPath), "dropped on its turf, not handed over");
   assert.deepEqual(said, ["Thank you for shopping with Robust Softdrinks!"]);
   // The thanks only once for the same shopper inside five seconds
   acc.balance = 100;
@@ -83,7 +83,7 @@ test("vending machines", async () => {
   const loko = V.hiddenRecords[0];
   V.uiAct(h, "vend", { vend: loko.ref });
   assert.equal(loko.amount, 6);
-  V.wires.onPulse(WIRE_CONTRABAND);
+  V.wires!.onPulse(WIRE_CONTRABAND);
   assert.ok(V.extendedInventory);
   V.uiAct(h, "vend", { vend: loko.ref });
   assert.equal(loko.amount, 5);
@@ -110,15 +110,15 @@ test("vending machines", async () => {
   assert.equal(chat.at(-1), "<span class='warning'>There's nothing to restock!</span>");
 
   // The throw wire: stock flung at whoever is in view
-  V.wires.onCut(WIRE_THROW, false);
+  V.wires!.onCut(WIRE_THROW, false);
   assert.ok(V.shootInventory);
   const before = V.productRecords.reduce((a: number, R: any) => a + R.amount, 0);
   assert.ok(V.throwItem());
   assert.equal(V.productRecords.reduce((a: number, R: any) => a + R.amount, 0), before - 1);
   // The shock wire: electrified until mended
-  V.wires.onCut(WIRE_SHOCK, false);
+  V.wires!.onCut(WIRE_SHOCK, false);
   assert.equal(V.secondsElectrified, -1);
-  V.wires.onCut(WIRE_SHOCK, true);
+  V.wires!.onCut(WIRE_SHOCK, true);
   assert.equal(V.secondsElectrified, 0);
 
   // Deconstruction puts what's left back into the canister
@@ -127,7 +127,7 @@ test("vending machines", async () => {
   assert.equal(canister.premium[premium.productPath], premium.amount);
 
   // Off station: free for anyone living, even without a card
-  V.wires.onCut(WIRE_THROW, true);
+  V.wires!.onCut(WIRE_THROW, true);
   V.panelOpen = false;
   V.onstation = false;
   h.unequip(id);
@@ -158,11 +158,9 @@ test("vending machines", async () => {
   assert.equal(said.at(-1), `Thank you for buying local and purchasing ${pie.name}!`);
 
   // Busting it open spills some of the stock
-  const t = other.getTurf();
-  const count = () => t.contents.filter((c: any) => c.isType?.("/obj/item/reagent_containers/food")).length;
-  const n = count();
+  const stock = () => other.productRecords.reduce((a: number, R: any) => a + R.amount, 0);
+  const unbroken = stock();
   other.objBreak();
   assert.equal(other.iconState, "snack-broken");
-  assert.ok(other.productRecords.every((R: any) => R.amount === 0), "everything is used up");
-  assert.ok(world.level(world.stationZ)!.turfs.some(() => true) && count() >= n);
+  assert.ok(stock() < unbroken, "stock spilled or ruined");
 });

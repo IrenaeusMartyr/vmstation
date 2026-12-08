@@ -9,7 +9,7 @@ test("service machines and the labor camp teleporter", async () => {
   const { world } = await import("../src/engine/world");
   const sm = await import("../src/game/machinery/service_machines");
   const gl = await import("../src/game/machinery/gulag");
-  const { datacore } = await import("../src/game/machinery/consoles");
+  const { dataCore, DataRecord } = await import("../src/game/datacore");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   let here: any = null;
@@ -85,8 +85,9 @@ test("service machines and the labor camp teleporter", async () => {
   assert.equal(cons.teleporter, tele, "found the teleporter");
   const crook = human(0, "crook");
   crook.realName = crook.name = "Crook McCrookface";
-  const record = { name: crook.realName, criminal: "*Arrest*" } as any;
-  datacore.push(record);
+  const record = new DataRecord();
+  record.fields = { name: crook.realName, criminal: "*Arrest*" };
+  dataCore.security.push(record);
   const toolbox = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(0));
   crook.putInHands(toolbox);
   tele.open();
@@ -104,7 +105,7 @@ test("service machines and the labor camp teleporter", async () => {
   assert.equal(id.goal, 200, "default goal");
   assert.ok(crook.slots.w_uniform?.isType("/obj/item/clothing/under/rank/prisoner"), "in prison orange");
   assert.equal(crook.slots.wear_id, id, "wearing the prisoner ID");
-  assert.equal(record.criminal, "Incarcerated");
+  assert.equal(record.fields.criminal, "Incarcerated");
   assert.ok(rec.stored.get(crook)?.includes(toolbox) && toolbox.loc === rec, "the reclaimer holds their things");
 
   // Meeting the quota gets them back, along with the pay

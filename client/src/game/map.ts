@@ -406,6 +406,7 @@ export class MapScene extends Phaser.Scene {
     info.oneShot = (def.loop ?? 0) > 0;
     const dir = info.dir || v.snap.dir || SOUTH;
     info.sprite.setTexture(info.icon, frameIndex(def, dir, 0));
+    if (info.ov?.crop) info.sprite.setCrop(...info.ov.crop);
     info.sprite.setVisible(!info.hidden);
     if (def.frames > 1 && !info.hidden) this.animated.add(info);
   }

@@ -21,7 +21,7 @@ import { AiLaws } from "../silicon/laws";
 import { Door } from "../machinery/doors";
 import { Machinery } from "../machinery/machinery";
 import type { Newscaster } from "../machinery/newscaster";
-import { datacore, type CrewRecord } from "../machinery/consoles";
+import { dataCore, findRecord, sortRecord, type DataRecord } from "../datacore";
 import { HealthAnalyzer } from "../medical/medical";
 import { IntegratedSignaler, sanitizeFrequency, formatFrequency, MIN_FREE_FREQ, MAX_FREE_FREQ } from "../items/integrated_signaler";
 import type { PianoSynth } from "../items/instruments";
@@ -326,8 +326,10 @@ export class Pai extends Silicon {
   subscreen = 0;
   secHUD = false;
   medHUD = false;
-  medicalActive: CrewRecord | null = null;
-  securityActive: CrewRecord | null = null;
+  medicalActive1: DataRecord | null = null;
+  medicalActive2: DataRecord | null = null;
+  securityActive1: DataRecord | null = null;
+  securityActive2: DataRecord | null = null;
   /** The airlock being hacked */
   hackdoor: Door | null = null;
   /** 0 to 100; at 100 the door opens */
@@ -794,8 +796,7 @@ export class Pai extends Silicon {
 
   /** ai_roster(): the crew manifest */
   aiRoster() {
-    const rows = SSticker.manifest.map((m) => `<tr><td>${e(m.name)}</td><td>${e(m.job)}</td></tr>`).join("");
-    this.client?.openWindow({ id: "airoster", kind: "browse", title: "Crew Manifest", width: 387, height: 420, data: { html: `<table class='manifest'>${rows}</table>` } });
+    this.client?.openWindow({ id: "airoster", kind: "browse", title: "Crew Manifest", width: 387, height: 420, data: { html: dataCore.getManifest() } });
   }
 
   /** The other PDAs a message can go to */
@@ -964,12 +965,23 @@ export class Pai extends Silicon {
         break;
       }
       case "medicalrecord":
+        if (this.subscreen === 1) {
+          this.medicalActive1 = findRecord("id", String(href.med_rec), dataCore.general);
+          if (this.medicalActive1) this.medicalActive2 = findRecord("id", String(href.med_rec), dataCore.medical);
+          if (!this.medicalActive2) {
+            this.medicalActive1 = null;
+            this.temp = "Unable to locate requested security record. Record may have been deleted, or never have existed.";
+          }
+        }
+        break;
       case "securityrecord":
         if (this.subscreen === 1) {
-          const rec = datacore.find((r) => r.id === Number(href.rec)) ?? null;
-          if (soft === "medicalrecord") this.medicalActive = rec;
-          else this.securityActive = rec;
-          if (!rec) this.temp = "Unable to locate requested security record. Record may have been deleted, or never have existed.";
+          this.securityActive1 = findRecord("id", String(href.sec_rec), dataCore.general);
+          if (this.securityActive1) this.securityActive2 = findRecord("id", String(href.sec_rec), dataCore.security);
+          if (!this.securityActive2) {
+            this.securityActive1 = null;
+            this.temp = "Unable to locate requested security record. Record may have been deleted, or never have existed.";
+          }
         }
         break;
       case "camzoom":
@@ -1103,52 +1115,45 @@ export class Pai extends Silicon {
   /** softwareManifest(): the crew manifest */
   softwareManifest() {
     let dat = "<h2>Crew Manifest</h2><br><br>";
-    for (const t of [...datacore].sort((a, b) => a.name.localeCompare(b.name))) dat += `${e(t.name)} - ${e(t.rank)}<BR>`;
-    return dat;
+    for (const t of sortRecord(dataCore.general, "name")) dat += `${t.fields.name} - ${t.fields.rank}<BR>`;
+    return `${dat}</body></html>`;
   }
 
-  /** The general part of a record: the person it describes, if they're around */
-  private generalRecord(r: CrewRecord, editable: boolean) {
-    const h = [...world.mobs].find((m): m is Human => m instanceof Human && m.realName === r.name) ?? null;
-    const gender = h ? h.gender.charAt(0).toUpperCase() + h.gender.slice(1) : "Unknown";
-    const rank = editable ? `<BR>\nRank: ${e(r.rank)}` : "";
-    return `Name: ${e(r.name)} ID: ${r.id}<BR>\nGender: ${gender}<BR>\nAge: ${h?.age ?? "Unknown"}${rank}<BR>\nFingerprint: ${e(r.fingerprint)}<BR>\nPhysical Status: ${e(r.physStatus)}<BR>\nMental Status: ${e(r.mentalStatus)}<BR>`;
-  }
-
-  /** softwareMedicalRecord() */
+  /** softwareMedicalRecord(): the field links lead nowhere, as in the original */
   softwareMedicalRecord() {
     let dat = "";
     if (this.subscreen === 0) {
       dat += "<h3>Medical Records</h3><HR>";
-      for (const R of [...datacore].sort((a, b) => a.name.localeCompare(b.name))) dat += `${link(`${R.id}: ${e(R.name)}`, { software: "medicalrecord", sub: 1, rec: R.id })}<BR>`;
+      for (const R of sortRecord(dataCore.general, "name")) dat += `${link(`${R.fields.id}: ${R.fields.name}`, { med_rec: R.fields.id, software: "medicalrecord", sub: 1 })}<BR>`;
     } else {
       dat += "<CENTER><B>Medical Record</B></CENTER><BR>";
-      const r = this.medicalActive && datacore.includes(this.medicalActive) ? this.medicalActive : null;
-      if (r) {
-        dat += this.generalRecord(r, false);
-        dat += `<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: ${e(r.bloodType)}<BR>\nDNA: ${e(r.dna)}<BR>\n<BR>\nMinor Disabilities: ${e(r.quirks.join(", ") || "None")}<BR>\nDetails: No minor disabilities have been declared.<BR>\n<BR>\nMajor Disabilities: None<BR>\nDetails: No major disabilities have been diagnosed.<BR>\n<BR>\nAllergies: None<BR>\nDetails: No allergies have been detected in this patient.<BR>\n<BR>\nCurrent Diseases: None (per disease info placed in log/comment section)<BR>\nDetails: No diseases have been diagnosed at the moment.<BR>\n<BR>\nImportant Notes:<BR>\n\t${e(r.medNotes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
-      } else dat += "<pre>Requested medical record not found.</pre><BR>";
+      const g = this.medicalActive1 && dataCore.general.includes(this.medicalActive1) ? this.medicalActive1.fields : null;
+      if (g) dat += `Name: ${g.name} ID: ${g.id}<BR>\nGender: ${g.gender}<BR>\nAge: ${g.age}<BR>\nFingerprint: ${g.fingerprint}<BR>\nPhysical Status: ${g.p_stat}<BR>\nMental Status: ${g.m_stat}<BR>`;
+      else dat += "<pre>Requested medical record not found.</pre><BR>";
+      const m = this.medicalActive2 && dataCore.medical.includes(this.medicalActive2) ? this.medicalActive2.fields : null;
+      const f = (field: string, v: unknown) => link(String(v ?? ""), { field });
+      if (m) dat += `<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: ${f("blood_type", m.blood_type)}<BR>\nDNA: ${f("b_dna", m.b_dna)}<BR>\n<BR>\nMinor Disabilities: ${f("mi_dis", m.mi_dis)}<BR>\nDetails: ${f("mi_dis_d", m.mi_dis_d)}<BR>\n<BR>\nMajor Disabilities: ${f("ma_dis", m.ma_dis)}<BR>\nDetails: ${f("ma_dis_d", m.ma_dis_d)}<BR>\n<BR>\nAllergies: ${f("alg", m.alg)}<BR>\nDetails: ${f("alg_d", m.alg_d)}<BR>\n<BR>\nCurrent Diseases: ${f("cdi", m.cdi)} (per disease info placed in log/comment section)<BR>\nDetails: ${f("cdi_d", m.cdi_d)}<BR>\n<BR>\nImportant Notes:<BR>\n\t${f("notes", m.notes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
+      else dat += "<pre>Requested medical record not found.</pre><BR>";
       dat += `<BR>\n${link("Back", { software: "medicalrecord", sub: 0 })}<BR>`;
     }
     return dat;
   }
 
-  /** softwareSecurityRecord() */
+  /** softwareSecurityRecord(): lists print as "/list", as in the original */
   softwareSecurityRecord() {
     let dat = "";
     if (this.subscreen === 0) {
       dat += "<h3>Security Records</h3><HR>";
-      for (const R of [...datacore].sort((a, b) => a.name.localeCompare(b.name))) dat += `${link(`${R.id}: ${e(R.name)}`, { software: "securityrecord", sub: 1, rec: R.id })}<BR>`;
+      for (const R of sortRecord(dataCore.general, "name")) dat += `${link(`${R.fields.id}: ${R.fields.name}`, { sec_rec: R.fields.id, software: "securityrecord", sub: 1 })}<BR>`;
     } else {
       dat += "<h3>Security Record</h3>";
-      const r = this.securityActive && datacore.includes(this.securityActive) ? this.securityActive : null;
-      if (r) {
-        const crimes = (l: { crime: string; details: string }[]) => [l.map((c) => e(c.crime)).join(", ") || "None", l.map((c) => e(c.details)).join(", ") || "No details provided."];
-        const [mi, miD] = crimes(r.minorCrimes);
-        const [ma, maD] = crimes(r.majorCrimes);
-        dat += this.generalRecord(r, true);
-        dat += `<BR>\nSecurity Data<BR>\nCriminal Status: ${e(r.criminal)}<BR>\n<BR>\nMinor Crimes: ${mi}<BR>\nDetails: ${miD}<BR>\n<BR>\nMajor Crimes: ${ma}<BR>\nDetails: ${maD}<BR>\n<BR>\nImportant Notes:<BR>\n\t${e(r.secNotes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
-      } else dat += "<pre>Requested security record not found,</pre><BR>";
+      const f = (field: string, v: unknown) => link(Array.isArray(v) ? "/list" : String(v ?? ""), { field });
+      const g = this.securityActive1 && dataCore.general.includes(this.securityActive1) ? this.securityActive1.fields : null;
+      if (g) dat += `Name: ${f("name", g.name)} ID: ${f("id", g.id)}<BR>\nGender: ${f("gender", g.gender)}<BR>\nAge: ${f("age", g.age)}<BR>\nRank: ${f("rank", g.rank)}<BR>\nFingerprint: ${f("fingerprint", g.fingerprint)}<BR>\nPhysical Status: ${g.p_stat}<BR>\nMental Status: ${g.m_stat}<BR>`;
+      else dat += "<pre>Requested security record not found,</pre><BR>";
+      const r = this.securityActive2 && dataCore.security.includes(this.securityActive2) ? (this.securityActive2.fields as Record<string, unknown>) : null;
+      if (r) dat += `<BR>\nSecurity Data<BR>\nCriminal Status: ${r.criminal}<BR>\n<BR>\nMinor Crimes: ${f("mi_crim", r.mi_crim)}<BR>\nDetails: ${f("mi_crim_d", r.mi_crim_d)}<BR>\n<BR>\nMajor Crimes: ${f("ma_crim", r.ma_crim)}<BR>\nDetails: ${f("ma_crim_d", r.ma_crim_d)}<BR>\n<BR>\nImportant Notes:<BR>\n\t${f("notes", r.notes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
+      else dat += "<pre>Requested security record not found,</pre><BR>";
       dat += `<BR>\n${link("Back", { software: "securityrecord", sub: 0 })}<BR>`;
     }
     return dat;

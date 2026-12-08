@@ -1,6 +1,7 @@
 // Modular computer programs, part two. Ported from modules/modular_computers/file_system/programs: the power
 // monitor, alarm monitor, supermatter monitor, NTNet diagnostics, P2P file transfer, the NTNRC chat client (and
 // NTNet/NTNRC/conversation.dm), the AI integrity restorer and ID card modification.
+import { dataCore, sortRecord } from "../datacore";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -790,7 +791,7 @@ export class CardMod extends Program {
     let html = `${link("PRG_switchm", "Access Modification", { target: "mod" })} ${link("PRG_switchm", "Crew Manifest", { target: "manifest" })} ${link("PRG_switchm", "Job Management", { target: "manage" })}${printer ? ` ${link("PRG_print", "Print")}` : ""}<hr>`;
     if (this.modMode === 0) {
       html += "<h3>Crew Manifest</h3>";
-      for (const m of SSticker.manifest) html += `${e(m.name)} - ${e(m.job)}<br>`;
+      for (const t of sortRecord(dataCore.general, "name")) html += `${t.fields.name} - ${t.fields.rank}<br>`;
       return html;
     }
     if (this.modMode === 2) {
@@ -834,6 +835,8 @@ export class CardMod extends Program {
         const which = params.target === "auth" ? 2 : 1;
         const card = which === 2 ? slot.storedCard2 : slot.storedCard;
         if (card) {
+          // manifest_modify(): ejecting either card files the target card's assignment
+          if (t) dataCore.manifestModify(t.registeredName ?? "", t.assignment ?? "");
           if (which === 2) this.logout();
           if (card instanceof IdCard) card.updateLabel();
           slot.tryEject(which, user);
@@ -853,7 +856,7 @@ export class CardMod extends Program {
         if (this.modMode && t && this.authorized()) {
           const by = this.auth()?.registeredName ?? (user instanceof Human ? user.getIdCard()?.registeredName : null) ?? "Unknown";
           ok = printer.printText(`<h4>Access Report</h4><u>Prepared By:</u> ${e(by)}<br><u>For:</u> ${e(t.registeredName ?? "Unregistered")}<br><hr><u>Assignment:</u> ${e(t.assignment ?? "")}<br><u>Access:</u><br>${t.access.map((x) => `  ${e(ACCESS_NAMES[x] ?? "")}`).join("")}`, "access report");
-        } else ok = printer.printText(`<h4>Crew Manifest</h4><br>${SSticker.manifest.map((m) => `${e(m.name)} - ${e(m.job)}`).join("<br>")}`, `crew manifest (${stationTime(world.time)})`);
+        } else ok = printer.printText(`<h4>Crew Manifest</h4><br>${dataCore.getManifest(false)}`, `crew manifest (${stationTime(world.time)})`);
         if (!ok) user.toChat("<span class='notice'>Hardware error: Printer was unable to print the file. It may be out of paper.</span>");
         else this.computer?.physicalAtom().visibleMessage(`<span class='notice'>${e(this.computer.name)} prints out paper.</span>`);
         return true;

@@ -2,6 +2,9 @@
 // godmode, mute, rejuvenate, gib, explosions and EM pulses, command reports, the shuttle, the security level,
 // nukes, weather, mass zombie infection and cure, polymorph all, custom AI laws, the tip of the round, respawning a
 // ghost as a xeno, a monkey or a new character, and forcing random names and appearances before the round.
+import { createHash } from "node:crypto";
+import { dataCore, findRecord, type DataRecord } from "../game/datacore";
+import { hardsetDna } from "../game/genetics/dna";
 import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
 import { world } from "../engine/world";
@@ -662,16 +665,30 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
     }
   }
 
-  // Otherwise a human: a fresh random character
+  // Otherwise a human: as their locked record has them, or a fresh random character
   let newCharacter: Mob = world.spawn<Human>("/mob/living/carbon/human", null);
   const H = newCharacter as Human;
   sendToLateJoin(H);
-  const A = defaultPreferences(G.ckey);
-  Object.assign(A, randomCharacter(A));
-  H.gender = A.gender;
-  H.age = A.age;
-  H.realName = A.realName;
-  copyPrefsTo(H, A);
+  let recordFound: DataRecord | null = null;
+  if (mind && freeMind) {
+    // Not an exact science, but it does the trick more often than not
+    const id = createHash("md5").update(`${ghost.realName}${mind.assignedRole ?? ""}`).digest("hex");
+    recordFound = findRecord("id", id, dataCore.locked);
+  }
+  if (recordFound) {
+    const f = recordFound.fields;
+    H.realName = String(f.name ?? "");
+    H.gender = f.gender as Human["gender"];
+    H.age = Number(f.age);
+    hardsetDna(H, { ui: f.identity ?? null, newrealName: f.name ?? null, newbloodType: f.blood_type ?? null, speciesId: f.species ?? null, newfeatures: f.features ?? null });
+  } else {
+    const A = defaultPreferences(G.ckey);
+    Object.assign(A, randomCharacter(A));
+    H.gender = A.gender;
+    H.age = A.age;
+    H.realName = A.realName;
+    copyPrefsTo(H, A);
+  }
   H.name = H.realName;
 
   if (mind && freeMind) mind.transferTo(H);
@@ -713,10 +730,9 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
   }
 
   // With no crew record, the player decides whether the station hears about them
-  if (!(newCharacter instanceof Silicon) && newMind.assignedRole !== newMind.specialRole) {
-    if ((await prompts.alert(newCharacter, "Warning: No data core entry detected. Would you like to announce the arrival of this character by adding them to various databases, such as medical records?", "", ["No", "Yes"])) === "Yes") {
-      SSticker.manifest.push({ name: newCharacter.realName, job: newMind.assignedRole, department: "" });
-      newMind.hasCrewRecord = true;
+  if (!(newCharacter instanceof Silicon) && !recordFound && newMind.assignedRole !== newMind.specialRole) {
+    if ((await prompts.alert(newCharacter, "Warning: No data core entry detected. Would you like to announce the arrival of this character by adding them to various databases, such as medical records?", "", ["No", "Yes"])) === "Yes" && newCharacter instanceof Human) {
+      dataCore.manifestInject(newCharacter);
     }
     if ((await prompts.alert(newCharacter, "Would you like an active AI to announce this character?", "", ["No", "Yes"])) === "Yes") world.events.emit("announceArrival", newCharacter, newMind.assignedRole);
   }

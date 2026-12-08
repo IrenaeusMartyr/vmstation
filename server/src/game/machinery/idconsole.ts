@@ -1,6 +1,7 @@
 // The identification console (and the heads' department management consoles). Stick your ID in the top slot to
 // log in, the victim's ID in the bottom slot, then hand out access like candy. Also job slot management and
 // printing the manifest. Ported from machinery/computer/card.dm. HoP, this is your whole job
+import { dataCore, sortRecord } from "../datacore";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -94,6 +95,8 @@ export class IdConsole extends Computer implements UIHost {
       if (held instanceof IdCard) this.attackBy(held, user);
       return;
     }
+    // id_eject_modify(): the general record takes the card's assignment
+    if (slot === "modify") dataCore.manifestModify(card.registeredName ?? "", card.assignment ?? "");
     card.updateLabel();
     card.forceMove(this.getTurf());
     user.putInHand(card, user.activeHand);
@@ -175,7 +178,7 @@ export class IdConsole extends Computer implements UIHost {
       regions: regions().map((r, i) => ({ name: r.name, editable: this.authenticated === 2 || this.regionAccess.has(i + 1), access: r.access.map((a) => ({ id: a, name: ACCESS_NAMES[a] ?? `Access ${a}`, on: !!m?.access.includes(a), canEdit: editable.has(a) })) })),
       canDemote: !!m && (this.subordinates.has(m.assignment ?? "") || m.assignment === "Assistant"),
       slots: this.authenticated === 2 ? jobList().filter((j) => !j.silicon && !BLACKLISTED.has(j.title)).map((j) => ({ title: j.title, current: j.currentPositions, total: j.totalPositions, open: this.canOpen(j), close: this.canClose(j) })) : [],
-      manifest: SSticker.manifest,
+      manifest: sortRecord(dataCore.general, "name").map((t) => ({ name: String(t.fields.name ?? ""), job: String(t.fields.rank ?? "") })),
     };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
@@ -273,7 +276,7 @@ export class IdConsole extends Computer implements UIHost {
       case "print": {
         const p = world.spawn<Item & { info: string; name: string }>("/obj/item/paper", this.getTurf());
         p.name = "paper- 'Crew Manifest'";
-        p.info = "**Crew Manifest:**\n\n" + SSticker.manifest.map((e) => `${e.name} - ${e.job}`).join("  \n");
+        p.info = "**Crew Manifest:**\n\n" + sortRecord(dataCore.general, "name").map((t) => `${t.fields.name} - ${t.fields.rank}`).join("  \n");
         this.playSound("sound/items/poster_being_created.ogg", 50, true);
         return true;
       }

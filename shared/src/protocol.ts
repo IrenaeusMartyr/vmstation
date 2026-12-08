@@ -12,6 +12,7 @@ export interface Overlay {
   px?: number;           // Pixel offsets
   py?: number;
   plane?: number;        // Set to LIGHTING_PLANE etc for glowy bits
+  crop?: [number, number, number, number]; // x, y, width, height of the frame to keep, from its top left
 }
 
 /** What an atom looks like. Sent once when you first see it and then as diffs */

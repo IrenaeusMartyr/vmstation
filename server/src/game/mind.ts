@@ -48,8 +48,6 @@ export class Mind {
   /** Can't be converted by cults or revolutions */
   unconvertable = false;
   lateJoiner = false;
-  /** The character is in the crew records (GLOB.data_core.locked): objectives pick their targets from these */
-  hasCrewRecord = false;
   /** world.time of the body's last death */
   lastDeath = 0;
   /** Set by the shuttle manipulator's "Into The Sunset" */

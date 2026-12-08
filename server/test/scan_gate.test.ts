@@ -8,7 +8,7 @@ test("the scanner gate scans what passes under it", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Trait } = await import("../src/engine/traits");
-  const { datacore } = await import("../src/game/machinery/consoles");
+  const { dataCore, DataRecord } = await import("../src/game/datacore");
   const { infect } = await import("../src/game/disease/disease");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -36,9 +36,11 @@ test("the scanner gate scans what passes under it", async () => {
 
   g.uiAct(h, "set_mode", { v: "Wanted" });
   assert.equal(g.performScan(h), true, "no record at all is suspicious");
-  datacore.push({ name: h.visibleName(), criminal: "None" } as any);
+  const record = new DataRecord();
+  record.fields = { name: h.visibleName(), criminal: "None" };
+  dataCore.security.push(record);
   assert.equal(g.performScan(h), false, "a clean record");
-  datacore[datacore.length - 1].criminal = "*Arrest*";
+  record.fields.criminal = "*Arrest*";
   assert.equal(g.performScan(h), true, "wanted");
 
   g.uiAct(h, "set_mode", { v: "Species" });

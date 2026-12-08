@@ -14,7 +14,7 @@ import { OccupantMachine } from "../medical/medical";
 import { openUI, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { datacore } from "./consoles";
+import { securityRecordOf, CriminalStatus, type DataRecord } from "../datacore";
 import { doSparks } from "../effects/effects";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
@@ -113,14 +113,14 @@ export class GulagTeleporter extends OccupantMachine {
     }
     if (rec) rec.stored.set(h, [...(rec.stored.get(h) ?? []), ...stored]);
   }
-  handlePrisoner(id: Item | null, criminalRecord: (typeof datacore)[number] | null) {
+  handlePrisoner(id: Item | null, criminalRecord: DataRecord | null) {
     const h = this.occupant;
     if (!(h instanceof Human)) return;
     this.stripOccupant();
     if (h.speciesId !== "plasmaman") h.equipToAppropriateSlot(world.spawn<Item>(this.jumpsuitType, this));
     h.equipToAppropriateSlot(world.spawn<Item>(this.shoesType, this));
     if (id) h.equipToAppropriateSlot(id);
-    if (criminalRecord) criminalRecord.criminal = "Incarcerated";
+    if (criminalRecord) criminalRecord.fields.criminal = CriminalStatus.Incarcerated;
   }
 }
 
@@ -192,13 +192,13 @@ export class GulagConsole extends Computer implements UIHost {
     return o instanceof Human ? o : null;
   }
   record(p: Human | null) {
-    return p ? datacore.find((r) => r.name === p.realName) ?? null : null;
+    return p ? securityRecordOf(p.realName) : null;
   }
   uiData() {
     const p = this.prisoner();
     const rec = this.record(p);
     let html = "<h3>Prisoner</h3><div class='statusDisplay'>";
-    html += p ? `<b>Name:</b> ${e(p.realName)}<br><b>Criminal status:</b> ${e(rec?.criminal ?? "No record")}` : "No prisoner detected.";
+    html += p ? `<b>Name:</b> ${e(p.realName)}<br><b>Criminal status:</b> ${e(rec?.fields.criminal ?? "No record")}` : "No prisoner detected.";
     html += "</div><h3>Labor camp teleporter</h3><div class='statusDisplay'>";
     if (this.teleporter) {
       const tp = this.teleporter;

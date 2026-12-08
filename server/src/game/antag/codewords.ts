@@ -1,7 +1,7 @@
 // The syndicate code phrase and response, ported from generate_code_phrase() (__HELPERS/names.dm) and the ticker's
 // Initialize(). Traitors are told both and hear them highlighted in conversation.
 import { escapeHtml } from "../../engine/atom";
-import { datacore } from "../machinery/consoles";
+import { dataCore } from "../datacore";
 import { teleportLocs } from "../../engine/area";
 import { jsonStrings, namesFile } from "../strings";
 import { pick, pickWeight, prob, rand } from "../util";
@@ -13,7 +13,7 @@ function ionList(key: string): string[] {
 }
 
 /** lizard_name() */
-function lizardName(male: boolean): string {
+export function lizardName(male: boolean): string {
   const names = namesFile(male ? "lizard_male" : "lizard_female");
   return `${pick(names)}-${pick(names)}`;
 }
@@ -40,7 +40,7 @@ export function generateCodePhrase(): string[] {
   const drinks = ionList("iondrinks");
   const areas = [...teleportLocs().keys()];
   const locations = areas.length ? areas : drinks;
-  const names = datacore.map((record) => record.name);
+  const names = dataCore.general.map((t) => String(t.fields.name));
   const maxWords = words;
   const out: string[] = [];
   for (; words > 0; words--) {

@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("portable turrets", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { datacore } = await import("../src/game/machinery/consoles");
+  const { dataCore, DataRecord } = await import("../src/game/datacore");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t) && free(t.getStep(4)) && free(t.getStep(4).getStep(4)));
@@ -23,9 +23,11 @@ test("portable turrets", async () => {
   assert.ok(t.cover && t.cover.parentTurret === t, "covered");
   assert.ok(t.stunProjectile?.includes("electrode") && t.lethalProjectile?.includes("laser"), `the turret gun (${t.stunProjectile}, ${t.lethalProjectile})`);
   // someone not on the records is a threat
-  datacore.length = 0;
+  dataCore.security.length = 0;
   assert.ok(t.assessPerp(user) >= 4, "no record: a threat");
-  datacore.push({ name: user.visibleName(), criminal: "None" } as any);
+  const clean = new DataRecord();
+  clean.fields = { name: user.visibleName(), criminal: "None" };
+  dataCore.security.push(clean);
   assert.equal(t.assessPerp(user), 0, "a clean record");
   t.authWeapons = true;
   user.slots.wear_id = null;

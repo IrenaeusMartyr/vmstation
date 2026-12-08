@@ -2,6 +2,7 @@
 // station controls (renaming, night shift, shuttles, thunderdome) and the fun buttons (mass monkeyfication, power
 // failures, summon guns and magic, Chinese Cartoons, the floor is lava, egalitarian doors, purrbation, flipped
 // movement, custom portal storms). Questions the original asked with alert() come up as a short list of links.
+import { dataCore } from "../game/datacore";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -130,7 +131,7 @@ const SECRETS: Record<string, Secret> = {
     show(p, "ailaws", "AI Laws", rows.join("<hr>") || "No silicons.", 600, 500);
   } },
   showgm: { label: "Show Game Mode", rights: R_ADMIN, run: (p) => p.toChat(SSticker.phase === "lobby" ? "The game hasn't started yet!" : SSticker.mode ? `The game mode is ${e(SSticker.mode.name)}` : "For some reason there's a SSticker, but not a game mode") },
-  manifest: { label: "Show Crew Manifest", rights: R_ADMIN, run: (p) => show(p, "manifest", "Crew Manifest", "<b>Showing Crew Manifest.</b><hr><table cellspacing=5><tr><th>Name</th><th>Position</th></tr>" + SSticker.manifest.map((m) => `<tr><td>${e(m.name)}</td><td>${e(m.job)}</td></tr>`).join("") + "</table>") },
+  manifest: { label: "Show Crew Manifest", rights: R_ADMIN, run: (p) => show(p, "manifest", "Crew Manifest", "<b>Showing Crew Manifest.</b><hr><table cellspacing=5><tr><th>Name</th><th>Position</th></tr>" + dataCore.general.map((t) => `<tr><td>${t.fields.name}</td><td>${t.fields.rank}</td></tr>`).join("") + "</table>") },
   DNA: { label: "List DNA (Blood)", rights: R_ADMIN, run: (p) => show(p, "dna", "DNA", "<b>Showing DNA from blood.</b><hr><table cellspacing=5><tr><th>Name</th><th>DNA</th><th>Blood Type</th></tr>" + humans().filter((h) => h.ckey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.dnaUE ?? ""))}</td><td>${e(String((h as Human & { bloodType?: string }).bloodType ?? ""))}</td></tr>`).join("") + "</table>") },
   fingerprints: { label: "List Fingerprints", rights: R_ADMIN, run: (p) => show(p, "fingerprints", "Fingerprints", "<b>Showing Fingerprints.</b><hr><table cellspacing=5><tr><th>Name</th><th>Fingerprints</th></tr>" + humans().filter((h) => h.ckey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.fingerprint ?? ""))}</td></tr>`).join("") + "</table>") },
   ctfbutton: { label: "Enable/Disable CTF", rights: R_ADMIN, run: (p) => {

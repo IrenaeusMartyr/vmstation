@@ -18,6 +18,10 @@ import { S2C } from "@vmstation/shared";
 import { toggleQuirk, quirkMenuData } from "./quirks";
 import { maplist, defaultMap } from "./map_config";
 
+/** AGE_MIN and AGE_MAX: the youngest and oldest a character can be */
+export const AGE_MIN = 17;
+export const AGE_MAX = 85;
+
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Cleans a name like the original reject_bad_name(). Letters, spaces, a few symbols, 2-42 chars */
@@ -54,7 +58,7 @@ export function randomCharacter(base: Preferences): Character {
     ...characterOf(base),
     realName: sp.randomName?.(gender) ?? randomName(gender),
     gender,
-    age: 17 + Math.floor(Math.random() * (85 - 17 + 1)),
+    age: AGE_MIN + Math.floor(Math.random() * (AGE_MAX - AGE_MIN + 1)),
     skinTone: pickOne(Object.keys(SKIN_TONES)),
     hairStyle: pickOne(accessories("hair").map((a) => a.name)),
     hairColor,
@@ -93,7 +97,7 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   const name = cleanName(raw.realName);
   if (name) prefs.realName = name;
   if (["male", "female", "plural"].includes(String(raw.gender))) prefs.gender = raw.gender as Preferences["gender"];
-  if (typeof raw.age === "number") prefs.age = Math.max(17, Math.min(85, Math.round(raw.age)));
+  if (typeof raw.age === "number") prefs.age = Math.max(AGE_MIN, Math.min(AGE_MAX, Math.round(raw.age)));
   const sp = roundstartRaces().find((s) => s.id === str("species"));
   if (sp) prefs.species = sp.id;
   if (str("skinTone") && SKIN_TONES[str("skinTone")!]) prefs.skinTone = str("skinTone")!;

@@ -43,12 +43,13 @@ test("contractor", async () => {
   };
   const said = (h: any, text: string) => chat.get(h)!.some((m) => m.includes(text));
 
+  const { dataCore } = await import("../src/game/datacore");
   // A few crew to be targets
   const crew = ["Target One", "Target Two", "Target Three", "Target Four", "Target Five", "Target Six", "Target Seven"].map((n) => human(n));
   for (const h of crew) {
     const m = mindOf(h);
     m.assignedRole = "Assistant";
-    m.hasCrewRecord = true;
+    dataCore.manifestInject(h);
   }
 
   // The kit: the tablet, the loadout, the baton, the guide and three extras

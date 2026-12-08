@@ -98,17 +98,14 @@ addVerb({
     if (ai.incapacitated()) return;
     const kind = await prompts.choose(ai, "Would you like to select a hologram based on a crew member, an animal, or switch to a unique avatar?", ["Crew Member", "Unique", "Animal"]);
     if (kind === "Crew Member") {
-      // The crew's record photos: the people in the records, as they look
-      const { datacore } = await import("../machinery/consoles");
-      const crew = new Map<string, Mob>();
-      for (const r of datacore) {
-        const M = [...world.mobs].find((m) => m.isType("/mob/living/carbon/human") && (m as Mob & { realName?: string }).realName === r.name);
-        if (M) crew.set(`${r.name}: ${r.rank}`, M);
-      }
-      if (!crew.size) return void ai.toChat("No suitable records found. Aborting.");
-      const input = await prompts.choose(ai, "Select a crew member:", [...crew.keys()]);
-      const M = input ? crew.get(input) : null;
-      if (M) ai.holoIcon = { icon: M.icon, state: M.iconState, overlays: M.buildOverlays() };
+      // The locked records' images: names, ranks and how they looked when they joined
+      const { dataCore } = await import("../datacore");
+      const personnel = new Map<string, NonNullable<(typeof dataCore.locked)[number]["fields"]["image"]>>();
+      for (const t of dataCore.locked) if (t.fields.image) personnel.set(`${t.fields.name}: ${t.fields.rank}`, t.fields.image);
+      if (!personnel.size) return void (await prompts.alert(ai, "No suitable records found. Aborting.", "", ["OK"]));
+      const input = await prompts.choose(ai, "Select a crew member:", [...personnel.keys()]);
+      const image = input ? personnel.get(input) : null;
+      if (image) ai.holoIcon = { icon: image[0].icon, state: image[0].state, overlays: image.slice(1).map((l) => ({ icon: l.icon, state: l.state, color: l.color })) };
     } else if (kind === "Animal") {
       const input = await prompts.choose(ai, "Please select a hologram:", Object.keys(ANIMALS));
       if (input) ai.holoIcon = { icon: ANIMALS[input][0], state: ANIMALS[input][1] };

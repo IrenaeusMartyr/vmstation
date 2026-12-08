@@ -1,4 +1,5 @@
 // The lobby. ready up, observe, latejoin, open character setup
+import { dataCore } from "./datacore";
 import type { Player } from "../net/player";
 import { S2C } from "@vmstation/shared";
 import { SSticker } from "./ticker";
@@ -33,7 +34,7 @@ export function lobbyAction(p: Player, action: string, payload: Record<string, u
         title: "Crew Manifest",
         width: 400,
         height: 500,
-        data: { html: SSticker.manifest.length ? `<table class='manifest'>${SSticker.manifest.map((m) => `<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.job)}</td></tr>`).join("")}</table>` : "<i>Nobody yet.</i>" },
+        data: { html: `<html><body><h4>Crew Manifest</h4>${dataCore.getManifest(false, true)}` },
       });
       return;
     case "polls":

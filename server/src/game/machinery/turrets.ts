@@ -17,7 +17,7 @@ import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
 import { SimpleAnimal } from "../mobs/simple";
 import { Stack } from "../items/items";
-import { datacore } from "./consoles";
+import { securityRecordOf, CriminalStatus } from "../datacore";
 import { fireProjectile } from "../combat/weapons";
 import { doSparks } from "../effects/effects";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
@@ -402,8 +402,8 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
       }
     }
     if (this.checkRecords) {
-      const r = datacore.find((x) => x.name === perp.visibleName());
-      if (!r || r.criminal === "*Arrest*") threat += 4;
+      const r = securityRecordOf(perp.visibleName());
+      if (!r || r.fields.criminal === CriminalStatus.Arrest) threat += 4;
     }
     if (this.shootUnloyal && !perp.hasTrait(Trait.Mindshield)) threat += 4;
     return threat;

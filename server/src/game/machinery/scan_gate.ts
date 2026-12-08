@@ -13,7 +13,7 @@ import { Trait } from "../../engine/traits";
 import { Machinery, BROKEN, NOPOWER } from "./machinery";
 import { Living } from "../mobs/living";
 import { Human, speciesPath } from "../mobs/human";
-import { datacore } from "./consoles";
+import { securityRecordOf, CriminalStatus } from "../datacore";
 import { naniteOf } from "../research/nanites";
 import { diseasesOf } from "../disease/disease";
 import { getOrgan } from "../medical/organs";
@@ -132,8 +132,8 @@ export class ScannerGate extends Machinery implements UIHost {
       case "Wanted":
         if (m instanceof Human) {
           const name = m.visibleName();
-          const r = datacore.find((x) => x.name === name);
-          if (!r || r.criminal === "*Arrest*") beep = true;
+          const r = securityRecordOf(name);
+          if (!r || r.fields.criminal === CriminalStatus.Arrest) beep = true;
         }
         break;
       case "Mindshield":

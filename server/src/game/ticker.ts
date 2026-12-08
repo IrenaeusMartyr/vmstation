@@ -1,4 +1,5 @@
 // SSticker. The round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
+import { dataCore } from "./datacore";
 import { collectRoundtype } from "./gamemodes/recent_modes";
 import { rollSyndicateCodewords } from "./antag/codewords";
 import { setUplinkModeSource } from "./uplink/uplink_items";
@@ -74,7 +75,6 @@ class TickerSubsystem extends Subsystem {
   tip = "";
   endedAt = 0;
   rebootAt = 0;
-  manifest: { name: string; job: string; department: string }[] = [];
 
   /** OnRoundstart(): run now if the round has started, otherwise once it does */
   onRoundstart(fn: () => void): void {
@@ -285,21 +285,19 @@ class TickerSubsystem extends Subsystem {
     }
     if (character instanceof Human) {
       character.updateName();
-      this.manifest.push({ name: character.realName, job: title, department: job.department });
-      // data_core.manifest_inject(): the crew records objectives pick their targets from
-      if (character.mind) {
-        character.mind.hasCrewRecord = true;
-        character.mind.lateJoiner = latejoin;
-      }
+      if (character.mind) character.mind.lateJoiner = latejoin;
+      // A latejoiner's records are written before AssignQuirks(), the roundstart crew's after equip_characters()
+      if (latejoin) dataCore.manifestInject(character);
       // AssignQuirks()
       world.events.emit("jobEquipped", character, title);
+      if (!latejoin) dataCore.manifestInject(character, p);
       if (latejoin) {
         world.events.emit("latejoin", character, job, arrivalsDocked);
         // QueueAnnounce(): held until the arrivals shuttle docks (shuttle/arrivals.ts)
         world.events.emit("queueArrivalAnnounce", character, title);
         this.latejoinAntagChance(character);
       }
-    } else this.manifest.push({ name: character.name, job: title, department: job.department });
+    }
     p.send(S2C.lobby, this.lobbyPacket(p));
     return character;
   }

@@ -10,7 +10,7 @@ import { initial } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
-import { datacore } from "./machinery/consoles";
+import { securityRecordOf } from "./datacore";
 import { diseasesOf } from "./disease/disease";
 import { Silicon, Cyborg } from "./mobs/silicon";
 import { Bot, BotMode } from "./mobs/bots/bot";
@@ -193,8 +193,8 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
     const job = card?.assignment ? `hud${card.assignment.toLowerCase().replace(/[^a-z]/g, "")}` : card ? "hudunknown" : "hudno_id";
     out.push({ icon: ICON, state: job, layer: 40 });
     if (target.hasTrait(Trait.Mindshield)) out.push({ icon: ICON, state: "hud_imp_loyal", layer: 40.1 });
-    const rec = datacore.find((r) => r.name === target.name);
-    if (rec && CRIMINAL[rec.criminal]) out.push({ icon: ICON, state: CRIMINAL[rec.criminal], layer: 40.2 });
+    const criminal = securityRecordOf(target.name)?.fields.criminal;
+    if (criminal && CRIMINAL[criminal]) out.push({ icon: ICON, state: CRIMINAL[criminal], layer: 40.2 });
   }
   return out;
 }

@@ -7,36 +7,33 @@ import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { FilingCabinet } from "./cabinets";
-import { datacore, type CrewRecord } from "../machinery/consoles";
+import { dataCore, findRecord, recordComments } from "../datacore";
 import { Human } from "../mobs/human";
 
 type Paper = Item & { info: string };
 
-function personOf(r: CrewRecord) {
-  return [...world.mobs].find((m): m is Human => m instanceof Human && m.realName === r.name) ?? null;
-}
-function generalBlock(r: CrewRecord) {
-  const h = personOf(r);
-  return `Name: ${e(r.name)} ID: ${r.id}<BR>\nGender: ${h ? h.gender.replace(/^./, (c) => c.toUpperCase()) : "Unknown"}<BR>\nAge: ${h?.age ?? "Unknown"}<BR>\nFingerprint: ${e(r.fingerprint)}<BR>\nPhysical Status: ${e(r.physStatus)}<BR>\nMental Status: ${e(r.mentalStatus)}<BR>`;
-}
-const crimes = (l: { crime: string; details: string }[]) => [l.map((c) => e(c.crime)).join(", ") || "None", l.map((c) => e(c.details)).join(", ") || "No details provided."];
+/** DM prints a list as "/list" and a missing field as nothing */
+const text = (v: unknown) => (Array.isArray(v) ? "/list" : v === undefined || v === null ? "" : String(v));
 
 export class RecordCabinet extends FilingCabinet {
   virgin = true;
-  /** populate(): one paper per crew record, the first time it's opened */
+  /** populate(): one paper per general record with a matching security or medical record, the first time it's opened */
   populate() {
     if (!this.virgin) return;
     const medical = this.isType("/obj/structure/filingcabinet/medical");
-    for (const r of datacore) {
+    for (const G of dataCore.general) {
+      const R = findRecord("name", G.fields.name, medical ? dataCore.medical : dataCore.security);
+      if (!R) continue;
+      const g = G.fields;
+      const f = R.fields as Record<string, unknown>;
       const p = world.spawn<Paper>("/obj/item/paper", this);
-      if (medical) {
-        p.info = `<CENTER><B>Medical Record</B></CENTER><BR>${generalBlock(r)}<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: ${e(r.bloodType)}<BR>\nDNA: ${e(r.dna)}<BR>\n<BR>\nMinor Disabilities: ${e(r.quirks.join(", ") || "None")}<BR>\nDetails: No minor disabilities have been declared.<BR>\n<BR>\nMajor Disabilities: None<BR>\nDetails: No major disabilities have been diagnosed.<BR>\n<BR>\nAllergies: None<BR>\nDetails: No allergies have been detected in this patient.<BR>\n<BR>\nCurrent Diseases: None (per disease info placed in log/comment section)<BR>\nDetails: No diseases have been diagnosed at the moment.<BR>\n<BR>\nImportant Notes:<BR>\n\t${e(r.medNotes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR></TT>`;
-      } else {
-        const [mi, miD] = crimes(r.minorCrimes);
-        const [ma, maD] = crimes(r.majorCrimes);
-        p.info = `<CENTER><B>Security Record</B></CENTER><BR>${generalBlock(r)}<BR>\n<CENTER><B>Security Data</B></CENTER><BR>\nCriminal Status: ${e(r.criminal)}<BR>\n<BR>\nMinor Crimes: ${mi}<BR>\nDetails: ${miD}<BR>\n<BR>\nMajor Crimes: ${ma}<BR>\nDetails: ${maD}<BR>\n<BR>\nImportant Notes:<BR>\n\t${e(r.secNotes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR></TT>`;
-      }
-      p.name = `paper - '${r.name}'`;
+      p.info = `<CENTER><B>${medical ? "Medical" : "Security"} Record</B></CENTER><BR>`;
+      p.info += `Name: ${text(g.name)} ID: ${text(g.id)}<BR>\nGender: ${text(g.gender)}<BR>\nAge: ${text(g.age)}<BR>\nFingerprint: ${text(g.fingerprint)}<BR>\nPhysical Status: ${text(g.p_stat)}<BR>\nMental Status: ${text(g.m_stat)}<BR>`;
+      if (medical) p.info += `<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: ${text(f.blood_type)}<BR>\nDNA: ${text(f.b_dna)}<BR>\n<BR>\nMinor Disabilities: ${text(f.mi_dis)}<BR>\nDetails: ${text(f.mi_dis_d)}<BR>\n<BR>\nMajor Disabilities: ${text(f.ma_dis)}<BR>\nDetails: ${text(f.ma_dis_d)}<BR>\n<BR>\nAllergies: ${text(f.alg)}<BR>\nDetails: ${text(f.alg_d)}<BR>\n<BR>\nCurrent Diseases: ${text(f.cdi)} (per disease info placed in log/comment section)<BR>\nDetails: ${text(f.cdi_d)}<BR>\n<BR>\nImportant Notes:<BR>\n\t${text(f.notes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
+      else p.info += `<BR>\n<CENTER><B>Security Data</B></CENTER><BR>\nCriminal Status: ${text(f.criminal)}<BR>\n<BR>\nMinor Crimes: ${text(f.mi_crim)}<BR>\nDetails: ${text(f.mi_crim_d)}<BR>\n<BR>\nMajor Crimes: ${text(f.ma_crim)}<BR>\nDetails: ${text(f.ma_crim_d)}<BR>\n<BR>\nImportant Notes:<BR>\n\t${text(f.notes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
+      for (const c of recordComments(R)) p.info += `${c}<BR>`;
+      p.info += "</TT>";
+      p.name = `paper - '${text(g.name)}'`;
       // set inside the loop: someone may open it before the records exist
       this.virgin = false;
     }
@@ -61,11 +58,11 @@ export class EmploymentCabinet extends FilingCabinet {
   override type = "/obj/structure/filingcabinet/employment";
   virgin = true;
   cooldown = false;
-  /** fillCurrent(): a contract for everyone on the crew manifest */
+  /** fillCurrent(): a contract for everyone in the locked records whose mind is in a human */
   fillCurrent() {
-    for (const r of datacore) {
-      const h = personOf(r);
-      if (h) employmentContract(this, h);
+    for (const G of dataCore.locked) {
+      const M = G.fields.mindref;
+      if (M && M.current instanceof Human) employmentContract(this, M.current);
     }
   }
   override attackHand(user: Mob) {

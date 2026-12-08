@@ -10,6 +10,7 @@ test("game modes", async () => {
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
   const { Mind, minds } = await import("../src/game/mind");
+  const { dataCore } = await import("../src/game/datacore");
   const GM = await import("../src/game/gamemodes/game_mode");
   const { SpecialRole } = await import("../src/game/antag/roles");
   const { Changeling, changelingRound } = await import("../src/game/antag/changeling");
@@ -197,7 +198,7 @@ test("game modes", async () => {
   assert.equal(SSticker.mode?.configTag, "extended");
   assert.ok(SSticker.mode?.gamemodeReady && SSticker.setupDone, "post_setup ran");
   for (const p of players) {
-    assert.ok(!p.inLobby && p.mob?.mind?.hasCrewRecord, "spawned with a crew record");
+    assert.ok(!p.inLobby && dataCore.locked.some((L) => L.fields.mindref === p.mob?.mind), "spawned with a crew record");
     assert.ok(SSticker.joinedPlayers.has(p.ckey), "joined the round");
   }
   assert.equal(GM.joinedPlayerCount(), players.length, "the modes see who joined");

@@ -340,6 +340,9 @@ export class Player {
     return (this.mob.eye ?? this.mob).getTurf();
   }
 
+  /** holder.admin_signature: who the newscaster and the records consoles take an admin ghost for */
+  readonly adminSignature = `Nanotrasen Officer #${Math.floor(Math.random() * 10)}${Math.floor(Math.random() * 10)}${Math.floor(Math.random() * 10)}`;
+
   /** Holds an admin rank (anything above mentor). Original: client.holder */
   isAdmin(): boolean {
     return !!this.rank && this.rank !== "mentor";

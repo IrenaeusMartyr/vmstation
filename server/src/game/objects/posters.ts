@@ -1,6 +1,7 @@
 // Posters. Ported from game/objects/effects/contraband.dm: random posters pick a design when they appear, posters
 // can be ripped off the wall (leaving a ruined one) or carefully taken down with wirecutters, and a rolled-up poster
-// can be put up on any wall that isn't too cluttered
+// can be put up on any wall that isn't too cluttered. The wanted and missing posters the security records console
+// prints are from wanted_poster.dm
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -9,10 +10,14 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { Sign } from "./structures";
 import { pick } from "../util";
+import type { Overlay } from "@vmstation/shared";
+import type { Picture } from "../items/camera";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 const PLACE_SPEED = 37;
+/** contraband.dmi, where the placing animation lives for every poster, the printed ones included */
+const CONTRABAND_ICON = "icons/obj/contraband";
 type PosterVars = { name?: string; desc?: string; iconState?: string; posterItemName?: string; posterItemDesc?: string; posterItemIconState?: string; ruined?: boolean; neverRandom?: boolean };
 
 export class PosterSign extends Sign {
@@ -107,6 +112,80 @@ export class PosterItem extends Item {
   }
 }
 
+/** /obj/structure/sign/poster/wanted: the record's photo on the poster paper, under a header in the minimal font */
+class WantedPosterSign extends PosterSign {
+  override type = "/obj/structure/sign/poster/wanted";
+  wantedName = "";
+  postName = "";
+  postDesc = "";
+  posterHeaderText = "";
+  posterHeaderColor = "";
+  /** The person, cropped onto the paper, then the header's letters */
+  private printed: Overlay[] = [];
+
+  /** Initialize()'s arguments: without a picture of the person there is no poster */
+  print(person: Picture | null, personName: string, description: string, postHeaderText: string, postHeaderColor: string, background: string, pname: string, pdesc: string) {
+    if (!person) return false;
+    this.postName = pname;
+    this.postDesc = pdesc;
+    this.posterHeaderText = postHeaderText;
+    this.posterHeaderColor = postHeaderColor;
+    this.wantedName = personName;
+    this.name = `${this.postName} (${this.wantedName})`;
+    this.desc = description;
+    this.icon = "icons/obj/poster_wanted";
+    this.iconState = background;
+    // The bottom left tile of the picture, shifted seven pixels down and cut to x 7-26, y 4-30 of the paper
+    this.printed = [];
+    for (const A of person.atoms.filter((a) => a.x === 0 && a.y === 0).sort((a, b) => a.layer - b.layer)) {
+      const px = A.px ?? 0;
+      const py = (A.py ?? 0) - 7;
+      const x0 = Math.max(0, 6 - px);
+      const y0 = Math.max(0, py + 2);
+      const crop: [number, number, number, number] = [x0, y0, Math.min(31, 25 - px) - x0 + 1, Math.min(31, 28 + py) - y0 + 1];
+      for (const l of [{ icon: A.icon, state: A.state, color: A.color, dir: A.dir }, ...(A.overlays ?? [])]) {
+        this.printed.push({ icon: l.icon, state: l.state, color: l.color, dir: l.dir ?? A.dir, px, py, crop, layer: 0.1 });
+      }
+    }
+    // print_across_top(): up to seven letters, four pixels apart, centred
+    const textLen = Math.min(postHeaderText.length, 7);
+    let startX = 16 - 2 * textLen;
+    for (let i = 0; i < textLen; i++) {
+      this.printed.push({ icon: "icons/Font_Minimal", state: postHeaderText[i].toUpperCase(), px: startX, py: -2, color: postHeaderColor, layer: 0.2 });
+      startX += 4;
+    }
+    this.changed();
+    return true;
+  }
+
+  override buildOverlays(): Overlay[] {
+    return [...super.buildOverlays(), ...this.printed];
+  }
+
+  /** roll_and_drop(): the plain rolled poster it comes back as takes the name and description, then the original
+   * errors setting the header on it, so that is all it keeps */
+  override rollAndDrop(at: Atom | null) {
+    const P = super.rollAndDrop(at);
+    P.name = `${this.postName} (${this.wantedName})`;
+    P.desc = `${this.postDesc} ${this.wantedName}.`;
+    return P;
+  }
+}
+
+/** new /obj/item/poster/wanted(loc, person_icon, wanted_name, description, headerText), or the missing one */
+export function printWantedPoster(loc: Atom | null, missing: boolean, person: Picture | null, wantedName: string, description: string, headerText: string) {
+  const path = missing ? "/obj/item/poster/wanted/missing" : "/obj/item/poster/wanted";
+  const v = resolvedVars(path) as { postHeaderColor?: string; background?: string; postName?: string; postDesc?: string; postHeaderText?: string };
+  const P = world.spawn<PosterItem>(path, null);
+  const sign = world.spawn<WantedPosterSign>("/obj/structure/sign/poster/wanted", null);
+  if (sign.print(person, wantedName, description, headerText, v.postHeaderColor ?? "", v.background ?? "", v.postName ?? "", v.postDesc ?? "")) P.hold(sign);
+  else sign.qdel();
+  P.name = `${v.postName} (${wantedName})`;
+  P.desc = `${v.postDesc} ${wantedName}.`;
+  P.forceMove(loc);
+  return P;
+}
+
 /** place_poster(): up it goes, if the wall isn't too cluttered and you stay put */
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (!(item instanceof PosterItem) || !target.isType("/turf/closed/wall")) return;
@@ -123,7 +202,7 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
   user.unequip(item, true);
   item.qdel();
   d.forceMove(target);
-  world.fx({ kind: "flick", id: d.id, icon: d.icon, state: "poster_being_set", duration: PLACE_SPEED * 100 }, d);
+  world.fx({ kind: "flick", id: d.id, icon: CONTRABAND_ICON, state: "poster_being_set", duration: PLACE_SPEED * 100 }, d);
   d.playSound("sound/items/poster_being_created.ogg", 100, true);
   void user.doAfter(PLACE_SPEED, target).then((ok) => {
     if (d.destroyed) return;
@@ -135,3 +214,4 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
 
 registerType("/obj/structure/sign/poster", PosterSign);
 registerType("/obj/item/poster", PosterItem);
+registerType("/obj/structure/sign/poster/wanted", WantedPosterSign);

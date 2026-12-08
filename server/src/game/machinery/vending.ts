@@ -14,7 +14,7 @@ import { initial, pathOf, resolvedVars, subtypesOf } from "../../engine/typetree
 import { EMAGGED } from "../../engine/obj";
 import type { UIHost } from "../ui";
 import { updateUIs } from "../ui";
-import { departmentBudgets, getAccount, adjustMoney } from "../economy";
+import { getAccount, adjustDepartment, Department } from "../economy";
 import { JOBS } from "../jobs";
 import { doSparks } from "../effects/effects";
 import { electrocuteMob } from "../power/power";
@@ -206,7 +206,7 @@ export class Vending extends Machinery implements UIHost {
   chefPrice = 10;
   defaultPrice = 25;
   extraPrice = 50;
-  paymentDepartment = "SRV";
+  paymentDepartment: string = Department.Service;
   /** Built off station during mapload: everything is free */
   onstation = true;
   /** Set on a mapped instance to force the on-station prices and ID checks */
@@ -603,9 +603,9 @@ export class Vending extends Machinery implements UIHost {
         return;
       }
       // The meal goes out whether or not it was paid for
-      if (!adjustMoney(account, -this.chefPrice)) this.say("You do not possess the funds to purchase this meal.");
+      if (!account.adjustMoney(-this.chefPrice)) this.say("You do not possess the funds to purchase this meal.");
     }
-    departmentBudgets.SRV = (departmentBudgets.SRV ?? 0) + this.chefPrice;
+    adjustDepartment(Department.Service, this.chefPrice);
     this.usePowerOnce(5);
     this.vendingMachineInput[N] = Math.max(this.vendingMachineInput[N] - 1, 0);
     for (const O of this.contents) {
@@ -663,13 +663,13 @@ export class Vending extends Machinery implements UIHost {
       }
       if (this.paysIntoUs(account.id)) priceToUse = 0;
       if (this.coinRecords.includes(R) || this.hiddenRecords.includes(R)) priceToUse = R.customPremiumPrice ? R.customPremiumPrice : this.extraPrice;
-      if (priceToUse && !adjustMoney(account, -priceToUse)) {
+      if (priceToUse && !account.adjustMoney(-priceToUse)) {
         this.say(`You do not possess the funds to purchase ${R.name}.`);
         if (this.iconDeny) this.flick(this.iconDeny);
         this.vendReady = true;
         return;
       }
-      if (this.paymentDepartment in departmentBudgets) departmentBudgets[this.paymentDepartment] += priceToUse;
+      adjustDepartment(this.paymentDepartment, priceToUse);
     }
     if (this.lastShopper !== user || this.purchaseMessageCooldown < world.time) {
       this.say(`Thank you for shopping with ${this.name}!`);

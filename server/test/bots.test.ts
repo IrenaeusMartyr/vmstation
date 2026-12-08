@@ -14,7 +14,8 @@ test("bots", async () => {
   const { Beepsky, Secbot } = await import("../src/game/mobs/bots/secbot");
   const { patrolBeacons, BotMode } = await import("../src/game/mobs/bots/bot");
   const { assessThreat, JUDGE_IDCHECK, JUDGE_RECORDCHECK, JUDGE_EMAGGED } = await import("../src/game/combat/threat");
-  const { addCrewRecord, datacore } = await import("../src/game/machinery/consoles");
+  const { dataCore, securityRecordOf } = await import("../src/game/datacore");
+  const { mindOf } = await import("../src/game/mind");
   const { Intent } = await import("../src/engine/mob");
   await bootGame();
   const beacons = patrolBeacons(world.stationZ);
@@ -36,9 +37,10 @@ test("bots", async () => {
   id.registeredName = crook.realName;
   id.assignment = "Assistant";
   crook.equipToSlot(id, "wear_id", true);
-  addCrewRecord(crook);
+  mindOf(crook).assignedRole = "Assistant";
+  dataCore.manifestInject(crook);
   assert.equal(assessThreat(crook, JUDGE_IDCHECK | JUDGE_RECORDCHECK), 0, "an honest assistant");
-  datacore.find((r: any) => r.name === crook.realName)!.criminal = "*Arrest*";
+  securityRecordOf(crook.realName)!.fields.criminal = "*Arrest*";
   assert.equal(assessThreat(crook, JUDGE_RECORDCHECK), 5, "a warrant is five levels");
   assert.equal(assessThreat(crook, JUDGE_EMAGGED), 10, "everyone is a criminal to an emagged bot");
 

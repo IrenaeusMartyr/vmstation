@@ -5,7 +5,7 @@ import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { datacore } from "../machinery/consoles";
+import { securityRecordOf, CriminalStatus } from "../datacore";
 import { ACCESS } from "../access";
 
 /** JUDGE_* flags */
@@ -65,10 +65,10 @@ function humanThreat(H: Human, criteria: number, lasercolor: string, weaponcheck
   // An arrest warrant, by the face or the ID's name
   if (criteria & JUDGE_RECORDCHECK) {
     const perpname = H.isFaceVisible() ? H.realName : H.getIdName("Unknown");
-    const R = datacore.find((r) => r.name === perpname);
-    if (R?.criminal) {
-      if (R.criminal === "*Arrest*") threatcount += 5;
-      else if (R.criminal === "Incarcerated" || R.criminal === "Paroled") threatcount += 2;
+    const R = securityRecordOf(perpname);
+    if (R?.fields.criminal) {
+      if (R.fields.criminal === CriminalStatus.Arrest) threatcount += 5;
+      else if (R.fields.criminal === CriminalStatus.Incarcerated || R.fields.criminal === CriminalStatus.Paroled) threatcount += 2;
     }
   }
   // Dresscode violations

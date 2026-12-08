@@ -2,6 +2,7 @@
 //
 // An objective belongs to a mind (owner), a team, or both, and may be about another mind (target). Objectives
 // specific to one antagonist (absorbing genomes, summoning a god) live with that antagonist.
+import { dataCore } from "../datacore";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -151,9 +152,11 @@ export abstract class Objective {
   }
 }
 
-/** get_crewmember_minds(): everyone with a crew record */
+/** get_crewmember_minds(): the minds in the locked records */
 function getCrewmemberMinds(): Mind[] {
-  return minds.filter((M) => M.hasCrewRecord);
+  const out: Mind[] = [];
+  for (const R of dataCore.locked) if (R.fields.mindref) out.push(R.fields.mindref);
+  return out;
 }
 
 /** considered_alive(): alive, and (by default) not a silicon, a brain or a zombie */
