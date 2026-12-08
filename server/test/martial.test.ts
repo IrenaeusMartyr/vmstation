@@ -166,8 +166,8 @@ test("martial arts", async () => {
   const said: string[] = [];
   W.toChat = (m: string) => said.push(m);
   W.visibleMessage = (_o: string, self: string) => said.push(self);
-  wr.stance(W, "slam", "");
-  wr.stance(W, "slam", "");
+  wr.stance(W, "slam");
+  wr.stance(W, "slam");
   assert.equal(wr.streak, "slam", "pressing again doesn't clear it");
   assert.ok(said.includes("<b><i>Your next attack will be a BODY SLAM.</i></b>"));
   // A slam needs a cinch
