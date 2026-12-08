@@ -9,6 +9,8 @@ import { Reagents } from "../reagents/holder";
 import { pick, prob, rand } from "../util";
 
 export class Effect extends Obj {
+  /** ConveyorMove(): belts don't carry effects */
+  override conveyorMove(_movedir: number) {}
   /** attack_hulk(): effects aren't smashed */
   override attackHulk(_user: import("../../engine/mob").Mob, _doesAttackAnimation = false): boolean {
     return false;

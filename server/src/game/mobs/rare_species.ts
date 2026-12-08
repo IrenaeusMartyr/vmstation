@@ -1,6 +1,7 @@
 // The species you only meet through admins, magic mirrors, slime extracts and Halloween: androids, corporate agents,
 // mushroompeople, snailpeople, angels, vampires, dullahans and synths. From species_types/android.dm, corporate.dm,
 // mushpeople.dm, snail.dm, angel.dm, vampire.dm, dullahan.dm and synths.dm, plus the snail crawl element.
+import { MovementType } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -189,7 +190,7 @@ world.events.on("speciesChanged", (h: Human) => {
 });
 
 // ---- angels ----
-type Flier = Human & { flying?: boolean; wingsOpen?: boolean };
+type Flier = Human & { wingsOpen?: boolean };
 /** CanFly() */
 function canFly(h: Human, quiet = false) {
   if (h.stat !== Stat.Conscious || h.lying) return false;
@@ -211,12 +212,12 @@ function canFly(h: Human, quiet = false) {
 function toggleFlight(h: Human, on: boolean) {
   const f = h as Flier;
   if (on && canFly(h)) {
-    f.flying = true;
+    h.setMovetype(h.movementType | MovementType.Flying);
     f.wingsOpen = true;
     h.traits.add(Trait.NegatesGravity);
     h.movespeedModifiers.set("angel_flight", -0.35);
   } else {
-    f.flying = false;
+    h.setMovetype(h.movementType & ~MovementType.Flying);
     f.wingsOpen = false;
     h.traits.delete(Trait.NegatesGravity);
     h.movespeedModifiers.delete("angel_flight");
@@ -251,7 +252,7 @@ addSpecies(speciesBase({
     h.features.wings = "Angel";
     h.addAction({ id: "angel_flight", name: "Toggle Flight", icon: "icons/mob/actions/actions_items", state: "flight", use: () => {
       if (!canFly(h)) return;
-      if ((h as Flier).flying) {
+      if (h.movementType & MovementType.Flying) {
         h.toChat("<span class='notice'>You settle gently back onto the ground...</span>");
         toggleFlight(h, false);
       } else {
@@ -268,12 +269,12 @@ addSpecies(speciesBase({
   },
   // HandleFlight()
   life: (h) => {
-    if ((h as Flier).flying && !canFly(h, true)) toggleFlight(h, false);
+    if (h.movementType & MovementType.Flying && !canFly(h, true)) toggleFlight(h, false);
   },
-  spaceMove: (h) => !!(h as Flier).flying,
+  spaceMove: (h) => !!(h.movementType & MovementType.Flying),
 }));
 world.events.on("mobStunned", (m: Mob) => {
-  if (!(m instanceof Human) || m.speciesId !== "angel" || !(m as Flier).flying) return;
+  if (!(m instanceof Human) || m.speciesId !== "angel" || !(m.movementType & MovementType.Flying)) return;
   toggleFlight(m, false);
   flyslip(m);
 });

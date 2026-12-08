@@ -3,7 +3,7 @@ import { populate } from "./populate";
 import type { Overlay } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Obj, EMAGGED } from "../../engine/obj";
-import { Movable } from "../../engine/movable";
+import { Movable, PASSTABLE, PASSGLASS, PASSGRILLE } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -20,14 +20,6 @@ import { prob, rand } from "../util";
 import { airUpdate } from "../atmos/air";
 import { log, LogCategory } from "../../log";
 import { Intent } from "../../engine/mob";
-
-export const PASSTABLE = 1;
-export const PASSGLASS = 2;
-export const PASSGRILLE = 4;
-export const PASSBLOB = 8;
-export const PASSMOB = 16;
-export const PASSCLOSEDTURF = 32;
-export const LETPASSTHROW = 64;
 
 export class Structure extends Obj {
   override type = "/obj/structure";

@@ -9,7 +9,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { MovementType, type Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
@@ -384,7 +384,7 @@ export class FlightPack extends Item {
       else if (!this.requiresSuit) return this.usermessage("Warning: Flightpack not linked to compatible flight-suit mount!", "boldwarning"), false;
     }
     w.traits.add(Trait.NegatesGravity);
-    w.traits.add("flying" as Trait);
+    w.movementType |= MovementType.Flying;
     this.usermessage("ENGAGING FLIGHT ENGINES.");
     w.visibleMessage(`<font color='blue' size='2'>${e(w.name)}'s flight engines activate as they lift into the air!</font>`);
     this.flight = true;
@@ -420,7 +420,7 @@ export class FlightPack extends Item {
     if (w) {
       w.visibleMessage(`<font color='blue' size='2'>${e(w.name)} drops to the ground as their flight engines cut out!</font>`);
       w.traits.delete(Trait.NegatesGravity);
-      w.traits.delete("flying" as Trait);
+      w.movementType &= ~MovementType.Flying;
       // Whatever we were hovering over gets its say now (lava, chasms...)
       const t = w.getTurf();
       t?.entered(w, t);
@@ -543,7 +543,7 @@ world.events.on("mobMoved", (m: Mob) => {
 });
 // Flying over lava and chasms is fine
 world.events.on("chasmFall", (m: Mob, out: { saved: boolean }) => {
-  if ((m as Human).traits?.has("flying" as Trait)) out.saved = true;
+  if (m.movementType & MovementType.Flying) out.saved = true;
 });
 // Flying is also quicker than walking in the suit
 world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {

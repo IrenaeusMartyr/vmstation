@@ -23,5 +23,3 @@ export const BLOB_ATTACK_REFUND = 2;
 export const BLOB_REFLECTOR_COST = 15;
 /** ROLE_BLOB: the faction every blob mob and overmind shares */
 export const ROLE_BLOB = "Blob";
-/** PASSBLOB (pass_flags): blob mobs and overminds move through blob structures */
-export { PASSBLOB } from "../../objects/structures";

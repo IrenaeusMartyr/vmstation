@@ -10,8 +10,7 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Floor, Plating, Lava } from "./turfs";
 import { Stack } from "../items/items";
-import type { Movable } from "../../engine/movable";
-import type { Trait } from "../../engine/traits";
+import { MovementType, type Movable } from "../../engine/movable";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { pick, prob, rand } from "../util";
@@ -198,7 +197,7 @@ export class PlasmaLava extends Lava {
   override burnStuff(thing: Movable) {
     if (thing.throwing) return;
     if (!(thing instanceof Living)) return;
-    if (thing.traits.has("flying" as Trait)) return;
+    if (thing.movementType & MovementType.Flying) return;
     const ride = thing.buckledTo as (Movable & { resistanceFlags?: number }) | null;
     if (ride && ride.isType("/obj/vehicle/ridden/lavaboat/plasma")) return;
     thing.adjustFireLoss(2);

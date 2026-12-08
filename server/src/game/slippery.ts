@@ -5,7 +5,7 @@ import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
-import { Movable } from "../engine/movable";
+import { Movable, MovementType } from "../engine/movable";
 import { Item } from "../engine/item";
 import { resolvedVars } from "../engine/typetree";
 import { Trait } from "../engine/traits";
@@ -46,7 +46,7 @@ export const isSlippery = (a: Atom) => !!slippers.get(a)?.enabled;
 /** slip(): a carbon slipping on something. Returns true if they went down */
 export function slip(m: Mob, knockdown: number, source: Atom | null, lube = 0, paralyze = 0, forceDrop = false): boolean {
   if (!(m instanceof Carbon)) return false;
-  if ((m as Carbon & { flying?: boolean }).flying) return false;
+  if (m.movementType & MovementType.Flying) return false;
   // human/slip(): no-slip shoes (and traits) help, unless it's the stuff that gets past galoshes
   if (m instanceof Human) {
     if (m.hasTrait("noslip_all" as Trait)) return false;

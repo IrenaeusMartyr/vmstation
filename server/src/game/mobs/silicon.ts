@@ -6,6 +6,7 @@ import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living, type ScreenAlert } from "./living";
 import { Mob, Stat, Intent } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
+import { MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
@@ -610,8 +611,6 @@ export class AI extends Silicon {
   lastPaperSeen: string | null = null;
   /** Explodes when it dies */
   explosive = false;
-  /** Mobs pushing it: MOVE_FORCE_VERY_STRONG while bolted */
-  boltedDown = true;
   waypointMode = false;
   callBotCooldown = 0;
   /** The bot being called by waypoint */
@@ -1364,8 +1363,9 @@ export class AI extends Silicon {
       this.battery -= 50;
       this.toChat("<span class='notice'>You route power from your backup battery to move the bolts.</span>");
     }
-    this.boltedDown = !this.boltedDown;
-    this.toChat(`<b>You are now ${this.boltedDown ? "" : "un"}anchored.</b>`);
+    const anchored = this.moveResist !== MOVE_FORCE_VERY_STRONG;
+    this.moveResist = anchored ? MOVE_FORCE_VERY_STRONG : MOVE_FORCE_NORMAL;
+    this.toChat(`<b>You are now ${anchored ? "" : "un"}anchored.</b>`);
   }
 
   /** ai_network_change(): jump to a camera on another network */
@@ -1486,7 +1486,7 @@ export class AI extends Silicon {
     this.cameraFollow = null;
     // Unbolt the floor bolts
     this.anchored = false;
-    this.boltedDown = false;
+    this.moveResist = MOVE_FORCE_NORMAL;
     if (this.aiEye) {
       this.aiEye.setEyeLoc(this.getTurf());
       this.setEyeobjVisible(false);

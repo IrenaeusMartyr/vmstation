@@ -1,6 +1,7 @@
 // footsteps. Ported from the original /datum/component/footstep and code/__DEFINES/footsteps.dm.
 // Every living mob has one: carbons at full volume, everything else at half. Every second step
 // plays the sound for the turf's footstep category, picked by what kind of feet the mob has
+import { MovementType } from "../engine/movable";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
@@ -61,7 +62,7 @@ export function playFootstep(m: Living) {
   // Original: AddComponent(/datum/component/footstep) on living (0.5, -1), carbon overrides with (1, 2)
   let v = m instanceof Carbon ? 1 : 0.5;
   let e = m instanceof Carbon ? 2 : -1;
-  const flying = !!(m as any).flying || !!(m as any).ventcrawling;
+  const flying = !!(m.movementType & (MovementType.Flying | MovementType.Ventcrawling));
   if (!t.footstep || m.buckledTo || m.lying || m.stat !== Stat.Conscious || m.incapacitated() || m.throwing || flying) {
     if (m.lying && !m.buckledTo && t.footstep && !flying) t.playSound("sound/effects/footstep/crawl1.ogg", 15 * v);
     return;

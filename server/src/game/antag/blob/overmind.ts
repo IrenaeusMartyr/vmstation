@@ -1,6 +1,7 @@
 // The blob overmind (modules/antagonists/blob/overmind.dm, powers.dm, blob.dm, _onclick/overmind.dm and
 // _onclick/hud/blob_overmind.dm): a floating camera that places a core, then expands, attacks and builds from it.
 // Reaching critical mass (blobwincount legit blobs) ends the round.
+import { PASSBLOB } from "../../../engine/movable";
 import type { HudPacket } from "@vmstation/shared";
 import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
@@ -24,7 +25,7 @@ import { landmarks } from "../../jobs";
 import { log, LogCategory } from "../../../log";
 import { pick, rand, shuffle, timeText } from "../../util";
 import type { ClickParams } from "../../click";
-import { overminds, blobNodes, blobs, BLOB_REROLL_TIME, BLOB_SPREAD_COST, BLOB_ATTACK_REFUND, BLOB_REFLECTOR_COST, ROLE_BLOB, PASSBLOB } from "./globals";
+import { overminds, blobNodes, blobs, BLOB_REROLL_TIME, BLOB_SPREAD_COST, BLOB_ATTACK_REFUND, BLOB_REFLECTOR_COST, ROLE_BLOB } from "./globals";
 import { BlobStrain, makeStrain, validBlobstrains, strainName, factionOf } from "./strains";
 import { BlobStructure, BlobCore, BlobNode, BlobFactory, BlobShield, SSblobProcessing } from "./structures";
 import { BlobSpore, Blobbernaut, sendBlobTelepathy } from "./mobs";

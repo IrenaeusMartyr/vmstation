@@ -3,7 +3,7 @@
 // down in a line.
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
-import type { Movable } from "../../engine/movable";
+import { LETPASSTHROW, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";

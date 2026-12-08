@@ -5,7 +5,7 @@ import { ChatType, dirTo } from "@vmstation/shared";
 import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
-import type { Movable } from "../../../engine/movable";
+import { PASSBLOB, type Movable } from "../../../engine/movable";
 import type { Turf } from "../../../engine/turf";
 import { Stat } from "../../../engine/mob";
 import { registerType } from "../../../engine/registry";
@@ -16,7 +16,7 @@ import { Observer } from "../../mobs/observer";
 import { Reagents } from "../../reagents/holder";
 import { chemSmokeSpread } from "../../reagents/special";
 import { clamp } from "../../util";
-import { ROLE_BLOB, PASSBLOB } from "./globals";
+import { ROLE_BLOB } from "./globals";
 import type { BlobFactory } from "./structures";
 import type { Overmind } from "./overmind";
 

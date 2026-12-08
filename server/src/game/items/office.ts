@@ -6,7 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Movable } from "../../engine/movable";
+import { Movable, MovementType } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists, initial, subtypesOf } from "../../engine/typetree";
@@ -417,7 +417,7 @@ export class BearTrap extends Item {
     user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now ${this.armed ? "armed" : "disarmed"}</span>`);
   }
   override crossed(thing: Movable) {
-    if (!this.armed || !this.loc?.isTurf() || !(thing instanceof Living) || thing.lying || (thing as Living & { flying?: boolean }).flying) return;
+    if (!this.armed || !this.loc?.isTurf() || !(thing instanceof Living) || thing.lying || thing.movementType & MovementType.Flying) return;
     this.armed = false;
     this.updateIcon();
     this.playSound("sound/effects/snap.ogg", 50, true);

@@ -15,7 +15,7 @@ import { initial, resolvedVars } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
 import { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
-import { Movable } from "../../engine/movable";
+import { Movable, MOVE_FORCE_DEFAULT, MOVE_FORCE_PUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO } from "../../engine/movable";
 import { OpenTurf, Space } from "../turfs/turfs";
 import { Effect } from "../effects/effects";
 import { Living } from "../mobs/living";
@@ -54,9 +54,6 @@ export const ATMOS_PASS_NO = 0;
 export const ATMOS_PASS_PROC = -1;
 /** Blocks air while dense */
 export const ATMOS_PASS_DENSITY = -2;
-const MOVE_FORCE_DEFAULT = 1000;
-const MOVE_FORCE_PUSH_RATIO = 1;
-const MOVE_FORCE_FORCEPUSH_RATIO = 2;
 const OPENTURF_DEFAULT_ATMOS = "o2=22;n2=82;TEMP=293.15";
 const GASFIRE_LAYER = 5.05;
 const LIGHT_RANGE_FIRE = 3;

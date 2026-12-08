@@ -120,6 +120,10 @@ export class CultBastard extends Item {
   nextSpin = 0;
   dashToggled = true;
   dash = new Dash(this);
+  /** can_be_pulled(): never */
+  override canBePulled(_user: Atom, _grabState: number, _force: number): boolean {
+    return false;
+  }
   override initialize() {
     super.initialize();
     this.lightRange = 4;

@@ -2,7 +2,7 @@
 // Ported from code/game/turfs/** (the parts that actually do things)
 import type { Overlay } from "@vmstation/shared";
 import { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
+import { MovementType, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
@@ -1055,7 +1055,7 @@ export class Lava extends OpenTurf {
     if (thing.throwing) return;
     if (thing instanceof Living) {
       if (thing.hasTrait(Trait.Lavaproof) || thing.hasTrait(Trait.ResistHeat)) return;
-      if (thing.traits.has("flying" as Trait)) return; // Flight packs and the like
+      if (thing.movementType & MovementType.Flying) return;
       thing.adjustFireLoss(20);
       thing.adjustFireStacks(20);
       thing.igniteMob();

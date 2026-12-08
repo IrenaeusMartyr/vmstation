@@ -2,7 +2,7 @@
 // for whoever touches them. The red orb is the blood contract's bloodbath (mining/lavaland/necropolis_chests.dm).
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
-import type { Movable } from "../../engine/movable";
+import { MovementType, type Movable } from "../../engine/movable";
 import { Mob, NODROP } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -34,7 +34,7 @@ export class Mine extends Effect {
   /** Crossed(): anything but a flying mob sets it off, as long as it is on the floor */
   override crossed(AM: Movable): void {
     if (!this.loc || this.loc !== this.getTurf()) return;
-    if (AM instanceof Mob && (AM as Mob & { flying?: boolean }).flying) return;
+    if (AM instanceof Mob && AM.movementType & MovementType.Flying) return;
     this.triggermine(AM);
   }
 

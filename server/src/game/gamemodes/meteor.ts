@@ -4,7 +4,7 @@
 // a radiation pulse, a shower of gibs) and is gone. The wave tables decide which kinds a wave is made of.
 // The meteor mode is NOT in the secret rotation (probability 0); admins force it with `mode meteor`.
 import { world } from "../../engine/world";
-import { Movable } from "../../engine/movable";
+import { Movable, PASSTABLE } from "../../engine/movable";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";

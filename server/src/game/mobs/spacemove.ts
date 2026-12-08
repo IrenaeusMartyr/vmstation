@@ -341,13 +341,12 @@ world.events.on("preMove", (m: Mob, _dir: number, out: { blocked: boolean }) => 
 export function movePulled(AM: Movable, A: Atom): boolean {
   const pulling = AM.pulling;
   if (!pulling) return false;
-  const moveForce = (AM as Movable & { moveForce?: number }).moveForce ?? 1000;
-  if (pulling.anchored || pulling.moveResist > moveForce || !world.adjacent(pulling, AM)) {
+  if (pulling.anchored || pulling.moveResist > AM.moveForce || !world.adjacent(pulling, AM)) {
     AM.stopPulling();
     return false;
   }
   // Buckled to something that disallows pulling
-  if (pulling instanceof Living && (pulling.buckledTo as (Movable & { bucklePreventsPull?: boolean }) | null)?.bucklePreventsPull) {
+  if (pulling instanceof Living && pulling.buckledTo?.bucklePreventsPull) {
     AM.stopPulling();
     return false;
   }

@@ -27,12 +27,6 @@ const idList = (id: string) => {
 };
 const conveyorId = (m: Machinery) => String(m.mapId ?? "");
 
-/** ConveyorMove(): loose things step along; flying living things don't */
-function conveyorMove(A: Movable, movedir: number) {
-  if (A instanceof Living && (A as Living & { flying?: boolean }).flying && !A.stat) return;
-  if (!A.anchored && hasGravity(A.getTurf())) A.step(movedir);
-}
-
 /** /obj/machinery/conveyor: corner pieces move things clockwise going forward, anticlockwise going back */
 export class Conveyor extends Machinery {
   override type = "/obj/machinery/conveyor";
@@ -101,7 +95,7 @@ export class Conveyor extends Machinery {
     return undefined;
   }
   convey(affecting: Movable[]) {
-    for (const A of affecting) if (A.loc === this.loc && hasGravity(A.getTurf())) conveyorMove(A, this.movedir);
+    for (const A of affecting) if (A.loc === this.loc && hasGravity(A.getTurf(), A)) A.conveyorMove(this.movedir);
   }
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (I.isTool("crowbar")) return this.pryUp(user, I);

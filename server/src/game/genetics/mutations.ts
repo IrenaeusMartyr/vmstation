@@ -2,6 +2,7 @@
 // speech.dm, sight.dm, chameleon.dm, radioactive.dm, space_adaptation.dm and telekinesis.dm), the genetic powers
 // they grant, the spasms, DNA melt and "go away" status effects from datums/status_effects/debuffs.dm, the
 // genetic breakdown from datums/dna.dm (something_horrible()), and _onclick/click.dm's LaserEyes().
+import { PASSTABLE } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Stat, Intent, type Mob } from "../../engine/mob";
@@ -51,7 +52,6 @@ import { getDNA, hasDNA, setDNA, easyRandmut, randmuti, updateappearance, geneti
 const SPELL = "/obj/effect/proc_holder/spell";
 const GENETIC_MUTATION = "genetic";
 const TRAIT_HULK = "hulk";
-const PASSTABLE = 1;
 const GENETICS_ICON = "icons/effects/genetics";
 const indicator = (state: string, layer: number): VisualIndicator => ({ icon: GENETICS_ICON, state, layer });
 

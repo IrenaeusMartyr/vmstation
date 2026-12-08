@@ -5,6 +5,7 @@
 // storms (or the odd harmless emberfall) sweep lavaland's surface every five to ten minutes; radiation storms come
 // with their random event; "the floor is lava" is a wizard's doing. Snow storms and acid rain exist for away missions
 // that want them. Players see the weather as a tint on their view while their area is in it
+import { MovementType } from "../engine/movable";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import { Stat } from "../engine/mob";
@@ -244,7 +245,7 @@ export const TYPES: WeatherType[] = [
     areaType: "/area", protectedAreas: ["/area/space"], targetTrait: "station", immunityType: "lava", probability: 0,
     act(l) {
       // On a table, a bed or a chair you're safe, and only the sentient play along
-      if (l.isType("/mob/living/silicon") || !l.client || l.hasTrait("flying" as Trait)) return;
+      if (l.isType("/mob/living/silicon") || !l.client || l.movementType & MovementType.Flying) return;
       if (l.buckledTo?.isType("/obj/structure/bed")) return;
       const t = l.getTurf();
       if (!t || t.density || t.contents.some((o) => o.isType("/obj/structure") && o.density)) return;

@@ -2,7 +2,7 @@
 import type { Overlay } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
-import type { Movable } from "../../engine/movable";
+import { type Movable, PASSGLASS } from "../../engine/movable";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
@@ -728,8 +728,6 @@ export class Airlock extends Door implements UIHost {
   }
 }
 
-/** PASSGLASS (objects/structures.ts); not imported, structures.ts sits above this module */
-const PASSGLASS = 2;
 
 /** firelock_frame construction steps */
 export const CONSTRUCTION_COMPLETE = 0;

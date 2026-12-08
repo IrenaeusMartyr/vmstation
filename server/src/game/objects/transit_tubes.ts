@@ -9,7 +9,7 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
-import type { Movable } from "../../engine/movable";
+import { PASSGLASS, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";

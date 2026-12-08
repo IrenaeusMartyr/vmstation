@@ -7,6 +7,7 @@ import type { Turf } from "../../engine/turf";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
+import { Movable } from "../../engine/movable";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE } from "../machinery/machinery";
 import { Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";
@@ -63,6 +64,7 @@ export function gravityLevel(t: Turf | null, checker: Atom | null = null): numbe
 export function hasGravity(t: Turf | null, checker: Atom | null = null): boolean {
   return gravityLevel(t, checker) > 0;
 }
+Movable.gravityCheck = (AM) => hasGravity(AM.getTurf(), AM);
 
 export class GravityPart extends Machinery {
   override type = "/obj/machinery/gravity_generator/part";

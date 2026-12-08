@@ -7,7 +7,7 @@
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
+import { PASSGLASS, type Movable } from "../../engine/movable";
 import type { Mob } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { escapeHtml } from "../../engine/atom";
@@ -18,7 +18,7 @@ import { SSfastprocess } from "../../controllers/subsystems";
 import { Living } from "../mobs/living";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
-import { Structure, PASSGLASS } from "../objects/structures";
+import { Structure } from "../objects/structures";
 import { makeSlippery } from "../slippery";
 import { Hotspot, airUpdate, airUpdateTurf, moveUpdateAir } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";

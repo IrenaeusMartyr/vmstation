@@ -2,6 +2,7 @@
 // xenos, monkeys, slimes and friends alt-click a vent or scrubber to climb in (monkeys and plastic golems only
 // with nothing on them), then crawl along the pipes on their layer with the movement keys and pop out of the next
 // vent or scrubber they reach. While inside they see the pipes of the networks they're in (pipe vision).
+import { MovementType } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -16,7 +17,7 @@ const VENT_SOUND_DELAY = 30;
 const VENTCRAWL_MACHINERY = ["/obj/machinery/atmospherics/components/unary/vent_pump", "/obj/machinery/atmospherics/components/unary/vent_scrubber"];
 const isVent = (a: Atom) => VENTCRAWL_MACHINERY.some((p) => a.isType(p));
 
-type Crawler = Living & { ventcrawlLayer?: number; lastPlayedVent?: number; ventcrawling?: boolean };
+type Crawler = Living & { ventcrawlLayer?: number; lastPlayedVent?: number };
 
 /** handle_ventcrawl() */
 export async function handleVentcrawl(L: Crawler, A: Atom | null) {
@@ -70,12 +71,12 @@ function addVentcrawl(L: Crawler, start: Atom | null) {
       if (T && at && at.z === T.z && Math.abs(at.x - T.x) <= range && Math.abs(at.y - T.y) <= range) L.pipesShown.add(A);
     }
   }
-  L.ventcrawling = true;
+  L.setMovetype(L.movementType | MovementType.Ventcrawling);
 }
 /** remove_ventcrawl() */
 function removeVentcrawl(L: Crawler) {
   L.pipesShown.clear();
-  L.ventcrawling = false;
+  L.setMovetype(L.movementType & ~MovementType.Ventcrawling);
 }
 /** update_pipe_vision() */
 export function updatePipeVision(L: Crawler, newLoc: Atom | null = null) {
@@ -132,5 +133,5 @@ world.events.on("examineExtra", (target: Atom, user: Mob, lines: string[]) => {
 });
 // reset_perspective(): moving into (or out of) the pipes updates what the crawler sees
 world.events.on("mobMoved", (m: Mob) => {
-  if (m instanceof Living && ((m as Crawler).ventcrawling || m.loc instanceof AtmosMachinery)) updatePipeVision(m as Crawler);
+  if (m instanceof Living && (m.movementType & MovementType.Ventcrawling || m.loc instanceof AtmosMachinery)) updatePipeVision(m as Crawler);
 });

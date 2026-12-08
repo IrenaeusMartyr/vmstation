@@ -267,7 +267,7 @@ registerUI("sentience", (p, action, params) => {
   sm.toChat("<span class='warning'>All at once it makes sense: you know what you are and who you are! Self awareness is yours!</span>");
   sm.toChat(`<span class='userdanger'>You are grateful to be self aware and owe ${e(user.realName || user.name)} a great debt. Serve ${e(user.realName || user.name)}, and assist them in completing their goals at any cost.</span>`);
   user.toChat(`<span class='notice'>${e(sm.name)} accepts ${e(pot.name)} and suddenly becomes attentive and aware. It worked!</span>`);
-  for (const l of user.languages) sm.grantLanguage(l);
+  sm.copyKnownLanguagesFrom(user, false);
   pot.afterSuccess(user, sm);
   pot.qdel();
 });

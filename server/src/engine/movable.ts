@@ -2,9 +2,53 @@
 // Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
 import { dirOffset, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Atom } from "./atom";
+import { Atom, escapeHtml } from "./atom";
 import type { Turf } from "./turf";
 import { world } from "./world";
+
+// move_force.dm: how hard things push, pull and resist being moved, and the ratios each kind of shove needs
+export const MOVE_FORCE_DEFAULT = 1000;
+export const MOVE_RESIST_DEFAULT = 1000;
+export const PULL_FORCE_DEFAULT = 1000;
+export const MOVE_FORCE_PULL_RATIO = 1;
+export const MOVE_FORCE_PUSH_RATIO = 1;
+export const MOVE_FORCE_FORCEPUSH_RATIO = 2;
+export const MOVE_FORCE_CRUSH_RATIO = 3;
+export const MOVE_FORCE_THROW_RATIO = 1;
+export const MOVE_FORCE_OVERPOWERING = MOVE_FORCE_DEFAULT * MOVE_FORCE_CRUSH_RATIO * 10;
+export const MOVE_FORCE_EXTREMELY_STRONG = MOVE_FORCE_DEFAULT * MOVE_FORCE_CRUSH_RATIO * 3;
+export const MOVE_FORCE_VERY_STRONG = MOVE_FORCE_DEFAULT * MOVE_FORCE_CRUSH_RATIO - 1;
+export const MOVE_FORCE_STRONG = MOVE_FORCE_DEFAULT * 2;
+export const MOVE_FORCE_NORMAL = MOVE_FORCE_DEFAULT;
+export const MOVE_FORCE_WEAK = MOVE_FORCE_DEFAULT / 2;
+export const MOVE_FORCE_VERY_WEAK = MOVE_FORCE_DEFAULT / MOVE_FORCE_CRUSH_RATIO + 1;
+export const MOVE_FORCE_EXTREMELY_WEAK = MOVE_FORCE_DEFAULT / (MOVE_FORCE_CRUSH_RATIO * 3);
+
+// pass_flags: what a mover slips through
+export const PASSTABLE = 1;
+export const PASSGLASS = 2;
+export const PASSGRILLE = 4;
+export const PASSBLOB = 8;
+export const PASSMOB = 16;
+export const PASSCLOSEDTURF = 32;
+export const LETPASSTHROW = 64;
+
+/** moving_diagonally: FIRST_DIAG_STEP and SECOND_DIAG_STEP */
+export enum DiagonalStep {
+  None = 0,
+  First = 1,
+  Second = 2,
+}
+
+/** movement_type flags: how something gets about, for whatever cares (chasms, lava, mines, slips) */
+export enum MovementType {
+  Ground = 1 << 0,
+  Flying = 1 << 1,
+  Ventcrawling = 1 << 2,
+  Floating = 1 << 3,
+  /** Bumps, crosses and uncrosses everything without being stopped */
+  Unstoppable = 1 << 4,
+}
 
 export class Movable extends Atom {
   override type = "/atom/movable";
@@ -36,12 +80,18 @@ export class Movable extends Atom {
     this.actedExplosions.push(exId);
     return true;
   }
-  /** move_resist from tg, how hard it is to shove us */
-  moveResist = 1000;
+  /** move_resist: how hard it is to shove, pull or crush this */
+  moveResist = MOVE_RESIST_DEFAULT;
+  /** move_force: how hard this pushes what it walks into */
+  moveForce = MOVE_FORCE_DEFAULT;
+  /** pull_force: how hard this pulls */
+  pullForce = PULL_FORCE_DEFAULT;
   /** pressure_resistance: how much of a pressure difference it takes to blow this about */
   pressureResistance = 10;
   /** The air cycle this last got pushed by a pressure difference */
   lastHighPressureMovementAirCycle = 0;
+  /** movement_type */
+  movementType: number = MovementType.Ground;
   /** pass_flags: what kind of stuff we can slip through (tables, glass, grilles) */
   passFlags = 0;
   // Space drift (atoms_movable.dm inertia vars): the direction it keeps moving in, where it was when it last
@@ -59,6 +109,31 @@ export class Movable extends Atom {
   /** Set if we're buckled to something */
   buckledTo: Movable | null = null;
   canBuckle = false;
+  /** buckle_prevents_pull: whoever is buckled here can't be pulled away */
+  bucklePreventsPull = false;
+  /** moving_diagonally: which half of a diagonal step is under way */
+  movingDiagonally = DiagonalStep.None;
+
+  // ---- languages (the original /datum/language_holder) ----
+  /** languages this knows */
+  languages: string[] = ["galactic_common"];
+  /** languages understood through the body but not spoken (synthetic shadow languages) */
+  shadowLanguages: string[] = [];
+  /** if set, the only language this can speak (slimes, drones, clockwork mobs) */
+  onlySpeaksLanguage: string | null = null;
+  /** The default language picked in the Language Menu */
+  selectedLanguage: string | null = null;
+  /** Can speak every language it knows, whatever its tongue says */
+  omnitongue = false;
+  /** Filled in by game/languages.ts: holder data per type and language properties */
+  static languageInfo: {
+    holderFor(type: string): { languages: string[]; shadow: string[]; onlySpeaks: string | null; all: boolean } | null;
+    priority(id: string): number;
+    flags(id: string): number;
+    all(): string[];
+  } | null = null;
+  /** Set by the gravity generators (game/power/gravity.ts): whether this has gravity where it stands */
+  static gravityCheck: (AM: Movable) => boolean = () => true;
 
   /** Try to take one step. Returns true if we actually moved */
   step(dir: number): boolean {
@@ -71,20 +146,21 @@ export class Movable extends Atom {
       const vert = dy > 0 ? NORTH : SOUTH;
       const horz = dx > 0 ? EAST : WEST;
       // Same as tg: vertical first, then horizontal. if vertical is blocked try the other way round
-      if (this.stepStraight(vert, dir)) {
-        this.stepStraight(horz, dir);
-        return true;
+      let second = horz;
+      let moved = this.stepStraight(vert, dir, DiagonalStep.First);
+      if (!moved) {
+        moved = this.stepStraight(horz, dir, DiagonalStep.First);
+        second = vert;
       }
-      if (this.stepStraight(horz, dir)) {
-        this.stepStraight(vert, dir);
-        return true;
-      }
-      return false;
+      if (moved) this.stepStraight(second, dir, DiagonalStep.Second);
+      this.movingDiagonally = DiagonalStep.None;
+      return moved;
     }
     return this.stepStraight(dir, dir);
   }
 
-  private stepStraight(dir: number, faceDir: number): boolean {
+  private stepStraight(dir: number, faceDir: number, diagonal = DiagonalStep.None): boolean {
+    this.movingDiagonally = diagonal;
     const here = this.loc as Turf;
     const dest = here.getStep(dir);
     this.dir = faceDir;
@@ -138,6 +214,47 @@ export class Movable extends Atom {
   stopPulling() {
     if (this.pulling) this.pulling.pulledBy = null;
     this.pulling = null;
+  }
+
+  /** can_be_pulled(): not by itself, not off a turf, not anchored or mid-flight, and only by enough force */
+  canBePulled(user: Atom, _grabState: number, force: number): boolean {
+    if (this === user || !this.loc?.isTurf()) return false;
+    if (this.anchored || this.throwing) return false;
+    return force >= this.moveResist * MOVE_FORCE_PULL_RATIO;
+  }
+
+  /** force_pushed(): whether a forceful push gets past this; only objs give way */
+  forcePushed(_pusher: Movable, _force: number, _direction: number): boolean {
+    return false;
+  }
+
+  /** force_push() */
+  forcePush(AM: Movable, force = this.moveForce, direction = 0, silent = false): boolean {
+    const pushed = AM.forcePushed(this, force, direction);
+    if (!silent && pushed) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} forcefully pushes against ${escapeHtml(AM.name)}!</span>`, `<span class='warning'>You forcefully push against ${escapeHtml(AM.name)}!</span>`);
+    return pushed;
+  }
+
+  /** move_crush() */
+  moveCrush(AM: Movable, force = this.moveForce, direction = 0, silent = false): boolean {
+    const crushed = AM.moveCrushed(this, force, direction);
+    if (!silent && crushed) this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} crushes past ${escapeHtml(AM.name)}!</span>`, `<span class='danger'>You crush ${escapeHtml(AM.name)}!</span>`);
+    return crushed;
+  }
+
+  /** move_crushed(): whether being crushed lets the pusher past; only objs give way */
+  moveCrushed(_pusher: Movable, _force: number, _direction: number): boolean {
+    return false;
+  }
+
+  /** ConveyorMove(): a running belt steps loose things along, under gravity */
+  conveyorMove(movedir: number) {
+    if (!this.anchored && Movable.gravityCheck(this)) this.step(movedir);
+  }
+
+  /** setMovetype() */
+  setMovetype(value: number) {
+    this.movementType = value;
   }
 
   /** We walked into something */
@@ -207,11 +324,7 @@ export class Movable extends Atom {
   /** Something stepped onto our tile */
   crossed(thing: Movable, oldLoc: Atom | null) {}
   /** experience_pressure_difference(): spacewind pushing on this. The shared implementation is installed by SSair */
-  experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0): void {
-    void pressureDifference;
-    void direction;
-    void pressureResistanceProbDelta;
-  }
+  experiencePressureDifference(_pressureDifference: number, _direction: number, _pressureResistanceProbDelta = 0): void {}
   /** Move() vetoes: can this step onto `dest` at all */
   canStepTo(_dest: Turf): boolean {
     return true;
@@ -226,6 +339,87 @@ export class Movable extends Atom {
     this.thrownBy = thrower;
     world.flying.add(this);
     return true;
+  }
+
+  override initialize() {
+    super.initialize();
+    // initial_language_holder from the typetree
+    const h = Movable.languageInfo?.holderFor(this.type);
+    if (h) {
+      this.languages = [...h.languages];
+      this.shadowLanguages = [...h.shadow];
+      this.onlySpeaksLanguage = h.onlySpeaks;
+      if (h.all) this.grantAllLanguages(true);
+    }
+  }
+
+  /** "known", "shadowed" or false, like language_holder/has_language */
+  hasLanguage(id: string): "known" | "shadowed" | false {
+    if (this.languages.includes(id)) return "known";
+    if (this.shadowLanguages.includes(id)) return "shadowed";
+    return false;
+  }
+
+  /** Could our body produce this language at all (tongues, soul vessels). See Carbon */
+  couldSpeakLanguage(_id: string): boolean {
+    return true;
+  }
+
+  /** atom/movable/can_speak_in_language */
+  canSpeakLanguage(id: string): boolean {
+    if (!this.hasLanguage(id)) return false;
+    if (this.omnitongue) return true;
+    return this.couldSpeakLanguage(id) && (!this.onlySpeaksLanguage || this.onlySpeaksLanguage === id);
+  }
+
+  /** atom/movable/get_default_language: the selected one, otherwise the highest priority we can speak */
+  defaultLanguage(): string | null {
+    if (this.selectedLanguage) {
+      if (this.canSpeakLanguage(this.selectedLanguage)) return this.selectedLanguage;
+      this.selectedLanguage = null;
+    }
+    let best: string | null = null;
+    let bestPri = -Infinity;
+    for (const id of this.languages) {
+      if (!this.canSpeakLanguage(id)) continue;
+      const pri = Movable.languageInfo?.priority(id) ?? 0;
+      if (best === null || pri > bestPri) {
+        best = id;
+        bestPri = pri;
+      }
+    }
+    return best;
+  }
+
+  grantLanguage(id: string, shadow = false) {
+    const list = shadow ? this.shadowLanguages : this.languages;
+    if (!list.includes(id)) list.push(id);
+  }
+
+  removeLanguage(id: string, shadow = false) {
+    if (shadow) this.shadowLanguages = this.shadowLanguages.filter((x) => x !== id);
+    else this.languages = this.languages.filter((x) => x !== id);
+  }
+
+  grantAllLanguages(omnitongue = false) {
+    for (const id of Movable.languageInfo?.all() ?? []) this.grantLanguage(id);
+    if (omnitongue) this.omnitongue = true;
+  }
+
+  /** get_random_understood_language() */
+  randomUnderstoodLanguage(): string | null {
+    return this.languages.length ? this.languages[Math.floor(Math.random() * this.languages.length)] : null;
+  }
+
+  /** remove_all_languages(): forgets every spoken language; shadow languages stay */
+  removeAllLanguages() {
+    this.languages = [];
+  }
+
+  /** copy_known_languages_from(): learns everything another knows, optionally forgetting its own first */
+  copyKnownLanguagesFrom(other: { languages: readonly string[] }, replace = false) {
+    if (replace) this.removeAllLanguages();
+    for (const l of other.languages) this.grantLanguage(l);
   }
 
   override destroy() {

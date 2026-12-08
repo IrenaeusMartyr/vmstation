@@ -1,10 +1,13 @@
 // /mob/living - mobs that can get hurt, which is most of them.
 import type { HudPacket } from "@vmstation/shared";
-import { turnDir } from "@vmstation/shared";
-import { Mob, Stat } from "../../engine/mob";
+import { turnDir, dirTo } from "@vmstation/shared";
+import { Mob, Stat, Intent, StatusFlag } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
-import type { Movable } from "../../engine/movable";
+import { Movable, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
+import { Obj } from "../../engine/obj";
+import type { Turf } from "../../engine/turf";
+import type { Window } from "../objects/structures";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -38,6 +41,20 @@ export const HEALTH_THRESHOLD_DEAD = -100;
 export type DamageKind = "brute" | "fire" | "burn" | "tox" | "oxy" | "clone" | "stamina" | "brain";
 
 /** Grab states, same as tg */
+/** Move() to an adjacent loc: a step towards it, blocked like any other */
+function stepInto(AM: Movable, dest: Atom | null): boolean {
+  if (!dest || !AM.loc) return false;
+  return AM.step(dirTo(AM.x, AM.y, dest.x, dest.y)) && AM.loc === dest;
+}
+
+/** mob_size */
+export enum MobSize {
+  Tiny = 0,
+  Small = 1,
+  Human = 2,
+  Large = 3,
+}
+
 export const GRAB_PASSIVE = 0;
 export const GRAB_AGGRESSIVE = 1;
 export const GRAB_NECK = 2;
@@ -128,6 +145,8 @@ export class Living extends Mob {
   bodytemperature = 310.055; // 37C, BODYTEMP_NORMAL
   /** Grab state on whatever we're pulling */
   grabState = GRAB_PASSIVE;
+  /** now_pushing: partway through swapping places with or shoving something */
+  nowPushing = false;
   /** Last time someone attacked us, for logs/hud */
   lastAttacker: string | null = null;
   /** true for monkeys/humans etc that can use items */
@@ -1103,11 +1122,168 @@ export class Living extends Mob {
     }
   }
 
+  // ---- bumping ----
+  /** CanPass(): crawl over the fallen, let the non-dense by, and stay out of the way of your own throws */
+  override canPass(mover: Movable, _target: Turf, _from: Turf | null): boolean {
+    if (mover.passFlags & PASSMOB) return true;
+    if (mover.throwing) return !this.density || this.lying || (mover.throwing.thrower === this && !(mover instanceof Mob));
+    if (this.buckledTo === mover) return true;
+    if (mover instanceof Mob && this.buckledMobs.includes(mover)) return true;
+    return !mover.density || !this.density || this.lying;
+  }
+
+  /** Bump(): something thrown hits instead; otherwise mobs swap or shove, then anything gets pushed */
+  override bump(A: Atom) {
+    super.bump(A);
+    if (this.throwing) return;
+    if (this.buckledTo || this.nowPushing) return;
+    if (A instanceof Mob && this.mobBump(A)) return;
+    if (A instanceof Obj && this.objBump(A)) return;
+    if (A instanceof Movable) this.pushAM(A, this.moveForce);
+  }
+
+  /** MobBump(): returns true when the bump is dealt with; false lets the mob be pushed */
+  mobBump(M: Mob): boolean {
+    // Even without pushing or swapping, touching them spreads fire
+    if (M instanceof Living) this.spreadFire(M);
+    if (this.nowPushing) return true;
+    let theyCanMove = true;
+    if (M instanceof Living) {
+      theyCanMove = M.canMove();
+      // And diseases spread by skin contact
+      world.events.emit("livingSkinContact", this, M);
+      // A restrained person being pulled by someone else can't be pushed past
+      if (M.pulledBy && M.pulledBy !== this && M.restrained()) {
+        if (!(world.time % 5)) this.toChat(`<span class='warning'>${escapeHtml(M.name)} is restrained, you cannot push past.</span>`);
+        return true;
+      }
+      if (M.pulling instanceof Mob && M.pulling.restrained()) {
+        if (!(world.time % 5)) this.toChat(`<span class='warning'>${escapeHtml(M.name)} is restraining ${escapeHtml(M.pulling.name)}, you cannot push past.</span>`);
+        return true;
+      }
+    }
+    // No swapping during diagonal moves
+    if (this.movingDiagonally) return true;
+    if (!M.buckledTo && !M.buckledMobs.length) {
+      let mobSwap = false;
+      // Immovable mobs can't be swapped with unless they help
+      const tooStrong = M.moveResist > this.moveForce;
+      if (!theyCanMove) {
+        if (!tooStrong) mobSwap = true;
+      } else if (M.pulledBy === this && this.intent === Intent.Grab && !tooStrong) {
+        // Swap with whoever you're dragging on grab intent
+        mobSwap = true;
+      } else if (!((M instanceof Living && M.hasTrait(Trait.NoMobSwap)) || this.hasTrait(Trait.NoMobSwap)) && ((M.restrained() && !tooStrong) || M.intent === Intent.Help) && (this.restrained() || this.intent === Intent.Help)) {
+        mobSwap = true;
+      }
+      if (mobSwap) {
+        const oldLoc = this.loc;
+        const oldMLoc = M.loc;
+        if (oldLoc && oldMLoc && !world.adjacent(oldLoc, oldMLoc)) return true;
+        this.nowPushing = true;
+        // Both get PASSMOB so the swap doesn't bump anyone else
+        const mPassmob = M.passFlags & PASSMOB;
+        const srcPassmob = this.passFlags & PASSMOB;
+        M.passFlags |= PASSMOB;
+        this.passFlags |= PASSMOB;
+        let moveFailed = false;
+        if (!stepInto(M, oldLoc) || !stepInto(this, oldMLoc)) {
+          M.forceMove(oldMLoc);
+          this.forceMove(oldLoc);
+          moveFailed = true;
+        }
+        if (!srcPassmob) this.passFlags &= ~PASSMOB;
+        if (!mPassmob) M.passFlags &= ~PASSMOB;
+        this.nowPushing = false;
+        if (!moveFailed) return true;
+      }
+    }
+    // No swap; can they be pushed?
+    if (!(M.statusFlags & StatusFlag.CanPush)) return true;
+    if (M instanceof Living && M.hasTrait(Trait.PushImmune)) return true;
+    // Humans not on help intent stand their ground
+    if (M.isType("/mob/living/carbon/human") && M.intent !== Intent.Help) return true;
+    // Anti-riot equipment rolls to block the push, though either way the push goes ahead, as in the original
+    for (const I of M.held) if (I && prob(I.blockChance * 2)) return false;
+    return false;
+  }
+
+  /** ObjBump(): bumping into an obj */
+  objBump(_O: Obj): boolean {
+    return false;
+  }
+
+  /** PushAM(): crush past, force past or shove it a step and follow */
+  pushAM(AM: Movable, force = this.moveForce): boolean {
+    if (this.nowPushing) return true;
+    // No pushing during diagonal moves
+    if (this.movingDiagonally) return true;
+    if (!this.client && this.mobSize < MobSize.Small) return false;
+    this.nowPushing = true;
+    const t = dirTo(this.x, this.y, AM.x, AM.y);
+    let pushAnchored = false;
+    if (AM.moveResist * MOVE_FORCE_CRUSH_RATIO <= force) {
+      if (this.moveCrush(AM, this.moveForce, t)) pushAnchored = true;
+    }
+    // Crushing and forceful pushing happen whether or not it could be pushed normally
+    if (AM.moveResist * MOVE_FORCE_FORCEPUSH_RATIO <= force) {
+      if (this.forcePush(AM, this.moveForce, t, pushAnchored)) pushAnchored = true;
+    }
+    if ((AM.anchored && !pushAnchored) || force < AM.moveResist * MOVE_FORCE_PUSH_RATIO) {
+      this.nowPushing = false;
+      return false;
+    }
+    // A full-tile window won't be pushed into another window
+    if (AM.isType("/obj/structure/window") && (AM as Window).fulltile) {
+      const next = AM.getTurf()?.getStep(t);
+      if (next?.contents.some((c) => c.isType("/obj/structure/window"))) {
+        this.nowPushing = false;
+        return false;
+      }
+    }
+    if (this.pulling === AM) this.stopPulling();
+    const currentDir = AM instanceof Living ? AM.dir : 0;
+    if (AM.step(t)) this.step(t);
+    if (currentDir) AM.dir = currentDir;
+    this.nowPushing = false;
+    return false;
+  }
+
+  /** spreadFire(): two touching mobs share their burning */
+  spreadFire(L: Living) {
+    if (this.onFire) {
+      if (L.onFire) {
+        const firesplit = (this.fireStacks + L.fireStacks) / 2;
+        this.fireStacks = firesplit;
+        L.fireStacks = firesplit;
+      } else {
+        this.fireStacks /= 2;
+        L.fireStacks += this.fireStacks;
+        if (L.igniteMob()) log(LogCategory.Game, `${this.ckey}/${this.name} bumped into ${L.ckey}/${L.name} and set them on fire`);
+      }
+    } else if (L.onFire) {
+      L.fireStacks /= 2;
+      this.fireStacks += L.fireStacks;
+      this.igniteMob();
+    }
+  }
+
+  /** can_be_pulled(): not while buckled to something that holds on */
+  override canBePulled(user: Atom, grabState: number, force: number): boolean {
+    return super.canBePulled(user, grabState, force) && !this.buckledTo?.bucklePreventsPull;
+  }
+
+  /** ConveyorMove(): fliers stay put while conscious */
+  override conveyorMove(movedir: number) {
+    if (this.movementType & MovementType.Flying && !this.stat) return;
+    super.conveyorMove(movedir);
+  }
+
   // ---- grabbing ----
   /** Start pulling something (ctrl click) */
-  startPulling(target: Movable, silent = false) {
-    if (target === this || target.anchored) return false;
-    if (this.incapacitated() || this.lying) return false;
+  startPulling(target: Movable, silent = false, force = this.pullForce) {
+    if (!target.canBePulled(this, GRAB_PASSIVE, force)) return false;
+    if (this.throwing || this.incapacitated() || this.lying) return false;
     if (this.pulling === target) {
       // pulling again = upgrade the grab
       if (target instanceof Living) this.upgradeGrab(target);
@@ -1122,6 +1298,8 @@ export class Living extends Mob {
       target.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} has grabbed ${escapeHtml(target.name)} passively!</span>`);
       this.playSound("sound/weapons/thudswoosh.ogg", 50, true);
     }
+    // Touch-spread diseases pass both ways
+    if (target instanceof Living) world.events.emit("livingSkinContact", this, target);
     this.updateHud();
     return true;
   }

@@ -80,6 +80,8 @@ export interface GhostAlert {
 
 export class Observer extends Mob {
   override type = "/mob/dead/observer";
+  /** ConveyorMove(): nor ghosts */
+  override conveyorMove(_movedir: number) {}
   override density = false;
   override stat = Stat.Dead;
   /** The body we left behind (mind.current) */

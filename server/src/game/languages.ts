@@ -4,7 +4,8 @@
 // Holder state lives on the mob (engine/mob.ts); this file supplies the data, the scrambler,
 // the tongue rules and the Language Menu.
 import { subtypesOf, resolvedVars, isSubtype } from "../engine/typetree";
-import { Mob } from "../engine/mob";
+import type { Mob } from "../engine/mob";
+import { Movable } from "../engine/movable";
 import { Carbon } from "./mobs/human";
 import { escapeHtml } from "../engine/atom";
 import type { Player } from "../net/player";
@@ -46,7 +47,7 @@ const ID_MAP: Record<string, string> = { common: "galactic_common", uncommon: "g
 
 interface HolderDef { languages: string[]; shadow: string[]; onlySpeaks: string | null; all: boolean }
 const HOLDERS = new Map<string, HolderDef>();
-const MOB_HOLDER = new Map<string, HolderDef | null>();
+const TYPE_HOLDER = new Map<string, HolderDef | null>();
 
 const pathOf = (v: unknown): string | null => (v && typeof v === "object" && "$type" in v ? String((v as { $type: string }).$type) : typeof v === "string" ? v : null);
 
@@ -90,13 +91,13 @@ export function loadLanguages() {
   }
 
   Carbon.tongueRule = tongueCanSpeak;
-  Mob.languageInfo = {
+  Movable.languageInfo = {
     holderFor(type: string) {
-      if (!MOB_HOLDER.has(type)) {
+      if (!TYPE_HOLDER.has(type)) {
         const h = pathOf(resolvedVars(type).initialLanguageHolder);
-        MOB_HOLDER.set(type, (h && HOLDERS.get(h)) || HOLDERS.get("/datum/language_holder") || null);
+        TYPE_HOLDER.set(type, (h && HOLDERS.get(h)) || HOLDERS.get("/datum/language_holder") || null);
       }
-      return MOB_HOLDER.get(type) ?? null;
+      return TYPE_HOLDER.get(type) ?? null;
     },
     priority: (id) => LANGUAGES[id]?.defaultPriority ?? 0,
     flags: (id) => LANGUAGES[id]?.flags ?? 0,

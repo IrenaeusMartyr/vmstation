@@ -7,7 +7,7 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { type Movable, PASSGLASS } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
@@ -21,8 +21,6 @@ const e = escapeHtml;
 const CARDINALS = [1, 2, 4, 8];
 const ACTIVE_SETUPFIELDS = 1;
 const ACTIVE_HASFIELDS = 2;
-/** PASSGLASS */
-const PASSGLASS = 2;
 const opposite = (d: number) => ({ 1: 2, 2: 1, 4: 8, 8: 4 })[d] ?? d;
 
 export class ShieldWallGen extends PowerMachine {

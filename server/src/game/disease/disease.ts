@@ -366,6 +366,12 @@ export function contactContractDisease(m: Living, D: Disease, targetZone?: strin
   return false;
 }
 
+// Bumping into or grabbing someone passes on the diseases spread by skin contact, both ways
+world.events.on("livingSkinContact", (A: Living, B: Living) => {
+  for (const D of [...diseasesOf(A)]) if (D.spreadFlags & DISEASE_SPREAD_CONTACT_SKIN) contactContractDisease(B, D);
+  for (const D of [...diseasesOf(B)]) if (D.spreadFlags & DISEASE_SPREAD_CONTACT_SKIN) contactContractDisease(A, D);
+});
+
 function pickWeighted<T>(list: [T, number][]): T {
   const total = list.reduce((a, [, w]) => a + w, 0);
   let r = Math.random() * total;

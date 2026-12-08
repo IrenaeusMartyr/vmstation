@@ -1,5 +1,5 @@
 // /obj - things that aren't mobs or turfs. Tables, items, machines, effects, the lot
-import { Movable } from "./movable";
+import { Movable, MOVE_FORCE_CRUSH_RATIO } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
@@ -130,12 +130,13 @@ export class Obj extends Movable {
   }
 
   /** Take damage. Returns how much was actually taken */
-  takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType = "melee", sound = true): number {
+  takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true): number {
     // Explosions, fire and acid wear things down silently (they pass sound_effect = 0 in the original)
     if (sound && flag !== "bomb" && flag !== "fire" && flag !== "acid") this.playAttackSound(amount, damageType);
     if (this.resistanceFlags & INDESTRUCTIBLE) return 0;
     if (amount < this.damageDeflection && damageType === "brute") return 0;
-    const armor = this.armor?.[flag] ?? 0;
+    // No damage flag, no armour
+    const armor = flag ? (this.armor?.[flag] ?? 0) : 0;
     // Full armour against an infinite blow is no damage, not NaN
     const dealt = armor >= 100 ? 0 : Math.max(0, amount * (1 - armor / 100));
     if (!(dealt > 0)) return 0;
@@ -143,6 +144,23 @@ export class Obj extends Movable {
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
     if (this.objIntegrity <= 0) this.objDestruction(damageType);
     return dealt;
+  }
+
+  /** force_pushed(): a forceful push always gets past an obj */
+  override forcePushed(_pusher: Movable, _force: number, _direction: number): boolean {
+    return true;
+  }
+
+  /** move_crushed(): crushing past it batters it */
+  override moveCrushed(pusher: Movable, force: number, direction: number): boolean {
+    this.collisionDamage(pusher, force, direction);
+    return true;
+  }
+
+  /** collision_damage(): ten points for every multiple of the crushing force beyond what it takes to crush it */
+  collisionDamage(_pusher: Movable, force: number, _direction: number) {
+    const crush = this.moveResist * MOVE_FORCE_CRUSH_RATIO;
+    this.takeDamage(Math.max(0, ((force - crush) / crush) * 10), "brute", null);
   }
 
   /** hulk_damage(): the damage a hulk's punch does to it, reduced by melee armour */

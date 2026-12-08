@@ -278,16 +278,14 @@ B[S + "aphasia"] = {
   gain: (t) => {
     const o = t.owner;
     t.data.prev = [...o.languages];
-    t.data.prevShadow = [...o.shadowLanguages];
-    o.languages = [];
-    o.shadowLanguages = [];
+    o.removeAllLanguages();
     o.grantLanguage("aphasia");
   },
   lose: (t) => {
     const o = t.owner;
     o.removeLanguage("aphasia");
-    for (const l of t.data.prev ?? []) o.grantLanguage(l);
-    for (const l of t.data.prevShadow ?? []) o.grantLanguage(l, true);
+    // Languages learned during the trauma are kept
+    o.copyKnownLanguagesFrom({ languages: t.data.prev ?? [] });
   },
 };
 B[S + "blindness"] = { gain: (t) => void t.owner.traits.add(Trait.Blind), lose: (t) => void t.owner.traits.delete(Trait.Blind) };

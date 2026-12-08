@@ -4,7 +4,7 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type DamageKind } from "./living";
 import { Mob, Stat, Intent } from "../../engine/mob";
 import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { Movable, MovementType } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -368,7 +368,7 @@ export class Carbon extends Living {
     let tongue = Carbon.tongueOf?.(this);
     if (tongue === undefined) tongue = this.isType("/mob/living/carbon/alien") ? "/obj/item/organ/tongue/alien" : "/obj/item/organ/tongue";
     if (tongue) return Carbon.tongueRule?.(tongue, id) ?? true;
-    return ((Mob.languageInfo?.flags(id) ?? 0) & 2) !== 0;
+    return ((Movable.languageInfo?.flags(id) ?? 0) & 2) !== 0;
   }
   /** Set by game/languages.ts and medical/organs.ts to avoid import cycles */
   static tongueRule: ((tongueType: string, language: string) => boolean) | null = null;
@@ -559,7 +559,7 @@ export class Human extends Carbon {
   /** handle_heart(): set by medical/internal_organs/heart.ts */
   static handleHeartHook: ((H: Human) => void) | null = null;
   /** Crossed(): a MULEbot driving onto someone runs them over */
-  override crossed(AM: import("../../engine/movable").Movable, oldLoc: Atom | null) {
+  override crossed(AM: Movable, oldLoc: Atom | null) {
     const MB = AM as Atom & { runOver?(H: Human): void };
     if (AM.isType("/mob/living/simple_animal/bot/mulebot") && MB.runOver) MB.runOver(this);
     super.crossed(AM, oldLoc);
@@ -579,7 +579,7 @@ export class Human extends Carbon {
   }
   /** get_leg_ignore(): a flying or floating human doesn't need legs */
   override getLegIgnore() {
-    return this.hasTrait("flying" as Trait);
+    return !!(this.movementType & MovementType.Flying);
   }
   /** human/experience_pressure_difference(): the wind howls; no-slip shoes keep you planted */
   override experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {

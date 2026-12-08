@@ -1,6 +1,7 @@
 // Changeling powers, ported from modules/antagonists/changeling/changeling_power.dm and powers/*.dm: the power
 // base class (an action button that spends chemicals) and the powers that aren't stings, organic weapons or
 // organic suits (those are in changeling_stings.ts and changeling_mutations.ts).
+import { MovementType } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -240,7 +241,7 @@ class AbsorbDna extends ChangelingPower {
   /** The victim's languages, memories, objectives and recent speech; a changeling victim's power too */
   private absorbMind(user: Mob, target: Human, changeling: Changeling): void {
     // Absorb a lizard, speak Draconic
-    for (const language of target.languages) user.grantLanguage(language);
+    user.copyKnownLanguagesFrom(target);
     const suckedbrain = target.mind!;
     const memory = [`<BR><b>We've absorbed ${e(target.name)}'s memories into our own...</b><BR>${suckedbrain.memory}<BR>`];
     for (const antag of suckedbrain.antagDatums) {
@@ -800,7 +801,7 @@ export class HumanForm extends ChangelingPower {
 
   protected override async stingAction(user: Mob): Promise<boolean> {
     if (!(user instanceof Carbon)) return false;
-    if ((user as Carbon & { ventcrawling?: boolean }).ventcrawling) {
+    if (user.movementType & MovementType.Ventcrawling) {
       user.toChat("<span class='notice'>We must exit the pipes before we can transform back!</span>");
       return false;
     }

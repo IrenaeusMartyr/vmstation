@@ -2,7 +2,7 @@
 // CALTROP_BYPASS_SHOES, any) foot and knocks you down. Glass shards, broken lights, d4s, cacti and punji sticks
 // use it. Call caltropCrossed() from the parent's crossed().
 import type { Atom } from "../../engine/atom";
-import type { Movable } from "../../engine/movable";
+import { MovementType, type Movable } from "../../engine/movable";
 import { escapeHtml as e } from "../../engine/atom";
 import { Human } from "../mobs/human";
 import { Trait } from "../../engine/traits";
@@ -26,7 +26,7 @@ export function caltropCrossed(parent: Atom, AM: Movable, minDamage = 0, maxDama
   if (H.missingLimbs.has(zone) || H.roboticLimbs.has(zone)) return;
   const feetCover = (H.slots.wear_suit && H.slots.wear_suit.bodyPartsCovered & FEET) || (H.slots.w_uniform && H.slots.w_uniform.bodyPartsCovered & FEET);
   if (!(flags & CALTROP_BYPASS_SHOES) && (H.slots.shoes || feetCover)) return;
-  if (H.buckledTo || (H as Human & { flying?: boolean }).flying) return;
+  if (H.buckledTo || H.movementType & MovementType.Flying) return;
   let damage = rand(minDamage, maxDamage);
   if (H.hasTrait("light_step" as Trait)) damage *= 0.75;
   H.applyDamage(damage, "brute", zone);
