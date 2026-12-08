@@ -99,7 +99,7 @@ test("abductors", async () => {
   assert.equal(stranger.eye ?? null, null, "not for the crew");
   agent.forceMove(world.turfAt(cam.x, cam.y - 1, cam.z));
   cam.attackHand(agent);
-  const eye = cam.eyeobj;
+  const eye = cam.eyeobj!;
   assert.equal(agent.eye, eye);
   assert.equal(eye.z, world.stationZ, "on the station");
   assert.ok(["camera_off", "camera_jump", "abductor_cam_in", "abductor_cam_drop"].every((id) => agent.actions.some((a: any) => a.id === id)));

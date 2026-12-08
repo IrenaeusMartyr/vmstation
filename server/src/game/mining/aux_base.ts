@@ -6,19 +6,21 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
-import { Mob, type MobAction } from "../../engine/mob";
+import { Mob, CLICK_CD_RANGE, type MobAction } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
+import type { Area } from "../../engine/area";
 import { registerType } from "../../engine/registry";
 import { Computer } from "../machinery/computer";
 import { BROKEN } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
-import { Living } from "../mobs/living";
 import { SSshuttle } from "../shuttle/emergency";
 import { DockingPort, docks, type Shuttle } from "../shuttle/shuttle";
 import { PortaTurret } from "../machinery/turrets";
-import { Rcd, RcdMode, AIRLOCKS } from "../items/rcd";
+import { Rcd, RcdMode, rcdJob } from "../items/rcd";
+import { CameraAdvanced, RemoteEye, INVISIBILITY_MAXIMUM } from "../machinery/camera_advanced";
+import { prompts } from "../input";
 import { minorAnnounce } from "../announce";
-import { registerUI, updateUIs, type UIHost } from "../ui";
+import { updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -249,127 +251,127 @@ export class MiningShuttleBeacon extends Structure {
   }
 }
 
-// ---- the base construction console ----
-/** The construction holo-drone: it can only fly within the bay it started in, or the base itself */
-export class ConstructionDrone extends Mob {
+// ---- the base construction console (aux_base_camera.dm) ----
+/** /mob/camera/aiEye/remote/base_construction, the construction holo-drone: it flies only within the area it
+ * started in, or the base itself, and rides along when the base launches */
+export class ConstructionDrone extends RemoteEye {
   override type = "/mob/camera/aiEye/remote/base_construction";
-  override density = false;
-  origin: BaseConstructionConsole | null = null;
-  startingArea: string | null = null;
+  /** move_on_shuttle: any curious crew can watch the base after it leaves (it can't be modified once it does) */
+  moveOnShuttle = true;
+  startingArea: Area | null = null;
   override initialize() {
     super.initialize();
+    this.name = "construction holo-drone";
     this.icon = "icons/obj/mining";
     this.iconState = "construction_drone";
-    this.startingArea = this.getTurf()?.area.type ?? null;
+    this.startingArea = this.getTurf()?.area ?? null;
   }
-  remoteMove(_user: Mob, dir: number) {
+  /** Consoles starting outside the base can move into it to begin work */
+  override setEyeLoc(T: Turf | null, glide = false) {
+    const A = T?.area;
+    if (A === this.startingArea || A?.isType(AUX_AREA)) super.setEyeLoc(T, glide);
+  }
+  /** relaymove(): visible as a drone, so it keeps its dir */
+  override remoteMove(user: Mob, dir: number) {
     this.dir = dir;
-    const t = this.getTurf()?.getStep(dir);
-    if (!t) return;
-    if (t.area.type !== this.startingArea && !t.area.isType(AUX_AREA)) return;
-    this.glideMs = 50;
-    this.setLoc(t, true);
+    super.remoteMove(user, dir);
   }
 }
 
-export class BaseConstructionConsole extends Computer {
+/** /obj/machinery/computer/camera_advanced/base_construction */
+export class BaseConstructionConsole extends CameraAdvanced {
   override type = "/obj/machinery/computer/camera_advanced/base_construction";
+  declare eyeobj: ConstructionDrone | null;
+  /** Internal RCD. The computer passes user commands to this */
   rcd: Rcd | null = null;
   fansRemaining = 0;
   turretStock = 0;
-  eye: ConstructionDrone | null = null;
-  user: Mob | null = null;
+  /** Tracker for the Aux base console, so the eye can always find it */
   foundAuxConsole: AuxBaseConsole | null = null;
   override initialize() {
     super.initialize();
-    this.rcd = world.spawn<Rcd>("/obj/item/construction/rcd/internal", null);
-    // map-spawned consoles come stocked
+    this.rcd = world.spawn<Rcd>("/obj/item/construction/rcd/internal", this);
+    // Map spawned consoles have a filled RCD and stocked special structures
     if (world.mapload) {
       this.rcd.matter = this.rcd.maxMatter;
       this.fansRemaining = 4;
       this.turretStock = 4;
     }
   }
-  /** CreateEye(): the drone starts at the base's console */
-  createEye() {
+  /** CreateEye(): the drone starts at the base's console, if there is one */
+  override createEye() {
     this.foundAuxConsole = [...world.instancesOf(AuxBaseConsole)].find((c) => c.getTurf()?.area.isType(AUX_AREA)) ?? null;
-    const spot = (this.foundAuxConsole ?? this).getTurf();
-    if (!this.eye || this.eye.destroyed) {
-      this.eye = world.spawn<ConstructionDrone>("/mob/camera/aiEye/remote/base_construction", spot);
-      this.eye.origin = this;
-    }
+    this.eyeobj = world.spawn<ConstructionDrone>("/mob/camera/aiEye/remote/base_construction", (this.foundAuxConsole ?? this).getTurf());
+    this.eyeobj.origin = this;
   }
-  override attackHand(user: Mob) {
-    if (!this.isOperational() || !(user instanceof Living)) return false;
-    if (this.user && this.user !== user) return user.toChat("<span class='warning'>The console is already in use!</span>"), true;
-    this.createEye();
-    this.user = user;
-    user.eye = this.eye;
-    user.client?.resetView();
-    this.grantActions(user);
-    if (this.eye) this.eye.invisibility = 0;
-    return true;
-  }
-  override async attackBy(item: Item, user: Mob) {
-    // feeding it materials goes to the RCD
+  override async attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    // Feeding the console more materials passes them along to the RCD
     if (item.isType("/obj/item/rcd_ammo") || item.isType("/obj/item/stack/sheet")) return this.rcd ? this.rcd.attackBy(item, user) : true;
-    return super.attackBy(item, user);
+    return super.attackBy(item, user, params);
   }
-  grantActions(user: Mob) {
-    const act = (id: string, name: string, state: string, use: (m: Mob) => void): MobAction => ({ id: `auxbase_${id}`, name, icon: "icons/mob/actions/actions_construction", state, use });
-    const acts: MobAction[] = [
-      { id: "auxbase_off", name: "Log out", icon: "icons/mob/actions/actions_silicon", state: "camera_off", use: (m) => this.removeEyeControl(m) },
-      act("mode", "Switch Mode", "builder_mode", (m) => this.switchMode(m)),
-      act("build", "Build", "build", (m) => void this.build(m)),
-      act("airlock", "Select Airlock Type", "airlock_select", (m) => this.airlockType(m)),
-      act("window", "Select Window Type", "window_select", (m) => this.rcd?.choose(m, "window")),
+  protected override offName() {
+    return "Log out";
+  }
+  protected override hasJumpAction() {
+    return false;
+  }
+  protected override consoleActions(): MobAction[] {
+    const act = (id: string, name: string, state: string, use: (m: Mob, rcd: Rcd) => void): MobAction => ({
+      id: `auxbase_${id}`, name, icon: "icons/mob/actions/actions_construction", state, use: (m) => use(m, this.ensureRcd()),
+    });
+    return [
+      act("mode", "Switch Mode", "builder_mode", (m, rcd) => void this.switchMode(m, rcd)),
+      act("build", "Build", "build", (m, rcd) => void this.build(m, rcd)),
+      // change_airlock_setting() is called with no user, and does nothing
+      act("airlock", "Select Airlock Type", "airlock_select", () => {}),
+      // toggle_window_type() is called with no user, so it changes without a word
+      act("window", "Select Window Type", "window_select", (_m, rcd) => (rcd.windowType = rcd.windowType === "/obj/structure/window/fulltile" ? "/obj/structure/window/reinforced/fulltile" : "/obj/structure/window/fulltile")),
       act("fan", "Place Tiny Fan", "build_fan", (m) => this.placeFan(m)),
       act("turret", "Install Plasma Anti-Wildlife Turret", "build_turret", (m) => this.installTurret(m)),
     ];
-    user.actions = [...user.actions.filter((a) => !a.id.startsWith("auxbase_")), ...acts];
-    user.updateHud();
   }
-  removeEyeControl(user: Mob) {
-    if (user.eye === this.eye) user.eye = null;
-    user.client?.resetView();
-    user.actions = user.actions.filter((a) => !a.id.startsWith("auxbase_"));
-    user.updateHud();
-    if (this.user === user) this.user = null;
-    // hide the drone when no one's flying it
-    if (this.eye) this.eye.invisibility = 101;
+  /** GrantActions(): while in use, the drone is visible to players so they know when someone is building */
+  override grantActions(user: Mob) {
+    super.grantActions(user);
+    if (this.eyeobj) this.eyeobj.eyeInvisibility = 0;
   }
-  /** check_spot(): only inside the base, and only while it's still on the station */
+  /** remove_eye_control(): hidden again when not in use */
+  override removeEyeControl(user: Mob) {
+    super.removeEyeControl(user);
+    if (this.eyeobj) this.eyeobj.eyeInvisibility = INVISIBILITY_MAXIMUM;
+  }
+  /** check_spot(): only inside the aux base at the station. Camera visibility checks are omitted so as not to hinder construction */
   checkSpot(m: Mob) {
-    const t = this.eye?.getTurf();
+    const t = this.eyeobj?.getTurf();
     if (!t || !t.area.isType(AUX_AREA)) return m.toChat("<span class='warning'>You can only build within the mining base!</span>"), false;
     if (!onStation(t)) return m.toChat("<span class='warning'>The mining base has launched and can no longer be modified.</span>"), false;
     return true;
   }
+  /** The console must always have an RCD: a lost one is replaced with a new (empty) one */
   ensureRcd() {
-    // the console must always have an RCD; a lost one is replaced (empty)
     if (!this.rcd || this.rcd.destroyed) this.rcd = world.spawn<Rcd>("/obj/item/construction/rcd/internal", null);
     return this.rcd;
   }
-  async build(m: Mob) {
-    const rcd = this.ensureRcd();
+  /** build: the RCD forced to work remotely, on the last thing on the turf it can work on, else the turf */
+  async build(m: Mob, rcd: Rcd) {
     if (!this.checkSpot(m)) return;
-    const t = this.eye!.getTurf()!;
-    // airlocks and other things on the tile take the work
+    const t = this.eyeobj!.getTurf()!;
     let target: Atom = t;
-    for (const s of t.contents) if (s.isType("/obj/machinery/door/airlock") || s.isType("/obj/structure/window") || s.isType("/obj/structure/grille") || s.isType("/obj/structure/girder")) target = s;
-    m.changeNextMove(4);
+    for (const S of t.contents) if (S.isType("/obj") && rcdJob(rcd, S)) target = S;
+    m.changeNextMove(CLICK_CD_RANGE);
     await rcd.afterAttack(target, m, true);
     t.playSound("sound/items/deconstruct.ogg", 60, true);
   }
-  switchMode(m: Mob) {
-    const opts = [["Walls and Floors", RcdMode.FloorWall], ["Airlocks", RcdMode.Airlock], ["Deconstruction", RcdMode.Deconstruct], ["Windows and Grilles", RcdMode.WindowGrille]];
-    m.client?.openWindow({ id: `picker:auxbasemode${this.id}`, kind: "picker", title: "Base Console", width: 260, height: 220, data: { ui: "auxbaseconsole", action: "mode", arg: "mode", extra: { c: this.id }, prompt: "Set construction mode.", options: opts.map(([n, v]) => ({ id: v, name: n })) } });
-  }
-  airlockType(m: Mob) {
-    m.client?.openWindow({ id: `picker:auxbaseairlock${this.id}`, kind: "picker", title: "Airlock type", width: 260, height: 360, data: { ui: "auxbaseconsole", action: "airlock", arg: "type", extra: { c: this.id }, options: AIRLOCKS.map(([n, p]) => ({ id: p, name: n })) } });
+  /** switch_mode: input() in the build list, with no cancelling */
+  async switchMode(m: Mob, rcd: Rcd) {
+    const buildlist: Record<string, RcdMode> = { "Walls and Floors": RcdMode.FloorWall, Airlocks: RcdMode.Airlock, Deconstruction: RcdMode.Deconstruct, "Windows and Grilles": RcdMode.WindowGrille };
+    const buildmode = await prompts.choose(m, "Set construction mode.", Object.keys(buildlist));
+    if (!buildmode) return;
+    rcd.mode = buildlist[buildmode];
+    m.toChat(`Build mode is now ${buildmode}.`);
   }
   placeFan(m: Mob) {
-    const t = this.eye?.getTurf();
+    const t = this.eyeobj?.getTurf();
     if (!this.fansRemaining) return m.toChat(`<span class='warning'>${e(this.name)} is out of fans!</span>`);
     if (!this.checkSpot(m) || !t) return;
     if (t.density) return m.toChat("<span class='warning'>Fans may only be placed on a floor.</span>");
@@ -381,8 +383,8 @@ export class BaseConstructionConsole extends Computer {
   installTurret(m: Mob) {
     if (!this.checkSpot(m)) return;
     if (!this.turretStock) return m.toChat("<span class='warning'>Unable to construct additional turrets.</span>");
-    const t = this.eye!.getTurf()!;
-    if (t.density || t.contents.some((c) => c.density)) return m.toChat("<span class='warning'>Location is obstructed by something. Please clear the location and try again.</span>");
+    const t = this.eyeobj!.getTurf()!;
+    if (t.isBlocked()) return m.toChat("<span class='warning'>Location is obstructed by something. Please clear the location and try again.</span>");
     const turret = world.spawn<PortaTurret>("/obj/machinery/porta_turret/aux_base", t);
     this.foundAuxConsole?.turrets.push(turret);
     this.turretStock--;
@@ -390,23 +392,11 @@ export class BaseConstructionConsole extends Computer {
     t.playSound("sound/items/drill_use.ogg", 65, true);
   }
   override destroy() {
-    if (this.user) this.removeEyeControl(this.user);
     this.rcd?.qdel();
-    this.eye?.qdel();
     super.destroy();
   }
 }
-registerUI("auxbaseconsole", (p, action, params) => {
-  const c = world.get(Number(params.c));
-  if (!(c instanceof BaseConstructionConsole) || !p.mob || c.user !== p.mob) return;
-  const rcd = c.ensureRcd();
-  if (action === "mode") {
-    const name = { [RcdMode.FloorWall]: "Walls and Floors", [RcdMode.Airlock]: "Airlocks", [RcdMode.Deconstruct]: "Deconstruction", [RcdMode.WindowGrille]: "Windows and Grilles" }[String(params.mode)];
-    if (!name) return;
-    rcd.mode = params.mode as RcdMode;
-    p.mob.toChat(`Build mode is now ${name}.`);
-  } else if (action === "airlock") rcd.choose(p.mob, `airlock:${String(params.type)}`);
-});
+
 
 registerType("/obj/machinery/computer/auxillary_base", AuxBaseConsole);
 registerType("/obj/item/assault_pod/mining", LandingDesignator);

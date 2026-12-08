@@ -4,10 +4,8 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat, type MobAction } from "../../engine/mob";
-import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { dirOffset } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
@@ -15,13 +13,16 @@ import { Silicon } from "../mobs/silicon";
 import { Posibrain } from "../silicon/mmi";
 import { AiLaws } from "../silicon/laws";
 import { Sleeper } from "../medical/medical";
-import { Computer } from "../machinery/computer";
+import { CameraAdvanced } from "../machinery/camera_advanced";
+import { NOJAUNT_1 } from "../../engine/atom";
+import { SOUTH } from "@vmstation/shared";
+import { prompts } from "../input";
+import { isStationLevel } from "../levels";
 import { getOrgan, removeOrgan, type Brain } from "../medical/organs";
 import { applyStatus, defineStatus, removeStatus } from "../status_effects";
 import { doSparks } from "../effects/effects";
-import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { pick, prob, rand } from "../util";
 import { clockState, clockObjects, isServant, addServant, isReebe } from "./clockcult";
 
 const e = escapeHtml;
@@ -147,111 +148,110 @@ world.events.on("clockProcess", () => {
 });
 
 // ---- the ratvarian camera observer ----
-export class RatvarEye extends Mob {
-  override type = "/mob/camera/aiEye/remote/ratvar";
-  override density = false;
-  origin: RatvarCamera | null = null;
-  override initialize() {
-    super.initialize();
-    this.icon = "icons/mob/cameramob";
-    this.iconState = "generic_camera";
-    this.mouseOpacity = 0;
-    this.invisibility = 0;
-  }
-  remoteMove(_user: Mob, dir: number) {
-    const t = this.getTurf();
-    if (!t) return;
-    const [dx, dy] = dirOffset(dir);
-    const dest = world.turfAt(t.x + dx, t.y + dy, t.z);
-    if (!dest) return;
-    this.glideMs = 50;
-    this.setLoc(dest, true);
-  }
-}
-export class RatvarCamera extends Computer {
+/** #AF0AAF as a client colour matrix */
+const WARP_PURPLE = [0xaf / 255, 0, 0, 0, 0x0a / 255, 0, 0, 0, 0xaf / 255, 0, 0, 0];
+
+/** /obj/machinery/computer/camera_advanced/ratvar: lets servants of Ratvar watch the station and warp down to it */
+export class RatvarCamera extends CameraAdvanced {
   override type = "/obj/machinery/computer/camera_advanced/ratvar";
-  eyeobj: RatvarEye | null = null;
-  user: Living | null = null;
-  warping = false;
-  cancel = false;
+  /** servant_warp: the warp under way, and whether its button was pressed again to cancel it */
+  private warping: Atom | null = null;
+  private cancel = false;
+
+  /** Initialize(): ratvar_act() */
   override initialize() {
     super.initialize();
-    this.iconScreen = `ratvar${Math.ceil(Math.random() * 4)}`;
-    this.iconKeyboard = `ratvar_key${Math.ceil(Math.random() * 6)}`;
-    this.iconState = `ratvarcomputer${Math.ceil(Math.random() * 4)}`;
+    this.iconScreen = `ratvar${rand(1, 4)}`;
+    this.iconKeyboard = `ratvar_key${rand(1, 6)}`;
+    this.iconState = `ratvarcomputer${rand(1, 4)}`;
     this.updateIcon();
   }
-  override isOperational() {
-    return true;
-  }
-  override attackHand(user: Mob) {
-    if (!(user instanceof Living)) return false;
-    if (!isServant(user)) return user.toChat(`<span class='warning'>${e(this.name)}'s keys are in a language foreign to you, and you don't understand anything on its screen.</span>`), true;
-    if (clockState.ark?.active) return user.toChat(`<span class='warning'>The Ark is active, and ${e(this.name)} has shut down.</span>`), true;
-    if (this.user && this.user !== user) return user.toChat("<span class='warning'>The console is already in use!</span>"), true;
-    // The eye starts over the station
-    const start = world.turfAt(Math.round((world.level(world.stationZ)?.width ?? 255) / 2), Math.round((world.level(world.stationZ)?.height ?? 255) / 2), world.stationZ);
-    if (!this.eyeobj || this.eyeobj.destroyed) {
-      this.eyeobj = world.spawn<RatvarEye>("/mob/camera/aiEye/remote/ratvar", start);
-      this.eyeobj.origin = this;
+
+  override process() {
+    if (prob(1)) {
+      this.playSound("sound/machines/clockcult/steam_whoosh.ogg", 25, true);
+      world.spawn("/obj/effect/temp_visual/steam_release", this.getTurf());
     }
-    this.user = user;
-    user.eye = this.eyeobj;
-    const acts: MobAction[] = [
-      { id: "ratvarcam_off", name: "End Camera View", icon: "icons/mob/actions/actions_silicon", state: "camera_off", use: (m) => this.removeEyeControl(m) },
-      { id: "ratvarcam_warp", name: "Warp", icon: "icons/mob/actions/actions_clockcult", state: "warp_down", bg: "bg_clock", use: () => void this.warp(user) },
-    ];
-    for (const a of acts) user.addAction(a);
-    user.toChat("<span class='brass'>You take control of the camera observer. Use the Warp action to warp to the tile you're viewing.</span>");
+    return undefined;
+  }
+
+  /** CreateEye(): the eye shows, as a generic camera */
+  override createEye() {
+    super.createEye();
+    const eye = this.eyeobj!;
+    eye.visibleIcon = true;
+    eye.icon = "icons/mob/cameramob";
+    eye.iconState = "generic_camera";
+  }
+
+  /** can_use(): servants only, and not once the Ark is active */
+  override canUse(user: Mob) {
+    if (!isServant(user)) return user.toChat(`<span class='warning'>${e(this.name)}'s keys are in a language foreign to you, and you don't understand anything on its screen.</span>`), false;
+    if (clockState.ark?.active) return user.toChat(`<span class='warning'>The Ark is active, and ${e(this.name)} has shut down.</span>`), false;
     return true;
   }
-  removeEyeControl(user: Mob) {
-    if (user.eye === this.eyeobj) user.eye = null;
-    user.removeAction("ratvarcam_off");
-    user.removeAction("ratvarcam_warp");
-    if (this.user === user) this.user = null;
+
+  protected override consoleActions(): MobAction[] {
+    return [{ id: "ratvarcam_warp", name: "Warp", icon: "icons/mob/actions/actions_clockcult", state: "warp_down", bg: "bg_clock", use: (m) => void this.warp(m) }];
   }
-  /** servant_warp: to wherever the eye is looking */
-  async warp(user: Living) {
+
+  /** The Warp button's icon, warp_cancel while a warp is under way */
+  private setWarpButton(user: Mob, state: string) {
+    const button = user.actions.find((a) => a.id === "ratvarcam_warp");
+    if (button) button.state = state;
+    user.updateHud();
+  }
+
+  /** servant_warp: to the tile the eye is viewing, unless cancelled by pressing it again */
+  async warp(user: Mob) {
+    if (this.destroyed || !(user instanceof Human || user.isType("/mob/living/silicon/robot"))) return;
+    if (!(user instanceof Living) || user.incapacitated()) return user.toChat("<span class='warning'>You can't do that right now!</span>");
+    // No leaving unless there's servants from the get-go
+    if (!clockState.servantsActive) return;
     if (this.warping) {
       this.cancel = true;
       return;
     }
-    if (!clockState.servantsActive) return;
-    if (!(user instanceof Human) && !(user instanceof Silicon)) return;
-    const t = this.eyeobj?.getTurf();
-    if (!t || !isReebe(user.z) || t.z !== world.stationZ) return;
-    if (t.density || t.isType("/turf/closed")) return user.toChat("<span class='sevtug_small'>You can't teleport into a wall.</span>");
-    if (t.isType("/turf/open/space")) return user.toChat(`<span class='sevtug_small'>${prob(1) ? "Servant cannot into space." : "You can't teleport into space."}</span>`);
-    if (t.contents.some((c) => c.isType("/obj/effect/blessing"))) return user.toChat("<span class='sevtug_small'>This tile is blessed by holy water and deflects the warp.</span>");
-    const av = resolvedVars(t.area.type);
-    if (av.clockworkWarpAllowed === 0 || av.clockworkWarpAllowed === false) return user.toChat(`<span class='sevtug_small'>${e(String(av.clockworkWarpFail ?? "The structure there is too dense for warping to pierce. (This is normal in high-security areas.)"))}</span>`);
+    const T = this.eyeobj?.getTurf();
+    if (!T || !isReebe(user.z) || !isStationLevel(T.z)) return;
+    if (T.isType("/turf/closed")) return user.toChat("<span class='sevtug_small'>You can't teleport into a wall.</span>");
+    if (T.isType("/turf/open/space")) return user.toChat(`<span class='sevtug_small'>${prob(1) ? "Servant cannot into space." : "You can't teleport into space."}</span>`);
+    if (T.flags1 & NOJAUNT_1) return user.toChat("<span class='sevtug_small'>This tile is blessed by holy water and deflects the warp.</span>");
+    const AR = T.area;
+    const av = resolvedVars(AR.type);
+    if (!av.clockworkWarpAllowed) return user.toChat(`<span class='sevtug_small'>${e(String(av.clockworkWarpFail ?? ""))}</span>`);
+    const answer = await prompts.alert(user, `Are you sure you want to warp to ${AR.name}?`, this.name, ["Warp", "Cancel"]);
+    if (answer === "Cancel" || this.destroyed || user.incapacitated()) return;
     doSparks(5, user);
-    doSparks(5, t);
-    const marker = world.spawn("/obj/effect/temp_visual/ratvar/warp_marker", t);
-    this.warping = true;
-    this.cancel = false;
-    user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} flares!</span>`, `<span class='bold sevtug_small'>You begin warping to ${e(t.area.name)}...</span>`, undefined, user);
-    const ok = await user.doAfter(50, user, { needHands: false, ignoreMove: true });
-    this.warping = false;
-    if (!marker.destroyed) marker.qdel();
-    if (!ok || this.cancel) {
+    doSparks(5, T);
+    const marker = world.spawn("/obj/effect/temp_visual/ratvar/warp_marker", T);
+    this.warping = marker;
+    user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} flares!</span>`, `<span class='bold sevtug_small'>You begin warping to ${e(AR.name)}...</span>`, undefined, user);
+    this.setWarpButton(user, "warp_cancel");
+    const ok = await user.doAfter(50, marker, { extraChecks: () => !this.cancel });
+    if (!ok) {
+      user.toChat("<span class='bold sevtug_small'>Warp interrupted.</span>");
+      marker.qdel();
+      this.warping = null;
+      this.setWarpButton(user, "warp_down");
       this.cancel = false;
-      return user.toChat("<span class='bold sevtug_small'>Warp interrupted.</span>");
+      return;
     }
-    t.visibleMessage(`<span class='warning'>${e(user.name)} warps in!</span>`);
+    this.setWarpButton(user, "warp_down");
+    T.visibleMessage(`<span class='warning'>${e(user.name)} warps in!</span>`);
     user.playSound("sound/magic/magic_missile.ogg", 50, true);
-    t.playSound("sound/magic/magic_missile.ogg", 50, true);
+    T.playSound("sound/magic/magic_missile.ogg", 50, true);
+    user.forceMove(T);
+    user.dir = SOUTH;
+    // flash_color(): #AF0AAF, fading back over half a second
+    user.client?.sendFx({ kind: "color", colorSteps: [{ matrix: WARP_PURPLE, ms: 0 }, { matrix: null, ms: 500 }] });
     this.removeEyeControl(user);
-    user.forceMove(t);
-    user.dir = 2;
-    log(LogCategory.Game, `${user.ckey}/${user.name} warped from Reebe to ${t.area.name}`);
+    marker.qdel();
+    this.warping = null;
+    log(LogCategory.Game, `${user.ckey}/${user.name} warped from Reebe to ${AR.name}`);
   }
 }
 
-void registerUI;
-export type { Turf };
 registerType("/obj/item/mmi/posibrain/soul_vessel", SoulVessel);
 registerType("/obj/machinery/sleeper/clockwork", ClockworkSleeper);
-registerType("/mob/camera/aiEye/remote/ratvar", RatvarEye);
 registerType("/obj/machinery/computer/camera_advanced/ratvar", RatvarCamera);

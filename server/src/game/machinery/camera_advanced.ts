@@ -33,7 +33,7 @@ export enum UseStatic {
 /** INVISIBILITY_OBSERVER */
 export const INVISIBILITY_OBSERVER = 60;
 /** INVISIBILITY_MAXIMUM, an AI eye's */
-const INVISIBILITY_MAXIMUM = 100;
+export const INVISIBILITY_MAXIMUM = 100;
 /** FLY_LAYER, where its user sees a visible eye */
 const FLY_LAYER = 5;
 
@@ -69,17 +69,21 @@ export class RemoteEye extends Mob {
     return m === this.eyeUser || m.viewSeeInvisible() >= this.eyeInvisibility;
   }
 
-  /** Its user sees its icon only if it has a visible icon, above everything else */
+  /** Its user sees its icon above everything else if it has a visible icon, or as anyone would if they can */
   appearanceFor(m: Mob): Appearance {
     const ap = this.appearance();
     if (m !== this.eyeUser) return ap;
-    return this.visibleIcon ? { ...ap, layer: FLY_LAYER } : { ...ap, state: "" };
+    if (this.visibleIcon) return { ...ap, layer: FLY_LAYER };
+    return m.viewSeeInvisible() >= this.eyeInvisibility ? ap : { ...ap, state: "" };
   }
 
   /** setLoc(): the eye moves only while someone is looking through it */
-  setEyeLoc(T: Turf | null, glide = false) {
+  setEyeLoc(T: Turf | null, glide = false): void {
     if (!this.eyeUser) return;
-    if (!T) return void this.forceMove(null);
+    if (!T) {
+      this.forceMove(null);
+      return;
+    }
     this.glideMs = glide ? 50 : 0;
     this.setLoc(T, glide);
     if (this.useStatic !== UseStatic.None) cameranet.visibility([this]);
@@ -157,12 +161,17 @@ export class CameraAdvanced extends Computer {
 
   /** GrantActions(): end the view and jump about, then the console's own */
   grantActions(user: Mob) {
-    const acts: MobAction[] = [{ id: "camera_off", name: "End Camera View", icon: "icons/mob/actions/actions_silicon", state: "camera_off", use: (m) => this.removeEyeControl(m) }];
+    const acts: MobAction[] = [{ id: "camera_off", name: this.offName(), icon: "icons/mob/actions/actions_silicon", state: "camera_off", use: (m) => this.removeEyeControl(m) }];
     if (this.hasJumpAction()) acts.push({ id: "camera_jump", name: this.jumpName(), icon: "icons/mob/actions/actions_silicon", state: "camera_jump", use: (m) => void this.jump(m) });
     acts.push(...this.consoleActions(user));
     const ids = new Set(acts.map((a) => a.id));
     user.actions = [...user.actions.filter((a) => !ids.has(a.id)), ...acts];
     user.updateHud();
+  }
+
+  /** off_action's name */
+  protected offName() {
+    return "End Camera View";
   }
 
   /** jump_action: whether it has the button to jump about */

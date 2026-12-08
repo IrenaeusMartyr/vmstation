@@ -54,13 +54,27 @@ test("clockwork extras", async () => {
 
   // The camera observer warps a servant from Reebe to where the eye looks
   cc.loadReebe();
-  const cam = world.spawn<any>("/obj/machinery/computer/camera_advanced/ratvar", cc.clockState.servantSpawns[0]);
-  s.forceMove(cc.clockState.servantSpawns[0]);
-  assert.ok(cam.attackHand(s) && s.eye === cam.eyeobj, "looking at the station");
-  cam.eyeobj.forceMove(at(1));
+  const spawn = cc.clockState.servantSpawns[0];
+  const cam = world.spawn<any>("/obj/machinery/computer/camera_advanced/ratvar", spawn);
+  const crewSaid: string[] = [];
+  const crewChat = crew.toChat;
+  crew.toChat = (m: string) => crewSaid.push(m);
+  crew.forceMove(spawn);
+  cam.attackHand(crew);
+  assert.equal(cam.currentUser, null, "heretics can't use it");
+  assert.ok(crewSaid.some((m) => m.includes("keys are in a language foreign to you")));
+  crew.toChat = crewChat;
+  s.forceMove(spawn);
+  cam.attackHand(s);
+  assert.ok(s.eye && s.eye === cam.eyeobj, "looking through the observer");
+  assert.ok(cam.eyeobj.visibleIcon && cam.eyeobj.iconState === "generic_camera");
+  assert.ok(s.actions.some((a: any) => a.id === "camera_jump") && s.actions.some((a: any) => a.id === "ratvarcam_warp"));
+  cam.eyeobj.setEyeLoc(at(1));
   cc.clockState.servantsActive = true;
+  const { prompts } = await import("../src/game/input");
+  prompts.alert = async () => "Warp";
   await cam.warp(s);
   assert.equal(s.getTurf(), at(1), "warped down");
-  assert.ok(!cam.attackHand(crew) || crew.eye !== cam.eyeobj, "heretics can't use it");
+  assert.equal(s.eye, null, "and back in their own eyes");
   void ex;
 });

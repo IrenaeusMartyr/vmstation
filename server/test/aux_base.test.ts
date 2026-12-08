@@ -26,16 +26,33 @@ test("the auxiliary base", async () => {
   user.getAccess = () => [31];
   builder.stat = 0;
   builder.attackHand(user);
-  assert.ok(builder.eye && user.eye === builder.eye, "flying the drone");
+  const drone = builder.eyeobj;
+  assert.ok(drone && user.eye === drone, "flying the drone");
+  // The camera's Log out, no jumping, and the console's buttons; the drone shows to everyone while in use
+  assert.deepEqual(user.actions.filter((a: any) => a.id === "camera_off" || a.id.startsWith("auxbase_") || a.id === "camera_jump").map((a: any) => a.name),
+    ["Log out", "Switch Mode", "Build", "Select Airlock Type", "Select Window Type", "Place Tiny Fan", "Install Plasma Anti-Wildlife Turret"]);
+  const watcher = world.spawn<any>("/mob/living/carbon/human", null);
+  assert.ok(drone.visibleTo(watcher));
+  // The window type changes without a word; the airlock type button does nothing (it's called with no user)
+  said.length = 0;
+  user.useAction("auxbase_window");
+  assert.equal(builder.rcd.windowType, "/obj/structure/window/reinforced/fulltile");
+  user.useAction("auxbase_airlock");
+  assert.deepEqual(said, []);
   // fly to an open floor inside the base and put up a turret
   const inside = base!.turfs().find((t: any) => !t.density && !t.contents.some((c: any) => c.density));
-  builder.eye.forceMove(inside);
+  drone.setEyeLoc(inside);
+  assert.equal(drone.getTurf(), inside);
   builder.installTurret(user);
   assert.ok(inside!.contents.some((c: any) => c.isType("/obj/machinery/porta_turret/aux_base")), "a perimeter turret");
   assert.equal(builder.turretStock, 3);
   assert.equal(auxConsole.turrets.length, 1, "linked to the base console");
   builder.placeFan(user);
   assert.equal(builder.fansRemaining, 3);
+  // Logging out hides the drone again
+  user.useAction("camera_off");
+  assert.equal(user.eye, null);
+  assert.ok(!drone.visibleTo(watcher));
 
   // a landing zone on lavaland
   const lava = world.levelsWithTrait("mining")[0];
