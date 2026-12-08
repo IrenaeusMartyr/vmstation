@@ -35,9 +35,7 @@ test("machine + computer construction", async () => {
   // Panel open + crowbar = frame again
   sleeper.screwdriverAct(h, tool("/obj/item/screwdriver"));
   assert.ok(sleeper.panelOpen);
-  const out = { handled: false };
-  world.events.emit("machineCrowbar", sleeper, h, out);
-  assert.ok(out.handled && sleeper.destroyed, "deconstructed");
+  assert.ok(sleeper.crowbarAct(h, tool("/obj/item/crowbar")) && sleeper.destroyed, "deconstructed");
   assert.ok(floor.contents.some((c: any) => c.isType("/obj/item/circuitboard/machine/sleeper")), "board dropped");
   // Mapped machines generate default parts when taken apart
   const lathe = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/autolathe")) as any;

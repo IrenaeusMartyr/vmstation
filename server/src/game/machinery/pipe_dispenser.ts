@@ -42,7 +42,7 @@ export class PipeDispenser extends Machinery implements UIHost {
     openUI(user, this);
     return true;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
   uiData(): unknown {
@@ -91,7 +91,7 @@ export class PipeDispenser extends Machinery implements UIHost {
     return super.attackBy(W, user, params);
   }
   /** default_unfasten_wrench(): four seconds to (un)bolt it */
-  async wrenchAct(user: Mob, I: Item) {
+  override async wrenchAct(user: Mob, I: Item) {
     user.toChat(`<span class='notice'>You begin ${this.anchored ? "un" : ""}securing ${e(this.name)}...</span>`);
     I.playSound("sound/items/ratchet.ogg", 50, true);
     if (await I.useTool(this, user, 40, 50)) {

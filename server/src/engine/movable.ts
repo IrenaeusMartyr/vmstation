@@ -2,7 +2,8 @@
 // Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
 import { dirOffset, dirTo, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Atom, escapeHtml } from "./atom";
+import { Atom, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1 } from "./atom";
+import type { Item } from "./item";
 import type { Turf } from "./turf";
 import { world } from "./world";
 
@@ -273,6 +274,48 @@ export class Movable extends Atom {
     return thrown;
   }
 
+  /** Adjacent(): whatever holds us, or within touching range of our turf */
+  override adjacent(neighbor: Atom): boolean {
+    if (neighbor === this.loc) return true;
+    const T = this.loc;
+    if (!T?.isTurf()) return false;
+    return (T as Turf).adjacent(neighbor, neighbor, this);
+  }
+
+  /** DirectAccess(): what is always in reach: ourselves and where we are */
+  directAccess(): Atom[] {
+    return this.loc ? [this, this.loc] : [this];
+  }
+
+  /** CanReach(): a backwards depth-limited breadth-first search for whether the target is logically in something
+   *  next to us, or (with a long tool) reachable by walking a dummy toward it */
+  canReach(ultimateTarget: Atom, tool: Item | null = null, viewOnly = false): boolean {
+    const direct = this.directAccess();
+    let depth = 1 + (viewOnly ? STORAGE_VIEW_DEPTH : INVENTORY_DEPTH);
+    const closed = new Set<Atom>();
+    let checking: Atom[] = [ultimateTarget];
+    while (checking.length && depth > 0) {
+      const next: Atom[] = [];
+      depth--;
+      for (const target of checking) {
+        // Avoid infinite loops
+        if (closed.has(target) || target.isType("/area")) continue;
+        closed.add(target);
+        // Directly accessible atoms
+        if (target.isTurf() || target.loc?.isTurf() || direct.includes(target)) {
+          if (this.adjacent(target) || (tool && checkToolReach(this, target, tool.reach))) return true;
+        }
+        if (!target.loc) continue;
+        // COMSIG_ATOM_CANREACH: storage can hand on a different location to search, or block the reach
+        const out = { next, blocked: false };
+        world.events.emit("atomCanReach", target.loc, out);
+        if (!out.blocked) next.push(target.loc);
+      }
+      checking = next;
+    }
+    return false;
+  }
+
   /** Teleport somewhere. No checks, no bumping. Like forceMove() */
   forceMove(dest: Atom | null): boolean {
     this.glideMs = 0;
@@ -501,8 +544,6 @@ const THROWING_WAIT = 1;
 const MAX_THROWING_DIST = 1280;
 /** MAX_TICKS_TO_MAKE_UP: how many missed ticks a throw catches up on at once */
 const MAX_TICKS_TO_MAKE_UP = 3;
-/** ON_BORDER_1: a border object (windoors, directional windows), which a thrown thing on its tile doesn't hit */
-export const ON_BORDER_1 = 1 << 9;
 
 /** /datum/thrownthing: one throw in flight, stepped by SSthrowing (controllers/subsystems.ts) */
 export class ThrownThing {
@@ -647,6 +688,30 @@ export class ThrownThing {
 
 export function distance(a: Atom, b: Atom): number {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+}
+
+/** INVENTORY_DEPTH: how many containers deep a click reaches into what we carry */
+export const INVENTORY_DEPTH = 3;
+/** STORAGE_VIEW_DEPTH: how many containers deep we can look */
+export const STORAGE_VIEW_DEPTH = 2;
+
+/** CheckToolReach(): a tool with reach over 1 walks an invisible table-passing dummy up to that many steps toward
+ *  the target, succeeding as soon as the dummy can reach it */
+function checkToolReach(here: Movable, there: Atom, reach: number): boolean {
+  if (reach < 2) return false;
+  const start = here.getTurf();
+  if (!start) return false;
+  const dummy = world.spawn<Movable>("/obj", start, { passFlags: PASSTABLE, invisibility: INVISIBILITY_ABSTRACT });
+  try {
+    for (let i = 1; i <= reach; i++) {
+      if (dummy.canReach(there)) return true;
+      // Blocked
+      if (!dummy.step(dirTo(dummy.x, dummy.y, there.x, there.y))) return false;
+    }
+    return false;
+  } finally {
+    dummy.qdel();
+  }
 }
 
 export function adjacentTurfs(a: Turf | null, b: Turf | null): boolean {

@@ -274,12 +274,6 @@ export class Blobbernaut extends BlobMob {
     if (this.overmind) this.overmind.blobstrain.blobbernautAttack(t, this);
   }
 
-  override unarmedAttackSpecial(target: Atom): boolean {
-    const r = super.unarmedAttackSpecial(target);
-    if (r && target instanceof Living && target !== this && this.overmind) this.overmind.blobstrain.blobbernautAttack(target, this);
-    return r;
-  }
-
   /** With an overmind, the strain's reaction does the damage instead of raw force */
   override updateIcons() {
     super.updateIcons();

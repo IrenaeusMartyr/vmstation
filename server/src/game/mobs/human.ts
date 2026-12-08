@@ -2,8 +2,9 @@
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
-import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type DamageKind } from "./living";
-import { Mob, Stat, Intent, NODROP } from "../../engine/mob";
+import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type AnimalAttackerLiving, type DamageKind } from "./living";
+import { Mob, Stat, Intent, NODROP, CLICK_CD_MELEE, type ClickParams } from "../../engine/mob";
+import type { Gloves } from "../items/items";
 import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
@@ -24,7 +25,7 @@ import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
-import { Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
+import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
 /** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
@@ -74,6 +75,45 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 const DISGUST_LEVEL_MAXEDOUT = 150;
 
 export class Carbon extends Living {
+  /** attack_drone(): so we don't call the carbon's attack_hand() */
+  override attackDrone(_user: Mob) {}
+
+  /** attackby(): the surgery under way takes a help or disarm click first */
+  override attackBy(I: Item, user: Mob): boolean | Promise<boolean> {
+    if (Living.surgeryStep(user, this, () => void super.attackBy(I, user))) return true;
+    return super.attackBy(I, user);
+  }
+
+  /** attack_hand(): the surgery under way takes a help or disarm click */
+  override attackHand(user: Mob): boolean {
+    return Living.surgeryStep(user, this, () => {});
+  }
+
+  /** The changeling's chosen sting, if this carbon's mind has one ready; set by antag/changeling.ts */
+  static chosenStingOf: (C: Carbon) => { tryToSting(user: Mob, target: Mob): Promise<void> } | null = () => null;
+
+  /** A changeling with a sting ready stings another carbon on a middle or alt click */
+  private stingClick(A: Atom): boolean {
+    if (this.stat || !this.mind || !(A instanceof Carbon) || A === this) return false;
+    const sting = Carbon.chosenStingOf(this);
+    if (!sting) return false;
+    void sting.tryToSting(this, A);
+    this.nextClick = Date.now() + 500;
+    return true;
+  }
+
+  /** MiddleClickOn(): sting, or swap hands */
+  override middleClickOn(A: Atom) {
+    if (this.stingClick(A)) return;
+    this.swapHand();
+  }
+
+  /** AltClickOn(): sting, or the usual alt click */
+  override altClickOn(A: Atom) {
+    if (this.stingClick(A)) return;
+    super.altClickOn(A);
+  }
+
   /** toggle_throw_mode(): not while out cold or dead */
   toggleThrowMode() {
     if (this.stat) return;
@@ -1266,7 +1306,31 @@ export class Human extends Carbon {
   }
 
   // ---- interaction (being clicked by someone with an empty hand) ----
+  /** CtrlClick(): another human standing next to us grabs us the species' way (a block, their art's grab, or a pull) */
+  override ctrlClick(user: Mob) {
+    if (!(user instanceof Human) || !this.adjacent(user) || user.incapacitated()) return super.ctrlClick(user);
+    if (Date.now() < user.nextMove) return;
+    const ma = { handled: false };
+    world.events.emit("martialAttack", user, this, Intent.Grab, ma);
+    if (!ma.handled) user.startPulling(this);
+    user.changeNextMove(CLICK_CD_MELEE);
+  }
+
+  /** attack_animal(): past the shields, a bite to the chest, a hand or a leg, through armour */
+  override attackAnimal(M: AnimalAttackerLiving): boolean {
+    if (!super.attackAnimal(M)) return false;
+    const damage = rand(M.meleeDamageLower, M.meleeDamageUpper);
+    if (this.checkShields(M, damage, `the ${escapeHtml(M.name)}`, "melee")) return false;
+    const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
+    const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
+    const zone = affecting?.bodyZone ?? BODY_ZONE_CHEST;
+    const armor = this.runArmorCheck(zone, "melee");
+    this.applyDamage(damage, M.meleeDamageType, zone, armor);
+    return true;
+  }
+
   override attackHand(user: Mob): boolean {
+    if (super.attackHand(user)) return true;
     if (!(user instanceof Living)) return false;
     if (user === this) {
       this.checkSelf();
@@ -1579,18 +1643,41 @@ export class Human extends Carbon {
     this.adjustBruteLoss(15);
     return true;
   }
-  /** UnarmedAttack(): no attack without a hand, and the mutations go first (a hulk's smash). True ends the click */
-  unarmedAttackSpecial(A: Atom, proximity = true): boolean {
+  /** UnarmedAttack(): no attack without a hand; then the gloves' Touch() (the ninja's drain), the mutations (a hulk's
+   *  smash), and the hand */
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    // Can't attack without a hand
     if (this.missingLimbs.has(this.activeHand === 0 ? "l_arm" : "r_arm")) {
       this.toChat("<span class='notice'>You look at your arm and sigh.</span>");
-      return true;
+      return;
     }
+    const G = this.slots.gloves as Gloves | null;
+    const touched = proximity && G?.isType("/obj/item/clothing/gloves") ? G.touch(A, true) : false;
+    if (touched instanceof Promise) {
+      void touched.then((ended) => {
+        if (!ended && !this.destroyed && !A.destroyed) this.unarmedAttackHand(A, proximity);
+      });
+      return;
+    }
+    if (touched) return;
+    this.unarmedAttackHand(A, proximity);
+  }
+  /** The rest of UnarmedAttack(), past the gloves */
+  private unarmedAttackHand(A: Atom, proximity: boolean) {
     const out = { override: 0 };
     world.events.emit("mutationsAttackHand", this, A, proximity, out);
-    return out.override !== 0;
+    if (out.override) return;
+    // COMSIG_HUMAN_MELEE_UNARMED_ATTACK
+    world.events.emit("humanMeleeUnarmedAttack", this, A);
+    if (A.attackHandSignal(this)) return;
+    A.attackHand(this);
   }
-  /** RangedAttack(): the mutations' ranged powers (laser eyes, telekinesis), then dragging what you pull */
-  rangedAttack(A: Atom, params?: Record<string, unknown>) {
+  /** RangedAttack(): the gloves' Touch() from afar, the mutations' ranged powers (laser eyes, telekinesis), then
+   *  dragging what you pull */
+  override rangedAttack(A: Atom, params: ClickParams) {
+    super.rangedAttack(A, params);
+    const G = this.slots.gloves as Gloves | null;
+    if (G?.isType("/obj/item/clothing/gloves") && G.touch(A, false) === true) return;
     world.events.emit("mutationsRangedAttack", this, A, params);
     const T = this.getTurf();
     if (A.isTurf() && T && Math.max(Math.abs(A.x - T.x), Math.abs(A.y - T.y)) <= 1) world.events.emit("movePulled", this, A);

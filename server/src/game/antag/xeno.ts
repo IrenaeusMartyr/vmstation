@@ -7,7 +7,7 @@ import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Mob, Stat, Intent } from "../../engine/mob";
+import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { createSpell, addSpell } from "../spells/spell";
@@ -16,7 +16,7 @@ import type { HudPacket } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { Carbon, Human, adjustEarDamageOf } from "../mobs/human";
 import { takeOverallDamage } from "../mobs/bodyparts";
-import { Living } from "../mobs/living";
+import { Living, type AnimalAttackerLiving } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
 import { Silicon, Cyborg, AI } from "../mobs/silicon";
 import { Organ, getOrgan, getOrganByType } from "../medical/organs";
@@ -32,7 +32,7 @@ import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { isStationLevel } from "../levels";
 import { VentPump } from "../atmos/unary_devices";
-import type { ClickParams } from "../click";
+
 import { log, LogCategory } from "../../log";
 import { pick, pickNTake, prob, rand, shuffle } from "../util";
 import { hasGravity } from "../power/gravity";
@@ -53,6 +53,18 @@ const ALIEN_NAME_REGEX = /alien (larva|sentinel|drone|hunter|praetorian|queen)( 
 
 export class Alien extends Carbon {
   override type = "/mob/living/carbon/alien";
+
+  /** UnarmedAttack(): attack_alien() */
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    attackAlien(A, this);
+  }
+
+  /** attack_animal(): the bite's damage, of its type, straight off the health */
+  override attackAnimal(M: AnimalAttackerLiving): boolean {
+    if (!super.attackAnimal(M)) return false;
+    this.applyDamage(rand(M.meleeDamageLower, M.meleeDamageUpper), M.meleeDamageType);
+    return true;
+  }
   override spawnDust() {
     if (this.loc) world.spawn("/obj/effect/decal/remains/xeno", this.loc);
   }
@@ -263,19 +275,6 @@ export class Alien extends Carbon {
     world.events.emit("alienAttackedByHand", this, user, r);
     return r.handled || super.attackHand(user);
   }
-
-  /** ClickOn(): empty claws attack what is next to them (UnarmedAttack) */
-  customClickOn(A: Atom, params: ClickParams): boolean {
-    if (params.shift || params.ctrl || params.alt || params.button === "middle") return false;
-    if (this.stat !== Stat.Conscious || !this.canClick()) return false;
-    if (this.getActiveHeld()) return false;
-    if (!this.adjacent(A) && !(A.loc === this)) return false;
-    this.faceAtom(A);
-    this.changeNextMove(8);
-    if (this.isType("/mob/living/carbon/alien/larva")) attackLarva(A, this as unknown as Larva);
-    else attackAlien(A, this);
-    return true;
-  }
 }
 
 // ---- humanoids ----
@@ -380,14 +379,11 @@ export class AlienHunter extends AlienHumanoid {
     this.updateHud();
     if (message) this.toChat(`<span class='noticealien'>You will now ${this.leapOnClick ? "leap at" : "slash at"} enemies!</span>`);
   }
-  override customClickOn(A: Atom, params: ClickParams): boolean {
-    if (params.shift || params.ctrl || params.alt || params.button === "middle") return false;
+  /** ClickOn(): with leaping on, any click is a pounce */
+  override clickOn(A: Atom, params: ClickParams) {
     this.faceAtom(A);
-    if (this.leapOnClick) {
-      this.leapAt(A);
-      return true;
-    }
-    return super.customClickOn(A, params);
+    if (this.leapOnClick) this.leapAt(A);
+    else super.clickOn(A, params);
   }
   leapAt(A: Atom) {
     if (this.lying || !this.canMove() || this.leaping) return;
@@ -513,6 +509,10 @@ export class AlienQueen extends AlienRoyal {
 // ---- the larva (larva.dm, powers.dm) ----
 
 export class Larva extends Alien {
+  /** UnarmedAttack(): attack_larva() */
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    attackLarva(A, this);
+  }
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-l" });
   }
@@ -729,7 +729,7 @@ function simpleAttackAlien(A: SimpleAnimal, M: Alien) {
     const damage = rand(15, 30);
     A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
     A.playSound("sound/weapons/slice.ogg", 25, true);
-    attackThresholdCheck(A, damage);
+    A.attackThresholdCheck(damage);
     if (A.isType("/mob/living/simple_animal/slime")) {
       const S = A as SimpleAnimal & { attacked?: number; discipline?(by: Mob): void };
       S.attacked = (S.attacked ?? 0) + 10;
@@ -974,7 +974,7 @@ export function attackLarva(A: Atom, L: Larva) {
       A.applyDamage(damage, "brute", zone, A.getArmor(zone, "melee"));
     }
   } else if (A instanceof SimpleAnimal) {
-    if (A.stat !== Stat.Dead) attackThresholdCheck(A, rand(5, 10));
+    if (A.stat !== Stat.Dead) A.attackThresholdCheck(rand(5, 10));
   } else if (A instanceof Carbon && A.isType("/mob/living/carbon/monkey")) {
     const damage = rand(1, 3);
     if (A.stat !== Stat.Dead) {
@@ -1041,19 +1041,6 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
     }
   }
 });
-
-/** attack_threshold_check(): a simple animal shrugs off hits below its force threshold */
-function attackThresholdCheck(A: SimpleAnimal, damage: number) {
-  const S = A as SimpleAnimal & { damageCoeff?: Record<string, number>; forceThreshold?: number };
-  const coeff = S.damageCoeff?.brute ?? 1;
-  const temp = coeff ? damage * coeff : 0;
-  if (temp >= 0 && temp <= (S.forceThreshold ?? 0)) {
-    A.visibleMessage(`<span class='warning'>${e(A.name)} looks unharmed.</span>`);
-    return false;
-  }
-  A.applyDamage(damage, "brute", "chest", A.getArmor("chest", "melee"));
-  return true;
-}
 
 /** carbon/help_shake_act(): a shake to get them up, or a hug */
 function helpShakeAct(T: Carbon, M: Living) {

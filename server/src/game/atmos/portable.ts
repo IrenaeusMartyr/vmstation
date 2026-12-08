@@ -108,7 +108,7 @@ export abstract class PortableAtmospherics extends Machinery implements UIHost {
     this.disconnect();
   }
 
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!(user instanceof Living) || !user.adjacent(this) || user.incapacitated()) return false;
     if (this.holding) {
       user.toChat(`<span class='notice'>You remove ${e(this.holding.name)} from ${e(this.name)}.</span>`);
@@ -328,7 +328,7 @@ export class Canister extends PortableAtmospherics {
     }
     this.qdel();
   }
-  async welderAct(user: Mob, I: Item) {
+  override async welderAct(user: Mob, I: Item) {
     if (user.intent === "harm") return false;
     if (this.stat & BROKEN) {
       if (!(I as Item & { toolStartCheck?(u: Mob, a: number): boolean }).toolStartCheck?.(user, 0) && !(I as Item & { isOn?(): boolean }).isOn?.()) return true;

@@ -17,7 +17,7 @@ test("morph", async () => {
   m.toChat = () => {};
   m.doAfter = async () => true;
   m.canClick = () => true;
-  const click = (t: any, extra: Record<string, unknown> = {}) => clickOn(m, t, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16, ...extra } as any);
+  const click = (t: any, extra: Record<string, unknown> = {}) => (m.nextClick = 0, m.nextMove = 0, clickOn(m, t, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16, ...extra } as any));
 
   // Shift-click a locker to become it
   const locker = world.spawn<any>("/obj/structure/closet", at(6, 5));
@@ -92,6 +92,6 @@ test("morph", async () => {
   corgi.toChat = () => {};
   const h2 = world.spawn<any>("/mob/living/carbon/human", at(11, 10));
   const b2 = h2.getBruteLoss();
-  assert.ok(corgi.unarmedAttackSpecial(h2));
+  corgi.unarmedAttack(h2, true);
   assert.equal(h2.getBruteLoss(), b2, "nuzzled, not bitten");
 });

@@ -17,6 +17,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists, initial } from "../../engine/typetree";
 import { dirTo, type Overlay } from "@vmstation/shared";
 import { Living } from "../mobs/living";
+import { Trait } from "../../engine/traits";
 import { Human, Carbon } from "../mobs/human";
 import { Cell, Projectile } from "../combat/weapons";
 import { Wall } from "../turfs/turfs";
@@ -507,7 +508,7 @@ export class Mecha extends Obj {
     this.strafe = !this.strafe;
     this.occupantMessage(`Toggled strafing mode ${this.strafe ? "on" : "off"}.`);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (user === this.occupant && !user.incapacitated()) this.toggleStrafe();
     return true;
   }
@@ -610,10 +611,10 @@ export class Mecha extends Obj {
   }
 
   // ---- using it ----
-  /** click_action() */
-  async use(target: Atom, params?: Record<string, unknown>) {
-    const user = this.occupant;
-    if (!user || user.incapacitated() || this.isCurrentlyEjecting) return;
+  /** click_action(): the pilot's click, from ClickOn() or an AI's middle click */
+  async clickAction(target: Atom, user: Mob, params?: Record<string, unknown>) {
+    if (!this.occupant || this.occupant !== user) return;
+    if (user.incapacitated() || this.isCurrentlyEjecting) return;
     if (target === this) return this.showStats(user);
     if (!target.isTurf() && !target.loc?.isTurf()) return; // no drilling the inventory
     if (this.phasing) return this.occupantMessage("<span class='warning'>Unable to interact with objects while phasing.</span>");
@@ -624,7 +625,7 @@ export class Mecha extends Obj {
       const near = [...world.turfsInRange(target.getTurf()!, 3)];
       target = pick(near.flatMap((t) => [t, ...t.contents])) ?? target;
     }
-    const pacifist = user.hasTrait?.("pacifism" as never);
+    const pacifist = user instanceof Living && user.hasTrait(Trait.Pacifism);
     const sel = this.selected;
     if (!world.adjacent(this, target)) {
       if (sel?.isRanged()) {
@@ -1213,12 +1214,6 @@ registerUI("mechvalve", (p, _action, params) => {
   p.mob.toChat(`The internal pressure valve has been set to ${v}kPa.`);
 });
 
-// Pilots click through the mech
-world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }, params?: Record<string, unknown>) => {
-  if (!(mob.loc instanceof Mecha) || mob.loc.occupant !== mob || mob.isType("/mob/living/silicon/ai")) return;
-  pre.handled = true;
-  void mob.loc.use(target, params);
-});
 // The pilot's charge and damage alerts
 world.events.on("humanAlerts", (h: Human, out: { id: string }[]) => {
   for (const a of (h as Human & { mechAlerts?: { id: string }[] }).mechAlerts ?? []) out.push(a);

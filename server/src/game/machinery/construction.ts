@@ -187,7 +187,7 @@ export class Circuitboard extends Item {
     }
     super.attackSelf(user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!this.isType("/obj/item/circuitboard/machine/dish_drive") || !user.adjacent(this)) return false;
     this.transmit = !this.transmit;
     user.toChat(`<span class='notice'>You ${this.transmit ? "enable" : "disable"} the board's automatic disposal transmission.</span>`);
@@ -547,7 +547,7 @@ export class ComputerFrame extends Structure {
     }
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (this.anchored) return user.toChat("<span class='warning'>You must unwrench the frame before rotating it!</span>"), true;
     this.dir = ({ 1: 4, 4: 2, 2: 8, 8: 1 } as Record<number, number>)[this.dir] ?? 2;
     return true;
@@ -648,15 +648,8 @@ export class PartReplacer extends Storage {
   }
 }
 
-// Machines get the crowbar + RPED handling through these hooks (machinery.ts emits them)
-world.events.on("machineCrowbar", (m: Atom, user: Mob, out: { handled: boolean }) => {
-  if (!(m instanceof Machinery) || !m.panelOpen || !m.circuit?.startsWith("/obj/item/circuitboard/machine")) return;
-  // NODECONSTRUCT_1 (holodeck machines): no taking it apart
-  if (m.flags1 & NODECONSTRUCT_1) return;
-  out.handled = true;
-  m.playSound("sound/items/crowbar.ogg", 50, true);
-  deconstructMachine(m, user);
-});
+Machinery.deconstructIntoFrame = deconstructMachine;
+// The RPED exchanges parts with any machine
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (item instanceof PartReplacer && target instanceof Machinery && user.adjacent(target) && item.exchange(target, user)) out.handled = true;
 });

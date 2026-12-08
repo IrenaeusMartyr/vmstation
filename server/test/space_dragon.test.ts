@@ -43,7 +43,7 @@ test("space dragon", async () => {
   corpse.death();
   d.recoveryTime = 0;
   d.recoveryTime = -1;
-  d.unarmedAttackSpecial(corpse);
+  d.unarmedAttack(corpse, true);
   assert.ok(corpse.destroyed, "gibbed");
   assert.ok(d.health > before, "healed");
 

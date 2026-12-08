@@ -98,7 +98,7 @@ export class GeigerCounter extends Item {
     if (strength) user.toChat(`<span class='boldannounce'>Target contains radioactive contamination. Radioactive strength: ${strength}</span>`);
     else user.toChat("<span class='notice'>Target is free of radioactive contamination.</span>");
   }
-  async screwdriverAct(user: Mob, tool: Item) {
+  override async screwdriverAct(user: Mob, tool: Item) {
     if (!this.emagged) return false;
     if (this.scanning) return user.toChat(`<span class='warning'>Turn off ${e(this.name)} before you perform this action!</span>`), true;
     user.visibleMessage(`<span class='notice'>${e(user.name)} unscrews ${e(this.name)}'s maintenance panel and begins fiddling with its innards...</span>`, `<span class='notice'>You begin resetting ${e(this.name)}...</span>`);
@@ -109,7 +109,7 @@ export class GeigerCounter extends Item {
     this.updateIcon();
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this)) return false;
     if (!this.scanning) return user.toChat(`<span class='warning'>${e(this.name)} must be on to reset its radiation level!</span>`), true;
     this.radiationCount = 0;

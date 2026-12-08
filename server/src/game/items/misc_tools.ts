@@ -50,7 +50,7 @@ export class LaserPointer extends Item {
     }
     return super.attackBy(item, user);
   }
-  async screwdriverAct(user: Mob) {
+  override async screwdriverAct(user: Mob) {
     if (!this.diode) return false;
     user.toChat(`<span class='notice'>You remove the ${e(this.diode.name)} from ${e(this.name)}.</span>`);
     this.diode.forceMove(user.getTurf());

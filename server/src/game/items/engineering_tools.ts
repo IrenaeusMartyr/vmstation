@@ -96,7 +96,7 @@ export class Inducer extends Item {
     if (this.cantBeUsed(user)) return;
     void this.recharge(target, user);
   }
-  async screwdriverAct(user: Mob, tool: Item) {
+  override async screwdriverAct(user: Mob, tool: Item) {
     tool.playSound(tool.usesound || "sound/items/screwdriver.ogg", 50, true);
     this.opened = !this.opened;
     user.toChat(`<span class='notice'>You ${this.opened ? "unscrew" : "close"} the battery compartment.</span>`);

@@ -1,11 +1,11 @@
 // /mob/living - mobs that can get hurt, which is most of them.
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Mob, Stat, Intent, StatusFlag } from "../../engine/mob";
+import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
-import { Obj } from "../../engine/obj";
+import { Obj, type AnimalAttacker } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import type { Window } from "../objects/structures";
 import { escapeHtml, NOJAUNT_1 } from "../../engine/atom";
@@ -85,7 +85,17 @@ export interface ScreenObjProvider {
   click?(m: Living, id: string): boolean;
 }
 
+/** A simple animal as attack_animal() sees it */
+export type AnimalAttackerLiving = Living & AnimalAttacker & { meleeDamageType: DamageKind; attacktext: string; attackSound: string | null };
+
 export class Living extends Mob {
+  /** surgery next_step(): the surgery under way takes a help or disarm click, true when it does. The step's do_after
+   *  runs on, and `otherwise` is called if it comes to nothing. Set by medical/surgery.ts */
+  static surgeryStep: (user: Mob, target: Living, otherwise: () => void) => boolean = () => false;
+  /** attempt_initiate_surgery(): drapes or a bedsheet start or cancel a procedure; false when there was none to start.
+   *  Set by medical/surgery.ts */
+  static initiateSurgery: (I: Item, target: Living, user: Mob) => Promise<boolean> = async () => false;
+
   /** has_limbs: arms and legs to brace against walls when the wind blows */
   hasLimbs = false;
   override type = "/mob/living";
@@ -477,8 +487,6 @@ export class Living extends Mob {
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
-  /** notransform: mid-transformation, so nothing else may transform it */
-  notransform = false;
   incorporealMove = IncorporealMove.None;
   /** Immobilize(): unable to move, though the hands still work */
   immobilizedUntil = 0;
@@ -1048,14 +1056,27 @@ export class Living extends Mob {
     return Living.devilBaneHook?.(this, weapon, attacker) ?? 1;
   }
 
+  /** attackby(): the item's attack(), whatever the intent; its result is whether afterattack() is skipped */
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    const r = super.attackBy(item, user, params);
+    if (r instanceof Promise || r) return r;
+    user.changeNextMove(CLICK_CD_MELEE);
+    const hit = item.attack(this, user);
+    return hit instanceof Promise || hit === true;
+  }
+
   override attackedBy(item: Item, user: Mob) {
     if (item.force > 0 && user !== this && this.checkShields(user, item.force, `the ${escapeHtml(item.name)}`, "melee", item.armourPenetration)) {
       user.doAttackAnimation(this, item);
       user.changeNextMove(8);
       return;
     }
+    // send_item_attack_message(): a harmless item is only remarked on if it has attack verbs
     if (item.force <= 0) {
-      this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${pick(["pokes", "bonks", "taps"])} ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.</span>`);
+      if (item.attackVerb?.length) {
+        const message = `${escapeHtml(user.name)} has ${pick(item.attackVerb)} ${escapeHtml(this.name)} with ${escapeHtml(item.name)}!`;
+        this.visibleMessage(`<span class='danger'>${message}</span>`, `<span class='userdanger'>${message}</span>`, undefined, this);
+      }
       return;
     }
     const verb = item.attackVerb?.length ? pick(item.attackVerb) : "attacked";
@@ -1108,6 +1129,29 @@ export class Living extends Mob {
     const hit = (100 - blocked) / 100;
     if (hit <= 0) return;
     this.radiation += Math.max(((amount * 0.2) / Math.max(1, this.radiation ** 2 * 0.000001)) * hit, 0);
+  }
+
+  /** UnarmedAttack(): animals and all the unspecified bite (attack_animal()) */
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    A.attackAnimal(this);
+  }
+
+  /** attack_animal(): the friendly nuzzle, or the bite announced; the damage is each kind of mob's own */
+  override attackAnimal(M: AnimalAttackerLiving): boolean {
+    M.faceAtom(this);
+    if (M.meleeDamageUpper === 0) {
+      M.visibleMessage(`<span class='notice'>The ${escapeHtml(M.name)} ${escapeHtml(M.friendlyVerb)} ${escapeHtml(this.name)}!</span>`, `<span class='notice'>The ${escapeHtml(M.name)} ${escapeHtml(M.friendlyVerb)} you!</span>`);
+      return false;
+    }
+    if (M.hasTrait(Trait.Pacifism)) {
+      M.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
+      return false;
+    }
+    if (M.attackSound) this.playSound(M.attackSound, 50, true);
+    M.doAttackAnimation(this);
+    this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} ${escapeHtml(M.attacktext)} ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} ${escapeHtml(M.attacktext)} you!</span>`, undefined, this);
+    log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+    return true;
   }
 
   /** punched/clawed/bit by something with no item */
@@ -1334,6 +1378,26 @@ export class Living extends Mob {
   }
 
   // ---- grabbing ----
+  /** pointed(): not while incapacitated or feigning death, and everyone sees it */
+  override pointed(A: Atom): boolean {
+    if (this.incapacitated()) return false;
+    if (this.hasTrait(Trait.DeathComa)) return false;
+    if (!super.pointed(A)) return false;
+    this.visibleMessage(`<b>${escapeHtml(this.name)}</b> points at ${escapeHtml(A.name)}.`, `<span class='notice'>You point at ${escapeHtml(A.name)}.</span>`);
+    return true;
+  }
+
+  /** DirectAccess(): everything we carry, however deep, is in reach */
+  override directAccess(): Atom[] {
+    return [...super.directAccess(), ...this.getAllContents()];
+  }
+
+  /** pulled(): the Pull verb and ctrl-click; pull it if it's next to us, otherwise let go of what we're pulling */
+  pulled(AM: Atom) {
+    if (AM instanceof Movable && this.adjacent(AM)) this.startPulling(AM);
+    else this.stopPulling();
+  }
+
   /** Start pulling something (ctrl click) */
   startPulling(target: Movable, silent = false, force = this.pullForce) {
     if (!target.canBePulled(this, GRAB_PASSIVE, force)) return false;

@@ -5,7 +5,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Stat, Intent, NODROP } from "../../engine/mob";
+import { Stat, Intent, NODROP, type ClickParams } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import type { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
@@ -288,6 +288,14 @@ export class PaiCard extends Item {
 
 export class Pai extends Silicon {
   override type = "/mob/living/silicon/pai";
+
+  /** ClickOn(): as anyone's, then a picture if the camera was ready */
+  override clickOn(A: Atom, params: ClickParams) {
+    super.clickOn(A, params);
+    Silicon.cameraModeClick(this, A);
+  }
+  /** UnarmedAttack(): nothing, rather than the default attack_animal() */
+  override unarmedAttack(_A: Atom, _proximity: boolean) {}
   protected override radioType = "/obj/item/radio/headset/silicon/pai";
   protected override radioAllChannels = false;
 

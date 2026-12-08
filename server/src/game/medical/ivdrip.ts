@@ -85,9 +85,6 @@ export class IVDrip extends Machinery {
     this.updateIcon();
     return true;
   }
-  adjacent(a: Atom) {
-    return world.adjacent(this, a);
-  }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof ReagentContainer && DRIP_CONTAINERS.some((p) => item.isType(p))) {
       if (this.beaker) return user.toChat("<span class='warning'>There is already a reagent container loaded!</span>"), true;

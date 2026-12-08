@@ -930,7 +930,7 @@ export class Terminal extends PowerMachine {
     }
   }
 
-  wirecutterAct(user: Mob, I: Item) {
+  override wirecutterAct(user: Mob, I: Item) {
     void this.dismantle(user, I);
     return true;
   }

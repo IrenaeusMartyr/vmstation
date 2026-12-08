@@ -132,7 +132,7 @@ export class BarrierGrenade extends Grenade {
     l.push("<span class='notice'>Alt-click to toggle modes.</span>");
     return l;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return;
     this.toggleMode(user);
   }

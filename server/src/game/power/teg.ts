@@ -122,7 +122,7 @@ export class Circulator extends BinaryComponent {
   override canBeNode(target: AtmosMachinery, iteration: number) {
     return this.anchored ? super.canBeNode(target, iteration) : false;
   }
-  multitoolAct(user: Mob) {
+  override multitoolAct(user: Mob) {
     if (this.generator) this.disconnectFromGenerator();
     this.mode = this.mode ? CIRCULATOR_HOT : CIRCULATOR_COLD;
     user.toChat(`<span class='notice'>You set ${e(this.name)} to ${this.mode ? "cold" : "hot"} mode.</span>`);

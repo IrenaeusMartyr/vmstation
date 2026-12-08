@@ -79,7 +79,7 @@ test("ripley", async () => {
   // The clamp loads a crate
   mech.selected = clamp;
   const crate = world.spawn<any>("/obj/structure/closet/crate", at(mech.x, mech.y + 1));
-  await mech.use(crate);
+  await mech.clickAction(crate, mech.occupant);
   assert.ok(mech.cargo.includes(crate), "crate in the hold");
 
   // Damage: from behind hurts more than from the front, and enough of it can cause internal damage

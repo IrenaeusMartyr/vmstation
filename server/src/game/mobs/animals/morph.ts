@@ -66,14 +66,13 @@ export class Morph extends HostileAnimal {
   }
 
   /** ShiftClickOn(): only while the skin is still repairing does the click go on to examine */
-  shiftClickOn(a: Atom): boolean {
+  override shiftClickOn(a: Atom) {
     if (this.morphTime > Date.now() || this.stat) {
       this.toChat("<span class='warning'>Your chameleon skin is still repairing itself!</span>");
-      return false;
+      return super.shiftClickOn(a);
     }
     if (a === this) this.restore();
     else if (this.allowed(a)) this.assume(a);
-    return true;
   }
 
   assume(target: Movable) {
@@ -147,16 +146,16 @@ export class Morph extends HostileAnimal {
     }
     return false;
   }
-  override unarmedAttackSpecial(target: Atom): boolean {
+  override unarmedAttack(target: Atom, proximity: boolean) {
     if (this.morphed && !this.meleeDamageDisguised) {
       this.toChat("<span class='warning'>You can not attack while disguised!</span>");
-      return true;
+      return;
     }
     if ((target instanceof Living && target.stat === Stat.Dead) || (target instanceof Item && !target.anchored)) {
       void this.eatOrAttack(target);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(target);
+    return super.unarmedAttack(target, proximity);
   }
   override attackTarget(t: Living) {
     if (t.stat === Stat.Dead) return void this.eatOrAttack(t);

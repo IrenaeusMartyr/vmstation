@@ -14,7 +14,6 @@ import { prefsWindowData, saveAll } from "./preferences";
 import { openPolls } from "./polls";
 import { SSticker } from "./ticker";
 import { SSshuttle } from "./shuttle/emergency";
-import { pointAt } from "./click";
 import { emoteList } from "./emotes";
 import { R_ADMIN, R_FUN, R_SPAWN, R_DEBUG } from "../admin/rights";
 
@@ -186,7 +185,7 @@ const HIDDEN: Verb[] = [
     world.events.emit("touched", t, m, null);
     t.attackHand(m);
   } },
-  { name: "point", label: "Point", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) pointAt(p.mob, t); } },
+  { name: "point", label: "Point", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) p.mob.pointed(t); } },
   { name: "orbit", label: "Orbit", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Observer) p.mob.orbit(t); } },
   { name: "atomverb", label: "Verb", category: "hidden", run: (p, a) => {
     const t = world.get(Number(a.id)) as Atom & { runContextVerb?(m: Mob, n: string): void };

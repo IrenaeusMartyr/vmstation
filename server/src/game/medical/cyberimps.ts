@@ -311,7 +311,7 @@ export class ArmImplant extends CyberImp {
     l.push(`<span class='info'>${e(this.name)} is assembled in the ${this.zone === "r_arm" ? "right" : "left"} arm configuration. You can use a screwdriver to reassemble it.</span>`);
     return l;
   }
-  async screwdriverAct(user: Mob, tool: Item) {
+  override async screwdriverAct(user: Mob, tool: Item) {
     tool.playSound(tool.usesound || "sound/items/screwdriver.ogg", 50, true);
     this.zone = this.zone === "r_arm" ? "l_arm" : "r_arm";
     this.setSlotFromZone();
@@ -433,7 +433,7 @@ export class Autosurgeon extends Item {
     }
     return super.attackBy(item, user);
   }
-  async screwdriverAct(user: Mob, tool: Item) {
+  override async screwdriverAct(user: Mob, tool: Item) {
     if (!this.storedorgan) return user.toChat(`<span class='notice'>There's no implant in ${e(this.name)} for you to remove.</span>`), true;
     for (const c of [...this.contents]) c.forceMove(user.getTurf());
     user.toChat(`<span class='notice'>You remove the ${e(this.storedorgan.name)} from ${e(this.name)}.</span>`);

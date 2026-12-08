@@ -73,7 +73,7 @@ export class DishDrive extends Machinery {
     this.doTheDishes(true);
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) && !user.isType("/mob/living/silicon")) return false;
     this.doTheDishes(true);
     return true;

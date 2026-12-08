@@ -657,7 +657,7 @@ export class HydroTray extends Machinery {
   }
 
   /** default_unfasten_wrench(), refused while hoses are connected */
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (!this.unwrenchable) return false;
     if (this.usingIrrigation) {
       user.toChat("<span class='warning'>Disconnect the hoses first!</span>");
@@ -670,7 +670,7 @@ export class HydroTray extends Machinery {
     return true;
   }
   /** Wirecutters connect and disconnect the irrigation hoses */
-  wirecutterAct(user: Mob, tool: Item) {
+  override wirecutterAct(user: Mob, tool: Item) {
     if (!this.unwrenchable) return false;
     if (!this.anchored) {
       user.toChat("<span class='warning'>Anchor the tray first!</span>");
@@ -683,7 +683,7 @@ export class HydroTray extends Machinery {
     return true;
   }
   /** Prying a constructable tray apart: not with the hoses on */
-  crowbarAct(user: Mob, _tool: Item) {
+  override crowbarAct(user: Mob, _tool: Item) {
     if (this.usingIrrigation && this.isType("/obj/machinery/hydroponics/constructable")) {
       user.toChat("<span class='warning'>Disconnect the hoses first!</span>");
       return true;

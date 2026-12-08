@@ -526,7 +526,7 @@ export class AirAlarm extends Machinery implements UIHost {
     this.locked = !this.locked;
     user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} the air alarm interface.</span>`);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) && !user.isType("/mob/living/silicon")) return false;
     this.togglelock(user);
     return true;

@@ -81,14 +81,11 @@ export function jumpTo(g: Observer, target: Atom | null) {
   g.forceMove(t);
 }
 
-// ---- clicking as a ghost (_onclick/observer.dm) ----
-/** ClickOn(): attack_ghost(), which scans, examines, or does whatever the thing does for ghosts */
-export function ghostClick(g: Observer, target: Atom) {
-  if (Date.now() < g.nextMove) return;
-  if (target.attackGhost(g)) return;
-  // mob/living/attack_ghost: health scan
+// ---- attack_ghost() (_onclick/observer.dm) ----
+// mob/living/attack_ghost()'s health scan, then atom/attack_ghost(): the gas scan, an admin ghost's attack_ai(), a
+// window to look at, or just a look
+Observer.attackGhostFallback = (g, target) => {
   if (target instanceof Living && g.healthScan) healthScan(g, target, true);
-  // atom/attack_ghost: gas scan, an admin ghost's attack_ai, or just a look
   if (g.gasScan && gasScan(g, target)) return;
   const p = g.client;
   if (!p) return;
@@ -100,18 +97,7 @@ export function ghostClick(g: Observer, target: Atom) {
   const host = target as Atom & Partial<UIHost>;
   if (typeof host.uiKind === "string" && typeof host.uiData === "function" && openUI(g, host as Atom & UIHost)) return;
   if (p.prefs.inquisitiveGhost !== false) g.examinate(target);
-}
-
-/** DblClickOn(): your own corpse takes you back, anything else gets orbited, or the turf jumped to */
-export function ghostDoubleClick(g: Observer, target: Atom) {
-  const body = g.body;
-  if (g.canReenter && body && !body.destroyed && (target === body || target.holds?.(body))) {
-    g.reenterCorpse();
-    return;
-  }
-  if (target instanceof Movable && !target.isTurf()) g.orbit(target);
-  else if (target.getTurf()) jumpTo(g, target);
-}
+};
 
 // ---- the verbs ----
 addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mob instanceof Living, run: (p, a) => {
@@ -386,6 +372,4 @@ world.events.on("ghostPrefsChanged", (p: Player) => {
 });
 void game;
 
-world.events.on("ghostClick", ghostClick);
-world.events.on("ghostDoubleClick", ghostDoubleClick);
 world.events.on("ghostButton", ghostButton);

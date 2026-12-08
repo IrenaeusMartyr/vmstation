@@ -227,7 +227,7 @@ export class Camera extends Machinery {
     return true;
   }
 
-  wirecutterAct(user: Mob, I: Item) {
+  override wirecutterAct(user: Mob, I: Item) {
     if (!this.panelOpen) return false;
     this.toggleCam(user, true);
     // A simple way to heal the camera
@@ -236,7 +236,7 @@ export class Camera extends Machinery {
     return true;
   }
 
-  multitoolAct(user: Mob, _I: Item) {
+  override multitoolAct(user: Mob, _I: Item) {
     if (!this.panelOpen) return false;
     const initial = 7;
     this.setViewRange(this.viewRange === initial ? this.shortRange : initial);
@@ -244,7 +244,7 @@ export class Camera extends Machinery {
     return true;
   }
 
-  async welderAct(user: Mob, I: Item) {
+  override async welderAct(user: Mob, I: Item) {
     if (!this.panelOpen) return false;
     if (!I.toolStartCheck(user, 0)) return true;
     user.toChat(`<span class='notice'>You start to weld ${e(this.name)}...</span>`);

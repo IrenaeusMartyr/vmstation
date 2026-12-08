@@ -16,7 +16,7 @@ import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { registerTraumaBehaviour, type Trauma } from "./traumas";
 import { lit } from "../quirks";
-import { pick, prob, rand } from "../util";
+import { pick, prob, rand, pTheir } from "../util";
 
 const e = escapeHtml;
 
@@ -30,6 +30,38 @@ export class PrivateHallucination extends Effect {
   stepTowards(target: Mob) {
     const t = this.getTurf()?.getStep(dirTo(this.x, this.y, target.x, target.y));
     if (t) this.forceMove(t);
+  }
+}
+/** bluespace_stream (special.dm): a pathway only its seer can see, slipping them through to its twin when touched */
+export class BluespaceStream extends PrivateHallucination {
+  override type = "/obj/effect/hallucination/simple/bluespace_stream";
+  linkedTo: BluespaceStream | null = null;
+  override initialize() {
+    super.initialize();
+    this.icon = "icons/effects/effects";
+    this.iconState = "bluestream";
+    this.layer = 4.1;
+    this.addTimer(() => this.qdel(), 300);
+  }
+  // Ignores the parent's return value, as the original does
+  override attackHand(user: Mob) {
+    if (user !== this.victim || !this.linkedTo) return false;
+    const slipIn = pick(["slides sideways in an odd way, and disappears", "jumps into an unseen dimension",
+      `sticks one leg straight out, wiggles ${pTheir(user)} foot, and is suddenly gone`, "stops, then blinks out of reality",
+      "is pulled into an invisible vortex, vanishing from sight"]);
+    const slipOut = pick(["silently fades in", "leaps out of thin air", "appears", "walks out of an invisible doorway", "slides out of a fold in spacetime"]);
+    user.toChat("<span class='notice'>You try to align with the bluespace stream...</span>");
+    void user.doAfter(20, this).then((ok) => {
+      const twin = this.linkedTo;
+      if (!ok || !twin) return;
+      world.spawn("/obj/effect/temp_visual/bluespace_fissure", this.getTurf());
+      world.spawn("/obj/effect/temp_visual/bluespace_fissure", twin.getTurf());
+      user.forceMove(twin.getTurf());
+      // The user is left out of the first message
+      for (const m of world.mobsInView(user, 7)) if (m !== user && m.client && !m.isBlind()) m.toChat(`<span class='warning'>${user.name} ${slipIn}.</span>`);
+      user.visibleMessage(`<span class='warning'>${user.name} ${slipOut}.</span>`, "<span class='notice'>...and find your way to the other side.</span>");
+    });
+    return true;
   }
 }
 /** playsound_local(): a sound only the victim hears */
@@ -189,3 +221,4 @@ world.events.on("mobProjectileHit", (target: Living, p: { isType(p: string): boo
 
 registerType("/obj/effect/hallucination/simple", PrivateHallucination);
 registerType("/obj/effect/hallucination/simple/securitron", ImaginarySecuritron);
+registerType("/obj/effect/hallucination/simple/bluespace_stream", BluespaceStream);

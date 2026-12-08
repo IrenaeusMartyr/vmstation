@@ -37,7 +37,7 @@ test("cult communion and the master", async () => {
     h.gender = "male";
     const log: string[] = [];
     chats.set(h, log);
-    const base: any = { mob: h, toChat: (m: string) => log.push(m), ckey: name.toLowerCase().replace(/ /g, ""), prefs: null, eyeTurf: () => h.getTurf() };
+    const base: any = { mob: h, toChat: (m: string) => log.push(m), ckey: name.toLowerCase().replace(/ /g, ""), prefs: null, eyeTurf: () => h.getTurf(), clickIntercept: null };
     const p: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}) });
     h.client = p;
     h.toChat = (m: string) => log.push(m);
@@ -110,7 +110,7 @@ test("cult communion and the master", async () => {
   const markFor = (viewer: any) => (game.viewerAppearance(viewer, crew, crew.appearance()).overlays ?? []).some((o: any) => o.state === "glow");
   button(a, "Mark Target").use(a);
   assert.ok(heard(a, "You prepare to mark a target for your cult..."));
-  world.events.emit("preClick", a, crew, { handled: false }, {});
+  (a.nextClick = 0, a.clickOn(crew, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
   assert.equal(team.bloodTarget, crew);
   assert.ok(heard(b, `Abe Acolyte has marked Dee Crew in the ${here.area.name} as the cult's top priority, get there immediately!`));
   assert.ok(markFor(b) && !markFor(crew), "for the cult's eyes only");
@@ -130,9 +130,9 @@ test("cult communion and the master", async () => {
 
   // Eldritch Pulse: seize a cultist, then put them elsewhere
   button(a, "Eldritch Pulse").use(a);
-  world.events.emit("preClick", a, b, { handled: false }, {});
+  (a.nextClick = 0, a.clickOn(b, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
   assert.ok(heard(a, "You reach through the veil with your mind's eye and seize Bea Acolyte!"));
-  world.events.emit("preClick", a, at(5), { handled: false }, {});
+  (a.nextClick = 0, a.clickOn(at(5), { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
   assert.equal(b.getTurf(), at(5), "pulsed");
   assert.ok(heard(a, "A pulse of blood magic surges through you as you shift Bea Acolyte through time and space."));
 

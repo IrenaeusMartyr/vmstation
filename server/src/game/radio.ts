@@ -145,7 +145,7 @@ export class Radio extends Item implements UIHost {
     return this.radioData();
   }
   /** AltClick(): command headsets toggle high-volume mode */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!this.isType("/obj/item/radio/headset") || !user.adjacent(this) && !user.holds(this) || user.incapacitated()) return false;
     if (this.command) {
       this.useCommand = !this.useCommand;
@@ -202,7 +202,7 @@ export class Radio extends Item implements UIHost {
     return super.attackBy(item, user);
   }
 
-  screwdriverAct(user: Mob, tool: Item) {
+  override screwdriverAct(user: Mob, tool: Item) {
     if (!this.isType("/obj/item/radio/headset")) return false;
     const keys = [this.keyslot, this.keyslot2].filter((k) => k instanceof EncryptionKey) as EncryptionKey[];
     if (!keys.length) {

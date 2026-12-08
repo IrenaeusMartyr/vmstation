@@ -245,7 +245,7 @@ abstract class Painter extends Machinery implements UIHost {
     } else return false;
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.eject(user);
     return true;

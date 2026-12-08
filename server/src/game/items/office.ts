@@ -145,6 +145,13 @@ const DORM_COLOURS = ["/obj/item/bedsheet", "/obj/item/bedsheet/blue", "/obj/ite
 const DORM_SPECIALS = ["/obj/item/bedsheet/patriot", "/obj/item/bedsheet/rainbow", "/obj/item/bedsheet/ian", "/obj/item/bedsheet/cosmos", "/obj/item/bedsheet/nanotrasen"];
 export class Bedsheet extends Item {
   override type = "/obj/item/bedsheet";
+  /** attack(): a sheet does for drapes, starting or cancelling a procedure; with none to start, it hits them */
+  override attack(M: Mob, user: Mob) {
+    if (!(M instanceof Living)) return super.attack(M, user);
+    void Living.initiateSurgery(this, M, user).then((started) => {
+      if (!started && !this.destroyed && user.holds(this)) super.attack(M, user);
+    });
+  }
   override initialize() {
     super.initialize();
     // Random and dorm sheets become a real sheet (80% plain colours, 20% special in the dorms)

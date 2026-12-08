@@ -761,7 +761,7 @@ export class Emitter extends PowerMachine {
     return p;
   }
 
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (this.active) return user.toChat(`<span class='warning'>Turn ${e(this.name)} off first!</span>`), true;
     if (this.state === EMITTER_WELDED) return user.toChat(`<span class='warning'>${e(this.name)} is welded to the floor!</span>`), true;
     tool.playSound("sound/items/ratchet.ogg", 50, true);
@@ -771,7 +771,7 @@ export class Emitter extends PowerMachine {
     user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)} ${this.anchored ? "to" : "from"} the floor.</span>`);
     return true;
   }
-  async welderAct(user: Mob, tool: Item) {
+  override async welderAct(user: Mob, tool: Item) {
     if (this.active) return user.toChat(`Turn ${e(this.name)} off first.`), true;
     if (this.state === EMITTER_UNWRENCHED) return user.toChat(`<span class='warning'>The ${e(this.name)} needs to be wrenched to the floor!</span>`), true;
     if (!(tool as Item & { isOn?: () => boolean }).isOn?.()) return false;
@@ -836,7 +836,7 @@ export class Emitter extends PowerMachine {
     user?.visibleMessage(`${e(user.name)} emags ${e(this.name)}.`, "<span class='notice'>You short out the lock.</span>");
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this)) return false;
     if (this.anchored) return user.toChat("<span class='warning'>It is fastened to the floor!</span>"), true;
     this.dir = { 1: 4, 4: 2, 2: 8, 8: 1 }[this.dir] ?? 1;
@@ -948,7 +948,7 @@ export class RadCollector extends PowerMachine {
     }
     return super.attackBy(w, user);
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (this.loadedTank) return user.toChat("<span class='warning'>Remove the plasma tank first!</span>"), true;
     tool.playSound("sound/items/ratchet.ogg", 50, true);
     if (!(await tool.useTool(this, user, 20))) return true;
@@ -965,7 +965,7 @@ export class RadCollector extends PowerMachine {
     }
     return super.screwdriverAct(user, tool);
   }
-  crowbarAct(user: Mob) {
+  override crowbarAct(user: Mob) {
     if (this.loadedTank) {
       if (this.locked) return user.toChat("<span class='warning'>The controls are locked!</span>"), true;
       this.eject();
@@ -975,7 +975,7 @@ export class RadCollector extends PowerMachine {
     user.toChat("<span class='warning'>There isn't a tank loaded!</span>");
     return true;
   }
-  multitoolAct(user: Mob) {
+  override multitoolAct(user: Mob) {
     if (this.z !== world.stationZ) return user.toChat(`<span class='warning'>${e(this.name)} isn't linked to a research system!</span>`), true;
     if (this.locked) return user.toChat(`<span class='warning'>${e(this.name)} is locked!</span>`), true;
     if (this.active) return user.toChat(`<span class='warning'>${e(this.name)} is currently active, producing ${this.bitcoinmining ? "research points" : "power"}.</span>`), true;

@@ -11,7 +11,7 @@ test("ghost views, death and clicking", async () => {
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
   const { Stat } = await import("../src/engine/mob");
-  const { clickOn, pointAt } = await import("../src/game/click");
+  const { clickOn } = await import("../src/game/click");
   const { statTabsFor, runVerb } = await import("../src/game/verbs");
   const { handleUIAction } = await import("../src/game/ui");
   await bootGame();
@@ -53,7 +53,7 @@ test("ghost views, death and clicking", async () => {
   const frame = (p: any) => p.buildFrame();
   assert.ok(!frame(lp)?.add?.some((s: any) => s.id === ghost.id), "the living don't see the ghost");
   ghost.nextMove = 0;
-  pointAt(ghost, alarm);
+  ghost.pointed(alarm);
   assert.ok(!lp.chat.some((m: string) => m.includes("points to")), "nor its pointing");
   const dp = player("corpse");
   const corpse = world.spawn<any>("/mob/living/carbon/human", at(4, 4));
@@ -85,9 +85,12 @@ test("ghost views, death and clicking", async () => {
   assert.ok(living.held.includes(crowbar), "picked up");
 
   // Alt click: every click switches the panel to the listed turf
+  living.nextClick = 0;
   clickOn(living, at(7, 7), { button: "left", shift: false, ctrl: false, alt: true, px: 16, py: 16 });
   const first = statTabsFor(lp).find((t: any) => t.atoms)?.focus;
+  living.nextClick = 0;
   clickOn(living, at(7, 7), { button: "left", shift: false, ctrl: false, alt: true, px: 16, py: 16 });
+  living.nextClick = 0;
   clickOn(living, at(7, 7), { button: "left", shift: false, ctrl: false, alt: true, px: 16, py: 16 });
   const again = statTabsFor(lp).find((t: any) => t.atoms)?.focus;
   assert.ok(first !== undefined && again !== undefined && again !== first, "focus changes on each alt click");

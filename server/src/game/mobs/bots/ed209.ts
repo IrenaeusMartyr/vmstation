@@ -457,17 +457,17 @@ export class ED209 extends Bot {
   }
 
   /** UnarmedAttack(): a player-controlled ED-209 stuns, or cuffs the stunned */
-  override unarmedAttackSpecial(A: Atom): boolean {
-    if (!this.on) return true;
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    if (!this.on) return;
     if (A instanceof Carbon) {
       if (!isStun(A) || amountParalyzed(A) <= 0 || this.arrestType) this.stunAttack(A);
       else if (canBeHandcuffed(A) && !A.handcuffed) this.cuff(A);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(A);
+    return super.unarmedAttack(A, proximity);
   }
   /** RangedAttack() */
-  rangedAttack(A: Atom) {
+  override rangedAttack(A: Atom) {
     if (!this.on) return;
     this.shootAt(A);
   }

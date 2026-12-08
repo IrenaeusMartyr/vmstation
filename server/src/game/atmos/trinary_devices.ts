@@ -30,7 +30,7 @@ abstract class TrinaryDevice extends TrinaryComponent {
   override density = false;
   uiKind = "tgui_page";
   uiSize: [number, number] = [370, 165];
-  ctrlClick(user: Mob) {
+  override ctrlClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
       this.on = !this.on;
       this.updateIcon();
@@ -84,7 +84,7 @@ export class GasFilter extends TrinaryDevice {
   override constructionType: string | null = "/obj/item/pipe/trinary/flippable";
   override pipeState = "filter";
   override uiSize: [number, number] = [475, 195];
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
       this.transferRate = MAX_TRANSFER_RATE;
       this.updateIcon();
@@ -176,7 +176,7 @@ export class GasMixer extends TrinaryDevice {
     super.initialize();
     if (this.airs[2]) this.airs[2].volume = 300;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
       this.targetPressure = MAX_OUTPUT_PRESSURE;
       this.updateIcon();

@@ -10,6 +10,7 @@
 // advanced procedures and the surgeon all come into it. Drapes again cancel before the first cut, or with a
 // cautery (screwdriver for robotic parts) in the other hand after it.
 import { prompts } from "../input";
+import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -1553,28 +1554,25 @@ function wouldStep(user: Mob, target: Living): boolean {
   return false;
 }
 
-// Clicking a patient: steps first (attackby/attack_hand), then drapes and bedsheets start or cancel a procedure
-world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean }) => {
-  if (!(target instanceof Living) || !user.adjacent(target)) return;
-  const item = user.getActiveHeld();
-  const drapes = !!item && (item.isType("/obj/item/surgical_drapes") || item.isType("/obj/item/bedsheet"));
-  const initiate = () => {
-    if (!item || !drapes) return;
-    void attemptInitiateSurgery(item, target, user).then((started) => {
-      // nothing to start: the drapes (or sheet) hit them like any other item
-      if (!started && !item.destroyed && user.holds(item)) item.attack(target, user);
+// Carbon attackby() and attack_hand(), and a dead slime's: the step under way, on help or disarm intent
+Living.surgeryStep = (user, target, otherwise) => {
+  if (!wouldStep(user, target)) return false;
+  void surgeryStepClick(user, target).then((done) => done || otherwise());
+  return true;
+};
+Living.initiateSurgery = attemptInitiateSurgery;
+
+/** /obj/item/surgical_drapes: attack() starts or cancels a procedure, and hits them if there was none to start */
+export class SurgicalDrapes extends Item {
+  override type = "/obj/item/surgical_drapes";
+  override attack(M: Mob, user: Mob) {
+    if (!(M instanceof Living)) return super.attack(M, user);
+    void attemptInitiateSurgery(this, M, user).then((started) => {
+      if (!started && !this.destroyed && user.holds(this)) super.attack(M, user);
     });
-  };
-  if (wouldStep(user, target)) {
-    pre.handled = true;
-    void surgeryStepClick(user, target).then((done) => done || initiate());
-    return;
   }
-  if (drapes) {
-    pre.handled = true;
-    initiate();
-  }
-});
+}
+registerType("/obj/item/surgical_drapes", SurgicalDrapes);
 
 /** What the operating computer shows for a patient's procedures */
 export function activeOperations(t: Living) {

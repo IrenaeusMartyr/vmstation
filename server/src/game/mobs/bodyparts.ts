@@ -844,7 +844,7 @@ export class RobotChest extends ChestPart {
     }
     return super.attackBy(W, user);
   }
-  wirecutterAct(user: Mob, I: Item) {
+  override wirecutterAct(user: Mob, I: Item) {
     if (!this.wired) return false;
     I.playToolSound(this);
     user.toChat(`<span class='notice'>You cut the wires out of ${escapeHtml(this.name)}.</span>`);
@@ -852,7 +852,7 @@ export class RobotChest extends ChestPart {
     this.wired = false;
     return true;
   }
-  screwdriverAct(user: Mob, I: Item) {
+  override screwdriverAct(user: Mob, I: Item) {
     if (!this.cell) {
       user.toChat(`<span class='warning'>There's no power cell installed in ${escapeHtml(this.name)}!</span>`);
       return true;
@@ -907,7 +907,7 @@ export class RobotHead extends HeadPart {
     }
     return super.attackBy(W, user);
   }
-  crowbarAct(user: Mob, I: Item) {
+  override crowbarAct(user: Mob, I: Item) {
     if (!this.flash1 && !this.flash2) {
       user.toChat(`<span class='warning'>There is no flash to remove from ${escapeHtml(this.name)}.</span>`);
       return true;

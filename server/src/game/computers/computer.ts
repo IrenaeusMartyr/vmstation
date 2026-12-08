@@ -376,7 +376,7 @@ export class ModularComputer extends Item implements UIHost {
     user.toChat(`<span class='notice'>You emag ${e(this.name)}. Its screen briefly shows a "OVERRIDE ACCEPTED: New software downloads available." message.</span>`);
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (user instanceof Silicon || !user.adjacent(this.physicalAtom()) || user.incapacitated()) return false;
     const disk = this.portableDrive();
     if (disk) {
@@ -724,7 +724,7 @@ export class ModularConsole extends Machinery implements UIHost {
     if (this.cpu) return this.cpu.attackBy(item, user) as unknown as boolean;
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     return this.cpu?.altClick(user) ?? false;
   }
   override emagAct(user: Mob) {

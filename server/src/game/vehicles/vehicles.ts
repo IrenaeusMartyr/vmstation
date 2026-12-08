@@ -284,7 +284,7 @@ export class RiddenVehicle extends Vehicle {
     }
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!this.insertedKey || !user.adjacent(this) || user.incapacitated()) return false;
     if (!this.isOccupant(user)) return user.toChat(`<span class='warning'>You must be riding the ${e(this.name)} to remove ${e(this.name)}'s key!</span>`), true;
     user.toChat(`<span class='notice'>You remove ${e(this.insertedKey.name)} from ${e(this.name)}.</span>`);
@@ -1206,9 +1206,10 @@ export class ClownCar extends Car {
     return true;
   }
 }
-world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) => {
+// FireCannon() on COMSIG_MOB_CLICKON: a cannon shot takes the click
+world.events.on("mobClickOn", (mob: Mob, target: Atom, _params: unknown, cancel: { cancelled: boolean }) => {
   const car = mob.loc;
-  if (car instanceof ClownCar && car.isDriver(mob) && car.fireCannon(target)) pre.handled = true;
+  if (car instanceof ClownCar && car.isDriver(mob) && car.fireCannon(target)) cancel.cancelled = true;
 });
 
 registerType("/obj/vehicle", Vehicle);

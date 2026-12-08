@@ -391,12 +391,12 @@ export class Floorbot extends Bot {
   }
 
   /** UnarmedAttack(): a player-controlled floorbot repairs the turf it clicks */
-  override unarmedAttackSpecial(A: Atom): boolean {
+  override unarmedAttack(A: Atom, proximity: boolean) {
     if (A.isTurf()) {
       void this.repair(A as Turf);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(A);
+    return super.unarmedAttack(A, proximity);
   }
 }
 

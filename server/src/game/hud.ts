@@ -4,7 +4,6 @@ import type { Player } from "../net/player";
 import { Carbon, Human, type SlotName } from "./mobs/human";
 import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
-import { meleeAttackChain } from "./click";
 import { world } from "../engine/world";
 import { Intent, NODROP, type Mob } from "../engine/mob";
 import { aIntentChange, IntentHotkey } from "./keybindings";
@@ -153,7 +152,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
     if (hand !== mob.activeHand) {
       // Clicking your other hand: if its got an item and your active hand has one too, use it on it
       if (inSlot && held) {
-        meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+        mob.clickOn(inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
         return;
       }
       // An empty hand on the item in your other hand: attack_hand, so a bag opens and anything else moves across
@@ -180,7 +179,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   if (inSlot) {
     if (held) {
       // Using the held thing on the worn thing (putting stuff in your backpack mostly)
-      meleeAttackChain(held, mob, inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+      mob.clickOn(inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
       return;
     }
     if (inSlot.attackHandWorn(mob)) return;

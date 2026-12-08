@@ -306,7 +306,7 @@ export class Spraycan extends Crayon {
   override buildOverlays() {
     return this.useOverlays ? [{ icon: this.icon, state: this.isCapped ? "spraycan_cap_colors" : "spraycan_colors", color: this.paintColor }] : [];
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated() || !this.hasCap) return false;
     this.isCapped = !this.isCapped;
     user.toChat(`<span class='notice'>The cap on ${e(this.name)} is now ${this.isCapped ? "on" : "off"}.</span>`);

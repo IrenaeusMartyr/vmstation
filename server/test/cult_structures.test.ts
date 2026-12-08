@@ -65,7 +65,7 @@ test("cult structures", async () => {
   altar.takeDamage(20);
   const art = world.spawn<any>("/mob/living/simple_animal/hostile/construct/builder", at(2));
   const before = altar.objIntegrity;
-  art.unarmedAttackSpecial(altar);
+  art.unarmedAttack(altar, true);
   assert.equal(altar.objIntegrity, before + 5, "repaired");
 
   // A pylon heals the faithful and engraves the floor

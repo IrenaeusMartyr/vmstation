@@ -8,7 +8,6 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { GlassContainer } from "../reagents/containers";
-import { meleeAttackChain } from "../click";
 import { rand } from "../util";
 
 /** scythe/pre_attack(): swinging at kudzu cuts the vines in a five-way fan in front of you */
@@ -23,7 +22,7 @@ export class Scythe extends Item {
     this.swiping = true;
     for (const angle of [0, 45, 90, -45, -90]) {
       const T = ut.getStep(turnDir(dir, angle));
-      for (const V of [...(T?.contents ?? [])]) if (V.isType("/obj/structure/spacevine") && user.adjacent(V)) meleeAttackChain(this, user, V, (params ?? {}) as unknown as Parameters<typeof meleeAttackChain>[3]);
+      for (const V of [...(T?.contents ?? [])]) if (V.isType("/obj/structure/spacevine") && user.adjacent(V)) void this.meleeAttackChain(user, V, params);
     }
     this.swiping = false;
     return true;

@@ -58,7 +58,7 @@ export class MarkerBeaconStack extends Stack {
     const b = world.spawn<MarkerBeacon>("/obj/structure/marker_beacon", t);
     b.setColour(colour);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) && this.loc !== user) return false;
     askColour(user, this);
     return true;
@@ -135,7 +135,7 @@ export class MarkerBeacon extends Structure {
     this.makeStack();
     this.qdel();
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this)) return false;
     askColour(user, this);
     return true;

@@ -51,12 +51,6 @@ export class Headslug extends HostileAnimal {
     this.addTimer(() => this.death(), 100);
   }
 
-  override unarmedAttackSpecial(target: Atom): boolean {
-    const handled = super.unarmedAttackSpecial(target);
-    if (handled) this.afterAttacking(target);
-    return handled;
-  }
-
   override attackTarget(t: Living): void {
     super.attackTarget(t);
     this.afterAttacking(t);

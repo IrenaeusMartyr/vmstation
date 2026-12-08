@@ -63,15 +63,15 @@ export class Firebot extends Bot {
   }
 
   /** UnarmedAttack() and RangedAttack(): spray whatever it clicks */
-  override unarmedAttackSpecial(A: Atom): boolean {
-    if (!this.on) return true;
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    if (!this.on) return;
     if (this.internalExt) {
       this.internalExt.afterAttack(A, this, true);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(A);
+    return super.unarmedAttack(A, proximity);
   }
-  rangedAttack(A: Atom) {
+  override rangedAttack(A: Atom) {
     if (!this.on) return;
     this.internalExt?.afterAttack(A, this, false);
   }

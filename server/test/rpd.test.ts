@@ -9,7 +9,6 @@ test("rpd, pipe construction, hand tele", async () => {
   const { world } = await import("../src/engine/world");
   const { Pipe } = await import("../src/game/atmos/atmosmachinery");
   const pipelineOf = (p: any) => p.parent;
-  const { meleeAttackChain } = await import("../src/game/click");
   await bootGame();
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked() && !t.contents.some((c: any) => c.type.includes("atmospherics"))) {
@@ -37,7 +36,7 @@ test("rpd, pipe construction, hand tele", async () => {
   assert.ok(pipes[0] && pipes[1], "installed");
   assert.equal(pipelineOf(pipes[0]), pipelineOf(pipes[1]), "connected into one line");
   pipelineOf(pipes[0])!.air.gases.o2 = 1;
-  meleeAttackChain(wrench, h, pipes[1], {} as any);
+  wrench.meleeAttackChain(h, pipes[1], {} as any);
   await new Promise((r) => setTimeout(r, 300));
   assert.ok(pipes[1].destroyed, "unwrenched");
   assert.ok(floor.getStep(4).contents.some((c: any) => c.isType("/obj/item/pipe")), "the fitting comes back");
@@ -45,6 +44,10 @@ test("rpd, pipe construction, hand tele", async () => {
   // Hand tele
   const ht = world.spawn<any>("/obj/item/hand_tele", floor);
   const dest = world.turfAt(floor.x, floor.y + 3, floor.z)!;
-  ht.open(h, dest);
-  assert.equal(ht.active.length, 2, "portal pair");
+  const inHand = h.getActiveHeld();
+  if (inHand) h.dropItem(inHand);
+  h.putInActiveHand(ht);
+  ht.choices.set("there", dest);
+  ht.lockIn(h, "there");
+  assert.equal(ht.activePortalPairs.size, 1, "portal pair");
 });

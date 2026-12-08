@@ -39,8 +39,7 @@ test("mining gear", async () => {
   const hide = world.spawn<any>("/obj/item/stack/sheet/animalhide/goliath_hide", here);
   hide.amount = 5;
   user.putInHands(hide);
-  const { meleeAttackChain } = await import("../src/game/click");
-  for (let i = 0; i < 4; i++) meleeAttackChain(hide, user, suit, {} as any);
+  for (let i = 0; i < 4; i++) hide.meleeAttackChain(user, suit, {} as any);
   assert.equal(suit.armor.melee, base + 30);
   assert.equal(hide.amount, 2, "the fourth plate doesn't fit");
   assert.equal(other.armor?.melee ?? 0, base, "other suits untouched");

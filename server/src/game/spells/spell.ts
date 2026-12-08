@@ -7,7 +7,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Mob, Stat, type MobAction } from "../../engine/mob";
+import { CLICK_CD_CLICK_ABILITY, Mob, Stat, type ClickIntercept, type MobAction } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -24,8 +24,6 @@ import { pick, prob } from "../util";
 
 export const TARGET_CLOSEST = 1;
 export const TARGET_RANDOM = 2;
-/** CLICK_CD_CLICK_ABILITY */
-const CLICK_CD_CLICK_ABILITY = 6;
 
 /** The clothes that let a wizard cast (casting_clothes) */
 const CASTING_CLOTHES = [
@@ -42,7 +40,7 @@ let nextHolderId = 1;
 const rangedAbilities = new WeakMap<Mob, ProcHolder>();
 
 /** /obj/effect/proc_holder: an ability with an action button */
-export abstract class ProcHolder {
+export abstract class ProcHolder implements ClickIntercept {
   /** The type path, as in the original */
   abstract type: string;
   readonly uid = nextHolderId++;
@@ -138,7 +136,7 @@ export abstract class ProcHolder {
       current?.removeRangedAbility();
       return true;
     }
-    caller.changeNextMove(this.rangedClickcdOverride >= 0 ? this.rangedClickcdOverride : CLICK_CD_CLICK_ABILITY);
+    caller.nextClick = Date.now() + (this.rangedClickcdOverride >= 0 ? this.rangedClickcdOverride : CLICK_CD_CLICK_ABILITY) * 100;
     caller.faceAtom(A);
     return false;
   }
@@ -152,6 +150,7 @@ export abstract class ProcHolder {
       current.removeRangedAbility();
     }
     rangedAbilities.set(user, this);
+    user.clickIntercept = this;
     this.rangedAbilityUser = user;
     if (msg) user.toChat(msg);
     this.active = true;
@@ -162,6 +161,7 @@ export abstract class ProcHolder {
     const user = this.rangedAbilityUser;
     if (!user || !user.client || (rangedAbilities.get(user) && rangedAbilities.get(user) !== this)) return;
     rangedAbilities.delete(user);
+    user.clickIntercept = null;
     if (msg) user.toChat(msg);
     this.rangedAbilityUser = null;
     this.active = false;
@@ -173,12 +173,6 @@ export abstract class ProcHolder {
 export function rangedAbilityOf(m: Mob) {
   return rangedAbilities.get(m) ?? null;
 }
-world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean }, params: Record<string, unknown>) => {
-  const R = rangedAbilities.get(user);
-  if (!R) return;
-  pre.handled = true;
-  R.interceptClickOn(user, params ?? {}, target);
-});
 
 // ---- spells ----
 

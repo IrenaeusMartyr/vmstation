@@ -263,7 +263,7 @@ export class Floor extends OpenTurf {
   }
 
   /** Crowbar the tile off */
-  crowbarAct(user: Mob, tool: Item) {
+  override crowbarAct(user: Mob, tool: Item) {
     if (!this.floorTile) return false;
     if (this.broken || this.burnt) {
       user.toChat("<span class='notice'>You remove the broken plating.</span>");
@@ -378,7 +378,7 @@ export class Plating extends Floor {
     return false;
   }
 
-  welderAct(user: Mob, tool: Item) {
+  override welderAct(user: Mob, tool: Item) {
     if (!this.broken && !this.burnt) return false;
     user.toChat("<span class='danger'>You fix some dents on the broken plating.</span>");
     tool.playSound("sound/items/welder.ogg", 80, true);
@@ -468,7 +468,7 @@ export class EngineFloor extends Floor {
     if (item.isType("/obj/item/stack/tile")) return true;
     return super.attackBy(item, user);
   }
-  wrenchAct(user: Mob, tool: Item) {
+  override wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You begin removing rods...</span>");
     tool.playSound("sound/items/ratchet.ogg", 80, true);
     void user.doAfter(30, this).then((ok) => {
@@ -521,13 +521,13 @@ export class HoloFloor extends Floor {
   override crowbarAct() {
     return true;
   }
-  wrenchAct() {
+  override wrenchAct() {
     return true;
   }
-  screwdriverAct() {
+  override screwdriverAct() {
     return true;
   }
-  welderAct() {
+  override welderAct() {
     return true;
   }
   override breakTile() {}
@@ -715,12 +715,12 @@ export class Wall extends ClosedTurf implements Smoothable {
   }
 
   /** attack_paw() */
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     user.changeNextMove(8);
     return this.attackHand(user);
   }
   /** attack_animal(): creatures that smash walls tear it down */
-  attackAnimal(M: Mob & { environmentSmash?: number }) {
+  override attackAnimal(M: Mob & { environmentSmash?: number }) {
     M.changeNextMove(8);
     M.doAttackAnimation(this);
     if ((M.environmentSmash ?? 0) & (ENVIRONMENT_SMASH_WALLS | ENVIRONMENT_SMASH_RWALLS)) {

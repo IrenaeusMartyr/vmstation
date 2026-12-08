@@ -131,7 +131,7 @@ export class HealthSensor extends Assembly {
     else if (this.scanning) SSobj.processing.add(this);
     return s;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     this.alarmHealth = this.alarmHealth === HEALTH_THRESHOLD_CRIT ? HEALTH_THRESHOLD_DEAD : HEALTH_THRESHOLD_CRIT;
     user.toChat(`<span class='notice'>You toggle ${escapeHtml(this.name)} to "detect ${this.alarmHealth === HEALTH_THRESHOLD_DEAD ? "death" : "critical state"}" mode.</span>`);
     return true;
@@ -239,7 +239,7 @@ export class InfraredEmitter extends Assembly {
     this.beep(3);
     this.nextActivate = world.time + 30;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     const host = this.pair ?? this;
     host.dir = ({ 1: 4, 4: 2, 2: 8, 8: 1 } as Record<number, number>)[host.dir] ?? 2;
     user.toChat(`<span class='notice'>You rotate ${escapeHtml(this.name)}.</span>`);

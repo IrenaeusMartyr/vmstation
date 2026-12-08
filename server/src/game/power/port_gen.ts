@@ -279,7 +279,7 @@ export class Pacman extends PortGen implements UIHost {
     openUI(user, this);
     return true;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
 

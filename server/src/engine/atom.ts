@@ -14,6 +14,15 @@ import { dmiPath } from "./iconpaths";
 /** NOJAUNT_1: jaunting and incorporeal movement can't enter (transit space, the Hilbert hotel, multicam rooms) */
 export const NOJAUNT_1 = 1 << 0;
 
+/** ON_BORDER_1: a border object (windoors, directional windows) that only blocks its own edge of the tile */
+export const ON_BORDER_1 = 1 << 9;
+
+/** INVISIBILITY_ABSTRACT: never seen by anyone */
+export const INVISIBILITY_ABSTRACT = 101;
+
+/** PREVENT_CLICK_UNDER_1: dense things that stop clicks on what's drawn beneath them */
+export const PREVENT_CLICK_UNDER_1 = 1 << 11;
+
 export class Atom extends Datum {
   override type = "/atom";
 
@@ -260,10 +269,133 @@ export class Atom extends Datum {
   attackHand(user: Mob): boolean {
     return false;
   }
-  /** Clicked by a mob holding `item`. return true if you handled it */
+  /** COMSIG_PARENT_ATTACKBY: what's attached to it (fingerprints, contamination, item-on-item recipes) hears of the hit
+   *  before attackby() does; true is COMPONENT_NO_AFTERATTACK */
+  attackBySignal(I: Item, user: Mob): boolean {
+    world.events.emit("touched", this, user, I);
+    const out = { handled: false };
+    world.events.emit("itemUsedOn", I, user, this, out);
+    return out.handled;
+  }
+  /** attackby(): hit with an item. True if handled, which stops afterattack() */
   attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     return false;
   }
+  /** atom/attack_hand()'s signal: fingerprints, then COMSIG_ATOM_ATTACK_HAND for what's attached to it (clothing
+   *  pockets); true is COMPONENT_NO_ATTACK_HAND */
+  attackHandSignal(user: Mob): boolean {
+    world.events.emit("touched", this, user, null);
+    const out = { handled: false };
+    world.events.emit("preAttackHand", this, user, out);
+    return out.handled;
+  }
+  /** attack_paw(): a monkey's (or an alien's) hand; COMSIG_ATOM_ATTACK_PAW can stop it */
+  attackPaw(user: Mob): boolean {
+    const out = { handled: false };
+    world.events.emit("attackPaw", this, user, out);
+    return out.handled;
+  }
+  /** attack_alien(): by default the same as a monkey's paw */
+  attackAlien(user: Mob): void {
+    this.attackPaw(user);
+  }
+  /** attack_larva(): baby aliens can't do much */
+  attackLarva(_user: Mob): void {}
+  /** attack_slime() */
+  attackSlime(_user: Mob): void {}
+  /** attack_animal(): a simple animal's unarmed attack; true when it landed */
+  attackAnimal(_user: Mob): boolean {
+    return false;
+  }
+  /** attack_drone(): defaults to attack_hand; overridden where drones shouldn't do what humans do */
+  attackDrone(user: Mob): void {
+    if (this.attackHandSignal(user)) return;
+    this.attackHand(user);
+  }
+
+  /** tool_act(): the tool's behaviour picks the act; true blocks the rest of the attack */
+  toolAct(user: Mob, I: Item, toolType: string): boolean | Promise<boolean> {
+    switch (toolType) {
+      case "crowbar":
+        return this.crowbarAct(user, I);
+      case "multitool":
+        return this.multitoolAct(user, I);
+      case "screwdriver":
+        return this.screwdriverAct(user, I);
+      case "wrench":
+        return this.wrenchAct(user, I);
+      case "wirecutter":
+        return this.wirecutterAct(user, I);
+      case "welder":
+        return this.welderAct(user, I);
+      case "analyzer":
+        return this.analyzerAct(user, I);
+    }
+    return false;
+  }
+  crowbarAct(_user: Mob, _I: Item): boolean | Promise<boolean> {
+    return false;
+  }
+  multitoolAct(_user: Mob, _I: Item): boolean | Promise<boolean> {
+    return false;
+  }
+  screwdriverAct(_user: Mob, _I: Item): boolean | Promise<boolean> {
+    return false;
+  }
+  wrenchAct(_user: Mob, _I: Item): boolean | Promise<boolean> {
+    return false;
+  }
+  wirecutterAct(_user: Mob, _I: Item): boolean | Promise<boolean> {
+    return false;
+  }
+  welderAct(_user: Mob, _I: Item): boolean | Promise<boolean> {
+    return false;
+  }
+  analyzerAct(_user: Mob, _I: Item): boolean | Promise<boolean> {
+    return false;
+  }
+
+  // ---- modified clicks (_onclick/click.dm) ----
+  /** ShiftClick(): examine, if you're looking through your own eyes */
+  shiftClick(user: Mob) {
+    world.events.emit("clickShift", this, user);
+    if (!user.eye || user.eye === user || user.eye === user.loc) user.examinate(this);
+  }
+  /** CtrlClick(): pull it (or let go, if it's out of reach) */
+  ctrlClick(user: Mob) {
+    world.events.emit("clickCtrl", this, user);
+    if (user.isType("/mob/living")) (user as Mob & { pulled(AM: Atom): void }).pulled(this);
+  }
+  /** AltClick(): list the contents of its tile in the stat panel, if that tile is in reach */
+  altClick(user: Mob) {
+    const out = { handled: false };
+    world.events.emit("preAltClick", this, user, out);
+    if (out.handled) return;
+    this.altClickNoInteract(user);
+  }
+  /** AltClickNoInteract(): just the tile listing */
+  altClickNoInteract(user: Mob) {
+    const T = this.getTurf();
+    if (!T || !user.turfAdjacent(T)) return;
+    user.listedTurf = T;
+    user.listedTurfSeq++;
+    if (user.client) user.client.statTick = 19;
+  }
+  /** CtrlShiftClick(): COMSIG_CLICK_CTRL_SHIFT */
+  ctrlShiftClick(user: Mob) {
+    world.events.emit("ctrlShiftClick", user, this);
+  }
+  /** IsObscured(): something on the same tile with PREVENT_CLICK_UNDER_1, dense and drawn above it */
+  isObscured(): boolean {
+    if (!this.loc?.isTurf()) return false;
+    for (const AM of this.loc.contents) if (AM.flags1 & PREVENT_CLICK_UNDER_1 && AM.density && AM.layer > this.layer) return true;
+    return false;
+  }
+  /** AllowClick(): can a mob inside this reach things outside? Only from a turf */
+  allowClick(): boolean {
+    return false;
+  }
+
   /** Ghosts clicking stuff */
   attackGhost(user: Mob): boolean {
     return false;
@@ -271,6 +403,38 @@ export class Atom extends Datum {
   /** Silicons clicking from afar */
   attackAI(user: Mob): boolean {
     return this.attackHand(user);
+  }
+
+  // ---- the AI's and cyborgs' modified clicks (_onclick/ai.dm, _onclick/cyborg.dm) ----
+  /** AICtrlClick() */
+  aiCtrlClick(_user: Mob) {}
+  /** AIAltClick(): an ordinary alt click */
+  aiAltClick(user: Mob) {
+    this.altClick(user);
+  }
+  /** AIShiftClick() */
+  aiShiftClick(_user: Mob) {}
+  /** AICtrlShiftClick() */
+  aiCtrlShiftClick(_user: Mob) {}
+  /** attack_robot(): a cyborg's empty-handed click, which is an AI click unless overridden */
+  attackRobot(user: Mob): boolean {
+    return this.attackAI(user);
+  }
+  /** BorgCtrlShiftClick(): forwarded to the ordinary click unless overridden */
+  borgCtrlShiftClick(user: Mob) {
+    this.ctrlShiftClick(user);
+  }
+  /** BorgShiftClick() */
+  borgShiftClick(user: Mob) {
+    this.shiftClick(user);
+  }
+  /** BorgCtrlClick() */
+  borgCtrlClick(user: Mob) {
+    this.ctrlClick(user);
+  }
+  /** BorgAltClick() */
+  borgAltClick(user: Mob) {
+    this.altClick(user);
   }
   /** attack_hulk(): a hulk's punch (datums/mutations/hulk.dm). A true return replaces the unarmed attack */
   attackHulk(user: Mob, doesAttackAnimation = false): boolean {
@@ -362,9 +526,9 @@ export class Atom extends Datum {
   /** Mob bumped into us */
   bumpedBy(thing: Movable): void {}
 
-  /** Clicking this atom while adjacent is allowed? override for things like reach-over tables */
-  canReach(user: Mob): boolean {
-    return true;
+  /** Adjacent(): within touching range of neighbor. Only turfs and movables have a position to touch from */
+  adjacent(_neighbor: Atom): boolean {
+    return false;
   }
 
   /** Can `mover` pass through us going from `from`? */

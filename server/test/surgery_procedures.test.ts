@@ -28,10 +28,18 @@ test("surgery procedures", async () => {
     const old = doc.getActiveHeld();
     if (old && old !== item) { doc.unequip(old, true); old.forceMove(null); }
     if (item && doc.getActiveHeld() !== item) doc.putInHand(item, doc.activeHand);
-    const pre = { handled: false };
-    world.events.emit("preClick", doc, target, pre);
+    // The click is taken when a procedure starts, is cancelled, or steps
+    const { Living } = await import("../src/game/mobs/living");
+    const step = Living.surgeryStep;
+    let stepped = false;
+    Living.surgeryStep = (u, t, otherwise) => (stepped = step(u, t, otherwise) || stepped);
+    const before = S.surgeriesOf(target).length;
+    doc.nextClick = 0;
+    doc.nextMove = 0;
+    doc.clickOn(target, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+    Living.surgeryStep = step;
     for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
-    return pre.handled;
+    return stepped || S.surgeriesOf(target).length !== before;
   };
   const run = async (target: any, proc: string, zone: string, tools: any[], extra: string[] = []) => {
     doc.zoneSelected = zone;

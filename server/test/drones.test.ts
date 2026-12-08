@@ -147,7 +147,9 @@ test("drones", async () => {
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(spare.destroyed && mechanic.health === mechanic.maxHealth, "repaired from the remains");
   // A drone touching a carbon does nothing
-  assert.equal(mechanic.unarmedAttackSpecial(H), true);
+  const hurt = H.getBruteLoss();
+  mechanic.unarmedAttack(H, true);
+  assert.equal(H.getBruteLoss(), hurt);
 
   // Gibbing a drone dusts it
   const victim = drone(3);

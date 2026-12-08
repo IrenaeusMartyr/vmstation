@@ -296,20 +296,17 @@ export class Guardian extends HostileAnimal {
     }
     return false;
   }
-  override unarmedAttackSpecial(t: Atom): boolean {
-    if (t === this.summoner && !this.deployed) return true;
+  override unarmedAttack(t: Atom, proximity: boolean) {
+    if (t === this.summoner && !this.deployed) return;
     if (!(t instanceof Living)) {
-      if (!this.deployed) return true;
-      return super.unarmedAttackSpecial(t);
+      if (!this.deployed) return;
+      return super.unarmedAttack(t, proximity);
     }
     this.changeNextMove(8);
     this.strike(t);
-    return true;
+    return;
   }
-  rangedAttack(_t: Atom) {}
-  altClickOn(_t: Atom): boolean {
-    return false;
-  }
+  override rangedAttack(_t: Atom) {}
   override aiTick() {}
 }
 
@@ -602,10 +599,10 @@ export class ExplosiveGuardian extends Guardian {
     return true;
   }
   override altClickOn(a: Atom) {
-    if (!(a instanceof Movable) || a instanceof Mob) return false;
-    if (!this.deployed) return this.toChat("<span class='danger'><b>You must be manifested to create bombs!</b></span>"), true;
-    if (!this.adjacent(a)) return false;
-    if (Date.now() < this.bombCooldown || this.stat !== Stat.Conscious) return this.toChat("<span class='danger'><b>Your powers are on cooldown! You must wait 20 seconds between bombs.</b></span>"), true;
+    if (!(a instanceof Movable) || a instanceof Mob) return;
+    if (!this.deployed) return this.toChat("<span class='danger'><b>You must be manifested to create bombs!</b></span>");
+    if (!this.adjacent(a)) return;
+    if (Date.now() < this.bombCooldown || this.stat !== Stat.Conscious) return this.toChat("<span class='danger'><b>Your powers are on cooldown! You must wait 20 seconds between bombs.</b></span>");
     this.toChat("<span class='danger'><b>Success! Bomb armed!</b></span>");
     this.bombCooldown = Date.now() + 20_000;
     bombs.set(a, this);
@@ -614,7 +611,6 @@ export class ExplosiveGuardian extends Guardian {
       bombs.delete(a);
       this.toChat("<span class='danger'><b>Failure! Your trap didn't catch anyone this time.</b></span>");
     }, 600);
-    return true;
   }
   kaboom(source: Atom, who: Living) {
     if (who === this || who === this.summoner || this.matches(who)) return;
@@ -858,9 +854,8 @@ export class SupportGuardian extends Guardian {
     this.beaconCooldown = Date.now() + 300_000;
   }
   override altClickOn(a: Atom) {
-    if (!(a instanceof Movable)) return false;
+    if (!(a instanceof Movable)) return;
     void this.warp(a);
-    return true;
   }
   async warp(a: Movable) {
     if (!this.deployed) return this.toChat("<span class='danger'><b>You must be manifested to warp a target!</b></span>");
@@ -902,12 +897,11 @@ export class GravitokineticGuardian extends Guardian {
     return true;
   }
   override altClickOn(a: Atom) {
-    if (!a.isTurf() || !a.isType("/turf/open") || !this.deployed || this.stat === Stat.Dead || !this.adjacent(a) || this.incapacitated()) return false;
-    if (a.isType("/turf/open/space")) return this.toChat("<span class='warning'>You cannot add gravity to space!</span>"), true;
+    if (!a.isTurf() || !a.isType("/turf/open") || !this.deployed || this.stat === Stat.Dead || !this.adjacent(a) || this.incapacitated()) return super.altClickOn(a);
+    if (a.isType("/turf/open/space")) return this.toChat("<span class='warning'>You cannot add gravity to space!</span>");
     this.visibleMessage(`<span class='danger'>${e(this.name)} slams their fist into the ${e(a.name)}!</span>`, `<span class='notice'>You modify the gravity of the ${e(a.name)}.</span>`);
     this.doAttackAnimation(a);
     this.addGravity(a, 4);
-    return true;
   }
   addGravity(a: Atom, level: number) {
     heavyGravity.set(a, { by: this, level });

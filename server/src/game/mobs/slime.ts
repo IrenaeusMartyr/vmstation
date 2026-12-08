@@ -38,6 +38,10 @@ export function mutationTable(colour: string): string[] {
 }
 
 export class Slime extends SimpleAnimal {
+  /** UnarmedAttack(): attack_slime() */
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    A.attackSlime(this);
+  }
   /** attack_hulk(): a punch that disciplines it */
   override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
     if (user.intent === Intent.Harm) {
@@ -587,12 +591,15 @@ export class Slime extends SimpleAnimal {
       }
       return true;
     }
+    // A dead slime's surgery takes a help or disarm hand
+    if (this.stat === Stat.Dead && Living.surgeryStep(user, this, () => {})) return true;
     const r = super.attackHand(user);
     if (user instanceof Living && user.intent !== Intent.Help) this.attacked += 10;
     return r;
   }
 
   override attackBy(item: Item, user: Mob) {
+    if (this.stat === Stat.Dead && Living.surgeryStep(user, this, () => {})) return true;
     if (item.isType("/obj/item/stack/sheet/mineral/plasma") && !this.stat) {
       this.friends.set(user, (this.friends.get(user) ?? 0) + 1);
       user.toChat("<span class='notice'>You feed the slime the plasma. It chirps happily.</span>");

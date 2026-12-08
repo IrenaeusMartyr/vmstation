@@ -234,16 +234,16 @@ export class Secbot extends Bot {
   }
 
   /** UnarmedAttack(): a player-controlled securitron stuns, or cuffs the stunned */
-  override unarmedAttackSpecial(A: Atom): boolean {
-    if (!this.on) return true;
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    if (!this.on) return;
     if (A instanceof Carbon) {
       if (amountParalyzed(A) <= 0 || this.arrestType) {
         if (!this.checkNapViolations()) this.stunAttack(A, true);
         else this.stunAttack(A);
       } else if (canBeHandcuffed(A) && !A.handcuffed) this.cuff(A);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(A);
+    return super.unarmedAttack(A, proximity);
   }
 
   cuff(C: Carbon) {

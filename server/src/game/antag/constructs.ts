@@ -343,23 +343,23 @@ export class Construct extends HostileAnimal {
     return true;
   }
   /** UnarmedAttack(): repairs on constructs and shades, otherwise the usual attack */
-  override unarmedAttackSpecial(target: Atom): boolean {
+  override unarmedAttack(target: Atom, proximity: boolean) {
     // Artificers also mend the cult's structures
     const structure = target as Atom & { cultRepairable?: boolean; cultRepair?(by: Living): void };
     if (this.canRepairConstructs && structure.cultRepairable && !this.holy) {
       structure.cultRepair?.(this);
-      return true;
+      return;
     }
-    if (target instanceof Construct && target.repairBy(this)) return true;
+    if (target instanceof Construct && target.repairBy(this)) return;
     if (target instanceof Shade && this.canRepairConstructs) {
       if (target.health >= target.maxHealth) return void this.toChat(`<span class='cult'>You cannot heal <b>${e(target.name)}</b>, as it is unharmed!</span>`), true;
       target.adjustBruteLoss(-25);
       beam(this, target, "sendbeam", "icons/effects/beam.dmi", 4);
       this.visibleMessage(`<span class='danger'>${e(this.name)} heals ${e(target.name)}.</span>`);
-      return true;
+      return;
     }
-    if (target === (this as Atom)) return true;
-    return super.unarmedAttackSpecial(target);
+    if (target === (this as Atom)) return;
+    return super.unarmedAttack(target, proximity);
   }
   narsieAct() {}
   /** electrocute_act(): constructs don't conduct */

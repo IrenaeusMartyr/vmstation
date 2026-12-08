@@ -126,10 +126,3 @@ registerUI("mechai", (p, _a, params) => {
 
 // The AI clicking a mech from its core
 world.events.on("aiClickMech", (ai: AI, m: Mecha) => attackAI(m, ai));
-
-
-// Middle click: an AI pilot uses the mech's equipment
-world.events.on("middleClick", (mob: Mob, target: Atom) => {
-  if (!(mob instanceof AI) || !(mob.loc instanceof Mecha) || mob.loc.occupant !== mob || mob.stat !== Stat.Conscious) return;
-  void mob.loc.use(target, {});
-});

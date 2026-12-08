@@ -7,7 +7,6 @@ process.env.VMSTATION_ENV = "testing";
 test("posters", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { meleeAttackChain } = await import("../src/game/click");
   await bootGame();
   // A floor next to a bare wall
   let floor: any = null;
@@ -30,7 +29,7 @@ test("posters", async () => {
   assert.ok(rolled && rolled.structure === p && p.loc === rolled, "rolled up");
   // Put it back up
   user.putInHands(rolled);
-  meleeAttackChain(rolled, user, wall, {} as any);
+  rolled.meleeAttackChain(user, wall, {} as any);
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(p.loc, wall, "back on the wall");
   // Rip it

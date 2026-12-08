@@ -78,7 +78,7 @@ export class DopplerArray extends Machinery implements UIHost {
     return super.attackBy(item, user);
   }
   /** Alt-click turns the dish clockwise */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.dir = turnDir(this.dir, 90);
     user.toChat(`<span class='notice'>You adjust ${e(this.name)}'s dish to face to the ${dirName(this.dir)}.</span>`);

@@ -247,7 +247,7 @@ export class HotelDoor extends ClosedTurf {
     return true;
   }
   /** the bluespace peephole */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (Math.max(Math.abs(user.x - this.x), Math.abs(user.y - this.y)) > 1) return false;
     const room = roomAt(this);
     if (!room) return true;

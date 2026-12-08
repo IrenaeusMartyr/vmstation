@@ -256,7 +256,7 @@ export class SupplyPodBeacon extends Item {
     this.console = null;
     this.updateStatus("unlink");
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this)) return false;
     if (this.console) {
       this.unlinkConsole();

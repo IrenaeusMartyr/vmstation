@@ -7,7 +7,6 @@ process.env.VMSTATION_ENV = "testing";
 test("holofloors and light bulbs", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { meleeAttackChain } = await import("../src/game/click");
   await bootGame();
   const lvl = world.loadSpaceLevel("holo test", "space", 20, 20, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
@@ -20,7 +19,7 @@ test("holofloors and light bulbs", async () => {
   world.changeTurf(at(6, 6), "/turf/open/floor/holofloor/grass");
   const cb = world.spawn<any>("/obj/item/crowbar", at(5, 5));
   h.putInHands(cb);
-  meleeAttackChain(cb, h, at(6, 6), click);
+  cb.meleeAttackChain(h, at(6, 6), click);
   assert.ok(world.turfAt(6, 6, lvl.z)!.isType("/turf/open/floor/holofloor/grass"), "can't pry a hologram");
   at(6, 6).breakTile();
   assert.ok(!at(6, 6).broken);

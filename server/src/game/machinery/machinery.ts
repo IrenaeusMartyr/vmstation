@@ -1,5 +1,5 @@
 // /obj/machinery - things that use power and do stuff every couple seconds
-import { Obj } from "../../engine/obj";
+import { Obj, NODECONSTRUCT_1 } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
@@ -123,9 +123,26 @@ export class Machinery extends Obj {
     }
   }
 
+  /** Set by construction.ts: deconstruct() into a frame with the board and parts */
+  static deconstructIntoFrame: (m: Machinery, user: Mob | null) => void = () => {};
+
+  /** default_deconstruction_crowbar(): a crowbar through the open panel takes the machine apart */
+  defaultDeconstructionCrowbar(user: Mob, I: Item, ignorePanel = false): boolean {
+    if (!(this.panelOpen || ignorePanel) || this.flags1 & NODECONSTRUCT_1 || I.toolBehaviour !== "crowbar") return false;
+    I.playToolSound(this, 50);
+    Machinery.deconstructIntoFrame(this, user);
+    return true;
+  }
+
+  /** Machines built on a machine board come apart with a crowbar once the panel is open */
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    if (this.circuit?.startsWith("/obj/item/circuitboard/machine") && this.defaultDeconstructionCrowbar(user, I)) return true;
+    return super.crowbarAct(user, I);
+  }
+
   /** Open the panel */
-  screwdriverAct(user: Mob, tool: Item): boolean | Promise<boolean> {
-    if (!this.circuit || this.flags1 & (1 << 7)) return false;
+  override screwdriverAct(user: Mob, tool: Item): boolean | Promise<boolean> {
+    if (!this.circuit || this.flags1 & NODECONSTRUCT_1) return false;
     this.panelOpen = !this.panelOpen;
     tool.playSound("sound/items/screwdriver.ogg", 50, true);
     user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance hatch of ${escapeHtml(this.name)}.</span>`);

@@ -260,23 +260,22 @@ export class Swarmer extends HostileAnimal {
   }
 
   /** AttackingTarget(): anything but the living gets swarmer_act() */
-  override unarmedAttackSpecial(target: Atom): boolean {
-    if (this.stat !== Stat.Conscious) return false;
+  override unarmedAttack(target: Atom, proximity: boolean) {
+    if (this.stat !== Stat.Conscious) return;
     if (!(target instanceof Living)) {
       swarmerAct(target, this);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(target);
+    return super.unarmedAttack(target, proximity);
   }
 
   /** CtrlClickOn(): swarmer_act() on anything next to it, the living included */
-  ctrlClickOn(A: Atom): boolean {
+  override ctrlClickOn(A: Atom) {
     this.faceAtom(A);
-    if (!this.loc?.isTurf()) return true;
-    if (this.nextMove > world.time) return true;
-    if (!this.adjacent(A)) return true;
+    if (!this.loc?.isTurf()) return;
+    if (this.nextMove > Date.now()) return;
+    if (!A.adjacent(this)) return;
     swarmerAct(A, this);
-    return true;
   }
 
   /** Fabricate(): the warning about a bad spot doesn't stop it */

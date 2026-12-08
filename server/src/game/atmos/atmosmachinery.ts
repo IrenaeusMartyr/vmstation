@@ -259,7 +259,7 @@ export class AtmosMachinery extends Machinery {
     return !!this.canUnwrench;
   }
 
-  async wrenchAct(user: Mob, I: Item): Promise<boolean> {
+  override async wrenchAct(user: Mob, I: Item): Promise<boolean> {
     if (!this.canUnwrenchBy(user)) return false;
     const T = this.getTurf() as (Turf & { intact?: boolean }) | null;
     if (this.level === 1 && T && T.intact) {

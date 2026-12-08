@@ -80,7 +80,7 @@ export class Gibber extends Machinery {
     else o.push({ icon: this.icon, state: "gridle" });
     return o;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
   containerResist() {

@@ -97,10 +97,10 @@ export class ExtinguisherCabinet extends Structure {
     } else this.toggleCabinet(user);
     return true;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.toggleCabinet(user);
     return true;
@@ -262,7 +262,7 @@ export class FireaxeCabinet extends Structure {
     this.updateIcon();
     return true;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
   override attackAI(user: Mob) {

@@ -106,7 +106,7 @@ export class ShieldWallGen extends PowerMachine {
       if (f && (f.genPrimary === this || f.genSecondary === this)) f.qdel();
     }
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (this.active) return user.toChat("<span class='warning'>Turn off the shield generator first!</span>"), true;
     this.anchored = !this.anchored;
     tool.playSound("sound/items/ratchet.ogg", 50, true);

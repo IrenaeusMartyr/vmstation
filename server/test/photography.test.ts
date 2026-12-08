@@ -65,15 +65,12 @@ test("photography odds and ends", async () => {
   const ai = world.spawn<any>("/mob/living/silicon/ai", floor.getStep(2) ?? floor);
   const fake = { mob: ai, openWindow: () => {} } as any;
   runVerb(fake, "siliconcameramode", {});
-  const pre = { handled: false };
-  world.events.emit("preClick", ai, floor, pre);
-  assert.ok(pre.handled, "camera mode ate the click");
+  ai.clickOn(floor, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
   assert.equal(siliconLibrary(ai).pics.length, 1, "image recorded");
   // Borgs upload to the AI
   const borg = world.spawn<any>("/mob/living/silicon/robot", floor);
   runVerb({ mob: borg, openWindow: () => {} } as any, "siliconcameramode", {});
-  const pre2 = { handled: false };
-  world.events.emit("preClick", borg, floor, pre2);
+  borg.clickOn(floor, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
   assert.equal(siliconLibrary(ai).pics.length, 2, "borg photo synced to the AI");
   runVerb({ mob: borg, openWindow: () => {} } as any, "borgprintimage", { n: 0 });
   assert.ok(borg.getTurf().contents.some((c: any) => c.isType("/obj/item/photo") && c.picture), "borg printed a photo");

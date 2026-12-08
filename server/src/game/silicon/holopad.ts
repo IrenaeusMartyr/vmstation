@@ -82,7 +82,7 @@ export class Holopad extends Machinery implements UIHost {
     this.iconState = this.incoming().length ? "holopad_ringing" : this.hologram || this.connected().length || this.outgoing ? "holopad1" : "holopad0";
   }
   /** AIAltClick(): hangup_all_calls() */
-  aiAltClick(_user: Mob) {
+  override aiAltClick(_user: Mob) {
     for (const c of [...holocalls]) if (c.from === this || c.to === this || c.dialed.includes(this)) endCall(c, c.from === this);
   }
 

@@ -117,7 +117,7 @@ export class DefibMount extends Machinery {
     }
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!(user instanceof Carbon) || !user.adjacent(this) || user.incapacitated()) return false;
     if (!this.defib) return user.toChat("<span class='warning'>It'd be hard to remove a defib unit from a mount that has none.</span>"), true;
     if (this.clampsLocked) return user.toChat(`<span class='warning'>You try to tug out ${e(this.defib.name)}, but the mount's clamps are locked tight!</span>`), true;

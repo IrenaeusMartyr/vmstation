@@ -101,7 +101,7 @@ export class Clothing extends Item {
     return out;
   }
   /** The welding hard hat flips its screen with alt click; coloured glasses toggle the wearer's glasses colours */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (this.glassColourType && user instanceof Human) {
       if (user.client && user.getSlot("glasses") === this) toggleGlassesColour(user, this);
       return true;
@@ -136,7 +136,7 @@ export class IdCard extends Item {
     this.name = `${this.registeredName ?? "Unknown"}'s ID Card${this.assignment ? ` (${this.assignment})` : ""}`;
   }
   /** Original: alt-click your id to pull credits out as a holochip (the "cash" ui lives in machinery/slots.ts) */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.isHolding(this) && this.loc !== user) return false;
     if (!this.account) return user.toChat("<span class='warning'>This card has no account.</span>"), true;
     user.client?.openWindow({ id: `withdraw${this.id}`, kind: "textinput", title: "Withdraw", width: 280, height: 160, data: { ui: "cash", action: "withdraw", arg: "text", extra: { c: this.id }, prompt: "How many credits do you want to withdraw?", maxLength: 7 } });
@@ -676,8 +676,19 @@ export class Shard extends Item {
   }
 }
 
+/** /obj/item/clothing/gloves */
+export class Gloves extends Clothing {
+  override type = "/obj/item/clothing/gloves";
+  /** Touch(): a special glove's power, before the hand's attack_hand(); true stops that (an awaited true, for one that
+   *  takes time) */
+  touch(_A: Atom, _proximity: boolean): boolean | Promise<boolean> {
+    return false;
+  }
+}
+
 registerType("/obj/item", Item);
 registerType("/obj/item/clothing", Clothing);
+registerType("/obj/item/clothing/gloves", Gloves);
 registerType("/obj/item/card/id", IdCard);
 registerType("/obj/item/card/emag", Emag);
 registerType("/obj/item/pda", Pda);

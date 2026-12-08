@@ -39,7 +39,7 @@ export class WashingMachine extends Machinery {
     l.push("<span class='notice'>Alt-click it to start a wash cycle.</span>");
     return l;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated() || this.busy) return true;
     if (this.stateOpen) return user.toChat("<span class='notice'>Close the door first</span>"), true;
     if (this.bloodyMess) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} must be cleaned up first.</span>`), true;

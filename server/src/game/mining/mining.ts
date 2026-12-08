@@ -251,7 +251,7 @@ export class OreRedemption extends Machinery implements UIHost {
     return false;
   }
   /** AltClick() with the panel open: turn the input and output sides */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!(this as Machinery & { panelOpen?: boolean }).panelOpen || !user.adjacent(this)) return;
     const turnCw = (d: number) => ({ 1: 4, 4: 2, 2: 8, 8: 1 } as Record<number, number>)[d] ?? d;
     this.inputDir = turnCw(this.inputDir);

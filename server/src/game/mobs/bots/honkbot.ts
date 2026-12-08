@@ -151,15 +151,15 @@ export class Honkbot extends Bot {
   }
 
   /** UnarmedAttack(): honk at people (airhorn them, emagged), or at the floor */
-  override unarmedAttackSpecial(A: Atom): boolean {
-    if (!this.on) return true;
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    if (!this.on) return;
     if (A instanceof Carbon) {
       if (this.emagged <= 1) this.honkAttack(A);
       else if (A.paralyzedUntil <= Date.now() || this.arrestType) this.stunAttack(A);
-      return super.unarmedAttackSpecial(A);
+      return super.unarmedAttack(A, proximity);
     }
     if (!this.spamFlag) this.bikeHorn();
-    return true;
+    return;
   }
 
   override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {

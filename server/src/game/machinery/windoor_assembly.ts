@@ -189,7 +189,7 @@ export class WindoorAssembly extends Structure {
     user.toChat(`<span class='notice'>The windoor will now slide to the ${this.facing === "l" ? "left" : "right"}.</span>`);
     this.updateIcon();
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.rotate(user, true);
     return true;

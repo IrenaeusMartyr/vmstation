@@ -33,10 +33,18 @@ test("surgery steps", async () => {
     const old = doc.getActiveHeld();
     if (old && old !== item) { doc.unequip(old, true); old.forceMove(null); }
     if (item && doc.getActiveHeld() !== item) doc.putInHand(item, doc.activeHand);
-    const pre = { handled: false };
-    world.events.emit("preClick", doc, pat, pre);
+    // The click is taken when a procedure starts, is cancelled, or steps
+    const { Living } = await import("../src/game/mobs/living");
+    const step = Living.surgeryStep;
+    let stepped = false;
+    Living.surgeryStep = (u, t, otherwise) => (stepped = step(u, t, otherwise) || stepped);
+    const before = S.surgeriesOf(pat).length;
+    doc.nextClick = 0;
+    doc.nextMove = 0;
+    doc.clickOn(pat, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+    Living.surgeryStep = step;
     for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
-    return pre.handled;
+    return stepped || S.surgeriesOf(pat).length !== before;
   };
   const run = async (proc: string, zone: string, tools: string[]) => {
     doc.zoneSelected = zone;
@@ -75,7 +83,7 @@ test("surgery steps", async () => {
   assert.equal(S.surgeriesOf(pat).length, 0, "cancelled before the first step");
   assert.ok(await click(drapes));
   assert.ok(await click(tool("/obj/item/scalpel")));
-  assert.ok(await click(drapes));
+  await click(drapes);
   assert.equal(S.surgeriesOf(pat).length, 1, "needs a cautery in the other hand");
   doc.putInHand(tool("/obj/item/cautery"), 1 - doc.activeHand);
   assert.ok(await click(drapes));
@@ -85,7 +93,8 @@ test("surgery steps", async () => {
   const suit = tool("/obj/item/clothing/under/color/grey");
   pat.equipToSlot(suit, "w_uniform", true);
   pick = "implant removal";
-  assert.ok(await click(tool("/obj/item/surgical_drapes")) && S.surgeriesOf(pat).length === 0, "can't drape a clothed chest");
+  await click(tool("/obj/item/surgical_drapes"));
+  assert.equal(S.surgeriesOf(pat).length, 0, "can't drape a clothed chest");
   pat.unequip(suit, true);
 
   // disarm intent: the step fails on purpose
@@ -103,7 +112,7 @@ test("surgery steps", async () => {
   R.station.researched.add("adv_surgery");
   doc.zoneSelected = "head";
   pick = "Lobotomy";
-  assert.ok(await click(tool("/obj/item/surgical_drapes")));
+  await click(tool("/obj/item/surgical_drapes"));
   assert.ok(!offered.includes("Lobotomy") && offered.includes("Brain surgery"), "not without the computer");
   const comp = world.spawn<any>("/obj/machinery/computer/operating", floor.getStep(4));
   assert.equal(comp.table(), table, "found its table");

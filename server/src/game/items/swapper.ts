@@ -84,7 +84,7 @@ export class Swapper extends Item {
     return out;
   }
 
-  altClick(user: Mob): boolean {
+  override altClick(user: Mob): boolean {
     if (!(user instanceof Living) || user.incapacitated() || !(user.adjacent(this) || user.holds(this))) {
       return false;
     }

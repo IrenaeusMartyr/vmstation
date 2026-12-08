@@ -40,7 +40,7 @@ export class Revolver extends BallisticGun {
       user.visibleMessage(`${e(user.name)} spins ${e(this.name)}'s chamber.`, `<span class='notice'>You spin ${e(this.name)}'s chamber.</span>`);
     }
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     this.spin(user);
     return true;
   }

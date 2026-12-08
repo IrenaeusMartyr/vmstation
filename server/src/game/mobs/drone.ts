@@ -310,19 +310,18 @@ export class Drone extends SimpleAnimal {
 
   // ---- interaction ----
   /** UnarmedAttack(): attack_drone() on whatever it touches */
-  override unarmedAttackSpecial(target: Atom): boolean {
-    const own = target as Atom & { attackDrone?(user: Drone): boolean };
-    if (own.attackDrone) return own.attackDrone(this);
-    // carbon/attack_drone(): no carbon's attack_hand()
-    if (target instanceof Carbon) return true;
-    // No kicking dogs even as a rogue drone. Use a weapon
-    if ((target instanceof SimpleAnimal || target instanceof Silicon) && this.intent === Intent.Harm) return true;
-    return false;
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    A.attackDrone(this);
+  }
+
+  /** MiddleClickOn(): swap hands */
+  override middleClickOn(_A: Atom) {
+    this.swapHand();
   }
 
   /** attack_drone(): another drone reactivates a dead one, or strips it for parts */
-  attackDrone(D: Drone): boolean {
-    if (D === this || this.stat !== Stat.Dead) return true;
+  override attackDrone(D: Drone) {
+    if (D === this || this.stat !== Stat.Dead) return;
     void (async () => {
       const choice = await prompts.alert(D, "Perform which action?", "Drone Interaction", ["Reactivate", "Cannibalize", "Nothing"]);
       if (choice === "Reactivate") await this.tryReactivate(D);
@@ -337,7 +336,6 @@ export class Drone extends SimpleAnimal {
         } else D.toChat(`<span class='warning'>You need to remain still to cannibalize ${e(this.name)}!</span>`);
       }
     })();
-    return true;
   }
 
   /** attack_hand(): a human picks the drone up and carries it curled into a ball */

@@ -74,7 +74,7 @@ abstract class VentBase extends UnaryComponent {
     return !this.welded;
   }
   /** AltClick(): ventcrawlers climb in (mobs/ventcrawl.ts) */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     const out = { handled: false };
     world.events.emit("ventAltClick", user, this, out);
     return out.handled;
@@ -83,7 +83,7 @@ abstract class VentBase extends UnaryComponent {
     super.powerChange();
     this.updateIcon();
   }
-  async welderAct(user: Mob, I: Item) {
+  override async welderAct(user: Mob, I: Item) {
     if (!(I as Item & { toolStartCheck?(u: Mob, amount: number): boolean }).toolStartCheck?.(user, 0) && !(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     user.toChat(this.ventNoun === "vent" ? "<span class='notice'>You begin welding the vent...</span>" : "<span class='notice'>Now welding the scrubber.</span>");
     if (await I.useTool(this, user, 20, 50)) {
@@ -101,7 +101,7 @@ abstract class VentBase extends UnaryComponent {
     return true;
   }
   /** attack_alien(): xenos claw welded vents open */
-  async attackAlien(user: Mob) {
+  override async attackAlien(user: Mob) {
     if (!this.welded || !(await user.doAfter(20, this))) return true;
     user.visibleMessage(`${e(user.name)} furiously claws at ${e(this.name)}!`, `You manage to clear away the stuff blocking the ${this.ventNoun === "vent" ? "vent" : "scrubber."}`, "You hear loud scraping noises.");
     this.welded = false;
@@ -776,13 +776,13 @@ export class Thermomachine extends UnaryComponent {
     this.buildNetwork();
     return true;
   }
-  ctrlClick(user: Mob) {
+  override ctrlClick(user: Mob) {
     if (!(user instanceof Living) || !canUseTopicClose(user, this)) return false;
     this.on = !this.on;
     this.updateIcon();
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!(user instanceof Living) || !canUseTopicClose(user, this)) return false;
     if (this.isType("/obj/machinery/atmospherics/components/unary/thermomachine/freezer")) this.targetTemperature = this.minTemperature;
     else if (this.isType("/obj/machinery/atmospherics/components/unary/thermomachine/heater")) this.targetTemperature = this.maxTemperature;

@@ -154,7 +154,7 @@ export class ClockworkSlab extends Item {
     return super.attackHand(user);
   }
   /** Alt-click cancels a trap link in progress */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!isServant(user) || !this.linking || !user.holds(this)) return false;
     this.linking = null;
     user.toChat("<span class='notice'>Object link canceled.</span>");

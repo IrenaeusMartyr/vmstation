@@ -123,13 +123,13 @@ export class PipeItem extends Item {
     this.dir = turnDir(this.dir, 90);
   }
   /** simple_rotation: alt-click rotates too */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.dir = turnDir(this.dir, 90);
     return true;
   }
 
-  async wrenchAct(user: Mob, W: Item) {
+  override async wrenchAct(user: Mob, W: Item) {
     const T = this.loc;
     if (!T?.isTurf()) return true;
     addFingerprint(this, user);
@@ -164,7 +164,7 @@ export class PipeItem extends Item {
 export class PipeMeterItem extends Item {
   override type = "/obj/item/pipe_meter";
   pipingLayer = PIPING_LAYER_DEFAULT;
-  async wrenchAct(user: Mob, W: Item) {
+  override async wrenchAct(user: Mob, W: Item) {
     const T = this.loc;
     const pipe = T?.isTurf() ? T.contents.find((P): P is Pipe => P instanceof Pipe && P.pipingLayer === this.pipingLayer) : undefined;
     if (!pipe) return void user.toChat("<span class='warning'>You need to fasten it to a pipe!</span>"), true;
@@ -174,7 +174,7 @@ export class PipeMeterItem extends Item {
     this.qdel();
     return true;
   }
-  screwdriverAct(user: Mob, S: Item) {
+  override screwdriverAct(user: Mob, S: Item) {
     if (!this.loc?.isTurf()) return void user.toChat("<span class='warning'>You need to fasten it to the floor!</span>"), true;
     world.spawn("/obj/machinery/meter/turf", this.loc, { targetLayer: this.pipingLayer });
     S.playSound("sound/items/screwdriver.ogg", 50, true);

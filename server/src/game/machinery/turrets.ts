@@ -6,7 +6,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
-import { Mob, Stat } from "../../engine/mob";
+import { Mob, Stat, type ClickIntercept, type ClickParams } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
@@ -69,7 +69,7 @@ export function turretProperties(gun: string): TurretProps {
   return out;
 }
 
-export class PortaTurret extends Machinery implements UIHost {
+export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
   override type = "/obj/machinery/porta_turret";
   baseIconState = "standard";
   scanRange = 7;
@@ -508,12 +508,25 @@ export class PortaTurret extends Machinery implements UIHost {
     m.addAction({ id: "turret_quit", name: "Release Control", icon: "icons/mob/actions/actions_mecha", state: "mech_eject", use: () => this.removeControl(false) });
     m.addAction({ id: "turret_toggle", name: "Toggle Mode", icon: "icons/mob/actions/actions_mecha", state: "mech_cycle_equip_off", use: () => this.setState(this.on, this.mode === TURRET_STUN ? TURRET_LETHAL : TURRET_STUN) });
     m.eye = this;
+    m.clickIntercept = this;
     m.client?.resetView();
     this.manualControl = true;
     this.alwaysUp = true;
     void this.popUp();
     return true;
   }
+  /** InterceptClickOn(): a controlling mob's clicks aim the turret, while it can still work it */
+  interceptClickOn(caller: Mob, _params: ClickParams, A: Atom): boolean {
+    if (!this.manualControl) return false;
+    if (caller.incapacitated()) {
+      this.removeControl();
+      return false;
+    }
+    log(LogCategory.Attack, `${caller.ckey} fired with manual turret control at ${A.name}`);
+    this.target(A);
+    return true;
+  }
+
   removeControl(warning = true) {
     if (!this.manualControl) return false;
     const m = this.remoteController;
@@ -521,6 +534,7 @@ export class PortaTurret extends Machinery implements UIHost {
       if (warning) m.toChat(`<span class='warning'>Your uplink to ${e(this.name)} has been severed!</span>`);
       m.removeAction("turret_quit");
       m.removeAction("turret_toggle");
+      if (m.clickIntercept === this) m.clickIntercept = null;
       if (m.eye === this) m.eye = null;
       m.client?.resetView();
     }
@@ -550,14 +564,6 @@ export class PortaTurret extends Machinery implements UIHost {
     super.destroy();
   }
 }
-// InterceptClickOn(): a controlling silicon's clicks aim the turret
-world.events.on("preClick", (mob: Mob, target: Atom, pre: { handled: boolean }) => {
-  const t = mob.eye;
-  if (!(t instanceof PortaTurret) || !t.manualControl || t.remoteController !== mob) return;
-  pre.handled = true;
-  log(LogCategory.Attack, `${mob.ckey} fired with manual turret control at ${target.name}`);
-  t.target(target);
-});
 
 function dirBetween(a: Turf, b: Turf) {
   return (b.y > a.y ? 1 : b.y < a.y ? 2 : 0) | (b.x > a.x ? 4 : b.x < a.x ? 8 : 0);

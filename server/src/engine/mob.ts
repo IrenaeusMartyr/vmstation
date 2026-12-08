@@ -1,14 +1,44 @@
 // /mob - things that can be controlled by a player. Humans, ghosts, borgs, ian.
 // this is the base, the details are in game/mobs/
-import { dirTo, ChatType } from "@vmstation/shared";
+import { ChatType, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import type { HudPacket } from "@vmstation/shared";
 import { Movable, distance } from "./movable";
 import type { Atom } from "./atom";
 import type { Item } from "./item";
+import type { Turf } from "./turf";
 import type { Player } from "../net/player";
 import type { Mind } from "../game/mind";
 import { world } from "./world";
 import { escapeHtml } from "./atom";
+
+/** A click as the client sends it: the button, the modifier keys and the pixel within the icon */
+export interface ClickParams {
+  button: "left" | "right" | "middle";
+  shift: boolean;
+  ctrl: boolean;
+  alt: boolean;
+  px: number;
+  py: number;
+  /** BYOND's DblClick: the second click of a double click */
+  dbl?: boolean;
+  /** Passed on by the click catcher: a click on empty space, which IsObscured() doesn't stop */
+  catcher?: boolean;
+  [key: string]: unknown;
+}
+
+/** Something that takes a mob's clicks before ClickOn() looks at them (a targeted spell, a turret's controls) */
+export interface ClickIntercept {
+  interceptClickOn(user: Mob, params: ClickParams, A: Atom): boolean;
+}
+
+/** CLICK_CD_MELEE: the delay after hitting something */
+export const CLICK_CD_MELEE = 8;
+/** CLICK_CD_HANDCUFFED: everything is slow in cuffs */
+export const CLICK_CD_HANDCUFFED = 10;
+/** CLICK_CD_RANGE */
+export const CLICK_CD_RANGE = 4;
+/** CLICK_CD_CLICK_ABILITY: after a ranged ability takes a click */
+export const CLICK_CD_CLICK_ABILITY = 6;
 
 /** How alive a mob is. Same numbers as the original stat defines */
 export enum Stat {
@@ -245,17 +275,158 @@ export class Mob extends Movable {
     return this.moveIntent === "walk" ? 4 : 1;
   }
 
-  /** Face toward something */
-  faceAtom(target: Atom) {
-    const me = this.getTurf();
-    const t = target.getTurf();
-    if (!me || !t || this.buckledTo) return;
-    if (t === me) return;
-    const dx = t.x - me.x;
-    const dy = t.y - me.y;
-    // Byond faces the dominant axis, not diagonals
-    const d = Math.abs(dx) >= Math.abs(dy) ? dirTo(me.x, 0, t.x, 0) : dirTo(0, me.y, 0, t.y);
-    if (d) this.dir = d;
+  /** face_atom(): turn toward what was clicked; something on our own tile is faced by where it's drawn */
+  faceAtom(A: Atom) {
+    if (this.buckledTo || this.stat !== Stat.Conscious || !A || !this.x || !this.y || !A.x || !A.y) return;
+    const dx = A.x - this.x;
+    const dy = A.y - this.y;
+    if (!dx && !dy) {
+      // Wall items are graphically shifted but on the floor
+      if (A.pixelY > 16) this.dir = NORTH;
+      else if (A.pixelY < -16) this.dir = SOUTH;
+      else if (A.pixelX > 16) this.dir = EAST;
+      else if (A.pixelX < -16) this.dir = WEST;
+      return;
+    }
+    if (Math.abs(dx) < Math.abs(dy)) this.dir = dy > 0 ? NORTH : SOUTH;
+    else this.dir = dx > 0 ? EAST : WEST;
+  }
+
+  // ---- clicking (_onclick/click.dm) ----
+  /** notransform: mid-transformation or cinematic; no clicks, no steps */
+  notransform = false;
+  /** next_click: ms timestamp; one decisecond between any two clicks, over and above next_move */
+  nextClick = 0;
+  /** click_intercept: takes every click first (a targeted spell, a turret's controls) */
+  clickIntercept: ClickIntercept | null = null;
+
+  /** check_click_intercept(): the client's intercept (buildmode, the camera consoles), then the mob's */
+  checkClickIntercept(params: ClickParams, A: Atom): boolean {
+    if (this.client?.clickIntercept?.interceptClickOn(this, params, A)) return true;
+    return !!this.clickIntercept?.interceptClickOn(this, params, A);
+  }
+
+  /** ClickOn(): the modified clicks, then use what's in hand on it (or the hand itself) if it's in reach, or at range */
+  clickOn(A: Atom, params: ClickParams) {
+    const now = Date.now();
+    if (now <= this.nextClick) return;
+    this.nextClick = now + 100;
+    if (this.checkClickIntercept(params, A)) return;
+    if (this.notransform) return;
+    // COMSIG_MOB_CLICKON
+    const cancel = { cancelled: false };
+    world.events.emit("mobClickOn", this, A, params, cancel);
+    if (cancel.cancelled) return;
+    if (params.shift && params.button === "middle") return void this.shiftMiddleClickOn(A);
+    if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);
+    if (params.button === "middle") return this.middleClickOn(A);
+    if (params.shift) return this.shiftClickOn(A);
+    if (params.alt) return this.altClickOn(A);
+    if (params.ctrl) return this.ctrlClickOn(A);
+
+    if (this.incapacitated(true)) return;
+    this.faceAtom(A);
+    if (this.nextMove > Date.now()) return;
+    if (!params.catcher && A.isObscured()) return;
+    if (this.loc?.isType("/obj/mecha")) return void (this.loc as Atom & { clickAction(A: Atom, user: Mob, params: ClickParams): unknown }).clickAction(A, this, params);
+    if (this.restrained()) {
+      this.changeNextMove(CLICK_CD_HANDCUFFED);
+      this.restrainedClickOn(A);
+      return;
+    }
+    if (this.throwMode) return this.throwItem(A);
+
+    const W = this.getActiveHeld();
+    if (W && W === A) {
+      W.useInHand(this);
+      this.updateInhands();
+      return;
+    }
+    // These are always reachable: the user itself, its loc and its inventory
+    if (this.directAccess().includes(A)) {
+      if (W) W.meleeAttackChain(this, A, params);
+      else {
+        if (A instanceof Mob) this.changeNextMove(CLICK_CD_MELEE);
+        this.unarmedAttack(A, false);
+      }
+      return;
+    }
+    // Can't reach anything else from inside lockers or other weirdness
+    if (!this.loc?.allowClick()) return;
+    // Standard reach, turf to turf or into storage
+    if (this.canReach(A, W)) {
+      if (W) W.meleeAttackChain(this, A, params);
+      else {
+        if (A instanceof Mob) this.changeNextMove(CLICK_CD_MELEE);
+        this.unarmedAttack(A, true);
+      }
+    } else if (W) W.afterAttack(A, this, false, params);
+    else this.rangedAttack(A, params);
+  }
+
+  /** DblClickOn(): ignored by default; the first click of the pair already went through ClickOn() */
+  dblClickOn(_A: Atom, _params: ClickParams) {}
+
+  /** UnarmedAttack(): touching something with no item in hand. proximity is false when done from afar (telekinesis) */
+  unarmedAttack(A: Atom, _proximity: boolean) {
+    if (A instanceof Mob) this.changeNextMove(CLICK_CD_MELEE);
+  }
+
+  /** RangedAttack(): clicking something out of reach with an empty hand (laser eyes, telekinesis) */
+  rangedAttack(A: Atom, params: ClickParams) {
+    world.events.emit("mobAttackRanged", this, A, params);
+  }
+
+  /** RestrainedClickOn(): clicking while cuffed */
+  restrainedClickOn(_A: Atom) {}
+
+  /** MiddleClickOn() */
+  middleClickOn(_A: Atom) {}
+
+  /** ShiftClickOn(): examine, for most mobs */
+  shiftClickOn(A: Atom) {
+    A.shiftClick(this);
+  }
+
+  /** CtrlClickOn(): pull, for most mobs */
+  ctrlClickOn(A: Atom) {
+    A.ctrlClick(this);
+  }
+
+  /** AltClickOn() */
+  altClickOn(A: Atom) {
+    A.altClick(this);
+  }
+
+  /** CtrlShiftClickOn() */
+  ctrlShiftClickOn(A: Atom) {
+    A.ctrlShiftClick(this);
+  }
+
+  /** ShiftMiddleClickOn(): point at it */
+  shiftMiddleClickOn(A: Atom) {
+    return this.pointed(A);
+  }
+
+  /** TurfAdjacent(): whether alt-clicking lists that tile; the AI and ghosts see every tile */
+  turfAdjacent(T: Turf): boolean {
+    return T.adjacent(this);
+  }
+
+  /** DirectAccess(): our own contents are always in reach, as well as ourselves and our loc */
+  override directAccess(): Atom[] {
+    return [...super.directAccess(), ...this.contents];
+  }
+
+  /** pointed(): a pointer over something on a tile we can see */
+  pointed(A: Atom): boolean {
+    if (!this.loc?.isTurf() || !world.inView(this.loc, A)) return false;
+    if (A.isType("/obj/effect/temp_visual/point")) return false;
+    const tile = A.getTurf();
+    if (!tile) return false;
+    // The pointer sits on the tile with the pointee's pixel offsets
+    world.spawn("/obj/effect/temp_visual/point", tile, { pixel_x: A.pixelX, pixel_y: A.pixelY, invisibility: this.invisibility });
+    return true;
   }
 
   /** mob/attack_tk(): mobs can't be telekinetically grabbed or attacked */
@@ -418,14 +589,6 @@ export class Mob extends Movable {
   /** An item hit us (melee). Living mobs override with damage */
   attackedBy(item: Item, user: Mob) {}
 
-  override attackBy(item: Item, user: Mob): boolean | Promise<boolean> {
-    if (user.intent === Intent.Harm || item.force > 0) {
-      item.attack(this, user);
-      return true;
-    }
-    return false;
-  }
-
   // ---- doing things that take time ----
   /** The do_after() progress bar. Resolves false if we moved, the target moved, or we got knocked out */
   doAfter(deciseconds: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
@@ -545,11 +708,6 @@ export class Mob extends Movable {
   /** Can you see `target` with your eyes (not just in the view box) */
   canSee(target: Atom): boolean {
     return world.inView(this, target);
-  }
-
-  /** adjacent and nothing blocking (like windows on diagonals) */
-  adjacent(target: Atom): boolean {
-    return world.adjacent(this, target);
   }
 
   override examine(user: Mob): string[] {

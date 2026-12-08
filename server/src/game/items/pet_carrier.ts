@@ -54,7 +54,7 @@ export class PetCarrier extends Item {
     }
     this.updateIcon();
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (this.open || user.incapacitated() || (!user.adjacent(this) && !user.holds(this))) return false;
     this.locked = !this.locked;
     user.toChat(`<span class='notice'>You flip the lock switch ${this.locked ? "down" : "up"}.</span>`);

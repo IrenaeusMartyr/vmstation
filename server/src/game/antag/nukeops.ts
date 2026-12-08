@@ -738,7 +738,7 @@ export class Nuke extends Machinery implements UIHost {
   }
 
   /** crowbar_act(): the front panel off, then the welded inner plate */
-  crowbarAct(user: Mob, tool: Item): boolean | Promise<boolean> {
+  override crowbarAct(user: Mob, tool: Item): boolean | Promise<boolean> {
     switch (this.deconstructionState) {
       case NukeDeconstruction.Unscrewed:
         return (async () => {

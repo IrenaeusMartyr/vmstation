@@ -5,7 +5,7 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Movable, PASSTABLE } from "../../engine/movable";
+import { distance, Movable, PASSTABLE } from "../../engine/movable";
 import { doSparks } from "../effects/effects";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -513,14 +513,23 @@ export class TurretControl extends Machinery implements UIHost {
     return true;
   }
   /** AIAltClick(): toggle lethal, unless the AI is locked out */
-  aiAltClick(user: Mob) {
+  override aiAltClick(user: Mob) {
     if (this.ailock) return;
     this.uiAct(user, "toggleLethal");
   }
   /** AICtrlClick(): turn the turrets on or off */
-  aiCtrlClick(user: Mob) {
+  override aiCtrlClick(user: Mob) {
     if (this.ailock) return;
     this.uiAct(user, "toggleOn");
+  }
+  /** BorgCtrlClick() and BorgAltClick(): a cyborg in wireless range gets the AI's */
+  override borgCtrlClick(user: Mob) {
+    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiCtrlClick(user);
+    else super.borgCtrlClick(user);
+  }
+  override borgAltClick(user: Mob) {
+    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiAltClick(user);
+    else super.borgAltClick(user);
   }
 }
 
@@ -982,7 +991,7 @@ export class BodyContainer extends Structure {
     }
     this.updateIcon();
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) && !user.isType("/mob/living/silicon")) return false;
     if (this.isType("/obj/structure/bodycontainer/morgue")) {
       this.beeper = !this.beeper;

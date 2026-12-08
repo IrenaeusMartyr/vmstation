@@ -5,7 +5,7 @@
 // fabricator; /vm/station has no maintenance drones).
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, Stat } from "../../engine/mob";
+import { Mob, Stat, type ClickParams } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
@@ -292,12 +292,6 @@ export class HeraldsBeacon extends ClockworkStructure {
     }
     return out;
   }
-  /** attack_drone(): servant drones should stick to building */
-  attackDrone(user: Drone): boolean {
-    if (!isServant(user)) return this.attackHand(user);
-    user.toChat("<span class='warning'>You feel the omniscient gaze turn into a puzzled frown. Perhaps you should just stick to building.</span>");
-    return true;
-  }
   override attackHand(user: Mob) {
     if (!isServant(user)) return user.toChat(`<span class='notice'>You can tell how powerful ${e(this.name)} is; you know better than to touch it.</span>`), true;
     if (!this.available) return user.toChat(`<span class='danger'>You can no longer vote with ${e(this.name)}.</span>`), true;
@@ -352,10 +346,9 @@ export class EminenceSpire extends ClockworkStructure {
   kingmaking = false;
   private timer = 0;
   /** attack_drone(): servant drones should stick to building */
-  attackDrone(user: Drone): boolean {
-    if (!isServant(user)) return this.attackHand(user);
+  override attackDrone(user: Drone) {
+    if (!isServant(user)) return super.attackDrone(user);
     user.toChat("<span class='warning'>You feel the omniscient gaze turn into a puzzled frown. Perhaps you should just stick to building.</span>");
-    return true;
   }
   override attackHand(user: Mob) {
     if (!isServant(user)) return user.toChat(`<span class='notice'>You can tell how powerful ${e(this.name)} is; you know better than to touch it.</span>`), true;
@@ -573,15 +566,18 @@ export class Eminence extends Mob {
       chime("sound/machines/clockcult/eminence_command.ogg", 75);
     }
   }
-  /** Alt-click a clockwork wall to superheat it */
-  altClickOn(target: Atom) {
-    if (!target.isType("/turf/closed/wall/clockwork")) return false;
-    this.superheat(target as Turf);
-    return true;
-  }
-  ctrlClickOn(target: Atom) {
-    this.issueCommand(target);
-    return true;
+  /** ClickOn(): shift calls examine() (whose lines nothing prints, so the Eminence sees nothing), alt superheats a clockwork wall, middle or ctrl issues a command; a plain click
+   *  recalls to the Ark or works a trap trigger */
+  override clickOn(A: Atom, params: ClickParams) {
+    if (params.shift) return void A.examine(this);
+    if (params.alt && A.isType("/turf/closed/wall/clockwork")) return this.superheat(A as Turf);
+    if (params.button === "middle" || params.ctrl) return void this.issueCommand(A);
+    if (A === clockState.ark) return void this.massRecall();
+    if (A instanceof TrapTrigger) {
+      A.visibleMessage(`<span class='danger'>${e(A.name)} clunks as it's activated remotely.</span>`);
+      this.toChat(`<span class='brass'>You activate ${e(A.name)}.</span>`);
+      A.activate();
+    }
   }
   /** superheat_wall() */
   superheat(wall: Turf) {
@@ -634,21 +630,6 @@ registerUI("eminence", (p, action, params) => {
     em.command(String(params.choice ?? ""), target);
   }
 });
-// The Eminence's clicks: examine, superheat walls, commands, the Ark, trap triggers
-world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
-  if (!(user instanceof Eminence)) return;
-  result.handled = true;
-  if (target === clockState.ark) return void user.massRecall();
-  if (target instanceof TrapTrigger) {
-    target.visibleMessage(`<span class='danger'>${e(target.name)} clunks as it's activated remotely.</span>`);
-    user.toChat(`<span class='brass'>You activate ${e(target.name)}.</span>`);
-    target.activate();
-  }
-});
-world.events.on("middleClick", (user: Mob, target: Atom) => {
-  if (user instanceof Eminence) user.issueCommand(target);
-});
-
 // ---- traps and their triggers, linked with a slab ----
 export class ClockTrap extends ClockworkStructure {
   override type = "/obj/structure/destructible/clockwork/trap";
@@ -1022,21 +1003,21 @@ export class ClockworkMob extends HostileAnimal {
     return "";
   }
   /** Players swing at whatever they click */
-  override unarmedAttackSpecial(target: Atom): boolean {
-    if (Date.now() - this.lastHit < 800) return true;
+  override unarmedAttack(target: Atom, proximity: boolean) {
+    if (Date.now() - this.lastHit < 800) return;
     this.lastHit = Date.now();
     this.doAttackAnimation?.(target);
     if (target instanceof Living) {
-      if (isServant(target)) return true;
+      if (isServant(target)) return;
       target.attackedUnarmed(this, rand(this.meleeDamageLower, this.meleeDamageUpper), this.attacktext, this.attackSound ?? "sound/weapons/bladeslice.ogg");
-      return true;
+      return;
     }
     if (target instanceof Structure && !(target instanceof ClockworkStructure)) {
       target.takeDamage(this.objDamage, "brute", "melee");
       this.playSound(this.attackSound ?? "sound/weapons/bladeslice.ogg", 50, true);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(target);
+    return super.unarmedAttack(target, proximity);
   }
 }
 export class Marauder extends ClockworkMob {

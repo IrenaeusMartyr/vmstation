@@ -312,7 +312,7 @@ export class DisposalPipe extends Structure {
     if (flag === "melee" && amount < 10) return 0;
     return super.takeDamage(amount, damageType, flag, sound);
   }
-  async welderAct(user: Mob, I: Item) {
+  override async welderAct(user: Mob, I: Item) {
     if (!this.canBeDeconstructed(user)) return true;
     if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     user.toChat(`<span class='notice'>You start slicing ${e(this.name)}...</span>`);
@@ -917,7 +917,7 @@ export class DisposalOutlet extends Structure {
     H.ventGas(T);
     H.qdel();
   }
-  async welderAct(user: Mob, I: Item) {
+  override async welderAct(user: Mob, I: Item) {
     if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     this.playSound("sound/items/welder2.ogg", 100, true);
     user.toChat(`<span class='notice'>You start slicing the floorweld off ${e(this.name)}...</span>`);
@@ -1007,7 +1007,7 @@ export class DisposalConstruct extends Obj {
     }
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated() || !this.canBeRotated(user)) return false;
     this.dir = turnDir(this.dir, 90);
     this.afterRot(false);
@@ -1033,7 +1033,7 @@ export class DisposalConstruct extends Obj {
     this.updateIcon();
   }
   /** wrench: (un)fasten to the plating, if nothing in the way */
-  wrenchAct(user: Mob, I: Item) {
+  override wrenchAct(user: Mob, I: Item) {
     if (this.anchored) {
       this.anchored = false;
       this.density = false;
@@ -1061,7 +1061,7 @@ export class DisposalConstruct extends Obj {
     return true;
   }
   /** welder: weld a fastened segment into the real thing */
-  async welderAct(user: Mob, I: Item) {
+  override async welderAct(user: Mob, I: Item) {
     if (!this.anchored) return void user.toChat("<span class='warning'>You need to attach it to the plating first!</span>"), true;
     if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     user.toChat(`<span class='notice'>You start welding the ${e(this.pipename)} in place...</span>`);

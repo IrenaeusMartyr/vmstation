@@ -154,7 +154,7 @@ export class SolarPanel extends PowerMachine {
     }
     return undefined;
   }
-  async crowbarAct(user: Mob, tool: Item) {
+  override async crowbarAct(user: Mob, tool: Item) {
     this.playSound("sound/machines/click.ogg", 50, true);
     user.visibleMessage(`${e(user.name)} begins to take the glass off ${e(this.name)}.`, `<span class='notice'>You begin to take the glass off ${e(this.name)}...</span>`);
     if (await tool.useTool(this, user, 50)) {

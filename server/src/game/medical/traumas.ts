@@ -441,7 +441,7 @@ function freakOut(t: Trauma, reason: Atom | null, word?: string) {
   else o.toChat(`<span class='userdanger'>Something ${message}!</span>`);
   switch (rand(1, 4)) {
     case 1: o.toChat("<span class='warning'>You are paralyzed with fear!</span>"); o.stun(70); o.jitteriness += 8; break;
-    case 2: o.emote("scream", false); o.jitteriness += 5; o.say("AAAAH!!"); if (reason) world.events.emit("pointAt", o, reason); break;
+    case 2: o.emote("scream", false); o.jitteriness += 5; o.say("AAAAH!!"); if (reason) o.pointed(reason); break;
     case 3: o.toChat("<span class='warning'>You shut your eyes in terror!</span>"); o.jitteriness += 5; o.eyeBlind = Math.max(o.eyeBlind, 10); break;
     default: o.dizziness += 10; o.confused += 10; o.jitteriness += 10; o.stuttering += 10;
   }
@@ -599,31 +599,15 @@ B[SP + "bluespace_prophet"] = {
     const rest = open.filter((x) => Math.max(Math.abs(x.x - first.x), Math.abs(x.y - first.y)) > 3);
     if (!rest.length) return;
     const second = pick(rest);
-    const a = world.spawn<Atom & { linkedTo?: Atom; seer?: Human }>("/obj/effect/hallucination/simple/bluespace_stream", first);
-    const b = world.spawn<Atom & { linkedTo?: Atom; seer?: Human }>("/obj/effect/hallucination/simple/bluespace_stream", second);
-    for (const [x, y] of [[a, b], [b, a]] as const) {
-      x.linkedTo = y;
-      x.seer = o;
-      x.icon = "icons/effects/effects";
-      x.iconState = "bluestream";
-      x.layer = 4.1;
-      x.addTimer(() => x.qdel(), 300);
-    }
+    type Stream = Atom & { linkedTo: Atom | null; victim: Mob | null };
+    const a = world.spawn<Stream>("/obj/effect/hallucination/simple/bluespace_stream", first);
+    const b = world.spawn<Stream>("/obj/effect/hallucination/simple/bluespace_stream", second);
+    a.linkedTo = b;
+    b.linkedTo = a;
+    a.victim = o;
+    b.victim = o;
   },
 };
-// clicking a bluespace stream you can see slips you through to its twin
-world.events.on("preClick", (user: Mob, target: Atom & { linkedTo?: Atom; seer?: Mob }, pre: { handled: boolean }) => {
-  if (!target.isType?.("/obj/effect/hallucination/simple/bluespace_stream") || target.seer !== user || !target.linkedTo || !user.adjacent(target)) return;
-  pre.handled = true;
-  user.toChat("<span class='notice'>You try to align with the bluespace stream...</span>");
-  void user.doAfter(20, target).then((ok) => {
-    if (!ok || !target.linkedTo || target.linkedTo.destroyed) return;
-    user.visibleMessage(`<span class='warning'>${user.name} ${pick(["slides sideways in an odd way, and disappears", "jumps into an unseen dimension", "is pulled into an invisible vortex, vanishing from sight"])}.</span>`);
-    user.forceMove(target.linkedTo.getTurf());
-    user.visibleMessage(`<span class='warning'>${user.name} ${pick(["silently fades in", "leaps out of thin air", "appears", "walks out of an invisible doorway", "slides out of a fold in spacetime"])}.</span>`, "<span class='notice'>...and find your way to the other side.</span>");
-  });
-});
-
 // ---- hypnosis (hypnosis.dm): the phrase heard in a trance becomes your highest priority ----
 B["/datum/brain_trauma/hypnosis"] = {
   gain: (t) => {

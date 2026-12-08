@@ -39,7 +39,7 @@ test("mech medical and utility tools", async () => {
   ody.selected = sleeper;
   const patient = world.spawn<any>("/mob/living/carbon/human", at(10, 11));
   patient.adjustOxyLoss(20);
-  await ody.use(patient);
+  await ody.clickAction(patient, ody.occupant);
   assert.equal(sleeper.patient, patient, "patient loaded");
   const oxy = patient.oxyLoss;
   sleeper.process();

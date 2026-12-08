@@ -45,7 +45,7 @@ export class Holochip extends Item {
     }
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.isHolding(this)) return false;
     user.client?.openWindow({ id: `split${this.id}`, kind: "textinput", title: "Split", width: 280, height: 160, data: { ui: "cash", action: "split", arg: "text", extra: { c: this.id }, prompt: `How many credits do you want to extract? (max ${this.credits})`, maxLength: 7 } });
     return true;

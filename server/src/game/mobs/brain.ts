@@ -26,6 +26,8 @@ export interface BrainContainer extends Atom {
 /** /mob/living/brain */
 export class BrainMob extends Living {
   override type = "/mob/living/brain";
+  /** UnarmedAttack(): nothing, rather than the default attack_animal() */
+  override unarmedAttack(_A: Atom, _proximity: boolean) {}
   /** container: the MMI it is in, if any */
   container: BrainContainer | null = null;
   /** timeofhostdeath */

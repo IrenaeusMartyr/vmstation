@@ -22,6 +22,9 @@ import { LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE } from "../../medical/internal_orga
 import { type Spell, AoeTurfSpell, registerSpell, createSpell, addSpell } from "../../spells/spell";
 import "../../spells/night_vision";
 
+/** \the: a proper name stands alone, anything else takes "the" */
+const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${name}`);
+
 const e = escapeHtml;
 
 // ---- crate mimics ----
@@ -445,12 +448,16 @@ export class RegalRat extends HostileAnimal {
       this.visibleMessage(`<span class='warning'>${e(this.name)} commands a mouse to its side!</span>`);
     }
   }
-  /** Cheese heals the king */
-  eatCheese(cheese: Item) {
+  /** AttackingTarget(): the bite, then a cheese wedge or wheel heals the king. The message names the rat, as the
+   *  original's did */
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    super.unarmedAttack(A, proximity);
+    const wheel = A.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel");
+    if (!wheel && !A.isType("/obj/item/reagent_containers/food/snacks/cheesewedge")) return;
     if (this.health >= this.maxHealth) return this.toChat("<span class='warning'>You are not hurt!</span>");
-    this.toChat(`<span class='green'>You eat ${e(cheese.name)}, restoring some health.</span>`);
-    this.adjustBruteLoss(cheese.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel") ? -50 : -10);
-    cheese.qdel();
+    this.toChat(`<span class='green'>You eat ${e(theName(this.name))}, restoring some health.</span>`);
+    this.adjustBruteLoss(wheel ? -50 : -10);
+    A.qdel();
   }
   override examine(user: Mob) {
     const out = super.examine(user);
@@ -486,12 +493,14 @@ export class Rat extends HostileAnimal {
       C.deconstruct();
     }
   }
-  /** AttackingTarget(): a cheese wedge heals it */
-  eatCheese(cheese: Item) {
+  /** AttackingTarget(): the bite, then a cheese wedge heals it. The message names the rat, as the original's did */
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    super.unarmedAttack(A, proximity);
+    if (!A.isType("/obj/item/reagent_containers/food/snacks/cheesewedge")) return;
     if (this.health >= this.maxHealth) return this.toChat("<span class='warning'>You are not hurt!</span>");
-    this.toChat(`<span class='green'>You eat ${e(cheese.name)}, restoring some health.</span>`);
+    this.toChat(`<span class='green'>You eat ${e(theName(this.name))}, restoring some health.</span>`);
     this.adjustBruteLoss(-5);
-    cheese.qdel();
+    A.qdel();
   }
   override findTarget(): Living | null {
     const base = super.findTarget();
@@ -505,19 +514,6 @@ export class Rat extends HostileAnimal {
     return out;
   }
 }
-// A player rat or rat king clicking cheese eats it
-world.events.on("preClick", (m: Mob, target: Atom, pre: { handled: boolean }) => {
-  if (m instanceof Rat && m.adjacent(target) && target.isType("/obj/item/reagent_containers/food/snacks/cheesewedge")) {
-    pre.handled = true;
-    return m.eatCheese(target as Item);
-  }
-  if (!(m instanceof RegalRat) || !m.adjacent(target)) return;
-  if (target.isType("/obj/item/reagent_containers/food/snacks/cheesewedge") || target.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel")) {
-    pre.handled = true;
-    m.eatCheese(target as Item);
-  }
-});
-
 // ---- the venus human trap (venus_human_trap.dm): entangles up to four victims and reels them in ----
 export class VenusHumanTrap extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/venus_human_trap";

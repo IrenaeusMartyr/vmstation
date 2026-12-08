@@ -138,7 +138,6 @@ test("bots", async () => {
   p.qdel();
 
   // Building: bucket + prox sensor + robot arm = cleanbot; helmet + signaler + weld + prox + arm + baton = securitron
-  const { meleeAttackChain } = await import("../src/game/click");
   const tech = world.spawn<any>("/mob/living/carbon/human", floor);
   tech.doAfter = async () => true;
   const use = async (part: string, on: any) => {
@@ -149,7 +148,7 @@ test("bots", async () => {
       it.fuel = 20;
       it.attackSelf(tech);
     }
-    meleeAttackChain(it, tech, on, {} as any);
+    it.meleeAttackChain(tech, on, {} as any);
     await sleep(10);
     return it;
   };

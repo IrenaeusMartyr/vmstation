@@ -256,7 +256,7 @@ export class Extinguisher extends Item {
     else return;
     this.addTimer(() => this.moveChair(B, movementdirection, repetition + 1), timerSeconds);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.emptyExtinguisher(user);
     return true;

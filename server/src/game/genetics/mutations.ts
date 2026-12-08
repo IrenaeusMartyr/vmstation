@@ -5,7 +5,7 @@
 import { PASSTABLE } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
-import { Stat, Intent, type Mob } from "../../engine/mob";
+import { Stat, Intent, type ClickParams, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType, create } from "../../engine/registry";
@@ -33,7 +33,6 @@ import { type Spell, TargetedSpell, SelfSpell, registerSpell, createSpell, addSp
 import { AimedSpell, ConjureItem, TouchSpell, TouchAttack } from "../spells/wizard_spells";
 import { Telepathy } from "../spells/wizard_spells2";
 import { prompts } from "../input";
-import { clickOn, type ClickParams } from "../click";
 import { SPAN_SANS, type SpeechArgs } from "../speech";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -1506,7 +1505,7 @@ defineStatus({
         if (targets.length) {
           owner.toChat("<span class='warning'>Your arm spasms!</span>");
           log(LogCategory.Attack, `${owner.ckey ?? "npc"}/${owner.name} attacked someone due to a Muscle Spasm`);
-          clickOn(owner, pick(targets), SPASM_CLICK);
+          owner.clickOn(pick(targets), SPASM_CLICK);
         }
         owner.intent = prevIntent;
         break;
@@ -1516,7 +1515,7 @@ defineStatus({
         owner.intent = Intent.Harm;
         owner.toChat("<span class='warning'>Your arm spasms!</span>");
         log(LogCategory.Attack, `${owner.ckey ?? "npc"}/${owner.name} attacked themself due to a Muscle Spasm`);
-        clickOn(owner, owner, SPASM_CLICK);
+        owner.clickOn(owner, SPASM_CLICK);
         owner.intent = prevIntent;
         break;
       }

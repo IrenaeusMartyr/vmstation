@@ -28,6 +28,8 @@ import { doSparks } from "../effects/effects";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
 import { prob, clamp } from "../util";
+import { distance } from "../../engine/movable";
+import type { Silicon } from "../mobs/silicon";
 
 // update_state
 const UPSTATE_CELL_IN = 1 << 0;
@@ -428,7 +430,7 @@ export class Apc extends PowerMachine implements UIHost {
 
   // ---- tools ----
 
-  crowbarAct(user: Mob, W: Item): boolean | Promise<boolean> {
+  override crowbarAct(user: Mob, W: Item): boolean | Promise<boolean> {
     if (this.opened) {
       if (this.hasElectronics === APC_ELECTRONICS_INSTALLED) {
         if (this.terminal) {
@@ -525,7 +527,7 @@ export class Apc extends PowerMachine implements UIHost {
     return true;
   }
 
-  wirecutterAct(user: Mob, W: Item) {
+  override wirecutterAct(user: Mob, W: Item) {
     if (this.terminal && this.opened) {
       void this.terminal.dismantle(user, W);
       return true;
@@ -533,7 +535,7 @@ export class Apc extends PowerMachine implements UIHost {
     return false;
   }
 
-  async welderAct(user: Mob, W: Item) {
+  override async welderAct(user: Mob, W: Item) {
     if (!(this.opened && !this.hasElectronics && !this.terminal)) return false;
     if (!W.toolStartCheck(user, 3)) return true;
     user.visibleMessage(`${escapeHtml(user.name)} welds ${escapeHtml(this.name)}.`, "<span class='notice'>You start welding the APC frame...</span>", "<span class='italics'>You hear welding.</span>");
@@ -777,7 +779,7 @@ export class Apc extends PowerMachine implements UIHost {
     return false;
   }
 
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     // canUseTopic(): able to act, and next to it unless a silicon
     if (user.incapacitated() || (!user.isType("/mob/living/silicon") && !user.adjacent(this)) || !this.loc?.isTurf()) return true;
     this.togglelock(user);
@@ -873,15 +875,14 @@ export class Apc extends PowerMachine implements UIHost {
   }
 
   /** AICtrlClick(): the breaker */
-  aiCtrlClick(user: Mob) {
+  override aiCtrlClick(user: Mob) {
     if (this.canUse(user, true)) this.toggleBreaker(user);
   }
 
-  /** Silicons ctrl-click to flip the breaker */
-  ctrlClick(user: Mob) {
-    if (!user.isType("/mob/living/silicon") || !this.canUse(user, true)) return false;
-    this.toggleBreaker(user);
-    return true;
+  /** BorgCtrlClick(): a cyborg in wireless range flips the breaker as the AI does */
+  override borgCtrlClick(user: Mob) {
+    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiCtrlClick(user);
+    else super.borgCtrlClick(user);
   }
 
   // ---- the interface ----

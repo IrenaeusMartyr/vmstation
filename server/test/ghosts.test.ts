@@ -39,6 +39,7 @@ test("ghosts", async () => {
       toChat(h: string) { chat.push(h); },
       openWindow(w: any) { windows.push(w); },
       checkRights: () => false, isAdmin: () => false, isMentor: () => false,
+      clickIntercept: null,
     };
     const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
     (world.players as Set<any>).add(player);
@@ -75,7 +76,7 @@ test("ghosts", async () => {
   bob.death();
   const bg: any = ghostize(bob, true);
   assert.ok(bg.body === bob && bg.hairColor === "#ff6666", "the body's hair, brighter");
-  gv.ghostDoubleClick(bg, bob);
+  bg.dblClickOn(bob, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
   assert.equal(bp.mob, bob, "back in the body");
 
   // Orbiting goes round the target; moving stops it
@@ -110,12 +111,13 @@ test("ghosts", async () => {
   runVerb(p, "healthscan", {});
   p.chat.length = 0;
   g.nextMove = 0;
-  gv.ghostClick(g, alice);
+  g.clickOn(alice, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
   assert.ok(p.chat.some((h: string) => h.includes("Analyzing results")), "health scan on click");
   runVerb(p, "healthscan", {});
   p.chat.length = 0;
   const pen = world.spawn<any>("/obj/item/pen", at(0));
-  gv.ghostClick(g, pen);
+  g.nextMove = 0;
+  g.clickOn(pen, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
   assert.ok(p.chat.join(" ").includes("pen"), "examined");
 
   // The spawners menu and its ghost role spawners

@@ -173,7 +173,7 @@ export class FieldGenerator extends Machinery {
     investigateLog(this, `<font color='green'>activated</font> by ${keyName(user)}.`, InvestigateSubject.Singulo);
     return true;
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (this.active) return user.toChat("<span class='warning'>Turn the field generator off first!</span>"), true;
     if (this.fgState === FGState.Welded) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is welded to the floor!</span>`), true;
     if (!(await user.doAfter(20, this))) return true;
@@ -183,7 +183,7 @@ export class FieldGenerator extends Machinery {
     user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
     return true;
   }
-  async welderAct(user: Mob, tool: Item) {
+  override async welderAct(user: Mob, tool: Item) {
     if (this.active) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be off!</span>`), true;
     if (this.fgState === FGState.Unsecured) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be wrenched to the floor!</span>`), true;
     if (!(tool as Item & { welding?: boolean }).welding) return true;
@@ -652,7 +652,7 @@ export class SingularityGen extends Machinery {
   creationType() {
     return this.isType("/obj/machinery/the_singularitygen/tesla") ? "/obj/singularity/energy_ball" : "/obj/singularity";
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     this.anchored = !this.anchored;
     tool.playSound("sound/items/ratchet.ogg", 50, true);
     user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
@@ -746,7 +746,7 @@ export class PAPart extends Structure {
     if (await paConstruct(this, item, user)) return true;
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (this.anchored) return user.toChat("<span class='warning'>It is fastened to the floor!</span>"), true;
     this.dir = turnCW(this.dir);
     return true;
@@ -1180,7 +1180,7 @@ export class TeslaCoil extends PowerMachine {
   override updateIconState() {
     this.iconState = this.panelOpen ? `coil_open${this.anchored ? 1 : 0}` : `coil${this.anchored ? 1 : 0}`;
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (!(await user.doAfter(20, this))) return true;
     this.anchored = !this.anchored;
     tool.playSound("sound/items/ratchet.ogg", 50, true);
@@ -1229,7 +1229,7 @@ export class GroundingRod extends Machinery {
   override updateIconState() {
     this.iconState = this.panelOpen ? `grounding_rod_open${this.anchored ? 1 : 0}` : `grounding_rod${this.anchored ? 1 : 0}`;
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (!(await user.doAfter(20, this))) return true;
     this.anchored = !this.anchored;
     tool.playSound("sound/items/ratchet.ogg", 50, true);

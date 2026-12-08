@@ -3,7 +3,7 @@
 import type { HudPacket } from "@vmstation/shared";
 import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
 import { Living, type DamageKind } from "./living";
-import { type Mob, Stat, Intent } from "../../engine/mob";
+import { Mob, Stat, Intent } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
@@ -219,37 +219,39 @@ export class SimpleAnimal extends Living {
   /** Called after an alien's attack_alien() on this animal (the securitron turns on its attacker) */
   afterAttackAlien(_user: Mob) {}
 
-  unarmedAttackSpecial(target: Atom): boolean {
-    if (this.dextrous || this.stat !== Stat.Conscious) return false;
-    this.faceAtom(target);
-    if (target instanceof Living) {
-      if (target === this) return true;
-      if (!this.meleeDamageUpper) {
-        this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} ${escapeHtml(this.friendlyVerb)} ${escapeHtml(target.name)}!</span>`);
-        return true;
-      }
-      if (this.hasTrait("pacifism" as Trait)) {
-        this.toChat(`<span class='warning'>You don't want to hurt ${escapeHtml(target.name)}!</span>`);
-        return true;
-      }
-      target.attackedUnarmed(this, rand(this.meleeDamageLower, this.meleeDamageUpper), this.attacktext, this.attackSound ?? "sound/weapons/punch1.ogg", this.meleeDamageType);
-      return true;
+  /** UnarmedAttack(): attack_animal() on it, unless dextrous, when anything but a mob gets a hand */
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    if (!this.dextrous) return super.unarmedAttack(A, proximity);
+    if (A instanceof Mob) return;
+    if (!A.attackHandSignal(this)) A.attackHand(this);
+    this.updateInhands();
+  }
+
+  /** attack_drone(): no kicking dogs even as a rogue drone. Use a weapon */
+  override attackDrone(M: Mob) {
+    if (M.intent === Intent.Harm) return;
+    super.attackDrone(M);
+  }
+
+  /** force_threshold: hits at or below this do nothing */
+  forceThreshold = 0;
+
+  /** attack_threshold_check(): hits that its damage_coeff brings to the force threshold or below leave it unharmed */
+  attackThresholdCheck(damage: number, damagetype: DamageKind = "brute", armorcheck = "melee"): boolean {
+    const coeff = this.damageCoeff[damagetype === "burn" ? "fire" : damagetype] ?? 0;
+    const temp = coeff ? damage * coeff : 0;
+    if (temp >= 0 && temp <= this.forceThreshold) {
+      this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} looks unharmed.</span>`);
+      return false;
     }
-    // attack_animal() overrides of their own (runes)
-    const special = target as Atom & { attackAnimal?(M: Living): boolean };
-    if (special.attackAnimal?.(this)) return true;
-    if (target instanceof Obj && !target.isType("/obj/item")) {
-      this.changeNextMove(8);
-      if (!this.meleeDamageUpper && !this.objDamage) {
-        this.visibleMessage(`<b>${escapeHtml(this.name)}</b> ${escapeHtml(this.friendlyVerb)} ${escapeHtml(target.name)}.`);
-        return true;
-      }
-      // attack_generic(): the obj_damage if it has one, otherwise its bite
-      this.doAttackAnimation(target);
-      target.takeDamage(this.objDamage || rand(this.meleeDamageLower, this.meleeDamageUpper), "brute", "melee", !this.environmentSmash);
-      return true;
-    }
-    return false;
+    this.applyDamage(damage, damagetype, null, this.getArmor("", armorcheck));
+    return true;
+  }
+
+  /** attack_animal(): another animal's bite, past the force threshold */
+  override attackAnimal(M: SimpleAnimal): boolean {
+    if (!super.attackAnimal(M)) return false;
+    return this.attackThresholdCheck(rand(M.meleeDamageLower, M.meleeDamageUpper), M.meleeDamageType);
   }
 
   /**
@@ -525,12 +527,21 @@ export class HostileAnimal extends SimpleAnimal {
     }
   }
 
+  /** AttackingTarget(): attack_animal() on the target */
   attackTarget(t: Living) {
     if (Date.now() - this.lastAttack < 1000) return;
     this.lastAttack = Date.now();
-    this.faceAtom(t);
-    const dmg = rand(this.meleeDamageLower, this.meleeDamageUpper);
-    t.attackedUnarmed(this, dmg, this.attacktext, this.attackSound ?? "sound/weapons/bite.ogg", this.meleeDamageType);
+    t.attackAnimal(this);
+  }
+
+  /** UnarmedAttack(): what's clicked becomes the target and is attacked, unless a dextrous one handles an object */
+  override unarmedAttack(A: Atom, proximity: boolean) {
+    if (this.dextrous && !(A instanceof Mob)) return super.unarmedAttack(A, proximity);
+    if (A instanceof Living) {
+      this.target = A;
+      this.lastAttack = 0;
+      this.attackTarget(A);
+    } else A.attackAnimal(this);
   }
 }
 

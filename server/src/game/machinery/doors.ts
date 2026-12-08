@@ -2,7 +2,7 @@
 import type { Overlay } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
-import { type Movable, PASSGLASS } from "../../engine/movable";
+import { distance, type Movable, PASSGLASS } from "../../engine/movable";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
@@ -20,6 +20,7 @@ import { openUI } from "../ui";
 import { airUpdate, airOf } from "../atmos/air";
 import { SSradio, Signal, RadioFrequency, RADIO_AIRLOCK } from "../radio_frequency";
 import { Intent } from "../../engine/mob";
+import type { Silicon } from "../mobs/silicon";
 
 export class Door extends Machinery {
   /** hostile_lockdown(): the malf AI's lockdown closes every powered door */
@@ -228,13 +229,13 @@ export class Airlock extends Door implements UIHost {
   }
   // ---- the AI's click hooks (_onclick/ai.dm) ----
   /** AICtrlClick(): bolts */
-  aiCtrlClick(_user: Mob) {
+  override aiCtrlClick(_user: Mob) {
     if (this.emagged) return;
     if (this.locked) this.unbolt();
     else this.bolt();
   }
   /** AIAltClick(): electrify, or restore */
-  aiAltClick(user: Mob) {
+  override aiAltClick(user: Mob) {
     if (this.emagged) return;
     if (!this.secondsElectrified) {
       this.secondsElectrified = -1;
@@ -242,13 +243,30 @@ export class Airlock extends Door implements UIHost {
     } else this.secondsElectrified = 0;
   }
   /** AIShiftClick(): open and close */
-  aiShiftClick(_user: Mob) {
+  override aiShiftClick(_user: Mob) {
     if (this.emagged) return;
     if (this.density) this.open();
     else this.close();
   }
+  /** BorgCtrlShiftClick(), BorgShiftClick(), BorgCtrlClick(), BorgAltClick(): a cyborg in wireless range gets the AI's */
+  override borgCtrlShiftClick(user: Mob) {
+    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiCtrlShiftClick(user);
+    else super.borgCtrlShiftClick(user);
+  }
+  override borgShiftClick(user: Mob) {
+    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiShiftClick(user);
+    else super.borgShiftClick(user);
+  }
+  override borgCtrlClick(user: Mob) {
+    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiCtrlClick(user);
+    else super.borgCtrlClick(user);
+  }
+  override borgAltClick(user: Mob) {
+    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiAltClick(user);
+    else super.borgAltClick(user);
+  }
   /** AICtrlShiftClick(): emergency access */
-  aiCtrlShiftClick(_user: Mob) {
+  override aiCtrlShiftClick(_user: Mob) {
     if (this.emagged) return;
     this.emergency = !this.emergency;
     this.updateIcon();
@@ -528,7 +546,7 @@ export class Airlock extends Door implements UIHost {
   }
 
   /** Crowbar: pry open unpowered doors (or any door with a jaws of life) */
-  async crowbarAct(user: Mob, tool: Item) {
+  override async crowbarAct(user: Mob, tool: Item) {
     if (this.panelOpen && (this.stat & BROKEN)) return false;
     // try_to_crowbar(): an open panel on an emagged airlock, or on a welded, unpowered, unbolted closed one, lets the
     // electronics come out and the airlock become an assembly again
@@ -558,7 +576,7 @@ export class Airlock extends Door implements UIHost {
     return true;
   }
 
-  async welderAct(user: Mob, tool: Item) {
+  override async welderAct(user: Mob, tool: Item) {
     if (this.operating || !this.density || !(tool as any).isOn?.()) return false;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} is ${this.welded ? "unwelding" : "welding"} the airlock.</span>`);
     if (!(await tool.useTool(this, user, 40, 50)) || !this.density) return true;
@@ -836,7 +854,7 @@ export class Firedoor extends Door {
   }
 
   /** Aliens force them open */
-  attackAlien(user: Mob) {
+  override attackAlien(user: Mob) {
     if (this.welded) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} refuses to budge!</span>`);
       return true;
@@ -845,14 +863,14 @@ export class Firedoor extends Door {
     return true;
   }
 
-  crowbarAct(user: Mob, tool: Item) {
+  override crowbarAct(user: Mob, tool: Item) {
     if (this.welded || this.operating) return true;
     if (this.density) this.open();
     else this.close();
     return true;
   }
 
-  async welderAct(user: Mob, tool: Item) {
+  override async welderAct(user: Mob, tool: Item) {
     if (this.operating) return true;
     if (!(tool as Item & { isOn?: () => boolean }).isOn?.()) return false;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts ${this.welded ? "unwelding" : "welding"} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You start welding ${escapeHtml(this.name)}.</span>`);
@@ -872,7 +890,7 @@ export class Firedoor extends Door {
     return true;
   }
 
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (this.operating || !this.welded) return false;
     if (this.boltslocked) {
       user.toChat("<span class='notice'>There are screws locking the bolts in place!</span>");

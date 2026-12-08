@@ -141,15 +141,15 @@ test("cult runes", async () => {
   const shade = world.spawn<any>("/mob/living/simple_animal/shade", at(5));
   shade.toChat = () => {};
   const wall2 = world.spawn<any>("/obj/effect/rune/wall", at(4));
-  assert.ok(shade.unarmedAttackSpecial(wall2));
+  shade.unarmedAttack(wall2, true);
   assert.ok(!wall2.density, "a cultless shade can't read it");
   shade.client = new Proxy({ mob: shade, isAfk: () => false }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
   assert.ok(addCultist(mindOf(shade), false, false, team));
-  shade.unarmedAttackSpecial(wall2);
+  shade.unarmedAttack(wall2, true);
   assert.ok(wall2.density, "a cult shade raises it");
   const angel = world.spawn<any>("/mob/living/simple_animal/hostile/construct/wraith/angelic", at(5));
   angel.toChat = () => {};
-  angel.unarmedAttackSpecial(wall2);
+  angel.unarmedAttack(wall2, true);
   assert.ok(wall2.destroyed, "purged");
   shade.qdel();
   angel.qdel();

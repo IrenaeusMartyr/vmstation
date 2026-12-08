@@ -158,7 +158,7 @@ export class IceCreamVat extends Machinery implements UIHost {
     }
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!(user instanceof Living) || !user.adjacent(this) || user.incapacitated()) return false;
     this.replaceBeaker(user, null);
     return true;

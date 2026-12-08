@@ -168,9 +168,7 @@ registerType("/obj/machinery/computer/security", CameraConsole);
 registerType("/obj/machinery/computer/security/telescreen", Telescreen);
 registerType("/obj/machinery/computer/security/telescreen/entertainment", EntertainmentTelescreen);
 
-// BigClick(): the entertainment monitor is used by clicking it from anywhere in view
-world.events.on("preClick", (mob: Mob, target: unknown, pre: { handled: boolean }) => {
-  if (!(target instanceof EntertainmentTelescreen) || !mob.isType("/mob/living")) return;
-  pre.handled = true;
-  target.bigClick(mob);
+// BigClick() on COMSIG_CLICK: the entertainment monitor is used by clicking it from anywhere in view
+world.events.on("atomClick", (target: unknown, mob: Mob) => {
+  if (target instanceof EntertainmentTelescreen) target.bigClick(mob);
 });

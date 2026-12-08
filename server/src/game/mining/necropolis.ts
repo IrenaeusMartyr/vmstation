@@ -14,6 +14,7 @@ import { registerType } from "../../engine/registry";
 import { typeExists, subtypesOf } from "../../engine/typetree";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import type { AnimalAttacker } from "../../engine/obj";
 import { Trait } from "../../engine/traits";
 import { Structure } from "../objects/structures";
 import { Effect } from "../effects/effects";
@@ -60,10 +61,10 @@ export class Spawner extends Structure {
     super.destroy();
   }
   /** attack_animal(): its own kind leaves it alone (unless a player is in control) */
-  attackAnimal(M: Living): boolean {
+  override attackAnimal(M: AnimalAttacker): boolean {
     const mine = strList(this.faction);
-    if (((M as Living & { faction?: string[] }).faction ?? []).some((f) => mine.includes(f)) && !M.client) return true;
-    return false;
+    if (((M as AnimalAttacker & { faction?: string[] }).faction ?? []).some((f) => mine.includes(f)) && !M.client) return false;
+    return super.attackAnimal(M);
   }
   /** try_spawn_mob() */
   trySpawnMob(): boolean {

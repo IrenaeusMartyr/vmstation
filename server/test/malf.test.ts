@@ -48,9 +48,7 @@ test("malf ai", async () => {
   ai.malfPicker.topic(ai, "buy", "overload");
   world.events.emit("aiAction", ai, "malf_overload_machine");
   const target = world.spawn<any>("/obj/machinery/vending/cola", floor.getStep(4) ?? floor);
-  const out = { handled: false };
-  world.events.emit("aiClickIntercept", ai, target, out);
-  assert.ok(out.handled, "the click went to the ability");
+  assert.ok(ai.checkClickIntercept({ button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }, target), "the click went to the ability");
   assert.ok(said.some((s) => s.includes("Overcharging machine")), "overcharging");
 
   // The doomsday device: arming it goes delta, and the AI's death shuts it off

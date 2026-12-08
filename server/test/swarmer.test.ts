@@ -48,11 +48,11 @@ test("swarmers", async () => {
 
   // Left click: anything but the living is swarmer_act(); the living get a stamina shock
   const crowbar = world.spawn<any>("/obj/item/crowbar", floor);
-  s.unarmedAttackSpecial(crowbar);
+  s.unarmedAttack(crowbar, true);
   assert.ok(crowbar.destroyed && s.resources === 1, "ate the crowbar");
   const victim = world.spawn<any>("/mob/living/carbon/human", near(0, 1));
   victim.toChat = () => {};
-  s.unarmedAttackSpecial(victim);
+  s.unarmedAttack(victim, true);
   assert.equal(victim.getBruteLoss(), 0, "no brute damage");
   assert.ok(victim.getStaminaLoss() > 0, "a stamina shock");
   // Power machinery is refused; lights are disintegrated

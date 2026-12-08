@@ -716,6 +716,10 @@ const TRUE_DEVIL_ORGANS = ["/obj/item/organ/brain", "/obj/item/organ/tongue", "/
 
 export class TrueDevil extends Carbon {
   override type = "/mob/living/carbon/true_devil";
+  /** UnarmedAttack(): a hand, like a human's */
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    if (!A.attackHandSignal(this)) A.attackHand(this);
+  }
   ascended = false;
   oldform: Living | null = null;
   /** mob/living faction */

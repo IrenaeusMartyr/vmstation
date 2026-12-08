@@ -5,6 +5,7 @@ import { world } from "../../engine/world";
 import { ColourPriority, escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import type { AnimalAttacker } from "../../engine/obj";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
@@ -179,7 +180,7 @@ export class Rune extends Effect {
   }
 
   /** attack_animal(): shades and constructs invoke it, and the angelic ones purge it */
-  attackAnimal(M: Living): boolean {
+  override attackAnimal(M: AnimalAttacker): boolean {
     if (!M.isType("/mob/living/simple_animal/shade") && !M.isType("/mob/living/simple_animal/hostile/construct")) return false;
     if (M.isType("/mob/living/simple_animal/hostile/construct/wraith/angelic") || M.isType("/mob/living/simple_animal/hostile/construct/armored/angelic") || M.isType("/mob/living/simple_animal/hostile/construct/builder/angelic")) {
       M.toChat("<span class='warning'>You purge the rune!</span>");

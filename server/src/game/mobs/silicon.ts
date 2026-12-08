@@ -4,9 +4,9 @@ import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living, type ScreenAlert } from "./living";
-import { Mob, Stat, Intent } from "../../engine/mob";
+import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
-import { MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG } from "../../engine/movable";
+import { distance, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
@@ -55,14 +55,6 @@ export function resolveAiIcon(input: string | null) {
   if (input === "Random") input = pick(AI_CORE_DISPLAY_SCREENS.filter((s) => s !== "Random"));
   return `ai-${input.toLowerCase()}`;
 }
-/** The AI's click hooks on atoms: AICtrlClick(), AIShiftClick() and so on. True if the atom has one */
-function aiHook(A: Atom, name: "aiCtrlClick" | "aiShiftClick" | "aiAltClick" | "aiCtrlShiftClick", user: Mob) {
-  const fn = (A as Atom & Record<string, unknown>)[name];
-  if (typeof fn !== "function") return false;
-  (fn as (u: Mob) => void).call(A, user);
-  return true;
-}
-
 /** mob/living/can_track(): visible, on the user's level (or the station's) and near a working camera */
 export function canTrack(L: Living, user: Mob | null) {
   const T = L.getTurf();
@@ -105,6 +97,17 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  /** aicamera.in_camera_mode: a click in camera mode takes a picture and ends the mode; set by items/photography.ts */
+  static cameraModeClick: (S: Silicon, A: Atom) => boolean = () => false;
+
+  /** attack_drone(): not on harm intent */
+  override attackDrone(M: Mob) {
+    if (M.intent === Intent.Harm) return;
+    super.attackDrone(M);
+  }
+
+  /** interaction_range: wireless control range */
+  interactionRange = 7;
   override spawnDust() {
     if (this.loc) world.spawn("/obj/effect/decal/remains/robot", this.loc);
   }
@@ -585,7 +588,7 @@ export class AI extends Silicon {
   /** The malf module that lets it seize any exosuit */
   canDominateMechs = false;
   /** The exosuit whose onboard computer it was uploaded to */
-  controlledMech: Atom | null = null;
+  controlledMech: (Atom & { clickAction(target: Atom, user: Mob, params?: Record<string, unknown>): Promise<void> }) | null = null;
   /** The cyborg shell it's remotely controlling (silicon/ai_shells.ts) */
   deployedShell: Cyborg | null = null;
   /** Camera movement: how far a keypress carries the eye, building up while acceleration is on */
@@ -896,20 +899,19 @@ export class AI extends Silicon {
   }
 
   /** DblClickOn(): a double click tracks a mob or moves the camera */
-  aiDblClickOn(A: Atom) {
+  override dblClickOn(A: Atom, _params: ClickParams) {
     if (this.controlDisabled || this.incapacitated()) return;
     if (A instanceof Living) this.aiActualTrack(A);
     else this.moveCameraByClick(A);
   }
 
   /** ClickOn(): the AI clicks things it can see, with its own shift/ctrl/alt meanings */
-  aiClickOn(A: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean; dbl?: boolean; button?: string }) {
-    if (params.dbl) return this.aiDblClickOn(A);
+  override clickOn(A: Atom, params: ClickParams) {
+    const now = Date.now();
+    if (now <= this.nextClick) return;
+    this.nextClick = now + 100;
     if (!this.canInteractWith(A)) return;
-    // check_click_intercept(): ranged abilities (the malf modules) take the click
-    const intercept = { handled: false };
-    world.events.emit("aiClickIntercept", this, A, intercept);
-    if (intercept.handled) return;
+    if (this.checkClickIntercept(params, A)) return;
     if (this.controlDisabled || this.incapacitated()) return;
     const pixelTurf = A.getTurf();
     if (!pixelTurf) return;
@@ -918,32 +920,51 @@ export class AI extends Silicon {
       if (!A.isTurf()) log(LogCategory.Admin, `${this.ckey} might be running a modified client (failed can_see on AI click of ${A.name} at ${pixelTurf.x},${pixelTurf.y},${pixelTurf.z})`);
       return;
     }
-    if (params.shift && params.ctrl) return void aiHook(A, "aiCtrlShiftClick", this);
+    if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);
     if (params.button === "middle") {
-      if (this.controlledMech) world.events.emit("mechClickAction", this.controlledMech, A, this);
+      // Piloting a mech: placed here so the modifiers are not overridden
+      if (this.controlledMech) void this.controlledMech.clickAction(A, this, params);
       return;
     }
-    if (params.shift) return void aiHook(A, "aiShiftClick", this);
-    if (params.alt) {
-      // AIAltClick() defaults to AltClick()
-      if (!aiHook(A, "aiAltClick", this)) (A as Atom & { altClick?(u: Mob): boolean }).altClick?.(this);
-      return;
-    }
-    if (params.ctrl) return void aiHook(A, "aiCtrlClick", this);
+    if (params.shift) return this.shiftClickOn(A);
+    if (params.alt) return this.altClickOn(A);
+    if (params.ctrl) return this.ctrlClickOn(A);
+    if (now <= this.nextMove) return;
+    if (Silicon.cameraModeClick(this, pixelTurf)) return;
     if (this.waypointMode) {
       this.waypointMode = false;
       this.setWaypoint(A);
       return;
     }
-    const cam = { handled: false };
-    world.events.emit("aiCameraModeClick", this, pixelTurf, cam);
-    if (cam.handled) return;
     A.attackAI(this);
   }
 
-  /** Older callers */
-  aiClick(target: Atom, params: { shift: boolean; ctrl: boolean; alt: boolean }) {
-    this.aiClickOn(target, params);
+  /** The AI's modified clicks have atom procs of their own */
+  override ctrlShiftClickOn(A: Atom) {
+    A.aiCtrlShiftClick(this);
+  }
+  override shiftClickOn(A: Atom) {
+    A.aiShiftClick(this);
+  }
+  override ctrlClickOn(A: Atom) {
+    A.aiCtrlClick(this);
+  }
+  override altClickOn(A: Atom) {
+    A.aiAltClick(this);
+  }
+
+  /** UnarmedAttack(): only for safety, the AI's ClickOn() goes straight to attack_ai() */
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    A.attackAI(this);
+  }
+  /** RangedAttack(): likewise */
+  override rangedAttack(A: Atom, _params: ClickParams) {
+    A.attackAI(this);
+  }
+
+  /** TurfAdjacent(): any tile the cameras see can be listed */
+  override turfAdjacent(T: Turf): boolean {
+    return cameranet.checkTurfVis(T);
   }
 
   /** can_interact_with(): anything a camera sees, on the AI's level (or anywhere from the station level); from a card,
@@ -956,7 +977,6 @@ export class AI extends Silicon {
     if (this.loc?.isType("/obj/item/aicard")) return Math.abs(target.x - ai.x) <= this.interactionRange && Math.abs(target.y - ai.y) <= this.interactionRange;
     return cameranet.checkTurfVis(target);
   }
-  interactionRange = 7;
 
   /** can_see(): from the core, on camera (or its own APC while depowered); carded or shunted, within view */
   aiCanSee(A: Atom) {
@@ -1819,6 +1839,68 @@ export class Cyborg extends Silicon {
       this.activeHand = module - 1;
       this.updateHud();
     }
+  }
+
+  /** cycle_modules(): select the next slot holding a tool, wrapping round */
+  cycleModules() {
+    const n = this.held.length;
+    for (let i = 1; i <= n; i++) {
+      const slot = (this.activeHand + i) % n;
+      if (!this.held[slot]) continue;
+      this.activeHand = slot;
+      this.updateHud();
+      return;
+    }
+  }
+
+  // ---- clicking (_onclick/cyborg.dm) ----
+  /** ClickOn(): no range limit on attack_robot(), as it's basically an AI click, but tools need to be in reach */
+  override clickOn(A: Atom, params: ClickParams) {
+    const now = Date.now();
+    if (now <= this.nextClick) return;
+    this.nextClick = now + 100;
+    if (this.checkClickIntercept(params, A)) return;
+    if (this.stat || this.lockcharge || this.paralyzedUntil > now || this.stunnedUntil > now || this.unconsciousUntil > now) return;
+    if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);
+    if (params.shift && params.button === "middle") return void this.shiftMiddleClickOn(A);
+    if (params.button === "middle") return this.middleClickOn(A);
+    if (params.shift) return this.shiftClickOn(A);
+    if (params.alt) return this.altClickOn(A);
+    if (params.ctrl) return this.ctrlClickOn(A);
+    if (this.nextMove >= now) return;
+    this.faceAtom(A);
+    if (Silicon.cameraModeClick(this, A)) return;
+    const W = this.getActiveHeld();
+    if (!W) {
+      if (distance(this, A) <= this.interactionRange) A.attackRobot(this);
+      return;
+    }
+    // Being buckled can't stop machine interlinking, but it stops the arms
+    if (this.buckledTo || this.incapacitated()) return;
+    if (W === A) return W.useInHand(this);
+    if (A === this.loc || this.loc?.contents.includes(A as Movable) || this.contents.includes(A as Movable)) return W.meleeAttackChain(this, A, params);
+    if (!this.loc?.isTurf()) return;
+    if (!A.isTurf() && !A.loc?.isTurf()) return;
+    if (A.adjacent(this)) W.meleeAttackChain(this, A, params);
+    else W.afterAttack(A, this, false, params);
+  }
+
+  /** MiddleClickOn(): cycle through the selected modules */
+  override middleClickOn(_A: Atom) {
+    this.cycleModules();
+  }
+  /** The modified clicks go to the atoms' Borg procs, which forward to the ordinary ones unless overridden */
+  override ctrlShiftClickOn(A: Atom) {
+    A.borgCtrlShiftClick(this);
+  }
+  override shiftClickOn(A: Atom) {
+    A.borgShiftClick(this);
+  }
+  override ctrlClickOn(A: Atom) {
+    A.borgCtrlClick(this);
+  }
+  override altClickOn(A: Atom) {
+    A.borgAltClick(this);
   }
 
   /** uneq_active(): put the selected tool away */

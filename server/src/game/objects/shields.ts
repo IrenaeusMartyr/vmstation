@@ -170,7 +170,7 @@ export class Reflector extends Structure {
     }
     return l;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!this.finished || !user.adjacent(this)) return false;
     if (!this.canRotate || this.admin) return user.toChat("<span class='warning'>The rotation is locked!</span>"), true;
     user.client?.openWindow({ id: `reflector${this.id}`, kind: "textinput", title: "Reflector Angle", width: 300, height: 160, data: { ui: "reflector", action: "angle", arg: "text", extra: { r: this.id }, prompt: "Input a new angle for primary reflection face.", maxLength: 4 } });

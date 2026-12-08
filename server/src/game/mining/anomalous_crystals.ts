@@ -229,15 +229,14 @@ registerUI("lightgeist", (p, _action, params) => {
 export class Lightgeist extends SimpleAnimal {
   override type = "/mob/living/simple_animal/hostile/lightgeist";
   healPower = 5;
-  override unarmedAttackSpecial(target: Atom) {
-    const r = super.unarmedAttackSpecial(target);
+  override unarmedAttack(target: Atom, proximity: boolean) {
+    super.unarmedAttack(target, proximity);
     if (target instanceof Living && target !== this && target.stat !== Stat.Dead) {
       target.adjustBruteLoss(-this.healPower);
       target.adjustFireLoss(-this.healPower);
       const t = target.getTurf();
       if (t) world.spawn("/obj/effect/temp_visual/heal", t).color = "#80F5FF";
     }
-    return r;
   }
 }
 

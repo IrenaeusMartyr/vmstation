@@ -263,7 +263,7 @@ export class ForensicScanner extends Item {
     if (broadcast && this.loc === user) user.toChat(msg);
     this.log.push(`&nbsp;&nbsp;${msg}`);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.holds(this)) return false;
     if (!this.log.length) return user.toChat("<span class='notice'>Cannot clear logs, the scanner has no logs.</span>"), true;
     if (this.scanning) return user.toChat("<span class='notice'>Cannot clear logs, the scanner is in use.</span>"), true;

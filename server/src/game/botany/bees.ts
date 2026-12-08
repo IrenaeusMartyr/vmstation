@@ -383,7 +383,7 @@ export class BeeBox extends Structure {
     return super.attackBy(I, user, params);
   }
   /** default_unfasten_wrench(), 2 seconds */
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (!(await tool.useTool(this, user, 20, 50))) return true;
     this.anchored = !this.anchored;
     user.toChat(`<span class='notice'>You ${this.anchored ? "" : "un"}secure ${e(this.name)}.</span>`);

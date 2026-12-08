@@ -332,7 +332,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
     return super.attackBy(I, user, params);
   }
   /** default_pry_open(): a crowbar opens an unpowered, closed pod */
-  crowbarAct(user: Mob, I: Item) {
+  override crowbarAct(user: Mob, I: Item) {
     if (!this.stateOpen && (this.stat & BROKEN || !this.isOperational())) {
       I.playSound("sound/items/crowbar.ogg", 50, true);
       user.visibleMessage(`<span class='notice'>${e(user.name)} pries open ${e(this.name)}.</span>`, `<span class='notice'>You pry open ${e(this.name)}.</span>`);

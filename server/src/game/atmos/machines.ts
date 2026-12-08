@@ -263,7 +263,7 @@ export class GasAnalyzer extends Item {
     atmosanalyzerScan(user, target);
   }
   /** AltClick(): the barometer predicts the next storm, outdoors */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     void this.barometer(user);
     return true;

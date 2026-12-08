@@ -6,7 +6,8 @@
 import type { Appearance, HudPacket, Overlay } from "@vmstation/shared";
 import { ChatType, dirOffset } from "@vmstation/shared";
 import { R_ADMIN } from "../../admin/rights";
-import { Mob, Stat } from "../../engine/mob";
+import { Mob, Stat, type ClickParams } from "../../engine/mob";
+import { Movable } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -220,6 +221,50 @@ export class Observer extends Mob {
       this.setLoc(dest, true);
     }
     this.nextStep = now + 50;
+  }
+
+  // ---- clicking (_onclick/observer.dm) ----
+  /** What a plain click does once it reaches attack_ghost()'s fallbacks; set by mobs/ghost_verbs.ts */
+  static attackGhostFallback: (user: Observer, A: Atom) => void = () => {};
+
+  /** ClickOn(): the modified clicks, then attack_ghost() */
+  override clickOn(A: Atom, params: ClickParams) {
+    if (this.checkClickIntercept(params, A)) return;
+    if (params.shift && params.button === "middle") return void this.shiftMiddleClickOn(A);
+    if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);
+    if (params.button === "middle") return this.middleClickOn(A);
+    if (params.shift) return this.shiftClickOn(A);
+    if (params.alt) return A.altClickNoInteract(this);
+    if (params.ctrl) return this.ctrlClickOn(A);
+    if (Date.now() <= this.nextMove) return;
+    if (A.attackGhost(this)) return;
+    Observer.attackGhostFallback(this, A);
+  }
+
+  /** DblClickOn(): your own corpse (or whatever holds it) takes you back; anything movable is followed, or the turf
+   *  jumped to */
+  override dblClickOn(A: Atom, params: ClickParams) {
+    if (this.checkClickIntercept(params, A)) return;
+    const body = this.body;
+    if (this.canReenter && body && !body.destroyed && (A === body || A.holds(body))) {
+      this.reenterCorpse();
+      return;
+    }
+    if (A instanceof Movable) this.orbit(A);
+    else if (A.loc || A.isTurf()) {
+      const T = A.getTurf();
+      if (!T) return;
+      this.stopOrbit();
+      this.stopObserving();
+      this.forceMove(T);
+    }
+  }
+
+  /** pointed(): a ghost's point is a deadsay line */
+  override pointed(A: Atom): boolean {
+    if (!super.pointed(A)) return false;
+    this.visibleMessage(`<span class='deadsay'><b>${escapeHtml(this.name)}</b> points to ${escapeHtml(A.name)}.</span>`);
+    return true;
   }
 
   override canMove() {

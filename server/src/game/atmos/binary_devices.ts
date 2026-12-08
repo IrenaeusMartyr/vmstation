@@ -47,7 +47,7 @@ abstract class RadioBinary extends BinaryComponent {
   broadcastStatus() {
     this.radioConnection?.postSignal(this, new Signal(this.statusData()), this.radioFilter);
   }
-  ctrlClick(user: Mob) {
+  override ctrlClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
       this.on = !this.on;
       this.updateIcon();
@@ -97,7 +97,7 @@ export class GasPump extends RadioBinary {
   override constructionType: string | null = "/obj/item/pipe/directional";
   override pipeState = "pump";
   deviceCode = "AGP";
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
       this.targetPressure = MAX_OUTPUT_PRESSURE;
       this.updateIcon();
@@ -163,7 +163,7 @@ export class VolumePump extends RadioBinary {
   override radioFilter: string | null = null;
   override uiSize: [number, number] = [310, 115];
   deviceCode = "APV";
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
       this.transferRate = MAX_TRANSFER_RATE;
       this.updateIcon();
@@ -233,7 +233,7 @@ export class VolumePump extends RadioBinary {
     this.broadcastStatus();
     this.updateIcon();
   }
-  multitoolAct(user: Mob, _I: Item) {
+  override multitoolAct(user: Mob, _I: Item) {
     this.overclocked = !this.overclocked;
     user.toChat(this.overclocked ? "The pump makes a grinding noise and air starts to hiss out as you disable its pressure limits." : "The pump quiets down as you turn its limiters back on.");
     return true;

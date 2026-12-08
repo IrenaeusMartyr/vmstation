@@ -81,7 +81,7 @@ export class Harvester extends OccupantMachine {
     else if (!this.harvesting) this.openMachine();
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (this.harvesting || !(user instanceof Living) || this.stateOpen) return false;
     if (this.canHarvest()) this.startHarvest();
     return true;

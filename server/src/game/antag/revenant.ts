@@ -7,8 +7,8 @@
 // its powers. When it dies it leaves ectoplasm behind, which reforms into it a minute later unless it is scattered.
 import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
-import { escapeHtml as e, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { escapeHtml as e, INVISIBILITY_ABSTRACT, type Atom } from "../../engine/atom";
+import { Stat, type ClickParams, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
@@ -44,7 +44,6 @@ import { mindOf } from "../mind";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 export const INVISIBILITY_REVENANT = 50;
-const INVISIBILITY_ABSTRACT = 101;
 const REVENANT_NAME_FILE = "revenant_names.json";
 
 /** A /obj/effect/temp_visual/revenant (or its cracks) at something's location */
@@ -420,14 +419,12 @@ export class Revenant extends SimpleAnimal {
   // ---- revenant_abilities.dm: ClickOn() and Harvest() ----
 
   /** ClickOn(): revenants can't interact with the world directly; clicking a human tries to harvest them */
-  customClickOn(A: Atom, params: { shift?: boolean; alt?: boolean; ctrl?: boolean; button?: string }) {
-    // Shift and alt clicks fall through to examining and the turf listing
-    if (params.shift || params.alt) return false;
-    if (A instanceof Human) {
-      if (this.drainedMobs.has(A)) this.toChat(`<span class='revenwarning'>${e(A.name)}'s soul is dead and empty.</span>`);
-      else if (Math.max(Math.abs(A.x - this.x), Math.abs(A.y - this.y)) <= 1 && A.z === this.z) void this.harvest(A);
-    }
-    return true;
+  override clickOn(A: Atom, params: ClickParams) {
+    if (params.shift) return this.shiftClickOn(A);
+    if (params.alt) return A.altClickNoInteract(this);
+    if (!(A instanceof Human)) return;
+    if (this.drainedMobs.has(A)) this.toChat(`<span class='revenwarning'>${e(A.name)}'s soul is dead and empty.</span>`);
+    else if (Math.max(Math.abs(A.x - this.x), Math.abs(A.y - this.y)) <= 1 && A.z === this.z) void this.harvest(A);
   }
 
   /** Harvest(): feel out the soul, then siphon it. A mind and a living body both make it richer */

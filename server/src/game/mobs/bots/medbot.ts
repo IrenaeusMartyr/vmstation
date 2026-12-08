@@ -139,7 +139,7 @@ export class Medbot extends Bot {
     this.textDehackFail = `${this.name} seems damaged and does not respond to reprogramming!`;
   }
 
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
 
@@ -348,16 +348,16 @@ export class Medbot extends Bot {
   }
 
   /** UnarmedAttack(): a player-controlled medibot treats whoever it clicks */
-  override unarmedAttackSpecial(A: Atom): boolean {
+  override unarmedAttack(A: Atom, proximity: boolean) {
     if (A instanceof Carbon) {
       this.patient = A;
       this.mode = BotMode.Healing;
       this.updateIcon();
       void this.medicatePatient(A);
       this.updateIcon();
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(A);
+    return super.unarmedAttack(A, proximity);
   }
   /** examinate(): it also scans the reagents of what it examines */
   override examinate(A: Atom) {

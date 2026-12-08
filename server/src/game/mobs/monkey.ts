@@ -9,8 +9,8 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Subsystem, Master } from "../../controllers/master";
 import { Carbon, Human, adjustEarDamageOf } from "./human";
-import { takeOverallDamage } from "./bodyparts";
-import { Living } from "./living";
+import { BODY_ZONE_CHEST, ranZone, takeOverallDamage } from "./bodyparts";
+import { Living, type AnimalAttackerLiving } from "./living";
 import { CARDINALS, dirTo } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 
@@ -22,6 +22,21 @@ const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+
+  /** UnarmedAttack(): a monkey's paw */
+  override unarmedAttack(A: Atom, _proximity: boolean) {
+    A.attackPaw(this);
+  }
+
+  /** attack_animal(): a bite to the chest, a hand or a leg, with no armour check */
+  override attackAnimal(M: AnimalAttackerLiving): boolean {
+    if (!super.attackAnimal(M)) return false;
+    const damage = rand(M.meleeDamageLower, M.meleeDamageUpper);
+    const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
+    const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
+    this.applyDamage(damage, M.meleeDamageType, affecting?.bodyZone ?? BODY_ZONE_CHEST);
+    return true;
+  }
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-m" });
   }

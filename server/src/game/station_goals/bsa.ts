@@ -63,7 +63,7 @@ export class Bsa extends Machinery {
     if (item.toolBehaviour === "multitool") return this.multitoolAct(user, item as Multitool);
     return super.attackBy(item, user);
   }
-  multitoolAct(_user: Mob, _m: Multitool): boolean {
+  override multitoolAct(_user: Mob, _m: Multitool): boolean {
     return false;
   }
 }

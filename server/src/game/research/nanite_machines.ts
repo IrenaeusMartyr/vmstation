@@ -441,7 +441,7 @@ export class NaniteRemote extends Item implements UIHost {
   override attackSelf(user: Mob) {
     openUI(user, this);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!this.locked) return false;
     if (this.emagged || user.getAccess().includes(ACCESS.robotics) || user.hasUnlimitedAccess()) {
       this.locked = false;

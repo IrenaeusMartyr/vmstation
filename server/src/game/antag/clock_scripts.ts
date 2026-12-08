@@ -4,7 +4,7 @@
 // and wall_gear.dm; plus the clockwork floor, wall and pinion airlock behaviour (misc_floor.dm, airlock_types.dm).
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, Stat } from "../../engine/mob";
+import { CLICK_CD_CLICK_ABILITY, Mob, Stat, type ClickIntercept } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Movable, ThrownThing } from "../../engine/movable";
@@ -777,11 +777,37 @@ export class JudicialVisor extends Clothing {
   toggleAim(user: Mob) {
     if (this.wearer() !== user || !isServant(user)) return;
     if (this.recharging) return user.toChat(`<span class='warning'>${e(this.name)} is still recharging!</span>`);
-    this.aiming = !this.aiming;
-    user.toChat(this.aiming ? `<span class='brass'><i>You harness ${e(this.name)}'s power.</i> <b>Left-click to place a judicial marker!</b></span>` : `<span class='brass'>You dispel the power of ${e(this.name)}.</span>`);
+    if (this.aiming) {
+      this.stopAiming(user);
+      return user.toChat(`<span class='brass'>You dispel the power of ${e(this.name)}.</span>`);
+    }
+    this.aiming = true;
+    user.clickIntercept = this.ability;
+    user.toChat(`<span class='brass'><i>You harness ${e(this.name)}'s power.</i> <b>Left-click to place a judicial marker!</b></span>`);
+  }
+  /** The visor's proc holder, as the wearer's click_intercept */
+  private readonly ability: ClickIntercept = { interceptClickOn: (user, _params, target) => this.interceptClickOn(user, target) };
+  /** remove_ranged_ability() */
+  stopAiming(user: Mob) {
+    this.aiming = false;
+    if (user.clickIntercept === this.ability) user.clickIntercept = null;
+  }
+  /** InterceptClickOn(): a marker on whatever is clicked within seven tiles' view */
+  private interceptClickOn(user: Mob, target: Atom): boolean {
+    // proc_holder/InterceptClickOn()
+    user.nextClick = Date.now() + CLICK_CD_CLICK_ABILITY * 100;
+    user.faceAtom(target);
+    if (user.incapacitated() || this.wearer() !== user) {
+      this.stopAiming(user);
+      return false;
+    }
+    if (!user.loc?.isTurf()) return false;
+    if (!world.inView(user.getTurf()!, target, 7)) return false;
+    this.fire(user as Living, target);
+    return true;
   }
   fire(user: Living, target: Atom) {
-    this.aiming = false;
+    this.stopAiming(user);
     const t = target.getTurf();
     if (!t) return;
     this.recharging = true;
@@ -811,18 +837,9 @@ export class JudicialVisor extends Clothing {
 }
 world.events.on("itemUnequipped", (item: Item, user: Mob) => {
   if (!(item instanceof JudicialVisor)) return;
-  item.aiming = false;
+  item.stopAiming(user);
   item.updateStatus(false);
   user.removeAction(`visor${item.id}`);
-});
-world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
-  if (result.handled || !(user instanceof Human)) return;
-  const v = user.slots.glasses;
-  if (!(v instanceof JudicialVisor) || !v.aiming) return;
-  result.handled = true;
-  if (user.incapacitated()) return void (v.aiming = false);
-  if (!user.loc?.isTurf()) return;
-  if (cheb(user, target) <= 7 && target.z === user.z) v.fire(user, target);
 });
 
 export class JudicialMarker extends Structure {

@@ -167,7 +167,7 @@ export class AwayGateway extends GatewayCenter {
     // a gateway loaded after the station's still becomes its destination
     if (this.stationgate && !this.stationgate.awaygate) this.stationgate.awaygate = this;
   }
-  multitoolAct(user: Mob, _tool: Item) {
+  override multitoolAct(user: Mob, _tool: Item) {
     if (this.calibrated) user.toChat("The gate is already calibrated, there is no work for you to do here.");
     else {
       user.toChat("<span class='boldnotice'>Recalibration successful!</span>: This gate's systems have been fine tuned.  Travel to this gate will now be on target.");

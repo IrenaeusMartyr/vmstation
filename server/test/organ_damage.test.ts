@@ -72,10 +72,18 @@ test("organ damage", async () => {
     const old = doc.getActiveHeld();
     if (old) { doc.unequip(old, true); old.forceMove(null); }
     doc.putInHand(item, doc.activeHand);
-    const pre = { handled: false };
-    world.events.emit("preClick", doc, h, pre);
+    // The click is taken when a procedure starts, is cancelled, or steps
+    const { Living } = await import("../src/game/mobs/living");
+    const step = Living.surgeryStep;
+    let stepped = false;
+    Living.surgeryStep = (u, t, otherwise) => (stepped = step(u, t, otherwise) || stepped);
+    const before = S.surgeriesOf(h).length;
+    doc.nextClick = 0;
+    doc.nextMove = 0;
+    doc.clickOn(h, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+    Living.surgeryStep = step;
     for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
-    return pre.handled;
+    return stepped || S.surgeriesOf(h).length !== before;
   };
   const run = async (proc: string, tools: string[]) => {
     doc.zoneSelected = "chest";

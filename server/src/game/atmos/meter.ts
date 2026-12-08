@@ -99,7 +99,7 @@ export class Meter extends Machinery {
     l.push(this.status());
     return l;
   }
-  async wrenchAct(user: Mob, I: Item) {
+  override async wrenchAct(user: Mob, I: Item) {
     user.toChat(`<span class='notice'>You begin to unfasten ${e(this.name)}...</span>`);
     if (await I.useTool(this, user, 40, 50)) {
       user.visibleMessage(`${e(user.name)} unfastens ${e(this.name)}.`, `<span class='notice'>You unfasten ${e(this.name)}.</span>`, "<span class='italics'>You hear ratchet.</span>");

@@ -162,7 +162,7 @@ export class Storage extends Item implements UIHost {
     if (this.rustleSound) this.playSound("rustle", 50, true, -5);
   }
   /** on_alt_click(): open it wherever it is, as long as you can reach it */
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.isType("/mob/living") || (!user.adjacent(this) && !user.holds(this)) || user.incapacitated()) return false;
     if (this.locked) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
@@ -247,7 +247,7 @@ export class Storage extends Item implements UIHost {
       const held = user.getActiveHeld();
       if (held) {
         // Using your held thing on an item in the bag (like a pen on paper)
-        import("../click").then((m) => m.meleeAttackChain(held, user, item, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
+        user.clickOn(item, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
         return true;
       }
       user.putInActiveHand(item);

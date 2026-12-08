@@ -9,7 +9,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Stat } from "../../engine/mob";
+import { Stat, type ClickIntercept } from "../../engine/mob";
 import { AI, Silicon } from "../mobs/silicon";
 import { Living } from "../mobs/living";
 import { Apc, apcsList, type MalfAI as ApcMalfAI } from "../power/apc";
@@ -99,21 +99,22 @@ abstract class RangedMalfAction extends MalfAction {
   override autoUseUses = false;
   abstract enableText: string;
   abstract disableText: string;
+  /** The linked proc holder, as the AI's click_intercept */
+  private readonly linkedAbility: ClickIntercept = { interceptClickOn: (_user, _params, A) => this.interceptClickOn(A) };
   override activate() {
     // linked_ability.toggle()
-    const cur = rangedAbility.get(this.ownerAI);
-    if (cur === this) {
-      rangedAbility.delete(this.ownerAI);
-      this.ownerAI.toChat(this.disableText);
-    } else {
-      rangedAbility.set(this.ownerAI, this);
+    if (this.ownerAI.clickIntercept === this.linkedAbility) this.removeRanged(this.disableText);
+    else {
+      this.ownerAI.clickIntercept = this.linkedAbility;
       this.ownerAI.toChat(this.enableText);
     }
   }
   /** InterceptClickOn(): true if the click was used */
   abstract interceptClickOn(target: Atom): boolean;
+  /** remove_ranged_ability() */
   removeRanged(text: string | null) {
-    rangedAbility.delete(this.ownerAI);
+    if (this.ownerAI.clickIntercept !== this.linkedAbility) return;
+    this.ownerAI.clickIntercept = null;
     if (text) this.ownerAI.toChat(text);
   }
   override adjustUses(amt: number, silent = false) {
@@ -125,7 +126,6 @@ abstract class RangedMalfAction extends MalfAction {
     }
   }
 }
-const rangedAbility = new WeakMap<AI, RangedMalfAction>();
 
 /** The AI's malf action buttons */
 const aiActions = new WeakMap<AI, MalfAction[]>();
@@ -142,7 +142,8 @@ function removeAction(ai: AI, a: MalfAction) {
   const l = actionsOf(ai);
   const i = l.indexOf(a);
   if (i >= 0) l.splice(i, 1);
-  if (rangedAbility.get(ai) === a) rangedAbility.delete(ai);
+  // Deleting the action deletes its linked ability, which lets go of the clicks
+  if (a instanceof RangedMalfAction) a.removeRanged(null);
   refreshButtons(ai);
 }
 function refreshButtons(ai: AI) {
@@ -908,13 +909,6 @@ world.events.on("aiShutOffDoomsday", (ai: AI) => {
     SSshuttle.hostileEnvironments.delete(D);
     D.qdel();
   }
-});
-
-// Ranged abilities take the AI's next click
-world.events.on("aiClickIntercept", (ai: AI, target: Atom, out: { handled: boolean }) => {
-  const R = rangedAbility.get(ai);
-  if (!R) return;
-  out.handled = R.interceptClickOn(target);
 });
 
 // The ability buttons

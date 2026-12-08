@@ -25,7 +25,7 @@ test("clockwork scripture", async () => {
   const said: string[] = [];
   const human = (dx: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
-    h.client = new Proxy({}, { get: () => () => {} });
+    h.client = new Proxy({}, { get: (_t, k) => (k === "clickIntercept" ? null : () => {}) });
     h.doAfter = async () => true;
     h.ckey = `servant${dx}`;
     return h;
@@ -114,7 +114,7 @@ test("clockwork scripture", async () => {
   for (let i = 0; i < 100 && !slab.slabAbility; i++) await new Promise((r) => setTimeout(r, 10));
   assert.equal(slab.overlayState, "volt");
   assert.ok(slab.inhandOverlays("l").some((o: any) => o.state === "slab_volt"), "charged in hand");
-  world.events.emit("preClick", s, victim, { handled: false }, {});
+  (s.nextClick = 0, s.clickOn(victim, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
   await recital;
   assert.ok(heard("You release the light of Ratvar!"));
   assert.equal(slab.overlayState, null, "discharged");
@@ -129,7 +129,7 @@ test("clockwork scripture", async () => {
   ally.adjustFireLoss(10);
   const healing = slab.reciteScripture("/datum/clockwork_scripture/ranged_ability/sentinels_compromise", s);
   for (let i = 0; i < 100 && !slab.slabAbility?.rangedAbilityUser; i++) await new Promise((r) => setTimeout(r, 10));
-  world.events.emit("preClick", s, ally, { handled: false }, {});
+  (s.nextClick = 0, s.clickOn(ally, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
   await healing;
   assert.equal(ally.getBruteLoss() + ally.getFireLoss(), 0);
   assert.equal(ally.getToxLoss(), 15);
@@ -137,7 +137,7 @@ test("clockwork scripture", async () => {
   // Clicking the slab cancels
   const cancelled = slab.reciteScripture("/datum/clockwork_scripture/ranged_ability/hateful_manacles", s);
   for (let i = 0; i < 100 && !slab.slabAbility?.rangedAbilityUser; i++) await new Promise((r) => setTimeout(r, 10));
-  world.events.emit("preClick", s, slab, { handled: false }, {});
+  (s.nextClick = 0, s.clickOn(slab, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
   assert.equal(await cancelled, true);
   assert.equal(slab.slabAbility.successful, false);
 

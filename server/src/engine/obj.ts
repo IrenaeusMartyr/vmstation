@@ -6,7 +6,17 @@ import { escapeHtml } from "./atom";
 import type { Atom } from "./atom";
 import { initial } from "./typetree";
 import { world } from "./world";
-import { Intent } from "./mob";
+import { CLICK_CD_MELEE, Intent } from "./mob";
+
+/** What obj/attack_animal() reads off a simple animal */
+export interface AnimalAttacker extends Mob {
+  meleeDamageLower: number;
+  meleeDamageUpper: number;
+  meleeDamageType: string;
+  objDamage: number;
+  environmentSmash: number;
+  friendlyVerb: string;
+}
 
 export type ArmorType = "melee" | "bullet" | "laser" | "energy" | "bomb" | "bio" | "rad" | "fire" | "acid" | "magic";
 
@@ -269,6 +279,27 @@ export class Obj extends Movable {
       return true;
     }
     return false;
+  }
+
+  /** attack_generic(): an alien's slash, an animal's bite or a slime's touch. Only brute and burn hurt an obj */
+  attackGeneric(user: Mob, damageAmount: number, damageType: string = "brute", damageFlag: ArmorType | null = null, soundEffect = true): number {
+    user.doAttackAnimation(this);
+    user.changeNextMove(CLICK_CD_MELEE);
+    if (damageType !== "brute" && damageType !== "burn") return 0;
+    return this.takeDamage(damageAmount, damageType, damageFlag, soundEffect);
+  }
+
+  /** attack_animal(): its obj_damage, or a bite between its melee damages; wall-smashers do it with a meteor's crunch */
+  override attackAnimal(M: AnimalAttacker): boolean {
+    if (!M.meleeDamageUpper && !M.objDamage) {
+      M.visibleMessage(`<b>${escapeHtml(M.name)}</b> ${escapeHtml(M.friendlyVerb)} ${escapeHtml(this.name)}.`);
+      return false;
+    }
+    const playSoundeffect = !M.environmentSmash;
+    const damage = M.objDamage || M.meleeDamageLower + Math.floor(Math.random() * (M.meleeDamageUpper - M.meleeDamageLower + 1));
+    const dealt = this.attackGeneric(M, damage, M.meleeDamageType, "melee", playSoundeffect);
+    if (dealt && !playSoundeffect) this.playSound("sound/effects/meteorimpact.ogg", 100, true);
+    return !!dealt;
   }
 
   /** blob_act(): heavy damage, unless it's hidden under an intact floor */

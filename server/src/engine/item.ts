@@ -1,11 +1,12 @@
 // /obj/item - stuff you can pick up. Toolboxes, ids, crayons, the clown's dignity
 import type { Overlay } from "@vmstation/shared";
-import { Obj } from "./obj";
+import { Obj, CAN_BE_HIT, type AnimalAttacker } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Atom } from "./atom";
 import type { Movable, ThrownThing } from "./movable";
-import { NODROP } from "./mob";
+import { NODROP, NOBLUDGEON } from "./mob";
+import { Trait } from "./traits";
 import { world } from "./world";
 
 /**
@@ -76,9 +77,13 @@ export class Item extends Obj {
   wornIconState: string | null = null;
   /** What tool this counts as: "crowbar", "screwdriver", "wirecutter", "wrench", "welder", "multitool", "analyzer" */
   toolBehaviour: string | null = null;
+  /** obj_flags: items start with none, so they can't be hit (CAN_BE_HIT) */
+  override objFlags = 0;
   toolspeed = 1;
   sharpness = 0;
   armourPenetration = 0;
+  /** reach: how many tiles away it can be used from (the extendo-hand's 2) */
+  reach = 1;
   /** breakouttime: how long it takes to struggle free of it (restraints, the straitjacket) */
   breakouttime = 0;
   /** % chance to block an attack when held */
@@ -94,6 +99,13 @@ export class Item extends Obj {
   /** is_hot() */
   isHot(): number {
     return this.heat;
+  }
+
+  /** Adjacent(): storage not on your person; an item in an item counts as where that item is, one level deep */
+  override adjacent(neighbor: Atom, recurse = 1): boolean {
+    if (neighbor === this.loc) return true;
+    if (this.loc instanceof Item) return recurse > 0 ? this.loc.adjacent(neighbor, recurse - 1) : false;
+    return super.adjacent(neighbor);
   }
 
   /** get_volume_by_throwforce_and_or_w_class(): how loud it lands */
@@ -171,21 +183,62 @@ export class Item extends Obj {
     this.attackSelf(user);
   }
 
-  /** The attachments' answer to being hit with a tool: true when one of them handled it */
-  attachmentsAttackedBy(tool: Item, user: Mob): boolean {
-    for (const attachment of this.attachments) if (attachment.attackBy?.(tool, user)) return true;
+  /** The attachments hear it first, being components on the item */
+  override attackBySignal(I: Item, user: Mob): boolean {
+    if (super.attackBySignal(I, user)) return true;
+    return this.attachments.some((attachment) => attachment.attackBy?.(I, user));
+  }
+
+  /** attack_animal(): only items that can be hit get bitten */
+  override attackAnimal(M: AnimalAttacker): boolean {
+    if (this.objFlags & CAN_BE_HIT) return super.attackAnimal(M);
     return false;
   }
 
-  /** About to hit something. return true to cancel the normal attack */
+  /** pre_attack(): about to be used on something next to the user. Unlike the original's, true here stops the
+   *  attack (COMSIG_ITEM_PRE_ATTACK's COMPONENT_NO_ATTACK) */
   preAttack(target: Atom, user: Mob, params?: Record<string, unknown>): boolean {
-    return false;
+    const out = { cancelled: false };
+    world.events.emit("itemPreAttack", this, target, user, params, out);
+    return out.cancelled;
   }
 
-  /** Hitting a mob with us */
-  attack(target: Mob, user: Mob) {
+  /** melee_attack_chain(): the tool's act, or the item's pre-attack, attackby() and (if nothing took it) afterattack() */
+  meleeAttackChain(user: Mob, target: Atom, params?: Record<string, unknown>) {
+    if (this.toolAttackChain(user, target) || this.preAttack(target, user, params)) return;
+    if (target.attackBySignal(this, user)) return;
+    // Return true in attackby() to prevent afterattack() effects (when safely moving items for example)
+    const resolved = target.attackBy(this, user, params);
+    // An attackby() that waits on a do_after has taken the click
+    if (resolved instanceof Promise || resolved) return;
+    if (!target.destroyed && !this.destroyed) this.afterAttack(target, user, true, params);
+  }
+
+  /** tool_attack_chain(): a tool's behaviour gets the first go through the target's tool_act() */
+  toolAttackChain(user: Mob, target: Atom): boolean {
+    if (!this.toolBehaviour) return false;
+    const r = target.toolAct(user, this, this.toolBehaviour);
+    return r instanceof Promise || r;
+  }
+
+  /** attack(): hitting a mob with us. COMSIG_ITEM_ATTACK, then nothing for NOBLUDGEON, the pacifist's refusal, the tap
+   *  of a harmless item, and the mob's attacked_by() */
+  attack(target: Mob, user: Mob): unknown {
     world.events.emit("itemAttack", this, target, user);
+    if (this.itemFlags & NOBLUDGEON) return;
+    if (this.force && (user as Mob & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.Pacifism)) {
+      user.toChat("<span class='warning'>You don't want to harm other living beings!</span>");
+      return;
+    }
+    if (!this.force) this.playSound("sound/weapons/tap.ogg", this.getClampedVolume(), true, -1);
     target.attackedBy(this, user);
+  }
+
+  /** get_clamped_volume(): how loud a hit with us is, by force and size */
+  getClampedVolume(): number {
+    if (!this.wClass) return 0;
+    if (this.force) return Math.min(Math.max((this.force + this.wClass) * 4, 30), 100);
+    return Math.min(Math.max(this.wClass * 6, 10), 100);
   }
 
   /** After attacking (or clicking at range). proximity = was it adjacent */

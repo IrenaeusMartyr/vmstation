@@ -215,21 +215,25 @@ export function siliconLibrary(s: Silicon) {
   return lib(s);
 }
 
-world.events.on("preClick", (mob: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!(mob instanceof Silicon) || mob.stat !== Stat.Conscious || !lib(mob).mode) return;
-  out.handled = true;
+// In camera mode the AI's, a cyborg's or a pAI's click takes a picture, and camera_mode_off() (called with no user,
+// so it says nothing) ends the mode
+Silicon.cameraModeClick = (mob, target) => {
+  const l = lib(mob);
+  if (!l.mode) return false;
+  l.mode = false;
   const from = mob instanceof AI ? mob.aiEye ?? mob : mob;
   const t = target.getTurf(), f = from.getTurf();
-  if (!t || !f || t.z !== f.z || Math.max(Math.abs(t.x - f.x), Math.abs(t.y - f.y)) > 7) return;
+  if (!t || !f || t.z !== f.z || Math.max(Math.abs(t.x - f.x), Math.abs(t.y - f.y)) > 7) return true;
   const pic = capture(mob, target, 1, from);
-  if (!pic) return;
+  if (!pic) return true;
   const store = siliconLibrary(mob);
   pic.name = `Image ${store.pics.length + 1} (taken by ${mob.name})`;
   store.pics.push(pic);
   mob.playSound(Math.random() < 0.5 ? "sound/items/polaroid1.ogg" : "sound/items/polaroid2.ogg", 30, true);
   mob.toChat(mob instanceof Cyborg && store !== lib(mob) ? "<span class='unconscious'>Image recorded and saved to remote database</span>" : "<span class='unconscious'>Image recorded</span>");
   log(LogCategory.Game, `${mob.ckey} (silicon) took a photo at ${t.x},${t.y},${t.z}`);
-});
+  return true;
+};
 
 const isSilicon = (p: { mob: Mob | null }) => p.mob instanceof AI || p.mob instanceof Cyborg;
 const pickImage = (p: { mob: Mob | null; openWindow(w: unknown): void }, verb: string) => {

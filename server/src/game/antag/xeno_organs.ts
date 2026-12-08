@@ -5,7 +5,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Mob, Stat, type MobAction } from "../../engine/mob";
+import { CLICK_CD_CLICK_ABILITY, Mob, Stat, type ClickIntercept, type ClickParams, type MobAction } from "../../engine/mob";
 import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
@@ -285,6 +285,7 @@ export function corrode(target: Atom, user: Carbon): boolean {
 const rangedAbility = new WeakMap<Mob, AlienPower>();
 function addRangedAbility(user: Carbon, P: AlienPower, msg: string) {
   rangedAbility.set(user, P);
+  user.clickIntercept = neurotoxinIntercept;
   P.active = true;
   user.toChat(msg);
   // add_ranged_ability(): adult aliens drool
@@ -296,6 +297,7 @@ function removeRangedAbility(user: Carbon, msg?: string) {
   const P = rangedAbility.get(user);
   if (isAlienAdult(user)) (user as Carbon & { drooling?: boolean }).drooling = false;
   rangedAbility.delete(user);
+  if (user.clickIntercept === neurotoxinIntercept) user.clickIntercept = null;
   if (P) {
     P.active = false;
     updateNeuroButton(user, P);
@@ -309,25 +311,33 @@ function updateNeuroButton(user: Carbon, P: AlienPower) {
   if (a) a.state = P.icon;
   user.updateHud();
 }
-/** InterceptClickOn(): spit at what was clicked */
-world.events.on("preClick", (user: Mob, target: Atom, pre: { handled: boolean }) => {
-  const P = rangedAbility.get(user);
-  if (!P || !(user instanceof Carbon)) return;
-  pre.handled = true;
-  const pCost = 50;
-  if (user.stat) return removeRangedAbility(user);
-  if (getPlasma(user) < pCost) {
-    user.toChat(`<span class='warning'>You need at least ${pCost} plasma to spit.</span>`);
-    return removeRangedAbility(user);
-  }
-  const T = user.loc;
-  const U = user.getTurf()?.getStep(user.dir);
-  if (!U || !T?.isTurf()) return;
-  user.visibleMessage(`<span class='danger'>${e(user.name)} spits neurotoxin!`, "<span class='alertalien'>You spit neurotoxin.</span>");
-  fireProjectile("/obj/item/projectile/bullet/neurotoxin", T as Turf, target, user);
-  world.events.emit("newtonianMove", user, dirAway(U, T as Turf));
-  adjustPlasma(user, -pCost);
-});
+/** The neurotoxin's InterceptClickOn(): spit at what was clicked. A spit takes the click; a carbon out of it or out of
+ *  plasma loses the ability, and the click goes on as usual */
+const neurotoxinIntercept: ClickIntercept = {
+  interceptClickOn(user: Mob, _params: ClickParams, target: Atom): boolean {
+    // proc_holder/InterceptClickOn()
+    user.nextClick = Date.now() + CLICK_CD_CLICK_ABILITY * 100;
+    user.faceAtom(target);
+    const pCost = 50;
+    if (!(user instanceof Carbon) || user.stat) {
+      removeRangedAbility(user as Carbon);
+      return false;
+    }
+    if (getPlasma(user) < pCost) {
+      user.toChat(`<span class='warning'>You need at least ${pCost} plasma to spit.</span>`);
+      removeRangedAbility(user);
+      return false;
+    }
+    const T = user.loc;
+    const U = user.getTurf()?.getStep(user.dir);
+    if (!U || !T?.isTurf()) return false;
+    user.visibleMessage(`<span class='danger'>${e(user.name)} spits neurotoxin!`, "<span class='alertalien'>You spit neurotoxin.</span>");
+    fireProjectile("/obj/item/projectile/bullet/neurotoxin", T as Turf, target, user);
+    world.events.emit("newtonianMove", user, dirAway(U, T as Turf));
+    adjustPlasma(user, -pCost);
+    return true;
+  },
+};
 function dirAway(from: Turf, to: Turf) {
   let d = 0;
   if (to.y > from.y) d |= 1;

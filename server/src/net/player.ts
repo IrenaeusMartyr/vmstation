@@ -3,7 +3,7 @@
 import type { Client as ColyseusClient } from "@colyseus/core";
 import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType } from "@vmstation/shared";
 import { world } from "../engine/world";
-import type { Mob } from "../engine/mob";
+import type { ClickIntercept, Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import type { Movable } from "../engine/movable";
@@ -205,6 +205,8 @@ export class Player {
   /** Colyseus connection. Swapped on reconnect */
   conn: ColyseusClient | null = null;
   mob: Mob | null = null;
+  /** click_intercept: takes the mob's clicks before anything else (the camera consoles, buildmode) */
+  clickIntercept: ClickIntercept | null = null;
   prefs: Preferences;
   connectedAt = Date.now();
   /** keys_held: the keys down now (by their BYOND names), each with the world.time it went down */

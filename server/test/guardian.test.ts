@@ -31,7 +31,8 @@ test("guardians", async () => {
   assert.ok(std instanceof g.StandardGuardian && std.loc === user, "bound and hidden");
   assert.ok(std.name.length > 3 && std.look.theme === "tech", "named for its theme");
   assert.ok(user.actions.some((a: any) => a.id === "guardian_comm"), "the summoner can talk to it");
-  assert.ok(std.unarmedAttackSpecial(victim) && victim.getBruteLoss() === 0, "can't hit anyone while recalled");
+  std.unarmedAttack(victim, true);
+  assert.equal(victim.getBruteLoss(), 0, "can't hit anyone while recalled");
   assert.ok(std.manifest(), "manifested");
   assert.equal(std.getTurf(), at(0));
   std.strike(victim);
@@ -80,7 +81,8 @@ test("guardians", async () => {
   const bomber = world.spawn<any>("/obj/item/guardiancreator/choose", at(4)).spawnGuardian(eUser, null, "Explosive");
   bomber.manifest(true);
   const crate = world.spawn<any>("/obj/structure/closet/crate", at(4));
-  assert.ok(bomber.altClickOn(crate), "armed");
+  bomber.altClickOn(crate);
+  assert.ok(bomber.bombCooldown > Date.now(), "armed");
   const hp = victim.health;
   world.events.emit("touched", crate, victim, null);
   assert.ok(victim.health < hp, "boom");

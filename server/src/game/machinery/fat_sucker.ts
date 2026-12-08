@@ -151,7 +151,7 @@ export class FatSucker extends OccupantMachine {
     else user.toChat("<span class='warning'>The safety hatch has been disabled!</span>");
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     if (user === this.occupant) return user.toChat("<span class='warning'>You can't reach the controls from inside!</span>"), true;
     if (!this.emagged && !this.allowed(user)) return user.toChat("<span class='warning'>You lack the required access.</span>"), true;

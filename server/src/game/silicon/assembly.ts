@@ -58,7 +58,7 @@ export class RobotSuit extends Item implements UIHost {
   }
 
   /** wrench_act(): an unused frame comes apart; its flashes are still good */
-  async wrenchAct(user: Mob, I: Item) {
+  override async wrenchAct(user: Mob, I: Item) {
     const T = this.getTurf();
     if (this.lLeg || this.rLeg || this.chest || this.lArm || this.rArm || this.head) {
       if (await I.useTool(this, user, 5, 50)) {
@@ -99,7 +99,7 @@ export class RobotSuit extends Item implements UIHost {
   }
 
   /** screwdriver_act(): swaps the chest's cell for one held in the other hand */
-  screwdriverAct(user: Mob, _I: Item) {
+  override screwdriverAct(user: Mob, _I: Item) {
     if (!this.chest) {
       user.toChat(`<span class='notice'>${e(this.name)} has no attached torso.</span>`);
       return true;

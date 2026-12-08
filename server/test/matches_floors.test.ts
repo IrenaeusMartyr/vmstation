@@ -7,7 +7,6 @@ process.env.VMSTATION_ENV = "testing";
 test("matches, sand and reinforced floors", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { meleeAttackChain } = await import("../src/game/click");
   await bootGame();
   const lvl = world.loadSpaceLevel("floor test", "space", 20, 20, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
@@ -39,7 +38,7 @@ test("matches, sand and reinforced floors", async () => {
   const shovel = world.spawn<any>("/obj/item/shovel", at(5, 5));
   h.dropItem(match);
   h.putInHands(shovel);
-  meleeAttackChain(shovel, h, sand, click);
+  shovel.meleeAttackChain(h, sand, click);
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(sand.dug, "dug");
   const pile = sand.contents.find((o: any) => o.isType("/obj/item/stack/ore/glass"));
@@ -50,10 +49,10 @@ test("matches, sand and reinforced floors", async () => {
   world.changeTurf(at(10, 10), "/turf/open/floor/engine");
   const rf = at(10, 10);
   const cb = world.spawn<any>("/obj/item/crowbar", at(5, 5));
-  meleeAttackChain(cb, h, rf, click);
+  cb.meleeAttackChain(h, rf, click);
   assert.ok(world.turfAt(10, 10, lvl.z)!.isType("/turf/open/floor/engine"), "crowbar does nothing");
   const wr = world.spawn<any>("/obj/item/wrench", at(5, 5));
-  meleeAttackChain(wr, h, rf, click);
+  wr.meleeAttackChain(h, rf, click);
   await new Promise((r) => setTimeout(r, 10));
   const after = world.turfAt(10, 10, lvl.z)!;
   assert.ok(after.isType("/turf/open/floor/plating") && !after.isType("/turf/open/floor/engine"), "back to plating");

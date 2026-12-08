@@ -736,12 +736,12 @@ export class Mulebot extends Bot implements UIHost {
   }
 
   /** UnarmedAttack(): a player-controlled MULE unloads onto the tile it clicks */
-  override unarmedAttackSpecial(A: Atom): boolean {
+  override unarmedAttack(A: Atom, proximity: boolean) {
     if (A.isTurf() && this.loc?.isTurf() && world.adjacent(this.loc, A) && this.load) {
       this.unload(dirTo(this.loc.x, this.loc.y, A.x, A.y));
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(A);
+    return super.unarmedAttack(A, proximity);
   }
 
   override insertpai(user: Mob, card: Item & { pai?: Mob | null }) {

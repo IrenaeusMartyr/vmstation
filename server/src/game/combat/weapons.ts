@@ -1099,7 +1099,7 @@ export class Grenade extends Item {
       void (async () => {
         const text = await prompts.text(user, this.name, "Please enter a new detonation time", 32);
         const newtime = text === null ? null : Number(text);
-        if (newtime === null || !Number.isFinite(newtime) || !this.canReach(user)) return;
+        if (newtime === null || !Number.isFinite(newtime) || user.incapacitated() || !user.adjacent(this)) return;
         this.changeDetTime(newtime);
         user.toChat(`<span class='notice'>You modify the time delay. It's set for ${displayTimeText(this.detTime)}.</span>`);
         if (Math.round(newtime * 10) !== this.detTime) user.toChat("<span class='warning'>The new value is out of bounds. The lowest possible time is 3 seconds and highest is 5 seconds. Instant detonations are also possible.</span>");
@@ -1133,7 +1133,7 @@ export class Grenade extends Item {
     }
     if (this.detTime === previous) this.detTime = 50;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
   /** hit_reaction(): a bullet has a chance of hitting the grenade instead, which sets it off */

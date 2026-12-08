@@ -166,7 +166,7 @@ export class GulagConsole extends Computer implements UIHost {
     }
     return super.attackBy(item, user);
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this)) return false;
     this.idEject(user);
     return true;

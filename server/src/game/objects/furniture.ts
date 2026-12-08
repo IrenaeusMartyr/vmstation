@@ -85,7 +85,7 @@ export class MineralDoor extends Structure {
     if (user.isType("/mob/living/silicon/robot") && Math.max(Math.abs(user.x - this.x), Math.abs(user.y - this.y)) <= 1) void this.tryToSwitchState(user);
     return true;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
   override attackHand(user: Mob) {
@@ -179,7 +179,7 @@ export class MineralDoor extends Structure {
     return true;
   }
   /** welder_act(): an unsecured door is welded apart */
-  async welderAct(user: Mob, I: Item): Promise<boolean> {
+  override async welderAct(user: Mob, I: Item): Promise<boolean> {
     if (this.anchored) {
       user.toChat(`<span class='warning'>${e(this.name)} is still firmly secured to the ground!</span>`);
       return true;

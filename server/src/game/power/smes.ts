@@ -122,7 +122,7 @@ export class Smes extends PowerMachine implements UIHost {
   }
 
   /** default_change_direction_wrench(): turn it, and look for a terminal on the new side */
-  wrenchAct(user: Mob, I: Item) {
+  override wrenchAct(user: Mob, I: Item) {
     if (!this.panelOpen) return false;
     this.dir = ({ 1: 4, 4: 2, 2: 8, 8: 1 } as Record<number, number>)[this.dir] ?? 2;
     I.playToolSound(this);
@@ -196,7 +196,7 @@ export class Smes extends PowerMachine implements UIHost {
     return true;
   }
 
-  wirecutterAct(user: Mob, I: Item) {
+  override wirecutterAct(user: Mob, I: Item) {
     // Disassembling the terminal
     if (this.terminal && this.panelOpen) {
       void this.terminal.dismantle(user, I);
@@ -206,7 +206,7 @@ export class Smes extends PowerMachine implements UIHost {
   }
 
   /** crowbar: default_deconstruction_crowbar(), but not while a terminal is attached */
-  crowbarAct(user: Mob, _I: Item) {
+  override crowbarAct(user: Mob, _I: Item) {
     if (!this.panelOpen) return false;
     if (this.terminal) {
       user.toChat("<span class='warning'>You must first remove the power terminal!</span>");

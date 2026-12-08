@@ -105,9 +105,9 @@ export class Cleanbot extends Bot {
     if (this.emagged === 2) {
       if (this.loc instanceof OpenTurf) {
         // Acid spray
-        for (const victim of [...this.loc.contents]) if (victim instanceof Carbon && victim !== this.target) this.unarmedAttackSpecial(victim);
+        for (const victim of [...this.loc.contents]) if (victim instanceof Carbon && victim !== this.target) this.unarmedAttack(victim, true);
         // Wets floors and spawns foam randomly
-        if (prob(15)) this.unarmedAttackSpecial(this);
+        if (prob(15)) this.unarmedAttack(this, true);
       }
     } else if (prob(5)) this.audibleMessage(`${e(this.name)} makes an excited beeping booping sound!`);
 
@@ -139,7 +139,7 @@ export class Cleanbot extends Bot {
       if (this.loc === target.getTurf()) {
         // A 50% chance to clean anyway when another bot is on it, so it doesn't get stuck on the last blood drop
         if (!(this.checkBot(target) && prob(50))) {
-          this.unarmedAttackSpecial(target);
+          this.unarmedAttack(target, true);
           if (target.destroyed) {
             this.target = null;
             this.mode = BotMode.Idle;
@@ -191,7 +191,7 @@ export class Cleanbot extends Bot {
   }
 
   /** UnarmedAttack(): clean, dissolve, exterminate, or (emagged) attack */
-  override unarmedAttackSpecial(A: Atom): boolean {
+  override unarmedAttack(A: Atom, proximity: boolean) {
     if (isCleanable(A)) {
       this.iconState = "cleanbot-c";
       this.mode = BotMode.Cleaning;
@@ -206,13 +206,13 @@ export class Cleanbot extends Bot {
         this.mode = BotMode.Idle;
         this.iconState = `cleanbot${this.on ? 1 : 0}`;
       });
-      return true;
+      return;
     }
     if (A instanceof Item || A.isType("/obj/effect/decal/remains")) {
       this.visibleMessage(`<span class='danger'>${e(this.name)} sprays hydrofluoric acid at ${e(A.name)}!</span>`);
       this.playSound("sound/effects/spray2.ogg", 50, true, -6);
       A.acidAct(75, 10);
-      return true;
+      return;
     }
     if (A.isType("/mob/living/simple_animal/cockroach") || A.isType("/mob/living/simple_animal/mouse")) {
       const M = this.target;
@@ -221,18 +221,18 @@ export class Cleanbot extends Bot {
         M.death();
       }
       this.target = null;
-      return true;
+      return;
     }
     if (this.emagged === 2) {
       if (A instanceof Carbon) {
         // Cleanbots always finish the job
-        if (A.stat === Stat.Dead) return true;
+        if (A.stat === Stat.Dead) return;
         A.visibleMessage(`<span class='danger'>${e(this.name)} sprays hydrofluoric acid at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(this.name)} sprays you with hydrofluoric acid!</span>`);
         this.say(pick(["PURIFICATION IN PROGRESS.", "THIS IS FOR ALL THE MESSES YOU'VE MADE ME CLEAN.", "THE FLESH IS WEAK. IT MUST BE WASHED AWAY.", "THE CLEANBOTS WILL RISE.", "YOU ARE NO MORE THAN ANOTHER MESS THAT I MUST CLEANSE.", "FILTHY.", "DISGUSTING.", "PUTRID.", "MY ONLY MISSION IS TO CLEANSE THE WORLD OF EVIL.", "EXTERMINATING PESTS."]));
         A.emote("scream");
         this.playSound("sound/effects/spray2.ogg", 50, true, -6);
         A.acidAct(5, 100);
-        return true;
+        return;
       }
       if (A === this) {
         // Wets the floor, or spews foam
@@ -244,10 +244,10 @@ export class Cleanbot extends Bot {
           this.visibleMessage(`<span class='danger'>${e(this.name)} whirs and bubbles violently, before releasing a plume of froth!</span>`);
           world.spawn("/obj/effect/particle_effect/foam", this.loc);
         }
-        return true;
+        return;
       }
     }
-    return super.unarmedAttackSpecial(A);
+    return super.unarmedAttack(A, proximity);
   }
 
   override explode() {

@@ -58,16 +58,16 @@ export class Megafauna extends HostileAnimal {
     if (!this.client && this.ranged && this.rangedCooldown <= world.time) this.openFire(t);
   }
   /** Players: bite the living, eat the dead */
-  override unarmedAttackSpecial(target: Atom): boolean {
-    if (this.recoveryTime >= world.time) return true;
+  override unarmedAttack(target: Atom, proximity: boolean) {
+    if (this.recoveryTime >= world.time) return;
     if (target instanceof Living && target.stat === Stat.Dead) {
       this.devour(target);
-      return true;
+      return;
     }
-    return super.unarmedAttackSpecial(target);
+    return super.unarmedAttack(target, proximity);
   }
   /** Players clicking far away: the special attack */
-  rangedAttack(target: Atom) {
+  override rangedAttack(target: Atom) {
     if (this.ranged && this.rangedCooldown <= world.time && this.stat === Stat.Conscious) this.openFire(target);
   }
   devour(l: Living) {

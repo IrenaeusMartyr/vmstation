@@ -314,7 +314,7 @@ export class FoamedMetal extends Structure {
     super.afterMove(oldLoc, dir);
     moveUpdateAir(this, oldLoc);
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     return this.attackHand(user);
   }
   override playAttackSound() {

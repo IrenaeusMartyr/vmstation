@@ -74,22 +74,22 @@ test("space ninja", async () => {
   suit.nGloves!.candrain = true;
   suit.cell!.charge = 0;
   const before = apc.cell.charge;
-  assert.equal(await suit.nGloves!.touch(apc), true, "a drain ends the click");
+  assert.equal(await suit.nGloves!.touch(apc, true), true, "a drain ends the click");
   assert.ok(apc.cell.charge < before && suit.cell!.charge > 0, "power stolen");
   assert.ok(!apc.locked, "and the APC hacked open");
   // A cell, then a person: the shock doesn't end the click, so the hand goes on
   const cell = world.spawn<any>("/obj/item/stock_parts/cell/high", at(1));
   cell.charge = 500;
   const had = suit.cell!.charge;
-  await suit.nGloves!.touch(cell);
+  await suit.nGloves!.touch(cell, true);
   assert.equal(cell.charge, 0);
   assert.equal(suit.cell!.charge, had + 500);
   const bystander = world.spawn<any>("/mob/living/carbon/human", at(1));
   suit.cell!.charge = 5000;
-  assert.equal(await suit.nGloves!.touch(bystander), false, "the shock goes on to the hand");
+  assert.equal(await suit.nGloves!.touch(bystander, true), false, "the shock goes on to the hand");
   assert.equal(suit.cell!.charge, 4000, "a thousand per shock");
   // Something with no power: on to the hand as well
-  assert.equal(await suit.nGloves!.touch(world.spawn<any>("/obj/item/pen", at(1))), false);
+  assert.equal(await suit.nGloves!.touch(world.spawn<any>("/obj/item/pen", at(1)), true), false);
   suit.nGloves!.candrain = false;
 
   // The energy net carries a victim off to the holding facility, stripped to the uniform and shoes

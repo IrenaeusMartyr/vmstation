@@ -21,7 +21,7 @@ test("clockwork cult", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({}, { get: (_t, k) => (k === "clickIntercept" ? null : () => {}) }) as any;
   const human = (dx: number, ckey: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
@@ -113,9 +113,7 @@ test("clockwork cult", async () => {
   const recital = slab.reciteScripture("/datum/clockwork_scripture/ranged_ability/hateful_manacles", s);
   // Wait for the recital to charge the slab (slow under a loaded test run)
   for (let i = 0; i < 400 && slab.overlayState !== "hateful_manacles"; i++) await tick(1);
-  const pre = { handled: false };
-  world.events.emit("preClick", s, cuffee, pre);
-  assert.ok(pre.handled, "the click was taken");
+  assert.ok(s.checkClickIntercept({ button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }, cuffee), "the click was taken");
   assert.ok(await recital, "the ability finished");
   assert.ok(cuffee.handcuffed instanceof slabs.ClockworkManacles, "shackled");
   // They break when removed
@@ -128,7 +126,7 @@ test("clockwork cult", async () => {
   for (let i = 0; i < 60 && slab.busy; i++) await new Promise((r) => setTimeout(r, 50));
   hold();
   const fx: any[] = [];
-  s.client = new Proxy({ sendFx: (f: any) => fx.push(f) }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
+  s.client = new Proxy({ sendFx: (f: any) => fx.push(f), clickIntercept: null }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
   assert.ok(await slab.reciteScripture("/datum/clockwork_scripture/abscond", s));
   assert.equal(s.z, cc.clockState.reebeZ, "back on Reebe");
   assert.deepEqual(fx.filter((f) => f.kind === "color").map((f) => f.colorSteps[1].ms), [5000, 2500], "purple over the recital, back on arrival");

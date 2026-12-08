@@ -513,35 +513,9 @@ class World {
       }
   }
 
-  /** Byond's Adjacent(). Inside each other counts, diagonals need a free corner */
+  /** a.Adjacent(b) */
   adjacent(a: Atom, b: Atom): boolean {
-    if (a === b) return true;
-    if (a.holds(b) || b.holds(a)) {
-      // Stuff in your backpack is adjacent but stuff in a box in your backpack isn't. Tg rules
-      let depth = 0;
-      let cur: Atom | null = b.loc;
-      while (cur && cur !== a) {
-        depth++;
-        cur = cur.loc;
-      }
-      return depth <= 1;
-    }
-    const ta = a.getTurf();
-    const tb = b.getTurf();
-    if (!ta || !tb || ta.z !== tb.z) return false;
-    // b must be on a turf (or in something on a turf that's directly on the turf)
-    if (b.loc && !b.loc.isTurf() && !b.isTurf()) {
-      if (!b.loc.loc?.isTurf()) return false;
-    }
-    const dx = tb.x - ta.x;
-    const dy = tb.y - ta.y;
-    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
-    if (!dx || !dy) return true;
-    // Diagonal: at least one of the two corners has to be open, so you can't reach through a wall corner
-    const c1 = this.turfAt(ta.x + dx, ta.y, ta.z);
-    const c2 = this.turfAt(ta.x, ta.y + dy, ta.z);
-    const clear = (t: Turf | null) => !!t && !t.density && !t.contents.some((x) => x.density && x.opacity);
-    return clear(c1) || clear(c2);
+    return a.adjacent(b);
   }
 
   // ---- messages, sounds & fx ----

@@ -870,18 +870,7 @@ Carbon.handleChangelingHook = (C, seconds) => {
 };
 
 // ---- stinging: middle or alt click with a sting prepared ----
-
-/** carbon/MiddleClickOn() and carbon/AltClickOn() */
-function stingClick(user: Mob, target: Mob, result: { handled: boolean }): void {
-  if (user.stat !== Stat.Conscious || !(user instanceof Carbon) || !(target instanceof Carbon) || target === user) return;
-  const changeling = lingOf(user);
-  if (!changeling?.chosenSting) return;
-  result.handled = true;
-  void changeling.chosenSting.tryToSting(user, target);
-  user.changeNextMove(5);
-}
-world.events.on("middleClick", stingClick);
-world.events.on("carbonAltClick", stingClick);
+Carbon.chosenStingOf = (C) => lingOf(C)?.chosenSting ?? null;
 
 // ---- the hivemind ----
 

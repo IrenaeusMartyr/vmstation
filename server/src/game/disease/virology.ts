@@ -213,7 +213,7 @@ export class Pandemic extends Computer implements UIHost {
     return out;
   }
 
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.ejectBeaker();
     return true;

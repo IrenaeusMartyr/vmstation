@@ -41,9 +41,7 @@ export class SpaceDragon extends AshDrake {
     this.fireLine(this.lineTarget(angle, 20));
   }
   /** AltClickOn(): no swooping for this one */
-  altClickOn() {
-    return true;
-  }
+  override altClickOn(_A: Atom) {}
 }
 registerType("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", SpaceDragon);
 

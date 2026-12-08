@@ -198,7 +198,7 @@ export class CameraAssembly extends Structure {
   }
 
   /** crowbar_act(): take an upgrade back out */
-  async crowbarAct(user: Mob, tool: Item) {
+  override async crowbarAct(user: Mob, tool: Item) {
     if (this.state !== STATE_WIRED) return false;
     const droppable = [this.xrayModule, this.empModule, this.proxyModule].filter((x): x is Item => !!x);
     if (!droppable.length) return true;
@@ -213,7 +213,7 @@ export class CameraAssembly extends Structure {
   }
 
   /** screwdriver_act(): finish the camera and name its networks */
-  async screwdriverAct(user: Mob, tool: Item) {
+  override async screwdriverAct(user: Mob, tool: Item) {
     if (this.state !== STATE_WIRED) return false;
     tool.playToolSound(this);
     const input = (await prompts.text(user, "Set Network", "Which networks would you like to connect this camera to? Separate networks with a comma. No Spaces!\nFor example: SS13,Security,Secret ", 100))?.replace(/[<>]/g, "").trim();
@@ -239,7 +239,7 @@ export class CameraAssembly extends Structure {
   }
 
   /** wirecutter_act(): take the wires back out */
-  wirecutterAct(user: Mob, I: Item) {
+  override wirecutterAct(user: Mob, I: Item) {
     if (this.state !== STATE_WIRED) return false;
     const coil = world.spawn<Item & { amount: number; updateIcon(): void }>("/obj/item/stack/cable_coil", this.getTurf());
     coil.amount = 2;
@@ -251,7 +251,7 @@ export class CameraAssembly extends Structure {
   }
 
   /** wrench_act(): take it off the wall, upgrades and all */
-  wrenchAct(user: Mob, I: Item) {
+  override wrenchAct(user: Mob, I: Item) {
     if (this.state !== STATE_WRENCHED) return false;
     I.playToolSound(this);
     user.toChat(`<span class='notice'>You detach ${e(this.name)} from its place.</span>`);

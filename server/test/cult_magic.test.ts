@@ -20,7 +20,7 @@ test("cult blood magic", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({}, { get: (_t, k) => (k === "clickIntercept" ? null : () => {}) }) as any;
   const a = world.spawn<any>("/mob/living/carbon/human", here);
   a.client = stub();
   a.doAfter = async () => true;
@@ -118,7 +118,7 @@ test("cult blood magic", async () => {
   pick = "Hallucinations";
   const horror = (await bm2.prepare())!;
   horror.trigger();
-  world.events.emit("preClick", b, v, { handled: false }, {});
+  (b.nextClick = 0, b.clickOn(v, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }));
   assert.ok(v.hallucination >= 120, "nightmares");
   assert.equal(horror.charges, 3);
   const sparkles = (viewer: any) => (game.viewerAppearance(viewer, v, v.appearance()).overlays ?? []).some((o: any) => o.state === "bloodsparkles");

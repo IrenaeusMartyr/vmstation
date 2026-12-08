@@ -100,7 +100,7 @@ export class EtherealBall extends Structure {
     }
     return true;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (!user.adjacent(this)) return false;
     this.anchored = !this.anchored;
     user.toChat(`<span class='notice'>You ${this.anchored ? "lock" : "unlock"} the disco ball.</span>`);

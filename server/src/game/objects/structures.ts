@@ -66,7 +66,7 @@ export class Lattice extends Structure {
   override density = false;
   override buildingMaterial = "/obj/item/stack/rods";
   override buildingAmount = 1;
-  wirecutterAct(user: Mob, tool: Item) {
+  override wirecutterAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>Slicing lattice joints...</span>");
     this.deconstruct();
     return true;
@@ -87,13 +87,13 @@ export class Grille extends Structure {
     if (mover.throwing && prob(20)) return true;
     return false;
   }
-  wirecutterAct(user: Mob, tool: Item) {
+  override wirecutterAct(user: Mob, tool: Item) {
     tool.playSound("sound/items/wirecutter.ogg", 100, true);
     if (this.shock(user, 100)) return true;
     this.deconstruct();
     return true;
   }
-  screwdriverAct(user: Mob, tool: Item) {
+  override screwdriverAct(user: Mob, tool: Item) {
     this.anchored = !this.anchored;
     tool.playSound("sound/items/screwdriver.ogg", 100, true);
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.anchored ? "fastens" : "unfastens"} ${escapeHtml(this.name)}.</span>`);
@@ -236,7 +236,7 @@ export class Window extends Structure implements Smoothable {
     return true;
   }
 
-  async screwdriverAct(user: Mob, tool: Item) {
+  override async screwdriverAct(user: Mob, tool: Item) {
     if (this.reinf && this.state === 2) {
       // Screwing it back in place... or out of the frame
     }
@@ -245,7 +245,7 @@ export class Window extends Structure implements Smoothable {
     user.toChat(`<span class='notice'>You ${this.anchored ? "fasten" : "unfasten"} the window ${this.anchored ? "to" : "from"} the floor.</span>`);
     return true;
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (this.anchored) return false;
     user.toChat(`<span class='notice'>You begin to disassemble ${escapeHtml(this.name)}...</span>`);
     if (!(await tool.useTool(this, user, 30, 75)) || this.destroyed) return true;
@@ -360,13 +360,13 @@ export class Table extends Structure implements Smoothable {
     return super.mouseDrop(dropped, user);
   }
 
-  async screwdriverAct(user: Mob, tool: Item) {
+  override async screwdriverAct(user: Mob, tool: Item) {
     if (!this.deconstructionReady) return false;
     user.toChat("<span class='notice'>You start disassembling the table...</span>");
     if (await tool.useTool(this, user, 20, 50)) this.deconstruct(true);
     return true;
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     if (!this.deconstructionReady) return false;
     user.toChat("<span class='notice'>You start deconstructing the table...</span>");
     if (await tool.useTool(this, user, 40, 50)) {
@@ -514,7 +514,7 @@ export class Chair extends Structure {
     this.dir = turnDir(this.dir, 90);
     for (const m of this.buckledMobs) m.dir = this.dir;
   }
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     tool.playSound("sound/items/ratchet.ogg", 50, true);
     this.deconstruct();
     return true;
@@ -537,7 +537,7 @@ export class Girder extends Structure {
   override type = "/obj/structure/girder";
   override density = true;
   reinforced = false;
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You start disassembling the girder...</span>");
     if (await tool.useTool(this, user, 40, 100)) {
       const s = world.spawn("/obj/item/stack/sheet/metal", this.getTurf()) as any;
@@ -761,7 +761,7 @@ export class Closet extends Structure {
     this.updateIcon();
   }
 
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (this.secure && user.adjacent(this)) {
       this.toggleLock(user);
       return true;
@@ -769,7 +769,7 @@ export class Closet extends Structure {
     return false;
   }
 
-  async welderAct(user: Mob, tool: Item) {
+  override async welderAct(user: Mob, tool: Item) {
     if (!this.canWeldShut || this.opened || !(tool as any).isOn?.()) return false;
     user.toChat(`<span class='notice'>You begin ${this.welded ? "unwelding" : "welding"} ${escapeHtml(this.name)}...</span>`);
     if (!(await tool.useTool(this, user, 40, 50)) || this.opened) return true;
@@ -844,7 +844,7 @@ export class Closet extends Structure {
 export class Sign extends Structure {
   override type = "/obj/structure/sign";
   override density = false;
-  async wrenchAct(user: Mob, tool: Item) {
+  override async wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You start unfastening the sign...</span>");
     if (await tool.useTool(this, user, 40, 50)) this.qdel();
     return true;

@@ -61,7 +61,7 @@ export class BarSign extends Structure {
     const d = barSigns().find((x) => x.path === path);
     if (d) this.chosen = this.setSign(d);
   }
-  screwdriverAct(user: Mob) {
+  override screwdriverAct(user: Mob) {
     if (!this.panelOpen) {
       user.toChat("<span class='notice'>You open the maintenance panel.</span>");
       this.setSign(signDef("/datum/barsign/hiddensigns/signoff"));

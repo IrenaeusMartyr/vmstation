@@ -13,7 +13,7 @@ import { registerType } from "../../engine/registry";
 import { Carbon, Human, randomizeHuman } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Cyborg, Silicon } from "../mobs/silicon";
-import { Clothing } from "../items/items";
+import { Clothing, Gloves } from "../items/items";
 import { Structure } from "../objects/structures";
 import { Cell } from "../combat/weapons";
 import { Apc } from "../power/apc";
@@ -552,7 +552,7 @@ export class NinjaSuit extends Clothing {
   }
 }
 
-export class NinjaGloves extends Clothing {
+export class NinjaGloves extends Gloves {
   override type = "/obj/item/clothing/gloves/space_ninja";
   draining = false;
   candrain = false;
@@ -571,10 +571,20 @@ export class NinjaGloves extends Clothing {
     return out;
   }
 
-  /** Touch(): drains what it touches. True ends the click; a drain of nothing, a hack or a shock goes on to the hand */
-  async touch(A: Atom): Promise<boolean> {
+  /** Touch(): drain what's touched, while worn with the suit. A drain of something ends the click; a drain of nothing,
+   *  a hack or a shock goes on to attack_hand() */
+  override touch(A: Atom, proximity: boolean): boolean | Promise<boolean> {
+    if (!this.candrain || this.draining) return false;
+    // Only works while worn
+    if (!(this.loc instanceof Human)) return false;
+    if (!(this.loc.slots.wear_suit instanceof NinjaSuit)) return false;
+    if (A.isTurf() || !proximity) return false;
+    return this.drain(A);
+  }
+  private async drain(A: Atom): Promise<boolean> {
     const H = this.loc as Human;
     const suit = H.slots.wear_suit as NinjaSuit;
+    world.events.emit("touched", A, H, null);
     this.draining = true;
     const drained = await ninjadrainAct(A, suit, H, this);
     this.draining = false;
@@ -713,18 +723,6 @@ async function ninjadrainAct(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): P
   }
   return NinjaDrain.Invalid;
 }
-
-// human/UnarmedAttack(): the gloves' Touch() comes before the hand, and the hand goes on if they don't end the click
-world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
-  if (!(user instanceof Human) || user.stat !== Stat.Conscious || user.getActiveHeld() || target.isTurf() || !user.adjacent(target)) return;
-  if (user.missingLimbs.has(user.activeHand === 0 ? "l_arm" : "r_arm")) return;
-  const G = user.slots.gloves;
-  if (!(G instanceof NinjaGloves) || !G.candrain || G.draining || !(user.slots.wear_suit instanceof NinjaSuit)) return;
-  result.handled = true;
-  void G.touch(target).then((ended) => {
-    if (!ended && !user.destroyed && !target.destroyed) world.events.emit("resumeUnarmedAttack", user, target);
-  });
-});
 
 // ---- the energy net ----
 /** /obj/structure/energy_net: thirty seconds, then off to the holding facility */

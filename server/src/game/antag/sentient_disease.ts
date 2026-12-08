@@ -6,7 +6,7 @@
 // spending them on symptoms and on the cough, sneeze and secrete abilities.
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
-import { Mob, Stat } from "../../engine/mob";
+import { Mob, Stat, type ClickParams } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
@@ -26,7 +26,6 @@ import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
-import type { ClickParams } from "../click";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, pickNTake, shuffle, timeText } from "../util";
@@ -522,17 +521,19 @@ export class SentientDisease extends Mob {
     if (T && T !== this.loc) this.forceMove(T);
   }
 
-  /** ClickOn() and DblClickOn() */
-  customClickOn(A: Atom, params: ClickParams): boolean {
-    if (params.dbl && A instanceof Living && this.hosts.has(A)) {
-      this.setFollowing(A);
-      return true;
-    }
+  /** DblClickOn(): a host is followed */
+  override dblClickOn(A: Atom, params: ClickParams) {
+    if (A instanceof Living && this.hosts.has(A)) this.setFollowing(A);
+    else super.dblClickOn(A, params);
+  }
+
+  /** ClickOn(): while free to move, a human can be picked as the first host */
+  override clickOn(A: Atom, params: ClickParams) {
     if (this.freemove && A instanceof Human) {
       this.client?.openWindow({ id: "alert:diseasehost", kind: "alert", title: "Select Host", width: 360, height: 150, data: { message: `Select ${e(A.name)} as your initial host?`, buttons: ["Yes", "No"], ui: "disease", action: "host", arg: "answer", extra: { id: A.id } } });
-      return true;
+      return;
     }
-    return false;
+    super.clickOn(A, params);
   }
 
   adaptCooldown() {

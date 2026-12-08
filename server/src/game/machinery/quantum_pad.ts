@@ -76,7 +76,7 @@ export class QuantumPad extends Machinery {
   }
 
   /** The open panel saves the pad to the multitool's buffer; closed, the pad links to the one in the buffer */
-  multitoolAct(user: Mob, tool: Item): boolean {
+  override multitoolAct(user: Mob, tool: Item): boolean {
     const M = tool as Item & { buffer?: unknown };
     if (this.panelOpen) {
       M.buffer = this;
@@ -243,7 +243,7 @@ export class QuantumKeycard extends Item {
     return out;
   }
 
-  altClick(user: Mob): boolean {
+  override altClick(user: Mob): boolean {
     if (!(user instanceof Living) || user.incapacitated() || !(user.adjacent(this) || user.holds(this))) {
       return false;
     }

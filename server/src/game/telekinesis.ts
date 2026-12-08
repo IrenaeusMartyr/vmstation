@@ -5,20 +5,17 @@
 // The grab disappears as soon as it isn't in a hand, its focus is out of range or anchored, or the user loses the gene.
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
-import type { Mob } from "../engine/mob";
+import { NOBLUDGEON, type Mob } from "../engine/mob";
 import { Movable } from "../engine/movable";
-import { Item } from "../engine/item";
+import { Item, ABSTRACT } from "../engine/item";
 import { registerType } from "../engine/registry";
 import { SSfastprocess } from "../controllers/subsystems";
 import { Carbon } from "./mobs/human";
 import { addHiddenprint } from "./forensics";
-import { meleeAttackChain, type ClickParams } from "./click";
 import { getDNA, hasDNA } from "./genetics/dna";
 import { TK } from "./genetics/mutation";
 
 const TK_MAXRANGE = 15;
-const NOBLUDGEON = 4;
-const ABSTRACT = 8;
 
 /** tkMaxRangeCheck() */
 export function tkMaxRangeCheck(user: Mob, target: Atom) {
@@ -31,18 +28,12 @@ export function tkMaxRangeCheck(user: Mob, target: Atom) {
   return true;
 }
 
-/** UnarmedAttack(A, 0): the user's empty-handed attack, from a distance */
-function unarmedAttack(user: Mob, A: Atom) {
-  if ((user as Mob & { unarmedAttackSpecial?(t: Atom, proximity?: boolean): boolean }).unarmedAttackSpecial?.(A, false)) return;
-  A.attackHand(user);
-}
-
 // atom/attack_tk(): by default, the user's unarmed attack
 world.events.on("attackTk", (A: Atom, user: Mob) => {
   if (user.stat || !tkMaxRangeCheck(user, A)) return;
   const T = A.getTurf();
   if (T) world.spawn("/obj/effect/temp_visual/telekinesis", T);
-  unarmedAttack(user, A);
+  user.unarmedAttack(A, false);
   addHiddenprint(A, user);
 });
 
@@ -114,7 +105,7 @@ export class TkGrab extends Item {
       this.applyFocusOverlay();
       const I = this.focus;
       // Copying the attack chain
-      if (this.tkUser) meleeAttackChain(I, this.tkUser, target, (params ?? {}) as unknown as ClickParams);
+      if (this.tkUser) I.meleeAttackChain(this.tkUser, target, params);
       if (this.checkIfFocusable(this.focus) && this.tkUser) this.tkUser.doAttackAnimation(target, this.focus);
     } else {
       this.applyFocusOverlay();

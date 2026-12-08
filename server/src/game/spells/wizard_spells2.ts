@@ -677,7 +677,7 @@ export class SpacetimeDist extends Obj {
     this.walkLink(user);
     return true;
   }
-  attackPaw(user: Mob) {
+  override attackPaw(user: Mob) {
     this.walkLink(user);
     return true;
   }

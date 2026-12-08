@@ -136,7 +136,7 @@ test("changeling", async () => {
   mute.use(user);
   assert.equal(ling.chosenSting, mute, "prepared");
   ling.chemCharges = 100;
-  world.events.emit("carbonAltClick", user, target, { handled: false });
+  user.altClickOn(target);
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(target.silent >= 30, "muted");
   assert.equal(ling.chemCharges, 100 - mute.chemicalCost);

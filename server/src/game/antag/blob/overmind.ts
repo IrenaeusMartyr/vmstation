@@ -7,7 +7,7 @@ import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
-import { Mob, Stat } from "../../../engine/mob";
+import { Mob, Stat, type ClickParams } from "../../../engine/mob";
 import { registerType } from "../../../engine/registry";
 import type { Player } from "../../../net/player";
 import { Living } from "../../mobs/living";
@@ -24,7 +24,6 @@ import { Objective } from "../objective";
 import { landmarks } from "../../jobs";
 import { log, LogCategory } from "../../../log";
 import { pick, rand, shuffle, timeText } from "../../util";
-import type { ClickParams } from "../../click";
 import { overminds, blobNodes, blobs, BLOB_REROLL_TIME, BLOB_SPREAD_COST, BLOB_ATTACK_REFUND, BLOB_REFLECTOR_COST, ROLE_BLOB } from "./globals";
 import { BlobStrain, makeStrain, validBlobstrains, strainName, factionOf } from "./strains";
 import { BlobStructure, BlobCore, BlobNode, BlobFactory, BlobShield, SSblobProcessing } from "./structures";
@@ -694,28 +693,31 @@ export class Overmind extends Mob {
 
   // ---------------------------------------------------------------- _onclick/overmind.dm
 
-  /** ClickOn(): click expands, middle click rallies, ctrl click shields, alt click removes */
-  customClickOn(A: Atom, params: ClickParams): boolean {
+  /** ClickOn(): the modified clicks, otherwise expand */
+  override clickOn(A: Atom, params: ClickParams) {
+    if (params.button === "middle") return this.middleClickOn(A);
+    if (params.shift) return this.shiftClickOn(A);
+    if (params.alt) return this.altClickOn(A);
+    if (params.ctrl) return this.ctrlClickOn(A);
     const T = A.getTurf();
-    if (params.button === "middle") {
-      if (T) this.rallySpores(T);
-      return true;
-    }
-    if (params.shift) {
-      this.examinate(A);
-      return true;
-    }
-    if (params.alt) {
-      if (T) this.removeBlob(T);
-      return true;
-    }
-    if (params.ctrl) {
-      if (T) this.createShield(T);
-      return true;
-    }
     if (T) this.expandBlob(T);
-    return true;
   }
+  /** MiddleClickOn(): rally the spores */
+  override middleClickOn(A: Atom) {
+    const T = A.getTurf();
+    if (T) this.rallySpores(T);
+  }
+  /** CtrlClickOn(): a shield */
+  override ctrlClickOn(A: Atom) {
+    const T = A.getTurf();
+    if (T) this.createShield(T);
+  }
+  /** AltClickOn(): remove a blob */
+  override altClickOn(A: Atom) {
+    const T = A.getTurf();
+    if (T) this.removeBlob(T);
+  }
+
 
   // ---------------------------------------------------------------- _onclick/hud/blob_overmind.dm
 

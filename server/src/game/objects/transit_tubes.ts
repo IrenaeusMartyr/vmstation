@@ -458,7 +458,7 @@ export class TransitTubeConstruct extends Structure {
     }
     this.changed();
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     this.runContextVerb(user, "rotate");
     return true;
   }

@@ -1,7 +1,7 @@
 // /turf - the floor (and walls, and space). One per tile, they never move.
-import { dirOffset } from "@vmstation/shared";
-import { Atom } from "./atom";
-import type { Movable } from "./movable";
+import { dirOffset, dirTo } from "@vmstation/shared";
+import { Atom, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
+import { LETPASSTHROW, type Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Area } from "./area";
 import { world } from "./world";
@@ -82,6 +82,62 @@ export class Turf extends Atom {
   getStep(dir: number): Turf | null {
     const [dx, dy] = dirOffset(dir);
     return world.turfAt(this.x + dx, this.y + dy, this.z);
+  }
+
+  /** Adjacent(): the same turf, or one step away with nothing on a border in between; diagonally, through either
+   * corner that can be passed (LETPASSTHROW things like tables don't count) */
+  override adjacent(neighbor: Atom, target: Atom | null = null, mover: Movable | null = null): boolean {
+    const T0 = neighbor.getTurf();
+    if (T0 === this) return true;
+    if (!T0 || T0.z !== this.z || Math.max(Math.abs(T0.x - this.x), Math.abs(T0.y - this.y)) > 1) return false;
+    // Non diagonal case: check for border blockages
+    if (T0.x === this.x || T0.y === this.y) {
+      return T0.clickCross(dirTo(T0.x, T0.y, this.x, this.y), true, target, mover) && this.clickCross(dirTo(this.x, this.y, T0.x, T0.y), true, target, mover);
+    }
+    // Diagonal case: through either of the two corners
+    const inDir = dirTo(T0.x, T0.y, this.x, this.y);
+    for (const d of [inDir & 3, inDir & 12]) {
+      // Could not leave T0 in that direction
+      if (!T0.clickCross(d, true, target, mover)) continue;
+      const T1 = T0.getStep(d);
+      if (!T1 || T1.density) continue;
+      // Couldn't enter or couldn't leave T1
+      if (!T1.clickCross(dirTo(T1.x, T1.y, this.x, this.y), false, target, mover) || !T1.clickCross(dirTo(T1.x, T1.y, T0.x, T0.y), false, target, mover)) continue;
+      // Could not enter this turf
+      if (!this.clickCross(dirTo(this.x, this.y, T1.x, T1.y), true, target, mover)) continue;
+      // We don't care about our own density
+      return true;
+    }
+    return false;
+  }
+
+  /** ClickCross(): uninterrupted airspace out of this turf that way. A dense border object facing that way blocks it,
+   * as does (unless borderOnly) any other dense object without LETPASSTHROW */
+  /** AllowClick(): someone standing on a turf can reach out of it */
+  override allowClick(): boolean {
+    return true;
+  }
+
+  /** IsObscured(): anything dense on it that stops clicks under it */
+  override isObscured(): boolean {
+    return this.contents.some((AM) => AM.flags1 & PREVENT_CLICK_UNDER_1 && AM.density);
+  }
+
+  clickCross(targetDir: number, borderOnly: boolean, targetAtom: Atom | null = null, mover: Movable | null = null): boolean {
+    for (const O of this.contents) {
+      if (!O.isType("/obj")) continue;
+      const step = this.getStep(targetDir);
+      if ((mover && step && O.canPass(mover, step, this)) || (!mover && !O.density)) continue;
+      // LETPASSTHROW is for anything you can click through
+      if (O === targetAtom || O === mover || ((O as Movable).passFlags & LETPASSTHROW)) continue;
+      if (O.flags1 & ON_BORDER_1) {
+        // Full tile windows are just diagonals mechanically
+        if (O.dir & targetDir || O.dir & (O.dir - 1)) return false;
+      } else if (!borderOnly) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** First thing that'd stop `mover` entering from `from`. null if the coast is clear */

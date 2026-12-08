@@ -69,7 +69,7 @@ export class StasisUnit extends Machinery {
     this.playSound(r ? "sound/machines/synth_yes.ogg" : "sound/machines/synth_no.ogg", 50, true);
     this.lastStasisSound = r;
   }
-  altClick(user: Mob) {
+  override altClick(user: Mob) {
     if (world.time < this.stasisCanToggle || !user.adjacent(this) || user.incapacitated()) return true;
     this.stasisEnabled = !this.stasisEnabled;
     this.stasisCanToggle = world.time + TOGGLE_COOLDOWN;
