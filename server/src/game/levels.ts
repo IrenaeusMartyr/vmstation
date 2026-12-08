@@ -2,6 +2,7 @@
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import { SSshuttle } from "./shuttle/emergency";
+import { setupMapTransitions } from "./space_transition";
 
 /** The traits a z-level is tagged with (ZTRAIT_*) */
 export enum LevelTrait {
@@ -25,7 +26,12 @@ function levelHas(z: number, trait: LevelTrait): boolean {
  * the first time something needs it, to spare every round the memory of a level that is rarely used.
  */
 export function emptySpace() {
-  return world.levelsWithTrait(LevelTrait.Empty)[0] ?? world.loadSpaceLevel("Empty Area", LevelTrait.Empty, 255, 255, []);
+  const existing = world.levelsWithTrait(LevelTrait.Empty)[0];
+  if (existing) return existing;
+  const level = world.loadSpaceLevel("Empty Area", LevelTrait.Empty, 255, 255, []);
+  // It joins the crosslinked levels, which are laid out again with it
+  setupMapTransitions();
+  return level;
 }
 
 /** is_station_level() */

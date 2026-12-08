@@ -67,6 +67,8 @@ export class Movable extends Atom {
   pulledBy: Movable | null = null;
   /** What we're pulling */
   pulling: Movable | null = null;
+  /** can_be_z_moved: carried over a space transition (off while being brought along behind the one pulling it) */
+  canBeZMoved = true;
   /** throwing: the throw under way while airborne */
   throwing: ThrownThing | null = null;
   /** thrownby: whoever last threw it */

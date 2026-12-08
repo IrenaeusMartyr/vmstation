@@ -1,6 +1,7 @@
 // Turfs! Space, floors, walls, lava, the whole floor plan.
 // Ported from code/game/turfs/** (the parts that actually do things)
-import type { Overlay } from "@vmstation/shared";
+import { turnDir, type Overlay } from "@vmstation/shared";
+import { log, LogCategory } from "../../log";
 import { Turf } from "../../engine/turf";
 import { MovementType, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
@@ -161,11 +162,12 @@ export class OpenTurf extends Turf {
 }
 
 /** space. Cold, dark, and full of carp */
-/** level traits that are crosslinked through space */
-export const SPACE_LINKED = ["station", "space"];
-
 export class Space extends OpenTurf {
   override type = "/turf/open/space";
+  /** Near a linked level's edge: where drifting on takes you (set by setup_map_transitions) */
+  destinationX = 0;
+  destinationY = 0;
+  destinationZ = 0;
   override footstep = null;
   override intact = false;
   override temperature = 2.7;
@@ -179,21 +181,46 @@ export class Space extends OpenTurf {
     this.layer = 1.8;
   }
 
-  /** Drifting off the edge of space takes you to another space level, like the original's crosslinked z-levels */
-  override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
-    super.entered(thing, oldLoc);
-    if (thing.anchored || thing.isType("/obj/effect") || thing.isType("/mob/dead") || world.loading) return;
-    const lvl = world.level(this.z);
-    if (!lvl || !SPACE_LINKED.includes(lvl.trait)) return;
-    const edge = this.x <= 1 || this.y <= 1 || this.x >= lvl.width || this.y >= lvl.height;
-    if (!edge) return;
-    const others = world.levels.filter((l) => SPACE_LINKED.includes(l.trait) && l.z !== this.z);
-    if (!others.length) return;
-    const to = pick(others);
-    // Come out the opposite side, a few tiles in so you don't bounce straight back
-    const fx = (v: number, max: number, toMax: number) => (v <= 1 ? toMax - 3 : v >= max ? 4 : Math.round((v / max) * toMax));
-    const dest = world.turfAt(fx(this.x, lvl.width, to.width), fx(this.y, lvl.height, to.height), to.z);
-    if (dest && !dest.density) thing.forceMove(dest);
+  /** Entered(): drifting into the edge of a linked level carries you (and what you pull) on to where it leads */
+  override entered(A: Movable, oldLoc: import("../../engine/atom").Atom | null) {
+    super.entered(A, oldLoc);
+    if (A.loc !== this) return;
+    if (!this.destinationZ || !this.destinationX || !this.destinationY || A.pulledBy || !A.canBeZMoved) return;
+    let tx = this.destinationX;
+    let ty = this.destinationY;
+    let DT = world.turfAt(tx, ty, this.destinationZ);
+    let itercount = 0;
+    // Extend towards the centre of the map, looking for a better place to arrive
+    while (DT && (DT.density || DT.area.isType("/area/shuttle"))) {
+      if (itercount++ >= 100) {
+        log(LogCategory.Game, `SPACE Z-TRANSIT ERROR: Could not find a safe place to land ${A.name} within 100 iterations.`);
+        break;
+      }
+      tx += tx < 128 ? 1 : -1;
+      ty += ty < 128 ? 1 : -1;
+      DT = world.turfAt(tx, ty, this.destinationZ);
+    }
+    if (!DT) return;
+    const AM = A.pulling;
+    A.forceMove(DT);
+    if (AM) {
+      const T = A.getTurf()?.getStep(turnDir(A.dir, 180));
+      AM.canBeZMoved = false;
+      if (T) AM.forceMove(T);
+      (A as Movable & { startPulling?(t: Movable): void }).startPulling?.(AM);
+      AM.canBeZMoved = true;
+    }
+    // On the new level, carry on drifting once a diagonal move has finished
+    setTimeout(() => A.newtonianMove(A.inertiaDir), 0);
+  }
+
+  /** attack_ghost(): a ghost clicking the edge goes where it leads */
+  override attackGhost(user: Mob): boolean {
+    if (this.destinationZ) {
+      const T = world.turfAt(this.destinationX, this.destinationY, this.destinationZ);
+      if (T) user.forceMove(T);
+    }
+    return false;
   }
 
   override attackBy(item: Item, user: Mob): boolean {

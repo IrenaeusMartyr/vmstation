@@ -1,5 +1,6 @@
 // Boots the game layer: registers every content module, wires the hooks the net layer uses,
 // loads the station map. import order matters a bit (base classes before subclasses)
+import { setupMapTransitions } from "./space_transition";
 import { cluwnify } from "./cluwne";
 import { world } from "../engine/world";
 import { loadTypetree } from "../engine/typetree";
@@ -574,6 +575,8 @@ export async function bootGame() {
       warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
     }
   }
+  // SSmapping: the levels linked through space are laid out
+  setupMapTransitions();
   info(`game booted in ${Date.now() - t0}ms`);
   Master.initAll();
 }
