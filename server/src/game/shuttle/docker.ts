@@ -1,69 +1,90 @@
-// The shuttle navigation computer, from code/modules/shuttle/navigation_computer.dm
-// (/obj/machinery/computer/camera_advanced/shuttle_docker). Using it hands you a remote eye showing the shuttle's
-// footprint: green where it would fit, red where it wouldn't. Rotate it, then Place to drop a custom docking port
-// (shuttleId_custom) there, which the shuttle's own console can then fly to.
-import { NORTH, EAST, SOUTH, WEST, dirOffset } from "@vmstation/shared";
+// The shuttle navigation computer (modules/shuttle/navigation_computer.dm): an advanced camera console whose eye shows
+// the shuttle's footprint, green where it would fit and red where it wouldn't. Rotate it, jump between the docks it
+// knows and the navigation beacons, then Place to set its custom docking port (shuttleId_custom) there, which the
+// shuttle's own console can then fly to. Hidden shuttles' landing spots show as they were before they landed, and
+// a landing on top of one is refused only once it's been aimed at.
+import { NORTH, EAST, SOUTH, WEST } from "@vmstation/shared";
 import type { Overlay, Appearance } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { Mob, type MobAction } from "../../engine/mob";
+import type { Mob, MobAction } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { Computer } from "../machinery/computer";
+import { NOPOWER, BROKEN } from "../machinery/machinery";
+import { CameraAdvanced, RemoteEye, UseStatic } from "../machinery/camera_advanced";
+import { LevelTrait } from "../levels";
 import { Living } from "../mobs/living";
+import { prompts } from "../input";
+import { displayTimeText } from "../util";
+import { VIEW_HALF_W } from "../../net/player";
 import { SSshuttle } from "./emergency";
-import { DockingPort, docks, type Shuttle } from "./shuttle";
-import { log, LogCategory } from "../../log";
+import { navigationBeacons } from "./navigation_beacon";
+import { DockingPort, docks, dockedAt, dockOverlap, hiddenShuttleTurfs, portCoords, turfKey, type DockOverlap, type Shuttle } from "./shuttle";
 
 const ANGLE: Record<number, number> = { [NORTH]: 0, [EAST]: 90, [SOUTH]: 180, [WEST]: 270 };
 const DIR_AT: Record<number, number> = { 0: NORTH, 90: EAST, 180: SOUTH, 270: WEST };
 const norm = (a: number) => ((a % 360) + 360) % 360;
-/** The way a shuttle is facing right now */
+/** The way a shuttle's port is facing right now */
 function shuttleDir(sh: Shuttle) {
   return DIR_AT[norm((ANGLE[sh.templateDir] ?? 0) + sh.angle)] ?? NORTH;
 }
 /** turn(dir, -90): clockwise */
 const turnCW = (dir: number) => DIR_AT[norm((ANGLE[dir] ?? 0) + 90)] ?? NORTH;
 
-const CLEAR = 0, BLOCKED = 1;
-/** whitelist_turfs */
-const WHITELIST = ["/turf/open/space", "/turf/open/floor/plating", "/turf/open/lava"];
+/** SHUTTLE_DOCKER_*: what a landing spot (or one turf of it) comes to */
+export enum DockerLanding {
+  Clear = 1,
+  BlockedByHiddenPort = 2,
+  Blocked = 3,
+}
 
-/** /mob/camera/aiEye/remote/shuttle_docker: only its user sees it, along with the footprint */
-export class DockerEye extends Mob {
+/** ABOVE_NORMAL_TURF_LAYER, the footprint's */
+const FOOTPRINT_LAYER = 2.08;
+
+/** One of placement_images: a footprint tile's offset from the eye, and its colour */
+interface PlacementImage {
+  dx: number;
+  dy: number;
+  state: "red" | "green";
+}
+
+/** /mob/camera/aiEye/remote/shuttle_docker: only its user sees it, with the footprint and the spot designated last */
+export class DockerEye extends RemoteEye {
   override type = "/mob/camera/aiEye/remote/shuttle_docker";
-  override density = false;
-  origin: ShuttleDocker | null = null;
-  /** placement_images: offsets from the eye, and whether each is clear */
-  footprint: { dx: number; dy: number; clear: boolean }[] = [];
-  /** placed_images: the footprint of the spot designated last */
-  placed: { x: number; y: number; z: number }[] = [];
-  override initialize() {
-    super.initialize();
-    this.icon = "icons/mob/cameramob";
-    this.iconState = "";
-    this.mouseOpacity = 0;
+  override useStatic = UseStatic.None;
+  placementImages: PlacementImage[] = [];
+  placedImages: { x: number; y: number; z: number }[] = [];
+
+  /** No one else sees it (INVISIBILITY_ABSTRACT, as a camera mob) */
+  override eyeInvisibility = 101;
+
+  private get console() {
+    return this.origin as ShuttleDocker | null;
   }
-  visibleTo(m: Mob) {
-    return m === this.origin?.user;
+
+  /** setLoc(): every move rechecks the landing spot */
+  protected override eyeMoved() {
+    this.console?.checkLandingSpot();
   }
+
   override buildOverlays(): Overlay[] {
-    const out: Overlay[] = this.footprint.map((f) => ({ icon: "icons/effects/alphacolors", state: f.clear ? "green" : "red", px: f.dx * 32, py: f.dy * 32, alpha: 128 }));
-    for (const p of this.placed) if (p.z === this.z) out.push({ icon: "icons/effects/alphacolors", state: "blue", px: (p.x - this.x) * 32, py: (p.y - this.y) * 32, alpha: 96 });
+    const out: Overlay[] = [];
+    const console = this.console;
+    // SSshuttle.hidden_shuttle_turf_images, for a console that can't see hidden ports
+    if (console && !console.seeHidden) {
+      const range = console.viewRange;
+      for (const look of hiddenShuttleTurfs.values()) {
+        if (look.z !== this.z || Math.abs(look.x - this.x) > range || Math.abs(look.y - this.y) > range) continue;
+        out.push({ icon: look.icon, state: look.iconState, dir: look.dir, px: (look.x - this.x) * 32, py: (look.y - this.y) * 32, layer: 0 });
+      }
+    }
+    for (const p of this.placedImages) if (p.z === this.z) out.push({ icon: "icons/effects/alphacolors", state: "blue", px: (p.x - this.x) * 32, py: (p.y - this.y) * 32, layer: 1 });
+    for (const I of this.placementImages) out.push({ icon: "icons/effects/alphacolors", state: I.state, px: I.dx * 32, py: I.dy * 32, layer: 2 });
     return out;
   }
+
   override appearance(): Appearance {
-    return { ...super.appearance(), plane: 0, layer: 2.1 };
-  }
-  remoteMove(_user: Mob, dir: number) {
-    const t = this.getTurf();
-    if (!t) return;
-    const [dx, dy] = dirOffset(dir);
-    const dest = world.turfAt(t.x + dx, t.y + dy, t.z);
-    if (!dest) return;
-    this.glideMs = 50;
-    this.setLoc(dest, true);
-    this.origin?.checkLandingSpot();
+    return { ...super.appearance(), plane: 0, layer: FOOTPRINT_LAYER };
   }
 }
 
@@ -72,162 +93,279 @@ export const jamOnWardec = new Set<ShuttleDocker>();
 /** The white ship's, the merchant's and the caravan's */
 const JAMMED_ON_WARDEC = ["/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship", "/obj/machinery/computer/camera_advanced/shuttle_docker/merchant", "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"];
 
-export class ShuttleDocker extends Computer {
+/** GLOB.navigation_computers */
+const navigationComputers = new Set<ShuttleDocker>();
+
+/** The ids the old custom ports go by once a new one takes theirs (the original leaves them with none) */
+let oldPortCount = 0;
+
+/** /obj/machinery/computer/camera_advanced/shuttle_docker */
+export class ShuttleDocker extends CameraAdvanced {
   override type = "/obj/machinery/computer/camera_advanced/shuttle_docker";
+  protected override eyeType = "/mob/camera/aiEye/remote/shuttle_docker";
+  declare eyeobj: DockerEye | null;
   shuttleId = "";
   shuttlePortId = "";
   shuttlePortName = "custom location";
+  /** jumpto_ports: the docks it can jump to */
+  jumpPorts = new Set<string>();
+  /** The custom docking port placed by this console */
+  myPort: DockingPort | null = null;
+  /** The connected shuttle */
+  shuttlePort: Shuttle | null = null;
+  /** locked_traits: levels it can't designate on (the original's reserved level holds both of ours) */
+  lockedLevelTraits = [LevelTrait.Reserved, LevelTrait.Transit, LevelTrait.CentCom, LevelTrait.Away, LevelTrait.Reebe];
+  viewRange = 7;
   xOffset = 0;
   yOffset = 0;
+  /** whitelist_turfs: what it can land on */
+  landingTurfs = ["/turf/open/space", "/turf/open/floor/plating", "/turf/open/lava"];
   seeHidden = false;
-  /** CAMERA_LOCK_STATION: the eye stays on the station's levels */
-  lockStation = false;
+  designateTime = 0;
+  designatingTargetLoc: Turf | null = null;
   jammed = false;
-  myPort: DockingPort | null = null;
-  eye: DockerEye | null = null;
-  user: Mob | null = null;
-  /** The footprint's offsets from the eye, before any rotation by the user */
-  private baseFootprint: { dx: number; dy: number }[] = [];
+
+  /** Initialize(): its jump-to docks' levels are added to the ones it's locked to */
   override initialize() {
     super.initialize();
     const v = resolvedVars(this.type);
-    this.shuttleId = String(v.shuttleId ?? this.shuttleId);
-    this.shuttlePortId = String(v.shuttlePortId ?? (this.shuttleId ? `${this.shuttleId}_custom` : ""));
-    this.xOffset = Number(v.xOffset ?? 0);
-    this.yOffset = Number(v.yOffset ?? 0);
-    this.seeHidden = !!v.seeHidden;
-    this.lockStation = v.lockOverride !== undefined && v.lockOverride !== null;
+    if (v.jumptoPorts && typeof v.jumptoPorts === "object" && !Array.isArray(v.jumptoPorts)) {
+      for (const [id, on] of Object.entries(v.jumptoPorts)) if (on) this.jumpPorts.add(id);
+    }
+    navigationComputers.add(this);
+    for (const [id, S] of docks) if (this.jumpPorts.has(id) && !this.zLock.includes(S.z)) this.zLock.push(S.z);
     if (JAMMED_ON_WARDEC.some((t) => this.isType(t))) jamOnWardec.add(this);
   }
+
   override destroy() {
-    jamOnWardec.delete(this);
     super.destroy();
+    navigationComputers.delete(this);
+    jamOnWardec.delete(this);
   }
-  /** connect_to_shuttle(): a console still on its default shuttle takes the one it was loaded on */
-  connectToShuttle(port: Shuttle) {
-    if (this.shuttleId !== String(resolvedVars(this.type).shuttleId ?? "")) return;
-    this.shuttleId = port.id;
-    this.shuttlePortId = `${port.id}_custom`;
+
+  private findShuttle(): Shuttle | null {
+    return SSshuttle.getShuttle(this.shuttleId);
   }
-  shuttle(): Shuttle | null {
-    return SSshuttle.shuttles.get(this.shuttleId) ?? [...SSshuttle.shuttles.values()].find((s) => s.id === this.shuttleId) ?? null;
-  }
+
   override attackHand(user: Mob) {
-    if (!this.isOperational() || !(user instanceof Living)) return false;
     if (this.jammed) return user.toChat("<span class='warning'>The Syndicate is jamming the console!</span>"), true;
-    const sh = this.shuttle();
-    if (!sh) return user.toChat("<span class='warning'>Warning: Shuttle connection severed!</span>"), true;
-    if (this.user && this.user !== user) return user.toChat("<span class='warning'>The console is already in use!</span>"), true;
-    this.createEye(sh);
-    this.user = user;
-    user.eye = this.eye;
-    this.grantActions(user);
-    this.eye?.changed();
+    if (!this.shuttlePort && !this.findShuttle()) return user.toChat("<span class='warning'>Warning: Shuttle connection severed!</span>"), true;
+    return super.attackHand(user);
+  }
+
+  /** GrantActions(): the jump button only with docks to jump to, then Rotate and Place */
+  protected override hasJumpAction() {
+    return this.jumpPorts.size > 0;
+  }
+
+  protected override jumpName() {
+    return "Jump to Location";
+  }
+
+  protected override consoleActions(): MobAction[] {
+    return [
+      { id: "shuttledocker_rotate", name: "Rotate", icon: "icons/mob/actions/actions_mecha", state: "mech_cycle_equip_off", use: (m) => m instanceof Living && this.rotateLandingSpot() },
+      { id: "shuttledocker_place", name: "Place", icon: "icons/mob/actions/actions_mecha", state: "mech_zoom_off", use: (m) => m instanceof Living && void this.placeLandingSpot() },
+    ];
+  }
+
+  /** CreateEye(): the footprint, all red, from the shuttle's tiles on its own level */
+  override createEye() {
+    const port = this.findShuttle();
+    this.shuttlePort = port && port.tiles.length ? port : null;
+    if (!this.shuttlePort) return;
+    const eye = world.spawn<DockerEye>(this.eyeType, null);
+    eye.origin = this;
+    this.eyeobj = eye;
+    eye.dir = shuttleDir(this.shuttlePort);
+    const ox = this.shuttlePort.x + this.xOffset;
+    const oy = this.shuttlePort.y + this.yOffset;
+    for (const T of this.shuttlePort.turfs()) if (T.z === this.shuttlePort.z) eye.placementImages.push({ dx: T.x - ox, dy: T.y - oy, state: "red" });
+  }
+
+  /** give_eye_control(): the footprint and the hidden turfs shown, and the console's view range */
+  override giveEyeControl(user: Mob) {
+    super.giveEyeControl(user);
+    this.eyeobj?.updateIcon();
+    user.client?.setViewRange(this.viewRange);
+  }
+
+  /** remove_eye_control(): back to the default view */
+  override removeEyeControl(user: Mob) {
+    super.removeEyeControl(user);
+    this.eyeobj?.updateIcon();
+    user.client?.setViewRange(VIEW_HALF_W);
+  }
+
+  /** placeLandingSpot(): after the designate time, if it's still clear, the custom port goes under the eye */
+  async placeLandingSpot() {
+    const user = this.currentUser;
+    const eye = this.eyeobj;
+    const sh = this.shuttlePort;
+    if (this.designatingTargetLoc || !user || !eye || !sh) return;
+    let landingClear = this.checkLandingSpot();
+    if (this.designateTime && landingClear !== DockerLanding.Blocked) {
+      user.toChat(`<span class='warning'>Targeting transit location, please wait ${displayTimeText(this.designateTime)}...</span>`);
+      this.designatingTargetLoc = eye.getTurf();
+      const waitCompleted = await user.doAfter(this.designateTime, this.designatingTargetLoc, { needHands: false, extraChecks: () => this.canDesignateTarget() });
+      this.designatingTargetLoc = null;
+      if (!this.currentUser) return;
+      if (!waitCompleted) return user.toChat("<span class='warning'>Operation aborted.</span>");
+      landingClear = this.checkLandingSpot();
+    }
+    if (landingClear !== DockerLanding.Clear) {
+      if (landingClear === DockerLanding.Blocked) user.toChat("<span class='warning'>Invalid transit location</span>");
+      else user.toChat("<span class='warning'>Unknown object detected in landing zone. Please designate another location.</span>");
+      return;
+    }
+    // A one-use port, deleted once the shuttle flies off it, so the shuttle keeps what it needs to leave
+    if (this.myPort && dockedAt(String(this.myPort.mapId))) {
+      const docked = dockedAt(String(this.myPort.mapId))!;
+      const oldId = `${this.shuttlePortId}_old${++oldPortCount}`;
+      docks.delete(String(this.myPort.mapId));
+      this.myPort.deleteAfter = true;
+      this.myPort.mapId = oldId;
+      docks.set(oldId, this.myPort);
+      docked.currentDock = oldId;
+      this.myPort.name = `Old ${this.myPort.name}`;
+      this.myPort = null;
+    }
+    const at = world.turfAt(eye.x - this.xOffset, eye.y - this.yOffset, eye.z);
+    if (!this.myPort || this.myPort.destroyed) {
+      this.myPort = world.spawn<DockingPort>("/obj/docking_port/stationary", at, { mapId: this.shuttlePortId, name: this.shuttlePortName, width: sh.width, height: sh.height, dwidth: sh.dwidth, dheight: sh.dheight, hidden: sh.hidden });
+      docks.set(this.shuttlePortId, this.myPort);
+    } else this.myPort.forceMove(at);
+    this.myPort.dir = eye.dir;
+    eye.placedImages = eye.placementImages.map((I) => ({ x: eye.x + I.dx, y: eye.y + I.dy, z: eye.z }));
+    eye.updateIcon();
+    if (user.client) user.toChat("<span class='notice'>Transit location designated</span>");
     return true;
   }
-  /** CreateEye(): starts on the shuttle, showing its shape */
-  createEye(sh: Shuttle) {
-    const origin = world.turfAt(sh.x + this.xOffset, sh.y + this.yOffset, sh.z);
-    if (!this.eye || this.eye.destroyed) {
-      this.eye = world.spawn<DockerEye>("/mob/camera/aiEye/remote/shuttle_docker", origin);
-      this.eye.origin = this;
-    }
-    if (this.lockStation && !this.onStationLevel(this.eye.getTurf())) {
-      // Start over the station when the shuttle's somewhere else
-      const st = world.levelsWithTrait("station")[0];
-      if (st) this.eye.forceMove(world.turfAt(Math.round(st.width / 2), Math.round(st.height / 2), st.z));
-    }
-    this.eye.dir = shuttleDir(sh);
-    this.baseFootprint = sh.turfs().map((t) => ({ dx: t.x - (sh.x + this.xOffset), dy: t.y - (sh.y + this.yOffset) }));
-    this.eye.footprint = this.baseFootprint.map((f) => ({ ...f, clear: true }));
-    this.checkLandingSpot();
+
+  /** canDesignateTarget(): the eye still on the spot, and the console working */
+  canDesignateTarget() {
+    return !(!this.designatingTargetLoc || !this.currentUser || this.eyeobj?.loc !== this.designatingTargetLoc || this.stat & (NOPOWER | BROKEN));
   }
-  onStationLevel(t: Turf | null) {
-    return !!t && world.levelsWithTrait("station").some((l) => l.z === t.z);
-  }
-  grantActions(user: Mob) {
-    const acts: MobAction[] = [
-      { id: "docker_off", name: "End Camera View", icon: "icons/mob/actions/actions_silicon", state: "camera_off", use: (m) => this.removeEyeControl(m) },
-      { id: "docker_rotate", name: "Rotate", icon: "icons/mob/actions/actions_mecha", state: "mech_cycle_equip_off", use: () => this.rotateLandingSpot() },
-      { id: "docker_place", name: "Place", icon: "icons/mob/actions/actions_mecha", state: "mech_zoom_off", use: () => this.placeLandingSpot() },
-    ];
-    user.actions = [...user.actions.filter((a) => !a.id.startsWith("docker_")), ...acts];
-    user.updateHud();
-  }
-  removeEyeControl(user: Mob) {
-    if (user.eye === this.eye) user.eye = null;
-    user.actions = user.actions.filter((a) => !a.id.startsWith("docker_"));
-    user.updateHud();
-    if (this.user === user) this.user = null;
-    this.eye?.changed();
-  }
+
   /** rotateLandingSpot(): a quarter turn clockwise, offsets and all */
   rotateLandingSpot() {
-    const eye = this.eye;
+    const eye = this.eyeobj;
     if (!eye) return;
     eye.dir = turnCW(eye.dir);
-    eye.footprint = eye.footprint.map((f) => ({ dx: f.dy, dy: -f.dx, clear: f.clear }));
-    const t = this.xOffset;
-    this.xOffset = this.yOffset;
-    this.yOffset = -t;
+    for (const I of eye.placementImages) [I.dx, I.dy] = [I.dy, -I.dx];
+    [this.xOffset, this.yOffset] = [this.yOffset, -this.xOffset];
     this.checkLandingSpot();
   }
+
   /** checkLandingSpot(): colour each tile of the footprint and say whether the whole thing fits */
-  checkLandingSpot(): number {
-    const eye = this.eye;
-    const here = eye?.getTurf();
-    if (!eye || !here) return BLOCKED;
-    if (this.lockStation && !this.onStationLevel(here)) return BLOCKED;
-    const lvl = world.level(here.z);
-    if (!lvl || lvl.trait === "centcom" || lvl.trait === "transit" || lvl.trait === "away") return BLOCKED;
-    const sh = this.shuttle();
-    const mine = new Set(sh?.turfs() ?? []);
-    let result = CLEAR;
-    for (const f of eye.footprint) {
-      const t = world.turfAt(here.x + f.dx, here.y + f.dy, here.z);
-      f.clear = this.checkLandingTurf(t, mine, lvl.width, lvl.height) === CLEAR;
-      if (!f.clear) result = BLOCKED;
+  checkLandingSpot(): DockerLanding {
+    const eye = this.eyeobj;
+    const eyeturf = eye?.getTurf();
+    const sh = this.shuttlePort;
+    if (!eye || !eyeturf || !sh) return DockerLanding.Blocked;
+    const lvl = world.level(eyeturf.z);
+    if (!lvl || this.lockedLevelTraits.includes(lvl.trait as LevelTrait)) return DockerLanding.Blocked;
+    let result = DockerLanding.Clear;
+    const [x0, y0, x1, y1] = portCoords(sh, eye.x - this.xOffset, eye.y - this.yOffset, eye.dir);
+    const overlappers = dockOverlap(x0, y0, x1, y1, eye.z);
+    for (const I of eye.placementImages) {
+      const T = world.turfAt(eyeturf.x + I.dx, eyeturf.y + I.dy, eyeturf.z);
+      switch (this.checkLandingTurf(T, overlappers)) {
+        case DockerLanding.Clear:
+          I.state = "green";
+          break;
+        case DockerLanding.BlockedByHiddenPort:
+          I.state = "green";
+          if (result === DockerLanding.Clear) result = DockerLanding.BlockedByHiddenPort;
+          break;
+        default:
+          I.state = "red";
+          result = DockerLanding.Blocked;
+      }
     }
     eye.updateIcon();
     return result;
   }
-  checkLandingTurf(t: Turf | null, mine: Set<Turf>, maxX: number, maxY: number) {
+
+  /** checkLandingTurf(): the map's edge, the whitelisted turfs, and other docks' bounds */
+  checkLandingTurf(T: Turf | null, overlappers: Map<DockingPort, DockOverlap>): DockerLanding {
+    const sh = this.shuttlePort!;
+    const maxx = Math.max(...world.levels.map((l) => l.width));
+    const maxy = Math.max(...world.levels.map((l) => l.height));
     // Too close to the map edge is never allowed
-    if (!t || t.x <= 10 || t.y <= 10 || t.x >= maxX - 10 || t.y >= maxY - 10) return BLOCKED;
-    // Our own shuttle's tiles are fine to land over
-    if (mine.has(t)) return CLEAR;
-    if (!WHITELIST.some((w) => t.isType(w))) return BLOCKED;
-    // Another shuttle there, or another dock's footprint
-    if (t.area?.isType("/area/shuttle")) return BLOCKED;
-    for (const s of SSshuttle.shuttles.values()) if (s !== this.shuttle() && s.z === t.z && s.turfs().includes(t)) return BLOCKED;
-    return CLEAR;
-  }
-  /** placeLandingSpot(): drop (or move) our custom docking port under the eye */
-  placeLandingSpot() {
-    const eye = this.eye, user = this.user, sh = this.shuttle();
-    if (!eye || !user || !sh) return;
-    if (this.checkLandingSpot() !== CLEAR) return user.toChat("<span class='warning'>Invalid transit location</span>");
-    // The old port stays put while the shuttle sits on it; the new one takes the id
-    if (this.myPort && sh.currentDock === this.shuttlePortId) {
-      this.myPort.mapId = null;
-      this.myPort.name = `Old ${this.myPort.name}`;
-      docks.delete(this.shuttlePortId);
-      this.myPort = null;
+    if (!T || T.x <= 10 || T.y <= 10 || T.x >= maxx - 10 || T.y >= maxy - 10) return DockerLanding.Blocked;
+    // If it's one of our shuttle areas assume it's ok to be there
+    if (sh.turfs().some((S) => S.area === T.area)) return DockerLanding.Clear;
+    let result = DockerLanding.Clear;
+    // See if the turf is hidden from us
+    const hiddenTurfInfo = this.seeHidden ? undefined : hiddenShuttleTurfs.get(turfKey(T));
+    if (hiddenTurfInfo) result = DockerLanding.BlockedByHiddenPort;
+    if (this.landingTurfs.length) {
+      const turfType = hiddenTurfInfo ? hiddenTurfInfo.type : T.type;
+      if (!this.landingTurfs.some((w) => turfType === w || turfType.startsWith(`${w}/`))) return DockerLanding.Blocked;
     }
-    const at = world.turfAt(eye.x - this.xOffset, eye.y - this.yOffset, eye.z);
-    if (!at) return;
-    if (!this.myPort || this.myPort.destroyed) {
-      this.myPort = world.spawn<DockingPort>("/obj/docking_port/stationary", at, { mapId: this.shuttlePortId, name: this.shuttlePortName, width: sh.width, height: sh.height, dwidth: sh.dwidth, dheight: sh.dheight });
-      docks.set(this.shuttlePortId, this.myPort);
-    } else this.myPort.forceMove(at);
-    this.myPort.dir = eye.dir;
-    eye.placed = eye.footprint.map((f) => ({ x: eye.x + f.dx, y: eye.y + f.dy, z: eye.z }));
-    eye.updateIcon();
-    user.toChat("<span class='notice'>Transit location designated</span>");
-    log(LogCategory.Game, `${user.ckey} designated a landing spot for ${this.shuttleId} at ${at.x},${at.y},${at.z}`);
-    return true;
+    // Checking for overlapping dock boundaries
+    for (const [port, overlap] of overlappers) {
+      if (port === this.myPort) continue;
+      if (overlap.xs.has(T.x) && overlap.ys.has(T.y)) {
+        if (!this.seeHidden && port.hidden) result = DockerLanding.BlockedByHiddenPort;
+        else return DockerLanding.Blocked;
+      }
+    }
+    return result;
+  }
+
+  /** connect_to_shuttle(): a console still on its default shuttle takes the one it was loaded on; the dock it
+   * was loaded at is one it can jump to */
+  override connectToShuttle(port: Shuttle | null, dock: DockingPort | null, _idnum: number, override = false) {
+    if (port && (this.shuttleId === String(resolvedVars(this.type).shuttleId ?? "") || override)) {
+      this.shuttleId = port.id;
+      this.shuttlePortId = `${port.id}_custom`;
+    }
+    if (dock) this.jumpPorts.add(String(dock.mapId));
+  }
+
+  /** camera_jump/shuttle_docker: to a dock it knows on its levels, or an unlocked navigation beacon */
+  protected override async jump(user: Mob) {
+    const eye = this.eyeobj;
+    if (!eye || !(user instanceof Living)) return;
+    this.playSound("sound/machines/terminal_prompt_deny.ogg", 25, false);
+    const L = new Map<string, Turf | null>();
+    for (const [id, S] of docks) {
+      if (this.zLock.length && !this.zLock.includes(S.z)) continue;
+      if (this.jumpPorts.has(id)) L.set(`(${L.size})${S.name}`, S.getTurf());
+    }
+    for (const navBeacon of navigationBeacons) {
+      const lvl = world.level(navBeacon.z);
+      // The first beacon somewhere it can't go ends the list
+      if (!navBeacon.z || !lvl || this.lockedLevelTraits.includes(lvl.trait as LevelTrait)) break;
+      if (!navBeacon.locked) L.set(`(${L.size}) ${navBeacon.name} located: ${navBeacon.x} ${navBeacon.y} ${navBeacon.z}`, navBeacon.getTurf());
+      else L.set(`(${L.size}) ${navBeacon.name} locked`, null);
+    }
+    this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
+    const selected = await prompts.choose(user, "Choose location to jump to", [...L.keys()]);
+    if (this.destroyed || user.destroyed) return;
+    this.playSound("terminal_type", 25, false);
+    if (selected) {
+      const T = L.get(selected);
+      if (T) {
+        this.playSound("sound/machines/terminal_prompt_confirm.ogg", 25, false);
+        eye.setEyeLoc(T);
+        user.toChat(`<span class='notice'>Jumped to ${selected}</span>`);
+        user.client?.sendFx({ kind: "flash", duration: 300 });
+      }
+    } else this.playSound("sound/machines/terminal_prompt_deny.ogg", 25, false);
+  }
+
+  /** update_hidden_docking_ports(): a console that can't see hidden ports redraws them for its user */
+  updateHiddenDockingPorts() {
+    if (!this.seeHidden && this.currentUser?.client) this.eyeobj?.updateIcon();
   }
 }
+
+world.events.on("hiddenDockingPortsChanged", () => {
+  for (const C of navigationComputers) C.updateHiddenDockingPorts();
+});
 
 registerType("/obj/machinery/computer/camera_advanced/shuttle_docker", ShuttleDocker);
 registerType("/mob/camera/aiEye/remote/shuttle_docker", DockerEye);

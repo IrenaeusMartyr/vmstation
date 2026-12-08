@@ -29,19 +29,18 @@ test("pirates", async () => {
   const pilot = world.spawn<any>("/mob/living/carbon/human", docker.getTurf().getStep(2) ?? docker.getTurf());
   pilot.toChat = () => {};
   pilot.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
-  docker.lockStation = false;
   docker.attackHand(pilot);
-  assert.ok(docker.eye && pilot.eye === docker.eye, "eye control");
-  assert.ok(docker.eye.footprint.length > 50, "shuttle footprint");
-  docker.eye.forceMove(world.turfAt(70, 70, lvl.z));
-  pilot.useAction("docker_rotate");
-  pilot.useAction("docker_place");
+  assert.ok(docker.eyeobj && pilot.eye === docker.eyeobj, "eye control");
+  assert.ok(docker.eyeobj.placementImages.length > 50, "shuttle footprint");
+  docker.eyeobj.setEyeLoc(world.turfAt(70, 70, lvl.z));
+  pilot.useAction("shuttledocker_rotate");
+  await docker.placeLandingSpot();
   assert.ok(docks.has("pirateship_custom"), "custom dock designated");
   SSshuttle.moveToDock(sh, "pirateship_custom");
   assert.equal(sh.currentDock, "pirateship_custom", "docked at the custom spot");
   assert.ok(Math.abs(sh.x - 70) < 25 && Math.abs(sh.y - 70) < 25, "near where we aimed");
-  pilot.useAction("docker_off");
-  assert.notEqual(pilot.eye, docker.eye);
+  pilot.useAction("camera_off");
+  assert.notEqual(pilot.eye, docker.eyeobj);
 
   // Siphon: blockades the supply shuttle and drains the cargo budget (only at the station)
   scrambler.toggleOn(pilot);

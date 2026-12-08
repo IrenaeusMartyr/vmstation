@@ -10,12 +10,11 @@ import { Mob, Stat, type MobAction } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { subtypesOf } from "../../engine/typetree";
-import { dirOffset } from "@vmstation/shared";
 import { Machinery } from "../machinery/machinery";
-import { Computer } from "../machinery/computer";
 import { Human, Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { cameranet, type CameraChunk } from "../silicon/cameranet";
+import { cameranet } from "../silicon/cameranet";
+import { CameraAdvanced, INVISIBILITY_OBSERVER } from "../machinery/camera_advanced";
 import { Table } from "../objects/structures";
 import { doSparks } from "../effects/effects";
 import { spawnPointFor } from "../jobs";
@@ -296,115 +295,51 @@ registerUI("abductor_disguise", (p, action, params) => {
 
 // ---- the Human Observation Console (camera.dm) ----
 
-/** /mob/camera/aiEye/remote/abductor: sees what the station's cameras see */
-export class AbductorEye extends Mob {
-  override type = "/mob/camera/aiEye/remote";
-  override density = false;
-  origin: AbductorCamera | null = null;
-  visibleCameraChunks = new Set<CameraChunk>();
-  staticVisibilityRange = 16;
-  useStatic = 1;
-  override initialize() {
-    super.initialize();
-    this.icon = "icons/mob/cameramob";
-    this.iconState = "abductor_camera";
-    this.mouseOpacity = 0;
-    // INVISIBILITY_OBSERVER
-    this.invisibility = 60;
-  }
-  setEyeLoc(T: Turf | null) {
-    if (!T) return;
-    this.glideMs = 0;
-    this.setLoc(T, false);
-    cameranet.visibility([this]);
-  }
-  remoteMove(_user: Mob, dir: number) {
-    const t = this.getTurf();
-    if (!t) return;
-    const [dx, dy] = dirOffset(dir);
-    const dest = world.turfAt(t.x + dx, t.y + dy, t.z);
-    if (!dest) return;
-    this.glideMs = 50;
-    this.setLoc(dest, true);
-    cameranet.visibility([this]);
-  }
-  override destroy() {
-    for (const c of [...this.visibleCameraChunks]) c.remove(this);
-    super.destroy();
-  }
-}
-
-export class AbductorCamera extends Computer {
+/** /obj/machinery/computer/camera_advanced/abductor: an advanced camera console on the station's cameras (and the
+ * abductors' own), its eye visible to its user and to observers, with the pad and vest buttons */
+export class AbductorCamera extends CameraAdvanced {
   override type = "/obj/machinery/computer/camera_advanced/abductor";
   teamNumber = 0;
-  networks = ["ss13", "abductor"];
   console: AbductorConsole | null = null;
-  eyeobj: AbductorEye | null = null;
-  currentUser: Mob | null = null;
   override buildOverlays() {
     return [];
   }
 
-  override attackHand(user: Mob) {
-    if (!this.isOperational() || !(user instanceof Carbon)) return false;
-    if (this.currentUser && this.currentUser !== user) return void user.toChat("<span class='warning'>The console is already in use!</span>"), true;
-    if (!this.console) return false;
-    if (!this.eyeobj || this.eyeobj.destroyed) this.createEye();
-    this.giveEyeControl(user);
-    return true;
+  /** can_use(): abductors only */
+  override canUse(user: Mob) {
+    return isAbductor(user);
   }
 
-  /** CreateEye(): the eye starts at a station camera */
-  createEye() {
-    let start: Turf | null = null;
-    for (const C of world.instancesOf(Machinery)) {
-      if (!C.isType("/obj/machinery/camera") || !(C as Machinery & { canUse?(): boolean }).canUse?.()) continue;
-      const nets = ((C as Machinery & { network?: string[] }).network ?? []).map((n) => String(n).toLowerCase());
-      if (nets.some((n) => this.networks.includes(n))) {
-        start = C.getTurf();
-        break;
-      }
-    }
-    this.eyeobj = world.spawn<AbductorEye>("/mob/camera/aiEye/remote", null);
-    this.eyeobj.origin = this;
-    this.eyeobj.setEyeLoc(start ?? this.getTurf());
-  }
-
-  giveEyeControl(user: Mob) {
-    this.currentUser = user;
-    user.eye = this.eyeobj;
-    this.grantActions(user);
-  }
-
-  removeEyeControl(user: Mob) {
-    if (user.eye === this.eyeobj) user.eye = null;
-    user.actions = user.actions.filter((a) => !a.id.startsWith("abductor_cam_"));
-    user.updateHud();
-    if (this.currentUser === user) this.currentUser = null;
+  /** CreateEye(): the eye shows, as the abductor camera */
+  override createEye() {
+    super.createEye();
+    const eye = this.eyeobj!;
+    eye.visibleIcon = true;
+    eye.icon = "icons/mob/cameramob";
+    eye.iconState = "abductor_camera";
+    eye.eyeInvisibility = INVISIBILITY_OBSERVER;
   }
 
   /** GrantActions(): the camera's own actions, then the console's */
-  grantActions(user: Mob) {
+  protected override consoleActions(): MobAction[] {
     const icon = "icons/mob/actions/actions_minor_antag";
-    const C = this.console!;
+    const C = this.console;
+    if (!C) return [];
     const eyeTurf = () => this.eyeobj?.getTurf() ?? null;
     const visible = (t: Turf | null) => {
       if (!t) return false;
       cameranet.getCameraChunk(t.x, t.y, t.z);
       return cameranet.checkTurfVis(t);
     };
-    const acts: MobAction[] = [
-      { id: "abductor_cam_off", name: "End Camera View", icon: "icons/mob/actions/actions_silicon", state: "camera_off", use: (m) => this.removeEyeControl(m) },
+    return [
       // Send To: everyone on the pad, to where the eye is, if a camera sees it
-      { id: "abductor_cam_in", name: "Send To", icon, state: "beam_down", use: () => { const t = eyeTurf(); if (C.pad && visible(t)) C.pad.padToLoc(t!); } },
-      { id: "abductor_cam_out", name: "Retrieve", icon, state: "beam_up", use: () => C.teleporterRetrieve() },
-      { id: "abductor_cam_self", name: "Send Self", icon, state: "beam_down", use: (m) => { const t = eyeTurf(); if (C.pad && visible(t) && m instanceof Living) C.pad.mobToLoc(t!, m); } },
-      { id: "abductor_cam_vest", name: "Switch Vest Mode", icon, state: "vest_mode", use: () => C.flipVest() },
-      { id: "abductor_cam_disguise", name: "Switch Vest Disguise", icon, state: "vest_disguise", use: (m) => C.selectDisguise(m, true) },
-      { id: "abductor_cam_drop", name: "Set Experiment Release Point", icon, state: "set_drop", use: (m) => C.setDroppoint(eyeTurf(), m) },
+      { id: "abductor_cam_in", name: "Send To", icon, state: "beam_down", use: (m) => { const t = eyeTurf(); if (m instanceof Carbon && C.pad && visible(t)) C.pad.padToLoc(t!); } },
+      { id: "abductor_cam_out", name: "Retrieve", icon, state: "beam_up", use: (m) => m instanceof Carbon && C.teleporterRetrieve() },
+      { id: "abductor_cam_self", name: "Send Self", icon, state: "beam_down", use: (m) => { const t = eyeTurf(); if (m instanceof Carbon && C.pad && visible(t)) C.pad.mobToLoc(t!, m); } },
+      { id: "abductor_cam_vest", name: "Switch Vest Mode", icon, state: "vest_mode", use: (m) => m instanceof Carbon && C.flipVest() },
+      { id: "abductor_cam_disguise", name: "Switch Vest Disguise", icon, state: "vest_disguise", use: (m) => m instanceof Carbon && C.selectDisguise(m, true) },
+      { id: "abductor_cam_drop", name: "Set Experiment Release Point", icon, state: "set_drop", use: (m) => m instanceof Carbon && C.setDroppoint(eyeTurf(), m) },
     ];
-    user.actions = [...user.actions.filter((a) => !a.id.startsWith("abductor_cam_")), ...acts];
-    user.updateHud();
   }
 
   /** IsScientist() */
@@ -412,11 +347,6 @@ export class AbductorCamera extends Computer {
     return !!(H as Living).hasTrait?.(ABDUCTOR_SCIENTIST_TRAINING);
   }
 }
-// Walking away from the console ends the remote view (remove_eye_control)
-world.events.on("mobMoved", (m: Mob) => {
-  const eye = m.eye;
-  if (eye instanceof AbductorEye && eye.origin && !m.adjacent(eye.origin)) eye.origin.removeEyeControl(m);
-});
 
 // ---- the experimentation machine (experiment.dm) ----
 
@@ -693,5 +623,4 @@ registerType("/obj/machinery/abductor/console", AbductorConsole);
 registerType("/obj/machinery/computer/camera_advanced/abductor", AbductorCamera);
 registerType("/obj/machinery/abductor/experiment", AbductorExperiment);
 registerType("/obj/machinery/abductor/gland_dispenser", GlandDispenser);
-registerType("/mob/camera/aiEye/remote", AbductorEye);
 registerType("/obj/structure/table/optable/abductor", AbductorOptable);

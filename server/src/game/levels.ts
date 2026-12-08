@@ -13,6 +13,8 @@ export enum LevelTrait {
   /** Hyperspace for moving shuttles, which the original keeps on its reserved level */
   Transit = "transit",
   Away = "away",
+  /** The City of Cogs */
+  Reebe = "reebe",
   /** SSmapping.empty_space: the level with no ruins, for ships that arrive from deep space */
   Empty = "empty",
 }

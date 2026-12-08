@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { NORTH, SOUTH, EAST, WEST, turnDir } from "@vmstation/shared";
 import { Obj, EMAGGED } from "../../engine/obj";
+import { escapeHtml } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { MOVE_FORCE_EXTREMELY_STRONG, type Movable } from "../../engine/movable";
@@ -64,6 +65,14 @@ export class DockingPort extends Obj {
   dheight = 0;
   jsonKey: string | null = null;
   roundstartTemplate: string | null = null;
+  /** hidden: kept off the navigation computers' screens */
+  hidden = false;
+  /** delete_after: a one-use port, gone once its shuttle flies off */
+  deleteAfter = false;
+  /** return_coords(): the corners of the rectangle the port covers, set down at x, y facing dir */
+  returnCoords(x = this.x, y = this.y, dir = this.dir): [number, number, number, number] {
+    return portCoords(this, x, y, dir);
+  }
   override initialize() {
     super.initialize();
     this.invisibility = 101;
@@ -78,6 +87,76 @@ export class DockingPort extends Obj {
 
 /** SSshuttle.stationary, by id */
 export const docks = new Map<string, DockingPort>();
+
+/** A port's size, and where it sits within it */
+interface PortBounds {
+  width: number;
+  height: number;
+  dwidth: number;
+  dheight: number;
+}
+
+/** return_coords(): x0, y0, x1, y1, the bounding corners of a port's rectangle set down at x, y facing dir */
+export function portCoords(port: PortBounds, x: number, y: number, dir: number): [number, number, number, number] {
+  // byond's sin and cos functions are inaccurate. This is faster and perfectly accurate
+  let cos = 1;
+  let sin = 0;
+  if (dir === WEST) [cos, sin] = [0, 1];
+  else if (dir === SOUTH) [cos, sin] = [-1, 0];
+  else if (dir === EAST) [cos, sin] = [0, -1];
+  const { width, height, dwidth, dheight } = port;
+  return [x + -dwidth * cos - -dheight * sin, y + -dwidth * sin + -dheight * cos, x + (-dwidth + width - 1) * cos - (-dheight + height - 1) * sin, y + (-dwidth + width - 1) * sin + (-dheight + height - 1) * cos];
+}
+
+/** The x and y values two rectangles share (get_overlap()) */
+export interface DockOverlap {
+  xs: Set<number>;
+  ys: Set<number>;
+}
+
+function spanOf(a: number, b: number) {
+  const out = new Set<number>();
+  for (let i = Math.min(a, b); i <= Math.max(a, b); i++) out.add(i);
+  return out;
+}
+
+/** get_dock_overlap(): every stationary port on a level whose rectangle meets this one */
+export function dockOverlap(x0: number, y0: number, x1: number, y1: number, z: number): Map<DockingPort, DockOverlap> {
+  const out = new Map<DockingPort, DockOverlap>();
+  const xs0 = spanOf(x0, x1), ys0 = spanOf(y0, y1);
+  for (const port of new Set(docks.values())) {
+    if (port.destroyed || port.z !== z) continue;
+    const [a, b, c, d] = port.returnCoords();
+    const xs = new Set([...spanOf(a, c)].filter((x) => xs0.has(x)));
+    const ys = new Set([...spanOf(b, d)].filter((y) => ys0.has(y)));
+    if (xs.size && ys.size) out.set(port, { xs, ys });
+  }
+  return out;
+}
+
+/** What a hidden shuttle's landing turf looked like before it landed: navigation computers keep showing that */
+export interface HiddenTurf {
+  x: number;
+  y: number;
+  z: number;
+  type: string;
+  icon: string;
+  iconState: string;
+  dir: number;
+}
+
+/** A turf's place, which outlasts the turf itself changing */
+export const turfKey = (T: { x: number; y: number; z: number }) => `${T.x},${T.y},${T.z}`;
+
+/** SSshuttle.hidden_shuttle_turfs: the turfs hidden shuttles sit on, as they looked before, by place */
+export const hiddenShuttleTurfs = new Map<string, HiddenTurf>();
+
+/** update_hidden_docking_ports(): unhide some turfs, hide others, and tell the navigation computers */
+export function updateHiddenDockingPorts(removeTurfs: string[] | null, addTurfs: Turf[] | null) {
+  if (removeTurfs) for (const k of removeTurfs) hiddenShuttleTurfs.delete(k);
+  if (addTurfs) for (const T of addTurfs) hiddenShuttleTurfs.set(turfKey(T), { x: T.x, y: T.y, z: T.z, type: T.type, icon: T.icon, iconState: T.iconState, dir: T.dir });
+  world.events.emit("hiddenDockingPortsChanged");
+}
 let stationaryCount = 0;
 
 /**
@@ -166,6 +245,7 @@ interface PortVars {
   preferredDirection?: number;
   launchStatus?: LaunchStatus;
   movementForce?: { KNOCKDOWN: number; THROW: number };
+  hidden?: number | boolean;
 }
 
 /** The vars each kind of mobile docking port starts with (the typetree doesn't carry docking ports) */
@@ -297,6 +377,10 @@ export class Shuttle {
   launchStatus = LaunchStatus.NoLaunch;
   movementForce = { KNOCKDOWN: 3, THROW: 0 };
   engineCoeff = 1;
+  /** hidden: navigation computers can't see where it lands */
+  hidden = false;
+  /** hidden_turfs: the places it's hiding now */
+  hiddenTurfs: string[] = [];
   /** The covered area, perpendicular to and along the port's direction, and the port's place in it */
   width = 0;
   height = 0;
@@ -486,7 +570,11 @@ export class Shuttle {
     const spot = this.transitSpot();
     if (!spot) return;
     this.moveTo(spot.x, spot.y, transit.z, this.templateDir, null);
-    this.previous = S0;
+    const old = S0 ? docks.get(S0) : undefined;
+    if (old?.deleteAfter) {
+      docks.delete(S0!);
+      old.qdel();
+    } else this.previous = S0;
   }
 
   /** The middle of this shuttle's room on the hyperspace level, reserved for it if it has none */
@@ -619,6 +707,33 @@ export class Shuttle {
       }
       setArea(fresh, under?.area ?? world.getArea("/area/space"));
     }
+    // A hidden shuttle hides the turfs it lands on, as they looked before it landed
+    const newHiddenTurfs = this.hidden ? cargo.map((c) => world.turfAt(...this.worldPos(c.tile, x, y, angle), z)).filter((t): t is Turf => !!t) : null;
+    if (newHiddenTurfs) updateHiddenDockingPorts(null, newHiddenTurfs);
+    // The way the port faces before it docks
+    const shuttleDir = DIR_AT[((((ANGLE[this.templateDir] ?? 0) + this.angle) % 360) + 360) % 360] ?? NORTH;
+    for (const c of cargo) {
+      const [nx, ny] = this.worldPos(c.tile, x, y, angle);
+      const t = world.turfAt(nx, ny, z);
+      if (!t) continue;
+      // toShuttleMove(): the living where it lands are gibbed, loose things pushed on a step, the rest deleted.
+      // Other mobs (eyes, cameras) aren't affected, and neither are singularities short of Nar'Sie
+      for (const thing of [...t.contents] as Movable[]) {
+        if (isStationaryPort(thing)) continue;
+        if (thing instanceof Living) {
+          (thing.buckledTo as (Movable & { unbuckle?(m: Living): void }) | null)?.unbuckle?.(thing);
+          thing.pulledBy?.stopPulling();
+          thing.stopPulling();
+          thing.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} slams into ${escapeHtml(thing.name)}!</span>`);
+          log(LogCategory.Attack, `${thing.ckey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
+          SSblackbox.recordFeedback(FeedbackType.Tally, "shuttle_gib", 1, thing.type);
+          thing.gib();
+        } else if (thing.isType("/mob")) continue;
+        else if (thing.isType("/obj/singularity") && !thing.isType("/obj/singularity/narsie")) continue;
+        else if (!thing.anchored) thing.step(shuttleDir);
+        else thing.qdel();
+      }
+    }
     // 3. Land at the new spot
     this.underlying.clear();
     for (const c of cargo) {
@@ -626,16 +741,6 @@ export class Shuttle {
       const t = world.turfAt(nx, ny, z);
       if (!t) continue;
       this.underlying.set(`${nx},${ny}`, { type: t.type, area: t.area });
-      // Anything standing where we land gets crushed. The original gibbed mobs too. Don't stand in the dock
-      for (const thing of [...t.contents] as Movable[]) {
-        if (isStationaryPort(thing)) continue;
-        if (thing instanceof Living) {
-          thing.toChat("<span class='userdanger'>You are crushed by the arriving shuttle!</span>");
-          log(LogCategory.Attack, `${thing.ckey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
-          SSblackbox.recordFeedback(FeedbackType.Tally, "shuttle_gib", 1, thing.type);
-          thing.gib();
-        } else thing.qdel();
-      }
       const fresh = t.changeTurf(c.type, { dir: rotateDir(Number(c.vars.dir) || 2, deltaAngle) });
       if (Array.isArray(c.vars.decals)) (fresh as any).decals = c.vars.decals;
       // The air on the shuttle comes along for the ride
@@ -657,6 +762,10 @@ export class Shuttle {
     this.angle = angle;
     this.currentDock = dockId;
     for (const t of this.turfs()) airUpdateTurf(t, true);
+    if (newHiddenTurfs) {
+      updateHiddenDockingPorts(this.hiddenTurfs, null);
+      this.hiddenTurfs = newHiddenTurfs.map(turfKey);
+    }
     for (const m of moved) if (!m.destroyed) this.lateShuttleMove(m, movementDirection);
     log(LogCategory.Game, `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
   }
@@ -856,6 +965,7 @@ export class Shuttle {
     if (portVars.preferredDirection !== undefined) sh.preferredDirection = portVars.preferredDirection;
     if (portVars.launchStatus !== undefined) sh.launchStatus = portVars.launchStatus;
     if (portVars.movementForce) sh.movementForce = { ...portVars.movementForce };
+    sh.hidden = !!portVars.hidden;
     // The template's load(): the port covers the whole template, measured from where it sits
     switch (pdir) {
       case NORTH:

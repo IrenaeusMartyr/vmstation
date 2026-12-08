@@ -88,5 +88,26 @@ test("abductors", async () => {
   assert.ok(said.includes("Experimental gland detected"), said);
   assert.ok(gland.mindControl("Dance", sci), "mind controlled");
   assert.ok(gland.activeMindControl && victim.screenAlerts.has("mind_control"));
+
+  // The Human Observation Console (camera_advanced.dm): abductors only, its eye on a station camera, with the
+  // camera's buttons and the console's; observers see the eye, the crew don't; walking off ends it
+  const cam = consoleM.camera;
+  assert.ok(cam instanceof (await import("../src/game/machinery/camera_advanced")).CameraAdvanced, "an advanced camera console");
+  const stranger = human();
+  stranger.forceMove(world.turfAt(cam.x, cam.y - 1, cam.z));
+  cam.attackHand(stranger);
+  assert.equal(stranger.eye ?? null, null, "not for the crew");
+  agent.forceMove(world.turfAt(cam.x, cam.y - 1, cam.z));
+  cam.attackHand(agent);
+  const eye = cam.eyeobj;
+  assert.equal(agent.eye, eye);
+  assert.equal(eye.z, world.stationZ, "on the station");
+  assert.ok(["camera_off", "camera_jump", "abductor_cam_in", "abductor_cam_drop"].every((id) => agent.actions.some((a: any) => a.id === id)));
+  const ghost = world.spawn<any>("/mob/dead/observer", world.turfAt(eye.x, eye.y, eye.z));
+  assert.ok(eye.visibleTo(ghost) && !eye.visibleTo(victim) && eye.visibleTo(agent));
+  agent.forceMove(floor);
+  cam.checkEye(agent);
+  assert.equal(agent.eye, null);
+  assert.ok(!agent.actions.some((a: any) => a.id.startsWith("abductor_cam_") || a.id.startsWith("camera_")));
   void M;
 });
