@@ -21,6 +21,30 @@ test("emergency shuttle", async () => {
     SSshuttle.emergencyNoRecall = false;
   };
 
+  // Buying a replacement from a communications console, out of the cargo budget, once a round
+  const { departmentBudgets } = await import("../src/game/economy");
+  const here = world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density)!;
+  const comms = world.spawn<any>("/obj/machinery/computer/communications", here);
+  const captain = world.spawn<any>("/mob/living/carbon/human", here);
+  const told: string[] = [];
+  captain.toChat = (m: string) => told.push(m);
+  comms.authenticated = 2;
+  comms.uiAct(captain, "purchase_menu", {});
+  assert.ok(comms.uiData(captain).html.includes("Meta Station Emergency Shuttle | 4000 Credits"), "the catalogue");
+  assert.ok(!comms.uiData(captain).html.includes("Backup Shuttle"), "not for sale");
+  comms.uiAct(captain, "buyshuttle", { chosen_shuttle: "zeta" });
+  assert.equal(told.at(-1), "You have not met the requirements for purchasing this shuttle.");
+  departmentBudgets.CAR = 5000;
+  const old = SSshuttle.emergency!;
+  comms.uiAct(captain, "buyshuttle", { chosen_shuttle: "meta" });
+  assert.equal(SSshuttle.shuttlePurchased, true);
+  assert.equal(departmentBudgets.CAR, 1000);
+  assert.notEqual(SSshuttle.emergency, old, "replaced");
+  assert.equal(old.tiles.length, 0, "the old one ceased");
+  assert.ok(SSshuttle.emergency!.turfs().length > 0);
+  comms.uiAct(captain, "buyshuttle", { chosen_shuttle: "box" });
+  assert.equal(told.at(-1), "A replacement shuttle has already been purchased.");
+
   // Called on green it takes twice the call time; on red half
   security.level = "green";
   SSshuttle.request(null, "", false);

@@ -14,7 +14,7 @@ import { closeUIFor, openUI, type UIHost } from "../ui";
 import { SSshuttle, shuttleCallerList, ShuttleMode } from "../shuttle/emergency";
 import { isCentcomLevel, isReservedLevel, isStationLevel } from "../levels";
 import { commandName } from "../station_name";
-import { priorityAnnounce, minorAnnounce, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
+import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
 import { keycardState, makeMaintAllAccess, revokeMaintAllAccess } from "./keycard_auth";
 import { statusDisplays } from "./status_display";
 import { NOPOWER, BROKEN } from "./machinery";
@@ -23,11 +23,15 @@ import { IdCard } from "../items/items";
 import { log, LogCategory } from "../../log";
 import { ACCESS } from "../access";
 import { ChatType } from "@vmstation/shared";
+import { EMERGENCY_TEMPLATES, prerequisitesMet, templateShuttleId, type ShuttleTemplate } from "../shuttle/templates";
+import { SSmapping } from "../map_config";
+import { departmentBudgets } from "../economy";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 const op = (operation: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<A href='#' data-act='${operation}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</A>`;
 
-const STATE_DEFAULT = 1, STATE_CALLSHUTTLE = 2, STATE_CANCELSHUTTLE = 3, STATE_MESSAGELIST = 4, STATE_VIEWMESSAGE = 5, STATE_DELMESSAGE = 6, STATE_STATUSDISPLAY = 7, STATE_ALERT_LEVEL = 8, STATE_CONFIRM_LEVEL = 9, STATE_TOGGLE_EMERGENCY = 10;
+const STATE_DEFAULT = 1, STATE_CALLSHUTTLE = 2, STATE_CANCELSHUTTLE = 3, STATE_MESSAGELIST = 4, STATE_VIEWMESSAGE = 5, STATE_DELMESSAGE = 6, STATE_STATUSDISPLAY = 7, STATE_ALERT_LEVEL = 8, STATE_CONFIRM_LEVEL = 9, STATE_TOGGLE_EMERGENCY = 10, STATE_PURCHASE = 11;
 /** Deciseconds between messages to Central Command, shared by every console like the board's lastTimeUsed */
 const CC_COOLDOWN = 600;
 /** Deciseconds between announcements (SScommunications) */
@@ -157,6 +161,7 @@ export class CommsConsole extends Computer implements UIHost {
           if (this.authenticated === 2) {
             dat += "<BR><BR><B>Captain Functions</B>";
             dat += `<BR>[ ${op("announce", "Make a Captain's Announcement", {}, " data-prompt='Please choose a message to announce to the station crew.'")} ]`;
+            if (SSmapping.config.allowCustomShuttles) dat += `<BR>[ ${op("purchase_menu", "Purchase Shuttle")} ]`;
             dat += `<BR>[ ${op("changeseclevel", "Change Alert Level")} ]`;
             dat += `<BR>[ ${op("emergencyaccess", "Emergency Maintenance Access")} ]`;
             dat += `<BR>[ ${op("nukerequest", "Request Nuclear Authentication Codes", {}, " data-prompt='Please enter the reason for requesting the nuclear self-destruct codes. Misuse of the nuclear request system will not be tolerated under any circumstances.  Transmission does not guarantee a response.'")} ]`;
@@ -196,6 +201,15 @@ export class CommsConsole extends Computer implements UIHost {
         break;
       case STATE_TOGGLE_EMERGENCY:
         dat += this.emergencyPage("");
+        break;
+      case STATE_PURCHASE:
+        dat += `Budget: ${departmentBudgets.CAR} Credits.<BR><BR><b>Caution: Purchasing dangerous shuttles may lead to mutiny and/or death.</b><br><BR>`;
+        for (const S of EMERGENCY_TEMPLATES) {
+          if (S.canBeBought === false || S.creditCost === undefined) continue;
+          dat += `${e(S.name)} | ${S.creditCost} Credits<BR>${e(S.description ?? "")}<BR>`;
+          if (S.prerequisites) dat += `Prerequisites: ${e(S.prerequisites)}<BR>`;
+          dat += `${op("buyshuttle", "(<font color=red><i>Purchase</i></font>)", { chosen_shuttle: S.suffix })}<BR><BR>`;
+        }
         break;
     }
     dat += `<BR><BR>[ ${this.state !== STATE_DEFAULT ? `${op("main", "Main Menu")} | ` : ""}${op("close", "Close")} ]`;
@@ -329,6 +343,15 @@ export class CommsConsole extends Computer implements UIHost {
         if (this.authenticated === 2) {
           sound("terminal_prompt");
           this.makeAnnouncement(user, value, false);
+        }
+        return true;
+      case "purchase_menu":
+        this.state = STATE_PURCHASE;
+        return true;
+      case "buyshuttle":
+        if (this.authenticated === 2) {
+          const S = EMERGENCY_TEMPLATES.find((t) => t.suffix === params.chosen_shuttle);
+          if (S) this.buyShuttle(user, S);
         }
         return true;
       case "callshuttle":
@@ -507,6 +530,20 @@ export class CommsConsole extends Computer implements UIHost {
     return false;
   }
 
+  /** buyshuttle: a replacement emergency shuttle, paid for from the cargo budget */
+  private buyShuttle(user: Mob, S: ShuttleTemplate) {
+    if (SSshuttle.mode !== ShuttleMode.Recall && SSshuttle.mode !== ShuttleMode.Idle) return user.toChat("It's a bit late to buy a new shuttle, don't you think?");
+    if (SSshuttle.shuttlePurchased) return user.toChat("A replacement shuttle has already been purchased.");
+    if (!prerequisitesMet(S)) return user.toChat("You have not met the requirements for purchasing this shuttle.");
+    const cost = S.creditCost ?? Infinity;
+    if (departmentBudgets.CAR < cost) return user.toChat("Not enough credits.");
+    SSshuttle.shuttlePurchased = true;
+    SSshuttle.actionLoad(templateShuttleId(S));
+    departmentBudgets.CAR -= cost;
+    minorAnnounce(`${user.realName} has purchased ${S.name} for ${cost} credits.`, "Shuttle Purchase");
+    messageAdmins(`${user.ckey}/${user.realName} purchased ${S.name}.`);
+    SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_purchase", 1, S.name);
+  }
   respond(user: Mob, m: CommMessage | null, answer: number) {
     if (!m || !answer || m.possibleAnswers.length < answer || m.answered) return;
     m.answered = answer;

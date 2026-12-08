@@ -15,6 +15,7 @@ import type { UIHost } from "../ui";
 import { Intent } from "../../engine/mob";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { SSshuttle, ShuttleUnlock } from "../shuttle/emergency";
 import { sqlTime } from "../../database/db";
 
 export const IMPRINTER = 1;
@@ -312,6 +313,8 @@ export class RndConsole extends Computer implements UIHost {
     SSblackbox.recordFeedback(FeedbackType.Associative, "science_techweb_unlock", 1, { id: n.id, name: n.name, price: JSON.stringify({ "General Research": n.cost }), time: sqlTime(new Date()) });
     station.points -= n.cost;
     station.researched.add(n.id);
+    // The alien technology node unlocks the Zeta shuttle for purchase
+    if (n.id === "alientech") SSshuttle.shuttlePurchaseRequirementsMet.add(ShuttleUnlock.AlienTech);
     station.log.push({ name: n.name, cost: n.cost, who: (user as Mob & { realName?: string }).realName ?? user.name, where: this.getTurf()?.area?.name ?? "?" });
     this.say(`Researched ${n.name}.`);
     return true;

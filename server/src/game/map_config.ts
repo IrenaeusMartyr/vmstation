@@ -29,6 +29,8 @@ export class MapConfig {
   mapPath = "map_files/BoxStation";
   mapFile = "BoxStation.dmm";
   shuttles: Record<string, string> = { cargo: "cargo_box", ferry: "ferry_fancy", whiteship: "whiteship_box", emergency: "emergency_box" };
+  /** The captain can buy a replacement emergency shuttle */
+  allowCustomShuttles = true;
 
   /** LoadConfig(): false, with the reason logged, if the json is missing or malformed */
   loadConfig(filename: string, errorIfMissing: boolean): boolean {
@@ -53,6 +55,7 @@ export class MapConfig {
     if (!fs.existsSync(path.join(DATA, "maps", this.stationJson()))) return void warn(`Map file (${this.mapPath}/${this.mapFile}) does not exist!`), false;
     if (json.shuttles && typeof json.shuttles === "object") Object.assign(this.shuttles, json.shuttles);
     else if ("shuttles" in json) return void warn("map_config shuttles is not a list!"), false;
+    this.allowCustomShuttles = json.allow_custom_shuttles !== false;
     this.defaulted = false;
     return true;
   }

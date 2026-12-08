@@ -194,6 +194,36 @@ export class Shuttle {
     log(LogCategory.Game, `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
   }
 
+  /**
+   * jumpToNullSpace(): the shuttle and everything aboard simply cease, all but ghosts, landmarks and docking ports,
+   * and the spot it sat on is put back as it was
+   */
+  jumpToNullSpace() {
+    for (const tile of this.tiles) {
+      const [x, y] = this.worldPos(tile);
+      const t = world.turfAt(x, y, this.z);
+      if (!t) continue;
+      for (const thing of [...t.contents]) {
+        if (thing.isType("/mob/dead") || thing.isType("/obj/effect/landmark") || thing instanceof DockingPort) continue;
+        thing.qdel();
+      }
+      const under = this.underlying.get(`${x},${y}`);
+      const ports = t.contents.filter(isStationaryPort);
+      const kept = t.contents.filter((c) => !isStationaryPort(c));
+      t.contents = [];
+      const fresh = t.changeTurf(under?.type ?? "/turf/open/space");
+      for (const thing of [...ports, ...kept]) {
+        thing.loc = fresh;
+        if (!fresh.contents.includes(thing)) fresh.contents.push(thing);
+      }
+      setArea(fresh, under?.area ?? world.getArea("/area/space"));
+      airUpdateTurf(fresh, true);
+    }
+    this.underlying.clear();
+    this.tiles = [];
+    this.currentDock = null;
+  }
+
   /** First time placement from a template json */
   static fromTemplate(id: string, file: string, dock: DockingPort): Shuttle | null {
     const full = path.join(DATA, "maps", "shuttles", file.endsWith(".json") ? file : `${file}.json`);

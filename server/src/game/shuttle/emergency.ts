@@ -37,6 +37,12 @@ export enum ShuttleMode {
   Endgame = "endgame",
 }
 
+/** SHUTTLE_UNLOCK_*: what in-game events have unlocked shuttles for purchase */
+export enum ShuttleUnlock {
+  Bubblegum = "bubblegum",
+  AlienTech = "abductor",
+}
+
 /** ENGINES_START_TIME: the engines fire this long before launch */
 export const ENGINES_START_TIME = 100;
 /** CALL_SHUTTLE_REASON_LENGTH: the shortest reason accepted above green alert */
@@ -94,6 +100,10 @@ class ShuttleSubsystem extends Subsystem {
   emergencyNoRecall = false;
   /** Things blocking the emergency shuttle from leaving */
   hostileEnvironments = new Set<HostileEnvironment>();
+  /** A replacement escape shuttle has been bought this round */
+  shuttlePurchased = false;
+  /** shuttle_purchase_requirements_met */
+  readonly shuttlePurchaseRequirementsMet = new Set<ShuttleUnlock>();
   /** No transit off the station after the nuke goes off */
   lockdown = false;
   /** The launch sound has been played to those aboard */
@@ -129,6 +139,23 @@ class ShuttleSubsystem extends Subsystem {
   load(id: string, template: string, dock: DockingPort) {
     const sh = Shuttle.fromTemplate(id, template, dock);
     if (sh) this.shuttles.set(sh.id, sh);
+    return sh;
+  }
+
+  /**
+   * action_load(): the emergency shuttle replaced where it sits by a template, keeping its mode and timer (the
+   * shuttle and all aboard cease), and registered as the emergency shuttle
+   */
+  actionLoad(template: string): Shuttle | null {
+    const existing = this.emergency;
+    const dock = existing?.currentDock ? docks.get(existing.currentDock) : undefined;
+    if (!existing || !dock) return null;
+    existing.jumpToNullSpace();
+    this.shuttles.delete(existing.id);
+    const sh = Shuttle.fromTemplate("emergency", template, dock);
+    if (!sh) return null;
+    this.shuttles.set(sh.id, sh);
+    this.emergency = sh;
     return sh;
   }
 
