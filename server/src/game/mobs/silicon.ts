@@ -2025,6 +2025,7 @@ export class Cyborg extends Silicon {
     if (!item) return false;
     const i = this.held.indexOf(item);
     if (i >= 0) this.held[i] = null;
+    item.cyborgUnequip(this);
     this.updateHud();
     return true;
   }

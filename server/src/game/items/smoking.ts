@@ -446,7 +446,7 @@ export class Lighter extends Item {
     super.destroy();
   }
 
-  cyborgUnequip(_user: Mob) {
+  override cyborgUnequip(_user: Mob) {
     if (!this.lit) return;
     this.setLit(false);
   }

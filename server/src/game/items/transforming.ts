@@ -216,7 +216,7 @@ export class CyborgEnergySaw extends CyborgEnergySword {
     return false;
   }
   /** cyborg_unequip() */
-  cyborgUnequip(user: Mob) {
+  override cyborgUnequip(user: Mob) {
     if (!this.active) return;
     this.transformWeapon(user, true);
   }

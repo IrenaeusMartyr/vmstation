@@ -87,7 +87,7 @@ test("camera net", async () => {
   // Welding it off the wall leaves the assembly
   const welder = world.spawn<any>("/obj/item/weldingtool", at(8, 6));
   h.putInActiveHand(welder);
-  welder.toggle(h);
+  welder.attackSelf(h);
   h.doAfter = async () => true;
   await cam.welderAct(h, welder);
   assert.ok(cam.destroyed, "the camera came off");

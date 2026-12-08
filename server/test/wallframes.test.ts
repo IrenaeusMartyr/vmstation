@@ -48,7 +48,7 @@ test("wall frames", async () => {
     const ca = floor2.contents.find((c: any) => c.isType("/obj/structure/camera_assembly")) as any;
     assert.ok(ca && ca.dir === 2, "camera assembly mounted");
     const welder = give("/obj/item/weldingtool");
-    welder.toggle(h);
+    welder.attackSelf(h);
     await ca.attackBy(welder, h);
     assert.equal(ca.state, 2, "welded");
     const coil2 = give("/obj/item/stack/cable_coil");

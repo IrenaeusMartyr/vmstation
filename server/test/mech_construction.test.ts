@@ -14,7 +14,7 @@ test("mech construction", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.doAfter = async () => true;
   h.toChat = () => {};
-  h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   const flush = () => new Promise((r) => setTimeout(r, 5));
 
   const ch = world.spawn<any>("/obj/item/mecha_parts/chassis/ripley", at(5, 6));
@@ -41,7 +41,7 @@ test("mech construction", async () => {
     if (!i.destroyed && i.loc !== ch) h.unequip(i);
     return i;
   };
-  const welder = (i: any) => { i.welding = true; i.fuel = 20; };
+  const welder = (i: any) => { i.welding = true; };
 
   await use("/obj/item/wrench");
   await use("/obj/item/screwdriver");

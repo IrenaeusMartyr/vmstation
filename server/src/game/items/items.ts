@@ -24,7 +24,12 @@ import { Trait } from "../../engine/traits";
 import { ChatType } from "@vmstation/shared";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
-import { parentOf, resolvedVars, isSubtype } from "../../engine/typetree";
+import { parentOf, resolvedVars, isSubtype, initial } from "../../engine/typetree";
+import { Reagents } from "../reagents/holder";
+import { hotspotExpose } from "../atmos/air";
+import { dynExplosion } from "../explosion";
+import { messageAdmins } from "../announce";
+import { getBodypart, checkZone, BODYPART_ROBOTIC } from "../mobs/bodyparts";
 import type { Turf } from "../../engine/turf";
 import { prompts } from "../input";
 import { validWindowLocation, FULLTILE_WINDOW_DIR } from "../objects/window_location";
@@ -815,28 +820,85 @@ export class MetalSheet extends Stack {
 }
 
 // ---- tools ----
+/** Ticks a lit welder burns before it uses up a unit of fuel */
+const WELDER_FUEL_BURN_INTERVAL = 13;
+const FUEL = "/datum/reagent/fuel";
+const REFILLABLE = 1 << 2;
+const WELDER_OPENCONTAINER = (1 << 2) | (1 << 3) | (1 << 4);
+
+/** /obj/item/weldingtool (weldingtool.dm): welding fuel in its tank, burnt a unit every thirteen ticks while lit and
+ *  for each job; a screwdriver opens it to be refilled or built into a flamethrower; plasma in the tank blows it up
+ *  when it's switched on */
 export class Welder extends Item {
   override type = "/obj/item/weldingtool";
+  /** Whether or not the welding tool is on */
   welding = false;
   /** Whether the welder is secured or unsecured (able to attach rods to it to make a flamethrower) */
   status = true;
+  /** The max amount of fuel the welder can hold */
   maxFuel = 20;
-  fuel = 20;
+  changeIcons = true;
+  canOffProcess = false;
+  /** how powerful the emitted light is when used */
+  lightIntensity = 2;
+  progressFlashDivisor = 10;
+  /** when fuel was last removed */
+  burnedFuelFor = 0;
+  actiSound = "sound/items/welderactivate.ogg";
+  deacSound = "sound/items/welderdeactivate.ogg";
+  reagents!: Reagents;
+  reagentFlags = 0;
+
   override initialize() {
     super.initialize();
-    this.fuel = this.maxFuel;
+    this.reagents = new Reagents(this.maxFuel, this);
+    this.reagents.add(FUEL, this.maxFuel);
+    this.updateIcon();
   }
-  isOn() {
-    return this.welding && this.fuel > 0;
+
+  /** Open, beakers can pour into it */
+  get acceptsReagents() {
+    return !!(this.reagentFlags & REFILLABLE);
   }
-  /** ignition_effect(): a lit welder lights it for one unit of fuel. use_tool() with no delay: the start check, then the fuel */
-  override ignitionEffect(A: Atom, user: Mob): string {
-    if (!this.toolStartCheck(user, 1) || !this.use(1)) return "";
-    return `<span class='notice'>${escapeHtml(user.name)} casually lights ${escapeHtml(A.name)} with ${escapeHtml(this.name)}, what a badass.</span>`;
+
+  /** get_fuel() */
+  getFuel() {
+    return this.reagents.amount(FUEL);
   }
-  override attackSelf(user: Mob) {
-    this.toggle(user);
+
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    const base = String(initial(this.type, "iconState") ?? this.iconState);
+    if (this.changeIcons) {
+      const ratio = Math.ceil((this.getFuel() / this.maxFuel) * 4) * 25;
+      o.push({ icon: this.icon, state: `${base}${ratio}` });
+    }
+    // update_torch()
+    if (this.welding) o.push({ icon: this.icon, state: `${base}-on` });
+    return o;
   }
+  override updateIconState() {
+    const base = String(initial(this.type, "itemState") ?? "welder");
+    this.itemState = this.welding ? `${base}1` : base;
+  }
+
+  process() {
+    if (!this.welding) {
+      this.force = 3;
+      this.damtype = "brute";
+      this.updateIcon();
+      return this.canOffProcess ? undefined : PROCESS_KILL;
+    }
+    // Welders left on now use up fuel, but lets not have them run out quite that fast
+    this.force = 15;
+    this.damtype = "fire";
+    if (++this.burnedFuelFor >= WELDER_FUEL_BURN_INTERVAL) this.use(1);
+    this.updateIcon();
+    // This is to start fires. process() is only called if the welder is on.
+    if (this.loc?.isTurf()) hotspotExpose(this.loc as Turf, 700, 5);
+    return undefined;
+  }
+
   /** attackby(): a screwdriver unsecures it for a flamethrower, and a rod starts one */
   override attackBy(I: Item, user: Mob) {
     if (I.toolBehaviour === "screwdriver") this.flamethrowerScrewdriver(user);
@@ -845,13 +907,186 @@ export class Welder extends Item {
     this.updateIcon();
     return true;
   }
+
+  /** explode(): twenty plasma in a standard welder has a 4 power explosion */
+  explode() {
+    const T = this.getTurf();
+    const plasmaAmount = this.reagents.amount("/datum/reagent/toxin/plasma");
+    dynExplosion(T, plasmaAmount / 5, 0);
+    this.qdel();
+  }
+
+  /** attack(): on help or disarm, it mends the dents in the robotic limb being aimed at */
+  override attack(target: Mob, user: Mob): unknown {
+    if (!(target instanceof Human)) return super.attack(target, user);
+    const affecting = getBodypart(target, checkZone(user.zoneSelected));
+    if (!affecting || affecting.status !== BODYPART_ROBOTIC || user.intent === Intent.Harm) return super.attack(target, user);
+    return this.mendDents(target, user);
+  }
+  private async mendDents(H: Human, user: Mob) {
+    if (!(await this.useTool(H, user, 0, 50, 1))) return;
+    if (user === H) {
+      const where = escapeHtml(getBodypart(H, checkZone(user.zoneSelected))?.name ?? "limb");
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to fix some of the dents on ${escapeHtml(H.name)}'s ${where}.</span>`, `<span class='notice'>You start fixing some of the dents on your ${where}.</span>`);
+      if (!(await user.doAfter(50, H))) return;
+    }
+    const { itemHealRobotic } = await import("../mobs/limbs");
+    itemHealRobotic(H, user, 15, 0);
+  }
+
+  override afterAttack(O: Atom, user: Mob, proximity: boolean) {
+    if (!proximity) return;
+    const other = O as Atom & { reagents?: Reagents; reagentFlags?: number; acceptsReagents?: boolean };
+    if (!this.status && other.reagents && ((other.reagentFlags ?? 0) & REFILLABLE || other.acceptsReagents)) {
+      this.reagents.transferTo(other.reagents, this.reagents.total);
+      user.toChat(`<span class='notice'>You empty ${escapeHtml(this.name)}'s fuel tank into ${escapeHtml(O.name)}.</span>`);
+      this.updateIcon();
+    }
+    if (!this.isOn()) return;
+    this.use(1);
+    const location = user.getTurf();
+    if (location) hotspotExpose(location, 700, 50, true);
+    if (this.getFuel() <= 0) this.lightRange = 0;
+    if (O instanceof Living && O.igniteMob()) {
+      messageAdmins(`${escapeHtml(user.ckey ?? user.name)} set ${escapeHtml(O.ckey ?? O.name)} on fire with ${escapeHtml(this.name)}`);
+      log(LogCategory.Game, `${user.ckey ?? user.name} set ${O.ckey ?? O.name} on fire with ${this.name}`);
+    }
+  }
+
+  /** attack_self(): a rigged welder goes off as it's switched on */
+  override attackSelf(user: Mob) {
+    if (this.reagents.has("/datum/reagent/toxin/plasma")) {
+      messageAdmins(`${escapeHtml(user.ckey ?? user.name)} activated a rigged welder.`);
+      this.explode();
+    }
+    this.switchedOn(user);
+    if (this.welding) this.lightRange = this.lightIntensity;
+    this.updateIcon();
+  }
+
+  /** ignition_effect(): a lit welder lights it for one unit of fuel */
+  override ignitionEffect(A: Atom, user: Mob): string {
+    if (!this.toolStartCheck(user, 1) || !this.use(1)) return "";
+    return `<span class='notice'>${escapeHtml(user.name)} casually lights ${escapeHtml(A.name)} with ${escapeHtml(this.name)}, what a badass.</span>`;
+  }
+
+  /** use(): fuel for a job */
+  override use(used = 0) {
+    if (!this.isOn() || !this.checkFuel()) return false;
+    if (used) this.burnedFuelFor = 0;
+    if (this.getFuel() < used) return false;
+    this.reagents.remove(FUEL, used);
+    this.checkFuel();
+    return true;
+  }
+
+  /** check_fuel(): turns it off when the fuel runs out */
+  checkFuel(user: Mob | null = null) {
+    if (this.getFuel() <= 0 && this.welding) {
+      this.switchedOn(user);
+      this.updateIcon();
+      this.holder?.updateInhands();
+      return false;
+    }
+    return true;
+  }
+
+  /** switched_on(): flips it, if it's secured and has a unit of fuel to light with */
+  switchedOn(user: Mob | null) {
+    if (!this.status) return void user?.toChat(`<span class='warning'>${escapeHtml(this.name)} can't be turned on while unsecured!</span>`);
+    this.welding = !this.welding;
+    if (this.welding) {
+      if (this.getFuel() >= 1) {
+        user?.toChat(`<span class='notice'>You switch ${escapeHtml(this.name)} on.</span>`);
+        this.playSound(this.actiSound, 50, true);
+        this.force = 15;
+        this.damtype = "fire";
+        this.hitsound = "sound/items/welder.ogg";
+        this.updateIcon();
+        SSobj.processing.add(this);
+      } else {
+        user?.toChat("<span class='warning'>You need more fuel!</span>");
+        this.switchedOff();
+      }
+    } else {
+      user?.toChat(`<span class='notice'>You switch ${escapeHtml(this.name)} off.</span>`);
+      this.playSound(this.deacSound, 50, true);
+      this.switchedOff();
+    }
+  }
+
+  /** switched_off() */
+  switchedOff() {
+    this.welding = false;
+    this.lightRange = 0;
+    this.force = 3;
+    this.damtype = "brute";
+    this.hitsound = "swing_hit";
+    this.updateIcon();
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    const fuel = this.getFuel();
+    l.push(`It contains ${fuel} unit${fuel === 1 ? "" : "s"} of fuel out of ${this.maxFuel}.`);
+    return l;
+  }
+
+  override isHot(): number {
+    return this.welding ? this.heat : 0;
+  }
+
+  isOn() {
+    return this.welding;
+  }
+
+  /** tool_start_check(): the usual check, then a flash for whoever's next to it */
+  override toolStartCheck(user: Mob, amount = 0) {
+    const ok = this.toolUseCheck(user, amount);
+    if (ok && user instanceof Living && this.withinOne(user)) user.flashAct(this.lightIntensity);
+    return ok;
+  }
+
+  /** tool_check_callback(): the welding flashes them again every so often as the job goes on */
+  override toolCheckCallback(user: Mob, amount: number, extraChecks?: () => boolean) {
+    const ok = super.toolCheckCallback(user, amount, extraChecks);
+    if (ok && user instanceof Living && this.withinOne(user)) {
+      if (this.progressFlashDivisor === 0) {
+        user.flashAct(Math.min(this.lightIntensity, 1));
+        this.progressFlashDivisor = Number(initial(this.type, "progressFlashDivisor") ?? 10);
+      } else this.progressFlashDivisor--;
+    }
+    return ok;
+  }
+  private withinOne(user: Mob) {
+    const a = this.getTurf();
+    const b = user.getTurf();
+    return !!a && !!b && a.z === b.z && Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= 1;
+  }
+
+  /** tool_use_check(): it has to be lit, with enough fuel for the job */
+  override toolUseCheck(user: Mob, amount = 0) {
+    if (!this.isOn() || !this.checkFuel()) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} has to be on to complete this task!</span>`);
+      return false;
+    }
+    if (this.getFuel() >= amount) return true;
+    user.toChat("<span class='warning'>You need more welding fuel to complete this task!</span>");
+    return false;
+  }
+
   /** flamethrower_screwdriver(): only off; the industrial and emergency welders can't be opened */
   flamethrowerScrewdriver(user: Mob) {
     if (this.isType("/obj/item/weldingtool/largetank") || this.isType("/obj/item/weldingtool/mini")) return;
     if (this.welding) return void user.toChat("<span class='warning'>Turn it off first!</span>");
     this.status = !this.status;
-    if (this.status) user.toChat(`<span class='notice'>You resecure ${escapeHtml(this.name)} and close the fuel tank.</span>`);
-    else user.toChat(`<span class='notice'>${escapeHtml(this.name)} can now be attached, modified, and refuelled.</span>`);
+    if (this.status) {
+      user.toChat(`<span class='notice'>You resecure ${escapeHtml(this.name)} and close the fuel tank.</span>`);
+      this.reagentFlags &= ~WELDER_OPENCONTAINER;
+    } else {
+      user.toChat(`<span class='notice'>${escapeHtml(this.name)} can now be attached, modified, and refuelled.</span>`);
+      this.reagentFlags |= WELDER_OPENCONTAINER;
+    }
     addFingerprint(this, user);
   }
   /** flamethrower_rods(): an unsecured welder and a rod are the start of a flamethrower */
@@ -871,85 +1106,37 @@ export class Welder extends Item {
     user.toChat("<span class='notice'>You add a rod to a welder, starting to build a flamethrower.</span>");
     user.putInHands(F);
   }
-  toggle(user: Mob | null) {
-    if (!this.welding && !this.status) {
-      user?.toChat(`<span class='warning'>${escapeHtml(this.name)} can't be turned on while unsecured!</span>`);
-      return;
-    }
-    if (!this.welding && this.fuel <= 0) {
-      user?.toChat("<span class='warning'>You need more fuel!</span>");
-      return;
-    }
-    this.welding = !this.welding;
-    this.force = this.welding ? 15 : 3;
-    this.damtype = this.welding ? "fire" : "brute";
-    this.hitsound = this.welding ? "sound/items/welder.ogg" : "sound/weapons/genhit.ogg";
-    this.heat = this.welding ? 3800 : 0;
-    this.lightRange = this.welding ? 2 : 0;
-    this.lightColor = "#ffaa44";
-    this.iconState = this.welding ? `${this.baseIconState()}1` : this.baseIconState();
-    this.itemState = this.welding ? "welder1" : "welder";
-    user?.toChat(`<span class='notice'>You ${this.welding ? "switch on" : "switch off"} ${escapeHtml(this.name)}.</span>`);
-    this.playSound("sound/items/welderactivate.ogg", 50, true);
-    if (this.welding) SSobj.processing.add(this);
-    this.holder?.updateInhands();
+}
+
+/** /obj/item/weldingtool/largetank/cyborg: switched off when the module is put away */
+export class CyborgWelder extends Welder {
+  override type = "/obj/item/weldingtool/largetank/cyborg";
+  override cyborgUnequip(user: Mob) {
+    if (!this.isOn()) return;
+    this.switchedOn(user);
   }
-  private baseState: string | null = null;
-  baseIconState() {
-    if (!this.baseState) this.baseState = this.iconState.replace(/1$/, "");
-    return this.baseState;
+}
+
+/** /obj/item/weldingtool/abductor: whatever fuel it uses, it never runs out */
+export class AbductorWelder extends Welder {
+  override type = "/obj/item/weldingtool/abductor";
+  override process() {
+    if (this.getFuel() <= this.maxFuel) this.reagents.add(FUEL, 1);
+    return super.process();
   }
-  process() {
-    if (!this.welding) return PROCESS_KILL;
-    // Burns a bit of fuel just being on, like the original
-    this.fuel = Math.max(0, this.fuel - 0.05);
-    if (this.fuel <= 0) {
-      this.toggle(this.holder);
-      return PROCESS_KILL;
+}
+
+/** /obj/item/weldingtool/experimental: makes a unit of its own fuel every second, even off */
+export class ExperimentalWelder extends Welder {
+  override type = "/obj/item/weldingtool/experimental";
+  nextrefueltick = 0;
+  override process() {
+    const r = super.process();
+    if (this.getFuel() < this.maxFuel && this.nextrefueltick < world.time) {
+      this.nextrefueltick = world.time + 10;
+      this.reagents.add(FUEL, 1);
     }
-    return undefined;
-  }
-  /** tool_use_check(): it has to be lit, with enough fuel for the job */
-  override toolUseCheck(user: Mob, amount = 0) {
-    if (!this.isOn()) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} has to be on to complete this task!</span>`);
-      return false;
-    }
-    if (this.fuel >= amount) return true;
-    user.toChat("<span class='warning'>You need more welding fuel to complete this task!</span>");
-    return false;
-  }
-  /** use(): burn fuel for a job */
-  override use(used = 0) {
-    if (!this.isOn()) return false;
-    if (this.fuel < used) return false;
-    this.fuel -= used;
-    if (this.fuel <= 0) this.toggle(this.holder);
-    return true;
-  }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity) return;
-    // Refuel from a fuel tank
-    if (target.isType("/obj/structure/reagent_dispensers/fueltank")) {
-      if (this.welding) {
-        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} welds the fuel tank. that was a bad idea.</span>`);
-        (target as any).boom?.();
-        return;
-      }
-      this.fuel = this.maxFuel;
-      user.toChat("<span class='notice'>Welder refueled.</span>");
-      this.playSound("sound/effects/refill.ogg", 50, true);
-    }
-    // Lighting cigs and people on fire
-    if (this.isOn() && target instanceof Living && user.intent === Intent.Harm) {
-      target.adjustFireStacks(1);
-      target.igniteMob();
-    }
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(`It contains ${Math.round(this.fuel)} unit${this.fuel === 1 ? "" : "s"} of fuel out of ${this.maxFuel}.`);
-    return l;
+    return r;
   }
 }
 
@@ -1047,6 +1234,9 @@ registerType("/obj/item/pda", Pda);
 registerType("/obj/item/stack", Stack);
 registerType("/obj/item/stack/sheet/metal", MetalSheet);
 registerType("/obj/item/weldingtool", Welder);
+registerType("/obj/item/weldingtool/largetank/cyborg", CyborgWelder);
+registerType("/obj/item/weldingtool/abductor", AbductorWelder);
+registerType("/obj/item/weldingtool/experimental", ExperimentalWelder);
 registerType("/obj/item/flashlight", Flashlight);
 registerType("/obj/item/shard", Shard);
 registerType("/obj/item/trash", Trash);

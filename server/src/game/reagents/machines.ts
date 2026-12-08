@@ -13,7 +13,9 @@ import { Reagents, REAGENTS, reagentName } from "./holder";
 import { ReagentMethod } from "./reagent";
 import { ReagentContainer, GlassContainer, Snack } from "./containers";
 import { log, LogCategory } from "../../log";
-import { clamp, prob } from "../util";
+import { clamp, prob, pTheir } from "../util";
+
+const FUEL = "/datum/reagent/fuel";
 import { explosion } from "../explosion";
 
 export class ChemDispenser extends Machinery implements UIHost {
@@ -271,7 +273,31 @@ export class ReagentDispenserTank extends Structure {
     const t = this.getTurf();
     log(LogCategory.Game, `fuel tank exploded at ${t?.x},${t?.y}`);
     this.qdel();
-    if (t) (world as any).explosion?.(t, 0, 1, 5, 5);
+    if (t) explosion(t, 0, 1, 5, null, true, false, 5);
+  }
+  /** fueltank/attackby(): an unlit welder is refilled, a lit one sets the tank off */
+  override attackBy(I: Item, user: Mob) {
+    if (!this.isType("/obj/structure/reagent_dispensers/fueltank") || I.toolBehaviour !== "welder") return super.attackBy(I, user);
+    if (!this.reagents.has(FUEL)) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is out of fuel!</span>`);
+      return true;
+    }
+    const W = I as Item & { welding: boolean; maxFuel: number; reagents: Reagents };
+    if (!W.welding) {
+      if (W.reagents.has(FUEL, W.maxFuel)) {
+        user.toChat(`<span class='warning'>Your ${escapeHtml(W.name)} is already full!</span>`);
+        return true;
+      }
+      this.reagents.transferTo(W.reagents, W.maxFuel);
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} refills ${pTheir(user)} ${escapeHtml(W.name)}.</span>`, `<span class='notice'>You refill ${escapeHtml(W.name)}.</span>`);
+      this.playSound("sound/effects/refill.ogg", 50, true);
+      W.updateIcon();
+    } else {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} catastrophically fails at refilling ${pTheir(user)} ${escapeHtml(W.name)}!</span>`, "<span class='userdanger'>That was stupid of you.</span>");
+      log(LogCategory.Game, `${user.ckey ?? user.name} detonated a fuel tank via welding tool`);
+      this.boom();
+    }
+    return true;
   }
   override bulletAct(proj: any) {
     if (this.isType("/obj/structure/reagent_dispensers/fueltank") && (proj.damageType === "burn" || proj.damageType === "brute")) this.boom();

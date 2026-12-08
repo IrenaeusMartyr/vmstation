@@ -395,7 +395,7 @@ export class Item extends Obj {
     const delay = delayDs * this.toolspeed;
     this.playToolSound(target, volume);
     if (delay) {
-      const ok = await user.doAfter(delay, target, { extraChecks: () => this.toolUseCheck(user, amount) && (!extraChecks || extraChecks()) });
+      const ok = await user.doAfter(delay, target, { extraChecks: () => this.toolCheckCallback(user, amount, extraChecks) });
       if (!ok) return false;
     } else if (extraChecks && !extraChecks()) return false;
     if (amount && !this.use(amount)) return false;
@@ -407,6 +407,14 @@ export class Item extends Obj {
   /** tool_start_check(): called before use_tool when there is a delay (welders and stacks print why they can't) */
   toolStartCheck(user: Mob, amount = 0): boolean {
     return this.toolUseCheck(user, amount);
+  }
+
+  /** cyborg_unequip(): a cyborg put this module away */
+  cyborgUnequip(_user: Mob): void {}
+
+  /** tool_check_callback(): checked on every tick of the delay */
+  toolCheckCallback(user: Mob, amount: number, extraChecks?: () => boolean): boolean {
+    return this.toolUseCheck(user, amount) && (!extraChecks || extraChecks());
   }
 
   /** tool_use_check(): checked at the start and on every tick of the delay */

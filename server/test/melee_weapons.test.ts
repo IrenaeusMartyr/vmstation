@@ -190,10 +190,10 @@ test("melee weapons", async () => {
   const candle = world.spawn<any>("/obj/item/candle", at(-3, -3));
   candle.attackBy(welder, cook);
   assert.ok(!candle.lit, "an unlit welder lights nothing");
-  welder.toggle(cook);
-  const fuel = welder.fuel;
+  welder.attackSelf(cook);
+  const fuel = welder.getFuel();
   candle.attackBy(welder, cook);
-  assert.ok(candle.lit && candle.iconState === "candle1_lit" && welder.fuel < fuel, "lit, for a unit of fuel");
+  assert.ok(candle.lit && candle.iconState === "candle1_lit" && welder.getFuel() < fuel, "lit, for a unit of fuel");
   candle.wax = 1;
   candle.process();
   assert.ok(candle.destroyed && at(-3, -3).contents.some((c: any) => c.type === "/obj/item/trash/candle"), "burnt down");
