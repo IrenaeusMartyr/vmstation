@@ -252,7 +252,7 @@ export class NuclearSentiencePotion extends SentiencePotion {
   override afterSuccess(_user: Mob, sm: SimpleAnimal) {
     const imp = world.spawn<Item & { implant?(t: Mob, u: Mob | null): boolean }>("/obj/item/implant/radio/syndicate", null);
     imp.implant?.(sm, null);
-    (sm as SimpleAnimal & { accessCard?: Item }).accessCard = world.spawn("/obj/item/card/id/syndicate", sm);
+    sm.accessCard = world.spawn("/obj/item/card/id/syndicate", sm);
   }
 }
 registerUI("sentience", (p, action, params) => {

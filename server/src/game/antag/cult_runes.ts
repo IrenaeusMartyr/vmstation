@@ -20,7 +20,7 @@ import { isAwayLevel, isMiningLevel, isStationLevel } from "../levels";
 import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Silicon, Cyborg } from "../mobs/silicon";
-import { Observer, notifyGhosts } from "../mobs/observer";
+import { Observer, notifyGhosts, grabGhost } from "../mobs/observer";
 import { takeOverallDamage } from "../mobs/bodyparts";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { addDataHudTo, HudType, removeDataHudFrom } from "../huds";
@@ -86,13 +86,6 @@ function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, number>
   }
   usedKeys.set(inputKey, 1);
   return inputKey;
-}
-
-/** grab_ghost(): the body's ghost back into it, if it may re-enter */
-function grabGhost(M: Mob): void {
-  if (M.client) return;
-  const ghost = [...world.players].find((p) => p.mob instanceof Observer && p.mob.body === M && p.mob.canReenter);
-  ghost?.setMob(M);
 }
 
 /** uncuff(): handcuffs and legcuffs fall to the floor */

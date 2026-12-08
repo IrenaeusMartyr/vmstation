@@ -94,6 +94,14 @@ export class SimpleAnimal extends Living {
     return true;
   }
   override type = "/mob/living/simple_animal";
+  /** Innate access, on an internal ID card */
+  accessCard: (Item & { access: number[] }) | null = null;
+  getIdCard() {
+    return this.accessCard;
+  }
+  override getAccess(): number[] {
+    return this.accessCard?.access ?? [];
+  }
   iconLiving = "";
   iconDead = "";
   speak: string[] = [];

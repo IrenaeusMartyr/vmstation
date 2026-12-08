@@ -1,10 +1,10 @@
-// Bar table, trash bin, paper frames, puddle, geyser and plungers
+// Trash bin, paper frames, puddle, geyser and plungers
 import { test } from "node:test";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
 
-test("bar table, trash bin, paper frames, puddle and geyser", async () => {
+test("trash bin, paper frames, puddle and geyser", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   await bootGame();
@@ -14,18 +14,6 @@ test("bar table, trash bin, paper frames, puddle and geyser", async () => {
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
   h.doAfter = async () => true;
-
-  // bar table
-  const bar = world.spawn<any>("/obj/structure/table/wood/bar", spots[1]);
-  let thrown = false;
-  h.throwAt = () => (thrown = true);
-  bar.crossed(h, null);
-  assert.ok(thrown && said.some((m) => m.includes("No climbing on the bar")), "booted");
-  thrown = false;
-  h.job = "Bartender";
-  bar.crossed(h, null);
-  assert.ok(!thrown, "bar staff may");
-  h.job = null;
 
   // trash bin
   const bin = world.spawn<any>("/obj/structure/closet/crate/bin", spots[2]);

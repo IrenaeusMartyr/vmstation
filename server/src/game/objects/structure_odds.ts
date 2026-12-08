@@ -1,59 +1,20 @@
-// More structures: the bar table that boots off anyone who isn't bar staff (shuttle/special.dm), the large trash
-// bin that empties into a trash bag (crates/bins.dm), paper frame walls and doors (window.dm, mineral_doors.dm),
-// the puddle (watercloset.dm), and the geyser that a reinforced plunger starts (lavaland/geyser.dm).
+// More structures: the large trash bin that empties into a trash bag (crates/bins.dm), paper frame walls and doors
+// (window.dm, mineral_doors.dm), the puddle (watercloset.dm), and the geyser that a reinforced plunger starts (lavaland/geyser.dm).
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
-import type { Movable } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
-import { Structure, Table, Window } from "./structures";
+import { Structure, Window } from "./structures";
 import { Crate } from "../cargo/cargo";
 import { MineralDoor, ignite } from "./furniture";
 import { Sink } from "../machinery/station";
 import { Storage } from "../items/storage";
-import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
 import { Reagents } from "../reagents/holder";
-import { ACCESS } from "../access";
 import { SSobj } from "../../controllers/subsystems";
 import { rand } from "../util";
-
-/** get_edge_target_turf() */
-function edgeTarget(from: Atom, dir: number) {
-  const t = from.getTurf();
-  const lvl = t ? world.level(t.z) : null;
-  if (!t || !lvl) return null;
-  let x = t.x, y = t.y;
-  if (dir & 1) y = lvl.height;
-  if (dir & 2) y = 1;
-  if (dir & 4) x = lvl.width;
-  if (dir & 8) x = 1;
-  return world.turfAt(x, y, t.z);
-}
-
-/** The bar table: no climbing on the bar, please */
-export class BarTable extends Table {
-  override type = "/obj/structure/table/wood/bar";
-  bootDir = 1;
-  isBarstaff(m: Living) {
-    if (m instanceof Human && m.job === "Bartender") return true;
-    const id = (m as Living & { getIdCard?(): { access?: number[] } | null }).getIdCard?.();
-    return !!id?.access?.includes(ACCESS.cent_bar);
-  }
-  override crossed(thing: Movable, old: Atom | null) {
-    if (thing instanceof Living && !this.isBarstaff(thing)) {
-      thing.paralyze(40);
-      const target = edgeTarget(this, this.bootDir);
-      if (target) thing.throwAt(target, 5, 1, this);
-      thing.toChat("<span class='notice'>No climbing on the bar please.</span>");
-      return;
-    }
-    super.crossed(thing, old);
-  }
-}
 
 /** The large trash bin: a trash bag takes everything out of it */
 export class TrashBin extends Crate {
@@ -254,7 +215,6 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
   void t.plungerAct(item, user);
 });
 
-registerType("/obj/structure/table/wood/bar", BarTable);
 registerType("/obj/structure/closet/crate/bin", TrashBin);
 registerType("/obj/structure/window/paperframe", PaperFrame);
 registerType("/obj/structure/mineral_door/paperframe", PaperFrameDoor);

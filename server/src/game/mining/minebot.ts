@@ -58,7 +58,6 @@ export class MiningDrone extends HostileAnimal {
     this.setCollectBehavior();
   }
   radio: Radio | null = null;
-  accessCard: (Item & { access: number[] }) | null = null;
   /** Talking on the supply channel with ; or :u */
   talkIntoRadio(text: string, key: string, language: string): boolean {
     if (!this.radio) return false;
@@ -66,9 +65,6 @@ export class MiningDrone extends HostileAnimal {
     if (ch !== "Common" && !this.radio.channels[ch]) return false;
     broadcast(this.radio, this, text, language, FREQS[ch] ?? FREQS.Common);
     return true;
-  }
-  getIdCard() {
-    return this.accessCard;
   }
   override examine(user: Mob) {
     const out = super.examine(user);

@@ -224,6 +224,8 @@ export class Living extends Mob {
 
   override initialize() {
     super.initialize();
+    // status_flags GODMODE from the type: the godmode trait
+    if (this.statusFlags & StatusFlag.Godmode) this.traits.add(Trait.Godmode, "status_flags");
     if (this.uniqueName) {
       this.name = `${this.name} (${rand(1, 1000)})`;
       this.realName = this.name;

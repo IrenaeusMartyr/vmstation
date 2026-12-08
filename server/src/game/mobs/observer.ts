@@ -485,6 +485,13 @@ registerType("/mob/dead", Observer);
 registerType("/mob/dead/observer", Observer);
 
 /** The dead with a chat toggle on (CHAT_GHOSTEARS and friends): they get it from anywhere. Skips `except` */
+/** grab_ghost(): the body's ghost back into it, if it may re-enter */
+export function grabGhost(M: Mob): void {
+  if (M.client) return;
+  const ghost = [...world.players].find((p) => p.mob instanceof Observer && p.mob.body === M && p.mob.canReenter);
+  ghost?.setMob(M);
+}
+
 export function deadWith(pref: "ghostEars" | "ghostSight" | "ghostWhispers" | "ghostRadio" | "ghostPda", except: Iterable<Mob> = []): Mob[] {
   const skip = new Set(except);
   const out: Mob[] = [];

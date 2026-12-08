@@ -484,6 +484,13 @@ export class Shuttle {
 
   /** initiate_docking(): false if there's no such dock, or (unless forced) it can't dock there or move at all */
   initiateDocking(dockId: string | null, movementDirection = 0, force = false): boolean {
+    const docked = this.dock(dockId, movementDirection, force);
+    // The assault pod lands with a bang (transit isn't a dock here, so every docking counts)
+    if (this.portType === "/obj/docking_port/mobile/assault_pod") world.turfAt(this.x, this.y, this.z)?.playSound("sound/effects/explosion1.ogg", 50, true);
+    return docked;
+  }
+
+  private dock(dockId: string | null, movementDirection: number, force: boolean): boolean {
     const d = dockId ? docks.get(dockId) : undefined;
     if (!d) return false;
     if (dockedAt(dockId!) === this) {

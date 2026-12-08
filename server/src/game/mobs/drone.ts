@@ -119,8 +119,6 @@ export class Drone extends SimpleAnimal {
   hacked = false;
   flavortext: string | null = null;
   canBeHeld = true;
-  /** access_card: a captain's access, kept inside it */
-  accessCard: Item | null = null;
 
   override initialize() {
     super.initialize();
@@ -154,9 +152,6 @@ export class Drone extends SimpleAnimal {
     super.destroy();
   }
 
-  override getAccess(): number[] {
-    return (this.accessCard as (Item & { access?: number[] }) | null)?.access ?? [];
-  }
 
   /** Login() */
   override possessedBy(player: Player) {

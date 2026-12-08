@@ -683,7 +683,7 @@ export class Emitter extends PowerMachine {
   }
   override updateIconState() {
     if (this.active && this.powernet) this.iconState = this.powernet.avail >= this.activePowerUsage ? this.iconStateOn : this.iconStateUnderpowered;
-    else this.iconState = "emitter";
+    else this.iconState = String(initial(this.type, "iconState") ?? "emitter");
   }
   override powerChange() {
     this.updateIcon();
@@ -1048,4 +1048,18 @@ function displayJoules(j: number) {
 
 registerType("/obj/machinery/power/supermatter_crystal", Supermatter);
 registerType("/obj/machinery/power/emitter", Emitter);
+
+/** /obj/machinery/power/emitter/energycannon (awaymissions/mission_code/challenge.dm): welded down, always on, needing
+ * no power, and with no parts to refresh */
+export class EnergyCannon extends Emitter {
+  override type = "/obj/machinery/power/emitter/energycannon";
+  override initialize() {
+    super.initialize();
+    // Mapped welded (state = 2), not the wrenched an ordinary mapped emitter is set to
+    this.state = EMITTER_WELDED;
+    this.updateIcon();
+  }
+  override refreshParts() {}
+}
+registerType("/obj/machinery/power/emitter/energycannon", EnergyCannon);
 registerType("/obj/machinery/power/rad_collector", RadCollector);
