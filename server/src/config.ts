@@ -16,6 +16,11 @@ export interface AppSettings {
     /** FORCE_MAP: always load this station (a key of the map table in game/index.ts); empty loads data/next_map.json */
     map: string;
     lobbyCountdownSeconds: number; motd: string;
+    /** ROUND_END_COUNTDOWN: seconds between the round end report and the reboot */
+    roundEndCountdown: number;
+    /** ROUNDSTATSURL / GAMELOGURL: where the reboot message points players for the round's statistics or logs */
+    roundStatsUrl: string;
+    gameLogUrl: string;
   };
   auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
@@ -192,6 +197,9 @@ export function loadSettings(): AppSettings {
       map: env("MAP"),
       lobbyCountdownSeconds: num("LOBBY_SECONDS", 180),
       motd: env("MOTD"),
+      roundEndCountdown: num("ROUND_END_COUNTDOWN", 25),
+      roundStatsUrl: env("ROUNDSTATSURL"),
+      gameLogUrl: env("GAMELOGURL"),
     },
     auth: {
       discord: { clientId: env("DISCORD_CLIENT_ID"), clientSecret: env("DISCORD_CLIENT_SECRET"), redirectPath: env("DISCORD_REDIRECT_PATH", "/auth/discord/callback") },

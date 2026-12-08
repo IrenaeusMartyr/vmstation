@@ -627,7 +627,6 @@ game.playerConnected = (p: Player) => {
     p.inLobby = true;
     p.send(S2C.lobby, SSticker.lobbyPacket(p));
     showLoginMessages(p);
-    p.toChat(`<span class='notice'>Tip of the round: ${escapeHtml(SSticker.tip)}</span>`);
   }
   world.events.emit("playerConnected", p);
   // Admins get told

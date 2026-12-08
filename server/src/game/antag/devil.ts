@@ -39,7 +39,7 @@ import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
-import { landmarks, equipOutfit, spawnPointFor } from "../jobs";
+import { landmarks, equipOutfit, latejoinSpawnPoint } from "../jobs";
 import { getDNA } from "../genetics/dna";
 import { allStationAccess } from "../access";
 import { SSshuttle } from "../shuttle/emergency";
@@ -1662,7 +1662,7 @@ registerUI("codexgigas", (p, _action, params) => {
 // ---- the event ----
 /** create_event_devil(): a randomised body, off the arrivals shuttle unless told where */
 function createEventDevil(spawnLoc: Turf | null = null) {
-  const newDevil = world.spawn<Human>("/mob/living/carbon/human", spawnLoc ?? spawnPointFor("Assistant", true));
+  const newDevil = world.spawn<Human>("/mob/living/carbon/human", spawnLoc ?? latejoinSpawnPoint());
   randomizeHuman(newDevil);
   newDevil.updateIcon();
   return newDevil;
@@ -1681,7 +1681,7 @@ class DevilEvent extends GhostRole {
 
   protected override async spawnRole(): Promise<SpawnStatus> {
     // SSjob.latejoin_trackers: somewhere for them to arrive
-    if (!spawnPointFor("Assistant", true)) return SpawnStatus.MapError;
+    if (!latejoinSpawnPoint()) return SpawnStatus.MapError;
     const candidates = await this.getCandidates(SpecialRole.Devil, SpecialRole.Devil);
     if (!candidates.length) return SpawnStatus.NotEnoughPlayers;
     const selectedCandidate = pickNTake(candidates)!;

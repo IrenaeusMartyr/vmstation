@@ -29,8 +29,8 @@ export const prompts = {
     });
   },
   /** input() as num|null: a typed number, or null if cancelled or not a number */
-  num: async (user: Mob, title: string, prompt: string): Promise<number | null> => {
-    const t = await prompts.text(user, title, prompt, 32);
+  num: async (user: Mob, title: string, prompt: string, value?: number): Promise<number | null> => {
+    const t = await prompts.text(user, title, prompt, 32, value === undefined ? "" : String(value));
     if (t === null || t.trim() === "") return null;
     const n = Number(t);
     return Number.isFinite(n) ? n : null;

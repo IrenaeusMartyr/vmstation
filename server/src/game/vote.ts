@@ -12,7 +12,7 @@ import { prompts } from "./input";
 import { messageAdmins } from "./announce";
 import { pick, displayTimeText } from "./util";
 import { votableModes } from "./gamemodes/game_mode";
-import { SSticker, reboot, saveMode } from "./ticker";
+import { SSticker, saveMode } from "./ticker";
 import { maplist, defaultMap, changemap, SSmapping } from "./map_config";
 import { R_ADMIN, R_SERVER } from "../admin/rights";
 
@@ -149,7 +149,7 @@ class VoteSubsystem extends Subsystem {
     }
     if (restart) {
       const activeAdmins = [...world.players].some((C) => C.connected && !C.isAfk() && C.checkRights(R_SERVER));
-      if (!activeAdmins) reboot("Restart vote successful.");
+      if (!activeAdmins) void SSticker.reboot("Restart vote successful.", "restart vote");
       else {
         world.broadcast("<span style='boldannounce'>Notice:Restart vote will not restart the server automatically because there are active admins on.</span>");
         messageAdmins("A restart vote has passed, but there are active admins on with +server, so it has been canceled. If you wish, you may restart the server.");

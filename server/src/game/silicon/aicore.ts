@@ -3,6 +3,8 @@
 // for the new AI), two reinforced glass panes, and a screwdriver to connect the monitor, which turns the brain into
 // an AI. Without a brain the finished core waits empty for a carded AI. Networked cores on AI start points let an
 // AI join mid-round. An intelliCard carries an AI between cores, the integrity restorer, exosuits and APCs.
+import { resolvedVars } from "../../engine/typetree";
+import type { StartLandmark } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -367,8 +369,8 @@ export class LatejoinAiCore extends AICore {
 /** /obj/effect/landmark/start/ai after_round_start(): unused AI start points get a networked core */
 world.events.on("roundStart", () => {
   for (const L of world.atoms.values()) {
-    if (!L.isType("/obj/effect/landmark/start/ai") || (L as Atom & { used?: boolean }).used) continue;
-    if ((L as Atom & { latejoinActive?: boolean }).latejoinActive === false) continue;
+    if (!L.isType("/obj/effect/landmark/start/ai") || (L as StartLandmark).used) continue;
+    if (!resolvedVars(L.type).latejoinActive) continue;
     const T = L.getTurf();
     if (T) world.spawn("/obj/structure/AIcore/latejoin_inactive", T);
   }

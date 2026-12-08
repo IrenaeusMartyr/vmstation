@@ -79,7 +79,7 @@ registerWindow("adminpanel", (c) => {
       h("div", { class: "section" }, h("h3", null, `Round ${d.round.id} - ${d.round.phase} - ${d.round.mode}${d.round.delayed ? " (DELAYED)" : ""}`),
         can.server ? h("div", { class: "row" },
           h("button", { onclick: () => c.act("startnow") }, "Start Now"),
-          h("button", { onclick: () => c.act("delay") }, d.round.delayed ? "Undelay" : "Delay"),
+          h("button", { onclick: () => c.act("delay") }, "Delay pre-game"),
           h("button", { onclick: () => confirm("End the round?") && c.act("endround") }, "End Round"),
           h("button", { onclick: () => confirm("Reboot the server?") && c.act("reboot") }, "Reboot"),
         ) : null,

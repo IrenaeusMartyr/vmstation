@@ -2,7 +2,7 @@
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { typeExists } from "../../engine/typetree";
+import { resolvedVars, typeExists } from "../../engine/typetree";
 import type { Movable } from "../../engine/movable";
 import { OpenTurf } from "../turfs/turfs";
 import { Reagents } from "../reagents/holder";
@@ -62,6 +62,27 @@ export class Landmark extends Effect {
   override initialize() {
     super.initialize();
     this.invisibility = 101;
+  }
+}
+
+/** /obj/effect/landmark/start: where a job's crew stand at round start; most are deleted once the round starts */
+export class StartLandmark extends Landmark {
+  override type = "/obj/effect/landmark/start";
+  /** used: someone has started here */
+  used = false;
+
+  /** jobspawn_override: the job always starts on one of these */
+  get jobspawnOverride(): boolean {
+    return !!resolvedVars(this.type).jobspawnOverride;
+  }
+
+  get deleteAfterRoundstart(): boolean {
+    return !!resolvedVars(this.type).deleteAfterRoundstart;
+  }
+
+  /** after_round_start() */
+  afterRoundStart(): void {
+    if (this.deleteAfterRoundstart) this.qdel();
   }
 }
 
@@ -217,6 +238,7 @@ registerType("/obj/effect", Effect);
 registerType("/obj/effect/temp_visual", TempVisual);
 registerType("/obj/effect/turf_decal", TurfDecal);
 registerType("/obj/effect/landmark", Landmark);
+registerType("/obj/effect/landmark/start", StartLandmark);
 registerType("/obj/effect/spawner/lootdrop", LootSpawner);
 registerType("/obj/effect/spawner/structure", StructureSpawner);
 /** Gibs, glowing goo, robot debris and alien gibs survive the blast that made them */

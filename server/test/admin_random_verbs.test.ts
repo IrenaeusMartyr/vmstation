@@ -150,7 +150,7 @@ test("admin random verbs", async () => {
 
   // The tip of the round
   await run("show_tip", {}, "Wear your helmet");
-  assert.equal(SSticker.tip, "Wear your helmet");
+  assert.equal(SSticker.selectedTip, "Wear your helmet");
 
   // A gibbed observer just leaves gibs; a living mob is gone
   const victim: any = world.spawn("/mob/living/carbon/monkey", floor);
@@ -173,7 +173,8 @@ test("admin random verbs", async () => {
   assert.ok(respawned instanceof Human && respawned !== bob, "a new human");
   assert.ok(bobChat.includes("You have been fully respawned. Enjoy the game."));
   assert.ok(adminChat.some((c) => c.includes(`has respawned ck_bob as ${respawned.realName}.`)));
-  assert.equal(respawned.mind?.assignedRole, "Assistant");
+  // A fresh mind for a human is "Unassigned" (mind_initialize), so the original's Assistant fallback never applies
+  assert.equal(respawned.mind?.assignedRole, "Unassigned");
 
   // SendToLateJoin puts a mob somewhere on the station's arrivals
   const lost: any = world.spawn("/mob/living/carbon/monkey", null);

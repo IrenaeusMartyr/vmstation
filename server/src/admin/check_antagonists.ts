@@ -22,6 +22,7 @@ import { log, LogCategory } from "../log";
 import { R_ADMIN, R_SERVER } from "./rights";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { checkTeams } from "./team_panel";
+import { prompts } from "../game/input";
 
 const WINDOW = "checkantags:panel";
 
@@ -160,10 +161,10 @@ export function roundStatusHtml(): string | null {
     dat.push(`If limits past: ${link("toggle_noncontinuous_behavior", mode.roundEndsWithAntagDeath ? "End The Round" : "Continue As Extended")}<BR>`);
   }
   dat.push(`${link("end_round", "End Round Now")}<br>`);
-  const delayExtra = SSticker.delayed
+  const delayExtra = SSticker.delayEnd
     ? ` data-confirm='${e(`Really cancel current round end delay? The reason for the current delay is: "${SSticker.adminDelayNotice ?? ""}"`)}'`
     : " data-prompt='Enter a reason for delaying the round end'";
-  dat.push(`${link("delay_round_end", SSticker.delayed ? "End Round Normally" : "Delay Round End", {}, delayExtra)}<br>`);
+  dat.push(`${link("delay_round_end", SSticker.delayEnd ? "End Round Normally" : "Delay Round End", {}, delayExtra)}<br>`);
   dat.push(`${link("ctf_toggle", "Enable/Disable CTF")}<br>`, `${link("rebootworld", "Reboot World", {}, " data-confirm='Reboot the world?'")}<br>`, link("check_teams", "Check Teams"));
   dat.push(playerCounts(), "<br><br>", buildAntagListing());
   return dat.join("");
@@ -310,16 +311,18 @@ registerUI("checkantags", async (p, action, params) => {
       return;
     }
     case "delay_round_end": {
-      if (!SSticker.delayed) {
+      if (!SSticker.delayEnd) {
         if (typeof params.value !== "string") return;
         SSticker.adminDelayNotice = params.value;
       } else {
         SSticker.adminDelayNotice = null;
       }
-      SSticker.delayed = !SSticker.delayed;
-      const msg = `${SSticker.delayed ? "delayed" : "undelayed"} the round end ${SSticker.delayed ? `for reason: ${SSticker.adminDelayNotice}` : "."}`;
+      SSticker.delayEnd = !SSticker.delayEnd;
+      const msg = `${SSticker.delayEnd ? "delayed" : "undelayed"} the round end ${SSticker.delayEnd ? `for reason: ${SSticker.adminDelayNotice}` : "."}`;
       log(LogCategory.Admin, `${p.key} ${msg}`);
       messageAdmins(`${who} ${e(msg)}`);
+      // Undelayed after the standard reboot would have happened
+      if (!SSticker.delayEnd) SSticker.standardReboot();
       break;
     }
     case "ctf_toggle":
@@ -333,8 +336,7 @@ registerUI("checkantags", async (p, action, params) => {
       await checkTeams(p);
       return;
     case "rebootworld":
-      log(LogCategory.Admin, `${p.key} rebooted the world`);
-      reboot(`admin ${p.ckey}`);
+      if (p.mob && (await prompts.alert(p.mob, "Are you sure you want to reboot the server?", "Confirm Reboot", ["Yes", "No"])) === "Yes") await restartWorld(p);
       return;
     default:
       return;
@@ -348,3 +350,32 @@ addVerb({ name: "check_antagonists", label: "Check Antagonists", category: "Admi
   if (!(p.mob instanceof Observer) && (SSticker.phase === "playing" || SSticker.phase === "ending")) messageAdmins(`${p.key} checked antagonists.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Check Antagonists");
 } });
+
+const RESTART_OPTIONS = ["Regular Restart", "Hard Restart (No Delay/Feeback Reason)", "Hardest Restart (No actions, just reboot)"];
+
+/**
+ * restart(): Reboot World. A regular restart goes through the ticker's reboot after a second; the original's hard
+ * restart option is listed under a different name than it checks for, so picking it does nothing
+ */
+export async function restartWorld(p: Player) {
+  const usr = p.mob;
+  if (!usr || !p.isAdmin()) return;
+  if (SSticker.adminDelayNotice && (await prompts.alert(usr, `Are you sure? An admin has already delayed the round end for the following reason: ${SSticker.adminDelayNotice}`, "Confirmation", ["Yes", "No"])) !== "Yes") return;
+  const result = await prompts.choose(usr, "World Reboot: Select reboot method", RESTART_OPTIONS);
+  if (!result) return;
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Reboot World");
+  const initBy = `Initiated by ${p.key}.`;
+  switch (result) {
+    case "Regular Restart":
+      void SSticker.reboot(initBy, `admin reboot - by ${p.key} `, 10, true);
+      break;
+    case "Hard Restart (No Delay, No Feeback Reason)":
+      world.broadcast(`World reboot - ${e(initBy)}`);
+      reboot();
+      break;
+    case "Hardest Restart (No actions, just reboot)":
+      world.broadcast(`Hard world reboot - ${e(initBy)}`);
+      reboot(true);
+      break;
+  }
+}

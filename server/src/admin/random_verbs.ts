@@ -520,8 +520,9 @@ async function showTip(p: Player) {
   if (!p.checkRights(R_ADMIN) || !p.mob) return;
   const input = await prompts.text(p.mob, "Tip", "Please specify your tip that you want to send to the players.", 1024);
   if (!input) return;
-  SSticker.tip = input;
-  if (SSticker.phase !== "lobby") for (const c of world.players) c.toChat(`<span class='purple'><b>Tip of the round: </b>${e(input)}</span>`);
+  SSticker.selectedTip = input;
+  // If we've already tipped, then send it straight away
+  if (SSticker.tipped) SSticker.sendTipOfTheRound();
   messageAdmins(`${usr(p)} sent a tip of the round.`);
   adminLog(`${usr(p)} sent "${input}" as the Tip of the Round.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Show Tip");

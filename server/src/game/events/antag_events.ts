@@ -10,7 +10,7 @@ import { makeAbductorTeam } from "../antag/abductor";
 import { blobEventSpawn } from "../antag/blob/index";
 import { LoneOperative, OperativeRole } from "../antag/nukeops";
 import { SpecialRole } from "../antag/roles";
-import { landmarks, spawnPointFor } from "../jobs";
+import { landmarks, latejoinSpawnPoint } from "../jobs";
 import { applyPrefsToHuman } from "../preferences";
 import type { Player } from "../../net/player";
 import { registerEvent } from "./events";
@@ -25,7 +25,7 @@ import { mindOf } from "../mind";
 // ---- abductors ----
 /** makeBody(): a new human at a latejoin spot with the ghost's own character, played by them */
 function makeBodyFor(p: Player): Human | null {
-  const T = spawnPointFor("", true);
+  const T = latejoinSpawnPoint();
   if (!T) return null;
   const h = world.spawn<Human>("/mob/living/carbon/human", T);
   applyPrefsToHuman(h, p);

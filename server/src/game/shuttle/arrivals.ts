@@ -14,6 +14,7 @@ import { airOf } from "../atmos/air";
 import { settings } from "../../config";
 import { prompts } from "../input";
 import { SSshuttle } from "./emergency";
+import { SSjobLatejoin } from "../jobs";
 import { NukeDisk } from "../antag/nukeops";
 import { DockStatus, ShuttleMode, Shuttle, docks, hyperspaceSound, shuttleClasses } from "./shuttle";
 
@@ -50,6 +51,8 @@ export class ArrivalsShuttle extends Shuttle {
         }
       }
     }
+    // With no seats aboard, latejoiners keep to the latejoin landmarks
+    if (this.latejoinTrackers.length) SSjobLatejoin.arrivalSeats = () => this.latejoinTrackers;
   }
 
   private say(msg: string) {
@@ -220,16 +223,7 @@ world.events.on("queueArrivalAnnounce", (h: Human, title: string) => {
 
 /** AttemptLateSpawn(): a latejoiner aboard a shuttle in hyperspace gets the splash and the "Approaching" voice */
 world.events.on("latejoin", (h: Human, _job: unknown, arrivalsDocked: boolean) => {
-  if (!(h instanceof Human)) return;
-  // JoinPlayerHere(): seats buckle you in
-  const t = h.getTurf();
-  const chair = t?.contents.find((c) => c.isType("/obj/structure/chair") && Array.isArray((c as Atom & { buckledMobs?: unknown[] }).buckledMobs)) as (Movable & { buckledMobs: Living[] }) | undefined;
-  if (chair && !chair.buckledMobs.length && !h.buckledTo) {
-    h.buckledTo = chair;
-    chair.buckledMobs.push(h);
-    h.dir = chair.dir;
-  }
-  if (arrivalsDocked) return;
+  if (!(h instanceof Human) || arrivalsDocked) return;
   h.client?.sendFx({ kind: "splash", duration: 3000 });
   h.client?.sendSound({ file: "sound/voice/ApproachingTG", volume: 25 });
 });

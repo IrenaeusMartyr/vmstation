@@ -13,6 +13,8 @@ import { Living } from "../game/mobs/living";
 import { Human } from "../game/mobs/human";
 import { Observer, ghostize } from "../game/mobs/observer";
 import { SSticker, reboot } from "../game/ticker";
+import { restartWorld } from "./check_antagonists";
+import { displayTimeText } from "../game/util";
 import { modeTags } from "../game/gamemodes/game_mode";
 import { typeExists, subtypesOf } from "../engine/typetree";
 import { db } from "../database/db";
@@ -196,7 +198,7 @@ function adminPanelData(p: Player) {
       antag: x.mob?.mind ? x.mob.mind.antagDatums.map((a) => a.name).join(", ") : "",
     })),
     tickets: tickets.slice(-50).reverse(),
-    round: { id: SSticker.roundId, phase: SSticker.phase, mode: SSticker.mode?.name ?? SSticker.modeChoice, delayed: SSticker.delayed },
+    round: { id: SSticker.roundId, phase: SSticker.phase, mode: SSticker.mode?.name ?? SSticker.modeChoice, delayed: SSticker.phase === "lobby" && SSticker.getTimeLeft() < 0 },
     modes: ["secret", ...modeTags()],
     events: eventListCached(),
     chat: chatState,
@@ -344,19 +346,36 @@ registerUI("admin", async (p, action, params) => {
       void triggerCentcomRecall(p);
       return;
     case "startnow":
+      // startnow()
       if (SSticker.phase === "lobby") {
-        SSticker.startAt = Date.now();
-        SSticker.delayed = false;
-        adminLog(p, "start", "round", "started the round early");
+        SSticker.startImmediately = true;
+        log(LogCategory.Admin, `${p.key} has started the game.`);
+        messageAdmins(`<font color='blue'>${escapeHtml(p.key)} has started the game.</font>`);
         SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Start Now");
-      }
+      } else p.toChat("<font color='red'>Error: Start Now: Game has already started.</font>");
       return;
-    case "delay":
-      SSticker.delayed = !SSticker.delayed;
-      adminLog(p, "delay", "round", SSticker.delayed ? "delayed the round" : "undelayed the round");
-      world.broadcast(`<b>The game ${SSticker.delayed ? "start has been delayed" : "will start soon"}.</b>`);
+    case "delay": {
+      // delay(): a new countdown in seconds, -1 for indefinite
+      if (!p.mob) return;
+      const seconds = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.round(SSticker.getTimeLeft() / 10));
+      if (SSticker.phase !== "lobby") {
+        await prompts.alert(p.mob, "Too late... The game has already started!", "", ["OK"]);
+        return;
+      }
+      if (!seconds) return;
+      const newtime = seconds * 10;
+      SSticker.setTimeLeft(newtime);
+      if (newtime < 0) {
+        world.broadcast("<b>The game start has been delayed.</b>");
+        log(LogCategory.Admin, `${p.key} delayed the round start.`);
+      } else {
+        world.broadcast(`<b>The game will start in ${displayTimeText(newtime)}.</b>`);
+        for (const c of world.players) c.sendSound({ file: "sound/ai/attention", volume: 100 });
+        log(LogCategory.Admin, `${p.key} set the pre-game delay to ${displayTimeText(newtime)}.`);
+      }
       SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Delay Game Start");
       return;
+    }
     case "mode":
       if (SSticker.phase === "lobby" && (params.mode === "secret" || modeTags().includes(String(params.mode)))) {
         SSticker.modeChoice = String(params.mode);
@@ -369,11 +388,7 @@ registerUI("admin", async (p, action, params) => {
       SSticker.endRound(`Round ended by ${p.key}.`);
       return;
     case "reboot":
-      {
-        adminLog(p, "reboot", "world", "rebooted the world");
-        SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Reboot World");
-        reboot(`admin ${p.ckey}`);
-      }
+      await restartWorld(p);
       return;
     case "toggle":
       if (params.what === "oocEnabled") toggleOocVerb(p);
@@ -664,11 +679,11 @@ addVerb({ name: "admin_smite_menu", label: "Smite", category: "hidden", rights: 
 } });
 
 // ---- console commands for the server operator ----
-addConsoleCommand({ name: "start", help: "start the round now", run: () => { SSticker.startAt = Date.now(); SSticker.delayed = false; return "starting"; } });
-addConsoleCommand({ name: "delay", help: "toggle round start delay", run: () => { SSticker.delayed = !SSticker.delayed; return SSticker.delayed ? "delayed" : "undelayed"; } });
+addConsoleCommand({ name: "start", help: "start the round now", run: () => { SSticker.startImmediately = true; return "starting"; } });
+addConsoleCommand({ name: "delay", help: "delay <seconds> - set the round start countdown (-1 delays indefinitely)", run: (a) => { const n = Number(a[0]); if (!a[0] || !Number.isFinite(n)) return "usage: delay <seconds>"; SSticker.setTimeLeft(n * 10); return n < 0 ? "delayed" : `starting in ${n}s`; } });
 addConsoleCommand({ name: "mode", help: "mode <name> - set next mode (secret, extended, traitor...)", run: (a) => { if (a[0] === "secret" || modeTags().includes(a[0])) { SSticker.modeChoice = a[0]; return `mode set to ${a[0]}`; } return `modes: secret ${modeTags().join(" ")}`; } });
 addConsoleCommand({ name: "endround", help: "end the round", run: () => { SSticker.endRound("Round ended from the server console."); } });
-addConsoleCommand({ name: "reboot", help: "reboot the world (restarts if run via build/run.sh)", run: () => { reboot("console"); return "rebooting"; } });
+addConsoleCommand({ name: "reboot", help: "reboot the world (restarts if run via build/run.sh)", run: () => { reboot(); return "rebooting"; } });
 addConsoleCommand({ name: "ban", rights: R_BAN, help: "ban <ckey> <minutes|0> <reason...>", run: async (a) => {
   await db.addBan({ kind: "server", role: null, reason: a.slice(2).join(" ") || "banned from console", ckey: a[0], ip: null, aCkey: "CONSOLE", expires: Number(a[1]) ? Date.now() + Number(a[1]) * 60000 : 0, roundId: SSticker.roundId });
   const tp = playersByCkey.get(a[0]);

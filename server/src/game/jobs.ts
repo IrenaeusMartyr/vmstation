@@ -6,6 +6,7 @@ import { settings } from "../config";
 import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
+import type { StartLandmark } from "./effects/effects";
 import { escapeHtml, type Atom } from "../engine/atom";
 import type { Item } from "../engine/item";
 import { Stat, type Mob } from "../engine/mob";
@@ -568,27 +569,10 @@ export function validateRequiredJobs(requiredJobs: readonly Readonly<Record<stri
   return "Required jobs not present.";
 }
 
-/** Where should a job spawn. roundstart: the job's start landmark. latejoin: the arrivals shuttle like
- * SSjob.SendToLateJoin, falling back to latejoin landmarks, then start landmarks if the map has neither */
-export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
-  const starts = landmarks("/obj/effect/landmark/start");
+/** A spot for someone arriving mid-round outside the job system: the arrivals shuttle's seats or floor, the latejoin
+ * landmarks, then any start landmark */
+export function latejoinSpawnPoint(): Turf | null {
   const clear = (t: Turf | null) => !!t && !t.isBlocked();
-  // Silicons have their own spots: the ai core, and cyborgs start at their landmark or robotics
-  if (title === "AI") {
-    const ai = landmarks("/obj/effect/landmark/start/ai").find((l) => !(l as any).used);
-    if (ai) {
-      (ai as any).used = true;
-      return ai.getTurf();
-    }
-  }
-  if (!latejoin) {
-    const marks = starts.filter((l) => l.name === title && !(l as any).used);
-    if (marks.length) {
-      const m = pick(marks);
-      (m as any).used = true;
-      return m.getTurf();
-    }
-  }
   // Wherever the shuttle is right now, docked or out in hyperspace
   const arrivals = [...world.areas.values()].filter((a) => a.type.startsWith("/area/shuttle/arrival") && a.turfs.length);
   const seats = arrivals.flatMap((a) => a.turfs).filter((t) => clear(t) && t.contents.some((c) => c.isType("/obj/structure/chair")));
@@ -597,12 +581,52 @@ export function spawnPointFor(title: string, latejoin: boolean): Turf | null {
   if (arrivalFloor.length) return pick(arrivalFloor);
   const late = landmarks("/obj/effect/landmark/latejoin");
   if (late.length) return pick(late).getTurf();
-  const own = starts.filter((l) => l.name === title);
-  if (own.length) return pick(own).getTurf();
+  const starts = landmarks("/obj/effect/landmark/start");
   const any = starts.filter((l) => l.name === "Assistant");
   if (any.length) return pick(any).getTurf();
   if (starts.length) return pick(starts).getTurf();
   return world.turfAt(128, 128, world.stationZ);
+}
+
+/** GLOB.start_landmarks_list, shuffled as the round is set up so the crew don't always fill the spots in map order */
+let startLandmarksList: StartLandmark[] = [];
+
+export function shuffleStartLandmarks(): void {
+  startLandmarksList = shuffle(landmarks("/obj/effect/landmark/start") as StartLandmark[]);
+}
+
+/** PostSetup(): every start landmark's after_round_start() */
+export function startLandmarksAfterRoundStart(): void {
+  for (const S of landmarks("/obj/effect/landmark/start") as StartLandmark[]) S.afterRoundStart();
+}
+
+/** GLOB.jobspawn_overrides[rank] */
+const jobspawnOverrides = (rank: string) => (landmarks("/obj/effect/landmark/start") as StartLandmark[]).filter((l) => l.jobspawnOverride && l.name === rank);
+
+/**
+ * EquipRank()'s roundstart placement: the first free start landmark named for the job, or else the last other
+ * landmark passed over on the way; a jobspawn override wins over both, and with no landmark at all, the latejoin spots
+ */
+function joinRoundstartPoint(H: Mob, rank: string): void {
+  let S: StartLandmark | null = null;
+  for (const sloc of startLandmarksList) {
+    if (sloc.destroyed) continue;
+    if (sloc.name !== rank) {
+      S = sloc;
+      continue;
+    }
+    if (sloc.loc?.contents.some((m) => m instanceof Living)) continue;
+    S = sloc;
+    sloc.used = true;
+    break;
+  }
+  const overrides = jobspawnOverrides(rank);
+  if (overrides.length) S = pick(overrides);
+  if (S) joinPlayerHere(S, H, false);
+  else {
+    log(LogCategory.Game, `Couldn't find a round start spawn point for ${rank}`);
+    sendToLateJoin(H);
+  }
 }
 
 /** JoinPlayerHere(): onto the spot, buckled in if it is a chair and that was asked for */
@@ -620,10 +644,24 @@ function joinPlayerHere(dest: Atom, M: Mob, buckle: boolean): void {
   M.forceMove(dest.getTurf()!);
 }
 
-/** SSjob.SendToLateJoin(): a latejoin spot, or a chair on the arrivals shuttle, or an open spot on it, or any spot on it */
+/** SSjob.latejoin_trackers: the arrivals shuttle's seats when it has any, otherwise the latejoin landmarks' turfs */
+export const SSjobLatejoin = { arrivalSeats: (): Atom[] => [] };
+
+function latejoinTrackers(): Atom[] {
+  const seats = SSjobLatejoin.arrivalSeats().filter((C) => !C.destroyed && C.loc);
+  return seats.length ? seats : landmarks("/obj/effect/landmark/latejoin").map((L) => L.getTurf()!).filter(Boolean);
+}
+
+/**
+ * SSjob.SendToLateJoin(): a jobspawn override for the mind's job, a latejoin tracker, or a chair on the arrivals
+ * shuttle, or an open spot on it
+ */
 export function sendToLateJoin(M: Mob, buckle = true): void {
-  const late = landmarks("/obj/effect/landmark/latejoin");
-  if (late.length) return joinPlayerHere(pick(late).getTurf()!, M, buckle);
+  const role = M.mind?.assignedRole;
+  const overrides = role ? jobspawnOverrides(role) : [];
+  if (overrides.length) return joinPlayerHere(pick(overrides), M, false);
+  const trackers = latejoinTrackers();
+  if (trackers.length) return joinPlayerHere(pick(trackers), M, buckle);
   const A = [...world.areas.values()].find((a) => a.type === "/area/shuttle/arrival");
   if (A) {
     const C = A.turfs.flatMap((t) => t.contents).find((c) => c.isType("/obj/structure/chair"));
@@ -801,6 +839,8 @@ export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player |
   H.job = rank;
   const mind = mindOf(H);
   mind.assignedRole = rank;
+  // At roundstart the crew are placed at their workstations
+  if (!latejoin) joinRoundstartPoint(H, rank);
   let M: Mob = H;
   if (job) M = job.equip(H, false, true, latejoin, null, p);
   M.toChat(`<b>You are the ${escapeHtml(rank)}.</b>`);

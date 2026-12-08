@@ -157,10 +157,10 @@ test("check antagonists", async () => {
 
   // Delaying the round end needs a reason
   await handleUIAction(admin, "checkantags", "delay_round_end", { value: "testing" });
-  assert.ok(SSticker.delayed && SSticker.adminDelayNotice === "testing", "delayed");
+  assert.ok(SSticker.delayEnd && SSticker.adminDelayNotice === "testing", "delayed");
   assert.ok(page().includes("End Round Normally"));
   await handleUIAction(admin, "checkantags", "delay_round_end", {});
-  assert.ok(!SSticker.delayed && SSticker.adminDelayNotice === null, "undelayed");
+  assert.ok(!SSticker.delayEnd && SSticker.adminDelayNotice === null, "undelayed");
 
   // Ending the round takes two confirmations
   await handleUIAction(admin, "checkantags", "end_round", {});

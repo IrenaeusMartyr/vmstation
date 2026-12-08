@@ -17,7 +17,7 @@ import { cameranet } from "../silicon/cameranet";
 import { CameraAdvanced, INVISIBILITY_OBSERVER } from "../machinery/camera_advanced";
 import { Table } from "../objects/structures";
 import { doSparks } from "../effects/effects";
-import { spawnPointFor } from "../jobs";
+import { latejoinSpawnPoint } from "../jobs";
 import { registerUI } from "../ui";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { Gland } from "./abductor_glands";
@@ -519,7 +519,7 @@ export class AbductorExperiment extends AbductorMachine {
     const target = this.console?.pad?.teleportTarget;
     if (target) return void H.forceMove(target);
     // Area not chosen, or not safe: teleport to arrivals
-    const T = spawnPointFor("", true);
+    const T = latejoinSpawnPoint();
     if (T) H.forceMove(T);
   }
 }

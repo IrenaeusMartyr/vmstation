@@ -75,5 +75,5 @@ world.events.on("playerConnected", (p: Player) => {
 world.events.on("leftLobby", (p: Player) => stopTitleMusic(p));
 world.events.on("roundStart", () => {
   // Original SSticker setup: SEND_SOUND(world, sound('sound/ai/welcome.ogg'))
-  for (const p of world.players) p.sendSound({ file: "sound/ai/welcome", volume: 50 });
+  for (const p of world.players) p.sendSound({ file: "sound/ai/welcome", volume: 100 });
 });
