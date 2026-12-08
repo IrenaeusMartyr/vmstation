@@ -1,5 +1,6 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type AnimalAttackerLiving, type DamageKind } from "./living";
@@ -75,6 +76,8 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 const DISGUST_LEVEL_MAXEDOUT = 150;
 
 export class Carbon extends Living {
+  /** last_mind: the last mind to control this body, for blood-based cloning */
+  lastMind: Mind | null = null;
   /** attack_drone(): so we don't call the carbon's attack_hand() */
   override attackDrone(_user: Mob) {}
 

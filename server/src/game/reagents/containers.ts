@@ -228,7 +228,7 @@ export class Syringe extends ReagentContainer {
           const n = Math.min(this.reagents.free, this.amountPerTransferFromThis);
           target.bloodVolume -= n;
           // Who it came from, so a replica pod can grow them back (the original's mind, ckey and cloneable data)
-          const data: Record<string, unknown> = { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding, features: { ...((target as Human & { features?: object }).features ?? {}) }, factions: [...(target as Human).faction], quirks: [...((target as Human & { quirks?: string[] }).quirks ?? [])] };
+          const data: Record<string, unknown> = { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? (target as Human).lastMind?.key ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding, features: { ...((target as Human & { features?: object }).features ?? {}) }, factions: [...(target as Human).faction], quirks: [...((target as Human & { quirks?: string[] }).quirks ?? [])] };
           // get_blood_data(): copies of their diseases and their antibodies (disease/virology.ts)
           world.events.emit("bloodData", target, data);
           this.reagents.add("/datum/reagent/blood", n, data);

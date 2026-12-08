@@ -13,9 +13,7 @@ import { log, LogCategory } from "../log";
 import type { AntagDatum, AntagTeam } from "./antag/antag";
 import type { Objective } from "./antag/objective";
 import { type AntagHud, transferAntagHuds } from "./antag/antag_hud";
-
-/** MAX_MESSAGE_LEN: the longest a memory can grow */
-const MAX_MEMORY_LENGTH = 1024;
+import type { MartialArt } from "./combat/martial";
 
 /** Anything constructable as an antagonist datum, for has_antag_datum() style type checks */
 export type AntagClass<T extends AntagDatum = AntagDatum> = abstract new (...args: never[]) => T;
@@ -52,6 +50,8 @@ export class Mind {
   lastDeath = 0;
   /** Set by the shuttle manipulator's "Into The Sunset" */
   forceEscaped = false;
+  /** martial_art: the art this mind knows; null is the default art, which knows nothing */
+  martialArt: MartialArt | null = null;
   /** Recipe types learned from books and the like */
   readonly learnedRecipes = new Set<string>();
   /** antag_hud: the global antag HUD this mind's body is in */
@@ -92,7 +92,16 @@ export class Mind {
     this.current = newCharacter;
     newCharacter.mind = this;
     for (const datum of this.antagDatums) datum.onBodyTransfer(oldCurrent, newCharacter);
+    if (newCharacter.isType("/mob/living/carbon")) (newCharacter as Mob & { lastMind: Mind | null }).lastMind = this;
     transferAntagHuds(this, globalHudToTransfer, teamHudToTransfer);
+    // transfer_actions(): every button on the old body goes to the new one (the spells follow on mindTransferred,
+    // and so does the martial art)
+    if (oldCurrent) {
+      for (const A of [...oldCurrent.actions]) {
+        oldCurrent.removeAction(A.id);
+        newCharacter.addAction(A);
+      }
+    }
     if (oldCurrent) world.events.emit("mindTransferred", oldCurrent, newCharacter, this);
     if (player && player.mob !== newCharacter) player.setMob(newCharacter);
   }
@@ -102,10 +111,9 @@ export class Mind {
     this.lastDeath = world.time;
   }
 
-  /** store_memory() */
+  /** store_memory(): the original's trim to the last hundred messages' worth starts before the text, so it keeps it all */
   storeMemory(text: string): void {
-    if (this.memory.length + text.length > MAX_MEMORY_LENGTH) return;
-    this.memory += `${text}<br>`;
+    this.memory += `${text}<BR>`;
   }
 
   /** wipe_memory() */
@@ -204,6 +212,15 @@ export function mindInitialize(mob: Mob): Mind {
   }
   if (!mind.name) mind.name = mob.realName || mob.name;
   mind.current = mob;
+  // The carbon, human, AI, cyborg and pAI overrides
+  if (mob.isType("/mob/living/carbon")) (mob as Mob & { lastMind: Mind | null }).lastMind = mind;
+  if (mob.isType("/mob/living/carbon/human") && !mind.assignedRole) mind.assignedRole = "Unassigned";
+  else if (mob.isType("/mob/living/silicon/ai")) mind.assignedRole = "AI";
+  else if (mob.isType("/mob/living/silicon/robot")) mind.assignedRole = "Cyborg";
+  else if (mob.isType("/mob/living/silicon/pai")) {
+    mind.assignedRole = "pAI";
+    mind.specialRole = "";
+  }
   return mind;
 }
 

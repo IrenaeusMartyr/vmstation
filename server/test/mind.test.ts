@@ -73,6 +73,15 @@ test("minds", async () => {
   // can_be_owned(): a mind can't hold the same role twice
   assert.equal(mind.addAntagDatum(new Subtype()), null, "no duplicates");
 
+  // mind_initialize(): a human's mind starts Unassigned and the body remembers it
+  assert.equal(mind.assignedRole, "Unassigned");
+  assert.equal(first.lastMind, mind);
+  // A permanent art and an action button on the body, to see them move
+  const { newArt, martialArtOf } = await import("../src/game/combat/martial");
+  assert.equal(martialArtOf(first)!.id, "", "the default art");
+  assert.ok(newArt("cqc")!.teach(first));
+  first.addAction({ id: "test_button", name: "Test", icon: "", state: "", use: () => {} });
+
   // transfer_to(): the mind, its roles and the player move to the new body
   const second = world.spawn<any>("/mob/living/carbon/human", at(4));
   let event: unknown[] = [];
@@ -87,12 +96,20 @@ test("minds", async () => {
   assert.equal(datum.current, second, "the datum's body follows the mind");
   assert.deepEqual(datum.transfers, [[first, second]], "on_body_transfer()");
   assert.deepEqual(event.slice(0, 2), [first, second], "mindTransferred");
+  assert.equal(second.lastMind, mind);
+  assert.ok(second.actions.some((a: any) => a.id === "test_button") && !first.actions.some((a: any) => a.id === "test_button"), "transfer_actions()");
+  assert.equal(martialArtOf(second)!.id, "cqc", "the art is the mind's");
+  // A temporary art falls away in the next body, back to what it was stored over
+  const krav = newArt("krav_maga")!;
+  assert.ok(krav.teach(second, true));
+  assert.equal(krav.base!.id, "cqc");
 
   // transferMind(): the shared helper used by borging, cloning, wabbajack and the like
   const third = world.spawn<any>("/mob/living/carbon/human", at(6));
   assert.ok(transferMind(second, third));
   assert.equal(third.mind, mind);
   assert.equal(p.mob, third);
+  assert.equal(martialArtOf(third)!.id, "cqc", "the temporary art removed on transfer");
   assert.equal(transferMind(first, third), false, "nobody behind an empty body");
 
   // Ghosting keeps the mind with the body; the ghost carries a reference so it can re-enter
@@ -147,6 +164,8 @@ test("minds", async () => {
   // Memory
   mind.storeMemory("The code is 12345.");
   assert.ok(mind.memory.includes("12345"));
+  for (let i = 0; i < 200; i++) mind.storeMemory("x".repeat(600));
+  assert.ok(mind.memory.length > 100000, "never trimmed");
   mind.wipeMemory();
   assert.equal(mind.memory, "");
   (world.players as any).delete(p);

@@ -1,6 +1,7 @@
 // Martial arts. Ported from datums/martial.dm + datums/martial/*.dm (krav maga, sleeping carp, CQC, boxing,
 // wrestling, plasma fist, psychotic brawling, mushroom punch) and the granter scrolls/manuals that teach them.
-// The original kept the art on the mind; we keep it on the body, which is close enough until someone gets cloned mid-kata
+// The art is the mind's: a temporary one (gloves, belts, implants) keeps the permanent one underneath as its base, and
+// a mind moving to another body takes its art along (transfer_martial_arts)
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -15,9 +16,10 @@ import { addVerb } from "../verbs";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, pTheir } from "../util";
 import { Granter } from "../spells/granters";
+import type { Mind } from "../mind";
 
-const arts = new WeakMap<Human, MartialArt>();
-export const martialArtOf = (h: Human) => arts.get(h) ?? null;
+/** The art the body's mind knows: the default art until it learns one; none without a mind */
+export const martialArtOf = (h: Human) => (h.mind ? h.mind.martialArt ?? DEFAULT_MARTIAL_ART : null);
 const hit = (D: Human, verb: string, A: Human) => D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${verb} ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${verb} you!</span>`, undefined, D);
 const logc = (A: Mob, D: Mob, what: string) => log(LogCategory.Attack, `${A.ckey ?? A.name} ${what} ${D.ckey ?? "npc"}/${D.name}`);
 /** Like get_edge_target_turf: a turf far off in a direction, for throwing people at */
@@ -73,28 +75,26 @@ export abstract class MartialArt {
   basicHit(A: Human, D: Human) {
     return D.punchedBy(A);
   }
+  /** teach(): a temporary art stores the current one as its base, unless that refuses temporary overrides */
   teach(h: Human, temporary = false): boolean {
-    const cur = arts.get(h);
-    if (cur) {
-      if (temporary) {
-        if (!cur.allowTempOverride) return false;
-        cur.onRemove(h);
-        this.base = cur.base ?? cur;
-      } else cur.onRemove(h);
-    }
-    arts.set(h, this);
+    const mind = h.mind;
+    if (!mind) return false;
+    const cur = martialArtOf(h)!;
+    if (temporary) {
+      if (!cur.allowTempOverride) return false;
+      // store(): a temporary art is not stored, its own base is
+      cur.onRemove(h);
+      this.base = cur.base ?? cur;
+    } else cur.onRemove(h);
+    mind.martialArt = this;
     this.onTeach(h);
     return true;
   }
+  /** remove(): back to the stored art, or the default */
   remove(h: Human) {
-    if (arts.get(h) !== this) return;
+    if (!h.mind || martialArtOf(h) !== this) return;
     this.onRemove(h);
-    arts.delete(h);
-    if (this.base) {
-      const b = this.base;
-      this.base = null;
-      b.teach(h);
-    }
+    (this.base ?? DEFAULT_MARTIAL_ART).teach(h);
   }
   onTeach(h: Human) {
     for (const [key, label, state] of this.moves) h.addAction({ id: `martial_${key}`, name: label, icon: "icons/mob/actions/actions_items", state, use: () => this.stance(h, key, label) } as MobAction);
@@ -119,6 +119,14 @@ export abstract class MartialArt {
     return false;
   }
 }
+
+/** /datum/martial_art itself: every mind's default, which knows nothing */
+class DefaultMartialArt extends MartialArt {
+  name = "Martial Art";
+  id = "";
+}
+/** default_martial_art, shared by every mind */
+const DEFAULT_MARTIAL_ART: MartialArt = new DefaultMartialArt();
 
 /** check_martial_counter(): a martial artist braced to block twists the attacker's arm behind their back */
 function checkMartialCounter(weapon: Item, target: Human, user: Human): boolean {
@@ -791,7 +799,7 @@ export const newArt = (id: string) => ART_CTORS[id]?.() ?? null;
 
 /** check_block(): their art and throw mode give them a chance to block a hit */
 export function martialBlocks(D: Mob) {
-  const def = arts.get(D as Human);
+  const def = martialArtOf(D as Human);
   return !!def && !!def.blockChance && D.throwMode && !D.incapacitated() && def.canUse(D as Human) && prob(def.blockChance);
 }
 
@@ -799,13 +807,13 @@ export function martialBlocks(D: Mob) {
 world.events.on("martialAttack", (A: Mob, D: Human, intent: Intent, out: { handled: boolean }) => {
   if (!(A instanceof Human)) return;
   // Original check_block: their art + throw mode = a chance to just block the hit
-  const def = arts.get(D);
+  const def = martialArtOf(D);
   if (def && def.blockChance && D.throwMode && !D.incapacitated() && def.canUse(D) && prob(def.blockChance)) {
     D.visibleMessage(`<span class='warning'>${escapeHtml(D.name)} blocks ${escapeHtml(A.name)}'s attack!</span>`, `<span class='userdanger'>You block ${escapeHtml(A.name)}'s attack!</span>`, undefined, D);
     out.handled = true;
     return;
   }
-  const art = arts.get(A);
+  const art = martialArtOf(A);
   if (!art) return;
   const done = intent === Intent.Harm ? art.harmAct(A, D) : intent === Intent.Disarm ? art.disarmAct(A, D) : intent === Intent.Grab ? art.grabAct(A, D) : false;
   if (done) {
@@ -815,8 +823,17 @@ world.events.on("martialAttack", (A: Mob, D: Human, intent: Intent, out: { handl
 });
 world.events.on("mobProjectileHit", (h: Living, p: Projectile, out: { deflect: boolean }) => {
   if (!(h instanceof Human)) return;
-  const art = arts.get(h);
+  const art = martialArtOf(h);
   if (art && art.onProjectileHit(h, p)) out.deflect = true;
+});
+
+// transfer_martial_arts(): a temporary art falls away in the new body, a permanent one is taught to it
+world.events.on("mindTransferred", (from: Mob, to: Mob, mind: Mind) => {
+  const art = mind.martialArt;
+  if (!art || art === DEFAULT_MARTIAL_ART || !(to instanceof Human)) return;
+  if (from instanceof Human) art.onRemove(from);
+  if (art.base) art.remove(to);
+  else art.teach(to);
 });
 
 // gloves and belts teach while worn
@@ -842,10 +859,10 @@ addVerb({
   name: "martialhelp",
   label: "Recall Teachings",
   category: "IC",
-  available: (p) => p.mob instanceof Human && !!arts.get(p.mob)?.helpLines.length,
+  available: (p) => p.mob instanceof Human && !!martialArtOf(p.mob)?.helpLines.length,
   run: (p) => {
     const h = p.mob as Human;
-    const art = arts.get(h);
+    const art = martialArtOf(h);
     if (!art) return;
     h.toChat(`<b><i>You retreat inward and recall the teachings of ${escapeHtml(art.name)}...</i></b>`);
     for (const l of art.helpLines) h.toChat(l);
@@ -860,7 +877,7 @@ export class KravMagaImplant extends Implant {
   override activate() {
     const h = this.imp;
     if (!h || h.stat === Stat.Dead) return;
-    if (arts.get(h) === this.style) this.style.remove(h);
+    if (martialArtOf(h) === this.style) this.style.remove(h);
     else this.style.teach(h, true);
   }
   override onRemove(h: Human) {
@@ -890,7 +907,7 @@ export class MartialGranter extends Granter {
   override alreadyKnown(user: Mob) {
     const d = this.def();
     if (!d) return true;
-    if (user instanceof Human && arts.get(user)?.id === d.id) return user.toChat(`<span class='warning'>You already know ${escapeHtml(d.label)}!</span>`), true;
+    if (user instanceof Human && martialArtOf(user)?.id === d.id) return user.toChat(`<span class='warning'>You already know ${escapeHtml(d.label)}!</span>`), true;
     return false;
   }
   override onReadingStart(user: Mob) {

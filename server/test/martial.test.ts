@@ -10,13 +10,16 @@ test("martial arts", async () => {
   const M = await import("../src/game/combat/martial");
   const { Intent } = await import("../src/engine/mob");
   const { hasSpell } = await import("../src/game/spells/spell");
+  const { mindOf } = await import("../src/game/mind");
   await bootGame();
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) {
     if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked() && t.getStep(4) && !t.getStep(4)!.isBlocked()) { floor = t; break; }
   }
   const A = world.spawn<any>("/mob/living/carbon/human", floor);
+  mindOf(A);
   const D = world.spawn<any>("/mob/living/carbon/human", floor.getStep(4));
+  mindOf(D);
   A.doAfter = async () => true;
   const fresh = () => { D.revive?.(true); D.bruteLoss = D.fireLoss = D.oxyLoss = D.staminaLoss = 0; D.paralyzedUntil = D.stunnedUntil = D.knockdownUntil = D.unconsciousUntil = 0; D.updateHealth?.(); };
 
@@ -36,7 +39,7 @@ test("martial arts", async () => {
   const gloves = A.slots.gloves;
   A.unequip(gloves, true);
   world.events.emit("equipChanged", A);
-  assert.equal(M.martialArtOf(A), null, "gloves off, krav forgotten");
+  assert.equal(M.martialArtOf(A)!.id, "", "gloves off, krav forgotten: back to the default art");
 
   // The carp scroll
   const scroll = world.spawn<any>("/obj/item/book/granter/martial/carp", floor);
@@ -61,6 +64,7 @@ test("martial arts", async () => {
 
   // CQC block: throw mode + 75%
   const B = world.spawn<any>("/mob/living/carbon/human", floor);
+  mindOf(B);
   new M.CQC().teach(B);
   B.throwMode = true;
   let blocked = 0;
@@ -69,6 +73,7 @@ test("martial arts", async () => {
 
   // Boxing is stamina only
   const C = world.spawn<any>("/mob/living/carbon/human", floor);
+  mindOf(C);
   new M.Boxing().teach(C);
   fresh();
   C.intent = Intent.Harm;
