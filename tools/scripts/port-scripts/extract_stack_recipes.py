@@ -82,40 +82,49 @@ def value(v):
     return v
 
 
-def parse_entries(body, group=None):
-    """The entries of a recipe list: stack_recipe, stack_recipe_list (a submenu), or null"""
-    entries = []
-    i = 0
-    pattern = re.compile(r"new\s*/datum/(stack_recipe_list|stack_recipe)\s*\(")
-    while True:
-        m = pattern.search(body, i)
-        if not m:
-            break
-        open_at = m.end() - 1
-        close_at = matching_paren(body, open_at)
-        args = split_args(body[open_at + 1 : close_at])
-        if m.group(1) == "stack_recipe_list":
-            title = value(args[0])
-            inner = args[1]
-            inner_body = inner[inner.index("(") + 1 : inner.rindex(")")]
-            entries.extend(parse_entries(inner_body, title))
+RECIPE_ARGS = ["title", "result", "cost", "amount", "maxAmount", "time", "oneInTurf", "onFloor", "windowChecks", "placementChecks"]
+NAMED_ARGS = {"title": "title", "result_type": "result", "req_amount": "cost", "res_amount": "amount", "max_res_amount": "maxAmount", "time": "time", "one_per_turf": "oneInTurf", "on_floor": "onFloor", "window_checks": "windowChecks", "placement_checks": "placementChecks"}
+
+
+def parse_recipe(args):
+    """/datum/stack_recipe/New(title, result_type, req_amount, res_amount, max_res_amount, time, one_per_turf, on_floor,
+    window_checks, placement_checks), positionally or by name"""
+    rec = {}
+    pos = 0
+    for a in args:
+        named = re.match(r"^(\w+)\s*=\s*(.*)$", a, flags=re.S)
+        if named and not a.strip().startswith('"') and named.group(1) in NAMED_ARGS:
+            rec[NAMED_ARGS[named.group(1)]] = value(named.group(2))
         else:
-            positional = [a for a in args if "=" not in a or a.strip().startswith('"')]
-            named = {k.strip(): value(v) for k, v in (a.split("=", 1) for a in args if "=" in a and not a.strip().startswith('"'))}
-            names = ["title", "result", "cost", "amount", "maxAmount", "time", "oneInTurf", "onFloor", "windowChecks"]
-            rec = {}
-            for n, a in zip(names, positional):
-                rec[n] = value(a)
-            for k, v in named.items():
-                key = {"req_amount": "cost", "res_amount": "amount", "max_res_amount": "maxAmount", "time": "time", "one_per_turf": "oneInTurf", "on_floor": "onFloor", "window_checks": "windowChecks", "placement_checks": "placementChecks", "applies_mats": "appliesMats"}.get(k)
-                if key:
-                    rec[key] = v
-            rec["result"] = str(rec.get("result", "")).rstrip("/")
-            rec.setdefault("cost", 1)
-            if group:
-                rec["group"] = group
-            entries.append(rec)
-        i = close_at + 1
+            if pos < len(RECIPE_ARGS):
+                rec[RECIPE_ARGS[pos]] = value(a)
+            pos += 1
+    rec["result"] = str(rec.get("result", "")).rstrip("/")
+    rec.setdefault("cost", 1)
+    return rec
+
+
+def parse_entries(body):
+    """The entries of a recipe list in order: a stack_recipe, a stack_recipe_list (a submenu with its own entries), or
+    null (a separator)"""
+    entries = []
+    # Line continuations (a trailing backslash) are only layout
+    for item in split_args(body.replace("\\\n", "\n")):
+        item = item.strip().strip("\\").strip()
+        if item == "null":
+            entries.append(None)
+            continue
+        m = re.match(r"new\s*/datum/(stack_recipe_list|stack_recipe)\s*\(", item)
+        if not m:
+            continue
+        open_at = m.end() - 1
+        close_at = matching_paren(item, open_at)
+        args = split_args(item[open_at + 1 : close_at])
+        if m.group(1) == "stack_recipe_list":
+            inner = args[1]
+            entries.append({"title": value(args[0]), "recipes": parse_entries(inner[inner.index("(") + 1 : inner.rindex(")")])})
+        else:
+            entries.append(parse_recipe(args))
     return entries
 
 
@@ -143,4 +152,4 @@ stacks = {k: v for k, v in stacks.items() if v in lists}
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w") as fh:
     json.dump({"lists": dict(sorted(lists.items())), "stacks": dict(sorted(stacks.items()))}, fh, indent=1)
-print(f"{len(lists)} recipe lists, {sum(len(v) for v in lists.values())} recipes, {len(stacks)} stack types")
+print(f"{len(lists)} recipe lists, {sum(len(v) for v in lists.values())} entries, {len(stacks)} stack types")

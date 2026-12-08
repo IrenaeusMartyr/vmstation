@@ -330,6 +330,11 @@ export class Item extends Obj {
   }
 
   /** use(): spend fuel, charges or sheets. True on success */
+  /** put_in_hands()'s stack handling: true if it went into a held stack, false to go on into a hand as usual, null to
+   * fail (an empty stack) */
+  mergeIntoHands(_user: Mob, _merge: boolean): boolean | null {
+    return false;
+  }
   use(used = 0): boolean {
     return !used;
   }

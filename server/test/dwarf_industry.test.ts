@@ -60,9 +60,9 @@ test("the dwarf fortress and its industry", async () => {
   assert.ok(bucket && bucket.reagents.amount("/datum/reagent/iron") > 25 && bucket.name === "bucket of Iron", "a bucket of molten iron");
 
   // Clay becomes molds
-  const titles = recipesFor("/obj/item/stack/sheet/mineral/clay").map((r: any) => r.title);
+  const titles = recipesFor("/obj/item/stack/sheet/mineral/clay").map((r: any) => r?.title);
   assert.ok(titles.includes("sword mold") && titles.includes("bar mold") && titles.includes("crossbow mold"), "clay makes molds");
-  assert.ok(recipesFor("/obj/item/stack/sheet/mineral/wood").some((r: any) => r.title === "broom"), "wood makes brooms");
+  assert.ok(recipesFor("/obj/item/stack/sheet/mineral/wood").some((r: any) => r?.title === "broom"), "wood makes brooms");
 
   // Cast a blade on the anvil
   const anvil = world.spawn<any>("/obj/machinery/anvil", at(1, 1));

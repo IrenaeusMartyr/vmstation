@@ -19,6 +19,7 @@ import type { Turf } from "../../engine/turf";
 import type { Player } from "../../net/player";
 import { Machinery } from "../machinery/machinery";
 import { Cell } from "../combat/weapons";
+import { Stack, RobotEnergyStorage } from "../items/items";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { namesFile } from "../strings";
@@ -1702,6 +1703,8 @@ export class Cyborg extends Silicon {
   }
   hasExpanded = false;
   toner = 20;
+  /** The module's storages: the energy its synthesized stacks draw on */
+  storages: RobotEnergyStorage[] = [];
   tonermax = 40;
   /** Buttons that upgrades add (self-repair's toggle) */
   upgradeActions: { id: string; name: string; icon: string; state: string; run(): void }[] = [];
@@ -1778,6 +1781,8 @@ export class Cyborg extends Silicon {
   /** transform_to(), or with rebuild only rebuild_modules() for the emag tools */
   transformTo(path: string, rebuild = false) {
     const v = resolvedVars(path);
+    // A new module comes with new synthesizers; a rebuild keeps them
+    if (!rebuild) this.storages = [];
     for (const it of this.moduleItems) if (!this.addedModules.includes(it)) it.qdel();
     this.held = [null, null];
     this.moduleItems = [];
@@ -1795,8 +1800,72 @@ export class Cyborg extends Silicon {
     }
     if (!rebuild) SSblackbox.recordFeedback(FeedbackType.Tally, "cyborg_modules", 1, String(v.name ?? ""));
   }
+  /** get_or_create_estorage() */
+  private energyStorage(kind: keyof typeof ENERGY_STORAGES): RobotEnergyStorage {
+    const name = ENERGY_STORAGES[kind].name;
+    let S = this.storages.find((st) => st.name === name);
+    if (!S) this.storages.push((S = new RobotEnergyStorage(ENERGY_STORAGES[kind])));
+    return S;
+  }
+  /** add_module()'s stacks: each kind drawn from its synthesizer, at a cost per sheet */
+  private synthesize(S: Stack) {
+    if (S.isType("/obj/item/stack/sheet/metal") || S.isType("/obj/item/stack/rods") || S.isType("/obj/item/stack/tile/plasteel")) {
+      const iron = S.materials?.["/datum/material/iron"];
+      if (iron) S.cost = iron * 0.25;
+      S.source = this.energyStorage("metal");
+    } else if (S.isType("/obj/item/stack/sheet/glass")) {
+      S.cost = 500;
+      S.source = this.energyStorage("glass");
+    } else if (S instanceof CyborgRglass) {
+      S.source = this.energyStorage("metal");
+      S.glasource = this.energyStorage("glass");
+    } else if (S.isType("/obj/item/stack/medical")) {
+      S.cost = 250;
+      S.source = this.energyStorage("medical");
+    } else if (S.isType("/obj/item/stack/cable_coil")) {
+      S.cost = 1;
+      S.source = this.energyStorage("wire");
+    } else if (S.isType("/obj/item/stack/marker_beacon")) {
+      S.cost = 1;
+      S.source = this.energyStorage("beacon");
+    } else if (S.isType("/obj/item/stack/pipe_cleaner_coil")) {
+      S.cost = 1;
+      S.source = this.energyStorage("pipeCleaner");
+    }
+    if (S.source) {
+      S.materials = {};
+      S.isCyborg = true;
+    }
+  }
+  /** respawn_consumable(): the synthesizers refill, flashes come back, batons recharge, and the toner fills */
+  respawnConsumable(coeff = 1) {
+    for (const st of this.storages) st.energy = Math.min(st.maxEnergy, st.energy + coeff * st.rechargeRate);
+    for (const I of this.moduleItems) {
+      if (I.isType("/obj/item/assembly/flash")) {
+        const F = I as Item & { timesUsed: number; burntOut: boolean };
+        F.timesUsed = 0;
+        F.burntOut = false;
+        F.updateIcon();
+      } else if (I.isType("/obj/item/melee/baton")) {
+        const B = I as Item & { cell: Cell | null };
+        if (B.cell) B.cell.charge = B.cell.maxcharge;
+      }
+    }
+    this.toner = this.tonermax;
+  }
+  /** charge(): COMSIG_PROCESS_BORGCHARGER_OCCUPANT, from a recharge station */
+  charge(amount: number, repairs: number) {
+    if (this.module) this.respawnConsumable(amount * 0.005);
+    if (this.cell) this.cell.charge = Math.min(this.cell.charge + amount, this.cell.maxcharge);
+    // heal_bodypart_damage(repairs, repairs - 1)
+    if (repairs) {
+      this.adjustBruteLoss(-repairs);
+      this.adjustFireLoss(-(repairs - 1));
+    }
+  }
   addModuleItem(it: Item, added = false) {
     if (it.destroyed) return;
+    if (it instanceof Stack) this.synthesize(it);
     it.forceMove(this);
     this.moduleItems.push(it);
     if (added) this.addedModules.push(it);
@@ -1990,6 +2059,7 @@ export class Cyborg extends Silicon {
   override statTabs() {
     const t = super.statTabs();
     t[0].lines.unshift(["Charge", this.cell ? `${Math.round(this.cell.charge)}/${this.cell.maxcharge}` : "No cell"], ["Module", this.module || "none"]);
+    if (this.module) t[0].lines.splice(2, 0, ...this.storages.map((st): [string, string] => [`${st.name}:`, `${st.energy}/${st.maxEnergy}`]));
     return t;
   }
 
@@ -2326,6 +2396,38 @@ registerUI("borgmodule", (p, action, params) => {
   if (action === "pick" && p.mob instanceof Cyborg) p.mob.pickModule(String(params.module));
 });
 
+/** The /datum/robot_energy_storage subtypes */
+const ENERGY_STORAGES = {
+  metal: { name: "Metal Synthesizer" },
+  glass: { name: "Glass Synthesizer" },
+  wire: { name: "Wire Synthesizer", maxEnergy: 50, rechargeRate: 2 },
+  medical: { name: "Medical Synthesizer", maxEnergy: 2500, rechargeRate: 250 },
+  beacon: { name: "Marker Beacon Storage", maxEnergy: 30, rechargeRate: 1 },
+  pipeCleaner: { name: "Pipe Cleaner Synthesizer", maxEnergy: 50, rechargeRate: 2 },
+} as const;
+
+/** /obj/item/stack/sheet/rglass/cyborg: each sheet draws on both the metal and the glass synthesizers */
+export class CyborgRglass extends Stack {
+  override type = "/obj/item/stack/sheet/rglass/cyborg";
+  glasource: RobotEnergyStorage | null = null;
+  metcost = 250;
+  glacost = 500;
+  override getAmount() {
+    if (!this.source || !this.glasource) return 0;
+    return Math.min(Math.floor(this.source.energy / this.metcost), Math.floor(this.glasource.energy / this.glacost));
+  }
+  /** use(): both storages pay, whether or not they can */
+  override use(used: number) {
+    this.source?.useCharge(used * this.metcost);
+    this.glasource?.useCharge(used * this.glacost);
+    return false;
+  }
+  override add(amount: number) {
+    this.source?.addCharge(amount * this.metcost);
+    this.glasource?.addCharge(amount * this.glacost);
+  }
+}
+
 /** Recharge stations heal and charge borgs that step in */
 export class RechargeStation extends Machinery {
   override type = "/obj/machinery/recharge_station";
@@ -2333,14 +2435,8 @@ export class RechargeStation extends Machinery {
     super.process(seconds);
     const t = this.getTurf();
     if (!t || !this.isOperational()) return undefined;
-    for (const c of t.contents) if (c instanceof Cyborg) {
-      c.cell?.give(500);
-      c.adjustBruteLoss(-2);
-      c.adjustFireLoss(-2);
-    } else if (c instanceof Living) {
-      // COMSIG_PROCESS_BORGCHARGER_OCCUPANT: two stock capacitors' worth (ethereals charge off it)
-      world.events.emit("borgChargerOccupant", c, 200, 0);
-    }
+    // COMSIG_PROCESS_BORGCHARGER_OCCUPANT: two stock capacitors' worth (cyborgs and ethereals charge off it)
+    for (const c of t.contents) if (c instanceof Living) world.events.emit("borgChargerOccupant", c, 200, 0);
     return undefined;
   }
   override canPass() {
@@ -2353,6 +2449,11 @@ registerType("/mob/living/silicon/ai", AI);
 registerType("/mob/camera/aiEye", AIEye);
 registerType("/mob/living/silicon/robot", Cyborg);
 registerType("/obj/machinery/recharge_station", RechargeStation);
+registerType("/obj/item/stack/sheet/rglass/cyborg", CyborgRglass);
+
+world.events.on("borgChargerOccupant", (m: Mob, amount: number, repairs: number) => {
+  if (m instanceof Cyborg) m.charge(amount, repairs);
+});
 
 /**
  * new /mob/living/silicon/ai(loc, laws, target_ai): an AI made from a brain (an AI core being finished). Without a

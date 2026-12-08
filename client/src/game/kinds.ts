@@ -34,12 +34,30 @@ registerWindow("airlock_wires", (c) => {
   c.body.append(h("div", { class: "section" }, h("h3", null, "Wires"), t), h("div", { class: "section" }, ...(c.data.status as string[]).map((s) => h("div", null, s))));
 });
 
-// ---- stacks (metal sheet crafting) ----
+// ---- stacks: stack.dm's ui_interact(), the amount left and the recipe list (or a submenu of it) ----
+type StackEntry =
+  | { separator: true }
+  | { sublist: number; title: string }
+  | { make: number; title: string; canBuild: boolean; multipliers: { n: number; label: string }[] };
 registerWindow("stack", (c) => {
-  c.body.append(h("div", null, `Amount left: ${c.data.amount}`));
-  (c.data.recipes as { title: string; cost: number }[]).forEach((r, i) => {
-    c.body.append(h("div", { class: "row" }, h("button", { disabled: r.cost > c.data.amount, onclick: () => c.act("build", { index: i }) }, r.title), h("span", { class: "dim" }, `(${r.cost} sheet${r.cost === 1 ? "" : "s"})`)));
+  const sublist = c.data.sublist as number | null;
+  const link = (label: string, params: Record<string, unknown>, action = "make") =>
+    h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act(action, params); } }, label);
+  const body = h("div", null, `Amount Left: ${c.data.amount}`, h("br"));
+  const entries = c.data.entries as StackEntry[];
+  entries.forEach((E, i) => {
+    if ("separator" in E) return void body.append(h("hr"));
+    if (i > 0 && !("separator" in entries[i - 1])) body.append(h("br"));
+    if ("sublist" in E) return void body.append(link(E.title, { sublist: E.sublist }, "sublist"));
+    if (!E.canBuild) return void body.append(E.title);
+    body.append(link(E.title, { sublist, make: E.make, multiplier: 1 }), "  ");
+    if (E.multipliers.length) {
+      body.append(" |");
+      // The original's multiple links leave out the submenu, so they pick from the top level list
+      for (const m of E.multipliers) body.append(" ", link(m.label, { make: E.make, multiplier: m.n }));
+    }
   });
+  c.body.append(body);
 });
 
 // ---- pda ----

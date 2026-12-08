@@ -298,14 +298,6 @@ registerUI("cultstructure", (p, action, params) => {
 // ---- runed metal ----
 export class RunedMetal extends Stack {
   override type = "/obj/item/stack/sheet/runed_metal";
-  override recipes = [
-    { title: "runed door", result: "/obj/machinery/door/airlock/cult", cost: 1, time: 50, oneInTurf: true, onFloor: true },
-    { title: "runed girder", result: "/obj/structure/girder/cult", cost: 1, time: 50, oneInTurf: true, onFloor: true },
-    { title: "pylon", result: "/obj/structure/destructible/cult/pylon", cost: 4, time: 40, oneInTurf: true, onFloor: true },
-    { title: "forge", result: "/obj/structure/destructible/cult/forge", cost: 3, time: 40, oneInTurf: true, onFloor: true },
-    { title: "archives", result: "/obj/structure/destructible/cult/tome", cost: 3, time: 40, oneInTurf: true, onFloor: true },
-    { title: "altar", result: "/obj/structure/destructible/cult/talisman", cost: 3, time: 40, oneInTurf: true, onFloor: true },
-  ];
   /** The veil has to be thin: station or mining levels, outside of places blobs can't go either */
   veilWeak(user: Mob) {
     const t = user.getTurf();
@@ -318,10 +310,6 @@ export class RunedMetal extends Stack {
     if (!isCultist(user)) return user.toChat("<span class='warning'>Only one with forbidden knowledge could hope to work this metal...</span>");
     if (!this.veilWeak(user)) return user.toChat("<span class='warning'>The veil is not weak enough here.</span>");
     super.attackSelf(user);
-  }
-  override async build(user: Mob, index: number) {
-    if (!isCultist(user) || !this.veilWeak(user)) return;
-    return super.build(user, index);
   }
 }
 

@@ -25,7 +25,7 @@ test("cult structures", async () => {
 
   // Runed metal: only the faithful can work it
   const metal = world.spawn<any>("/obj/item/stack/sheet/runed_metal", at(0), { amount: 10 });
-  assert.ok(metal.recipes.some((r: any) => r.title === "altar"));
+  assert.ok(metal.recipes.some((r: any) => r?.title === "altar"));
   crew.putInHands(metal);
   let opened = false;
   crew.client = new Proxy({}, { get: (_t, k) => (k === "openWindow" ? () => (opened = true) : () => {}) });
@@ -36,7 +36,7 @@ test("cult structures", async () => {
   cultist.forceMove(at(1));
   assert.ok(cultist.holds(metal), "holding the metal");
   assert.ok(metal.veilWeak(cultist), "the veil is weak");
-  await metal.build(cultist, metal.recipes.findIndex((r: any) => r.title === "altar"));
+  await metal.make(cultist, null, metal.recipes.findIndex((r: any) => r?.title === "altar") + 1, 1);
   const altar = at(1).contents.find((c: any) => c.isType("/obj/structure/destructible/cult/talisman"));
   assert.ok(altar && metal.amount === 7, "an altar for three sheets");
 

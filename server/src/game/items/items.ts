@@ -2,7 +2,7 @@
 // names and sprites, these classes give them brains (small ones)
 import { cluwneDenied } from "../cluwne";
 import type { Overlay } from "@vmstation/shared";
-import { Item, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
+import { Item, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
@@ -24,7 +24,10 @@ import { Trait } from "../../engine/traits";
 import { ChatType } from "@vmstation/shared";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
-import { parentOf, resolvedVars } from "../../engine/typetree";
+import { parentOf, resolvedVars, isSubtype } from "../../engine/typetree";
+import type { Turf } from "../../engine/turf";
+import { prompts } from "../input";
+import { validWindowLocation, FULLTILE_WINDOW_DIR } from "../objects/window_location";
 import path from "node:path";
 import { toggleGlassesColour } from "../client_colour";
 import { isStationLevel } from "../levels";
@@ -340,9 +343,39 @@ export class Pda extends Item implements UIHost {
   }
 }
 
-// ---- stacks (sheets, rods, tiles, cable coil) ----
-export interface StackRecipe { title: string; result: string; cost: number; time?: number; amount?: number; maxAmount?: number; oneInTurf?: boolean | number; onFloor?: boolean | number; windowChecks?: boolean | number; placementChecks?: number; group?: string }
-let recipeData: { lists: Record<string, StackRecipe[]>; stacks: Record<string, string> } | null = null;
+// ---- stacks (sheets, rods, tiles, cable coil): game/objects/items/stacks/stack.dm ----
+/** /datum/stack_recipe */
+export interface StackRecipe {
+  title: string;
+  result: string;
+  /** req_amount */
+  cost: number;
+  /** res_amount */
+  amount?: number;
+  /** max_res_amount: more than one means the result is a stack itself */
+  maxAmount?: number;
+  time?: number;
+  oneInTurf?: boolean | number;
+  onFloor?: boolean | number;
+  windowChecks?: boolean | number;
+  placementChecks?: number;
+}
+/** /datum/stack_recipe_list: a submenu */
+export interface StackRecipeList {
+  title: string;
+  recipes: StackRecipeEntry[];
+}
+/** An entry of a recipe list: a recipe, a submenu, or a separator (null in the original's lists) */
+export type StackRecipeEntry = StackRecipe | StackRecipeList | null;
+const isRecipeList = (e: StackRecipeEntry): e is StackRecipeList => !!e && "recipes" in e;
+
+/** STACK_CHECK_CARDINALS and STACK_CHECK_ADJACENT */
+export enum StackPlacementCheck {
+  Cardinals = 1,
+  Adjacent = 2,
+}
+
+let recipeData: { lists: Record<string, StackRecipeEntry[]>; stacks: Record<string, string> } | null = null;
 function stackRecipeData() {
   if (!recipeData) {
     try {
@@ -353,15 +386,16 @@ function stackRecipeData() {
   }
   return recipeData!;
 }
-/** Recipes ported content adds (clay molds, the broom). A new list is given to `stackType` if it has none */
+/** Recipes ported content adds (clay molds, the broom), at the end of a list. A new list is given to `stackType` if it
+ * has none */
 export function addStackRecipes(stackType: string, list: string, recipes: StackRecipe[]) {
   const d = stackRecipeData();
   if (!d.stacks[stackType]) d.stacks[stackType] = list;
   const into = (d.lists[list] ??= []);
-  for (const r of recipes) if (!into.some((x) => x.title === r.title)) into.push(r);
+  for (const r of recipes) if (!into.some((x) => x && !isRecipeList(x) && x.title === r.title)) into.push(r);
 }
-/** A stack type's recipe list: its own, or the nearest parent's */
-export function recipesFor(type: string): StackRecipe[] {
+/** A stack type's recipe list (the GLOB.*_recipes its Initialize() picks): its own, or the nearest parent's */
+export function recipesFor(type: string): StackRecipeEntry[] {
   stackRecipeData();
   for (let t: string | null = type; t && t !== "/obj/item/stack"; t = parentOf(t)) {
     const list = recipeData!.stacks[t];
@@ -370,23 +404,80 @@ export function recipesFor(type: string): StackRecipe[] {
   return [];
 }
 
+/** /datum/robot_energy_storage: what a cyborg's synthesized stacks draw on */
+export class RobotEnergyStorage {
+  name = "Generic energy storage";
+  maxEnergy = 30000;
+  rechargeRate = 1000;
+  energy: number;
+  constructor(init: Partial<Pick<RobotEnergyStorage, "name" | "maxEnergy" | "rechargeRate">> = {}) {
+    Object.assign(this, init);
+    this.energy = this.maxEnergy;
+  }
+  /** use_charge(): 0 if there wasn't enough, 1 if that emptied it, 2 otherwise */
+  useCharge(amount: number): number {
+    if (this.energy < amount) return 0;
+    this.energy -= amount;
+    return this.energy === 0 ? 1 : 2;
+  }
+  addCharge(amount: number) {
+    this.energy = Math.min(this.energy + amount, this.maxEnergy);
+  }
+}
+
+/** Initialize()'s merge argument: whether a new stack merges into one of its kind where it appears */
+let mergeOnSpawn = true;
+/** new type(loc, new_amount, merge): a stack of a given size, which (unless told not to) merges into a stack of its kind
+ * where it appears, and splits into full stacks past its maximum */
+export function newStack<T extends Stack = Stack>(type: string, loc: Atom | null, amount?: number, merge = true): T {
+  const was = mergeOnSpawn;
+  mergeOnSpawn = merge;
+  try {
+    return world.spawn<T>(type, loc, amount === undefined ? undefined : { amount });
+  } finally {
+    mergeOnSpawn = was;
+  }
+}
+
+/** A user's position in a stack's recipe menu: the submenu they have open */
+const openSublists = new WeakMap<Mob, number | null>();
+
 export class Stack extends Item implements UIHost {
   override type = "/obj/item/stack";
   uiKind = "stack";
-  uiSize: [number, number] = [340, 420];
+  uiSize: [number, number] = [400, 400];
   amount = 1;
   maxAmount = 50;
-  singularName = "sheet";
-  /** The stack type to merge with */
+  singularName = "";
+  /** is_cyborg: synthesized from a cyborg's energy storage */
+  isCyborg = false;
+  source: RobotEnergyStorage | null = null;
+  /** How much of the storage's energy one takes */
+  cost = 1;
+  /** This path and its children merge with this stack; its own type by default */
   mergeType: string | null = null;
+  /** The weight class past two thirds of the maximum */
+  fullWClass = WEIGHT_CLASS_NORMAL;
+  /** Whether the sprite stays the same whatever the amount */
+  novariants = true;
   /** Tiles place this floor */
   turfType: string | null = null;
-  /** recipes for crafting walls/tables/chairs from sheets (the original GLOB.*_recipes, server/data/vm/stack_recipes.json) */
-  recipes: StackRecipe[] = [];
+  /** recipes: the original GLOB.*_recipes lists (server/data/vm/stack_recipes.json) */
+  recipes: StackRecipeEntry[] = [];
 
   override initialize() {
     super.initialize();
+    const merge = mergeOnSpawn;
     if (!this.recipes.length) this.recipes = recipesFor(this.type);
+    while (this.amount > this.maxAmount) {
+      this.amount -= this.maxAmount;
+      newStack(this.type, this.loc, this.maxAmount, false);
+    }
+    if (!this.mergeType) this.mergeType = this.type;
+    if (merge && this.loc) {
+      for (const S of [...this.loc.contents]) if (S instanceof Stack && S.mergeType === this.mergeType) this.merge(S);
+    }
+    this.updateWeight();
     this.updateIcon();
   }
 
@@ -394,130 +485,313 @@ export class Stack extends Item implements UIHost {
     return this.mergeType ?? this.type;
   }
 
-  /** tool_use_check(): enough of the stack for the job */
-  override toolUseCheck(user: Mob, amount = 0): boolean {
-    if (this.amount < amount) {
-      if (this.singularName) user.toChat(`<span class='warning'>You need at least ${amount} ${escapeHtml(this.singularName)}${amount > 1 ? "s" : ""} to do this!</span>`);
-      else user.toChat(`<span class='warning'>You need at least ${amount} to do this!</span>`);
+  /** update_weight(): two classes lighter up to a third full, one lighter up to two thirds */
+  updateWeight() {
+    if (this.amount <= this.maxAmount / 3) this.wClass = Math.max(WEIGHT_CLASS_TINY, Math.min(this.fullWClass, this.fullWClass - 2));
+    else if (this.amount <= (this.maxAmount * 2) / 3) this.wClass = Math.max(WEIGHT_CLASS_TINY, Math.min(this.fullWClass, this.fullWClass - 1));
+    else this.wClass = this.fullWClass;
+  }
+
+  /** update_icon(): a fuller sprite past each third, unless the stack has no variants */
+  override updateIconState() {
+    if (this.novariants) return;
+    const initialState = String(resolvedVars(this.type).iconState ?? "");
+    if (this.amount <= this.maxAmount / 3) this.iconState = initialState;
+    else if (this.amount <= (this.maxAmount * 2) / 3) this.iconState = `${initialState}_2`;
+    else this.iconState = `${initialState}_3`;
+  }
+
+  /** on_grind(): the grind results are per sheet */
+  onGrind() {
+    if (!this.grindResults) return;
+    for (const k of Object.keys(this.grindResults)) this.grindResults[k] *= this.getAmount();
+  }
+  /** grind_requirements() */
+  grindRequirements(user: Mob | null) {
+    if (this.isCyborg) {
+      user?.toChat(`<span class='warning'>${escapeHtml(this.name)} is electronically synthesized in your chassis and can't be ground up!</span>`);
       return false;
     }
     return true;
   }
 
-  override use(n: number): boolean {
-    if (this.amount < n) return false;
-    this.amount -= n;
-    if (this.amount <= 0) {
-      this.holder?.unequip(this, true);
-      this.qdel();
-    } else this.updateIcon();
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    const n = this.getAmount();
+    const singular = escapeHtml(this.singularName);
+    if (this.isCyborg) {
+      l.push(this.singularName ? `There is enough energy for ${n} ${singular}${n === 1 ? "" : "s"}.` : `There is enough energy for ${n}.`);
+      return l;
+    }
+    if (this.singularName) l.push(n > 1 ? `There are ${n} ${singular}s in the stack.` : `There is ${n} ${singular} in the stack.`);
+    else l.push(n > 1 ? `There are ${n} in the stack.` : `There is ${n} in the stack.`);
+    l.push("<span class='notice'>Alt-click to take a custom amount.</span>");
+    return l;
+  }
+
+  /** get_amount(): a cyborg's is however many its storage's energy makes */
+  getAmount(): number {
+    return this.isCyborg && this.source ? Math.floor(this.source.energy / this.cost) : this.amount;
+  }
+
+  /** tool_use_check(): enough of the stack for the job */
+  override toolUseCheck(user: Mob, amount = 0): boolean {
+    if (this.getAmount() >= amount) return true;
+    if (this.singularName) user.toChat(`<span class='warning'>You need at least ${amount} ${escapeHtml(this.singularName)}${amount > 1 ? "s" : ""} to do this!</span>`);
+    else user.toChat(`<span class='warning'>You need at least ${amount} to do this!</span>`);
+    return false;
+  }
+
+  /** use(): false if there wasn't enough. With check, an emptied stack is deleted */
+  override use(used: number, _transfer = false, check = true): boolean {
+    if (check && this.zeroAmount()) return false;
+    if (this.isCyborg && this.source) return this.source.useCharge(used * this.cost) !== 0;
+    if (this.amount < used) return false;
+    this.amount -= used;
+    if (check) this.zeroAmount();
+    this.updateIcon();
+    this.updateWeight();
     return true;
   }
 
-  add(n: number) {
-    this.amount = Math.min(this.maxAmount, this.amount + n);
-    this.updateIcon();
-  }
-
-  /** merge(): as much of this stack as fits moves into S, and whoever was pulling this pulls S */
-  merge(S: Stack): number {
-    if (S.destroyed || this.destroyed || S === this) return 0;
-    const transfer = Math.min(this.amount, S.maxAmount - S.amount);
-    if (this.pulledBy instanceof Living) this.pulledBy.startPulling(S);
-    copyEvidences(this, S);
-    this.use(transfer);
-    S.add(transfer);
-    return transfer;
-  }
-
-  /** hitby(): a stack of the same kind thrown at this one takes it in (this one merges into it) */
-  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
-    if (AM instanceof Stack && AM.isType(this.stackType)) this.merge(AM);
-    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
-  }
-
-  /** Clicking a stack with another stack of the same kind merges them */
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Stack && item.stackType === this.stackType && item !== this) {
-      const space = this.maxAmount - this.amount;
-      const moved = Math.min(space, item.amount);
-      if (moved <= 0) return true;
-      this.add(moved);
-      item.use(moved);
-      user.toChat(`<span class='notice'>Your ${escapeHtml(this.name)} stack now contains ${this.amount} ${escapeHtml(this.singularName)}s.</span>`);
+  /** zero_amount(): an empty stack is deleted; a cyborg's is empty while its storage can't make one */
+  zeroAmount(): boolean {
+    if (this.isCyborg && this.source) return this.source.energy < this.cost;
+    if (this.amount < 1) {
+      this.qdel();
       return true;
     }
     return false;
   }
 
+  /** add(): no cap; merging is what keeps stacks under their maximum */
+  add(amount: number) {
+    if (this.isCyborg && this.source) this.source.addCharge(amount * this.cost);
+    else this.amount += amount;
+    this.updateIcon();
+    this.updateWeight();
+  }
+
+  /** merge(): as much of this stack as fits moves into S, and whoever was pulling this pulls S */
+  merge(S: Stack): number {
+    if (S.destroyed || this.destroyed || S === this) return 0;
+    let transfer = this.getAmount();
+    if (S.isCyborg && S.source) transfer = Math.min(transfer, Math.floor((S.source.maxEnergy - S.source.energy) / S.cost));
+    else transfer = Math.min(transfer, S.maxAmount - S.amount);
+    if (this.pulledBy instanceof Living) this.pulledBy.startPulling(S);
+    copyEvidences(this, S);
+    this.use(transfer, true);
+    S.add(transfer);
+    return transfer;
+  }
+
+  /** Crossed(): a stack of this kind sliding over it (not thrown) takes this one in */
+  override crossed(o: Movable, oldLoc: Atom | null) {
+    if (o instanceof Stack && o.isType(this.stackType) && !o.throwing) this.merge(o);
+    super.crossed(o, oldLoc);
+  }
+
+  /** hitby(): a stack of the same kind thrown at this one takes it in */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (AM instanceof Stack && AM.isType(this.stackType)) this.merge(AM);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
+  }
+
+  /** attack_hand(): from the other hand, one comes off */
+  override attackHand(user: Mob): boolean {
+    if (user.getInactiveHeld() !== this) return super.attackHand(user);
+    if (this.zeroAmount()) return true;
+    this.changeStack(user, 1);
+    return true;
+  }
+
+  /** AltClick(): take out as many as asked for, when it's held or carried */
+  override altClick(user: Mob) {
+    super.altClick(user);
+    if (this.loc?.isTurf()) return;
+    if (!(user instanceof Living) || !this.canTakeFrom(user) || this.isCyborg || this.zeroAmount()) return;
+    void (async () => {
+      const max = this.getAmount();
+      const asked = await prompts.num(user, "Stack", `How many sheets do you wish to take out of this stack? (Maximum  ${max})`);
+      if (asked === null) return;
+      const stackmaterial = Math.min(this.getAmount(), Math.round(asked));
+      if (stackmaterial <= 0 || !this.canTakeFrom(user)) return;
+      this.changeStack(user, stackmaterial);
+      user.toChat(`<span class='notice'>You take ${stackmaterial} sheets out of the stack.</span>`);
+    })();
+  }
+  /** canUseTopic(BE_CLOSE): conscious and within reach */
+  private canTakeFrom(user: Living) {
+    return !user.incapacitated() && (user.adjacent(this) || user.holds(this));
+  }
+
+  /** change_stack(): a new stack of the amount, into the user's hands (or at their feet), without merging */
+  changeStack(user: Mob | null, amount: number): Stack | null {
+    if (!this.use(amount, true, false)) return null;
+    const F = newStack(this.type, user ?? this.getTurf(), amount, false);
+    copyEvidences(this, F);
+    if (user) {
+      if (!user.putInHands(F, false, false)) F.forceMove(user.getTurf());
+    }
+    this.zeroAmount();
+    return F;
+  }
+
+  /** attackby(): a stack of this kind used on it takes this one in */
+  override attackBy(item: Item, user: Mob) {
+    if (!(item instanceof Stack) || !item.isType(this.stackType)) return false;
+    if (this.merge(item)) user.toChat(`<span class='notice'>Your ${escapeHtml(item.name)} stack now contains ${item.getAmount()} ${escapeHtml(item.singularName)}s.</span>`);
+    return true;
+  }
+
+  /** put_in_hands()'s merge: into the held stack of this kind, the active hand's first */
+  override mergeIntoHands(user: Mob, merge: boolean): boolean | null {
+    if (this.zeroAmount()) return null;
+    if (!merge) return false;
+    const active = user.getActiveHeld();
+    const target = active instanceof Stack ? (this.isType(active.stackType) ? active : null) : user.getInactiveHeld();
+    if (!(target instanceof Stack) || !this.isType(target.stackType) || !this.merge(target)) return false;
+    user.toChat(`<span class='notice'>Your ${escapeHtml(target.name)} stack now contains ${target.getAmount()} ${escapeHtml(target.singularName)}s.</span>`);
+    return true;
+  }
+
   override attackSelf(user: Mob) {
+    openSublists.set(user, null);
+    this.interact(user);
+  }
+  /** interact(): the recipe menu, or a submenu of it */
+  interact(user: Mob, sublist: number | null = null) {
     if (!this.recipes.length) return;
+    openSublists.set(user, sublist);
     openUI(user, this);
   }
+  uiTitle() {
+    return this.name;
+  }
   uiCanUse(user: Mob) {
-    return user.holds(this) && !user.incapacitated();
+    return user.getActiveHeld() === this && !user.restrained() && !user.stat;
   }
-  uiData() {
-    return { amount: this.amount, recipes: this.recipes.map((r) => ({ title: `${r.group ? `${r.group}: ` : ""}${(r.amount ?? 1) > 1 ? `${r.amount}x ` : ""}${r.title}`, cost: r.cost })) };
+  /** The list a user has open: the recipes, or the submenu picked */
+  private openList(sublist: number | null | undefined): StackRecipeEntry[] {
+    const entry = sublist ? this.recipes[sublist - 1] : null;
+    return entry && isRecipeList(entry) ? entry.recipes : this.recipes;
   }
+  /** ui_interact(): the amount left and the list, one entry a line, separators as rules; each recipe its cost and the
+   * multiples it can be made in */
+  uiData(user: Mob) {
+    const sublist = openSublists.get(user) ?? null;
+    const list = this.openList(sublist);
+    const amount = this.getAmount();
+    const singular = this.singularName;
+    const entries = list.map((E, i) => {
+      if (E === null) return { separator: true };
+      if (isRecipeList(E)) return { sublist: i + 1, title: E.title };
+      const res = E.amount ?? 1;
+      let maxMultiplier = Math.floor(amount / E.cost);
+      const title = `${res > 1 ? `${res}x ${E.title}s` : E.title} (${E.cost} ${singular}s)`;
+      const multipliers: { n: number; label: string }[] = [];
+      if (maxMultiplier > 0 && (E.maxAmount ?? 1) > 1 && maxMultiplier > 1) {
+        maxMultiplier = Math.min(maxMultiplier, Math.floor((E.maxAmount ?? 1) / res));
+        for (const n of [5, 10, 25]) if (maxMultiplier >= n) multipliers.push({ n, label: `${n * res}x` });
+        if (![5, 10, 25].includes(maxMultiplier)) multipliers.push({ n: maxMultiplier, label: `${maxMultiplier * res}x` });
+      }
+      return { make: i + 1, title, canBuild: maxMultiplier > 0, multipliers };
+    });
+    return { amount, sublist, entries };
+  }
+  /** Topic() */
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "build") void this.build(user, Number(params.index));
+    if (user.restrained() || user.stat || user.getActiveHeld() !== this) return false;
+    const sublist = Number(params.sublist) || null;
+    if (action === "sublist") {
+      this.interact(user, sublist);
+      return true;
+    }
+    if (action === "make") void this.make(user, sublist, Number(params.make), Number(params.multiplier));
     return true;
   }
 
-  /** split off some (click an item in your other hand with an empty hand. Or ctrl click in the original) */
-  split(n: number): Stack | null {
-    if (n >= this.amount || n <= 0) return null;
-    const t = this.getTurf();
-    const fresh = world.spawn<Stack>(this.type, t);
-    fresh.amount = n;
-    fresh.updateIcon();
-    this.use(n);
-    return fresh;
-  }
-
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(`There ${this.amount === 1 ? "is" : "are"} ${this.amount} ${escapeHtml(this.singularName)}${this.amount === 1 ? "" : "s"} in the stack.`);
-    return l;
-  }
-
-  /** building_checks(): enough material, room for windows, one per tile, on a clear floor */
-  buildingChecks(user: Mob, r: StackRecipe) {
-    const title = escapeHtml(r.title);
-    if (this.amount < r.cost) return user.toChat(`<span class='warning'>You haven't got enough ${escapeHtml(this.name)} to build the ${title}!</span>`), false;
-    const t = user.getTurf();
-    if (!t) return false;
-    if (r.windowChecks) {
-      const fulltile = r.result.includes("/fulltile");
-      const blocked = t.contents.some((c) => c.isType("/obj/structure/window") && ((c as Atom & { fulltile?: boolean }).fulltile || fulltile || c.dir === user.dir));
-      if (blocked) return user.toChat(`<span class='warning'>The ${title} won't fit here!</span>`), false;
+  /** building_checks(): enough of the stack, room for a window, one per tile, a clear floor, and the spacing */
+  buildingChecks(user: Mob, R: StackRecipe, multiplier: number): boolean {
+    const title = escapeHtml(R.title);
+    if (this.getAmount() < R.cost * multiplier) {
+      if (R.cost * multiplier > 1) user.toChat(`<span class='warning'>You haven't got enough ${escapeHtml(this.name)} to build the ${R.cost * multiplier} ${title}s!</span>`);
+      else user.toChat(`<span class='warning'>You haven't got enough ${escapeHtml(this.name)} to build the ${title}!</span>`);
+      return false;
     }
-    if (r.oneInTurf && t.contents.some((c) => c.isType(r.result))) return user.toChat(`<span class='warning'>There is another ${title} here!</span>`), false;
-    if (r.onFloor) {
-      if (!t.isType("/turf/open/floor")) return user.toChat(`<span class='warning'>The ${title} must be constructed on the floor!</span>`), false;
-      for (const c of t.contents) {
-        if (c.isType("/obj/structure/grille") || c.isType("/obj/structure/table") || (c.isType("/obj/structure/window") && !(c as Atom & { fulltile?: boolean }).fulltile)) continue;
-        if (c.density && !(c instanceof Living)) return user.toChat(`<span class='warning'>Theres a ${escapeHtml(c.name)} here. You cant make a ${title} here!</span>`), false;
+    const T = user.getTurf();
+    if (R.windowChecks && !validWindowLocation(T, resolvedVars(R.result).dir === FULLTILE_WINDOW_DIR ? FULLTILE_WINDOW_DIR : user.dir)) {
+      user.toChat(`<span class='warning'>The ${title} won't fit here!</span>`);
+      return false;
+    }
+    if (R.oneInTurf && T?.contents.some((c) => c.isType(R.result))) {
+      user.toChat(`<span class='warning'>There is another ${title} here!</span>`);
+      return false;
+    }
+    if (R.onFloor) {
+      if (!T?.isType("/turf/open/floor")) {
+        user.toChat(`<span class='warning'>The ${title} must be constructed on the floor!</span>`);
+        return false;
+      }
+      for (const AM of T.contents) {
+        if (!AM.isType("/obj")) continue;
+        if (AM.isType("/obj/structure/grille") || AM.isType("/obj/structure/table")) continue;
+        if (AM.isType("/obj/structure/window") && !(AM as Atom & { fulltile?: boolean }).fulltile) continue;
+        if (AM.density) {
+          user.toChat(`<span class='warning'>Theres a ${escapeHtml(AM.name)} here. You cant make a ${title} here!</span>`);
+          return false;
+        }
       }
     }
-    // STACK_CHECK_CARDINALS: never right next to another one
-    if (r.placementChecks === 1) for (const n of world.neighbours(t, false)) if (n.contents.some((c) => c.isType(r.result))) return user.toChat(`<span class='warning'>The ${title} must not be built directly adjacent to another!</span>`), false;
+    if (R.placementChecks === StackPlacementCheck.Cardinals && T) {
+      for (const d of [1, 2, 4, 8]) {
+        if (T.getStep(d)?.contents.some((c) => c.isType(R.result))) {
+          user.toChat(`<span class='warning'>The ${title} must not be built directly adjacent to another!</span>`);
+          return false;
+        }
+      }
+    } else if (R.placementChecks === StackPlacementCheck.Adjacent && T) {
+      if ([...world.inRange(T, 1)].some((c) => c.isType(R.result))) {
+        user.toChat(`<span class='warning'>The ${title} must be constructed at least one tile away from others of its type!</span>`);
+        return false;
+      }
+    }
     return true;
   }
 
-  /** The hand-crafting window sends this */
-  async build(user: Mob, index: number) {
-    const r = this.recipes[index];
-    if (!r || !user.holds(this)) return;
-    if (!this.buildingChecks(user, r)) return;
-    if (r.time && !(await user.doAfter(r.time, null))) return;
-    // Things may have changed while we worked
-    if (!user.holds(this) || !this.buildingChecks(user, r) || !this.use(r.cost)) return;
-    const t = user.getTurf()!;
-    const thing = world.spawn(r.result, t, (r.amount ?? 1) > 1 && r.result.startsWith("/obj/item/stack") ? { amount: r.amount } : undefined);
-    thing.dir = user.dir;
-    user.toChat(`<span class='notice'>You make ${escapeHtml(r.title)}.</span>`);
+  /** Topic()'s make: a recipe from the list (or submenu) made the number of times asked */
+  async make(user: Mob, sublist: number | null, make: number, multiplier: number) {
+    if (this.getAmount() < 1 && !this.isCyborg) this.qdel();
+    const list = this.openList(sublist);
+    const R = list[make - 1];
+    if (!R || isRecipeList(R)) return;
+    if (!multiplier || multiplier <= 0) return;
+    if (!this.buildingChecks(user, R, multiplier)) return;
+    if (R.time) {
+      const a = escapeHtml(R.title);
+      const article = /^[aeiou]/i.test(R.title) ? "an" : "a";
+      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts building ${article} ${a}.</span>`, `<span class='notice'>You start building ${article} ${a}...</span>`);
+      if (!(await user.doAfter(R.time, user))) return;
+      if (!this.buildingChecks(user, R, multiplier)) return;
+    }
+    const where = user.loc;
+    let O: Atom | null = null;
+    if ((R.maxAmount ?? 1) > 1) O = newStack(R.result, where, (R.amount ?? 1) * multiplier);
+    else if (isSubtype(R.result, "/turf")) {
+      if (!where?.isTurf()) return;
+      (where as Turf).placeOnTop(R.result);
+    } else O = world.spawn(R.result, where);
+    if (O) O.dir = user.dir;
+    this.use(R.cost * multiplier);
+    if (O?.isType("/obj/item/restraints/handcuffs/cable")) {
+      (O as Item & { itemColor?: unknown }).itemColor = (this as Stack & { itemColor?: unknown }).itemColor;
+      O.updateIcon();
+    }
+    // A new stack may already have merged away
+    if (!O || O.destroyed) return;
+    if (O instanceof Item) user.putInHands(O);
+    // So newly formed boxes are empty
+    if (O.isType("/obj/item/storage")) for (const I of [...O.contents]) if (I instanceof Item) I.qdel();
   }
 }
 

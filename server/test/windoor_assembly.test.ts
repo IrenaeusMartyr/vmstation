@@ -23,10 +23,10 @@ test("building a secure windoor from an assembly", async () => {
   // Made from five reinforced glass
   const rg = world.spawn<any>("/obj/item/stack/sheet/rglass", here, { amount: 10 });
   h.putInActiveHand(rg);
-  const idx = rg.recipes.findIndex((r: any) => r.title === "windoor frame");
+  const idx = rg.recipes.findIndex((r: any) => r?.title === "windoor frame");
   assert.ok(idx >= 0, "recipe");
   h.dir = 1;
-  await rg.build(h, idx);
+  await rg.make(h, null, idx + 1, 1);
   const a = here.contents.find((c: any) => c.isType("/obj/structure/windoor_assembly"));
   assert.ok(a, "frame built");
   h.dropItem(rg);

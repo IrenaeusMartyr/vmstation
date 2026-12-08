@@ -763,7 +763,6 @@ export class CableCoil extends Stack {
   override singularName = "cable piece";
   override mergeType = "/obj/item/stack/cable_coil";
   itemColor = "red";
-  isCyborg = false;
 
   override initialize() {
     // /cut has no amount set and starts with one or two pieces

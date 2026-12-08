@@ -510,8 +510,11 @@ export class Mob extends Movable {
     return this.putInHand(item, this.activeHand, playSound);
   }
 
-  /** Active hand first, then the other one */
-  putInHands(item: Item, dropIfFull = true): boolean {
+  /** put_in_hands(): a stack merges into a held stack of its kind first, unless told not to; then the active hand,
+   * then the other one */
+  putInHands(item: Item, dropIfFull = true, mergeStacks = true): boolean {
+    const merged = item.mergeIntoHands(this, mergeStacks);
+    if (merged !== false) return merged === true;
     if (this.putInHand(item, this.activeHand) || this.putInHand(item, 1 - this.activeHand)) return true;
     if (dropIfFull) {
       const t = this.getTurf();

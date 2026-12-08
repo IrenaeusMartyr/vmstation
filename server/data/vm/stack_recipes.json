@@ -32,6 +32,7 @@
     "oneInTurf": 1,
     "onFloor": 1
    },
+   null,
    {
     "title": "alien floor tile",
     "result": "/obj/item/stack/tile/mineral/abductor",
@@ -89,6 +90,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "pinion airlock",
     "result": "/obj/machinery/door/airlock/clockwork",
@@ -113,6 +115,7 @@
     "onFloor": true,
     "windowChecks": true
    },
+   null,
    {
     "title": "directional brass window",
     "result": "/obj/structure/window/reinforced/clockwork/unanchored",
@@ -145,6 +148,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "sender - pressure sensor",
     "result": "/obj/structure/destructible/clockwork/trap/trigger/pressure_sensor",
@@ -169,6 +173,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "receiver - brass skewer",
     "result": "/obj/structure/destructible/clockwork/trap/brass_skewer",
@@ -197,6 +202,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "bronze hat",
     "result": "/obj/item/clothing/head/bronze",
@@ -212,6 +218,7 @@
     "result": "/obj/item/clothing/shoes/bronze",
     "cost": 1
    },
+   null,
    {
     "title": "bronze chair",
     "result": "/obj/structure/chair/bronze",
@@ -256,6 +263,7 @@
     "result": "/obj/item/cardboard_cutout",
     "cost": 5
    },
+   null,
    {
     "title": "pizza box",
     "result": "/obj/item/pizzabox",
@@ -266,156 +274,141 @@
     "result": "/obj/item/folder",
     "cost": 1
    },
+   null,
    {
-    "title": "donut box",
-    "result": "/obj/item/storage/fancy/donut_box",
-    "cost": 1,
-    "group": "fancy boxes"
+    "title": "fancy boxes",
+    "recipes": [
+     {
+      "title": "donut box",
+      "result": "/obj/item/storage/fancy/donut_box",
+      "cost": 1
+     },
+     {
+      "title": "egg box",
+      "result": "/obj/item/storage/fancy/egg_box",
+      "cost": 1
+     },
+     {
+      "title": "donk-pockets box",
+      "result": "/obj/item/storage/box/donkpockets",
+      "cost": 1
+     },
+     {
+      "title": "monkey cube box",
+      "result": "/obj/item/storage/box/monkeycubes",
+      "cost": 1
+     },
+     null,
+     {
+      "title": "lethal ammo box",
+      "result": "/obj/item/storage/box/lethalshot",
+      "cost": 1
+     },
+     {
+      "title": "rubber shot ammo box",
+      "result": "/obj/item/storage/box/rubbershot",
+      "cost": 1
+     },
+     {
+      "title": "bean bag ammo box",
+      "result": "/obj/item/storage/box/beanbag",
+      "cost": 1
+     },
+     {
+      "title": "flashbang box",
+      "result": "/obj/item/storage/box/flashbangs",
+      "cost": 1
+     },
+     {
+      "title": "flashes box",
+      "result": "/obj/item/storage/box/flashes",
+      "cost": 1
+     },
+     {
+      "title": "handcuffs box",
+      "result": "/obj/item/storage/box/handcuffs",
+      "cost": 1
+     },
+     {
+      "title": "ID card box",
+      "result": "/obj/item/storage/box/ids",
+      "cost": 1
+     },
+     {
+      "title": "PDA box",
+      "result": "/obj/item/storage/box/PDAs",
+      "cost": 1
+     },
+     null,
+     {
+      "title": "pillbottle box",
+      "result": "/obj/item/storage/box/pillbottles",
+      "cost": 1
+     },
+     {
+      "title": "beaker box",
+      "result": "/obj/item/storage/box/beakers",
+      "cost": 1
+     },
+     {
+      "title": "syringe box",
+      "result": "/obj/item/storage/box/syringes",
+      "cost": 1
+     },
+     {
+      "title": "latex gloves box",
+      "result": "/obj/item/storage/box/gloves",
+      "cost": 1
+     },
+     {
+      "title": "sterile masks box",
+      "result": "/obj/item/storage/box/masks",
+      "cost": 1
+     },
+     {
+      "title": "body bag box",
+      "result": "/obj/item/storage/box/bodybags",
+      "cost": 1
+     },
+     {
+      "title": "perscription glasses box",
+      "result": "/obj/item/storage/box/rxglasses",
+      "cost": 1
+     },
+     null,
+     {
+      "title": "disk box",
+      "result": "/obj/item/storage/box/disks",
+      "cost": 1
+     },
+     {
+      "title": "light tubes box",
+      "result": "/obj/item/storage/box/lights/tubes",
+      "cost": 1
+     },
+     {
+      "title": "light bulbs box",
+      "result": "/obj/item/storage/box/lights/bulbs",
+      "cost": 1
+     },
+     {
+      "title": "mixed lights box",
+      "result": "/obj/item/storage/box/lights/mixed",
+      "cost": 1
+     },
+     {
+      "title": "mouse traps box",
+      "result": "/obj/item/storage/box/mousetraps",
+      "cost": 1
+     },
+     {
+      "title": "candle box",
+      "result": "/obj/item/storage/fancy/candle_box",
+      "cost": 1
+     }
+    ]
    },
-   {
-    "title": "egg box",
-    "result": "/obj/item/storage/fancy/egg_box",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "donk-pockets box",
-    "result": "/obj/item/storage/box/donkpockets",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "monkey cube box",
-    "result": "/obj/item/storage/box/monkeycubes",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "lethal ammo box",
-    "result": "/obj/item/storage/box/lethalshot",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "rubber shot ammo box",
-    "result": "/obj/item/storage/box/rubbershot",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "bean bag ammo box",
-    "result": "/obj/item/storage/box/beanbag",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "flashbang box",
-    "result": "/obj/item/storage/box/flashbangs",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "flashes box",
-    "result": "/obj/item/storage/box/flashes",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "handcuffs box",
-    "result": "/obj/item/storage/box/handcuffs",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "ID card box",
-    "result": "/obj/item/storage/box/ids",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "PDA box",
-    "result": "/obj/item/storage/box/PDAs",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "pillbottle box",
-    "result": "/obj/item/storage/box/pillbottles",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "beaker box",
-    "result": "/obj/item/storage/box/beakers",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "syringe box",
-    "result": "/obj/item/storage/box/syringes",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "latex gloves box",
-    "result": "/obj/item/storage/box/gloves",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "sterile masks box",
-    "result": "/obj/item/storage/box/masks",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "body bag box",
-    "result": "/obj/item/storage/box/bodybags",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "perscription glasses box",
-    "result": "/obj/item/storage/box/rxglasses",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "disk box",
-    "result": "/obj/item/storage/box/disks",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "light tubes box",
-    "result": "/obj/item/storage/box/lights/tubes",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "light bulbs box",
-    "result": "/obj/item/storage/box/lights/bulbs",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "mixed lights box",
-    "result": "/obj/item/storage/box/lights/mixed",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "mouse traps box",
-    "result": "/obj/item/storage/box/mousetraps",
-    "cost": 1,
-    "group": "fancy boxes"
-   },
-   {
-    "title": "candle box",
-    "result": "/obj/item/storage/fancy/candle_box",
-    "cost": 1,
-    "group": "fancy boxes"
-   }
+   null
   ],
   "cloth_recipes": [
    {
@@ -433,6 +426,7 @@
     "result": "/obj/item/clothing/neck/scarf",
     "cost": 1
    },
+   null,
    {
     "title": "backpack",
     "result": "/obj/item/storage/backpack",
@@ -443,6 +437,7 @@
     "result": "/obj/item/storage/backpack/duffelbag",
     "cost": 6
    },
+   null,
    {
     "title": "plant bag",
     "result": "/obj/item/storage/bag/plants",
@@ -468,6 +463,7 @@
     "result": "/obj/item/storage/bag/bio",
     "cost": 4
    },
+   null,
    {
     "title": "improvised gauze",
     "result": "/obj/item/stack/medical/gauze/improvised",
@@ -490,6 +486,7 @@
     "result": "/obj/item/emptysandbag",
     "cost": 4
    },
+   null,
    {
     "title": "fingerless gloves",
     "result": "/obj/item/clothing/gloves/fingerless",
@@ -510,6 +507,7 @@
     "result": "/obj/item/clothing/head/beanie",
     "cost": 2
    },
+   null,
    {
     "title": "blindfold",
     "result": "/obj/item/clothing/glasses/blindfold",
@@ -755,94 +753,100 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
-    "title": "dark office chair",
-    "result": "/obj/structure/chair/office",
-    "cost": 5,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "office chairs"
+    "title": "office chairs",
+    "recipes": [
+     {
+      "title": "dark office chair",
+      "result": "/obj/structure/chair/office",
+      "cost": 5,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "light office chair",
+      "result": "/obj/structure/chair/office/light",
+      "cost": 5,
+      "oneInTurf": true,
+      "onFloor": true
+     }
+    ]
    },
    {
-    "title": "light office chair",
-    "result": "/obj/structure/chair/office/light",
-    "cost": 5,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "office chairs"
+    "title": "comfy chairs",
+    "recipes": [
+     {
+      "title": "beige comfy chair",
+      "result": "/obj/structure/chair/comfy/beige",
+      "cost": 2,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "black comfy chair",
+      "result": "/obj/structure/chair/comfy/black",
+      "cost": 2,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "brown comfy chair",
+      "result": "/obj/structure/chair/comfy/brown",
+      "cost": 2,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "lime comfy chair",
+      "result": "/obj/structure/chair/comfy/lime",
+      "cost": 2,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "teal comfy chair",
+      "result": "/obj/structure/chair/comfy/teal",
+      "cost": 2,
+      "oneInTurf": true,
+      "onFloor": true
+     }
+    ]
    },
    {
-    "title": "beige comfy chair",
-    "result": "/obj/structure/chair/comfy/beige",
-    "cost": 2,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "comfy chairs"
+    "title": "sofas",
+    "recipes": [
+     {
+      "title": "sofa (middle)",
+      "result": "/obj/structure/chair/sofa",
+      "cost": 1,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "sofa (left)",
+      "result": "/obj/structure/chair/sofa/left",
+      "cost": 1,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "sofa (right)",
+      "result": "/obj/structure/chair/sofa/right",
+      "cost": 1,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "sofa (corner)",
+      "result": "/obj/structure/chair/sofa/corner",
+      "cost": 1,
+      "oneInTurf": true,
+      "onFloor": true
+     }
+    ]
    },
-   {
-    "title": "black comfy chair",
-    "result": "/obj/structure/chair/comfy/black",
-    "cost": 2,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "comfy chairs"
-   },
-   {
-    "title": "brown comfy chair",
-    "result": "/obj/structure/chair/comfy/brown",
-    "cost": 2,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "comfy chairs"
-   },
-   {
-    "title": "lime comfy chair",
-    "result": "/obj/structure/chair/comfy/lime",
-    "cost": 2,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "comfy chairs"
-   },
-   {
-    "title": "teal comfy chair",
-    "result": "/obj/structure/chair/comfy/teal",
-    "cost": 2,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "comfy chairs"
-   },
-   {
-    "title": "sofa (middle)",
-    "result": "/obj/structure/chair/sofa",
-    "cost": 1,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "sofas"
-   },
-   {
-    "title": "sofa (left)",
-    "result": "/obj/structure/chair/sofa/left",
-    "cost": 1,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "sofas"
-   },
-   {
-    "title": "sofa (right)",
-    "result": "/obj/structure/chair/sofa/right",
-    "cost": 1,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "sofas"
-   },
-   {
-    "title": "sofa (corner)",
-    "result": "/obj/structure/chair/sofa/corner",
-    "cost": 1,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "sofas"
-   },
+   null,
    {
     "title": "rack parts",
     "result": "/obj/item/rack_parts",
@@ -856,6 +860,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "canister",
     "result": "/obj/machinery/portable_atmospherics/canister",
@@ -864,6 +869,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "floor tile",
     "result": "/obj/item/stack/tile/plasteel",
@@ -878,6 +884,7 @@
     "amount": 2,
     "maxAmount": 60
    },
+   null,
    {
     "title": "wall girders",
     "result": "/obj/structure/girder",
@@ -886,6 +893,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "computer frame",
     "result": "/obj/structure/frame/computer",
@@ -910,159 +918,149 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
-    "title": "standard airlock assembly",
-    "result": "/obj/structure/door_assembly",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
+    "title": "airlock assemblies",
+    "recipes": [
+     {
+      "title": "standard airlock assembly",
+      "result": "/obj/structure/door_assembly",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "public airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_public",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "command airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_com",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "security airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_sec",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "engineering airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_eng",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "mining airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_min",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "atmospherics airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_atmo",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "research airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_research",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "freezer airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_fre",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "science airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_science",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "medical airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_med",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "virology airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_viro",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "maintenance airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_mai",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "external airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_ext",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "external maintenance airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_extmai",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "airtight hatch assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_hatch",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "maintenance hatch assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_mhatch",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     }
+    ]
    },
-   {
-    "title": "public airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_public",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "command airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_com",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "security airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_sec",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "engineering airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_eng",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "mining airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_min",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "atmospherics airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_atmo",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "research airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_research",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "freezer airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_fre",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "science airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_science",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "medical airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_med",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "virology airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_viro",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "maintenance airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_mai",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "external airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_ext",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "external maintenance airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_extmai",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "airtight hatch assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_hatch",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "maintenance hatch assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_mhatch",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
+   null,
    {
     "title": "firelock frame",
     "result": "/obj/structure/firelock_frame",
@@ -1095,6 +1093,7 @@
     "oneInTurf": true,
     "onFloor": true
    },
+   null,
    {
     "title": "grenade casing",
     "result": "/obj/item/grenade/chem_grenade",
@@ -1110,6 +1109,7 @@
     "result": "/obj/item/wallframe/light_fixture/small",
     "cost": 1
    },
+   null,
    {
     "title": "apc frame",
     "result": "/obj/item/wallframe/apc",
@@ -1135,6 +1135,7 @@
     "result": "/obj/item/wallframe/button",
     "cost": 1
    },
+   null,
    {
     "title": "iron door",
     "result": "/obj/structure/mineral_door/iron",
@@ -1241,23 +1242,27 @@
     "cost": 1,
     "time": 50
    },
+   null,
    {
-    "title": "high security airlock assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_highsecurity",
-    "cost": 4,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
-   },
-   {
-    "title": "vault door assembly",
-    "result": "/obj/structure/door_assembly/door_assembly_vault",
-    "cost": 6,
-    "time": 50,
-    "oneInTurf": 1,
-    "onFloor": 1,
-    "group": "airlock assemblies"
+    "title": "airlock assemblies",
+    "recipes": [
+     {
+      "title": "high security airlock assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_highsecurity",
+      "cost": 4,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     },
+     {
+      "title": "vault door assembly",
+      "result": "/obj/structure/door_assembly/door_assembly_vault",
+      "cost": 6,
+      "time": 50,
+      "oneInTurf": 1,
+      "onFloor": 1
+     }
+    ]
    }
   ],
   "plastic_recipes": [
@@ -1331,6 +1336,7 @@
     "onFloor": true,
     "windowChecks": true
    },
+   null,
    {
     "title": "directional reinforced window",
     "result": "/obj/structure/window/reinforced/unanchored",
@@ -1814,30 +1820,34 @@
     "cost": 2,
     "time": 100
    },
+   null,
    {
-    "title": "pew (middle)",
-    "result": "/obj/structure/chair/pew",
-    "cost": 3,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "pews"
+    "title": "pews",
+    "recipes": [
+     {
+      "title": "pew (middle)",
+      "result": "/obj/structure/chair/pew",
+      "cost": 3,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "pew (left)",
+      "result": "/obj/structure/chair/pew/left",
+      "cost": 3,
+      "oneInTurf": true,
+      "onFloor": true
+     },
+     {
+      "title": "pew (right)",
+      "result": "/obj/structure/chair/pew/right",
+      "cost": 3,
+      "oneInTurf": true,
+      "onFloor": true
+     }
+    ]
    },
-   {
-    "title": "pew (left)",
-    "result": "/obj/structure/chair/pew/left",
-    "cost": 3,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "pews"
-   },
-   {
-    "title": "pew (right)",
-    "result": "/obj/structure/chair/pew/right",
-    "cost": 3,
-    "oneInTurf": true,
-    "onFloor": true,
-    "group": "pews"
-   }
+   null
   ],
   "xeno_recipes": [
    {
