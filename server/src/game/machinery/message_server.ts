@@ -14,7 +14,7 @@ import { Telecomms, Receiver, Hub, Bus, Broadcaster, hasTelecomms } from "./tele
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Pda } from "../items/items";
 import { Paper } from "../items/paperwork";
-import { RequestsConsole } from "./requests";
+import { rcRouting } from "./requests";
 import { recordHooks } from "./consoles";
 import { AI, Cyborg } from "../mobs/silicon";
 import { isMalfAi } from "../antag/traitor";
@@ -151,11 +151,20 @@ Pda.messageRoute = (from, target, text) => {
   return { done: r.done, delivered: logged };
 };
 
-// Requests console messages, same route. Messages that don't come from a department aren't logged
-RequestsConsole.messageRoute = (from, entry) => {
+// Requests console messages, same route. Messages that don't come from a department aren't logged, but still go out
+rcRouting.route = (from, signal) => {
   const r = routeMessage(from);
-  if (r.server && entry.sendDpt) r.server.rcMsgs.push({ id: nextLogId++, ...entry });
-  return { done: r.done, delivered: !hasTelecomms() || !!r.server };
+  const priorities: Record<number, string> = { 1: "Normal", 2: "High", 3: "Extreme" };
+  if (r.server && signal.sendDpt) r.server.rcMsgs.push({
+    id: nextLogId++,
+    recDpt: signal.recDpt || "Unspecified",
+    sendDpt: signal.sendDpt,
+    message: signal.message || "Blank",
+    stamp: signal.stamped || "Unstamped",
+    idAuth: signal.verified || "Unauthenticated",
+    priority: signal.priority ? priorities[signal.priority] ?? "Undetermined" : "Normal",
+  });
+  return { done: r.done, logged: !hasTelecomms() || !!r.server };
 };
 
 // Automated PDA messages (security citations): sent from the console, through the server

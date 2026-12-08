@@ -1,5 +1,6 @@
 // Mining & lavaland. Ported from modules/mining. random ore veins, ores, the ORM, mining points,
 // the equipment vendor and kinetic accelerators. Lavaland gets loaded as its own z-level
+import { sendRcSignal, ReqPriority } from "../machinery/requests";
 import { EXPLODE_NONE } from "../explosion";
 import { doSparks } from "../effects/effects";
 import { world } from "../../engine/world";
@@ -162,10 +163,7 @@ export class OreRedemption extends Machinery implements UIHost {
       msg += `${matName(m)}: ${Math.floor(sheets)} sheets<br>`;
     }
     if (!any) return;
-    for (const c of world.atoms.values()) {
-      const rc = c as Atom & { receiveOreUpdates?: boolean; receive?(from: string, text: string, verified: string, stamped: string, priority: number): void };
-      if (c.isType("/obj/machinery/requests_console") && rc.receiveOreUpdates && rc.receive) rc.receive("Ore Redemption Machine", msg, "<font color='green'><b>Verified by Ore Redemption Machine</b></font>", "", 1);
-    }
+    sendRcSignal(this, { oreUpdate: true, sender: "Ore Redemption Machine", message: msg, verified: "<font color='green'><b>Verified by Ore Redemption Machine</b></font>", priority: ReqPriority.Normal });
   }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Ore || item.isType("/obj/item/storage/bag/ore")) {

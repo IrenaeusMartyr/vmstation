@@ -508,7 +508,7 @@ function ellipsis(original: string, chance = 50, keepWords = false): string {
 }
 
 /** treat_message(): the speaker's impediments */
-function treatMessage(mob: Living, message: string): string {
+export function treatMessage(mob: Living, message: string): string {
   if (mob.hasTrait("unintelligible_speech" as never)) message = unintelligize(message);
   if (mob.derpspeech) message = derpspeech(message, mob.stuttering);
   if (mob.stuttering) message = stutter(message);
@@ -542,6 +542,9 @@ function pronoun(A: Atom, which: "their" | "them"): string {
 
 /** say_mod(): the verb a speaker uses for this message */
 export function sayMod(speaker: Atom, input: string, mode: string | null): string {
+  // A type's own say_mod (the requests console blaring)
+  const own = (speaker as Atom & { sayVerb?(input: string): string | null }).sayVerb?.(input);
+  if (own) return own;
   // simple_animal/say_mod(): the say verb is picked from speak_emote, and kept
   const emotes = (speaker as Atom & { speakEmote?: unknown }).speakEmote;
   if (Array.isArray(emotes) && emotes.length) (speaker as Atom & { verbSay?: string }).verbSay = String(pick(emotes));

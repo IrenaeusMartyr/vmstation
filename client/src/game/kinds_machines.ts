@@ -406,48 +406,6 @@ registerWindow("assembly", (c) => {
   } else c.body.append(h("div", { class: "dim" }, "Nothing to configure."));
 });
 
-// requests consoles: inbox + compose + emergency buttons + (heads) announcements
-registerWindow("requests", (c) => {
-  const d = c.data;
-  const prioName = ["", "Normal", "High", "Extreme"];
-  c.state.tab ??= "inbox";
-  const tabs = h("div", { class: "row" }, ...["inbox", "write", "emergency", ...(d.announcementConsole ? ["announce"] : [])].map((t) =>
-    h("button", { class: c.state.tab === t ? "selected" : "", onclick: () => { c.state.tab = t; if (t === "inbox") c.act("read"); else window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t[0].toUpperCase() + t.slice(1))),
-    h("button", { class: d.silent ? "selected" : "", onclick: () => c.act("silent") }, d.silent ? "Speaker: off" : "Speaker: on"));
-  c.body.append(h("div", { class: "dim" }, `${d.department} Requests Console`), tabs);
-  if (c.state.tab === "inbox") {
-    if (!d.messages.length) c.body.append(h("div", { class: "dim" }, "No messages."));
-    for (const m of d.messages) c.body.append(h("div", { class: "section" },
-      m.priority > 1 ? h("div", { class: "bad" }, m.priority === 3 ? "!!!Extreme Priority!!!" : "High Priority") : "",
-      h("div", null, h("b", null, "From: "), m.from, h("span", { class: "dim" }, ` Received: ${m.time}`)),
-      h("div", null, m.text),
-      m.verified ? h("div", { class: "good" }, m.verified) : "", m.stamped ? h("div", { class: "good" }, m.stamped) : ""));
-  } else if (c.state.tab === "write") {
-    const all = [...new Set([...d.assistance, ...d.supplies, ...d.information])].sort();
-    const to = h("select", { "data-key": "to" }, ...all.map((x: string) => h("option", { value: x }, x))) as HTMLSelectElement;
-    if (c.state.to) to.value = c.state.to;
-    to.addEventListener("change", () => (c.state.to = to.value));
-    const pr = h("select", { "data-key": "pr" }, ...[1, 2, 3].map((p) => h("option", { value: String(p) }, prioName[p]))) as HTMLSelectElement;
-    const text = h("textarea", { "data-key": "text", style: "width:100%;height:80px", placeholder: "Write your message..." }) as HTMLTextAreaElement;
-    text.value = c.state.text ?? "";
-    text.addEventListener("input", () => (c.state.text = text.value));
-    c.body.append(
-      h("div", { class: "row" }, "To: ", to, " Priority: ", pr),
-      text,
-      h("div", { class: "dim" }, "Swipe your ID to verify the message, or stamp it."),
-      d.draft.verified ? h("div", { class: "good" }, d.draft.verified) : "", d.draft.stamped ? h("div", { class: "good" }, d.draft.stamped) : "",
-      h("div", { class: "row" }, h("button", { onclick: () => { c.act("send", { to: to.value, text: text.value, priority: Number(pr.value) }); c.state.text = ""; } }, "Send"), " ", h("button", { onclick: () => c.act("clearAuth") }, "Clear Auth")),
-    );
-  } else if (c.state.tab === "emergency") {
-    c.body.append(d.emergency ? h("div", { class: "bad" }, `${d.emergency} has been dispatched to this location.`) :
-      h("div", { class: "row" }, ...["Security", "Engineering", "Medical"].map((k) => h("button", { onclick: () => c.act("emergency", { kind: k }) }, k))));
-  } else {
-    const text = h("textarea", { "data-key": "ann", style: "width:100%;height:80px" }) as HTMLTextAreaElement;
-    c.body.append(d.announceAuth ? h("div", { class: "good" }, "ID verified. Authentication accepted.") : h("div", { class: "dim" }, "Swipe your ID card to authenticate yourself."),
-      text, h("button", { disabled: !d.announceAuth, onclick: () => c.act("announce", { text: text.value }) }, "Announce"));
-  }
-});
-
 // Newscaster: read channels, post, comment, wanted issues, censorship (security units), print the Griffon
 registerWindow("newscaster", (c) => {
   const d = c.data;
