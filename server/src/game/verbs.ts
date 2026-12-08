@@ -164,12 +164,7 @@ addVerb({ name: "adminhelp_open", label: "Adminhelp", category: "Admin", run: (p
 addVerb({ name: "rest", label: "Rest", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).setResting(!(p.mob as Living).resting) });
 addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).resist() });
 addVerb({ name: "emotes", label: "Emote List", category: "IC", available: needsMob, run: (p) => p.toChat(`<span class='notice'>Emotes: ${emoteList(p.mob!).join(", ")}</span>`) });
-addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === Stat.SoftCrit, run: (p) => {
-  const m = p.mob as Living;
-  if (m.health > 0) return;
-  m.adjustOxyLoss(m.health + 101);
-  m.toChat("<span class='notice'>You have given up life and succumbed to death.</span>");
-} });
+addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === Stat.SoftCrit, run: (p) => (p.mob as Living).succumb() });
 
 // Right click verbs. These are hidden from the tabs but the context menu uses them
 const HIDDEN: Verb[] = [

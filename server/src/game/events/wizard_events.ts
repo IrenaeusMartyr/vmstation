@@ -15,7 +15,7 @@ import { resolvedVars } from "../../engine/typetree";
 import { Human, speciesPath } from "../mobs/human";
 import { allSpecies } from "../mobs/species";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
-import { Observer } from "../mobs/observer";
+import { Observer, setObserverDefaultInvisibility } from "../mobs/observer";
 import { Carp } from "../mobs/animals/hostiles";
 import { registerEvent, SSevents } from "./events";
 import { RoundEvent } from "./round_event";
@@ -52,21 +52,7 @@ function smokeEveryone() {
   for (const H of living()) new SmokeSpread().setUp(0, H.loc).start();
 }
 
-/** set_observer_default_invisibility(0): the dead walk among the living */
-let ghostsVisible = false;
-function revealGhosts(msg: string) {
-  ghostsVisible = true;
-  for (const m of world.mobs) {
-    if (!(m instanceof Observer)) continue;
-    m.invisibility = 0;
-    m.toChat(msg);
-  }
-}
-world.events.on("ghostCreated", (g: Observer) => {
-  if (ghostsVisible) g.invisibility = 0;
-});
-world.events.on("roundStart", () => (ghostsVisible = false));
-world.events.on("summonGhosts", () => revealGhosts("<span class='warning'>You suddenly feel extremely obvious...</span>"));
+world.events.on("summonGhosts", () => setObserverDefaultInvisibility(0, "<span class='warning'>You suddenly feel extremely obvious...</span>"));
 world.events.on("summonEvents", () => SSevents.summonEvents());
 
 // ---- ghosts ----
@@ -74,7 +60,7 @@ world.events.on("summonEvents", () => SSevents.summonEvents());
 class WizGhost extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/ghost";
   override start() {
-    revealGhosts("<span class='warning'>You suddenly feel extremely obvious...</span>");
+    setObserverDefaultInvisibility(0, "<span class='warning'>You suddenly feel extremely obvious...</span>");
   }
 }
 registerEvent({ id: "wiz_ghost", name: "G-G-G-Ghosts!", path: "/datum/round_event_control/wizard/ghost", fallbackWeight: 3, wizard: true, event: WizGhost });

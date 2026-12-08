@@ -10,8 +10,9 @@ test("ghosts", async () => {
   const { world } = await import("../src/engine/world");
   const { Stat } = await import("../src/engine/mob");
   const { defaultPreferences } = await import("../src/net/player");
-  const { makeObserver, ghostize, Observer, notifyGhosts } = await import("../src/game/mobs/observer");
+  const { makeObserver, ghostize, Observer, notifyGhosts, brightenColor, setObserverDefaultInvisibility } = await import("../src/game/mobs/observer");
   const gv = await import("../src/game/mobs/ghost_verbs");
+  const { syncMind } = await import("../src/game/mind");
   const { statTabsFor, runVerb } = await import("../src/game/verbs");
   const { game } = await import("../src/game/hooks");
   const { speak } = await import("../src/game/speech");
@@ -34,7 +35,7 @@ test("ghosts", async () => {
     const base: any = {
       ckey, key: ckey, prefs: { ...defaultPreferences(ckey), realName: `${ckey} Smith`, hairStyle: "Short Hair", hairColor: "#000000" }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true,
       chat, windows,
-      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = ckey; m.possessedBy?.(player); },
+      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = ckey; if (!m.isType("/mob/dead")) syncMind(m); m.possessedBy?.(player); },
       setViewRange(n: number) { base.viewRange = n; },
       toChat(h: string) { chat.push(h); },
       openWindow(w: any) { windows.push(w); },
@@ -157,4 +158,26 @@ test("ghosts", async () => {
   findPai(card, alice);
   assert.ok(holder.windows.at(-1).data.html.includes("Download Buddy"), "the card's user sees the candidate");
   assert.equal(alice.stat, Stat.Conscious);
+
+  // brighten_color(): a three-digit colour is each digit times 16 before brightening
+  assert.equal(brightenColor("#000000"), "#666666");
+  assert.equal(brightenColor("fff"), "#f6f6f6");
+  // set_observer_default_invisibility(): ghosts show, glowing faintly, and so do new ones
+  setObserverDefaultInvisibility(0, "obvious");
+  assert.equal(g.invisibility, 0);
+  assert.ok(g.lightRange > 0, "a visible ghost glows");
+  const newcomer: any = world.spawn<any>("/mob/dead/observer", at(0));
+  assert.equal(newcomer.invisibility, 0);
+  setObserverDefaultInvisibility(60);
+  assert.equal(g.invisibility, 60);
+  assert.equal(g.lightRange, 0);
+
+  // succumb(): only in critical condition
+  const dying = world.spawn<any>("/mob/living/carbon/human", at(3));
+  dying.succumb();
+  assert.equal(dying.stat, Stat.Conscious, "not while healthy");
+  dying.adjustBruteLoss(110);
+  dying.updateHealth();
+  dying.succumb();
+  assert.equal(dying.stat, Stat.Dead);
 });

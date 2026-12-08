@@ -695,17 +695,9 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   sendSpeech(mob, message, messageRange, spans, language, messageMode);
   if (succumbed) {
     mob.toChat(composeMessage(mob, mob, language, message, spans, messageMode));
-    succumb(mob);
+    mob.succumb(true);
   }
   return true;
-}
-
-/** succumb(): someone in critical condition gives up */
-function succumb(mob: Living) {
-  if (mob.stat === Stat.Dead) return;
-  mob.adjustOxyLoss(mob.health - HEALTH_THRESHOLD_DEAD);
-  mob.updateHealth();
-  mob.death();
 }
 
 /** language spans (ratvarian and the machine languages speak in the robot font) */

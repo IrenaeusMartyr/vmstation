@@ -34,13 +34,30 @@ const FORMS_WITH_ACCESSORIES = ["ghost"];
 /** GHOST_MAX_VIEW_RANGE_MEMBER: everyone gets the member range (issue #26) */
 export const GHOST_MAX_VIEW_RANGE = 14;
 
-/** brighten_color(): 40% of the way to white, so hair shows up on a pale ghost */
+/** brighten_color(): 40% of the way to white, so hair shows up on a pale ghost. A three-digit colour takes each
+ *  digit times 16, as the original does, so "fff" is 240 a channel before brightening */
 export function brightenColor(hex: string | null | undefined): string | null {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex ?? "");
   if (!m) return null;
-  const s = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
-  const ch = [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)).map((v) => Math.min(255, Math.round(v + (255 - v) * 0.4)));
+  const s = m[1];
+  const raw = s.length === 3 ? [...s].map((c) => parseInt(c, 16) * 16) : [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+  // num2hex() truncates
+  const ch = raw.map((v) => Math.min(255, Math.floor(v + (255 - v) * 0.4)));
   return `#${ch.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** GLOB.observer_default_invisibility */
+let observerDefaultInvisibility = INVISIBILITY_OBSERVER;
+
+/** set_observer_default_invisibility(): every ghost becomes visible (or invisible again), and new ones follow suit */
+export function setObserverDefaultInvisibility(amount: number, message: string | null = null) {
+  for (const p of world.players) {
+    const G = p.mob;
+    if (!(G instanceof Observer)) continue;
+    G.setInvisibility(amount);
+    if (message) G.toChat(message);
+  }
+  observerDefaultInvisibility = amount;
 }
 
 /** GLOB.poll_ignore_desc: the kinds of ghost role offers a ghost can turn off for the round (Notification preferences) */
@@ -126,7 +143,7 @@ export class Observer extends Mob {
 
   override initialize() {
     super.initialize();
-    this.invisibility = INVISIBILITY_OBSERVER;
+    this.setInvisibility(observerDefaultInvisibility);
     this.seeInvisible = SEE_INVISIBLE_OBSERVER;
     this.sight = 4 | 8 | 16 | 1024; // SEE_MOBS | SEE_OBJS | SEE_TURFS | SEE_SELF
     this.seeInDark = 100;
@@ -141,6 +158,13 @@ export class Observer extends Mob {
     this.updatedir = true;
     this.grantAllLanguages();
     world.mobs.add(this);
+  }
+
+  /** set_invisibility(): a visible ghost glows faintly */
+  setInvisibility(value: number) {
+    this.invisibility = value;
+    this.lightRange = value ? 0 : 1;
+    this.lightPower = value ? 0 : 2;
   }
 
   override destroy() {
@@ -374,9 +398,11 @@ export class Observer extends Mob {
   }
 
   // ---- the body ----
+  /** reenter_corpse(): back into whatever the mind now belongs to */
   reenterCorpse() {
     if (!this.client) return false;
-    if (!this.body || this.body.destroyed) {
+    const current = this.mind?.current ?? null;
+    if (!current || current.destroyed) {
       this.toChat("<span class='warning'>You have no body.</span>");
       return false;
     }
@@ -384,11 +410,13 @@ export class Observer extends Mob {
       this.toChat("<span class='warning'>You cannot re-enter your body.</span>");
       return false;
     }
-    if (this.body.client) {
+    // A body keeps its owner's ckey here when they ghost, so it is someone connected that resists
+    if (current.client) {
       this.toChat("<span class='warning'>Another consciousness is in your body...It is resisting you.</span>");
       return false;
     }
-    this.client.setMob(this.body);
+    this.client.setViewRange(7);
+    this.client.setMob(current);
     this.qdel();
     return true;
   }
@@ -488,7 +516,8 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   const t = mob.getTurf() ?? ghostLanding();
   const ghost = world.spawn<Observer>("/mob/dead/observer", t);
   ghost.gender = (mob as Mob & { gender?: string }).gender ?? "neuter";
-  ghost.name = mob.realName || mob.name || p.key;
+  // The mind's name, or the body's real name
+  ghost.name = mob.mind?.name || mob.realName || mob.name || p.key;
   ghost.realName = ghost.name;
   ghost.body = mob instanceof Observer ? null : mob;
   ghost.canReenter = canReenter;

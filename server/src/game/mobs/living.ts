@@ -155,6 +155,19 @@ export class Living extends Mob {
   inCritical() {
     return this.health <= this.critThreshold && (this.stat === Stat.SoftCrit || this.stat === Stat.Unconscious);
   }
+  /** InFullCritical() */
+  inFullCritical() {
+    return this.health <= HEALTH_THRESHOLD_FULLCRIT && this.stat === Stat.Unconscious;
+  }
+  /** succumb(): someone in critical condition gives up; whispered when it was their last words */
+  succumb(whispered = false) {
+    if (!this.inCritical()) return;
+    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} has ${whispered ? "whispered his final words" : "succumbed to death"} while in ${this.inFullCritical() ? "hard" : "soft"} critical with ${Math.round(this.health * 10) / 10} points of health!`);
+    this.adjustOxyLoss(this.health - HEALTH_THRESHOLD_DEAD);
+    this.updateHealth();
+    if (!whispered) this.toChat("<span class='notice'>You have given up life and succumbed to death.</span>");
+    this.death();
+  }
 
   /** Deafness wears off by itself; a carbon's ears count it down instead */
   tickDeafness(seconds: number) {

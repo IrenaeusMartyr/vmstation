@@ -102,11 +102,7 @@ Observer.attackGhostFallback = (g, target) => {
 // ---- the verbs ----
 addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mob instanceof Living, run: (p, a) => {
   const m = p.mob as Living;
-  // succumb(): someone in critical condition gives up
-  if (m.stat !== Stat.Dead && m.stat >= Stat.SoftCrit && m.health <= 0) {
-    m.adjustOxyLoss(m.health + 101);
-    m.toChat("<span class='notice'>You have given up life and succumbed to death.</span>");
-  }
+  if (m.stat !== Stat.Dead) m.succumb();
   if (m.stat === Stat.Dead) {
     ghostize(m, true);
     return;
@@ -187,8 +183,9 @@ addVerb({ name: "possess", label: "Possess!", category: "Ghost", available: (p) 
   const target = world.get(Number(a.id));
   if (!(target instanceof Living) || !possessible().includes(target)) return;
   if (target.isType("/mob/living/simple_animal/hostile/megafauna")) return g.toChat("<span class='warning'>This creature is too powerful for you to possess!</span>");
-  if (g.canReenter && g.body && !g.body.destroyed && a.answer === undefined) {
-    return alert(p, "Move On", `Your soul is still tied to your former life as ${g.body.name}, if you go forward there is no going back to that life. Are you sure you wish to continue?`, ["Yes", "No"], "possess", { id: a.id });
+  const former = g.mind?.current;
+  if (g.canReenter && former && a.answer === undefined) {
+    return alert(p, "Move On", `Your soul is still tied to your former life as ${former.name}, if you go forward there is no going back to that life. Are you sure you wish to continue?`, ["Yes", "No"], "possess", { id: a.id });
   }
   if (a.answer === "No") return;
   if (target.ckey) return g.toChat("<span class='warning'>Someone has taken this body while you were choosing!</span>");
@@ -239,9 +236,12 @@ addVerb({ name: "paisetup", label: "pAI Setup", category: "Ghost", available: is
 
 addVerb({ name: "spawners", label: "Spawners Menu", category: "Ghost", available: isGhost, run: (p) => openSpawnersMenu(p) });
 
+/** tray_view()'s `var/static/t_ray_view`: one switch shared by every ghost, so a ghost's toggle may turn it off */
+let tRayViewShared = false;
 addVerb({ name: "tray", label: "T-ray view", category: "Ghost", available: isGhost, run: (p) => {
   const g = ghostOf(p)!;
-  g.tRayView = !g.tRayView;
+  tRayViewShared = !tRayViewShared;
+  g.tRayView = tRayViewShared;
   g.trayRange = p.viewRange;
   g.trayUntil = g.tRayView ? Number.MAX_SAFE_INTEGER : 0;
   p.resetView();

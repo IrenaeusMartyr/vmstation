@@ -1021,7 +1021,12 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
     else if (t.isType("/turf/closed/wall") && !t.isType("/turf/closed/wall/r_wall") && !t.isType("/turf/closed/indestructible")) t.changeTurf("/turf/closed/wall/clockwork");
     return true;
   }
-  if (a instanceof Observer) return true;
+  if (a instanceof Observer) {
+    const old = a.color;
+    a.color = "#FAE48C";
+    a.addTimer(() => (a.color = old), 10);
+    return true;
+  }
   if (a instanceof Living) {
     // Drones have a ratvar_act() of their own: rebuilt as cogscarabs, or healed if they already are one
     const drone = a as Living & { ratvarAct?(): void };
