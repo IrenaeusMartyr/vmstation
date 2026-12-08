@@ -17,6 +17,7 @@ class Lobby {
 
   set(d: LobbyPacket) {
     this.data = d;
+    if (d.openLateChoices) this.showJobs = true;
     this.render();
   }
 
@@ -74,8 +75,8 @@ class Lobby {
     } else {
       body.append(
         p(link("View the Crew Manifest", () => this.send("manifest"))),
-        p(link("Join Game!", () => { this.showJobs = true; this.render(); })),
-        p(link("Observe", () => this.send("observe"))),
+        p(link("Join Game!", () => this.send("late_join"))),
+        p(link("Observe", () => this.send("ready", { state: "observe" }))),
       );
     }
     body.append(p(link("Show Player Polls", () => this.send("polls"))));

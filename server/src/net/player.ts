@@ -248,8 +248,6 @@ export class Player {
   ineligibleForRoles = false;
   /** new_player.mind: the mind a readied player takes into their character at round start */
   mind: Mind | null = null;
-  /** Pregame "Observe" choice: become an observer when the round starts (PLAYER_READY_TO_OBSERVE) */
-  readyObserve = false;
   /** Active cluwne ban, if any (forced to be a cluwne until this time) */
   cluwneUntil = 0;
   /** Role bans: role -> expiry ms (0 = forever) */

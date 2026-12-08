@@ -498,6 +498,7 @@ import "../admin/messages";
 import "../admin/random_verbs";
 import "../admin/admin_jump";
 import { showLoginMessages } from "./client_verbs";
+import { newPlayerLoginNotices } from "./lobby";
 import "./vote";
 import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
 import { Human } from "./mobs/human";
@@ -627,6 +628,7 @@ game.playerConnected = (p: Player) => {
     p.inLobby = true;
     p.send(S2C.lobby, SSticker.lobbyPacket(p));
     showLoginMessages(p);
+    newPlayerLoginNotices(p);
   }
   world.events.emit("playerConnected", p);
   // Admins get told

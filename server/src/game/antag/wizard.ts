@@ -392,8 +392,31 @@ export class Survivalist extends AntagDatum {
   }
 }
 
-/** rightandwrong(): a gun or a bit of magic for every player on the station or nearby (wizards excepted); some of
- * them decide the only way to be safe is to collect more */
+/** give_guns() and give_magic(): a gun or a bit of magic for one living crewmember, unless they're a wizard or already
+ * survive by it; some decide the only way to be safe is to collect more */
+function giveSummoned(kind: "guns" | "magic", h: Human) {
+  if (h.stat === Stat.Dead || !h.client) return;
+  if (h.mind && (isWizard(h) || h.mind.hasAntagDatum(Survivalist)?.kind === kind)) return;
+  if (prob(survivorChance[kind]) && !h.mind?.antagDatums.length) {
+    mindOf(h).addAntagDatum(new Survivalist(kind));
+    log(LogCategory.Attack, `${h.ckey} was made into a survivalist, and trusts no one!`);
+  }
+  let path = kind === "guns" ? pick(SUMMONED_GUNS) : pick(SUMMONED_MAGIC);
+  let lucky = false;
+  if (kind === "magic" && prob(SPECIALIST_MAGIC_PROB)) {
+    path = pick(SUMMONED_SPECIAL_MAGIC);
+    lucky = true;
+  }
+  if (!typeExists(path)) return;
+  const it = world.spawn<Item>(path, h.getTurf());
+  if (kind === "guns" && it.isType("/obj/item/gun")) unlockGun(it);
+  h.playSound(kind === "guns" ? "sound/magic/summon_guns.ogg" : "sound/magic/summon_magic.ogg", 50, true);
+  const inHand = h.putInHands(it);
+  h.toChat(`<span class='warning'>A ${escapeHtml(it.name)} appears ${inHand ? "in your hand" : "at your feet"}!</span>`);
+  if (lucky) h.toChat("<span class='notice'>You feel incredibly lucky.</span>");
+}
+
+/** rightandwrong(): summon guns or magic for every player off the away levels */
 export function rightAndWrong(kind: "guns" | "magic", user: Mob | null, survivorProbability = 10) {
   if (user) {
     user.toChat(`<span class='warning'>You summoned ${kind}!</span>`);
@@ -403,28 +426,18 @@ export function rightAndWrong(kind: "guns" | "magic", user: Mob | null, survivor
   survivorChance[kind] = survivorProbability;
   for (const p of world.players) {
     const h = p.mob;
-    if (!(h instanceof Human) || h.stat === Stat.Dead || !h.client) continue;
+    if (!(h instanceof Human)) continue;
     if (world.levelsWithTrait("away").some((l) => l.z === h.z)) continue;
-    if (isWizard(h) || h.mind?.hasAntagDatum(Survivalist)?.kind === kind) continue;
-    if (prob(survivorChance[kind]) && !h.mind?.isAntag()) {
-      mindOf(h).addAntagDatum(new Survivalist(kind));
-      log(LogCategory.Attack, `${h.ckey} was made into a survivalist, and trusts no one!`);
-    }
-    let path = kind === "guns" ? pick(SUMMONED_GUNS) : pick(SUMMONED_MAGIC);
-    let lucky = false;
-    if (kind === "magic" && prob(SPECIALIST_MAGIC_PROB)) {
-      path = pick(SUMMONED_SPECIAL_MAGIC);
-      lucky = true;
-    }
-    if (!typeExists(path)) continue;
-    const it = world.spawn<Item>(path, h.getTurf());
-    if (kind === "guns" && it.isType("/obj/item/gun")) unlockGun(it);
-    h.playSound(kind === "guns" ? "sound/magic/summon_guns.ogg" : "sound/magic/summon_magic.ogg", 50, true);
-    const inHand = h.putInHands(it);
-    h.toChat(`<span class='warning'>A ${escapeHtml(it.name)} appears ${inHand ? "in your hand" : "at your feet"}!</span>`);
-    if (lucky) h.toChat("<span class='notice'>You feel incredibly lucky.</span>");
+    giveSummoned(kind, h);
   }
 }
+
+// AttemptLateSpawn(): once summoned (with a survivor chance above nothing), latejoiners get theirs too
+world.events.on("latejoin", (H: Human) => {
+  if (survivorChance.guns) giveSummoned("guns", H);
+  if (survivorChance.magic) giveSummoned("magic", H);
+});
+
 /** curse_of_madness(): everyone on the station hears the secret, and their minds shatter */
 export function curseOfMadness(user: Mob | null, message: string) {
   if (user) {

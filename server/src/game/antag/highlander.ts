@@ -245,6 +245,13 @@ export function onlyOne(p: Player | null) {
   log(LogCategory.Admin, `${p?.ckey ?? "?"} used THERE CAN BE ONLY ONE.`);
   globalProc.addTimer(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.request(null, "", false)), 50);
 }
+// AttemptLateSpawn(): latejoiners are Scottish too, once it has begun
+world.events.on("latejoin", (h: Human) => {
+  if (!highlanderState.active) return;
+  h.toChat("<span class='userdanger'><i>THERE CAN BE ONLY ONE!!!</i></span>");
+  makeScottish(h);
+});
+
 /** only_one_delayed(): bagpipes first */
 export function onlyOneDelayed(p: Player | null) {
   for (const pl of world.players) if (pl.mob && !pl.mob.isType("/mob/dead")) pl.toChat("<span class='userdanger'>Bagpipes begin to blare. You feel Scottish pride coming over you.</span>");

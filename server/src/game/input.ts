@@ -2,15 +2,21 @@
 // Each mob has at most one question open at a time; asking again (or a new round) cancels the old one with null.
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
+import type { Player } from "../net/player";
 import { registerUI } from "./ui";
 
-const pendingChoices = new Map<Mob, (v: string | null) => void>();
+/** Who is asked: a mob's player, or a player still in the lobby (the original's new_player mob) */
+type Asked = Mob | Player;
+
+const clientOf = (user: Asked): Player | null => ("openWindow" in user ? user : user.client);
+
+const pendingChoices = new Map<Asked, (v: string | null) => void>();
 
 /** Replaceable, so tests can answer for the player */
 export const prompts = {
   /** input() as anything in list */
-  choose: (user: Mob, title: string, options: string[]): Promise<string | null> => {
-    const p = user.client;
+  choose: (user: Asked, title: string, options: string[]): Promise<string | null> => {
+    const p = clientOf(user);
     if (!p) return Promise.resolve(null);
     pendingChoices.get(user)?.(null);
     return new Promise((resolve) => {
@@ -19,8 +25,8 @@ export const prompts = {
     });
   },
   /** input() as text, with the default it starts with */
-  text: (user: Mob, title: string, prompt: string, max: number, value = ""): Promise<string | null> => {
-    const p = user.client;
+  text: (user: Asked, title: string, prompt: string, max: number, value = ""): Promise<string | null> => {
+    const p = clientOf(user);
     if (!p) return Promise.resolve(null);
     pendingChoices.get(user)?.(null);
     return new Promise((resolve) => {
@@ -29,20 +35,20 @@ export const prompts = {
     });
   },
   /** input() as num|null: a typed number, or null if cancelled or not a number */
-  num: async (user: Mob, title: string, prompt: string, value?: number): Promise<number | null> => {
+  num: async (user: Asked, title: string, prompt: string, value?: number): Promise<number | null> => {
     const t = await prompts.text(user, title, prompt, 32, value === undefined ? "" : String(value));
     if (t === null || t.trim() === "") return null;
     const n = Number(t);
     return Number.isFinite(n) ? n : null;
   },
   /** alert(): a question with a few buttons; null if dismissed */
-  alert: (user: Mob, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
+  alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
 };
 
 registerUI("inputprompt", (p, _action, params) => {
-  if (!p.mob) return;
-  const r = pendingChoices.get(p.mob);
-  pendingChoices.delete(p.mob);
+  const asked = p.mob && pendingChoices.has(p.mob) ? p.mob : p;
+  const r = pendingChoices.get(asked);
+  pendingChoices.delete(asked);
   r?.(params.v === undefined || params.v === null ? null : String(params.v));
 });
 

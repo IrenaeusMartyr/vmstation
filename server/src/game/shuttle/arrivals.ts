@@ -187,7 +187,7 @@ export class ArrivalsShuttle extends Shuttle {
   }
 
   /** RequireUndocked(): a late joiner waits for it to be out in hyperspace */
-  async requireUndocked(user: Mob) {
+  async requireUndocked(user: { toChat(message: string): void }) {
     if (this.mode === ShuttleMode.Call || this.damaged) return;
     this.launch(true);
     user.toChat("<span class='notice'>Calling your shuttle. One moment...</span>");

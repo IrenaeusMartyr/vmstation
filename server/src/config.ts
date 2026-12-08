@@ -72,9 +72,15 @@ export interface AppSettings {
     roundstartNoHardCheck: string[];
     /** REVIVAL_POD_PLANTS: replica pods can grow dead people back as podpeople */
     revivalPodPlants: boolean;
-    /** HARD_POPCAP / EXTREME_POPCAP: with either set, round start jobs stop once that many players have one (0 is unset) */
+    /** HARD_POPCAP / EXTREME_POPCAP: with either set, round start jobs stop once that many players have one, and
+     * latejoiners queue once that many are alive (0 is unset) */
     hardPopcap: number;
     extremePopcap: number;
+    /** SOFT_POPCAP: past this many living players, new arrivals are warned with SOFT_POPCAP_MESSAGE */
+    softPopcap: number;
+    softPopcapMessage: string;
+    /** HARD_POPCAP_MESSAGE: told to latejoiners who are queued */
+    hardPopcapMessage: string;
     /** MINIMAL_ACCESS_THRESHOLD: with at least this many players ready, jobs get minimal access (0 disables the toggle) */
     minimalAccessThreshold: number;
     /** JOBS_HAVE_MINIMAL_ACCESS: jobs get only their minimal access, when the threshold doesn't decide it */
@@ -249,6 +255,9 @@ export function loadSettings(): AppSettings {
       revivalPodPlants: bool("REVIVAL_POD_PLANTS", true),
       hardPopcap: num("HARD_POPCAP", 0),
       extremePopcap: num("EXTREME_POPCAP", 0),
+      softPopcap: num("SOFT_POPCAP", 0),
+      softPopcapMessage: env("SOFT_POPCAP_MESSAGE", "Be warned that the server is currently serving a high number of users, consider using alternative game servers."),
+      hardPopcapMessage: env("HARD_POPCAP_MESSAGE", "The server is currently serving a high number of users, You cannot currently join. You may wait for the number of living crew to decline, observe, or find alternative servers."),
       minimalAccessThreshold: num("MINIMAL_ACCESS_THRESHOLD", 20),
       jobsHaveMinimalAccess: bool("JOBS_HAVE_MINIMAL_ACCESS", false),
       assistantsHaveMaintAccess: bool("ASSISTANTS_HAVE_MAINT_ACCESS", false),

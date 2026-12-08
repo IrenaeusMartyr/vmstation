@@ -31,6 +31,7 @@ import { SSshuttle, ShuttleMode, EMERGENCY_CALL_TIME } from "./shuttle/emergency
 import { prompts } from "./input";
 import { db } from "../database/db";
 import { deadchatBroadcast, toggleOoc, toggleDooc } from "./speech";
+import { closeSpawnWindows, isJobUnavailable, jobUnavailableErrorMessage, JobAvailability, lateChoices, lateChoicesData, livingPlayerCount, relevantPopcap } from "./lobby";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -68,6 +69,10 @@ class TickerSubsystem extends Subsystem {
   enterAllowed = true;
   /** SSticker.setup_done: the mode's post_setup() has run */
   setupDone = false;
+  /** queued_players: who waits to join while the server is at its hard popcap, first in line first */
+  queuedPlayers: Player[] = [];
+  /** queue_delay: ticks since the queue was last checked for a free slot */
+  queueDelay = 0;
   /** round_start_events: callbacks waiting for the round to start */
   private roundStartEvents: (() => void)[] = [];
   /** SSticker.mode_result and news_report, set as the round ends */
@@ -130,6 +135,7 @@ class TickerSubsystem extends Subsystem {
         break;
       case "playing":
         this.mode?.process();
+        this.checkQueue();
         this.checkMaprotate();
         if ((!this.roundendCheckPaused && this.mode?.checkFinished(this.forceEnding)) || this.forceEnding) this.endRound("The round has ended.");
         if (world.tick % 200 === 0) this.broadcastLobby();
@@ -143,8 +149,8 @@ class TickerSubsystem extends Subsystem {
       timeLeft: this.phase === "lobby" ? Math.max(0, Math.round(this.getTimeLeft() / 10)) : 0,
       players: [...world.players].filter((x) => x.connected).length,
       ready: p.ready,
-      readyState: p.ready ? "ready" : p.readyObserve ? "observe" : "notready",
-      lateJoin: this.phase === "playing" ? lateJoinData(p, this.roundStartedAt) : undefined,
+      readyState: p.ready ? "ready" : "notready",
+      lateJoin: this.phase === "playing" ? lateChoicesData(p) : undefined,
       roundId: this.roundId,
       map: world.levelsWithTrait("station")[0]?.name ?? "?",
       mode: this.phase === "lobby" || this.hideMode || !this.mode ? "secret" : this.mode.name,
@@ -164,11 +170,6 @@ class TickerSubsystem extends Subsystem {
 
   async setupRound() {
     this.phase = "setup";
-    // players who chose Observe in the lobby become observers as the round starts
-    for (const p of [...world.players]) if (p.inLobby && p.readyObserve && p.connected) {
-      p.readyObserve = false;
-      this.observe(p);
-    }
     const ready = [...world.players].filter((p) => p.inLobby && p.ready && p.connected);
     // new_player/Login(): every readied player has a mind for the mode to give roles to
     for (const p of ready) {
@@ -315,16 +316,18 @@ class TickerSubsystem extends Subsystem {
     if (character instanceof Human) {
       character.updateName();
       if (character.mind) character.mind.lateJoiner = latejoin;
-      // A latejoiner's records are written before AssignQuirks(), the roundstart crew's after equip_characters()
-      if (latejoin) dataCore.manifestInject(character);
-      // AssignQuirks()
-      world.events.emit("jobEquipped", character, title);
-      if (!latejoin) dataCore.manifestInject(character, p);
       if (latejoin) {
-        world.events.emit("latejoin", character, job, arrivalsDocked);
-        // QueueAnnounce(): held until the arrivals shuttle docks (shuttle/arrivals.ts)
+        // AttemptLateSpawn(): the records, the arrival announcement (held until the arrivals shuttle docks), the
+        // employment contract and the wizards' and admins' round effects, the antagonist chance, then the quirks
+        dataCore.manifestInject(character);
         world.events.emit("queueArrivalAnnounce", character, title);
+        world.events.emit("latejoin", character, job, arrivalsDocked);
         this.latejoinAntagChance(character);
+        world.events.emit("jobEquipped", character, title);
+      } else {
+        // equip_characters() runs AssignQuirks(), then the data core's manifest()
+        world.events.emit("jobEquipped", character, title);
+        dataCore.manifestInject(character, p);
       }
     }
     p.send(S2C.lobby, this.lobbyPacket(p));
@@ -339,51 +342,83 @@ class TickerSubsystem extends Subsystem {
     else if (shuttle === ShuttleMode.Call && SSshuttle.timeLeft(1) > EMERGENCY_CALL_TIME * 0.5) this.mode.makeAntagChance(h);
   }
 
-  async joinLate(p: Player, title: string) {
-    if (this.phase !== "playing") {
-      p.toChat("<span class='warning'>The round hasn't started yet!</span>");
-      return;
-    }
+  /**
+   * Topic()'s SelectedJob and AttemptLateSpawn(): the entry lock and the join queue, the job's availability, the
+   * arrivals shuttle's state, then a character on the arrivals shuttle
+   */
+  async joinLate(p: Player, rank: string) {
     if (!p.inLobby) return;
     if (!this.enterAllowed) {
       p.toChat("<span class='notice'>There is an administrative lock on entering the game!</span>");
       return;
     }
-    const job = JOBS.get(title);
-    if (!job) return;
-    const why = jobAvailableTo(job, p);
-    if (why) {
-      p.toChat(`<span class='warning'>You can't join as ${escapeHtml(title)}: ${escapeHtml(why)}</span>`);
+    if (this.queuedPlayers.length && !p.isAdmin()) {
+      if (livingPlayerCount() >= relevantPopcap() || p !== this.queuedPlayers[0]) {
+        p.toChat("<span class='warning'>Server is full.</span>");
+        return;
+      }
+    }
+    const error = isJobUnavailable(p, rank);
+    if (error !== JobAvailability.Available) {
+      await prompts.alert(p, jobUnavailableErrorMessage(error, rank), "", ["OK"]);
       return;
     }
-    if (job.totalPositions >= 0 && job.currentPositions >= job.totalPositions) {
-      p.toChat(`<span class='warning'>${escapeHtml(title)} is full!</span>`);
-      return;
-    }
-    if (!job.specialCheckLatejoin(p)) {
-      p.toChat(`<span class='warning'>${escapeHtml(title)} is unavailable.</span>`);
-      return;
-    }
-    // The arrivals shuttle may refuse late joiners while depressurised, or make them wait for it to be in flight
     let arrivalsDocked = true;
     const A = SSshuttle.arrivals;
     if (A) {
+      closeSpawnWindows(p);
       if (A.damaged && settings.game.arrivalsShuttleRequireSafeLatejoin) {
-        if (p.mob) void prompts.alert(p.mob, "The arrivals shuttle is currently malfunctioning! You cannot join.", "", ["OK"]);
+        await prompts.alert(p, "The arrivals shuttle is currently malfunctioning! You cannot join.", "", ["OK"]);
         return;
       }
-      if (settings.game.arrivalsShuttleRequireUndocked && p.mob) await A.requireUndocked(p.mob);
+      if (settings.game.arrivalsShuttleRequireUndocked) await A.requireUndocked(p);
       arrivalsDocked = A.mode !== ShuttleMode.Call;
     }
-    const crew = this.spawnCrew(p, title, true, arrivalsDocked);
-    if (crew) deadchatBroadcast(` (${title}) has arrived on the station at ${crew.getTurf()?.area.name ?? "?"}.`, crew.realName, { follow: crew, type: "arrivalrattle" });
+    // Out of the join queue, and the next in line waits a little longer
+    this.queuedPlayers = this.queuedPlayers.filter((x) => x !== p);
+    this.queueDelay = 4;
+    const crew = this.spawnCrew(p, rank, true, arrivalsDocked);
+    if (crew) deadchatBroadcast(` (${rank}) has arrived on the station at ${crew.getTurf()?.area.name ?? "?"}.`, crew.realName, { follow: crew, type: "arrivalrattle" });
   }
 
-  observe(p: Player) {
-    if (!p.inLobby) return;
-    p.toChat("<span class='notice'>Now teleporting.</span>");
-    makeObserver(p);
-    p.inLobby = false;
+  /** check_queue(): with the hard popcap gone everyone queued may join; otherwise the first in line is offered a free slot */
+  private checkQueue(): void {
+    if (!this.queuedPlayers.length) return;
+    const hpc = settings.game.hardPopcap;
+    const joinLink = (p: Player) => `<a href='#' data-action='ui' data-ui='newplayer' data-act='late_join' data-p='${escapeHtml(JSON.stringify({ override: true }))}'>${escapeHtml(">>Join Game<<")}</a>`;
+    if (!hpc) {
+      for (const NP of this.queuedPlayers.filter((x) => x.connected && x.inLobby)) {
+        NP.toChat(`<span class='userdanger'>The alive players limit has been released!<br>${joinLink(NP)}</span>`);
+        NP.sendSound({ file: "sound/misc/notice1", volume: 100 });
+        lateChoices(NP);
+      }
+      this.queuedPlayers = [];
+      this.queueDelay = 0;
+      return;
+    }
+    this.queueDelay++;
+    const nextInLine = this.queuedPlayers[0];
+    if (this.queueDelay === 5) {
+      // Every five ticks, check for a free slot
+      this.queuedPlayers = this.queuedPlayers.filter((x) => x.connected || x === nextInLine);
+      if (livingPlayerCount() < hpc) {
+        if (nextInLine.connected && nextInLine.inLobby) {
+          nextInLine.toChat(`<span class='userdanger'>A slot has opened! You have approximately 20 seconds to join. ${joinLink(nextInLine)}</span>`);
+          nextInLine.sendSound({ file: "sound/misc/notice1", volume: 100 });
+          lateChoices(nextInLine);
+          return;
+        }
+        // Disconnected: out of the line
+        this.queuedPlayers = this.queuedPlayers.filter((x) => x !== nextInLine);
+      }
+      // No vacancy: start counting again
+      this.queueDelay = 0;
+    } else if (this.queueDelay >= 25) {
+      // The next in line never answered when there was a slot
+      nextInLine.toChat("<span class='danger'>No response received. You have been removed from the line.</span>");
+      this.queuedPlayers = this.queuedPlayers.filter((x) => x !== nextInLine);
+      this.queueDelay = 0;
+    }
   }
 
   /** HasRoundStarted() */
@@ -528,39 +563,4 @@ export function reboot(fastTrack = false) {
   log(LogCategory.Game, "World rebooted");
   for (const p of world.players) p.send(S2C.kicked, { reason: "reboot", reconnect: true });
   setTimeout(() => process.exit(77), 1500);
-}
-
-
-// LateChoices(): command, engineering, supply, silicon, service, medical, science, security, each
-// coloured like the first job in it (the department head), listing only the jobs this player can take
-const LATE_ORDER: [string, string[]][] = [
-  ["Command", ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]],
-  ["Engineering", ["Chief Engineer", "Station Engineer", "Atmospheric Technician"]],
-  ["Supply", ["Head of Personnel", "Quartermaster", "Cargo Technician", "Shaft Miner"]],
-  ["Silicon", ["AI", "Cyborg"]],
-  ["Service", ["Head of Personnel", "Bartender", "Botanist", "Cook", "Janitor", "Curator", "Lawyer", "Chaplain", "Clown", "Mime", "Assistant"]],
-  ["Medical", ["Chief Medical Officer", "Medical Doctor", "Geneticist", "Virologist", "Chemist"]],
-  ["Science", ["Research Director", "Scientist", "Roboticist"]],
-  ["Security", ["Head of Security", "Warden", "Detective", "Security Officer"]],
-];
-
-function lateJoinData(p: Player, startedAt: number): LobbyPacket["lateJoin"] {
-  const sh = SSshuttleRef();
-  const notice = sh?.mode === "escape" || sh?.mode === "endgame" ? "The station has been evacuated."
-    : sh?.mode === "called" && !sh.canRecall ? "The station is currently undergoing evacuation procedures." : null;
-  return {
-    roundDuration: timeText(Date.now() - startedAt),
-    notice,
-    categories: LATE_ORDER.map(([name, titles]) => ({
-      name,
-      color: JOBS.get(titles[0])?.selectionColor ?? "#ffffff",
-      jobs: titles.map((t) => JOBS.get(t)).filter((j): j is NonNullable<typeof j> => !!j && !jobAvailableTo(j, p) && (j.totalPositions < 0 || j.currentPositions < j.totalPositions) && j.specialCheckLatejoin(p))
-        .map((j) => ({ title: j.title, filled: j.currentPositions, command: LATE_ORDER[0][1].includes(j.title) })),
-    })),
-  };
-}
-let shuttleMod: { SSshuttle: { mode: string; canRecall: boolean } } | null = null;
-void import("./shuttle/emergency").then((m) => (shuttleMod = m as unknown as typeof shuttleMod));
-function SSshuttleRef() {
-  return shuttleMod?.SSshuttle ?? null;
 }

@@ -108,9 +108,11 @@ test("views and sounds", async () => {
   assert.ok(sh.mode === ShuttleMode.Call && sh.inTransit() && sh.z !== homeZ, "in hyperspace");
   const lp = player("latejoiner");
   world.players.add(lp);
-  const seat = sh.latejoinTrackers[0].getTurf();
-  const newbie = world.spawn<any>("/mob/living/carbon/human", seat);
+  const newbie = world.spawn<any>("/mob/living/carbon/human", null);
   lp.setMob(newbie);
+  // SendToLateJoin(): one of the shuttle's seats, buckled in
+  const { sendToLateJoin } = await import("../src/game/jobs");
+  sendToLateJoin(newbie);
   world.events.emit("latejoin", newbie, null, sh.mode !== ShuttleMode.Call);
   assert.ok(lp.sounds.some((s: any) => s.file.toLowerCase().includes("approachingtg")), "Approaching");
   assert.ok(newbie.buckledTo, "buckled into a seat");
