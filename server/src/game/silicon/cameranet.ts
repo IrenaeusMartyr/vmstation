@@ -3,13 +3,14 @@
 // The map is split into 16x16 chunks. Each chunk knows which of its turfs a working camera can see; the rest are
 // obscured and show static to the AI. Chunks are only kept up to date while an AI eye is near them: a chunk that
 // changes while nobody watches is flagged and refreshed when an eye comes back.
+import { Datum, TimerFlag } from "../../engine/datum";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 
 export const CHUNK_SIZE = 16;
-/** UPDATE_BUFFER: 2.5 seconds between updates of a watched chunk */
-const UPDATE_BUFFER = 2500;
+/** UPDATE_BUFFER: 2.5 seconds (in deciseconds) between updates of a watched chunk */
+const UPDATE_BUFFER = 25;
 
 export const USE_STATIC_NONE = 0;
 export const USE_STATIC_TRANSPARENT = 1;
@@ -35,20 +36,21 @@ function dist(a: { x: number; y: number }, b: { x: number; y: number }) {
 }
 
 /** /datum/camerachunk */
-export class CameraChunk {
+/** /datum/camerachunk */
+export class CameraChunk extends Datum {
   obscuredTurfs = new Set<Turf>();
   visibleTurfs = new Set<Turf>();
   cameras = new Set<NetCamera>();
   turfs = new Set<Turf>();
   seenby = new Set<NetEye>();
   changed = false;
-  private updateTimer: NodeJS.Timeout | null = null;
 
   constructor(
     public x: number,
     public y: number,
     public z: number,
   ) {
+    super();
     this.x = floorChunk(x);
     this.y = floorChunk(y);
     const cx = this.x + CHUNK_SIZE / 2, cy = this.y + CHUNK_SIZE / 2;
@@ -93,12 +95,7 @@ export class CameraChunk {
   /** hasChanged(): update soon if watched, otherwise flag it for when an eye arrives */
   hasChanged(updateNow = false) {
     if (this.seenby.size || updateNow) {
-      // TIMER_UNIQUE
-      if (this.updateTimer) return;
-      this.updateTimer = setTimeout(() => {
-        this.updateTimer = null;
-        this.update();
-      }, UPDATE_BUFFER);
+      this.addTimer(() => this.update(), UPDATE_BUFFER, TimerFlag.Unique, "update");
     } else this.changed = true;
   }
 

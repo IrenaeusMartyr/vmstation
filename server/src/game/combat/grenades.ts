@@ -3,6 +3,7 @@
 // delivery grenades, clusterbusters with their segments and payload spawners, the improvised firebomb, and the C-4 and
 // X-4 plastic explosives. The base grenade (timer, priming, clumsiness) is in combat/weapons.ts; chemical grenades are
 // in combat/chem_grenades.ts.
+import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -194,7 +195,7 @@ export class AntigravityGrenade extends Grenade {
       for (const T of world.turfsInRange(here, this.range)) {
         if (!world.lineOfSight(T, here)) continue;
         const remove = addForcedGravity(T, this.forcedValue);
-        setTimeout(remove, this.duration * 100);
+        globalProc.addTimer(remove, this.duration);
       }
     }
     this.qdel();
@@ -560,7 +561,7 @@ export class C4 extends Grenade {
       }
       if (this.plasticOverlay) AM.addOverlay(this.plasticOverlay);
       user.toChat(`<span class='notice'>You plant the bomb. Timer counting down from ${this.detTime}.</span>`);
-      setTimeout(() => this.prime(), this.detTime * 1000);
+      this.addTimer(() => this.prime(), this.detTime * 10);
     })();
   }
   /** shout_syndicate_crap(): the last words of someone holding a C-4 over their head */

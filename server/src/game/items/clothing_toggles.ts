@@ -17,6 +17,8 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
 import { rand } from "../util";
+import { SSobj } from "../../controllers/subsystems";
+import { GeigerSound } from "../looping_sound";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
@@ -125,6 +127,41 @@ export class HardsuitHelmet extends Clothing {
   on = false;
   override itemColor: string | null = "engineering";
   suit: Hardsuit | null = null;
+  /** The radiation counted this tick, the smoothed record of it, and the quiet ticks since */
+  radCount = 0;
+  radRecord = 0;
+  graceCount = 0;
+  /** The built-in geiger counter, clicking straight into the wearer's ears */
+  private soundloop: GeigerSound | null = null;
+  override initialize() {
+    super.initialize();
+    this.soundloop = new GeigerSound([], false, true);
+    this.soundloop.volume = 5;
+    SSobj.processing.add(this);
+  }
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
+  }
+  override radAct(severity: number) {
+    super.radAct(severity);
+    this.radCount += severity;
+  }
+  /** process(): the geiger follows the radiation smoothed over five ticks, going quiet after two without any */
+  process() {
+    const loop = this.soundloop;
+    if (!loop) return;
+    if (!this.radCount) {
+      this.graceCount++;
+      if (this.graceCount === 2) loop.lastRadiation = 0;
+      return;
+    }
+    this.graceCount = 0;
+    this.radRecord -= this.radRecord / 5;
+    this.radRecord += this.radCount / 5;
+    this.radCount = 0;
+    loop.lastRadiation = this.radRecord;
+  }
   override attackSelf(user: Mob) {
     this.on = !this.on;
     this.iconState = `${this.basestate}${this.on ? 1 : 0}-${this.itemColor}`;
@@ -133,12 +170,18 @@ export class HardsuitHelmet extends Clothing {
   }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot !== "head") this.suit?.removeHelmet();
-    else user.addAction({ id: `helmetlight_${this.id}`, name: "Toggle Helmet Light", icon: this.icon, state: this.iconState, use: (m) => this.attackSelf(m) });
+    if (slot !== "head") {
+      this.suit?.removeHelmet();
+      this.soundloop?.stop(user);
+    } else {
+      this.soundloop?.start(user);
+      user.addAction({ id: `helmetlight_${this.id}`, name: "Toggle Helmet Light", icon: this.icon, state: this.iconState, use: (m) => this.attackSelf(m) });
+    }
   }
   override dropped(user: Mob) {
     super.dropped(user);
     user.removeAction(`helmetlight_${this.id}`);
+    if (this.suit) this.soundloop?.stop(user);
     if (this.suit && this.loc !== this.suit) this.addTimer(() => this.suit?.removeHelmet(), 0);
   }
   displayVisorMessage(msg: string) {

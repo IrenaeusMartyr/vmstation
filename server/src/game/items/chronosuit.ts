@@ -2,6 +2,7 @@
 // the wearer's view into time-bluespace: they steer a remote view around, and when it stops (or they press Teleport
 // Now) they phase across to it, leaving behind whatever wasn't strapped down. An EMP or losing the helmet tears them
 // out of the walk.
+import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -52,7 +53,8 @@ export class ChronoSuit extends Clothing {
   /** Deciseconds between toggles */
   readonly cooldowntime = 50;
   private cooldown = 0;
-  private phaseTimer: NodeJS.Timeout | null = null;
+  /** phase_timer_id */
+  private phaseTimer: TimerId | null = null;
   /** The items this suit made undroppable, to let go of again */
   private readonly heldFast = new Set<Item>();
 
@@ -121,12 +123,12 @@ export class ChronoSuit extends Clothing {
   }
 
   private clearPhaseTimer(): void {
-    if (this.phaseTimer) clearTimeout(this.phaseTimer);
+    deltimer(this.phaseTimer);
     this.phaseTimer = null;
   }
 
   private nextPhase(fn: () => void, deciseconds: number): void {
-    this.phaseTimer = setTimeout(fn, deciseconds * 100);
+    this.phaseTimer = this.addTimer(fn, deciseconds, TimerFlag.Stoppable);
   }
 
   /** finish_chronowalk() */

@@ -1,6 +1,7 @@
 // Gibtonite, from turfs/simulated/minerals.dm and mining/ores_coins.dm. Strike a gibtonite deposit and it starts a
 // chain reaction; a mining scanner held to it stops the reaction, and the closer it was to going off, the better
 // the ore. The ore itself goes off when struck, shot or blasted, or by signal once an igniter is wired in.
+import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -100,7 +101,8 @@ export class GibtoniteOre extends Item {
   attacher = "UNKNOWN";
   /** an igniter wired in: a pulse on the wire sets it off */
   wired = false;
-  private detTimer: ReturnType<typeof setTimeout> | null = null;
+  /** det_timer */
+  private detTimer: TimerId | null = null;
   override buildOverlays() {
     return this.wired ? [{ icon: this.icon, state: "Gibtonite_igniter" }] : [];
   }
@@ -123,7 +125,7 @@ export class GibtoniteOre extends Item {
     }
     if (this.primed && (scanner(item) || item.isTool("multitool"))) {
       this.primed = false;
-      if (this.detTimer) clearTimeout(this.detTimer);
+      deltimer(this.detTimer);
       this.detTimer = null;
       user.visibleMessage("The chain reaction was stopped! ...The ore's quality looks diminished.", "<span class='notice'>You stopped the chain reaction. ...The ore's quality looks diminished.</span>");
       this.iconState = "Gibtonite ore";
@@ -169,7 +171,7 @@ export class GibtoniteOre extends Item {
       logBomber(`${user?.ckey ?? "?"} has primed a ${this.name} for detonation at (${t?.x},${t?.y},${t?.z})`);
     }
     // a global timer, so the blast lands wherever the ore has been carried
-    this.detTimer = setTimeout(() => this.detonate(notify), this.detTime * 100);
+    this.detTimer = this.addTimer(() => this.detonate(notify), this.detTime, TimerFlag.Stoppable);
   }
   detonate(notify: boolean) {
     if (!this.primed || this.destroyed) return;

@@ -52,7 +52,6 @@ export function mineralScanPulse(t: Turf, range = 7) {
     if (n.scanIcon) fx.icon = n.scanIcon;
     fx.pixelX = -224;
     fx.pixelY = -224;
-    setTimeout(() => fx.destroyed || fx.qdel(), 3500);
   }
 }
 

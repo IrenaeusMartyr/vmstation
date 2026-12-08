@@ -3,6 +3,7 @@
 // once per use; handle_reactions() (reagents/holder.ts) spends the use. The recipes and their result reagents come from
 // the typetree (/datum/chemical_reaction/slime/*); this file holds their on_reaction() behaviour. A used-up extract that
 // made no chemicals is deleted, except after the delayed reactions, which delete it five and a half seconds later.
+import { TimerFlag, deltimer, globalProc, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -99,16 +100,15 @@ function deleteExtract(h: Reagents, results: Record<string, number>) {
   if (M && !M.destroyed && M.uses <= 0 && !Object.keys(results).length) M.qdel();
 }
 /** The extract's qdel_timer: each delayed reaction replaces it, so the extract outlives the newest of them */
-const qdelTimers = new WeakMap<SlimeExtract, ReturnType<typeof setTimeout>>();
+const qdelTimers = new WeakMap<SlimeExtract, TimerId | null>();
 function deleteLater(h: Reagents) {
   const M = extractOf(h);
   if (!M) return;
-  const old = qdelTimers.get(M);
-  if (old) clearTimeout(old);
-  qdelTimers.set(M, M.addTimer(() => deleteExtract(h, {}), 55));
+  deltimer(qdelTimers.get(M));
+  qdelTimers.set(M, M.addTimer(() => deleteExtract(h, {}), 55, TimerFlag.Stoppable));
 }
 /** addtimer() on the reaction datum: it runs whether or not the extract is still around */
-const after = (ds: number, fn: () => void) => setTimeout(fn, ds * 100);
+const after = (ds: number, fn: () => void) => globalProc.addTimer(fn, ds);
 /** The delayed callbacks check `holder && holder.my_atom` first */
 const stillThere = (h: Reagents) => !!h.owner && !h.owner.destroyed;
 

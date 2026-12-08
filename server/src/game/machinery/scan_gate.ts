@@ -1,6 +1,7 @@
 // The scanner gate, from game/machinery/scan_gate.dm: anyone living who walks under it is scanned for whatever the
 // gate is set to look for (mindshields, nanites, disease, guns, warrants, species or nutrition), and it buzzes when
 // the scan comes back positive (or negative, in reverse mode). An ID swipe locks the panel to that card's access.
+import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -72,7 +73,7 @@ export class ScannerGate extends Machinery implements UIHost {
   reverse = false;
   detectNutrition = NUTRITION_LEVEL_FAT;
   scanline = "passive";
-  private scanlineTimer: ReturnType<typeof setTimeout> | null = null;
+  private scanlineTimer: TimerId | null = null;
   uiKind = "browse";
   uiSize: [number, number] = [420, 320];
 
@@ -81,11 +82,10 @@ export class ScannerGate extends Machinery implements UIHost {
   }
   /** set_scanline(): swap the scanline overlay, and go back to passive after `duration` */
   setScanline(type: string, duration = 0) {
-    if (this.scanlineTimer) clearTimeout(this.scanlineTimer);
-    this.scanlineTimer = null;
+    deltimer(this.scanlineTimer);
     this.scanline = type;
     this.updateIcon();
-    if (duration) this.scanlineTimer = this.addTimer(() => this.setScanline("passive"), duration) as ReturnType<typeof setTimeout>;
+    if (duration) this.scanlineTimer = this.addTimer(() => this.setScanline("passive"), duration, TimerFlag.Stoppable);
   }
   override examine(user: Mob) {
     const l = super.examine(user);

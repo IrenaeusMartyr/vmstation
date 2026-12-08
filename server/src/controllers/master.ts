@@ -1,11 +1,13 @@
 // The Master Controller. Modelled on the /tg/ MC, in a simpler form.
 // Every tick (50ms, 20fps like the original world.fps) we run the subsystems that are due.
 // Each subsystem has a `wait` in deciseconds. SSmobs runs every 2s, SSinput every tick, etc
+import { Datum } from "../engine/datum";
 import { world } from "../engine/world";
 import { info, warn } from "../log";
 import { settings } from "../config";
 
-export abstract class Subsystem {
+/** /datum/controller/subsystem */
+export abstract class Subsystem extends Datum {
   abstract name: string;
   /** Deciseconds between fires. 0.5 = every tick */
   wait = 1;

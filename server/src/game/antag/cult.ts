@@ -1,5 +1,6 @@
 // modules/antagonists/cult/cult.dm and the cult procs of gamemodes/cult/cult.dm: the cultist and master datums, the
 // cult team with its sacrifice and summoning objectives, and the red eyes and halos of a cult too large to hide.
+import { type TimerId } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -158,7 +159,7 @@ export class CultTeam extends AntagTeam {
   override name = "Cult";
   bloodTarget: Atom | null = null;
   bloodTargetImage: ViewerImage | null = null;
-  bloodTargetResetTimer: ReturnType<typeof setTimeout> | null = null;
+  bloodTargetResetTimer: TimerId | null = null;
   cultVoteCalled = false;
   cultMaster: Living | null = null;
   reckoningComplete = false;

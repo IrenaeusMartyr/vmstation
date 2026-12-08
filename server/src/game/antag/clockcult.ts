@@ -899,7 +899,7 @@ export class Ark extends ClockworkStructure {
       if (!this.sounds[1]) {
         for (const spot of landmarks("/obj/effect/landmark/event_spawn")) {
           const st = spot.getTurf();
-          if (st) setTimeout(() => !this.destroyed && world.spawn("/obj/effect/clockwork/city_of_cogs_rift", st), rand(100, 600) * 100);
+          if (st) this.addTimer(() => world.spawn("/obj/effect/clockwork/city_of_cogs_rift", st), rand(100, 600));
         }
         for (const p of world.players) {
           p.sendSound({ file: "sound/magic/clockwork/invoke_general.ogg", volume: 30 });

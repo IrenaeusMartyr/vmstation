@@ -57,7 +57,7 @@ export class SpellbookEntry {
     for (const aspell of spellsOf(user).mind) {
       const fresh = createSpell(aspell.type);
       const aspellInitialName = fresh.name;
-      fresh.destroy();
+      fresh.qdel();
       if (initialName !== aspellInitialName) continue;
       if (aspell.spellLevel >= aspell.levelMax) {
         user.toChat("<span class='warning'>This spell cannot be improved further!</span>");
@@ -65,7 +65,7 @@ export class SpellbookEntry {
       }
       const initialChargeMax = createSpell(aspell.type);
       const baseMax = initialChargeMax.chargeMax;
-      initialChargeMax.destroy();
+      initialChargeMax.qdel();
       aspell.name = aspellInitialName;
       aspell.spellLevel++;
       aspell.chargeMax = Math.round(baseMax - (aspell.spellLevel * (baseMax - aspell.cooldownMin)) / aspell.levelMax);
@@ -105,7 +105,7 @@ export class SpellbookEntry {
     return spellsOf(user).mind.some((aspell) => {
       const fresh = createSpell(aspell.type);
       const same = fresh.name === name;
-      fresh.destroy();
+      fresh.qdel();
       return same;
     });
   }
@@ -121,11 +121,11 @@ export class SpellbookEntry {
     for (const aspell of [...L]) {
       const fresh = createSpell(aspell.type);
       const same = fresh.name === name;
-      fresh.destroy();
+      fresh.qdel();
       if (!same) continue;
       const spellLevels = aspell.spellLevel;
       L.splice(L.indexOf(aspell), 1);
-      aspell.destroy();
+      aspell.qdel();
       return this.cost * (spellLevels + 1);
     }
     return -1;
@@ -469,7 +469,7 @@ export class Spellbook extends Item {
 function createSpellSafe(path: string) {
   try {
     const S = createSpell(path);
-    S.destroy();
+    S.qdel();
     return true;
   } catch {
     return false;

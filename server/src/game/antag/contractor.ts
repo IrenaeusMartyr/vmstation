@@ -3,6 +3,7 @@
 // (modular_computers/file_system/programs/antagonist/contract_uplink.dm). A traitor who buys the contract kit logs
 // into its tablet to get kidnapping contracts: bring the target to the dropoff, call the extraction pod, put them
 // inside, and get paid in telecrystals and a cut of the ransom. Contract rep buys extras from the contractor hub.
+import { globalProc } from "../../engine/datum";
 import { registerAntag } from "./antag";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -197,7 +198,7 @@ export class SyndicateContract {
   /** handleVictimExperience(): off to holding, with a return trip in four minutes */
   private async handleVictimExperience(M: Living): Promise<void> {
     // Dead or alive, even if they weren't the target, they come back the same way
-    setTimeout(() => this.returnVictim(M), VICTIM_RETURN_DELAY * 100);
+    globalProc.addTimer(() => this.returnVictim(M), VICTIM_RETURN_DELAY);
     if (M.stat !== Stat.Dead) {
       // Out of crit
       if (M instanceof Carbon) M.reagents.add("/datum/reagent/medicine/omnizine", 20);

@@ -430,7 +430,7 @@ export class Gun extends Item {
         extra += 2 * g.weaponWeight;
         n++;
         const spread = extra;
-        setTimeout(() => !g.destroyed && user.held.includes(g) && g.shoot(target, user, spread, true), n * 100);
+        g.addTimer(() => user.held.includes(g) && g.shoot(target, user, spread, true), n);
       }
       bonusSpread += extra;
     }

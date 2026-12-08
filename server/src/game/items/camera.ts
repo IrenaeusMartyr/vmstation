@@ -6,6 +6,7 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { flashLightingFx } from "./flash";
 import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -81,7 +82,7 @@ export class Camera extends Item {
   picturesMax = 10;
   /** Original picture_size_x - 1: 1 = 3x3 */
   size = 1;
-  cooldownMs = 6400;
+  cooldown = 64;
   flashEnabled = true;
   override attackSelf(user: Mob) {
     this.size = this.size >= 3 ? 0 : this.size + 1;
@@ -108,17 +109,11 @@ export class Camera extends Item {
     if (!t || !eye || t.z !== eye.z || Math.max(Math.abs(t.x - eye.x), Math.abs(t.y - eye.y)) > 7 || !world.lineOfSight(eye, t)) return;
     this.on = false;
     this.iconState = String(this.iconState).replace(/(_off)?$/, "_off");
-    setTimeout(() => {
+    this.addTimer(() => {
       this.on = true;
       this.iconState = String(this.iconState).replace(/_off$/, "");
-    }, (user as { traits?: Set<string> }).traits?.has("photographer") ? this.cooldownMs * 0.5 : this.cooldownMs);
-    if (this.flashEnabled) {
-      // The flash! a quick burst of light where you aimed
-      const prev = t.lightRange;
-      t.lightRange = 8;
-      t.lightColor = "#ffffff";
-      setTimeout(() => (t.lightRange = prev), 300);
-    }
+    }, (user as { traits?: Set<string> }).traits?.has("photographer") ? this.cooldown * 0.5 : this.cooldown);
+    if (this.flashEnabled) flashLightingFx(this, 8);
     this.playSound(Math.random() < 0.5 ? "sound/items/polaroid1.ogg" : "sound/items/polaroid2.ogg", 75, true);
     const pic = capture(user, target, this.size);
     if (!pic) return;

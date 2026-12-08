@@ -245,7 +245,7 @@ export class AbyssalGaze extends TargetedSpell {
     target.client?.sendSound({ file: "sound/hallucinations/i_see_you1.ogg", volume: 50 });
     user.client?.sendSound({ file: "sound/effects/ghost2.ogg", volume: 50 });
     target.becomeBlind(ABYSSAL_GAZE_BLIND);
-    setTimeout(() => target.cureBlind(ABYSSAL_GAZE_BLIND), 40 * 100);
+    this.addTimer(() => target.cureBlind(ABYSSAL_GAZE_BLIND), 40);
     target.bodytemperature -= 200;
   }
 }

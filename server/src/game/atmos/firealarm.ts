@@ -2,6 +2,7 @@
 // ModifyFiredoors, the fire alarm light effect). An alarm going off shuts the firelocks of its area and the
 // firelocks bordering it, re-closes them every 10 seconds while it stays up, turns the area's lights to their
 // emergency colour, and shows up on the station alert consoles and the AI's alarm list.
+import { globalProc } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -12,6 +13,7 @@ import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { EMAGGED } from "../../engine/obj";
+import { SSobj } from "../../controllers/subsystems";
 import { Door, Firedoor, FIREDOOR_OPEN, FIREDOOR_CLOSED } from "../machinery/doors";
 import { security, SEC_LEVELS } from "../announce";
 import { T0C } from "./gas";
@@ -27,10 +29,12 @@ export type FireArea = Area & {
   firealarms?: Set<FireAlarm>;
   firedoors?: Set<Firedoor>;
   firedoorsLastClosedOn?: number;
-  fireTimer?: NodeJS.Timeout | null;
   party?: boolean;
   alwaysUnpowered?: boolean;
 };
+
+/** An area's place in SSobj while its fire alarm is up */
+const areaProcessors = new Map<Area, { process(): void; readonly destroyed: boolean }>();
 
 /** ModifyFiredoors(): open or shut every firelock touching the area. Never opens one next to another burning area */
 export function modifyFiredoors(area: FireArea, opening: boolean) {
@@ -64,15 +68,21 @@ export function firealert(area: FireArea, source: unknown) {
     for (const f of area.firealarms ?? []) f.updateIcon();
   }
   world.events.emit("alarmTriggered", "Fire", area, source);
-  // area/process(): every 10 seconds, shut anything somebody pried open
-  if (!area.fireTimer) {
-    const tick = () => {
-      if (!area.fireAlarm) return void (area.fireTimer = null);
-      if ((area.firedoorsLastClosedOn ?? 0) + 100 < world.time) modifyFiredoors(area, false);
-      area.fireTimer = setTimeout(tick, 2000);
+  // START_PROCESSING(SSobj, src)
+  let processor = areaProcessors.get(area);
+  if (!processor) {
+    processor = {
+      // area/process(): every 10 seconds, shut anything somebody pried open
+      process: () => {
+        if ((area.firedoorsLastClosedOn ?? 0) + 100 < world.time) modifyFiredoors(area, false);
+      },
+      get destroyed() {
+        return area.destroyed;
+      },
     };
-    area.fireTimer = setTimeout(tick, 2000);
+    areaProcessors.set(area, processor);
   }
+  SSobj.processing.add(processor);
 }
 
 /** burglaralert(): a display case was broken into. The alarm lights go up, every door in the area shuts and
@@ -88,7 +98,7 @@ export function burglarAlert(area: FireArea, trigger: unknown) {
     });
   }
   world.events.emit("alarmTriggered", "Burglar", area, trigger);
-  setTimeout(() => world.events.emit("alarmCancelled", "Burglar", area, trigger), 600 * 100);
+  globalProc.addTimer(() => world.events.emit("alarmCancelled", "Burglar", area, trigger), 600);
 }
 
 /** firereset(): the alarm is cleared; the firelocks open again unless a neighbour is still burning */
@@ -99,8 +109,9 @@ export function firereset(area: FireArea, source: unknown) {
     for (const f of area.firealarms ?? []) f.updateIcon();
   }
   world.events.emit("alarmCancelled", "Fire", area, source);
-  if (area.fireTimer) clearTimeout(area.fireTimer);
-  area.fireTimer = null;
+  // STOP_PROCESSING(SSobj, src)
+  const processor = areaProcessors.get(area);
+  if (processor) SSobj.processing.delete(processor);
 }
 
 export class FireAlarm extends Machinery {

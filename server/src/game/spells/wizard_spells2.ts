@@ -602,7 +602,7 @@ export class SpacetimeDistortion extends Spell {
     this.perform(pairs, true, user);
   }
   override afterCast() {
-    this.addTimerDs(() => this.cleanTurfs(), this.duration);
+    this.addTimer(() => this.cleanTurfs(), this.duration);
   }
   override cast(targets: Atom[]) {
     this.effects = [];
@@ -623,9 +623,6 @@ export class SpacetimeDistortion extends Spell {
     for (const E of this.effects) E.qdel();
     this.effects = [];
     this.ready = true;
-  }
-  private addTimerDs(fn: () => void, ds: number) {
-    setTimeout(fn, ds * 100);
   }
 }
 /** spiral_range_turfs(): the turfs out to a distance, nearest rings first */

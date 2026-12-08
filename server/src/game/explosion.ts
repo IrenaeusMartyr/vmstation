@@ -5,6 +5,7 @@
 // heavily or lightly hit; tiles within the flame range may catch fire, and loose items are thrown outward.
 // The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*): vm/station raised it so a maximum-size bomb takes out a
 // real chunk of the station.
+import { globalProc } from "../engine/datum";
 import { logBomber } from "../admin/secrets_logs";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
@@ -51,7 +52,7 @@ function explosionEffect(location: Turf, smoke: boolean) {
     };
     tick();
   }
-  if (smoke) setTimeout(() => new SmokeSpread().setUp(2, location).start(), 500);
+  if (smoke) globalProc.addTimer(() => new SmokeSpread().setUp(2, location).start(), 5);
 }
 
 /** spiral_range_turfs(): every turf within a square range, nearest rings first */

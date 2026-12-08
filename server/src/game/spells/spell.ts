@@ -4,6 +4,7 @@
 // being human, being physical, being conscious and manifested, no antimagic), is spoken aloud or whispered, picks its
 // targets (a chosen or random mob, every mob around, the turfs around, or only the caster), and leaves sparks, smoke
 // and overlays behind. Spells live on the mob, or on its mind and so follow the person when they change bodies.
+import { Datum } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -40,9 +41,7 @@ let nextHolderId = 1;
 const rangedAbilities = new WeakMap<Mob, ProcHolder>();
 
 /** /obj/effect/proc_holder: an ability with an action button */
-export abstract class ProcHolder implements ClickIntercept {
-  /** The type path, as in the original */
-  abstract type: string;
+export abstract class ProcHolder extends Datum implements ClickIntercept {
   readonly uid = nextHolderId++;
   name = "";
   desc = "";
@@ -60,11 +59,7 @@ export abstract class ProcHolder implements ClickIntercept {
   actionBackgroundIconState = "bg_spell";
   /** Whoever holds the action button */
   owner: Mob | null = null;
-  destroyed = false;
 
-  isType(path: string) {
-    return this.type === path || this.type.startsWith(`${path}/`);
-  }
   /** Initialize(): the action button */
   init() {
     if (this.hasAction) this.action = this.makeAction();
@@ -121,11 +116,10 @@ export abstract class ProcHolder implements ClickIntercept {
   updateIcon() {
     this.updateButtonIcon();
   }
-  destroy() {
-    if (this.destroyed) return;
-    this.destroyed = true;
+  override destroy() {
     this.removeAction();
     if (this.rangedAbilityUser) this.removeRangedAbility();
+    super.destroy();
   }
 
   /** InterceptClickOn(): true when the click failed */

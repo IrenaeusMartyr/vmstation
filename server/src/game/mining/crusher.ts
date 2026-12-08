@@ -5,6 +5,7 @@
 // hitting a marked creature in melee detonates the mark for heavy damage, more from behind. Trophies taken from
 // lavaland's monsters fit onto it for extra tricks, and creatures that took most of their beating from a crusher
 // sometimes give up a trophy when they die
+import { TimerFlag } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -356,7 +357,6 @@ export class DemonClawsTrophy extends CrusherTrophy {
 export class BlasterTubesTrophy extends CrusherTrophy {
   override type = "/obj/item/crusher_trophy/blaster_tubes";
   deadlyShot = false;
-  resetTimer: ReturnType<typeof setTimeout> | null = null;
   override effectDesc() {
     return this.isType("/obj/item/crusher_trophy/blaster_tubes/magma_wing") ? `mark detonation to make the next destabilizer shot deal <b>${this.bonusValue}</b> damage` : `mark detonation to make the next destabilizer shot deal <b>${this.bonusValue}</b> damage but move slower`;
   }
@@ -372,8 +372,7 @@ export class BlasterTubesTrophy extends CrusherTrophy {
   }
   override onMarkDetonation() {
     this.deadlyShot = true;
-    if (this.resetTimer) clearTimeout(this.resetTimer);
-    this.resetTimer = setTimeout(() => (this.deadlyShot = false), 30_000);
+    this.addTimer(() => (this.deadlyShot = false), 300, TimerFlag.Unique | TimerFlag.Override, "resetDeadlyShot");
   }
 }
 /** The Hierophant's talisman: a wall only you can walk through */

@@ -6,7 +6,7 @@ import { world } from "../../engine/world";
 import { SOUTH } from "@vmstation/shared";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { DROPDEL, Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
@@ -780,12 +780,12 @@ defineStatus({
 // ---- replicant manacles: like zipties, and they break when removed ----
 export class ClockworkManacles extends Handcuffs {
   override type = "/obj/item/restraints/handcuffs/clockwork";
+  override itemFlags = DROPDEL;
 }
-// DROPDEL: however they come off, they come apart
+// However they come off, they come apart (DROPDEL deletes them as they're dropped)
 world.events.on("itemUnequipped", (item: Item, user: Mob) => {
   if (item instanceof ClockworkManacles) {
     user.visibleMessage(`<span class='danger'>${e(user.name)}'s ${e(item.name)} come apart at the seams!</span>`, `<span class='userdanger'>Your ${e(item.name)} break apart as they're removed!</span>`, undefined, user);
-    item.addTimer(() => item.destroyed || item.qdel(), 0);
   } else if (item instanceof ClockworkSlab) item.unequippedBy(user);
 });
 

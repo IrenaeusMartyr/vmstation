@@ -72,7 +72,7 @@ export function cloud(t: Turf, range: number, path: string, seconds: number) {
   for (const n of world.turfsInRange(t, range)) {
     if (n.density) continue;
     const e = world.spawn(path, n);
-    setTimeout(() => e.destroyed || e.qdel(), seconds * 1000);
+    e.addTimer(() => e.qdel(), seconds * 10);
   }
 }
 

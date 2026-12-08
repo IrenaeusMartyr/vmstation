@@ -2,6 +2,7 @@
 // Pay up and they leave; refuse (or don't answer in two minutes) and the pirate ship turns up nearby with a crew of
 // ghosts. Aboard: a data siphon that drains the cargo budget and blockades the supply shuttle once switched on, a
 // booty locator, a cargo hold pad that sells loot and hostages, and a navigation computer to pick where to dock.
+import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -279,7 +280,8 @@ export class PiratePadControl extends Computer {
     for (const a of this.onPad()) exportItemAndContents(a, this.categories, { elastic: false, dryRun: true, report: ex });
     this.statusReport = `Predicted value:<br>${[...ex.totalAmount.keys()].map((x) => x.printout(ex)).filter(Boolean).join("<br>")}`;
   }
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  /** sending_timer */
+  private sendingTimer: TimerId | null = null;
   startSending() {
     if (this.sending || !this.pad) return;
     this.sending = true;
@@ -287,7 +289,7 @@ export class PiratePadControl extends Computer {
     this.pad.visibleMessage(`<span class='notice'>${e(this.pad.name)} starts charging up.</span>`);
     this.pad.iconState = this.pad.warmupState;
     this.pad.changed();
-    this.timer = setTimeout(() => this.send(), this.warmupTime * 100);
+    this.sendingTimer = this.addTimer(() => this.send(), this.warmupTime, TimerFlag.Stoppable);
   }
   stopSending() {
     if (!this.sending || !this.pad) return;
@@ -295,7 +297,7 @@ export class PiratePadControl extends Computer {
     this.statusReport = "Idle";
     this.pad.iconState = this.pad.idleState;
     this.pad.changed();
-    if (this.timer) clearTimeout(this.timer);
+    deltimer(this.sendingTimer);
   }
   send() {
     if (!this.sending || !this.pad) return;

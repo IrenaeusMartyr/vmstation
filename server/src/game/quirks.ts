@@ -398,8 +398,8 @@ export function addQuirk(h: Human, name: string, spawnEffects: boolean) {
   b?.add?.(h, q);
   if (spawnEffects) {
     b?.onSpawn?.(h, q);
-    // post_add after 3 seconds
-    if (b?.postAdd) setTimeout(() => { if (!h.destroyed) b.postAdd!(h, q); }, 3000);
+    // post_add() three seconds later, on the holder so it goes with them
+    if (b?.postAdd) h.addTimer(() => b.postAdd!(h, q), 30);
   }
 }
 

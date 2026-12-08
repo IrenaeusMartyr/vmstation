@@ -1010,7 +1010,7 @@ export class ClockworkArmamentsAction extends InnateAction {
 
   override isAvailable() {
     if (!isServant(this.owner)) {
-      this.destroy();
+      this.qdel();
       return false;
     }
     if (this.cooldown > Date.now()) return false;
@@ -1034,7 +1034,7 @@ export class ClockworkArmamentsAction extends InnateAction {
     }
     this.cooldown = Date.now() + CLOCKWORK_ARMOR_COOLDOWN * 100;
     this.updateButtonIcon();
-    setTimeout(() => this.updateButtonIcon(), CLOCKWORK_ARMOR_COOLDOWN * 100);
+    owner.addTimer(() => this.updateButtonIcon(), CLOCKWORK_ARMOR_COOLDOWN);
   }
   private removeItemIfBetter(I: Item | null, user: Mob) {
     if (!I) return true;
@@ -1135,7 +1135,7 @@ export class CallWeaponAction extends InnateAction {
 
   override isAvailable() {
     if (!isServant(this.owner)) {
-      this.destroy();
+      this.qdel();
       return false;
     }
     if (this.cooldown > Date.now()) return false;
@@ -1187,7 +1187,7 @@ export class CallSpearAction extends CallWeaponAction {
 }
 // remove_innate_effects(): bound armor and weapons go with the faith
 world.events.on("servantLost", (m: Mob) => {
-  for (const a of actionsOf(m)) if (a instanceof ClockworkArmamentsAction || a instanceof CallWeaponAction) a.destroy();
+  for (const a of actionsOf(m)) if (a instanceof ClockworkArmamentsAction || a instanceof CallWeaponAction) a.qdel();
 });
 
 // ---- spatial gateways ----

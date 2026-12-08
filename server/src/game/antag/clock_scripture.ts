@@ -385,7 +385,7 @@ export abstract class ConstructScripture extends CreateObjectScripture {
 
 /** /obj/effect/proc_holder/slab: a slab-bound ability that takes the next click */
 export class SlabAbility extends ProcHolder {
-  type = "/obj/effect/proc_holder/slab";
+  override type = "/obj/effect/proc_holder/slab";
   override hasAction = false;
   slab: ClockworkSlab | null = null;
   successful = false;
@@ -399,7 +399,7 @@ export class SlabAbility extends ProcHolder {
   override removeRangedAbility(msg: string | null = null) {
     super.removeRangedAbility(msg);
     this.finished = true;
-    setTimeout(() => this.destroy(), 600);
+    this.addTimer(() => this.qdel(), 6);
   }
   override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom): boolean {
     if (super.interceptClickOn(caller, params, target) || this.inProgress) return true;

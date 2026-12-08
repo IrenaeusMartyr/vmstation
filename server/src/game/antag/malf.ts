@@ -6,6 +6,7 @@
 // sabotage, ranged abilities that overload or animate machines, passive upgrades, and the doomsday device, which
 // wipes out all organic life on the station if the AI survives its countdown. It can also shunt its core processes
 // into a hacked APC, leaving a copy that speaks with its voice.
+import { deltimer, globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -334,14 +335,12 @@ class LockdownAction extends MalfAction {
     for (const D of world.instancesOf(Door)) {
       if (world.level(D.z)?.trait !== "station") continue;
       D.hostileLockdown(owner);
-      setTimeout(() => {
-        if (!D.destroyed) D.disableLockdown();
-      }, 90_000);
+      D.addTimer(() => D.disableLockdown(), 900);
     }
     world.events.emit("statusDisplaysAlert", "lockdown");
     minorAnnounce("Hostile runtime detected in door controllers. Isolation lockdown protocols are now in effect. Please remain calm.", "Network Alert:");
     owner.toChat("<span class='danger'>Lockdown initiated. Network reset in 90 seconds.</span>");
-    setTimeout(() => minorAnnounce("Automatic system reboot complete. Have a secure day.", "Network reset:"), 90_000);
+    globalProc.addTimer(() => minorAnnounce("Automatic system reboot complete. Have a secure day.", "Network reset:"), 900);
   }
 }
 
@@ -422,7 +421,7 @@ class OverloadMachineAction extends RangedMalfAction {
     user.client?.sendSound({ file: "sound/effects/sparks4", volume: 50 });
     this.adjustUses(-1);
     target.audibleMessage("<span class='userdanger'>You hear a loud electrical buzzing sound coming from the machine!</span>");
-    setTimeout(() => this.detonateMachine(target), 5000);
+    globalProc.addTimer(() => this.detonateMachine(target), 50);
     this.removeRanged("<span class='danger'>Overcharging machine...</span>");
     return true;
   }
@@ -464,7 +463,7 @@ class OverrideMachineAction extends RangedMalfAction {
     user.client?.sendSound({ file: "sound/misc/interference", volume: 50 });
     this.adjustUses(-1);
     target.audibleMessage("<span class='userdanger'>You hear a loud electrical buzzing sound coming from the machine!</span>");
-    setTimeout(() => this.animateMachine(target), 5000);
+    globalProc.addTimer(() => this.animateMachine(target), 50);
     this.removeRanged("<span class='danger'>Sending override signal...</span>");
     return true;
   }
@@ -852,7 +851,7 @@ AI.prototype.malfhacked = function (this: AI, apc: Apc) {
 world.events.on("aiLife", (ai: AI) => {
   const apc = ai.malfhack;
   if (apc && apc.aidisabled) {
-    if (ai.malfhacking) clearTimeout(ai.malfhacking as NodeJS.Timeout);
+    deltimer(ai.malfhacking);
     malfhacked(ai, apc as Apc);
   }
 });

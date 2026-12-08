@@ -1,4 +1,5 @@
 // Doors! Airlocks, firelocks, windoors, blast doors. The most clicked objects in the game
+import { TimerFlag } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
@@ -51,7 +52,6 @@ export class Door extends Machinery {
   subDoor = false;
   normalspeed = 1;
   /** a firelock or something that says no */
-  private closeTimer: NodeJS.Timeout | null = null;
 
   override initialize() {
     super.initialize();
@@ -162,12 +162,11 @@ export class Door extends Machinery {
     m.emote("scream", false);
   }
 
+  /** autoclose_in() */
   scheduleClose(ds = this.autocloseDelay) {
-    if (this.closeTimer) clearTimeout(this.closeTimer);
-    this.closeTimer = this.addTimer(() => {
-      this.closeTimer = null;
-      if (!this.density) this.close();
-    }, ds);
+    this.addTimer(() => {
+      if (!this.density && !this.operating && !this.locked && !this.welded && this.autoclose) this.close();
+    }, ds, TimerFlag.Unique | TimerFlag.NoHashWait | TimerFlag.Override, "autoclose");
   }
 
   onOpening() {

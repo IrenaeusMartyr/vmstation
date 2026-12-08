@@ -420,7 +420,7 @@ export class GeneticSpell extends TargetedSpell {
       for (const A of this.mutations) dna.addMutation(A);
       for (const A of this.traits) target.traits.add(A as never, "genetics_spell");
       this.activeOn.add(target);
-      setTimeout(() => this.remove(target), this.duration * 100);
+      this.addTimer(() => this.remove(target), this.duration);
     }
   }
   override destroy() {
@@ -494,7 +494,7 @@ export class TriggerSpell extends TargetedSpell {
     return this;
   }
   override destroy() {
-    for (const S of this.contents) S.destroy();
+    for (const S of this.contents) S.qdel();
     this.contents = [];
     this.linkedSpells = [];
     super.destroy();

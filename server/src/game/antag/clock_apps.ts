@@ -3,6 +3,7 @@
 // the traps and trap triggers, clock_items/construct_chassis.dm, clock_mobs.dm, clock_mobs/clockwork_marauder.dm,
 // clock_mobs/_eminence.dm, the maniamotor status effect, and the cogscarab (as a clockwork construct with a built-in
 // fabricator; /vm/station has no maintenance drones).
+import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat, type ClickParams } from "../../engine/mob";
@@ -1235,7 +1236,7 @@ class ClockworkMarauderScripture extends ConstructScripture {
   override async scriptureEffects() {
     const made = await super.scriptureEffects();
     ClockworkMarauderScripture.recentMarauders++;
-    setTimeout(() => ClockworkMarauderScripture.recentMarauders--, MARAUDER_SCRIPTURE_SCALING_THRESHOLD * 100);
+    globalProc.addTimer(() => ClockworkMarauderScripture.recentMarauders--, MARAUDER_SCRIPTURE_SCALING_THRESHOLD);
     return made;
   }
 }

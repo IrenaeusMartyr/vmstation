@@ -1,6 +1,7 @@
 // The infinite closet (it keeps making more of whatever was first inside), fluff structures (a wrench breaks them
 // down for scrap), and the ethereal disco ball (and its portable deployer). From crates_lockers/closets/infinite.dm,
 // structures/fluff.dm and items/etherealdiscoball.dm.
+import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -16,7 +17,6 @@ export class InfiniteCloset extends Closet {
   stopReplicatingAt = 4;
   /** deciseconds; 0 never closes on its own */
   autoCloseTime = 150;
-  private closeTimer: ReturnType<typeof setTimeout> | null = null;
   override initialize() {
     super.initialize();
     SSobj.processing.add(this);
@@ -32,10 +32,10 @@ export class InfiniteCloset extends Closet {
   override open(user: Mob | null) {
     const r = super.open(user);
     if (r && this.autoCloseTime) {
-      if (this.closeTimer) clearTimeout(this.closeTimer);
-      this.closeTimer = this.addTimer(() => {
+      // TIMER_OVERRIDE without TIMER_UNIQUE overrides nothing: every opening queues its own close
+      this.addTimer(() => {
         if (this.close(null)) this.visibleMessage(`<span class='notice'>${e(this.name)} closes on its own.</span>`);
-      }, this.autoCloseTime) as ReturnType<typeof setTimeout>;
+      }, this.autoCloseTime);
     }
     return r;
   }
@@ -78,7 +78,7 @@ export class EtherealBall extends Structure {
   currentColor = "#ffffff";
   range = 7;
   power = 3;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private timer: TimerId | null = null;
   override initialize() {
     super.initialize();
     this.updateIcon();
@@ -115,7 +115,7 @@ export class EtherealBall extends Structure {
     this.lightRange = 0;
     this.color = null;
     this.updateIcon();
-    if (this.timer) clearTimeout(this.timer);
+    deltimer(this.timer);
     this.timer = null;
   }
   /** DiscoFever(): a new colour every half second */
@@ -126,7 +126,7 @@ export class EtherealBall extends Structure {
     this.lightColor = this.currentColor;
     this.color = this.currentColor;
     this.updateIcon();
-    this.timer = this.addTimer(() => this.discoFever(), 5) as ReturnType<typeof setTimeout>;
+    this.timer = this.addTimer(() => this.discoFever(), 5, TimerFlag.Stoppable);
   }
 }
 export class EtherealBallDeployer extends Item {

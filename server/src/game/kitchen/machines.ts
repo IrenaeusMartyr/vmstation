@@ -20,6 +20,7 @@ import { Snack } from "../reagents/containers";
 import { Reagents } from "../reagents/holder";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
+import { LoopingSound } from "../looping_sound";
 
 const e = escapeHtml;
 /** A typetree type value ({$type} or a string) as a path, if the type exists */
@@ -306,12 +307,19 @@ export class DeepFryer extends Machinery {
   fryingFried = false;
   fryingBurnt = false;
   reagents!: Reagents;
+  private fryLoop: LoopingSound | null = null;
 
   override initialize() {
     this.reagents = new Reagents(50, this);
     super.initialize();
+    this.fryLoop = new LoopingSound("/datum/looping_sound/deep_fryer", [this], false);
     this.reagents.add(COOKING_OIL, 25);
     this.refreshParts();
+  }
+  override destroy() {
+    this.fryLoop?.qdel();
+    this.fryLoop = null;
+    super.destroy();
   }
   /** RefreshParts() */
   refreshParts() {
@@ -345,7 +353,7 @@ export class DeepFryer extends Machinery {
       holder.takeFrom(I);
       this.frying = holder;
       this.iconState = "fryer_on";
-      world.events.emit("loopingSound", this, "deep_fryer", true);
+      this.fryLoop?.start();
     }
     return true;
   }
@@ -385,7 +393,7 @@ export class DeepFryer extends Machinery {
         this.cookTime = 0;
         this.fryingFried = false;
         this.fryingBurnt = false;
-        world.events.emit("loopingSound", this, "deep_fryer", false);
+        this.fryLoop?.stop();
         return true;
       }
     } else if (user.pulling && user.intent === "grab" && user.pulling instanceof Carbon && this.reagents.total) {

@@ -4,6 +4,7 @@
 // Every /datum/mutation/human type has one initialised instance in allMutations (used for its name, sequence and
 // alias), and each mob that has the mutation active holds its own instance in dna.mutations. A mutation can grant a
 // spell, draw a visual indicator, hook the owner's unarmed and ranged attacks, and tick on Life().
+import { Datum } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
@@ -86,8 +87,7 @@ export interface VisualIndicator {
 }
 
 /** /datum/mutation/human */
-export abstract class Mutation {
-  abstract type: string;
+export abstract class Mutation extends Datum {
   name = "mutation";
   desc = "A mutation.";
   /** Kept out of the random gene pool */
@@ -139,13 +139,12 @@ export abstract class Mutation {
   synchronizerCoeff = -1;
   powerCoeff = -1;
   energyCoeff = -1;
-  destroyed = false;
 
   /** New(class_, timer, copymut) */
   init(cls = MUT_OTHER, timer = 0, copymut: Mutation | null = null) {
     this.cls = cls;
     if (timer) {
-      setTimeout(() => this.remove(), timer * 100);
+      this.addTimer(() => this.remove(), timer);
       this.timed = true;
     }
     if (copymut) this.copyMutation(copymut);
@@ -181,8 +180,9 @@ export abstract class Mutation {
     if (this.getVisualIndicator()) H.updateIcon();
     // The checks above keep magic off hulks
     this.grantSpell();
-    // Children calling the parent first need to finish before the chromosome is applied
-    if (!this.modified) setTimeout(() => this.modify(), 500);
+    // Children calling the parent first need to finish before the chromosome is applied. The original passes its 5 as
+    // an argument to modify() rather than as the wait, so this runs on the next tick
+    if (!this.modified) this.addTimer(() => this.modify(), 0);
     return false;
   }
 
@@ -261,10 +261,6 @@ export abstract class Mutation {
     S.init();
     mutationHooks.addSpell(this.owner, S);
     return true;
-  }
-
-  qdel() {
-    this.destroyed = true;
   }
 }
 

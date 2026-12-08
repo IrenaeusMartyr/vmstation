@@ -1,6 +1,7 @@
 // The round event lifecycle (modules/events/_event.dm). A control decides when an event may happen; each time it
 // runs it makes a new event, which SSevents processes every two seconds: it starts, announces, ticks and ends when
 // its counters say so, then cleans itself up.
+import { Datum } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -54,7 +55,7 @@ export interface EventControlInfo {
 }
 
 /** /datum/round_event. Times are in event ticks (two seconds) */
-export class RoundEvent {
+export class RoundEvent extends Datum {
   static readonly TYPE: string = "/datum/round_event";
   control: EventControlInfo = { name: "", alertObservers: true };
   processing = true;
@@ -72,6 +73,7 @@ export class RoundEvent {
 
   /** Reads the event's timing vars, then setup(). Not added to the running events until run() */
   constructor() {
+    super();
     const v = resolvedVars(this.typePath());
     if (typeof v.startWhen === "number") this.startWhen = v.startWhen;
     if (typeof v.announceWhen === "number") this.announceWhen = v.announceWhen;
@@ -177,7 +179,7 @@ export abstract class GhostRole extends RoundEvent {
       // DM's 2^retry is a bitwise XOR
       const waittime = 300 * (2 ^ retry);
       messageAdmins(`The event will not spawn a ${this.roleName} until certain conditions are met. Waiting ${waittime / 10}s and then retrying.`);
-      setTimeout(() => void this.trySpawning(retry + 1), waittime * 100);
+      this.addTimer(() => void this.trySpawning(retry + 1), waittime);
       return;
     }
     if (this.status === SpawnStatus.MapError) messageAdmins(`${this.roleName} cannot be spawned due to a map error.`);

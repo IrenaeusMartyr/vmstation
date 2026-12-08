@@ -1,5 +1,6 @@
 // modules/antagonists/cult/runes.dm: the runes a cult scribes in blood, each its own type with its own invoke(); with
 // ritual.dm's scribing with the ritual dagger and rune_spawn_action.dm's runes that constructs summon under themselves.
+import { TimerFlag, deltimer, globalProc, timeleft, type TimerId } from "../../engine/datum";
 import { dirName, dirTo, type Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { ColourPriority, escapeHtml, type Atom } from "../../engine/atom";
@@ -405,7 +406,6 @@ export class TeleportRune extends Rune {
   private innerPortal: Atom | null = null;
   private outerPortal: Atom | null = null;
   listkey = "";
-  private portalTimer: ReturnType<typeof setTimeout> | null = null;
 
   override initialize(): void {
     super.initialize();
@@ -417,7 +417,6 @@ export class TeleportRune extends Rune {
 
   override destroy(): void {
     teleportRunes.delete(this);
-    if (this.portalTimer) clearTimeout(this.portalTimer);
     super.destroy();
   }
 
@@ -511,11 +510,7 @@ export class TeleportRune extends Rune {
     }
     this.outerPortal = world.spawn("/obj/effect/temp_visual/cult/rune_spawn/rune2", T, { duration: 600, color: this.color });
     this.lightRange = 4;
-    // TIMER_UNIQUE: the first timer stands
-    this.portalTimer ??= setTimeout(() => {
-      this.portalTimer = null;
-      this.closePortal();
-    }, 600 * 100);
+    this.addTimer(() => this.closePortal(), 600, TimerFlag.Unique, "closePortal");
   }
 
   /** close_portal() */
@@ -684,9 +679,8 @@ export class RaiseDeadRune extends Rune {
 /** /obj/effect/rune/wall: Rite of the Corporeal Shield, an invisible wall until invoked again */
 export class WallRune extends Rune {
   override type = "/obj/effect/rune/wall";
-  private densityTimer: ReturnType<typeof setTimeout> | null = null;
-  /** When the density timer runs out, in world.time */
-  private densityTimerAt = 0;
+  /** density_timer */
+  private densityTimer: TimerId | null = null;
   recharging = false;
 
   override initialize(): void {
@@ -696,13 +690,13 @@ export class WallRune extends Rune {
 
   override examine(user: Mob): string[] {
     const out = super.examine(user);
-    if (this.density && isCultist(user) && this.densityTimer) out.push(`<span class='cultitalic'>The air above this rune has hardened into a barrier that will last ${displayTimeText(this.densityTimerAt - world.time)}.</span>`);
+    const left = timeleft(this.densityTimer);
+    if (this.density && isCultist(user) && left !== null) out.push(`<span class='cultitalic'>The air above this rune has hardened into a barrier that will last ${displayTimeText(left)}.</span>`);
     return out;
   }
 
   override destroy(): void {
     wallRunes.delete(this);
-    if (this.densityTimer) clearTimeout(this.densityTimer);
     super.destroy();
   }
 
@@ -732,8 +726,7 @@ export class WallRune extends Rune {
         W.spreadDensity();
       }
     }
-    this.densityTimerAt = world.time + 3000;
-    this.densityTimer = setTimeout(() => this.loseDensity(), 3000 * 100);
+    this.densityTimer = this.addTimer(() => this.loseDensity(), 3000, TimerFlag.Stoppable);
   }
 
   /** lose_density(): down, greyed out while it recharges */
@@ -754,7 +747,7 @@ export class WallRune extends Rune {
 
   /** update_state(): the shimmer while it stands */
   private updateState(): void {
-    if (this.densityTimer) clearTimeout(this.densityTimer);
+    deltimer(this.densityTimer);
     this.densityTimer = null;
     world.events.emit("airUpdateTurf", this.getTurf());
     this.addAtomColour(this.density ? RUNE_COLOR_RED : RUNE_COLOR_MEDIUMRED, ColourPriority.Fixed);
@@ -1070,7 +1063,7 @@ export class ApocalypseRune extends Rune {
       if (M instanceof Human) {
         if (!isCultist(M)) {
           removeDataHudFrom(M, HudType.Security);
-          setTimeout(() => hudFix(M), duration * 100);
+          globalProc.addTimer(() => hudFix(M), duration);
         }
         images.push({ on: M, shownToCult: false, icon: "icons/mob/mob", state: "cultist", override: true, alpha: 255 });
         M.client?.sendSound({ file: pick(["sound/ambience/antag/bloodcult.ogg", "sound/spookoween/ghost_whisper.ogg", "sound/spookoween/ghosty_wind.ogg"]), volume: 100 });

@@ -1,6 +1,7 @@
 // modules/antagonists/cult/cult_comms.dm: Communion and the spirits' Communion, the vote for a Master, and the Master's
 // Final Reckoning, blood mark and Eldritch Pulse, with the ghosts' blood mark. Also the blood sense alert
 // (_onclick/hud/alert.dm) that leads the cult to its target, and the Master's death rattle (status_effects/buffs.dm).
+import { TimerFlag, deltimer, globalProc } from "../../engine/datum";
 import { SOUTH } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -340,7 +341,7 @@ export class MasterCultMark extends MasterAction {
   }
 
   override destroy(): void {
-    this.CM.destroy();
+    this.CM.qdel();
     super.destroy();
   }
 }
@@ -385,7 +386,7 @@ class CultMarkHolder extends ProcHolder {
     announceBloodTarget(team, user);
     owner?.updateHud();
     this.removeRangedAbility("<span class='cult'>The marking rite is complete! It will last for 90 seconds.</span>");
-    team.bloodTargetResetTimer = setTimeout(() => resetBloodTarget(team), 900 * 100);
+    team.bloodTargetResetTimer = globalProc.addTimer(() => resetBloodTarget(team), 900, TimerFlag.Stoppable);
     return false;
   }
 
@@ -406,7 +407,7 @@ export class GhostMark extends CultAction {
   /** A spirit whose body has left the cult loses the button */
   override isAvailable(): boolean {
     if (this.owner instanceof Observer && isCultist(this.owner.mind?.current)) return true;
-    this.destroy();
+    this.qdel();
     return false;
   }
 
@@ -430,7 +431,7 @@ export class GhostMark extends CultAction {
       if (this.cooldown > world.time) {
         resetBloodTarget(team);
         owner.toChat("<span class='cultbold'>You have cleared the cult's blood target!</span>");
-        if (team.bloodTargetResetTimer) clearTimeout(team.bloodTargetResetTimer);
+        deltimer(team.bloodTargetResetTimer);
         return;
       }
       owner.toChat("<span class='cultbold'>The cult has already designated a target!</span>");
@@ -454,7 +455,7 @@ export class GhostMark extends CultAction {
     this.desc = "Remove the Blood Mark you previously set.";
     this.buttonIconState = "emp";
     this.updateButtonIcon();
-    team.bloodTargetResetTimer = setTimeout(() => resetBloodTarget(team), this.baseCooldown * 100);
+    team.bloodTargetResetTimer = globalProc.addTimer(() => resetBloodTarget(team), this.baseCooldown, TimerFlag.Stoppable);
     owner.addTimer(() => this.resetButton(), this.baseCooldown);
   }
 }
@@ -489,7 +490,7 @@ export class MasterPulse extends MasterAction {
   }
 
   override destroy(): void {
-    this.PM.destroy();
+    this.PM.qdel();
     super.destroy();
   }
 }

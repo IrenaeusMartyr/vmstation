@@ -1,6 +1,7 @@
 // Personal AIs (silicon/pai): a ghost volunteers a personality (SSpai), which is downloaded into a pAI card. The
 // pAI imprints on a master, spends its RAM on software through the pAI OS window, and can project a small
 // holographic chassis to walk around in.
+import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -1376,7 +1377,7 @@ export function findPai(card: PaiCard, user: Mob) {
       if (!(G.mob instanceof Observer) || !G.prefs.beSpecial?.includes(ROLE_PAI)) continue;
       G.toChat(`<span class='ghostalert'>${e(user.name)} is requesting a pAI personality! Use the pAI button to submit yourself as one.</span>`);
     }
-    setTimeout(() => (ghostSpam = false), SPAM_DELAY * 100);
+    globalProc.addTimer(() => (ghostSpam = false), SPAM_DELAY);
   }
   let dat = `${RECRUIT_STYLE}<p class="top">Requesting AI personalities from central database... If there are no entries, or if a suitable entry is not listed, check again later as more personalities may be added.</p>`;
   dat += "<table>";

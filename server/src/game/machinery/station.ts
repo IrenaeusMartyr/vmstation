@@ -27,6 +27,7 @@ import { airOf, SSair } from "../atmos/air";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
+import { LoopingSound } from "../looping_sound";
 import type { Overlay } from "@vmstation/shared";
 
 const sameId = (a: Machinery, b: Machinery) => a.mapId !== null && String(a.mapId) === String(b.mapId) && a.z === b.z;
@@ -1112,9 +1113,21 @@ export class Sink extends Structure {
 export class Shower extends Machinery {
   override type = "/obj/machinery/shower";
   on = false;
+  private soundloop: LoopingSound | null = null;
+  override initialize() {
+    super.initialize();
+    this.soundloop = new LoopingSound("/datum/looping_sound/showering", [this], false);
+  }
+  override destroy() {
+    this.soundloop?.qdel();
+    this.soundloop = null;
+    super.destroy();
+  }
   override attackHand(user: Mob) {
     this.on = !this.on;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} turns ${this.on ? "on" : "off"} ${escapeHtml(this.name)}.</span>`);
+    if (this.on) this.soundloop?.start();
+    else this.soundloop?.stop();
     return true;
   }
   override process(seconds: number) {

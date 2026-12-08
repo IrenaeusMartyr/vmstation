@@ -2,6 +2,7 @@
 // the cult ending in cinematic.dm, and the narsie_act() procs scattered across turfs, mobs and objects:
 // floors become engraved, walls runed, airlocks cult airlocks, tables and chairs wooden, and every
 // living thing she touches either joins her as a Harvester or is dust.
+import { deltimer } from "../../engine/datum";
 import { playCinematic } from "../cinematic";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -270,7 +271,7 @@ export class CultNarsie extends NarsieLarge {
     const allCults = new Set<CultTeam>();
     for (const C of allAntags) if (C instanceof Cultist && C.owner && C.cultTeam) allCults.add(C.cultTeam);
     for (const T of allCults) {
-      if (T.bloodTargetResetTimer) clearTimeout(T.bloodTargetResetTimer);
+      deltimer(T.bloodTargetResetTimer);
       T.bloodTarget = this;
       const summonObjective = T.summonObjective();
       if (summonObjective) summonObjective.summoned = true;

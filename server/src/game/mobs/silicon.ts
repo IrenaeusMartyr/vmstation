@@ -1,5 +1,6 @@
 // Silicons: the AI and cyborgs. Ported from modules/mob/living/silicon.
 // They have laws, all access, binary chat (:b), and they open machines from a distance
+import { type TimerId } from "../../engine/datum";
 import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
@@ -243,7 +244,7 @@ export class Silicon extends Living {
     world.events.emit("siliconNewLaw", this);
     if (announce && this.lastLawchangeAnnounce !== world.time) {
       this.toChat("<b>Your laws have been changed.</b>");
-      setTimeout(() => this.showLaws(), 0);
+      this.addTimer(() => this.showLaws(), 0);
       this.lastLawchangeAnnounce = world.time;
     }
   }
@@ -634,7 +635,7 @@ export class AI extends Silicon {
   /** malf_cooldown: the world.time until malf modules can be used again */
   malfCooldown = 0;
   /** malfhacking: the timer of an APC hack in progress */
-  malfhacking: unknown = null;
+  malfhacking: TimerId | null = null;
   /** malfhack: the APC being hacked */
   malfhack: (Atom & { aidisabled: number }) | null = null;
   /** hack_software: can use hacking actions */

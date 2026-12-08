@@ -1,6 +1,7 @@
 // Beams. Ported from datums/beam.dm: a line of rotated segments drawn from one atom to another, redrawn when either
 // end moves and broken off when they get too far apart, change z-level, or the time runs out. Venus human trap
 // vines, lightning, the medical beam and friends are all one of these
+import { Datum, TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
@@ -17,13 +18,14 @@ export class BeamSegment extends Effect {
   }
 }
 
-export class Beam {
+export class Beam extends Datum {
+  override type = "/datum/beam";
   elements: BeamSegment[] = [];
   finished = false;
   private originOld: Atom | null;
   private targetOld: Atom | null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
-  private endTimer: ReturnType<typeof setTimeout> | null = null;
+  /** timing_id: the next recalculation */
+  private timingId: TimerId | null = null;
   constructor(
     public origin: Atom,
     public target: Atom,
@@ -34,22 +36,23 @@ export class Beam {
     public segmentType = "/obj/effect/ebeam",
     public sleepTime = 3,
   ) {
+    super();
     this.originOld = origin.getTurf();
     this.targetOld = target.getTurf();
-    // Deciseconds to milliseconds
-    if (Number.isFinite(time)) this.endTimer = setTimeout(() => this.end(), time * 100);
+    if (Number.isFinite(time)) this.addTimer(() => this.end(), time);
   }
   start() {
     this.draw();
     this.schedule();
   }
+  /** recalculate_in() */
   private schedule() {
     if (this.finished || this.sleepTime == null) return;
-    this.timer = setTimeout(() => this.recalculate(), this.sleepTime * 100);
+    deltimer(this.timingId);
+    this.timingId = this.addTimer(() => this.recalculate(), this.sleepTime, TimerFlag.Stoppable);
   }
   /** recalculate(): redraw if an end moved, give up if they're out of reach */
   recalculate() {
-    this.timer = null;
     const o = this.origin;
     const t = this.target;
     if (this.finished) return;
@@ -64,12 +67,14 @@ export class Beam {
     }
     this.schedule();
   }
+  /** End(): finished, and deleted */
   end() {
-    if (this.finished) return;
     this.finished = true;
-    if (this.timer) clearTimeout(this.timer);
-    if (this.endTimer) clearTimeout(this.endTimer);
+    this.qdel();
+  }
+  override destroy() {
     this.reset();
+    super.destroy();
   }
   reset() {
     for (const s of this.elements) if (!s.destroyed) s.qdel();

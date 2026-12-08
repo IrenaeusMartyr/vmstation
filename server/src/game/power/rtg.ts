@@ -1,6 +1,7 @@
 // The radioisotope thermoelectric generator, from modules/power/rtg.dm: a simple generator that puts out power
 // forever (and radiation, with its panel open), and the abductors' Void Core, which puts out far more and explodes
 // when mistreated.
+import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -67,8 +68,8 @@ export class VoidCore extends Rtg {
     world.playSound(this, "sound/magic/lightningshock.ogg", 100, true, 5);
     teslaZap(this, 5, this.powerGen * 0.05);
     const t = this.getTurf();
-    // a global timer, so the blast still comes if the core itself is destroyed first
-    setTimeout(() => explosion(t, 2, 3, 4, 8), 100 * 100);
+    // A global timer, so the blast still comes if the core itself is destroyed first
+    globalProc.addTimer(() => explosion(t, 2, 3, 4, 8), 100);
   }
   override bulletAct(proj: Atom) {
     const r = super.bulletAct(proj);

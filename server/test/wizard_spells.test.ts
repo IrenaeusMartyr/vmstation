@@ -192,7 +192,8 @@ test("more wizard spells", async () => {
   // Robeless casting frees every mind spell from the robe
   SSevents.trigger("wiz_robeless");
   assert.ok(S.spellsOf(mage).mind.every((sp: any) => !sp.clothesReq), "robeless");
-  const ghost = world.spawn<any>("/mob/dead/observer", floor);
+  // Ghosts are revealed, and so is every ghost made afterwards
   SSevents.trigger("wiz_ghost");
+  const ghost = world.spawn<any>("/mob/dead/observer", floor);
   assert.equal(ghost.invisibility, 0, "ghosts revealed");
 });

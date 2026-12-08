@@ -1,5 +1,6 @@
 // datums/action.dm: an action button granted to a mob. Grant() puts the button on the owner's HUD, Remove() takes it
 // away, and clicking it runs Trigger() when IsAvailable() allows.
+import { Datum } from "../engine/datum";
 import type { Mob, MobAction } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
@@ -36,7 +37,7 @@ export function actionsOf(M: Mob): Action[] {
 }
 
 /** /datum/action */
-export abstract class Action {
+export abstract class Action extends Datum {
   name = "Generic Action";
   desc: string | null = null;
   checkFlags: number = ActionCheck.None;
@@ -49,6 +50,7 @@ export abstract class Action {
   private readonly button: MobAction;
 
   constructor() {
+    super();
     this.button = {
       id: `action_${nextButtonId++}`,
       name: "",
@@ -102,8 +104,9 @@ export abstract class Action {
     this.owner?.updateHud();
   }
 
-  destroy(): void {
+  override destroy(): void {
     if (this.owner) this.remove(this.owner);
+    super.destroy();
   }
 
   private syncButton(): void {

@@ -2,6 +2,7 @@
 // weaponry.dm. Every living player gets a kilt, a beret, a nuke pinpointer and a claymore they can't let go of,
 // with the objectives to take the nuclear disk and be the only one on the shuttle. Killing another highlander with
 // the claymore heals you, dusts them and notches the blade. The shuttle is called right away.
+import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -242,13 +243,13 @@ export function onlyOne(p: Player | null) {
   }
   messageAdmins(`${p?.ckey ?? "?"} used THERE CAN BE ONLY ONE!`);
   log(LogCategory.Admin, `${p?.ckey ?? "?"} used THERE CAN BE ONLY ONE.`);
-  setTimeout(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.call("", "Highlander")), 5000);
+  globalProc.addTimer(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.call("", "Highlander")), 50);
 }
 /** only_one_delayed(): bagpipes first */
 export function onlyOneDelayed(p: Player | null) {
   for (const pl of world.players) if (pl.mob && !pl.mob.isType("/mob/dead")) pl.toChat("<span class='userdanger'>Bagpipes begin to blare. You feel Scottish pride coming over you.</span>");
   messageAdmins(`${p?.ckey ?? "?"} used (delayed) THERE CAN BE ONLY ONE!`);
   log(LogCategory.Admin, `${p?.ckey ?? "?"} used delayed THERE CAN BE ONLY ONE.`);
-  setTimeout(() => onlyOne(p), 42000);
+  globalProc.addTimer(() => onlyOne(p), 420);
 }
 registerAntag(Highlander);

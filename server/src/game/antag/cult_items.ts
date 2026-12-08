@@ -347,10 +347,7 @@ export class ShuttleCurse extends Item {
     SSshuttle.timerEnd += curseTime;
     const coefficient = security.level === "green" ? 2 : security.level === "blue" ? 1 : 0.5;
     const surplus = SSshuttle.timerEnd - world.time - 6000 * coefficient;
-    if (surplus > 0) {
-      SSshuttle.canRecall = false;
-      setTimeout(() => (SSshuttle.canRecall = true), surplus * 100);
-    }
+    if (surplus > 0) SSshuttle.blockRecall(surplus);
     user.toChat("<span class='danger'>You shatter the orb! A dark essence spirals into the air, then disappears.</span>");
     user.playSound("sound/effects/glassbr1.ogg", 50, true);
     log(LogCategory.Game, `${user.ckey} cursed the emergency shuttle`);

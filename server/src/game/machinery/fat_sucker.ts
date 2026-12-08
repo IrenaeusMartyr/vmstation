@@ -14,6 +14,7 @@ import { OccupantMachine } from "../medical/medical";
 import { Living } from "../mobs/living";
 import { Carbon, Human, speciesPath } from "../mobs/human";
 import { pick } from "../util";
+import { LoopingSound } from "../looping_sound";
 
 const FAT_FACTS = [
   "Fats are triglycerides made up of a combination of different building blocks; glycerol and fatty acids.",
@@ -55,11 +56,19 @@ export class FatSucker extends OccupantMachine {
   nextFact = 10;
   private lightRed = false;
 
+  /** soundloop: "100% stolen from microwaves" */
+  private soundloop: LoopingSound | null = null;
   override initialize() {
     super.initialize();
+    this.soundloop = new LoopingSound("/datum/looping_sound/microwave", [this], false);
     this.nutrients = Number(this.nutrients ?? 0) || 0;
     this.refreshParts();
     this.updateIcon();
+  }
+  override destroy() {
+    this.soundloop?.qdel();
+    this.soundloop = null;
+    super.destroy();
   }
   /** RefreshParts(): better micro-lasers take bigger bites and need less per slab */
   refreshParts() {
@@ -188,6 +197,7 @@ export class FatSucker extends OccupantMachine {
     if (!(this.occupant instanceof Carbon)) return;
     if ((this.occupant as Carbon & { nutrition: number }).nutrition > this.startAt) {
       this.processing = true;
+      this.soundloop?.start();
       this.lightRange = 2;
       this.lightPower = 1;
       this.lightColor = "#ff0000";
@@ -201,6 +211,7 @@ export class FatSucker extends OccupantMachine {
   }
   stop() {
     this.processing = false;
+    this.soundloop?.stop();
     this.lightRange = 0;
     this.updateIcon();
   }

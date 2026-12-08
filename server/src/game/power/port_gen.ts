@@ -3,6 +3,7 @@
 // A generator wrenched down over a cable node feeds the grid. It burns sheets of fuel (plasma, uranium or diamond)
 // at a rate set by its power output setting and parts, and heats up as it runs. Run it too hard, or emag it past its
 // limit, and it overheats and explodes.
+import { LoopingSound } from "../looping_sound";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
@@ -54,36 +55,26 @@ export class PortGen extends PowerMachine {
     if (this.active) {
       this.active = false;
       this.updateIcon();
-      this.stopSoundLoop();
+      this.soundloop?.stop();
     } else if (this.hasFuel()) {
       this.active = true;
       SSmachines.processing.add(this);
       this.updateIcon();
-      this.startSoundLoop();
+      this.soundloop?.start();
     }
   }
 
-  /** The generator's looping hum (datum/looping_sound/generator) */
-  private soundTimer: NodeJS.Timeout | null = null;
-  startSoundLoop() {
-    if (this.soundTimer) return;
-    this.playSound("sound/machines/generator/generator_start.ogg", 40, true);
-    const loop = () => {
-      if (!this.active || this.destroyed) return void (this.soundTimer = null);
-      this.playSound("sound/machines/generator/generator_mid1.ogg", 40, true);
-      this.soundTimer = setTimeout(loop, 400);
-    };
-    this.soundTimer = setTimeout(loop, 400);
-  }
-  stopSoundLoop() {
-    if (this.soundTimer) clearTimeout(this.soundTimer);
-    this.soundTimer = null;
-    this.playSound("sound/machines/generator/generator_end.ogg", 40, true);
+  /** soundloop: the generator's hum */
+  private soundloop: LoopingSound | null = null;
+
+  override initialize() {
+    super.initialize();
+    this.soundloop = new LoopingSound("/datum/looping_sound/generator", [this], this.active);
   }
 
   override destroy() {
-    if (this.soundTimer) clearTimeout(this.soundTimer);
-    this.soundTimer = null;
+    this.soundloop?.qdel();
+    this.soundloop = null;
     super.destroy();
   }
 

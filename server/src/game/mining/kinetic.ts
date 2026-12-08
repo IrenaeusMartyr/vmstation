@@ -9,6 +9,7 @@
 //
 // The resonator lays fields that burst after three or five seconds, crushing rock and hurting whoever is inside;
 // using it on a field bursts it early
+import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -48,7 +49,8 @@ export class KineticAccelerator extends EnergyGun {
   modkits: Modkit[] = [];
   /** TRIGGER_GUARD_ALLOW_ALL from the trigger guard mod */
   triggerGuardAll = false;
-  reloadTimer: ReturnType<typeof setTimeout> | null = null;
+  /** recharge_timerid */
+  rechargeTimerid: TimerId | null = null;
   override initialize() {
     super.initialize();
     this.selfcharge = 0;
@@ -118,11 +120,10 @@ export class KineticAccelerator extends EnergyGun {
       walk(this.loc);
       carried = Math.max(1, all.filter((a) => a instanceof KineticAccelerator && !a.uniqueFrequency).length);
     }
-    if (this.reloadTimer) clearTimeout(this.reloadTimer);
-    this.reloadTimer = setTimeout(() => this.reload(), time * carried * (process.env.VMSTATION_ENV === "testing" ? 1 : 100));
+    deltimer(this.rechargeTimerid);
+    this.rechargeTimerid = this.addTimer(() => this.reload(), time * carried, TimerFlag.Stoppable);
   }
   reload() {
-    this.reloadTimer = null;
     if (this.destroyed || !this.cell) return;
     this.cell.give(this.cell.maxcharge);
     if (!this.suppressed) this.playSound("sound/weapons/kenetic_reload.ogg", 60, true);
@@ -133,10 +134,6 @@ export class KineticAccelerator extends EnergyGun {
   override empAct() {}
   override buildOverlays() {
     return this.cell && this.cell.charge >= this.eCost() ? [] : [{ icon: this.icon, state: `${this.iconState}_empty`, px: 0, layer: 0.1 }];
-  }
-  override qdel() {
-    if (this.reloadTimer) clearTimeout(this.reloadTimer);
-    super.qdel();
   }
 }
 

@@ -8,6 +8,7 @@
 //
 // Every machines tick (SSmachines) each powernet resets: what generators added last tick (newavail) becomes this
 // tick's avail, and consumers add to load. Anything left over is handed back to the SMES units that supplied it.
+import { globalProc } from "../../engine/datum";
 import { CARDINALS } from "@vmstation/shared";
 import { Obj } from "../../engine/obj";
 import type { Item } from "../../engine/item";
@@ -189,7 +190,7 @@ export class PowerMachine extends Machinery {
   override destroy() {
     this.disconnectFromNetwork();
     const T = this.getTurf();
-    if (T) setTimeout(() => updateCableIconsOnTurf(T), 300);
+    if (T) globalProc.addTimer(() => updateCableIconsOnTurf(T), 0);
     super.destroy();
   }
 

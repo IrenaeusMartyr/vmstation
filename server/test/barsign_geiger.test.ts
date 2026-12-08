@@ -42,10 +42,14 @@ test("bar signs and geiger counters", async () => {
   assert.ok(geiger.scanning && geiger.iconState === "geiger_on_1", "on and quiet");
   for (let i = 0; i < 6; i++) {
     radiationPulse(bartender, 1000, 1, false, false);
-    geiger.tick();
+    geiger.process();
   }
   assert.ok(geiger.radiationCount > 100, `ticking (${geiger.radiationCount})`);
   assert.ok(geiger.level() >= 3);
+  // update_sound(): the geiger loop clicks for the count
+  const count = geiger.radiationCount;
+  geiger.process();
+  assert.equal(geiger.soundloop.lastRadiation, count);
   geiger.altClick(bartender);
   assert.equal(geiger.radiationCount, 0, "flushed");
 });

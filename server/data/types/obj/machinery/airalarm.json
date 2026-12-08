@@ -35,7 +35,7 @@
    "frequency": 1439,
    "alarmFrequency": 1437,
    "TLV": {
-    "$raw": "list(  \"pressure\"\t\t\t\t\t= new/datum/tlv(ONE_ATMOSPHERE * 0.8, ONE_ATMOSPHERE*  0.9, ONE_ATMOSPHERE * 1.1, ONE_ATMOSPHERE * 1.2), \"temperature\"\t\t\t\t= new/datum/tlv(T0C, T0C+10, T0C+40, T0C+66), /datum/gas/oxygen\t\t\t= new/datum/tlv(16, 19, 135, 140), /datum/gas/nitrogen\t\t\t= new/datum/tlv(-1, -1, 1000, 100"
+    "$raw": "list(  \"pressure\"\t\t\t\t\t= new/datum/tlv(ONE_ATMOSPHERE * 0.8, ONE_ATMOSPHERE*  0.9, ONE_ATMOSPHERE * 1.1, ONE_ATMOSPHERE * 1.2), \"temperature\"\t\t\t\t= new/datum/tlv(T0C, T0C+10, T0C+40, T0C+66), /datum/gas/oxygen\t\t\t= new/datum/tlv(16, 19, 135, 140), /datum/gas/nitrogen\t\t\t= new/datum/tlv(-1, -1, 1000, 1000), /datum/gas/carbon_dioxide\t= new/datum/tlv(-1, -1, 5, 10), /datum/gas/miasma\t\t\t= new/datum/tlv/(-1, -1, 15, 30), /datum/gas/plasma\t\t\t= new/datum/tlv/dangerous, /datum/gas/nitrous_oxide\t= new/datum/tlv/dangerous, /datum/gas/bz\t\t\t\t= new/datum/tlv/dangerous, /datum/gas/hypernoblium\t\t= new/datum/tlv(-1, -1, 1000, 1000), /datum/gas/water_vapor\t\t= new/datum/tlv/dangerous, /datum/gas/tritium\t\t\t= new/datum/tlv/dangerous, /datum/gas/stimulum\t\t\t= new/datum/tlv(-1, -1, 1000, 1000), /datum/gas/nitryl\t\t\t= new/datum/tlv/dangerous, /datum/gas/pluoxium\t\t\t= new/datum/tlv(-1, -1, 1000, 1000) )"
    }
   },
   "parent": "/obj/machinery"
@@ -105,7 +105,7 @@
  "/obj/machinery/airalarm/kitchen_cold_room": {
   "vars": {
    "TLV": {
-    "$raw": "list( \"pressure\"\t\t\t\t\t= new/datum/tlv(ONE_ATMOSPHERE * 0.8, ONE_ATMOSPHERE*  0.9, ONE_ATMOSPHERE * 1.1, ONE_ATMOSPHERE * 1.2), \"temperature\"\t\t\t\t= new/datum/tlv(T0C-273.15, T0C-100, T0C-60, T0C), /datum/gas/oxygen\t\t\t= new/datum/tlv(16, 19, 135, 140), /datum/gas/nitrogen\t\t\t= new/datum/tlv(-1, -1, 1000,"
+    "$raw": "list( \"pressure\"\t\t\t\t\t= new/datum/tlv(ONE_ATMOSPHERE * 0.8, ONE_ATMOSPHERE*  0.9, ONE_ATMOSPHERE * 1.1, ONE_ATMOSPHERE * 1.2), \"temperature\"\t\t\t\t= new/datum/tlv(T0C-273.15, T0C-100, T0C-60, T0C), /datum/gas/oxygen\t\t\t= new/datum/tlv(16, 19, 135, 140), /datum/gas/nitrogen\t\t\t= new/datum/tlv(-1, -1, 1000, 1000), /datum/gas/carbon_dioxide\t= new/datum/tlv(-1, -1, 5, 10), /datum/gas/miasma\t\t\t= new/datum/tlv/(-1, -1, 2, 5), /datum/gas/plasma\t\t\t= new/datum/tlv/dangerous, /datum/gas/nitrous_oxide\t= new/datum/tlv/dangerous, /datum/gas/bz\t\t\t\t= new/datum/tlv/dangerous, /datum/gas/hypernoblium\t\t= new/datum/tlv(-1, -1, 1000, 1000), /datum/gas/water_vapor\t\t= new/datum/tlv/dangerous, /datum/gas/tritium\t\t\t= new/datum/tlv/dangerous, /datum/gas/stimulum\t\t\t= new/datum/tlv(-1, -1, 1000, 1000), /datum/gas/nitryl\t\t\t= new/datum/tlv/dangerous, /datum/gas/pluoxium\t\t\t= new/datum/tlv(-1, -1, 1000, 1000) )"
    }
   },
   "parent": "/obj/machinery/airalarm"

@@ -4,6 +4,7 @@
 // A fixture is on while its area has lighting power and the light switch is on. Each light adds a static load of
 // 20 W per unit of brightness to its area's lighting channel. Switching a light on wears the tube, which may burn
 // out. A fixture with a small emergency cell glows red when the power goes, until the cell runs flat.
+import { TimerFlag } from "../../engine/datum";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Area } from "../../engine/area";
@@ -228,7 +229,6 @@ export class Light extends Machinery {
   bulbEmergencyColour = "#FF3232";
   bulbEmergencyPowMul = 0.75;
   bulbEmergencyPowMin = 0.5;
-  private sparksTimer: NodeJS.Timeout | null = null;
 
   override initialize() {
     super.initialize();
@@ -263,7 +263,6 @@ export class Light extends Machinery {
     this.on = false;
     this.cell?.qdel();
     this.cell = null;
-    if (this.sparksTimer) clearTimeout(this.sparksTimer);
     super.destroy();
   }
 
@@ -353,11 +352,7 @@ export class Light extends Machinery {
   brokenSparks(startOnly = false) {
     if (this.status !== LIGHT_BROKEN || !this.hasPower()) return;
     if (!startOnly) doSparks(3, this);
-    if (this.sparksTimer) return;
-    this.sparksTimer = setTimeout(() => {
-      this.sparksTimer = null;
-      if (!this.destroyed) this.brokenSparks();
-    }, rand(BROKEN_SPARKS_MIN, BROKEN_SPARKS_MAX) * 100);
+    this.addTimer(() => this.brokenSparks(), rand(BROKEN_SPARKS_MIN, BROKEN_SPARKS_MAX), TimerFlag.Unique | TimerFlag.NoHashWait, "brokenSparks");
   }
 
   override process() {

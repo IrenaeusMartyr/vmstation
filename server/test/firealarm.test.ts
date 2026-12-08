@@ -42,7 +42,9 @@ test("fire alarms and firelocks", async () => {
   await wait(700);
   assert.equal(pried.density, false, "pried open");
   area.firedoorsLastClosedOn = -1000;
-  await wait(2300);
+  const { SSobj } = await import("../src/controllers/subsystems");
+  SSobj.fire();
+  await wait(700);
   assert.equal(pried.density, true, "shut again by the area");
 
   // Reset: they open, unless a neighbouring area is also burning

@@ -357,9 +357,9 @@ def parse_types(files, defines):
                 try:
                     val = parse_value(value, defines)
                 except Unresolved:
-                    val = {"$raw": value.strip()[:300]}
+                    val = {"$raw": value.strip()[:4000]}
                 except Exception:
-                    val = {"$raw": value.strip()[:300]}
+                    val = {"$raw": value.strip()[:4000]}
                 t["vars"][camel(var)] = val
                 continue
 

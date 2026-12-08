@@ -1,6 +1,7 @@
 // modules/antagonists/cult/blood_magic.dm: Prepare Blood Magic carves spells into the cultist's flesh (one without an
 // empowering rune, four beside one); each spell is its own action, most of them charging the hand with an aura that
 // acts on whatever it touches.
+import { TimerFlag } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP, Stat } from "../../engine/mob";
@@ -83,7 +84,7 @@ export class BloodMagic extends CultAction {
   channeling = false;
 
   override remove(M: Mob | null): void {
-    for (const X of [...this.spells]) X.destroy();
+    for (const X of [...this.spells]) X.qdel();
     super.remove(M);
   }
 
@@ -246,7 +247,7 @@ export class EmpSpell extends BloodSpell {
     empulse(owner.getTurf()!, 2, 5);
     speak(owner, this.invocation!, "whisper");
     this.charges--;
-    if (this.charges <= 0) this.destroy();
+    if (this.charges <= 0) this.qdel();
   }
 }
 
@@ -291,7 +292,7 @@ export class EquipmentSpell extends BloodSpell {
       owner.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
       this.charges--;
       this.desc = `${this.baseDesc}<br><b><u>Has ${this.charges} use${this.charges === 1 ? "" : "s"} remaining</u></b>.`;
-      if (this.charges <= 0) this.destroy();
+      if (this.charges <= 0) this.qdel();
     } else if (choice === "Combat Equipment") super.activate();
   }
 }
@@ -306,7 +307,7 @@ export class HorrorSpell extends BloodSpell {
 
   override destroy(): void {
     super.destroy();
-    if (!this.PH.destroyed) this.PH.destroy();
+    if (!this.PH.destroyed) this.PH.qdel();
   }
 
   override activate(): void {
@@ -316,7 +317,7 @@ export class HorrorSpell extends BloodSpell {
 }
 
 /** The cultists see the cursed sparkle with blood, until the curse lifts */
-const cursedTimers = new Map<Human, ReturnType<typeof setTimeout>>();
+const cursed = new Set<Human>();
 
 /** /obj/effect/proc_holder/horror */
 class HorrorHolder extends ProcHolder {
@@ -332,7 +333,7 @@ class HorrorHolder extends ProcHolder {
     const AA = this.attachedAction;
     this.attachedAction = null;
     super.destroy();
-    if (AA && AA.owner) AA.destroy();
+    if (AA && AA.owner) AA.qdel();
   }
 
   toggle(user: Mob): void {
@@ -355,20 +356,19 @@ class HorrorHolder extends ProcHolder {
     const H = target;
     H.hallucination = Math.max(H.hallucination, 120);
     user.client?.sendSound({ file: "sound/effects/ghost.ogg", volume: 50 });
-    // TIMER_OVERRIDE: a fresh curse starts the clock again
-    const old = cursedTimers.get(H);
-    if (old) clearTimeout(old);
-    cursedTimers.set(H, setTimeout(() => {
-      cursedTimers.delete(H);
+    // A fresh curse starts the clock again
+    cursed.add(H);
+    H.addTimer(() => {
+      cursed.delete(H);
       H.changed();
-    }, 2400 * 100));
+    }, 2400, TimerFlag.Override | TimerFlag.Unique, "removeCultApoc");
     H.changed();
     user.toChat(`<span class='cult'><b>${e(H.name)} has been cursed with living nightmares!</b></span>`);
     action.charges--;
     action.updateUses();
     if (action.charges <= 0) {
       this.removeRangedAbility("<span class='cult'>You have exhausted the spell's power!</span>");
-      this.destroy();
+      this.qdel();
     }
     return false;
   }
@@ -377,7 +377,7 @@ class HorrorHolder extends ProcHolder {
 const baseViewerAppearance = game.viewerAppearance.bind(game);
 game.viewerAppearance = (viewer, target, ap) => {
   const out = baseViewerAppearance(viewer, target, ap);
-  if (!(target instanceof Human) || !cursedTimers.has(target) || !isCultist(viewer)) return out;
+  if (!(target instanceof Human) || !cursed.has(target) || !isCultist(viewer)) return out;
   return { ...out, overlays: [...(out.overlays ?? []), { icon: "icons/effects/cult_effects", state: "bloodsparkles", layer: ABOVE_MOB_LAYER }] };
 };
 
@@ -416,7 +416,7 @@ export class VeilingSpell extends BloodSpell {
       this.name = "Conceal Runes";
       this.buttonIconState = "gone";
     }
-    if (this.charges <= 0) this.destroy();
+    if (this.charges <= 0) this.qdel();
     this.updateUses();
   }
 }
@@ -461,7 +461,7 @@ export class BloodHand extends Item {
       source.handMagic = null;
       if (this.uses <= 0) {
         this.source = null;
-        source.destroy();
+        source.qdel();
       } else {
         source.charges = this.uses;
         source.updateUses(this.uses);

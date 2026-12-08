@@ -5,6 +5,7 @@
 // cover the area. As the cell runs down, automatic channels switch off in turn: equipment below 30%, lighting below
 // 15%, everything when it is empty. The cover can be opened to change the cell, and the APC is built from a wall
 // frame, a power control board and ten lengths of cable.
+import { TimerFlag, type TimerId } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -85,7 +86,7 @@ export interface MalfAI extends Mob {
   parent?: MalfAI | null;
   shunted?: boolean;
   canShunt?: boolean;
-  malfhacking?: unknown;
+  malfhacking?: TimerId | null;
   malfhack?: Apc | null;
   connectedRobots?: Set<Mob> | Mob[];
   laws?: unknown;
@@ -1060,7 +1061,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     malf.toChat("Beginning override of APC systems. This takes some time, and you cannot perform other actions during the process.");
     malf.malfhack = this;
-    malf.malfhacking = setTimeout(() => malf.malfhacked?.(this), 600 * 100);
+    malf.malfhacking = malf.addTimer(() => malf.malfhacked?.(this), 600, TimerFlag.Stoppable);
     const A = malf.throwAlert?.("hackingapc", "/obj/screen/alert/hackingapc");
     if (A) A.target = this;
   }

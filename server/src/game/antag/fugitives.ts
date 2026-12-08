@@ -410,7 +410,7 @@ class FugitivesEvent extends GhostRole {
 
     // So they can actually escape maint
     world.spawn("/obj/item/storage/toolbox/mechanical", landingTurf);
-    setTimeout(() => void spawnHunters(), 10 * 60 * 1000);
+    this.addTimer(() => void spawnHunters(), 10 * 60 * 10);
     this.roleName = "fugitive hunter";
     return SpawnStatus.Successful;
   }

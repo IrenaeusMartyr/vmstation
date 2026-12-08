@@ -118,7 +118,7 @@ test("clockwork cult", async () => {
   assert.ok(cuffee.handcuffed instanceof slabs.ClockworkManacles, "shackled");
   // They break when removed
   const cuffs = cuffee.handcuffed;
-  cuffee.unequip(cuffs, true);
+  cuffee.unequip(cuffs);
   await tick(3);
   assert.ok(cuffs.destroyed, "the manacles came apart");
 

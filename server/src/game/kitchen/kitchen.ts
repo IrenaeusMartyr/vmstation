@@ -15,6 +15,7 @@ import { ReagentContainer } from "../reagents/containers";
 import { registerUI, openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { LoopingSound } from "../looping_sound";
 import { Intent } from "../../engine/mob";
 
 // ---- personal crafting ----
@@ -159,6 +160,16 @@ export class Microwave extends Machinery {
   override type = "/obj/machinery/microwave";
   operating = false;
   maxNOfItems = 10;
+  private soundloop: LoopingSound | null = null;
+  override initialize() {
+    super.initialize();
+    this.soundloop = new LoopingSound("/datum/looping_sound/microwave", [this], false);
+  }
+  override destroy() {
+    this.soundloop?.qdel();
+    this.soundloop = null;
+    super.destroy();
+  }
   override attackBy(item: Item, user: Mob) {
     if (this.operating) return true;
     if (this.contents.length >= this.maxNOfItems) {
@@ -185,7 +196,7 @@ export class Microwave extends Machinery {
   cook() {
     this.operating = true;
     this.iconState = "mw1";
-    this.playSound("sound/machines/microwave/microwave-mid1.ogg", 50, false);
+    this.soundloop?.start();
     this.addTimer(() => {
       for (const c of [...this.contents]) {
         const cooked = (resolvedVars(c.type).cookedType as any)?.$type;
@@ -210,6 +221,7 @@ export class Microwave extends Machinery {
         }
       }
       this.operating = false;
+      this.soundloop?.stop();
       this.iconState = "mw";
       this.playSound("sound/machines/ding.ogg", 50, false);
     }, 100);

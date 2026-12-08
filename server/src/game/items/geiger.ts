@@ -6,6 +6,9 @@ import { Intent, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
+import { SSobj } from "../../controllers/subsystems";
+import { GeigerSound } from "../looping_sound";
+import { RAD_BACKGROUND_RADIATION } from "../radiation";
 
 const e = escapeHtml;
 const RAD_LEVEL_NORMAL = 9;
@@ -23,17 +26,24 @@ export class GeigerCounter extends Item {
   currentTickAmount = 0;
   lastTickAmount = 0;
   grace = RAD_GRACE_PERIOD;
+  private soundloop: GeigerSound | null = null;
   override initialize() {
     super.initialize();
-    this.tick();
+    SSobj.processing.add(this);
+    this.soundloop = new GeigerSound([this], false);
   }
-  /** process(), every two seconds */
-  tick() {
-    if (this.destroyed) return;
-    this.addTimer(() => this.tick(), 20);
+  override destroy() {
+    SSobj.processing.delete(this);
+    this.soundloop?.qdel();
+    this.soundloop = null;
+    super.destroy();
+  }
+  /** process(). While scanning, the tick's amount is never cleared, as in the original, so it keeps adding up */
+  process() {
+    this.updateIcon();
+    this.updateSound();
     if (!this.scanning) {
       this.currentTickAmount = 0;
-      this.updateIcon();
       return;
     }
     this.radiationCount -= this.radiationCount / RAD_MEASURE_SMOOTHING;
@@ -42,14 +52,19 @@ export class GeigerCounter extends Item {
       this.grace = RAD_GRACE_PERIOD;
       this.lastTickAmount = this.currentTickAmount;
     } else if (!this.emagged && --this.grace <= 0) this.radiationCount = 0;
-    this.currentTickAmount = 0;
-    this.updateIcon();
-    // The clicking: faster and louder the higher the count
-    if (this.radiationCount > RAD_LEVEL_NORMAL) this.playSound(`sound/items/geiger/${this.level() >= 4 ? "high" : this.level() >= 3 ? "med" : "low"}${1 + Math.floor(Math.random() * 4)}.ogg`, 25);
+  }
+  /** update_sound(): click for the count while scanning */
+  updateSound() {
+    const loop = this.soundloop;
+    if (!loop) return;
+    if (!this.scanning || !this.radiationCount) return loop.stop();
+    loop.lastRadiation = this.radiationCount;
+    loop.start();
   }
   override radAct(amount: number) {
-    if (amount <= 1 || !this.scanning) return;
+    if (amount <= RAD_BACKGROUND_RADIATION || !this.scanning) return;
     this.currentTickAmount += amount;
+    this.updateIcon();
   }
   level() {
     const r = this.radiationCount;

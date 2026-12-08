@@ -3,6 +3,7 @@
 // gas around it (plasma and oxygen feed it, nitrogen cools it, CO2 stops its power decaying, N2O helps it take the
 // heat), pulses radiation the collectors turn into power, and starts zapping, pulling and spawning anomalies when it
 // runs too hot. Damaged past its limit, it counts down and collapses into a singularity.
+import { LoopingSound } from "../looping_sound";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -148,6 +149,7 @@ export class Supermatter extends PowerMachine {
   moveable = false;
   lastAccentSound = 0;
   causalityField = false;
+  private soundloop: LoopingSound | null = null;
 
   override initialize() {
     super.initialize();
@@ -168,9 +170,12 @@ export class Supermatter extends PowerMachine {
     this.radio.channels.Engineering = true;
     investigateLog(this, "has been created.", InvestigateSubject.Supermatter);
     if (this.isMainEngine) mainSupermatterEngine = this;
+    this.soundloop = new LoopingSound("/datum/looping_sound/supermatter", [this], true);
   }
   override destroy() {
     investigateLog(this, "has been destroyed.", InvestigateSubject.Supermatter);
+    this.soundloop?.qdel();
+    this.soundloop = null;
     SSair.atmosMachinery.delete(this);
     this.radio?.qdel();
     this.countdown?.qdel();
@@ -296,9 +301,14 @@ export class Supermatter extends PowerMachine {
       }
       return undefined;
     }
+    const loop = this.soundloop;
+    if (loop) {
+      if (this.power) loop.volume = Math.min(Math.max(50 + this.power / 50, 50), 100);
+      loop.midSounds = this.damage >= 300 ? "sound/machines/sm/loops/delamming.ogg" : "sound/machines/sm/loops/calm.ogg";
+    }
     if (this.lastAccentSound < world.time && prob(20)) {
       const aggression = Math.min((this.damage / 800) * (this.power / 2500), 1) * 100;
-      this.playSound(this.damage >= 300 ? "smdelam" : "smcalm", Math.max(50, aggression), false);
+      this.playSound(this.damage >= 300 ? "smdelam" : "smcalm", Math.max(50, aggression), false, 10);
       this.lastAccentSound = world.time + Math.max(SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN, Math.round((100 - aggression) * 5));
     }
     const env = airOf(turf);

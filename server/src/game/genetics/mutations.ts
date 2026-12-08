@@ -98,7 +98,7 @@ export class Epilepsy extends Mutation {
       owner.unconscious(200 * getMutationPower(this));
       owner.jitteriness = Math.max(owner.jitteriness, 1000 * getMutationPower(this));
       addMoodEvent(owner, "epilepsy", "/datum/mood_event/epilepsy");
-      setTimeout(() => this.jitterLess(), 9000);
+      this.addTimer(() => this.jitterLess(), 90);
     }
   }
   jitterLess() {

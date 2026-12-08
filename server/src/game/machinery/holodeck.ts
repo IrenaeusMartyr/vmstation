@@ -126,8 +126,8 @@ export class HolodeckComputer extends Computer implements UIHost {
 
   override initialize() {
     super.initialize();
-    // LateInitialize(): the areas exist once the whole map is loaded
-    setTimeout(() => this.lateInitialize(), 0);
+    // INITIALIZE_HINT_LATELOAD: the map's second pass calls LateInitialize(); built later, it runs straight away
+    if (!world.mapload) this.lateInitialize();
   }
   lateInitialize() {
     if (this.destroyed) return;

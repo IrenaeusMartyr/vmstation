@@ -33,11 +33,18 @@ class ShuttleSubsystem extends Subsystem {
   /** world.time (deciseconds) when the current phase ends */
   timerEnd = 0;
   callReason = "";
+  /** emergencyNoRecall, the other way round */
   canRecall = true;
   /** SSshuttle.lockdown: nobody can call the shuttle (an extinction-class event is underway) */
   lockdown = false;
   /** registerHostileEnvironment(): while any of these exist, a docked shuttle won't leave */
   hostileEnvironments = new Set<{ destroyed: boolean }>();
+
+  /** block_recall(): no recalling the shuttle for a while */
+  blockRecall(lockoutTimer: number) {
+    this.canRecall = false;
+    this.addTimer(() => (this.canRecall = true), lockoutTimer);
+  }
   emergencyNoEscape = false;
   /** The station map's json says which shuttle templates to use (cargo_box etc) */
   mapShuttles: Record<string, string> = {};
