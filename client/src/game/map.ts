@@ -42,6 +42,8 @@ interface AtomView {
   flick: { state: string; until: number } | null;
   bubble: Phaser.GameObjects.Text[];
   progress: { bar: Phaser.GameObjects.Graphics; start: number; dur: number } | null;
+  /** A running transform animation (animate() on translate matrices) */
+  animation?: Phaser.Tweens.TweenChain;
   /** Status display text and friends (original maptext). Plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
   maptext?: Phaser.GameObjects.Text;
 }
@@ -785,6 +787,24 @@ export class MapScene extends Phaser.Scene {
           if (!back) return;
           this.screenTween = this.tweens.add({ targets: this.screen, a: back[0], b: back[1], d: back[2], e: back[3], duration, ease: "Quad.easeInOut", yoyo: true, repeat: -1 });
         },
+      });
+      return;
+    }
+    if (f.kind === "animate" && f.id !== undefined) {
+      const a = this.atoms.get(f.id);
+      if (!a) return;
+      a.animation?.destroy();
+      a.animation = undefined;
+      const sprites = a.sprites.map((s) => s.sprite);
+      const base = sprites.map((s) => [s.x, s.y] as const);
+      const offset = { px: 0, py: 0 };
+      const apply = () => sprites.forEach((s, i) => s.setPosition(base[i][0] + offset.px, base[i][1] - offset.py));
+      if (!f.offsets?.length) return;
+      a.animation = this.tweens.chain({
+        targets: offset,
+        loop: f.loop ? -1 : 0,
+        tweens: f.offsets.map((o) => ({ px: o.px, py: o.py, duration: o.ms, onUpdate: apply })),
+        onStop: () => ((offset.px = offset.py = 0), apply()),
       });
       return;
     }

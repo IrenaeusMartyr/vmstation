@@ -332,7 +332,11 @@ export interface ClientColorStep {
 
 export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
-  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color";
+  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color" | "animate";
+  /** animate: the atom's sprites translated through these pixel offsets, each reached over `ms`, looping while `loop`;
+   * an empty list puts it back (animate() on a transform) */
+  offsets?: { px: number; py: number; ms: number }[];
+  loop?: boolean;
   /** color: client.color set to the first step's matrix, then animated through the rest */
   colorSteps?: ClientColorStep[];
   /** cinematic: datums/cinematic.dm, a full-view sequence of station_explosion states. Each step either flicks the

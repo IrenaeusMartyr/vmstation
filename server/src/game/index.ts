@@ -52,6 +52,7 @@ import "./machinery/lights";
 import "./machinery/stasis";
 import "./items/items";
 import "./items/chronosuit";
+import "./items/his_grace";
 import "./items/storage";
 import "./speech";
 import { deadchatBroadcast } from "./speech";
