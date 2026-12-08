@@ -1,5 +1,6 @@
-// The rest of modules/photography: photo albums (the heads' ones remember their photos between rounds), picture
-// frames for your wall, and the AI / cyborg cameras. Say cheese, it's for the album
+// The rest of modules/photography: photo albums (album.dm; the heads' ones keep their photos between rounds),
+// picture frames (frame.dm), and the cameras inside silicons (silicon_camera.dm): the AI's, a pAI's and a cyborg's,
+// whose pictures go to its AI's camera while it has one
 import fs from "node:fs";
 import path from "node:path";
 import { world } from "../../engine/world";
@@ -8,17 +9,18 @@ import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { DATA } from "../../config";
 import { Storage } from "./storage";
-import { Photo, capture, type Picture } from "./camera";
+import { Camera, Photo, newPhoto, type Picture } from "./camera";
 import { Wallframe } from "../objects/wallframes";
 import { Structure } from "../objects/structures";
-import { AI, Cyborg, Silicon } from "../mobs/silicon";
+import { Cyborg } from "../mobs/silicon";
 import { addVerb } from "../verbs";
-import { registerUI } from "../ui";
+import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
-import { rand } from "../util";
+import { pick, rand } from "../util";
 import { readJson } from "../../util/json";
 
 // ---- persistence (original SSpersistence photo albums/frames) ----
@@ -50,11 +52,8 @@ world.events.on("roundEnd", () => {
     log(LogCategory.Game, `couldn't save photo albums: ${e}`);
   }
 });
-function photoFrom(pic: Picture, loc: Atom | null) {
-  const p = world.spawn<Photo>("/obj/item/photo", loc);
-  p.setPicture(pic);
-  return p;
-}
+/** load_photo_from_disk() */
+const photoFrom = (pic: Picture, loc: Atom | null) => newPhoto(loc, pic);
 
 // ---- photo albums ----
 export class PhotoAlbum extends Storage {
@@ -77,54 +76,72 @@ export class PhotoAlbum extends Storage {
       photoFrom(pic, this);
     }
   }
-  override qdel() {
+  override destroy() {
     albums.delete(this);
-    super.qdel();
+    super.destroy();
   }
 }
 
 // ---- picture frames ----
+/** update_icon(): the photo shown in the frame */
 const photoOverlay = (p: Photo | null): Overlay[] => (p ? [{ icon: p.icon, state: p.iconState, layer: 0.1 }] : []);
 
+/** /obj/item/wallframe/picture */
 export class PictureWallframe extends Wallframe {
   override type = "/obj/item/wallframe/picture";
   displayed: Photo | null = null;
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Photo) {
-      if (this.displayed) return user.toChat(`<span class='notice'>${escapeHtml(this.name)} already contains a photo.</span>`), true;
-      if (!user.transferItemTo(item, this)) return true;
-      this.displayed = item;
-      this.updateIcon();
-      return true;
+
+  override attackBy(I: Item, user: Mob) {
+    if (I instanceof Photo) {
+      if (!this.displayed) {
+        if (!user.transferItemTo(I, this)) return true;
+        this.displayed = I;
+        this.updateIcon();
+      } else user.toChat(`<span class=notice>${escapeHtml(this.name)} already contains a photo.</span>`);
     }
-    return super.attackBy(item, user);
+    return super.attackBy(I, user);
   }
+
+  /** attack_hand(): from the other hand, a photo comes out */
   override attackHand(user: Mob) {
-    // Pull the photo out with your other hand
-    if (user.isHolding(this) && user.getActiveHeld() !== this && this.displayed) {
-      const p = this.displayed;
-      this.displayed = null;
-      user.putInHands(p);
+    if (user.getInactiveHeld() !== this) return super.attackHand(user);
+    const inside = this.contents.filter((c): c is Item => c instanceof Item);
+    if (inside.length) {
+      user.putInHands(pick(inside));
       user.toChat(`<span class='notice'>You carefully remove the photo from ${escapeHtml(this.name)}.</span>`);
+      this.displayed = null;
       this.updateIcon();
-      return true;
     }
-    return super.attackHand(user);
+    return true;
   }
+
   override attackSelf(user: Mob) {
-    if (this.displayed) this.displayed.show(user);
-    else user.toChat(`<span class='notice'>${escapeHtml(this.name)} is empty.</span>`);
+    user.examinate(this);
   }
+
+  override examine(user: Mob) {
+    if (user.isHolding(this) && this.displayed) {
+      this.displayed.show(user);
+      return [];
+    }
+    return super.examine(user);
+  }
+
   override buildOverlays() {
     return photoOverlay(this.displayed);
   }
-  override afterAttach(made: Atom) {
-    if (!(made instanceof PictureFrame) || !this.displayed) return;
-    made.setPhoto(this.displayed);
-    this.displayed = null;
+
+  override afterAttach(O: Atom) {
+    super.afterAttach(O);
+    if (!(O instanceof PictureFrame)) return;
+    if (this.displayed) O.framed = this.displayed;
+    const inside = this.contents.filter((c): c is Item => c instanceof Item);
+    if (inside.length) pick(inside).forceMove(O);
+    O.updateIcon();
   }
 }
 
+/** /obj/structure/sign/picture_frame */
 export class PictureFrame extends Structure {
   override type = "/obj/structure/sign/picture_frame";
   framed: Photo | null = null;
@@ -132,189 +149,236 @@ export class PictureFrame extends Structure {
   canDecon = true;
   /** Initialize(mapload, dir, building): built from a wall frame */
   building = false;
+
   override initialize() {
     super.initialize();
+    frames.add(this);
     if (this.building) {
       this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -30 : 30;
       this.pixelY = this.dir & 3 ? (this.dir === 1 ? -30 : 30) : 0;
     }
-    frames.add(this);
   }
+
   lateInitialize() {
     const pic = this.persistenceId ? load().frames[this.persistenceId] : null;
-    if (pic && !this.framed) this.setPhoto(photoFrom(pic, null));
+    if (pic) this.loadFrom(pic);
   }
-  override qdel() {
-    frames.delete(this);
-    super.qdel();
-  }
-  setPhoto(p: Photo | null) {
-    if (p) p.forceMove(this);
-    this.framed = p;
+
+  /** load_from_id(): a photo from the records, the old one dropped */
+  loadFrom(pic: Picture) {
+    const P = photoFrom(pic, this);
+    if (this.framed) this.framed.forceMove(this.getTurf());
+    this.framed = P;
     this.updateIcon();
   }
+
+  override destroy() {
+    frames.delete(this);
+    super.destroy();
+  }
+
   override buildOverlays() {
     return photoOverlay(this.framed);
   }
+
   override examine(user: Mob) {
-    if (this.framed && user.adjacent(this)) {
+    if (user.adjacent(this) && this.framed) {
       this.framed.show(user);
-      return [`That's ${escapeHtml(this.name)}.`];
+      return [];
     }
     return super.examine(user);
   }
-  override async attackBy(item: Item, user: Mob) {
-    if (this.canDecon && (item.isTool("screwdriver") || item.isTool("wrench"))) {
+
+  override async attackBy(I: Item, user: Mob) {
+    if (this.canDecon && (I.isTool("screwdriver") || I.isTool("wrench"))) {
       user.toChat(`<span class='notice'>You start unsecuring ${escapeHtml(this.name)}...</span>`);
-      if (!(await user.doAfter(30, this))) return true;
-      this.playSound("sound/items/deconstruct.ogg", 50, true);
-      user.toChat(`<span class='notice'>You unsecure ${escapeHtml(this.name)}.</span>`);
-      const f = world.spawn<PictureWallframe>("/obj/item/wallframe/picture", user.getTurf());
-      if (this.framed) {
-        this.framed.forceMove(f);
-        f.displayed = this.framed;
-        this.framed = null;
-        f.updateIcon();
+      if (await I.useTool(this, user, 30, 50)) {
+        this.playSound("sound/items/deconstruct.ogg", 50, true);
+        user.toChat(`<span class='notice'>You unsecure ${escapeHtml(this.name)}.</span>`);
+        this.deconstruct(true);
       }
-      this.qdel();
+    } else if (I.isTool("wirecutter") && this.framed) {
+      this.framed.forceMove(this.getTurf());
+      this.framed = null;
+      // The frame's already empty by the time it says what was cut away
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} cuts away  from ${escapeHtml(this.name)}!</span>`);
+      this.updateIcon();
       return true;
+    } else if (I instanceof Photo) {
+      if (!this.framed) {
+        if (!user.transferItemTo(I, this)) return true;
+        this.framed = I;
+        this.updateIcon();
+      } else user.toChat(`<span class=notice>${escapeHtml(this.name)} already contains a photo.</span>`);
     }
-    if (item.isTool("wirecutter") && this.framed) {
-      const p = this.framed;
-      this.setPhoto(null);
-      p.forceMove(user.getTurf());
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} cuts away ${escapeHtml(p.name)} from ${escapeHtml(this.name)}!</span>`);
-      return true;
-    }
-    if (item instanceof Photo) {
-      if (this.framed) return user.toChat(`<span class='notice'>${escapeHtml(this.name)} already contains a photo.</span>`), true;
-      if (!user.transferItemTo(item, this)) return true;
-      this.setPhoto(item);
-      return true;
-    }
-    return super.attackBy(item, user);
+    return super.attackBy(I, user);
   }
+
   override attackHand(user: Mob) {
-    if (this.framed) return this.framed.show(user), true;
-    return super.attackHand(user);
+    if (super.attackHand(user)) return true;
+    this.framed?.show(user);
+    return true;
+  }
+
+  override deconstruct(disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      const F = world.spawn<PictureWallframe>("/obj/item/wallframe/picture", this.loc);
+      if (this.framed) {
+        F.displayed = this.framed;
+        this.framed = null;
+      }
+      const inside = this.contents.filter((c): c is Item => c instanceof Item);
+      if (inside.length) pick(inside).forceMove(F);
+      F.updateIcon();
+    }
+    super.deconstruct(disassembled);
   }
 }
 
-// ---- silicon cameras: the AI's image library, borgs upload to it ----
-interface Library { mode: boolean; pics: Picture[] }
-const libraries = new WeakMap<Silicon, Library>();
-const lib = (s: Silicon) => libraries.get(s) ?? (libraries.set(s, { mode: false, pics: [] }), libraries.get(s)!);
-/** Original connected_ai: borgs here just sync to whichever AI is up */
-const borgAI = () => [...world.mobs].find((m): m is AI => m instanceof AI && m.stat !== Stat.Dead) ?? null;
-/** Where a silicon's photos actually live */
-export function siliconLibrary(s: Silicon) {
-  if (s instanceof Cyborg) {
-    const ai = borgAI();
-    if (ai) return lib(ai);
+// ---- the cameras inside silicons ----
+
+/** /obj/item/camera/siliconcam: pictures kept, not printed */
+export class SiliconCamera extends Camera {
+  override type = "/obj/item/camera/siliconcam";
+  inCameraMode = false;
+  /** stored: its pictures, in the order taken */
+  readonly stored: Picture[] = [];
+
+  /** The silicon it's in */
+  protected get owner(): Mob | null {
+    return this.loc?.isType("/mob/living/silicon") ? (this.loc as Mob) : null;
   }
-  return lib(s);
+
+  toggleCameraMode(user: Mob | null) {
+    if (this.inCameraMode) this.cameraModeOff(user);
+    else this.cameraModeOn(user);
+  }
+
+  cameraModeOff(user: Mob | null) {
+    this.inCameraMode = false;
+    user?.toChat("<B>Camera Mode deactivated</B>");
+  }
+
+  cameraModeOn(user: Mob | null) {
+    this.inCameraMode = true;
+    user?.toChat("<B>Camera Mode activated</B>");
+  }
+
+  /** selectpicture(): one by name (pictures sharing a name are one choice, the last of them) */
+  async selectPicture(user: Mob): Promise<Picture | null> {
+    if (!this.stored.length) {
+      user.toChat("<span class='boldannounce'>No images saved</span>");
+      return null;
+    }
+    const byName = new Map<string, Picture>();
+    for (const p of this.stored) byName.set(p.name, p);
+    const find = await prompts.choose(user, "Select image", [...this.stored.map((p) => p.name)]);
+    return find ? byName.get(find) ?? null : null;
+  }
+
+  async viewPictures(user: Mob) {
+    const selection = await this.selectPicture(user);
+    if (selection) this.showPicture(user, selection);
+  }
+
+  /** Stored rather than printed, once taken */
+  keep(picture: Picture) {
+    if (!this.stored.includes(picture)) this.stored.push(picture);
+  }
 }
 
-// In camera mode the AI's, a cyborg's or a pAI's click takes a picture, and camera_mode_off() (called with no user,
-// so it says nothing) ends the mode
-Silicon.cameraModeClick = (mob, target) => {
-  const l = lib(mob);
-  if (!l.mode) return false;
-  l.mode = false;
-  const from = mob instanceof AI ? mob.aiEye ?? mob : mob;
-  const t = target.getTurf(), f = from.getTurf();
-  if (!t || !f || t.z !== f.z || Math.max(Math.abs(t.x - f.x), Math.abs(t.y - f.y)) > 7) return true;
-  const pic = capture(mob, target, 1, from);
-  if (!pic) return true;
-  const store = siliconLibrary(mob);
-  pic.name = `Image ${store.pics.length + 1} (taken by ${mob.name})`;
-  store.pics.push(pic);
-  mob.playSound(Math.random() < 0.5 ? "sound/items/polaroid1.ogg" : "sound/items/polaroid2.ogg", 30, true);
-  mob.toChat(mob instanceof Cyborg && store !== lib(mob) ? "<span class='unconscious'>Image recorded and saved to remote database</span>" : "<span class='unconscious'>Image recorded</span>");
-  log(LogCategory.Game, `${mob.ckey} (silicon) took a photo at ${t.x},${t.y},${t.z}`);
-  return true;
-};
+/** /obj/item/camera/siliconcam/ai_camera: numbered from naught */
+export class AICamera extends SiliconCamera {
+  override type = "/obj/item/camera/siliconcam/ai_camera";
 
-const isSilicon = (p: { mob: Mob | null }) => p.mob instanceof AI || p.mob instanceof Cyborg;
-const pickImage = (p: { mob: Mob | null; openWindow(w: unknown): void }, verb: string) => {
-  const s = p.mob as Silicon;
-  const pics = siliconLibrary(s).pics;
-  if (!pics.length) return void s.toChat("<span class='boldannounce'>No images saved</span>");
-  p.openWindow({ id: `picker:${verb}`, kind: "picker", title: "Select image", width: 300, height: 360, data: { verb, arg: "n", options: pics.map((x, i) => ({ id: String(i), name: x.name })) } });
-};
-/** toggle_camera_mode(): the next click takes a picture */
-export function toggleSiliconCameraMode(s: Silicon) {
-  const l = lib(s);
-  l.mode = !l.mode;
-  s.toChat(`<B>Camera Mode ${l.mode ? "activated" : "deactivated"}</B>`);
+  override async afterPicture(user: Mob, picture: Picture) {
+    picture.name = `Image ${this.stored.length} (taken by ${this.loc?.name ?? ""})`;
+    this.keep(picture);
+    user.toChat("<span class='unconscious'>Image recorded</span>");
+  }
 }
-/** viewpictures(): pick one of the stored images to look at */
-export function viewSiliconPictures(s: Silicon) {
-  const p = s.client;
-  if (!p) return;
-  const pics = siliconLibrary(s).pics;
-  if (!pics.length) return void s.toChat("<span class='boldannounce'>No images saved</span>");
-  p.openWindow({ id: "picker:siliconpictures", kind: "picker", title: "Select image", width: 300, height: 360, data: { ui: "siliconpictures", action: "view", arg: "n", options: pics.map((x, i) => ({ id: String(i), name: x.name })) } });
+
+/** /obj/item/camera/siliconcam/robot_camera: saved to its AI's camera, else its own until it syncs */
+export class RobotCamera extends SiliconCamera {
+  override type = "/obj/item/camera/siliconcam/robot_camera";
+  printcost = 2;
+
+  private get connectedAICamera(): SiliconCamera | null {
+    const C = this.owner;
+    const ai = C instanceof Cyborg ? C.connectedAi : null;
+    return ai?.aicamera instanceof SiliconCamera ? ai.aicamera : null;
+  }
+
+  override async afterPicture(user: Mob, picture: Picture) {
+    const aiCamera = this.connectedAICamera;
+    if (aiCamera) {
+      picture.name = `Image ${aiCamera.stored.length} (taken by ${this.loc?.name ?? ""})`;
+      aiCamera.keep(picture);
+      user.toChat("<span class='unconscious'>Image recorded and saved to remote database</span>");
+    } else {
+      picture.name = `Image ${this.stored.length} (taken by ${this.loc?.name ?? ""})`;
+      this.keep(picture);
+      user.toChat("<span class='unconscious'>Image recorded and saved to local storage. Upload will happen automatically if unit is lawsynced.</span>");
+    }
+  }
+
+  override async selectPicture(user: Mob) {
+    const R = this.owner;
+    const aiCamera = this.connectedAICamera;
+    if (R instanceof Cyborg && aiCamera) {
+      pictureSync(R);
+      return aiCamera.selectPicture(user);
+    }
+    return super.selectPicture(user);
+  }
+
+  /** borgprint(): a photo out of a slot in the chassis, for toner */
+  async borgPrint(user: Mob) {
+    const C = this.owner;
+    if (!(C instanceof Cyborg) || C.toner < 20) {
+      user.toChat("<span class='warning'>Insufficent toner to print image.</span>");
+      return;
+    }
+    const selection = await this.selectPicture(user);
+    if (!selection) {
+      user.toChat("<span class='warning'>Invalid Image.</span>");
+      return;
+    }
+    const p = newPhoto(C.loc, selection);
+    p.pixelX = rand(-10, 10);
+    p.pixelY = rand(-10, 10);
+    // All fun allowed
+    C.toner -= this.printcost;
+    this.visibleMessage(`${escapeHtml(C.name)} spits out a photograph from a narrow slot on its chassis.`);
+    user.toChat("<span class='notice'>You print a photograph.</span>");
+  }
 }
-registerUI("siliconpictures", (p, action, params) => {
-  if (action !== "view" || !(p.mob instanceof Silicon)) return;
-  const pic = siliconLibrary(p.mob).pics[Number(params.n)];
-  if (pic) p.openWindow({ id: "siliconphoto", kind: "photo", title: pic.name, width: Math.max(220, pic.w * 64 + 30), height: pic.h * 64 + 110, data: { picture: pic } });
-});
+
+/** picturesync(): a cyborg's pictures and its AI's, each given the other's */
+export function pictureSync(R: Cyborg) {
+  const own = R.aicamera instanceof SiliconCamera ? R.aicamera : null;
+  const theirs = R.connectedAi?.aicamera instanceof SiliconCamera ? R.connectedAi.aicamera : null;
+  if (!own || !theirs) return;
+  for (const p of own.stored) if (!theirs.stored.includes(p)) theirs.stored.push(p);
+  for (const p of theirs.stored) if (!own.stored.includes(p)) own.stored.push(p);
+}
+
+// Print Image: a cyborg's verb
 addVerb({
-  name: "siliconcameramode",
-  label: "Take Image",
-  category: "Silicon Commands",
-  available: isSilicon,
-  run: (p) => toggleSiliconCameraMode(p.mob as Silicon),
-});
-addVerb({
-  name: "siliconviewimages",
-  label: "View Images",
-  category: "Silicon Commands",
-  available: isSilicon,
-  run: (p, args) => {
-    const s = p.mob as Silicon;
-    if (args.n === undefined) return pickImage(p, "siliconviewimages");
-    const pic = siliconLibrary(s).pics[Number(args.n)];
-    if (pic) p.openWindow({ id: "siliconphoto", kind: "photo", title: pic.name, width: Math.max(220, pic.w * 64 + 30), height: pic.h * 64 + 110, data: { picture: pic } });
-  },
-});
-addVerb({
-  name: "silicondeleteimage",
-  label: "Delete Image",
-  category: "Silicon Commands",
-  available: isSilicon,
-  run: (p, args) => {
-    const s = p.mob as Silicon;
-    if (args.n === undefined) return pickImage(p, "silicondeleteimage");
-    const pics = siliconLibrary(s).pics;
-    const i = Number(args.n);
-    if (pics[i]) pics.splice(i, 1);
-  },
-});
-addVerb({
-  name: "borgprintimage",
+  name: "borgprinting",
   label: "Print Image",
-  category: "Silicon Commands",
-  available: (p) => p.mob instanceof Cyborg,
-  run: (p, args) => {
-    const b = p.mob as Cyborg & { toner?: number };
-    if (b.stat === Stat.Dead) return;
-    b.toner ??= 40;
-    if (b.toner < 20) return void b.toChat("<span class='warning'>Insufficent toner to print image.</span>");
-    if (args.n === undefined) return pickImage(p, "borgprintimage");
-    const pic = siliconLibrary(b).pics[Number(args.n)];
-    if (!pic) return void b.toChat("<span class='warning'>Invalid Image.</span>");
-    const photo = photoFrom(pic, b.getTurf());
-    photo.pixelX = rand(-10, 10);
-    photo.pixelY = rand(-10, 10);
-    b.toner -= 2; // All fun allowed
-    b.visibleMessage(`${escapeHtml(b.name)} spits out a photograph from a narrow slot on its chassis.`);
-    b.toChat("<span class='notice'>You print a photograph.</span>");
+  category: "Robot Commands",
+  available: (p) => p.mob instanceof Cyborg && p.mob.aicamera instanceof RobotCamera,
+  run: (p) => {
+    const user = p.mob;
+    if (!(user instanceof Cyborg) || user.stat === Stat.Dead || !(user.aicamera instanceof RobotCamera)) return;
+    void user.aicamera.borgPrint(user);
   },
 });
 
 registerType("/obj/item/storage/photo_album", PhotoAlbum);
 registerType("/obj/item/wallframe/picture", PictureWallframe);
 registerType("/obj/structure/sign/picture_frame", PictureFrame);
+registerType("/obj/item/camera/siliconcam", SiliconCamera);
+registerType("/obj/item/camera/siliconcam/ai_camera", AICamera);
+registerType("/obj/item/camera/siliconcam/robot_camera", RobotCamera);

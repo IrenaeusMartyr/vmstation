@@ -858,7 +858,9 @@ registerWindow("photo", (c) => {
     }
     ctx.globalAlpha = 1;
   })();
-  c.body.append(canvas, h("div", { class: "dim", style: "margin-top:6px" }, p.desc), p.caption ? h("div", { style: "font-style:italic" }, `"${p.caption}"`) : "");
+  // What's written on the back
+  const scribble = c.data.scribble as string | null | undefined;
+  c.body.append(canvas, scribble ? h("div", { style: "margin-top:6px" }, "Written on the back:", h("br"), h("i", null, scribble)) : "");
 });
 
 // text adventure screens (orion trail). The server escapes everything it puts in lines

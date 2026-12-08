@@ -33,6 +33,8 @@ export enum Trait {
   Blind = "blind",
   /** The Spiritual quirk: prayers are marked out to the admins */
   Spiritual = "spiritual",
+  /** The Photographer quirk: a camera ready again in half the time */
+  Photographer = "photographer",
   Mute = "mute",
   Clumsy = "clumsy",
   Dumb = "dumb",

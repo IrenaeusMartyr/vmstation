@@ -11,7 +11,6 @@ test("obsessed", async () => {
   const { world } = await import("../src/engine/world");
   const O = await import("../src/game/antag/obsessed");
   const { gainTrauma, traumasOf, cureTrauma } = await import("../src/game/medical/traumas");
-  const { capture } = await import("../src/game/items/camera");
   const { mindOf } = await import("../src/game/mind");
   const { SSevents } = await import("../src/game/events/events");
   await bootGame();
@@ -84,7 +83,10 @@ test("obsessed", async () => {
   assert.equal(t.data.obsessionHugCount, 1, "only hugs on them count");
 
   // The polaroid wants both of them in frame, with them alive
-  const picture = capture(creep, crush, 1)!;
+  const camera = world.spawn<any>("/obj/item/camera", null);
+  let picture: any = null;
+  camera.afterPicture = async (_u: any, p: any) => (picture = p);
+  await camera.captureImage(crush, creep, false, 1, 1);
   assert.ok(picture.mobsSeen!.includes(creep.id) && picture.mobsSeen!.includes(crush.id), "both in the picture");
   const photo = world.spawn<any>("/obj/item/photo", null);
   photo.picture = picture;

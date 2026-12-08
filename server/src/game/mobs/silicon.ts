@@ -9,6 +9,7 @@ import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { distance, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
+import type { SiliconCamera } from "../items/photography";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
@@ -99,8 +100,8 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
-  /** aicamera.in_camera_mode: a click in camera mode takes a picture and ends the mode; set by items/photography.ts */
-  static cameraModeClick: (S: Silicon, A: Atom) => boolean = () => false;
+  /** aicamera: the camera inside it, for pictures */
+  aicamera: SiliconCamera | null = null;
 
   /** attack_drone(): not on harm intent */
   override attackDrone(M: Mob) {
@@ -665,6 +666,7 @@ export class AI extends Silicon {
     super.initialize();
     this.icon = this.core.startsWith("llm:") ? "icons/vm/ai_llm" : "icons/mob/ai";
     this.createEye();
+    this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/ai_camera", this);
     this.sight = 16 | 8 | 4;
     this.updateIcon();
     this.addAction({ id: "deploy_shell", name: "Deploy to AI Shell", icon: "icons/mob/actions/actions_AI", state: "ai_shell", use: () => world.events.emit("aiDeployShell", this, null) });
@@ -936,7 +938,11 @@ export class AI extends Silicon {
     if (params.alt) return this.altClickOn(A);
     if (params.ctrl) return this.ctrlClickOn(A);
     if (now <= this.nextMove) return;
-    if (Silicon.cameraModeClick(this, pixelTurf)) return;
+    if (this.aicamera?.inCameraMode) {
+      this.aicamera.cameraModeOff(null);
+      void this.aicamera.captureImage(pixelTurf, this);
+      return;
+    }
     if (this.waypointMode) {
       this.waypointMode = false;
       this.setWaypoint(A);
@@ -1472,6 +1478,8 @@ export class AI extends Silicon {
         { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
         { id: "announce", name: "Make Announcement", icon: "icons/mob/actions/actions_AI", state: "announcement" },
         { id: "call_shuttle", name: "Call Emergency Shuttle", icon: "icons/mob/screen_ai", state: "call_shuttle" },
+        { id: "image_take", name: "Take Image", icon: "icons/mob/screen_ai", state: "take_picture" },
+        { id: "image_view", name: "View Images", icon: "icons/mob/screen_ai", state: "view_images" },
         ...this.extraActions,
         ...this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
       ],
@@ -1485,6 +1493,8 @@ export class AI extends Silicon {
     if (id === "laws") this.checklaws();
     if (id === "announce") this.client?.send("ai:announce", {});
     if (id === "call_shuttle") world.events.emit("aiCallShuttle", this);
+    if (id === "image_take") this.aicamera?.toggleCameraMode(this);
+    if (id === "image_view") void this.aicamera?.viewPictures(this);
     if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);
     else if (this.actions.some((a) => a.id === id)) super.useAction(id);
   }
@@ -1729,6 +1739,7 @@ export class Cyborg extends Silicon {
     world.register(this.cell);
     this.cell.forceMove(this);
     this.cell.initialize();
+    this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/robot_camera", this);
     this.held = [null, null];
     // The MMI, made for a cyborg that didn't come with one; held together by magic
     if (!this.shell && !this.mmi) {
@@ -1880,7 +1891,12 @@ export class Cyborg extends Silicon {
     if (params.ctrl) return this.ctrlClickOn(A);
     if (this.nextMove >= now) return;
     this.faceAtom(A);
-    if (Silicon.cameraModeClick(this, A)) return;
+    // Cyborg picture taking
+    if (this.aicamera?.inCameraMode) {
+      this.aicamera.cameraModeOff(null);
+      void this.aicamera.captureImage(A, this);
+      return;
+    }
     const W = this.getActiveHeld();
     if (!W) {
       if (distance(this, A) <= this.interactionRange) A.attackRobot(this);

@@ -28,7 +28,7 @@ import type { PianoSynth } from "../items/instruments";
 import { Pda } from "../items/items";
 import { EncryptionKey, type Radio } from "../radio";
 import { HudType } from "../huds";
-import { toggleSiliconCameraMode, viewSiliconPictures } from "../items/photography";
+import type { SiliconCamera } from "../items/photography";
 import { airOf } from "../atmos/air";
 import { GASES, T0C } from "../atmos/gas";
 import { getDNA, hasDNA } from "../genetics/dna";
@@ -293,7 +293,11 @@ export class Pai extends Silicon {
   /** ClickOn(): as anyone's, then a picture if the camera was ready */
   override clickOn(A: Atom, params: ClickParams) {
     super.clickOn(A, params);
-    Silicon.cameraModeClick(this, A);
+    // pAI picture taking
+    if (this.aicamera?.inCameraMode) {
+      this.aicamera.cameraModeOff(null);
+      void this.aicamera.captureImage(A, this, false, this.aicamera.pictureSizeX, this.aicamera.pictureSizeY);
+    }
   }
   /** UnarmedAttack(): nothing, rather than the default attack_animal() */
   override unarmedAttack(_A: Atom, _proximity: boolean) {}
@@ -372,6 +376,10 @@ export class Pai extends Silicon {
     this.signaler = world.spawn<IntegratedSignaler>("/obj/item/integrated_signaler", this);
     this.hostscan = world.spawn<HealthAnalyzer>("/obj/item/healthanalyzer", this);
     this.newscaster = world.spawn<Newscaster>("/obj/machinery/newscaster", this);
+    if (!this.aicamera) {
+      this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/ai_camera", this);
+      this.aicamera.flashEnabled = true;
+    }
     this.aiPDA = world.spawn<Pda>("/obj/item/pda/ai", this);
     this.aiPDA.owner = this.realName;
     this.aiPDA.ownjob = "pAI Messenger";
@@ -775,9 +783,9 @@ export class Pai extends Silicon {
       case "pda_msg_show":
         return this.cmdShowMessageLog();
       case "image_take":
-        return toggleSiliconCameraMode(this);
+        return this.aicamera?.toggleCameraMode(this);
       case "image_view":
-        return viewSiliconPictures(this);
+        return void this.aicamera?.viewPictures(this);
       case "radio":
         if (this.radio) openUI(this, this.radio as Radio);
         return;
@@ -963,6 +971,9 @@ export class Pai extends Silicon {
           else this.securityActive = rec;
           if (!rec) this.temp = "Unable to locate requested security record. Record may have been deleted, or never have existed.";
         }
+        break;
+      case "camzoom":
+        await this.aicamera?.adjustZoom(this);
         break;
       case "securityhud":
         if (href.toggle) this.secHUD = !this.secHUD;
