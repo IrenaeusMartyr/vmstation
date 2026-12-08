@@ -34,7 +34,6 @@ test("the defibrillator mount", async () => {
   mount.attackHand(h);
   assert.ok(h.held.includes(defib.paddles), "paddles in hand");
   h.forceMove(here.getStep(4).getStep(4));
-  mount.process(2);
   assert.equal(defib.paddles.loc, defib, "snapped back");
   h.forceMove(here);
 

@@ -19,7 +19,7 @@ import { initial, typeExists } from "../../engine/typetree";
 import { Stack } from "./items";
 import { Snack } from "../reagents/containers";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
+import { Human, SLOT_FLAG } from "../mobs/human";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { getOrgan } from "../medical/organs";
@@ -389,27 +389,167 @@ export class TransformingWeapon extends Item {
   }
 }
 
-// ---- two handed things (fireaxe, spears...). Wield = both hands, full damage ----
+// ---- two handed things (twohanded.dm): wielded in both hands, the other hand held by an offhand ----
 export class TwoHanded extends Item {
   override type = "/obj/item/twohanded";
   forceUnwielded = 0;
   forceWielded = 0;
   wielded = false;
-  override attackSelf(user: Mob) {
-    if (!this.forceWielded) return super.attackSelf(user);
-    if (!this.wielded && user.getInactiveHeld()) return user.toChat("<span class='warning'>You need your other hand free!</span>");
-    this.wielded = !this.wielded;
-    this.force = this.wielded ? this.forceWielded : this.forceUnwielded || this.force;
-    this.iconState = this.iconState.replace(/[01]$/, this.wielded ? "1" : "0");
-    user.toChat(`<span class='notice'>You ${this.wielded ? "grab" : "let go of"} ${escapeHtml(this.name)} with both hands.</span>`);
+  wieldsound: string | null = null;
+  unwieldsound: string | null = null;
+
+  /** /obj/item/twohanded/required can't be wielded or let go of by hand */
+  private get required() {
+    return this.isType("/obj/item/twohanded/required");
   }
+
+  override attackSelf(user: Mob) {
+    super.attackSelf(user);
+    if (this.required) return;
+    if (this.wielded) this.unwield(user);
+    else this.wield(user);
+  }
+
+  /** wield(): both hands on it, the other reserved by an offhand */
+  wield(user: Mob) {
+    if (this.wielded) return;
+    if (user.isType("/mob/living/carbon/monkey")) {
+      user.toChat("<span class='warning'>It's too heavy for you to wield fully.</span>");
+      return;
+    }
+    if (user.getInactiveHeld()) {
+      user.toChat("<span class='warning'>You need your other hand to be empty!</span>");
+      return;
+    }
+    if (user instanceof Living && user.getNumArms() < 2) {
+      user.toChat("<span class='warning'>You don't have enough intact hands.</span>");
+      return;
+    }
+    this.wielded = true;
+    if (this.forceWielded) this.force = this.forceWielded;
+    this.name = `${this.name} (Wielded)`;
+    this.updateIcon();
+    user.toChat(user.isType("/mob/living/silicon/robot") ? `<span class='notice'>You dedicate your module to ${escapeHtml(this.name)}.</span>` : `<span class='notice'>You grab ${escapeHtml(this.name)} with both hands.</span>`);
+    if (this.wieldsound) this.playSound(this.wieldsound, 50, true);
+    const O = world.spawn<Offhand>("/obj/item/twohanded/offhand", null);
+    O.name = `${this.name} - offhand`;
+    O.desc = `Your second grip on ${this.name}.`;
+    O.wielded = true;
+    user.putInHand(O, 1 - user.activeHand);
+  }
+
+  /** unwield(): back to one hand, the offhand gone */
+  unwield(user: Mob | null, showMessage = true) {
+    if (!this.wielded || !user) return;
+    this.wielded = false;
+    this.force = this.forceUnwielded;
+    const sf = this.name.indexOf(" (Wielded)");
+    this.name = sf >= 0 ? this.name.slice(0, sf) : String(initial(this.type, "name"));
+    this.updateIcon();
+    if (showMessage) user.toChat(user.isType("/mob/living/silicon/robot") ? "<span class='notice'>You free up your module.</span>" : `<span class='notice'>You are now carrying ${escapeHtml(this.name)} with one hand.</span>`);
+    if (this.unwieldsound) this.playSound(this.unwieldsound, 50, true);
+    const O = user.getInactiveHeld();
+    if (O instanceof Offhand) O.unwield();
+  }
+
   override dropped(user: Mob) {
     super.dropped(user);
+    if (this.wielded) this.unwield(user);
+  }
+
+  /** Equipped: a required one wields in a hand and lets go of its offhand in a worn slot; the rest unwield out of hand */
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (this.required) {
+      const inHand = slot === "l_hand" || slot === "r_hand";
+      if (!inHand && this.slotFlagsAllow(slot)) {
+        const O = user.held.find((I) => I instanceof Offhand);
+        if (O && !O.destroyed) O.qdel();
+        return;
+      }
+      if (inHand) this.wield(user);
+      else this.unwield(user);
+      return;
+    }
+    if (!user.isHolding(this) && this.wielded) this.unwield(user);
+  }
+
+  /** A required one is too cumbersome for anything but the hands once wielded */
+  override mobCanEquip(user: Mob, slot: string) {
+    if (this.required && this.wielded && !this.slotFlags) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is too cumbersome to carry with anything but your hands!</span>`);
+      return false;
+    }
+    return super.mobCanEquip(user, slot);
+  }
+
+  /** A required one can't even be picked up without both hands free */
+  override attackHand(user: Mob) {
+    if (this.required) {
+      const T = this.getTurf(), U = user.getTurf();
+      // get_dist() > 1
+      if (!T || !U || T.z !== U.z || Math.max(Math.abs(T.x - U.x), Math.abs(T.y - U.y)) > 1) return true;
+      if (user.getInactiveHeld()) {
+        user.toChat(`<span class='notice'>${escapeHtml(this.name)} is too cumbersome to carry in one hand!</span>`);
+        return true;
+      }
+    }
+    return super.attackHand(user);
+  }
+
+  private slotFlagsAllow(slot: string) {
+    const bit = SLOT_FLAG[slot as keyof typeof SLOT_FLAG];
+    return bit !== undefined && !!(this.slotFlags & bit);
+  }
+
+  /** Most two-handed things show their grip as a 1 or 0 on the end of the state */
+  override updateIconState() {
+    super.updateIconState();
+    this.iconState = this.iconState.replace(/[01]$/, this.wielded ? "1" : "0");
+  }
+}
+
+/** /obj/item/twohanded/offhand: the hand that's busy holding the other end */
+export class Offhand extends TwoHanded {
+  override type = "/obj/item/twohanded/offhand";
+
+  override destroy() {
+    this.wielded = false;
+    super.destroy();
+  }
+
+  /** Only by dismemberment, since the offhand can't be switched to and dropped */
+  override dropped(user: Mob) {
+    const I = user.getActiveHeld();
+    if (I instanceof TwoHanded) {
+      I.unwield(user);
+      if (I.isType("/obj/item/twohanded/required")) user.dropItem(I);
+    }
+    if (!this.destroyed) this.qdel();
+  }
+
+  override wield() {
     if (this.wielded) {
       this.wielded = false;
-      this.force = this.forceUnwielded || this.force;
+      this.qdel();
     }
   }
+
+  override unwield() {
+    if (this.wielded) {
+      this.wielded = false;
+      this.qdel();
+    }
+  }
+
+  /** A lingering offhand goes away, unless there's a proper two-handed thing in the other hand */
+  override attackSelf(user: Mob) {
+    const O = user.getInactiveHeld();
+    if (O instanceof TwoHanded && !(O instanceof Offhand)) return;
+    if (!this.destroyed) this.qdel();
+  }
+
+  override updateIconState() {}
 }
 
 /** /obj/item/twohanded/required/chainsaw: pull the cord to start it */
@@ -429,10 +569,6 @@ export class Chainsaw extends TwoHanded {
     user.updateInhands?.();
   }
 
-  /** wield(): /twohanded/required wields as soon as it is in a hand */
-  wield(_user: Mob) {
-    this.wielded = true;
-  }
 }
 
 /** /obj/item/twohanded/required/chainsaw/doomslayer: THE GREAT COMMUNICATOR, which shrugs off anything shot at its owner */
@@ -822,6 +958,7 @@ registerType("/obj/effect/particle_effect/water", WaterParticle);
 registerType("/obj/item/extinguisher/advanced", AdvancedExtinguisher);
 registerType("/obj/item/paper_bin", PaperBin);
 registerType("/obj/item/melee/transforming", TransformingWeapon);
+registerType("/obj/item/twohanded/offhand", Offhand);
 registerType("/obj/item/twohanded", TwoHanded);
 registerType("/obj/item/twohanded/required/chainsaw", Chainsaw);
 registerType("/obj/item/twohanded/required/chainsaw/doomslayer", Doomslayer);

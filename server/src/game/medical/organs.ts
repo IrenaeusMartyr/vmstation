@@ -572,14 +572,6 @@ world.events.on("speciesChanged", (h: Human, old: { mutantOrgans?: string[] } | 
   regenerateOrgans(h, oldOrgans, true);
 });
 
-// Defibs can't restart a heart that isn't there
-world.events.on("defibCheck", (h: Human, result: { reason: string | null }) => {
-  const heart = getOrgan(h, "heart");
-  if (!heart) result.reason = "Resuscitation failed - Patient's heart is missing.";
-  else if (heart.failing) result.reason = "Resuscitation failed - Patient's heart too damaged.";
-  else if (!getOrgan(h, "brain")) result.reason = "Resuscitation failed - No brain activity detected.";
-});
-
 registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
 registerType("/obj/item/organ/brain/alien", AlienBrain);

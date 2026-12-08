@@ -29,7 +29,8 @@ import { researchedDesignIds, station as researchStation } from "../research/res
 import { Slime } from "../mobs/slime";
 import { dismember } from "../mobs/limbs";
 import { diseasesOf } from "../disease/disease";
-import { findGhost, Paddles } from "./medical";
+import { findGhost } from "./medical";
+import { Paddles } from "./defib";
 import { messageAdmins } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
@@ -1214,10 +1215,8 @@ registerStep("/datum/surgery_step/pacify", {
 registerStep("/datum/surgery_step/revive", {
   toolCheck: (_s, user, tool) => {
     if (tool instanceof Paddles) {
-      const unit = tool.unit;
-      const wielded = (tool as Paddles & { wielded?: boolean }).wielded ?? true;
-      if (!unit?.cell || unit.cell.charge < 1000 || !wielded || Date.now() < unit.cooldown || tool.busy) {
-        user.toChat(`<span class='warning'>You need to wield both paddles, and ${e(unit?.name ?? "the defibrillator")} must be powered!</span>`);
+      if ((tool.reqDefib && !tool.defib?.powered) || !tool.wielded || tool.cooldown || tool.busy) {
+        user.toChat(`<span class='warning'>You need to wield both paddles, and ${e(tool.defib?.name ?? "")} must be powered!</span>`);
         return false;
       }
     }

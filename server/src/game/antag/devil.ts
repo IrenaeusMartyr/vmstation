@@ -1554,8 +1554,9 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
 world.events.on("examineLiving", (m: Living, lines: string[]) => {
   if (m.stat === Stat.Dead && isHellbound(m)) lines.push("<span class='warning'>The soul seems to have been ripped out of this body.  Revival is impossible.</span>");
 });
-world.events.on("defibCheck", (m: Living, out: { reason: string | null }) => {
-  if (isHellbound(m)) out.reason = "Resuscitation failed - Patient's soul has been claimed. Further attempts futile.";
+// The defibrillator asks (medical/defib.ts)
+world.events.on("hellboundCheck", (m: Mob, out: { hellbound: boolean }) => {
+  if (isHellbound(m)) out.hellbound = true;
 });
 
 // ---- the demonic pitchfork ----

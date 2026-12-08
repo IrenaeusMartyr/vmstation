@@ -8,12 +8,10 @@ import { NODROP, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Machinery } from "../machinery/machinery";
-import { Defibrillator } from "./medical";
+import { Defibrillator } from "./defib";
 import { security, SEC_LEVELS } from "../announce";
 import { Carbon } from "../mobs/human";
 
-/** what a revive costs, so what counts as "powered" */
-const REVIVE_COST = 1000;
 const redAlert = () => SEC_LEVELS.indexOf(security.level) >= SEC_LEVELS.indexOf("red");
 
 export class DefibMount extends Machinery {
@@ -40,8 +38,7 @@ export class DefibMount extends Machinery {
     }
     return l;
   }
-  override process(seconds: number) {
-    const r = undefined;
+  override process(_seconds: number) {
     const cell = this.defib?.cell;
     if (cell && cell.charge < cell.maxcharge && this.isOperational()) {
       this.usePowerOnce(200);
@@ -49,18 +46,14 @@ export class DefibMount extends Machinery {
       cell.give(180);
       this.updateIcon();
     }
-    // the paddles snap back if their holder walks away from the mount
-    const paddles = this.defib?.paddles;
-    const holder = paddles && paddles.loc !== this.defib ? paddles.holder : null;
-    if (holder && !holder.adjacent(this)) this.defib!.retractPaddles();
-    return r;
+    return undefined;
   }
   override buildOverlays(): Overlay[] {
     const o: Overlay[] = [];
     const d = this.defib;
     if (!d) return o;
     o.push({ icon: this.icon, state: "defib" });
-    if (d.cell && d.cell.charge >= REVIVE_COST) {
+    if (d.powered && d.cell) {
       o.push({ icon: this.icon, state: d.safety ? "online" : "emagged" });
       o.push({ icon: this.icon, state: `charge${Math.ceil((d.cell.charge / d.cell.maxcharge) * 4) * 25}` });
     }
@@ -75,7 +68,7 @@ export class DefibMount extends Machinery {
     const p = this.defib.paddles;
     if (!p) return true;
     if (p.loc !== this.defib) return user.toChat(`<span class='warning'>${p.holder === user ? "You are already" : "Someone else is"} holding ${e(this.defib.name)}'s paddles!</span>`), true;
-    if (user.putInHands(p, false)) this.defib.on = true;
+    user.putInHands(p, false);
     return true;
   }
   override async attackBy(item: Item, user: Mob) {
@@ -89,7 +82,7 @@ export class DefibMount extends Machinery {
       return true;
     }
     if (this.defib && item === this.defib.paddles) {
-      this.defib.retractPaddles();
+      this.defib.paddles.snapBack();
       return true;
     }
     const id = (item as Item & { getId?(): (Item & { access: number[] }) | null }).getId?.();
