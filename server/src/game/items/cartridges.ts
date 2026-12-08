@@ -213,8 +213,8 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
       ] };
     }
     case "news":
-      return { title: "Newscaster Access", rows: newsNetwork.channels.length ? newsNetwork.channels.flatMap((ch) => [{ text: `<b>${e(ch.name)}</b> by ${e(ch.author)}${ch.censored ? " <i>(D-Notice)</i>" : ""}` },
-        ...(ch.censored ? [] : ch.messages.slice(-3).map((m) => ({ text: `- ${m.censorBody ? "[REDACTED]" : e(m.body)} <i>(${m.censorAuthor ? "[REDACTED]" : e(m.author)}, ${e(m.time)})</i>` })))]) : [{ text: "No feed channels found active." }] };
+      return { title: "Newscaster Access", rows: newsNetwork.channels.length ? newsNetwork.channels.flatMap((ch) => [{ text: `<b>${ch.channelName}</b> by ${e(ch.returnAuthor(-1))}${ch.censored ? " <i>(D-Notice)</i>" : ""}` },
+        ...(ch.censored ? [] : ch.messages.slice(-3).map((m) => ({ text: `- ${m.returnBody(-1)} <i>(${e(m.returnAuthor(-1))}, ${m.timeStamp})</i>` })))]) : [{ text: "No feed channels found active." }] };
     case "atmos": {
       const air = airOf(user.getTurf());
       if (!air) return { title: "Atmospheric Readings", rows: [{ text: "Unable to obtain a reading." }] };

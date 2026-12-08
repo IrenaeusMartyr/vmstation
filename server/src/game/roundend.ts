@@ -188,24 +188,24 @@ function gatherNewscaster(): void {
   const fileData: Record<string, unknown> = {};
   newsNetwork.channels.forEach((channel, i) => {
     fileData[String(i + 1)] = {
-      "channel name": channel.name,
+      "channel name": channel.channelName,
       author: channel.author,
       censored: channel.censored ? 1 : 0,
-      "author censored": channel.censorAuthor ? 1 : 0,
+      "author censored": channel.authorCensor ? 1 : 0,
       messages: channel.messages.map((message) => ({
         author: message.author,
-        "time stamp": message.time,
-        censored: message.censorBody ? 1 : 0,
-        "author censored": message.censorAuthor ? 1 : 0,
-        "photo file": message.photo ? `photo_${message.id}` : "",
-        "photo caption": message.photo?.caption ?? "",
+        "time stamp": message.timeStamp,
+        censored: message.bodyCensor ? 1 : 0,
+        "author censored": message.authorCensor ? 1 : 0,
+        "photo file": message.photoFile,
+        "photo caption": message.caption,
         body: message.body,
-        comments: message.comments.map((comment) => ({ author: comment.author, "time stamp": comment.time, body: comment.body })),
+        comments: message.comments.map((comment) => ({ author: comment.author, "time stamp": comment.timeStamp, body: comment.body })),
       })),
     };
   });
-  const wanted = newsNetwork.wanted;
-  if (wanted.active) fileData.wanted = { author: wanted.scannedUser, criminal: wanted.criminal, description: wanted.body, "photo file": wanted.photo ? "wanted_photo" : "" };
+  const wanted = newsNetwork.wantedIssue;
+  if (wanted.active) fileData.wanted = { author: wanted.scannedUser ?? "", criminal: wanted.criminal ?? "", description: wanted.body ?? "", "photo file": wanted.photoFile };
   writeLogJson("newscaster.json", fileData);
 }
 

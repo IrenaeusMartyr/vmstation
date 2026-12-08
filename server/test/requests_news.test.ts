@@ -1,5 +1,6 @@
 // Requests consoles (requests_console.dm) and newscasters: the screens, writing and authenticating a message, its
-// delivery and alerts, silence and extreme priority, ore updates, emergencies and announcements; then the tabloid
+// delivery and alerts, silence and extreme priority, ore updates, emergencies and announcements; then newscasters
+// (newscaster.dm): channels, stories, comments, censorship, D-Notices, the wanted issue and the printed paper
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -109,28 +110,74 @@ test("requests consoles and the news", async () => {
   assert.ok(!a.announceAuth);
   id.access = [];
 
-  // Newscaster
+  // Newscaster: a channel by the ID worn, a story in markdown, a comment, then the security unit's tools
+  const { NewsScreen } = await import("../src/game/machinery/newscaster");
+  prompts.alert = async () => "Confirm";
   const n = world.spawn<any>("/obj/machinery/newscaster", floor);
   n.stat = 0;
   assert.ok(n instanceof Newscaster);
   h.equipToSlot(id, "wear_id", true);
-  n.uiAct(h, "createChannel", { name: "Honk Times", locked: true });
-  assert.ok(newsNetwork.channels.some((c: any) => c.name === "Honk Times" && c.author === "Spess Man (Clown)"));
-  n.uiAct(h, "submit", { channel: "Honk Times", body: "clown elected captain" });
-  const ch = newsNetwork.channels.find((c: any) => c.name === "Honk Times") as any;
-  assert.equal(ch.messages.length, 1);
+  assert.ok(n.uiData(h).html.includes("The newscaster recognises you as: <FONT COLOR='green'>Spess Man (Clown)</FONT>"));
+  await n.uiAct(h, "create_channel", {});
+  prompts.text = async () => "  Honk <Times>";
+  await n.uiAct(h, "set_channel_name", {});
+  assert.equal(n.channelName, "Honk &lt;Times&gt;", "encoded and trimmed");
+  await n.uiAct(h, "submit_new_channel", {});
+  assert.equal(n.screen, NewsScreen.ChannelCreated);
+  const ch = newsNetwork.channels.find((c: any) => c.channelName === "Honk &lt;Times&gt;") as any;
+  assert.equal(ch.author, "Spess Man (Clown)");
+  // A second channel under the same name: refused, with the reasons
+  await n.uiAct(h, "setScreen", { s: NewsScreen.CreateChannel });
+  prompts.text = async () => "Honk Daily";
+  await n.uiAct(h, "set_channel_name", {});
+  await n.uiAct(h, "submit_new_channel", {});
+  assert.equal(n.screen, NewsScreen.ChannelError);
+  assert.ok(n.uiData(h).html.includes("There is already a Feed channel under your name."));
+
+  await n.uiAct(h, "setScreen", { s: NewsScreen.Main });
+  await n.uiAct(h, "create_feed_story", {});
+  prompts.choose = async (_u: any, _t: string, options: string[]) => options.find((o) => o.startsWith("Honk")) ?? null;
+  await n.uiAct(h, "set_channel_receiving", {});
+  prompts.text = async () => "clown *elected* captain";
+  await n.uiAct(h, "set_new_message", {});
+  await n.uiAct(h, "submit_new_message", {});
+  assert.equal(n.screen, NewsScreen.StorySubmitted);
+  assert.equal(ch.messages[0].body, '<font face="Verdana">clown <i>elected</i> captain</font>');
   assert.ok(n.alert, "breaking news light");
-  n.uiAct(h, "comment", { channel: "Honk Times", id: ch.messages[0].id, body: "fake news" });
-  assert.equal(ch.messages[0].comments.length, 1);
-  // The clown can't put out a wanted issue
-  assert.equal(n.uiAct(h, "wanted", { criminal: "the hos", body: "stole my horn" }), false);
-  id.access = [1];
-  n.uiAct(h, "wanted", { criminal: "the hos", body: "stole my horn" });
-  assert.ok(newsNetwork.wanted.active);
-  assert.equal(n.iconState, "newscaster_wanted");
-  const paper = n.paperRemaining;
-  n.uiAct(h, "print", {});
-  assert.equal(n.paperRemaining, paper - 1);
+  await n.uiAct(h, "show_channel", { ref: ch.ref });
+  prompts.text = async () => "fake news";
+  await n.uiAct(h, "new_comment", { ref: ch.messages[0].ref });
+  assert.equal(ch.messages[0].comments[0].body, "fake news");
+  assert.ok(n.uiData(h).html.includes("1 comment<"));
+
+  // Print a paper, then censor the story: the paper keeps it as printed
+  await n.uiAct(h, "print_paper", {});
+  assert.equal(n.screen, NewsScreen.Printed);
   const np = n.getTurf()!.contents.find((c: any) => c.isType("/obj/item/newspaper")) as any;
-  assert.ok(np && np.wanted?.criminal === "the hos");
+  n.securityCaster = true;
+  await n.uiAct(h, "pick_censor_channel", { ref: ch.ref });
+  await n.uiAct(h, "censor_channel_story_body", { ref: ch.messages[0].ref });
+  assert.equal(ch.messages[0].returnBody(-1), "[REDACTED]");
+  np.uiAct(h, "next_page");
+  np.uiAct(h, "next_page");
+  assert.equal(np.currPage, 2);
+  assert.ok(np.uiData(h).html.includes("clown <i>elected</i> captain"), "printed before the censor");
+
+  // A D-Notice, then the wanted issue
+  await n.uiAct(h, "pick_d_notice", { ref: ch.ref });
+  await n.uiAct(h, "toggle_d_notice", { ref: ch.ref });
+  assert.ok(ch.censored);
+  await n.uiAct(h, "menu_wanted", {});
+  prompts.text = async () => "the hos";
+  await n.uiAct(h, "set_wanted_name", {});
+  prompts.text = async () => "stole my horn";
+  await n.uiAct(h, "set_wanted_desc", {});
+  await n.uiAct(h, "submit_wanted", { n: 1 });
+  assert.equal(n.screen, NewsScreen.WantedPublished);
+  assert.ok(newsNetwork.wantedIssue.active);
+  assert.equal(n.iconState, "newscaster_wanted");
+  // Out of paper
+  n.paperRemaining = 0;
+  await n.uiAct(h, "print_paper", {});
+  assert.equal(n.screen, NewsScreen.NoPaper);
 });

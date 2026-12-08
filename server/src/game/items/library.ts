@@ -303,7 +303,7 @@ export class BookManagement extends Computer implements UIHost {
       case "newspost": {
         const b = this.scanner?.cache;
         if (!b) break;
-        if (!newsNetwork.channels.some((c) => c.name === "Nanotrasen Book Club")) newsNetwork.createChannel("Nanotrasen Book Club", "Library", false);
+        if (!newsNetwork.channels.some((c) => c.channelName === "Nanotrasen Book Club")) newsNetwork.createChannel("Nanotrasen Book Club", "Library", false);
         newsNetwork.submitArticle(b.content, b.name, "Nanotrasen Book Club");
         await prompts.alert(user, "Upload complete. Your uploaded title is now available on station newscasters.", "", ["Ok"]);
         break;

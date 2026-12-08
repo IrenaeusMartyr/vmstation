@@ -3,6 +3,7 @@
 import type { UIWindowPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
+import { paintPicture, type PictureData } from "./picture";
 
 export interface WinCtx {
   id: string;
@@ -202,6 +203,15 @@ function browsePage(c: WinCtx) {
     }
     c.act(a.dataset.act!, params);
   });
+  // browse_rsc()'d photos: canvases naming a picture sent alongside, drawn at the width asked for
+  const pictures = (c.data?.pictures ?? {}) as Record<string, PictureData>;
+  for (const canvas of page.querySelectorAll<HTMLCanvasElement>("canvas[data-picture]")) {
+    const pic = pictures[canvas.dataset.picture!];
+    if (!pic) continue;
+    canvas.style.width = `${canvas.getAttribute("width") ?? 180}px`;
+    canvas.style.imageRendering = "pixelated";
+    void paintPicture(canvas, pic, 1);
+  }
   c.body.append(page);
 }
 registerWindow("browse", browsePage);

@@ -24,13 +24,13 @@ export function priorityAnnounce(text: string, title = "", sound: string | null 
     if (title) announcement += `<br><h2 class='alert'>${escapeHtml(title)}</h2>`;
   } else if (type === AnnounceType.Captain) {
     announcement += "<h1 class='alert'>Captain Announces</h1>";
-    world.events.emit("newsArticle", text, "Captain's Announcement", "Station Announcements");
+    world.events.emit("newsArticle", escapeHtml(text), "Captain's Announcement", "Station Announcements");
   } else {
     announcement += `<h1 class='alert'>${senderOverride ? escapeHtml(senderOverride) : `${escapeHtml(commandName())} Update`}</h1>`;
     if (title) announcement += `<br><h2 class='alert'>${escapeHtml(title)}</h2>`;
     if (!senderOverride) {
-      if (title === "") world.events.emit("newsArticle", text, "Central Command Update", "Station Announcements");
-      else world.events.emit("newsArticle", `${title}<br><br>${text}`, "Central Command", "Station Announcements");
+      if (title === "") world.events.emit("newsArticle", escapeHtml(text), "Central Command Update", "Station Announcements");
+      else world.events.emit("newsArticle", `${escapeHtml(title)}<br><br>${escapeHtml(text)}`, "Central Command", "Station Announcements");
     }
   }
   announcement += `<br><span class='alert'>${escapeHtml(text).replace(/\n/g, "<br>")}</span><br><br>`;

@@ -114,9 +114,13 @@ test("photography", async () => {
   newsNetwork.createChannel("Station Pics", "Test", false);
   const nc = world.spawn<any>("/obj/machinery/newscaster", floor);
   nc.stat = 0;
-  nc.uiAct(h, "submit", { channel: "Station Pics", body: "look at this", photo: true });
-  const story = newsNetwork.channels.find((c: any) => c.name === "Station Pics")!.messages[0];
-  assert.ok(story.photo, "story has the photo");
+  await nc.uiAct(h, "set_attachment", {});
+  nc.scannedUser = "Test";
+  nc.msg = "look at this";
+  nc.channelName = "Station Pics";
+  newsNetwork.submitArticle(nc.msg, "Test", "Station Pics", nc.picture);
+  const story = newsNetwork.channels.find((c: any) => c.channelName === "Station Pics")!.messages[0];
+  assert.ok(story.img, "story has the photo");
   nc.qdel();
 
   // Framed and hung, then cut out (the frame's already empty when it says what was cut away)

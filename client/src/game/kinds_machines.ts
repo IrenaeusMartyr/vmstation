@@ -1,7 +1,8 @@
 // Windows for machines: apc, smes, canister, air alarm, radio
 import { h } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
-import { iconImg, iconDataUrl } from "./icons";
+import { iconImg } from "./icons";
+import { paintPicture } from "./picture";
 
 function bar(pct: number, color = "") {
   return h("div", { class: "bar" }, h("div", { style: `width:${Math.max(0, Math.min(100, pct))}%;${color ? `background:${color}` : ""}` }));
@@ -406,71 +407,6 @@ registerWindow("assembly", (c) => {
   } else c.body.append(h("div", { class: "dim" }, "Nothing to configure."));
 });
 
-// Newscaster: read channels, post, comment, wanted issues, censorship (security units), print the Griffon
-registerWindow("newscaster", (c) => {
-  const d = c.data;
-  const redraw = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
-  c.state.tab ??= "read";
-  const tabs = ["read", "submit", "channel", ...(d.canWanted ? ["wanted"] : [])];
-  const names: Record<string, string> = { read: "View Feed Channels", submit: "Submit Story", channel: "Create Channel", wanted: "Wanted Issue" };
-  c.body.append(
-    h("div", { class: "dim" }, `Welcome, ${d.user}. ${d.paper} sheets of paper left.`),
-    h("div", { class: "row" }, ...tabs.map((t) => h("button", { class: c.state.tab === t ? "selected" : "", onclick: () => { c.state.tab = t; redraw(); } }, names[t])), h("button", { onclick: () => c.act("print") }, "Print Newspaper")),
-  );
-  if (d.wanted.active) c.body.append(h("div", { class: "section", style: "border:1px solid #c33" }, h("b", { class: "bad" }, `WANTED: ${d.wanted.criminal}`), h("div", null, d.wanted.body), h("div", { class: "dim" }, `Issued by ${d.wanted.scannedUser}`), d.wanted.hasPhoto ? h("button", { onclick: () => c.act("viewphoto", { wanted: true }) }, "View photo") : ""));
-  const channelSelect = (key: string) => {
-    const s = h("select", { "data-key": key }, ...d.channels.map((ch: any) => h("option", { value: ch.name }, ch.name))) as HTMLSelectElement;
-    if (c.state[key]) s.value = c.state[key];
-    s.addEventListener("change", () => (c.state[key] = s.value));
-    return s;
-  };
-  const area = (key: string, ph: string, height = 80) => {
-    const a = h("textarea", { "data-key": key, placeholder: ph, style: `width:100%;height:${height}px` }) as HTMLTextAreaElement;
-    a.value = c.state[key] ?? "";
-    a.addEventListener("input", () => (c.state[key] = a.value));
-    return a;
-  };
-  if (c.state.tab === "read") {
-    const cur = d.channels.find((ch: any) => ch.name === c.state.view);
-    if (!cur) {
-      for (const ch of d.channels) c.body.append(h("div", { class: "row" }, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.state.view = ch.name; redraw(); } }, ch.name), ch.censored ? h("span", { class: "bad" }, " ***") : "", h("span", { class: "dim" }, ` (${ch.messages.length})`)));
-      return;
-    }
-    c.body.append(h("div", { class: "row" }, h("button", { onclick: () => { c.state.view = null; redraw(); } }, "Back"), h("b", null, ` ${cur.name}`), h("span", { class: "dim" }, ` [created by: ${cur.author}]`)));
-    if (d.security) c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "dnotice" }) }, cur.censored ? "Lift D-Notice" : "Issue D-Notice"), h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "channelAuthor" }) }, cur.censorAuthor ? "Uncensor author" : "Censor author")));
-    if (cur.censored && !d.security) c.body.append(h("div", { class: "bad" }, "ATTENTION: This channel has been deemed as threatening to the welfare of the station, and marked with a Nanotrasen D-Notice."));
-    if (!cur.messages.length) c.body.append(h("div", { class: "dim" }, "No feed messages found in channel..."));
-    for (const m of [...cur.messages].reverse()) {
-      const box = h("div", { class: "section" }, h("div", null, `-${m.body}`), m.hasPhoto ? h("button", { onclick: () => c.act("viewphoto", { channel: cur.name, id: m.id }) }, "View photo") : "", h("div", { class: "dim" }, `[Story by ${m.author} - ${m.time}]`));
-      if (d.security) box.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "author", id: m.id }) }, m.censorAuthor ? "Uncensor author" : "Censor author"), h("button", { onclick: () => c.act("censor", { channel: cur.name, what: "body", id: m.id }) }, m.censorBody ? "Uncensor story" : "Censor story")));
-      for (const cm of m.comments) box.append(h("div", { style: "margin-left:12px" }, h("span", { class: "dim" }, `${cm.author} (${cm.time}): `), cm.body));
-      if (!m.locked) {
-        const inp = h("input", { "data-key": `cm${m.id}`, placeholder: "comment...", style: "width:70%" }) as HTMLInputElement;
-        box.append(h("div", { class: "row" }, inp, h("button", { onclick: () => c.act("comment", { channel: cur.name, id: m.id, body: inp.value }) }, "Post")));
-      }
-      c.body.append(box);
-    }
-  } else if (c.state.tab === "submit") {
-    const ch = channelSelect("subCh");
-    const body = area("subBody", "Message body");
-    const allow = h("input", { type: "checkbox", checked: true }) as HTMLInputElement;
-    const photo = h("input", { type: "checkbox", disabled: !d.heldPhoto }) as HTMLInputElement;
-    c.body.append(h("div", { class: "row" }, "Channel: ", ch), body, h("label", null, allow, " Allow comments"), h("label", { style: "margin-left:10px" }, photo, d.heldPhoto ? ` Attach ${d.heldPhoto}` : " (hold a photo to attach it)"),
-      h("div", null, h("button", { onclick: () => { c.act("submit", { channel: ch.value, body: body.value, comments: allow.checked, photo: photo.checked }); c.state.subBody = ""; } }, "Submit")));
-  } else if (c.state.tab === "channel") {
-    const name = h("input", { "data-key": "chName", placeholder: "Channel name", value: c.state.chName ?? "" }) as HTMLInputElement;
-    name.addEventListener("input", () => (c.state.chName = name.value));
-    const lock = h("input", { type: "checkbox" }) as HTMLInputElement;
-    c.body.append(h("div", { class: "row" }, name), h("label", null, lock, " Only I can post (locked)"), h("div", null, h("button", { onclick: () => { c.act("createChannel", { name: name.value, locked: lock.checked }); c.state.chName = ""; } }, "Create Channel")));
-  } else if (c.state.tab === "wanted") {
-    const crim = h("input", { "data-key": "wCrim", placeholder: "Criminal name", value: c.state.wCrim ?? "" }) as HTMLInputElement;
-    crim.addEventListener("input", () => (c.state.wCrim = crim.value));
-    const body = area("wBody", "Description of crimes");
-    const wphoto = h("input", { type: "checkbox", disabled: !d.heldPhoto }) as HTMLInputElement;
-    c.body.append(h("div", { class: "row" }, crim), body, h("label", null, wphoto, d.heldPhoto ? ` Attach ${d.heldPhoto}` : " (hold a photo to attach it)"), h("div", { class: "row" }, h("button", { onclick: () => c.act("wanted", { criminal: crim.value, body: body.value, photo: wphoto.checked }) }, d.wanted.active ? "Edit Wanted Issue" : "Publish Wanted Issue"), d.wanted.active ? h("button", { onclick: () => c.act("clearWanted") }, "Take Down Wanted Issue") : ""));
-  }
-});
-
 // Identification console: two card slots, login, job assignment, access by region, job slots, manifest
 registerWindow("idconsole", (c) => {
   const d = c.data;
@@ -797,25 +733,8 @@ registerWindow("tcommslogs", (c) => {
 // Photos: the server sends what everything looked like, we paint it
 registerWindow("photo", (c) => {
   const p = c.data.picture;
-  const scale = 2;
-  const canvas = h("canvas", { width: String(p.w * 32 * scale), height: String(p.h * 32 * scale), style: "image-rendering:pixelated; background:#000; display:block; margin:0 auto" }) as HTMLCanvasElement;
-  const ctx = canvas.getContext("2d")!;
-  ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  void (async () => {
-    for (const a of p.atoms) {
-      const url = await iconDataUrl(a.icon, a.state, a.dir, a.overlays ?? [], a.color);
-      if (!url) continue;
-      const img = new Image();
-      await new Promise<void>((r) => { img.onload = () => r(); img.onerror = () => r(); img.src = url; });
-      ctx.globalAlpha = (a.alpha ?? 255) / 255;
-      const x = (a.x * 32 + (a.px ?? 0)) * scale;
-      const y = ((p.h - 1 - a.y) * 32 - (a.py ?? 0)) * scale - (img.height - 32) * scale;
-      ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-    }
-    ctx.globalAlpha = 1;
-  })();
+  const canvas = h("canvas", { style: "image-rendering:pixelated; background:#000; display:block; margin:0 auto" }) as HTMLCanvasElement;
+  void paintPicture(canvas, p, 2);
   // What's written on the back
   const scribble = c.data.scribble as string | null | undefined;
   c.body.append(canvas, scribble ? h("div", { style: "margin-top:6px" }, "Written on the back:", h("br"), h("i", null, scribble)) : "");
