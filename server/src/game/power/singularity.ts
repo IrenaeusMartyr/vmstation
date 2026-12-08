@@ -520,6 +520,8 @@ export class Singularity extends Obj {
       this.lightRange = 10;
     }
     if (a instanceof Living) {
+      // true_devil/singularity_act(): an arch devil is beyond it
+      if (a.isType("/mob/living/carbon/true_devil") && (a as Living & { ascended?: boolean }).ascended) return 0;
       // Engineers taste better. The clown is a gamble
       const job = (a as Living & { mind?: { assignedRole?: string } }).mind?.assignedRole;
       const gain = job === "Station Engineer" ? 100 : job === "Clown" ? rand(-300, 300) : 20;

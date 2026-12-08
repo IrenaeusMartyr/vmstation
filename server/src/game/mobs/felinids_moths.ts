@@ -83,6 +83,8 @@ const ONE_ATMOSPHERE = 101.325;
 addSpecies(speciesBase({
   id: "moth",
   name: "Mothman",
+  // Flyswatters deal 10x damage to moths
+  checkSpeciesWeakness: (weapon) => (weapon.isType("/obj/item/melee/flyswatter") ? 9 : 0),
   greyscale: false,
   sayMod: "flutters",
   // NOEYESPRITES

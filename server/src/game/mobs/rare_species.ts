@@ -315,6 +315,8 @@ export { drainVictim };
 addSpecies(speciesBase({
   id: "vampire",
   name: "Vampire",
+  // Whips deal 2x damage to vampires
+  checkSpeciesWeakness: (weapon) => (weapon.isType("/obj/item/nullrod/whip") ? 1 : 0),
   limbsId: "human",
   useSkinTone: true,
   hasHair: true,

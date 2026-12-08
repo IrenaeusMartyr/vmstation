@@ -36,6 +36,8 @@ export const SLOT_HEAD = 1 << 6;
 
 /** item_flags DROPDEL: deleted the moment it's dropped */
 export const DROPDEL = 1 << 6;
+/** item_flags ABSTRACT: technically an item, but used for other things (hand auras, grabs) */
+export const ABSTRACT = 1 << 9;
 export const SLOT_FEET = 1 << 7;
 export const SLOT_ID = 1 << 8;
 export const SLOT_BELT = 1 << 9;

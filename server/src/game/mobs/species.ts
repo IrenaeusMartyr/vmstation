@@ -103,6 +103,8 @@ export interface Species {
   onEmp?(h: Human, severity: number): void;
   /** COMSIG_ATOM_EMAG_ACT on the body: return true if something happened */
   onEmag?(h: Human, user: import("../../engine/mob").Mob | null): boolean;
+  /** check_species_weakness(): added onto the body's weakness multiplier for a weapon */
+  checkSpeciesWeakness?(weapon: import("../../engine/item").Item, attacker: import("../../engine/mob").Mob): number;
 }
 
 const PUNCH_SOUNDS = ["sound/weapons/punch1.ogg", "sound/weapons/punch2.ogg", "sound/weapons/punch3.ogg", "sound/weapons/punch4.ogg"];
@@ -218,6 +220,8 @@ add(base({
 add(base({
   id: "fly",
   name: "Flyperson",
+  // Flyswatters deal 30x damage to flypeople
+  checkSpeciesWeakness: (weapon) => (weapon.isType("/obj/item/melee/flyswatter") ? 29 : 0),
   greyscale: false,
   sexes: false,
   hasHair: false,

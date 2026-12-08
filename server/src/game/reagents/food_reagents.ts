@@ -373,7 +373,7 @@ class SodiumchlorideReagent extends ConsumableReagent {
   override type = "/datum/reagent/consumable/sodiumchloride";
 
   override reactionMob(M: Living, _method = ReagentMethod.Touch, _reacVolume = 0, _showMessage = true, _touchProtection = 0): boolean {
-    if (M instanceof Human && hasBane(M, "salt")) {
+    if (M instanceof Living && hasBane(M, "salt")) {
       disruptSpells(M, -200);
     }
     return true;

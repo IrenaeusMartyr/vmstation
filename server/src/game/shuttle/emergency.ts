@@ -132,16 +132,17 @@ class ShuttleSubsystem extends Subsystem {
   }
 
   // ---- the emergency shuttle ----
-  call(reason: string, by: string) {
+  /** request(): a set coefficient (the arch devil's 0.3) replaces the alert level's */
+  call(reason: string, by: string, setCoefficient?: number) {
     if (!this.emergency || (this.mode !== "idle" && this.mode !== "recalled")) return false;
     if (this.lockdown) return false;
     const red = security.level === "red" || security.level === "delta";
-    const time = red ? CALL_TIME / 2 : CALL_TIME;
+    const time = setCoefficient !== undefined ? CALL_TIME * setCoefficient : red ? CALL_TIME / 2 : CALL_TIME;
     this.mode = "called";
     this.timerEnd = world.time + time;
     this.callReason = reason;
     log(LogCategory.Game, `${by} called the emergency shuttle: ${reason}`);
-    priorityAnnounce(`The emergency shuttle has been called. ${red ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${timeText(time * 100)}.${reason ? `\n\nNature of emergency:\n\n${reason}` : ""}`, "", "sound/ai/shuttlecalled", AnnounceType.Priority);
+    priorityAnnounce(`The emergency shuttle has been called. ${red && setCoefficient === undefined ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${timeText(time * 100)}.${reason ? `\n\nNature of emergency:\n\n${reason}` : ""}`, "", "sound/ai/shuttlecalled", AnnounceType.Priority);
     return true;
   }
 

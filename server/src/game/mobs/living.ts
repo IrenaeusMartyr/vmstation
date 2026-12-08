@@ -998,6 +998,13 @@ export class Living extends Mob {
     return false;
   }
 
+  /** has_bane() and check_devil_bane_multiplier(), supplied by the devil antagonist */
+  static devilBaneHook: ((L: Living, weapon: Item, attacker: Mob) => number) | null = null;
+  /** check_weakness(): the multiplier for a weapon's damage (not a boolean) */
+  checkWeakness(weapon: Item, attacker: Mob): number {
+    return Living.devilBaneHook?.(this, weapon, attacker) ?? 1;
+  }
+
   override attackedBy(item: Item, user: Mob) {
     if (item.force > 0 && user !== this && this.checkShields(user, item.force, `the ${escapeHtml(item.name)}`, "melee", item.armourPenetration)) {
       user.doAttackAnimation(this, item);
@@ -1013,7 +1020,8 @@ export class Living extends Mob {
     user.doAttackAnimation(this, item);
     user.changeNextMove(8); // CLICK_CD_MELEE
     const armor = this.getArmor(zone, "melee") - item.armourPenetration;
-    this.applyDamage(item.force, item.damtype === "fire" ? "burn" : (item.damtype as DamageKind), zone, Math.max(0, armor));
+    const weakness = this.checkWeakness(item, user);
+    this.applyDamage(item.force * weakness, item.damtype === "fire" ? "burn" : (item.damtype as DamageKind), zone, Math.max(0, armor));
     item.playSound(item.hitsound ?? "sound/weapons/genhit1.ogg", 50, true);
     this.visibleMessage(
       `<span class='danger'>${escapeHtml(this.name)} has been ${verb} ${zoneText(zone)}with ${escapeHtml(item.name)} by ${escapeHtml(user.name)}!</span>`,

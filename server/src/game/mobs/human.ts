@@ -73,6 +73,10 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 const DISGUST_LEVEL_MAXEDOUT = 150;
 
 export class Carbon extends Living {
+  /** handle_breathing() does anything at all */
+  needsToBreathe(): boolean {
+    return true;
+  }
   /** flash_act(): the eyes take damage from a flash they aren't protected against */
   /** carbon/death(): breathing stops, and the death gasp unless gibbed */
   override death(gibbed = false) {
@@ -691,6 +695,10 @@ export class Human extends Carbon {
     this.updateIcon();
   }
 
+  /** check_weakness(): the species' weakness on top */
+  override checkWeakness(weapon: Item, attacker: Mob): number {
+    return super.checkWeakness(weapon, attacker) + (this.species?.checkSpeciesWeakness?.(weapon, attacker) ?? 0);
+  }
   /** deathsound: set_species() gives the body its species' death sound, played with the death gasp */
   get deathsound(): string | null {
     return this.species?.deathsound ?? null;

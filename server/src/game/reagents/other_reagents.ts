@@ -600,7 +600,7 @@ class IronReagent extends Reagent {
   }
 
   override reactionMob(M: Living, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
-    if (M instanceof Human && hasBane(M, "iron") && this.holder && this.holder.chemTemp < 100) { // COLD iron.
+    if (M instanceof Carbon && hasBane(M, "iron") && this.holder && this.holder.chemTemp < 100) { // COLD iron.
       M.reagents.add("/datum/reagent/toxin", reacVolume);
     }
     return super.reactionMob(M, method, reacVolume, showMessage, touchProtection);
@@ -613,7 +613,7 @@ class SilverReagent extends Reagent {
   override type = "/datum/reagent/silver";
 
   override reactionMob(M: Living, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
-    if (M instanceof Human && hasBane(M, "silver")) {
+    if (M instanceof Carbon && hasBane(M, "silver")) {
       M.reagents.add("/datum/reagent/toxin", reacVolume);
     }
     return super.reactionMob(M, method, reacVolume, showMessage, touchProtection);

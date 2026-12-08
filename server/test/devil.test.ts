@@ -30,8 +30,14 @@ test("devils", async () => {
 
   // A devil with a true name and four rules
   const devilBody = human(0, "devil");
+  const devilChat: string[] = [];
+  devilBody.toChat = (m: string) => devilChat.push(m);
   const d = dv.makeDevil(devilBody, true)!;
   assert.ok(d.truename && dv.isDevil(devilBody), "a devil");
+  // on_gain() sleeps a second before the greeting and the powers
+  await new Promise((r) => setTimeout(r, 40));
+  assert.ok(devilChat.some((m) => m.includes(`You are ${d.truename}, an agent of hell, a devil.`) && m.includes("Convince the crew to sin, and embroiden Hell's grasp.")), "greeted");
+  assert.ok(d.antagMemory.startsWith(`Your devilic true name is ${d.truename}<br>`), "remembered");
   assert.ok(hasSpell(devilBody, "/obj/effect/proc_holder/spell/targeted/summon_contract") && hasSpell(devilBody, "/obj/effect/proc_holder/spell/aimed/fireball/hellish"), "with its starting powers");
   // The codex knows its true name
   assert.equal(dv.devilInfo(d.truename).bane, d.bane, "the codex reads the real devil");
@@ -89,8 +95,19 @@ test("devils", async () => {
   d.bane = "toolbox";
   const brute = devilBody.getBruteLoss();
   const toolbox = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(1));
-  world.events.emit("meleeHit", devilBody, toolbox, other, "chest");
-  assert.ok(devilBody.getBruteLoss() > brute, "the toolbox is its unmaking");
+  assert.equal(devilBody.checkWeakness(toolbox, other), 2.5, "check_weakness()");
+  other.intent = "harm";
+  devilBody.attackedBy(toolbox, other);
+  assert.equal(Math.round(devilBody.getBruteLoss() - brute), Math.round(toolbox.force * 2.5), "the toolbox is its unmaking");
+  // White clothes count by exact type
+  d.bane = "whiteclothes";
+  const scrubs = world.spawn<any>("/obj/item/clothing/under/color/white", at(1));
+  other.equipToSlot(scrubs, "w_uniform", true);
+  assert.equal(devilBody.checkWeakness(toolbox, other), 3, "pure white");
+  // A moth is weak to flyswatters
+  const moth = human(3, "moth");
+  moth.setSpecies("moth");
+  assert.equal(moth.checkWeakness(world.spawn<any>("/obj/item/melee/flyswatter", at(3)), other), 10, "ten times the damage");
 
   // Sin touch
   const sinner = human(1, "sinner");
@@ -125,6 +142,49 @@ test("devils", async () => {
     // The summoner dies: the friend goes back to hell
     summoner.death();
     assert.ok(friend.destroyed, "dusted");
+  }
+
+  // A true devil: a carbon made of hellfire, wearing the old body
+  {
+    const { Carbon, Human } = await import("../src/game/mobs/human");
+    const body = human(4, "truedevil");
+    const td = dv.makeDevil(body, false)!;
+    await new Promise((r) => setTimeout(r, 40));
+    for (let i = 0; i < 6; i++) td.souls.add(`bought${i}`);
+    td.addSoul("bought6");
+    await new Promise((r) => setTimeout(r, 120));
+    const D: any = td.current;
+    assert.ok(D instanceof dv.TrueDevil && D instanceof Carbon && !(D instanceof Human), "a true devil");
+    assert.equal(D.name, td.truename, "named for its true name");
+    assert.ok(D.oldform === body && body.loc === D, "wearing the old body");
+    assert.ok(D.faction.includes("hell"));
+    assert.ok(D.bodyparts.some((B: any) => B.isType("/obj/item/bodypart/chest/devil")), "devil bodyparts");
+    assert.ok(D.contents.some((o: any) => o.isType("/obj/item/organ/ears/invincible")), "invincible ears");
+    assert.equal(D.needsToBreathe(), false, "no need to breathe");
+    assert.ok(hasSpell(D, "/obj/effect/proc_holder/spell/targeted/sintouch"), "true devil powers");
+    const hud: any = D.hudData();
+    assert.equal(hud.kind, "devil");
+    assert.ok(hud.screenObjs!.some((o: any) => o.id === "devil_soul_counter" && o.text === "7" && o.state === "Devil-4"), "the soul counter");
+    // Explosions hurt, but flashes don't stop it
+    const b0 = D.getBruteLoss();
+    D.exAct(3);
+    assert.ok(D.getBruteLoss() - b0 >= 30, "a light blast");
+    td.bane = "salt";
+    assert.equal(D.flashAct(), false, "not blinded");
+    assert.equal(D.getEarProtection(), 2);
+    // Losing a soul drops it back into the blood lizard
+    td.removeSoul("bought6");
+    assert.equal(td.current, body, "back in the old body");
+    assert.ok(D.destroyed && body.loc === at(4), "the shell is gone, the body dropped where it stood");
+  }
+
+  // An imp, with its promotion to work towards
+  {
+    const imp = world.spawn<any>("/mob/living/simple_animal/imp", at(4));
+    assert.ok(imp.playstyleString.includes("You are an imp,"), "its playstyle");
+    imp.client = stub();
+    const A = mindOf(imp).addAntagDatum(new dv.ImpAntag())!;
+    assert.equal(A.objectives[0].explanationText, "Try to get a promotion to a higher devilic rank.");
   }
 
   // The event: a devil arrives on the shuttle in an assistant's clothes, and the occurrence is given back

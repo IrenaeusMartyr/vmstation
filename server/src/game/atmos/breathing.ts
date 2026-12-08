@@ -313,7 +313,7 @@ function carbonCheckBreath(C: Carbon, breath: GasMixture | null) {
 }
 
 world.events.on("handleBreathing", (m: Living, timesFired: number) => {
-  if (m instanceof Carbon && m.stat !== Stat.Dead) handleBreathing(m, timesFired);
+  if (m instanceof Carbon && m.stat !== Stat.Dead && m.needsToBreathe()) handleBreathing(m, timesFired);
 });
 
 function handleEnvironment(m: Living, seconds: number) {

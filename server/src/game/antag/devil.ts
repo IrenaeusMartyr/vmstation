@@ -7,14 +7,15 @@
 import { ionStorm, ADD_LAW_ONLY, ION_SILENT } from "../events/ion_storm";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, Stat } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Intent, Mob, Stat } from "../../engine/mob";
+import type { HudPacket } from "@vmstation/shared";
+import { Item, ABSTRACT } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Living } from "../mobs/living";
-import { Human, randomizeHuman } from "../mobs/human";
+import { Carbon, Human, randomizeHuman } from "../mobs/human";
 import { messageAdmins } from "../announce";
 import { setSoul } from "../spells/wizard_spells2";
 import { Observer, notifyGhosts } from "../mobs/observer";
@@ -23,9 +24,13 @@ import { fullyReplaceCharacterName } from "../mobs/naming";
 import { IdCard } from "../items/items";
 import { HostileAnimal } from "../mobs/simple";
 import { Paper } from "../items/paperwork";
-import { AntagDatum, allAntags, registerAntag } from "./antag";
+import { AntagDatum, allAntags, registerAntag, printPlayer, printObjectives } from "./antag";
+import { Silicon } from "../mobs/silicon";
+import { keyName } from "../investigate";
+import { prompts } from "../input";
+import { createInternalOrgans } from "../medical/organs";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
-import { Objective } from "./objective";
+import { GenericObjective, Objective } from "./objective";
 import { Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, mindRemoveSpell, spellsOf, TARGET_RANDOM } from "../spells/spell";
 import { ConjureItem, FireballSpell, SpellPacketSpell } from "../spells/wizard_spells";
 import { SmokeSpread } from "../effects/smoke";
@@ -136,6 +141,7 @@ const TRUE_THRESHOLD = 7;
 const ARCH_THRESHOLD = 12;
 const LOSS_PER_DEATH = 2;
 const DEVIL_RESURRECT_TIME = 600;
+const NUTRITION_LEVEL_FULL = 550;
 enum Form { Basic, BloodLizard, True, Arch }
 
 /** The codex's knowledge: real devils and the made-up ones the codex invents for wrong names (GLOB.allDevils) */
@@ -259,15 +265,12 @@ export class Devil extends AntagDatum {
   override type = "/datum/antagonist/devil";
   override name = "Devil";
   override roleColor = "#BB0000";
-  truename = randomDevilName();
-
-  override antagListingName(): string {
-    return `${super.antagListingName()}(${escapeHtml(this.truename)})`;
-  }
   obligation = pick(OBLIGATIONS);
   ban = pick(BANS);
   bane = pick(BANES);
   banish = pick(BANISHES);
+  truename = randomDevilName();
+  /** The ckeys of the souls it bought */
   souls = new Set<string>();
   reviveNumber = 0;
   form = Form.Basic;
@@ -277,82 +280,73 @@ export class Devil extends AntagDatum {
     const current = this.current;
     return current instanceof Living ? current : null;
   }
-  disruptedUntil = 0;
+  /** SOULVALUE */
   get soulValue() {
     return this.souls.size - this.reviveNumber;
   }
-  override onGain() {
-    allDevils.set(this.truename.toLowerCase(), this);
-    const h = this.body!;
-    if (h.job === "Clown") {
-      h.toChat("<span class='notice'>Your infernal nature has allowed you to overcome your clownishness.</span>");
-      h.traits.delete(Trait.Clumsy);
-    }
-    h.grantAllLanguages();
-    this.giveSpells();
-    world.events.emit("devilGained", h, this);
-    super.onGain();
+
+  /** can_be_owned(): humans and cyborgs only */
+  override canBeOwned(newOwner: Mind): boolean {
+    return super.canBeOwned(newOwner) && (newOwner.current instanceof Human || !!newOwner.current?.isType("/mob/living/silicon/robot"));
   }
-  override greet() {
-    const m = this.mob;
-    if (!m) return;
-    m.toChat(`<span class='warning'><b>You remember your link to the infernal.  You are ${e(this.truename)}, an agent of hell, a devil.  And you were sent to the plane of creation for a reason.  A greater purpose.  Convince the crew to sin, and embroil yourself in their deepest fears.</b></span>`);
-    m.toChat("<span class='warning'><b>However, your infernal form is not without weaknesses.</b></span>");
-    m.toChat("You may not use violence to coerce someone into selling their soul.");
-    m.toChat("You may not directly and knowingly physically harm a devil, other than yourself.");
-    for (const k of [this.bane, this.ban, this.obligation, this.banish]) m.toChat(e(LAW[k]));
-    m.toChat("<span class='warning'>Remember, the crew can research your weaknesses if they find out your devil name.</span><br>");
-    this.objectives.forEach((o, i) => m.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
+  override getAdminCommands(): Map<string, (admin: Mob) => void> {
+    const commands = super.getAdminCommands();
+    commands.set("Toggle ascendable", (admin) => this.adminToggleAscendable(admin));
+    return commands;
   }
-  override roundendReport() {
-    const parts = [super.roundendReport(), `The devil's true name is: ${e(this.truename)}`, "The devil's bans were:"];
-    for (const k of [this.ban, this.bane, this.obligation, this.banish]) parts.push(`&nbsp;&nbsp;&nbsp;&nbsp;${e(LORE[k])}`);
-    return parts.join("<br>");
+  adminToggleAscendable(admin: Mob) {
+    this.ascendable = !this.ascendable;
+    messageAdmins(`${e(keyName(admin))} set ${e(keyName(this.owner?.current))} devil ascendable to ${this.ascendable ? 1 : 0}`);
+    log(LogCategory.Admin, `${keyName(admin)} set ${keyName(this.owner?.current)} devil ascendable to ${this.ascendable ? 1 : 0})`);
   }
-  // ---- spells for each form ----
-  giveSpells() {
-    const m = this.mob;
-    if (!(m instanceof Human)) return;
-    for (const s of DEVIL_SPELLS) mindRemoveSpell(m, s);
-    const give = (path: string) => mindAddSpell(m, createSpell(path));
-    give(`${SPELL}/targeted/summon_contract`);
-    if (this.obligation === "fiddle") give(`${SPELL}/targeted/conjure_item/violin`);
-    else if (this.obligation === "danceoff") give(`${SPELL}/targeted/summon_dancefloor`);
-    const v = this.soulValue;
-    if (v >= ARCH_THRESHOLD && this.ascendable) [`${SPELL}/targeted/conjure_item/summon_pitchfork/ascended`, `${SPELL}/targeted/sintouch/ascended`].forEach(give);
-    else if (v >= TRUE_THRESHOLD) [`${SPELL}/targeted/conjure_item/summon_pitchfork/greater`, `${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/infernal_jaunt`, `${SPELL}/targeted/sintouch`].forEach(give);
-    else if (v >= BLOOD_THRESHOLD) [`${SPELL}/targeted/conjure_item/summon_pitchfork`, `${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/infernal_jaunt`].forEach(give);
-    else if (v >= 0) [`${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/conjure_item/summon_pitchfork`].forEach(give);
+  override async adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
+    const choice = await prompts.choose(admin, "Should the devil be able to ascend", ["Yes", "No", "Cancel"]);
+    if (choice === "Yes") this.ascendable = true;
+    else if (choice === "No") this.ascendable = false;
+    else return;
+    newOwner.addAntagDatum(this);
+    messageAdmins(`${e(keyName(admin))} has devil'ed ${e(keyName(newOwner.current))}. ${this.ascendable ? "(Ascendable)" : ""}`);
+    log(LogCategory.Admin, `${keyName(admin)} has devil'ed ${keyName(newOwner.current)}. ${this.ascendable ? "(Ascendable)" : ""}`);
   }
+  override antagListingName(): string {
+    return `${super.antagListingName()}(${e(this.truename)})`;
+  }
+
+  // ---- souls ----
   addSoul(ckey: string) {
     if (this.souls.has(ckey)) return;
     this.souls.add(ckey);
     const m = this.mob;
     if (m) {
-      (m as Living & { nutrition?: number }).nutrition = 550;
+      (m as Living & { nutrition?: number }).nutrition = NUTRITION_LEVEL_FULL;
       m.toChat("<span class='warning'>You feel satiated as you received a new soul.</span>");
     }
+    this.updateHud();
     switch (this.soulValue) {
       case 0:
-        m?.toChat("<span class='warning'>Your hellish powers have been restored.</span>");
-        this.giveSpells();
+        this.mob?.toChat("<span class='warning'>Your hellish powers have been restored.</span>");
+        this.giveAppropriateSpells();
         break;
-      case BLOOD_THRESHOLD: void this.becomeBloodLizard(); break;
-      case TRUE_THRESHOLD: void this.becomeTrueDevil(); break;
-      case ARCH_THRESHOLD: void this.becomeArchDevil(); break;
+      case BLOOD_THRESHOLD: void this.increaseBloodLizard(); break;
+      case TRUE_THRESHOLD: void this.increaseTrueDevil(); break;
+      case ARCH_THRESHOLD: void this.increaseArchDevil(); break;
     }
   }
   removeSoul(ckey: string) {
     if (!this.souls.delete(ckey)) return;
     this.checkRegression();
     this.mob?.toChat("<span class='warning'>You feel as though a soul has slipped from your grasp.</span>");
+    this.updateHud();
   }
+
+  // ---- the forms ----
+  /** Fallthrough is intended: a true devil low enough on souls drops two forms */
   checkRegression() {
     if (this.form === Form.Arch) return;
     if (this.form === Form.True && this.soulValue < TRUE_THRESHOLD) this.regressBloodLizard();
     if (this.form === Form.BloodLizard && this.soulValue < BLOOD_THRESHOLD) this.regressHumanoid();
     if (this.soulValue < 0) {
-      this.giveSpells();
+      this.giveAppropriateSpells();
       this.mob?.toChat("<span class='warning'>As punishment for your failures, all of your powers except contract creation have been revoked.</span>");
     }
   }
@@ -361,152 +355,272 @@ export class Devil extends AntagDatum {
     m?.toChat("<span class='warning'>Your powers weaken, have more contracts be signed to regain power.</span>");
     if (m instanceof Human) {
       m.setSpecies("human");
-      m.mutantColor = null;
+      m.updateIcon();
     }
+    this.giveAppropriateSpells();
+    // Fixes dying while jaunted leaving you permajaunted
+    if (m) unjaunt(m);
     this.form = Form.Basic;
-    this.giveSpells();
   }
   regressBloodLizard() {
-    const d = this.mob;
-    if (!(d instanceof TrueDevil) || !d.oldform) return;
-    d.toChat("<span class='warning'>Your powers weaken, have more contracts be signed to regain power.</span>");
-    const old = d.oldform;
-    old.forceMove(d.getTurf());
+    const D = this.mob as TrueDevil;
+    D.toChat("<span class='warning'>Your powers weaken, have more contracts be signed to regain power.</span>");
+    const old = D.oldform!;
+    old.forceMove(D.getTurf());
     this.owner?.transferTo(old);
-    d.oldform = null;
-    d.qdel();
+    this.giveAppropriateSpells();
+    D.qdel();
     this.form = Form.BloodLizard;
-    this.giveSpells();
+    this.updateHud();
   }
-  async becomeBloodLizard() {
+  async increaseBloodLizard() {
     this.mob?.toChat("<span class='warning'>You feel as though your humanoid form is about to shed.  You will soon turn into a blood lizard.</span>");
     await wait(50);
     const m = this.mob;
     if (m instanceof Human) {
       m.setSpecies("lizard");
       m.underwear = m.undershirt = m.socks = "Nude";
-      m.mutantColor = "#551111";
+      m.mutantColor = "#551111"; // A deep red
       m.updateIcon();
-    } else if (m) m.color = "#501010";
+    } else if (m) m.color = "#501010"; // Did the devil get hit by a staff of transmutation?
+    this.giveAppropriateSpells();
     this.form = Form.BloodLizard;
-    this.giveSpells();
   }
-  async becomeTrueDevil() {
+  async increaseTrueDevil() {
     this.mob?.toChat("<span class='warning'>You feel as though your current form is about to shed.  You will soon turn into a true devil.</span>");
     await wait(50);
-    const old = this.mob;
-    if (!(old instanceof Human) || old instanceof TrueDevil) return;
-    const t = old.getTurf();
-    if (!t) return;
-    const d = world.spawn<TrueDevil>("/mob/living/carbon/true_devil", t);
-    d.oldform = old;
-    d.devil = this;
-    old.forceMove(d);
-    this.owner?.transferTo(d);
-    d.name = d.realName = this.truename;
+    const current = this.mob;
+    if (!current) return;
+    const A = world.spawn<TrueDevil>("/mob/living/carbon/true_devil", current.loc);
+    if (!A.faction.includes("hell")) A.faction.push("hell");
+    current.forceMove(A);
+    A.oldform = current;
+    this.owner?.transferTo(A);
+    A.setName();
+    this.giveAppropriateSpells();
     this.form = Form.True;
-    this.giveSpells();
+    this.updateHud();
   }
-  async becomeArchDevil() {
+  async increaseArchDevil() {
     if (!this.ascendable) return;
-    const d = this.mob;
-    if (!(d instanceof TrueDevil)) return;
-    d.toChat("<span class='warning'>You feel as though your form is about to ascend.</span>");
+    const D = this.mob as TrueDevil;
+    D.toChat("<span class='warning'>You feel as though your form is about to ascend.</span>");
     await wait(50);
-    if (d.destroyed) return;
-    d.visibleMessage(`<span class='warning'>${e(d.name)}'s skin begins to erupt with spikes.</span>`, "<span class='warning'>Your flesh begins creating a shield around yourself.</span>", undefined, d);
+    if (D.destroyed) return;
+    D.visibleMessage(`<span class='warning'>${e(D.name)}'s skin begins to erupt with spikes.</span>`, "<span class='warning'>Your flesh begins creating a shield around yourself.</span>");
     await wait(100);
-    if (d.destroyed) return;
-    d.visibleMessage(`<span class='warning'>The horns on ${e(d.name)}'s head slowly grow and elongate.</span>`, "<span class='warning'>Your body continues to mutate. Your telepathic abilities grow.</span>", undefined, d);
+    if (D.destroyed) return;
+    D.visibleMessage(`<span class='warning'>The horns on ${e(D.name)}'s head slowly grow and elongate.</span>`, "<span class='warning'>Your body continues to mutate. Your telepathic abilities grow.</span>");
     await wait(90);
-    if (d.destroyed) return;
-    d.visibleMessage(`<span class='warning'>${e(d.name)}'s body begins to violently stretch and contort.</span>`, "<span class='warning'>You begin to rend apart the final barriers to ultimate power.</span>", undefined, d);
+    if (D.destroyed) return;
+    D.visibleMessage(`<span class='warning'>${e(D.name)}'s body begins to violently stretch and contort.</span>`, "<span class='warning'>You begin to rend apart the final barriers to ultimate power.</span>");
     await wait(40);
-    d.toChat("<i><b>Yes!</b></i>");
+    if (D.destroyed) return;
+    D.toChat("<i><b>Yes!</b></i>");
     await wait(10);
-    d.toChat("<i><b><span class='big'>YES!!</span></b></i>");
+    if (D.destroyed) return;
+    D.toChat("<i><b><span class='big'>YES!!</span></b></i>");
     await wait(10);
-    d.toChat("<i><b><span class='reallybig'>YE--</span></b></i>");
+    if (D.destroyed) return;
+    D.toChat("<i><b><span class='reallybig'>YE--</span></b></i>");
+    await wait(1);
+    if (D.destroyed) return;
+    // send_to_playing_players() and sound_to_playing_players()
     for (const p of world.players) {
-      p.mob?.toChat("<font size=5><span class='danger'><b>\"SLOTH, WRATH, GLUTTONY, ACEDIA, ENVY, GREED, PRIDE! FIRES OF HELL AWAKEN!!\"</b></span></font>");
+      if (!p.mob || p.mob.isType("/mob/dead/new_player")) continue;
+      p.toChat("<font size=5><span class='danger'><b>\"SLOTH, WRATH, GLUTTONY, ACEDIA, ENVY, GREED, PRIDE! FIRES OF HELL AWAKEN!!\"</font></span>");
       p.sendSound({ file: "sound/hallucinations/veryfar_noise.ogg", volume: 100 });
     }
-    this.giveSpells();
-    d.convertToArchdevil();
-    unjaunt(d);
-    const area = d.getTurf()?.area;
-    for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>An arch devil has ascended in ${e(area?.name ?? "somewhere")}. Reach out to the devil to be given a new shell for your soul.</span>`);
+    this.giveAppropriateSpells();
+    D.convertToArchdevil();
+    // Fixes dying while jaunted leaving you permajaunted
+    unjaunt(D);
+    const A = this.current?.getTurf()?.area;
+    if (A) notifyGhosts(`An arch devil has ascended in ${/^[A-Z]/.test(A.name) ? "" : "the "}${A.name}. Reach out to the devil to be given a new shell for your soul.`, { source: this.current, action: "attack" });
     await wait(50);
-    if (!devilAscended) SSshuttle.call("An arch devil has ascended.", "the infernal");
+    if (!devilAscended) SSshuttle.call("", "the infernal", 0.3);
     devilAscended++;
     this.form = Form.Arch;
   }
+
+  // ---- spells ----
+  removeSpells() {
+    const m = this.current;
+    if (m) for (const path of DEVIL_SPELLS) mindRemoveSpell(m, path);
+  }
+  giveSummonContract() {
+    this.give(`${SPELL}/targeted/summon_contract`);
+    if (this.obligation === "fiddle") this.give(`${SPELL}/targeted/conjure_item/violin`);
+    else if (this.obligation === "danceoff") this.give(`${SPELL}/targeted/summon_dancefloor`);
+  }
+  giveAppropriateSpells() {
+    this.removeSpells();
+    this.giveSummonContract();
+    const v = this.soulValue;
+    if (v >= ARCH_THRESHOLD && this.ascendable) [`${SPELL}/targeted/conjure_item/summon_pitchfork/ascended`, `${SPELL}/targeted/sintouch/ascended`].forEach((p) => this.give(p));
+    else if (v >= TRUE_THRESHOLD) [`${SPELL}/targeted/conjure_item/summon_pitchfork/greater`, `${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/infernal_jaunt`, `${SPELL}/targeted/sintouch`].forEach((p) => this.give(p));
+    else if (v >= BLOOD_THRESHOLD) [`${SPELL}/targeted/conjure_item/summon_pitchfork`, `${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/infernal_jaunt`].forEach((p) => this.give(p));
+    else if (v >= 0) [`${SPELL}/aimed/fireball/hellish`, `${SPELL}/targeted/conjure_item/summon_pitchfork`].forEach((p) => this.give(p));
+  }
+  /** owner.AddSpell() */
+  private give(path: string) {
+    const m = this.current;
+    if (m) mindAddSpell(m, createSpell(path));
+  }
+
   // ---- death and resurrection ----
   async beginResurrectionCheck(body: Living) {
-    if (this.soulValue <= 0) return this.mob?.toChat("<span class='userdanger'>Your hellish powers are too weak to resurrect yourself.</span>");
-    this.mob?.toChat("<span class='userdanger'>Your body has been damaged to the point that you may no longer use it.  At the cost of some of your power, you will return to life soon.  Remain in your body.</span>");
+    if (this.soulValue <= 0) return void this.current?.toChat("<span class='userdanger'>Your hellish powers are too weak to resurrect yourself.</span>");
+    this.current?.toChat("<span class='userdanger'>Your body has been damaged to the point that you may no longer use it.  At the cost of some of your power, you will return to life soon.  Remain in your body.</span>");
     await wait(DEVIL_RESURRECT_TIME);
-    if (body.stat !== Stat.Dead && !body.destroyed) return this.mob?.toChat("<span class='danger'> You seem to have resurrected without your hellish powers.</span>");
-    if (this.soulValue <= 0) return this.mob?.toChat("<span class='userdanger'>Unfortunately, the power that stemmed from your contracts has been extinguished.  You no longer have enough power to resurrect.</span>");
-    if (this.checkBanishment(body)) return this.mob?.toChat("<span class='userdanger'>Unfortunately, the mortals have finished a ritual that prevents your resurrection.</span>");
-    this.mob?.toChat("<span class='userdanger'>WE LIVE AGAIN!</span>");
+    if (!body.destroyed && body.stat !== Stat.Dead) return void this.current?.toChat("<span class='danger'> You seem to have resurrected without your hellish powers.</span>");
+    if (this.soulValue <= 0) return void this.current?.toChat("<span class='userdanger'>Unfortunately, the power that stemmed from your contracts has been extinguished.  You no longer have enough power to resurrect.</span>");
+    if (this.checkBanishment(body)) return void this.current?.toChat("<span class='userdanger'>Unfortunately, the mortals have finished a ritual that prevents your resurrection.</span>");
+    this.current?.toChat("<span class='userdanger'>WE LIVE AGAIN!</span>");
     this.hellishResurrection(body);
   }
-  checkBanishment(body: Living) {
-    const reagents = (body as Living & { reagents?: { has(p: string): boolean } }).reagents;
-    const here = body.getTurf();
+  checkBanishment(body: Living): boolean {
+    const exists = !body.destroyed;
+    const turf = exists ? body.getTurf() : null;
     switch (this.banish) {
-      case "water": return !!reagents?.has("/datum/reagent/water/holywater");
-      case "coffin": return !!body.loc?.isType("/obj/structure/closet/crate/coffin");
-      case "formaldehyde": return !!reagents?.has("/datum/reagent/toxin/formaldehyde");
-      case "runes": return !!here?.contents.some((c) => c.isType("/obj/effect/decal/cleanable/crayon") && c.name === "rune");
+      case "water":
+        return body instanceof Carbon && body.reagents.has("/datum/reagent/water/holywater");
+      case "coffin":
+        return exists && !!body.loc?.isType("/obj/structure/closet/crate/coffin");
+      case "formaldehyde":
+        return body instanceof Carbon && body.reagents.has("/datum/reagent/toxin/formaldehyde");
+      case "runes":
+        return !!turf?.contents.some((R) => R.isType("/obj/effect/decal/cleanable/crayon") && R.name === "rune");
       case "candles": {
-        if (!here) return false;
-        let n = 0;
-        for (const t of world.turfsInRange(here, 1)) for (const c of t.contents) if (c.isType("/obj/item/candle") && (c as Atom & { lit?: boolean }).lit) n++;
-        return n >= 4;
+        if (!turf) return false;
+        let count = 0;
+        for (const T of world.turfsInRange(turf, 1)) for (const C of T.contents) if (C.isType("/obj/item/candle")) count += (C as Atom & { lit?: boolean }).lit ? 1 : 0;
+        return count >= 4;
       }
-      case "destruction": return body.destroyed;
+      case "destruction":
+        return !exists;
       case "funeral":
-        if (body instanceof Human && body.slots.w_uniform?.isType("/obj/item/clothing/under/misc/burial")) return true;
-        return !!here?.contents.some((c) => c.isType("/obj/item/clothing/under/misc/burial"));
+        if (body instanceof Human) return !!body.slots.w_uniform?.isType("/obj/item/clothing/under/misc/burial");
+        // Make sure it's not in someone's inventory or something
+        return !!turf?.contents.some((B) => B.isType("/obj/item/clothing/under/misc/burial") && B.loc === B.getTurf());
     }
     return false;
   }
   hellishResurrection(body: Living) {
-    log(LogCategory.Admin, `${this.ckey} (true name is: ${this.truename}) is resurrecting using hellish energy.`);
-    if (this.soulValue < ARCH_THRESHOLD || !this.ascendable) this.reviveNumber += LOSS_PER_DEATH;
-    if (!body.destroyed) {
-      body.revive(true);
-      unjaunt(body);
-      if (body instanceof TrueDevil && body.oldform) body.oldform.revive(true);
+    messageAdmins(`${e(keyName(this.owner?.current))} (true name is: ${e(this.truename)}) is resurrecting using hellish energy.`);
+    // Once ascended, arch devils do not go down in power by any means
+    if (this.soulValue < ARCH_THRESHOLD || !this.ascendable) {
+      this.reviveNumber += LOSS_PER_DEATH;
+      this.updateHud();
     }
-    if (body.destroyed || body.stat === Stat.Dead) this.createNewBody();
+    if (!body.destroyed) {
+      // Adminrevive also recovers organs, preventing someone from resurrecting without a heart
+      body.revive(true);
+      // Fixes dying while jaunted leaving you permajaunted
+      unjaunt(body);
+      // Heal the old body too, so the devil doesn't resurrect, then immediately regress into a dead body
+      if (body instanceof TrueDevil && body.oldform) body.oldform.revive(true);
+      if (body.stat === Stat.Dead) this.createNewBody();
+    } else this.createNewBody();
     this.checkRegression();
   }
   createNewBody() {
-    const spot = pick(landmarks("/obj/effect/landmark/blobstart"))?.getTurf();
-    const player = [...world.players].find((p) => p.ckey === this.ckey);
-    if (!spot || !player) return void log(LogCategory.Admin, `${this.ckey}'s devil resurrection failed.`);
-    const h = world.spawn<Human>("/mob/living/carbon/human", spot);
-    h.realName = h.name = this.body?.realName ?? this.truename;
-    for (const [path, slot] of [["/obj/item/clothing/under/rank/civilian/lawyer/black", "w_uniform"], ["/obj/item/clothing/shoes/laceup", "shoes"], ["/obj/item/pen", "l_store"]] as const) h.equipToSlot(world.spawn<Item>(path, spot), slot, true);
-    h.putInHands(world.spawn<Item>("/obj/item/storage/briefcase", spot));
-    const old = player.mob;
-    this.owner?.transferTo(h, true);
-    if (old?.isType("/mob/dead")) old.qdel();
-    h.grantAllLanguages();
+    const blobstarts = landmarks("/obj/effect/landmark/blobstart");
+    if (!blobstarts.length) throw new Error("Unable to find a blobstart landmark for hellish resurrection");
+    const targetturf = pick(blobstarts).getTurf();
+    let currentMob: Mob | null = this.owner?.current ?? null;
+    if (!currentMob || currentMob.destroyed) {
+      currentMob = [...world.players].find((p) => p.mob instanceof Observer && p.mob.mind === this.owner)?.mob ?? null;
+      if (!currentMob) return void messageAdmins(`${e(keyName(this.owner?.current))}'s devil resurrection failed due to client logoff.  Aborting.`);
+    }
+    if (currentMob.mind !== this.owner) return void messageAdmins(`${e(keyName(currentMob))}'s devil resurrection failed due to becoming a new mob.  Aborting.`);
+    // change_mob_type(/mob/living/carbon/human, targetturf, null, 1): the new body takes the old one's names
+    const H = world.spawn<Human>("/mob/living/carbon/human", targetturf);
+    H.name = currentMob.name;
+    H.realName = currentMob.realName;
+    this.owner!.transferTo(H, true);
+    if (currentMob !== H) currentMob.qdel();
+    // equip_to_slot_or_del()
+    const equip = (path: string, slot: "w_uniform" | "shoes" | "hands" | "l_store") => {
+      const I = world.spawn<Item>(path, targetturf);
+      if (!(slot === "hands" ? H.putInHands(I) : H.equipToSlot(I, slot, true))) I.qdel();
+    };
+    equip("/obj/item/clothing/under/rank/civilian/lawyer/black", "w_uniform");
+    equip("/obj/item/clothing/shoes/laceup", "shoes");
+    equip("/obj/item/storage/briefcase", "hands");
+    equip("/obj/item/pen", "l_store");
     if (this.soulValue >= BLOOD_THRESHOLD) {
-      h.setSpecies("lizard");
-      h.mutantColor = "#551111";
-      this.form = Form.BloodLizard;
+      H.setSpecies("lizard");
+      H.underwear = H.undershirt = H.socks = "Nude";
+      H.mutantColor = "#551111";
+      H.updateIcon();
+      // Yes, BOTH this and the above if statement are to run if soulpower is high enough
       if (this.soulValue >= TRUE_THRESHOLD) {
-        void this.becomeTrueDevil().then(() => {
-          if (this.soulValue >= ARCH_THRESHOLD && this.ascendable && this.mob instanceof TrueDevil) this.mob.convertToArchdevil();
-        });
+        const A = world.spawn<TrueDevil>("/mob/living/carbon/true_devil", targetturf);
+        if (!A.faction.includes("hell")) A.faction.push("hell");
+        H.forceMove(A);
+        A.oldform = H;
+        this.owner!.transferTo(A, true);
+        A.setName();
+        if (this.soulValue >= ARCH_THRESHOLD && this.ascendable) A.convertToArchdevil();
       }
-    } else this.form = Form.Basic;
-    this.giveSpells();
+    }
+  }
+
+  /** update_hud(): the soul counter on a carbon's HUD */
+  updateHud() {
+    const C = this.current;
+    if (C instanceof Carbon) C.updateHud();
+  }
+
+  // ---- gaining and losing it ----
+  override greet() {
+    const m = this.current;
+    if (!m) return;
+    m.toChat(`<span class='warning'><b>You remember your link to the infernal.  You are ${e(this.truename)}, an agent of hell, a devil.  And you were sent to the plane of creation for a reason.  A greater purpose.  Convince the crew to sin, and embroiden Hell's grasp.</b></span>`);
+    m.toChat("<span class='warning'><b>However, your infernal form is not without weaknesses.</b></span>");
+    m.toChat("You may not use violence to coerce someone into selling their soul.");
+    m.toChat("You may not directly and knowingly physically harm a devil, other than yourself.");
+    for (const k of [this.bane, this.ban, this.obligation, this.banish]) m.toChat(LAW[k]);
+    m.toChat("<span class='warning'>Remember, the crew can research your weaknesses if they find out your devil name.</span><br>");
+  }
+  override onGain() {
+    allDevils.set(this.truename.toLowerCase(), this);
+    this.antagMemory += `Your devilic true name is ${this.truename}<br>${LAW[this.ban]}<br>You may not use violence to coerce someone into selling their soul.<br>You may not directly and knowingly physically harm a devil, other than yourself.<br>${LAW[this.bane]}<br>${LAW[this.obligation]}<br>${LAW[this.banish]}<br>`;
+    const current = this.current;
+    if (current?.isType("/mob/living/silicon")) {
+      const laws = ["You may not use violence to coerce someone into selling their soul.", "You may not directly and knowingly physically harm a devil, other than yourself.", LAW[this.ban], LAW[this.obligation], "Accomplish your objectives at all costs."];
+      (current as Silicon).setLawSixsixsix(laws);
+    }
+    void wait(10).then(() => {
+      const S = this.current;
+      if (this.owner?.assignedRole === "Clown" && S instanceof Human) {
+        S.toChat("<span class='notice'>Your infernal nature has allowed you to overcome your clownishness.</span>");
+        getDNA(S).removeMutation("/datum/mutation/human/clumsy");
+      }
+      super.onGain();
+    });
+  }
+  override onRemoval() {
+    this.current?.toChat("<span class='userdanger'>Your infernal link has been severed! You are no longer a devil!</span>");
+    super.onRemoval();
+  }
+  override applyInnateEffects(mobOverride: Mob | null = null) {
+    this.giveAppropriateSpells();
+    this.current?.grantAllLanguages();
+    this.updateHud();
+    super.applyInnateEffects(mobOverride);
+  }
+  override removeInnateEffects(mobOverride: Mob | null = null) {
+    this.removeSpells();
+    super.removeInnateEffects(mobOverride);
+  }
+  printDevilInfo(): string {
+    const FOURSPACES = "&nbsp;&nbsp;&nbsp;&nbsp;";
+    return [`The devil's true name is: ${e(this.truename)}`, "The devil's bans were:", ...[this.ban, this.bane, this.obligation, this.banish].map((k) => `${FOURSPACES}${LORE[k]}`)].join("<br>");
+  }
+  override roundendReport() {
+    return [printPlayer(this.owner), this.printDevilInfo(), printObjectives(this.objectives)].join("<br>");
   }
 }
 let devilAscended = 0;
@@ -525,140 +639,282 @@ export function makeDevil(h: Human, ascendable = false) {
 }
 /** has_bane(): only devils have them */
 export const hasBane = (m: Mob, bane: string) => devilOf(m)?.bane === bane;
-// A devil's body falls; it may rise again
-world.events.on("mobDeath", (m: Mob) => {
-  const d = devilOf(m);
-  if (d && m instanceof Living && d.mob === m) void d.beginResurrectionCheck(m);
+// human/death(): a devil's body falls; it may rise again
+world.events.on("humanDeath", (H: Human) => {
+  const d = devilOf(H);
+  if (d) void d.beginResurrectionCheck(H);
 });
 
 // ---- banes ----
-// check_devil_bane_multiplier(): white clothes, toolboxes and the harvest hit harder
-world.events.on("meleeHit", (target: Mob, item: Item, user: Mob, zone: string) => {
-  const d = devilOf(target);
-  if (!d || !(target instanceof Living)) return;
-  const out = { damage: item.force };
-  if (d.bane === "whiteclothes" && user instanceof Human) {
-    const u = user.slots.w_uniform;
-    const mult = !u ? 0 : u.isType("/obj/item/clothing/under/color/white") ? 2 : u.isType("/obj/item/clothing/under/suit/white") ? 0.5 : ["/obj/item/clothing/under/rank/civilian/bartender", "/obj/item/clothing/under/rank/civilian/chef", "/obj/item/clothing/under/rank/engineering/chief_engineer", "/obj/item/clothing/under/rank/rnd/scientist", "/obj/item/clothing/under/rank/medical", "/obj/item/clothing/under/rank/security/detective", "/obj/item/clothing/under/misc/burial"].some((p) => u.isType(p)) ? 1 : 0;
-    if (mult) {
-      target.visibleMessage(`<span class='warning'>${e(target.name)} seems to have been harmed by the purity of ${e(user.name)}'s clothes.</span>`, "<span class='notice'>Unsullied white clothing is disrupting your form.</span>", undefined, target);
-      out.damage *= mult + 1;
+/** Unsullied white uniforms, by exact type, and how much they add */
+const WHITENESS: Record<string, number> = {
+  "/obj/item/clothing/under/color/white": 2,
+  "/obj/item/clothing/under/rank/civilian/bartender": 1,
+  "/obj/item/clothing/under/rank/civilian/chef": 1,
+  "/obj/item/clothing/under/rank/engineering/chief_engineer": 1,
+  "/obj/item/clothing/under/rank/rnd/scientist": 1,
+  "/obj/item/clothing/under/rank/medical/chemist": 1,
+  "/obj/item/clothing/under/rank/medical/chief_medical_officer": 1,
+  "/obj/item/clothing/under/rank/medical/geneticist": 1,
+  "/obj/item/clothing/under/rank/medical/virologist": 1,
+  "/obj/item/clothing/under/rank/medical/doctor/nurse": 1,
+  "/obj/item/clothing/under/rank/medical/doctor": 1,
+  "/obj/item/clothing/under/rank/security/detective": 1,
+  "/obj/item/clothing/under/suit/white": 0.5,
+  "/obj/item/clothing/under/misc/burial": 1,
+};
+/** check_devil_bane_multiplier(): white clothes, toolboxes and the harvest hit harder */
+function checkDevilBaneMultiplier(L: Living, weapon: Item, attacker: Mob): number {
+  const d = devilOf(L);
+  if (!d) return 1;
+  switch (d.bane) {
+    case "whiteclothes": {
+      const U = attacker instanceof Human ? attacker.slots.w_uniform : null;
+      if (U?.isType("/obj/item/clothing/under") && WHITENESS[U.type]) {
+        L.visibleMessage(`<span class='warning'>${e(L.name)} seems to have been harmed by the purity of ${e(attacker.name)}'s clothes.</span>`, "<span class='notice'>Unsullied white clothing is disrupting your form.</span>");
+        return WHITENESS[U.type] + 1;
+      }
+      break;
     }
-  } else if (d.bane === "toolbox" && item.isType("/obj/item/storage/toolbox")) {
-    target.visibleMessage(`<span class='warning'>The ${e(item.name)} seems unusually robust this time.</span>`, `<span class='notice'>The ${e(item.name)} is your unmaking!</span>`, undefined, target);
-    out.damage *= 2.5;
-  } else if (d.bane === "harvest" && item.isType("/obj/item/reagent_containers/food/snacks/grown")) {
-    target.visibleMessage("<span class='warning'>The spirits of the harvest aid in the exorcism.</span>", "<span class='notice'>The harvest spirits are harming you.</span>", undefined, target);
-    (target as Living).paralyze(40);
-    item.qdel();
-    out.damage *= 2;
+    case "toolbox":
+      if (weapon.isType("/obj/item/storage/toolbox")) {
+        L.visibleMessage(`<span class='warning'>The ${e(weapon.name)} seems unusually robust this time.</span>`, `<span class='notice'>The ${e(weapon.name)} is your unmaking!</span>`);
+        return 2.5; // Will take four hits with a normal toolbox to crit.
+      }
+      break;
+    case "harvest":
+      if (weapon.isType("/obj/item/reagent_containers/food/snacks/grown")) {
+        L.visibleMessage("<span class='warning'>The spirits of the harvest aid in the exorcism.</span>", "<span class='notice'>The harvest spirits are harming you.</span>");
+        L.paralyze(40);
+        weapon.qdel();
+        return 2;
+      }
+      break;
   }
-  // The weapon already hit once; the bane adds the rest
-  if (out.damage > item.force) target.applyDamage(out.damage - item.force, item.damtype === "fire" ? "burn" : "brute", zone);
-});
-// Iron poisons, silver burns, salt disrupts spells
-world.events.on("metabolize", (m: Mob) => {
-  const d = devilOf(m);
-  if (!d || !(m instanceof Human)) return;
-  if (d.bane === "iron" && m.reagents.has("/datum/reagent/iron")) m.adjustToxLoss(2);
-  if (d.bane === "silver" && m.reagents.has("/datum/reagent/silver")) m.adjustFireLoss(3);
-  if (d.bane === "salt" && m.reagents.has("/datum/reagent/consumable/sodiumchloride")) disruptSpells(m, 500);
-});
+  return 1;
+}
+Living.devilBaneHook = checkDevilBaneMultiplier;
 // carbon/flash_act(): bright light puts a light-bane devil's spells back on cooldown (disrupt_spells(-500), or 0 when
 // the eyes were just protected enough)
 world.events.on("eyesFlashed", (m: Mob, _damage: number, delay: number) => {
-  if (hasBane(m, "light") && m instanceof Human) disruptSpells(m, delay);
+  if (hasBane(m, "light") && m instanceof Living) disruptSpells(m, delay);
 });
 /** disrupt_spells(): every spell back to cooldown */
-export function disruptSpells(h: Human, ds: number) {
+export function disruptSpells(h: Living, ds: number) {
   for (const S of spellsOf(h).mind) {
     S.chargeCounter = ds;
     S.updateButtonIcon();
     queueMicrotask(() => S.startRecharge());
   }
-  h.toChat("<span class='warning'>You feel your infernal powers sputter out!</span>");
 }
 
-// ---- the true devil ----
-export class TrueDevil extends Human {
-  /** flash_act(): flashes don't stop a true devil, unless light is its bane */
+// ---- the true devil (true_devil/_true_devil.dm, inventory.dm) ----
+/** Attack messages reach this far */
+const COMBAT_MESSAGE_RANGE = 3;
+const TRUE_DEVIL_ORGANS = ["/obj/item/organ/brain", "/obj/item/organ/tongue", "/obj/item/organ/eyes", "/obj/item/organ/ears/invincible"];
+
+export class TrueDevil extends Carbon {
+  override type = "/mob/living/carbon/true_devil";
+  ascended = false;
+  oldform: Living | null = null;
+  /** mob/living faction */
+  faction: string[] = ["neutral"];
+  override initialize() {
+    super.initialize();
+    // create_internal_organs(): the invincible ears prevent hearing loss from poorly aimed fireballs
+    createInternalOrgans(this, TRUE_DEVIL_ORGANS);
+    this.grantAllLanguages();
+  }
+  /** The devil datum of the mind inside */
+  get devil(): Devil | null {
+    return devilOf(this);
+  }
+  convertToArchdevil() {
+    this.maxHealth = 500; // not an IMPOSSIBLE amount, but still near impossible.
+    this.ascended = true;
+    this.health = this.maxHealth;
+    this.iconState = "arch_devil";
+  }
+  setName() {
+    const devilinfo = this.devil;
+    if (!devilinfo) return;
+    this.name = devilinfo.truename;
+    this.realName = this.name;
+  }
+  override death(gibbed = false) {
+    this.stat = Stat.Dead;
+    super.death(gibbed);
+    this.dropAllHeld();
+    const devilinfo = this.devil;
+    if (devilinfo) void devilinfo.beginResurrectionCheck(this);
+  }
+  override examine(user: Mob) {
+    const out = [`<span class='info'>*---------*<br>This is <b>${e(this.name)}</b>!`];
+    this.held.forEach((I, i) => {
+      if (I && !(I.itemFlags & ABSTRACT)) out.push(`It is holding ${/^[aeiou]/i.test(I.name) ? "an" : "a"} ${e(I.name)} in its ${i % 2 === 0 ? "left hand" : "right hand"}.`);
+    });
+    // Braindead
+    if (!this.client && this.stat !== Stat.Dead) out.push("The devil seems to be in deep contemplation.");
+    // Damaged
+    if (this.stat === Stat.Dead) out.push("<span class='deadsay'>The hellfire seems to have been extinguished, for now at least.</span>");
+    else if (this.health < this.maxHealth / 10) out.push("<span class='warning'>You can see hellfire inside its gaping wounds.</span>");
+    else if (this.health < this.maxHealth / 2) out.push("<span class='warning'>You can see hellfire inside its wounds.</span>");
+    out.push("*---------*</span>");
+    return out;
+  }
+  isAdvancedToolUser() {
+    return true;
+  }
+  isLiterate() {
+    return true;
+  }
+  /** canUseTopic(): only whether it can act and reach */
+  canUseTopic(M: Atom, beClose = false) {
+    if (this.incapacitated()) {
+      this.toChat("<span class='warning'>You can't do that right now!</span>");
+      return false;
+    }
+    if (beClose && !this.adjacent(M)) {
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    return true;
+  }
+  /** flash_act(): flashes don't stop devils UNLESS it's their bane */
   override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
-    if (hasBane(this, "light")) {
+    if (this.mind && hasBane(this, "light")) {
       disruptSpells(this, -500);
       return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
     }
     return false;
   }
-  /** soundbang_act() and get_ear_protection() */
   override soundbangAct() {
     return 0;
   }
   override getEarProtection() {
     return 2;
   }
-  override type = "/mob/living/carbon/true_devil";
-  oldform: Human | null = null;
-  devil: Devil | null = null;
-  ascended = false;
-  override initialize() {
-    super.initialize();
-    this.maxHealth = 350;
-    this.health = 350;
-    this.icon = "icons/mob/32x64";
-    this.iconState = "true_devil";
-    this.traits.add(Trait.ResistHeat);
-    this.traits.add(Trait.NoFire);
-    this.grantAllLanguages();
+  /** attacked_by(): the weapon times its weakness, and the attack message */
+  override attackedBy(I: Item, user: Mob) {
+    const weakness = this.checkWeakness(I, user);
+    const zone = user.zoneSelected;
+    this.applyDamage(I.force * weakness, I.damtype === "fire" ? "burn" : (I.damtype as "brute"), zone);
+    let messageVerb = "";
+    if (I.attackVerb?.length) messageVerb = pick(I.attackVerb);
+    else if (I.force) messageVerb = "attacked";
+    let attackMessage = `${e(this.name)} has been ${messageVerb} with ${e(I.name)}.`;
+    if (user) {
+      user.doAttackAnimation(this, I);
+      if (world.mobsInView(this, 7).includes(user)) attackMessage = `${e(user.name)} has ${messageVerb} ${e(this.name)} with ${e(I.name)}!`;
+    }
+    if (messageVerb) this.visibleMessage(`<span class='danger'>${attackMessage}</span>`, `<span class='userdanger'>${attackMessage}</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    return true;
   }
-  override buildOverlays(): Overlay[] {
-    return [];
-  }
-  override updateIconState() {
-    this.icon = "icons/mob/32x64";
-    this.iconState = this.ascended ? "arch_devil" : "true_devil";
-  }
-  convertToArchdevil() {
-    this.maxHealth = 500;
-    this.ascended = true;
-    this.revive(true);
-    this.updateIcon();
-  }
-  override examine(user: Mob) {
-    const out = [`<span class='info'>*---------*<br>This is <b>${e(this.name)}</b>!`];
-    for (const it of this.held) if (it) out.push(`It is holding ${e(it.name)}.`);
-    if (!this.client && this.stat !== Stat.Dead) out.push("The devil seems to be in deep contemplation.");
-    if (this.stat === Stat.Dead) out.push("<span class='deadsay'>The hellfire seems to have been extinguished, for now at least.</span>");
-    else if (this.health < this.maxHealth / 10) out.push("<span class='warning'>You can see hellfire inside its gaping wounds.</span>");
-    else if (this.health < this.maxHealth / 2) out.push("<span class='warning'>You can see hellfire inside its wounds.</span>");
-    out.push("*---------*</span>");
-    void user;
-    return out;
-  }
-  /** Ghosts who sold their soul to it (or anyone, once it ascends) become imps */
+  /** attack_ghost(): ghosts who sold their soul to it, or anyone once it ascends, become imps */
   override attackGhost(user: Mob) {
     if (!(user instanceof Observer)) return false;
     if (!this.ascended && soulOwnerOf(user) !== this.devil) return false;
-    const t = this.getTurf();
-    if (!t) return true;
-    const imp = world.spawn<Living>("/mob/living/simple_animal/imp", t);
+    const S = world.spawn<Imp>("/mob/living/simple_animal/imp", this.getTurf());
     const p = [...world.players].find((pl) => pl.mob === user);
-    p?.setMob(imp);
-    user.qdel();
-    imp.toChat("<span class='big bold'>You are an imp,</span><b> a mischievous creature from hell. You are the lowest rank on the hellish totem pole  Though you are not obligated to help, perhaps by aiding a higher ranking devil, you might just get a promotion.  However, you are incapable of intentionally harming a fellow devil.</b>");
-    imp.toChat("<b>Objective #1</b>: Try to get a promotion to a higher devilic rank.");
+    p?.setMob(S);
+    mindOf(S).addAntagDatum(new ImpAntag());
+    S.toChat(S.playstyleString);
     return true;
   }
+  /** attack_hand(): only once the carbon's own handling (a surgery step) took the hand */
+  override attackHand(M: Mob): boolean {
+    const handled = super.attackHand(M);
+    if (!handled) return handled;
+    switch (M.intent) {
+      case Intent.Harm: {
+        const damage = rand(1, 5);
+        this.playSound("punch", 25, true, -1);
+        this.visibleMessage(`<span class='danger'>${e(M.name)} punches ${e(this.name)}!</span>`, `<span class='userdanger'>${e(M.name)} punches you!</span>`);
+        this.adjustBruteLoss(damage);
+        this.updateHealth();
+        break;
+      }
+      case Intent.Disarm:
+        // No stealing the arch devil's pitchfork
+        if (this.lying && !this.ascended) {
+          if (prob(5)) {
+            this.unconscious(40);
+            this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+            this.visibleMessage(`<span class='danger'>${e(M.name)} pushes ${e(this.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} pushes you down!</span>`);
+          } else if (prob(25)) {
+            const held = this.getActiveHeld();
+            if (held) this.dropItem(held);
+            this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+            this.visibleMessage(`<span class='danger'>${e(M.name)} disarms ${e(this.name)}!</span>`, `<span class='userdanger'>${e(M.name)} disarms you!</span>`);
+          } else {
+            this.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
+            this.visibleMessage(`<span class='danger'>${e(M.name)} fails to disarm ${e(this.name)}!</span>`, `<span class='userdanger'>${e(M.name)} fails to disarm you!</span>`);
+          }
+        }
+        break;
+    }
+    return handled;
+  }
+  /** handle_breathing(): devils do not need to breathe */
+  override needsToBreathe() {
+    return false;
+  }
+  override exAct(severity: number, target?: Atom) {
+    if (!this.ascended) {
+      let bLoss = severity === 1 ? 500 : severity === 2 ? 150 : severity === 3 ? 30 : 0;
+      if (hasBane(this, "light")) bLoss *= 2;
+      this.adjustBruteLoss(bLoss);
+    }
+    return super.exAct(severity, target);
+  }
+  /** update_body(), update_body_parts() and update_damage_overlays(): no bodypart layers, only the held items
+   * (update_inv_hands() on the hands layer) */
+  override buildOverlays(): Overlay[] {
+    const out: Overlay[] = [];
+    this.held.forEach((I, i) => {
+      const o = I?.inhandOverlay(i % 2 === 0 ? "l" : "r");
+      if (o) out.push(o);
+    });
+    return out;
+  }
+  override hudData(): HudPacket {
+    const slot = (s: "l_hand" | "r_hand", i: number) => {
+      const it = this.held[i];
+      return { slot: s, item: it ? it.hudItem() : undefined };
+    };
+    return {
+      kind: "devil",
+      slots: [slot("l_hand", 0), slot("r_hand", 1)],
+      activeHand: this.activeHand === 0 ? "l" : "r",
+      intent: this.intent,
+      pulling: !!this.pulling,
+      zone: this.zoneSelected,
+      alerts: this.thrownAlerts(),
+      screenObjs: this.providedScreenObjs(),
+      actions: this.actionButtons(),
+    };
+  }
 }
-world.events.on("resist", (m: Mob, out: { handled: boolean }) => {
-  if (!(m instanceof TrueDevil) || !m.handcuffed) return;
-  out.handled = true;
-  const cuffs = m.handcuffed;
-  m.unequip(cuffs, true);
-  cuffs.forceMove(m.getTurf());
-  m.visibleMessage(`<span class='warning'>${e(m.name)} easily breaks out of their handcuffs!</span>`, "<span class='notice'>With just a thought your handcuffs fall off.</span>", undefined, m);
+// Login(): the devil is reminded what it is
+world.events.on("mobLogin", (m: Mob) => {
+  if (!(m instanceof TrueDevil)) return;
+  m.devil?.greet();
+  m.mind?.announceObjectives();
 });
+// /obj/screen/devil/soul_counter: shown to a carbon devil, coloured by the souls it holds
+Living.screenObjProviders.push({
+  objects(m) {
+    const d = devilOf(m);
+    if (!d || !(m instanceof Carbon)) return [];
+    const souls = d.soulValue;
+    const state = souls <= 0 && souls >= 0 ? "Devil-1" : souls >= 1 && souls <= 2 ? "Devil-2" : souls >= 3 && souls <= 5 ? "Devil-3" : souls >= 6 && souls <= 8 ? "Devil-4" : souls >= 9 ? "Devil-5" : "Devil-6";
+    return [{ id: "devil_soul_counter", icon: "icons/mob/screen_gen", state, loc: "WEST:6,CENTER-1:15", name: "souls owned", text: String(souls), textColor: "#FF0000" }];
+  },
+});
+
 export class Imp extends HostileAnimal {
   override type = "/mob/living/simple_animal/imp";
+  playstyleString = "";
   override initialize() {
     super.initialize();
     this.faction = ["hell"];
@@ -667,6 +923,25 @@ export class Imp extends HostileAnimal {
     this.maxbodytemp = Infinity;
     this.delOnDeath = 1;
     this.bloodcrawl = 2;
+    // A burst of speed, then its normal pace three seconds on
+    this.speed = 1;
+    this.addTimer(() => (this.speed = 0), 30);
+  }
+}
+
+/** /datum/antagonist/imp */
+export class ImpAntag extends AntagDatum {
+  override type = "/datum/antagonist/imp";
+  override name = "Imp";
+  override showInRoundend = false;
+  override onGain() {
+    super.onGain();
+    this.giveObjectives();
+  }
+  giveObjectives() {
+    const newobjective = new GenericObjective(this.owner);
+    newobjective.explanationText = "Try to get a promotion to a higher devilic rank.";
+    this.objectives.push(newobjective);
   }
 }
 
@@ -676,7 +951,7 @@ const SINS: Record<string, string> = {
   greed: "You want MORE, more money, more wealth, more riches.  Go get it, but don't hurt people for it.",
   sloth: "You just get tired randomly.  Go take a nap at a time that would inconvenience other people.",
   wrath: "What have your coworkers ever done for you? Don't offer to help them in any matter, and refuse if asked.",
-  envy: "Why should you be stuck with your rank? Show everyone you can do other jobs too, and don't let anyone stop you, least of all because you aren't trained for it.",
+  envy: "Why should you be stuck with your rank? Show everyone you can do other jobs too, and don't let anyone stop you, least of all because you have no training",
   pride: "You are the BEST thing on the station.  Make sure everyone knows it.",
   acedia: "Angels, devils, good, evil... who cares?  Just ignore any hellish threats and do your job.",
 };
@@ -706,7 +981,17 @@ export class Sintouched extends AntagDatum {
     leaveAntagHud(AntagHudKind.Sintouched, this.owner?.current ?? null);
   }
   override greet() {
-    this.objectives.forEach((o, i) => this.body?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
+    this.owner?.announceObjectives();
+  }
+  override roundendReport() {
+    return printPlayer(this.owner);
+  }
+  /** admin_add(): the admin picks the sin, or leaves it to chance */
+  override async adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
+    const chosenSin = await prompts.choose(admin, "What kind ?", [...Object.keys(SINS), "Random"]);
+    if (!chosenSin) return;
+    if (chosenSin in SINS) this.sin = chosenSin;
+    return super.adminAdd(newOwner, admin);
   }
 }
 /** check_acedia(): the slothful can't be bothered to read the codex */
@@ -1389,4 +1674,4 @@ registerType("/mob/living/carbon/true_devil", TrueDevil);
 registerType("/mob/living/simple_animal/imp", Imp);
 registerType("/obj/item/twohanded/pitchfork/demonic", DemonicPitchfork);
 registerType("/obj/item/book/codex_gigas", CodexGigas);
-registerAntag(Devil, Sintouched);
+registerAntag(Devil, Sintouched, ImpAntag);

@@ -876,6 +876,9 @@ export class DownloadObjective extends Objective {
   }
 }
 
+/** /datum/objective itself: words and nothing to check (the imp's promotion) */
+export class GenericObjective extends Objective {}
+
 /** /datum/objective/custom: an admin's own words */
 export class CustomObjective extends Objective {
   override name = "custom";
