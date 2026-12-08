@@ -23,6 +23,10 @@ test("shuttle ports", async () => {
   assert.equal(labor.checkDock("laborcamp_home", true), false, "already docked there");
   assert.equal(labor.checkDock("supply_away", true), false, "the cargo shuttle is docked there");
   assert.equal(labor.checkDock("pod_away", true), false, "doesn't fit an escape pod's dock");
+  // Someone aboard, not buckled in, and a loose item
+  const deck = labor.turfs().find((t: any) => t.isType("/turf/open/floor") && !t.density && !t.contents.some((a: any) => a.density))!;
+  const rider = world.spawn<any>("/mob/living/carbon/human", deck);
+  const crate = world.spawn<any>("/obj/item/stack/sheet/metal", deck);
   assert.equal(SSshuttle.moveShuttle("laborcamp", "laborcamp_away", true), 0);
   assert.equal(labor.mode, ShuttleMode.Igniting);
   assert.equal(labor.timeLeft(1), labor.ignitionTime);
@@ -32,9 +36,25 @@ test("shuttle ports", async () => {
   assert.equal(labor.mode, ShuttleMode.Call);
   assert.equal(labor.z, transitZ(), "in its transit room");
   assert.equal(labor.getStatusText(), "transit towards labor camp (00:10)");
+  // movement_force: knocked down for 3 by default, nothing thrown
+  assert.ok(rider.paralyzedUntil > Date.now(), "knocked down by the lurch");
+  assert.equal(crate.getTurf(), rider.getTurf(), "THROW 0: nothing thrown");
+  // Ripples on the landing spot for the last ten seconds
+  labor.check();
+  assert.equal(labor.ripples.length, labor.tiles.length, "rippling where it will land");
+  assert.equal(labor.ripples[0].z, docks.get("laborcamp_away")!.z);
+  labor.movementForce = { KNOCKDOWN: 0, THROW: 2 };
+  const throws: [number, number][] = [];
+  const realThrow = crate.safeThrowAt.bind(crate);
+  crate.safeThrowAt = (target: any, range: number, speed: number, ...rest: any[]) => (throws.push([range, speed]), realThrow(target, range, speed, ...rest));
   labor.timer = -1;
   labor.check();
   assert.equal(labor.currentDock, "laborcamp_away");
+  assert.equal(labor.ripples.length, 0, "gone once it landed");
+  assert.equal(throws.length, 1, "THROW 2: the loose item flung");
+  assert.ok(throws[0][0] === 2 || throws[0][0] === 3, "range 2 give or take a tenth, rounded up");
+  assert.equal(throws[0][1], throws[0][0] / 5);
+  labor.movementForce = { KNOCKDOWN: 3, THROW: 0 };
   assert.equal(labor.mode, ShuttleMode.Idle);
   assert.equal(SSshuttle.moveShuttle("nosuch", "laborcamp_home", true), 1);
 

@@ -46,7 +46,7 @@ test("emergency shuttle console", async () => {
   assert.ok(con2.consoleEmagged && SSshuttle.timer - world.time <= 100, "emagged launch");
   assert.ok(con2.uiData().html.includes("SYSTEM ERROR"));
   assert.equal(con2.authorized.length, 10, "ten made-up heads of staff");
-  assert.ok(SSshuttle.violentLaunch);
+  assert.deepEqual(SSshuttle.emergency!.movementForce, { KNOCKDOWN: 60, THROW: 20 }, "seatbelts won't save anyone");
   // Stranded, the console forgets them all and its emag
   SSshuttle.mode = ShuttleMode.Stranded;
   con2.process();

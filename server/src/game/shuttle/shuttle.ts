@@ -3,11 +3,11 @@
 // cargo, all the same machinery underneath
 import fs from "node:fs";
 import path from "node:path";
-import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { NORTH, SOUTH, EAST, WEST, turnDir } from "@vmstation/shared";
 import { Obj, EMAGGED } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
-import type { Movable } from "../../engine/movable";
+import { MOVE_FORCE_EXTREMELY_STRONG, type Movable } from "../../engine/movable";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { typeExists, resolvedVars } from "../../engine/typetree";
@@ -23,6 +23,14 @@ import { SSblackbox, FeedbackType } from "../blackbox";
 import { isStationLevel } from "../levels";
 import { security, SEC_LEVELS } from "../announce";
 import type { Mob } from "../../engine/mob";
+import { edgeTarget } from "../effects/edge";
+import { rand } from "../util";
+import "./ripple";
+import { prompts } from "../input";
+import type { Ripple } from "./ripple";
+
+/** SHUTTLE_RIPPLE_TIME: how long before arriving the ripples show where it will land */
+export const SHUTTLE_RIPPLE_TIME = 100;
 
 const ANGLE: Record<number, number> = { [NORTH]: 0, [EAST]: 90, [SOUTH]: 180, [WEST]: 270 };
 const DIR_AT: Record<number, number> = { 0: NORTH, 90: EAST, 180: SOUTH, 270: WEST };
@@ -182,8 +190,38 @@ const SHUTTLE_TRANSIT_BORDER = 8;
 export const transit = {
   z: 0,
   size: 0,
-  reserved: new Map<Shuttle, { x: number; y: number; w: number; h: number }>(),
+  /** Blocks of the transit level, by the shuttle (or template being previewed) holding them */
+  reserved: new Map<object, { x: number; y: number; w: number; h: number }>(),
 };
+
+/** A free square block of the transit level for its owner, room for its side plus the border all round; its centre */
+export function reserveTransit(owner: object, size: number): { x: number; y: number } | null {
+  let r = transit.reserved.get(owner);
+  if (!r) {
+    const side = size + SHUTTLE_TRANSIT_BORDER * 2;
+    for (let y = 1; !r && y + side - 1 <= transit.size; y++) {
+      for (let x = 1; x + side - 1 <= transit.size; x++) {
+        const clash = [...transit.reserved.values()].some((o) => x < o.x + o.w && o.x < x + side && y < o.y + o.h && o.y < y + side);
+        if (!clash) {
+          r = { x, y, w: side, h: side };
+          break;
+        }
+      }
+    }
+    if (!r) return null;
+    transit.reserved.set(owner, r);
+  }
+  return { x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) };
+}
+
+/** Where a template is loaded: a dock, or a spot in transit with no dock */
+export interface TemplateSpot {
+  x: number;
+  y: number;
+  z: number;
+  dir?: number;
+  mapId: string | null;
+}
 
 /** What the shuttles ask of SSshuttle, which imports this module */
 export const shuttleHooks = {
@@ -192,6 +230,8 @@ export const shuttleHooks = {
   messageAdmins: (_msg: string) => {},
   /** SSshuttle.mobile */
   shuttles: (): Shuttle[] => [],
+  /** Destroy(force): out of SSshuttle.mobile */
+  deregister: (_sh: Shuttle) => {},
 };
 
 /** get_docked(): the shuttle sitting at a dock */
@@ -355,12 +395,22 @@ export class Shuttle {
     return false;
   }
 
-  /** initiate_docking(): false if there's no such dock */
-  initiateDocking(dockId: string | null): boolean {
+  /** initiate_docking(): false if there's no such dock, or (unless forced) it can't dock there or move at all */
+  initiateDocking(dockId: string | null, movementDirection = 0, force = false): boolean {
     const d = dockId ? docks.get(dockId) : undefined;
     if (!d) return false;
+    if (dockedAt(dockId!) === this) {
+      this.removeRipples();
+      return true;
+    }
+    if (!force && (!this.checkDock(dockId) || !this.canMove())) {
+      this.removeRipples();
+      return false;
+    }
     this.releaseTransit();
-    this.moveTo(d.x, d.y, d.z, d.dir, dockId);
+    this.moveTo(d.x, d.y, d.z, d.dir, dockId, movementDirection);
+    // remove any stragglers just in case, and clear the list
+    this.removeRipples();
     return true;
   }
 
@@ -415,6 +465,7 @@ export class Shuttle {
   /** cancel(): back to where it was */
   cancel(): void {
     if (this.mode !== ShuttleMode.Call) return;
+    this.removeRipples();
     this.invertTimer();
     this.mode = ShuttleMode.Recall;
   }
@@ -437,22 +488,8 @@ export class Shuttle {
 
   /** The middle of this shuttle's room on the hyperspace level, reserved for it if it has none */
   transitSpot(): { x: number; y: number } | null {
-    let r = transit.reserved.get(this);
-    if (!r) {
-      const side = Math.max(this.width, this.height) + SHUTTLE_TRANSIT_BORDER * 2;
-      for (let y = 1; !r && y + side - 1 <= transit.size; y++) {
-        for (let x = 1; x + side - 1 <= transit.size; x++) {
-          const clash = [...transit.reserved.values()].some((o) => x < o.x + o.w && o.x < x + side && y < o.y + o.h && o.y < y + side);
-          if (!clash) {
-            r = { x, y, w: side, h: side };
-            break;
-          }
-        }
-      }
-      if (!r) return null;
-      transit.reserved.set(this, r);
-    }
-    return { x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) };
+    // The port sits in the middle, and the shuttle can reach its full length out from it any way round
+    return reserveTransit(this, 2 * Math.max(this.width, this.height));
   }
 
   releaseTransit() {
@@ -461,6 +498,7 @@ export class Shuttle {
 
   /** check(): the timer has run out, so on to the next stage */
   check(): void {
+    this.checkEffects();
     if (this.timeLeft(1) > 0) return;
     switch (this.mode) {
       case ShuttleMode.Call:
@@ -477,7 +515,7 @@ export class Shuttle {
           this.mode = ShuttleMode.Idle;
           return;
         }
-        this.initiateDocking(this.destination);
+        this.initiateDocking(this.destination, this.preferredDirection);
         if (this.rechargeTime) {
           this.mode = ShuttleMode.Recharging;
           this.setTimer(this.rechargeTime);
@@ -547,7 +585,10 @@ export class Shuttle {
   }
 
   /** Pick the whole shuttle up and put it down on another dock */
-  moveTo(x: number, y: number, z: number, dir: number, dockId: string | null) {
+  moveTo(x: number, y: number, z: number, dir: number, dockId: string | null, movementDirection = 0) {
+    // Things aboard are thrown the way the shuttle came from unless told otherwise
+    movementDirection ||= turnDir(this.preferredDirection, 180);
+    const moved: Movable[] = [];
     const angle = (ANGLE[dir] ?? 0) - (ANGLE[this.templateDir] ?? 0);
     const deltaAngle = angle - this.angle;
     // 1. Collect what's on the shuttle now
@@ -604,11 +645,7 @@ export class Shuttle {
         m.glideMs = 0;
         m.moveVersion++;
         m.changed();
-        // movement_force KNOCKDOWN in the original. Buckle up kids
-        if (m instanceof Living && !m.buckledTo && !m.lying) {
-          m.toChat("<span class='warning'>The floor lurches beneath you!</span>");
-          m.knockdown(30);
-        }
+        moved.push(m);
       }
     }
     this.x = x;
@@ -617,7 +654,52 @@ export class Shuttle {
     this.angle = angle;
     this.currentDock = dockId;
     for (const t of this.turfs()) airUpdateTurf(t, true);
+    for (const m of moved) if (!m.destroyed) this.lateShuttleMove(m, movementDirection);
     log(LogCategory.Game, `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
+  }
+
+  // ---- ripples ----
+  /** Where it's about to land */
+  ripples: Ripple[] = [];
+
+  /** check_effects(): ripples on the destination for the last ten seconds of a flight (a recall's too) */
+  private checkEffects() {
+    if (this.ripples.length || (this.mode !== ShuttleMode.Call && this.mode !== ShuttleMode.Recall)) return;
+    const tl = this.timeLeft(1);
+    if (tl <= SHUTTLE_RIPPLE_TIME) this.createRipples(this.destination, tl);
+  }
+
+  /** create_ripples(): a ripple on each turf of the dock the shuttle's floor will cover */
+  createRipples(dockId: string | null, animateTime = 0) {
+    const d = dockId ? docks.get(dockId) : undefined;
+    if (!d) return;
+    const angle = (ANGLE[d.dir] ?? 0) - (ANGLE[this.templateDir] ?? 0);
+    for (const tile of this.tiles) {
+      const [x, y] = this.worldPos(tile, d.x, d.y, angle);
+      const T = world.turfAt(x, y, d.z);
+      if (!T) continue;
+      const ripple = world.spawn<Ripple>("/obj/effect/abstract/ripple", T);
+      ripple.startFade(animateTime);
+      this.ripples.push(ripple);
+    }
+  }
+
+  /** remove_ripples() */
+  removeRipples() {
+    for (const ripple of this.ripples) if (!ripple.destroyed) ripple.qdel();
+    this.ripples = [];
+  }
+
+  /** lateShuttleMove(): the loose things aboard thrown by the movement force, and the unbuckled knocked down by it */
+  private lateShuttleMove(m: Movable, moveDir: number) {
+    if (m instanceof Living && m.buckledTo) return;
+    const throwForce = this.movementForce.THROW;
+    if (!m.anchored && throwForce) {
+      let range = throwForce * 10;
+      range = (Math.ceil(rand(range - range * 0.1, range + range * 0.1) / 10) * 10) / 10;
+      m.safeThrowAt(edgeTarget(m, moveDir), range, range / 5, null, true, false, null, MOVE_FORCE_EXTREMELY_STRONG);
+    }
+    if (m instanceof Living && this.movementForce.KNOCKDOWN) m.paralyze(this.movementForce.KNOCKDOWN);
   }
 
   /**
@@ -648,10 +730,86 @@ export class Shuttle {
     this.underlying.clear();
     this.tiles = [];
     this.currentDock = null;
+    // Destroy(force)
+    this.destination = null;
+    this.previous = null;
+    this.releaseTransit();
+    this.removeRipples();
+    shuttleHooks.deregister(this);
   }
 
-  /** First time placement from a template json */
-  static fromTemplate(id: string, file: string, dock: DockingPort): Shuttle | null {
+  /** intoTheSunset(): everyone aboard escapes (but for those in its brig), left as ghosts, and the shuttle is gone */
+  intoTheSunset() {
+    for (const T of this.turfs()) {
+      for (const M of T.getAllContents()) {
+        if (!(M instanceof Living)) continue;
+        // If they have a mind and they're not in the brig, they escaped
+        if (M.mind && !T.isType("/turf/open/floor/plasteel/shuttle/red") && !T.isType("/turf/open/floor/mineral/plastitanium/red/brig")) M.mind.forceEscaped = true;
+        // Ghostize them and put them in nullspace stasis (for stat & possession checks)
+        M.notransform = true;
+        M.ghostize(false);
+        M.forceMove(null);
+      }
+    }
+    this.jumpToNullSpace();
+  }
+
+  /** getDbgStatusText(): where it's docked, or where it's flying to, for the shuttle manipulator */
+  getDbgStatusText(): string {
+    const dockedAt = this.currentDock ? docks.get(this.currentDock) : undefined;
+    if (this.inTransit()) {
+      const dst = this.mode === ShuttleMode.Recall ? this.previous : this.destination;
+      const D = dst ? docks.get(dst) : undefined;
+      return D ? `(transit to) ${D.name || D.mapId}` : "(transit to) nowhere";
+    }
+    if (dockedAt) return dockedAt.name || String(dockedAt.mapId);
+    return "unknown";
+  }
+
+  /** The docks it can dock at now, by name, for an admin to fly it to */
+  adminDestinations(): Map<string, string> {
+    const options = new Map<string, string>();
+    for (const [id, S] of docks) if (this.canDock(id) === DockStatus.CanDock) options.set(S.name || id, id);
+    return options;
+  }
+
+  /** admin_fly_shuttle(): somewhere it can dock, into transit for good, deleted, or into the sunset */
+  async adminFlyShuttle(user: Mob) {
+    // The emergency shuttle has its own verbs
+    if (this.portType.startsWith("/obj/docking_port/mobile/emergency")) return;
+    const options = this.adminDestinations();
+    const choices = [...options.keys(), "--------", "Infinite Transit", "Delete Shuttle", "Into The Sunset (delete & greentext 'escape')"];
+    const selection = await prompts.choose(user, `Select where to fly ${this.name || this.id}:`, choices);
+    if (!selection) return;
+    switch (selection) {
+      case "Infinite Transit":
+        this.destination = null;
+        this.mode = ShuttleMode.Igniting;
+        this.setTimer(this.ignitionTime);
+        break;
+      case "Delete Shuttle":
+        if ((await prompts.alert(user, `Really delete ${this.name || this.id}?`, "Delete Shuttle", ["Cancel", "Really!"])) !== "Really!") return;
+        this.jumpToNullSpace();
+        break;
+      case "Into The Sunset (delete & greentext 'escape')":
+        if ((await prompts.alert(user, `Really delete ${this.name || this.id} and greentext escape objectives?`, "Delete Shuttle", ["Cancel", "Really!"])) !== "Really!") return;
+        this.intoTheSunset();
+        break;
+      default:
+        if (options.has(selection)) this.request(options.get(selection)!);
+    }
+  }
+
+  /** A template's width and height, or null if there's no such map */
+  static templateSize(file: string): [number, number] | null {
+    const full = path.join(DATA, "maps", "shuttles", file.endsWith(".json") ? file : `${file}.json`);
+    if (!fs.existsSync(full)) return null;
+    const [w, h] = (readJson(full) as { size: [number, number, number] }).size;
+    return [w, h];
+  }
+
+  /** First time placement from a template json; with no dir, the template's own way round */
+  static fromTemplate(id: string, file: string, dock: TemplateSpot): Shuttle | null {
     const full = path.join(DATA, "maps", "shuttles", file.endsWith(".json") ? file : `${file}.json`);
     if (!fs.existsSync(full)) {
       warn(`shuttle template ${file} is missing`);
@@ -707,11 +865,11 @@ export class Shuttle {
         break;
     }
     sh.templateDir = pdir;
-    sh.angle = (ANGLE[dock.dir] ?? 0) - (ANGLE[pdir] ?? 0);
+    sh.angle = dock.dir === undefined ? 0 : (ANGLE[dock.dir] ?? 0) - (ANGLE[pdir] ?? 0);
     sh.x = dock.x;
     sh.y = dock.y;
     sh.z = dock.z;
-    sh.currentDock = String(dock.mapId);
+    sh.currentDock = dock.mapId === null ? null : String(dock.mapId);
     world.loading = true;
     for (let r = 0; r < rows.length; r++) {
       const keys = rows[r].split(" ");
@@ -763,7 +921,7 @@ export class Shuttle {
       initTurfAir(t);
       airUpdateTurf(t, true);
     }
-    info(`loaded shuttle ${id} (${file}) at ${dock.mapId}`);
+    info(`loaded shuttle ${id} (${file}) at ${dock.mapId ?? `${dock.x},${dock.y},${dock.z}`}`);
     return sh;
   }
 }

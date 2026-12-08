@@ -217,7 +217,7 @@ export class ShuttleDocker extends Computer {
     const at = world.turfAt(eye.x - this.xOffset, eye.y - this.yOffset, eye.z);
     if (!at) return;
     if (!this.myPort || this.myPort.destroyed) {
-      this.myPort = world.spawn<DockingPort>("/obj/docking_port/stationary", at, { mapId: this.shuttlePortId, name: this.shuttlePortName });
+      this.myPort = world.spawn<DockingPort>("/obj/docking_port/stationary", at, { mapId: this.shuttlePortId, name: this.shuttlePortName, width: sh.width, height: sh.height, dwidth: sh.dwidth, dheight: sh.dheight });
       docks.set(this.shuttlePortId, this.myPort);
     } else this.myPort.forceMove(at);
     this.myPort.dir = eye.dir;

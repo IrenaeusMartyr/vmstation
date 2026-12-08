@@ -488,6 +488,7 @@ import "../admin/admin";
 import "../admin/one_click";
 import "../admin/check_antagonists";
 import "../admin/investigate";
+import "../admin/shuttle_manipulator";
 import "../admin/messages";
 import "../admin/random_verbs";
 import "../admin/admin_jump";

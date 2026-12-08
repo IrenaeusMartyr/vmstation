@@ -9,9 +9,10 @@ import { world } from "../../engine/world";
 import type { Area } from "../../engine/area";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
-import { Shuttle, DockingPort, RandomDock, docks, hyperspaceSound, ShuttleMode, transit, shuttleHooks } from "./shuttle";
+import { shuttleTemplates, templateShuttleId, type ShuttleTemplate } from "./templates";
+import { Shuttle, DockingPort, RandomDock, docks, hyperspaceSound, ShuttleMode, transit, shuttleHooks, SHUTTLE_RIPPLE_TIME, DockStatus, reserveTransit } from "./shuttle";
 import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, SEC_LEVELS, type SecLevel } from "../announce";
-import { info, log, LogCategory } from "../../log";
+import { info, warn, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
 import { HijackStance } from "../antag/antag";
 import { settings } from "../../config";
@@ -100,8 +101,6 @@ class ShuttleSubsystem extends Subsystem {
   lockdown = false;
   /** The launch sound has been played to those aboard */
   soundPlayed = false;
-  /** The emagged console's movement_force: knocked down for 60 whether belted in or not */
-  violentLaunch = false;
   /** The station map's json says which shuttle templates to use (cargo_box etc) */
   mapShuttles: Record<string, string> = {};
   transitZ = 0;
@@ -142,7 +141,10 @@ class ShuttleSubsystem extends Subsystem {
    * linkup(): the second and later shuttles from one template get its number after their id and name, unless
    * the template set them, and everything aboard is connected to the shuttle
    */
-  private linkup(sh: Shuttle, template: string, dock: DockingPort) {
+  private linkup(sh: Shuttle, template: string, dock: DockingPort | null) {
+    // post_load(): the template's own movement force
+    const S = shuttleTemplates.get(template);
+    if (S?.movementForce) sh.movementForce = { KNOCKDOWN: S.movementForce.knockdown, THROW: S.movementForce.throw };
     const idnum = (this.templateCounts.get(template) ?? 0) + 1;
     this.templateCounts.set(template, idnum);
     if (idnum > 1) {
@@ -150,7 +152,7 @@ class ShuttleSubsystem extends Subsystem {
       if (sh.name === sh.initialName) sh.name = `${sh.name} ${idnum}`;
     }
     for (const T of sh.turfs()) {
-      for (const atom of [...T.contents]) (atom as { connectToShuttle?(port: Shuttle, dock: DockingPort, idnum: number): void }).connectToShuttle?.(sh, dock, idnum);
+      for (const atom of [...T.contents]) (atom as { connectToShuttle?(port: Shuttle, dock: DockingPort | null, idnum: number): void }).connectToShuttle?.(sh, dock, idnum);
     }
   }
   private readonly templateCounts = new Map<string, number>();
@@ -179,24 +181,112 @@ class ShuttleSubsystem extends Subsystem {
     return this.moveShuttle(shuttleId, destination, timed);
   }
 
+  // ---- the shuttle manipulator ----
+  /** The template picked in the manipulator */
+  selected: ShuttleTemplate | null = null;
+  /** The shuttle a load will replace */
+  existingShuttle: Shuttle | null = null;
+  /** A template loaded out in transit, not yet registered */
+  previewShuttle: Shuttle | null = null;
+  previewTemplate: ShuttleTemplate | null = null;
+
+  /** backup_shuttle: kept whole for the round's sake */
+  get backupShuttle(): Shuttle | null {
+    return [...this.shuttles.values()].find((M) => M.portType === "/obj/docking_port/mobile/emergency/backup") ?? null;
+  }
+
+  /** load_template(): the template loaded, its own way round, into a block of the transit level reserved for it */
+  loadTemplate(S: ShuttleTemplate): boolean {
+    const id = templateShuttleId(S);
+    const size = Shuttle.templateSize(id);
+    const reservation = {};
+    const spot = size && reserveTransit(reservation, 2 * Math.max(...size));
+    if (!spot) {
+      warn(`failed to reserve an area for shuttle template loading (${id})`);
+      return false;
+    }
+    const sh = Shuttle.fromTemplate(S.portId, id, { x: spot.x, y: spot.y, z: transit.z, mapId: null });
+    const block = transit.reserved.get(reservation)!;
+    transit.reserved.delete(reservation);
+    if (!sh) {
+      const msg = `load_template(): Shuttle Template ${id} has no mobile docking port. Aborting import.`;
+      messageAdmins(msg);
+      warn(msg);
+      return false;
+    }
+    // The reservation goes with the shuttle, freed when it docks or ceases
+    transit.reserved.set(sh, block);
+    this.previewShuttle = sh;
+    return true;
+  }
+
+  /** unload_preview() */
+  unloadPreview() {
+    this.previewShuttle?.jumpToNullSpace();
+    this.previewShuttle = null;
+  }
+
   /**
-   * action_load(): the emergency shuttle replaced where it sits by a template, keeping its mode and timer (the
-   * shuttle and all aboard cease), and registered as the emergency shuttle
+   * action_load(): the template (the preview, if it is the one previewed) put in place of the existing shuttle, at
+   * the dock it sits at with its timer and mode, or at the given dock; the existing shuttle and all aboard cease
    */
-  actionLoad(template: string): Shuttle | null {
-    const existing = this.emergency;
-    const dock = existing?.currentDock ? docks.get(existing.currentDock) : undefined;
-    if (!existing || !dock) return null;
-    existing.jumpToNullSpace();
-    this.shuttles.delete(existing.id);
-    const sh = Shuttle.fromTemplate("emergency", template, dock);
-    if (!sh) return null;
-    this.linkup(sh, template, dock);
-    this.shuttles.set(sh.id, sh);
-    this.emergency = sh;
-    // The construction kit docks at the station as soon as it's bought
-    if (sh.portType === "/obj/docking_port/mobile/emergency/shuttle_build") sh.initiateDocking("emergency_home");
-    return sh;
+  actionLoad(S: ShuttleTemplate, destinationPort: string | null = null): Shuttle | null {
+    // Check for an existing preview
+    if (this.previewShuttle && S !== this.previewTemplate) {
+      this.previewShuttle.jumpToNullSpace();
+      this.previewShuttle = null;
+      this.previewTemplate = null;
+    }
+    if (!this.previewShuttle) {
+      if (this.loadTemplate(S)) this.linkup(this.previewShuttle!, templateShuttleId(S), destinationPort ? docks.get(destinationPort) ?? null : null);
+      this.previewTemplate = S;
+    }
+    const preview = this.previewShuttle as Shuttle | null;
+    if (!preview) return null;
+    // The existing shuttle's information, if any
+    let timer = 0;
+    let mode = ShuttleMode.Idle;
+    let D: string | null = null;
+    if (destinationPort) D = destinationPort;
+    else if (this.existingShuttle) {
+      timer = this.existingShuttle.timer;
+      mode = this.existingShuttle.mode;
+      D = this.existingShuttle.currentDock;
+    }
+    if (D) {
+      // Someone else docked there is fine: they're about to be replaced
+      const result = preview.canDock(D);
+      if (result !== DockStatus.CanDock && result !== DockStatus.SomeoneElseDocked) {
+        warn(`Template shuttle ${preview.name} cannot dock at ${D} (${result}).`);
+        return null;
+      }
+    }
+    this.existingShuttle?.jumpToNullSpace();
+    // With no dock it stays where it was loaded, out in transit
+    if (D) {
+      const forceMemory = preview.movementForce;
+      preview.movementForce = { KNOCKDOWN: 0, THROW: 0 };
+      preview.initiateDocking(D);
+      preview.movementForce = forceMemory;
+    }
+    // Shuttle state is a mode and a timer based on world.time, so the existing shuttle's old values carry over
+    preview.timer = timer;
+    preview.mode = mode;
+    this.register(preview);
+    this.previewShuttle = null;
+    this.previewTemplate = null;
+    this.existingShuttle = null;
+    this.selected = null;
+    return preview;
+  }
+
+  /** register(): into SSshuttle.mobile; an emergency shuttle (but the backup) becomes the emergency shuttle */
+  private register(M: Shuttle) {
+    this.shuttles.set(M.id, M);
+    if (!M.portType.startsWith("/obj/docking_port/mobile/emergency") || M.portType === "/obj/docking_port/mobile/emergency/backup") return;
+    this.emergency = M;
+    // The construction kit docks at the station as soon as it's registered
+    if (M.portType === "/obj/docking_port/mobile/emergency/shuttle_build") M.initiateDocking("emergency_home");
   }
 
   /** dock_id(): false when there is no such dock */
@@ -499,6 +589,10 @@ class ShuttleSubsystem extends Subsystem {
     const sh = this.emergency;
     if (!sh || !this.timer) return;
     const timeLeft = this.timeLeft(1);
+    // The emergency shuttle doesn't work like others so this ripple check is slightly different (and a recall leaves them)
+    if (!sh.ripples.length && timeLeft <= SHUTTLE_RIPPLE_TIME && (this.mode === ShuttleMode.Call || this.mode === ShuttleMode.Escape)) {
+      sh.createRipples(this.mode === ShuttleMode.Call ? "emergency_home" : "emergency_away");
+    }
     switch (this.mode) {
       case ShuttleMode.Recall:
         if (timeLeft <= 0) {
@@ -538,8 +632,6 @@ class ShuttleSubsystem extends Subsystem {
           for (const M of [...this.shuttles.values()]) if (M !== sh) M.onEmergencyLaunch();
           hyperspaceSound(sh, "progress");
           this.enterTransit(sh);
-          // The emagged console's launch: knocked down whether belted in or not
-          if (this.violentLaunch) for (const m of sh.mobsOnBoard()) m.knockdown(60);
           this.mode = ShuttleMode.Escape;
           this.setTimer(this.emergencyEscapeTime * this.engineCoeff);
           priorityAnnounce(`The Emergency Shuttle has left the station. Estimate ${this.timeLeft(600)} minutes until the shuttle docks at Central Command.`, "", null, AnnounceType.Priority);
@@ -618,6 +710,9 @@ world.events.on("securityLevel", (level: SecLevel, old: SecLevel) => {
   }
 });
 shuttleHooks.messageAdmins = messageAdmins;
+shuttleHooks.deregister = (sh) => {
+  for (const [id, M] of SSshuttle.shuttles) if (M === sh) SSshuttle.shuttles.delete(id);
+};
 shuttleHooks.shuttles = () => [...SSshuttle.shuttles.values()];
 // An AI dying or deleted might have been the last thing that could call the shuttle
 world.events.on("aiDied", () => SSshuttle.autoEvac());

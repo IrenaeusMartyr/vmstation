@@ -144,7 +144,7 @@ export class EmergencyShuttleConsole extends Computer implements UIHost {
     log(LogCategory.Game, `${user?.ckey}/${user?.realName} has emagged the emergency shuttle in (${this.x},${this.y},${this.z}) ${time} seconds before launch.`);
     this.objFlags |= EMAGGED;
     // YOUR PUNY SEATBELTS can SAVE YOU NOW, MORTAL
-    SSshuttle.violentLaunch = true;
+    SSshuttle.emergency!.movementForce = { KNOCKDOWN: 60, THROW: 20 };
     // The shuttle system doesn't know who these people are, but they must be important, surely
     const jobs = [...JOBS.values()];
     for (let i = 0; i < 10; i++) this.authorized.push({ registeredName: randomName(pick(["male", "female"])), assignment: pick(jobs).title });
