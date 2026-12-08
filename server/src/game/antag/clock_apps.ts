@@ -18,20 +18,20 @@ import { registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { Cyborg } from "../mobs/silicon";
 import { HostileAnimal } from "../mobs/simple";
 import type { Projectile } from "../combat/weapons";
-import { defineStatus, applyStatus, statusEffects, removeStatus, type StatusEffect } from "../status_effects";
+import { defineStatus, applyStatus, statusEffects, removeStatus } from "../status_effects";
 import { registerUI } from "../ui";
 import { pollGhosts } from "../ghost_poll";
 import { priorityAnnounce } from "../announce";
 import { landmarks } from "../jobs";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
-import { isCultist } from "./cult";
+import { pick, prob, rand, displayTimeText } from "../util";
 import {
   clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, canAccessClockworkPower, displayPower,
   text2ratvar, clockworkSay, antiMagicSource, hierophantMessage, titledHierophantMessage, allServants, isReebe, clockModeActive, ratvarAct,
-  ClockworkStructure, ClockworkPowered, SCRIPTURE_APPLICATION, HIEROPHANT_ANSIBLE, BELLIGERENT_EYE, MIN_CLOCKCULT_POWER,
+  ClockworkStructure, ClockworkPowered, MIN_CLOCKCULT_POWER,
 } from "./clockcult";
-import { addScripture, createObject, ClockworkItem, ClockworkSlab, type Recital } from "./clock_slab";
+import { ClockworkItem, ClockworkSlab } from "./clock_slab";
+import { ConstructScripture, CreateObjectScripture, registerScripture } from "./clock_scripture";
 import { ReplicaFabricator, procureGateway } from "./clock_scripts";
 
 const e = escapeHtml;
@@ -324,7 +324,6 @@ export class HeraldsBeacon extends ClockworkStructure {
       }
     }
     for (const o of clockObjects) {
-      if (o instanceof ClockworkSlab) o.supercharge();
       (o as Atom & { ratvarAct?(): void }).ratvarAct?.();
     }
     const ark = clockState.ark;
@@ -1159,74 +1158,52 @@ world.events.on("ratvarAwakens", () => {
 });
 
 // ---- the Application scripture (scripture_applications.dm) ----
-addScripture({
-  id: "sigil_of_transmission", name: "Sigil of Transmission", descname: "Powers Nearby Structures",
-  desc: "Places a sigil that can drain and will store energy to power clockwork structures.",
-  usageTip: "Cyborgs can charge from this sigil by remaining over it for 5 seconds.",
-  invocations: ["Divinity...", "...power our creations!"], channelTime: 70, powerCost: 200, whispered: true,
-  tier: SCRIPTURE_APPLICATION, primary: HIEROPHANT_ANSIBLE, sortPriority: 1, important: true, quickbind: true,
-  quickbindDesc: "Creates a Sigil of Transmission, which can drain and will store power for clockwork structures.",
-  ...createObject({ path: "/obj/effect/clockwork/sigil/transmission", onePerTile: true, creator: "<span class='brass'>A sigil silently appears below you. It will automatically power clockwork structures near it and will drain power when activated.</span>" }),
-});
-addScripture({
-  id: "mania_motor", name: "Mania Motor", descname: "Powered Structure, Area Denial",
-  desc: "Creates a mania motor which causes minor damage and a variety of negative mental effects in nearby non-Servant humans, potentially up to and including conversion.",
-  usageTip: "It will also cure hallucinations and brain damage in nearby Servants.",
-  invocations: ["May this transmitter...", "...break the will of all who oppose us!"], channelTime: 80, powerCost: 750, invokersRequired: 2, multipleInvokers: true,
-  tier: SCRIPTURE_APPLICATION, primary: HIEROPHANT_ANSIBLE, sortPriority: 2, quickbind: true,
-  quickbindDesc: "Creates a Mania Motor, which causes minor damage and negative mental effects in non-Servants.",
-  ...createObject({ path: "/obj/structure/destructible/clockwork/powered/mania_motor", onePerTile: true, putInHands: false, creator: "<span class='brass'>You form a mania motor, which causes minor damage and negative mental effects in non-Servants.</span>", observer: "<span class='warning'>A two-pronged machine rises from the ground!</span>" }),
-});
-addScripture({
-  id: "clockwork_obelisk", name: "Clockwork Obelisk", descname: "Powered Structure, Teleportation Hub",
-  desc: "Creates a clockwork obelisk that can broadcast messages over the Hierophant Network or open a Spatial Gateway to any living Servant or clockwork obelisk.",
-  usageTip: "Producing a gateway has a high power cost. Gateways to or between clockwork obelisks receive double duration and uses.",
-  invocations: ["May this obelisk...", "...take us to all places!"], channelTime: 80, powerCost: 300, invokersRequired: 2, multipleInvokers: true,
-  tier: SCRIPTURE_APPLICATION, primary: HIEROPHANT_ANSIBLE, sortPriority: 3, quickbind: true,
-  quickbindDesc: "Creates a Clockwork Obelisk, which can send messages or open Spatial Gateways with power.",
-  ...createObject({ path: "/obj/structure/destructible/clockwork/powered/clockwork_obelisk", onePerTile: true, putInHands: false, creator: "<span class='brass'>You form a clockwork obelisk which can broadcast messages or produce Spatial Gateways.</span>", observer: "<span class='warning'>A brass obelisk appears hanging in midair!</span>" }),
-});
-/** Marauders: one per four living human servants, up to three, less for each recent summoning */
-let recentMarauders = 0;
-world.events.on("roundStart", () => (recentMarauders = 0));
-function marauderLimit(r: Recital) {
-  const humans = allServants().filter((m) => m instanceof Human && m.stat !== Stat.Dead).length;
-  if (recentMarauders) r.invoker.toChat(`<span class='warning'>The Hierophant Network is depleted by a summoning in the last minute - limiting the number of available marauders by ${recentMarauders}!</span>`);
-  return Math.round(Math.max(1, Math.min(humans / 4, 3))) - recentMarauders;
+/** Sigil of Transmission: drains and stores power for clockwork structures */
+class SigilOfTransmissionScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/sigil_of_transmission";
 }
-const marauderObject = createObject({ path: "/obj/item/clockwork/construct_chassis/clockwork_marauder", onePerTile: true, putInHands: false, creator: "<span class='brass'>Your slab disgorges several chunks of replicant alloy that form into a suit of thrumming armor.</span>" });
-addScripture({
-  id: "clockwork_marauder", name: "Clockwork Marauder", descname: "Well-Rounded Combat Construct",
-  desc: "Creates a shell for a clockwork marauder, a balanced frontline construct that can deflect projectiles with its shield.",
-  usageTip: "Reciting this scripture multiple times in a short period will cause it to take longer!",
-  invocations: ["Arise, avatar of Arbiter!", "Defend the Ark with vengeful zeal."], channelTime: 80, powerCost: 8000,
-  tier: SCRIPTURE_APPLICATION, primary: BELLIGERENT_EYE, sortPriority: 4, quickbind: true,
-  quickbindDesc: "Creates a clockwork marauder, used for frontline combat.",
-  preRecital(r) {
-    if (recentMarauders) {
-      const extra = Math.min(recentMarauders * 20, 300);
-      r.invoker.toChat(`<span class='warning'>The Hierophant Network is under strain from repeated summoning, making this scripture ${extra / 10} seconds slower!</span>`);
-      r.channelTime += extra;
-    }
-  },
-  check(r) {
-    const existing = [...world.mobs].filter((m) => m instanceof Marauder && m.stat !== Stat.Dead).length + [...clockObjects].filter((o) => o.isType("/obj/item/clockwork/construct_chassis/clockwork_marauder")).length;
-    const limit = marauderLimit(r);
-    if (existing >= limit) return r.invoker.toChat(`<span class='warning'>There are too many constructs of this type (${existing})! You may only have ${Math.max(0, limit)} at once.</span>`), false;
-    return marauderObject.check(r);
-  },
-  effect(r) {
-    const ok = marauderObject.effect(r);
-    if (ok) {
-      recentMarauders++;
-      setTimeout(() => (recentMarauders = Math.max(0, recentMarauders - 1)), 60_000);
-    }
-    return ok;
-  },
-});
+/** Mania Motor: Sevtug's whispers in the minds of nearby non-servants, for power */
+class ManiaMotorScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/mania_motor";
+}
+/** Clockwork Obelisk: broadcasts messages or opens gateways, for power */
+class ClockworkObeliskScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/clockwork_obelisk";
+}
+/** How long a marauder summoning strains the Hierophant Network, and how much slower each one makes the next */
+const MARAUDER_SCRIPTURE_SCALING_THRESHOLD = 600;
+const MARAUDER_SCRIPTURE_SCALING_TIME = 20;
+const MARAUDER_SCRIPTURE_SCALING_MAX = 300;
+/** Clockwork Marauder: a shell for a well-rounded frontline fighter */
+class ClockworkMarauderScripture extends ConstructScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/construct/clockwork_marauder";
+  static recentMarauders = 0;
+  static scaledRecitalTime = 0;
 
-void isCultist;
-void Item;
+  /** One per four human servants, at most three, less one for each recent summoning */
+  override updateConstructLimit() {
+    let humanServants = 0;
+    for (const L of allServants()) if (L instanceof Human && L.stat !== Stat.Dead) humanServants++;
+    this.constructLimit = Math.round(Math.max(1, Math.min(humanServants / 4, 3))) - ClockworkMarauderScripture.recentMarauders;
+    if (ClockworkMarauderScripture.recentMarauders) this.invoker.toChat(`<span class='warning'>The Hierophant Network is depleted by a summoning in the last ${displayTimeText(MARAUDER_SCRIPTURE_SCALING_THRESHOLD, 1)} - limiting the number of available marauders by ${ClockworkMarauderScripture.recentMarauders}!</span>`);
+  }
+  override preRecital() {
+    const recent = ClockworkMarauderScripture.recentMarauders;
+    if (recent) {
+      ClockworkMarauderScripture.scaledRecitalTime = Math.min(recent * MARAUDER_SCRIPTURE_SCALING_TIME, MARAUDER_SCRIPTURE_SCALING_MAX);
+      this.invoker.toChat(`<span class='warning'>The Hierophant Network is under strain from repeated summoning, making this scripture ${displayTimeText(ClockworkMarauderScripture.scaledRecitalTime)} slower!</span>`);
+      this.channelTime += ClockworkMarauderScripture.scaledRecitalTime;
+    }
+  }
+  override async scriptureEffects() {
+    const made = await super.scriptureEffects();
+    ClockworkMarauderScripture.recentMarauders++;
+    setTimeout(() => ClockworkMarauderScripture.recentMarauders--, MARAUDER_SCRIPTURE_SCALING_THRESHOLD * 100);
+    return made;
+  }
+}
+for (const cls of [SigilOfTransmissionScripture, ManiaMotorScripture, ClockworkObeliskScripture, ClockworkMarauderScripture]) registerScripture(cls);
+
 registerType("/obj/structure/destructible/clockwork/powered/mania_motor", ManiaMotor);
 registerType("/obj/structure/destructible/clockwork/powered/clockwork_obelisk", ClockworkObelisk);
 registerType("/obj/structure/destructible/clockwork/heralds_beacon", HeraldsBeacon);

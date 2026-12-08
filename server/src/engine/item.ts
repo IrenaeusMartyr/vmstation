@@ -170,6 +170,12 @@ export class Item extends Obj {
     return { icon: dmiPath(hand === "l" ? this.lefthandFile : this.righthandFile), state, layer: 20 };
   }
 
+  /** Everything drawn on the mob for this item in a hand: worn_overlays(isinhands = TRUE) adds to the in-hand sprite */
+  inhandOverlays(hand: "l" | "r"): Overlay[] {
+    const o = this.inhandOverlay(hand);
+    return o ? [o] : [];
+  }
+
   /** What to draw on the mob when worn in a slot. game/mobs sets the default icon per slot */
   wornOverlay(defaultIcon: string, layer: number): Overlay {
     return {

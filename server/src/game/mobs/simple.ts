@@ -141,6 +141,9 @@ export class SimpleAnimal extends Living {
   override hasHands() {
     return this.dextrous;
   }
+  override canHoldItems() {
+    return this.dextrous;
+  }
 
   /** damage_coeff: how much of each damage type actually hurts. Stamina does nothing to simple animals by default */
   damageCoeff: Record<string, number> = { brute: 1, fire: 1, tox: 1, clone: 1, stamina: 0, oxy: 1 };

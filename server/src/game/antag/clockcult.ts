@@ -341,8 +341,6 @@ export function removeServant(m: Mob, silent = false) {
   const f = (m as Mob & { faction?: string[] }).faction;
   if (f?.includes("ratvar")) f.splice(f.indexOf("ratvar"), 1);
   m.removeAction("clock_hierophant");
-  m.removeAction("clock_armaments");
-  m.removeAction("clock_spear");
   if (m instanceof Silicon) {
     m.laws.zeroth = null;
     if (m instanceof AI) m.canBeCarded = true;

@@ -75,7 +75,7 @@ test("clockwork cult", async () => {
   };
   hold();
   const before = cc.clockState.power;
-  assert.ok(await slab.recite("sigil_of_submission", s), "recited");
+  assert.ok(await slab.reciteScripture("/datum/clockwork_scripture/create_object/sigil_of_submission", s), "recited");
   const sigil = at(0).contents.find((c: any) => c instanceof slabs.SigilSubmission);
   assert.ok(sigil && cc.clockState.power === before - 125, "a sigil, paid for");
 
@@ -97,7 +97,7 @@ test("clockwork cult", async () => {
 
   // Vanguard: stuns are absorbed, then a quarter of them land at the end
   hold();
-  assert.ok(await slab.recite("vanguard", s));
+  assert.ok(await slab.reciteScripture("/datum/clockwork_scripture/vanguard", s));
   assert.ok(hasStatus(s, "vanguard"));
   s.paralyze(100);
   assert.ok(s.paralyzedUntil <= Date.now(), "absorbed");
@@ -110,7 +110,7 @@ test("clockwork cult", async () => {
   // Hateful Manacles: the slab eats the next click
   hold();
   const cuffee = human(1, "cuffee");
-  const recital = slab.recite("hateful_manacles", s);
+  const recital = slab.reciteScripture("/datum/clockwork_scripture/ranged_ability/hateful_manacles", s);
   // Wait for the recital to charge the slab (slow under a loaded test run)
   for (let i = 0; i < 400 && slab.overlayState !== "hateful_manacles"; i++) await tick(1);
   const pre = { handled: false };
@@ -129,9 +129,9 @@ test("clockwork cult", async () => {
   hold();
   const fx: any[] = [];
   s.client = new Proxy({ sendFx: (f: any) => fx.push(f) }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
-  assert.ok(await slab.recite("abscond", s));
+  assert.ok(await slab.reciteScripture("/datum/clockwork_scripture/abscond", s));
   assert.equal(s.z, cc.clockState.reebeZ, "back on Reebe");
-  assert.deepEqual(fx.filter((f) => f.kind === "color").map((f) => f.colorSteps[0].ms), [5000, 2500], "purple over the recital, back on arrival");
+  assert.deepEqual(fx.filter((f) => f.kind === "color").map((f) => f.colorSteps[1].ms), [5000, 2500], "purple over the recital, back on arrival");
   s.client = null;
 
   // The integration cog siphons an APC

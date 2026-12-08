@@ -486,6 +486,23 @@ class World {
       }
   }
 
+  /** spiral_range(): the center's turf and contents, then each ring outwards, clockwise from the top */
+  *spiralRange(center: Atom, dist: number, orange = false): Generator<Atom> {
+    const c = center.getTurf();
+    if (!c) return;
+    const visit = (x: number, y: number): Atom[] => {
+      const T = this.turfAt(x, y, c.z);
+      return T ? [T, ...T.contents] : [];
+    };
+    if (!orange) yield* visit(c.x, c.y);
+    for (let d = 1; d <= dist; d++) {
+      for (let x = c.x - d + 1; x <= c.x + d; x++) yield* visit(x, c.y + d);
+      for (let y = c.y - d; y <= c.y + d - 1; y++) yield* visit(c.x + d, y);
+      for (let x = c.x - d; x <= c.x + d - 1; x++) yield* visit(x, c.y - d);
+      for (let y = c.y - d + 1; y <= c.y + d; y++) yield* visit(c.x - d, y);
+    }
+  }
+
   *turfsInRange(center: Atom, range: number): Generator<Turf> {
     const c = center.getTurf();
     if (!c) return;

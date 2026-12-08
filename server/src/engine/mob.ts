@@ -412,6 +412,10 @@ export class Mob extends Movable {
   hasHands() {
     return false;
   }
+  /** can_hold_items() */
+  canHoldItems() {
+    return false;
+  }
   isHolding(item: Item) {
     return this.held.includes(item);
   }

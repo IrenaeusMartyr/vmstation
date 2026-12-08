@@ -11,141 +11,248 @@ import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Structure, Window, Grille } from "../objects/structures";
 import { Living } from "../mobs/living";
-import { Carbon, Human } from "../mobs/human";
+import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon, Cyborg } from "../mobs/silicon";
 import { SimpleAnimal } from "../mobs/simple";
 import { Airlock } from "../machinery/doors";
 import { Clothing } from "../items/items";
-import { applyStatus, hasStatus } from "../status_effects";
+import { applyStatus } from "../status_effects";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
-import { pick, prob } from "../util";
+import { pick, prob, pThem, pTheyre } from "../util";
+import { SOUTH } from "@vmstation/shared";
+import { Stack } from "../items/items";
+import { Trait } from "../../engine/traits";
+import { initial } from "../../engine/typetree";
+import { ActionCheck, InnateAction, actionsOf } from "../action";
 import { isCultist } from "./cult";
 import {
   clockState, clockObjects, isServant, adjustClockworkPower, hasClockworkPower, displayPower, text2ratvar, clockworkSay, antiMagicSource,
-  ClockworkStructure, changeConstructionValue, isReebe, SCRIPTURE_SCRIPT, BELLIGERENT_EYE, VANGUARD_COGWHEEL, GEIS_CAPACITOR,
-  HIEROPHANT_ANSIBLE, POWER_FLOOR, POWER_WALL_MINUS_FLOOR, POWER_WALL_TOTAL, POWER_METAL, POWER_ROD, POWER_PLASTEEL, POWER_STANDARD,
+  ClockworkStructure, changeConstructionValue, ratvarAct, POWER_FLOOR, POWER_WALL_MINUS_FLOOR, POWER_WALL_TOTAL, POWER_METAL, POWER_ROD, POWER_PLASTEEL, POWER_STANDARD,
   POWER_GEAR, CLOCKCULT_POWER_UNIT, MIN_CLOCKCULT_POWER, OCULAR_WARDEN_EXCLUSION_RANGE, CLOCKWORK_ARMOR_COOLDOWN, RATVARIAN_SPEAR_COOLDOWN,
 } from "./clockcult";
-import { addScripture, createObject, rangedAbility, ClockworkItem, type Recital } from "./clock_slab";
+import { ClockworkItem } from "./clock_slab";
+import {
+  ClockworkScripture, CreateObjectScripture, RangedAbilityScripture, SlabAbility, hasVanguard, registerScripture,
+} from "./clock_scripture";
 
 const e = escapeHtml;
 const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
 const cheb = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-function stationish(z: number) {
-  const trait = world.level(z)?.trait;
-  return z === world.stationZ || trait === "centcom" || trait === "mining";
+
+// ---- the replica fabricator (replica_fabricator.dm, fabrication_helpers.dm) ----
+/** fabrication_vals()'s list: the time, what it becomes, the power, and how it's placed */
+interface Fabrication {
+  operationTime: number;
+  newObjType: string | null;
+  powerCost: number;
+  spawnDir: number;
+  dirInNew?: boolean;
+  transferName?: boolean;
+  noTargetDeletion?: boolean;
+}
+/** How much a fabricator repairs each tick, and how many deciseconds each tick is */
+const FABRICATOR_REPAIR_PER_TICK = 4;
+const HEALTH_THRESHOLD_DEAD = -100;
+/** A name with "a" or "an" in front, as \\a gives it */
+const aAn = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${e(name)}`;
+
+/** consume_visual(): a beam where the fabricator eats something, if there's power for it */
+function consumeVisual(target: Atom, powerAmount: number) {
+  if (hasClockworkPower(powerAmount)) {
+    const B = world.spawn("/obj/effect/temp_visual/ratvar/beam/itemconsume", target.getTurf());
+    B.pixelX = target.pixelX;
+    B.pixelY = target.pixelY;
+  }
+}
+/** heal_ordered_damage() in the fabricator's order: brute, burn, toxin, oxygen */
+function fabricatorHealTick(L: Living, amount: number) {
+  if (L instanceof SimpleAnimal) {
+    L.adjustHealth(-amount);
+    return;
+  }
+  for (const kind of ["brute", "burn", "tox", "oxy"] as const) {
+    const have = kind === "brute" ? L.getBruteLoss() : kind === "burn" ? L.getFireLoss() : kind === "tox" ? L.getToxLoss() : L.getOxyLoss();
+    const n = Math.min(have, amount);
+    if (n <= 0) continue;
+    if (kind === "brute") L.adjustBruteLoss(-n);
+    else if (kind === "burn") L.adjustFireLoss(-n);
+    else if (kind === "tox") L.adjustToxLoss(-n);
+    else L.adjustOxyLoss(-n);
+    amount -= n;
+    if (amount <= 0) break;
+  }
+}
+/** The power an alloy shard is worth */
+function shardPower(target: Atom) {
+  if (target.isType("/obj/item/clockwork/alloy_shards/medium/gear_bit/large")) return -(CLOCKCULT_POWER_UNIT * 0.08);
+  if (target.isType("/obj/item/clockwork/alloy_shards/large")) return -(CLOCKCULT_POWER_UNIT * 0.06);
+  if (target.isType("/obj/item/clockwork/alloy_shards/medium")) return -(CLOCKCULT_POWER_UNIT * 0.04);
+  if (target.isType("/obj/item/clockwork/alloy_shards/small")) return -(CLOCKCULT_POWER_UNIT * 0.02);
+  return -POWER_STANDARD;
 }
 
-// ---- the replica fabricator ----
-interface Fabrication {
-  time: number;
-  newType: string | null;
-  cost: number;
-  dir?: number;
-  transferName?: boolean;
-  noDelete?: boolean;
-}
-/** fabrication_vals(): what the fabricator does to a thing. false = can't, true = can't (and don't complain) */
-export function fabricationVals(target: Atom, user: Mob, fab: ReplicaFabricator): Fabrication | boolean {
+/** fabrication_vals(): what the fabricator does to a thing. false = can't; true = can't, without complaint */
+export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabricator, silent: boolean): Fabrication | boolean {
   const is = (p: string) => target.isType(p);
-  const amount = (target as Atom & { amount?: number }).amount ?? 1;
-  const consume = (power: number): Fabrication => {
-    if (hasClockworkPower(power)) world.spawn("/obj/effect/temp_visual/ratvar/beam/itemconsume", target.getTurf());
-    return { time: 0, newType: null, cost: power };
-  };
   // Turfs
   if (target.isTurf()) {
-    if (is("/turf/closed/wall/r_wall") || is("/turf/closed/indestructible")) return false;
-    if (is("/turf/closed/wall/clockwork")) return { time: 50, newType: "/turf/open/floor/clockwork", cost: -POWER_WALL_MINUS_FLOOR };
-    if (is("/turf/closed/wall/mineral/cult")) return { time: 80, newType: "/turf/closed/wall/clockwork", cost: POWER_WALL_TOTAL };
-    if (is("/turf/closed/wall/mineral/iron")) return { time: 50, newType: "/turf/closed/wall/clockwork", cost: POWER_WALL_TOTAL - POWER_METAL * 2 - POWER_ROD * 5 };
-    if (is("/turf/closed/wall/mineral")) return { time: 50, newType: "/turf/closed/wall/clockwork", cost: POWER_WALL_TOTAL - POWER_METAL * 2 };
-    if (is("/turf/closed/wall")) return { time: 50, newType: "/turf/closed/wall/clockwork", cost: POWER_WALL_TOTAL - POWER_METAL * 4 };
+    const T = target as Turf;
+    if (is("/turf/closed/wall/r_wall")) return false;
+    if (is("/turf/closed/wall/clockwork")) return { operationTime: 50, newObjType: "/turf/open/floor/clockwork", powerCost: -POWER_WALL_MINUS_FLOOR, spawnDir: SOUTH };
+    if (is("/turf/closed/wall/mineral/cult")) return { operationTime: 80, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL, spawnDir: SOUTH };
+    if (is("/turf/closed/wall/mineral/iron")) return { operationTime: 50, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 2 - POWER_ROD * 5, spawnDir: SOUTH };
+    if (is("/turf/closed/wall/mineral")) return { operationTime: 50, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 2, spawnDir: SOUTH };
+    if (is("/turf/closed/wall")) return { operationTime: 50, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 4, spawnDir: SOUTH };
     if (is("/turf/open/floor/clockwork")) {
-      const t = target as Turf;
-      if (t.contents.some((c) => c.isType("/obj/structure/table"))) return false;
-      if (t.contents.some((c) => c.isType("/obj/structure/falsewall"))) return user.toChat(`<span class='warning'>There is a false wall in the way, preventing you from fabricating a clockwork wall on ${e(t.name)}.</span>`), true;
-      if (t.density || t.contents.some((c) => c.density && !(c instanceof Mob && c === user))) return user.toChat(`<span class='warning'>Something is in the way, preventing you from fabricating a clockwork wall on ${e(t.name)}.</span>`), true;
-      let time = 100;
-      if (!clockState.ratvarAwakens && fab.speedMultiplier > 0) time /= fab.speedMultiplier;
-      return { time, newType: "/turf/closed/wall/clockwork", cost: POWER_WALL_MINUS_FLOOR };
-    }
-    if (is("/turf/open/floor/plating/asteroid") || is("/turf/open/floor/plating/ashplanet") || is("/turf/open/lava")) return false;
-    if (is("/turf/open/floor")) {
-      if (is("/turf/open/floor/plasteel")) {
-        world.spawn("/obj/item/stack/tile/plasteel", target);
-        target.playSound("sound/items/crowbar.ogg", 10, true);
+      if (T.contents.some((c) => c.isType("/obj/structure/table"))) return false;
+      if (T.contents.some((c) => c.isType("/obj/structure/falsewall"))) {
+        user.toChat(`<span class='warning'>There is a false wall in the way, preventing you from fabricating a clockwork wall on ${e(T.name)}.</span>`);
+        return false;
       }
-      return { time: 30, newType: "/turf/open/floor/clockwork", cost: POWER_FLOOR };
+      if (isBlockedTurf(T, true)) {
+        user.toChat(`<span class='warning'>Something is in the way, preventing you from fabricating a clockwork wall on ${e(T.name)}.</span>`);
+        return true;
+      }
+      // Without Ratvar, this always takes ten seconds
+      let operationTime = 100;
+      if (!clockState.ratvarAwakens && fabricator.speedMultiplier > 0) operationTime /= fabricator.speedMultiplier;
+      return { operationTime, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_MINUS_FLOOR, spawnDir: SOUTH };
+    }
+    if (is("/turf/open/floor/plating/asteroid") || is("/turf/open/floor/plating/ashplanet")) return false;
+    if (is("/turf/open/floor")) {
+      const F = T as Turf & { floorTile?: string | null; makePlating?(): Turf };
+      if (F.floorTile === "/obj/item/stack/tile/plasteel") {
+        world.spawn(F.floorTile, T);
+        F.makePlating?.();
+        T.playSound("sound/items/crowbar.ogg", 10, true);
+      }
+      return { operationTime: 30, newObjType: "/turf/open/floor/clockwork", powerCost: POWER_FLOOR, spawnDir: SOUTH };
     }
     return false;
   }
   // False walls
   if (is("/obj/structure/falsewall/reinforced") || is("/obj/structure/falsewall/brass")) return false;
-  if (is("/obj/structure/falsewall/iron")) return { time: 50, newType: "/obj/structure/falsewall/brass", cost: POWER_WALL_MINUS_FLOOR - POWER_METAL * 2 - POWER_ROD * 2 };
+  if (is("/obj/structure/falsewall/iron")) return { operationTime: 50, newObjType: "/obj/structure/falsewall/brass", powerCost: POWER_WALL_MINUS_FLOOR - POWER_METAL * 2 - POWER_ROD * 2, spawnDir: SOUTH };
   if (is("/obj/structure/falsewall")) {
-    const mineral = String((target as Atom & { mineral?: string }).mineral ?? "");
-    const n = Number((target as Atom & { mineralAmount?: number }).mineralAmount ?? 2);
-    return { time: 50, newType: "/obj/structure/falsewall/brass", cost: POWER_WALL_MINUS_FLOOR - POWER_METAL * (mineral.includes("sheet/metal") ? 2 + n : 2) };
+    const wall = target as Atom & { mineral?: string; mineralAmount?: number };
+    let cost = POWER_WALL_MINUS_FLOOR;
+    // Four sheets of metal, plus the girder's two; anything else has only the girder
+    if (String(wall.mineral ?? "").startsWith("/obj/item/stack/sheet/metal")) cost -= POWER_METAL * (2 + (wall.mineralAmount ?? 2));
+    else cost -= POWER_METAL * 2;
+    return { operationTime: 50, newObjType: "/obj/structure/falsewall/brass", powerCost: cost, spawnDir: SOUTH };
   }
   // Raw materials become power
+  const amount = (target as Atom & { amount?: number }).amount ?? 1;
   if (is("/obj/item/stack/tile/plasteel")) {
-    let n = amount;
-    if (n < 2) return user.toChat("<span class='warning'>You need at least <b>2</b> floor tiles to convert into power.</span>"), true;
+    let amountTemp = amount;
     let noDelete = false;
-    if (n % 2) {
-      n--;
-      noDelete = true;
-      (target as Atom & { amount: number }).amount -= n;
+    if (amountTemp < 2) {
+      user.toChat("<span class='warning'>You need at least <b>2</b> floor tiles to convert into power.</span>");
+      return true;
     }
-    return { ...consume(-(n * 12.5)), noDelete };
+    if (amountTemp % 2) {
+      amountTemp--;
+      noDelete = true;
+      (target as Stack).use(amountTemp);
+    }
+    // Each tile is 12.5 power
+    amountTemp *= 12.5;
+    consumeVisual(target, amountTemp);
+    return { operationTime: 0, newObjType: null, powerCost: -amountTemp, spawnDir: SOUTH, noTargetDeletion: noDelete };
   }
+  const consume = (powerAmount: number): Fabrication => {
+    consumeVisual(target, powerAmount);
+    return { operationTime: 0, newObjType: null, powerCost: powerAmount, spawnDir: SOUTH };
+  };
   if (is("/obj/item/stack/rods")) return consume(-(amount * POWER_ROD));
   if (is("/obj/item/stack/sheet/metal")) return consume(-(amount * POWER_METAL));
   if (is("/obj/item/stack/sheet/plasteel")) return consume(-(amount * POWER_PLASTEEL));
   if (is("/obj/item/stack/tile/brass")) return consume(-(amount * POWER_FLOOR));
   if (is("/obj/item/clockwork/alloy_shards")) {
-    const power = is("/obj/item/clockwork/alloy_shards/medium/gear_bit/large") ? CLOCKCULT_POWER_UNIT * 0.08 : is("/obj/item/clockwork/alloy_shards/large") ? CLOCKCULT_POWER_UNIT * 0.06 : is("/obj/item/clockwork/alloy_shards/medium") ? CLOCKCULT_POWER_UNIT * 0.04 : is("/obj/item/clockwork/alloy_shards/small") ? CLOCKCULT_POWER_UNIT * 0.02 : POWER_STANDARD;
-    return consume(-power);
+    const vals = consume(shardPower(target));
+    // The other shards on the tile go after this one
+    if (!silent) for (const S of target.getTurf()?.contents ?? []) if (S !== target && S.isType("/obj/item/clockwork/alloy_shards")) setTimeout(() => void fabricator.fabricate(S, user, true), 0);
+    return vals;
   }
   // Doors
   if (is("/obj/machinery/door/airlock/clockwork")) return false;
-  if (target instanceof Airlock) return { time: 60, newType: (target as Airlock & { glass?: boolean }).glass ? "/obj/machinery/door/airlock/clockwork/brass" : "/obj/machinery/door/airlock/clockwork", cost: POWER_WALL_TOTAL, dir: target.dir, transferName: true };
+  if (target instanceof Airlock) return { operationTime: 60, newObjType: target.glass ? "/obj/machinery/door/airlock/clockwork/brass" : "/obj/machinery/door/airlock/clockwork", powerCost: POWER_WALL_TOTAL, spawnDir: target.dir, transferName: true };
   if (is("/obj/machinery/door/window/clockwork")) return false;
-  if (is("/obj/machinery/door/window")) return { time: 30, newType: "/obj/machinery/door/window/clockwork", cost: POWER_STANDARD, dir: target.dir, transferName: true };
-  // Furniture
+  if (is("/obj/machinery/door/window")) return { operationTime: 30, newObjType: "/obj/machinery/door/window/clockwork", powerCost: POWER_STANDARD, spawnDir: target.dir, dirInNew: true, transferName: true };
+  // Tables
   if (is("/obj/structure/table/reinforced/brass")) return false;
-  if (is("/obj/structure/table")) return { time: 20, newType: "/obj/structure/table/reinforced/brass", cost: POWER_STANDARD - POWER_ROD * 2 - POWER_METAL };
+  if (is("/obj/structure/table")) {
+    const table = target as Atom & { framestack?: string; framestackamount?: number; buildingMaterial?: string | null; buildstackamount?: number };
+    let cost = POWER_STANDARD;
+    if (table.framestack === "/obj/item/stack/rods") cost -= POWER_ROD * (table.framestackamount ?? 0);
+    else if (table.framestack === "/obj/item/stack/tile/brass") cost -= POWER_FLOOR * (table.framestackamount ?? 0);
+    if (table.buildingMaterial === "/obj/item/stack/sheet/metal") cost -= POWER_METAL * (table.buildstackamount ?? 0);
+    else if (table.buildingMaterial === "/obj/item/stack/sheet/plasteel") cost -= POWER_PLASTEEL * (table.buildstackamount ?? 0);
+    return { operationTime: 20, newObjType: "/obj/structure/table/reinforced/brass", powerCost: cost, spawnDir: SOUTH };
+  }
   if (is("/obj/structure/table_frame/brass")) return false;
-  if (is("/obj/structure/table_frame")) return { time: 10, newType: "/obj/structure/table_frame/brass", cost: POWER_FLOOR - POWER_ROD * 2 };
+  if (is("/obj/structure/table_frame")) {
+    const frame = target as Atom & { framestack?: string; framestackamount?: number };
+    let cost = POWER_FLOOR;
+    if (frame.framestack === "/obj/item/stack/rods") cost -= POWER_ROD * (frame.framestackamount ?? 0);
+    else if (frame.framestack === "/obj/item/stack/tile/brass") cost -= POWER_FLOOR * (frame.framestackamount ?? 0);
+    return { operationTime: 10, newObjType: "/obj/structure/table_frame/brass", powerCost: cost, spawnDir: SOUTH };
+  }
+  // Windows, and the grilles under them
   if (is("/obj/structure/window/reinforced/clockwork")) return false;
   if (target instanceof Window) {
-    const t = target.getTurf();
-    if (t) for (const g of t.contents) if (g instanceof Grille && !g.isType("/obj/structure/grille/ratvar")) void fab.fabricate(g, user);
-    if (target.fulltile) return { time: 30, newType: "/obj/structure/window/reinforced/clockwork/fulltile", cost: POWER_STANDARD - (target.reinf ? POWER_ROD * 2 : 0) };
-    return { time: 15, newType: "/obj/structure/window/reinforced/clockwork", cost: POWER_FLOOR - (target.reinf ? POWER_ROD : 0), dir: target.dir };
+    let windowType = "/obj/structure/window/reinforced/clockwork";
+    let newDir = true;
+    let time = 15;
+    let cost = POWER_FLOOR;
+    if (target.fulltile) {
+      windowType = "/obj/structure/window/reinforced/clockwork/fulltile";
+      newDir = false;
+      time = 30;
+      cost = POWER_STANDARD;
+      if (target.reinf) cost -= POWER_ROD;
+    }
+    if (target.reinf) cost -= POWER_ROD;
+    for (const G of target.getTurf()?.contents ?? []) if (G instanceof Grille) void fabricator.fabricate(G, user);
+    return { operationTime: time, newObjType: windowType, powerCost: cost, spawnDir: target.dir, dirInNew: newDir };
   }
   if (is("/obj/structure/grille/ratvar")) return false;
-  if (target instanceof Grille) return target.broken ? { time: 5, newType: "/obj/structure/grille/ratvar/broken", cost: 0, dir: target.dir } : { time: 15, newType: "/obj/structure/grille/ratvar", cost: 0, dir: target.dir };
-  if (is("/obj/structure/lattice/catwalk/clockwork") || is("/obj/structure/lattice/clockwork")) return false;
-  if (is("/obj/structure/lattice/catwalk")) return { time: 0, newType: "/obj/structure/lattice/catwalk/clockwork", cost: 0 };
-  if (is("/obj/structure/lattice")) return { time: 0, newType: "/obj/structure/lattice/clockwork", cost: 0 };
-  if (is("/obj/structure/girder") && !is("/obj/structure/girder/cult")) {
-    const state = Number((target as Atom & { state?: number }).state ?? 0);
-    return { time: 20, newType: "/obj/structure/destructible/clockwork/wall_gear", cost: POWER_GEAR - POWER_METAL * 2 - (state >= 3 ? POWER_PLASTEEL : 0) };
+  if (target instanceof Grille) return { operationTime: target.broken ? 5 : 15, newObjType: target.broken ? "/obj/structure/grille/ratvar/broken" : "/obj/structure/grille/ratvar", powerCost: 0, spawnDir: target.dir };
+  // Lattices are left where they are
+  if (is("/obj/structure/lattice/catwalk/clockwork")) return false;
+  if (is("/obj/structure/lattice/clockwork")) {
+    ratvarAct(target);
+    return false;
   }
-  // Repairs
+  if (is("/obj/structure/lattice/catwalk")) return { operationTime: 0, newObjType: "/obj/structure/lattice/catwalk/clockwork", powerCost: 0, spawnDir: SOUTH, noTargetDeletion: true };
+  if (is("/obj/structure/lattice")) return { operationTime: 0, newObjType: "/obj/structure/lattice/clockwork", powerCost: 0, spawnDir: SOUTH, noTargetDeletion: true };
+  // Girders become wall gears
+  if (is("/obj/structure/girder")) {
+    let cost = POWER_GEAR - POWER_METAL * 2;
+    if ((target as Atom & { reinforced?: boolean }).reinforced) cost -= POWER_PLASTEEL;
+    return { operationTime: 20, newObjType: "/obj/structure/destructible/clockwork/wall_gear", powerCost: cost, spawnDir: SOUTH };
+  }
+  // Clockwork structures are repaired
   if (target instanceof ClockworkStructure) {
-    void fab.repairStructure(target, user);
+    void fabricator.repairStructure(target, user);
     return true;
   }
-  if (target instanceof Silicon || target.isType("/mob/living/simple_animal/hostile/clockwork")) {
-    const l = target as Living;
-    if (l.health >= l.maxHealth) return false;
-    void fab.healMob(l, user);
+  // Cogscarabs mend themselves in one go
+  if (is("/mob/living/simple_animal/drone/cogscarab")) {
+    const scarab = target as Living;
+    if (scarab.stat === Stat.Dead) return true;
+    if (scarab.health === scarab.maxHealth) return false;
+    if (!scarab.hasTrait(Trait.Godmode)) void fabricator.repairScarab(scarab, user);
+    return true;
+  }
+  // So are converted silicons and clockwork mobs
+  if (target instanceof Silicon || is("/mob/living/simple_animal/hostile/clockwork")) {
+    const L = target as Living;
+    if (L.health === L.maxHealth) return false;
+    void fabricator.healMob(L, user);
     return true;
   }
   return false;
@@ -153,37 +260,26 @@ export function fabricationVals(target: Atom, user: Mob, fab: ReplicaFabricator)
 
 export class ReplicaFabricator extends ClockworkItem {
   override type = "/obj/item/clockwork/replica_fabricator";
+  /** The speed ratio the fabricator operates at */
   speedMultiplier = 1;
   usesPower = true;
+  /** What it's currently repairing, if anything */
   repairing: Atom | null = null;
   debug = false;
-  override initialize() {
-    super.initialize();
-    if (this.isType("/obj/item/clockwork/replica_fabricator/scarab")) {
-      this.speedMultiplier = 0.5;
-      if (this.isType("/obj/item/clockwork/replica_fabricator/scarab/debug")) {
-        this.usesPower = false;
-        this.debug = true;
-      }
-    }
-    this.ratvarAct();
-  }
   ratvarAct() {
-    const base = this.isType("/obj/item/clockwork/replica_fabricator/scarab") ? 0.5 : 1;
-    this.usesPower = !clockState.ratvarAwakens && !this.debug;
-    this.speedMultiplier = clockState.ratvarAwakens ? base * 0.25 : base;
+    if (clockState.ratvarAwakens) {
+      this.usesPower = false;
+      this.speedMultiplier = (initial<number>(this.type, "speedMultiplier") ?? 1) * 0.25;
+    } else {
+      this.usesPower = initial<boolean>(this.type, "usesPower") ?? true;
+      this.speedMultiplier = initial<number>(this.type, "speedMultiplier") ?? 1;
+    }
   }
   override examine(user: Mob) {
     const out = super.examine(user);
     if (isServant(user) || user instanceof Observer) {
-      out.push("<span class='brass'>Can be used to replace walls, floors, tables, windows, windoors, and airlocks with Clockwork variants.</span>");
-      out.push("<span class='brass'>Can construct Clockwork Walls on Clockwork Floors and deconstruct Clockwork Walls to Clockwork Floors.</span>");
-      if (this.usesPower) {
-        out.push(`<span class='alloy'>It can consume floor tiles, rods, metal, and plasteel for power at rates of <b>2:${displayPower(POWER_ROD)}</b>, <b>1:${displayPower(POWER_ROD)}</b>, <b>1:${displayPower(POWER_METAL)}</b>, and <b>1:${displayPower(POWER_PLASTEEL)}</b>, respectively.</span>`);
-        out.push(`<span class='alloy'>It can also consume brass sheets for power at a rate of <b>1:${displayPower(POWER_FLOOR)}</b>.</span>`);
-        out.push(`<span class='alloy'>Use it in-hand to produce <b>5</b> brass sheets at a cost of <b>${displayPower(POWER_WALL_TOTAL)}</b> power.</span>`);
-        out.push(`<span class='alloy'>It has access to <b>${displayPower(clockState.power)}</b> of power.</span>`);
-      }
+      out.push("<span class='brass'>Can be used to replace walls, floors, tables, windows, windoors, and airlocks with Clockwork variants.</span>\n\n\t\t\t<span class='brass'>Can construct Clockwork Walls on Clockwork Floors and deconstruct Clockwork Walls to Clockwork Floors.</span>");
+      if (this.usesPower) out.push(`<span class='alloy'>It can consume floor tiles, rods, metal, and plasteel for power at rates of <b>2:${displayPower(POWER_ROD)}</b>, <b>1:${displayPower(POWER_ROD)}</b>, <b>1:${displayPower(POWER_METAL)}</b>, and <b>1:${displayPower(POWER_PLASTEEL)}</b>, respectively.</span>\n\n\t\t\t<span class='alloy'>It can also consume brass sheets for power at a rate of <b>1:${displayPower(POWER_FLOOR)}</b>.</span>\n\n\t\t\t<span class='alloy'>Use it in-hand to produce <b>5</b> brass sheets at a cost of <b>${displayPower(POWER_WALL_TOTAL)}</b> power.</span>\n\n\t\t\t<span class='alloy'>It has access to <b>${displayPower(clockState.power)}</b> of power.</span>`);
     }
     return out;
   }
@@ -194,140 +290,173 @@ export class ReplicaFabricator extends ClockworkItem {
       adjustClockworkPower(-POWER_WALL_TOTAL);
     }
     this.playSound("sound/items/deconstruct.ogg", 50, true);
-    world.spawn("/obj/item/stack/tile/brass", user.getTurf(), { amount: 5 });
+    world.spawn("/obj/item/stack/tile/brass", user.loc, { amount: 5 });
     user.toChat(`<span class='brass'>You use ${clockState.power ? "some" : "all"} of ${e(this.name)}'s power to produce <b>5</b> brass sheets. It now has access to <b>${displayPower(clockState.power)}</b> of power.</span>`);
   }
   override preAttack(target: Atom, user: Mob) {
-    if (!isServant(user) || target.isType("/obj/item/storage")) return true;
-    if (this.isType("/obj/item/clockwork/replica_fabricator/scarab") && !this.debug && !user.isType("/mob/living/simple_animal/drone")) return true;
+    if (!target || !user || !isServant(user) || target.isType("/obj/item/storage")) return true;
     void this.fabricate(target, user);
     return true;
   }
   /** fabricate(): convert, consume or repair */
-  async fabricate(target: Atom, user: Mob, silent = false): Promise<boolean> {
+  async fabricate(target: Atom | null, user: Mob, silent = false, noTableCheck = false): Promise<boolean> {
+    if (!target || !user) return false;
+    // A cogscarab's fabricator only works for drones
+    if (this.isType("/obj/item/clockwork/replica_fabricator/scarab") && !this.debug && !user.isType("/mob/living/simple_animal/drone")) return false;
     if (this.repairing) {
       if (!silent) user.toChat(`<span class='warning'>You are currently repairing ${e(this.repairing.name)} with ${e(this.name)}!</span>`);
       return false;
     }
-    const vals = fabricationVals(target, user, this);
+    const { x, y, z } = target;
+    const vals = fabricationVals(target, user, this, silent);
+    // A floor pried up to plating is the same turf, changed
+    if (target.isTurf() && target.destroyed) target = world.turfAt(x, y, z) ?? target;
     if (typeof vals !== "object") {
       if (vals !== true) {
-        if (!target.isTurf()) {
-          const t = target.getTurf();
-          if (t && t !== target) return this.fabricate(t, user, silent);
-        }
+        // Not a turf: try the turf instead; the original passes no_table_check along as silent
+        if (!target.isTurf()) return this.fabricate(target.getTurf(), user, noTableCheck);
         if (!silent) user.toChat(`<span class='warning'>${e(target.name)} cannot be fabricated!</span>`);
+        if (!noTableCheck) return true;
       }
       return false;
     }
-    if (clockState.ratvarAwakens) vals.cost = 0;
-    const y = user.getTurf();
-    if (!y || !stationish(y.z) && !isReebe(y.z)) {
-      vals.time *= 2;
-      if (vals.cost > 0) vals.cost *= 2;
+    if (clockState.ratvarAwakens) vals.powerCost = 0;
+    const Y = user.getTurf();
+    const trait = Y ? world.level(Y.z)?.trait : undefined;
+    if (!Y || (trait !== "centcom" && Y.z !== world.stationZ && trait !== "mining")) {
+      vals.operationTime *= 2;
+      if (vals.powerCost > 0) vals.powerCost *= 2;
     }
-    const type = target.type;
-    const checks = (quiet: boolean) => {
-      if (target.destroyed || user.destroyed || this.repairing || target.type !== type) return false;
-      if (vals.cost > 0 && this.usesPower && !hasClockworkPower(vals.cost)) {
-        if (!quiet && vals.newType) user.toChat(`<span class='warning'>You need <b>${displayPower(vals.cost)}</b> power to fabricate ${e(String(target.name))}!</span>`);
-        return false;
-      }
-      return true;
-    };
-    if (!checks(silent)) return false;
-    vals.time *= this.speedMultiplier;
+    const targetType = target.type;
+    if (!this.fabricateChecks(vals, target, targetType, user, silent)) return false;
+    vals.operationTime *= this.speedMultiplier;
     target.playSound("sound/machines/click.ogg", 50, true);
-    const what = vals.newType ? String((await import("../../engine/typetree")).resolvedVars(vals.newType).name ?? "thing") : "";
-    if (vals.time) {
+    const what = vals.newObjType ? (initial<string>(vals.newObjType, "name") ?? "") : "";
+    if (vals.operationTime) {
       if (!silent) {
-        if (vals.newType) user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} starts ripping ${e(target.name)} apart!</span>`, `<span class='brass'>You start fabricating a ${e(what)} from ${e(target.name)}...</span>`, undefined, user);
+        if (vals.newObjType) user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} starts ripping ${e(target.name)} apart!</span>`, `<span class='brass'>You start fabricating ${aAn(what)} from ${e(target.name)}...</span>`, undefined, user);
         else user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} starts consuming ${e(target.name)}!</span>`, `<span class='brass'>Your ${e(this.name)} starts consuming ${e(target.name)}...</span>`, undefined, user);
       }
-      if (!(await user.doAfter(vals.time, target)) || !checks(true)) return false;
-    }
-    if (!silent) {
-      if (vals.newType) user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} replaces ${e(target.name)} with a ${e(what)}!</span>`, `<span class='brass'>You fabricate a ${e(what)} from ${e(target.name)}.</span>`, undefined, user);
-      else user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} consumes ${e(target.name)}!</span>`, `<span class='brass'>Your ${e(this.name)} consumes ${e(target.name)}.</span>`, undefined, user);
+      if (!(await user.doAfter(vals.operationTime, target, { extraChecks: () => this.fabricateChecks(vals, target, targetType, user, true) }))) return false;
+      if (!silent) {
+        if (vals.newObjType) user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} replaces ${e(target.name)} with ${aAn(what)}!</span>`, `<span class='brass'>You fabricate ${aAn(what)} from ${e(target.name)}.</span>`, undefined, user);
+        else user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} consumes ${e(target.name)}!</span>`, `<span class='brass'>Your ${e(this.name)} consumes ${e(target.name)}.</span>`, undefined, user);
+      }
+    } else if (!silent) {
+      if (vals.newObjType) user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} rips apart ${e(target.name)}, replacing it with ${aAn(what)}!</span>`, `<span class='brass'>You fabricate ${aAn(what)} from ${e(target.name)}.</span>`, undefined, user);
+      else user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} rapidly consumes ${e(target.name)}!</span>`, `<span class='brass'>Your ${e(this.name)} consumes ${e(target.name)}.</span>`, undefined, user);
     }
     target.playSound("sound/items/deconstruct.ogg", 50, true);
     if (target.isTurf()) {
-      if (vals.newType) (target as Turf).changeTurf(vals.newType);
+      (target as Turf).changeTurf(vals.newObjType!);
     } else {
-      const t = target.getTurf();
-      if (vals.newType && t) {
-        const made = world.spawn(vals.newType, t);
-        made.dir = vals.dir ?? 2;
-        if (vals.transferName) made.name = target.name;
+      if (vals.newObjType) {
+        const A = world.spawn(vals.newObjType, target.getTurf());
+        A.dir = vals.spawnDir;
+        if (vals.transferName) A.name = target.name;
       }
-      if (!vals.noDelete) target.qdel();
+      // Some fabrications change the thing without wanting it gone
+      if (!vals.noTargetDeletion) target.qdel();
     }
-    if (this.usesPower || vals.cost < 0) adjustClockworkPower(-vals.cost);
-    log(LogCategory.Game, `${user.ckey}/${user.name} fabricated ${what || "power"} from ${target.type}`);
+    adjustClockworkPower(-vals.powerCost);
+    log(LogCategory.Game, `${user.ckey}/${user.name} fabricated ${what || "power"} from ${targetType}`);
+    return noTableCheck;
+  }
+  /** fabricate_checks(): checked throughout the fabrication */
+  fabricateChecks(vals: Fabrication, target: Atom, expectedType: string, user: Mob, silent: boolean) {
+    if (target.destroyed || user.destroyed || this.repairing || target.type !== expectedType) return false;
+    if (clockState.ratvarAwakens) vals.powerCost = 0;
+    if (!hasClockworkPower(vals.powerCost)) {
+      if (clockState.power - vals.powerCost < 0 && !silent && vals.newObjType) user.toChat(`<span class='warning'>You need <b>${displayPower(vals.powerCost)}</b> power to fabricate ${aAn(initial<string>(vals.newObjType, "name") ?? "")} from ${e(target.name)}!</span>`);
+      return false;
+    }
     return true;
   }
-  /** fabricator_repair_checks(): how much to heal, and whether we can afford it */
-  repairStep(target: Atom, user: Mob, quiet: boolean): { heal: number; cost: number } | null {
+  /** fabricator_repair_checks(): how much to heal this cycle, and whether there's power for it */
+  repairChecks(target: Atom, user: Mob, silent: boolean): { amountToHeal: number; healingForCycle: number; powerRequired: number } | null {
     if (target.destroyed || user.destroyed) return null;
-    let missing = 0;
+    let amountToHeal: number;
     if (target instanceof Living) {
-      if (!isServant(target)) return quiet || user.toChat(`<span class='warning'>${e(target.name)} does not serve Ratvar!</span>`), null;
-      if (target.health >= target.maxHealth) return quiet || user.toChat(`<span class='warning'>${target === user ? "You are" : `${e(target.name)} is`} at maximum health!</span>`), null;
-      missing = target.maxHealth - target.health;
+      if (!isServant(target)) {
+        if (!silent) user.toChat(`<span class='warning'>${e(target.name)} does not serve Ratvar!</span>`);
+        return null;
+      }
+      if (target.health >= target.maxHealth || target.hasTrait(Trait.Godmode)) {
+        if (!silent) user.toChat(`<span class='warning'>${target === user ? "You are" : `${e(target.name)} is`} at maximum health!</span>`);
+        return null;
+      }
+      amountToHeal = target.maxHealth - target.health;
     } else if (target instanceof Structure) {
-      if (target instanceof ClockworkStructure && !target.canBeRepaired) return quiet || user.toChat(`<span class='warning'>${e(target.name)} cannot be repaired!</span>`), null;
-      if (target.objIntegrity >= target.maxIntegrity) return quiet || user.toChat(`<span class='warning'>${e(target.name)} is at maximum integrity!</span>`), null;
-      missing = target.maxIntegrity - target.objIntegrity;
+      if (target instanceof ClockworkStructure && !target.canBeRepaired) {
+        if (!silent) user.toChat(`<span class='warning'>${e(target.name)} cannot be repaired!</span>`);
+        return null;
+      }
+      if (target.objIntegrity >= target.maxIntegrity) {
+        if (!silent) user.toChat(`<span class='warning'>${e(target.name)} is at maximum integrity!</span>`);
+        return null;
+      }
+      amountToHeal = target.maxIntegrity - target.objIntegrity;
     } else return null;
-    if (missing <= 0) return null;
-    const heal = Math.min(missing, 4);
-    const cost = Math.round(heal * MIN_CLOCKCULT_POWER / MIN_CLOCKCULT_POWER) * MIN_CLOCKCULT_POWER;
-    if (!clockState.ratvarAwakens && !hasClockworkPower(cost)) {
-      if (!quiet) user.toChat(`<span class='warning'>You need at least <b>${displayPower(cost)}</b> power to start repairing ${target === user ? "yourself" : e(target.name)}, and at least <b>${displayPower(missing * MIN_CLOCKCULT_POWER)}</b> to fully repair ${target === user ? "yourself" : "them"}!</span>`);
+    if (amountToHeal <= 0) return null;
+    const healingForCycle = Math.min(amountToHeal, FABRICATOR_REPAIR_PER_TICK);
+    const powerRequired = Math.round(healingForCycle * MIN_CLOCKCULT_POWER / MIN_CLOCKCULT_POWER) * MIN_CLOCKCULT_POWER;
+    if (!clockState.ratvarAwakens && !hasClockworkPower(powerRequired)) {
+      if (!silent) user.toChat(`<span class='warning'>You need at least <b>${displayPower(powerRequired)}</b> power to start repairin${target === user ? "g yourself" : `g ${e(target.name)}`}, and at least <b>${displayPower(Math.round(amountToHeal * MIN_CLOCKCULT_POWER / MIN_CLOCKCULT_POWER) * MIN_CLOCKCULT_POWER)}</b> to fully repair ${target === user ? "yourself" : pThem(target)}!</span>`);
       return null;
     }
-    return { heal, cost };
+    return { amountToHeal, healingForCycle, powerRequired };
   }
+  /** A clockwork structure's fabrication_vals(): repair it a little at a time */
   async repairStructure(target: Structure, user: Mob) {
-    let step = this.repairStep(target, user, false);
-    if (!step) return;
+    let repair = this.repairChecks(target, user, false);
+    if (!repair) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} starts covering ${e(target.name)} in glowing orange energy...</span>`, `<span class='alloy'>You start repairing ${e(target.name)}...</span>`, undefined, user);
     this.repairing = target;
-    while (step && (await user.doAfter(step.heal * this.speedMultiplier, target))) {
-      target.objIntegrity = Math.min(target.maxIntegrity, target.objIntegrity + step.heal);
-      adjustClockworkPower(-step.cost);
+    while (!this.destroyed && !user.destroyed && !target.destroyed) {
+      const cycle = repair!;
+      if (!(await user.doAfter(cycle.healingForCycle * this.speedMultiplier, target, { extraChecks: () => !!(repair = this.repairChecks(target, user, true)) }))) break;
+      target.objIntegrity = Math.max(0, Math.min(target.maxIntegrity, target.objIntegrity + repair!.healingForCycle));
+      adjustClockworkPower(-repair!.powerRequired);
       target.playSound("sound/machines/click.ogg", 50, true);
-      step = this.repairStep(target, user, true);
+      repair = this.repairChecks(target, user, true);
+      if (!repair) break;
     }
     this.repairing = null;
-    user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} stops covering ${e(target.name)} with glowing orange energy.</span>`, `<span class='alloy'>You finish repairing ${e(target.name)}. It is now at <b>${Math.round(target.objIntegrity)}/${target.maxIntegrity}</b> integrity.</span>`, undefined, user);
+    user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} stops covering ${e(target.name)} with glowing orange energy.</span>`, `<span class='alloy'>You finish repairing ${e(target.name)}. It is now at <b>${target.objIntegrity}/${target.maxIntegrity}</b> integrity.</span>`, undefined, user);
   }
-  async healMob(target: Living, user: Mob) {
-    let step = this.repairStep(target, user, false);
-    if (!step) return;
-    user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} starts covering ${target === user ? "them" : e(target.name)} in glowing orange energy...</span>`, `<span class='alloy'>You start repairing ${target === user ? "yourself" : e(target.name)}...</span>`, undefined, user);
+  /** fabricator_heal(): a mob, a little at a time */
+  async fabricatorHeal(target: Living, user: Mob) {
+    let repair = this.repairChecks(target, user, false);
+    if (!repair) return false;
+    user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} starts covering ${target === user ? pThem(user) : e(target.name)} in glowing orange energy...</span>`, `<span class='alloy'>You start repairing ${target === user ? "yourself" : e(target.name)}...</span>`, undefined, user);
     this.repairing = target;
-    while (step && (await user.doAfter(step.heal * this.speedMultiplier, target))) {
-      if (target instanceof SimpleAnimal) target.adjustBruteLoss(-step.heal);
-      else {
-        let left = step.heal;
-        for (const kind of ["brute", "burn", "tox", "oxy"] as const) {
-          const have = kind === "brute" ? target.getBruteLoss() : kind === "burn" ? target.getFireLoss() : kind === "tox" ? target.toxLoss : target.oxyLoss;
-          const n = Math.min(have, left);
-          if (n <= 0) continue;
-          if (kind === "brute") target.adjustBruteLoss(-n);
-          else if (kind === "burn") target.adjustFireLoss(-n);
-          else if (kind === "tox") target.adjustToxLoss(-n);
-          else target.adjustOxyLoss(-n);
-          left -= n;
-        }
-      }
-      adjustClockworkPower(-step.cost);
+    while (!this.destroyed && !user.destroyed && !target.destroyed) {
+      const cycle = repair!;
+      if (!(await user.doAfter(cycle.healingForCycle * this.speedMultiplier, target, { extraChecks: () => !!(repair = this.repairChecks(target, user, true)) }))) break;
+      fabricatorHealTick(target, repair!.healingForCycle);
+      adjustClockworkPower(-repair!.powerRequired);
       target.playSound("sound/machines/click.ogg", 50, true);
-      step = this.repairStep(target, user, true);
+      repair = this.repairChecks(target, user, true);
+      if (!repair) break;
     }
     this.repairing = null;
-    user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} stops covering ${target === user ? "them" : e(target.name)} with glowing orange energy.</span>`, `<span class='alloy'>You finish repairing ${target === user ? "yourself" : e(target.name)}.</span>`, undefined, user);
+    return true;
+  }
+  /** A converted silicon's or a clockwork mob's fabrication_vals() */
+  async healMob(target: Living, user: Mob) {
+    if (!(await this.fabricatorHeal(target, user)) || user.destroyed) return;
+    const health = target instanceof Silicon ? `${Math.abs(HEALTH_THRESHOLD_DEAD - target.health)}/${Math.abs(HEALTH_THRESHOLD_DEAD - target.maxHealth)}` : `${target.health}/${target.maxHealth}`;
+    user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} stops covering ${target === user ? pThem(user) : e(target.name)} with glowing orange energy.</span>`, `<span class='alloy'>You finish repairin${target === user ? "g yourself. You are" : `g ${e(target.name)}. ${pTheyre(target, true)}`} now at <b>${health}</b> health.</span>`, undefined, user);
+  }
+  /** A cogscarab's fabrication_vals(): mended all at once */
+  async repairScarab(target: Living, user: Mob) {
+    user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} starts covering ${target === user ? pThem(user) : e(target.name)} in glowing orange energy...</span>`, `<span class='alloy'>You start repairing ${target === user ? "yourself" : e(target.name)}...</span>`, undefined, user);
+    this.repairing = target;
+    if (await user.doAfter((target.maxHealth - target.health) * 2, target)) {
+      (target as SimpleAnimal).adjustHealth(-target.maxHealth);
+      user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} stops covering ${target === user ? pThem(user) : e(target.name)} with glowing orange energy.</span>`, `<span class='alloy'>You finish repairing ${target === user ? "yourself" : e(target.name)}.</span>`, undefined, user);
+    }
+    this.repairing = null;
   }
 }
 world.events.on("ratvarAwakens", () => {
@@ -846,35 +975,61 @@ world.events.on("ratvarAwakens", () => {
   for (const o of clockObjects) if (o instanceof ClockworkArmor) o.ratvarAct();
 });
 /** Clockwork Armaments: a full set of brass, every three minutes */
-function armaments(user: Mob, state: { cooldown: number }) {
-  if (!isServant(user) || !(user instanceof Human)) return;
-  if (state.cooldown > Date.now()) return user.toChat(`<span class='warning'>You can't summon your armor again for ${Math.ceil((state.cooldown - Date.now()) / 1000)} seconds!</span>`);
-  if (user.incapacitated()) return;
-  let n = 0;
-  const better = (i: Item) => i instanceof ClockworkArmor || (!clockState.ratvarAwakens && (i.isType("/obj/item/clothing/suit/space") || i.isType("/obj/item/clothing/head/helmet/space") || i.isType("/obj/item/clothing/shoes/magboots")));
-  for (const [slot, path] of [["wear_suit", "/obj/item/clothing/suit/armor/clockwork"], ["head", "/obj/item/clothing/head/helmet/clockwork"], ["gloves", "/obj/item/clothing/gloves/clockwork"], ["shoes", "/obj/item/clothing/shoes/clockwork"]] as const) {
-    const old = user.slots[slot];
-    if (old) {
-      if (better(old)) continue;
-      user.unequip(old);
-      old.forceMove(user.getTurf());
+export class ClockworkArmamentsAction extends InnateAction {
+  override name = "Clockwork Armaments";
+  override iconIcon = CLOCK_ICON;
+  override buttonIconState = "clockwork_armor";
+  override backgroundIconState = "bg_clock";
+  override checkFlags = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Conscious;
+  override buttontooltipstyle = "clockcult";
+  cooldown = 0;
+  /** Never replaced */
+  private static readonly RATVARIAN_ARMOR = ["/obj/item/clothing/suit/armor/clockwork", "/obj/item/clothing/head/helmet/clockwork", "/obj/item/clothing/gloves/clockwork", "/obj/item/clothing/shoes/clockwork"];
+  /** Replaced only while Ratvar walks */
+  private static readonly BETTER_ARMOR = ["/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/clothing/shoes/magboots"];
+
+  override isAvailable() {
+    if (!isServant(this.owner)) {
+      this.destroy();
+      return false;
     }
-    const piece = world.spawn<Item>(path, user.getTurf());
-    if (user.equipToSlot(piece, slot, true)) n++;
-    else piece.qdel();
+    if (this.cooldown > Date.now()) return false;
+    return super.isAvailable();
   }
-  if (n) {
-    user.visibleMessage(`<span class='warning'>Strange armor appears on ${e(user.name)}!</span>`, "<span class='heavy_brass'>A bright shimmer runs down your body, equipping you with Ratvarian armor.</span>", undefined, user);
-    user.playSound("sound/magic/clockwork/fellowship_armory.ogg", 15 * n, true);
+  override activate() {
+    const owner = this.owner!;
+    let doMessage = 0;
+    for (const [slot, path] of [["wear_suit", "/obj/item/clothing/suit/armor/clockwork"], ["head", "/obj/item/clothing/head/helmet/clockwork"], ["gloves", "/obj/item/clothing/gloves/clockwork"], ["shoes", "/obj/item/clothing/shoes/clockwork"]] as const) {
+      const I = owner instanceof Human ? owner.slots[slot] ?? null : null;
+      if (!this.removeItemIfBetter(I, owner)) continue;
+      // equip_to_slot_or_del()
+      const piece = world.spawn<Item>(path, null);
+      if (owner instanceof Human && owner.equipToSlot(piece, slot, true)) doMessage++;
+      else piece.qdel();
+    }
+    if (doMessage) {
+      owner.visibleMessage(`<span class='warning'>Strange armor appears on ${e(owner.name)}!</span>`, "<span class='heavy_brass'>A bright shimmer runs down your body, equipping you with Ratvarian armor.</span>", undefined, owner);
+      // Louder the more was equipped
+      owner.playSound("sound/magic/clockwork/fellowship_armory.ogg", 15 * doMessage, true);
+    }
+    this.cooldown = Date.now() + CLOCKWORK_ARMOR_COOLDOWN * 100;
+    this.updateButtonIcon();
+    setTimeout(() => this.updateButtonIcon(), CLOCKWORK_ARMOR_COOLDOWN * 100);
   }
-  state.cooldown = Date.now() + CLOCKWORK_ARMOR_COOLDOWN * 100;
+  private removeItemIfBetter(I: Item | null, user: Mob) {
+    if (!I) return true;
+    if (ClockworkArmamentsAction.RATVARIAN_ARMOR.some((p) => I.isType(p))) return false;
+    if (!clockState.ratvarAwakens && ClockworkArmamentsAction.BETTER_ARMOR.some((p) => I.isType(p))) return false;
+    return user.dropItem(I);
+  }
 }
 
 // ---- the Ratvarian spear, and calling it to hand ----
 export class RatvarianSpear extends ClockworkItem {
   override type = "/obj/item/clockwork/weapon/ratvarian_spear";
   bonusBurn = 5;
-  binding: SpearBinding | null = null;
+  /** The call_weapon action it came from */
+  action: CallWeaponAction | null = null;
   override initialize() {
     super.initialize();
     this.ratvarAct();
@@ -935,7 +1090,7 @@ export class RatvarianSpear extends ClockworkItem {
       t.visibleMessage(`<span class='warning'>${e(this.name)} ${pick(["cracks in two and fades away", "snaps in two and dematerializes"])}!</span>`);
       world.spawn("/obj/effect/temp_visual/ratvar/spearbreak", t);
     }
-    this.binding?.reset(RATVARIAN_SPEAR_COOLDOWN);
+    this.action?.weaponReset(RATVARIAN_SPEAR_COOLDOWN);
     this.qdel();
   }
 }
@@ -943,45 +1098,75 @@ world.events.on("ratvarAwakens", () => {
   for (const o of clockObjects) if (o instanceof RatvarianSpear) o.ratvarAct();
 });
 /** call_weapon: summon, recall or dismiss a bound weapon */
-export class SpearBinding {
+export class CallWeaponAction extends InnateAction {
+  override name = "Call Weapon";
+  override desc = "This definitely shouldn't exist.";
+  override iconIcon = CLOCK_ICON;
+  override buttonIconState = "ratvarian_spear";
+  override backgroundIconState = "bg_clock";
+  override checkFlags = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Conscious;
+  override buttontooltipstyle = "clockcult";
   cooldown = 0;
+  /** The type of weapon to create */
+  weaponType = "/obj/item/clockwork/weapon";
   weapon: RatvarianSpear | null = null;
-  constructor(public owner: Mob) {}
-  activate() {
-    const o = this.owner;
-    if (!isServant(o)) return;
-    if (this.cooldown > Date.now()) return o.toChat(`<span class='warning'>Your spear is still reforming! (${Math.ceil((this.cooldown - Date.now()) / 1000)}s)</span>`);
-    if (o instanceof Living && o.incapacitated()) return;
-    if (!o.held.some((h) => !h)) return o.toChat("<span class='warning'>You need an empty hand to call forth your Ratvarian spear!</span>");
-    const w = this.weapon;
-    if (w && !w.destroyed) {
-      if (w.loc === o || o.holds(w)) {
-        o.visibleMessage(`<span class='danger'>${e(o.name)}'s ${e(w.name)} flickers and disappears!</span>`, `<span class='brass'>You dismiss ${e(w.name)}.</span>`, undefined, o);
-        this.reset(RATVARIAN_SPEAR_COOLDOWN * 0.5);
+
+  override isAvailable() {
+    if (!isServant(this.owner)) {
+      this.destroy();
+      return false;
+    }
+    if (this.cooldown > Date.now()) return false;
+    return super.isAvailable();
+  }
+  override activate() {
+    const owner = this.owner!;
+    if (!owner.held.some((h) => !h)) {
+      owner.toChat(`<span class='warning'>You need an empty hand to call forth your ${initial<string>(this.weaponType, "name") ?? "weapon"}!</span>`);
+      return;
+    }
+    let weapon = this.weapon;
+    if (weapon && !weapon.destroyed) {
+      if (weapon.loc === owner) {
+        owner.visibleMessage(`<span class='danger'>${e(owner.name)}'s ${e(weapon.name)} flickers and disappears!</span>`);
+        owner.toChat(`<span class='brass'>You dismiss ${e(weapon.name)}.</span>`);
+        this.weaponReset(RATVARIAN_SPEAR_COOLDOWN * 0.5);
         return;
       }
-      w.visibleMessage(`<span class='warning'>${e(w.name)} suddenly flickers and disappears!</span>`);
-      o.visibleMessage(`<span class='danger'>A ${e(w.name)} suddenly flickers into ${e(o.name)}'s hands!</span>`, `<span class='brass'>You recall ${e(w.name)} to you.</span>`, undefined, o);
-      if (w.loc instanceof Mob) w.loc.unequip(w, true);
+      weapon.visibleMessage(`<span class='warning'>${e(weapon.name)} suddenly flickers and disappears!</span>`);
+      owner.visibleMessage(`<span class='danger'>A ${e(weapon.name)} suddenly flickers into ${e(owner.name)}'s hands!</span>`, `<span class='brass'>You recall ${e(weapon.name)} to you.</span>`, undefined, owner);
     } else {
-      this.weapon = world.spawn<RatvarianSpear>("/obj/item/clockwork/weapon/ratvarian_spear", o.getTurf());
-      this.weapon.binding = this;
-      o.visibleMessage(`<span class='warning'>A ${e(this.weapon.name)} materializes in ${e(o.name)}'s hands!</span>`, `<span class='brass'>You call forth your ${e(this.weapon.name)}!</span>`, undefined, o);
+      weapon = this.weapon = world.spawn<RatvarianSpear>(this.weaponType, owner.getTurf());
+      weapon.action = this;
+      owner.visibleMessage(`<span class='warning'>A ${e(weapon.name)} materializes in ${e(owner.name)}'s hands!</span>`, `<span class='brass'>You call forth your ${e(weapon.name)}!</span>`, undefined, owner);
     }
-    this.weapon!.forceMove(o.getTurf());
-    o.putInHands(this.weapon!);
+    if (weapon.loc instanceof Mob) weapon.loc.unequip(weapon, true);
+    weapon.forceMove(owner.getTurf());
+    owner.putInHands(weapon);
+    this.updateButtonIcon();
   }
-  reset(cooldownDs: number) {
+  weaponReset(cooldownDs: number) {
     this.cooldown = Date.now() + cooldownDs * 100;
-    const w = this.weapon;
+    setTimeout(() => this.updateButtonIcon(), cooldownDs * 100);
+    this.updateButtonIcon();
+    const weapon = this.weapon;
     this.weapon = null;
-    if (w && !w.destroyed) {
-      if (w.loc instanceof Mob) w.loc.unequip(w, true);
-      w.binding = null;
-      w.qdel();
+    if (weapon && !weapon.destroyed) {
+      weapon.action = null;
+      weapon.qdel();
     }
   }
 }
+/** Call Spear: the Ratvarian spear */
+export class CallSpearAction extends CallWeaponAction {
+  override name = "Call Spear";
+  override desc = "Calls a Ratvarian spear into your hands to fight your enemies.";
+  override weaponType = "/obj/item/clockwork/weapon/ratvarian_spear";
+}
+// remove_innate_effects(): bound armor and weapons go with the faith
+world.events.on("servantLost", (m: Mob) => {
+  for (const a of actionsOf(m)) if (a instanceof ClockworkArmamentsAction || a instanceof CallWeaponAction) a.destroy();
+});
 
 // ---- spatial gateways ----
 export class SpatialGateway extends Structure {
@@ -1174,181 +1359,178 @@ registerUI("spatialgateway", (p, _action, params) => {
 });
 
 // ---- the Script scripture (scripture_scripts.dm) ----
-addScripture({
-  id: "replica_fabricator", name: "Replica Fabricator", descname: "Creates Brass and Converts Objects",
-  desc: "Forms a device that, when used on certain objects, replaces them with their Ratvarian equivalents. It requires power to function.",
-  usageTip: "Clockwork Walls cause nearby Tinkerer's Caches to generate components passively, making this a vital tool. Clockwork Floors heal toxin damage in Servants standing on them.",
-  invocations: ["With this device...", "...his presence shall be made known."], channelTime: 20, powerCost: 250, whispered: true,
-  tier: SCRIPTURE_SCRIPT, primary: HIEROPHANT_ANSIBLE, sortPriority: 1, important: true, quickbind: true,
-  quickbindDesc: "Creates a Replica Fabricator, which can convert various objects to Ratvarian variants.",
-  ...createObject({ path: "/obj/item/clockwork/replica_fabricator", spaceAllowed: true, creator: "<span class='brass'>You form a replica fabricator.</span>" }),
-});
-addScripture({
-  id: "ocular_warden", name: "Ocular Warden", descname: "Structure, Turret",
-  desc: "Forms an automatic short-range turret which will automatically attack nearby unrestrained non-Servants that can see it.",
-  usageTip: "Although powerful, the warden is very fragile and should optimally be placed behind barricades.",
-  invocations: ["Guardians of Engine...", "...judge those who would harm us!"], channelTime: 100, powerCost: 250,
-  tier: SCRIPTURE_SCRIPT, primary: HIEROPHANT_ANSIBLE, sortPriority: 2, quickbind: true,
-  quickbindDesc: "Creates an Ocular Warden, which will automatically attack nearby unrestrained non-Servants that can see it.",
-  ...createObject({
-    path: "/obj/structure/destructible/clockwork/ocular_warden", onePerTile: true, spaceAllowed: true, putInHands: false,
-    creator: "<span class='brass'>You form an ocular warden, which will automatically attack nearby unrestrained non-Servants that can see it.</span>",
-    observer: "<span class='warning'>A brass eye takes shape and slowly rises into the air, its red iris glaring!</span>",
-    check(r: Recital) {
-      for (const o of clockObjects) if (o instanceof OcularWarden && o.z === r.invoker.z && cheb(o, r.invoker) <= OCULAR_WARDEN_EXCLUSION_RANGE) return r.invoker.toChat("<span class='neovgre'>You sense another ocular warden too near this location. Placing another this close would cause them to fight.</span>"), false;
-      return true;
-    },
-  }),
-});
-addScripture({
-  id: "vitality_matrix", name: "Vitality Matrix", descname: "Trap, Damage to Healing",
-  desc: "Places a sigil that drains life from any living non-Servants that cross it, producing Vitality. Servants that cross it, however, will be healed using existing Vitality. Dead Servants can be revived by this sigil at a cost of 150 Vitality.",
-  usageTip: "The sigil will be consumed upon reviving a Servant.",
-  invocations: ["Divinity, siphon their essence...", "...for this shell to consume."], channelTime: 60, powerCost: 1000, whispered: true,
-  tier: SCRIPTURE_SCRIPT, primary: HIEROPHANT_ANSIBLE, sortPriority: 3, quickbind: true,
-  quickbindDesc: "Creates a Vitality Matrix, which drains non-Servants on it to heal Servants that cross it.",
-  ...createObject({
-    path: "/obj/effect/clockwork/sigil/vitality", onePerTile: true,
-    creator: "<span class='brass'>A vitality matrix appears below you. It will drain life from non-Servants and heal Servants that cross it.</span>",
-    check(r: Recital) {
-      for (const o of clockObjects) if (o.isType("/obj/effect/clockwork/sigil/vitality") && o.z === r.invoker.z && cheb(o, r.invoker) <= 1) return r.invoker.toChat("<span class='danger'>Vitality matrices placed next to each other could interfere and cause a feedback loop! Move away from the other ones!</span>"), false;
-      return true;
-    },
-  }),
-});
-addScripture({
-  id: "judicial_visor", name: "Judicial Visor", descname: "Delayed Area Knockdown Glasses",
-  desc: "Creates a visor that can smite an area, applying Belligerent and briefly stunning. The smote area will explode after 3 seconds.",
-  usageTip: "The visor has a thirty-second cooldown once used.",
-  invocations: ["Grant me the flames of Engine!"], channelTime: 10, powerCost: 400, whispered: true,
-  tier: SCRIPTURE_SCRIPT, primary: BELLIGERENT_EYE, sortPriority: 4, quickbind: true,
-  quickbindDesc: "Creates a Judicial Visor, which can smite an area, applying Belligerent and briefly stunning.",
-  ...createObject({ path: "/obj/item/clothing/glasses/judicial_visor", spaceAllowed: true, creator: "<span class='brass'>You form a judicial visor, which is capable of smiting a small area.</span>" }),
-});
-const armamentStates = new WeakMap<Mob, { cooldown: number }>();
-const spearBindings = new WeakMap<Mob, SpearBinding>();
-export function bindArmaments(m: Mob) {
-  const state = { cooldown: 0 };
-  armamentStates.set(m, state);
-  const binding = new SpearBinding(m);
-  spearBindings.set(m, binding);
-  m.addAction({ id: "clock_armaments", name: "Clockwork Armaments", icon: CLOCK_ICON, state: "clockwork_armor", bg: "bg_clock", theme: "clockcult", use: (u) => armaments(u, state) });
-  m.addAction({ id: "clock_spear", name: "Call Spear", icon: CLOCK_ICON, state: "ratvarian_spear", bg: "bg_clock", theme: "clockcult", use: () => binding.activate() });
+/** Replica Fabricator: converts objects to their Ratvarian equivalents */
+class ReplicaFabricatorScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/replica_fabricator";
 }
-export function spearBindingOf(m: Mob) {
-  return spearBindings.get(m) ?? null;
+/** Ocular Warden: a turret that defends a small area */
+class OcularWardenScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/ocular_warden";
+  override checkSpecialRequirements() {
+    for (const W of clockObjects) {
+      if (W instanceof OcularWarden && W.z === this.invoker.z && cheb(W, this.invoker) <= OCULAR_WARDEN_EXCLUSION_RANGE) {
+        this.invoker.toChat("<span class='neovgre'>You sense another ocular warden too near this location. Placing another this close would cause them to fight.</span>");
+        return false;
+      }
+    }
+    return super.checkSpecialRequirements();
+  }
 }
-addScripture({
-  id: "clockwork_armaments", name: "Clockwork Armaments", descname: "Summonable Armor and Weapons",
-  desc: "Allows the invoker to summon clockwork armor and a Ratvarian spear at will. The spear's attacks will generate Vitality, used for healing.",
-  usageTip: "Throwing the spear at a mob will do massive damage and knock them down, but break the spear. You will need to wait for 30 seconds before resummoning it.",
-  invocations: ["Grant me armaments...", "...from the forge of Armorer!"], channelTime: 20, powerCost: 250, whispered: true,
-  tier: SCRIPTURE_SCRIPT, primary: VANGUARD_COGWHEEL, sortPriority: 5, important: true, quickbind: true,
-  quickbindDesc: "Permanently binds clockwork armor and a Ratvarian spear to you.",
-  check(r) {
-    if (r.invoker.actions.some((a) => a.id === "clock_spear")) return r.invoker.toChat("<span class='warning'>You have already bound a Ratvarian spear to yourself!</span>"), false;
-    return r.invoker instanceof Human;
-  },
-  effect(r) {
-    r.invoker.visibleMessage(`<span class='warning'>A shimmer of yellow light infuses ${e(r.invoker.name)}!</span>`, "<span class='brass'>You bind clockwork equipment to yourself. Use Clockwork Armaments and Call Spear to summon them.</span>", undefined, r.invoker);
-    bindArmaments(r.invoker);
+/** Vitality Matrix: drains non-servants to heal and revive servants */
+class VitalityMatrixScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/vitality_matrix";
+  override checkSpecialRequirements() {
+    for (const o of clockObjects) {
+      if (o.isType(this.objectPath) && o.z === this.invoker.z && cheb(o, this.invoker) <= 1) {
+        this.invoker.toChat("<span class='danger'>Vitality matrices placed next to each other could interfere and cause a feedback loop! Move away from the other ones!</span>");
+        return false;
+      }
+    }
+    return super.checkSpecialRequirements();
+  }
+}
+/** Judicial Visor: glasses that smite an area */
+class JudicialVisorScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/judicial_visor";
+}
+/** Clockwork Armaments: the power to call forth a Ratvarian spear and clockwork armor */
+class ClockworkArmamentsScripture extends ClockworkScripture {
+  static override readonly path = "/datum/clockwork_scripture/clockwork_armaments";
+  override checkSpecialRequirements() {
+    if (actionsOf(this.invoker).some((a) => a instanceof ClockworkArmamentsAction)) {
+      this.invoker.toChat("<span class='warning'>You have already bound a Ratvarian spear to yourself!</span>");
+      return false;
+    }
+    return this.invoker.canHoldItems();
+  }
+  override scriptureEffects() {
+    this.invoker.visibleMessage(`<span class='warning'>A shimmer of yellow light infuses ${e(this.invoker.name)}!</span>`, "<span class='brass'>You bind clockwork equipment to yourself. Use Clockwork Armaments and Call Spear to summon them.</span>", undefined, this.invoker);
+    new CallSpearAction().grant(this.invoker);
+    new ClockworkArmamentsAction().grant(this.invoker);
     return true;
-  },
-});
-addScripture({
-  id: "spatial_gateway", name: "Spatial Gateway", descname: "Teleport Gate",
-  desc: "Tears open a miniaturized gateway in spacetime to any conscious servant that can transport objects or creatures to its destination. Each servant assisting in the invocation adds one additional use and four additional seconds to the gateway's uses and duration.",
-  usageTip: "This gateway is strictly one-way and will only allow things through the invoker's portal.",
-  invocations: ["Spatial Gateway...", "...activate!"], channelTime: 80, powerCost: 400, multipleInvokers: true, multipleOptional: true,
-  tier: SCRIPTURE_SCRIPT, primary: GEIS_CAPACITOR, sortPriority: 6, quickbind: true,
-  quickbindDesc: "Allows you to create a one-way Spatial Gateway to a living Servant or Clockwork Obelisk.",
-  check(r) {
-    if (!r.invoker.loc?.isTurf()) return r.invoker.toChat("<span class='warning'>You must not be inside an object to use this scripture!</span>"), false;
-    let others = 0;
-    for (const m of world.mobs) if (m instanceof Living && isServant(m) && m.stat === Stat.Conscious && m !== r.invoker) others++;
-    for (const o of clockObjects) if (o.isType("/obj/structure/destructible/clockwork/powered/clockwork_obelisk") && (o as Structure).anchored) others++;
-    if (!others) return r.invoker.toChat("<span class='warning'>There are no other conscious servants or anchored clockwork obelisks!</span>"), false;
+  }
+}
+/** Spatial Gateway: a one-way rift to a conscious servant or an obelisk */
+class SpatialGatewayScripture extends ClockworkScripture {
+  static override readonly path = "/datum/clockwork_scripture/spatial_gateway";
+  override checkSpecialRequirements() {
+    if (!this.invoker.loc?.isTurf()) {
+      this.invoker.toChat("<span class='warning'>You must not be inside an object to use this scripture!</span>");
+      return false;
+    }
+    let otherServants = 0;
+    for (const L of world.mobs) if (L instanceof Living && isServant(L) && !L.stat && L !== this.invoker) otherServants++;
+    for (const O of clockObjects) if (O.isType("/obj/structure/destructible/clockwork/powered/clockwork_obelisk") && (O as Structure).anchored) otherServants++;
+    if (!otherServants) {
+      this.invoker.toChat("<span class='warning'>There are no other conscious servants or anchored clockwork obelisks!</span>");
+      return false;
+    }
     return true;
-  },
-  effect(r) {
-    let uses = 0;
+  }
+  override scriptureEffects() {
+    let portalUses = 0;
     let duration = 0;
-    for (const m of world.mobsInView(r.invoker, 1)) if (m instanceof Living && cheb(m, r.invoker) <= 1 && m.stat === Stat.Conscious && isServant(m)) {
-      uses++;
-      duration += 40;
+    const t = this.invoker.getTurf();
+    for (const turf of t ? world.turfsInRange(t, 1) : []) {
+      for (const L of turf.contents) {
+        if (L instanceof Living && !L.stat && isServant(L)) {
+          portalUses++;
+          duration += 40;
+        }
+      }
     }
     if (clockState.ratvarAwakens) {
-      uses = Math.max(uses, 100);
+      // Very powerful once Ratvar has been summoned
+      portalUses = Math.max(portalUses, 100);
       duration = Math.max(duration, 100);
     }
-    return procureGateway(r.slab, r.invoker, duration, uses);
-  },
-});
+    return procureGateway(this.slab!, this.invoker, duration, portalUses);
+  }
+}
+
+// ---- the slab abilities the cyborg scripture uses (slab_abilities.dm) ----
+/** Linked Vanguard: the cyborg and a nearby servant both get Vanguard */
+class VanguardAbility extends SlabAbility {
+  override type = "/obj/effect/proc_holder/slab/vanguard";
+  override rangedMousepointer = "icons/effects/vanguard_target.dmi";
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser as Living;
+    const T = this.userTurf();
+    if (!T) return true;
+    if (target instanceof Living && world.inView(T, target)) {
+      let L: Living = target;
+      if (!isServant(L)) return user.toChat(`<span class='inathneq'>"${e(L.name)} does not yet serve Ratvar."</span>`), true;
+      if (L.stat === Stat.Dead) return user.toChat(`<span class='inathneq'>"${pTheyre(L, true)} dead. ${text2ratvar("Oh, child. To have your life cut short...")}"</span>`), true;
+      if (hasVanguard(L)) return user.toChat(`<span class='inathneq'>"${pTheyre(L, true)} already shielded by a Vanguard."</span>`), true;
+      this.successful = true;
+      if (L === user) {
+        for (const LT of world.spiralRange(T, 7)) {
+          if (!(LT instanceof Living) || LT.stat === Stat.Dead || !isServant(LT) || LT === user || !world.inView(T, LT) || hasVanguard(LT)) continue;
+          L = LT;
+          break;
+        }
+      }
+      applyStatus(L, "vanguard");
+      applyStatus(user, "vanguard");
+      clockworkSay(user, text2ratvar("Shield us from darkness!"));
+      this.removeRangedAbility();
+    }
+    return true;
+  }
+}
+/** Judicial Marker: a judicial marker at the target */
+class JudicialAbility extends SlabAbility {
+  override type = "/obj/effect/proc_holder/slab/judicial";
+  override rangedMousepointer = "icons/effects/visor_reticule.dmi";
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser as Living;
+    const T = this.userTurf();
+    if (!T) return true;
+    if (world.inView(T, target)) {
+      this.successful = true;
+      clockworkSay(user, text2ratvar("Kneel, heathens!"));
+      user.visibleMessage(`<span class='warning'>${e(user.name)}'s eyes fire a stream of energy at ${e(target.name)}, creating a strange mark!</span>`, `<span class='heavy_brass'>You direct the judicial force to ${e(target.name)}.</span>`, undefined, user);
+      const targetTurf = target.getTurf();
+      const marker = world.spawn<JudicialMarker>("/obj/effect/clockwork/judicial_marker", targetTurf);
+      marker.caster = user;
+      log(LogCategory.Attack, `${user.ckey}/${user.name} created a judicial marker at ${targetTurf?.x},${targetTurf?.y},${targetTurf?.z}`);
+      this.removeRangedAbility();
+    }
+    return true;
+  }
+}
 
 // ---- cyborg-only scripture (scripture_cyborg.dm) ----
-const vanguardActive = (m: Living) => (m.stunAbsorption.get("vanguard")?.endTime ?? 0) > Date.now();
-addScripture({
-  id: "linked_vanguard", name: "Linked Vanguard", descname: "Shared Stun Immunity", hidden: true,
-  desc: "Grants Vanguard to the invoker and a target Servant.", usageTip: "",
-  invocations: ["Shield us...", "...from darkness!"], channelTime: 30, powerCost: 5,
-  tier: SCRIPTURE_SCRIPT, primary: VANGUARD_COGWHEEL, sortPriority: 99, quickbind: false,
-  quickbindDesc: "Allows you to grant a Servant and yourself stun immunity, as the Vanguard scripture.<br><b>Click your slab to disable.</b>",
-  check(r) {
-    if (!clockState.ratvarAwakens && vanguardActive(r.invoker)) return r.invoker.toChat("<span class='warning'>You are already shielded by a Vanguard!</span>"), false;
+/** Linked Vanguard: Vanguard for the invoker and a target */
+class LinkedVanguardScripture extends RangedAbilityScripture {
+  static override readonly path = "/datum/clockwork_scripture/ranged_ability/linked_vanguard";
+  readonly ability = VanguardAbility;
+  override checkSpecialRequirements() {
+    if (!clockState.ratvarAwakens && hasVanguard(this.invoker)) {
+      this.invoker.toChat("<span class='warning'>You are already shielded by a Vanguard!</span>");
+      return false;
+    }
     return true;
-  },
-  async effect(r) {
+  }
+  override async scriptureEffects() {
     if (clockState.ratvarAwakens) {
-      for (const m of world.mobsInView(r.invoker, 7)) if (m instanceof Living && m.stat !== Stat.Dead && isServant(m)) applyStatus(m, "vanguard");
+      // Ratvar's up: stun immunity for everybody
+      const T = this.invoker.getTurf();
+      for (const L of T ? world.mobsInView(T, 7) : []) if (L instanceof Living && L.stat !== Stat.Dead && isServant(L)) applyStatus(L, "vanguard");
       return true;
     }
-    return rangedAbility({
-      overlay: "vanguard", timeout: 50,
-      message: "<span class='inathneq_small'><i>You charge the clockwork slab with defensive strength.</i><br><b>Left-click a fellow Servant or yourself to grant Vanguard!<br>Click your slab to cancel.</b></span>",
-      click(a, target) {
-        const u = a.user;
-        if (!(target instanceof Living) || !world.mobsInView(u, 7).includes(target)) return false;
-        if (!isServant(target)) return u.toChat(`<span class='inathneq'>"${e(target.name)} does not yet serve Ratvar."</span>`), false;
-        if (target.stat === Stat.Dead) return u.toChat(`<span class='inathneq'>"They're dead. ${e(text2ratvar("Oh, child. To have your life cut short..."))}"</span>`), false;
-        if (vanguardActive(target)) return u.toChat("<span class='inathneq'>\"They're already shielded by a Vanguard.\"</span>"), false;
-        a.successful = true;
-        let other: Living = target;
-        if (target === u) other = world.mobsInView(u, 7).find((m): m is Living => m instanceof Living && m !== u && m.stat !== Stat.Dead && isServant(m) && !vanguardActive(m)) ?? u;
-        applyStatus(other, "vanguard");
-        if (other !== u) applyStatus(u, "vanguard");
-        clockworkSay(u, text2ratvar("Shield us from darkness!"));
-        return true;
-      },
-    })(r);
-  },
-});
-addScripture({
-  id: "judicial_marker", name: "Judicial Marker", descname: "Area Smite", hidden: true,
-  desc: "Places a judicial marker at a target location.", usageTip: "",
-  invocations: ["May heathens...", "...kneel under our force!"], channelTime: 30, powerCost: 5,
-  tier: SCRIPTURE_SCRIPT, primary: BELLIGERENT_EYE, sortPriority: 99, quickbind: false,
-  quickbindDesc: "Allows you to smite an area, applying Belligerent and briefly stunning.<br><b>Click your slab to disable.</b>",
-  effect: rangedAbility({
-    overlay: "judicial", timeout: 50,
-    message: "<span class='neovgre_small'><i>You charge the clockwork slab with judicial force.</i><br><b>Left-click a target to place a Judicial Marker!<br>Click your slab to cancel.</b></span>",
-    click(a, target) {
-      const u = a.user;
-      if (target.z !== u.z || cheb(u, target) > 7) return false;
-      a.successful = true;
-      clockworkSay(u, text2ratvar("Kneel, heathens!"));
-      u.visibleMessage(`<span class='warning'>${e(u.name)}'s eyes fire a stream of energy at ${e(target.name)}, creating a strange mark!</span>`, `<span class='heavy_brass'>You direct the judicial force to ${e(target.name)}.</span>`, undefined, u);
-      const t = target.getTurf();
-      if (t) {
-        const marker = world.spawn<JudicialMarker>("/obj/effect/clockwork/judicial_marker", t);
-        marker.caster = u;
-      }
-      return true;
-    },
-  }),
-});
+    return super.scriptureEffects();
+  }
+}
+/** Judicial Marker: a judicial marker at a target location */
+class JudicialMarkerScripture extends RangedAbilityScripture {
+  static override readonly path = "/datum/clockwork_scripture/ranged_ability/judicial_marker";
+  readonly ability = JudicialAbility;
+}
+for (const cls of [ReplicaFabricatorScripture, OcularWardenScripture, VitalityMatrixScripture, JudicialVisorScripture, ClockworkArmamentsScripture, SpatialGatewayScripture, LinkedVanguardScripture, JudicialMarkerScripture]) registerScripture(cls);
 
-void hasStatus;
-void Window;
 registerType("/obj/item/clockwork/replica_fabricator", ReplicaFabricator);
 registerType("/obj/machinery/door/airlock/clockwork", ClockworkAirlock);
 registerType("/obj/structure/destructible/clockwork/wall_gear", WallGear);

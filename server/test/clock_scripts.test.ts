@@ -42,15 +42,29 @@ test("clockwork scripts", async () => {
   fab.attackSelf(s);
   assert.ok(at(0).contents.some((c: any) => c.isType("/obj/item/stack/tile/brass")), "five brass sheets");
   assert.equal(cc.clockState.power, 40000 - cc.POWER_WALL_TOTAL);
-  assert.ok(await fab.fabricate(at(1), s), "fabricated a floor");
+  assert.ok(await fab.fabricate(at(1), s, false, true), "fabricated a floor");
   assert.ok(at(1).isType("/turf/open/floor/clockwork"), "clockwork floor");
   const metal = world.spawn<any>("/obj/item/stack/sheet/metal", at(2), { amount: 10 });
   const before = cc.clockState.power;
-  assert.ok(await fab.fabricate(metal, s));
+  assert.ok(await fab.fabricate(metal, s, false, true));
   assert.ok(metal.destroyed && cc.clockState.power === before + 10 * cc.POWER_METAL, "metal consumed for power");
   // A wall on a clockwork floor
-  assert.ok(await fab.fabricate(at(1), s));
+  assert.ok(await fab.fabricate(at(1), s, false, true));
   assert.ok(at(1).isType("/turf/closed/wall/clockwork"), "a clockwork wall");
+  // fabricate()'s result is whether it may go on a table: false once something was fabricated
+  const rods = world.spawn<any>("/obj/item/stack/rods", at(2), { amount: 2 });
+  assert.equal(await fab.fabricate(rods, s), false);
+  assert.ok(rods.destroyed, "rods consumed");
+  // A lattice is replaced but left in place, and a reinforced girder is worth its plasteel
+  const lattice = world.spawn<any>("/obj/structure/lattice", at(2));
+  const vals = sc.fabricationVals(lattice, s, fab, false) as any;
+  assert.equal(vals.noTargetDeletion, true);
+  const girder = world.spawn<any>("/obj/structure/girder", at(2));
+  const plain = (sc.fabricationVals(girder, s, fab, false) as any).powerCost;
+  girder.reinforced = true;
+  assert.equal((sc.fabricationVals(girder, s, fab, false) as any).powerCost, plain - cc.POWER_PLASTEEL);
+  lattice.qdel();
+  girder.qdel();
   // Non-servants get nothing
   const crew = human(4, "crew");
   assert.equal(fab.preAttack(at(2), crew), true);
@@ -81,16 +95,18 @@ test("clockwork scripts", async () => {
   warden.qdel();
 
   // Armaments: the armor won't go on a heretic, but goes on a servant
-  sc.bindArmaments(s);
-  const armour = s.actions.find((a: any) => a.id === "clock_armaments");
-  armour.use(s);
+  const { actionsOf } = await import("../src/game/action");
+  new sc.CallSpearAction().grant(s);
+  new sc.ClockworkArmamentsAction().grant(s);
+  const armour = actionsOf(s).find((a: any) => a instanceof sc.ClockworkArmamentsAction)!;
+  armour.trigger();
   assert.ok(s.slots.wear_suit instanceof sc.ClockworkArmor && s.slots.head instanceof sc.ClockworkArmor, "brass armor");
   const cuirass = world.spawn<any>("/obj/item/clothing/suit/armor/clockwork", at(4));
   assert.equal(cuirass.mobCanEquip(crew, "wear_suit"), false, "not for heretics");
   // The spear: called to hand, and dismissed
   for (const x of [...s.held]) if (x) { s.unequip(x, true); x.forceMove(s.getTurf()); }
-  const binding = sc.spearBindingOf(s)!;
-  binding.activate();
+  const binding = actionsOf(s).find((a: any) => a instanceof sc.CallSpearAction) as InstanceType<typeof sc.CallSpearAction>;
+  binding.trigger();
   const spear = s.held.find((x: any) => x instanceof sc.RatvarianSpear);
   assert.ok(spear, "the spear appears");
   const vit = cc.clockState.vitality;

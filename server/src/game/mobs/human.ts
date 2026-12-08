@@ -553,6 +553,9 @@ export function isBlockedTurf(T: Turf, excludeMobs = false): boolean {
 
 // ---- human ----
 export class Human extends Carbon {
+  override canHoldItems() {
+    return true;
+  }
   /** handle_heart(): set by medical/internal_organs/heart.ts */
   static handleHeartHook: ((H: Human) => void) | null = null;
   /** Crossed(): a MULEbot driving onto someone runs them over */
@@ -1065,10 +1068,8 @@ export class Human extends Carbon {
   override buildOverlays(): Overlay[] {
     if (this.disguiseOverlays) {
       const d = [...this.disguiseOverlays];
-      const lh = this.held[0]?.inhandOverlay("l");
-      if (lh) d.push({ ...lh, layer: 20 });
-      const rh = this.held[1]?.inhandOverlay("r");
-      if (rh) d.push({ ...rh, layer: 20.1 });
+      for (const lh of this.held[0]?.inhandOverlays("l") ?? []) d.push({ ...lh, layer: 20 });
+      for (const rh of this.held[1]?.inhandOverlays("r") ?? []) d.push({ ...rh, layer: 20.1 });
       return d;
     }
     const o: Overlay[] = [];
@@ -1156,10 +1157,8 @@ export class Human extends Carbon {
     }
 
     // Stuff in hands
-    const l = this.held[0]?.inhandOverlay("l");
-    if (l) o.push({ ...l, layer: 20 });
-    const r = this.held[1]?.inhandOverlay("r");
-    if (r) o.push({ ...r, layer: 20.1 });
+    for (const l of this.held[0]?.inhandOverlays("l") ?? []) o.push({ ...l, layer: 20 });
+    for (const r of this.held[1]?.inhandOverlays("r") ?? []) o.push({ ...r, layer: 20.1 });
     if (this.onFire) o.push({ icon: "icons/mob/onfire", state: "Standing", layer: 25 });
     if (this.typing && this.stat === Stat.Conscious) o.push({ icon: "icons/mob/talk", state: "default0", layer: 30, dir: 2 });
     return o;

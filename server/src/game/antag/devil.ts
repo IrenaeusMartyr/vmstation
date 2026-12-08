@@ -872,8 +872,7 @@ export class TrueDevil extends Carbon {
   override buildOverlays(): Overlay[] {
     const out: Overlay[] = [];
     this.held.forEach((I, i) => {
-      const o = I?.inhandOverlay(i % 2 === 0 ? "l" : "r");
-      if (o) out.push(o);
+      out.push(...(I?.inhandOverlays(i % 2 === 0 ? "l" : "r") ?? []));
     });
     return out;
   }

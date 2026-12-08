@@ -77,7 +77,7 @@ export class Alien extends Carbon {
   }
 
   /** IsAdvancedToolUser() and can_hold_items() */
-  canHoldItems() {
+  override canHoldItems() {
     return this.hasFineManipulation;
   }
 

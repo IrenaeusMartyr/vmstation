@@ -3,21 +3,21 @@
 // sigils (clock_effects/clock_sigils.dm), the integration cog, wraith spectacles, replicant manacles and Kindle,
 // and their status effects (vanguard, belligerent, kindle, ichorial stain, wraith spectacles).
 import { world } from "../../engine/world";
+import { SOUTH } from "@vmstation/shared";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
-import { Silicon, Cyborg } from "../mobs/silicon";
+import { Cyborg } from "../mobs/silicon";
 import { Handcuffs, Projectile, fireProjectile } from "../combat/weapons";
 import { Clothing } from "../items/items";
 import type { Apc } from "../power/apc";
-import { SSfastprocess } from "../../controllers/subsystems";
+import { SSfastprocess, SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { defineStatus, applyStatus, hasStatus, removeStatus, type StatusEffect } from "../status_effects";
 import { getOrgan } from "../medical/organs";
@@ -25,311 +25,86 @@ import { findGhost } from "../medical/medical";
 import { registerUI } from "../ui";
 import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { pick, prob, pTheir, pThem, pTheyre } from "../util";
+import { initial } from "../../engine/typetree";
+import { prompts } from "../input";
+import {
+  ClockworkScripture, CreateObjectScripture, RangedAbilityScripture, SlabAbility, SCRIPTURE_PERIPHERAL, allScripture, canReciteScripture, hasVanguard,
+  registerScripture, scriptureClass, scriptureInfo,
+} from "./clock_scripture";
+import { RECOLLECTION_CATEGORIES, recollection, recollectionText } from "./clock_recollection";
 import { Trait } from "../../engine/traits";
 import { isCultist } from "./cult";
 import {
-  clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, hasClockworkPower, canAccessClockworkPower,
-  hierophantMessage, text2ratvar, clockworkSay, antiMagicSource, displayPower, componentSpan, componentColorBright, isReebe, reebeHome,
-  scriptureUnlocked, allServants, SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION, BELLIGERENT_EYE, VANGUARD_COGWHEEL,
-  GEIS_CAPACITOR, REPLICANT_ALLOY, HIEROPHANT_ANSIBLE, ABSCOND_ABDUCTION_COST, SIGIL_ACCESS_RANGE, MIN_CLOCKCULT_POWER,
+  clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, hasClockworkPower, hierophantMessage, text2ratvar, clockworkSay, antiMagicSource, displayPower, componentSpan, componentColorBright, isReebe, scriptureUnlocked, SCRIPT_UNLOCK_THRESHOLD, APPLICATION_UNLOCK_THRESHOLD, SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION, ABSCOND_ABDUCTION_COST, SIGIL_ACCESS_RANGE, MIN_CLOCKCULT_POWER,
 } from "./clockcult";
 
 const e = escapeHtml;
 const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
 
-// ---- the scripture framework (clock_scripture.dm) ----
-export interface Recital {
-  def: Scripture;
-  invoker: Living;
-  slab: ClockworkSlab;
-  channelTime: number;
-  powerCost: number;
-  /** For channeled scripture */
-  chantInterval: number;
-  /** Set when a ranged ability resolves */
-  successful?: boolean;
-}
-export interface Scripture {
-  id: string;
-  name: string;
-  descname: string;
-  desc: string;
-  usageTip: string;
-  invocations: string[];
-  channelTime: number;
-  powerCost: number;
-  whispered?: boolean;
-  tier: string;
-  primary: string;
-  sortPriority: number;
-  important?: boolean;
-  quickbind?: boolean;
-  quickbindDesc?: string;
-  invokersRequired?: number;
-  multipleInvokers?: boolean;
-  multipleOptional?: boolean;
-  specialPowerText?: string;
-  specialPowerCost?: number;
-  /** Cyborg-only scripture never shows in the slab's list */
-  hidden?: boolean;
-  check?(r: Recital): boolean;
-  preRecital?(r: Recital): void;
-  effect(r: Recital): boolean | Promise<boolean>;
-  fail?(r: Recital): void;
-  postRecital?(r: Recital): void;
-}
-export const SCRIPTURE = new Map<string, Scripture>();
-export function addScripture(s: Scripture) {
-  SCRIPTURE.set(s.id, s);
-}
-/** Generals' complaints about reciting far from the station */
-const PENALTY: Record<string, [string[], number]> = {
-  [BELLIGERENT_EYE]: [["Go to the station.", "Useless.", "Don't waste time.", "Pathetic.", "Wasteful."], 55],
-  [VANGUARD_COGWHEEL]: [["Child, this is too far out!", "The barrier isn't thin enough for for me to help!", "Please, go to the station so I can assist you.", "Don't waste my Cogs on this...", "There isn't enough time to linger out here!"], 25],
-  [GEIS_CAPACITOR]: [["Fool! Get to the station and don't waste capacitors.", "You go this far out and expect help?", "The veil is too strong, idiot.", "How does the Justicar get anything done with servants like you?", "Oh, you love wasting time, don't you?"], 40],
-  [REPLICANT_ALLOY]: [["You disgrace our master's name with this endeavour.", "This is too far from the station to be a good base.", "This will take too long, friend.", "The barrier isn't weakened enough to make this practical.", "Don't waste alloy."], 10],
-  [HIEROPHANT_ANSIBLE]: [["You'd be easy to hunt in that little hunk of metal.", "Boss says you need to get back to the beacon.", "Boss says I can kill you if you do this again.", "Sending you power is too difficult here.", "Boss says stop wasting time."], 70],
-};
+// ---- the clockwork slab (clockwork_slab.dm) ----
+/** A quickbound scripture path from the typetree's list */
+const scripturePath = (v: unknown) => (v && typeof v === "object" && "$type" in v ? (v as { $type: string }).$type : (v as string | null) ?? null);
 
-/** can_recite_scripture() */
-export function canReciteScripture(m: Mob, potentially = false) {
-  return isServant(m) && (potentially || (m.stat === Stat.Conscious && m.canSpeak())) && (!!clockState.ratvarAwakens || m instanceof Human || m instanceof Silicon);
-}
-function nearbyReciters(invoker: Living) {
-  const t = invoker.getTurf();
-  if (!t) return [];
-  return [...world.mobsInView(t, 1)].filter((m): m is Living => m instanceof Living && Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y)) <= 1 && canReciteScripture(m));
-}
-function offstation(z: number) {
-  const trait = world.level(z)?.trait;
-  return z !== world.stationZ && trait !== "centcom" && trait !== "mining" && !isReebe(z);
-}
-
-/** Abscond's client colour, #AF0AAF */
-const ABSCOND_PURPLE = [0xaf / 255, 0, 0, 0, 0x0a / 255, 0, 0, 0, 0xaf / 255, 0, 0, 0];
-
-/** run_scripture() */
-export async function runScripture(def: Scripture, slab: ClockworkSlab, invoker: Living): Promise<boolean> {
-  const r: Recital = { def, invoker, slab, channelTime: def.channelTime, powerCost: def.powerCost, chantInterval: 10 };
-  if (!canRecite(r) || !hasRequirements(r)) return false;
-  if (slab.busy) return invoker.toChat(`<span class='warning'>${e(slab.name)} refuses to work, displaying the message: "${e(slab.busy)}!"</span>`), false;
-  def.preRecital?.(r);
-  slab.busy = `Invocation (${def.name}) in progress`;
-  if (clockState.ratvarAwakens) r.channelTime *= 0.5;
-  else if (!slab.noCost) adjustClockworkPower(-r.powerCost);
-  r.channelTime *= slab.speedMultiplier;
-  let ok = false;
-  try {
-    ok = (await recital(r)) && (def.check?.(r) ?? true) && !!(await def.effect(r));
-  } finally {
-    if (!ok && !clockState.ratvarAwakens && !slab.noCost) adjustClockworkPower(r.powerCost);
-    slab.busy = null;
-    def.postRecital?.(r);
-  }
-  if (ok) log(LogCategory.Game, `${invoker.ckey}/${invoker.name} recited ${def.name}`);
-  return ok;
-}
-function canRecite(r: Recital) {
-  if (!r.invoker || r.invoker.getActiveHeld() !== r.slab && !(r.invoker instanceof Cyborg && r.invoker.holds(r.slab))) return false;
-  if (!r.invoker.canSpeak()) return r.invoker.toChat("<span class='warning'>You are unable to speak the words of the scripture!</span>"), false;
-  return true;
-}
-function hasRequirements(r: Recital) {
-  const { invoker, slab, def } = r;
-  let penalty = false;
-  if (!clockState.ratvarAwakens && !slab.noCost) {
-    const t = invoker.getTurf();
-    if (!t || offstation(t.z)) {
-      r.channelTime *= 2;
-      r.powerCost *= 2;
-      r.chantInterval *= 2;
-      penalty = true;
-    }
-    if (!hasClockworkPower(r.powerCost)) return invoker.toChat(`<span class='warning'>There isn't enough power to recite this scripture! (${displayPower(clockState.power)}/${displayPower(r.powerCost)})</span>`), false;
-  }
-  if (def.multipleInvokers && !def.multipleOptional && !clockState.ratvarAwakens && !slab.noCost) {
-    const n = nearbyReciters(invoker).length;
-    const need = def.invokersRequired ?? 1;
-    if (n < need) return invoker.toChat(`<span class='warning'>There aren't enough non-mute servants nearby (${n}/${need})!</span>`), false;
-  }
-  if (def.check && !def.check(r)) return false;
-  if (penalty && !slab.busy) {
-    const [lines, chance] = PENALTY[def.primary] ?? [[], 0];
-    if (lines.length) {
-      let msg = pick(lines);
-      if (prob(chance)) msg = text2ratvar(msg);
-      invoker.toChat(`<span class='${componentSpan(def.primary)}_large'>"${e(msg)}"</span>`);
-      invoker.client?.sendSound({ file: "sound/magic/clockwork/invoke_general.ogg", volume: 50 });
-    }
-  }
-  return true;
-}
-async function recital(r: Recital) {
-  const { def, invoker } = r;
-  const speakAll = () => {
-    const who = def.multipleInvokers ? nearbyReciters(invoker) : [invoker];
-    for (const inv of def.invocations) for (const w of who) clockworkSay(w, text2ratvar(inv), !!def.whispered);
-  };
-  if (!r.channelTime && def.invocations.length) speakAll();
-  invoker.toChat(`<span class='brass'>You ${r.channelTime <= 0 ? "recite" : "begin reciting"} a piece of scripture entitled "${e(def.name)}".</span>`);
-  if (!r.channelTime) return true;
-  // The chant: one line every so often while the channel runs
-  let chanting = true;
-  const lines = [...def.invocations];
-  const step = Math.max(1, r.channelTime / Math.max(1, lines.length));
-  const say = () => {
-    if (!chanting || r.slab.destroyed) return;
-    const line = lines.shift();
-    if (line === undefined) return;
-    const who = def.multipleInvokers ? nearbyReciters(invoker) : [invoker];
-    for (const w of who) clockworkSay(w, text2ratvar(line), !!def.whispered);
-    if (lines.length) invoker.addTimer(say, step);
-  };
-  invoker.addTimer(say, step);
-  const ok = await invoker.doAfter(r.channelTime, invoker, { needHands: false });
-  chanting = false;
-  if (!ok || !(def.check?.(r) ?? true)) {
-    def.fail?.(r);
-    return false;
-  }
-  return true;
-}
-
-/** Channeled scripture: starts right away, then chants and does something each time */
-export async function channel(r: Recital, chants: string[], amount: number, each: (i: number) => boolean) {
-  for (let i = 1; i <= amount; i++) {
-    if (!(await r.invoker.doAfter(r.chantInterval, r.invoker, { needHands: false })) || !canRecite(r)) break;
-    clockworkSay(r.invoker, text2ratvar(pick(chants)), !!r.def.whispered);
-    if (!each(i)) break;
-  }
-  r.invoker.toChat("<span class='brass'>You cease your chant.</span>");
-  return true;
-}
-
-/** create_object: makes something at the invoker's feet */
-export function createObject(opts: { path: string; creator?: string; observer?: string; putInHands?: boolean; onePerTile?: boolean; spaceAllowed?: boolean; preventPath?: string; check?(r: Recital): boolean; after?(r: Recital, made: Atom): void }) {
-  return {
-    check(r: Recital) {
-      const t = r.invoker.getTurf();
-      if (!t) return false;
-      if (!opts.spaceAllowed && t.isType("/turf/open/space")) return r.invoker.toChat("<span class='warning'>You need solid ground to place this object!</span>"), false;
-      if (opts.onePerTile && t.contents.some((c) => c.isType(opts.preventPath ?? opts.path))) return r.invoker.toChat("<span class='warning'>You can only place one of this object on each tile!</span>"), false;
-      return opts.check ? opts.check(r) : true;
-    },
-    effect(r: Recital) {
-      const t = r.invoker.getTurf();
-      if (!t) return false;
-      if (opts.creator && opts.observer) r.invoker.visibleMessage(opts.observer, opts.creator, undefined, r.invoker);
-      else if (opts.creator) r.invoker.toChat(opts.creator);
-      const made = world.spawn(opts.path, t);
-      if (made instanceof Item && opts.putInHands !== false) r.invoker.putInHands(made);
-      opts.after?.(r, made);
-      return true;
-    },
-  };
-}
-
-// ---- ranged slab abilities (slab_abilities.dm): the slab eats the next click ----
-interface SlabAbility {
-  user: Living;
-  slab: ClockworkSlab;
-  inProgress: boolean;
-  finished: boolean;
-  successful: boolean;
-  click(target: Atom): boolean | Promise<boolean>;
-  done?: () => void;
-}
-const abilities = new WeakMap<Mob, SlabAbility>();
-function removeAbility(a: SlabAbility) {
-  if (a.finished) return;
-  a.finished = true;
-  if (abilities.get(a.user) === a) abilities.delete(a.user);
-  a.slab.overlayState = null;
-  a.slab.updateIcon();
-  a.done?.();
-}
-export function rangedAbility(opts: { overlay: string; message: string; timeout: number; click(a: SlabAbility, target: Atom): boolean | Promise<boolean> }) {
-  return async (r: Recital) => {
-    const ability: SlabAbility = { user: r.invoker, slab: r.slab, inProgress: false, finished: false, successful: false, click: (t) => opts.click(ability, t) };
-    const old = abilities.get(r.invoker);
-    if (old) removeAbility(old);
-    abilities.set(r.invoker, ability);
-    r.slab.overlayState = opts.overlay;
-    r.slab.updateIcon();
-    r.invoker.toChat(opts.message);
-    await new Promise<void>((resolve) => {
-      ability.done = resolve;
-      if (opts.timeout) {
-        const end = Date.now() + opts.timeout * 100;
-        const poll = () => {
-          if (ability.finished) return;
-          if (!ability.inProgress && Date.now() > end) return removeAbility(ability);
-          r.invoker.addTimer(poll, 5);
-        };
-        r.invoker.addTimer(poll, 5);
-      }
-    });
-    return ability.successful;
-  };
-}
-world.events.on("preClick", (user: Mob, target: Atom, result: { handled: boolean }) => {
-  const a = abilities.get(user);
-  if (!a || a.finished) return;
-  result.handled = true;
-  if (a.inProgress) return;
-  if (a.user.incapacitated() || a.slab.destroyed || !a.user.isHolding(a.slab) || target === a.slab) return removeAbility(a);
-  const t = a.user.loc;
-  if (!t?.isTurf()) return;
-  void (async () => {
-    const r = await a.click(target);
-    if (r) removeAbility(a);
-  })();
-});
-
-// ---- the clockwork slab ----
 export class ClockworkSlab extends Item {
   override type = "/obj/item/clockwork/slab";
   clockworkDesc = "";
+  /** What the slab is busy with, if anything */
   busy: string | null = null;
+  /** Admin slabs need no power and have no scripture locks */
   noCost = false;
+  /** Multiplies how fast the slab recites scripture */
   speedMultiplier = 1;
-  selectedTier = SCRIPTURE_DRIVER;
+  selectedScripture = SCRIPTURE_DRIVER;
+  /** The slab's current bound ability, for ranged scripture */
+  slabAbility: SlabAbility | null = null;
   recollecting = false;
   recollectionCategory = "Default";
-  quickbound: (string | null)[] = ["abscond", "kindle", "hateful_manacles"];
+  /** Quickbound scripture by index, as type paths */
+  quickbound: (string | null)[] = [];
   maximumQuickbound = 5;
+  /** The ranged ability's overlay on the slab, and on the slab in hand */
   overlayState: string | null = null;
+  inhandOverlayState: string | null = null;
   /** Traps waiting to be linked to a trigger */
   linking: Atom | null = null;
-  private bearer: Mob | null = null;
   override initialize() {
     super.initialize();
     clockObjects.add(this);
-    if (this.isType("/obj/item/clockwork/slab/internal") || this.isType("/obj/item/clockwork/slab/debug")) {
-      this.noCost = true;
-      if (this.isType("/obj/item/clockwork/slab/debug")) this.speedMultiplier = 0;
-      if (this.isType("/obj/item/clockwork/slab/internal")) this.quickbound = [];
+    this.quickbound = (this.quickbound as unknown[]).map(scripturePath);
+    this.updateQuickbind();
+    SSobj.processing.add(this);
+    if (clockState.ratvarApproaches) {
+      this.name = `supercharged ${this.name}`;
+      this.speedMultiplier = Math.max(0.1, this.speedMultiplier - 0.25);
     }
-    const borg = CYBORG_SLABS.find(([path]) => this.isType(path));
-    if (borg) {
-      this.quickbound = [...borg[1]];
-      this.maximumQuickbound = 6;
-    }
-    if (clockState.ratvarApproaches) this.supercharge();
   }
   override destroy() {
+    SSobj.processing.delete(this);
     clockObjects.delete(this);
+    if (this.slabAbility?.rangedAbilityUser) this.slabAbility.removeRangedAbility();
+    this.slabAbility = null;
     super.destroy();
   }
-  supercharge() {
-    if (this.name.startsWith("supercharged")) return;
-    this.name = `supercharged ${this.name}`;
-    this.speedMultiplier = Math.max(0.1, this.speedMultiplier - 0.25);
+  override dropped(user: Mob) {
+    super.dropped(user);
+    // dropped() comes before the slab leaves the slot, so check a moment later
+    this.addTimer(() => this.checkOnMob(user), 1);
+  }
+  override inhandOverlays(hand: "l" | "r") {
+    const out = super.inhandOverlays(hand);
+    if (out.length && this.inhandOverlayState) out.push({ icon: out[0].icon, state: `slab_${this.inhandOverlayState}` });
+    return out;
+  }
+  checkOnMob(user: Mob) {
+    if (user && !user.held.includes(this) && this.slabAbility?.rangedAbilityUser) this.slabAbility.removeRangedAbility();
   }
   /** process(): slabs are very weak power generators */
-  tick() {
-    if (clockState.ratvarApproaches) this.supercharge();
+  process() {
+    if (clockState.ratvarApproaches && this.speedMultiplier === (initial<number>(this.type, "speedMultiplier") ?? 1)) {
+      this.name = `supercharged ${this.name}`;
+      this.speedMultiplier = Math.max(0.1, this.speedMultiplier - 0.25);
+    }
     adjustClockworkPower(0.1);
   }
   override updateIcon() {
@@ -344,10 +119,10 @@ export class ClockworkSlab extends Item {
     const out = super.examine(user);
     this.desc = desc;
     if (servantEyes) {
-      this.quickbound.forEach((id) => {
-        const s = id ? SCRIPTURE.get(id) : null;
-        if (s) out.push(`<b>Quickbind</b> button: <span class='${componentSpan(s.primary)}'>${e(s.name)}</span>.`);
-      });
+      for (const path of this.quickbound) {
+        const s = path ? scriptureInfo(path) : null;
+        if (s) out.push(`<b>Quickbind</b> button: <span class='${componentSpan(s.primaryComponent ?? "")}'>${e(s.name)}</span>.`);
+      }
       out.push(`<b>Available power:</b> <span class='bold brass'>${displayPower(clockState.power)}.</span>`);
     }
     return out;
@@ -372,8 +147,7 @@ export class ClockworkSlab extends Item {
     }
     if (this.busy) return user.toChat(`<span class='warning'>${e(this.name)} refuses to work, displaying the message: "${e(this.busy)}!"</span>`);
     if (!this.noCost && !canReciteScripture(user)) return user.toChat(`<span class='nezbere'>${e(this.name)} hums fitfully in your hands, but doesn't seem to do anything...</span>`);
-    if (this.isType("/obj/item/clockwork/slab/cyborg") && !clockState.ratvarAwakens) return user.toChat("<span class='warning'>Use the action buttons to recite your limited set of scripture!</span>");
-    this.openUI(user);
+    this.accessDisplay(user);
   }
   override attackHand(user: Mob) {
     if (this.isType("/obj/item/clockwork/slab/debug") && !isServant(user)) addServant(user);
@@ -386,157 +160,140 @@ export class ClockworkSlab extends Item {
     user.toChat("<span class='notice'>Object link canceled.</span>");
     return true;
   }
-  openUI(user: Mob) {
-    user.client?.openWindow({ id: `clockslab${this.id}`, kind: "clockwork_slab", title: this.name, width: 800, height: 460, data: this.uiData(user) });
+  accessDisplay(user: Mob) {
+    if (!isServant(user)) return false;
+    if (this.isType("/obj/item/clockwork/slab/cyborg") && !clockState.ratvarAwakens) {
+      user.toChat("<span class='warning'>Use the action buttons to recite your limited set of scripture!</span>");
+      return false;
+    }
+    this.openUI(user);
+    return true;
   }
-  uiData(_user: Mob) {
-    const tier = this.selectedTier;
-    const tierInfo = tier === SCRIPTURE_DRIVER || scriptureUnlocked(tier)
-      ? "These scriptures are permanently unlocked."
-      : tier === SCRIPTURE_SCRIPT
-        ? `These scriptures will automatically unlock when the Ark is halfway ready or if ${displayPower(25000)} of power is reached.`
-        : `Unlock these optional scriptures by converting another servant or if ${displayPower(40000)} of power is reached.`;
-    const list = [...SCRIPTURE.values()].filter((s) => s.tier === tier && !s.hidden).sort((a, b) => a.sortPriority - b.sortPriority);
+  openUI(user: Mob) {
+    user.client?.openWindow({ id: `clockslab${this.id}`, kind: "clockwork_slab", title: this.name, width: 800, height: 420, data: this.uiData() });
+  }
+  /** get_recollection_quickbinds() */
+  recollectionQuickbinds() {
+    const dat = ["<font color=#BE8700 size=3>Quickbound Scripture</font><br><i>You can have up to five scriptures bound to action buttons for easy use.</i><br><br>"];
+    if (this.quickbound.length) {
+      for (let i = 0; i < this.maximumQuickbound; i++) {
+        const s = this.quickbound[i] ? scriptureInfo(this.quickbound[i]!) : null;
+        if (!s) dat.push("A <b>Quickbind</b> slot, currently set to <b><font color=#BE8700>Nothing</font></b>.<br>");
+        else dat.push(`A <b>Quickbind</b> slot, currently set to <b><font color=${componentColorBright(s.primaryComponent ?? "")}>${e(s.name)}</font></b>.<br>`);
+      }
+    }
+    return dat.join("");
+  }
+  uiData() {
+    const tier = this.selectedScripture;
+    let tierInfo = "<font color=#B18B25><b>These scriptures are permanently unlocked.</b></font>";
+    if (tier === SCRIPTURE_SCRIPT && !scriptureUnlocked(SCRIPTURE_SCRIPT)) tierInfo = `<font color=#B18B25><i>These scriptures will automatically unlock when the Ark is halfway ready or if ${displayPower(SCRIPT_UNLOCK_THRESHOLD)} of power is reached.</i></font>`;
+    else if (tier === SCRIPTURE_APPLICATION && !scriptureUnlocked(SCRIPTURE_APPLICATION)) tierInfo = `<font color=#B18B25><i>Unlock these optional scriptures by converting another servant or if ${displayPower(APPLICATION_UNLOCK_THRESHOLD)} of power is reached..</i></font>`;
+    const scripture = allScripture().filter((s) => s.tier === tier).map((s) => {
+      const color = componentColorBright(s.primaryComponent ?? "");
+      const found = this.quickbound.indexOf(s.type) + 1;
+      let name = `<font color=${color}><b>${e(s.name)}</b></font>`;
+      if (s.important) name = `<i>${name}</i>`;
+      return {
+        name,
+        descname: `<font color=${color}>(${e(s.descname)})</font>`,
+        tip: `${s.desc}\n${s.usageTip}`,
+        required: `(${displayPower(s.powerCost)}${s.specialPowerText ? `+ ${s.specialPowerText.replace("POWERCOST", displayPower(s.specialPowerCost))}` : ""})`,
+        type: s.type,
+        quickbind: s.quickbind,
+        bound: found ? `<b>${found}</b>` : null,
+        invokers: s.invokersRequired > 1 ? `<font color=#B18B25>Invokers: <b>${s.invokersRequired}</b></font>` : null,
+      };
+    });
     return {
       slab: this.id,
-      power: displayPower(clockState.power),
-      selected: tier,
+      power: `<b><font color=#B18B25>${displayPower(clockState.power)}</b> power is available for scripture and other consumers.</font>`,
       tiers: [SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION],
-      unlocked: tier === SCRIPTURE_DRIVER || scriptureUnlocked(tier) || !!clockState.ratvarAwakens,
       tierInfo,
-      scripture: list.map((s) => ({
-        id: s.id,
-        name: s.name,
-        descname: s.descname,
-        color: componentColorBright(s.primary),
-        important: !!s.important,
-        tip: `${s.desc}\n${s.usageTip}`,
-        required: `(${displayPower(s.powerCost)}${s.specialPowerText ? ` + ${s.specialPowerText.replace("POWERCOST", displayPower(s.specialPowerCost ?? 0))}` : ""})`,
-        quickbind: !!s.quickbind,
-        bound: this.quickbound.indexOf(s.id) + 1,
-        invokers: (s.invokersRequired ?? 1) > 1 ? s.invokersRequired : 0,
-      })),
+      selected: tier,
+      scriptureColors: "<font color=#DAAA18>Scriptures in <b>yellow</b> are related to construction and building.</font><br><font color=#6E001A>Scriptures in <b>red</b> are related to attacking and offense.</font><br><font color=#1E8CE1>Scriptures in <b>blue</b> are related to healing and defense.</font><br><font color=#AF0AAF>Scriptures in <b>purple</b> are niche but still important!</font><br><font color=#DAAA18><i>Scriptures with italicized names are important to success.</i></font>",
+      scripture,
       recollection: this.recollecting,
-      categories: clockState.ratvarAwakens ? [] : RECOLLECTION_CATEGORIES,
-      recText: this.recollecting ? recollectionText(this.recollectionCategory) : "",
-      recBinds: this.recollecting ? this.quickbindText() : "",
+      categories: this.recollecting && !clockState.ratvarAwakens ? RECOLLECTION_CATEGORIES : [],
+      recText: this.recollecting ? recollection() : "",
+      recSection: this.recollecting && !clockState.ratvarAwakens ? recollectionText(this.recollectionCategory) : "",
+      recBinds: this.recollecting && !clockState.ratvarAwakens ? this.recollectionQuickbinds() : "",
     };
   }
-  quickbindText() {
-    const lines = ["<font color=#BE8700 size=3>Quickbound Scripture</font><br><i>You can have up to five scriptures bound to action buttons for easy use.</i><br><br>"];
-    for (let i = 0; i < this.maximumQuickbound; i++) {
-      const s = this.quickbound[i] ? SCRIPTURE.get(this.quickbound[i]!) : null;
-      lines.push(s ? `A <b>Quickbind</b> slot, currently set to <b><font color=${componentColorBright(s.primary)}>${e(s.name)}</font></b>.<br>` : "A <b>Quickbind</b> slot, currently set to <b><font color=#BE8700>Nothing</font></b>.<br>");
-    }
-    return lines.join("");
-  }
   /** recite_scripture() */
-  async recite(id: string, user: Mob) {
-    const def = SCRIPTURE.get(id);
-    if (!def || !(user instanceof Living) || (!this.noCost && !canReciteScripture(user))) return false;
-    if (user.getActiveHeld() !== this && !(user instanceof Cyborg && user.holds(this))) return user.toChat("<span class='warning'>You need to hold the slab in your active hand to recite scripture!</span>"), false;
-    if (!clockState.ratvarAwakens && !this.noCost && !scriptureUnlocked(def.tier)) return user.toChat("<span class='warning'>That scripture is not unlocked, and cannot be recited!</span>"), false;
-    return runScripture(def, this, user);
+  async reciteScripture(path: string | null, user: Mob) {
+    const cls = path ? scriptureClass(path) : null;
+    if (!cls || !(user instanceof Living) || user.incapacitated() || !user.holds(this) || (!this.noCost && !canReciteScripture(user))) return false;
+    if (user.getActiveHeld() !== this) {
+      user.toChat("<span class='warning'>You need to hold the slab in your active hand to recite scripture!</span>");
+      return false;
+    }
+    const initialTier = initial<string>(cls.path, "tier");
+    if (initialTier !== SCRIPTURE_PERIPHERAL && !clockState.ratvarAwakens && !this.noCost && !scriptureUnlocked(initialTier ?? "")) {
+      user.toChat("<span class='warning'>That scripture is not unlocked, and cannot be recited!</span>");
+      return false;
+    }
+    await ClockworkScripture.make(cls, this, user).runScripture();
+    return true;
   }
-  quickbindToSlot(id: string, index: number) {
-    if (!SCRIPTURE.has(id) || this.quickbound.includes(id)) return;
-    while (this.quickbound.length < index + 1) this.quickbound.push(null);
-    const old = this.quickbound[index] ? SCRIPTURE.get(this.quickbound[index]!) : null;
-    if (old && !old.quickbind) return;
-    this.quickbound[index] = id;
+  /** ui_act("bind"): unbinds it if bound, or asks where to bind it */
+  async bind(path: string, user: Mob) {
+    const found = this.quickbound.indexOf(path);
+    if (found >= 0) {
+      // The last one is removed rather than leaving a gap, so the others keep their places
+      if (found === this.quickbound.length - 1) this.quickbound.splice(found, 1);
+      else this.quickbound[found] = null;
+      this.updateQuickbind();
+      return;
+    }
+    const targetIndex = await prompts.num(user, "Input", `Position of ${initial<string>(path, "name") ?? "scripture"}, 1 to ${this.maximumQuickbound}?`);
+    if (targetIndex === null || targetIndex <= 0 || targetIndex > this.maximumQuickbound || !isServant(user) || !user.holds(this)) return;
+    if (this.quickbound[targetIndex - 1] !== path) this.quickbindToSlot(path, targetIndex);
+  }
+  /** quickbind_to_slot(): index counts from 1 */
+  quickbindToSlot(path: string, index: number) {
+    if (!scriptureClass(path) || this.quickbound.includes(path)) return;
+    while (this.quickbound.length < index) this.quickbound.push(null);
+    const slot = this.quickbound[index - 1] ? scriptureInfo(this.quickbound[index - 1]!) : null;
+    // Things that can't normally be bound can't be unbound
+    if (slot && !slot.quickbind) return;
+    this.quickbound[index - 1] = path;
     this.updateQuickbind();
   }
-  unbind(id: string) {
-    const i = this.quickbound.indexOf(id);
-    if (i < 0) return;
-    if (i === this.quickbound.length - 1) this.quickbound.pop();
-    else this.quickbound[i] = null;
-    this.updateQuickbind();
-  }
-  /** update_quickbind(): action buttons for each bound scripture */
+  /** update_quickbind(): an action button for each bound scripture */
   updateQuickbind() {
-    const m = this.bearer;
+    const m = this.loc instanceof Living ? this.loc : null;
+    for (const a of [...(m?.actions ?? [])]) if (a.id.startsWith(`clockbind${this.id}_`)) m!.removeAction(a.id);
     if (!m) return;
-    for (const a of [...m.actions]) if (a.id.startsWith(`clockbind${this.id}_`)) m.removeAction(a.id);
-    if (!isServant(m)) return;
-    this.quickbound.forEach((id, i) => {
-      const s = id ? SCRIPTURE.get(id) : null;
+    this.quickbound.forEach((path, i) => {
+      const s = path ? scriptureInfo(path) : null;
       if (!s) return;
-      m.addAction({ id: `clockbind${this.id}_${i}`, name: `${s.name} (${i + 1})`, icon: CLOCK_ICON, state: s.name, bg: "bg_clock", theme: "clockcult", use: (u) => void this.recite(s.id, u) });
+      m.addAction({ id: `clockbind${this.id}_${i + 1}`, name: `${s.name} (${i + 1})`, desc: s.quickbindDesc, icon: CLOCK_ICON, state: s.name, bg: "bg_clock", theme: "clockcult", isAvailable: (u) => isServant(u) && u.holds(this), use: (u) => void this.reciteScripture(this.quickbound[i], u) });
     });
   }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    this.bearer = user;
     this.updateQuickbind();
   }
   unequippedBy(user: Mob) {
     for (const a of [...user.actions]) if (a.id.startsWith(`clockbind${this.id}_`)) user.removeAction(a.id);
-    if (this.bearer === user) this.bearer = null;
-    const a = abilities.get(user);
-    if (a && a.slab === this) removeAbility(a);
   }
 }
-/** The cyborg modules' limited scripture */
-const CYBORG_SLABS: [string, string[]][] = [
-  ["/obj/item/clockwork/slab/cyborg/engineer", ["abscond", "replicant", "sigil_of_transmission"]],
-  ["/obj/item/clockwork/slab/cyborg/medical", ["abscond", "linked_vanguard", "sentinels_compromise", "vitality_matrix"]],
-  ["/obj/item/clockwork/slab/cyborg/security", ["abscond", "hateful_manacles", "judicial_marker"]],
-  ["/obj/item/clockwork/slab/cyborg/peacekeeper", ["abscond", "hateful_manacles", "judicial_marker"]],
-  ["/obj/item/clockwork/slab/cyborg/janitor", ["abscond", "replicant", "sigil_of_transgression", "ocular_warden", "mania_motor"]],
-  ["/obj/item/clockwork/slab/cyborg/service", ["abscond", "replicant", "spatial_gateway", "clockwork_obelisk"]],
-  ["/obj/item/clockwork/slab/cyborg/miner", ["abscond", "linked_vanguard", "spatial_gateway"]],
-  ["/obj/item/clockwork/slab/cyborg", ["abscond", "judicial_marker", "linked_vanguard"]],
-];
 world.events.on("clockScriptureChanged", () => {
   for (const o of clockObjects) if (o instanceof ClockworkSlab) o.updateQuickbind();
-});
-world.events.on("clockProcess", () => {
-  for (const o of [...clockObjects]) if (o instanceof ClockworkSlab) o.tick();
 });
 
 registerUI("clockwork_slab", (p, action, params) => {
   const user = p.mob;
   const slab = [...clockObjects].find((o): o is ClockworkSlab => o instanceof ClockworkSlab && o.id === Number(params.slab));
-  if (!user || !slab || !isServant(user) || !(user.holds(slab))) return;
+  if (!user || !slab || !isServant(user) || !user.holds(slab)) return;
   if (action === "toggle") slab.recollecting = !slab.recollecting;
-  else if (action === "select" && [SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION].includes(String(params.tier))) slab.selectedTier = String(params.tier);
+  else if (action === "recite") void slab.reciteScripture(String(params.category), user);
+  else if (action === "select") slab.selectedScripture = String(params.category);
+  else if (action === "bind") return void slab.bind(String(params.category), user).then(() => slab.openUI(user));
   else if (action === "rec_category") slab.recollectionCategory = String(params.category);
-  else if (action === "recite") void slab.recite(String(params.id), user);
-  else if (action === "bind") {
-    const id = String(params.id);
-    if (slab.quickbound.includes(id)) slab.unbind(id);
-    else {
-      const idx = Math.round(Number(params.index)) - 1;
-      if (idx >= 0 && idx < slab.maximumQuickbound) slab.quickbindToSlot(id, idx);
-    }
-  }
   slab.openUI(user);
 });
-
-// ---- recollection: the slab's tutorial (abridged from the original's sections) ----
-const RECOLLECTION_CATEGORIES = [
-  { name: "Getting Started", desc: "First-time servant? Read this first." },
-  { name: "Basics", desc: "A primer on how to play as a servant." },
-  { name: "Terminology", desc: "Common acronyms, words, and terms." },
-  { name: "Scripture", desc: "Information on scripture, ancient tools used by the cult." },
-  { name: "Power", desc: "The power system that certain objects use to function." },
-  { name: "Conversion", desc: "Converting the crew, cyborgs, and very walls to your cause." },
-];
-function recollectionText(section: string) {
-  if (clockState.ratvarAwakens) return `<font color=#BE8700 size=3><b>${"HONOR RATVAR ".repeat(100)}</b></font>`;
-  const head = `<font color=#BE8700 size=3><b><center>${e(text2ratvar("Purge all untruths and honor Engine."))}</center></b></font><br><b><i>NOTICE:</b> This information is out of date. Read the Ark & You primer in your backpack or read the wiki page for current info.</i><br><hr><br>These pages serve as the archives of Ratvar, the Clockwork Justiciar. This section of your slab has information on being as a Servant, advice for what to do next, and pointers for serving the master well. You should recommended that you check this area for help if you get stuck or need guidance on what to do next.<br><br><i>Disclaimer: Many objects, terms, and phrases, such as Servant, Cache, and Slab, are capitalized like proper nouns. This is a quirk of the Ratvarian language; do not let it confuse you! You are free to use the names in pronoun form when speaking in normal languages.</i><br>`;
-  const sections: Record<string, string> = {
-    Default: "You can browse the above sections as you please. They're designed to be read in order, but feel free to pick and choose between them.",
-    "Getting Started": "<font color=#BE8700 size=3>Getting Started</font><br><br>Welcome, Servant! This section houses the utmost basics of being a Servant of Ratvar, and is much more informal than the other sections. Being a Servant of Ratvar is a very complex role, with many systems, objects, and resources to use effectively and creatively.<br><br>If this is your first time being a Servant, relax. It's very much possible that you'll fail, but it's impossible to learn without making mistakes. For the time being, use the Hierophant Network button in the top left-hand corner of your screen to try and get in touch with your fellow Servants; ignore the others for now. This button will let you send messages across space and time to all other Servants. This makes it great for coordinating, and you should use it often! <i>Note:</i> Using this will cause you to whisper your message aloud, so doing so in a public place is very suspicious and you should try to restrict it to private use.<br><br>For now, welcome! If you're looking to learn, you should start with the <b>Basics</b> section, then move onto <b>Scripture</b>. At the very least, you should read the <b><i>Conversion</i></b> section, as it outlines the most important aspects of being a Servant. Good luck!<br><br><font color=#BE8700 size=3>-=-=-=-=-=-</font>",
-    Basics: "<font color=#BE8700 size=3>Servant Basics</font><br><br>The first thing any Servant should know is their slab, inside and out. The clockwork slab is by far your most important tool. It allows you to speak with your fellow Servants, use your abilities, and should be kept safe and hidden on your person at all times. If you have not done so already, it's a good idea to check for any fellow Servants using the Hierophant Network button in the top-left corner of your screen; due to the cult's nature, teamwork is an instrumental component of your success.<br><br>As a Servant of Ratvar, the tools you are given focus around building and maintaining bases and outposts. A great deal of your power comes from stationary structures, and without constructing a base somewhere, it's essentially impossible to succeed.<br><br><font color=#BE8700 size=3>-=-=-=-=-=-</font>",
-    Terminology: "<font color=#BE8700 size=3>Common Servant Terminology</font><br><i>This isn't intended to be read all at once; you are advised to treat it moreso as a glossary.</i><br><br><font color=#BE8700><b>Servant:</b></font> A person or robot who serves Ratvar. You are one of these.<br><font color=#BE8700><b>CV:</b></font> Construction Value. All clockwork structures, floors, and walls increase this number.<br><font color=#BE8700><b>Vitality:</b></font> Used for healing effects, produced by Ratvarian spear attacks and Vitality Matrices.<br><font color=#BE8700><b>Ark:</b></font> The cult's win condition, a huge structure that needs to be defended.<br><br><font color=#BE8700><b>Slab:</b></font> A clockwork slab, a Servant's most important tool. You're holding one! Keep it safe and hidden.<br><font color=#BE8700><b>Visor:</b></font> A judicial visor, which is a pair of glasses that can smite an area for a brief stun and delayed explosion.<br><font color=#BE8700><b>Wraith Specs:</b></font> Wraith spectacles, which provide true sight (X-ray, night vision) but damage the wearer's eyes.<br><font color=#BE8700><b>Spear:</b></font> A Ratvarian spear, which is a very powerful melee weapon that produces Vitality.<br><font color=#BE8700><b>Fabricator:</b></font> A replica fabricator, which converts objects into clockwork versions.<br><font color=#BE8700><b>Marauder:</b></font> A clockwork marauder, which is a powerful bodyguard that hides in its owner.<br><font color=#BE8700><b>Warden:</b></font> An ocular warden, which is a ranged turret that damages non-Servants that see it.<br><font color=#BE8700><b>Motor*:</b></font> A mania motor, which serves as area-denial through negative effects and eventual conversion.<br><br><font color=#BE8700 size=3>-=-=-=-=-=-</font>",
-    Scripture: "<font color=#BE8700 size=3>The Ancient Scripture</font><br><br>If you have experience with the Nar-Sian cult (or the \"blood cult\") then you will know of runes. They are the manifestations of the Geometer's power, and where most of the cult's supernatural ability comes from. The Servant equivalent of runes is called <b>scripture</b>, and unlike runes, scripture is loaded into your clockwork slab.<br><br>Each piece of scripture has widely-varying effects. Your most important scripture, <b>Sigil of Submission</b>, is used to convert humans and silicons, and is your first priority. Scripture is separated into three tiers: <b>Drivers</b>, <b>Scripts</b>, and <b>Applications</b>. Drivers are always unlocked; Scripts unlock when the Ark is halfway prepared; Applications unlock with your first convert. Either can also be unlocked by gathering enough power.<br><br>Using scripture costs power. When you recite scripture, its cost is drawn from the power shared by all Servants, and refunded if the recital fails.<br><br><font color=#BE8700 size=3>-=-=-=-=-=-</font>",
-    Power: `<font color=#BE8700 size=3>Power! Unlimited Power!</font><br><br>Almost all clockwork structures require power to function in some way. There is nothing special about this power; it's mere electricity, and can be harnessed in several ways.<br><br>It is recommended that a <b>Sigil of Transmission</b> is created. This sigil serves as both battery and power generator for nearby clockwork structures. Generating power is less easy. The most reliable and efficient way is using brass sheets; attacking a sigil of transmission with brass sheets will convert them to power, at a rate of <b>${displayPower(250)}</b> per sheet. Integration cogs placed in APCs also siphon power steadily.<br><br>Without power, many structures will not function, making a base vulnerable to attack. For this reason, it is critical that you keep an eye on your power reserves and ensure that they remain comfortably high.<br><br><font color=#BE8700 size=3>-=-=-=-=-=-</font>`,
-    Conversion: "<font color=#BE8700 size=3>Growing the Ranks</font><br><br>Because the Servants of Ratvar are a cult, the main method to gain more power is to \"enlighten\" normal crew into new Servants. It should also be noted that <i>silicon crew, such as cyborgs and the AI, can be converted just like normal crew</i> and will gain special abilities.<br><br><font color=#BE8700><b>Converting:</b></font> The <b>sigil of submission</b> converts any non-Servant that stands on it for eight seconds, as long as a Servant is nearby or a sigil of transgression shares its tile. Make sure sigils of submission are placed only in bases or otherwise hidden spots.<br><br><font color=#BE8700><b>Converting Humans:</b></font> If able, removing a headset is essential, as is restraining them through handcuffs or Hateful Manacles. Some crew, like security, are implanted with mindshield implants; these will prevent conversion and must be surgically removed. <i>Note:</i> The captain is <i>never</i> an eligible convert and should instead be killed or imprisoned.<br><br><font color=#BE8700><b>Converting Silicons:</b></font> Stack a sigil of transgression and a sigil of submission, and a crossing cyborg will be stunned and helpless to escape before they are converted. A converted AI brings its cyborgs with it, but can no longer speak in anything but Ratvarian.<br><br><font color=#BE8700 size=3>-=-=-=-=-=-</font>",
-  };
-  return `${head}<br><br>${sections[section] ?? `<font color=#BE8700 size=3>404: ${e(section)} Not Found!</font><br><br>One of the cogscarabs must've misplaced this section, because the game wasn't able to find any info regarding it. Report this to the coders!`}<br><br>`;
-}
 
 // ---- the base clockwork item and effect ----
 export class ClockworkItem extends Item {
@@ -1037,18 +794,18 @@ export class KindleBolt extends Projectile {
   override type = "/obj/item/projectile/kindle";
   override nodamage = true;
   override range = 3;
-  override onRange() {
+  override destroy() {
     this.visibleMessage(`<span class='warning'>${e(this.name)} flickers out!</span>`);
-    super.onRange();
+    super.destroy();
   }
   override onHit(target: Atom) {
     if (!(target instanceof Living)) return;
-    if (isServant(target) || target.stat !== Stat.Conscious || hasStatus(target, "kindle")) return;
+    if (isServant(target) || target.stat || hasStatus(target, "kindle")) return;
     const anti = antiMagicSource(target);
     target.playSound("sound/magic/fireball.ogg", 50, true);
     if (anti) {
       if (anti instanceof Item) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`, `<span class='userdanger'>Your ${e(anti.name)} glows white-hot against you as it absorbs ${e(this.name)}'s power!</span>`, undefined, target);
-      else target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`);
+      else if (anti instanceof Mob) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`);
       target.playSound("sound/weapons/sear.ogg", 50, true);
       return;
     }
@@ -1166,218 +923,218 @@ defineStatus({
   },
 });
 
-// ---- the Driver scripture (scripture_drivers.dm) ----
-addScripture({
-  id: "integration_cog", name: "Integration Cog", descname: "Power Generation",
-  desc: "Fabricates an integration cog, which can be used on an open APC to replace its innards and passively siphon its power.",
-  usageTip: "Tampering isn't visible unless the APC is opened. You can use the cog on a locked APC to unlock it.",
-  invocations: ["Take that which sustains them!"], channelTime: 10, powerCost: 10, whispered: true,
-  tier: SCRIPTURE_DRIVER, primary: HIEROPHANT_ANSIBLE, sortPriority: 1, important: true, quickbind: true,
-  quickbindDesc: "Creates an integration cog, which can be used to siphon power from an open APC.",
-  ...createObject({ path: "/obj/item/clockwork/integration_cog", spaceAllowed: true, creator: "<span class='brass'>You form an integration cog, which can be inserted into an open APC to passively siphon power.</span>" }),
-});
-addScripture({
-  id: "sigil_of_transgression", name: "Sigil of Transgression", descname: "Trap, Stunning",
-  desc: "Wards a tile with a sigil, which will briefly stun the next non-Servant to cross it and apply Belligerent to them.",
-  usageTip: "The sigil does not silence its victim, and is generally used to soften potential converts or would-be invaders.",
-  invocations: ["Divinity, smite...", "...those who trespass here!"], channelTime: 50, powerCost: 50, whispered: true,
-  tier: SCRIPTURE_DRIVER, primary: HIEROPHANT_ANSIBLE, sortPriority: 2, quickbind: true,
-  quickbindDesc: "Creates a Sigil of Transgression, which will briefly stun and slow the next non-Servant to cross it.",
-  ...createObject({ path: "/obj/effect/clockwork/sigil/transgression", onePerTile: true, creator: "<span class='brass'>A sigil silently appears below you. The next non-Servant to cross it will be smitten.</span>" }),
-});
-addScripture({
-  id: "sigil_of_submission", name: "Sigil of Submission", descname: "Trap, Conversion",
-  desc: "Places a luminous sigil that will convert any non-Servants that remain on it for 8 seconds.",
-  usageTip: "This is the primary conversion method, though it will not penetrate mindshield implants.",
-  invocations: ["Divinity, enlighten...", "...those who trespass here!"], channelTime: 60, powerCost: 125, whispered: true,
-  tier: SCRIPTURE_DRIVER, primary: HIEROPHANT_ANSIBLE, sortPriority: 3, quickbind: true,
-  quickbindDesc: "Creates a Sigil of Submission, which will convert non-Servants that remain on it.",
-  ...createObject({ path: "/obj/effect/clockwork/sigil/submission", onePerTile: true, creator: "<span class='brass'>A luminous sigil appears below you. Any non-Servants to cross it will be converted after 8 seconds if they do not move.</span>" }),
-});
-addScripture({
-  id: "kindle", name: "Kindle", descname: "Short-Range Single-Target Stun",
-  desc: "Charges your slab with divine energy, allowing you to overwhelm a target with Ratvar's light.",
-  usageTip: "The light can be used from up to two tiles away. Damage taken will GREATLY REDUCE the stun's duration.",
-  invocations: ["Divinity, show them your light!"], channelTime: 30, powerCost: 125, whispered: true,
-  tier: SCRIPTURE_DRIVER, primary: BELLIGERENT_EYE, sortPriority: 4, important: true, quickbind: true,
-  quickbindDesc: "Stuns and mutes a target from a short range.",
-  effect: rangedAbility({
-    overlay: "volt", timeout: 150,
-    message: "<span class='brass'><i>You charge the clockwork slab with divine energy.</i><br><b>Left-click a target within melee range to stun!<br>Click your slab to cancel.</b></span>",
-    click(a, target) {
-      const t = a.user.getTurf();
-      if (!t || !world.mobsInView(t, 7).includes(target as Mob) && !target.getTurf()) return false;
-      a.successful = true;
-      a.user.toChat("<span class='brass'>You release the light of Ratvar!</span>");
-      clockworkSay(a.user, text2ratvar("Purge all untruths and honor Engine!"));
-      log(LogCategory.Attack, `${a.user.ckey}/${a.user.name} fired Kindle at ${target.name}`);
-      a.user.playSound("sound/magic/blink.ogg", 50, true);
-      fireProjectile("/obj/item/projectile/kindle", t, target, a.user);
-      return true;
-    },
-  }),
-});
-addScripture({
-  id: "hateful_manacles", name: "Hateful Manacles", descname: "Handcuffs",
-  desc: "Forms replicant manacles around a target's wrists that function like handcuffs.",
-  usageTip: "The manacles are about as strong as zipties, and break when removed.",
-  invocations: ["Shackle the heretic!", "Break them in body and spirit!"], channelTime: 15, powerCost: 25, whispered: true,
-  tier: SCRIPTURE_DRIVER, primary: BELLIGERENT_EYE, sortPriority: 5, important: true, quickbind: true,
-  quickbindDesc: "Applies handcuffs to a struck target.",
-  effect: rangedAbility({
-    overlay: "hateful_manacles", timeout: 200,
-    message: "<span class='neovgre_small'><i>You charge the clockwork slab with divine energy.</i><br><b>Left-click a target within melee range to shackle!<br>Click your slab to cancel.</b></span>",
-    async click(a, target) {
-      const u = a.user;
-      if (!(target instanceof Human) || !u.adjacent(target)) return false;
-      if (isServant(target)) return u.toChat("<span class='neovgre'>\"They're a servant.\"</span>"), false;
-      if (target.stat !== Stat.Conscious) return u.toChat("<span class='neovgre'>\"There is use in shackling the dead, but for examples.\"</span>"), false;
-      if (target.handcuffed instanceof ClockworkManacles) return u.toChat("<span class='neovgre'>\"They're already helpless, no?\"</span>"), false;
-      u.playSound("sound/weapons/handcuffs.ogg", 30, true);
-      u.visibleMessage(`<span class='danger'>${e(u.name)} begins forming manacles around ${e(target.name)}'s wrists!</span>`, `<span class='neovgre_small'>You begin shaping replicant alloy into manacles around ${e(target.name)}'s wrists...</span>`, undefined, u);
-      target.toChat(`<span class='userdanger'>${e(u.name)} begins forming manacles around your wrists!</span>`);
-      a.inProgress = true;
-      const ok = await u.doAfter(30, target);
-      a.inProgress = false;
-      if (ok && !target.handcuffed) {
-        const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/clockwork", target.getTurf());
-        target.equipToSlot(cuffs, "handcuffed", true);
-        target.dropAllHeld();
-        u.toChat(`<span class='neovgre_small'>You shackle ${e(target.name)}.</span>`);
-        log(LogCategory.Attack, `${u.ckey}/${u.name} handcuffed ${target.ckey ?? "npc"}/${target.name} with Hateful Manacles`);
-      } else u.toChat(`<span class='warning'>You fail to shackle ${e(target.name)}.</span>`);
-      a.successful = true;
-      return true;
-    },
-  }),
-});
-const vanguardActive = (m: Living) => (m.stunAbsorption.get("vanguard")?.endTime ?? 0) > Date.now();
-addScripture({
-  id: "vanguard", name: "Vanguard", descname: "Self Stun Immunity",
-  desc: "Provides twenty seconds of stun immunity. At the end of the twenty seconds, the invoker is knocked down for the equivalent of 25% of all stuns they absorbed. Excessive absorption will cause unconsciousness.",
-  usageTip: "You cannot reactivate Vanguard while still shielded by it.",
-  invocations: ["Shield me...", "...from darkness!"], channelTime: 30, powerCost: 25,
-  tier: SCRIPTURE_DRIVER, primary: VANGUARD_COGWHEEL, sortPriority: 6, quickbind: true,
-  quickbindDesc: "Allows you to temporarily absorb stuns. All stuns absorbed will affect you when disabled.",
-  check(r) {
-    if (!clockState.ratvarAwakens && vanguardActive(r.invoker)) return r.invoker.toChat("<span class='warning'>You are already shielded by a Vanguard!</span>"), false;
-    return true;
-  },
-  effect(r) {
-    if (clockState.ratvarAwakens) {
-      for (const m of world.mobsInView(r.invoker, 7)) if (m instanceof Living && m.stat !== Stat.Dead && isServant(m)) applyStatus(m, "vanguard");
-    } else applyStatus(r.invoker, "vanguard");
-    return true;
-  },
-});
-addScripture({
-  id: "sentinels_compromise", name: "Sentinel's Compromise", descname: "Convert Brute/Burn/Oxygen to Half Toxin",
-  desc: "Charges your slab with healing power, allowing you to convert all of a target Servant's brute, burn, and oxygen damage to half as much toxin damage.",
-  usageTip: "The Compromise is very fast to invoke, and will remove holy water from the target Servant.",
-  invocations: ["Mend the wounds of...", "...my inferior flesh."], channelTime: 30, powerCost: 100,
-  tier: SCRIPTURE_DRIVER, primary: VANGUARD_COGWHEEL, sortPriority: 7, quickbind: true,
-  quickbindDesc: "Allows you to convert a Servant's brute, burn, and oxygen damage to half toxin damage.<br><b>Click your slab to disable.</b>",
-  effect: rangedAbility({
-    overlay: "compromise", timeout: 0,
-    message: "<span class='inathneq_small'><i>You charge the clockwork slab with healing power.</i><br><b>Left-click a fellow Servant or yourself to heal!<br>Click your slab to cancel.</b></span>",
-    click(a, target) {
-      const u = a.user;
-      if (!(target instanceof Living) || !world.mobsInView(u, 7).includes(target)) return false;
-      if (!isServant(target)) return u.toChat(`<span class='inathneq'>"${e(target.name)} does not yet serve Ratvar."</span>`), false;
-      if (target.stat === Stat.Dead) return u.toChat(`<span class='inathneq'>"They're dead. ${e(text2ratvar("Oh, child. To have your life cut short..."))}"</span>`), false;
-      const brute = target.getBruteLoss();
-      const burn = target.getFireLoss();
-      const oxy = target.oxyLoss;
-      const total = brute + burn + oxy;
-      const reagents = (target as Living & { reagents?: { amount(p: string): number; remove(p: string, n: number): void } }).reagents;
-      const holy = (reagents?.amount("/datum/reagent/water/holywater") ?? 0) > 0;
-      if (!total && !holy) return u.toChat(`<span class='inathneq'>"${e(target.name)} is unhurt and untainted."</span>`), false;
-      a.successful = true;
-      u.toChat(`<span class='brass'>You bathe ${target === u ? "yourself" : e(target.name)} in Inath-neq's power!</span>`);
-      const t = target.getTurf();
-      for (let i = 0; i < Math.max(Math.round(total * 0.05), 1); i++) if (t) world.spawn("/obj/effect/temp_visual/heal", t, { color: "#1E8CE1" });
-      if (total) {
-        target.adjustBruteLoss(-brute, false);
-        target.adjustFireLoss(-burn, false);
-        target.adjustOxyLoss(-oxy, false);
-        target.adjustToxLoss(total * 0.5);
-        clockworkSay(u, text2ratvar(`${holy ? "Heal tainted" : "Mend wounded"} flesh!`));
-        log(LogCategory.Attack, `${u.ckey}/${u.name} healed ${target.ckey}/${target.name} with Sentinel's Compromise`);
-        target.visibleMessage(`<span class='warning'>A blue light washes over ${e(target.name)}, ${holy ? "causing them to briefly glow as it mends" : " mending"} their bruises and burns!</span>`, `<span class='heavy_brass'>You feel Inath-neq's power healing your wounds${holy ? " and purging the darkness within you" : ""}, but a deep nausea overcomes you!</span>`, undefined, target);
-      } else {
-        clockworkSay(u, text2ratvar("Purge foul darkness!"));
-        target.visibleMessage(`<span class='warning'>A blue light washes over ${e(target.name)}, causing them to briefly glow!</span>`, "<span class='heavy_brass'>You feel Inath-neq's power purging the darkness within you!</span>", undefined, target);
-      }
-      target.playSound("sound/magic/staff_healing.ogg", 50, true);
-      if (holy) reagents?.remove("/datum/reagent/water/holywater", 1000);
-      return true;
-    },
-  }),
-});
-addScripture({
-  id: "abscond", name: "Abscond", descname: "Return to Reebe",
-  desc: "Yanks you through space, returning you to home base.",
-  usageTip: "This can't be used while on Reebe, for obvious reasons.",
-  invocations: ["As we bid farewell, and return to the stars...", "...we shall find our way home."], channelTime: 50, powerCost: 5, whispered: true,
-  specialPowerText: "POWERCOST to bring pulled creature", specialPowerCost: ABSCOND_ABDUCTION_COST,
-  tier: SCRIPTURE_DRIVER, primary: GEIS_CAPACITOR, sortPriority: 8, important: true, quickbind: true,
-  quickbindDesc: "Returns you to Reebe.",
-  preRecital(r) {
-    // The invoker's view goes purple over the recital
-    r.invoker.client?.sendFx({ kind: "color", colorSteps: [{ matrix: ABSCOND_PURPLE, ms: 5000 }] });
-  },
-  fail(r) {
-    r.invoker.client?.sendFx({ kind: "color", colorSteps: [{ matrix: null, ms: 1000 }] });
-  },
-  check(r) {
-    if (isReebe(r.invoker.z)) return r.invoker.toChat("<span class='danger'>You're already at Reebe.</span>"), false;
-    if (!reebeHome()) return r.invoker.toChat("<span class='danger'>There is nowhere to return to.</span>"), false;
-    return true;
-  },
-  effect(r) {
-    const u = r.invoker;
-    const pulled = u.pulling instanceof Living && hasClockworkPower(ABSCOND_ABDUCTION_COST) ? u.pulling : null;
-    const t = reebeHome();
-    if (!t) return false;
-    u.visibleMessage(`<span class='warning'>${e(u.name)} flickers and phases out of existence!</span>`, "<span class='bold sevtug_small'>You feel a dizzying sense of vertigo as you're yanked back to Reebe!</span>", undefined, u);
-    t.visibleMessage(`<span class='warning'>${e(u.name)} flickers and phases into existence!</span>`);
-    u.playSound("sound/magic/magic_missile.ogg", 50, true);
-    t.playSound("sound/magic/magic_missile.ogg", 50, true);
-    doSparks(5, u);
-    doSparks(5, t);
-    if (pulled) {
-      adjustClockworkPower(-ABSCOND_ABDUCTION_COST);
-      pulled.forceMove(t);
+// ---- the slab abilities (slab_abilities.dm) ----
+/** Hateful Manacles: replicant handcuffs on the target */
+class HatefulManaclesAbility extends SlabAbility {
+  override type = "/obj/effect/proc_holder/slab/hateful_manacles";
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser!;
+    if (!this.userTurf()) return true;
+    if (target instanceof Carbon && target.adjacent(user)) {
+      const L = target;
+      if (isServant(L)) return user.toChat(`<span class='neovgre'>"${pTheyre(L, true)} a servant."</span>`), true;
+      if (L.stat) return user.toChat("<span class='neovgre'>\"There is use in shackling the dead, but for examples.\"</span>"), true;
+      if (L.handcuffed instanceof ClockworkManacles) return user.toChat(`<span class='neovgre'>"${pTheyre(L, true)} already helpless, no?"</span>`), true;
+      this.playSound("sound/weapons/handcuffs.ogg", 30, true);
+      user.visibleMessage(`<span class='danger'>${e(user.name)} begins forming manacles around ${e(L.name)}'s wrists!</span>`, `<span class='neovgre_small'>You begin shaping replicant alloy into manacles around ${e(L.name)}'s wrists...</span>`, undefined, user);
+      L.toChat(`<span class='userdanger'>${e(user.name)} begins forming manacles around your wrists!</span>`);
+      this.inProgress = true;
+      void user.doAfter(30, L).then((ok) => {
+        this.inProgress = false;
+        if (ok) {
+          if (!(L.handcuffed instanceof ClockworkManacles)) {
+            const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/clockwork", L);
+            // update_handcuffed(): the hands empty and let go
+            if (L instanceof Human) L.equipToSlot(cuffs, "handcuffed", true);
+            else L.handcuffed = cuffs;
+            L.dropAllHeld();
+            L.stopPulling();
+            L.updateHud();
+            user.toChat(`<span class='neovgre_small'>You shackle ${e(L.name)}.</span>`);
+            log(LogCategory.Attack, `${user.ckey}/${user.name} handcuffed ${L.ckey ?? "npc"}/${L.name}`);
+          }
+        } else user.toChat(`<span class='warning'>You fail to shackle ${e(L.name)}.</span>`);
+        this.successful = true;
+        this.removeRangedAbility();
+      });
     }
-    u.forceMove(t);
-    u.client?.sendFx({ kind: "color", colorSteps: [{ matrix: null, ms: 2500 }] });
     return true;
-  },
-});
-addScripture({
-  id: "replicant", name: "Replicant", descname: "New Clockwork Slab",
-  desc: "Creates a new clockwork slab.",
-  usageTip: "This is inefficient as a way to produce components, as the slab produced must be held by someone with no other slabs to produce components.",
-  invocations: ["Metal, become greater!"], channelTime: 10, powerCost: 25, whispered: true,
-  tier: SCRIPTURE_DRIVER, primary: GEIS_CAPACITOR, sortPriority: 9, important: true, quickbind: true,
-  quickbindDesc: "Creates a new Clockwork Slab.",
-  ...createObject({ path: "/obj/item/clockwork/slab", spaceAllowed: true, creator: "<span class='brass'>You copy a piece of replicant alloy and command it into a new slab.</span>" }),
-});
-addScripture({
-  id: "wraith_spectacles", name: "Wraith Spectacles", descname: "Limited Xray Vision Glasses",
-  desc: "Fabricates a pair of glasses which grant true sight but cause gradual vision loss.",
-  usageTip: "\"True sight\" means that you are able to see through walls and in darkness.",
-  invocations: ["Show the truth of this world to me!"], channelTime: 10, powerCost: 50, whispered: true,
-  tier: SCRIPTURE_DRIVER, primary: GEIS_CAPACITOR, sortPriority: 10, quickbind: true,
-  quickbindDesc: "Creates a pair of Wraith Spectacles, which grant true sight but cause gradual vision loss.",
-  ...createObject({ path: "/obj/item/clothing/glasses/wraith_spectacles", spaceAllowed: true, creator: "<span class='brass'>You form a pair of wraith spectacles, which grant true sight but cause gradual vision loss.</span>" }),
-});
+  }
+  private playSound(file: string, vol: number, vary: boolean) {
+    this.rangedAbilityUser?.playSound(file, vol, vary);
+  }
+}
+/** Sentinel's Compromise: a servant's brute, burn and oxygen damage becomes half as much toxin */
+class CompromiseAbility extends SlabAbility {
+  override type = "/obj/effect/proc_holder/slab/compromise";
+  override rangedMousepointer = "icons/effects/compromise_target.dmi";
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser!;
+    const T = this.userTurf();
+    if (!T) return true;
+    if (target instanceof Living && world.inView(T, target)) {
+      const L = target;
+      if (!isServant(L)) return user.toChat(`<span class='inathneq'>"${e(L.name)} does not yet serve Ratvar."</span>`), true;
+      if (L.stat === Stat.Dead) return user.toChat(`<span class='inathneq'>"${pTheyre(L, true)} dead. ${text2ratvar("Oh, child. To have your life cut short...")}"</span>`), true;
+      const brute = L.getBruteLoss();
+      const burn = L.getFireLoss();
+      const oxy = L.getOxyLoss();
+      const total = brute + burn + oxy;
+      const reagents = (L as Living & { reagents?: { amount(path: string): number; remove(path: string, amount: number): void } }).reagents;
+      const hasHolyWater = (reagents?.amount("/datum/reagent/water/holywater") ?? 0) > 0;
+      if (!total && !hasHolyWater) return user.toChat(`<span class='inathneq'>"${e(L.name)} is unhurt and untainted."</span>`), true;
+      this.successful = true;
+      user.toChat(`<span class='brass'>You bathe ${L === user ? "yourself" : e(L.name)} in Inath-neq's power!</span>`);
+      const targetTurf = L.getTurf();
+      // One glow per twenty damage healed
+      const severity = Math.max(Math.round(total * 0.05), 1);
+      for (let i = 0; i < severity; i++) world.spawn("/obj/effect/temp_visual/heal", targetTurf, { color: "#1E8CE1" });
+      if (total) {
+        L.adjustBruteLoss(-brute);
+        L.adjustFireLoss(-burn);
+        L.adjustOxyLoss(-oxy);
+        L.adjustToxLoss(total * 0.5, true, true);
+        clockworkSay(user, text2ratvar(`${hasHolyWater ? "Heal tainted" : "Mend wounded"} flesh!`));
+        log(LogCategory.Attack, `${user.ckey}/${user.name} healed ${L.ckey ?? "npc"}/${L.name} with Sentinel's Compromise`);
+        L.visibleMessage(`<span class='warning'>A blue light washes over ${e(L.name)}, ${hasHolyWater ? `causing ${pThem(L)} to briefly glow as it mends` : " mending"} ${pTheir(L)} bruises and burns!</span>`, `<span class='heavy_brass'>You feel Inath-neq's power healing your wounds${hasHolyWater ? " and purging the darkness within you" : ""}, but a deep nausea overcomes you!</span>`, undefined, L);
+      } else {
+        clockworkSay(user, text2ratvar("Purge foul darkness!"));
+        log(LogCategory.Attack, `${user.ckey}/${user.name} purged ${L.ckey ?? "npc"}/${L.name} of holy water with Sentinel's Compromise`);
+        L.visibleMessage(`<span class='warning'>A blue light washes over ${e(L.name)}, causing ${pThem(L)} to briefly glow!</span>`, "<span class='heavy_brass'>You feel Inath-neq's power purging the darkness within you!</span>", undefined, L);
+      }
+      targetTurf?.playSound("sound/magic/staff_healing.ogg", 50, true);
+      if (hasHolyWater) reagents!.remove("/datum/reagent/water/holywater", 1000);
+      this.removeRangedAbility();
+    }
+    return true;
+  }
+}
+/** Kindle: a bolt of Ratvar's light */
+class KindleAbility extends SlabAbility {
+  override type = "/obj/effect/proc_holder/slab/kindle";
+  override rangedMousepointer = "icons/effects/volt_target.dmi";
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
+    if (super.interceptClickOn(caller, params, target)) return true;
+    const user = this.rangedAbilityUser!;
+    const T = this.userTurf();
+    if (!T) return true;
+    if (world.inView(T, target)) {
+      this.successful = true;
+      const U = target.getTurf();
+      user.toChat("<span class='brass'>You release the light of Ratvar!</span>");
+      clockworkSay(user, text2ratvar("Purge all untruths and honor Engine!"));
+      log(LogCategory.Attack, `${user.ckey}/${user.name} fired at ${U?.x},${U?.y},${U?.z} with Kindle`);
+      user.playSound("sound/magic/blink.ogg", 50, true);
+      fireProjectile("/obj/item/projectile/kindle", T, target, caller);
+      this.removeRangedAbility();
+    }
+    return true;
+  }
+}
 
-void allServants;
-void REPLICANT_ALLOY;
-void canAccessClockworkPower;
-void Structure;
-export type { Turf };
+// ---- the Driver scripture (scripture_drivers.dm) ----
+/** Integration Cog: siphons power from an APC */
+class IntegrationCogScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/integration_cog";
+}
+/** Sigil of Transgression: stuns the next non-servant to cross it and applies Belligerent */
+class SigilOfTransgressionScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/sigil_of_transgression";
+}
+/** Sigil of Submission: converts a non-servant who stays on it */
+class SigilOfSubmissionScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/sigil_of_submission";
+}
+/** Kindle: charges the slab to stun and silence a target */
+class KindleScripture extends RangedAbilityScripture {
+  static override readonly path = "/datum/clockwork_scripture/ranged_ability/kindle";
+  readonly ability = KindleAbility;
+}
+/** Hateful Manacles: restraints that break on removal */
+class HatefulManaclesScripture extends RangedAbilityScripture {
+  static override readonly path = "/datum/clockwork_scripture/ranged_ability/hateful_manacles";
+  readonly ability = HatefulManaclesAbility;
+}
+/** Vanguard: twenty seconds of stun immunity, a quarter of it paid back at the end */
+class VanguardScripture extends ClockworkScripture {
+  static override readonly path = "/datum/clockwork_scripture/vanguard";
+  override checkSpecialRequirements() {
+    if (!clockState.ratvarAwakens && hasVanguard(this.invoker)) {
+      this.invoker.toChat("<span class='warning'>You are already shielded by a Vanguard!</span>");
+      return false;
+    }
+    return true;
+  }
+  override scriptureEffects() {
+    if (clockState.ratvarAwakens) {
+      const T = this.invoker.getTurf();
+      for (const L of T ? world.mobsInView(T, 7) : []) if (L instanceof Living && L.stat !== Stat.Dead && isServant(L)) applyStatus(L, "vanguard");
+    } else applyStatus(this.invoker, "vanguard");
+    return true;
+  }
+}
+/** Sentinel's Compromise: heals a servant's damage into half as much toxin */
+class SentinelsCompromiseScripture extends RangedAbilityScripture {
+  static override readonly path = "/datum/clockwork_scripture/ranged_ability/sentinels_compromise";
+  readonly ability = CompromiseAbility;
+}
+/** Abscond's client colour, #AF0AAF */
+const ABSCOND_PURPLE = [0xaf / 255, 0, 0, 0, 0x0a / 255, 0, 0, 0, 0xaf / 255, 0, 0, 0];
+/** animate(client, color = ..., time = ...) from wherever the view is now */
+function animateClientColour(m: Mob, from: number[] | null, to: number[] | null, ds: number) {
+  m.client?.sendFx({ kind: "color", colorSteps: [{ matrix: from, ms: 0 }, { matrix: to, ms: ds * 100 }] });
+}
+
+/** Abscond: back to Reebe, with whatever's being pulled, for a price */
+class AbscondScripture extends ClockworkScripture {
+  static override readonly path = "/datum/clockwork_scripture/abscond";
+  private clientColor: number[] | null = null;
+  override checkSpecialRequirements() {
+    if (isReebe(this.invoker.z)) {
+      this.invoker.toChat("<span class='danger'>You're already at Reebe.</span>");
+      return false;
+    }
+    return true;
+  }
+  override recital() {
+    this.clientColor = this.invoker.clientColours[0]?.colour ?? null;
+    animateClientColour(this.invoker, this.clientColor, ABSCOND_PURPLE, 50);
+    return super.recital();
+  }
+  override scriptureEffects() {
+    const invoker = this.invoker;
+    const takePulling = invoker.pulling instanceof Living && hasClockworkPower(ABSCOND_ABDUCTION_COST);
+    const ark = clockState.ark;
+    const T = ark ? ark.getTurf()?.getStep(SOUTH) : pick(clockState.servantSpawns).getTurf();
+    invoker.visibleMessage(`<span class='warning'>${e(invoker.name)} flickers and phases out of existence!</span>`, "<span class='bold sevtug_small'>You feel a dizzying sense of vertigo as you're yanked back to Reebe!</span>", undefined, invoker);
+    T!.visibleMessage(`<span class='warning'>${e(invoker.name)} flickers and phases into existence!</span>`);
+    invoker.playSound("sound/magic/magic_missile.ogg", 50, true);
+    T!.playSound("sound/magic/magic_missile.ogg", 50, true);
+    doSparks(5, invoker);
+    doSparks(5, T!);
+    if (takePulling) {
+      adjustClockworkPower(-this.specialPowerCost);
+      invoker.pulling!.forceMove(T!);
+    }
+    invoker.forceMove(T!);
+    animateClientColour(invoker, ABSCOND_PURPLE, this.clientColor, 25);
+    return true;
+  }
+  override scriptureFail() {
+    if (this.invoker) animateClientColour(this.invoker, ABSCOND_PURPLE, this.clientColor, 10);
+  }
+}
+/** Replicant: a new clockwork slab */
+class ReplicantScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/replicant";
+}
+/** Wraith Spectacles: true sight at the cost of the eyes */
+class WraithSpectaclesScripture extends CreateObjectScripture {
+  static override readonly path = "/datum/clockwork_scripture/create_object/wraith_spectacles";
+}
+for (const cls of [IntegrationCogScripture, SigilOfTransgressionScripture, SigilOfSubmissionScripture, KindleScripture, HatefulManaclesScripture, VanguardScripture, SentinelsCompromiseScripture, AbscondScripture, ReplicantScripture, WraithSpectaclesScripture]) registerScripture(cls);
 
 registerType("/obj/item/clockwork", ClockworkItem);
 registerType("/obj/item/clockwork/slab", ClockworkSlab);
