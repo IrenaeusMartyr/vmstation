@@ -1,6 +1,6 @@
 // Guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
 // Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
-import { dirTo } from "@vmstation/shared";
+import { dirTo, turnDir } from "@vmstation/shared";
 import { Item, SuicideDamage } from "../../engine/item";
 import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
@@ -16,7 +16,10 @@ import { Living, type DamageKind } from "../mobs/living";
 import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
 import { log, LogCategory } from "../../log";
-import { prob, rand, pick, pTheir, pThem, pTheyre, displayTimeText } from "../util";
+import { prob, rand, pick, pTheir, pThem, pThey, pTheyre, pS, displayTimeText } from "../util";
+import type { Organ } from "../medical/organs";
+import { getBodypart } from "../mobs/bodyparts";
+import { rangedTarget } from "../effects/edge";
 import { doSparks } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
@@ -311,6 +314,15 @@ export function fireProjectile(type: string, from: Turf, target: Atom, firer: Mo
 }
 
 // ---- guns ----
+/** How far and fast a brain blown out flies */
+const BRAINS_BLOWN_THROW_RANGE = 3;
+const BRAINS_BLOWN_THROW_SPEED = 1;
+/** A casing's BB: the projectile it fires */
+function projectilePathOf(casing: string): string | null {
+  const projType = resolvedVars(casing).projectileType as { $type?: string } | string | null | undefined;
+  const path = typeof projType === "string" ? projType : (projType?.$type ?? null);
+  return path && typeExists(path) ? path : null;
+}
 export class Gun extends Item {
   override type = "/obj/item/gun";
   fireSound = "gunshot";
@@ -412,7 +424,7 @@ export class Gun extends Item {
     // clumsy people shoot themselves in the foot 40% of the time
     if (!akimbo && this.clumsyCheck && user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(40)) {
       user.toChat(`<span class='userdanger'>You shoot yourself in the foot with ${escapeHtml(this.name)}!</span>`);
-      this.shootOwnLeg(user, pick(["l_leg", "r_leg"]));
+      this.shootPointBlank(user, pick(["l_leg", "r_leg"]));
       user.dropItem(this);
       return;
     }
@@ -438,8 +450,8 @@ export class Gun extends Item {
     user.changeNextMove(4);
     this.processFire(target, user, from, bonusSpread);
   }
-  /** process_fire() at the shooter's own leg: no flight, the shot lands where it's aimed */
-  shootOwnLeg(user: Living, zone: string) {
+  /** process_fire() at the shooter themselves: no flight, the shot lands where it's aimed */
+  shootPointBlank(user: Living, zone: string) {
     const shot = this.nextShot();
     if (!shot) return;
     const casing = resolvedVars(shot);
@@ -562,6 +574,31 @@ export class EnergyGun extends Gun {
     if (this.cell) l.push(`It has ${Math.floor(this.cell.charge / this.eCost())} shot(s) remaining.`);
     return l;
   }
+
+  /** can_shoot(): enough charge for the selected shot */
+  canShoot() {
+    return !!this.cell && this.cell.charge >= this.eCost();
+  }
+
+  /** suicide_act(): in the mouth, the face melts off; let go of it on the way and they choke */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    if (user instanceof Living && this.canShoot() && this.canTriggerGun(user) && user instanceof Carbon && getBodypart(user, "head")) {
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is putting the barrel of ${escapeHtml(this.name)} in ${pTheir(user)} mouth.  It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+      await new Promise<void>((r) => this.addTimer(r, 25));
+      if (user.isHolding(this)) {
+        user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} melts ${pTheir(user)} face off with ${escapeHtml(this.name)}!</span>`);
+        this.loc?.playSound(this.fireSound, 50, true, -1);
+        this.cell?.use(this.eCost());
+        this.updateIcon();
+        return SuicideDamage.Fire;
+      }
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} panics and starts choking to death!</span>`);
+      return SuicideDamage.Oxy;
+    }
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is pretending to melt ${pTheir(user)} face off with ${escapeHtml(this.name)}! It looks like ${pTheyre(user)} trying to commit suicide!</b></span>`);
+    this.playSound(this.dryFireSound, 30, true);
+    return SuicideDamage.Oxy;
+  }
 }
 
 export class AmmoBox extends Item {
@@ -602,6 +639,31 @@ export class BallisticGun extends Gun {
       this.chambered = this.magazine.rounds.pop() ?? null;
     }
     this.internalMagazine = this.isType("/obj/item/gun/ballistic/revolver") || this.isType("/obj/item/gun/ballistic/shotgun") || this.isType("/obj/item/gun/ballistic/rifle");
+  }
+
+  /** suicide_act(): a live round in the mouth blows the brain out across the room; without one they pretend */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    const B = user instanceof Carbon ? (user.contents.find((c) => c.isType("/obj/item/organ/brain") && (c as Organ).owner === user) as Organ | undefined) : undefined;
+    const projectile = this.chambered ? projectilePathOf(this.chambered) : null;
+    if (B && projectile && this.canTriggerGun(user) && !resolvedVars(projectile).nodamage && user instanceof Carbon) {
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is putting the barrel of ${escapeHtml(this.name)} in ${pTheir(user)} mouth.  It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+      await new Promise<void>((r) => this.addTimer(r, 25));
+      if (user.isHolding(this)) {
+        const T = user.getTurf();
+        this.shootPointBlank(user, "head");
+        user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} blows ${pTheir(user)} brain${pS(user)} out with ${escapeHtml(this.name)}!</span>`);
+        const target = rangedTarget(user, turnDir(user.dir, 180), BRAINS_BLOWN_THROW_RANGE);
+        B.remove(user);
+        B.forceMove(T);
+        B.throwAt(target, BRAINS_BLOWN_THROW_RANGE, BRAINS_BLOWN_THROW_SPEED, null, true, false, () => world.spawn("/obj/effect/gibspawner/generic", B.getTurf(), { sourceMob: user }));
+        return SuicideDamage.Brute;
+      }
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} panics and starts choking to death!</span>`);
+      return SuicideDamage.Oxy;
+    }
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is pretending to blow ${pTheir(user)} brain${pS(user)} out with ${escapeHtml(this.name)}! It looks like ${pTheyre(user)} trying to commit suicide!</b></span>`);
+    this.playSound(this.dryFireSound, 30, true);
+    return SuicideDamage.Oxy;
   }
 
   override nextShot() {
@@ -1160,6 +1222,36 @@ registerType("/obj/item/projectile", Projectile);
 registerType("/obj/item/gun", Gun);
 registerType("/obj/item/gun/energy", EnergyGun);
 registerType("/obj/item/gun/ballistic", BallisticGun);
+
+/** /obj/item/gun/ballistic/rocketlauncher */
+export class RocketLauncher extends BallisticGun {
+  override type = "/obj/item/gun/ballistic/rocketlauncher";
+  /** suicide_act(): a rocket jump. Loaded, up they go, then down onto the rocket; empty, they choke on the tube */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    const wait = (ds: number) => new Promise<void>((r) => this.addTimer(r, ds));
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} aims ${escapeHtml(this.name)} at the ground! It looks like ${pTheyre(user)} performing a sick rocket jump!</span>`, `<span class='userdanger'>You aim ${escapeHtml(this.name)} at the ground to perform a bisnasty rocket jump...</span>`);
+    if (this.chambered) {
+      user.notransform = true;
+      this.playSound("sound/vehicles/rocketlaunch.ogg", 80, true, 5);
+      // Up for three seconds, hanging there until the seventh, and down in half a second
+      world.fx({ kind: "animate", id: user.id, offsets: [{ px: 0, py: 300, ms: 3000 }, { px: 0, py: 300, ms: 4000 }, { px: 0, py: 0, ms: 500 }] }, user);
+      await wait(75);
+      user.notransform = false;
+      if (user instanceof Living) this.shootPointBlank(user, user.zoneSelected);
+      // If they weren't gibbed by the explosion, take care of them for good
+      if (!user.destroyed && user instanceof Living) user.gib();
+      return SuicideDamage.Manual;
+    }
+    await wait(5);
+    this.playSound(this.dryFireSound, 30, true);
+    user.toChat("<span class='danger'>*click*</span>");
+    await wait(20);
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} looks about the room realizing ${pTheyre(user)} still there. ${pThey(user, true)} proceed to shove ${escapeHtml(this.name)} down their throat and choke ${pThem(user)}self with it!</span>`, `<span class='userdanger'>You look around after realizing you're still here, then proceed to choke yourself to death with ${escapeHtml(this.name)}!</span>`);
+    await wait(20);
+    return SuicideDamage.Oxy;
+  }
+}
+registerType("/obj/item/gun/ballistic/rocketlauncher", RocketLauncher);
 registerType("/obj/item/ammo_box", AmmoBox);
 registerType("/obj/item/melee/baton", StunBaton);
 registerType("/obj/item/melee/baton/cattleprod", Cattleprod);

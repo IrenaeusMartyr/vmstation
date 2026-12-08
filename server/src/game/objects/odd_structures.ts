@@ -4,7 +4,8 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
+import { addFingerprint } from "../forensics";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars as resolvedVarsFn } from "../../engine/typetree";
@@ -17,7 +18,7 @@ import { isLitFlame } from "../items/gear";
 import { explosion } from "../explosion";
 import { logBomber } from "../../admin/secrets_logs";
 import { log, LogCategory } from "../../log";
-import { pick, rand } from "../util";
+import { pick, rand, pTheyre } from "../util";
 
 // ---- body bags ----
 export class BodyBag extends Closet {
@@ -106,6 +107,18 @@ export class FoldedBodyBag extends Item {
   }
   override attackSelf(user: Mob) {
     this.deploy(user, user.getTurf());
+  }
+  /** suicide_act(): on open floor they zip themselves in; anywhere else nothing */
+  override suicideAct(user: Mob): SuicideDamage {
+    const T = user.loc;
+    if (!T?.isTurf() || !T.isType("/turf/open")) return SuicideDamage.None;
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is crawling into ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    const R = world.spawn<BodyBag>(this.unfoldedPath, T);
+    addFingerprint(R, user);
+    this.qdel();
+    user.forceMove(R);
+    this.playSound("sound/items/zip.ogg", 15, true, -3);
+    return SuicideDamage.Oxy;
   }
   override examine(user: Mob) {
     const l = super.examine(user);

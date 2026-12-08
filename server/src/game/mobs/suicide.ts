@@ -73,7 +73,7 @@ function canUseItems(C: Carbon): boolean {
 }
 
 /** suicide_log() */
-function suicideLog(M: Living) {
+export function suicideLog(M: Living) {
   const where = `${M.getTurf()?.area.name ?? "nullspace"} (${M.x}, ${M.y}, ${M.z})`;
   if (M instanceof Human) log(LogCategory.Game, `${keyName(M)} (job: ${M.job ?? "None"}) committed suicide at ${where}.`);
   else log(LogCategory.Game, `${keyName(M)} committed suicide at ${where} as ${M.type}.`);

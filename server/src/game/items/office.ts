@@ -7,7 +7,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Movable, MovementType } from "../../engine/movable";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists, initial, subtypesOf } from "../../engine/typetree";
 import { Structure, Chair } from "../objects/structures";
@@ -20,7 +20,9 @@ import { Human } from "../mobs/human";
 import { Signaler } from "./assembly";
 import { openUI, registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { pick, prob, pThem, pTheyre, theName } from "../util";
+import { setSuicide, suicideLog } from "../mobs/suicide";
+
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -539,20 +541,33 @@ export class ElectricChair extends Chair {
 // ---- razors + lipstick ----
 export class Razor extends Item {
   override type = "/obj/item/razor";
+  /** shave(): the mouth loses its facial hair, anywhere else the hair */
+  shave(H: Human, location = "mouth") {
+    if (location === "mouth") H.facialHairStyle = "Shaved";
+    else H.hairStyle = "Skinhead";
+    H.updateIcon();
+    this.loc?.playSound("sound/items/welder2.ogg", 20, true);
+  }
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} begins shaving ${pThem(user)}self without the razor guard! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    if (user instanceof Human) {
+      this.shave(user, "mouth");
+      this.shave(user, "head");
+    }
+    return SuicideDamage.Brute;
+  }
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Human) || user.intent === Intent.Harm) return super.attack(target, user);
     const zone = user.zoneSelected;
     const field = zone === "mouth" ? "facialHairStyle" : zone === "head" ? "hairStyle" : null;
     if (!field) return super.attack(target, user);
-    const bald = field === "facialHairStyle" ? "Shaved" : "Bald";
+    const bald = field === "facialHairStyle" ? "Shaved" : "Skinhead";
     if (target[field] === bald) return user.toChat(`<span class='warning'>There's nothing to shave!</span>`), true;
     if (target !== user) {
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} tries to shave ${escapeHtml(target.name)}'s ${field === "hairStyle" ? "head" : "facial hair"} with ${escapeHtml(this.name)}.</span>`);
       if (!(await user.doAfter(50, target))) return true;
     }
-    target[field] = bald;
-    target.updateIcon();
-    this.playSound("sound/items/welder2.ogg", 20, true);
+    this.shave(target, zone);
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shaves ${target === user ? "their" : `${escapeHtml(target.name)}'s`} ${field === "hairStyle" ? "head" : "facial hair"} clean with ${escapeHtml(this.name)}.</span>`);
     return true;
   }
@@ -591,13 +606,44 @@ export class Lipstick extends Item {
 // ---- coins: flip them ----
 export class Coin extends Item {
   override type = "/obj/item/coin";
-  private nextFlip = 0;
-  override attackSelf(user: Mob) {
-    if (Date.now() < this.nextFlip) return;
-    this.nextFlip = Date.now() + 1500;
-    const side = prob(50) ? "heads" : "tails";
-    this.playSound("sound/items/coinflip.ogg", 50, true);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} flips ${escapeHtml(this.name)}. It lands on ${side}.</span>`, `<span class='notice'>You flip ${escapeHtml(this.name)}. It lands on ${side}.</span>`, undefined, user);
+  sidesList = ["heads", "tails"];
+  /** The side it last landed on */
+  coinflip: string | null = null;
+  private cooldown = 0;
+  /** attack_self(): true when it flipped, which the suicide waits on */
+  override async attackSelf(user: Mob): Promise<boolean> {
+    if (this.cooldown < world.time) {
+      this.coinflip = pick(this.sidesList);
+      this.cooldown = world.time + 15;
+      user.loc?.playSound("sound/items/coinflip.ogg", 50, true);
+      const oldloc = this.loc;
+      await new Promise<void>((r) => this.addTimer(r, 15));
+      if (this.loc === oldloc && !user.destroyed && !user.incapacitated()) {
+        user.visibleMessage(`${escapeHtml(user.name)} has flipped ${escapeHtml(this.name)}. It lands on ${this.coinflip}.`, `<span class='notice'>You flip ${escapeHtml(this.name)}. It lands on ${this.coinflip}.</span>`, "<span class='italics'>You hear the clattering of loose change.</span>");
+      }
+    }
+    return true;
+  }
+  /** suicide_act(): tails, and they fall over dead */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} contemplates suicide with ${theName(escapeHtml(this.name))}!</span>`);
+    if (!(await this.attackSelf(user))) {
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} couldn't flip ${theName(escapeHtml(this.name))}!</span>`);
+      return SuicideDamage.Shame;
+    }
+    // The time the flip animation takes
+    if (user instanceof Living) this.addTimer(() => this.manualSuicide(user), 10);
+    return SuicideDamage.ManualNonlethal;
+  }
+  /** manual_suicide() */
+  manualSuicide(user: Living) {
+    if (this.sidesList.indexOf(this.coinflip ?? "") === 1) {
+      user.visibleMessage(`<span class='suicide'>${theName(escapeHtml(this.name))} lands on ${this.coinflip}! ${escapeHtml(user.name)} promptly falls over, dead!</span>`);
+      user.adjustOxyLoss(200);
+      user.death(false);
+      setSuicide(user, true);
+      suicideLog(user);
+    } else user.visibleMessage(`<span class='suicide'>${theName(escapeHtml(this.name))} lands on ${this.coinflip}! ${escapeHtml(user.name)} keeps on living!</span>`);
   }
 }
 

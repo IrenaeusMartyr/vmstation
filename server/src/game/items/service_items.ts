@@ -9,12 +9,13 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
+import { SuicideDamage } from "../../engine/item";
 import { resolvedVars } from "../../engine/typetree";
 import { Drink, Snack } from "../reagents/containers";
 import { ReagentMethod } from "../reagents/reagent";
 import { Human } from "../mobs/human";
 import { addMoodEvent } from "../mood";
-import { rand } from "../util";
+import { pick, rand, pTheyre } from "../util";
 
 const e = escapeHtml;
 const DRAINABLE = 1 << 3;
@@ -31,6 +32,34 @@ export class SodaCan extends Drink {
   }
   override attackSelf(user: Mob) {
     if (!(this.reagentFlags & DRAINABLE)) this.openSoda(user);
+  }
+  /** suicide_act(): one big sip, some old-timer's talk, and the young die of it */
+  override async suicideAct(H: Mob): Promise<SuicideDamage> {
+    const wait = (ds: number) => new Promise<void>((r) => H.addTimer(r, ds));
+    if (!this.reagents.total) {
+      H.visibleMessage(`<span class='warning'>${e(H.name)} is trying to take a big sip from ${e(this.name)}... The can is empty!</span>`);
+      return SuicideDamage.Shame;
+    }
+    if (!(this.reagentFlags & DRAINABLE)) {
+      this.openSoda(null);
+      await wait(10);
+    }
+    H.visibleMessage(`<span class='suicide'>${e(H.name)} takes a big sip from ${e(this.name)}! It looks like ${pTheyre(H)} trying to commit suicide!</span>`);
+    H.playSound("sound/items/drink.ogg", 80, true);
+    // A big sip
+    if (H instanceof Human) this.reagents.transferTo(H.reagents, this.reagents.total);
+    await wait(5);
+    H.say(pick(["Now, Outbomb Cuban Pete, THAT was a game.", "All these new fangled arcade games are too slow. I prefer the classics.", "They don't make 'em like Orion Trail anymore.", "You know what they say. Worst day of spess carp fishing is better than the best day at work.", "They don't make 'em like good old fashioned singularity engines anymore."]));
+    if (H instanceof Human && H.age >= 30) {
+      H.stun(50);
+      await wait(50);
+      H.playSound("sound/items/drink.ogg", 80, true);
+      H.say(pick(["Another day, another dollar.", "I wonder if I should hold?", "Diversifying is for young'ns.", "Yeap, times were good back then."]));
+      return SuicideDamage.ManualNonlethal;
+    }
+    // Dramatic pause
+    await wait(20);
+    return SuicideDamage.Tox;
   }
   override async attack(target: Mob, user: Mob) {
     // Crushing an empty can on your forehead

@@ -158,8 +158,8 @@ export class Alien extends Carbon {
   override adjustStaminaLoss(_amount: number) {
     return 0;
   }
-  override stun(ds: number) {
-    super.stun(ds);
+  override stun(ds: number, ignoreCanstun = false) {
+    super.stun(ds, ignoreCanstun);
     this.moveDelayAdd = Math.min(this.moveDelayAdd + Math.round(ds / 2), 10);
   }
 

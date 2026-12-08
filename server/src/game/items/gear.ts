@@ -12,20 +12,21 @@ import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { OpenTurf } from "../turfs/turfs";
 import { newtonianMove } from "../mobs/spacemove";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Stack } from "./items";
 import { Snack } from "../reagents/containers";
 import { Living } from "../mobs/living";
-import { Human, SLOT_FLAG } from "../mobs/human";
+import { Carbon, Human, SLOT_FLAG } from "../mobs/human";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { getOrgan } from "../medical/organs";
 import { limbDamage, healLimb } from "../mobs/limbs";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
+import { pick, pTheir, pTheyre } from "../util";
+import { getBodypart } from "../mobs/bodyparts";
 import { registerUI } from "../ui";
 
 // ---- bruise packs, ointment, gauze (stacks/medical.dm) ----
@@ -557,6 +558,18 @@ export class Chainsaw extends TwoHanded {
   override type = "/obj/item/twohanded/required/chainsaw";
   forceOn = 24;
   on = false;
+  /** suicide_act(): running, the head comes off; off, the esophagus goes */
+  override suicideAct(user: Mob): SuicideDamage {
+    if (this.on) {
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} begins to tear ${pTheir(user)} head off with ${escapeHtml(this.name)}! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+      this.playSound("sound/weapons/chainsawhit.ogg", 100, true);
+      if (user instanceof Carbon) getBodypart(user, "head")?.dismember();
+    } else {
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} smashes ${escapeHtml(this.name)} into ${pTheir(user)} neck, destroying ${pTheir(user)} esophagus! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+      this.playSound("sound/weapons/genhit1.ogg", 100, true);
+    }
+    return SuicideDamage.Brute;
+  }
 
   override attackSelf(user: Mob) {
     this.on = !this.on;

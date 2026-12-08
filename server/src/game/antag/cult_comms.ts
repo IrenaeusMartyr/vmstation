@@ -21,7 +21,7 @@ import { defineStatus } from "../status_effects";
 import { addImage, removeImageEverywhere, type ViewerImage } from "../hallucination";
 import { SSticker } from "../ticker";
 import { log, LogCategory } from "../../log";
-import { displayTimeText, englishList, getAngle, pick, pTheir, pThem, pTheyre } from "../util";
+import { displayTimeText, englishList, getAngle, pick, pTheir, pThem, pTheyre, theName } from "../util";
 import type { Player } from "../../net/player";
 import { CultAction } from "./cult_action";
 import { cultHooks, Soulstone, type Construct } from "./constructs";
@@ -33,8 +33,6 @@ const e = escapeHtml;
 export const CULT_POLL_WAIT = 2400;
 const ABOVE_MOB_LAYER = 4.1;
 const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
-/** \the: proper names, the capitalised ones, go without */
-const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${name}`);
 /** get_dist() */
 const getDist = (a: Turf, b: Turf) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 

@@ -8,6 +8,7 @@ import type { Movable, ThrownThing } from "./movable";
 import { NODROP, NOBLUDGEON } from "./mob";
 import { Trait } from "./traits";
 import { world } from "./world";
+import { parentOf } from "./typetree";
 
 /**
  * Behaviour given to an item from outside its class, the way the original attached components (the hidden uplink
@@ -64,6 +65,14 @@ export enum SuicideDamage {
   Manual = 1 << 5,
   /** The suicide_act may or may not kill, later */
   ManualNonlethal = 1 << 6,
+}
+
+/** A type's suicide_act() */
+export type SuicideAct = (item: Item, user: Mob) => SuicideDamage | Promise<SuicideDamage>;
+const suicideActs = new Map<string, SuicideAct>();
+/** Gives a type (and its subtypes without their own) a suicide_act() */
+export function registerSuicideAct(path: string, act: SuicideAct) {
+  suicideActs.set(path, act);
 }
 
 export class Item extends Obj {
@@ -191,8 +200,12 @@ export class Item extends Obj {
 
   /** Using it in your hand (Z key / clicking it while holding it) */
   attackSelf(user: Mob): void {}
-  /** suicide_act(): what this does when its holder commits suicide with it; nothing for most things */
-  suicideAct(_user: Mob): SuicideDamage | Promise<SuicideDamage> {
+  /** suicide_act(): what this does when its holder commits suicide with it; the closest registered act, if any */
+  suicideAct(user: Mob): SuicideDamage | Promise<SuicideDamage> {
+    for (let p: string | null = this.type; p; p = parentOf(p)) {
+      const act = suicideActs.get(p);
+      if (act) return act(this, user);
+    }
     return SuicideDamage.None;
   }
 

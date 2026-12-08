@@ -4,11 +4,12 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
+import { Human } from "../mobs/human";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { pick, prob } from "../util";
+import { pick, prob, pTheyre } from "../util";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
@@ -224,6 +225,37 @@ export class DehydratedCarp extends Plush {
 
   override plop(_daddy: Plush) {
     return false;
+  }
+
+  /** suicide_act(): eaten, it swells inside them and bursts out a neutral carp */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    const wait = (ds: number) => new Promise<void>((r) => user.addTimer(r, ds));
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} starts eating ${e(this.name)}. It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    this.playSound("sound/items/eatfood.ogg", 50, true);
+    if (user instanceof Human) {
+      const H = user;
+      H.paralyze(30);
+      // We move it away
+      this.forceMove(H);
+      await wait(20);
+      if (this.destroyed) return SuicideDamage.Shame;
+      if (!H.destroyed) {
+        H.spawnGibs();
+        H.applyDamage(200, "brute", "chest");
+        // And back
+        this.forceMove(H.getTurf());
+      }
+      this.icon = "icons/mob/carp";
+      this.flick("carp_swell");
+      // Let the animation play out
+      await wait(6);
+      if (!this.destroyed) {
+        const M = world.spawn<Mob & { faction?: string[] }>(this.mobtype, this.getTurf());
+        M.faction = ["neutral"];
+        this.qdel();
+      }
+    }
+    return SuicideDamage.Brute;
   }
 
   /** Swell(): plays the swelling animation, then becomes a carp */

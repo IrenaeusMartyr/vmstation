@@ -14,7 +14,7 @@ import { Living } from "../living";
 import { Carbon } from "../human";
 import { Light } from "../../machinery/lights";
 import { Structure } from "../../objects/structures";
-import { pick, prob } from "../../util";
+import { pick, prob, theName } from "../../util";
 import { dirTo } from "@vmstation/shared";
 import { getLumcount } from "../../lighting";
 import { transferMind } from "../observer";
@@ -22,8 +22,6 @@ import { LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE } from "../../medical/internal_orga
 import { type Spell, AoeTurfSpell, registerSpell, createSpell, addSpell } from "../../spells/spell";
 import "../../spells/night_vision";
 
-/** \the: a proper name stands alone, anything else takes "the" */
-const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${name}`);
 
 const e = escapeHtml;
 

@@ -27,7 +27,7 @@ import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
 import { equipOutfit, giveImportantForLife, landmarks, registerPostEquip } from "../jobs";
 import { holdingFacility } from "../cargo/supplypod";
-import { getLine } from "../util";
+import { getLine, theName } from "../util";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
@@ -69,8 +69,6 @@ function itemActionAvailable(m: Mob): boolean {
   return actionChecksPass(m, ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Lying | ActionCheck.Conscious);
 }
 
-/** \the before a name: proper nouns (capitalised) go without it */
-const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${name}`);
 
 // ---- the suit ----
 export class NinjaSuit extends Clothing {

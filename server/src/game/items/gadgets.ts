@@ -4,12 +4,13 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
+import { IdCard } from "./items";
 import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
-import { pick } from "../util";
+import { pick, pThem, pTheyre } from "../util";
 
 // ---- hand labeler ----
 export class HandLabeler extends Item {
@@ -17,6 +18,25 @@ export class HandLabeler extends Item {
   label: string | null = null;
   labelsLeft = 30;
   mode = false;
+  /** suicide_act(): labelled a suicide, ID card and mind too */
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is pointing ${escapeHtml(this.name)} at ${pThem(user)}self. ${pTheyre(user, true)} going to label ${pThem(user)}self as a suicide!</span>`);
+    this.labelsLeft = Math.max(this.labelsLeft - 1, 0);
+    const oldRealName = user.realName;
+    user.realName += " (suicide)";
+    // No conflicts with their identification card: only theirs is renamed, not everyone's they carry
+    for (const A of user.getAllContents()) {
+      if (!(A instanceof IdCard) || A.registeredName !== oldRealName) continue;
+      A.registeredName = user.realName;
+      A.updateLabel();
+    }
+    // Not even death will take away the stain
+    if (user.mind) user.mind.name += " (suicide)";
+    this.mode = true;
+    this.iconState = "labeler1";
+    this.label = "suicide";
+    return SuicideDamage.Oxy;
+  }
   override attackSelf(user: Mob) {
     this.mode = !this.mode;
     this.iconState = `labeler${this.mode ? 1 : 0}`;

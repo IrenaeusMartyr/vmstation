@@ -2,7 +2,7 @@
 // names and sprites, these classes give them brains (small ones)
 import { cluwneDenied } from "../cluwne";
 import type { Overlay } from "@vmstation/shared";
-import { Item, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
+import { Item, SuicideDamage, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
@@ -16,7 +16,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { copyEvidences } from "../forensics";
 import { log, LogCategory } from "../../log";
-import { prob, stationTime } from "../util";
+import { prob, stationTime, pTheyre } from "../util";
 import { Stat, Intent } from "../../engine/mob";
 import { caltropCrossed } from "../components/caltrop";
 import { hasGravity } from "../power/gravity";
@@ -296,6 +296,20 @@ export class Pda extends Item implements UIHost {
       }
     }
     return false;
+  }
+  /** msg_input(): a message typed while it's still in reach */
+  async msgInput(user: Mob): Promise<string | null> {
+    const t = (await prompts.text(user, this.name, "Please enter message", 1024))?.trim();
+    if (!t) return null;
+    if (user.incapacitated() || !(user.adjacent(this) || user.isHolding(this))) return null;
+    return t;
+  }
+  /** suicide_act(): a last message, recorded as sent to the Grim Reaper */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    const deathMessage = (await this.msgInput(user)) || "i ded";
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is sending a message to the Grim Reaper! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    this.messages.unshift({ from: "→ The Grim Reaper", text: deathMessage, time: stationTime(world.time) });
+    return SuicideDamage.Brute;
   }
   sendMessage(user: Mob, target: Pda, text: string) {
     // Out through telecomms: no server, no message

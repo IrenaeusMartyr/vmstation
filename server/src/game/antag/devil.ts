@@ -9,7 +9,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Intent, Mob, Stat } from "../../engine/mob";
 import type { HudPacket } from "@vmstation/shared";
-import { Item, ABSTRACT } from "../../engine/item";
+import { Item, ABSTRACT, SuicideDamage } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
@@ -44,7 +44,7 @@ import { getDNA } from "../genetics/dna";
 import { allStationAccess } from "../access";
 import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
-import { pick, pickNTake, prob, pTheir, rand, shuffle } from "../util";
+import { pick, pickNTake, prob, pTheir, pTheyre, rand, shuffle } from "../util";
 import { mindOf, type Mind } from "../mind";
 
 const SLAUGHTER_PHASE = "/obj/effect/dummy/phased_mob/slaughter";
@@ -1399,6 +1399,17 @@ export class InfernalContract extends Paper {
     const who = (this.target as Mob & { realName?: string })?.realName ?? this.target?.name ?? "someone";
     const terms = CONTRACT_TERMS[this.contractType] ?? CONTRACT_TERMS.power;
     this.info = `## Contract for ${CONTRACT_TITLES[this.contractType] ?? this.contractType}\n\nI, ${who} of sound mind, do hereby willingly offer my soul to the infernal hells by way of the infernal agent ${this.owner?.truename ?? "?"}${this.contractType === "unwilling" ? "" : ", "}${terms}\n\nSigned, ${blood ? `{font=Nyala}{size=24}*${signature}*` : `*${signature}*`}`;
+  }
+  /** suicide_act(): the signer calls in the debt and burns; anyone else gets the paper's, and the parent's result is dropped */
+  override suicideAct(user: Mob): SuicideDamage | Promise<SuicideDamage> {
+    if (this.signed && user === this.target && user instanceof Human) {
+      user.say("OH GREAT INFERNO!  I DEMAND YOU COLLECT YOUR BOUNTY IMMEDIATELY!");
+      user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} holds up a contract claiming ${pTheir(user)} soul, then immediately catches fire.  It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+      user.adjustFireStacks(20);
+      user.igniteMob();
+      return SuicideDamage.Fire;
+    }
+    return Promise.resolve(super.suicideAct(user)).then(() => SuicideDamage.None);
   }
   override attackSelf(user: Mob) {
     super.attackSelf(user);

@@ -17,6 +17,7 @@ import { startCountdown, type Countdown } from "./countdown";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Living } from "../mobs/living";
+import { setSuicide, suicideLog } from "../mobs/suicide";
 import { Carbon, Human } from "../mobs/human";
 import { Signaler } from "../items/assembly";
 import { explosion } from "../explosion";
@@ -26,7 +27,7 @@ import { GasMixture } from "../atmos/gas";
 import { pollGhosts } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "./teleport";
-import { pick, prob, rand } from "../util";
+import { pick, prob, rand, pTheir } from "../util";
 
 const e = escapeHtml;
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -338,8 +339,16 @@ export class AnomalyCore extends Signaler {
   /** receive_signal(): the right code neutralises the anomalies on its tile */
   override receiveSignal(signal: Signal) {
     if (!signal || signal.data.code !== this.code) return false;
+    if (this.suicider) this.manualSuicide(this.suicider);
     for (const a of [...(this.getTurf()?.contents ?? [])]) if (a instanceof Anomaly && !a.destroyed) a.anomalyNeutralize();
     return true;
+  }
+  /** manual_suicide(): the signal warps the body apart */
+  override manualSuicide(user: Living) {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)}'s ${e(this.name)} is reacting to the radio signal, warping ${pTheir(user)} body!</span>`);
+    setSuicide(user, true);
+    suicideLog(user);
+    user.gib();
   }
   override attackSelf() {
     return true;

@@ -8,18 +8,18 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
-import { Human } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Cleanable } from "../effects/effects";
 import { openUI, registerUI, updateUIs, type UIHost } from "../ui";
-import { pick, rand } from "../util";
+import { pick, rand, pTheir } from "../util";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
@@ -341,6 +341,29 @@ export class Spraycan extends Crayon {
       return;
     }
     void this.draw(target, user, params ?? {});
+  }
+  /** suicide_act(): capped or paintless it's mediocre; otherwise silver paint across the teeth and the fumes after */
+  override suicideAct(user: Mob): SuicideDamage {
+    if (this.isCapped || !this.actuallyPaints) {
+      user.visibleMessage(`<span class='suicide'>${e(user.name)} shakes up ${e(this.name)} with a rattle and lifts it to ${pTheir(user)} mouth, but nothing happens!</span>`);
+      user.say("MEDIOCRE!!");
+      return SuicideDamage.Shame;
+    }
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} shakes up ${e(this.name)} with a rattle and lifts it to ${pTheir(user)} mouth, spraying paint across ${pTheir(user)} teeth!</span>`);
+    user.say("WITNESS ME!!");
+    if (this.preNoise || this.postNoise) this.playSound("sound/effects/spray.ogg", 5, true, 5);
+    if (this.canChangeColour) this.paintColor = "#C0C0C0";
+    this.updateIcon();
+    if (user instanceof Human) {
+      user.lipStyle = "spray_face";
+      user.lipColor = this.paintColor;
+      user.updateIcon();
+    }
+    const used = this.useCharges(user, 10, false);
+    const fraction = Math.min(1, used / this.reagents.maxVolume);
+    this.reagents.reaction(user, ReagentMethod.Vapor, fraction * this.volumeMultiplier);
+    if (user instanceof Carbon) this.reagents.transferTo(user.reagents, used, this.volumeMultiplier);
+    return SuicideDamage.Oxy;
   }
   /** In the face: blurry, burning eyes and a painted mouth. No stun, it's a roundstart item */
   sprayPerson(c: Living, user: Mob) {

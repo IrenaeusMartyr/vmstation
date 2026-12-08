@@ -2,7 +2,7 @@
 // renaming things, the four-colour pen, the sleepy pen and the energy dagger.
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Item, WEIGHT_CLASS_NORMAL, type ItemAttachment } from "../../engine/item";
+import { Item, SuicideDamage, WEIGHT_CLASS_NORMAL, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { Obj, UNIQUE_RENAME } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
@@ -12,6 +12,7 @@ import { prompts } from "../input";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { log, LogCategory } from "../../log";
+import { pTheyre } from "../util";
 
 const e = escapeHtml;
 /** MAX_NAME_LEN */
@@ -160,6 +161,16 @@ class EnergyDagger extends Pen {
     this.litSharpness = this.sharpness;
     this.sharpness = 0;
     this.initialState = { force: this.force, throwSpeed: this.throwSpeed, wClass: this.wClass, name: this.name, hitsound: this.hitsound, throwforce: this.throwforce, iconState: this.iconState, itemState: this.itemState, lefthand: this.lefthandFile, righthand: this.righthandFile };
+  }
+
+  /** suicide_act(): lit, rammed in; unlit, lit on the way */
+  override suicideAct(user: Mob): SuicideDamage {
+    if (this.on) user.visibleMessage(`<span class='suicide'>${e(user.name)} forcefully rams the pen into their mouth!</span>`);
+    else {
+      user.visibleMessage(`<span class='suicide'>${e(user.name)} is holding a pen up to their mouth! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+      this.attackSelf(user);
+    }
+    return SuicideDamage.Brute;
   }
 
   override attackSelf(user: Mob): void {

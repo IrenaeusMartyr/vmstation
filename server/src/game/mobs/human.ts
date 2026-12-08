@@ -606,6 +606,19 @@ export class Carbon extends Living {
   private internalOrgans(): (Item & { slot: string; zone: string; remove(C: Carbon): void })[] {
     return this.contents.filter((c) => c.isType("/obj/item/organ") && (c as Item & { owner?: unknown }).owner === this) as (Item & { slot: string; zone: string; remove(C: Carbon): void })[];
   }
+  /** spew_organ(): organs thrown up and out the way they're facing */
+  spewOrgan(power = 5, amt = 1) {
+    for (let i = 0; i < amt; i++) {
+      const organs = this.internalOrgans();
+      // Out of organs
+      if (!organs.length) break;
+      const guts = pick(organs);
+      const T = this.getTurf();
+      guts.remove(this);
+      guts.forceMove(T);
+      guts.throwAt(edgeTarget(guts, this.dir), power, 4, this);
+    }
+  }
   /**
    * carbon/spill_organs(): with the limbs flying, only the chest's and groin's organs spill (the rest go with their
    * limbs); with no limbs to fly, every organ does. no_brain and no_organs delete them instead

@@ -31,6 +31,7 @@ import "./ambience";
 import "./language_sources";
 import "./effects/effects";
 import "./effects/gibs";
+import "./items/suicide_acts";
 import "./mobs/suicide";
 import "./effects/smoke";
 import "./effects/foam";

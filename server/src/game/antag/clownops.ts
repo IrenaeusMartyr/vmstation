@@ -6,7 +6,8 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { ThrownThing } from "../../engine/movable";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
+import { pick, pThem, pTheir, pTheyre } from "../util";
 import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Carbon, Human } from "../mobs/human";
@@ -79,6 +80,13 @@ export class BananiumSword extends TransformingWeapon {
     this.force = 0;
     setSlipperyEnabled(this, this.active);
   }
+  /** suicide_act(): lit, it slips off them harmlessly and they slip on it */
+  override suicideAct(user: Mob): SuicideDamage {
+    if (!this.active) this.attackSelf(user);
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is ${pick([`slitting ${pTheir(user)} stomach open with`, "falling on"])} ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit seppuku, but the blade slips off of ${pThem(user)} harmlessly!</span>`);
+    if (user instanceof Living) slip(user, 60, this, GALOSHES_DONT_HELP);
+    return SuicideDamage.Shame;
+  }
   override attack(target: Mob, user: Mob) {
     const r = super.attack(target, user);
     if (this.active) slip(target, 60, this, GALOSHES_DONT_HELP);
@@ -137,6 +145,23 @@ registerType("/obj/item/shield/energy/bananium", BananiumShield);
 export class BombananaPeel extends Item {
   override type = "/obj/item/grown/bananapeel/bombanana";
   detTime = 50;
+  /** Whether the minibomb inside has gone off already */
+  private bombSpent = false;
+  /** suicide_act(): the minibomb inside primes with no delay */
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is deliberately slipping on the ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit suicide.</span>`);
+    this.loc?.playSound("sound/misc/slip.ogg", 50, true, -1);
+    this.playSound("sound/weapons/armbomb.ogg", 60, true);
+    this.addTimer(() => this.detonateBomb(), 0);
+    return SuicideDamage.Brute;
+  }
+  /** The minibomb's prime(): it only goes off once */
+  private detonateBomb() {
+    if (this.bombSpent) return;
+    this.bombSpent = true;
+    const t = this.getTurf();
+    if (t) detonateMinibombAt(t);
+  }
   override initialize() {
     super.initialize();
     makeSlippery(this, this.detTime);
@@ -149,8 +174,8 @@ export class BombananaPeel extends Item {
     this.playSound("sound/weapons/armbomb.ogg", 60, true);
     // the syndicate minibomb inside
     this.addTimer(() => {
-      const t = this.getTurf();
-      if (t) detonateMinibombAt(t);
+      if (this.bombSpent) return;
+      this.detonateBomb();
       this.qdel();
     }, this.detTime);
   }

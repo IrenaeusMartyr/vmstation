@@ -5,7 +5,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
@@ -13,7 +13,9 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Trait } from "../../engine/traits";
 import { log, LogCategory } from "../../log";
-import { pTheir } from "../util";
+import { pTheir, pTheyre } from "../util";
+import type { Organ } from "../medical/organs";
+import { addFingerprint } from "../forensics";
 
 const e = escapeHtml;
 
@@ -98,6 +100,22 @@ export class ClassicBaton extends Item {
 
 export class TelescopicBaton extends ClassicBaton {
   override type = "/obj/item/melee/classic_baton/telescopic";
+  /** suicide_act(): up the nose and extended, the brain goes and gibs come out */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    const H = user;
+    const B = H instanceof Human ? H.contents.find((c) => c.isType("/obj/item/organ/brain") && (c as Organ).owner === H) : undefined;
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} stuffs ${e(this.name)} up ${pTheir(user)} nose and presses the 'extend' button! It looks like ${pTheyre(user)} trying to clear ${pTheir(user)} mind.</span>`);
+    if (!this.on) this.attackSelf(user);
+    else {
+      this.playSound(this.onSound, 50, true);
+      addFingerprint(this, user);
+    }
+    await new Promise<void>((r) => this.addTimer(r, 3));
+    if (H.destroyed) return SuicideDamage.None;
+    if (B && !B.destroyed) B.qdel();
+    world.spawn("/obj/effect/gibspawner/generic", H.getTurf(), { sourceMob: H });
+    return SuicideDamage.Brute;
+  }
   /** attack_self(): extend or collapse */
   override attackSelf(user: Mob) {
     this.on = !this.on;

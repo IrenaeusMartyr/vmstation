@@ -125,6 +125,8 @@ const pronoun = (a: Gendered, male: string, female: string, plural: string, neut
 };
 /** A name with "a" or "an" in front, as \\a gives it (escaped for HTML); a capitalised name is proper and gets none */
 export const aAn = (name: string) => (/^[A-Z]/.test(name) ? escapeHtml(name) : `${/^[aeiou]/i.test(name) ? "an" : "a"} ${escapeHtml(name)}`);
+/** \\the [name]: a proper (capitalised) name stands alone */
+export const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${name}`);
 export const pTheir = (a: Gendered, capitalized = false) => pronoun(a, "his", "her", "their", "its", capitalized);
 export const pTheyre = (a: Gendered, capitalized = false) => pronoun(a, "he's", "she's", "they're", "it's", capitalized);
 export const pThem = (a: Gendered, capitalized = false) => pronoun(a, "him", "her", "them", "it", capitalized);
@@ -134,6 +136,9 @@ export const pThey = (a: Gendered, capitalized = false) => pronoun(a, "he", "she
 /** p_theyve(): p_they() and the end of p_have() */
 export const pTheyve = (a: Gendered, capitalized = false) => pronoun(a, "he's", "she's", "they've", "it's", capitalized);
 export const pWere = (a: Gendered) => pronoun(a, "was", "was", "were", "was", false);
+export const pAre = (a: Gendered) => pronoun(a, "is", "is", "are", "is", false);
+export const pDo = (a: Gendered, capitalized = false) => pronoun(a, "does", "does", "do", "does", capitalized);
+export const pHave = (a: Gendered) => pronoun(a, "has", "has", "have", "has", false);
 
 /** getline(): the turfs on a straight line between two turfs, both ends included */
 export function getLine(a: Turf, b: Turf): Turf[] {

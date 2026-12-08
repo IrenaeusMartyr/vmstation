@@ -497,9 +497,9 @@ export class Living extends Mob {
     if (best.message || best.selfMessage) this.visibleMessage(best.message ? `<span class='warning'>${escapeHtml(this.name)}${best.message}</span>` : "", best.selfMessage ? `<span class='boldwarning'>${best.selfMessage}</span>` : undefined, undefined, this);
     return true;
   }
-  stun(ds: number) {
+  stun(ds: number, ignoreCanstun = false) {
     ds *= this.stunMod;
-    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
     this.updateMobility();

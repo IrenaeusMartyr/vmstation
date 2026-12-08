@@ -12,7 +12,7 @@ import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { SSobj } from "../../controllers/subsystems";
 import { openUI, updateUIs, type UIHost } from "../ui";
@@ -20,6 +20,10 @@ import { doSparks } from "../effects/effects";
 import { SSradio, Signal, RADIO_SIGNALER, type RadioFrequency } from "../radio_frequency";
 import { log, LogCategory } from "../../log";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { Living } from "../mobs/living";
+import { setSuicide, suicideLog } from "../mobs/suicide";
+import { pTheir, pThem, pThey, pTheyre, theName } from "../util";
+
 
 /** Something an assembly (or assembly holder) is fitted to, which hears its pulses (the holder's master) */
 export interface PulseTarget {
@@ -185,10 +189,30 @@ export class Signaler extends Assembly {
   delay = 0;
   radioConnection: RadioFrequency | null = null;
   hearingRange = 1;
+  /** Whoever swallowed it: the next signal kills them */
+  suicider: Living | null = null;
 
   override initialize() {
     super.initialize();
     this.setFrequency(this.frequency);
+  }
+  /** suicide_act(): eaten, it waits for a signal */
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} eats ${theName(escapeHtml(this.name))}! If it is signaled, ${pThey(user)} will die!</span>`);
+    this.playSound("sound/items/eatfood.ogg", 50, true);
+    user.unequip(this, true);
+    this.forceMove(user);
+    if (user instanceof Living) this.suicider = user;
+    return SuicideDamage.ManualNonlethal;
+  }
+  /** manual_suicide() */
+  manualSuicide(user: Living) {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)}'s ${escapeHtml(this.name)} receives a signal, killing ${pThem(user)} instantly!</span>`);
+    // It sends an electrical pulse to their heart, killing them. Or something
+    user.adjustOxyLoss(200);
+    user.death(false);
+    setSuicide(user, true);
+    suicideLog(user);
   }
   override destroy() {
     SSradio.removeObject(this, this.frequency);
@@ -224,6 +248,7 @@ export class Signaler extends Assembly {
   receiveSignal(signal: Signal): boolean {
     if (!signal || signal.data.code !== this.code) return false;
     if (!(this.wires & WIRE_RADIO_RECEIVE)) return false;
+    if (this.suicider) this.manualSuicide(this.suicider);
     this.pulse(true);
     this.beep(this.hearingRange);
     return true;
@@ -318,6 +343,19 @@ export class Timer extends Assembly {
     const l = super.examine(user);
     l.push(`<span class='notice'>The timer is ${this.timing ? `counting down from ${this.time}` : `set for ${this.time} seconds`}.</span>`);
     return l;
+  }
+  /** suicide_act(): started, and the time running out kills its holder whatever happens to the timer */
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} looks at the timer and decides ${pTheir(user)} fate! It looks like ${pTheyre(user)} going to commit suicide!</span>`);
+    this.activate();
+    if (user instanceof Living) {
+      this.addTimer(() => {
+        user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)}'s time is up!</span>`);
+        user.adjustOxyLoss(200);
+        user.death(false);
+      }, this.time * 10);
+    }
+    return SuicideDamage.Manual;
   }
   override activate() {
     if (!super.activate()) return false;
