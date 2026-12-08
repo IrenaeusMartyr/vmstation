@@ -43,24 +43,53 @@ test("message server and monitor", async () => {
   server.toggled = true;
 
   // The monitor: wrong key, right key, logs, forging
+  const { prompts } = await import("../src/game/input");
+  const answers: (string | null)[] = [];
+  prompts.text = async () => answers.shift() ?? null;
   const act = (action: string, params: any = {}) => monitor.uiAct(user, action, params);
-  act("auth", { value: "wrong" });
+  answers.push("wrong");
+  await act("auth");
   assert.equal(monitor.auth, false);
-  act("auth", { value: server.decryptkey });
+  assert.ok(monitor.uiData(user).html.includes("Incorrect decryption key!"));
+  answers.push(server.decryptkey);
+  await act("auth");
   assert.equal(monitor.auth, true);
-  act("view_logs");
+  await act("view_logs");
   assert.ok(monitor.uiData(user).html.includes("hello there"), "logs on screen");
-  act("msg");
-  act("select", { what: "Sender", value: "Captain Fake" });
-  act("select", { what: "RecJob", value: "Captain" });
-  act("select", { what: "Message", value: "you're fired" });
-  act("pick_pda", { id: b.id });
-  act("select", { what: "Send" });
-  assert.equal(b.messages[0]?.text, "you're fired");
-  assert.match(b.messages[0]?.from, /Captain Fake \(Captain\)/);
-  act("back");
-  act("pass", { value: `${server.decryptkey} newkey123` });
+  await act("msg");
+  answers.push("Captain Fake", "Captain", "you are <b>fired</b>");
+  await act("select", { what: "Sender" });
+  await act("select", { what: "RecJob" });
+  await act("select", { what: "Message" });
+  assert.equal(monitor.customMessage, "you are &lt;b&gt;fired&lt;/b&gt;", "stripped_input encodes it");
+  await act("select", { what: "Send" });
+  assert.ok(monitor.uiData(user).html.includes("No recepient selected!"));
+  prompts.choose = async (_u: any, _t: string, o: string[]) => o.find((n) => n.includes("Bob Baker")) ?? null;
+  await act("select", { what: "Recepient" });
+  assert.equal(monitor.customRecipient, b);
+  await act("select", { what: "Send" });
+  assert.equal(b.messages[0]?.text, "you are &lt;b&gt;fired&lt;/b&gt;");
+  assert.match(b.messages[0]?.from, /Captain Fake/);
+  await act("back");
+  // Too short: not changed, yet it says it was set
+  const key = server.decryptkey;
+  answers.push(key, "abc");
+  await act("pass");
+  assert.equal(server.decryptkey, key);
+  assert.ok(monitor.uiData(user).html.includes("Decryption key set."));
+  answers.push(key, "newkey123");
+  await act("pass");
   assert.equal(server.decryptkey, "newkey123");
+
+  // Linking: cancelling the choice between servers unlinks it
+  const extra = world.spawn<any>("/obj/machinery/telecomms/message_server", floor);
+  prompts.choose = async () => null;
+  await act("find");
+  assert.equal(monitor.linkedServer, null);
+  extra.qdel();
+  await act("find");
+  assert.equal(monitor.linkedServer, server);
+  monitor.auth = false;
 
   // Emag: a scrambled printout with the key
   const papersBefore = monitor.getTurf().contents.filter((c: any) => c instanceof MS.MonitorKey).length;
