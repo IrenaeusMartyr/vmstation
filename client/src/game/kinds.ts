@@ -3,7 +3,7 @@ import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 import { iconImg } from "./icons";
 import { net } from "./net";
-import { C2S } from "@vmstation/shared";
+import { C2S, JoblessRole } from "@vmstation/shared";
 
 // ---- storage (backpacks, boxes) ----
 registerWindow("storage", (c) => {
@@ -204,7 +204,9 @@ registerWindow("prefs", (c) => {
     }
     c.body.append(h("div", { style: "text-align:center" }, h("b", null, "Choose occupation chances"), br(), h("span", { class: "dim" }, "Unavailable occupations are crossed out."), br(), br()), t, br(),
       h("div", { style: "text-align:center" },
-        link(p.joinAsAssistant ? "Be an Assistant if preferences unavailable" : "Return to lobby if preferences unavailable", () => send({ joinAsAssistant: !p.joinAsAssistant })), br(), br(),
+        link(p.joblessRole === JoblessRole.BeRandomJob ? "Get random job if preferences unavailable"
+          : p.joblessRole === JoblessRole.ReturnToLobby ? "Return to lobby if preferences unavailable"
+          : `Be an ${d.overflowRole} if preferences unavailable`, () => send({ cycleJoblessRole: true })), br(), br(),
         link("Done", () => { c.state.page = ""; redraw(); })));
     return;
   }

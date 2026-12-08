@@ -13,6 +13,7 @@ import { Human, speciesPath, type SlotName } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { messageAdmins } from "./announce";
 import { Backbag, type Player } from "../net/player";
+import { JoblessRole } from "@vmstation/shared";
 import { log, LogCategory } from "../log";
 import { shuffle, pick } from "./util";
 import { ACCESS } from "./access";
@@ -338,15 +339,19 @@ export function resetJobs() {
   for (const p of world.players) if (p.inLobby && p.mind) antagRepChange.set(p.ckey, 0);
 }
 
-function hasOpenSlot(job: Job, roundstart: boolean) {
-  const limit = roundstart ? job.spawnPositions : job.totalPositions;
-  return limit < 0 || job.currentPositions < limit;
+/** is_banned_from(ckey, rank): a ban from the job or its whole department */
+export function isJobBanned(p: Player, title: string): boolean {
+  const department = JOBS.get(title)?.department;
+  const ban = p.roleBans.get(title) ?? (department ? p.roleBans.get(department) : undefined);
+  return !!ban && (ban.until === 0 || ban.until > Date.now());
 }
 
 /** is this player allowed to be this job (bans, playtime) */
 export function jobAvailableTo(job: Job, p: Player): string | null {
-  const ban = p.roleBans.get(job.title) ?? p.roleBans.get(job.department);
-  if (ban && (ban.until === 0 || ban.until > Date.now())) return ban.until ? `BANNED (${Math.ceil((ban.until - Date.now()) / 3600000)}h left)` : "BANNED";
+  if (isJobBanned(p, job.title)) {
+    const ban = (p.roleBans.get(job.title) ?? p.roleBans.get(job.department))!;
+    return ban.until ? `BANNED (${Math.ceil((ban.until - Date.now()) / 3600000)}h left)` : "BANNED";
+  }
   return playtimeLock(job, p);
 }
 
@@ -368,55 +373,178 @@ function handleFeedbackGathering(players: Player[]) {
   }
 }
 
-/**
- * SSjob's DivideOccupations. Heads first, then high/medium/low prefs in passes, then assistants.
- * Returns player -> job title
- */
-export function divideOccupations(players: Player[]): Map<Player, string> {
-  resetJobs();
-  const out = new Map<Player, string>();
-  // Players the game mode already gave a role (wizards, operatives) don't take a station job
-  const unassigned = shuffle(players.filter((p) => !p.mind?.assignedRole));
-  // Scale the number of open security officer slots to the population, and pick the round's access level
-  setupOfficerPositions(unassigned.length);
-  applyMinimalAccessThreshold(unassigned.length);
-  handleFeedbackGathering(unassigned);
-  // A job the game mode ruled out for this player's antagonist role
-  const restricted = (p: Player, job: Job) => !!p.mind?.restrictedRoles.includes(job.title);
-  const assign = (p: Player, job: Job) => {
-    out.set(p, job.title);
-    job.currentPositions++;
-    unassigned.splice(unassigned.indexOf(p), 1);
-  };
-  const levels: ("high" | "medium" | "low")[] = ["high", "medium", "low"];
-  // Pass 1: heads of staff, so the station always has someone in charge if anyone wants it
-  for (const level of levels) {
-    for (const job of jobList().filter((j) => j.isHead)) {
-      const candidates = unassigned.filter((p) => p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p) && !restricted(p, job));
-      if (candidates.length && hasOpenSlot(job, true)) assign(pick(candidates), job);
+/** The round start job lottery's state: the players still waiting for a job, and how many there were */
+const assignment = {
+  unassigned: [] as Player[],
+  initialPlayersToAssign: 0,
+  /** The jobs handed out so far, for the ticker to spawn */
+  assigned: new Map<Player, string>(),
+};
+
+const JOB_LEVELS = ["high", "medium", "low"] as const;
+type JobLevel = (typeof JOB_LEVELS)[number];
+
+/** The checks every step of the lottery makes: bans, playtime, and the jobs the game mode ruled out for an antagonist */
+function eligible(p: Player, job: Job): boolean {
+  return !jobAvailableTo(job, p) && !p.mind?.restrictedRoles.includes(job.title);
+}
+
+/** AssignRole(): the player takes the job whether or not it has a slot left; the callers check the slots */
+function assignRole(p: Player, rank: string): boolean {
+  const job = JOBS.get(rank);
+  if (!p.mind || !job || jobAvailableTo(job, p)) return false;
+  p.mind.assignedRole = rank;
+  assignment.assigned.set(p, rank);
+  assignment.unassigned = assignment.unassigned.filter((x) => x !== p);
+  job.currentPositions++;
+  return true;
+}
+
+/** FindOccupationCandidates(): the players still waiting who want this job at this level */
+function findOccupationCandidates(job: Job, level: JobLevel): Player[] {
+  return assignment.unassigned.filter((p) => eligible(p, job) && p.prefs.jobPrefs[job.title] === level);
+}
+
+/** GiveRandomJob(): any job with a free slot, except the overflow role and the heads of staff */
+function giveRandomJob(p: Player): boolean {
+  for (const job of shuffle([...JOBS.values()])) {
+    if (job.title === jobState.overflowRole || COMMAND_POSITIONS.includes(job.title)) continue;
+    if (!eligible(p, job)) continue;
+    if ((job.currentPositions < job.spawnPositions || job.spawnPositions === -1) && assignRole(p, job.title)) return true;
+  }
+  return false;
+}
+
+/** A head of staff job with room left, judged by its total rather than its roundstart slots */
+const headHasRoom = (job: Job) => job.currentPositions < job.totalPositions || job.totalPositions === -1;
+
+/** FillHeadPosition(): before anything else, one head of staff from whoever wants any head job most */
+function fillHeadPosition(): boolean {
+  for (const level of JOB_LEVELS) {
+    for (const commandPosition of COMMAND_POSITIONS) {
+      const job = JOBS.get(commandPosition);
+      if (!job || !headHasRoom(job)) continue;
+      const candidates = findOccupationCandidates(job, level);
+      if (candidates.length && assignRole(pick(candidates), commandPosition)) return true;
     }
   }
-  // Pass 2: everyone else
-  for (const level of levels) {
-    for (const job of shuffle(jobList().filter((j) => !j.isHead && j.title !== jobState.overflowRole))) {
-      for (const p of [...unassigned]) {
-        if (!hasOpenSlot(job, true)) break;
-        if (p.prefs.jobPrefs[job.title] === level && !jobAvailableTo(job, p) && !restricted(p, job)) assign(p, job);
+  return false;
+}
+
+/** CheckHeadPositions(): at the start of each level, a candidate for every head job that wants it at that level */
+function checkHeadPositions(level: JobLevel) {
+  for (const commandPosition of COMMAND_POSITIONS) {
+    const job = JOBS.get(commandPosition);
+    if (!job || !headHasRoom(job)) continue;
+    const candidates = findOccupationCandidates(job, level);
+    if (candidates.length) assignRole(pick(candidates), commandPosition);
+  }
+}
+
+/** FillAIPosition(): one pass over the levels for each AI slot */
+function fillAIPosition(): boolean {
+  const job = JOBS.get("AI");
+  if (!job) return false;
+  let aiSelected = 0;
+  for (let i = job.totalPositions; i > 0; i--) {
+    for (const level of JOB_LEVELS) {
+      const candidates = findOccupationCandidates(job, level);
+      if (candidates.length && assignRole(pick(candidates), "AI")) {
+        aiSelected++;
+        break;
       }
     }
   }
-  // Leftovers get the overflow role (or go back to the lobby if they said so)
-  const asst = JOBS.get(jobState.overflowRole)!;
-  for (const p of [...unassigned]) {
-    if (p.prefs.joinAsAssistant || p.prefs.jobPrefs[asst.title]) assign(p, asst);
+  return aiSelected > 0;
+}
+
+/** PopcapReached(): the hard or extreme population cap, counted in players already given a job */
+function popcapReached(): boolean {
+  const { hardPopcap, extremePopcap } = settings.game;
+  if (!hardPopcap && !extremePopcap) return false;
+  return assignment.initialPlayersToAssign - assignment.unassigned.length >= Math.max(hardPopcap, extremePopcap);
+}
+
+/** RejectPlayer(): back to the lobby, unreadied. Antagonists can't be turned away */
+function rejectPlayer(p: Player) {
+  if (p.mind?.specialRole) return;
+  p.toChat("<b>You have failed to qualify for any job you desired.</b>");
+  assignment.unassigned = assignment.unassigned.filter((x) => x !== p);
+  p.ready = false;
+}
+
+/** HandleUnassigned(): a player none of whose preferences came up, by their jobless role preference */
+function handleUnassigned(p: Player) {
+  if (popcapReached()) rejectPlayer(p);
+  else if (p.prefs.joblessRole === JoblessRole.BeOverflow) {
+    if (isJobBanned(p, jobState.overflowRole) || !assignRole(p, jobState.overflowRole)) rejectPlayer(p);
+  } else if (p.prefs.joblessRole === JoblessRole.BeRandomJob) {
+    if (!giveRandomJob(p)) rejectPlayer(p);
+  } else rejectPlayer(p);
+}
+
+/**
+ * check_preferences(): a readied player with no jobs enabled who would rather return to the lobby can't get any
+ * role, so they are unreadied; with antagonist preferences on, that looks like antag rolling, and the admins hear of it
+ */
+export function checkPreferences(p: Player): boolean {
+  if (p.prefs.joblessRole !== JoblessRole.ReturnToLobby) return true;
+  if (Object.keys(p.prefs.jobPrefs).length) return true;
+  if (!p.ineligibleForRoles) {
+    p.toChat("<span class='danger'>You have no jobs enabled, along with return to lobby if job is unavailable. This makes you ineligible for any round start role, please update your job preferences.</span>");
   }
-  // Antagonists can't back out to the lobby: they get a random open job, or the overflow role
-  for (const p of [...unassigned]) {
-    if (!p.mind?.specialRole) continue;
-    const open = shuffle(jobList().filter((j) => !j.isHead && j !== asst && hasOpenSlot(j, true) && !jobAvailableTo(j, p) && !restricted(p, j)));
-    assign(p, open[0] ?? asst);
+  p.ineligibleForRoles = true;
+  p.ready = false;
+  if (p.prefs.beSpecial.length) {
+    log(LogCategory.Admin, `${p.ckey} just got booted back to lobby with no jobs, but antags enabled.`);
+    messageAdmins(`${escapeHtml(p.ckey)} just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.`);
   }
-  return out;
+  return false;
+}
+
+/**
+ * DivideOccupations(): hands out the round start jobs, setting each mind's assigned role. Those who want the overflow
+ * role get it first, then one head of staff and the AI are filled, then each preference level in turn has the heads
+ * checked and every player offered their jobs in a shuffled order. Whoever is left goes by their jobless role, and
+ * antagonists who can't go back to the lobby get a random job or the overflow role. Returns the players' jobs, or null
+ * when a forced antagonist couldn't be placed and the round must be set up again
+ */
+export function divideOccupations(players: Player[]): Map<Player, string> | null {
+  assignment.assigned = new Map();
+  assignment.unassigned = players.filter((p) => p.ready && checkPreferences(p) && p.mind && !p.mind.assignedRole);
+  assignment.initialPlayersToAssign = assignment.unassigned.length;
+  if (!assignment.unassigned.length) return assignment.assigned;
+  // Scale the number of open security officer slots to the population, and pick the round's access level
+  setupOfficerPositions(assignment.unassigned.length);
+  applyMinimalAccessThreshold(assignment.unassigned.length);
+  assignment.unassigned = shuffle(assignment.unassigned);
+  handleFeedbackGathering(assignment.unassigned);
+  // Everyone who wants the overflow role gets it, whatever its slots
+  const overflow = JOBS.get(jobState.overflowRole)!;
+  for (const p of findOccupationCandidates(overflow, "low")) assignRole(p, jobState.overflowRole);
+  fillHeadPosition();
+  fillAIPosition();
+  const shuffledOccupations = shuffle([...JOBS.values()]);
+  for (const level of JOB_LEVELS) {
+    checkHeadPositions(level);
+    for (const p of [...assignment.unassigned]) {
+      // The original turns the player away here, then still offers them their jobs
+      if (popcapReached()) rejectPlayer(p);
+      for (const job of shuffledOccupations) {
+        if (!eligible(p, job) || p.prefs.jobPrefs[job.title] !== level) continue;
+        if (job.currentPositions < job.spawnPositions || job.spawnPositions === -1) {
+          assignRole(p, job.title);
+          break;
+        }
+      }
+    }
+  }
+  for (const p of [...assignment.unassigned]) handleUnassigned(p);
+  // Antagonists who wanted to back out but can't: a random job, or the overflow role, or the round is set up again
+  for (const p of [...assignment.unassigned]) {
+    if (!giveRandomJob(p) && !assignRole(p, jobState.overflowRole)) return null;
+  }
+  return assignment.assigned;
 }
 
 /**

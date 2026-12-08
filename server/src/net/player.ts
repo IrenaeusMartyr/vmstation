@@ -1,7 +1,7 @@
 // a Player is one connected person. What byond called a /client.
 // It owns the "what has this person seen" bookkeeping so we only send them what changed.
 import type { Client as ColyseusClient } from "@colyseus/core";
-import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType } from "@vmstation/shared";
+import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
 import { world } from "../engine/world";
 import type { ClickIntercept, Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -78,8 +78,7 @@ export interface Preferences {
   jobPrefs: Record<string, "high" | "medium" | "low" | "never">;
   /** custom_names: the names picked for roles (the clown, the AI, the chaplain's religion and deity...) */
   customNames?: Record<string, string>;
-  /** Become an assistant if no job pref is available */
-  joinAsAssistant: boolean;
+  joblessRole: JoblessRole;
   beSpecial: string[];
   /** allow_midround_antag: can be made an antagonist when a round converts to another mode */
   allowMidroundAntag: boolean;
@@ -153,8 +152,8 @@ export function defaultPreferences(name: string): Preferences {
     backpack: Backbag.DepartmentBackpack,
     preferedSecurityDepartment: SecurityDepartment.Random,
     uplinkSpawnLoc: UplinkSpawnLoc.Pda,
-    jobPrefs: { Assistant: "high" },
-    joinAsAssistant: true,
+    jobPrefs: {},
+    joblessRole: JoblessRole.BeRandomJob,
     beSpecial: [],
     allowMidroundAntag: true,
     ghostForm: "ghost",
@@ -245,6 +244,8 @@ export class Player {
   /** They're in the lobby (not in a mob on the map) */
   inLobby = true;
   ready = false;
+  /** ineligible_for_roles: check_preferences() has told them their job preferences can't get them a role */
+  ineligibleForRoles = false;
   /** new_player.mind: the mind a readied player takes into their character at round start */
   mind: Mind | null = null;
   /** Pregame "Observe" choice: become an observer when the round starts (PLAYER_READY_TO_OBSERVE) */

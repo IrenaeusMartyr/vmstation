@@ -364,3 +364,10 @@ export interface FxPacket {
   /** screen: after reaching `matrix`, sway between it and this one forever, `duration` ms each way */
   back?: [number, number, number, number];
 }
+
+/** joblessrole: what happens to a player none of whose job preferences could be met at round start */
+export enum JoblessRole {
+  BeOverflow = 1,
+  BeRandomJob = 2,
+  ReturnToLobby = 3,
+}

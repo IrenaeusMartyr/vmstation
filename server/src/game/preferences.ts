@@ -11,10 +11,10 @@ import { MUTANT_PARTS, DEFAULT_FEATURES, allSpecies, isRoundstartRace, partOptio
 /** The headings preferences.dm gives each feature */
 const PART_LABELS: Record<string, string> = { tail: "Tail", snout: "Snout", horns: "Horns", frills: "Frills", spines: "Spines", ears: "Ears", tail_human: "Tail", moth_wings: "Moth wings", moth_markings: "Moth markings" };
 import { GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
-import { jobList, JOBS, equipOutfit, type Job } from "./jobs";
+import { jobList, JOBS, equipOutfit, isJobBanned, jobState, type Job } from "./jobs";
 import { world } from "../engine/world";
 import { db } from "../database/db";
-import { S2C } from "@vmstation/shared";
+import { JoblessRole, S2C } from "@vmstation/shared";
 import { toggleQuirk, quirkMenuData } from "./quirks";
 import { maplist, defaultMap } from "./map_config";
 
@@ -39,7 +39,7 @@ export function cleanName(raw: unknown): string | null {
 export const MAX_SAVE_SLOTS = 3;
 /** fields saved per character slot. everything else in Preferences is a game preference shared by all slots */
 const CHARACTER_KEYS = ["realName", "gender", "age", "species", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor",
-  "underwear", "undershirt", "socks", "backpack", "uplinkSpawnLoc", "jobPrefs", "joinAsAssistant", "quirks", "randomName", "mutantColor", "features",
+  "underwear", "undershirt", "socks", "backpack", "uplinkSpawnLoc", "jobPrefs", "joblessRole", "quirks", "randomName", "mutantColor", "features",
   "customNames", "preferedSecurityDepartment"] as const;
 type Character = Partial<Pick<Preferences, (typeof CHARACTER_KEYS)[number]>>;
 
@@ -131,7 +131,14 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     }
     prefs.jobPrefs = jp;
   }
-  if (typeof raw.joinAsAssistant === "boolean") prefs.joinAsAssistant = raw.joinAsAssistant;
+  // sanitize_integer(joblessrole, 1, 3, initial(joblessrole))
+  if (typeof raw.joblessRole === "number") prefs.joblessRole = Object.values(JoblessRole).includes(raw.joblessRole) ? raw.joblessRole : JoblessRole.BeRandomJob;
+  // The occupation window's link cycles return to lobby, overflow, random job; the overflow role is skipped for those banned from it
+  if (raw.cycleJoblessRole === true) {
+    if (prefs.joblessRole === JoblessRole.ReturnToLobby) prefs.joblessRole = isJobBanned(p, jobState.overflowRole) ? JoblessRole.BeRandomJob : JoblessRole.BeOverflow;
+    else if (prefs.joblessRole === JoblessRole.BeOverflow) prefs.joblessRole = JoblessRole.BeRandomJob;
+    else if (prefs.joblessRole === JoblessRole.BeRandomJob) prefs.joblessRole = JoblessRole.ReturnToLobby;
+  }
   if (typeof raw.randomName === "boolean") prefs.randomName = raw.randomName;
   if (raw.randomizeName === true) {
     // The "Random Name" link: a fresh name for the current species
@@ -289,6 +296,7 @@ export function prefsWindowData(p: Player) {
     securityDepartments: Object.values(SecurityDepartment),
     customNames: Object.entries(CUSTOM_NAMES).map(([id, n]) => ({ id, prefName: n.prefName, qdesc: n.qdesc, group: n.group, value: p.prefs.customNames?.[id] ?? "" })),
     uplinkSpawnLocs: Object.values(UplinkSpawnLoc),
+    overflowRole: jobState.overflowRole,
     jobs: jobList().map((j) => ({ title: j.title, department: j.department, color: j.selectionColor, ban: banText(p, j.title, j.department) })),
     quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,

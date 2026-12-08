@@ -7,6 +7,7 @@
 // jobs they can't have), the jobs are divided, the crew is spawned, then postSetup() gives the antagonists their
 // roles and starts the intercept report timer.
 import { isBannedFrom } from "../ghost_poll";
+import { checkPreferences } from "../jobs";
 import type { AntagTeam } from "../antag/antag";
 import { world } from "../../engine/world";
 import { Datum } from "../../engine/datum";
@@ -360,7 +361,7 @@ export abstract class GameMode extends Datum {
    * recommended_enemies with players who don't if there aren't enough
    */
   getPlayersForRole(role: SpecialRole): Mind[] {
-    const players = shuffle(this.readyPlayers.filter((p) => p.connected && p.ready && p.mind));
+    const players = shuffle(this.readyPlayers.filter((p) => p.connected && p.ready && checkPreferences(p) && p.mind));
     const restricted = (m: Mind) => this.restrictedJobs.includes(m.assignedRole ?? "");
     const banned = (p: Player) => isBannedFrom(p, role);
     let candidates = players.filter((p) => p.prefs.beSpecial.includes(role) && !banned(p) && this.ageCheck(p)).map((p) => p.mind!);

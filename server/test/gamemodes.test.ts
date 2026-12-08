@@ -9,6 +9,7 @@ test("game modes", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
+  const { JoblessRole } = await import("@vmstation/shared");
   const { Mind, minds } = await import("../src/game/mind");
   const { dataCore } = await import("../src/game/datacore");
   const GM = await import("../src/game/gamemodes/game_mode");
@@ -191,7 +192,7 @@ test("game modes", async () => {
   assert.ok(players.every((p) => p.inLobby && !p.mind), "nobody left the lobby");
 
   // A forced extended round starts: the crew spawn with records, and the mode is set up
-  for (const p of players) p.prefs.joinAsAssistant = true;
+  for (const p of players) p.prefs.joblessRole = JoblessRole.BeOverflow;
   SSticker.modeChoice = "extended";
   await SSticker.setupRound();
   assert.equal(SSticker.phase, "playing");

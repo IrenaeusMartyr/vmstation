@@ -67,6 +67,9 @@ export interface AppSettings {
     roundstartNoHardCheck: string[];
     /** REVIVAL_POD_PLANTS: replica pods can grow dead people back as podpeople */
     revivalPodPlants: boolean;
+    /** HARD_POPCAP / EXTREME_POPCAP: with either set, round start jobs stop once that many players have one (0 is unset) */
+    hardPopcap: number;
+    extremePopcap: number;
     /** MINIMAL_ACCESS_THRESHOLD: with at least this many players ready, jobs get minimal access (0 disables the toggle) */
     minimalAccessThreshold: number;
     /** JOBS_HAVE_MINIMAL_ACCESS: jobs get only their minimal access, when the threshold doesn't decide it */
@@ -236,6 +239,8 @@ export function loadSettings(): AppSettings {
       spaceBudget: num("SPACE_BUDGET", 16),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       revivalPodPlants: bool("REVIVAL_POD_PLANTS", true),
+      hardPopcap: num("HARD_POPCAP", 0),
+      extremePopcap: num("EXTREME_POPCAP", 0),
       minimalAccessThreshold: num("MINIMAL_ACCESS_THRESHOLD", 20),
       jobsHaveMinimalAccess: bool("JOBS_HAVE_MINIMAL_ACCESS", false),
       assistantsHaveMaintAccess: bool("ASSISTANTS_HAVE_MAINT_ACCESS", false),

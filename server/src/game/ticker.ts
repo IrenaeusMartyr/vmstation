@@ -171,13 +171,13 @@ class TickerSubsystem extends Subsystem {
     this.mode = mode;
     // Choose the antagonists, then hand out the jobs
     let canContinue = mode.preSetup();
-    const jobs = divideOccupations(ready);
-    const jobError = validateRequiredJobs(mode.requiredJobs);
-    if (jobError) {
-      mode.setupError = jobError;
-      canContinue = false;
+    const jobs = canContinue ? divideOccupations(ready) : null;
+    if (canContinue) {
+      const jobError = jobs ? validateRequiredJobs(mode.requiredJobs) : null;
+      if (jobError) mode.setupError = jobError;
+      canContinue = !!jobs && !jobError;
     }
-    if (!canContinue) {
+    if (!canContinue || !jobs) {
       log(LogCategory.Game, `${mode.name} failed pre_setup, cause: ${mode.setupError}`);
       world.broadcast(`<b>Error setting up ${escapeHtml(this.modeChoice)}.</b> Reverting to pre-game lobby.`);
       mode.qdel();
@@ -200,11 +200,8 @@ class TickerSubsystem extends Subsystem {
       if (jobs.has(p) || !mind?.assignedRole) continue;
       this.spawnPreassigned(p, mode.preassignedSpawnPoint(mind) ?? spawnPointFor("Assistant", true));
     }
-    for (const p of ready) {
-      if (!p.inLobby) continue;
-      p.mind = null;
-      p.toChat("<span class='warning'>You couldn't get any of your preferred jobs, so you're staying in the lobby.</span>");
-    }
+    // Those turned away by the job lottery stay in the lobby, unreadied
+    for (const p of ready) if (p.inLobby) p.mind = null;
     this.phase = "playing";
     this.roundStartedAt = Date.now();
     this.roundStartTime = world.time;
