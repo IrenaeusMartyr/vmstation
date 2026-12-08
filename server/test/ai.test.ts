@@ -90,7 +90,8 @@ test("the AI", async () => {
   // world.time stays 0 in tests, and one announcement per tick is allowed
   ai.lastLawchangeAnnounce = -1;
   ai.addIonLaw("THE STATION IS MADE OF CHEESE");
-  await new Promise((r) => setTimeout(r, 10));
+  // The laws are shown a tick later
+  await new Promise<void>((r) => ai.addTimer(r, 1));
   assert.ok(said.includes("<b>Your laws have been changed.</b>") && said.some((m) => m.includes("CHEESE")), "announced and shown");
   assert.equal(ai.removeLaw(1), "You may not injure a human being or, through inaction, allow a human being to come to harm.", "law 1 removed");
   ai.addSuppliedLaw(2, "Keep the bar stocked.");

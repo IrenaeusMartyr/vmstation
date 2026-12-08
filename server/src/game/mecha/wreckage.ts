@@ -11,6 +11,7 @@ import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
+import { AI } from "../mobs/silicon";
 import { pick, prob } from "../util";
 
 /** The limbs each wreck might still have intact. Two rolls at 40% move one into the welder salvage */
@@ -54,6 +55,8 @@ export class MechWreckage extends Structure {
     if (ai.stat !== Stat.Dead) ai.death();
     ai.forceMove(this);
     this.updateIcon();
+    if (ai instanceof AI) ai.controlledMech = null;
+    ai.remoteControl = null;
   }
 
   override buildOverlays(): Overlay[] {

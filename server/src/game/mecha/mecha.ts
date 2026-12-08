@@ -528,7 +528,30 @@ export class Mecha extends Obj {
     }
   }
 
+  /** aimob_enter_mech(): a mecha pilot mob climbs in, if it's next to the mech and nobody else is */
+  aimobEnterMech(pilot: Living & { mecha: Mecha | null }) {
+    if (!pilot.adjacent(this) || this.occupant) return;
+    this.occupant = pilot;
+    pilot.mecha = this;
+    pilot.forceMove(this);
+    this.updateIcon();
+    // Needed for checks, and in case a badmin puts somebody in the mob
+    this.grantActions(pilot);
+  }
+  /** aimob_exit_mech() */
+  aimobExitMech(pilot: Living & { mecha: Mecha | null }) {
+    if (this.occupant === pilot) this.occupant = null;
+    if (pilot.mecha === this) pilot.mecha = null;
+    this.updateIcon();
+    pilot.forceMove(this.getTurf());
+    this.removeActions(pilot);
+  }
+
   // ---- movement ----
+  /** A remote_control pilot (an uploaded AI): client/Move() relays its keys here */
+  remoteMove(user: Mob, dir: number) {
+    this.relaymove(user, dir);
+  }
   relaymove(user: Mob, dir: number) {
     if (!dir) return;
     if (user !== this.occupant) {

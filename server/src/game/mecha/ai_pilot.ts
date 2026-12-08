@@ -27,6 +27,7 @@ export function aiEnterMech(m: Mecha, ai: AI) {
   m.occupant = ai;
   ai.cancelCamera();
   ai.controlledMech = m;
+  ai.remoteControl = m;
   ai.eye = m;
   if (ai.aiEye) ai.aiEye.forceMove(m.getTurf());
   m.grantActions(ai, false);
@@ -56,6 +57,7 @@ export function mechTransferAi(m: Mecha, interaction: number, user: Mob, card: C
     ai.forceMove(card);
     card.ai = ai;
     ai.controlledMech = null;
+    ai.remoteControl = null;
     if (ai.eye === m) ai.eye = null;
     m.updateIcon();
     ai.updateHud();

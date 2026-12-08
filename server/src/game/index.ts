@@ -205,6 +205,7 @@ import "./mecha/models";
 import "./mecha/construction";
 import "./mecha/wreckage";
 import "./mecha/ai_pilot";
+import "./mecha/mecha_pilot";
 import "./combat/medbeam";
 import "./vehicles/vehicles";
 import "./silicon/upload";

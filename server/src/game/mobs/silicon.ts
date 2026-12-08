@@ -830,8 +830,8 @@ export class AI extends Silicon {
 
   /** Moving the eye around instead of the core */
   override relayMove(dir: number) {
-    // Uploaded to an exosuit: the keys drive it
-    if (this.controlledMech && this.loc === this.controlledMech) return super.relayMove(dir);
+    // Uploaded to an exosuit: client/Move() relays to remote_control before AIMove()
+    if (this.remoteControl) return super.relayMove(dir);
     this.aiMove(dir);
     this.nextStep = Date.now() + 50;
   }

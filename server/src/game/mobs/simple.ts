@@ -464,6 +464,8 @@ export class HostileAnimal extends SimpleAnimal {
   retreatDistance: number | null = null;
   /** Don't come closer than this */
   minimumDistance = 1;
+  /** targets_from: where reach is measured from, when not the mob itself (a pilot's mech) */
+  targetsFrom: Atom | null = null;
   iconAggro: string | null = null;
 
   override initialize() {
@@ -542,7 +544,7 @@ export class HostileAnimal extends SimpleAnimal {
       return super.aiTick();
     }
     this.aggro();
-    const adjacent = world.adjacent(this, t);
+    const adjacent = world.adjacent(this.targetsFrom ?? this, t);
     const dist = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
     // MoveToTarget(): shoot when not in melee range, keep our distance, then hit them if they're next to us
     if (this.ranged && !adjacent && world.time >= this.rangedCooldown) this.openFire(t);
