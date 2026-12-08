@@ -67,6 +67,11 @@ export class DockerEye extends Mob {
   }
 }
 
+/** GLOB.jam_on_wardec: the navigation consoles a declaration of war jams */
+export const jamOnWardec = new Set<ShuttleDocker>();
+/** The white ship's, the merchant's and the caravan's */
+const JAMMED_ON_WARDEC = ["/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship", "/obj/machinery/computer/camera_advanced/shuttle_docker/merchant", "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"];
+
 export class ShuttleDocker extends Computer {
   override type = "/obj/machinery/computer/camera_advanced/shuttle_docker";
   shuttleId = "";
@@ -92,6 +97,11 @@ export class ShuttleDocker extends Computer {
     this.yOffset = Number(v.yOffset ?? 0);
     this.seeHidden = !!v.seeHidden;
     this.lockStation = v.lockOverride !== undefined && v.lockOverride !== null;
+    if (JAMMED_ON_WARDEC.some((t) => this.isType(t))) jamOnWardec.add(this);
+  }
+  override destroy() {
+    jamOnWardec.delete(this);
+    super.destroy();
   }
   /** connect_to_shuttle(): a console still on its default shuttle takes the one it was loaded on */
   connectToShuttle(port: Shuttle) {

@@ -179,11 +179,11 @@ const SECRETS: Record<string, Secret> = {
   } },
   moveminingshuttle: { label: "Move Mining Shuttle", rights: R_ADMIN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Send Mining Shuttle"]);
-    return toggleShuttle(p, "mining", "mining_home", "mining_away", "the mining shuttle");
+    return toggleShuttle(p, "mining", "mining_home", "mining_away", "mining shuttle");
   } },
   movelaborshuttle: { label: "Move Labor Shuttle", rights: R_ADMIN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Send Labor Shuttle"]);
-    return toggleShuttle(p, "laborcamp", "laborcamp_home", "laborcamp_away", "the labor shuttle");
+    return toggleShuttle(p, "laborcamp", "laborcamp_home", "laborcamp_away", "labor shuttle");
   } },
   // Fun
   virus: { label: "Trigger a Virus Outbreak", rights: R_FUN, run: async (p) => {
@@ -447,13 +447,12 @@ export let tripleAI = false;
 /** Things the panel drives that live elsewhere (capture the flag) */
 export const secretsHooks = { toggleCtf: null as null | ((p: Player) => void) };
 
+/** SSshuttle.toggleShuttle() untimed; the admins hear of it only when it docked */
 async function toggleShuttle(p: Player, id: string, home: string, away: string, what: string) {
   const { SSshuttle } = await import("../game/shuttle/emergency");
-  const sh = SSshuttle.shuttles.get(id) ?? [...SSshuttle.shuttles.values()].find((s) => s.id === id);
-  if (!sh) return p.toChat(`There is no ${what} on this map.`);
-  const dest = sh.currentDock === home ? away : home;
-  SSshuttle.moveToDock(sh, dest);
+  if (SSshuttle.toggleShuttle(id, home, away, false)) return;
   messageAdmins(`${p.ckey} moved ${what}`);
+  log(LogCategory.Admin, `${p.ckey} moved the ${what.replace(/^the /, "")}`);
 }
 
 const SECTIONS: [string, number, string[]][] = [

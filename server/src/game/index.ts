@@ -97,6 +97,7 @@ import "./antag/changeling_mutations";
 import "./shuttle/console";
 import "./shuttle/docker";
 import "./antag/nukeops";
+import "./antag/nuclear_challenge";
 import "./antag/revolution";
 import "./antag/wizard";
 import "./antag/cult";

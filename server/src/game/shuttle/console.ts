@@ -11,6 +11,25 @@ import { resolvedVars } from "../../engine/typetree";
 import type { UIHost } from "../ui";
 import { SSshuttle } from "./emergency";
 import { docks, LaunchStatus, ShuttleMode, type Shuttle } from "./shuttle";
+import { isCentcomLevel, isStationLevel } from "../levels";
+import { Silicon } from "../mobs/silicon";
+import { SpecialRole } from "../antag/roles";
+import { isHeadRevolutionary } from "../antag/revolution";
+import { displayTimeText } from "../util";
+import { keyName } from "../investigate";
+import type { Mind } from "../mind";
+
+/** How long after the round starts a declaration of war keeps the syndicate shuttle home */
+const SYNDICATE_CHALLENGE_TIMER = 12000;
+
+/** /obj/item/circuitboard/computer/syndicate_shuttle's state: whether war was declared, and whether the shuttle has left */
+export interface SyndicateShuttleBoard {
+  challenge: boolean;
+  moved: boolean;
+}
+
+/** GLOB.syndicate_shuttle_boards */
+export const syndicateShuttleBoards = new Set<SyndicateShuttleBoard>();
 
 export class ShuttleConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/shuttle";
@@ -99,6 +118,110 @@ export class ShuttleConsole extends Computer implements UIHost {
   }
 }
 
+/** The nuclear operatives' shuttle: held at base after a declaration of war, and closed to silicons not of the Syndicate */
+export class SyndicateShuttleConsole extends ShuttleConsole {
+  override type = "/obj/machinery/computer/shuttle/syndicate";
+  readonly board: SyndicateShuttleBoard = { challenge: false, moved: false };
+
+  override initialize() {
+    super.initialize();
+    syndicateShuttleBoards.add(this.board);
+  }
+
+  override destroy() {
+    syndicateShuttleBoards.delete(this.board);
+    super.destroy();
+  }
+
+  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "move") {
+      if (this.board.challenge && world.time < SYNDICATE_CHALLENGE_TIMER) {
+        user.toChat(`<span class='warning'>You've issued a combat challenge to the station! You've got to give them at least ${displayTimeText(SYNDICATE_CHALLENGE_TIMER - world.time)} more to allow them to prepare.</span>`);
+        return false;
+      }
+      this.board.moved = true;
+    }
+    return super.uiAct(user, action, params);
+  }
+
+  override allowed(M: Mob | null): boolean {
+    if (M instanceof Silicon && !((M as Mob & { faction?: string[] }).faction ?? []).includes(SpecialRole.Syndicate)) return false;
+    return super.allowed(M);
+  }
+}
+
+/** The assault pod's control: it only launches from CentCom */
+export class DropPodConsole extends SyndicateShuttleConsole {
+  override type = "/obj/machinery/computer/shuttle/syndicate/drop_pod";
+
+  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "move" && !isCentcomLevel(this.z)) {
+      user.toChat("<span class='warning'>Pods are one way!</span>");
+      return false;
+    }
+    return super.uiAct(user, action, params);
+  }
+}
+
+/** The CentCom ferry: no emag, and no silicons unless allowed */
+export class FerryConsole extends ShuttleConsole {
+  override type = "/obj/machinery/computer/shuttle/ferry";
+  allowSilicons = false;
+  allowEmag = false;
+
+  override emagAct(user: Mob | null) {
+    if (!this.allowEmag) {
+      user?.toChat(`<span class='warning'>${e(this.name)}'s security firewall is far too powerful for you to bypass.</span>`);
+      return false;
+    }
+    return super.emagAct(user);
+  }
+
+  override attackAI(user: Mob) {
+    return this.allowSilicons ? super.attackAI(user) : false;
+  }
+
+  override attackRobot(user: Mob) {
+    return this.allowSilicons ? super.attackRobot(user) : false;
+  }
+}
+
+/** The ferry's request console: asks the admins to bring the ferry over, once a minute */
+export class FerryRequestConsole extends FerryConsole {
+  override type = "/obj/machinery/computer/shuttle/ferry/request";
+  private lastRequest = 0;
+  /** prevents spamming admins */
+  private cooldown = 600;
+
+  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    const acted = super.uiAct(user, action, params);
+    if (action !== "request") return acted;
+    if (this.lastRequest && this.lastRequest + this.cooldown > world.time) return acted;
+    this.lastRequest = world.time;
+    user.toChat("<span class='notice'>Your request has been received by CentCom.</span>");
+    const follow = `(<a href='#' data-action='ui' data-ui='admin' data-act='follow' data-id='${user.id}'>FLW</a>)`;
+    const move = "(<a href='#' data-action='ui' data-ui='secrets' data-act='run' data-secret='moveferry'>Move Ferry</a>)";
+    for (const p of world.players) if (p.isAdmin()) p.toChat(`<b>FERRY: <font color='#3d5bc3'>${e(keyName(user))} ${follow} ${move}</b> is requesting to move the transport ferry to CentCom.</font>`);
+    return true;
+  }
+}
+
+/** The mining shuttle's console warns each head revolutionary once that leaving the station is a bad idea */
+export class MiningShuttleConsole extends ShuttleConsole {
+  override type = "/obj/machinery/computer/shuttle/mining";
+  /** Shared by every mining shuttle console */
+  private static readonly dumbRevHeads = new Set<Mind>();
+
+  override attackHand(user: Mob) {
+    if (isStationLevel(user.z) && user.mind && isHeadRevolutionary(user) && !MiningShuttleConsole.dumbRevHeads.has(user.mind)) {
+      user.toChat("<span class='warning'>You get a feeling that leaving the station might be a REALLY dumb idea...</span>");
+      MiningShuttleConsole.dumbRevHeads.add(user.mind);
+      return true;
+    }
+    return super.attackHand(user);
+  }
+}
+
 /** /obj/machinery/computer/shuttle/pod: the escape pod's console */
 export class PodConsole extends ShuttleConsole {
   override type = "/obj/machinery/computer/shuttle/pod";
@@ -129,3 +252,8 @@ world.events.on("securityLevel", (level: string) => {
 
 registerType("/obj/machinery/computer/shuttle", ShuttleConsole);
 registerType("/obj/machinery/computer/shuttle/pod", PodConsole);
+registerType("/obj/machinery/computer/shuttle/syndicate", SyndicateShuttleConsole);
+registerType("/obj/machinery/computer/shuttle/syndicate/drop_pod", DropPodConsole);
+registerType("/obj/machinery/computer/shuttle/ferry", FerryConsole);
+registerType("/obj/machinery/computer/shuttle/ferry/request", FerryRequestConsole);
+registerType("/obj/machinery/computer/shuttle/mining", MiningShuttleConsole);
