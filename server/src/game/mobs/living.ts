@@ -126,6 +126,8 @@ export class Living extends Mob {
   drunkenness = 0;
   /** Stored rads (original mob/living radiation). The genetics module does the effects */
   radiation = 0;
+  /** weather_immunities: the weather (by its immunity_type) that can't touch us */
+  weatherImmunities: string[] = [];
   /** Original physiology: stun duration multiplier and flat armor bonuses (nanites, etc) */
   stunMod = 1;
   armorMods: Record<string, number> = {};
@@ -1112,7 +1114,8 @@ export class Living extends Mob {
     world.events.emit("meleeHit", this, item, user, zone);
   }
 
-  getArmor(zone: string, kind: string): number {
+  /** getarmor(): with no zone, the average over the body */
+  getArmor(zone: string | null, kind: string): number {
     return 0;
   }
 

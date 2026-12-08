@@ -327,7 +327,7 @@ const SECRETS: Record<string, Secret> = {
   } },
   floorlava: { label: "The floor is lava! (DANGEROUS: extremely lame)", rights: R_FUN, run: async () => {
     const { SSweather } = await import("../game/weather");
-    SSweather.run("floor_is_lava");
+    SSweather.runWeather("/datum/weather/floor_is_lava");
   } },
   dorf: { label: "Dwarf Beards", rights: R_FUN, run: (p) => {
     for (const h of humans()) {

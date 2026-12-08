@@ -2,6 +2,7 @@
 // with an optional start and end sound. The sounds, lengths and volume of each kind come from the typetree.
 import { Datum, TimerFlag, deltimer, type TimerId } from "../engine/datum";
 import type { Atom } from "../engine/atom";
+import { Area } from "../engine/area";
 import type { Mob } from "../engine/mob";
 import { world } from "../engine/world";
 import { resolvedVars } from "../engine/typetree";
@@ -151,7 +152,10 @@ export class LoopingSound extends Datum {
   protected play(soundfile: string | null) {
     if (!soundfile) return;
     for (const thing of this.outputAtoms) {
-      if (this.direct) (thing as Mob).client?.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume });
+      // SEND_SOUND to an area reaches everyone in it
+      if (this.direct && thing instanceof Area) {
+        for (const p of world.players) if (p.mob?.getTurf()?.area === thing) p.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume });
+      } else if (this.direct) (thing as Mob).client?.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume });
       else thing.playSound(soundfile, this.volume, false, this.extraRange);
     }
   }

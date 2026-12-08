@@ -1,16 +1,16 @@
-// Weather. Ported from datums/weather and controllers/subsystem/weather.dm.
-//
-// A weather type picks the areas it covers on the levels it runs on, then goes through four stages: a telegraph
-// (a warning and a light overlay), the main event (everyone caught in it gets hurt), a wind-down, and the end. Ash
-// storms (or the odd harmless emberfall) sweep lavaland's surface every five to ten minutes; radiation storms come
-// with their random event; "the floor is lava" is a wizard's doing. Snow storms and acid rain exist for away missions
-// that want them. Players see the weather as a tint on their view while their area is in it
+// Weather (datums/weather, controllers/subsystem/weather.dm). A weather datum covers the areas of its type on the
+// levels it runs on and goes through four stages on timers: the telegraph, the main stage (when SSweather calls
+// weather_act() on every living mob it can reach), the wind-down and the end. Players see the stage's overlay as a
+// tint on their view while their area is in it. SSweather starts random weather on the levels with a weather type's
+// target trait, then waits five to ten minutes (plus the longest the last one could run) before the next.
+import { Datum, TimerFlag } from "../engine/datum";
 import { MovementType } from "../engine/movable";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
-import { Stat } from "../engine/mob";
 import type { Area } from "../engine/area";
 import { Trait } from "../engine/traits";
+import { applyVars } from "../engine/registry";
+import { resolvedVars, subtypesOf, isSubtype } from "../engine/typetree";
 import { Subsystem, Master } from "../controllers/master";
 import { Living } from "./mobs/living";
 import { Human } from "./mobs/human";
@@ -19,273 +19,395 @@ import { easyRandmut, randmuti, domutcheck } from "./genetics/dna";
 import { POSITIVE, NEGATIVE, MINOR_NEGATIVE } from "./genetics/mutation";
 import { registerEvent } from "./events/events";
 import { RoundEvent } from "./events/round_event";
+import { SSticker } from "./ticker";
+import { statusDisplays } from "./machinery/status_display";
+import { LoopingSound } from "./looping_sound";
 import { prob, rand } from "./util";
-import { log, LogCategory } from "../log";
 
-export const enum Stage { Startup = 1, Main = 2, WindDown = 3, End = 4 }
-
-export interface WeatherType {
-  id: string;
-  name: string;
-  telegraphMessage: string;
-  telegraphDuration: number;
-  telegraphSound?: string;
-  telegraphOverlay?: string;
-  weatherMessage: string;
-  durationLower: number;
-  durationUpper: number;
-  weatherSound?: string;
-  weatherOverlay?: string;
-  endMessage: string;
-  endDuration: number;
-  endSound?: string;
-  endOverlay?: string;
-  /** Area type it covers, and areas it never touches */
-  areaType: string;
-  protectedAreas?: string[];
-  /** "station", "mining", "away" */
-  targetTrait: string;
-  immunityType: string;
-  /** Weight for random weather on its levels; 0 never happens on its own */
-  probability: number;
-  aesthetic?: boolean;
-  act?(l: Living, w: Weather): void;
-  onTelegraph?(w: Weather): void;
-  onEnd?(w: Weather): void;
+export enum WeatherStage {
+  Startup = 1,
+  Main = 2,
+  WindDown = 3,
+  End = 4,
 }
 
-export class Weather {
-  stage = Stage.End;
-  areas = new Set<Area>();
-  duration = 0;
-  /** next_hit_time: when the telegraphed weather arrives (ms) */
+/** The ZTRAIT_* values the weather types name, as the levels here are tagged */
+const LEVEL_TRAITS: Record<string, string> = { Station: "station", Mining: "mining", "Away Mission": "away" };
+
+/** FIRE_IMMUNITY_MAX_TEMP_PROTECT */
+const FIRE_IMMUNITY_MAX_TEMP_PROTECT = 35000;
+
+/** The class for each weather type path; a type without one is plain /datum/weather */
+const weatherClasses = new Map<string, new (path: string, zLevels: number[]) => Weather>();
+
+/** get_areas(): every area of the type or a subtype */
+function getAreas(areaType: string): Area[] {
+  return [...world.areas.values()].filter((a) => a.isType(areaType));
+}
+
+/** /datum/weather */
+export class Weather extends Datum {
+  name = "space wind";
+  desc = "";
+  /** Shown in chat to foreshadow the weather */
+  telegraphMessage = "";
+  /** Deciseconds from the telegraph until the weather begins */
+  telegraphDuration = 300;
+  telegraphSound: string | null = null;
+  telegraphOverlay: string | null = null;
+  weatherMessage = "";
+  /** Deciseconds the main stage lasts, rolled between the bounds at the telegraph */
+  weatherDuration = 1200;
+  weatherDurationLower = 1200;
+  weatherDurationUpper = 1500;
+  weatherSound: string | null = null;
+  weatherOverlay: string | null = null;
+  weatherColor: string | null = null;
+  endMessage = "";
+  /** Deciseconds the wind-down overlay shows before the weather ends */
+  endDuration = 300;
+  endSound: string | null = null;
+  endOverlay: string | null = null;
+  /** The type of area affected, and area types left out of it */
+  areaType = "/area/space";
+  protectedAreas: string[] = [];
+  impactedAreas = new Set<Area>();
+  impactedZLevels: number[];
+  /** Only for looks */
+  aesthetic = false;
+  /** The entry in a mob's weather_immunities that keeps it safe */
+  immunityType = "storm";
+  stage = WeatherStage.End;
+  /** Weight among the weather that can come at random to its levels; zero never does */
+  probability = 0;
+  /** The ZTRAIT_* of the levels it comes to */
+  targetTrait = "Station";
+  barometerPredictable = false;
+  /** For barometers to know when the storm hits. Never set, as in the original */
   nextHitTime = 0;
-  constructor(public t: WeatherType, public levels: number[]) {}
-  /** telegraph(): pick the areas, warn everyone on the level */
+
+  constructor(path: string, zLevels: number[]) {
+    super();
+    this.type = path;
+    applyVars(this, resolvedVars(path));
+    this.impactedZLevels = zLevels;
+  }
+
   telegraph() {
-    if (this.stage === Stage.Startup) return;
-    this.stage = Stage.Startup;
-    for (const a of world.areas.values()) {
-      if (!a.isType(this.t.areaType) || (this.t.protectedAreas ?? []).some((p) => a.isType(p))) continue;
-      if (a.turfs.some((t) => this.levels.includes(t.z))) this.areas.add(a);
+    if (this.stage === WeatherStage.Startup) return;
+    this.stage = WeatherStage.Startup;
+    let affectareas = getAreas(this.areaType);
+    for (const V of this.protectedAreas) {
+      const excluded = new Set(getAreas(V));
+      affectareas = affectareas.filter((A) => !excluded.has(A));
     }
-    this.duration = rand(this.t.durationLower, this.t.durationUpper);
-    this.nextHitTime = Date.now() + this.t.telegraphDuration * SSweather.dsToMs;
-    SSweather.active.add(this);
-    this.tell(this.t.telegraphMessage, this.t.telegraphSound);
-    this.t.onTelegraph?.(this);
-    this.refreshHuds();
-    log(LogCategory.Game, `weather: ${this.t.name} on z${this.levels.join(",")}`);
-    setTimeout(() => this.start(), this.t.telegraphDuration * SSweather.dsToMs);
+    for (const A of affectareas) if (A.turfs.some((t) => this.impactedZLevels.includes(t.z))) this.impactedAreas.add(A);
+    this.weatherDuration = rand(this.weatherDurationLower, this.weatherDurationUpper);
+    SSweather.processing.add(this);
+    this.updateAreas();
+    this.tellPlayers(this.telegraphMessage, this.telegraphSound);
+    this.addTimer(() => this.start(), this.telegraphDuration);
   }
+
   start() {
-    if (this.stage >= Stage.Main) return;
-    this.stage = Stage.Main;
-    this.tell(this.t.weatherMessage, this.t.weatherSound);
-    this.refreshHuds();
-    setTimeout(() => this.windDown(), this.duration * SSweather.dsToMs);
+    if (this.stage >= WeatherStage.Main) return;
+    this.stage = WeatherStage.Main;
+    this.updateAreas();
+    this.tellPlayers(this.weatherMessage, this.weatherSound);
+    this.addTimer(() => this.windDown(), this.weatherDuration);
   }
+
   windDown() {
-    if (this.stage >= Stage.WindDown) return;
-    this.stage = Stage.WindDown;
-    this.tell(this.t.endMessage, this.t.endSound);
-    this.refreshHuds();
-    setTimeout(() => this.end(), this.t.endDuration * SSweather.dsToMs);
+    if (this.stage >= WeatherStage.WindDown) return;
+    this.stage = WeatherStage.WindDown;
+    this.updateAreas();
+    this.tellPlayers(this.endMessage, this.endSound);
+    this.addTimer(() => this.end(), this.endDuration);
   }
-  end() {
-    if (this.stage === Stage.End) return;
-    this.stage = Stage.End;
-    SSweather.active.delete(this);
-    this.t.onEnd?.(this);
-    this.refreshHuds();
+
+  /** Returns true when it had already ended */
+  end(): boolean {
+    if (this.stage === WeatherStage.End) return true;
+    this.stage = WeatherStage.End;
+    SSweather.processing.delete(this);
+    this.updateAreas();
+    return false;
   }
-  tell(msg: string, sound?: string) {
+
+  /** The stage's message and sound to every player on the affected levels */
+  private tellPlayers(message: string, sound: string | null) {
     for (const p of world.players) {
       const t = p.mob?.getTurf();
-      if (!t || !this.levels.includes(t.z)) continue;
-      if (msg) p.toChat(msg);
+      if (!t || !this.impactedZLevels.includes(t.z)) continue;
+      if (message) p.toChat(message);
       if (sound) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 100 });
     }
   }
-  refreshHuds() {
-    for (const p of world.players) if (p.mob && this.levels.includes(p.mob.z)) p.mob.updateHud();
-  }
+
   /** can_weather_act() */
-  canAct(l: Living) {
-    const t = l.getTurf();
-    if (!t || !this.levels.includes(t.z)) return false;
-    if ((l as Living & { weatherImmunities?: string[] }).weatherImmunities?.includes(this.t.immunityType)) return false;
-    return this.areas.has(t.area);
+  canWeatherAct(L: Living): boolean {
+    const t = L.getTurf();
+    if (t && !this.impactedZLevels.includes(t.z)) return false;
+    if (L.weatherImmunities.includes(this.immunityType)) return false;
+    return !!t && this.impactedAreas.has(t.area);
   }
+
+  /** weather_act(): what it does to a mob caught in it */
+  weatherAct(_L: Living) {}
+
+  /** update_areas(): the areas take the stage's overlay, which their players see over their view */
+  private updateAreas() {
+    for (const p of world.players) if (p.mob && this.impactedZLevels.includes(p.mob.z)) p.mob.updateHud();
+  }
+
+  /** The overlay its areas show at this stage */
   overlay(): string | null {
-    return this.stage === Stage.Startup ? this.t.telegraphOverlay ?? null : this.stage === Stage.Main ? this.t.weatherOverlay ?? null : this.stage === Stage.WindDown ? this.t.endOverlay ?? null : null;
+    switch (this.stage) {
+      case WeatherStage.Startup:
+        return this.telegraphOverlay;
+      case WeatherStage.Main:
+        return this.weatherOverlay;
+      case WeatherStage.WindDown:
+        return this.endOverlay;
+      default:
+        return null;
+    }
   }
+}
+
+/** /datum/weather/acid_rain */
+class AcidRain extends Weather {
+  override weatherAct(L: Living) {
+    const resist = L.getArmor(null, "acid");
+    if (prob(Math.max(0, 100 - resist))) L.acidAct(20, 20);
+  }
+}
+weatherClasses.set("/datum/weather/acid_rain", AcidRain);
+
+/** /datum/weather/ash_storm: the storm's wind heard inside and out, weak around the main stage and strong during it */
+class AshStorm extends Weather {
+  private readonly soundAo = new LoopingSound("/datum/looping_sound/active_outside_ashstorm", [], false, true);
+  private readonly soundAi = new LoopingSound("/datum/looping_sound/active_inside_ashstorm", [], false, true);
+  private readonly soundWo = new LoopingSound("/datum/looping_sound/weak_outside_ashstorm", [], false, true);
+  private readonly soundWi = new LoopingSound("/datum/looping_sound/weak_inside_ashstorm", [], false, true);
+
+  override telegraph() {
+    super.telegraph();
+    const insideAreas: Area[] = [];
+    const outsideAreas: Area[] = [];
+    for (const place of world.areas.values()) {
+      if (!place.turfs.some((t) => this.impactedZLevels.includes(t.z))) continue;
+      if (place.outdoors) outsideAreas.push(place);
+      else insideAreas.push(place);
+    }
+    this.soundAo.outputAtoms = outsideAreas;
+    this.soundAi.outputAtoms = insideAreas;
+    this.soundWo.outputAtoms = outsideAreas;
+    this.soundWi.outputAtoms = insideAreas;
+    this.soundWo.start();
+    this.soundWi.start();
+  }
+
+  override start() {
+    super.start();
+    this.soundWo.stop();
+    this.soundWi.stop();
+    this.soundAo.start();
+    this.soundAi.start();
+  }
+
+  override windDown() {
+    super.windDown();
+    this.soundAo.stop();
+    this.soundAi.stop();
+    this.soundWo.start();
+    this.soundWi.start();
+  }
+
+  override end() {
+    const ended = super.end();
+    this.soundWo.stop();
+    this.soundWi.stop();
+    return ended;
+  }
+
+  /** is_ash_immune(): mechs, the heatproof and the ash-born, or anyone inside them */
+  private isAshImmune(L: Atom | null): boolean {
+    while (L && !L.isTurf()) {
+      if (L.isType("/obj/mecha")) return true;
+      if (L instanceof Human && L.getThermalProtection() >= FIRE_IMMUNITY_MAX_TEMP_PROTECT) return true;
+      if (L instanceof Living && L.weatherImmunities.includes("ash")) return true;
+      L = L.loc;
+    }
+    return false;
+  }
+
+  override weatherAct(L: Living) {
+    if (this.isAshImmune(L)) return;
+    L.adjustFireLoss(4);
+  }
+}
+weatherClasses.set("/datum/weather/ash_storm", AshStorm);
+weatherClasses.set("/datum/weather/ash_storm/emberfall", AshStorm);
+
+/** /datum/weather/floor_is_lava: burns the sentient standing on the floor */
+class FloorIsLava extends Weather {
+  override weatherAct(L: Living) {
+    if (L.isType("/mob/living/silicon")) return;
+    if (L.buckledTo?.isType("/obj/structure/bed")) return;
+    const loc = L.loc;
+    if (!loc) return;
+    for (const O of loc.contents) if (O.isType("/obj/structure") && O.density) return;
+    if (loc.density) return;
+    // Only sentient people are going along with it
+    if (!L.client) return;
+    if (L.movementType & MovementType.Flying) return;
+    L.adjustFireLoss(3);
+  }
+}
+weatherClasses.set("/datum/weather/floor_is_lava", FloorIsLava);
+
+/** /datum/weather/rad_storm */
+class RadStorm extends Weather {
+  override telegraph() {
+    super.telegraph();
+    this.statusAlarm(true);
+  }
+
+  override weatherAct(L: Living) {
+    const resist = L.getArmor(null, "rad");
+    if (!prob(40)) return;
+    if (L instanceof Human && !L.hasTrait(Trait.RadImmune) && prob(Math.max(0, 100 - resist))) {
+      randmuti(L);
+      if (prob(50)) {
+        if (prob(90)) easyRandmut(L, NEGATIVE + MINOR_NEGATIVE);
+        else easyRandmut(L, POSITIVE);
+        domutcheck(L);
+      }
+    }
+    L.radAct(20);
+  }
+
+  override end() {
+    if (super.end()) return true;
+    priorityAnnounce("The radiation threat has passed. Please return to your workplaces.", "Anomaly Alert");
+    this.statusAlarm(false);
+    return false;
+  }
+
+  /** status_alarm(): the status displays show the radiation warning, or go back to the shuttle */
+  private statusAlarm(active: boolean) {
+    if (active) {
+      statusDisplays.mode = "alert";
+      statusDisplays.picture = "radiation";
+    } else statusDisplays.mode = "shuttle";
+  }
+}
+weatherClasses.set("/datum/weather/rad_storm", RadStorm);
+
+/** /datum/weather/snow_storm */
+class SnowStorm extends Weather {
+  override weatherAct(L: Living) {
+    L.adjustBodytemperature(-rand(5, 15));
+  }
+}
+weatherClasses.set("/datum/weather/snow_storm", SnowStorm);
+
+/** A weather datum of the type */
+function makeWeather(path: string, zLevels: number[]): Weather {
+  let cls: (new (path: string, zLevels: number[]) => Weather) | undefined;
+  for (let p: string | null = path; p && !cls; p = p.slice(0, p.lastIndexOf("/")) || null) cls = weatherClasses.get(p);
+  return new (cls ?? Weather)(path, zLevels);
+}
+
+/** pickweight() */
+function pickWeight(weights: Map<string, number>): string {
+  const total = [...weights.values()].reduce((a, b) => a + b, 0);
+  let r = rand(1, total);
+  for (const [k, w] of weights) if ((r -= w) <= 0) return k;
+  return [...weights.keys()][0];
 }
 
 class WeatherSubsystem extends Subsystem {
   override name = "Weather";
   override wait = 10;
-  active = new Set<Weather>();
-  /** Levels waiting for their next random storm, and what can happen there */
-  nextRandom = new Map<number, number>();
-  /** Deciseconds to milliseconds (scaled right down in tests) */
-  dsToMs = process.env.VMSTATION_ENV === "testing" ? 1 : 100;
-  override fire() {
-    for (const w of this.active) {
-      if (w.t.aesthetic || w.stage !== Stage.Main || !w.t.act) continue;
-      for (const m of world.mobs) if (m instanceof Living && m.stat !== Stat.Dead && w.canAct(m)) w.t.act(m, w);
-    }
-    // Random weather on the levels that get it (lavaland's ash storms)
-    const now = Date.now();
-    for (const lvl of world.levels) {
-      const types = TYPES.filter((t) => t.probability > 0 && lvl.trait === t.targetTrait);
-      if (!types.length) continue;
-      const due = this.nextRandom.get(lvl.z);
-      if (due === undefined) {
-        this.nextRandom.set(lvl.z, now + rand(300, 600) * 1000);
-        continue;
+  readonly processing = new Set<Weather>();
+  /** Each level that can get random weather, while it's waiting for its next, with the weights of what can come */
+  readonly eligibleZlevels = new Map<number, Map<string, number>>();
+  /** world.time the next storm is due on each level, for barometers */
+  readonly nextHitByZlevel = new Map<number, number | null>();
+
+  /** Initialize(): any weather with a probability may come at random to the levels with its trait */
+  override init() {
+    for (const W of subtypesOf("/datum/weather")) {
+      const v = resolvedVars(W);
+      const probability = Number(v.probability) || 0;
+      if (!probability) continue;
+      const trait = LEVEL_TRAITS[String(v.targetTrait)] ?? String(v.targetTrait);
+      for (const level of world.levelsWithTrait(trait)) {
+        let weights = this.eligibleZlevels.get(level.z);
+        if (!weights) this.eligibleZlevels.set(level.z, (weights = new Map()));
+        weights.set(W, probability);
       }
-      if (now < due || [...this.active].some((w) => w.levels.includes(lvl.z))) continue;
-      const pick = pickWeighted(types);
-      this.run(pick, [lvl.z]);
-      // Around five to ten minutes between storms
-      this.nextRandom.set(lvl.z, now + (rand(3000, 6000) + pick.durationUpper) * 100);
     }
   }
-  /** run_weather() */
-  run(type: WeatherType | string, levels?: number[]) {
-    const t = typeof type === "string" ? TYPES.find((x) => x.id === type || x.name === type) : type;
-    if (!t) return null;
-    const zs = levels ?? world.levels.filter((l) => l.trait === t.targetTrait).map((l) => l.z);
-    const w = new Weather(t, zs);
-    w.telegraph();
-    return w;
+
+  override fire() {
+    // RUNLEVEL_GAME
+    if (SSticker.phase !== "playing") return;
+    for (const W of this.processing) {
+      if (W.aesthetic || W.stage !== WeatherStage.Main) continue;
+      for (const L of world.mobs) if (L instanceof Living && W.canWeatherAct(L)) W.weatherAct(L);
+    }
+    for (const [z, possibleWeather] of [...this.eligibleZlevels]) {
+      const W = pickWeight(possibleWeather);
+      this.runWeather(W, [z]);
+      this.eligibleZlevels.delete(z);
+      const v = resolvedVars(W);
+      const randTime = rand(3000, 6000);
+      // Around five to ten minutes between storms
+      this.addTimer(() => this.makeEligible(z, possibleWeather), randTime + Number(v.weatherDurationUpper), TimerFlag.Unique, `makeEligible:${z}`);
+      this.nextHitByZlevel.set(z, world.time + randTime + Number(v.telegraphDuration));
+    }
   }
-  /** What's overhead for someone standing here */
+
+  /** run_weather(): a weather type (or the name of one) on the given levels, or on every level with its trait */
+  runWeather(weatherType: string, zLevels: number[] | null = null): Weather {
+    if (!weatherType.startsWith("/")) {
+      const named = subtypesOf("/datum/weather").find((W) => resolvedVars(W).name === weatherType);
+      if (named) weatherType = named;
+    }
+    if (!isSubtype(weatherType, "/datum/weather")) throw new Error(`run_weather called with invalid weather_datum_type: ${weatherType || "null"}`);
+    const trait = String(resolvedVars(weatherType).targetTrait);
+    const z = zLevels ?? world.levelsWithTrait(LEVEL_TRAITS[trait] ?? trait).map((l) => l.z);
+    const W = makeWeather(weatherType, z);
+    W.telegraph();
+    return W;
+  }
+
+  /** make_eligible() */
+  private makeEligible(z: number, possibleWeather: Map<string, number>) {
+    this.eligibleZlevels.set(z, possibleWeather);
+    this.nextHitByZlevel.set(z, null);
+  }
+
+  /** What's overhead for someone standing here, for the screen tint */
   weatherAt(a: Atom): Weather | null {
     const t = a.getTurf();
     if (!t) return null;
-    for (const w of this.active) if (w.levels.includes(t.z) && w.areas.has(t.area)) return w;
+    for (const W of this.processing) if (W.impactedZLevels.includes(t.z) && W.impactedAreas.has(t.area)) return W;
     return null;
   }
 }
-function pickWeighted(types: WeatherType[]) {
-  let r = Math.random() * types.reduce((n, t) => n + t.probability, 0);
-  for (const t of types) if ((r -= t.probability) <= 0) return t;
-  return types[0];
-}
 export const SSweather = Master.add(new WeatherSubsystem());
 
-/** is_ash_immune(): mechs, fireproof suits and the ash-born are safe */
-function ashImmune(l: Living) {
-  for (let a: Atom | null = l; a && !a.isTurf(); a = a.loc) {
-    if (a.isType("/obj/mecha")) return true;
-    if (a instanceof Human && thermalProtection(a) >= 35000) return true;
-    if (a instanceof Living && (a as Living & { weatherImmunities?: string[] }).weatherImmunities?.includes("ash")) return true;
-  }
-  return false;
-}
-/** get_thermal_protection(): the best max heat protection over the whole body */
-function thermalProtection(h: Human) {
-  const suit = h.slots.wear_suit as { maxHeatProtectionTemperature?: number } | null;
-  const head = h.slots.head as { maxHeatProtectionTemperature?: number } | null;
-  return Math.min(suit?.maxHeatProtectionTemperature ?? 0, head?.maxHeatProtectionTemperature ?? 0);
-}
-
-export const TYPES: WeatherType[] = [
-  {
-    id: "ash_storm", name: "ash storm",
-    telegraphMessage: "<span class='boldwarning'>An eerie moan rises on the wind. Sheets of burning ash blacken the horizon. Seek shelter.</span>", telegraphDuration: 300, telegraphOverlay: "light_ash",
-    weatherMessage: "<span class='userdanger'><i>Smoldering clouds of scorching ash billow down around you! Get inside!</i></span>", durationLower: 600, durationUpper: 1200, weatherOverlay: "ash_storm",
-    endMessage: "<span class='boldannounce'>The shrieking wind whips away the last of the ash and falls to its usual murmur. It should be safe to go outside now.</span>", endDuration: 300, endOverlay: "light_ash",
-    areaType: "/area/lavaland/surface/outdoors", targetTrait: "mining", immunityType: "ash", probability: 90,
-    act(l) {
-      if (!ashImmune(l)) l.adjustFireLoss(4);
-    },
-  },
-  {
-    // Emberfall: a storm passing close by, all looks and no bite
-    id: "emberfall", name: "emberfall",
-    telegraphMessage: "<span class='boldwarning'>An eerie moan rises on the wind. Sheets of burning ash blacken the horizon. Seek shelter.</span>", telegraphDuration: 300, telegraphOverlay: "light_ash",
-    weatherMessage: "<span class='notice'>Gentle embers waft down around you like grotesque snow. The storm seems to have passed you by...</span>", durationLower: 600, durationUpper: 1200, weatherOverlay: "light_ash",
-    endMessage: "<span class='notice'>The emberfall slows, stops. Another layer of hardened soot to the basalt beneath your feet.</span>", endDuration: 300, endOverlay: "light_ash",
-    areaType: "/area/lavaland/surface/outdoors", targetTrait: "mining", immunityType: "ash", probability: 10, aesthetic: true,
-  },
-  {
-    id: "rad_storm", name: "radiation storm",
-    telegraphMessage: "<span class='danger'>The air begins to grow warm.</span>", telegraphDuration: 400,
-    weatherMessage: "<span class='userdanger'><i>You feel waves of heat wash over you! Find shelter!</i></span>", durationLower: 600, durationUpper: 1500, weatherOverlay: "rad_storm", weatherSound: "sound/misc/bloblarm.ogg",
-    endMessage: "<span class='notice'>The air seems to be cooling off again.</span>", endDuration: 100,
-    areaType: "/area", targetTrait: "station", immunityType: "rad", probability: 0,
-    protectedAreas: ["/area/maintenance", "/area/ai_monitored/turret_protected/ai_upload", "/area/ai_monitored/turret_protected/ai_upload_foyer", "/area/ai_monitored/turret_protected/ai", "/area/storage/emergency/starboard", "/area/storage/emergency/port", "/area/shuttle", "/area/space"],
-    act(l) {
-      if (!prob(40)) return;
-      const resist = l.getArmor("chest", "rad");
-      if (l instanceof Human && !l.hasTrait(Trait.RadImmune) && prob(Math.max(0, 100 - resist))) {
-        randmuti(l);
-        if (prob(50)) {
-          if (prob(90)) easyRandmut(l, NEGATIVE + MINOR_NEGATIVE);
-          else easyRandmut(l, POSITIVE);
-          domutcheck(l);
-        }
-      }
-      l.radiation += 20;
-    },
-    onTelegraph: () => world.events.emit("statusDisplayAlert", "radiation"),
-    onEnd() {
-      priorityAnnounce("The radiation threat has passed. Please return to your workplaces.", "Anomaly Alert");
-      world.events.emit("statusDisplayAlert", null);
-    },
-  },
-  {
-    id: "floor_is_lava", name: "the floor is lava",
-    telegraphMessage: "<span class='warning'>You feel the ground beneath you getting hot. Waves of heat distort the air.</span>", telegraphDuration: 150,
-    weatherMessage: "<span class='userdanger'>The floor is lava! Get on top of something!</span>", durationLower: 300, durationUpper: 600, weatherOverlay: "lava",
-    endMessage: "<span class='danger'>The ground cools and returns to its usual form.</span>", endDuration: 0,
-    areaType: "/area", protectedAreas: ["/area/space"], targetTrait: "station", immunityType: "lava", probability: 0,
-    act(l) {
-      // On a table, a bed or a chair you're safe, and only the sentient play along
-      if (l.isType("/mob/living/silicon") || !l.client || l.movementType & MovementType.Flying) return;
-      if (l.buckledTo?.isType("/obj/structure/bed")) return;
-      const t = l.getTurf();
-      if (!t || t.density || t.contents.some((o) => o.isType("/obj/structure") && o.density)) return;
-      l.adjustFireLoss(3);
-    },
-  },
-  {
-    id: "snow_storm", name: "snow storm",
-    telegraphMessage: "<span class='warning'>Drifting particles of snow begin to dust the surrounding area..</span>", telegraphDuration: 300, telegraphOverlay: "light_snow",
-    weatherMessage: "<span class='userdanger'><i>Harsh winds pick up as dense snow begins to fall from the sky! Seek shelter!</i></span>", durationLower: 600, durationUpper: 1500, weatherOverlay: "snow_storm",
-    endMessage: "<span class='boldannounce'>The snowfall dies down, it should be safe to go outside again.</span>", endDuration: 100,
-    areaType: "/area/awaymission/snowdin/outside", targetTrait: "away", immunityType: "snow", probability: 90,
-    act(l) {
-      l.bodytemperature -= rand(5, 15);
-    },
-  },
-  {
-    id: "acid_rain", name: "acid rain",
-    telegraphMessage: "<span class='boldwarning'>Thunder rumbles far above. You hear droplets drumming against the canopy. Seek shelter.</span>", telegraphDuration: 400, telegraphSound: "sound/ambience/acidrain_start.ogg",
-    weatherMessage: "<span class='userdanger'><i>Acidic rain pours down around you! Get inside!</i></span>", durationLower: 600, durationUpper: 1500, weatherOverlay: "acid_rain", weatherSound: "sound/ambience/acidrain_mid.ogg",
-    endMessage: "<span class='boldannounce'>The downpour gradually slows to a light shower. It should be safe outside now.</span>", endDuration: 100, endSound: "sound/ambience/acidrain_end.ogg",
-    areaType: "/area/lavaland/surface/outdoors", targetTrait: "mining", immunityType: "acid", probability: 0,
-    act(l) {
-      const resist = l.getArmor("chest", "acid");
-      if (prob(Math.max(0, 100 - resist))) {
-        l.adjustFireLoss(20);
-        world.events.emit("acidAct", l, 20);
-      }
-    },
-  },
-];
-
-// The weather tint on everyone's screen
+// The weather overlay over the view of everyone in an affected area
 world.events.on("humanScreens", (h: Human, out: string[]) => {
-  const w = SSweather.weatherAt(h);
-  const o = w?.overlay();
+  const o = SSweather.weatherAt(h)?.overlay();
   if (o) out.push(`weather:${o}`);
 });
 
-// The radiation storm event
+/** /datum/round_event/radiation_storm */
 class RadiationStorm extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/radiation_storm";
   override setup() {
@@ -298,19 +420,19 @@ class RadiationStorm extends RoundEvent {
     priorityAnnounce("High levels of radiation detected near the station. Maintenance is best shielded from radiation.", "Anomaly Alert", "sound/ai/radiation");
   }
   override start() {
-    SSweather.run("rad_storm");
+    SSweather.runWeather("/datum/weather/rad_storm");
   }
 }
 registerEvent({ id: "radiation_storm", name: "Radiation Storm", path: "/datum/round_event_control/radiation_storm", fallbackWeight: 10, event: RadiationStorm });
 
-/** The floor is lava, by wizard event. THE LEGEND NEVER DIES */
+/** /datum/round_event/wizard/lava: the floor is lava. THE LEGEND NEVER DIES */
 class WizLava extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/lava";
   private started = false;
   override start() {
     if (this.started) return;
     this.started = true;
-    SSweather.run("floor_is_lava");
+    SSweather.runWeather("/datum/weather/floor_is_lava");
   }
 }
 registerEvent({ id: "wiz_lava", name: "The Floor Is LAVA!", path: "/datum/round_event_control/wizard/lava", fallbackWeight: 2, wizard: true, event: WizLava });

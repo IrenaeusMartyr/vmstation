@@ -24,7 +24,8 @@ import { printCommandReport } from "../game/machinery/comms";
 import { changeCommandName, commandName } from "../game/station_name";
 import { SSshuttle } from "../game/shuttle/emergency";
 import { SSticker } from "../game/ticker";
-import { SSweather, TYPES as WEATHER_TYPES } from "../game/weather";
+import { SSweather } from "../game/weather";
+import { subtypesOf } from "../engine/typetree";
 import { zombieInfect } from "../game/mobs/zombies";
 import { ZombieInfection } from "../game/mobs/zombies";
 import { wabbajack } from "../game/combat/magic";
@@ -440,11 +441,11 @@ export function toggleComboHud(p: Player) {
 /** run_weather() */
 async function runWeather(p: Player) {
   if (!p.isAdmin() || !p.mob) return;
-  const choice = await prompts.choose(p.mob, "Weather", WEATHER_TYPES.map((t) => t.id));
+  const choice = await prompts.choose(p.mob, "Choose a weather", subtypesOf("/datum/weather"));
   if (!choice) return;
   const z = await prompts.num(p.mob, "Z-Level", "Z-Level to target?");
   if (z === null) return;
-  SSweather.run(choice, [z]);
+  SSweather.runWeather(choice, [z]);
   messageAdmins(`${usr(p)} started weather of type ${choice} on the z-level ${z}.`);
   adminLog(`${usr(p)} started weather of type ${choice} on the z-level ${z}.`);
 }

@@ -137,9 +137,9 @@ test("admin random verbs", async () => {
   assert.ok(adminChat.some((c) => c.includes("has created a command report")));
 
   // Weather on a chosen level
-  const weather = SSweather.active.size;
-  await run("run_weather", {}, "snow_storm", String(world.stationZ));
-  assert.equal(SSweather.active.size, weather + 1);
+  const weather = SSweather.processing.size;
+  await run("run_weather", {}, "/datum/weather/snow_storm", String(world.stationZ));
+  assert.equal(SSweather.processing.size, weather + 1);
 
   // Zombie infection in every human, then the cure
   await run("mass_zombie_infection", {}, "Yes");

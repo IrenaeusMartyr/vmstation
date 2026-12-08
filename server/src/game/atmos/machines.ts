@@ -270,20 +270,20 @@ export class GasAnalyzer extends Item {
   }
   private async barometer(user: Mob) {
     // Loaded here: the weather module pulls in the mobs, which load the atmos machinery
-    const { SSweather } = await import("../weather");
+    const { SSweather, WeatherStage } = await import("../weather");
     if (this.cooldown) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function is preparing itself.</span>`);
     const T = user.getTurf();
     if (!T) return;
     this.playSound("sound/effects/pop.ogg", 100, false);
     if (!T.area.outdoors) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function won't work indoors!</span>`);
-    const ongoing = [...SSweather.active].find((w) => w.levels.includes(T.z) && w.areas.has(T.area) && w.stage !== 4);
+    const ongoing = [...SSweather.processing].find((W) => W.barometerPredictable && W.impactedZLevels.includes(T.z) && W.areaType === T.area.type && W.stage !== WeatherStage.End);
     if (ongoing) {
-      if (ongoing.stage === 2 || ongoing.stage === 3) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function can't trace anything while the storm is ${ongoing.stage === 2 ? "already here!" : "winding down."}</span>`);
-      user.toChat(`<span class='notice'>The next ${escapeHtml(ongoing.t.name)} will hit in ${this.butchertime(Math.max(0, (ongoing.nextHitTime ?? Date.now()) - Date.now()) / 100)}.</span>`);
-      if (ongoing.t.aesthetic) user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function says that the next storm will breeze on by.</span>`);
+      if (ongoing.stage === WeatherStage.Main || ongoing.stage === WeatherStage.WindDown) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function can't trace anything while the storm is ${ongoing.stage === WeatherStage.Main ? "already here!" : "winding down."}</span>`);
+      user.toChat(`<span class='notice'>The next ${escapeHtml(ongoing.name)} will hit in ${this.butchertime(ongoing.nextHitTime - world.time)}.</span>`);
+      if (ongoing.aesthetic) user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function says that the next storm will breeze on by.</span>`);
     } else {
-      const next = SSweather.nextRandom.get(T.z);
-      const fixed = next ? (next - Date.now()) / 100 : -1;
+      const next = SSweather.nextHitByZlevel.get(T.z);
+      const fixed = next ? next - world.time : -1;
       if (fixed < 0) user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function was unable to trace any weather patterns.</span>`);
       else user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s barometer function says a storm will land in approximately ${this.butchertime(fixed)}.</span>`);
     }

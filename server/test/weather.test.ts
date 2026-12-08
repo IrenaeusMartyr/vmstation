@@ -1,4 +1,6 @@
-// Weather (datums/weather): stages, damage, protected areas and the screen tint
+// Weather (datums/weather, controllers/subsystem/weather.dm): the stages on their timers, the areas covered and
+// protected, weather_act() through SSweather, immunities, random weather on the levels with the type's trait, the
+// ash storm's looping sounds and the radiation storm's status displays
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -7,10 +9,11 @@ process.env.VMSTATION_ENV = "testing";
 test("weather", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { SSweather } = await import("../src/game/weather");
+  const { SSweather, WeatherStage } = await import("../src/game/weather");
+  const { SSticker } = await import("../src/game/ticker");
+  const { statusDisplays } = await import("../src/game/machinery/status_display");
   await bootGame();
-  // Stage timers would race a loaded machine, so the test advances stages itself
-  SSweather.dsToMs = 1e7;
+  (SSticker as any).phase = "playing";
   let hall: any = null;
   let maint: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
@@ -25,22 +28,38 @@ test("weather", async () => {
   const safe = world.spawn<any>("/mob/living/carbon/human", maint);
   safe.client = stub;
 
-  // The floor is lava: anyone on the bare floor burns
-  const lava = SSweather.run("floor_is_lava")!;
-  assert.ok(lava.areas.has(hall.area));
+  // The floor is lava: the typetree's vars, the station's areas but not space
+  const lava = SSweather.runWeather("/datum/weather/floor_is_lava");
+  assert.equal(lava.stage, WeatherStage.Startup);
+  assert.equal(lava.telegraphDuration, 150);
+  assert.ok(lava.weatherDuration >= 300 && lava.weatherDuration <= 600, "rolled between the bounds");
+  assert.ok(lava.impactedAreas.has(hall.area));
+  assert.ok(![...lava.impactedAreas].some((a: any) => a.isType("/area/space")), "space is protected");
+  // The stages run on the datum's own timers; the test steps through them
   lava.start();
-  assert.equal(lava.stage, 2, "main stage");
-  assert.ok(out.screens().includes("weather:lava"), "the view is tinted");
+  assert.equal(lava.stage, WeatherStage.Main);
+  assert.ok(out.screens().includes("weather:lava"), "the area's overlay");
   const burn = out.getFireLoss();
   SSweather.fire();
   assert.ok(out.getFireLoss() > burn, "the floor is lava");
+  // Immune mobs are left alone
+  out.weatherImmunities.push("lava");
+  const burnt = out.getFireLoss();
+  SSweather.fire();
+  assert.equal(out.getFireLoss(), burnt, "immune");
+  out.weatherImmunities = [];
   lava.windDown();
-  lava.end();
-  assert.ok(!SSweather.active.has(lava));
+  assert.equal(lava.end(), false);
+  assert.equal(lava.end(), true, "already ended");
+  assert.ok(!SSweather.processing.has(lava));
+  lava.qdel();
 
-  // Radiation storm: maintenance is shielded
-  const rad = SSweather.run("rad_storm")!;
-  assert.ok(rad.areas.has(hall.area) && !rad.areas.has(maint.area), "maintenance is protected");
+  // Radiation storm: maintenance is shielded, space isn't, and the status displays warn
+  const rad = SSweather.runWeather("radiation storm");
+  assert.equal(rad.type, "/datum/weather/rad_storm", "found by name");
+  assert.ok(rad.impactedAreas.has(hall.area) && !rad.impactedAreas.has(maint.area), "maintenance is protected");
+  assert.equal(statusDisplays.mode, "alert");
+  assert.equal(statusDisplays.picture, "radiation");
   rad.start();
   const r = Math.random;
   Math.random = () => 0.01;
@@ -48,5 +67,41 @@ test("weather", async () => {
   Math.random = r;
   assert.ok(out.radiation > 0 && safe.radiation === 0, "irradiated in the open, safe in maint");
   rad.end();
+  assert.equal(statusDisplays.mode, "shuttle");
+  rad.qdel();
+
+  // Random weather: lavaland is eligible for ash storms and emberfalls, and gets one straight away
+  const mining = world.levelsWithTrait("mining")[0];
+  if (mining) {
+    const weights = SSweather.eligibleZlevels.get(mining.z)!;
+    assert.deepEqual([...weights.entries()].sort(), [["/datum/weather/ash_storm", 90], ["/datum/weather/ash_storm/emberfall", 10]]);
+    const before = SSweather.processing.size;
+    SSweather.fire();
+    assert.equal(SSweather.processing.size, before + 1, "a storm comes");
+    assert.ok(!SSweather.eligibleZlevels.has(mining.z), "and the level waits for the next");
+    assert.ok((SSweather.nextHitByZlevel.get(mining.z) ?? 0) > world.time, "barometers know when");
+    const storm = [...SSweather.processing].find((W: any) => W.impactedZLevels.includes(mining.z)) as any;
+    assert.ok(storm.isType("/datum/weather/ash_storm"));
+    // A barometer outdoors on lavaland sees the storm coming (next_hit_time is never set, so it reads oddly)
+    const outside = mining.turfs.find((t: any) => t && t.area.type === "/area/lavaland/surface/outdoors" && !t.density);
+    if (outside) {
+      const miner = world.spawn<any>("/mob/living/carbon/human", outside);
+      const said: string[] = [];
+      miner.toChat = (m: string) => said.push(m);
+      const analyzer = world.spawn<any>("/obj/item/analyzer", outside);
+      miner.putInActiveHand(analyzer);
+      analyzer.altClick(miner);
+      await new Promise((r) => setTimeout(r, 50));
+      assert.ok(said.some((m) => /The next (ash storm|emberfall) will hit in/.test(m)), said.join("|"));
+      miner.qdel();
+    }
+    // The weak wind starts with the telegraph and gives way to the strong wind
+    assert.ok(storm.soundWo.outputAtoms.length && storm.soundWo.outputAtoms.every((a: any) => a.outdoors), "outdoor areas hear the outside wind");
+    storm.start();
+    assert.equal(storm.stage, WeatherStage.Main);
+    storm.end();
+    storm.qdel();
+  }
+  for (const W of [...SSweather.processing]) W.end();
   out.client = safe.client = null;
 });

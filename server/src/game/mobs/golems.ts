@@ -162,19 +162,24 @@ golem("titanium golem", { prefix: "Titanium", specialNames: ["Dioxide"], infoTex
   name: "Titanium Golem",
   fixedColor: "#ffffff",
   burnMod: 0.9,
-  onGain: (h) => setImmunities(h, ["ash"]),
-  onLose: (h) => setImmunities(h, []),
+  onGain: (h) => addImmunities(h, ["ash"]),
+  onLose: (h) => removeImmunities(h, ["ash"]),
 });
 golem("plastitanium golem", { prefix: "Plastitanium", infoText: "As a <span class='danger'>Plastitanium Golem</span>, you are immune to both ash storms and lava, and slightly more resistant to burn damage." }, {
   name: "Plastitanium Golem",
   fixedColor: "#888888",
   burnMod: 0.8,
   traits: [...GOLEM_TRAITS, Trait.Lavaproof],
-  onGain: (h) => setImmunities(h, ["ash", "lava"]),
-  onLose: (h) => setImmunities(h, []),
+  onGain: (h) => addImmunities(h, ["lava", "ash"]),
+  onLose: (h) => removeImmunities(h, ["ash", "lava"]),
 });
-function setImmunities(h: Human, list: string[]) {
-  (h as Human & { weatherImmunities?: string[] }).weatherImmunities = list;
+/** weather_immunities |= each */
+function addImmunities(h: Human, list: string[]) {
+  for (const x of list) if (!h.weatherImmunities.includes(x)) h.weatherImmunities.push(x);
+}
+/** weather_immunities -= each */
+function removeImmunities(h: Human, list: string[]) {
+  h.weatherImmunities = h.weatherImmunities.filter((x) => !list.includes(x));
 }
 golem("alloy golem", { prefix: "Alien", specialNames: ["Outsider", "Technology", "Watcher", "Stranger"], infoText: "As an <span class='danger'>Alloy Golem</span>, you are made of advanced alien materials: you are faster and regenerate over time. You are, however, only able to be heard by other alloy golems." }, {
   name: "Alien Alloy Golem",

@@ -688,6 +688,12 @@ export function isBlockedTurf(T: Turf, excludeMobs = false): boolean {
 }
 
 // ---- human ----
+/** FIRE_SUIT_MAX_TEMP_PROTECT and FIRE_HELM_MAX_TEMP_PROTECT: the heat firesuits and fire helmets are rated to */
+const FIRE_SUIT_MAX_TEMP_PROTECT = 30000;
+const FIRE_HELM_MAX_TEMP_PROTECT = 30000;
+/** THERMAL_PROTECTION_HEAD: the head's share of the body */
+const THERMAL_PROTECTION_HEAD = 0.3;
+
 export class Human extends Carbon {
   override canHoldItems() {
     return true;
@@ -1590,7 +1596,22 @@ export class Human extends Carbon {
     }
   }
 
-  override getArmor(zone: string, kind: string): number {
+  /** get_thermal_protection(): a rough measure of the heat a firesuit and fire helmet keep off */
+  getThermalProtection(): number {
+    let thermalProtection = 0;
+    const suit = this.slots.wear_suit as { maxHeatProtectionTemperature?: number } | null;
+    const head = this.slots.head as { maxHeatProtectionTemperature?: number } | null;
+    if (suit && (suit.maxHeatProtectionTemperature ?? 0) >= FIRE_SUIT_MAX_TEMP_PROTECT) thermalProtection += suit.maxHeatProtectionTemperature! * 0.7;
+    if (head && (head.maxHeatProtectionTemperature ?? 0) >= FIRE_HELM_MAX_TEMP_PROTECT) thermalProtection += head.maxHeatProtectionTemperature! * THERMAL_PROTECTION_HEAD;
+    return Math.floor(thermalProtection);
+  }
+
+  override getArmor(zone: string | null, kind: string): number {
+    // No zone: every bodypart's protection, averaged
+    if (!zone) {
+      const parts = this.bodyparts;
+      return parts.reduce((a, BP) => a + this.getArmor(BP.bodyZone, kind), 0) / Math.max(parts.length, 1);
+    }
     // add up armor from everything covering that zone. Close enough to tg's checkarmor
     const COVER: Record<string, number> = { head: 1, eyes: 1, mouth: 1, chest: 2, groin: 4, l_leg: 8, r_leg: 16, l_arm: 32, r_arm: 64, l_hand: 128, r_hand: 256, l_foot: 512, r_foot: 1024 };
     const bit = COVER[zone] ?? 2;
