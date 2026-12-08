@@ -12,7 +12,7 @@ import { Human } from "../mobs/human";
 import { launchPod, type SupplyPod } from "../cargo/supplypod";
 import { mindOf } from "../mind";
 import { registerUI } from "../ui";
-import { log, LogCategory } from "../../log";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 
@@ -146,7 +146,7 @@ export class HolyBeacon extends ChoiceBeacon {
     }
     super.spawnOption(choice, M);
     this.playSound("sound/effects/pray_chaplain.ogg", 40, true);
-    log(LogCategory.Game, `chaplain_armor: ${choice}`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "chaplain_armor", 1, choice);
     holyArmorType = choice;
   }
 }

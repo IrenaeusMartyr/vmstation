@@ -47,6 +47,7 @@ import { CultBlade } from "./cult_items";
 import { isServant } from "./clockcult";
 import { SpecialRole } from "./roles";
 import { Narsie } from "./narsie";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 const RUNE_COLOR_RED = "#FF0000";
@@ -1301,6 +1302,7 @@ export class RitualDagger extends CultBlade {
     for (const S of shields) if (!S.destroyed) S.qdel();
     const R = world.spawn<Rune>(runeToScribe, T, { keyword: chosenKeyword });
     user.toChat(`<span class='cult'>The ${e(R.cultistName.toLowerCase())} rune ${R.cultistDesc}</span>`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "cult_runes_scribed", 1, R.cultistName);
   }
 
   /** check_rune_turf() */

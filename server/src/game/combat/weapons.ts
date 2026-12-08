@@ -29,6 +29,7 @@ import { Cell } from "../power/cell";
 import { addFingerprint } from "../forensics";
 import { Igniter } from "../items/assembly";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 // ---- projectiles ----
 export class Projectile extends Obj {
@@ -486,6 +487,7 @@ export class Gun extends Item {
     if (this.recoil && user instanceof Living) world.fx({ kind: "shake", duration: 100 }, user);
     this.updateIcon();
     user.updateInhands();
+    SSblackbox.recordFeedback(FeedbackType.Tally, "gun_fired", 1, this.type);
   }
 
   harmful() {
@@ -940,6 +942,7 @@ export class Handcuffs extends Item {
     target.dropAllHeld();
     target.stopPulling();
     user.toChat(`<span class='notice'>You handcuff ${escapeHtml(target.name)}.</span>`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "handcuffs", 1, this.type);
     log(LogCategory.Attack, `${user.ckey}/${user.name} handcuffed ${target.ckey ?? "npc"}/${target.name}`);
   }
 }
@@ -968,6 +971,7 @@ export class Bola extends Item {
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} ensnares ${escapeHtml(c.name)}!</span>`);
     if (this.loc instanceof Mob) this.loc.unequip(this, true);
     c.equipToSlot(this, "legcuffed", true);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "handcuffs", 1, this.type);
     c.toChat(`<span class='userdanger'>${escapeHtml(this.name)} ensnares you!</span>`);
     if (this.knockdown) c.paralyze(this.knockdown);
     this.playSound("sound/effects/snap.ogg", 50, true);

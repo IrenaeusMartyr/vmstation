@@ -4,6 +4,7 @@ import { escapeHtml } from "../engine/atom";
 import { log, LogCategory } from "../log";
 import { ChatType } from "@vmstation/shared";
 import { commandName } from "./station_name";
+import { SSblackbox, FeedbackType } from "./blackbox";
 
 /** The kinds of priority announcement with their own header (priority_announce()'s type) */
 export enum AnnounceType {
@@ -86,6 +87,7 @@ export function setSecurityLevel(level: SecLevel) {
       minorAnnounce(t.up, "Attention! Delta security level reached!", true);
       break;
   }
+  SSblackbox.recordFeedback(FeedbackType.Tally, "security_level_changes", 1, level);
   world.events.emit("securityLevel", level);
 }
 

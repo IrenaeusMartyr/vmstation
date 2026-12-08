@@ -12,6 +12,7 @@ import { registerType } from "../../engine/registry";
 import { Subsystem, Master } from "../../controllers/master";
 import { Paper } from "../items/paperwork";
 import { investigateLog, InvestigateSubject } from "../investigate";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** EXPORT_CARGO and friends */
 export const EXPORT_CARGO = 1;
@@ -153,6 +154,7 @@ export class Export {
     if (!dryRun) {
       if (elastic) this.cost *= Math.E ** (-1 * this.kElasticity * amount);
       if (this.is("/datum/export/seed")) discoveredPlants.set(o.type, Number((o as Thing & { potency?: number }).potency ?? 0));
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "export_sold_cost", 1, [o.type, String(cost)]);
     }
     return true;
   }

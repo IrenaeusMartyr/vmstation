@@ -13,10 +13,10 @@ import { Human } from "../mobs/human";
 import { Stack } from "../items/items";
 import { ReagentContainer } from "../reagents/containers";
 import { registerUI, openUI, type UIHost } from "../ui";
-import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { LoopingSound } from "../looping_sound";
 import { Intent } from "../../engine/mob";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 // ---- personal crafting ----
 interface Recipe {
@@ -127,10 +127,12 @@ async function craft(user: Mob, r: Recipe) {
   }
   for (let i = 0; i < r.resultAmount; i++) {
     const made = world.spawn(r.result, user.getTurf());
-    if (i === 0) made.checkParts(parts);
+    if (i === 0) {
+      made.checkParts(parts);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "object_crafted", 1, made.type);
+    }
     if (made instanceof Item && i === 0) user.putInHands(made);
   }
-  log(LogCategory.Game, `${user.ckey} crafted ${r.name}`);
 }
 
 export function openCrafting(user: Mob) {
@@ -202,7 +204,7 @@ export class Microwave extends Machinery {
         const cooked = (resolvedVars(c.type).cookedType as any)?.$type;
         if (typeof cooked === "string" && typeExists(cooked)) {
           const out = world.spawn(cooked, this.getTurf());
-          void out;
+          if (c.isType("/obj/item/reagent_containers/food/snacks")) SSblackbox.recordFeedback(FeedbackType.Tally, "food_made", 1, out.type);
           c.qdel();
         } else if (c instanceof ReagentContainer && !c.isType("/obj/item/reagent_containers/food/snacks")) {
           c.reagents?.heat(40);

@@ -14,6 +14,7 @@ import { ReagentMethod } from "./reagent";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import { Intent } from "../../engine/mob";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const GROSS = 1024; // foodtype flags from the original
 const TOXIC = 2048;
@@ -364,6 +365,12 @@ export class Snack extends Food {
   junkiness = 0;
   bonusReagents: Record<string, number> | null = null;
   override volume = 50;
+
+  /** CheckParts(): food made by crafting */
+  override checkParts(parts: Atom[]): void {
+    super.checkParts(parts);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "food_made", 1, this.type);
+  }
 
   /** Nutriment and vitamins carry what the food tastes of */
   protected override addInitialReagents(): void {

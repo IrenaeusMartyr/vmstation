@@ -23,6 +23,7 @@ import { IdCard } from "../items/items";
 import { log, LogCategory } from "../../log";
 import { ACCESS } from "../access";
 import { ChatType } from "@vmstation/shared";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 const op = (operation: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<A href='#' data-act='${operation}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</A>`;
@@ -487,6 +488,7 @@ export class CommsConsole extends Computer implements UIHost {
   requestEvac(user: Mob, reason: string) {
     if (reason.length < CALL_SHUTTLE_REASON_LENGTH) return user.toChat("You must provide a reason.");
     if (SSshuttle.call(reason.slice(0, 500), `${user.ckey}/${user.name}`)) {
+      SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_reason", 1, reason);
       this.notifyAdmins(user, `called the shuttle: ${reason}`);
       statusDisplays.mode = "shuttle";
     }

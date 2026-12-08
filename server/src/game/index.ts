@@ -105,7 +105,7 @@ import "./antag/gang";
 import "./antag/blob/index";
 import "./station_state";
 import "./roundend";
-import "./mobs/silicon";
+import { Cyborg } from "./mobs/silicon";
 import "./cargo/cargo";
 import "./station_goals/goals";
 import "./station_goals/bsa";
@@ -494,6 +494,7 @@ import { showLoginMessages } from "./client_verbs";
 import "./vote";
 import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
 import { Human } from "./mobs/human";
+import { SSblackbox } from "./blackbox";
 
 registerType("/datum", Datum);
 registerType("/atom", Atom);
@@ -634,23 +635,6 @@ game.playerDisconnected = (p: Player) => {
 
 game.statTabs = (p: Player) => statTabsFor(p);
 
-/** SSblackbox's playtime half: ten minutes of exp for everyone not AFK every ten minutes, skipping the roundstart fire */
-class PlaytimeSubsystem extends Subsystem {
-  override name = "playtime";
-  override wait = 6000;
-  override priority = 80;
-  private triggertime = 0;
-  override init() {
-    this.triggertime = world.time;
-  }
-  override fire() {
-    if (!settings.game.useExpTracking) return;
-    if (world.time > this.triggertime + 3000) updateExp(world.players, 10);
-    db.saveMemory();
-  }
-}
-Master.add(new PlaytimeSubsystem());
-
 /** Keeps orbiting ghosts glued to what they're orbiting */
 class GhostSubsystem extends Subsystem {
   override name = "orbit";
@@ -662,14 +646,14 @@ class GhostSubsystem extends Subsystem {
 }
 Master.add(new GhostSubsystem());
 
+// SSblackbox.ReportDeath(): a human's death once the round has started, a cyborg's always
+world.events.on("mobDeath", (m: Mob) => {
+  if ((m instanceof Human && (SSticker.phase === "playing" || SSticker.phase === "ending")) || m instanceof Cyborg) SSblackbox.reportDeath(m);
+});
+
 world.events.on("mobDeath", (m: Mob) => {
   if (!(m instanceof Human) || !m.ckey) return;
   const t = m.getTurf();
-  void db.logDeath({
-    roundId: SSticker.roundId, pod: t?.area.name ?? "?", x: t?.x ?? 0, y: t?.y ?? 0, z: t?.z ?? 0, name: m.realName, job: m.job ?? "?", ckey: m.ckey,
-    brute: Math.round(m.getBruteLoss()), brain: Math.round(m.brainLoss), fire: Math.round(m.getFireLoss()), oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss),
-    clone: Math.round(m.cloneLoss), stamina: Math.round(m.getStaminaLoss()), suicide: m.suiciding,
-  });
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
   // Original: the dead get told too, so they can come and point and laugh
   if (!m.suiciding) deadchatBroadcast(` has died at ${t?.area.name ?? "?"}.`, m.realName, { follow: m, type: "deathrattle" });

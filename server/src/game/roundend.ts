@@ -31,6 +31,7 @@ import { registerUI } from "./ui";
 import { addVerb } from "./verbs";
 import { displayTimeText } from "./util";
 import { allAntagHuds } from "./antag/antag_hud";
+import { SSblackbox, FeedbackType } from "./blackbox";
 
 /** The popcount gather_roundend_feedback() hands to the survivor report */
 interface Popcount {
@@ -40,43 +41,20 @@ interface Popcount {
   stationIntegrity: number;
 }
 
-/** SSblackbox.first_death: the first non-suicide death of a player this round */
-interface FirstDeath {
-  name: string;
-  role: string | null;
-  area: string;
-  damage: string;
-  lastWords: string | null;
-}
 
 /** Where each client's last round end report is kept between rounds (roundend_report_file()) */
 const REPORT_DIR = path.join(DATA, "runtime", "roundend_reports");
 const FOURSPACES = "&nbsp;&nbsp;&nbsp;&nbsp;";
 
-let firstDeath: FirstDeath | null = null;
 /** GLOB.common_report and GLOB.survivor_report */
 let commonReport = "";
 let survivorReportText = "";
 
 world.events.on("roundStart", () => {
-  firstDeath = null;
   commonReport = "";
   survivorReportText = "";
 });
 
-/** ReportDeath(): remember the round's first death of a player for the survivor report */
-world.events.on("mobDeath", (L: Mob) => {
-  if (SSticker.phase !== "playing" || !(L instanceof Human || L instanceof Cyborg)) return;
-  if (!L.ckey || !L.mind || L.suiciding || firstDeath) return;
-  const T = L.getTurf();
-  firstDeath = {
-    name: L.realName === L.name ? L.realName : `${L.realName} as ${L.name}`,
-    role: L.mind.assignedRole,
-    area: T ? `${T.area.name} (${T.x}, ${T.y}, ${T.z})` : "nullspace",
-    damage: `<font color='#FF5555'>${L.getBruteLoss()}</font>/<font color='orange'>${L.getFireLoss()}</font>/<font color='lightgreen'>${L.toxLoss}</font>/<font color='lightblue'>${L.oxyLoss}</font>/<font color='pink'>${L.cloneLoss}</font>`,
-    lastWords: L.lastWords ?? null,
-  };
-});
 
 /** EMERGENCY_ESCAPED_OR_ENDGAMED */
 function stationEvacuated(): boolean {
@@ -161,7 +139,10 @@ function gatherRoundendFeedback(): Popcount {
   const integrity = stationIntegrity();
   fileData["additional data"]["station integrity"] = integrity;
   writeLogJson("round_end_data.json", fileData);
-  log(LogCategory.Game, `round end stats: ${survivors} survivors, ${escapees} escapees, ${SSticker.joinedPlayers.size} players, ${SSticker.joinedPlayers.size - survivors} dead`);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "round_end_stats", survivors, ["survivors", "total"]);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "round_end_stats", escapees, ["escapees", "total"]);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "round_end_stats", SSticker.joinedPlayers.size, ["players", "total"]);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "round_end_stats", SSticker.joinedPlayers.size - survivors, ["players", "dead"]);
   return { survivors, escapees, shuttleEscapees, stationIntegrity: integrity };
 }
 
@@ -169,7 +150,6 @@ function gatherRoundendFeedback(): Popcount {
 function gatherAntagData(): void {
   let teamGid = 1;
   const teamIds = new Map<unknown, number>();
-  const records: Record<string, unknown>[] = [];
   for (const A of allAntags) {
     if (!A.owner) continue;
     const team = A.getTeam();
@@ -178,7 +158,7 @@ function gatherAntagData(): void {
       if (!teamIds.has(team)) teamIds.set(team, teamGid++);
       teamInfo = { type: team.type, name: team.name, id: teamIds.get(team) };
     }
-    records.push({
+    SSblackbox.recordFeedback(FeedbackType.Associative, "antagonists", 1, {
       key: A.owner.key,
       name: A.owner.name,
       antagonist_type: A.type,
@@ -187,7 +167,6 @@ function gatherAntagData(): void {
       team: teamInfo,
     });
   }
-  writeLogJson("antagonists.json", records);
 }
 
 /** record_nuke_disk_location(): where the nuclear disk ended up, and who had it */
@@ -201,7 +180,7 @@ function recordNukeDiskLocation(): void {
   let outer = N;
   while (outer.loc && !outer.loc.isType("/turf") && !(outer instanceof Living)) outer = outer.loc;
   if (outer !== N) data.holder = outer instanceof Living ? outer.realName : outer.name;
-  writeLogJson("roundend_nukedisk.json", data);
+  SSblackbox.recordFeedback(FeedbackType.Associative, "roundend_nukedisk", 1, data);
 }
 
 /** gather_newscaster(): the round's news channels, stories, comments and the wanted notice */
@@ -299,8 +278,8 @@ function survivorReport(popcount: Popcount): string {
       parts.push(`${FOURSPACES}(on emergency shuttle): <B>${popcount.shuttleEscapees} (${percent(popcount.shuttleEscapees)}%)</B>`);
     }
     parts.push(`${FOURSPACES}Survival Rate: <B>${popcount.survivors} (${percent(popcount.survivors)}%)</B>`);
-    if (firstDeath) {
-      const ded = firstDeath;
+    if (SSblackbox.firstDeath) {
+      const ded = SSblackbox.firstDeath;
       parts.push(`${FOURSPACES}First Death: <b>${e(ded.name)}, ${e(ded.role ?? "")}, at ${e(ded.area)}. Damage taken: ${ded.damage}.${ded.lastWords ? ` Their last words were: "${e(ded.lastWords)}"` : ""}</b>`);
     } else {
       parts.push(`${FOURSPACES}<i>Nobody died this shift!</i>`);
@@ -396,6 +375,8 @@ function declareCompletion(): void {
   log(LogCategory.Game, "Antagonists at round end were...");
   for (const [antagName, L] of totalAntagonists) log(LogCategory.Game, `${antagName}s :${L.join(", ")}.`);
   gatherNewscaster();
+  // Stop collecting feedback during grifftime
+  SSblackbox.seal();
 }
 
 world.events.on("declareCompletion", declareCompletion);

@@ -539,11 +539,12 @@ class Database {
     return (await this.query<{ display_name: string }>(`SELECT display_name FROM ${this.t("player")} WHERE ckey = ?`, [ckey]))[0]?.display_name ?? null;
   }
 
+  /** The original binds the suicide flag under a misspelt name, so it is never recorded and the column keeps its default */
   async logDeath(d: Record<string, unknown>) {
     await this.exec(
-      `INSERT INTO ${this.t("death")} (round_id, tod, pod, x_coord, y_coord, z_coord, name, job, byondkey, bruteloss, brainloss, fireloss, oxyloss, toxloss, cloneloss, staminaloss, last_words, suicide)
-       VALUES (?, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [d.roundId, d.pod, d.x, d.y, d.z, d.name, d.job, d.ckey, d.brute, d.brain, d.fire, d.oxy, d.tox, d.clone, d.stamina, d.lastWords ?? null, d.suicide ? 1 : 0],
+      `INSERT INTO ${this.t("death")} (round_id, tod, pod, x_coord, y_coord, z_coord, name, job, special, byondkey, lakey, bruteloss, brainloss, fireloss, oxyloss, toxloss, cloneloss, staminaloss, last_words)
+       VALUES (?, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [d.roundId, d.pod, d.x, d.y, d.z, d.name, d.job, d.special, d.ckey, d.lakey, d.brute, d.brain, d.fire, d.oxy, d.tox, d.clone, d.stamina, d.lastWords],
     );
   }
 

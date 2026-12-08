@@ -33,6 +33,7 @@ import { pick, prob, rand, shuffle } from "../util";
 import { ChatType } from "@vmstation/shared";
 import { ShuttleLoan } from "./shuttle_loan";
 import { RoundEvent, durationDs, getActivePlayerCount, runningEvents } from "./round_event";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** /datum/round_event_control */
 export interface EventControl {
@@ -576,6 +577,7 @@ class EventSubsystem extends Subsystem {
       const E = new e.event();
       E.currentPlayers = getActivePlayerCount(true, true, true);
       E.control = { name: e.name, alertObservers: alert, refund: () => this.counts.set(e.id, Math.max(0, (this.counts.get(e.id) ?? 0) - 1)) };
+      SSblackbox.recordFeedback(FeedbackType.Tally, "event_ran", 1, E.typePath());
       E.run();
       E.process();
     } catch (err) {
@@ -622,4 +624,5 @@ registerUI("eventcontrol", (p, action, params) => {
   }
   SSevents.triggering.delete(e.id);
   messageAdmins(`${p.ckey} cancelled event ${e.name}.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "event_admin_cancelled", 1, (resolvedVars(e.path).typepath as { $type?: string } | null)?.$type);
 });

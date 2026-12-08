@@ -15,6 +15,7 @@ import { log, LogCategory } from "../../log";
 import { type Spell, createSpell, spellsOf, mindAddSpell } from "../spells/spell";
 import { rightAndWrong, curseOfMadness, summonEvents } from "./wizard";
 import { Apprentice } from "./wizard";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
@@ -90,9 +91,11 @@ export class SpellbookEntry {
       }
       aspell.updateButtonIcon();
       if (aspell.spellLevel >= aspell.levelMax) user.toChat("<span class='warning'>This spell cannot be strengthened any further!</span>");
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "wizard_spell_improved", 1, [this.name, String(aspell.spellLevel)]);
       return true;
     }
     // Not known yet: learn it
+    SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     mindAddSpell(user, S);
     this.S = null;
     user.toChat(`<span class='notice'>You have learned ${e(S.name)}.</span>`);
@@ -152,6 +155,7 @@ export class ItemEntry extends SpellbookEntry {
   onBuy: ((user: Human) => void) | null = null;
   override buy(user: Human) {
     world.spawn(this.itemPath, user.getTurf());
+    SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     this.onBuy?.(user);
     return true;
   }
@@ -191,6 +195,7 @@ class SummonGhosts extends SummonEntry {
   override desc = "Spook the crew out by making them see dead people. Be warned, ghosts are capricious and occasionally vindicative, and some will use their incredibly minor abilities to frustrate you.";
   override cost = 0;
   override buy(user: Human) {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     world.events.emit("summonGhosts");
     this.active = true;
     user.toChat("<span class='notice'>You have cast summon ghosts!</span>");
@@ -202,6 +207,7 @@ class SummonGuns extends SummonEntry {
   override name = "Summon Guns";
   override desc = "Nothing could possibly go wrong with arming a crew of lunatics just itching for an excuse to kill you. There is a good chance that they will shoot each other first.";
   override buy(user: Human) {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     rightAndWrong("guns", user, 10);
     this.active = true;
     world.playSound(user.getTurf()!, "sound/magic/castsummon.ogg", 50, true);
@@ -213,6 +219,7 @@ class SummonMagic extends SummonEntry {
   override name = "Summon Magic";
   override desc = "Share the wonders of magic with the crew and show them why they aren't to be trusted with it at the same time.";
   override buy(user: Human) {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     rightAndWrong("magic", user, 10);
     this.active = true;
     world.playSound(user.getTurf()!, "sound/magic/castsummon.ogg", 50, true);
@@ -225,6 +232,7 @@ class SummonEvents extends SummonEntry {
   override desc = "Give Murphy's law a little push and replace all events with special wizard ones that will confound and confuse everyone. Multiple castings increase the rate of these events.";
   times = 0;
   override buy(user: Human) {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     summonEvents();
     this.times++;
     world.playSound(user.getTurf()!, "sound/magic/castsummon.ogg", 50, true);
@@ -242,6 +250,7 @@ class CurseOfMadnessEntry extends SummonEntry {
   override desc = "Curses the station, warping the minds of everyone inside, causing lasting traumas. Warning: this spell can affect you if not cast from a safe distance.";
   override cost = 4;
   override async buy(user: Human) {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     this.active = true;
     const message = (await prompts.text(user, "Whispers of Madness", "Whisper a secret truth to drive your victims to madness.", 1024))?.replace(/[<>]/g, "").trim();
     if (!message) return false;

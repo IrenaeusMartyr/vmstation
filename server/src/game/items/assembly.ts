@@ -4,6 +4,7 @@
 // (wires.ts), or fitted to a bomb, grenade or transfer valve, which then hears its pulses. Signalers talk over
 // SSradio by frequency and code, timers count down and go off, proximity sensors go off when something moves near
 // them once armed, and igniters spark and heat their tile.
+import { resolvedVars } from "../../engine/typetree";
 import { logSignaler } from "../../admin/secrets_logs";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -18,6 +19,7 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { doSparks } from "../effects/effects";
 import { SSradio, Signal, RADIO_SIGNALER, type RadioFrequency } from "../radio_frequency";
 import { log, LogCategory } from "../../log";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** Something an assembly (or assembly holder) is fitted to, which hears its pulses (the holder's master) */
 export interface PulseTarget {
@@ -535,6 +537,7 @@ export class AssemblyHolder extends Item {
     this.attach(A, user);
     this.attach(A2, user);
     this.name = `${A.name}-${A2.name} assembly`;
+    SSblackbox.recordFeedback(FeedbackType.Tally, "assembly_made", 1, `${resolvedVars(A.type).name}-${resolvedVars(A2.type).name}`);
     this.updateIcon();
   }
   /** attach() */

@@ -20,6 +20,7 @@ import { messageAdmins } from "./announce";
 import { rangedTarget } from "./effects/edge";
 import { SmokeSpread } from "./effects/smoke";
 import { pick, pickWeight, rand } from "./util";
+import { SSblackbox, FeedbackType } from "./blackbox";
 
 const EXPLOSION_THROW_SPEED = 4;
 /** EXPLODE_DEVASTATE, EXPLODE_HEAVY, EXPLODE_LIGHT */
@@ -129,6 +130,10 @@ function runExplosion(id: number, epicenter: Turf, devastationRange: number, hea
   const x0 = epicenter.x;
   const y0 = epicenter.y;
   const z0 = epicenter.z;
+  SSblackbox.recordFeedback(FeedbackType.Associative, "explosion", 1, {
+    dev: devastationRange, heavy: heavyImpactRange, light: lightImpactRange, flash: flashRange, flame: flameRange, orig_dev: origDev, orig_heavy: origHeavy, orig_light: origLight,
+    x: x0, y: y0, z: z0, area: epicenter.area?.type, time: new Date().toISOString().slice(0, 19).replace("T", " "),
+  });
 
   // Sounds: the closer you are the louder, a distant rumble for the big ones, and the camera shakes
   // 3/7/14 works out to 80 + 35

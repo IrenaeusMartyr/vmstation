@@ -19,6 +19,7 @@ import { airOf, airUpdateTurf, initTurfAir } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
 import { OpenTurf } from "../turfs/turfs";
 import { readJson } from "../../util/json";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const ANGLE: Record<number, number> = { [NORTH]: 0, [EAST]: 90, [SOUTH]: 180, [WEST]: 270 };
 const DIR_AT: Record<number, number> = { 0: NORTH, 90: EAST, 180: SOUTH, 270: WEST };
@@ -161,6 +162,7 @@ export class Shuttle {
         if (thing instanceof Living) {
           thing.toChat("<span class='userdanger'>You are crushed by the arriving shuttle!</span>");
           log(LogCategory.Attack, `${thing.ckey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
+          SSblackbox.recordFeedback(FeedbackType.Tally, "shuttle_gib", 1, thing.type);
           thing.gib();
         } else thing.qdel();
       }

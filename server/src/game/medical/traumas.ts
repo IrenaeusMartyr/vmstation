@@ -21,6 +21,7 @@ import { pick, prob, rand } from "../util";
 import { escapeHtml } from "../../engine/atom";
 import { log, LogCategory } from "../../log";
 import { secludedLocation } from "../components/stationloving";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export const TRAUMA_RESILIENCE_BASIC = 1, TRAUMA_RESILIENCE_SURGERY = 2, TRAUMA_RESILIENCE_LOBOTOMY = 3, TRAUMA_RESILIENCE_MAGIC = 4, TRAUMA_RESILIENCE_ABSOLUTE = 5;
 const LIMITS: Record<number, number> = { 1: 3, 2: 2, 3: 3, 4: 3, 5: Infinity };
@@ -95,6 +96,7 @@ export function gainTrauma(h: Human, path: string, resilience?: number, data: Re
   traumasOf(h).push(t);
   behaviour(t)?.gain?.(t);
   if (t.gainText) h.toChat(t.gainText);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "traumas", 1, path);
   return t;
 }
 

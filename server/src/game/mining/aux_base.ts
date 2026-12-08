@@ -21,6 +21,8 @@ import { minorAnnounce } from "../announce";
 import { registerUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
+import { isMiningLevel } from "../levels";
 
 const ZONE_SET = 0, BAD_ZLEVEL = 1, BAD_AREA = 2, BAD_COORDS = 3, BAD_TURF = 4;
 const AUX_AREA = "/area/shuttle/auxillary_base";
@@ -104,6 +106,11 @@ export class AuxBaseConsole extends Computer implements UIHost {
         SSshuttle.moveToTransit(sh);
         this.addTimer(() => {
           SSshuttle.moveToDock(sh, dest);
+          // afterShuttleMove(): the console that came down with the base logs where it landed
+          for (const c of world.instancesOf(AuxBaseConsole)) {
+            const T = c.getTurf();
+            if (T && T.area.type.startsWith(AUX_AREA) && isMiningLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Associative, "colonies_dropped", 1, { x: T.x, y: T.y, z: T.z });
+          }
           this.launching = false;
           for (const c of world.instancesOf(AuxBaseConsole)) c.setMiningMode();
           updateUIs(this);

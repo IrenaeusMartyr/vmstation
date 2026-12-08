@@ -24,6 +24,7 @@ import { Human } from "./mobs/human";
 import { isCultist } from "./antag/cult";
 import { religion } from "./religion/religion";
 import { R_ADMIN, R_FUN } from "../admin/rights";
+import { SSblackbox, FeedbackType } from "./blackbox";
 
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
@@ -96,9 +97,11 @@ async function inputColour(p: Player, title: string, prompt: string): Promise<st
 async function colorOoc(p: Player): Promise<void> {
   if (!p.checkRights(R_ADMIN)) return;
   const colour = await inputColour(p, "OOC color", "Please select your OOC color.");
-  if (!colour) return;
-  p.prefs.ooccolor = sanitizeOoccolor(colour);
-  saveAll(p);
+  if (colour) {
+    p.prefs.ooccolor = sanitizeOoccolor(colour);
+    saveAll(p);
+  }
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Set OOC Color");
 }
 
 /** set_ooc(): "Set Player OOC Color", the colour every player's OOC is drawn in */

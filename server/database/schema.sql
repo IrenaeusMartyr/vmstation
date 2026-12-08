@@ -236,3 +236,13 @@ CREATE TABLE IF NOT EXISTS `SS13_feedback` (
   `json` JSON NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `SS13_legacy_population` (
+  `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `playercount` INT(11) NULL,
+  `admincount` INT(11) NULL,
+  `time` DATETIME NOT NULL,
+  `server_port` SMALLINT(5) UNSIGNED NOT NULL,
+  `round_id` INT(11) UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

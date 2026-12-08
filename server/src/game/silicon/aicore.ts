@@ -20,6 +20,7 @@ import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { rand } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 
@@ -260,6 +261,7 @@ export class AICore extends Structure implements AiTransferTarget {
     if (brain.laws.type !== "/datum/ai_laws/ratvar") world.events.emit("removeServantOfRatvar", B, true);
     const A = createAI(T, brain.overridesAicoreLaws ? brain.laws : this.laws, B);
     if (A && brain.forceReplaceAiName) A.name = A.realName = brain.replacementAiName();
+    SSblackbox.recordFeedback(FeedbackType.Amount, "ais_created", 1);
     this.qdel();
   }
 

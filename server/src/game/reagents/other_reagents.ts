@@ -40,6 +40,7 @@ import { CLEAN_STRENGTH_BLOOD } from "../forensics";
 import { livingSay } from "../speech";
 import { log, LogCategory } from "../../log";
 import { prob, rand, pick, clamp, pTheir } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** YUCK_PUKE_CYCLES: every third cycle is a puke */
 const YUCK_PUKE_CYCLES = 3;
@@ -1068,6 +1069,7 @@ function gorillize(C: Carbon): void {
     return;
   }
   C.notransform = true;
+  SSblackbox.recordFeedback(FeedbackType.Amount, "gorillas_created", 1);
   C.paralyze(1);
   const items: (Item | null)[] = [...C.held, ...(C instanceof Human ? Object.values(C.slots) : [])];
   for (const W of items) {

@@ -34,6 +34,7 @@ import { game } from "../hooks";
 import { AiLaws, makeLaws, ionnum } from "../silicon/laws";
 import { transferMind, ghostOf } from "./observer";
 import type { MMI } from "../silicon/mmi";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 
 // requires_power
@@ -1756,7 +1757,8 @@ export class Cyborg extends Silicon {
     this.toChat(`<span class='notice'>Module selected: ${escapeHtml(name)}.</span>`);
   }
   /** transform_to(): a new module, its tools built from basic_modules (and emag_modules if emagged) */
-  transformTo(path: string) {
+  /** transform_to(), or with rebuild only rebuild_modules() for the emag tools */
+  transformTo(path: string, rebuild = false) {
     const v = resolvedVars(path);
     for (const it of this.moduleItems) if (!this.addedModules.includes(it)) it.qdel();
     this.held = [null, null];
@@ -1773,6 +1775,7 @@ export class Cyborg extends Silicon {
       // do_transform_animation(): a moment of drilling and welding
       this.playSound(pick(["sound/items/drill_use.ogg", "sound/items/jaws_cut.ogg", "sound/items/jaws_pry.ogg", "sound/items/welder.ogg", "sound/items/ratchet.ogg"]), 80, true, -1);
     }
+    if (!rebuild) SSblackbox.recordFeedback(FeedbackType.Tally, "cyborg_modules", 1, String(v.name ?? ""));
   }
   addModuleItem(it: Item, added = false) {
     if (it.destroyed) return;
@@ -1796,7 +1799,7 @@ export class Cyborg extends Silicon {
   /** SetEmagged(): the module's emag tools come and go */
   setEmagged(on: boolean) {
     this.emagged = on;
-    if (this.module) this.transformTo(this.modulePath);
+    if (this.module) this.transformTo(this.modulePath, true);
   }
   /** ResetModule(): back to no module, upgrades come out */
   resetModule() {

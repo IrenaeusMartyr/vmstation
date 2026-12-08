@@ -17,6 +17,7 @@ import { doSparks } from "../effects/effects";
 import { pick, prob, rand } from "../util";
 import { Reagents } from "../reagents/holder";
 import { log, LogCategory } from "../../log";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export const SLIME_EVOLUTION_THRESHOLD = 10;
 const FRIENDSHIP = { FOLLOW: 3, STOPEAT: 5, STOPEAT_NOANGRY: 7, STOPCHASE: 4, STOPCHASE_NOANGRY: 6, STAY: 3, ATTACK: 8 };
@@ -421,6 +422,7 @@ export class Slime extends SimpleAnimal {
       if (i !== 1) m.step(pick(CARDINALS));
       m.friends = new Map(this.friends);
       m.mutationChance = Math.min(100, Math.max(0, this.mutationChance + rand(-5, 5)));
+      SSblackbox.recordFeedback(FeedbackType.Tally, "slime_babies_born", 1, m.colour);
       babies.push(m);
     }
     const heir = pick(babies);

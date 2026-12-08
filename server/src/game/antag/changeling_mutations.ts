@@ -77,6 +77,7 @@ abstract class OrganicWeapon extends ChangelingPower {
       user.toChat(`<span class='warning'>${e(held.name)} is stuck to your hand, you cannot grow a ${this.weaponNameSimple} over it!</span>`);
       return null;
     }
+    super.stingAction(user, null);
     // The arm comes back before it changes
     if (regenerateLimb(user, user.activeHand === 1 ? "r_arm" : "l_arm", true)) {
       user.visibleMessage(`<span class='warning'>${e(user.name)}'s missing arm reforms, making a loud, grotesque sound!</span>`, "<span class='userdanger'>Your arm regrows, making a loud, crunchy sound and giving you great pain!</span>", RIPPING);
@@ -435,6 +436,7 @@ abstract class OrganicSuit extends ChangelingPower {
       user.toChat(`<span class='warning'>${e(head.name)} is stuck on your head, you cannot grow a ${this.helmetNameSimple} over it!</span>`);
       return false;
     }
+    super.stingAction(user, null);
     const T = user.getTurf();
     for (const I of [head, suit]) {
       if (!I) continue;

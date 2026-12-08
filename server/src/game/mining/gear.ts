@@ -20,6 +20,7 @@ import { Portal, tryMoveAdjacent } from "../effects/portals";
 import { Stack } from "../items/items";
 import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 
@@ -50,6 +51,7 @@ export class LazarusInjector extends Item {
     }
     this.loaded = false;
     user.visibleMessage(`<span class='notice'>${e(user.name)} injects ${e(target.name)} with ${e(this.name)}, reviving it.</span>`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "lazarus_injector", 1, target.type);
     this.playSound("sound/effects/refill.ogg", 50, true);
     this.iconState = "lazarus_empty";
   }
@@ -96,6 +98,7 @@ export class WormholeJaunter extends Item {
   override type = "/obj/item/wormhole_jaunter";
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='notice'>${e(user.name)} activates the ${e(this.name)}!</span>`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "jaunter", 1, "User");
     this.activate(user, true);
   }
   turfCheck(user: Mob) {
@@ -134,6 +137,7 @@ export class WormholeJaunter extends Item {
     if (!m?.isType("/mob") || !this.wornOnBelt(m)) return;
     if (severity === 1 || (severity === 2 && prob(50))) {
       m.visibleMessage(`<span class='warning'>${e(this.name)} overloads and activates!</span>`);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "jaunter", 1, "EMP");
       this.activate(m, false);
     }
   }
@@ -141,6 +145,7 @@ export class WormholeJaunter extends Item {
   chasmReact(user: Mob) {
     if (this.wornOnBelt(user)) {
       user.toChat(`Your ${e(this.name)} activates, saving you from the chasm!`);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "jaunter", 1, "Chasm");
       this.activate(user, false);
       return true;
     }

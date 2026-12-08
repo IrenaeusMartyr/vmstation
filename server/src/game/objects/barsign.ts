@@ -9,6 +9,7 @@ import { world } from "../../engine/world";
 import { Structure } from "./structures";
 import { Stack } from "../items/items";
 import { registerUI } from "../ui";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 interface SignDef { path: string; name: string | null; icon: string; desc: string; hidden: boolean; renameArea: boolean }
@@ -59,7 +60,9 @@ export class BarSign extends Structure {
   pick(user: Mob, path: string) {
     if (this.broken || !this.allowed(user)) return;
     const d = barSigns().find((x) => x.path === path);
-    if (d) this.chosen = this.setSign(d);
+    if (!d) return;
+    this.chosen = this.setSign(d);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "barsign_picked", 1, d.path);
   }
   override screwdriverAct(user: Mob) {
     if (!this.panelOpen) {

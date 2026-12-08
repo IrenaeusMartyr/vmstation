@@ -27,6 +27,8 @@ import { readJson } from "../../util/json";
 import { parentOf, resolvedVars } from "../../engine/typetree";
 import path from "node:path";
 import { toggleGlassesColour } from "../client_colour";
+import { isStationLevel } from "../levels";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 // ---- clothing ----
 export class Clothing extends Item {
@@ -668,11 +670,28 @@ export class Shard extends Item {
     this.iconState = ["large", "medium", "small"][Math.floor(Math.random() * 3)];
     this.pixelX = Math.floor(Math.random() * 16) - 8;
     this.pixelY = Math.floor(Math.random() * 16) - 8;
+    const T = this.getTurf();
+    if (T && isStationLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_created", 1, this.name);
   }
   /** Crossed(): a crunch underfoot (quieter with TRAIT_LIGHT_STEP), and the caltrop component at its force */
   override crossed(thing: import("../../engine/movable").Movable) {
     if (thing instanceof Living && hasGravity(this.getTurf())) this.playSound("sound/effects/glass_step.ogg", thing.hasTrait("light_step" as Trait) ? 30 : 50, true);
     caltropCrossed(this, thing, this.force);
+  }
+}
+
+/** /obj/item/trash: the station's litter, counted as it's made and cleaned up */
+export class Trash extends Item {
+  override type = "/obj/item/trash";
+  override initialize() {
+    const T = this.getTurf();
+    if (T && isStationLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_created", 1, this.name);
+    super.initialize();
+  }
+  override destroy() {
+    const T = this.getTurf();
+    if (T && isStationLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_destroyed", 1, this.name);
+    super.destroy();
   }
 }
 
@@ -697,4 +716,5 @@ registerType("/obj/item/stack/sheet/metal", MetalSheet);
 registerType("/obj/item/weldingtool", Welder);
 registerType("/obj/item/flashlight", Flashlight);
 registerType("/obj/item/shard", Shard);
+registerType("/obj/item/trash", Trash);
 void [WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, prob];

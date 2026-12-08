@@ -18,6 +18,7 @@ import { prob, pick, pickWeight } from "../util";
 import type { GasMixture } from "../atmos/gas";
 import { Trait } from "../../engine/traits";
 import { Intent } from "../../engine/mob";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** environment_smash flags: what a simple animal can break */
 export const ENVIRONMENT_SMASH_STRUCTURES = 1 << 0;
@@ -459,6 +460,7 @@ export class AsteroidFloor extends Plating {
         if (!ok || !this.canDig(user)) return;
         user.toChat("<span class='notice'>You dig a hole.</span>");
         this.getDug();
+        SSblackbox.recordFeedback(FeedbackType.Tally, "pick_used_mining", 1, item.type);
       });
       return true;
     }
@@ -1036,7 +1038,9 @@ export class Mineral extends ClosedTurf implements Smoothable {
     const dwarf = user.contents.some((c) => c.isType("/obj/item/organ/alcoholvessel"));
     if (!(await item.useTool(this, user, dwarf ? 20 : 40))) return true;
     if (this.destroyed) return true;
+    user.toChat("<span class='notice'>You finish cutting into the rock.</span>");
     this.gets_drilled(user);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "pick_used_mining", 1, item.type);
     return true;
   }
   gets_drilled(user: Mob | null, byExplosion = false) {
@@ -1044,10 +1048,12 @@ export class Mineral extends ClosedTurf implements Smoothable {
     const ore = this.mineralType;
     world.events.emit("mineralDrilled", this, ore, user);
     const t = this.changeTurf(this.turfType);
-    if (ore) for (let i = 0; i < this.mineAmount; i++) world.spawn(ore, t);
+    if (ore && this.mineAmount > 0) {
+      for (let i = 0; i < this.mineAmount; i++) world.spawn(ore, t);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "ore_mined", this.mineAmount, ore);
+    }
     t.playSound("sound/effects/break_stone.ogg", 50, true);
     smoothNeighbors(t);
-    void user;
   }
   /** mineral/ex_act(): a light blast mines it three times in four, a heavy one nine in ten, devastation always */
   override exAct(severity: number, target?: Atom) {

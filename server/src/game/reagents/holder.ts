@@ -11,6 +11,7 @@ import { escapeHtml } from "../../engine/atom";
 import { log, LogCategory } from "../../log";
 import { englishList, rand } from "../util";
 import { Reagent, ReagentMethod, createReagent, buildDerivedReagents, type ReagentMob } from "./reagent";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** GLOB.chemical_reagents_list: one instance of every reagent type, for its vars */
 export const REAGENTS = new Map<string, Reagent>();
@@ -497,6 +498,7 @@ export class Reagents {
     for (const [p, need] of Object.entries(rx.required)) this.remove(p, multiplier * need, true);
     for (const [p, n] of Object.entries(rx.results)) {
       multiplier = Math.max(multiplier, 1);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "chemical_reaction", n * multiplier, p);
       this.add(p, n * multiplier, null, this.chemTemp, true);
     }
     const myAtom = this.owner;

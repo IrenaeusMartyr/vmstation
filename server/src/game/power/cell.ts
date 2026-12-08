@@ -9,6 +9,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { Reagents } from "../reagents/holder";
 import { explosion } from "../explosion";
 import { prob, rand, clamp } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const INJECTABLE = 1 << 0;
 const DRAINABLE = 1 << 3;
@@ -91,6 +92,7 @@ export class Cell extends Item {
     }
     if (this.charge < amount) return false;
     this.charge -= amount;
+    if (!this.loc?.isType("/obj/machinery/power/apc")) SSblackbox.recordFeedback(FeedbackType.Tally, "cell_used", 1, this.type);
     return true;
   }
 

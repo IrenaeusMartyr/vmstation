@@ -2,6 +2,7 @@
 // lavaland take half damage from burns, can't be gibbed or dusted while alive, see you from across the screen
 // once they're angry, and pause between their big attacks. The ash drake breathes cones of fire, rains fireballs,
 // pools lava around you, and swoops into the sky to crush whatever it lands on
+import { resolvedVars } from "../../engine/typetree";
 import { EXPLODE_LIGHT } from "../explosion";
 import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
@@ -18,11 +19,16 @@ import { Obj } from "../../engine/obj";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import { ALL_DIRS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 
 export class Megafauna extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/megafauna";
+  /** Only the last of its kind to die counts the kill (Legion's splits) */
+  elimination = false;
+  /** A real one, that counts its kill and has a GPS signal */
+  trueSpawn = true;
   /** ex_act(): brute damage by severity, and nothing thrown about or gibbed */
   override exAct(severity: number) {
     switch (severity) {
@@ -55,7 +61,12 @@ export class Megafauna extends HostileAnimal {
   override death(gibbed = false) {
     if (this.health > 0) return;
     const crusherDamage = (this as Living & { crusherDamageTotal?: number }).crusherDamageTotal ?? 0;
-    if (crusherDamage && this.crusherLoot && crusherDamage >= this.maxHealth * 0.6) this.loot = this.crusherLoot;
+    let crusherKill = false;
+    if (crusherDamage && this.crusherLoot && crusherDamage >= this.maxHealth * 0.6) {
+      this.loot = this.crusherLoot;
+      crusherKill = true;
+    }
+    if (this.trueSpawn && !this.elimination) SSblackbox.recordFeedback(FeedbackType.Tally, crusherKill ? "megafauna_kills_crusher" : "megafauna_kills", 1, String(resolvedVars(this.type).name));
     super.death(gibbed);
   }
   override gib() {
@@ -697,8 +708,8 @@ export class LegionBoss extends Megafauna {
       skull.infest(t);
     }
   }
+  override elimination = true;
   /** The legion behind the gate: hurting it while the gate's closed opens it (no cheesing) */
-  trueSpawn = true;
   override adjustBruteLoss(amount: number, update = true) {
     if (this.trueSpawn && amount !== 0) world.events.emit("legionDamaged");
     return super.adjustBruteLoss(amount, update);
@@ -712,8 +723,10 @@ export class LegionBoss extends Megafauna {
     if (this.split()) return;
     // What loot it drops: the last of them leaves the staff, the others a chance at a tendril chest
     const lastLegion = ![...world.mobs].some((m) => m instanceof LegionBoss && m !== this);
-    if (lastLegion) this.loot = ["/obj/item/staff/storm"];
-    else if (prob(20)) {
+    if (lastLegion) {
+      this.loot = ["/obj/item/staff/storm"];
+      this.elimination = false;
+    } else if (prob(20)) {
       this.loot = ["/obj/structure/closet/crate/necropolis/tendril"];
       if (!this.trueSpawn) this.loot = null;
     }

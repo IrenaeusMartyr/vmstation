@@ -9,6 +9,7 @@ import { security, setSecurityLevel, minorAnnounce, messageAdmins, SEC_LEVELS } 
 import { Airlock } from "./doors";
 import { deadchatBroadcast } from "../speech";
 import { log, LogCategory } from "../../log";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export enum KeycardEvent {
   RedAlert = "Red Alert",
@@ -107,6 +108,7 @@ export class KeycardAuth extends Machinery implements UIHost {
     else if (e === KeycardEvent.BsaUnlock) {
       keycardState.bsaUnlock = !keycardState.bsaUnlock;
       minorAnnounce(`Bluespace Artillery firing protocols have been ${keycardState.bsaUnlock ? "unlocked" : "locked"}`, "Weapons Systems Update:");
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "keycard_auths", 1, ["bluespace artillery", keycardState.bsaUnlock ? "unlocked" : "locked"]);
     }
   }
 }
@@ -121,6 +123,7 @@ export function makeMaintAllAccess() {
   }
   minorAnnounce("Access restrictions on maintenance and external airlocks have been lifted.", "Attention! Station-wide emergency declared!");
   keycardState.emergencyAccess = true;
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "keycard_auths", 1, ["emergency maintenance access", "enabled"]);
 }
 export function revokeMaintAllAccess() {
   for (const d of maintDoors()) {
@@ -129,6 +132,7 @@ export function revokeMaintAllAccess() {
   }
   minorAnnounce("Access restrictions in maintenance areas have been restored.", "Attention! Station-wide emergency rescinded:");
   keycardState.emergencyAccess = false;
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "keycard_auths", 1, ["emergency maintenance access", "disabled"]);
 }
 
 registerType("/obj/machinery/keycard_auth", KeycardAuth);

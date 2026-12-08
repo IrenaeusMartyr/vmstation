@@ -18,8 +18,8 @@ import { mindOf } from "../mind";
 import { pollGhosts } from "../ghost_poll";
 import { prompts } from "../input";
 import { registerUI } from "../ui";
-import { log, LogCategory } from "../../log";
 import { pick, prob, pThem, pTheyre, rand, rejectBadName } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 /** BRUTELOSS|FIRELOSS: the suicide is both */
@@ -83,7 +83,7 @@ export class NullRod extends Item {
     }
     const holyWeapon = world.spawn<NullRod>(path, M.getTurf());
     holyWeaponType = holyWeapon.type;
-    log(LogCategory.Game, `chaplain_weapon: ${choice}`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "chaplain_weapon", 1, choice);
     holyWeapon.reskinned = true;
     M.unequip(this, true);
     this.qdel();

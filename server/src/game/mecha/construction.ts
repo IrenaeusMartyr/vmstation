@@ -14,8 +14,8 @@ import { resolvedVars } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
 import { Stack } from "../items/items";
 import { Cell } from "../combat/weapons";
-import { log, LogCategory } from "../../log";
 import type { Mecha } from "./mecha";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 type Key = string | { tool: string };
 interface Step {
@@ -143,7 +143,7 @@ export class MechChassis extends Item {
     this.customAction(p, item, user, diff);
     if (diff === BACKWARD && target && !target.noRefund && typeof target.key === "string") this.refund(target);
     this.index = targetIndex;
-    if (this.index > p.steps.length) this.spawnResult(p, user);
+    if (this.index > p.steps.length) this.spawnResult(p);
     else this.updateParent(p);
   }
 
@@ -180,7 +180,7 @@ export class MechChassis extends Item {
   }
 
   /** spawn_result(): the finished mech takes the cell and stock parts out of the frame */
-  private spawnResult(p: Path, user: Mob) {
+  private spawnResult(p: Path) {
     const t = this.getTurf();
     if (!t) return;
     const mech = world.spawn<Mecha>(p.result, t);
@@ -202,7 +202,7 @@ export class MechChassis extends Item {
       mech.armor = { ...(mech.armor ?? {}), energy: (mech.armor?.energy ?? 0) + 5 * Number(resolvedVars(cap.type).rating ?? 1) };
       cap.qdel();
     }
-    log(LogCategory.Game, `${user.ckey} built a ${mech.name}`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "mechas_created", 1, mech.name);
     this.qdel();
   }
 }

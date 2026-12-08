@@ -20,6 +20,7 @@ import { prompts } from "../input";
 import { registerUI } from "../ui";
 import { addVerb } from "../verbs";
 import { pick, rand } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 
@@ -96,6 +97,7 @@ export class MMI extends Item implements BrainContainer {
       B.client?.resetView();
       this.brain = newbrain;
       this.name = `${this.initialName()}: ${B.realName}`;
+      SSblackbox.recordFeedback(FeedbackType.Amount, "mmis_filled", 1);
       this.updateIcon();
       return true;
     }

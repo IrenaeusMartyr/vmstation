@@ -11,6 +11,7 @@ import { Living } from "../mobs/living";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** Original GLOB.arcade_prize_pool */
 export const ARCADE_PRIZES: Record<string, number> = { "/obj/item/storage/box/snappops": 2, "/obj/item/toy/talking/AI": 2, "/obj/item/toy/talking/codex_gigas": 2, "/obj/item/clothing/under/syndicate/tacticool": 2, "/obj/item/toy/sword": 2, "/obj/item/toy/gun": 2, "/obj/item/gun/ballistic/shotgun/toy/crossbow": 2, "/obj/item/storage/box/fakesyndiesuit": 2, "/obj/item/storage/crayons": 2, "/obj/item/toy/spinningtoy": 2, "/obj/item/toy/prize/ripley": 1, "/obj/item/toy/prize/fireripley": 1, "/obj/item/toy/prize/deathripley": 1, "/obj/item/toy/prize/gygax": 1, "/obj/item/toy/prize/durand": 1, "/obj/item/toy/prize/honk": 1, "/obj/item/toy/prize/marauder": 1, "/obj/item/toy/prize/seraph": 1, "/obj/item/toy/prize/mauler": 1, "/obj/item/toy/prize/odysseus": 1, "/obj/item/toy/prize/phazon": 1, "/obj/item/toy/prize/reticence": 1, "/obj/item/toy/cards/deck": 2, "/obj/item/toy/nuke": 2, "/obj/item/toy/minimeteor": 2, "/obj/item/toy/redbutton": 2, "/obj/item/toy/talking/owl": 2, "/obj/item/toy/talking/griffin": 2, "/obj/item/coin/antagtoken": 2, "/obj/item/stack/tile/fakespace/loaded": 2, "/obj/item/stack/tile/fakepit/loaded": 2, "/obj/item/toy/toy_xeno": 2, "/obj/item/storage/box/actionfigure": 1, "/obj/item/restraints/handcuffs/fake": 2, "/obj/item/grenade/chem_grenade/glitter/pink": 1, "/obj/item/grenade/chem_grenade/glitter/blue": 1, "/obj/item/grenade/chem_grenade/glitter/white": 1, "/obj/item/toy/eightball": 2, "/obj/item/toy/windupToolbox": 2, "/obj/item/toy/clockwork_watch": 2, "/obj/item/toy/toy_dagger": 2, "/obj/item/extendohand/acme": 1, "/obj/item/hot_potato/harmless/toy": 1, "/obj/item/card/emagfake": 1, "/obj/item/clothing/shoes/wheelys": 2, "/obj/item/clothing/shoes/kindleKicks": 2, "/obj/item/storage/belt/military/snack": 2 };
@@ -134,6 +135,7 @@ export class BattleArcade extends Computer implements UIHost {
         this.gameover = true;
         this.temp = `${this.enemyName} has fallen! Rejoice!`;
         this.sfx("win");
+        SSblackbox.recordFeedback(FeedbackType.NestedTally, "arcade_results", 1, ["win", this.emagged ? "emagged" : "normal"]);
         if (this.emagged) {
           const t = this.getTurf();
           if (t && typeExists("/obj/effect/spawner/newbomb/timer/syndicate")) world.spawn("/obj/effect/spawner/newbomb/timer/syndicate", t);
@@ -158,6 +160,7 @@ export class BattleArcade extends Computer implements UIHost {
         this.gameover = true;
         this.temp = "You have been drained! GAME OVER";
         this.sfx("lose");
+        SSblackbox.recordFeedback(FeedbackType.NestedTally, "arcade_results", 1, ["loss", "mana", this.emagged ? "emagged" : "normal"]);
         if (this.emagged && user instanceof Living) user.gib();
       }
     } else if (this.enemyHp <= 10 && this.enemyMp > 4) {
@@ -175,6 +178,7 @@ export class BattleArcade extends Computer implements UIHost {
       this.gameover = true;
       this.temp = "You have been crushed! GAME OVER";
       this.sfx("lose");
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "arcade_results", 1, ["loss", "hp", this.emagged ? "emagged" : "normal"]);
       if (this.emagged && user instanceof Living) user.gib();
     }
     this.blocked = false;

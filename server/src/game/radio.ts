@@ -19,6 +19,7 @@ import { openUI } from "./ui";
 import { ChatType } from "@vmstation/shared";
 import { markHeardSpeech } from "./hearing";
 import { transmit, hasTelecomms, gibberish } from "./machinery/telecomms";
+import { SSblackbox } from "./blackbox";
 
 export const FREQS: Record<string, number> = {
   Common: 1459, Science: 1351, Command: 1353, Medical: 1355, Engineering: 1357, Security: 1359,
@@ -289,8 +290,12 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
   // Ghosts with ghost radio hear all of it, its one of the best parts of being dead
   for (const p of world.players) {
     const m = p.mob;
-    if (m instanceof Observer && !heard.has(m) && p.prefs.ghostRadio !== false) m.toChat(`${followLink(speaker)} <span class='${cls}'><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> <span class='message'>says, "${escapeHtml(text)}"</span></span>`, ChatType.Radio);
+    if (!(m instanceof Observer) || heard.has(m) || p.prefs.ghostRadio === false) continue;
+    heard.add(m);
+    m.toChat(`${followLink(speaker)} <span class='${cls}'><span class='name'>[${escapeHtml(channel)}] ${escapeHtml(voice)}</span> <span class='message'>says, "${escapeHtml(text)}"</span></span>`, ChatType.Radio);
   }
+  // Recorded for research and feedback on the use of the department channels
+  if (heard.size) SSblackbox.logBroadcast(freq);
 }
 
 /** Humans: route ";" and ":e" etc through their headset (or a radio in hand, or the intercom next to them) */

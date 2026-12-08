@@ -14,6 +14,8 @@ import { Subsystem, Master } from "../../controllers/master";
 import type { UIHost } from "../ui";
 import { Intent } from "../../engine/mob";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
+import { SSblackbox, FeedbackType } from "../blackbox";
+import { sqlTime } from "../../database/db";
 
 export const IMPRINTER = 1;
 export const PROTOLATHE = 2;
@@ -283,6 +285,7 @@ export class Lathe extends Machinery implements UIHost {
     this.busy = true;
     this.addTimer(() => {
       for (let i = 0; i < count; i++) world.spawn(d.buildPath, this.getTurf());
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "item_printed", count, [this.type, d.buildPath]);
       this.busy = false;
     }, 10 + count * 5);
     investigateLog(this, `${keyName(user)} built ${count} of ${d.buildPath} at ${this.name}(${this.type}).`, InvestigateSubject.Research);
@@ -306,6 +309,7 @@ export class RndConsole extends Computer implements UIHost {
     const n = nodes.get(String(params.id));
     if (!n || !nodeVisible(n) || !available(n) || station.points < n.cost) return false;
     investigateLog(this, `${keyName(user)} researched ${n.id}(${JSON.stringify({ "General Research": n.cost })}) on techweb id SCIENCE.`, InvestigateSubject.Research);
+    SSblackbox.recordFeedback(FeedbackType.Associative, "science_techweb_unlock", 1, { id: n.id, name: n.name, price: JSON.stringify({ "General Research": n.cost }), time: sqlTime(new Date()) });
     station.points -= n.cost;
     station.researched.add(n.id);
     station.log.push({ name: n.name, cost: n.cost, who: (user as Mob & { realName?: string }).realName ?? user.name, where: this.getTurf()?.area?.name ?? "?" });

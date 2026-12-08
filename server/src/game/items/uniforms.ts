@@ -20,6 +20,7 @@ import { addMoodEvent } from "../mood";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 const HEAD = 1 << 0;
@@ -287,6 +288,7 @@ export class Medal extends Accessory {
     user.visibleMessage(`${e(user.name)} pins \\the ${e(this.name)} on ${e(target.name)}'s chest.`, `<span class='notice'>You pin \\the ${e(this.name)} on ${e(target.name)}'s chest.</span>`);
     if (!reason) return;
     const by = user.realName || user.name;
+    SSblackbox.recordFeedback(FeedbackType.Associative, "commendation", 1, { commender: user.realName, commendee: target.realName, medal: this.name, reason });
     commendations.push(`${by} awarded <b>${e(target.realName || target.name)}</b> the <span class='medaltext'>${e(this.name)}</span>! \n- ${e(reason)}`);
     this.commended = true;
     this.desc += `<br>The inscription reads: ${e(reason)} - ${e(by)}`;

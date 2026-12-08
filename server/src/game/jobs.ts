@@ -23,6 +23,7 @@ import { applyPrefName, CustomNameId } from "./mobs/naming";
 import { playtimeLock } from "./job_exp";
 import { addAntagRepChange, antagRepChange } from "./antag_rep";
 import { gameOptions } from "./gamemodes/game_options";
+import { SSblackbox, FeedbackType } from "./blackbox";
 
 /** /datum/job: a station job, its slots, access and outfit, and what happens when someone spawns as it */
 export class Job {
@@ -346,6 +347,24 @@ export function jobAvailableTo(job: Job, p: Player): string | null {
   return playtimeLock(job, p);
 }
 
+/** HandleFeedbackGathering(): how many of the players waiting for a job want each one, at what level, or can't have it */
+function handleFeedbackGathering(players: Player[]) {
+  for (const job of JOBS.values()) {
+    const counts = { high: 0, medium: 0, low: 0, never: 0, banned: 0, young: 0 };
+    for (const player of players) {
+      const ban = player.roleBans.get(job.title) ?? player.roleBans.get(job.department);
+      if (ban && (ban.until === 0 || ban.until > Date.now())) counts.banned++;
+      else if (playtimeLock(job, player)) counts.young++;
+      else {
+        const level = player.prefs.jobPrefs[job.title];
+        if (level === "high" || level === "medium" || level === "low") counts[level]++;
+        else counts.never++;
+      }
+    }
+    for (const [level, n] of Object.entries(counts)) SSblackbox.recordFeedback(FeedbackType.NestedTally, "job_preferences", n, [job.title, level]);
+  }
+}
+
 /**
  * SSjob's DivideOccupations. Heads first, then high/medium/low prefs in passes, then assistants.
  * Returns player -> job title
@@ -358,6 +377,7 @@ export function divideOccupations(players: Player[]): Map<Player, string> {
   // Scale the number of open security officer slots to the population, and pick the round's access level
   setupOfficerPositions(unassigned.length);
   applyMinimalAccessThreshold(unassigned.length);
+  handleFeedbackGathering(unassigned);
   // A job the game mode ruled out for this player's antagonist role
   const restricted = (p: Player, job: Job) => !!p.mind?.restrictedRoles.includes(job.title);
   const assign = (p: Player, job: Job) => {

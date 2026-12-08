@@ -14,6 +14,7 @@ import { charge, getAccount } from "../economy";
 import { doSparks } from "../effects/effects";
 import { pick, prob, shuffle } from "../util";
 import { log, LogCategory } from "../../log";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 interface Record_ {
   path: string;
@@ -169,6 +170,7 @@ export class Vending extends Machinery implements UIHost {
     r.amount--;
     this.say(pick(["Thank you for shopping!", "Thank you for your business!", "Enjoy!"]));
     const item = world.spawn<Item>(r.path, this.getTurf());
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "vending_machine_usage", 1, [this.type, r.path]);
     user.putInHands(item);
     log(LogCategory.Economy, `${user.ckey} vended ${r.name} from ${this.name}`);
     return true;

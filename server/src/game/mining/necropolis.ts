@@ -24,6 +24,7 @@ import { Subsystem, Master } from "../../controllers/master";
 import { addGpsComponent, removeGpsComponent } from "../items/gear";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 const typeList = (v: unknown): string[] => (Array.isArray(v) ? v : v ? [v] : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((p): p is string => !!p && typeExists(p));
@@ -267,6 +268,7 @@ export class ImmortalityTalisman extends Item {
   }
   override attackSelf(user: Mob) {
     if (this.cooldown < world.time) {
+      SSblackbox.recordFeedback(FeedbackType.Amount, "immortality_talisman_uses", 1);
       this.cooldown = world.time + 600;
       const hole = world.spawn<ImmortalityHole>("/obj/effect/immortality_talisman", user.getTurf());
       hole.vanish(user);

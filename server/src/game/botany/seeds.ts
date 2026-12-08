@@ -19,6 +19,7 @@ import { makeSlippery } from "../slippery";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { chemSmokeSpread } from "../reagents/special";
 import { pick, prob, rand } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -449,10 +450,14 @@ export class Seed extends Item {
     const out = (user.adjacent(parent) ? user.loc : parent.loc) ?? parent.getTurf();
     const result: Item[] = [];
     let n = 0;
+    let productName = "";
     while (n < this.getYield() && this.product && typeExists(this.product)) {
-      result.push(world.spawn<Item>(this.product, out, { seedSource: this }));
+      const tProd = world.spawn<Item>(this.product, out, { seedSource: this });
+      result.push(tProd);
       n++;
+      productName = tProd.name;
     }
+    if (this.getYield() >= 1) SSblackbox.recordFeedback(FeedbackType.Tally, "food_harvested", this.getYield(), productName);
     parent.updateTray(user);
     return result;
   }

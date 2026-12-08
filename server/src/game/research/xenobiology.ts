@@ -20,6 +20,7 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { Reagents } from "../reagents/holder";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 
@@ -368,6 +369,7 @@ export class SlimeProcessor extends Processor {
           const core = world.spawn(s.coretype, t);
           core.pixelX = Math.floor(Math.random() * 16) - 8;
           core.pixelY = Math.floor(Math.random() * 16) - 8;
+          SSblackbox.recordFeedback(FeedbackType.Tally, "slime_core_harvested", 1, s.colour);
         }
         s.qdel();
       }

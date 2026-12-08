@@ -31,6 +31,7 @@ import { Trait } from "../../engine/traits";
 import { Stat } from "../../engine/mob";
 import { Area } from "../../engine/area";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const CARDINALS = [1, 2, 4, 8];
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -664,6 +665,7 @@ export class SingularityGen extends Machinery {
       const t = this.getTurf();
       if (t) {
         log(LogCategory.Game, `${this.name} at ${this.x},${this.y},${this.z} started a ${this.creationType()}`);
+        SSblackbox.recordFeedback(FeedbackType.Tally, "engine_started", 1, this.type);
         world.spawn(this.creationType(), t, { startingEnergy: 50 });
       }
       this.qdel();

@@ -40,6 +40,7 @@ import { gainTrauma, gainTraumaType, cureAllTraumas } from "./traumas";
 import { brainwash, unbrainwash } from "../antag/brainwashing";
 import { Implant, implantsOf } from "../items/implants";
 import { REAGENTS, reagentName } from "../reagents/holder";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
@@ -250,6 +251,7 @@ export class Surgery {
     return p ? new SurgeryStep(stepDef(p)) : null;
   }
   complete() {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "surgeries_completed", 1, this.def.path);
     this.remove();
   }
   remove() {

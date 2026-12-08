@@ -7,6 +7,8 @@ import type { Movable } from "../../engine/movable";
 import { OpenTurf } from "../turfs/turfs";
 import { Reagents } from "../reagents/holder";
 import { pick, prob, rand } from "../util";
+import { isStationLevel } from "../levels";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export class Effect extends Obj {
   /** ConveyorMove(): belts don't carry effects */
@@ -143,6 +145,12 @@ export class Cleanable extends Decal {
       this.qdel();
       return;
     }
+    if (t && isStationLevel(t.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_created", 1, this.name);
+  }
+  override destroy() {
+    const T = this.getTurf();
+    if (T && isStationLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_destroyed", 1, this.name);
+    super.destroy();
   }
   /** The reagents react to the blast (black powder goes off) before the decal is wiped away */
   override exAct(severity?: number) {

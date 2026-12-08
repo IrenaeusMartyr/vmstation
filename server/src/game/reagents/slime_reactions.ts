@@ -24,6 +24,7 @@ import { OpenTurf } from "../turfs/turfs";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const R = "/datum/chemical_reaction/slime/";
 /** HOSTILE_SPAWN and FRIENDLY_SPAWN, the gold_core_spawnable values */
@@ -383,6 +384,8 @@ export function registerSlimeReactions() {
     const results = Object.fromEntries(Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k]) => k.startsWith("/datum/reagent"))) as Record<string, number>;
     SPECIAL_REACTIONS.set(path, (h, createdVolume) => {
       entry?.fx(h, createdVolume);
+      // The original tallies the literal string "type"
+      SSblackbox.recordFeedback(FeedbackType.Tally, "slime_cores_used", 1, "type");
       if (!entry?.keepsExtract) deleteExtract(h, results);
     });
   }

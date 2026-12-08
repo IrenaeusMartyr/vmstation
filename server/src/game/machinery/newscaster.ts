@@ -15,6 +15,7 @@ import { Human } from "../mobs/human";
 import { ACCESS } from "../access";
 import { stationTime } from "../util";
 import { log, LogCategory } from "../../log";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export interface FeedComment {
   author: string;
@@ -217,6 +218,7 @@ export class Newscaster extends Machinery implements UIHost {
         if (!name || me === "Unknown") return void user.toChat("<span class='warning'>ERROR: Could not submit Feed Channel to Network.</span>");
         if (newsNetwork.channels.some((c) => c.name.toLowerCase() === name.toLowerCase())) return void user.toChat("<span class='warning'>A channel with that name already exists.</span>");
         newsNetwork.createChannel(name, me, !!params.locked);
+        SSblackbox.recordFeedback(FeedbackType.Text, "newscaster_channels", 1, name);
         log(LogCategory.Game, `${user.ckey} created news channel "${name}"`);
         return true;
       }
@@ -227,6 +229,7 @@ export class Newscaster extends Machinery implements UIHost {
         if (ch.locked && ch.author !== me) return void user.toChat("<span class='warning'>That channel is locked by its owner.</span>");
         if (ch.censored) return void user.toChat("<span class='warning'>That channel is under a D-Notice.</span>");
         newsNetwork.submitArticle(body, me, ch.name, false, params.comments !== false, params.photo ? heldPhoto(user)?.picture ?? null : null);
+        SSblackbox.recordFeedback(FeedbackType.Amount, "newscaster_stories", 1);
         log(LogCategory.Game, `${user.ckey} posted to news channel "${ch.name}": ${body}`);
         return true;
       }
@@ -276,6 +279,7 @@ export class Newscaster extends Machinery implements UIHost {
       case "print":
         if (this.paperRemaining <= 0) return void user.toChat("<span class='warning'>The newscaster is out of paper.</span>");
         this.paperRemaining--;
+        SSblackbox.recordFeedback(FeedbackType.Amount, "newspapers_printed", 1);
         world.spawn<Newspaper>("/obj/item/newspaper", this.getTurf()).fill();
         this.playSound("sound/items/poster_being_created.ogg", 30, true);
         return true;

@@ -11,6 +11,7 @@ import { joinedPlayerCount } from "../gamemodes/round_state";
 import { pick, pickNTake, pickWeight, prob } from "../util";
 import { log, LogCategory } from "../../log";
 import type { Uplink } from "./uplink";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** The game modes the uplink stock depends on */
 export enum UplinkGameMode {
@@ -182,7 +183,7 @@ class RandomItem extends UplinkItem {
     }
     if (!possibleItems.length) return;
     const I = pick(possibleItems);
-    log(LogCategory.Game, `random uplink item: ${I.initialName}`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "traitor_random_uplink_items_gotten", 1, I.initialName);
     U.makePurchase(user, I);
   }
 }

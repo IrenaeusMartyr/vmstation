@@ -30,6 +30,7 @@ import type { Player } from "../../net/player";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob, pThem, pTheyre } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 /** BRUTELOSS: the suicide is brute damage */
@@ -120,7 +121,7 @@ export class Bible extends HollowBook {
     }
     religion.bibleIconState = this.iconState;
     religion.bibleItemState = this.itemState;
-    log(LogCategory.Game, `religion_book: ${biblename}`);
+    SSblackbox.recordFeedback(FeedbackType.Text, "religion_book", 1, biblename);
     user.client?.closeWindow("editicon");
   }
 
@@ -414,7 +415,8 @@ class ChaplainJob extends Job {
     religion.bibleName = B.name;
     religion.deity = B.deityName;
     equipInOneOfSlots(H, B, [["backpack", SLOT_IN_BACKPACK]]);
-    log(LogCategory.Game, `religion_name: ${newReligion}; religion_deity: ${B.deityName}`);
+    SSblackbox.recordFeedback(FeedbackType.Text, "religion_name", 1, newReligion, true);
+    SSblackbox.recordFeedback(FeedbackType.Text, "religion_deity", 1, B.deityName, true);
   }
 }
 registerJob("/datum/job/chaplain", ChaplainJob);

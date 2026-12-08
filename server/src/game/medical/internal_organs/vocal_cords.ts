@@ -21,6 +21,7 @@ import { halDelusion } from "../../hallucination";
 import { slip } from "../../slippery";
 import { log, LogCategory } from "../../../log";
 import { pick, prob, timeText } from "../../util";
+import { SSblackbox, FeedbackType } from "../../blackbox";
 
 const COOLDOWN_STUN = 1200;
 const COOLDOWN_DAMAGE = 600;
@@ -428,6 +429,7 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
   const names = listeners.map((L) => L.name).join(", ");
   if (adminMessage) messageAdmins(`${e(user.ckey ?? user.name)} has said '${e(logMessage)}' with a Voice of God, affecting ${e(names)}, with a power multiplier of ${power}.`);
   log(LogCategory.Game, `${user.ckey ?? "npc"}/${user.name} has said '${logMessage}' with a Voice of God, affecting ${names}, with a power multiplier of ${power}.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "voice_of_god", 1, logMessage);
   return cooldown;
 }
 

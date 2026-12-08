@@ -10,6 +10,7 @@ import { Master, ProcessingSubsystem, PROCESS_KILL } from "../controllers/master
 import { log, LogCategory } from "../log";
 import { prob } from "./util";
 import { investigateLog, InvestigateSubject } from "./investigate";
+import { SSblackbox, FeedbackType } from "./blackbox";
 
 export const RAD_BACKGROUND_RADIATION = 9;
 export const RAD_MOB_COEFFICIENT = 0.2;
@@ -216,6 +217,7 @@ function warnContamination(c: Radioactive) {
   const master = c.parent;
   if (warned.has(master)) return;
   warned.add(master);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "contaminated", 1, master.type);
   investigateLog(master, `has become contaminated with enough radiation to contaminate other objects. || Source: ${c.source} || Strength: ${c.strength}`, InvestigateSubject.Radiation);
 }
 

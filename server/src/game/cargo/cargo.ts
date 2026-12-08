@@ -22,6 +22,7 @@ import { exportItemAndContents, ExportReport, EXPORT_CARGO, EXPORT_EMAG, EXPORT_
 import { settings } from "../../config";
 import { pick } from "../util";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export interface SupplyPack {
   id: string;
@@ -168,6 +169,7 @@ export function buy() {
       if (o.pack.access) miscbox.reqAccess!.push(o.pack.access);
       miscIds += `#${o.id}  `;
     } else generateOrder(o, floors.shift()!);
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "cargo_imports", 1, [String(o.pack.cost), o.pack.name]);
     investigateLog(sh, `Order #${o.id} (${o.pack.name}, placed by ${keyName(o.ordererCkey)}), paid by Cargo Budget has shipped.`, InvestigateSubject.Cargo);
     if (o.pack.dangerous) messageAdmins(`A ${o.pack.name} ordered by ${keyName(o.ordererCkey)}, paid by Cargo Budget has shipped.`);
     purchases++;

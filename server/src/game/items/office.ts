@@ -22,6 +22,7 @@ import { openUI, registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 import { Intent } from "../../engine/mob";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const picker = (user: Mob, id: string, title: string, ui: string, extra: Record<string, unknown>, options: { id: string; name: string }[]) =>
   user.client?.openWindow({ id: `picker:${id}`, kind: "picker", title, width: 300, height: 320, data: { ui, action: "pick", arg: "choice", extra, options } });
@@ -415,7 +416,10 @@ export class BearTrap extends Item {
     this.playSound("sound/effects/snap.ogg", 50, true);
     thing.visibleMessage(`<span class='danger'>${escapeHtml(thing.name)} triggers ${escapeHtml(this.name)}.</span>`, `<span class='userdanger'>You trigger ${escapeHtml(this.name)}!</span>`, undefined, thing);
     thing.adjustBruteLoss(this.trapDamage);
-    if (thing instanceof Human && !thing.slots.legcuffed) thing.equipToSlot(this, "legcuffed", true);
+    if (thing instanceof Human && !thing.slots.legcuffed) {
+      thing.equipToSlot(this, "legcuffed", true);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "handcuffs", 1, this.type);
+    }
   }
 }
 world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {

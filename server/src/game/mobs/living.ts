@@ -15,7 +15,8 @@ import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
 import { getLine, pick, prob, rand } from "../util";
 import { Trait, TraitSet } from "../../engine/traits";
-import { BODY_ZONE_CHEST, parseZone, ranZone } from "./bodyparts";
+import { BODY_ZONE_CHEST, checkZone, parseZone, ranZone } from "./bodyparts";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** One alert on the HUD */
 export type AlertEntry = NonNullable<HudPacket["alerts"]>[number];
@@ -1081,6 +1082,10 @@ export class Living extends Mob {
   }
 
   override attackedBy(item: Item, user: Mob) {
+    if (this.isType("/mob/living/carbon/human")) {
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "item_used_for_combat", 1, [String(item.force), item.type]);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "zone_targeted", 1, parseZone(checkZone(user.zoneSelected)));
+    }
     if (item.force > 0 && user !== this && this.checkShields(user, item.force, `the ${escapeHtml(item.name)}`, "melee", item.armourPenetration)) {
       user.doAttackAnimation(this, item);
       user.changeNextMove(8);

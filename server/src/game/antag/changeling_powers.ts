@@ -29,6 +29,7 @@ import { log, LogCategory } from "../../log";
 import { pickWeight, rand } from "../util";
 import type { Headslug } from "../mobs/animals/headslug";
 import { Changeling, ChangelingProfile, LING_ABSORB_RECENT_SPEECH, LING_FAKEDEATH_TIME, LingHive, changelingTransform, drainBody, isChangelingForm, lingOf, lingcheck, registerChangelingPower } from "./changeling";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 const ACTIONS_CHANGELING = "icons/mob/actions/actions_changeling";
@@ -81,7 +82,8 @@ export abstract class ChangelingPower implements MobAction {
   }
 
   /** on_purchase(): grants the button; respec purchases are the free powers handed back */
-  onPurchase(user: Mob, _isRespec = false): void {
+  onPurchase(user: Mob, isRespec = false): void {
+    if (!isRespec) SSblackbox.recordFeedback(FeedbackType.Tally, "changeling_power_purchase", 1, this.name);
     if (this.needsButton) this.grant(user);
   }
 
@@ -115,8 +117,9 @@ export abstract class ChangelingPower implements MobAction {
     user.updateHud();
   }
 
-  /** sting_action(): true when the power worked */
+  /** sting_action(): true when the power worked; the base records the power's use, where the power calls it */
   protected stingAction(_user: Mob, _target: Mob | null): boolean | Promise<boolean> {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, [this.name]);
     return false;
   }
 
@@ -214,12 +217,14 @@ class AbsorbDna extends ChangelingPower {
           takeOverallDamage(target, 40);
           break;
       }
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, ["Absorb DNA", String(i)]);
       if (!(await user.doAfter(150, target, { needHands: false }))) {
         user.toChat(`<span class='warning'>Our absorption of ${e(target.name)} has been interrupted!</span>`);
         changeling.isAbsorbing = false;
         return false;
       }
     }
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, ["Absorb DNA", "4"]);
     user.visibleMessage(`<span class='danger'>${e(user.name)} sucks the fluids from ${e(target.name)}!</span>`, `<span class='notice'>We have absorbed ${e(target.name)}.</span>`);
     target.toChat("<span class='userdanger'>You are absorbed by the changeling!</span>");
     if (!changeling.hasDna(changeling.createProfile(target).dna)) {
@@ -305,6 +310,7 @@ class AdrenalineSacs extends ChangelingPower {
 
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Carbon)) return false;
+    super.stingAction(user, null);
     user.toChat(`<span class='notice'>Energy rushes through us.${user.lying ? " We arise." : ""}</span>`);
     user.clearAllImmobility();
     user.reagents.add("/datum/reagent/medicine/changelingadrenaline", 10);
@@ -338,6 +344,7 @@ class AugmentedEyesight extends ChangelingPower {
 
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Carbon)) return false;
+    super.stingAction(user, null);
     const E = getOrganByType(user, "/obj/item/organ/eyes") as Eyes | null;
     if (!E) {
       user.toChat("We can't adjust our eyes if we don't have any!");
@@ -419,6 +426,7 @@ class Biodegrade extends ChangelingPower {
       user.addTimer(() => this.dissolveCocoon(user, C), 25);
       used = true;
     }
+    super.stingAction(user, null);
     return used;
   }
 
@@ -473,6 +481,7 @@ class ChameleonSkin extends ChangelingPower {
 
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Human)) return false;
+    super.stingAction(user, null);
     const D = getDNA(user);
     if (D.getMutation(CHAMELEON_MUTATION)) D.removeMutation(CHAMELEON_MUTATION);
     else D.addMutation(CHAMELEON_MUTATION);
@@ -497,6 +506,7 @@ class DigitalCamouflage extends ChangelingPower {
 
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Living)) return false;
+    super.stingAction(user, null);
     if (user.digitalCamo) {
       user.toChat("<span class='notice'>We return to normal.</span>");
       user.digitalInvis = false;
@@ -531,6 +541,7 @@ export class RevivingStasis extends ChangelingPower {
 
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Living)) return false;
+    super.stingAction(user, null);
     if (this.reviveReady) {
       void this.revive(user);
       this.reviveReady = false;
@@ -623,6 +634,7 @@ class Fleshmend extends ChangelingPower {
       user.toChat("<span class='warning'>We are already fleshmending!</span>");
       return false;
     }
+    super.stingAction(user, null);
     user.toChat("<span class='notice'>We begin to heal rapidly.</span>");
     applyStatus(user, FLESHMEND_STATUS);
     return true;
@@ -644,6 +656,7 @@ class LastResort extends ChangelingPower {
   protected override async stingAction(user: Mob): Promise<boolean> {
     if (!(user instanceof Human)) return false;
     if ((await prompts.alert(user, "Are we sure we wish to kill ourself and create a headslug?", "", ["Yes", "No"])) !== "Yes") return false;
+    super.stingAction(user, null);
     const M = user.mind;
     const organs = getOrgansZone(user, "head", true);
     for (const I of organs) I.remove(user, true);
@@ -736,6 +749,7 @@ class HiveChannelDna extends ChangelingPower {
 
   protected override async stingAction(user: Mob): Promise<boolean> {
     if (hivemindMuted(user)) return false;
+    super.stingAction(user, null);
     const changeling = lingOf(user)!;
     const names = changeling.storedProfiles.filter((prof) => !hivemindBank.includes(prof)).map((prof) => prof.name);
     if (!names.length) {
@@ -783,6 +797,7 @@ class HiveAbsorbDna extends ChangelingPower {
     const S = await prompts.choose(user, "Absorb DNA: Select a DNA absorb from the air:", [...names.keys()]);
     const chosenProf = S ? names.get(S) : null;
     if (!S || !chosenProf) return false;
+    super.stingAction(user, null);
     changeling.addProfile(chosenProf.copyProfile());
     user.toChat(`<span class='notice'>We absorb the DNA of ${e(S)} from the air.</span>`);
     return true;
@@ -812,6 +827,7 @@ export class HumanForm extends ChangelingPower {
     if (!chosenProf) return false;
     if (user.destroyed || user.notransform) return false;
     user.toChat("<span class='notice'>We transform our appearance.</span>");
+    super.stingAction(user, null);
     const i = changeling.purchasedPowers.indexOf(this);
     if (i >= 0) changeling.purchasedPowers.splice(i, 1);
     const newmob = humanize(user);
@@ -833,6 +849,7 @@ class LesserForm extends ChangelingPower {
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Human) || user.notransform) return false;
     user.toChat("<span class='warning'>Our genes cry out!</span>");
+    super.stingAction(user, null);
     monkeyize(user);
     return true;
   }
@@ -932,6 +949,7 @@ class HivemindLink extends ChangelingPower {
           break;
         }
       }
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, [this.name, String(i)]);
       if (!(await user.doAfter(20, target, { needHands: false }))) {
         end(`<span class='warning'>Our link with ${e(target.name)} has ended!</span>`, null);
         return false;
@@ -963,6 +981,7 @@ class MimicVoice extends ChangelingPower {
     }
     const mimicVoice = (await prompts.text(user, "Mimic Voice", "Enter a name to mimic.", MAX_NAME_LEN))?.trim().slice(0, MAX_NAME_LEN);
     if (!mimicVoice) return false;
+    super.stingAction(user, null);
     changeling.mimicing = mimicVoice;
     changeling.chemRechargeSlowdown += 0.5;
     user.toChat(`<span class='notice'>We shape our glands to take the voice of <b>${e(mimicVoice)}</b>, this will slow down regenerating chemicals while active.</span>`);
@@ -989,6 +1008,7 @@ class AnatomicPanacea extends ChangelingPower {
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Carbon)) return false;
     user.toChat("<span class='notice'>We cleanse impurities from our form.</span>");
+    super.stingAction(user, null);
     for (const path of ["/obj/item/organ/body_egg", "/obj/item/organ/zombie_infection"]) {
       const O = getOrganByType(user, path);
       if (!O) continue;
@@ -1078,6 +1098,7 @@ class PheromoneReceptors extends ChangelingPower {
 
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Living)) return false;
+    super.stingAction(user, null);
     const changeling = lingOf(user)!;
     if (!this.receptorsActive) {
       user.toChat("<span class='warning'>We search for the scent of any nearby changelings.</span>");
@@ -1107,6 +1128,7 @@ class Regenerate extends ChangelingPower {
   override reqStat = Stat.Unconscious;
 
   protected override stingAction(user: Mob): boolean {
+  super.stingAction(user, null);
     user.toChat("<span class='notice'>You feel an itching, both inside and outside as your tissues knit and reknit.</span>");
     if (user instanceof Carbon) {
       const missing = getMissingLimbs(user);
@@ -1147,6 +1169,7 @@ class ResonantShriek extends ChangelingPower {
   override reqHuman = true;
 
   protected override stingAction(user: Mob): boolean {
+  super.stingAction(user, null);
     for (const M of world.mobsInView(user, 4)) {
       if (!(M instanceof Living)) continue;
       if (M instanceof Carbon) {
@@ -1175,6 +1198,7 @@ class DissonantShriek extends ChangelingPower {
   override dnaCost = 1;
 
   protected override stingAction(user: Mob): boolean {
+  super.stingAction(user, null);
     breakLights(user, 5);
     empulse(user.getTurf(), 2, 5, true);
     return true;
@@ -1205,6 +1229,7 @@ class SpreadInfestation extends ChangelingPower {
   override reqAbsorbs = 3;
 
   protected override stingAction(user: Mob): boolean {
+  super.stingAction(user, null);
     const T = user.getTurf();
     for (let i = 0; i < 2; i++) world.spawn("/obj/structure/spider/spiderling/hunter", T);
     return true;
@@ -1229,6 +1254,7 @@ class StrainedMuscles extends ChangelingPower {
 
   protected override stingAction(user: Mob): boolean {
     if (!(user instanceof Human)) return false;
+    super.stingAction(user, null);
     this.active = !this.active;
     if (this.active) user.toChat("<span class='notice'>Our muscles tense and strengthen.</span>");
     else {
@@ -1284,6 +1310,7 @@ class Transform extends ChangelingPower {
     if (!(user instanceof Human)) return false;
     const chosenProf = await lingOf(user)!.selectDna("Select the target DNA: ", "Target DNA");
     if (!chosenProf) return false;
+    super.stingAction(user, null);
     changelingTransform(user, chosenProf);
     return true;
   }

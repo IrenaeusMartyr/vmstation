@@ -17,6 +17,7 @@ import { prompts } from "../input";
 import { openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { rejectBadName } from "../util";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export { Posibrain };
 const e = escapeHtml;
@@ -53,8 +54,11 @@ export class RobotSuit extends Item implements UIHost {
   }
 
   /** check_completion() */
+  /** check_completion(): counted as a frame built every time a complete one is checked */
   checkCompletion() {
-    return !!(this.lArm && this.rArm && this.lLeg && this.rLeg && this.chest && this.head);
+    if (!(this.lArm && this.rArm && this.lLeg && this.rLeg && this.chest && this.head)) return false;
+    SSblackbox.recordFeedback(FeedbackType.Amount, "cyborg_frames_built", 1);
+    return true;
   }
 
   /** wrench_act(): an unused frame comes apart; its flashes are still good */
@@ -292,6 +296,7 @@ export class RobotSuit extends Item implements UIHost {
       O.toChat("<span class='userdanger'>You have been robotized!</span>");
       O.toChat("<span class='danger'>You must obey your silicon laws and master AI above all else. Your objectives will consider you to be dead.</span>");
     }
+    SSblackbox.recordFeedback(FeedbackType.Amount, "cyborg_birth", 1);
     this.forceMove(O);
     O.robotSuit = this;
     if (!this.locomotion) {

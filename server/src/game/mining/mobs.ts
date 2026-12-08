@@ -20,12 +20,17 @@ import { CARDINALS } from "@vmstation/shared";
 import { prob, rand } from "../util";
 import { Udder } from "../mobs/animals/farm";
 import { makeBabies } from "../mobs/animals/pets";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 
 /** /mob/living/simple_animal/hostile/asteroid */
 export class AsteroidMob extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/asteroid";
+  override death(gibbed = false) {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "mobs_killed_mining", 1, this.type);
+    super.death(gibbed);
+  }
   throwMessage = "bounces off of";
   fromtendril = false;
   /** No floor-tiling them to death, wiseguy */

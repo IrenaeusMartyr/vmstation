@@ -22,6 +22,7 @@ import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
 import { prob, pick } from "../util";
 import { PENDING_CAVES } from "./lavaland_gen";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** Ores added to a random rock type's mineralSpawnChanceList by ported content (clay and adamantine) */
 export const EXTRA_MINERALS = new Map<string, Record<string, number>>();
@@ -370,7 +371,7 @@ export class MiningVendor extends Machinery implements UIHost {
     if (!charge(card, prize.cost, prize.name)) return user.toChat(`<span class='warning'>Error: Insufficient credits for ${escapeHtml(prize.name)}!</span>`), false;
     user.toChat(`<span class='notice'>${escapeHtml(this.name)} clanks to life briefly before vending ${escapeHtml(prize.name)}!</span>`);
     world.spawn(prize.path, this.getTurf());
-    log(LogCategory.Economy, `${user.ckey} bought ${prize.name} from the mining vendor`);
+SSblackbox.recordFeedback(FeedbackType.NestedTally, "mining_equipment_bought", 1, [this.type, prize.path]);
     return true;
   }
   override attackBy(item: Item, user: Mob) {
@@ -393,6 +394,7 @@ registerUI("miningvoucher", (p, action, params) => {
     // the vendor's webbing comes with a shelter capsule
     if (path === "/obj/item/storage/belt/mining/vendor" && !thing.contents.length) world.spawn("/obj/item/survivalcapsule", thing);
   }
+  SSblackbox.recordFeedback(FeedbackType.Tally, "mining_voucher_redeemed", 1, String(params.kit));
   voucher.qdel();
 });
 

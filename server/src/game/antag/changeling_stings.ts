@@ -163,6 +163,7 @@ class FalseArmbladeSting extends ChangelingSting {
       user.toChat(`<span class='warning'>${e(held.name)} is stuck to ${their} hand, you cannot grow a false armblade over it!</span>`);
       return false;
     }
+    super.stingAction(user, target);
     if (target.isType("/mob/living/carbon/monkey")) user.toChat(`<span class='notice'>Our genes cry out as we sting ${e(target.name)}!</span>`);
     const blade = world.spawn<ArmBlade>("/obj/item/melee/arm_blade/false", target.getTurf());
     target.putInHands(blade);

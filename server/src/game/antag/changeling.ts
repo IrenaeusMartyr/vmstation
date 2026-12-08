@@ -33,6 +33,7 @@ import { onCentCom } from "../levels";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
 import type { ChangelingPower } from "./changeling_powers";
 import type { ChangelingSting } from "./changeling_stings";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** LING_FAKEDEATH_TIME: how long Reviving Stasis takes before the changeling can rise */
 export const LING_FAKEDEATH_TIME = 400;
@@ -391,6 +392,7 @@ export class Changeling extends AntagDatum {
     user.toChat("<span class='notice'>We have removed our evolutions from this form, and are now ready to readapt.</span>");
     this.resetPowers();
     this.canRespec = false;
+    SSblackbox.recordFeedback(FeedbackType.Tally, "changeling_power_purchase", 1, "Readapt");
     return true;
   }
 

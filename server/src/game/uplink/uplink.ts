@@ -20,6 +20,7 @@ import type { Player } from "../../net/player";
 import type { Mind } from "../mind";
 import { UplinkPurchaseLog } from "./purchase_log";
 import { getUplinkItems, UplinkGameMode, type UplinkItem, type UplinkItemList } from "./uplink_items";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 /** PEN_ROTATIONS: how many turns of the head the pen code is */
@@ -245,6 +246,7 @@ export class Uplink implements PdaAttachment, RadioAttachment, PenAttachment {
     this.telecrystals -= U.cost;
     U.purchase(user, this);
     if (U.limitedStock > 0) U.limitedStock -= 1;
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "traitor_uplink_items_bought", 1, [U.initialName, String(U.cost)]);
     log(LogCategory.Game, `${user.ckey} bought ${U.initialName} for ${U.cost} TC`);
     return true;
   }

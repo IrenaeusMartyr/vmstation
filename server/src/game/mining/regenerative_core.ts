@@ -8,6 +8,7 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 export class RegenerativeCore extends Item {
   override type = "/obj/item/organ/regenerative_core";
@@ -17,15 +18,17 @@ export class RegenerativeCore extends Item {
     super.initialize();
     this.addTimer(() => { if (!this.preserved) this.goInert(); }, 2400);
   }
-  preserve() {
+  preserve(implanted = false) {
     this.inert = false;
     this.preserved = true;
     this.desc = "All that remains of a hivelord. It is preserved, allowing you to use it to heal completely without danger of decay.";
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "hivelord_core", 1, [this.type, implanted ? "implanted" : "stabilizer"]);
   }
   goInert() {
     this.inert = true;
     this.name = "decayed regenerative core";
     this.desc = "All that remains of a hivelord. It has decayed, and is completely useless.";
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "hivelord_core", 1, [this.type, "inert"]);
     this.updateIcon();
   }
   override updateIconState() {
@@ -35,8 +38,13 @@ export class RegenerativeCore extends Item {
     if (!(target instanceof Human)) return;
     if (this.inert) return void user.toChat(`<span class='notice'>${escapeHtml(this.name)} has decayed and can no longer be used to heal.</span>`);
     if (target.stat === Stat.Dead) return void user.toChat(`<span class='notice'>${escapeHtml(this.name)} is useless on the dead.</span>`);
-    if (target !== user) target.visibleMessage(`${escapeHtml(user.name)} forces ${escapeHtml(target.name)} to apply ${escapeHtml(this.name)}... Black tendrils entangle and reinforce them!`);
-    else user.toChat(`<span class='notice'>You start to smear ${escapeHtml(this.name)} on yourself. Disgusting tendrils hold you together and allow you to keep moving, but for how long?</span>`);
+    if (target !== user) {
+      target.visibleMessage(`${escapeHtml(user.name)} forces ${escapeHtml(target.name)} to apply ${escapeHtml(this.name)}... Black tendrils entangle and reinforce them!`);
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "hivelord_core", 1, [this.type, "used", "other"]);
+    } else {
+      user.toChat(`<span class='notice'>You start to smear ${escapeHtml(this.name)} on yourself. Disgusting tendrils hold you together and allow you to keep moving, but for how long?</span>`);
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "hivelord_core", 1, [this.type, "used", "self"]);
+    }
     world.events.emit("applyStatus", target, "Regenerative Core");
     world.events.emit("moodEvent", target, "core", "healsbadman");
     this.qdel();

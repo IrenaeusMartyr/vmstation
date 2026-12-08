@@ -12,13 +12,13 @@ import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
 import { ProcHolder } from "../spells/spell";
 import { prompts } from "../input";
-import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 import {
   clockState, clockObjects, isServant, adjustClockworkPower, hasClockworkPower, displayPower, text2ratvar, clockworkSay, componentSpan,
   isReebe, ratvarAct, BELLIGERENT_EYE, VANGUARD_COGWHEEL, GEIS_CAPACITOR, REPLICANT_ALLOY, HIEROPHANT_ANSIBLE,
 } from "./clockcult";
 import type { ClockworkSlab } from "./clock_slab";
+import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** The tier of scripture that never shows in a slab's list: the cyborg-only pieces */
 export const SCRIPTURE_PERIPHERAL = "Peripheral";
@@ -154,7 +154,7 @@ export abstract class ClockworkScripture {
       if (!(await this.recital()) || !(await this.checkSpecialRequirements()) || !(await this.scriptureEffects())) adjustClockworkPower(this.powerCost);
       else {
         successful = true;
-        if (!slab.noCost && !clockState.ratvarAwakens) log(LogCategory.Game, `${this.invoker.ckey}/${this.invoker.name} recited ${this.name}`);
+        if (!slab.noCost && !clockState.ratvarAwakens) SSblackbox.recordFeedback(FeedbackType.Tally, "clockcult_scripture_recited", 1, this.name);
       }
     }
     slab.busy = null;
