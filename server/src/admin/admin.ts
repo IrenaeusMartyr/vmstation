@@ -39,6 +39,10 @@ import { allSpecies, MUTANT_PARTS, partOptions } from "../game/mobs/species";
 const ALL_PARTS = [...new Set(Object.values(MUTANT_PARTS).flatMap((x) => Object.keys(x)))];
 import { ChatType } from "@vmstation/shared";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
+import { SSshuttle } from "../game/shuttle/emergency";
+import { messageAdmins } from "../game/announce";
+import { printCommandReport } from "../game/machinery/comms";
+import { prompts } from "../game/input";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
 const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor", "mutantColor"] as const;
@@ -336,6 +340,9 @@ registerUI("admin", async (p, action, params) => {
       p.openWindow({ id: "admin:logs", kind: "logs", title: "Logs", width: 720, height: 560, data: { lines, categories: [...new Set(recent.map((l) => l.category))] } });
       return;
     }
+    case "trigger_centcom_recall":
+      void triggerCentcomRecall(p);
+      return;
     case "startnow":
       if (SSticker.phase === "lobby") {
         SSticker.startAt = Date.now();
@@ -618,6 +625,16 @@ export function toggleAdmin(p: Player) {
     p.toChat("<span class='interface'>You are an admin again.</span>");
     SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Readmin");
   }
+}
+
+/** trigger_centcom_recall(): CentCom turns the called shuttle round, with the on-call admiral's notes */
+async function triggerCentcomRecall(p: Player) {
+  if (!p.checkRights(R_ADMIN) || !p.mob) return;
+  const message = await prompts.text(p.mob, "Admiral Message", "Enter message from the on-call admiral to be put in the recall report.", 1024, SSshuttle.randomAdmiralMessage());
+  if (!message) return;
+  messageAdmins(`${p.key} triggered a CentCom recall, with the admiral message of: ${message}`);
+  log(LogCategory.Game, `${p.key} triggered a CentCom recall, with the message of: ${message}`);
+  SSshuttle.centcomRecall(SSshuttle.timer, message, (text) => printCommandReport(text, "", true));
 }
 
 // ---- verbs in the Admin tab ----

@@ -10,7 +10,7 @@ import type { Area } from "../../engine/area";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { AI } from "../mobs/silicon";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { onCentCom, onSyndieBase, isStationLevel } from "../levels";
 import { minds, type Mind } from "../mind";
 import type { AntagDatum, AntagTeam } from "./antag";
@@ -188,7 +188,7 @@ export function consideredEscaped(M: Mind): boolean {
   // SSticker.force_ending, or the station nuked: everyone counts as escaped
   const round = currentRoundState();
   if (round.forceEnding() || round.stationWasNuked()) return true;
-  if (SSshuttle.mode !== "endgame") return false;
+  if (SSshuttle.mode !== ShuttleMode.Endgame) return false;
   const location = M.current?.getTurf();
   // Anyone in the shuttle brig doesn't count
   if (!location || location.isType("/turf/open/floor/plasteel/shuttle/red") || location.isType("/turf/open/floor/mineral/plastitanium/red/brig")) return false;
@@ -359,7 +359,7 @@ export class HijackObjective extends Objective {
   /** Every owner has to be aboard */
   override checkCompletion(): boolean {
     const shuttle = SSshuttle.emergency;
-    if (SSshuttle.mode !== "endgame" || !shuttle) return false;
+    if (SSshuttle.mode !== ShuttleMode.Endgame || !shuttle) return false;
     const aboard = new Set(shuttle.turfs());
     for (const M of this.getOwners()) {
       const T = M.current?.getTurf();
@@ -390,7 +390,7 @@ export class BlockObjective extends Objective {
   override martyrCompatible = true;
 
   override checkCompletion(): boolean {
-    if (SSshuttle.mode !== "endgame") return true;
+    if (SSshuttle.mode !== ShuttleMode.Endgame) return true;
     return !playersAboardShuttle().some((M) => !M.isType("/mob/living/silicon"));
   }
 }
@@ -402,7 +402,7 @@ export class PurgeObjective extends Objective {
   override martyrCompatible = true;
 
   override checkCompletion(): boolean {
-    if (SSshuttle.mode !== "endgame") return true;
+    if (SSshuttle.mode !== ShuttleMode.Endgame) return true;
     return !playersAboardShuttle().some((M) => M instanceof Human && M.speciesId !== "human");
   }
 }

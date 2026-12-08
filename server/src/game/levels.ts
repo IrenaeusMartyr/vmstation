@@ -1,7 +1,7 @@
 // Z-level and location checks, ported from __HELPERS/level_traits.dm and the location procs of atoms.dm.
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
-import { SSshuttle } from "./shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "./shuttle/emergency";
 import { setupMapTransitions } from "./space_transition";
 
 /** The traits a z-level is tagged with (ZTRAIT_*) */
@@ -63,7 +63,7 @@ export function isAwayLevel(z: number): boolean {
 function onDepartedShuttle(A: Atom): boolean {
   const T = A.getTurf();
   if (!T || !SSshuttle.emergency) return false;
-  if (SSshuttle.mode !== "escape" && SSshuttle.mode !== "endgame") return false;
+  if (SSshuttle.mode !== ShuttleMode.Escape && SSshuttle.mode !== ShuttleMode.Endgame) return false;
   return SSshuttle.emergency.turfs().includes(T);
 }
 

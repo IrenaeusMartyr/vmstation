@@ -243,7 +243,7 @@ export function onlyOne(p: Player | null) {
   }
   messageAdmins(`${p?.ckey ?? "?"} used THERE CAN BE ONLY ONE!`);
   log(LogCategory.Admin, `${p?.ckey ?? "?"} used THERE CAN BE ONLY ONE.`);
-  globalProc.addTimer(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.call("", "Highlander")), 50);
+  globalProc.addTimer(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.request(null, "", false)), 50);
 }
 /** only_one_delayed(): bagpipes first */
 export function onlyOneDelayed(p: Player | null) {

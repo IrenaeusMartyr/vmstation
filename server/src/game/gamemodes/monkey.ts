@@ -7,7 +7,7 @@ import { Human } from "../mobs/human";
 import { addMonkeyLeader, apeInfectees, checkMonkeyVictory, hasJungleFever } from "../antag/monkey";
 import { SpecialRole } from "../antag/roles";
 import { isStationLevel } from "../levels";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { GameMode, RoundConversion, registerGameMode, type RoundResult } from "./game_mode";
@@ -52,7 +52,7 @@ export class MonkeyMode extends GameMode {
   }
 
   override checkFinished(forceEnding = false): boolean {
-    if (SSshuttle.mode === "endgame" || this.stationWasNuked) return true;
+    if (SSshuttle.mode === ShuttleMode.Endgame || this.stationWasNuked) return true;
     if (this.roundConverted === RoundConversion.None) {
       for (const monkeyMind of apeInfectees()) {
         this.continuousSanityChecked = true;

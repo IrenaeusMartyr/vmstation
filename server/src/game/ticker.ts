@@ -26,7 +26,7 @@ import type { GameMode, NewsReport } from "./gamemodes/game_mode";
 import { bindRoundState } from "./gamemodes/round_state";
 import { Mind, minds } from "./mind";
 import { gameOptions } from "./gamemodes/game_options";
-import { SSshuttle } from "./shuttle/emergency";
+import { SSshuttle, ShuttleMode, EMERGENCY_CALL_TIME } from "./shuttle/emergency";
 import { db } from "../database/db";
 import { deadchatBroadcast, toggleOoc, toggleDooc } from "./speech";
 
@@ -41,6 +41,8 @@ class TickerSubsystem extends Subsystem {
   startAt = 0;
   roundId = 0;
   roundStartedAt = 0;
+  /** round_start_time: the world.time the round started */
+  roundStartTime = 0;
   mode: GameMode | null = null;
   /** GLOB.master_mode: a mode's config tag, or "secret"; load_mode() sets it at boot */
   modeChoice = "secret";
@@ -204,6 +206,7 @@ class TickerSubsystem extends Subsystem {
     }
     this.phase = "playing";
     this.roundStartedAt = Date.now();
+    this.roundStartTime = world.time;
     world.events.emit("roundStart");
     for (const fn of this.roundStartEvents.splice(0)) fn();
     world.broadcast(`<span class='notice'><b>Welcome to ${escapeHtml(stationName())}, enjoy your stay!</b></span>`);
@@ -304,8 +307,8 @@ class TickerSubsystem extends Subsystem {
   private latejoinAntagChance(h: Human): void {
     if (!gameOptions.allowLatejoinAntagonists || !this.mode) return;
     const shuttle = SSshuttle.mode;
-    if (shuttle === "recalled" || shuttle === "idle") this.mode.makeAntagChance(h);
-    else if (shuttle === "called" && SSshuttle.timeLeft() * 10 > SSshuttle.callTime() * 0.5) this.mode.makeAntagChance(h);
+    if (shuttle === ShuttleMode.Recall || shuttle === ShuttleMode.Idle) this.mode.makeAntagChance(h);
+    else if (shuttle === ShuttleMode.Call && SSshuttle.timeLeft(1) > EMERGENCY_CALL_TIME * 0.5) this.mode.makeAntagChance(h);
   }
 
   joinLate(p: Player, title: string) {
@@ -353,7 +356,7 @@ class TickerSubsystem extends Subsystem {
   private checkMaprotate(): void {
     if (!settings.game.maprotation) return;
     // canRecall() needs a called shuttle, so only an escaping one gets past this
-    if (SSshuttle.emergency && SSshuttle.mode !== "escape") return;
+    if (SSshuttle.emergency && SSshuttle.mode !== ShuttleMode.Escape) return;
     if (this.maprotatechecked) return;
     this.maprotatechecked = true;
     if (!prob((world.time / 600) * settings.game.maprotateChanceDelta)) return;

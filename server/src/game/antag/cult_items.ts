@@ -22,7 +22,7 @@ import { ReagentMethod, registerReagent } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
 import { FuelReagent } from "../reagents/other_reagents";
 import { adjustOrganLoss } from "../medical/organs";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { security, priorityAnnounce } from "../announce";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -342,11 +342,12 @@ export class ShuttleCurse extends Item {
     }
     if (curseLimit > 1) return user.toChat("<span class='notice'>We have exhausted our ability to curse the shuttle.</span>");
     if ([...world.atoms.values()].some((a) => a.isType("/obj/singularity/narsie") && !a.destroyed)) return user.toChat("<span class='warning'>Nar'Sie is already on this plane, there is no delaying the end of all things.</span>");
-    if (SSshuttle.mode !== "called") return;
+    if (SSshuttle.mode !== ShuttleMode.Call) return;
     const curseTime = 1800;
-    SSshuttle.timerEnd += curseTime;
+    const timer = SSshuttle.timeLeft(1) + curseTime;
     const coefficient = security.level === "green" ? 2 : security.level === "blue" ? 1 : 0.5;
-    const surplus = SSshuttle.timerEnd - world.time - 6000 * coefficient;
+    const surplus = timer - SSshuttle.emergencyCallTime * coefficient;
+    SSshuttle.setTimer(timer);
     if (surplus > 0) SSshuttle.blockRecall(surplus);
     user.toChat("<span class='danger'>You shatter the orb! A dark essence spirals into the air, then disappears.</span>");
     user.playSound("sound/effects/glassbr1.ogg", 50, true);

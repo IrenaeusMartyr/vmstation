@@ -101,7 +101,7 @@ export class RevolutionMode extends GameMode {
     }
     this.revolution.updateObjectives();
     this.revolution.updateHeads();
-    SSshuttle.hostileEnvironments.add(this);
+    SSshuttle.registerHostileEnvironment(this);
     return super.postSetup();
   }
 
@@ -121,7 +121,7 @@ export class RevolutionMode extends GameMode {
 
   override checkFinished(forceEnding = false): boolean {
     if (gameOptions.continuous.has("revolution")) {
-      if (this.finished !== RevolutionResult.Ongoing) SSshuttle.hostileEnvironments.delete(this);
+      if (this.finished !== RevolutionResult.Ongoing) SSshuttle.clearHostileEnvironment(this);
       return super.checkFinished(forceEnding);
     }
     if (this.finished !== RevolutionResult.Ongoing && this.endWhenHeadsDead) return true;

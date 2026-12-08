@@ -16,13 +16,16 @@ test("emergency shuttle loads, docks and leaves", async () => {
   console.log("emergency tiles", em.tiles.length, "at", em.x, em.y, em.z, "angle", em.angle);
   const before = em.turfs()[0];
   assert.ok(before.area.type.startsWith("/area/shuttle"), "shuttle area placed");
-  SSshuttle.call("test", "test");
-  SSshuttle.timerEnd = world.time; // Skip the 10 minutes
+  SSshuttle.request(null, "", false);
+  SSshuttle.timer = -1; // Skip the 10 minutes (a timer of 0 isn't running)
   SSshuttle.fire();
   console.log("mode", SSshuttle.mode, "now at", em.x, em.y, em.z, "angle", em.angle, "first turf area", em.turfs()[0]?.area.type);
   assert.equal(SSshuttle.mode, "docked");
   assert.equal(em.z, world.stationZ);
-  SSshuttle.timerEnd = world.time;
+  // Ten seconds out the engines fire, then it leaves
+  SSshuttle.timer = -1;
+  SSshuttle.fire();
+  assert.equal(SSshuttle.mode, "igniting");
   SSshuttle.fire();
   assert.equal(SSshuttle.mode, "escape");
   assert.equal(em.z, SSshuttle.transitZ);

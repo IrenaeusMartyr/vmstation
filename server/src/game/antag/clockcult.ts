@@ -763,7 +763,7 @@ export class Ark extends ClockworkStructure {
     this.secondsUntilActivation = arkMinutes * 60;
     for (const c of clockObjects) if (c.isType("/obj/item/clockwork/construct_chassis/cogscarab")) (c as Atom & { infiniteResources?: boolean }).infiniteResources = false;
     clockState.servantsActive = true;
-    SSshuttle.hostileEnvironments.add(this);
+    SSshuttle.registerHostileEnvironment(this);
   }
   /** cry_havoc(): thirty seconds of warning before the rifts open */
   cryHavoc() {
@@ -938,7 +938,7 @@ export class Ark extends ClockworkStructure {
   }
   override qdel() {
     if (this.destroyed) return;
-    SSshuttle.hostileEnvironments.delete(this);
+    SSshuttle.clearHostileEnvironment(this);
     this.glow?.qdel();
     this.glow = null;
     for (const c of [...clockObjects]) if (c.isType("/obj/effect/clockwork/city_of_cogs_rift")) c.qdel();
@@ -1096,7 +1096,7 @@ export class Ratvar extends ClockworkStructure {
       if (p.mob instanceof Observer) p.mob.toChat(`<span class='ghostalert'>The Justiciar's light calls to you! Reach out to Ratvar in ${e(this.getTurf()?.area.name ?? "the station")} to be granted a shell to spread his glory!</span>`);
     }
     // The shuttle comes, for all the good it'll do
-    SSshuttle.call("", "Ratvar");
+    SSshuttle.request(null, "", false, 0);
   }
   override destroy() {
     clockState.ratvarAwakens = Math.max(0, clockState.ratvarAwakens - 1);

@@ -19,7 +19,7 @@ import type { Turf } from "../../engine/turf";
 import { messageAdmins, priorityAnnounce, security, setSecurityLevel } from "../announce";
 import { printCommandReport } from "../machinery/comms";
 import { stationName } from "../station_name";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode, EMERGENCY_CALL_TIME } from "../shuttle/emergency";
 import { GOAL_TYPES, stationGoals, type StationGoal } from "../station_goals/goals";
 import { pick, rand, shuffle } from "../util";
 import { toCkey } from "../../auth/session";
@@ -199,7 +199,7 @@ export abstract class GameMode extends Datum {
   checkFinished(forceEnding = false): boolean {
     if (!currentRoundState().setupDone || !this.gamemodeReady) return false;
     if (this.replacementMode && this.roundConverted === RoundConversion.Converted) return this.replacementMode.checkFinished();
-    if (SSshuttle.mode === "endgame") return true;
+    if (SSshuttle.mode === ShuttleMode.Endgame) return true;
     if (this.stationWasNuked) return true;
     const continuous = gameOptions.continuous.has(this.configTag);
     const midround = gameOptions.midroundAntag.has(this.configTag);
@@ -215,7 +215,7 @@ export abstract class GameMode extends Datum {
       messageAdmins(`The roundtype (${this.configTag}) has no antagonists, continuous round has been defaulted to on and midround_antag has been defaulted to off.`);
       gameOptions.continuous.add(this.configTag);
       gameOptions.midroundAntag.delete(this.configTag);
-      SSshuttle.hostileEnvironments.delete(this);
+      SSshuttle.clearHostileEnvironment(this);
       return false;
     }
     // Once we find someone who has to die for all the antagonists to be dead, keep checking them
@@ -263,8 +263,8 @@ export abstract class GameMode extends Datum {
     const replacement = pickWeighted(usable);
     this.replacementMode = replacement;
     // Rounds on the verge of ending don't get new antagonists, they just run out
-    if (SSshuttle.mode === "escape") return RoundConversion.Converting;
-    if (SSshuttle.mode === "called" && SSshuttle.timeLeft() * 10 < SSshuttle.callTime() * 0.5) return RoundConversion.Converting;
+    if (SSshuttle.mode === ShuttleMode.Escape) return RoundConversion.Converting;
+    if (SSshuttle.mode === ShuttleMode.Call && SSshuttle.timeLeft(1) < EMERGENCY_CALL_TIME * 0.5) return RoundConversion.Converting;
     const timeCheck = gameOptions.midroundAntagTimeCheck;
     if (world.time >= timeCheck * 600) {
       messageAdmins(`Convert_roundtype failed due to round length. Limit is ${timeCheck} minutes.`);
@@ -419,7 +419,7 @@ export abstract class GameMode extends Datum {
   setRoundResult(): RoundResult {
     const result: RoundResult = { modeResult: "undefined", newsReport: null };
     if (this.stationWasNuked) result.newsReport = NewsReport.StationDestroyedNuke;
-    if (SSshuttle.mode === "escape" || SSshuttle.mode === "endgame") {
+    if (SSshuttle.mode === ShuttleMode.Escape || SSshuttle.mode === ShuttleMode.Endgame) {
       result.newsReport = NewsReport.StationEvacuated;
       if (SSshuttle.isHijacked()) result.newsReport = NewsReport.ShuttleHijack;
     }

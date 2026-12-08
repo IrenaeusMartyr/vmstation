@@ -439,7 +439,7 @@ export class Devil extends AntagDatum {
     const A = this.current?.getTurf()?.area;
     if (A) notifyGhosts(`An arch devil has ascended in ${/^[A-Z]/.test(A.name) ? "" : "the "}${A.name}. Reach out to the devil to be given a new shell for your soul.`, { source: this.current, action: "attack" });
     await wait(50);
-    if (!devilAscended) SSshuttle.call("", "the infernal", 0.3);
+    if (!devilAscended) SSshuttle.request(null, "", false, 0.3);
     devilAscended++;
     this.form = Form.Arch;
   }

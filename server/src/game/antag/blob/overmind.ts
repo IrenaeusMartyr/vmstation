@@ -93,7 +93,7 @@ export class Overmind extends Mob {
     this.setStrain(pick(validBlobstrains()));
     this.color = this.blobstrain.complementaryColor;
     this.blobCore?.updateIcon();
-    SSshuttle.hostileEnvironments.add(this);
+    SSshuttle.registerHostileEnvironment(this);
     SSblobProcessing.processing.add(this);
   }
 
@@ -217,7 +217,7 @@ export class Overmind extends Mob {
       BM.updateIcons();
     }
     overminds.delete(this);
-    SSshuttle.hostileEnvironments.delete(this);
+    SSshuttle.clearHostileEnvironment(this);
     SSblobProcessing.processing.delete(this);
     world.mobs.delete(this);
     super.destroy();

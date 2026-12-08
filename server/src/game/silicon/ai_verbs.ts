@@ -9,7 +9,9 @@ import { escapeHtml } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import { registerUI } from "../ui";
 import { voxSounds, playVoxWord, VOX_DELAY } from "./vox";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode, CALL_SHUTTLE_REASON_LENGTH } from "../shuttle/emergency";
+import { CommsConsole } from "../machinery/comms";
+import { MAX_MESSAGE_LEN } from "../speech";
 import { log, LogCategory } from "../../log";
 
 // AI Commands
@@ -207,9 +209,26 @@ addVerb({
   },
 });
 
+/** ai_call_shuttle(): the AI's button for calling the shuttle */
+async function aiCallShuttle(ai: AI) {
+  if (ai.controlDisabled) {
+    ai.toChat("<span class='warning'>Wireless control is disabled!</span>");
+    return;
+  }
+  const reason = await prompts.text(ai, "Confirm Shuttle Call", `What is the nature of your emergency? (${CALL_SHUTTLE_REASON_LENGTH} characters required.)`, MAX_MESSAGE_LEN);
+  if (ai.incapacitated()) return;
+  if (reason?.trim()) SSshuttle.requestEvac(ai, reason);
+  // Hack to display the shuttle timer
+  if (SSshuttle.mode !== ShuttleMode.Idle && SSshuttle.mode !== ShuttleMode.Recall) {
+    const C = [...world.instancesOf(CommsConsole)][0];
+    C?.postStatus("shuttle", "");
+  }
+}
+world.events.on("aiCallShuttle", (ai: AI) => void aiCallShuttle(ai));
+
 // An EMP surge in the core can call the shuttle (ai_defense.dm emp_act)
 world.events.on("aiEmpSurge", (ai: AI) => {
-  SSshuttle.call("ALERT: Energy surge detected in AI core! Station integrity may be compromised! Initiati--%m091#ar-BZZT", ai.name);
+  SSshuttle.requestEvac(ai, "ALERT: Energy surge detected in AI core! Station integrity may be compromised! Initiati--%m091#ar-BZZT");
 });
 
 

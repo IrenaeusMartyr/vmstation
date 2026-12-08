@@ -293,7 +293,7 @@ export class CultNarsie extends NarsieLarge {
     priorityAnnounce("Simulations on acausal dimensional event complete. Deploying solution package now. Deployment ETA: ONE MINUTE. ", "Central Command Higher Dimensional Affairs");
     await wait(50);
     setSecurityLevel("delta");
-    SSshuttle.hostileEnvironments.add(this);
+    SSshuttle.registerHostileEnvironment(this);
     SSshuttle.lockdown = true;
     await wait(600);
     if (this.resolved) return;
@@ -303,7 +303,7 @@ export class CultNarsie extends NarsieLarge {
   }
   override qdel() {
     if (cultNarsie === this) cultNarsie = null;
-    SSshuttle.hostileEnvironments.delete(this);
+    SSshuttle.clearHostileEnvironment(this);
     super.qdel();
   }
 }

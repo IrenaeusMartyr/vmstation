@@ -18,14 +18,14 @@ export const prompts = {
       p.openWindow({ id: "picker:inputprompt", kind: "picker", title, width: 320, height: 300, data: { ui: "inputprompt", action: "pick", arg: "v", options: options.map((o) => ({ id: o, name: o })) } });
     });
   },
-  /** input() as text */
-  text: (user: Mob, title: string, prompt: string, max: number): Promise<string | null> => {
+  /** input() as text, with the default it starts with */
+  text: (user: Mob, title: string, prompt: string, max: number, value = ""): Promise<string | null> => {
     const p = user.client;
     if (!p) return Promise.resolve(null);
     pendingChoices.get(user)?.(null);
     return new Promise((resolve) => {
       pendingChoices.set(user, resolve);
-      p.openWindow({ id: "textinput:inputprompt", kind: "textinput", title, width: 360, height: 200, data: { ui: "inputprompt", action: "text", arg: "v", prompt, maxLength: max } });
+      p.openWindow({ id: "textinput:inputprompt", kind: "textinput", title, width: 360, height: 200, data: { ui: "inputprompt", action: "text", arg: "v", prompt, maxLength: max, value } });
     });
   },
   /** input() as num|null: a typed number, or null if cancelled or not a number */

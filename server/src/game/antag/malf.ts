@@ -269,7 +269,7 @@ export class DoomsdayDevice extends Machinery {
     this.countdown?.qdel();
     this.countdown = null;
     SSfastprocess.processing.delete(this);
-    SSshuttle.hostileEnvironments.delete(this);
+    SSshuttle.clearHostileEnvironment(this);
     world.events.emit("nukeThreat", this, false);
     for (const A of world.mobs) if (A instanceof AI && A.doomsdayDevice === this) A.doomsdayDevice = null;
     super.destroy();
@@ -281,7 +281,7 @@ export class DoomsdayDevice extends Machinery {
     this.timing = true;
     this.countdown?.start();
     SSfastprocess.processing.add(this);
-    SSshuttle.hostileEnvironments.add(this);
+    SSshuttle.registerHostileEnvironment(this);
     // The blue circuit floors on the map turn animated red
     world.events.emit("nukeThreat", this, true);
   }
@@ -292,7 +292,7 @@ export class DoomsdayDevice extends Machinery {
     const T = this.getTurf();
     if (!T || world.level(T.z)?.trait !== "station") {
       minorAnnounce("DOOMSDAY DEVICE OUT OF STATION RANGE, ABORTING", "ERROR ER0RR $R0RRO$!R41.%%!!(%$^^__+ @#F0E4");
-      SSshuttle.hostileEnvironments.delete(this);
+      SSshuttle.clearHostileEnvironment(this);
       this.qdel();
       return PROCESS_KILL;
     }
@@ -905,7 +905,7 @@ world.events.on("aiShutOffDoomsday", (ai: AI) => {
   const D = ai.doomsdayDevice as DoomsdayDevice | null;
   if (D) {
     D.timing = false;
-    SSshuttle.hostileEnvironments.delete(D);
+    SSshuttle.clearHostileEnvironment(D);
     D.qdel();
   }
 });

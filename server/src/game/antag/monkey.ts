@@ -13,7 +13,7 @@ import { AntagDatum, printPlayer, registerAntag } from "./antag";
 import { Objective } from "./objective";
 import { monkeyize } from "../genetics/mutations";
 import { healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { diseasesOf, hasDisease, forceContractDisease } from "../disease/disease";
 import { JungleFever, JungleFeverMonkeymode, monkeyHooks } from "../disease/transformations";
 import { stationName } from "../station_name";
@@ -240,7 +240,7 @@ world.events.on("roundEndReport", (extra: string[]) => {
 
 /** check_monkey_victory() */
 export function checkMonkeyVictory() {
-  if (SSshuttle.mode !== "endgame") return false;
+  if (SSshuttle.mode !== ShuttleMode.Endgame) return false;
   let escaped = 0;
   for (const M of aliveMobs()) if (isMonkeyMob(M) && hasJungleFever(M) && onCentCom(M)) escaped++;
   return escaped >= 1;

@@ -18,7 +18,7 @@ test("status displays, meters, iv drips", async () => {
   sd.stat = 0;
   sd.process();
   assert.equal(sd.maptext, null, "blank when idle");
-  SSshuttle.call("test", "test");
+  SSshuttle.request(null, "", false);
   sd.process();
   assert.ok(String(sd.maptext).includes("-ETA-"), `shows ETA (${sd.maptext})`);
   // meters on the map found their pipe

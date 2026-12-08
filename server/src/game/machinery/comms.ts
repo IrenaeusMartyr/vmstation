@@ -11,7 +11,7 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { EMAGGED } from "../../engine/obj";
 import { closeUIFor, openUI, type UIHost } from "../ui";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, shuttleCallerList, ShuttleMode } from "../shuttle/emergency";
 import { isCentcomLevel, isReservedLevel, isStationLevel } from "../levels";
 import { commandName } from "../station_name";
 import { priorityAnnounce, minorAnnounce, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
@@ -23,7 +23,6 @@ import { IdCard } from "../items/items";
 import { log, LogCategory } from "../../log";
 import { ACCESS } from "../access";
 import { ChatType } from "@vmstation/shared";
-import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
 const op = (operation: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<A href='#' data-act='${operation}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</A>`;
@@ -33,7 +32,6 @@ const STATE_DEFAULT = 1, STATE_CALLSHUTTLE = 2, STATE_CANCELSHUTTLE = 3, STATE_M
 const CC_COOLDOWN = 600;
 /** Deciseconds between announcements (SScommunications) */
 const ANNOUNCE_COOLDOWN = 600;
-const CALL_SHUTTLE_REASON_LENGTH = 12;
 
 let lastCentcomMessage = -Infinity;
 const lastAnnounce = new Map<string, number>();
@@ -92,6 +90,19 @@ export class CommsConsole extends Computer implements UIHost {
   statMsg1 = "";
   statMsg2 = "";
 
+  override initialize() {
+    super.initialize();
+    shuttleCallerList.add(this);
+  }
+  override destroy() {
+    shuttleCallerList.delete(this);
+    SSshuttle.autoEvac();
+    super.destroy();
+  }
+  /** Broken consoles can't call the shuttle */
+  canCallShuttle() {
+    return !(this.stat & BROKEN);
+  }
   uiTitle() {
     return "Communications Console";
   }
@@ -127,7 +138,7 @@ export class CommsConsole extends Computer implements UIHost {
   // ---- the pages ----
   uiData(user: Mob) {
     let dat = "";
-    if (SSshuttle.mode === "called") {
+    if (SSshuttle.mode === ShuttleMode.Call) {
       const t = SSshuttle.timeLeft();
       dat += `<B>Emergency shuttle</B>\n<BR>\nETA: ${Math.floor(t / 60) % 60}:${String(t % 60).padStart(2, "0")}`;
     }
@@ -135,9 +146,13 @@ export class CommsConsole extends Computer implements UIHost {
     switch (this.state) {
       case STATE_DEFAULT:
         if (this.authenticated) {
+          if (SSshuttle.emergencyCallAmount) {
+            if (SSshuttle.emergencyLastCallLoc) dat += `Most recent shuttle call/recall traced to: <b>${e(SSshuttle.emergencyLastCallLoc.name)}</b><BR>`;
+            else dat += "Unable to trace most recent shuttle call/recall signal.<BR>";
+          }
           dat += `Logged in as: ${e(this.authId)}<BR><BR>[ ${op("logout", "Log Out")} ]<BR>`;
           dat += `<BR><B>General Functions</B><BR>[ ${op("messagelist", "Message List")} ]`;
-          dat += SSshuttle.mode === "idle" || SSshuttle.mode === "recalled" ? `<BR>[ ${op("callshuttle", "Call Emergency Shuttle")} ]` : `<BR>[ ${op("cancelshuttle", "Cancel Shuttle Call")} ]`;
+          dat += SSshuttle.mode === ShuttleMode.Idle || SSshuttle.mode === ShuttleMode.Recall ? `<BR>[ ${op("callshuttle", "Call Emergency Shuttle")} ]` : `<BR>[ ${op("cancelshuttle", "Cancel Shuttle Call")} ]`;
           dat += `<BR>[ ${op("status", "Set Status Display")} ]`;
           if (this.authenticated === 2) {
             dat += "<BR><BR><B>Captain Functions</B>";
@@ -215,9 +230,13 @@ export class CommsConsole extends Computer implements UIHost {
     let dat = "";
     switch (this.aistate) {
       case STATE_DEFAULT:
+        if (SSshuttle.emergencyCallAmount) {
+          if (SSshuttle.emergencyLastCallLoc) dat += `Latest emergency signal trace attempt successful.<BR>Last signal origin: <b>${e(SSshuttle.emergencyLastCallLoc.name)}</b>.<BR>`;
+          else dat += "Latest emergency signal trace attempt failed.<BR>";
+        }
         dat += `Current login: ${this.authenticated ? e(this.authId) : "None"}`;
         dat += `<BR><BR><B>General Functions</B><BR>[ ${op("ai-messagelist", "Message List")} ]`;
-        if (SSshuttle.mode === "idle") dat += `<BR>[ ${op("ai-callshuttle", "Call Emergency Shuttle")} ]`;
+        if (SSshuttle.mode === ShuttleMode.Idle) dat += `<BR>[ ${op("ai-callshuttle", "Call Emergency Shuttle")} ]`;
         dat += `<BR>[ ${op("ai-status", "Set Status Display")} ]`;
         dat += `<BR><BR><B>Special Functions</B><BR>[ ${op("ai-announce", "Make an Announcement", {}, " data-prompt='Please choose a message to announce to the station crew.'")} ]`;
         dat += `<BR>[ ${op("ai-changeseclevel", "Change Alert Level")} ]<BR>[ ${op("ai-emergencyaccess", "Emergency Maintenance Access")} ]`;
@@ -317,7 +336,10 @@ export class CommsConsole extends Computer implements UIHost {
         sound("terminal_prompt");
         return true;
       case "callshuttle2":
-        if (this.authenticated) this.requestEvac(user, value);
+        if (this.authenticated) {
+          SSshuttle.requestEvac(user, value);
+          if (SSshuttle.timer) this.postStatus("shuttle", "");
+        }
         this.state = STATE_DEFAULT;
         return true;
       case "cancelshuttle":
@@ -325,7 +347,7 @@ export class CommsConsole extends Computer implements UIHost {
         sound("terminal_prompt");
         return true;
       case "cancelshuttle2":
-        if (this.authenticated && SSshuttle.recall(`${user.ckey}/${user.name}`)) this.notifyAdmins(user, "recalled the shuttle");
+        if (this.authenticated) SSshuttle.cancelEvac(user);
         this.state = STATE_DEFAULT;
         return true;
       case "messagelist":
@@ -432,7 +454,7 @@ export class CommsConsole extends Computer implements UIHost {
         this.aistate = STATE_CALLSHUTTLE;
         return true;
       case "ai-callshuttle2":
-        this.requestEvac(user, value);
+        SSshuttle.requestEvac(user, value);
         this.aistate = STATE_DEFAULT;
         return true;
       case "ai-messagelist":
@@ -485,14 +507,6 @@ export class CommsConsole extends Computer implements UIHost {
     return false;
   }
 
-  requestEvac(user: Mob, reason: string) {
-    if (reason.length < CALL_SHUTTLE_REASON_LENGTH) return user.toChat("You must provide a reason.");
-    if (SSshuttle.call(reason.slice(0, 500), `${user.ckey}/${user.name}`)) {
-      SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_reason", 1, reason);
-      this.notifyAdmins(user, `called the shuttle: ${reason}`);
-      statusDisplays.mode = "shuttle";
-    }
-  }
   respond(user: Mob, m: CommMessage | null, answer: number) {
     if (!m || !answer || m.possibleAnswers.length < answer || m.answered) return;
     m.answered = answer;

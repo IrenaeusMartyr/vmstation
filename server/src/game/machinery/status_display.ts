@@ -13,7 +13,6 @@ import { addVerb } from "../verbs";
 
 const FONT_COLOR = "#0099ff";
 const CHARS_PER_LINE = 5;
-const MODE_STR: Record<string, string> = { called: "ETA", recalled: "RCL", docked: "ETD", escape: "ESC" };
 
 /** What all the evac displays show when the comms console sets them (original "status display" topic) */
 export const statusDisplays = {
@@ -24,7 +23,6 @@ export const statusDisplays = {
   friend: false,
 };
 
-const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export class StatusDisplay extends Machinery {
   override type = "/obj/machinery/status_display";
@@ -79,12 +77,12 @@ export class StatusDisplay extends Machinery {
   }
   /** display_shuttle_status(SSshuttle.emergency) */
   emergencyStatus() {
-    const m = MODE_STR[SSshuttle.mode];
     if (!SSshuttle.emergency) return this.show("shutl?", "");
-    if (m) {
-      const t = fmt(SSshuttle.timeLeft());
-      return this.show(`-${m}-`, t.length > CHARS_PER_LINE ? "error" : t);
+    if (SSshuttle.timer) {
+      const line2 = SSshuttle.getTimerStr();
+      return this.show(`-${SSshuttle.getModeStr()}-`, line2.length > CHARS_PER_LINE ? "error" : line2);
     }
+    // The timer might turn back on
     this.show("", "");
   }
   /** shuttle displays: the shuttle they were mapped onto (connect_to_shuttle), or the one named by shuttle_id */
@@ -138,7 +136,7 @@ export class StatusDisplay extends Machinery {
   examineShuttle(sh: Shuttle | null) {
     if (!sh) return "The display says:<br>\t<tt>Shuttle missing!</tt>";
     let mode = "";
-    if (sh === SSshuttle.emergency && MODE_STR[SSshuttle.mode]) mode = `<br>\t<tt>${MODE_STR[SSshuttle.mode]}: ${fmt(SSshuttle.timeLeft())}</tt>`;
+    if (sh === SSshuttle.emergency && SSshuttle.getModeStr()) mode = SSshuttle.timer ? `<br>\t<tt>${SSshuttle.getModeStr()}: ${SSshuttle.getTimerStr()}</tt>` : `<br>\t<tt>${SSshuttle.getModeStr()}</tt>`;
     return `The display says:<br>\t<tt>${escapeHtml(sh.name)}</tt>${mode}`;
   }
 }

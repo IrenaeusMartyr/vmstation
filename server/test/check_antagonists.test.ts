@@ -10,7 +10,7 @@ test("check antagonists", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { SSticker } = await import("../src/game/ticker");
-  const { SSshuttle } = await import("../src/game/shuttle/emergency");
+  const { SSshuttle, ShuttleMode } = await import("../src/game/shuttle/emergency");
   const { gameOptions } = await import("../src/game/gamemodes/game_options");
   const GM = await import("../src/game/gamemodes/game_mode");
   const { handleUIAction } = await import("../src/game/ui");
@@ -127,7 +127,7 @@ test("check antagonists", async () => {
   assert.ok(page().includes("Players:|"), "the player counts");
 
   // Calling the shuttle, then sending it back
-  SSshuttle.mode = "idle";
+  SSshuttle.mode = ShuttleMode.Idle;
   await handleUIAction(admin, "checkantags", "call_shuttle", { which: 1 });
   if (SSshuttle.emergency) {
     assert.equal(SSshuttle.mode, "called", "called");

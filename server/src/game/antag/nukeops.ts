@@ -20,7 +20,7 @@ import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
 import { findSyndicateUplink, spawnUplinkDevice } from "../uplink/uplink";
 import { purchaseLogOf } from "../uplink/purchase_log";
 import { setNuclearTeamSource, type DiscountTeam, type UplinkCategory } from "../uplink/uplink_items";
-import { SSshuttle } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { joinedPlayerCount } from "../gamemodes/game_mode";
 import { isCentcomLevel, isStationLevel, onCentCom, onSyndieBase } from "../levels";
@@ -453,9 +453,9 @@ export class NuclearTeam extends AntagTeam implements DiscountTeam {
       if (!D.isType("/obj/item/disk/nuclear") || D.isType("/obj/item/disk/nuclear/fake")) continue;
       const T = D.getTurf();
       // While the emergency shuttle is in transit the disk is only safe on it
-      if (SSshuttle.mode === "escape") {
+      if (SSshuttle.mode === ShuttleMode.Escape) {
         if (!T || !SSshuttle.emergency?.turfs().includes(T)) return false;
-      } else if (SSshuttle.mode === "endgame") {
+      } else if (SSshuttle.mode === ShuttleMode.Endgame) {
         // Once it has escaped, the disk has to be at CentCom
         if (!T || !onCentCom(T)) return false;
       } else if (!T || !isStationLevel(T.z)) return false;
@@ -477,7 +477,7 @@ export class NuclearTeam extends AntagTeam implements DiscountTeam {
   /** get_result() */
   getResult(): NukeResult | null {
     const mode = SSticker.mode;
-    const evacuation = SSshuttle.mode === "escape" || SSshuttle.mode === "endgame";
+    const evacuation = SSshuttle.mode === ShuttleMode.Escape || SSshuttle.mode === ShuttleMode.Endgame;
     const diskRescued = this.diskRescued();
     const syndiesDidntEscape = !this.syndiesEscaped();
     const stationWasNuked = mode?.stationWasNuked ?? false;
@@ -993,7 +993,7 @@ export class Nuke extends Machinery implements UIHost {
     nukeState.onStation = offStation < NukeOffStation.MissStation;
     log(LogCategory.Game, `${this.name} detonated at ${bombLocation ? `${bombLocation.x},${bombLocation.y},${bombLocation.z}` : "nullspace"} (off station: ${offStation})`);
     if (offStation < NukeOffStation.MissStation) {
-      SSshuttle.hostileEnvironments.add(this);
+      SSshuttle.registerHostileEnvironment(this);
       SSshuttle.lockdown = true;
     }
     // Cinematic

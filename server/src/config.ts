@@ -28,6 +28,10 @@ export interface AppSettings {
     logTwitter: boolean;
     /** USE_EXP_TRACKING: record playtime by job and role */
     useExpTracking: boolean;
+    /** SHUTTLE_REFUEL_DELAY: how long into the round before the shuttle can be called */
+    shuttleRefuelDelay: number;
+    /** EMERGENCY_SHUTTLE_AUTOCALL_THRESHOLD: the share of the crew left alive at which the shuttle calls itself */
+    emergencyShuttleAutocallThreshold: number;
     /** USE_EXP_RESTRICTIONS_HEADS: heads of staff and the AI need playtime */
     useExpRestrictionsHeads: boolean;
     /** USE_EXP_RESTRICTIONS_HEADS_HOURS: replaces the heads' own requirements with this many hours (0 keeps them) */
@@ -200,6 +204,8 @@ export function loadSettings(): AppSettings {
     game: {
       logTwitter: bool("LOG_TWITTER", false),
       useExpTracking: bool("USE_EXP_TRACKING", false),
+      shuttleRefuelDelay: num("SHUTTLE_REFUEL_DELAY", 12000),
+      emergencyShuttleAutocallThreshold: num("EMERGENCY_SHUTTLE_AUTOCALL_THRESHOLD", 0),
       useExpRestrictionsHeads: bool("USE_EXP_RESTRICTIONS_HEADS", false),
       useExpRestrictionsHeadsHours: num("USE_EXP_RESTRICTIONS_HEADS_HOURS", 0),
       useExpRestrictionsHeadsDepartment: bool("USE_EXP_RESTRICTIONS_HEADS_DEPARTMENT", false),

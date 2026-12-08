@@ -1,65 +1,115 @@
-// SSshuttle: loads the roundstart shuttles and runs the emergency shuttle timeline.
-// IDLE (at centcom) -> CALLED (10 min) -> DOCKED at the station (3 min) -> ESCAPE (2 min in hyperspace) -> round over
+// SSshuttle (controllers/subsystem/shuttle.dm) and the emergency shuttle's docking port (modules/shuttle/emergency.dm):
+// the roundstart shuttles, and the emergency shuttle's timeline. Called from CentCom, it docks at the station, waits,
+// fires its engines (held there while anything hostile is about), flies to CentCom, and lands at the Syndicate's dock
+// instead if it was hijacked. A recall flies it home taking as long as it had flown. With too few of the crew left
+// alive, or nothing left that can call it, it comes by itself.
 import { SSmapping } from "../map_config";
 import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
-import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import type { Area } from "../../engine/area";
+import type { Mob } from "../../engine/mob";
+import { Stat } from "../../engine/mob";
 import { Shuttle, DockingPort, docks, hyperspaceSound } from "./shuttle";
-import { priorityAnnounce, AnnounceType, security } from "../announce";
+import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, SEC_LEVELS } from "../announce";
 import { info, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
-import { timeText } from "../util";
-import { SSticker } from "../ticker";
-import { Stat } from "../../engine/mob";
 import { HijackStance } from "../antag/antag";
+import { settings } from "../../config";
+import { db } from "../../database/db";
+import { SSblackbox, FeedbackType } from "../blackbox";
+import { deadchatBroadcast } from "../speech";
+import { displayTimeText, pick, prob } from "../util";
+import { escapeHtml } from "../../engine/atom";
+import { ChatType } from "@vmstation/shared";
+import { isStationLevel } from "../levels";
+import { SSticker } from "../ticker";
+import { stationName } from "../station_name";
 
-export type EmergencyMode = "idle" | "called" | "recalled" | "docked" | "escape" | "endgame";
+/** The emergency shuttle's modes (SHUTTLE_*) */
+export enum ShuttleMode {
+  Idle = "idle",
+  Igniting = "igniting",
+  Recall = "recalled",
+  Call = "called",
+  Docked = "docked",
+  Stranded = "stranded",
+  Escape = "escape",
+  Endgame = "endgame",
+}
 
-const CALL_TIME = 6000; // deciseconds. 10 minutes like the original
-const DOCK_TIME = 1800; // 3 minutes at the station
-const ESCAPE_TIME = 1200; // 2 minutes in hyperspace
+/** ENGINES_START_TIME: the engines fire this long before launch */
+export const ENGINES_START_TIME = 100;
+/** CALL_SHUTTLE_REASON_LENGTH: the shortest reason accepted above green alert */
+export const CALL_SHUTTLE_REASON_LENGTH = 12;
+/** HYPERSPACE_END_TIME */
+const HYPERSPACE_END_TIME = 5;
+/** /obj/docking_port/mobile callTime, which a timer that isn't running reads as */
+const PORT_CALL_TIME = 100;
+const HOUR = 36000;
+/** initial(SSshuttle.emergencyCallTime) */
+export const EMERGENCY_CALL_TIME = 6000;
+
+/** GLOB.admiral_messages */
+const ADMIRAL_MESSAGES = [
+  "Do you know how expensive these stations are?", "Stop wasting my time.", "I was sleeping, thanks a lot.", "Stand and fight you cowards!", "You knew the risks coming in.",
+  "Stop being paranoid.", "Whatever's broken just build a new one.", "No.", "<i>null</i>", "<i>Error: No comment given.</i>", "It's a good day to die!",
+];
+
+/** A communications console, which can call the shuttle unless broken */
+export interface ShuttleCaller {
+  getTurf(): { z: number } | null;
+  canCallShuttle(): boolean;
+}
+/** GLOB.shuttle_caller_list's communications consoles; its AIs are the living ones in the world */
+export const shuttleCallerList = new Set<ShuttleCaller>();
+
+/** Something blocking the shuttle's departure while it exists */
+export type HostileEnvironment = { destroyed: boolean };
 
 class ShuttleSubsystem extends Subsystem {
-  override name = "shuttle";
+  override name = "Shuttle";
   override wait = 10;
   override priority = 15;
   shuttles = new Map<string, Shuttle>();
   emergency: Shuttle | null = null;
-  mode: EmergencyMode = "idle";
-  /** The emergency console was emagged: a launch that throws everyone around */
-  violentLaunch = false;
-  /** world.time (deciseconds) when the current phase ends */
-  timerEnd = 0;
-  callReason = "";
-  /** emergencyNoRecall, the other way round */
-  canRecall = true;
-  /** SSshuttle.lockdown: nobody can call the shuttle (an extinction-class event is underway) */
-  lockdown = false;
-  /** registerHostileEnvironment(): while any of these exist, a docked shuttle won't leave */
-  hostileEnvironments = new Set<{ destroyed: boolean }>();
-
-  /** block_recall(): no recalling the shuttle for a while */
-  blockRecall(lockoutTimer: number) {
-    this.canRecall = false;
-    this.addTimer(() => (this.canRecall = true), lockoutTimer);
-  }
+  /** The emergency shuttle's mode */
+  mode = ShuttleMode.Idle;
+  /** The world.time its current timer runs out, or 0 with none running */
+  timer = 0;
+  private lastTimerLength = 0;
+  /** engine_coeff */
+  engineCoeff = 1;
+  /** Time taken for the emergency shuttle to reach the station when called */
+  emergencyCallTime = EMERGENCY_CALL_TIME;
+  /** Time taken for the emergency shuttle to leave again once it has docked */
+  emergencyDockTime = 1800;
+  /** Time taken for the emergency shuttle to reach a safe distance after leaving the station */
+  emergencyEscapeTime = 1200;
+  /** Where the last call or recall was traced to, if it was */
+  emergencyLastCallLoc: Area | null = null;
+  /** How many times the shuttle has been called */
+  emergencyCallAmount = 0;
+  /** Something hostile is holding the shuttle at the station */
   emergencyNoEscape = false;
+  emergencyNoRecall = false;
+  /** Things blocking the emergency shuttle from leaving */
+  hostileEnvironments = new Set<HostileEnvironment>();
+  /** No transit off the station after the nuke goes off */
+  lockdown = false;
+  /** The launch sound has been played to those aboard */
+  soundPlayed = false;
+  /** The emagged console's movement_force: knocked down for 60 whether belted in or not */
+  violentLaunch = false;
   /** The station map's json says which shuttle templates to use (cargo_box etc) */
   mapShuttles: Record<string, string> = {};
   transitZ = 0;
-  /** sound_played: the engines have spun up for this launch */
-  soundPlayed = false;
-  autoCallAfterDs = 2.5 * 60 * 60 * 10;
 
   override init() {
     this.mapShuttles = SSmapping.config.shuttles;
-    // The hyperspace level. One empty z of transit turfs
+    // The hyperspace level, one empty z of transit turfs
     const lvl = world.addLevel("Transit", "transit", 64, 64);
     this.transitZ = lvl.z;
     for (let y = 1; y <= 64; y++) for (let x = 1; x <= 64; x++) world.spawnTurfRaw("/turf/open/space/transit", x, y, lvl.z, "/area/space");
-    // Roundstart templates
     const emergencyTemplate = this.mapShuttles.emergency ?? "emergency_box";
     const away = docks.get("emergency_away");
     if (away) {
@@ -82,6 +132,7 @@ class ShuttleSubsystem extends Subsystem {
     return sh;
   }
 
+  /** dock_id(): false when there is no such dock */
   moveToDock(sh: Shuttle, dockId: string) {
     const d = docks.get(dockId);
     if (!d) return false;
@@ -90,17 +141,234 @@ class ShuttleSubsystem extends Subsystem {
   }
 
   moveToTransit(sh: Shuttle) {
-    // Park it in the middle of hyperspace, pointing the way it was going
-    sh.moveTo(32, 32, this.transitZ, sh.templateDir === NORTH || sh.templateDir === SOUTH ? sh.templateDir : sh.templateDir, null);
+    sh.moveTo(32, 32, this.transitZ, sh.templateDir, null);
   }
 
-  timeLeft() {
-    return Math.max(0, Math.round((this.timerEnd - world.time) / 10));
+  // ---- the timer ----
+  setTimer(wait: number) {
+    this.timer = world.time + wait;
+    this.lastTimerLength = wait;
   }
 
-  /** initial(SSshuttle.emergencyCallTime), in deciseconds */
-  callTime(): number {
-    return CALL_TIME;
+  /** modTimer() */
+  modTimer(multiple: number) {
+    let remaining = this.timer - world.time;
+    if (remaining < 0 || !this.lastTimerLength) return;
+    remaining *= multiple;
+    this.lastTimerLength *= multiple;
+    this.setTimer(remaining);
+  }
+
+  /** invertTimer(): the time to go back is the time already flown */
+  private invertTimer() {
+    if (!this.lastTimerLength) return;
+    const remaining = this.timer - world.time;
+    if (remaining > 0) this.setTimer(this.lastTimerLength - remaining);
+  }
+
+  /** timeLeft(): what's left of the timer, in seconds by default */
+  timeLeft(divisor = 10): number {
+    if (divisor <= 0) divisor = 10;
+    const remaining = !this.timer ? PORT_CALL_TIME * this.engineCoeff : Math.max(0, this.timer - world.time);
+    return Math.round(remaining / divisor);
+  }
+
+  /** getModeStr(): the three letters on status displays and the status panel */
+  getModeStr(): string {
+    switch (this.mode) {
+      case ShuttleMode.Igniting: return "IGN";
+      case ShuttleMode.Recall: return "RCL";
+      case ShuttleMode.Call: return "ETA";
+      case ShuttleMode.Docked: return "ETD";
+      case ShuttleMode.Escape: return "ESC";
+      case ShuttleMode.Stranded: return "ERR";
+      default: return "";
+    }
+  }
+
+  /** getTimerStr() */
+  getTimerStr(): string {
+    if (this.mode === ShuttleMode.Stranded) return "--:--";
+    const timeleft = this.timeLeft();
+    if (timeleft > HOUR / 10) return "--:--";
+    if (timeleft > 0) return `${String(Math.floor(timeleft / 60) % 60).padStart(2, "0")}:${String(timeleft % 60).padStart(2, "0")}`;
+    return "00:00";
+  }
+
+  // ---- calling and recalling ----
+  /**
+   * request(): on its way, taking the call time scaled by the alert level (twice as long on green, half on red) or by
+   * the coefficient given. An admin can call it while it is being recalled
+   */
+  request(signalOrigin: Area | null, reason: string, redAlert: boolean, setCoefficient?: number) {
+    if (setCoefficient === undefined) {
+      const level = SEC_LEVELS.indexOf(security.level);
+      setCoefficient = level === 0 ? 2 : level === 1 ? 1 : 0.5;
+    }
+    const callTime = this.emergencyCallTime * setCoefficient * this.engineCoeff;
+    if (this.mode !== ShuttleMode.Recall && this.mode !== ShuttleMode.Idle && this.mode !== ShuttleMode.Call) return;
+    this.mode = ShuttleMode.Call;
+    this.setTimer(callTime);
+    this.emergencyCallAmount++;
+    this.emergencyLastCallLoc = prob(70) ? signalOrigin : null;
+    priorityAnnounce(`The emergency shuttle has been called. ${redAlert ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${this.timeLeft(600)} minutes.${reason}${this.emergencyLastCallLoc ? "\n\nCall signal traced. Results can be viewed on any communications console." : ""}`, "", "sound/ai/shuttlecalled", AnnounceType.Priority);
+  }
+
+  /** cancel(): turned round to fly home */
+  cancel(signalOrigin: Area | null) {
+    if (this.mode !== ShuttleMode.Call || this.emergencyNoRecall) return;
+    this.invertTimer();
+    this.mode = ShuttleMode.Recall;
+    this.emergencyLastCallLoc = prob(70) ? signalOrigin : null;
+    priorityAnnounce(`The emergency shuttle has been recalled.${this.emergencyLastCallLoc ? " Recall signal traced. Results can be viewed on any communications console." : ""}`, "", "sound/ai/shuttlerecalled", AnnounceType.Priority);
+  }
+
+  /** requestEvac(): a call from a communications console or an AI */
+  requestEvac(user: Mob, callReason: string) {
+    if (!this.emergency) return;
+    const srd = settings.game.shuttleRefuelDelay;
+    if (world.time - SSticker.roundStartTime < srd) {
+      user.toChat(`The emergency shuttle is refueling. Please wait ${displayTimeText(srd - (world.time - SSticker.roundStartTime))} before trying again.`);
+      return;
+    }
+    switch (this.mode) {
+      case ShuttleMode.Recall: return user.toChat("The emergency shuttle may not be called while returning to CentCom.");
+      case ShuttleMode.Call: return user.toChat("The emergency shuttle is already on its way.");
+      case ShuttleMode.Docked: return user.toChat("The emergency shuttle is already here.");
+      case ShuttleMode.Igniting: return user.toChat("The emergency shuttle is firing its engines to leave.");
+      case ShuttleMode.Escape: return user.toChat("The emergency shuttle is moving away to a safe distance.");
+      case ShuttleMode.Stranded: return user.toChat("The emergency shuttle has been disabled by CentCom.");
+    }
+    callReason = escapeHtml(callReason).trim();
+    const level = SEC_LEVELS.indexOf(security.level);
+    if (callReason.length < CALL_SHUTTLE_REASON_LENGTH && level > 0) return user.toChat("You must provide a reason.");
+    const signalOrigin = user.getTurf()?.area ?? null;
+    const emergencyReason = `\nNature of emergency:\n\n${unescape(callReason)}`;
+    this.request(signalOrigin, emergencyReason, level >= 2);
+    log(LogCategory.Game, `${user.ckey}/${user.realName} has called the shuttle.`);
+    deadchatBroadcast(` has called the shuttle at <span class='name'>${escapeHtml(signalOrigin?.name ?? "")}</span>.`, `<span class='name'>${escapeHtml(user.realName)}</span>`, { follow: user });
+    if (callReason) {
+      SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_reason", 1, callReason);
+      log(LogCategory.Game, `Shuttle call reason: ${callReason}`);
+    }
+    const msg = `${escapeHtml(user.ckey ?? "")}/${escapeHtml(user.realName)} has called the shuttle. (<a href='#' data-action='ui' data-ui='admin' data-act='trigger_centcom_recall'>TRIGGER CENTCOM RECALL</a>)`;
+    log(LogCategory.Admin, `${user.ckey}/${user.realName} has called the shuttle.`);
+    for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${msg}</span></span>`, ChatType.Admin);
+  }
+
+  /** centcom_recall(): CentCom turns the shuttle round, with a report saying why, if it's still the same call */
+  centcomRecall(oldTimer: number, admiralMessage: string | null, printReport: (text: string) => void) {
+    if (this.mode !== ShuttleMode.Call || this.timer !== oldTimer) return;
+    this.cancel(null);
+    admiralMessage ||= pick(ADMIRAL_MESSAGES);
+    printReport(
+      `<font size = 3><b>Nanotrasen Update</b>: Request For Shuttle.</font><hr>To whom it may concern:<br><br>We have taken note of the situation upon ${stationName()} and have come to the conclusion that it does not warrant the abandonment of the station.<br>If you do not agree with our opinion we suggest that you open a direct line with us and explain the nature of your crisis.<br><br><i>This message has been automatically generated based upon readings from long range diagnostic tools. To assure the quality of your request every finalized report is reviewed by an on-call rear admiral.<br><b>Rear Admiral's Notes:</b> ${admiralMessage}`,
+    );
+  }
+
+  /** The admiral messages an admin's CentCom recall offers by default */
+  randomAdmiralMessage(): string {
+    return pick(ADMIRAL_MESSAGES);
+  }
+
+  /** cancelEvac(): a recall from a communications console */
+  cancelEvac(user: Mob): boolean {
+    if (!this.canRecall()) return false;
+    const area = user.getTurf()?.area ?? null;
+    this.cancel(area);
+    log(LogCategory.Game, `${user.ckey}/${user.realName} has recalled the shuttle.`);
+    messageAdmins(`${user.ckey}/${user.realName} has recalled the shuttle.`);
+    deadchatBroadcast(` has recalled the shuttle from <span class='name'>${escapeHtml(area?.name ?? "")}</span>.`, `<span class='name'>${escapeHtml(user.realName)}</span>`, { follow: user });
+    return true;
+  }
+
+  /** canRecall(): not too late for the alert level (no later than the call time on green, half that on blue, a quarter above) */
+  canRecall(): boolean {
+    if (!this.emergency || this.mode !== ShuttleMode.Call || this.emergencyNoRecall || SSticker.mode?.name === "meteor") return false;
+    const left = this.timeLeft(1);
+    const level = SEC_LEVELS.indexOf(security.level);
+    if (level === 0) return left >= this.emergencyCallTime;
+    if (level === 1) return left >= this.emergencyCallTime * 0.5;
+    return left >= this.emergencyCallTime * 0.25;
+  }
+
+  /** block_recall(): no recalling the shuttle for a while */
+  blockRecall(lockoutTimer: number) {
+    this.emergencyNoRecall = true;
+    this.addTimer(() => (this.emergencyNoRecall = false), lockoutTimer);
+  }
+
+  /** CheckAutoEvac(): too few of those who joined still alive, and the shuttle comes, unrecallable */
+  private checkAutoEvac() {
+    if (this.emergencyNoEscape || this.emergencyNoRecall || !this.emergency || !SSticker.hasRoundStarted()) return;
+    const threshold = settings.game.emergencyShuttleAutocallThreshold;
+    if (!threshold) return;
+    let alive = 0;
+    for (const p of world.players) if (p.mob && p.mob.stat !== Stat.Dead) alive++;
+    const total = SSticker.joinedPlayers.size;
+    if (total <= 0) return;
+    if (alive / total <= threshold) {
+      const msg = "Automatically dispatching shuttle due to crew death.";
+      messageAdmins(msg);
+      log(LogCategory.Game, `${msg} Alive: ${alive}, Roundstart: ${total}, Threshold: ${threshold}`);
+      this.emergencyNoRecall = true;
+      priorityAnnounce("Catastrophic casualties detected: crisis shuttle protocols activated - jamming recall signals across all frequencies.");
+      if (this.timeLeft(1) > this.emergencyCallTime * 0.4) this.request(null, "", false, 0.4);
+    }
+  }
+
+  /** autoEvac(): with no working communications console or active AI left on the station, the shuttle calls itself */
+  autoEvac() {
+    if (SSticker.phase !== "playing") return;
+    const callers: ShuttleCaller[] = [...shuttleCallerList];
+    for (const m of world.mobs) {
+      if (!m.isType("/mob/living/silicon/ai") || m.destroyed || m.stat === Stat.Dead) continue;
+      const AI = m as Mob & { deployedShell?: Mob | null };
+      callers.push({
+        getTurf: () => AI.getTurf(),
+        // An AI in an empty shell, or one out cold or without a player, can't
+        canCallShuttle: () => !(AI.deployedShell && !AI.deployedShell.client) && !AI.stat && !!AI.client,
+      });
+    }
+    for (const thing of callers) {
+      if (!thing.canCallShuttle()) continue;
+      const T = thing.getTurf();
+      if (T && isStationLevel(T.z)) return;
+    }
+    if (this.mode === ShuttleMode.Idle || this.mode === ShuttleMode.Recall) {
+      this.request(null, "", false, 2.5);
+      log(LogCategory.Game, "There is no means of calling the shuttle anymore. Shuttle automatically called.");
+      messageAdmins("All the communications consoles were destroyed and all AIs are inactive. Shuttle called.");
+    }
+  }
+
+  // ---- hostile environments ----
+  registerHostileEnvironment(bad: HostileEnvironment) {
+    this.hostileEnvironments.add(bad);
+    this.checkHostileEnvironment();
+  }
+
+  clearHostileEnvironment(bad: HostileEnvironment) {
+    this.hostileEnvironments.delete(bad);
+    this.checkHostileEnvironment();
+  }
+
+  /** checkHostileEnvironment(): a shuttle firing its engines is stranded while any remain, and given three minutes once none do */
+  checkHostileEnvironment() {
+    for (const d of [...this.hostileEnvironments]) if (d.destroyed) this.hostileEnvironments.delete(d);
+    this.emergencyNoEscape = this.hostileEnvironments.size > 0;
+    if (!this.emergency) return;
+    if (this.emergencyNoEscape && this.mode === ShuttleMode.Igniting) {
+      this.mode = ShuttleMode.Stranded;
+      this.timer = 0;
+      this.soundPlayed = false;
+      priorityAnnounce("Hostile environment detected. Departure has been postponed indefinitely pending conflict resolution.", "", "sound/misc/notice1", AnnounceType.Priority);
+    }
+    if (!this.emergencyNoEscape && this.mode === ShuttleMode.Stranded) {
+      this.mode = ShuttleMode.Docked;
+      this.setTimer(this.emergencyDockTime);
+      priorityAnnounce("Hostile environment resolved. You have 3 minutes to board the Emergency Shuttle.", "", "sound/ai/shuttledock", AnnounceType.Priority);
+    }
   }
 
   /**
@@ -110,7 +378,7 @@ class ShuttleSubsystem extends Subsystem {
   isHijacked(): boolean {
     const shuttle = this.emergency;
     if (!shuttle) return false;
-    const aboard = new Set(shuttle.turfs());
+    const areas = new Set(shuttle.turfs().map((t) => t.area));
     let hasPeople = false;
     let hijackerPresent = false;
     for (const p of world.players) {
@@ -118,10 +386,11 @@ class ShuttleSubsystem extends Subsystem {
       if (!(player instanceof Living) || !player.mind || player.stat === Stat.Dead) continue;
       // Borgs are technically dead anyway, animals don't count, and neither do brains
       if (player.isType("/mob/living/silicon") || player.isType("/mob/living/simple_animal") || player.isType("/mob/living/brain")) continue;
-      const location = player.getTurf();
-      if (!location || !aboard.has(location)) continue;
+      const T = player.getTurf();
+      if (!T || !areas.has(T.area)) continue;
       hasPeople = true;
-      const inBrig = location.isType("/turf/open/floor/plasteel/shuttle/red") || location.isType("/turf/open/floor/mineral/plastitanium/red/brig");
+      const location = player.mind.current?.getTurf();
+      const inBrig = !!location && (location.isType("/turf/open/floor/plasteel/shuttle/red") || location.isType("/turf/open/floor/mineral/plastitanium/red/brig"));
       if (!player.mind.antagDatums.length && !inBrig) return false;
       let prevent = false;
       for (const A of player.mind.antagDatums) {
@@ -138,117 +407,115 @@ class ShuttleSubsystem extends Subsystem {
     return hasPeople && hijackerPresent;
   }
 
-  // ---- the emergency shuttle ----
-  /** request(): a set coefficient (the arch devil's 0.3) replaces the alert level's */
-  call(reason: string, by: string, setCoefficient?: number) {
-    if (!this.emergency || (this.mode !== "idle" && this.mode !== "recalled")) return false;
-    if (this.lockdown) return false;
-    const red = security.level === "red" || security.level === "delta";
-    const time = setCoefficient !== undefined ? CALL_TIME * setCoefficient : red ? CALL_TIME / 2 : CALL_TIME;
-    this.mode = "called";
-    this.timerEnd = world.time + time;
-    this.callReason = reason;
-    log(LogCategory.Game, `${by} called the emergency shuttle: ${reason}`);
-    priorityAnnounce(`The emergency shuttle has been called. ${red && setCoefficient === undefined ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${timeText(time * 100)}.${reason ? `\n\nNature of emergency:\n\n${reason}` : ""}`, "", "sound/ai/shuttlecalled", AnnounceType.Priority);
-    return true;
+  /** ShuttleDBStuff(): the round's shuttle name */
+  private shuttleDBStuff() {
+    if (!db.enabled || !this.emergency) return;
+    void db.exec(`UPDATE ${db.t("round")} SET shuttle_name = ? WHERE id = ?`, [this.emergency.name, SSticker.roundId]);
   }
 
-  recall(by: string) {
-    if (this.mode !== "called" || !this.canRecall) return false;
-    this.mode = "recalled";
-    // It comes back home taking however long it had already flown
-    const flown = CALL_TIME - (this.timerEnd - world.time);
-    this.timerEnd = world.time + flown;
-    log(LogCategory.Game, `${by} recalled the emergency shuttle`);
-    priorityAnnounce("The emergency shuttle has been recalled.", "", "sound/ai/shuttlerecalled", AnnounceType.Priority);
-    return true;
+  /** enterTransit(): off into hyperspace, unless the station is locked down after the nuke */
+  private enterTransit(sh: Shuttle) {
+    if (this.lockdown && isStationLevel(sh.z)) {
+      this.mode = ShuttleMode.Idle;
+      return;
+    }
+    this.moveToTransit(sh);
   }
 
   override fire() {
-    if (!this.emergency) return;
-    const ticker = SSticker;
+    this.checkEmergency();
+    this.checkAutoEvac();
+  }
+
+  /** /obj/docking_port/mobile/emergency/check() */
+  private checkEmergency() {
+    const sh = this.emergency;
+    if (!sh || !this.timer) return;
+    const timeLeft = this.timeLeft(1);
     switch (this.mode) {
-      case "idle": {
-        // Nobody alive on the station? Send it anyway. And auto call after a long round
-        const roundTime = ticker.phase === "playing" ? (Date.now() - ticker.roundStartedAt) / 100 : 0;
-        if (ticker.phase === "playing" && roundTime > this.autoCallAfterDs) this.call("Automatic shuttle call: the shift has gone on long enough.", "AUTO");
-        else if (ticker.phase === "playing" && roundTime > 3000 && this.livingCrew() === 0 && this.anyoneEverJoined()) this.call("Automatic shuttle call: no signs of life aboard the station.", "AUTO");
-        break;
-      }
-      case "recalled":
-        if (world.time >= this.timerEnd) this.mode = "idle";
-        break;
-      case "called":
-        if (world.time >= this.timerEnd) {
-          if (!this.moveToDock(this.emergency, "emergency_home")) return;
-          this.mode = "docked";
-          this.timerEnd = world.time + DOCK_TIME;
-          priorityAnnounce(`The emergency shuttle has docked with the station. You have ${timeText(DOCK_TIME * 100)} to board the emergency shuttle.`, "", "sound/ai/shuttledock", AnnounceType.Priority);
+      case ShuttleMode.Recall:
+        if (timeLeft <= 0) {
+          this.mode = ShuttleMode.Idle;
+          this.timer = 0;
         }
         break;
-      case "docked":
-        for (const h of [...this.hostileEnvironments]) if (h.destroyed) this.hostileEnvironments.delete(h);
-        // Something hostile on the station: the shuttle stays put
-        if (this.hostileEnvironments.size && world.time >= this.timerEnd) this.timerEnd = world.time + 100;
-        // REV UP THOSE ENGINES: the warm-up with four seconds left, synced to the launch
-        if (this.timerEnd - world.time <= 50 && !this.soundPlayed) {
-          this.soundPlayed = true;
-          hyperspaceSound(this.emergency, "begin");
-        }
-        if (world.time >= this.timerEnd) {
-          hyperspaceSound(this.emergency, "progress");
-          this.moveToTransit(this.emergency);
-          // an emagged console's launch: movement_force KNOCKDOWN 60, THROW 20, seatbelts or not
-          if (this.violentLaunch) for (const m of this.emergency.mobsOnBoard()) {
-            (m as { knockdown?(ds: number): void }).knockdown?.(60);
-            m.toChat("<span class='userdanger'>The shuttle lurches violently!</span>");
+      case ShuttleMode.Call:
+        if (timeLeft <= 0) {
+          if (!this.moveToDock(sh, "emergency_home")) {
+            this.setTimer(20);
+            return;
           }
-          this.mode = "escape";
-          this.timerEnd = world.time + ESCAPE_TIME;
-          priorityAnnounce(`The emergency shuttle has left the station. Estimate ${timeText(ESCAPE_TIME * 100)} until the shuttle docks at Central Command.`, "", null, AnnounceType.Priority);
+          this.mode = ShuttleMode.Docked;
+          this.setTimer(this.emergencyDockTime);
+          priorityAnnounce(`The Emergency Shuttle has docked with the station. You have ${this.timeLeft(600)} minutes to board the Emergency Shuttle.`, "", "sound/ai/shuttledock", AnnounceType.Priority);
+          this.shuttleDBStuff();
+        }
+        break;
+      case ShuttleMode.Docked:
+        if (timeLeft <= ENGINES_START_TIME) {
+          this.mode = ShuttleMode.Igniting;
+          this.checkHostileEnvironment();
+        }
+        break;
+      case ShuttleMode.Igniting:
+        // Stranded if anything hostile remains
+        this.checkHostileEnvironment();
+        if (this.emergencyNoEscape) return;
+        // REV UP THOSE ENGINES: four seconds left, synced to the launch
+        if (timeLeft <= 50 && !this.soundPlayed) {
+          this.soundPlayed = true;
+          hyperspaceSound(sh, "begin");
+        }
+        if (timeLeft <= 0 && !this.emergencyNoEscape) {
+          hyperspaceSound(sh, "progress");
+          this.enterTransit(sh);
+          // The emagged console's launch: knocked down whether belted in or not
+          if (this.violentLaunch) for (const m of sh.mobsOnBoard()) m.knockdown(60);
+          this.mode = ShuttleMode.Escape;
+          this.setTimer(this.emergencyEscapeTime * this.engineCoeff);
+          priorityAnnounce(`The Emergency Shuttle has left the station. Estimate ${this.timeLeft(600)} minutes until the shuttle docks at Central Command.`, "", null, AnnounceType.Priority);
           world.events.emit("shuttleDeparted");
         }
         break;
-      case "escape":
-        if (this.soundPlayed && this.timerEnd - world.time <= 5) {
-          this.soundPlayed = false;
-          hyperspaceSound(this.emergency, "end");
-        }
-        if (world.time >= this.timerEnd) {
-          this.moveToDock(this.emergency, "emergency_away");
-          this.mode = "endgame";
-          world.events.emit("shuttleArrived", this.emergency);
-          ticker.endRound("The emergency shuttle has docked at Central Command.");
+      case ShuttleMode.Stranded:
+        this.checkHostileEnvironment();
+        break;
+      case ShuttleMode.Escape:
+        if (this.soundPlayed && timeLeft <= HYPERSPACE_END_TIME) hyperspaceSound(sh, "end");
+        if (timeLeft <= 0) {
+          // Unless it's been hijacked, to CentCom
+          let destinationDock = "emergency_away";
+          if (this.isHijacked()) {
+            destinationDock = "emergency_syndicate";
+            minorAnnounce("Corruption detected in shuttle navigation protocols. Please contact your supervisor.", "SYSTEM ERROR:", true);
+          }
+          this.moveToDock(sh, destinationDock);
+          this.mode = ShuttleMode.Endgame;
+          this.timer = 0;
+          world.events.emit("shuttleArrived", sh);
+          SSticker.endRound("The emergency shuttle has docked at Central Command.");
         }
         break;
     }
   }
 
-  livingCrew() {
-    let n = 0;
-    for (const m of world.mobs) if (m instanceof Human && m.ckey && m.stat !== Stat.Dead && m.z === world.stationZ) n++;
-    return n;
-  }
-  private everJoined = false;
-  anyoneEverJoined() {
-    if (!this.everJoined) for (const m of world.mobs) if (m instanceof Living && m.ckey) this.everJoined = true;
-    return this.everJoined;
-  }
-
   /** Did this mob make it out on the shuttle (for objectives and the round end report) */
   escaped(m: Living): boolean {
-    if (this.mode !== "endgame" || !this.emergency) return false;
+    if (this.mode !== ShuttleMode.Endgame || !this.emergency) return false;
     return this.emergency.turfs().includes(m.getTurf()!) && m.stat !== Stat.Dead;
   }
 
+  /** The status panel's line: the mode and the timer */
   statLines(): [string, string][] {
-    const out: [string, string][] = [];
-    if (this.mode === "called") out.push(["ETA", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
-    if (this.mode === "recalled") out.push(["RCL", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
-    if (this.mode === "docked") out.push(["ETD", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
-    if (this.mode === "escape") out.push(["ESC", `${Math.floor(this.timeLeft() / 60)}:${String(this.timeLeft() % 60).padStart(2, "0")}`]);
-    return out;
+    if (!this.emergency) return [];
+    const eta = this.getModeStr();
+    return eta ? [[eta, this.getTimerStr()]] : [];
   }
+}
+
+/** html_decode() */
+function unescape(s: string): string {
+  return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 }
 
 /** "/datum/map_template/shuttle/arrival/box" -> "arrival_box" */
@@ -258,4 +525,6 @@ function templateFile(t: string) {
 }
 
 export const SSshuttle = Master.add(new ShuttleSubsystem());
-void [EAST, WEST, escapeHtml];
+// An AI dying or deleted might have been the last thing that could call the shuttle
+world.events.on("aiDied", () => SSshuttle.autoEvac());
+world.events.on("aiDestroyed", () => SSshuttle.autoEvac());

@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("shuttle status displays and examine text", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { SSshuttle } = await import("../src/game/shuttle/emergency");
+  const { SSshuttle, ShuttleMode } = await import("../src/game/shuttle/emergency");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
@@ -26,8 +26,8 @@ test("shuttle status displays and examine text", async () => {
   // Pointed at the emergency shuttle, it follows the evac timer
   assert.ok(SSshuttle.emergency, "an emergency shuttle");
   d.shuttleId = SSshuttle.emergency!.id;
-  SSshuttle.mode = "called";
-  SSshuttle.timerEnd = world.time + 6000;
+  SSshuttle.mode = ShuttleMode.Call;
+  SSshuttle.timer = world.time + 6000;
   d.process();
   assert.equal(d.message1, "-ETA-");
   assert.ok(d.examine(h).some((l: string) => l.includes(SSshuttle.emergency!.name) && l.includes("ETA: ")), d.examine(h).join("|"));
@@ -38,5 +38,5 @@ test("shuttle status displays and examine text", async () => {
   ev.process();
   assert.equal(ev.message1, "-ETA-");
   assert.ok(ev.examine(h).some((l: string) => l.includes("ETA: ")));
-  SSshuttle.mode = "idle";
+  SSshuttle.mode = ShuttleMode.Idle;
 });

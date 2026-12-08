@@ -22,7 +22,7 @@ import { Observer } from "../game/mobs/observer";
 import { explosion, empulse } from "../game/explosion";
 import { printCommandReport } from "../game/machinery/comms";
 import { changeCommandName, commandName } from "../game/station_name";
-import { SSshuttle } from "../game/shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../game/shuttle/emergency";
 import { SSticker } from "../game/ticker";
 import { SSweather } from "../game/weather";
 import { subtypesOf } from "../engine/typetree";
@@ -380,13 +380,13 @@ async function toggleViewRange(p: Player) {
 }
 
 /** EMERGENCY_AT_LEAST_DOCKED */
-const emergencyAtLeastDocked = () => !["idle", "called", "recalled"].includes(SSshuttle.mode);
+const emergencyAtLeastDocked = () => SSshuttle.mode !== ShuttleMode.Idle && SSshuttle.mode !== ShuttleMode.Call && SSshuttle.mode !== ShuttleMode.Recall;
 
 /** admin_call_shuttle() */
 async function adminCallShuttle(p: Player) {
   if (emergencyAtLeastDocked() || !p.checkRights(R_ADMIN)) return;
   if ((await yes(p, "You sure?", "Confirm")) !== "Yes") return;
-  SSshuttle.call("", p.ckey);
+  SSshuttle.request(null, "", false);
   adminLog(`${usr(p)} admin-called the emergency shuttle.`);
   messageAdmins(`${usr(p)} admin-called the emergency shuttle.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Call Shuttle");
@@ -396,7 +396,7 @@ async function adminCallShuttle(p: Player) {
 async function adminCancelShuttle(p: Player) {
   if ((await yes(p, "You sure?", "Confirm")) !== "Yes") return;
   if (emergencyAtLeastDocked()) return;
-  SSshuttle.recall(p.ckey);
+  SSshuttle.cancel(null);
   adminLog(`${usr(p)} admin-recalled the emergency shuttle.`);
   messageAdmins(`${usr(p)} admin-recalled the emergency shuttle.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Cancel Shuttle");

@@ -14,7 +14,7 @@ import { DATA } from "../config";
 import { log, LogCategory, roundLogDir } from "../log";
 import { ChatType } from "@vmstation/shared";
 import { SSticker } from "./ticker";
-import { SSshuttle } from "./shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "./shuttle/emergency";
 import { onCentCom, onSyndieBase } from "./levels";
 import { Living } from "./mobs/living";
 import { Human } from "./mobs/human";
@@ -58,7 +58,7 @@ world.events.on("roundStart", () => {
 
 /** EMERGENCY_ESCAPED_OR_ENDGAMED */
 function stationEvacuated(): boolean {
-  return SSshuttle.mode === "escape" || SSshuttle.mode === "endgame";
+  return SSshuttle.mode === ShuttleMode.Escape || SSshuttle.mode === ShuttleMode.Endgame;
 }
 
 /** Writes a JSON record into this round's log folder */

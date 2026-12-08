@@ -10,7 +10,7 @@ import { playersByCkey } from "../net/room";
 import { addVerb } from "../game/verbs";
 import { registerUI, handleUIAction } from "../game/ui";
 import { SSticker, reboot } from "../game/ticker";
-import { SSshuttle } from "../game/shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../game/shuttle/emergency";
 import { gameOptions } from "../game/gamemodes/game_options";
 import { AntagDatum, AntagTeam, allAntags } from "../game/antag/antag";
 import { Observer } from "../game/mobs/observer";
@@ -142,9 +142,9 @@ export function roundStatusHtml(): string | null {
     dat.push(`Current Game Mode: <B>${e(mode.name)}</B><BR>`);
   }
   dat.push(`Round Duration: <B>${displayTimeText((Date.now() - SSticker.roundStartedAt) / 100)}</B><BR>`, "<B>Emergency shuttle</B><BR>");
-  if (SSshuttle.mode === "idle" || SSshuttle.mode === "recalled") {
+  if (SSshuttle.mode === ShuttleMode.Idle || SSshuttle.mode === ShuttleMode.Recall) {
     dat.push(`${link("call_shuttle", "Call Shuttle", { which: 1 })}<br>`);
-  } else if (SSshuttle.mode === "called") {
+  } else if (SSshuttle.mode === ShuttleMode.Call) {
     dat.push(shuttleEta(), `${link("call_shuttle", "Send Back", { which: 2 })}<br>`);
   } else {
     dat.push(shuttleEta());
@@ -237,13 +237,15 @@ registerUI("checkantags", async (p, action, params) => {
       if (antag?.owner) traitorPanel(p, antag.owner);
       return;
     case "call_shuttle": {
-      if (SSshuttle.mode === "docked" || SSshuttle.mode === "escape" || SSshuttle.mode === "endgame") return;
-      if (Number(params.which) === 2 && SSshuttle.mode === "called") {
-        SSshuttle.recall(p.key);
-        log(LogCategory.Admin, `${p.key} sent the Emergency Shuttle back.`);
-        adminNotice(`${who} sent the Emergency Shuttle back.`);
+      if (SSshuttle.mode !== ShuttleMode.Idle && SSshuttle.mode !== ShuttleMode.Call && SSshuttle.mode !== ShuttleMode.Recall) return;
+      if (Number(params.which) === 2) {
+        // Sending back anything but a called shuttle does nothing, though it's logged as a call
+        const called = SSshuttle.mode === ShuttleMode.Call;
+        SSshuttle.cancel(null);
+        log(LogCategory.Admin, called ? `${p.key} sent the Emergency Shuttle back.` : `${p.key} called the Emergency Shuttle.`);
+        adminNotice(called ? `${who} sent the Emergency Shuttle back.` : `${who} called the Emergency Shuttle to the station.`);
       } else {
-        SSshuttle.call("", p.key);
+        SSshuttle.request(null, "", false);
         log(LogCategory.Admin, `${p.key} called the Emergency Shuttle.`);
         adminNotice(`${who} called the Emergency Shuttle to the station.`);
       }
@@ -252,9 +254,9 @@ registerUI("checkantags", async (p, action, params) => {
     case "edit_shuttle_time": {
       const timer = Number(params.value);
       if (!timer) return;
-      SSshuttle.timerEnd = world.time + timer * 10;
+      SSshuttle.setTimer(timer * 10);
       log(LogCategory.Admin, `${p.key} edited the Emergency Shuttle's timeleft to ${timer} seconds.`);
-      minorAnnounce(`The emergency shuttle will reach its destination in ${Math.round(SSshuttle.timeLeft() / 60)} minutes.`);
+      minorAnnounce(`The emergency shuttle will reach its destination in ${SSshuttle.timeLeft(600)} minutes.`);
       adminNotice(`${who} edited the Emergency Shuttle's timeleft to ${timer} seconds.`);
       break;
     }

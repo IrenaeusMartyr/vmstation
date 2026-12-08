@@ -10,6 +10,8 @@ test("communications console", async () => {
   const comms = await import("../src/game/machinery/comms");
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   const { security } = await import("../src/game/announce");
+  const { SSticker } = await import("../src/game/ticker");
+  const { settings } = await import("../src/config");
   const { statusDisplays } = await import("../src/game/machinery/status_display");
   const { keycardState } = await import("../src/game/machinery/keycard_auth");
   const { ACCESS } = await import("../src/game/access");
@@ -35,7 +37,9 @@ test("communications console", async () => {
   assert.equal(c.authenticated, 2, "captain login");
   assert.ok(page().includes("Logged in as: Cap (Captain)") && page().includes("Captain Functions"), "the original main menu");
 
-  // Calling the shuttle needs a real reason
+  // Past the refuelling, calling the shuttle above green alert needs a real reason
+  SSticker.roundStartTime = world.time - settings.game.shuttleRefuelDelay;
+  security.level = "blue";
   c.uiAct(u, "callshuttle", {});
   c.uiAct(u, "callshuttle2", { value: "short" });
   assert.notEqual(SSshuttle.mode, "called", "too short");
@@ -45,6 +49,9 @@ test("communications console", async () => {
   assert.ok(page().includes("Cancel Shuttle Call"));
   c.uiAct(u, "cancelshuttle", {});
   c.uiAct(u, "cancelshuttle2", {});
+  assert.equal(SSshuttle.mode, "recalled", "recalled");
+  assert.ok(page().includes("shuttle call/recall traced to") || page().includes("Unable to trace most recent shuttle call/recall signal."), "the trace");
+  security.level = "green";
 
   // Status displays
   c.uiAct(u, "status", {});

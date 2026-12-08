@@ -1467,6 +1467,7 @@ export class AI extends Silicon {
         { id: "core", name: "AI Core", icon: "icons/mob/actions/actions_AI", state: "ai_core" },
         { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
         { id: "announce", name: "Make Announcement", icon: "icons/mob/actions/actions_AI", state: "announcement" },
+        { id: "call_shuttle", name: "Call Emergency Shuttle", icon: "icons/mob/screen_ai", state: "call_shuttle" },
         ...this.extraActions,
         ...this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
       ],
@@ -1479,6 +1480,7 @@ export class AI extends Silicon {
     // The State Laws button opens the law checklist (ai hud /obj/screen/ai/state_laws)
     if (id === "laws") this.checklaws();
     if (id === "announce") this.client?.send("ai:announce", {});
+    if (id === "call_shuttle") world.events.emit("aiCallShuttle", this);
     if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);
     else if (this.actions.some((a) => a.id === id)) super.useAction(id);
   }
@@ -1529,6 +1531,7 @@ export class AI extends Silicon {
   override destroy() {
     this.aiEye?.qdel();
     super.destroy();
+    world.events.emit("aiDestroyed", this);
   }
 }
 

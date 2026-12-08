@@ -220,7 +220,7 @@ registerWindow("iframe", (c) => {
 // type-some-text (emagged clone pod directives, anything else the server wants words for)
 registerWindow("textinput", (c) => {
   const area = h("textarea", { "data-key": "text", maxlength: String(c.data.maxLength ?? 500), style: "width: 100%; height: 90px; box-sizing: border-box" }) as HTMLTextAreaElement;
-  area.value = c.state.text ?? "";
+  area.value = c.state.text ?? String(c.data.value ?? "");
   area.addEventListener("input", () => (c.state.text = area.value));
   const ok = h("button", { onclick: () => {
     net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: area.value });

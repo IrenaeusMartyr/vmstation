@@ -250,7 +250,7 @@ export class SandboxMode extends GameMode {
 
   override postSetup(): boolean {
     super.postSetup();
-    SSshuttle.hostileEnvironments.add(this);
+    SSshuttle.registerHostileEnvironment(this);
     return true;
   }
 
