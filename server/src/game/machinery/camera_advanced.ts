@@ -4,6 +4,7 @@
 import { dirOffset, type Appearance } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { Mob, type MobAction } from "../../engine/mob";
+import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { Computer } from "./computer";
@@ -38,13 +39,18 @@ export const INVISIBILITY_MAXIMUM = 100;
 const FLY_LAYER = 5;
 
 /** /mob/camera/aiEye/remote: the console's eye */
+/** What a remote eye looks out from: a console, or the holopad a holocall is answered at */
+export interface EyeOrigin extends Atom {
+  removeEyeControl(user: Mob): void;
+}
+
 export class RemoteEye extends Mob {
   override type = "/mob/camera/aiEye/remote";
   override density = false;
-  origin: CameraAdvanced | null = null;
+  origin: EyeOrigin | null = null;
   eyeUser: Mob | null = null;
   eyeInitialized = false;
-  useStatic = UseStatic.Transparent;
+  useStatic = UseStatic.Opaque;
   /** visible_icon: its user sees it (user_image) */
   visibleIcon = false;
   /** Its invisibility: who else can see it. Its user always sees what it shows them, as the original's client

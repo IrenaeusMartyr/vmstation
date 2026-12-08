@@ -22,12 +22,14 @@ test("intellicard and holopad", async () => {
   pad.stat = 0;
   assert.ok(pad instanceof Holopad);
   pad.attackAI(ai);
-  assert.ok(pad.hologram, "hologram up");
+  assert.equal(ai.aiEye.getTurf(), pad.getTurf(), "the first click looks at the pad");
+  pad.attackAI(ai);
+  assert.ok(pad.masters.get(ai), "hologram up");
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   hearSay(h, "hello ai", "galactic_common", "say", 7);
-  assert.ok(said.some((m) => m.includes("hello ai") && m.includes("holopad")), "the AI hears through the pad");
+  assert.ok(said.some((m) => m.includes("hello ai") && m.includes("Relayed Speech")), "the AI hears through the pad");
   pad.attackAI(ai);
-  assert.equal(pad.hologram, null, "click again to end");
+  assert.ok(!pad.masters.has(ai), "click again to end");
   // Intellicard: card it out, core left behind, card it back in
   const card = world.spawn<any>("/obj/item/aicard", floor);
   assert.ok(card instanceof Intellicard);

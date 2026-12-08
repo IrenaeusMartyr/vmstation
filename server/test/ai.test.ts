@@ -71,6 +71,8 @@ test("the AI", async () => {
   // Talking through a holopad
   const pad = world.spawn<any>("/obj/machinery/holopad", at(11, 9));
   pad.stat = 0;
+  // The first click looks at the pad, the second projects
+  pad.attackAI(ai);
   pad.attackAI(ai);
   assert.equal(ai.current, pad, "projecting from the pad");
   const heard: string[] = [];

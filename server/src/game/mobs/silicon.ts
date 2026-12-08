@@ -740,7 +740,8 @@ export class AI extends Silicon {
     message = message.trim();
     if (!message) return;
     const T = this.current;
-    if (T?.isType("/obj/machinery/holopad") && (T as Atom & { hologram?: { ai?: unknown } | null }).hologram?.ai === this) {
+    // If there is a hologram and its master is the user
+    if (T?.isType("/obj/machinery/holopad") && (T as Atom & { masters?: Map<Mob, unknown> }).masters?.get(this)) {
       const padturf = T.getTurf();
       log(LogCategory.Say, `${this.ckey}/${this.name} (HOLOPAD in ${padturf ? `${padturf.area.name} ${padturf.x},${padturf.y},${padturf.z}` : "(UNKNOWN)"}): ${message}`);
       world.events.emit("holopadSpeech", T, this, message, language);
@@ -863,8 +864,11 @@ export class AI extends Silicon {
 
   /** view_core(): back to the core */
   viewCore() {
-    world.events.emit("aiViewCore", this);
+    const pad = this.current as (Atom & { clearHolo?(user: Mob): boolean }) | null;
+    if (pad?.isType("/obj/machinery/holopad")) pad.clearHolo?.(this);
+    else this.current = null;
     this.cameraFollow = null;
+    this.unsetMachine();
     if (this.loc?.isTurf() && (!this.aiEye || this.aiEye.destroyed || !this.aiEye.loc)) {
       this.toChat("ERROR: Eyeobj not found. Creating new eye...");
       this.aiEye = null;

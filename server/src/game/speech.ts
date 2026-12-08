@@ -754,11 +754,12 @@ function radio(mob: Living, message: string, mode: string | null, spans: string[
 
 /**
  * living/send_speech(): everyone who can hear it, and the dead who listen from anywhere. Whispers carry a tile
- * further than their range, with letters missing
+ * further than their range, with letters missing. The words can come out somewhere other than the speaker (`source`:
+ * the holopad an AI talks through)
  */
-export function sendSpeech(speaker: Atom, message: string, range: number, spans: string[], language: string | null, mode: string | null) {
+export function sendSpeech(speaker: Atom, message: string, range: number, spans: string[], language: string | null, mode: string | null, source: Atom = speaker) {
   const eavesdropRange = mode && EAVESDROPPING_MODES.has(mode) ? EAVESDROP_EXTRA_RANGE : 0;
-  const listening = new Set<Mob>(world.mobsInView(speaker, range + eavesdropRange));
+  const listening = new Set<Mob>(world.mobsInView(source, range + eavesdropRange));
   const theDead = new Set<Mob>();
   if ((speaker as Mob).client) {
     for (const M of deadWith(mode && EAVESDROPPING_MODES.has(mode) ? "ghostWhispers" : "ghostEars")) {
@@ -769,15 +770,15 @@ export function sendSpeech(speaker: Atom, message: string, range: number, spans:
   }
   const eavesdropping = eavesdropRange ? stars(message) : "";
   for (const M of listening) {
-    const far = eavesdropRange && Math.max(Math.abs(M.x - speaker.x), Math.abs(M.y - speaker.y)) > range && !theDead.has(M);
+    const far = eavesdropRange && Math.max(Math.abs(M.x - source.x), Math.abs(M.y - source.y)) > range && !theDead.has(M);
     hear(M, speaker, language, far ? eavesdropping : message, spans, mode);
   }
-  // Voice analyzers, parrots, pAIs and radios listen too
-  world.events.emit("hear", speaker, message, language ?? "", mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? "whisper" : "say");
+  // Voice analyzers, parrots, pAIs, radios and holopads listen too
+  world.events.emit("hear", speaker, message, language ?? "", mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? "whisper" : "say", range, source, spans, mode);
 }
 
 /** living/Hear(): the deaf only see someone talking; everyone else gets the composed message */
-function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null) {
+export function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null) {
   let heard = raw;
   // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears
   if (M !== speaker) {

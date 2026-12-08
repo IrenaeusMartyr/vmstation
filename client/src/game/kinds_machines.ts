@@ -994,22 +994,12 @@ registerWindow("pacontrol", (c) => {
 
 // Holopad: request the AI, call another pad, answer incoming calls
 registerWindow("holopad", (c) => {
-  const d = c.data;
-  c.body.append(h("div", { class: "section" }, h("button", { onclick: () => c.act("requestai") }, "Request an AI's presence")));
-  if (d.incoming.length || d.connected.length) {
-    const s = h("div", { class: "section" }, h("h3", null, "Calls"));
-    for (const x of d.incoming) s.append(h("div", { class: "row" }, `Incoming call from ${x.from} `, h("button", { onclick: () => c.act("answer", { id: x.id }) }, "Answer"), h("button", { onclick: () => c.act("hangup", { id: x.id }) }, "Reject")));
-    for (const x of d.connected) s.append(h("div", { class: "row" }, `Connected: ${x.user} `, h("button", { onclick: () => c.act("hangup", { id: x.id }) }, "Disconnect")));
-    c.body.append(s);
+  // The pad's menu, or what it shows in its place: links, rules and text, one a line
+  for (const line of c.data.lines as any[]) {
+    if (line.rule) c.body.append(h("hr"));
+    else if (line.text !== undefined) c.body.append(h("div", null, line.text));
+    else c.body.append(h("div", null, h("a", { href: "#", onclick: (e: Event) => (e.preventDefault(), c.act(line.act, line.params ?? {})) }, line.label)));
   }
-  if (d.calling) {
-    c.body.append(h("div", { class: "section" }, d.calling.to ? `In a call with ${d.calling.to}. ` : "Dialing... ", h("button", { onclick: () => c.act("hangup") }, "Hang up")));
-    return;
-  }
-  const s = h("div", { class: "section" }, h("h3", null, "Call another holopad"));
-  if (!d.onPad) s.append(h("div", { class: "dim" }, "Stand on the holopad to make a call."));
-  for (const a of d.areas) s.append(h("div", null, h("button", { disabled: !d.onPad, onclick: () => c.act("call", { area: a }) }, a)));
-  c.body.append(s);
 });
 
 // ---- nanites ----
