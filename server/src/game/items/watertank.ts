@@ -1,162 +1,407 @@
-// Backpack water tanks. Ported from game/objects/items/tanks/watertank.dm: wear the tank on your back and pull
-// its nozzle into your hand. The water tank and the janitor's cleaner tank spray through a mister; the atmos tank's
-// nozzle is a fire extinguisher that can switch to a resin launcher (a burst of fire-stopping resin foam) or a resin
-// foamer (lay sealing resin a tile at a time). The nozzle snaps back if it leaves your hands
+// Backpack tanks, from game/objects/items/tanks/watertank.dm: wear the tank on your back and pull its nozzle into
+// your hand; the nozzle only ever sits in the tank or in its wearer's hands. The water tank, the janitor's cleaner
+// tank and the operator's tank spray through a mister; the firefighter tank's nozzle is an extinguisher that swaps
+// to a resin launcher and a resin foamer. The backpack chemical injector doses its wearer while it's on
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { escapeHtml as e, type Atom } from "../../engine/atom";
+import { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
+import type { Overlay } from "@vmstation/shared";
 import { Reagents } from "../reagents/holder";
-import { Spray } from "../reagents/containers";
+import { ReagentMethod } from "../reagents/reagent";
+import { ReagentContainer, Spray } from "../reagents/containers";
 import { Extinguisher } from "./gear";
+import { ItemAction, type ActionItem } from "../action";
+import { Human } from "../mobs/human";
+import { SSobj } from "../../controllers/subsystems";
+import { stepTowards } from "../effects/anomalies";
+import { keyName } from "../investigate";
+import { log, LogCategory } from "../../log";
+import type { Foam } from "../effects/foam";
 
-const e = escapeHtml;
+/** /datum/action/item_action/toggle_mister */
+class ToggleMisterAction extends ItemAction {
+  override name = "Toggle Mister";
+}
 
-export class WaterTank extends Item {
+/** The nozzles that are really the tank's hose */
+interface TankNozzle extends Item {
+  tank: WaterTank | null;
+}
+
+/** forceMove() for a nozzle (its doMove()): anywhere but its wearer's hands puts it back on the tank */
+function nozzleDestination(N: TankNozzle, destination: Atom | null): Atom | null {
+  const tank = N.tank;
+  if (!tank || !destination) return destination;
+  if (destination !== tank.loc || !(destination instanceof Mob)) {
+    if (N.loc !== tank && tank.loc instanceof Mob) tank.loc.toChat(N instanceof AtmosNozzle ? "<span class='notice'>The nozzle snaps back onto the tank!</span>" : "<span class='notice'>The mister snaps back onto the watertank.</span>");
+    return tank;
+  }
+  return destination;
+}
+
+/** /obj/item/watertank */
+export class WaterTank extends Item implements ActionItem {
   override type = "/obj/item/watertank";
   volume = 500;
-  reagents = new Reagents(500, this);
-  noz: Item | null = null;
+  reagents!: Reagents;
+  /** OPENCONTAINER: beakers pour into it */
+  readonly acceptsReagents = true;
+  noz: TankNozzle | null = null;
+  readonly actions: ItemAction[] = [];
   override initialize() {
     super.initialize();
-    this.reagents.maxVolume = this.volume;
-    if (this.isType("/obj/item/watertank/janitor")) this.reagents.add("/datum/reagent/space_cleaner", 500);
-    else this.reagents.add("/datum/reagent/water", this.volume);
+    this.reagents = new Reagents(this.volume, this);
+    this.fillTank();
     this.noz = this.makeNoz();
+    this.actions.push(new ToggleMisterAction(this));
   }
-  makeNoz(): Item {
-    const path = this.isType("/obj/item/watertank/janitor") ? "/obj/item/reagent_containers/spray/mister/janitor" : this.isType("/obj/item/watertank/atmos") ? "/obj/item/extinguisher/mini/nozzle" : "/obj/item/reagent_containers/spray/mister";
-    const n = world.spawn<Item & { tank?: WaterTank }>(path, this);
-    n.tank = this;
-    return n;
+  /** What the kind of tank starts with, added in its Initialize() */
+  protected fillTank(): void {}
+  /** make_noz() */
+  protected makeNoz(): TankNozzle {
+    return world.spawn<Mister>("/obj/item/reagent_containers/spray/mister", this);
   }
-  wornOnBack(user: Mob) {
-    return (user as Mob & { slots?: Record<string, Item | null> }).slots?.back === this;
+  uiActionClick(user: Mob) {
+    this.toggleMister(user);
   }
+  /** toggle_mister(): the nozzle into a free hand, or back onto the tank */
   toggleMister(user: Mob) {
-    if (!this.wornOnBack(user)) return user.toChat("<span class='warning'>The watertank must be worn properly to use!</span>");
+    if (!(user instanceof Human)) return;
+    if (user.slots.back !== this) {
+      user.toChat("<span class='warning'>The watertank must be worn properly to use!</span>");
+      return;
+    }
     if (user.incapacitated()) return;
     if (!this.noz || this.noz.destroyed) this.noz = this.makeNoz();
     if (this.noz.loc === this) {
-      if (!user.putInHands(this.noz)) user.toChat("<span class='warning'>You need a free hand to hold the mister!</span>");
+      if (!user.putInHands(this.noz)) {
+        user.toChat("<span class='warning'>You need a free hand to hold the mister!</span>");
+        return;
+      }
     } else this.removeNoz();
   }
+  /** Toggle Mister, from the Object verbs */
+  contextVerbs() {
+    return [{ name: "toggle_mister", label: "Toggle Mister" }];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "toggle_mister") this.toggleMister(user);
+  }
+  /** remove_noz() */
   removeNoz() {
-    const n = this.noz;
-    if (!n || n.destroyed) return;
-    const holder = n.loc as (Mob & { unequip?(i: Item, force?: boolean): boolean }) | null;
-    if (holder && holder !== (this as Atom) && holder.unequip) holder.unequip(n, true);
-    n.forceMove(this);
+    const N = this.noz;
+    if (!N || N.destroyed) return;
+    if (N.loc instanceof Mob) N.loc.unequip(N, true);
+    N.forceMove(this);
+  }
+  /** equipped(): the button only on the back; anywhere else the nozzle goes back */
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot === "back") for (const A of this.actions) A.grant(user);
+    else {
+      for (const A of this.actions) A.remove(user);
+      this.removeNoz();
+    }
+  }
+  override dropped(user: Mob) {
+    for (const A of this.actions) A.remove(user);
+    super.dropped(user);
+    this.removeNoz();
   }
   override attackHand(user: Mob) {
-    if (this.wornOnBack(user)) {
+    if (user instanceof Human && user.slots.back === this) {
       this.toggleMister(user);
       return true;
     }
     return super.attackHand(user);
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item === this.noz) {
+  override attackBy(W: Item, user: Mob) {
+    if (W === this.noz) {
       this.removeNoz();
       return true;
     }
-    return super.attackBy(item, user);
+    return super.attackBy(W, user);
   }
-  override equipped(user: Mob, slot: string) {
-    super.equipped(user, slot);
-    if (slot !== "back") this.removeNoz();
-    else user.addAction({ id: `watertank_${this.id}`, name: "Toggle Mister", icon: this.icon, state: this.iconState, use: (m) => this.toggleMister(m) });
-  }
-  override dropped(user: Mob) {
-    super.dropped(user);
-    user.removeAction(`watertank_${this.id}`);
-    this.removeNoz();
+  override destroy() {
+    this.noz?.qdel();
+    this.noz = null;
+    for (const A of this.actions.splice(0)) A.qdel();
+    super.destroy();
   }
 }
 
-/** The mister: a spray bottle that is really the tank's hose */
-export class Mister extends Spray {
+/** /obj/item/reagent_containers/spray/mister: a spray bottle that is really the tank's hose */
+export class Mister extends Spray implements TankNozzle {
   override type = "/obj/item/reagent_containers/spray/mister";
   tank: WaterTank | null = null;
   override initialize() {
     super.initialize();
-    this.amountPerTransferFromThis = 50;
-    if (this.tank) this.reagents = this.tank.reagents;
+    if (!(this.loc instanceof WaterTank)) {
+      this.qdel();
+      return;
+    }
+    this.tank = this.loc;
+    // This mister is just a proxy for the tank's reagents
+    this.reagents = this.tank.reagents;
+  }
+  override attackSelf(_user: Mob) {}
+  override forceMove(dest: Atom | null): boolean {
+    return super.forceMove(nozzleDestination(this, dest));
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (this.tank) this.reagents = this.tank.reagents;
     // So you don't fill it with mutagen and then blast yourself in the face
     if (target.loc === this.loc) return;
     super.afterAttack(target, user, proximity);
   }
-  override attackSelf() {}
-  /** Leaving the wearer's hands snaps it back onto the tank */
-  override dropped(user: Mob) {
-    super.dropped(user);
-    if (this.tank && !this.tank.destroyed && this.loc !== this.tank) {
-      user.toChat("<span class='notice'>The mister snaps back onto the watertank.</span>");
-      this.addTimer(() => this.tank && this.forceMove(this.tank), 1);
-    }
+}
+
+/** /obj/item/watertank/janitor */
+export class JanitorWaterTank extends WaterTank {
+  override type = "/obj/item/watertank/janitor";
+  protected override fillTank() {
+    this.reagents.add("/datum/reagent/space_cleaner", 500);
+  }
+  protected override makeNoz(): TankNozzle {
+    return world.spawn<Mister>("/obj/item/reagent_containers/spray/mister/janitor", this);
+  }
+}
+/** /obj/item/reagent_containers/spray/mister/janitor: five units a spray, ten with the nozzle off */
+export class JanitorMister extends Mister {
+  override type = "/obj/item/reagent_containers/spray/mister/janitor";
+  override attackSelf(user: Mob) {
+    this.amountPerTransferFromThis = this.amountPerTransferFromThis === 10 ? 5 : 10;
+    user.toChat(`<span class='notice'>You ${this.amountPerTransferFromThis === 10 ? "remove" : "fix"} the nozzle. You'll now use ${this.amountPerTransferFromThis} units per spray.</span>`);
   }
 }
 
-/** The atmos nozzle: extinguisher, resin launcher, resin foamer */
-export class AtmosNozzle extends Extinguisher {
-  override type = "/obj/item/extinguisher/mini/nozzle";
-  tank: WaterTank | null = null;
-  mode: "extinguisher" | "launcher" | "foamer" = "extinguisher";
-  resinCooldown = 0;
-  metalCooldown = 0;
-  override initialize() {
-    super.initialize();
-    this.safety = false;
+/** The firefighter nozzle's modes */
+export enum NozzleMode {
+  Extinguisher = 0,
+  ResinLauncher = 1,
+  ResinFoam = 2,
+}
+
+/** /obj/item/watertank/atmos */
+export class AtmosWaterTank extends WaterTank {
+  override type = "/obj/item/watertank/atmos";
+  protected override fillTank() {
+    this.reagents.add("/datum/reagent/water", 200);
   }
-  override attackSelf(user: Mob) {
-    this.mode = this.mode === "extinguisher" ? "launcher" : this.mode === "launcher" ? "foamer" : "extinguisher";
-    user.toChat(this.mode === "launcher" ? "Swapped to resin launcher" : this.mode === "foamer" ? "Swapped to resin foamer" : "Swapped to water extinguisher");
-  }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    const tankWater = () => this.tank?.reagents.list.find((r) => r.type === "/datum/reagent/water")?.volume ?? 0;
-    if (this.mode === "extinguisher") {
-      // The nozzle sprays straight from the tank's reagents
-      if (this.tank) this.reagents = this.tank.reagents;
-      super.afterAttack(target, user, proximity);
-      return;
-    }
-    const t = target.getTurf();
-    if (!t) return;
-    if (this.mode === "launcher") {
-      if (world.time < this.resinCooldown) return user.toChat("<span class='warning'>Resin launcher is still recharging...</span>");
-      if (tankWater() < 100) return user.toChat("<span class='warning'>You need at least 100 units of water to use the resin launcher!</span>");
-      this.tank?.reagents.remove("/datum/reagent/water", 100);
-      this.resinCooldown = world.time + 100;
-      this.playSound("sound/items/syringeproj.ogg", 40, true);
-      // A resin container lands and bursts into foam that smothers fires
-      for (const x of world.turfsInRange(t, 1)) {
-        if (x.density) continue;
-        world.spawn("/obj/effect/particle_effect/foam/metal/resin", x);
-        world.events.emit("extinguishTurf", x);
-      }
-      return;
-    }
-    // foamer: a resin wall, one tile at a time
-    if (!proximity && Math.max(Math.abs(t.x - user.x), Math.abs(t.y - user.y)) > 1) return;
-    if (world.time < this.metalCooldown) return user.toChat("<span class='warning'>Resin foam generator is resetting, please wait...</span>");
-    if (t.density || t.contents.some((c) => c.isType("/obj/structure/foamedmetal"))) return;
-    world.spawn("/obj/structure/foamedmetal/resin", t);
-    this.metalCooldown = world.time + 20;
-    user.toChat(`<span class='notice'>${e(this.name)} sprays a layer of resin.</span>`);
+  protected override makeNoz(): TankNozzle {
+    return world.spawn<AtmosNozzle>("/obj/item/extinguisher/mini/nozzle", this);
   }
   override dropped(user: Mob) {
     super.dropped(user);
-    if (this.tank && !this.tank.destroyed && this.loc !== this.tank) {
-      user.toChat("<span class='notice'>The nozzle snaps back onto the tank!</span>");
-      this.addTimer(() => this.tank && this.forceMove(this.tank), 1);
+    this.iconState = "waterbackpackatmos";
+    if (this.noz instanceof AtmosNozzle) this.noz.nozzleMode = NozzleMode.Extinguisher;
+  }
+}
+
+/** /obj/item/extinguisher/mini/nozzle: extinguisher, resin launcher, resin foamer */
+export class AtmosNozzle extends Extinguisher implements TankNozzle {
+  override type = "/obj/item/extinguisher/mini/nozzle";
+  tank: WaterTank | null = null;
+  nozzleMode = NozzleMode.Extinguisher;
+  /** How many foam batches are being synthesized */
+  metalSynthesisCooldown = 0;
+  resinCooldown = false;
+  override initialize() {
+    super.initialize();
+    if (!(this.loc instanceof WaterTank)) {
+      this.qdel();
+      return;
     }
+    this.tank = this.loc;
+    this.reagents = this.tank.reagents;
+    this.maxWater = this.tank.volume;
+  }
+  override forceMove(dest: Atom | null): boolean {
+    return super.forceMove(nozzleDestination(this, dest));
+  }
+  override attackSelf(user: Mob) {
+    const tank = this.tank;
+    if (!tank) return;
+    switch (this.nozzleMode) {
+      case NozzleMode.Extinguisher:
+        this.nozzleMode = NozzleMode.ResinLauncher;
+        tank.iconState = "waterbackpackatmos_1";
+        user.toChat("Swapped to resin launcher");
+        return;
+      case NozzleMode.ResinLauncher:
+        this.nozzleMode = NozzleMode.ResinFoam;
+        tank.iconState = "waterbackpackatmos_2";
+        user.toChat("Swapped to resin foamer");
+        return;
+      case NozzleMode.ResinFoam:
+        this.nozzleMode = NozzleMode.Extinguisher;
+        tank.iconState = "waterbackpackatmos_0";
+        user.toChat("Swapped to water extinguisher");
+        return;
+    }
+  }
+  override afterAttack(target: Atom, user: Mob, proximity: boolean): void {
+    if (this.nozzleMode === NozzleMode.Extinguisher) {
+      super.afterAttack(target, user, proximity);
+      return;
+    }
+    const adj = user.adjacent(target);
+    if (adj) this.attemptRefill(target, user);
+    if (this.nozzleMode === NozzleMode.ResinLauncher) {
+      // So you don't blast yourself trying to refill the tank
+      if (adj) return;
+      void this.launchResin(target, user);
+      return;
+    }
+    if (!adj || !target.isTurf()) return;
+    if (target.contents.some((S) => S.isType("/obj/effect/particle_effect/foam/metal/resin") || S.isType("/obj/structure/foamedmetal/resin"))) {
+      user.toChat("<span class='warning'>There's already resin here!</span>");
+      return;
+    }
+    if (this.metalSynthesisCooldown < 5) {
+      const F = world.spawn<Foam>("/obj/effect/particle_effect/foam/metal/resin", target);
+      F.amount = 0;
+      this.metalSynthesisCooldown++;
+      this.addTimer(() => this.metalSynthesisCooldown--, 100);
+    } else user.toChat("<span class='warning'>Resin foam mix is still being synthesized...</span>");
+  }
+  /** The resin launcher: a container flies five tiles at the target and bursts into foam */
+  private async launchResin(target: Atom, user: Mob) {
+    const R = this.reagents;
+    if (R.total < 100) {
+      user.toChat("<span class='warning'>You need at least 100 units of water to use the resin launcher!</span>");
+      return;
+    }
+    if (this.resinCooldown) {
+      user.toChat("<span class='warning'>Resin launcher is still recharging...</span>");
+      return;
+    }
+    this.resinCooldown = true;
+    R.removeAny(100);
+    const A = world.spawn<ResinContainer>("/obj/effect/resin_container", this.getTurf());
+    log(LogCategory.Game, `${keyName(user)} used Resin Launcher at ${user.getTurf()?.area.name} (${user.x}, ${user.y}, ${user.z}).`);
+    this.playSound("sound/items/syringeproj.ogg", 40, true);
+    for (let a = 0; a < 5; a++) {
+      // BYOND's step_towards() moves the container though it's anchored; the engine's step() won't
+      A.anchored = false;
+      stepTowards(A, target);
+      A.anchored = true;
+      await new Promise<void>((r) => this.addTimer(r, 2));
+    }
+    A.smoke();
+    this.addTimer(() => (this.resinCooldown = false), 100);
+  }
+}
+
+/** /obj/effect/resin_container */
+export class ResinContainer extends Obj {
+  override type = "/obj/effect/resin_container";
+  /** Smoke(): four tiles' worth of resin foam */
+  smoke() {
+    const S = world.spawn<Foam>("/obj/effect/particle_effect/foam/metal/resin", this.getTurf());
+    S.amount = 4;
+    this.playSound("sound/effects/bamf.ogg", 100, true);
+    this.qdel();
+  }
+}
+
+/** /obj/item/watertank/op: the operator's cocktail */
+export class OpWaterTank extends WaterTank {
+  override type = "/obj/item/watertank/op";
+  protected override fillTank() {
+    this.reagents.add("/datum/reagent/toxin/mutagen", 350);
+    this.reagents.add("/datum/reagent/napalm", 125);
+    this.reagents.add("/datum/reagent/fuel", 125);
+    this.reagents.add("/datum/reagent/clf3", 300);
+    this.reagents.add("/datum/reagent/cryptobiolin", 350);
+    this.reagents.add("/datum/reagent/toxin/plasma", 250);
+    this.reagents.add("/datum/reagent/consumable/condensedcapsaicin", 500);
+  }
+  protected override makeNoz(): TankNozzle {
+    return world.spawn<Mister>("/obj/item/reagent_containers/spray/mister/op", this);
+  }
+}
+
+/** /datum/action/item_action/activate_injector */
+class ActivateInjectorAction extends ItemAction {
+  override name = "Activate Injector";
+}
+
+/** /obj/item/reagent_containers/chemtank: injects its wearer a little at a time, five units' effect for each one used */
+export class ChemTank extends ReagentContainer implements ActionItem {
+  override type = "/obj/item/reagent_containers/chemtank";
+  on = false;
+  /** Five units' worth for each one taken out */
+  usageRatio = 5;
+  injectionAmount = 1;
+  readonly actions: ItemAction[] = [];
+  override initialize() {
+    super.initialize();
+    this.actions.push(new ActivateInjectorAction(this));
+  }
+  uiActionClick(user: Mob) {
+    this.toggleInjection(user);
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot === "back") for (const A of this.actions) A.grant(user);
+    else for (const A of this.actions) A.remove(user);
+  }
+  override dropped(user: Mob) {
+    for (const A of this.actions) A.remove(user);
+    super.dropped(user);
+  }
+  /** toggle_injection() */
+  toggleInjection(user: Mob) {
+    if (!(user instanceof Human)) return;
+    if (user.slots.back !== this) {
+      user.toChat("<span class='warning'>The chemtank needs to be on your back before you can activate it!</span>");
+      return;
+    }
+    if (this.on) this.turnOff();
+    else this.turnOn();
+  }
+  /** update_filling(): ten, fifty or a hundred percent, in the reagents' colour */
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (!this.reagents?.total) return o;
+    const percent = Math.round((this.reagents.total / this.volume) * 100);
+    const state = percent <= 15 ? "backpack-10" : percent <= 60 ? "backpack50" : "backpack100";
+    o.push({ icon: "icons/obj/reagentfillings", state, color: this.reagents.mixColor() });
+    return o;
+  }
+  turnOn() {
+    this.on = true;
+    SSobj.processing.add(this);
+    if (this.loc instanceof Mob) this.loc.toChat(`<span class='notice'>${e(this.name)} turns on.</span>`);
+  }
+  turnOff() {
+    this.on = false;
+    SSobj.processing.delete(this);
+    if (this.loc instanceof Mob) this.loc.toChat(`<span class='notice'>${e(this.name)} turns off.</span>`);
+  }
+  process() {
+    const user = this.loc;
+    if (!(user instanceof Human) || !this.reagents.total || user.slots.back !== this) {
+      this.turnOff();
+      return;
+    }
+    const usedAmount = this.injectionAmount / this.usageRatio;
+    this.reagents.reaction(user, ReagentMethod.Inject, this.injectionAmount, false);
+    this.reagents.transferTo(user.reagents, usedAmount, this.usageRatio);
+    this.updateIcon();
+    user.updateIcon();
   }
 }
 
 registerType("/obj/item/watertank", WaterTank);
+registerType("/obj/item/watertank/janitor", JanitorWaterTank);
+registerType("/obj/item/watertank/atmos", AtmosWaterTank);
+registerType("/obj/item/watertank/op", OpWaterTank);
 registerType("/obj/item/reagent_containers/spray/mister", Mister);
+registerType("/obj/item/reagent_containers/spray/mister/janitor", JanitorMister);
 registerType("/obj/item/extinguisher/mini/nozzle", AtmosNozzle);
+registerType("/obj/effect/resin_container", ResinContainer);
+registerType("/obj/item/reagent_containers/chemtank", ChemTank);
