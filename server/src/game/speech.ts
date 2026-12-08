@@ -25,6 +25,7 @@ import { emojiParse } from "./emoji";
 import { messageAdmins } from "./announce";
 import { keyName } from "./investigate";
 import { R_ADMIN } from "../admin/rights";
+import { SSblackbox, FeedbackType } from "./blackbox";
 
 /** The role ban that keeps someone out of OOC */
 const ROLE_OOC = "OOC";
@@ -149,7 +150,9 @@ export function handleSay(p: Player, raw: string, mode: string) {
     case "msay":
       return msay(p, text);
     case "dsay":
-      if (p.isAdmin()) return deadchatFrom(p.key, text, "ADMIN", p);
+      if (!p.isAdmin()) return;
+      deadchatFrom(p.key, text, "ADMIN", p);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Dsay");
       return;
     case "me":
       if (mob) return customEmote(mob, text);
@@ -259,6 +262,7 @@ export function asay(p: Player, text: string) {
   log(LogCategory.AdminPrivate, `ASAY ${p.ckey}: ${text}`);
   const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${emojiParse(escapeHtml(text))}</span></span>`;
   for (const a of world.players) if (a.isAdmin()) a.toChat(html, ChatType.AdminChat);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Asay");
 }
 
 export function msay(p: Player, text: string) {

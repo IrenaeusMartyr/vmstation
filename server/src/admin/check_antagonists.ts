@@ -20,6 +20,7 @@ import { secretsHooks } from "./secrets";
 import { displayTimeText } from "../game/util";
 import { log, LogCategory } from "../log";
 import { R_ADMIN, R_SERVER } from "./rights";
+import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 const WINDOW = "checkantags:panel";
 
@@ -335,4 +336,9 @@ registerUI("checkantags", async (p, action, params) => {
   checkAntagonists(p);
 });
 
-addVerb({ name: "check_antagonists", label: "Check Antagonists", category: "Admin", rights: R_ADMIN, run: (p) => checkAntagonists(p) });
+addVerb({ name: "check_antagonists", label: "Check Antagonists", category: "Admin", rights: R_ADMIN, run: (p) => {
+  checkAntagonists(p);
+  log(LogCategory.Admin, `${p.key} checked antagonists.`);
+  if (!(p.mob instanceof Observer) && (SSticker.phase === "playing" || SSticker.phase === "ending")) messageAdmins(`${p.key} checked antagonists.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Check Antagonists");
+} });

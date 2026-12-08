@@ -13,6 +13,7 @@ import { keyName, areaCoord } from "../game/investigate";
 import { pick } from "../game/util";
 import { adminTicketLog } from "./ahelp";
 import { R_ADMIN } from "./rights";
+import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 const adminLog = (text: string) => log(LogCategory.Admin, text);
 const usr = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
@@ -67,6 +68,7 @@ async function jumpToArea(p: Player): Promise<void> {
   const where = areaCoord(A.turfs[0] ?? null);
   adminLog(`${usr(p)} jumped to ${where}`);
   messageAdmins(`${usr(p)} jumped to ${where}`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Jump To Area");
 }
 
 /** jumptoturf() */
@@ -74,6 +76,7 @@ function jumpToTurf(p: Player, T: Turf): void {
   adminLog(`${usr(p)} jumped to ${areaCoord(T)}`);
   messageAdmins(`${usr(p)} jumped to ${areaCoord(T)}`);
   p.mob?.forceMove(T);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Jump To Turf");
 }
 
 /** jumptomob() */
@@ -82,8 +85,10 @@ function jumpToMob(p: Player, M: Mob): void {
   messageAdmins(`${usr(p)} jumped to ${keyName(M)} at ${areaCoord(M)}`);
   const A = p.mob;
   if (!A) return;
-  if (M.getTurf() && M.loc) A.forceMove(M.loc);
-  else A.toChat("This mob is not located in the game world.");
+  if (M.getTurf() && M.loc) {
+    SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Jump To Mob");
+    A.forceMove(M.loc);
+  } else A.toChat("This mob is not located in the game world.");
 }
 
 /** jumptocoord() */
@@ -97,6 +102,7 @@ async function jumpToCoord(p: Player): Promise<void> {
   if (tz === null) return;
   const T = world.turfAt(tx, ty, tz);
   if (T) p.mob.forceMove(T);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Jump To Coordiate");
   messageAdmins(`${usr(p)} jumped to coordinates ${tx}, ${ty}, ${tz}`);
 }
 
@@ -111,6 +117,7 @@ async function jumpToKey(p: Player): Promise<void> {
   adminLog(`${usr(p)} jumped to ${keyName(M)}`);
   messageAdmins(`${usr(p)} jumped to ${keyName(M)}`);
   if (M.loc) p.mob?.forceMove(M.loc);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Jump To Key");
 }
 
 /** Getmob(): the mob comes to the admin */
@@ -122,6 +129,7 @@ function getMob(p: Player, M: Mob): void {
   messageAdmins(msg);
   if (M.ckey) adminTicketLog(M.ckey, msg);
   M.forceMove(loc);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Get Mob");
 }
 
 /** Getkey(): a player comes to the admin, and the admin steps onto them */
@@ -136,6 +144,7 @@ async function getKey(p: Player): Promise<void> {
   const T = p.mob.getTurf();
   if (T) M.forceMove(T);
   if (M.loc) p.mob.forceMove(M.loc);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Get Key");
 }
 
 /** sendmob(): the mob to a random turf of an area */
@@ -149,6 +158,7 @@ async function sendMob(p: Player, M: Mob): Promise<void> {
     messageAdmins(msg);
     if (M.ckey) adminTicketLog(M.ckey, msg);
   } else p.toChat("Failed to move mob to a valid location.");
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Send Mob");
 }
 
 addVerb({ name: "admin_jumptoarea", label: "Jump to Area", category: "Admin", rights: R_ADMIN, run: (p) => void jumpToArea(p) });

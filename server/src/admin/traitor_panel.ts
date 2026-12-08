@@ -30,6 +30,7 @@ import { findSyndicateUplink, takeUplink } from "../game/uplink/uplink";
 import { R_ADMIN, R_FUN } from "./rights";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
+import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 const WINDOW = "traitorpanel:panel";
 
@@ -379,6 +380,7 @@ export function showTraitorPanel(p: Player, M: Mob): void {
     return;
   }
   traitorPanel(p, M.mind);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Traitor Panel");
 }
 
 addVerb({

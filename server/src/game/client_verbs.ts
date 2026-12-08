@@ -228,6 +228,7 @@ export function pray(M: Mob, text: string): void {
     if (A.prefs.soundPrayers && chaplain) A.sendSound({ file: "sound/effects/pray", volume: 100 });
   }
   M.toChat(`<span class='info'>You pray to the gods: "${msgTmp}"</span>`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Prayer");
 }
 
 // ---- admin switches ----
@@ -237,6 +238,7 @@ export function toggleOocVerb(p: Player): void {
   toggleOoc();
   log(LogCategory.Admin, `${keyName(p.ckey)} toggled OOC.`);
   messageAdmins(`${keyName(p.ckey)} toggled OOC.`);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle OOC", chatState.oocEnabled ? "Enabled" : "Disabled"]);
 }
 
 /** toggleoocdead(): "Toggle Dead OOC" */
@@ -244,6 +246,7 @@ export function toggleDoocVerb(p: Player): void {
   toggleDooc();
   log(LogCategory.Admin, `${keyName(p.ckey)} toggled OOC.`);
   messageAdmins(`${keyName(p.ckey)} toggled Dead OOC.`);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle Dead OOC", chatState.doocEnabled ? "Enabled" : "Disabled"]);
 }
 
 /** set_admin_notice(): an announcement everyone joining this round sees; blank removes it */
@@ -259,6 +262,7 @@ async function setAdminNotice(p: Player): Promise<void> {
     log(LogCategory.Admin, `${keyName(p.ckey)} set the admin notice:\n${notice}`);
     world.broadcast(`<span class='adminnotice'><b>Admin Notice:</b>\n \t ${escapeHtml(notice)}</span>`);
   }
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Set Admin Notice");
   adminNotice = notice;
 }
 

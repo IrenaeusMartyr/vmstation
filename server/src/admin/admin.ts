@@ -38,6 +38,7 @@ import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
 import { allSpecies, MUTANT_PARTS, partOptions } from "../game/mobs/species";
 const ALL_PARTS = [...new Set(Object.values(MUTANT_PARTS).flatMap((x) => Object.keys(x)))];
 import { ChatType } from "@vmstation/shared";
+import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
 const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor", "mutantColor"] as const;
@@ -340,12 +341,14 @@ registerUI("admin", async (p, action, params) => {
         SSticker.startAt = Date.now();
         SSticker.delayed = false;
         adminLog(p, "start", "round", "started the round early");
+        SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Start Now");
       }
       return;
     case "delay":
       SSticker.delayed = !SSticker.delayed;
       adminLog(p, "delay", "round", SSticker.delayed ? "delayed the round" : "undelayed the round");
       world.broadcast(`<b>The game ${SSticker.delayed ? "start has been delayed" : "will start soon"}.</b>`);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Delay Game Start");
       return;
     case "mode":
       if (SSticker.phase === "lobby" && (params.mode === "secret" || modeTags().includes(String(params.mode)))) {
@@ -355,11 +358,13 @@ registerUI("admin", async (p, action, params) => {
       return;
     case "endround":
       SSticker.forceEnding = true;
+      SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "End Round");
       SSticker.endRound(`Round ended by ${p.key}.`);
       return;
     case "reboot":
       {
         adminLog(p, "reboot", "world", "rebooted the world");
+        SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Reboot World");
         reboot(`admin ${p.ckey}`);
       }
       return;
@@ -378,6 +383,7 @@ registerUI("admin", async (p, action, params) => {
         world.broadcast(`<span class='announce'><b>${escapeHtml(params.title as string || "Priority Announcement")}</b><br>${escapeHtml(params.text)}</span>`, ChatType.Announce);
         for (const x of world.players) x.sendSound({ file: "sound/ai/attention", volume: 50 });
         adminLog(p, "announce", "station", `made an announcement: ${params.text}`);
+        SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Announce");
       }
       return;
     case "spawn":
@@ -564,6 +570,7 @@ function doSpawn(p: Player, type: string, count: number) {
   if (!t) return;
   for (let i = 0; i < Math.min(count, 50); i++) world.spawn(type, t);
   adminLog(p, "spawn", type, `spawned ${count}x ${type}`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Spawn Atom");
 }
 
 function smite(p: Player, target: Living, kind: string) {
@@ -603,11 +610,13 @@ export function toggleAdmin(p: Player) {
     p.closeWindow("admin:panel");
     log(LogCategory.Admin, `${p.ckey} deadminned`);
     p.toChat("<span class='interface'>You are now a normal player.</span>");
+    SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Deadmin");
   } else if (p.holdRank) {
     p.rank = p.holdRank;
     p.holdRank = null;
     log(LogCategory.Admin, `${p.ckey} readminned`);
     p.toChat("<span class='interface'>You are an admin again.</span>");
+    SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Readmin");
   }
 }
 
@@ -630,6 +639,7 @@ addVerb({ name: "admin_delete", label: "Delete", category: "hidden", rights: R_S
   if (!t || t.isTurf()) return;
   if (t instanceof Mob && t.client) return; // No deleting players, use the smite menu
   adminLog(p, "delete", t.name, `deleted ${t.name} (${t.type})`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Delete");
   t.qdel();
 } });
 addVerb({ name: "admin_smite_menu", label: "Smite", category: "hidden", rights: R_FUN, run: (p, a) => {

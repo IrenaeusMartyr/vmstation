@@ -27,6 +27,7 @@ import { secretsLogs } from "./secrets_logs";
 import { log, LogCategory } from "../log";
 import { pick, rand } from "../game/util";
 import { mindOf } from "../game/mind";
+import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 type Secret = { label: string; rights: number; run(p: Player, value?: string): void | Promise<void> };
 
@@ -164,23 +165,35 @@ const SECRETS: Record<string, Secret> = {
     if (v === "On" || v === "Off" || v === "Automatic") setNightShiftMode(v);
   } },
   // Shuttles
-  moveferry: { label: "Move Ferry", rights: R_ADMIN, run: (p) => toggleShuttle(p, "ferry", "ferry_home", "ferry_away", "the CentCom ferry") },
+  moveferry: { label: "Move Ferry", rights: R_ADMIN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Send CentCom Ferry"]);
+    return toggleShuttle(p, "ferry", "ferry_home", "ferry_away", "the CentCom ferry");
+  } },
   togglearrivals: { label: "Toggle Arrivals Ferry", rights: R_ADMIN, run: async (p) => {
     const { SSarrivals } = await import("../game/shuttle/arrivals");
     const a = SSarrivals;
     if (!a.shuttle()) return p.toChat("<span class='admin'>There is no arrivals shuttle</span>");
     a.permaDocked = !a.permaDocked;
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Permadock Arrivals Shuttle", a.permaDocked ? "Enabled" : "Disabled"]);
     messageAdmins(`${p.ckey} ${a.permaDocked ? "stopped" : "started"} the arrivals shuttle`);
   } },
-  moveminingshuttle: { label: "Move Mining Shuttle", rights: R_ADMIN, run: (p) => toggleShuttle(p, "mining", "mining_home", "mining_away", "the mining shuttle") },
-  movelaborshuttle: { label: "Move Labor Shuttle", rights: R_ADMIN, run: (p) => toggleShuttle(p, "laborcamp", "laborcamp_home", "laborcamp_away", "the labor shuttle") },
+  moveminingshuttle: { label: "Move Mining Shuttle", rights: R_ADMIN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Send Mining Shuttle"]);
+    return toggleShuttle(p, "mining", "mining_home", "mining_away", "the mining shuttle");
+  } },
+  movelaborshuttle: { label: "Move Labor Shuttle", rights: R_ADMIN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Send Labor Shuttle"]);
+    return toggleShuttle(p, "laborcamp", "laborcamp_home", "laborcamp_away", "the labor shuttle");
+  } },
   // Fun
   virus: { label: "Trigger a Virus Outbreak", rights: R_FUN, run: async (p) => {
     const { SSevents } = await import("../game/events/events");
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Virus Outbreak"]);
     SSevents.trigger("disease_outbreak");
     messageAdmins(`${p.ckey} triggered a virus outbreak.`);
   } },
   monkey: { label: "Turn all humans into monkeys", rights: R_FUN, run: async (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Monkeyize All Humans"]);
     const { monkeyize } = await import("../game/genetics/mutations");
     for (const h of humans()) monkeyize(h);
     world.broadcast(`<b>A secret has been activated by ${e(p.ckey)}!</b>`);
@@ -188,6 +201,7 @@ const SECRETS: Record<string, Secret> = {
   anime: { label: "Chinese Cartoons", rights: R_FUN, run: (p, v) => {
     if (!v) return ask(p, "anime", "Would you like to have the clothes be changed?", ["Yes", "No", "Yes (Nodrop)", "Cancel"]);
     if (v === "Cancel") return;
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Chinese Cartoons"]);
     messageAdmins(`${p.ckey} made everything kawaii.`);
     const HONORIFICS: Record<string, string[]> = { male: ["kun"], female: ["chan", "tan"], neuter: ["san"], plural: ["san"] };
     const seifuku = [...new Set([...atomsOf<Atom>("/obj/item/clothing/under/costume/schoolgirl").map((a) => a.type)])];
@@ -219,19 +233,23 @@ const SECRETS: Record<string, Secret> = {
   allspecies: { label: "Change the species of all humans", rights: R_FUN, run: (p, v) => {
     if (!v) return ask(p, "allspecies", "Please choose a new species", allSpecies().map((s) => s.id));
     if (!allSpecies().some((s) => s.id === v)) return;
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Mass Species Change", v]);
     log(LogCategory.Admin, `${p.ckey} turned all humans into ${v}`);
     messageAdmins(`${p.ckey} turned all humans into ${v}`);
     for (const h of humans()) h.setSpecies(v);
   } },
   power: { label: "Make all areas powered", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Power All APCs"]);
     messageAdmins(`${p.ckey} made all areas powered`);
     powerRestore();
   } },
   unpower: { label: "Make all areas unpowered", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Depower All APCs"]);
     messageAdmins(`${p.ckey} made all areas unpowered`);
     powerFailure();
   } },
   quickpower: { label: "Power all SMES", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Power All SMESs"]);
     messageAdmins(`${p.ckey} made all SMESs powered`);
     powerRestoreQuick();
   } },
@@ -239,6 +257,7 @@ const SECRETS: Record<string, Secret> = {
     if (SSticker.phase !== "lobby") return p.toChat("This option is currently only usable during pregame. This may change at a later date.");
     const ai = JOBS.get("AI");
     if (!ai) return p.toChat("Unable to locate the AI job");
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Triple AI"]);
     tripleAI = !tripleAI;
     ai.spawnPositions = tripleAI ? 3 : 1;
     ai.totalPositions = Math.max(ai.totalPositions, ai.spawnPositions);
@@ -250,6 +269,7 @@ const SECRETS: Record<string, Secret> = {
     if (v === undefined) return prompt(p, "traitor_all", "Enter an objective");
     const text = v.trim().slice(0, 1024);
     if (!text) return;
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Traitor All", text]);
     const { Traitor } = await import("../game/antag/traitor");
     const { CustomObjective } = await import("../game/antag/objective");
     for (const m of world.mobs) {
@@ -263,19 +283,24 @@ const SECRETS: Record<string, Secret> = {
   } },
   guns: { label: "Summon Guns", rights: R_FUN, run: async (p, v) => {
     if (!v) return ask(p, "guns", "Do you want this to create survivors antagonists?", ["No Antags", "Some Antags", "All Antags!"]);
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Summon Guns"]);
     const { rightAndWrong } = await import("../game/antag/wizard");
     rightAndWrong("guns", p.mob as Human, v === "All Antags!" ? 100 : v === "Some Antags" ? 25 : 0);
   } },
   magic: { label: "Summon Magic", rights: R_FUN, run: async (p, v) => {
     if (!v) return ask(p, "magic", "Do you want this to create survivors antagonists?", ["No Antags", "Some Antags", "All Antags!"]);
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Summon Magic"]);
     const { rightAndWrong } = await import("../game/antag/wizard");
     rightAndWrong("magic", p.mob as Human, v === "All Antags!" ? 100 : v === "Some Antags" ? 25 : 0);
   } },
   events: { label: "Summon Events (Toggle)", rights: R_FUN, run: async (p, v) => {
     const { SSevents } = await import("../game/events/events");
     if (!v) return ask(p, "events", SSevents.wizardMode ? "What would you like to do?" : "Do you want to toggle summon events on?", SSevents.wizardMode ? ["Intensify Summon Events", "Turn Off Summon Events", "Nothing"] : ["Yes", "No"]);
-    if (v === "Yes" || v === "Intensify Summon Events") SSevents.summonEvents();
-    else if (v === "Turn Off Summon Events") {
+    if (v === "Yes" || v === "Intensify Summon Events") {
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Summon Events", v === "Yes" ? "Activate" : "Intensify"]);
+      SSevents.summonEvents();
+    } else if (v === "Turn Off Summon Events") {
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Summon Events", "Disable"]);
       SSevents.wizardMode = false;
       SSevents.frequencyLower = 5;
       SSevents.frequencyUpper = 10;
@@ -283,16 +308,19 @@ const SECRETS: Record<string, Secret> = {
   } },
   onlyone: { label: "There can only be one!", rights: R_FUN, run: async (p) => {
     if (SSticker.phase !== "playing") return p.toChat("The game hasn't started yet!");
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["There Can Be Only One"]);
     const hl = await import("../game/antag/highlander");
     hl.onlyOne(p);
     for (const pl of world.players) pl.sendSound({ file: "sound/misc/highlander.ogg", volume: 100 });
   } },
   delayed_onlyone: { label: "There can only be one! (40-second delay)", rights: R_FUN, run: async (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["There Can Be Only One"]);
     const hl = await import("../game/antag/highlander");
     hl.onlyOneDelayed(p);
     for (const pl of world.players) pl.sendSound({ file: "sound/misc/highlander_delayed.ogg", volume: 100 });
   } },
   retardify: { label: "Make all players retarded", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Mass Braindamage"]);
     for (const pl of world.players) {
       const h = pl.mob;
       if (!(h instanceof Human)) continue;
@@ -302,6 +330,7 @@ const SECRETS: Record<string, Secret> = {
     messageAdmins(`${p.ckey} made everybody retarded`);
   } },
   eagles: { label: "Egalitarian Station Mode", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Egalitarian Station"]);
     for (const d of atomsOf<Atom & { reqAccess: number[] | null; reqOneAccess: number[] | null }>("/obj/machinery/door/airlock")) {
       const area = d.getTurf()?.area;
       if (!onStation(d) || !area || ["/area/bridge", "/area/crew_quarters", "/area/security/prison"].some((t) => area.isType(t))) continue;
@@ -312,16 +341,19 @@ const SECRETS: Record<string, Secret> = {
     priorityAnnounce("CentCom airlock control override activated. Please take this time to get acquainted with your coworkers.", "", "sound/ai/commandreport");
   } },
   ancap: { label: "Anarcho-Capitalist Station Mode", rights: R_FUN, run: async (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Anarcho-capitalist Station"]);
     const econ = await import("../game/economy");
     econ.economyFlags.fullAncap = !econ.economyFlags.fullAncap;
     messageAdmins(`${p.ckey} toggled Anarcho-capitalist mode`);
     priorityAnnounce(econ.economyFlags.fullAncap ? "The NAP is now in full effect." : "The NAP has been revoked.", "", "sound/ai/commandreport");
   } },
   blackout: { label: "Break all lights", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Break All Lights"]);
     messageAdmins(`${p.ckey} broke all lights`);
     for (const l of atomsOf<Atom & { breakLightTube(): void }>("/obj/machinery/light")) l.breakLightTube();
   } },
   whiteout: { label: "Fix all lights", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Fix All Lights"]);
     messageAdmins(`${p.ckey} fixed all lights`);
     for (const l of atomsOf<Atom & { fix(): void }>("/obj/machinery/light")) l.fix();
   } },
@@ -330,6 +362,7 @@ const SECRETS: Record<string, Secret> = {
     SSweather.runWeather("/datum/weather/floor_is_lava");
   } },
   dorf: { label: "Dwarf Beards", rights: R_FUN, run: (p) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Dwarf Beards"]);
     for (const h of humans()) {
       h.facialHairStyle = "Dward Beard";
       h.updateIcon();
@@ -369,6 +402,7 @@ const SECRETS: Record<string, Secret> = {
     messageAdmins(`${p.ckey} has reset all movement keys.`);
   } },
   changebombcap: { label: "Change bomb cap", rights: R_FUN, run: (p, v) => {
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Bomb Cap"]);
     if (v === undefined) return prompt(p, "changebombcap", `What would you like the new bomb cap to be? (the light damage range, above 4; now ${settings.game.bombCap.light})`);
     const light = Number(v);
     if (!Number.isFinite(light) || light < 4) return;

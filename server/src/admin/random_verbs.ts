@@ -55,6 +55,7 @@ import { Silicon } from "../game/mobs/silicon";
 import { pick } from "../game/util";
 import { adminTicketLog } from "./ahelp";
 import { R_ADMIN, R_FUN, R_DEBUG } from "./rights";
+import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 /** RADIO_CHANNEL_CENTCOM and RADIO_CHANNEL_SYNDICATE, who a headset message can come from */
 enum HeadsetSender {
@@ -112,6 +113,7 @@ async function dropEverything(p: Player, M: Mob) {
   const msg = `${usr(p)} made ${lookup(M)} drop everything!`;
   messageAdmins(msg);
   if (M.ckey) adminTicketLog(M.ckey, msg);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Drop Everything");
 }
 
 /** cmd_admin_subtle_message(): a voice in their head */
@@ -128,6 +130,7 @@ async function subtleMessage(p: Player, M: Mob) {
   const line = `SubtleMessage: ${usr(p)} -> ${keyName(M)} : ${msg}`;
   messageAdmins(line);
   if (M.ckey) adminTicketLog(M.ckey, line);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Subtle Message");
 }
 
 /** admin_headset_message(): a reply over their headset from CentCom or the Syndicate */
@@ -156,6 +159,7 @@ export async function adminHeadsetMessage(p: Player, M: Mob, sender: HeadsetSend
   messageAdmins(`${usr(p)} replied to ${keyName(M)}'s ${sender} message with: "${input}"`);
   const syndicate = sender === HeadsetSender.Syndicate;
   M.toChat(`You hear something crackle in your ears for a moment before a voice speaks.  "Please stand by for a message from ${syndicate ? "your benefactor" : "Central Command"}.  Message as follows${syndicate ? ", agent." : ":"} <span class='bold'>${e(input)}.</span> Message ends."`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Headset Message");
 }
 
 /** cmd_admin_world_narrate() */
@@ -166,6 +170,7 @@ async function worldNarrate(p: Player) {
   for (const c of world.players) c.toChat(msg);
   adminLog(`GlobalNarrate: ${usr(p)} : ${msg}`);
   messageAdmins(`${usr(p)} Sent a global narrate`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Global Narrate");
 }
 
 /** cmd_admin_direct_narrate() */
@@ -180,6 +185,7 @@ async function directNarrate(p: Player, target: Mob | null) {
   const line = `DirectNarrate: ${usr(p)} to (${M.name}/${M.ckey}): ${msg}`;
   messageAdmins(line);
   if (M.ckey) adminTicketLog(M.ckey, line);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Direct Narrate");
 }
 
 /** cmd_admin_local_narrate(): everyone in view of the atom */
@@ -192,6 +198,7 @@ async function localNarrate(p: Player, A: Atom | null) {
   for (const M of world.mobsInView(A, range)) M.toChat(msg);
   adminLog(`LocalNarrate: ${usr(p)} at ${areaCoord(A)}: ${msg}`);
   messageAdmins(`LocalNarrate: ${usr(p)} at ${areaCoord(A)}: ${msg}`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Local Narrate");
 }
 
 /** cmd_admin_godmode() */
@@ -205,6 +212,7 @@ function godmode(p: Player, M: Mob) {
   const msg = `${usr(p)} has toggled ${lookup(M)}'s nodamage to ${on ? "On" : "Off"}`;
   messageAdmins(msg);
   if (M.ckey) adminTicketLog(M.ckey, msg);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Godmode", on ? "Enabled" : "Disabled"]);
 }
 
 
@@ -238,6 +246,7 @@ async function addFreeformAiLaw(p: Player) {
   messageAdmins(`Admin ${usr(p)} has added a new AI law - ${input}`);
   const showLog = await yes(p, "Show ion message?", "Message");
   ionStorm({ ...ADD_LAW_ONLY, announceEvent: showLog === "Yes" ? ION_ANNOUNCE : ION_SILENT, ionMessage: input });
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Add Custom AI Law");
 }
 
 /** cmd_admin_rejuvenate() */
@@ -252,6 +261,7 @@ function rejuvenate(p: Player, M: Mob) {
   const msg = `Admin ${usr(p)} healed / revived ${lookup(M)}!`;
   messageAdmins(msg);
   if (M.ckey) adminTicketLog(M.ckey, msg);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Rejuvinate");
 }
 
 /** cmd_admin_create_centcom_report() */
@@ -268,6 +278,7 @@ async function createCentcomReport(p: Player) {
   printCommandReport(input, `${announceCommandReport ? "Classified " : ""}${commandName()} Update`, announceCommandReport);
   adminLog(`${usr(p)} has created a command report: ${input}`);
   messageAdmins(`${usr(p)} has created a command report`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Create Command Report");
 }
 
 /** cmd_change_command_name() */
@@ -299,6 +310,7 @@ async function adminExplosion(p: Player, O: Atom | null) {
   explosion(O, devastation, heavy, light, flash, true, false, flames);
   adminLog(`${usr(p)} created an explosion (${devastation},${heavy},${light},${flames}) at ${areaCoord(O)}`);
   messageAdmins(`${usr(p)} created an explosion (${devastation},${heavy},${light},${flames}) at ${areaCoord(O)}`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Explosion");
 }
 
 /** cmd_admin_emp() */
@@ -312,6 +324,7 @@ async function adminEmp(p: Player, O: Atom | null) {
   empulse(O, heavy, light);
   adminLog(`${usr(p)} created an EM Pulse (${heavy},${light}) at ${areaCoord(O)}`);
   messageAdmins(`${usr(p)} created an EM Pulse (${heavy},${light}) at ${areaCoord(O)}`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "EM Pulse");
 }
 
 /** cmd_admin_gib(). Gibbing here always leaves the brain with the rest of the remains */
@@ -327,6 +340,7 @@ async function adminGib(p: Player, M: Mob) {
     return;
   }
   if (M instanceof Living) M.gib();
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Gib");
 }
 
 /** cmd_admin_gib_self() */
@@ -334,6 +348,7 @@ async function gibSelf(p: Player) {
   if ((await yes(p, "You sure?", "Confirm")) !== "Yes") return;
   adminLog(`${usr(p)} used gibself.`);
   messageAdmins(`${usr(p)} used gibself.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Gib Self");
   if (p.mob instanceof Living) p.mob.gib();
 }
 
@@ -348,6 +363,7 @@ function checkContents(p: Player, M: Mob) {
   };
   walk(M);
   for (const t of all) p.toChat(e(t.name));
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Check Contents");
 }
 
 /** toggle_view_range(): the default view or a custom one */
@@ -360,6 +376,7 @@ async function toggleViewRange(p: Player) {
     p.setViewRange(Number(choice));
   } else p.setViewRange(DEFAULT_VIEW);
   adminLog(`${usr(p)} changed their view range to ${p.viewRange}.`);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Change View Range", String(p.viewRange)]);
 }
 
 /** EMERGENCY_AT_LEAST_DOCKED */
@@ -372,6 +389,7 @@ async function adminCallShuttle(p: Player) {
   SSshuttle.call("", p.ckey);
   adminLog(`${usr(p)} admin-called the emergency shuttle.`);
   messageAdmins(`${usr(p)} admin-called the emergency shuttle.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Call Shuttle");
 }
 
 /** admin_cancel_shuttle() */
@@ -381,6 +399,7 @@ async function adminCancelShuttle(p: Player) {
   SSshuttle.recall(p.ckey);
   adminLog(`${usr(p)} admin-recalled the emergency shuttle.`);
   messageAdmins(`${usr(p)} admin-recalled the emergency shuttle.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Cancel Shuttle");
 }
 
 /** toggle_random_events() */
@@ -389,6 +408,7 @@ function toggleRandomEvents(p: Player) {
   const on = settings.game.allowedRandomEvents;
   p.toChat(on ? "Random events enabled" : "Random events disabled");
   messageAdmins(`Admin ${usr(p)} has ${on ? "enabled" : "disabled"} random events.`);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle Random Events", on ? "Enabled" : "Disabled"]);
 }
 
 /** admin_change_sec_level(): the announcement only, delta does not arm anything */
@@ -399,6 +419,7 @@ async function changeSecLevel(p: Player) {
   setSecurityLevel(level as SecLevel);
   adminLog(`${usr(p)} changed the security level to ${level}`);
   messageAdmins(`${usr(p)} changed the security level to ${level}`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, `Set Security Level ${level.charAt(0).toUpperCase()}${level.slice(1)}`);
 }
 
 /** toggle_nuke() */
@@ -418,6 +439,7 @@ async function toggleNuke(p: Player) {
   N.setActive();
   adminLog(`${usr(p)} ${N.timing ? "activated" : "deactivated"} a nuke at ${areaCoord(N)}.`);
   messageAdmins(`${usr(p)} ${N.timing ? "activated" : "deactivated"} a nuke at ${areaCoord(N)}.`);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle Nuke", N.timing ? "1" : "0"]);
 }
 
 /**
@@ -436,6 +458,7 @@ export function toggleComboHud(p: Player) {
   p.toChat(`You toggled your admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
   messageAdmins(`${usr(p)} toggled their admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
   adminLog(`${usr(p)} toggled their admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle Combo HUD", addingHud ? "Enabled" : "Disabled"]);
 }
 
 /** run_weather() */
@@ -448,6 +471,7 @@ async function runWeather(p: Player) {
   SSweather.runWeather(choice, [z]);
   messageAdmins(`${usr(p)} started weather of type ${choice} on the z-level ${z}.`);
   adminLog(`${usr(p)} started weather of type ${choice} on the z-level ${z}.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Run Weather");
 }
 
 /** mass_zombie_infection(): a latent tumour in every human */
@@ -457,6 +481,7 @@ async function massZombieInfection(p: Player) {
   for (const H of world.mobs) if (H instanceof Human) zombieInfect(H, true);
   messageAdmins(`${usr(p)} added a latent zombie infection to all humans.`);
   adminLog(`${usr(p)} added a latent zombie infection to all humans.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Mass Zombie Infection");
 }
 
 /** mass_zombie_cure(): only the latent tumours go */
@@ -466,6 +491,7 @@ async function massZombieCure(p: Player) {
   for (const I of [...world.atoms.values()]) if (I instanceof ZombieInfection && I.isType("/obj/item/organ/zombie_infection/nodamage")) I.qdel();
   messageAdmins(`${usr(p)} cured all zombies.`);
   adminLog(`${usr(p)} cured all zombies.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Mass Zombie Cure");
 }
 
 /** polymorph_all(): the bolt of change on every living mob */
@@ -476,6 +502,7 @@ async function polymorphAll(p: Player) {
   const whoDidIt = usr(p);
   messageAdmins(`${whoDidIt} started polymorphed all living mobs.`);
   adminLog(`${whoDidIt} polymorphed all living mobs.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Polymorph All");
   for (const M of mobs) {
     if (M.destroyed) continue;
     M.audibleMessage("<span class='italics'>...wabbajack...wabbajack...</span>");
@@ -494,6 +521,7 @@ async function showTip(p: Player) {
   if (SSticker.phase !== "lobby") for (const c of world.players) c.toChat(`<span class='purple'><b>Tip of the round: </b>${e(input)}</span>`);
   messageAdmins(`${usr(p)} sent a tip of the round.`);
   adminLog(`${usr(p)} sent "${input}" as the Tip of the Round.`);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Show Tip");
 }
 
 const isHuman = (m: Mob): m is Human => m instanceof Human;
@@ -697,6 +725,7 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
   messageAdmins(msg);
   adminTicketLog(playerKey, msg);
   newCharacter.toChat("You have been fully respawned. Enjoy the game.");
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Respawn Character");
   return newCharacter;
 }
 
@@ -720,6 +749,7 @@ async function forceRandom(p: Player, appearances: boolean) {
   if (notifyPlayers === "Yes") world.broadcast(`<span class='adminnotice'>Admin ${e(p.ckey)} has forced the players to have completely random ${appearances ? "identities" : "names"}!</span>`);
   p.toChat("<i>Remember: you can always disable the randomness by using the verb again, assuming the round hasn't started yet</i>.");
   settings.game[key] = true;
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, appearances ? "Make Everyone Random" : "Randomized Names");
 }
 
 addVerb({ name: "respawn_character", label: "Respawn Character", category: "Special Verbs", rights: R_ADMIN, run: (p) => void respawnCharacter(p) });
@@ -1010,7 +1040,10 @@ registerUI("playtime", (p, action, params) => {
 
 addVerb({ name: "cmd_admin_check_player_exp", label: "Player Playtime", category: "Admin", rights: R_ADMIN, run: (p) => checkPlayerExp(p) });
 addVerb({ name: "modify_goals", label: "Modify goals", category: "Debug", rights: R_ADMIN, run: (p) => modifyGoals(p) });
-addVerb({ name: "cmd_admin_list_open_jobs", label: "Manage Job Slots", category: "Admin", rights: R_ADMIN, run: (p) => manageFreeSlots(p) });
+addVerb({ name: "cmd_admin_list_open_jobs", label: "Manage Job Slots", category: "Admin", rights: R_ADMIN, run: (p) => {
+  manageFreeSlots(p);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Manage Job Slots");
+} });
 
 // The right click menu: the verbs that take a mob or an atom
 adminContextItems.push((p, target) => {
