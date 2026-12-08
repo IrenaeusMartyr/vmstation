@@ -358,8 +358,19 @@ export class AntagTeam extends Datum {
     return "traitor";
   }
 
+  override destroy(): void {
+    const i = allTeams.indexOf(this);
+    if (i >= 0) allTeams.splice(i, 1);
+    super.destroy();
+  }
+
   isSolo(): boolean {
     return this.members.length === 1;
+  }
+
+  /** get_admin_commands(): the team's own links in the team panel */
+  getAdminCommands(): Map<string, (admin: Mob) => void | Promise<void>> {
+    return new Map();
   }
 
   addMember(member: Mind): void {

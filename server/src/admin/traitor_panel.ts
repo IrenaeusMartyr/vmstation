@@ -58,7 +58,11 @@ const ADMIN_OBJECTIVES: readonly (new () => Objective)[] = [
   AssassinateObjective, MaroonObjective, DebrainObjective, ProtectObjective, DestroyObjective, HijackObjective, EscapeObjective, SurviveObjective,
   MartyrObjective, StealObjective, DownloadObjective, NuclearObjective, CaptureObjective, AbsorbObjective, CustomObjective,
 ];
-let adminObjectiveList: Map<string, new () => Objective> | null = null;
+let objectiveList: Map<string, new () => Objective> | null = null;
+/** GLOB.admin_objective_list, generated on first use */
+export function adminObjectiveList(): Map<string, new () => Objective> {
+  return (objectiveList ??= generateAdminObjectiveList());
+}
 function generateAdminObjectiveList(): Map<string, new () => Objective> {
   return new Map(ADMIN_OBJECTIVES.map((O) => [new O().name, O]));
 }
@@ -259,9 +263,9 @@ registerUI("traitorpanel", async (p, action, params) => {
         }
       }
       if (!targetAntag) return;
-      adminObjectiveList ??= generateAdminObjectiveList();
-      const selectedName = await prompts.choose(usr, "Select objective type:", [...adminObjectiveList.keys()]);
-      const selectedType = selectedName ? adminObjectiveList.get(selectedName) : undefined;
+      const list = adminObjectiveList();
+      const selectedName = await prompts.choose(usr, "Select objective type:", [...list.keys()]);
+      const selectedType = selectedName ? list.get(selectedName) : undefined;
       if (!selectedType) return;
       if (!oldObjective) {
         // Add a new one

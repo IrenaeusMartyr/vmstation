@@ -21,6 +21,7 @@ import { displayTimeText } from "../game/util";
 import { log, LogCategory } from "../log";
 import { R_ADMIN, R_SERVER } from "./rights";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
+import { checkTeams } from "./team_panel";
 
 const WINDOW = "checkantags:panel";
 
@@ -29,7 +30,7 @@ const ACTION_RIGHTS: Record<string, number> = {
   refresh: R_ADMIN, pp: R_ADMIN, vv: 0, vvmind: 0, follow: 0, pm: 0, objectives: R_ADMIN,
   call_shuttle: R_ADMIN, edit_shuttle_time: R_SERVER, toggle_continuous: R_ADMIN, toggle_midround_antag: R_ADMIN,
   alter_midround_time_limit: R_ADMIN, alter_midround_life_limit: R_ADMIN, toggle_noncontinuous_behavior: R_ADMIN,
-  end_round: R_ADMIN, delay_round_end: R_SERVER, ctf_toggle: R_ADMIN, rebootworld: R_SERVER,
+  end_round: R_ADMIN, delay_round_end: R_SERVER, ctf_toggle: R_ADMIN, rebootworld: R_SERVER, check_teams: R_ADMIN,
 };
 
 /** A link back to this window's handler */
@@ -163,7 +164,7 @@ export function roundStatusHtml(): string | null {
     ? ` data-confirm='${e(`Really cancel current round end delay? The reason for the current delay is: "${SSticker.adminDelayNotice ?? ""}"`)}'`
     : " data-prompt='Enter a reason for delaying the round end'";
   dat.push(`${link("delay_round_end", SSticker.delayed ? "End Round Normally" : "Delay Round End", {}, delayExtra)}<br>`);
-  dat.push(`${link("ctf_toggle", "Enable/Disable CTF")}<br>`, `${link("rebootworld", "Reboot World", {}, " data-confirm='Reboot the world?'")}<br>`);
+  dat.push(`${link("ctf_toggle", "Enable/Disable CTF")}<br>`, `${link("rebootworld", "Reboot World", {}, " data-confirm='Reboot the world?'")}<br>`, link("check_teams", "Check Teams"));
   dat.push(playerCounts(), "<br><br>", buildAntagListing());
   return dat.join("");
 }
@@ -328,6 +329,9 @@ registerUI("checkantags", async (p, action, params) => {
       }
       secretsHooks.toggleCtf(p);
       break;
+    case "check_teams":
+      await checkTeams(p);
+      return;
     case "rebootworld":
       log(LogCategory.Admin, `${p.key} rebooted the world`);
       reboot(`admin ${p.ckey}`);

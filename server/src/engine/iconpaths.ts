@@ -23,3 +23,13 @@ export function dmiPath(p: string | null | undefined): string {
   if (!index) load();
   return index!.get(clean.toLowerCase()) ?? clean;
 }
+
+/** icon_states(): every state of an icon file, in the sheet's order */
+export function iconStates(p: string): string[] {
+  try {
+    const sheet = readJson(path.join(ROOT, `client/public/assets/${dmiPath(p)}.json`)) as { states?: Record<string, unknown> };
+    return Object.keys(sheet.states ?? {});
+  } catch {
+    return [];
+  }
+}
