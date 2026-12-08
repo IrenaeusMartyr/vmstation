@@ -10,6 +10,7 @@ import type { Area } from "../../engine/area";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { shuttleTemplates, templateShuttleId, type ShuttleTemplate } from "./templates";
+import type { ArrivalsShuttle } from "./arrivals";
 import { Shuttle, DockingPort, RandomDock, docks, hyperspaceSound, ShuttleMode, transit, shuttleHooks, SHUTTLE_RIPPLE_TIME, DockStatus, reserveTransit } from "./shuttle";
 import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, SEC_LEVELS, type SecLevel } from "../announce";
 import { info, warn, log, LogCategory } from "../../log";
@@ -189,6 +190,11 @@ class ShuttleSubsystem extends Subsystem {
   /** A template loaded out in transit, not yet registered */
   previewShuttle: Shuttle | null = null;
   previewTemplate: ShuttleTemplate | null = null;
+
+  /** SSshuttle.arrivals */
+  get arrivals(): ArrivalsShuttle | null {
+    return ([...this.shuttles.values()].find((M) => M.portType === "/obj/docking_port/mobile/arrivals") as ArrivalsShuttle | undefined) ?? null;
+  }
 
   /** backup_shuttle: kept whole for the round's sake */
   get backupShuttle(): Shuttle | null {

@@ -27,6 +27,7 @@ import { bindRoundState } from "./gamemodes/round_state";
 import { Mind, minds } from "./mind";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSshuttle, ShuttleMode, EMERGENCY_CALL_TIME } from "./shuttle/emergency";
+import { prompts } from "./input";
 import { db } from "../database/db";
 import { deadchatBroadcast, toggleOoc, toggleDooc } from "./speech";
 
@@ -259,7 +260,7 @@ class TickerSubsystem extends Subsystem {
   }
 
   /** A player as a crewmember (create_character() and EquipRank()), at roundstart or joining late */
-  spawnCrew(p: Player, title: string, latejoin: boolean): Mob | null {
+  spawnCrew(p: Player, title: string, latejoin: boolean, arrivalsDocked = true): Mob | null {
     const job = JOBS.get(title);
     if (!job) return null;
     // Cluwne banned folks always come in on the arrivals shuttle, whatever job they rolled
@@ -293,7 +294,7 @@ class TickerSubsystem extends Subsystem {
       // AssignQuirks()
       world.events.emit("jobEquipped", character, title);
       if (latejoin) {
-        world.events.emit("latejoin", character, job);
+        world.events.emit("latejoin", character, job, arrivalsDocked);
         // QueueAnnounce(): held until the arrivals shuttle docks (shuttle/arrivals.ts)
         world.events.emit("queueArrivalAnnounce", character, title);
         this.latejoinAntagChance(character);
@@ -311,7 +312,7 @@ class TickerSubsystem extends Subsystem {
     else if (shuttle === ShuttleMode.Call && SSshuttle.timeLeft(1) > EMERGENCY_CALL_TIME * 0.5) this.mode.makeAntagChance(h);
   }
 
-  joinLate(p: Player, title: string) {
+  async joinLate(p: Player, title: string) {
     if (this.phase !== "playing") {
       p.toChat("<span class='warning'>The round hasn't started yet!</span>");
       return;
@@ -336,7 +337,18 @@ class TickerSubsystem extends Subsystem {
       p.toChat(`<span class='warning'>${escapeHtml(title)} is unavailable.</span>`);
       return;
     }
-    const crew = this.spawnCrew(p, title, true);
+    // The arrivals shuttle may refuse late joiners while depressurised, or make them wait for it to be in flight
+    let arrivalsDocked = true;
+    const A = SSshuttle.arrivals;
+    if (A) {
+      if (A.damaged && settings.game.arrivalsShuttleRequireSafeLatejoin) {
+        if (p.mob) void prompts.alert(p.mob, "The arrivals shuttle is currently malfunctioning! You cannot join.", "", ["OK"]);
+        return;
+      }
+      if (settings.game.arrivalsShuttleRequireUndocked && p.mob) await A.requireUndocked(p.mob);
+      arrivalsDocked = A.mode !== ShuttleMode.Call;
+    }
+    const crew = this.spawnCrew(p, title, true, arrivalsDocked);
     if (crew) deadchatBroadcast(` (${title}) has arrived on the station at ${crew.getTurf()?.area.name ?? "?"}.`, crew.realName, { follow: crew, type: "arrivalrattle" });
   }
 

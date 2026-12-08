@@ -21,7 +21,7 @@ export function lobbyAction(p: Player, action: string, payload: Record<string, u
       if (p.inLobby) SSticker.observe(p);
       return;
     case "join":
-      if (typeof payload.job === "string") SSticker.joinLate(p, payload.job);
+      if (typeof payload.job === "string") void SSticker.joinLate(p, payload.job);
       return;
     case "setup":
       p.openWindow({ id: "prefs", kind: "prefs", title: "Character Setup", width: 760, height: 620, data: prefsWindowData(p) });

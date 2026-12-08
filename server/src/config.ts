@@ -30,6 +30,12 @@ export interface AppSettings {
     useExpTracking: boolean;
     /** SHUTTLE_REFUEL_DELAY: how long into the round before the shuttle can be called */
     shuttleRefuelDelay: number;
+    /** ARRIVALS_SHUTTLE_DOCK_WINDOW: from a late joiner spawning aboard the arrivals shuttle to it docking (at least 30) */
+    arrivalsShuttleDockWindow: number;
+    /** ARRIVALS_SHUTTLE_REQUIRE_UNDOCKED: late joiners wait for the arrivals shuttle to be in flight */
+    arrivalsShuttleRequireUndocked: boolean;
+    /** ARRIVALS_SHUTTLE_REQUIRE_SAFE_LATEJOIN: no late joining while the arrivals shuttle is depressurised */
+    arrivalsShuttleRequireSafeLatejoin: boolean;
     /** EMERGENCY_SHUTTLE_AUTOCALL_THRESHOLD: the share of the crew left alive at which the shuttle calls itself */
     emergencyShuttleAutocallThreshold: number;
     /** USE_EXP_RESTRICTIONS_HEADS: heads of staff and the AI need playtime */
@@ -205,6 +211,9 @@ export function loadSettings(): AppSettings {
       logTwitter: bool("LOG_TWITTER", false),
       useExpTracking: bool("USE_EXP_TRACKING", false),
       shuttleRefuelDelay: num("SHUTTLE_REFUEL_DELAY", 12000),
+      arrivalsShuttleDockWindow: Math.max(30, num("ARRIVALS_SHUTTLE_DOCK_WINDOW", 55)),
+      arrivalsShuttleRequireUndocked: bool("ARRIVALS_SHUTTLE_REQUIRE_UNDOCKED", false),
+      arrivalsShuttleRequireSafeLatejoin: bool("ARRIVALS_SHUTTLE_REQUIRE_SAFE_LATEJOIN", false),
       emergencyShuttleAutocallThreshold: num("EMERGENCY_SHUTTLE_AUTOCALL_THRESHOLD", 0),
       useExpRestrictionsHeads: bool("USE_EXP_RESTRICTIONS_HEADS", false),
       useExpRestrictionsHeadsHours: num("USE_EXP_RESTRICTIONS_HEADS_HOURS", 0),

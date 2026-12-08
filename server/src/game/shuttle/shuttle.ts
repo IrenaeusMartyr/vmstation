@@ -214,6 +214,9 @@ export function reserveTransit(owner: object, size: number): { x: number; y: num
   return { x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) };
 }
 
+/** The mobile port subtypes with procs of their own, by type */
+export const shuttleClasses = new Map<string, new (id: string, name: string) => Shuttle>();
+
 /** Where a template is loaded: a dock, or a spot in transit with no dock */
 export interface TemplateSpot {
   x: number;
@@ -663,7 +666,7 @@ export class Shuttle {
   ripples: Ripple[] = [];
 
   /** check_effects(): ripples on the destination for the last ten seconds of a flight (a recall's too) */
-  private checkEffects() {
+  protected checkEffects() {
     if (this.ripples.length || (this.mode !== ShuttleMode.Call && this.mode !== ShuttleMode.Recall)) return;
     const tl = this.timeLeft(1);
     if (tl <= SHUTTLE_RIPPLE_TIME) this.createRipples(this.destination, tl);
@@ -737,6 +740,9 @@ export class Shuttle {
     this.removeRipples();
     shuttleHooks.deregister(this);
   }
+
+  /** Initialize() and LateInitialize(), once the template and everything aboard has loaded */
+  lateInitialize() {}
 
   /** intoTheSunset(): everyone aboard escapes (but for those in its brig), left as ghosts, and the shuttle is gone */
   intoTheSunset() {
@@ -837,7 +843,8 @@ export class Shuttle {
     }
     const pdir = Number(portVars.dir ?? NORTH);
     // The mobile port's id ("mining", "arrivals", "syndicate"...) is what consoles look for
-    const sh = new Shuttle(typeof portVars.id === "string" && portVars.id ? portVars.id : id, String(portVars.name ?? "shuttle"));
+    const Cls = shuttleClasses.get(portType) ?? Shuttle;
+    const sh = new Cls(typeof portVars.id === "string" && portVars.id ? portVars.id : id, String(portVars.name ?? "shuttle"));
     sh.portType = portType;
     sh.initialId = PORT_DEFAULTS[portType]?.id ?? null;
     sh.initialName = PORT_DEFAULTS[portType]?.name ?? "shuttle";
@@ -916,6 +923,7 @@ export class Shuttle {
       world.mapload = false;
     }
     for (const a of pending) (a as any).lateInitialize?.();
+    sh.lateInitialize();
     // fresh templates get their proper initial air (they replaced space, which would make them vacuum)
     for (const t of sh.turfs()) {
       initTurfAir(t);

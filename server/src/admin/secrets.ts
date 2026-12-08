@@ -170,9 +170,9 @@ const SECRETS: Record<string, Secret> = {
     return toggleShuttle(p, "ferry", "ferry_home", "ferry_away", "the CentCom ferry");
   } },
   togglearrivals: { label: "Toggle Arrivals Ferry", rights: R_ADMIN, run: async (p) => {
-    const { SSarrivals } = await import("../game/shuttle/arrivals");
-    const a = SSarrivals;
-    if (!a.shuttle()) return p.toChat("<span class='admin'>There is no arrivals shuttle</span>");
+    const { SSshuttle } = await import("../game/shuttle/emergency");
+    const a = SSshuttle.arrivals;
+    if (!a) return p.toChat("<span class='admin'>There is no arrivals shuttle</span>");
     a.permaDocked = !a.permaDocked;
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Permadock Arrivals Shuttle", a.permaDocked ? "Enabled" : "Disabled"]);
     messageAdmins(`${p.ckey} ${a.permaDocked ? "stopped" : "started"} the arrivals shuttle`);

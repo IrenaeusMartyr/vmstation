@@ -97,4 +97,14 @@ test("shuttle manipulator", async () => {
   assert.equal(rider.mind.forceEscaped, deck.isType("/turf/open/floor/plasteel/shuttle/red") ? false : true);
   assert.equal(rider.loc, null, "in nullspace");
   assert.equal(SSshuttle.getShuttle("laborcamp"), null, "gone");
+
+  // The arrivals shuttle's Retarget: where it flies from now on
+  const arrivals = SSshuttle.arrivals!;
+  const options = [...arrivals.adminDestinations().entries()];
+  assert.ok(options.length, "somewhere it could go");
+  const [label, dockId] = options.find(([, id]) => id !== "arrivals_stationary") ?? options[0];
+  prompts.alert = async () => "Retarget";
+  prompts.choose = async () => label;
+  await act("fly", { id: "arrivals" });
+  assert.equal(arrivals.targetDock, dockId);
 });
