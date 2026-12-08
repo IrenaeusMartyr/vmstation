@@ -382,7 +382,8 @@ export class SmithedSword extends Item implements SmithedThing {
   override type = "/obj/item/smithed_sword";
   smeltedMaterial: string | null = null;
   partOverlay: Overlay | null = null;
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     const b = takePart(this, parts, "/obj/item/mold_result/blade", "sword_blade");
     if (!b) return;
     this.name = `${b.materialType} broadsword`;
@@ -413,7 +414,8 @@ export class SmithedWarhammer extends TwoHanded implements SmithedThing {
   override type = "/obj/item/twohanded/smithed_warhammer";
   smeltedMaterial: string | null = null;
   partOverlay: Overlay | null = null;
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     const m = takePart(this, parts, "/obj/item/mold_result/hammer_head", "hammer_head");
     if (!m) return;
     this.name = `${m.materialType} warhammer`;
@@ -442,7 +444,8 @@ export class SmithedPickaxe extends Item implements SmithedThing {
   override type = "/obj/item/pickaxe/smithed_pickaxe";
   smeltedMaterial: string | null = null;
   partOverlay: Overlay | null = null;
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     const p = takePart(this, parts, "/obj/item/mold_result/pickaxe_head", "pickaxe_head");
     if (!p) return;
     this.name = `${p.materialType} pickaxe`;
@@ -470,7 +473,8 @@ export class SmithedShovel extends Item implements SmithedThing {
   override type = "/obj/item/shovel/smithed_shovel";
   smeltedMaterial: string | null = null;
   partOverlay: Overlay | null = null;
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     const s = takePart(this, parts, "/obj/item/mold_result/shovel_head", "shovel_head");
     if (!s) return;
     this.name = `${s.materialType} shovel`;
@@ -502,7 +506,8 @@ export class SmithBuckler extends Shield implements SmithedThing {
   override type = "/obj/item/shield/riot/buckler/smith";
   smeltedMaterial: string | null = null;
   partOverlay: Overlay | null = null;
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     const s = takePart(this, parts, "/obj/item/mold_result/shield_backing", "dwarf_shield");
     if (!s) return;
     this.name = `${s.materialType} buckler`;
@@ -519,7 +524,8 @@ export class DwarfPlated extends Clothing implements SmithedThing {
   override type = "/obj/item/clothing/suit/armor/vest/dwarf";
   smeltedMaterial: string | null = null;
   partOverlay: Overlay | null = null;
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     const helm = this.isType("/obj/item/clothing/head/helmet/dwarf");
     const s = takePart(this, parts, helm ? "/obj/item/mold_result/helmet_plating" : "/obj/item/mold_result/armor_plating", "dwarf");
     if (!s) return;
@@ -723,7 +729,8 @@ export class DwarfCrossbow extends HandLoaded implements SmithedThing {
   }
   // No magazine to eject, nothing to rack
   override attackSelf() {}
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     const s = takePart(this, parts, "/obj/item/mold_result/crossbow_base", "dwarf_crossbow");
     if (!s) return;
     this.name = `${s.materialType} crossbow`;

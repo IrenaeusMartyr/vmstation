@@ -36,7 +36,8 @@ export class HeadPike extends Structure {
     this.pixelX = rand(-8, 8);
   }
   /** CheckParts(): the crafting gives us the head and the spear */
-  checkParts(parts: Atom[]) {
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
     this.victim = (parts.find((p) => p instanceof Bodypart && p.isType("/obj/item/bodypart/head")) as Bodypart) ?? null;
     this.spear = (parts.find((p) => p.isType(this.type.endsWith("/bone") ? "/obj/item/twohanded/bonespear" : "/obj/item/twohanded/spear")) as Item) ?? null;
     if (this.victim) this.name = `${this.victim.name} on a spear`;

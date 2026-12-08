@@ -76,3 +76,9 @@ export function onSyndieBase(A: Atom): boolean {
   if (!T || !isCentcomLevel(T.z)) return false;
   return T.area.isType("/area/shuttle/syndicate") || T.area.isType("/area/syndicate_mothership") || T.area.isType("/area/shuttle/assault_pod");
 }
+
+/** onAwayMission(): on an away mission's level (gamemode win conditions use it) */
+export function onAwayMission(A: Atom): boolean {
+  const T = A.getTurf();
+  return !!T && isAwayLevel(T.z);
+}

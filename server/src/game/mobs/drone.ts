@@ -191,7 +191,8 @@ export class Drone extends SimpleAnimal {
   }
 
   override examine(user: Mob): string[] {
-    const out = [`<span class='info'>*---------*<br>This is ${aAn(this.name).replace(/ (.*)$/, " <b>$1</b>")}!`];
+    const article = /^[A-Z]/.test(this.name) ? "" : /^[aeiou]/i.test(this.name) ? "an " : "a ";
+    const out = [`<span class='info'>*---------*<br>This is ${article}<b>${e(this.name)}</b>!`];
     // Hands
     this.held.forEach((I, i) => {
       if (I && !(I.itemFlags & ABSTRACT)) out.push(`It has ${aAn(I.name)} in its ${i === 0 ? "left hand" : "right hand"}.`);

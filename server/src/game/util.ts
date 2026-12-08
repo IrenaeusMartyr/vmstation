@@ -121,8 +121,8 @@ const pronoun = (a: Gendered, male: string, female: string, plural: string, neut
   const out = g === "male" ? male : g === "female" ? female : g === "plural" ? plural : neuter;
   return capitalized ? capitalize(out) : out;
 };
-/** A name with "a" or "an" in front, as \\a gives it (escaped for HTML) */
-export const aAn = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${escapeHtml(name)}`;
+/** A name with "a" or "an" in front, as \\a gives it (escaped for HTML); a capitalised name is proper and gets none */
+export const aAn = (name: string) => (/^[A-Z]/.test(name) ? escapeHtml(name) : `${/^[aeiou]/i.test(name) ? "an" : "a"} ${escapeHtml(name)}`);
 export const pTheir = (a: Gendered, capitalized = false) => pronoun(a, "his", "her", "their", "its", capitalized);
 export const pTheyre = (a: Gendered, capitalized = false) => pronoun(a, "he's", "she's", "they're", "it's", capitalized);
 export const pThem = (a: Gendered, capitalized = false) => pronoun(a, "him", "her", "them", "it", capitalized);

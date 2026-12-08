@@ -126,10 +126,7 @@ async function craft(user: Mob, r: Recipe) {
   }
   for (let i = 0; i < r.resultAmount; i++) {
     const made = world.spawn(r.result, user.getTurf());
-    if (i === 0 && parts.length) {
-      for (const part of parts) (part as Item).forceMove(made);
-      (made as Atom & { checkParts?(parts: Atom[]): void }).checkParts?.(parts);
-    }
+    if (i === 0) made.checkParts(parts);
     if (made instanceof Item && i === 0) user.putInHands(made);
   }
   log(LogCategory.Game, `${user.ckey} crafted ${r.name}`);

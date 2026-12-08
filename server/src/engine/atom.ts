@@ -233,6 +233,25 @@ export class Atom extends Datum {
   /** set true for named things like "Ian" so we don't say "a Ian" */
   properName = false;
 
+  /**
+   * CheckParts(): crafting hands the result the parts its recipe keeps. They go inside it, out of the hands of whoever
+   * holds them; overrides call this first, then pick what they need from their contents
+   */
+  checkParts(parts: Atom[]): void {
+    for (const A of parts) {
+      const M = A as Atom & { forceMove?(dest: Atom | null): void };
+      if (!M.forceMove) continue;
+      const holder = M.loc as (Mob & { transferItemTo?(item: Item, dest: Atom): boolean }) | null;
+      if (holder?.isMob?.() && holder.transferItemTo?.(M as unknown as Item, this)) continue;
+      M.forceMove(this);
+    }
+  }
+
+  /** handle_ricochet(): a projectile bounced off this; true if it was sent on a new course */
+  handleRicochet(_P: Movable): boolean {
+    return false;
+  }
+
   /** Empty hand click */
   attackHand(user: Mob): boolean {
     return false;

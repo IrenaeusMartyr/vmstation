@@ -481,8 +481,9 @@ export class BlobShieldReflective extends BlobShield {
   override pointReturn = 8;
   override bruteResist = 0.5;
   override explosionBlock = 2;
-  /** handle_ricochet() (CHECK_RICOCHET_1): bounce anything that hits a face it can see */
-  reflect(P: Atom & { angle: number; setAngle(a: number): void; firer: Atom | null }): boolean {
+  /** handle_ricochet() (it has CHECK_RICOCHET_1): bounce anything that hits a face it can see */
+  override handleRicochet(movable: Movable): boolean {
+    const P = movable as Movable & { angle: number; setAngle(a: number): void };
     const pt = P.getTurf();
     if (!pt) return false;
     const faceAngle = dirToAngle(dirFrom(this, P));

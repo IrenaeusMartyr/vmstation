@@ -2,7 +2,7 @@
 // Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
 import { dirTo } from "@vmstation/shared";
 import { Item } from "../../engine/item";
-import { Obj } from "../../engine/obj";
+import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -70,6 +70,29 @@ export class Projectile extends Obj {
   armourPenetration = 0;
   /** /obj/item/projectile/temp: pulls the target's body temperature towards this */
   temperature = 0;
+  /** ricochets: how many times it has bounced, up to ricochets_max, each with ricochet_chance */
+  ricochets = 0;
+  ricochetsMax = 2;
+  ricochetChance = 30;
+  /** decayedRange: the range it started with, cut by reflect_range_decrease on every bounce */
+  decayedRange = 50;
+  reflectRangeDecrease = 5;
+
+  override initialize() {
+    super.initialize();
+    this.decayedRange = this.range;
+  }
+
+  /** check_ricochet() */
+  checkRicochet() {
+    return prob(this.ricochetChance);
+  }
+  /** check_ricochet_flag() */
+  checkRicochetFlag(A: Atom) {
+    return (A.flags1 & CHECK_RICOCHET_1) !== 0;
+  }
+  /** on_ricochet() */
+  onRicochet(_A: Atom) {}
 
   /** Point the projectile at a BYOND angle (0 = north, clockwise) */
   setAngle(deg: number) {
@@ -185,6 +208,18 @@ export class Projectile extends Obj {
 
   /** Returns true if the projectile carries on (deflected) */
   hit(target: Atom): boolean {
+    // Bump(): a chance to ricochet off things that allow it, with a fresh but shorter range
+    if (this.checkRicochet() && this.checkRicochetFlag(target) && this.ricochets < this.ricochetsMax) {
+      this.ricochets++;
+      if (target.handleRicochet(this)) {
+        this.onRicochet(target);
+        this.ignoreSourceCheck = true;
+        this.decayedRange = Math.max(0, this.decayedRange - this.reflectRangeDecrease);
+        this.range = this.decayedRange;
+        this.travelled = 0;
+        return true;
+      }
+    }
     this.prehit(target);
     if (target instanceof Living) {
       if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;

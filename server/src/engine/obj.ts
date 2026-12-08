@@ -33,6 +33,8 @@ export const FROZEN = 256;
 
 /** NODECONSTRUCT_1: can't be taken apart */
 export const NODECONSTRUCT_1 = 1 << 7;
+/** flags_1 CHECK_RICOCHET_1: projectiles check for a ricochet when they hit it */
+export const CHECK_RICOCHET_1 = 1 << 4;
 /** default_unfasten_wrench() results */
 export const CANT_UNFASTEN = 0;
 export const FAILED_UNFASTEN = 1;
