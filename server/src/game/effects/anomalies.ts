@@ -34,10 +34,10 @@ const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
 const MIN_FREE_FREQ = 1201, MAX_FREE_FREQ = 1599;
 
 /** step_towards() */
-export function stepTowards(m: Movable, target: Atom) {
+export function stepTowards(m: Movable, target: Atom, ignoreAnchored = false) {
   const a = m.getTurf(), b = target.getTurf();
   if (!a || !b || a === b) return false;
-  return m.step(dirTo(a.x, a.y, b.x, b.y));
+  return m.step(dirTo(a.x, a.y, b.x, b.y), ignoreAnchored);
 }
 const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 /** orange(r): everything in range but the center */

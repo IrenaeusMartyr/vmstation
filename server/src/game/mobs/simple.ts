@@ -109,6 +109,24 @@ export class SimpleAnimal extends Living {
   }
   iconLiving = "";
   iconDead = "";
+  /** icon_gib: the bursting animation, if it has one */
+  iconGib: string | null = null;
+  /** simple_animal/gib(): its butchering results drop as it bursts */
+  override gib(noBrain = false, noOrgans = false, noBodyparts = false) {
+    if (this.butcherResults) {
+      const Tsec = this.getTurf();
+      for (const [path, n] of Object.entries(this.butcherResults)) for (let i = 0; i < Number(n); i++) world.spawn(path, Tsec);
+    }
+    super.gib(noBrain, noOrgans, noBodyparts);
+  }
+  override gibAnimation() {
+    if (this.iconGib) world.spawn("/obj/effect/temp_visual/gib_animation/animal", this.loc, { iconState: this.iconGib });
+  }
+  /** blood_volume: pets, farm animals and a few megafauna bleed */
+  bloodVolume = 0;
+  override getBloodId(): string | null {
+    return this.bloodVolume ? "/datum/reagent/blood" : null;
+  }
   speak: string[] = [];
   speakEmote: string[] = [];
   emoteHear: string[] = [];

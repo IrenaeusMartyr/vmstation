@@ -8,7 +8,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
@@ -1003,14 +1003,14 @@ export class Newspaper extends Item implements UIHost {
   uiKind = "browse";
   uiSize: [number, number] = [300, 400];
 
-  suicideAct(user: Mob) {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is focusing intently on ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit sudoku... until ${pTheir(user)} eyes light up with realization!</span>`);
     user.say(";JOURNALISM IS MY CALLING! EVERYBODY APPRECIATES UNBIASED REPORTI-GLORF");
     const W = world.spawn<ReagentContainer>("/obj/item/reagent_containers/food/drinks/bottle/whiskey", user.loc);
     this.playSound("sound/items/drink.ogg", rand(10, 50), true);
     if (user instanceof Human) W.reagents.transferTo(user.reagents, W.reagents.total);
     user.visibleMessage(`<span class='suicide'>${e(user.name)} downs the contents of ${e(W.name)} in one gulp! Shoulda stuck to sudoku!</span>`);
-    return TOXLOSS;
+    return SuicideDamage.Tox;
   }
 
   override attackSelf(user: Mob) {

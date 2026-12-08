@@ -51,6 +51,21 @@ export const SLOT_NECK = 1 << 13;
 
 export type DamageType = "brute" | "fire" | "tox" | "oxy" | "clone" | "stamina" | "brain";
 
+/** What suicide_act() returns (BRUTELOSS to MANUAL_SUICIDE_NONLETHAL): the damage the suicide deals, or how it's handled */
+export enum SuicideDamage {
+  None = 0,
+  Brute = 1 << 0,
+  Fire = 1 << 1,
+  Tox = 1 << 2,
+  Oxy = 1 << 3,
+  /** The suicide fails and the user is ashamed */
+  Shame = 1 << 4,
+  /** The suicide_act does the killing itself */
+  Manual = 1 << 5,
+  /** The suicide_act may or may not kill, later */
+  ManualNonlethal = 1 << 6,
+}
+
 export class Item extends Obj {
   override type = "/obj/item";
 
@@ -176,6 +191,10 @@ export class Item extends Obj {
 
   /** Using it in your hand (Z key / clicking it while holding it) */
   attackSelf(user: Mob): void {}
+  /** suicide_act(): what this does when its holder commits suicide with it; nothing for most things */
+  suicideAct(_user: Mob): SuicideDamage | Promise<SuicideDamage> {
+    return SuicideDamage.None;
+  }
 
   /** attack_self() as the player triggers it: the attachments first, then the item */
   useInHand(user: Mob): void {

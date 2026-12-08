@@ -1,7 +1,9 @@
 // Tanks, from game/objects/items/tanks (tanks.dm, tank_types.dm, jetpack.dm) and the single tank bomb from
 // modules/assembly/bomb.dm: the gas each kind is filled with, the release pressure window, internals, leaking,
 // rupturing and fragmenting under pressure, the jetpacks, and a tank turned into a bomb by an igniter assembly
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
+import { Trait } from "../../engine/traits";
+import { ALL_DIRS } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml as e } from "../../engine/atom";
@@ -18,7 +20,7 @@ import { Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { pick, prob, pTheir, pTheyre, pThem, pThey } from "../util";
 import type { Assembly, PulseTarget } from "./assembly";
 import { adjustMask } from "./clothing_toggles";
 
@@ -177,6 +179,35 @@ export class Tank extends Item implements ActionItem, UIHost {
       this.playSound("sound/effects/spray.ogg", 10, true, -3);
     }
     this.qdel();
+  }
+
+  /**
+   * suicide_act(): the valve to the lips. Over a thousand kilopascals the body bursts, its things scattered, after
+   * the animation has played a moment
+   */
+  override async suicideAct(user: Mob): Promise<SuicideDamage> {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is putting ${e(this.name)}'s valve to ${pTheir(user)} lips! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    this.playSound("sound/effects/spray.ogg", 10, true, -3);
+    const H = user;
+    if (H instanceof Human && !H.destroyed && this.air.pressure() >= 1000) {
+      const T = H.getTurf();
+      for (const W of [...H.contents]) {
+        if (!(W instanceof Item) || W.isType("/obj/item/organ") || W.isType("/obj/item/bodypart")) continue;
+        H.unequip(W);
+        W.forceMove(T);
+        if (prob(50)) W.step(pick(ALL_DIRS));
+      }
+      H.traits.add(Trait.Disfigured, "generic");
+      H.bleedRate = 5;
+      H.gibAnimation();
+      await new Promise<void>((r) => H.addTimer(r, 3));
+      // To make the body super-bloody
+      H.adjustBruteLoss(1000);
+      H.spawnGibs();
+      H.spillOrgans();
+      H.spreadBodyparts();
+    }
+    return SuicideDamage.Brute;
   }
 
   override attackBy(W: Item, user: Mob) {
@@ -513,6 +544,13 @@ export const jetpackUsers = new Map<Mob, Jetpack>();
 /** /obj/item/tank/jetpack */
 export class Jetpack extends Tank {
   override type = "/obj/item/tank/jetpack";
+  /** suicide_act(): breathing straight from the jetpack, whatever's in it */
+  override suicideAct(user: Mob): Promise<SuicideDamage> {
+    if (!(user instanceof Human)) return super.suicideAct(user);
+    world.events.emit("forcesay", user, ["WHAT THE FUCK IS CARBON DIOXIDE?"]);
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is suffocating ${pThem(user)}self with ${e(this.name)}! It looks like ${pThey(user)} didn't read what that jetpack says!</span>`);
+    return Promise.resolve(SuicideDamage.Oxy);
+  }
   gasType: unknown = "/datum/gas/oxygen";
   on = false;
   stabilizers = false;

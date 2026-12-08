@@ -679,6 +679,11 @@ export class Slime extends SimpleAnimal {
   }
 
   // ---- death (death.dm): an adult splits off a rabid baby and shrinks back ----
+  /** slime/gib(): no gibs, it's simply gone */
+  override gib() {
+    this.death(true);
+    this.qdel();
+  }
   override death(gibbed = false) {
     if (this.stat === Stat.Dead) return;
     if (!gibbed && this.isAdult) {

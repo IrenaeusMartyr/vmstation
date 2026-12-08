@@ -1452,6 +1452,16 @@ world.events.on("constructCreated", (c: Living & { runetype: unknown }) => {
   if (R) new R().grant(c);
 });
 
+/** /mob/living/carbon/human/cult_ghost: a manifested spirit */
+export class CultGhost extends Human {
+  override type = "/mob/living/carbon/human/cult_ghost";
+  /** Cult ghosts never drop a brain */
+  override spillOrgans(_noBrain = false, noOrgans = false, noBodyparts = false) {
+    super.spillOrgans(true, noOrgans, noBodyparts);
+  }
+}
+
+registerType("/mob/living/carbon/human/cult_ghost", CultGhost);
 registerType("/obj/effect/rune", Rune);
 registerType("/obj/effect/rune/malformed", MalformedRune);
 registerType("/obj/effect/rune/convert", ConvertRune);

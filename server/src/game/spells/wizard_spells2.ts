@@ -13,6 +13,7 @@ import { resolvedVars } from "../../engine/typetree";
 import { dirTo, dirName } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
+import { organs } from "../medical/organs";
 import { SimpleAnimal } from "../mobs/simple";
 import { Observer, transferMind } from "../mobs/observer";
 import { antiMagicCheck } from "../combat/anti_magic";
@@ -269,8 +270,8 @@ export class Phylactery extends Item {
     if (oldBody && !oldBody.destroyed && oldBody.loc && bodyTurf) {
       if (oldBody instanceof Carbon) {
         for (const W of [...oldBody.contents]) if (W instanceof Item) (oldBody as Human).dropItem?.(W) || W.forceMove(bodyTurf);
-        for (const I of [...((oldBody as Carbon & { internalOrgans?: Item[] }).internalOrgans ?? [])]) {
-          (I as Item & { remove?(C: Carbon): void }).remove?.(oldBody);
+        for (const I of organs(oldBody)) {
+          I.remove(oldBody);
           I.forceMove(bodyTurf);
         }
       }

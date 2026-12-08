@@ -5,7 +5,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Portal, createPortalPair, tryMoveAdjacent, type PortalCreator } from "../effects/portals";
 import { getTeleportTurf } from "../effects/teleport";
@@ -129,7 +129,7 @@ export class HandTele extends Item implements PortalCreator {
   }
 
   /** suicide_act() */
-  suicideAct(user: Mob): number {
+  override suicideAct(user: Mob): SuicideDamage {
     if (user instanceof Carbon) {
       user.visibleMessage(`<span class='suicide'>${e(user.name)} is creating a weak portal and sticking ${pTheir(user)} head through! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
       const head = getBodypart(user, BODY_ZONE_HEAD);
@@ -146,7 +146,7 @@ export class HandTele extends Item implements PortalCreator {
         user.visibleMessage(`<span class='suicide'>${e(user.name)} looks even further depressed as they realize they do not have a head...and suddenly dies of shame!</span>`);
       }
     }
-    return BRUTELOSS;
+    return SuicideDamage.Brute;
   }
 }
 /** BRUTELOSS: the suicide is brute damage */

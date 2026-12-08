@@ -9,7 +9,7 @@ import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, INVISIBILITY_ABSTRACT, type Atom } from "../../engine/atom";
 import { Stat, type ClickParams, type Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
@@ -562,10 +562,10 @@ export class Ectoplasm extends Item {
     else if (this.reforming) out.push("<span class='revenwarning'>It is shifting and distorted. It would be wise to destroy this.</span>");
     return out;
   }
-  suicideAct(user: Mob) {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is inhaling ${e(this.name)}! It looks like ${pTheyre(user)} trying to visit the shadow realm!</span>`);
     this.scatter();
-    return "oxyloss";
+    return SuicideDamage.Oxy;
   }
 
   async reform() {

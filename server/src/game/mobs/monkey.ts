@@ -22,6 +22,9 @@ const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+  override getBloodId(): string | null {
+    return "/datum/reagent/blood";
+  }
 
   /** UnarmedAttack(): a monkey's paw */
   override unarmedAttack(A: Atom, _proximity: boolean) {
@@ -36,6 +39,9 @@ export class Monkey extends Carbon {
     const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
     this.applyDamage(damage, M.meleeDamageType, affecting?.bodyZone ?? BODY_ZONE_CHEST);
     return true;
+  }
+  override gibAnimation() {
+    world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-m" });
   }
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-m" });

@@ -9,7 +9,7 @@ import type { Mob } from "../../engine/mob";
 import { Stat, Intent, NODROP, type ClickParams } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import type { Movable } from "../../engine/movable";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import type { HudPacket } from "@vmstation/shared";
 import { SSfastprocess } from "../../controllers/subsystems";
@@ -143,9 +143,9 @@ export class PaiCard extends Item {
   }
 
   /** suicide_act() */
-  suicideAct(user: Mob): number {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is staring sadly at ${e(this.name)}! ${pThey(user, true)} can't keep living without real human intimacy!</span>`);
-    return OXYLOSS;
+    return SuicideDamage.Oxy;
   }
 
   override attackSelf(user: Mob) {
@@ -733,7 +733,7 @@ export class Pai extends Silicon {
   }
 
   /** death(): a new pAI gets a brand new mind, so the old one goes with the body */
-  override death() {
+  override death(_gibbed = false) {
     if (this.stat === Stat.Dead) return;
     this.stat = Stat.Dead;
     this.updateSight();

@@ -10,7 +10,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import { Stat, NOBLUDGEON } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { type Item, SuicideDamage } from "../../engine/item";
 import { Movable } from "../../engine/movable";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
@@ -575,16 +575,16 @@ export class C4 extends Grenade {
     }
     M.say(messageSay);
   }
-  override suicideAct(user: Living) {
+  override suicideAct(user: Mob): SuicideDamage | Promise<SuicideDamage> {
     messageAdmins(`${e(user.ckey ?? user.name)} suicided with ${e(this.name)} at ${e(where(user.getTurf()))}`);
     log(LogCategory.Game, `${user.ckey ?? user.name} suicided with ${this.name} at ${where(user.getTurf())}`);
     user.visibleMessage(`<span class='suicide'>${e(user.name)} activates ${e(this.name)} and holds it above ${pTheir(user)} head! It looks like ${pTheyre(user)} going out with a bang!</span>`);
     this.shoutSyndicateCrap(user);
     // A cheap imitation of the explosion, since priming here would go wrong
     explosion(user, 0, 2, 0);
-    user.gib();
+    if (user instanceof Living) user.gib(true, true);
     this.qdel();
-    return "brute";
+    return SuicideDamage.None;
   }
 }
 

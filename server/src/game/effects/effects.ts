@@ -154,6 +154,8 @@ export class Cleanable extends Decal {
   override type = "/obj/effect/decal/cleanable";
   randomIconStates: string[] | null = null;
   bloodState = "";
+  /** mergeable_decal: a second one on a tile joins the first */
+  mergeableDecal = true;
   /** What can be scooped up off the floor */
   reagents!: Reagents;
   override initialize() {
@@ -162,7 +164,7 @@ export class Cleanable extends Decal {
     this.reagents = new Reagents(300, this);
     // One splat of the same kind per tile is enough
     const t = this.getTurf();
-    if (t) for (const c of t.contents) if (c !== this && c.type === this.type && !c.destroyed && !this.isType("/obj/effect/decal/cleanable/blood/gibs")) {
+    if (t) for (const c of t.contents) if (c !== this && c.type === this.type && !c.destroyed && this.mergeableDecal) {
       this.qdel();
       return;
     }
@@ -177,23 +179,6 @@ export class Cleanable extends Decal {
   override exAct(severity?: number) {
     for (const R of [...this.reagents.list]) R.onExAct(0);
     super.exAct(severity);
-  }
-}
-
-export class GibSpawner extends Effect {
-  override type = "/obj/effect/gibspawner";
-  override initialize() {
-    super.initialize();
-    const t = this.getTurf();
-    if (t) {
-      for (let i = 0; i < 3; i++) {
-        const g = world.spawn("/obj/effect/decal/cleanable/blood/gibs", t);
-        g.pixelX = rand(-10, 10);
-        g.pixelY = rand(-10, 10);
-      }
-      world.spawn("/obj/effect/decal/cleanable/blood", t);
-    }
-    this.qdel();
   }
 }
 
@@ -241,7 +226,7 @@ registerType("/obj/effect/landmark", Landmark);
 registerType("/obj/effect/landmark/start", StartLandmark);
 registerType("/obj/effect/spawner/lootdrop", LootSpawner);
 registerType("/obj/effect/spawner/structure", StructureSpawner);
-/** Gibs, glowing goo, robot debris and alien gibs survive the blast that made them */
+/** Glowing goo survives the blast that made it */
 class ExplosionProofCleanable extends Cleanable {
   override exAct() {}
 }
@@ -256,8 +241,7 @@ class Shreds extends Cleanable {
 registerType("/obj/effect/abstract", AbstractEffect);
 registerType("/obj/effect/decal", Decal);
 registerType("/obj/effect/decal/cleanable", Cleanable);
-for (const path of ["/obj/effect/decal/cleanable/blood/gibs", "/obj/effect/decal/cleanable/greenglow", "/obj/effect/decal/cleanable/robot_debris", "/obj/effect/decal/cleanable/xenoblood/xgibs"]) registerType(path, ExplosionProofCleanable);
+registerType("/obj/effect/decal/cleanable/greenglow", ExplosionProofCleanable);
 registerType("/obj/effect/decal/cleanable/shreds", Shreds);
-registerType("/obj/effect/gibspawner", GibSpawner);
 registerType("/obj/effect/particle_effect/sparks", Sparks);
 registerType("/obj/effect/particle_effect/sparks/quantum", Sparks);

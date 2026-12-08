@@ -7,7 +7,7 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { flashLightingFx } from "./flash";
@@ -346,12 +346,12 @@ export class Photo extends Item {
   }
 
   /** suicide_act(): one last look */
-  suicideAct(user: Mob) {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is taking one last look at ${e(this.name)}! It looks like ${pTheyre(user)} giving in to death!</span>`);
     const gender = (user as Mob & { gender?: string }).gender;
     if (gender === "male") user.playSound("sound/voice/human/manlaugh1.ogg", 50, true);
     else if (gender === "female") user.playSound("sound/voice/human/womanlaugh.ogg", 50, true);
-    return OXYLOSS;
+    return SuicideDamage.Oxy;
   }
 
   override attackSelf(user: Mob) {

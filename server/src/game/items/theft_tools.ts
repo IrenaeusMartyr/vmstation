@@ -2,7 +2,7 @@
 // radiation until it's sealed away, the container that seals it, and the thin screwdriver that opens the terminal.
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { SSobj } from "../../controllers/subsystems";
@@ -39,9 +39,9 @@ export class NukeCore extends Item {
     return undefined;
   }
   /** suicide_act() */
-  suicideAct(user: Mob): string {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is rubbing ${e(this.name)} against ${pThem(user)}self! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
-    return "toxloss";
+    return SuicideDamage.Tox;
   }
 }
 

@@ -124,6 +124,10 @@ export class Silicon extends Living {
   /** contents_explosion(): what's inside a silicon never takes the explosion */
   override contentsExplosion() {}
   /** silicon/death(): the death gasp, unless gibbed */
+  /** silicon/spawn_gibs(): robot debris */
+  override spawnGibs() {
+    world.spawn("/obj/effect/gibspawner/robot", this.getTurf(), { sourceMob: this });
+  }
   override death(gibbed = false) {
     if (!gibbed && this.stat !== Stat.Dead) this.emote("deathgasp", false);
     super.death(gibbed);
@@ -1566,6 +1570,9 @@ export const MODULE_CHOICES: Record<string, string> = {
 const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((x): x is string => !!x && typeExists(x));
 
 export class Cyborg extends Silicon {
+  override gibAnimation() {
+    world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-r" });
+  }
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-r" });
   }

@@ -4,7 +4,7 @@ import { world } from "../../engine/world";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
 import { Living } from "../mobs/living";
-import { Carbon, Human, VOMIT_PURPLE, VOMIT_TOXIC } from "../mobs/human";
+import { Carbon, VOMIT_PURPLE, VOMIT_TOXIC } from "../mobs/human";
 import { addInfective, getStaticViruses } from "../disease/infective";
 import type { Reagents } from "../reagents/holder";
 import { ConsumableReagent } from "../reagents/food_reagents";
@@ -47,8 +47,7 @@ function clearReagentsToVomitPool(M: Carbon, V: Atom) {
 
 /** add_splatter_floor(): a drip (up to five on a turf), or a blood splatter that gets bloodier */
 export function addSplatterFloor(M: Living, T: Turf | null, smallDrip = false) {
-  // get_blood_id(): only real blood splatters (monkeys bleed blood; most other mobs have none)
-  if (M instanceof Human ? M.getBloodId() !== "/datum/reagent/blood" : !(M instanceof Carbon)) return;
+  if (M.getBloodId() !== "/datum/reagent/blood") return;
   if (!T) T = M.getTurf();
   if (!T) return;
   const viruses = getStaticViruses(M);

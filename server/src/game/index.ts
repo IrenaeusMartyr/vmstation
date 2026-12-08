@@ -30,6 +30,8 @@ import "./footsteps";
 import "./ambience";
 import "./language_sources";
 import "./effects/effects";
+import "./effects/gibs";
+import "./mobs/suicide";
 import "./effects/smoke";
 import "./effects/foam";
 import "./effects/teleport";

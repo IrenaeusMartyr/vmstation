@@ -3,7 +3,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
@@ -1208,7 +1208,7 @@ export class NukeDisk extends Item {
     return l;
   }
   /** suicide_act(): going delta */
-  suicideAct(user: Mob): string {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is going delta! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
     this.playSound("sound/machines/alarm.ogg", 50, false);
     for (let i = 1; i <= 100; i++) user.addTimer(() => (user.color = i % 2 ? "#00FF00" : "#FF0000"), i);
@@ -1220,7 +1220,7 @@ export class NukeDisk extends Item {
         user.death(false);
       }
     }, 101);
-    return "manual";
+    return SuicideDamage.Manual;
   }
 }
 /** /obj/item/disk/nuclear/fake */

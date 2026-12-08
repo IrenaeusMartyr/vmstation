@@ -71,6 +71,12 @@ export class Alien extends Carbon {
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-a" });
   }
+  override spawnGibs(withBodyparts = false) {
+    world.spawn(withBodyparts ? "/obj/effect/gibspawner/xeno" : "/obj/effect/gibspawner/xeno/bodypartless", this.getTurf(), { sourceMob: this });
+  }
+  override gibAnimation() {
+    world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-a" });
+  }
   hasFineManipulation = false;
   /** Never actually applied to movement in the original, but stuns still add to it */
   moveDelayAdd = 0;
@@ -515,6 +521,12 @@ export class Larva extends Alien {
   }
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-l" });
+  }
+  override spawnGibs(withBodyparts = false) {
+    world.spawn(withBodyparts ? "/obj/effect/gibspawner/larva" : "/obj/effect/gibspawner/larva/bodypartless", this.getTurf(), { sourceMob: this });
+  }
+  override gibAnimation() {
+    world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-l" });
   }
   /** attack_hulk(): a few brute, and a forced flight away from the hulk */
   override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {

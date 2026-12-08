@@ -284,10 +284,7 @@ export class AtmosNozzle extends Extinguisher implements TankNozzle {
     log(LogCategory.Game, `${keyName(user)} used Resin Launcher at ${user.getTurf()?.area.name} (${user.x}, ${user.y}, ${user.z}).`);
     this.playSound("sound/items/syringeproj.ogg", 40, true);
     for (let a = 0; a < 5; a++) {
-      // BYOND's step_towards() moves the container though it's anchored; the engine's step() won't
-      A.anchored = false;
-      stepTowards(A, target);
-      A.anchored = true;
+      stepTowards(A, target, true);
       await new Promise<void>((r) => this.addTimer(r, 2));
     }
     A.smoke();

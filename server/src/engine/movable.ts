@@ -141,8 +141,9 @@ export class Movable extends Atom {
   } | null = null;
 
   /** Try to take one step. Returns true if we actually moved */
-  step(dir: number): boolean {
-    if (this.anchored || !dir) return false;
+  /** step(): `ignoreAnchored` for BYOND's own step procs, which move anchored things too */
+  step(dir: number, ignoreAnchored = false): boolean {
+    if ((this.anchored && !ignoreAnchored) || !dir) return false;
     const here = this.loc;
     if (!here || !here.isTurf()) return false;
     const [dx, dy] = dirOffset(dir);

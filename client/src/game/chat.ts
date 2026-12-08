@@ -13,7 +13,7 @@ const TABS: Record<string, string[] | null> = {
   Admin: [ChatType.Admin, ChatType.AdminChat, ChatType.AdminHelp, ChatType.AdminPm],
 };
 
-export type SayMode = "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | "asay" | "msay" | "dsay";
+export type SayMode = "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | "asay" | "msay" | "dsay" | "command";
 
 class Chat {
   log!: HTMLElement;
@@ -35,13 +35,15 @@ class Chat {
     tabs.append(h("span", { class: "spacer" }), h("button", { title: "chat settings", onclick: () => this.toggleSettings(root) }, "⚙"));
     this.log = h("div", { class: "chat-log" });
     this.log.addEventListener("click", (e) => this.onLinkClick(e));
-    this.mode = h("select", null, ...["say", "me", "whisper", "ooc", "looc", "adminhelp"].map((m) => h("option", { value: m }, m))) as HTMLSelectElement;
+    this.mode = h("select", null, ...["say", "me", "whisper", "ooc", "looc", "adminhelp", "command"].map((m) => h("option", { value: m }, m))) as HTMLSelectElement;
     this.input = h("input", { placeholder: "Press T to talk, O for OOC, Enter to send", maxlength: "1024" }) as HTMLInputElement;
     let typingSent = false;
     this.input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         const text = this.input.value.trim();
-        if (text) net.send(C2S.say, { text, mode: this.mode.value });
+        // The command mode is BYOND's input bar: a verb run by its name, the hidden ones (suicide) included
+        if (text && this.mode.value === "command") net.verb(text.split(/\s+/)[0].toLowerCase());
+        else if (text) net.send(C2S.say, { text, mode: this.mode.value });
         this.input.value = "";
         this.input.blur();
         this.mode.value = "say";

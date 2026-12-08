@@ -7,7 +7,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { Carbon } from "../mobs/human";
@@ -16,7 +16,7 @@ import { Silicon } from "../mobs/silicon";
 import { Assembly } from "./assembly";
 import { applyStatus, hypnosisVulnerable } from "../status_effects";
 import { log, LogCategory } from "../../log";
-import { prob, rand } from "../util";
+import { prob, rand, pTheir, pTheyre } from "../util";
 import { HeadRevolutionary } from "../antag/revolution";
 
 const CONFUSION_STACK_MAX_MULTIPLIER = 2;
@@ -53,18 +53,18 @@ export class Flash extends Assembly {
     this.lightPower = FLASH_LIGHT_POWER;
   }
 
-  suicideAct(user: Living) {
+  override suicideAct(user: Mob): SuicideDamage {
     if (this.burntOut) {
-      user.visibleMessage(`<span class='suicide'>${e(user.name)} raises ${e(this.name)} up to their eyes and activates it ... but it's burnt out!</span>`);
-      return "shame";
+      user.visibleMessage(`<span class='suicide'>${e(user.name)} raises ${e(this.name)} up to ${pTheir(user)} eyes and activates it ... but it's burnt out!</span>`);
+      return SuicideDamage.Shame;
     }
-    if (user.eyeBlind) {
-      user.visibleMessage(`<span class='suicide'>${e(user.name)} raises ${e(this.name)} up to their eyes and activates it ... but they're blind!</span>`);
-      return "shame";
+    if (user instanceof Living && user.eyeBlind) {
+      user.visibleMessage(`<span class='suicide'>${e(user.name)} raises ${e(this.name)} up to ${pTheir(user)} eyes and activates it ... but ${pTheyre(user)} blind!</span>`);
+      return SuicideDamage.Shame;
     }
-    user.visibleMessage(`<span class='suicide'>${e(user.name)} raises ${e(this.name)} up to their eyes and activates it! It looks like they're trying to commit suicide!</span>`);
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} raises ${e(this.name)} up to ${pTheir(user)} eyes and activates it! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
     this.attack(user, user);
-    return "fireloss";
+    return SuicideDamage.Fire;
   }
 
   /** update_icon(flash): the burnt-out bulb, and the flare while it fires */

@@ -5,7 +5,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat, Intent } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
@@ -78,9 +78,9 @@ export class Bible extends HollowBook {
   }
 
   /** suicide_act() */
-  suicideAct(user: Mob): number {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is offering ${pThem(user)}self to ${e(this.deityName)}! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
-    return BRUTELOSS;
+    return SuicideDamage.Brute;
   }
 
   /** The chaplain picks the bible's style, once a round */

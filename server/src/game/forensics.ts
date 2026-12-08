@@ -122,10 +122,14 @@ export function addBloodDNA(a: Atom, dna: Map<string, string>) {
   for (const [k, v] of dna) forensics(a).bloodDNA.set(k, v);
   if (a.isType("/obj/item/clothing/gloves")) (a as Item & { transferBlood?: number }).transferBlood = 2 + Math.floor(Math.random() * 3);
 }
-/** A mob's own blood, for splashing about */
+/** get_blood_dna_list(): a mob's blood for the blood_DNA lists, empty for anything that doesn't bleed blood */
 export function bloodOf(m: Atom): Map<string, string> {
-  if (!(m instanceof Human) || !m.dnaUE) return new Map();
-  return new Map([[m.dnaUE, m.bloodType ?? "O+"]]);
+  if (m.isType("/mob/living/silicon")) return new Map([["MOTOR OIL", "SAE 5W-30"]]);
+  if (m.isType("/mob/living/carbon/alien")) return new Map([["UNKNOWN DNA", "X*"]]);
+  if (!(m instanceof Living) || m.getBloodId() !== "/datum/reagent/blood") return new Map();
+  if (!m.isType("/mob/living/carbon")) return new Map([["ANIMAL DNA", "Y-"]]);
+  if (m instanceof Human) return new Map([[m.dnaUE, m.bloodType]]);
+  return new Map([["UNKNOWN DNA", "X*"]]);
 }
 /** clean_act() */
 export function cleanAct(a: Atom, strength: number) {

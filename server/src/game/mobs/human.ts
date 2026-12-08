@@ -2,7 +2,7 @@
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
-import { dirTo } from "@vmstation/shared";
+import { dirTo, ALL_DIRS } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, CLICK_CD_MELEE, type ClickParams } from "../../engine/mob";
 import type { Gloves } from "../items/items";
@@ -13,6 +13,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { ArmorType } from "../../engine/obj";
 import { edgeTarget } from "../effects/edge";
+import { loadCorpseRot } from "../components/rot";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
@@ -538,6 +539,7 @@ export class Carbon extends Living {
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleOrgansHook?.(this);
     super.life(seconds);
     if (this.destroyed) return;
+    if (this.stat === Stat.Dead) loadCorpseRot(this);
     // handle_changeling(): a changeling's chemicals come back, dead or alive
     Carbon.handleChangelingHook?.(this, seconds);
     if (this.stat === Stat.Dead) return;
@@ -588,6 +590,65 @@ export class Carbon extends Living {
     this.internal = tank;
     this.toChat(`<span class='notice'>You are now running on internals from ${escapeHtml(tank.name)}.</span>`);
     this.updateHud();
+  }
+
+  /** carbon/gib(): whatever's inside bursts out first */
+  override gib(noBrain = false, noOrgans = false, noBodyparts = false) {
+    const Tsec = this.getTurf();
+    for (const M of [...this.contents]) {
+      if (!(M instanceof Mob)) continue;
+      M.forceMove(Tsec);
+      this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} bursts out of ${escapeHtml(this.name)}!</span>`);
+    }
+    super.gib(noBrain, noOrgans, noBodyparts);
+  }
+  /** Every internal organ, without importing the organs module */
+  private internalOrgans(): (Item & { slot: string; zone: string; remove(C: Carbon): void })[] {
+    return this.contents.filter((c) => c.isType("/obj/item/organ") && (c as Item & { owner?: unknown }).owner === this) as (Item & { slot: string; zone: string; remove(C: Carbon): void })[];
+  }
+  /**
+   * carbon/spill_organs(): with the limbs flying, only the chest's and groin's organs spill (the rest go with their
+   * limbs); with no limbs to fly, every organ does. no_brain and no_organs delete them instead
+   */
+  override spillOrgans(noBrain = false, noOrgans = false, noBodyparts = false) {
+    const Tsec = this.getTurf();
+    const fling = (O: Item & { remove(C: Carbon): void }) => {
+      O.remove(this);
+      O.forceMove(Tsec);
+      O.throwAt(edgeTarget(this, pick(ALL_DIRS)), rand(1, 3), 5);
+    };
+    const isBrain = (O: Item) => O.isType("/obj/item/organ/brain");
+    if (!noBodyparts) {
+      if (noOrgans) {
+        // So the organs don't get transferred inside the bodyparts we'll drop
+        for (const O of this.internalOrgans()) if (noBrain || !isBrain(O)) O.qdel();
+      } else {
+        // Every bodypart but the chest drops, so only the organs in it need spilling
+        for (const O of this.internalOrgans()) {
+          if (noBrain && isBrain(O)) {
+            // So the brain isn't transferred to the head when the head drops
+            O.qdel();
+            continue;
+          }
+          if (checkZone(O.zone) === BODY_ZONE_CHEST) fling(O);
+        }
+      }
+      return;
+    }
+    for (const O of this.internalOrgans()) {
+      if ((noBrain && isBrain(O)) || (noOrgans && !isBrain(O))) {
+        O.qdel();
+        continue;
+      }
+      fling(O);
+    }
+  }
+  /** carbon/spread_bodyparts(): every limb drops off and flies a few tiles */
+  override spreadBodyparts() {
+    for (const BP of [...this.bodyparts]) {
+      BP.dropLimb();
+      BP.throwAt(edgeTarget(this, pick(ALL_DIRS)), rand(1, 3), 5);
+    }
   }
 
   /** carbon/damage_clothes(): half the damage to the outermost thing on the head */
@@ -807,7 +868,8 @@ export class Human extends Carbon {
   /** species.exotic_blood, kept per body (an abductor gland can change it): what this body bleeds instead of blood */
   exoticBlood: string | null = null;
   /** get_blood_id() */
-  getBloodId(): string | null {
+  override getBloodId(): string | null {
+    if (this.husked) return null;
     if (this.noBlood()) return null;
     if (this.exoticBlood) return this.exoticBlood;
     const v = resolvedVars(this.speciesPath() ?? "/datum/species").exoticBlood;
@@ -2043,6 +2105,12 @@ export class Human extends Carbon {
   }
   /** Set by embedding.ts (it imports us) */
   static embeddedCount: ((h: Human, part: string) => number) | null = null;
+  override gibAnimation() {
+    world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-h" });
+  }
+  override spawnGibs(withBodyparts = false) {
+    world.spawn(withBodyparts ? "/obj/effect/gibspawner/human" : "/obj/effect/gibspawner/human/bodypartless", this.getTurf(), { sourceMob: this, diseasesFromSource: true });
+  }
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-h" });
   }

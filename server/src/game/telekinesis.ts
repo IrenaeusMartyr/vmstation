@@ -7,7 +7,7 @@ import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import { NOBLUDGEON, type Mob } from "../engine/mob";
 import { Movable } from "../engine/movable";
-import { Item, ABSTRACT } from "../engine/item";
+import { Item, ABSTRACT, SuicideDamage } from "../engine/item";
 import { registerType } from "../engine/registry";
 import { SSfastprocess } from "../controllers/subsystems";
 import { Carbon } from "./mobs/human";
@@ -147,9 +147,9 @@ export class TkGrab extends Item {
   override buildOverlays() {
     return this.focus ? [{ icon: this.focus.icon, state: this.focus.iconState, layer: this.layer + 0.01 }] : [];
   }
-  suicideAct(user: Mob) {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${user.name} is using their telekinesis to choke themself! It looks like they're trying to commit suicide!</span>`);
-    return "oxyloss";
+    return SuicideDamage.Oxy;
   }
 }
 

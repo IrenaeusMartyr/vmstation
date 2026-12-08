@@ -4,7 +4,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { initial, subtypesOf } from "../../engine/typetree";
@@ -50,9 +50,9 @@ export class NullRod extends Item {
   }
 
   /** suicide_act() */
-  suicideAct(user: Mob): number {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is killing ${pThem(user)}self with ${e(this.name)}! It looks like ${pTheyre(user)} trying to get closer to god!</span>`);
-    return BRUTELOSS_FIRELOSS;
+    return SuicideDamage.Brute | SuicideDamage.Fire;
   }
 
   override attackSelf(user: Mob) {

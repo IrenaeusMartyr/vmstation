@@ -951,19 +951,29 @@ export class Living extends Mob {
     for (const c of this.contents) c.empAct(severity);
   }
 
-  /** gib. Bits everywhere */
-  gib() {
-    const t = this.getTurf();
-    this.death(true);
-    if (t) {
-      world.spawn("/obj/effect/gibspawner/generic", t);
-      for (const c of [...this.contents]) c.forceMove(t);
-    }
-    this.playSound("sound/effects/blobattack.ogg", 40, true);
-    const ghost = this.client ? this.ghostize(false) : null;
-    void ghost;
+  /**
+   * gib(): the body bursts. The organs spill and the limbs fly unless told not to, gibs spread about, and whatever
+   * it carried is lost with it
+   */
+  gib(noBrain = false, noOrgans = false, noBodyparts = false) {
+    const prevLying = this.lying;
+    if (this.stat !== Stat.Dead) this.death(true);
+    if (!prevLying) this.gibAnimation();
+    this.spillOrgans(noBrain, noOrgans, noBodyparts);
+    if (!noBodyparts) this.spreadBodyparts(noBrain, noOrgans);
+    this.spawnGibs(noBodyparts);
     this.qdel();
   }
+  /** gib_animation() */
+  gibAnimation() {}
+  /** spawn_gibs(): with the mob's blood and its diseases */
+  spawnGibs(_withBodyparts = false) {
+    world.spawn("/obj/effect/gibspawner/generic", this.getTurf(), { sourceMob: this, diseasesFromSource: true });
+  }
+  /** spill_organs() */
+  spillOrgans(_noBrain = false, _noOrgans = false, _noBodyparts = false) {}
+  /** spread_bodyparts() */
+  spreadBodyparts(_noBrain = false, _noOrgans = false) {}
 
   dust(justAsh = false) {
     this.death(true);
@@ -994,6 +1004,10 @@ export class Living extends Mob {
   cultslurring = 0;
   /** last_words: what they whispered with their last breath */
   lastWords = "";
+  /** get_blood_id(): the reagent this mob bleeds, if any */
+  getBloodId(): string | null {
+    return null;
+  }
   /** can_hear(): carbons need working ears (medical/organs.ts) */
   canHear(): boolean {
     return !this.earDeaf && !this.hasTrait("deaf" as Trait);

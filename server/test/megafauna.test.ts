@@ -114,7 +114,8 @@ test("blood-drunk miner", async () => {
   miner.attackTarget(victim);
   assert.ok(victim.destroyed, "butchered");
   // NPC bosses only heal off the station (on lavaland)
-  assert.equal(miner.getBruteLoss(), hurt, "no healing on the station");
+  // (the butchered body's limbs fly about and may hit it)
+  assert.ok(miner.getBruteLoss() >= hurt, "no healing on the station");
   miner.qdel();
 });
 

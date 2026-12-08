@@ -3,7 +3,7 @@
 // or bring back the freshly dead; with the safety off, disarm intent stuns and harm intent stops a living heart
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Intent, Stat, type Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
@@ -345,11 +345,11 @@ export class Paddles extends TwoHanded {
     if (this.loc instanceof Carbon) this.loc.updateInhands();
   }
 
-  suicideAct(user: Mob) {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='danger'>${e(user.name)} is putting the live paddles on their chest! It looks like they're trying to commit suicide!</span>`);
     if (this.reqDefib) this.defib?.deductCharge(this.revivecost);
     this.playSound("sound/machines/defib_zap.ogg", 50, true, -1);
-    return "oxyloss";
+    return SuicideDamage.Oxy;
   }
 
   /** Let go of, they snap back into the unit */

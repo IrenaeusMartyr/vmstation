@@ -1,7 +1,7 @@
 // Guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
 // Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
 import { dirTo } from "@vmstation/shared";
-import { Item } from "../../engine/item";
+import { Item, SuicideDamage } from "../../engine/item";
 import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
@@ -702,9 +702,9 @@ export class StunBaton extends Item {
   }
 
   /** suicide_act() */
-  suicideAct(user: Mob): string {
+  override suicideAct(user: Mob): SuicideDamage {
     user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is putting the live ${escapeHtml(this.name)} in ${pTheir(user)} mouth! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
-    return "fireloss";
+    return SuicideDamage.Fire;
   }
 
   /** throw_impact(): a live baton can stun a carbon it hits */
@@ -1029,13 +1029,13 @@ export class Grenade extends Item {
   displayTimer = true;
   clumsyCheck = GRENADE_CLUMSY_FUMBLE;
 
-  /** suicide_act(): prime it, then eat it */
-  suicideAct(user: Living) {
+  /** suicide_act(): prime it, eat it, and wait out the fuse so the death isn't instant */
+  override suicideAct(user: Mob): SuicideDamage | Promise<SuicideDamage> {
     user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} primes ${escapeHtml(this.name)}, then eats it! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
     this.playSound("sound/items/eatfood.ogg", 50, true);
     this.preprime(user, this.detTime);
     user.transferItemTo(this, user);
-    return "brute";
+    return new Promise<SuicideDamage>((r) => user.addTimer(() => r(SuicideDamage.Brute), this.detTime));
   }
   override deconstruct(disassembled = true) {
     if (!disassembled) this.prime();

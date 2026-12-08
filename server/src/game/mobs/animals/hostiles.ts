@@ -124,12 +124,12 @@ export class Statue extends HostileAnimal {
     }
     super.relayMove(dir);
   }
-  override step(dir: number) {
+  override step(dir: number, ignoreAnchored = false) {
     if (this.canBeSeen(this.getTurf()?.getStep(dir) ?? null)) {
       if (this.client) this.toChat("<span class='warning'>You cannot move, there are eyes on you!</span>");
       return false;
     }
-    return super.step(dir);
+    return super.step(dir, ignoreAnchored);
   }
 
   override life(seconds: number) {
