@@ -49,6 +49,9 @@ export function brightenColor(hex: string | null | undefined): string | null {
 /** GLOB.observer_default_invisibility */
 let observerDefaultInvisibility = INVISIBILITY_OBSERVER;
 
+/** GLOB.observer_default_invisibility, read */
+export const getObserverDefaultInvisibility = () => observerDefaultInvisibility;
+
 /** set_observer_default_invisibility(): every ghost becomes visible (or invisible again), and new ones follow suit */
 export function setObserverDefaultInvisibility(amount: number, message: string | null = null) {
   for (const p of world.players) {

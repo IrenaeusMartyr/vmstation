@@ -8,7 +8,7 @@
 import { addJousting, getJousting } from "../components/jousting";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item, type AttackType } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { Intent, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
@@ -17,13 +17,14 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { hotspotExpose } from "../atmos/air";
 import { addFingerprint, cleanAct, CLEAN_STRENGTH_BLOOD } from "../forensics";
 import { Carbon, Human } from "../mobs/human";
-import { Living } from "../mobs/living";
+import { Living, HEALTH_THRESHOLD_CRIT } from "../mobs/living";
+import { adjustOrganLoss } from "../medical/organs";
 import { takeBodypartDamage } from "../mobs/bodyparts";
 import { Trait } from "../../engine/traits";
 import { TwoHanded } from "./gear";
 import { prompts } from "../input";
 import { isDevil, ownsSoul } from "../antag/devil";
-import { pick, prob, rand, pS, pTheir, pThey } from "../util";
+import { pick, prob, rand, pS, pTheir, pThem, pThey } from "../util";
 
 const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const IS_SHARP = 1;
@@ -381,6 +382,64 @@ export class VibroWeapon extends TwoHanded {
 }
 
 
+// ---- the bo staff (sleeping_carp.dm) ----
+
+/** /obj/item/twohanded/bostaff: blocks only wielded; wielded, a disarm-intent strike on a human beats their stamina
+ *  down and can knock out cold anyone it leaves in crit. Honour forbids striking the downed, and the clumsy club
+ *  themselves */
+export class BoStaff extends TwoHanded {
+  override type = "/obj/item/twohanded/bostaff";
+
+  override updateIconState() {
+    this.iconState = `bostaff${this.wielded ? 1 : 0}`;
+  }
+
+  override attack(target: Mob, user: Mob): unknown {
+    addFingerprint(this, user);
+    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
+      user.toChat(`<span class='warning'>You club yourself over the head with ${e(this.name)}.</span>`);
+      user.paralyze(60);
+      if (user instanceof Human) user.applyDamage(2 * this.force, "brute", "head");
+      else if (user instanceof Carbon) takeBodypartDamage(user, 2 * this.force);
+      else user.adjustBruteLoss(2 * this.force);
+      return;
+    }
+    if (target.isType("/mob/living/silicon/robot") || !(target instanceof Living)) return super.attack(target, user);
+    if (target.stat) return void user.toChat("<span class='warning'>It would be dishonorable to attack a foe while they cannot retaliate.</span>");
+    if (user.intent !== Intent.Disarm || !this.wielded || !(target instanceof Human)) return super.attack(target, user);
+    const H = target;
+    const fluffmessages = [
+      `${e(user.name)} clubs ${e(H.name)} with ${e(this.name)}!`,
+      `${e(user.name)} smacks ${e(H.name)} with the butt of ${e(this.name)}!`,
+      `${e(user.name)} broadsides ${e(H.name)} with ${e(this.name)}!`,
+      `${e(user.name)} smashes ${e(H.name)}'s head with ${e(this.name)}!`,
+      `${e(user.name)} beats ${e(H.name)} with front of ${e(this.name)}!`,
+      `${e(user.name)} twirls and slams ${e(H.name)} with ${e(this.name)}!`,
+    ];
+    H.visibleMessage(`<span class='warning'>${pick(fluffmessages)}</span>`, `<span class='userdanger'>${pick(fluffmessages)}</span>`);
+    user.getTurf()?.playSound("sound/effects/woodhit.ogg", 75, true, -1);
+    H.adjustStaminaLoss(rand(13, 20));
+    if (prob(10)) {
+      H.visibleMessage(`<span class='warning'>${e(H.name)} collapses!</span>`, "<span class='userdanger'>Your legs give out!</span>");
+      H.paralyze(80);
+    }
+    if (H.getStaminaLoss() && H.sleepingUntil <= Date.now()) {
+      const totalHealth = H.health - H.getStaminaLoss();
+      if (totalHealth <= HEALTH_THRESHOLD_CRIT && !H.stat) {
+        H.visibleMessage(`<span class='warning'>${e(user.name)} delivers a heavy hit to ${e(H.name)}'s head, knocking ${pThem(H)} out cold!</span>`, `<span class='userdanger'>${e(user.name)} knocks you unconscious!</span>`);
+        H.setSleeping(600);
+        adjustOrganLoss(H, "brain", 15, 150);
+      }
+    }
+  }
+
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    if (this.wielded) return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
+    return false;
+  }
+}
+
+registerType("/obj/item/twohanded/bostaff", BoStaff);
 registerType("/obj/item/twohanded/fireaxe", FireAxe);
 registerType("/obj/item/twohanded/dualsaber", DualSaber);
 registerType("/obj/item/twohanded/dualsaber/toy", ToyDualSaber);

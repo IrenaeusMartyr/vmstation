@@ -13,7 +13,9 @@ import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { typeExists, subtypesOf } from "../../engine/typetree";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, type AttackType } from "../../engine/item";
+import { SSobj } from "../../controllers/subsystems";
+import { Observer, notifyGhosts, getObserverDefaultInvisibility } from "../mobs/observer";
 import type { AnimalAttacker } from "../../engine/obj";
 import { Trait } from "../../engine/traits";
 import { Structure } from "../objects/structures";
@@ -347,6 +349,69 @@ function pTheir(m: Mob) {
   return g === "male" ? "his" : g === "female" ? "her" : g === "plural" ? "their" : "its";
 }
 
+/** /obj/item/melee/ghost_sword: the spectral blade. Ghosts it calls on orbit it and show themselves; each lends it four
+ *  force (to seventy-five) and five to its block chance */
+export class GhostSword extends Item {
+  summonCooldown = 0;
+  spirits: Observer[] = [];
+
+  override initialize() {
+    super.initialize();
+    SSobj.processing.add(this);
+  }
+
+  override destroy() {
+    for (const G of this.spirits) G.setInvisibility(getObserverDefaultInvisibility());
+    this.spirits = [];
+    SSobj.processing.delete(this);
+    super.destroy();
+  }
+
+  override attackSelf(user: Mob) {
+    if (this.summonCooldown > world.time) return void user.toChat("<span class='warning'>You just recently called out for aid. You don't want to annoy the spirits!</span>");
+    user.toChat("<span class='notice'>You call out for aid, attempting to summon spirits to your side.</span>");
+    const help = `<a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${this.id}'>(Click to help)</a>`;
+    notifyGhosts(`${escapeHtml(user.name)} is raising ${pTheir(user)} ${escapeHtml(this.name)}, calling for your help!`, { enterLink: help, source: user, action: "orbit", ignoreKey: "spectral_blade" });
+    this.summonCooldown = world.time + 600;
+  }
+
+  process() {
+    this.ghostCheck();
+  }
+
+  /** ghost_check(): every ghost orbiting anything here comes to orbit the blade; those orbiting it are shown, those
+   *  who left are hidden again. Returns how many there are */
+  ghostCheck(): number {
+    const T = this.getTurf();
+    if (!T) return 0;
+    const here = new Set(T.getAllContents());
+    const ghosts = [...world.mobs].filter((m): m is Observer => m instanceof Observer);
+    // transfer_observers_to()
+    for (const G of ghosts) if (G.orbiting && G.orbiting !== this && here.has(G.orbiting)) G.orbit(this);
+    const current = ghosts.filter((G) => G.orbiting === this);
+    for (const G of current) G.setInvisibility(0);
+    for (const G of this.spirits) if (!current.includes(G)) G.setInvisibility(getObserverDefaultInvisibility());
+    this.spirits = current;
+    return current.length;
+  }
+
+  override attack(target: Mob, user: Mob) {
+    this.force = 0;
+    const ghostCounter = this.ghostCheck();
+    this.force = Math.max(0, Math.min(ghostCounter * 4, 75));
+    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} strikes with the force of ${ghostCounter} vengeful spirits!</span>`);
+    return super.attack(target, user);
+  }
+
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    const ghostCounter = this.ghostCheck();
+    finalBlockChance += Math.max(0, Math.min(ghostCounter * 5, 75));
+    owner.visibleMessage(`<span class='danger'>${escapeHtml(owner.name)} is protected by a ring of ${ghostCounter} ghosts!</span>`);
+    return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
+  }
+}
+
+registerType("/obj/item/melee/ghost_sword", GhostSword);
 registerType("/obj/item/immortality_talisman", ImmortalityTalisman);
 registerType("/obj/effect/immortality_talisman", ImmortalityHole);
 registerType("/obj/effect/immortality_talisman/void", VoidHole);

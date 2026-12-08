@@ -41,7 +41,7 @@ test("station machines", async () => {
   heater.on = true;
   heater.targetTemperature = 400;
   for (let i = 0; i < 10; i++) heater.process(2);
-  assert.ok(beaker.reagents.temperature > 350, `heated to ${beaker.reagents.temperature}`);
+  assert.ok(beaker.reagents.chemTemp > 350, `heated to ${beaker.reagents.chemTemp}`);
   // Grinder
   const gr = world.spawn<any>("/obj/machinery/reagentgrinder", floor);
   gr.stat = 0;

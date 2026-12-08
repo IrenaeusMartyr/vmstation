@@ -6,7 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import { Stat, type Mob } from "../../engine/mob";
-import { Human } from "../mobs/human";
+import { Human, HIT_APPENDS } from "../mobs/human";
 import { getBodypart, checkZone, BODYPART_ORGANIC, BODY_ZONE_HEAD, BODY_ZONE_CHEST } from "../mobs/bodyparts";
 import { addBloodDNA, bloodOf } from "../forensics";
 import { addSplatterFloor } from "../objects/cleanables";
@@ -73,9 +73,11 @@ world.events.on("meleeHit", (H: Mob, I: Item, user: Mob, zone: string) => {
   }
   if (affecting.bodyZone === BODY_ZONE_HEAD) headTrauma(H, I, user, armorBlock);
   else if (affecting.bodyZone === BODY_ZONE_CHEST) chestTrauma(H, I, armorBlock);
-  if (!bloody) return;
-  for (const [slot, chance] of BLOODIED_SLOTS[affecting.bodyZone] ?? []) {
-    const worn = H.getSlot(slot);
-    if (worn && prob(chance)) addBloodDNA(worn, blood);
+  if (bloody) {
+    for (const [slot, chance] of BLOODIED_SLOTS[affecting.bodyZone] ?? []) {
+      const worn = H.getSlot(slot);
+      if (worn && prob(chance)) addBloodDNA(worn, blood);
+    }
   }
+  if (I.force > 10 || (I.force >= 5 && prob(33))) world.events.emit("forcesay", H, HIT_APPENDS);
 });

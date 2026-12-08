@@ -177,6 +177,7 @@ import "./items/uniforms";
 import "./items/pockets";
 import "./items/fancy";
 import "./items/smoking";
+import "./items/flamethrower";
 import "./items/matches";
 import "./items/light_bulbs";
 import "./machinery/pod_control";

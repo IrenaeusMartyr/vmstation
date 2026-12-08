@@ -14,7 +14,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { copyEvidences } from "../forensics";
+import { addFingerprint, copyEvidences } from "../forensics";
 import { log, LogCategory } from "../../log";
 import { prob, stationTime, pTheyre } from "../util";
 import { Stat, Intent } from "../../engine/mob";
@@ -818,6 +818,8 @@ export class MetalSheet extends Stack {
 export class Welder extends Item {
   override type = "/obj/item/weldingtool";
   welding = false;
+  /** Whether the welder is secured or unsecured (able to attach rods to it to make a flamethrower) */
+  status = true;
   maxFuel = 20;
   fuel = 20;
   override initialize() {
@@ -835,7 +837,45 @@ export class Welder extends Item {
   override attackSelf(user: Mob) {
     this.toggle(user);
   }
+  /** attackby(): a screwdriver unsecures it for a flamethrower, and a rod starts one */
+  override attackBy(I: Item, user: Mob) {
+    if (I.toolBehaviour === "screwdriver") this.flamethrowerScrewdriver(user);
+    else if (I.isType("/obj/item/stack/rods")) this.flamethrowerRods(I, user);
+    else return super.attackBy(I, user);
+    this.updateIcon();
+    return true;
+  }
+  /** flamethrower_screwdriver(): only off; the industrial and emergency welders can't be opened */
+  flamethrowerScrewdriver(user: Mob) {
+    if (this.isType("/obj/item/weldingtool/largetank") || this.isType("/obj/item/weldingtool/mini")) return;
+    if (this.welding) return void user.toChat("<span class='warning'>Turn it off first!</span>");
+    this.status = !this.status;
+    if (this.status) user.toChat(`<span class='notice'>You resecure ${escapeHtml(this.name)} and close the fuel tank.</span>`);
+    else user.toChat(`<span class='notice'>${escapeHtml(this.name)} can now be attached, modified, and refuelled.</span>`);
+    addFingerprint(this, user);
+  }
+  /** flamethrower_rods(): an unsecured welder and a rod are the start of a flamethrower */
+  flamethrowerRods(I: Item, user: Mob) {
+    if (this.status) return;
+    const R = I as Item & { use(n: number): boolean };
+    if (!R.use(1)) return void user.toChat("<span class='warning'>You need one rod to start building a flamethrower!</span>");
+    const F = world.spawn<Item & { weldtool: Welder | null }>("/obj/item/flamethrower", user.loc);
+    // remove_item_from_storage(): out of a bag it goes straight in, otherwise out of the user's hands
+    const bag = this.loc as (Atom & { removeFromStorage?(item: Item, user: Mob): void }) | null;
+    if (bag?.removeFromStorage) {
+      bag.removeFromStorage(this, user);
+      this.forceMove(F);
+    } else user.transferItemTo(this, F);
+    F.weldtool = this;
+    addFingerprint(this, user);
+    user.toChat("<span class='notice'>You add a rod to a welder, starting to build a flamethrower.</span>");
+    user.putInHands(F);
+  }
   toggle(user: Mob | null) {
+    if (!this.welding && !this.status) {
+      user?.toChat(`<span class='warning'>${escapeHtml(this.name)} can't be turned on while unsecured!</span>`);
+      return;
+    }
     if (!this.welding && this.fuel <= 0) {
       user?.toChat("<span class='warning'>You need more fuel!</span>");
       return;

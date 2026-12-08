@@ -79,7 +79,7 @@ const DISGUST_LEVEL_MAXEDOUT = 150;
 /** ATTACK_EFFECT_KICK: the verb and the animation for a blow at someone on the floor */
 const ATTACK_EFFECT_KICK = "kick";
 /** GLOB.hit_appends: what a stun punch knocks out of someone mid-sentence */
-const HIT_APPENDS = ["-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"];
+export const HIT_APPENDS = ["-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"];
 // The shove (combat.dm), in deciseconds
 const SHOVE_KNOCKDOWN_SOLID = 30;
 const SHOVE_KNOCKDOWN_HUMAN = 30;
