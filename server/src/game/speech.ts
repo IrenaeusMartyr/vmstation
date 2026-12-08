@@ -26,6 +26,8 @@ import { messageAdmins } from "./announce";
 import { keyName } from "./investigate";
 import { R_ADMIN } from "../admin/rights";
 import { SSblackbox, FeedbackType } from "./blackbox";
+import type { InternalRadio } from "./items/implants";
+import { FREQS } from "./radio";
 
 /** The role ban that keeps someone out of OOC */
 const ROLE_OOC = "OOC";
@@ -744,6 +746,19 @@ function handleSaymode(mob: Living, mode: string, message: string, language: str
 /** living/radio() and human/radio(): the share of the message that goes over the radio */
 function radio(mob: Living, message: string, mode: string | null, spans: string[], language: string | null): number {
   if (!mode) return 0;
+  // living/radio(): an internal radio implant takes the headset and channel modes first
+  const imp = mob.contents.find((c) => c.isType("/obj/item/implant/radio")) as (Atom & Partial<InternalRadio>) | undefined;
+  if (imp?.radio?.on) {
+    const lang = language ?? mob.defaultLanguage() ?? "";
+    if (mode === MODE_HEADSET) {
+      imp.radio.talkInto(mob, message, null, lang);
+      return ITALICS | REDUCE_RANGE;
+    }
+    if (mode === MODE_DEPARTMENT || mode in FREQS) {
+      imp.radio.talkInto(mob, message, mode, lang);
+      return ITALICS | REDUCE_RANGE;
+    }
+  }
   if (mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT) return ITALICS;
   if (mode === MODE_BINARY) return ITALICS | REDUCE_RANGE;
   const key = mode === MODE_HEADSET ? "Common" : mode === MODE_R_HAND ? "right ear" : mode === MODE_L_HAND ? "left ear" : mode;

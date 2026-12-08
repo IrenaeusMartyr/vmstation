@@ -8,6 +8,7 @@ import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_
 import { Obj, type AnimalAttacker } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import type { Window } from "../objects/structures";
+import type { Implant } from "../items/implants";
 import { escapeHtml, NOJAUNT_1 } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -96,6 +97,13 @@ export class Living extends Mob {
   /** attempt_initiate_surgery(): drapes or a bedsheet start or cancel a procedure; false when there was none to start.
    *  Set by medical/surgery.ts */
   static initiateSurgery: (I: Item, target: Living, user: Mob) => Promise<boolean> = async () => false;
+
+  /** The implants in the body */
+  implants: Implant[] = [];
+  /** can_be_implanted() */
+  canBeImplanted(): boolean {
+    return true;
+  }
 
   /** has_limbs: arms and legs to brace against walls when the wind blows */
   hasLimbs = false;
@@ -916,6 +924,7 @@ export class Living extends Mob {
     this.updateMobility();
     this.updateIcon();
     this.updateHud();
+    for (const I of [...this.contents]) if (I instanceof Item) I.onMobDeath(this, gibbed);
     world.events.emit("mobDeath", this);
   }
 

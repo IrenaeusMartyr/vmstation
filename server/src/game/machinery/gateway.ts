@@ -14,7 +14,6 @@ import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, NO_POWER_USE, IDLE_POWER_USE } from "./machinery";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { implantsOf } from "../items/implants";
 import { settings } from "../../config";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
@@ -181,7 +180,7 @@ export class AwayGateway extends GatewayCenter {
     this.turnOnLinked();
   }
   checkExileImplant(L: Living) {
-    if (L instanceof Human && implantsOf(L).some((i) => i.isType("/obj/item/implant/exile"))) {
+    if (L.implants.some((I) => I.isType("/obj/item/implant/exile"))) {
       L.toChat("The station gate has detected your exile implant and is blocking your entry.");
       return true;
     }

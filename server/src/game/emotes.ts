@@ -191,6 +191,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
     if (target) msg = def.messageParam.replace("%t", escapeHtml(target.name));
   }
   msg = replacePronoun(mob, msg);
+  if (mob instanceof Living) for (const I of [...mob.implants]) I.trigger(def.key, mob);
   const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${msg}</span>`;
   log(LogCategory.Emote, `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
   if (def.kind === 2) mob.audibleMessage(html);

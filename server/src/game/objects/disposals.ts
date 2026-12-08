@@ -1161,7 +1161,7 @@ async function labelOrTag(pkg: Movable & { sortTag: number; giftwrapped: boolean
     return true;
   }
   if (W.isType("/obj/item/pen")) {
-    if ((user as Mob & { isLiterate?(): boolean }).isLiterate?.() === false) return void user.toChat(`<span class='notice'>You scribble illegibly on the side of ${e(pkg.name)}!</span>`), true;
+    if (!user.isLiterate()) return void user.toChat(`<span class='notice'>You scribble illegibly on the side of ${e(pkg.name)}!</span>`), true;
     const raw = await prompts.text(user, "Set label", "Label text?", 42);
     if (!user.adjacent(pkg) || user.incapacitated()) return true;
     const str = (raw ?? "").replace(/[<>]/g, "").trim().slice(0, 42);

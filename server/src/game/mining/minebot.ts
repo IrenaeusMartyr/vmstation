@@ -3,7 +3,7 @@
 // accelerator from a safe distance, holding fire if a person is in the way. Scan it with a mining scanner to make it
 // drop its ore, weld it to patch it up, and fit it with melee and armour upgrades, or the AI upgrade that lets a
 // ghost drive it
-import { broadcast, FREQS, type Radio } from "../radio";
+import type { Implant } from "../items/implants";
 import { JOBS } from "../jobs";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -45,26 +45,12 @@ export class MiningDrone extends HostileAnimal {
     act("meson", "Toggle Meson Vision", "meson", () => this.toggleMeson());
     act("mode", "Toggle Mode", "mech_cycle_equip_off", () => this.toggleMode());
     act("dump", "Dump Ore", "mech_eject", () => this.dropOre());
-    // radio/mining: an internal radio on the supply channel
-    const r = world.spawn<Radio & { internal?: boolean }>("/obj/item/radio/headset", this);
-    r.internal = true;
-    r.name = "internal radio";
-    r.channels.Supply = true;
-    this.radio = r;
+    world.spawn<Implant>("/obj/item/implant/radio/mining", this).implant(this);
     // an ID with a shaft miner's access
     const card = world.spawn<Item & { access: number[]; registeredName: string | null }>("/obj/item/card/id", this);
     card.access = [...(JOBS.get("Shaft Miner")?.access ?? [])];
     this.accessCard = card;
     this.setCollectBehavior();
-  }
-  radio: Radio | null = null;
-  /** Talking on the supply channel with ; or :u */
-  talkIntoRadio(text: string, key: string, language: string): boolean {
-    if (!this.radio) return false;
-    const ch = key === "Common" || key === "department" || key.endsWith("ear") ? "Supply" : key;
-    if (ch !== "Common" && !this.radio.channels[ch]) return false;
-    broadcast(this.radio, this, text, language, FREQS[ch] ?? FREQS.Common);
-    return true;
   }
   override examine(user: Mob) {
     const out = super.examine(user);

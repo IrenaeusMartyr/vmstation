@@ -790,16 +790,13 @@ export class Antenna extends Mutation {
   override onAcquiring(owner: Human): boolean {
     if (super.onAcquiring(owner)) return true;
     this.linkedRadio = world.spawn<AntennaImplant>("/obj/item/implant/radio/antenna", owner);
-    this.linkedRadio.implant(owner, null, true);
+    this.linkedRadio.implant(owner, null, true, true);
     return false;
   }
   override onLosing(owner: Human | null): boolean {
     if (super.onLosing(owner)) return true;
-    if (this.linkedRadio) {
-      if (owner) this.linkedRadio.removed(owner);
-      this.linkedRadio.qdel();
-      this.linkedRadio = null;
-    }
+    // Destroy() takes it out of the host first
+    this.linkedRadio?.qdel();
     return false;
   }
   override getVisualIndicator() {
@@ -810,9 +807,9 @@ export class Antenna extends Mutation {
 /** The internal organ part of the antenna */
 export class AntennaImplant extends RadioImplant {
   override type = "/obj/item/implant/radio/antenna";
-  override onImplant(t: Human) {
-    super.onImplant(t);
-    if (this.radio) this.radio.name = "internal antenna";
+  override initialize() {
+    super.initialize();
+    this.radio.name = "internal antenna";
   }
 }
 

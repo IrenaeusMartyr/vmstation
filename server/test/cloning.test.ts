@@ -50,7 +50,7 @@ test("cloning", async () => {
   assert.equal(R.fields.name, "Patient Zero");
   assert.equal(R.fields.id.length, 4);
   assert.equal(R.fields.mindref, mind);
-  assert.ok(R.fields.imp && R.fields.imp.imp === patient, "implanted");
+  assert.ok(R.fields.imp && R.fields.imp.impIn === patient, "implanted");
   // Rescanning updates it
   console.scanOccupant(scanner.occupant, doc, false);
   assert.equal(console.scantemp, "Record updated.");

@@ -135,3 +135,27 @@ export abstract class InnateAction extends Action {
 
   deactivate(): void {}
 }
+
+/** The item an item action belongs to: its sprite is the button, and clicking it is ui_action_click() */
+export interface ActionItem {
+  icon: string;
+  iconState: string;
+  uiActionClick(user: Mob, action: ItemAction): void;
+}
+
+/** /datum/action/item_action: a button for an item, drawn as the item */
+export class ItemAction extends Action {
+  override checkFlags: number = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Lying | ActionCheck.Conscious;
+
+  constructor(readonly target: ActionItem) {
+    super();
+    this.iconIcon = target.icon;
+    this.buttonIconState = target.iconState;
+  }
+
+  override trigger(): boolean {
+    if (!super.trigger()) return false;
+    if (this.owner) this.target.uiActionClick(this.owner, this);
+    return true;
+  }
+}

@@ -80,10 +80,11 @@ test("brainwashing, mines and the blood contract", async () => {
   assert.ok(stun.destroyed);
   // A flying mob doesn't set one off
   const dummy = world.spawn<any>("/obj/effect/mine", floors[201]);
-  walker.flying = true;
+  const { MovementType } = await import("../src/engine/movable");
+  walker.movementType |= MovementType.Flying;
   dummy.crossed(walker);
   assert.ok(!dummy.destroyed);
-  walker.flying = false;
+  walker.movementType &= ~MovementType.Flying;
   dummy.crossed(walker);
   assert.ok(heard(walker, "*click*") && dummy.destroyed);
   // The kick mine disconnects a player

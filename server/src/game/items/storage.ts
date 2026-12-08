@@ -46,6 +46,8 @@ export class Storage extends Item implements UIHost {
   silentStorage = false;
   /** STR.locked: nothing can see inside or use it (lockboxes, secure briefcases, safes) */
   locked = false;
+  /** allow_big_nesting: storage of any size fits inside */
+  allowBigNesting = false;
   uiKind = "storage";
   uiSize: [number, number] = [300, 180];
 
@@ -114,7 +116,7 @@ export class Storage extends Item implements UIHost {
       return false;
     }
     // No bag of holding in a bag of holding. The universe thanks you
-    if (item instanceof Storage && item.wClass >= this.wClass) {
+    if (item instanceof Storage && item.wClass >= this.wClass && !this.allowBigNesting) {
       say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
       return false;
     }
@@ -175,8 +177,9 @@ export class Storage extends Item implements UIHost {
 
   /** Mobs looking into us. Original storage is drawn on the hud, not in a window */
   viewers = new Set<Mob>();
-  openStorage(user: Mob) {
-    if (!this.uiCanUse(user)) return;
+  /** show_to(): `force` opens it without the reach and consciousness checks */
+  openStorage(user: Mob, force = false) {
+    if (!force && !this.uiCanUse(user)) return;
     if (this.locked) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
       return;

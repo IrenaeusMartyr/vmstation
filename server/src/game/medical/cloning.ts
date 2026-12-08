@@ -22,7 +22,7 @@ import { Organ, ORGAN_FROZEN, ORGAN_VITAL, organs } from "./organs";
 import type { Bodypart } from "../mobs/bodyparts";
 import { traumasOf, gainTrauma, type Trauma } from "./traumas";
 import { quirksCloneData, cloneQuirk } from "../quirks";
-import { HealthImplant, implantsOf } from "../items/implants";
+import { HealthImplant } from "../items/implants";
 import { Radio, broadcast, FREQS } from "../radio";
 import { gibberish } from "../machinery/telecomms";
 import { ClonerGasMixture } from "../atmos/gas";
@@ -1177,10 +1177,10 @@ export class CloningConsole extends Computer implements UIHost {
     };
     if (!bodyOnly && L instanceof Human) {
       // A health implant, if it hasn't one
-      let imp = implantsOf(L).find((I): I is HealthImplant => I instanceof HealthImplant) ?? null;
+      let imp = L.implants.find((I): I is HealthImplant => I instanceof HealthImplant) ?? null;
       if (!imp) {
         imp = world.spawn<HealthImplant>("/obj/item/implant/health", null);
-        imp.implant(L, null, true);
+        imp.implant(L);
       }
       R.fields.imp = imp;
     }

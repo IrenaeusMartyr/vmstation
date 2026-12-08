@@ -192,7 +192,10 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
     const card = target.getIdCard();
     const job = card?.assignment ? `hud${card.assignment.toLowerCase().replace(/[^a-z]/g, "")}` : card ? "hudunknown" : "hudno_id";
     out.push({ icon: ICON, state: job, layer: 40 });
+    // sec_hud_set_implants()
+    if (target.implants.some((I) => I.isType("/obj/item/implant/tracking"))) out.push({ icon: ICON, state: "hud_imp_tracking", layer: 40.1 });
     if (target.hasTrait(Trait.Mindshield)) out.push({ icon: ICON, state: "hud_imp_loyal", layer: 40.1 });
+    if (target.implants.some((I) => I.isType("/obj/item/implant/chem"))) out.push({ icon: ICON, state: "hud_imp_chem", layer: 40.1 });
     const criminal = securityRecordOf(target.name)?.fields.criminal;
     if (criminal && CRIMINAL[criminal]) out.push({ icon: ICON, state: CRIMINAL[criminal], layer: 40.2 });
   }

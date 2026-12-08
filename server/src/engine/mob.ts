@@ -245,6 +245,11 @@ export class Mob extends Movable {
     return Date.now() >= this.nextMove;
   }
 
+  /** is_literate() */
+  isLiterate(): boolean {
+    return false;
+  }
+
   /** is there stuff that stops us doing anything (stunned, cuffed, dead...) */
   incapacitated(ignoreRestraints = false, _ignoreGrab = false): boolean {
     return this.stat !== Stat.Conscious;

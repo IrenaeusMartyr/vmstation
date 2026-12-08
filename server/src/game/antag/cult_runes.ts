@@ -88,14 +88,6 @@ function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, number>
   return inputKey;
 }
 
-/** uncuff(): handcuffs and legcuffs fall to the floor */
-function uncuff(H: Human): void {
-  for (const cuffs of [H.handcuffed, H.legcuffed]) {
-    if (!cuffs) continue;
-    H.unequip(cuffs, true);
-    cuffs.forceMove(H.getTurf());
-  }
-}
 
 /** take_overall_damage() */
 function overallDamage(L: Living, brute: number, burn: number): void {
@@ -326,7 +318,7 @@ export class ConvertRune extends Rune {
     convertee.toChat("<span class='cult italic'><b>Your blood pulses. Your head throbs. The world goes red. All at once you are aware of a horrible, horrible, truth. The veil of reality has been ripped away and something evil takes root.</b></span>");
     convertee.toChat("<span class='cult italic'><b>Assist your new compatriots in their dark dealings. Your goal is theirs, and theirs is yours. You serve the Geometer above all else. Bring it back.</b></span>");
     if (convertee instanceof Human) {
-      uncuff(convertee);
+      convertee.uncuff();
       convertee.stuttering = 0;
       convertee.cultslurring = 0;
     }

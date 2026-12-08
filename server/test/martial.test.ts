@@ -87,7 +87,7 @@ test("martial arts", async () => {
 
   // Spell implant (robeless)
   const imp = world.spawn<any>("/obj/item/implant/spell", null);
-  imp.spellType = "/obj/effect/proc_holder/spell/targeted/smoke";
+  imp.spell = (await import("../src/game/spells/spell")).createSpell("/obj/effect/proc_holder/spell/targeted/smoke");
   imp.implant(D, null, true);
   assert.ok(hasSpell(D, "/obj/effect/proc_holder/spell/targeted/smoke"), "spell implant granted the spell");
   // Krav implant toggles

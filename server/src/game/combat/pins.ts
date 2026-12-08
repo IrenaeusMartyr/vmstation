@@ -14,7 +14,6 @@ import { Human, Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Gun } from "./weapons";
 import { explosion } from "../explosion";
-import { implantsOf } from "../items/implants";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
@@ -94,8 +93,8 @@ export class ImplantPin extends FiringPin {
   reqImplant: string | null = null;
   override pinAuth(user: Mob) {
     const req = pathOf(this.reqImplant);
-    if (!req || !(user instanceof Human)) return false;
-    return implantsOf(user).some((i) => i.type === req);
+    if (!(user instanceof Living)) return false;
+    return user.implants.some((I) => !!req && I.type === req);
   }
 }
 

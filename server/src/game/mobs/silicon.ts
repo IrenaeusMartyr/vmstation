@@ -101,6 +101,12 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  override isLiterate(): boolean {
+    return true;
+  }
+  override canBeImplanted(): boolean {
+    return false;
+  }
   /** aicamera: the camera inside it, for pictures */
   aicamera: SiliconCamera | null = null;
 

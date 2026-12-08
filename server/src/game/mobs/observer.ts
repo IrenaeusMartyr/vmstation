@@ -98,6 +98,9 @@ export interface GhostAlert {
 
 export class Observer extends Mob {
   override type = "/mob/dead/observer";
+  override isLiterate(): boolean {
+    return true;
+  }
   /** ConveyorMove(): nor ghosts */
   override conveyorMove(_movedir: number) {}
   override density = false;

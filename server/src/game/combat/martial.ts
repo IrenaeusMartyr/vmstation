@@ -1066,13 +1066,14 @@ export class KravMagaImplant extends Implant {
   override type = "/obj/item/implant/krav_maga";
   override activated = true;
   style = new KravMaga();
-  getData() {
+  override getData() {
     return "<b>Implant Specifications:</b><BR><b>Name:</b> Krav Maga Implant<BR><b>Life:</b> 4 hours after death of host<BR><b>Implant Details:</b> <BR><b>Function:</b> Teaches even the clumsiest host the arts of Krav Maga.";
   }
   /** Toggles the implant's krav maga; any krav maga known (gloves too) counts as on, though only the implant's own is removed */
-  override activate() {
-    const H = this.imp;
-    if (!H?.mind) return;
+  override activate(cause?: unknown) {
+    super.activate(cause);
+    const H = this.impIn;
+    if (!(H instanceof Human) || !H.mind) return;
     if (martialArtOf(H)?.id === "krav_maga") this.style.remove(H);
     else this.style.teach(H, true);
   }

@@ -80,6 +80,11 @@ function lootList(loot: unknown): LootEntry[] {
 }
 
 export class SimpleAnimal extends Living {
+  /** healable: brute packs work on it, and implants go in */
+  healable: boolean | number = 1;
+  override canBeImplanted(): boolean {
+    return !!this.healable;
+  }
   /** attack_hulk(): a fifteen brute punch */
   override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
     if (user.intent !== Intent.Harm) return false;

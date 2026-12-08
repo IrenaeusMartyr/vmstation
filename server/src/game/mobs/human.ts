@@ -434,6 +434,14 @@ export class Carbon extends Living {
   override dextrous = true;
   handcuffed: Item | null = null;
   legcuffed: Item | null = null;
+  /** uncuff(): handcuffs and legcuffs fall to the floor */
+  uncuff(): void {
+    for (const cuffs of [this.handcuffed, this.legcuffed]) {
+      if (!cuffs) continue;
+      this.unequip(cuffs, true);
+      cuffs.forceMove(this.getTurf());
+    }
+  }
   /** Breath stuff */
   losebreath = 0;
   /** failed_last_breath: breathe again next tick rather than waiting four */
@@ -698,6 +706,9 @@ const FIRE_HELM_MAX_TEMP_PROTECT = 30000;
 const THERMAL_PROTECTION_HEAD = 0.3;
 
 export class Human extends Carbon {
+  override isLiterate(): boolean {
+    return true;
+  }
   override canHoldItems() {
     return true;
   }

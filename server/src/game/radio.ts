@@ -123,6 +123,22 @@ export class Radio extends Item implements UIHost {
     openUI(user, this);
   }
 
+  /**
+   * talk_into(): over the radio's own frequency, or a channel it has ("department" for its first). A channel that's
+   * switched off sends nothing
+   */
+  talkInto(M: Atom, message: string, channel: string | null, language: string): void {
+    if (!this.on || !message) return;
+    const names = Object.keys(this.channels);
+    let freq = this.frequency;
+    if (channel && names.length) {
+      if (channel === "department") channel = names[0];
+      if (!this.channels[channel]) return;
+      freq = FREQS[channel];
+    }
+    broadcast(this, M, message, language, freq);
+  }
+
   /** make_syndie(): turns a normal radio into a syndicate radio */
   makeSyndie(): void {
     if (this.keyslot instanceof Item) this.keyslot.qdel();
@@ -300,8 +316,7 @@ export function broadcast(source: Radio, speaker: Atom, text: string, language: 
 
 /** Humans: route ";" and ":e" etc through their headset (or a radio in hand, or the intercom next to them) */
 export function talkIntoRadio(h: Human, text: string, key: string, language: string): boolean {
-  // a headset, or failing that something built in (the antenna mutation)
-  const ears = h.slots.ears instanceof Radio ? (h.slots.ears as Radio) : (h.contents.find((c) => c instanceof Radio && (c as Radio & { internal?: boolean }).internal) as Radio | undefined) ?? null;
+  const ears = h.slots.ears instanceof Radio ? (h.slots.ears as Radio) : null;
   const handRadio = [h.getActiveHeld(), h.getInactiveHeld()].find((i) => i instanceof Radio) as Radio | undefined;
   if (key === "intercom") {
     const ic = [...world.inRange(h, 1)].find((a) => a instanceof Radio && a.isType("/obj/item/radio/intercom")) as Radio | undefined;

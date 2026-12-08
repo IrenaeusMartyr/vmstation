@@ -83,6 +83,9 @@ test("minebot radio and access", async () => {
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
   const bot = world.spawn<any>("/mob/living/simple_animal/hostile/mining_drone", here);
-  assert.ok(bot.radio?.channels.Supply, "on the supply channel");
+  // The mining radio implant won't go into a minebot (it isn't healable), but living/radio() finds it in its contents
+  const imp = bot.contents.find((c: any) => c.isType("/obj/item/implant/radio/mining"));
+  assert.ok(imp?.radio.channels.Supply, "on the supply channel");
+  assert.equal(bot.implants.length, 0, "not implanted");
   assert.ok(bot.getIdCard()?.access.length > 0, "a miner's access");
 });

@@ -248,6 +248,9 @@ export class Item extends Obj {
   pickup(user: Mob) {
     if (this.pickupSound) this.playSound(this.pickupSound, 30, true);
   }
+  /** on_mob_death(): the mob carrying it died */
+  onMobDeath(_L: Mob, _gibbed: boolean): void {}
+
   /** dropped or unequipped */
   dropped(user: Mob) {
     if (this.dropSound) this.playSound(this.dropSound, 30, true);

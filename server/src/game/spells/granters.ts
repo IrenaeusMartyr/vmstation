@@ -287,22 +287,21 @@ export class SpellImplant extends Implant {
   /** Make the spell robeless on implanting */
   autorobeless = true;
   spell: Spell | null = null;
-  /** The spell to make, set by whoever made the implant (admins) */
-  spellType: string | null = null;
-  override implant(target: Human, user: Mob | null, silent = false): boolean {
-    if (!this.spell && this.spellType) this.spell = createSpell(this.spellType);
+  override implant(target: Living, user: Mob | null = null, silent = false, force = false): boolean {
+    if (!super.implant(target, user, silent, force)) return false;
+    // Still implanted, but with no spell to give
     if (!this.spell) return false;
-    if (!super.implant(target, user, silent)) return false;
     if (this.autorobeless && this.spell.clothesReq) this.spell.clothesReq = false;
     addSpell(target, this.spell);
     return true;
   }
-  override onRemove(target: Human) {
+  override removed(target: Living, silent = false, special = 0): boolean {
+    if (!super.removed(target, silent, special)) return false;
     if (this.spell) removeSpell(target, this.spell.type);
-    if (target.stat !== Stat.Dead) target.toChat(`<span class='boldnotice'>The knowledge of how to cast ${e(this.spell?.name ?? "magic")} slips out from your mind.</span>`);
-    this.spell = null;
+    if (target.stat !== Stat.Dead && !silent) target.toChat(`<span class='boldnotice'>The knowledge of how to cast ${e(this.spell?.name ?? "")} slips out from your mind.</span>`);
+    return true;
   }
-  getData() {
+  override getData() {
     return `<b>Implant Specifications:</b><BR><b>Name:</b> Spell Implant<BR><b>Life:</b> 4 hours after death of host<BR><b>Implant Details:</b> <BR><b>Function:</b> ${this.spell ? `Allows a non-wizard to cast ${e(this.spell.name)} as if they were a wizard.` : "None"}`;
   }
 }

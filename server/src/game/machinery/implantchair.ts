@@ -100,17 +100,17 @@ export class ImplantChair extends OccupantMachine {
   /** implant_action(): a fresh implant (or organ) of the chair's type */
   async implantAction(m: Living, _user: Mob | null): Promise<boolean> {
     const path = typePath(this.implantType);
-    if (!path || !(m instanceof Human)) return false;
+    if (!path) return false;
     const i = world.spawn<Item>(path, null);
     if (i instanceof Implant) {
-      if (i.implant(m, null)) {
+      if (i.implant(m)) {
         this.visibleMessage(`<span class='warning'>${e(m.name)} has been implanted by ${e(this.name)}.</span>`);
         return true;
       }
       i.qdel();
       return false;
     }
-    if (i instanceof Organ) {
+    if (i instanceof Organ && m instanceof Human) {
       insertOrgan(m, i, null);
       this.visibleMessage(`<span class='warning'>${e(m.name)} has been implanted by ${e(this.name)}.</span>`);
       return true;

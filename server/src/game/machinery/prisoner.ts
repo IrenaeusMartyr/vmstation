@@ -7,7 +7,7 @@ import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Computer } from "./computer";
 import { openUI, type UIHost } from "../ui";
-import { ChemImplant, TrackingImplant } from "../items/implants";
+import { ChemImplant, TrackingImplant, trackedChemImplants, trackedImplants } from "../items/implants";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
 import { Stat } from "../../engine/mob";
@@ -33,13 +33,13 @@ export class PrisonerConsole extends Computer implements UIHost {
     return super.attackBy(item, user);
   }
   uiData() {
-    const chem = [...world.instancesOf(ChemImplant)].filter((a) => !!a.imp && !a.imp.destroyed);
-    const track = [...world.instancesOf(TrackingImplant)].filter((a) => !!a.imp && !a.imp.destroyed);
+    const chem = [...trackedChemImplants].filter((a) => !!a.impIn && !a.impIn.destroyed);
+    const track = [...trackedImplants].filter((a) => !!a.impIn && !a.impIn.destroyed);
     return {
       authenticated: this.authenticated,
-      chem: chem.map((c) => ({ id: c.id, host: c.imp!.realName, units: Math.round(c.chems.total) })),
+      chem: chem.map((c) => ({ id: c.id, host: c.impIn!.realName, units: Math.round(c.reagents.total) })),
       track: track.map((t) => {
-        const h = t.imp!;
+        const h = t.impIn!;
         const turf = h.getTurf();
         return { id: t.id, host: h.realName, loc: turf ? turf.area?.name ?? "Unknown" : "Unknown", health: h.stat === Stat.Dead ? "Deceased" : Math.round(h.health) };
       }),
@@ -58,17 +58,17 @@ export class PrisonerConsole extends Computer implements UIHost {
       case "inject": {
         const c = world.get(Number(params.id));
         const n = Math.max(1, Math.min(10, Number(params.amount) || 1));
-        if (!(c instanceof ChemImplant) || !c.imp) return false;
-        log(LogCategory.Attack, `${user.ckey} remotely injected ${c.imp.ckey ?? c.imp.name} with ${n}u from a chem implant`);
-        c.inject(n);
+        if (!(c instanceof ChemImplant) || !c.impIn) return false;
+        log(LogCategory.Attack, `${user.ckey} remotely injected ${c.impIn.ckey ?? c.impIn.name} with ${n}u from a chem implant`);
+        c.activate(n);
         return true;
       }
       case "warn": {
         const t = world.get(Number(params.id));
         const msg = String(params.text ?? "").replace(/[<>]/g, "").trim().slice(0, 200);
-        if (!(t instanceof TrackingImplant) || !t.imp || !msg) return false;
-        t.imp.toChat(`<span class='boldnotice'>You hear a voice in your head saying: '${escapeHtml(msg)}'</span>`);
-        log(LogCategory.Say, `${user.ckey} sent an implant message to ${t.imp.ckey ?? t.imp.name}: ${msg}`);
+        if (!(t instanceof TrackingImplant) || !t.impIn || !msg) return false;
+        t.impIn.toChat(`<span class='boldnotice'>You hear a voice in your head saying: '${escapeHtml(msg)}'</span>`);
+        log(LogCategory.Say, `${user.ckey} sent an implant message to ${t.impIn.ckey ?? t.impIn.name}: ${msg}`);
         return true;
       }
       case "goal":

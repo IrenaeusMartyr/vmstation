@@ -774,7 +774,7 @@ export class TrueDevil extends Carbon {
   isAdvancedToolUser() {
     return true;
   }
-  isLiterate() {
+  override isLiterate() {
     return true;
   }
   /** canUseTopic(): only whether it can act and reach */

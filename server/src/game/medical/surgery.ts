@@ -39,7 +39,7 @@ import { embeddedIn, removeEmbeddedFromLimb } from "../mobs/embedding";
 import { zombieInfect } from "../mobs/zombies";
 import { gainTrauma, gainTraumaType, cureAllTraumas } from "./traumas";
 import { brainwash, unbrainwash } from "../antag/brainwashing";
-import { Implant, implantsOf } from "../items/implants";
+import { ImplantCase, type Implant } from "../items/implants";
 import { REAGENTS, reagentName } from "../reagents/holder";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -799,20 +799,21 @@ registerStep("/datum/surgery_step/heal", {
 // implant_removal.dm
 registerStep("/datum/surgery_step/extract_implant", {
   preop: (s, user, target, zone) => {
-    const I = target instanceof Human ? implantsOf(target)[0] ?? null : null;
+    const I = target.implants[0] ?? null;
     s.data.I = I;
     if (I) displayResults(user, target, `<span class='notice'>You begin to extract ${e(I.name)} from ${e(target.name)}'s ${zone}...</span>`, `${e(user.name)} begins to extract ${e(I.name)} from ${e(target.name)}'s ${zone}.`, `${e(user.name)} begins to extract something from ${e(target.name)}'s ${zone}.`);
     else displayResults(user, target, `<span class='notice'>You look for an implant in ${e(target.name)}'s ${zone}...</span>`, `${e(user.name)} looks for an implant in ${e(target.name)}'s ${zone}.`, `${e(user.name)} looks for something in ${e(target.name)}'s ${zone}.`);
   },
   success: (s, user, target, zone) => {
     const I = s.data.I as Implant | null;
-    if (I && I.loc === target) {
+    if (I && !I.destroyed) {
       displayResults(user, target, `<span class='notice'>You successfully remove ${e(I.name)} from ${e(target.name)}'s ${zone}.</span>`, `${e(user.name)} successfully removes ${e(I.name)} from ${e(target.name)}'s ${zone}!`, `${e(user.name)} successfully removes something from ${e(target.name)}'s ${zone}!`);
-      I.removed(target as Human);
-      const isCase = (c: unknown): c is Item & { implantInside(): Implant | null } => c instanceof Item && c.isType("/obj/item/implantcase");
+      I.removed(target);
+      const isCase = (c: unknown): c is ImplantCase => c instanceof ImplantCase;
       let box = user.held.find(isCase) ?? null;
-      if (!box) box = (target.getTurf()?.contents.find(isCase) as (Item & { implantInside(): Implant | null }) | undefined) ?? null;
-      if (box && !box.implantInside()) {
+      if (!box) box = target.getTurf()?.contents.find(isCase) ?? null;
+      if (box && !box.imp) {
+        box.imp = I;
         I.forceMove(box);
         box.updateIcon();
         displayResults(user, target, `<span class='notice'>You place ${e(I.name)} into ${e(box.name)}.</span>`, `${e(user.name)} places ${e(I.name)} into ${e(box.name)}!`, `${e(user.name)} places it into ${e(box.name)}!`);
@@ -1362,7 +1363,7 @@ CAN_START.set("/datum/surgery/advanced/bioware", (_u, t, base) => {
   return !biowareOf(t).some((b) => b.modType === want);
 });
 // abductor/equipment/abduction_surgery.dm: only abductors (or someone with their recall implant) know it
-CAN_START.set("/datum/surgery/organ_extraction", (u) => u instanceof Human && (u.speciesId === "abductor" || implantsOf(u).some((i) => i.isType("/obj/item/implant/abductor"))));
+CAN_START.set("/datum/surgery/organ_extraction", (u) => u instanceof Human && (u.speciesId === "abductor" || u.implants.some((i) => i.isType("/obj/item/implant/abductor"))));
 registerStep("/datum/surgery_step/extract_organ", {
   preop: (s, user, target) => {
     const types = ["/obj/item/organ/heart"];

@@ -14,6 +14,7 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
+import { SSobj } from "../../controllers/subsystems";
 import { AntagDatum, AntagTeam, allTeams, printPlayer, printObjectives, registerAntag } from "./antag";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { Objective } from "./objective";
@@ -771,23 +772,28 @@ export class RecallImplant extends Implant {
   override type = "/obj/item/implant/abductor";
   home: (Atom & { retrieve(target: Living, ignoreBuckle?: boolean): void }) | null = null;
   cooldown = 30;
-  override activate() {
+  override activate(cause?: unknown) {
+    super.activate(cause);
     if (this.cooldown === 30) {
-      if (this.imp) this.home?.retrieve(this.imp, true);
+      if (this.impIn) this.home?.retrieve(this.impIn, true);
       this.cooldown = 0;
-      const tick = () => {
-        if (this.destroyed) return;
-        if (this.cooldown < 30) {
-          this.cooldown++;
-          if (this.cooldown < 30) this.addTimer(tick, 10);
-        }
-      };
-      this.addTimer(tick, 10);
-    } else this.imp?.toChat(`<span class='warning'>You must wait ${30 - this.cooldown} seconds to use ${e(this.name)} again!</span>`);
+      SSobj.processing.add(this);
+    } else this.impIn?.toChat(`<span class='warning'>You must wait ${30 - this.cooldown} seconds to use ${e(this.name)} again!</span>`);
   }
-  override implant(target: Human, user: Mob | null, silent = false): boolean {
-    if (!super.implant(target, user, silent)) return false;
-    const team = target.mind?.hasAntagDatum(AbductorAntag)?.getTeam();
+  /** process(): a tick of SSobj towards the next recall */
+  process() {
+    if (this.cooldown < 30) {
+      this.cooldown++;
+      if (this.cooldown === 30) SSobj.processing.delete(this);
+    }
+  }
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
+  }
+  override implant(target: Living, user: Mob | null = null, silent = false, force = false): boolean {
+    if (!super.implant(target, user, silent, force)) return false;
+    const team = target instanceof Human ? target.mind?.hasAntagDatum(AbductorAntag)?.getTeam() : null;
     if (team) this.home = getAbductorConsole(team.teamNumber)?.pad ?? null;
     if (!this.home) {
       const consoles = [...abductorConsoles].filter((c) => !c.destroyed);
