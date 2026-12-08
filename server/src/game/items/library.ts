@@ -13,15 +13,28 @@ import { openUI, updateUIs } from "../ui";
 import { db } from "../../database/db";
 import { SSticker } from "../ticker";
 import { log, LogCategory } from "../../log";
-import { prob, rand, pick } from "../util";
+import { prob, rand } from "../util";
+import { prompts } from "../input";
+import { MAX_MESSAGE_LEN } from "../speech";
+import { religion } from "../religion/religion";
 import { newsNetwork } from "../machinery/newscaster";
 import { Book, Paper } from "./paperwork";
+import { addFingerprint } from "../forensics";
 
-const PRINTER_COOLDOWN = 60_000;
+/** Deciseconds between prints */
+const PRINTER_COOLDOWN = 60;
+const MAX_NAME_LEN = 42;
+const SEARCH_CATEGORIES = ["Any", "Fiction", "Non-Fiction", "Adult", "Reference", "Religion"];
+const UPLOAD_CATEGORIES = ["Fiction", "Non-Fiction", "Adult", "Reference", "Religion", "Technical"];
 const e = escapeHtml;
-/** a browse() link: data-act is the action, data-p its params, data-prompt asks for a value first */
-function link(label: string, act: string, params: Record<string, unknown> = {}, prompt?: string) {
-  return `<a href='#' data-act='${e(act)}' data-p='${e(JSON.stringify(params))}'${prompt ? ` data-prompt='${e(prompt)}'` : ""}>${label}</a>`;
+/** sanitize(): HTML-encoded */
+const sanitize = (text: string | null) => e(text ?? "");
+/** A number as BYOND prints it, to six significant digits */
+const num2text = (n: number) => String(Number(n.toPrecision(6)));
+
+/** a browse() link: data-act is the action, data-p its params */
+function link(label: string, act: string, params: Record<string, unknown> = {}) {
+  return `<a href='#' data-act='${e(act)}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
 }
 
 // ---- the library visitor console (/obj/machinery/computer/libraryconsole) ----
@@ -39,9 +52,9 @@ export class LibraryConsole extends Computer implements UIHost {
     let dat = "";
     if (this.screenstate === 0) {
       dat += "<h2>Search Settings</h2><br>";
-      dat += `${link(`Filter by Title: ${e(this.title)}`, "settitle", {}, "Enter a title to search for:")}<br>`;
-      dat += `${link(`Filter by Category: ${e(this.category)}`, "setcategory", {}, "Choose a category to search for: Any, Fiction, Non-Fiction, Adult, Reference, Religion")}<br>`;
-      dat += `${link(`Filter by Author: ${e(this.author)}`, "setauthor", {}, "Enter an author to search for:")}<br>`;
+      dat += `${link(`Filter by Title: ${this.title}`, "settitle")}<br>`;
+      dat += `${link(`Filter by Category: ${this.category}`, "setcategory")}<br>`;
+      dat += `${link(`Filter by Author: ${this.author}`, "setauthor")}<br>`;
       dat += `${link("[Start Search]", "search")}<br>`;
     } else {
       const r = this.results;
@@ -63,17 +76,30 @@ export class LibraryConsole extends Computer implements UIHost {
   private async refresh() {
     this.results = await db.listBooks(this.author, this.title, this.category, this.searchPage * 20, 20).catch(() => null);
   }
-  async uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
-    const v = typeof params.value === "string" ? params.value.slice(0, 100) : "";
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     switch (action) {
-      case "settitle": this.title = v; break;
-      case "setcategory": this.category = ["Any", "Fiction", "Non-Fiction", "Adult", "Reference", "Religion"].find((c) => c.toLowerCase() === v.trim().toLowerCase()) ?? "Any"; break;
-      case "setauthor": this.author = v; break;
-      case "search": this.screenstate = 1; this.searchPage = 0; await this.refresh(); break;
+      case "settitle": {
+        const newtitle = await prompts.text(user, "", "Enter a title to search for:", MAX_MESSAGE_LEN);
+        this.title = newtitle ? sanitize(newtitle) : "";
+        break;
+      }
+      case "setcategory": {
+        const newcategory = await prompts.choose(user, "Choose a category to search for:", SEARCH_CATEGORIES);
+        this.category = newcategory ? sanitize(newcategory) : "Any";
+        break;
+      }
+      case "setauthor": {
+        const newauthor = await prompts.text(user, "", "Enter an author to search for:", MAX_MESSAGE_LEN);
+        this.author = newauthor ? sanitize(newauthor) : "";
+        break;
+      }
+      // The page stays where it was from the last search
+      case "search": this.screenstate = 1; await this.refresh(); break;
       case "bookpagecount": this.searchPage = Math.max(0, Math.floor(Number(params.page) || 0)); await this.refresh(); break;
       case "back": this.screenstate = 0; break;
       default: return false;
     }
+    addFingerprint(this, user);
     return true;
   }
 }
@@ -94,6 +120,8 @@ export class BookManagement extends Computer implements UIHost {
   cooldown = 0;
   archive: any[] | null = null;
   nextBorrow = 1;
+  /** The scanner it found for uploads, kept once found */
+  scanner: LibraryScanner | null = null;
   uiKind = "browse";
   uiSize: [number, number] = [600, 400];
 
@@ -106,10 +134,9 @@ export class BookManagement extends Computer implements UIHost {
     return null;
   }
 
-  uiData() {
+  uiData(user: Mob) {
     const back = `${link("(Return to main menu)", "switchscreen", { s: 0 })}<br>`;
     let dat = "";
-    const minutes = () => Math.floor(world.time / 600);
     switch (this.screenstate) {
       case 0:
         dat += `${link("1. View General Inventory", "switchscreen", { s: 1 })}<br>`;
@@ -120,6 +147,10 @@ export class BookManagement extends Computer implements UIHost {
         dat += `${link("6. Upload Scanned Title to Newscaster", "switchscreen", { s: 6 })}<br>`;
         dat += `${link("7. Print Corporate Materials", "switchscreen", { s: 7 })}<br>`;
         if (this.emagged) dat += `${link("8. Access the Forbidden Lore Vault", "switchscreen", { s: 8 })}<br>`;
+        if (this.arcanecheckout) {
+          this.printForbiddenLore(user);
+          this.arcanecheckout = false;
+        }
         break;
       case 1:
         dat += "<h3>Inventory</h3><br>";
@@ -131,18 +162,19 @@ export class BookManagement extends Computer implements UIHost {
         for (const b of this.checkouts) {
           const taken = Math.round((world.time - b.getdate) / 600);
           const due = (b.duedate - world.time) / 600;
-          const dueText = due <= 0 ? `<font color=red><b>(OVERDUE)</b> ${due.toFixed(1)}</font>` : String(Math.round(due));
-          dat += `"${e(b.bookname)}", Checked out to: ${e(b.mobname)}<br>--- Taken: ${taken} minutes ago, Due: in ${dueText} minutes<br>`;
+          const dueText = due <= 0 ? `<font color=red><b>(OVERDUE)</b> ${num2text(due)}</font>` : String(Math.round(due));
+          dat += `"${b.bookname}", Checked out to: ${b.mobname}<br>--- Taken: ${taken} minutes ago, Due: in ${dueText} minutes<br>`;
           dat += `${link("(Check In)", "checkin", { id: b.id })}<br><br>`;
         }
         dat += back;
         break;
       case 3:
         dat += "<h3>Check Out a Book</h3><br>";
-        dat += `Book: ${e(this.bufferBook)} ${link("[Edit]", "editbook", {}, "Enter the book's title:")}<br>`;
-        dat += `Recipient: ${e(this.bufferMob)} ${link("[Edit]", "editmob", {}, "Enter the recipient's name:")}<br>`;
-        dat += `Checkout Date : ${minutes()}<br>`;
-        dat += `Due Date: ${minutes() + this.checkoutperiod}<br>`;
+        dat += `Book: ${this.bufferBook} ${link("[Edit]", "editbook")}<br>`;
+        dat += `Recipient: ${this.bufferMob} ${link("[Edit]", "editmob")}<br>`;
+        // The original adds the period's minutes to deciseconds for the due date
+        dat += `Checkout Date : ${num2text(world.time / 600)}<br>`;
+        dat += `Due Date: ${num2text((world.time + this.checkoutperiod) / 600)}<br>`;
         dat += `(Checkout Period: ${this.checkoutperiod} minutes) (${link("+", "increasetime")}/${link("-", "decreasetime")})`;
         dat += `${link("(Commit Entry)", "checkout")}<br>`;
         dat += back;
@@ -153,7 +185,7 @@ export class BookManagement extends Computer implements UIHost {
         else {
           const pages = Math.max(1, Math.ceil(this.archive.length / 250));
           const p = Math.min(Math.max(1, this.page), pages);
-          dat += `${link("(Order book by SS<sup>13</sup>BN)", "orderbyid", {}, "Enter your order:")}<br><br>`;
+          dat += `${link("(Order book by SS<sup>13</sup>BN)", "orderbyid")}<br><br>`;
           dat += "<table><tr><td>AUTHOR</td><td>TITLE</td><td>CATEGORY</td><td></td></tr>";
           for (const b of this.archive.slice((p - 1) * 250, p * 250)) dat += `<tr><td>${e(b.author)}</td><td>${e(b.title)}</td><td>${e(b.category)}</td><td>${link("[Order]", "targetid", { id: b.id })}</td></tr>`;
           dat += `<tr><td>${link("&lt;&lt;&lt;&lt;", "page", { page: Math.max(1, p - 1) })}</td><td></td><td></td><td>${link("&gt;&gt;&gt;&gt;", "page", { page: Math.min(pages, p + 1) })}</td></tr></table>`;
@@ -163,26 +195,28 @@ export class BookManagement extends Computer implements UIHost {
       }
       case 5: {
         dat += "<h3>Upload a New Title</h3>";
-        const s = this.findScanner();
+        this.scanner ??= this.findScanner();
+        const s = this.scanner;
         if (!s) dat += "<font color=red>No scanner found within wireless network range.</font><br>";
         else if (!s.cache) dat += "<font color=red>No data found in scanner memory.</font><br>";
         else {
           if (!s.cache.author) s.cache.author = "Anonymous";
           dat += "<tt>Data marked for upload...</tt><br>";
-          dat += `<tt>Title: </tt>${e(s.cache.title || s.cache.name)}<br>`;
-          dat += `<tt>Author: </tt>${link(e(s.cache.author), "setauthor", {}, "Enter the author's name:")}<br>`;
-          dat += `<tt>Category: </tt>${link(e(this.uploadCategory), "setcategory", {}, "Choose a category: Fiction, Non-Fiction, Adult, Reference, Religion, Technical")}<br>`;
-          dat += `<a href='#' data-act='upload' data-p='{}' data-confirm='Are you certain you wish to upload this title to the Archive?'>[Upload]</a><br>`;
+          dat += `<tt>Title: </tt>${s.cache.name}<br>`;
+          dat += `<tt>Author: </tt>${link(s.cache.author, "setauthor")}<br>`;
+          dat += `<tt>Category: </tt>${link(this.uploadCategory, "setcategory")}<br>`;
+          dat += `${link("[Upload]", "upload")}<br>`;
         }
         dat += back;
         break;
       }
       case 6: {
         dat += "<h3>Post Title to Newscaster</h3>";
-        const s = this.findScanner();
+        this.scanner ??= this.findScanner();
+        const s = this.scanner;
         if (!s) dat += "<font color=red>No scanner found within wireless network range.</font><br>";
         else if (!s.cache) dat += "<font color=red>No data found in scanner memory.</font><br>";
-        else dat += `<tt>Post ${e(s.cache.title || s.cache.name)} to station newscasters?</tt>${link("[Post]", "newspost")}<br>`;
+        else dat += `<tt>Post ${s.cache.name} to station newscasters?</tt>${link("[Post]", "newspost")}<br>`;
         dat += back;
         break;
       }
@@ -201,7 +235,7 @@ export class BookManagement extends Computer implements UIHost {
   }
 
   override emagAct(_user: Mob | null) {
-    if (this.emagged) return false;
+    if (!this.density || this.emagged) return false;
     this.emagged = true;
     return true;
   }
@@ -218,75 +252,101 @@ export class BookManagement extends Computer implements UIHost {
   }
 
   async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    const v = typeof params.value === "string" ? params.value : "";
     switch (action) {
+      case "page":
+        if (this.screenstate === 4) this.page = Math.floor(Number(params.page) || 0);
+        break;
       case "switchscreen":
         this.screenstate = Math.min(8, Math.max(0, Math.floor(Number(params.s) || 0)));
         if (this.screenstate === 4 && !this.archive) this.archive = (await db.listBooks("", "", "Any", 0, 100_000).catch(() => null))?.rows ?? null;
         break;
-      case "page": this.page = Math.max(1, Math.floor(Number(params.page) || 1)); break;
+      // The lore comes out when the main menu shows next
       case "arccheckout":
+        if (this.emagged) this.arcanecheckout = true;
         this.screenstate = 0;
-        if (this.emagged) this.printForbiddenLore(user);
         break;
       case "increasetime": this.checkoutperiod++; break;
       case "decreasetime": this.checkoutperiod = Math.max(1, this.checkoutperiod - 1); break;
-      case "editbook": this.bufferBook = v.slice(0, 1024); break;
-      case "editmob": this.bufferMob = v.slice(0, 42); break;
+      case "editbook": this.bufferBook = sanitize(await prompts.text(user, "", "Enter the book's title:", MAX_MESSAGE_LEN)).slice(0, MAX_MESSAGE_LEN); break;
+      case "editmob": this.bufferMob = sanitize(await prompts.text(user, "", "Enter the recipient's name:", MAX_NAME_LEN)).slice(0, MAX_NAME_LEN); break;
+      // Sanitised again on the way in, as the original
       case "checkout":
-        this.checkouts.push({ id: this.nextBorrow++, bookname: this.bufferBook, mobname: this.bufferMob, getdate: world.time, duedate: world.time + this.checkoutperiod * 600 });
+        this.checkouts.push({ id: this.nextBorrow++, bookname: sanitize(this.bufferBook), mobname: sanitize(this.bufferMob), getdate: world.time, duedate: world.time + this.checkoutperiod * 600 });
         break;
       case "checkin": this.checkouts = this.checkouts.filter((b) => b.id !== Number(params.id)); break;
       case "delbook": this.inventory = this.inventory.filter((b) => b.id !== Number(params.id)); break;
-      case "setauthor": { const s = this.findScanner(); if (s?.cache && v.trim()) s.cache.author = v.slice(0, 1024); break; }
+      case "setauthor": {
+        const newauthor = sanitize(await prompts.text(user, "", "Enter the author's name: ", MAX_MESSAGE_LEN)).slice(0, MAX_MESSAGE_LEN);
+        if (newauthor && this.scanner?.cache) this.scanner.cache.author = newauthor;
+        break;
+      }
       case "setcategory": {
-        const c = ["Fiction", "Non-Fiction", "Adult", "Reference", "Religion", "Technical"].find((x) => x.toLowerCase() === v.trim().toLowerCase());
-        if (c) this.uploadCategory = c;
+        const newcategory = await prompts.choose(user, "Choose a category: ", UPLOAD_CATEGORIES);
+        if (newcategory) this.uploadCategory = newcategory;
         break;
       }
       case "upload": {
-        const s = this.findScanner();
-        if (!s?.cache) return false;
-        const b = s.cache;
-        await db.addBook(b.author || "Anonymous", b.title || b.name, b.content, this.uploadCategory, user.ckey ?? "", SSticker.roundId);
-        log(LogCategory.Game, `${user.ckey}/${user.name} has uploaded the book titled ${b.title || b.name}, ${b.content.length} signs`);
+        const b = this.scanner?.cache;
+        if (!b) break;
+        if ((await prompts.choose(user, "Are you certain you wish to upload this title to the Archive?", ["Confirm", "Abort"])) !== "Confirm") break;
+        const ok = await db.addBook(b.author, b.name, b.content, this.uploadCategory, user.ckey ?? "", SSticker.roundId).then(() => true, () => false);
+        if (!ok) {
+          await prompts.alert(user, "Database error encountered uploading to Archive", "", ["Ok"]);
+          return true;
+        }
+        log(LogCategory.Game, `${user.ckey ?? user.name} has uploaded the book titled ${b.name}, ${b.content.length} signs`);
         this.archive = null;
-        user.toChat("<span class='notice'>Upload Complete. Uploaded title will be unavailable for printing for a short period</span>");
+        await prompts.alert(user, "Upload Complete. Uploaded title will be unavailable for printing for a short period", "", ["Ok"]);
         break;
       }
+      // The book's name goes in as the article's author
       case "newspost": {
-        const s = this.findScanner();
-        if (!s?.cache) return false;
+        const b = this.scanner?.cache;
+        if (!b) break;
         if (!newsNetwork.channels.some((c) => c.name === "Nanotrasen Book Club")) newsNetwork.createChannel("Nanotrasen Book Club", "Library", false);
-        newsNetwork.submitArticle(s.cache.content, s.cache.title || s.cache.name, "Nanotrasen Book Club");
-        user.toChat("<span class='notice'>Upload complete. Your uploaded title is now available on station newscasters.</span>");
+        newsNetwork.submitArticle(b.content, b.name, "Nanotrasen Book Club");
+        await prompts.alert(user, "Upload complete. Your uploaded title is now available on station newscasters.", "", ["Ok"]);
         break;
       }
-      case "orderbyid":
-        if (this.cooldown > Date.now()) { this.say("Printer unavailable. Please allow a short time before attempting to print."); break; }
-        if (Number.isInteger(Number(v)) && Number(v) > 0) await this.printBook(Number(v));
+      case "orderbyid": {
+        if (this.cooldown > world.time) {
+          this.say("Printer unavailable. Please allow a short time before attempting to print.");
+          break;
+        }
+        const orderid = await prompts.num(user, "", "Enter your order:");
+        if (orderid && Number.isInteger(orderid)) await this.printBook(orderid);
         break;
+      }
       case "targetid": await this.printBook(Number(params.id)); break;
       case "printbible":
-        if (this.cooldown < Date.now()) {
-          world.spawn("/obj/item/storage/book/bible", this.getTurf());
-          this.cooldown = Date.now() + PRINTER_COOLDOWN;
+        if (this.cooldown < world.time) {
+          const B = world.spawn<Item & { deityName?: string }>("/obj/item/storage/book/bible", this.loc);
+          // The chaplain's choice of holy book
+          if (religion.bibleIconState && religion.bibleItemState) {
+            B.iconState = religion.bibleIconState;
+            B.itemState = religion.bibleItemState;
+            B.name = religion.bibleName ?? B.name;
+            B.deityName = religion.deity ?? B.deityName;
+          }
+          this.cooldown = world.time + PRINTER_COOLDOWN;
         } else this.say("Printer currently unavailable, please wait a moment.");
         break;
       case "printposter":
-        if (this.cooldown < Date.now()) {
-          world.spawn("/obj/item/poster/random_official", this.getTurf());
-          this.cooldown = Date.now() + PRINTER_COOLDOWN;
+        if (this.cooldown < world.time) {
+          world.spawn("/obj/item/poster/random_official", this.loc);
+          this.cooldown = world.time + PRINTER_COOLDOWN;
         } else this.say("Printer currently unavailable, please wait a moment.");
         break;
       default: return false;
     }
+    addFingerprint(this, user);
     return true;
   }
 
+  /** targetid: a book from the archive by its SS13BN */
   async printBook(id: number) {
-    if (this.cooldown > Date.now()) return this.say("Printer unavailable. Please allow a short time before attempting to print.");
-    this.cooldown = Date.now() + PRINTER_COOLDOWN;
+    if (this.cooldown > world.time) return this.say("Printer unavailable. Please allow a short time before attempting to print.");
+    this.cooldown = world.time + PRINTER_COOLDOWN;
     const row = await db.getBook(id).catch(() => null);
     if (!row) return this.say("PRINTER ERROR! Failed to print document (0x0000000F)");
     const b = world.spawn<Book>("/obj/item/book", this.getTurf());
@@ -302,7 +362,7 @@ export class BookManagement extends Computer implements UIHost {
     if (item instanceof BarcodeScanner) {
       item.computer = this;
       user.toChat(`${e(item.name)}'s associated machine has been set to ${e(this.name)}.`);
-      this.visibleMessage(`${e(this.name)} lets out a low, short blip.`);
+      this.audibleMessage(`${e(this.name)} lets out a low, short blip.`);
       return true;
     }
     return super.attackBy(item, user, params);
@@ -322,22 +382,25 @@ export class LibraryScanner extends Machinery implements UIHost {
     dat += this.cache ? `       ${link("[Clear Memory]", "clear")}<br><br>${link("[Remove Book]", "eject")}` : "<br>";
     return { html: dat };
   }
-  uiAct(_user: Mob, action: string) {
-    if (action === "scan") this.cache = this.contents.find((c): c is Book => c instanceof Book) ?? this.cache;
-    else if (action === "clear") this.cache = null;
+  uiAct(user: Mob, action: string) {
+    if (action === "scan") {
+      const B = this.contents.find((c): c is Book => c instanceof Book);
+      if (B) this.cache = B;
+    } else if (action === "clear") this.cache = null;
     else if (action === "eject") for (const b of this.contents.filter((c) => c instanceof Book)) b.forceMove(this.getTurf());
     else return false;
+    addFingerprint(this, user);
     return true;
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item instanceof Book) {
-      user.unequip(item, true);
-      item.forceMove(this);
+      user.transferItemTo(item, this);
       return true;
     }
     return super.attackBy(item, user, params);
   }
   override attackHand(user: Mob) {
+    user.setMachine(this);
     openUI(user, this);
     return true;
   }
@@ -347,11 +410,12 @@ export class LibraryScanner extends Machinery implements UIHost {
 export class BookBinder extends Machinery {
   override type = "/obj/machinery/bookbinder";
   busy = false;
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+  override async attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item instanceof Paper) {
       this.bindBook(user, item);
       return true;
     }
+    if (await this.defaultUnfastenWrench(user, item)) return true;
     return super.attackBy(item, user, params);
   }
   bindBook(user: Mob, p: Paper) {
@@ -360,10 +424,9 @@ export class BookBinder extends Machinery {
       user.toChat("<span class='warning'>The book binder is busy. Please wait for completion of previous operation.</span>");
       return;
     }
-    user.unequip(p, true);
-    p.forceMove(this);
+    if (!user.transferItemTo(p, this)) return;
     user.visibleMessage(`${e(user.name)} loads some paper into ${e(this.name)}.`, `You load some paper into ${e(this.name)}.`);
-    this.visibleMessage(`${e(this.name)} begins to hum as it warms up its printing drums.`);
+    this.audibleMessage(`${e(this.name)} begins to hum as it warms up its printing drums.`);
     this.busy = true;
     this.addTimer(() => {
       this.busy = false;
@@ -392,17 +455,20 @@ export class BarcodeScanner extends Item {
   mode = 0;
   override attackSelf(user: Mob) {
     this.mode = (this.mode + 1) % 4;
-    user.toChat(`[${e(this.name)}] - Mode ${this.mode} : ${SCAN_MODES[this.mode]}<br>${this.computer ? "Computer has been associated with this unit." : "No associated computer found. Only local scans will function properly."}`);
+    user.toChat(`${e(this.name)} Status Display:`);
+    user.toChat(` - Mode ${this.mode} : ${SCAN_MODES[this.mode]}`);
+    user.toChat(this.computer ? "<font color=green>Computer has been associated with this unit.</font>" : "<font color=red>No associated computer found. Only local scans will function properly.</font>");
+    user.toChat("\n");
   }
 }
 
 // book/attackby(barcodescanner): what the scanner does to a book
 world.events.on("bookScanned", (book: Book, scanner: BarcodeScanner, user: Mob) => {
-  scanner.book = book;
-  if (scanner.mode === 0) return user.toChat(`${e(scanner.name)}'s screen flashes: 'Book stored in buffer.'`);
   if (!scanner.computer) return user.toChat(`${e(scanner.name)}'s screen flashes: 'No associated computer found!'`);
+  scanner.book = book;
   const c = scanner.computer;
-  if (scanner.mode === 1) {
+  if (scanner.mode === 0) user.toChat(`${e(scanner.name)}'s screen flashes: 'Book stored in buffer.'`);
+  else if (scanner.mode === 1) {
     c.bufferBook = book.name;
     user.toChat(`${e(scanner.name)}'s screen flashes: 'Book stored in buffer. Book title stored in associated computer buffer.'`);
   } else if (scanner.mode === 2) {
@@ -424,4 +490,3 @@ registerType("/obj/machinery/computer/bookmanagement", BookManagement);
 registerType("/obj/machinery/libraryscanner", LibraryScanner);
 registerType("/obj/machinery/bookbinder", BookBinder);
 registerType("/obj/item/barcodescanner", BarcodeScanner);
-void pick;
