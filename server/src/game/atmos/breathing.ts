@@ -156,7 +156,7 @@ export function breathe(C: Carbon) {
  * breathing tube). null with no internals; an empty mixture with internals that have run dry
  */
 export function getBreathFromInternal(C: Carbon, volumeNeeded: number): GasMixture | null {
-  const internal = C.internal as (Item & { air: GasMixture }) | null;
+  const internal = C.internal as (Item & { removeAirVolume(v: number): GasMixture | null }) | null;
   if (!internal) return null;
   const h = C as Human;
   const mask = h.slots?.wear_mask as (Item & { clothingFlags?: number }) | null | undefined;
@@ -165,10 +165,7 @@ export function getBreathFromInternal(C: Carbon, volumeNeeded: number): GasMixtu
     C.updateHud();
     return null;
   }
-  // remove_air_volume(): the share of the tank's air that fills volume_needed
-  const air = internal.air;
-  const out = air.remove(air.totalMoles() * Math.min(1, volumeNeeded / Math.max(air.volume, 0.0001)));
-  return out.totalMoles() > 0 ? out : new GasMixture(volumeNeeded);
+  return internal.removeAirVolume(volumeNeeded);
 }
 
 /** check_breath(): humans breathe through their lungs; other carbons by the carbon's own rules */

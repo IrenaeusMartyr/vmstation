@@ -59,6 +59,7 @@ import { deadchatBroadcast } from "./speech";
 import "./atmos/air";
 import "./atmos/breathing";
 import "./atmos/machines";
+import "./items/tanks";
 import "./atmos/airalarm";
 import "./atmos/firealarm";
 import "./machinery/firelock_frame";

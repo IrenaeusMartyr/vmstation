@@ -16,7 +16,7 @@ import { onSyndieBase, isStationLevel } from "../levels";
 import { onCentCom } from "../shuttle/emergency";
 import { minds, type Mind } from "../mind";
 import type { AntagDatum, AntagTeam } from "./antag";
-import { Tank } from "../atmos/machines";
+import { Tank } from "../items/tanks";
 import { Photo } from "../items/camera";
 import { Stack } from "../items/items";
 import { Storage } from "../items/storage";

@@ -287,9 +287,6 @@ export class Igniter extends Assembly {
     const location = this.getTurf();
     if (location) world.events.emit("heatSource", location, 1000);
     doSparks(2, this);
-    // Fitted to a tank: the tank bomb's moment of truth
-    const tank = this.pair?.loc as (Partial<{ ignite(): void }> & object) | null | undefined;
-    if (tank?.ignite) tank.ignite();
     return true;
   }
   override attackSelf(_user: Mob) {

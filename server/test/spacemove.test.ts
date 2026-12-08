@@ -39,9 +39,9 @@ test("space movement and jetpacks", async () => {
 
   // Jetpack: turn it on and fly wherever
   const jet = world.spawn<any>("/obj/item/tank/jetpack/oxygen", h.getTurf());
-  assert.ok(jet instanceof sm.Jetpack);
+  assert.ok(jet instanceof (await import("../src/game/items/tanks")).Jetpack);
   assert.ok(h.equipToSlot(jet, "back", true));
-  jet.attackSelf(h);
+  jet.actions.find((a: any) => a.name === "Toggle Jetpack")!.trigger();
   assert.ok(jet.on);
   const before = jet.air.totalMoles();
   h.nextStep = 0;

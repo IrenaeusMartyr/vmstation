@@ -18,7 +18,7 @@ import { Trait } from "../../engine/traits";
 import { PowerMachine, updateCableIconsOnTurf } from "./power";
 import { BROKEN, NOPOWER } from "../machinery/machinery";
 import { Projectile, fireProjectile } from "../combat/weapons";
-import { Tank } from "../atmos/machines";
+import { Tank } from "../items/tanks";
 import { airOf, airUpdate, SSair } from "../atmos/air";
 import { GasMixture, T0C } from "../atmos/gas";
 import { Living } from "../mobs/living";

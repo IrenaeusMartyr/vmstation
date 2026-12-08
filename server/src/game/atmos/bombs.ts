@@ -6,7 +6,7 @@ import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { Tank } from "./machines";
+import { Tank } from "../items/tanks";
 import { Assembly, AssemblyHolder, type PulseTarget } from "../items/assembly";
 import { SSobj } from "../../controllers/subsystems";
 import { registerUI } from "../ui";
