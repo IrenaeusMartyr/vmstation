@@ -8,6 +8,7 @@ test("parrots", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Intent } = await import("../src/engine/mob");
+  const { ParrotState } = await import("../src/game/mobs/animals/parrot");
   await bootGame();
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }
@@ -21,7 +22,7 @@ test("parrots", async () => {
   Math.random = () => 0;
   human.say("the supermatter is fine");
   assert.ok(poly.speechBuffer.includes("The supermatter is fine"), `learned (${JSON.stringify(poly.speechBuffer)})`);
-  poly.life(2);
+  poly.handleAutomatedSpeech();
   assert.ok(poly.speak.includes("The supermatter is fine"), "it's in the repertoire now");
   Math.random = realRandom;
 
@@ -43,8 +44,29 @@ test("parrots", async () => {
   // Provoked
   human.intent = Intent.Harm;
   poly.attackHand(human);
-  assert.equal(poly.state, "attack");
-  assert.equal(poly.interest, human);
+  assert.equal(poly.parrotState, ParrotState.Swoop | ParrotState.Attack);
+  assert.equal(poly.parrotInterest, human);
+  // Hurt, it flees instead and lets go of what it holds
+  poly.heldItem = pen;
+  pen.forceMove(poly);
+  poly.adjustBruteLoss(poly.health - 20);
+  poly.attackHand(human);
+  assert.equal(poly.parrotState, ParrotState.Swoop | ParrotState.Flee);
+  assert.ok(pen.loc?.isTurf() && !poly.heldItem, "dropped it fleeing");
+  poly.adjustBruteLoss(-100);
+
+  // Perched, it wakes after its sleep runs out and spots something small to take
+  human.intent = Intent.Help;
+  poly.parrotState = ParrotState.Perch;
+  poly.parrotPerch = null;
+  poly.parrotSleepDur = 1;
+  poly.handleAutomatedMovement();
+  assert.equal(poly.parrotState, ParrotState.Swoop | ParrotState.Steal);
+  assert.equal(poly.parrotSleepDur, poly.parrotSleepMax);
+  // An unknown state resets it to wandering
+  poly.parrotState = ParrotState.Wander | ParrotState.Flee;
+  poly.handleAutomatedMovement();
+  assert.equal(poly.parrotState, ParrotState.Wander);
 
   // Radio learning: one in ten of the half it hears
   const r = Math.random;
@@ -56,11 +78,12 @@ test("parrots", async () => {
   // The inventory: take the headset off and put one back
   poly.uiAct(human, "remove_inv");
   assert.equal(poly.ears, null);
-  assert.equal(poly.availableChannels.length, 0);
+  // The original never cleared its channels on taking the headset off
+  assert.deepEqual(poly.availableChannels, [":e"]);
   for (const h of [...human.held]) if (h) human.dropItem(h);
   const sec = world.spawn<any>("/obj/item/radio/headset/headset_sec", human.getTurf());
   human.putInHands(sec);
   poly.uiAct(human, "add_inv");
   assert.equal(poly.ears, sec);
-  assert.ok(poly.availableChannels.includes(":s"));
+  assert.deepEqual(poly.availableChannels, [":s"]);
 });

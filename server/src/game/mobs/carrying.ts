@@ -154,6 +154,10 @@ function humanCarry(carrier: Human, target: Living, lying: boolean, handsNeeded:
   buckleRider(carrier, target, { lying, riderMustHold: targetHandsNeeded > 0 });
   return true;
 }
+/** A parrot on the shoulder: human/buckle_mob() forced, with no hands needed either side */
+export function perchOnShoulder(carrier: Human, parrot: Living) {
+  return humanCarry(carrier, parrot, false, 0, 0);
+}
 export async function firemanCarry(carrier: Human, target: Human) {
   if (!canBeFiremanned(target)) return carrier.toChat(`<span class='warning'>You can't fireman carry ${e(target.name)} while they're standing!</span>`);
   carrier.visibleMessage(`<span class='notice'>${e(carrier.name)} starts lifting ${e(target.name)} onto their back...</span>`, `<span class='notice'>You start lifting ${e(target.name)} onto your back...</span>`);
