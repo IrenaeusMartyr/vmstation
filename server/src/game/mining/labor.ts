@@ -17,7 +17,6 @@ import { Living } from "../mobs/living";
 import { broadcast, FREQS, type Radio } from "../radio";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Stat } from "../../engine/mob";
-import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
 const link = (label: string, act: string) => `<a href='#' data-act='${act}'>${label}</a>`;
@@ -149,17 +148,16 @@ export class LaborClaimConsole extends MineralMachine implements UIHost {
   }
   moveShuttle(user: Mob) {
     if (!this.aloneInArea(user)) return user.toChat("<span class='warning'>Prisoners are only allowed to be released while alone.</span>");
-    const sh = SSshuttle.shuttles.get("laborcamp") ?? [...SSshuttle.shuttles.values()].find((s) => s.currentDock?.startsWith("laborcamp"));
-    if (!sh) return user.toChat("<span class='notice'>Shuttle not found.</span>");
-    if (sh.currentDock === "laborcamp_home") return user.toChat("<span class='notice'>Shuttle already at station.</span>");
-    if (!docks.has("laborcamp_home")) return user.toChat("<span class='notice'>No permission to dock could be granted.</span>");
-    log(LogCategory.Game, `${user.ckey} sent the labor shuttle home${this.emagged ? " (emagged console)" : ""}`);
-    if (!this.emagged && this.radio) broadcast(this.radio, this, "A prisoner has returned to the station. Minerals and Prisoner ID card ready for retrieval.", "galactic_common", FREQS.Security);
-    user.toChat("<span class='notice'>Shuttle received message and will be sent shortly.</span>");
-    this.addTimer(() => {
-      SSshuttle.moveToTransit(sh);
-      this.addTimer(() => SSshuttle.moveToDock(sh, "laborcamp_home"), 100);
-    }, 50);
+    // moveShuttle() never answers 3, and a refused request still reads as sent
+    switch (SSshuttle.moveShuttle("laborcamp", "laborcamp_home", true)) {
+      case 1:
+        return user.toChat("<span class='notice'>Shuttle not found.</span>");
+      case 2:
+        return user.toChat("<span class='notice'>Shuttle already at station.</span>");
+      default:
+        if (!this.emagged && this.radio) broadcast(this.radio, this, "A prisoner has returned to the station. Minerals and Prisoner ID card ready for retrieval.", "galactic_common", FREQS.Security);
+        user.toChat("<span class='notice'>Shuttle received message and will be sent shortly.</span>");
+    }
   }
 }
 
@@ -185,9 +183,18 @@ export class LaborPointsChecker extends MineralMachine {
 export class LaborOneWayConsole extends ShuttleConsole {
   override type = "/obj/machinery/computer/shuttle/labor/one_way";
   override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "move" && this.shuttle()?.currentDock === "laborcamp_away") {
-      user.toChat("<span class='warning'>Shuttle is already at the outpost!</span>");
-      return false;
+    if (action === "move") {
+      const M = this.shuttle();
+      if (!M) {
+        user.toChat("<span class='warning'>Cannot locate shuttle!</span>");
+        return false;
+      }
+      // The dock is compared by its name ("labor camp"), so this never stops anyone
+      const S = M.currentDock ? docks.get(M.currentDock) : undefined;
+      if (S?.name === "laborcamp_away") {
+        user.toChat("<span class='warning'>Shuttle is already at the outpost!</span>");
+        return false;
+      }
     }
     return super.uiAct(user, action, params);
   }

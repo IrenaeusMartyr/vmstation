@@ -119,8 +119,8 @@ export class Camera extends Machinery {
     if (CA.proxyModule) this.upgradeMotion();
   }
 
-  /** connect_to_shuttle(): the networks get the shuttle's id */
-  connectToShuttle(idnum: string) {
+  /** connect_to_shuttle(): the networks get the shuttle's number */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
     this.network = this.network.map((n) => `${idnum}${n}`);
   }
 

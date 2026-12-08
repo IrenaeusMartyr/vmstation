@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Obj } from "../../engine/obj";
+import { Obj, EMAGGED } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import type { Movable } from "../../engine/movable";
@@ -20,6 +20,9 @@ import type { GasMixture } from "../atmos/gas";
 import { OpenTurf } from "../turfs/turfs";
 import { readJson } from "../../util/json";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { isStationLevel } from "../levels";
+import { security, SEC_LEVELS } from "../announce";
+import type { Mob } from "../../engine/mob";
 
 const ANGLE: Record<number, number> = { [NORTH]: 0, [EAST]: 90, [SOUTH]: 180, [WEST]: 270 };
 const DIR_AT: Record<number, number> = { 0: NORTH, 90: EAST, 180: SOUTH, 270: WEST };
@@ -56,11 +59,145 @@ export class DockingPort extends Obj {
   override initialize() {
     super.initialize();
     this.invisibility = 101;
-    if (this.mapId) docks.set(String(this.mapId), this);
+    if (!this.isType("/obj/docking_port/stationary")) return;
+    // Stationary ports are numbered in the order they come, unless mapped with an id
+    stationaryCount++;
+    this.mapId ??= String(stationaryCount);
+    if (this.name === "dock") this.name = `dock${stationaryCount}`;
+    docks.set(String(this.mapId), this);
   }
 }
 
+/** SSshuttle.stationary, by id */
 export const docks = new Map<string, DockingPort>();
+let stationaryCount = 0;
+
+/**
+ * /obj/docking_port/stationary/random: a pod's landing spot, put at random on lavaland's outdoors when the map
+ * loads, kept clear of the map's edge
+ */
+export class RandomDock extends DockingPort {
+  override type = "/obj/docking_port/stationary/random";
+  targetArea = "/area/lavaland/surface/outdoors";
+  edgeDistance = 16;
+  /** Placed once every level has loaded */
+  pendingPlacement = false;
+  override initialize() {
+    super.initialize();
+    if (world.mapload) this.pendingPlacement = true;
+  }
+  /** Initialize()'s placement; false (and deleted) if nowhere was suitable */
+  place(): boolean {
+    this.pendingPlacement = false;
+    const turfs = [...world.getArea(this.targetArea).turfs];
+    const originalLen = turfs.length;
+    while (turfs.length) {
+      const i = Math.floor(Math.random() * turfs.length);
+      const T = turfs[i];
+      const lvl = world.level(T.z);
+      const maxx = lvl?.width ?? 255;
+      const maxy = lvl?.height ?? 255;
+      if (T.x < this.edgeDistance || T.y < this.edgeDistance || maxx + 1 - T.x < this.edgeDistance || maxy + 1 - T.y < this.edgeDistance) turfs.splice(i, 1);
+      else {
+        this.forceMove(T);
+        return true;
+      }
+    }
+    warn(`docking port '${this.mapId}' could not be randomly placed in ${this.targetArea}: of ${originalLen} turfs, none were suitable`);
+    docks.delete(String(this.mapId));
+    this.qdel();
+    return false;
+  }
+}
+
+/** A shuttle's modes (SHUTTLE_*) */
+export enum ShuttleMode {
+  Idle = "idle",
+  Igniting = "igniting",
+  Recall = "recalled",
+  Call = "called",
+  Docked = "docked",
+  Stranded = "stranded",
+  Escape = "escape",
+  Endgame = "endgame",
+  Recharging = "recharging",
+  Prearrival = "landing",
+}
+
+/** Launching shuttles to CentCom when the emergency shuttle leaves */
+export enum LaunchStatus {
+  NoLaunch = -1,
+  Unlaunched = 0,
+  EndgameLaunched = 1,
+  EarlyLaunched = 2,
+  EndgameTransit = 3,
+}
+
+/** canDock()'s answers */
+export enum DockStatus {
+  CanDock = "can_dock",
+  NotADockingPort = "not a docking port",
+  DwidthTooLarge = "docking width too large",
+  WidthTooLarge = "width too large",
+  DheightTooLarge = "docking height too large",
+  HeightTooLarge = "height too large",
+  AlreadyDocked = "we are already docked",
+  SomeoneElseDocked = "someone else docked",
+}
+
+/** The mobile docking port vars a template's port can override */
+interface PortVars {
+  id?: string;
+  name?: string;
+  dir?: number;
+  callTime?: number;
+  ignitionTime?: number;
+  rechargeTime?: number;
+  prearrivalTime?: number;
+  portDirection?: number;
+  preferredDirection?: number;
+  launchStatus?: LaunchStatus;
+  movementForce?: { KNOCKDOWN: number; THROW: number };
+}
+
+/** The vars each kind of mobile docking port starts with (the typetree doesn't carry docking ports) */
+const PORT_DEFAULTS: Record<string, PortVars> = {
+  "/obj/docking_port/mobile": {},
+  "/obj/docking_port/mobile/emergency": { id: "emergency", name: "emergency shuttle", dir: EAST, portDirection: WEST },
+  "/obj/docking_port/mobile/emergency/backup": { id: "backup", name: "backup shuttle", dir: EAST, portDirection: WEST },
+  "/obj/docking_port/mobile/emergency/shuttle_build": { id: "emergency", name: "emergency shuttle", dir: EAST, portDirection: WEST },
+  "/obj/docking_port/mobile/pod": { id: "pod", name: "escape pod", launchStatus: LaunchStatus.Unlaunched },
+  "/obj/docking_port/mobile/arrivals": { id: "arrivals", name: "arrivals shuttle", dir: WEST, portDirection: SOUTH, callTime: Infinity, ignitionTime: 50 },
+  "/obj/docking_port/mobile/pirate": { id: "pirateship", name: "pirate shuttle", rechargeTime: 1800 },
+  "/obj/docking_port/mobile/supply": { id: "supply", name: "supply shuttle", callTime: 600, dir: WEST, portDirection: EAST, movementForce: { KNOCKDOWN: 0, THROW: 0 } },
+  "/obj/docking_port/mobile/elevator": { id: "elevator", name: "elevator", movementForce: { KNOCKDOWN: 0, THROW: 0 } },
+  "/obj/docking_port/mobile/assault_pod": { id: "steel_rain", name: "assault pod" },
+  "/obj/docking_port/mobile/auxillary_base": { id: "colony_drop", name: "auxillary base" },
+};
+
+/** SHUTTLE_TRANSIT_BORDER: the space kept clear round a shuttle in transit */
+const SHUTTLE_TRANSIT_BORDER = 8;
+
+/** The hyperspace level, and the room each shuttle in transit has on it (SSmapping's transit reservations) */
+export const transit = {
+  z: 0,
+  size: 0,
+  reserved: new Map<Shuttle, { x: number; y: number; w: number; h: number }>(),
+};
+
+/** What the shuttles ask of SSshuttle, which imports this module */
+export const shuttleHooks = {
+  /** SSshuttle.lockdown: no transit off the station after the nuke goes off */
+  lockdown: () => false,
+  messageAdmins: (_msg: string) => {},
+  /** SSshuttle.mobile */
+  shuttles: (): Shuttle[] => [],
+};
+
+/** get_docked(): the shuttle sitting at a dock */
+export function dockedAt(dockId: string): Shuttle | null {
+  return shuttleHooks.shuttles().find((sh) => sh.currentDock === dockId) ?? null;
+}
 /** /obj/docking_port/stationary: a spot shuttles dock at, which stays put while they come and go */
 function isStationaryPort(a: import("../../engine/atom").Atom) {
   return a instanceof DockingPort && a.isType("/obj/docking_port/stationary");
@@ -92,10 +229,299 @@ export class Shuttle {
   underlying = new Map<string, Underlying>();
   currentDock: string | null = null;
   area: Area | null = null;
+  /** The kind of mobile docking port it has */
+  portType = "/obj/docking_port/mobile";
+  /** initial(id) and initial(name): its kind's own */
+  initialId: string | null = null;
+  initialName = "shuttle";
+  mode = ShuttleMode.Idle;
+  /** The world.time its timer runs out, or 0 with none running */
+  timer = 0;
+  private lastTimerLength = 0;
+  /** Time spent in transit */
+  callTime = 100;
+  /** Time spent starting the engines */
+  ignitionTime = 55;
+  /** Time spent after arrival before it can begin ignition */
+  rechargeTime = 0;
+  /** Time spent after transit landing before actually arriving */
+  prearrivalTime = 0;
+  preferredDirection = NORTH;
+  portDirection = NORTH;
+  /** The dock it's headed for, and the one it left */
+  destination: string | null = null;
+  previous: string | null = null;
+  launchStatus = LaunchStatus.NoLaunch;
+  movementForce = { KNOCKDOWN: 3, THROW: 0 };
+  engineCoeff = 1;
+  /** The covered area, perpendicular to and along the port's direction, and the port's place in it */
+  width = 0;
+  height = 0;
+  dwidth = 0;
+  dheight = 0;
 
   constructor(id: string, name: string) {
     this.id = id;
     this.name = name;
+  }
+
+  // ---- the timer ----
+  setTimer(wait: number) {
+    this.timer = world.time + wait;
+    this.lastTimerLength = wait;
+  }
+
+  /** invertTimer(): the time back is the time already flown */
+  invertTimer() {
+    if (!this.lastTimerLength) return;
+    const remaining = this.timer - world.time;
+    if (remaining > 0) this.setTimer(this.lastTimerLength - remaining);
+  }
+
+  /** timeLeft(): what's left of the timer, in seconds by default; a timer not running reads as the call time */
+  timeLeft(divisor = 10): number {
+    if (divisor <= 0) divisor = 10;
+    const remaining = !this.timer ? this.callTime * this.engineCoeff : Math.max(0, this.timer - world.time);
+    return Math.round(remaining / divisor);
+  }
+
+  /** getTimerStr() */
+  getTimerStr(): string {
+    if (this.mode === ShuttleMode.Stranded) return "--:--";
+    const timeleft = this.timeLeft();
+    if (timeleft > 3600) return "--:--";
+    if (timeleft > 0) return `${String(Math.floor(timeleft / 60) % 60).padStart(2, "0")}:${String(timeleft % 60).padStart(2, "0")}`;
+    return "00:00";
+  }
+
+  /** getModeStr(): the three letters on status displays */
+  getModeStr(): string {
+    switch (this.mode) {
+      case ShuttleMode.Igniting: return "IGN";
+      case ShuttleMode.Recall: return "RCL";
+      case ShuttleMode.Call: return "ETA";
+      case ShuttleMode.Docked: return "ETD";
+      case ShuttleMode.Escape: return "ESC";
+      case ShuttleMode.Stranded: return "ERR";
+      case ShuttleMode.Recharging: return "RCH";
+      case ShuttleMode.Prearrival: return "LDN";
+      default: return "";
+    }
+  }
+
+  /** In transit: docked at no dock, on the hyperspace level */
+  inTransit(): boolean {
+    return this.z === transit.z && !this.currentDock;
+  }
+
+  /** getStatusText(): where it's docked, or where it's flying to */
+  getStatusText(): string {
+    const dockedAt = this.currentDock ? docks.get(this.currentDock) : undefined;
+    if (this.inTransit()) {
+      if (this.timeLeft() > 3600) return "hyperspace";
+      const dst = this.mode === ShuttleMode.Recall ? this.previous : this.destination;
+      return `transit towards ${(dst && docks.get(dst)?.name) || "unknown location"} (${this.getTimerStr()})`;
+    }
+    const dockedName = dockedAt?.name || "unknown";
+    if (this.mode === ShuttleMode.Recharging) return `${dockedName}, recharging ${this.getTimerStr()}`;
+    return dockedName;
+  }
+
+  // ---- docking ----
+  /** canMove(): a hook for shuttles that can be stopped */
+  canMove(): boolean {
+    return true;
+  }
+
+  /** canDock(): whether it fits the dock, and nobody else is there */
+  canDock(dockId: string | null): DockStatus {
+    const S = dockId ? docks.get(dockId) : undefined;
+    if (!S || !isStationaryPort(S)) return DockStatus.NotADockingPort;
+    if (this.portType.startsWith("/obj/docking_port/mobile/emergency")) return DockStatus.CanDock;
+    if (this.dwidth > S.dwidth) return DockStatus.DwidthTooLarge;
+    if (this.width - this.dwidth > S.width - S.dwidth) return DockStatus.WidthTooLarge;
+    if (this.dheight > S.dheight) return DockStatus.DheightTooLarge;
+    if (this.height - this.dheight > S.height - S.dheight) return DockStatus.HeightTooLarge;
+    const docked = dockedAt(dockId!);
+    if (docked) return docked !== this ? DockStatus.SomeoneElseDocked : DockStatus.AlreadyDocked;
+    return DockStatus.CanDock;
+  }
+
+  /** check_dock(): admins hear why it can't, unless it's already there */
+  checkDock(dockId: string | null, silent = false): boolean {
+    const status = this.canDock(dockId);
+    if (status === DockStatus.CanDock) return true;
+    if (status !== DockStatus.AlreadyDocked && !silent) shuttleHooks.messageAdmins(`Shuttle ${this.name} cannot dock at ${dockId ? docks.get(dockId)?.name ?? dockId : "null"}, error: ${status}`);
+    return false;
+  }
+
+  /** initiate_docking(): false if there's no such dock */
+  initiateDocking(dockId: string | null): boolean {
+    const d = dockId ? docks.get(dockId) : undefined;
+    if (!d) return false;
+    this.releaseTransit();
+    this.moveTo(d.x, d.y, d.z, d.dir, dockId);
+    return true;
+  }
+
+  /**
+   * request(): called to a dock, starting its engines if it was idle. True when refused: an escape pod off red
+   * alert with its console unemagged. A pod already launched, or an assault pod that has left the station, goes
+   * nowhere without saying so
+   */
+  request(dockId: string, user: Mob | null = null): boolean {
+    if (this.portType === "/obj/docking_port/mobile/pod") {
+      const C = this.getControlConsole();
+      if (C?.isType("/obj/machinery/computer/shuttle/pod")) {
+        if (SEC_LEVELS.indexOf(security.level) >= 2 || C.objFlags & EMAGGED) {
+          if (this.launchStatus !== LaunchStatus.Unlaunched) return false;
+          this.launchStatus = LaunchStatus.EarlyLaunched;
+        } else {
+          user?.toChat('<span class=\'warning\'>Escape pods will only launch during "Code Red" security alert.</span>');
+          return true;
+        }
+      }
+    }
+    if (this.portType === "/obj/docking_port/mobile/assault_pod" && isStationLevel(this.z)) return false;
+    if (!this.checkDock(dockId)) return false;
+    if (this.mode === ShuttleMode.Igniting && this.destination === dockId) return false;
+    switch (this.mode) {
+      case ShuttleMode.Call:
+        if (dockId === this.destination) {
+          if (this.timeLeft(1) < this.callTime * this.engineCoeff) this.setTimer(this.callTime * this.engineCoeff);
+        } else {
+          this.destination = dockId;
+          this.setTimer(this.callTime * this.engineCoeff);
+        }
+        break;
+      case ShuttleMode.Recall:
+        if (dockId === this.destination) this.setTimer(this.callTime * this.engineCoeff - this.timeLeft(1));
+        else {
+          this.destination = dockId;
+          this.setTimer(this.callTime * this.engineCoeff);
+        }
+        this.mode = ShuttleMode.Call;
+        break;
+      case ShuttleMode.Idle:
+      case ShuttleMode.Igniting:
+        this.destination = dockId;
+        this.mode = ShuttleMode.Igniting;
+        this.setTimer(this.ignitionTime);
+        break;
+    }
+    return false;
+  }
+
+  /** cancel(): back to where it was */
+  cancel(): void {
+    if (this.mode !== ShuttleMode.Call) return;
+    this.invertTimer();
+    this.mode = ShuttleMode.Recall;
+  }
+
+  /** enterTransit(): into hyperspace, unless the station is locked down after the nuke (or it can't move) */
+  enterTransit(): void {
+    if ((shuttleHooks.lockdown() && isStationLevel(this.z)) || !this.canMove()) {
+      this.mode = ShuttleMode.Idle;
+      return;
+    }
+    this.previous = null;
+    // Sent to transit with no destination: an unlimited timer
+    if (!this.destination) this.timer = Infinity;
+    const S0 = this.currentDock;
+    const spot = this.transitSpot();
+    if (!spot) return;
+    this.moveTo(spot.x, spot.y, transit.z, this.templateDir, null);
+    this.previous = S0;
+  }
+
+  /** The middle of this shuttle's room on the hyperspace level, reserved for it if it has none */
+  transitSpot(): { x: number; y: number } | null {
+    let r = transit.reserved.get(this);
+    if (!r) {
+      const side = Math.max(this.width, this.height) + SHUTTLE_TRANSIT_BORDER * 2;
+      for (let y = 1; !r && y + side - 1 <= transit.size; y++) {
+        for (let x = 1; x + side - 1 <= transit.size; x++) {
+          const clash = [...transit.reserved.values()].some((o) => x < o.x + o.w && o.x < x + side && y < o.y + o.h && o.y < y + side);
+          if (!clash) {
+            r = { x, y, w: side, h: side };
+            break;
+          }
+        }
+      }
+      if (!r) return null;
+      transit.reserved.set(this, r);
+    }
+    return { x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) };
+  }
+
+  releaseTransit() {
+    transit.reserved.delete(this);
+  }
+
+  /** check(): the timer has run out, so on to the next stage */
+  check(): void {
+    if (this.timeLeft(1) > 0) return;
+    switch (this.mode) {
+      case ShuttleMode.Call:
+      case ShuttleMode.Prearrival:
+        if (this.prearrivalTime && this.mode !== ShuttleMode.Prearrival) {
+          this.mode = ShuttleMode.Prearrival;
+          this.setTimer(this.prearrivalTime);
+          return;
+        }
+        if (!this.destination || !docks.has(this.destination)) {
+          const msg = `A mobile dock in transit exited initiate_docking() with an error. This is most likely a mapping problem: Error: null destination, (${this.name}) (${this.previous} -> ${this.destination})`;
+          warn(msg);
+          shuttleHooks.messageAdmins(msg);
+          this.mode = ShuttleMode.Idle;
+          return;
+        }
+        this.initiateDocking(this.destination);
+        if (this.rechargeTime) {
+          this.mode = ShuttleMode.Recharging;
+          this.setTimer(this.rechargeTime);
+          return;
+        }
+        break;
+      case ShuttleMode.Recall:
+        if (!this.initiateDocking(this.previous)) {
+          this.setTimer(20);
+          return;
+        }
+        break;
+      case ShuttleMode.Igniting:
+        this.mode = ShuttleMode.Call;
+        this.setTimer(this.callTime * this.engineCoeff);
+        this.enterTransit();
+        return;
+    }
+    this.mode = ShuttleMode.Idle;
+    this.timer = 0;
+    this.destination = null;
+  }
+
+  /** on_emergency_launch(): pods (and anything else waiting to) launch with the emergency shuttle */
+  onEmergencyLaunch(): void {
+    if (this.launchStatus === LaunchStatus.Unlaunched) {
+      this.launchStatus = LaunchStatus.EndgameLaunched;
+      this.enterTransit();
+    }
+  }
+
+  /** on_emergency_dock(): pods dock at CentCom; anything else flies off into the sunset */
+  onEmergencyDock(): void {
+    if (this.launchStatus !== LaunchStatus.EndgameLaunched) return;
+    if (this.portType === "/obj/docking_port/mobile/pod") {
+      this.initiateDocking(`${this.id}_away`);
+      this.mode = ShuttleMode.Endgame;
+    } else this.launchStatus = LaunchStatus.EndgameTransit;
+  }
+
+  /** getControlConsole(): the shuttle console aboard for this shuttle */
+  getControlConsole(): (Obj & { shuttleId: string }) | null {
+    for (const t of this.turfs()) for (const c of t.contents) if (c.isType("/obj/machinery/computer/shuttle") && (c as Obj & { shuttleId?: string }).shuttleId === this.id) return c as Obj & { shuttleId: string };
+    return null;
   }
 
   worldPos(t: Tile, x = this.x, y = this.y, angle = this.angle): [number, number] {
@@ -235,8 +661,9 @@ export class Shuttle {
     const [w, h] = map.size;
     const rows = map.levels[0];
     // find the mobile port. Its position is our pivot
-    let px = 0, py = 0, pdir = NORTH, pname = id;
-    let portId = id;
+    let px = 0, py = 0;
+    let portType = "/obj/docking_port/mobile";
+    let portVars: PortVars & Record<string, unknown> = {};
     for (let r = 0; r < rows.length; r++) {
       const keys = rows[r].split(" ");
       for (let c = 0; c < keys.length; c++) {
@@ -244,16 +671,41 @@ export class Shuttle {
           if (a.type.startsWith("/obj/docking_port/mobile")) {
             px = c + 1;
             py = h - r;
-            pdir = Number(a.vars?.dir ?? (create(a.type) as any).dir ?? NORTH);
-            pname = String(a.vars?.name ?? pname);
-            // The mobile port's id ("mining", "arrivals", "syndicate"...) is what consoles look for
-            const pid = a.vars?.id ?? resolvedVars(a.type).id;
-            if (typeof pid === "string" && pid) portId = pid;
+            portType = a.type;
+            portVars = { ...(PORT_DEFAULTS[a.type] ?? {}), ...(a.vars ?? {}) };
           }
         }
       }
     }
-    const sh = new Shuttle(portId, pname);
+    const pdir = Number(portVars.dir ?? NORTH);
+    // The mobile port's id ("mining", "arrivals", "syndicate"...) is what consoles look for
+    const sh = new Shuttle(typeof portVars.id === "string" && portVars.id ? portVars.id : id, String(portVars.name ?? "shuttle"));
+    sh.portType = portType;
+    sh.initialId = PORT_DEFAULTS[portType]?.id ?? null;
+    sh.initialName = PORT_DEFAULTS[portType]?.name ?? "shuttle";
+    if (portVars.callTime !== undefined) sh.callTime = portVars.callTime;
+    if (portVars.ignitionTime !== undefined) sh.ignitionTime = portVars.ignitionTime;
+    if (portVars.rechargeTime !== undefined) sh.rechargeTime = portVars.rechargeTime;
+    if (portVars.prearrivalTime !== undefined) sh.prearrivalTime = portVars.prearrivalTime;
+    if (portVars.portDirection !== undefined) sh.portDirection = portVars.portDirection;
+    if (portVars.preferredDirection !== undefined) sh.preferredDirection = portVars.preferredDirection;
+    if (portVars.launchStatus !== undefined) sh.launchStatus = portVars.launchStatus;
+    if (portVars.movementForce) sh.movementForce = { ...portVars.movementForce };
+    // The template's load(): the port covers the whole template, measured from where it sits
+    switch (pdir) {
+      case NORTH:
+        [sh.width, sh.height, sh.dwidth, sh.dheight] = [w, h, px - 1, py - 1];
+        break;
+      case EAST:
+        [sh.width, sh.height, sh.dwidth, sh.dheight] = [h, w, h - py, px - 1];
+        break;
+      case SOUTH:
+        [sh.width, sh.height, sh.dwidth, sh.dheight] = [w, h, w - px, h - py];
+        break;
+      case WEST:
+        [sh.width, sh.height, sh.dwidth, sh.dheight] = [h, w, py - 1, w - px];
+        break;
+    }
     sh.templateDir = pdir;
     sh.angle = (ANGLE[dock.dir] ?? 0) - (ANGLE[pdir] ?? 0);
     sh.x = dock.x;
@@ -382,4 +834,5 @@ export class TransitTurf extends Space {
 }
 
 registerType("/obj/docking_port", DockingPort);
+registerType("/obj/docking_port/stationary/random", RandomDock);
 registerType("/turf/open/space/transit", TransitTurf);

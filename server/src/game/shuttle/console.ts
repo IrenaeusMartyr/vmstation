@@ -1,57 +1,131 @@
-// shuttle consoles (/obj/machinery/computer/shuttle). Pick a destination, fly there via hyperspace.
-// Used by the syndicate infiltrator, ferry, mining shuttle, labor shuttle, whiteship...
+// Shuttle consoles (modules/shuttle/computer.dm): the shuttle's status, and a button for each of its destinations
+// it can dock at. Admin controlled consoles with nowhere to go ask for authorisation. The escape pod's console
+// (emergency.dm) only launches on red alert or when emagged, and goes to lavaland.
 import { Computer } from "../machinery/computer";
 import type { Mob } from "../../engine/mob";
+import { EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { escapeHtml } from "../../engine/atom";
+import { world } from "../../engine/world";
+import { escapeHtml as e } from "../../engine/atom";
+import { resolvedVars } from "../../engine/typetree";
 import type { UIHost } from "../ui";
 import { SSshuttle } from "./emergency";
-import { docks } from "./shuttle";
-import { log, LogCategory } from "../../log";
+import { docks, LaunchStatus, ShuttleMode, type Shuttle } from "./shuttle";
 
 export class ShuttleConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/shuttle";
   shuttleId = "";
   possibleDestinations = "";
-  moving = false;
-  uiKind = "shuttleconsole";
-  uiSize: [number, number] = [340, 320];
+  adminControlled = false;
+  /** Can't be sent somewhere else while flying */
+  noDestinationSwap = false;
+  uiKind = "browse";
+  uiSize: [number, number] = [300, 200];
 
-  shuttle() {
-    return SSshuttle.shuttles.get(this.shuttleId) ?? [...SSshuttle.shuttles.values()].find((s) => s.id === this.shuttleId || s.currentDock?.startsWith(this.shuttleId));
+  override initialize() {
+    super.initialize();
+    const v = resolvedVars(this.type);
+    this.shuttleId ||= String(v.shuttleId ?? "");
+    this.possibleDestinations ||= String(v.possible_destinations ?? v.possibleDestinations ?? "");
+    this.adminControlled ||= !!(v.admin_controlled ?? v.adminControlled);
+    this.noDestinationSwap ||= !!(v.no_destination_swap ?? v.noDestinationSwap);
+  }
+
+  shuttle(): Shuttle | null {
+    return SSshuttle.getShuttle(this.shuttleId);
+  }
+
+  uiTitle() {
+    return this.shuttle()?.name ?? "shuttle";
+  }
+
+  /** The docks it can be sent to: on its list, and somewhere the shuttle fits that's free */
+  private destinations(M: Shuttle): string[] {
+    const options = this.possibleDestinations.split(";");
+    return [...docks.keys()].filter((id) => options.includes(id) && M.checkDock(id, true));
   }
 
   uiData() {
-    const sh = this.shuttle();
-    const dests = this.possibleDestinations.split(";").filter((d) => docks.has(d));
-    return {
-      status: !sh ? "Shuttle not found" : this.moving ? "In transit" : `Docked at ${docks.get(sh.currentDock ?? "")?.name ?? sh.currentDock ?? "unknown"}`,
-      destinations: dests.map((d) => ({ id: d, name: docks.get(d)?.name ?? d, current: sh?.currentDock === d })),
-    };
+    const M = this.shuttle();
+    let dat = `Status: ${M ? M.getStatusText() : "*Missing*"}<br><br>`;
+    if (M) {
+      const dests = this.destinations(M);
+      for (const id of dests) dat += `<a href='#' data-act='move' data-p='${e(JSON.stringify({ move: id }))}'>Send to ${e(docks.get(id)!.name)}</a><br>`;
+      if (!dests.length) {
+        dat += "<B>Shuttle Locked</B><br>";
+        if (this.adminControlled) dat += "Authorized personnel only<br><a href='#' data-act='request'>Request Authorization</a><br>";
+      }
+    }
+    return { html: `<center>${dat}</center>` };
   }
 
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action !== "move" || this.moving) return false;
     if (!this.allowed(user)) {
-      this.deny(user);
+      user.toChat("<span class='danger'>Access denied.</span>");
       return false;
     }
-    const sh = this.shuttle();
-    const dest = String(params.dest);
-    if (!sh || !this.possibleDestinations.split(";").includes(dest) || !docks.has(dest) || sh.currentDock === dest) return false;
-    this.moving = true;
-    this.say("Shuttle departing. Please stand away from the doors.");
-    log(LogCategory.Game, `${user.ckey} sent shuttle ${sh.id} to ${dest}`);
-    this.addTimer(() => {
-      SSshuttle.moveToTransit(sh);
-      this.addTimer(() => {
-        SSshuttle.moveToDock(sh, dest);
-        this.moving = false;
-        user.toChat(`<span class='notice'>The shuttle arrives at ${escapeHtml(docks.get(dest)?.name ?? dest)}.</span>`);
-      }, sh.id === "syndicate" ? 200 : 100);
-    }, 50);
+    if (action !== "move" || typeof params.move !== "string") return false;
+    const M = this.shuttle();
+    if (!M) {
+      user.toChat("<span class='warning'>Invalid shuttle requested.</span>");
+      return false;
+    }
+    if (M.launchStatus === LaunchStatus.EndgameLaunched) {
+      user.toChat("<span class='warning'>You've already escaped. Never going back to that place again!</span>");
+      return false;
+    }
+    if (this.noDestinationSwap) {
+      if (M.mode === ShuttleMode.Recharging) return user.toChat("<span class='warning'>Shuttle engines are not ready for use.</span>"), false;
+      if (M.mode !== ShuttleMode.Idle) return user.toChat("<span class='warning'>Shuttle already in transit.</span>"), false;
+    }
+    // SSshuttle.moveShuttle(): a request that couldn't dock still reads as departing
+    if (SSshuttle.moveShuttle(this.shuttleId, params.move, true) === 0) this.say("Shuttle departing. Please stand away from the doors.");
+    else user.toChat("<span class='notice'>Unable to comply.</span>");
     return true;
+  }
+
+  override emagAct(user: Mob | null) {
+    if (this.objFlags & EMAGGED) return false;
+    this.reqAccess = [];
+    this.reqOneAccess = [];
+    this.objFlags |= EMAGGED;
+    user?.toChat("<span class='notice'>You fried the consoles ID checking system.</span>");
+    return true;
+  }
+
+  /** connect_to_shuttle(): a console still on its default shuttle takes the one it was loaded on */
+  connectToShuttle(port: Shuttle, _dock: unknown, _idnum: number, override = false) {
+    if (this.shuttleId === String(resolvedVars(this.type).shuttleId ?? "") || override) this.shuttleId = port.id;
   }
 }
 
+/** /obj/machinery/computer/shuttle/pod: the escape pod's console */
+export class PodConsole extends ShuttleConsole {
+  override type = "/obj/machinery/computer/shuttle/pod";
+  override adminControlled = true;
+  override possibleDestinations = "pod_asteroid";
+
+  override updateIcon() {}
+
+  override emagAct(user: Mob | null) {
+    if (this.objFlags & EMAGGED) return false;
+    this.objFlags |= EMAGGED;
+    user?.toChat("<span class='warning'>You fry the pod's alert level checking system.</span>");
+    return true;
+  }
+
+  /** The pods head for lavaland, each its own spot */
+  override connectToShuttle(port: Shuttle, dock: unknown, idnum: number, override = false) {
+    super.connectToShuttle(port, dock, idnum, override);
+    if (this.possibleDestinations === "pod_asteroid" || override) this.possibleDestinations = `pod_lavaland${idnum}`;
+  }
+}
+
+// Red alert and above unlock the escape pods
+world.events.on("securityLevel", (level: string) => {
+  if (level !== "red" && level !== "delta") return;
+  for (const pod of world.instancesOf(PodConsole)) pod.adminControlled = false;
+});
+
 registerType("/obj/machinery/computer/shuttle", ShuttleConsole);
+registerType("/obj/machinery/computer/shuttle/pod", PodConsole);

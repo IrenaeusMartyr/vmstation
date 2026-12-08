@@ -37,6 +37,10 @@ const machinesWithId = <T extends Machinery>(from: Machinery, cls: abstract new 
 // ---- buttons: blast doors (shutters), airlocks, flashers ----
 export class Button extends Machinery {
   override type = "/obj/machinery/button";
+  /** connect_to_shuttle(): a button with an id gets the shuttle's number on it */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
+    if (this.mapId !== null && this.mapId !== undefined) this.mapId = `${idnum}${this.mapId}`;
+  }
   cooldownUntil = 0;
   /** Airlock control instead of shutters, and what it does to them (assembly/control/airlock) */
   normaldoorcontrol = 0;
@@ -120,6 +124,10 @@ export class Button extends Machinery {
 // ---- mass drivers: the piston that yeets stuff into space (original mass_driver.dm) ----
 export class MassDriver extends Machinery {
   override type = "/obj/machinery/mass_driver";
+  /** connect_to_shuttle(): the id gets the shuttle's number */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
+    this.mapId = `${idnum}${this.mapId ?? ""}`;
+  }
   power = 1;
   driveRange = 50;
   drive() {
@@ -152,6 +160,10 @@ export class MassDriver extends Machinery {
 // ---- igniters (floor, toggled) and sparkers (wall, one shot). The toxins/incinerator burn chambers (original igniter.dm) ----
 export class Igniter extends Machinery {
   override type = "/obj/machinery/igniter";
+  /** connect_to_shuttle(): the id gets the shuttle's number */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
+    this.mapId = `${idnum}${this.mapId ?? ""}`;
+  }
   on = false;
   override initialize() {
     super.initialize();
@@ -206,6 +218,10 @@ export class Sparker extends Machinery {
  * for the portable one, someone running past sets off. Bulbs burn out with heavy use; wirecutters take them out */
 export class Flasher extends Machinery {
   override type = "/obj/machinery/flasher";
+  /** connect_to_shuttle(): the id gets the shuttle's number */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
+    this.mapId = `${idnum}${this.mapId ?? ""}`;
+  }
   bulb: Flash | null = null;
   range = 2;
   lastFlash = 0;
@@ -864,6 +880,10 @@ registerType("/obj/machinery/smartfridge/drying_rack", DryingRack);
 /** Body containers (morgues and crematoriums) slide a tray out in front of them; closing it takes everything on
  * the tray inside. Morgues light up by what's in them and beep for a body that can still be cloned */
 export class BodyContainer extends Structure {
+  /** connect_to_shuttle(): a crematorium's id gets the shuttle's number */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
+    if (this.isType("/obj/structure/bodycontainer/crematorium")) this.mapId = `${idnum}${this.mapId ?? ""}`;
+  }
   override type = "/obj/structure/bodycontainer";
   connected: Tray | null = null;
   locked = false;

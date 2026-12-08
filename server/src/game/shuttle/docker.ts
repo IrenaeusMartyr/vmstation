@@ -93,6 +93,12 @@ export class ShuttleDocker extends Computer {
     this.seeHidden = !!v.seeHidden;
     this.lockStation = v.lockOverride !== undefined && v.lockOverride !== null;
   }
+  /** connect_to_shuttle(): a console still on its default shuttle takes the one it was loaded on */
+  connectToShuttle(port: Shuttle) {
+    if (this.shuttleId !== String(resolvedVars(this.type).shuttleId ?? "")) return;
+    this.shuttleId = port.id;
+    this.shuttlePortId = `${port.id}_custom`;
+  }
   shuttle(): Shuttle | null {
     return SSshuttle.shuttles.get(this.shuttleId) ?? [...SSshuttle.shuttles.values()].find((s) => s.id === this.shuttleId) ?? null;
   }

@@ -9,8 +9,8 @@ import { world } from "../../engine/world";
 import type { Area } from "../../engine/area";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
-import { Shuttle, DockingPort, docks, hyperspaceSound } from "./shuttle";
-import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, SEC_LEVELS } from "../announce";
+import { Shuttle, DockingPort, RandomDock, docks, hyperspaceSound, ShuttleMode, transit, shuttleHooks } from "./shuttle";
+import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, SEC_LEVELS, type SecLevel } from "../announce";
 import { info, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
 import { HijackStance } from "../antag/antag";
@@ -25,17 +25,7 @@ import { isStationLevel } from "../levels";
 import { SSticker } from "../ticker";
 import { stationName } from "../station_name";
 
-/** The emergency shuttle's modes (SHUTTLE_*) */
-export enum ShuttleMode {
-  Idle = "idle",
-  Igniting = "igniting",
-  Recall = "recalled",
-  Call = "called",
-  Docked = "docked",
-  Stranded = "stranded",
-  Escape = "escape",
-  Endgame = "endgame",
-}
+export { ShuttleMode } from "./shuttle";
 
 /** SHUTTLE_UNLOCK_*: what in-game events have unlocked shuttles for purchase */
 export enum ShuttleUnlock {
@@ -52,6 +42,8 @@ const HYPERSPACE_END_TIME = 5;
 /** /obj/docking_port/mobile callTime, which a timer that isn't running reads as */
 const PORT_CALL_TIME = 100;
 const HOUR = 36000;
+/** The hyperspace level's size */
+const TRANSIT_SIZE = 200;
 /** initial(SSshuttle.emergencyCallTime) */
 export const EMERGENCY_CALL_TIME = 6000;
 
@@ -116,16 +108,16 @@ class ShuttleSubsystem extends Subsystem {
 
   override init() {
     this.mapShuttles = SSmapping.config.shuttles;
-    // The hyperspace level, one empty z of transit turfs
-    const lvl = world.addLevel("Transit", "transit", 64, 64);
+    // The hyperspace level, where each shuttle in transit has its own room
+    const lvl = world.addLevel("Transit", "transit", TRANSIT_SIZE, TRANSIT_SIZE);
     this.transitZ = lvl.z;
-    for (let y = 1; y <= 64; y++) for (let x = 1; x <= 64; x++) world.spawnTurfRaw("/turf/open/space/transit", x, y, lvl.z, "/area/space");
+    transit.z = lvl.z;
+    transit.size = TRANSIT_SIZE;
+    for (let y = 1; y <= TRANSIT_SIZE; y++) for (let x = 1; x <= TRANSIT_SIZE; x++) world.spawnTurfRaw("/turf/open/space/transit", x, y, lvl.z, "/area/space");
+    for (const D of [...docks.values()]) if (D instanceof RandomDock && D.pendingPlacement) D.place();
     const emergencyTemplate = this.mapShuttles.emergency ?? "emergency_box";
     const away = docks.get("emergency_away");
-    if (away) {
-      this.emergency = this.load("emergency", emergencyTemplate, away);
-      if (this.emergency) this.shuttles.set("emergency", this.emergency);
-    }
+    if (away) this.emergency = this.load("emergency", emergencyTemplate, away);
     const cargo = docks.get("supply_away");
     if (cargo) this.load("supply", this.mapShuttles.cargo ?? "cargo_box", cargo);
     for (const dock of [...docks.values()]) {
@@ -136,10 +128,55 @@ class ShuttleSubsystem extends Subsystem {
     info(`shuttles: ${[...this.shuttles.keys()].join(", ")}`);
   }
 
+  /** load_roundstart(): a template loaded at a dock and linked up */
   load(id: string, template: string, dock: DockingPort) {
     const sh = Shuttle.fromTemplate(id, template, dock);
-    if (sh) this.shuttles.set(sh.id, sh);
+    if (sh) {
+      this.linkup(sh, template, dock);
+      this.shuttles.set(sh.id, sh);
+    }
     return sh;
+  }
+
+  /**
+   * linkup(): the second and later shuttles from one template get its number after their id and name, unless
+   * the template set them, and everything aboard is connected to the shuttle
+   */
+  private linkup(sh: Shuttle, template: string, dock: DockingPort) {
+    const idnum = (this.templateCounts.get(template) ?? 0) + 1;
+    this.templateCounts.set(template, idnum);
+    if (idnum > 1) {
+      if (sh.id === sh.initialId) sh.id = `${sh.id}${idnum}`;
+      if (sh.name === sh.initialName) sh.name = `${sh.name} ${idnum}`;
+    }
+    for (const T of sh.turfs()) {
+      for (const atom of [...T.contents]) (atom as { connectToShuttle?(port: Shuttle, dock: DockingPort, idnum: number): void }).connectToShuttle?.(sh, dock, idnum);
+    }
+  }
+  private readonly templateCounts = new Map<string, number>();
+
+  /** getShuttle() */
+  getShuttle(id: string): Shuttle | null {
+    for (const M of this.shuttles.values()) if (M.id === id) return M;
+    return null;
+  }
+
+  /** moveShuttle(): 0 on success, 1 with no such shuttle, 2 when it refused */
+  moveShuttle(shuttleId: string, dockId: string, timed: boolean, user: Mob | null = null): number {
+    const M = this.getShuttle(shuttleId);
+    if (!M) return 1;
+    if (timed) {
+      if (M.request(dockId, user)) return 2;
+    } else if (!M.initiateDocking(dockId)) return 2;
+    return 0;
+  }
+
+  /** toggleShuttle(): to the home dock, or away if it's home already */
+  toggleShuttle(shuttleId: string, dockHome: string, dockAway: string, timed: boolean): number {
+    const M = this.getShuttle(shuttleId);
+    if (!M) return 1;
+    const destination = M.currentDock === dockHome ? dockAway : dockHome;
+    return this.moveShuttle(shuttleId, destination, timed);
   }
 
   /**
@@ -154,21 +191,23 @@ class ShuttleSubsystem extends Subsystem {
     this.shuttles.delete(existing.id);
     const sh = Shuttle.fromTemplate("emergency", template, dock);
     if (!sh) return null;
+    this.linkup(sh, template, dock);
     this.shuttles.set(sh.id, sh);
     this.emergency = sh;
+    // The construction kit docks at the station as soon as it's bought
+    if (sh.portType === "/obj/docking_port/mobile/emergency/shuttle_build") sh.initiateDocking("emergency_home");
     return sh;
   }
 
   /** dock_id(): false when there is no such dock */
   moveToDock(sh: Shuttle, dockId: string) {
-    const d = docks.get(dockId);
-    if (!d) return false;
-    sh.moveTo(d.x, d.y, d.z, d.dir, dockId);
-    return true;
+    return sh.initiateDocking(dockId);
   }
 
+  /** Into the shuttle's room in hyperspace */
   moveToTransit(sh: Shuttle) {
-    sh.moveTo(32, 32, this.transitZ, sh.templateDir, null);
+    const spot = sh.transitSpot();
+    if (spot) sh.moveTo(spot.x, spot.y, this.transitZ, sh.templateDir, null);
   }
 
   // ---- the timer ----
@@ -450,6 +489,7 @@ class ShuttleSubsystem extends Subsystem {
   }
 
   override fire() {
+    for (const P of this.shuttles.values()) if (P !== this.emergency) P.check();
     this.checkEmergency();
     this.checkAutoEvac();
   }
@@ -494,6 +534,8 @@ class ShuttleSubsystem extends Subsystem {
           hyperspaceSound(sh, "begin");
         }
         if (timeLeft <= 0 && !this.emergencyNoEscape) {
+          // Each escape pod (or such spaceship) to its own transit room
+          for (const M of [...this.shuttles.values()]) if (M !== sh) M.onEmergencyLaunch();
           hyperspaceSound(sh, "progress");
           this.enterTransit(sh);
           // The emagged console's launch: knocked down whether belted in or not
@@ -510,6 +552,8 @@ class ShuttleSubsystem extends Subsystem {
       case ShuttleMode.Escape:
         if (this.soundPlayed && timeLeft <= HYPERSPACE_END_TIME) hyperspaceSound(sh, "end");
         if (timeLeft <= 0) {
+          // Each escape pod to its own dock at CentCom
+          for (const M of [...this.shuttles.values()]) if (M !== sh) M.onEmergencyDock();
           // Unless it's been hijacked, to CentCom
           let destinationDock = "emergency_away";
           if (this.isHijacked()) {
@@ -552,6 +596,29 @@ function templateFile(t: string) {
 }
 
 export const SSshuttle = Master.add(new ShuttleSubsystem());
+shuttleHooks.lockdown = () => SSshuttle.lockdown;
+// set_security_level(): a shuttle on its way (or on its way back) speeds up or slows down with the alert level
+world.events.on("securityLevel", (level: SecLevel, old: SecLevel) => {
+  if (SSshuttle.mode !== ShuttleMode.Call && SSshuttle.mode !== ShuttleMode.Recall) return;
+  const from = SEC_LEVELS.indexOf(old);
+  switch (level) {
+    case "green":
+      SSshuttle.modTimer(from >= 2 ? 4 : 2);
+      break;
+    case "blue":
+      SSshuttle.modTimer(from < 1 ? 0.5 : 2);
+      break;
+    case "red":
+      if (from < 2) SSshuttle.modTimer(from === 0 ? 0.25 : 0.5);
+      break;
+    case "delta":
+      if (from === 0) SSshuttle.modTimer(0.25);
+      else if (from === 1) SSshuttle.modTimer(0.5);
+      break;
+  }
+});
+shuttleHooks.messageAdmins = messageAdmins;
+shuttleHooks.shuttles = () => [...SSshuttle.shuttles.values()];
 // An AI dying or deleted might have been the last thing that could call the shuttle
 world.events.on("aiDied", () => SSshuttle.autoEvac());
 world.events.on("aiDestroyed", () => SSshuttle.autoEvac());

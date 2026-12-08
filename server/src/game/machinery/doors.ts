@@ -283,6 +283,10 @@ export class Airlock extends Door implements UIHost {
   aiDisabledIdScanner = false;
   /** id_tag: what door buttons and access controllers know this airlock by */
   idTag = "";
+  /** connect_to_shuttle(): a tagged airlock's tag gets the shuttle's number */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
+    if (this.idTag) this.idTag = `${idnum}${this.idTag}`;
+  }
   /** Visual state for the animation: "closed" | "opening" | "open" | "closing" | "deny" */
   animState = "closed";
   normalIntegrity = 300;
@@ -1004,6 +1008,10 @@ export class Windoor extends Door {
 /** Blast doors and shutters. Controlled by buttons with matching ids */
 export class PodDoor extends Door {
   override type = "/obj/machinery/door/poddoor";
+  /** connect_to_shuttle(): the id gets the shuttle's number */
+  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
+    this.mapId = `${idnum}${this.mapId ?? ""}`;
+  }
   override exAct(severity: number, target?: import("../../engine/atom").Atom) {
     if (severity === 3) return;
     super.exAct(severity, target);

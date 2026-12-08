@@ -69,7 +69,8 @@ const SEC_TEXT: Record<SecLevel, { up: string; down: string }> = {
 
 export function setSecurityLevel(level: SecLevel) {
   if (level === security.level) return;
-  const up = SEC_LEVELS.indexOf(level) > SEC_LEVELS.indexOf(security.level);
+  const old = security.level;
+  const up = SEC_LEVELS.indexOf(level) > SEC_LEVELS.indexOf(old);
   security.level = level;
   const t = SEC_TEXT[level];
   switch (level) {
@@ -88,7 +89,7 @@ export function setSecurityLevel(level: SecLevel) {
       break;
   }
   SSblackbox.recordFeedback(FeedbackType.Tally, "security_level_changes", 1, level);
-  world.events.emit("securityLevel", level);
+  world.events.emit("securityLevel", level, old);
 }
 
 /** The original message_admins(): a heads-up line in every online admin's chat */

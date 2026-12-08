@@ -77,31 +77,33 @@ export class StatusDisplay extends Machinery {
   }
   /** display_shuttle_status(SSshuttle.emergency) */
   emergencyStatus() {
-    if (!SSshuttle.emergency) return this.show("shutl?", "");
-    if (SSshuttle.timer) {
-      const line2 = SSshuttle.getTimerStr();
-      return this.show(`-${SSshuttle.getModeStr()}-`, line2.length > CHARS_PER_LINE ? "error" : line2);
+    this.displayShuttleStatus(SSshuttle.emergency);
+  }
+  /** display_shuttle_status(): the shuttle's mode and timer while it has one (the emergency shuttle's are SSshuttle's) */
+  displayShuttleStatus(sh: Shuttle | null) {
+    if (!sh) return this.show("shutl?", "");
+    const clock = sh === SSshuttle.emergency ? SSshuttle : sh;
+    if (clock.timer) {
+      const line2 = clock.getTimerStr();
+      return this.show(`-${clock.getModeStr()}-`, line2.length > CHARS_PER_LINE ? "error" : line2);
     }
     // The timer might turn back on
     this.show("", "");
   }
-  /** shuttle displays: the shuttle they were mapped onto (connect_to_shuttle), or the one named by shuttle_id */
+  /** connect_to_shuttle(): a shuttle display shows the shuttle it was loaded on */
+  connectToShuttle(port: Shuttle, _dock: unknown, _idnum: number, override = false) {
+    if (!this.isType("/obj/machinery/status_display/shuttle")) return;
+    if (this.shuttleId === null || override) this.shuttleId = port.id;
+    this.process();
+  }
+  /** shuttle displays: the shuttle they were loaded on (connect_to_shuttle), or the one mapped as shuttle_id */
   shuttleId: string | null = null;
   shuttle(): Shuttle | null {
-    if (!this.shuttleId) {
-      const area = this.getTurf()?.area;
-      const on = [...SSshuttle.shuttles.values()].find((sh) => sh.area && sh.area === area);
-      if (on) this.shuttleId = on.id;
-    }
-    return this.shuttleId ? SSshuttle.shuttles.get(this.shuttleId) ?? null : null;
+    return this.shuttleId ? SSshuttle.getShuttle(this.shuttleId) : null;
   }
   shuttleDisplay() {
-    if (!this.shuttleId && !this.shuttle()) return this.show("", "");
-    const sh = this.shuttle();
-    if (!sh) return this.show("shutl?", "");
-    // only the emergency shuttle runs a timer the display can read; the rest show nothing until they do
-    if (sh === SSshuttle.emergency) return this.emergencyStatus();
-    this.show("", "");
+    if (!this.shuttleId) return this.show("", "");
+    this.displayShuttleStatus(this.shuttle());
   }
   supply() {
     const sh = SSshuttle.shuttles.get("supply");
@@ -136,7 +138,8 @@ export class StatusDisplay extends Machinery {
   examineShuttle(sh: Shuttle | null) {
     if (!sh) return "The display says:<br>\t<tt>Shuttle missing!</tt>";
     let mode = "";
-    if (sh === SSshuttle.emergency && SSshuttle.getModeStr()) mode = SSshuttle.timer ? `<br>\t<tt>${SSshuttle.getModeStr()}: ${SSshuttle.getTimerStr()}</tt>` : `<br>\t<tt>${SSshuttle.getModeStr()}</tt>`;
+    const clock = sh === SSshuttle.emergency ? SSshuttle : sh;
+    if (clock.getModeStr()) mode = clock.timer ? `<br>\t<tt>${clock.getModeStr()}: ${clock.getTimerStr()}</tt>` : `<br>\t<tt>${clock.getModeStr()}</tt>`;
     return `The display says:<br>\t<tt>${escapeHtml(sh.name)}</tt>${mode}`;
   }
 }
