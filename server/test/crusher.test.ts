@@ -21,7 +21,7 @@ test("kinetic crusher", async () => {
   const crusher = world.spawn<any>("/obj/item/twohanded/kinetic_crusher", here);
   user.putInHands(crusher);
   const goliath = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/goliath/beast", at(3));
-  goliath.aiTick = () => {};
+  goliath.toggleAi(3); // AI_OFF
   // Unwielded it does nothing at range
   crusher.afterAttack(goliath, user, false);
   assert.ok(crusher.charged);

@@ -1089,7 +1089,12 @@ export class Lava extends OpenTurf {
     this.burnStuff(AM);
     return false;
   }
+  /** is_safe(): a catwalk or a stone tile that hasn't fallen keeps what's on it from burning */
+  isSafe(): boolean {
+    return this.contents.some((c) => c.isType("/obj/structure/lattice/catwalk") || (c.isType("/obj/structure/stone_tile") && !(c as Atom & { fallen?: boolean }).fallen));
+  }
   burnStuff(thing: Movable) {
+    if (this.isSafe()) return;
     if (thing.throwing) return;
     if (thing instanceof Living) {
       if (thing.hasTrait(Trait.Lavaproof) || thing.hasTrait(Trait.ResistHeat)) return;

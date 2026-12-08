@@ -3,7 +3,7 @@
 // a lumiphobe, a poltergeist throws things at its victim, athaumasia makes you immune to magic, and a phantom only
 // you can see stalks you across the station. The Criminal is hunted by an imaginary Securitron
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -27,9 +27,12 @@ export class PrivateHallucination extends Effect {
   visibleTo(m: Mob) {
     return m === this.victim || m instanceof Observer;
   }
-  stepTowards(target: Mob) {
+  /** Through walls and all */
+  override stepTowards(target: Atom): boolean {
     const t = this.getTurf()?.getStep(dirTo(this.x, this.y, target.x, target.y));
-    if (t) this.forceMove(t);
+    if (!t) return false;
+    this.forceMove(t);
+    return true;
   }
 }
 /** bluespace_stream (special.dm): a pathway only its seer can see, slipping them through to its twin when touched */

@@ -6,7 +6,7 @@ import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import type { Movable, ThrownThing } from "../../engine/movable";
+import { MovementType, type Movable, type ThrownThing } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -71,6 +71,8 @@ export class Projectile extends Obj {
   /** How many tiles travelled */
   travelled = 0;
   original: Atom | null = null;
+  /** The turf it was fired from */
+  starting: Turf | null = null;
   armourPenetration = 0;
   /** /obj/item/projectile/temp: pulls the target's body temperature towards this */
   temperature = 0;
@@ -109,14 +111,22 @@ export class Projectile extends Obj {
     return ((Math.atan2(this.vx, this.vy) * 180) / Math.PI + 360) % 360;
   }
 
-  fire(from: Turf, target: Atom, firer: Mob | null) {
+  /** fire(): off from a turf at the target, `angleOffset` degrees clockwise off the line to it (preparePixelProjectile's spread) */
+  fire(from: Turf, target: Atom, firer: Mob | null, angleOffset = 0) {
     const t = target.getTurf();
     if (!t) return;
+    this.starting = from;
     this.firer = firer;
     this.original = target;
     this.defZone = firer?.zoneSelected ?? "chest";
-    const dx = t.x - from.x;
-    const dy = t.y - from.y;
+    let dx = t.x - from.x;
+    let dy = t.y - from.y;
+    if (angleOffset) {
+      const a = Math.atan2(dx, dy) + (angleOffset * Math.PI) / 180;
+      const r = Math.hypot(dx, dy);
+      dx = Math.sin(a) * r;
+      dy = Math.cos(a) * r;
+    }
     const len = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
     this.vx = dx / len;
     this.vy = dy / len;
@@ -173,14 +183,17 @@ export class Projectile extends Obj {
       this.onRange();
       return false;
     }
-    // What blocks us: walls, dense objects (except tables/grilles we fly over), mobs standing up
-    if (next.density) {
+    // What blocks us: walls, dense objects (except tables/grilles we fly over), mobs standing up. UNSTOPPABLE
+    // projectiles hit each of them once and carry on through
+    const unstoppable = (this.movementType & MovementType.Unstoppable) !== 0;
+    if (next.density && !this.permutated.has(next)) {
+      this.permutated.add(next);
       this.hit(next);
-      return false;
+      if (!unstoppable) return false;
     }
-    for (const c of next.contents) {
+    for (const c of [...next.contents]) {
       if (c === this || (c === this.firer && !this.ignoreSourceCheck)) continue;
-      if (!this.canHitTarget(c)) continue;
+      if (this.permutated.has(c) || !this.canHitTarget(c)) continue;
       if (c instanceof Living) {
         // Incorporeal things (an unrevealed revenant) let shots straight through
         if ((c as Living & { projectilesPassThrough?(): boolean }).projectilesPassThrough?.()) continue;
@@ -189,17 +202,21 @@ export class Projectile extends Obj {
         if (c.stat === Stat.Dead && this.original !== c) continue;
         this.glideMs = 40;
         this.setLoc(next, true);
+        this.permutated.add(c);
         // true = deflected (sleeping carp and friends), keep flying
-        return this.hit(c);
+        const deflected = this.hit(c);
+        if (deflected || !unstoppable || this.destroyed) return deflected;
+        continue;
       }
       if (c.density && !(c as any).isType?.("/obj/structure/table") && !(c as any).isType?.("/obj/structure/grille") && !c.canPass(this as any, next, here)) {
+        this.permutated.add(c);
         // Reflectors send us on our way in a new direction
         if (this.hit(c)) {
           this.glideMs = 40;
           this.setLoc(next, true);
           return true;
         }
-        return false;
+        if (!unstoppable || this.destroyed) return false;
       }
     }
     this.glideMs = 40;
@@ -209,6 +226,9 @@ export class Projectile extends Obj {
     if (this.original && next === this.original.getTurf() && this.original.isTurf()) return false;
     return true;
   }
+
+  /** permutated: what it has already hit, never to be hit again */
+  private readonly permutated = new Set<Atom>();
 
   /** Returns true if the projectile carries on (deflected) */
   hit(target: Atom): boolean {
@@ -318,7 +338,7 @@ export function fireProjectile(type: string, from: Turf, target: Atom, firer: Mo
 const BRAINS_BLOWN_THROW_RANGE = 3;
 const BRAINS_BLOWN_THROW_SPEED = 1;
 /** A casing's BB: the projectile it fires */
-function projectilePathOf(casing: string): string | null {
+export function projectilePathOf(casing: string): string | null {
   const projType = resolvedVars(casing).projectileType as { $type?: string } | string | null | undefined;
   const path = typeof projType === "string" ? projType : (projType?.$type ?? null);
   return path && typeExists(path) ? path : null;

@@ -1,6 +1,7 @@
 // Special objects for shuttle templates (modules/shuttle/special.dm): the Wabbajack shuttle's statue and its altars,
 // the bar shuttle's indestructible staff and its bar that boots off anyone who climbs it, and the luxury shuttle's
 // ticket booth that only lets paying passengers through.
+import { AlienMaid } from "../mobs/animals/aliens";
 import { world } from "../../engine/world";
 import { escapeHtml as e, ColourPriority, type Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -147,12 +148,10 @@ export class BarDrone extends Drone {
 }
 
 /** /mob/living/simple_animal/hostile/alien/maid/barmaid: a godmode maid with the captain's access and the bar's */
-export class Barmaid extends HostileAnimal {
+export class Barmaid extends AlienMaid {
   override type = "/mob/living/simple_animal/hostile/alien/maid/barmaid";
   override initialize() {
     super.initialize();
-    // AIStatus = AI_OFF
-    this.aiOff = true;
     const card = world.spawn<Item & { access: number[] }>("/obj/item/card/id", this);
     card.access = [...allStationAccess(), ACCESS.cent_bar];
     card.itemFlags |= NODROP;

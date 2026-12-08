@@ -17,7 +17,7 @@ test("swarmers", async () => {
   const told: string[] = [];
   s.toChat = (m: string) => void told.push(m);
   const { swarmerAct } = await import("../src/game/antag/swarmer");
-  assert.ok(s.aiOff, "AI_OFF");
+  assert.equal(s.aiStatus, 3, "AI_OFF");
 
   // Metal and glass give one resource a bite: a stack loses a sheet at a time
   const metal = world.spawn<any>("/obj/item/stack/sheet/metal", floor);

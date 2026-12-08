@@ -55,7 +55,7 @@ test("mecha pilot", async () => {
 
   // A flat cell: out it climbs, and with no mech about it ignores mobs until hurt
   M.cell.charge = 0;
-  p.aiTick();
+  p.handleAutomatedAction();
   assert.equal(p.mecha, null);
   assert.equal(M.occupant, null);
   assert.equal(p.loc, east);
@@ -69,10 +69,14 @@ test("mecha pilot", async () => {
   assert.ok(p.canAttack(h));
   h.qdel();
 
-  // A good mech next to it is stolen
+  // A good mech next to it becomes its target, and is stolen the next cycle
   const G = world.spawn<any>("/obj/mecha/combat/gygax/loaded", floor);
   assert.ok(p.isValidMecha(G));
-  p.aiTick();
+  p.handleAutomatedAction();
+  assert.equal(p.target, G);
+  // Its rapid melee spreads the "hits" through the cycle
+  p.handleAutomatedAction();
+  await new Promise<void>((r) => p.addTimer(r, 15));
   assert.equal(p.mecha, G);
   assert.equal(G.occupant, p);
 
@@ -80,7 +84,7 @@ test("mecha pilot", async () => {
   p.defenseModeChance = 0;
   p.retreatChance = 100;
   G.objIntegrity = G.maxIntegrity * 0.2;
-  p.aiTick();
+  p.handleAutomatedAction();
   assert.ok(G.legOverloadMode);
   assert.equal(p.retreatDistance, 50);
   await new Promise<void>((r) => G.addTimer(r, 101));
@@ -98,6 +102,8 @@ test("mecha pilot", async () => {
   assert.equal(n.mecha, null);
   assert.equal(n.searchObjects, 2);
   assert.ok(n.canAttack(G));
-  n.aiTick();
+  n.handleAutomatedAction();
+  n.handleAutomatedAction();
+  await new Promise<void>((r) => n.addTimer(r, 15));
   assert.equal(n.mecha, G);
 });

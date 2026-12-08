@@ -67,18 +67,6 @@ const DRONE_HEAD_LAYER = 2;
 export const droneNetConnect = (name: string) => `<span class='notice'>DRONE NETWORK: ${e(name)} connected.</span>`;
 export const droneNetDisconnect = (name: string) => `<span class='danger'>DRONE NETWORK: ${e(name)} is not responding.</span>`;
 
-/** faction_check(): any faction in common, or with exactMatch, the same factions */
-function factionCheck(a: string[], b: string[], exactMatch: boolean): boolean {
-  const matches = a.filter((f) => b.includes(f)).length;
-  if (exactMatch) return matches > 0 && matches === a.length;
-  return matches > 0;
-}
-/** faction_check_mob() */
-function factionCheckMob(src: Mob, target: Mob, exactMatch: boolean): boolean {
-  const factionOf = (m: Mob) => (m as Mob & { faction?: string[] }).faction ?? [];
-  return factionCheck(factionOf(src), factionOf(target), exactMatch);
-}
-
 /** GLOB.drones_list */
 export const dronesList = new Set<Drone>();
 
@@ -92,7 +80,7 @@ export function alertDrones(msg: string, deadCanHear = false, source: Atom | nul
   }
   for (const D of dronesList) {
     if (D.stat === Stat.Dead) continue;
-    if (factionCheckedMob && !factionCheckMob(D, factionCheckedMob, exactFactionMatch)) continue;
+    if (factionCheckedMob && !D.factionCheckMob(factionCheckedMob, exactFactionMatch)) continue;
     D.toChat(msg);
   }
 }

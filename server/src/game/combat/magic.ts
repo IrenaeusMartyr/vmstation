@@ -9,17 +9,18 @@
 import { getPolicy, PolicyKeyword } from "../policy";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, factionRef, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
-import { Gun, Projectile, fireProjectile } from "./weapons";
+import { Gun, Projectile, fireProjectile, BallisticGun, EnergyGun, projectilePathOf } from "./weapons";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
+import type { Statue } from "../mobs/animals/hostiles";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { explosion } from "../explosion";
 import { teslaZap, TESLA } from "../power/singularity";
@@ -27,7 +28,7 @@ import { addMoodEvent } from "../mood";
 import { applyStatus, defineStatus } from "../status_effects";
 import { dismember, LIMBS } from "../mobs/limbs";
 import { beam, type Beam } from "../effects/beam";
-import { pick, prob } from "../util";
+import { capitalize, pick, prob, theName } from "../util";
 import { log, LogCategory } from "../../log";
 import { Subsystem, Master } from "../../controllers/master";
 import { Closet } from "../objects/structures";
@@ -520,57 +521,236 @@ export function wabbajack(m: Living): Living | null {
 }
 
 // ---- animation: objects come alive ----
-const PROTECTED = ["/obj/structure/table", "/obj/structure/cable", "/obj/structure/window", "/obj/item/projectile"];
-/** animate_atom_living(): items and structures become mimics loyal to whoever animated them */
-export function animateAtom(a: Atom, owner: Mob | null) {
-  if (a instanceof CopyMimic) {
-    if (owner) a.setOwner(owner);
-    return;
-  }
-  if (!(a instanceof Item || a.isType("/obj/structure")) || PROTECTED.some((p) => a.isType(p)) || (a as Movable).anchored && a instanceof Item) return;
-  const t = a.getTurf();
-  if (!t) return;
-  const m = world.spawn<CopyMimic>("/mob/living/simple_animal/hostile/mimic/copy", t);
-  m.copy(a as Movable, owner);
+/** GLOB.protected_objects: what animation and copy mimics leave alone */
+const PROTECTED_OBJECTS = ["/obj/structure/table", "/obj/structure/cable", "/obj/structure/window"];
+const COPY_MIMIC = "/mob/living/simple_animal/hostile/mimic/copy";
+const COPY_MIMIC_RANGED = "/mob/living/simple_animal/hostile/mimic/copy/ranged";
+const PETRIFIED_STATUE = "/obj/structure/statue/petrified";
+const ANIMATED_STATUE = "/mob/living/simple_animal/hostile/statue";
+/** The googly eyes stuck on whatever a copy mimic copies */
+const GOOGLY_EYES = { icon: "icons/mob/mob", state: "googly_eyes" };
+
+/** isitem() || isstructure() */
+function isItemOrStructure(O: Atom): boolean {
+  return O instanceof Item || O.isType("/obj/structure");
 }
-export class CopyMimic extends HostileAnimal {
-  override type = "/mob/living/simple_animal/hostile/mimic/copy";
-  original: Movable | null = null;
-  creator: Mob | null = null;
-  copy(o: Movable, owner: Mob | null) {
-    this.original = o;
-    o.forceMove(this);
-    this.name = o.name;
-    this.desc = o.desc;
-    this.icon = o.icon;
-    this.iconState = o.iconState;
-    this.color = o.color;
-    // Bigger things hit harder and take more beating
-    if (o instanceof Item) {
-      this.maxHealth = 15 * o.wClass;
-      this.meleeDamageLower = 2 + o.force;
-      this.meleeDamageUpper = 2 + o.force;
-    } else {
-      this.maxHealth = 100;
-      this.meleeDamageLower = this.meleeDamageUpper = 15;
+
+/**
+ * animate_atom_living(): items and structures come alive as mimics loyal to whoever animated them (guns as ones that
+ * shoot), a petrified statue as an animate statue with the stoned mob's mind in it, and a copy mimic changes sides
+ */
+export function animateAtom(a: Atom, owner: Mob | null) {
+  if (isItemOrStructure(a) && !PROTECTED_OBJECTS.some((p) => a.isType(p))) {
+    if (a.isType(PETRIFIED_STATUE)) {
+      const P = a as Movable & { petrified: Living | null };
+      const L = P.petrified;
+      if (!L) return;
+      const S = world.spawn<Statue>(ANIMATED_STATUE, P.loc);
+      S.setCreator(owner instanceof Living ? owner : null);
+      S.name = `statue of ${L.name}`;
+      if (owner) S.faction = [factionRef(owner)];
+      S.icon = P.icon;
+      S.iconState = P.iconState;
+      S.copyOverlays(P, true);
+      S.color = P.color;
+      S.copyAtomColours(P);
+      if (L.mind) {
+        L.mind.transferTo(S);
+        if (owner) S.toChat(`<span class='userdanger'>You are an animate statue. You cannot move when monitored, but are nearly invincible and deadly when unobserved! Do not harm ${escapeHtml(owner.name)}, your creator.</span>`);
+      }
+      P.forceMove(S);
+      return;
     }
-    this.health = this.maxHealth;
-    if (owner) this.setOwner(owner);
+    const m = world.spawn<CopyMimic>(a instanceof Gun ? COPY_MIMIC_RANGED : COPY_MIMIC, a.loc);
+    m.copyObject(a as Movable, owner);
+  } else if (a instanceof CopyMimic) {
+    // Change our allegiance!
+    if (owner) a.changeOwner(owner);
   }
-  setOwner(owner: Mob) {
-    this.creator = owner;
-    this.faction = [`ref_${owner.id}`];
+}
+world.events.on("animateAtomLiving", (a: Atom, owner: Mob | null) => animateAtom(a, owner));
+
+/** /mob/living/simple_animal/hostile/mimic/copy: an object come alive, hitting with its weight and wearing googly eyes */
+export class CopyMimic extends HostileAnimal {
+  override type = COPY_MIMIC;
+  creator: Mob | null = null;
+  destroyObjects = 0;
+  /** knockdown_people: dense, anchored things knock people over */
+  knockdownPeople = 0;
+  overlayGooglyEyes = true;
+  /** Objects eventually revert to normal if no one is around to terrorize */
+  idledamage = true;
+
+  /** CheckObject() */
+  checkObject(O: Atom): boolean {
+    return isItemOrStructure(O) && !PROTECTED_OBJECTS.some((p) => O.isType(p));
   }
-  override findTarget() {
-    const t = super.findTarget();
-    return t === this.creator ? null : t;
+
+  /**
+   * CopyObject(): the object goes inside and lends its look; structures and machines take a beating and knock people
+   * down if they were bolted down, items hit as hard as they would and move as slowly as they're big
+   */
+  copyObject(O: Movable, user: Mob | null, destroyOriginal = false): boolean {
+    if (!destroyOriginal && !this.checkObject(O)) return false;
+    O.forceMove(this);
+    this.name = O.name;
+    this.desc = O.desc;
+    this.icon = O.icon;
+    this.iconState = O.iconState;
+    this.iconLiving = this.iconState;
+    this.copyOverlays(O);
+    if (this.overlayGooglyEyes) this.addOverlay(GOOGLY_EYES);
+    if (O.isType("/obj/structure") || O.isType("/obj/machinery")) {
+      // The mob's own anchored, not the object's
+      this.health = (this.anchored ? 1 : 0) * 50 + 50;
+      this.destroyObjects = 1;
+      if (O.density && O.anchored) {
+        this.knockdownPeople = 1;
+        this.meleeDamageLower *= 2;
+        this.meleeDamageUpper *= 2;
+      }
+    } else if (O instanceof Item) {
+      this.health = 15 * O.wClass;
+      this.meleeDamageLower = 2 + O.force;
+      this.meleeDamageUpper = 2 + O.force;
+      this.moveToDelay = 2 * O.wClass + 1;
+    }
+    this.maxHealth = this.health;
+    if (user) {
+      this.creator = user;
+      this.faction.push(factionRef(user));
+    }
+    if (destroyOriginal) O.qdel();
+    return true;
   }
+
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.destroyed) return;
+    if (this.idledamage && !this.target && !this.ckey) this.adjustBruteLoss(1);
+    // A fix for animated statues from the flesh to stone spell
+    for (const M of [...this.contents]) if (M instanceof Living) this.death();
+  }
+
+  /** death(): whatever it was drops out */
   override death(gibbed = false) {
-    const o = this.original;
-    if (o && !o.destroyed) o.forceMove(this.getTurf());
-    this.original = null;
+    const T = this.getTurf();
+    for (const M of [...this.contents]) M.forceMove(T);
     super.death(gibbed);
-    this.addTimer(() => this.destroyed || this.qdel(), 1);
+  }
+
+  /** ListTargets(): never its creator */
+  override listTargets(): Atom[] {
+    return super.listTargets().filter((A) => A !== this.creator);
+  }
+
+  /** ChangeOwner(): a new creator, whose side it is now on too */
+  changeOwner(owner: Mob) {
+    if (owner === this.creator) return;
+    this.loseTarget();
+    this.creator = owner;
+    const ref = factionRef(owner);
+    if (!this.faction.includes(ref)) this.faction.push(ref);
+  }
+
+  /** DestroySurroundings(): only the structures and machines break things in the way */
+  override destroySurroundings() {
+    if (this.destroyObjects) super.destroySurroundings();
+  }
+
+  /** AttackingTarget(): the heavy ones can knock their target down */
+  override attackTarget(t: Atom): boolean {
+    const r = super.attackTarget(t);
+    if (this.knockdownPeople && r && prob(15) && t instanceof Carbon) {
+      t.paralyze(40);
+      t.visibleMessage(`<span class='danger'>${escapeHtml(capitalize(theName(this.name)))} knocks down ${escapeHtml(theName(t.name))}!</span>`, `<span class='userdanger'>${escapeHtml(capitalize(theName(this.name)))} knocks you down!</span>`);
+    }
+    return r;
+  }
+}
+
+/** /mob/living/simple_animal/hostile/mimic/copy/ranged: an animated gun, shooting with the gun's own ammo until it runs dry */
+export class RangedCopyMimic extends CopyMimic {
+  override type = COPY_MIMIC_RANGED;
+  trueGun: Gun | null = null;
+  zapstick: MagicGun | null = null;
+  pewgun: BallisticGun | null = null;
+  zapgun: EnergyGun | null = null;
+
+  override copyObject(O: Movable, creator: Mob | null, destroyOriginal = false): boolean {
+    if (!super.copyObject(O, creator, destroyOriginal)) return false;
+    this.emoteSee = ["aims menacingly"];
+    this.objDamage = 0;
+    // ENVIRONMENT_SMASH_NONE
+    this.environmentSmash = 0;
+    this.ranged = 1;
+    // Just enough to shoot
+    this.retreatDistance = 1;
+    this.minimumDistance = 6;
+    const G = O as Gun;
+    this.meleeDamageUpper = G.force;
+    this.meleeDamageLower = G.force - Math.max(0, G.force / 2);
+    this.moveToDelay = 2 * G.wClass + 1;
+    this.projectilesound = G.fireSound;
+    this.trueGun = G;
+    if (G instanceof MagicGun) {
+      this.zapstick = G;
+      this.projectiletype = projectilePathOf(G.casing());
+    }
+    if (G instanceof BallisticGun) {
+      this.pewgun = G;
+      this.casingtype = pathOf(resolvedVars(G.magType).ammoType);
+    }
+    if (G instanceof EnergyGun) {
+      this.zapgun = G;
+      const E = G.ammoType[G.select];
+      this.projectiletype = E ? projectilePathOf(E) : null;
+    }
+    return true;
+  }
+
+  /** OpenFire(): only while the gun has charge or rounds; empty, it charges in to hit with it */
+  override openFire(theTarget: Atom) {
+    const zapgun = this.zapgun, zapstick = this.zapstick, pewgun = this.pewgun;
+    if (zapgun) {
+      if (zapgun.cell) {
+        const cost = zapgun.eCost();
+        if (zapgun.cell.charge >= cost) {
+          zapgun.cell.use(cost);
+          zapgun.updateIcon();
+          super.openFire(theTarget);
+        }
+      }
+    } else if (zapstick) {
+      if (zapstick.charges) {
+        zapstick.charges--;
+        zapstick.updateIcon();
+        super.openFire(theTarget);
+      }
+    } else if (pewgun) {
+      if (pewgun.chambered) {
+        super.openFire(theTarget);
+        // The spent casing is ejected where it stands
+        world.spawn(pewgun.chambered, this.loc);
+        pewgun.chambered = null;
+        if (pewgun.magazine?.rounds.length) pewgun.chambered = pewgun.magazine.rounds.pop()!;
+        pewgun.updateIcon();
+      } else if (pewgun.magazine?.rounds.length) {
+        // Only true for pumpguns
+        pewgun.chambered = pewgun.magazine.rounds.pop()!;
+        this.visibleMessage(`<span class='danger'>The <b>${escapeHtml(this.name)}</b> cocks itself!</span>`);
+      }
+    } else {
+      // BANZAIIII
+      this.ranged = 0;
+      this.retreatDistance = 0;
+      this.minimumDistance = 1;
+      return;
+    }
+    if (this.trueGun) {
+      this.iconState = this.trueGun.iconState;
+      this.iconLiving = this.trueGun.iconState;
+    }
   }
 }
 
@@ -603,4 +783,5 @@ registerType("/obj/item/projectile/magic/sapping", SappingBolt);
 registerType("/obj/item/projectile/magic/necropotence", NecropotenceBolt);
 registerType("/obj/item/projectile/magic/aoe/lightning", LightningBolt);
 registerType("/obj/item/projectile/magic/aoe/fireball", FireballBolt);
-registerType("/mob/living/simple_animal/hostile/mimic/copy", CopyMimic);
+registerType(COPY_MIMIC, CopyMimic);
+registerType(COPY_MIMIC_RANGED, RangedCopyMimic);

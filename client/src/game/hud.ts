@@ -372,7 +372,7 @@ export class Hud {
       const loc = parseScreenLoc(o.loc, W, this.viewH());
       if (!loc) continue;
       const el = this.addEl({ key: `screen-${o.id}`, tx: loc.tx, ox: loc.ox, ty: loc.ty, oy: loc.oy, bg: null, action: o.clickable ? `act:${o.id}` : undefined });
-      this.draw(el, o.icon, o.state);
+      this.draw(el, o.icon, o.state, { angle: o.angle });
       if (o.text) this.drawText(el, o.text, o.textColor ?? "#ffffff");
       // obj/screen/blob MouseEntered()
       el.tip = { title: o.name, content: o.desc ?? "", theme: "blob" };

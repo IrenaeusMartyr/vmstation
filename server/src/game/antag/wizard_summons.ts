@@ -311,11 +311,6 @@ export class SlaughterDemon extends HostileAnimal {
     addSpell(this, createSpell<BloodcrawlSpell>(BLOODCRAWL_SPELL));
     if (this.loc instanceof SlaughterPhase) this.enteredHolder(this.loc);
   }
-  /** Player demons only; an unclaimed one sits in the blood */
-  override aiTick() {
-    if (this.ckey) return;
-    super.aiTick();
-  }
   /** Initialize() inside a holder: already phased out */
   enteredHolder(holder: SlaughterPhase) {
     holders.set(this, holder);

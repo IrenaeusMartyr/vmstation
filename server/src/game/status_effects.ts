@@ -10,6 +10,8 @@ import { Subsystem, Master } from "../controllers/master";
 import { Living } from "./mobs/living";
 import { Human } from "./mobs/human";
 import { pick } from "./util";
+import { ALL_DIRS, type Overlay } from "@vmstation/shared";
+import { dmiPath, iconSize } from "../engine/iconpaths";
 import { gainTrauma, cureTraumaType } from "./medical/traumas";
 import { addClientColour, removeClientColour } from "./client_colour";
 
@@ -309,3 +311,141 @@ world.events.on("applyStatus", (m: Living, id: string, ...args: unknown[]) => vo
 world.events.on("removeStatus", (m: Living, id: string) => void removeStatus(m, id));
 Human.statusAlerts = (h) => statusAlerts(h);
 Living.hypnosisVulnerable = hypnosisVulnerable;
+
+// ---- /datum/status_effect/stacking: stacks that decay after a delay, with an effect when they reach a threshold ----
+
+export interface StackingDef {
+  id: string;
+  /** Deciseconds between decays once decay starts */
+  tickInterval: number;
+  /** Deciseconds added before the next decay whenever stacks are gained */
+  delayBeforeDecay: number;
+  /** Stacks lost per decay */
+  stackDecay?: number;
+  stackThreshold: number;
+  maxStacks: number;
+  /** Whether the status goes once the threshold is crossed */
+  consumedOnThreshold?: boolean;
+  overlayFile: string;
+  underlayFile: string;
+  overlayState: string;
+  underlayState: string;
+  thresholdCrossEffect?(s: StatusEffect): void;
+  stacksConsumedEffect?(s: StatusEffect): void;
+  fadeoutEffect?(s: StatusEffect): void;
+  stackDecayEffect?(s: StatusEffect): void;
+  onThresholdDrop?(s: StatusEffect): void;
+}
+
+interface StackingData {
+  stacks: number;
+  thresholdCrossed: boolean;
+  overlay: Overlay;
+  underlay: Overlay;
+}
+
+const STACKING = new Map<string, StackingDef>();
+const stackingData = (s: StatusEffect) => s.data as unknown as StackingData;
+
+/** add_stacks(): the overlay shows the stacks; crossing the threshold triggers its effect, and dropping under one ends it */
+export function addStacks(s: StatusEffect, stacksAdded: number): boolean {
+  const d = STACKING.get(s.def.id);
+  const owner = s.owner;
+  if (!d) return false;
+  // can_gain_stacks()
+  if (stacksAdded > 0 && owner.stat === Stat.Dead) return false;
+  const data = stackingData(s);
+  owner.cutOverlay(data.overlay);
+  owner.cutOverlay(data.underlay);
+  data.stacks += stacksAdded;
+  if (data.stacks > 0) {
+    // The threshold_crossed check keeps it from triggering again while it stays above the threshold
+    if (data.stacks >= d.stackThreshold && !data.thresholdCrossed) {
+      data.thresholdCrossed = true;
+      d.thresholdCrossEffect?.(s);
+      if (d.consumedOnThreshold ?? true) {
+        d.stacksConsumedEffect?.(s);
+        removeOne(s);
+        return true;
+      }
+    } else if (data.stacks < d.stackThreshold && data.thresholdCrossed) {
+      data.thresholdCrossed = false;
+      d.onThresholdDrop?.(s);
+    }
+    // Refreshes the time until decay
+    if (stacksAdded > 0) s.nextTick += d.delayBeforeDecay * 100;
+    data.stacks = Math.min(data.stacks, d.maxStacks);
+    data.overlay = { ...data.overlay, state: `${d.overlayState}${data.stacks}` };
+    data.underlay = { ...data.underlay, state: `${d.underlayState}${data.stacks}` };
+    owner.addOverlay(data.overlay);
+    owner.addOverlay(data.underlay);
+  } else {
+    d.fadeoutEffect?.(s);
+    removeOne(s);
+  }
+  return true;
+}
+
+/** Defines a stacking status effect: applied with the stacks to start with */
+export function defineStackingStatus(d: StackingDef) {
+  STACKING.set(d.id, d);
+  defineStatus({
+    id: d.id,
+    duration: -1,
+    tickInterval: d.tickInterval,
+    apply(s, stacksToApply) {
+      const owner = s.owner;
+      // can_have_status()
+      if (owner.stat === Stat.Dead) return false;
+      // Sized to the owner's icon, the underlay three times over and faint
+      const scale = iconSize(owner.icon).height / 32;
+      const data: StackingData = {
+        stacks: 0,
+        thresholdCrossed: false,
+        overlay: { icon: dmiPath(d.overlayFile), state: `${d.overlayState}0`, px: -owner.pixelX, py: Math.floor(iconSize(owner.icon).height * 0.25), layer: 20, resize: scale },
+        underlay: { icon: dmiPath(d.underlayFile), state: `${d.underlayState}0`, px: -owner.pixelX, layer: -1, alpha: 40, resize: scale * 3 },
+      };
+      Object.assign(s.data, data);
+      owner.addOverlay(data.overlay);
+      owner.addOverlay(data.underlay);
+      // on_creation(): the stacks go on once it's applied
+      queueMicrotask(() => addStacks(s, Number(stacksToApply) || 0));
+    },
+    tick(s) {
+      if (s.owner.stat === Stat.Dead) removeOne(s);
+      else {
+        addStacks(s, -(d.stackDecay ?? 1));
+        d.stackDecayEffect?.(s);
+      }
+    },
+    remove(s) {
+      const data = stackingData(s);
+      s.owner.cutOverlay(data.overlay);
+      s.owner.cutOverlay(data.underlay);
+    },
+  });
+}
+
+/** /datum/status_effect/stacking/saw_bleed: cleaving saw cuts building to a burst of two hundred damage */
+defineStackingStatus({
+  id: "saw_bleed",
+  tickInterval: 6,
+  delayBeforeDecay: 5,
+  stackThreshold: 10,
+  maxStacks: 10,
+  overlayFile: "icons/effects/bleed",
+  underlayFile: "icons/effects/bleed",
+  overlayState: "bleed",
+  underlayState: "bleed",
+  fadeoutEffect(s) {
+    world.spawn("/obj/effect/temp_visual/bleed", s.owner.getTurf());
+  },
+  thresholdCrossEffect(s) {
+    const owner = s.owner;
+    owner.adjustBruteLoss(200);
+    const T = owner.getTurf();
+    world.spawn("/obj/effect/temp_visual/bleed/explode", T);
+    for (const d of ALL_DIRS) world.spawn("/obj/effect/temp_visual/dir_setting/bloodsplatter", T).dir = d;
+    if (T) world.playSound(T, "desceration", 100, true, -1);
+  },
+});

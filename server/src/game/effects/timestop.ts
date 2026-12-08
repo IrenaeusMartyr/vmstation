@@ -9,7 +9,7 @@ import { Mob } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
-import { SimpleAnimal, HostileAnimal } from "../mobs/simple";
+import { AIStatus, SimpleAnimal, HostileAnimal } from "../mobs/simple";
 import { Projectile } from "../combat/weapons";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { SSfastprocess } from "../../controllers/subsystems";
@@ -116,15 +116,15 @@ export class Timestop extends Obj {
     this.frozenMobs.add(L);
     L.stun(20);
     // Stops them mid-path, even the stun immune
-    (L as Living & { walkTo?(t: Atom | null): void }).walkTo?.(null);
-    if (L instanceof SimpleAnimal) L.aiOff = true;
+    L.walk(0);
+    if (L instanceof SimpleAnimal) L.toggleAi(AIStatus.Off);
     if (L instanceof HostileAnimal) L.loseTarget();
   }
   unfreezeMob(L: Living) {
     L.stunnedUntil = Math.max(Date.now(), L.stunnedUntil - 2000);
     L.updateMobility();
     this.frozenMobs.delete(L);
-    if (L instanceof SimpleAnimal) L.aiOff = false;
+    if (L instanceof SimpleAnimal) L.toggleAi(L.initialAiStatus);
   }
   unfreezeAll() {
     for (const A of [...this.frozenThings.keys()]) this.unfreezeAtom(A);

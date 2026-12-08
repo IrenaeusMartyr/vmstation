@@ -13,7 +13,8 @@ import { LIGHT_BROKEN } from "../machinery/lights";
 import { Kudzu } from "../events/spacevines";
 import { Gun } from "../combat/weapons";
 import { Glowstick } from "./flashlights";
-import { Lighter, Extinguisher, TransformingWeapon, TwoHanded } from "./gear";
+import { Lighter, Extinguisher, TwoHanded } from "./gear";
+import type { CleavingSaw, TransformingWeapon } from "./transforming";
 import { AirlockPainter } from "./engineering_tools";
 import { Seed } from "../botany/seeds";
 import { Spray } from "../reagents/containers";
@@ -362,14 +363,15 @@ registerSuicideAct("/obj/item/soap", (I, user) => {
 // ---- blades that light or open first ----
 registerSuicideAct("/obj/item/melee/transforming/energy", (I, user) => {
   const W = I as TransformingWeapon;
-  if (!W.active) W.attackSelf(user);
+  if (!W.active) W.transformWeapon(user, true);
   suicideMessage(user, `${e(user.name)} is ${pick([`slitting ${pTheir(user)} stomach open with`, "falling on"])} ${e(I.name)}! It looks like ${pTheyre(user)} trying to commit seppuku!`);
   return Brute | Fire;
 });
 registerSuicideAct("/obj/item/melee/transforming/cleaving_saw", (I, user) => {
-  const W = I as TransformingWeapon;
+  const W = I as CleavingSaw;
   suicideMessage(user, `${e(user.name)} is ${W.active ? `closing ${e(I.name)} on ${pTheir(user)} neck` : `opening ${e(I.name)} into ${pTheir(user)} chest`}! ${trying(user)}`);
-  W.attackSelf(user);
+  W.transformCooldown = 0;
+  W.transformWeapon(user, true);
   return Brute;
 });
 registerSuicideAct("/obj/item/twohanded/dualsaber", async (I, user) => {
@@ -436,7 +438,7 @@ registerSuicideAct("/obj/item/hierophant_club", (I, user) => {
   user.visibleMessage(`<span class='hierophant_warning'>${e(user.name)} fades out, leaving ${pTheir(user)} belongings behind!</span>`);
   for (const W of [...user.contents]) if (W !== I && W.isType("/obj/item") && !W.isType("/obj/item/organ") && !W.isType("/obj/item/bodypart")) user.dropItem(W as Item);
   // Harmless blasts all around
-  if (T) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) world.spawn("/obj/effect/temp_visual/hierophant/blast", world.turfAt(T.x + dx, T.y + dy, T.z));
+  if (T) for (const B of world.turfsInRange(T, 1)) world.spawn("/obj/effect/temp_visual/hierophant/blast", B, { caster: user, friendlyFireCheck: true, damage: 0 });
   // Dropped last, so it lands on top of their stuff
   user.dropItem(I);
   user.qdel();

@@ -13,6 +13,7 @@ export interface Overlay {
   py?: number;
   plane?: number;        // Set to LIGHTING_PLANE etc for glowy bits
   crop?: [number, number, number, number]; // x, y, width, height of the frame to keep, from its top left
+  resize?: number;       // Uniform scale around its middle (transform = matrix() * n)
 }
 
 /** What an atom looks like. Sent once when you first see it and then as diffs */
@@ -196,7 +197,7 @@ export interface HudPacket {
   ghostButtons?: boolean;
   /** Screen objects placed by their original screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,CENTER:17"),
    *  optionally with maptext. Clicking one sends it as an action (the blob overmind's and blobbernaut's HUDs) */
-  screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean }[];
+  screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean; angle?: number }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
   actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; desc?: string; theme?: string }[];
@@ -337,8 +338,9 @@ export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
   kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color" | "animate";
   /** animate: the atom's sprites translated through these pixel offsets, each reached over `ms`, looping while `loop`;
-   * an empty list puts it back (animate() on a transform) */
-  offsets?: { px: number; py: number; ms: number }[];
+   * an empty list puts it back (animate() on a transform). A step may also fade the atom to an alpha (0-255) or turn
+   * its sprites about their middles to an angle (degrees clockwise); left out, they stay where the last step put them */
+  offsets?: { px: number; py: number; ms: number; alpha?: number; turn?: number }[];
   loop?: boolean;
   /** color: client.color set to the first step's matrix, then animated through the rest */
   colorSteps?: ClientColorStep[];

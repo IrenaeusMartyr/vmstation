@@ -10,7 +10,9 @@ import type { Movable } from "../../../engine/movable";
 import type { Turf } from "../../../engine/turf";
 import { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
-import { HostileAnimal } from "../simple";
+import { AIStatus, HostileAnimal } from "../simple";
+import { Obj } from "../../../engine/obj";
+import { Machinery } from "../../machinery/machinery";
 import { Living } from "../living";
 import { Observer } from "../observer";
 import { Structure } from "../../objects/structures";
@@ -29,18 +31,30 @@ import { priorityAnnounce } from "../../announce";
 const e = escapeHtml;
 const SPIDER = "/mob/living/simple_animal/hostile/poison/giant_spider";
 const anchored = (a: Atom) => !!(a as Movable).anchored;
+/** get_dist() */
+const chebyshev = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+/** urange(): the turfs in range and everything on them, the centre turf left out with orange */
+function urange(dist: number, center: Atom, orange = false): Atom[] {
+  const T = center.getTurf();
+  if (!T) return [];
+  const out: Atom[] = [];
+  for (const t of world.turfsInRange(T, dist)) {
+    if (orange && t === T) continue;
+    out.push(t, ...t.contents);
+  }
+  return out;
+}
 
 /** /mob/living/simple_animal/hostile/poison: every bite injects its venom */
 export class PoisonAnimal extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/poison";
   poisonPerBite = 5;
   poisonType = "/datum/reagent/toxin";
-  override attackTarget(t: Living) {
-    const before = this.lastAttack;
-    super.attackTarget(t);
-    if (this.lastAttack === before) return;
-    const r = (t as Living & { reagents?: { add(p: string, n: number): void } }).reagents;
-    if (r && this.poisonPerBite) r.add(this.poisonType, this.poisonPerBite);
+  /** AttackingTarget(): a landed bite injects the venom */
+  override attackTarget(t: Atom): boolean {
+    const r = super.attackTarget(t);
+    if (r && t instanceof Living) (t as Living & { reagents?: { add(p: string, n: number): void } }).reagents?.add(this.poisonType, this.poisonPerBite);
+    return r;
   }
 }
 
@@ -67,15 +81,24 @@ export class GiantSpider extends PoisonAnimal {
     }
     return true;
   }
-  override aiTick() {
-    if (!this.client && this.stat === Stat.Conscious && !this.target && !this.busy && world.time >= this.skitterUntil && prob(1)) {
-      // 1% chance to skitter madly away
-      this.skitterUntil = world.time + 50;
-      const d = pick(CARDINALS);
-      for (let i = 0; i < 5; i++) this.addTimer(() => this.step(d), i * 5);
-      return;
+  /**
+   * handle_automated_action(): it only gets past the hostile AI's own business on the cycle that sends it idle,
+   * when it may skitter madly away for five seconds. Any other cycle it returns nothing
+   */
+  override handleAutomatedAction(): unknown {
+    // AIStatus is off
+    if (!super.handleAutomatedAction()) return 0;
+    if (this.aiStatus !== AIStatus.Idle) return undefined;
+    // 1% chance to skitter madly away
+    if (!this.busy && prob(1)) {
+      this.stopAutomatedMovement = 1;
+      this.goto(pick(urange(20, this, true)), this.moveToDelay, 0);
+      this.addTimer(() => {
+        this.stopAutomatedMovement = 0;
+        this.walk(0);
+      }, 50);
     }
-    super.aiTick();
+    return 1;
   }
   async layWeb() {
     const t = this.getTurf();
@@ -119,42 +142,62 @@ export class NurseSpider extends GiantSpider {
       }),
     );
   }
-  override aiTick() {
-    super.aiTick();
-    if (this.client || this.stat !== Stat.Conscious || this.target) return;
-    if (this.busy === "moving" && this.cocoonTarget) {
-      if (this.adjacent(this.cocoonTarget)) void this.cocoon();
-      else if (world.time > this.giveUpAt) {
-        this.cocoonTarget = null;
-        this.busy = "";
-      } else this.stepToward(this.cocoonTarget);
-      return;
+  /**
+   * handle_automated_action(): on the cycle it goes idle, a three in ten chance it goes for something unconscious
+   * to cocoon, spins a web, lays eggs once fed, or makes for every loose item, structure and machine it can see (the
+   * last one it sees winning). Heading for a cocoon target, it wraps it once close. Any cycle it stays awake for,
+   * it forgets what it was doing
+   */
+  override handleAutomatedAction(): unknown {
+    if (!super.handleAutomatedAction()) {
+      this.busy = "";
+      this.stopAutomatedMovement = 0;
+      return undefined;
     }
-    if (this.busy || !prob(30)) return;
-    // First, food nearby to cocoon
-    for (const m of world.mobsInView(this, 10)) {
-      if (m instanceof Living && m.stat !== Stat.Conscious && !(m instanceof GiantSpider) && !m.anchored && !(m.loc?.isType("/obj/structure/spider/cocoon"))) return this.goWrap(m);
+    const canSee = urange(10, this).filter((A) => world.inView(this, A, 10));
+    if (!this.busy && prob(30)) {
+      // First, check for potential food nearby to cocoon
+      for (const C of canSee) {
+        if (C instanceof Living && C.stat && !(C instanceof GiantSpider) && !C.anchored) {
+          this.cocoonTarget = C;
+          this.busy = "moving";
+          this.goto(C, this.moveToDelay, 0);
+          // Give up if we can't reach them after 10 seconds
+          this.giveUp(C);
+          return undefined;
+        }
+      }
+      // Second, spin a sticky spiderweb on this tile
+      if (!this.getTurf()?.contents.some((c) => c.isType("/obj/structure/spider/stickyweb"))) void this.layWeb();
+      // Third, lay an egg cluster there
+      else if (this.fed) void this.layEggs();
+      else {
+        // Fourthly, cocoon any nearby items so those pesky pinkskins can't use them
+        for (const O of canSee) {
+          if (!(O instanceof Obj) || O.anchored) continue;
+          if (O instanceof Item || O instanceof Structure || O instanceof Machinery) {
+            this.cocoonTarget = O;
+            this.busy = "moving";
+            this.stopAutomatedMovement = 1;
+            this.goto(O, this.moveToDelay, 0);
+            // Give up if we can't reach them after 10 seconds
+            this.giveUp(O);
+          }
+        }
+      }
+    } else if (this.busy === "moving" && this.cocoonTarget) {
+      if (chebyshev(this, this.cocoonTarget) <= 1) void this.cocoon();
     }
-    const here = this.getTurf();
-    // Second, a web on this tile, third eggs on it if we've eaten
-    if (!here?.contents.some((c) => c.isType("/obj/structure/spider/stickyweb"))) return void this.layWeb();
-    if (this.fed) return void this.layEggs();
-    // Fourth, wrap up loose items so the pinkskins can't use them
-    for (const a of world.inRange(this, 10)) {
-      if (a.isTurf() || anchored(a) || !(a instanceof Item || a instanceof Structure) || a.isType("/obj/structure/spider")) continue;
-      if (!world.inView(this, a, 10)) continue;
-      return this.goWrap(a);
-    }
+    return undefined;
   }
-  goWrap(a: Atom) {
-    this.cocoonTarget = a;
-    this.busy = "moving";
-    this.giveUpAt = world.time + 100;
-  }
-  stepToward(a: Atom) {
-    const dx = Math.sign(a.x - this.x), dy = Math.sign(a.y - this.y);
-    const d = (dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0);
-    if (d) this.step(d);
+  /** GiveUp(): still heading for it ten seconds on, it stops */
+  giveUp(C: Atom) {
+    this.addTimer(() => {
+      if (this.busy !== "moving") return;
+      if (this.cocoonTarget === C && this.cocoonTarget && chebyshev(this, this.cocoonTarget) > 1) this.cocoonTarget = null;
+      this.busy = "";
+      this.stopAutomatedMovement = 0;
+    }, 100);
   }
   async cocoon() {
     const t = this.cocoonTarget;

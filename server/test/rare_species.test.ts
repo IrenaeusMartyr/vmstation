@@ -9,6 +9,7 @@ test("rare species", async () => {
   const { world } = await import("../src/engine/world");
   const { Trait } = await import("../src/engine/traits");
   const { martialArtOf } = await import("../src/game/combat/martial");
+  const { Mind } = await import("../src/game/mind");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && !t.area.type.includes("chapel") && free(t) && free(world.turfAt(t.x + 1, t.y, t.z)));
@@ -16,6 +17,8 @@ test("rare species", async () => {
   const mk = (sp: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", here);
     h.client = stub();
+    // martial arts are learnt by the mind
+    h.mind = new Mind(sp);
     h.said = [];
     h.toChat = (m: string) => h.said.push(m);
     h.setSpecies(sp);
@@ -39,7 +42,7 @@ test("rare species", async () => {
   const suit = world.spawn<any>("/obj/item/clothing/under/color/grey", here);
   assert.equal(mush.equipToSlot(suit, "w_uniform"), false, "no jumpsuits");
   mush.setSpecies("human");
-  assert.ok(!martialArtOf(mush) && !mush.faction.includes("mushroom"));
+  assert.ok(martialArtOf(mush)?.id !== "mushpunch" && !mush.faction.includes("mushroom"), "back to the default art");
 
   const snail = mk("snail");
   assert.ok(snail.slots.back?.isType("/obj/item/storage/backpack/snail"), "snail shell");

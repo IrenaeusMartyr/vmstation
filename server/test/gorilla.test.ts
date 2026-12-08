@@ -55,7 +55,6 @@ test("gorilla", async () => {
   const victim = world.spawn<any>("/mob/living/carbon/human", floor);
   victim.stat = Stat.Unconscious;
   const limbsBefore = victim.bodyparts.length;
-  g.lastAttack = 0;
   g.attackTarget(victim);
   assert.equal(victim.bodyparts.length, limbsBefore - 1);
   assert.ok(victim.bodyparts.some((BP: any) => BP.bodyZone === "head"));

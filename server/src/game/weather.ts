@@ -314,7 +314,7 @@ class SnowStorm extends Weather {
 weatherClasses.set("/datum/weather/snow_storm", SnowStorm);
 
 /** A weather datum of the type */
-function makeWeather(path: string, zLevels: number[]): Weather {
+export function makeWeather(path: string, zLevels: number[]): Weather {
   let cls: (new (path: string, zLevels: number[]) => Weather) | undefined;
   for (let p: string | null = path; p && !cls; p = p.slice(0, p.lastIndexOf("/")) || null) cls = weatherClasses.get(p);
   return new (cls ?? Weather)(path, zLevels);

@@ -22,7 +22,6 @@ const EGG_INCUBATION_TIME = 120;
 /** /mob/living/simple_animal/hostile/headcrab */
 export class Headslug extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/headcrab";
-  override attacksDead = true;
   /** The changeling's mind, if this headslug came from one */
   origin: Mind | null = null;
   private eggLain = false;
@@ -51,9 +50,10 @@ export class Headslug extends HostileAnimal {
     this.addTimer(() => this.death(), 100);
   }
 
-  override attackTarget(t: Living): void {
-    super.attackTarget(t);
-    this.afterAttacking(t);
+  override attackTarget(t: Atom): boolean {
+    const r = super.attackTarget(t);
+    if (r) this.afterAttacking(t);
+    return r;
   }
 }
 

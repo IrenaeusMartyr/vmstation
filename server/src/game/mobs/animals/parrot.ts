@@ -82,7 +82,6 @@ export class Parrot extends SimpleAnimal {
   parrotInterest: Movable | null = null;
   parrotPerch: Atom | null = null;
   heldItem: Item | null = null;
-  private walkToken = 0;
   uiKind = "browse";
   uiSize: [number, number] = [325, 500];
 
@@ -104,7 +103,7 @@ export class Parrot extends SimpleAnimal {
       this.heldItem.forceMove(this.getTurf());
       this.heldItem = null;
     }
-    this.walk(null);
+    this.walk(0);
     this.leaveShoulder();
     this.resetPixels();
     super.death(gibbed);
@@ -286,15 +285,8 @@ export class Parrot extends SimpleAnimal {
     }
   }
 
-  /** SSnpcpool: movement then speech, for parrots nobody's playing */
-  override aiTick() {
-    if (this.ckey || this.stat === Stat.Dead) return;
-    this.handleAutomatedMovement();
-    if ((this.stat as Stat) !== Stat.Dead) this.handleAutomatedSpeech();
-  }
-
   /** handle_automated_speech(): a phrase or an emote, then a heard phrase may replace one it knew */
-  handleAutomatedSpeech(override = false) {
+  override handleAutomatedSpeech(override = false) {
     if (this.speakChance && (prob(this.speakChance) || override)) {
       const hear = this.emoteHear, see = this.emoteSee;
       if (this.speak.length) {
@@ -340,7 +332,7 @@ export class Parrot extends SimpleAnimal {
     return out;
   }
 
-  handleAutomatedMovement() {
+  override handleAutomatedMovement() {
     // If it can't move, it doesn't
     if (!this.loc?.isTurf() || this.incapacitated() || this.buckledTo) return;
     const state = this.parrotState;
@@ -377,7 +369,7 @@ export class Parrot extends SimpleAnimal {
 
     // Wandering: not knowing what to do yet
     if (state === ParrotState.Wander) {
-      this.walk(null);
+      this.walk(0);
       this.parrotInterest = null;
       if (prob(90)) {
         this.step(pick(CARDINALS));
@@ -412,7 +404,7 @@ export class Parrot extends SimpleAnimal {
 
     // Stealing
     if (state === (ParrotState.Swoop | ParrotState.Steal)) {
-      this.walk(null);
+      this.walk(0);
       const I = this.parrotInterest;
       if (!I || this.heldItem || !this.inView(I)) {
         this.parrotState = ParrotState.Swoop | ParrotState.Return;
@@ -430,14 +422,14 @@ export class Parrot extends SimpleAnimal {
         this.parrotState = ParrotState.Swoop | ParrotState.Return;
         return;
       }
-      this.walk(I, false, 1);
+      this.walkTo(I, 1, this.parrotSpeed);
       this.isStuck();
       return;
     }
 
     // Returning to the perch
     if (state === (ParrotState.Swoop | ParrotState.Return)) {
-      this.walk(null);
+      this.walk(0);
       const P = this.parrotPerch;
       if (!P || P.destroyed || !P.loc?.isTurf()) {
         this.parrotPerch = null;
@@ -451,16 +443,16 @@ export class Parrot extends SimpleAnimal {
         this.iconState = this.iconSit;
         return;
       }
-      this.walk(P, false, 1);
+      this.walkTo(P, 1, this.parrotSpeed);
       this.isStuck();
       return;
     }
 
     // Fleeing (walk_away() only to a tile's distance)
     if (state === (ParrotState.Swoop | ParrotState.Flee)) {
-      this.walk(null);
+      this.walk(0);
       if (!(this.parrotInterest instanceof Living)) this.parrotState = ParrotState.Wander;
-      this.walk(this.parrotInterest, true, 1);
+      this.walkAway(this.parrotInterest, 1, this.parrotSpeed);
       this.isStuck();
       return;
     }
@@ -491,37 +483,18 @@ export class Parrot extends SimpleAnimal {
         this.attacktext = pick(["claws at", "chomps"]);
         L.attackAnimal(this);
       } else {
-        this.walk(L, false, 1);
+        this.walkTo(L, 1, this.parrotSpeed);
         this.isStuck();
       }
       return;
     }
 
     // A state mishap: reset everything
-    this.walk(null);
+    this.walk(0);
     this.parrotInterest = null;
     this.parrotPerch = null;
     this.dropHeldItem();
     this.parrotState = ParrotState.Wander;
-  }
-
-  /**
-   * walk_to(src, target, 1, parrot_speed) or walk_away(src, target, 1, parrot_speed): a step every few ticks until a
-   * tile from it (or a tile away); walk(src, 0) is walk(null)
-   */
-  private walk(target: Atom | null, away = false, dist = 1) {
-    const token = ++this.walkToken;
-    if (!target) return;
-    const tick = () => {
-      if (token !== this.walkToken || this.destroyed || target.destroyed || this.stat || !this.loc?.isTurf()) return;
-      if (target.z !== this.z) return;
-      const d = Math.max(Math.abs(this.x - target.x), Math.abs(this.y - target.y));
-      if (away ? d >= dist : d <= dist) return;
-      const dir = away ? dirTo(target.x, target.y, this.x, this.y) : dirTo(this.x, this.y, target.x, target.y);
-      if (dir) this.step(dir);
-      this.addTimer(tick, this.parrotSpeed * TICK_LAG);
-    };
-    tick();
   }
 
   /** isStuck(): stuck behind a window or door for a while, it goes back to wandering */

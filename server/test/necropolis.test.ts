@@ -15,10 +15,10 @@ test("necropolis", async () => {
   // How many depends on the cave rolls (anywhere from one to a dozen), as in the original
   assert.ok(tendrils.length >= 1, `tendrils: ${tendrils.length}`);
   const t = tendrils[0] as any;
-  t.spawnDelay = 0;
+  t.spawner.spawnDelay = 0;
   SSspawners.fire();
-  assert.ok(t.spawnedMobs.length >= 1, "spawned a mob");
-  assert.ok(t.spawnedMobs[0].faction.includes("mining"), "of the mining faction");
+  assert.ok(t.spawner.spawnedMobs.length >= 1, "spawned a mob");
+  assert.ok(t.spawner.spawnedMobs[0].faction.includes("mining"), "of the mining faction");
   const turf = t.getTurf();
   t.takeDamage(99999);
   const chest = turf.contents.find((c: any) => c.isType("/obj/structure/closet/crate/necropolis/tendril")) as any;

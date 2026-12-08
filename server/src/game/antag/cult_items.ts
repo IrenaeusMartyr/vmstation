@@ -804,26 +804,25 @@ export class Illusion extends HostileAnimal {
   override examine(user: Mob) {
     return this.parentMob && !this.parentMob.destroyed ? this.parentMob.examine(user) : super.examine(user);
   }
-  override attackTarget(t: Living) {
-    super.attackTarget(t);
-    if (!prob(this.multiplyChance) || t.stat === Stat.Dead || !this.parentMob) return;
-    const m = world.spawn<Illusion>(this.type, this.getTurf()!);
+  /** AttackingTarget(): a landed hit on the living may split off a weaker copy, going for the same target */
+  override attackTarget(t: Atom): boolean {
+    const r = super.attackTarget(t);
+    if (!r || !(t instanceof Living) || !prob(this.multiplyChance) || t.stat === Stat.Dead || !this.parentMob) return r;
+    const m = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", this.loc);
     m.faction = [...this.faction];
     m.copyParent(this.parentMob, 80, this.health / 2, this.meleeDamageUpper, this.multiplyChance / 2);
-    m.target = t;
+    m.giveTarget(t);
+    return r;
   }
 }
 export class EscapeIllusion extends Illusion {
   override type = "/mob/living/simple_animal/hostile/illusion/escape";
   override retreatDistance = 10;
   override minimumDistance = 10;
-  override attackTarget() {}
+  override attackTarget(): boolean {
+    return false;
+  }
 }
-// Cult illusions leave the faithful alone
-world.events.on("hostileTargetFilter", (mob: HostileAnimal, candidate: Living, out: { skip: boolean }) => {
-  if (mob instanceof Illusion && mob.faction.includes("cult") && isCultist(candidate)) out.skip = true;
-});
-
 // ---- whetstones (sharpener.dm) ----
 export class Sharpener extends Item {
   override type = "/obj/item/sharpener";

@@ -1,14 +1,16 @@
 // /mob/living - mobs that can get hurt, which is most of them.
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE } from "../../engine/mob";
+import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, factionRef } from "../../engine/mob";
 import { Item, TRIGGER_GUARD_ALLOW_ALL } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
 import { Obj, type AnimalAttacker } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
+import { T0C } from "../atmos/gas";
 import type { Window } from "../objects/structures";
 import type { Implant } from "../items/implants";
+import type { Tether } from "../effects/tether";
 import { escapeHtml, NOJAUNT_1 } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -91,6 +93,13 @@ export interface ScreenObjProvider {
 export type AnimalAttackerLiving = Living & AnimalAttacker & { meleeDamageType: DamageKind; attacktext: string; attackSound: string | null };
 
 export class Living extends Mob {
+  /** The tether component holding it, if any */
+  tether: Tether | null = null;
+  /** Move(): COMSIG_MOVABLE_PRE_MOVE, a tether stopping the step */
+  override canStepTo(dest: Turf): boolean {
+    if (this.tether && !this.tether.checkTether(dest)) return false;
+    return super.canStepTo(dest);
+  }
   /** surgery next_step(): the surgery under way takes a help or disarm click, true when it does. The step's do_after
    *  runs on, and `otherwise` is called if it comes to nothing. Set by medical/surgery.ts */
   static surgeryStep: (user: Mob, target: Living, otherwise: () => void) => boolean = () => false;
@@ -238,6 +247,7 @@ export class Living extends Mob {
       this.name = `${this.name} (${rand(1, 1000)})`;
       this.realName = this.name;
     }
+    this.faction.push(factionRef(this));
     world.mobs.add(this);
     this.updateHealth();
   }
@@ -245,6 +255,11 @@ export class Living extends Mob {
   override destroy() {
     world.mobs.delete(this);
     super.destroy();
+  }
+
+  /** do_alert_animation(): the "!" popping up over an atom, seen by those around */
+  doAlertAnimation(A: Atom) {
+    world.fx({ kind: "flick", id: A.id, icon: "icons/obj/closet.dmi", state: "cardboard_special", duration: 800, overlay: true }, A);
   }
 
   hasTrait(t: Trait) {
@@ -1063,6 +1078,33 @@ export class Living extends Mob {
     this.updateMobility();
   }
 
+  /** harvest(): extra things it gives up when butchered */
+  harvest(_user: Mob | null) {}
+
+  /** mob_light(): a light carried about on the mob, gone after `duration` deciseconds if one is given */
+  mobLight(color: string | null, range: number, power = 0, duration = 0): Atom {
+    const glow = world.spawn("/obj/effect/dummy/lighting_obj/moblight", this);
+    if (range) glow.lightRange = range;
+    if (power) glow.lightPower = power;
+    if (color) glow.lightColor = color;
+    if (duration) glow.addTimer(() => glow.destroyed || glow.qdel(), duration);
+    return glow;
+  }
+
+  /** get_temperature(): the air's, or what it's inside's if that has a temperature of its own, or bare space's */
+  getTemperature(environment: { temperature: number } | null): number {
+    let locTemp = environment ? environment.temperature : T0C;
+    const L = this.loc;
+    if (L?.isType("/obj")) {
+      const objTemp = (L as Atom & { returnTemperature?(): number | null }).returnTemperature?.();
+      if (objTemp !== null && objTemp !== undefined) locTemp = objTemp;
+    } else {
+      const T = this.getTurf();
+      if (T?.isType("/turf/open/space")) locTemp = (T as Turf & { temperature: number }).temperature;
+    }
+    return locTemp;
+  }
+
   /** Atmos hurting you. Filled in by the atmos module (pressure, temperature) */
   handleEnvironment(seconds: number) {
     world.events.emit("lifeEnvironment", this, seconds);
@@ -1454,6 +1496,8 @@ export class Living extends Mob {
     return [...super.directAccess(), ...this.getAllContents()];
   }
 
+  /** Whether it has the Pull verb (/mob/living/verb/pulled); the leaper's is taken away */
+  hasPullVerb = true;
   /** pulled(): the Pull verb and ctrl-click; pull it if it's next to us, otherwise let go of what we're pulling */
   pulled(AM: Atom) {
     if (AM instanceof Movable && this.adjacent(AM)) this.startPulling(AM);

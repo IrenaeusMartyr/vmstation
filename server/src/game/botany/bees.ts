@@ -17,7 +17,7 @@ import { ReagentMethod } from "../reagents/reagent";
 import { ReagentContainer, Syringe } from "../reagents/containers";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { HostileAnimal } from "../mobs/simple";
+import { AIStatus, HostileAnimal } from "../mobs/simple";
 import { HydroTray } from "./hydroponics";
 import { pick, prob, rand } from "../util";
 import { subtypesOf } from "../../engine/typetree";
@@ -42,6 +42,8 @@ const THICKMATERIAL = 1 << 5;
 /** bee_friendly(): bees, drones, podpeople, and anyone whose suit and hat are both thick */
 export function beeFriendly(m: Mob): boolean {
   if (m instanceof Bee) return true;
+  // Butterflies: a treaty signed at the Beeneeva convention
+  if (m.isType("/mob/living/simple_animal/butterfly")) return true;
   // Why would bees pay attention to drones?
   if (m.isType("/mob/living/simple_animal/drone")) return true;
   if (!(m instanceof Human)) return false;
@@ -61,8 +63,6 @@ export class Bee extends HostileAnimal {
   idle = 0;
   isqueen = false;
   iconBase = "bee";
-  /** The tray we're heading for, or our home when we're going back */
-  objTarget: Atom | null = null;
   override initialize() {
     super.initialize();
     this.generateBeeVisuals();
@@ -106,19 +106,32 @@ export class Bee extends HostileAnimal {
     if (!B) return false;
     return (B.beegent && this.beegent && B.beegent !== this.beegent) || (!!B.beegent && !this.beegent) || (!B.beegent && !!this.beegent);
   }
-  /** CanAttack(): never the bee-friendly */
-  override findTarget(): Living | null {
-    const t = super.findTarget();
-    return t && !beeFriendly(t) ? t : null;
+  /** CanAttack(): we don't attack beekeepers, or people dressed as bees */
+  override canAttack(theTarget: Atom | null): boolean {
+    if (!super.canAttack(theTarget)) return false;
+    if (theTarget instanceof Living) return !beeFriendly(theTarget);
+    return true;
   }
-  /** Found(): a seeded, living, unvisited tray */
-  wantsTray(H: HydroTray) {
-    return !!H.myseed && !H.dead && !H.recentBeeVisit;
+  /** Found(): anyone not bee-friendly, or a seeded, living, unvisited tray, which it then hunts */
+  override found(A: Atom): boolean {
+    if (A instanceof Living) return !beeFriendly(A);
+    if (A instanceof HydroTray && A.myseed && !A.dead && !A.recentBeeVisit) {
+      // So we only hunt them while they're alive, seeded and not visited
+      addWanted(this, HYDROPONICS);
+      return true;
+    }
+    return false;
   }
+  /** pollinate(): healthier plants, and resources for the hive. It picks a new tray next time */
   pollinate(H: HydroTray) {
     if (this.isqueen) return;
-    this.objTarget = null;
-    if (!H.myseed || H.dead || H.recentBeeVisit) return;
+    if (!H.myseed || H.dead || H.recentBeeVisit) {
+      this.target = null;
+      return;
+    }
+    // So we pick a new hydro tray next FindTarget(), instead of loving the same plant for eternity
+    this.target = null;
+    removeWanted(this, HYDROPONICS);
     H.recentBeeVisit = true;
     setTimeout(() => (H.recentBeeVisit = false), BEE_TRAY_RECENT_VISIT * 100);
     const growth = this.health;
@@ -131,82 +144,96 @@ export class Bee extends HostileAnimal {
     if (prob(BEE_POLLINATE_POTENCY_CHANCE)) H.myseed.adjustPotency(1);
     if (this.beehome) this.beehome.beeResources = Math.min(this.beehome.beeResources + growth, 100);
   }
-  override attackTarget(t: Living) {
-    const before = this.lastAttack;
-    super.attackTarget(t);
-    if (this.lastAttack === before || !this.beegent) return;
-    const r = (t as Living & { reagents?: import("../reagents/holder").Reagents }).reagents;
-    if (!r) return;
-    // the queen's sting touches, a worker's injects
+  /** AttackingTarget(): pollinating trays and going home; anything else is stung, and the bee's reagent injected */
+  override attackTarget(t: Atom): boolean {
+    if (t instanceof HydroTray) {
+      this.pollinate(t);
+      return false;
+    }
+    if (t instanceof BeeBox) {
+      if (t === this.beehome) {
+        this.forceMove(t);
+        this.toggleAi(AIStatus.Idle);
+        this.target = null;
+        // So we don't attack beeboxes when not going home
+        removeWanted(this, BEEBOX);
+      }
+      // No, don't attack the box
+      return false;
+    }
+    const r = super.attackTarget(t);
+    if (r && this.beegent && t instanceof Living && reagentsOf(t)) this.sting(t, ReagentMethod.Inject);
+    return r;
+  }
+  /** reaction_mob() of the bee's reagent, and some of it put in them */
+  sting(L: Living, method: ReagentMethod) {
+    if (!this.beegent) return;
     const sting = new Reagents(1, null);
     sting.add(this.beegent, 1, null, 300, true);
-    sting.reaction(t, this.isqueen ? ReagentMethod.Touch : ReagentMethod.Inject);
-    r.add(this.beegent, rand(1, 5));
+    sting.reaction(L, method);
+    reagentsOf(L)?.add(this.beegent, rand(1, 5));
   }
-  /** handle_automated_action() and the bee side of FindTarget/AttackingTarget for trays and the hive */
-  override aiTick() {
-    if (this.client || this.stat !== Stat.Conscious) return;
-    const home = this.beehome;
-    if (home && this.loc === home) {
-      // consider_wakeup(): resting in the hive
-      if (!this.isqueen) {
-        this.idle = Math.min(100, this.idle + 1);
-        if (this.idle >= BEE_IDLE_ROAMING && prob(BEE_PROB_GOROAM)) this.forceMove(home.getTurf());
-      }
-      return;
-    }
+  /**
+   * handle_automated_action(): a worker in the hive grows restless and goes out to roam; out roaming, it grows
+   * homesick and heads back when there's nothing to fight. A homeless bee moves into a hive with room, and no
+   * mismatched queen, in sight
+   */
+  override handleAutomatedAction(): unknown {
+    const r = super.handleAutomatedAction();
+    if (!r) return r;
     if (!this.isqueen) {
-      this.idle = Math.max(0, this.idle - 1);
-      if (this.idle <= BEE_IDLE_GOHOME && prob(BEE_PROB_GOHOME) && !this.target && home) this.objTarget = home;
+      if (this.beehome && this.loc === this.beehome) {
+        this.idle = Math.min(100, this.idle + 1);
+        if (this.idle >= BEE_IDLE_ROAMING && prob(BEE_PROB_GOROAM)) {
+          this.toggleAi(AIStatus.On);
+          this.forceMove(this.beehome.getTurf());
+        }
+      } else {
+        this.idle = Math.max(0, this.idle - 1);
+        if (this.idle <= BEE_IDLE_GOHOME && prob(BEE_PROB_GOHOME) && !this.findTarget()) {
+          // So we don't attack beeboxes when not going home
+          addWanted(this, BEEBOX);
+          this.target = this.beehome;
+        }
+      }
     }
+    // Add ourselves to a beebox (of the same reagent) if we have no home
     if (!this.beehome) {
-      // move into a compatible hive with room
-      for (const BB of world.instancesOf(BeeBox)) {
-        if (BB.getTurf()?.z !== this.z || Math.max(Math.abs(BB.x - this.x), Math.abs(BB.y - this.y)) > this.visionRange) continue;
-        if (this.reagentIncompatible(BB.queenBee) || BB.bees.size >= BB.getMaxBees()) continue;
+      const T = this.getTurf();
+      for (const t of T ? world.turfsInRange(T, this.visionRange) : []) {
+        if (!world.inView(this, t, this.visionRange)) continue;
+        const BB = t.contents.find((c): c is BeeBox => c instanceof BeeBox && !this.reagentIncompatible(c.queenBee) && c.bees.size < c.getMaxBees());
+        if (!BB) continue;
         BB.bees.add(this);
         this.beehome = BB;
+        // End the search after the first compatible find
         break;
       }
     }
-    // living targets come first, then trays (the queen never goes looking for trays)
-    if (!this.target && !this.objTarget && !this.isqueen) {
-      let best: HydroTray | null = null;
-      let bestD = Infinity;
-      for (const t of world.turfsInRange(this, this.visionRange)) for (const c of t.contents) {
-        if (!(c instanceof HydroTray) || !this.wantsTray(c)) continue;
-        const d = Math.max(Math.abs(c.x - this.x), Math.abs(c.y - this.y));
-        if (d < bestD) {
-          bestD = d;
-          best = c;
-        }
+    return r;
+  }
+  /** consider_wakeup(): chilling in the nest, it isn't looking for targets, but may go out to roam */
+  override considerWakeup() {
+    if (this.beehome && this.loc === this.beehome) {
+      this.idle = Math.min(100, this.idle + 1);
+      if (this.idle >= BEE_IDLE_ROAMING && prob(BEE_PROB_GOROAM)) {
+        this.toggleAi(AIStatus.On);
+        this.forceMove(this.beehome.getTurf());
       }
-      if (best) this.objTarget = best;
-    }
-    const o = this.objTarget;
-    if (o && !this.target) {
-      if (o.destroyed || o.getTurf()?.z !== this.z) {
-        this.objTarget = null;
-        return;
-      }
-      if (world.adjacent(this, o)) {
-        if (o instanceof HydroTray) this.pollinate(o);
-        else if (o === this.beehome) {
-          this.forceMove(o);
-          this.objTarget = null;
-        }
-        return;
-      }
-      const t = o.getTurf()!;
-      this.glideMs = 150;
-      this.step(dirToward(this.x, this.y, t.x, t.y));
-      return;
-    }
-    super.aiTick();
+    } else super.considerWakeup();
   }
 }
-function dirToward(fx: number, fy: number, tx: number, ty: number) {
-  return (ty > fy ? 1 : ty < fy ? 2 : 0) | (tx > fx ? 4 : tx < fx ? 8 : 0);
+/** A living thing's reagents, for those that have them */
+const reagentsOf = (L: Living) => (L as Living & { reagents?: Reagents | null }).reagents ?? null;
+const HYDROPONICS = "/obj/machinery/hydroponics";
+const BEEBOX = "/obj/structure/beebox";
+/** wanted_objects |= the type */
+function addWanted(B: Bee, type: string) {
+  if (!B.wantedObjects.includes(type)) B.wantedObjects = [...B.wantedObjects, type];
+}
+/** wanted_objects -= the type */
+function removeWanted(B: Bee, type: string) {
+  B.wantedObjects = B.wantedObjects.filter((t) => t !== type);
 }
 
 /** bees/toxin: a random toxin */
@@ -221,6 +248,16 @@ export class QueenBee extends Bee {
   override type = "/mob/living/simple_animal/hostile/poison/bees/queen";
   override isqueen = true;
   override iconBase = "queen";
+  /** Found(): the queen doesn't leave the box on her own, and she certainly doesn't pollinate by herself */
+  override found(_A: Atom): boolean {
+    return false;
+  }
+  /** AttackingTarget(): her sting also touches them with the reagent, after the worker's injection */
+  override attackTarget(t: Atom): boolean {
+    const r = super.attackTarget(t);
+    if (r && this.beegent && t instanceof Living) this.sting(t, ReagentMethod.Touch);
+    return r;
+  }
 }
 /** bees/short: unstable bees that die after a while */
 export class ShortBee extends Bee {

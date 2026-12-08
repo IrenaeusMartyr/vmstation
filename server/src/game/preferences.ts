@@ -11,7 +11,7 @@ import { MUTANT_PARTS, DEFAULT_FEATURES, allSpecies, isRoundstartRace, partOptio
 /** The headings preferences.dm gives each feature */
 const PART_LABELS: Record<string, string> = { tail: "Tail", snout: "Snout", horns: "Horns", frills: "Frills", spines: "Spines", ears: "Ears", tail_human: "Tail", moth_wings: "Moth wings", moth_markings: "Moth markings" };
 import { GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
-import { jobList, JOBS, equipOutfit, isJobBanned, jobState, type Job } from "./jobs";
+import { jobList, JOBS, equipOutfit, isJobBanned, jobState, type Job, type EquipOptions } from "./jobs";
 import { world } from "../engine/world";
 import { db } from "../database/db";
 import { JoblessRole, S2C } from "@vmstation/shared";
@@ -241,11 +241,11 @@ function flatten(dress: (h: Human) => void): FlatLayer[] {
   }
 }
 
-/** get_flat_human_icon(): a character's looks in a job's outfit, facing south */
-export function flatHumanIcon(job: Job | null, prefs: Preferences | null): FlatLayer[] {
+/** get_flat_human_icon(): a character's looks in a job's outfit (or that outfit with the changes given), facing south */
+export function flatHumanIcon(job: Job | null, prefs: Preferences | null, outfitVars?: EquipOptions["outfitVars"]): FlatLayer[] {
   return flatten((h) => {
     if (prefs) copyPrefsTo(h, prefs);
-    if (job?.outfit) equipOutfit(h, job.outfit, { jobTitle: job.title });
+    if (job?.outfit) equipOutfit(h, job.outfit, { jobTitle: job.title, outfitVars });
   });
 }
 

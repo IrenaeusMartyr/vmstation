@@ -1,6 +1,7 @@
 // Vehicles, from modules/vehicles and datums/components/riding.dm. Ridden vehicles are buckled onto: a key goes in
 // the ignition (or, for the lava boat, an oar in your hand), the riding datum sets the speed, the rider's offsets
 // and the layers by direction. Sealed vehicles (cars, the clown car) are climbed into; the driver steers from inside.
+import { cleaningElementClean } from "../effects/cleaning";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
@@ -711,10 +712,7 @@ export class Janicart extends RiddenVehicle {
   /** the cleaning element: the buffer scrubs each tile it drives over */
   override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
-    const t = this.getTurf();
-    if (!this.floorbuffer || !t) return;
-    world.events.emit("cleanAct", t, 2);
-    for (const c of [...t.contents]) if (c.isType("/obj/effect/decal/cleanable")) c.qdel();
+    if (this.floorbuffer) cleaningElementClean(this);
   }
   override destroy() {
     this.mybag?.qdel();

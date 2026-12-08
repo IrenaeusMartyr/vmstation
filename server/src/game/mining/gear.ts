@@ -7,7 +7,7 @@
 // hardsuits and Ripleys for extra armour
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, factionRef, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import type { Movable } from "../../engine/movable";
@@ -40,14 +40,14 @@ export class LazarusInjector extends Item {
     target.faction = ["neutral"];
     target.revive(true);
     if (target instanceof HostileAnimal) {
-      target.target = null;
       if (this.malfunctioning) {
         // Loyal to whoever revived it, and it turns on its own kind
-        target.faction.push("lazarus", `ref_${user.id}`);
-        if (target instanceof RetaliateAnimal) target.attackSame = 1;
-        (target as HostileAnimal & { lazarusMaster?: Mob }).lazarusMaster = user;
+        for (const f of ["lazarus", factionRef(user)]) if (!target.faction.includes(f)) target.faction.push(f);
+        target.robustSearching = 1;
+        target.friends.add(user);
+        target.attackSame = 1;
         log(LogCategory.Game, `${user.ckey} revived hostile mob ${target.name} with a malfunctioning lazarus injector`);
-      } else if (target instanceof RetaliateAnimal) target.attackSame = 0;
+      } else target.attackSame = 0;
     }
     this.loaded = false;
     user.visibleMessage(`<span class='notice'>${e(user.name)} injects ${e(target.name)} with ${e(this.name)}, reviving it.</span>`);
@@ -66,11 +66,6 @@ export class LazarusInjector extends Item {
     return out;
   }
 }
-// A malfunctioning revival never targets its master (robust_searching with them as a friend)
-world.events.on("hostileTargetFilter", (mob: HostileAnimal, candidate: Living, out: { skip: boolean }) => {
-  if ((mob as HostileAnimal & { lazarusMaster?: Mob }).lazarusMaster === candidate) out.skip = true;
-});
-
 // ---- wormhole jaunter ----
 /** /obj/effect/portal/jaunt_tunnel: always gets you somewhere near a beacon, roughly */
 export class JauntTunnel extends Portal {

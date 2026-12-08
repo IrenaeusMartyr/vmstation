@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("hierophant arena", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { HierophantWall } = await import("../src/game/mining/megafauna");
+  const { HierophantWall } = await import("../src/game/mining/hierophant");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));

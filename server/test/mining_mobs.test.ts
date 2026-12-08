@@ -30,9 +30,12 @@ test("mining mobs", async () => {
 
   // Goliath tentacles
   const goliath = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/goliath/beast", at(4));
+  goliath.target = miner;
   goliath.openFire(miner);
-  const tentacle = floor.contents.find((c: any) => c.type === "/obj/effect/temp_visual/goliath_tentacle");
+  const tentacle = floor.contents.find((c: any) => c.type === "/obj/effect/temp_visual/goliath_tentacle/original");
   assert.ok(tentacle, "a tentacle under the miner");
+  const sides = [1, 2, 4, 8].filter((d) => floor.getStep(d)?.contents.some((c: any) => c.type === "/obj/effect/temp_visual/goliath_tentacle"));
+  assert.equal(sides.length, 3, "three more on random sides");
   await new Promise((r) => setTimeout(r, 1300));
   assert.ok(miner.getBruteLoss() >= 10, `grabbed (${miner.getBruteLoss()})`);
   goliath.qdel();
@@ -47,7 +50,7 @@ test("mining mobs", async () => {
   watcher.visionRange = 9;
   const { Master } = await import("../src/controllers/master");
   watcher.rangedCooldown = 0;
-  watcher.aiTick();
+  watcher.handleAutomatedAction();
   for (let i = 0; i < 20 && miner.bodytemperature >= temp; i++) Master.tick();
   assert.ok(miner.bodytemperature < temp, `chilled (${temp} -> ${miner.bodytemperature})`);
   watcher.qdel();
@@ -56,7 +59,7 @@ test("mining mobs", async () => {
   const hive = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/hivelord", at(2));
   hive.target = miner;
   const mobsBefore = world.mobs.size;
-  hive.aiTick();
+  hive.handleAutomatedAction();
   assert.ok(world.mobs.size > mobsBefore, "a brood");
   hive.qdel();
 
@@ -100,8 +103,31 @@ test("goldgrubs and gutlunches", async () => {
   world.spawn("/obj/effect/decal/cleanable/blood/gibs", floor);
   const realRandom = Math.random;
   Math.random = () => 0;
-  gut.aiTick();
+  // It finds the gibs, then eats them
+  gut.handleAutomatedAction();
+  gut.handleAutomatedAction();
   Math.random = realRandom;
   assert.ok(gut.udder.reagents.total > 0, "fed");
   assert.ok(!floor.contents.some((c: any) => c.isType("/obj/effect/decal/cleanable/blood/gibs")), "gibs slurped");
+});
+
+test("gutlunch kinds", async () => {
+  const { world } = await import("../src/engine/world");
+  let floor: any = null;
+  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  // Gubbucks are smaller and coloured
+  const buck = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck", floor);
+  assert.equal(buck.resize, 0.85);
+  assert.ok(["#E39FBB", "#D97D64", "#CF8C4A"].includes(buck.color), `coloured (${buck.color})`);
+  buck.qdel();
+  // A grublunch grows up after fifty ticks, keeping its faction and stunned for a moment
+  const grub = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch", floor);
+  assert.equal(grub.resize, 0.45);
+  grub.faction = ["test_faction"];
+  for (let i = 0; i <= 50 && !grub.destroyed; i++) grub.life(2);
+  assert.ok(grub.destroyed, "grown up");
+  const adult = floor.contents.find((c: any) => c.isType?.("/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck") || c.isType?.("/mob/living/simple_animal/hostile/asteroid/gutlunch/guthen")) as any;
+  assert.ok(adult, "a gubbuck or a guthen");
+  assert.deepEqual(adult.faction, ["test_faction"]);
+  adult.qdel();
 });

@@ -10,7 +10,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Intent, type Mob } from "../../engine/mob";
 import { dirTo } from "@vmstation/shared";
-import { getBodypart } from "../mobs/bodyparts";
+import type { Bodypart } from "../mobs/bodyparts";
 import { addSpell, createSpell, spellsOf } from "../spells/spell";
 import "../spells/construct_spells";
 import { Item } from "../../engine/item";
@@ -24,11 +24,10 @@ import { Observer } from "../mobs/observer";
 import { Structure } from "../objects/structures";
 import { fireProjectile } from "../combat/weapons";
 import { beam } from "../effects/beam";
-import { dismember } from "../mobs/limbs";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, pTheir } from "../util";
+import { pick, pTheir, pThem } from "../util";
 import { Wizard } from "./wizard";
 
 const e = escapeHtml;
@@ -297,8 +296,6 @@ export class Construct extends HostileAnimal {
   /** The rune it can draw (cult_runes.ts gives the action) */
   runetype: string | null = null;
   holy = false;
-  /** AIStatus: constructs don't think for themselves, except the hostile ones */
-  aiOn = false;
   get playstyle() {
     return this.playstyleString;
   }
@@ -313,7 +310,6 @@ export class Construct extends HostileAnimal {
     this.traits.add(Trait.NegatesGravity);
     this.delOnDeath = 1;
     this.damageCoeff = { brute: 1, burn: 1, fire: 1, tox: 0, clone: 0, stamina: 0, oxy: 0 };
-    this.aiOff = !this.aiOn;
     // The typetree supplies construct_spells as full paths; the classes list them relative to the spell type
     for (const raw of this.constructSpells) {
       const p = typeof raw === "string" ? raw : (raw as { $type?: string }).$type ?? "";
@@ -342,7 +338,16 @@ export class Construct extends HostileAnimal {
     else M.toChat("<span class='cult'>You cannot repair your own dents, as you have none!</span>");
     return true;
   }
-  /** UnarmedAttack(): repairs on constructs and shades, otherwise the usual attack */
+  /** attack_animal(): a construct mends what it can, and any other attack lands as usual, but never on itself */
+  override attackAnimal(M: SimpleAnimal): boolean {
+    if (M instanceof Construct) {
+      if (this.repairBy(M)) return false;
+      return super.attackAnimal(M);
+    }
+    if (M !== (this as SimpleAnimal)) return super.attackAnimal(M);
+    return false;
+  }
+  /** UnarmedAttack(): repairs on shades and the cult's structures, otherwise the usual attack */
   override unarmedAttack(target: Atom, proximity: boolean) {
     // Artificers also mend the cult's structures
     const structure = target as Atom & { cultRepairable?: boolean; cultRepair?(by: Living): void };
@@ -350,7 +355,6 @@ export class Construct extends HostileAnimal {
       structure.cultRepair?.(this);
       return;
     }
-    if (target instanceof Construct && target.repairBy(this)) return;
     if (target instanceof Shade && this.canRepairConstructs) {
       if (target.health >= target.maxHealth) return void this.toChat(`<span class='cult'>You cannot heal <b>${e(target.name)}</b>, as it is unharmed!</span>`), true;
       target.adjustBruteLoss(-25);
@@ -365,10 +369,6 @@ export class Construct extends HostileAnimal {
   /** electrocute_act(): constructs don't conduct */
   override electrocuteAct(): number | false {
     return 0;
-  }
-  override aiTick() {
-    if (this.aiOff) return;
-    super.aiTick();
   }
 }
 
@@ -427,7 +427,6 @@ export class Juggernaut extends Construct {
 }
 export class JuggernautHostile extends Juggernaut {
   override type = "/mob/living/simple_animal/hostile/construct/armored/hostile";
-  override aiOn = true;
   // Only token destruction: don't smash the cult walls
   override environmentSmash = 1;
 }
@@ -449,20 +448,20 @@ export class Wraith extends Construct {
   /** All of it for a kill */
   killRefund = 250;
   /** AttackingTarget(): the refunds, for living non-cultists */
-  override attackTarget(t: Living) {
-    const prevStat = !cultHooks.isCultist(t) ? t.stat : null;
-    super.attackTarget(t);
-    if (prevStat === null) return;
+  override attackTarget(t: Atom): boolean {
+    const prevStat = t instanceof Living && !cultHooks.isCultist(t) ? t.stat : null;
+    const r = super.attackTarget(t);
+    if (!r || prevStat === null || !(t instanceof Living)) return r;
     let refund = 0;
     if (t.destroyed || (t.stat === Stat.Dead && prevStat !== Stat.Dead)) refund += this.killRefund;
     else if (t.stat === Stat.SoftCrit && prevStat === Stat.Conscious) refund += this.critRefund;
     if (t.stat !== Stat.Dead && prevStat !== Stat.Dead) refund += this.attackRefund;
     for (const S of spellsOf(this).mob) if (S.isType(`${SPELL}/targeted/ethereal_jaunt/shift`)) S.chargeCounter = Math.min(S.chargeCounter + refund, S.chargeMax);
+    return r;
   }
 }
 export class WraithHostile extends Wraith {
   override type = "/mob/living/simple_animal/hostile/construct/wraith/hostile";
-  override aiOn = true;
 }
 export class WraithAngelic extends Wraith {
   override type = "/mob/living/simple_animal/hostile/construct/wraith/angelic";
@@ -481,13 +480,31 @@ export class Artificer extends Construct {
   override retreatDistance: number | null = 10;
   override minimumDistance = 10;
   /** Found(): a hurt construct to heal */
-  found(A: Atom) {
+  override found(A: Atom): boolean {
     return A instanceof Construct && A.health < A.maxHealth;
   }
-  override findTarget(): Living | null {
-    // Found() targets come first, as CanAttack() allows them
-    for (const m of world.mobsInView(this, this.visionRange)) if (m instanceof Construct && m !== this && this.found(m)) return m;
-    return super.findTarget();
+  /** CanAttack(): what it found, or what it could attack anyway, so long as it can see it */
+  override canAttack(theTarget: Atom | null): boolean {
+    if (!theTarget || this.seeInvisible < theTarget.invisibility) return false;
+    return this.found(theTarget) || super.canAttack(theTarget);
+  }
+  /** MoveToTarget(): stop healing an unhurt construct; close in on the badly hurt */
+  override moveToTarget(possibleTargets: Atom[]): boolean {
+    const r = super.moveToTarget(possibleTargets);
+    const L = this.target;
+    if (L instanceof Living) {
+      if (L instanceof Construct && L.health >= L.maxHealth) {
+        this.loseTarget();
+        return false;
+      }
+      if (L.health <= this.meleeDamageLower + this.meleeDamageUpper) {
+        this.retreatDistance = null;
+        this.minimumDistance = 1;
+      }
+    }
+    // The original returned nothing here, so whether it goes idle is asked every cycle
+    void r;
+    return false;
   }
   override aggro() {
     super.aggro();
@@ -502,27 +519,9 @@ export class Artificer extends Construct {
     this.retreatDistance = 10;
     this.minimumDistance = 10;
   }
-  /** MoveToTarget(): stop healing an unhurt construct; close in on the badly hurt */
-  override aiTick() {
-    const L = this.target;
-    if (L instanceof Living) {
-      if (L instanceof Construct && L.health >= L.maxHealth) this.loseTarget();
-      else if (L.health <= this.meleeDamageLower + this.meleeDamageUpper) {
-        this.retreatDistance = null;
-        this.minimumDistance = 1;
-      }
-    }
-    super.aiTick();
-  }
-  /** Hitting a hurt construct mends it */
-  override attackTarget(t: Living) {
-    if (t instanceof Construct && t.repairBy(this)) return;
-    super.attackTarget(t);
-  }
 }
 export class ArtificerHostile extends Artificer {
   override type = "/mob/living/simple_animal/hostile/construct/builder/hostile";
-  override aiOn = true;
   override environmentSmash = 1;
 }
 export class ArtificerAngelic extends Artificer {
@@ -562,30 +561,30 @@ export class Harvester extends Construct {
     return thrown;
   }
   /** AttackingTarget(): a limb at a time, then they're knocked down to be brought to Nar'Sie */
-  override attackTarget(t: Living) {
+  override attackTarget(t: Atom): boolean {
     if (t instanceof Carbon) {
+      // Attack!
       if (t.hasTrait(Trait.NoDismember)) return super.attackTarget(t);
-      const parts: string[] = [];
+      const parts: Bodypart[] = [];
       let undismemberable = 0;
-      for (const zone of ["l_arm", "r_arm", "l_leg", "r_leg"]) {
-        const BP = getBodypart(t, zone);
-        if (!BP) continue;
-        if ((BP as { dismemberable?: boolean }).dismemberable !== false) parts.push(zone);
+      for (const BP of t.bodyparts) {
+        if (BP.bodyZone === "head" || BP.bodyZone === "chest") continue;
+        if (BP.dismemberable) parts.push(BP);
         else undismemberable++;
       }
       if (!parts.length) {
-        // Limbs it can't take, and none it can: attack
+        // They have limbs we can't remove, and no parts we can: attack!
         if (undismemberable) return super.attackTarget(t);
         t.paralyze(60);
         this.visibleMessage(`<span class='danger'>${e(this.name)} knocks ${e(t.name)} down!</span>`);
-        this.toChat("<span class='cultlarge'>\"Bring them to me.\"</span>");
-        return;
+        this.toChat(`<span class='cultlarge'>"Bring ${pThem(t)} to me."</span>`);
+        return false;
       }
       this.doAttackAnimation(t);
-      dismember(t, pick(parts), "torn away");
-      return;
+      pick(parts).dismember();
+      return false;
     }
-    super.attackTarget(t);
+    return super.attackTarget(t);
   }
 }
 /** /datum/action/innate/seek_prey: Nar'Sie, or a survivor fleeing the harvest */

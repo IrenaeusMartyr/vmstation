@@ -403,8 +403,8 @@ export abstract class Bot extends SimpleAnimal {
     return super.adjustHealth(amount);
   }
 
-  /** handle_automated_action(): every Life() tick; calls and summons come first */
-  handleAutomatedAction(): boolean {
+  /** handle_automated_action(): every npc pool tick; calls and summons come first */
+  override handleAutomatedAction(): boolean {
     if (this.ignorelistcleanuptimer % 300 === 0) {
       this.ignoreList = this.ignoreList.filter((id) => {
         const A = world.get(id);
@@ -423,13 +423,6 @@ export abstract class Bot extends SimpleAnimal {
     }
     return true;
   }
-  override life(seconds: number) {
-    super.life(seconds);
-    if (this.destroyed || this.stat === Stat.Dead || this.client) return;
-    this.handleAutomatedAction();
-  }
-  /** Bots act on Life() alone */
-  override aiTick() {}
 
   override attackHand(user: Mob) {
     if (user.intent === "help") {
@@ -646,42 +639,16 @@ export abstract class Bot extends SimpleAnimal {
     }
     return true;
   }
-  stepTowards(T: Atom) {
-    const here = this.getTurf();
-    if (!here || !this.canMove()) return false;
-    const dir = dirTo(here.x, here.y, T.x, T.y);
-    if (!dir) return false;
+  /** Bots don't move while they can't */
+  override stepTowards(T: Atom): boolean {
+    if (!this.canMove()) return false;
     this.glideMs = 200;
-    return this.step(dir);
+    return super.stepTowards(T);
   }
-
-  /**
-   * walk_to(src, target, minDist, delay): keep stepping toward the target every `delay` deciseconds until within
-   * minDist of it; walk_to(src, 0) is walkTo(null) and stops the walk
-   */
-  private walkToken = 0;
-  walkTo(target: Atom | null, minDist = 0, delay = 0) {
-    const token = ++this.walkToken;
-    if (!target) return;
-    const tick = () => {
-      if (token !== this.walkToken || this.destroyed || target.destroyed) return;
-      const dist = Math.max(Math.abs(this.x - target.x), Math.abs(this.y - target.y));
-      if (target.z !== this.z || dist <= minDist) return;
-      this.stepTo(target);
-      this.addTimer(tick, Math.max(1, delay));
-    };
-    tick();
-  }
-  /** step_to(): a step toward the target, sidestepping an obstacle when the straight step is blocked */
-  stepTo(T: Atom): boolean {
-    const here = this.getTurf();
-    if (!here || !this.canMove()) return false;
-    const dir = dirTo(here.x, here.y, T.x, T.y);
-    if (!dir) return false;
+  override stepTo(T: Atom, min = 0): boolean {
+    if (!this.canMove()) return false;
     this.glideMs = 200;
-    if (this.step(dir)) return true;
-    for (const alt of [turnDir(dir, 45), turnDir(dir, -45)]) if (this.step(alt)) return true;
-    return false;
+    return super.stepTo(T, min);
   }
 
   /** check_bot_access(): back to its own access unless answering a summons or a call */

@@ -30,12 +30,54 @@ test("ash drake", async () => {
   await new Promise((r) => setTimeout(r, 1500));
   assert.ok(miner.getFireLoss() >= 20, `burned by the breath (${miner.getFireLoss()})`);
   const brute = miner.getBruteLoss();
-  drake.target = miner;
-  drake.swoop(miner, 10);
-  assert.ok(drake.swooping);
-  await new Promise((r) => setTimeout(r, 3800));
+  const swoop = drake.swoopAttack(false, miner, 10);
+  assert.ok(drake.swooping, "up");
+  assert.equal(drake.iconState, "shadow");
+  await new Promise((r) => setTimeout(r, 1100));
+  // At the top of the flight it can't be hurt
+  const hurt = drake.getBruteLoss();
+  drake.adjustBruteLoss(100);
+  assert.equal(drake.getBruteLoss(), hurt, "invulnerable");
+  await swoop;
   assert.ok(!drake.swooping, "landed");
+  assert.equal(drake.iconState, "dragon");
   assert.ok(miner.getBruteLoss() >= brute + 75 || miner.destroyed, `crushed (${miner.getBruteLoss()})`);
+
+  // Its attack actions and giant sprite toggle; a player picks an attack
+  const actions = [...drake.actions];
+  assert.ok(actions.some((a: any) => a.name === "Lava Swoop"), "attack actions");
+  assert.ok(actions.some((a: any) => a.name === "Toggle Giant Sprite"), "small sprite");
+  const { MegafaunaAttackAction } = await import("../src/game/mining/megafauna");
+  void MegafaunaAttackAction;
+  const { create } = await import("../src/engine/registry");
+  const massFire = create<any>("/datum/action/innate/megafauna_attack/mass_fire");
+  massFire.grant(drake);
+  const chat: string[] = [];
+  drake.toChat = (m: string) => chat.push(m);
+  massFire.trigger();
+  assert.equal(drake.chosenAttack, 3);
+  assert.match(chat.at(-1)!, /mass fire/);
+  // The lesser drake has none
+  const lesser = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/dragon/lesser", floor);
+  assert.ok(![...lesser.actions].some((a: any) => a.name === "Lava Swoop"));
+  lesser.qdel();
+
+  // Lava welling up: hurts, then lava for a while, then back
+  const spot = world.turfAt(floor.x + 2, floor.y, floor.z) as any;
+  const kind = spot.type;
+  const stander = world.spawn<any>("/mob/living/carbon/human", spot);
+  world.spawn<any>("/obj/effect/temp_visual/lava_warning", spot, { resetTime: 5 });
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.ok(stander.getFireLoss() >= 10, "fell in the lava");
+  assert.ok(world.turfAt(spot.x, spot.y, spot.z)!.isType("/turf/open/lava"), "lava");
+  await new Promise((r) => setTimeout(r, 800));
+  assert.equal(world.turfAt(spot.x, spot.y, spot.z)!.type, kind, "and back");
+  // Fireballs land for ten
+  const ball = world.turfAt(floor.x + 3, floor.y, floor.z) as any;
+  const burnt = world.spawn<any>("/mob/living/carbon/human", ball);
+  world.spawn<any>("/obj/effect/temp_visual/target", ball);
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.equal(burnt.getFireLoss(), 10, "a fireball");
 });
 
 test("colossus", async () => {
@@ -81,7 +123,7 @@ test("bubblegum", async () => {
   // Standing in blood: a hand rends you
   world.spawn("/obj/effect/decal/cleanable/blood", miner.getTurf());
   const before = miner.getBruteLoss();
-  bg.bloodSmack(miner.getTurf());
+  void bg.bloodsmack(miner.getTurf(), true);
   await new Promise((r) => setTimeout(r, 700));
   assert.ok(miner.getBruteLoss() > before, "rent by the hand");
   bg.qdel();

@@ -1,8 +1,9 @@
 // /atom/movable - anything that can move around. Objs and mobs.
 // Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
-import { dirOffset, dirTo, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Atom, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1 } from "./atom";
+import { TICK_LAG } from "./datum";
 import type { Item } from "./item";
 import type { Turf } from "./turf";
 import { world } from "./world";
@@ -165,6 +166,71 @@ export class Movable extends Atom {
     return this.stepStraight(dir, dir);
   }
 
+  // ---- BYOND's walk procs: one movement loop per movable, a new walk replacing the last. Like BYOND's step procs,
+  // they move anchored things too ----
+  private walkToken = 0;
+  /** walk(Ref, Dir, Lag): a step in a direction every Lag ticks; a Dir of 0 stops any walk */
+  walk(dir: number, lag = 0) {
+    this.walkLoop(dir ? () => void this.step(dir, true) : null, lag);
+  }
+  /** walk_to(Ref, Trg, Min, Lag): follow the target, stepping toward it whenever it's further than Min; null stops */
+  walkTo(target: Atom | null, min = 0, lag = 0) {
+    this.walkLoop(target ? () => (target.destroyed ? false : void this.stepTo(target, min)) : null, lag);
+  }
+  /** walk_away(Ref, Trg, Max, Lag): keep stepping away from the target while it's within Max; null stops */
+  walkAway(target: Atom | null, max = 5, lag = 0) {
+    this.walkLoop(target ? () => (target.destroyed ? false : void this.stepAway(target, max)) : null, lag);
+  }
+  /** walk_towards(Ref, Trg, Lag): straight at the target, obstacles or not; null stops */
+  walkTowards(target: Atom | null, lag = 0) {
+    this.walkLoop(target ? () => (target.destroyed ? false : void this.stepTowards(target)) : null, lag);
+  }
+  /** The loop behind the walk procs: `move` runs every lag ticks until it returns false or another walk starts */
+  private walkLoop(move: (() => boolean | void) | null, lag: number) {
+    const token = ++this.walkToken;
+    if (!move) return;
+    const tick = () => {
+      if (token !== this.walkToken || this.destroyed) return;
+      // Gliding across the time until the next step, as BYOND does for walking movables
+      this.glideMs = Math.max(TICK_LAG, lag * TICK_LAG) * 100;
+      if (move() === false) return;
+      this.addTimer(tick, lag * TICK_LAG);
+    };
+    this.addTimer(tick, lag * TICK_LAG);
+  }
+  /** step_to(Ref, Trg, Min): a step toward the target unless already within Min, around an obstacle if need be */
+  stepTo(target: Atom, min = 0): boolean {
+    const here = this.getTurf();
+    const T = target.getTurf();
+    if (!here || !T || T.z !== here.z) return false;
+    if (Math.max(Math.abs(T.x - here.x), Math.abs(T.y - here.y)) <= min) return false;
+    const dir = dirTo(here.x, here.y, T.x, T.y);
+    if (!dir) return false;
+    if (this.step(dir, true)) return true;
+    for (const alt of [turnDir(dir, 45), turnDir(dir, -45)]) if (this.step(alt, true)) return true;
+    return false;
+  }
+  /** step_away(Ref, Trg, Max): a step away from the target while it's within Max, around an obstacle if need be */
+  stepAway(target: Atom, max = 5): boolean {
+    const here = this.getTurf();
+    const T = target.getTurf();
+    if (!here || !T || T.z !== here.z) return false;
+    if (Math.max(Math.abs(T.x - here.x), Math.abs(T.y - here.y)) > max) return false;
+    const dir = dirTo(T.x, T.y, here.x, here.y) || dirTo(here.x, here.y, T.x, T.y);
+    if (!dir) return false;
+    if (this.step(dir, true)) return true;
+    for (const alt of [turnDir(dir, 45), turnDir(dir, -45)]) if (this.step(alt, true)) return true;
+    return false;
+  }
+  /** step_towards(Ref, Trg): one straight step at the target */
+  stepTowards(target: Atom): boolean {
+    const here = this.getTurf();
+    const T = target.getTurf();
+    if (!here || !T || T.z !== here.z) return false;
+    const dir = dirTo(here.x, here.y, T.x, T.y);
+    return !!dir && this.step(dir, true);
+  }
+
   private stepStraight(dir: number, faceDir: number, diagonal = DiagonalStep.None): boolean {
     this.movingDiagonally = diagonal;
     const here = this.loc as Turf;
@@ -259,6 +325,17 @@ export class Movable extends Atom {
     if (!this.anchored && Atom.gravityCheck(this)) this.step(movedir);
   }
 
+  /** float(): bobbing two pixels up and down, a second each way, while FLOATING */
+  float(on: boolean) {
+    if (this.throwing) return;
+    if (on && !(this.movementType & MovementType.Floating)) {
+      world.fx({ kind: "animate", id: this.id, loop: true, offsets: [{ px: 0, py: 2, ms: 1000 }, { px: 0, py: 0, ms: 1000 }] }, this);
+      this.setMovetype(this.movementType | MovementType.Floating);
+    } else if (!on && this.movementType & MovementType.Floating) {
+      world.fx({ kind: "animate", id: this.id, offsets: [] }, this);
+      this.setMovetype(this.movementType & ~MovementType.Floating);
+    }
+  }
   /** setMovetype() */
   setMovetype(value: number) {
     this.movementType = value;
@@ -539,8 +616,6 @@ export class Movable extends Atom {
   }
 }
 
-/** world.tick_lag: deciseconds per server tick */
-const TICK_LAG = 0.5;
 /** SSthrowing's wait, in ticks */
 const THROWING_WAIT = 1;
 /** MAX_THROWING_DIST: five z-levels on the default width */

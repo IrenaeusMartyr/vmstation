@@ -5,6 +5,7 @@ import type { Overlay } from "@vmstation/shared";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import { Stat } from "../../../engine/mob";
 import type { Item } from "../../../engine/item";
+import type { Turf } from "../../../engine/turf";
 import { registerType } from "../../../engine/registry";
 import { world } from "../../../engine/world";
 import { HostileAnimal } from "../simple";
@@ -27,34 +28,39 @@ export class Gorilla extends HostileAnimal {
    * target_bodyparts(): the limbs it can tear off an unconscious carbon. Null when the target isn't an unconscious
    * carbon; otherwise every dismemberable part but the head and chest (possibly none)
    */
-  targetBodyparts(theTarget: Living | null): Bodypart[] | null {
+  targetBodyparts(theTarget: Atom | null): Bodypart[] | null {
     if (!(theTarget instanceof Carbon) || theTarget.stat < Stat.Unconscious) return null;
     return theTarget.bodyparts.filter((BP) => BP.bodyZone !== "head" && BP.bodyZone !== "chest" && BP.dismemberable);
   }
 
   /** AttackingTarget(): limbs off the unconscious; anyone else is thrown back or, now and then, knocked down */
-  override attackTarget(t: Living) {
+  override attackTarget(t: Atom): boolean {
     if (this.client) this.oogaooga();
     const parts = this.targetBodyparts(t);
     if (parts) {
-      if (!parts.length) return;
+      if (!parts.length) return false;
       pick(parts).dismember();
       return super.attackTarget(t);
     }
-    const before = this.lastAttack;
-    super.attackTarget(t);
-    if (this.lastAttack === before) return;
+    const r = super.attackTarget(t);
+    if (!r || !(t instanceof Living)) return r;
     if (prob(80)) t.throwAt(edgeTarget(t, this.dir), rand(1, 2), 7, this);
     else {
       t.paralyze(20);
       this.visibleMessage(`<span class='danger'>${e(this.name)} knocks ${e(t.name)} down!</span>`);
     }
+    return r;
   }
 
   /** CanAttack(): never monkeys, and only carbons with more than three limbs left to take; asked of its current target */
-  override canAttack(theTarget: Atom) {
+  override canAttack(theTarget: Atom | null): boolean {
     const parts = this.targetBodyparts(this.target);
-    return super.canAttack(theTarget) && !theTarget.isType("/mob/living/carbon/monkey") && (!parts || parts.length > 3);
+    return super.canAttack(theTarget) && !theTarget?.isType("/mob/living/carbon/monkey") && (!parts || parts.length > 3);
+  }
+
+  /** CanSmashTurfs(): walls only */
+  override canSmashTurfs(T: Turf): boolean {
+    return T.isType("/turf/closed/wall");
   }
 
   /** gib(): the brain comes out, with the mind in it */
@@ -69,9 +75,9 @@ export class Gorilla extends HostileAnimal {
   }
 
   /** handle_automated_speech(): it hoots when it talks */
-  override aiTick() {
-    if (!this.client && this.stat === Stat.Conscious && !this.incapacitated() && this.speakChance && prob(this.speakChance)) this.playSound("sound/creatures/gorilla.ogg", 50);
-    super.aiTick();
+  override handleAutomatedSpeech(override = false) {
+    if (this.speakChance && (override || prob(this.speakChance))) this.playSound("sound/creatures/gorilla.ogg", 50);
+    super.handleAutomatedSpeech(override);
   }
 
   /** can_use_guns(): far too meaty */

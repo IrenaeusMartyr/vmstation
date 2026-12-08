@@ -16,6 +16,8 @@ export interface AnimalAttacker extends Mob {
   objDamage: number;
   environmentSmash: number;
   friendlyVerb: string;
+  /** armour_penetration */
+  armourPenetration: number;
 }
 
 export type ArmorType = "melee" | "bullet" | "laser" | "energy" | "bomb" | "bio" | "rad" | "fire" | "acid" | "magic";

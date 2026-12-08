@@ -19,7 +19,7 @@ test("mining gear", async () => {
 
   // Lazarus: dead carp comes back neutral
   const carp = world.spawn<any>("/mob/living/simple_animal/hostile/carp", here);
-  carp.aiTick = () => {};
+  carp.toggleAi(3); // AI_OFF
   const laz = world.spawn<any>("/obj/item/lazarus_injector", here);
   laz.afterAttack(carp, user, true);
   assert.ok(msgs.pop()!.includes("only effective on the dead"));

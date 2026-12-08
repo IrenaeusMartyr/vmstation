@@ -107,6 +107,11 @@ export class Atom extends Datum {
     this.atomColours[priority] = null;
     this.updateAtomColour();
   }
+  /** atom_colours = other.atom_colours.Copy() */
+  copyAtomColours(other: Atom) {
+    this.atomColours = other.atomColours ? [...other.atomColours] : null;
+    this.updateAtomColour();
+  }
   /** update_atom_colour() */
   updateAtomColour() {
     this.color = this.atomColours?.find((c) => c) ?? null;
@@ -156,6 +161,12 @@ export class Atom extends Datum {
   addedOverlays: Overlay[] = [];
   addOverlay(o: Overlay) {
     this.addedOverlays.push(o);
+    this.updateIcon();
+  }
+  /** copy_overlays(): everything drawn over `other` added over this one too, replacing this one's own if `cutOld` */
+  copyOverlays(other: Atom, cutOld = false) {
+    if (cutOld) this.addedOverlays = [];
+    this.addedOverlays.push(...other.overlays);
     this.updateIcon();
   }
   cutOverlay(o: Overlay) {

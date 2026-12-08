@@ -55,11 +55,15 @@ export function tileCenter(x: number, y: number) {
 
 /** PARALLAX_LOOP_TIME: 2.5 seconds for a speed 1 layer to stream a whole 480 pixels past in hyperspace */
 const PARALLAX_LOOP_TIME_MS = 2500;
+/** How long an animation waits for the atom it's for to arrive */
+const PENDING_ANIMATION_MS = 1000;
 /** PLANE_SPACE: space turfs */
 const PLANE_SPACE = -95;
 
 export class MapScene extends Phaser.Scene {
   atoms = new Map<number, AtomView>();
+  /** Animations sent for atoms whose snapshots haven't arrived yet (things animated as they're made), by atom id */
+  private pendingAnimations = new Map<number, { f: FxPacket; at: number }>();
   tiles = new Map<string, Set<number>>();
   worldLayer!: Phaser.GameObjects.Layer;
   hudLayer!: Phaser.GameObjects.Layer;
@@ -265,6 +269,11 @@ export class MapScene extends Phaser.Scene {
     this.atoms.set(a.id, v);
     this.indexAtom(v, true);
     this.rebuild(v);
+    const pending = this.pendingAnimations.get(a.id);
+    if (pending) {
+      this.pendingAnimations.delete(a.id);
+      if (Date.now() - pending.at < PENDING_ANIMATION_MS) this.fx(pending.f);
+    }
   }
 
   updateAtom(u: Partial<Appearance> & { id: number }) {
@@ -407,6 +416,15 @@ export class MapScene extends Phaser.Scene {
     const dir = info.dir || v.snap.dir || SOUTH;
     info.sprite.setTexture(info.icon, frameIndex(def, dir, 0));
     if (info.ov?.crop) info.sprite.setCrop(...info.ov.crop);
+    // Scaled around its middle: the bottom-left origin moves out by half the growth
+    const k = info.ov?.resize;
+    if (k && k !== 1 && !(info.ov as { main?: boolean }).main) {
+      const w = info.sprite.width;
+      const h = info.sprite.height;
+      info.sprite.setScale(k);
+      info.sprite.x -= (w * (k - 1)) / 2;
+      info.sprite.y += (h * (k - 1)) / 2;
+    }
     info.sprite.setVisible(!info.hidden);
     if (def.frames > 1 && !info.hidden) this.animated.add(info);
   }
@@ -793,19 +811,37 @@ export class MapScene extends Phaser.Scene {
     }
     if (f.kind === "animate" && f.id !== undefined) {
       const a = this.atoms.get(f.id);
-      if (!a) return;
+      if (!a) {
+        const now = Date.now();
+        for (const [id, p] of this.pendingAnimations) if (now - p.at >= PENDING_ANIMATION_MS) this.pendingAnimations.delete(id);
+        this.pendingAnimations.set(f.id, { f, at: now });
+        return;
+      }
       a.animation?.destroy();
       a.animation = undefined;
       const sprites = a.sprites.map((s) => s.sprite);
       const base = sprites.map((s) => [s.x, s.y] as const);
-      const offset = { px: 0, py: 0 };
-      const apply = () => sprites.forEach((s, i) => s.setPosition(base[i][0] + offset.px, base[i][1] - offset.py));
+      const baseAlpha = a.container.alpha;
+      const offset = { px: 0, py: 0, alpha: baseAlpha * 255, turn: 0 };
+      const apply = () => {
+        const rad = (offset.turn * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        sprites.forEach((s, i) => {
+          // Turned about the sprite's middle: the origin moved by the middle's offset less its rotated offset
+          const vx = (0.5 - s.originX) * s.displayWidth;
+          const vy = (0.5 - s.originY) * s.displayHeight;
+          s.setAngle(offset.turn);
+          s.setPosition(base[i][0] + offset.px + vx - (vx * cos - vy * sin), base[i][1] - offset.py + vy - (vx * sin + vy * cos));
+        });
+        a.container.setAlpha(offset.alpha / 255);
+      };
       if (!f.offsets?.length) return;
       a.animation = this.tweens.chain({
         targets: offset,
         loop: f.loop ? -1 : 0,
-        tweens: f.offsets.map((o) => ({ px: o.px, py: o.py, duration: o.ms, onUpdate: apply })),
-        onStop: () => ((offset.px = offset.py = 0), apply()),
+        tweens: f.offsets.map((o) => ({ px: o.px, py: o.py, ...(o.alpha !== undefined && { alpha: o.alpha }), ...(o.turn !== undefined && { turn: o.turn }), duration: o.ms, onUpdate: apply })),
+        onStop: () => ((offset.px = offset.py = offset.turn = 0), (offset.alpha = baseAlpha * 255), apply()),
       });
       return;
     }

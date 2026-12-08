@@ -869,8 +869,6 @@ export class Human extends Carbon {
   facialHairColor = "#000000";
   eyeColor = INITIAL_EYE_COLOR;
   underwear = "Nude";
-  /** mob/living faction: humans are neutral, syndicate ghost roles add "Syndicate" */
-  faction: string[] = ["neutral"];
   undershirt = "Nude";
   socks = "Nude";
   /** Lizard bits (issue #25). Mutant colour tints the body + parts */
@@ -1437,11 +1435,11 @@ export class Human extends Carbon {
   override attackAnimal(M: AnimalAttackerLiving): boolean {
     if (!super.attackAnimal(M)) return false;
     const damage = rand(M.meleeDamageLower, M.meleeDamageUpper);
-    if (this.checkShields(M, damage, `the ${escapeHtml(M.name)}`, "melee")) return false;
+    if (this.checkShields(M, damage, `the ${escapeHtml(M.name)}`, "melee", M.armourPenetration)) return false;
     const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
     const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
     const zone = affecting?.bodyZone ?? BODY_ZONE_CHEST;
-    const armor = this.runArmorCheck(zone, "melee");
+    const armor = this.runArmorCheck(zone, "melee", null, null, M.armourPenetration);
     this.applyDamage(damage, M.meleeDamageType, zone, armor);
     return true;
   }

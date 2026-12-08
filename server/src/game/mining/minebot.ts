@@ -7,38 +7,31 @@ import type { Implant } from "../items/implants";
 import { JOBS } from "../jobs";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { ALL_DIRS, dirTo } from "@vmstation/shared";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Ore } from "./mining";
 import { SentiencePotion } from "../research/xenobiology";
 import { KineticAccelerator, Modkit } from "./kinetic";
-import { pick } from "../util";
 
 const e = escapeHtml;
 const COLLECT = 1;
 const ATTACK = 2;
-const WANTED = ["/obj/item/stack/ore/diamond", "/obj/item/stack/ore/gold", "/obj/item/stack/ore/silver", "/obj/item/stack/ore/plasma", "/obj/item/stack/ore/uranium", "/obj/item/stack/ore/iron", "/obj/item/stack/ore/bananium", "/obj/item/stack/ore/titanium"];
 const ACTION_ICON = "icons/mob/actions/actions_mecha.dmi";
 
 export class MiningDrone extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/mining_drone";
   mode = COLLECT;
   lightOn = false;
-  checkFriendlyFire = true;
-  /** Where the ore it is heading for lies */
-  oreTarget: Ore | null = null;
   /** Its built-in kinetic accelerator, which takes modkits like any other */
   storedGun: KineticAccelerator | null = null;
   override initialize() {
     super.initialize();
     this.faction = ["neutral"];
     this.storedGun = world.spawn<KineticAccelerator>("/obj/item/gun/energy/kinetic_accelerator/minebot", this);
-    this.rangedCooldownTime = 5;
     this.delOnDeath = 1;
     const act = (id: string, name: string, state: string, use: (m: Mob) => void) => this.addAction({ id: `minedrone_${id}`, name, icon: ACTION_ICON, state, bg: "bg_default", use });
     act("light", "Toggle Light", "mech_lights_off", () => this.toggleLight());
@@ -81,23 +74,23 @@ export class MiningDrone extends HostileAnimal {
   }
   setCollectBehavior() {
     this.mode = COLLECT;
-    this.visionRange = this.baseVisionRange = 9;
+    this.visionRange = 9;
+    this.searchObjects = 2;
     this.wander = 1;
     this.ranged = 0;
     this.minimumDistance = 1;
     this.retreatDistance = null;
-    this.target = null;
     this.iconState = "mining_drone";
     this.toChat("<span class='info'>You are set to collect mode. You can now collect loose ore.</span>");
   }
   setOffenseBehavior() {
     this.mode = ATTACK;
-    this.visionRange = this.baseVisionRange = 7;
+    this.visionRange = 7;
+    this.searchObjects = 0;
     this.wander = 0;
     this.ranged = 1;
     this.retreatDistance = 2;
     this.minimumDistance = 1;
-    this.oreTarget = null;
     this.iconState = "mining_drone_offense";
     this.toChat("<span class='info'>You are set to attack mode. You can now attack from range.</span>");
   }
@@ -114,75 +107,19 @@ export class MiningDrone extends HostileAnimal {
     if (message) this.toChat("<span class='notice'>You dump your stored ore.</span>");
     for (const o of ores) o.forceMove(this.getTurf());
   }
-  /** Wildlife only: people and other friendly things share the neutral faction */
-  override findTarget(): Living | null {
-    if (this.mode !== ATTACK) return null;
-    let best: Living | null = null;
-    let bestD = Infinity;
-    for (const m of world.mobsInView(this, this.visionRange)) {
-      if (!(m instanceof SimpleAnimal) || m === this || m.stat === Stat.Dead || m.faction.includes("neutral")) continue;
-      const d = Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y));
-      if (d < bestD) {
-        bestD = d;
-        best = m;
-      }
-    }
-    return best;
-  }
-  /** CheckFriendlyFire(): someone not hostile stands between us and the shot */
-  friendlyInTheWay(t: Atom) {
-    if (!this.checkFriendlyFire) return false;
-    let x = this.x;
-    let y = this.y;
-    for (let i = 0; i < 20 && (x !== t.x || y !== t.y); i++) {
-      const d = dirTo(x, y, t.x, t.y);
-      const next = world.turfAt(x, y, this.z)?.getStep(d);
-      if (!next) break;
-      x = next.x;
-      y = next.y;
-      if (x === t.x && y === t.y) break;
-      if (next.contents.some((c) => c instanceof Living && c !== this && c.stat !== Stat.Dead && (!(c instanceof SimpleAnimal) || c.faction.includes("neutral")))) return true;
-    }
-    return false;
-  }
-  /** OpenFire(): through the stored accelerator, once it has reloaded */
-  override openFire(t: Atom) {
-    const g = this.storedGun;
-    if (!g || this.friendlyInTheWay(t) || !g.cell || g.cell.charge < g.eCost()) return;
-    g.shoot(t, this);
-    this.rangedCooldown = world.time + this.rangedCooldownTime;
-  }
-  override aiTick() {
-    if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
-    if (this.mode === ATTACK) return super.aiTick();
-    // Collect mode: head for the nearest loose ore and sweep it up
-    const here = this.getTurf();
-    if (!here) return;
-    if (this.oreTarget && (this.oreTarget.destroyed || !this.oreTarget.loc || this.oreTarget.loc !== this.oreTarget.getTurf())) this.oreTarget = null;
-    if (!this.oreTarget) {
-      let bestD = Infinity;
-      for (const t of world.turfsInRange(here, this.visionRange)) {
-        for (const o of t.contents) {
-          if (!(o instanceof Ore) || !WANTED.some((w) => o.isType(w))) continue;
-          const d = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
-          if (d < bestD && world.lineOfSight(here, t)) {
-            bestD = d;
-            this.oreTarget = o;
-          }
-        }
-      }
-    }
-    const o = this.oreTarget;
-    if (!o) return super.aiTick();
-    if (Math.max(Math.abs(o.x - this.x), Math.abs(o.y - this.y)) <= 1) {
+  /** AttackingTarget(): ore is swept up while collecting; going for anything living puts it on the offensive */
+  override attackTarget(t: Atom): boolean {
+    if (t.isType("/obj/item/stack/ore") && this.mode === COLLECT) {
       this.collectOre();
-      this.oreTarget = null;
-      return;
+      return false;
     }
-    if (world.time < this.nextMoveAt) return;
-    this.nextMoveAt = world.time + this.moveToDelay;
-    this.glideMs = 150;
-    if (!this.step(dirTo(this.x, this.y, o.x, o.y))) this.step(pick(ALL_DIRS));
+    if (t instanceof Living) this.setOffenseBehavior();
+    return super.attackTarget(t);
+  }
+  /** OpenFire(): through the stored accelerator, so it takes modkits like any other */
+  override openFire(A: Atom) {
+    if (this.friendlyFireCheck(A)) return;
+    this.storedGun?.afterAttack(A, this, false);
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/mining_scanner") || item.isType("/obj/item/t_scanner/adv_mining_scanner")) {
@@ -213,13 +150,9 @@ export class MiningDrone extends HostileAnimal {
     return super.attackHand(user);
   }
   /** adjustHealth(): getting hurt puts it on the offensive */
-  override adjustBruteLoss(amount: number, update = true) {
-    if (this.mode !== ATTACK && amount > 0 && this.stat !== Stat.Dead) this.setOffenseBehavior();
-    return super.adjustBruteLoss(amount, update);
-  }
-  override adjustFireLoss(amount: number, update = true) {
-    if (this.mode !== ATTACK && amount > 0 && this.stat !== Stat.Dead) this.setOffenseBehavior();
-    return super.adjustFireLoss(amount, update);
+  override adjustHealth(amount: number, update = true, forced = false): number {
+    if (this.mode !== ATTACK && amount > 0) this.setOffenseBehavior();
+    return super.adjustHealth(amount, update, forced);
   }
   override death(gibbed = false) {
     this.dropOre(false);
@@ -230,7 +163,7 @@ export class MiningDrone extends HostileAnimal {
   /** A mind of its own knows where it is shooting */
   override sentienceAct() {
     super.sentienceAct();
-    this.checkFriendlyFire = false;
+    this.checkFriendlyFire = 0;
   }
   /** Kinetic bolts with the passthrough mod, and destabilizer shots, fly straight through */
   override canPass(mover: import("../../engine/movable").Movable, target: import("../../engine/turf").Turf, from: import("../../engine/turf").Turf | null) {

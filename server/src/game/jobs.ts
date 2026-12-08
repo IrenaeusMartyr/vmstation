@@ -712,12 +712,14 @@ export interface EquipOptions {
   backpack?: string;
   jobTitle?: string;
   visualsOnly?: boolean;
+  /** Changes made to this outfit instance before it's put on (a zombie's outfit without its hand items) */
+  outfitVars?: Partial<OutfitVars>;
 }
 
 /** equipOutfit() / datum/outfit/equip(): pre_equip, every slot, the box and backpack contents, implants, post_equip */
 export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = {}) {
   if (!typeExists(outfitPath_)) return false;
-  const v: OutfitVars = { ...resolvedVars(outfitPath_) };
+  const v: OutfitVars = { ...resolvedVars(outfitPath_), ...opts.outfitVars };
   const visualsOnly = opts.visualsOnly ?? false;
   outfitHandler(PRE_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts);
   for (const [key, slot] of OUTFIT_SLOTS) {

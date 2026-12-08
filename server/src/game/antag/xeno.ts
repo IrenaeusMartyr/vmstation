@@ -9,7 +9,8 @@ import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { registerType } from "../../engine/registry";
+import { create, registerType } from "../../engine/registry";
+import { SmallSpriteAction } from "../small_sprite";
 import { createSpell, addSpell } from "../spells/spell";
 import { Trait } from "../../engine/traits";
 import type { HudPacket } from "@vmstation/shared";
@@ -82,7 +83,7 @@ export class Alien extends Carbon {
   moveDelayAdd = 0;
   heatProtection = 0.5;
   leaping = false;
-  faction = ["alien"];
+  override faction = ["alien"];
   override ventcrawler = 2;
   /** All xenos are girls */
   gender = "female";
@@ -495,7 +496,7 @@ export class AlienQueen extends AlienRoyal {
     super.initialize();
     this.realName = this.name;
     addAbility(this, evolvePower("Create Royal Parasite", "Produce a royal parasite to grant one of your children the honor of being your Praetorian.", 500, "alien_queen_promote", (user) => promote(user)));
-    this.addAction({ id: "small_sprite", name: "Toggle Giant Sprite", icon: "icons/mob/actions/actions_xeno", state: "smallqueen", use: () => this.toChat("<span class='notice'>Your view of yourself shifts.</span>") });
+    create<SmallSpriteAction>("/datum/action/small_sprite/queen").grant(this);
   }
   override internalOrganPaths() {
     return ["/obj/item/organ/alien/plasmavessel/large/queen", "/obj/item/organ/alien/resinspinner", "/obj/item/organ/alien/acid", "/obj/item/organ/alien/neurotoxin", "/obj/item/organ/alien/eggsac", ...super.internalOrganPaths()];

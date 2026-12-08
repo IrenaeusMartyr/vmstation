@@ -14,7 +14,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { NukeOffStation, SyndicateNuke } from "./nukeops";
 import { getDNA, hasDNA } from "../genetics/dna";
-import { TransformingWeapon } from "../items/gear";
+import { EnergySword } from "../items/transforming";
 import { EnergyShield } from "../combat/shields";
 import { Clothing } from "../items/items";
 import { makeSlippery, setSlipperyEnabled, slip, GALOSHES_DONT_HELP } from "../slippery";
@@ -64,25 +64,23 @@ function clownify(h: Human) {
 registerType("/obj/machinery/nuclearbomb/syndicate/bananium", BananiumBomb);
 
 // ---- the bananium sword ----
-export class BananiumSword extends TransformingWeapon {
+export class BananiumSword extends EnergySword {
   override type = "/obj/item/melee/transforming/energy/sword/bananium";
   nextTromboneAllowed = 0;
   override initialize() {
     super.initialize();
-    this.bladeColor = "yellow";
     makeSlippery(this, 60, GALOSHES_DONT_HELP);
-    setSlipperyEnabled(this, false);
-  }
-  override attackSelf(user: Mob) {
-    super.attackSelf(user);
-    // no light, no heat: it's a banana
-    this.lightRange = 0;
-    this.force = 0;
     setSlipperyEnabled(this, this.active);
+  }
+  /** transform_weapon(): slippery only while lit */
+  override transformWeapon(user: Mob, supressMessageText = false): boolean {
+    super.transformWeapon(user, supressMessageText);
+    setSlipperyEnabled(this, this.active);
+    return false;
   }
   /** suicide_act(): lit, it slips off them harmlessly and they slip on it */
   override suicideAct(user: Mob): SuicideDamage {
-    if (!this.active) this.attackSelf(user);
+    if (!this.active) this.transformWeapon(user, true);
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is ${pick([`slitting ${pTheir(user)} stomach open with`, "falling on"])} ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit seppuku, but the blade slips off of ${pThem(user)} harmlessly!</span>`);
     if (user instanceof Living) slip(user, 60, this, GALOSHES_DONT_HELP);
     return SuicideDamage.Shame;

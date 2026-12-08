@@ -1,6 +1,7 @@
 // datums/action.dm: an action button granted to a mob. Grant() puts the button on the owner's HUD, Remove() takes it
 // away, and clicking it runs Trigger() when IsAvailable() allows.
 import { Datum } from "../engine/datum";
+import { world } from "../engine/world";
 import type { Mob, MobAction } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
@@ -134,6 +135,23 @@ export abstract class InnateAction extends Action {
   activate(): void {}
 
   deactivate(): void {}
+}
+
+/** /datum/action/cooldown: available again cooldown_time after StartCooldown(), whatever its check_flags say */
+export abstract class CooldownAction extends Action {
+  override checkFlags: number = ActionCheck.None;
+  cooldownTime = 0;
+  nextUseTime = 0;
+
+  override isAvailable(): boolean {
+    return this.nextUseTime <= world.time;
+  }
+
+  /** StartCooldown() */
+  startCooldown() {
+    this.nextUseTime = world.time + this.cooldownTime;
+    this.updateButtonIcon();
+  }
 }
 
 /** The item an item action belongs to: its sprite is the button, and clicking it is ui_action_click() */

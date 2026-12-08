@@ -75,7 +75,7 @@ test("malf ai", async () => {
   const vend = world.spawn<any>("/obj/machinery/vending/cola", floor);
   world.events.emit("animateMachine", vend, ai);
   const mimic = floor.contents.find((c: any) => c.isType("/mob/living/simple_animal/hostile/mimic/copy/machine")) as any;
-  assert.ok(mimic && mimic.creator === ai && vend.loc === mimic, "an animated machine");
+  assert.ok(mimic && mimic.creator === ai && mimic.name === vend.name && vend.destroyed, "an animated machine, consuming the machine");
   // The robotics factory turns a human into a cyborg synced to the AI
   const fac = world.spawn<any>("/obj/machinery/transformer", floor);
   fac.masterAI = ai;

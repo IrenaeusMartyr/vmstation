@@ -1,9 +1,12 @@
 // /obj/effect - decals, landmarks, spawners, blood, sparks. Stuff that isn't really "stuff"
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
+import { TimerFlag, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import type { Movable } from "../../engine/movable";
+import type { Atom } from "../../engine/atom";
+import type { Overlay } from "@vmstation/shared";
 import { OpenTurf } from "../turfs/turfs";
 import { Reagents } from "../reagents/holder";
 import { pick, prob, rand } from "../util";
@@ -210,17 +213,58 @@ export class TempVisual extends Effect {
   override type = "/obj/effect/temp_visual";
   duration = 10;
   randomdir = true;
+  /** timerid: its deletion when the duration is up, which subtypes may cancel and replace */
+  protected timerid: TimerId | null = null;
   override exAct() {}
   override initialize() {
     super.initialize();
     if (this.randomdir) this.dir = pick([1, 2, 4, 8]);
     // A duration of 0 means the effect manages its own lifetime
-    if (this.duration > 0) this.addTimer(() => this.destroyed || this.qdel(), this.duration);
+    if (this.duration > 0) this.timerid = this.addTimer(() => this.destroyed || this.qdel(), this.duration, TimerFlag.Stoppable);
+  }
+}
+
+/** temp_visual/decoy: a copy of something's appearance left behind for a moment */
+export class Decoy extends TempVisual {
+  override type = "/obj/effect/temp_visual/decoy";
+  override duration = 15;
+  private mimicOverlays: Overlay[] = [];
+  /** Initialize(mapload, mimiced_atom): looks just like the atom, facing its way, and can't be clicked */
+  mimic(A: Atom) {
+    this.name = A.name;
+    this.desc = A.desc;
+    this.icon = A.icon;
+    this.iconState = A.iconState;
+    this.mimicOverlays = [...A.overlays];
+    this.color = A.color;
+    this.alpha = A.alpha;
+    this.layer = A.layer;
+    this.plane = A.plane;
+    this.pixelX = A.pixelX;
+    this.pixelY = A.pixelY;
+    this.turn = A.turn;
+    this.dir = A.dir;
+    this.mouseOpacity = 0;
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    return this.mimicOverlays;
+  }
+}
+
+/** temp_visual/decoy/fading: the copy fades out over its duration */
+export class FadingDecoy extends Decoy {
+  override type = "/obj/effect/temp_visual/decoy/fading";
+  override initialize() {
+    super.initialize();
+    world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: this.duration * 100 }] }, this);
   }
 }
 
 registerType("/obj/effect", Effect);
 registerType("/obj/effect/temp_visual", TempVisual);
+registerType("/obj/effect/temp_visual/decoy", Decoy);
+registerType("/obj/effect/temp_visual/decoy/fading", FadingDecoy);
 registerType("/obj/effect/turf_decal", TurfDecal);
 registerType("/obj/effect/landmark", Landmark);
 registerType("/obj/effect/landmark/start", StartLandmark);

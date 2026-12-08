@@ -42,7 +42,7 @@ test("revenant", async () => {
   victim.unconscious(60000);
   victim.updateStat();
   rev.doAfter = async () => true;
-  await rev.harvest(victim);
+  await rev.harvestSoul(victim);
   assert.equal(victim.stat, Stat.Dead, "harvested");
   assert.ok(rev.essence > 75 && rev.essenceExcess > 0, `fed (${rev.essence}E, ${rev.essenceExcess}SE)`);
   assert.ok(rev.revealed, "feeding revealed it");

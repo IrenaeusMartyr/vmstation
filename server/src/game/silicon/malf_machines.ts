@@ -9,10 +9,8 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { CopyMimic } from "../combat/magic";
 import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
-import { Living } from "../mobs/living";
-import { Human, Carbon } from "../mobs/human";
+import { Human } from "../mobs/human";
 import { AI, Cyborg } from "../mobs/silicon";
-import { prob } from "../util";
 import { Cell } from "../power/cell";
 import type { Turf } from "../../engine/turf";
 import { log, LogCategory } from "../../log";
@@ -22,37 +20,11 @@ export class MachineMimic extends CopyMimic {
   override type = "/mob/living/simple_animal/hostile/mimic/copy/machine";
   override speak = ["HUMANS ARE IMPERFECT!", "YOU SHALL BE ASSIMILATED!", "YOU ARE HARMING YOURSELF", "You have been deemed hazardous. Will you comply?", "My logic is undeniable.", "One of us.", "FLESH IS WEAK", "THIS ISN'T WAR, THIS IS EXTERMINATION!"];
   override speakChance = 7;
-  /** knockdown_people: dense, anchored machines knock people over */
-  knockdownPeople = false;
-
-  /** CopyObject() for a machine: health by anchoring, double damage if dense and anchored */
-  copyMachine(O: Machinery, creator: Mob) {
-    this.copy(O as unknown as Movable, creator);
-    this.maxHealth = (O.anchored ? 1 : 0) * 50 + 50;
-    this.health = this.maxHealth;
-    if (O.density && O.anchored) {
-      this.knockdownPeople = true;
-      this.meleeDamageLower *= 2;
-      this.meleeDamageUpper *= 2;
-    }
-  }
-
   /** CanAttack(): never its AI, nor the cyborgs synced to it */
-  override findTarget() {
-    const t = super.findTarget();
-    if (!t) return null;
-    if (t === this.creator) return null;
-    if (t instanceof Cyborg && t.connectedAi === this.creator) return null;
-    return t;
-  }
-
-  /** AttackingTarget(): a dense machine can knock its target down */
-  override attackTarget(t: Living) {
-    super.attackTarget(t);
-    if (this.knockdownPeople && prob(15) && t instanceof Carbon) {
-      t.paralyze(40);
-      t.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} knocks down ${escapeHtml(t.name)}!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} knocks you down!</span>`);
-    }
+  override canAttack(theTarget: Atom | null): boolean {
+    if (theTarget === this.creator) return false;
+    if (theTarget instanceof Cyborg && theTarget.connectedAi === this.creator) return false;
+    return super.canAttack(theTarget);
   }
 }
 
@@ -61,7 +33,8 @@ world.events.on("animateMachine", (M: Machinery, ai: AI) => {
   const T = M.getTurf();
   if (!T) return;
   const mimic = world.spawn<MachineMimic>("/mob/living/simple_animal/hostile/mimic/copy/machine", T);
-  mimic.copyMachine(M, ai);
+  // Copied whatever it is, and the machine itself consumed
+  mimic.copyObject(M, ai, true);
 });
 
 /** /obj/machinery/transformer: human goes in, cyborg comes out */

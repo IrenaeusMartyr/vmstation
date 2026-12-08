@@ -597,8 +597,8 @@ export class Closet extends Structure {
   override initialize() {
     super.initialize();
     this.populateContents();
-    // Stuff the map put on the same tile gets sucked inside like the original
-    if (!this.opened) this.addTimer(() => this.takeContents(), 1);
+    // Stuff the map put on the same tile gets sucked inside, as in the original (only at map load)
+    if (world.mapload && !this.opened) this.addTimer(() => this.takeContents(), 1);
     this.updateIcon();
   }
 

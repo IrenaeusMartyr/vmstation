@@ -211,7 +211,8 @@ class BrandIntelligence extends RoundEvent {
         if (upriser.destroyed) continue;
         if (prob(70)) {
           const M = world.spawn<CopyMimic>("/mob/living/simple_animal/hostile/mimic/copy", upriser.loc);
-          M.copy(upriser, null);
+          // It deletes the upriser and overrides any machine checks
+          M.copyObject(upriser, null, true);
           M.faction = ["profit"];
           M.speak = [...RAMPANT_SPEECHES];
           M.speakChance = 7;

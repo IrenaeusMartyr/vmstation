@@ -1,7 +1,7 @@
 // Blob mobs (modules/antagonists/blob/blob_mobs.dm): spores from factories, which zombify corpses and burst into
 // toxic clouds, and blobbernauts, which a factory can sustain with a ghost inside. Both talk over blob telepathy (:b).
 import type { HudPacket } from "@vmstation/shared";
-import { ChatType, dirTo } from "@vmstation/shared";
+import { ChatType } from "@vmstation/shared";
 import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
@@ -29,28 +29,12 @@ export class BlobMob extends HostileAnimal {
   overmind: Overmind | null = null;
   factory: BlobFactory | null = null;
   override faction = [ROLE_BLOB];
-  /** Goto() from Rally Spores: where it walks while it has nothing to fight */
-  rallyPoint: Turf | null = null;
   override minbodytemp = 0;
   override maxbodytemp = 360;
 
   override initialize() {
     super.initialize();
     this.icon = "icons/mob/blob";
-  }
-
-  override aiTick() {
-    if (this.rallyPoint && !this.client && this.stat === Stat.Conscious) {
-      if (this.rallyPoint.z !== this.z || (this.x === this.rallyPoint.x && this.y === this.rallyPoint.y)) this.rallyPoint = null;
-      else if (!this.findTarget()) {
-        if (world.time < this.nextMoveAt) return;
-        this.nextMoveAt = world.time + this.moveToDelay;
-        this.glideMs = 150;
-        if (!this.step(dirTo(this.x, this.y, this.rallyPoint.x, this.rallyPoint.y))) this.rallyPoint = null;
-        return;
-      } else this.rallyPoint = null;
-    }
-    super.aiTick();
   }
 
   /** update_icons(): the overmind's strain colour */
@@ -269,9 +253,11 @@ export class Blobbernaut extends BlobMob {
     return r;
   }
 
-  override attackTarget(t: Living) {
-    super.attackTarget(t);
-    if (this.overmind) this.overmind.blobstrain.blobbernautAttack(t, this);
+  /** AttackingTarget(): with an overmind, the strain's reaction follows a landed hit */
+  override attackTarget(t: Atom): boolean {
+    const r = super.attackTarget(t);
+    if (r && t instanceof Living && this.overmind) this.overmind.blobstrain.blobbernautAttack(t, this);
+    return r;
   }
 
   /** With an overmind, the strain's reaction does the damage instead of raw force */

@@ -81,7 +81,7 @@ test("special shuttle objects", async () => {
   assert.ok(drone.hasTrait(Trait.Godmode));
   assert.ok(drone.getAccess().includes(ACCESS.cent_bar));
   const maid = world.spawn<any>("/mob/living/simple_animal/hostile/alien/maid/barmaid", at(-1, 3));
-  assert.ok(maid.hasTrait(Trait.Godmode) && maid.aiOff);
+  assert.ok(maid.hasTrait(Trait.Godmode) && maid.aiStatus === 3, "godmode, AI_OFF");
   assert.ok(maid.getAccess().includes(ACCESS.cent_bar) && maid.getAccess().includes(ACCESS.captain));
   assert.ok(bar.isBarstaff(maid), "staff by access");
 

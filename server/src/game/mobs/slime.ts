@@ -304,53 +304,89 @@ export class Slime extends SimpleAnimal {
       // wandering, or following orders
       if (this.leader) {
         if (this.holdingStill) this.holdingStill = Math.max(this.holdingStill - 1, 0);
-        else this.stepToward(this.leader);
+        else if (this.canMove() && this.loc?.isTurf()) this.stepTo(this.leader);
       } else if (hungry) {
         if (this.holdingStill) this.holdingStill = Math.max(this.holdingStill - hungry, 0);
         else if (prob(50)) this.step(pick(CARDINALS));
       } else if (this.holdingStill) this.holdingStill = Math.max(this.holdingStill - 1, 0);
       else if (this.docile && this.pulledBy) this.holdingStill = 10;
       else if (prob(33)) this.step(pick(CARDINALS));
-    }
+    } else if (!this.aiproc) void this.aiProcess();
   }
+
+  /** handle_automated_movement(): its wandering is in handle_targets() */
+  override handleAutomatedMovement() {
+    return undefined;
+  }
+  /** handle_automated_speech(): its talking is in handle_speech() */
+  override handleAutomatedSpeech() {}
 
   /** will_hunt(): slimes in stasis or docile ones don't */
   willHunt() {
     return !this.docile;
   }
 
-  stepToward(a: Atom) {
-    const t = a.getTurf();
-    const me = this.getTurf();
-    if (!t || !me || t.z !== me.z) return;
-    this.glideMs = 300;
-    this.step(dirTo(me.x, me.y, t.x, t.y));
-  }
 
-  /** AIprocess(): chase the target and latch on, run every half second by the npc pool */
-  override aiTick() {
-    if (this.client || this.stat || !this.target || !this.canMove()) return;
-    const t = this.target;
-    if (t.destroyed || t.health <= -70 || t.stat === Stat.Dead || t.buckledMobs.some((b) => b instanceof Slime)) {
-      this.target = null;
-      return;
-    }
-    if (this.adjacent(t)) {
-      if (!this.canFeedOn(t, true)) {
-        if (!this.atkcool) this.attackTarget(t);
-        return;
+  /** AIproc: the AI loop is running */
+  private aiproc = false;
+  /**
+   * AIprocess(): the master AI loop, chasing the target and latching on as fast as a player slime could, for as long
+   * as it's been attacked, is hungry or rabid, or is feeding
+   */
+  async aiProcess() {
+    if (this.aiproc || this.stat || this.client) return;
+    const hungry = this.hunger();
+    this.aiproc = true;
+    while (this.aiproc && (this.stat as Stat) !== Stat.Dead && (this.attacked || hungry || this.rabid || this.buckledTo)) {
+      // Also covers buckling
+      if (!this.canMove()) break;
+      const t = this.target;
+      if (!t || this.client) break;
+      if (t.health <= -70 || t.stat === Stat.Dead) {
+        this.target = null;
+        this.aiproc = false;
+        break;
       }
-      const standing = !(t as Living).lying;
-      if (standing && prob(80) && t.client && t.health >= 20) {
-        if (!this.atkcool) this.attackTarget(t);
-      } else if (!this.atkcool) this.feedOn(t);
-    } else if (world.mobsInView(this, 7).includes(t)) this.stepToward(t);
-    else this.target = null;
+      if (t.buckledMobs.some((b) => b instanceof Slime)) {
+        this.target = null;
+        this.aiproc = false;
+        break;
+      }
+      if (world.mobsInView(this, 1).includes(t)) {
+        // If they're not able to be fed upon, ignore them
+        if (!this.canFeedOn(t, true)) {
+          if (!this.atkcool && t.adjacent(this)) this.attackTarget(t);
+          else if (!this.atkcool) this.coolAttack();
+          break;
+        }
+        if (!(t as Living).lying && prob(80)) {
+          if (t.client && t.health >= 20) {
+            if (!this.atkcool && t.adjacent(this)) this.attackTarget(t);
+            else if (!this.atkcool) this.coolAttack();
+          } else if (!this.atkcool && t.adjacent(this)) this.feedOn(t);
+        } else if (!this.atkcool && t.adjacent(this)) this.feedOn(t);
+      } else if (world.mobsInView(this, 7).includes(t)) {
+        // Approaching a target it can see but isn't next to
+        if (!t.adjacent(this)) this.stepTo(t);
+      } else {
+        this.target = null;
+        this.aiproc = false;
+        break;
+      }
+      // About as fast as a player slime can go
+      const sleeptime = Math.max(this.movementDelay(), 1);
+      await new Promise<void>((r) => this.addTimer(r, sleeptime + 2));
+    }
+    this.aiproc = false;
+  }
+  /** Atkcool for 4.5 seconds */
+  private coolAttack() {
+    this.atkcool = true;
+    this.addTimer(() => (this.atkcool = false), 45);
   }
 
   attackTarget(t: Living) {
-    this.atkcool = true;
-    this.addTimer(() => (this.atkcool = false), 45);
+    this.coolAttack();
     slimeAttack(this, t);
   }
 
@@ -510,12 +546,13 @@ export class Slime extends SimpleAnimal {
           } else if (f(who) >= FRIENDSHIP.STAY) { this.holdingStill = f(who) * 10; toSay = "Yes... stay..."; }
           else toSay = "No... won't stay...";
         } else if (phrase.includes("attack")) {
-          if (this.rabid && prob(20) && who instanceof Living) { this.target = who; toSay = "ATTACK!?!?"; }
+          // AIprocess(): wakes the target AI, or this wouldn't work
+          if (this.rabid && prob(20) && who instanceof Living) { this.target = who; void this.aiProcess(); toSay = "ATTACK!?!?"; }
           else if (f(who) >= FRIENDSHIP.ATTACK) {
             for (const l of world.mobsInView(this, 7)) {
               if (!(l instanceof Living) || l === this || l === who || !phrase.includes(l.name.toLowerCase())) continue;
               if (l instanceof Slime) { toSay = `NO... ${l.name} slime friend`; this.friends.set(who, f(who) - 1); }
-              else if (f(l) < 1) { this.target = l; toSay = `Ok... I attack ${l.name}`; }
+              else if (f(l) < 1) { this.target = l; void this.aiProcess(); toSay = `Ok... I attack ${l.name}`; }
               else { toSay = `No... like ${l.name} ...`; this.friends.set(who, f(who) - 1); }
               break;
             }

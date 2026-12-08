@@ -19,9 +19,8 @@ test("mimics and the statue", async () => {
   const human = world.spawn<any>("/mob/living/carbon/human", floor);
   // Mimic: ignores you from a distance, wakes when you're adjacent
   const mimic = world.spawn<any>("/mob/living/simple_animal/hostile/mimic/crate", at(3));
-  assert.equal(mimic.findTarget(), null, "dormant");
-  human.forceMove(at(2));
-  assert.equal(mimic.findTarget(), human, "wakes up when you're next to it");
+  // The original's ListTargets(1) passes an argument ListTargets() doesn't take, so it sees as far as any mob
+  assert.equal(mimic.findTarget(), human, "wakes up when it sees you");
   assert.ok(mimic.attemptOpen);
   mimic.death();
   assert.ok(at(3)!.contents.some((c: any) => c.isType("/obj/structure/closet/crate")), "back to being a crate");
@@ -60,10 +59,15 @@ test("space carp", async () => {
   assert.ok(carp.buildOverlays().some((o: any) => o.state === "base_mouth" && !o.color), "the mouth keeps its own colour");
   const mega = world.spawn<any>("/mob/living/simple_animal/hostile/carp/megacarp", floor);
   assert.ok(mega.maxHealth >= 50, `megacarp health (${mega.maxHealth})`);
-  mega.adjustBruteLoss(20);
-  mega.regenCooldown = -1; // world.time is still 0 in tests
+  assert.match(mega.name, /^\S+ \S+/, "a megacarp name");
+  assert.equal(mega.health, 20, "starts short of its raised maximum");
+  // Hurt, it waits six seconds before regenerating
+  mega.adjustBruteLoss(5);
+  assert.ok(mega.regenCooldown > world.time);
+  const hurt = mega.getBruteLoss();
+  mega.regenCooldown = -1;
   mega.life(2);
-  assert.equal(mega.getBruteLoss(), 16, "regenerating");
+  assert.equal(mega.getBruteLoss(), hurt - 4, "regenerating");
   carp.qdel();
   mega.qdel();
 });
@@ -109,10 +113,12 @@ test("venus human trap", async () => {
   const realRandom = Math.random;
   Math.random = () => 0.1; // passes the 20% grasp and 85% pull rolls (0 would spin some while(prob()) loops forever)
   trap.target = null;
+  // One new victim a cycle: nobody else in its reach
+  for (const m of world.mobsInView(trap, 4)) if (m !== trap && m !== victim) m.forceMove(null);
   trap.findTarget = () => null; // keep it from simply attacking, to see the grasping
-  trap.aiTick();
-  assert.ok(trap.entangled.has(victim), "entangled");
-  trap.aiTick();
+  trap.handleAutomatedAction();
+  assert.ok(trap.grasping.has(victim), "entangled");
+  trap.handleAutomatedAction();
   Math.random = realRandom;
   assert.equal(victim.getTurf().x, floor.x + 1, "reeled in a step");
   assert.ok(victim.incapacitated(), "can't get away");

@@ -33,3 +33,20 @@ export function iconStates(p: string): string[] {
     return [];
   }
 }
+
+const sizes = new Map<string, { width: number; height: number }>();
+/** icon(file).Width() and Height(): an icon file's frame size, 32 by 32 when its sheet is missing */
+export function iconSize(p: string): { width: number; height: number } {
+  const key = dmiPath(p);
+  let size = sizes.get(key);
+  if (!size) {
+    try {
+      const sheet = readJson(path.join(ROOT, `client/public/assets/${key}.json`)) as { width?: number; height?: number };
+      size = { width: sheet.width ?? 32, height: sheet.height ?? 32 };
+    } catch {
+      size = { width: 32, height: 32 };
+    }
+    sizes.set(key, size);
+  }
+  return size;
+}

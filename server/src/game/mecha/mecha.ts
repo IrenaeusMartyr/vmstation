@@ -737,7 +737,7 @@ export class Mecha extends Obj {
     return this.facingModifiers.side;
   }
   /** take_damage() with run_obj_armor(): boosters, facing, deflection, then internal damage */
-  mechTakeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType = "melee", sound = true, attackDir = 0) {
+  mechTakeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, attackDir = 0) {
     let deflect = 1;
     let damageMod = 1;
     const booster = flag === "bullet" || flag === "laser" || flag === "energy" ? this.equipment.find((x) => x.isType("/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster")) : flag === "melee" ? this.equipment.find((x) => x.isType("/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster")) : null;
@@ -768,7 +768,7 @@ export class Mecha extends Obj {
     }
     return dealt;
   }
-  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType = "melee", sound = true) {
+  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true) {
     return this.mechTakeDamage(amount, damageType, flag, sound, 0);
   }
   /** check_for_internal_damage() */

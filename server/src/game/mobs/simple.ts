@@ -1,19 +1,26 @@
 // Simple animals. ian, runtime, poly, carp, mice, spiders, bears... ported from modules/mob/living/simple_animal.
 // Most of them are all data (the typetree has their stats), this is the shared brain
 import type { HudPacket } from "@vmstation/shared";
-import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
-import { Living, type DamageKind } from "./living";
-import { Mob, Stat, Intent } from "../../engine/mob";
+import { CARDINALS, dirTo, turnDir } from "@vmstation/shared";
+import { Living, GRAB_KILL, type DamageKind } from "./living";
+import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { resolvedVars } from "../../engine/typetree";
+import { pathOf, resolvedVars } from "../../engine/typetree";
 import { Obj } from "../../engine/obj";
 import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { Subsystem, Master } from "../../controllers/master";
+import { processSpacemove, newtonianMove } from "./spacemove";
+import { deltimer, TimerFlag, type TimerId } from "../../engine/datum";
+import { ENVIRONMENT_SMASH_STRUCTURES, ENVIRONMENT_SMASH_WALLS, ENVIRONMENT_SMASH_RWALLS, OpenTurf } from "../turfs/turfs";
+import { airOf } from "../atmos/air";
+import type { GasMixture } from "../atmos/gas";
+import { BROKEN } from "../machinery/machinery";
+import { getLine } from "../util";
 import { pick, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
 import { define } from "../../engine/typetree";
@@ -78,6 +85,19 @@ function lootList(loot: unknown): LootEntry[] {
     return { path: /\/[\w/]+/.exec(String(k))?.[0] ?? "" };
   }).filter((x) => x.path);
 }
+
+/** AIStatus: how a simple animal's AI is run (AI_ON and the rest) */
+export enum AIStatus {
+  /** Usual processing, in the npc pool */
+  On = 1,
+  /** Not processing, but woken when an enemy comes near */
+  Idle = 2,
+  /** Never processing */
+  Off = 3,
+  /** Temporarily off for want of players on its z-level */
+  ZOff = 4,
+}
+const AI_STATUS_DEFINES: Record<string, AIStatus> = { AI_ON: AIStatus.On, AI_IDLE: AIStatus.Idle, AI_OFF: AIStatus.Off, AI_Z_OFF: AIStatus.ZOff };
 
 export class SimpleAnimal extends Living {
   /** healable: brute packs work on it, and implants go in */
@@ -144,10 +164,11 @@ export class SimpleAnimal extends Living {
   meleeDamageUpper = 0;
   /** melee_damage_type: what its attacks deal (swarmers shock for stamina) */
   meleeDamageType: DamageKind = "brute";
+  /** armour_penetration: how much of the armour its attacks ignore */
+  armourPenetration = 0;
   attacktext = "attacks";
   attackSound: string | null = null;
   friendlyVerb = "nuzzles";
-  faction: string[] = ["neutral"];
   butcherResults: Record<string, number> | null = null;
   /** Don't need air/temperature (carp live in space) */
   atmosRequirements: Record<string, number> | null = null;
@@ -164,6 +185,14 @@ export class SimpleAnimal extends Living {
     const g = resolvedVars(this.type).gender as { $raw?: string } | string | undefined;
     const raw = typeof g === "string" ? g : g?.$raw;
     if (raw && ["MALE", "FEMALE", "NEUTER", "PLURAL"].includes(raw.toUpperCase())) this.gender = raw.toLowerCase() as SimpleAnimal["gender"];
+    // AIStatus: the define's value, or its name when the typetree couldn't resolve it
+    const ai = resolvedVars(this.type).AIStatus as { $raw?: string } | string | number | undefined;
+    if (typeof ai === "number" && ai in AIStatus) this.aiStatus = ai;
+    else {
+      const aiRaw = typeof ai === "string" ? ai : (ai as { $raw?: string } | undefined)?.$raw;
+      if (aiRaw && aiRaw in AI_STATUS_DEFINES) this.aiStatus = AI_STATUS_DEFINES[aiRaw];
+    }
+    this.initialAiStatus = this.aiStatus;
     if (this.iconLiving) this.iconState = this.iconLiving;
     const loot = resolvedVars(this.type).loot as { $raw?: string } | undefined;
     if (loot && typeof loot === "object" && typeof loot.$raw === "string") this.loot = parseRawLoot(loot.$raw);
@@ -187,6 +216,8 @@ export class SimpleAnimal extends Living {
     if (!forced && this.hasTrait(Trait.Godmode)) return 0;
     this.bruteLoss = Math.round(Math.max(0, Math.min(this.bruteLoss + amount, this.maxHealth)) * 10) / 10;
     if (update) this.updateHealth();
+    // Hurt while idling, it wakes up
+    if (!this.ckey && !this.stat && this.aiStatus === AIStatus.Idle) this.toggleAi(AIStatus.On);
     return amount;
   }
   private coeffed(kind: string, amount: number, update: boolean, forced: boolean): number {
@@ -227,14 +258,36 @@ export class SimpleAnimal extends Living {
 
   /** obj_damage: how hard it hits objects (0 = it only nuzzles them) */
   objDamage = 0;
+  /** How many times a fugu gland has grown it */
+  buffed = 0;
   /** environment_smash: smashes walls and the like as it goes */
   environmentSmash = 0;
   /**
    * UnarmedAttack() -> attack_animal(): a player-controlled animal without hands attacks (or nuzzles) whatever it
    * clicks. Dextrous animals use their hands instead. Returns true when it handled the click
    */
-  /** toggle_ai(AI_OFF): frozen in time, or otherwise switched off */
-  aiOff = false;
+  /** AIStatus: whether the npc pools run its AI, and how */
+  aiStatus = AIStatus.On;
+  /** initial(AIStatus) */
+  initialAiStatus = AIStatus.On;
+  /** can_have_ai: once sentient, never again */
+  canHaveAi = true;
+  /** shouldwakeup: wakes an idling AI on its next check */
+  shouldWakeup = false;
+  /** stop_automated_movement: random wandering is paused (special movement code, a fight) */
+  stopAutomatedMovement = 0;
+  /** allow_movement_on_non_turfs: wanders even from inside something (a pilot's mech) */
+  allowMovementOnNonTurfs = false;
+
+  /** toggle_ai(): a sentient animal's AI only ever switches off */
+  toggleAi(togglestatus: AIStatus) {
+    if (!this.canHaveAi && togglestatus !== AIStatus.Off) return;
+    this.aiStatus = togglestatus;
+  }
+  /** consider_wakeup(): the idle pool's check, waking it when pulled or asked to */
+  considerWakeup() {
+    if (this.pulledBy || this.shouldWakeup) this.toggleAi(AIStatus.On);
+  }
   /** del_on_death: gone the moment it dies */
   delOnDeath = 0;
   /** deathmessage: the deathgasp's message in its place */
@@ -247,7 +300,8 @@ export class SimpleAnimal extends Living {
   /** sentience_act(): called when the animal gains a mind of its own (sentience potions, the sentience event) */
   sentienceAct() {
     // To prevent any weirdness
-    this.aiOff = true;
+    this.toggleAi(AIStatus.Off);
+    this.canHaveAi = false;
   }
 
   /** Called after an alien's attack_alien() on this animal (the securitron turns on its attacker) */
@@ -373,40 +427,114 @@ export class SimpleAnimal extends Living {
       this.playSound("sound/weapons/punch1.ogg", 25, true);
       this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${user.intent === Intent.Harm ? this.responseHarm : this.responseDisarm} ${escapeHtml(this.name)}!</span>`);
       log(LogCategory.Attack, `${user.ckey}/${user.name} ${this.responseHarm} ${this.name}`);
-      this.onAttacked(user);
       return true;
     }
     if (user.intent === Intent.Grab) user.startPulling(this);
     return true;
   }
 
-  override attackedBy(item: Item, user: Mob) {
-    super.attackedBy(item, user);
-    this.onAttacked(user);
-  }
-
-  /** Someone hurt us. Hostiles hold a grudge */
-  onAttacked(user: Mob) {}
-
-  override handleEnvironment() {
-    // Space proof critters (carp) don't care
-    if (this.atmosRequirements === null) return;
-    super.handleEnvironment(2);
-  }
-
-  /** One ai tick: wander, chatter */
-  aiTick() {
-    if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
-    if (this.speakChance && prob(this.speakChance)) {
-      if (this.speak.length && prob(50)) this.say(pick(this.speak));
-      else if (this.emoteHear.length && prob(50)) this.audibleMessage(`<span class='emote'><b>${escapeHtml(this.name)}</b> ${escapeHtml(pick(this.emoteHear))}</span>`);
-      else if (this.emoteSee.length) this.visibleMessage(`<span class='emote'><b>${escapeHtml(this.name)}</b> ${escapeHtml(pick(this.emoteSee))}</span>`);
+  /**
+   * handle_environment(): its body temperature drifts a fifth of the way to the air's, air outside its requirements
+   * hurts, and so does being too hot or too cold
+   */
+  override handleEnvironment(seconds: number) {
+    const own = (this.loc as (Atom & { returnAir?(): GasMixture | null }) | null)?.returnAir?.();
+    const environment = own ?? airOf(this.getTurf());
+    if (this.loc?.isTurf()) {
+      const areatemp = this.getTemperature(environment);
+      if (Math.abs(areatemp - this.bodytemperature) > 5) this.adjustBodytemperature((areatemp - this.bodytemperature) / 5);
     }
-    if (!this.wander || (this.pulledBy && this.stopAutomatedMovementWhenPulled) || this.buckledTo) return;
-    if (++this.turnsSinceMove >= this.turnsPerMove) {
-      this.turnsSinceMove = 0;
-      this.glideMs = 200;
-      this.step(pick(CARDINALS));
+    if (!this.environmentIsSafe(environment)) this.adjustHealth(this.unsuitableAtmosDamage);
+    this.handleTemperatureDamage();
+    super.handleEnvironment(seconds);
+  }
+
+  /**
+   * environment_is_safe(): not being strangled, and the air on its own tile within its requirements (0 being no
+   * limit), and the temperature within its limits if asked
+   */
+  environmentIsSafe(environment: GasMixture | null, checkTemp = false): boolean {
+    let safe = true;
+    const req = this.atmosRequirements ?? {};
+    // Getting choked
+    if (this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_KILL && req.min_oxy) safe = false;
+    const ST = this.loc;
+    if (ST instanceof OpenTurf) {
+      const air = airOf(ST);
+      if (air) {
+        const tox = air.get("plasma");
+        const oxy = air.get("o2");
+        const n2 = air.get("n2");
+        const co2 = air.get("co2");
+        if (req.min_oxy && oxy < req.min_oxy) safe = false;
+        else if (req.max_oxy && oxy > req.max_oxy) safe = false;
+        else if (req.min_tox && tox < req.min_tox) safe = false;
+        else if (req.max_tox && tox > req.max_tox) safe = false;
+        else if (req.min_n2 && n2 < req.min_n2) safe = false;
+        else if (req.max_n2 && n2 > req.max_n2) safe = false;
+        else if (req.min_co2 && co2 < req.min_co2) safe = false;
+        else if (req.max_co2 && co2 > req.max_co2) safe = false;
+      } else if (req.min_oxy || req.min_tox || req.min_n2 || req.min_co2) safe = false;
+    }
+    if (checkTemp) {
+      const areatemp = this.getTemperature(environment);
+      if (areatemp < this.minbodytemp || areatemp > this.maxbodytemp) safe = false;
+    }
+    return safe;
+  }
+
+  /** handle_temperature_damage() */
+  handleTemperatureDamage() {
+    if (this.bodytemperature < this.minbodytemp || this.bodytemperature > this.maxbodytemp) this.adjustHealth(this.unsuitableAtmosDamage);
+  }
+
+  /** handle_automated_action(): what its AI does each npc pool tick; nothing for a plain animal */
+  handleAutomatedAction(): unknown {
+    return undefined;
+  }
+
+  /** handle_automated_movement(): a random step every turns_per_move ticks, from a turf, unless held back */
+  handleAutomatedMovement(): unknown {
+    if (this.stopAutomatedMovement || !this.wander) return undefined;
+    // So it only moves if it's not inside a closet, a genetics machine and the like
+    if ((!this.loc?.isTurf() && !this.allowMovementOnNonTurfs) || !this.canMove()) return undefined;
+    this.turnsSinceMove++;
+    if (this.turnsSinceMove >= this.turnsPerMove) {
+      // Some animals don't move when pulled
+      if (!(this.stopAutomatedMovementWhenPulled && this.pulledBy)) {
+        const anydir = pick(CARDINALS);
+        if (processSpacemove(this, anydir)) {
+          this.glideMs = 200;
+          this.step(anydir);
+          this.turnsSinceMove = 0;
+        }
+      }
+    }
+    return true;
+  }
+
+  /** handle_automated_speech(): now and then a line from speak, or an emote, weighted by how many of each it has */
+  handleAutomatedSpeech(override = false) {
+    if (!this.speakChance || !(prob(this.speakChance) || override)) return;
+    const hear = this.emoteHear;
+    const see = this.emoteSee;
+    if (this.speak.length) {
+      if (hear.length || see.length) {
+        let randomValue = rand(1, this.speak.length + hear.length + see.length);
+        if (randomValue <= this.speak.length) this.say(pick(this.speak));
+        else {
+          randomValue -= this.speak.length;
+          if (see.length && randomValue <= see.length) this.emote(`me ${pick(see)}`);
+          else this.emote(`me ${pick(hear)}`);
+        }
+      } else this.say(pick(this.speak));
+      return;
+    }
+    if (!hear.length && see.length) this.emote(`me ${pick(see)}`);
+    if (hear.length && !see.length) this.emote(`me ${pick(hear)}`);
+    if (hear.length && see.length) {
+      if (rand(1, hear.length + see.length) <= see.length) this.emote(`me ${pick(see)}`);
+      else this.emote(`me ${pick(hear)}`);
     }
   }
 
@@ -422,7 +550,10 @@ export class SimpleAnimal extends Living {
         if (!(await user.doAfter(40, this))) return;
         const t = this.getTurf();
         for (const [p, n] of Object.entries(this.butcherResults ?? {})) for (let i = 0; i < Number(n); i++) world.spawn(p, t);
+        // Removed, so gibbing doesn't drop them again
+        this.butcherResults = null;
         user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} butchers ${escapeHtml(this.name)}.</span>`);
+        this.harvest(user);
         this.gib();
       })();
       return true;
@@ -434,155 +565,644 @@ export class SimpleAnimal extends Living {
 /** Set by combat/weapons.ts, so simple animals can shoot without importing the gun code */
 export const combatHooks: { fireProjectile: ((type: string, from: Turf, target: Atom, firer: Mob | null) => unknown) | null } = { fireProjectile: null };
 
-/** Hostile mobs: find the nearest living thing not in our faction and go bite it (or shoot it, from a distance) */
+/** SSnpcpool.wait, in deciseconds: the time between hostile AI decisions */
+const NPCPOOL_WAIT = 20;
+/** The things any hostile mob notices in its vision range besides mobs (hostile_machines) */
+const HOSTILE_MACHINES = ["/obj/machinery/porta_turret", "/obj/mecha", "/obj/structure/destructible/clockwork/ocular_warden"];
+/** What a hostile mob hiding target can be inside, to be dug out of (FindHidden()) */
+const HIDING_PLACES = ["/obj/structure/closet", "/obj/machinery/disposal", "/obj/machinery/sleeper"];
+
+/**
+ * Hostile mobs (hostile.dm): they list what they can see, pick something they can attack, chase it (or keep their
+ * distance and shoot), sidestep in melee, smash their way through obstacles and out of confinement, dig hidden
+ * targets out of lockers, lose interest in what they can't reach, and go idle when there's nothing to fight
+ */
 export class HostileAnimal extends SimpleAnimal {
   override type = "/mob/living/simple_animal/hostile";
-  target: Living | null = null;
-  override objDamage = 40;
-  override environmentSmash = 1;
-  moveToDelay = 3;
-  visionRange = 9;
-  /** Once something catches our eye, we look further (Aggro()) */
-  aggroVisionRange = 9;
-  baseVisionRange = 9;
-  lastAttack = 0;
-  nextMoveAt = 0;
   override faction = ["hostile"];
-  /** stat_attack = DEAD: corpses are targets too (headslugs looking for a host) */
-  attacksDead = false;
-  // hostile.dm ranged attacks
+  override stopAutomatedMovementWhenPulled = 0;
+  override objDamage = 40;
+  /** ENVIRONMENT_SMASH_STRUCTURES: closets, tables, racks and the like */
+  override environmentSmash = ENVIRONMENT_SMASH_STRUCTURES;
+  target: Atom | null = null;
   ranged = 0;
+  /** Shots per volley */
   rapid = 0;
+  /** Time between rapid fire shots */
   rapidFireDelay = 2;
+  dodging = false;
+  /** Closing in, so it dodges */
+  approachingTarget = false;
+  /** In melee, so it sidesteps */
+  inMelee = false;
+  dodgeProb = 30;
+  /** Sidesteps per npc pool cycle in melee */
+  sidestepPerCycle = 1;
   projectiletype: string | null = null;
   projectilesound: string | null = null;
   casingtype: string | null = null;
+  /** Delay for the automated movement, in ticks */
+  moveToDelay = 3;
+  friends = new Set<Atom>();
+  emoteTaunt: string[] = [];
+  tauntChance = 0;
+  private initialTauntChance = 0;
+  /** Melee attacks between each npc pool tick, spread evenly */
+  rapidMelee = 1;
+  /** Close enough to start preparing to hit them, with rapid_melee */
+  meleeQueueDistance = 4;
+  rangedMessage = "fires";
+  /** world.time of the next ranged attack */
   rangedCooldown = 0;
   rangedCooldownTime = 30;
-  rangedMessage = "fires";
-  /** Back off when they get this close (hivelords, syndicate gunmen) */
+  /** Fires at a target it can't see, if it smashes its way about */
+  rangedIgnoresVision = false;
+  /** Holds fire when a friend is in the line */
+  checkFriendlyFire = 0;
+  /** Runs from targets this close, in tiles */
   retreatDistance: number | null = null;
-  /** Don't come closer than this */
+  /** The closest it approaches, so ranged mobs keep their distance */
   minimumDistance = 1;
-  /** targets_from: where reach is measured from, when not the mob itself (a pilot's mech) */
+  /** The scrutinous searching: stat_attack, friends and attack_same */
+  robustSearching = 0;
+  visionRange = 9;
+  /** The search radius once aggro */
+  aggroVisionRange = 9;
+  /** initial(vision_range) */
+  baseVisionRange = 9;
+  /** 0 mobs only; 1 objects too; 2 objects, ignoring mobs until hurt; 3 objects only, even when attacked */
+  searchObjects = 0;
+  private initialSearchObjects = 0;
+  private searchObjectsTimerId: TimerId | null = null;
+  /** The delay before it regains its old search_objects after being attacked */
+  searchObjectsRegainTime = 30;
+  /** The object types it goes after with search_objects, subtypes included */
+  wantedObjects: string[] = [];
+  /** The worst state a mob can be in for it to still go after it, with robust searching */
+  statAttack = Stat.Conscious;
+  /** Its own faction is fair game too */
+  attackSame = 0;
+  /** Where range and attack calculations are made from, when not the mob itself (a pilot's mech) */
   targetsFrom: Atom | null = null;
-  iconAggro: string | null = null;
+  /** Every object is a wanted one */
+  attackAllObjects = false;
+  private losePatienceTimerId: TimerId | null = null;
+  /** Gives up on a target it hasn't managed to attack in this long (stuck) */
+  losePatienceTimeout = 300;
 
   override initialize() {
     super.initialize();
     this.baseVisionRange = this.visionRange;
-  }
-  /** LoseTarget() */
-  loseTarget() {
-    this.target = null;
-    this.loseAggro();
-  }
-  aggro() {
-    if (this.visionRange === this.aggroVisionRange) return;
-    this.visionRange = this.aggroVisionRange;
-    if (this.iconAggro && this.stat !== Stat.Dead) this.iconState = this.iconAggro;
-  }
-  loseAggro() {
-    if (this.visionRange === this.baseVisionRange) return;
-    this.visionRange = this.baseVisionRange;
-    if (this.iconAggro && this.stat !== Stat.Dead) this.iconState = this.iconLiving;
-  }
-  /** OpenFire(): a volley at the target */
-  openFire(t: Atom) {
-    this.visibleMessage(`<span class='danger'><b>${escapeHtml(this.name)}</b> ${escapeHtml(this.rangedMessage)} at ${escapeHtml(t.name)}!</span>`);
-    if (this.rapid > 1) for (let i = 0; i < this.rapid; i++) this.addTimer(() => this.shoot(t), i * this.rapidFireDelay);
-    else this.shoot(t);
-    this.rangedCooldown = world.time + this.rangedCooldownTime;
-  }
-  shoot(t: Atom) {
-    const from = this.getTurf();
-    if (!from || t.destroyed || t === this || !combatHooks.fireProjectile) return;
-    let type = this.projectiletype;
-    if (this.casingtype) {
-      type = String((resolvedVars(this.casingtype) as { projectileType?: unknown }).projectileType ?? "") || null;
-      world.spawn(this.casingtype, from); // the spent casing
-    }
-    if (!type) return;
-    if (this.projectilesound) this.playSound(this.projectilesound, 100, true);
-    combatHooks.fireProjectile(type, from, t, this);
-  }
-  findTarget(): Living | null {
-    let best: Living | null = null;
-    let bestD = Infinity;
-    for (const m of world.mobsInView(this, this.visionRange)) {
-      if (!(m instanceof Living) || m === this || (m.stat === Stat.Dead && !this.attacksDead)) continue;
-      if (m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f))) continue;
-      if (m.isType("/mob/living/silicon/ai") || !this.canAttack(m)) continue;
-      const filter = { skip: false };
-      world.events.emit("hostileTargetFilter", this, m, filter);
-      if (filter.skip) continue;
-      const d = Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y));
-      if (d < bestD) {
-        bestD = d;
-        best = m;
-      }
-    }
-    return best;
+    this.initialTauntChance = this.tauntChance;
+    this.initialSearchObjects = this.searchObjects;
+    // The typetree's wanted_objects is a list of {$type} paths
+    this.wantedObjects = (this.wantedObjects as unknown[]).map((p) => pathOf(p)?.replace(/\/$/, "") ?? "").filter(Boolean);
+    // And its projectile and casing types are {$type} paths too
+    this.projectiletype = pathOf(this.projectiletype);
+    this.casingtype = pathOf(this.casingtype);
   }
 
-  override onAttacked(user: Mob) {
-    if (user instanceof Living && !this.client) this.target = user;
+  override destroy() {
+    this.targetsFrom = null;
+    super.destroy();
   }
-  /** CanAttack(): what a kind of hostile mob refuses to go after */
-  canAttack(_theTarget: Atom): boolean {
+
+  /** targets_from, defaulting to the mob itself */
+  get from(): Atom {
+    return this.targetsFrom ?? (this as Atom);
+  }
+
+  /** Life(): dead, it stops walking */
+  override life(seconds: number) {
+    super.life(seconds);
+    if (this.stat === Stat.Dead) this.walk(0);
+  }
+
+  /** handle_automated_action(): look around, break out of confinement, chase and fight, or go idle with nothing to do */
+  override handleAutomatedAction(): unknown {
+    if (this.aiStatus === AIStatus.Off) return 0;
+    // We look around for potential targets and make it a list for later use
+    const possibleTargets = this.listTargets();
+    if (this.environmentSmash) this.escapeConfinement();
+    if (this.aiCanContinue(possibleTargets)) {
+      if (this.target && !this.target.destroyed && !this.from.adjacent(this.target)) this.destroyPathToTarget();
+      // If we lose our target, we try to acquire a new one, otherwise we go idle
+      if (!this.moveToTarget(possibleTargets) && this.aiShouldSleep(possibleTargets)) this.toggleAi(AIStatus.Idle);
+    }
+    return 1;
+  }
+
+  /** handle_automated_movement(): in melee, sidesteps through the cycle */
+  override handleAutomatedMovement(): unknown {
+    const r = super.handleAutomatedMovement();
+    const t = this.target;
+    if (this.dodging && t && this.inMelee && this.loc?.isTurf() && t.loc?.isTurf()) {
+      if (this.sidestepPerCycle > 1) {
+        // For more than one, they're spread equally
+        const sidestepDelay = NPCPOOL_WAIT / this.sidestepPerCycle;
+        for (let i = 1; i <= this.sidestepPerCycle; i++) this.addTimer(() => this.sidestep(), (i - 1) * sidestepDelay);
+      } else this.addTimer(() => this.sidestep(), rand(1, NPCPOOL_WAIT)); // Otherwise random, to keep players guessing
+    }
+    return r;
+  }
+
+  /** sidestep(): a step around the target, still facing it */
+  sidestep() {
+    const t = this.target;
+    if (!t || !t.loc?.isTurf() || !this.loc?.isTurf() || this.stat === Stat.Dead) return;
+    const targetDir = dirTo(this.x, this.y, t.x, t.y);
+    const diagonal = !!(targetDir & (targetDir - 1));
+    const chosen = diagonal ? pick([-45, 0, 45]) : pick([-90, -45, 0, 45, 90]);
+    if (!chosen) return;
+    this.step(turnDir(targetDir, chosen));
+    // Looks better if they keep looking at you when dodging
+    this.faceAtom(t);
+  }
+
+  /** attacked_by(): hit with something while it has no target, it goes for whoever did it */
+  override attackedBy(item: Item, user: Mob) {
+    if (this.stat === Stat.Conscious && !this.target && this.aiStatus !== AIStatus.Off && !this.client && user) this.findTarget([user], true);
+    super.attackedBy(item, user);
+  }
+
+  /** bullet_act(), before the hit lands: shot with no target, it goes for a near enough shooter and heads for where it came from */
+  hostileBulletAct(P: { firer: Mob | null; starting: Turf | null }) {
+    if (this.stat !== Stat.Conscious || this.target || this.aiStatus === AIStatus.Off || this.client) return;
+    if (P.firer && getDist(this, P.firer) <= this.aggroVisionRange) this.findTarget([P.firer], true);
+    if (P.starting) this.goto(P.starting, this.moveToDelay, 3);
+  }
+
+  // ---- targeting and aggression ----
+
+  /** ListTargets(): what it can see. Mobs and hostile machines, or with search_objects, objects and mobs */
+  listTargets(): Atom[] {
+    const from = this.from;
+    const T = from.getTurf();
+    if (!T) return [];
+    const out: Atom[] = [];
+    if (!this.searchObjects) {
+      // hearers(), less itself
+      for (const m of world.mobsInView(from, this.visionRange)) if (m !== this && m.loc?.isTurf()) out.push(m);
+      for (const t of world.turfsInRange(T, this.visionRange)) {
+        for (const HM of t.contents) if (HOSTILE_MACHINES.some((p) => HM.isType(p)) && world.inView(from, HM, this.visionRange)) out.push(HM);
+      }
+      return out;
+    }
+    // oview(): the objects, then the mobs
+    const seen: Atom[] = [];
+    for (const t of world.turfsInRange(T, this.visionRange)) if (world.inView(from, t, this.visionRange)) seen.push(...t.contents);
+    for (const A of seen) if (A instanceof Obj) out.push(A);
+    for (const A of seen) if (A instanceof Mob && A !== from && A !== this) out.push(A);
+    return out;
+  }
+
+  /** FindTarget(): of what it can see, a Found() one, or else one it can attack; picks and takes it on */
+  findTarget(possibleTargets: Atom[] | null = null, hasTargetsList = false): Atom | null {
+    let candidates: Atom[] = [];
+    const list = hasTargetsList && possibleTargets ? possibleTargets : this.listTargets();
+    for (const A of list) {
+      // Just in case people want to override targetting
+      if (this.found(A)) {
+        candidates = [A];
+        break;
+      }
+      if (this.canAttack(A)) candidates.push(A);
+    }
+    const target = this.pickTarget(candidates);
+    this.giveTarget(target);
+    return target;
+  }
+
+  /** PossibleThreats(): what it could attack right now */
+  possibleThreats(): Atom[] {
+    let out: Atom[] = [];
+    for (const A of this.listTargets()) {
+      if (this.found(A)) {
+        out = [A];
+        break;
+      }
+      if (this.canAttack(A)) out.push(A);
+    }
+    return out;
+  }
+
+  /** Found(): a target it wants above all others, for the kinds that have one */
+  found(_A: Atom): boolean {
+    return false;
+  }
+
+  /** PickTarget(): with a target already, only ones no further away; then one at random */
+  pickTarget(targets: Atom[]): Atom | null {
+    let pool = targets;
+    if (this.target) {
+      const targetDist = getDist(this.from, this.target);
+      pool = targets.filter((A) => !(targetDist < getDist(this.from, A)));
+    }
+    return pool.length ? pick(pool) : null;
+  }
+
+  /** CanAttack(): whether a possible target is one it would go after */
+  canAttack(theTarget: Atom | null): boolean {
+    // Bail out on invalids
+    if (!theTarget || theTarget.isTurf()) return false;
+    // Target is in godmode, ignore it
+    if (theTarget instanceof Living && theTarget.hasTrait(Trait.Godmode)) return false;
+    // Invisible to us, forget it
+    if (this.seeInvisible < theTarget.invisibility) return false;
+    if (this.searchObjects < 2) {
+      if (theTarget instanceof Living) {
+        const factionCheck = this.factionCheckMob(theTarget);
+        if (this.robustSearching) {
+          if (factionCheck && !this.attackSame) return false;
+          if (theTarget.stat > this.statAttack) return false;
+          if (this.friends.has(theTarget)) return false;
+        } else if ((factionCheck && !this.attackSame) || theTarget.stat) return false;
+        return true;
+      }
+      if (theTarget.isType("/obj/mecha")) {
+        // Just so we don't attack empty mechs
+        const occupant = (theTarget as Atom & { occupant: Atom | null }).occupant;
+        if (occupant && this.canAttack(occupant)) return true;
+      }
+      if (theTarget.isType("/obj/machinery/porta_turret")) {
+        const P = theTarget as Atom & { inFaction(m: Atom): boolean; hasCover: boolean; raised: boolean; stat: number };
+        // Not a turret of our faction, an invincible one under cover, or a broken one
+        if (P.inFaction(this)) return false;
+        if (P.hasCover && !P.raised) return false;
+        if (P.stat & BROKEN) return false;
+        return true;
+      }
+      if (theTarget.isType("/obj/structure/destructible/clockwork/ocular_warden")) return (theTarget as Atom & { target: Atom | null }).target === this;
+    }
+    if (theTarget instanceof Obj && (this.attackAllObjects || this.wantedObjects.some((p) => theTarget.isType(p)))) return true;
+    return false;
+  }
+
+  /** GiveTarget(): it has a target, and the patience to go with it */
+  giveTarget(newTarget: Atom | null) {
+    this.target = newTarget;
+    this.losePatience();
+    if (!newTarget) return false;
+    this.gainPatience();
+    this.aggro();
     return true;
   }
 
-  override aiTick() {
-    if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
-    if (!this.target || !this.canAttack(this.target) || (this.target.stat === Stat.Dead && !this.attacksDead) || this.target.destroyed || this.target.z !== this.z || Math.max(Math.abs(this.target.x - this.x), Math.abs(this.target.y - this.y)) > this.visionRange) {
-      this.target = this.findTarget();
-    }
+  /** MeleeAction(): a hit, or rapid_melee's spread through the cycle */
+  meleeAction(patience = true) {
+    if (this.rapidMelee > 1) {
+      const delay = NPCPOOL_WAIT / this.rapidMelee;
+      for (let i = 1; i <= this.rapidMelee; i++) this.addTimer(() => this.checkAndAttack(), (i - 1) * delay);
+    } else if (this.target) this.attackTarget(this.target);
+    if (patience) this.gainPatience();
+  }
+
+  /** CheckAndAttack(): a queued rapid hit lands if the target is still in reach */
+  checkAndAttack() {
     const t = this.target;
-    if (!t) {
-      this.loseAggro();
-      return super.aiTick();
+    if (t && this.from.loc?.isTurf() && t.adjacent(this.from) && !this.incapacitated()) this.attackTarget(t);
+  }
+
+  /** MoveToTarget(): shoot from range, run or close in, hit them when they're next to us; hidden ones get dug out */
+  moveToTarget(possibleTargets: Atom[]): boolean {
+    this.stopAutomatedMovement = 1;
+    const t = this.target;
+    if (!t || !this.canAttack(t)) {
+      this.loseTarget();
+      return false;
     }
-    this.aggro();
-    const adjacent = world.adjacent(this.targetsFrom ?? this, t);
-    const dist = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
-    // MoveToTarget(): shoot when not in melee range, keep our distance, then hit them if they're next to us
-    if (this.ranged && !adjacent && world.time >= this.rangedCooldown) this.openFire(t);
-    if (adjacent) this.attackTarget(t);
-    if (world.time < this.nextMoveAt) return;
-    this.nextMoveAt = world.time + this.moveToDelay;
-    if (this.retreatDistance !== null && dist <= this.retreatDistance) {
-      this.glideMs = 150;
-      this.step(dirTo(t.x, t.y, this.x, this.y)) || this.step(pick(ALL_DIRS));
-      return;
+    if (possibleTargets.includes(t)) {
+      const T = this.getTurf();
+      if (!T || t.z !== T.z) {
+        this.loseTarget();
+        return false;
+      }
+      const targetDistance = getDist(this.from, t);
+      // Not in range for a melee attack, and the ranged attack's off cooldown
+      if (this.ranged && !t.adjacent(this.from) && this.rangedCooldown <= world.time) this.openFire(t);
+      // Drifting
+      if (!processSpacemove(this)) {
+        this.walk(0);
+        return true;
+      }
+      // Too close: run. Otherwise get to the minimum distance, so they're chased
+      if (this.retreatDistance !== null && targetDistance <= this.retreatDistance) this.walkAway(t, this.retreatDistance, this.moveToDelay);
+      else this.goto(t, this.moveToDelay, this.minimumDistance);
+      if (this.target) {
+        if (this.from.loc?.isTurf() && this.target.adjacent(this.from)) this.meleeAction();
+        else {
+          if (this.rapidMelee > 1 && targetDistance <= this.meleeQueueDistance) this.meleeAction(false);
+          // Only preparing to strike, so no sidestepping yet
+          this.inMelee = false;
+        }
+        return true;
+      }
+      return false;
     }
-    if (adjacent || dist <= this.minimumDistance) return;
-    const d = dirTo(this.x, this.y, t.x, t.y);
-    this.glideMs = 150;
-    if (!this.step(d)) {
-      // Stuck? try a sidestep, smash stuff if we're the smashing type
-      const blocked = this.getTurf()?.getStep(d);
-      if (blocked && this.environmentSmash) for (const c of blocked.contents) if (c.density && (c as any).takeDamage && prob(30)) (c as any).takeDamage(this.objDamage, "brute", "melee");
-      this.step(pick(ALL_DIRS));
+    if (this.environmentSmash) {
+      // We can't see our target, but it's in our vision range still
+      if (t.loc && getDist(this.from, t.loc) <= this.visionRange) {
+        if (this.rangedIgnoresVision && this.rangedCooldown <= world.time) this.openFire(t);
+        // Smashing through walls, vision doesn't matter any more
+        if (this.environmentSmash & (ENVIRONMENT_SMASH_WALLS | ENVIRONMENT_SMASH_RWALLS)) {
+          this.goto(t, this.moveToDelay, this.minimumDistance);
+          this.findHidden();
+          return true;
+        }
+        if (this.findHidden()) return true;
+      }
+    }
+    this.loseTarget();
+    return false;
+  }
+
+  /** Goto(): walk_to(), dodging on the way if it's the target */
+  goto(target: Atom, delay: number, minimumDistance: number) {
+    this.approachingTarget = target === this.target;
+    this.walkTo(target, minimumDistance, delay);
+  }
+
+  /** adjustHealth(): hurt, it forgets the object it was after, wakes up, and may change targets */
+  override adjustHealth(amount: number, update = true, forced = false): number {
+    const r = super.adjustHealth(amount, update, forced);
+    if (!this.ckey && !this.stat && this.searchObjects < 3 && r > 0) {
+      if (this.searchObjects) {
+        // More concerned with fight or flight than the item it was looking at
+        this.target = null;
+        this.loseSearchObjects();
+      }
+      if (this.aiStatus !== AIStatus.On && this.aiStatus !== AIStatus.Off) {
+        this.toggleAi(AIStatus.On);
+        this.findTarget();
+      } else if (this.target && prob(40)) this.findTarget(); // No more pulling a mob forever while a second player attacks it
+    }
+    return r;
+  }
+
+  /** AttackingTarget(): attack_animal() on it, and into melee; returns whether it landed */
+  attackTarget(t: Atom): boolean {
+    world.events.emit("hostileAttackingTarget", this, t);
+    this.inMelee = true;
+    return t.attackAnimal(this);
+  }
+
+  /** Aggro(): looking further, and taunting the target now and then */
+  aggro() {
+    this.visionRange = this.aggroVisionRange;
+    if (this.target && this.emoteTaunt.length && prob(this.tauntChance)) {
+      this.emote(`me ${pick(this.emoteTaunt)} at ${this.target.name}.`);
+      this.tauntChance = Math.max(this.tauntChance - 7, 2);
     }
   }
 
-  /** AttackingTarget(): attack_animal() on the target */
-  attackTarget(t: Living) {
-    if (Date.now() - this.lastAttack < 1000) return;
-    this.lastAttack = Date.now();
-    t.attackAnimal(this);
+  /** LoseAggro() */
+  loseAggro() {
+    this.stopAutomatedMovement = 0;
+    this.visionRange = this.baseVisionRange;
+    this.tauntChance = this.initialTauntChance;
+  }
+
+  /** LoseTarget() */
+  loseTarget() {
+    this.target = null;
+    this.approachingTarget = false;
+    this.inMelee = false;
+    this.walk(0);
+    this.loseAggro();
+  }
+
+  override death(gibbed = false) {
+    this.loseTarget();
+    super.death(gibbed);
+  }
+
+  /** summon_backup(): calls the mobs of its faction in sight to it, with a chime */
+  summonBackup(distance: number, exactFactionMatch = false) {
+    this.doAlertAnimation(this);
+    this.playSound("sound/machines/chime.ogg", 50, true, -1);
+    for (const M of world.mobsInView(this.from, distance)) {
+      if (!(M instanceof HostileAnimal) || M === this || !this.factionCheckMob(M, exactFactionMatch)) continue;
+      if (M.aiStatus === AIStatus.Off) return;
+      M.goto(this, M.moveToDelay, M.minimumDistance);
+    }
+  }
+
+  /** CheckFriendlyFire(): a friend on the line to the target */
+  friendlyFireCheck(A: Atom): boolean {
+    if (!this.checkFriendlyFire) return false;
+    const from = this.getTurf();
+    const to = A.getTurf();
+    if (!from || !to) return false;
+    // Not 100% reliable, but faster than simulating the actual trajectory
+    for (const T of getLine(from, to)) {
+      for (const L of T.contents) {
+        if (!(L instanceof Living) || L === this || L === A) continue;
+        if (this.factionCheckMob(L) && !this.attackSame) return true;
+      }
+    }
+    return false;
+  }
+
+  /** OpenFire(): a volley at the target */
+  openFire(A: Atom) {
+    if (this.friendlyFireCheck(A)) return;
+    this.visibleMessage(`<span class='danger'><b>${escapeHtml(this.name)}</b> ${escapeHtml(this.rangedMessage)} at ${escapeHtml(A.name)}!</span>`);
+    if (this.rapid > 1) for (let i = 1; i <= this.rapid; i++) this.addTimer(() => this.shoot(A), (i - 1) * this.rapidFireDelay);
+    else this.shoot(A);
+    this.rangedCooldown = world.time + this.rangedCooldownTime;
+  }
+
+  /** Shoot(): a casing fired, or a bare projectile, from targets_from */
+  shoot(targetedAtom: Atom) {
+    if (targetedAtom.destroyed || targetedAtom === this.from.loc || targetedAtom === this.from) return;
+    const startloc = this.from.getTurf();
+    if (!startloc || !combatHooks.fireProjectile) return;
+    if (this.casingtype) {
+      const type = pathOf((resolvedVars(this.casingtype) as { projectileType?: unknown }).projectileType);
+      // The spent casing
+      world.spawn(this.casingtype, startloc);
+      if (this.projectilesound) this.playSound(this.projectilesound, 100, true);
+      if (type) combatHooks.fireProjectile(type, startloc, targetedAtom, this);
+    } else if (this.projectiletype) {
+      if (this.projectilesound) this.playSound(this.projectilesound, 100, true);
+      // Mindless mobs firing in space aren't sent drifting
+      if (this.aiStatus !== AIStatus.On) newtonianMove(this, dirTo(targetedAtom.x, targetedAtom.y, startloc.x, startloc.y));
+      return combatHooks.fireProjectile(this.projectiletype, startloc, targetedAtom, this);
+    }
+  }
+
+  /** CanSmashTurfs() */
+  canSmashTurfs(T: Turf): boolean {
+    return T.isType("/turf/closed/wall") || T.isType("/turf/closed/mineral");
+  }
+
+  /** Move(): closing in on the target, it dodges now and then */
+  override step(dir: number, ignoreAnchored = false): boolean {
+    if (this.dodging && this.approachingTarget && prob(this.dodgeProb) && !this.movingDiagonally && this.loc?.isTurf()) return this.dodge(dir);
+    return super.step(dir, ignoreAnchored);
+  }
+
+  /** dodge(): swerving to one side on the way at the target, or carrying straight on if it can't */
+  dodge(moveDirection: number): boolean {
+    const cdir = turnDir(moveDirection, 45);
+    const ccdir = turnDir(moveDirection, -45);
+    this.dodging = false;
+    let moved = super.step(pick([cdir, ccdir]));
+    // Can't dodge there, so we just carry on
+    if (!moved) moved = super.step(moveDirection);
+    this.dodging = true;
+    return moved;
+  }
+
+  /** DestroyObjectsInDirection(): a wall it can smash, or a dense machine or structure in the way */
+  destroyObjectsInDirection(direction: number) {
+    const T = this.from.getTurf()?.getStep(direction);
+    if (!T || T.destroyed) return;
+    if (T.adjacent(this.from) && this.canSmashTurfs(T)) {
+      T.attackAnimal(this);
+      return;
+    }
+    for (const O of T.contents) {
+      if (!(O instanceof Obj) || !O.adjacent(this.from)) continue;
+      if ((O.isType("/obj/machinery") || O.isType("/obj/structure")) && O.density && this.environmentSmash >= ENVIRONMENT_SMASH_STRUCTURES && !O.isObscured()) {
+        O.attackAnimal(this);
+        return;
+      }
+    }
+  }
+
+  /** DestroyPathToTarget(): whatever's in the way toward the target, both ways round a diagonal */
+  destroyPathToTarget() {
+    if (!this.environmentSmash || !this.target) return;
+    this.escapeConfinement();
+    const dirToTarget = dirTo(this.from.x, this.from.y, this.target.x, this.target.y);
+    // A diagonal needs two directions hit
+    const dirList = dirToTarget & (dirToTarget - 1) ? CARDINALS.filter((d) => d & dirToTarget) : [dirToTarget];
+    for (const direction of dirList) this.destroyObjectsInDirection(direction);
+  }
+
+  /** DestroySurroundings(): everything around it, for the megafauna */
+  destroySurroundings() {
+    if (!this.environmentSmash) return;
+    this.escapeConfinement();
+    for (const dir of CARDINALS) this.destroyObjectsInDirection(dir);
+  }
+
+  /** EscapeConfinement(): bang on whatever it's buckled to or shut in until it gets out */
+  escapeConfinement() {
+    if (this.buckledTo) this.buckledTo.attackAnimal(this);
+    const loc = this.from.loc;
+    if (loc && !loc.isTurf()) loc.attackAnimal(this);
+  }
+
+  /** FindHidden(): a target in a locker, disposal bin or sleeper; go there and break it open */
+  findHidden(): boolean {
+    const A = this.target?.loc;
+    if (!A || !HIDING_PLACES.some((p) => A.isType(p))) return false;
+    this.goto(A, this.moveToDelay, this.minimumDistance);
+    if (A.adjacent(this.from)) A.attackAnimal(this);
+    return true;
+  }
+
+  /** RangedAttack(): a player firing */
+  override rangedAttack(A: Atom, params: ClickParams) {
+    if (this.ranged && this.rangedCooldown <= world.time) {
+      this.target = A;
+      this.openFire(A);
+    }
+    super.rangedAttack(A, params);
   }
 
   /** UnarmedAttack(): what's clicked becomes the target and is attacked, unless a dextrous one handles an object */
   override unarmedAttack(A: Atom, proximity: boolean) {
+    this.target = A;
     if (this.dextrous && !(A instanceof Mob)) return super.unarmedAttack(A, proximity);
-    if (A instanceof Living) {
-      this.target = A;
-      this.lastAttack = 0;
-      this.attackTarget(A);
-    } else A.attackAnimal(this);
+    this.attackTarget(A);
   }
+
+  // ---- AI status ----
+
+  /** AICanContinue(): awake, or idling with a target to wake up for */
+  aiCanContinue(possibleTargets: Atom[]): boolean {
+    if (this.aiStatus === AIStatus.On) return true;
+    if (this.aiStatus === AIStatus.Idle) {
+      if (!this.findTarget(possibleTargets, true)) return false;
+      // Wake up for more than one Life() cycle
+      this.toggleAi(AIStatus.On);
+      return true;
+    }
+    return false;
+  }
+
+  /** AIShouldSleep() */
+  aiShouldSleep(possibleTargets: Atom[]): boolean {
+    return !this.findTarget(possibleTargets, true);
+  }
+
+  /** GainPatience(): loses the target if it can't attack it in time, probably being stuck */
+  gainPatience() {
+    if (!this.losePatienceTimeout) return;
+    this.losePatience();
+    this.losePatienceTimerId = this.addTimer(() => this.loseTarget(), this.losePatienceTimeout, TimerFlag.Stoppable);
+  }
+
+  /** LosePatience() */
+  losePatience() {
+    deltimer(this.losePatienceTimerId);
+  }
+
+  /** LoseSearchObjects(): hurt, it fights back for a while */
+  loseSearchObjects() {
+    this.searchObjects = 0;
+    deltimer(this.searchObjectsTimerId);
+    this.searchObjectsTimerId = this.addTimer(() => this.regainSearchObjects(), this.searchObjectsRegainTime, TimerFlag.Stoppable);
+  }
+
+  /** RegainSearchObjects() */
+  regainSearchObjects(value = 0) {
+    this.searchObjects = value || this.initialSearchObjects;
+  }
+
+  /** consider_wakeup(): switched off with no players on its z-level; woken when it finds a target */
+  override considerWakeup() {
+    super.considerWakeup();
+    const T = this.getTurf();
+    if (!T) return;
+    if (!clientsByZlevel(T.z).length) {
+      this.toggleAi(AIStatus.ZOff);
+      return;
+    }
+    const cheapSearch = T.z !== world.stationZ;
+    const tlist = cheapSearch ? this.listTargetsLazy(T.z) : this.listTargets();
+    if (this.aiStatus === AIStatus.Idle && this.findTarget(tlist, true)) {
+      // Try again with full effort
+      if (cheapSearch) this.findTarget();
+      this.toggleAi(AIStatus.On);
+    }
+  }
+
+  /** ListTargetsLazy(): just the players on the level near enough, or the machines they're in */
+  listTargetsLazy(z: number): Atom[] {
+    const out: Atom[] = [];
+    for (const M of clientsByZlevel(z)) {
+      if (getDist(M, this) >= this.visionRange) continue;
+      if (M.loc?.isTurf()) out.push(M);
+      else if (M.loc && HOSTILE_MACHINES.some((p) => M.loc!.isType(p))) out.push(M.loc);
+    }
+    return out;
+  }
+}
+// bullet_act(), for hostile mobs
+world.events.on("mobProjectileHit", (m: Living, P: { firer: Mob | null; starting: Turf | null }) => {
+  if (m instanceof HostileAnimal) m.hostileBulletAct(P);
+});
+
+/** get_dist() */
+function getDist(a: Atom, b: Atom): number {
+  const A = a.getTurf();
+  const B = b.getTurf();
+  if (!A || !B) return Infinity;
+  return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y));
 }
 
 /**
@@ -591,52 +1211,50 @@ export class HostileAnimal extends SimpleAnimal {
  */
 export class RetaliateAnimal extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/retaliate";
-  enemies = new Set<Living>();
-  attackSame = 0;
-  sameFaction(m: Living) {
-    return m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f));
+  enemies = new Set<Atom>();
+
+  /** Found(): a conscious enemy (the dead ones are forgotten), or a mech with someone in it */
+  override found(A: Atom): boolean {
+    if (A instanceof Living) {
+      if (!A.stat) return true;
+      this.enemies.delete(A);
+      return false;
+    }
+    return A.isType("/obj/mecha") && !!(A as Atom & { occupant: Atom | null }).occupant;
   }
-  override findTarget(): Living | null {
-    if (!this.enemies.size) return null;
-    let best: Living | null = null;
-    let bestD = Infinity;
-    for (const m of world.mobsInView(this, this.visionRange)) {
-      if (!(m instanceof Living) || !this.enemies.has(m) || m.stat === Stat.Dead) continue;
-      const d = Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y));
-      if (d < bestD) {
-        bestD = d;
-        best = m;
+
+  /** ListTargets(): only its enemies */
+  override listTargets(): Atom[] {
+    if (!this.enemies.size) return [];
+    return super.listTargets().filter((A) => this.enemies.has(A));
+  }
+
+  /** Retaliate(): everyone in view outside its faction (or in it, attacking its own) is an enemy, shared with its friends */
+  retaliate() {
+    const around: Atom[] = [];
+    const T = this.getTurf();
+    if (T) for (const t of world.turfsInRange(T, this.visionRange)) if (world.inView(this, t, this.visionRange)) around.push(...t.contents);
+    for (const A of around) {
+      if (A === this) continue;
+      if (A instanceof Living) {
+        if ((this.factionCheckMob(A) && this.attackSame) || !this.factionCheckMob(A)) this.enemies.add(A);
+      } else if (A.isType("/obj/mecha")) {
+        const occupant = (A as Atom & { occupant: Atom | null }).occupant;
+        if (occupant) {
+          this.enemies.add(A);
+          this.enemies.add(occupant);
+        }
       }
     }
-    return best;
-  }
-  retaliate() {
-    const around = world.mobsInView(this, this.visionRange);
-    for (const m of around) {
-      if (!(m instanceof Living) || m === this) continue;
-      if (!this.sameFaction(m) || this.attackSame) this.enemies.add(m);
+    for (const H of around) {
+      if (H instanceof RetaliateAnimal && this.factionCheckMob(H) && !this.attackSame && !H.attackSame) for (const E of this.enemies) H.enemies.add(E);
     }
-    for (const m of around) {
-      if (m instanceof RetaliateAnimal && m !== this && this.sameFaction(m) && !this.attackSame && !m.attackSame) for (const e of this.enemies) m.enemies.add(e);
-    }
+    return 0;
   }
-  override onAttacked(user: Mob) {
-    if (this.stat !== Stat.Conscious) return;
-    this.retaliate();
-    super.onAttacked(user);
-  }
-  override loseTarget() {
-    this.target = null;
-  }
-  // adjustHealth(): any real damage while awake sets it off, not just melee
-  override adjustBruteLoss(amount: number, update = true) {
-    const r = super.adjustBruteLoss(amount, update);
-    if (amount > 0 && this.stat === Stat.Conscious) this.retaliate();
-    return r;
-  }
-  override adjustFireLoss(amount: number, update = true) {
-    const r = super.adjustFireLoss(amount, update);
-    if (amount > 0 && this.stat === Stat.Conscious) this.retaliate();
+
+  override adjustHealth(amount: number, update = true, forced = false): number {
+    const r = super.adjustHealth(amount, update, forced);
+    if (r > 0 && this.stat === Stat.Conscious) this.retaliate();
     return r;
   }
 }
@@ -646,23 +1264,65 @@ export class Pet extends SimpleAnimal {
   override type = "/mob/living/simple_animal/pet";
 }
 
-class SimpleAISubsystem extends Subsystem {
+/** SSnpcpool: every awake simple animal without a player moves, acts and talks */
+class NpcPoolSubsystem extends Subsystem {
   override name = "npcpool";
-  override wait = 5;
+  override wait = 20;
   override priority = 32;
   override fire() {
-    for (const m of world.mobs) {
-      if (!(m instanceof SimpleAnimal) || m.client || m.aiOff) continue;
-      // Only think when someone could be watching, like the original's AI_IDLE when no clients nearby
+    for (const SA of world.mobs) {
+      if (!(SA instanceof SimpleAnimal) || SA.aiStatus !== AIStatus.On || SA.ckey || SA.notransform) continue;
       try {
-        m.aiTick();
+        if (SA.stat !== Stat.Dead) SA.handleAutomatedMovement();
+        if (SA.stat !== Stat.Dead) SA.handleAutomatedAction();
+        if (SA.stat !== Stat.Dead) SA.handleAutomatedSpeech();
       } catch (e) {
-        console.warn(`npc ${m.type} AI threw an error`, e);
+        console.warn(`npc ${SA.type} AI threw an error`, e);
       }
     }
   }
 }
-Master.add(new SimpleAISubsystem());
+Master.add(new NpcPoolSubsystem());
+
+/** SSidlenpcpool: idling simple animals still wander, and check whether to wake up */
+class IdleNpcPoolSubsystem extends Subsystem {
+  override name = "idlenpcpool";
+  override wait = 60;
+  override priority = 33;
+  override fire() {
+    for (const SA of world.mobs) {
+      if (!(SA instanceof SimpleAnimal) || SA.aiStatus !== AIStatus.Idle || SA.ckey) continue;
+      try {
+        if (SA.stat !== Stat.Dead) SA.handleAutomatedMovement();
+        if (SA.stat !== Stat.Dead) SA.considerWakeup();
+      } catch (e) {
+        console.warn(`idle npc ${SA.type} threw an error`, e);
+      }
+    }
+  }
+}
+Master.add(new IdleNpcPoolSubsystem());
+
+/** SSmobs.clients_by_zlevel[z]: the living mobs with a player on a z-level */
+export function clientsByZlevel(z: number): Living[] {
+  const out: Living[] = [];
+  for (const m of world.mobs) if (m instanceof Living && m.client && m.getTurf()?.z === z) out.push(m);
+  return out;
+}
+
+/** update_z(): a player's living mob arriving on a z-level wakes the animals switched off for want of players there */
+function wakeZlevel(z: number) {
+  for (const SA of world.mobs) if (SA instanceof SimpleAnimal && SA.aiStatus === AIStatus.ZOff && SA.getTurf()?.z === z) SA.toggleAi(AIStatus.On);
+}
+world.events.on("mobLogin", (m: Mob) => {
+  const z = m instanceof Living ? m.getTurf()?.z : undefined;
+  if (z) wakeZlevel(z);
+});
+world.events.on("movableZChanged", (AM: Atom, oldZ: number, newZ: number) => {
+  if (AM instanceof Living && AM.client && newZ) wakeZlevel(newZ);
+  // onTransitZ(): one switched off for want of players goes back to how it started on its new level
+  if (AM instanceof SimpleAnimal && AM.aiStatus === AIStatus.ZOff && oldZ !== newZ) AM.toggleAi(AM.initialAiStatus);
+});
 
 /** /mob/living/simple_animal/cockroach: explosions are a terrible way to handle a cockroach */
 class Cockroach extends SimpleAnimal {

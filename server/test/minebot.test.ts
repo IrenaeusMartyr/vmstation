@@ -17,11 +17,14 @@ test("minebot", async () => {
   const bot = world.spawn<any>("/mob/living/simple_animal/hostile/mining_drone", here);
   assert.equal(bot.mode, 1, "starts collecting");
   const ore = world.spawn<any>("/obj/item/stack/ore/iron", at(3));
-  for (let i = 0; i < 20 && ore.loc !== bot; i++) {
-    bot.nextMoveAt = 0;
-    bot.aiTick();
-  }
+  // Searching for objects only, it walks to the ore and sweeps it up
+  assert.equal(bot.searchObjects, 2);
+  bot.handleAutomatedAction();
+  assert.equal(bot.target, ore, "it goes for the ore");
+  bot.forceMove(at(2));
+  bot.handleAutomatedAction();
   assert.equal(ore.loc, bot, "swept up the ore");
+  bot.forceMove(here);
   const user = world.spawn<any>("/mob/living/carbon/human", at(1));
   const scanner = world.spawn<any>("/obj/item/mining_scanner", at(1));
   bot.attackBy(scanner, user);
@@ -36,16 +39,16 @@ test("minebot", async () => {
   assert.equal(bot.mode, 1);
   bot.adjustBruteLoss(10);
   assert.equal(bot.mode, 2, "hurt: attack mode");
-  // It goes for wildlife, never people
-  assert.equal(bot.findTarget(), null, "the human is no target");
+  // It goes for wildlife, never people, who share its neutral faction
+  assert.equal(bot.canAttack(user), false, "the human is no target");
   bot.forceMove(here);
   user.forceMove(at(1));
   const carp = world.spawn<any>("/mob/living/simple_animal/hostile/carp", at(3));
-  assert.equal(bot.findTarget(), carp);
+  assert.ok(bot.canAttack(carp));
   // A person between it and the carp holds its fire
-  assert.ok(bot.friendlyInTheWay(carp), "friendly fire check");
+  assert.ok(bot.friendlyFireCheck(carp), "friendly fire check");
   user.forceMove(world.turfAt(here.x, here.y + 1, here.z));
-  assert.ok(!bot.friendlyInTheWay(carp));
+  assert.ok(!bot.friendlyFireCheck(carp));
   carp.qdel();
 
   // Upgrades, once each
@@ -66,7 +69,7 @@ test("minebot", async () => {
   assert.equal(bot.meleeDamageUpper, 16);
   // sentience_act(): a mind of its own knows where it is shooting
   bot.sentienceAct();
-  assert.equal(bot.checkFriendlyFire, false);
+  assert.equal(bot.checkFriendlyFire, 0);
   // An ordinary sentience potion won't take
   const msgs: string[] = [];
   user.toChat = (m: string) => void msgs.push(m);

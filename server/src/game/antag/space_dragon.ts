@@ -1,12 +1,11 @@
-// The space dragon, from megafauna/drake.dm (space_dragon), antagonists/space_dragon and events/space_dragon.dm.
-// An ex-space carp turned dragon by a wizard's staff of change: it breathes a stream of fire wherever it clicks,
-// sweeps attackers away with its tail, and devours corpses to heal. It wants a head of staff dead.
+// The space dragon antagonist and its event (antagonists/space_dragon, events/space_dragon.dm); the mob itself is in
+// mining/drake.ts. An ex-space carp turned dragon by a wizard's staff of change, it wants a head of staff dead.
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
-import { AshDrake } from "../mining/megafauna";
+import { SpaceDragon } from "../mining/drake";
 import { AntagDatum, registerAntagPrototype } from "./antag";
 import { AssassinateObjective, SurviveObjective } from "./objective";
 import { registerEvent } from "../events/events";
@@ -19,31 +18,6 @@ import { pick } from "../util";
 import { createSpell, addSpell } from "../spells/spell";
 import { mindOf } from "../mind";
 
-export class SpaceDragon extends AshDrake {
-  override type = "/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon";
-  override initialize() {
-    super.initialize();
-    this.faction = ["neutral"];
-    this.lightRange = 0;
-    addSpell(this, createSpell("/obj/effect/proc_holder/spell/aoe_turf/repulse/spacedragon"));
-  }
-  /** OpenFire(): a single stream of fire, twenty tiles long */
-  override openFire(at: Atom) {
-    if (this.swooping) return;
-    this.rangedCooldown = world.time + this.rangedCooldownTime;
-    this.fireStream(at);
-  }
-  fireStream(at: Atom) {
-    this.playSound("sound/magic/fireball.ogg", 200, true);
-    const t = at.getTurf(), me = this.getTurf();
-    if (!t || !me) return;
-    const angle = (Math.atan2(t.y - me.y, t.x - me.x) * 180) / Math.PI;
-    this.fireLine(this.lineTarget(angle, 20));
-  }
-  /** AltClickOn(): no swooping for this one */
-  override altClickOn(_A: Atom) {}
-}
-registerType("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", SpaceDragon);
 
 
 export class SpaceDragonAntag extends AntagDatum {

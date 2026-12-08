@@ -34,6 +34,52 @@ const LIGHT_COLOR_LAVA = "#C48A18";
 
 // ---- spawner.dm and the spawner component ----
 
+type NestedMob = Living & { nest?: SpawnerComponent | null };
+
+/** /datum/component/spawner: puts out mobs from its parent every so often, up to a number */
+export class SpawnerComponent {
+  spawnedMobs: Living[] = [];
+  spawnDelay = 0;
+  destroyed = false;
+
+  constructor(
+    readonly parent: Atom,
+    public mobTypes: string[],
+    /** spawn_time: deciseconds between spawns */
+    public spawnTime: number,
+    public faction: string[],
+    public spawnText: string,
+    public maxMobs: number,
+  ) {
+    SSspawners.spawners.add(this);
+  }
+
+  /** stop_spawning(): its mobs are no longer its own */
+  stopSpawning() {
+    SSspawners.spawners.delete(this);
+    this.destroyed = true;
+    for (const L of this.spawnedMobs as NestedMob[]) if (L.nest === this) L.nest = null;
+    this.spawnedMobs = [];
+  }
+
+  /** try_spawn_mob() */
+  trySpawnMob(): boolean {
+    const P = this.parent;
+    // Mobs that died or were deleted leave the count
+    this.spawnedMobs = this.spawnedMobs.filter((m) => !m.destroyed && m.stat !== Stat.Dead);
+    if (this.spawnedMobs.length >= this.maxMobs) return false;
+    if (this.spawnDelay > world.time) return false;
+    this.spawnDelay = world.time + this.spawnTime;
+    if (!this.mobTypes.length || !P.loc) return false;
+    const L = world.spawn<NestedMob>(pick(this.mobTypes), P.loc);
+    this.spawnedMobs.push(L);
+    L.nest = this;
+    (L as Living & { faction?: string[] }).faction = this.faction;
+    P.visibleMessage(`<span class='danger'>${e(L.name)} ${this.spawnText} ${e(P.name)}.</span>`);
+    return true;
+  }
+}
+
 /** /obj/structure/spawner: a nest that keeps putting out monsters */
 export class Spawner extends Structure {
   override type = "/obj/structure/spawner";
@@ -46,19 +92,15 @@ export class Spawner extends Structure {
   mobTypes: unknown = ["/mob/living/simple_animal/hostile/carp"];
   spawnText = "emerges from";
   faction: unknown = ["hostile"];
-  // The spawner component's state
-  spawnedMobs: Living[] = [];
-  spawnDelay = 0;
+  spawner: SpawnerComponent | null = null;
 
   override initialize() {
     super.initialize();
-    SSspawners.spawners.add(this);
+    this.spawner = new SpawnerComponent(this, typeList(this.mobTypes), this.spawnTime, strList(this.faction), this.spawnText, this.maxMobs);
   }
   override destroy() {
-    // stop_spawning(): its mobs are no longer its own
-    SSspawners.spawners.delete(this);
-    for (const L of this.spawnedMobs) if ((L as Living & { nest?: unknown }).nest === this) (L as Living & { nest?: unknown }).nest = null;
-    this.spawnedMobs = [];
+    this.spawner?.stopSpawning();
+    this.spawner = null;
     super.destroy();
   }
   /** attack_animal(): its own kind leaves it alone (unless a player is in control) */
@@ -67,29 +109,13 @@ export class Spawner extends Structure {
     if (((M as AnimalAttacker & { faction?: string[] }).faction ?? []).some((f) => mine.includes(f)) && !M.client) return false;
     return super.attackAnimal(M);
   }
-  /** try_spawn_mob() */
-  trySpawnMob(): boolean {
-    // Mobs that died or were deleted leave the count
-    this.spawnedMobs = this.spawnedMobs.filter((m) => !m.destroyed && m.stat !== Stat.Dead);
-    if (this.spawnedMobs.length >= this.maxMobs) return false;
-    if (this.spawnDelay > world.time) return false;
-    this.spawnDelay = world.time + this.spawnTime;
-    const types = typeList(this.mobTypes);
-    if (!types.length || !this.loc) return false;
-    const L = world.spawn<Living>(pick(types), this.loc);
-    this.spawnedMobs.push(L);
-    (L as Living & { nest?: unknown }).nest = this;
-    (L as Living & { faction?: string[] }).faction = [...strList(this.faction)];
-    this.visibleMessage(`<span class='danger'>${e(L.name)} ${this.spawnText} ${e(this.name)}.</span>`);
-    return true;
-  }
 }
 
 /** SSprocessing for the spawner components */
 class SpawnerSubsystem extends Subsystem {
   name = "Spawners";
   override wait = 10;
-  spawners = new Set<Spawner>();
+  spawners = new Set<SpawnerComponent>();
   fire() {
     for (const S of this.spawners) {
       if (S.destroyed) this.spawners.delete(S);

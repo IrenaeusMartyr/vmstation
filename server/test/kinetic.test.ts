@@ -33,7 +33,7 @@ test("kinetic accelerator and resonator", async () => {
 
   // Indoors the bolt is weakened to a quarter
   const carp = world.spawn<any>("/mob/living/simple_animal/hostile/carp", at(2));
-  carp.aiTick = () => {};
+  carp.toggleAi(3); // AI_OFF
   const before = carp.health;
   ka.lastFire = 0;
   ka.shoot(carp, user);

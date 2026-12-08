@@ -92,6 +92,11 @@ export class MobSpawn extends Obj {
   hairStyle: string | null = null;
   facialHairStyle: string | null = null;
   skinTone: string | null = null;
+  /** outfit: the outfit it's dressed in, its path */
+  outfit: unknown = null;
+  /** Changes made to this spawner's outfit instance (a zombie's, without its hand items) */
+  outfitVars: Record<string, unknown> | null = null;
+  mobSpecies: unknown = null;
   created = false;
   override initialize() {
     super.initialize();
@@ -169,7 +174,7 @@ export class MobSpawn extends Obj {
   equip(m: Living) {
     if (!(m instanceof Human)) return;
     const v = resolvedVars(this.type) as Record<string, unknown>;
-    const species = pathOf(v.mobSpecies);
+    const species = pathOf(this.mobSpecies);
     if (species) {
       const id = (resolvedVars(species) as { id?: string }).id;
       if (id) m.setSpecies(SPECIES_ALIASES[id] ?? id);
@@ -179,8 +184,8 @@ export class MobSpawn extends Obj {
     m.hairStyle = this.hairStyle ?? randomHairStyle(m.gender);
     m.facialHairStyle = this.facialHairStyle ?? randomFacialHairStyle(m.gender);
     m.skinTone = this.skinTone ?? randomSkinTone();
-    const outfit = pathOf(v.outfit);
-    if (outfit && typeExists(outfit) && outfit !== "/datum/outfit") equipOutfit(m, outfit);
+    const outfit = pathOf(this.outfit);
+    if (outfit && typeExists(outfit) && outfit !== "/datum/outfit") equipOutfit(m, outfit, { outfitVars: this.outfitVars ?? undefined });
     // Per-spawner slot overrides (uniform = /obj/item/clothing/under/... and so on)
     const slotMap: Record<string, string> = { uniform: "w_uniform", suit: "wear_suit", shoes: "shoes", gloves: "gloves", ears: "ears", glasses: "glasses", mask: "wear_mask", head: "head", belt: "belt", back: "back", id: "wear_id", neck: "neck", rPocket: "r_store", lPocket: "l_store", suitStore: "s_store" };
     for (const k of OUTFIT_SLOTS) {

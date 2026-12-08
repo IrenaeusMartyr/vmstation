@@ -42,6 +42,8 @@ export interface ViewerImage {
   override?: Partial<Appearance>;
   /** Otherwise drawn on top of it */
   overlay?: Overlay;
+  /** AA_MATCH_TARGET_OVERLAYS: an override that keeps the atom's own overlays */
+  keepOverlays?: boolean;
 }
 const imagesOf = new Map<Mob, Set<ViewerImage>>();
 export function addImage(viewer: Mob, img: ViewerImage) {
@@ -69,7 +71,7 @@ game.viewerAppearance = (viewer, target, ap) => {
   for (const img of set) {
     if (img.on !== target) continue;
     if (out === ap) out = { ...ap };
-    if (img.override) Object.assign(out, { overlays: undefined, turn: undefined, scale: undefined }, img.override);
+    if (img.override) Object.assign(out, img.keepOverlays ? { turn: undefined, scale: undefined } : { overlays: undefined, turn: undefined, scale: undefined }, img.override);
     if (img.overlay) out.overlays = [...(out.overlays ?? []), img.overlay];
   }
   return out;
@@ -184,13 +186,14 @@ export class HalEffect extends Effect {
     return m === this.victim || m instanceof Observer;
   }
   singularityPull() {}
-  stepTowards(t: Atom) {
+  /** Hallucinations go wherever they like, walls or not */
+  override stepTowards(t: Atom): boolean {
     const next = this.getTurf()?.getStep(dirTo(this.x, this.y, t.x, t.y));
-    if (next) {
-      this.dir = dirTo(this.x, this.y, t.x, t.y);
-      this.glideMs = 100;
-      this.setLoc(next, true);
-    }
+    if (!next) return false;
+    this.dir = dirTo(this.x, this.y, t.x, t.y);
+    this.glideMs = 100;
+    this.setLoc(next, true);
+    return true;
   }
 }
 function spawnHal(at: Atom | null | undefined, victim: Mob, icon: string, state: string, opts: { name?: string; px?: number; py?: number; layer?: number; color?: string } = {}) {

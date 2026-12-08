@@ -364,32 +364,6 @@ export class PaperBin extends Item {
 }
 
 // ---- energy swords + friends (transforming weapons) ----
-export class TransformingWeapon extends Item {
-  override type = "/obj/item/melee/transforming";
-  active = false;
-  forceOn = 0;
-  hitsoundOn = "";
-  baseForce = 0;
-  baseState = "";
-  bladeColor = pick(["red", "blue", "green", "purple"]);
-  override initialize() {
-    super.initialize();
-    this.baseForce = this.force;
-    this.baseState = this.iconState;
-  }
-  override attackSelf(user: Mob) {
-    this.active = !this.active;
-    this.force = this.active ? this.forceOn || this.baseForce : this.baseForce;
-    // Original energy swords: "sword0" off, "sword" + colour on. Other transforming weapons: "<thing>0" / "<thing>1"
-    this.iconState = !this.active ? this.baseState : this.baseState === "sword0" ? `sword${this.bladeColor}` : this.baseState.replace(/0$/, "1");
-    if (this.active && this.hitsoundOn) this.hitsound = this.hitsoundOn;
-    this.lightRange = this.active ? 2 : 0;
-    this.playSound(this.active ? "sound/weapons/saberon.ogg" : "sound/weapons/saberoff.ogg", 35, true);
-    user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now ${this.active ? "active" : "concealed"}.</span>`);
-    user.updateInhands?.();
-  }
-}
-
 // ---- two handed things (twohanded.dm): wielded in both hands, the other hand held by an offhand ----
 export class TwoHanded extends Item {
   override type = "/obj/item/twohanded";
@@ -977,7 +951,6 @@ registerType("/obj/item/extinguisher/mini", MiniExtinguisher);
 registerType("/obj/effect/particle_effect/water", WaterParticle);
 registerType("/obj/item/extinguisher/advanced", AdvancedExtinguisher);
 registerType("/obj/item/paper_bin", PaperBin);
-registerType("/obj/item/melee/transforming", TransformingWeapon);
 registerType("/obj/item/twohanded/offhand", Offhand);
 registerType("/obj/item/twohanded", TwoHanded);
 registerType("/obj/item/twohanded/required/chainsaw", Chainsaw);

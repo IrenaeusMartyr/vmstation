@@ -726,8 +726,6 @@ export class TrueDevil extends Carbon {
   }
   ascended = false;
   oldform: Living | null = null;
-  /** mob/living faction */
-  faction: string[] = ["neutral"];
   override initialize() {
     super.initialize();
     // create_internal_organs(): the invincible ears prevent hearing loss from poorly aimed fireballs

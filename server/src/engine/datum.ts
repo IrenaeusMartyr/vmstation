@@ -24,8 +24,8 @@ export enum TimerFlag {
 /** A stoppable timer's id */
 export type TimerId = string;
 
-/** world.tick_lag: no timer waits less than a tick */
-const TICK_LAG = 0.5;
+/** world.tick_lag, in deciseconds: no timer waits less than a tick */
+export const TICK_LAG = 0.5;
 
 /** /datum/timedevent */
 class TimedEvent {

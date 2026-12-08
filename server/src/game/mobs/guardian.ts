@@ -307,7 +307,6 @@ export class Guardian extends HostileAnimal {
     return;
   }
   override rangedAttack(_t: Atom) {}
-  override aiTick() {}
 }
 
 // ---- talking to each other ----
@@ -529,13 +528,14 @@ export class AssassinGuardian extends Guardian {
     if (!this.deployed && this.stealthed) this.toggleMode(false);
   }
   /** From stealth the blow ignores armour entirely */
-  override attackTarget(t: Living) {
-    if (!this.stealthed) return super.attackTarget(t);
+  override attackTarget(t: Atom): boolean {
+    if (!this.stealthed || !(t instanceof Living)) return super.attackTarget(t);
     this.doAttackAnimation(t);
     this.changeNextMove(8);
     t.playSound(this.attackSound ?? "sound/weapons/bladeslice.ogg", 25, true);
     t.applyDamage(this.meleeDamageUpper, "brute", this.zoneSelected, 0);
     t.visibleMessage(`<span class='danger'>${e(this.name)} ${e(this.attacktext)} ${e(t.name)}!</span>`, `<span class='userdanger'>${e(this.name)} ${e(this.attacktext)} you!</span>`, undefined, t);
+    return true;
   }
   override strike(t: Atom) {
     if (!super.strike(t)) return false;

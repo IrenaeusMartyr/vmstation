@@ -16,7 +16,7 @@ import { prob } from "../util";
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
-const GROSS = 1024; // foodtype flags from the original
+export const GROSS = 1024; // foodtype flags from the original
 const TOXIC = 2048;
 const JUNKFOOD = 8; // code/__DEFINES/food.dm
 const BREAKFAST = 8192;

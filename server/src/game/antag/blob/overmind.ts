@@ -67,7 +67,7 @@ export class Overmind extends Mob {
   blobwincount = 400;
   victoryInProgress = false;
   rerolling = false;
-  faction = [ROLE_BLOB];
+  override faction = [ROLE_BLOB];
   /** Initialize()'s starting_points */
   startingPoints = 60;
 
@@ -626,8 +626,8 @@ export class Overmind extends Mob {
     for (const BS of this.blobMobs) {
       if (!(BS instanceof BlobSpore) || !BS.loc?.isTurf()) continue;
       if (Math.max(Math.abs(BS.x - T.x), Math.abs(BS.y - T.y)) > 35 || BS.z !== T.z) continue;
-      BS.target = null;
-      BS.rallyPoint = pick(surrounding);
+      BS.loseTarget();
+      BS.goto(pick(surrounding), BS.moveToDelay, 0);
     }
   }
 

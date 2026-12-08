@@ -34,9 +34,9 @@ test("beams", async () => {
   trap.findTarget = () => null; // keep it from simply attacking, to see the grasping
   const r = Math.random;
   Math.random = () => 0;
-  trap.aiTick();
+  trap.handleAutomatedAction();
   Math.random = r;
-  const vine = trap.entangled.get(victim);
+  const vine = trap.grasping.get(victim);
   assert.ok(vine && vine.elements.length >= 1 && vine.elements[0].isType("/obj/effect/ebeam/vine"), "vine drawn to the victim");
   trap.death();
   assert.ok(vine.finished, "vines go when it dies");

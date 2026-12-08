@@ -79,7 +79,7 @@ test("animals", async () => {
   const before = world.mobs.size;
   Math.random = () => 0;
   mouse2.chewProbability = 0;
-  mouse2.aiTick();
+  mouse2.handleAutomatedAction();
   Math.random = realRandom;
   assert.ok(world.mobs.size > before, "more mice");
   void Stat;

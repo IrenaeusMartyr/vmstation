@@ -92,7 +92,7 @@ function contextItems(p: Player, target: Atom) {
   const items: { label: string; verb: string; args?: Record<string, unknown> }[] = [{ label: "Examine", verb: "examine", args: { id } }];
   // verb_pickup(): set src in oview(1), on the floor next to you
   if (mob instanceof Living && target instanceof Item && !target.anchored && target.loc?.isTurf() && mob.adjacent(target)) items.push({ label: "Pick up", verb: "pickup", args: { id } });
-  if (mob instanceof Living && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
+  if (mob instanceof Living && mob.hasPullVerb && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
   items.push({ label: "Point To", verb: "point", args: { id } });
   for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
   if (mob instanceof Observer) items.push({ label: "Orbit", verb: "orbit", args: { id } });
@@ -156,7 +156,7 @@ addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p
 // Right click verbs. These are hidden from the tabs but the context menu uses them
 const HIDDEN: Verb[] = [
   { name: "examine", label: "Examine", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) p.mob.examinate(t); } },
-  { name: "pull", label: "Pull", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Living && p.mob.adjacent(t)) p.mob.startPulling(t as any); } },
+  { name: "pull", label: "Pull", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Living && p.mob.hasPullVerb && p.mob.adjacent(t)) p.mob.startPulling(t as any); } },
   { name: "pickup", label: "Pick up", category: "hidden", run: (p, a) => {
     // /obj/item/verb/verb_pickup(): an empty active hand picks it up like clicking it would (UnarmedAttack)
     const t = world.get(Number(a.id));

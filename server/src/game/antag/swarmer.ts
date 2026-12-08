@@ -11,7 +11,7 @@ import { Movable } from "../../engine/movable";
 import { Obj, INDESTRUCTIBLE } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
-import { HostileAnimal } from "../mobs/simple";
+import { AIStatus, HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Silicon, Cyborg } from "../mobs/silicon";
@@ -150,7 +150,7 @@ const SWARMER_ACTS: Record<string, (A: Atom, S: Swarmer) => boolean> = {
   // A turf's ex_act() hits its contents, so the floor is off limits
   "/turf/open": () => false,
   "/obj/structure/lattice/catwalk/swarmer_catwalk": () => false,
-  "/obj/structure/swarmer": (A, S) => (S.aiOff ? objSwarmerAct(A, S) : false),
+  "/obj/structure/swarmer": (A, S) => (S.aiStatus === AIStatus.On ? false : objSwarmerAct(A, S)),
   "/obj/effect": () => false,
   "/obj/effect/decal/cleanable/robot_debris": (A, S) => {
     S.disIntegrate(A);
@@ -219,7 +219,6 @@ export class Swarmer extends HostileAnimal {
   maxResources = 100;
   override initialize() {
     super.initialize();
-    this.aiOff = true;
     this.actions.push(
       act("trap", "Create trap (Costs 5 Resources)", "ui_trap", (m) => (m as Swarmer).createTrap()),
       act("barricade", "Create barricade (Costs 5 Resources)", "ui_barricade", (m) => void (m as Swarmer).createBarricade()),
@@ -267,6 +266,12 @@ export class Swarmer extends HostileAnimal {
       return;
     }
     return super.unarmedAttack(target, proximity);
+  }
+
+  /** AttackingTarget(): swarmer_act() on anything but the living */
+  override attackTarget(t: Atom): boolean {
+    if (!(t instanceof Living)) return swarmerAct(t, this);
+    return super.attackTarget(t);
   }
 
   /** CtrlClickOn(): swarmer_act() on anything next to it, the living included */
@@ -392,7 +397,13 @@ export class Swarmer extends HostileAnimal {
       return;
     }
     if (!(await this.doAfter(100, this, { needHands: false }))) return;
-    if (this.fabricate("/obj/effect/mob_spawn/swarmer", 50)) this.playSound("sound/items/poster_being_created.ogg", 50, true, -1);
+    const createtype = this.swarmerTypeToCreate();
+    if (createtype && this.fabricate(createtype, 50)) this.playSound("sound/items/poster_being_created.ogg", 50, true, -1);
+  }
+
+  /** SwarmerTypeToCreate(): what replicating makes, a shell for a ghost */
+  swarmerTypeToCreate(): string | null {
+    return "/obj/effect/mob_spawn/swarmer";
   }
 
   /** RepairSelf() */

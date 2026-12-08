@@ -988,10 +988,6 @@ export class ClockworkMob extends HostileAnimal {
   ratvarAct() {
     this.revive(true);
   }
-  override aiTick() {
-    if (this.ckey) return;
-    super.aiTick();
-  }
   override examine(user: Mob) {
     const out = [`<span class='brass'>*---------*<br>This is a <b>${e(this.name)}</b>!<br>${e(this.desc ?? "")}`];
     if (this.health < this.maxHealth) out.push(this.health >= this.maxHealth / 2 ? "<span class='warning'>It looks slightly dented.</span>" : "<span class='warning'><b>It looks severely dented!</b></span>");

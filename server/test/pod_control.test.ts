@@ -19,7 +19,8 @@ test("mass driver console", async () => {
   const console_ = world.spawn<any>("/obj/machinery/computer/pod", at(3, 5));
   console_.stat = 0;
   console_.allowed = () => true;
-  await new Promise((r) => setTimeout(r, 10));
+  // Its link is made a tick after initialisation
+  await new Promise((r) => setTimeout(r, 100));
   assert.equal(console_.connected, driver, "found its driver");
   const crate = world.spawn<any>("/obj/structure/closet/crate", at(4, 5));
   const user = world.spawn<any>("/mob/living/carbon/human", at(3, 6));

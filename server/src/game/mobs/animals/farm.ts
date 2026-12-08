@@ -2,7 +2,7 @@
 // temper, eat vines and glowshrooms), cows (milk, cow tipping), chicks that grow up, and chickens that lay eggs
 // when fed wheat. Some of those eggs are fertile and hatch into chicks if left on the floor
 import { world } from "../../../engine/world";
-import { escapeHtml } from "../../../engine/atom";
+import { escapeHtml, type Atom } from "../../../engine/atom";
 import { Stat, Intent, type Mob } from "../../../engine/mob";
 import type { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
@@ -12,8 +12,7 @@ import { Living } from "../living";
 import { Reagents } from "../../reagents/holder";
 import { SSobj } from "../../../controllers/subsystems";
 import { PROCESS_KILL } from "../../../controllers/master";
-import { dismember } from "../limbs";
-import { pick, prob, rand } from "../../util";
+import { pick, prob, pTheir, rand } from "../../util";
 
 const MILK = "/datum/reagent/consumable/milk";
 const MAX_CHICKENS = 50;
@@ -85,13 +84,14 @@ export class Goat extends RetaliateAnimal {
     }
     if (eaten && prob(10)) this.say("Nom");
   }
-  override afterMove(oldLoc: import("../../../engine/atom").Atom | null, dir: number) {
+  override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
     if (this.stat === Stat.Conscious) this.eatPlants();
   }
   override retaliate() {
-    super.retaliate();
-    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} gets an evil-looking gleam in its eye.</span>`);
+    const r = super.retaliate();
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} gets an evil-looking gleam in ${pTheir(this)} eye.</span>`);
+    return r;
   }
   override attackBy(item: Item, user: Mob) {
     if (this.stat === Stat.Conscious && isGlass(item)) {
@@ -100,17 +100,15 @@ export class Goat extends RetaliateAnimal {
     }
     return super.attackBy(item, user);
   }
-  override attackTarget(t: Living) {
-    const before = this.lastAttack;
-    super.attackTarget(t);
-    // Podpeople are plants. Goats eat plants
-    if (this.lastAttack !== before && t instanceof Human && t.species?.id === "pod") {
-      const limbs = ["l_arm", "r_arm", "l_leg", "r_leg"].filter((l) => !t.missingLimbs.has(l));
-      if (!limbs.length) return;
-      const limb = pick(limbs);
-      t.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} takes a big chomp out of ${escapeHtml(t.name)}!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} takes a big chomp out of your ${limb.replace("_", " ").replace(/^l /, "left ").replace(/^r /, "right ")}!</span>`);
-      dismember(t, limb, "bitten off");
+  /** AttackingTarget(): podpeople are plants, and goats eat plants. A random bodypart, which may not come off */
+  override attackTarget(t: Atom): boolean {
+    const r = super.attackTarget(t);
+    if (r && t instanceof Human && t.species?.id === "pod") {
+      const NB = pick(t.bodyparts);
+      t.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} takes a big chomp out of ${escapeHtml(t.name)}!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} takes a big chomp out of your ${escapeHtml(NB.name)}!</span>`);
+      NB.dismember();
     }
+    return r;
   }
 }
 

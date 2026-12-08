@@ -49,7 +49,7 @@ export class ImmovableRod extends Obj {
     else if (this.destination && this.destination.z === this.zOriginal) this.walkTowards(this.destination);
   }
   /** walk_towards(src, target, 1): a step every decisecond */
-  walkTowards(target: Atom | null) {
+  override walkTowards(target: Atom | null) {
     this.walkTarget = target;
     if (!target) return;
     const tick = () => {

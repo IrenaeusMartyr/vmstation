@@ -709,9 +709,8 @@ export class Mouse extends SimpleAnimal {
       this.evolve();
     }
   }
-  override aiTick() {
-    super.aiTick();
-    if (this.client || this.stat !== Stat.Conscious || this.destroyed) return;
+  /** handle_automated_action(): cables chewed through, and cheese turned into more mice, or a regal rat */
+  override handleAutomatedAction() {
     // Chew cables, but not on a quiet server
     if (prob(this.chewProbability) && world.players.size >= this.minPlayers) {
       const t = this.getTurf();
@@ -729,19 +728,21 @@ export class Mouse extends SimpleAnimal {
         this.visibleMessage(`<span class='warning'>${e(this.name)} chews through the ${e(cable.name)}.</span>`);
       }
     }
-    for (const a of [...world.inRange(this, 1)]) {
-      if (a.isType("/obj/item/reagent_containers/food/snacks/cheesewedge") && prob(10)) {
-        a.qdel();
-        return this.breed(1);
-      }
-      if (a.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel") && prob(10)) {
-        a.qdel();
-        return this.breed(5);
-      }
-      if (a.isType("/obj/item/reagent_containers/food/snacks/royalcheese")) {
-        a.qdel();
-        return this.evolve();
-      }
+    const near = [...world.inRange(this, 1)];
+    for (const smallcheese of near) {
+      if (!smallcheese.isType("/obj/item/reagent_containers/food/snacks/cheesewedge") || !prob(10)) continue;
+      smallcheese.qdel();
+      return this.breed(1);
+    }
+    for (const cheese of near) {
+      if (!cheese.isType("/obj/item/reagent_containers/food/snacks/store/cheesewheel") || !prob(10)) continue;
+      cheese.qdel();
+      return this.breed(5);
+    }
+    for (const bigcheese of near) {
+      if (!bigcheese.isType("/obj/item/reagent_containers/food/snacks/royalcheese")) continue;
+      bigcheese.qdel();
+      return this.evolve();
     }
   }
   breed(n: number) {

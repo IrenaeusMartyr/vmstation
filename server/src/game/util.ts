@@ -104,6 +104,16 @@ export function stationTime(deciseconds: number) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+/** get_edge_target_turf(): the turf at the edge of the level in a direction */
+export function getEdgeTargetTurf(A: { getTurf(): Turf | null }, direction: number): Turf | null {
+  const T = A.getTurf();
+  const L = T ? world.level(T.z) : null;
+  if (!T || !L) return null;
+  const x = direction & 4 ? L.width : direction & 8 ? 1 : T.x;
+  const y = direction & 1 ? L.height : direction & 2 ? 1 : T.y;
+  return world.turfAt(x, y, T.z);
+}
+
 /** Get_Angle(): degrees clockwise from north, from one atom to another, pixel offsets and all */
 export function getAngle(start: { x: number; y: number; pixelX?: number; pixelY?: number } | null, end: { x: number; y: number; pixelX?: number; pixelY?: number } | null): number {
   if (!start || !end) return 0;

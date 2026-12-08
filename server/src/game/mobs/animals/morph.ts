@@ -39,8 +39,6 @@ export class Morph extends HostileAnimal {
   private baseSpeed = 2;
   /** The copied thing's appearance at the moment of the change, its name included */
   private disguise: Appearance | null = null;
-  /** The AI has gone idle (AI_IDLE) since it last had a target */
-  private aiIdle = false;
   override initialize() {
     super.initialize();
     this.faction = ["hostile"];
@@ -128,57 +126,52 @@ export class Morph extends HostileAnimal {
   }
 
   /** AttackingTarget(): corpses heal it, items just vanish, the living get bitten */
-  async eatOrAttack(target: Atom): Promise<boolean> {
+  /**
+   * AttackingTarget(): no attacking while disguised (unless its disguise bites). Corpses are eaten to heal, loose
+   * items just to be annoying; anything else is attacked
+   */
+  override attackTarget(t: Atom): boolean {
     if (this.morphed && !this.meleeDamageDisguised) {
       this.toChat("<span class='warning'>You can not attack while disguised!</span>");
-      return true;
+      return false;
     }
-    if (target instanceof Living && target.stat === Stat.Dead) {
-      if ((await this.doAfter(30, target)) && this.eat(target)) {
-        this.adjustBruteLoss(-50);
-        this.updateHealth();
+    if (t instanceof Living) {
+      // Eat corpses to regen health
+      if (t.stat === Stat.Dead) {
+        void this.doAfter(30, t).then((ok) => {
+          if (ok && this.eat(t)) this.adjustHealth(-50);
+        });
+        return false;
       }
-      return true;
+    } else if (t instanceof Item) {
+      // Eat items just to be annoying
+      if (!t.anchored) {
+        void this.doAfter(20, t).then((ok) => {
+          if (ok) this.eat(t);
+        });
+        return false;
+      }
     }
-    if (target instanceof Item && !target.anchored) {
-      if (await this.doAfter(20, target)) this.eat(target);
-      return true;
-    }
-    return false;
-  }
-  override unarmedAttack(target: Atom, proximity: boolean) {
-    if (this.morphed && !this.meleeDamageDisguised) {
-      this.toChat("<span class='warning'>You can not attack while disguised!</span>");
-      return;
-    }
-    if ((target instanceof Living && target.stat === Stat.Dead) || (target instanceof Item && !target.anchored)) {
-      void this.eatOrAttack(target);
-      return;
-    }
-    return super.unarmedAttack(target, proximity);
-  }
-  override attackTarget(t: Living) {
-    if (t.stat === Stat.Dead) return void this.eatOrAttack(t);
-    if (this.morphed && !this.meleeDamageDisguised) return;
-    super.attackTarget(t);
+    return super.attackTarget(t);
   }
   /** Aggro(), automated only: drop the disguise to fight */
   override aggro() {
-    this.aiIdle = false;
     super.aggro();
     this.restore();
   }
-  /** LoseAggro() only narrows the vision again. With no target the AI goes idle, which is AIShouldSleep() */
+  /** LoseAggro(): only narrows the vision again */
   override loseAggro() {
-    this.visionRange = 1;
-    if (this.client || this.aiIdle) return;
-    this.aiIdle = true;
-    this.aiShouldSleep();
+    this.visionRange = this.baseVisionRange;
   }
   /** AIShouldSleep(): before dozing off, disguise as something in view */
-  private aiShouldSleep() {
-    const things = [...world.inRange(this, 7)].filter((a): a is Movable => this.allowed(a));
-    if (things.length) this.assume(pick(things));
+  override aiShouldSleep(possibleTargets: Atom[]): boolean {
+    const r = super.aiShouldSleep(possibleTargets);
+    if (r) {
+      const T = this.getTurf();
+      const things = T ? [...world.turfsInRange(T, 7)].filter((t) => world.inView(this, t, 7)).flatMap((t) => t.contents.filter((a): a is Movable => this.allowed(a))) : [];
+      if (things.length) this.assume(pick(things));
+    }
+    return r;
   }
   /** wabbajack_act(): everything swallowed comes back up first */
   override wabbajackAct() {

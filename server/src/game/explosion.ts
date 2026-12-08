@@ -59,7 +59,7 @@ function explosionEffect(location: Turf, smoke: boolean) {
 }
 
 /** spiral_range_turfs(): every turf within a square range, nearest rings first */
-function spiralRangeTurfs(range: number, center: Turf): Turf[] {
+export function spiralRangeTurfs(range: number, center: Turf): Turf[] {
   const out: Turf[] = [center];
   for (let r = 1; r <= range; r++) {
     for (let x = center.x - r; x <= center.x + r; x++) {

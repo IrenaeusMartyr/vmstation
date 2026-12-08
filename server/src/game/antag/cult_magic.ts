@@ -67,14 +67,6 @@ async function chooseByName<T extends { name: string }>(user: Mob, title: string
   return choice === null ? null : byKey.get(choice) ?? null;
 }
 
-/** mob_light(): a light on the mob for a moment */
-function mobLight(L: Living, color: string, range: number, duration: number): void {
-  const glow = world.spawn("/obj/effect/dummy/lighting_obj/moblight", L);
-  glow.lightRange = range;
-  glow.lightColor = color;
-  glow.addTimer(() => glow.qdel(), duration);
-}
-
 /** /datum/action/innate/cult/blood_magic: Prepare Blood Magic */
 export class BloodMagic extends CultAction {
   override name = "Prepare Blood Magic";
@@ -514,10 +506,10 @@ export class StunAura extends BloodHand {
     if (isCultist(target)) return;
     if (isCultist(user) && user instanceof Living) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} holds up ${pTheir(user)} hand, which explodes in a flash of red light!</span>`, `<span class='cultitalic'>You attempt to stun ${e(L.name)} with the spell!</span>`);
-      mobLight(user, LIGHT_COLOR_BLOOD_MAGIC, 3, 2);
+      user.mobLight(LIGHT_COLOR_BLOOD_MAGIC, 3, 0, 2);
       const antiMagicSource = antiMagicCheck(L);
       if (antiMagicSource) {
-        mobLight(L, LIGHT_COLOR_HOLY_MAGIC, 2, 100);
+        L.mobLight(LIGHT_COLOR_HOLY_MAGIC, 2, 0, 100);
         // -MUTATIONS_LAYER: beneath everything the mob wears
         const forbearance: Overlay = { icon: "icons/effects/genetics", state: "servitude", layer: 0.1 };
         L.addOverlay(forbearance);

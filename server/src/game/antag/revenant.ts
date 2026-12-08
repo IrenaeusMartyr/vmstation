@@ -192,9 +192,6 @@ export class Revenant extends SimpleAnimal {
     this.updateHud();
     super.life(seconds);
   }
-  /** No simple-animal AI: it's always player-controlled */
-  override aiTick() {}
-
   override statTabs() {
     const tabs = super.statTabs();
     const lines: [string, string][] = [
@@ -424,11 +421,11 @@ export class Revenant extends SimpleAnimal {
     if (params.alt) return A.altClickNoInteract(this);
     if (!(A instanceof Human)) return;
     if (this.drainedMobs.has(A)) this.toChat(`<span class='revenwarning'>${e(A.name)}'s soul is dead and empty.</span>`);
-    else if (Math.max(Math.abs(A.x - this.x), Math.abs(A.y - this.y)) <= 1 && A.z === this.z) void this.harvest(A);
+    else if (Math.max(Math.abs(A.x - this.x), Math.abs(A.y - this.y)) <= 1 && A.z === this.z) void this.harvestSoul(A);
   }
 
   /** Harvest(): feel out the soul, then siphon it. A mind and a living body both make it richer */
-  async harvest(target: Human) {
+  async harvestSoul(target: Human) {
     if (!this.castcheck(0)) return;
     if (this.draining) return void this.toChat("<span class='revenwarning'>You are already siphoning the essence of a soul!</span>");
     const Their = pTheir(target, true);
@@ -875,7 +872,7 @@ export class Blight extends RevenantSpell {
             forceContractDisease(mob, new RevBlight(), false);
             mob.toChat(`<span class='revenminor'>You feel ${pick(["suddenly sick", "a surge of nausea", "like your skin is <i>wrong</i>"])}.</span>`);
           }
-        } else (mob as Carbon & { reagents?: { addReagent(p: string, n: number): unknown } }).reagents?.addReagent("/datum/reagent/toxin/plasma", 5);
+        } else mob.reagents?.add("/datum/reagent/toxin/plasma", 5);
       } else mob.adjustToxLoss(5);
     }
     // Messing with the botanists

@@ -88,6 +88,18 @@ export class Mob extends Movable {
 
   /** The player controlling us. null = braindead / npc */
   client: Player | null = null;
+  /** faction: the sides this mob is on; mobs that share one leave each other alone */
+  faction: string[] = ["neutral"];
+  /** faction_check_mob(): a faction in common, or with exactMatch, the same factions (each other's REF ones aside) */
+  factionCheckMob(target: Mob, exactMatch = false): boolean {
+    if (exactMatch) {
+      // If they don't have our ref faction, ours is left out, or there would never be an exact match
+      const factionSrc = this.faction.filter((f) => f !== factionRef(this) || target.faction.includes(f));
+      const factionTarget = target.faction.filter((f) => f !== factionRef(target) || factionSrc.includes(f));
+      return factionCheck(factionSrc, factionTarget, true);
+    }
+    return factionCheck(this.faction, target.faction, false);
+  }
   /** ckey of whoever last owned this mob, so we know whos body this is */
   ckey: string | null = null;
   /** The mind in this body (datums/mind.dm). Observers share their body's mind for re-entry */
@@ -99,6 +111,8 @@ export class Mob extends Movable {
   intent: Intent = Intent.Help;
   /** possible_a_intents: the intents the intent hotkeys pick and cycle through. Null for mobs without any */
   possibleAIntents: Intent[] | null = null;
+  /** What a_intent_change() overrides do once the intent has changed (a hivebot's alert light) */
+  intentChanged() {}
   /** hud_used.hud_version: the standard, reduced or hidden HUD, cycled with F12 */
   hudVersion: HudStyle = HudStyle.Standard;
   /** client_colours: highest priority first; the first is the client's colour */
@@ -772,4 +786,16 @@ export const NOBLUDGEON = 1 << 7;
 
 export function inRange(a: Atom, b: Atom, range: number) {
   return a.z === b.z && distance(a, b) <= range;
+}
+
+/** "[REF(mob)]" as a faction: the one every living mob is in alone, and that its minions and allies join */
+export function factionRef(m: Atom): string {
+  return `ref_${m.id}`;
+}
+
+/** faction_check(): whether two faction lists share one, or with exactMatch, whether all of the first is shared */
+export function factionCheck(factionA: string[], factionB: string[], exactMatch: boolean): boolean {
+  const matches = factionA.filter((f) => factionB.includes(f)).length;
+  if (exactMatch) return matches > 0 && matches === factionA.length;
+  return matches > 0;
 }

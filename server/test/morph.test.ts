@@ -78,7 +78,7 @@ test("morph", async () => {
   // The AI: with no target it disguises as something in view before going idle, and drops it to fight
   const m3 = world.spawn<any>("/mob/living/simple_animal/hostile/morph", at(15, 3));
   world.spawn<any>("/obj/structure/closet", at(16, 3));
-  m3.aiTick();
+  m3.handleAutomatedAction();
   assert.ok(m3.morphed, "disguised while idle");
   m3.aggro();
   assert.ok(!m3.morphed, "restored to fight");

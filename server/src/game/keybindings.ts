@@ -286,6 +286,7 @@ export function aIntentChange(mob: Mob, input: Intent | IntentHotkey): void {
     mob.intent = possible[current];
   }
   mob.updateHud();
+  mob.intentChanged();
 }
 
 /** mode(), "Activate Held Object": use the held item in hand, unless in a mech or incapacitated */
