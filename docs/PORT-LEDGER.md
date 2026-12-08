@@ -266,7 +266,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Hydroponics and beekeeping | ✅ | C | Re-ported (e0d7a551). |
 | Kitchen and food | 🟡 | A | Machinery at 70%, food at 69%. Personal crafting uses every `/datum/crafting_recipe`. |
 | Xenobiology and crossbreeding | 🟡 | A | Xenobiology at 39%, crossbreeding at 55%. The burning, consuming and stabilized bluespace extracts and the luminescent bluespace extract teleport with `doTeleport` as the original does. |
-| Cloning | 🟡 | A | `cloning.dm` console (432 unmatched lines) needs a read. The pod's emag and directive feature is an addition (see below). |
+| Cloning | 🟡 | A | `medical/cloning.ts` ports `cloning.dm` and `computer/cloning.dm`: the pod's parts (heal level, speed, efficiency), `growclone` with the mind, last-death, ghost and damnation checks, `hardset_dna` from the record, the efficiency mutations, `maim_clone` (limbs and non-vital organs held back frozen, reattached by milestone as the cellular damage heals), the pod traits, the mind moved in and its ghost pulled back when the clone matures, quirks' `clone_data`/`on_clone` and clonable traumas, `set_cloned_appearance`; `process` with the full-ancap insurance billing, death and suicide ejection, power use; ID emergency ejection, multitool linking across one power area, the malfunction, EMP and explosion ejection, the cloner atmosphere, the countdown, radio announcements. The console's browse screens, scanner lock, scan and body-only scan (`scan_occupant`'s checks, the health implant, record replacement), autoprocess with an efficient pod, records, disk load and save with the include toggles, deletion access, and the clone link with `REVIVAL_CLONING`. The invented synthflesh upgrade is gone. Missing: the experimental cloner and prototype console (`exp_cloner.dm`). The emag directive is an addition (see below). |
 
 ## Items, objects and structures
 
@@ -415,7 +415,7 @@ reimagined.
 | Paperwork as Markdown | ➕ | R | Requested. Keep the original paper features (fields, crayons, burning, stamps) working inside it. |
 | Cluwne bans | ➕ | R | `game/cluwne.ts` (79 lines), built from clown gear because the original had no cluwne items. |
 | Hypnotic flash | ➕ | A | In `items/flash.ts`, with the trance status effect. |
-| Cloner directives (emag) | ➕ | A | In `medical/medical.ts`. |
+| Cloner directives (emag) | ➕ | A | In `medical/cloning.ts`: emagging an empty pod shorts its imprinting safeties and binds its clones to a directive; an occupied pod still malfunctions as in the original. |
 | Sol Common | ➕ | A | Human-only language. |
 | LLM AI displays and lawset | ➕ | A | AI core displays for Claude, ChatGPT, Gemini and Grok, with the LLM lawset. |
 | Powersuits | ➕ | R | Invented (`items/powersuit.ts`, 259 lines), not ported from /tg/ MODsuits. |

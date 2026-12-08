@@ -3,6 +3,7 @@ import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
+import { Trait } from "../engine/traits";
 import { world } from "../engine/world";
 import { log, LogCategory } from "../log";
 import { pick, pS, pTheir, pThem } from "./util";
@@ -177,6 +178,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
     if (intentional) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while restrained!</span>`);
     return;
   }
+  if (mob instanceof Living && mob.hasTrait(Trait.EmoteMute)) return;
   const hook = EMOTE_HOOKS.get(def.path);
   if (hook?.can && !hook.can(mob)) return;
   const now = Date.now();

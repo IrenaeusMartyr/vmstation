@@ -222,16 +222,6 @@ registerWindow("sleeper", (c) => {
   );
 });
 
-registerWindow("cloning", (c) => {
-  const d = c.data;
-  c.body.append(
-    h("div", { class: "section" }, h("div", null, d.status), h("div", null, d.scanner ? `Scanner: ${d.scanner.occupant ?? "empty"}` : h("span", { class: "bad" }, "No scanner connected.")),
-      h("button", { disabled: !d.scanner?.occupant, onclick: () => c.act("scan") }, "Scan")),
-    h("div", { class: "section" }, h("h3", null, "Pods"), ...d.pods.map((p: any, i: number) => h("div", null, `Pod ${i + 1}: ${p.busy ? `cloning (${p.progress}%)` : "idle"}`)), d.pods.length ? "" : h("div", { class: "bad" }, "No cloning pods connected.")),
-    h("div", { class: "section" }, h("h3", null, "Records"), ...d.records.map((r: any) => h("div", { class: "row" }, r.name, h("button", { onclick: () => c.act("clone", { id: r.id }) }, "Clone"), h("button", { onclick: () => c.act("delete", { id: r.id }) }, "Delete")))),
-  );
-});
-
 registerWindow("nuke", (c) => {
   const d = c.data;
   const authed = d.diskPresent && d.codeApproved;

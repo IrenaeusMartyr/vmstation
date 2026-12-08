@@ -3,6 +3,7 @@
 // anything, and a failed one poisons its owner.
 import { prob } from "../../util";
 import { registerType } from "../../../engine/registry";
+import { Trait } from "../../../engine/traits";
 import { drunkEffects } from "../../reagents/effects";
 import { ToxinReagent } from "../../reagents/toxin_reagents";
 import { Organ, ORGAN_SYNTHETIC, STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY } from "../organs";
@@ -57,7 +58,7 @@ export class Liver extends Organ {
     } else {
       // A failing liver: only self-consuming reagents work, and it poisons its owner
       C.reagents.metabolize(C, false, true);
-      if (!C.hasTrait("stable_liver" as never)) {
+      if (!C.hasTrait(Trait.StableLiver)) {
         C.adjustToxLoss(4, true, true);
         if (prob(30)) C.toChat("<span class='warning'>You feel a stabbing pain in your abdomen!</span>");
       }

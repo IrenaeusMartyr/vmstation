@@ -1279,12 +1279,12 @@ class CorazoneReagent extends MedicineReagent {
   override onMobMetabolize(M: Living): void {
     super.onMobMetabolize(M);
     M.traits.add(Trait.StableHeart, this.type);
-    M.traits.add("stable_liver" as Trait, this.type);
+    M.traits.add(Trait.StableLiver, this.type);
   }
 
   override onMobEndMetabolize(M: Living): void {
     M.traits.delete(Trait.StableHeart, this.type);
-    M.traits.delete("stable_liver" as Trait, this.type);
+    M.traits.delete(Trait.StableLiver, this.type);
     super.onMobEndMetabolize(M);
   }
 }

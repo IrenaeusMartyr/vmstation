@@ -164,6 +164,10 @@ export const isHellbound = (m: Mob) => !!m.ckey && hellbound.has(m.ckey);
 export function markHellbound(m: Mob) {
   if (m.ckey) hellbound.add(m.ckey);
 }
+/** damnation_type: the contract a key's soul was sold under, if it was */
+export function damnationTypeOf(key: string | null) {
+  return key ? damnation.get(key) ?? null : null;
+}
 export const ownsSoul = (m: Mob) => !!m.ckey && !soulOwners.has(m.ckey);
 export function soulOwnerOf(m: Mob) {
   return m.ckey ? soulOwners.get(m.ckey) ?? null : null;

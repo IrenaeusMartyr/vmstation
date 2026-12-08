@@ -51,6 +51,10 @@ export interface GameModeOptions {
   oocDuringRound: boolean;
   /** EMOJIS: :name: in OOC, admin chat and deadchat becomes the emoji */
   emojis: boolean;
+  /** DAMAGE_MULTIPLIER: scales healing over time, such as a cloning pod's */
+  damageMultiplier: number;
+  /** REVIVAL_CLONING: cloning consoles can bring back the dead, not only grow empty bodies */
+  revivalCloning: boolean;
 }
 
 function defaults(): GameModeOptions {
@@ -81,6 +85,8 @@ function defaults(): GameModeOptions {
     showGameTypeOdds: false,
     oocDuringRound: false,
     emojis: false,
+    damageMultiplier: 1,
+    revivalCloning: false,
   };
 }
 
@@ -99,6 +105,7 @@ export function parseGameOptions(text: string): GameModeOptions {
     ANTAG_REP_MAXIMUM: "antagRepMaximum",
     DEFAULT_ANTAG_TICKETS: "defaultAntagTickets",
     MAX_TICKETS_PER_ROLL: "maxTicketsPerRoll",
+    DAMAGE_MULTIPLIER: "damageMultiplier",
   };
   const flags: Partial<Record<string, keyof GameModeOptions>> = {
     PROTECT_ROLES_FROM_ANTAGONIST: "protectRolesFromAntagonist",
@@ -109,6 +116,7 @@ export function parseGameOptions(text: string): GameModeOptions {
     SHOW_GAME_TYPE_ODDS: "showGameTypeOdds",
     OOC_DURING_ROUND: "oocDuringRound",
     EMOJIS: "emojis",
+    REVIVAL_CLONING: "revivalCloning",
   };
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();

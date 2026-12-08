@@ -403,6 +403,20 @@ export function addQuirk(h: Human, name: string, spawnEffects: boolean) {
   }
 }
 
+/** clone_data() of each quirk the body has: only the family heirloom remembers anything (the heirloom itself) */
+export function quirksCloneData(h: Human): Map<string, unknown> {
+  const out = new Map<string, unknown>();
+  for (const q of HELD.get(h) ?? []) out.set(q.def.name, q.def.name === "Family Heirloom" ? q.data.heirloom : undefined);
+  return out;
+}
+
+/** new quirk(clone) then on_clone(data): the quirk comes back without its spawn effects, with what it remembered */
+export function cloneQuirk(h: Human, name: string, data: unknown) {
+  addQuirk(h, name, false);
+  const q = (HELD.get(h) ?? []).find((x) => x.def.name === name);
+  if (q && name === "Family Heirloom") q.data.heirloom = data;
+}
+
 export function removeQuirk(h: Human, name: string) {
   const list = HELD.get(h) ?? [];
   const q = list.find((x) => x.def.name === name);

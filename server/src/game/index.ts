@@ -88,6 +88,7 @@ import "./combat/revolvers";
 import "./combat/chem_grenades";
 import "./combat/melee_misc";
 import "./medical/medical";
+import "./medical/cloning";
 import "./medical/defib";
 import "./antag/antag";
 import "./antag/traitor";

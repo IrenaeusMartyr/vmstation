@@ -828,11 +828,11 @@ class MimesbaneReagent extends ToxinReagent {
   override type = "/datum/reagent/toxin/mimesbane";
 
   override onMobMetabolize(L: Living): void {
-    L.traits.add("emotemute" as Trait, this.type);
+    L.traits.add(Trait.EmoteMute, this.type);
   }
 
   override onMobEndMetabolize(L: Living): void {
-    L.traits.delete("emotemute" as Trait, this.type);
+    L.traits.delete(Trait.EmoteMute, this.type);
   }
 }
 registerReagent(MimesbaneReagent);

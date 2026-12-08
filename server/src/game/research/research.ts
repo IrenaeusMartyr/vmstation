@@ -93,15 +93,6 @@ export function loadResearch() {
       boostPaths: (Array.isArray(v.boostItemPaths) ? v.boostItemPaths : []).map((b: unknown) => (typeof b === "string" ? b : (b as { $type?: string })?.$type)).filter((b: unknown): b is string => typeof b === "string"),
     });
   }
-  // vm/station extras that never existed as techweb datums
-  addNode({
-    id: "synthflesh_cloning",
-    name: "Synthflesh Cloning",
-    desc: "Cloning pods grow bodies out of 100u of synthflesh: twice as fast and the clone comes out healthy.",
-    prereqs: ["cloning"],
-    designs: [],
-    cost: 4000,
-  });
   // Syndicate research: anything illegal from an uplink can be taken apart to reveal it
   const syndie = nodes.get("syndicate_basic");
   if (syndie) {

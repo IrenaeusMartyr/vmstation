@@ -318,6 +318,14 @@ export class ExileImplant extends Implant {
 }
 export class HealthImplant extends Implant {
   override type = "/obj/item/implant/health";
+  healthstring = "";
+  /** sensehealth(): the implantee's damage, as the cloning console shows it */
+  senseHealth() {
+    const L = this.imp;
+    if (!L) return "ERROR";
+    this.healthstring = `<small>Oxygen Deprivation Damage => ${Math.round(L.oxyLoss)}<br />Fire Damage => ${Math.round(L.getFireLoss())}<br />Toxin Damage => ${Math.round(L.toxLoss)}<br />Brute Force Damage => ${Math.round(L.getBruteLoss())}</small>`;
+    return this.healthstring || "ERROR";
+  }
 }
 
 // ---- implanters and cases ----
