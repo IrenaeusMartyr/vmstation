@@ -127,4 +127,22 @@ test("cloning", async () => {
   console.uiAct(doc, "del_rec", {});
   assert.ok(!console.records.includes(B));
   assert.equal(patient.stat, Stat.Dead);
+
+  // The prototype console and experimental pod: straight from the scanner, no records, no mind needed
+  const { ExperimentalClonePod, PrototypeCloningConsole } = await import("../src/game/medical/cloning");
+  const there: any = world.level(world.stationZ)!.turfs.find((t: any) => free(t) && free(t.getStep(4)) && free(t.getStep(8)) && t !== here && Math.abs(t.x - here.x) > 3);
+  const scanner2 = world.spawn<any>("/obj/machinery/dna_scannernew", there.getStep(8));
+  const xpod = world.spawn<any>("/obj/machinery/clonepod/experimental", there.getStep(4));
+  const proto = world.spawn<any>("/obj/machinery/computer/prototype_cloning", there);
+  for (const m of [scanner2, xpod, proto]) m.stat = 0;
+  proto.updateModules(true);
+  assert.ok(xpod instanceof ExperimentalClonePod && proto instanceof PrototypeCloningConsole);
+  assert.deepEqual(proto.pods, [xpod]);
+  const living = world.spawn<any>("/mob/living/carbon/human", there);
+  living.realName = living.name = "Alive Andwell";
+  scanner2.closeWith(living);
+  proto.cloneOccupant(scanner2.occupant);
+  assert.ok(proto.temp.includes("Cloning data sent to pod."), proto.temp);
+  assert.ok(xpod.occupant && xpod.occupant.realName === "Alive Andwell", "the living can be copied");
+  assert.equal(xpod.radio, null, "no internal radio");
 });

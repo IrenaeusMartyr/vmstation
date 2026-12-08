@@ -35,6 +35,7 @@ import { roundstartRaces } from "../mobs/species";
 import { resolvedVars } from "../../engine/typetree";
 import { link } from "../computers/programs";
 import { prompts } from "../input";
+import { pollGhostCandidates } from "../ghost_poll";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { addFingerprint } from "../forensics";
 import { log, LogCategory } from "../../log";
@@ -108,7 +109,8 @@ export class ClonePod extends Machinery {
   override type = "/obj/machinery/clonepod";
   /** The clone is released once its health reaches this */
   healLevel = MINIMUM_HEAL_LEVEL;
-  connected: CloningConsole | null = null;
+  /** The linked console (a prototype console gets none of the status messages, not being a cloning console) */
+  connected: CloningConsole | PrototypeCloningConsole | null = null;
   /** Full of an exploded clone that has to come out */
   mess = false;
   /** One clone attempt at a time */
@@ -242,25 +244,7 @@ export class ClonePod extends Machinery {
       }
       this.currentInsurance = insurance;
     }
-    this.attempting = true;
-    this.countdown?.start();
-
-    const H = world.spawn<Human>("/mob/living/carbon/human", this);
-    hardsetDna(H, { ui, mutationIndex, newrealName: H.realName, speciesId: mrace, newfeatures: features });
-    if (!H.hasTrait(Trait.RadImmune)) {
-      if (this.efficiency > 2) getDNA(H).removeMutationGroup([...notGoodMutations, ...badMutations]);
-      if (this.efficiency > 5 && prob(20)) easyRandmut(H, POSITIVE);
-      if (this.efficiency < 3 && prob(50)) easyRandmut(H, NEGATIVE + MINOR_NEGATIVE);
-    }
-    // An edge case: a clone could speak at just the wrong moment
-    H.silent = 20;
-    this.occupant = H;
-    H.realName = clonename || `clone (${rand(1, 999)})`;
-    H.name = H.realName;
-    this.iconState = "pod_1";
-    this.maimClone(H);
-    for (const t of POD_TRAITS) H.traits.add(t, CLONING_POD_TRAIT);
-    H.unconscious(80);
+    const H = this.startBody(clonename, ui, mutationIndex, mrace, features, true);
 
     if (!empty && this.clonemind) {
       this.transferMind(this.clonemind, H);
@@ -284,6 +268,30 @@ export class ClonePod extends Machinery {
     H.suiciding = false;
     this.attempting = false;
     return CloningResult.Success;
+  }
+
+  /** The body grown from the DNA, maimed and kept unconscious in the pod, with any genetic drift from its parts */
+  protected startBody(clonename: string, ui: string, mutationIndex: Map<string, string>, mrace: string, features: Record<string, string>, checkRadImmune: boolean) {
+    this.attempting = true;
+    this.countdown?.start();
+    const H = world.spawn<Human>("/mob/living/carbon/human", this);
+    hardsetDna(H, { ui, mutationIndex, newrealName: H.realName, speciesId: mrace, newfeatures: features });
+    // Species that can't mutate get no drift (the experimental pod never checks)
+    if (!checkRadImmune || !H.hasTrait(Trait.RadImmune)) {
+      if (this.efficiency > 2) getDNA(H).removeMutationGroup([...notGoodMutations, ...badMutations]);
+      if (this.efficiency > 5 && prob(20)) easyRandmut(H, POSITIVE);
+      if (this.efficiency < 3 && prob(50)) easyRandmut(H, NEGATIVE + MINOR_NEGATIVE);
+    }
+    // An edge case: a clone could speak at just the wrong moment
+    H.silent = 20;
+    this.occupant = H;
+    H.realName = clonename || `clone (${rand(1, 999)})`;
+    H.name = H.realName;
+    this.iconState = "pod_1";
+    this.maimClone(H);
+    for (const t of POD_TRAITS) H.traits.add(t, CLONING_POD_TRAIT);
+    H.unconscious(80);
+    return H;
   }
 
   /** Whether the mind's player is in its body (living Logout() clears mind.active when the key leaves it) */
@@ -591,6 +599,41 @@ export class ClonePod extends Machinery {
       this.unattachedFlesh.push(O);
     }
     this.fleshNumber = this.unattachedFlesh.length;
+  }
+}
+
+/** /obj/machinery/clonepod/experimental: grows a body regardless of whose it was, and a volunteering ghost gets it */
+export class ExperimentalClonePod extends ClonePod {
+  override type = "/obj/machinery/clonepod/experimental";
+  override internalRadio = false;
+
+  override growClone(clonename: string, ui: string, mutationIndex: Map<string, string>, _mindref: Mind | null, _lastDeath: number, mrace: string, features: Record<string, string>, factions: string[]): CloningResult {
+    if (this.panelOpen) return CloningResult.None;
+    if (this.mess || this.attempting) return CloningResult.None;
+    const H = this.startBody(clonename, ui, mutationIndex, mrace, features, false);
+    void this.pollForClone(H, clonename, factions);
+    // So autoprocess doesn't spam clones unless a body is left in the scanner
+    return CloningResult.DeleteRecord | CloningResult.Success;
+  }
+
+  /** pollCandidatesForMob(): a ghost volunteers for the defective clone, then it settles as any clone does */
+  private async pollForClone(H: Human, clonename: string, factions: string[]) {
+    let candidates = await pollGhostCandidates(`Do you want to play as ${clonename}'s defective clone?`, null, null, 10);
+    if (H.destroyed || !H.loc) candidates = [];
+    if (candidates.length) pick(candidates).setMob(H);
+    if (this.grabGhostWhen === GrabGhostWhen.Fresh) {
+      grabGhost(H);
+      H.toChat("<span class='notice'><b>Consciousness slowly creeps over you as your body regenerates.</b><br><i>So this is what cloning feels like?</i></span>");
+    }
+    if (this.grabGhostWhen === GrabGhostWhen.Mature) {
+      // The volunteer is put straight back out, to wake when the body is done
+      if (H.client) ghostize(H, true);
+      ghostOf(H, true)?.toChat("<span class='notice'>Your body is beginning to regenerate in a cloning pod. You will become conscious when it is complete.</span>");
+    }
+    for (const f of factions) if (!H.faction.includes(f)) H.faction.push(f);
+    setClonedAppearance(H);
+    H.suiciding = false;
+    this.attempting = false;
   }
 }
 
@@ -1163,6 +1206,179 @@ export class CloningConsole extends Computer implements UIHost {
   }
 }
 
+/** /obj/machinery/computer/prototype_cloning: scan and clone in one go, with no records, autocloning or safety checks */
+export class PrototypeCloningConsole extends Computer implements UIHost {
+  override type = "/obj/machinery/computer/prototype_cloning";
+  scanner: CloningConsole["scanner"] = null;
+  pods: ClonePod[] = [];
+  temp = "Inactive";
+  scantemp = "Ready to Scan";
+  loading = false;
+  uiKind = "browse";
+  uiSize: [number, number] = [400, 400];
+
+  override initialize() {
+    super.initialize();
+    this.updateModules(true);
+  }
+
+  override destroy() {
+    for (const P of [...this.pods]) this.detachCloner(P);
+    super.destroy();
+  }
+
+  getAvailablePod() {
+    return this.pods.find((pod) => pod.isOperational() && !(pod.occupant || pod.mess)) ?? null;
+  }
+
+  updateModules(findFirstCloner: boolean) {
+    const T = this.getTurf();
+    const near = (match: (a: Atom) => boolean) => CARDINALS.map((d) => (T?.getStep(d)?.contents as Atom[] | undefined)?.find(match)).filter((a): a is Atom => !!a);
+    this.scanner = (near((a) => a.isType("/obj/machinery/dna_scannernew")).find((S) => (S as Machinery).isOperational()) as CloningConsole["scanner"]) ?? null;
+    if (findFirstCloner && !this.pods.length) for (const pod of near((a) => a instanceof ExperimentalClonePod) as ExperimentalClonePod[]) if (pod.isOperational()) this.attachCloner(pod);
+  }
+
+  attachCloner(pod: ClonePod) {
+    if (pod.connected) return;
+    pod.connected = this;
+    if (!this.pods.includes(pod)) this.pods.push(pod);
+  }
+
+  detachCloner(pod: ClonePod) {
+    pod.connected = null;
+    const i = this.pods.indexOf(pod);
+    if (i >= 0) this.pods.splice(i, 1);
+  }
+
+  override attackBy(W: Item, user: Mob) {
+    if (!W.isTool("multitool")) return super.attackBy(W, user);
+    if (!W.isType("/obj/item/multitool")) {
+      user.toChat(`<span class='warning'>${e(W.name)} has no data buffer!</span>`);
+      return true;
+    }
+    const P = W as Item & { buffer?: Atom | null };
+    if (P.buffer instanceof ExperimentalClonePod) {
+      if (P.buffer.getTurf()?.area !== this.getTurf()?.area) {
+        user.toChat("<font color = #666633>-% Cannot link machines across power zones. Buffer cleared %-</font color>");
+        P.buffer = null;
+        return true;
+      }
+      user.toChat(`<font color = #666633>-% Successfully linked ${e(P.buffer.name)} with ${e(this.name)} %-</font color>`);
+      const pod = P.buffer;
+      pod.connected?.detachCloner(pod);
+      this.attachCloner(pod);
+    } else {
+      P.buffer = this;
+      user.toChat(`<font color = #666633>-% Successfully stored ${this.id} ${e(this.name)} in buffer %-</font color>`);
+    }
+    return true;
+  }
+
+  override attackHand(user: Mob) {
+    if (!this.isOperational()) return false;
+    user.setMachine(this);
+    addFingerprint(this, user);
+    openUI(user, this);
+    return true;
+  }
+
+  uiTitle() {
+    return "Prototype Cloning System Control";
+  }
+
+  uiData(_user: Mob) {
+    this.updateModules(true);
+    let dat = link("refresh", "Refresh");
+    dat += `<h3>Cloning Pod Status</h3><div class='statusDisplay'>${this.temp}&nbsp;</div>`;
+    if (!this.scanner || !this.pods.length) {
+      dat += "<h3>Modules</h3>";
+      if (!this.scanner) dat += "<font class='bad'>ERROR: No Scanner detected!</font><br>";
+      if (!this.pods.length) dat += "<font class='bad'>ERROR: No Pod detected</font><br>";
+    }
+    if (this.scanner) {
+      const occ = mobOrBrainmob(this.scanner.occupant);
+      dat += "<h3>Cloning</h3><div class='statusDisplay'>";
+      if (!occ) dat += "Scanner Unoccupied";
+      else if (this.loading) dat += `${e(occ.name)} => Scanning...`;
+      else {
+        this.scantemp = "Ready to Clone";
+        dat += `${e(occ.name)} => ${this.scantemp}`;
+      }
+      dat += "</div>";
+      if (occ) dat += `${link("clone", "Clone")}<br>${link("lock", this.scanner.locked ? "Unlock Scanner" : "Lock Scanner")}`;
+      else dat += "<span class='linkOff'>Clone</span>";
+    }
+    return { html: dat };
+  }
+
+  uiAct(user: Mob, action: string) {
+    if (this.loading) return false;
+    const S = this.scanner;
+    if (action === "clone" && S && S.isOperational()) {
+      this.scantemp = "";
+      this.loading = true;
+      updateUIs(this);
+      this.playSound("sound/machines/terminal_prompt.ogg", 50, false);
+      this.say("Initiating scan...");
+      this.addTimer(() => {
+        this.cloneOccupant(S.occupant);
+        this.loading = false;
+        updateUIs(this);
+        this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+      }, 20);
+    } else if (action === "lock" && S && S.isOperational()) {
+      // No locking an open scanner
+      if (!S.locked && S.occupant) {
+        S.locked = true;
+        this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
+      } else {
+        S.locked = false;
+        this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+      }
+    } else if (action === "refresh") this.playSound("terminal_type", 25, false);
+    addFingerprint(this, user);
+    return true;
+  }
+
+  /** clone_occupant(): straight from the body in the scanner */
+  cloneOccupant(occupant: Atom | null) {
+    const L = mobOrBrainmob(occupant);
+    const dna = L instanceof Human ? getDNA(L) : null;
+    if (!L || !dna) {
+      this.scantemp = "<font class='bad'>Unable to locate valid genetic data.</font>";
+      this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
+      return;
+    }
+    if (L instanceof Human && L.husked && this.scanner!.scanLevel < 2) {
+      this.scantemp = "<font class='bad'>Subject's body is too damaged to scan properly.</font>";
+      this.playSound("sound/machines/terminal_alert.ogg", 50, false);
+      return;
+    }
+    if (L.hasTrait(Trait.BadDna)) {
+      this.scantemp = "<font class='bad'>Subject's DNA is damaged beyond any hope of recovery.</font>";
+      this.playSound("sound/machines/terminal_alert.ogg", 50, false);
+      return;
+    }
+    const cloneSpecies = (L as Human).speciesId || pick(roundstartRaces()).id;
+    const pod = this.getAvailablePod();
+    // Nobody to clone, no pod, a busy pod or one full of gibs
+    if (!this.pods.length) {
+      this.temp = "<font class='bad'>No Clonepods detected.</font>";
+      this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
+    } else if (!pod) {
+      this.temp = "<font class='bad'>No Clonepods available.</font>";
+      this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
+    } else if (pod.occupant) {
+      this.temp = "<font class='bad'>Cloning cycle already in progress.</font>";
+      this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
+    } else {
+      pod.growClone(L.realName, dna.uniIdentity, dna.mutationIndex, null, 0, cloneSpecies, (L as Human).features, (L as Human).faction, new Map(), null, [], false);
+      this.temp = `${e(L.realName)} => <font class='good'>Cloning data sent to pod.</font>`;
+      this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+    }
+  }
+}
+
 /** grow_clone_from_record() */
 export function growCloneFromRecord(pod: ClonePod, R: CloneRecord, empty: boolean) {
   const F = R.fields;
@@ -1171,3 +1387,5 @@ export function growCloneFromRecord(pod: ClonePod, R: CloneRecord, empty: boolea
 
 registerType("/obj/machinery/clonepod", ClonePod);
 registerType("/obj/machinery/computer/cloning", CloningConsole);
+registerType("/obj/machinery/clonepod/experimental", ExperimentalClonePod);
+registerType("/obj/machinery/computer/prototype_cloning", PrototypeCloningConsole);
