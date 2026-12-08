@@ -22,7 +22,14 @@ export class Effect extends Obj {
   override takeDamage() {
     return 0;
   }
-  override exAct(_severity?: number) {}
+  /** ex_act(): whatever set the blast off goes, anything else may be blown away */
+  override exAct(severity: number, target?: import("../../engine/atom").Atom): void {
+    if (target === this) {
+      this.qdel();
+      return;
+    }
+    if (severity === 1 || (severity === 2 && prob(60)) || (severity === 3 && prob(25))) this.qdel();
+  }
   /** blob_act(): effects are left alone, but decals (except chem puffs) under a blob are eaten */
   override blobAct(B: import("../../engine/atom").Atom | null): unknown {
     if (this.isType("/obj/effect/decal") && !this.isType("/obj/effect/decal/chempuff") && B && B.loc === this.loc) this.qdel();
@@ -49,6 +56,7 @@ export class TurfDecal extends Effect {
 /** Invisible markers. Job spawns, carp spawns, the lot */
 export class Landmark extends Effect {
   override type = "/obj/effect/landmark";
+  override exAct() {}
   override initialize() {
     super.initialize();
     this.invisibility = 101;
@@ -104,8 +112,22 @@ export class StructureSpawner extends Effect {
   }
 }
 
+/** /obj/effect/abstract: effects that are part of something else, untouched by explosions */
+export class AbstractEffect extends Effect {
+  override type = "/obj/effect/abstract";
+  override exAct() {}
+}
+
+/** /obj/effect/decal: anything an explosion reaches is wiped away */
+export class Decal extends Effect {
+  override type = "/obj/effect/decal";
+  override exAct(_severity?: number) {
+    this.qdel();
+  }
+}
+
 /** Blood, vomit, oil, dirt. Janitors exist for these */
-export class Cleanable extends Effect {
+export class Cleanable extends Decal {
   override type = "/obj/effect/decal/cleanable";
   randomIconStates: string[] | null = null;
   bloodState = "";
@@ -121,6 +143,11 @@ export class Cleanable extends Effect {
       this.qdel();
       return;
     }
+  }
+  /** The reagents react to the blast (black powder goes off) before the decal is wiped away */
+  override exAct(severity?: number) {
+    for (const R of [...this.reagents.list]) R.onExAct(0);
+    super.exAct(severity);
   }
 }
 
@@ -169,6 +196,7 @@ export class TempVisual extends Effect {
   override type = "/obj/effect/temp_visual";
   duration = 10;
   randomdir = true;
+  override exAct() {}
   override initialize() {
     super.initialize();
     if (this.randomdir) this.dir = pick([1, 2, 4, 8]);
@@ -183,7 +211,23 @@ registerType("/obj/effect/turf_decal", TurfDecal);
 registerType("/obj/effect/landmark", Landmark);
 registerType("/obj/effect/spawner/lootdrop", LootSpawner);
 registerType("/obj/effect/spawner/structure", StructureSpawner);
+/** Gibs, glowing goo, robot debris and alien gibs survive the blast that made them */
+class ExplosionProofCleanable extends Cleanable {
+  override exAct() {}
+}
+/** /obj/effect/decal/cleanable/shreds: only a devastating blast clears them, so the shreds it makes stay */
+class Shreds extends Cleanable {
+  override type = "/obj/effect/decal/cleanable/shreds";
+  override exAct(severity?: number) {
+    if (severity === 1) this.qdel();
+  }
+}
+
+registerType("/obj/effect/abstract", AbstractEffect);
+registerType("/obj/effect/decal", Decal);
 registerType("/obj/effect/decal/cleanable", Cleanable);
+for (const path of ["/obj/effect/decal/cleanable/blood/gibs", "/obj/effect/decal/cleanable/greenglow", "/obj/effect/decal/cleanable/robot_debris", "/obj/effect/decal/cleanable/xenoblood/xgibs"]) registerType(path, ExplosionProofCleanable);
+registerType("/obj/effect/decal/cleanable/shreds", Shreds);
 registerType("/obj/effect/gibspawner", GibSpawner);
 registerType("/obj/effect/particle_effect/sparks", Sparks);
 registerType("/obj/effect/particle_effect/sparks/quantum", Sparks);

@@ -79,4 +79,64 @@ test("explosions", async () => {
   explosion(at(3), 1, 0, 0, 0, false);
   await tick();
   assert.ok(h.destroyed || h.stat === 3, "gibbed");
+
+  // Each type's ex_act(), called directly
+  const spot = at(1);
+  const decal = world.spawn<any>("/obj/effect/decal/cleanable/dirt", spot);
+  decal.exAct(3);
+  assert.ok(decal.destroyed, "decals go in any blast");
+  const gibs = world.spawn<any>("/obj/effect/decal/cleanable/blood/gibs", spot);
+  gibs.exAct(1);
+  assert.ok(!gibs.destroyed, "gibs survive the blast that made them");
+  const shreds = world.spawn<any>("/obj/effect/decal/cleanable/shreds", spot);
+  shreds.exAct(2);
+  assert.ok(!shreds.destroyed);
+  shreds.exAct(1);
+  assert.ok(shreds.destroyed, "shreds only go in a devastating blast");
+  const mark = world.spawn<any>("/obj/effect/landmark", spot);
+  mark.exAct(1);
+  assert.ok(!mark.destroyed, "landmarks stay");
+  // A plain effect goes in a devastating blast, or always when it set it off
+  const sparkle = world.spawn<any>("/obj/effect/overlay", spot);
+  sparkle.exAct(1);
+  assert.ok(sparkle.destroyed);
+  // Ore only in a devastating blast; sand in any
+  const ore = world.spawn<any>("/obj/item/stack/ore/iron", spot);
+  ore.exAct(2);
+  assert.ok(!ore.destroyed);
+  ore.exAct(1);
+  assert.ok(ore.destroyed);
+  const sand = world.spawn<any>("/obj/item/stack/ore/glass", spot);
+  sand.exAct(3);
+  assert.ok(sand.destroyed);
+  // Doors take the blast one step worse: a heavy hit destroys one
+  const door = world.spawn<any>("/obj/machinery/door/airlock", at(2));
+  door.exAct(2);
+  assert.ok(door.destroyed, "if it blows up a wall it should blow up a door");
+  const blast = world.spawn<any>("/obj/machinery/door/poddoor", at(2));
+  const integrity = blast.objIntegrity;
+  blast.exAct(3);
+  assert.equal(blast.objIntegrity, integrity, "blast doors ignore light blasts");
+  blast.qdel();
+  // The freezer survives its first explosion
+  const fridge = world.spawn<any>("/obj/structure/closet/secure_closet/freezer", at(4));
+  const inside = world.spawn<any>("/obj/item/pen", fridge);
+  fridge.exAct(1);
+  assert.ok(!fridge.destroyed && !inside.destroyed, "the first is shrugged off");
+  fridge.exAct(1);
+  assert.ok(fridge.destroyed && inside.destroyed, "a closet's contents take the full blast");
+  // Megafauna take brute damage by severity; the drake ignores light blasts; Bubblegum treats all as light
+  const drake = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/dragon", at(4));
+  drake.exAct(3);
+  assert.equal(drake.getBruteLoss(), 0);
+  drake.exAct(2);
+  assert.equal(drake.getBruteLoss(), 100);
+  drake.qdel();
+  const bubblegum = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/bubblegum", at(4));
+  bubblegum.exAct(1);
+  assert.equal(bubblegum.getBruteLoss(), 50, "puny mortals");
+  bubblegum.qdel();
+  const roach = world.spawn<any>("/mob/living/simple_animal/cockroach", at(4));
+  roach.exAct(1);
+  assert.ok(!roach.destroyed && roach.stat !== 2, "the cockroach endures");
 });

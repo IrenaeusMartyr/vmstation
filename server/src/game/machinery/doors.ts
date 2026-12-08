@@ -176,14 +176,11 @@ export class Door extends Machinery {
     this.updateIcon();
   }
 
-  override exAct(severity: number) {
-    if (severity === 1 || (severity === 2 && prob(25))) {
-      this.objDestruction("brute");
-      return;
-    }
-    if (prob(80)) doSparks(2, this);
-    this.takeDamage(severity === 2 ? 120 : 60, "brute", "bomb");
+  /** ex_act(): if it blows up a wall it should blow up a door */
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    super.exAct(severity ? Math.max(1, severity - 1) : 0, target);
   }
+
 }
 
 export const AIRLOCK_SECURITY_NONE = 0;
@@ -1007,6 +1004,10 @@ export class Windoor extends Door {
 /** Blast doors and shutters. Controlled by buttons with matching ids */
 export class PodDoor extends Door {
   override type = "/obj/machinery/door/poddoor";
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    if (severity === 3) return;
+    super.exAct(severity, target);
+  }
   override autoclose = false;
   override safe = false;
   override bumpedBy() {}

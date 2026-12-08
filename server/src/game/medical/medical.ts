@@ -613,6 +613,13 @@ export class CloningConsole extends Computer implements UIHost {
 
 export class ClonePod extends Machinery {
   override type = "/obj/machinery/clonepod";
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    super.exAct(severity, target);
+    if (this.destroyed || !this.occupant) return;
+    const occupant = this.occupant;
+    this.ejectClone(false);
+    log(LogCategory.Game, `${occupant.ckey}/${occupant.name} ejected from ${this.name} at ${this.getTurf()?.area?.name} due to explosion.`);
+  }
   override occupant: Human | null = null;
   started = 0;
   duration = 90_000; // ~1.5 minutes, the original varied with parts

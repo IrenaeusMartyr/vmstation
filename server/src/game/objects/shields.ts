@@ -131,6 +131,10 @@ export class ShieldGen extends Machinery {
 // ---- reflectors ----
 export class Reflector extends Structure {
   override type = "/obj/structure/reflector";
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    if (this.admin) return;
+    super.exAct(severity, target);
+  }
   finished = false;
   admin = false;
   canRotate = true;

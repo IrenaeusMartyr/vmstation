@@ -2,6 +2,7 @@
 // lavaland take half damage from burns, can't be gibbed or dusted while alive, see you from across the screen
 // once they're angry, and pause between their big attacks. The ash drake breathes cones of fire, rains fireballs,
 // pools lava around you, and swoops into the sky to crush whatever it lands on
+import { EXPLODE_LIGHT } from "../explosion";
 import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -22,6 +23,20 @@ const e = escapeHtml;
 
 export class Megafauna extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/megafauna";
+  /** ex_act(): brute damage by severity, and nothing thrown about or gibbed */
+  override exAct(severity: number) {
+    switch (severity) {
+      case 1:
+        this.adjustBruteLoss(250);
+        break;
+      case 2:
+        this.adjustBruteLoss(100);
+        break;
+      case 3:
+        this.adjustBruteLoss(50);
+        break;
+    }
+  }
   angerModifier = 0;
   /** No attacks (melee or special) until this world.time */
   recoveryTime = 0;
@@ -129,6 +144,10 @@ function lavaWarning(t: Turf, resetDs = 30) {
 export class AshDrake extends Megafauna {
   override type = "/mob/living/simple_animal/hostile/megafauna/dragon";
   swooping = false;
+  override exAct(severity: number) {
+    if (severity === EXPLODE_LIGHT) return;
+    super.exAct(severity);
+  }
   override openFire(t: Atom) {
     if (this.swooping) return;
     this.angerModifier = Math.max(0, Math.min(20, (this.maxHealth - this.health) / 50));
@@ -389,6 +408,11 @@ const BLOOD = "/obj/effect/decal/cleanable/blood";
 export class Bubblegum extends Megafauna {
   override type = "/mob/living/simple_animal/hostile/megafauna/bubblegum";
   charging = false;
+  /** Puny mortals: a light blast does nothing, anything stronger hits as a light one */
+  override exAct(severity: number) {
+    if (severity >= EXPLODE_LIGHT) return;
+    super.exAct(EXPLODE_LIGHT);
+  }
   enrageTill = 0;
   enrageTime = 70;
   baseMoveDelay = 10;

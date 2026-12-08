@@ -18,6 +18,10 @@ import { explosion } from "../explosion";
 
 export class ChemDispenser extends Machinery implements UIHost {
   override type = "/obj/machinery/chem_dispenser";
+  /** A light blast leaves it be */
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    if (severity < 3) super.exAct(severity, target);
+  }
   dispensableReagents: string[] = [];
   emaggedReagents: string[] = [];
   beaker: ReagentContainer | null = null;
@@ -114,6 +118,10 @@ export class ChemDispenser extends Machinery implements UIHost {
 /** ChemMaster 3000: pills, patches, bottles, and the buffer */
 export class ChemMaster extends Machinery implements UIHost {
   override type = "/obj/machinery/chem_master";
+  /** A light blast leaves it be */
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+    if (severity < 3) super.exAct(severity, target);
+  }
   /** blob_act() */
   override blobAct() {
     if (prob(50)) this.qdel();
@@ -247,16 +255,12 @@ export class ReagentDispenserTank extends Structure {
     l.push(`It contains ${Math.round(this.reagents.total)} units.`);
     return l;
   }
-  override exAct(severity: number) {
+  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
     if (this.isType("/obj/structure/reagent_dispensers/fueltank")) {
       this.boom();
       return;
     }
-    if (severity <= 2) {
-      const t = this.getTurf();
-      if (t) this.reagents.reaction(t, ReagentMethod.Touch);
-      this.qdel();
-    }
+    super.exAct(severity, target);
   }
   override fireAct() {
     if (this.isType("/obj/structure/reagent_dispensers/fueltank")) this.boom();

@@ -1,5 +1,7 @@
 // Mining & lavaland. Ported from modules/mining. random ore veins, ores, the ORM, mining points,
 // the equipment vendor and kinetic accelerators. Lavaland gets loaded as its own z-level
+import { EXPLODE_NONE } from "../explosion";
+import { doSparks } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -75,6 +77,11 @@ export class RandomMineral extends Mineral {
 
 export class Ore extends Stack {
   override type = "/obj/item/stack/ore";
+  /** Only a devastating blast destroys ore; sand goes in any blast */
+  override exAct(severity: number) {
+    if (this.isType("/obj/item/stack/ore/glass") ? severity === EXPLODE_NONE : !severity || severity >= 2) return;
+    this.qdel();
+  }
   refinedType: string | null = null;
   points = 0;
   override maxAmount = 50;
@@ -92,6 +99,10 @@ const sheetMaterial = (sheet: string) => Object.keys(MATERIAL_SHEETS).find((m) =
  * smelts alloys, and tells the request consoles what's new */
 export class OreRedemption extends Machinery implements UIHost {
   override type = "/obj/machinery/mineral/ore_redemption";
+  override exAct(severity: number, target?: Atom) {
+    doSparks(5, this);
+    super.exAct(severity, target);
+  }
   points = 0;
   orePickupRate = 15;
   sheetPerOre = 1;
@@ -335,6 +346,10 @@ const VOUCHER_KITS: Record<string, string[]> = {
 
 export class MiningVendor extends Machinery implements UIHost {
   override type = "/obj/machinery/mineral/equipment_vendor";
+  override exAct(severity: number) {
+    doSparks(5, this);
+    if (prob(50 / severity) && severity < 3) this.qdel();
+  }
   uiKind = "miningvendor";
   uiSize: [number, number] = [400, 480];
   prizes() {

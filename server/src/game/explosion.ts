@@ -6,7 +6,6 @@
 // The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*): vm/station raised it so a maximum-size bomb takes out a
 // real chunk of the station.
 import { globalProc } from "../engine/datum";
-import { logBomber } from "../admin/secrets_logs";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
 import type { Atom } from "../engine/atom";
@@ -34,6 +33,9 @@ export const EXPLOSION_BLOCK_PROC = -1;
 const WORLD_VIEW = 7;
 
 let idCounter = 0;
+
+/** ZTRAIT_BOMBCAP_MULTIPLIER: lavaland takes bigger bombs, Reebe smaller */
+const BOMBCAP_MULTIPLIERS: Record<string, number> = { mining: 2, reebe: 0.5 };
 
 /** /datum/effect_system/explosion: the fireball, a spray of burning particles, and maybe smoke */
 function explosionEffect(location: Turf, smoke: boolean) {
@@ -96,13 +98,15 @@ export function explosion(epicenterAtom: Atom | null, devastationRange: number, 
   const origHeavy = heavyImpactRange;
   const origLight = lightImpactRange;
   const origMaxDistance = Math.max(devastationRange, heavyImpactRange, lightImpactRange, flashRange, flameRange);
+  // The level's bomb cap multiplier (ZTRAIT_BOMBCAP_MULTIPLIER)
+  const capMultiplier = BOMBCAP_MULTIPLIERS[world.level(epicenter.z)?.trait ?? ""] ?? 1;
   if (!ignorecap) {
     const cap = settings.game.bombCap;
-    devastationRange = Math.min(cap.devastation, devastationRange);
-    heavyImpactRange = Math.min(cap.heavy, heavyImpactRange);
-    lightImpactRange = Math.min(cap.light, lightImpactRange);
-    flashRange = Math.min(cap.flash, flashRange);
-    flameRange = Math.min(cap.light, flameRange);
+    devastationRange = Math.min(cap.devastation * capMultiplier, devastationRange);
+    heavyImpactRange = Math.min(cap.heavy * capMultiplier, heavyImpactRange);
+    lightImpactRange = Math.min(cap.light * capMultiplier, lightImpactRange);
+    flashRange = Math.min(cap.flash * capMultiplier, flashRange);
+    flameRange = Math.min(cap.light * capMultiplier, flameRange);
   }
   const [dev, heavy, light, flash, flame] = [devastationRange, heavyImpactRange, lightImpactRange, flashRange, flameRange];
   // Wait a tick so the thing that set it off can delete itself first, rather than being caught in its own explosion
@@ -121,7 +125,6 @@ function runExplosion(id: number, epicenter: Turf, devastationRange: number, hea
   if (adminlog) {
     messageAdmins(`Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${escapeHtml(where)}`);
     log(LogCategory.Game, `Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${where}`);
-    logBomber(`Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${where}`);
   }
   const x0 = epicenter.x;
   const y0 = epicenter.y;
@@ -250,9 +253,9 @@ export function empulse(epicenter: Atom | null, heavyRange: number, lightRange: 
 /** GLOB.DYN_EX_SCALE */
 export const DYN_EX_SCALE = 0.5;
 /** dyn_explosion(): an explosion sized from a single power value (100 power is a 5/10/20 explosion) */
-export function dynExplosion(epicenter: Atom | null, power: number, flashRange: number, adminlog = true, ignorecap = true, flameRange = 0) {
+export function dynExplosion(epicenter: Atom | null, power: number, flashRange: number, adminlog = true, ignorecap = true, flameRange = 0, silent = false, smoke = true) {
   if (!power) return;
   // round() with one argument rounds down
   const range = Math.floor((2 * power) ** DYN_EX_SCALE);
-  explosion(epicenter, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range), flashRange * range, adminlog, ignorecap, flameRange * range);
+  explosion(epicenter, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range), flashRange * range, adminlog, ignorecap, flameRange * range, silent, smoke);
 }

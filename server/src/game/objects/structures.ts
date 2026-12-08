@@ -833,10 +833,9 @@ export class Closet extends Structure {
     this.qdel();
   }
 
-  override exAct(severity: number) {
-    // contents get hit too, but a bit less
-    for (const c of [...this.contents]) c.exAct(Math.min(3, severity + 1));
-    super.exAct(severity);
+  /** contents_explosion(): everything inside takes the blast as it is */
+  override contentsExplosion(severity: number, target?: Atom) {
+    for (const A of [...this.contents]) A.exAct(severity, target);
   }
 }
 
@@ -903,7 +902,18 @@ registerType("/obj/structure/rack", Rack);
 registerType("/obj/structure/chair", Chair);
 registerType("/obj/structure/bed", Bed);
 registerType("/obj/structure/girder", Girder);
+/** /obj/structure/closet/secure_closet/freezer: shrugs off the first explosion, like a certain archaeologist's fridge */
+class FreezerCloset extends Closet {
+  override type = "/obj/structure/closet/secure_closet/freezer";
+  private jones = false;
+  override exAct(severity: number, target?: Atom) {
+    if (!this.jones) this.jones = true;
+    else super.exAct(severity, target);
+  }
+}
+
 registerType("/obj/structure/closet", Closet);
+registerType("/obj/structure/closet/secure_closet/freezer", FreezerCloset);
 registerType("/obj/structure/sign", Sign);
 registerType("/obj/structure/falsewall", FalseWall);
 void Movable;

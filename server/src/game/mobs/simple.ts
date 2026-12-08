@@ -624,7 +624,14 @@ class SimpleAISubsystem extends Subsystem {
 }
 Master.add(new SimpleAISubsystem());
 
+/** /mob/living/simple_animal/cockroach: explosions are a terrible way to handle a cockroach */
+class Cockroach extends SimpleAnimal {
+  override type = "/mob/living/simple_animal/cockroach";
+  override exAct() {}
+}
+
 registerType("/mob/living/simple_animal", SimpleAnimal);
+registerType("/mob/living/simple_animal/cockroach", Cockroach);
 registerType("/mob/living/simple_animal/hostile", HostileAnimal);
 registerType("/mob/living/simple_animal/pet", Pet);
 registerType("/mob/living/simple_animal/hostile/retaliate", RetaliateAnimal);
