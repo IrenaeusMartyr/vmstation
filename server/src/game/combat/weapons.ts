@@ -367,8 +367,7 @@ export class Gun extends Item {
       user.toChat("<span class='warning'>Your fingers don't fit in the trigger guard!</span>");
       return false;
     }
-    // TRAIT_NOGUNS (highlanders)
-    if (user instanceof Living && user.hasTrait("noguns" as Trait)) {
+    if (user instanceof Living && user.hasTrait(Trait.NoGuns)) {
       user.toChat("<span class='warning'>You can't bring yourself to use a ranged weapon!</span>");
       return false;
     }

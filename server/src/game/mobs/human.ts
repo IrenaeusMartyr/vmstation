@@ -1314,6 +1314,12 @@ export class Human extends Carbon {
     this.iconState = "";
   }
 
+  /** check_block(): the mind's art, a roll at its block chance, and throw mode, while able (a grab doesn't stop it) */
+  override checkBlock(): boolean {
+    const art = this.mind?.martialArt;
+    return !!art && prob(art.blockChance) && art.canUse(this) && this.throwMode && !this.incapacitated(false, true);
+  }
+
   // ---- interaction (being clicked by someone with an empty hand) ----
   /** CtrlClick(): another human standing next to us grabs us the species' way (a block, their art's grab, or a pull) */
   override ctrlClick(user: Mob) {

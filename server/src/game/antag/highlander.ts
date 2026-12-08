@@ -168,13 +168,20 @@ export class Highlander extends AntagDatum {
   override showNameInCheckAntagonists = true;
   override name = "highlander";
   sword: HighlanderClaymore | null = null;
+  override applyInnateEffects(mobOverride: Mob | null = null) {
+    const L = this.owner?.current ?? mobOverride;
+    if (L instanceof Living) L.traits.add(Trait.NoGuns, "highlander");
+  }
+  override removeInnateEffects(mobOverride: Mob | null = null) {
+    const L = this.owner?.current ?? mobOverride;
+    if (L instanceof Living) L.traits.delete(Trait.NoGuns, "highlander");
+  }
   override onGain() {
     const steal = new StealObjective(this.owner);
     steal.setTargetItem("/obj/item/disk/nuclear");
     const hijack = new HijackObjective(this.owner);
     hijack.explanationText = "Escape on the shuttle alone. Ensure that nobody else makes it out.";
     this.objectives.push(steal, hijack);
-    this.body?.traits.add("noguns" as Trait);
     this.giveEquipment();
     super.onGain();
   }

@@ -246,7 +246,7 @@ export class Mob extends Movable {
   }
 
   /** is there stuff that stops us doing anything (stunned, cuffed, dead...) */
-  incapacitated(ignoreRestraints = false): boolean {
+  incapacitated(ignoreRestraints = false, _ignoreGrab = false): boolean {
     return this.stat !== Stat.Conscious;
   }
 

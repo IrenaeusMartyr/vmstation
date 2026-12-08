@@ -12,8 +12,8 @@ import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Trait } from "../../engine/traits";
-import { martialBlocks } from "./martial";
 import { log, LogCategory } from "../../log";
+import { pTheir } from "../util";
 
 const e = escapeHtml;
 
@@ -80,8 +80,8 @@ export class ClassicBaton extends Item {
     }
     if (target instanceof Human) {
       if (target.checkShields(this, 0, `${user.name}'s ${this.name}`, "melee")) return;
-      if (martialBlocks(target)) {
-        target.visibleMessage(`<span class='danger'>${e(target.name)} blocks ${e(this.name)} and twists ${e(user.name)}'s arm behind their back!</span>`, "<span class='userdanger'>You block the attack!</span>");
+      if (target.checkBlock()) {
+        target.visibleMessage(`<span class='danger'>${e(target.name)} blocks ${e(this.name)} and twists ${e(user.name)}'s arm behind ${pTheir(user)} back!</span>`, "<span class='userdanger'>You block the attack!</span>");
         (user as Living).stun?.(40);
         return;
       }

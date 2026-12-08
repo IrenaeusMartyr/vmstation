@@ -97,4 +97,83 @@ test("martial arts", async () => {
   assert.ok(M.martialArtOf(C) instanceof M.KravMaga);
   kimp.activate();
   assert.ok(M.martialArtOf(C) instanceof M.CloseQuartersCooking, "back to cooking");
+
+  // The help verbs: CQC's own, the carp's, none for wrestling
+  const { runVerb } = await import("../src/game/verbs");
+  const heard: string[] = [];
+  const asPlayer = (mob: any) => ({ mob, toChat: (m: string) => heard.push(m), isMentor: () => false, checkRights: () => false }) as any;
+  runVerb(asPlayer(C), "CQC_help", {});
+  assert.equal(heard[0], "<b><i>You try to remember some of the basics of CQC.</i></b>", "the cook remembers the basics");
+  heard.length = 0;
+  runVerb(asPlayer(C), "sleeping_carp_help", {});
+  assert.equal(heard.length, 0, "the cook knows no carp");
+  runVerb(asPlayer(A), "sleeping_carp_help", {});
+  assert.ok(heard[0].includes("teachings of the Sleeping Carp"), "the carp student recalls the teachings");
+
+  // basic_hit: a zero roll misses, a roll at the stun threshold knocks down
+  const E = world.spawn<any>("/mob/living/carbon/human", floor);
+  mindOf(E);
+  const pf = new M.PlasmaFist();
+  pf.teach(E);
+  fresh();
+  const sp = E.species;
+  const [lo, hi, thr] = [sp.punchDamageLow, sp.punchDamageHigh, sp.punchStunThreshold];
+  sp.punchDamageLow = sp.punchDamageHigh = 0;
+  assert.equal(pf.basicHit(E, D), false, "a zero roll misses");
+  assert.equal(D.getBruteLoss(), 0);
+  sp.punchDamageLow = sp.punchDamageHigh = thr;
+  assert.equal(pf.basicHit(E, D), true);
+  assert.ok(D.getBruteLoss() > 0 && D.knockdownUntil > Date.now(), "a hit at the threshold knocks them down");
+  [sp.punchDamageLow, sp.punchDamageHigh] = [lo, hi];
+
+  // The carp's grab is aggressive at once, dropping what they hold
+  fresh();
+  A.stopPulling();
+  const toolbox = world.spawn<any>("/obj/item/storage/toolbox/mechanical", floor);
+  D.putInHand(toolbox, D.activeHand);
+  A.intent = Intent.Grab;
+  M.martialArtOf(A)!.resetStreak(null);
+  D.attackHand(A);
+  assert.equal(A.pulling, D);
+  assert.equal(A.grabState, 1, "carp grab is aggressive");
+  assert.ok(!D.held.includes(toolbox), "they dropped the toolbox");
+  A.stopPulling();
+
+  // A pacifist won't harm with an art either
+  const { Trait } = await import("../src/engine/traits");
+  fresh();
+  E.traits.add(Trait.Pacifism, "test");
+  E.intent = Intent.Harm;
+  D.attackHand(E);
+  assert.equal(D.getBruteLoss(), 0, "pacifist plasma fist does nothing");
+  E.traits.delete(Trait.Pacifism, "test");
+
+  // check_block: a braced CQC user blocks a weapon outright
+  const blocker = world.spawn<any>("/mob/living/carbon/human", floor);
+  mindOf(blocker);
+  new M.CQC().teach(blocker);
+  blocker.throwMode = true;
+  M.martialArtOf(blocker)!.blockChance = 100;
+  const blade = world.spawn<any>("/obj/item/kitchen/knife", floor);
+  blocker.attackedBy(blade, D);
+  assert.equal(blocker.getBruteLoss(), 0, "the knife was blocked");
+
+  // Wrestling: the buttons only set the next move, with their own words
+  const W = world.spawn<any>("/mob/living/carbon/human", floor);
+  mindOf(W);
+  const wr = new M.Wrestling();
+  wr.teach(W);
+  const said: string[] = [];
+  W.toChat = (m: string) => said.push(m);
+  W.visibleMessage = (_o: string, self: string) => said.push(self);
+  wr.stance(W, "slam", "");
+  wr.stance(W, "slam", "");
+  assert.equal(wr.streak, "slam", "pressing again doesn't clear it");
+  assert.ok(said.includes("<b><i>Your next attack will be a BODY SLAM.</i></b>"));
+  // A slam needs a cinch
+  wr.streak = "slam";
+  W.intent = Intent.Harm;
+  fresh();
+  D.attackHand(W);
+  assert.ok(said.some((m) => m.includes("in a cinch!")), "no cinch, no slam");
 });

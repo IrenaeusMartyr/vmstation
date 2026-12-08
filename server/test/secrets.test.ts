@@ -110,7 +110,7 @@ test("secrets panel", async () => {
   assert.ok(h.mind?.hasAntagDatum(Highlander), "a highlander");
   assert.ok(h.held.some((i: any) => i?.isType("/obj/item/claymore/highlander")), "claymore in hand");
   assert.ok(h.slots.w_uniform?.isType("/obj/item/clothing/under/costume/kilt/highlander"), "kilt");
-  assert.ok(h.hasTrait("noguns"));
+  assert.ok(h.hasTrait("no_guns"), "TRAIT_NOGUNS");
   const sword: any = h.held.find((i: any) => i?.isType("/obj/item/claymore/highlander"));
   sword.addNotch(h);
   assert.equal(sword.name, "notched claymore");

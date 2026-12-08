@@ -39,6 +39,8 @@ export enum Trait {
   Clumsy = "clumsy",
   Dumb = "dumb",
   Pacifism = "pacifism",
+  /** TRAIT_NOGUNS: can't fire a gun (highlanders, the sleeping carp) */
+  NoGuns = "no_guns",
   GrabWeakness = "grab_weakness",
   Hulk = "hulk",
   Dwarf = "dwarf",

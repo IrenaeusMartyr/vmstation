@@ -428,12 +428,12 @@ export class Living extends Mob {
     for (const h of this.held) if (h) this.dropItem(h);
   }
 
-  override incapacitated(ignoreRestraints = false) {
+  override incapacitated(ignoreRestraints = false, ignoreGrab = false) {
     const now = Date.now();
     if (this.stat !== Stat.Conscious) return true;
     if (this.stasisFrom) return true;
     if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now) return true;
-    if (!ignoreRestraints && this.restrained()) return true;
+    if (!ignoreRestraints && this.restrained(ignoreGrab)) return true;
     return false;
   }
 
@@ -1039,6 +1039,10 @@ export class Living extends Mob {
 
   // ---- combat ----
   /** Original check_shields: anything we're holding with a block chance might stop it. kind: melee/unarmed/thrown/projectile */
+  /** check_block(): a martial artist braced on throw mode may block; only humans know martial arts */
+  checkBlock(): boolean {
+    return false;
+  }
   checkShields(by: Atom, damage: number, text: string, kind: "melee" | "unarmed" | "thrown" | "projectile", armourPenetration = 0): boolean {
     if (this.stat !== Stat.Conscious || this.incapacitated()) return false;
     const mod = Math.round(damage / -3);
@@ -1091,6 +1095,10 @@ export class Living extends Mob {
     if (item.force > 0 && user !== this && this.checkShields(user, item.force, `the ${escapeHtml(item.name)}`, "melee", item.armourPenetration)) {
       user.doAttackAnimation(this, item);
       user.changeNextMove(8);
+      return;
+    }
+    if (this.checkBlock()) {
+      this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} blocks ${escapeHtml(item.name)}!</span>`, `<span class='userdanger'>You block ${escapeHtml(item.name)}!</span>`);
       return;
     }
     // send_item_attack_message(): a harmless item is only remarked on if it has attack verbs
