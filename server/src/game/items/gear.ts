@@ -588,12 +588,19 @@ export class Doomslayer extends Chainsaw {
 export class Lighter extends Item {
   override type = "/obj/item/lighter";
   lit = false;
-  override attackSelf(user: Mob) {
-    this.lit = !this.lit;
-    this.lightRange = this.lit ? 1 : 0;
+  /** set_lit(): a lit lighter burns what it hits */
+  setLit(lit: boolean) {
+    this.lit = lit;
+    this.force = lit ? 5 : 0;
+    this.damtype = lit ? "fire" : "brute";
+    this.hitSound = lit ? "sound/items/welder.ogg" : "swing_hit";
+    this.lightRange = lit ? 1 : 0;
     this.lightColor = "#ffcc66";
     const base = this.iconState.replace(/_on$/, "");
-    this.iconState = this.lit ? `${base}_on` : base;
+    this.iconState = lit ? `${base}_on` : base;
+  }
+  override attackSelf(user: Mob) {
+    this.setLit(!this.lit);
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.lit ? "lights" : "snuffs"} ${escapeHtml(this.name)}.</span>`);
   }
 }

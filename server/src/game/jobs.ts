@@ -55,6 +55,8 @@ export class Job {
   readonly minimalPlayerAge: number;
   readonly displayOrder: number;
   readonly paycheck: number;
+  /** paycheck_department: the budget the paycheck comes from; vending machines of that department are free */
+  readonly paycheckDepartment: string;
   readonly isHead: boolean;
   readonly silicon: boolean;
   /** department_head: who's your boss (titles). The ID console uses it for demotions */
@@ -88,6 +90,7 @@ export class Job {
     this.minimalPlayerAge = Number(v.minimalPlayerAge ?? 0);
     this.displayOrder = Number(v.displayOrder ?? 0);
     this.paycheck = Number(v.paycheck ?? 5);
+    this.paycheckDepartment = String(v.paycheckDepartment ?? "CIV");
     this.isHead = COMMAND_POSITIONS.includes(this.title);
     this.silicon = NONHUMAN_POSITIONS.includes(this.title);
     this.departmentHead = strs(v.departmentHead);

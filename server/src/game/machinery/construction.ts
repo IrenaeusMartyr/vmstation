@@ -82,6 +82,8 @@ export interface BoardState {
   name: string;
   buildPath: string | null;
   req: Counts | null;
+  /** vendor boards: built off station, the machine it builds sells for free */
+  onstation: boolean;
   suction: boolean;
   transmit: boolean;
   targetDept: number;
@@ -92,6 +94,8 @@ export class Circuitboard extends Item {
   buildPath: unknown = null;
   /** vendor boards: the refill canister the chosen brand takes */
   reqOverride: Counts | null = null;
+  /** determines if the circuit board originated from a vendor off station or not */
+  onstation = true;
   /** dish drive boards */
   suction = true;
   transmit = true;
@@ -104,13 +108,14 @@ export class Circuitboard extends Item {
     return this.reqOverride ? { ...this.reqOverride } : reqOf(this.type);
   }
   saveState(): BoardState {
-    return { name: this.name, buildPath: this.build, req: this.reqOverride, suction: this.suction, transmit: this.transmit, targetDept: this.targetDept };
+    return { name: this.name, buildPath: this.build, req: this.reqOverride, onstation: this.onstation, suction: this.suction, transmit: this.transmit, targetDept: this.targetDept };
   }
   loadState(s: BoardState | undefined) {
     if (!s) return;
     this.name = s.name;
     this.buildPath = s.buildPath;
     this.reqOverride = s.req;
+    this.onstation = s.onstation;
     this.suction = s.suction;
     this.transmit = s.transmit;
     this.targetDept = s.targetDept;
@@ -212,7 +217,8 @@ export function componentParts(m: Machinery): Item[] {
   const board = m.circuit;
   if (board && board.startsWith("/obj/item/circuitboard/machine")) {
     const def = (initial<Record<string, unknown>>(board, "defComponents") ?? {}) as Record<string, unknown>;
-    for (const [path, n] of Object.entries(reqOf(board))) {
+    const req = (m.circuitState as BoardState | null)?.req ?? reqOf(board);
+    for (const [path, n] of Object.entries(req)) {
       if (!n) continue;
       const use = pathOf(def[path]) ?? path;
       if (!typeExists(use)) continue;
@@ -619,6 +625,8 @@ export class PartReplacer extends Storage {
   }
   /** Original exchange_parts: swap in anything better than what the machine has */
   exchange(m: Machinery, user: Mob) {
+    const own = m as Machinery & { exchangeParts?(user: Mob, W: PartReplacer): boolean };
+    if (own.exchangeParts) return own.exchangeParts(user, this);
     if (!m.circuit?.startsWith("/obj/item/circuitboard/machine")) return false;
     const inside = componentParts(m);
     if (!m.panelOpen && !this.fromDistance) {

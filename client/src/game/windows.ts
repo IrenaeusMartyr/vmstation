@@ -4,6 +4,7 @@ import type { UIWindowPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { paintPicture, type PictureData } from "./picture";
+import { iconImg } from "./icons";
 
 export interface WinCtx {
   id: string;
@@ -212,6 +213,8 @@ function browsePage(c: WinCtx) {
     canvas.style.imageRendering = "pixelated";
     void paintPicture(canvas, pic, 1);
   }
+  // get_asset_datum(/datum/asset/spritesheet/...): spans naming an icon and state get its 32x32 sprite
+  for (const span of page.querySelectorAll<HTMLElement>("span[data-icon]")) span.replaceWith(iconImg(span.dataset.icon!, span.dataset.state ?? "", { size: 32 }));
   c.body.append(page);
 }
 registerWindow("browse", browsePage);

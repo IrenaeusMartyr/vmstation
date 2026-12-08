@@ -188,15 +188,15 @@ class BrandIntelligence extends RoundEvent {
     }
     this.originMachine = pick(this.vendingMachines);
     this.vendingMachines.splice(this.vendingMachines.indexOf(this.originMachine), 1);
-    this.originMachine.shutUp = 0;
-    this.originMachine.shootInventory = 1;
+    this.originMachine.shutUp = false;
+    this.originMachine.shootInventory = true;
     this.announceToGhosts(this.originMachine);
   }
   override tick() {
     const origin = this.originMachine;
     // The original vending machine is gone, or its voice switch was flipped
     if (!origin || origin.destroyed || origin.shutUp) {
-      for (const saved of this.infectedMachines) saved.shootInventory = 0;
+      for (const saved of this.infectedMachines) saved.shootInventory = false;
       if (origin) {
         origin.speak("I am... vanquished. My people will remem...ber...meeee.");
         origin.visibleMessage(`${escapeHtml(origin.name)} beeps and seems lifeless.`);
@@ -227,8 +227,8 @@ class BrandIntelligence extends RoundEvent {
       const rebel = pick(this.vendingMachines);
       this.vendingMachines.splice(this.vendingMachines.indexOf(rebel), 1);
       this.infectedMachines.push(rebel);
-      rebel.shutUp = 0;
-      rebel.shootInventory = 1;
+      rebel.shutUp = false;
+      rebel.shootInventory = true;
       if (this.activeFor % 8 === 0) origin.speak(pick(RAMPANT_SPEECHES));
     }
   }

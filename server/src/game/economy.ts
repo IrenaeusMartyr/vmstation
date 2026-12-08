@@ -79,6 +79,15 @@ export function bankCardTalk(acc: Account, message: string) {
 }
 
 /** Take money from someone's id. Returns false if broke */
+/** bank_account/adjust_money(): a withdrawal the account can't cover changes nothing and fails */
+export function adjustMoney(acc: Account, amount: number): boolean {
+  if ((amount < 0 && acc.balance >= -amount) || amount > 0) {
+    acc.balance += amount;
+    return true;
+  }
+  return false;
+}
+
 export function charge(card: { account: number | null } | null, amount: number, what: string): boolean {
   if (amount <= 0) return true;
   const acc = getAccount(card?.account);
