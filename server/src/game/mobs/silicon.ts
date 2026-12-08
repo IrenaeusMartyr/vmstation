@@ -478,7 +478,7 @@ export class Silicon extends Living {
   /** :b binary chat between silicons */
   binarySay(text: string) {
     for (const p of world.players) {
-      if ((p.mob instanceof Silicon && p.mob.binarycheck()) || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, ChatType.Radio);
+      if ((p.mob as (Mob & { binarycheck?(): boolean }) | null)?.binarycheck?.() || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, ChatType.Radio);
     }
     log(LogCategory.Say, `BINARY ${this.ckey}/${this.name}: ${text}`);
   }

@@ -75,6 +75,10 @@ def parse_value(raw, defines=None):
         f = float(v)
         return int(f) if f.is_integer() and "." not in v and "e" not in v.lower() else f
     if v.startswith('"') and v.endswith('"') and len(v) >= 2:
+        # "a" + "b": constant strings joined with +
+        parts = [x.strip() for x in split_top(v, "+")]
+        if len(parts) > 1 and all(len(x) >= 2 and x.startswith('"') and x.endswith('"') for x in parts):
+            return "".join(unescape_dm(x[1:-1]) for x in parts)
         return unescape_dm(v[1:-1])
     if v.startswith('{"') and v.endswith('"}'):
         return unescape_dm(v[2:-2])

@@ -39,9 +39,11 @@ const BEE_POLLINATE_PEST_CHANCE = 33;
 const BEE_POLLINATE_POTENCY_CHANCE = 50;
 const THICKMATERIAL = 1 << 5;
 
-/** bee_friendly(): bees, podpeople, and anyone whose suit and hat are both thick */
+/** bee_friendly(): bees, drones, podpeople, and anyone whose suit and hat are both thick */
 export function beeFriendly(m: Mob): boolean {
   if (m instanceof Bee) return true;
+  // Why would bees pay attention to drones?
+  if (m.isType("/mob/living/simple_animal/drone")) return true;
   if (!(m instanceof Human)) return false;
   if (m.speciesId === "pod") return true;
   const suit = m.slots.wear_suit as (Item & { clothingFlags?: number }) | null;

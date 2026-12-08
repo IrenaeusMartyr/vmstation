@@ -40,9 +40,9 @@ function reverseDir(dir: number) {
   return d;
 }
 
-/** mob_negates_gravity(): magboots, flight and the like, or a cyborg's magpulse */
+/** mob_negates_gravity(): magboots, flight and the like, a cyborg's magpulse, or a drone */
 function negatesGravity(M: Mob) {
-  return !!(M as Mob & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.NegatesGravity) || !!(M as Mob & { magpulse?: boolean }).magpulse;
+  return !!(M as Mob & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.NegatesGravity) || !!(M as Mob & { magpulse?: boolean }).magpulse || !!(M as Mob & { mobNegatesGravity?(): boolean }).mobNegatesGravity?.();
 }
 
 /** /atom/movable/Process_Spacemove(): gravity, being pulled or thrown, being inside something, or a lattice nearby */

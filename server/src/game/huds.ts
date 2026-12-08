@@ -144,6 +144,10 @@ function diagOverlays(target: Atom, advanced = false): Overlay[] {
     add(target.stat === Stat.Dead ? "huddiagdead" : `huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
     add(target.stat === Stat.Conscious ? "hudstat" : target.stat === Stat.Unconscious ? "hudoffline" : "huddead2", 40.1);
     if (target instanceof Cyborg) add(battState(target.cell), 40.2);
+  } else if (target instanceof Living && target.isType("/mob/living/simple_animal/drone")) {
+    // drone/med_hud_set_health() and med_hud_set_status()
+    add(`huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
+    add(target.stat === Stat.Dead ? "huddead2" : target.incapacitated() ? "hudoffline" : "hudstat", 40.1);
   } else if (target instanceof Bot) {
     add(`huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
     add(target.on ? "hudstat" : target.stat ? "hudoffline" : "huddead2", 40.1);

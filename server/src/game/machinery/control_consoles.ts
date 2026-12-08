@@ -22,6 +22,9 @@ import { ionnum } from "../silicon/laws";
 import { Holochip } from "./slots";
 import { departmentBudgets } from "../economy";
 import { doSparks } from "../effects/effects";
+import { Drone, dronesList } from "../mobs/drone";
+import { messageAdmins } from "../announce";
+import { keyName, areaCoord } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import { Subsystem, Master } from "../../controllers/master";
@@ -71,11 +74,19 @@ export class RoboticsConsole extends Computer {
       }).join("<br><br>");
       html += "</div>";
     }
-    html += "<center><h2>Drones</h2></center><hr><center>No drone units detected within access parameters.</center>";
+    html += "<center><h2>Drones</h2></center>";
+    // Hacked drones and drones on other z-levels don't show
+    const drones = [...dronesList].filter((D) => !D.hacked && D.getTurf()?.z === this.z);
+    if (drones.length) {
+      html += "<div class='statusDisplay'>";
+      html += drones.map((D) => `<b>Name:</b> ${e(D.name)}<br><b>Status:</b> ${D.stat ? "Not Responding" : "Normal"}<br><b>Unit Controls:</b> ${link("killdrone", "(<font color=red><i>Destroy</i></font>)", { id: D.id })}`).join("<br><br>");
+      html += "</div>";
+    } else html += "<hr><center>No drone units detected within access parameters.</center>";
     return { html };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     const r = world.atoms.get(Number(params.id));
+    if (action === "killdrone") return r instanceof Drone && this.killDrone(user, r);
     if (!(r instanceof Cyborg)) return false;
     if (action === "magbot") {
       const hacker = (user instanceof Silicon && (user as Silicon & { hackSoftware?: boolean }).hackSoftware) || isAdminGhost(user);
@@ -102,6 +113,21 @@ export class RoboticsConsole extends Computer {
       return true;
     }
     return false;
+  }
+  /** killdrone: a drone that still answers to the station self-destructs */
+  killDrone(user: Mob, D: Drone): boolean {
+    if (!this.allowed(user)) return false;
+    if (D.hacked) {
+      user.toChat(`<span class='danger'>ERROR: ${e(D.name)} is not responding to external commands.</span>`);
+      return true;
+    }
+    const T = D.getTurf();
+    messageAdmins(`${keyName(user)} detonated ${keyName(D)} at ${T ? areaCoord(T) : "nowhere"}!`);
+    log(LogCategory.Game, `${keyName(user)} detonated ${keyName(D)}!`);
+    doSparks(3, D);
+    D.visibleMessage(`<span class='danger'>the ${e(D.name)} self destructs!</span>`);
+    D.gib();
+    return true;
   }
 }
 

@@ -17,6 +17,9 @@ import { Observer, notifyGhosts } from "../mobs/observer";
 import { registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { Cyborg } from "../mobs/silicon";
 import { HostileAnimal } from "../mobs/simple";
+import { Drone, droneShells, DroneSlot, droneNetConnect, droneNetDisconnect } from "../mobs/drone";
+import { holidayDroneHats } from "../holidays";
+import type { Player } from "../../net/player";
 import type { Projectile } from "../combat/weapons";
 import { defineStatus, applyStatus, statusEffects, removeStatus } from "../status_effects";
 import { registerUI } from "../ui";
@@ -289,6 +292,12 @@ export class HeraldsBeacon extends ClockworkStructure {
     }
     return out;
   }
+  /** attack_drone(): servant drones should stick to building */
+  attackDrone(user: Drone): boolean {
+    if (!isServant(user)) return this.attackHand(user);
+    user.toChat("<span class='warning'>You feel the omniscient gaze turn into a puzzled frown. Perhaps you should just stick to building.</span>");
+    return true;
+  }
   override attackHand(user: Mob) {
     if (!isServant(user)) return user.toChat(`<span class='notice'>You can tell how powerful ${e(this.name)} is; you know better than to touch it.</span>`), true;
     if (!this.available) return user.toChat(`<span class='danger'>You can no longer vote with ${e(this.name)}.</span>`), true;
@@ -342,9 +351,14 @@ export class EminenceSpire extends ClockworkStructure {
   nominee: Mob | "ghosts" | null = null;
   kingmaking = false;
   private timer = 0;
+  /** attack_drone(): servant drones should stick to building */
+  attackDrone(user: Drone): boolean {
+    if (!isServant(user)) return this.attackHand(user);
+    user.toChat("<span class='warning'>You feel the omniscient gaze turn into a puzzled frown. Perhaps you should just stick to building.</span>");
+    return true;
+  }
   override attackHand(user: Mob) {
     if (!isServant(user)) return user.toChat(`<span class='notice'>You can tell how powerful ${e(this.name)} is; you know better than to touch it.</span>`), true;
-    if (user instanceof Cogscarab) return user.toChat("<span class='warning'>You feel the omniscient gaze turn into a puzzled frown. Perhaps you should just stick to building.</span>"), true;
     if (this.kingmaking) return true;
     if (clockState.eminence && !clockState.eminence.destroyed) return user.toChat("<span class='warning'>There's already an Eminence!</span>"), true;
     if (!clockState.servantsActive) return user.toChat("<span class='warning'>The Ark isn't active!</span>"), true;
@@ -926,16 +940,37 @@ export class ConstructChassis extends ClockworkItem {
     if (this.destroyed) return void ghost.toChat("<span class='danger'>You were too late! Better luck next time.</span>");
     const t = this.getTurf();
     if (!t) return;
-    let type = this.constructType;
-    if (this.isType("/obj/item/clockwork/construct_chassis/cogscarab") && this.infiniteResources) type = "/mob/living/simple_animal/drone/cogscarab/ratvar";
+    this.preSpawn();
     this.visibleMessage(this.creationMessage);
-    const mob = world.spawn<Mob>(type, t);
+    const mob = world.spawn<Mob>(this.constructType, t);
     const player = [...world.players].find((p) => p.mob === ghost);
     player?.setMob(mob);
-    if (mob instanceof Cogscarab && this.infiniteResources) mob.fabricator.usesPower = false;
-    (mob as ClockworkMob | Cogscarab).login?.();
+    if (mob instanceof ClockworkMob) mob.login();
+    this.postSpawn(mob);
     ghost.qdel();
     this.qdel();
+  }
+  /** seasonal_hat: one holiday hat shared by every cogscarab, picked the first time one is made */
+  private static seasonalHat: string | null = null;
+  /** pre_spawn(): during rounds when they can't reach the station, cogscarabs get to experiment */
+  preSpawn() {
+    if (!this.isType("/obj/item/clockwork/construct_chassis/cogscarab")) return;
+    if (this.infiniteResources) this.constructType = "/mob/living/simple_animal/drone/cogscarab/ratvar";
+    if (!ConstructChassis.seasonalHat) {
+      const shell = droneShells.size > 0;
+      const hats = holidayDroneHats();
+      ConstructChassis.seasonalHat = shell && hats.length ? pick(hats) : "none";
+    }
+  }
+  /** post_spawn(): free building and scripture, and the holiday hat */
+  postSpawn(construct: Mob) {
+    if (!this.isType("/obj/item/clockwork/construct_chassis/cogscarab") || !this.infiniteResources) return;
+    for (const F of construct.getAllContents()) {
+      if (F instanceof ReplicaFabricator) F.usesPower = false;
+      if (F instanceof ClockworkSlab) F.noCost = true;
+    }
+    const hat = ConstructChassis.seasonalHat;
+    if (hat && hat !== "none" && construct instanceof Drone) construct.equipToSlotOrDel(world.spawn<Item>(hat, construct), DroneSlot.Head);
   }
 }
 registerUI("clockchassis", (p, _action, params) => {
@@ -1079,37 +1114,58 @@ world.events.on("mobProjectileHit", (target: Mob, p: Projectile, out: { deflect:
 });
 
 /** The cogscarab: a small brass builder with a fabricator built in */
-export class Cogscarab extends ClockworkMob {
+/** /mob/living/simple_animal/drone/cogscarab: Ratvar's builder drone, with a brass toolbox in its internal storage */
+export class Cogscarab extends Drone {
   override type = "/mob/living/simple_animal/drone/cogscarab";
-  fabricator!: ReplicaFabricator;
-  override playstyleString = "<b><span class='nezbere'>You are a cogscarab,</span> a tiny building construct of Ratvar. While you're weak and can't recite scripture, you have a replica fabricator that can create brass and convert objects.<br><br>Work with the servants of Ratvar to construct and maintain defenses at the City of Cogs. If there are no servants, use this time to experiment with base designs!</b>";
   override initialize() {
     super.initialize();
-    this.maxHealth = 50;
-    this.health = 50;
-    this.harmIntentDamage = 5;
-    this.meleeDamageLower = this.meleeDamageUpper = 5;
-    this.attacktext = "jabs";
     this.lightRange = 2;
     this.lightPower = 0.5;
-    this.fabricator = world.spawn<ReplicaFabricator>("/obj/item/clockwork/replica_fabricator/scarab", null);
-    this.fabricator.debug = this.isType("/mob/living/simple_animal/drone/cogscarab/admin");
-    if (this.fabricator.debug) this.fabricator.usesPower = false;
-    this.addAction({ id: "scarab_brass", name: "Fabricate Brass", icon: CLOCK_ICON, state: "replica_fabricator", bg: "bg_clock", use: () => this.fabricator.attackSelf(this) });
+    // We don't have free access
+    this.accessCard?.qdel();
+    this.accessCard = null;
   }
-  override destroy() {
-    this.fabricator?.qdel();
-    super.destroy();
-  }
-  override login() {
-    super.login();
+  /** Login(): a servant, if it isn't one already */
+  override possessedBy(player: Player) {
+    super.possessedBy(player);
+    addServant(this, true);
     this.toChat(`<b>You yourself are one of these servants, and will be able to utilize almost anything they can${clockState.ratvarAwakens ? "" : ", <i>excluding a clockwork slab</i>"}.</b>`);
   }
-  /** On harm intent it bites, otherwise it builds */
-  override unarmedAttackSpecial(target: Atom): boolean {
-    if (this.intent === "harm" || (target instanceof Living && !isServant(target) && target !== (this as Atom))) return super.unarmedAttackSpecial(target);
-    void this.fabricator.fabricate(target, this);
-    return true;
+  override binarycheck() {
+    return false;
+  }
+  /** alert_drones(): the Hierophant Network instead of the drone network */
+  override alertDrones(msg: string, deadCanHear = false) {
+    if (msg === droneNetConnect(this.name)) msg = `<span class='brass'><i>Hierophant Network:</i> ${e(this.name)} activated.</span>`;
+    else if (msg === droneNetDisconnect(this.name)) msg = `<span class='brass'><i>Hierophant Network:</i></span> <span class='alloy'>${e(this.name)} disabled.</span>`;
+    super.alertDrones(msg, deadCanHear);
+  }
+  override async tryReactivate(user: Living) {
+    if (!isServant(user)) return user.toChat(`<span class='warning'>You fiddle around with ${e(this.name)} to no avail.</span>`);
+    return super.tryReactivate(user);
+  }
+  /** can_use_guns() */
+  canUseGuns() {
+    return !!clockState.ratvarAwakens;
+  }
+  override getArmorEffectiveness() {
+    return clockState.ratvarAwakens ? 1 : super.getArmorEffectiveness();
+  }
+  override triggerAlarm() {}
+  override cancelAlarm() {}
+  /** We don't get hacked or care about it */
+  override updateDroneHack() {}
+  /** drone_chat(): over the Hierophant Network */
+  override droneChat(msg: string) {
+    titledHierophantMessage(this, msg, "nezbere", "brass", "Construct");
+  }
+  override ratvarAct() {
+    this.fullyHeal(true);
+  }
+  /** update_icons(): flipped over while incapacitated */
+  override updateIconState() {
+    if (this.stat !== Stat.Dead) this.iconState = this.incapacitated() ? `${this.visualAppearence}_flipped` : this.visualAppearence;
+    else this.iconState = `${this.visualAppearence}_dead`;
   }
 }
 

@@ -1023,8 +1023,14 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
   }
   if (a instanceof Observer) return true;
   if (a instanceof Living) {
+    // Drones have a ratvar_act() of their own: rebuilt as cogscarabs, or healed if they already are one
+    const drone = a as Living & { ratvarAct?(): void };
+    if (a.isType("/mob/living/simple_animal/drone") && drone.ratvarAct) {
+      drone.ratvarAct();
+      return false;
+    }
     if (a.hasTrait(Trait.Godmode) || isServant(a) || a.stat === Stat.Dead) return false;
-    if (a.isType("/mob/living/simple_animal/hostile/clockwork") || a.isType("/mob/living/simple_animal/drone/cogscarab")) return false;
+    if (a.isType("/mob/living/simple_animal/hostile/clockwork")) return false;
     a.toChat("<span class='userdanger'>A blinding light boils you alive! <i>Run!</i></span>");
     a.adjustFireStacks(20);
     a.igniteMob();

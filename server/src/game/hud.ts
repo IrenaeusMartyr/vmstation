@@ -6,7 +6,8 @@ import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
 import { meleeAttackChain } from "./click";
 import { world } from "../engine/world";
-import { Intent, NODROP } from "../engine/mob";
+import { Intent, NODROP, type Mob } from "../engine/mob";
+import { aIntentChange, IntentHotkey } from "./keybindings";
 import { moodOf } from "./mood";
 import { openLanguageMenu } from "./languages";
 
@@ -23,6 +24,8 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       const picked = INTENTS.find((x) => x === i);
       if (picked) mob.intent = picked;
       else if (i === "cycle") mob.intent = INTENTS[(INTENTS.indexOf(mob.intent) + 1) % 4];
+      // act_intent/Click(): the single-button selector steps to the mob's next intent
+      else if (i === "right") return aIntentChange(mob, IntentHotkey.Right);
       mob.updateHud();
       return;
     }
@@ -126,10 +129,14 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
   }
 }
 
+/** A mob with inventory slots besides its hands: humans, and drones with their hat and internal storage */
+type SlotWearer = Mob & { getSlot(slot: string): Item | null; slotOf(item: Item): string | null; equipToSlot(item: Item, slot: string): boolean };
+const isSlotWearer = (m: Mob | null): m is SlotWearer => !!m && typeof (m as Partial<SlotWearer>).getSlot === "function" && typeof (m as Partial<SlotWearer>).equipToSlot === "function";
+
 /** Clicking an inventory slot on the hud */
 function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   const mob = p.mob;
-  if (!(mob instanceof Human)) return;
+  if (!isSlotWearer(mob)) return;
   if (mob.incapacitated(true) && slot !== "l_hand" && slot !== "r_hand") return;
   const inSlot = mob.getSlot(slot);
   const held = mob.getActiveHeld();
@@ -191,7 +198,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   }
 }
 
-async function takeOff(mob: Human, item: Item) {
+async function takeOff(mob: SlotWearer, item: Item) {
   if (item.equipDelaySelf && !(await mob.doAfter(item.equipDelaySelf, item, { needHands: false }))) return;
   if (mob.slotOf(item) === null) return;
   if (mob.getActiveHeld()) return;

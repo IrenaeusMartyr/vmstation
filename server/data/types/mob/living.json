@@ -2774,7 +2774,7 @@
    ],
    "picked": false,
    "colour": "grey",
-   "laws": "1. You may not involve yourself in the matters of another being, even if such matters conflict with Law Two or Law Three, unless the other being is another Drone.\n\"+\"2. You may not harm any being, regardless of intent or circumstance.\n\"+\"3. Your goals are to actively build, maintain, repair, improve, and provide power to the best of your abilities within the facility that housed your activation.",
+   "laws": "1. You may not involve yourself in the matters of another being, even if such matters conflict with Law Two or Law Three, unless the other being is another Drone.\n2. You may not harm any being, regardless of intent or circumstance.\n3. Your goals are to actively build, maintain, repair, improve, and provide power to the best of your abilities within the facility that housed your activation.",
    "heavyEmpDamage": 25,
    "alarms": {
     "Atmosphere": [],
@@ -2786,7 +2786,7 @@
    },
    "visualAppearence": "drone_maint",
    "hacked": false,
-   "flavortext": "\n<big><span class='warning'>DO NOT INTERFERE WITH THE ROUND AS A DRONE OR YOU WILL BE DRONE BANNED</span></big>\n\"+\"<span class='notify'>Drones are a ghost role that are allowed to fix the station and build things. Interfering with the round as a drone is against the rules.</span>\n\"+\"<span class='notify'>Actions that constitute interference include, but are not limited to:</span>\n\"+\"<span class='notify'>     - Interacting with round critical objects (IDs, weapons, contraband, powersinks, bombs, etc.)</span>\n\"+\"<span class='notify'>     - Interacting with living beings (communication, attacking, healing, etc.)</span>\n\"+\"<span class='notify'>     - Interacting with non-living beings (dragging bodies, looting bodies, etc.)</span>\n\"+\"<span class='warning'>These rules are at admin discretion and will be heavily enforced.</span>\n\"+\"<span class='warning'><u>If you do not have the regular drone laws, follow your laws to the best of your ability.</u></span>"
+   "flavortext": "\n<big><span class='warning'>DO NOT INTERFERE WITH THE ROUND AS A DRONE OR YOU WILL BE DRONE BANNED</span></big>\n<span class='notify'>Drones are a ghost role that are allowed to fix the station and build things. Interfering with the round as a drone is against the rules.</span>\n<span class='notify'>Actions that constitute interference include, but are not limited to:</span>\n<span class='notify'>     - Interacting with round critical objects (IDs, weapons, contraband, powersinks, bombs, etc.)</span>\n<span class='notify'>     - Interacting with living beings (communication, attacking, healing, etc.)</span>\n<span class='notify'>     - Interacting with non-living beings (dragging bodies, looting bodies, etc.)</span>\n<span class='warning'>These rules are at admin discretion and will be heavily enforced.</span>\n<span class='warning'><u>If you do not have the regular drone laws, follow your laws to the best of your ability.</u></span>"
   },
   "parent": "/mob/living/simple_animal"
  },
@@ -2912,7 +2912,7 @@
    ],
    "bubbleIcon": "syndibot",
    "heavyEmpDamage": 10,
-   "laws": "1. Interfere.\n\"+\"2. Kill.\n\"+\"3. Destroy.",
+   "laws": "1. Interfere.\n2. Kill.\n3. Destroy.",
    "defaultStorage": {
     "$type": "/obj/item/uplink"
    },

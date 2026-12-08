@@ -310,6 +310,51 @@ export class Hud {
         if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
       }
     }
+    if (d.kind === "dextrous") {
+      // datum/hud/dextrous (and dextrous/drone's internal storage and hat slots) in the player's ui style
+      const at = (key: string, loc: string, opts: { bg?: string | null; slot?: string; action?: string }) => {
+        const l = parseScreenLoc(loc, W, this.viewH());
+        if (!l) return null;
+        return this.addEl({ key, tx: l.tx, ox: l.ox, ty: l.ty, oy: l.oy, bg: opts.bg ?? null, slot: opts.slot, action: opts.action });
+      };
+      // ui_drone_drop and ui_drone_pull
+      const drop = at("drop", "CENTER+1:18,SOUTH:5", { bg: "act_drop", action: "drop" });
+      if (drop) this.draw(drop, UI, "act_drop");
+      const pull = at("pull", "CENTER+2:2,SOUTH:5", { bg: "pull", action: "pull" });
+      if (pull) this.draw(pull, UI, d.pulling ? "pull" : "pull0");
+      // build_hand_slots() at ui_hand_position(): the left hand right of centre, the right hand left of it
+      for (const [slot, loc, state] of [["l_hand", "CENTER:16,SOUTH:5", "hand_l"], ["r_hand", "CENTER-1:16,SOUTH:5", "hand_r"]] as const) {
+        const el = at(slot, loc, { bg: state, slot });
+        if (!el) continue;
+        this.draw(el, UI, state);
+        const s = d.slots?.find((q) => q.slot === slot);
+        if (s?.item) this.drawItem(el, s.item);
+        if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
+      }
+      // ui_swaphand_position()
+      const sw1 = at("swap1", "CENTER-1:16,SOUTH+1:5", { bg: "swap_1_m", action: "swap" });
+      if (sw1) this.draw(sw1, UI, "swap_1_m");
+      const sw2 = at("swap2", "CENTER:16,SOUTH+1:5", { bg: "swap_2", action: "swap" });
+      if (sw2) this.draw(sw2, UI, "swap_2");
+      // act_intent at ui_acti: a single button showing the current intent; clicking steps to the next one
+      const intent = at("intent", "EAST-3:24,SOUTH:5", { bg: d.intent ?? "help", action: "intentstep" });
+      if (intent) this.draw(intent, UI, d.intent ?? "help");
+      // ui_zonesel
+      const zone = at("zone", "EAST-1:28,SOUTH:5", { bg: "zone_sel", action: "zone" });
+      if (zone) {
+        this.draw(zone, UI, "zone_sel");
+        if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
+      }
+      // ui_drone_storage and ui_drone_head
+      for (const [slot, loc, state] of [["internal_storage", "CENTER-2:14,SOUTH:5", "suit_storage"], ["head", "CENTER-3:14,SOUTH:5", "mask"]] as const) {
+        const s = d.slots?.find((q) => q.slot === slot);
+        if (!s) continue;
+        const el = at(slot, loc, { bg: state, slot });
+        if (!el) continue;
+        this.draw(el, UI, state);
+        if (s.item) this.drawItem(el, s.item);
+      }
+    }
     if (d.kind === "ghost") {
       // datum/hud/ghost: jump to mob, orbit, re-enter corpse, teleport and pAI along the bottom, the language menu
       if (d.ghostButtons !== false) {
@@ -538,6 +583,9 @@ export class Hud {
       }
       case "zone":
         net.hud("zone", { zone: zoneAt(hit.lx, hit.ly, this.data.zone ?? "chest") });
+        return;
+      case "intentstep":
+        net.hud("intent", { intent: "right" });
         return;
       case undefined:
         return;

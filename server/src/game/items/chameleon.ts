@@ -5,12 +5,15 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
+import { Stat, NODROP } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
 import { registerUI } from "../ui";
 import { JOBS } from "../jobs";
 import { pick } from "../util";
+import { registerType } from "../../engine/registry";
+import { Clothing } from "./items";
+import { Drone, DroneSlot } from "../mobs/drone";
 
 const e = escapeHtml;
 const EMP_RANDOMISE_TIME = 300;
@@ -123,16 +126,76 @@ function worn(m: Mob): Item[] {
   return [...Object.values(slots), m.getActiveHeld(), m.getInactiveHeld()].filter((x): x is Item => !!x);
 }
 
+/** random_look(): a random disguise; with a user, only while they're conscious */
+function randomLook(item: Item, user: Mob | null = null) {
+  const k = kindOf(item);
+  if (!k) return;
+  if (user && user.stat !== Stat.Conscious) return;
+  const list = disguises(k[1], item.type);
+  if (list.length) disguiseAs(item, pick(list).path);
+}
+
+/**
+ * /obj/item/clothing/head/chameleon/drone: the holographic hat projector built into a drone. It can't be taken off,
+ * offers no protection, starts with a random look, and can switch to a mask and back
+ */
+class DroneCamogear extends Clothing {
+  override type = "/obj/item/clothing/head/chameleon/drone";
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+    randomLook(this);
+  }
+}
+/** /obj/item/clothing/mask/chameleon/drone: the same projector showing a mask, without the voice changer */
+class DroneCamomask extends DroneCamogear {
+  override type = "/obj/item/clothing/mask/chameleon/drone";
+  override attackSelf(user: Mob) {
+    user.toChat(`<span class='notice'>${e(this.name)} does not have a voice changer.</span>`);
+  }
+}
+
+/** datum/action/item_action/chameleon/drone/togglehatmask: swap the projected hat for a mask, or back */
+function toggleHatmaskAction(item: Item): MobAction {
+  const helm = item.isType("/obj/item/clothing/head/chameleon/drone");
+  return {
+    id: `camogear_toggle_${item.id}`,
+    name: "Toggle Headgear Mode",
+    icon: "icons/mob/actions/actions_silicon",
+    state: helm ? "drone_camogear_helm" : "drone_camogear_mask",
+    bg: "bg_default",
+    use: (m) => {
+      if (m.stat !== Stat.Conscious || !(m instanceof Drone)) return;
+      const newPath = helm ? "/obj/item/clothing/mask/chameleon/drone" : "/obj/item/clothing/head/chameleon/drone";
+      // Forced off, even though it can't be dropped
+      m.dropItemToGround(item);
+      item.qdel();
+      m.equipToSlot(world.spawn<Item>(newPath, m), DroneSlot.Head, true);
+    },
+  };
+}
+/** datum/action/item_action/chameleon/drone/randomise */
+function randomiseAction(item: Item): MobAction {
+  return { id: `camogear_random_${item.id}`, name: "Randomise Headgear", icon: "icons/mob/actions/actions_items", state: "random", bg: "bg_default", use: (m) => m.stat === Stat.Conscious && randomLook(item, m) };
+}
+const isCamogear = (item: Item) => item instanceof DroneCamogear;
+
 // Equipping or picking up chameleon gear gives the button; taking it off takes it away
 world.events.on("itemEquipped", (item: Item, user: Mob) => {
   const k = kindOf(item);
   if (!k) return;
   user.addAction(changeAction(item, k[2]));
   if (item.isType("/obj/item/clothing/under/chameleon")) user.addAction(outfitAction());
+  if (isCamogear(item)) {
+    user.addAction(toggleHatmaskAction(item));
+    user.addAction(randomiseAction(item));
+  }
 });
 world.events.on("itemUnequipped", (item: Item, user: Mob) => {
   if (!kindOf(item)) return;
   user.removeAction(`chameleon_${item.id}`);
+  user.removeAction(`camogear_toggle_${item.id}`);
+  user.removeAction(`camogear_random_${item.id}`);
   if (item.isType("/obj/item/clothing/under/chameleon") && !worn(user).some((i) => i.isType("/obj/item/clothing/under/chameleon"))) user.removeAction(OUTFIT_ACTION_ID);
 });
 
@@ -166,3 +229,6 @@ registerUI("chameleon", (p, action, params) => {
     applyOutfit(m, String(params.job));
   }
 });
+
+registerType("/obj/item/clothing/head/chameleon/drone", DroneCamogear);
+registerType("/obj/item/clothing/mask/chameleon/drone", DroneCamomask);

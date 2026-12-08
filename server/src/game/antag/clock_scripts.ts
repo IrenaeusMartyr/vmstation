@@ -21,11 +21,13 @@ import { applyStatus } from "../status_effects";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
-import { pick, prob, pThem, pTheyre } from "../util";
+import { aAn, pick, prob, pThem, pTheyre } from "../util";
+import { Drone } from "../mobs/drone";
+import { Toolbox } from "../items/fancy";
 import { SOUTH } from "@vmstation/shared";
 import { Stack } from "../items/items";
 import { Trait } from "../../engine/traits";
-import { initial } from "../../engine/typetree";
+import { initial, pathOf, resolvedVars } from "../../engine/typetree";
 import { ActionCheck, InnateAction, actionsOf } from "../action";
 import { isCultist } from "./cult";
 import {
@@ -56,8 +58,6 @@ interface Fabrication {
 /** How much a fabricator repairs each tick, and how many deciseconds each tick is */
 const FABRICATOR_REPAIR_PER_TICK = 4;
 const HEALTH_THRESHOLD_DEAD = -100;
-/** A name with "a" or "an" in front, as \\a gives it */
-const aAn = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${e(name)}`;
 
 /** consume_visual(): a beam where the fabricator eats something, if there's power for it */
 function consumeVisual(target: Atom, powerAmount: number) {
@@ -240,10 +240,13 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
     void fabricator.repairStructure(target, user);
     return true;
   }
-  // Cogscarabs mend themselves in one go
-  if (is("/mob/living/simple_animal/drone/cogscarab")) {
-    const scarab = target as Living;
-    if (scarab.stat === Stat.Dead) return true;
+  // Cogscarabs mend themselves in one go, and a dead one is reactivated
+  if (target instanceof Drone && is("/mob/living/simple_animal/drone/cogscarab")) {
+    const scarab = target;
+    if (scarab.stat === Stat.Dead) {
+      if (user instanceof Living) void scarab.tryReactivate(user);
+      return true;
+    }
     if (scarab.health === scarab.maxHealth) return false;
     if (!scarab.hasTrait(Trait.Godmode)) void fabricator.repairScarab(scarab, user);
     return true;
@@ -1543,3 +1546,20 @@ registerType("/obj/item/clothing/gloves/clockwork", ClockworkArmor);
 registerType("/obj/item/clothing/shoes/clockwork", ClockworkArmor);
 registerType("/obj/item/clockwork/weapon/ratvarian_spear", RatvarianSpear);
 registerType("/obj/effect/clockwork/spatial_gateway", SpatialGateway);
+
+/**
+ * /obj/item/storage/toolbox/brass: a brass box of up to 28 tools. The prefilled ones come with a replica fabricator
+ * and brass tools, and the ones made while Ratvar walks add a slab
+ */
+export class BrassToolbox extends Toolbox {
+  override type = "/obj/item/storage/toolbox/brass";
+  override populate() {
+    const v = resolvedVars(this.type);
+    const fabricator = pathOf(v.fabricatorType);
+    if (this.isType("/obj/item/storage/toolbox/brass/prefilled") && fabricator) world.spawn(fabricator, this);
+    super.populate();
+    const slab = pathOf(v.slabType);
+    if (this.isType("/obj/item/storage/toolbox/brass/prefilled/ratvar") && slab) world.spawn(slab, this);
+  }
+}
+registerType("/obj/item/storage/toolbox/brass", BrassToolbox);

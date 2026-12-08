@@ -93,14 +93,16 @@ test("clockwork applications", async () => {
   assert.ok(player.mob instanceof ap.Marauder && cc.isServant(player.mob), "a new marauder serves");
   (world.players as any).delete?.(player);
 
-  // A cogscarab builds with its fabricator
+  // A cogscarab builds with the fabricator from its brass toolbox
   const scarab = world.spawn<any>("/mob/living/simple_animal/drone/cogscarab", at(5));
   scarab.ckey = "scarab";
   scarab.client = stub();
   scarab.doAfter = async () => true;
-  scarab.login();
+  scarab.possessedBy(fakePlayer(scarab, "scarab"));
   assert.ok(cc.isServant(scarab), "a servant");
-  scarab.unarmedAttackSpecial(at(5));
+  const fabricator = scarab.internalStorage.contents.find((c: any) => c.isType("/obj/item/clockwork/replica_fabricator"));
+  scarab.putInActiveHand(fabricator);
+  fabricator.preAttack(at(5), scarab);
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(at(5).isType("/turf/open/floor/clockwork"), "brass floor");
 

@@ -113,6 +113,7 @@ import "./items/paperwork";
 import "./items/library";
 import "./mobs/simple";
 import "./mobs/slime";
+import "./mobs/drone";
 import "./research/xenobiology";
 import "./research/crossbreeding";
 import "./research/crossbreeding_more";

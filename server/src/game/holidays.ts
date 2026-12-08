@@ -8,7 +8,7 @@ import { Mob, Stat } from "../engine/mob";
 import { Trait } from "../engine/traits";
 import { Item } from "../engine/item";
 import { registerType } from "../engine/registry";
-import { subtypesOf, resolvedVars, initial } from "../engine/typetree";
+import { subtypesOf, resolvedVars, initial, pathOf } from "../engine/typetree";
 import { settings } from "../config";
 import { Effect } from "./effects/effects";
 import { Human } from "./mobs/human";
@@ -40,7 +40,7 @@ export const VALENTINES = "Valentine's Day";
 export const APRIL_FOOLS = "April Fool's Day";
 
 // ---- which days are holidays ----
-interface HolidayDef { path: string; name: string; beginDay: number; beginMonth: number; endDay: number; endMonth: number; beginWeek: number; beginWeekday: string; always: boolean }
+interface HolidayDef { path: string; name: string; beginDay: number; beginMonth: number; endDay: number; endMonth: number; beginWeek: number; beginWeekday: string; always: boolean; droneHat?: string | null }
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /** Holidays whose dates aren't a simple day range */
 const SPECIAL: Record<string, (dd: number, mm: number, yy: number, ww: number, ddd: string, now: Date) => boolean> = {
@@ -70,6 +70,7 @@ function holidayDefs(): HolidayDef[] {
       beginWeek: Number(v.beginWeek) || 0,
       beginWeekday: typeof v.beginWeekday === "string" ? v.beginWeekday : "",
       always: !!v.alwaysCelebrate,
+      droneHat: pathOf(v.droneHat),
     };
   });
 }
@@ -107,6 +108,8 @@ export function holidays(now = new Date()): Map<string, HolidayDef> {
   return active;
 }
 export const isHoliday = (name: string) => holidays().has(name);
+/** build_seasonal_hats(): the hats today's holidays give drones that have none */
+export const holidayDroneHats = (): string[] => [...holidays().values()].map((h) => h.droneHat).filter((x): x is string => !!x);
 /** For tests and admins: celebrate something regardless of the date */
 export function forceHoliday(name: string) {
   const h = holidayDefs().find((x) => x.name === name);

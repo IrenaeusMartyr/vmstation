@@ -145,3 +145,8 @@ export function define<T = unknown>(name: string): T {
   if (!defines) defines = readJson(path.join(DATA, "types/_defines.json"));
   return defines![name] as T;
 }
+
+/** A type path var's path: a plain string, or the {$type} the extractor writes for a bare path */
+export function pathOf(v: unknown): string | null {
+  return typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null;
+}
