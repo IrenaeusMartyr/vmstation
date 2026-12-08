@@ -12,7 +12,7 @@ import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { OpenTurf } from "../turfs/turfs";
 import { newtonianMove } from "../mobs/spacemove";
-import { Item, SuicideDamage } from "../../engine/item";
+import { Item, SuicideDamage, type AttackType } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
@@ -563,7 +563,7 @@ export class Doomslayer extends Chainsaw {
   override type = "/obj/item/twohanded/required/chainsaw/doomslayer";
   override forceOn = 30;
 
-  hitReaction(owner: Living, _by: Atom, _text: string, _finalBlockChance: number, _damage: number, kind: string): boolean {
+  override hitReaction(owner: Mob, _by: Atom, _text: string, _finalBlockChance: number, _damage: number, kind: AttackType): boolean {
     if (kind !== "projectile") return false;
     owner.visibleMessage(`<span class='danger'>Ranged attacks just make ${escapeHtml(owner.name)} angrier!</span>`);
     this.playSound(pick(["sound/weapons/bulletflyby.ogg", "sound/weapons/bulletflyby2.ogg", "sound/weapons/bulletflyby3.ogg"]), 75, true);
@@ -586,6 +586,10 @@ export class Lighter extends Item {
     const base = this.iconState.replace(/_on$/, "");
     this.iconState = lit ? `${base}_on` : base;
   }
+  /** is_hot(): only lit */
+  override isHot(): number {
+    return this.lit ? this.heat : 0;
+  }
   override attackSelf(user: Mob) {
     this.setLit(!this.lit);
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.lit ? "lights" : "snuffs"} ${escapeHtml(this.name)}.</span>`);
@@ -598,6 +602,10 @@ export function isLitFlame(item: Item | null | undefined) {
 export class Cigarette extends Item {
   override type = "/obj/item/clothing/mask/cigarette";
   lit = false;
+  /** is_hot(): only lit */
+  override isHot(): number {
+    return this.lit ? this.heat : 0;
+  }
   smoketime = 180;
   iconOn = "cigon";
   iconOff = "cigoff";

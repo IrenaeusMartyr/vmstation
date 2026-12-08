@@ -6,7 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { Mob, NODROP, Stat } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, type AttackType } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
@@ -16,7 +16,7 @@ import { HostileAnimal } from "../mobs/simple";
 import { Flashlight } from "../items/items";
 import { TwoHanded } from "../items/gear";
 import { HoodedSuit } from "../items/clothing_toggles";
-import { BallisticGun, Bola, type Projectile } from "../combat/weapons";
+import { BallisticGun, Bola, REFLECT_NORMAL, type Projectile } from "../combat/weapons";
 import { beam } from "../effects/beam";
 import { ReagentMethod, registerReagent } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
@@ -31,6 +31,7 @@ import { pick, prob, rand } from "../util";
 import { isCultist } from "./cult";
 import { CultAction } from "./cult_action";
 import { antiMagicCheck } from "../combat/anti_magic";
+import { Shield } from "../combat/shields";
 import { isServant } from "./clockcult";
 import { Soulstone, ConstructShell, Construct, Shade } from "./constructs";
 
@@ -113,7 +114,6 @@ export class Dash {
 
 export class CultBastard extends Item {
   override type = "/obj/item/twohanded/required/cult_bastard";
-  blocksProjectiles = true;
   spinning = false;
   spinCooldown = 250;
   nextSpin = 0;
@@ -161,6 +161,7 @@ export class CultBastard extends Item {
     this.nextSpin = Date.now() + this.spinCooldown * 100;
     user.changeNextMove(50);
     this.spinning = true;
+    this.blockChance = 100;
     this.slowdown += 1.5;
     user.visibleMessage(`<span class='danger'>${e(user.name)} begins swinging the sword with inhuman strength!</span>`);
     user.playSound("sound/weapons/fwoosh.ogg", 75);
@@ -176,17 +177,28 @@ export class CultBastard extends Item {
     }
     user.addTimer(() => {
       this.spinning = false;
+      this.blockChance = 50;
       this.slowdown -= 1.5;
       user.color = oldColor;
       user.visibleMessage(`<span class='warning'>${e(user.name)}'s inhuman strength dissipates and the sword's runes grow cold!</span>`);
     }, 50);
   }
-  blockReaction() {
-    // While spinning, everything is turned aside
-    return this.spinning ? 50 : 0;
+  /** hit_reaction(): bullets deflected with a ricochet, blows parried */
+  override hitReaction(owner: Mob, _hitby: Atom, attackText: string, finalBlockChance: number, _damage: number, attackType: AttackType): boolean {
+    if (!prob(finalBlockChance)) return false;
+    if (attackType === "projectile") {
+      owner.visibleMessage(`<span class='danger'>${e(owner.name)} deflects ${attackText} with ${e(this.name)}!</span>`);
+      this.playSound(pick(RICOCHETS), 100, true);
+    } else {
+      this.playSound("sound/weapons/parry.ogg", 75, true);
+      owner.visibleMessage(`<span class='danger'>${e(owner.name)} parries ${attackText} with ${e(this.name)}!</span>`);
+    }
+    return true;
   }
-  onShieldBlock(owner: Living, _by: Atom, _damage: number) {
-    this.playSound(this.spinning ? pick(RICOCHETS) : "sound/weapons/parry.ogg", 75, true);
+  /** IsReflect(): spinning, energy bolts ricochet off it */
+  override isReflect(): boolean {
+    if (!this.spinning) return false;
+    this.playSound(pick(RICOCHETS), 100, true);
     return true;
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
@@ -250,9 +262,10 @@ export class CultShieldArmor extends HoodedSuit {
     super.equipped(user, slot);
     if (slot === "wear_suit") punishWearer(user, this);
   }
-  wornHitReaction(owner: Living, _by: Atom, text: string) {
+  /** hit_reaction(): each charge turns one attack aside */
+  override hitReaction(owner: Mob, _hitby: Atom, attackText: string): boolean {
     if (!this.currentCharges) return false;
-    owner.visibleMessage(`<span class='danger'>${text[0].toUpperCase()}${text.slice(1)} is deflected in a burst of blood-red sparks!</span>`);
+    owner.visibleMessage(`<span class='danger'>${attackText[0].toUpperCase()}${attackText.slice(1)} is deflected in a burst of blood-red sparks!</span>`);
     this.currentCharges--;
     world.spawn("/obj/effect/temp_visual/cult/sparks", owner.getTurf()!);
     if (!this.currentCharges) {
@@ -449,7 +462,6 @@ export class CultSpear extends TwoHanded {
   override type = "/obj/item/twohanded/cult_spear";
   override forceUnwielded = 17;
   override forceWielded = 24;
-  blocksProjectiles = true;
   spearAct: SpearAction | null = null;
   override destroy() {
     this.spearAct?.destroy();
@@ -459,12 +471,17 @@ export class CultSpear extends TwoHanded {
   override updateIconState() {
     this.iconState = `bloodspear${this.wielded ? 1 : 0}`;
   }
-  blockReaction() {
-    // Wielded, the block chance doubles
-    return this.wielded ? this.blockChance : 0;
-  }
-  onShieldBlock(_owner: Living, by: Atom) {
-    this.playSound(by.isType("/obj/item/projectile") ? pick(RICOCHETS) : "sound/weapons/parry.ogg", 100, true);
+  /** hit_reaction(): twice the chance wielded; bullets deflected with a ricochet, blows parried */
+  override hitReaction(owner: Mob, _hitby: Atom, attackText: string, finalBlockChance: number, _damage: number, attackType: AttackType): boolean {
+    if (this.wielded) finalBlockChance *= 2;
+    if (!prob(finalBlockChance)) return false;
+    if (attackType === "projectile") {
+      owner.visibleMessage(`<span class='danger'>${e(owner.name)} deflects ${attackText} with ${e(this.name)}!</span>`);
+      this.playSound(pick(RICOCHETS), 100, true);
+    } else {
+      this.playSound("sound/weapons/parry.ogg", 100, true);
+      owner.visibleMessage(`<span class='danger'>${e(owner.name)} parries ${attackText} with ${e(this.name)}!</span>`);
+    }
     return true;
   }
   /** throw_impact(): cultists catch it; an unbeliever who doesn't is knocked down, and it breaks */
@@ -701,49 +718,60 @@ export class BloodBeam extends Item {
 }
 
 // ---- the mirror shield ----
-export class MirrorShield extends Item {
+export class MirrorShield extends Shield {
   override type = "/obj/item/shield/mirror";
   illusions = 2;
-  blockReaction(owner: Living, by: Atom) {
-    if (!isCultist(owner)) {
-      if (prob(50)) {
-        const h = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.getTurf()!);
-        h.copyParent(owner, 100, 20, 5);
-        h.faction = ["cult"];
-        h.target = owner;
-        owner.toChat(`<span class='danger'><b>${e(this.name)} betrays you!</b></span>`);
+  /** hit_reaction(): a heavy bullet shatters it, energy bolts are left to its reflection, and each block sends out an
+   *  illusion of its cultist; in an unbeliever's hands it betrays them */
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    if (!(owner instanceof Living)) return false;
+    if (isCultist(owner)) {
+      if (hitby.isType("/obj/item/projectile")) {
+        const P = hitby as Projectile;
+        if ((P.damageType === "brute" || P.damageType === "fire") && P.damage >= 30) {
+          const T = owner.getTurf()!;
+          T.visibleMessage(`<span class='warning'>The sheer force from ${e(P.name)} shatters the mirror shield!</span>`);
+          world.spawn("/obj/effect/temp_visual/cult/sparks", T);
+          T.playSound("sound/effects/glassbr3.ogg", 100);
+          owner.paralyze(25);
+          this.qdel();
+          return false;
+        }
+        // To avoid reflection chance double-dipping with block chance
+        if (P.reflectable & REFLECT_NORMAL) return false;
       }
-      return false;
+      if (!super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType)) return false;
+      this.playSound("sound/weapons/parry.ogg", 100, true);
+      if (this.illusions > 0) {
+        this.illusions--;
+        this.addTimer(() => this.readd(), 450);
+        if (prob(60)) {
+          const M = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.loc);
+          M.faction = ["cult"];
+          M.copyParent(owner, 70, 10, 5);
+          M.moveToDelay = owner.movementDelay();
+        } else {
+          const E = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion/escape", owner.loc);
+          E.copyParent(owner, 70, 10);
+          E.giveTarget(owner);
+          E.goto(owner, owner.movementDelay(), E.minimumDistance);
+        }
+      }
+      return true;
     }
-    const p = by as Atom & { damage?: number; damageType?: string; reflectable?: number };
-    if (by.isType("/obj/item/projectile") && (p.damageType === "brute" || p.damageType === "burn") && (p.damage ?? 0) >= 30) {
-      const t = owner.getTurf()!;
-      t.visibleMessage(`<span class='warning'>The sheer force from ${e(by.name)} shatters the mirror shield!</span>`);
-      world.spawn("/obj/effect/temp_visual/cult/sparks", t);
-      t.playSound("sound/effects/glassbr3.ogg", 100);
-      owner.paralyze(25);
-      owner.unequip(this, true);
-      this.qdel();
-      return false;
+    if (prob(50)) {
+      const H = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.loc);
+      H.copyParent(owner, 100, 20, 5);
+      H.faction = ["cult"];
+      H.giveTarget(owner);
+      H.moveToDelay = owner.movementDelay();
+      owner.toChat(`<span class='danger'><b>${e(this.name)} betrays you!</b></span>`);
     }
-    return 0;
+    return false;
   }
-  onShieldBlock(owner: Living) {
-    this.playSound("sound/weapons/parry.ogg", 100, true);
-    if (this.illusions > 0) {
-      this.illusions--;
-      this.addTimer(() => this.readd(), 450);
-      if (prob(60)) {
-        const m = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.getTurf()!);
-        m.faction = ["cult"];
-        m.copyParent(owner, 70, 10, 5);
-      } else {
-        const m = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion/escape", owner.getTurf()!);
-        m.copyParent(owner, 70, 10);
-        m.target = owner;
-      }
-    }
-    return true;
+  /** IsReflect(): its block chance to turn an energy bolt back */
+  override isReflect(): boolean {
+    return prob(this.blockChance);
   }
   readd() {
     this.illusions++;

@@ -1136,11 +1136,12 @@ export class LightPrism extends Structure {
 /** Adamantine armor: sometimes reflects what hits it */
 export class AdamantineArmor extends Clothing {
   override type = "/obj/item/clothing/suit/armor/heavy/adamantine";
+  hitReflectChance = 40;
+  /** IsReflect(): the chest and limbs, not the head or groin */
+  override isReflect(defZone: string | null): boolean {
+    return ["chest", "r_arm", "l_arm", "r_leg", "l_leg"].includes(defZone ?? "") && prob(this.hitReflectChance);
+  }
 }
-world.events.on("mobProjectileHit", (target: Mob, p: Projectile, out: { deflect: boolean; blocked: boolean }) => {
-  if (!(target instanceof Human) || !(target.slots.wear_suit instanceof AdamantineArmor)) return;
-  if (p.defZone !== "head" && prob(40)) out.deflect = true;
-});
 /** The transformed slime (burning black) can't split */
 export class TransformedSlime extends Slime {
   override type = "/mob/living/simple_animal/slime/transformedslime";

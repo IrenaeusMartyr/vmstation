@@ -12,7 +12,7 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, type AttackType } from "../../engine/item";
 import { Movable, type ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
@@ -412,8 +412,8 @@ export class HoloEsword extends Item {
     else this.itemColor = pick(["red", "blue", "green", "purple"]);
   }
   /** hit_reaction(): only blocks while lit */
-  blockReaction() {
-    return this.active ? 0 : false;
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    return this.active ? super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType) : false;
   }
   override attackSelf(user: Mob) {
     this.active = this.active ? 0 : 1;

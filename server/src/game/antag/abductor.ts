@@ -383,7 +383,11 @@ export class AbductorVest extends Item {
     }
   }
   /** hit_reaction() and IsReflect(): getting hit breaks the disguise */
-  hitReaction() {
+  override hitReaction(): boolean {
+    this.deactivateStealth();
+    return false;
+  }
+  override isReflect(): boolean {
     this.deactivateStealth();
     return false;
   }

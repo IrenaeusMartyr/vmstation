@@ -1,7 +1,7 @@
 // Guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
 // Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
 import { dirTo, turnDir } from "@vmstation/shared";
-import { Item, SuicideDamage, TRIGGER_GUARD_NORMAL } from "../../engine/item";
+import { Item, SuicideDamage, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
 import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
@@ -33,6 +33,10 @@ import { addFingerprint } from "../forensics";
 import { Igniter } from "../items/assembly";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { SSblackbox, FeedbackType } from "../blackbox";
+
+/** reflectable flags: REFLECT_NORMAL turns back off reflectors, REFLECT_FAKEPROJECTILE is the beam rifle's aiming beam */
+export const REFLECT_NORMAL = 1 << 0;
+export const REFLECT_FAKEPROJECTILE = 1 << 1;
 
 // ---- projectiles ----
 export class Projectile extends Obj {
@@ -74,6 +78,8 @@ export class Projectile extends Obj {
   /** The turf it was fired from */
   starting: Turf | null = null;
   armourPenetration = 0;
+  /** reflectable: REFLECT_NORMAL for beams and energy bolts a reflector turns back */
+  reflectable = 0;
   /** /obj/item/projectile/temp: pulls the target's body temperature towards this */
   temperature = 0;
   /** ricochets: how many times it has bounced, up to ricochets_max, each with ricochet_chance */
@@ -230,6 +236,28 @@ export class Projectile extends Obj {
   /** permutated: what it has already hit, never to be hit again */
   private readonly permutated = new Set<Atom>();
 
+  /** bullet_act()'s reflection: back towards somewhere near where it came from, give or take, now the reflector's shot.
+   *  Inside something (an open-canopy mech), that takes the hit instead. Returns true if it carries on */
+  reflectOff(target: Living): boolean {
+    target.visibleMessage(`<span class='danger'>The ${escapeHtml(this.name)} gets reflected by ${escapeHtml(target.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(this.name)} gets reflected by ${escapeHtml(target.name)}!</span>`);
+    if (!target.loc?.isTurf()) {
+      target.loc?.bulletAct(this);
+      return false;
+    }
+    if (this.starting) {
+      const offsets = [0, 0, 0, 0, 0, -1, 1, -2, 2];
+      const newX = this.starting.x + pick(offsets);
+      const newY = this.starting.y + pick(offsets);
+      this.original = world.turfAt(newX, newY, this.z);
+      this.starting = target.getTurf();
+      this.firer = target;
+      let newAngle = this.angle + rand(120, 240);
+      while (newAngle > 180) newAngle -= 360;
+      this.setAngle(newAngle);
+    }
+    return true;
+  }
+
   /** Returns true if the projectile carries on (deflected) */
   hit(target: Atom): boolean {
     // Bump(): a chance to ricochet off things that allow it, with a fresh but shorter range
@@ -246,7 +274,11 @@ export class Projectile extends Obj {
     }
     this.prehit(target);
     if (target instanceof Living) {
-      if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;
+      // Nobody blocks or reflects their own shot at themselves
+      if (!(this.original === target && this.firer === target)) {
+        if (this.reflectable & REFLECT_NORMAL && target.checkReflect(this.defZone)) return this.reflectOff(target);
+        if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;
+      }
       const out = { deflect: false, blocked: false, pierce: false };
       world.events.emit("mobProjectileHit", target, this, out);
       // Soaked up entirely (anti-magic against a magic bolt)
@@ -590,6 +622,40 @@ export class EnergyGun extends Gun {
   /** can_shoot(): enough charge for the selected shot */
   canShoot() {
     return !!this.cell && this.cell.charge >= this.eCost();
+  }
+
+  /** ignition_effect(): a burning shot lights it; a harmless one does nothing, and any other destroys it */
+  override ignitionEffect(A: Atom, user: Mob): string {
+    const casing = this.current();
+    if (!this.canShoot() || !casing) {
+      // shoot_with_empty_chamber() with nobody to tell
+      this.playSound(this.dryFireSound, 30, true);
+      return "";
+    }
+    const bb = projectilePathOf(casing);
+    if (!bb) return "";
+    const P = resolvedVars(bb) as { nodamage?: unknown; damage?: unknown; damageType?: unknown; hitsound?: unknown };
+    const fireSound = String(resolvedVars(casing).fireSound ?? this.fireSound);
+    const hitsound = typeof P.hitsound === "string" ? P.hitsound : null;
+    const damageType = String(P.damageType ?? "brute");
+    const sounds = () => {
+      user.playSound(fireSound, 50, true);
+      if (hitsound) user.playSound(hitsound, 50, true);
+      this.cell?.use(this.eCost());
+    };
+    if (P.nodamage || !Number(P.damage) || damageType === "stamina") {
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} tries to light ${pTheir(user)} ${escapeHtml(A.name)} with ${escapeHtml(this.name)}, but it doesn't do anything. Dumbass.</span>`);
+      sounds();
+      return "";
+    }
+    if (damageType !== "fire") {
+      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} tries to light ${pTheir(user)} ${escapeHtml(A.name)} with ${escapeHtml(this.name)}, but only succeeds in utterly destroying it. Dumbass.</span>`);
+      sounds();
+      A.qdel();
+      return "";
+    }
+    sounds();
+    return `<span class='danger'>${escapeHtml(user.name)} casually lights their ${escapeHtml(A.name)} with ${escapeHtml(this.name)}. Damn.</span>`;
   }
 
   /** suicide_act(): in the mouth, the face melts off; let go of it on the way and they choke */
@@ -1214,7 +1280,7 @@ export class Grenade extends Item {
     return this.attackHand(user);
   }
   /** hit_reaction(): a bullet has a chance of hitting the grenade instead, which sets it off */
-  hitReaction(owner: Living, hitby: Atom, attackText: string, _finalBlockChance: number, damage: number, attackType: string): boolean {
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, _finalBlockChance: number, damage: number, attackType: AttackType): boolean {
     const P = hitby as Atom & { damageType?: string };
     if (damage && attackType === "projectile" && P.damageType !== "stamina" && prob(15)) {
       owner.visibleMessage(`<span class='danger'>${attackText} hits ${escapeHtml(owner.name)}'s ${escapeHtml(this.name)}, setting it off! What a shot!</span>`);

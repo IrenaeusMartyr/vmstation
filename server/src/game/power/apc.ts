@@ -310,7 +310,7 @@ export class Apc extends PowerMachine implements UIHost {
   }
 
   /** handle_atom_del(): the cell was deleted from inside us */
-  handleAtomDel(A: Atom) {
+  override handleAtomDel(A: Atom) {
     if (A === this.cell) {
       this.cell = null;
       this.updateIcon();

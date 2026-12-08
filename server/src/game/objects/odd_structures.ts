@@ -14,7 +14,6 @@ import { Crate } from "../cargo/cargo";
 import { Human } from "../mobs/human";
 import { Reagents } from "../reagents/holder";
 import { registerUI } from "../ui";
-import { isLitFlame } from "../items/gear";
 import { explosion } from "../explosion";
 import { logBomber } from "../../admin/secrets_logs";
 import { log, LogCategory } from "../../log";
@@ -415,42 +414,54 @@ world.events.on("preAttackHand", (target: Atom, user: Mob, out: { handled: boole
 });
 
 // ---- the Cabin's firepit ----
+// Every change of state goes through toggleFirepit(), which flips `active` after it's been set, as in the original:
+// it starts out dark, lighting it or setting it on fire leaves it dark, and putting it out lights it
 export class Firepit extends Structure {
   override type = "/obj/structure/firepit";
   override density = false;
   active = true;
   override initialize() {
     super.initialize();
-    this.setActive(true);
-  }
-  setActive(on: boolean) {
-    this.active = on;
-    this.lightRange = on ? 8 : 0;
-    this.iconState = on ? "firepit-active" : "firepit";
-    this.updateIcon();
+    this.toggleFirepit();
   }
   override attackHand(user: Mob) {
-    if (this.active) this.setActive(false);
+    // interact()
+    if (this.active) {
+      this.active = false;
+      this.toggleFirepit();
+    }
     void user;
     return true;
   }
   override attackBy(item: Item, user: Mob) {
-    if (!this.active) {
-      if (isLitFlame(item)) {
-        this.visibleMessage(`<span class='notice'>${e(user.name)} lights ${e(this.name)} with ${e(item.name)}.</span>`);
-        this.setActive(true);
-        return true;
-      }
-      return super.attackBy(item, user);
+    if (this.active) {
+      item.fireAct(0, 0);
+      return true;
     }
-    item.fireAct(1000, 100);
+    const msg = item.ignitionEffect(this, user);
+    if (!msg) return super.attackBy(item, user);
+    this.active = true;
+    this.visibleMessage(msg);
+    this.toggleFirepit();
     return true;
   }
+  toggleFirepit() {
+    this.active = !this.active;
+    this.lightRange = this.active ? 8 : 0;
+    this.iconState = this.active ? "firepit-active" : "firepit";
+    this.updateIcon();
+  }
   extinguish() {
-    if (this.active) this.setActive(false);
+    if (this.active) {
+      this.active = false;
+      this.toggleFirepit();
+    }
   }
   override fireAct() {
-    if (!this.active) this.setActive(true);
+    if (!this.active) {
+      this.active = true;
+      this.toggleFirepit();
+    }
   }
 }
 registerType("/obj/structure/firepit", Firepit);

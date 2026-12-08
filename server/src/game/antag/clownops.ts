@@ -72,6 +72,10 @@ export class BananiumSword extends EnergySword {
     makeSlippery(this, 60, GALOSHES_DONT_HELP);
     setSlipperyEnabled(this, this.active);
   }
+  /** ignition_effect(): it lights nothing */
+  override ignitionEffect(): string {
+    return "";
+  }
   /** transform_weapon(): slippery only while lit */
   override transformWeapon(user: Mob, supressMessageText = false): boolean {
     super.transformWeapon(user, supressMessageText);

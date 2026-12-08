@@ -6,7 +6,7 @@ import { dirTo, ALL_DIRS } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, CLICK_CD_MELEE, type ClickParams } from "../../engine/mob";
 import type { Gloves } from "../items/items";
-import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL } from "../../engine/item";
+import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
@@ -1418,6 +1418,29 @@ export class Human extends Carbon {
   override checkBlock(): boolean {
     const art = this.mind?.martialArt;
     return !!art && prob(art.blockChance) && art.canUse(this) && this.throwMode && !this.incapacitated(false, true);
+  }
+
+  /** check_shields(): each held item, then the suit and the uniform, gets a hit_reaction() with its block chance less the
+   *  armour penetration it doesn't match and a third of the damage; a shield that blocks may yet break (on_shield_block) */
+  override checkShields(by: Atom, damage: number, text = "the attack", kind: AttackType = "melee", armourPenetration = 0): boolean {
+    const modifier = Math.round(damage / -3);
+    const finalChance = (I: Item) => I.blockChance - Math.max(0, Math.min(100, (armourPenetration - I.armourPenetration) / 2)) + modifier;
+    for (const I of this.held) {
+      if (!I || I.isType("/obj/item/clothing")) continue;
+      if (I.hitReaction(this, by, text, finalChance(I), damage, kind)) {
+        const S = I as Item & { onShieldBlock?(owner: Human, by: Atom, text: string, damage: number, kind: AttackType): boolean };
+        if (I.isType("/obj/item/shield") && S.onShieldBlock) return S.onShieldBlock(this, by, text, damage, kind);
+        return true;
+      }
+    }
+    for (const worn of [this.slots.wear_suit, this.slots.w_uniform]) if (worn && worn.hitReaction(this, by, text, finalChance(worn), damage, kind)) return true;
+    return false;
+  }
+  /** check_reflect(): the suit, then anything held, may turn an energy projectile back */
+  override checkReflect(defZone: string | null): boolean {
+    if (this.slots.wear_suit?.isReflect(defZone)) return true;
+    for (const I of this.held) if (I?.isReflect(defZone)) return true;
+    return false;
   }
 
   // ---- interaction (being clicked by someone with an empty hand) ----

@@ -3,12 +3,16 @@ import type { Overlay } from "@vmstation/shared";
 import { Obj, CAN_BE_HIT, type AnimalAttacker } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
-import type { Atom } from "./atom";
+import { escapeHtml, type Atom } from "./atom";
 import type { Movable, ThrownThing } from "./movable";
 import { NODROP, NOBLUDGEON } from "./mob";
 import { Trait } from "./traits";
 import { world } from "./world";
 import { parentOf } from "./typetree";
+
+/** What check_shields() and hit_reaction() are told hit: MELEE_ATTACK, UNARMED_ATTACK, PROJECTILE_ATTACK,
+ *  THROWN_PROJECTILE_ATTACK and LEAP_ATTACK */
+export type AttackType = "melee" | "unarmed" | "projectile" | "thrown" | "leap";
 
 /**
  * Behaviour given to an item from outside its class, the way the original attached components (the hidden uplink
@@ -130,6 +134,25 @@ export class Item extends Obj {
   /** is_hot() */
   isHot(): number {
     return this.heat;
+  }
+
+  /** hit_reaction(): whether this, held or worn, stops an attack on its owner. The base rolls the final block chance
+   *  check_shields() worked out (block_chance less the armour penetration it doesn't match, less a third of the damage) */
+  hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, _damage: number, _attackType: AttackType): boolean {
+    world.events.emit("itemHitReact", this, owner, hitby, attackText, finalBlockChance);
+    if (Math.random() * 100 < finalBlockChance) {
+      owner.visibleMessage(`<span class='danger'>${escapeHtml(owner.name)} blocks ${attackText} with ${escapeHtml(this.name)}!</span>`);
+      return true;
+    }
+    return false;
+  }
+  /** ignition_effect(): what everyone sees when `user` lights `A` with this, or "" when it can't light anything */
+  ignitionEffect(A: Atom, user: Mob): string {
+    return this.isHot() ? `<span class='notice'>${escapeHtml(user.name)} lights ${escapeHtml(A.name)} with ${escapeHtml(this.name)}.</span>` : "";
+  }
+  /** IsReflect(): whether this, held or worn, turns an energy projectile hitting `defZone` back */
+  isReflect(_defZone: string | null): boolean {
+    return false;
   }
 
   /** Adjacent(): storage not on your person; an item in an item counts as where that item is, one level deep */

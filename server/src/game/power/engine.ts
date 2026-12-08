@@ -5,6 +5,7 @@
 // runs too hot. Damaged past its limit, it counts down and collapses into a singularity.
 import { LoopingSound } from "../looping_sound";
 import { world } from "../../engine/world";
+import { TimerFlag, type TimerId } from "../../engine/datum";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
@@ -145,6 +146,8 @@ export class Supermatter extends PowerMachine {
   takesDamage = true;
   producesGas = true;
   countdown: Countdown | null = null;
+  /** The pending countdown's timer, so a crystal that does without one (the supermatter sword's) can stop it */
+  countdownTimer: TimerId | null = null;
   isMainEngine = false;
   moveable = false;
   lastAccentSound = 0;
@@ -164,7 +167,7 @@ export class Supermatter extends PowerMachine {
     if (this.isType("/obj/machinery/power/supermatter_crystal/engine")) this.isMainEngine = true;
     this.iconState = this.baseIconState;
     SSair.atmosMachinery.add(this);
-    this.addTimer(() => (this.countdown = startCountdown(this, (a) => `${Math.round((a as Supermatter).getIntegrity())}%`, { color: "#00ff80", size: 1 })), 0);
+    this.countdownTimer = this.addTimer(() => (this.countdown = startCountdown(this, (a) => `${Math.round((a as Supermatter).getIntegrity())}%`, { color: "#00ff80", size: 1 })), 0, TimerFlag.Stoppable);
     this.radio = world.spawn<Radio>("/obj/item/radio", null);
     this.radio.forceMove(this);
     this.radio.channels.Engineering = true;
@@ -539,15 +542,15 @@ export class Supermatter extends PowerMachine {
     this.consume(am);
   }
 
-  /** Consume(): dust it, gain matter, and irradiate everyone in ten tiles */
-  consume(am: Movable) {
+  /** Consume(): dust it, gain matter, and irradiate everyone in ten tiles. With nothing, it only gains and irradiates */
+  consume(am: Movable | null = null) {
     if (am instanceof Living) {
       if (am.hasTrait(Trait.Godmode)) return;
       messageAdmins(`${this.name} has consumed ${keyName(am)}.`);
       investigateLog(this, `has consumed ${keyName(am)}.`, InvestigateSubject.Supermatter);
       am.dust();
       this.matterPower += 200;
-    } else if (am.isType("/obj/singularity")) return;
+    } else if (am?.isType("/obj/singularity")) return;
     else if (am instanceof Obj) {
       if (!(am instanceof Effect)) {
         const last = (am as Obj & { fingerprintslast?: string }).fingerprintslast;
@@ -562,7 +565,7 @@ export class Supermatter extends PowerMachine {
     const seen = new Set(world.mobsInView(this, 10));
     for (const a of world.inRange(this, 10)) {
       if (!(a instanceof Living)) continue;
-      investigateLog(this, `has irradiated ${keyName(a)} after consuming ${am.name}.`, InvestigateSubject.Supermatter);
+      investigateLog(this, `has irradiated ${keyName(a)} after consuming ${am?.name ?? ""}.`, InvestigateSubject.Supermatter);
       if (seen.has(a)) a.toChat(`<span class='danger'>As ${e(this.name)} slowly stops resonating, you find your skin covered in new radiation burns.</span>`);
       else a.toChat("<span class='italics'>You hear an unearthly ringing and notice your skin is covered in fresh radiation burns.</span>");
     }

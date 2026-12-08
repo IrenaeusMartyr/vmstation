@@ -46,6 +46,10 @@ const HIGHLANDER = "highlander";
 export class HighlanderClaymore extends Item {
   override type = "/obj/item/claymore/highlander";
   notches = 0;
+  /** IsReflect(): YOU THINK YOUR PUNY LASERS CAN STOP ME? */
+  override isReflect(): boolean {
+    return true;
+  }
   nukeDisk: Item | null = null;
   adminSpawned = false;
   override initialize() {

@@ -1,5 +1,6 @@
-// Smaller clothing behaviours: the ushanka's ear flaps, wigs you can restyle, the explorer gas mask, and the cake
-// hat, which can be lit. From clothing/head/misc_special.dm and mining/equipment/explorer_gear.dm.
+// Smaller clothing behaviours: the ushanka's ear flaps, wigs you can restyle, the explorer gas mask, the cake hat,
+// which can be lit, and the reflector vest. From clothing/head/misc_special.dm, mining/equipment/explorer_gear.dm and
+// clothing/suits/armor.dm.
 import { escapeHtml as e } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Item } from "../../engine/item";
@@ -14,7 +15,7 @@ import { accessories, hairState } from "../mobs/appearance_data";
 import { SSobj } from "../../controllers/subsystems";
 import { SSair } from "../atmos/air";
 import { registerUI } from "../ui";
-import { pick } from "../util";
+import { pick, prob } from "../util";
 
 /** The ushanka: ear flaps up or down */
 export class Ushanka extends Clothing {
@@ -142,7 +143,19 @@ export class CakeHat extends Hardhat {
   }
 }
 
+/** /obj/item/clothing/suit/armor/laserproof: the reflector vest turns back some of the energy that hits what it covers */
+export class ReflectorVest extends Clothing {
+  override type = "/obj/item/clothing/suit/armor/laserproof";
+  hitReflectChance = 40;
+  /** IsReflect(): shot where it isn't covering you, you don't get the reflection bonus */
+  override isReflect(defZone: string | null): boolean {
+    if (defZone !== "chest" && defZone !== "groin") return false;
+    return prob(this.hitReflectChance);
+  }
+}
+
 registerType("/obj/item/clothing/head/ushanka", Ushanka);
 registerType("/obj/item/clothing/head/wig", Wig);
 registerType("/obj/item/clothing/mask/gas/explorer", ExplorerMask);
 registerType("/obj/item/clothing/head/hardhat/cakehat", CakeHat);
+registerType("/obj/item/clothing/suit/armor/laserproof", ReflectorVest);

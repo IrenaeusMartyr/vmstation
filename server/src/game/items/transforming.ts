@@ -5,9 +5,9 @@
 // always-on energy blade. The cleaving saw (lavaland/necropolis_chests.dm) cleaves in an arc when open, attacks
 // rapidly when closed, and makes fauna bleed; the blood-drunk miner's own is a weaker one
 import { CARDINALS, turnDir } from "@vmstation/shared";
-import { makeBloodProof } from "../forensics";
+import { addFingerprint, makeBloodProof } from "../forensics";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
-import { Item, WEIGHT_CLASS_BULKY } from "../../engine/item";
+import { Item, WEIGHT_CLASS_BULKY, type AttackType } from "../../engine/item";
 import { CLICK_CD_MELEE, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
@@ -21,7 +21,7 @@ import { Living } from "../mobs/living";
 import { takeBodypartDamage } from "../mobs/bodyparts";
 import type { Cyborg } from "../mobs/silicon";
 import { addStacks, applyStatus, hasStatus } from "../status_effects";
-import { pick, prob } from "../util";
+import { pick, prob, pS, pTheir, pThey } from "../util";
 
 /** /obj/item/melee/transforming */
 export class TransformingWeapon extends Item {
@@ -167,6 +167,16 @@ export class EnergyWeapon extends TransformingWeapon {
   override isHot(): number {
     return this.active ? this.heat : 0;
   }
+
+  /** ignition_effect(): lit, a swing that just misses the nose */
+  override ignitionEffect(A: Atom, user: Mob): string {
+    if (!this.active) return "";
+    const inMouth = user instanceof Carbon && (user as Carbon & { slots?: Record<string, Item | null> }).slots?.wear_mask ? `, barely missing ${pTheir(user)} nose` : "";
+    const out = `<span class='warning'>${e(user.name)} swings ${pTheir(user)} ${e(this.name)}${inMouth}. ${pThey(user, true)} light${pS(user)} ${pTheir(user)} ${e(A.name)} in the process.</span>`;
+    if (this.hitsound) this.playSound(this.hitsound, this.getClampedVolume(), true, -1);
+    addFingerprint(this, user);
+    return out;
+  }
 }
 
 /** /obj/item/melee/transforming/energy/sword: its blade in its colour */
@@ -176,6 +186,10 @@ export class EnergySword extends EnergyWeapon {
     if (!super.transformWeapon(user, supressMessageText)) return false;
     if (this.active && this.itemColor) this.iconState = `sword${this.itemColor}`;
     return true;
+  }
+  /** hit_reaction(): only a lit blade parries */
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    return this.active ? super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType) : false;
   }
 }
 
@@ -198,6 +212,9 @@ export class CyborgEnergySword extends EnergySword {
 /** /obj/item/melee/transforming/energy/sword/cyborg/saw: the medical Syndicate cyborgs' saw, put away unlit */
 export class CyborgEnergySaw extends CyborgEnergySword {
   override type = "/obj/item/melee/transforming/energy/sword/cyborg/saw";
+  override hitReaction(): boolean {
+    return false;
+  }
   /** cyborg_unequip() */
   cyborgUnequip(user: Mob) {
     if (!this.active) return;

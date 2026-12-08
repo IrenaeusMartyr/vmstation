@@ -556,6 +556,8 @@ export class Atom extends Datum {
   entered(thing: Movable, oldLoc: Atom | null) {}
   /** Something left us */
   exited(thing: Movable, newLoc: Atom | null) {}
+  /** handle_atom_del(): something inside this is being deleted */
+  handleAtomDel(_A: Atom): void {}
 
   /** Called when a mob tries to put something in us via clicking with it */
   allowDrop(): boolean {

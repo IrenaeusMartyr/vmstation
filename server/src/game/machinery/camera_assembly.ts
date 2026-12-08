@@ -86,7 +86,7 @@ export class CameraAssembly extends Structure {
   }
 
   /** handle_atom_del(): an upgrade part was deleted */
-  handleAtomDel(A: Atom) {
+  override handleAtomDel(A: Atom) {
     const C = this.loc?.isType("/obj/machinery/camera") ? (this.loc as CameraLike) : null;
     if (A === this.xrayModule) {
       this.xrayModule = null;

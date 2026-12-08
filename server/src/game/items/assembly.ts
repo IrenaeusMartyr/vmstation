@@ -9,6 +9,7 @@ import { logSignaler } from "../../admin/secrets_logs";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
+import { addFingerprint } from "../forensics";
 import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
@@ -316,6 +317,13 @@ export class Igniter extends Assembly {
   }
   override attackSelf(_user: Mob) {
     this.activate();
+  }
+  /** ignition_effect(): a spark and it catches */
+  override ignitionEffect(A: Atom, user: Mob): string {
+    const out = `<span class='notice'>${escapeHtml(user.name)} fiddles with ${escapeHtml(this.name)}, and manages to light ${escapeHtml(A.name)}.</span>`;
+    this.activate();
+    addFingerprint(this, user);
+    return out;
   }
 }
 

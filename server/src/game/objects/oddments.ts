@@ -7,7 +7,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, type AttackType } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
@@ -93,9 +93,13 @@ export class ChairItem extends Item {
     else world.spawn("/obj/item/stack/rods", this.getTurf());
     this.qdel();
   }
-  /** Fend off fists */
-  blockReaction(_owner: Living, _by: Atom, kind: string): number | false {
-    return kind === "unarmed" ? this.hitReactionChance : false;
+  /** hit_reaction(): fend off fists */
+  override hitReaction(owner: Mob, _hitby: Atom, attackText: string, _finalBlockChance: number, _damage: number, attackType: AttackType): boolean {
+    if (attackType === "unarmed" && prob(this.hitReactionChance)) {
+      owner.visibleMessage(`<span class='danger'>${e(owner.name)} fends off ${attackText} with ${e(this.name)}!</span>`);
+      return true;
+    }
+    return false;
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity || !prob(this.breakChance)) return;

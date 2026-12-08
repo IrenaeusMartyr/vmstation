@@ -8,7 +8,7 @@ import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import { Intent, NODROP } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { Item } from "../../engine/item";
+import { Item, type AttackType } from "../../engine/item";
 import { dirOffset, dirTo } from "@vmstation/shared";
 import { Carbon, Human, type SlotName } from "../mobs/human";
 import { Living, GRAB_AGGRESSIVE } from "../mobs/living";
@@ -355,7 +355,7 @@ class ChangelingShield extends Shield implements GrownItem {
   }
 
   /** hit_reaction(): every attack wears it down, and it goes back into the arm when it's spent */
-  override blockReaction(owner: Living, by: Atom, kind: string): number | false {
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
     if (this.remainingUses < 1) {
       if (this.loc instanceof Human) {
         const H = this.loc;
@@ -366,7 +366,7 @@ class ChangelingShield extends Shield implements GrownItem {
       return false;
     }
     this.remainingUses--;
-    return super.blockReaction(owner, by, kind);
+    return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
   }
 
   override dropped(user: Mob) {

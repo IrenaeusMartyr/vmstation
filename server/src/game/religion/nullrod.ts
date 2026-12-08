@@ -4,7 +4,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP } from "../../engine/mob";
-import { Item, SuicideDamage } from "../../engine/item";
+import { Item, SuicideDamage, type AttackType } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { initial, subtypesOf } from "../../engine/typetree";
@@ -104,16 +104,19 @@ export class GodHand extends StuckNullRod {
   override type = "/obj/item/nullrod/godhand";
 }
 
-/** /obj/item/nullrod/staff: its shield shows in hand, and it blocks bolts as well as blows */
+/** /obj/item/nullrod/staff: its shield shows in hand */
 export class HolyStaff extends NullRod {
   override type = "/obj/item/nullrod/staff";
   shieldIcon = "shield-red";
-  blocksProjectiles = true;
 }
 
 /** /obj/item/nullrod/claymore: don't bring a sword to a gunfight */
 export class HolyClaymore extends NullRod {
   override type = "/obj/item/nullrod/claymore";
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    if (attackType === "projectile") finalBlockChance = 0;
+    return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
+  }
 }
 
 /** /obj/item/nullrod/scythe/talking: a ghost can wake as the blade's spirit, and name it */

@@ -38,13 +38,40 @@ test("shields", async () => {
     tele.attackSelf(guard);
     assert.ok(guard.checkShields(foe, 5, "the punch", "melee"), "extended, it blocks");
     guard.dropItem(tele);
-    // The energy shield reflects energy bolts while lit
+    // The energy shield blocks nothing, but reflects energy bolts while lit
     const es = world.spawn<any>("/obj/item/shield/energy", here);
     guard.putInHands(es);
+    assert.ok(!guard.checkReflect("chest"), "not while off");
     es.attackSelf(guard);
-    const out = { deflect: false };
-    world.events.emit("mobProjectileHit", guard, laser, out);
-    assert.ok(out.deflect, "reflected");
+    assert.ok(!guard.checkShields(foe, 5, "the punch", "melee"), "no blocking");
+    assert.ok(guard.checkReflect("chest"), "reflected");
+    guard.dropItem(es);
+    // Shields stop every leap and more thrown things
+    const buckler = world.spawn<any>("/obj/item/shield/riot/buckler", here);
+    guard.putInHands(buckler);
+    buckler.blockChance = 0;
+    Math.random = () => 0.99;
+    assert.ok(guard.checkShields(foe, 0, "the pounce", "leap"), "a leap is always stopped");
+    Math.random = () => 0;
+    guard.dropItem(buckler);
+    // The strobe shield goes off when it blocks, and takes a new bulb
+    const strobe = world.spawn<any>("/obj/item/shield/riot/flash", here);
+    guard.putInHands(strobe);
+    let flashed = 0;
+    const realActivate = strobe.embeddedFlash.activate.bind(strobe.embeddedFlash);
+    strobe.embeddedFlash.activate = () => (flashed++, realActivate());
+    assert.ok(guard.checkShields(foe, 5, "the punch", "melee"));
+    assert.equal(flashed, 1, "the bulb went off");
+    strobe.embeddedFlash.burntOut = true;
+    strobe.updateIcon();
+    assert.equal(strobe.iconState, "riot", "a dead bulb looks like a plain riot shield");
+    const bulb = world.spawn<any>("/obj/item/assembly/flash/handheld", here);
+    guard.putInHands(bulb);
+    guard.doAfter = async () => true;
+    strobe.attackBy(bulb, guard);
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(strobe.embeddedFlash, bulb, "new bulb");
+    assert.equal(strobe.iconState, "flashshield");
   } finally {
     Math.random = r;
   }

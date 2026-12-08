@@ -1,7 +1,7 @@
 // Flares and glowsticks (game/objects/items/devices/flashlight.dm). A flare is pulled once: it burns red and hot
 // for a quarter of an hour or so, lights fires, and then it's spent. A glowstick is cracked once and glows its
 // colour for about an hour
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -37,6 +37,11 @@ export class Flare extends Flashlight {
       return PROCESS_KILL;
     }
     return undefined;
+  }
+  /** ignition_effect(): only while it's burning */
+  override ignitionEffect(A: Atom, user: Mob): string {
+    if (!this.fuel || !this.on) return "";
+    return `<span class='notice'>${e(user.name)} lights ${e(A.name)} with ${e(this.name)} like a real badass.</span>`;
   }
   turnOff() {
     this.on = false;

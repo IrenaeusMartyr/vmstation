@@ -2,7 +2,7 @@
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, factionRef } from "../../engine/mob";
-import { Item, TRIGGER_GUARD_ALLOW_ALL } from "../../engine/item";
+import { Item, TRIGGER_GUARD_ALLOW_ALL, type AttackType } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
 import { Obj, type AnimalAttacker } from "../../engine/obj";
@@ -1111,36 +1111,16 @@ export class Living extends Mob {
   }
 
   // ---- combat ----
-  /** Original check_shields: anything we're holding with a block chance might stop it. kind: melee/unarmed/thrown/projectile */
   /** check_block(): a martial artist braced on throw mode may block; only humans know martial arts */
   checkBlock(): boolean {
     return false;
   }
-  checkShields(by: Atom, damage: number, text: string, kind: "melee" | "unarmed" | "thrown" | "projectile", armourPenetration = 0): boolean {
-    if (this.stat !== Stat.Conscious || this.incapacitated()) return false;
-    const mod = Math.round(damage / -3);
-    for (const i of this.held) {
-      // An item's own hit_reaction() (a grenade a bullet sets off)
-      const own = i as (Item & { hitReaction?(owner: Living, by: Atom, text: string, finalBlockChance: number, damage: number, kind: string): boolean }) | null;
-      if (own && !own.isType("/obj/item/clothing") && own.hitReaction?.(this, by, text, 0, damage, kind)) return true;
-      if (!i || (!i.blockChance && !(i as Item & { blockReaction?: unknown }).blockReaction) || i.isType("/obj/item/clothing")) continue;
-      // Energy weapons only block while lit, and only shields stop bullets
-      if ((i as Item & { active?: boolean }).active === false && i.isType("/obj/item/melee/transforming")) continue;
-      if (kind === "projectile" && !i.isType("/obj/item/shield") && !(i as Item & { blocksProjectiles?: boolean }).blocksProjectiles) continue;
-      // hit_reaction(): the item can refuse (false) or adjust its block chance (shields vs thrown things, beams through glass)
-      const reaction = (i as Item & { blockReaction?(owner: Living, by: Atom, kind: string): number | false }).blockReaction?.(this, by, kind);
-      if (reaction === false) continue;
-      const chance = i.blockChance + (reaction ?? 0) - Math.max(0, Math.min(100, (armourPenetration - i.armourPenetration) / 2)) + mod;
-      if (!prob(chance)) continue;
-      // on_shield_block(): a riot shield can be smashed by the blow it stops
-      if ((i as Item & { onShieldBlock?(owner: Living, by: Atom, damage: number): boolean }).onShieldBlock?.(this, by, damage) === false) continue;
-      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} blocks ${text} with ${escapeHtml(i.name)}!</span>`);
-      if (i.isType("/obj/item/shield")) this.playSound("sound/weapons/genhit.ogg", 50, true);
-      return true;
-    }
-    // Worn armour with its own hit_reaction() (the cult's empowered armour)
-    const suit = (this as Living & { slots?: Record<string, Item | null> }).slots?.wear_suit as (Item & { wornHitReaction?(owner: Living, by: Atom, text: string, kind: string): boolean }) | null | undefined;
-    if (suit?.wornHitReaction?.(this, by, text, kind)) return true;
+  /** check_shields(): only humans block, with what they hold and wear (mobs/human.ts) */
+  checkShields(_by: Atom, _damage: number, _text = "the attack", _kind: AttackType = "melee", _armourPenetration = 0): boolean {
+    return false;
+  }
+  /** check_reflect(): only humans turn energy projectiles back (mobs/human.ts) */
+  checkReflect(_defZone: string | null): boolean {
     return false;
   }
 

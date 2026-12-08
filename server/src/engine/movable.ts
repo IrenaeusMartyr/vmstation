@@ -611,6 +611,7 @@ export class Movable extends Atom {
   override destroy() {
     this.stopPulling();
     this.pulledBy?.stopPulling();
+    this.loc?.handleAtomDel(this);
     if (this.loc) this.setLoc(null, false);
     super.destroy();
   }

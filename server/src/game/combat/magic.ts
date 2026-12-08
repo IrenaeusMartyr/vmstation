@@ -10,7 +10,7 @@ import { getPolicy, PolicyKeyword } from "../policy";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, factionRef, type Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, type AttackType } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
@@ -118,6 +118,11 @@ export class ChaosStaff extends MagicGun {
 /** The spellblade cuts as well as it shoots */
 export class Spellblade extends MagicGun {
   override type = "/obj/item/gun/magic/staff/spellblade";
+  /** hit_reaction(): it parries blows, not bullets */
+  override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    if (attackType === "projectile") finalBlockChance = 0;
+    return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
+  }
 }
 
 export class Wand extends MagicGun {

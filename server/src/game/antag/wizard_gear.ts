@@ -117,7 +117,8 @@ export class ShieldedHardsuit extends Hardsuit {
     // The blood-red syndicate suit fits its jetpack in Initialize() rather than through the var
     if (this.isType("/obj/item/clothing/suit/space/hardsuit/shielded/syndi") && !this.suitJetpack) this.suitJetpack = world.spawn("/obj/item/tank/jetpack/suit", this) as ShieldedHardsuit["suitJetpack"];
   }
-  wornHitReaction(owner: Living, _by: Atom, text: string) {
+  /** hit_reaction(): each charge turns one attack aside in a shower of sparks, and recharging waits for a quiet spell */
+  override hitReaction(owner: Mob, _hitby: Atom, text: string): boolean {
     this.rechargeAt = Date.now() + this.rechargeDelay * 100;
     if (this.currentCharges <= 0) return false;
     doSparks(2, owner);

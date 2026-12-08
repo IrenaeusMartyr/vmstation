@@ -827,6 +827,11 @@ export class Welder extends Item {
   isOn() {
     return this.welding && this.fuel > 0;
   }
+  /** ignition_effect(): a lit welder lights it for one unit of fuel. use_tool() with no delay: the start check, then the fuel */
+  override ignitionEffect(A: Atom, user: Mob): string {
+    if (!this.toolStartCheck(user, 1) || !this.use(1)) return "";
+    return `<span class='notice'>${escapeHtml(user.name)} casually lights ${escapeHtml(A.name)} with ${escapeHtml(this.name)}, what a badass.</span>`;
+  }
   override attackSelf(user: Mob) {
     this.toggle(user);
   }

@@ -5,7 +5,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, ABSTRACT } from "../../engine/item";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
@@ -63,12 +63,6 @@ export class Showcase extends Structure {
   }
 }
 
-/** ignition_effect: what lights things, and how it reads */
-function ignites(item: Item, target: Atom, user: Mob): string | null {
-  if (item.heat <= 0) return null;
-  return `<span class='notice'>${e(user.name)} lights ${e(target.name)} with ${e(item.name)}.</span>`;
-}
-
 // ---- fireplaces ----
 const LOG_BURN_TIMER = 150, PAPER_BURN_TIMER = 5, MAXIMUM_BURN_TIMER = 3000;
 export class Fireplace extends Structure {
@@ -120,14 +114,24 @@ export class Fireplace extends Structure {
       item.qdel();
       return true;
     }
-    if (item.heat > 0) {
-      if (this.lit) return user.toChat("<span class='warning'>It's already lit!</span>"), true;
-      if (!this.fuelAdded) return user.toChat(`<span class='warning'>${e(this.name)} needs some fuel to burn!</span>`), true;
-      this.visibleMessage(ignites(item, this, user)!);
-      this.ignite();
-      return true;
-    }
+    if (this.tryLight(item, user)) return true;
     return super.attackBy(item, user);
+  }
+  /** try_light(): told off when it's lit or has no fuel, whatever it's hit with; lit by anything with an ignition effect */
+  tryLight(item: Item, user: Mob): boolean {
+    if (this.lit) {
+      user.toChat("<span class='warning'>It's already lit!</span>");
+      return false;
+    }
+    if (!this.fuelAdded) {
+      user.toChat(`<span class='warning'>${e(this.name)} needs some fuel to burn!</span>`);
+      return false;
+    }
+    const msg = item.ignitionEffect(this, user);
+    if (!msg) return false;
+    this.visibleMessage(msg);
+    this.ignite();
+    return true;
   }
   ignite() {
     this.lit = true;
@@ -216,16 +220,12 @@ export class Bonfire extends Structure {
       this.updateIcon();
       return true;
     }
-    if (item.heat > 0) {
-      this.startBurning();
-      return true;
-    }
-    if (this.grill && user.intent !== Intent.Harm) {
-      // Set it on the grill
-      if (user.unequip(item, true)) item.forceMove(this.getTurf());
-      return true;
-    }
-    return super.attackBy(item, user);
+    if (item.isHot()) this.startBurning();
+    if (!this.grill) return true;
+    if (user.intent === Intent.Harm || item.itemFlags & ABSTRACT) return super.attackBy(item, user);
+    // Set it on the grill
+    if (user.unequip(item, true)) item.forceMove(this.getTurf());
+    return true;
   }
   override attackHand(user: Mob) {
     const victim = this.buckledMobs[0] as Living | undefined;
