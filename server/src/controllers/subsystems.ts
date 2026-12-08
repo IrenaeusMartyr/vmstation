@@ -2,9 +2,6 @@
 import { Master, ProcessingSubsystem, Subsystem, PROCESS_KILL } from "./master";
 import { warn } from "../log";
 import { world } from "../engine/world";
-import type { Movable } from "../engine/movable";
-import { dirTo } from "@vmstation/shared";
-import type { Turf } from "../engine/turf";
 
 /** Moves mobs while their player holds a direction key. No prediction, server says where you are */
 class InputSubsystem extends Subsystem {
@@ -34,62 +31,19 @@ class DoAfterSubsystem extends Subsystem {
   }
 }
 
-/** Yeet physics. Things fly one tile per (1/speed) ticks until they hit something or run out of range */
+/** SSthrowing (controllers/subsystem/throwing.dm): every tick, each throw in flight moves on */
 class ThrowingSubsystem extends Subsystem {
   override name = "throwing";
   override wait = 0.5;
   override priority = 25;
-  get flying() {
-    return world.flying;
-  }
   override fire() {
-    for (const thing of [...this.flying]) {
-      const t = thing.throwing;
-      if (!t || thing.destroyed || !thing.loc?.isTurf()) {
-        this.flying.delete(thing);
-        thing.throwing = null;
+    for (const AM of [...world.flying]) {
+      if (AM.destroyed || !AM.throwing) {
+        world.flying.delete(AM);
         continue;
       }
-      if (t.paused) continue;
-      const steps = Math.max(1, Math.round(t.speed / 2));
-      for (let i = 0; i < steps && thing.throwing; i++) this.stepThrow(thing);
+      AM.throwing.tick();
     }
-  }
-  stepThrow(thing: Movable) {
-    const t = thing.throwing!;
-    const here = thing.loc as Turf;
-    if (here === t.target || t.range <= 0) return this.land(thing, null);
-    const dir = dirTo(here.x, here.y, t.target.x, t.target.y);
-    const next = here.getStep(dir);
-    if (!next) return this.land(thing, null);
-    const blocker = next.blockerFor(thing, here);
-    if (blocker) return this.land(thing, blocker);
-    // hit any mob standing in the way that isn't the thrower
-    thing.glideMs = 50;
-    const oldLoc = thing.loc;
-    thing.setLoc(next, true);
-    void oldLoc;
-    t.range--;
-    for (const c of next.contents) {
-      if (c !== thing && c !== t.thrower && (c as any).isMob?.() && c.density) return this.land(thing, c);
-    }
-  }
-  land(thing: Movable, hit: import("../engine/atom").Atom | null) {
-    const t = thing.throwing;
-    thing.throwing = null;
-    this.flying.delete(thing);
-    // A throw_impact() that returns before its parent's (a ninja catching their katana) skips hitby()
-    if (hit && (thing as { catchThrow?(hit: import("../engine/atom").Atom): boolean }).catchThrow?.(hit)) {
-      t?.callback?.();
-      return;
-    }
-    if (hit) {
-      hit.hitByThrown(thing, t?.speed ?? 1);
-      (thing as any).throwImpact?.(hit, t?.thrower ?? null);
-    }
-    (thing as any).landed?.();
-    // throw_at()'s callback, once it's down
-    t?.callback?.();
   }
 }
 

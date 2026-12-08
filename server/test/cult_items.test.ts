@@ -91,7 +91,8 @@ test("cult items", async () => {
     cultist.forceMove(at(0));
   }
 
-  // The blood halberd shatters on an unbeliever and is caught by the faithful
+  // The blood halberd shatters on an unbeliever and is caught by the faithful (into an empty active hand)
+  cultist.dropItem(shifter);
   const spear = world.spawn<any>("/obj/item/twohanded/cult_spear", at(0));
   world.events.emit("cultSpearBound", spear, cultist);
   const bond = spear.spearAct;

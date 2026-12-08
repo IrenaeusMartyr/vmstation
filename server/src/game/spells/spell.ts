@@ -18,7 +18,7 @@ import { doSparks } from "../effects/effects";
 import { SmokeSpread } from "../effects/smoke";
 import { SSfastprocess } from "../../controllers/subsystems";
 import { extraStatTabs } from "../verbs";
-import { getLine } from "../station_goals/goals";
+import { getLine } from "../util";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 

@@ -4,6 +4,7 @@
 // burn are the sums over its limbs. General damage is spread over the limbs that can still take it, and general
 // healing only mends organic limbs. A limb at full damage is disabled until it is healed below half. Limbs can be
 // cut off (taking their organs with them, the head its brain and the person in it) and put back on.
+import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -75,6 +76,29 @@ export function ranZone(zone: string | null | undefined, probability = 80): stri
   return BODY_ZONE_R_LEG;
 }
 
+/** parse_zone(): a zone's name in a sentence */
+export function parseZone(zone: string): string {
+  switch (zone) {
+    case "r_hand":
+      return "right hand";
+    case "l_hand":
+      return "left hand";
+    case BODY_ZONE_L_ARM:
+      return "left arm";
+    case BODY_ZONE_R_ARM:
+      return "right arm";
+    case BODY_ZONE_L_LEG:
+      return "left leg";
+    case BODY_ZONE_R_LEG:
+      return "right leg";
+    case "l_foot":
+      return "left foot";
+    case "r_foot":
+      return "right foot";
+  }
+  return zone;
+}
+
 /** What a carbon needs from the mob side to own bodyparts */
 export interface BodypartOwner extends Mob {
   bodyparts: Bodypart[];
@@ -88,6 +112,7 @@ export interface BodypartOwner extends Mob {
   emote(act: string, intentional?: boolean): void;
   held: (Item | null)[];
   realName: string;
+  runArmorCheck(defZone: string | null, attackFlag: string): number;
 }
 
 /** /obj/item/bodypart */
@@ -203,10 +228,12 @@ export class Bodypart extends Item {
   }
 
   /** throw_impact() */
-  throwImpact(_hit: Atom) {
-    if (this.status !== BODYPART_ROBOTIC) this.playSound("sound/misc/splort.ogg", 50, true, -1);
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    super.throwImpact(hit, TT);
+    if (this.status !== BODYPART_ROBOTIC) this.getTurf()?.playSound("sound/misc/splort.ogg", 50, true, -1);
     this.pixelX = rand(-3, 3);
     this.pixelY = rand(-3, 3);
+    return false;
   }
 
   /** drop_organs(): everything inside falls out */
@@ -954,10 +981,12 @@ export function healBodypartDamage(C: BodypartOwner, brute = 0, burn = 0, stamin
 }
 
 /** take_bodypart_damage(): one random limb that can still take it */
-export function takeBodypartDamage(C: BodypartOwner, brute = 0, burn = 0, stamina = 0, _updatingHealth = true, requiredStatus: number | null = null, blocked = 0) {
+export function takeBodypartDamage(C: BodypartOwner, brute = 0, burn = 0, stamina = 0, _updatingHealth = true, requiredStatus: number | null = null, checkArmor = false) {
   const parts = getDamageableBodyparts(C, requiredStatus);
   if (!parts.length) return;
-  if (pick(parts).receiveDamage(brute, burn, stamina, blocked)) C.updateIcon();
+  const picked = pick(parts);
+  const blocked = checkArmor ? C.runArmorCheck(picked.bodyZone, brute ? "melee" : burn ? "fire" : stamina ? "bullet" : "") : 0;
+  if (picked.receiveDamage(brute, burn, stamina, blocked)) C.updateIcon();
 }
 
 /** heal_overall_damage(): healing spread over the damaged limbs */

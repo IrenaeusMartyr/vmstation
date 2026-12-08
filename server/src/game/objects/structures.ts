@@ -3,7 +3,7 @@ import { populate } from "./populate";
 import type { Overlay } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Obj, EMAGGED } from "../../engine/obj";
-import { Movable, PASSTABLE, PASSGLASS, PASSGRILLE } from "../../engine/movable";
+import { Movable, type ThrownThing, PASSTABLE, PASSGLASS, PASSGRILLE } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -107,6 +107,14 @@ export class Grille extends Structure {
       return true;
     }
     return false;
+  }
+  /** The tesla arc of hitby(), set by power/singularity.ts */
+  static zapFromCable: ((G: Grille) => void) | null = null;
+  /** hitby(): half the time, a powered grille arcs at whatever thrown object strikes it */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    // No throwforce, no arc: spamming tesla bolts at it wears it down instead
+    if (AM instanceof Obj && prob(50) && this.anchored && !this.broken && AM.throwforce !== 0) Grille.zapFromCable?.(this);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
   shock(user: Mob, chance: number): boolean {
     if (!this.anchored || this.broken || !prob(chance)) return false;

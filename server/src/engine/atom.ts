@@ -2,13 +2,17 @@
 // The visual vars are getters/setters so when you go `door.iconState = "open"` the
 // network layer notices and tells everyone who can see it. Just like byond did by magic
 import type { Appearance, Overlay } from "@vmstation/shared";
+import { turnAround } from "@vmstation/shared";
 import { Datum } from "./datum";
-import type { Movable } from "./movable";
+import type { Movable, ThrownThing } from "./movable";
 import type { Turf } from "./turf";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { world } from "./world";
 import { dmiPath } from "./iconpaths";
+
+/** NOJAUNT_1: jaunting and incorporeal movement can't enter (transit space, the Hilbert hotel, multicam rooms) */
+export const NOJAUNT_1 = 1 << 0;
 
 export class Atom extends Datum {
   override type = "/atom";
@@ -340,8 +344,21 @@ export class Atom extends Datum {
   acidAct(power: number, volume: number): boolean {
     return false;
   }
-  /** Something got thrown at us */
-  hitByThrown(thing: Movable, speed: number): void {}
+  /** Set by the gravity generators (game/power/gravity.ts): has_gravity() where this stands */
+  static gravityCheck: (A: Atom) => boolean = () => true;
+
+  /**
+   * hitby(): something thrown hit this. Returns true when it was dealt with (caught or blocked). A dense thing
+   * without gravity sends it bouncing back off after a moment
+   */
+  hitby(AM: Movable, _skipcatch = false, _hitpush = true, _blocked = false, _TT: ThrownThing | null = null): boolean {
+    if (this.density && !Atom.gravityCheck(this)) this.addTimer(() => this.hitbyReact(AM), 2);
+    return false;
+  }
+  /** hitby_react(): what hit us steps back the way it came */
+  hitbyReact(AM: Movable) {
+    if (!AM.destroyed && AM.loc?.isTurf()) AM.step(turnAround(AM.dir));
+  }
   /** Mob bumped into us */
   bumpedBy(thing: Movable): void {}
 

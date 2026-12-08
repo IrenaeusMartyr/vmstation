@@ -184,7 +184,7 @@ function carbonKeyDown(C: Carbon, key: string): boolean {
   switch (key) {
     case "R":
     case "Southwest":
-      toggleThrowMode(C);
+      C.toggleThrowMode();
       return true;
     case "1":
       aIntentChange(C, Intent.Help);
@@ -319,13 +319,6 @@ function quickEquip(mob: Mob): void {
 function toggleMoveIntent(mob: Mob): void {
   mob.moveIntent = mob.moveIntent === "run" ? "walk" : "run";
   mob.updateHud();
-}
-
-/** toggle_throw_mode(): not while out cold or dead */
-function toggleThrowMode(C: Carbon): void {
-  if (C.stat) return;
-  C.throwMode = !C.throwMode;
-  C.updateHud();
 }
 
 /** The zone selector's set_selected_zone(), from the body_* verbs */

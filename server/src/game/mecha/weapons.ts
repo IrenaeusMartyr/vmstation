@@ -3,15 +3,16 @@
 // ones keep a loaded magazine and a reserve that ammo boxes top up (rearm from the stats window); launchers throw
 // their payload (flashbangs, clusterbangs, banana peels, mousetraps, a punching glove). The H.O.N.K. honks.
 // Firing in zero gravity pushes the mech back
+import { edgeTarget } from "../effects/edge";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { Movable, type ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists, initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
-import { turnAround } from "@vmstation/shared";
+import { turnAround, dirTo } from "@vmstation/shared";
 import { fireProjectile } from "../combat/weapons";
 import { Carbon, Human } from "../mobs/human";
 import { Space } from "../turfs/turfs";
@@ -242,15 +243,12 @@ export class MechLauncher extends MechBallistic {
 /** The punching glove knocks whatever it hits back seven tiles */
 export class PunchingGlove extends Item {
   override type = "/obj/item/punching_glove";
-  throwImpact(hit: Atom) {
-    const m = hit as Movable & { throwAt?(t: Atom, r: number, s: number, th: Mob | null): void };
-    if (!hit.isTurf() && m.throwAt) {
-      const t = hit.getTurf();
-      const d = t ? [hit.x - this.x, hit.y - this.y] : [0, 0];
-      const edge = t && world.turfAt(Math.max(1, Math.min(255, t.x + Math.sign(d[0]) * 7)), Math.max(1, Math.min(255, t.y + Math.sign(d[1]) * 7)), t.z);
-      if (edge) m.throwAt(edge, 7, 2, null);
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (!super.throwImpact(hit, TT)) {
+      if (hit instanceof Movable) hit.safeThrowAt(edgeTarget(hit, dirTo(this.x, this.y, hit.x, hit.y)), 7, 2);
+      this.qdel();
     }
-    this.qdel();
+    return false;
   }
 }
 

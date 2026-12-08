@@ -5,10 +5,11 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
+import type { ThrownThing } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { Human } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { NukeOffStation, SyndicateNuke } from "./nukeops";
 import { getDNA, hasDNA } from "../genetics/dna";
@@ -83,8 +84,11 @@ export class BananiumSword extends TransformingWeapon {
     if (this.active) slip(target, 60, this, GALOSHES_DONT_HELP);
     return r;
   }
-  throwImpact(hit: Atom) {
+  /** throw_impact(): lit, it slips whoever it hits */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const caught = super.throwImpact(hit, TT);
     if (this.active && hit instanceof Living) slip(hit, 60, this, GALOSHES_DONT_HELP);
+    return caught;
   }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof BananiumSword && world.time > this.nextTromboneAllowed) {
@@ -101,8 +105,6 @@ registerType("/obj/item/melee/transforming/energy/sword/bananium", BananiumSword
 // ---- the bananium energy shield: thrown, it slips whoever it hits and comes back ----
 export class BananiumShield extends EnergyShield {
   override type = "/obj/item/shield/energy/bananium";
-  /** Who threw it, so it can fly back to them */
-  returnTo: Mob | null = null;
   override initialize() {
     super.initialize();
     makeSlippery(this, 60, GALOSHES_DONT_HELP);
@@ -114,22 +116,19 @@ export class BananiumShield extends EnergyShield {
     super.attackSelf(user);
     setSlipperyEnabled(this, this.active);
   }
-  override throwAt(target: Atom, range: number, speed: number, thrower: Atom | null) {
-    if (this.active && thrower instanceof Living) {
-      // so they can catch it on the return
-      thrower.throwMode = true;
-      this.returnTo = thrower;
-    }
-    return super.throwAt(target as never, range, speed, thrower);
+  /** throw_at(): lit, the thrower gets ready to catch it on the way back */
+  override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force?: number): boolean {
+    if (this.active && thrower instanceof Carbon) thrower.throwModeOn();
+    return super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force);
   }
-  throwImpact(hit: Atom) {
-    if (!this.active) return;
-    if (hit instanceof Living) slip(hit, 60, this, GALOSHES_DONT_HELP);
-    const back = this.returnTo;
-    if (back && !back.destroyed && back.getTurf()) {
-      this.returnTo = null;
-      this.addTimer(() => this.throwAt(back.getTurf()!, 7, 1, null), 1);
-    }
+  /** throw_impact(): lit, it slips a carbon who doesn't catch it and flies back to its thrower */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (!this.active) return super.throwImpact(hit, TT);
+    const caught = hit.hitby(this, false, false, false, TT);
+    if (hit instanceof Carbon && !caught) slip(hit, 60, this, GALOSHES_DONT_HELP);
+    const thrower = this.thrownBy;
+    if (thrower && !caught) this.addTimer(() => this.throwAt(thrower, this.throwRange + 2, this.throwSpeed, null, true), 1);
+    return false;
   }
 }
 registerType("/obj/item/shield/energy/bananium", BananiumShield);

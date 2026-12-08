@@ -31,7 +31,7 @@ export class Match extends Item {
   baseName() {
     return String(resolvedVars(this.type).name ?? "match");
   }
-  isHot() {
+  override isHot() {
     return this.lit ? this.heat : 0;
   }
   /** matchignite() */

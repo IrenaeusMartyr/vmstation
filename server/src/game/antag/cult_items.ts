@@ -8,8 +8,7 @@ import type { Overlay } from "@vmstation/shared";
 import { Mob, NODROP, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
-import { Trait } from "../../engine/traits";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Carbon, Human, BLOOD_VOLUME_NORMAL } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -222,9 +221,10 @@ export class CultBola extends Bola {
       this.ensnare(user);
     }
   }
-  override throwImpact(hit: Atom, thrower: Atom | null) {
-    if (isCultist(hit as Mob)) return;
-    super.throwImpact(hit, thrower);
+  /** throw_impact(): it passes cultists by */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (hit instanceof Mob && isCultist(hit)) return false;
+    return super.throwImpact(hit, TT);
   }
 }
 
@@ -469,16 +469,19 @@ export class CultSpear extends TwoHanded {
     this.playSound(by.isType("/obj/item/projectile") ? pick(RICOCHETS) : "sound/weapons/parry.ogg", 100, true);
     return true;
   }
-  throwImpact(hit: Atom, _thrower: Atom | null) {
-    if (!(hit instanceof Living)) return;
+  /** throw_impact(): cultists catch it; an unbeliever who doesn't is knocked down, and it breaks */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const t = hit.getTurf();
+    if (!(hit instanceof Living)) return super.throwImpact(hit, TT);
     if (isCultist(hit)) {
       this.playSound("sound/weapons/throwtap.ogg", 50);
-      if (hit.putInHands(this, false)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
+      if (hit.putInActiveHand(this)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
-      return;
+    } else if (!super.throwImpact(hit, TT)) {
+      if (!antiMagicCheck(hit)) hit.paralyze(isServant(hit) ? 100 : 50);
+      this.breakSpear(t);
     }
-    if (!antiMagicCheck(hit)) hit.paralyze(isServant(hit) ? 100 : 50);
-    this.breakSpear(hit.getTurf());
+    return false;
   }
   breakSpear(t: Turf | null) {
     t ??= this.getTurf();
@@ -748,28 +751,29 @@ export class MirrorShield extends Item {
     this.illusions++;
     if (this.illusions === 2 && this.loc instanceof Living) this.loc.toChat("<span class='cult italic'>The shield's illusions are back at full strength!</span>");
   }
-  throwImpact(hit: Atom, thrower: Atom | null) {
-    if (!(hit instanceof Living)) return;
+  /** throw_impact(): cultists catch it; an unbeliever who doesn't is knocked down, and it flies on to the next one in reach or back to its thrower */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const t = hit.getTurf();
+    if (!(hit instanceof Living)) return super.throwImpact(hit, TT);
     if (isCultist(hit)) {
       this.playSound("sound/weapons/throwtap.ogg", 50);
-      if (hit.putInHands(this, false)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
+      if (hit.putInActiveHand(this)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
-      return;
-    }
-    if (hit.traits.has(Trait.AntiMagic)) return;
-    hit.paralyze(30);
-    if (!(thrower instanceof Mob)) return;
-    // It ricochets on to the next unbeliever, or back to its thrower
-    const t = hit.getTurf()!;
-    this.addTimer(() => {
-      if (this.destroyed || !this.loc?.isTurf()) return;
-      for (const n of world.turfsInRange(t, 2)) {
-        const next = n.contents.find((c): c is Living => c instanceof Living && c !== hit && c.density && !isCultist(c));
-        if (next) return void this.throwAt(next.getTurf()!, 3, 1, thrower);
+    } else if (!super.throwImpact(hit, TT) && !antiMagicCheck(hit)) {
+      hit.paralyze(isServant(hit) ? 60 : 30);
+      const thrower = TT?.thrower;
+      if (thrower && t) {
+        for (const n of world.turfsInRange(t, 2)) {
+          for (const next of n.contents) {
+            if (!(next instanceof Living) || !next.density || isCultist(next)) continue;
+            this.throwAt(next, 3, 1, thrower);
+            return false;
+          }
+        }
+        this.throwAt(thrower, 7, 1, null);
       }
-      const back = thrower.getTurf();
-      if (back) this.throwAt(back, 7, 1, null);
-    }, 1);
+    }
+    return false;
   }
 }
 

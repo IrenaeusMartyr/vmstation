@@ -7,7 +7,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Structure, Window, Grille } from "../objects/structures";
 import { Living } from "../mobs/living";
@@ -1073,19 +1073,21 @@ export class RatvarianSpear extends ClockworkItem {
     }
     return r;
   }
-  throwImpact(hit: Atom) {
+  /** throw_impact(): servants catch it; anyone else who doesn't is knocked down and burned, and it breaks */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
     const t = hit.getTurf();
-    if (!(hit instanceof Living)) return;
+    if (!(hit instanceof Living)) return super.throwImpact(hit, TT);
     if (isServant(hit)) {
-      if (hit.putInHands(this)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
+      if (hit.putInActiveHand(this)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
-      return;
+    } else if (!super.throwImpact(hit, TT)) {
+      if (!antiMagicSource(hit)) {
+        hit.paralyze(hit instanceof Silicon || isCultist(hit) ? 100 : 40);
+        clockState.vitality += hit.adjustFireLoss(this.bonusBurn * 3);
+      }
+      this.breakSpear(t);
     }
-    if (!antiMagicSource(hit)) {
-      hit.paralyze(hit instanceof Silicon || isCultist(hit) ? 100 : 40);
-      clockState.vitality += hit.adjustFireLoss(this.bonusBurn * 3);
-    }
-    this.breakSpear(t);
+    return false;
   }
   breakSpear(t?: Turf | null) {
     t ??= this.getTurf();

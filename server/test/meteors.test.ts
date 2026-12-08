@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("meteors", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const M = await import("../src/game/gamemodes/meteor");
+  const M = await import("../src/game/gamemodes/meteors");
   await bootGame();
   const lvl = world.loadSpaceLevel("meteor test", "space", 40, 40, []);
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;

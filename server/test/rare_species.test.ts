@@ -56,11 +56,11 @@ test("rare species", async () => {
   assert.ok(angel.hasTrait(Trait.Holy));
   assert.ok(states(angel).includes("m_wings_angel_BEHIND"));
   angel.actions.find((a: any) => a.id === "angel_flight").use(angel);
-  assert.ok(angel.flying, "flying: " + angel.said.join("|") + " lying=" + angel.lying + " stat=" + angel.stat);
+  assert.ok(angel.movementType & 2, "flying: " + angel.said.join("|") + " lying=" + angel.lying + " stat=" + angel.stat);
   assert.ok(states(angel).includes("m_wingsopen_angel_BEHIND"), "wings open");
   assert.equal(angel.species.spaceMove(angel), true);
   angel.stun(10);
-  assert.ok(!angel.flying, "stunned out of the air");
+  assert.ok(!(angel.movementType & 2), "stunned out of the air");
   assert.ok(angel.said.some((m: string) => m.includes("wings spazz out")));
 
   const vamp = mk("vampire");

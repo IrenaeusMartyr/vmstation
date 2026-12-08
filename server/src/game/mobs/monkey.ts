@@ -22,6 +22,9 @@ const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+  override dustAnimation() {
+    world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-m" });
+  }
   /** monkey/ex_act(): devastation gibs it; a heavy blast burns and batters it, a light one batters it; both hurt its ears and may knock it out */
   override exAct(severity: number, target?: import("../../engine/atom").Atom) {
     super.exAct(severity, target);

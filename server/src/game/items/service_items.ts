@@ -2,6 +2,7 @@
 //  - soda cans (food_and_drinks/drinks/drinks.dm): pop the tab before drinking, crush an empty one on your forehead,
 //    shots burst them
 //  - cream pies (food/snacks_pie.dm): thrown, they splat on whoever they hit and leave them creamed until washed
+import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -63,8 +64,11 @@ export class SodaCan extends Drink {
 export class CreamPie extends Snack {
   override type = "/obj/item/reagent_containers/food/snacks/pie/cream";
   stunning = true;
-  throwImpact(hit: Atom) {
-    this.splat(hit);
+  /** throw_impact(): it splats unless caught */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const caught = super.throwImpact(hit, TT);
+    if (!caught) this.splat(hit);
+    return caught;
   }
   /** splat() */
   splat(hit: Atom) {

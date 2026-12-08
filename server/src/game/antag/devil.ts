@@ -47,6 +47,7 @@ import { log, LogCategory } from "../../log";
 import { pick, pickNTake, prob, pTheir, rand, shuffle } from "../util";
 import { mindOf, type Mind } from "../mind";
 
+const SLAUGHTER_PHASE = "/obj/effect/dummy/phased_mob/slaughter";
 const e = escapeHtml;
 
 // ---- the rules each devil is bound by (GLOB.lawlorify) ----
@@ -1011,37 +1012,40 @@ function conjureToggle(u: Human, path: string, name: string) {
     u.toChat("<span class='warning'>Your hands are full!</span>");
   }
 }
-const jaunters = new WeakSet<Living>();
+/** The infernal jaunt's holder: the devil travels inside a blood crawler's phased-mob dummy */
+const inJaunt = (m: Mob) => !!m.loc?.isType(SLAUGHTER_PHASE);
+/** Fixes dying while jaunted leaving you permajaunted */
 function unjaunt(m: Living) {
-  if (!jaunters.delete(m)) return;
-  m.invisibility = 0;
-  m.density = true;
-  m.traits.delete(Trait.Jaunting);
+  if (inJaunt(m)) m.forceMove(m.getTurf());
 }
+/** valid_location(): always on a shuttle, otherwise only near someone who still owns their soul */
 function nearSigner(m: Living) {
   if (m.getTurf()?.area.isType("/area/shuttle")) return true;
   for (const x of world.mobsInView(m, 2)) if (x !== m && x instanceof Living && x.ckey && ownsSoul(x) && Math.max(Math.abs(x.x - m.x), Math.abs(x.y - m.y)) <= 2) return true;
   return false;
 }
-async function infernalJaunt(u: Human) {
-  if (jaunters.has(u)) {
-    if (!nearSigner(u)) return u.toChat("<span class='warning'>You can only re-appear near a potential signer.</span>");
-    u.toChat("<span class='warning'>You are now phasing in.</span>");
-    if (!(await u.doAfter(150, u, { needHands: false, ignoreMove: true })) || !nearSigner(u)) return u.toChat("<span class='warning'>You are no longer near a potential signer.</span>");
-    unjaunt(u);
-    u.visibleMessage(`<span class='warning'><B>${e(u.name)} appears in a fiery blaze!</B></span>`);
-    u.playSound("sound/magic/exit_blood.ogg", 100, true, -1);
-    return;
-  }
-  u.toChat("<span class='warning'>You begin to phase back into sinful flames.</span>");
-  if (!(await u.doAfter(150, u, { needHands: false }))) return u.toChat("<span class='warning'>You must remain still while exiting.</span>");
+/** infernalphaseout(): into the flames, leaving dust behind */
+function infernalPhaseOut(u: Living) {
+  u.dustAnimation();
+  u.spawnDust();
   u.visibleMessage(`<span class='warning'>${e(u.name)} disappears in a flashfire!</span>`);
-  u.playSound("sound/magic/enter_blood.ogg", 100, true, -1);
-  (u as Human & { extinguish?(): void }).extinguish?.();
-  jaunters.add(u);
-  u.invisibility = 60;
-  u.density = false;
-  u.traits.add(Trait.Jaunting);
+  world.playSound(u.getTurf() ?? u, "sound/magic/enter_blood.ogg", 100, true, -1);
+  const holder = world.spawn(SLAUGHTER_PHASE, u.loc);
+  u.extinguish();
+  u.forceMove(holder);
+  u.notransform = false;
+}
+/** infernalphasein(): out of the flames where the holder is */
+function infernalPhaseIn(u: Living) {
+  if (u.notransform) {
+    u.toChat("<span class='warning'>You're too busy to jaunt in.</span>");
+    return false;
+  }
+  u.forceMove(u.getTurf());
+  u.eye = null;
+  u.visibleMessage(`<span class='warning'><B>${e(u.name)} appears in a fiery blaze!</B></span>`);
+  world.playSound(u.getTurf() ?? u, "sound/magic/exit_blood.ogg", 100, true, -1);
+  return true;
 }
 function sintouch(u: Human, range: number, max: number) {
   const targets = shuffle(world.mobsInView(u, range).filter((m): m is Human => m instanceof Human && m !== u && !!m.ckey && !m.mind?.hasAntagDatum(Sintouched) && !m.traits.has(Trait.Holy))).slice(0, max);
@@ -1151,8 +1155,30 @@ export class InfernalJaunt extends TargetedSpell {
   override actionBackgroundIconState = "bg_demon";
   override phaseAllowed = true;
   override cast(_targets: Atom[], user: Mob | null) {
-    if (!(user instanceof Human)) return void this.revertCast(user);
-    void infernalJaunt(user).then(() => this.startRecharge());
+    if (!(user instanceof Living)) return void this.revertCast(user);
+    void this.jaunt(user);
+  }
+  async jaunt(user: Living) {
+    if (inJaunt(user)) {
+      if (!nearSigner(user)) {
+        user.toChat("<span class='warning'>You can only re-appear near a potential signer.</span>");
+        return void this.revertCast(user);
+      }
+      user.toChat("<span class='warning'>You are now phasing in.</span>");
+      if (await user.doAfter(150, user, { needHands: false })) {
+        if (nearSigner(user)) infernalPhaseIn(user);
+        else user.toChat("<span class='warning'>You are no longer near a potential signer.</span>");
+      }
+    } else {
+      user.notransform = true;
+      user.toChat("<span class='warning'>You begin to phase back into sinful flames.</span>");
+      if (await user.doAfter(150, user, { needHands: false })) infernalPhaseOut(user);
+      else {
+        user.toChat("<span class='warning'>You must remain still while exiting.</span>");
+        user.notransform = false;
+      }
+    }
+    this.startRecharge();
   }
 }
 export class SinTouch extends TargetedSpell {

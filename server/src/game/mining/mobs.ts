@@ -5,7 +5,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { Stat } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { Item } from "../../engine/item";
@@ -29,15 +29,15 @@ export class AsteroidMob extends HostileAnimal {
   throwMessage = "bounces off of";
   fromtendril = false;
   /** No floor-tiling them to death, wiseguy */
-  override hitByThrown(thing: Movable, speed: number) {
-    if (thing instanceof Item) {
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (AM instanceof Item) {
       if (this.stat === Stat.Conscious) this.aggro();
-      if (thing.throwforce <= 20) {
-        this.visibleMessage(`<span class='notice'>The ${e(thing.name)} ${e(this.throwMessage)} ${e(this.name)}!</span>`);
-        return;
+      if (AM.throwforce <= 20) {
+        this.visibleMessage(`<span class='notice'>The ${e(AM.name)} ${e(this.throwMessage)} ${e(this.name)}!</span>`);
+        return false;
       }
     }
-    super.hitByThrown(thing, speed);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 }
 // bullet_act(): weak energy and burn shots barely tickle them, to curb off-screen kills

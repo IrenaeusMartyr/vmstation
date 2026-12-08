@@ -184,8 +184,14 @@ export class FlightPack extends Item {
     // The ion trail
     if (here) world.spawn("/obj/effect/particle_effect/ion_trails", here);
   }
+  /** changeWearer(): the pack hears about every step its wearer chooses to take */
+  changeWearer(changeto: Human | null) {
+    if (this.wearer) this.wearer.userMovementHooks = this.wearer.userMovementHooks.filter((h) => h !== this);
+    this.wearer = changeto;
+    if (changeto) changeto.userMovementHooks.push(this);
+  }
   /** intercept_user_move(): every step you take adds momentum that way */
-  onUserMove(dir: number) {
+  interceptUserMove(dir: number) {
     if (!this.flight) return;
     let inc = this.boost ? this.boostPower : this.momentumGain;
     if (this.brake) inc = 0;
@@ -484,7 +490,7 @@ export class FlightPack extends Item {
   }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    this.wearer = user instanceof Human && slot === "back" ? user : null;
+    this.changeWearer(user instanceof Human && slot === "back" ? user : null);
     if (slot !== "back") return;
     const act = (id: string, name: string, state: string, use: () => void) => user.addAction({ id: `flightpack_${id}_${this.id}`, name, icon: "icons/mob/actions/actions_flightsuit.dmi", state, use });
     act("flight", "Toggle Flight", "flightpack_fly", () => this.toggleFlight());
@@ -497,7 +503,7 @@ export class FlightPack extends Item {
     super.dropped(user);
     for (const id of ["flight", "boost", "stabilizers", "power", "airbrake"]) user.removeAction(`flightpack_${id}_${this.id}`);
     if (this.flight) this.disableFlight(true);
-    this.wearer = null;
+    this.changeWearer(null);
   }
   override examine(user: Mob) {
     const out = super.examine(user);
@@ -535,12 +541,6 @@ class FlightpackSubsystem extends Subsystem {
 }
 export const SSflightpacks = Master.add(new FlightpackSubsystem());
 
-// Every step you choose to take feeds momentum
-world.events.on("mobMoved", (m: Mob) => {
-  if (!(m instanceof Human)) return;
-  const pack = m.slots.back;
-  if (pack instanceof FlightPack && pack.flight && !pack.drifting && !pack.crashing) pack.onUserMove(m.dir);
-});
 // Flying over lava and chasms is fine
 world.events.on("chasmFall", (m: Mob, out: { saved: boolean }) => {
   if (m.movementType & MovementType.Flying) out.saved = true;

@@ -105,6 +105,9 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  override spawnDust() {
+    if (this.loc) world.spawn("/obj/effect/decal/remains/robot", this.loc);
+  }
   /** contents_explosion(): what's inside a silicon never takes the explosion */
   override contentsExplosion() {}
   /** silicon/death(): the death gasp, unless gibbed */
@@ -1517,6 +1520,9 @@ export const MODULE_CHOICES: Record<string, string> = {
 const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((x): x is string => !!x && typeExists(x));
 
 export class Cyborg extends Silicon {
+  override dustAnimation() {
+    world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-r" });
+  }
   /** robot/ex_act(): devastation gibs it; a heavy blast batters and burns it, a light one batters it */
   override exAct(severity: number, target?: Atom) {
     switch (severity) {

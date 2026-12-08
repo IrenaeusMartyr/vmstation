@@ -19,7 +19,8 @@ import { beam } from "../effects/beam";
 import { GPS } from "../items/gear";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
-import { StationGoal, GOAL_TYPES, getLine } from "./goals";
+import { StationGoal, GOAL_TYPES } from "./goals";
+import { getLine } from "../util";
 
 const EAST = 4;
 const WEST = 8;

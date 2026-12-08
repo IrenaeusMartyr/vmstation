@@ -6,6 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -547,6 +548,18 @@ function struck(h: Human, by: Mob | null) {
       return gong(h);
   }
 }
+// spec_hitby(): the bluespace and bananium golems only react to items someone else threw; bronze gongs for anything
+world.events.on("speciesHitby", (H: Human, AM: Movable) => {
+  if (!isGolem(H)) return;
+  if (H.speciesId === "bronze golem") return gong(H);
+  if (!(AM instanceof Item) || AM.thrownBy === H) return;
+  if (H.speciesId === "bluespace golem") return reactiveTeleport(H);
+  if (H.speciesId === "bananium golem") {
+    world.spawn("/obj/item/grown/bananapeel/specialpeel", H.getTurf());
+    // last_banana = world.time, whether or not the cooldown had run out
+    cooldowns.get(H)?.set("banana", Date.now() + 10_000) ?? cooldowns.set(H, new Map([["banana", Date.now() + 10_000]]));
+  }
+});
 world.events.on("meleeHit", (target: Atom, _item: Item, user: Mob) => {
   if (isGolem(target)) struck(target, user);
 });

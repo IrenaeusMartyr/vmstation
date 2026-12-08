@@ -3,6 +3,7 @@
 // queen, who lays the eggs. They breathe plasma, heal and regrow plasma on weeds, burn easily, and talk on the
 // hivemind (:a) through their hive nodes. They fight with claws (attack_alien and attack_larva below). The organs and
 // powers are in xeno_organs.ts, the hive's structures and the facehugger in xeno_structures.ts.
+import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -52,6 +53,12 @@ const ALIEN_NAME_REGEX = /alien (larva|sentinel|drone|hunter|praetorian|queen)( 
 
 export class Alien extends Carbon {
   override type = "/mob/living/carbon/alien";
+  override spawnDust() {
+    if (this.loc) world.spawn("/obj/effect/decal/remains/xeno", this.loc);
+  }
+  override dustAnimation() {
+    world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-a" });
+  }
   hasFineManipulation = false;
   /** Never actually applied to movement in the original, but stuns still add to it */
   moveDelayAdd = 0;
@@ -392,20 +399,15 @@ export class AlienHunter extends AlienHumanoid {
     this.updateIcon();
     this.throwAt(there, MAX_ALIEN_LEAP_DIST, 1, this);
   }
-  /** The leap ends wherever it lands */
-  landed() {
-    if (!this.leaping) return;
-    this.leapEnd();
-  }
   leapEnd() {
     this.leaping = false;
     this.traits.delete(Trait.Lavaproof, "leap");
     this.updateIcon();
     this.updateMobility();
   }
-  /** throw_impact(): a pounce on someone, or a smash into something solid */
-  throwImpact(hit: Atom) {
-    if (!this.leaping) return;
+  /** throw_impact(): a pounce on someone, or a smash into something solid; the leap ends wherever it lands */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (!this.leaping) return super.throwImpact(hit, TT);
     this.pounceCooldown = world.time + this.pounceCooldownTime;
     if (hit instanceof Living) {
       let blocked = false;
@@ -419,11 +421,12 @@ export class AlienHunter extends AlienHumanoid {
         }, 2);
       } else this.paralyze(40);
       this.toggleLeap(false);
-    } else if (hit.density) {
+    } else if (hit.density && !hit.canPass(this, hit.getTurf()!, this.getTurf())) {
       this.visibleMessage(`<span class='danger'>${e(this.name)} smashes into ${e(hit.name)}!</span>`, `<span class='alertalien'>${e(this.name)} smashes into ${e(hit.name)}!</span>`);
       this.paralyze(40);
     }
     if (this.leaping) this.leapEnd();
+    return false;
   }
 }
 const hasGravityHere = (T: Turf) => hasGravity(T);
@@ -510,6 +513,9 @@ export class AlienQueen extends AlienRoyal {
 // ---- the larva (larva.dm, powers.dm) ----
 
 export class Larva extends Alien {
+  override dustAnimation() {
+    world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-l" });
+  }
   /** attack_hulk(): a few brute, and a forced flight away from the hulk */
   override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
     if (user.intent !== Intent.Harm) return false;

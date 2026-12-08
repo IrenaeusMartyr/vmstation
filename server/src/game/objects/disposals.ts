@@ -10,7 +10,7 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
-import { Movable } from "../../engine/movable";
+import { Movable, type ThrownThing } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
@@ -760,17 +760,17 @@ export class DisposalUnit extends DisposalBin {
     return true;
   }
   /** hitby(): thrown items land in it three times out of four */
-  override hitByThrown(AM: Movable, speed: number) {
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
     if (AM instanceof Item && canEnterDisposals(AM)) {
       if (prob(75)) {
         AM.forceMove(this);
         this.visibleMessage(`<span class='notice'>${e(AM.name)} lands in ${e(this.name)}.</span>`);
         this.updateIcon();
-        return;
+        return false;
       }
       this.visibleMessage(`<span class='notice'>${e(AM.name)} bounces off of ${e(this.name)}'s rim!</span>`);
     }
-    return super.hitByThrown(AM, speed);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
   override afterFlush() {
     this.fullPressure = false;

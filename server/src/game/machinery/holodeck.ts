@@ -13,7 +13,7 @@ import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { Movable } from "../../engine/movable";
+import { Movable, type ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { EMAGGED } from "../../engine/obj";
@@ -439,14 +439,16 @@ export class HoloEsword extends Item {
 /** Dodgeballs sting and sometimes floor people */
 export class Dodgeball extends Item {
   override type = "/obj/item/toy/beach_ball/holoball/dodgeball";
-  throwImpact(hit: Atom) {
-    if (!(hit instanceof Human)) return;
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    super.throwImpact(hit, TT);
+    if (!(hit instanceof Human)) return false;
     this.playSound("sound/items/dodgeball.ogg", 50, true);
     hit.applyDamage(10, "stamina");
     if (prob(5)) {
       hit.paralyze(60);
       this.visibleMessage(`<span class='danger'>${e(hit.name)} is knocked right off ${hit.gender === "female" ? "her" : hit.gender === "male" ? "his" : "their"} feet!</span>`);
     }
+    return false;
   }
 }
 /** The ready button: when every button in the area is pressed, the holo-windows vanish. FIGHT! */

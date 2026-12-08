@@ -1,7 +1,7 @@
 // HUD buttons and hotkeys. intent, swap hands, drop, throw, resist, rest, inventory slots...
 import { Storage } from "./items/storage";
 import type { Player } from "../net/player";
-import { Human, type SlotName } from "./mobs/human";
+import { Carbon, Human, type SlotName } from "./mobs/human";
 import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
 import { meleeAttackChain } from "./click";
@@ -75,8 +75,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       return;
     }
     case "throw":
-      mob.throwMode = !mob.throwMode;
-      mob.updateHud();
+      if (mob instanceof Carbon) mob.toggleThrowMode();
       return;
     case "resist":
       if (mob instanceof Living) mob.resist();

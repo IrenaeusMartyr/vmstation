@@ -1,6 +1,7 @@
 // The space ninja. Ported from modules/ninja (the suit, its abilities and energy drain, the energy katana, the
 // energy net, the outfit and the event) and modules/antagonists/ninja/ninja.dm. A Spider Clan assassin arrives
 // mid-round, locks into a suit that runs on a power cell, and steals power, research and people.
+import type { ThrownThing } from "../../engine/movable";
 import { prompts } from "../input";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -26,7 +27,7 @@ import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
 import { equipOutfit, giveImportantForLife, landmarks, registerPostEquip } from "../jobs";
 import { holdingFacility } from "../cargo/supplypod";
-import { getLine } from "../station_goals/goals";
+import { getLine } from "../util";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
@@ -501,10 +502,7 @@ export class NinjaSuit extends Clothing {
       doSparks(5, K);
       H.playSound("sparks", 50, true);
       H.visibleMessage(`<span class='danger'>${e(theName(K.name))} flies towards ${e(H.name)}!</span>`, `<span class='warning'>You hold out your hand and ${e(theName(K.name))} flies towards you!</span>`);
-      // Reaching the ninja's tile is a hit on the ninja, who catches it
-      K.throwAt(HT!, distance + 1, K.throwSpeed, H, () => {
-        if (!K.destroyed && K.loc === H.getTurf()) K.catchThrow(H);
-      });
+      K.throwAt(H, distance + 1, K.throwSpeed, H);
     } else K.returnToOwner(H, true);
   }
 
@@ -845,15 +843,15 @@ export class EnergyKatana extends Item {
   }
 
   /** throw_impact(): its own ninja catches it, whoever threw it */
-  catchThrow(hitAtom: Atom): boolean {
+  override throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
     if (hitAtom instanceof Human) {
       const SN = hitAtom.slots.wear_suit;
       if (SN instanceof NinjaSuit && SN.energyKatana === this) {
         this.returnToOwner(hitAtom, false, true);
-        return true;
+        return false;
       }
     }
-    return false;
+    return super.throwImpact(hitAtom, TT);
   }
 
   /** returnToOwner() */

@@ -1,5 +1,7 @@
 // The random little helpers every ss13 codebase has. prob(), pick(), rand()... the classics
 import { escapeHtml } from "../engine/atom";
+import type { Turf } from "../engine/turf";
+import { world } from "../engine/world";
 
 export function prob(pct: number) {
   return Math.random() * 100 < pct;
@@ -132,3 +134,21 @@ export const pThey = (a: Gendered, capitalized = false) => pronoun(a, "he", "she
 /** p_theyve(): p_they() and the end of p_have() */
 export const pTheyve = (a: Gendered, capitalized = false) => pronoun(a, "he's", "she's", "they've", "it's", capitalized);
 export const pWere = (a: Gendered) => pronoun(a, "was", "was", "were", "was", false);
+
+/** getline(): the turfs on a straight line between two turfs, both ends included */
+export function getLine(a: Turf, b: Turf): Turf[] {
+  const out: Turf[] = [];
+  let x0 = a.x, y0 = a.y;
+  const dx = Math.abs(b.x - x0), dy = Math.abs(b.y - y0);
+  const sx = x0 < b.x ? 1 : -1, sy = y0 < b.y ? 1 : -1;
+  let err = dx - dy;
+  for (;;) {
+    const t = world.turfAt(x0, y0, a.z);
+    if (t) out.push(t);
+    if (x0 === b.x && y0 === b.y) break;
+    const e2 = err * 2;
+    if (e2 > -dy) (err -= dy), (x0 += sx);
+    if (e2 < dx) (err += dx), (y0 += sy);
+  }
+  return out;
+}

@@ -4,6 +4,8 @@ import { Obj } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Atom } from "./atom";
+import type { Movable, ThrownThing } from "./movable";
+import { NODROP } from "./mob";
 import { world } from "./world";
 
 /**
@@ -55,10 +57,11 @@ export class Item extends Obj {
   force = 0;
   /** force_string: the tooltip's word for how hard it hits, set by the type to override set_force_string() */
   forceString = "";
-  throwforce = 0;
   damtype: DamageType = "brute";
   attackVerb: string[] | null = null;
   hitsound: string | null = null;
+  /** throwhitsound: what a throw that lands sounds like, before the hitsound */
+  throwhitsound: string | null = null;
   usesound: string | null = null;
   pickupSound: string | null = null;
   dropSound: string | null = null;
@@ -76,6 +79,8 @@ export class Item extends Obj {
   toolspeed = 1;
   sharpness = 0;
   armourPenetration = 0;
+  /** breakouttime: how long it takes to struggle free of it (restraints, the straitjacket) */
+  breakouttime = 0;
   /** % chance to block an attack when held */
   blockChance = 0;
   slowdown = 0;
@@ -86,6 +91,46 @@ export class Item extends Obj {
   coldProtection = 0;
   /** Gets heat > 0 when its a lighter or welder or whatever */
   heat = 0;
+  /** is_hot() */
+  isHot(): number {
+    return this.heat;
+  }
+
+  /** get_volume_by_throwforce_and_or_w_class(): how loud it lands */
+  getVolumeByThrowforceAndOrWClass(): number {
+    if (this.throwforce && this.wClass) return Math.min(100, Math.max(30, (this.throwforce + this.wClass) * 5));
+    if (this.wClass) return Math.min(100, Math.max(20, this.wClass * 8));
+    return 0;
+  }
+
+  /** hitby(): items shrug off what's thrown at them */
+  override hitby(_AM: Movable, _skipcatch = false, _hitpush = true, _blocked = false, _TT: ThrownThing | null = null): boolean {
+    return false;
+  }
+
+  /** throw_impact(): a hot item sets the living alight, and only bulky things push what they hit */
+  override throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
+    if (!hitAtom || hitAtom.destroyed) return false;
+    world.events.emit("movableImpact", this, hitAtom, TT);
+    if (this.isHot() && hitAtom.isType("/mob/living")) (hitAtom as Atom & { igniteMob(): unknown }).igniteMob();
+    return hitAtom.hitby(this, false, this.wClass >= WEIGHT_CLASS_BULKY, false, TT);
+  }
+
+  /** throw_at(): not what's stuck to a hand; it remembers who threw it */
+  override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force?: number): boolean {
+    if (this.itemFlags & NODROP) return false;
+    this.thrownBy = thrower;
+    return super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, () => this.afterThrow(callback), force);
+  }
+
+  /** after_throw(): the original callback, then it lands a little off-centre */
+  afterThrow(callback: (() => void) | null) {
+    callback?.();
+    if (!this.pixelY && !this.pixelX) {
+      this.pixelX = Math.floor(Math.random() * 17) - 8;
+      this.pixelY = Math.floor(Math.random() * 17) - 8;
+    }
+  }
   /** Stuff you can put in our suit storage slot (the original var was called `allowed`, renamed so it doesn't fight Obj.allowed()) */
   allowedItems: string[] | null = null;
   equipDelaySelf = 0;

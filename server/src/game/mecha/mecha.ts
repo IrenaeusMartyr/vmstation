@@ -9,11 +9,10 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Turf } from "../../engine/turf";
 import { Intent, type Mob, type MobAction } from "../../engine/mob";
 import { Obj, type ArmorType } from "../../engine/obj";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists, initial } from "../../engine/typetree";
 import { dirTo, type Overlay } from "@vmstation/shared";
@@ -588,23 +587,26 @@ export class Mecha extends Obj {
     return moved;
   }
   /** Bump(): phase through, smash through, or shove */
-  override bump(obstacle: Atom) {
-    if (this.phasing && this.getCharge() >= this.phasingEnergyDrain) {
+  override bump(obstacle: Atom): boolean {
+    if (this.phasing && this.getCharge() >= this.phasingEnergyDrain && !this.throwing) {
       const next = this.getTurf()?.getStep(this.dir);
       if (next) {
         this.forceMove(next);
         this.usePower(this.phasingEnergyDrain);
         this.canMoveAt = Date.now() + this.stepIn * 300;
       }
-      return;
+      return false;
     }
-    super.bump(obstacle);
+    // Thrown into it
+    if (super.bump(obstacle)) return true;
     if (this.bumpsmash && this.occupant && this.nextsmash < Date.now()) {
       this.mechMeleeAttack(obstacle);
       this.nextsmash = Date.now() + this.smashcooldown * 100;
+      const next = this.getTurf()?.getStep(this.dir);
+      if (obstacle.destroyed || (next && obstacle.canPass(this, next, this.getTurf()))) this.step(this.dir);
     }
-    const m = obstacle as Movable;
-    if (!obstacle.isTurf() && !m.anchored && typeof m.step === "function") m.step(this.dir);
+    if (obstacle instanceof Movable && !obstacle.isTurf() && !obstacle.anchored) obstacle.step(this.dir);
+    return false;
   }
 
   // ---- using it ----

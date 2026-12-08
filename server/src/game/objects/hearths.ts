@@ -6,7 +6,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { SSobj } from "../../controllers/subsystems";
@@ -368,12 +368,15 @@ export class Holohoop extends Structure {
     }
     return super.attackHand(user);
   }
-  override hitByThrown(thing: Movable, speed: number) {
-    if (!(thing instanceof Item) || thing.isType("/obj/item/projectile")) return super.hitByThrown(thing, speed);
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (!(AM instanceof Item) || AM.isType("/obj/item/projectile")) return super.hitby(AM, skipcatch, hitpush, blocked, TT);
     if (prob(50)) {
-      thing.forceMove(this.getTurf());
-      this.visibleMessage(`<span class='warning'>Swish! ${e(thing.name)} lands in ${e(this.name)}.</span>`);
-    } else this.visibleMessage(`<span class='danger'>${e(thing.name)} bounces off of ${e(this.name)}'s rim!</span>`);
+      AM.forceMove(this.getTurf());
+      this.visibleMessage(`<span class='warning'>Swish! ${e(AM.name)} lands in ${e(this.name)}.</span>`);
+      return false;
+    }
+    this.visibleMessage(`<span class='danger'>${e(AM.name)} bounces off of ${e(this.name)}'s rim!</span>`);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 }
 

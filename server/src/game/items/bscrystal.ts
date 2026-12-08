@@ -1,6 +1,7 @@
 // Bluespace crystals (game/objects/items/stacks/bscrystal.dm). Crushing one, or throwing one at someone, blinks them to
 // a random spot nearby by do_teleport on the bluespace channel. Polycrystals are the stacked kind; a crystal breaks off
 // one held in the other hand.
+import type { ThrownThing } from "../../engine/movable";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
@@ -18,8 +19,6 @@ export class BluespaceCrystal extends Ore {
   override type = "/obj/item/stack/ore/bluespace_crystal";
   /** The teleport range when crushed/thrown at someone */
   blinkRange = 8;
-  /** Set when a throw hit something, so landing afterwards doesn't count twice */
-  private impacted = false;
 
   override initialize() {
     super.initialize();
@@ -45,11 +44,9 @@ export class BluespaceCrystal extends Ore {
     }
   }
 
-  throwImpact(hit: Atom, _thrower: Atom | null) {
-    if (this.loc === hit && !hit.isTurf()) { // caught in mid-air
-      return;
-    }
-    this.impacted = true;
+  /** throw_impact(): unless caught, it fizzles away and blinks whoever it hit */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (super.throwImpact(hit, TT)) return false;
     this.visibleMessage(`<span class='notice'>${e(this.name)} fizzles and disappears upon impact!</span>`);
     const T = hit.getTurf();
     if (T) {
@@ -60,17 +57,7 @@ export class BluespaceCrystal extends Ore {
       this.blinkMob(hit);
     }
     this.use(1);
-  }
-
-  landed() {
-    if (this.impacted) {
-      this.impacted = false;
-      return;
-    }
-    const T = this.getTurf();
-    if (T) {
-      this.throwImpact(T, null);
-    }
+    return false;
   }
 }
 

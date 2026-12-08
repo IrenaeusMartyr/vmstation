@@ -5,7 +5,7 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -331,6 +331,13 @@ export class Mousetrap extends Assembly {
   override attackHand(user: Mob) {
     if (this.armed && this.clumsySnap(user)) return true;
     return super.attackHand(user);
+  }
+  /** hitby(): something thrown at an armed trap sets it off */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (!this.armed) return super.hitby(AM, skipcatch, hitpush, blocked, TT);
+    this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} is triggered by ${escapeHtml(AM.name)}.</span>`);
+    this.triggered(null);
+    return false;
   }
   override crossed(thing: Movable) {
     if (!this.armed) return;

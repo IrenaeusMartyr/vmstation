@@ -1,20 +1,21 @@
 // /mob/living - mobs that can get hurt, which is most of them.
 import type { HudPacket } from "@vmstation/shared";
-import { turnDir, dirTo } from "@vmstation/shared";
+import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Mob, Stat, Intent, StatusFlag } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
-import { Movable, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
+import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
 import { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import type { Window } from "../objects/structures";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, NOJAUNT_1 } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { getLine, pick, prob, rand } from "../util";
 import { Trait, TraitSet } from "../../engine/traits";
+import { BODY_ZONE_CHEST, parseZone, ranZone } from "./bodyparts";
 
 /** One alert on the HUD */
 export type AlertEntry = NonNullable<HudPacket["alerts"]>[number];
@@ -54,6 +55,22 @@ export enum MobSize {
   Human = 2,
   Large = 3,
 }
+
+/** incorporeal_move: how a mob drifts through walls */
+export enum IncorporealMove {
+  None = 0,
+  /** Straight through anything */
+  Basic = 1,
+  /** The ninja's: a long shadowy leap half the time, with trailing shadows */
+  Shadow = 2,
+  /** The revenant's: blocked by salt, holy water and NOJAUNT turfs */
+  Jaunt = 3,
+}
+/** MOVEMENT_DELAY_BUFFER and MOVEMENT_DELAY_BUFFER_DELTA: how late a held key can be and still keep the walking cadence */
+const MOVEMENT_DELAY_BUFFER = 0.75;
+const MOVEMENT_DELAY_BUFFER_DELTA = 1.25;
+/** BASE_GRAB_RESIST_CHANCE */
+const BASE_GRAB_RESIST_CHANCE = 30;
 
 export const GRAB_PASSIVE = 0;
 export const GRAB_AGGRESSIVE = 1;
@@ -462,6 +479,7 @@ export class Living extends Mob {
   }
   /** notransform: mid-transformation, so nothing else may transform it */
   notransform = false;
+  incorporealMove = IncorporealMove.None;
   /** Immobilize(): unable to move, though the hands still work */
   immobilizedUntil = 0;
   immobilize(ds: number, ignoreCanstun = false) {
@@ -912,12 +930,18 @@ export class Living extends Mob {
     this.qdel();
   }
 
-  dust() {
-    const t = this.getTurf();
+  dust(justAsh = false) {
     this.death(true);
-    if (t) world.spawn("/obj/effect/decal/cleanable/ash", t);
+    this.dustAnimation();
+    this.spawnDust(justAsh);
     if (this.client) this.ghostize(false);
     this.qdel();
+  }
+  /** dust_animation(): most mobs just vanish */
+  dustAnimation() {}
+  /** spawn_dust(): what's left behind */
+  spawnDust(_justAsh = false) {
+    if (this.loc) world.spawn("/obj/effect/decal/cleanable/ash", this.loc);
   }
 
   /** Life() in stasis: handle_fire() is all that still happens */
@@ -1109,17 +1133,46 @@ export class Living extends Mob {
     C.paralyze(40);
   }
 
-  override hitByThrown(thing: Atom, speed: number) {
-    const item = thing as Item;
-    if (item.throwforce && this.checkShields(thing, item.throwforce, `the ${escapeHtml(item.name)}`, "thrown")) return;
-    // embedding (mobs/embedding.ts) can take over the hit
-    const embed = { embedded: false };
-    world.events.emit("thrownItemHit", this, item, speed, embed);
-    if (item.throwforce) {
-      this.applyDamage(item.throwforce, item.damtype === "fire" ? "burn" : "brute", "chest", this.getArmor("chest", "melee"));
-      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has been hit by ${escapeHtml(item.name)}.</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(item.name)}!</span>`, undefined, this);
-      this.playSound(item.hitsound ?? "sound/weapons/genhit.ogg", 50, true);
+  /** throw_at(): let go of whatever you're pulling first */
+  override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force?: number): boolean {
+    this.stopPulling();
+    return super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force);
+  }
+
+  /** run_armor_check(): the armour on a zone, less any penetration, told to the wearer */
+  runArmorCheck(defZone: string | null = null, attackFlag = "melee", absorbText: string | null = null, softenText: string | null = null, armourPenetration = 0, penetratedText: string | null = null): number {
+    let armor = this.getArmor(defZone ?? "chest", attackFlag);
+    if (armor > 0 && armourPenetration) {
+      armor = Math.max(0, armor - armourPenetration);
+      this.toChat(`<span class='userdanger'>${penetratedText || "Your armor was penetrated!"}</span>`);
+    } else if (armor >= 100) {
+      this.toChat(`<span class='notice'>${absorbText || "Your armor absorbs the blow!"}</span>`);
+    } else if (armor > 0) {
+      this.toChat(`<span class='warning'>${softenText || "Your armor softens the blow!"}</span>`);
     }
+    return armor;
+  }
+
+  /** hitby(): a thrown item lands somewhere around the chest, unless something already blocked it */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (AM instanceof Item) {
+      const I = AM;
+      const zone = ranZone(BODY_ZONE_CHEST, 65);
+      const volume = I.getVolumeByThrowforceAndOrWClass();
+      world.events.emit("thrownItemHit", this, I, zone);
+      if (I.throwforce > 0) world.playSound(this.getTurf() ?? this, I.throwhitsound ?? I.hitsound ?? "sound/weapons/genhit.ogg", volume, true, -1);
+      // The original passes the volume as the vary argument here, so the tap is all but silent
+      if (!I.throwforce) world.playSound(this.getTurf() ?? this, "sound/weapons/throwtap.ogg", 1, true, -1);
+      if (blocked) return true;
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} is hit by ${escapeHtml(I.name)}!</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(I.name)}!</span>`);
+      const armor = this.runArmorCheck(zone, "melee", `Your armor has protected your ${parseZone(zone)}.`, `Your armor has softened hit to your ${parseZone(zone)}.`, I.armourPenetration);
+      this.applyDamage(I.throwforce, I.damtype as DamageKind, zone, armor);
+      const thrower = I.thrownBy as Mob | null;
+      if (thrower) log(LogCategory.Attack, `${thrower.ckey ?? "npc"}/${thrower.name} threw and hit ${this.ckey ?? "npc"}/${this.name} with ${I.name}`);
+    } else {
+      world.playSound(this.getTurf() ?? this, "sound/weapons/genhit.ogg", 50, true, -1);
+    }
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 
   // ---- bumping ----
@@ -1133,13 +1186,14 @@ export class Living extends Mob {
   }
 
   /** Bump(): something thrown hits instead; otherwise mobs swap or shove, then anything gets pushed */
-  override bump(A: Atom) {
-    super.bump(A);
-    if (this.throwing) return;
-    if (this.buckledTo || this.nowPushing) return;
-    if (A instanceof Mob && this.mobBump(A)) return;
-    if (A instanceof Obj && this.objBump(A)) return;
+  override bump(A: Atom): boolean {
+    // Thrown onto something
+    if (super.bump(A)) return true;
+    if (this.buckledTo || this.nowPushing) return false;
+    if (A instanceof Mob && this.mobBump(A)) return false;
+    if (A instanceof Obj && this.objBump(A)) return false;
     if (A instanceof Movable) this.pushAM(A, this.moveForce);
+    return false;
   }
 
   /** MobBump(): returns true when the bump is dealt with; false lets the mob be pushed */
@@ -1331,6 +1385,167 @@ export class Living extends Mob {
     this.updateHud();
   }
 
+  /** client/Move(): the checks that can stop a step, confusion that turns it, and the walking cadence */
+  override relayMove(direct: number): void {
+    const now = Date.now();
+    const oldMoveDelay = this.nextStep;
+    // Move() can be called several times a tick
+    this.nextStep = now + 50;
+    if (!this.loc || !direct) return;
+    if (this.notransform) return;
+    if (this.stat === Stat.Dead) {
+      this.ghostize();
+      return;
+    }
+    if (this.incorporealMove) {
+      this.processIncorpmove(direct);
+      return;
+    }
+    // remote_control: camera consoles and the like move their eye instead
+    const remote = this.remoteControl ?? (this.eye as (Atom & { remoteMove?(user: Mob, dir: number): void }) | null);
+    if (remote?.remoteMove) return void remote.remoteMove(this, direct);
+    // Watching a camera? Walking snaps your view back to yourself
+    if (this.eye && this.eye.isType("/obj/machinery/camera")) {
+      this.eye = null;
+      return;
+    }
+    if (this.processGrab()) return;
+    if (this.buckledTo) {
+      const ride = this.buckledTo as Atom & { drive?(m: Mob, dir: number): boolean };
+      if (ride.drive && this.stat === Stat.Conscious && !this.incapacitated()) ride.drive(this, direct);
+      return;
+    }
+    if (!this.canMove()) return;
+    if (!this.loc.isTurf()) {
+      // In a locker, a mech, a vent: it decides, and can say how long until the next move
+      const delay = (this.loc as Atom & { relaymove?(user: Mob, dir: number): unknown }).relaymove?.(this, direct);
+      this.nextStep = now + (typeof delay === "number" ? delay : 500);
+      return;
+    }
+    // Process_Spacemove() and anything else with a say (notransform cinematics, holocalls, paralysed legs)
+    const pre = { blocked: false };
+    world.events.emit("preMove", this, direct, pre);
+    if (pre.blocked) return;
+    // We are now going to move; a key held through the delay keeps the cadence
+    const addDelay = this.movementDelay();
+    this.nextStep = oldMoveDelay + (addDelay * MOVEMENT_DELAY_BUFFER_DELTA + MOVEMENT_DELAY_BUFFER) * 100 > now ? oldMoveDelay : now;
+    const oldloc = this.loc;
+    if (this.confused) {
+      let newdir = 0;
+      if (this.confused > 40) newdir = pick([...ALL_DIRS]);
+      else if (prob(this.confused * 1.5)) newdir = turnDir(direct, pick([90, -90]));
+      else if (prob(this.confused * 3)) newdir = turnDir(direct, pick([45, -45]));
+      if (newdir) direct = newdir;
+    }
+    const n = (oldloc as Turf).getStep(direct);
+    const moved = this.step(direct);
+    // Diagonal steps take twice as long
+    const delay = direct & (direct - 1) && this.loc === n ? addDelay * 2 : addDelay;
+    this.nextStep += delay * 100;
+    this.glideMs = Math.max(50, this.nextStep - now);
+    if (moved && this.throwing) this.throwing.finalize(false);
+    for (const O of this.userMovementHooks) O.interceptUserMove(direct, this, n, oldloc);
+    // Walking backwards while dragging something heavy
+    const P = this.pulling;
+    if (P && !(P instanceof Mob) && P.density) this.dir = turnDir(this.dir, 180);
+  }
+
+  /** Process_Grab(): someone's grip stops the step, or the step is a struggle against it */
+  processGrab(): boolean {
+    const puller = this.pulledBy as Living | null;
+    if (!puller) return false;
+    // Don't autoresist passive grabs if we're grabbing them too
+    if (puller === this.pulling && puller.grabState === GRAB_PASSIVE) return false;
+    if (this.incapacitated(true)) {
+      this.nextStep = Date.now() + 1000;
+      return true;
+    }
+    if (this.restrained(true)) {
+      this.nextStep = Date.now() + 1000;
+      this.toChat("<span class='warning'>You're restrained! You can't move!</span>");
+      return true;
+    }
+    return this.resistGrab(true);
+  }
+
+  /** resist_grab(): false when we broke free. Resting or TRAIT_GRABWEAKNESS counts as one grab state higher */
+  resistGrab(movingResist = false): boolean {
+    const puller = this.pulledBy as Living;
+    const weak = this.resting || this.hasTrait(Trait.GrabWeakness);
+    if (!puller.grabState && !weak) {
+      puller.stopPulling();
+      return false;
+    }
+    let altered = puller.grabState;
+    if (weak && puller.grabState < GRAB_KILL) altered++;
+    const chance = Math.max(BASE_GRAB_RESIST_CHANCE / altered - Math.sqrt((this.getStaminaLoss() + this.getBruteLoss() / 2) * (3 - altered)), 0);
+    if (prob(chance)) {
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has broken free of ${escapeHtml(puller.name)}'s grip!</span>`);
+      log(LogCategory.Attack, `${puller.ckey ?? "npc"}/${puller.name} had their grab broken by ${this.ckey ?? "npc"}/${this.name}`);
+      puller.stopPulling();
+      return false;
+    }
+    this.adjustStaminaLoss(rand(8, 15));
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} struggles as they fail to break free of ${escapeHtml(puller.name)}'s grip!</span>`);
+    if (movingResist && this.client) this.nextStep = Date.now() + 2000;
+    return true;
+  }
+
+  /** Process_Incorpmove(): through walls, by the mode's rules */
+  processIncorpmove(direct: number) {
+    const mobloc = this.getTurf();
+    if (!mobloc) return;
+    switch (this.incorporealMove) {
+      case IncorporealMove.Basic: {
+        const T = mobloc.getStep(direct);
+        if (T) this.forceMove(T);
+        this.dir = direct;
+        break;
+      }
+      case IncorporealMove.Shadow: {
+        if (prob(50)) {
+          if (![NORTH, SOUTH, EAST, WEST].includes(direct)) return;
+          const [dx, dy] = dirOffset(direct);
+          // Two tiles at once, unless that's off the map
+          const target = world.turfAt(mobloc.x + dx * 2, mobloc.y + dy * 2, mobloc.z);
+          if (!target) return;
+          this.forceMove(target);
+          // Only two trailing shadows
+          for (const T of getLine(mobloc, target).slice(0, 2)) world.spawn("/obj/effect/temp_visual/dir_setting/ninja/shadow", T, { dir: this.dir });
+        } else {
+          world.spawn("/obj/effect/temp_visual/dir_setting/ninja/shadow", mobloc, { dir: this.dir });
+          const T = mobloc.getStep(direct);
+          if (T) this.forceMove(T);
+        }
+        this.dir = direct;
+        break;
+      }
+      case IncorporealMove.Jaunt: {
+        // Blocked by salt piles, holy water and NOJAUNT turfs
+        const stepTurf = mobloc.getStep(direct);
+        if (stepTurf) {
+          const salt = stepTurf.contents.find((c) => c.isType("/obj/effect/decal/cleanable/food/salt"));
+          if (salt) {
+            this.toChat(`<span class='warning'>${escapeHtml(salt.name)} bars your passage!</span>`);
+            if (this.isType("/mob/living/simple_animal/revenant")) {
+              const R = this as unknown as { reveal(time: number): void; revenantStun(time: number): void };
+              R.reveal(20);
+              R.revenantStun(20);
+            }
+            return;
+          }
+          if (stepTurf.flags1 & NOJAUNT_1) return void this.toChat("<span class='warning'>Some strange aura is blocking the way.</span>");
+          if (stepTurf.contents.some((c) => c.isType("/obj/effect/blessing"))) return void this.toChat("<span class='warning'>Holy energies block your path!</span>");
+          this.forceMove(stepTurf);
+        }
+        this.dir = direct;
+        break;
+      }
+    }
+    this.glideMs = 100;
+    this.nextStep = Date.now() + 100;
+  }
+
   /** The resist button. Breaking grabs, putting out fires, getting out of lockers */
   resist() {
     if (!this.canClick()) return;
@@ -1339,18 +1554,10 @@ export class Living extends Mob {
     const held = { handled: false };
     world.events.emit("resist", this, held);
     if (held.handled) return;
-    if (this.pulledBy) {
-      const puller = this.pulledBy as Living;
-      // resist_grab(): resting or TRAIT_GRABWEAKNESS counts as one grab state higher
-      const weak = this.resting || this.hasTrait("grab_weakness" as Trait);
-      const state = puller.grabState + (weak && puller.grabState < GRAB_KILL ? 1 : 0);
-      const chance = state ? Math.max(30 / state - Math.sqrt(Math.max(0, (this.getStaminaLoss() + this.getBruteLoss() / 2) * (3 - state))), 0) : 100;
-      if (prob(chance)) {
-        this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has broken free of ${escapeHtml(puller.name)}'s grip!</span>`);
-        puller.stopPulling();
-      } else {
-        this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} struggles against ${escapeHtml(puller.name)}'s grip!</span>`);
-      }
+    // Resisting grabs (as if it helps anyone)
+    if (!this.restrained(true) && this.pulledBy) {
+      log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} resisted the grab of ${this.pulledBy.name}`);
+      this.resistGrab();
       return;
     }
     if (this.onFire) {

@@ -3,6 +3,7 @@
 // Produce carries a copy of the seed it grew from: its stats decide the reagents inside (1 + potency * rate of
 // each), the sprite's size, and what its trait genes do when it's made, eaten, slipped on, squashed or thrown.
 // Produce placed on a map (or spawned by an admin) gets its seed type's default stats at potency 50.
+import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -108,20 +109,13 @@ export class Grown extends Snack implements GrownLike {
     super.attackSelf(user);
   }
   /** throw_impact(): caught produce does nothing, the rest acts on what it hit, and squashes if it can */
-  private impacted = false;
-  throwImpact(hit: Atom, _thrower: Atom | null) {
-    if (this.loc === hit && !hit.isTurf()) return; // caught
-    this.impacted = true;
-    for (const T of traitsOf(this.seed)) T.onThrowImpact(this, hit);
-    if (this.seed?.getGene("/datum/plant_gene/trait/squash")) this.squash(hit);
-  }
-  landed() {
-    if (this.impacted) {
-      this.impacted = false;
-      return;
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const caught = super.throwImpact(hit, TT);
+    if (!caught && this.seed) {
+      for (const T of traitsOf(this.seed)) T.onThrowImpact(this, hit);
+      if (this.seed.getGene("/datum/plant_gene/trait/squash")) this.squash(hit);
     }
-    const t = this.getTurf();
-    if (t) this.throwImpact(t, null);
+    return caught;
   }
   squash(target: Atom) {
     const T = target.getTurf();
@@ -238,9 +232,10 @@ export class GrownItem extends Item implements GrownLike {
     }
     return super.attackBy(item, user, params);
   }
-  throwImpact(hit: Atom, _thrower: Atom | null) {
-    if (this.loc === hit && !hit.isTurf()) return;
-    for (const T of traitsOf(this.seed)) T.onThrowImpact(this, hit);
+  /** throw_impact(): unless caught, the plant's traits act on what it hit */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (!super.throwImpact(hit, TT) && this.seed) for (const T of traitsOf(this.seed)) T.onThrowImpact(this, hit);
+    return false;
   }
   squash(_target: Atom) {}
   /** on_grind(): every result scales with potency */

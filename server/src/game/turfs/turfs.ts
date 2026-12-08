@@ -1051,6 +1051,11 @@ export class Lava extends OpenTurf {
     super.entered(thing, oldLoc);
     this.burnStuff(thing);
   }
+  /** hitby(): what lands in it burns */
+  override hitby(AM: Movable): boolean {
+    this.burnStuff(AM);
+    return false;
+  }
   burnStuff(thing: Movable) {
     if (thing.throwing) return;
     if (thing instanceof Living) {

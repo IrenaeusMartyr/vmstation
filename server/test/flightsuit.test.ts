@@ -28,9 +28,9 @@ test("flight suit", async () => {
   assert.equal(suit.unlockSuit(), false, "can't unlock with things deployed");
   const pack = suit.pack;
   assert.ok(pack.enableFlight());
-  assert.ok(h.traits.has("flying") && suit.shoes.active);
+  assert.ok((h.movementType & 2) && suit.shoes.active);
   // Steps build momentum
-  for (let i = 0; i < 5; i++) pack.onUserMove(4);
+  for (let i = 0; i < 5; i++) pack.interceptUserMove(4);
   assert.equal(pack.momentumX, 100);
   assert.ok(pack.momentumSpeed >= 1);
   // Drifting carries you
@@ -44,7 +44,7 @@ test("flight suit", async () => {
   pack.adjustMomentum(400, 0);
   assert.equal(pack.disableFlight(false), false);
   pack.disableFlight(false);
-  assert.ok(!pack.flight && !h.traits.has("flying"), "landed");
+  assert.ok(!pack.flight && !(h.movementType & 2), "landed");
   // Boost needs flight
   assert.equal(pack.activateBooster(), false);
   suit.retractFlightpack();

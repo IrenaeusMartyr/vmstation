@@ -8,7 +8,7 @@ import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
 import { Intent, Stat, type Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
-import type { Movable } from "../../../engine/movable";
+import type { Movable, ThrownThing } from "../../../engine/movable";
 import { registerType } from "../../../engine/registry";
 import { Bot, BotMode, SEC_BOT } from "./bot";
 import { Living } from "../living";
@@ -228,9 +228,9 @@ export class Secbot extends Bot {
     }
     return super.bulletAct(P);
   }
-  override hitByThrown(AM: Movable, speed: number) {
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
     if (AM instanceof Item && AM.throwforce < this.health && AM.thrownBy instanceof Human) this.retaliate(AM.thrownBy);
-    super.hitByThrown(AM, speed);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 
   /** UnarmedAttack(): a player-controlled securitron stuns, or cuffs the stunned */

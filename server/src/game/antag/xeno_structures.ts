@@ -5,7 +5,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -358,10 +358,14 @@ export class Facehugger extends Item {
       if (this.iconState === `${this.baseState}_thrown`) this.iconState = this.baseState;
     }, 15);
   }
-  throwImpact(hit: Atom) {
-    if (this.huggerStat !== Stat.Conscious) return;
-    this.iconState = this.baseState;
-    if (hit instanceof Living) this.leap(hit);
+  /** throw_impact(): conscious, it leaps at whatever it hit */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    super.throwImpact(hit, TT);
+    if (this.huggerStat === Stat.Conscious) {
+      this.iconState = this.baseState;
+      if (hit instanceof Living) this.leap(hit);
+    }
+    return false;
   }
   /** valid_to_attach(): carbons other than aliens and devils, with a head and no hive node or embryo */
   validToAttach(M: Living): boolean {

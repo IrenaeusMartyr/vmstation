@@ -1,7 +1,7 @@
 // /atom/movable - anything that can move around. Objs and mobs.
 // Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
-import { dirOffset, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { dirOffset, dirTo, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Atom, escapeHtml } from "./atom";
 import type { Turf } from "./turf";
 import { world } from "./world";
@@ -66,10 +66,14 @@ export class Movable extends Atom {
   pulledBy: Movable | null = null;
   /** What we're pulling */
   pulling: Movable | null = null;
-  /** Thrown things fly. this is set while airborne */
-  throwing: { target: Turf; speed: number; range: number; thrower: Atom | null; paused?: boolean; callback?: () => void } | null = null;
+  /** throwing: the throw under way while airborne */
+  throwing: ThrownThing | null = null;
   /** thrownby: whoever last threw it */
   thrownBy: Atom | null = null;
+  /** throwforce: the damage it does when thrown into something */
+  throwforce = 0;
+  /** last_move: the direction of the last step */
+  lastMove = 0;
   /** acted_explosions: the explosions this has already been caught in */
   actedExplosions: number[] | null = null;
   /** ex_check(): false if this was already caught in that explosion */
@@ -132,8 +136,6 @@ export class Movable extends Atom {
     flags(id: string): number;
     all(): string[];
   } | null = null;
-  /** Set by the gravity generators (game/power/gravity.ts): whether this has gravity where it stands */
-  static gravityCheck: (AM: Movable) => boolean = () => true;
 
   /** Try to take one step. Returns true if we actually moved */
   step(dir: number): boolean {
@@ -181,6 +183,7 @@ export class Movable extends Atom {
       return false;
     }
     const oldLoc = this.loc;
+    this.lastMove = faceDir;
     this.setLoc(dest, true);
     this.afterMove(oldLoc, dir);
     return true;
@@ -249,7 +252,7 @@ export class Movable extends Atom {
 
   /** ConveyorMove(): a running belt steps loose things along, under gravity */
   conveyorMove(movedir: number) {
-    if (!this.anchored && Movable.gravityCheck(this)) this.step(movedir);
+    if (!this.anchored && Atom.gravityCheck(this)) this.step(movedir);
   }
 
   /** setMovetype() */
@@ -257,10 +260,17 @@ export class Movable extends Atom {
     this.movementType = value;
   }
 
-  /** We walked into something */
-  bump(thing: Atom) {
+  /** Bump(): we walked into something. Flying, it's a hit (and returns true); then it's told it was bumped */
+  bump(thing: Atom): boolean {
     world.events.emit("movableBump", this, thing);
+    let thrown = false;
+    if (this.throwing) {
+      this.throwing.hitAtom(thing);
+      thrown = true;
+      if (thing.destroyed) return thrown;
+    }
     thing.bumpedBy(this);
+    return thrown;
   }
 
   /** Teleport somewhere. No checks, no bumping. Like forceMove() */
@@ -332,13 +342,66 @@ export class Movable extends Atom {
   /** Something left our tile */
   uncrossed(thing: Movable) {}
 
-  /** yeet. Handled by the throwing subsystem */
-  throwAt(target: Turf, range: number, speed: number, thrower: Atom | null, callback?: () => void) {
-    if (this.anchored) return false;
-    this.throwing = { target, range, speed, thrower, callback };
-    this.thrownBy = thrower;
+  /** newtonian_move(): drift on in that direction if nothing holds it (game/mobs/spacemove.ts) */
+  newtonianMove(direction: number) {
+    world.events.emit("newtonianMove", this, direction);
+  }
+
+  /** safe_throw_at(): only with enough force to move it, and never what can't be moved at all */
+  safeThrowAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force = MOVE_FORCE_STRONG): boolean {
+    if (force < this.moveResist * MOVE_FORCE_THROW_RATIO || this.moveResist === Infinity) return false;
+    return this.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force);
+  }
+
+  /**
+   * throw_at(): send it flying at the target. A thrower still walking adds their momentum. Returns false when it
+   * didn't go, in which case the callback won't run
+   */
+  throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, _spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force = MOVE_FORCE_STRONG): boolean {
+    if (!target || speed <= 0) return false;
+    const pre = { cancel: false };
+    world.events.emit("movablePreThrow", this, target, pre);
+    if (pre.cancel) return false;
+    this.pulledBy?.stopPulling();
+    // They are moving! Their momentum goes into the throw
+    const T = thrower as (Atom & { lastMove?: number; client?: unknown; nextStep?: number; movementDelay?(): number }) | null;
+    if (T?.lastMove && T.client && (T.nextStep ?? 0) >= Date.now() + TICK_LAG * 2 * 100) {
+      let userMomentum = T.movementDelay?.() || TICK_LAG;
+      // From deciseconds per tile to tiles per decisecond, as throw_at uses
+      userMomentum = 1 / userMomentum;
+      if (dirTo(T.x, T.y, target.x, target.y) & this.lastMove) {
+        // Moving towards the target: the full momentum
+      } else if (dirTo(target.x, target.y, T.x, T.y) & this.lastMove) {
+        userMomentum = -userMomentum;
+      } else {
+        userMomentum = 0;
+      }
+      if (userMomentum) {
+        range *= userMomentum / speed + 1;
+        speed += userMomentum;
+        // The thrower was moving away too fast
+        if (speed <= 0) return false;
+      }
+    }
+    const TT = new ThrownThing(this, target, range, speed, thrower, diagonalsFirst, force, callback);
+    this.pulledBy?.stopPulling();
+    this.throwing = TT;
+    world.events.emit("movablePostThrow", this, TT);
     world.flying.add(this);
+    TT.tick();
     return true;
+  }
+
+  /** throw_impact(): it hit something (or the floor) at the end of its flight; true if the hit was caught or blocked */
+  throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
+    world.events.emit("movableImpact", this, hitAtom, TT);
+    return hitAtom.hitby(this, false, true, false, TT);
+  }
+
+  /** hitby(): something heavy enough knocks it a step along */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (!this.anchored && hitpush && (!TT || TT.force >= this.moveResist * MOVE_FORCE_PUSH_RATIO)) this.step(AM.dir);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 
   override initialize() {
@@ -427,6 +490,158 @@ export class Movable extends Atom {
     this.pulledBy?.stopPulling();
     if (this.loc) this.setLoc(null, false);
     super.destroy();
+  }
+}
+
+/** world.tick_lag: deciseconds per server tick */
+const TICK_LAG = 0.5;
+/** SSthrowing's wait, in ticks */
+const THROWING_WAIT = 1;
+/** MAX_THROWING_DIST: five z-levels on the default width */
+const MAX_THROWING_DIST = 1280;
+/** MAX_TICKS_TO_MAKE_UP: how many missed ticks a throw catches up on at once */
+const MAX_TICKS_TO_MAKE_UP = 3;
+/** ON_BORDER_1: a border object (windoors, directional windows), which a thrown thing on its tile doesn't hit */
+export const ON_BORDER_1 = 1 << 9;
+
+/** /datum/thrownthing: one throw in flight, stepped by SSthrowing (controllers/subsystems.ts) */
+export class ThrownThing {
+  thrownthing: Movable | null;
+  target: Atom | null;
+  targetTurf: Turf | null;
+  /** The thrower's selected zone when it was thrown */
+  targetZone: string | null = null;
+  initDir: number;
+  maxrange: number;
+  speed: number;
+  thrower: Atom | null;
+  diagonalsFirst: boolean;
+  distTravelled = 0;
+  startTime: number;
+  distX: number;
+  distY: number;
+  dx: number;
+  dy: number;
+  force: number;
+  pureDiagonal = false;
+  diagonalError: number;
+  callback: (() => void) | null;
+  /** Frozen mid-air (a timestop) */
+  paused = false;
+  delayedTime = 0;
+  lastMove = 0;
+
+  constructor(AM: Movable, target: Atom, range: number, speed: number, thrower: Atom | null, diagonalsFirst: boolean, force: number, callback: (() => void) | null) {
+    this.thrownthing = AM;
+    this.target = target;
+    this.targetTurf = target.getTurf();
+    this.initDir = dirTo(AM.x, AM.y, target.x, target.y);
+    this.maxrange = range;
+    this.speed = speed;
+    this.thrower = thrower;
+    this.diagonalsFirst = diagonalsFirst;
+    this.force = force;
+    this.callback = callback;
+    if (thrower && !thrower.destroyed) this.targetZone = (thrower as Atom & { zoneSelected?: string }).zoneSelected ?? null;
+    // Bresenham along the longer axis
+    let distX = Math.abs(target.x - AM.x);
+    let distY = Math.abs(target.y - AM.y);
+    let dx = target.x > AM.x ? EAST : WEST;
+    let dy = target.y > AM.y ? NORTH : SOUTH;
+    if (distX === distY) {
+      this.pureDiagonal = true;
+    } else if (distX <= distY) {
+      [distX, distY] = [distY, distX];
+      [dx, dy] = [dy, dx];
+    }
+    this.distX = distX;
+    this.distY = distY;
+    this.dx = dx;
+    this.dy = dy;
+    this.diagonalError = distX / 2 - distY;
+    this.startTime = world.time;
+  }
+
+  /** tick(): fly on, making up for missed ticks, until it lands, hits something or runs out of range */
+  tick() {
+    const AM = this.thrownthing;
+    if (!AM) return;
+    if (!AM.loc?.isTurf() || !AM.throwing) return void this.finalize();
+    if (this.paused) {
+      this.delayedTime += world.time - this.lastMove;
+      return;
+    }
+    // Catches anything that moved onto its tile while it waited
+    if (this.distTravelled && this.hitcheck()) return void this.finalize();
+    this.lastMove = world.time;
+    let tilesToMove = Math.ceil(Math.min((world.time + TICK_LAG - this.startTime + this.delayedTime) * this.speed - (this.distTravelled ? this.distTravelled : -1), this.speed * MAX_TICKS_TO_MAKE_UP) * (TICK_LAG * THROWING_WAIT));
+    while (tilesToMove-- > 0) {
+      const here = AM.loc as Turf;
+      if ((this.distTravelled >= this.maxrange || here === this.targetTurf) && Atom.gravityCheck(AM)) return void this.finalize();
+      // Homing in until it reaches the target, then on in the first direction
+      const t = this.targetTurf;
+      let step: Turf | null = this.distTravelled <= Math.max(this.distX, this.distY) ? (t ? here.getStep(dirTo(here.x, here.y, t.x, t.y)) : null) : here.getStep(this.initDir);
+      if (!this.pureDiagonal && !this.diagonalsFirst) {
+        // A step forward unless it's right before the target
+        if (this.diagonalError >= 0 && Math.max(this.distX, this.distY) - this.distTravelled !== 1) step = here.getStep(this.dx);
+        this.diagonalError += this.diagonalError < 0 ? this.distX / 2 : -this.distY;
+      }
+      // Off the edge of the map
+      if (!step) return void this.finalize();
+      AM.step(dirTo(here.x, here.y, step.x, step.y));
+      // It hit something on the way
+      if (!AM.throwing) return void this.finalize(true);
+      this.distTravelled++;
+      if (this.distTravelled > MAX_THROWING_DIST) return void this.finalize();
+    }
+  }
+
+  /** finalize(): it's down. It hits the target if it landed on its tile, otherwise the floor, and the callback runs */
+  finalize(hit = false, target: Atom | null = null) {
+    const AM = this.thrownthing;
+    if (!AM) return;
+    AM.throwing = null;
+    world.flying.delete(AM);
+    if (!hit) {
+      const T = AM.getTurf();
+      for (const A of T?.contents ?? []) {
+        if (A !== this.target) continue;
+        hit = true;
+        AM.throwImpact(A, this);
+        break;
+      }
+      if (!hit && T) {
+        // Nothing to hit, so it hits the ground
+        AM.throwImpact(T, this);
+        AM.newtonianMove(this.initDir);
+      }
+    } else {
+      AM.newtonianMove(this.initDir);
+    }
+    if (target) AM.throwImpact(target, this);
+    this.callback?.();
+    this.thrownthing = null;
+    this.target = null;
+    this.thrower = null;
+    this.callback = null;
+  }
+
+  /** hit_atom() */
+  hitAtom(A: Atom) {
+    this.finalize(true, A);
+  }
+
+  /** hitcheck(): something solid on its tile that it can't fly past */
+  hitcheck(): boolean {
+    const AM = this.thrownthing!;
+    for (const thing of AM.getTurf()?.contents ?? []) {
+      if (thing === AM || (thing === this.thrower && !AM.isType("/mob"))) continue;
+      if (thing.density && !((thing as Movable).passFlags & LETPASSTHROW) && !(thing.flags1 & ON_BORDER_1)) {
+        this.finalize(true, thing);
+        return true;
+      }
+    }
+    return false;
   }
 }
 

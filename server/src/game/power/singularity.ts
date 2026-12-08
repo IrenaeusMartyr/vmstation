@@ -14,10 +14,10 @@ import { registerType } from "../../engine/registry";
 import { SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE, NO_POWER_USE } from "../machinery/machinery";
-import { PowerMachine, updateCableIconsOnTurf } from "./power";
+import { PowerMachine, updateCableIconsOnTurf, getCableNode } from "./power";
 import { Supermatter } from "./engine";
 import { radiationPulse, RAD_DISTANCE_COEFFICIENT } from "../radiation";
-import { Structure } from "../objects/structures";
+import { Structure, Grille } from "../objects/structures";
 import { Effect, doSparks } from "../effects/effects";
 import { Projectile } from "../combat/weapons";
 import { Living } from "../mobs/living";
@@ -1269,3 +1269,13 @@ registerType("/obj/machinery/particle_accelerator/control_box", PAControl);
 registerType("/obj/effect/accelerated_particle", AcceleratedParticle);
 registerType("/obj/machinery/power/tesla_coil", TeslaCoil);
 registerType("/obj/machinery/power/grounding_rod", GroundingRod);
+
+/** grille hitby(): a thrown object makes a powered grille arc a hundredth of the grid's supply, and draws more */
+Grille.zapFromCable = (G) => {
+  const T = G.getTurf();
+  const C = T ? getCableNode(T) : null;
+  if (!C) return;
+  G.playSound("sound/magic/lightningshock.ogg", 100, true, 5);
+  teslaZap(G, 3, C.newavail() * 0.01, TESLA.MOB_DAMAGE | TESLA.OBJ_DAMAGE | TESLA.MOB_STUN | TESLA.ALLOW_DUPLICATES);
+  C.addDelayedload(C.newavail() * 0.0375);
+};

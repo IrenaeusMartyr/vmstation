@@ -5,6 +5,7 @@
 // its health and its mana: harvesting raises it, and stolen essence unlocks its spells (Defile, Overload Lights,
 // Malfunction and Blight). Casting or feeding reveals it, and only while revealed can it be hurt. A null rod suppresses
 // its powers. When it dies it leaves ectoplasm behind, which reforms into it a minute later unless it is scattered.
+import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -14,9 +15,8 @@ import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import type { HudPacket } from "@vmstation/shared";
-import { dirOffset } from "@vmstation/shared";
 import { SimpleAnimal } from "../mobs/simple";
-import { Living } from "../mobs/living";
+import { Living, IncorporealMove } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Observer, followLink } from "../mobs/observer";
 import { Light } from "../machinery/lights";
@@ -92,6 +92,7 @@ export class Revenant extends SimpleAnimal {
   essenceExcess = 0;
   /** Only a revealed revenant takes damage from normal sources */
   revealed = false;
+  override incorporealMove = IncorporealMove.Jaunt;
   unrevealTime = 0;
   unstunTime = 0;
   /** A chaplain's null rod has blocked its abilities */
@@ -174,6 +175,7 @@ export class Revenant extends SimpleAnimal {
     if (this.unrevealTime && world.time >= this.unrevealTime) {
       this.unrevealTime = 0;
       this.revealed = false;
+      this.incorporealMove = IncorporealMove.Jaunt;
       this.invisibility = INVISIBILITY_REVENANT;
       this.toChat("<span class='revenboldnotice'>You are once more concealed.</span>");
     }
@@ -323,6 +325,7 @@ export class Revenant extends SimpleAnimal {
     if (time <= 0) return;
     this.revealed = true;
     this.invisibility = 0;
+    this.incorporealMove = IncorporealMove.None;
     if (!this.unrevealTime) {
       this.toChat("<span class='revendanger'>You have been revealed!</span>");
       this.unrevealTime = world.time + time;
@@ -408,36 +411,10 @@ export class Revenant extends SimpleAnimal {
     this.unstunTime = 0;
     this.inhibited = false;
     this.draining = false;
+    this.incorporealMove = IncorporealMove.Jaunt;
     this.invisibility = INVISIBILITY_REVENANT;
     this.alpha = 255;
     this.stasis = false;
-  }
-
-  // ---- movement: INCORPOREAL_MOVE_JAUNT while concealed ----
-
-  override relayMove(dir: number) {
-    // notransform: stunned, or dissolving
-    if (this.notransform) return;
-    if (this.revealed) return super.relayMove(dir);
-    const t = this.getTurf();
-    if (!t) return;
-    const [dx, dy] = dirOffset(dir);
-    const stepTurf = world.turfAt(t.x + dx, t.y + dy, t.z);
-    if (stepTurf) {
-      // Salt bars the way, and reveals and freezes the revenant that tried it
-      const salt = stepTurf.contents.find((c) => c.isType("/obj/effect/decal/cleanable/food/salt"));
-      if (salt) {
-        this.toChat(`<span class='warning'>${e(salt.name)} bars your passage!</span>`);
-        this.reveal(20);
-        this.revenantStun(20);
-        return;
-      }
-      if ((stepTurf as Turf & { noJaunt?: boolean }).noJaunt) return void this.toChat("<span class='warning'>Some strange aura is blocking the way.</span>");
-      if (stepTurf.contents.some((c) => c.isType("/obj/effect/blessing"))) return void this.toChat("<span class='warning'>Holy energies block your path!</span>");
-      this.glideMs = 100;
-      this.forceMove(stepTurf);
-    }
-    this.dir = dir;
   }
 
   // ---- revenant_abilities.dm: ClickOn() and Harvest() ----
@@ -574,10 +551,13 @@ export class Ectoplasm extends Item {
     this.forceMove(user.getTurf());
     this.scatter();
   }
-  throwImpact(_hit: Atom | null = null, _thrower: Atom | null = null) {
-    if (this.inert) return;
+  /** throw_impact(): unless inert, it breaks up on impact */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    super.throwImpact(hit, TT);
+    if (this.inert) return false;
     this.visibleMessage(`<span class='notice'>${e(this.name)} breaks into particles upon impact, which fade away to nothingness.</span>`);
     this.scatter();
+    return false;
   }
   override examine(user: Mob) {
     const out = super.examine(user);

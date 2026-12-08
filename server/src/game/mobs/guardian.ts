@@ -6,14 +6,14 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { Movable } from "../../engine/movable";
+import { Movable, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
 import { Effect } from "../effects/effects";
 import { beam, type Beam } from "../effects/beam";
-import { Living } from "./living";
+import { Living, IncorporealMove } from "./living";
 import { Human } from "./human";
 import { HostileAnimal } from "./simple";
 import { Observer } from "./observer";
@@ -412,9 +412,10 @@ export class ChaosGuardian extends Guardian {
     super.bumpedBy(thing);
     if (this.deployed) this.ignite(thing);
   }
-  override bump(thing: Atom) {
-    super.bump(thing);
+  override bump(thing: Atom): boolean {
+    const thrown = super.bump(thing);
     if (this.deployed) this.ignite(thing);
+    return thrown;
   }
 }
 
@@ -498,16 +499,22 @@ export class ChargerGuardian extends Guardian {
   override snapback() {
     if (!this.charging) super.snapback();
   }
-  throwImpact(hit: Atom) {
-    if (!this.charging) return;
+  /** throw_impact(): charging, it slams into whoever it hits, unless they share its summoner or block */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (!this.charging) return super.throwImpact(hit, TT);
+    if (hit instanceof Living && hit !== this.summoner) {
+      let blocked = this.matches(hit);
+      if (hit instanceof Human && hit.checkShields(this, 90, e(this.name), "thrown")) blocked = true;
+      if (!blocked) {
+        hit.dropAllHeld();
+        hit.visibleMessage(`<span class='danger'>${e(this.name)} slams into ${e(hit.name)}!</span>`, `<span class='userdanger'>${e(this.name)} slams into you!</span>`, undefined, hit);
+        hit.applyDamage(20, "brute");
+        hit.getTurf()?.playSound("sound/effects/meteorimpact.ogg", 100, true);
+        world.fx({ kind: "shake", duration: 400 }, hit);
+      }
+    }
     this.charging = false;
-    if (!(hit instanceof Living) || hit === this.summoner || this.matches(hit)) return;
-    if (hit.checkShields(this, 90, e(this.name), "thrown")) return;
-    hit.dropAllHeld();
-    hit.visibleMessage(`<span class='danger'>${e(this.name)} slams into ${e(hit.name)}!</span>`, `<span class='userdanger'>${e(this.name)} slams into you!</span>`, undefined, hit);
-    hit.applyDamage(20, "brute");
-    hit.playSound("sound/effects/meteorimpact.ogg", 100, true);
-    world.fx({ kind: "shake", duration: 400 }, hit);
+    return false;
   }
 }
 
@@ -768,10 +775,11 @@ export class RangedGuardian extends Guardian {
     this.toChat(`<span class='danger'><b>You switch to ${this.scouting ? "scout" : "combat"} mode.</b></span>`);
   }
   override onManifest() {
-    if (this.scouting) this.traits.add(Trait.Jaunting);
+    if (this.scouting) this.incorporealMove = IncorporealMove.Basic;
   }
+  /** Recall(): to stop scout mode from moving when recalled */
   override onRecall() {
-    this.traits.delete(Trait.Jaunting);
+    this.incorporealMove = IncorporealMove.None;
   }
   setSnare() {
     this.snares = this.snares.filter((x) => !x.destroyed);

@@ -1,6 +1,6 @@
 // SSevents and the random events of modules/events. Each event control's weight, earliest start, minimum players,
 // maximum occurrences, holiday and alert settings come from its /datum/round_event_control type.
-import { debrisLocs } from "../gamemodes/meteor";
+import { debrisLocs } from "../gamemodes/meteors";
 import { spawnRod } from "../effects/immovable_rod";
 import { stationName } from "../station_name";
 import { hasStatus } from "../status_effects";

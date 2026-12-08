@@ -14,10 +14,9 @@ import type { Mob } from "../engine/mob";
 import { Item } from "../engine/item";
 import { Movable } from "../engine/movable";
 import { world } from "../engine/world";
-import { Living, GRAB_AGGRESSIVE } from "./mobs/living";
+import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
 import { AI } from "./mobs/silicon";
-import { log, LogCategory } from "../log";
 import { Stat } from "../engine/mob";
 
 export interface ClickParams {
@@ -89,7 +88,7 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
     return;
   }
 
-  if (mob.throwMode) return throwItem(mob, target);
+  if (mob.throwMode) return mob.throwItem(target);
 
   const held = mob.getActiveHeld();
   if (held && held === target) {
@@ -225,31 +224,6 @@ export function pointAt(mob: Mob, target: Atom) {
   // observer/pointed(): a ghost's point is a deadsay line
   if (mob instanceof Observer) return mob.visibleMessage(`<span class='deadsay'><b>${escapeHtml(mob.name)}</b> points to ${escapeHtml(target.name)}.</span>`);
   mob.visibleMessage(`<b>${escapeHtml(mob.name)}</b> points at ${escapeHtml(target.name)}.`);
-}
-
-export function throwItem(mob: Mob, target: Atom) {
-  mob.throwMode = false;
-  mob.updateHud();
-  const t = target.getTurf();
-  const from = mob.getTurf();
-  if (!t || !from) return;
-  // Throwing someone you're aggressively grabbing (or worse)
-  const grabbed = mob instanceof Living && mob.pulling instanceof Living && mob.grabState >= GRAB_AGGRESSIVE ? mob.pulling : null;
-  if (grabbed && !mob.getActiveHeld()) {
-    mob.stopPulling();
-    mob.changeNextMove(8);
-    grabbed.throwAt(t, 4, 1, mob);
-    mob.visibleMessage(`<span class='danger'>${escapeHtml(mob.name)} throws ${escapeHtml(grabbed.name)}!</span>`);
-    log(LogCategory.Attack, `${mob.ckey}/${mob.name} threw ${grabbed.ckey ?? "npc"}/${grabbed.name}`);
-    return;
-  }
-  const item = mob.getActiveHeld();
-  if (!item) return;
-  if (!mob.dropItem(item)) return;
-  mob.changeNextMove(8);
-  item.throwAt(t, item.throwRange, item.throwSpeed, mob);
-  mob.visibleMessage(`<span class='danger'>${escapeHtml(mob.name)} has thrown ${escapeHtml(item.name)}.</span>`);
-  log(LogCategory.Attack, `${mob.ckey}/${mob.name} threw ${item.name}`);
 }
 
 /** Drag and drop: dragging stuff onto you (pick up), onto tables, onto hud slots, mobs into machines */

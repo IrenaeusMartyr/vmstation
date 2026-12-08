@@ -19,7 +19,7 @@ test("embedding", async () => {
   const star = world.spawn<any>("/obj/item/throwing_star", here);
   assert.equal(emb.embeddingOf(star).embed_chance, 100);
   assert.ok(emb.canEmbed(star), "sharp");
-  h.hitByThrown(star, 4);
+  h.hitby(star, false, true, false, { speed: 4 });
   assert.ok(emb.hasEmbeddedObjects(h), "embedded");
   assert.equal(star.loc, h);
   assert.ok(h.getBruteLoss() > 0, "it hurt");
@@ -31,7 +31,7 @@ test("embedding", async () => {
 
   // A slow throw doesn't embed a plain item
   const toolbox = world.spawn<any>("/obj/item/storage/toolbox", here);
-  h.hitByThrown(toolbox, 1);
+  h.hitby(toolbox, false, true, false, { speed: 1 });
   assert.equal(emb.embeddedIn(h).length, 1);
 
   // Ripping it out by hand

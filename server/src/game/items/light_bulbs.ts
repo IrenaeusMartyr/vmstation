@@ -4,7 +4,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { caltropCrossed } from "../components/caltrop";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -64,8 +64,10 @@ export class LightBulb extends Item {
     }
     this.update();
   }
-  throwImpact(_hit: Atom, _thrower?: Atom | null) {
-    this.shatter();
+  /** throw_impact(): it shatters unless caught */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (!super.throwImpact(hit, TT)) this.shatter();
+    return false;
   }
   override async attack(target: Mob, user: Mob) {
     await super.attack(target, user);

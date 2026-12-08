@@ -649,7 +649,7 @@ export class Mulebot extends Bot implements UIHost {
   }
 
   /** Bump(): with avoidance cut, it knocks people over */
-  override bump(obs: Atom) {
+  override bump(obs: Atom): boolean {
     if (this.wires.isCut(WIRE_AVOIDANCE) && obs instanceof Living) {
       if (obs.isType("/mob/living/silicon/robot")) this.visibleMessage(`<span class='danger'>${e(this.name)} bumps into ${e(obs.name)}!</span>`);
       else if (!this.paicard) {
@@ -658,7 +658,7 @@ export class Mulebot extends Bot implements UIHost {
         obs.paralyze(160);
       }
     }
-    super.bump(obs);
+    return super.bump(obs);
   }
 
   /** RunOver(): from a human's Crossed() when it drives onto them */

@@ -548,8 +548,8 @@ export class Harvester extends Construct {
     seekPreyAction(this);
   }
   /** Bump(): through cult walls, dragging whatever it pulls along */
-  override bump(AM: Atom) {
-    super.bump(AM);
+  override bump(AM: Atom): boolean {
+    const thrown = super.bump(AM);
     if (AM.isType("/turf/closed/wall/mineral/cult") && AM !== this.loc) {
       const stored = this.pulling;
       if (stored) {
@@ -559,6 +559,7 @@ export class Harvester extends Construct {
       this.forceMove(AM);
       if (stored) this.startPulling(stored, true);
     }
+    return thrown;
   }
   /** AttackingTarget(): a limb at a time, then they're knocked down to be brought to Nar'Sie */
   override attackTarget(t: Living) {

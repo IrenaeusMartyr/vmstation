@@ -5,7 +5,6 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
-import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
@@ -13,11 +12,11 @@ import { openUI } from "../ui";
 import { priorityAnnounce } from "../announce";
 import { printCommandReport } from "../machinery/comms";
 import { specialEnabled } from "../cargo/cargo";
-import { meteors } from "../gamemodes/meteor";
+import { meteors } from "../gamemodes/meteors";
 import { eventWeightMods } from "../events/events";
 import { beam } from "../effects/beam";
 import { log, LogCategory } from "../../log";
-import { pick, rand } from "../util";
+import { getLine, pick, rand } from "../util";
 
 const PHONETIC = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"];
 const ROMAN: [number, string][] = [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
@@ -27,23 +26,6 @@ function roman(n: number) {
   return s;
 }
 
-/** getline(): the turfs on a straight line between two turfs, both ends included */
-export function getLine(a: Turf, b: Turf): Turf[] {
-  const out: Turf[] = [];
-  let x0 = a.x, y0 = a.y;
-  const dx = Math.abs(b.x - x0), dy = Math.abs(b.y - y0);
-  const sx = x0 < b.x ? 1 : -1, sy = y0 < b.y ? 1 : -1;
-  let err = dx - dy;
-  for (;;) {
-    const t = world.turfAt(x0, y0, a.z);
-    if (t) out.push(t);
-    if (x0 === b.x && y0 === b.y) break;
-    const e2 = err * 2;
-    if (e2 > -dy) (err -= dy), (x0 += sx);
-    if (e2 < dx) (err += dx), (y0 += sy);
-  }
-  return out;
-}
 
 /** /datum/station_goal: the plain one is an admin's own goal, with a name and a report they write */
 export class StationGoal {

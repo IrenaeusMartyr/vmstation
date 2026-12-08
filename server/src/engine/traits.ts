@@ -37,6 +37,7 @@ export enum Trait {
   Clumsy = "clumsy",
   Dumb = "dumb",
   Pacifism = "pacifism",
+  GrabWeakness = "grab_weakness",
   Hulk = "hulk",
   Dwarf = "dwarf",
   AlcoholTolerance = "alcohol_tolerance",
@@ -57,7 +58,6 @@ export enum Trait {
   ParalysisRArm = "para-r-arm",
   ParalysisLLeg = "para-l-leg",
   ParalysisRLeg = "para-r-leg",
-  Jaunting = "jaunting",
   Cluwne = "cluwne",
   /** Original TRAIT_ANTIMAGIC: spells and magic projectiles don't take */
   AntiMagic = "anti_magic",

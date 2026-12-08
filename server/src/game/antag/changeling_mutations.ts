@@ -298,11 +298,11 @@ class TentacleProjectile extends Projectile {
       }
       case Intent.Grab:
         C.visibleMessage(`<span class='danger'>${e(C.name)} is grabbed by ${e(H.name)}'s tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and pulls you towards ${e(H.name)}!</span>`, undefined, C);
-        C.throwAt(towards, 8, 2, H, () => this.tentacleGrab(H, C));
+        C.throwAt(towards, 8, 2, H, true, true, () => this.tentacleGrab(H, C));
         break;
       case Intent.Harm:
         C.visibleMessage(`<span class='danger'>${e(C.name)} is thrown towards ${e(H.name)} by a tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and throws you towards ${e(H.name)}!</span>`, undefined, C);
-        C.throwAt(towards, 8, 2, H, () => this.tentacleStab(H, C));
+        C.throwAt(towards, 8, 2, H, true, true, () => this.tentacleStab(H, C));
         break;
     }
   }

@@ -63,7 +63,7 @@ test("mining mobs", async () => {
   // Thrown junk bounces off
   const goliath2 = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/goliath/beast", at(1));
   const tile = world.spawn<any>("/obj/item/stack/tile/plasteel", floor);
-  goliath2.hitByThrown(tile, 1);
+  goliath2.hitby(tile, false, true, false, { speed: 1 });
   assert.equal(goliath2.getBruteLoss(), 0, "no floor-tiling them to death");
   goliath2.qdel();
 

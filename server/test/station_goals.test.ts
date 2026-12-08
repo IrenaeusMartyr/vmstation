@@ -35,7 +35,7 @@ test("station goals", async () => {
   sat.toggle(h);
   assert.ok(!sat.active || sat.getTurf().isType("/turf/open/space"));
   assert.ok(sat.active, "activated in space");
-  const { meteors } = await import("../src/game/gamemodes/meteor");
+  const { meteors } = await import("../src/game/gamemodes/meteors");
   const m = world.spawn<any>("/obj/effect/meteor", at(10, 22));
   meteors.add(m);
   sat.tick();

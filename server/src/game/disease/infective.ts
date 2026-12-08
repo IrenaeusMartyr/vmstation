@@ -122,8 +122,8 @@ world.events.on("movableBuckle", (parent: Atom, M: Atom) => {
   if (components.has(parent)) tryInfect(parent, M);
 });
 // try_infect_impact_zone(): hit by it when it is thrown
-world.events.on("thrownItemHit", (target: Living, item: Item) => {
-  if (components.has(item)) tryInfect(item, target, "chest");
+world.events.on("thrownItemHit", (target: Living, item: Item, zone: string) => {
+  if (components.has(item)) tryInfect(item, target, zone);
 });
 // try_infect_attack_zone() and try_infect_attack(): hitting someone with it infects both ends
 world.events.on("itemAttack", (item: Item, target: Mob, user: Mob) => {

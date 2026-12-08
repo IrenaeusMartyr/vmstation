@@ -5,7 +5,7 @@ import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import { Intent, type Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
-import type { Movable } from "../../../engine/movable";
+import type { Movable, ThrownThing } from "../../../engine/movable";
 import { registerType } from "../../../engine/registry";
 import { Bot, BotMode, HONK_BOT } from "./bot";
 import { Carbon, Human } from "../human";
@@ -162,12 +162,12 @@ export class Honkbot extends Bot {
     return true;
   }
 
-  override hitByThrown(AM: Movable, speed: number) {
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
     if (AM instanceof Item) {
       this.playSound(this.honksound, 50, true, -1);
       if (AM.throwforce < this.health && AM.thrownBy instanceof Human) this.retaliate(AM.thrownBy);
     }
-    super.hitByThrown(AM, speed);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 
   /** bike_horn() */

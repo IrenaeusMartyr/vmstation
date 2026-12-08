@@ -4,6 +4,7 @@ import { cluwneDenied } from "../cluwne";
 import type { Overlay } from "@vmstation/shared";
 import { Item, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
@@ -13,6 +14,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
+import { copyEvidences } from "../forensics";
 import { log, LogCategory } from "../../log";
 import { prob, stationTime } from "../util";
 import { Stat, Intent } from "../../engine/mob";
@@ -413,6 +415,23 @@ export class Stack extends Item implements UIHost {
   add(n: number) {
     this.amount = Math.min(this.maxAmount, this.amount + n);
     this.updateIcon();
+  }
+
+  /** merge(): as much of this stack as fits moves into S, and whoever was pulling this pulls S */
+  merge(S: Stack): number {
+    if (S.destroyed || this.destroyed || S === this) return 0;
+    const transfer = Math.min(this.amount, S.maxAmount - S.amount);
+    if (this.pulledBy instanceof Living) this.pulledBy.startPulling(S);
+    copyEvidences(this, S);
+    this.use(transfer);
+    S.add(transfer);
+    return transfer;
+  }
+
+  /** hitby(): a stack of the same kind thrown at this one takes it in (this one merges into it) */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (AM instanceof Stack && AM.isType(this.stackType)) this.merge(AM);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 
   /** Clicking a stack with another stack of the same kind merges them */

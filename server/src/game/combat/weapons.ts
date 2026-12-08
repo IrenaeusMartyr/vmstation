@@ -6,7 +6,7 @@ import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -706,11 +706,11 @@ export class StunBaton extends Item {
     return "fireloss";
   }
 
-  throwImpact(hit: Atom, _thrower: Atom | null) {
-    // Only mob/living types have stun handling
-    if (this.status && prob(this.throwHitChance) && hit instanceof Carbon) {
-      this.batonStun(hit, null);
-    }
+  /** throw_impact(): a live baton can stun a carbon it hits */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const caught = super.throwImpact(hit, TT);
+    if (this.status && prob(this.throwHitChance) && hit instanceof Carbon) this.batonStun(hit, null);
+    return caught;
   }
 
   /** deductcharge(): whether there was the charge to use. Below the cost of a hit, it turns off */
@@ -921,7 +921,7 @@ export class Teleprod extends Cattleprod {
 // ---- restraints ----
 export class Handcuffs extends Item {
   override type = "/obj/item/restraints/handcuffs";
-  breakouttime = 600;
+  override breakouttime = 600;
   cuffSound = "sound/weapons/handcuffs.ogg";
   /** Zipties and cable break when removed */
   trashtype: string | null = null;
@@ -947,29 +947,24 @@ export class Handcuffs extends Item {
 /** Bolas (handcuffs.dm): thrown at someone, they wrap around their legs */
 export class Bola extends Item {
   override type = "/obj/item/restraints/legcuffs/bola";
-  breakouttime = 35;
+  override breakouttime = 35;
   knockdown = 0;
-  override throwAt(target: Turf, range: number, speed: number, thrower: Atom | null) {
-    const ok = super.throwAt(target, range, speed, thrower);
-    if (ok) this.playSound("sound/weapons/bolathrow.ogg", 75, true);
-    return ok;
+  override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force?: number): boolean {
+    if (!super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force)) return false;
+    this.playSound("sound/weapons/bolathrow.ogg", 75, true);
+    return true;
   }
-  throwImpact(hit: Atom, _thrower: Atom | null) {
-    if (!(hit instanceof Human)) return;
-    // The energy bola leaves a hard-light trap around their legs instead
-    if (this.isType("/obj/item/restraints/legcuffs/bola/energy")) {
-      const t = hit.getTurf();
-      if (t && typeExists("/obj/item/restraints/legcuffs/beartrap/energy/cyborg")) {
-        const trap = world.spawn<Item & { crossed?(m: Atom): void }>("/obj/item/restraints/legcuffs/beartrap/energy/cyborg", t);
-        trap.crossed?.(hit);
-      }
-      this.qdel();
-      return;
-    }
+  /** throw_impact(): unless it's caught, it wraps around the legs of whoever it hits */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (super.throwImpact(hit, TT) || !(hit instanceof Human)) return false;
+    // A bola already gone (the energy bola) has nothing left to ensnare with
+    if (this.destroyed) return false;
     this.ensnare(hit);
+    return false;
   }
+  /** ensnare(): only someone with both legs who isn't legcuffed already */
   ensnare(c: Human) {
-    if (c.legcuffed) return;
+    if (c.legcuffed || c.getNumLegs(false) < 2) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} ensnares ${escapeHtml(c.name)}!</span>`);
     if (this.loc instanceof Mob) this.loc.unequip(this, true);
     c.equipToSlot(this, "legcuffed", true);
@@ -979,11 +974,24 @@ export class Bola extends Item {
   }
 }
 
+/** The energy bola: it leaves a hard-light trap around the legs of the carbon it hits, then fades */
+export class EnergyBola extends Bola {
+  override type = "/obj/item/restraints/legcuffs/bola/energy";
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (hit instanceof Carbon) {
+      const trap = world.spawn<Item>("/obj/item/restraints/legcuffs/beartrap/energy/cyborg", hit.getTurf()!);
+      trap.crossed(hit as Movable, null);
+      this.qdel();
+    }
+    return super.throwImpact(hit, TT);
+  }
+}
+
 /** Resisting out of cuffs: Living.resist() calls this */
 export async function resistRestraints(m: Human) {
   const cuffs = (m.handcuffed ?? m.legcuffed) as Handcuffs | null;
   if (!cuffs) return false;
-  const time = Number((cuffs as any).breakouttime) || 600;
+  const time = cuffs.breakouttime || 600;
   m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)} attempts to remove ${escapeHtml(cuffs.name)}!</span>`, `<span class='notice'>You attempt to remove ${escapeHtml(cuffs.name)}... (This will take around ${time < 600 ? `${Math.round(time / 10)} seconds` : `${Math.round(time / 600)} minute${time >= 1200 ? "s" : ""}`} and you need to stand still.)</span>`, undefined, m);
   if (!(await m.doAfter(time, null, { needHands: false }))) return true;
   if (m.handcuffed !== cuffs && m.legcuffed !== cuffs) return true;
@@ -1141,7 +1149,7 @@ export class Grenade extends Item {
   /** afterattack(): a primed grenade gets thrown at what you clicked */
   override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
     super.afterAttack(target, user, proximity, params);
-    if (this.active) void import("../click").then(({ throwItem }) => throwItem(user, target));
+    if (this.active) user.throwItem(target);
   }
 }
 
@@ -1155,6 +1163,7 @@ registerType("/obj/item/melee/baton/cattleprod", Cattleprod);
 registerType("/obj/item/melee/baton/cattleprod/teleprod", Teleprod);
 registerType("/obj/item/restraints/handcuffs", Handcuffs);
 registerType("/obj/item/restraints/legcuffs/bola", Bola);
+registerType("/obj/item/restraints/legcuffs/bola/energy", EnergyBola);
 registerType("/obj/item/grenade", Grenade);
 void [dirTo, pick];
 void ({} as Movable);

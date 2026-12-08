@@ -33,7 +33,7 @@ import { type Spell, TargetedSpell, SelfSpell, registerSpell, createSpell, addSp
 import { AimedSpell, ConjureItem, TouchSpell, TouchAttack } from "../spells/wizard_spells";
 import { Telepathy } from "../spells/wizard_spells2";
 import { prompts } from "../input";
-import { clickOn, throwItem, type ClickParams } from "../click";
+import { clickOn, type ClickParams } from "../click";
 import { SPAN_SANS, type SpeechArgs } from "../speech";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -1529,7 +1529,7 @@ defineStatus({
         if (I && target) {
           owner.toChat("<span class='warning'>Your arm spasms!</span>");
           log(LogCategory.Attack, `${owner.ckey ?? "npc"}/${owner.name} threw ${I.name} due to a Muscle Spasm`);
-          throwItem(owner, target);
+          owner.throwItem(target);
         }
         break;
       }

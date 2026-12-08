@@ -3,9 +3,9 @@
 // knock.dm, forcewall.dm, ethereal_jaunt.dm, charge.dm, touch_attacks.dm and godhand.dm, lightning.dm).
 import { world } from "../../engine/world";
 import { teleportLocs } from "../../engine/area";
-import { escapeHtml as e, type Atom } from "../../engine/atom";
+import { escapeHtml as e, NOJAUNT_1, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Movable } from "../../engine/movable";
+import { Movable, type ThrownThing } from "../../engine/movable";
 import { Mob, Stat, NODROP } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { Item } from "../../engine/item";
@@ -892,14 +892,19 @@ export class SpellPacketSpell extends ConjureItem {
 }
 export class SpellPacket extends Item {
   override type = "/obj/item/spellpacket/lightningbolt";
-  throwImpact(hit: Atom) {
-    if (hit instanceof Living && !antiMagicCheck(hit)) hit.electrocuteAct(80, this, 1, false, false, false, true);
-    this.qdel();
+  /** throw_impact(): unless caught, it electrocutes whoever it hits, and is gone */
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    if (!super.throwImpact(hit, TT)) {
+      if (hit instanceof Living && !antiMagicCheck(hit)) hit.electrocuteAct(80, this, 1, false, false, false, true);
+      this.qdel();
+    }
+    return false;
   }
-  override throwAt(target: Turf, range: number, speed: number, thrower: Atom | null) {
-    const r = super.throwAt(target, range, speed, thrower);
+  /** throw_at(): with all the force in the world, and the incantation */
+  override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force = Infinity): boolean {
+    const thrown = super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force);
     if (thrower instanceof Human) thrower.say("LIGHTNINGBOLT!!");
-    return r;
+    return thrown;
   }
 }
 
@@ -1220,7 +1225,7 @@ export class SpellJaunt extends Obj {
     this.dir = direction;
     this.movedelay = world.time + this.movespeed;
     if (!newLoc) return 0;
-    if ((newLoc as Turf & { noJaunt?: boolean }).noJaunt) return void user.toChat("<span class='warning'>Some strange aura is blocking the way.</span>"), 0;
+    if (newLoc.flags1 & NOJAUNT_1) return void user.toChat("<span class='warning'>Some strange aura is blocking the way.</span>"), 0;
     if (newLoc.contents.some((c) => c.isType("/obj/effect/blessing"))) return void user.toChat("<span class='warning'>Holy energies block your path!</span>"), 0;
     this.forceMove(newLoc);
     return this.movespeed * 100;

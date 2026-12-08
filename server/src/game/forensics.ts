@@ -145,6 +145,13 @@ export function transferFingerprints(from: Atom, to: Atom) {
   t.lastCkey = f.lastCkey;
 }
 
+/** copy_evidences(): a stack taking in another keeps its blood and prints */
+export function copyEvidences(from: Atom, to: Atom) {
+  const f = peek(from);
+  if (f) addBloodDNA(to, f.bloodDNA);
+  transferFingerprints(from, to);
+}
+
 // Everything you touch, and everything you touch it with
 world.events.on("touched", (a: Atom, m: Mob, item: Item | null) => {
   addFingerprint(a, m);

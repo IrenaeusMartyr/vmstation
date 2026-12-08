@@ -6,7 +6,7 @@ import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { Mob, Stat, NODROP } from "../../engine/mob";
-import type { Movable } from "../../engine/movable";
+import { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { initial, resolvedVars } from "../../engine/typetree";
@@ -221,9 +221,10 @@ export class Vehicle extends Chair {
     this.pixelY = v ? v[1] : 0;
   }
 
-  override bump(thing: Atom) {
-    super.bump(thing);
+  override bump(thing: Atom): boolean {
+    const thrown = super.bump(thing);
     if (this.emulateDoorBumps && thing.isType("/obj/machinery/door")) for (const m of [...this.occupants.keys()]) thing.bumpedBy(m);
+    return thrown;
   }
 
   /** Mob.relayMove calls this for a buckled rider */
@@ -486,9 +487,10 @@ export class Skateboard extends Scooter {
   override postUnbuckle() {
     if (!this.buckledMobs.length) this.density = false;
   }
-  override bump(a: Atom) {
-    super.bump(a);
+  override bump(a: Atom): boolean {
+    const thrown = super.bump(a);
     this.crash(a, 100, 40, 3);
+    return thrown;
   }
   /** drag it onto yourself to pick it up */
   mouseDragTo(over: Atom, user: Mob) {
@@ -556,9 +558,10 @@ export class Wheelys extends Scooter {
       this.forceMove(null);
     }
   }
-  override bump(a: Atom) {
-    super.bump(a);
+  override bump(a: Atom): boolean {
+    const thrown = super.bump(a);
     this.crash(a, 30, 10, 1);
+    return thrown;
   }
 }
 
@@ -771,12 +774,12 @@ export class Speedwagon extends SpaceRide {
   override buildOverlays(): Overlay[] {
     return [{ icon: this.icon, state: "speedwagon_cover", layer: 1.3 }];
   }
-  override bump(a: Atom) {
-    super.bump(a);
-    if (!a.density || !this.buckledMobs.length || this.buckledMobs.includes(a as Movable)) return;
+  override bump(a: Atom): boolean {
+    const thrown = super.bump(a);
+    if (!a.density || !this.buckledMobs.length || this.buckledMobs.includes(a as Movable)) return thrown;
     const target = edgeTarget(a, this.dir);
     if (this.crashAll && target) {
-      (a as Movable).throwAt?.(target, 4, 3, this);
+      if (a instanceof Movable) a.throwAt(target, 4, 3, this);
       this.visibleMessage(`<span class='danger'>${e(this.name)} crashes into ${e(a.name)}!</span>`);
       this.playSound("sound/effects/bang.ogg", 50, true);
     }
@@ -790,6 +793,7 @@ export class Speedwagon extends SpaceRide {
         this.playSound("sound/effects/bang.ogg", 50, true);
       }
     }
+    return thrown;
   }
   override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
@@ -1081,10 +1085,10 @@ export class ClownCar extends Car {
     }
     return super.attackBy(item, user);
   }
-  override bump(a: Atom) {
-    super.bump(a);
+  override bump(a: Atom): boolean {
+    const thrown = super.bump(a);
     if (a instanceof Living) {
-      if (a.isType("/mob/living/simple_animal/hostile/megafauna")) return;
+      if (a.isType("/mob/living/simple_animal/hostile/megafauna")) return thrown;
       if (a.isType("/mob/living/carbon")) a.paralyze(40);
       a.visibleMessage(`<span class='warning'>${e(this.name)} rams into ${e(a.name)} and sucks them up!</span>`);
       this.mobForcedEnter(a);
@@ -1095,6 +1099,7 @@ export class ClownCar extends Car {
       this.playSound("sound/vehicles/clowncar_crashpins.ogg", 75, false);
       this.dumpMobs(true);
     }
+    return thrown;
   }
   override emagAct(user: Mob | null) {
     if (this.emagged) return false;

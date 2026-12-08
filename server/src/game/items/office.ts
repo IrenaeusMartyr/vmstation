@@ -326,21 +326,6 @@ export class Curtain extends Structure {
 }
 
 // ---- wooden barricades ----
-export class WoodenBarricade extends Structure {
-  override type = "/obj/structure/barricade/wooden";
-  override async attackBy(item: Item, user: Mob) {
-    if (item.isTool("crowbar")) {
-      user.visibleMessage(`${escapeHtml(user.name)} starts prying ${escapeHtml(this.name)} apart.`, `<span class='notice'>You start prying ${escapeHtml(this.name)} apart...</span>`, undefined, user);
-      if (!(await item.useTool(this, user, 30, 50))) return true;
-      const t = this.getTurf();
-      if (t && typeExists("/obj/item/stack/sheet/mineral/wood")) world.spawn("/obj/item/stack/sheet/mineral/wood", t, { amount: 5 });
-      this.qdel();
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-
 // ---- the meat spike ----
 export class KitchenSpike extends Structure {
   override type = "/obj/structure/kitchenspike";
@@ -658,7 +643,6 @@ registerType("/obj/structure/bedsheetbin", BedsheetBin);
 registerType("/obj/structure/toilet", Toilet);
 registerType("/obj/structure/urinal", Urinal);
 registerType("/obj/structure/curtain", Curtain);
-registerType("/obj/structure/barricade/wooden", WoodenBarricade);
 registerType("/obj/structure/kitchenspike", KitchenSpike);
 registerType("/obj/item/restraints/legcuffs/beartrap", BearTrap);
 registerType("/obj/item/electropack", Electropack);

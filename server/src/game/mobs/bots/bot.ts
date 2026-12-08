@@ -920,14 +920,15 @@ export abstract class Bot extends SimpleAnimal {
   }
 
   /** Bump(): leave no door unopened */
-  override bump(M: Atom) {
-    super.bump(M);
+  override bump(M: Atom): boolean {
+    const thrown = super.bump(M);
     if ((M.isType("/obj/machinery/door/airlock") || M.isType("/obj/machinery/door/window")) && M instanceof Door) {
       if (M.checkAccessList(this.access)) {
         M.open();
         this.frustration = 0;
       }
     }
+    return thrown;
   }
 
   // ---- the control panel ----

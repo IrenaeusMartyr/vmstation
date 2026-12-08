@@ -11,7 +11,6 @@ import { Trait } from "../../engine/traits";
 import { resolvedVars } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
 import { Human } from "./human";
-import type { Living } from "./living";
 import { registerUI } from "../ui";
 import { addMoodEvent, clearMoodEvent } from "../mood";
 import { addBloodDNA, bloodOf } from "../forensics";
@@ -111,14 +110,13 @@ export function removeAllEmbedded(h: Human) {
 }
 
 /** hitby(): fast enough, sharp enough, and lucky enough */
-world.events.on("thrownItemHit", (m: Living, item: Atom, speed: number, out: { embedded: boolean }) => {
-  if (!(m instanceof Human) || !(item instanceof Item)) return;
+Human.tryEmbed = (h, item, speed) => {
   const emb = embeddingOf(item);
-  if (Math.max(speed, item.throwSpeed) < EMBED_THROWSPEED_THRESHOLD && !emb.embedded_ignore_throwspeed_threshold) return;
-  if (!canEmbed(item) || m.hasTrait(Trait.PiercImmune) || !prob(emb.embed_chance)) return;
-  embedInto(m, item);
-  out.embedded = true;
-});
+  if (speed < EMBED_THROWSPEED_THRESHOLD && !emb.embedded_ignore_throwspeed_threshold) return false;
+  if (!canEmbed(item) || !prob(emb.embed_chance) || h.hasTrait(Trait.PiercImmune)) return false;
+  embedInto(h, item);
+  return true;
+};
 
 /** handle_embedded_objects(): pain now and then, and sometimes it works itself out */
 class EmbeddingSubsystem extends Subsystem {

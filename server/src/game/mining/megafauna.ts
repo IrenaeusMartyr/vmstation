@@ -14,7 +14,7 @@ import { Human } from "../mobs/human";
 import { martialArtOf } from "../combat/martial";
 import { Projectile } from "../combat/weapons";
 import { Obj } from "../../engine/obj";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { ALL_DIRS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 
@@ -633,12 +633,16 @@ export class LegionBoss extends Megafauna {
     }
   }
   /** throw_impact(): extra damage, scaled by size, and a shove */
-  throwImpact(hit: Atom) {
-    if (!(hit instanceof Living)) return;
-    this.playSound(this.attackSound ?? "sound/weapons/bite.ogg", 100, true);
-    hit.adjustBruteLoss((22 * this.size) / 2);
-    const dest = hit.getTurf()?.getStep(dirBetween(this, hit))?.getStep(dirBetween(this, hit));
-    if (dest) hit.throwAt(dest, 2, 1, this);
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const caught = super.throwImpact(hit, TT);
+    if (hit instanceof Living) {
+      this.playSound(this.attackSound ?? "sound/weapons/bite.ogg", 100, true);
+      hit.applyDamage((22 * this.size) / 2, "brute");
+      // The knockback, as in the original, gives no speed, so it never happens
+      const dest = this.getTurf()?.getStep(dirBetween(this, hit));
+      if (dest) hit.safeThrowAt(dest, 2, 0);
+    }
+    return caught;
   }
   /** A few skull turrets nearby that aim a tracer, then fire a beam down it */
   createTurrets(minimum = 2, maximum = this.size * 2) {

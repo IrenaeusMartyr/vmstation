@@ -1,5 +1,5 @@
 // /obj - things that aren't mobs or turfs. Tables, items, machines, effects, the lot
-import { Movable, MOVE_FORCE_CRUSH_RATIO } from "./movable";
+import { Movable, MOVE_FORCE_CRUSH_RATIO, type ThrownThing } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
@@ -144,6 +144,23 @@ export class Obj extends Movable {
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
     if (this.objIntegrity <= 0) this.objDestruction(damageType);
     return dealt;
+  }
+
+  /** hitby(): what's thrown at it does its throwforce in damage */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    super.hitby(AM, skipcatch, hitpush, blocked, TT);
+    this.takeDamage(AM.throwforce, "brute", "melee", true);
+    return false;
+  }
+
+  /** throw_at(): something frozen shatters as it goes */
+  override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force?: number): boolean {
+    const thrown = super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force);
+    if (this.objFlags & FROZEN) {
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} shatters into a million pieces!</span>`);
+      this.qdel();
+    }
+    return thrown;
   }
 
   /** force_pushed(): a forceful push always gets past an obj */

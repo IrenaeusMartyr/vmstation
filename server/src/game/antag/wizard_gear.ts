@@ -7,7 +7,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { Movable } from "../../engine/movable";
+import { Movable, type ThrownThing } from "../../engine/movable";
 import { TwoHanded } from "../items/gear";
 import { Hardsuit } from "../items/clothing_toggles";
 import { Living } from "../mobs/living";
@@ -48,8 +48,10 @@ export class Mjolnir extends TwoHanded {
       this.shock(target);
     }
   }
-  throwImpact(hit: Atom) {
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const caught = super.throwImpact(hit, TT);
     if (hit instanceof Living) this.shock(hit);
+    return caught;
   }
   override updateIconState() {
     this.iconState = `mjollnir${this.wielded ? 1 : 0}`;

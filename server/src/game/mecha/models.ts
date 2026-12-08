@@ -12,7 +12,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
@@ -207,6 +207,14 @@ export class Durand extends Mecha {
       return undefined;
     }
     return super.blobAct(B);
+  }
+  /** hitby(): the shield takes a throw from in front, at the cost of the throw's force in charge */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (this.defenseCheck(AM.loc)) {
+      this.absorb(AM.throwforce);
+      return false;
+    }
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
   shield: DurandShield | null = null;
   override initialize() {

@@ -1,10 +1,11 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
+import { dirTo } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type DamageKind } from "./living";
-import { Mob, Stat, Intent } from "../../engine/mob";
-import { Item, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
-import { Movable, MovementType } from "../../engine/movable";
+import { Mob, Stat, Intent, NODROP } from "../../engine/mob";
+import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
+import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -23,7 +24,7 @@ import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
-import { Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, healOverallDamage, regenerateLimbs, damageOverlays, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
+import { Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
 /** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
@@ -73,6 +74,101 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 const DISGUST_LEVEL_MAXEDOUT = 150;
 
 export class Carbon extends Living {
+  /** toggle_throw_mode(): not while out cold or dead */
+  toggleThrowMode() {
+    if (this.stat) return;
+    if (this.throwMode) this.throwModeOff();
+    else this.throwModeOn();
+  }
+  /** throw_mode_off() */
+  throwModeOff() {
+    this.throwMode = false;
+    this.updateHud();
+  }
+  /** throw_mode_on() */
+  throwModeOn() {
+    this.throwMode = true;
+    this.updateHud();
+  }
+  /** throw_impact(): thrown into a wall, or into someone, hurts (not when an unhacked cyborg did the throwing) */
+  override throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
+    const result = super.throwImpact(hitAtom, TT);
+    const thrower = TT?.thrower as (Atom & { emagged?: boolean }) | null;
+    const hurt = !(thrower?.isType("/mob/living/silicon/robot") && !thrower.emagged);
+    if (hitAtom.density && hitAtom.isType("/turf") && hurt) {
+      this.paralyze(20);
+      takeBodypartDamage(this, 10, 0, 0, true, null, true);
+    }
+    if (hitAtom instanceof Carbon && hitAtom !== this) {
+      if (hitAtom.movementType & MovementType.Flying) return result;
+      if (hurt) {
+        takeBodypartDamage(hitAtom, 10, 0, 0, true, null, true);
+        takeBodypartDamage(this, 10, 0, 0, true, null, true);
+        hitAtom.paralyze(20);
+        this.paralyze(20);
+        this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} crashes into ${escapeHtml(hitAtom.name)}, knocking them both over!</span>`, `<span class='userdanger'>You violently crash into ${escapeHtml(hitAtom.name)}!</span>`);
+      }
+      this.playSound("sound/weapons/punch1.ogg", 50, true);
+    }
+    return result;
+  }
+
+  /** throw_item(): throw what's in hand, or whoever is held in an aggressive grab */
+  override throwItem(target: Atom | null) {
+    super.throwItem(target);
+    this.throwModeOff();
+    if (!target || !this.loc?.isType("/turf")) return;
+    if (target.isType("/obj/screen")) return;
+    let thrownThing: Movable | null = null;
+    const I = this.getActiveHeld();
+    if (!I) {
+      if (this.pulling instanceof Living && this.grabState >= GRAB_AGGRESSIVE) {
+        const throwableMob = this.pulling;
+        if (!throwableMob.buckledTo) {
+          thrownThing = throwableMob;
+          this.stopPulling();
+          // The pacifist lets go gently, and throws them anyway
+          if (this.hasTrait(Trait.Pacifism)) this.toChat(`<span class='notice'>You gently let go of ${escapeHtml(throwableMob.name)}.</span>`);
+          const startT = this.getTurf(), endT = target.getTurf();
+          if (startT && endT) log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} has thrown ${throwableMob.ckey ?? "npc"}/${throwableMob.name} (grab) from (${startT.x},${startT.y},${startT.z}) towards (${endT.x},${endT.y},${endT.z})`);
+        }
+      }
+    } else if (!(I.itemFlags & ABSTRACT) && !(I.itemFlags & NODROP)) {
+      thrownThing = I;
+      this.dropItem(I);
+      if (this.hasTrait(Trait.Pacifism) && I.throwforce) {
+        this.toChat(`<span class='notice'>You set ${escapeHtml(I.name)} down gently on the ground.</span>`);
+        return;
+      }
+    }
+    if (!thrownThing) return;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws ${escapeHtml(thrownThing.name)}.</span>`, `<span class='danger'>You throw ${escapeHtml(thrownThing.name)}.</span>`);
+    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} has thrown ${thrownThing.name}`);
+    this.newtonianMove(dirTo(target.x, target.y, this.x, this.y));
+    thrownThing.safeThrowAt(target, thrownThing.throwRange, thrownThing.throwSpeed, this, false, false, null, this.moveForce);
+  }
+
+  /** can_catch_item(): throw mode on, an empty hand, and free to move */
+  canCatchItem(skipThrowModeCheck = false): boolean {
+    if (!skipThrowModeCheck && !this.throwMode) return false;
+    if (this.getActiveHeld()) return false;
+    if (!this.canMove()) return false;
+    return !this.restrained();
+  }
+
+  /** hitby(): a thrown item lying in reach of an empty hand gets caught instead */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (!skipcatch && this.canCatchItem() && AM instanceof Item && AM.loc?.isType("/turf")) {
+      AM.attackHand(this);
+      if (this.getActiveHeld() === AM) {
+        this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} catches ${escapeHtml(AM.name)}!</span>`, `<span class='userdanger'>You catch ${escapeHtml(AM.name)} in mid-air!</span>`);
+        this.throwModeOff();
+        return true;
+      }
+    }
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
+  }
+
   /** handle_breathing() does anything at all */
   needsToBreathe(): boolean {
     return true;
@@ -411,8 +507,8 @@ export class Carbon extends Living {
   override hasHands() {
     return true;
   }
-  override restrained() {
-    return !!this.handcuffed;
+  override restrained(ignoreGrab = false) {
+    return !!this.handcuffed || (!ignoreGrab && this.pulledBy instanceof Living && this.pulledBy.grabState >= GRAB_AGGRESSIVE);
   }
 
   /** The internals button. Hooks a tank up to your breath mask (or sealed helmet) */
@@ -1819,6 +1915,42 @@ export class Human extends Carbon {
   }
   /** Set by embedding.ts (it imports us) */
   static embeddedCount: ((h: Human, part: string) => number) | null = null;
+  override dustAnimation() {
+    world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-h" });
+  }
+  override spawnDust(justAsh = false) {
+    if (this.loc) world.spawn(justAsh ? "/obj/effect/decal/cleanable/ash" : "/obj/effect/decal/remains/human", this.loc);
+  }
+
+  /** restrained(): a suit you have to break out of (the straitjacket) counts too */
+  override restrained(ignoreGrab = false) {
+    return !!this.slots.wear_suit?.breakouttime || super.restrained(ignoreGrab);
+  }
+
+  /** The embedding roll of hitby(), set by mobs/embedding.ts: whether the item stuck */
+  static tryEmbed: ((h: Human, item: Item, speed: number) => boolean) | null = null;
+
+  /** hitby(): the species reacts first, then a shield may block it, or it may stick in a limb */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    world.events.emit("speciesHitby", this, AM);
+    let throwpower = 30;
+    const I = AM instanceof Item ? AM : null;
+    if (I) {
+      throwpower = I.throwforce;
+      // No throwing stuff at yourself to trigger hit reactions
+      if (I.thrownBy === this) return super.hitby(AM, skipcatch, hitpush, blocked, TT);
+    }
+    if (this.checkShields(AM, throwpower, `the ${escapeHtml(AM.name)}`, "thrown")) {
+      hitpush = false;
+      skipcatch = true;
+      blocked = true;
+    } else if (I && Human.tryEmbed?.(this, I, TT ? TT.speed : I.throwSpeed)) {
+      hitpush = false;
+      // can't catch the now embedded item
+      skipcatch = true;
+    }
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
+  }
 
   /** A mime's vow of silence (mind.miming) */
   miming = false;

@@ -108,6 +108,10 @@ export class Statue extends HostileAnimal {
     if (creator) this.creator = creator;
   }
 
+  /** restrained(): being watched holds it as fast as cuffs */
+  override restrained(ignoreGrab = false) {
+    return super.restrained(ignoreGrab) || !!this.canBeSeen(this.getTurf());
+  }
   /** Move(): not while someone is watching, here or at the destination */
   override relayMove(dir: number) {
     const dest = this.getTurf()?.getStep(dir) ?? null;

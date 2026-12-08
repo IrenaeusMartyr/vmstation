@@ -9,7 +9,6 @@ import type { Player } from "../net/player";
 import type { Mind } from "../game/mind";
 import { world } from "./world";
 import { escapeHtml } from "./atom";
-import { Trait } from "./traits";
 
 /** How alive a mob is. Same numbers as the original stat defines */
 export enum Stat {
@@ -104,6 +103,10 @@ export class Mob extends Movable {
   /** The direction key(s) currently held by the player */
   heldDir = 0;
   throwMode = false;
+  /** throw_item(): mobs that can throw override this; the signal goes out either way */
+  throwItem(target: Atom | null) {
+    world.events.emit("mobThrow", this, target);
+  }
   /** How far we can see in the dark (tiles). 2 = normal humans */
   seeInDark = 2;
   /** lighting_alpha: 255 is normal darkness, night vision eyes see through some of it (192) */
@@ -217,8 +220,8 @@ export class Mob extends Movable {
     return this.stat !== Stat.Conscious;
   }
 
-  /** Cuffed? */
-  restrained(): boolean {
+  /** restrained(): cuffed, or (for carbons) held in an aggressive grab unless ignoreGrab */
+  restrained(_ignoreGrab = false): boolean {
     return false;
   }
 
@@ -227,64 +230,13 @@ export class Mob extends Movable {
     return this.stat === Stat.Conscious && !this.buckledTo;
   }
 
-  /** The player pressed a direction. Walk, or wiggle in whatever we're stuck in */
+  /** user_movement_hooks: worn things that hear about every step the player chooses to take (the flight pack) */
+  userMovementHooks: { interceptUserMove(direct: number, user: Mob, newLoc: Atom | null, oldLoc: Atom | null): void }[] = [];
+
+  /** client/Move(): a mob that isn't living just moves; Living has the rest */
   relayMove(dir: number) {
-    const now = Date.now();
-    // camera_advanced remote control: the keys move the remote eye instead of us
-    const remote = this.remoteControl ?? (this.eye as (Atom & { remoteMove?(user: Mob, dir: number): void }) | null);
-    if (remote?.remoteMove) {
-      remote.remoteMove(this, dir);
-      this.nextStep = now + 50;
-      return;
-    }
-    // Watching a camera? Walking snaps your view back to yourself
-    if (this.eye && this.eye.isType("/obj/machinery/camera")) {
-      this.eye = null;
-      return;
-    }
-    if (this.loc && !this.loc.isTurf()) {
-      // In a locker, a mech, a vent... let it decide
-      // It can say how long until the next move (crawling through pipes is as quick as walking)
-      const delay = (this.loc as any).relaymove?.(this, dir);
-      this.nextStep = now + (typeof delay === "number" ? delay : 500);
-      return;
-    }
-    // Ethereal jaunt and friends: drift through walls like a ghost
-    if ((this as { traits?: Set<Trait> }).traits?.has(Trait.Jaunting)) {
-      const dest = (this.loc as any).getStep?.(dir);
-      this.dir = dir;
-      if (dest) {
-        this.glideMs = 100;
-        this.setLoc(dest, true);
-      }
-      this.nextStep = now + 100;
-      return;
-    }
-    // Riding something that drives (vehicles): it moves, we come along
-    const ride = this.buckledTo as { drive?(m: Mob, dir: number): boolean } | null;
-    if (ride?.drive && this.stat === Stat.Conscious && !this.incapacitated()) {
-      ride.drive(this, dir);
-      this.nextStep = now + 50;
-      return;
-    }
-    // Space movement and anything else that wants a say (game/mobs/spacemove.ts)
-    const pre = { blocked: false };
-    world.events.emit("preMove", this, dir, pre);
-    if (pre.blocked) {
-      this.nextStep = now + 200;
-      return;
-    }
-    if (!this.canMove()) {
-      // Can't move but we can still turn to look around if we're not out cold
-      if (this.stat === Stat.Conscious && !this.buckledTo) this.dir = dir;
-      return;
-    }
-    const delay = Math.max(0.5, this.movementDelay());
-    // Keep the walking cadence: while a key is held, the next step is due a whole delay after this one was due,
-    // not after the tick that happened to run it
-    const due = this.nextStep && now - this.nextStep < delay * 100 ? Math.max(this.nextStep, now - 50) : now;
-    this.nextStep = due + delay * 100;
-    this.glideMs = this.nextStep - now;
+    this.nextStep = Date.now() + 50;
+    if (!this.loc || !dir) return;
     this.step(dir);
   }
 

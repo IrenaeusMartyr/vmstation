@@ -2,7 +2,7 @@
 // the sandstorm). A wave announces itself, then throws five meteors every third event tick for two minutes.
 import { world } from "../../engine/world";
 import { priorityAnnounce } from "../announce";
-import { spawnMeteors, METEORS_NORMAL, METEORS_THREATENING, METEORS_CATASTROPHIC, METEORS_MEATY, METEORS_DUST, METEORS_SPOOKY } from "../gamemodes/meteor";
+import { spawnMeteors, METEORS_NORMAL, METEORS_THREATENING, METEORS_CATASTROPHIC, METEORS_MEATY, METEORS_DUST, METEORS_SPOOKY } from "../gamemodes/meteors";
 import { registerEvent, eventHooks } from "./events";
 import { RoundEvent, stopTimedEvents } from "./round_event";
 import { pick } from "../util";
