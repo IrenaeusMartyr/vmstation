@@ -771,7 +771,7 @@ export class TrueDevil extends Carbon {
     out.push("*---------*</span>");
     return out;
   }
-  isAdvancedToolUser() {
+  override isAdvancedToolUser() {
     return true;
   }
   override isLiterate() {

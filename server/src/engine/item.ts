@@ -67,6 +67,11 @@ export enum SuicideDamage {
   ManualNonlethal = 1 << 6,
 }
 
+/** trigger_guard: who can work a gun's trigger */
+export const TRIGGER_GUARD_ALLOW_ALL = -1;
+export const TRIGGER_GUARD_NONE = 0;
+export const TRIGGER_GUARD_NORMAL = 1;
+
 /** A type's suicide_act() */
 export type SuicideAct = (item: Item, user: Mob) => SuicideDamage | Promise<SuicideDamage>;
 const suicideActs = new Map<string, SuicideAct>();
@@ -88,6 +93,8 @@ export class Item extends Obj {
   /** throwhitsound: what a throw that lands sounds like, before the hitsound */
   throwhitsound: string | null = null;
   usesound: string | null = null;
+  /** trigger_guard */
+  triggerGuard = TRIGGER_GUARD_NONE;
   pickupSound: string | null = null;
   dropSound: string | null = null;
   slotFlags = 0;

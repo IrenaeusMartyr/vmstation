@@ -2,7 +2,7 @@
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, TRIGGER_GUARD_ALLOW_ALL } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
 import { Obj, type AnimalAttacker } from "../../engine/obj";
@@ -495,6 +495,14 @@ export class Living extends Mob {
     if (!best) return false;
     best.absorbed += ds;
     if (best.message || best.selfMessage) this.visibleMessage(best.message ? `<span class='warning'>${escapeHtml(this.name)}${best.message}</span>` : "", best.selfMessage ? `<span class='boldwarning'>${best.selfMessage}</span>` : undefined, undefined, this);
+    return true;
+  }
+  /** can_use_guns(): anything with a trigger guard needs an advanced tool user (and is used for more than guns) */
+  canUseGuns(G: Item): boolean {
+    if (G.triggerGuard !== TRIGGER_GUARD_ALLOW_ALL && !this.isAdvancedToolUser()) {
+      this.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+      return false;
+    }
     return true;
   }
   stun(ds: number, ignoreCanstun = false) {

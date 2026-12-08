@@ -6,7 +6,7 @@ import { dirTo, ALL_DIRS } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, CLICK_CD_MELEE, type ClickParams } from "../../engine/mob";
 import type { Gloves } from "../items/items";
-import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
+import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
@@ -785,6 +785,22 @@ export class Human extends Carbon {
   }
   override canHoldItems() {
     return true;
+  }
+  override isAdvancedToolUser() {
+    return !this.hasTrait(Trait.MonkeyLike);
+  }
+  /** can_use_guns(): fingers that fit the trigger guard, and the will to fire */
+  override canUseGuns(G: Item): boolean {
+    const ok = super.canUseGuns(G);
+    if (G.triggerGuard === TRIGGER_GUARD_NORMAL && this.hasTrait(Trait.ChunkyFingers)) {
+      this.toChat("<span class='warning'>Your meaty finger is much too large for the trigger guard!</span>");
+      return false;
+    }
+    if (this.hasTrait(Trait.NoGuns)) {
+      this.toChat("<span class='warning'>You can't bring yourself to use a ranged weapon!</span>");
+      return false;
+    }
+    return ok;
   }
   /** handle_heart(): set by medical/internal_organs/heart.ts */
   static handleHeartHook: ((H: Human) => void) | null = null;

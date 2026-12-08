@@ -22,6 +22,14 @@ const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+  /** IsAdvancedToolUser(): only in monkey mode */
+  override isAdvancedToolUser() {
+    return !!this.mind?.antagDatums.some((d) => d.type === "/datum/antagonist/monkey" || d.type.startsWith("/datum/antagonist/monkey/"));
+  }
+  /** can_use_guns(): monkeys always can */
+  override canUseGuns(): boolean {
+    return true;
+  }
   override getBloodId(): string | null {
     return "/datum/reagent/blood";
   }

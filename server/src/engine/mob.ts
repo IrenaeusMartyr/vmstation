@@ -469,6 +469,10 @@ export class Mob extends Movable {
     return false;
   }
   /** can_hold_items() */
+  /** IsAdvancedToolUser(): guns, RPDs, wall frames and other fiddly things */
+  isAdvancedToolUser(): boolean {
+    return false;
+  }
   canHoldItems() {
     return false;
   }

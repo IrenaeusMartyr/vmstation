@@ -188,7 +188,7 @@ export class Statue extends HostileAnimal {
   }
 
   /** CanAttack(): never clientless mobs */
-  canAttack(L: Atom) {
+  override canAttack(L: Atom) {
     if (L instanceof Living && !L.client && !L.ckey) return false;
     return true;
   }

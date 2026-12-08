@@ -104,6 +104,9 @@ export class Silicon extends Living {
   override isLiterate(): boolean {
     return true;
   }
+  override isAdvancedToolUser() {
+    return true;
+  }
   override canBeImplanted(): boolean {
     return false;
   }

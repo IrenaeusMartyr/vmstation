@@ -770,7 +770,7 @@ export class Wall extends ClosedTurf implements Smoothable {
   /** attackby(): fixing dents, mounting frames, taking it apart, or smashing through it, in that order */
   override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     user.changeNextMove(8);
-    if (!(user as Mob & { isAdvancedToolUser?(): boolean }).isAdvancedToolUser?.() && !user.isType("/mob/living/carbon/human") && !user.isType("/mob/living/silicon")) {
+    if (!user.isAdvancedToolUser()) {
       user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
       return true;
     }

@@ -1126,8 +1126,8 @@ export class Cogscarab extends Drone {
     if (!isServant(user)) return user.toChat(`<span class='warning'>You fiddle around with ${e(this.name)} to no avail.</span>`);
     return super.tryReactivate(user);
   }
-  /** can_use_guns() */
-  canUseGuns() {
+  /** can_use_guns(): only once Ratvar has awoken */
+  override canUseGuns() {
     return !!clockState.ratvarAwakens;
   }
   override getArmorEffectiveness() {

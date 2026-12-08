@@ -101,8 +101,11 @@ export class Alien extends Carbon {
     return ["/obj/item/organ/brain/alien", "/obj/item/organ/alien/hivenode", "/obj/item/organ/tongue/alien", "/obj/item/organ/eyes/night_vision/alien", "/obj/item/organ/liver/alien", "/obj/item/organ/ears"];
   }
 
-  /** IsAdvancedToolUser() and can_hold_items() */
+  /** can_hold_items() */
   override canHoldItems() {
+    return this.hasFineManipulation;
+  }
+  override isAdvancedToolUser() {
     return this.hasFineManipulation;
   }
 

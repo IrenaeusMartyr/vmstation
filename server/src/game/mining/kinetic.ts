@@ -13,7 +13,7 @@ import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, TRIGGER_GUARD_ALLOW_ALL, TRIGGER_GUARD_NORMAL } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -47,8 +47,6 @@ export class KineticAccelerator extends EnergyGun {
   overheat = false;
   maxModCapacity = 100;
   modkits: Modkit[] = [];
-  /** TRIGGER_GUARD_ALLOW_ALL from the trigger guard mod */
-  triggerGuardAll = false;
   /** recharge_timerid */
   rechargeTimerid: TimerId | null = null;
   override initialize() {
@@ -404,10 +402,10 @@ export class IndoorsModkit extends Modkit {
 export class TriggerGuardModkit extends Modkit {
   override type = "/obj/item/borg/upgrade/modkit/trigger_guard";
   override installed(ka: KineticAccelerator) {
-    ka.triggerGuardAll = true;
+    ka.triggerGuard = TRIGGER_GUARD_ALLOW_ALL;
   }
   override uninstall(ka: KineticAccelerator) {
-    ka.triggerGuardAll = false;
+    ka.triggerGuard = TRIGGER_GUARD_NORMAL;
     super.uninstall(ka);
   }
 }

@@ -314,8 +314,7 @@ export class RPD extends Item implements UIHost {
     return (this.mode & DESTROY_MODE && A.isType("/obj/item/pipe")) || ["/obj/structure/disposalconstruct", "/obj/structure/c_transit_tube", "/obj/structure/c_transit_tube_pod", "/obj/item/pipe_meter", "/obj/item/conveyor_switch_construct", "/obj/item/conveyor_construct"].some((p) => A.isType(p));
   }
   private handlesClick(A: Atom, user: Mob) {
-    if (!(user as Mob & { isAdvancedToolUser?(): boolean }).isAdvancedToolUser?.() && !user.isType("/mob/living/carbon/human") && !user.isType("/mob/living/silicon")) return false;
-    if (A.isType("/turf/open/space/transit")) return false;
+    if (!user.isAdvancedToolUser() || A.isType("/turf/open/space/transit")) return false;
     if (this.destroyable(A)) return true;
     if (this.category === BELT_CATEGORY && (A.isType("/obj/machinery/conveyor") || A.isType("/obj/machinery/conveyor_switch"))) return true;
     if (this.mode & PAINT_MODE && ((A instanceof Pipe && !(A instanceof LayerManifold)) || (A instanceof PipeItem && A.pipeType.includes("/obj/machinery/atmospherics/pipe") && !A.pipeType.includes("layer_manifold")))) return true;

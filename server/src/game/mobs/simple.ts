@@ -175,6 +175,9 @@ export class SimpleAnimal extends Living {
   override canHoldItems() {
     return this.dextrous;
   }
+  override isAdvancedToolUser() {
+    return this.dextrous;
+  }
 
   /** damage_coeff: how much of each damage type actually hurts. Stamina does nothing to simple animals by default */
   damageCoeff: Record<string, number> = { brute: 1, fire: 1, tox: 1, clone: 1, stamina: 0, oxy: 1 };
@@ -507,7 +510,7 @@ export class HostileAnimal extends SimpleAnimal {
     for (const m of world.mobsInView(this, this.visionRange)) {
       if (!(m instanceof Living) || m === this || (m.stat === Stat.Dead && !this.attacksDead)) continue;
       if (m instanceof SimpleAnimal && m.faction.some((f) => this.faction.includes(f))) continue;
-      if (m.isType("/mob/living/silicon/ai")) continue;
+      if (m.isType("/mob/living/silicon/ai") || !this.canAttack(m)) continue;
       const filter = { skip: false };
       world.events.emit("hostileTargetFilter", this, m, filter);
       if (filter.skip) continue;
@@ -523,10 +526,14 @@ export class HostileAnimal extends SimpleAnimal {
   override onAttacked(user: Mob) {
     if (user instanceof Living && !this.client) this.target = user;
   }
+  /** CanAttack(): what a kind of hostile mob refuses to go after */
+  canAttack(_theTarget: Atom): boolean {
+    return true;
+  }
 
   override aiTick() {
     if (this.client || this.stat !== Stat.Conscious || this.incapacitated()) return;
-    if (!this.target || (this.target.stat === Stat.Dead && !this.attacksDead) || this.target.destroyed || this.target.z !== this.z || Math.max(Math.abs(this.target.x - this.x), Math.abs(this.target.y - this.y)) > this.visionRange) {
+    if (!this.target || !this.canAttack(this.target) || (this.target.stat === Stat.Dead && !this.attacksDead) || this.target.destroyed || this.target.z !== this.z || Math.max(Math.abs(this.target.x - this.x), Math.abs(this.target.y - this.y)) > this.visionRange) {
       this.target = this.findTarget();
     }
     const t = this.target;

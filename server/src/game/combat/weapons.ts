@@ -1,7 +1,7 @@
 // Guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
 // Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
 import { dirTo, turnDir } from "@vmstation/shared";
-import { Item, SuicideDamage } from "../../engine/item";
+import { Item, SuicideDamage, TRIGGER_GUARD_NORMAL } from "../../engine/item";
 import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
@@ -336,8 +336,7 @@ export class Gun extends Item {
   lastFire = 0;
   /** true for automatic weapons, we treat them like semi with burst */
   automatic = 0;
-  /** trigger_guard: 1 = normal (no chunky fingers), -1 = anyone, 0 = none at all */
-  triggerGuard = 1;
+  override triggerGuard = TRIGGER_GUARD_NORMAL;
   /** weapon_weight: WEAPON_LIGHT 1 (can be dual wielded), WEAPON_MEDIUM 2, WEAPON_HEAVY 3 (needs both hands) */
   weaponWeight = 1;
   /** clumsy_check: clumsy people shoot themselves in the foot with it (laser tag guns turn it off) */
@@ -375,14 +374,7 @@ export class Gun extends Item {
   }
   /** can_trigger_gun(): fingers that fit, a willingness to shoot, and the pin's say */
   canTriggerGun(user: Mob): boolean {
-    if (user instanceof Living && user.hasTrait(Trait.ChunkyFingers) && this.triggerGuard === 1 && !(this as Gun & { triggerGuardAll?: boolean }).triggerGuardAll) {
-      user.toChat("<span class='warning'>Your fingers don't fit in the trigger guard!</span>");
-      return false;
-    }
-    if (user instanceof Living && user.hasTrait(Trait.NoGuns)) {
-      user.toChat("<span class='warning'>You can't bring yourself to use a ranged weapon!</span>");
-      return false;
-    }
+    if (user instanceof Living && !user.canUseGuns(this)) return false;
     if (user instanceof Living && user.hasTrait(Trait.Pacifism) && this.harmful()) {
       user.toChat("<span class='warning'>You don't want to risk harming anyone!</span>");
       return false;
