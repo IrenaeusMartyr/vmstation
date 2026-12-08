@@ -155,7 +155,7 @@ golem("plasteel golem", { prefix: "Plasteel", infoText: "As a <span class='dange
   punchStunThreshold: 18,
   speedMod: 4, // Pretty slow
   attackVerb: "smash",
-  attackSounds: ["sound/effects/meteorimpact.ogg"],
+  attackSound: "sound/effects/meteorimpact.ogg",
   traits: [...GOLEM_TRAITS, Trait.NegatesGravity, Trait.NoMobSwap],
 });
 golem("titanium golem", { prefix: "Titanium", specialNames: ["Dioxide"], infoText: "As a <span class='danger'>Titanium Golem</span>, you are immune to ash storms, and slightly more resistant to burn damage." }, {
@@ -235,7 +235,7 @@ golem("sand golem", { prefix: "Sand", specialNames: ["Castle", "Bag", "Dune", "W
   armor: 0,
   burnMod: 3,
   bruteMod: 0.25,
-  attackSounds: ["sound/effects/shovel_dig.ogg"],
+  attackSound: "sound/effects/shovel_dig.ogg",
   onDeath: (h) => crumble(h, "<span class='danger'>%s turns into a pile of sand!</span>", "/obj/item/stack/ore/glass"),
 });
 golem("glass golem", { prefix: "Glass", specialNames: ["Lens", "Prism", "Fiber", "Bead"], infoText: "As a <span class='danger'>Glass Golem</span>, you reflect lasers and energy weapons, and are very resistant to burn damage. However, you are extremely vulnerable to brute damage. On death, you'll shatter beyond any hope of recovery." }, {
@@ -244,7 +244,7 @@ golem("glass golem", { prefix: "Glass", specialNames: ["Lens", "Prism", "Fiber",
   armor: 0,
   bruteMod: 3,
   burnMod: 0.25,
-  attackSounds: ["sound/effects/glassbr2.ogg"],
+  attackSound: "sound/effects/glassbr2.ogg",
   onDeath: (h) => {
     h.playSound("shatter", 70, true);
     return crumble(h, "<span class='danger'>%s shatters!</span>", "/obj/item/shard");
@@ -266,7 +266,7 @@ golem("bluespace golem", { prefix: "Bluespace", specialNames: ["Crystal", "Polyc
   name: "Bluespace Golem",
   fixedColor: "#3333ff",
   attackVerb: "bluespace punch",
-  attackSounds: ["sound/effects/phasein.ogg"],
+  attackSound: "sound/effects/phasein.ogg",
   onGain: (h) => golemAction(h, "golem_unstable_teleport", "Unstable Teleport", "icons/mob/actions/actions_spells", "jaunt", () => {
     if (h.stat !== Stat.Conscious || !cooldown(h, "unstable_teleport", 15_000)) return;
     h.visibleMessage(`<span class='warning'>${e(h.name)} starts vibrating!</span>`, "<span class='danger'>You start charging your bluespace core...</span>");
@@ -294,7 +294,7 @@ golem("bananium golem", { prefix: "Bananium", infoText: "As a <span class='dange
   punchDamageHigh: 1,
   punchStunThreshold: 2,
   attackVerb: "honk",
-  attackSounds: ["sound/items/airhorn2.ogg"],
+  attackSound: "sound/items/airhorn2.ogg",
   life: (h) => {
     if (cooldown(h, "honk", rand(2000, 8000))) h.playSound("sound/items/bikehorn.ogg", 50, true);
   },
@@ -337,7 +337,7 @@ golem("clockwork golem", { prefix: "Clockwork", infoText: "<span class='bold all
   armor: 20,
   speedMod: 0,
   attackVerb: "smash",
-  attackSounds: ["sound/magic/clockwork/anima_fragment_attack.ogg"],
+  attackSound: "sound/magic/clockwork/anima_fragment_attack.ogg",
   onDeath: (h) => {
     h.playSound("sound/magic/clockwork/anima_fragment_death.ogg", 62, true);
     return crumble(h, "<span class='warning'>%s's exoskeleton shatters, collapsing into a heap of scrap!</span>", "/obj/item/clockwork/alloy_shards/small");
@@ -467,7 +467,7 @@ golem("cardboard golem", { prefix: "Cardboard", infoText: "As a <span class='dan
   greyscale: false,
   traits: FLAMMABLE_TRAITS,
   attackVerb: "whips",
-  attackSounds: ["sound/weapons/whip.ogg"],
+  attackSound: "sound/weapons/whip.ogg",
   missSound: "sound/weapons/etherealmiss.ogg",
   armor: 25,
   burnMod: 1.25,
@@ -479,8 +479,9 @@ golem("cardboard golem", { prefix: "Cardboard", infoText: "As a <span class='dan
 golem("leather golem", { prefix: "Leather", infoText: "As a <span class='danger'>Leather Golem</span>, you are flammable, but you can grab things with incredible ease, allowing all your grabs to start at a strong level." }, {
   name: "Leather Golem",
   fixedColor: "#624a2e",
-  traits: [...FLAMMABLE_TRAITS, "strong_grabber" as Trait],
-  attackSounds: ["sound/weapons/whip.ogg"],
+  traits: [...FLAMMABLE_TRAITS, Trait.StrongGrabber],
+  attackSound: "sound/weapons/whip.ogg",
+  grabSound: "sound/weapons/whipgrab.ogg",
 });
 golem("durathread golem", { prefix: "Durathread", infoText: "As a <span class='danger'>Durathread Golem</span>, your strikes will cause those your targets to start choking, but your woven body won't withstand fire as well." }, {
   name: "Durathread Golem",

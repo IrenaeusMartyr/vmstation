@@ -29,7 +29,10 @@ export interface Species {
   /** Language selected by default, like the ashwalker spawner selecting Draconic */
   defaultLanguage?: string;
   attackVerb: string;
-  attackSounds: string[];
+  /** attack_sound */
+  attackSound: string;
+  /** grab_sound: a special sound for grabbing */
+  grabSound?: string;
   missSound: string;
   punchDamageLow: number;
   punchDamageHigh: number;
@@ -107,7 +110,6 @@ export interface Species {
   checkSpeciesWeakness?(weapon: import("../../engine/item").Item, attacker: import("../../engine/mob").Mob): number;
 }
 
-const PUNCH_SOUNDS = ["sound/weapons/punch1.ogg", "sound/weapons/punch2.ogg", "sound/weapons/punch3.ogg", "sound/weapons/punch4.ogg"];
 
 export function speciesBase(over: Partial<Species> & { id: string; name: string }): Species {
   return base(over);
@@ -126,7 +128,7 @@ function base(over: Partial<Species> & { id: string; name: string }): Species {
     hasEyes: true,
     languages: [],
     attackVerb: "punch",
-    attackSounds: PUNCH_SOUNDS,
+    attackSound: "sound/weapons/punch1.ogg",
     missSound: "sound/weapons/punchmiss.ogg",
     punchDamageLow: 1,
     punchDamageHigh: 10,
@@ -166,7 +168,7 @@ add(base({
   hasHair: false,
   languages: ["draconic"],
   attackVerb: "slash",
-  attackSounds: ["sound/weapons/slash.ogg"],
+  attackSound: "sound/weapons/slash.ogg",
   missSound: "sound/weapons/slashmiss.ogg",
   traits: [],
   // Lizard parts from the char setup (issue #25: the original char creator mangled these)
@@ -287,7 +289,7 @@ add(base({
   languages: ["draconic"],
   defaultLanguage: "draconic",
   attackVerb: "slash",
-  attackSounds: ["sound/weapons/slash.ogg"],
+  attackSound: "sound/weapons/slash.ogg",
   missSound: "sound/weapons/slashmiss.ogg",
   // Ashwalker balance (from the issue list): they used to be weaker than a normal lizard which made no sense
   // for lavaland natives. They're now a bit tougher to burns and slightly faster on foot

@@ -5,12 +5,12 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Intent, type Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, ABSTRACT } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Subsystem, Master } from "../../controllers/master";
 import { Carbon, Human, adjustEarDamageOf } from "./human";
 import { BODY_ZONE_CHEST, ranZone, takeOverallDamage } from "./bodyparts";
-import { Living, type AnimalAttackerLiving } from "./living";
+import { Living, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving } from "./living";
 import { CARDINALS, dirTo } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 
@@ -32,6 +32,22 @@ export class Monkey extends Carbon {
   }
   override getBloodId(): string | null {
     return "/datum/reagent/blood";
+  }
+
+  /** help_shake_act(): a human gives a dying monkey CPR rather than a shake */
+  override helpShakeAct(M: Carbon): void {
+    if (this.health < 0 && M instanceof Human) void M.doCpr(this);
+    else super.helpShakeAct(M);
+  }
+
+  /** attack_paw(): another monkey's bite lands on the chest, a hand or a leg */
+  override attackPaw(M: Mob): boolean {
+    this.provoked(M);
+    if (!super.attackPaw(M)) return false;
+    const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
+    const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
+    if (this.stat !== Stat.Dead) this.applyDamage(rand(1, 5), "brute", affecting?.bodyZone ?? BODY_ZONE_CHEST);
+    return true;
   }
 
   /** UnarmedAttack(): a monkey's paw */
@@ -146,25 +162,11 @@ export class Monkey extends Carbon {
     this.pickupTarget = null;
     this.pickupTimer = 0;
   }
-  /** monkey_attack(): swing whatever we're holding, or bite */
+  /** monkey_attack(): hit them with whatever we're holding, or our paw */
   monkeyAttack(t: Living) {
-    const weapon = this.getActiveHeld();
-    this.faceAtom(t);
-    if (this.intent === Intent.Disarm && t instanceof Human) {
-      const theirs = [t.getActiveHeld(), t.getInactiveHeld()].find((x): x is Item => !!x);
-      if (theirs && prob(50)) {
-        t.unequip(theirs, true);
-        theirs.forceMove(t.getTurf());
-        t.visibleMessage(`<span class='danger'>${e(this.name)} has disarmed ${e(t.name)}!</span>`);
-        this.pickupTarget = theirs;
-        return;
-      }
-    }
-    if (weapon && weapon.force > 0) void weapon.attack(t, this);
-    else {
-      t.attackedUnarmed(this, rand(1, 3), "bites", "sound/weapons/bite.ogg");
-      world.events.emit("monkeyBite", this, t);
-    }
+    const weapon = this.held.find((x): x is Item => !!x);
+    if (weapon) void t.attackBy(weapon, this);
+    else t.attackPaw(this);
   }
   handleCombat() {
     if (this.pickupTarget) {
@@ -249,8 +251,12 @@ export class Monkey extends Carbon {
         }
         if (this.frustration >= FRUSTRATION_LIMIT) return this.backToIdle(), true;
         if (this.adjacent(t) && t.loc?.isTurf()) {
-          const armed = t instanceof Human && !!(t.getActiveHeld() || t.getInactiveHeld());
-          this.intent = armed && prob(ATTACK_DISARM_PROB) ? Intent.Disarm : Intent.Harm;
+          // if the target has a weapon, chance to disarm them
+          const W = t.held.find((I): I is Item => !!I && !(I.itemFlags & ABSTRACT)) ?? null;
+          if (W && prob(ATTACK_DISARM_PROB)) {
+            this.pickupTarget = W;
+            this.intent = Intent.Disarm;
+          } else this.intent = Intent.Harm;
           this.monkeyAttack(t);
           return true;
         }
@@ -315,14 +321,60 @@ export class Monkey extends Carbon {
       this.step(pick(CARDINALS));
     }
   }
-  /** Hit it and it'll probably hit back */
-  override attackHand(user: Mob) {
-    const r = super.attackHand(user);
+  /** Hit it and it'll probably hit back (combat.dm's attack_hand and attack_paw) */
+  private provoked(user: Mob) {
     if (user instanceof Living && user !== this && this.stat === Stat.Conscious) {
       if (user.intent === Intent.Harm && prob(RETALIATE_HARM_PROB)) this.retaliate(user);
       else if (user.intent === Intent.Disarm && prob(RETALIATE_DISARM_PROB)) this.retaliate(user);
     }
-    return r;
+  }
+  /** attack_hand(): past the surgery, help shakes, grab grabs, harm punches (and may knock it out), disarm pushes it
+   *  down or takes what it holds */
+  override attackHand(user: Mob) {
+    this.provoked(user);
+    if (super.attackHand(user)) return true;
+    if (!(user instanceof Living)) return false;
+    switch (user.intent) {
+      case Intent.Help:
+        if (user instanceof Carbon) this.helpShakeAct(user);
+        break;
+      case Intent.Grab:
+        void this.grabbedBy(user);
+        break;
+      case Intent.Harm:
+        user.doAttackAnimation(this, null, "punch");
+        if (prob(75)) {
+          this.visibleMessage(`<span class='danger'>${e(user.name)} punches ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} punches you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+          this.playSound("punch", 25, true, -1);
+          let damage = rand(5, 10);
+          if (prob(40)) {
+            damage = rand(10, 15);
+            if (this.unconsciousUntil - Date.now() < 10_000 && this.health > 0) {
+              this.unconscious(rand(200, 300));
+              this.visibleMessage(`<span class='danger'>${e(user.name)} knocks ${e(this.name)} out!</span>`, `<span class='userdanger'>${e(user.name)} knocks you out!</span>`, undefined, undefined, 5);
+            }
+          }
+          const affecting = this.getBodypart(ranZone(user.zoneSelected)) ?? this.getBodypart(BODY_ZONE_CHEST);
+          this.applyDamage(damage, "brute", affecting?.bodyZone ?? BODY_ZONE_CHEST);
+        } else {
+          this.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
+          this.visibleMessage(`<span class='danger'>${e(user.name)}'s punch misses ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)}'s punch misses you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        }
+        break;
+      case Intent.Disarm:
+        if (this.unconsciousUntil > Date.now()) break;
+        user.doAttackAnimation(this, null, "disarm");
+        if (prob(25)) {
+          this.paralyze(40);
+          this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+          this.visibleMessage(`<span class='danger'>${e(user.name)} pushes ${e(this.name)} down!</span>`, `<span class='userdanger'>${e(user.name)} pushes you down!</span>`);
+        } else if (this.dropItem(this.getActiveHeld())) {
+          this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+          this.visibleMessage(`<span class='danger'>${e(user.name)} disarms ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} disarms you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        }
+        break;
+    }
+    return false;
   }
   override attackedBy(item: Item, user: Mob) {
     super.attackedBy(item, user);

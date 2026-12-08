@@ -4,6 +4,7 @@ import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import { Human } from "./mobs/human";
+import { Trait } from "../engine/traits";
 import { addMoodEvent, clearMoodEvent, moodOf, SANITY_GREAT, SANITY_DISTURBED } from "./mood";
 
 // area/Entered -> check_area_mood: the chapel, the bar and friends have a mood_bonus
@@ -18,12 +19,15 @@ world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
 // carbon/help_shake_act: hugs, and the Friendly quirk's better hugs
 world.events.on("hugged", (target: Mob, user: Mob) => {
   addMoodEvent(target, "hug", "hug");
-  if (user instanceof Human && user.hasTrait("friendly" as never)) {
+  if (user instanceof Human && user.hasTrait(Trait.Friendly)) {
     const mood = moodOf(user);
     if (mood && mood.sanity >= SANITY_GREAT) addMoodEvent(target, "friendly_hug", "besthug", user);
     else if (mood && mood.sanity >= SANITY_DISTURBED) addMoodEvent(target, "friendly_hug", "betterhug", user);
   }
 });
+
+// human/do_cpr(): "It feels good to save a life."
+world.events.on("performedCpr", (rescuer: Mob) => addMoodEvent(rescuer, "perform_cpr", "perform_cpr"));
 
 world.events.on("honked", (target: Mob) => addMoodEvent(target, "honk", "honk"));
 world.events.on("slipped", (m: Mob) => addMoodEvent(m, "slipped", "slipped"));

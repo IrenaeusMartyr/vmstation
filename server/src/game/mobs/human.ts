@@ -2,14 +2,14 @@
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
-import { dirTo, ALL_DIRS } from "@vmstation/shared";
-import { Living, HEALTH_THRESHOLD_CRIT, GRAB_AGGRESSIVE, type AnimalAttackerLiving, type DamageKind } from "./living";
+import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
+import { Living, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, CLICK_CD_MELEE, type ClickParams } from "../../engine/mob";
 import type { Gloves } from "../items/items";
 import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, ON_BORDER_1 } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { ArmorType } from "../../engine/obj";
 import { edgeTarget } from "../effects/edge";
@@ -19,7 +19,7 @@ import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars, define } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { aAn, pick, prob, pTheir, pThem, rand } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
 import { namesFile } from "../strings";
@@ -27,7 +27,7 @@ import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
 import { resistRestraints } from "../combat/weapons";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
-import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
+import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
 /** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
@@ -76,6 +76,25 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 /** DISGUST_LEVEL_MAXEDOUT */
 const DISGUST_LEVEL_MAXEDOUT = 150;
 
+/** ATTACK_EFFECT_KICK: the verb and the animation for a blow at someone on the floor */
+const ATTACK_EFFECT_KICK = "kick";
+/** GLOB.hit_appends: what a stun punch knocks out of someone mid-sentence */
+const HIT_APPENDS = ["-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"];
+// The shove (combat.dm), in deciseconds
+const SHOVE_KNOCKDOWN_SOLID = 30;
+const SHOVE_KNOCKDOWN_HUMAN = 30;
+const SHOVE_KNOCKDOWN_TABLE = 30;
+const SHOVE_KNOCKDOWN_COLLATERAL = 10;
+const SHOVE_CHAIN_PARALYZE = 40;
+const SHOVE_SLOWDOWN_LENGTH = 30;
+/** a multiplier */
+const SHOVE_SLOWDOWN_STRENGTH = 0.85;
+const MOVESPEED_ID_SHOVE = "SHOVE";
+/** GLOB.shove_disarming_types: what a second shove knocks out of someone's hand */
+const SHOVE_DISARMING_TYPE = "/obj/item/gun";
+/** BLOCKS_SHOVE_KNOCKDOWN: clothing that keeps a shove against something solid from knocking the wearer down */
+const BLOCKS_SHOVE_KNOCKDOWN = 1 << 10;
+
 export class Carbon extends Living {
   /** last_mind: the last mind to control this body, for blood-based cloning */
   lastMind: Mind | null = null;
@@ -88,9 +107,63 @@ export class Carbon extends Living {
     return super.attackBy(I, user);
   }
 
-  /** attack_hand(): the surgery under way takes a help or disarm click */
+  /** cpr_time: when someone last breathed into this body */
+  cprTime = 1;
+  /** internal_organs, set by medical/organs.ts (it imports us) */
+  static internalOrgans: ((C: Carbon) => readonly { name: string; slot: string; damage: number; lowThreshold: number; failing: boolean }[]) | null = null;
+  /** getorganslot(): set by medical/organs.ts */
+  getOrganSlot(slot: string) {
+    return Carbon.internalOrgans?.(this).find((o) => o.slot === slot) ?? null;
+  }
+
+  /** attack_hand(): skin contact passes diseases both ways, then the surgery under way takes a help or disarm click */
   override attackHand(user: Mob): boolean {
+    if (user instanceof Living) world.events.emit("livingSkinContact", this, user);
     return Living.surgeryStep(user, this, () => {});
+  }
+
+  /** attack_paw(): a monkey's touch passes diseases (theirs only if it gets through to the skin), help intent shakes,
+   *  and a bite forces their diseases on us */
+  override attackPaw(M: Mob): boolean {
+    if (!(M instanceof Living)) return super.attackPaw(M);
+    // disease/disease.ts: ours reach the monkey (mostly) only through skin it can get at; its reach us
+    world.events.emit("pawContact", this, M, this.canInject(M, true));
+    if (M.intent === Intent.Help) {
+      if (M instanceof Carbon) this.helpShakeAct(M);
+      return false;
+    }
+    if (super.attackPaw(M)) {
+      world.events.emit("monkeyBite", M, this);
+      return true;
+    }
+    return false;
+  }
+
+  /** is_muzzled() */
+  override isMuzzled(): boolean {
+    const C = this as Carbon & { slots?: Record<string, Item | null>; wearMask?: Item | null };
+    return !!(C.slots?.wear_mask ?? C.wearMask)?.isType("/obj/item/clothing/mask/muzzle");
+  }
+
+  /** help_shake_act(): shaking someone up off the floor, or a hug, either of which brings them round a little */
+  helpShakeAct(M: Carbon): void {
+    if (this.onFire) return void M.toChat(`<span class='warning'>You can't put ${pThem(this)} out with just your bare hands!</span>`);
+    if (this.lying) {
+      if (this.buckledTo) return void M.toChat(`<span class='warning'>You need to unbuckle ${escapeHtml(this.name)} first to do that!</span>`);
+      M.visibleMessage(`<span class='notice'>${escapeHtml(M.name)} shakes ${escapeHtml(this.name)} trying to get ${pThem(this)} up!</span>`, `<span class='notice'>You shake ${escapeHtml(this.name)} trying to get ${pThem(this)} up!</span>`);
+    } else {
+      M.visibleMessage(`<span class='notice'>${escapeHtml(M.name)} hugs ${escapeHtml(this.name)} to make ${pThem(this)} feel better!</span>`, `<span class='notice'>You hug ${escapeHtml(this.name)} to make ${pThem(this)} feel better!</span>`);
+      // the hug mood (the Friendly quirk's better ones) and the brain traumas' on_hug
+      world.events.emit("hugged", this, M);
+    }
+    this.adjustStun(-60);
+    this.adjustKnockdown(-60);
+    this.adjustUnconscious(-60);
+    this.adjustSleeping(-100);
+    this.adjustParalyzed(-60);
+    this.adjustImmobilized(-60);
+    this.setResting(false);
+    this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
   }
 
   /** The changeling's chosen sting, if this carbon's mind has one ready; set by antag/changeling.ts */
@@ -702,7 +775,7 @@ export class Carbon extends Living {
   }
 
   /** is_mouth_covered(): a helmet or mask over the mouth */
-  isMouthCovered(headOnly = false, maskOnly = false): boolean {
+  override isMouthCovered(headOnly = false, maskOnly = false): boolean {
     const MASKCOVERSMOUTH = 1 << 3, HEADCOVERSMOUTH = 1 << 4;
     const S = (this as Carbon & { slots?: Record<string, Item | null> }).slots;
     const head = S?.head ?? null;
@@ -770,11 +843,6 @@ export class Carbon extends Living {
   }
 }
 
-/** p_them() */
-function pThem(A: Atom): string {
-  const g = (A as Atom & { gender?: string }).gender;
-  return g === "male" ? "him" : g === "female" ? "her" : g === "neuter" ? "it" : "them";
-}
 /** add_vomit_floor() looks */
 export const VOMIT_TOXIC = 1, VOMIT_PURPLE = 2;
 /** is_blocked_turf(): a dense turf, or anything dense on it */
@@ -1184,6 +1252,18 @@ export class Human extends Carbon {
     return null;
   }
 
+  /** dropItemToGround(): anything held or worn, unless it's stuck on; true when it came off */
+  dropItemToGround(item: Item): boolean {
+    if (this.isHolding(item)) return this.dropItem(item);
+    if (item.loc !== this || item.itemFlags & NODROP) return false;
+    if (!this.unequip(item, true)) return false;
+    const t = this.getTurf();
+    if (t) item.forceMove(t);
+    item.layer = 3;
+    item.dropped(this);
+    return true;
+  }
+
   /** Take something off and drop it at our feet */
   dropFromSlot(slot: SlotName) {
     const item = this.slots[slot];
@@ -1460,9 +1540,7 @@ export class Human extends Carbon {
   override ctrlClick(user: Mob) {
     if (!(user instanceof Human) || !this.adjacent(user) || user.incapacitated()) return super.ctrlClick(user);
     if (Date.now() < user.nextMove) return;
-    const ma = { handled: false };
-    world.events.emit("martialAttack", user, this, Intent.Grab, ma);
-    if (!ma.handled) user.startPulling(this);
+    this.speciesGrab(user);
     user.changeNextMove(CLICK_CD_MELEE);
   }
 
@@ -1479,151 +1557,378 @@ export class Human extends Carbon {
     return true;
   }
 
+  /** attack_hand(): past the carbon's surgery, another human's empty hand goes through their species (spec_attack_hand) */
   override attackHand(user: Mob): boolean {
     if (super.attackHand(user)) return true;
-    if (!(user instanceof Living)) return false;
-    if (user === this) {
-      this.checkSelf();
-      return true;
+    if (user instanceof Human) this.specAttackHand(user);
+    return false;
+  }
+
+  /** spec_attack_hand(): shields turn away anything but a helping hand, then the intent decides */
+  private specAttackHand(M: Human) {
+    if (M !== this && M.intent !== Intent.Help && this.checkShields(M, 0, escapeHtml(M.name), "unarmed")) {
+      log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attempted to touch ${this.ckey ?? "npc"}/${this.name}`);
+      this.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} attempts to touch ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} attempts to touch you!</span>`);
+      return;
     }
-    // Martial arts get first dibs on help-less intents (combat/martial.ts)
-    if (user.intent !== Intent.Help) {
-      if (this.checkShields(user, 0, escapeHtml(user.name), "unarmed")) {
-        this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} attempted to touch ${escapeHtml(this.name)}!</span>`);
-        return true;
-      }
-      const ma = { handled: false };
-      world.events.emit("martialAttack", user, this, user.intent, ma);
-      if (ma.handled) return true;
-    }
-    switch (user.intent) {
+    switch (M.intent) {
       case Intent.Help:
-        return this.helpedBy(user);
+        return this.speciesHelp(M);
       case Intent.Grab:
-        user.startPulling(this);
-        return true;
-      case Intent.Disarm:
-        return this.disarmedBy(user);
+        return this.speciesGrab(M);
       case Intent.Harm:
-        // attack_paw(): monkeys bite (and pass on whatever they've got)
-        if (user.isType("/mob/living/carbon/monkey")) {
-          this.attackedUnarmed(user, rand(1, 3), "bites", "sound/weapons/bite.ogg");
-          world.events.emit("monkeyBite", user, this);
-          return true;
+        return this.speciesHarm(M);
+      case Intent.Disarm:
+        return this.speciesDisarm(M);
+    }
+  }
+
+  /** The pacifist's restraint, the target's block and the attacker's martial art, before a grab, punch or shove
+   *  (combat/martial.ts); true when one of them dealt with it */
+  private preempted(user: Human, intent: Intent): boolean {
+    const out = { handled: false };
+    world.events.emit("martialAttack", user, this, intent, out);
+    return out.handled;
+  }
+
+  /** species help(): a shake or a hug, or CPR for someone down and dying (or faking it) */
+  private speciesHelp(user: Human) {
+    if (!((this.health < 0 || this.hasTrait(Trait.FakeDeath)) && this.lying)) {
+      this.helpShakeAct(user);
+      if (this !== user) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shook ${this.ckey ?? "npc"}/${this.name}`);
+      return;
+    }
+    const weBreathe = !user.hasTrait(Trait.NoBreath);
+    const weLung = user.getOrganSlot("lungs");
+    if (weBreathe && weLung) void user.doCpr(this);
+    else if (weBreathe) user.toChat("<span class='warning'>You have no lungs to breathe with, so you cannot perform CPR!</span>");
+    else user.toChat("<span class='warning'>You do not breathe, so you cannot perform CPR!</span>");
+  }
+
+  /** species grab(): blocked, their art's grab, or grabbedby() */
+  speciesGrab(user: Human) {
+    if (this.preempted(user, Intent.Grab)) return;
+    void this.grabbedBy(user);
+  }
+
+  /** species harm(): a punch, or a kick at someone on the floor, missing more the more hurt and tired the puncher is;
+   *  a hard enough one knocks them down */
+  private speciesHarm(user: Human) {
+    if (this.preempted(user, Intent.Harm)) return;
+    const sp = user.species;
+    let atkVerb = sp.attackVerb;
+    if (this.lying) atkVerb = ATTACK_EFFECT_KICK;
+    // The original's switch tests ATTACK_EFFECT_SLASH || ATTACK_EFFECT_CLAW, which is only ever "slash"
+    const effect = atkVerb === ATTACK_EFFECT_KICK ? ATTACK_EFFECT_KICK : atkVerb === "slash" ? "claw" : atkVerb === "smash" ? "smash" : "punch";
+    user.doAttackAnimation(this, null, effect);
+    const damage = rand(sp.punchDamageLow, sp.punchDamageHigh);
+    const affecting = this.getBodypart(ranZone(user.zoneSelected));
+    // punches miss by default, so a species that does no damage never lands one; kicks never miss
+    let missChance = 100;
+    if (sp.punchDamageLow) missChance = atkVerb === ATTACK_EFFECT_KICK ? 0 : Math.min(sp.punchDamageHigh / sp.punchDamageLow + user.getStaminaLoss() + user.getBruteLoss() * 0.5, 100);
+    if (!damage || !affecting || prob(missChance)) {
+      this.playSound(sp.missSound, 25, true, -1);
+      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)}'s ${atkVerb} misses ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)}'s ${atkVerb} misses you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attempted to punch ${this.ckey ?? "npc"}/${this.name}`);
+      return;
+    }
+    const zone = affecting.bodyZone;
+    const armorBlock = this.runArmorCheck(zone, "melee");
+    this.playSound(sp.attackSound, 25, true, -1);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${atkVerb}ed ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} ${atkVerb}ed you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    this.lastAttacker = user.ckey;
+    // spec_unarmedattacked() (golems: game/mobs/golems.ts)
+    world.events.emit("humanPunched", user, this);
+    const type = sp.attackType ?? "brute";
+    if (atkVerb === ATTACK_EFFECT_KICK) {
+      this.applyDamage(damage * 1.5, type, zone, armorBlock);
+      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} kicked ${this.ckey ?? "npc"}/${this.name}`);
+    } else {
+      this.applyDamage(damage, type, zone, armorBlock);
+      this.applyDamage(damage * 1.5, "stamina", zone, armorBlock);
+      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} punched ${this.ckey ?? "npc"}/${this.name}`);
+    }
+    if (this.stat !== Stat.Dead && damage >= sp.punchStunThreshold) {
+      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} knocked ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} knocked you down!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+      // 50 total damage = 40 base stun + 40 stun modifier = 80 stun duration, which is the old base duration
+      const knockdownDuration = 40 + (this.getStaminaLoss() + this.getBruteLoss() * 0.5) * 0.8;
+      // apply_effect(): the armour that blocked the blow shortens it
+      const hitPercent = (100 - armorBlock) / 100;
+      if (hitPercent > 0) this.knockdown(knockdownDuration * hitPercent);
+      world.events.emit("forcesay", this, HIT_APPENDS);
+      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} got a stun punch on ${this.ckey ?? "npc"}/${this.name}`);
+    } else if (this.lying) world.events.emit("forcesay", this, HIT_APPENDS);
+  }
+
+  /** species disarm(): the shove. Into a wall, a table, someone else or a disposal bin it knocks them down; in the
+   *  open it slows them and loosens their grip on a gun, and a second shove makes them drop it. Someone already down
+   *  is kicked onto their side */
+  private speciesDisarm(user: Human) {
+    if (this.preempted(user, Intent.Disarm)) return;
+    if (user.resting || user.knockdownUntil > Date.now()) return;
+    if (user === this || user.loc === this.loc) return;
+    user.doAttackAnimation(this, null, "disarm");
+    this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+    if (this.slots.w_uniform) world.events.emit("touched", this.slots.w_uniform, user, null);
+    world.events.emit("humanDisarmHit", this, user, user.zoneSelected);
+    const oldTurf = this.loc;
+    if (!oldTurf?.isTurf() || !user.loc) return;
+    const shoveDir = dirTo(user.loc.x, user.loc.y, oldTurf.x, oldTurf.y);
+    const shoveTurf = (oldTurf as Turf).getStep(shoveDir);
+    let collateral: Human | null = null;
+    let table: Atom | null = null;
+    let bin: Atom | null = null;
+    let shoveBlocked = false;
+    // Thank you based whoneedsspace
+    collateral = (shoveTurf?.contents.find((a) => a instanceof Human) as Human | undefined) ?? null;
+    if (collateral) shoveBlocked = true;
+    else {
+      this.step(shoveDir);
+      if (this.getTurf() === oldTurf) {
+        table = shoveTurf?.contents.find((a) => a.isType("/obj/structure/table")) ?? null;
+        bin = shoveTurf?.contents.find((a) => a.isType("/obj/machinery/disposal/bin")) ?? null;
+        shoveBlocked = true;
+      }
+    }
+    const now = Date.now();
+    if (this.knockdownUntil > now && this.paralyzedUntil <= now) {
+      this.paralyze(SHOVE_CHAIN_PARALYZE);
+      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} kicks ${escapeHtml(this.name)} onto their side!</span>`, `<span class='danger'>${escapeHtml(user.name)} kicks you onto your side!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+      this.addTimer(() => this.setKnockdown(0), SHOVE_CHAIN_PARALYZE);
+      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} kicks ${this.ckey ?? "npc"}/${this.name} onto their side (paralyzing)`);
+    }
+    if (shoveBlocked && !this.isShoveKnockdownBlocked() && !this.buckledTo) {
+      let directionalBlocked = false;
+      // Directional checks to make sure that we're not shoving through a windoor or something like that
+      if ((CARDINALS as readonly number[]).includes(shoveDir)) {
+        const targetTurf = this.getTurf();
+        const blocks = (T: Turf | null | undefined, dir: number) => !!T?.contents.some((O) => O.isType("/obj") && O.flags1 & ON_BORDER_1 && O.dir === dir && O.density);
+        directionalBlocked = blocks(targetTurf, shoveDir) || (targetTurf !== shoveTurf && blocks(shoveTurf, turnAround(shoveDir)));
+      }
+      if ((!table && !collateral) || directionalBlocked) {
+        this.knockdown(SHOVE_KNOCKDOWN_SOLID);
+        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)}, knocking them down!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)}, knocking them down!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name}, knocking them down`);
+      } else if (table) {
+        this.knockdown(SHOVE_KNOCKDOWN_TABLE);
+        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)} onto the ${escapeHtml(table.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)} onto the ${escapeHtml(table.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        // 1 speed throws with no spin are basically just forcemoves with a hard collision check
+        this.throwAt(table, 1, 1, null, false);
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name} onto ${table.name} (table)`);
+      } else if (collateral) {
+        this.knockdown(SHOVE_KNOCKDOWN_HUMAN);
+        collateral.knockdown(SHOVE_KNOCKDOWN_COLLATERAL);
+        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)} into ${escapeHtml(collateral.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)} into ${escapeHtml(collateral.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name} into ${collateral.name}`);
+      } else if (bin) {
+        this.knockdown(SHOVE_KNOCKDOWN_SOLID);
+        this.forceMove(bin);
+        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)} into the ${escapeHtml(bin.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)} into the ${escapeHtml(bin.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name} into ${bin.name} (disposal bin)`);
+      }
+      return;
+    }
+    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    let held = this.getActiveHeld();
+    let knockedItem = false;
+    if (!held?.isType(SHOVE_DISARMING_TYPE)) held = null;
+    if (!this.movespeedModifiers.has(MOVESPEED_ID_SHOVE)) {
+      this.addMovespeedModifier(MOVESPEED_ID_SHOVE, SHOVE_SLOWDOWN_STRENGTH);
+      if (held) this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)}'s grip on the ${escapeHtml(held.name)} loosens!</span>`, `<span class='danger'>Your grip on the ${escapeHtml(held.name)} loosens!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+      this.addTimer(() => this.clearShoveSlowdown(), SHOVE_SLOWDOWN_LENGTH);
+    } else if (held) {
+      this.dropItem(held);
+      knockedItem = true;
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} drops the ${escapeHtml(held.name)}!!</span>`, `<span class='danger'>You drop the ${escapeHtml(held.name)}!!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    }
+    const append = held ? (knockedItem ? ` causing them to drop ${held.name}` : ` loosening their grip on ${held.name}`) : "";
+    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name}${append}`);
+  }
+
+  /** is_shove_knockdown_blocked(): anything worn (but the pockets) with BLOCKS_SHOVE_KNOCKDOWN */
+  isShoveKnockdownBlocked(): boolean {
+    for (const s of ["head", "wear_mask", "wear_suit", "w_uniform", "back", "gloves", "shoes", "belt", "s_store", "glasses", "ears", "wear_id"] as SlotName[]) {
+      const C = this.slots[s] as (Item & { clothingFlags?: number }) | null;
+      if (C?.isType("/obj/item/clothing") && (C.clothingFlags ?? 0) & BLOCKS_SHOVE_KNOCKDOWN) return true;
+    }
+    return false;
+  }
+  /** clear_shove_slowdown() */
+  clearShoveSlowdown() {
+    this.removeMovespeedModifier(MOVESPEED_ID_SHOVE);
+    const active = this.getActiveHeld();
+    if (active?.isType(SHOVE_DISARMING_TYPE)) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} regains their grip on the ${escapeHtml(active.name)}!</span>`, `<span class='warning'>You regain your grip on the ${escapeHtml(active.name)}</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+  }
+
+  /** attack_paw(): help shakes; disarm always drops what's held, or (for a monkey with no player, or now and then)
+   *  tackles or pins; a bite only gets through what can be injected through, and past the shields */
+  override attackPaw(M: Mob): boolean {
+    if (!(M instanceof Living)) return false;
+    const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
+    const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
+    if (M.intent === Intent.Help) {
+      super.attackPaw(M);
+      return false;
+    }
+    if (M.intent === Intent.Disarm) {
+      const I = this.getActiveHeld();
+      if (I && this.dropItem(I)) {
+        this.playSound("sound/weapons/slash.ogg", 25, true, -1);
+        this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} disarmed ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} disarmed you!</span>`);
+      } else if (!M.client || prob(5)) {
+        // only natural monkeys get to stun reliably, (they only do it occasionaly)
+        this.playSound("sound/weapons/pierce.ogg", 25, true, -1);
+        const now = Date.now();
+        if (this.knockdownUntil > now && this.paralyzedUntil <= now) {
+          this.paralyze(40);
+          log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} pinned ${this.ckey ?? "npc"}/${this.name}`);
+          this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} has pinned ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} has pinned you down!</span>`);
+        } else {
+          this.knockdown(30);
+          log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} tackled ${this.ckey ?? "npc"}/${this.name}`);
+          this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} has tackled ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} has tackled you down!</span>`);
         }
-        return this.punchedBy(user);
+      }
+    }
+    const zone = affecting?.bodyZone ?? BODY_ZONE_CHEST;
+    // Thick suits can stop monkey bites
+    if (this.canInject(M, true, zone)) {
+      // a successful bite, which handles the disease contraction
+      if (super.attackPaw(M)) {
+        const damage = rand(1, 3);
+        if (this.checkShields(M, damage, `the ${escapeHtml(M.name)}`)) return false;
+        if (this.stat !== Stat.Dead) this.applyDamage(damage, "brute", zone, this.runArmorCheck(zone, "melee"));
+      }
+      return true;
     }
     return false;
   }
 
-  /** Clicking yourself on help intent: check for injuries */
-  checkSelf() {
-    const lines = [`<span class='notice'>You check yourself for injuries.</span>`];
-    const describe = (amt: number, what: string) => (amt > 40 ? `<span class='danger'>${what} heavily</span>` : amt > 10 ? `<span class='warning'>${what}</span>` : amt > 0 ? `<span class='notice'>${what} slightly</span>` : "");
-    const b = describe(this.getBruteLoss(), "bruised");
-    const f = describe(this.getFireLoss(), "burned");
-    if (!b && !f) lines.push("<span class='notice'>You feel fine.</span>");
-    // TRAIT_SELF_AWARE: you know exactly how hurt you are
-    const exact = this.hasTrait("self_aware" as Trait);
-    if (b) lines.push(`Your body is ${b}${exact ? ` (${Math.round(this.getBruteLoss())} brute)` : ""}.`);
-    if (f) lines.push(`Your body is ${f}${exact ? ` (${Math.round(this.getFireLoss())} burn)` : ""}.`);
-    if (exact && this.toxLoss > 0) lines.push(`<span class='warning'>You feel sick (${Math.round(this.toxLoss)} toxin).</span>`);
-    if (exact && this.oxyLoss > 0) lines.push(`<span class='warning'>You feel faint (${Math.round(this.oxyLoss)} suffocation).</span>`);
-    if (this.bloodVolume < 500) lines.push("<span class='warning'>You feel lightheaded.</span>");
-    this.toChat(lines.join("<br>"));
+  /** help_shake_act(): on yourself, checking yourself over; on someone else, your
+   *  prints on their outermost clothes as you shake or hug them */
+  override helpShakeAct(M: Carbon): void {
+    if (!(M instanceof Carbon)) return;
+    if (this === M) {
+      this.checkSelfForInjuries();
+      return;
+    }
+    const worn = this.slots.wear_suit ?? this.slots.w_uniform;
+    if (worn) world.events.emit("touched", worn, M, null);
+    super.helpShakeAct(M);
   }
+  /** The items lodged in each limb, set by embedding.ts (it imports us) */
+  static embeddedItems: ((H: Human) => readonly { item: Item; limb: string }[]) | null = null;
 
-  helpedBy(user: Living): boolean {
-    if (this.stat === Stat.Dead) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is dead. Shaking them won't help.</span>`);
-      return true;
-    }
-    if (this.health <= HEALTH_THRESHOLD_CRIT && this.stat !== Stat.Conscious) {
-      this.performCPR(user);
-      return true;
-    }
-    if (this.onFire) {
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} tries to put out the fire on ${escapeHtml(this.name)}!</span>`);
-      if (prob(30)) this.adjustFireStacks(-0.5);
-      return true;
-    }
-    if (this.lying) {
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shakes ${escapeHtml(this.name)} trying to get them up!</span>`);
-      this.knockdownUntil = Math.max(Date.now(), this.knockdownUntil - 3000);
-      if (this.resting) this.setResting(false, true);
-      this.updateMobility();
-    } else if (user.zoneSelected === "head") {
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} gives ${escapeHtml(this.name)} a pat on the head to make them feel better!</span>`);
-    } else {
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} hugs ${escapeHtml(this.name)} to make them feel better!</span>`);
-      world.events.emit("hugged", this, user);
-    }
-    this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
-    return true;
-  }
-
-  async performCPR(user: Living) {
-    if (user.doAfters.length) return;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} is trying to perform CPR on ${escapeHtml(this.name)}!</span>`);
-    if (!(await user.doAfter(30, this, { needHands: false }))) return;
-    if (this.stat === Stat.Dead) return;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} performs CPR on ${escapeHtml(this.name)}!</span>`);
-    this.adjustOxyLoss(-Math.min(this.oxyLoss, 7));
-    this.toChat("<span class='unconscious'>You feel a breath of fresh air enter your lungs... It feels good...</span>");
-    log(LogCategory.Attack, `${user.ckey} did CPR on ${this.ckey ?? "npc"}/${this.name}`);
-  }
-
-  disarmedBy(user: Living): boolean {
-    user.doAttackAnimation(this);
-    user.changeNextMove(8);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} disarmed ${this.ckey ?? "npc"}/${this.name}`);
-    // 2019 tg disarm: 25% (well, randn <= 25) to shove them over, otherwise knock stuff out of their hand
-    const randn = rand(1, 100);
-    if (randn <= 25) {
-      this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
-      this.knockdown(40);
-      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has pushed ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has pushed you!</span>`, undefined, this);
-      return true;
-    }
-    if (randn <= 60) {
-      const item = this.getActiveHeld();
-      if (item && this.dropItem(item)) {
-        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has disarmed ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has disarmed you!</span>`, undefined, this);
-        this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
-        return true;
+  /** check_self_for_injuries(): each limb's state in words (or numbers, if self-aware; hallucinations make it look
+   *  worse), what's stuck in it, what's missing, bleeding, fatigue, hunger, hurt organs and quirks */
+  checkSelfForInjuries() {
+    this.visibleMessage(`${escapeHtml(this.name)} examines ${pThem(this)}self.`, "<span class='notice'>You check yourself for injuries.</span>");
+    const selfAware = this.hasTrait(Trait.SelfAware);
+    const missing = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"];
+    for (const LB of this.bodyparts) {
+      const at = missing.indexOf(LB.bodyZone);
+      if (at >= 0) missing.splice(at, 1);
+      // don't show injury text for fake bodyparts; ie chainsaw arms or synthetic armblades
+      if (LB.isPseudopart) continue;
+      const max = LB.maxDamage;
+      let status = "";
+      let brute = LB.bruteDam;
+      let burn = LB.burnDam;
+      if (this.hallucination) {
+        if (prob(30)) brute += rand(30, 40);
+        if (prob(30)) burn += rand(30, 40);
+      }
+      if (selfAware) {
+        status = `${brute} brute damage and ${burn} burn damage`;
+        if (!brute && !burn) status = "no damage";
+      } else {
+        if (brute > 0) status = LB.lightBruteMsg;
+        if (brute > max * 0.4) status = LB.mediumBruteMsg;
+        if (brute > max * 0.8) status = LB.heavyBruteMsg;
+        if (brute > 0 && burn > 0) status += " and ";
+        if (burn > max * 0.8) status += LB.heavyBurnMsg;
+        else if (burn > max * 0.2) status += LB.mediumBurnMsg;
+        else if (burn > 0) status += LB.lightBurnMsg;
+        if (status === "") status = "OK";
+      }
+      const noDamage = status === "OK" || status === "no damage";
+      this.toChat(`\t <span class='${noDamage ? "notice" : "warning"}'>Your ${escapeHtml(LB.name)} ${selfAware ? "has" : "is"} ${status}.</span>`);
+      for (const { item } of (Human.embeddedItems?.(this) ?? []).filter((x) => x.limb === LB.bodyZone)) {
+        this.toChat(`\t <a href='#' class='warning' data-action='ui' data-ui='embedded' data-act='rip' data-mob='${this.id}' data-item='${item.id}'>There is ${aAn(item.name)} embedded in your ${escapeHtml(LB.name)}!</a>`);
       }
     }
-    this.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
-    this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempted to disarm ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} attempted to disarm you!</span>`, undefined, this);
-    return true;
+    for (const t of missing) this.toChat(`<span class='boldannounce'>Your ${parseZone(t)} is missing!</span>`);
+    if (this.bleedRate) this.toChat("<span class='danger'>You are bleeding!</span>");
+    const stamina = this.getStaminaLoss();
+    if (stamina) this.toChat(stamina > 30 ? "<span class='info'>You're completely exhausted.</span>" : "<span class='info'>You feel fatigued.</span>");
+    // The original tests the mildest threshold first, so only it is ever reached
+    if (selfAware) {
+      if (this.toxLoss > 10) this.toChat("<span class='danger'>You feel sick.</span>");
+      if (this.oxyLoss > 10) this.toChat("<span class='danger'>You feel lightheaded.</span>");
+    }
+    if (!this.hasTrait(Trait.NoHunger)) {
+      const n = this.nutrition;
+      if (n >= NUTRITION_LEVEL_FULL) this.toChat("<span class='info'>You're completely stuffed!</span>");
+      else if (n >= NUTRITION_LEVEL_WELL_FED) this.toChat("<span class='info'>You're well fed!</span>");
+      else if (n >= NUTRITION_LEVEL_FED) this.toChat("<span class='info'>You're not hungry.</span>");
+      else if (n >= NUTRITION_LEVEL_HUNGRY) this.toChat("<span class='info'>You could use a bite to eat.</span>");
+      else if (n >= NUTRITION_LEVEL_STARVING) this.toChat("<span class='info'>You feel quite hungry.</span>");
+      else if (n >= 0) this.toChat("<span class='danger'>You're starving!</span>");
+    }
+    // the damaged and broken organs, listed with the original's grammar
+    const broken: string[] = [];
+    const damaged: string[] = [];
+    for (const organ of Carbon.internalOrgans?.(this) ?? []) {
+      if (organ.failing) {
+        if (broken.length) broken.push(", ");
+        broken.push(organ.name);
+      } else if (organ.damage > organ.lowThreshold) {
+        if (damaged.length) damaged.push(", ");
+        damaged.push(organ.name);
+      }
+    }
+    const listed = (list: string[]): [string, boolean] => {
+      let plural = false;
+      if (list.length > 1) {
+        list.splice(list.length - 1, 0, "and ");
+        plural = true;
+      } else if (list[0].endsWith("s")) plural = true;
+      return [list.join(""), plural];
+    };
+    if (broken.length) {
+      const [msg, plural] = listed(broken);
+      this.toChat(`<span class='warning'> Your ${escapeHtml(msg)} ${plural ? "are" : "is"} non-functional!</span>`);
+    }
+    if (damaged.length) {
+      const [msg, plural] = listed(damaged);
+      this.toChat(`<span class='info'>Your ${escapeHtml(msg)} ${plural ? "are" : "is"} hurt.</span>`);
+    }
+    if (this.quirks.length) this.toChat(`<span class='notice'>You have these quirks: ${escapeHtml(this.quirks.join(", "))}.</span>`);
   }
 
-  punchedBy(user: Living): boolean {
-    if (user.hasTrait(Trait.Pacifism)) {
-      user.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
-      return true;
-    }
-    const sp = user instanceof Human ? user.species : this.species;
-    const verb = sp.attackVerb;
-    let damage = rand(sp.punchDamageLow, sp.punchDamageHigh);
-    // Missing a punch. lying targets are easier to hit
-    const missChance = this.lying ? 0 : sp.punchDamageLow > 0 ? 10 : 100;
-    if (!damage || prob(missChance)) {
-      user.doAttackAnimation(this);
-      user.changeNextMove(8);
-      this.playSound(sp.missSound, 25, true, -1);
-      this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)}'s ${verb} misses ${escapeHtml(this.name)}!</span>`);
-      log(LogCategory.Attack, `${user.ckey}/${user.name} missed a punch on ${this.ckey ?? "npc"}/${this.name}`);
-      return true;
-    }
-    this.attackedUnarmed(user, damage, `has ${verb}ed`, pick(sp.attackSounds), sp.attackType ?? "brute");
-    // spec_unarmedattacked() and friends (golems: game/mobs/golems.ts)
-    if (user instanceof Human) world.events.emit("humanPunched", user, this);
-    if (damage >= sp.punchStunThreshold && this.stat !== Stat.Dead) {
-      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has knocked ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has knocked you down!</span>`, undefined, this);
-      this.knockdown(damage * 10);
-    }
-    return true;
+  /** do_cpr(): with both mouths uncovered, three seconds of breaths for someone in crit, at most once every three
+   *  seconds; air only helps those with lungs who breathe */
+  async doCpr(C: Carbon) {
+    if (C.stat === Stat.Dead || C.hasTrait(Trait.FakeDeath)) return void this.toChat(`<span class='warning'>${escapeHtml(C.name)} is dead!</span>`);
+    if (this.isMouthCovered()) return void this.toChat("<span class='warning'>Remove your mask first!</span>");
+    // the original names the rescuer's pronoun here, not the patient's
+    if (C.isMouthCovered()) return void this.toChat(`<span class='warning'>Remove ${pTheir(this)} mask first!</span>`);
+    if (C.cprTime >= world.time + 30) return;
+    this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} is trying to perform CPR on ${escapeHtml(C.name)}!</span>`, `<span class='notice'>You try to perform CPR on ${escapeHtml(C.name)}... Hold still!</span>`);
+    if (!(await this.doAfter(30, C, { needHands: false }))) return void this.toChat(`<span class='warning'>You fail to perform CPR on ${escapeHtml(C.name)}!</span>`);
+    const theyBreathe = !C.hasTrait(Trait.NoBreath);
+    const theyLung = C.getOrganSlot("lungs");
+    if (C.health > C.critThreshold) return;
+    this.visibleMessage(`${escapeHtml(this.name)} performs CPR on ${escapeHtml(C.name)}!`, `<span class='notice'>You perform CPR on ${escapeHtml(C.name)}.</span>`);
+    world.events.emit("performedCpr", this);
+    C.cprTime = world.time;
+    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} CPRed ${C.ckey ?? "npc"}/${C.name}`);
+    if (theyBreathe && theyLung) {
+      C.adjustOxyLoss(-Math.min(C.getOxyLoss(), 7));
+      C.updateHealth();
+      C.toChat("<span class='unconscious'>You feel a breath of fresh air enter your lungs... It feels good...</span>");
+    } else if (theyBreathe) C.toChat("<span class='unconscious'>You feel a breath of fresh air... but you don't feel any better...</span>");
+    else C.toChat("<span class='unconscious'>You feel a breath of fresh air... which is a sensation you don't recognise...</span>");
   }
 
   /** checkarmor(): the armour of everything worn (but the pockets) that covers a body part, and the physiology's */
@@ -1801,8 +2106,7 @@ export class Human extends Carbon {
     const hulkVerb = Math.random() < 0.5 ? "smash" : "pummel";
     if (this.checkShields(user, 15, `the ${hulkVerb}ing`, "melee")) return false;
     super.attackHulk(user, true);
-    const sounds = (user as Human).species?.attackSounds ?? [];
-    this.playSound(sounds[0] ?? "punch", 25, true, -1);
+    this.playSound((user as Human).species.attackSound, 25, true, -1);
     const message = `${escapeHtml(user.name)} has ${hulkVerb}ed ${escapeHtml(this.name)}!`;
     this.visibleMessage(`<span class='danger'>${message}</span>`, `<span class='userdanger'>${message}</span>`);
     this.adjustBruteLoss(15);
@@ -2219,12 +2523,6 @@ export class Human extends Carbon {
     return super.canSpeak();
   }
 
-  /** You start pulling with ctrl click, upgrading needs the grab intent */
-  override startPulling(target: any, silent = false) {
-    const ok = super.startPulling(target, silent);
-    if (ok && this.pulling === target && this.grabState >= GRAB_AGGRESSIVE) this.stun(0);
-    return ok;
-  }
 }
 
 const HUNGER_FACTOR = 0.1;

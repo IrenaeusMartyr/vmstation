@@ -42,6 +42,11 @@ export enum Trait {
   /** TRAIT_NOGUNS: can't fire a gun (highlanders, the sleeping carp) */
   NoGuns = "no_guns",
   GrabWeakness = "grab_weakness",
+  /** TRAIT_STRONG_GRABBER: every grab starts aggressive */
+  StrongGrabber = "strong_grabber",
+  /** TRAIT_SELF_AWARE: knows exactly how hurt they are */
+  SelfAware = "self_aware",
+  Friendly = "friendly",
   Hulk = "hulk",
   Dwarf = "dwarf",
   AlcoholTolerance = "alcohol_tolerance",

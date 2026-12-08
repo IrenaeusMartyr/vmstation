@@ -1007,7 +1007,7 @@ export function attackLarva(A: Atom, L: Larva) {
 world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: boolean }) => {
   if (!(M instanceof Human)) return;
   result.handled = true;
-  if (M.intent === Intent.Help) return void helpShakeAct(T, M);
+  if (M.intent === Intent.Help) return void T.helpShakeAct(M);
   if (M.intent === Intent.Grab) return void M.startPulling(T);
   if (T instanceof Larva) {
     if (M.intent !== Intent.Harm && M.intent !== Intent.Disarm) return;
@@ -1057,24 +1057,6 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
     }
   }
 });
-
-/** carbon/help_shake_act(): a shake to get them up, or a hug */
-function helpShakeAct(T: Carbon, M: Living) {
-  if (T.onFire) return void M.toChat(`<span class='warning'>You can't put ${pronounThem(T)} out with just your bare hands!</span>`);
-  if (T.lying) {
-    if (T.buckledTo) return void M.toChat(`<span class='warning'>You need to unbuckle ${e(T.name)} first to do that!</span>`);
-    M.visibleMessage(`<span class='notice'>${e(M.name)} shakes ${e(T.name)} trying to get ${pronounThem(T)} up!</span>`, `<span class='notice'>You shake ${e(T.name)} trying to get ${pronounThem(T)} up!</span>`);
-  } else {
-    M.visibleMessage(`<span class='notice'>${e(M.name)} hugs ${e(T.name)} to make ${pronounThem(T)} feel better!</span>`, `<span class='notice'>You hug ${e(T.name)} to make ${pronounThem(T)} feel better!</span>`);
-    world.events.emit("hugged", T, M);
-  }
-  const now = Date.now();
-  for (const k of ["stunnedUntil", "knockdownUntil", "unconsciousUntil", "paralyzedUntil", "immobilizedUntil"] as const) T[k] = Math.max(now, T[k] - 6000);
-  T.sleepingUntil = Math.max(now, T.sleepingUntil - 10000);
-  T.setResting(false, true);
-  T.updateMobility();
-  T.playSound("sound/weapons/thudswoosh.ogg", 50, true);
-}
 
 // ---- the hivemind (say.dm, saymode xeno) ----
 

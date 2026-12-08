@@ -90,7 +90,7 @@ addSpecies(speciesBase({
   // NOEYESPRITES
   hasEyes: false,
   attackVerb: "slash",
-  attackSounds: ["sound/weapons/slash.ogg"],
+  attackSound: "sound/weapons/slash.ogg",
   missSound: "sound/weapons/slashmiss.ogg",
   mutantEyes: "/obj/item/organ/eyes/moth",
   extraOverlays: (h) => mutantParts(h),

@@ -94,7 +94,7 @@ export abstract class MartialArt {
     const zone = ranZone(A.zoneSelected);
     const affecting = D.getBodypart(zone) ? zone : null;
     const armorBlock = D.runArmorCheck(affecting, "melee");
-    D.playSound(pick(sp.attackSounds), 25, true, -1);
+    D.playSound(sp.attackSound, 25, true, -1);
     D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${atkVerb}ed ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${atkVerb}ed you!</span>`, undefined, D);
     D.applyDamage(damage, sp.attackType ?? "brute", affecting, armorBlock);
     logc(A, D, "punched");
@@ -375,7 +375,7 @@ export class SleepingCarp extends MartialArt {
  */
 function instantAggressiveGrab(A: Human, D: Human, messageRange?: Human) {
   const oldGrabState = A.grabState;
-  A.startPulling(D, true);
+  void D.grabbedBy(A, true);
   if (oldGrabState !== GRAB_PASSIVE) return;
   D.dropAllHeld();
   A.grabState = GRAB_AGGRESSIVE;
@@ -564,7 +564,7 @@ export class Boxing extends MartialArt {
     const zone = ranZone(A.zoneSelected);
     const affecting = D.getBodypart(zone) ? zone : null;
     const armorBlock = D.runArmorCheck(affecting, "melee");
-    D.playSound(pick(A.species.attackSounds), 25, true, -1);
+    D.playSound(A.species.attackSound, 25, true, -1);
     D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${atkVerb}ed ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${atkVerb}ed you!</span>`, undefined, D);
     D.applyDamage(damage, "stamina", affecting, armorBlock);
     logc(A, D, "punched (boxing) ");
@@ -892,7 +892,7 @@ export class PsychoticBrawl extends MartialArt {
     let verb = "";
     switch (rand(1, 8)) {
       case 1:
-        D.helpedBy(A);
+        D.helpShakeAct(A);
         verb = "helped";
         break;
       case 2:
@@ -901,8 +901,7 @@ export class PsychoticBrawl extends MartialArt {
         verb = "cried looking at";
         break;
       case 3:
-        // grabbedby() on an aggressive grab upgrades it; anything less starts a fresh pull
-        if (A.grabState >= GRAB_AGGRESSIVE) A.startPulling(D, true);
+        if (A.grabState >= GRAB_AGGRESSIVE) void D.grabbedBy(A, true);
         else {
           A.startPulling(D, true);
           if (A.pulling) {

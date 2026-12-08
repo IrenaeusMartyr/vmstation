@@ -71,7 +71,7 @@ addSpecies(speciesBase({
   punchDamageHigh: 30,
   punchStunThreshold: 25,
   attackVerb: "smash",
-  attackSounds: ["sound/weapons/resonator_blast.ogg"],
+  attackSound: "sound/weapons/resonator_blast.ogg",
   traits: [Trait.RadImmune, Trait.VirusImmune, Trait.PiercImmune, "nodismember" as Trait, "nolimbdisable" as Trait, Trait.NoHunger],
 }));
 
@@ -483,7 +483,7 @@ world.events.on("speciesChanged", (h: Human, old: Species) => {
     sayMod: old.sayMod,
     sexes: old.sexes,
     attackVerb: old.attackVerb,
-    attackSounds: old.attackSounds,
+    attackSound: old.attackSound,
     missSound: old.missSound,
     limbsId: old.limbsId,
     greyscale: old.greyscale,

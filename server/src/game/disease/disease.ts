@@ -1475,6 +1475,12 @@ world.events.on("transferDiseases", (from: Living, to: Living) => {
   }
 });
 
+// carbon/attack_paw(): skin contact with a monkey's paw
+world.events.on("pawContact", (C: Living, M: Living, exposed: boolean) => {
+  if (exposed) for (const D of [...diseasesOf(C)]) if (D.spreadFlags & DISEASE_SPREAD_CONTACT_SKIN && prob(85)) contactContractDisease(M, D);
+  for (const D of [...diseasesOf(M)]) if (D.spreadFlags & DISEASE_SPREAD_CONTACT_SKIN) contactContractDisease(C, D);
+});
+
 // carbon/attack_paw(): a successful monkey bite passes on every disease the monkey has
 world.events.on("monkeyBite", (M: Living, target: Living) => {
   if (!(target instanceof Living)) return;

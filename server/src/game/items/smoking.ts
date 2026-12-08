@@ -3,6 +3,7 @@
 // from anything with an ignition effect (plasma or fuel dipped into them goes off instead), dose whoever has one in
 // their mouth every ten seconds and burn down to a butt. Pipes are packed with dried plants. Zippos flick open in
 // style; cheap lighters can burn a careless thumb. Rolling paper wraps a dried plant into a rollie
+import { addKnockoff, getKnockoff } from "../components/knockoff";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Intent, Mob } from "../../engine/mob";
@@ -162,6 +163,18 @@ export class Cigarette extends Clothing {
     this.reagents.noReact = true;
     if (this.listReagents) this.reagents.addMany(this.listReagents);
     if (this.startsLit) this.light();
+    // 90% to knock off when wearing a mask
+    addKnockoff(this, 90, ["mouth"], ["wear_mask"]);
+  }
+
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    getKnockoff(this)?.onEquipped(user, slot);
+  }
+
+  override dropped(user: Mob) {
+    getKnockoff(this)?.onDropped(user);
+    super.dropped(user);
   }
 
   override destroy() {

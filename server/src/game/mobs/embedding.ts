@@ -61,6 +61,7 @@ const embeds = new WeakMap<Human, Embedded[]>();
 const tracked = new Set<Human>();
 export const embeddedIn = (h: Human) => embeds.get(h) ?? [];
 Human.embeddedCount = (h, part) => embeddedIn(h).filter((x) => x.limb === part).length;
+Human.embeddedItems = embeddedIn;
 export const hasEmbeddedObjects = (h: Human) => embeddedIn(h).length > 0;
 
 function limbHurt(h: Human, limb: string, amount: number) {

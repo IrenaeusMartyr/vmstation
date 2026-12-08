@@ -34,8 +34,8 @@ test("food likes and quirk traits", async () => {
   Q.addQuirk(h, "Self-Aware", false);
   h.adjustBruteLoss(20);
   chat.length = 0;
-  h.checkSelf();
-  assert.ok(chat.some((m) => /\(20 brute\)/.test(m)));
+  h.checkSelfForInjuries();
+  assert.ok(chat.some((m) => /has [1-9][\d.]* brute damage and 0 burn damage/.test(m)), "exact numbers per limb");
 
   // skittish: ctrl-shift-click dives into a closet
   const closet = world.spawn<any>("/obj/structure/closet", world.turfAt(t.x + 1, t.y, t.z) ?? t);

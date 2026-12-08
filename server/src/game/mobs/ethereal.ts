@@ -122,7 +122,7 @@ addSpecies(speciesBase({
   id: "ethereal",
   name: "Ethereal",
   attackVerb: "burn",
-  attackSounds: ["sound/weapons/etherealhit.ogg"],
+  attackSound: "sound/weapons/etherealhit.ogg",
   missSound: "sound/weapons/etherealmiss.ogg",
   attackType: "burn",
   // They thrive on energy

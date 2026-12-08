@@ -16,7 +16,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { getLine, pick, prob, rand } from "../util";
+import { getLine, pick, prob, pTheir, rand } from "../util";
 import { Trait, TraitSet } from "../../engine/traits";
 import { BODY_ZONE_CHEST, checkZone, parseZone, ranZone } from "./bodyparts";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -76,10 +76,16 @@ const MOVEMENT_DELAY_BUFFER_DELTA = 1.25;
 /** BASE_GRAB_RESIST_CHANCE */
 const BASE_GRAB_RESIST_CHANCE = 30;
 
+/** COMBAT_MESSAGE_RANGE: how far the blow-by-blow of a fight carries */
+export const COMBAT_MESSAGE_RANGE = 3;
 export const GRAB_PASSIVE = 0;
 export const GRAB_AGGRESSIVE = 1;
 export const GRAB_NECK = 2;
 export const GRAB_KILL = 3;
+const GRAB_PIXEL_SHIFT_PASSIVE = 6;
+const GRAB_PIXEL_SHIFT_AGGRESSIVE = 12;
+const GRAB_PIXEL_SHIFT_NECK = 16;
+const CLICK_CD_GRABBING = 10;
 
 export type ScreenObj = NonNullable<HudPacket["screenObjs"]>[number];
 /** A module's screen objects on living mobs' huds, and what clicking them does */
@@ -493,6 +499,42 @@ export class Living extends Mob {
   /** can_inject(): needles and medical packs get through. Humans check for thick clothing, silicons never */
   canInject(_user: Mob | null, _errorMsg = false, _zone?: string, _penetrateThick = false): boolean {
     return true;
+  }
+
+  /** is_muzzled(): only carbons wear muzzles */
+  isMuzzled(): boolean {
+    return false;
+  }
+  /** is_mouth_covered(): only carbons have masks and helmets over the mouth */
+  isMouthCovered(_headOnly = false, _maskOnly = false): boolean {
+    return false;
+  }
+
+  /** attack_paw(): a monkey's bite on harm intent, which lands three times in four; true when it bit */
+  override attackPaw(M: Mob): boolean {
+    if (!(M instanceof Living)) return false;
+    if (this.loc?.isTurf() && this.getTurf()?.area.isType("/area/start")) {
+      M.toChat("No attacking people at spawn, you jackass.");
+      return false;
+    }
+    if (M.intent !== Intent.Harm) return false;
+    if (M.hasTrait(Trait.Pacifism)) {
+      M.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
+      return false;
+    }
+    if (M.isMuzzled() || M.isMouthCovered(false, true)) {
+      M.toChat("<span class='warning'>You can't bite with your mouth covered!</span>");
+      return false;
+    }
+    M.doAttackAnimation(this, null, "bite");
+    if (prob(75)) {
+      log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+      this.playSound("sound/weapons/bite.ogg", 50, true, -1);
+      this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} bites ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} bites you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+      return true;
+    }
+    this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)}'s bite misses ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)}'s bite misses you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    return false;
   }
 
   // ---- status effects ----
@@ -1490,52 +1532,139 @@ export class Living extends Mob {
     else this.stopPulling();
   }
 
-  /** Start pulling something (ctrl click) */
-  startPulling(target: Movable, silent = false, force = this.pullForce) {
-    if (!target.canBePulled(this, GRAB_PASSIVE, force)) return false;
+  /** start_pulling(): pull it, taking it from whoever had it, with a passive grab on a mob. A strong grabber's grip on
+   *  a carbon goes straight to aggressive */
+  startPulling(AM: Movable, supressMessage = false, state = GRAB_PASSIVE, force = this.pullForce): boolean {
+    if (!AM.canBePulled(this, state, force)) return false;
     if (this.throwing || this.incapacitated() || this.lying) return false;
-    if (this.pulling === target) {
-      // pulling again = upgrade the grab
-      if (target instanceof Living) this.upgradeGrab(target);
-      return true;
+    world.events.emit("touched", AM, this, null);
+    // If we're pulling something then drop what we're currently pulling and pull this instead
+    if (this.pulling) {
+      // Are we trying to pull something we are already pulling? Then just stop here, no need to continue
+      if (AM === this.pulling) return false;
+      this.stopPulling();
     }
-    this.stopPulling();
-    if (target.pulledBy) target.pulledBy.stopPulling();
-    this.pulling = target;
-    target.pulledBy = this;
-    this.grabState = GRAB_PASSIVE;
-    if (!silent && target instanceof Mob) {
-      target.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} has grabbed ${escapeHtml(target.name)} passively!</span>`);
-      this.playSound("sound/weapons/thudswoosh.ogg", 50, true);
+    this.changeNextMove(CLICK_CD_GRABBING);
+    if (AM.pulledBy) {
+      if (!supressMessage) this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has pulled ${escapeHtml(AM.name)} from ${escapeHtml(AM.pulledBy.name)}'s grip.</span>`);
+      log(LogCategory.Attack, `${AM.name} pulled from ${AM.pulledBy.name} by ${this.ckey ?? "npc"}/${this.name}`);
+      // an object can't be pulled by two mobs at once
+      AM.pulledBy.stopPulling();
     }
-    // Touch-spread diseases pass both ways
-    if (target instanceof Living) world.events.emit("livingSkinContact", this, target);
+    this.pulling = AM;
+    AM.pulledBy = this;
+    if (!supressMessage) {
+      let sound: string | null = "sound/weapons/thudswoosh.ogg";
+      if (this.isType("/mob/living/carbon/human")) {
+        const grabSound = (this as Living & { species?: { grabSound?: string } }).species?.grabSound;
+        if (grabSound) sound = grabSound;
+        if (this.hasTrait(Trait.StrongGrabber)) sound = null;
+      }
+      if (sound) this.getTurf()?.playSound(sound, 50, true, -1);
+    }
     this.updateHud();
+    if (AM instanceof Mob) {
+      log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} grabbed ${AM.ckey ?? "npc"}/${AM.name} (passive grab)`);
+      const carbon = AM.isType("/mob/living/carbon");
+      if (!supressMessage && !(carbon && this.hasTrait(Trait.StrongGrabber))) AM.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} grabs ${escapeHtml(AM.name)} passively!</span>`, `<span class='warning'>${escapeHtml(this.name)} grabs you passively!</span>`);
+      if (AM instanceof Living) {
+        // Share diseases that are spread by touch
+        world.events.emit("livingSkinContact", this, AM);
+        if (carbon && this.hasTrait(Trait.StrongGrabber)) void AM.grippedBy(this);
+      }
+      if (AM instanceof Living) this.setPullOffsets(AM, state);
+    }
     return true;
   }
 
-  upgradeGrab(target: Living) {
-    if (this.grabState >= GRAB_KILL) return;
-    if (!this.canClick()) return;
-    this.changeNextMove(10);
-    if (target.hasTrait(Trait.PushImmune) && this.grabState >= GRAB_AGGRESSIVE) return;
-    this.grabState++;
-    const what = ["passively", "aggressively", "by the neck", "by the neck and starts strangling them"][this.grabState];
-    target.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has grabbed ${escapeHtml(target.name)} ${what}!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} has grabbed you ${what}!</span>`, undefined, target);
-    this.playSound("sound/weapons/thudswoosh.ogg", 50, true);
-    if (this.grabState >= GRAB_NECK) target.stun(20);
-    log(LogCategory.Attack, `${this.ckey}/${this.name} upgraded grab on ${target.ckey ?? "npc"}/${target.name} to ${this.grabState}`);
-    if (this.grabState === GRAB_KILL) {
-      const choke = () => {
-        if (this.pulling !== target || this.grabState < GRAB_KILL || this.incapacitated()) return;
-        target.adjustOxyLoss(2);
-        target.addTimer(choke, 10);
-      };
-      choke();
+  /** grabbedby(): a grab on us starts a pull, or tightens the one already there */
+  grabbedBy(user: Living, supressMessage = false): boolean | Promise<boolean> {
+    if (user === this || this.anchored || !user.loc?.isTurf()) return false;
+    if (!user.pulling || user.pulling !== this) {
+      user.startPulling(this, supressMessage);
+      return false;
     }
+    if (!(this.statusFlags & StatusFlag.CanPush) || this.hasTrait(Trait.PushImmune)) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} can't be grabbed more aggressively!</span>`);
+      return false;
+    }
+    if (user.grabState >= GRAB_AGGRESSIVE && user.hasTrait(Trait.Pacifism)) {
+      user.toChat(`<span class='warning'>You don't want to risk hurting ${escapeHtml(this.name)}!</span>`);
+      return false;
+    }
+    return this.grippedBy(user);
+  }
+
+  /** grippedby(): upgrade a pull into a more aggressive grab. Only the first upgrade is instant; the rest take three
+   *  seconds of holding on, on grab intent */
+  async grippedBy(user: Living, instant = false): Promise<boolean> {
+    if (user.grabState >= GRAB_KILL) return false;
+    user.changeNextMove(CLICK_CD_GRABBING);
+    let sound = "sound/weapons/thudswoosh.ogg";
+    const grabSound = user.isType("/mob/living/carbon/human") ? (user as Living & { species?: { grabSound?: string } }).species?.grabSound : undefined;
+    if (grabSound) sound = grabSound;
+    this.getTurf()?.playSound(sound, 50, true, -1);
+    if (user.grabState) {
+      const oldGrabState = user.grabState;
+      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} starts to tighten ${pTheir(user)} grip on ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} starts to tighten ${pTheir(user)} grip on you!</span>`);
+      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attempted to ${oldGrabState === GRAB_AGGRESSIVE ? "neck grab" : "strangle"} ${this.ckey ?? "npc"}/${this.name}`);
+      if (!(await user.doAfter(instant ? 0 : 30, this))) return false;
+      if (!user.pulling || user.pulling !== this || user.grabState !== oldGrabState) return false;
+      if (user.intent !== Intent.Grab) {
+        user.toChat("<span class='warning'>You must be on grab intent to upgrade your grab further!<span>");
+        return false;
+      }
+    }
+    user.grabState++;
+    switch (user.grabState) {
+      case GRAB_AGGRESSIVE:
+        if (user.hasTrait(Trait.Pacifism)) this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} firmly grips ${escapeHtml(this.name)}!</span>`, `<span class='danger'>${escapeHtml(user.name)} firmly grips you!</span>`);
+        else {
+          this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} grabs ${escapeHtml(this.name)} aggressively!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} grabs you aggressively!</span>`);
+          this.dropAllHeld();
+        }
+        this.stopPulling();
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} grabbed ${this.ckey ?? "npc"}/${this.name} (aggressive grab${user.hasTrait(Trait.Pacifism) ? " (pacifist)" : ""})`);
+        break;
+      case GRAB_NECK:
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} grabbed ${this.ckey ?? "npc"}/${this.name} (neck grab)`);
+        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} grabs ${escapeHtml(this.name)} by the neck!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} grabs you by the neck!</span>`);
+        // we fall down
+        this.updateMobility();
+        if (!this.buckledTo && !this.density && user.loc) this.step(dirTo(this.x, this.y, user.x, user.y));
+        break;
+      case GRAB_KILL:
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} strangled ${this.ckey ?? "npc"}/${this.name} (kill grab)`);
+        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is strangling ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} is strangling you!</span>`);
+        this.updateMobility();
+        if (!this.buckledTo && !this.density && user.loc) this.step(dirTo(this.x, this.y, user.x, user.y));
+        break;
+    }
+    user.setPullOffsets(this, user.grabState);
+    return true;
+  }
+
+  /** set_pull_offsets(): the pulled mob turns to face us and shifts towards us, further the tighter the grip */
+  setPullOffsets(M: Living, grabState = GRAB_PASSIVE) {
+    // don't make them change direction or offset them if they're buckled into something
+    if (M.buckledTo) return;
+    const offset = grabState === GRAB_PASSIVE ? GRAB_PIXEL_SHIFT_PASSIVE : grabState === GRAB_AGGRESSIVE ? GRAB_PIXEL_SHIFT_AGGRESSIVE : GRAB_PIXEL_SHIFT_NECK;
+    M.dir = dirTo(M.x, M.y, this.x, this.y);
+    if (M.dir === 1) [M.pixelX, M.pixelY] = [0, offset];
+    else if (M.dir === 2) [M.pixelX, M.pixelY] = [0, -offset];
+    else if (M.dir === 4) [M.pixelX, M.pixelY] = [offset, 0];
+    else if (M.dir === 8) [M.pixelX, M.pixelY] = [-offset, 0];
+  }
+
+  /** reset_pull_offsets() */
+  resetPullOffsets(M: Living, override = false) {
+    if (!override && M.buckledTo) return;
+    M.pixelX = 0;
+    M.pixelY = 0;
   }
 
   override stopPulling() {
+    if (this.pulling instanceof Living) this.resetPullOffsets(this.pulling);
     this.grabState = GRAB_PASSIVE;
     super.stopPulling();
     this.updateHud();

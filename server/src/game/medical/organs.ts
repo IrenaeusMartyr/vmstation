@@ -405,6 +405,7 @@ Carbon.tongueOf = (c) => getOrgan(c, "tongue")?.type ?? null;
 export function organs(h: Carbon): Organ[] {
   return h.contents.filter((c): c is Organ => c instanceof Organ && c.owner === h);
 }
+Carbon.internalOrgans = organs;
 /** getorganslot() */
 export function getOrgan(h: Carbon, slot: string): Organ | null {
   return organs(h).find((o) => o.slot === slot) ?? null;

@@ -26,6 +26,8 @@ test("monkeys", async () => {
   // Grudges and the troop
   human.intent = Intent.Harm;
   monkey.attackHand(human);
+  // the punch lands now, and at a zero roll knocks it out: bring it round
+  monkey.setUnconscious(0);
   assert.equal(monkey.target, human, "retaliating");
   assert.equal(friend.target, human, "recruited a friend");
   // A badly hurt monkey runs
