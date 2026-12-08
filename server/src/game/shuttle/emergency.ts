@@ -21,9 +21,9 @@ import { db } from "../../database/db";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { deadchatBroadcast } from "../speech";
 import { displayTimeText, pick, prob } from "../util";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import { ChatType } from "@vmstation/shared";
-import { isStationLevel } from "../levels";
+import { isStationLevel, isCentcomLevel } from "../levels";
 import { SSticker } from "../ticker";
 import { stationName } from "../station_name";
 
@@ -723,3 +723,20 @@ shuttleHooks.shuttles = () => [...SSshuttle.shuttles.values()];
 // An AI dying or deleted might have been the last thing that could call the shuttle
 world.events.on("aiDied", () => SSshuttle.autoEvac());
 world.events.on("aiDestroyed", () => SSshuttle.autoEvac());
+
+/** Aboard the emergency shuttle after it has left the station */
+function onDepartedShuttle(A: Atom): boolean {
+  const T = A.getTurf();
+  if (!T || !SSshuttle.emergency) return false;
+  if (SSshuttle.mode !== ShuttleMode.Escape && SSshuttle.mode !== ShuttleMode.Endgame) return false;
+  return SSshuttle.emergency.turfs().includes(T);
+}
+
+/** onCentCom(): at Central Command, or aboard a shuttle that got away to it */
+export function onCentCom(A: Atom): boolean {
+  const T = A.getTurf();
+  if (!T) return false;
+  if (onDepartedShuttle(A)) return true;
+  if (!isCentcomLevel(T.z)) return false;
+  return T.area.isType("/area/centcom");
+}

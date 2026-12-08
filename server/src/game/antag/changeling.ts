@@ -29,7 +29,7 @@ import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { mindOf, minds, type Mind } from "../mind";
 import { COMMAND_POSITIONS, JOBS, getLivingHeads } from "../jobs";
-import { onCentCom } from "../levels";
+import { onCentCom } from "../shuttle/emergency";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
 import type { ChangelingPower } from "./changeling_powers";
 import type { ChangelingSting } from "./changeling_stings";

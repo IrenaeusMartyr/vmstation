@@ -7,7 +7,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
 import { Stat, Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { registerType } from "../../engine/registry";
+import { registerType, create } from "../../engine/registry";
 import { Human } from "../mobs/human";
 import { Living, GRAB_PASSIVE, GRAB_AGGRESSIVE, GRAB_NECK } from "../mobs/living";
 import { Projectile, martialCounterHook } from "./weapons";
@@ -16,7 +16,6 @@ import { addVerb } from "../verbs";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, pTheir, pThey, pThem } from "../util";
 import { Granter } from "../spells/granters";
-import { Repulse } from "../spells/wizard_spells";
 import { edgeTarget } from "../effects/edge";
 import { Trait } from "../../engine/traits";
 import type { Turf } from "../../engine/turf";
@@ -848,7 +847,9 @@ export class PlasmaFist extends MartialArt {
   tornado(A: Human, D: Human) {
     A.say("TORNADO SWEEP!");
     void this.tornadoAnimate(A);
-    new Repulse().cast([...world.turfsInRange(A, 1)], A);
+    // Made by path: the spells import the verbs this module is loaded among
+    const R = create<Atom & { cast(targets: Atom[], user: Mob | null): void }>("/obj/effect/proc_holder/spell/aoe_turf/repulse");
+    R.cast([...world.turfsInRange(A, 1)], A);
     logc(A, D, "tornado sweeped(Plasma Fist)");
   }
   throwback(A: Human, D: Human) {

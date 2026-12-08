@@ -1,4 +1,6 @@
 // verbs! The clickable commands in the stat panel tabs (OOC, IC, Ghost, Admin...) and the right click menu
+// The registry loads first: the modules below lead round to ones registering verbs as they load
+import { VERBS, addVerb, type Verb } from "./verb_registry";
 import { toggleSensors } from "./huds";
 import type { Player } from "../net/player";
 import type { StatTab } from "@vmstation/shared";
@@ -17,27 +19,12 @@ import { SSshuttle } from "./shuttle/emergency";
 import { emoteList } from "./emotes";
 import { R_ADMIN, R_FUN, R_SPAWN, R_DEBUG } from "../admin/rights";
 
-export interface Verb {
-  name: string;
-  label: string;
-  category: string;
-  /** Admin verb: needs any of these original R_* flags (0 = any admin), like the original admin_verbs_* lists */
-  rights?: number;
-  /** mentor verb: mentors and admins */
-  mentor?: boolean;
-  /** Only show if this says yes */
-  available?(p: Player): boolean;
-  run(p: Player, args: Record<string, unknown>): void | Promise<void>;
-}
+export { addVerb, type Verb };
 
-const VERBS = new Map<string, Verb>();
 function verbAllowed(p: Player, v: Verb) {
   if (v.rights !== undefined && !p.checkRights(v.rights)) return false;
   if (v.mentor && !p.isMentor()) return false;
   return true;
-}
-export function addVerb(v: Verb) {
-  VERBS.set(v.name, v);
 }
 
 export function runVerb(p: Player, name: string, args: Record<string, unknown>) {

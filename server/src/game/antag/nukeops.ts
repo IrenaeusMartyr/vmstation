@@ -23,7 +23,8 @@ import { setNuclearTeamSource, type DiscountTeam, type UplinkCategory } from "..
 import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { joinedPlayerCount } from "../gamemodes/game_mode";
-import { isCentcomLevel, isStationLevel, onCentCom, onSyndieBase } from "../levels";
+import { isCentcomLevel, isStationLevel, onSyndieBase } from "../levels";
+import { onCentCom } from "../shuttle/emergency";
 import { messageAdmins, security, setSecurityLevel, type SecLevel } from "../announce";
 import { Radio, FREQS } from "../radio";
 import { Implant } from "../items/implants";

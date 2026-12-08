@@ -13,20 +13,7 @@ import { Stack } from "../items/items";
 import { Windoor } from "./doors";
 import { AirlockElectronics } from "./door_assembly";
 import { registerUI } from "../ui";
-
-const FULLTILE_WINDOW_DIR = 5;
-
-/** valid_window_location(): nothing else on this edge of the tile */
-export function validWindowLocation(t: Turf | null, dir: number, ignore: unknown = null) {
-  if (!t) return false;
-  for (const o of t.contents) {
-    if (o === ignore) continue;
-    if (o.isType("/obj/machinery/door/window") && (o.dir === dir || dir === FULLTILE_WINDOW_DIR)) return false;
-    if (o instanceof WindoorAssembly && (o.dir === dir || dir === FULLTILE_WINDOW_DIR)) return false;
-    if (o.isType("/obj/structure/window") && (o.dir === dir || o.dir === FULLTILE_WINDOW_DIR || (o as Structure & { fulltile?: boolean }).fulltile || dir === FULLTILE_WINDOW_DIR)) return false;
-  }
-  return true;
-}
+import { validWindowLocation } from "../objects/window_location";
 
 export class WindoorAssembly extends Structure {
   override type = "/obj/structure/windoor_assembly";

@@ -1,7 +1,6 @@
 // Z-level and location checks, ported from __HELPERS/level_traits.dm and the location procs of atoms.dm.
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
-import { SSshuttle, ShuttleMode } from "./shuttle/emergency";
 import { setupMapTransitions } from "./space_transition";
 
 /** The traits a z-level is tagged with (ZTRAIT_*) */
@@ -59,23 +58,6 @@ export function isReservedLevel(z: number): boolean {
 /** is_away_level(): an away mission */
 export function isAwayLevel(z: number): boolean {
   return levelHas(z, LevelTrait.Away);
-}
-
-/** Aboard the emergency shuttle after it has left the station */
-function onDepartedShuttle(A: Atom): boolean {
-  const T = A.getTurf();
-  if (!T || !SSshuttle.emergency) return false;
-  if (SSshuttle.mode !== ShuttleMode.Escape && SSshuttle.mode !== ShuttleMode.Endgame) return false;
-  return SSshuttle.emergency.turfs().includes(T);
-}
-
-/** onCentCom(): at Central Command, or aboard a shuttle that got away to it */
-export function onCentCom(A: Atom): boolean {
-  const T = A.getTurf();
-  if (!T) return false;
-  if (onDepartedShuttle(A)) return true;
-  if (!isCentcomLevel(T.z)) return false;
-  return T.area.isType("/area/centcom");
 }
 
 /** onSyndieBase(): at the Syndicate's base or aboard one of its shuttles there */
