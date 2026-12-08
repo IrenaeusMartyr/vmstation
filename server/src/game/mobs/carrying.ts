@@ -161,7 +161,7 @@ export function perchOnShoulder(carrier: Human, parrot: Living) {
 export async function firemanCarry(carrier: Human, target: Human) {
   if (!canBeFiremanned(target)) return carrier.toChat(`<span class='warning'>You can't fireman carry ${e(target.name)} while they're standing!</span>`);
   carrier.visibleMessage(`<span class='notice'>${e(carrier.name)} starts lifting ${e(target.name)} onto their back...</span>`, `<span class='notice'>You start lifting ${e(target.name)} onto your back...</span>`);
-  if ((await carrier.doAfter(50, target)) && canBeFiremanned(target) && !carrier.incapacitated()) {
+  if ((await carrier.doAfter(50, target)) && canBeFiremanned(target) && !carrier.incapacitated(false, true)) {
     humanCarry(carrier, target, true, 1, 0);
     return;
   }
@@ -172,7 +172,7 @@ export async function piggyback(carrier: Human, target: Living) {
   carrier.visibleMessage(`<span class='notice'>${e(target.name)} starts to climb onto ${e(carrier.name)}...</span>`);
   if (!(await target.doAfter(15, carrier))) return carrier.visibleMessage(`<span class='warning'>${e(target.name)} fails to climb onto ${e(carrier.name)}!</span>`);
   if (!canPiggyback(target)) return;
-  if (target.incapacitated() || carrier.incapacitated()) return target.visibleMessage(`<span class='warning'>${e(target.name)} can't hang onto ${e(carrier.name)}!</span>`);
+  if (target.incapacitated(false, true) || carrier.incapacitated(false, true)) return target.visibleMessage(`<span class='warning'>${e(target.name)} can't hang onto ${e(carrier.name)}!</span>`);
   humanCarry(carrier, target, false, 0, 2);
 }
 

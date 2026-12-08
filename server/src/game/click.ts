@@ -44,7 +44,8 @@ function canSeeForClick(mob: Mob, target: Atom) {
 
 /** Drag and drop: dragging stuff onto you (pick up), onto tables, onto hud slots, mobs into machines */
 export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
-  if (mob.incapacitated()) return;
+  // Held in an aggressive grab you can still drag yourself onto your captor (the piggyback ride)
+  if (mob.incapacitated(false, true)) return;
   if (slot && from instanceof Item) {
     (mob as any).equipFromDrag?.(from, slot);
     return;
