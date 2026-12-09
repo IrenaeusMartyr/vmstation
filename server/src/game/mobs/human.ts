@@ -1109,6 +1109,27 @@ export class Human extends Carbon {
   mindRole: string | null = null;
   /** The stuff we're wearing */
   slots: Partial<Record<SlotName, Item | null>> = {};
+
+  /** get_equipped_items(): the carbon's back, head, mask and neck, then the rest of what's worn, pockets if asked */
+  getEquippedItems(includePockets = false): Item[] {
+    const order: SlotName[] = ["back", "head", "wear_mask", "neck", "belt", "ears", "glasses", "gloves", "shoes", "wear_id", "wear_suit", "w_uniform"];
+    if (includePockets) order.push("l_store", "r_store", "s_store");
+    const items: Item[] = [];
+    for (const slot of order) {
+      const I = this.slots[slot];
+      if (I) items.push(I);
+    }
+    return items;
+  }
+
+  /** ExtinguishMob(): the acid washes off what we're wearing and it goes out too */
+  override extinguish() {
+    for (const I of this.getEquippedItems()) {
+      I.acidLevel = 0;
+      I.extinguish();
+    }
+    super.extinguish();
+  }
   /** DNA unique enzymes, for forensics and cloning */
   dnaUE = "";
   fingerprint = "";

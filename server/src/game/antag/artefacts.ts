@@ -183,6 +183,15 @@ export class VoodooDoll extends Item {
   link: Item | null = null;
   cooldownTime = 30;
   cooldown = 0;
+  /** fire_act(): whoever it's linked to catches too */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    if (this.target) {
+      this.target.adjustFireStacks(20);
+      this.target.igniteMob();
+      this.hint(this.target, true);
+    }
+    return super.fireAct(exposedTemperature, exposedVolume);
+  }
   override attackBy(item: Item, user: Mob) {
     if (this.target && this.cooldown < world.time) {
       const zone = user.zoneSelected ?? "chest";

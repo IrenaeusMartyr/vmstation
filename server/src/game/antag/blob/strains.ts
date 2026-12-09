@@ -1,6 +1,7 @@
 // Blob strains (modules/antagonists/blob/blobstrains). A strain decides what the blob does to the people it hits and
 // how its structures react to damage, expansion, EMPs, extinguishing and electricity. Each overmind has one; the
 // names, descriptions and colours come from the typetree.
+import { Obj } from "../../../engine/obj";
 import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
@@ -534,12 +535,8 @@ class PressurizedSlime extends ReagentStrain {
     for (const T of world.turfsInRange(B, 1)) {
       if (!(T instanceof OpenTurf) || !prob(probChance)) continue;
       lubeTile(T);
-      for (const O of [...T.contents]) {
-        if (O instanceof Living) {
-          O.adjustFireStacks(-2.5);
-          O.extinguish();
-        } else (O as Atom & { extinguish?(): void }).extinguish?.();
-      }
+      for (const O of [...T.contents]) if (O instanceof Obj) O.extinguish();
+      for (const L of [...T.contents]) if (L instanceof Living) L.adjustFireStacks(-2.5);
     }
   }
 }

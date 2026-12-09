@@ -1043,7 +1043,7 @@ export class Mecha extends Obj {
   }
 
   // ---- destruction ----
-  override objDestruction(damageType: string) {
+  override objDestruction(damageFlag: ArmorType | null) {
     const o = this.occupant;
     // An AI pilot dies with the mech and waits in the wreck to be recovered by an intelliCard
     const aiPilot = o?.isType("/mob/living/silicon/ai") ? (o as Living) : null;
@@ -1089,7 +1089,7 @@ export class Mecha extends Obj {
     this.visibleMessage(`<span class='danger'>${e(this.name)} is destroyed!</span>`);
     this.playSound("sound/effects/explosion1.ogg", 60, true);
     SSobj.processing.delete(this);
-    super.objDestruction(damageType);
+    super.objDestruction(damageFlag);
   }
   override destroy() {
     SSobj.processing.delete(this);

@@ -87,6 +87,16 @@ export class Tape extends Item {
     super.initialize();
     if (this.isType("/obj/item/tape/random")) this.iconState = `tape_${pick(["white", "blue", "red", "yellow", "purple"])}`;
   }
+  /** fire_act(): fires destroy the tape */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    this.ruin();
+    return super.fireAct(exposedTemperature, exposedVolume);
+  }
+  /** ruin(): the ribbon pulled out; only one overlay however often it's called */
+  ruin() {
+    if (!this.ruined) this.addOverlay({ icon: this.icon, state: "ribbonoverlay" });
+    this.ruined = true;
+  }
 }
 /** Only recorders that are actually recording, so we don't scan the world on every word */
 const recordingNow = new Set<TapeRecorder>();
@@ -98,6 +108,12 @@ export class TapeRecorder extends Item {
   recording = false;
   playing = false;
   startingTapeType = "/obj/item/tape/random";
+  /** fire_act(): fires destroy the tape; with none in it, mytape.ruin() is a runtime and nothing else happens */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    if (!this.tape) return;
+    this.tape.ruin();
+    return super.fireAct(exposedTemperature, exposedVolume);
+  }
   canprint = true;
   private recStart = 0;
   override initialize() {

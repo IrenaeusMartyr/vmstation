@@ -129,14 +129,14 @@ export class Ripley extends Mecha {
     }
     super.exAct(severity);
   }
-  override objDestruction(damageType: string) {
+  override objDestruction(damageFlag: ArmorType | null) {
     const t = this.getTurf();
     for (const a of [...this.cargo]) {
       a.forceMove(t);
       a.step(pick([1, 2, 4, 8]));
     }
     this.cargo = [];
-    super.objDestruction(damageType);
+    super.objDestruction(damageFlag);
   }
 }
 world.events.on("mechStatsAction", (m: Mecha, action: string, params: Record<string, unknown>) => {

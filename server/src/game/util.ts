@@ -2,6 +2,8 @@
 import { escapeHtml } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import { world } from "../engine/world";
+import type { Atom } from "../engine/atom";
+import type { Movable } from "../engine/movable";
 
 export function prob(pct: number) {
   return Math.random() * 100 < pct;
@@ -166,4 +168,22 @@ export function getLine(a: Turf, b: Turf): Turf[] {
     if (e2 < dx) (err += dx), (y0 += sy);
   }
   return out;
+}
+
+// ---- __HELPERS/mobs.dm ----
+
+/** spawn_and_random_walk(): spawns `amount` of a type (or a random pick from a list), each maybe wandering a few steps */
+export function spawnAndRandomWalk(spawnType: string | string[], target: Atom, amount: number, walkChance = 100, maxWalk = 3, alwaysMaxWalk = false): Movable[] {
+  const T = target.getTurf();
+  if (!T) return [];
+  const spawned: Movable[] = [];
+  for (let j = 1; j <= amount; j++) {
+    const X = world.spawn<Movable>(Array.isArray(spawnType) ? pick(spawnType) : spawnType, T);
+    spawned.push(X);
+    if (alwaysMaxWalk || prob(walkChance)) {
+      const stepCount = alwaysMaxWalk ? maxWalk : rand(1, maxWalk);
+      for (let i = 1; i <= stepCount; i++) X.step(pick([1, 2, 4, 8]));
+    }
+  }
+  return spawned;
 }

@@ -1,6 +1,7 @@
 // Vehicles, from modules/vehicles and datums/components/riding.dm. Ridden vehicles are buckled onto: a key goes in
 // the ignition (or, for the lava boat, an oar in your hand), the riding datum sets the speed, the rider's offsets
 // and the layers by direction. Sealed vehicles (cars, the clown car) are climbed into; the driver steers from inside.
+import type { ArmorType } from "../../engine/obj";
 import { cleaningElementClean } from "../effects/cleaning";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -367,9 +368,9 @@ abstract class SturdyRide extends RiddenVehicle {
     }
     return super.bulletAct(p);
   }
-  override objDestruction(damageType: string) {
+  override objDestruction(damageFlag: ArmorType | null) {
     explosion(this, -1, 0, 2, 4);
-    super.objDestruction(damageType);
+    super.objDestruction(damageFlag);
   }
   override destroy() {
     SSobj.processing.delete(this);
@@ -660,10 +661,10 @@ export class Wheelchair extends RiddenVehicle {
     this.qdel();
     return true;
   }
-  override objDestruction(damageType: string) {
+  override objDestruction(damageFlag: ArmorType | null) {
     world.spawn("/obj/item/stack/rods", this.getTurf(), { amount: 1 });
     world.spawn("/obj/item/stack/sheet/metal", this.getTurf(), { amount: 1 });
-    super.objDestruction(damageType);
+    super.objDestruction(damageFlag);
   }
 }
 

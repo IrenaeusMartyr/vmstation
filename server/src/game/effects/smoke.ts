@@ -275,7 +275,7 @@ export class FreezingSmokeSpread extends SmokeSpread {
       }
     }
     for (const L of T.contents) if (L instanceof Living) L.extinguish();
-    for (const I of T.contents) if (I instanceof Item) (I as Item & { extinguish?(): void }).extinguish?.();
+    for (const I of T.contents) if (I instanceof Item) I.extinguish();
   }
   override start() {
     if (this.blast && this.location) for (const T of world.turfsInRange(this.location, this.blast)) this.chilled(T);

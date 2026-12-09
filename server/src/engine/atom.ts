@@ -500,7 +500,7 @@ export class Atom extends Datum {
     return true;
   }
   /** Fire touching you */
-  fireAct(temp: number, volume: number): void {}
+  fireAct(temp: number, volume: number): boolean | void {}
   /** blob_act(): the blob (B, a blob structure) is eating or attacking this */
   /** GetVoice(): the name others hear speaking */
   getVoice(): string {

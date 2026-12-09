@@ -29,7 +29,7 @@ import { notifyGhosts } from "../mobs/observer";
 import { messageAdmins } from "../announce";
 import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
-import { pick, pickWeight, prob, rand, pTheir, pTheyre } from "../util";
+import { pick, pickWeight, prob, rand, pTheir, pTheyre, spawnAndRandomWalk } from "../util";
 import type { AntagClass } from "../mind";
 import { NukeOp } from "../antag/nukeops";
 import { Traitor } from "../antag/traitor";
@@ -203,22 +203,6 @@ export class AntigravityGrenade extends Grenade {
 }
 
 // ---- spawnergrenade.dm ----
-
-/** spawn_and_random_walk(): spawns `amount` of a type (or a random pick from a list), each maybe wandering a few steps */
-export function spawnAndRandomWalk(spawnType: string | string[], target: Atom, amount: number, walkChance = 100, maxWalk = 3, alwaysMaxWalk = false): Movable[] {
-  const T = target.getTurf();
-  if (!T) return [];
-  const spawned: Movable[] = [];
-  for (let j = 1; j <= amount; j++) {
-    const X = world.spawn<Movable>(Array.isArray(spawnType) ? pick(spawnType) : spawnType, T);
-    spawned.push(X);
-    if (alwaysMaxWalk || prob(walkChance)) {
-      const stepCount = alwaysMaxWalk ? maxWalk : rand(1, maxWalk);
-      for (let i = 1; i <= stepCount; i++) X.step(pick([1, 2, 4, 8]));
-    }
-  }
-  return spawned;
-}
 
 /** Delivery grenades: a quick flash, then the payload (carp, viscerators, bees, clowns...) spread out */
 export class SpawnerGrenade extends Grenade {

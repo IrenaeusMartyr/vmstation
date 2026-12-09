@@ -262,7 +262,7 @@ class FirefightingFoamReagent extends Reagent {
   }
 
   override reactionObj(O: Obj): void {
-    (O as { extinguish?(): void }).extinguish?.();
+    O.extinguish();
   }
 
   override reactionMob(M: Living, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {

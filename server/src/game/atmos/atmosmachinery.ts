@@ -99,7 +99,7 @@ export class AtmosMachinery extends Machinery {
   pipeState = "";
   on: boolean | number = false;
   /** 1 = hidden under floor tiles, 2 = always visible */
-  level = 2;
+  override level = 2;
   /** New(loc, process = TRUE): whether SSair processes this (internal pumps of portable devices say no) */
   processAtmosMachinery = true;
   /** Set up by setup_atmos_machinery()/setup_template_machinery() or on_construction() */

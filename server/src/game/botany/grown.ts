@@ -323,9 +323,10 @@ export class FireLemon extends Grown {
     this.playSound("sound/weapons/armbomb.ogg", 75, true, -3);
     this.addTimer(() => this.prime(), rand(10, 60));
   }
-  override objDestruction(damageType: string) {
-    if (damageType === "fire") this.prime();
-    super.objDestruction(damageType);
+  /** burn(): it goes off as it burns */
+  override burn() {
+    this.prime();
+    super.burn();
   }
   override exAct() {
     this.qdel();

@@ -2,6 +2,7 @@
 // airlock_types.dm, the runed girder in girders.dm, runed metal from sheet_types.dm and the engraved floor
 // from reinf_floor.dm. Altars, forges and archives hand out gear; pylons heal the faithful and spread the
 // engraved floor. Cult airlocks only let cultists, shades and constructs through.
+import type { ArmorType } from "../../engine/obj";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -165,12 +166,12 @@ export class CultStructure extends Structure {
     }
     return super.attackBy(item, user, params);
   }
-  override objDestruction(damageType: string) {
+  override objDestruction(damageFlag: ArmorType | null) {
     if (this.breakMessage) this.visibleMessage(this.breakMessage);
     this.playSound(this.breakSound, 50, true);
     const t = this.getTurf();
     if (t) world.spawn("/obj/item/stack/sheet/runed_metal", t, { amount: 1 });
-    super.objDestruction(damageType);
+    super.objDestruction(damageFlag);
   }
   override attackHand(user: Mob) {
     if (!this.offerings.length) return super.attackHand(user);

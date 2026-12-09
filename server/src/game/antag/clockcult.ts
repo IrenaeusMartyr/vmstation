@@ -5,6 +5,7 @@
 //
 // Credit where due (from the original file): VelardAmakar, SkowronX, FuryMcFlurry and PJB3005 from /vg/ for the
 // design, assets and the first attempt; Xhuis and ChangelingRain from /tg/ for the mode and its upkeep.
+import type { ArmorType } from "../../engine/obj";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -660,12 +661,12 @@ export class ClockworkStructure extends Structure {
       world.spawn("/obj/effect/temp_visual/emp", this.getTurf());
     }
   }
-  override objDestruction(damageType: string) {
+  override objDestruction(damageFlag: ArmorType | null) {
     if (this.breakMessage) this.visibleMessage(this.breakMessage);
     this.playSound(this.breakSound, 50, true);
     const t = this.getTurf();
     if (t) for (const [path, n] of this.debris) for (let i = 0; i < n; i++) world.spawn(path, t);
-    super.objDestruction(damageType);
+    super.objDestruction(damageFlag);
   }
 }
 /** Machines that draw on the cult's power, with a sigil of transmission nearby */
@@ -960,7 +961,7 @@ export class Ark extends ClockworkStructure {
     super.qdel();
   }
   /** deconstruct(FALSE): a parting explosion */
-  override objDestruction(_damageType: string) {
+  override objDestruction(_damageFlag: ArmorType | null) {
     if (this.purposeFulfilled) return void this.qdel();
     this.visibleMessage(`<span class='userdanger'>${e(this.name)} begins to pulse uncontrollably... you might want to run!</span>`);
     for (const p of world.players) {

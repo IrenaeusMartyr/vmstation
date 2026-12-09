@@ -1,4 +1,6 @@
-// The syndicate bomb (syndicatebomb.dm): timer settings, wrench bolting, and wire defusal
+// The syndicate bomb against syndicatebomb.dm and wires/syndicatebomb.dm: payloads, bolting, the panel, every wire's
+// pulse and cut, defusing, the training core's reset and score, prying the payload out, cutting the shell apart,
+// the big red button, and payloads going off when the shell is wrecked
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -7,43 +9,148 @@ process.env.VMSTATION_ENV = "testing";
 test("syndicate bomb", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const W = await import("../src/game/wires");
+  const SB = await import("../src/game/machinery/syndicatebomb");
+  const { SSfastprocess } = await import("../src/controllers/subsystems");
   await bootGame();
-  let floor: any = null;
-  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
-  const user = world.spawn<any>("/mob/living/carbon/human", floor);
-  const hold = (p: string) => { const old = user.getActiveHeld(); if (old) { user.unequip(old, true); old.qdel(); } const i = world.spawn<any>(p, floor); user.putInHand(i, user.activeHand); return i; };
-  const bomb = world.spawn<any>("/obj/machinery/syndicatebomb/training", floor);
-  assert.ok(bomb.payload?.isType("/obj/item/bombcore/training"), "loaded with a training core");
-  // Timer: clamped to the 90 second minimum
-  bomb.uiAct(user, "settimer", { value: 10 });
-  assert.equal(bomb.timerSet, 90);
-  bomb.uiAct(user, "settimer", { value: 120 });
-  assert.equal(bomb.timerSet, 120);
-  // Wrench it down, start it
-  bomb.attackBy(hold("/obj/item/wrench"), user);
-  assert.ok(bomb.anchored);
-  bomb.uiAct(user, "start", {});
-  assert.ok(bomb.active, "ticking");
-  // Open the panel and find the activate wire: cutting it defuses
-  bomb.attackBy(hold("/obj/item/screwdriver"), user);
-  assert.ok(bomb.openPanel);
-  hold("/obj/item/wirecutters");
-  const color = bomb.colors[bomb.wireOrder.indexOf("activate")];
-  bomb.uiAct(user, "cut", { color });
-  assert.equal(bomb.active, false, "defused");
-  // Cut the rest and pry out the core
-  for (const w of bomb.wireOrder) if (!bomb.cut.has(w)) bomb.uiAct(user, "cut", { color: bomb.colors[bomb.wireOrder.indexOf(w)] });
-  bomb.attackBy(hold("/obj/item/crowbar"), user);
-  assert.equal(bomb.payload, null, "payload removed");
-});
+  const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
+  const spots: any[] = world.level(world.stationZ)!.turfs.filter((t: any) => t && t.area.type.includes("hallway") && free(t));
+  const T = spots[0];
+  const h = world.spawn<any>("/mob/living/carbon/human", T.getStep(4)?.density ? T.getStep(8) : T.getStep(4));
+  const chat: string[] = [];
+  h.toChat = (m: string) => chat.push(m);
+  const hold = (p: string) => {
+    const I = world.spawn<any>(p, h.loc);
+    h.putInActiveHand(I);
+    return I;
+  };
 
-test("the bomb beacon", async () => {
-  const { world } = await import("../src/engine/world");
-  let floor: any = null;
-  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
-  const user = world.spawn<any>("/mob/living/carbon/human", floor);
-  const beacon = world.spawn<any>("/obj/item/sbeacondrop/bomb", floor);
-  assert.equal(beacon.droptype, "/obj/machinery/syndicatebomb", "the typetree sets the payload");
-  beacon.attackSelf(user);
-  assert.ok(floor.contents.some((c: any) => c.type === "/obj/machinery/syndicatebomb"), "a bomb arrived");
+  const B = world.spawn<any>("/obj/machinery/syndicatebomb", T);
+  assert.ok(B.payload instanceof SB.Bombcore && B.payload.loc === B, "loaded");
+  assert.ok(!SSfastprocess.processing.has(B), "not ticking");
+  assert.equal(B.iconState, "syndicate-bomb-inactive");
+  assert.ok(B.examine(h).includes('A digital display on it reads "90".'));
+  assert.equal(B.countdown.name, "syndicate bomb countdown");
+  // Bolting it down
+  const wrench = hold("/obj/item/wrench");
+  await B.attackBy(wrench, h);
+  assert.ok(B.anchored && chat.some((m) => m.includes("You firmly wrench the bomb to the floor.")));
+  // The panel and the wires
+  const screwdriver = hold("/obj/item/screwdriver");
+  assert.equal(B.wires.interactable(h), false);
+  await B.attackBy(screwdriver, h);
+  assert.ok(B.openPanel && B.iconState === "syndicate-bomb-inactive-wires");
+  assert.ok(B.wires.interactable(h) && B.wires.randomize);
+  assert.deepEqual([...B.wires.wires].sort(), [W.WIRE_BOOM, W.WIRE_UNBOLT, W.WIRE_ACTIVATE, W.WIRE_DELAY, W.WIRE_PROCEED].sort());
+  // Boom while idle: nothing
+  B.wires.pulse(W.WIRE_BOOM);
+  assert.ok(!B.explodeNow);
+  // Pulsing activate starts it; again, it hesitates once
+  B.wires.pulse(W.WIRE_ACTIVATE);
+  assert.ok(B.active && SSfastprocess.processing.has(B));
+  assert.equal(B.detonationTimer, world.time + 900);
+  assert.equal(B.iconState, "syndicate-bomb-active-wires");
+  B.wires.pulse(W.WIRE_ACTIVATE);
+  assert.equal(B.detonationTimer, world.time + 1000);
+  assert.ok(B.delayedlittle);
+  B.wires.pulse(W.WIRE_ACTIVATE);
+  assert.equal(B.detonationTimer, world.time + 1000, "only once");
+  B.wires.pulse(W.WIRE_DELAY);
+  assert.equal(B.detonationTimer, world.time + 1300);
+  assert.ok(B.delayedbig);
+  // Proceed: a long fuse jumps to a minute
+  B.wires.pulse(W.WIRE_PROCEED);
+  assert.equal(B.detonationTimer, world.time + 600);
+  B.wires.pulse(W.WIRE_PROCEED);
+  assert.equal(B.detonationTimer, world.time + 500, "21 to 60 seconds: ten off");
+  // Wrenching it while live: locked
+  chat.length = 0;
+  h.putInActiveHand(wrench);
+  await B.attackBy(wrench, h);
+  assert.ok(B.anchored && chat.some((m) => m.includes("The bolts are locked down!")));
+  // The unbolt wire cut lifts it
+  B.wires.cut(W.WIRE_UNBOLT);
+  assert.ok(!B.anchored);
+  // Cutting activate defuses it; the next tick stops it and calls the payload's defuse
+  B.wires.cut(W.WIRE_ACTIVATE);
+  assert.ok(!B.active && !B.delayedlittle && !B.delayedbig);
+  B.process();
+  assert.ok(!SSfastprocess.processing.has(B) && B.detonationTimer === null && B.nextBeep === null);
+  // The crowbar: not until every wire's cut
+  const crowbar = hold("/obj/item/crowbar");
+  chat.length = 0;
+  await B.attackBy(crowbar, h);
+  assert.ok(chat.some((m) => m.includes("The wires connecting the shell to the explosives are holding it down!")));
+  for (const w of B.wires.wires) if (!B.wires.isCut(w)) B.wires.cut(w);
+  const core = B.payload;
+  await B.attackBy(crowbar, h);
+  assert.equal(B.payload, null);
+  assert.equal(core.loc, B.getTurf(), "pried out");
+  // The welder cuts an empty shell apart
+  const welder = hold("/obj/item/weldingtool/largetank");
+  welder.welding = true;
+  welder.reagents?.add?.("/datum/reagent/fuel", 80);
+  h.doAfter = async () => true;
+  welder.toolStartCheck = () => true;
+  welder.useTool = async () => true;
+  await B.attackBy(welder, h);
+  assert.ok(B.destroyed);
+  assert.ok(T.contents.some((c: any) => c.isType("/obj/item/stack/sheet/plasteel") && c.amount === 5));
+
+  // A live bomb's tick past its timer sets the payload off; so does wrecking it
+  const B2 = world.spawn<any>("/obj/machinery/syndicatebomb", spots[10]);
+  let boom = 0;
+  B2.payload.detonate = () => boom++;
+  B2.activate();
+  B2.explodeNow = true;
+  B2.process();
+  assert.equal(boom, 1);
+  assert.ok(!B2.active);
+  assert.equal(B2.timerSet, 90);
+  B2.activate();
+  B2.objDestruction("melee");
+  assert.equal(boom, 2, "obj_destruction goes off");
+  // A core in a blast chains
+  const loose = world.spawn<any>("/obj/item/bombcore", spots[11]);
+  let chained = 0;
+  loose.detonate = () => chained++;
+  loose.exAct(3);
+  assert.equal(chained, 1);
+
+  // The training bomb: it scores, rewires itself and lives on
+  const TB = world.spawn<any>("/obj/machinery/syndicatebomb/training", spots[12]);
+  assert.ok(TB.payload instanceof SB.TrainingBombcore);
+  assert.equal(TB.iconState, "training-bomb-inactive");
+  TB.activate();
+  TB.wires.cut(W.WIRE_BOOM);
+  assert.ok(TB.explodeNow);
+  TB.process();
+  assert.equal(TB.payload.attempts, 1);
+  assert.equal(TB.payload.defusals, 0);
+  assert.ok(!TB.destroyed && TB.wires.cutWires.length === 0, "rewired");
+  TB.activate();
+  TB.wires.cut(W.WIRE_ACTIVATE);
+  TB.process();
+  assert.equal(TB.payload.defusals, 1);
+  assert.equal(TB.payload.attempts, 2);
+
+  // An empty bomb comes with its wires cut and its panel open
+  const E = world.spawn<any>("/obj/machinery/syndicatebomb/empty", spots[13]);
+  assert.ok(E.openPanel && E.wires.isAllCut() && E.payload === null && E.timerSet === 120);
+
+  // The big red button
+  const live = world.spawn<any>("/obj/machinery/syndicatebomb", spots[14]);
+  live.activate();
+  const button = hold("/obj/item/syndicatedetonator");
+  // timer < world.time: at round start (world.time 0) the button isn't ready yet
+  button.timer = world.time - 1;
+  chat.length = 0;
+  button.attackSelf(h);
+  assert.ok(E.openPanel && E.wires.isAllCut() && E.payload === null && E.timerSet === 120, `empty: panel ${E.openPanel} allcut ${E.wires.isAllCut()} payload ${E.payload?.type} timer ${E.timerSet}`);
+  assert.equal(live.detonationTimer, world.time + 50);
+  chat.length = 0;
+  button.attackSelf(h);
+  assert.equal(chat.length, 0, "cooldown");
+  live.active = false;
+  live.process();
 });

@@ -13,7 +13,9 @@ import { Stack } from "../items/items";
 import { MovementType, type Movable } from "../../engine/movable";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { pick, prob, rand } from "../util";
+import { type Bodypart, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "../mobs/bodyparts";
+import { Obj, FREEZE_PROOF } from "../../engine/obj";
+import { pick, prob, rand, pTheir } from "../util";
 
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
@@ -188,49 +190,62 @@ export class FoamPlating extends Plating {
   }
 }
 
-/** Liquid plasma: scoop some up, but don't get in. It freezes, soaks you in fuel and melts the flesh off your
- * limbs; a body with nothing organic left becomes a plasmaman */
-const plasmaLimbs = new WeakMap<Human, Set<string>>();
-const PARTS = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"];
+/** snowdin.dm's liquid plasma: scoop some up, but don't get in. It freezes, soaks you in fuel and melts the flesh off
+ * your limbs; a body with nothing organic or robotic left becomes a plasmaman */
 export class PlasmaLava extends Lava {
   override type = "/turf/open/lava/plasma";
-  override burnStuff(thing: Movable) {
-    if (thing.throwing) return;
-    if (!(thing instanceof Living)) return;
-    if (thing.movementType & MovementType.Flying) return;
-    const ride = thing.buckledTo as (Movable & { resistanceFlags?: number }) | null;
-    if (ride && ride.isType("/obj/vehicle/ridden/lavaboat/plasma")) return;
-    thing.adjustFireLoss(2);
-    thing.adjustFireStacks(20);
-    thing.bodytemperature -= rand(50, 65);
-    if (thing instanceof Human) this.plasmafy(thing);
-    // the stream keeps working on whoever stays in it
-    thing.addTimer(() => {
-      if (thing.loc === this && !thing.destroyed) this.burnStuff(thing);
-    }, 20);
-  }
-  plasmafy(h: Human) {
-    if (["plasmaman", "android", "synth"].includes(h.speciesId)) return;
-    if (!prob(35)) return;
-    h.adjustToxLoss(15);
-    h.adjustFireLoss(25);
-    const done = plasmaLimbs.get(h) ?? new Set<string>();
-    plasmaLimbs.set(h, done);
-    const organic = PARTS.filter((p) => !done.has(p) && !h.missingLimbs.has(p) && !h.roboticLimbs.has(p));
-    const robotic = PARTS.filter((p) => h.roboticLimbs.has(p));
-    if (organic.length) {
-      const part = pick(organic);
-      done.add(part);
-      h.emote("scream");
-      const name = ({ head: "head", chest: "chest", l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" } as Record<string, string>)[part];
-      h.visibleMessage(`<span class='warning'>${e(h.name)} screams in pain as their ${name} melts down to the bone!</span>`, `<span class='userdanger'>You scream out in pain as your ${name} melts down to the bone, leaving an eerie plasma-like glow where flesh used to be!</span>`);
+  override burnStuff(AM: Movable | null = null): boolean {
+    let burning = false;
+    if (this.isSafe()) return false;
+    for (const thing of AM ? [AM] : [...this.contents]) {
+      if (thing instanceof Obj) continue;
+      if (!(thing instanceof Living)) continue;
+      burning = true;
+      const L = thing;
+      // YOU'RE FLYING OVER IT
+      if (L.movementType & MovementType.Flying) continue;
+      if (L.weatherImmunities.includes("snow")) continue;
+      const buckleCheck = L.buckledTo;
+      if (buckleCheck instanceof Obj) {
+        if (buckleCheck.resistanceFlags & FREEZE_PROOF) continue;
+      } else if (buckleCheck instanceof Living && buckleCheck.weatherImmunities.includes("snow")) continue;
+      L.adjustFireLoss(2);
+      if (L.destroyed) continue;
+      // dipping into a stream of plasma would probably make you more flammable than usual
+      L.adjustFireStacks(20);
+      // its cold, man
+      L.adjustBodytemperature(-rand(50, 65));
+      if (!(L instanceof Human)) continue;
+      const PP = L;
+      // ignore plasmamen/robotic species
+      if (["plasmaman", "android", "synth"].includes(PP.speciesId)) continue;
+      // the organic parts to be turned into plasma limbs, and the robotic ones that keep them from becoming a plasmaman
+      const plasmaParts: Bodypart[] = [];
+      const roboParts: Bodypart[] = [];
+      for (const NN of PP.bodyparts) {
+        if (NN.status === BODYPART_ORGANIC && NN.speciesId !== "plasmaman") plasmaParts.push(NN);
+        if (NN.status === BODYPART_ROBOTIC) roboParts.push(NN);
+      }
+      if (!prob(35)) continue;
+      PP.adjustToxLoss(15);
+      PP.adjustFireLoss(25);
+      if (plasmaParts.length) {
+        const NB = pick(plasmaParts);
+        PP.emote("scream");
+        NB.speciesId = "plasmaman";
+        NB.noUpdate = true;
+        // change_bodypart_status() with no status: the limb is left neither organic nor robotic
+        NB.changeBodypartStatus(0);
+        PP.visibleMessage(`<span class='warning'>${e(L.name)} screams in pain as ${pTheir(L)} ${e(NB.name)} melts down to the bone!</span>`, `<span class='userdanger'>You scream out in pain as your ${e(NB.name)} melts down to the bone, leaving an eerie plasma-like glow where flesh used to be!</span>`);
+      }
+      // a person with no potential organic limbs left AND no robotic limbs, time to turn them into a plasmaman
+      if (!plasmaParts.length && !roboParts.length) {
+        PP.igniteMob();
+        PP.setSpecies("plasmaman");
+        PP.visibleMessage(`<span class='warning'>${e(L.name)} bursts into a brilliant purple flame as ${pTheir(L)} entire body is that of a skeleton!</span>`, "<span class='userdanger'>Your senses numb as all of your remaining flesh is turned into a purple slurry, sloshing off your body and leaving only your bones to show in a vibrant purple!</span>");
+      }
     }
-    if (organic.length <= 1 && !robotic.length && done.size >= PARTS.filter((p) => !h.missingLimbs.has(p)).length) {
-      h.igniteMob();
-      h.setSpecies("plasmaman");
-      plasmaLimbs.delete(h);
-      h.visibleMessage(`<span class='warning'>${e(h.name)} bursts into a brilliant purple flame as their entire body is that of a skeleton!</span>`, "<span class='userdanger'>Your senses numb as all of your remaining flesh is turned into a purple slurry, sloshing off your body and leaving only your bones to show in a vibrant purple!</span>");
-    }
+    return burning;
   }
   override attackBy(item: Item, user: Mob) {
     const c = item as Item & { reagents?: { total: number; maxVolume: number; add(p: string, n: number): number } };

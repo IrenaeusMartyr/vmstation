@@ -370,7 +370,7 @@ export class FoamedResin extends FoamedMetal {
       U.visibleMessage(`<span class='danger'>The ${escapeHtml(U.name)} sealed shut!</span>`);
     }
     for (const L of O.contents) if (L instanceof Living) L.extinguish();
-    for (const I of O.contents) if (I instanceof Item) (I as Item & { extinguish?(): void }).extinguish?.();
+    for (const I of O.contents) if (I instanceof Item) I.extinguish();
   }
   override canPass(mover: Movable, target: Turf, from: Turf | null) {
     if (mover.passFlags & PASSGLASS) return true;

@@ -192,6 +192,14 @@ export class Bedsheet extends Item {
 export class BedsheetBin extends Structure {
   override type = "/obj/structure/bedsheetbin";
   amount = 10;
+  /** fire_act(): the sheets go up first */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    if (this.amount) {
+      this.amount = 0;
+      this.updateIcon();
+    }
+    return super.fireAct(exposedTemperature, exposedVolume);
+  }
   override updateIconState() {
     this.iconState = this.amount === 0 ? "linenbin-empty" : this.amount <= 5 ? "linenbin-half" : "linenbin-full";
   }

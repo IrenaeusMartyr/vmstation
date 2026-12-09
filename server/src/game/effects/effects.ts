@@ -1,10 +1,13 @@
 // /obj/effect - decals, landmarks, spawners, blood, sparks. Stuff that isn't really "stuff"
-import { Obj } from "../../engine/obj";
+import { Obj, FIRE_PROOF } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { TimerFlag, type TimerId } from "../../engine/datum";
+import { TimerFlag, globalProc, type TimerId } from "../../engine/datum";
+import { ALL_DIRS, CARDINALS } from "@vmstation/shared";
+import { Movable } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
+import { escapeHtml } from "../../engine/atom";
 import { resolvedVars, typeExists } from "../../engine/typetree";
-import type { Movable } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { OpenTurf } from "../turfs/turfs";
@@ -14,6 +17,8 @@ import { isStationLevel } from "../levels";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 export class Effect extends Obj {
+  /** fire_act(): effects don't burn */
+  override fireAct(_exposedTemperature: number, _exposedVolume: number) {}
   /** ConveyorMove(): belts don't carry effects */
   override conveyorMove(_movedir: number) {}
   /** attack_hulk(): effects aren't smashed */
@@ -147,6 +152,11 @@ export class AbstractEffect extends Effect {
 /** /obj/effect/decal: anything an explosion reaches is wiped away */
 export class Decal extends Effect {
   override type = "/obj/effect/decal";
+  /** fire_act(): non fire proof decal or being burned by lava */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    if (!(this.resistanceFlags & FIRE_PROOF)) this.qdel();
+    super.fireAct(exposedTemperature, exposedVolume);
+  }
   override exAct(_severity?: number) {
     this.qdel();
   }
@@ -178,6 +188,11 @@ export class Cleanable extends Decal {
     if (T && isStationLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_destroyed", 1, this.name);
     super.destroy();
   }
+  /** fire_act(): what's in it heats up, then it goes */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    this.reagents?.exposeTemperature(exposedTemperature);
+    super.fireAct(exposedTemperature, exposedVolume);
+  }
   /** The reagents react to the blast (black powder goes off) before the decal is wiped away */
   override exAct(severity?: number) {
     for (const R of [...this.reagents.list]) R.onExAct(0);
@@ -193,6 +208,67 @@ export class Sparks extends Effect {
     this.playSound(pick(["sound/effects/sparks1.ogg", "sound/effects/sparks2.ogg", "sound/effects/sparks3.ogg", "sound/effects/sparks4.ogg"]), 50, true);
     this.addTimer(() => this.qdel(), 10);
   }
+}
+
+/** /obj/effect/particle_effect/steam (effects_water.dm): a puff that clears away after two seconds */
+export class Steam extends Effect {
+  override type = "/obj/effect/particle_effect/steam";
+  override initialize() {
+    super.initialize();
+    this.addTimer(() => this.qdel(), 20);
+  }
+}
+
+/**
+ * /datum/effect_system (effect_system.dm): spawns `number` effects at a location (or wherever its holder is),
+ * each drifting one to three steps a random way, half a second apart.
+ */
+export class EffectSystem {
+  protected number = 3;
+  protected cardinals = false;
+  protected location: Turf | null = null;
+  protected holder: Atom | null = null;
+  private totalEffects = 0;
+  constructor(protected readonly effectType: string) {}
+
+  setUp(n = 3, c = false, loca: Atom | null) {
+    this.number = Math.min(n, 10);
+    this.cardinals = c;
+    this.location = loca?.getTurf() ?? null;
+  }
+
+  attach(atom: Atom) {
+    this.holder = atom;
+  }
+
+  start() {
+    for (let i = 1; i <= this.number; i++) {
+      if (this.totalEffects > 20) return;
+      this.generateEffect();
+    }
+  }
+
+  private generateEffect() {
+    if (this.holder) this.location = this.holder.getTurf();
+    const E = world.spawn(this.effectType, this.location);
+    this.totalEffects++;
+    const direction = pick<number>(this.cardinals ? [...CARDINALS] : [...ALL_DIRS]);
+    const stepsAmt = pick([1, 2, 3]);
+    let j = 0;
+    const stepOnce = () => {
+      if (E instanceof Movable && !E.destroyed) E.step(direction);
+      if (++j < stepsAmt) globalProc.addTimer(stepOnce, 5);
+      else globalProc.addTimer(() => this.totalEffects--, 20);
+    };
+    globalProc.addTimer(stepOnce, 5);
+  }
+}
+
+/** /datum/effect_system/steam_spread */
+export function steamSpread(n: number, cardinals: boolean, loc: Atom | null): EffectSystem {
+  const steam = new EffectSystem("/obj/effect/particle_effect/steam");
+  steam.setUp(n, cardinals, loc);
+  return steam;
 }
 
 /** do_sparks(), or a spark_spread of another kind of sparks (the quantum ones) */
@@ -282,10 +358,24 @@ class Shreds extends Cleanable {
   }
 }
 
+/** robots.dm's oil: hot enough, it catches */
+class Oil extends Cleanable {
+  override type = "/obj/effect/decal/cleanable/oil";
+  override fireAct(exposedTemperature: number, _exposedVolume: number) {
+    if (exposedTemperature < 480) return;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} catches fire!</span>`);
+    const T = this.getTurf();
+    this.qdel();
+    world.spawn("/obj/effect/hotspot", T);
+  }
+}
+
 registerType("/obj/effect/abstract", AbstractEffect);
 registerType("/obj/effect/decal", Decal);
 registerType("/obj/effect/decal/cleanable", Cleanable);
 registerType("/obj/effect/decal/cleanable/greenglow", ExplosionProofCleanable);
 registerType("/obj/effect/decal/cleanable/shreds", Shreds);
+registerType("/obj/effect/decal/cleanable/oil", Oil);
 registerType("/obj/effect/particle_effect/sparks", Sparks);
+registerType("/obj/effect/particle_effect/steam", Steam);
 registerType("/obj/effect/particle_effect/sparks/quantum", Sparks);

@@ -32,6 +32,11 @@ function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
 
 export class ReagentContainer extends Item {
   override type = "/obj/item/reagent_containers";
+  /** fire_act(): what's inside is heated */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    this.reagents.exposeTemperature(exposedTemperature);
+    return super.fireAct(exposedTemperature, exposedVolume);
+  }
   /** microwave_act(): what's inside is heated */
   override microwaveAct(M: Atom | null): Item | null {
     this.reagents.exposeTemperature(1000);
@@ -566,6 +571,17 @@ registerType("/obj/item/reagent_containers/hypospray", Hypospray);
 registerType("/obj/item/reagent_containers/pill", Pill);
 registerType("/obj/item/reagent_containers/spray", Spray);
 registerType("/obj/item/reagent_containers/food", Food);
+/** meat.dm's goliath slab: lava cooks it */
+class GoliathSlab extends Snack {
+  override type = "/obj/item/reagent_containers/food/snacks/meat/slab/goliath";
+  override burn() {
+    this.visibleMessage(`${escapeHtml(this.name)} finishes cooking!`);
+    world.spawn("/obj/item/reagent_containers/food/snacks/meat/steak/goliath", this.loc);
+    this.qdel();
+  }
+}
+
 registerType("/obj/item/reagent_containers/food/snacks", Snack);
+registerType("/obj/item/reagent_containers/food/snacks/meat/slab/goliath", GoliathSlab);
 registerType("/obj/item/reagent_containers/food/drinks", Drink);
 void prob;

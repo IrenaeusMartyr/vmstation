@@ -451,7 +451,7 @@ export class Firepit extends Structure {
     this.iconState = this.active ? "firepit-active" : "firepit";
     this.updateIcon();
   }
-  extinguish() {
+  override extinguish() {
     if (this.active) {
       this.active = false;
       this.toggleFirepit();

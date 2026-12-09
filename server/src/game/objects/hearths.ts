@@ -147,23 +147,25 @@ export class Fireplace extends Structure {
     this.updateIcon();
     this.adjustLight();
   }
-  extinguish() {
-    if (!this.lit) return;
-    const fuel = this.burnTimeRemaining();
-    this.flameExpiry = 0;
-    this.putOut();
-    this.adjustFuel(fuel);
+  override extinguish() {
+    if (this.lit) {
+      const fuel = this.burnTimeRemaining();
+      this.flameExpiry = 0;
+      this.putOut();
+      this.adjustFuel(fuel);
+    }
+    super.extinguish();
   }
-  level() {
+  flameLevel() {
     const t = this.burnTimeRemaining();
     return t < 500 ? 0 : t < 1000 ? 1 : t < 1500 ? 2 : t < 2000 ? 3 : 4;
   }
   adjustLight() {
     this.lightColor = "#FAA019";
-    this.lightRange = this.lit ? [1, 2, 3, 4, 6][this.level()] : 0;
+    this.lightRange = this.lit ? [1, 2, 3, 4, 6][this.flameLevel()] : 0;
   }
   override buildOverlays() {
-    return this.lit ? [{ icon: this.icon, state: `fireplace_fire${this.level()}` }, { icon: this.icon, state: "fireplace_glow" }] : [];
+    return this.lit ? [{ icon: this.icon, state: `fireplace_fire${this.flameLevel()}` }, { icon: this.icon, state: "fireplace_glow" }] : [];
   }
   process() {
     if (!this.lit) return;
@@ -284,21 +286,22 @@ export class Bonfire extends Structure {
     this.burning = true;
     this.lightColor = "#FAA019";
     this.lightRange = 6;
-    this.burn();
+    this.bonfireBurn();
     SSobj.processing.add(this);
   }
   override fireAct() {
     this.startBurning();
   }
   override crossed(thing: Movable) {
-    if (this.burning && !this.grill) this.burn();
+    if (this.burning && !this.grill) this.bonfireBurn();
     void thing;
   }
   setAlight(l: Living) {
     l.fireStacks += this.fireStackStrength;
     l.igniteMob();
   }
-  burn() {
+  /** Burn() */
+  bonfireBurn() {
     const t = this.getTurf();
     if (!t) return;
     SSair.hotspotExpose(t, 1000, 500);
@@ -321,9 +324,9 @@ export class Bonfire extends Structure {
   process() {
     if (!this.checkOxygen()) return void this.extinguish();
     if (this.grill) this.cook();
-    else this.burn();
+    else this.bonfireBurn();
   }
-  extinguish() {
+  override extinguish() {
     if (!this.burning) return;
     this.iconState = "bonfire";
     this.burning = false;

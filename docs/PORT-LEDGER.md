@@ -130,7 +130,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Type registry and typetree | ✅ | R | `dm2types.py` extracts every type and var default into `server/data/types`; `registerType` walks up the path like the original's inheritance. |
 | Map conversion and loading | ✅ | A | `dmm2json.py` converts all maps to formatted JSON. Map templates, ruins and shuttles load. |
 | Icons, sounds, strings | ✅ | A | `dmi2sheet.py`, `copy-assets.sh`, `sfx2json.py`. |
-| Atoms (`game/atoms.dm`) | ✅ | A | Core procs exist. `handle_ricochet` is on atoms. The projectile's ricochet roll is in its hit path (ricochet_chance, ricochets_max, CHECK_RICOCHET_1, reflect_range_decrease), and the reflective blob uses it. `CheckParts` moves crafted parts into the result, with overrides calling it first. `onCentCom`, `onSyndieBase` and `onAwayMission` are in `levels.ts`. Atoms answer `returnAir` where they hold air, as breathing and meters expect. The multi-z hooks belong to the Multi-z row. `onCentCom`'s pods in endgame transit wait on escape pods' launch states in the Shuttle core row. |
+| Atoms (`game/atoms.dm`) | ✅ | A | Core procs exist. `handle_ricochet` is on atoms. The projectile's ricochet roll is in its hit path (ricochet_chance, ricochets_max, CHECK_RICOCHET_1, reflect_range_decrease), and the reflective blob uses it. `CheckParts` moves crafted parts into the result, with overrides calling it first. `onCentCom`, `onSyndieBase` and `onAwayMission` are in `levels.ts`. Atoms answer `returnAir` where they hold air, as breathing and meters expect. The multi-z hooks belong to the Multi-z row. `onCentCom`'s pods in endgame transit wait on escape pods' launch states in the Shuttle core row. Object fire and acid are re-ported against `obj_defense.dm` and `items.dm` (`engine/obj.ts`, `game/obj_defense.ts`): `take_damage` returning early once deleted or at zero integrity, `obj_destruction` by damage flag (acid melts, fire burns, the rest breaks apart), `acid_act` with its level capped at 300 times the acid's power, SSacid wearing every armour rating down and damaging by the square root of the level, `acid_melt`, `fire_act` (level-one things under intact floors spared; flammable things catch fire), SSfire_burning doing 20 a tick or putting out the fireproof, `extinguish` with the overlays; items burning your hand unless gloved or heat-proof, acid on the hand above 20, burning to ash (large ash for huge items) and melting to a molten object; the `fire_act` overrides (paper and its bins, bedsheet bins, tape and the tape recorder's no-tape quirk, effects, decals, cleanables and oil, containers, the voodoo doll, ore, coal, plasma sheets, the goliath slab) and the extinguishing callers (water, foam, smoke, pressurized and dark blue slime extracts, a human's equipped items). Clothing torn by bombs or melee leaves shreds. |
 | Movables (`game/atoms_movable.dm`) | ✅ | R | `engine/movable.ts` has `move_force.dm` (the defaults, ratios and named forces), `move_resist`, `move_force` and `pull_force` from the typetree, `can_be_pulled` (the cult bastard sword never; a living mob not while buckled to something with `buckle_prevents_pull`), `force_push`/`force_pushed` and `move_crush`/`move_crushed` (an obj gives way to both, taking `collision_damage`), `ConveyorMove` (effects, ghosts and conscious fliers excepted; the belt calls it), `movement_type` with `setMovetype` (fliers from the typetree, angels, flight suits and ventcrawlers set it; lava, chasms, slips, mines, caltrops, mousetraps, footsteps and the floor-is-lava weather read it), `moving_diagonally`, the pass flags, and the language procs (`grant_language` and friends, `get_default_language`, `get_random_understood_language`, `remove_all_languages`, `copy_known_languages_from`) on every movable. `Move_Pulled` compares the puller's real `move_force`; the AI's floor bolts toggle its `move_resist`. Throwing is the original's: `throw_at` (momentum, the pre- and post-throw signals, `throwing` and `world.flying`) and `safe_throw_at`, `/datum/thrownthing` ticked by SSthrowing at its 0.5 ds wait (the Bresenham step with `diagonal_error`, making up missed ticks, `hitcheck`, `finalize` onto the target or the floor, the callback, and pausing for timestops), `Bump` handing the hit to `hit_atom`, `throw_impact`/`hitby` down the atom, obj, item and mob chains (no-gravity bounce, obj damage, hot items igniting, bulky items pushing), the item's `throw_at` (not with NODROP; `thrownby`, the landing pixel offset) and every type's override (bolas and the energy bola, the cult spear and mirror shield, Mjolnir, the bananium sword and shield, the punching glove, the charger guardian, the hunter's pounce, the legion knockback, the ninja katana's recall, pies, bulbs, dodgeballs, grown items, bluespace crystals, facehuggers, ectoplasm, the disposal bin, holohoop, mousetrap, stacks merging, lava, the grille's tesla arc, the Durand's shield, the mining mobs, securitrons and honkbots). Carbon `throw_item` (the pacifist's gentle let-go and set-down), `throw_impact` (walls and other people) and throw mode are ported. The multi-z procs belong to the Multi-z row. |
 | Multi-z (open space, stairs, z-falling) | ❌ | R | Only used by the debug `multiz.dmm` map in the original. Low priority. |
 | Mob movement (`mob_movement.dm`) | ✅ | R | `client/Move` is `Living.relayMove` in order: `notransform`, death ghosting, `incorporeal_move` (`Process_Incorpmove`: basic, the ninja's shadow leap with two trailing shadows, and the jaunt barred by salt (revealing and stunning a revenant), `NOJAUNT_1` and blessings; the revenant and the scouting guardian use it), remote control, `Process_Grab` (an aggressive grab restrains, `resist_grab` with the stamina cost and the two-second move delay), the buckled relay, mobility, the container relay, `Process_Spacemove`, the `MOVEMENT_DELAY_BUFFER` cadence, confusion turning the step, the doubled diagonal delay, ending a throw, `user_movement_hooks` (the flight pack) and turning round to drag something dense. Non-living mobs just step. `restrained(ignore_grab)` follows the original (carbons, the straitjacket, the watched statue). The body-zone hotkeys are in `game/keybindings.ts`; `drop_item` and walk/run are bound there too. The z-move verbs belong to the Multi-z row. |
@@ -297,11 +297,11 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Guns: ballistic, energy, magic, misc | 🟡 | A | 42 to 63%. `gun.dm` and `ballistic.dm` core procs (`process_chamber`, `rack`, `drop_bolt`, magazine handling) need a read. Firing pins were ported faithfully (33d8284f). |
 | Projectiles | 🟡 | A | 49 to 81%. `movement_type = UNSTOPPABLE` projectiles (the penetrator round, the honk round, blast cannon waves, Legion's blood pulse) hit each thing in their path once (`permutated`) and carry on, walls included. Hitscan collision storage unmatched. |
 | Clothing | 🟡 | A | 43 to 78% by category. Outfits at 0% (they are typetree data). Spacesuits and hardsuits at 68%. Flight suits exist. Glasses colours are ported (see Client colours). Alt-clicking clothing falls through to `AltClick` unless it's coloured glasses or the welding hard hat, as in the original, so boot and helmet pockets quick-draw again. `clothing/examine()` gives the fire protection band (limited, some, robust) and the pocket description. Not ported: `damaged_clothes` (torn clothing from `obj_break`, mended with cloth). |
-| Effects and temporary visuals | 🟡 | A | Effects at 59%, effect systems at 67%, temporary visuals at 93%. Gibs (`effects/gibs.ts`) against `gibspawner.dm` and the gib decals: each spawner's gib kinds, amounts and directions, sparks and sound, blood DNA from the source mob, a stand-in of `gib_mob_type` or random blood, contagious diseases passed on; gibs streaking with splatters, xeno splatters or oil and sparks behind them, liquid gibs, rotting after two minutes, old gibs; `mergeable_decal` for all cleanables. Mines (`objects/mines.ts`, `mines.dm`) are ported: the dummy, explosive, stun, kick, oxygen, plasma and N2O, honkblaster and bwoink mines, which flying mobs pass over, and the red (bloodbath, with THE GREAT COMMUNICATOR chainsaw), blue and yellow pickup orbs; the orbs do not bob (there is no looped animation). |
+| Effects and temporary visuals | 🟡 | A | Effects at 59%, effect systems at 67%, temporary visuals at 93%. Gibs (`effects/gibs.ts`) against `gibspawner.dm` and the gib decals: each spawner's gib kinds, amounts and directions, sparks and sound, blood DNA from the source mob, a stand-in of `gib_mob_type` or random blood, contagious diseases passed on; gibs streaking with splatters, xeno splatters or oil and sparks behind them, liquid gibs, rotting after two minutes, old gibs; `mergeable_decal` for all cleanables. Mines (`objects/mines.ts`, `mines.dm`) are ported: the dummy, explosive, stun, kick, oxygen, plasma and N2O, honkblaster and bwoink mines, which flying mobs pass over, and the red (bloodbath, with THE GREAT COMMUNICATOR chainsaw), blue and yellow pickup orbs; the orbs do not bob (there is no looped animation). The generic `/datum/effect_system` (`effects/effects.ts`) with `steam_spread`, used by `chem_splash` (`reagents/chem_splash.ts`). |
 | Decals and cleanables | ✅ | A | 71%. |
 | Structures | 🟡 | A | 76% overall; furniture re-ported (4d5a8d6b). Closets at 98%. Beds and chairs at 48%. Musical instruments (`musician.dm` song playback) have 196 unmatched lines. |
 | Transit tubes | ✅ | A | 78%. |
-| Turfs | 🟡 | A | Floors at 71%, walls at 75%, `turf.dm` has 191 unmatched lines (mostly multi-z). |
+| Turfs | 🟡 | A | Floors at 71%, walls at 75%, `turf.dm` has 191 unmatched lines (mostly multi-z). Lava is re-ported against `lava.dm` (`burn_stuff` stripping fire-proofing and burning objects, the mob checks: flying, buckled, lava-proof suits, weather immunity; processing until nothing is left), and the plasma lava against `snowdin.dm`. |
 | Areas | 🟡 | A | 54%. |
 | Vehicles | ✅ | A | 65% by name. The riding component was checked against `riding.dm`: `handle_ride` (unbuckling the incapacitated on a timer, the diagonal double delay, held keys, `turf_check` one tile off allowed turfs, spacemove and gravity), `handle_vehicle_layer` with only a true layer overriding the default (so a direction "set to null" still gets it), `handle_vehicle_offsets` by rider index or for all, with `get_rider_dir` and riders left where they are for a direction their offsets leave out, `vehicle_moved` re-facing riders and re-layering however the vehicle moved, and `restore_position`. The human and cyborg riding (`riding/human`, `riding/cyborg`, `ride_check`, the offhands) are in `mobs/carrying.ts`. `account_limbs` and `forbid_turf_typecache` are never used in the original. |
 | Library | ✅ | R | `items/library.ts` against `lib_machines.dm` and the barcode scanner in `lib_items.dm`: the visitor console's filters by `input()` (sanitised, cancelling clears them) and paged archive search keeping its page; the librarian's console screens, checkouts with the original's displays (unrounded checkout and due dates, the due date adding minutes to deciseconds, overdue shown raw) and double sanitising, inventory, the archive's 250-a-page order list and order by SS13BN, upload by the scanned book's name with confirmation and alerts, the newscaster post with the book's name as its author, the six-second printer cooldown, the chaplain's chosen bible and posters, the emag needing it dense and the forbidden lore coming out on the next main menu; the scanner (the scanner kept once found), the binder with its wrench, and the barcode scanner needing a computer in every mode. Books, bookcases and the database were already in place. |
@@ -353,7 +353,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Mining equipment and lavaland | 🟡 | A | Equipment at 85%, lavaland at 87%, necropolis chests re-ported (bd46a85d). The hierophant club is ported with the Hierophant (`mining/hierophant.ts`) and the staff of storms with Legion. |
 | Shuttle consoles and the labour camp | 🟡 | A | The generic console (`shuttle/console.ts`, `computer.dm`) lists each destination it can dock at, Shuttle Locked and Request Authorization for admin-controlled consoles, the access, escaped and `no_destination_swap` refusals, and the emag; the pod console is unlocked at red alert. The labour camp's claim console and one-way console follow `laborstacker.dm` and `laborshuttle.dm` (the one-way console compares the dock's name with its id, so never refuses). The subtypes follow `syndicate.dm`, `ferry.dm` and `mine_items.dm`: the syndicate console held at base for twenty minutes after a declaration of war and marking its board moved, closed to silicons outside the Syndicate; the drop pod's one-way launch from CentCom; the ferry's firewall against emags, silicons kept out, and the request console's once-a-minute message to the admins with a Move Ferry link; the mining console warning each head revolutionary once. The white ship, pirate, hunter and caravan consoles are the generic console with their mapped destinations. The admin secrets' ferry, mining and labour shuttle moves go through `SSshuttle.toggleShuttle`. Difference: the syndicate board's challenge and moved state lives with the console, so a rebuilt console starts afresh. Covered by `test/nuclear_challenge.test.ts`. |
 | Radio and frequencies | 🟡 | A | Present. |
-| Wires (hacking) | 🟡 | A | `wires/airlock.dm` and `wires/autolathe.dm` done (cutting the autolathe's shock wire does nothing, as its case repeats `WIRE_HACK`). The emitter (`WIRE_ZAP` fires a pulse, `WIRE_HACK` toggles the mode), microwave (`WIRE_ACTIVATE`) and tesla coil (one randomized `WIRE_ZAP`) are done too. The particle accelerator's are done too. Still to check: chem grenade, radio, rnd, robot and syndicate bomb (has its own ad hoc wiring). |
+| Wires (hacking) | 🟡 | A | `wires/airlock.dm` and `wires/autolathe.dm` done (cutting the autolathe's shock wire does nothing, as its case repeats `WIRE_HACK`). The emitter (`WIRE_ZAP` fires a pulse, `WIRE_HACK` toggles the mode), microwave (`WIRE_ACTIVATE`) and tesla coil (one randomized `WIRE_ZAP`) are done too. The particle accelerator's are done too. The syndicate bomb's are done with the bomb (`machinery/syndicatebomb.ts`, against `syndicatebomb.dm` and `wires/syndicatebomb.dm`: the countdown with its beeps, try_detonate on break or destruction, the panel, wrench and welder, the payload cores (training with its scoring and rewiring, badmin and summon, the chemical core with its beakers, upgrades and splash), the detonator and the beacon). Still to check: chem grenade, radio, rnd and robot. |
 | Fields and shields | 🟡 | A | 33%. |
 | Assemblies and signallers | ✅ | A | 74%. |
 
@@ -448,7 +448,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/controllers | 54 | 14 | 648 | 16% |
 | code/controllers/configuration | 38 | 4 | 419 | 3% |
 | code/controllers/configuration/entries | 27 | 1 | 68 | 4% |
-| code/controllers/subsystem | 519 | 129 | 6822 | 30% |
+| code/controllers/subsystem | 519 | 131 | 6822 | 30% |
 | code/controllers/subsystem/processing | 31 | 4 | 159 | 12% |
 | code/datums | 551 | 181 | 4718 | 39% |
 | code/datums/actions | 10 | 0 | 40 | 0% |
@@ -472,7 +472,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/datums/traits | 67 | 2 | 394 | 5% |
 | code/datums/weather | 8 | 8 | 83 | 100% |
 | code/datums/weather/weather_types | 13 | 13 | 98 | 100% |
-| code/datums/wires | 118 | 84 | 888 | 74% |
+| code/datums/wires | 118 | 85 | 888 | 74% |
 | code/game | 289 | 90 | 2147 | 24% |
 | code/game/area | 38 | 20 | 342 | 54% |
 | code/game/area/areas | 6 | 5 | 32 | 84% |
@@ -490,7 +490,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/gamemodes/sandbox | 13 | 2 | 311 | 3% |
 | code/game/gamemodes/traitor | 9 | 0 | 83 | 0% |
 | code/game/gamemodes/wizard | 7 | 0 | 34 | 0% |
-| code/game/machinery | 899 | 691 | 9492 | 74% |
+| code/game/machinery | 899 | 694 | 9492 | 74% |
 | code/game/machinery/camera | 79 | 71 | 776 | 91% |
 | code/game/machinery/computer | 256 | 172 | 5635 | 34% |
 | code/game/machinery/computer/prisoner | 18 | 13 | 249 | 48% |
@@ -508,17 +508,17 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/mecha/equipment/weapons | 28 | 23 | 165 | 95% |
 | code/game/mecha/medical | 6 | 4 | 25 | 64% |
 | code/game/mecha/working | 17 | 11 | 108 | 62% |
-| code/game/objects | 153 | 74 | 1078 | 47% |
+| code/game/objects | 153 | 80 | 1078 | 50% |
 | code/game/objects/effects | 213 | 155 | 1262 | 73% |
 | code/game/objects/effects/decals | 21 | 15 | 125 | 87% |
 | code/game/objects/effects/decals/cleanable | 39 | 33 | 177 | 91% |
-| code/game/objects/effects/effect_system | 87 | 61 | 514 | 75% |
+| code/game/objects/effects/effect_system | 87 | 65 | 514 | 80% |
 | code/game/objects/effects/spawners | 35 | 35 | 320 | 100% |
 | code/game/objects/effects/temporary_visuals | 35 | 32 | 204 | 93% |
 | code/game/objects/effects/temporary_visuals/projectiles | 8 | 2 | 55 | 10% |
-| code/game/objects/items | 1100 | 871 | 9510 | 77% |
+| code/game/objects/items | 1100 | 873 | 9510 | 77% |
 | code/game/objects/items/circuitboards | 30 | 26 | 188 | 86% |
-| code/game/objects/items/devices | 310 | 231 | 2954 | 74% |
+| code/game/objects/items/devices | 310 | 232 | 2954 | 74% |
 | code/game/objects/items/devices/PDA | 67 | 28 | 983 | 28% |
 | code/game/objects/items/devices/radio | 66 | 40 | 556 | 57% |
 | code/game/objects/items/grenades | 76 | 70 | 668 | 94% |
@@ -541,7 +541,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/objects/structures/transit_tubes | 58 | 42 | 420 | 80% |
 | code/game/turfs | 109 | 31 | 777 | 45% |
 | code/game/turfs/openspace | 14 | 3 | 69 | 63% |
-| code/game/turfs/simulated | 105 | 59 | 911 | 57% |
+| code/game/turfs/simulated | 105 | 60 | 911 | 57% |
 | code/game/turfs/simulated/floor | 97 | 74 | 459 | 76% |
 | code/game/turfs/simulated/floor/plating | 41 | 28 | 184 | 66% |
 | code/game/turfs/simulated/wall | 40 | 26 | 356 | 75% |
@@ -633,9 +633,9 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/clothing/neck | 7 | 5 | 56 | 78% |
 | code/modules/clothing/outfits | 30 | 0 | 314 | 0% |
 | code/modules/clothing/shoes | 42 | 23 | 253 | 54% |
-| code/modules/clothing/spacesuits | 162 | 124 | 1314 | 84% |
+| code/modules/clothing/spacesuits | 162 | 125 | 1314 | 85% |
 | code/modules/clothing/suits | 57 | 46 | 379 | 84% |
-| code/modules/clothing/under | 32 | 28 | 271 | 79% |
+| code/modules/clothing/under | 32 | 29 | 271 | 84% |
 | code/modules/detectivework | 36 | 14 | 268 | 58% |
 | code/modules/discord | 6 | 0 | 100 | 0% |
 | code/modules/economy | 14 | 6 | 160 | 63% |
@@ -649,7 +649,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/food_and_drinks/drinks | 17 | 15 | 197 | 82% |
 | code/modules/food_and_drinks/drinks/drinks | 17 | 14 | 215 | 77% |
 | code/modules/food_and_drinks/food | 103 | 82 | 898 | 79% |
-| code/modules/food_and_drinks/food/snacks | 9 | 6 | 51 | 66% |
+| code/modules/food_and_drinks/food/snacks | 9 | 7 | 51 | 72% |
 | code/modules/food_and_drinks/kitchen_machinery | 129 | 102 | 1351 | 79% |
 | code/modules/food_and_drinks/recipes | 10 | 1 | 34 | 5% |
 | code/modules/games | 9 | 6 | 99 | 43% |
@@ -658,7 +658,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/holodeck | 61 | 58 | 463 | 85% |
 | code/modules/hydroponics | 191 | 131 | 2038 | 71% |
 | code/modules/hydroponics/beekeeping | 17 | 13 | 196 | 67% |
-| code/modules/hydroponics/grown | 83 | 71 | 666 | 93% |
+| code/modules/hydroponics/grown | 83 | 72 | 666 | 93% |
 | code/modules/jobs | 52 | 5 | 638 | 12% |
 | code/modules/jobs/job_types | 50 | 20 | 405 | 55% |
 | code/modules/keybindings | 17 | 0 | 276 | 0% |
@@ -672,7 +672,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/mining/laborcamp | 13 | 7 | 106 | 78% |
 | code/modules/mining/lavaland | 86 | 72 | 816 | 89% |
 | code/modules/mining/lavaland/ruins | 5 | 5 | 58 | 100% |
-| code/modules/mob | 253 | 33 | 2437 | 16% |
+| code/modules/mob | 253 | 34 | 2437 | 17% |
 | code/modules/mob/dead | 14 | 4 | 85 | 23% |
 | code/modules/mob/dead/new_player | 34 | 1 | 924 | 0% |
 | code/modules/mob/dead/observer | 72 | 22 | 693 | 38% |
@@ -685,7 +685,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/mob/living/carbon/alien/larva | 28 | 14 | 139 | 46% |
 | code/modules/mob/living/carbon/alien/special | 30 | 26 | 230 | 94% |
 | code/modules/mob/living/carbon/human | 263 | 83 | 4449 | 29% |
-| code/modules/mob/living/carbon/human/species_types | 267 | 27 | 1859 | 9% |
+| code/modules/mob/living/carbon/human/species_types | 267 | 28 | 1859 | 9% |
 | code/modules/mob/living/carbon/monkey | 70 | 40 | 831 | 68% |
 | code/modules/mob/living/silicon | 85 | 56 | 516 | 68% |
 | code/modules/mob/living/silicon/ai | 114 | 60 | 1278 | 52% |
@@ -718,7 +718,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/ninja | 13 | 9 | 97 | 59% |
 | code/modules/ninja/suit | 41 | 16 | 422 | 41% |
 | code/modules/ninja/suit/n_suit_verbs | 17 | 16 | 180 | 97% |
-| code/modules/paperwork | 166 | 123 | 1561 | 64% |
+| code/modules/paperwork | 166 | 125 | 1561 | 64% |
 | code/modules/photography | 10 | 1 | 143 | 15% |
 | code/modules/photography/camera | 26 | 14 | 293 | 32% |
 | code/modules/photography/photos | 30 | 23 | 192 | 77% |

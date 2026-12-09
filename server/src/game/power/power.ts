@@ -477,7 +477,7 @@ export class Cable extends Obj {
   override type = "/obj/structure/cable";
   override anchored = true;
   /** Underfloor */
-  level = 1;
+  override level = 1;
   /** Bitflag of the directions this cable links to */
   linkedDirs = 0;
   /** Used for the sprite */
@@ -875,7 +875,7 @@ function zoneName(z: string) {
 /** /obj/machinery/power/terminal: the underfloor wiring an APC or SMES connects to the grid through */
 export class Terminal extends PowerMachine {
   override type = "/obj/machinery/power/terminal";
-  level = 1;
+  override level = 1;
   master: PowerMachine | null = null;
 
   override initialize() {

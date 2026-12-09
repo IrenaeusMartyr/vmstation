@@ -1,6 +1,6 @@
 // /obj/item - stuff you can pick up. Toolboxes, ids, crayons, the clown's dignity
 import type { Overlay } from "@vmstation/shared";
-import { Obj, CAN_BE_HIT, type AnimalAttacker } from "./obj";
+import { Obj, CAN_BE_HIT, ON_FIRE, type AnimalAttacker } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import { escapeHtml, type Atom } from "./atom";
@@ -489,10 +489,58 @@ export class Item extends Obj {
     return lines;
   }
 
+  /** Set by game/obj_defense.ts: whether this user (a carbon) can pick up something burning */
+  static canHandleHot: (user: Mob) => boolean = () => true;
+  /** Set by game/obj_defense.ts: whether acid on what this user (a carbon) touches gets past their gloves */
+  static acidReachesHand: (user: Mob) => boolean = () => false;
+  /** Set by game/obj_defense.ts: five burn to the arm of the hand in use */
+  static burnActiveArm: (user: Mob) => void = () => {};
+
   override attackHand(user: Mob): boolean {
     // Picking things up. The original put this in attack_hand too so we're faithful
     if (this.anchored) return false;
+    if (this.resistanceFlags & ON_FIRE) {
+      if (Item.canHandleHot(user)) {
+        this.extinguish();
+        user.toChat(`<span class='notice'>You put out the fire on ${escapeHtml(this.name)}.</span>`);
+      } else {
+        user.toChat(`<span class='warning'>You burn your hand on ${escapeHtml(this.name)}!</span>`);
+        Item.burnActiveArm(user);
+        return false;
+      }
+    }
+    // so we can still remove the clothes on us that have acid.
+    if (this.acidLevel > 20 && !this.loc?.isType("/mob") && Item.acidReachesHand(user)) {
+      user.toChat(`<span class='warning'>The acid on ${escapeHtml(this.name)} burns your hand!</span>`);
+      Item.burnActiveArm(user);
+    }
     return user.putInActiveHand(this, true);
+  }
+
+  /** "\an [name]": no article before a proper name */
+  private anName() {
+    return /^[A-Z]/.test(this.name) ? this.name : `${/^[aeiou]/i.test(this.name) ? "an" : "a"} ${this.name}`;
+  }
+
+  /** burn(): it leaves ash behind */
+  override burn() {
+    if (this.destroyed) return;
+    const T = this.getTurf();
+    const ashType = this.wClass === WEIGHT_CLASS_HUGE || this.wClass === WEIGHT_CLASS_GIGANTIC ? "/obj/effect/decal/cleanable/ash/large" : "/obj/effect/decal/cleanable/ash";
+    const A = world.spawn(ashType, T);
+    A.desc += `\nLooks like this used to be ${this.anName()} some time ago.`;
+    super.burn();
+  }
+
+  /** acid_melt(): it leaves a molten lump behind */
+  override acidMelt() {
+    if (this.destroyed) return;
+    const T = this.getTurf();
+    const MO = world.spawn("/obj/effect/decal/cleanable/molten_object", T);
+    MO.pixelX = Math.floor(Math.random() * 33) - 16;
+    MO.pixelY = Math.floor(Math.random() * 33) - 16;
+    MO.desc = `Looks like this was ${this.anName()} some time ago.`;
+    super.acidMelt();
   }
   /** attack_hulk(): items aren't smashed */
   override attackHulk(_user: Mob, _doesAttackAnimation = false): boolean {

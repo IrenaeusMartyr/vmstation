@@ -66,12 +66,12 @@ export class GeigerCounter extends Item {
     this.currentTickAmount += amount;
     this.updateIcon();
   }
-  level() {
+  countLevel() {
     const r = this.radiationCount;
     return r <= RAD_LEVEL_NORMAL ? 1 : r <= RAD_LEVEL_MODERATE ? 2 : r <= RAD_LEVEL_HIGH ? 3 : r <= RAD_LEVEL_CRITICAL ? 4 : 5;
   }
   override updateIconState() {
-    this.iconState = !this.scanning ? "geiger_off" : this.emagged ? "geiger_on_emag" : `geiger_on_${this.level()}`;
+    this.iconState = !this.scanning ? "geiger_off" : this.emagged ? "geiger_on_emag" : `geiger_on_${this.countLevel()}`;
   }
   override examine(user: Mob) {
     const out = super.examine(user);

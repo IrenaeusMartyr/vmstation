@@ -6,6 +6,7 @@
 // ground around it into a chasm five seconds later. Necropolis chests hold one item from their table, and the
 // megafauna chests hold their boss's loot (with a trophy if a kinetic crusher did the killing).
 // The loot items themselves are ported with the rest of lavaland's equipment.
+import type { ArmorType } from "../../engine/obj";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -157,7 +158,7 @@ export class Tendril extends Spawner {
     world.spawn("/obj/structure/closet/crate/necropolis/tendril", this.loc);
     this.qdel();
   }
-  override objDestruction(_damageType: string) {
+  override objDestruction(_damageFlag: ArmorType | null) {
     this.deconstruct(false);
   }
   override destroy() {

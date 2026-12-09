@@ -21,7 +21,7 @@ import { siloOf } from "./silo";
 import { getAccount, charge } from "../economy";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
-import { prob, pick } from "../util";
+import { prob, pick, rand } from "../util";
 import { PENDING_CAVES } from "./lavaland_gen";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -87,6 +87,17 @@ export class Ore extends Stack {
   refinedType: string | null = null;
   points = 0;
   override maxAmount = 50;
+  /** fire_act(): some of it is smelted where it lies */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    const r = super.fireAct(exposedTemperature, exposedVolume);
+    if (!this.refinedType) return r;
+    const probability = rand(0, 100) / 100;
+    const burnValue = probability * this.amount;
+    const amountrefined = Math.round(burnValue);
+    if (amountrefined >= 1) world.spawn(this.refinedType, this.getTurf(), { amount: amountrefined });
+    this.qdel();
+    return r;
+  }
 }
 
 /** ore_values: credits per ore, by material */

@@ -112,7 +112,7 @@ export class Match extends Item {
     SSobj.processing.delete(this);
   }
 
-  extinguish() {
+  override extinguish() {
     this.matchburnout();
   }
 
@@ -231,7 +231,7 @@ export class Cigarette extends Clothing {
     refreshHolder(this);
   }
 
-  extinguish() {
+  override extinguish() {
     if (!this.lit) return;
     this.name = this.name.slice(4);
     this.attackVerb = null;
@@ -487,7 +487,7 @@ export class Lighter extends Item {
     this.updateIcon();
   }
 
-  extinguish() {
+  override extinguish() {
     this.setLit(false);
   }
 

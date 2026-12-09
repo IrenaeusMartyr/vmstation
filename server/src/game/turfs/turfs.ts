@@ -7,7 +7,9 @@ import { MovementType, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
-import { HULK_SHOUTS } from "../../engine/obj";
+import { HULK_SHOUTS, Obj, LAVA_PROOF, INDESTRUCTIBLE, ON_FIRE, FLAMMABLE, FIRE_PROOF } from "../../engine/obj";
+import { SSobj } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, initial, isSubtype } from "../../engine/typetree";
 import type { Atom } from "../../engine/atom";
@@ -1072,7 +1074,10 @@ export class Mineral extends ClosedTurf implements Smoothable {
   }
 }
 
-/** lava. don't. */
+/** clothing_flags LAVAPROTECT */
+const LAVAPROTECT = 1 << 0;
+
+/** lava. don't. (lava.dm) */
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
   /** lava/ex_act(): only what's in the lava is hit */
@@ -1080,32 +1085,74 @@ export class Lava extends OpenTurf {
     this.contentsExplosion(severity, target);
   }
   override footstep: string | null = "lava";
-  override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
+  /** acid_act(): nothing */
+  override acidAct(_acidpwr: number, _acidVolume: number) {
+    return false;
+  }
+  /** Entered(): what comes in burns, and it keeps burning while anything is in it */
+  override entered(thing: Movable, oldLoc: Atom | null) {
     super.entered(thing, oldLoc);
-    this.burnStuff(thing);
+    if (this.burnStuff(thing)) SSobj.processing.add(this);
+  }
+  /** Exited(): a mob leaving for somewhere that isn't lava and isn't alight has its fire overlay redrawn */
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (thing instanceof Living && !(newLoc instanceof Lava) && !thing.onFire) thing.updateIcon();
   }
   /** hitby(): what lands in it burns */
   override hitby(AM: Movable): boolean {
-    this.burnStuff(AM);
+    if (this.burnStuff(AM)) SSobj.processing.add(this);
     return false;
+  }
+  process() {
+    if (!this.burnStuff()) return PROCESS_KILL;
+    return undefined;
   }
   /** is_safe(): a catwalk or a stone tile that hasn't fallen keeps what's on it from burning */
   isSafe(): boolean {
     return this.contents.some((c) => c.isType("/obj/structure/lattice/catwalk") || (c.isType("/obj/structure/stone_tile") && !(c as Atom & { fallen?: boolean }).fallen));
   }
-  burnStuff(thing: Movable) {
-    if (this.isSafe()) return;
-    if (thing.throwing) return;
-    if (thing instanceof Living) {
-      if (thing.hasTrait(Trait.Lavaproof) || thing.hasTrait(Trait.ResistHeat)) return;
-      if (thing.movementType & MovementType.Flying) return;
-      thing.adjustFireLoss(20);
-      thing.adjustFireStacks(20);
-      thing.igniteMob();
-      thing.toChat("<span class='userdanger'>You're burning in the lava!</span>");
-    } else if ((thing as any).resistanceFlags !== undefined && !((thing as any).resistanceFlags & 1)) {
-      if (prob(30)) thing.qdel();
+  /** burn_stuff(): everything in it, or just what came in; true while there's something it can burn */
+  burnStuff(AM: Movable | null = null): boolean {
+    let burning = false;
+    if (this.isSafe()) return false;
+    for (const thing of AM ? [AM] : [...this.contents]) {
+      if (thing instanceof Obj) {
+        const O = thing;
+        if (O.resistanceFlags & (LAVA_PROOF | INDESTRUCTIBLE) || O.throwing) continue;
+        burning = true;
+        if (O.resistanceFlags & ON_FIRE) continue;
+        // Even fireproof things burn up in lava
+        if (!(O.resistanceFlags & FLAMMABLE)) O.resistanceFlags |= FLAMMABLE;
+        if (O.resistanceFlags & FIRE_PROOF) O.resistanceFlags &= ~FIRE_PROOF;
+        // obj with 100% fire armor still get slowly burned away.
+        if ((O.armor?.fire ?? 0) > 50) O.armor = { ...O.armor, fire: 50 };
+        O.fireAct(10000, 1000);
+      } else if (thing instanceof Living) {
+        burning = true;
+        const L = thing;
+        // YOU'RE FLYING OVER IT
+        if (L.movementType & MovementType.Flying) continue;
+        const buckleCheck = L.buckledTo;
+        if (buckleCheck instanceof Obj) {
+          if (buckleCheck.resistanceFlags & LAVA_PROOF) continue;
+        } else if (buckleCheck instanceof Living && buckleCheck.weatherImmunities.includes("lava")) continue;
+        if (!L.onFire) L.updateIcon();
+        // a carbon in a lava-proof suit and helmet: the original returns here, leaving the rest unburnt
+        const worn = (L as Living & { slots?: Partial<Record<string, (Item & { clothingFlags?: number }) | null>> }).slots;
+        const S = worn?.wear_suit;
+        const H = worn?.head;
+        if (S && H && (S.clothingFlags ?? 0) & LAVAPROTECT && (H.clothingFlags ?? 0) & LAVAPROTECT) return burning;
+        if (L.weatherImmunities.includes("lava")) continue;
+        L.adjustFireLoss(20);
+        // mobs turning into object corpses could get deleted here.
+        if (!L.destroyed) {
+          L.adjustFireStacks(20);
+          L.igniteMob();
+        }
+      }
     }
+    return burning;
   }
 }
 

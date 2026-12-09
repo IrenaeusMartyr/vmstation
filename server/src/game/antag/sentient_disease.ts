@@ -258,12 +258,7 @@ const ACTION_TRIGGERS: Record<string, (D: SentientDisease) => boolean> = {
   "/datum/action/cooldown/disease_infect": (D) => {
     const H = D.followingHost;
     if (!(H instanceof Human)) return false;
-    // get_equipped_items(): everything worn, pockets excepted
-    const worn = ["back", "wear_mask", "neck", "head", "handcuffed", "legcuffed", "belt", "ears", "glasses", "gloves", "shoes", "wear_id", "wear_suit", "w_uniform"];
-    for (const slot of worn) {
-      const O = (H.slots as Record<string, Item | null | undefined>)[slot];
-      if (O) addInfective(O, D.diseaseTemplate, 300);
-    }
+    for (const O of H.getEquippedItems()) addInfective(O, D.diseaseTemplate, 300);
     // No shoes? Infect the floor
     if (!H.slots.shoes) {
       const T = H.getTurf();

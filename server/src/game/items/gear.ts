@@ -362,6 +362,14 @@ export class PaperBin extends Item {
     }
     return super.attackBy(item, user);
   }
+  /** fire_act(): the paper goes up first */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    if (this.totalPaper) {
+      this.totalPaper = 0;
+      this.iconState = "paper_bin0";
+    }
+    return super.fireAct(exposedTemperature, exposedVolume);
+  }
 }
 
 // ---- energy swords + friends (transforming weapons) ----

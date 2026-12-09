@@ -74,8 +74,9 @@ export class Candle extends Item {
     return true;
   }
 
-  extinguish() {
+  override extinguish() {
     this.putOutCandle();
+    super.extinguish();
   }
 
   process() {

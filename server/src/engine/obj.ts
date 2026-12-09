@@ -4,6 +4,7 @@ import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
 import type { Atom } from "./atom";
+import type { Overlay } from "@vmstation/shared";
 import { initial } from "./typetree";
 import { world } from "./world";
 import { CLICK_CD_MELEE, Intent } from "./mob";
@@ -31,6 +32,13 @@ export const UNACIDABLE = 16;
 export const ACID_PROOF = 32;
 export const INDESTRUCTIBLE = 64;
 export const FREEZE_PROOF = 128;
+
+/** The armour datum's ratings */
+const ARMOR_RATINGS: readonly ArmorType[] = ["melee", "bullet", "laser", "energy", "bomb", "bio", "rad", "fire", "acid"];
+/** GLOB.fire_overlay */
+export const FIRE_OVERLAY: Overlay = { icon: "icons/effects/fire", state: "fire" };
+/** GLOB.acid_overlay */
+export const ACID_OVERLAY: Overlay = { icon: "icons/effects/effects", state: "acid" };
 
 // obj_flags
 export const EMAGGED = 1;
@@ -92,6 +100,14 @@ export class Obj extends Movable {
   objIntegrity = -1;
   integrityFailure = 0;
   armor: Partial<Record<ArmorType, number>> | null = null;
+  /** level: 1 for things laid under the floor, which fire can't reach while it's intact */
+  level = 2;
+  /** acid_level: how much acid is on it */
+  acidLevel = 0;
+  /** SSfire_burning.processing: what's on fire */
+  static readonly burning = new Set<Obj>();
+  /** SSacid.processing: what has acid on it */
+  static readonly acidProcessing = new Set<Obj>();
   /** At what brute force do hits even register */
   damageDeflection = 0;
   /** What this is made of, path -> amount. Used by recycling and autolathes */
@@ -158,9 +174,9 @@ export class Obj extends Movable {
     return this.checkAccessList(user.getAccess());
   }
 
-  /** tesla_zap(), set by power/singularity.ts */
   /** explosion(), set by game/explosion (engine code can't import it) */
   static explosion: (epicenter: Atom | null, dev: number, heavy: number, light: number, flash?: number | null, adminlog?: boolean, ignorecap?: boolean, flame?: number | null, silent?: boolean, smoke?: boolean) => void = () => {};
+  /** tesla_zap(), set by power/singularity.ts */
   static teslaZap: (source: Atom, range: number, power: number, flags: number, shocked: Set<Atom>) => number = () => 0;
 
   /** tesla_act(): hit by a tesla bolt, it bounces on at half the power */
@@ -186,9 +202,12 @@ export class Obj extends Movable {
 
   /** Take damage. Returns how much was actually taken */
   takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true): number {
+    // taking damage after deletion
+    if (this.destroyed) return 0;
     // Explosions, fire and acid wear things down silently (they pass sound_effect = 0 in the original)
     if (sound && flag !== "bomb" && flag !== "fire" && flag !== "acid") this.playAttackSound(amount, damageType);
-    if (this.resistanceFlags & INDESTRUCTIBLE) return 0;
+    // Already at nothing: it's being destroyed, and isn't destroyed twice
+    if (this.resistanceFlags & INDESTRUCTIBLE || this.objIntegrity <= 0) return 0;
     if (amount < this.damageDeflection && damageType === "brute") return 0;
     // No damage flag, no armour
     const armor = flag ? (this.armor?.[flag] ?? 0) : 0;
@@ -197,7 +216,7 @@ export class Obj extends Movable {
     if (!(dealt > 0)) return 0;
     this.objIntegrity = Math.max(0, this.objIntegrity - dealt);
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
-    if (this.objIntegrity <= 0) this.objDestruction(damageType);
+    if (this.objIntegrity <= 0) this.objDestruction(flag);
     return dealt;
   }
 
@@ -288,10 +307,80 @@ export class Obj extends Movable {
   /** Integrity hit integrityFailure. override for "broken but not gone" states */
   objBreak() {}
 
-  /** Integrity hit 0 */
-  objDestruction(damageType: string) {
-    world.events.emit("objDestroyed", this, damageType);
+  /** obj_destruction(): integrity hit 0; acid melts it, fire burns it, anything else breaks it apart */
+  objDestruction(damageFlag: ArmorType | null) {
+    world.events.emit("objDestroyed", this, damageFlag);
+    if (damageFlag === "acid") this.acidMelt();
+    else if (damageFlag === "fire") this.burn();
+    else this.deconstruct(false);
+  }
+
+  /** acid_act(): acid builds up on it, to three hundred times its strength */
+  override acidAct(acidpwr: number, acidVolume: number): boolean {
+    if (this.resistanceFlags & UNACIDABLE || !acidVolume) return false;
+    if (!this.acidLevel) {
+      Obj.acidProcessing.add(this);
+      this.addOverlay(ACID_OVERLAY);
+    }
+    // so we cannot use huge amounts of weak acids to do as well as strong acids.
+    const acidCap = acidpwr * 300;
+    if (this.acidLevel < acidCap) this.acidLevel = Math.min(this.acidLevel + acidpwr * acidVolume, acidCap);
+    return true;
+  }
+
+  /**
+   * acid_processing(): the acid eats the armour and the thing, then some of it is used up. The original loops over
+   * the armour's ratings other than acid and fire, lowering all of them each time
+   */
+  acidProcessing(): boolean {
+    if (!(this.resistanceFlags & ACID_PROOF)) {
+      const loss = Math.round(Math.sqrt(this.acidLevel) * 0.1);
+      const armor: Partial<Record<ArmorType, number>> = { ...this.armor };
+      for (const armourValue of ARMOR_RATINGS) {
+        if (armourValue === "acid" || armourValue === "fire") continue;
+        for (const rating of ARMOR_RATINGS) armor[rating] = (armor[rating] ?? 0) - loss;
+      }
+      this.armor = armor;
+      if (Math.random() < 0.33) this.playSound("sound/items/welder.ogg", 150, true);
+      this.takeDamage(Math.min(1 + Math.round(Math.sqrt(this.acidLevel) * 0.3), 300), "burn", "acid", false);
+    }
+    this.acidLevel = Math.max(this.acidLevel - (5 + 3 * Math.round(Math.sqrt(this.acidLevel))), 0);
+    return this.acidLevel > 0;
+  }
+
+  /** acid_melt(): destroyed by acid */
+  acidMelt() {
+    Obj.acidProcessing.delete(this);
     this.deconstruct(false);
+  }
+
+  /** fire_act(): burnt a little (not under an intact floor), and set alight if it's flammable */
+  override fireAct(exposedTemperature: number, exposedVolume: number): boolean | void {
+    super.fireAct(exposedTemperature, exposedVolume);
+    const T = this.loc;
+    // fire can't damage things hidden below the floor.
+    if (T?.isTurf() && (T as Atom & { intact?: boolean }).intact && this.level === 1) return;
+    if (exposedTemperature && !(this.resistanceFlags & FIRE_PROOF)) this.takeDamage(Math.max(0, Math.min(0.02 * exposedTemperature, 20)), "burn", "fire", false);
+    if (!(this.resistanceFlags & ON_FIRE) && this.resistanceFlags & FLAMMABLE && !(this.resistanceFlags & FIRE_PROOF)) {
+      this.resistanceFlags |= ON_FIRE;
+      Obj.burning.add(this);
+      this.addOverlay(FIRE_OVERLAY);
+      return true;
+    }
+  }
+
+  /** burn(): destroyed by fire */
+  burn() {
+    if (this.resistanceFlags & ON_FIRE) Obj.burning.delete(this);
+    this.deconstruct(false);
+  }
+
+  /** extinguish(): no longer on fire */
+  extinguish() {
+    if (!(this.resistanceFlags & ON_FIRE)) return;
+    this.resistanceFlags &= ~ON_FIRE;
+    this.cutOverlay(FIRE_OVERLAY);
+    Obj.burning.delete(this);
   }
 
   /**

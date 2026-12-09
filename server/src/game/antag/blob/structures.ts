@@ -266,7 +266,8 @@ export class BlobStructure extends Structure {
   }
 
   /** extinguish(): water and foam */
-  extinguish() {
+  override extinguish() {
+    super.extinguish();
     this.overmind?.blobstrain.extinguishReaction(this);
   }
 
@@ -337,7 +338,7 @@ export class BlobStructure extends Structure {
     if (amount < DAMAGE_PRECISION) return 0;
     this.objIntegrity = Math.max(this.objIntegrity - amount, 0);
     if (this.objIntegrity <= 0) {
-      this.blobDestruction(flag);
+      this.objDestruction(flag);
       return amount;
     }
     this.updateIcon();
@@ -348,16 +349,11 @@ export class BlobStructure extends Structure {
   /** Something that has to happen whenever the blob survives damage (the core updates the overmind's HUD) */
   afterDamage() {}
 
-  /** obj_destruction(): the strain reacts, then the blob is gone */
-  blobDestruction(flag: ArmorType | null) {
-    this.overmind?.blobstrain.deathReaction(this, flag);
-    if (this.destroyed) return;
-    world.events.emit("objDestroyed", this, flag);
-    this.deconstruct(false);
-  }
 
-  override objDestruction(damageType: string) {
-    this.blobDestruction(damageType === "burn" ? "fire" : null);
+  /** obj_destruction(): the strain reacts, then it goes the way of any obj */
+  override objDestruction(damageFlag: ArmorType | null) {
+    this.overmind?.blobstrain.deathReaction(this, damageFlag);
+    super.objDestruction(damageFlag);
   }
 
   /** change_to(): replace this blob with another type, keeping the controller and facing */

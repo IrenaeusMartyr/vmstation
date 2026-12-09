@@ -1,158 +1,301 @@
-// The syndicate bomb. Ported from game/machinery/syndicatebomb.dm and datums/wires/syndicatebomb.dm: wrench it
-// down, set a timer (90 seconds minimum), and run. Defusing means opening the panel and working out which of
-// five randomised wires does what: cut the boom wire and it goes off at once, pulse the delay wire for thirty
-// more seconds, pulse proceed and it gets angrier. Cut every wire and the payload can be pried out
+// The syndicate bomb, its payloads and the big red button (game/machinery/syndicatebomb.dm), and its wires
+// (datums/wires/syndicatebomb.dm): wrench it down, set a timer of at least ninety seconds and start it; defusing it
+// means opening the panel and working out which of five shuffled wires does what
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import type { ArmorType } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
 import { Machinery } from "./machinery";
 import { SSfastprocess } from "../../controllers/subsystems";
-import { PROCESS_KILL } from "../../controllers/master";
-import { openUI, updateUIs, type UIHost } from "../ui";
+import { Wires, isWireTool, WIRE_BOOM, WIRE_UNBOLT, WIRE_ACTIVATE, WIRE_DELAY, WIRE_PROCEED } from "../wires";
 import { explosion } from "../explosion";
 import { messageAdmins } from "../announce";
-import { Observer } from "../mobs/observer";
-import { shuffle } from "../util";
+import { notifyGhosts } from "../mobs/observer";
+import { Living } from "../mobs/living";
+import { Countdown } from "../effects/countdown";
+import { spawnAndRandomWalk } from "../util";
+import { chemSplash } from "../reagents/chem_splash";
+import { Reagents } from "../reagents/holder";
+import { SlimeExtract } from "../research/xenobiology";
+import { prompts } from "../input";
+import { logBomber } from "../../admin/secrets_logs";
+import { keyName, areaCoord } from "../investigate";
 import { log, LogCategory } from "../../log";
+import { addFingerprint } from "../forensics";
 
 const e = escapeHtml;
-const WIRES = ["boom", "unbolt", "activate", "delay", "proceed"] as const;
-type Wire = (typeof WIRES)[number];
-const COLORS = ["red", "blue", "green", "yellow", "orange", "brown", "gold", "gray", "cyan", "navy", "purple", "pink"];
+/** BUTTON_COOLDOWN: cant delay the bomb forever */
+const BUTTON_COOLDOWN = 60;
+/** BUTTON_DELAY: five seconds */
+const BUTTON_DELAY = 50;
 
-export class Bombcore extends Item {
-  override type = "/obj/item/bombcore";
-  rangeHeavy = 3;
-  rangeMedium = 9;
-  rangeLight = 17;
-  rangeFlame = 17;
-  adminlog: string | null = null;
-  /** A little boom chains a big boom */
-  override exAct() {
-    this.detonate();
+/** A typetree path var: a { $type } object or a plain string */
+function pathVar(type: string, name: string): string | null {
+  const v = initial<unknown>(type, name);
+  if (!v) return null;
+  if (typeof v === "string") return v;
+  return (v as { $type?: string }).$type ?? null;
+}
+
+/** A held container's reagents */
+const reagentsOf = (I: Item) => (I as Item & { reagents?: Reagents | null }).reagents ?? null;
+
+/** log_bomber(): the bombers log and the game log */
+function bomberLog(user: Mob | null, details: string, bomb: Atom | null, additional = "") {
+  const message = `${details}${bomb ? ` ${bomb.name} at ${areaCoord(bomb)}` : ""}${additional ? ` ${additional}` : ""}`;
+  log(LogCategory.Game, `${keyName(user)} ${message}`);
+  logBomber(`${keyName(user)} ${message}`);
+}
+
+/** /datum/wires/syndicatebomb */
+class SyndicateBombWires extends Wires {
+  override holderType = "/obj/machinery/syndicatebomb";
+  override randomize = true;
+  constructor(private readonly B: SyndicateBomb) {
+    super(B, [WIRE_BOOM, WIRE_UNBOLT, WIRE_ACTIVATE, WIRE_DELAY, WIRE_PROCEED]);
+    this.setup();
   }
-  detonate() {
-    if (this.adminlog) {
-      messageAdmins(this.adminlog);
-      log(LogCategory.Game, this.adminlog);
-    }
-    const holder = this.loc;
-    // Training bombs only make a noise
-    if (this.isType("/obj/item/bombcore/training")) {
-      this.visibleMessage("<span class='notice'>The training bomb lets out a sad little buzz. You failed!</span>");
-      this.playSound("sound/machines/buzz-sigh.ogg", 30, true);
-      return;
-    }
-    explosion(this.getTurf() ?? this, this.rangeHeavy, this.rangeMedium, this.rangeLight, this.rangeFlame);
-    if (holder instanceof SyndicateBomb) holder.qdel();
-    this.qdel();
+  override interactable(_user: Mob) {
+    return this.B.openPanel;
   }
-  defuse() {
-    if (this.isType("/obj/item/bombcore/training")) this.visibleMessage("<span class='notice'>The training bomb chirps happily. Defused!</span>");
+  override onPulse(wire: string) {
+    const B = this.B;
+    switch (wire) {
+      case WIRE_BOOM:
+        if (B.active) {
+          B.visibleMessage("<span class='danger'>An alarm sounds! It's go-</span>");
+          B.explodeNow = true;
+          this.tellAdmins(B);
+        } else B.visibleMessage("<span class='notice'>Nothing happens.</span>");
+        break;
+      case WIRE_UNBOLT:
+        B.visibleMessage("<span class='notice'>The bolts spin in place for a moment.</span>");
+        break;
+      case WIRE_DELAY:
+        if (B.delayedbig) B.visibleMessage("<span class='notice'>Nothing happens.</span>");
+        else {
+          B.visibleMessage("<span class='notice'>The bomb chirps.</span>");
+          B.playSound("sound/machines/chime.ogg", 30, true);
+          B.detonationTimer = (B.detonationTimer ?? 0) + 300;
+          if (B.active) B.delayedbig = true;
+        }
+        break;
+      case WIRE_PROCEED: {
+        B.visibleMessage("<span class='danger'>The bomb buzzes ominously!</span>");
+        B.playSound("sound/machines/buzz-sigh.ogg", 30, true);
+        const seconds = B.secondsRemaining();
+        // Long fuse bombs can suddenly become more dangerous if you tinker with them.
+        if (seconds >= 61) B.detonationTimer = world.time + 600;
+        else if (seconds >= 21) B.detonationTimer = (B.detonationTimer ?? 0) - 100;
+        // Both to prevent negative timers and to have a little mercy.
+        else if (seconds >= 11) B.detonationTimer = world.time + 100;
+        break;
+      }
+      case WIRE_ACTIVATE:
+        if (!B.active) {
+          B.visibleMessage("<span class='danger'>You hear the bomb start ticking!</span>");
+          B.activate();
+          B.updateIcon();
+        } else if (B.delayedlittle) B.visibleMessage("<span class='notice'>Nothing happens.</span>");
+        else {
+          B.visibleMessage("<span class='notice'>The bomb seems to hesitate for a moment.</span>");
+          B.detonationTimer = (B.detonationTimer ?? 0) + 100;
+          B.delayedlittle = true;
+        }
+        break;
+    }
+  }
+  override onCut(wire: string, mend: boolean) {
+    const B = this.B;
+    switch (wire) {
+      case WIRE_BOOM:
+      case WIRE_PROCEED:
+        if (!mend && B.active) {
+          B.visibleMessage("<span class='danger'>An alarm sounds! It's go-</span>");
+          B.explodeNow = true;
+          this.tellAdmins(B);
+        }
+        break;
+      case WIRE_UNBOLT:
+        if (!mend && B.anchored) {
+          B.visibleMessage("<span class='notice'>The bolts lift out of the ground!</span>");
+          B.playSound("sound/effects/stealthoff.ogg", 30, true);
+          B.anchored = false;
+        }
+        break;
+      case WIRE_ACTIVATE:
+        if (!mend && B.active) {
+          B.visibleMessage("<span class='notice'>The timer stops! The bomb has been defused!</span>");
+          B.active = false;
+          B.delayedlittle = false;
+          B.delayedbig = false;
+          B.updateIcon();
+        }
+        break;
+    }
+  }
+  tellAdmins(B: SyndicateBomb) {
+    if (B.isType("/obj/machinery/syndicatebomb/training")) return;
+    const T = B.getTurf();
+    log(LogCategory.Game, `${B.name} was detonated via boom wire at ${areaCoord(T)}.`);
+    messageAdmins(`A ${e(B.name)} was detonated via boom wire at ${areaCoord(T)}.`);
   }
 }
 
-export class SyndicateBomb extends Machinery implements UIHost {
+export class SyndicateBomb extends Machinery {
   override type = "/obj/machinery/syndicatebomb";
+  override anchored = false;
+  override density = false;
+  override speedProcess = true;
   minimumTimer = 90;
   timerSet = 90;
   maximumTimer = 60000;
   canUnanchor = true;
+  /** are the wires exposed? */
   openPanel = false;
+  /** is the bomb counting down? */
   active = false;
   payload: Bombcore | null = null;
-  delayedBig = false;
-  delayedLittle = false;
-  nextBeep = 0;
-  detonationTimer = 0;
+  beepsound = "sound/items/timer.ogg";
+  /** delay wire pulsed? */
+  delayedbig = false;
+  /** activation wire pulsed? */
+  delayedlittle = false;
+  countdown: Countdown | null = null;
+  nextBeep: number | null = null;
+  detonationTimer: number | null = null;
   explodeNow = false;
-  /** This bomb's wire order, shuffled per bomb (randomize = TRUE) */
-  wireOrder: Wire[] = shuffle([...WIRES]);
-  colors: string[] = shuffle([...COLORS]).slice(0, WIRES.length);
-  cut = new Set<Wire>();
-  uiSize: [number, number] = [380, 320];
-  get uiKind() {
-    return this.openPanel ? "airlock_wires" : "browse";
-  }
-  override initialize() {
-    super.initialize();
-    const payload = this.isType("/obj/machinery/syndicatebomb/empty") ? null : this.isType("/obj/machinery/syndicatebomb/training") ? "/obj/item/bombcore/training" : "/obj/item/bombcore";
-    if (payload) this.payload = world.spawn<Bombcore>(payload, this);
-    this.updateIcon();
-  }
-  override updateIconState() {
-    this.iconState = `syndicate-bomb${this.active ? "-active" : "-inactive"}${this.openPanel ? "-wires" : ""}`;
-  }
-  secondsRemaining() {
-    return this.active ? Math.max(0, Math.round((this.detonationTimer - world.time) / 10)) : this.timerSet;
-  }
-  override examine(user: Mob) {
-    const out = super.examine(user);
-    out.push(`A digital display on it reads "${this.secondsRemaining()}".`);
-    return out;
-  }
+  wires: SyndicateBombWires | null = null;
+
+  /** try_detonate(): the payload goes off if it's still inside and the bomb is live */
   tryDetonate(ignoreActive = false) {
     const ok = !!this.payload && this.payload.loc === this && (this.active || ignoreActive);
     if (ok) this.payload!.detonate();
     return ok;
   }
-  activate() {
-    this.active = true;
-    SSfastprocess.processing.add(this);
-    this.nextBeep = world.time + 10;
-    this.detonationTimer = world.time + this.timerSet * 10;
-    this.playSound("sound/machines/click.ogg", 30, true);
-    for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>A ${e(this.name)} has been activated at ${e(this.getTurf()?.area.name ?? "somewhere")}!</span>`);
-    this.updateIcon();
+
+  override objBreak() {
+    if (!this.tryDetonate()) super.objBreak();
   }
+  override objDestruction(damageFlag: ArmorType | null) {
+    if (!this.tryDetonate()) super.objDestruction(damageFlag);
+  }
+
   override process() {
     if (!this.active) {
-      this.payload?.defuse();
-      return PROCESS_KILL;
+      SSfastprocess.processing.delete(this);
+      this.detonationTimer = null;
+      this.nextBeep = null;
+      this.countdown?.stop();
+      if (this.payload && this.payload.loc === this) this.payload.defuse();
+      return undefined;
     }
-    if (this.nextBeep <= world.time) {
+    if (this.nextBeep !== null && this.nextBeep <= world.time) {
       const s = this.secondsRemaining();
-      this.playSound("sound/items/timer.ogg", s <= 5 ? 50 : s <= 10 ? 40 : s <= 15 ? 30 : s <= 20 ? 20 : s <= 25 ? 10 : 5, false);
+      const volume = s >= 0 && s <= 5 ? 50 : s <= 10 ? 40 : s <= 15 ? 30 : s <= 20 ? 20 : s <= 25 ? 10 : 5;
+      this.getTurf()?.playSound(this.beepsound, volume, false);
       this.nextBeep = world.time + 10;
     }
-    if (this.detonationTimer <= world.time || this.explodeNow) {
+    if (this.active && ((this.detonationTimer ?? 0) <= world.time || this.explodeNow)) {
       this.active = false;
-      this.timerSet = 90;
+      this.timerSet = initial<number>(this.type, "timerSet") ?? 90;
       this.updateIcon();
       this.tryDetonate(true);
-      return PROCESS_KILL;
     }
-    updateUIs(this);
+    return undefined;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wrench") && this.canUnanchor) {
+
+  override initialize() {
+    super.initialize();
+    this.wires = new SyndicateBombWires(this);
+    const payload = pathVar(this.type, "payload");
+    if (payload) this.payload = world.spawn<Bombcore>(payload, this);
+    this.updateIcon();
+    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/syndicatebomb", null);
+    this.countdown.name = "syndicate bomb countdown";
+    this.countdown.attach(this);
+    this.countdown.getValue = () => (this.active ? this.secondsRemaining() : null);
+    SSfastprocess.processing.delete(this);
+    if (this.isType("/obj/machinery/syndicatebomb/empty")) this.wires.cutAll();
+  }
+
+  override destroy() {
+    this.wires?.destroy();
+    this.wires = null;
+    this.countdown?.qdel();
+    this.countdown = null;
+    SSfastprocess.processing.delete(this);
+    super.destroy();
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`A digital display on it reads "${this.secondsRemaining()}".`);
+    return l;
+  }
+
+  override updateIconState() {
+    this.iconState = `${initial<string>(this.type, "iconState") ?? "syndicate-bomb"}${this.active ? "-active" : "-inactive"}${this.openPanel ? "-wires" : ""}`;
+  }
+
+  secondsRemaining(): number {
+    if (this.active) return Math.max(0, Math.round(((this.detonationTimer ?? 0) - world.time) / 10));
+    return this.timerSet;
+  }
+
+  // The bomb handles every tool in attackby()
+  override crowbarAct() {
+    return false;
+  }
+  override screwdriverAct() {
+    return false;
+  }
+  override wrenchAct() {
+    return false;
+  }
+  override welderAct() {
+    return false;
+  }
+  override multitoolAct() {
+    return false;
+  }
+  override wirecutterAct() {
+    return false;
+  }
+
+  override async attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (I.toolBehaviour === "wrench" && this.canUnanchor) {
       if (!this.anchored) {
-        const t = this.loc;
-        if (!t?.isTurf() || t.isType("/turf/open/space")) return user.toChat("<span class='notice'>The bomb must be placed on solid ground to attach it.</span>"), true;
-        user.toChat("<span class='notice'>You firmly wrench the bomb to the floor.</span>");
-        this.anchored = true;
-        if (this.active) user.toChat("<span class='notice'>The bolts lock in place.</span>");
+        if (!this.loc?.isTurf() || this.loc.isType("/turf/open/space")) user.toChat("<span class='notice'>The bomb must be placed on solid ground to attach it.</span>");
+        else {
+          user.toChat("<span class='notice'>You firmly wrench the bomb to the floor.</span>");
+          I.playToolSound(this);
+          this.anchored = true;
+          if (this.active) user.toChat("<span class='notice'>The bolts lock in place.</span>");
+        }
       } else if (!this.active) {
         user.toChat("<span class='notice'>You wrench the bomb from the floor.</span>");
+        I.playToolSound(this);
         this.anchored = false;
       } else user.toChat("<span class='warning'>The bolts are locked down!</span>");
-      item.playSound("sound/items/ratchet.ogg", 50, true);
       return true;
     }
-    if (item.isTool("screwdriver")) {
+    if (I.toolBehaviour === "screwdriver") {
       this.openPanel = !this.openPanel;
       this.updateIcon();
       user.toChat(`<span class='notice'>You ${this.openPanel ? "open" : "close"} the wire panel.</span>`);
       return true;
     }
-    if ((item.isTool("wirecutter") || item.isTool("multitool")) && this.openPanel) {
-      openUI(user, this);
+    if (isWireTool(I) && this.openPanel) {
+      this.wires?.interact(user);
       return true;
     }
-    if (item.isTool("crowbar")) {
-      if (this.openPanel && this.cut.size === WIRES.length) {
+    if (I.toolBehaviour === "crowbar") {
+      if (this.openPanel && this.wires?.isAllCut()) {
         if (this.payload) {
           user.toChat(`<span class='notice'>You carefully pry out ${e(this.payload.name)}.</span>`);
           this.payload.forceMove(this.getTurf());
@@ -162,203 +305,335 @@ export class SyndicateBomb extends Machinery implements UIHost {
       else user.toChat("<span class='warning'>The cover is screwed on, it won't pry off!</span>");
       return true;
     }
-    if (item instanceof Bombcore) {
-      if (this.payload) return user.toChat(`<span class='warning'>${e(this.payload.name)} is already loaded into ${e(this.name)}! You'll have to remove it first.</span>`), true;
-      if (!user.transferItemTo(item, this)) return true;
-      this.payload = item;
-      user.toChat(`<span class='notice'>You place ${e(item.name)} into ${e(this.name)}.</span>`);
+    if (I instanceof Bombcore) {
+      if (!this.payload) {
+        if (!user.transferItemTo(I, this)) return true;
+        this.payload = I;
+        user.toChat(`<span class='notice'>You place ${e(I.name)} into ${e(this.name)}.</span>`);
+      } else user.toChat(`<span class='warning'>${e(this.payload.name)} is already loaded into ${e(this.name)}! You'll have to remove it first.</span>`);
       return true;
     }
-    if (item.isTool("welder") && !this.payload && this.cut.size === WIRES.length && this.openPanel) {
+    if (I.toolBehaviour === "welder") {
+      if (this.payload || !this.wires?.isAllCut() || !this.openPanel) return true;
+      // uses up 5 fuel
+      if (!I.toolStartCheck(user, 5)) return true;
       user.toChat(`<span class='notice'>You start to cut ${e(this.name)} apart...</span>`);
-      void item.useTool(this, user, 20, 50).then((ok: boolean) => {
-        if (!ok || this.destroyed) return;
+      if (await I.useTool(this, user, 20, 50, 5)) {
         user.toChat(`<span class='notice'>You cut ${e(this.name)} apart.</span>`);
-        const sheets = world.spawn<Item & { amount?: number }>("/obj/item/stack/sheet/plasteel", this.getTurf());
-        sheets.amount = 5;
+        world.spawn("/obj/item/stack/sheet/plasteel", this.loc, { amount: 5 });
         this.qdel();
-      });
+      }
       return true;
     }
-    if (this.active && item.force > 0) user.toChat("<span class='warning'>That seems like a really bad idea...</span>");
-    return super.attackBy(item, user);
+    const oldInteg = this.objIntegrity;
+    const r = await super.attackBy(I, user, params);
+    if (oldInteg > this.objIntegrity && this.active && this.payload?.loc === this) user.toChat("<span class='warning'>That seems like a really bad idea...</span>");
+    return r;
   }
+
+  /** interact() (INTERACT_MACHINE_OFFLINE): the wires if the panel's open, otherwise the settings while it's idle */
   override attackHand(user: Mob) {
-    if (this.openPanel) {
-      openUI(user, this);
-      return true;
+    this.wires?.interact(user);
+    if (!this.openPanel) {
+      if (!this.active) void this.settings(user);
+      else if (this.anchored) user.toChat("<span class='warning'>The bomb is bolted to the floor!</span>");
     }
-    if (this.active) {
-      if (this.anchored) user.toChat("<span class='warning'>The bomb is bolted to the floor!</span>");
-      return true;
-    }
-    openUI(user, this);
     return true;
   }
-  override exAct() {
-    if (!this.tryDetonate()) super.exAct?.(1);
+
+  activate() {
+    this.active = true;
+    SSfastprocess.processing.add(this);
+    this.countdown?.start();
+    this.nextBeep = world.time + 10;
+    this.detonationTimer = world.time + this.timerSet * 10;
+    this.getTurf()?.playSound("sound/machines/click.ogg", 30, true);
+    notifyGhosts(`${aAn(this.name)} has been activated at ${e(this.getTurf()?.area.name ?? "")}!`, { source: this, action: "orbit" });
   }
-  uiTitle() {
-    return this.name;
-  }
-  uiCanUse(user: Mob) {
-    return user.adjacent(this) && !user.incapacitated();
-  }
-  uiData() {
-    if (this.openPanel) {
-      return {
-        wires: this.wireOrder.map((w, i) => ({ color: this.colors[i], cut: this.cut.has(w), signaler: false })),
-        status: [`The timer reads ${this.secondsRemaining()} seconds.`, this.active ? "The bomb is ticking." : "The bomb is silent."],
-      };
+
+  /** settings(): the timer (as num), then whether to start it */
+  async settings(user: Mob) {
+    const newTimer = await prompts.num(user, "Timer", "Please set the timer.", this.timerSet);
+    // No running off and setting bombs from across the station
+    if (user.adjacent(this) && user instanceof Living) {
+      this.timerSet = Math.max(this.minimumTimer, Math.min(newTimer ?? 0, this.maximumTimer));
+      this.loc?.visibleMessage(`<span class='notice'>timer set for ${this.timerSet} seconds.</span>`);
     }
-    const link = (label: string, act: string, extra = "") => `<a href='#' data-act='${act}' data-p='{}'${extra}>${label}</a>`;
-    return { html: `<b>${e(this.name)}</b><br>Timer: ${this.timerSet} seconds ${link("[Set]", "settimer", " data-prompt='Please set the timer.'")}<br><br>${link("[Start the countdown]", "start", " data-confirm='Would you like to start the countdown now?'")}` };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (!this.openPanel) {
-      if (this.active) return false;
-      if (action === "settimer") {
-        const n = Math.round(Number(params.value));
-        if (!Number.isFinite(n)) return false;
-        this.timerSet = Math.max(this.minimumTimer, Math.min(this.maximumTimer, n));
-        this.visibleMessage(`<span class='notice'>Timer set for ${this.timerSet} seconds.</span>`);
-        return true;
+    if ((await prompts.alert(user, "Would you like to start the countdown now?", "", ["Yes", "No"])) === "Yes" && user.adjacent(this) && user instanceof Living) {
+      if (this.active) return;
+      this.visibleMessage(`<span class='danger'>${this.timerSet} seconds until detonation, please clear the area.</span>`);
+      this.activate();
+      this.updateIcon();
+      addFingerprint(this, user);
+      if (this.payload && !this.payload.isType("/obj/item/bombcore/training")) {
+        bomberLog(user, "has primed a", this, `for detonation (Payload: ${this.payload.name})`);
+        this.payload.adminlog = `The ${this.name} that ${keyName(user)} had primed detonated!`;
       }
-      if (action === "start") {
-        this.visibleMessage(`<span class='danger'>${this.timerSet} seconds until detonation, please clear the area.</span>`);
-        this.activate();
-        if (this.payload && !this.payload.isType("/obj/item/bombcore/training")) {
-          log(LogCategory.Attack, `${user.ckey}/${user.name} primed a ${this.name} (${this.payload.name}) for detonation at ${this.x},${this.y},${this.z}`);
-          this.payload.adminlog = `The ${this.name} that ${user.ckey} had primed detonated!`;
-        }
-        return true;
-      }
-      return false;
-    }
-    const idx = this.colors.indexOf(String(params.color));
-    if (idx < 0) return false;
-    const wire = this.wireOrder[idx];
-    const held = user.getActiveHeld();
-    if (action === "cut") {
-      if (!held?.isTool("wirecutter")) return user.toChat("<span class='warning'>You need wirecutters!</span>"), false;
-      held.playSound("sound/items/wirecutter.ogg", 20, true);
-      if (this.cut.has(wire)) {
-        this.cut.delete(wire);
-        this.onCut(wire, true);
-      } else {
-        this.cut.add(wire);
-        this.onCut(wire, false);
-      }
-      return true;
-    }
-    if (action === "pulse") {
-      if (!held?.isTool("multitool")) return user.toChat("<span class='warning'>You need a multitool!</span>"), false;
-      this.onPulse(wire);
-      return true;
-    }
-    return false;
-  }
-  tellAdmins() {
-    if (this.isType("/obj/machinery/syndicatebomb/training")) return;
-    messageAdmins(`A ${this.name} was detonated via boom wire at ${this.x},${this.y},${this.z}.`);
-  }
-  onPulse(w: Wire) {
-    switch (w) {
-      case "boom":
-        if (this.active) {
-          this.visibleMessage("<span class='danger'>An alarm sounds! It's go-</span>");
-          this.explodeNow = true;
-          this.tellAdmins();
-        } else this.visibleMessage("<span class='notice'>Nothing happens.</span>");
-        break;
-      case "unbolt":
-        this.visibleMessage("<span class='notice'>The bolts spin in place for a moment.</span>");
-        break;
-      case "delay":
-        if (this.delayedBig) this.visibleMessage("<span class='notice'>Nothing happens.</span>");
-        else {
-          this.visibleMessage("<span class='notice'>The bomb chirps.</span>");
-          this.playSound("sound/machines/chime.ogg", 30, true);
-          this.detonationTimer += 300;
-          if (this.active) this.delayedBig = true;
-        }
-        break;
-      case "proceed": {
-        this.visibleMessage("<span class='danger'>The bomb buzzes ominously!</span>");
-        this.playSound("sound/machines/buzz-sigh.ogg", 30, true);
-        const s = this.secondsRemaining();
-        if (s >= 61) this.detonationTimer = world.time + 600; // long fuses suddenly get more dangerous
-        else if (s >= 21) this.detonationTimer -= 100;
-        else if (s >= 11) this.detonationTimer = world.time + 100;
-        break;
-      }
-      case "activate":
-        if (!this.active) {
-          this.visibleMessage("<span class='danger'>You hear the bomb start ticking!</span>");
-          this.activate();
-        } else if (this.delayedLittle) this.visibleMessage("<span class='notice'>Nothing happens.</span>");
-        else {
-          this.visibleMessage("<span class='notice'>The bomb seems to hesitate for a moment.</span>");
-          this.detonationTimer += 100;
-          this.delayedLittle = true;
-        }
-        break;
-    }
-  }
-  onCut(w: Wire, mend: boolean) {
-    switch (w) {
-      case "boom":
-        if (!mend && this.active) {
-          this.visibleMessage("<span class='danger'>An alarm sounds! It's go-</span>");
-          this.explodeNow = true;
-          this.tellAdmins();
-        }
-        break;
-      case "unbolt":
-        if (!mend && this.anchored) {
-          this.visibleMessage("<span class='notice'>The bolts lift out of the ground!</span>");
-          this.playSound("sound/effects/stealthoff.ogg", 30, true);
-          this.anchored = false;
-        }
-        break;
-      case "proceed":
-        if (!mend && this.active) {
-          this.visibleMessage("<span class='danger'>An alarm sounds! It's go-</span>");
-          this.explodeNow = true;
-          this.tellAdmins();
-        }
-        break;
-      case "activate":
-        // Cutting it defuses the bomb, if it's active
-        if (!mend && this.active) {
-          this.visibleMessage("<span class='notice'>The timer stops! The bomb has been defused!</span>");
-          this.active = false;
-          this.delayedLittle = false;
-          this.delayedBig = false;
-          this.updateIcon();
-        }
-        break;
-      case "delay":
-        break;
     }
   }
 }
 
-/** The syndicate detonator: sets off every active bomb */
+/** "\a [name]" */
+const aAn = (name: string) => (/^[A-Z]/.test(name) ? e(name) : `${/^[aeiou]/i.test(name) ? "An" : "A"} ${e(name)}`);
+
+// ---- bomb cores ----
+
+export class Bombcore extends Item {
+  override type = "/obj/item/bombcore";
+  adminlog: string | null = null;
+  rangeHeavy = 3;
+  rangeMedium = 9;
+  rangeLight = 17;
+  rangeFlame = 17;
+
+  /** Little boom can chain a big boom. */
+  override exAct() {
+    this.detonate();
+  }
+
+  override burn() {
+    this.detonate();
+    super.burn();
+  }
+
+  detonate() {
+    if (this.adminlog) {
+      messageAdmins(this.adminlog);
+      log(LogCategory.Game, this.adminlog);
+    }
+    explosion(this, this.rangeHeavy, this.rangeMedium, this.rangeLight, null, true, false, this.rangeFlame);
+    if (this.loc instanceof SyndicateBomb) this.loc.qdel();
+    this.qdel();
+  }
+
+  /** the machine's defusal is mostly done from the wires code, this is here if you want the core itself to do anything */
+  defuse() {}
+}
+
+/** A replica that announces it would have exploded, then rewires itself */
+export class TrainingBombcore extends Bombcore {
+  override type = "/obj/item/bombcore/training";
+  defusals = 0;
+  attempts = 0;
+
+  reset() {
+    const holder = this.loc;
+    if (!(holder instanceof SyndicateBomb)) return;
+    if (holder.wires) {
+      holder.wires.repair();
+      holder.wires.shuffleWires();
+    }
+    holder.delayedbig = false;
+    holder.delayedlittle = false;
+    holder.explodeNow = false;
+    holder.updateIcon();
+    SSfastprocess.processing.delete(holder);
+  }
+
+  override detonate() {
+    const holder = this.loc;
+    if (holder instanceof SyndicateBomb) {
+      this.attempts++;
+      holder.loc?.visibleMessage(`<span class='danger'>Alert: Bomb has detonated. Your score is now ${this.defusals} for ${this.attempts}. Resetting wires...</span>`);
+      this.reset();
+    } else this.qdel();
+  }
+
+  override defuse() {
+    const holder = this.loc;
+    if (!(holder instanceof SyndicateBomb)) return;
+    this.attempts++;
+    this.defusals++;
+    holder.loc?.visibleMessage(`<span class='notice'>Alert: Bomb has been defused. Your score is now ${this.defusals} for ${this.attempts}! Resetting wires in 5 seconds...</span>`);
+    // Just in case someone is trying to remove the bomb core this gives them a little window to crowbar it out
+    this.addTimer(() => this.reset(), 50);
+  }
+}
+
+/** because we wouldn't want them being harvested by players */
+export class BadminBombcore extends Bombcore {
+  override type = "/obj/item/bombcore/badmin";
+  override defuse() {
+    this.loc?.qdel();
+    this.qdel();
+  }
+}
+
+export class SummonBombcore extends BadminBombcore {
+  override type = "/obj/item/bombcore/badmin/summon";
+  amtSummon = 1;
+  override detonate() {
+    const B = this.loc;
+    const summonPath = pathVar(this.type, "summonPath") ?? "/obj/item/reagent_containers/food/snacks/cookie";
+    spawnAndRandomWalk(summonPath, this, this.amtSummon, 50);
+    B?.qdel();
+    this.qdel();
+  }
+}
+
+export class ClownSummonBombcore extends SummonBombcore {
+  override type = "/obj/item/bombcore/badmin/summon/clown";
+  override defuse() {
+    this.playSound("sound/misc/sadtrombone.ogg", 50, false);
+    super.defuse();
+  }
+}
+
+/** A payload that spreads the chemicals of the grenade casings it was built from */
+export class ChemicalBombcore extends Bombcore {
+  override type = "/obj/item/bombcore/chemical";
+  beakers: Item[] = [];
+  /** Read on about grenade casing properties below */
+  maxBeakers = 1;
+  spreadRange = 5;
+  tempBoost = 50;
+  timeRelease = 0;
+
+  override detonate() {
+    if (this.timeRelease > 0) {
+      let totalVolume = 0;
+      for (const RC of this.beakers) if (RC.isType("/obj/item/reagent_containers")) totalVolume += reagentsOf(RC)?.total ?? 0;
+      // If it's empty, the detonation is complete.
+      if (totalVolume < this.timeRelease) {
+        if (this.loc instanceof SyndicateBomb) this.loc.qdel();
+        this.qdel();
+        return;
+      }
+      const fraction = this.timeRelease / totalVolume;
+      const reactants = new Reagents(this.timeRelease, this);
+      for (const RC of this.beakers) {
+        const R = RC.isType("/obj/item/reagent_containers") ? reagentsOf(RC) : null;
+        R?.transferTo(reactants, R.total * fraction, 1, true, true);
+      }
+      const T = this.getTurf();
+      if (T) chemSplash(T, this.spreadRange, [reactants], this.tempBoost);
+      // Detonate it again in one second, until it's out of juice.
+      this.addTimer(() => this.detonate(), 10);
+    }
+    // If it's not a time release bomb, do normal explosion
+    const reactants: Reagents[] = [];
+    for (const G of this.beakers) {
+      const R = G.isType("/obj/item/reagent_containers/glass") ? reagentsOf(G) : null;
+      if (R) reactants.push(R);
+    }
+    for (const S of this.beakers) {
+      if (!(S instanceof SlimeExtract) || !S.uses) continue;
+      for (const G of this.beakers) {
+        const R = G.isType("/obj/item/reagent_containers/glass") ? reagentsOf(G) : null;
+        R?.transferTo(S.reagents, R.total);
+      }
+      if (S.reagents?.total) reactants.push(S.reagents);
+    }
+    const T = this.getTurf();
+    if (!T || !chemSplash(T, this.spreadRange, reactants, this.tempBoost)) {
+      // The Explosion didn't do anything. No need to log, or disappear.
+      this.loc?.playSound("sound/items/screwdriver2.ogg", 50, true);
+      return;
+    }
+    if (this.adminlog) {
+      messageAdmins(this.adminlog);
+      log(LogCategory.Game, this.adminlog);
+    }
+    this.loc?.playSound("sound/effects/bamf.ogg", 75, true, 5);
+    if (this.loc instanceof SyndicateBomb) this.loc.qdel();
+    this.qdel();
+  }
+
+  override attackBy(I: Item, user: Mob) {
+    if (I.toolBehaviour === "crowbar" && this.beakers.length > 0) {
+      I.playToolSound(this);
+      for (const B of [...this.beakers]) {
+        B.forceMove(this.getTurf());
+        this.beakers.splice(this.beakers.indexOf(B), 1);
+      }
+      return true;
+    }
+    if (I.isType("/obj/item/reagent_containers/glass/beaker") || I.isType("/obj/item/reagent_containers/glass/bottle")) {
+      if (this.beakers.length < this.maxBeakers) {
+        if (!user.transferItemTo(I, this)) return true;
+        this.beakers.push(I);
+        user.toChat(`<span class='notice'>You load ${e(this.name)} with ${e(I.name)}.</span>`);
+      } else {
+        user.toChat(`<span class='warning'>${e(I.name)} won't fit! The ${e(this.name)} can only hold up to ${this.maxBeakers} containers.</span>`);
+        return true;
+      }
+    }
+    return super.attackBy(I, user);
+  }
+
+  /** CheckParts(): different grenade casings give the payload different properties */
+  override checkParts(parts: Atom[]) {
+    super.checkParts(parts);
+    const MB = this.contents.find((c) => c.isType("/obj/item/stock_parts/matter_bin")) as (Item & { rating?: number }) | undefined;
+    if (MB) {
+      // max beakers = 2-5.
+      this.maxBeakers += MB.rating ?? 1;
+      MB.qdel();
+    }
+    for (const G of [...this.contents]) {
+      if (!(G instanceof Item) || !G.isType("/obj/item/grenade/chem_grenade")) continue;
+      if (G.isType("/obj/item/grenade/chem_grenade/large")) {
+        // Adding two large grenades only allows for a maximum of 7 beakers.
+        this.maxBeakers += 1;
+        // Extra range, reduced density.
+        this.spreadRange += 2;
+        // maximum of +150K blast using only large beakers. Not enough to self ignite.
+        this.tempBoost += 50;
+        // And slime cores.
+        for (const S of [...((G as Item & { beakers?: Item[] }).beakers ?? [])]) {
+          if (!(S instanceof SlimeExtract)) continue;
+          if (this.beakers.length < this.maxBeakers) {
+            this.beakers.push(S);
+            S.forceMove(this);
+          } else S.forceMove(this.getTurf());
+        }
+      }
+      if (G.isType("/obj/item/grenade/chem_grenade/cryo")) {
+        // Reduced range, but increased density.
+        this.spreadRange -= 1;
+        // minimum of -150K blast.
+        this.tempBoost -= 100;
+      }
+      // maximum of +350K blast, which is enough to self ignite. Which means a self igniting bomb can't take advantage of other grenade casing properties. Sorry?
+      if (G.isType("/obj/item/grenade/chem_grenade/pyro")) this.tempBoost += 150;
+      // A typical bomb, using basic beakers, will explode over 2-4 seconds. Using two will make the reaction last for less time, but it will be more dangerous overall.
+      if (G.isType("/obj/item/grenade/chem_grenade/adv_release")) this.timeRelease += 50;
+      for (const B of [...G.contents]) {
+        if (!(B instanceof Item) || !B.isType("/obj/item/reagent_containers/glass")) continue;
+        if (this.beakers.length < this.maxBeakers) {
+          this.beakers.push(B);
+          B.forceMove(this);
+        } else B.forceMove(this.getTurf());
+      }
+      G.qdel();
+    }
+  }
+}
+
+/** The big red button: every live syndicate bomb goes off in five seconds */
 export class SyndicateDetonator extends Item {
   override type = "/obj/item/syndicatedetonator";
   timer = 0;
+  detonated = 0;
+  existent = 0;
   override attackSelf(user: Mob) {
-    if (world.time < this.timer) return;
-    this.timer = world.time + 200;
-    this.playSound("sound/machines/click.ogg", 20, true);
-    user.toChat("<span class='notice'>You press the button on the detonator.</span>");
-    for (const a of [...world.instancesOf(SyndicateBomb)]) {
-      if (a.active && a.payload) {
-        a.explodeNow = true;
-        log(LogCategory.Attack, `${user.ckey} remotely detonated a ${a.name} at ${a.x},${a.y},${a.z}`);
+    if (this.timer >= world.time) return;
+    for (const B of [...world.instancesOf(SyndicateBomb)]) {
+      if (B.active) {
+        B.detonationTimer = world.time + BUTTON_DELAY;
+        this.detonated++;
       }
+      this.existent++;
     }
+    user.playSound("sound/machines/click.ogg", 20, true);
+    user.toChat(`<span class='notice'>${this.existent} found, ${this.detonated} triggered.</span>`);
+    if (this.detonated) {
+      this.detonated--;
+      bomberLog(user, `remotely detonated ${this.detonated ? "syndicate bombs" : "a syndicate bomb"} using a`, this);
+    }
+    this.detonated = 0;
+    this.existent = 0;
+    this.timer = world.time + BUTTON_COOLDOWN;
   }
 }
 
@@ -377,4 +652,9 @@ export class SuspiciousBeacon extends Item {
 registerType("/obj/item/sbeacondrop", SuspiciousBeacon);
 registerType("/obj/machinery/syndicatebomb", SyndicateBomb);
 registerType("/obj/item/bombcore", Bombcore);
+registerType("/obj/item/bombcore/training", TrainingBombcore);
+registerType("/obj/item/bombcore/badmin", BadminBombcore);
+registerType("/obj/item/bombcore/badmin/summon", SummonBombcore);
+registerType("/obj/item/bombcore/badmin/summon/clown", ClownSummonBombcore);
+registerType("/obj/item/bombcore/chemical", ChemicalBombcore);
 registerType("/obj/item/syndicatedetonator", SyndicateDetonator);

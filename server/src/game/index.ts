@@ -409,6 +409,7 @@ import "./mobs/animals/gorilla";
 import "./mobs/animals/headslug";
 import "./mime";
 import "./machinery/syndicatebomb";
+import "./obj_defense";
 import "./items/instruments";
 import "./items/chameleon";
 import "./items/watertank";

@@ -6,6 +6,8 @@ import { Item, SuicideDamage, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLAS
 import type { Mob } from "../../engine/mob";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
+import type { ArmorType } from "../../engine/obj";
+import { globalProc } from "../../engine/datum";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -26,7 +28,7 @@ import { DATA } from "../../config";
 import { readJson } from "../../util/json";
 import { parentOf, resolvedVars, isSubtype, initial } from "../../engine/typetree";
 import { Reagents } from "../reagents/holder";
-import { hotspotExpose } from "../atmos/air";
+import { hotspotExpose, atmosSpawnAir } from "../atmos/air";
 import { dynExplosion } from "../explosion";
 import { messageAdmins } from "../announce";
 import { getBodypart, checkZone, BODYPART_ROBOTIC } from "../mobs/bodyparts";
@@ -47,6 +49,17 @@ export class Clothing extends Item {
   /** The original clothing_flags: MASKINTERNALS, STOPSPRESSUREDAMAGE, THICKMATERIAL... (internals and space
    * suits read it, so it has to be declared for the typetree value to land) */
   clothingFlags = 0;
+  /** obj_destruction(): blown or torn apart, it leaves shreds (a tick later, so they survive the blast's turf change) */
+  override objDestruction(damageFlag: ArmorType | null) {
+    if (damageFlag !== "bomb" && damageFlag !== "melee") return super.objDestruction(damageFlag);
+    const T = this.getTurf();
+    const name = this.name;
+    globalProc.addTimer(() => {
+      const Shreds = world.spawn("/obj/effect/decal/cleanable/shreds", T);
+      Shreds.desc = `The sad remains of what used to be ${name}.`;
+    }, 1);
+    this.deconstruct(false);
+  }
   /** Magboots, galoshes etc */
   noslip = false;
   /** Sensor mode for jumpsuits: 0 off, 1 binary, 2 vitals, 3 tracking */
@@ -1234,6 +1247,36 @@ export class Trash extends Item {
   }
 }
 
+/** trash.dm's coal: burnt, it's a diamond */
+class Coal extends Trash {
+  override type = "/obj/item/trash/coal";
+  override burn() {
+    this.visibleMessage(`${escapeHtml(this.name)} fuses into a diamond! Someone wasn't so naughty after all...`);
+    world.spawn("/obj/item/stack/ore/diamond", this.loc);
+    this.qdel();
+  }
+}
+
+/** mineral.dm's plasma sheets: lit, they turn into burning gas */
+class PlasmaSheet extends Stack {
+  override type = "/obj/item/stack/sheet/mineral/plasma";
+  override attackBy(W: Item, user: Mob) {
+    // If the temperature of the object is over 300, then ignite
+    if (W.isHot() > 300) {
+      const T = this.getTurf();
+      messageAdmins(`Plasma sheets ignited by ${escapeHtml(user.ckey ?? user.name)} in ${T?.x},${T?.y},${T?.z}`);
+      log(LogCategory.Game, `Plasma sheets ignited by ${user.ckey}/${user.name} in ${T?.area.name} (${T?.x},${T?.y},${T?.z})`);
+      this.fireAct(W.isHot(), 0);
+      return true;
+    }
+    return super.attackBy(W, user);
+  }
+  override fireAct(exposedTemperature: number, _exposedVolume: number) {
+    atmosSpawnAir(this, `plasma=${this.amount * 10};TEMP=${exposedTemperature}`);
+    this.qdel();
+  }
+}
+
 /** /obj/item/clothing/gloves */
 export class Gloves extends Clothing {
   override type = "/obj/item/clothing/gloves";
@@ -1259,4 +1302,6 @@ registerType("/obj/item/weldingtool/experimental", ExperimentalWelder);
 registerType("/obj/item/flashlight", Flashlight);
 registerType("/obj/item/shard", Shard);
 registerType("/obj/item/trash", Trash);
+registerType("/obj/item/trash/coal", Coal);
+registerType("/obj/item/stack/sheet/mineral/plasma", PlasmaSheet);
 void [WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, prob];

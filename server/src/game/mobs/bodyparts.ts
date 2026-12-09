@@ -510,13 +510,6 @@ export class Bodypart extends Item {
     return true;
   }
 
-  /** burn(): a limb burned off is ash */
-  burn() {
-    const T = this.getTurf();
-    if (T) world.spawn("/obj/effect/decal/cleanable/ash", T);
-    this.dropOrgans();
-    this.qdel();
-  }
 
   /**
    * drop_limb(): the limb leaves its owner. Its hand drops what it holds, the organs in it go with it, and it stops

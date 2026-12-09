@@ -89,7 +89,8 @@ export class WaterReagent extends Reagent {
   }
 
   override reactionObj(O: Obj, reacVolume: number): void {
-    (O as { extinguish?(): void }).extinguish?.();
+    O.extinguish();
+    O.acidLevel = 0;
     if (O instanceof MonkeyCube) {
       O.expand();
     } else if (O instanceof DehydratedCarp) {

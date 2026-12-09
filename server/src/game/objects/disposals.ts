@@ -203,7 +203,7 @@ export class DisposalPipe extends Structure {
   override type = "/obj/structure/disposalpipe";
   override anchored = true;
   override density = false;
-  level = 1;
+  override level = 1;
   override maxIntegrity = 200;
   /** Bitmask of the pipe's openings */
   dpdir = 0;
@@ -954,7 +954,7 @@ export class DisposalConstruct extends Obj {
   override anchored = false;
   override density = false;
   override pressureResistance = 5 * ONE_ATMOSPHERE;
-  level = 2;
+  override level = 2;
   override maxIntegrity = 200;
   pipeType = "/obj/structure/disposalpipe/segment";
   pipename = "";

@@ -3,6 +3,8 @@
 // and stamps that go exactly where you click on the page. books + the library computer live here too
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
+import { FIRE_PROOF, ON_FIRE } from "../../engine/obj";
+import { stars } from "../speech";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -57,7 +59,8 @@ export class Paper extends Item implements UIHost {
 
   override updateIconState() {
     if (this.isType("/obj/item/paper/carbon")) return;
-    this.iconState = this.info.trim() ? "paper_words" : "paper";
+    if (this.resistanceFlags & ON_FIRE) this.iconState = "paper_onfire";
+    else this.iconState = this.info.trim() ? "paper_words" : "paper";
   }
   override buildOverlays(): Overlay[] {
     return this.stamps.slice(0, 4).map((s, i) => ({ icon: "icons/obj/bureaucracy", state: s.state, layer: 0.1 + i * 0.01 }));
@@ -130,8 +133,17 @@ export class Paper extends Item implements UIHost {
     l.push("<span class='notice'>Use it in your hand (or with a pen) to read it.</span>");
     return l;
   }
-  override fireAct() {
-    this.qdel();
+  /** fire_act(): it catches, and the writing is scorched */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    super.fireAct(exposedTemperature, exposedVolume);
+    if (!(this.resistanceFlags & FIRE_PROOF)) {
+      this.iconState = "paper_onfire";
+      this.info = stars(this.info);
+    }
+  }
+  override extinguish() {
+    super.extinguish();
+    this.updateIcon();
   }
 }
 

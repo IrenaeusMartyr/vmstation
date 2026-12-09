@@ -597,6 +597,10 @@ stab("darkblue", {
       if (stacks - 1 <= 0) o.toChat(`<span class='notice'>${e(x.name)} coats you in a watery goo, extinguishing the flames.</span>`);
     }
     const held = o.getActiveHeld();
+    if (held) {
+      held.extinguish();
+      held.acidLevel = 0;
+    }
     if (held?.isType("/obj/item/reagent_containers/food/snacks/monkeycube")) {
       o.toChat(`<span class='warning'>${e(x.name)} kept your hands wet! It makes ${e(held.name)} expand!</span>`);
       (held as Item & { expand?(): void }).expand?.();
