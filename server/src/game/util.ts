@@ -219,3 +219,10 @@ export function spawnAndRandomWalk(spawnType: string | string[], target: Atom, a
   }
   return spawned;
 }
+
+/** get_mob_by_ckey() */
+export function getMobByCkey(key: string | null | undefined) {
+  if (!key) return null;
+  for (const M of world.mobs) if (M.ckey === key) return M;
+  return null;
+}

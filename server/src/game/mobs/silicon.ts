@@ -26,6 +26,7 @@ import { namesFile } from "../strings";
 import { registerUI, openUI, type UIHost } from "../ui";
 import { doSparks } from "../effects/effects";
 import type { Radio } from "../radio";
+import { isWireTool, WIRE_CAMERA, type Wires } from "../wires";
 import type { Multitool } from "../items/multitool";
 import type { SpeechComposer } from "../speech";
 import { RADIO_CHANNELS } from "../communications";
@@ -1595,6 +1596,15 @@ export const MODULE_CHOICES: Record<string, string> = {
 };
 const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((x): x is string => !!x && typeExists(x));
 
+/** The notify_ai() notices (NEW_BORG and the rest) */
+export enum BorgNotify {
+  NewBorg = 1,
+  NewModule = 2,
+  Rename = 3,
+  AiShell = 4,
+  Disconnect = 5,
+}
+
 export class Cyborg extends Silicon {
   override gibAnimation() {
     world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-r" });
@@ -1652,7 +1662,7 @@ export class Cyborg extends Silicon {
   }
   /** get_standard_name(): "[designation ]braintype-ident", such as "Medical Cyborg-123" */
   getStandardName() {
-    const designation = this.module ? `${this.module} ` : "";
+    const designation = this.designation ? `${this.designation} ` : "";
     return `${designation}${(this.mmi as MMI | null)?.braintype ?? "Cyborg"}-${this.ident}`;
   }
   /** updatename(): the custom name if one was set on the frame, otherwise the standard name */
@@ -1769,6 +1779,53 @@ export class Cyborg extends Silicon {
     this.lockcharge = on;
     this.updateMobility?.();
   }
+  /** wires: /datum/wires/robot, made by silicon/robot_wires.ts */
+  wires: Wires | null = null;
+  static makeWires: (R: Cyborg) => Wires | null = () => null;
+
+  /** notify_ai(): tell the connected AI about this cyborg */
+  notifyAi(notifytype: BorgNotify, oldname = "", newname = "") {
+    const ai = this.connectedAi;
+    if (!ai) return;
+    const track = `<a href='#' data-action='ui' data-ui='ai' data-act='track' data-name='${escapeHtml(this.name)}'>${escapeHtml(this.name)}</a>`;
+    switch (notifytype) {
+      case BorgNotify.NewBorg:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - New cyborg connection detected: ${track}</span><br>`);
+        break;
+      case BorgNotify.NewModule:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - Cyborg module change detected: ${escapeHtml(this.name)} has loaded the ${escapeHtml(this.designation)} module.</span><br>`);
+        break;
+      case BorgNotify.Rename:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - Cyborg reclassification detected: ${escapeHtml(oldname)} is now designated as ${escapeHtml(newname)}.</span><br>`);
+        break;
+      case BorgNotify.AiShell:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - New cyborg shell detected: ${track}</span><br>`);
+        break;
+      case BorgNotify.Disconnect:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - Remote telemetry lost with ${escapeHtml(this.name)}.</span><br>`);
+        break;
+    }
+  }
+
+  /** designation: the module's name, "Default" for the blank one */
+  get designation(): string {
+    return this.module || "Default";
+  }
+
+  /** robot/revive(): the camera back on unless its wire is cut, and the AI told */
+  override revive(fullHeal = false) {
+    const wasDead = this.stat === Stat.Dead;
+    const revived = super.revive(fullHeal);
+    if (!revived || !wasDead || this.stat === Stat.Dead) return revived;
+    if (this.builtInCamera && !this.builtInCamera.destroyed && !this.wires?.isCut(WIRE_CAMERA)) this.builtInCamera.toggleCam(this, false);
+    this.notifyAi(BorgNotify.NewBorg);
+    return revived;
+  }
+
+  /** has_module(): a module other than the blank one */
+  hasModule(): boolean {
+    return !!this.modulePath && this.modulePath !== "/obj/item/robot_module";
+  }
   /** self_destruct(): what the robotics console's Destroy does */
   selfDestruct() {
     const t = this.getTurf();
@@ -1786,6 +1843,7 @@ export class Cyborg extends Silicon {
     this.cell.forceMove(this);
     this.cell.initialize();
     this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/robot_camera", this);
+    this.wires = Cyborg.makeWires(this);
     this.held = [null, null];
     // The MMI, made for a cyborg that didn't come with one; held together by magic
     if (!this.shell && !this.mmi) {
@@ -1841,7 +1899,10 @@ export class Cyborg extends Silicon {
       // do_transform_animation(): a moment of drilling and welding
       this.playSound(pick(["sound/items/drill_use.ogg", "sound/items/jaws_cut.ogg", "sound/items/jaws_pry.ogg", "sound/items/welder.ogg", "sound/items/ratchet.ogg"]), 80, true, -1);
     }
-    if (!rebuild) SSblackbox.recordFeedback(FeedbackType.Tally, "cyborg_modules", 1, String(v.name ?? ""));
+    if (!rebuild) {
+      this.notifyAi(BorgNotify.NewModule);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "cyborg_modules", 1, String(v.name ?? ""));
+    }
   }
   /** get_or_create_estorage() */
   private energyStorage(kind: keyof typeof ENERGY_STORAGES): RobotEnergyStorage {
@@ -2252,9 +2313,9 @@ export class Cyborg extends Silicon {
       this.updateHud();
       return true;
     }
-    if (item.isTool("wirecutters") || item.isTool("multitool")) {
-      if (!this.wiresexposed) user.toChat("<span class='warning'>You can't reach the wiring!</span>");
-      else world.events.emit("borgWires", this, user, item);
+    if (isWireTool(item)) {
+      if (this.wiresexposed) this.wires?.interact(user);
+      else user.toChat("<span class='warning'>You can't reach the wiring!</span>");
       return true;
     }
     if (item.isTool("screwdriver") && this.opened && !this.cell) {

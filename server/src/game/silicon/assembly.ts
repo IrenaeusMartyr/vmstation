@@ -8,7 +8,7 @@ import { escapeHtml } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { AI, Cyborg } from "../mobs/silicon";
+import { AI, BorgNotify, Cyborg } from "../mobs/silicon";
 import { Bodypart, RobotChest, RobotHead } from "../mobs/bodyparts";
 import { MMI, Posibrain } from "./mmi";
 import { DEFAULT_AI_LAWID } from "./laws";
@@ -273,7 +273,7 @@ export class RobotSuit extends Item implements UIHost {
       O.connectedAi = null;
     } else {
       O.connectedAi = this.forcedAi ?? [...world.mobs].filter((m): m is AI => m instanceof AI && m.stat !== Stat.Dead && !m.controlDisabled).sort((a, b) => a.connectedRobots.length - b.connectedRobots.length)[0] ?? null;
-      if (O.connectedAi) O.connectedAi.toChat(`<br><br><span class='notice'>NOTICE - New cyborg connection detected: ${e(O.name)}</span><br>`);
+      O.notifyAi(BorgNotify.NewBorg);
     }
     if (!lawsync) {
       O.lawupdate = false;

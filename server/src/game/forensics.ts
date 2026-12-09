@@ -48,6 +48,10 @@ export function addHiddenprint(a: Atom, m: Mob) {
   d.hiddenprints.set(m.ckey, !old ? `First: ${stamp}` : `${old.split(" Last: ")[0]} Last: ${stamp}`);
   d.lastCkey = m.ckey;
 }
+/** fingerprintslast: the ckey of whoever last touched it */
+export function fingerprintsLast(a: Atom | null | undefined) {
+  return a ? (DATA.get(a)?.lastCkey ?? null) : null;
+}
 /** add_fibers(): what you're wearing rubs off, a bit more readily on items */
 export function addFibers(a: Atom, h: Human) {
   const d = forensics(a);

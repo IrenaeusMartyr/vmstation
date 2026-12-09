@@ -39,6 +39,7 @@ import { roundInProgress } from "../gamemodes/round_state";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
+import { fingerprintsLast } from "../forensics";
 
 const e = escapeHtml;
 
@@ -558,7 +559,7 @@ export class Supermatter extends PowerMachine {
     } else if (am?.isType("/obj/singularity")) return;
     else if (am instanceof Obj) {
       if (!(am instanceof Effect)) {
-        const last = (am as Obj & { fingerprintslast?: string }).fingerprintslast;
+        const last = fingerprintsLast(am);
         const suspicion = last ? `last touched by ${last}` : "";
         if (last) messageAdmins(`${this.name} has consumed ${am.name}, ${suspicion}.`);
         investigateLog(this, `has consumed ${am.name} - ${suspicion}.`, InvestigateSubject.Supermatter);

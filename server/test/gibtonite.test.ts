@@ -33,8 +33,10 @@ test("gibtonite", async () => {
   // the ore: an igniter wired in, a pulse primes it, a scanner stops it
   const ign = world.spawn<any>("/obj/item/assembly/igniter", here);
   ore.attackBy(ign, h);
-  assert.ok(ore.wired);
-  ore.wireInteract(h);
+  assert.ok(ore.wires, "the igniter gives it explosive wires");
+  assert.equal(ore.wires.colors.size, 2, "two duds");
+  // any wire pulsed sets it off
+  ore.wires.pulseColor([...ore.wires.colors.keys()][0], h);
   assert.ok(ore.primed, "primed by the wire");
   const mt = world.spawn<any>("/obj/item/multitool", here);
   ore.attackBy(mt, h);

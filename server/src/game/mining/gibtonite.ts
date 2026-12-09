@@ -13,6 +13,7 @@ import { explosion } from "../explosion";
 import { logBomber } from "../../admin/secrets_logs";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
+import { ExplosiveWires, isWireTool } from "../wires";
 
 const UNSTRUCK = 0, ACTIVE = 1, STABLE = 2, DETONATE = 3;
 const QUALITY_LOW = 1, QUALITY_MEDIUM = 2, QUALITY_HIGH = 3;
@@ -92,6 +93,17 @@ mineralHooks.drilled = (m, user, byExplosion) => {
   }
   return true;
 };
+/** /datum/wires/explosive/gibtonite: two dud wires, and anything done to them sets it off */
+class GibtoniteWires extends ExplosiveWires {
+  override holderType = "/obj/item/twohanded/required/gibtonite";
+  constructor(private readonly P: GibtoniteOre) {
+    super(P);
+  }
+  explode() {
+    this.P.reaction(null, 2);
+  }
+}
+
 /** The ore: a mining charge waiting to happen */
 export class GibtoniteOre extends Item {
   override type = "/obj/item/twohanded/required/gibtonite";
@@ -99,50 +111,54 @@ export class GibtoniteOre extends Item {
   detTime = 100;
   quality = QUALITY_LOW;
   attacher = "UNKNOWN";
-  /** an igniter wired in: a pulse on the wire sets it off */
-  wired = false;
+  /** Only once an igniter is attached */
+  wires: GibtoniteWires | null = null;
   /** det_timer */
   private detTimer: TimerId | null = null;
   override buildOverlays() {
-    return this.wired ? [{ icon: this.icon, state: "Gibtonite_igniter" }] : [];
+    return this.wires ? [{ icon: this.icon, state: "Gibtonite_igniter" }] : [];
+  }
+  override destroy() {
+    this.wires?.destroy();
+    this.wires = null;
+    super.destroy();
   }
   override attackBy(item: Item, user: Mob) {
-    if (!this.wired && item.isType("/obj/item/assembly/igniter")) {
+    if (!this.wires && item.isType("/obj/item/assembly/igniter")) {
       user.visibleMessage(`${e(user.name)} attaches ${e(item.name)} to ${e(this.name)}.`, `<span class='notice'>You attach ${e(item.name)} to ${e(this.name)}.</span>`);
-      this.wired = true;
+      this.wires = new GibtoniteWires(this);
       this.attacher = user.ckey ?? user.name;
       item.qdel();
       this.updateIcon();
       return true;
     }
-    if (this.wired && !this.primed && (item.isTool("multitool") || item.isTool("wirecutter"))) {
-      this.wireInteract(user);
-      return true;
+    if (this.wires && !this.primed) {
+      if (isWireTool(item)) {
+        this.wires.interact(user);
+        return true;
+      }
     }
     if (item.isTool("mining") || item.isType("/obj/item/resonator") || item.force >= 10) {
       this.reaction(user, 0);
       return true;
     }
-    if (this.primed && (scanner(item) || item.isTool("multitool"))) {
-      this.primed = false;
-      deltimer(this.detTimer);
-      this.detTimer = null;
-      user.visibleMessage("The chain reaction was stopped! ...The ore's quality looks diminished.", "<span class='notice'>You stopped the chain reaction. ...The ore's quality looks diminished.</span>");
-      this.iconState = "Gibtonite ore";
-      this.quality = QUALITY_LOW;
-      this.updateIcon();
-      return true;
+    if (this.primed) {
+      if (scanner(item) || item.isTool("multitool")) {
+        this.primed = false;
+        deltimer(this.detTimer);
+        this.detTimer = null;
+        user.visibleMessage("The chain reaction was stopped! ...The ore's quality looks diminished.", "<span class='notice'>You stopped the chain reaction. ...The ore's quality looks diminished.</span>");
+        this.iconState = "Gibtonite ore";
+        this.quality = QUALITY_LOW;
+        this.updateIcon();
+        return true;
+      }
     }
     return super.attackBy(item, user);
   }
-  /** the explosive wire (wires/explosive/gibtonite): pulse or cut it and it goes */
-  wireInteract(user: Mob) {
-    user.toChat(`<span class='warning'>You pulse the wire on ${e(this.name)}.</span>`);
-    this.reaction(null, 2);
-  }
   override attackSelf(user: Mob) {
-    if (this.wired) return this.wireInteract(user);
-    super.attackSelf(user);
+    if (this.wires) this.wires.interact(user);
+    else super.attackSelf(user);
   }
   override bulletAct(p: Atom) {
     this.reaction((p as Atom & { firer?: Mob | null }).firer ?? null, 0);

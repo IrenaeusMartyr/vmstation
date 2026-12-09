@@ -11,7 +11,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
-import { Cyborg } from "../mobs/silicon";
+import { BorgNotify, Cyborg } from "../mobs/silicon";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { registerUI } from "../ui";
@@ -71,8 +71,11 @@ export class RenameBoard extends BorgUpgrade {
     user.client?.openWindow({ id: `textinput:borgrename${this.id}`, kind: "textinput", title: "Cyborg Reclassification", width: 300, height: 160, data: { ui: "borgrename", action: "set", arg: "text", extra: { b: this.id }, prompt: "Enter new robot name", maxLength: 42 } });
   }
   override apply(r: Cyborg) {
-    if (!this.heldname) return true;
-    r.name = r.realName = this.heldname;
+    const oldname = r.realName;
+    r.customName = this.heldname;
+    r.updateName();
+    // The AI only hears of it when the name stayed the same
+    if (oldname === r.realName) r.notifyAi(BorgNotify.Rename, oldname, r.realName);
     r.changed();
     return true;
   }

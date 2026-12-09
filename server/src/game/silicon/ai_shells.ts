@@ -8,21 +8,16 @@ import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { AI, Cyborg } from "../mobs/silicon";
+import { AI, BorgNotify, Cyborg } from "../mobs/silicon";
 
 const rand3 = () => 100 + Math.floor(Math.random() * 900);
 const designation = (r: Cyborg) => r.module || "Default";
-
-/** notify_ai(AI_SHELL) */
-function notifyAis(r: Cyborg) {
-  for (const m of world.mobs) if (m instanceof AI && m.stat !== Stat.Dead) m.toChat(`<br><br><span class='notice'>NOTICE - New cyborg shell detected: ${e(r.name)}</span><br>`);
-}
 
 /** make_shell() */
 export function makeShell(r: Cyborg) {
   r.shell = true;
   r.name = r.realName = `${designation(r)} AI Shell ${rand3()}`;
-  notifyAis(r);
+  r.notifyAi(BorgNotify.AiShell);
 }
 
 /** revert_shell(): the board comes out, and the body is just an empty cyborg */

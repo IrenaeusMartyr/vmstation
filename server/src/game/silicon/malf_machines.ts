@@ -10,7 +10,7 @@ import { escapeHtml } from "../../engine/atom";
 import { CopyMimic } from "../combat/magic";
 import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
 import { Human } from "../mobs/human";
-import { AI, Cyborg } from "../mobs/silicon";
+import { AI, BorgNotify, Cyborg } from "../mobs/silicon";
 import { Cell } from "../power/cell";
 import type { Turf } from "../../engine/turf";
 import { log, LogCategory } from "../../log";
@@ -155,7 +155,7 @@ export class Transformer extends Machinery {
     await new Promise((r) => setTimeout(r, 3000));
     if (R.destroyed) return;
     R.setLockdown(false);
-    if (R.connectedAi) R.connectedAi.toChat(`<br><br><span class='notice'>NOTICE - New cyborg connection detected: ${escapeHtml(R.name)}</span><br>`);
+    R.notifyAi(BorgNotify.NewBorg);
   }
 }
 

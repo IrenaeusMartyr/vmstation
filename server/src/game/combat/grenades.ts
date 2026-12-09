@@ -24,7 +24,7 @@ import { SmokeSpread } from "../effects/smoke";
 import { doSparks } from "../effects/effects";
 import { radiationPulse } from "../radiation";
 import { addForcedGravity } from "../power/gravity";
-import { Wires, isWireTool } from "../wires";
+import { ExplosiveWires, isWireTool } from "../wires";
 import { notifyGhosts } from "../mobs/observer";
 import { messageAdmins } from "../announce";
 import { prompts } from "../input";
@@ -408,22 +408,16 @@ export class IedCasing extends Grenade {
 // ---- plastic.dm ----
 
 /** /datum/wires/explosive/c4: two dud wires; cutting or pulsing any of them sets the charge off */
-class C4Wires extends Wires {
+class C4Wires extends ExplosiveWires {
   override holderType = "/obj/item/grenade/c4";
-  override randomize = true;
-  constructor(public C: C4) {
-    super(C, []);
-    this.addDuds(2);
-    this.setup();
+  constructor(private readonly C: C4) {
+    super(C);
   }
   override interactable() {
-    // No need to unscrew a panel on plastic explosives
+    // No need to unscrew wire panels on plastic explosives
     return true;
   }
-  override onPulse() {
-    this.C.prime();
-  }
-  override onCut() {
+  explode() {
     this.C.prime();
   }
 }

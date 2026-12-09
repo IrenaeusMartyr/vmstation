@@ -73,13 +73,12 @@ test("chem grenades", async () => {
   dud.prime();
   assert.ok(!dud.destroyed && dud.stage === 1 && empty.loc === at(5, 5), "dud");
 
-  // A timer wired in sets it off
+  // A timer on the wire sets it off: the pulse goes through the explosive wires straight to prime()
   const timed = world.spawn<any>("/obj/item/grenade/chem_grenade/cleaner", at(5, 5));
   timed.stageChange(2);
   const timer = give("/obj/item/assembly/timer");
-  timed.attackBy(timer, h);
-  assert.equal(timed.trigger, timer);
+  timed.wires.attachAssembly([...timed.wires.colors.keys()][0], timer);
   timed.stageChange(3);
-  timed.assemblyPulsed();
-  assert.ok(timed.active, "primed by the timer");
+  timer.pulse();
+  assert.ok(timed.destroyed, "went off on the timer's pulse");
 });

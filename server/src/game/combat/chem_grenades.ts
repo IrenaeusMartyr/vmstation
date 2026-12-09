@@ -19,10 +19,18 @@ import { Grenade } from "./weapons";
 import { Reagents } from "../reagents/holder";
 import { ReagentContainer } from "../reagents/containers";
 import { Human } from "../mobs/human";
-import { Assembly, type PulseTarget } from "../items/assembly";
+import { Living } from "../mobs/living";
+import { Clothing } from "../items/items";
+import { NODROP } from "../../engine/mob";
+import { ExplosiveWires, type Wires } from "../wires";
+import { ProxSensor, Timer } from "../items/assembly";
+import { fingerprintsLast, addFingerprint } from "../forensics";
+import { displayTimeText, getMobByCkey, strippedInput } from "../util";
+import { prompts } from "../input";
+import { messageAdmins } from "../announce";
+import { logBomber } from "../../admin/secrets_logs";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
-import { registerUI } from "../ui";
 import { chemSplash } from "../reagents/chem_splash";
 import { log, LogCategory } from "../../log";
 
@@ -49,7 +57,51 @@ function premadeFor(type: string): Premade | null {
 }
 
 
-export class ChemGrenade extends Grenade implements PulseTarget {
+/** /datum/wires/explosive/chem_grenade: one dud wire, reached while the casing is wired. A timer sets the fuse, a
+ * proximity sensor makes it a landmine, and whatever pulses the wire sets the grenade off */
+class ChemGrenadeWires extends ExplosiveWires {
+  override holderType = "/obj/item/grenade/chem_grenade";
+  /** The last ckey to touch the attached assembly */
+  fingerprint: string | null = null;
+
+  constructor(private readonly G: ChemGrenade) {
+    super(G, [], 1);
+  }
+  override interactable() {
+    return this.G.stage === GRENADE_WIRED;
+  }
+  override attachAssembly(color: string, S: Parameters<Wires["attachAssembly"]>[1]) {
+    if (S instanceof Timer) this.G.detTime = S.savedTime * 10;
+    // proximity_monitor.wire: our monitor already measures from the turf, wherever the sensor is
+    else if (S instanceof ProxSensor) this.G.landminemode = S;
+    this.fingerprint = fingerprintsLast(S);
+    return super.attachAssembly(color, S);
+  }
+  /** get_wire(1): colors[1], the first colour */
+  firstColor() {
+    return [...this.colors.keys()][0] ?? "";
+  }
+  explode() {
+    const assembly = this.getAttached(this.firstColor());
+    const line = `An ${assembly ? assembly.name : ""} has pulsed a grenade, which was installed by ${this.fingerprint}.`;
+    messageAdmins(line);
+    log(LogCategory.Game, line);
+    const M = getMobByCkey(this.fingerprint);
+    this.G.logGrenade(M, M?.getTurf() ?? null);
+    this.G.prime();
+  }
+  override detachAssembly(color: string) {
+    const S = this.getAttached(color);
+    if (!S) return null;
+    this.assemblies.delete(color);
+    S.connected = null;
+    S.forceMove(this.holder.getTurf());
+    this.G.landminemode = null;
+    return S;
+  }
+}
+
+export class ChemGrenade extends Grenade {
   override type = "/obj/item/grenade/chem_grenade";
   stage = GRENADE_EMPTY;
   beakers: Item[] = [];
@@ -59,8 +111,8 @@ export class ChemGrenade extends Grenade implements PulseTarget {
   ignitionTemp = 10;
   threatscale = 1;
   noSplash = false;
-  /** The assembly wired in to set it off */
-  trigger: Item | null = null;
+  landminemode: ProxSensor | null = null;
+  wires!: ChemGrenadeWires;
   override initialize() {
     super.initialize();
     const v = resolvedVars(this.type);
@@ -82,6 +134,7 @@ export class ChemGrenade extends Grenade implements PulseTarget {
       this.beakers.push(beaker);
     }
     this.stageChange();
+    this.wires = new ChemGrenadeWires(this);
   }
   baseName() {
     return String(resolvedVars(this.type).name ?? "chemical grenade");
@@ -101,7 +154,7 @@ export class ChemGrenade extends Grenade implements PulseTarget {
       this.name = `unsecured ${this.baseName()}`;
       this.desc = `An unsecured ${this.baseName()} assembly.`;
       this.iconState = `${this.baseState()}_ass`;
-    } else {
+    } else if (this.stage === GRENADE_READY) {
       this.name = this.baseName();
       this.desc = String(v.desc ?? "");
       this.iconState = `${this.baseState()}_locked`;
@@ -125,66 +178,61 @@ export class ChemGrenade extends Grenade implements PulseTarget {
     return l;
   }
   override attackSelf(user: Mob) {
-    if (this.stage === GRENADE_READY && !this.active) this.preprime(user);
-    else if (this.stage === GRENADE_WIRED && this.trigger) this.trigger.attackSelf(user);
+    if (this.stage === GRENADE_READY && !this.active) super.attackSelf(user);
+    if (this.stage === GRENADE_WIRED) this.wires.interact(user);
   }
-  override attackBy(item: Item, user: Mob) {
-    // wires.interact(): wiring in a timer, signaler or sensor
-    if ((item instanceof Assembly || item.isType("/obj/item/assembly_holder")) && this.stage === GRENADE_WIRED) {
-      if (this.trigger) return user.toChat("<span class='warning'>There's already something wired in!</span>"), true;
-      if (!user.dropItem(item)) return true;
-      item.forceMove(this);
-      this.trigger = item;
-      user.toChat(`<span class='notice'>You attach ${e(item.name)} to the activation wire.</span>`);
-      return true;
-    }
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    // No return: it goes on through the rest
+    if (item.isType("/obj/item/assembly") && this.stage === GRENADE_WIRED) this.wires.interact(user);
     if (item.isTool("screwdriver")) {
       if (this.stage === GRENADE_WIRED) {
         if (this.beakers.length) {
           this.stageChange(GRENADE_READY);
           user.toChat(`<span class='notice'>You lock the ${e(this.baseName())} assembly.</span>`);
-          item.playSound("sound/items/screwdriver.ogg", 25, true);
+          item.playToolSound(this, 25);
         } else user.toChat(`<span class='warning'>You need to add at least one beaker before locking the ${e(this.baseName())} assembly!</span>`);
       } else if (this.stage === GRENADE_READY) {
-        this.detTime = this.detTime === 50 ? 30 : 50;
-        user.toChat(`<span class='notice'>You modify the time delay. It's set for ${this.detTime / 10} seconds.</span>`);
+        this.detTime = this.detTime === 50 ? 30 : 50; // toggle between 30 and 50
+        if (this.landminemode) this.landminemode.time = this.detTime * 0.1; // overwrites the proxy sensor activation timer
+        user.toChat(`<span class='notice'>You modify the time delay. It's set for ${displayTimeText(this.detTime)}.</span>`);
       } else user.toChat("<span class='warning'>You need to add a wire!</span>");
       return true;
     }
-    if (this.stage === GRENADE_WIRED && this.canHold(item)) {
+    if (this.stage === GRENADE_WIRED && this.allowedContainers.some((t) => item.isType(t))) {
       if (this.bannedContainers.some((t) => item.isType(t))) return user.toChat(`<span class='warning'>${e(this.name)} is too small to fit ${e(item.name)}!</span>`), true;
       if (this.beakers.length === 2) return user.toChat(`<span class='warning'>${e(this.name)} can not hold more containers!</span>`), true;
       const r = (item as Item & { reagents?: Reagents }).reagents;
-      if (!r?.total && !item.isType("/obj/item/slime_extract")) return user.toChat(`<span class='warning'>${e(item.name)} is empty!</span>`), true;
-      if (!user.dropItem(item)) return true;
-      item.forceMove(this);
-      this.beakers.push(item);
+      if (!r?.total) return user.toChat(`<span class='warning'>${e(item.name)} is empty!</span>`), true;
+      if (!user.transferItemTo(item, this)) return true;
       user.toChat(`<span class='notice'>You add ${e(item.name)} to the ${e(this.baseName())} assembly.</span>`);
-      log(LogCategory.Game, `${user.ckey} inserted ${item.name} (${r?.describe?.() ?? "slime extract"}) into ${this.name}`);
+      this.beakers.push(item);
+      log(LogCategory.Game, `${user.ckey} inserted ${item.name} (${r.describe()}) into ${this.name}`);
       return true;
     }
     if (this.stage === GRENADE_EMPTY && item.isType("/obj/item/stack/cable_coil")) {
       if ((item as Item & { use(n: number): boolean }).use(1)) {
-        this.detTime = 50;
+        this.detTime = 50; // In case the cable_coil was removed and readded.
         this.stageChange(GRENADE_WIRED);
         user.toChat(`<span class='notice'>You rig the ${e(this.baseName())} assembly.</span>`);
       } else user.toChat("<span class='warning'>You need one length of coil to wire the assembly!</span>");
       return true;
     }
-    if (this.stage === GRENADE_READY && item.isTool("wirecutters") && !this.active) {
+    if (this.stage === GRENADE_READY && item.isTool("wirecutter") && !this.active) {
       this.stageChange(GRENADE_WIRED);
       user.toChat(`<span class='notice'>You unlock the ${e(this.baseName())} assembly.</span>`);
       return true;
     }
     if (this.stage === GRENADE_WIRED && item.isTool("wrench")) {
       if (this.beakers.length) {
-        for (const b of this.beakers) b.forceMove(this.getTurf());
+        for (const O of this.beakers) {
+          O.forceMove(this.getTurf());
+          const r = (O as Item & { reagents?: Reagents }).reagents;
+          if (!r) continue;
+          log(LogCategory.Game, `${user.ckey} removed ${O.name} (${r.describe()}) from ${this.name}`);
+        }
         this.beakers = [];
         user.toChat(`<span class='notice'>You open the ${e(this.baseName())} assembly and remove the payload.</span>`);
-        if (this.trigger) {
-          this.trigger.forceMove(this.getTurf());
-          this.trigger = null;
-        }
+        this.wires.detachAssembly(this.wires.firstColor());
         return true;
       }
       world.spawn("/obj/item/stack/cable_coil", this.getTurf(), { amount: 1 });
@@ -192,29 +240,48 @@ export class ChemGrenade extends Grenade implements PulseTarget {
       user.toChat(`<span class='notice'>You remove the activation mechanism from the ${e(this.baseName())} assembly.</span>`);
       return true;
     }
-    return super.attackBy(item, user);
+    return super.attackBy(item, user, params);
   }
-  canHold(item: Item) {
-    if (this.isType("/obj/item/grenade/chem_grenade/large") && item.isType("/obj/item/slime_extract")) return true;
-    return this.allowedContainers.some((t) => item.isType(t));
+  /** on_found() */
+  onFound(finder: Mob | null) {
+    const A = this.wires.getAttached(this.wires.firstColor()) as (Item & { onFound?(f: Mob | null): boolean }) | null;
+    if (A) A.onFound?.(finder);
+    return false;
   }
-  /** The wired-in assembly went off */
-  assemblyPulsed() {
-    if (this.stage === GRENADE_READY && !this.active) this.preprime(null);
-  }
-  /** preprime() */
-  override preprime(user: Mob | null, delay?: number | null) {
-    log(LogCategory.Attack, `${user?.ckey ?? "an assembly"} primed ${this.name} at ${this.x},${this.y} containing ${this.beakers.map((b) => `${b.name}: ${(b as Item & { reagents?: Reagents }).reagents?.describe?.() ?? ""}`).join("; ")}`);
-    if (user) {
-      user.toChat(`<span class='warning'>You prime ${e(this.name)}! ${this.detTime / 10} seconds!</span>`);
-      user.throwMode = true;
-      user.updateHud();
+  /** log_grenade(): what was in it, and whether it went off by its sensor */
+  override logGrenade(user: Mob | null, T: Turf | null) {
+    let reagentString = "";
+    let beakerNumber = 1;
+    for (const b of this.beakers) {
+      const r = (b as Item & { reagents?: Reagents }).reagents;
+      if (!r) continue;
+      reagentString += ` (${b.name} ${beakerNumber++} : ${r.describe()});`;
     }
-    this.playSound("sound/weapons/armbomb.ogg", 60, true);
+    const where = T ? `${T.area?.name ?? ""} (${T.x}, ${T.y}, ${T.z})` : "nowhere";
+    const line = `${user ? `${user.ckey} ` : ""}${this.landminemode ? "activated a proxy" : "primed a"} ${this.name} at ${where} containing:${reagentString}.`;
+    logBomber(line);
+    log(LogCategory.Game, line);
+    messageAdmins(line);
+  }
+  /** preprime(): a landmine arms its sensor instead of starting the fuse */
+  override preprime(user: Mob | null, delayoverride?: number | null, msg = true, volume = 60) {
+    this.logGrenade(user, this.getTurf()); // Inbuilt admin procs already handle null users
+    if (user) {
+      addFingerprint(this, user);
+      if (msg) {
+        if (this.landminemode) user.toChat(`<span class='warning'>You prime ${e(this.name)}, activating its proximity sensor.</span>`);
+        else user.toChat(`<span class='warning'>You prime ${e(this.name)}! ${displayTimeText(this.detTime)}!</span>`);
+      }
+    }
+    this.playSound("sound/weapons/armbomb.ogg", volume, true);
     this.iconState = `${this.baseState()}_active`;
-    this.active = true;
     this.changed();
-    this.addTimer(() => this.prime(), delay ?? this.detTime);
+    if (this.landminemode) {
+      this.landminemode.activate();
+      return;
+    }
+    this.active = true;
+    this.addTimer(() => this.prime(), delayoverride ?? this.detTime);
   }
   extraHeat() {
     return this.ignitionTemp;
@@ -222,21 +289,20 @@ export class ChemGrenade extends Grenade implements PulseTarget {
   /** prime(): mix it all and splash */
   override prime() {
     if (this.stage !== GRENADE_READY) return;
-    const t = this.getTurf();
-    if (!t) return;
     if (this.isType("/obj/item/grenade/chem_grenade/large")) this.slimeCores();
     const reactants = this.beakers.map((b) => (b as Item & { reagents?: Reagents }).reagents).filter((r): r is Reagents => !!r);
-    if (!chemSplash(t, this.affectedArea, reactants, this.ignitionTemp, this.threatscale) && !this.noSplash) {
-      // A dud: the beakers fall out
+    const detonationTurf = this.getTurf();
+    if ((!detonationTurf || !chemSplash(detonationTurf, this.affectedArea, reactants, this.ignitionTemp, this.threatscale)) && !this.noSplash) {
       this.playSound("sound/items/screwdriver2.ogg", 50, true);
-      for (const b of this.beakers) b.forceMove(this.getTurf());
+      for (const O of this.beakers) O.forceMove(this.getTurf());
       this.beakers = [];
       this.stageChange(GRENADE_EMPTY);
       this.active = false;
       return;
     }
-    world.events.emit("chemGrenadePrimed", this, t);
-    log(LogCategory.Game, `a chem grenade detonated at ${t.x},${t.y},${t.z}`);
+    // logs from custom assemblies priming are handled by the wire component
+    log(LogCategory.Game, `A grenade detonated at ${detonationTurf ? `${detonationTurf.area?.name ?? ""} (${detonationTurf.x}, ${detonationTurf.y}, ${detonationTurf.z})` : "nowhere"}`);
+    this.updateMob();
     this.qdel();
   }
   /** large/prime(): a slime extract inside reacts with the beakers first */
@@ -246,8 +312,10 @@ export class ChemGrenade extends Grenade implements PulseTarget {
       if (!sr || !((s as Item & { uses?: number }).uses ?? 1)) continue;
       for (const b of this.beakers) if (b !== s) (b as Item & { reagents?: Reagents }).reagents?.transferTo(sr, 1000);
       if (sr.total) {
-        const back = this.beakers.find((b) => b !== s && (b as Item & { reagents?: Reagents }).reagents);
-        if (back) sr.transferTo((back as Item & { reagents: Reagents }).reagents, sr.total);
+        for (const b of this.beakers) {
+          const br = (b as Item & { reagents?: Reagents }).reagents;
+          if (b !== s && b.isType("/obj/item/reagent_containers/glass") && br) sr.transferTo(br, sr.total);
+        }
       } else {
         s.forceMove(this.getTurf());
         this.noSplash = true;
@@ -256,23 +324,71 @@ export class ChemGrenade extends Grenade implements PulseTarget {
   }
 }
 
+/** large/attackby(): slime extracts go in on their own, no limit and no checks */
+export class LargeChemGrenade extends ChemGrenade {
+  override type = "/obj/item/grenade/chem_grenade/large";
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (item.isType("/obj/item/slime_extract") && this.stage === GRENADE_WIRED) {
+      if (!user.transferItemTo(item, this)) return true;
+      user.toChat(`<span class='notice'>You add ${e(item.name)} to the ${e(this.baseName())} assembly.</span>`);
+      this.beakers.push(item);
+      return true;
+    }
+    return super.attackBy(item, user, params);
+  }
+}
+
+/** The tear-stache grenade: a sticky moustache on every carbon in view who isn't a clown or a mime, dud or not */
+export class MoustacheGrenade extends ChemGrenade {
+  override type = "/obj/item/grenade/chem_grenade/teargas/moustache";
+  override prime() {
+    const myloc = this.getTurf();
+    super.prime();
+    if (!myloc) return;
+    for (const M of world.mobsInView(myloc, 6)) {
+      // mob/living/carbon: monkeys have no worn slots here, so it's the humans
+      if (!(M instanceof Human)) continue;
+      const mask = M.slots.wear_mask;
+      if (mask?.isType("/obj/item/clothing/mask/gas/clown_hat") || mask?.isType("/obj/item/clothing/mask/gas/mime")) continue;
+      if (mask && !M.dropItemToGround(mask)) continue;
+      const stash = world.spawn<Item>("/obj/item/clothing/mask/fakemoustache/sticky", null);
+      if (!M.equipToSlot(stash as never, "wear_mask", true)) stash.qdel();
+    }
+  }
+}
+
+/** fakemoustache/sticky: stuck on for a minute */
+export class StickyMoustache extends Clothing {
+  override type = "/obj/item/clothing/mask/fakemoustache/sticky";
+  unstickTime = 600;
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP; // STICKY_MOUSTACHE_TRAIT
+    this.addTimer(() => this.unstick(), this.unstickTime);
+  }
+  unstick() {
+    this.itemFlags &= ~NODROP;
+  }
+}
+
 /** Advanced release: a little at a time, over and over */
 export class AdvReleaseGrenade extends ChemGrenade {
   override type = "/obj/item/grenade/chem_grenade/adv_release";
   unitSpread = 10;
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("multitool") && !this.active) {
-      user.client?.openWindow({ id: `textinput:advrelease${this.id}`, kind: "textinput", title: this.name, width: 300, height: 160, data: { ui: "advrelease", action: "set", arg: "text", extra: { g: this.id }, prompt: "Please enter a new spread amount", maxLength: 4 } });
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  setSpread(user: Mob, n: number) {
-    if (!Number.isFinite(n)) return;
-    const v = Math.max(5, Math.min(100, Math.round(n)));
-    this.unitSpread = v;
-    user.toChat(`<span class='notice'>You set the time release to ${v} units per detonation.</span>`);
-    if (v !== Math.round(n)) user.toChat("<span class='notice'>The new value is out of bounds. Minimum spread is 5 units, maximum is 100 units.</span>");
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (!(item.isTool("multitool") && !this.active)) return super.attackBy(item, user, params);
+    return (async () => {
+      const text = strippedInput(await prompts.text(user, this.name, "Please enter a new spread amount", 1024));
+      let newspread: number | null = text === null || text.trim() === "" || !Number.isFinite(Number(text)) ? null : Number(text);
+      if (newspread !== null && user instanceof Living && user.canUseTopic(this, true)) {
+        newspread = Math.round(newspread);
+        this.unitSpread = Math.max(5, Math.min(100, newspread));
+        user.toChat(`<span class='notice'>You set the time release to ${this.unitSpread} units per detonation.</span>`);
+      }
+      if (newspread !== this.unitSpread) user.toChat("<span class='notice'>The new value is out of bounds. Minimum spread is 5 units, maximum is 100 units.</span>");
+      // and on into the grenade's own detonation time prompt
+      return super.attackBy(item, user, params);
+    })();
   }
   override prime() {
     if (this.stage !== GRENADE_READY) return;
@@ -291,23 +407,9 @@ export class AdvReleaseGrenade extends ChemGrenade {
     this.addTimer(() => this.prime(), this.detTime);
   }
 }
-registerUI("advrelease", (p, _action, params) => {
-  const g = world.get(Number(params.g));
-  if (p.mob && g instanceof AdvReleaseGrenade && p.mob.holds(g)) g.setSpread(p.mob, Number(params.text));
-});
-
-// The tear-stache grenade: a sticky moustache on everyone who isn't a clown or a mime
-world.events.on("chemGrenadePrimed", (g: ChemGrenade, t: Turf) => {
-  if (!g.isType("/obj/item/grenade/chem_grenade/teargas/moustache")) return;
-  for (const m of world.mobsInView(t, 6)) {
-    if (!(m instanceof Human)) continue;
-    const mask = m.slots.wear_mask;
-    if (mask?.isType("/obj/item/clothing/mask/gas/clown_hat") || mask?.isType("/obj/item/clothing/mask/gas/mime")) continue;
-    if (mask && !m.dropItem(mask)) continue;
-    const stash = world.spawn<Item>("/obj/item/clothing/mask/fakemoustache/sticky", m.getTurf());
-    if (!m.equipToSlot(stash as never, "wear_mask", true)) stash.qdel();
-  }
-});
 
 registerType("/obj/item/grenade/chem_grenade", ChemGrenade);
 registerType("/obj/item/grenade/chem_grenade/adv_release", AdvReleaseGrenade);
+registerType("/obj/item/grenade/chem_grenade/large", LargeChemGrenade);
+registerType("/obj/item/grenade/chem_grenade/teargas/moustache", MoustacheGrenade);
+registerType("/obj/item/clothing/mask/fakemoustache/sticky", StickyMoustache);

@@ -30,6 +30,7 @@ import { Revenant } from "../antag/revenant";
 import { isCultist } from "../antag/cult";
 import { religion } from "../religion/religion";
 import { Bee } from "../botany/bees";
+import { fingerprintsLast } from "../forensics";
 
 const RX = "/datum/chemical_reaction/";
 const STABILIZING_AGENT = "/datum/reagent/stabilizing_agent";
@@ -150,7 +151,7 @@ function reagentExplosion(path: string, holder: Reagents, createdVolume: number)
   const myAtom = holder.owner;
   if (!T || !myAtom) return;
   const insideMsg = myAtom.isType("/mob") ? ` inside ${escapeHtml(myAtom.name)}` : "";
-  const lastkey = (myAtom as Atom & { fingerprintslast?: string | null }).fingerprintslast ?? null;
+  const lastkey = fingerprintsLast(myAtom);
   const where = `${T.area?.name ?? "nowhere"} (${T.x}, ${T.y}, ${T.z})`;
   messageAdmins(`Reagent explosion reaction occurred at ${escapeHtml(where)}${insideMsg}. Last Fingerprint: ${lastkey ? escapeHtml(lastkey) : "N/A"}.`);
   log(LogCategory.Game, `Reagent explosion reaction occurred at ${where}. Last Fingerprint: ${lastkey ?? "N/A"}.`);

@@ -264,7 +264,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Reagent containers | 🟡 | A | 74%. |
 | Plumbing | 🟡 | A | 23 to 52%. |
 | Hydroponics and beekeeping | ✅ | C | Re-ported (e0d7a551). |
-| Kitchen and food | 🟡 | A | Machinery at 70%, food at 69%. The microwave is re-ported against `microwave.dm` and `wires/microwave.dm`: dirt (stacks dirty it by their amount; muck at 100, cleaned with soap, a rag or a spray), breaking and the screwdriver/wrench repair, efficiency from the parts, the risky start, ten ticks of `max(12 - 2 * efficiency, 2)`, losing power always failing it as if it were the risky start, and metal never sparking it (looked up by path in a list keyed by datum). `microwave_act` is per type: containers heat, snacks cook into `cooked_type` (or a burnt mess), the birthday cake becomes a cake hat, stacks dirty it, wet leather dries, the foil hat warps and dice can be rigged. The bonfire and stabilized dark purple's hot hands call it too. Personal crafting uses every `/datum/crafting_recipe`. |
+| Kitchen and food | 🟡 | A | Machinery at 70%, food at 69%. The microwave is re-ported against `microwave.dm` and `wires/microwave.dm`: dirt (stacks dirty it by their amount; muck at 100, cleaned with soap, a rag or a spray), breaking and the screwdriver/wrench repair, efficiency from the parts, the risky start, ten ticks of `max(12 - 2 * efficiency, 2)`, losing power always failing it as if it were the risky start, and metal never sparking it (looked up by path in a list keyed by datum). `microwave_act` is per type: containers heat, snacks cook into `cooked_type` (or a burnt mess), the birthday cake becomes a cake hat, stacks dirty it, wet leather dries, the foil hat warps and dice can be rigged. The bonfire and stabilized dark purple's hot hands call it too. Personal crafting uses every `/datum/crafting_recipe`. Pizza boxes are ported against `pizzabox.dm` (`kitchen/pizzabox.ts`): opening, the pizza out with the other hand, the pen tag, stacking with the pile falling when swung (3+) or thrown (2+, the throw never hitting anything), the pizza bomb armed from the other hand with a timer halved and rounded up, counting down on SSobj from the next opening, the named boxes and the anomalous box's favourite pizza per ckey. |
 | Xenobiology and crossbreeding | 🟡 | A | Xenobiology at 39%, crossbreeding at 55%. The burning, consuming and stabilized bluespace extracts and the luminescent bluespace extract teleport with `doTeleport` as the original does. |
 | Cloning | ✅ | A | `medical/cloning.ts` ports `cloning.dm` and `computer/cloning.dm`: the pod's parts (heal level, speed, efficiency), `growclone` with the mind, last-death, ghost and damnation checks, `hardset_dna` from the record, the efficiency mutations, `maim_clone` (limbs and non-vital organs held back frozen, reattached by milestone as the cellular damage heals), the pod traits, the mind moved in and its ghost pulled back when the clone matures, quirks' `clone_data`/`on_clone` and clonable traumas, `set_cloned_appearance`; `process` with the full-ancap insurance billing, death and suicide ejection, power use; ID emergency ejection, multitool linking across one power area, the malfunction, EMP and explosion ejection, the cloner atmosphere, the countdown, radio announcements. The console's browse screens, scanner lock, scan and body-only scan (`scan_occupant`'s checks, the health implant, record replacement), autoprocess with an efficient pod, records, disk load and save with the include toggles, deletion access, and the clone link with `REVIVAL_CLONING`. The experimental pod and prototype console (`exp_cloner.dm`): any body copied with no mind checks, the defective clone offered to a ghost poll, scan-and-clone with no records. The invented synthflesh upgrade is gone. The emag directive is an addition (see below). |
 
@@ -353,7 +353,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Mining equipment and lavaland | 🟡 | A | Equipment at 85%, lavaland at 87%, necropolis chests re-ported (bd46a85d). The hierophant club is ported with the Hierophant (`mining/hierophant.ts`) and the staff of storms with Legion. |
 | Shuttle consoles and the labour camp | 🟡 | A | The generic console (`shuttle/console.ts`, `computer.dm`) lists each destination it can dock at, Shuttle Locked and Request Authorization for admin-controlled consoles, the access, escaped and `no_destination_swap` refusals, and the emag; the pod console is unlocked at red alert. The labour camp's claim console and one-way console follow `laborstacker.dm` and `laborshuttle.dm` (the one-way console compares the dock's name with its id, so never refuses). The subtypes follow `syndicate.dm`, `ferry.dm` and `mine_items.dm`: the syndicate console held at base for twenty minutes after a declaration of war and marking its board moved, closed to silicons outside the Syndicate; the drop pod's one-way launch from CentCom; the ferry's firewall against emags, silicons kept out, and the request console's once-a-minute message to the admins with a Move Ferry link; the mining console warning each head revolutionary once. The white ship, pirate, hunter and caravan consoles are the generic console with their mapped destinations. The admin secrets' ferry, mining and labour shuttle moves go through `SSshuttle.toggleShuttle`. Difference: the syndicate board's challenge and moved state lives with the console, so a rebuilt console starts afresh. Covered by `test/nuclear_challenge.test.ts`. |
 | Radio and frequencies | ✅ | A | `game/communications.ts` against `__DEFINES/radio.dm`, `__HELPERS/radio.dm` and `communications.dm`: every frequency and channel name, `GLOB.radiochannels` and its reverse, the channel tokens, the frequency spans, `get_radio_name`, `sanitize_frequency` (its rounding lost to the clamp), `format_frequency`, and `GLOB.all_radios` by frequency. `game/broadcasting.ts` against `broadcasting.dm` and the virtual speaker: subspace signals with copy and `mark_done`, `send_to_receivers`, the virtual speaker (its job from the crew manifest), the vocal signal's broadcast (cut to length, gibberish while compressed, the radios by transmission method with the syndicate overhearing, everyone in range of them, admins with radio off cut, ghosts with ghost radio, the blackbox, the telecomms log), and `compose_message`/`Hear` with the channel's name and colour, the AI's tracking link and job, and the ghosts' follow link. |
-| Wires (hacking) | 🟡 | A | `wires/airlock.dm` and `wires/autolathe.dm` done (cutting the autolathe's shock wire does nothing, as its case repeats `WIRE_HACK`). The emitter (`WIRE_ZAP` fires a pulse, `WIRE_HACK` toggles the mode), microwave (`WIRE_ACTIVATE`) and tesla coil (one randomized `WIRE_ZAP`) are done too. The particle accelerator's are done too. The syndicate bomb's are done with the bomb (`machinery/syndicatebomb.ts`, against `syndicatebomb.dm` and `wires/syndicatebomb.dm`: the countdown with its beeps, try_detonate on break or destruction, the panel, wrench and welder, the payload cores (training with its scoring and rewiring, badmin and summon, the chemical core with its beakers, upgrades and splash), the detonator and the beacon). `wires/radio.dm` is done with the radio. Still to check: chem grenade, rnd and robot. |
+| Wires (hacking) | 🟡 | A | `wires/airlock.dm` and `wires/autolathe.dm` done (cutting the autolathe's shock wire does nothing, as its case repeats `WIRE_HACK`). The emitter (`WIRE_ZAP` fires a pulse, `WIRE_HACK` toggles the mode), microwave (`WIRE_ACTIVATE`) and tesla coil (one randomized `WIRE_ZAP`) are done too. The particle accelerator's are done too. The syndicate bomb's are done with the bomb (`machinery/syndicatebomb.ts`, against `syndicatebomb.dm` and `wires/syndicatebomb.dm`: the countdown with its beeps, try_detonate on break or destruction, the panel, wrench and welder, the payload cores (training with its scoring and rewiring, badmin and summon, the chemical core with its beakers, upgrades and splash), the detonator and the beacon). `wires/radio.dm` is done with the radio. `wires/robot.dm` is done (`silicon/robot_wires.ts`): the AI wire picks a new master when pulsed (an AI shell is undeployed and handed over) and disconnects when cut, the camera wire's cut sets the status and then toggles it straight back, the law sync wire stops updates unless the cyborg is deployed, lockdown and the module reset; `notify_ai` sends the original's five notices. `wires/explosive.dm` is done: the shared base (every dud explodes), the C-4's, the chem grenade's (one dud, reachable while wired; a timer sets the fuse, a proximity sensor makes a landmine that arms its sensor instead of a fuse; the pulse primes it with the installer's fingerprint logged; the wrench takes the assembly out only with the beakers), the pizza bomb's and gibtonite's (wires only once an igniter is on). Still to do: `wires/r_n_d.dm`, which needs `/obj/machinery/rnd` (see R&D machinery). |
 | Fields and shields | 🟡 | A | 33%. |
 | Assemblies and signallers | ✅ | A | 74%. |
 
@@ -439,7 +439,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | Original | Procs | Matched | Proc lines | Coverage by lines |
 |---|---|---|---|---|
 | code/__DEFINES | 80 | 1 | 409 | 3% |
-| code/__HELPERS | 638 | 117 | 6117 | 24% |
+| code/__HELPERS | 638 | 118 | 6117 | 24% |
 | code/__HELPERS/sorts | 17 | 0 | 368 | 0% |
 | code/_globalvars | 132 | 0 | 281 | 0% |
 | code/_globalvars/lists | 203 | 1 | 213 | 2% |
@@ -472,7 +472,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/datums/traits | 67 | 2 | 394 | 5% |
 | code/datums/weather | 8 | 8 | 83 | 100% |
 | code/datums/weather/weather_types | 13 | 13 | 98 | 100% |
-| code/datums/wires | 118 | 87 | 888 | 76% |
+| code/datums/wires | 118 | 94 | 888 | 83% |
 | code/game | 289 | 102 | 2147 | 25% |
 | code/game/area | 38 | 20 | 342 | 54% |
 | code/game/area/areas | 6 | 5 | 32 | 84% |
@@ -480,7 +480,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/gamemodes/brother | 5 | 0 | 39 | 0% |
 | code/game/gamemodes/changeling | 15 | 1 | 134 | 23% |
 | code/game/gamemodes/clock_cult | 19 | 4 | 186 | 16% |
-| code/game/gamemodes/clown_ops | 32 | 24 | 170 | 79% |
+| code/game/gamemodes/clown_ops | 32 | 25 | 170 | 80% |
 | code/game/gamemodes/cult | 13 | 3 | 93 | 22% |
 | code/game/gamemodes/devil | 25 | 8 | 127 | 29% |
 | code/game/gamemodes/meteor | 41 | 25 | 184 | 57% |
@@ -521,7 +521,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/objects/items/devices | 310 | 232 | 2954 | 74% |
 | code/game/objects/items/devices/PDA | 67 | 28 | 983 | 28% |
 | code/game/objects/items/devices/radio | 66 | 56 | 556 | 87% |
-| code/game/objects/items/grenades | 76 | 70 | 668 | 94% |
+| code/game/objects/items/grenades | 76 | 71 | 668 | 95% |
 | code/game/objects/items/implants | 92 | 86 | 678 | 95% |
 | code/game/objects/items/melee | 74 | 60 | 446 | 91% |
 | code/game/objects/items/robot | 96 | 74 | 1126 | 83% |
@@ -645,7 +645,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/events/wizard | 38 | 32 | 365 | 91% |
 | code/modules/fields | 84 | 27 | 404 | 35% |
 | code/modules/flufftext | 70 | 44 | 1059 | 81% |
-| code/modules/food_and_drinks | 26 | 18 | 269 | 69% |
+| code/modules/food_and_drinks | 26 | 22 | 269 | 87% |
 | code/modules/food_and_drinks/drinks | 17 | 15 | 197 | 82% |
 | code/modules/food_and_drinks/drinks/drinks | 17 | 14 | 215 | 77% |
 | code/modules/food_and_drinks/food | 103 | 82 | 898 | 79% |
@@ -691,7 +691,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/mob/living/silicon/ai | 114 | 63 | 1278 | 53% |
 | code/modules/mob/living/silicon/ai/freelook | 34 | 27 | 297 | 80% |
 | code/modules/mob/living/silicon/pai | 84 | 64 | 819 | 86% |
-| code/modules/mob/living/silicon/robot | 137 | 64 | 1592 | 55% |
+| code/modules/mob/living/silicon/robot | 137 | 66 | 1592 | 56% |
 | code/modules/mob/living/simple_animal | 143 | 106 | 1400 | 75% |
 | code/modules/mob/living/simple_animal/bot | 297 | 238 | 3693 | 84% |
 | code/modules/mob/living/simple_animal/friendly | 105 | 80 | 944 | 72% |

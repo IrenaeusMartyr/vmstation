@@ -25,6 +25,7 @@ import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { fingerprintsLast } from "../forensics";
 
 const R = "/datum/chemical_reaction/slime/";
 /** HOSTILE_SPAWN and FRIENDLY_SPAWN, the gold_core_spawnable values */
@@ -42,7 +43,7 @@ function spawnAt(h: Reagents, type: string, amount?: number) {
   if (amount !== undefined) (a as Atom & { amount?: number }).amount = amount;
   return a;
 }
-const lastFingerprint = (A: Atom | null) => (A as (Atom & { fingerprintslast?: string | null }) | null)?.fingerprintslast ?? null;
+const lastFingerprint = (A: Atom | null) => fingerprintsLast(A);
 
 /** atmos_spawn_air() with a single gas */
 export function spawnAir(t: Turf | null, gas: string, moles: number, temp: number) {

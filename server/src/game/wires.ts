@@ -311,6 +311,24 @@ export class Wires {
   }
 }
 
+/** /datum/wires/explosive: every dud wire sets it off when cut or pulsed */
+export abstract class ExplosiveWires extends Wires {
+  override randomize = true; // Prevents wires from showing up on blueprints
+
+  constructor(holder: Atom, wires: string[] = [], dudsNumber = 2) {
+    super(holder, wires);
+    this.addDuds(dudsNumber); // Duds also explode here.
+    this.setup();
+  }
+  override onPulse(_wire: string, _user: Mob | null) {
+    this.explode();
+  }
+  override onCut(_wire: string, _mend: boolean, _user: Mob | null) {
+    this.explode();
+  }
+  abstract explode(): void;
+}
+
 /** attempt_wire_interaction(): open the wires if the holder has them and the user can reach it */
 export function attemptWireInteraction(holder: Atom & { wires?: Wires | null }, user: Mob) {
   if (!holder.wires) return false;

@@ -24,6 +24,7 @@ import { messageAdmins } from "../announce";
 import { pick } from "../util";
 import { airOf, airUpdateTurf, Hotspot } from "../atmos/air";
 import { Scrubber, VentPump } from "../atmos/unary_devices";
+import { fingerprintsLast } from "../forensics";
 
 const CARDINALS = [1, 2, 4, 8];
 /** BLOCK_GAS_SMOKE_EFFECT: masks, glasses and helmets that keep smoke out */
@@ -303,7 +304,7 @@ export class ChemSmokeSpread extends SmokeSpread {
     if (!silent) {
       const contained = carry.list.map((R) => ` ${R.type.split("/").pop()} `).join("");
       const where = this.location ? `${this.location.area.name} (${this.location.x}, ${this.location.y}, ${this.location.z})` : "nowhere";
-      const key = (carry.owner as (Atom & { fingerprintslast?: string | null }) | null)?.fingerprintslast ?? null;
+      const key = fingerprintsLast(carry.owner as Atom | null);
       messageAdmins(`Smoke: (${where})${contained ? `[${contained}]` : ""}. ${key ? `Key: ${key}` : "No associated key"}.`);
       log(LogCategory.Game, `A chemical smoke reaction has taken place in (${where})${contained ? `[${contained}]` : ""}. ${key ? `Last touched by ${key}` : "No associated key"}.`);
     }
