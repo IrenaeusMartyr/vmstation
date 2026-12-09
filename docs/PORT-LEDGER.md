@@ -376,7 +376,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Away missions | 🟡 | A | 65%; mission code at 67%. The hotel staff ghost role exists. |
 | Space and lavaland ruins | ✅ | A | Ruin code at 61 to 89%. |
 | Virtual reality | 🟡 | A | 48%. |
-| Capture the flag | 🟡 | A | Present. |
+| Capture the flag | ✅ | A | `game/ctf.ts` against `capture_the_flag.dm`: the flags (returning to base twenty seconds after a drop on `SSobj`, not from a player's hands; picking one up runs the parent `attack_hand`, which takes it out of the hand and back, so it is announced as dropped and the carrier unanchored), the controllers (the admin's Enable CTF prompt, four ghosts readying up, joining with the team balance check, respawning after `DisplayTimeText` of the cooldown, dusting the mind's current body, the ammo pickup on death, the synth with the player's preferences, crit reaping and healing), capturing at the controller (`attackby` never calling its parent), victory, the ghost notice's join link, `reset_the_arena` doing nothing (it checks the area for being an area), `stop_ctf` dusting team members anywhere, the uncalled instagib and normal modes (normal giving every controller the caller's initial gear), the emitters following the last controller, the guns and magazines vanishing a tick after landing on the floor, the bullets and beams whose damage stays once set, the outfits' `post_equip` (the ID's name, the clothes stuck on, the team channel locked and independent, stunmod zero), spawn protection, barriers and dead barriers, ammo pickups on crossing and bumping, and control points (an item's `attackby` doing nothing, as the mis-declared proc runtimes). Covered by `test/ctf.test.ts`. |
 | Procedural mapping | ❌ | A | 6%. |
 
 ## Events

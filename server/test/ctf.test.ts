@@ -40,13 +40,14 @@ test("capture the flag and barricades", async () => {
   const ghost = world.spawn<any>("/mob/dead/observer", red.getTurf());
   const player: any = new Proxy({ mob: ghost, ckey: "ctfer", prefs: {}, isAdmin: () => false, setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   ghost.client = player;
+  ghost.ckey = "ctfer";
   world.players.add(player);
   red.attackGhost(ghost);
   const fighter = player.mob;
   assert.ok(fighter && fighter !== ghost && fighter.speciesId === "synth", "spawned as a synth");
   assert.ok(fighter.faction.includes("Red"));
   assert.ok(ctf.isCtfTarget(fighter), "in the CTF hardsuit");
-  assert.ok(red.teamMembers.has("ctfer"));
+  assert.ok(red.teamMembers.includes("ctfer"));
 
   // Grab the blue flag and bring it home
   const blueFlag = flags.find((f) => f.team === "Blue");
@@ -54,16 +55,45 @@ test("capture the flag and barricades", async () => {
   fighter.activeHand = fighter.held[0] ? 1 : 0;
   blueFlag.attackHand(fighter);
   assert.equal(blueFlag.loc, fighter, "flag taken");
+  // The parent attack_hand took it out and put it back: dropped() ran, so the carrier isn't anchored
+  assert.equal(fighter.anchored, false, "dropped() unanchored the carrier");
+  // The outfit: ID named, clothes stuck on, the red channel locked, no stuns
+  assert.equal(fighter.slots.wear_id.registeredName, fighter.realName);
+  assert.ok(fighter.slots.wear_suit.itemFlags & 2, "nodrop");
+  assert.equal(fighter.slots.ears.frequency, 1215);
+  assert.ok(fighter.slots.ears.freqlock);
+  assert.equal(fighter.stunMod, 0);
   red.attackBy(blueFlag, fighter);
   assert.equal(red.points, 1, "a point for red");
   assert.equal(blueFlag.getTurf(), blueFlag.reset.getTurf(), "flag back at its base");
 
   // Bullets only hurt players
-  const p = new ctf.CtfProjectile();
+  const p = world.spawn<any>("/obj/item/projectile/bullet/ctf", here);
+  assert.ok(p instanceof ctf.CtfBullet);
+  p.prehit(world.spawn<any>("/mob/living/carbon/human", here));
+  assert.equal(p.damage, 0, "nothing to anyone else");
   p.prehit(fighter);
   assert.equal(p.damage, 60);
   p.prehit(world.spawn<any>("/mob/living/carbon/human", here));
-  assert.equal(p.damage, 0);
+  assert.equal(p.damage, 60, "and it stays once set");
+
+  // The guns vanish once dropped on the floor
+  const deagle = fighter.slots.belt;
+  assert.ok(deagle && deagle.isType("/obj/item/gun/ballistic/automatic/pistol/deagle/ctf"));
+  fighter.unequip(deagle);
+  deagle.forceMove(fighter.getTurf());
+  const { Master } = await import("../src/controllers/master");
+  for (let i = 0; i < 5 && !deagle.destroyed; i++) { Master.tick(); await new Promise((r) => setTimeout(r, 5)); }
+  assert.ok(deagle.destroyed, "floor_vanish");
+  // Hitting a control point with an item does nothing (the original's mis-declared attackby)
+  const cp = world.spawn<any>("/obj/machinery/control_point", here);
+  assert.equal(cp.attackBy(world.spawn<any>("/obj/item/pen", here), fighter), true);
+  assert.equal(cp.controlling, null);
+  // An ammo pickup gives the gear back
+  const ammo = world.spawn<any>("/obj/effect/ctf/ammo", here);
+  ammo.reload(fighter);
+  assert.ok(ammo.destroyed, "used up");
+  assert.ok(fighter.slots.belt?.isType("/obj/item/gun/ballistic/automatic/pistol/deagle/ctf"), "re-equipped");
 
   // Turning it off dusts the players
   ctf.toggleAllCtf(null);
