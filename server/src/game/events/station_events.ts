@@ -36,7 +36,7 @@ import { defineStatus, applyStatus } from "../status_effects";
 import { diseasesOf, cure, makeDisease, forceContractDisease, type Disease } from "../disease/disease";
 import { AdvanceDisease, AdvanceRandom } from "../disease/advance";
 import { getDNA, hasDNA } from "../genetics/dna";
-import { markHighPriority, randomBounty, tryAddBounty } from "../cargo/bounties";
+import { randomBounty, tryAddBounty } from "../cargo/bounties";
 import { explosion } from "../explosion";
 import { spawnAnomaly } from "../effects/anomalies";
 import { Portal } from "../effects/portals";
@@ -307,8 +307,7 @@ class HighPriorityBounty extends RoundEvent {
   override start() {
     for (let attempts = 0; attempts < 50; ++attempts) {
       const B = randomBounty();
-      if (!B) continue;
-      markHighPriority(B, 3);
+      B.markHighPriority(3);
       if (tryAddBounty(B)) break;
     }
   }

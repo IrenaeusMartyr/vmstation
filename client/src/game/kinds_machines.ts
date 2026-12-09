@@ -789,12 +789,6 @@ registerWindow("mechbay", (c) => {
 });
 
 // Cargo bounty console
-registerWindow("bounties", (c) => {
-  const d = c.data;
-  c.body.append(h("div", { class: "row" }, `Cargo budget: ${d.budget} credits `, h("button", { onclick: () => c.act("print") }, "Print bounty list")));
-  for (const b of d.bounties) c.body.append(h("div", { class: "section" }, h("b", { class: b.claimed ? "good" : "" }, `${b.name} - ${b.reward} cr`), h("span", { class: "dim" }, b.claimed ? " (completed)" : ` (${b.shipped}/${b.required})`), h("div", { class: "dim" }, b.description)));
-});
-
 // Canvases: click a square with a crayon in hand to paint it, soap or a rag to scrub it
 registerWindow("canvas", (c) => {
   const d = c.data;

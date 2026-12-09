@@ -77,6 +77,8 @@ export class Mecha extends Obj {
   meleeEnergyDrain = 15;
   overloadStepEnergyDrainMin = 100;
   deflectChance = 10;
+  /** The wreckage left when destroyed, a type path; the mech bounty clears it so a shipped mech doesn't explode */
+  wreckage: unknown = null;
   facingModifiers = { front: 1.5, side: 1, back: 0.5 };
   equipmentDisabled = false;
   /** Maintenance protocol: 0 off, 1 bolts exposed, 2 bolts undone, 3 hatch open, 4 cell out */
@@ -1054,7 +1056,7 @@ export class Mecha extends Obj {
     const t = this.getTurf();
     for (const c of [...this.cargo]) c.forceMove(t);
     this.cargo = [];
-    const wreck = pathVar(resolvedVars(this.type).wreckage);
+    const wreck = pathVar(this.wreckage);
     if (t && wreck && typeExists(wreck)) {
       const w = world.spawn<Obj & { crowbarSalvage?: Movable[]; takeAi?(ai: Living): void }>(wreck, t);
       if (aiPilot) w.takeAi?.(aiPilot);

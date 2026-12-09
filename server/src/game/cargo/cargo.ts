@@ -18,6 +18,7 @@ import { log, LogCategory } from "../../log";
 import { minorAnnounce, messageAdmins } from "../announce";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
+import { bountyShipItemAndContents } from "./bounties";
 import { exportItemAndContents, ExportReport, EXPORT_CARGO, EXPORT_EMAG, EXPORT_CONTRABAND, ManifestError, type Manifest } from "./exports";
 import { settings } from "../../config";
 import { pick } from "../util";
@@ -252,13 +253,12 @@ export function sell() {
   const report = new ExportReport();
   let bounty = false;
   for (const t of sh.turfs()) for (const c of [...t.contents]) {
-    if (c instanceof Living) continue;
-    // Bounties get first look (cargo/bounties.ts)
-    const out = { matched: false };
-    for (const x of [c, ...c.contents]) world.events.emit("cargoShipped", x, out);
-    if (out.matched) bounty = true;
+    if (c.isType("/mob/camera")) continue;
+    if (bountyShipItemAndContents(c, false)) bounty = true;
     if (!(c as Atom & { anchored?: boolean }).anchored || c.isType("/obj/mecha")) exportItemAndContents(c, cargo.exportCategories, { report });
   }
+  // ugh
+  report.exportedAtoms.push(".");
   let msg = bounty ? "Bounty items received. An update has been sent to all bounty consoles. " : "";
   let earned = 0;
   for (const [e, value] of report.totalValue) {
@@ -269,7 +269,7 @@ export function sell() {
   }
   departmentBudgets.CAR += earned;
   cargo.lastExport = msg || "Nothing of value was sold.";
-  investigateLog(sh, `Shuttle contents sold for ${earned} credits. Contents: ${report.exportedAtoms.length ? report.exportedAtoms.map((a) => ` ${a}`).join(",") + "." : "none."} Message: ${msg || "none."}`, InvestigateSubject.Cargo);
+  investigateLog(sh, `Shuttle contents sold for ${earned} credits. Contents: ${report.exportedAtoms.join(",")}. Message: ${msg || "none."}`, InvestigateSubject.Cargo);
 }
 
 /** Send the shuttle: a minute each way unless told otherwise. It packs the orders as it leaves CentCom and sells everything when it gets there */
@@ -423,9 +423,7 @@ export class ExportScanner extends ItemBase {
     let price = 0;
     for (const v of r.totalValue.values()) price += v;
     user.toChat(price ? `<span class='notice'>Scanned ${escapeHtml(target.name)}, value: <b>${price}</b> credits${target.contents.length ? " (contents included)" : ""}.</span>` : `<span class='warning'>Scanned ${escapeHtml(target.name)}, no export value.</span>`);
-    const bounty = { matched: false, dryRun: true };
-    world.events.emit("cargoBountyCheck", target, bounty);
-    if (bounty.matched) user.toChat("<span class='notice'>Scanned item is eligible for one or more bounties.</span>");
+    if (bountyShipItemAndContents(target, true)) user.toChat("<span class='notice'>Scanned item is eligible for one or more bounties.</span>");
   }
 }
 

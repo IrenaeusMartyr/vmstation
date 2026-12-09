@@ -13,13 +13,28 @@ test("bounties, operating computer, mech bay", async () => {
   await bootGame();
   B.setupBounties();
   assert.ok(B.bounties.length >= 10, "bounties rolled");
-  const b = B.bounties[0];
+  const b = B.bounties.find((x: any) => x instanceof B.ItemBounty && x.wantedTypes.length && x.constructor === B.ItemBounty && !x.wantedTypes[0].startsWith("/obj/item/stack")) as any;
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   const before = departmentBudgets.CAR;
-  for (let i = 0; i < b.required; i++) world.events.emit("cargoShipped", world.spawn(b.wanted[0], floor));
-  assert.ok(b.claimed, "bounty done");
+  // Shipped things are deleted; the reward waits for a claim at the console
+  for (let i = 0; i < b.requiredCount; i++) assert.ok(B.bountyShipItemAndContents(world.spawn(b.wantedTypes[0], floor)));
+  assert.equal(b.shippedCount, b.requiredCount);
+  assert.ok(b.canClaim() && !b.claimed);
+  assert.ok(!B.bountyShipItemAndContents(world.spawn(b.wantedTypes[0], floor)), "no more wanted");
+  const con = world.spawn<any>("/obj/machinery/computer/bounty", floor);
+  assert.ok(con.uiData().html.includes("Claim"));
+  con.uiAct(null, "topic", { refresh: 1, choice: "Claim", d_rec: b.ref });
+  assert.ok(b.claimed, "claimed");
   assert.equal(departmentBudgets.CAR, before + b.reward);
+  // More bounties wants five claimed
+  const more = B.bounties.find((x: any) => x.name === "More Bounties") as any;
+  assert.ok(more && !more.canClaim());
+  assert.equal(more.rewardString(), "Up to 5 new bounties");
+  // Printing waits for the printer
+  con.printerReady = -1;
+  con.uiAct(null, "topic", { refresh: 1, choice: "Print" });
+  assert.ok(floor.contents.some((c: any) => c.isType("/obj/item/paper/bounty_printout")));
   // Operating computer sees the patient resting on the table beside it
   const side = [1, 2, 4, 8].map((d) => floor.getStep(d)).find((n: any) => n && !n.density)!;
   world.spawn("/obj/structure/table/optable", side);

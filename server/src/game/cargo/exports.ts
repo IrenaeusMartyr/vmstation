@@ -346,18 +346,6 @@ function setupExports() {
   }
 }
 
-/** GetAllContents(): breadth first, the thing itself first */
-function getAllContents(a: Atom): Atom[] {
-  const processing: Atom[] = [a];
-  const assembled: Atom[] = [];
-  while (processing.length) {
-    const A = processing.shift()!;
-    processing.push(...A.contents);
-    assembled.push(A);
-  }
-  return assembled;
-}
-
 /**
  * export_item_and_contents(): price (and unless it's a dry run, sell) something and everything in it. Pass the same
  * report in for several exports in one go
@@ -365,7 +353,7 @@ function getAllContents(a: Atom): Atom[] {
 export function exportItemAndContents(AM: Atom, allowedCategories = EXPORT_CARGO, opts: { applyElastic?: boolean; deleteUnsold?: boolean; dryRun?: boolean; report?: ExportReport } = {}): ExportReport {
   const { applyElastic = true, deleteUnsold = true, dryRun = false } = opts;
   if (!exportsList.length) setupExports();
-  const contents = getAllContents(AM);
+  const contents = AM.getAllContents();
   const report = opts.report ?? new ExportReport();
   // backwards, so the innermost objects are sold first
   for (const thing of contents.reverse()) {
