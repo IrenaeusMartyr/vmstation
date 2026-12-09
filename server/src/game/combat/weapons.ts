@@ -48,6 +48,8 @@ export class Projectile extends Obj {
   /** armor flag: bullet, laser, energy, bomb */
   flag = "bullet";
   nodamage = false;
+  /** The higher the number, the greater the bonus to dismembering. 0 will not dismember at all */
+  dismemberment = 0;
   stun = 0;
   knockdown = 0;
   paralyze = 0;
@@ -306,6 +308,11 @@ export class Projectile extends Obj {
       if (this.stutter) target.stuttering += this.stutter;
       if (this.jitter) target.jitteriness += this.jitter;
       if (this.eyeblur) target.eyeBlurry += this.eyeblur;
+      // check_projectile_dismemberment(): a limb already within the round's bonus of its limit comes off
+      if (!this.nodamage && this.dismemberment && target instanceof Carbon && this.defZone) {
+        const affecting = target.getBodypart(this.defZone);
+        if (affecting?.dismemberable && affecting.getDamage() >= affecting.maxDamage - this.dismemberment) affecting.dismember(this.damageType);
+      }
       // temperature.dm: the body temperature moves (100 - blocked)% of the way to the bolt's
       if (this.isType("/obj/item/projectile/temp")) {
         const blocked = Math.max(0, Math.min(100, target.getArmor(this.defZone, this.flag)));
@@ -1128,21 +1135,6 @@ export class EnergyBola extends Bola {
     }
     return super.throwImpact(hit, TT);
   }
-}
-
-/** Resisting out of cuffs: Living.resist() calls this */
-export async function resistRestraints(m: Human) {
-  const cuffs = (m.handcuffed ?? m.legcuffed) as Handcuffs | null;
-  if (!cuffs) return false;
-  const time = cuffs.breakouttime || 600;
-  m.visibleMessage(`<span class='warning'>${escapeHtml(m.name)} attempts to remove ${escapeHtml(cuffs.name)}!</span>`, `<span class='notice'>You attempt to remove ${escapeHtml(cuffs.name)}... (This will take around ${time < 600 ? `${Math.round(time / 10)} seconds` : `${Math.round(time / 600)} minute${time >= 1200 ? "s" : ""}`} and you need to stand still.)</span>`, undefined, m);
-  if (!(await m.doAfter(time, null, { needHands: false }))) return true;
-  if (m.handcuffed !== cuffs && m.legcuffed !== cuffs) return true;
-  m.unequip(cuffs);
-  if ((cuffs as any).trashtype || cuffs.isType("/obj/item/restraints/handcuffs/cable")) cuffs.qdel();
-  else cuffs.forceMove(m.getTurf());
-  m.visibleMessage(`<span class='danger'>${escapeHtml(m.name)} manages to remove ${escapeHtml(cuffs.name)}!</span>`);
-  return true;
 }
 
 // ---- flashes ----

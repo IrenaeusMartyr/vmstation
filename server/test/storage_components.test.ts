@@ -31,7 +31,12 @@ test("storage components and rustling", async () => {
   assert.deepEqual(sounds, ["rustle"], "opening it rustles");
   const pen = world.spawn<any>("/obj/item/pen", at(3, 3));
   h.swapHand?.();
-  sat.storageInsert(pen, null);
+  h.putInHands(pen);
+  sat.storageInsert(pen, h);
   assert.ok(sounds.length === 2 && pen.loc === sat, "and so does filling it");
+  // put in by no one (handle_item_insertion() without a mob), nothing is said or heard
+  const pen2 = world.spawn<any>("/obj/item/pen", at(3, 3));
+  sat.storageInsert(pen2, null);
+  assert.ok(sounds.length === 2 && pen2.loc === sat, "quietly");
   assert.ok(sat.altClick(h), "alt click opens it");
 });

@@ -65,6 +65,7 @@ export function hasGravity(t: Turf | null, checker: Atom | null = null): boolean
   return gravityLevel(t, checker) > 0;
 }
 Movable.gravityCheck = (AM) => hasGravity(AM.getTurf(), AM);
+Living.gravityLevelOf = (L) => gravityLevel(L.getTurf(), L);
 
 export class GravityPart extends Machinery {
   override type = "/obj/machinery/gravity_generator/part";

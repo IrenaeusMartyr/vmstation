@@ -4,11 +4,16 @@ import { world } from "../../engine/world";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
 import { Living } from "../mobs/living";
-import { Carbon, VOMIT_PURPLE, VOMIT_TOXIC } from "../mobs/human";
+import { BLOOD_VOLUME_NORMAL, Carbon, VOMIT_PURPLE, VOMIT_TOXIC } from "../mobs/human";
+import { dirTo, EAST, NORTH, SOUTH, turnDir, WEST, type Overlay } from "@vmstation/shared";
+import { registerType } from "../../engine/registry";
+import { Cleanable } from "../effects/effects";
+import { hasGravity } from "../power/gravity";
+import { addBloodDNA, bloodOf } from "../forensics";
 import { addInfective, getStaticViruses } from "../disease/infective";
 import type { Reagents } from "../reagents/holder";
 import { ConsumableReagent } from "../reagents/food_reagents";
-import { pick } from "../util";
+import { pick, prob } from "../util";
 
 /** MAX_SHOE_BLOODINESS and BLOOD_AMOUNT_PER_DECAL */
 const MAX_SHOE_BLOODINESS = 100;
@@ -77,5 +82,61 @@ export function addSplatterFloor(M: Living, T: Turf | null, smallDrip = false) {
   if (B.bloodiness < MAX_SHOE_BLOODINESS) B.bloodiness += BLOOD_AMOUNT_PER_DECAL;
 }
 
+/** /obj/effect/decal/cleanable/trail_holder: the smears left by something dragged while bleeding, one per direction */
+export class TrailHolder extends Cleanable {
+  override type = "/obj/effect/decal/cleanable/trail_holder";
+  existingDirs: number[] = [];
+  private trails: Overlay[] = [];
+  addTrail(trailType: string, dir: number) {
+    this.existingDirs.push(dir);
+    this.trails.push({ icon: "icons/effects/blood", state: trailType, dir });
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    return [...super.buildOverlays(), ...this.trails];
+  }
+}
+registerType("/obj/effect/decal/cleanable/trail_holder", TrailHolder);
+
+const CARDINALS = [NORTH, SOUTH, EAST, WEST];
+
+/** makeTrail(): someone dragged while lying down and bleeding smears blood behind them, losing a little of it */
+export function makeTrail(L: Living, targetTurf: Turf | null, start: Atom | null, direction: number) {
+  if (!hasGravity(L.getTurf())) return;
+  if (!start?.isTurf()) return;
+  // checks for blood splatter already on the floor
+  const bloodExists = start.contents.some((c) => c instanceof TrailHolder && !c.destroyed);
+  const trailType = L.getTrail();
+  if (!trailType || !(L instanceof Carbon)) return;
+  const bruteRatio = Math.round((L.getBruteLoss() / L.maxHealth) * 10) / 10;
+  // don't leave trail if blood volume below a threshold that depends on our brute damage
+  if (!L.bloodVolume || L.bloodVolume <= Math.max(BLOOD_VOLUME_NORMAL * (1 - bruteRatio * 0.25), 0)) return;
+  L.bloodVolume = Math.max(L.bloodVolume - Math.max(1, bruteRatio * 2), 0);
+  const back = targetTurf ? dirTo(targetTurf.x, targetTurf.y, start.x, start.y) : 0;
+  let newdir = back;
+  if (newdir !== direction) {
+    newdir |= direction;
+    // N + S
+    if (newdir === 3) newdir = NORTH;
+    // E + W
+    else if (newdir === 12) newdir = EAST;
+  }
+  if (CARDINALS.includes(newdir) && prob(50)) newdir = turnDir(back, 180);
+  if (!bloodExists) {
+    const TH = world.spawn("/obj/effect/decal/cleanable/trail_holder", start);
+    const viruses = getStaticViruses(L);
+    if (viruses.length) addInfective(TH, viruses);
+  }
+  for (const TH of start.contents) {
+    if (!(TH instanceof TrailHolder) || TH.destroyed) continue;
+    // maximum amount of overlays is 16 (all light & heavy directions filled)
+    if ((!TH.existingDirs.includes(newdir) || trailType === "trails_1" || trailType === "trails_2") && TH.existingDirs.length <= 16) {
+      TH.addTrail(trailType, newdir);
+      addBloodDNA(TH, bloodOf(L));
+    }
+  }
+}
+
+world.events.on("makeTrail", (L: Living, targetTurf: Turf | null, start: Atom | null, direction: number) => makeTrail(L, targetTurf, start, direction));
 world.events.on("addVomitFloor", (T: Turf, M: Living, toxvomit: number) => addVomitFloor(T, M, toxvomit));
 world.events.on("addSplatterFloor", (M: Living, T: Turf | null, smallDrip: boolean) => addSplatterFloor(M, T, smallDrip));

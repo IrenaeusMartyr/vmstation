@@ -17,6 +17,9 @@ test("mime", async () => {
   const mime = world.spawn<any>("/mob/living/carbon/human", floor);
   mime.doAfter = async () => true;
   (await import("../src/game/jobs")).equipRank(mime, "Mime", false, null);
+  // the job's equipping may seat them at its spawn point
+  mime.buckledTo?.unbuckle(mime);
+  mime.forceMove(floor);
   assert.ok(mime.miming, "under a vow of silence");
   assert.equal(mime.canSpeak(), false, "can't speak");
   const spell = (p: string) => S.spellsOf(mime).mind.find((sp: any) => sp.type === `${SPELL}/${p}`) as any;

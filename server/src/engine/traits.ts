@@ -39,6 +39,8 @@ export enum Trait {
   Clumsy = "clumsy",
   Dumb = "dumb",
   Pacifism = "pacifism",
+  /** TRAIT_JOLLY: the Jolly quirk's trait, also given by the gonbola */
+  Jolly = "jolly",
   /** TRAIT_NOGUNS: can't fire a gun (highlanders, the sleeping carp) */
   NoGuns = "no_guns",
   GrabWeakness = "grab_weakness",

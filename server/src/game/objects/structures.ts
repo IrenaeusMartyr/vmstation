@@ -13,7 +13,6 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { doSparks } from "../effects/effects";
 import { prob, rand } from "../util";
@@ -453,14 +452,11 @@ export class Chair extends Structure {
     return true;
   }
 
+  /** user_unbuckle_mob() */
   async userUnbuckle(m: Living, user: Mob) {
     if (m.buckledTo !== this) return;
-    if (m === user && m instanceof Human && m.handcuffed) {
-      m.toChat("<span class='notice'>You attempt to unbuckle yourself... (This will take around one minute and you need to stay still.)</span>");
-      if (!(await m.doAfter(600, null, { needHands: false }))) return;
-    }
     this.unbuckle(m);
-    m.visibleMessage(`${escapeHtml(user.name)} unbuckles ${m === user ? "themself" : escapeHtml(m.name)} from ${escapeHtml(this.name)}.`);
+    m.unbuckledBy(this, user);
   }
 
   unbuckle(m: Living) {

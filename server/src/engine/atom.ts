@@ -23,6 +23,9 @@ export const INVISIBILITY_ABSTRACT = 101;
 /** PREVENT_CLICK_UNDER_1: dense things that stop clicks on what's drawn beneath them */
 export const PREVENT_CLICK_UNDER_1 = 1 << 11;
 
+/** HOLOGRAM_1: made by the holodeck */
+export const HOLOGRAM_1 = 1 << 12;
+
 export class Atom extends Datum {
   override type = "/atom";
 

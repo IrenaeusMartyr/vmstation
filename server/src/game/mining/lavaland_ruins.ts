@@ -1,6 +1,7 @@
 // The things in lavaland's ruins, ported from modules/ruins/objects_and_mobs/necropolis_gate.dm and sin_ruins.dm,
 // ruins/lavalandruin_code/puzzle.dm, mining/lavaland/ash_flora.dm, the magic mirror from structures/mirror.dm, and
 // dice with the Die of Fate (items/dice.dm, awaymissions/mission_code/Academy.dm)
+import { KitchenKnife } from "../items/hand_tools";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -313,7 +314,7 @@ export class GluttonyWall extends Structure {
   }
 }
 /** Envy's knife: you become whoever you stab */
-export class EnvyKnife extends Item {
+export class EnvyKnife extends KitchenKnife {
   override type = "/obj/item/kitchen/knife/envy";
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity || !(user instanceof Human) || !(target instanceof Human) || user.realName === target.realName) return;

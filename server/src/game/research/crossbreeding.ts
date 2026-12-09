@@ -3,6 +3,7 @@
 // burning, chilling and charged families, with _potions.dm and _weapons.dm. Feed an adult slime ten extracts
 // of one colour and its core mutates into a single crossbred extract of the slime's colour and the fed
 // extract's modifier (effectmod).
+import { KitchenKnife } from "../items/hand_tools";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -1080,7 +1081,7 @@ world.events.on("itemUnequipped", (item: Item) => {
   // The boneblade and the blood chiller are part of your arm; once off, they're gone
   if (item instanceof SlimeBoneblade || item.isType("/obj/item/gun/magic/bloodchill")) item.addTimer(() => item.destroyed || item.qdel(), 0);
 });
-export class RainbowKnife extends Item {
+export class RainbowKnife extends KitchenKnife {
   override type = "/obj/item/kitchen/knife/rainbowknife";
   override attack(target: Mob, user: Mob) {
     if (target instanceof Living) {

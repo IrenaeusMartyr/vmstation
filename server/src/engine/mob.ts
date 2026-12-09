@@ -37,6 +37,10 @@ export const CLICK_CD_MELEE = 8;
 export const CLICK_CD_HANDCUFFED = 10;
 /** CLICK_CD_RANGE */
 export const CLICK_CD_RANGE = 4;
+/** CLICK_CD_BREAKOUT: after starting to break out of restraints */
+export const CLICK_CD_BREAKOUT = 100;
+/** CLICK_CD_RESIST: after resisting */
+export const CLICK_CD_RESIST = 20;
 /** CLICK_CD_CLICK_ABILITY: after a ranged ability takes a click */
 export const CLICK_CD_CLICK_ABILITY = 6;
 
@@ -556,6 +560,21 @@ export class Mob extends Movable {
     return this.held.includes(thing as unknown as Item);
   }
 
+  /** spin(): turn clockwise every `speed` deciseconds for `spintime` */
+  spin(spintime: number, speed: number) {
+    if (spintime < 1 || speed < 1) return;
+    const CLOCKWISE: Record<number, number> = { 1: 4, 4: 2, 2: 8, 8: 1 };
+    let D = this.dir;
+    const step = () => {
+      if (this.destroyed) return;
+      D = CLOCKWISE[D] ?? D;
+      this.dir = D;
+      spintime -= speed;
+      if (spintime >= speed) this.addTimer(step, speed);
+    };
+    if (spintime >= speed) this.addTimer(step, speed);
+  }
+
   /** Take an item off us (hands or worn). Doesn't move it anywhere. Returns slot it was in */
   unequip(item: Item, silent = false): string | null {
     // An empty hand isn't holding anything to take off
@@ -780,6 +799,8 @@ export interface DoAfter {
   extraChecks: (() => boolean) | null;
 }
 
+/** item_flags BEING_REMOVED: someone is already working their way out of it */
+export const BEING_REMOVED = 1 << 0;
 export const NODROP = 1 << 1;
 /** NOBLUDGEON: hitting with it is not an attack (no "hit by" message) */
 export const NOBLUDGEON = 1 << 7;

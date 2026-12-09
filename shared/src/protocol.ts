@@ -14,6 +14,7 @@ export interface Overlay {
   plane?: number;        // Set to LIGHTING_PLANE etc for glowy bits
   crop?: [number, number, number, number]; // x, y, width, height of the frame to keep, from its top left
   resize?: number;       // Uniform scale around its middle (transform = matrix() * n)
+  turn?: number;         // Degrees clockwise around its middle (transform = turn(matrix(), n))
 }
 
 /** What an atom looks like. Sent once when you first see it and then as diffs */
@@ -168,7 +169,8 @@ export interface UIWindowPacket {
 export interface HudSlot {
   slot: string;          // "l_hand", "r_hand", "head", "back" etc
   /** tip: the examine tooltip's text (openTip: the description and how hard it hits) */
-  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; tip?: string };
+  /** count: a storage box standing for this many of a kind (display_numerical_stacking) */
+  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; tip?: string; count?: number };
 }
 
 export interface HudPacket {

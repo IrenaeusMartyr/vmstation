@@ -194,25 +194,22 @@ export class Vehicle extends Chair {
     return moved;
   }
   afterVehicleMove(_dir: number) {}
-  /** handle_vehicle_layer() */
+  /** handle_vehicle_layer(): a direction set to null keeps the default, since only a true value overrides it */
   handleLayer() {
     const defaults: Record<number, number> = { 1: OBJ_LAYER, 2: ABOVE_MOB_LAYER, 4: ABOVE_MOB_LAYER, 8: ABOVE_MOB_LAYER };
     let l: number | null | undefined = defaults[this.dir];
-    if (this.dir in this.dirLayers) l = this.dirLayers[this.dir];
+    if (this.dirLayers[this.dir]) l = this.dirLayers[this.dir];
     if (l != null) this.layer = l;
   }
   /** handle_vehicle_offsets(): where the riders sit, and where the vehicle is drawn */
   handleOffsets() {
     const d = DIRS[this.dir] as keyof Offsets;
     this.buckledMobs.forEach((m, i) => {
-      const offsets = this.ridingOffsets[String(i + 1)] ?? this.ridingOffsets.ALL;
-      m.dir = this.dir;
-      const o = offsets?.[d];
-      if (!o) {
-        m.pixelX = 0;
-        m.pixelY = 0;
-        return;
-      }
+      const offsets = this.ridingOffsets[String(i + 1)] ?? this.ridingOffsets.ALL ?? { north: [0, 0], south: [0, 0], east: [0, 0], west: [0, 0] };
+      m.dir = this.riderDir(i + 1);
+      // A direction the offsets leave out leaves the rider where they are
+      const o = offsets[d];
+      if (!o) return;
       m.pixelX = o[0] ?? 0;
       if (o.length >= 2) m.pixelY = o[1];
       if (o.length === 3) m.layer = o[2];
@@ -220,6 +217,19 @@ export class Vehicle extends Chair {
     const v = this.dirOffsets[this.dir];
     this.pixelX = v ? v[0] : 0;
     this.pixelY = v ? v[1] : 0;
+  }
+
+  /** get_rider_dir(): riders face the way the vehicle does */
+  riderDir(_passIndex: number): number {
+    return this.dir;
+  }
+
+  /** vehicle_moved(): however it was moved, the riders and layers follow its direction */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    if (!this.buckledMobs.length) return;
+    this.handleOffsets();
+    this.handleLayer();
   }
 
   override bump(thing: Atom): boolean {

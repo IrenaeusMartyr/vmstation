@@ -48,8 +48,7 @@ test("cult items", async () => {
   crew.doAfter = async () => true;
   crew.changeNextMove(0);
   crew.nextMove = 0;
-  const { resistRestraints } = await import("../src/game/combat/weapons");
-  await resistRestraints(crew);
+  await crew.cuffResist(bola);
   assert.equal(crew.legcuffed, null, "free again");
   // A thrown bola passes through cultists
   const bola2 = world.spawn<any>("/obj/item/restraints/legcuffs/bola/cult", at(0));

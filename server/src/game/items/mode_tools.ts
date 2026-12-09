@@ -8,6 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
+import { screwdriverAttack } from "./hand_tools";
 
 interface Swap {
   to: string;
@@ -46,8 +47,9 @@ export class ModeTool extends Item {
     this.qdel();
     user.putInActiveHand(next);
   }
-  /** the cutting jaws make short work of handcuffs */
+  /** the screw bit goes for the eyes as a screwdriver does; the cutting jaws make short work of handcuffs */
   override attack(target: Mob, user: Mob) {
+    if (this.type === "/obj/item/screwdriver/power" && screwdriverAttack(this, target, user)) return;
     if (this.type === "/obj/item/wirecutters/power" && target instanceof Human && target.slots.handcuffed) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} cuts ${e(target.name)}'s restraints with ${e(this.name)}!</span>`);
       const cuffs = target.slots.handcuffed;

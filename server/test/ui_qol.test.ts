@@ -19,7 +19,7 @@ test("interface conveniences", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const sent: [string, any][] = [];
-  const client: any = new Proxy({ statTick: 0, send: (k: string, d: any) => sent.push([k, d]), isAdmin: () => false, checkRights: () => false }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
+  const client: any = new Proxy({ statTick: 0, clickIntercept: null, send: (k: string, d: any) => sent.push([k, d]), isAdmin: () => false, checkRights: () => false }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
   const u = world.spawn<any>("/mob/living/carbon/human", at(0));
   u.client = client;
   client.mob = u;
@@ -52,14 +52,16 @@ test("interface conveniences", async () => {
   dragDrop(u, other, at(1));
   assert.equal(crayon.loc, at(1), "dumped on the floor");
 
-  // Alt-click a turf next to you to list it, again to stop
+  // Alt-click a turf next to you to list it (AltClick(): clicking it again lists it again)
   clickOn(u, at(1), { button: "left", shift: false, ctrl: false, alt: true, px: 16, py: 16 } as any);
   assert.equal(u.listedTurf, at(1));
   const tabs = game.statTabs(client);
   const listed = tabs.find((t: any) => t.atoms);
   assert.ok(listed && listed.atoms!.some((a: any) => a.id === crayon.id), "the crayon is listed");
+  // past the click cooldown
+  u.nextClick = 0;
   clickOn(u, at(1), { button: "left", shift: false, ctrl: false, alt: true, px: 16, py: 16 } as any);
-  assert.equal(u.listedTurf, null, "unlisted");
+  assert.equal(u.listedTurf, at(1), "still listed");
 
   // Right click lists everything on the tile
   runVerb(client, "context", { id: crayon.id });

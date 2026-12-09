@@ -151,8 +151,8 @@ export class Parrot extends SimpleAnimal {
 
   // ---- the inventory window (show_inv) ----
   /** Drag the parrot onto yourself to see its headset */
-  mouseDragTo(to: Atom, user: Mob) {
-    if (to !== user || !this.uiCanUse(user)) return false;
+  override mouseDragTo(to: Atom, user: Mob) {
+    if (to !== user || !this.uiCanUse(user)) return super.mouseDragTo(to, user);
     user.setMachine(this);
     openUI(user, this);
     return true;

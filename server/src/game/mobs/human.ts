@@ -4,7 +4,7 @@ import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
 import { Living, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
-import { Mob, Stat, Intent, NODROP, CLICK_CD_MELEE, type ClickParams } from "../../engine/mob";
+import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams } from "../../engine/mob";
 import type { Gloves } from "../items/items";
 import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
@@ -19,13 +19,13 @@ import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars, define } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
-import { aAn, pick, prob, pTheir, pThem, rand } from "../util";
+import { HULK } from "../genetics/mutation";
+import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
 import { namesFile } from "../strings";
 import { talkIntoRadio } from "../radio";
 import { Reagents } from "../reagents/holder";
-import { resistRestraints } from "../combat/weapons";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
 import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
@@ -95,6 +95,13 @@ const SHOVE_DISARMING_TYPE = "/obj/item/gun";
 /** BLOCKS_SHOVE_KNOCKDOWN: clothing that keeps a shove against something solid from knocking the wearer down */
 const BLOCKS_SHOVE_KNOCKDOWN = 1 << 10;
 
+/** How cuff_resist() gets them off: worked off over their breakout time, broken in five seconds, or broken at once */
+export enum CuffBreak {
+  None = 0,
+  Fast = 1,
+  Instant = 2,
+}
+
 export class Carbon extends Living {
   /** last_mind: the last mind to control this body, for blood-based cloning */
   lastMind: Mind | null = null;
@@ -114,6 +121,112 @@ export class Carbon extends Living {
   /** getorganslot(): set by medical/organs.ts */
   getOrganSlot(slot: string) {
     return Carbon.internalOrgans?.(this).find((o) => o.slot === slot) ?? null;
+  }
+
+  /** resist_buckle(): restrained, it takes the cuffs' breakout time (a minute without) to get unbuckled */
+  override resistBuckle() {
+    if (!this.restrained()) return super.resistBuckle();
+    this.changeNextMove(CLICK_CD_BREAKOUT);
+    this.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    const buckleCd = this.handcuffed ? this.handcuffed.breakouttime : 600;
+    const minutes = Math.round(buckleCd / 600);
+    this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} attempts to unbuckle ${pThem(this)}self!</span>`, `<span class='notice'>You attempt to unbuckle yourself... (This will take around ${minutes} minute${minutes === 1 ? "" : "s"}, and you need to stay still.)</span>`);
+    void this.doAfter(buckleCd, this, { needHands: false }).then((ok) => {
+      if (ok) {
+        if (!this.buckledTo) return;
+        super.resistBuckle();
+      } else if (this.buckledTo) this.toChat("<span class='warning'>You fail to unbuckle yourself!</span>");
+    });
+  }
+
+  /** resist_fire(): stop, drop, and roll; five fire stacks off, and out if that was all of them three seconds later */
+  override async resistFire() {
+    this.adjustFireStacks(-5);
+    this.paralyze(60);
+    this.spin(32, 2);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} rolls on the floor, trying to put ${pThem(this)}self out!</span>`, "<span class='notice'>You stop, drop, and roll!</span>");
+    await new Promise((r) => setTimeout(r, 3000));
+    if (this.destroyed || this.fireStacks > 0) return;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has successfully extinguished ${pThem(this)}self!</span>`, "<span class='notice'>You extinguish yourself.</span>");
+    this.extinguish();
+  }
+
+  /** resist_restraints(): the handcuffs first, then the legcuffs */
+  override resistRestraints() {
+    const I = this.handcuffed ?? this.legcuffed;
+    if (!I) return;
+    const cd = I === this.handcuffed ? CLICK_CD_BREAKOUT : CLICK_CD_RANGE;
+    this.changeNextMove(cd);
+    this.lastSpecial = Date.now() + cd * 100;
+    void this.cuffResist(I);
+  }
+
+  /** cuff_resist(): worked out of over their breakout time, or broken (five seconds, or at once) */
+  async cuffResist(I: Item, cuffBreak: CuffBreak = CuffBreak.None): Promise<boolean> {
+    if (I.itemFlags & BEING_REMOVED) {
+      this.toChat(`<span class='warning'>You're already attempting to remove ${escapeHtml(I.name)}!</span>`);
+      return false;
+    }
+    I.itemFlags |= BEING_REMOVED;
+    let result = false;
+    if (cuffBreak === CuffBreak.None) {
+      const breakouttime = I.breakouttime;
+      this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} attempts to remove ${escapeHtml(I.name)}!</span>`);
+      this.toChat(`<span class='notice'>You attempt to remove ${escapeHtml(I.name)}... (This will take around ${displayTimeText(breakouttime)} and you need to stand still.)</span>`);
+      if (await this.doAfter(breakouttime, this, { needHands: false })) result = this.clearCuffs(I, cuffBreak);
+      else this.toChat(`<span class='warning'>You fail to remove ${escapeHtml(I.name)}!</span>`);
+    } else if (cuffBreak === CuffBreak.Fast) {
+      this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} is trying to break ${escapeHtml(I.name)}!</span>`);
+      this.toChat(`<span class='notice'>You attempt to break ${escapeHtml(I.name)}... (This will take around 5 seconds and you need to stand still.)</span>`);
+      if (await this.doAfter(50, this, { needHands: false })) result = this.clearCuffs(I, cuffBreak);
+      else this.toChat(`<span class='warning'>You fail to break ${escapeHtml(I.name)}!</span>`);
+    } else result = this.clearCuffs(I, cuffBreak);
+    I.itemFlags &= ~BEING_REMOVED;
+    return result;
+  }
+
+  /** clear_cuffs(): only handcuffs or legcuffs, and not while buckled; broken ones are gone, removed ones drop */
+  clearCuffs(I: Item, cuffBreak: CuffBreak): boolean {
+    if (!I.loc || this.buckledTo) return false;
+    if (I !== this.handcuffed && I !== this.legcuffed) return false;
+    const verb = cuffBreak ? "break" : "remove";
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} manages to ${verb} ${escapeHtml(I.name)}!</span>`);
+    this.toChat(`<span class='notice'>You successfully ${verb} ${escapeHtml(I.name)}.</span>`);
+    const wasHandcuffs = I === this.handcuffed;
+    this.unequip(I, true);
+    if (wasHandcuffs) this.handcuffed = null;
+    else this.legcuffed = null;
+    this.updateHud();
+    if (cuffBreak) {
+      I.qdel();
+      return true;
+    }
+    const T = this.getTurf();
+    if (T) I.forceMove(T);
+    I.dropped(this);
+    return true;
+  }
+
+  /** dismembering_strike(): a limb destroyer goes for the chosen limb (a player) or the most hurt arm or leg (the AI),
+   *  taking it off if it's already at its limit; null when it did, otherwise the zone to hit */
+  dismemberingStrike(attacker: Living, damZone: string | null): string | null {
+    if (!attacker.limbDestroyer) return damZone;
+    let affecting: Bodypart | null = null;
+    if (damZone && attacker.client) affecting = this.getBodypart(ranZone(damZone));
+    else {
+      for (const B of shuffle([...this.bodyparts])) {
+        if (B.bodyZone === "head" || B.bodyZone === BODY_ZONE_CHEST) continue;
+        if (!affecting || affecting.getDamage() / affecting.maxDamage < B.getDamage() / B.maxDamage) affecting = B;
+      }
+    }
+    if (affecting) {
+      if (affecting.getDamage() >= affecting.maxDamage) {
+        affecting.dismember();
+        return null;
+      }
+      return affecting.bodyZone;
+    }
+    return damZone;
   }
 
   /** attack_hand(): skin contact passes diseases both ways, then the surgery under way takes a help or disarm click */
@@ -1183,6 +1296,8 @@ export class Human extends Carbon {
     world.events.emit("itemEquipped", item, this, slot);
     if (slot === "handcuffed") this.handcuffed = item;
     if (slot === "legcuffed") this.legcuffed = item;
+    // when equipping a straightjacket, you can't pull if restrained
+    if (slot === "wear_suit" && item.breakouttime) this.stopPulling();
     world.events.emit("equipChanged", this);
     this.updateIcon();
     this.updateHud();
@@ -1244,6 +1359,8 @@ export class Human extends Carbon {
           this.unequip(d);
           d.forceMove(this.getTurf());
         }
+        // when unequipping a straightjacket, the suit was restraining
+        if (s === "wear_suit" && item.breakouttime) this.dropAllHeld();
         this.updateIcon();
         this.updateHud();
         return s;
@@ -1382,14 +1499,27 @@ export class Human extends Carbon {
     return p;
   }
 
-  /** Cuffed? Resisting means wriggling out of them (takes a minute) */
-  override resist() {
-    if ((this.handcuffed || this.legcuffed) && this.canClick()) {
-      this.changeNextMove(20);
-      void resistRestraints(this);
+  /** cuff_resist(): a hulk roars and breaks them in five seconds; whatever came off is dropped */
+  override async cuffResist(I: Item, cuffBreak: CuffBreak = CuffBreak.None): Promise<boolean> {
+    if (this.hasMutation(HULK)) {
+      this.say(pick([";RAAAAAAAARGH!", ";HNNNNNNNNNGGGGGGH!", ";GWAAAAAAAARRRHHH!", "NNNNNNNNGGGGGGGGHH!", ";AAAAAAARRRGH!"]));
+      cuffBreak = CuffBreak.Fast;
+    }
+    const removed = await super.cuffResist(I, cuffBreak);
+    if (removed) this.dropItemToGround(I);
+    return removed;
+  }
+
+  /** resist_restraints(): a suit you have to break out of (the straightjacket) before any cuffs */
+  override resistRestraints() {
+    const suit = this.slots.wear_suit;
+    if (suit?.breakouttime) {
+      this.changeNextMove(CLICK_CD_BREAKOUT);
+      this.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+      void this.cuffResist(suit);
       return;
     }
-    super.resist();
+    super.resistRestraints();
   }
 
   override isBlind() {
@@ -1549,7 +1679,9 @@ export class Human extends Carbon {
     if (!super.attackAnimal(M)) return false;
     const damage = rand(M.meleeDamageLower, M.meleeDamageUpper);
     if (this.checkShields(M, damage, `the ${escapeHtml(M.name)}`, "melee", M.armourPenetration)) return false;
-    const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
+    const damZone = this.dismemberingStrike(M, pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]));
+    // Dismemberment successful
+    if (!damZone) return true;
     const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
     const zone = affecting?.bodyZone ?? BODY_ZONE_CHEST;
     const armor = this.runArmorCheck(zone, "melee", null, null, M.armourPenetration);
@@ -2406,6 +2538,12 @@ export class Human extends Carbon {
       if (this.stat !== Stat.Dead && this.bleedRate) this.toChat("<span class='warning'>The blood soaks through your bandage.</span>");
     }, ds);
   }
+  /** makeTrail(): nothing without blood, or while not bleeding, or bandaged */
+  override makeTrail(targetTurf: Turf | null, start: Atom | null, direction: number) {
+    if (this.noBlood() || !this.bleedRate || this.bleedsuppress) return;
+    super.makeTrail(targetTurf, start, direction);
+  }
+
   /** NOBLOOD in species_traits */
   noBlood() {
     const path = speciesPath(this.speciesId);

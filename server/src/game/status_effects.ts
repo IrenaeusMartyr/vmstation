@@ -91,6 +91,11 @@ function removeOne(s: StatusEffect, callRemove = true) {
   s.owner.updateHud();
 }
 
+/** qdel() of one effect: that instance alone ends (for STATUS_EFFECT_MULTIPLE effects held by reference) */
+export function endStatus(s: StatusEffect) {
+  if (statusEffects(s.owner).includes(s)) removeOne(s);
+}
+
 /** remove_status_effect() */
 export function removeStatus(m: Living, id: string) {
   let any = false;

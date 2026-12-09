@@ -9,7 +9,8 @@ import type { Mob } from "../../engine/mob";
 import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_TINY } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { defineType, resolvedVars } from "../../engine/typetree";
-import { Storage } from "./storage";
+import { Storage, generateHoldDesc } from "./storage";
+import { registerUI } from "../ui";
 import { Clothing } from "./items";
 import { Accessory } from "./uniforms";
 
@@ -50,7 +51,7 @@ defineType(POCKET, "/obj/item", { name: "pocket", icon: "icons/obj/clothing/acce
 export class ClothingPocket extends Storage {
   override type = POCKET;
   override rustleSound = false;
-  attackHandInteract = true;
+  override attackHandInteract = true;
   quickdraw = false;
   get owner(): Item | null {
     return this.loc instanceof Item ? this.loc : null;
@@ -67,25 +68,66 @@ export class ClothingPocket extends Storage {
     this.exceptionHold = k.exceptionHold ?? null;
   }
   override uiTitle() {
+    return this.hostName();
+  }
+  protected override hostName() {
     return this.owner?.name ?? this.name;
   }
   /** handle_item_insertion(): silent pockets tell you quietly */
-  override storageInsert(item: Item, user: Mob | null, silent = false): boolean {
-    if (!super.storageInsert(item, user, silent)) return false;
-    if (user && this.silentStorage && !silent) user.toChat(`<span class='notice'>You discreetly slip ${e(item.name)} into ${e(this.owner?.name ?? this.name)}.${this.quickdraw ? ` Alt-click ${e(this.owner?.name ?? this.name)} to remove it.` : ""}</span>`);
-    else if (user && !silent) user.toChat(`<span class='notice'>You put ${e(item.name)} into ${e(this.owner?.name ?? this.name)}.</span>`);
+  override handleItemInsertion(item: Item, preventWarning: boolean, user: Mob | null): boolean {
+    if (!super.handleItemInsertion(item, preventWarning, user)) return false;
+    if (user && this.silentStorage && !preventWarning) user.toChat(`<span class='notice'>You discreetly slip ${e(item.name)} into ${e(this.hostName())}.${this.quickdraw ? ` Alt-click ${e(this.hostName())} to remove it.` : ""}</span>`);
     return true;
   }
 }
 registerType(POCKET, ClothingPocket);
+
+/** weightclass2text() */
+const weightClassText = (w: number) => ["", "tiny", "small", "normal-sized", "bulky", "huge", "gigantic"][w] ?? "";
+
+// clothing/examine(): how its pockets open, what they hold, quickdraw and silence
+Clothing.pocketExamine = (C) => {
+  const own = C.contents.find((x) => x instanceof ClothingPocket) as ClothingPocket | undefined;
+  const k = pocketKind(C);
+  if (!own && !k) return null;
+  const attackHandInteract = own ? own.attackHandInteract : k!.attackHandInteract;
+  const maxItems = own ? own.storageSlots : k!.maxItems;
+  const maxWClass = own ? own.maxWClass : k!.maxWClass;
+  const canHold = own ? own.canHold : k!.canHold ?? null;
+  const quickdraw = own ? own.quickdraw : k!.quickdraw;
+  const silent = own ? own.silentStorage : k!.silent;
+  const name = e(C.name);
+  let out = "<span class='notice'>";
+  out += attackHandInteract ? `${name}'s storage opens when clicked.\n` : `${name}'s storage opens when dragged to yourself.\n`;
+  const items = maxItems === 1 ? "item" : "items";
+  if (canHold?.length) out += `${name} can store ${maxItems} <a href='#' data-action='ui' data-ui='pockets' data-act='show_valid_pocket_items' data-id='${C.id}'>${items}</a>.\n`;
+  else out += `${name} can store ${maxItems} ${items} that are ${weightClassText(maxWClass)} or smaller.\n`;
+  if (quickdraw) out += `You can quickly remove an item from ${name} using Alt-Click.\n`;
+  if (silent) out += `Adding or removing items from ${name} makes no noise.\n`;
+  return `${out}</span>`;
+};
+
+// handle_show_valid_items(): the examine link lists what fits
+registerUI("pockets", (p, action, params) => {
+  const C = world.get(Number(params.id));
+  if (action !== "show_valid_pocket_items" || !p.mob || !(C instanceof Clothing)) return;
+  const k = pocketKind(C);
+  if (!k?.canHold) return;
+  p.mob.toChat(`<span class='notice'>${e(C.name)} can hold: ${generateHoldDesc(k.canHold)}</span>`);
+});
+
+/** pocket_storage_component_path: the kind of pockets this clothing has */
+function pocketKind(c: Atom): PocketKind | null {
+  const path = resolvedVars(c.type).pocketStorageComponentPath as { $type?: string } | string | null | undefined;
+  return KINDS[typeof path === "string" ? path : path?.$type ?? ""] ?? null;
+}
 
 /** The clothing's own pocket, made on first use */
 function ownPocket(c: Atom): ClothingPocket | null {
   if (!(c instanceof Clothing)) return null;
   const existing = c.contents.find((x) => x instanceof ClothingPocket) as ClothingPocket | undefined;
   if (existing) return existing;
-  const path = resolvedVars(c.type).pocketStorageComponentPath as { $type?: string } | string | null | undefined;
-  const kind = KINDS[typeof path === "string" ? path : path?.$type ?? ""];
+  const kind = pocketKind(c);
   if (!kind) return null;
   const p = world.spawn<ClothingPocket>(POCKET, c);
   p.configure(kind);

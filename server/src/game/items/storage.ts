@@ -1,18 +1,47 @@
 // Backpacks, boxes, belts, satchels... anything you can put stuff in.
 // The original used a storage component with a hud strip. We use a little in-game window instead
 import { populate } from "../objects/populate";
-import { Item, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { Item, ABSTRACT, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
+import { NODROP, Stat, inRange, type Mob } from "../../engine/mob";
+import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import type { Human, SlotName } from "../mobs/human";
 import type { Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { openUI, updateUIs, type UIHost } from "../ui";
+import { updateUIs, type UIHost } from "../ui";
 import path from "node:path";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
+import { resolvedVars } from "../../engine/typetree";
+import { ItemAction } from "../action";
+import { rand, pThem } from "../util";
+
+/** collection_mode: what a gathering bag picks up from a tile in one click */
+export enum CollectMode {
+  One,
+  Everything,
+  Same,
+}
+
+/** An item that may set off when someone reaches into the bag (on_found(): mousetraps) */
+type Findable = Item & { onFound?(finder: Mob | null): boolean };
+
+/** /datum/numbered_display: one box standing for every item of a kind, with how many there are */
+export interface NumberedDisplay {
+  sample: Item;
+  number: number;
+}
+
+/** generate_hold_desc(): "a pill", "an ore", one to a line */
+export function generateHoldDesc(canHold: readonly string[]): string {
+  const desc = canHold.map((t) => {
+    const name = String(resolvedVars(t).name ?? t);
+    return `${/^[aeiou]/i.test(name) ? "an" : "a"} ${escapeHtml(name)}`;
+  });
+  return `\n\t<span class='notice'>${desc.join("\n\t")}</span>`;
+}
 
 let componentsCache: Record<string, Record<string, unknown>> | null = null;
 function storageComponents() {
@@ -48,6 +77,23 @@ export class Storage extends Item implements UIHost {
   locked = false;
   /** allow_big_nesting: storage of any size fits inside */
   allowBigNesting = false;
+  /** click_gather: used on things lying about, it picks them up */
+  clickGather = false;
+  /** allow_quick_empty: used in hand, it tips everything out at your feet */
+  allowQuickEmpty = false;
+  /** allow_quick_gather: a button switches what one click gathers */
+  allowQuickGather = false;
+  collectionMode = CollectMode.Everything;
+  /** insert_preposition: you put things "in" a bag, but "on" a tray */
+  insertPreposition = "in";
+  /** display_numerical_stacking: things of a kind share one box with a count */
+  displayNumericalStacking = false;
+  /** attack_hand_interact: a click with an empty hand opens it while you carry it */
+  attackHandInteract = true;
+  /** can_hold_description: what the can_hold list allows, for the examine link */
+  canHoldDescription = "";
+  /** modeswitch_action: the gathering mode button */
+  private modeswitchAction: ItemAction | null = null;
   uiKind = "storage";
   uiSize: [number, number] = [300, 180];
 
@@ -62,6 +108,9 @@ export class Storage extends Item implements UIHost {
    * see them. data/storage_components.json has every one of those blocks, extracted from the original; each
    * type's settings apply on top of its parents' (they call ..() first)
    */
+  /** Settings a storage component subtype adds of its own */
+  protected applyComponentVars(_c: Record<string, unknown>) {}
+
   applyStorageDefaults() {
     const chain: string[] = [];
     for (let t = this.type; t.startsWith("/obj/item/storage"); t = t.slice(0, t.lastIndexOf("/"))) chain.unshift(t);
@@ -76,7 +125,72 @@ export class Storage extends Item implements UIHost {
       if (c.rustle_sound !== undefined) this.rustleSound = !!c.rustle_sound;
       if (c.silent !== undefined) this.silentStorage = !!c.silent;
       if (c.locked !== undefined) this.locked = !!c.locked;
+      if (c.allow_big_nesting !== undefined) this.allowBigNesting = !!c.allow_big_nesting;
+      if (c.click_gather !== undefined) this.clickGather = !!c.click_gather;
+      if (c.allow_quick_empty !== undefined) this.allowQuickEmpty = !!c.allow_quick_empty;
+      if (c.allow_quick_gather !== undefined) this.allowQuickGather = !!c.allow_quick_gather;
+      if (c.display_numerical_stacking !== undefined) this.displayNumericalStacking = !!c.display_numerical_stacking;
+      if (c.insert_preposition !== undefined) this.insertPreposition = String(c.insert_preposition);
+      this.applyComponentVars(c);
     }
+    if (this.canHold) this.canHoldDescription = generateHoldDesc(this.canHold);
+    this.updateActions();
+  }
+
+  /** update_actions(): the gathering mode button, for bags that have one */
+  updateActions() {
+    this.modeswitchAction?.qdel();
+    this.modeswitchAction = null;
+    if (!this.allowQuickGather) return;
+    const A = new ItemAction(this);
+    A.name = "Switch gathering mode";
+    A.desc = "Switches the gathering mode of a storage object.";
+    this.modeswitchAction = A;
+    if (this.loc?.isType("/mob")) A.grant(this.loc as Mob);
+  }
+
+  /** action_trigger() */
+  uiActionClick(user: Mob) {
+    this.gatherModeSwitch(user);
+  }
+
+  /** gather_mode_switch() */
+  gatherModeSwitch(user: Mob) {
+    this.collectionMode = (this.collectionMode + 1) % 3;
+    switch (this.collectionMode) {
+      case CollectMode.Same:
+        user.toChat(`${escapeHtml(this.name)} now picks up all items of a single type at once.`);
+        break;
+      case CollectMode.Everything:
+        user.toChat(`${escapeHtml(this.name)} now picks up all items in a tile at once.`);
+        break;
+      case CollectMode.One:
+        user.toChat(`${escapeHtml(this.name)} now picks up one item at a time.`);
+        break;
+    }
+  }
+
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== SLOT_IN_BACKPACK) this.modeswitchAction?.grant(user);
+  }
+
+  override dropped(user: Mob) {
+    this.modeswitchAction?.remove(user);
+    super.dropped(user);
+  }
+
+  /** signal_on_pickup(): whoever stands by with it open loses the view */
+  override pickup(user: Mob) {
+    super.pickup(user);
+    this.updateActions();
+    for (const M of [...this.viewers]) if (M.viewingStorage === this && inRange(M, this, 1)) this.closeStorage(M);
+  }
+
+  override destroy() {
+    this.modeswitchAction?.qdel();
+    this.modeswitchAction = null;
+    super.destroy();
   }
 
   populate() {
@@ -86,51 +200,104 @@ export class Storage extends Item implements UIHost {
     ;(this as any).populateContents?.();
   }
 
-  /** used by the outfit code and anything that wants to cram stuff in */
+  /** The atom the storage belongs to, by name in its messages */
+  protected hostName(): string {
+    return this.name;
+  }
+
+  /** can_be_inserted(): whether it fits, telling the user why not unless silent */
   canInsert(item: Item, user: Mob | null, silent = false): boolean {
+    if (!(item instanceof Item) || item.itemFlags & ABSTRACT) return false;
     if (item === this || item.holds(this)) return false;
+    if (item.loc === this) return false;
+    const host = escapeHtml(this.hostName());
     const say = (m: string) => !silent && user?.toChat(`<span class='warning'>${m}</span>`);
     if (this.locked) {
-      say(`${escapeHtml(this.name)} seems to be locked!`);
+      if (user) say(`${host} seems to be locked!`);
       return false;
     }
     if (this.contents.length >= this.storageSlots) {
-      say(`${escapeHtml(this.name)} is full, make some space!`);
+      say(`${host} is full, make some space!`);
       return false;
     }
-    if (this.canHold && !this.canHold.some((t) => item.isType(t))) {
-      say(`${escapeHtml(this.name)} cannot hold ${escapeHtml(item.name)}!`);
+    if (this.canHold?.length && !this.canHold.some((t) => item.isType(t))) {
+      say(`${host} cannot hold ${escapeHtml(item.name)}!`);
       return false;
     }
     if (this.cantHold?.some((t) => item.isType(t))) {
-      say(`${escapeHtml(this.name)} cannot hold ${escapeHtml(item.name)}!`);
+      say(`${host} cannot hold ${escapeHtml(item.name)}!`);
       return false;
     }
     if (item.wClass > this.maxWClass && !this.exceptionHold?.some((t) => item.isType(t))) {
-      say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
+      say(`${escapeHtml(item.name)} is too big for ${host}!`);
       return false;
     }
-    const used = this.contents.reduce((a, c) => a + ((c as Item).wClass ?? 1), 0);
-    if (used + item.wClass > this.maxCombinedWClass) {
-      say(`${escapeHtml(item.name)} won't fit in ${escapeHtml(this.name)}, make some space!`);
+    const sum = this.contents.reduce((a, c) => a + (c instanceof Item ? c.wClass : 0), item.wClass);
+    if (sum > this.maxCombinedWClass) {
+      say(`${escapeHtml(item.name)} won't fit in ${host}, make some space!`);
       return false;
     }
     // No bag of holding in a bag of holding. The universe thanks you
     if (item instanceof Storage && item.wClass >= this.wClass && !this.allowBigNesting) {
-      say(`${escapeHtml(item.name)} is too big for ${escapeHtml(this.name)}!`);
+      say(`${escapeHtml(this.name)} cannot hold ${escapeHtml(item.name)} as it's a storage item of the same size!`);
+      return false;
+    }
+    if (item.itemFlags & NODROP) {
+      say(`${escapeHtml(item.name)} is stuck to your hand, you can't put it in ${host}!`);
       return false;
     }
     return true;
   }
 
+  /** signal_insertion_attempt(): checked, then put in; without a user nothing is said */
   storageInsert(item: Item, user: Mob | null, silent = false): boolean {
     if (!this.canInsert(item, user, silent || !user)) return false;
-    if (user && !user.transferItemTo(item, this)) return false;
-    if (!user) item.forceMove(this);
+    return this.handleItemInsertion(item, silent, user);
+  }
+
+  /** _insert_physical_item(): into the bag itself */
+  protected insertPhysicalItem(item: Item): boolean {
+    if (item.loc !== this) item.forceMove(this);
+    return true;
+  }
+
+  /** handle_item_insertion(): out of the user's hands and in, with the feedback; no checks */
+  handleItemInsertion(item: Item, preventWarning: boolean, user: Mob | null): boolean {
+    if (this.silentStorage) preventWarning = true;
+    let moved = false;
+    if (user) {
+      // temporarilyRemoveItemFromInventory()
+      if (item.itemFlags & NODROP) return false;
+      if (user.isHolding(item) || item.loc === user) user.unequip(item);
+      moved = true;
+    }
+    item.pulledBy?.stopPulling();
+    if (!this.insertPhysicalItem(item)) {
+      if (moved && user) {
+        if (!user.putInActiveHand(item)) item.forceMove(this.getTurf());
+      } else if (!item.destroyed) item.forceMove(this.getTurf());
+      return false;
+    }
     item.layer = 20;
-    if (!silent && !this.silentStorage) this.rustle();
+    if (user) {
+      world.events.emit("touched", this, user, null);
+      if (!preventWarning) this.mobItemInsertionFeedback(user, item);
+    }
+    this.updateIcon();
     updateUIs(this);
     return true;
+  }
+
+  /** mob_item_insertion_feedback(): the rustle, and who sees what went in */
+  mobItemInsertionFeedback(M: Mob, item: Item) {
+    if (this.silentStorage) return;
+    if (this.rustleSound) this.playSound("rustle", 50, true, -5);
+    const host = escapeHtml(this.hostName());
+    const what = escapeHtml(item.name);
+    for (const viewing of world.mobsInView(M)) {
+      if (viewing === M) viewing.toChat(`<span class='notice'>You put ${what} ${this.insertPreposition}to ${host}.</span>`);
+      else if (inRange(M, viewing, 1) || item.wClass >= 3) viewing.toChat(`<span class='notice'>${escapeHtml(M.name)} puts ${what} ${this.insertPreposition}to ${host}.</span>`);
+    }
   }
 
   removeFromStorage(item: Item, user: Mob) {
@@ -139,24 +306,132 @@ export class Storage extends Item implements UIHost {
     void user;
   }
 
-  /** Click with an item = put it in */
+  /** attackby(): put it in; a full bag swallows the click, anything else that won't fit is hit with it */
   override attackBy(item: Item, user: Mob) {
-    return this.storageInsert(item, user);
+    if (item.isType("/obj/item/hand_labeler") && (item as Item & { mode?: boolean }).mode) return false;
+    if (user.isType("/mob/living/silicon/robot")) return true;
+    if (!this.canInsert(item, user)) return this.contents.length >= this.storageSlots;
+    this.handleItemInsertion(item, false, user);
+    return true;
   }
 
-  /** Empty hand click while its in your hand or worn opens it, on the floor picks it up */
+  /** on_attack_hand(): carried, a click opens it (or closes it again); in a pocket it comes out into the hand */
   override attackHand(user: Mob) {
-    if (user.holds(this)) {
-      // Clicking it again while looking inside closes it
-      if (user.viewingStorage === this) {
-        this.closeStorage(user);
-        return true;
+    if (!this.attackHandInteract) return super.attackHand(user);
+    if (user.viewingStorage === this && this.loc === user) {
+      this.closeStorage(user);
+      return true;
+    }
+    if (this.rustleSound) this.playSound("rustle", 50, true, -5);
+    if (user.isType("/mob/living/carbon/human")) {
+      const H = user as Human;
+      for (const slot of ["l_store", "r_store"] as const) {
+        if (H.getSlot(slot) === this && !H.getActiveHeld()) {
+          H.unequip(this);
+          H.putInHands(this);
+          return true;
+        }
       }
-      this.rustle();
-      this.openStorage(user);
+    }
+    if (this.loc === user) {
+      if (this.locked) user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+      else this.openStorage(user, true);
       return true;
     }
     return super.attackHand(user);
+  }
+
+  /** attack_self(): locked, or tipped out when it can be */
+  override attackSelf(user: Mob): void {
+    if (this.locked) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+    if (user.getActiveHeld() === this && this.allowQuickEmpty) this.quickEmpty(user);
+  }
+
+  /** canUseStorage(): the living with an arm */
+  static canUseStorage(M: Mob): boolean {
+    return M.isType("/mob/living") && (M as Mob & { getNumArms(): number }).getNumArms() > 0;
+  }
+
+  /** quick_empty(): everything out onto the floor, scattered */
+  quickEmpty(M: Mob) {
+    if (!Storage.canUseStorage(M) || !M.adjacent(this) || M.incapacitated()) return;
+    if (this.locked) return void M.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+    world.events.emit("touched", this, M, null);
+    M.toChat(`<span class='notice'>You start dumping out ${escapeHtml(this.name)}.</span>`);
+    const T = this.getTurf();
+    if (T) this.massRemoveFromStorage(T, [...this.contents]);
+  }
+
+  /** mass_remove_from_storage(): out they come until something goes off */
+  massRemoveFromStorage(target: Atom, things: Atom[], triggerOnFound = true) {
+    for (const I of things) {
+      if (!(I instanceof Item) || I.loc !== this) continue;
+      I.forceMove(target);
+      I.pixelX = rand(-10, 10);
+      I.pixelY = rand(-10, 10);
+      if (triggerOnFound && (I as Findable).onFound?.(null)) break;
+    }
+    updateUIs(this);
+  }
+
+  /** do_quick_empty(): everything out at once, onto the floor beneath unless told where */
+  doQuickEmpty(target: Atom | null = null) {
+    const T = target ?? this.getTurf();
+    if (!T) return;
+    for (const I of [...this.contents]) if (I instanceof Item) I.forceMove(T);
+    updateUIs(this);
+  }
+
+  /** emptyStorage() */
+  emptyStorage() {
+    this.doQuickEmpty();
+  }
+
+  /** preattack_intercept(): a gathering bag used on something lying about picks it up, or everything there */
+  override preAttack(target: Atom, user: Mob, params?: Record<string, unknown>): boolean {
+    if (!(target instanceof Item) || !this.clickGather || target instanceof Storage || resolvedVars(target.type).pocketStorageComponentPath) return super.preAttack(target, user, params);
+    if (this.locked) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+      return true;
+    }
+    if (this.collectionMode === CollectMode.One) {
+      if (this.canInsert(target, user)) this.handleItemInsertion(target, false, user);
+      return true;
+    }
+    const loc = target.loc;
+    if (!loc?.isTurf()) return true;
+    let things = [...loc.contents];
+    if (this.collectionMode === CollectMode.Same) things = things.filter((t) => t.isType(target.type));
+    if (!things.length) {
+      user.toChat(`<span class='warning'>You failed to pick up anything with ${escapeHtml(this.name)}!</span>`);
+      return true;
+    }
+    this.handleMassPickup(things, loc);
+    user.toChat(`<span class='notice'>You put everything you could ${this.insertPreposition} ${escapeHtml(this.name)}.</span>`);
+    return true;
+  }
+
+  /** handle_mass_pickup(): each kind that won't go in is tried only once; a full bag stops */
+  handleMassPickup(things: Atom[], thingLoc: Atom) {
+    const rejections = new Set<string>();
+    for (const I of things) {
+      if (!(I instanceof Item) || I.loc !== thingLoc) continue;
+      if (rejections.has(I.type)) continue;
+      if (!this.canInsert(I, null, true)) {
+        if (this.contents.length >= this.storageSlots) break;
+        rejections.add(I.type);
+        continue;
+      }
+      this.handleItemInsertion(I, true, null);
+    }
+  }
+
+  /** mousedrop_receive(): the held item dragged onto it goes in */
+  mouseDrop(from: Atom, user: Mob): boolean {
+    if (!(from instanceof Item) || !(user.isType("/mob/living/carbon") || user.isType("/mob/living/simple_animal/drone"))) return false;
+    if (user.incapacitated() || from !== user.getActiveHeld()) return false;
+    if (from instanceof Storage || !this.canInsert(from, null)) return false;
+    return this.handleItemInsertion(from, false, user);
   }
 
   /** playsound(parent, "rustle", 50, 1, -5) */
@@ -165,12 +440,13 @@ export class Storage extends Item implements UIHost {
   }
   /** on_alt_click(): open it wherever it is, as long as you can reach it */
   override altClick(user: Mob) {
-    if (!user.isType("/mob/living") || (!user.adjacent(this) && !user.holds(this)) || user.incapacitated()) return false;
+    if (!user.isType("/mob/living") || (!user.adjacent(this) && !user.holds(this))) return false;
     if (this.locked) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
       return true;
     }
-    this.openStorage(user);
+    world.events.emit("touched", this, user, null);
+    this.openStorage(user, true);
     this.playSound("rustle", 50, true, -5);
     return true;
   }
@@ -183,6 +459,10 @@ export class Storage extends Item implements UIHost {
     if (this.locked) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
       return;
+    }
+    // Reaching in sets off whatever is waiting there
+    if (user.viewingStorage !== this && user.stat === Stat.Conscious) {
+      for (const I of [...this.contents]) if ((I as Findable).onFound?.(user)) return;
     }
     user.viewingStorage = this;
     this.viewers.add(user);
@@ -199,10 +479,27 @@ export class Storage extends Item implements UIHost {
       this.viewers.delete(user);
       return null;
     }
-    const items = this.contents.filter((c): c is Item => c instanceof Item);
     const cols = Math.max(1, Math.min(this.storageSlots, 7));
+    if (this.displayNumericalStacking) {
+      const shown = [...this.numericalDisplay().values()];
+      const rows = Math.max(1, Math.ceil(shown.length / cols));
+      return { id: this.id, name: this.name, cols, rows, items: shown.map((d) => ({ ...d.sample.hudItem(), count: d.number > 1 ? d.number : undefined })) };
+    }
+    const items = this.contents.filter((c): c is Item => c instanceof Item);
     const rows = Math.max(1, Math.ceil(items.length / cols));
     return { id: this.id, name: this.name, cols, rows, items: items.map((c) => c.hudItem()) };
+  }
+  /** _process_numerical_display(): one box for each type and name */
+  protected numericalDisplay(): Map<string, NumberedDisplay> {
+    const out = new Map<string, NumberedDisplay>();
+    for (const I of this.contents) {
+      if (!(I instanceof Item) || I.destroyed) continue;
+      const key = `${I.type}-${I.name}`;
+      const d = out.get(key);
+      if (d) d.number++;
+      else out.set(key, { sample: I, number: 1 });
+    }
+    return out;
   }
   refreshViewers() {
     for (const m of [...this.viewers]) {
@@ -224,10 +521,6 @@ export class Storage extends Item implements UIHost {
   override onLocChanged(old: Atom | null) {
     super.onLocChanged(old);
     this.refreshViewers();
-  }
-
-  override attackSelf(user: Mob) {
-    this.openStorage(user);
   }
 
   uiCanUse(user: Mob) {
@@ -316,7 +609,91 @@ export class Storage extends Item implements UIHost {
   }
 }
 
+/** /obj/item/storage/belt: toolbelts and security belts show what they're holding */
+export class Belt extends Storage {
+  override type = "/obj/item/storage/belt";
+  /** If this is true, the belt will gain overlays based on what it's holding */
+  contentOverlays = false;
+
+  override initialize() {
+    super.initialize();
+    this.updateIcon();
+  }
+
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.contentOverlays) for (const I of this.contents) if (I instanceof Item) o.push(...I.getBeltOverlay());
+    return o;
+  }
+
+  override entered(thing: Movable, oldLoc: Atom | null) {
+    super.entered(thing, oldLoc);
+    if (this.contentOverlays) this.updateIcon();
+  }
+
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (this.contentOverlays && !this.destroyed) this.updateIcon();
+  }
+}
+
+/** /obj/item/storage/bag/trash: fuller and fuller to look at */
+export class TrashBag extends Storage {
+  override type = "/obj/item/storage/bag/trash";
+  /** insertable: whether it hooks onto a janitorial cart */
+  insertable = true;
+
+  override initialize() {
+    this.insertable = resolvedVars(this.type).insertable !== 0 && resolvedVars(this.type).insertable !== false;
+    super.initialize();
+    this.updateIcon();
+  }
+
+  override updateIconState() {
+    const base = String(resolvedVars(this.type).iconState ?? "trashbag");
+    const n = this.contents.length;
+    this.iconState = n === 0 ? base : n < 12 ? `${base}1` : n < 21 ? `${base}2` : `${base}3`;
+  }
+
+  override entered(thing: Movable, oldLoc: Atom | null) {
+    super.entered(thing, oldLoc);
+    this.updateIcon();
+  }
+
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (!this.destroyed) this.updateIcon();
+  }
+}
+
+/**
+ * /obj/item/storage/bag/tray: what's on it shows. Hitting someone with it calls quick_empty() without a user,
+ * which runtimes before the contents scatter, so it only hits.
+ */
+export class Tray extends Storage {
+  override type = "/obj/item/storage/bag/tray";
+
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    for (const I of this.contents) if (I instanceof Item) o.push({ icon: I.icon, state: I.iconState, ...(I.color ? { color: I.color } : {}) });
+    return o;
+  }
+
+  override entered(thing: Movable, oldLoc: Atom | null) {
+    super.entered(thing, oldLoc);
+    this.updateIcon();
+  }
+
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (!this.destroyed) this.updateIcon();
+  }
+}
+
 registerType("/obj/item/storage", Storage);
+registerType("/obj/item/storage/belt", Belt);
+registerType("/obj/item/storage/bag/trash", TrashBag);
+registerType("/obj/item/storage/bag/tray", Tray);
 
 /** SLOT_IN_BACKPACK: equip_in_one_of_slots() puts the item in whatever is on the back */
 export const SLOT_IN_BACKPACK = "in_backpack";

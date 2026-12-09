@@ -4,7 +4,7 @@
 // and runs away when it's badly hurt. Aggressive monkeys (jungle fever) go after everyone
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, Intent, type Mob } from "../../engine/mob";
+import { Stat, Intent, CLICK_CD_BREAKOUT, type Mob } from "../../engine/mob";
 import { Item, ABSTRACT } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Subsystem, Master } from "../../controllers/master";
@@ -55,11 +55,22 @@ export class Monkey extends Carbon {
     A.attackPaw(this);
   }
 
+  /** resist_restraints(): handcuffs or legcuffs alike take the breakout cooldown */
+  override resistRestraints() {
+    const I = this.handcuffed ?? this.legcuffed;
+    if (!I) return;
+    this.changeNextMove(CLICK_CD_BREAKOUT);
+    this.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    void this.cuffResist(I);
+  }
+
   /** attack_animal(): a bite to the chest, a hand or a leg, with no armour check */
   override attackAnimal(M: AnimalAttackerLiving): boolean {
     if (!super.attackAnimal(M)) return false;
     const damage = rand(M.meleeDamageLower, M.meleeDamageUpper);
-    const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
+    const damZone = this.dismemberingStrike(M, pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]));
+    // Dismemberment successful
+    if (!damZone) return true;
     const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
     this.applyDamage(damage, M.meleeDamageType, affecting?.bodyZone ?? BODY_ZONE_CHEST);
     return true;

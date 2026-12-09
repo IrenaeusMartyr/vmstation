@@ -159,14 +159,11 @@ export class StasisUnit extends Machinery {
     m.updateHud();
     this.updateIcon();
   }
+  /** user_unbuckle_mob() */
   async userUnbuckle(m: Living, user: Mob) {
     if (m.buckledTo !== this) return;
-    if (m === user && m instanceof Human && m.handcuffed) {
-      m.toChat("<span class='notice'>You attempt to unbuckle yourself... (This will take around one minute and you need to stay still.)</span>");
-      if (!(await m.doAfter(600, null, { needHands: false }))) return;
-    }
     this.unbuckle(m);
-    m.visibleMessage(`${e(user.name)} unbuckles ${m === user ? "themself" : e(m.name)} from ${e(this.name)}.`);
+    m.unbuckledBy(this, user);
   }
   override attackHand(user: Mob) {
     if (this.buckled && user.adjacent(this)) {

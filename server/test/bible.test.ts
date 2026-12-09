@@ -31,6 +31,9 @@ test("bible", async () => {
   const chaplain = human();
   chaplain.job = "Chaplain";
   (await import("../src/game/jobs")).equipRank(chaplain, "Chaplain", false, null);
+  // the job's equipping may seat them at its spawn point
+  chaplain.buckledTo?.unbuckle(chaplain);
+  chaplain.forceMove(floor);
   assert.ok(mindOf(chaplain).isHoly, "the chaplain is holy");
   assert.equal(religion.name, "Christianity");
   assert.equal(religion.deity, "Space Jesus");

@@ -23,7 +23,7 @@ import { Processor } from "../machinery/telecomms";
 import { Light } from "../machinery/lights";
 import { Airlock } from "../machinery/doors";
 import { DoorTimer } from "../machinery/station";
-import { HOLOGRAM_1 } from "../machinery/holodeck";
+import { HOLOGRAM_1 } from "../../engine/atom";
 import { Closet } from "../objects/structures";
 import { Scrubber } from "../atmos/unary_devices";
 import { airOf } from "../atmos/air";

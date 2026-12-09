@@ -350,13 +350,18 @@ export class Item extends Obj {
   inhandOverlay(hand: "l" | "r"): Overlay | null {
     const state = this.itemState ?? this.iconState;
     if (!state) return null;
-    return { icon: dmiPath(hand === "l" ? this.lefthandFile : this.righthandFile), state, layer: 20 };
+    return { icon: dmiPath(hand === "l" ? this.lefthandFile : this.righthandFile), state, layer: 20, color: this.color ?? undefined };
   }
 
   /** Everything drawn on the mob for this item in a hand: worn_overlays(isinhands = TRUE) adds to the in-hand sprite */
   inhandOverlays(hand: "l" | "r"): Overlay[] {
     const o = this.inhandOverlay(hand);
     return o ? [o] : [];
+  }
+
+  /** get_belt_overlay(): how this looks in a belt that shows its contents */
+  getBeltOverlay(): Overlay[] {
+    return [{ icon: "icons/obj/clothing/belt_overlays", state: this.iconState }];
   }
 
   /** What to draw on the mob when worn in a slot. game/mobs sets the default icon per slot */

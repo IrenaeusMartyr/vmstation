@@ -113,7 +113,7 @@ export class LaserPointer extends Item {
           if (prob(50)) {
             m.visibleMessage(`<span class='notice'>${e(m.name)} pounces on the light!</span>`, "<span class='warning'>LIGHT!</span>");
             m.step?.(dirTowards(m, t));
-            m.setResting(true);
+            m.setResting(true, false);
           } else m.visibleMessage(`<span class='notice'>${e(m.name)} looks uninterested in your games.</span>`);
         }
       }

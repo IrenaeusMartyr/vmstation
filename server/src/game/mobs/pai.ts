@@ -1,12 +1,13 @@
 // Personal AIs (silicon/pai): a ghost volunteers a personality (SSpai), which is downloaded into a pAI card. The
 // pAI imprints on a master, spends its RAM on software through the pAI OS window, and can project a small
 // holographic chassis to walk around in.
+import { MobHolder } from "./drone";
 import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Stat, Intent, NODROP, type ClickParams } from "../../engine/mob";
+import { Stat, Intent, NODROP, inRange, type ClickParams } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import type { Movable } from "../../engine/movable";
 import { Item, SuicideDamage } from "../../engine/item";
@@ -503,6 +504,31 @@ export class Pai extends Silicon {
   }
 
   // ---- the holochassis (pai_shell.dm) ----
+  /** mob_pickup(): carried in a holder showing its chassis */
+  override mobPickup(L: Living) {
+    const holder = MobHolder.hold(this, this.chassis, "icons/mob/pai_item_head", "icons/mob/pai_item_lh", "icons/mob/pai_item_rh");
+    if (!L.putInHands(holder)) holder.qdel();
+    else L.visibleMessage(`<span class='warning'>${e(L.name)} scoops up ${e(this.name)}!</span>`);
+  }
+
+  /** mob_try_pickup(): only the small chassis can be carried */
+  override mobTryPickup(user: Living): Promise<boolean> {
+    if (!Pai.POSSIBLE_CHASSIS[this.chassis]) {
+      user.toChat(`<span class='warning'>${e(this.name)}'s current form isn't able to be carried!</span>`);
+      return Promise.resolve(false);
+    }
+    return super.mobTryPickup(user);
+  }
+
+  /** canUseTopic(): only the reach matters */
+  override canUseTopic(M: Atom, beClose = false): boolean {
+    if (beClose && !inRange(M, this, 1)) {
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    return true;
+  }
+
   /** fold_out() */
   foldOut(force = false): boolean {
     if (this.emitterhealth < 0) {
@@ -582,7 +608,7 @@ export class Pai extends Silicon {
     return true;
   }
 
-  override setResting(r: boolean, silent = false) {
+  override setResting(r: boolean, silent = true) {
     super.setResting(r, silent);
     this.updateResting();
   }

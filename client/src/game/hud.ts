@@ -544,6 +544,15 @@ export class Hud {
     el.objs.push(t);
   }
 
+  /** The storage box's maptext count, white in the bottom left corner */
+  private drawCount(el: El, n: number) {
+    const p = this.pos(el.tx, el.ox, el.ty, el.oy);
+    const t = this.scene.add.text(p.x + 1, p.y + TILE - 1, String(n), { fontFamily: "Verdana, sans-serif", fontSize: "8px", color: "#ffffff", resolution: 3 }).setOrigin(0, 1);
+    this.scene.hudLayer.add(t);
+    t.setDepth(3);
+    el.objs.push(t);
+  }
+
   /** Original storage boxes: block tiles from 4:16,2:16, items on them, the close button at the end of the row */
   private drawStorage(st: NonNullable<HudPacket["storage"]>) {
     const GEN = "icons/mob/screen_gen";
@@ -553,6 +562,7 @@ export class Hud {
       const el = this.addEl({ key: `storage${i}`, tx: 4 + c, ox: 16, ty: 2 + r, oy: 16, bg: "block", action: item ? "storage:item" : "storage:empty" });
       this.draw(el, GEN, "block", { depth: 0.9 });
       if (item) this.drawItem(el, item);
+      if (item?.count) this.drawCount(el, item.count);
     }
     const close = this.addEl({ key: "storageclose", tx: 4 + st.cols, ox: 16, ty: 2, oy: 16, bg: "backpack_close", action: "storage:close" });
     this.draw(close, GEN, "backpack_close");

@@ -3,7 +3,7 @@
 import type { HudPacket } from "@vmstation/shared";
 import { CARDINALS, dirTo, turnDir } from "@vmstation/shared";
 import { Living, GRAB_KILL, type DamageKind } from "./living";
-import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
+import { Mob, Stat, Intent, inRange, type ClickParams } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
@@ -176,6 +176,23 @@ export class SimpleAnimal extends Living {
   unsuitableAtmosDamage = 2;
   deathsound: string | null = null;
   override dextrous = false;
+
+  /** canUseTopic(): dextrous animals can, the rest never */
+  override canUseTopic(M: Atom, beClose = false, noDextery = false): boolean {
+    if (this.incapacitated()) {
+      this.toChat("<span class='warning'>You can't do that right now!</span>");
+      return false;
+    }
+    if (beClose && !inRange(M, this, 1)) {
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    if (!(noDextery || this.dextrous)) {
+      this.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+      return false;
+    }
+    return true;
+  }
   /** MALE/FEMALE/NEUTER/PLURAL from the typetree (Lisa, Ian, the cats); make_babies needs it */
   gender: "male" | "female" | "neuter" | "plural" = "neuter";
 

@@ -287,11 +287,11 @@ export class Spacevine extends Structure {
     for (const b of [...this.buckledMobs]) if (b instanceof Living) void this.userUnbuckle(b, user);
     return super.attackHand(user);
   }
+  /** user_unbuckle_mob() */
   async userUnbuckle(m: Living, user: Mob) {
     if (m.buckledTo !== this) return;
-    if (m !== user) user.visibleMessage(`<span class='notice'>${e(user.name)} pulls ${e(m.name)} free of the vines.</span>`);
-    else m.toChat("<span class='notice'>You struggle free of the vines.</span>");
     this.unbuckle(m);
+    m.unbuckledBy(this, user);
   }
   unbuckle(m: Living) {
     m.buckledTo = null;

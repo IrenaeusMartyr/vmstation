@@ -17,7 +17,7 @@ test("clothing pockets", async () => {
   h.toChat = () => {};
   h.canClick = () => true;
   h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
-  const click = (target: any, extra: Record<string, unknown> = {}) => clickOn(h, target, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16, ...extra } as any);
+  const click = (target: any, extra: Record<string, unknown> = {}) => (h.nextClick = 0, h.nextMove = 0, clickOn(h, target, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16, ...extra } as any));
   const empty = () => { for (const i of h.held) if (i) h.unequip(i); h.forceMove(at(5, 5)); };
 
   // Jackboots: a knife goes in, a crowbar doesn't, alt click draws the knife

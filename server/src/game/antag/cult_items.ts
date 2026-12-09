@@ -31,6 +31,7 @@ import { pick, prob, rand } from "../util";
 import { isCultist } from "./cult";
 import { CultAction } from "./cult_action";
 import { antiMagicCheck } from "../combat/anti_magic";
+import { applyStatus, defineStatus } from "../status_effects";
 import { Shield } from "../combat/shields";
 import { isServant } from "./clockcult";
 import { Soulstone, ConstructShell, Construct, Shade } from "./constructs";
@@ -155,32 +156,19 @@ export class CultBastard extends Item {
     user.removeAction(`bastard_dash_${this.id}`);
     user.removeAction(`bastard_spin_${this.id}`);
   }
-  /** Geometer's Fury: five seconds of spinning, striking everyone adjacent and turning every blow */
+  /** spin2win Activate(): the cooldown, the sword_spin status effect, and five seconds of turning every blow */
   spin(user: Mob) {
-    if (!(user instanceof Living) || !isCultist(user) || Date.now() < this.nextSpin || !user.isHolding(this)) return;
+    if (!(user instanceof Living) || !isCultist(user) || Date.now() < this.nextSpin) return;
     this.nextSpin = Date.now() + this.spinCooldown * 100;
     user.changeNextMove(50);
+    applyStatus(user, SWORD_SPIN);
     this.spinning = true;
     this.blockChance = 100;
     this.slowdown += 1.5;
-    user.visibleMessage(`<span class='danger'>${e(user.name)} begins swinging the sword with inhuman strength!</span>`);
-    user.playSound("sound/weapons/fwoosh.ogg", 75);
-    const oldColor = user.color;
-    user.color = "#ff0000";
-    for (let tick = 8; tick <= 50; tick += 8) {
-      user.addTimer(() => {
-        if (!this.spinning || !user.isHolding(this)) return;
-        user.playSound("sound/weapons/fwoosh.ogg", 75);
-        user.dir = [1, 4, 2, 8][(tick / 8) % 4];
-        for (const t of world.turfsInRange(user, 1)) for (const m of [...t.contents]) if (m instanceof Living && m !== user) this.attack(m, user);
-      }, tick);
-    }
-    user.addTimer(() => {
+    this.addTimer(() => {
       this.spinning = false;
       this.blockChance = 50;
       this.slowdown -= 1.5;
-      user.color = oldColor;
-      user.visibleMessage(`<span class='warning'>${e(user.name)}'s inhuman strength dissipates and the sword's runes grow cold!</span>`);
     }, 50);
   }
   /** hit_reaction(): bullets deflected with a ricochet, blows parried */
@@ -912,6 +900,34 @@ registerUI("cultitems", (p, action, params) => {
 registerType("/obj/item/melee/cultblade", CultBlade);
 registerType("/obj/item/melee/cultblade/ghost", GhostBlade);
 registerType("/obj/item/twohanded/required/cult_bastard", CultBastard);
+
+/** /datum/status_effect/sword_spin: spinning red and stun-proof, striking everyone about with whatever is in hand */
+const SWORD_SPIN = "Bastard Sword Spin";
+defineStatus({
+  id: SWORD_SPIN,
+  duration: 50,
+  tickInterval: 8,
+  apply(s) {
+    const owner = s.owner;
+    owner.visibleMessage(`<span class='danger'>${e(owner.name)} begins swinging the sword with inhuman strength!</span>`);
+    owner.color = "#ff0000";
+    owner.addStunAbsorption("bloody bastard sword", 50, 2, "doesn't even flinch as the sword's power courses through them!", "You shrug off the stun!", " glowing with a blazing red aura!");
+    owner.spin(50, 1);
+    // animate(color = oldcolor) eases it back over the spin; update_atom_colour() settles it at the end
+    owner.addTimer(() => owner.updateAtomColour(), 50);
+    owner.playSound("sound/weapons/fwoosh.ogg", 75, false);
+  },
+  tick(s) {
+    const owner = s.owner;
+    owner.playSound("sound/weapons/fwoosh.ogg", 75, false);
+    const slashy = owner.getActiveHeld();
+    if (!slashy) return;
+    for (const t of world.turfsInRange(owner, 1)) for (const M of [...t.contents]) if (M instanceof Living && M !== owner) slashy.attack(M, owner);
+  },
+  remove(s) {
+    s.owner.visibleMessage(`<span class='warning'>${e(s.owner.name)}'s inhuman strength dissipates and the sword's runes grow cold!</span>`);
+  },
+});
 registerType("/obj/item/restraints/legcuffs/bola/cult", CultBola);
 registerType("/obj/item/clothing/suit/hooded/cultrobes/cult_shield", CultShieldArmor);
 registerType("/obj/item/clothing/suit/hooded/cultrobes/berserker", BerserkerRobes);

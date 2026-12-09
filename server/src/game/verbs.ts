@@ -148,7 +148,7 @@ addVerb({ name: "reportissue", label: "Report Issue", category: "OOC", run: (p) 
 addVerb({ name: "adminhelp_open", label: "Adminhelp", category: "Admin", run: (p) => p.send("open:say", { mode: "adminhelp" }) });
 
 // ---- IC ----
-addVerb({ name: "rest", label: "Rest", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).setResting(!(p.mob as Living).resting) });
+addVerb({ name: "rest", label: "Rest", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => void (p.mob as Living).layDown() });
 addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).resist() });
 addVerb({ name: "emotes", label: "Emote List", category: "IC", available: needsMob, run: (p) => p.toChat(`<span class='notice'>Emotes: ${emoteList(p.mob!).join(", ")}</span>`) });
 addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === Stat.SoftCrit, run: (p) => (p.mob as Living).succumb() });

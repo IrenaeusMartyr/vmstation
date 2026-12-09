@@ -68,8 +68,12 @@ test("mob movement", async () => {
 
   // Confusion over 40 sends you any which way
   A.confused = 100;
+  // pick() lands on east, the third of the eight directions, so the step stays inside the free rows
+  const rnd = Math.random;
+  Math.random = () => 2.5 / 8;
   walk(A, NORTH);
-  assert.notEqual(where(A), "0,0", "moved somewhere");
+  Math.random = rnd;
+  assert.equal(where(A), "1,0", "turned east instead");
   A.confused = 0;
   A.setLoc(at(0), false);
 

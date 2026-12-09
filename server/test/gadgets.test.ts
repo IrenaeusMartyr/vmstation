@@ -55,6 +55,8 @@ test("office gadgets and fun machines", async () => {
   const md = world.spawn<any>("/obj/machinery/mass_driver", floor);
   md.stat = 0; md.dir = 4;
   const rock = world.spawn<any>("/obj/item/toy/crayon/blue", floor);
+  // off the driver first: thrown ahead of the crayon, they'd stop it a tile on
+  h.forceMove(floor.getStep(8) ?? floor.getStep(1));
   md.drive();
   assert.ok(rock.throwing, "yeeted");
 });

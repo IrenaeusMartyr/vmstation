@@ -2,12 +2,13 @@
 // datums/dog_fashion.dm: collars, corgis that wear hats (which change who they are), Ian growing old over the
 // rounds, Lisa and the cats having litters, Runtime's family coming back each round, cats splatting mice, and
 // mice chewing through live cables
+import { MobHolder } from "../drone";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../../engine/world";
-import { escapeHtml, type Atom } from "../../../engine/atom";
+import { escapeHtml, ColourPriority, HOLOGRAM_1, type Atom } from "../../../engine/atom";
 import { Stat, Intent, type Mob } from "../../../engine/mob";
 import type { Item } from "../../../engine/item";
 import type { Movable } from "../../../engine/movable";
@@ -21,7 +22,7 @@ import { openUI } from "../../ui";
 import { SSticker } from "../../ticker";
 import { DATA } from "../../../config";
 import { readJson } from "../../../util/json";
-import { pick, prob, rand } from "../../util";
+import { pick, prob, rand, pThem, pTheir } from "../../util";
 import { log, LogCategory } from "../../../log";
 
 const e = escapeHtml;
@@ -212,14 +213,46 @@ export class Corgi extends Dog {
   override initialize() {
     super.initialize();
     this.baseDesc = this.desc ?? "";
-    if (this.isType("/mob/living/simple_animal/pet/dog/corgi/exoticcorgi")) this.color = `#${rand(0, 0xffffff).toString(16).padStart(6, "0")}`;
+    if (this.isType("/mob/living/simple_animal/pet/dog/corgi/exoticcorgi")) this.addAtomColour(`#${[rand(0, 255), rand(0, 255), rand(0, 255)].map((c) => c.toString(16).padStart(2, "0")).join("")}`, ColourPriority.Fixed);
+  }
+  override destroy() {
+    this.inventoryHead?.qdel();
+    this.inventoryHead = null;
+    this.inventoryBack?.qdel();
+    this.inventoryBack = null;
+    super.destroy();
+  }
+  /** handle_atom_del(): a worn thing deleted comes off */
+  override handleAtomDel(A: Atom) {
+    if (A === this.inventoryHead) {
+      this.inventoryHead = null;
+      this.updateFluff();
+    }
+    if (A === this.inventoryBack) {
+      this.inventoryBack = null;
+      this.updateFluff();
+    }
+    super.handleAtomDel(A);
+  }
+  /** getarmor(): the hat guards the head, the back everything else; with no zone, half of both */
+  override getArmor(zone: string | null, kind: string): number {
+    const rating = (I: Item | null) => Number((I?.armor as Record<string, number> | null)?.[kind] ?? 0);
+    if (zone) return zone === "head" ? rating(this.inventoryHead) : rating(this.inventoryBack);
+    return (rating(this.inventoryHead) + rating(this.inventoryBack)) * 0.5;
   }
   canDress() {
     return true;
   }
+  /** mob_pickup(): carried in a corgi holder, never on a head */
+  override mobPickup(L: Living) {
+    const holder = MobHolder.hold(this, "corgi", null, "icons/mob/pets_held_lh", "icons/mob/pets_held_rh", false);
+    if (!L.putInHands(holder)) holder.qdel();
+    else L.visibleMessage(`<span class='warning'>${e(L.name)} scoops up ${e(this.name)}!</span>`);
+  }
+
   /** Drag the corgi onto yourself to see what it's wearing (show_inv) */
-  mouseDragTo(to: Atom, user: Mob) {
-    if (to !== user || !user.adjacent(this) || !(user instanceof Human || user.isType("/mob/living/silicon/robot"))) return false;
+  override mouseDragTo(to: Atom, user: Mob) {
+    if (to !== user || !user.adjacent(this) || !(user instanceof Human || user.isType("/mob/living/silicon/robot"))) return super.mouseDragTo(to, user);
     openUI(user, this);
     return true;
   }
@@ -234,8 +267,9 @@ export class Corgi extends Dog {
   uiData() {
     return { html: this.invHtml() };
   }
+  /** Topic(): carbons and cyborgs within reach */
   uiCanUse(user: Mob) {
-    return user.adjacent(this) && !user.incapacitated();
+    return (user.isType("/mob/living/carbon") || user.isType("/mob/living/silicon/robot")) && user.adjacent(this) && !user.incapacitated();
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (!this.canDress()) {
@@ -246,21 +280,22 @@ export class Corgi extends Dog {
     if (action === "remove_inv") {
       const item = slot === "head" ? this.inventoryHead : slot === "back" ? this.inventoryBack : slot === "collar" ? this.pcollar : null;
       if (!item) {
-        user.toChat(`<span class='danger'>There is nothing to remove from its ${e(slot)}.</span>`);
+        if (slot !== "collar") user.toChat(`<span class='danger'>There is nothing to remove from its ${e(slot)}.</span>`);
         return false;
       }
+      item.forceMove(user.getTurf());
+      user.putInHands(item);
       if (slot === "head") this.inventoryHead = null;
       else if (slot === "back") this.inventoryBack = null;
       else this.pcollar = null;
-      item.forceMove(user.getTurf());
-      user.putInHands(item);
       this.updateFluff();
       return true;
     }
     if (action === "add_inv") {
       const held = user.getActiveHeld();
+      // add_collar() takes whatever is in the active hand
       if (slot === "collar") {
-        if (held?.isType("/obj/item/clothing/neck/petcollar")) this.addCollar(held, user);
+        if (held) this.addCollar(held, user);
       } else if (slot === "head") this.placeOnHead(held, user);
       else if (slot === "back") this.placeOnBack(held, user);
       this.updateFluff();
@@ -269,6 +304,11 @@ export class Corgi extends Dog {
     return false;
   }
   placeOnHead(item: Item | null, user: Mob | null) {
+    // The last thing he ever wears
+    if (item?.isType("/obj/item/grenade/c4") && user) {
+      item.afterAttack(this, user, true);
+      return false;
+    }
     if (this.inventoryHead) {
       user?.toChat(`<span class='warning'>You can't put more than one hat on ${e(this.name)}!</span>`);
       return false;
@@ -276,7 +316,7 @@ export class Corgi extends Dog {
     if (!item) {
       if (user) {
         user.visibleMessage(`${e(user.name)} pets ${e(this.name)}.`, `<span class='notice'>You rest your hand on ${e(this.name)}'s head for a moment.</span>`);
-        addMoodEvent(user, String(this.id), "pet_animal", this);
+        if (!(this.flags1 & HOLOGRAM_1)) addMoodEvent(user, String(this.id), "pet_animal", this);
       }
       return false;
     }
@@ -289,8 +329,8 @@ export class Corgi extends Dog {
       this.fallsOff(item, user, "head");
       return false;
     }
-    if (this.health <= 0) user?.toChat(`<span class='notice'>There is merely a dull, lifeless look in ${e(this.realName)}'s eyes as you put the ${e(item.name)} on them.</span>`);
-    else if (user) user.visibleMessage(`${e(user.name)} puts ${e(item.name)} on ${e(this.realName)}'s head.  ${e(this.name)} looks at ${e(user.name)} and barks once.`, `<span class='notice'>You put ${e(item.name)} on ${e(this.realName)}'s head.  ${e(this.name)} gives you a peculiar look, then wags its tail once and barks.</span>`);
+    if (this.health <= 0) user?.toChat(`<span class='notice'>There is merely a dull, lifeless look in ${e(this.realName)}'s eyes as you put the ${e(item.name)} on ${pThem(this)}.</span>`);
+    else if (user) user.visibleMessage(`${e(user.name)} puts ${e(item.name)} on ${e(this.realName)}'s head.  ${e(this.name)} looks at ${e(user.name)} and barks once.`, `<span class='notice'>You put ${e(item.name)} on ${e(this.realName)}'s head.  ${e(this.name)} gives you a peculiar look, then wags ${pTheir(this)} tail once and barks.</span>`, "<span class='italics'>You hear a friendly-sounding bark.</span>");
     item.forceMove(this);
     this.inventoryHead = item;
     this.updateFluff();
@@ -302,7 +342,14 @@ export class Corgi extends Dog {
       user.visibleMessage(`${e(user.name)} pets ${e(this.name)}.`, `<span class='notice'>You rest your hand on ${e(this.name)}'s back for a moment.</span>`);
       return false;
     }
-    if (!user.unequip(item, true)) return false;
+    if (!user.unequip(item, true)) {
+      user.toChat(`<span class='warning'>${e(item.name)} is stuck to your hand, you cannot put it on ${e(this.name)}'s back!</span>`);
+      return false;
+    }
+    if (item.isType("/obj/item/grenade/c4")) {
+      item.afterAttack(this, user, true);
+      return false;
+    }
     const fashion = fashionOf(item);
     if (!fashion || !fashion.path.startsWith("/datum/dog_fashion/back")) {
       this.fallsOff(item, user, "back");
@@ -330,11 +377,14 @@ export class Corgi extends Dog {
     for (const item of [this.inventoryHead, this.inventoryBack]) {
       const f = fashionOf(item);
       if (!f) continue;
-      let name = f.vars.name ? String(f.vars.name).replace("REAL_NAME", this.realName) : null;
+      // New(): REAL_NAME and NAME filled in first, then the subtypes' own touches
+      let name = f.vars.name ? String(f.vars.name).replaceAll("REAL_NAME", this.realName) : null;
+      let desc = f.vars.desc ? String(f.vars.desc).replaceAll("NAME", name ?? "") : null;
       if (f.path === "/datum/dog_fashion/head/pirate") name = `${pick(["Ol'", "Scurvy", "Black", "Rum", "Gammy", "Bloody", "Gangrene", "Death", "Long-John"])} ${pick(["kibble", "leg", "beard", "tooth", "poop-deck", "Threepwood", "Le Chuck", "corsair", "Silver", "Crusoe"])}`;
       if (f.path === "/datum/dog_fashion/head/ushanka") name = `${pick(["Comrade", "Commissar", "Glorious Leader"])} ${this.realName}`;
+      if (f.path === "/datum/dog_fashion/head/sombrero") desc = `You must respect Elder ${this.realName}.`;
       if (name) this.name = name;
-      if (f.vars.desc) this.desc = String(f.vars.desc).replace("NAME", name ?? this.name);
+      if (desc) this.desc = desc;
       if (Array.isArray(f.vars.emoteSee)) this.emoteSee = f.vars.emoteSee;
       if (Array.isArray(f.vars.emoteHear)) this.emoteHear = f.vars.emoteHear;
       if (Array.isArray(f.vars.speak)) this.speak = f.vars.speak;
@@ -345,11 +395,16 @@ export class Corgi extends Dog {
   override buildOverlays(): Overlay[] {
     const out = super.buildOverlays();
     const dead = this.health <= 0;
-    for (const [item, file, dy] of [[this.inventoryHead, "icons/mob/corgi_head.dmi", -8], [this.inventoryBack, "icons/mob/corgi_back.dmi", -11]] as const) {
+    // regenerate_icons(): the fashion's look, else the item's; a dead corgi's lies on its side, upside down
+    for (const [item, dy] of [[this.inventoryHead, -8], [this.inventoryBack, -11]] as const) {
       if (!item) continue;
       const f = fashionOf(item);
-      const state = String(f?.vars.objIconState ?? item.iconState);
-      out.push({ icon: file, state, ...(dead ? { dir: 4, pixelY: dy } : {}), ...(item.color ? { color: item.color } : {}) });
+      const file = f?.vars.iconFile ? String(f.vars.iconFile).replace(/\.dmi$/, "") : null;
+      if (!file) continue;
+      const state = String(f?.vars.objIconState || item.iconState);
+      const alpha = f?.vars.objAlpha || item.alpha;
+      const color = f?.vars.objColor || item.color;
+      out.push({ icon: file, state, ...(dead ? { dir: 4, py: dy, turn: 180 } : {}), ...(alpha !== undefined && alpha !== 255 ? { alpha: Number(alpha) } : {}), ...(color ? { color: String(color) } : {}) });
     }
     return out;
   }
@@ -366,7 +421,7 @@ export class Corgi extends Dog {
         const base = String(resolvedVars(this.type).iconLiving ?? this.iconLiving);
         this.iconLiving = `${base}_shaved`;
         this.iconDead = `${base}_shaved_dead`;
-        this.iconState = this.stat === Stat.Dead ? this.iconDead : this.iconLiving;
+        this.iconState = this.stat === Stat.Conscious ? this.iconLiving : this.iconDead;
       });
       return true;
     }

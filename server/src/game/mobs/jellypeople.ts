@@ -95,7 +95,7 @@ function jellyGain(h: Human) {
   const lang = languageByPath("/datum/language/slime");
   if (lang) h.grantLanguage(lang);
   if (!h.faction.includes("slime")) h.faction.push("slime");
-  h.addAction({ id: "regenerate_limbs", name: "Regenerate Limbs", icon: SLIME_ICONS, state: "slimeheal", bg: "bg_alien", use: () => regenerateLimbsAction(h) });
+  h.addAction({ id: "regenerate_limbs", name: "Regenerate Limbs", icon: SLIME_ICONS, state: "slimeheal", bg: "bg_alien", use: (m) => regenerateLimbsAction(m as Human) });
 }
 function jellyLose(h: Human) {
   h.removeAction("regenerate_limbs");
@@ -226,6 +226,7 @@ registerUI("slimeswap", (p, action, params) => {
   if (target && target !== h) swapToDupe(h, target);
 });
 
+// The buttons act for whoever has them: a body's buttons follow its mind into the next (transfer_actions)
 addSpecies(jelly({
   id: "slime",
   name: "Slimeperson",
@@ -234,8 +235,8 @@ addSpecies(jelly({
   sayMod: "says",
   onGain: (h) => {
     poolOf(h);
-    h.addAction({ id: "slime_split", name: "Split Body", icon: SLIME_ICONS, state: "slimesplit", bg: "bg_alien", use: () => void splitBody(h) });
-    h.addAction({ id: "slime_swap", name: "Swap Body", icon: SLIME_ICONS, state: "slimeswap", bg: "bg_alien", use: () => openSwapMenu(h) });
+    h.addAction({ id: "slime_split", name: "Split Body", icon: SLIME_ICONS, state: "slimesplit", bg: "bg_alien", use: (m) => void splitBody(m as Human) });
+    h.addAction({ id: "slime_swap", name: "Swap Body", icon: SLIME_ICONS, state: "slimeswap", bg: "bg_alien", use: (m) => openSwapMenu(m as Human) });
   },
   onLose: (h) => {
     h.removeAction("slime_split");

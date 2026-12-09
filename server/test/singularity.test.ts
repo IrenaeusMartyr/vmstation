@@ -10,9 +10,10 @@ test("singularity + tesla engines", async () => {
   const S = await import("../src/game/power/singularity");
   await bootGame();
   const z = world.stationZ;
-  // find a 12x12 patch of empty space to play in
+  // find a 12x12 patch of empty space to play in,
   let x0 = 0, y0 = 0;
-  outer: for (let x = 5; x < 240; x += 7) for (let y = 5; y < 240; y += 7) {
+  // clear of the transition edges, where loose things are carried to the next level
+  outer: for (let x = 10; x < 230; x += 7) for (let y = 10; y < 230; y += 7) {
     let ok = true;
     for (let dx = 0; dx < 12 && ok; dx++) for (let dy = 0; dy < 12 && ok; dy++) {
       const t = world.turfAt(x + dx, y + dy, z) as any;

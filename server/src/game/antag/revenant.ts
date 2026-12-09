@@ -141,7 +141,7 @@ export class Revenant extends SimpleAnimal {
   }
 
   /** canUseTopic(): it can't touch anything */
-  canUseTopic() {
+  override canUseTopic() {
     return false;
   }
 

@@ -261,12 +261,11 @@ export class Bonfire extends Structure {
     dropped.updateHud();
     return true;
   }
+  /** user_unbuckle_mob() */
   async userUnbuckle(m: Living, user: Mob) {
-    if (m === user && m instanceof Human && m.handcuffed) {
-      m.toChat("<span class='notice'>You attempt to wriggle free... (This will take around one minute and you need to stay still.)</span>");
-      if (!(await m.doAfter(600, null, { needHands: false }))) return;
-    }
+    if (m.buckledTo !== this) return;
     this.unbuckle(m);
+    m.unbuckledBy(this, user);
   }
   unbuckle(m: Living) {
     if (m.buckledTo !== this) return;

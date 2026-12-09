@@ -18,6 +18,7 @@ import { log, info, setRoundLog, LogCategory } from "../log";
 import type { Player } from "../net/player";
 import { divideOccupations, JOBS, jobList, jobAvailableTo, latejoinSpawnPoint, equipRank, resetJobs, validateRequiredJobs, SSjobHooks, sendToLateJoin, shuffleStartLandmarks, startLandmarksAfterRoundStart } from "./jobs";
 import { Human } from "./mobs/human";
+import { Living } from "./mobs/living";
 import type { Turf } from "../engine/turf";
 import { makeObserver } from "./mobs/observer";
 import { applyPrefsToHuman, forceRandomCharacter } from "./preferences";
@@ -525,6 +526,7 @@ class TickerSubsystem extends Subsystem {
 }
 
 export const SSticker = Master.add(new TickerSubsystem());
+Living.hasRoundStarted = () => SSticker.hasRoundStarted();
 
 const MODE_FILE = path.join(DATA, "runtime/mode.txt");
 

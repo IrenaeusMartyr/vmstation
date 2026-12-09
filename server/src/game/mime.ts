@@ -402,11 +402,6 @@ export class MimeBox extends Box {
     if (old instanceof Carbon) this.alpha = 0;
     super.onLocChanged(old);
   }
-  /** emptyStorage(): its contents tip out as it fades */
-  emptyStorage() {
-    const T = this.getTurf();
-    for (const c of [...this.contents]) (c as Movable).forceMove(T);
-  }
 }
 
 registerType("/obj/item/book/mimery", MimeryBook);

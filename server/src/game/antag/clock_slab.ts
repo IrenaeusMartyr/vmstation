@@ -495,44 +495,55 @@ export class SigilTransmission extends Sigil {
     }
     return out;
   }
-  override attackBy(item: Item, user: Mob) {
-    // Brass sheets feed the network
-    if (item.isType("/obj/item/stack/tile/brass") && isServant(user)) {
-      const n = (item as Item & { amount?: number }).amount ?? 1;
-      adjustClockworkPower(n * 250);
-      user.toChat(`<span class='brass'>You feed ${n} brass sheet${n === 1 ? "" : "s"} into ${e(this.name)}, charging the network.</span>`);
-      item.qdel();
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
   override async sigilEffects(l: Living) {
     if (isServant(l)) {
       if (l instanceof Cyborg) await this.chargeCyborg(l);
     } else if (clockState.power) l.toChat("<span class='brass'>You feel a slight, static shock.</span>");
   }
   cyborgChecks(c: Cyborg, silent = false) {
-    const cell = (c as Cyborg & { cell?: { charge: number; maxcharge: number } | null }).cell;
+    const cell = c.cell;
     const say = (m: string) => !silent && c.toChat(`<span class='warning'>${m}</span>`);
     if (!cell) return say("You have no cell!"), false;
     if (!clockState.power) return say("There is no power available across sigils!"), false;
     if (cell.charge > cell.maxcharge - MIN_CLOCKCULT_POWER) return say("You are already at maximum charge!"), false;
+    if (hasStatus(c, POWER_REGEN)) return say("You are already regenerating power!"), false;
     return true;
   }
+  /** charge_cyborg(): all the network's power or what the cell is missing, given back a tenth a tick */
   async chargeCyborg(c: Cyborg) {
     if (!this.cyborgChecks(c)) return;
     c.toChat(`<span class='brass'>You start to charge from the ${this.sigilName}...</span>`);
     if (!(await c.doAfter(50, this, { needHands: false })) || !this.cyborgChecks(c, true)) return;
-    const cell = (c as Cyborg & { cell?: { charge: number; maxcharge: number } | null }).cell!;
+    const cell = c.cell!;
     const giving = Math.min(Math.floor((cell.maxcharge - cell.charge) / MIN_CLOCKCULT_POWER) * MIN_CLOCKCULT_POWER, clockState.power);
     if (adjustClockworkPower(-giving)) {
       c.visibleMessage(`<span class='warning'>${e(c.name)} glows a brilliant orange!</span>`);
-      cell.charge = Math.min(cell.maxcharge, cell.charge + giving);
+      c.color = "#EC8A2D";
+      applyStatus(c, POWER_REGEN, giving * 0.1);
+      // animate(color = previous_color) fades it over ten seconds; update_atom_colour() settles it
+      c.addTimer(() => c.updateAtomColour(), 100);
     }
   }
 }
 world.events.on("clockPowerChanged", () => {
   for (const o of clockObjects) if (o instanceof SigilTransmission) o.updateGlow();
+});
+
+/** /datum/status_effect/cyborg_power_regen: ten ticks, each giving the cell its share */
+const POWER_REGEN = "power_regen";
+defineStatus({
+  id: POWER_REGEN,
+  duration: 100,
+  alert: "power_regen",
+  apply(s, perTick) {
+    s.data.powerToGive = typeof perTick === "number" ? perTick : 0;
+  },
+  tick(s) {
+    const cyborg = s.owner;
+    if (!(cyborg instanceof Cyborg) || !cyborg.cell) return void removeStatus(cyborg, POWER_REGEN);
+    cyborg.playSound("sound/effects/light_flicker.ogg", 50, true);
+    cyborg.cell.give(Number(s.data.powerToGive));
+  },
 });
 
 /** Vitality Matrix: drains heretics to heal (and revive) servants */

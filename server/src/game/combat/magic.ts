@@ -26,7 +26,6 @@ import { explosion } from "../explosion";
 import { teslaZap, TESLA } from "../power/singularity";
 import { addMoodEvent } from "../mood";
 import { applyStatus, defineStatus } from "../status_effects";
-import { dismember, LIMBS } from "../mobs/limbs";
 import { beam, type Beam } from "../effects/beam";
 import { capitalize, pick, prob, theName } from "../util";
 import { log, LogCategory } from "../../log";
@@ -326,14 +325,6 @@ export class AnimateBolt extends MagicBolt {
 }
 export class Spellbolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/spellblade";
-  dismemberment = 50;
-  override onHit(target: Atom) {
-    // dismemberment: a chance to take off whatever it hit
-    if (target instanceof Human && target.stat !== Stat.Dead && prob(this.dismemberment)) {
-      const zone = this.defZone === "l_hand" ? "l_arm" : this.defZone === "r_hand" ? "r_arm" : this.defZone;
-      if ((LIMBS as readonly string[]).includes(zone) && zone !== "head") dismember(target, zone, "sliced clean off");
-    }
-  }
 }
 /** The locker bolt: it swallows whoever it hits and drops them in a magically sealed locker */
 export class LockerBolt extends MagicBolt {

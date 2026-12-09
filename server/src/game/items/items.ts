@@ -105,19 +105,27 @@ export class Clothing extends Item {
     if (this.isWeldingVisor()) return void this.weldingVisorToggle(user);
     return super.attackSelf(user);
   }
+  /** Set by items/pockets.ts: what the clothing's pockets hold, for its examine */
+  static pocketExamine: (C: Clothing) => string | null = () => null;
   override examine(user: Mob) {
     const out = super.examine(user);
+    const heat = this.maxHeatProtectionTemperature;
+    if (heat >= 400 && heat <= 1000) out.push(`${escapeHtml(this.name)} offers the wearer limited protection from fire.`);
+    else if (heat >= 1001 && heat <= 1600) out.push(`${escapeHtml(this.name)} offers the wearer some protection from fire.`);
+    else if (heat >= 1601 && heat <= 35000) out.push(`${escapeHtml(this.name)} offers the wearer robust protection from fire.`);
+    const pockets = Clothing.pocketExamine(this);
+    if (pockets) out.push(pockets);
     if (this.glassColourType && user instanceof Human) out.push("<span class='notice'>Alt-click to toggle its colors.</span>");
     return out;
   }
   /** The welding hard hat flips its screen with alt click; coloured glasses toggle the wearer's glasses colours */
-  override altClick(user: Mob) {
+  override altClick(user: Mob): unknown {
     if (this.glassColourType && user instanceof Human) {
       if (user.client && user.getSlot("glasses") === this) toggleGlassesColour(user, this);
       return true;
     }
-    if (!this.isType("/obj/item/clothing/head/hardhat/weldhat") || !user.adjacent(this)) return false;
-    this.weldingVisorToggle(user);
+    if (!this.isType("/obj/item/clothing/head/hardhat/weldhat")) return super.altClick(user);
+    if (user.adjacent(this)) this.weldingVisorToggle(user);
     return true;
   }
   runContextVerb(user: Mob, name: string) {

@@ -1,7 +1,7 @@
 // /mob/living - mobs that can get hurt, which is most of them.
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, factionRef } from "../../engine/mob";
+import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, CLICK_CD_RESIST, factionRef, inRange } from "../../engine/mob";
 import { Item, TRIGGER_GUARD_ALLOW_ALL, type AttackType } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
@@ -16,7 +16,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { getLine, pick, prob, pTheir, rand } from "../util";
+import { getLine, pick, prob, pTheir, pThem, rand } from "../util";
 import { Trait, TraitSet } from "../../engine/traits";
 import { BODY_ZONE_CHEST, checkZone, parseZone, ranZone } from "./bodyparts";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -97,6 +97,11 @@ export interface ScreenObjProvider {
 
 /** A simple animal as attack_animal() sees it */
 export type AnimalAttackerLiving = Living & AnimalAttacker & { meleeDamageType: DamageKind; attacktext: string; attackSound: string | null };
+
+/** STANDARD_GRAVITY: anything above this is high gravity, anything below no gravity */
+const STANDARD_GRAVITY = 1;
+/** GRAVITY_DAMAGE_TRESHOLD: starting with this value gravity will start to damage mobs */
+const GRAVITY_DAMAGE_TRESHOLD = 3;
 
 export class Living extends Mob {
   /** The tether component holding it, if any */
@@ -221,6 +226,8 @@ export class Living extends Mob {
   bloodColor = "#a10808";
   /** Whether this mob can be pulled by a grab, or is too big */
   mobSize = 2;
+  /** Sets AI behaviour that allows mobs to target and dismember limbs with their basic attack */
+  limbDestroyer = 0;
   timeOfDeath = 0;
   /** Suicide flag, for the cloner to refuse */
   suiciding = false;
@@ -677,11 +684,19 @@ export class Living extends Mob {
     this.addTimer(() => this.updateStat(), ds + 1);
   }
   /** Stuns, knockdowns etc all at once, like tg's Paralyze+Knockdown for stunbatons */
-  setResting(r: boolean, silent = false) {
+  /** set_resting() */
+  setResting(r: boolean, silent = true) {
+    if (!silent) this.toChat(r ? "<span class='notice'>You are now resting.</span>" : "<span class='notice'>You get up.</span>");
     if (r === this.resting) return;
     this.resting = r;
-    if (!silent) this.toChat(`<span class='notice'>You are now ${r ? "resting" : "getting up"}.</span>`);
     this.updateMobility();
+  }
+
+  /** lay_down(), the Rest verb: down at once, back up after a second's effort */
+  async layDown() {
+    if (!this.resting) return this.setResting(true, false);
+    if (await this.doAfter(10, this)) this.setResting(false, false);
+    else this.toChat("<span class='warning'>You fail to get up!</span>");
   }
 
   isLying() {
@@ -1083,6 +1098,7 @@ export class Living extends Mob {
   lifeTicks = 0;
   override life(seconds: number) {
     if (this.destroyed) return;
+    if (this.movementType & MovementType.Flying && !(this.movementType & MovementType.Floating)) this.float(true);
     const now = Date.now();
     if (this.stat !== Stat.Dead) {
       // Crit = slowly suffocating. Old school ss13 style
@@ -1115,9 +1131,51 @@ export class Living extends Mob {
     world.events.emit("handleDiseases", this);
     if (this.destroyed) return;
     if (this.stat !== Stat.Dead) this.handleEnvironment(seconds);
+    this.handleGravity();
     // The machine being used checks whether we can still see through it
     this.machine?.checkEye?.(this);
     this.updateMobility();
+  }
+
+  /** SSticker.HasRoundStarted(), set by the ticker (which imports the mobs) */
+  static hasRoundStarted: () => boolean = () => true;
+
+  /** has_gravity() for a mob, set by power/gravity.ts (it imports us) */
+  static gravityLevelOf: (L: Living) => number = () => 1;
+  /** mob_has_gravity(): the strength of gravity where we are */
+  mobHasGravity(): number {
+    return Living.gravityLevelOf(this);
+  }
+
+  /** handle_gravity(): the gravity alert and floating, and high gravity crushing us */
+  handleGravity() {
+    const gravity = this.mobHasGravity();
+    this.updateGravity(gravity);
+    if (gravity > STANDARD_GRAVITY) this.handleHighGravity(gravity);
+  }
+
+  /** update_gravity(): weightless, high or crushing gravity on the alert, and floating without any */
+  updateGravity(gravity: number, override = false) {
+    if (!Living.hasRoundStarted()) return;
+    if (gravity) {
+      if (gravity === 1) this.clearAlert("gravity");
+      else if (gravity >= GRAVITY_DAMAGE_TRESHOLD) this.throwAlert("gravity", "/obj/screen/alert/veryhighgravity");
+      else this.throwAlert("gravity", "/obj/screen/alert/highgravity");
+    } else this.throwAlert("gravity", "/obj/screen/alert/weightless");
+    if (!override && !(this.movementType & MovementType.Flying)) this.float(!gravity);
+  }
+
+  /** handle_high_gravity(): from three up, a point of brute for each step past it, at most three */
+  handleHighGravity(gravity: number) {
+    if (gravity >= GRAVITY_DAMAGE_TRESHOLD) this.adjustBruteLoss(Math.min(gravity - GRAVITY_DAMAGE_TRESHOLD, 3));
+  }
+
+  /** float(): never while thrown, nor while anchored or buckled to something anchored */
+  override float(on: boolean) {
+    if (this.throwing) return;
+    const fixed = this.anchored || !!this.buckledTo?.anchored;
+    if (on && !(this.movementType & MovementType.Floating) && !fixed) super.float(true);
+    else if ((!on || fixed) && this.movementType & MovementType.Floating) super.float(false);
   }
 
   /** butcher_results: yielded from butchering, each with the butchering tool's effectiveness as its chance */
@@ -1645,6 +1703,40 @@ export class Living extends Mob {
   }
 
   /** set_pull_offsets(): the pulled mob turns to face us and shifts towards us, further the tighter the grip */
+  /** The way we faced before the step under way, for the trail Move() leaves */
+  private preMoveDir = 0;
+  override step(dir: number, ignoreAnchored = false): boolean {
+    this.preMoveDir = this.dir;
+    return super.step(dir, ignoreAnchored);
+  }
+
+  /** Move(): dragged along the floor while hurt, a chance in proportion to the brute damage of leaving a trail */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    if (this.lying && !this.buckledTo && prob((this.getBruteLoss() * 200) / this.maxHealth)) this.makeTrail(this.getTurf(), oldLoc, this.preMoveDir);
+  }
+
+  /** makeTrail(): blood smeared from `start` toward where we went (objects/cleanables.ts) */
+  makeTrail(targetTurf: Turf | null, start: Atom | null, direction: number) {
+    world.events.emit("makeTrail", this, targetTurf, start, direction);
+  }
+
+  /** getTrail(): light trails, heavy ones past three hundred brute */
+  getTrail(): string {
+    return this.getBruteLoss() < 300 ? pick(["ltrails_1", "ltrails_2"]) : pick(["trails_1", "trails_2"]);
+  }
+
+  /** The rest of user_unbuckle_mob() once `from` has let us go: who did it, their fingerprints, and the pull offsets */
+  unbuckledBy(from: Atom, user: Mob) {
+    if (user !== this) {
+      this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} unbuckles ${escapeHtml(this.name)} from ${escapeHtml(from.name)}.</span>`, `<span class='notice'>${escapeHtml(user.name)} unbuckles you from ${escapeHtml(from.name)}.</span>`, "<span class='italics'>You hear metal clanking.</span>");
+    } else {
+      this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} unbuckles ${pThem(this)}self from ${escapeHtml(from.name)}.</span>`, `<span class='notice'>You unbuckle yourself from ${escapeHtml(from.name)}.</span>`, "<span class='italics'>You hear metal clanking.</span>");
+    }
+    world.events.emit("touched", from, user, null);
+    if (this.pulledBy instanceof Living) this.pulledBy.setPullOffsets(this, this.pulledBy.grabState);
+  }
+
   setPullOffsets(M: Living, grabState = GRAB_PASSIVE) {
     // don't make them change direction or offset them if they're buckled into something
     if (M.buckledTo) return;
@@ -1831,33 +1923,98 @@ export class Living extends Mob {
     this.nextStep = Date.now() + 100;
   }
 
-  /** The resist button. Breaking grabs, putting out fires, getting out of lockers */
+  /** can_be_held: whether this can be picked up and held */
+  canBeHeld = false;
+
+  /** canUseTopic(): not incapacitated, near enough when it must be, and dextrous unless it needn't be */
+  canUseTopic(M: Atom, beClose = false, noDextery = false): boolean {
+    if (this.incapacitated()) {
+      this.toChat("<span class='warning'>You can't do that right now!</span>");
+      return false;
+    }
+    if (beClose && !inRange(M, this, 1)) {
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    if (!noDextery) {
+      this.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+      return false;
+    }
+    return true;
+  }
+
+  /** MouseDrop(): something that can be held drags itself onto someone next to it to be picked up */
+  mouseDragTo(over: Atom, user: Mob): boolean {
+    if (!(over instanceof Living) || !(user instanceof Living)) return false;
+    if (!over.adjacent(this) || user !== this || !this.canUseTopic(over)) return false;
+    if (!this.canBeHeld) return false;
+    void this.mobTryPickup(over);
+    return true;
+  }
+
+  /** mob_pickup(): how this goes into someone's hands; nothing for most */
+  mobPickup(_L: Living): void {}
+
+  /** mob_try_pickup(): a human with a free hand scoops it up over two seconds, if it isn't buckled */
+  async mobTryPickup(user: Living): Promise<boolean> {
+    if (!user.isType("/mob/living/carbon/human")) return false;
+    if (user.getActiveHeld()) {
+      user.toChat("<span class='warning'>Your hands are full!</span>");
+      return false;
+    }
+    if (this.buckledTo) {
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is buckled to something!</span>`);
+      return false;
+    }
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts trying to scoop up ${escapeHtml(this.name)}!</span>`);
+    if (!(await user.doAfter(20, this))) return false;
+    this.mobPickup(user);
+    return true;
+  }
+
+  /** world.time before which a buckle or restraint can't be resisted again (last_special) */
+  lastSpecial = 0;
+
+  /** can_resist(): off cooldown and not incapacitated by anything but restraints */
+  canResist(): boolean {
+    return !(this.nextMove > Date.now() || this.incapacitated(true));
+  }
+
+  /** The resist verb: break a grab, get unbuckled, out of a container, stop, drop and roll, or out of restraints */
   resist() {
-    if (!this.canClick()) return;
-    this.changeNextMove(20);
-    // Things that hold you in their own way (the brass skewer) get first say
+    if (!this.canResist()) return;
+    this.changeNextMove(CLICK_CD_RESIST);
+    // COMSIG_LIVING_RESIST: things that hold you in their own way (the brass skewer) get first say
     const held = { handled: false };
     world.events.emit("resist", this, held);
     if (held.handled) return;
-    // Resisting grabs (as if it helps anyone)
+    // resisting grabs (as if it helps anyone...)
     if (!this.restrained(true) && this.pulledBy) {
       log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} resisted the grab of ${this.pulledBy.name}`);
       this.resistGrab();
       return;
     }
-    if (this.onFire) {
-      this.adjustFireStacks(-5);
-      this.knockdown(30);
-      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} rolls on the floor, trying to put themselves out!</span>`);
-      if (this.fireStacks <= 0) this.extinguish();
-      return;
+    const now = Date.now();
+    // unbuckling yourself
+    if (this.buckledTo && this.lastSpecial <= now) this.resistBuckle();
+    // Breaking out of a container (Locker, sleeper, cryo...)
+    else if (this.loc instanceof Obj) (this.loc as Obj & { containerResist?(m: Living): void }).containerResist?.(this);
+    else if (this.canMove()) {
+      // stop, drop, and roll
+      if (this.onFire) void this.resistFire();
+      // trying to remove cuffs
+      else if (this.lastSpecial <= now) this.resistRestraints();
     }
-    if (this.buckledTo) {
-      (this.buckledTo as any).userUnbuckle?.(this, this);
-      return;
-    }
-    if (this.loc && !this.loc.isTurf()) (this.loc as any).containerResist?.(this);
   }
+
+  /** resist_buckle() */
+  resistBuckle() {
+    void (this.buckledTo as (Atom & { userUnbuckle?(m: Living, user: Mob): unknown }) | null)?.userUnbuckle?.(this, this);
+  }
+  /** resist_fire(): only carbons can roll it out */
+  async resistFire(): Promise<void> {}
+  /** resist_restraints() */
+  resistRestraints() {}
 
   // ---- hud ----
   override hudData(): HudPacket {

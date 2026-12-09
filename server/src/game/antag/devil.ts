@@ -776,7 +776,7 @@ export class TrueDevil extends Carbon {
     return true;
   }
   /** canUseTopic(): only whether it can act and reach */
-  canUseTopic(M: Atom, beClose = false) {
+  override canUseTopic(M: Atom, beClose = false) {
     if (this.incapacitated()) {
       this.toChat("<span class='warning'>You can't do that right now!</span>");
       return false;

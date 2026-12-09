@@ -1462,7 +1462,7 @@
  "/datum/language/uncommon": {
   "vars": {
    "name": "Galactic Uncommon",
-   "desc": "The second-most spoken Human language.",
+   "desc": "The second-most spoken galactic language.",
    "speechVerb": "says",
    "whisperVerb": "whispers",
    "key": "!",

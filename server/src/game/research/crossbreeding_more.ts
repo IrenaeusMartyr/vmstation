@@ -677,43 +677,67 @@ stab("green", {
   },
 });
 defineStatus({ id: "brokenpeace", duration: 1200 });
+/** /datum/status_effect/pinkdamagetracker: how much a calmed creature has been hurt since it was last checked */
+defineStatus({
+  id: "pinkdamagetracker",
+  duration: -1,
+  apply(s) {
+    s.data.damage = 0;
+    s.data.lasthealth = undefined;
+  },
+  tick(s) {
+    const lasthealth = s.data.lasthealth as number | undefined;
+    // lasthealth starts unset, which DM reads as zero
+    if ((lasthealth ?? 0) - s.owner.health > 0) s.data.damage = Number(s.data.damage) + ((lasthealth ?? 0) - s.owner.health);
+    s.data.lasthealth = s.owner.health;
+  },
+});
 stab("pink", {
+  apply(s) {
+    s.data.factionName = s.owner.realName;
+  },
   tick(s, x) {
     const o = s.owner;
-    const tag = `peace${o.id}`;
-    const seen = (s.data.mobs as Set<SimpleAnimal>) ?? new Set<SimpleAnimal>();
-    s.data.mobs = seen;
+    const tag = String(s.data.factionName);
+    const mobs = (s.data.mobs as Set<SimpleAnimal>) ?? new Set<SimpleAnimal>();
+    s.data.mobs = mobs;
     const view = world.mobsInView(o, 7).filter((m): m is SimpleAnimal => m instanceof SimpleAnimal);
-    for (const m of view) if (!seen.has(m)) {
-      seen.add(m);
-      if (!m.faction.includes(tag)) m.faction.push(tag);
-      (m as SimpleAnimal & { peaceHealth?: number }).peaceHealth = m.health;
+    for (const M of view) if (!mobs.has(M)) {
+      mobs.add(M);
+      applyStatus(M, "pinkdamagetracker");
+      if (!M.faction.includes(tag)) M.faction.push(tag);
     }
-    for (const m of [...seen]) {
-      if (!view.includes(m)) {
-        m.faction = m.faction.filter((f) => f !== tag);
-        seen.delete(m);
-        continue;
+    for (const M of [...mobs]) {
+      if (!view.includes(M)) {
+        M.faction = M.faction.filter((f) => f !== tag);
+        removeStatus(M, "pinkdamagetracker");
+        mobs.delete(M);
       }
-      const ph = (m as SimpleAnimal & { peaceHealth?: number }).peaceHealth ?? m.health;
-      if (m.health < ph) applyStatus(o, "brokenpeace");
-      (m as SimpleAnimal & { peaceHealth?: number }).peaceHealth = m.health;
+      const C = hasStatus(M, "pinkdamagetracker");
+      if (C && Number(C.data.damage) > 0) {
+        C.data.damage = 0;
+        applyStatus(o, "brokenpeace");
+      }
     }
     const f = ((o as Living & { faction?: string[] }).faction ??= []);
-    const has = f.includes(tag);
-    if (has && hasStatus(o, "brokenpeace")) {
-      f.splice(f.indexOf(tag), 1);
+    const hasFaction = f.includes(tag);
+    if (hasFaction && hasStatus(o, "brokenpeace")) {
+      (o as Living & { faction: string[] }).faction = f.filter((x) => x !== tag);
       o.toChat("<span class='userdanger'>The peace has been broken! Hostile creatures will now react to you!</span>");
-    } else if (!has && !hasStatus(o, "brokenpeace")) {
+    }
+    if (!hasFaction && !hasStatus(o, "brokenpeace")) {
       o.toChat(`<span class='notice'>${e(x.name)} pulses, generating a fragile aura of peace.</span>`);
       f.push(tag);
     }
   },
   remove(s) {
-    const tag = `peace${s.owner.id}`;
-    for (const m of (s.data.mobs as Set<SimpleAnimal>) ?? []) m.faction = m.faction.filter((x) => x !== tag);
-    const f = (s.owner as Living & { faction?: string[] }).faction;
-    if (f?.includes(tag)) f.splice(f.indexOf(tag), 1);
+    const tag = String(s.data.factionName);
+    for (const M of (s.data.mobs as Set<SimpleAnimal>) ?? []) {
+      M.faction = M.faction.filter((x) => x !== tag);
+      removeStatus(M, "pinkdamagetracker");
+    }
+    const o = s.owner as Living & { faction?: string[] };
+    if (o.faction) o.faction = o.faction.filter((x) => x !== tag);
   },
 });
 stab("oil", {

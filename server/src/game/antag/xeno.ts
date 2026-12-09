@@ -15,7 +15,7 @@ import { createSpell, addSpell } from "../spells/spell";
 import { Trait } from "../../engine/traits";
 import type { HudPacket } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
-import { Carbon, Human, adjustEarDamageOf } from "../mobs/human";
+import { Carbon, CuffBreak, Human, adjustEarDamageOf } from "../mobs/human";
 import { takeOverallDamage } from "../mobs/bodyparts";
 import { Living, type AnimalAttackerLiving } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
@@ -35,7 +35,7 @@ import { isStationLevel } from "../levels";
 import { VentPump } from "../atmos/unary_devices";
 
 import { log, LogCategory } from "../../log";
-import { pick, pickNTake, prob, rand, shuffle } from "../util";
+import { pick, pickNTake, prob, rand } from "../util";
 import { hasGravity } from "../power/gravity";
 import { SSticker } from "../ticker";
 import {
@@ -53,6 +53,10 @@ const ALIEN_NAME_REGEX = /alien (larva|sentinel|drone|hunter|praetorian|queen)( 
 // ---- /mob/living/carbon/alien ----
 
 export class Alien extends Carbon {
+  /** getTrail(): green trails; the second of each pair is named without its underscore in the original, and so draws nothing */
+  override getTrail(): string {
+    return this.getBruteLoss() < 200 ? pick(["xltrails_1", "xltrails2"]) : pick(["xttrails_1", "xttrails2"]);
+  }
   override type = "/mob/living/carbon/alien";
 
   /** UnarmedAttack(): attack_alien() */
@@ -290,6 +294,20 @@ export class Alien extends Carbon {
 // ---- humanoids ----
 
 export class AlienHumanoid extends Alien {
+  /** cuff_resist(): an alien hisses and breaks them at once */
+  override cuffResist(I: Item, _cuffBreak: CuffBreak = CuffBreak.None): Promise<boolean> {
+    this.playSound("sound/voice/hiss5.ogg", 40, true, 1);
+    return super.cuffResist(I, CuffBreak.Instant);
+  }
+
+  /** resist_grab(): any grip is broken at once */
+  override resistGrab(_movingResist = false): boolean {
+    const puller = this.pulledBy as Living;
+    if (puller.grabState) this.visibleMessage(`<span class='danger'>${e(this.name)} breaks free of ${e(puller.name)}'s grip!</span>`, `<span class='danger'>You break free of ${e(puller.name)}'s grip!</span>`);
+    puller.stopPulling();
+    return false;
+  }
+
   /** attack_hulk(): fifteen brute, and anything smaller than large is knocked back two steps */
   override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
     if (user.intent !== Intent.Harm) return false;
@@ -694,25 +712,6 @@ async function larvaEvolve(user: Carbon): Promise<boolean> {
 
 // ---- attack_alien and attack_larva ----
 
-/** dismembering_strike(): an alien takes off the most damaged limb that can't take more */
-function dismemberingStrike(C: Carbon, attacker: Mob, zone: string): string | null {
-  let affecting = attacker.client ? getBodypart(C, ranZone(zone)) : null;
-  if (!attacker.client) {
-    for (const B of shuffle([...C.bodyparts])) {
-      if (B.bodyZone === "head" || B.bodyZone === "chest") continue;
-      if (!affecting || affecting.getDamage() / affecting.maxDamage < B.getDamage() / B.maxDamage) affecting = B;
-    }
-  }
-  if (affecting) {
-    if (affecting.getDamage() >= affecting.maxDamage) {
-      affecting.dismember();
-      return null;
-    }
-    return affecting.bodyZone;
-  }
-  return zone;
-}
-
 /** /mob/living/attack_alien(): help caresses, grab grabs; harm and disarm go on to the target's own handling */
 function livingAttackAlien(L: Living, M: Alien): boolean {
   switch (M.intent) {
@@ -777,7 +776,7 @@ export function attackAlien(A: Atom, M: Alien) {
       A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
       log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} slashed ${A.ckey ?? "npc"}/${A.name}`);
       // Dismemberment successful
-      if (!dismemberingStrike(A, M, M.zoneSelected)) return;
+      if (!A.dismemberingStrike(M, M.zoneSelected)) return;
       A.applyDamage(damage, "brute", zone, armorBlock);
     } else if (M.intent === Intent.Disarm) {
       // Always drop the item in hand; with no item, get tackled instead
@@ -807,7 +806,7 @@ export function attackAlien(A: Atom, M: Alien) {
         } else A.visibleMessage(`<span class='danger'>${e(M.name)} slashes ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes you!</span>`);
         let zone = ranZone(M.zoneSelected);
         if (!getBodypart(A, zone)) zone = "chest";
-        if (!dismemberingStrike(A, M, zone)) return;
+        if (!A.dismemberingStrike(M, zone)) return;
         A.applyDamage(damage, "brute", zone);
       } else {
         A.playSound("sound/weapons/slashmiss.ogg", 25, true);

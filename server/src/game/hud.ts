@@ -80,7 +80,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       if (mob instanceof Living) mob.resist();
       return;
     case "rest":
-      if (mob instanceof Living) mob.setResting(!mob.resting);
+      if (mob instanceof Living) void mob.layDown();
       return;
     case "pull":
       mob.stopPulling();

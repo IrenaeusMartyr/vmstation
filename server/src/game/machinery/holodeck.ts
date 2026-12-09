@@ -7,7 +7,7 @@
 // to recover. Emagging the console unlocks the restricted programs and corrupts the derezzing; silicons and admin
 // ghosts can toggle the safeties from the console.
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
+import { escapeHtml as e, HOLOGRAM_1 } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
@@ -33,7 +33,6 @@ import { pick, prob } from "../util";
 
 const HOLODECK_CD = 25;
 const HOLODECK_DMG_CD = 500;
-export const HOLOGRAM_1 = 1 << 12;
 /** LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF */
 const HOLO_RESISTANCE = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
 /** Vars that /DuplicateObject never copies */

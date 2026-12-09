@@ -425,6 +425,16 @@ export class MapScene extends Phaser.Scene {
       info.sprite.x -= (w * (k - 1)) / 2;
       info.sprite.y += (h * (k - 1)) / 2;
     }
+    // Turned around its middle: the origin moves from the bottom left to the centre
+    const turn = (info.ov as Overlay | undefined)?.turn;
+    if (turn && !(info.ov as { main?: boolean }).main) {
+      const w = info.sprite.width;
+      const h = info.sprite.height;
+      info.sprite.setOrigin(0.5, 0.5);
+      info.sprite.x += w / 2;
+      info.sprite.y -= h / 2;
+      info.sprite.setAngle(turn);
+    }
     info.sprite.setVisible(!info.hidden);
     if (def.frames > 1 && !info.hidden) this.animated.add(info);
   }

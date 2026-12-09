@@ -106,7 +106,7 @@ export class Drone extends SimpleAnimal {
   /** hacked: its laws tell it to destroy the station */
   hacked = false;
   flavortext: string | null = null;
-  canBeHeld = true;
+  override canBeHeld = true;
 
   override initialize() {
     super.initialize();
@@ -693,6 +693,20 @@ export class MobHolder extends Clothing {
     this.destroying = true;
     if (this.heldMob) this.release(false);
     super.destroy();
+  }
+
+  /** Initialize(mapload, M, worn_state, head_icon, lh_icon, rh_icon, can_head): a holder for `M`, with the sprites it's
+   *  worn and held with, which can't go on a head when `canHead` is false */
+  static hold(M: Living, wornState: string | null, headIcon: string | null, lhIcon: string | null, rhIcon: string | null, canHead = true): MobHolder {
+    const H = world.spawn<MobHolder>("/obj/item/clothing/head/mob_holder", M.getTurf());
+    H.canHead = canHead;
+    if (headIcon) H.mobOverlayIcon = headIcon;
+    if (wornState) H.itemState = wornState;
+    if (lhIcon) H.lefthandFile = lhIcon;
+    if (rhIcon) H.righthandFile = rhIcon;
+    if (!canHead) H.slotFlags = 0;
+    H.deposit(M);
+    return H;
   }
 
   /** deposit(): the mob goes inside, and the holder takes its name and look */
