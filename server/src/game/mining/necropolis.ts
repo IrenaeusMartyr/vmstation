@@ -21,7 +21,7 @@ import type { AnimalAttacker } from "../../engine/obj";
 import { Trait } from "../../engine/traits";
 import { Structure } from "../objects/structures";
 import { Effect } from "../effects/effects";
-import { Crate } from "../cargo/cargo";
+import { Crate } from "../objects/crates";
 import { Living } from "../mobs/living";
 import { Subsystem, Master } from "../../controllers/master";
 import { addGpsComponent, removeGpsComponent } from "../items/gear";

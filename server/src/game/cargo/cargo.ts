@@ -1,116 +1,80 @@
-// cargo! Supply packs, the supply console, the supply shuttle, exports.
-// Ported from modules/cargo. The pack list (212 of them) comes straight from the original /datum/supply_pack vars
-import type { Overlay } from "@vmstation/shared";
+// The supply shuttle and the supply consoles (shuttle/supply.dm, cargo/console.dm, SSshuttle's supply vars). Orders
+// go on the shopping list (requests wait for approval); the shuttle buys them as it leaves CentCom and sells whatever
+// is loose aboard when it gets back there. The export scanner (cargo/export_scanner.dm) is here too
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item as ItemBase } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
 import { Computer } from "../machinery/computer";
-import { Closet } from "../objects/structures";
 import type { UIHost } from "../ui";
 import { SSshuttle } from "../shuttle/emergency";
-import { departmentBudgets } from "../economy";
-import { Human } from "../mobs/human";
+import { Shuttle, ShuttleMode, shuttleClasses } from "../shuttle/shuttle";
+import { departmentBudgets, adjustDepartment, bankCardTalk, getAccount, type Account } from "../economy";
+import { Human, isBlockedTurf } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { log, LogCategory } from "../../log";
-import { minorAnnounce, messageAdmins } from "../announce";
-import type { Atom } from "../../engine/atom";
-import type { Turf } from "../../engine/turf";
+import { Silicon } from "../mobs/silicon";
+import { messageAdmins } from "../announce";
 import { bountyShipItemAndContents } from "./bounties";
-import { exportItemAndContents, ExportReport, EXPORT_CARGO, EXPORT_EMAG, EXPORT_CONTRABAND, ManifestError, type Manifest } from "./exports";
-import { settings } from "../../config";
-import { pick } from "../util";
+import { exportItemAndContents, ExportReport, EXPORT_CARGO, EXPORT_EMAG, EXPORT_CONTRABAND } from "./exports";
+import { supplyPackMap } from "./packs";
+import { SupplyOrder, generateCombo } from "./order";
+import type { Crate, OwnedCrate } from "../objects/crates";
+import { isStationLevel } from "../levels";
+import { prompts } from "../input";
+import { Obj } from "../../engine/obj";
+import { rand, strippedInput } from "../util";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
-export interface SupplyPack {
-  id: string;
-  name: string;
-  group: string;
-  desc: string;
-  cost: number;
-  contains: string[];
-  crateName: string;
-  crateType: string;
-  access: number | null;
-  contraband: boolean;
-  hidden: boolean;
-  /** small_item: shipped in a shared crate with the other small orders */
-  smallItem: boolean;
-  dangerous: boolean;
-  /** special: only orderable once something (a station goal) enables it */
-  special: boolean;
-}
+/** The cargo department account's account_holder */
+const CARGO_BUDGET_HOLDER = "Cargo Budget";
+/** A private purchase costs this much more, the difference going to cargo */
+const SELF_PAID_MARKUP = 1.1;
 
-/** SSshuttle.tradeBlockade: active pirate data siphons keep the supply shuttle where it is */
-export const tradeBlockade = new Set<{ destroyed: boolean }>();
-export const supplyBlocked = () => [...tradeBlockade].some((b) => !b.destroyed);
-const BLOCKADE_WARNING = "Bluespace instability detected. Shuttle movement impossible.";
-
-/** special_enabled: the special packs that can be ordered this round */
-export const specialEnabled = new Set<string>();
-/** Can this pack show up in the console right now */
-export function packAvailable(p: SupplyPack) {
-  return !p.hidden && (!p.special || specialEnabled.has(p.id));
-}
-
-/** Extra things vm/station stuffs into original crates (pack path -> item paths) */
-export const PACK_EXTRAS: Record<string, string[]> = {};
-
-let packs: SupplyPack[] | null = null;
-export function supplyPacks(): SupplyPack[] {
-  if (packs) return packs;
-  packs = [];
-  for (const p of subtypesOf("/datum/supply_pack")) {
-    const v = resolvedVars(p);
-    const contains = [...(Array.isArray(v.contains) ? v.contains : []), ...(PACK_EXTRAS[p] ?? [])].map((x: any) => x?.$type ?? x).filter((x: unknown) => typeof x === "string" && typeExists(x)) as string[];
-    if (!contains.length || v.adminSpawned || contains.some((c) => c.startsWith("/obj/item/modular_computer"))) continue;
-    packs.push({
-      id: p,
-      name: String(v.name ?? p),
-      group: String(v.group || "Misc"),
-      desc: typeof v.desc === "string" ? v.desc : "",
-      cost: Number(v.cost ?? 1000),
-      contains,
-      crateName: String(v.crateName ?? "crate"),
-      crateType: (v.crateType as any)?.$type ?? "/obj/structure/closet/crate",
-      access: typeof v.access === "number" && v.access ? v.access : null,
-      contraband: !!v.contraband,
-      hidden: !!v.hidden,
-      smallItem: !!v.smallItem,
-      dangerous: !!v.dangerous,
-      special: !!v.special,
-    });
-  }
-  return packs;
-}
-
-interface Order {
-  id: number;
-  pack: SupplyPack;
-  orderer: string;
-  ordererCkey: string | null;
-  reason: string;
-  approved: boolean;
-}
-
+/** SSshuttle's supply vars */
 export const cargo = {
-  orders: [] as Order[],
-  requests: [] as Order[],
-  nextId: 1,
-  moving: false,
-  status: "At CentCom",
-  lastExport: "",
-  /** export_categories: emagged consoles sell contraband too */
-  exportCategories: EXPORT_CARGO,
-  /** SSshuttle.shuttle_loan: CentCom wants to borrow the shuttle (events/shuttle_loan.ts) */
+  /** Order number given to the next order */
+  ordernum: rand(1, 9000),
+  shoppinglist: [] as SupplyOrder[],
+  requestlist: [] as SupplyOrder[],
+  orderhistory: [] as SupplyOrder[],
+  /** Remarks from CentCom on how well you checked the last order */
+  centcomMessage: "",
+  /** shuttle_loan: CentCom wants to borrow the shuttle (events/shuttle_loan.ts) */
   shuttleLoan: null as { dispatched: boolean; loanShuttle(): void } | null,
+  /** supplyBlocked: how many things are blockading trade */
+  supplyBlocked: 0,
 };
 
-function supplyShuttle() {
-  return SSshuttle.shuttles.get("supply") ?? null;
+/** SSshuttle.tradeBlockade: the pirates' data siphons, which strand the supply shuttle */
+const tradeBlockade = new Set<{ destroyed: boolean }>();
+export function registerTradeBlockade(bad: { destroyed: boolean }): void {
+  tradeBlockade.add(bad);
+  checkTradeBlockade();
+}
+export function clearTradeBlockade(bad: { destroyed: boolean }): void {
+  tradeBlockade.delete(bad);
+  checkTradeBlockade();
+}
+/** checkTradeBlockade(): a shuttle starting its engines is stranded; when the blockade lifts it's "docked" (and stays so, its timer gone) */
+function checkTradeBlockade(): void {
+  for (const d of [...tradeBlockade]) if (d.destroyed) tradeBlockade.delete(d);
+  cargo.supplyBlocked = tradeBlockade.size;
+  const supply = supplyShuttle();
+  if (!supply) return;
+  if (cargo.supplyBlocked && supply.mode === ShuttleMode.Igniting) {
+    supply.mode = ShuttleMode.Stranded;
+    supply.timer = 0;
+  }
+  if (!cargo.supplyBlocked && supply.mode === ShuttleMode.Stranded) supply.mode = ShuttleMode.Docked;
+}
+
+/** SSshuttle.supply */
+export function supplyShuttle(): SupplyShuttle | null {
+  const sh = SSshuttle.getShuttle("supply");
+  return sh instanceof SupplyShuttle ? sh : null;
 }
 
 /** GLOB.blacklisted_cargo_types: things the shuttle refuses to carry */
@@ -127,278 +91,334 @@ const BLACKLIST = [
 export function isBlacklistedCargoType(a: Atom) {
   return BLACKLIST.some((b) => a.isType(b));
 }
-function allContents(a: Atom): Atom[] {
-  const out: Atom[] = [a];
-  for (const c of a.contents) out.push(...allContents(c));
-  return out;
-}
-/** check_blacklist() */
-/** is this (or anything inside it) on the cargo blacklist? */
+/** Is this, or anything inside it, on the cargo blacklist? */
 export function cargoBlacklisted(a: Atom) {
-  return allContents(a).some((x) => BLACKLIST.some((b) => x.isType(b)));
-}
-export function supplyBlacklisted(): boolean {
-  const sh = supplyShuttle();
-  if (!sh) return false;
-  for (const t of sh.turfs()) for (const c of t.contents) for (const x of allContents(c)) if (BLACKLIST.some((b) => x.isType(b))) return true;
-  return false;
+  return a.getAllContents().some(isBlacklistedCargoType);
 }
 
-/** callTime 600: a minute each way */
-const SUPPLY_CALL_TIME = 60_000;
+/** /obj/docking_port/mobile/supply */
+export class SupplyShuttle extends Shuttle {
+  /** Export categories for this run, set by the console sending the shuttle */
+  exportCategories: number | null = EXPORT_CARGO;
 
-/** supply/buy(): leaving CentCom, the approved orders get packed onto the shuttle (and paid for) */
-export function buy() {
-  const sh = supplyShuttle();
-  if (!sh || !cargo.orders.length) return;
-  let purchases = 0;
-  let value = 0;
-  const floors = sh.turfs().filter((t) => t.isType("/turf/open/floor") && !t.density && !t.contents.some((c) => c.density));
-  let miscbox: Crate | null = null;
-  const miscContents: string[] = [];
-  let miscIds = "";
-  for (const o of [...cargo.orders]) {
-    if (!floors.length) break;
-    // Paid out of the cargo budget as it ships; if there isn't enough, it waits for the next shuttle
-    if (departmentBudgets.CAR < o.pack.cost) continue;
-    departmentBudgets.CAR -= o.pack.cost;
-    value += o.pack.cost;
-    cargo.orders = cargo.orders.filter((x) => x !== o);
-    if (o.pack.smallItem) {
-      if (!miscbox) {
-        miscbox = world.spawn<Crate>("/obj/structure/closet/crate/secure", floors.shift()!);
-        miscbox.name = "small items crate";
-        miscbox.reqAccess = [];
+  /** canMove(): nothing on the blacklist leaves the station */
+  override canMove(): boolean {
+    if (isStationLevel(this.z)) return this.checkBlacklist();
+    return super.canMove();
+  }
+
+  /** check_blacklist() */
+  checkBlacklist(): boolean {
+    for (const T of this.turfs()) for (const a of T.getAllContents()) if (isBlacklistedCargoType(a)) return false;
+    return true;
+  }
+
+  /** request(): only an idle shuttle can be sent */
+  override request(dockId: string, user: Mob | null = null): boolean {
+    if (this.mode !== ShuttleMode.Idle) return true;
+    return super.request(dockId, user);
+  }
+
+  /** initiate_docking() into transit: buy when we leave home */
+  override enterTransit(): void {
+    if (this.currentDock === "supply_away" && !(SSshuttle.lockdown && isStationLevel(this.z)) && this.canMove()) this.buy();
+    super.enterTransit();
+  }
+
+  /** initiate_docking(): buy when we leave home, sell when we get there */
+  override initiateDocking(dockId: string | null, movementDirection = 0, force = false): boolean {
+    if (this.currentDock === "supply_away") this.buy();
+    if (!super.initiateDocking(dockId, movementDirection, force)) return false;
+    if (this.currentDock === "supply_away") this.sell();
+    return true;
+  }
+
+  /** buy(): the shopping list is paid for and packed onto the shuttle, the small items grouped by who paid */
+  buy(): void {
+    // Combo boxes holding the small item orders, by who paid
+    const miscboxes = new Map<string, Crate>();
+    // The order numbers in each box, for its manifest
+    const miscOrderNum = new Map<string, string>();
+    const miscContents = new Map<string, string[]>();
+    if (!cargo.shoppinglist.length) return;
+    const emptyTurfs = this.turfs().filter((T) => T.isType("/turf/open/floor") && !isBlockedTurf(T));
+    const takeTurf = () => emptyTurfs.splice(Math.floor(Math.random() * emptyTurfs.length), 1)[0];
+
+    let value = 0;
+    let purchases = 0;
+    for (const SO of [...cargo.shoppinglist]) {
+      if (!emptyTurfs.length) break;
+      let price = SO.pack.cost;
+      const D = SO.payingAccount;
+      // Someone paid out of pocket
+      if (D) price *= SELF_PAID_MARKUP;
+      const holder = D ? D.holder : CARGO_BUDGET_HOLDER;
+      const paid = D ? D.adjustMoney(-price) : adjustDepartment("CAR", -price);
+      if (!paid) {
+        if (D) bankCardTalk(D, `Cargo order #${SO.id} rejected due to lack of funds. Credits required: ${price}`);
+        continue;
       }
-      miscContents.push(...o.pack.contains);
-      if (o.pack.access) miscbox.reqAccess!.push(o.pack.access);
-      miscIds += `#${o.id}  `;
-    } else generateOrder(o, floors.shift()!);
-    SSblackbox.recordFeedback(FeedbackType.NestedTally, "cargo_imports", 1, [String(o.pack.cost), o.pack.name]);
-    investigateLog(sh, `Order #${o.id} (${o.pack.name}, placed by ${keyName(o.ordererCkey)}), paid by Cargo Budget has shipped.`, InvestigateSubject.Cargo);
-    if (o.pack.dangerous) messageAdmins(`A ${o.pack.name} ordered by ${keyName(o.ordererCkey)}, paid by Cargo Budget has shipped.`);
-    purchases++;
-  }
-  if (miscbox) {
-    for (const p of miscContents) world.spawn(p, miscbox);
-    miscbox.secure = true;
-    miscbox.locked = !!miscbox.reqAccess?.length;
-    miscbox.updateIcon();
-    generateManifest(miscbox, miscIds, null, 0);
-  }
-  investigateLog(sh, `${purchases} orders in this shipment, worth ${value} credits. ${departmentBudgets.CAR} credits left.`, InvestigateSubject.Cargo);
-}
+      if (D) {
+        bankCardTalk(D, `Cargo order #${SO.id} has shipped. ${price} credits have been charged to your bank account.`);
+        // Cargo gets the handling fee
+        adjustDepartment("CAR", price - SO.pack.cost);
+      }
+      value += SO.pack.cost;
+      cargo.shoppinglist.splice(cargo.shoppinglist.indexOf(SO), 1);
+      cargo.orderhistory.push(SO);
 
-/** supply_pack/generate(): the filled crate, without a manifest */
-export function generatePack(pack: SupplyPack, where: Atom) {
-  const crate = world.spawn<Crate>(pack.crateType, where);
-  crate.name = pack.crateName;
-  for (const p of pack.contains) world.spawn(p, crate);
-  if (pack.access) {
-    crate.secure = true;
-    crate.locked = true;
-    crate.reqAccess = [pack.access];
-  }
-  crate.updateIcon();
-  return crate;
-}
+      // Small items get piled in the misc box
+      if (SO.pack.smallItem) {
+        if (D) {
+          if (!miscboxes.has(D.holder)) {
+            const box = world.spawn<OwnedCrate>("/obj/structure/closet/crate/secure/owned", takeTurf());
+            box.buyerAccount = D;
+            box.name = `small items crate - purchased by ${D.holder}`;
+            miscboxes.set(D.holder, box);
+            miscContents.set(D.holder, []);
+          }
+          miscContents.get(D.holder)!.push(...SO.pack.contains);
+          miscOrderNum.set(D.holder, `${miscOrderNum.get(D.holder) ?? ""}#${SO.id}  `);
+        } else {
+          // No private payment, so it all goes in a generic crate
+          if (!miscboxes.has("Cargo")) {
+            const box = world.spawn<Crate>("/obj/structure/closet/crate/secure", takeTurf());
+            box.name = "small items crate";
+            box.reqAccess = [];
+            miscboxes.set("Cargo", box);
+            miscContents.set("Cargo", []);
+          }
+          miscContents.get("Cargo")!.push(...SO.pack.contains);
+          if (SO.pack.access) miscboxes.get("Cargo")!.reqAccess!.push(SO.pack.access);
+          miscOrderNum.set("Cargo", `${miscOrderNum.get("Cargo") ?? ""}#${SO.id}  `);
+        }
+      } else SO.generate(takeTurf());
 
-/** SupplyOrder.generate() into anything (a crate on the shuttle, a drop pod): the crate and its manifest */
-export function generatePackInto(pack: SupplyPack, where: Atom, id: string) {
-  const crate = generatePack(pack, where);
-  generateManifest(crate, id, pack.name, pack.cost);
-  return crate;
-}
-function generateOrder(o: Order, spot: Turf) {
-  const crate = world.spawn<Crate>(o.pack.crateType, spot);
-  crate.name = o.pack.crateName;
-  for (const p of o.pack.contains) world.spawn(p, crate);
-  if (o.pack.access) {
-    crate.secure = true;
-    crate.locked = true;
-    crate.reqAccess = [o.pack.access];
-  }
-  crate.updateIcon();
-  generateManifest(crate, String(o.id), o.pack.name, o.pack.cost);
-}
-
-/** generateManifest(): what's in the crate, to be stamped. Some come with mistakes for cargo to catch */
-function generateManifest(crate: Crate, id: string, packName: string | null, cost: number) {
-  const m = world.spawn<Manifest>("/obj/item/paper/fluff/jobs/cargo/manifest", crate);
-  m.orderCost = cost;
-  m.rollErrors();
-  const station = m.errors & ManifestError.Name ? `${pick(["NSS", "NSV", "SS"])} ${pick(["Exodus", "Kepler", "Cerberus", "Prometheus", "Icarus"])}` : settings.server.name;
-  m.name = `shipping manifest - ${packName ? `#${id} (${packName})` : "(Grouped Item Crate)"}`;
-  const lines = [`## Central Command Shipping Manifest`, "---", `Order${packName ? "" : "s"}: ${id}`, `Destination: ${station}`];
-  if (packName) lines.push(`Item: ${packName}`);
-  lines.push("Contents:");
-  for (const c of crate.contents) {
-    if (c === m) continue;
-    if (m.errors & ManifestError.Contents && Math.random() < 0.5) continue;
-    lines.push(`- ${c.name}`);
-  }
-  lines.push("", "#### Stamp below to confirm receipt of goods:");
-  m.info = lines.join("\n");
-  // MANIFEST_ERROR_ITEM: something went missing on the way (not from secure or large crates)
-  if (m.errors & ManifestError.Item) {
-    if (crate.isType("/obj/structure/closet/crate/secure") || crate.isType("/obj/structure/closet/crate/large")) m.errors &= ~ManifestError.Item;
-    else {
-      const others = crate.contents.filter((c) => c !== m);
-      for (let lost = Math.max(Math.round(others.length / 10), 1); lost > 0 && others.length; lost--) others.splice(Math.floor(Math.random() * others.length), 1)[0].qdel();
+      SSblackbox.recordFeedback(FeedbackType.NestedTally, "cargo_imports", 1, [String(SO.pack.cost), SO.pack.name]);
+      investigateLog(this, `Order #${SO.id} (${SO.pack.name}, placed by ${keyName(SO.ordererCkey)}), paid by ${holder} has shipped.`, InvestigateSubject.Cargo);
+      if (SO.pack.dangerous) messageAdmins(`A ${SO.pack.name} ordered by ${keyName(SO.ordererCkey)}, paid by ${holder} has shipped.`);
+      purchases++;
     }
-  }
-  m.updateIcon();
-}
 
-/** supply/sell(): arriving at CentCom, everything loose on the shuttle is priced and sold */
-export function sell() {
-  const sh = supplyShuttle();
-  if (!sh) return;
-  const report = new ExportReport();
-  let bounty = false;
-  for (const t of sh.turfs()) for (const c of [...t.contents]) {
-    if (c.isType("/mob/camera")) continue;
-    if (bountyShipItemAndContents(c, false)) bounty = true;
-    if (!(c as Atom & { anchored?: boolean }).anchored || c.isType("/obj/mecha")) exportItemAndContents(c, cargo.exportCategories, { report });
+    for (const [I, box] of miscboxes) generateCombo(box, I, miscContents.get(I)!, miscOrderNum.get(I)!);
+    investigateLog(this, `${purchases} orders in this shipment, worth ${value} credits. ${departmentBudgets.CAR ?? 0} credits left.`, InvestigateSubject.Cargo);
   }
-  // ugh
-  report.exportedAtoms.push(".");
-  let msg = bounty ? "Bounty items received. An update has been sent to all bounty consoles. " : "";
-  let earned = 0;
-  for (const [e, value] of report.totalValue) {
-    const line = e.printout(report);
-    if (!line) continue;
-    msg += `${line}\n`;
-    earned += value;
-  }
-  departmentBudgets.CAR += earned;
-  cargo.lastExport = msg || "Nothing of value was sold.";
-  investigateLog(sh, `Shuttle contents sold for ${earned} credits. Contents: ${report.exportedAtoms.join(",")}. Message: ${msg || "none."}`, InvestigateSubject.Cargo);
-}
 
-/** Send the shuttle: a minute each way unless told otherwise. It packs the orders as it leaves CentCom and sells everything when it gets there */
-export function sendSupplyShuttle(user: Mob | null, travelMs = SUPPLY_CALL_TIME) {
-  const sh = supplyShuttle();
-  if (!sh || cargo.moving) return false;
-  const atStation = sh.currentDock === "supply_home";
-  // canMove(): nothing forbidden aboard when it leaves the station
-  if (atStation && supplyBlacklisted()) {
-    user?.toChat("<span class='warning'>For safety reasons, the automated supply shuttle cannot transport live organisms, human remains, classified nuclear weaponry, homing beacons or machinery housing any form of artificial intelligence.</span>");
-    return false;
-  }
-  cargo.moving = true;
-  cargo.status = atStation ? "Departing for CentCom" : "En route to the station";
-  if (!atStation) buy();
-  SSshuttle.moveToTransit(sh);
-  setTimeout(() => {
-    if (atStation) {
-      SSshuttle.moveToDock(sh, "supply_away");
-      sell();
-      cargo.status = "At CentCom";
-    } else {
-      SSshuttle.moveToDock(sh, "supply_home");
-      cargo.status = "Docked at the station";
-      minorAnnounce("The supply shuttle has arrived at the station.", "Cargo");
+  /** sell(): everything loose aboard (and mechs) is exported, and CentCom says what it paid for */
+  sell(): void {
+    const presalePoints = departmentBudgets.CAR ?? 0;
+    let msg = "";
+    let matchedBounty = false;
+    const ex = new ExportReport();
+    for (const T of this.turfs()) {
+      for (const AM of [...T.contents]) {
+        if (AM.isType("/mob/camera")) continue;
+        if (bountyShipItemAndContents(AM, false)) matchedBounty = true;
+        if (!AM.anchored || AM.isType("/obj/mecha")) exportItemAndContents(AM, this.exportCategories ?? 0, { report: ex });
+      }
     }
-    cargo.moving = false;
-  }, travelMs);
-  return true;
+    // ugh
+    ex.exportedAtoms.push(".");
+    if (matchedBounty) msg += "Bounty items received. An update has been sent to all bounty consoles. ";
+    for (const E of ex.totalAmount.keys()) {
+      const exportText = E.printout(ex);
+      if (!exportText) continue;
+      msg += `${exportText}\n`;
+      adjustDepartment("CAR", ex.totalValue.get(E) ?? 0);
+    }
+    cargo.centcomMessage = msg;
+    investigateLog(this, `Shuttle contents sold for ${(departmentBudgets.CAR ?? 0) - presalePoints} credits. Contents: ${ex.exportedAtoms.join(",")}. Message: ${cargo.centcomMessage || "none."}`, InvestigateSubject.Cargo);
+  }
 }
+shuttleClasses.set("/obj/docking_port/mobile/supply", SupplyShuttle);
+
+const SAFETY_WARNING = "For safety reasons, the automated supply shuttle cannot transport live organisms, human remains, classified nuclear weaponry, homing beacons or machinery housing any form of artificial intelligence.";
+const BLOCKADE_WARNING = "Bluespace instability detected. Shuttle movement impossible.";
 
 export class CargoConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/cargo";
   requestonly = false;
   contraband = false;
   uiKind = "cargo";
-  uiSize: [number, number] = [620, 600];
+  uiSize: [number, number] = [1000, 800];
+
+  override initialize() {
+    super.initialize();
+    this.requestonly = this.isType("/obj/machinery/computer/cargo/request");
+  }
+
+  /**
+   * get_export_categories(): it works out the categories but never returns them, so a shuttle sent from a console
+   * exports with none, and everything aboard is deleted unsold
+   */
+  getExportCategories(): number | null {
+    let cat = EXPORT_CARGO;
+    if (this.contraband) cat |= EXPORT_CONTRABAND;
+    if (this.emagged) cat |= EXPORT_EMAG;
+    void cat;
+    return null;
+  }
+
+  override emagAct(user: Mob | null) {
+    if (this.emagged) return false;
+    user?.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} swipes a suspicious card through ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You adjust ${escapeHtml(this.name)}'s routing and receiver spectrum, unlocking special supplies and contraband.</span>`);
+    this.emagged = true;
+    this.contraband = true;
+    return true;
+  }
+
   uiData() {
+    const supply = supplyShuttle();
+    let message = "Remember to stamp and send back the supply manifests.";
+    if (cargo.centcomMessage) message = cargo.centcomMessage;
+    if (cargo.supplyBlocked) message = BLOCKADE_WARNING;
+    const supplies: Record<string, { name: string; packs: { name: string; cost: number; id: string; desc: string; small_item: boolean; access: number }[] }> = {};
+    for (const [id, P] of supplyPackMap()) {
+      supplies[P.group] ??= { name: P.group, packs: [] };
+      if ((P.hidden && !this.emagged) || (P.contraband && !this.contraband) || (P.special && !P.specialEnabled) || P.DropPodOnly) continue;
+      // If there is a description, use it. Otherwise use the pack's name
+      supplies[P.group].packs.push({ name: P.name, cost: P.cost, id, desc: P.desc || P.name, small_item: P.smallItem, access: P.access });
+    }
     return {
-      budget: departmentBudgets.CAR,
-      status: cargo.status,
-      moving: cargo.moving,
-      requestOnly: this.requestonly,
-      lastExport: cargo.lastExport,
-      away: supplyShuttle()?.currentDock === "supply_away",
+      requestonly: this.requestonly,
+      location: supply?.getStatusText() ?? "",
+      points: "CAR" in departmentBudgets ? departmentBudgets.CAR : null,
+      away: supply?.currentDock === "supply_away",
+      docked: supply?.mode === ShuttleMode.Idle,
       loan: !!cargo.shuttleLoan,
-      loanDispatched: !!cargo.shuttleLoan?.dispatched,
-      packs: supplyPacks().filter((p) => packAvailable(p) && (!p.contraband || this.contraband || this.emagged)).map((p) => ({ id: p.id, name: p.name, group: p.group, cost: p.cost, desc: p.desc })),
-      orders: cargo.orders.map((o) => ({ id: o.id, name: o.pack.name, cost: o.pack.cost, orderer: o.orderer, approved: o.approved })),
-      requests: cargo.requests.map((o) => ({ id: o.id, name: o.pack.name, cost: o.pack.cost, orderer: o.orderer, reason: o.reason })),
+      loan_dispatched: !!cargo.shuttleLoan?.dispatched,
+      message,
+      supplies,
+      cart: cargo.shoppinglist.map((SO) => ({ object: SO.pack.name, cost: SO.pack.cost, id: SO.id, orderer: SO.orderer, paid: !!SO.payingAccount })),
+      requests: cargo.requestlist.map((SO) => ({ object: SO.pack.name, cost: SO.pack.cost, orderer: SO.orderer, reason: SO.reason, id: SO.id })),
     };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    const name = user instanceof Human ? user.realName : user.name;
+
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "add" && this.requestonly) return false;
+    const supply = supplyShuttle();
+    let changed = false;
     switch (action) {
-      case "order": {
-        const pack = supplyPacks().find((p) => p.id === params.id);
-        if (!pack || !packAvailable(pack)) return false;
-        const o: Order = { id: cargo.nextId++, pack, orderer: name, ordererCkey: user.ckey, reason: String(params.reason ?? "").slice(0, 200), approved: false };
-        // Requests wait for approval; the main console's orders go straight on the shopping list (paid when they ship)
-        if (this.requestonly) cargo.requests.push(o);
-        else {
-          o.approved = true;
-          cargo.orders.push(o);
-        }
-        log(LogCategory.Game, `${user.ckey} ordered ${pack.name} (${this.requestonly ? "request" : "approved"})`);
-        return true;
-      }
-      case "approve": {
-        if (this.requestonly) return false;
-        const o = cargo.requests.find((x) => x.id === Number(params.id));
-        if (!o) return false;
-        o.approved = true;
-        cargo.requests = cargo.requests.filter((x) => x !== o);
-        cargo.orders.push(o);
-        return true;
-      }
-      case "deny":
-        cargo.requests = cargo.requests.filter((x) => x.id !== Number(params.id));
-        return true;
-      case "cancel": {
-        const o = cargo.orders.find((x) => x.id === Number(params.id));
-        if (!o) return false;
-        cargo.orders = cargo.orders.filter((x) => x !== o);
-        return true;
-      }
       case "send":
-        if (this.requestonly) return false;
-        if (supplyBlocked()) {
+        if (!supply) return false;
+        if (!supply.canMove()) {
+          this.say(SAFETY_WARNING);
+          return false;
+        }
+        if (cargo.supplyBlocked) {
           this.say(BLOCKADE_WARNING);
           return false;
         }
-        // get_export_categories(): an emagged or hacked console sells the other stuff too
-        cargo.exportCategories = EXPORT_CARGO | (this.contraband ? EXPORT_CONTRABAND : 0) | (this.emagged ? EXPORT_EMAG : 0);
-        if (!sendSupplyShuttle(user)) return false;
-        investigateLog(this, cargo.status === "Departing for CentCom" ? `${keyName(user)} sent the supply shuttle away.` : `${keyName(user)} called the supply shuttle.`, InvestigateSubject.Cargo);
-        return true;
-      case "loan": {
-        const loan = cargo.shuttleLoan;
-        if (!loan) return false;
-        if (supplyBlocked()) {
+        if (supply.currentDock === "supply_home") {
+          supply.exportCategories = this.getExportCategories();
+          SSshuttle.moveShuttle("supply", "supply_away", true);
+          this.say("The supply shuttle is departing.");
+          investigateLog(this, `${keyName(user)} sent the supply shuttle away.`, InvestigateSubject.Cargo);
+        } else {
+          investigateLog(this, `${keyName(user)} called the supply shuttle.`, InvestigateSubject.Cargo);
+          this.say(`The supply shuttle has been called and will arrive in ${supply.timeLeft(600)} minutes.`);
+          SSshuttle.moveShuttle("supply", "supply_home", true);
+        }
+        changed = true;
+        break;
+      case "loan":
+        if (!cargo.shuttleLoan) return false;
+        if (cargo.supplyBlocked) {
           this.say(BLOCKADE_WARNING);
           return false;
         }
-        if (cargo.moving || supplyShuttle()?.currentDock !== "supply_away") return false;
-        loan.loanShuttle();
+        if (supply?.mode !== ShuttleMode.Idle || supply.currentDock !== "supply_away") return false;
+        cargo.shuttleLoan.loanShuttle();
         this.say("The supply shuttle has been loaned to CentCom.");
-        return true;
+        changed = true;
+        break;
+      case "add":
+        changed = await this.add(user, String(params.id), Number(params.self_paid) || 0);
+        break;
+      case "remove": {
+        const i = cargo.shoppinglist.findIndex((SO) => SO.id === Number(params.id));
+        if (i >= 0) {
+          cargo.shoppinglist.splice(i, 1);
+          changed = true;
+        }
+        break;
+      }
+      case "clear":
+        cargo.shoppinglist.length = 0;
+        changed = true;
+        break;
+      case "approve": {
+        const SO = cargo.requestlist.find((x) => x.id === Number(params.id));
+        if (SO) {
+          cargo.requestlist.splice(cargo.requestlist.indexOf(SO), 1);
+          cargo.shoppinglist.push(SO);
+          changed = true;
+        }
+        break;
+      }
+      case "deny": {
+        const i = cargo.requestlist.findIndex((SO) => SO.id === Number(params.id));
+        if (i >= 0) {
+          cargo.requestlist.splice(i, 1);
+          changed = true;
+        }
+        break;
+      }
+      case "denyall":
+        cargo.requestlist.length = 0;
+        changed = true;
+        break;
+    }
+    // post_signal("supply"): no status display answers the "supply" command
+    return changed;
+  }
+
+  /** "add": an order (paid privately, or a request for approval from a request console), with its requisition form */
+  private async add(user: Mob, id: string, selfPaid: number): Promise<boolean> {
+    const pack = supplyPackMap().get(id);
+    if (!pack) return false;
+    if ((pack.hidden && !this.emagged) || (pack.contraband && !this.contraband) || pack.DropPodOnly) return false;
+    let name: string | null = "*None Provided*";
+    let rank = "*None Provided*";
+    const ckey = user.ckey;
+    if (user instanceof Human) {
+      name = user.getAuthentificationName();
+      rank = user.getAssignment("No id", "No job", true);
+    } else if (user instanceof Silicon) {
+      name = user.realName;
+      rank = "Silicon";
+    }
+    let account: Account | null = null;
+    if (selfPaid && user instanceof Human) {
+      const idCard = user.getIdcard(true);
+      if (!idCard) {
+        this.say("No ID card detected.");
+        return false;
+      }
+      account = getAccount(idCard.account);
+      if (!account) {
+        this.say("Invalid bank account.");
+        return false;
       }
     }
-    return false;
+    let reason: string | null = "";
+    if (this.requestonly && !selfPaid) {
+      reason = strippedInput(await prompts.text(user, name ?? "", "Reason:", 1024, ""));
+      if (reason === null || !this.uiCanUse(user)) return false;
+    }
+    const SO = new SupplyOrder(pack, name, rank, ckey, reason, account);
+    SO.generateRequisition(this.getTurf());
+    if (this.requestonly && !selfPaid) cargo.requestlist.push(SO);
+    else {
+      cargo.shoppinglist.push(SO);
+      if (selfPaid) this.say(`Order processed. The price will be charged to ${account!.holder}'s bank account on delivery.`);
+    }
+    return true;
   }
-}
 
-/** Crates: like lockers but they use crate/crateopen sprites instead of door overlays */
-export class Crate extends Closet {
-  override type = "/obj/structure/closet/crate";
-  override updateIconState() {
-    const base = this.iconState.replace(/open$/, "");
-    this.iconState = this.opened ? `${base}open` : base;
-  }
-  override buildOverlays(): Overlay[] {
-    const o: Overlay[] = [];
-    if (this.secure && !this.opened) o.push({ icon: this.icon, state: this.broken ? "securecrateemag" : this.locked ? "securecrater" : "securecrateg", layer: 0.1 });
-    return o;
+  /** ui_act()'s ..(): still able to use the console */
+  uiCanUse(user: Mob): boolean {
+    return !this.destroyed && !(user instanceof Living && user.incapacitated()) && (user.adjacent(this) || user.hasUnlimitedAccess());
   }
 }
 
@@ -413,25 +433,24 @@ export class ExportScanner extends ItemBase {
     return l;
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity || target.isTurf() || target instanceof Living) return;
+    if (!(target instanceof Obj) || !proximity) return;
     if (target instanceof CargoConsole) {
       if (!target.requestonly) {
         this.console = target;
         user.toChat(`<span class='notice'>Scanner linked to ${escapeHtml(target.name)}.</span>`);
       }
-      return;
+    } else if (!this.console) user.toChat(`<span class='warning'>You must link ${escapeHtml(this.name)} to a cargo console first!</span>`);
+    else {
+      // The console's export categories come back empty, so nothing scans with a value
+      const ex = exportItemAndContents(target, this.console.getExportCategories() ?? 0, { dryRun: true });
+      let price = 0;
+      for (const x of ex.totalAmount.keys()) price += ex.totalValue.get(x) ?? 0;
+      if (price) user.toChat(`<span class='notice'>Scanned ${escapeHtml(target.name)}, value: <b>${price}</b> credits${target.contents.length ? " (contents included)" : ""}.</span>`);
+      else user.toChat(`<span class='warning'>Scanned ${escapeHtml(target.name)}, no export value.</span>`);
+      if (bountyShipItemAndContents(target, true)) user.toChat("<span class='notice'>Scanned item is eligible for one or more bounties.</span>");
     }
-    if (!this.console) return user.toChat(`<span class='warning'>You must link ${escapeHtml(this.name)} to a cargo console first!</span>`);
-    const cats = EXPORT_CARGO | (this.console.contraband ? EXPORT_CONTRABAND : 0) | (this.console.emagged ? EXPORT_EMAG : 0);
-    const r = exportItemAndContents(target, cats, { dryRun: true });
-    let price = 0;
-    for (const v of r.totalValue.values()) price += v;
-    user.toChat(price ? `<span class='notice'>Scanned ${escapeHtml(target.name)}, value: <b>${price}</b> credits${target.contents.length ? " (contents included)" : ""}.</span>` : `<span class='warning'>Scanned ${escapeHtml(target.name)}, no export value.</span>`);
-    if (bountyShipItemAndContents(target, true)) user.toChat("<span class='notice'>Scanned item is eligible for one or more bounties.</span>");
   }
 }
 
 registerType("/obj/machinery/computer/cargo", CargoConsole);
 registerType("/obj/item/export_scanner", ExportScanner);
-registerType("/obj/structure/closet/crate", Crate);
-void escapeHtml;

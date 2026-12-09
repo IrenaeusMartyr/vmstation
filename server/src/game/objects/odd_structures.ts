@@ -10,7 +10,7 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars as resolvedVarsFn } from "../../engine/typetree";
 import { Closet, Structure } from "./structures";
-import { Crate } from "../cargo/cargo";
+import { Crate } from "./crates";
 import { Human } from "../mobs/human";
 import { Reagents } from "../reagents/holder";
 import { registerUI } from "../ui";

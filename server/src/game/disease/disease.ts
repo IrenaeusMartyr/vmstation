@@ -12,7 +12,7 @@ import { defineType, resolvedVars, typeExists, define } from "../../engine/typet
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { GlassContainer } from "../reagents/containers";
-import { PACK_EXTRAS } from "../cargo/cargo";
+import { PACK_EXTRAS } from "../cargo/packs";
 import { log, LogCategory } from "../../log";
 import { prob, pick, rand } from "../util";
 import { Stat } from "../../engine/mob";

@@ -16,7 +16,7 @@ import { openUI, registerUI } from "../ui";
 import { priorityAnnounce } from "../announce";
 import { newCommMessage, sendCommMessage } from "../machinery/comms";
 import { departmentBudgets } from "../economy";
-import { tradeBlockade } from "../cargo/cargo";
+import { registerTradeBlockade, clearTradeBlockade } from "../cargo/cargo";
 import { exportItemAndContents, ExportReport, EXPORT_PIRATE, EXPORT_CARGO, EXPORT_CONTRABAND, EXPORT_EMAG } from "../cargo/exports";
 import { COMMAND_POSITIONS } from "../jobs";
 import { SSshuttle } from "../shuttle/emergency";
@@ -124,7 +124,7 @@ export class ShuttleScrambler extends Machinery {
     return true;
   }
   toggleOn(user: Mob) {
-    tradeBlockade.add(this);
+    registerTradeBlockade(this);
     // AddComponent(/datum/component/gps, "Nautical Signal")
     if (!this.gps) {
       this.gps = world.spawn<GPS>("/obj/item/gps", this);
@@ -138,7 +138,7 @@ export class ShuttleScrambler extends Machinery {
     this.addTimer(() => this.siphon(), 20);
   }
   toggleOff() {
-    tradeBlockade.delete(this);
+    clearTradeBlockade(this);
     this.active = false;
     this.updateIcon();
   }

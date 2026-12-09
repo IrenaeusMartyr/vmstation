@@ -6,8 +6,9 @@ import { registerType } from "../../engine/registry";
 import { priorityAnnounce } from "../announce";
 import { stationName } from "../station_name";
 import { departmentBudgets } from "../economy";
-import { cargo, generatePack, sendSupplyShuttle, supplyPacks } from "../cargo/cargo";
-import { SSshuttle } from "../shuttle/emergency";
+import { cargo, supplyShuttle } from "../cargo/cargo";
+import { supplyPackMap } from "../cargo/packs";
+import { ShuttleMode } from "../shuttle/shuttle";
 import { SyndicateBomb } from "../machinery/syndicatebomb";
 import { isBlockedTurf } from "../mobs/human";
 import { pick, pickNTake, prob, rand } from "../util";
@@ -24,15 +25,14 @@ enum LoanDispatch {
   MyGodJc,
 }
 
-/** The supply shuttle comes home five minutes after it's loaned (setTimer(3000)) */
-const LOAN_RETURN_MS = 300_000;
+/** The supply shuttle comes home five minutes after it's loaned */
+const LOAN_RETURN_TIME = 3000;
 
 const RESUPPLY_PACKS = ["/datum/supply_pack/emergency/equipment", "/datum/supply_pack/security/supplies", "/datum/supply_pack/organic/food", "/datum/supply_pack/emergency/weedcontrol", "/datum/supply_pack/engineering/tools", "/datum/supply_pack/engineering/engiequipment", "/datum/supply_pack/science/robotics", "/datum/supply_pack/science/plasma", "/datum/supply_pack/medical/supplies"];
 
 /** SSshuttle.supply_packs[path].generate(T) */
 function generatePackAt(path: string, T: Turf | undefined) {
-  const pack = supplyPacks().find((p) => p.id === path);
-  if (pack && T) generatePack(pack, T);
+  if (T) supplyPackMap().get(path)?.generate(T);
 }
 
 export class ShuttleLoan extends RoundEvent {
@@ -91,7 +91,12 @@ export class ShuttleLoan extends RoundEvent {
     this.dispatched = true;
     departmentBudgets.CAR += this.bonusPoints;
     this.endWhen = this.activeFor + 1;
-    sendSupplyShuttle(null, LOAN_RETURN_MS);
+    const supply = supplyShuttle();
+    if (supply) {
+      supply.mode = ShuttleMode.Call;
+      supply.destination = "supply_home";
+      supply.setTimer(LOAN_RETURN_TIME);
+    }
     const messages: Record<LoanDispatch, string> = {
       [LoanDispatch.HijackSyndie]: "Syndicate hijack team incoming.",
       [LoanDispatch.RuskyParty]: "Partying Russians incoming.",
@@ -102,19 +107,19 @@ export class ShuttleLoan extends RoundEvent {
       [LoanDispatch.ItsHipTo]: "Biohazard cleanup incoming.",
       [LoanDispatch.MyGodJc]: "Live explosive ordnance incoming. Exercise extreme caution.",
     };
-    cargo.lastExport += messages[this.dispatchType];
+    cargo.centcomMessage += messages[this.dispatchType];
   }
 
   override tick() {
     // Wait for the shuttle to get home
-    if (this.dispatched) this.endWhen = cargo.moving ? this.activeFor : this.activeFor + 1;
+    if (this.dispatched) this.endWhen = supplyShuttle()?.mode !== ShuttleMode.Idle ? this.activeFor : this.activeFor + 1;
   }
 
   override end() {
     // Make sure the shuttle was dispatched in time
     if (!cargo.shuttleLoan?.dispatched) return;
     cargo.shuttleLoan = null;
-    const supply = SSshuttle.shuttles.get("supply");
+    const supply = supplyShuttle();
     const emptyShuttleTurfs = (supply?.turfs() ?? []).filter((T) => T.isType("/turf/open/floor") && !isBlockedTurf(T));
     if (!emptyShuttleTurfs.length) return;
     const take = () => pickNTake(emptyShuttleTurfs);

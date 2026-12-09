@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { Structure, Window } from "./structures";
-import { Crate } from "../cargo/cargo";
+import { Crate } from "./crates";
 import { MineralDoor, ignite } from "./furniture";
 import { Sink } from "../machinery/station";
 import { Storage } from "../items/storage";

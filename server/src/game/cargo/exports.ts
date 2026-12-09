@@ -379,7 +379,8 @@ export class Manifest extends Paper {
   orderId = 0;
   errors = 0;
   /** New(): some manifests come with mistakes on them for cargo to catch */
-  rollErrors() {
+  override initialize() {
+    super.initialize();
     if (prob(MANIFEST_ERROR_CHANCE)) this.errors |= ManifestError.Name;
     if (prob(MANIFEST_ERROR_CHANCE)) this.errors |= ManifestError.Contents;
     if (prob(MANIFEST_ERROR_CHANCE)) this.errors |= ManifestError.Item;

@@ -259,22 +259,28 @@ registerWindow("shuttleconsole", (c) => {
   c.body.append(h("div", { class: "section" }, d.status), ...d.destinations.map((x: any) => h("div", { class: "row" }, h("button", { disabled: x.current, onclick: () => c.act("move", { dest: x.id }) }, x.current ? `${x.name} (here)` : `Send to ${x.name}`))));
 });
 
+// tgui cargo: the shuttle and credits, CentCom's message and the loan, the cart, the requests, and a tab per group
 registerWindow("cargo", (c) => {
   const d = c.data;
-  const groups = [...new Set((d.packs as any[]).map((p) => p.group))].sort();
-  const cur = (c.state.group ??= groups[0]);
-  const reason = h("input", { "data-key": "reason", placeholder: "reason for order (optional)", style: "width:100%" }) as HTMLInputElement;
-  reason.value = c.state.reason ?? "";
-  reason.addEventListener("input", () => (c.state.reason = reason.value));
+  const tabs = Object.keys(d.supplies);
+  const cur = (c.state.tab ??= tabs[0]);
+  const rerender = () => window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
+  const section = (label: string, ...content: any[]) => h("div", { class: "row" }, h("span", { class: "label", style: "min-width:120px" }, label), ...content);
   c.body.append(
-    h("div", { class: "section" }, h("div", null, `Cargo budget: ${d.budget} credits`), h("div", null, `Shuttle: ${d.status}`), d.lastExport ? h("div", { class: "dim" }, d.lastExport) : "",
-      d.requestOnly ? "" : h("button", { disabled: d.moving, onclick: () => c.act("send") }, "Send shuttle"),
-      d.loan && !d.requestOnly ? (d.loanDispatched ? h("div", { class: "dim" }, "Loaned to CentCom") : h("button", { disabled: d.moving || !d.away, title: "CentCom wants to borrow the supply shuttle", onclick: () => c.act("loan") }, "Loan shuttle")) : ""),
-    d.requests.length ? h("div", { class: "section" }, h("h3", null, "Requests"), ...d.requests.map((o: any) => h("div", { class: "row" }, `#${o.id} ${o.name} (${o.cost}) by ${o.orderer}: ${o.reason}`, d.requestOnly ? "" : h("button", { onclick: () => c.act("approve", { id: o.id }) }, "Approve"), d.requestOnly ? "" : h("button", { onclick: () => c.act("deny", { id: o.id }) }, "Deny")))) : "",
-    d.orders.length ? h("div", { class: "section" }, h("h3", null, "Approved orders"), ...d.orders.map((o: any) => h("div", { class: "row" }, `#${o.id} ${o.name} (${o.cost}) by ${o.orderer}`, d.requestOnly ? "" : h("button", { onclick: () => c.act("cancel", { id: o.id }) }, "Cancel")))) : "",
-    reason,
-    h("div", { class: "row" }, ...groups.map((g) => h("button", { class: g === cur ? "selected" : "", onclick: () => { c.state.group = g; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, g))),
-    ...(d.packs as any[]).filter((p) => p.group === cur).map((p) => h("div", { class: "row", title: p.desc }, h("span", { style: "flex:1" }, p.name), h("button", { onclick: () => c.act("order", { id: p.id, reason: c.state.reason ?? "" }) }, `${p.cost}cr`))),
+    h("div", { class: "section" }, h("h3", null, "Cargo"),
+      section("Shuttle", d.docked && !d.requestonly ? h("button", { onclick: () => c.act("send") }, d.location) : h("span", null, d.location)),
+      section("Credits", h("span", null, String(Math.floor(d.points ?? 0)))),
+      section("CentCom Message", h("span", null, d.message)),
+      d.loan && !d.requestonly ? section("Loan", !d.loan_dispatched ? h("button", { disabled: !(d.away && d.docked), onclick: () => c.act("loan") }, "Loan Shuttle") : h("span", { class: "bad" }, "Loaned to CentCom")) : ""),
+    !d.requestonly ? h("div", { class: "section" }, h("h3", null, "Cart ", h("button", { disabled: !d.cart.length, onclick: () => c.act("clear") }, "Clear")),
+      ...(d.cart.length ? (d.cart as any[]).map((o) => h("div", { class: "row" }, `#${o.id} `, `${o.object} `, `${o.cost} Credits `, h("button", { onclick: () => c.act("remove", { id: String(o.id) }) }, "-"), o.paid ? h("b", null, " (Paid privately)") : "")) : [h("span", null, "Nothing in Cart")])) : "",
+    h("div", { class: "section" }, h("h3", null, "Requests ", !d.requestonly ? h("button", { disabled: !d.requests.length, onclick: () => c.act("denyall") }, "Clear") : ""),
+      ...(d.requests.length ? (d.requests as any[]).map((o) => h("div", { class: "row" }, `#${o.id} `, `${o.object} `, `${o.cost} Credits `, `By ${o.orderer} `, `Comment: ${o.reason} `,
+        !d.requestonly ? h("button", { onclick: () => c.act("approve", { id: String(o.id) }) }, "✓") : "", !d.requestonly ? h("button", { onclick: () => c.act("deny", { id: String(o.id) }) }, "✗") : "")) : [h("span", null, "No Requests")])),
+    h("div", { class: "row" }, ...tabs.map((t) => h("button", { class: t === cur ? "selected" : "", onclick: () => { c.state.tab = t; rerender(); } }, t))),
+    ...((d.supplies[cur]?.packs ?? []) as any[]).map((p) => h("div", { class: "row" }, h("span", { style: "flex:1" }, p.name), h("span", null, p.small_item ? "Small Item" : " "), h("span", null, p.access ? "Restrictions Apply" : " "),
+      h("button", { title: p.desc, onclick: () => c.act("add", { id: p.id, self_paid: "0" }) }, `${p.cost}Credits`),
+      h("button", { title: "Pay with your bank account instead of the cargo budget. Costs 10% extra for handling fees.", onclick: () => c.act("add", { id: p.id, self_paid: "1" }) }, "Buy Directly"))),
   );
 });
 

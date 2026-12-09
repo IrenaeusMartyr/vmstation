@@ -92,20 +92,20 @@ test("random events", async () => {
   assert.equal(cargo.shuttleLoan, loan, "CentCom asked");
   const supply = SSshuttle.shuttles.get("supply")!;
   SSshuttle.moveToDock(supply, "supply_away");
-  cargo.moving = false;
   const consoleT = world.turfAt(4, 4, world.stationZ);
   const console = world.spawn<any>("/obj/machinery/computer/cargo", consoleT);
   assert.ok(console instanceof CargoConsole);
-  assert.ok(console.uiData().loan && !console.uiData().loanDispatched, "the console offers the loan");
+  assert.ok(console.uiData().loan && !console.uiData().loan_dispatched, "the console offers the loan");
   loan.dispatchType = 5; // pizza delivery
   loan.thanksMsg = "The cargo shuttle should return in 5 minutes.";
   loan.bonusPoints = 0;
   const before = departmentBudgets.CAR;
   const user = world.spawn<any>("/mob/living/carbon/human", consoleT);
-  assert.ok(console.uiAct(user, "loan", {}), "loaned");
-  assert.ok(loan.dispatched && cargo.moving, "the shuttle is on its way");
+  assert.ok(await console.uiAct(user, "loan", {}), "loaned");
+  assert.ok(loan.dispatched && supply.mode === "called" && supply.destination === "supply_home", "the shuttle is on its way");
+  assert.equal(supply.timeLeft(1), 3000);
   assert.equal(departmentBudgets.CAR, before);
-  assert.ok(cargo.lastExport.includes("Pizza delivery for"), "CentCom's note");
+  assert.ok(cargo.centcomMessage.includes("Pizza delivery for"), "CentCom's note");
   // Once the shuttle is under way, CentCom's problem is loaded onto it in transit
   loan.process();
   assert.ok(!eventsRunning().includes(loan), "over");

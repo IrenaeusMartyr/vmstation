@@ -11,7 +11,7 @@ test("pirates", async () => {
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   const { docks } = await import("../src/game/shuttle/shuttle");
   const { departmentBudgets } = await import("../src/game/economy");
-  const { supplyBlocked } = await import("../src/game/cargo/cargo");
+  const { cargo, supplyShuttle } = await import("../src/game/cargo/cargo");
   await bootGame();
   const lvl = world.loadSpaceLevel("Empty Area", "space", 120, 120, []);
   const home = world.spawn<any>("/obj/docking_port/stationary", world.turfAt(40, 40, lvl.z), { mapId: "pirateship_home", name: "Deep Space" });
@@ -43,10 +43,16 @@ test("pirates", async () => {
   assert.notEqual(pilot.eye, docker.eyeobj);
 
   // Siphon: blockades the supply shuttle and drains the cargo budget (only at the station)
+  // A supply shuttle starting its engines is stranded, then "docked" when the blockade lifts
+  const supply: any = supplyShuttle();
+  supply.mode = "igniting";
   scrambler.toggleOn(pilot);
-  assert.ok(scrambler.active && supplyBlocked(), "blockade");
+  assert.ok(scrambler.active && cargo.supplyBlocked, "blockade");
+  assert.equal(supply.mode, "stranded");
   scrambler.toggleOff();
-  assert.ok(!supplyBlocked());
+  assert.ok(!cargo.supplyBlocked);
+  assert.equal(supply.mode, "docked");
+  supply.mode = "idle";
 
   // Cargo hold pad: sell a holochip
   padControl.pad = pad;

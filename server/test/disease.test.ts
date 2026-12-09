@@ -8,7 +8,7 @@ test("diseases spread and get cured", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { handleDiseases, diseasesOf } = await import("../src/game/disease/disease");
-  const { supplyPacks } = await import("../src/game/cargo/cargo");
+  const { supplyPacks } = await import("../src/game/cargo/packs");
   await bootGame();
   const pack = supplyPacks().find((p) => p.id === "/datum/supply_pack/medical/virus");
   assert.ok(pack?.contains.includes("/obj/item/reagent_containers/glass/bottle/ancient_coronavirus"), "china virus in the virus crate");

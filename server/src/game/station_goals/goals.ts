@@ -11,7 +11,7 @@ import { Computer } from "../machinery/computer";
 import { openUI } from "../ui";
 import { priorityAnnounce } from "../announce";
 import { printCommandReport } from "../machinery/comms";
-import { specialEnabled } from "../cargo/cargo";
+import { supplyPackMap } from "../cargo/packs";
 import { meteors } from "../gamemodes/meteors";
 import { eventWeightMods } from "../events/events";
 import { beam } from "../effects/beam";
@@ -44,7 +44,10 @@ export class StationGoal {
   }
   /** on_report(): unlock the goal's crates */
   onReport() {
-    for (const p of this.packs) specialEnabled.add(p);
+    for (const p of this.packs) {
+      const P = supplyPackMap().get(p);
+      if (P) P.specialEnabled = true;
+    }
   }
   sendReport() {
     priorityAnnounce(`Priority Nanotrasen directive received. Project "${this.name}" details inbound.`, "Incoming Priority Message", "sound/ai/commandreport");

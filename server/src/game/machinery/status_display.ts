@@ -7,7 +7,9 @@ import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { SSshuttle } from "../shuttle/emergency";
 import type { Shuttle } from "../shuttle/shuttle";
-import { cargo } from "../cargo/cargo";
+import { supplyShuttle } from "../cargo/cargo";
+import { ShuttleMode } from "../shuttle/shuttle";
+import { isStationLevel } from "../levels";
 import { escapeHtml } from "../../engine/atom";
 import { addVerb } from "../verbs";
 
@@ -105,11 +107,17 @@ export class StatusDisplay extends Machinery {
     if (!this.shuttleId) return this.show("", "");
     this.displayShuttleStatus(this.shuttle());
   }
+  /** supply/process(): docked at the station, or the timer; idle anywhere else shows nothing */
   supply() {
-    const sh = SSshuttle.shuttles.get("supply");
+    const sh = supplyShuttle();
+    // Might be missing in our first update on initialize before shuttles have loaded
     if (!sh) return this.show("CARGO", "shutl?");
-    if (cargo.moving) return this.show("CARGO", "moving");
-    this.show("CARGO", sh.currentDock === "supply_home" ? "Docked" : "Away");
+    if (sh.mode === ShuttleMode.Idle) {
+      if (isStationLevel(sh.z)) return this.show("CARGO", "Docked");
+      return this.show("", "");
+    }
+    const line2 = sh.getTimerStr();
+    this.show("CARGO", line2.length > CHARS_PER_LINE ? "Error" : line2);
   }
   override empAct(severity: number) {
     super.empAct(severity);
@@ -128,8 +136,11 @@ export class StatusDisplay extends Machinery {
     } else if (this.isType("/obj/machinery/status_display/shuttle")) {
       l.push(this.shuttle() || this.shuttleId ? this.examineShuttle(this.shuttle()) : "The display is blank.");
     } else if (this.isType("/obj/machinery/status_display/supply")) {
-      const sh = SSshuttle.shuttles.get("supply");
-      const msg = cargo.moving ? "In transit" : sh?.currentDock === "supply_home" ? "Docked" : null;
+      const sh = supplyShuttle();
+      let msg: string | null = null;
+      if (sh?.mode === ShuttleMode.Idle) {
+        if (isStationLevel(sh.z)) msg = "Docked";
+      } else if (sh) msg = `${sh.getModeStr()}: ${sh.getTimerStr()}`;
       l.push(msg ? `The display says:<br>\t<tt>${msg}</tt>` : "The display is blank.");
     }
     return l;

@@ -16,7 +16,9 @@ import { dataCore, findRecord, sortRecord, type DataRecord } from "../datacore";
 import { PowerMonitor } from "../machinery/monitors";
 import { statusDisplays } from "../machinery/status_display";
 import { newsNetwork } from "../machinery/newscaster";
-import { cargo } from "../cargo/cargo";
+import { cargo, supplyShuttle } from "../cargo/cargo";
+import { ShuttleMode } from "../shuttle/shuttle";
+import { isStationLevel } from "../levels";
 import { PodDoor } from "../machinery/doors";
 import { healthScan } from "../medical/medical";
 import { airOf } from "../atmos/air";
@@ -183,12 +185,18 @@ function screen(p: Pda, user: Mob): { title: string; rows: Row[] } | null {
       data += "<br>";
       return { title: med ? "Medical Record" : "Security Record", rows: [{ text: general }, { text: `<h4>${med ? "Medical Data" : "Security Data"}</h4>${data}` }, back] };
     }
-    case "supply":
+    case "supply": {
+      // quartermaster order records
+      const supply = supplyShuttle();
+      let location = "Location: ";
+      if (supply?.mode === ShuttleMode.Call) location += `Moving to ${!isStationLevel(supply.z) ? "station" : "CentCom"} (${supply.timeLeft(600)} Mins)`;
+      else location += `At ${supply && !isStationLevel(supply.z) ? "CentCom" : "station"}`;
       return { title: "Supply Record Interlink", rows: [
-        { text: `Location: ${e(cargo.moving ? "Moving to station" : cargo.status)}` },
-        { text: "<b>Approved Orders:</b>" }, ...(cargo.orders.length ? cargo.orders.map((o) => ({ text: `#${o.id} - ${e(o.pack.name)} approved by ${e(o.orderer)}${o.reason ? `<br>Comment: ${e(o.reason)}` : ""}` })) : [{ text: "None" }]),
-        { text: "<b>Requested Orders:</b>" }, ...(cargo.requests.length ? cargo.requests.map((o) => ({ text: `#${o.id} - ${e(o.pack.name)} requested by ${e(o.orderer)}${o.reason ? `<br>Comment: ${e(o.reason)}` : ""}` })) : [{ text: "None" }]),
+        { text: `<B>Supply shuttle</B><BR>${location}` },
+        { text: `Current approved orders: <BR><ol>${cargo.shoppinglist.map((SO) => `<li>#${SO.id} - ${SO.pack.name} approved by ${SO.orderer} ${SO.reason ? `(${SO.reason})` : ""}</li>`).join("")}</ol>` },
+        { text: `Current requests: <BR><ol>${cargo.requestlist.map((SO) => `<li>#${SO.id} - ${SO.pack.name} requested by ${SO.orderer}</li>`).join("")}</ol><font size="-3">Upgrade NOW to Space Parts & Space Vendors PLUS for full remote order control and inventory management.` },
       ] };
+    }
     case "bots": {
       // bot_control(): only switched-on, remotely controllable bots of this cartridge's types on the same z-level
       if (!c) return null;

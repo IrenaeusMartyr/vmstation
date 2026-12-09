@@ -10,7 +10,7 @@ test("station goals", async () => {
   const goals = await import("../src/game/station_goals/goals");
   const { BluespaceCannonGoal } = await import("../src/game/station_goals/bsa");
   const { DnaVaultGoal } = await import("../src/game/station_goals/dna_vault");
-  const cargo = await import("../src/game/cargo/cargo");
+  const cargo = await import("../src/game/cargo/packs");
   await bootGame();
   const lvl = world.loadSpaceLevel("goals test", "space", 40, 30, []);
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
@@ -25,10 +25,10 @@ test("station goals", async () => {
   pickMode("secret_extended").generateStationGoals();
   assert.equal(goals.stationGoals.length, 1);
   const g = goals.stationGoals[0];
-  const special = cargo.supplyPacks().find((p) => p.id === g.packs[0]);
-  assert.ok(special && !cargo.packAvailable(special), "locked before the report");
+  const special = cargo.supplyPackMap().get(g.packs[0]);
+  assert.ok(special && special.special && !special.specialEnabled, "locked before the report");
   g.onReport();
-  assert.ok(cargo.packAvailable(special!), "unlocked by the report");
+  assert.ok(special!.specialEnabled, "unlocked by the report");
 
   // Meteor shield: a satellite in space shoots down a meteor in sight, and counts towards coverage
   const sat = world.spawn<any>("/obj/machinery/satellite/meteor_shield", at(5, 20));

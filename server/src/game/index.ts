@@ -121,6 +121,7 @@ import "./antag/blob/index";
 import "./station_state";
 import "./roundend";
 import { Cyborg } from "./mobs/silicon";
+import "./objects/crates";
 import "./cargo/cargo";
 import "./station_goals/goals";
 import "./station_goals/bsa";

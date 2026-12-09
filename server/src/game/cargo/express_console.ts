@@ -17,7 +17,8 @@ import { departmentBudgets, adjustDepartment } from "../economy";
 import { prompts } from "../input";
 import type { UIHost } from "../ui";
 import { pick, strippedInput } from "../util";
-import { supplyPacks, supplyBlocked, type SupplyPack } from "./cargo";
+import { cargo } from "./cargo";
+import { supplyPackMap, supplyPacks, type SupplyPack } from "./packs";
 import { SupplyOrder } from "./order";
 import { launchPod } from "./supplypod";
 
@@ -242,7 +243,7 @@ export class ExpressConsole extends Computer implements UIHost {
     const beaconName = this.beacon ? this.beacon.name : "No Beacon Found";
     const printMsg = this.cooldown > 0 ? `Print Beacon for ${BEACON_COST} credits (${this.cooldown})` : `Print Beacon for ${BEACON_COST} credits`;
     this.message = "Sales are near-instantaneous - please choose carefully.";
-    if (supplyBlocked()) this.message = BLOCKADE_WARNING;
+    if (cargo.supplyBlocked) this.message = BLOCKADE_WARNING;
     // The beacon was destroyed
     if (this.usingBeacon && !this.beacon) this.message = "BEACON ERROR: BEACON MISSING";
     // Its holder must be on a turf
@@ -307,7 +308,7 @@ export class ExpressConsole extends Computer implements UIHost {
 
   /** "add": make the supply order, then send it */
   private add(user: Mob, id: string): boolean {
-    const pack = supplyPacks().find((P) => P.id === id);
+    const pack = supplyPackMap().get(id);
     if (!pack) return false;
     let name: string | null = "*None Provided*";
     let rank = "*None Provided*";
