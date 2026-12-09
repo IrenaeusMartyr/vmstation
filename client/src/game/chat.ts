@@ -22,7 +22,6 @@ class Chat {
   tab = "All";
   private tabButtons = new Map<string, HTMLButtonElement>();
   private settingsEl: HTMLElement | null = null;
-  onBubble: (speaker: number, text: string, type: ChatType) => void = () => {};
   max = 1500;
 
   mount(root: HTMLElement) {
@@ -90,7 +89,6 @@ class Chat {
       const el = h("div", { class: `msg${filter && !filter.includes(m.type) ? " hidden" : ""}`, html: m.html });
       el.dataset.type = m.type;
       this.log.append(el);
-      if (m.speaker !== undefined && m.bubble) this.onBubble(m.speaker, m.bubble, m.type);
       if (m.tts && this.settings.aiVoice) speakRobot(m.tts);
     }
     while (this.log.children.length > this.max) this.log.firstChild!.remove();

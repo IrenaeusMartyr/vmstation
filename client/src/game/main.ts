@@ -3,7 +3,7 @@ import "../styles/base.css";
 import "../styles/game.css";
 import "../styles/ui-themes.css";
 import Phaser from "phaser";
-import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket } from "@vmstation/shared";
+import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket, type RunechatPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { MapScene, mapHooks } from "./map";
@@ -139,7 +139,6 @@ mapHooks.ready = (s) => {
   if (hello) scene.setViewSize(hello.viewWidth, hello.viewHeight);
   if (hello) scene.setParallax(hello.parallax);
   for (const f of pendingFrames.splice(0)) scene.applyFrame(f);
-  chat.onBubble = (id, text, type) => scene?.speechBubble(id, text, type === ChatType.Radio ? "#7fff7f" : type === ChatType.Whisper ? "#aaaaaa" : "#ffffff");
 };
 
 // ---- network handlers ----
@@ -184,6 +183,7 @@ net.on(S2C.uiUpdate, (u: { id: string; data: unknown }) => windows.update(u.id, 
 net.on(S2C.uiClose, (u: { id: string }) => windows.close(u.id));
 net.on(S2C.sound, (s: SoundPacket) => void sound.play(s));
 net.on(S2C.fx, (f: FxPacket) => scene?.fx(f));
+net.on(S2C.runechat, (r: RunechatPacket) => scene?.runechat(r));
 net.on(S2C.notify, (n: { title: string; body: string }) => notify(n.title, n.body));
 net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }) => {
   if (k.reconnect) {

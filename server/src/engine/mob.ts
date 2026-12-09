@@ -215,9 +215,10 @@ export class Mob extends Movable {
     this.client?.toChat(html, type);
   }
 
-  /** Sends a chat message from someone, with a runechat bubble */
-  hearMessage(html: string, type: ChatType, speaker: Atom | null, bubble?: string, tts?: string) {
-    this.client?.toChat(html, type, speaker?.id, bubble, tts);
+  /** Sends a chat message from someone (runechat is game/runechat.ts) */
+  hearMessage(html: string, type: ChatType, speaker: Atom | null, tts?: string) {
+    void speaker;
+    this.client?.toChat(html, type, tts);
   }
 
   // ---- speech ----
@@ -246,7 +247,8 @@ export class Mob extends Movable {
 
   /** We heard someone talk. Living overrides to deal with deafness, languages etc */
   hear(speaker: Atom, html: string, raw: string, language: string | null, radio: string | null) {
-    this.hearMessage(html, radio ? ChatType.Radio : ChatType.Say, radio ? null : speaker, radio ? undefined : raw);
+    void raw;
+    this.hearMessage(html, radio ? ChatType.Radio : ChatType.Say, radio ? null : speaker);
   }
 
   /** Do we understand this language */

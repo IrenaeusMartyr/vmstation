@@ -16,6 +16,7 @@ import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Clothing, Flashlight } from "./items";
 import { Human } from "../mobs/human";
+import { Living } from "../mobs/living";
 import { addMoodEvent } from "../mood";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -310,10 +311,10 @@ export class LawyersBadge extends Accessory {
     user.visibleMessage(`${e(user.name)} shows their attorney's badge.`, "<span class='notice'>You show your attorney's badge.</span>");
   }
   override onUniformEquip(_u: Under, user: Mob) {
-    (user as Mob & { bubbleIcon?: string }).bubbleIcon = "lawyer";
+    if (user instanceof Living) user.bubbleIcon = "lawyer";
   }
   override onUniformDropped(_u: Under, user: Mob) {
-    (user as Mob & { bubbleIcon?: string }).bubbleIcon = "default";
+    if (user instanceof Living) user.bubbleIcon = "default";
   }
 }
 

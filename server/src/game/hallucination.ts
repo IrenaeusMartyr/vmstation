@@ -17,6 +17,7 @@ import { registerType } from "../engine/registry";
 import { ChatType } from "@vmstation/shared";
 import { game } from "./hooks";
 import { Living } from "./mobs/living";
+import { createChatMessage, flickSpeechBubble } from "./runechat";
 import { Human, Carbon } from "./mobs/human";
 import { Observer } from "./mobs/observer";
 import { Effect } from "./effects/effects";
@@ -273,8 +274,11 @@ async function halChat(t: Living, forceRadio = false, specific?: string) {
   chosen = chosen.charAt(0).toUpperCase() + chosen.slice(1);
   chosen = chosen.replace(/%TARGETNAME%/g, name);
   const who = person!;
+  // The speech bubble without runechat, the line over them with it (the radio too)
+  if (!isRadio && t.client?.prefs.chatOnMap === false) flickSpeechBubble(who, "default0", [t]);
+  if (t.client && t.client.prefs.chatOnMap !== false) createChatMessage(t, who, () => chosen, who.speechSpan ? [who.speechSpan] : []);
   if (isRadio) t.hearMessage(`<span class='radio'><span class='name'>[Common] ${e(who.realName || who.name)}</span> <span class='message'>says, "${e(chosen)}"</span></span>`, ChatType.Radio, null);
-  else t.hearMessage(`<span class='game say'><span class='name'>${e(who.name)}</span> <span class='message'>says, "${e(chosen)}"</span></span>`, ChatType.Say, who, chosen);
+  else t.hearMessage(`<span class='game say'><span class='name'>${e(who.name)}</span> <span class='message'>says, "${e(chosen)}"</span></span>`, ChatType.Say, who);
 }
 
 /** message: a feeling, an itch, someone stashing contraband */

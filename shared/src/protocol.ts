@@ -127,10 +127,6 @@ export interface ChatMessage {
   /** pre-escaped html from the server. Server is responsible for escaping player text! */
   html: string;
   type: ChatType;
-  /** speaker atom id for runechat bubbles */
-  speaker?: number;
-  /** Plain text for the bubble */
-  bubble?: string;
   /** Read this out loud with the robot voice (AI/borg speech, AI announcements) */
   tts?: string;
 }
@@ -306,6 +302,8 @@ export const S2C = {
   notify: "notify",
   kicked: "kicked",
   fx: "fx",
+  /** A runechat message over an atom (RunechatPacket in the server's game/runechat.ts) */
+  runechat: "runechat",
   /** The hotkeys preference toggled: switch the macro set ({ hotkeys }) */
   macro: "macro",
 } as const;
@@ -334,6 +332,17 @@ export interface ClientColorStep {
   ms: number;
   /** SINE_EASING|EASE_OUT instead of linear */
   easeOut?: boolean;
+}
+
+/** A runechat message over an atom, for one listener (datums/chatmessage.dm) */
+export interface RunechatPacket {
+  target: number;
+  text: string;
+  /** The span's colour, or null where the speaker's name made no colour */
+  color: string | null;
+  classes: string[];
+  /** In deciseconds */
+  lifespan: number;
 }
 
 export interface FxPacket {

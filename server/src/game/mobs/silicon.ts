@@ -1546,7 +1546,7 @@ export class AI extends Silicon implements SpeechComposer {
     log(LogCategory.Game, `AI ${this.ckey} announced: ${text}`);
     for (const p of world.players) {
       if (p.inLobby || p.mob?.z !== this.z) continue;
-      p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, ChatType.Announce, undefined, undefined, text);
+      p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, ChatType.Announce, text);
     }
   }
 

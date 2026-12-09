@@ -21,7 +21,8 @@ test("hallucinations", async () => {
     return h;
   };
   const victim = human(10, 10);
-  victim.client = { sendSound: (s: any) => sounds.push(s), sendFx: () => {}, toChat: (m: string) => chat.push(m) };
+  const runechat: any[] = [];
+  victim.client = { sendSound: (s: any) => sounds.push(s), sendFx: () => {}, toChat: (m: string) => chat.push(m), send: (_k: string, d: any) => runechat.push(d), prefs: {} };
   victim.hearMessage = (html: string) => chat.push(html);
   victim.updateHud = () => {};
   const other = human(12, 10);
@@ -65,6 +66,7 @@ test("hallucinations", async () => {
   hal.hallucinate(victim, "chat");
   await new Promise((r) => setTimeout(r, 50));
   assert.ok(chat.some((m) => m.includes(other.name) || m.includes("[Common]")), `heard something: ${chat.join(" | ")}`);
+  assert.ok(runechat.length, "and saw it over their head");
   void far;
   // Let the slower ones play out (and fail loudly if they throw)
   await new Promise((r) => setTimeout(r, 15000));

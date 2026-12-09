@@ -1,5 +1,6 @@
 // talking. say, radio, ooc, looc, deadchat, adminhelp, asay. All the ways to yell at each other
 import { markHeardSpeech } from "./hearing";
+import { createChatMessage, flickSpeechBubble, sayTest, wantsRunechat } from "./runechat";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -602,13 +603,26 @@ export interface SpeechComposer {
   composeJob(speaker: Atom, language: string | null, raw: string, radioFreq: number): string;
 }
 
-/** lang_treat(): quoted if the listener knows the language, scrambled if not; a virtual speaker quotes as its source */
-function langTreat(listener: Movable, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null): string {
+/**
+ * lang_treat(): quoted if the listener knows the language, scrambled if not; a virtual speaker quotes as its source.
+ * Unquoted (for runechat), it's just the words
+ */
+function langTreat(listener: Movable, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null, noQuote = false): string {
   const quoter = (speaker instanceof Movable ? speaker.getSource() : null) ?? speaker;
   const understands = listener instanceof Mob ? listener.understands(language) : !language || !!listener.hasLanguage(language);
-  if (understands) return sayQuote(quoter, raw, spans, mode, listener instanceof Mob ? (escaped) => markHeardSpeech(listener, escaped) : undefined);
-  if (language) return sayQuote(quoter, scramble(raw, language), spans, mode);
+  if (understands) return noQuote ? raw : sayQuote(quoter, raw, spans, mode, listener instanceof Mob ? (escaped) => markHeardSpeech(listener, escaped) : undefined);
+  if (language) return noQuote ? scramble(raw, language) : sayQuote(quoter, scramble(raw, language), spans, mode);
   return "makes a strange sound.";
+}
+
+/**
+ * Hear()'s runechat check: the living who are awake and can hear, ghosts and imaginary friends, with it turned on
+ * (and on for things that aren't mobs, if it's one of those talking)
+ */
+function seesRunechat(M: Mob, speaker: Atom): boolean {
+  if (!wantsRunechat(M, speaker)) return false;
+  if (M instanceof Living) return M.stat !== Stat.Unconscious && M.canHear();
+  return M instanceof Observer || M.isType("/mob/camera/imaginary_friend");
 }
 
 // ---- speaking ----
@@ -712,7 +726,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   world.events.emit("modifySpeech", mob, out);
   message = args.uppercase ? out.text.toUpperCase() : out.text;
   if (!message || !message.trim()) return;
-  const speechSpan = (mob as Living & { speechSpan?: string | null }).speechSpan;
+  const speechSpan = mob.speechSpan;
   if (speechSpan && !spans.includes(speechSpan)) spans.push(speechSpan);
   if (language) for (const s of languageSpans(language)) if (!spans.includes(s)) spans.push(s);
   const R = mob as Living & Partial<RadioSpeaker>;
@@ -865,6 +879,8 @@ export function sendSpeech(speaker: Atom, message: string, range: number, spans:
     const far = eavesdropRange && Math.max(Math.abs(M.x - source.x), Math.abs(M.y - source.y)) > range && !theDead.has(M);
     hear(M, speaker, language, far ? eavesdropping : message, spans, mode);
   }
+  // The living's speech bubble, for those with runechat off
+  if (speaker instanceof Living) flickSpeechBubble(speaker, `${speaker.bubbleIcon}${sayTest(message)}`, listening);
   // Voice analyzers, parrots, pAIs, radios and holopads listen too
   world.events.emit("hear", speaker, message, language ?? "", mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? "whisper" : "say", range, source, spans, mode);
 }
@@ -874,6 +890,8 @@ export function sendSpeech(speaker: Atom, message: string, range: number, spans:
  * whoever said it: over the radio, the speaker behind it, or the AI's eye)
  */
 export function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null, radioFreq = 0) {
+  // Map text, before the message is changed for the chat
+  if (seesRunechat(M, speaker)) createChatMessage(M, speaker, (source) => langTreat(M, source, language, raw, spans, mode, true), spans);
   let heard = raw;
   // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears
   if (M !== speaker) {
@@ -901,7 +919,7 @@ export function hear(M: Mob, speaker: Atom, language: string | null, raw: string
   }
   // Silicons get read out with the robot voice
   const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
-  M.hearMessage(html, mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? ChatType.Whisper : ChatType.Say, speaker, heard, robot);
+  M.hearMessage(html, mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? ChatType.Whisper : ChatType.Say, speaker, robot);
 }
 
 /** The say entry point for any mob: the living go through living/say(); others just speak */

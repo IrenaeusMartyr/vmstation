@@ -56,6 +56,8 @@ export class Movable extends Atom {
   override type = "/atom/movable";
 
   anchored = false;
+  /** speech_span: the span this always talks in */
+  speechSpan: string | null = null;
   /** Deciseconds between steps. Mobs set this from their speed */
   moveDelay = 1;
   /** Last time (ms) we moved, used for glide timing */

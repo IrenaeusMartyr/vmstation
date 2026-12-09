@@ -119,6 +119,10 @@ export interface Preferences {
   /** enable_tips / tip_delay: examine tooltips on inventory items, and how long (milliseconds) before they show */
   enableTips: boolean;
   tipDelay: number;
+  /** chat_on_map, max_chat_length, see_chat_non_mob: runechat over speakers' heads, how long, and for things too */
+  chatOnMap: boolean;
+  maxChatLength: number;
+  seeChatNonMob: boolean;
   chatFontSize: number;
   theme: "dark" | "light";
   quirks: string[];
@@ -181,6 +185,9 @@ export function defaultPreferences(name: string): Preferences {
     preferredMap: null,
     enableTips: true,
     tipDelay: 500,
+    chatOnMap: true,
+    maxChatLength: 110,
+    seeChatNonMob: true,
     chatFontSize: 13,
     theme: "dark",
     quirks: [],
@@ -295,9 +302,9 @@ export class Player {
   }
 
   // ---- chat ----
-  toChat(html: string, type: ChatType = ChatType.Info, speaker?: number, bubble?: string, tts?: string) {
+  toChat(html: string, type: ChatType = ChatType.Info, tts?: string) {
     // to_chat(): line breaks become <br>, and a tab eight spaces
-    this.chatQueue.push({ html: html.replace(/\n/g, "<br>").replace(/\t/g, "&nbsp;".repeat(8)), type, speaker, bubble, tts });
+    this.chatQueue.push({ html: html.replace(/\n/g, "<br>").replace(/\t/g, "&nbsp;".repeat(8)), type, tts });
     if (this.chatQueue.length > 500) this.chatQueue.shift();
   }
 

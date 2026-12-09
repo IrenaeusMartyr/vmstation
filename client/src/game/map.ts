@@ -2,7 +2,7 @@
 // No movement prediction on purpose: the server is the boss, we just glide between tiles
 // smoothly like byond did. Clicks get pixel perfect hit testing like byond too
 import Phaser from "phaser";
-import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket } from "@vmstation/shared";
+import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, type StateDef } from "./icons";
 import { net } from "./net";
@@ -30,6 +30,24 @@ interface SpriteInfo {
   hidden?: boolean;
 }
 
+/** chatmessage.dm's timings (milliseconds), decay factors and sizes */
+const CHAT_MESSAGE_SPAWN_TIME = 200;
+const CHAT_MESSAGE_EOL_FADE = 700;
+const CHAT_MESSAGE_EXP_DECAY = 0.7;
+const CHAT_MESSAGE_HEIGHT_DECAY = 0.9;
+const CHAT_MESSAGE_APPROX_LHEIGHT = 11;
+const CHAT_MESSAGE_WIDTH = 96;
+
+/** A runechat message: how far it has been pushed up, and when it fades and goes */
+interface RuneMessage {
+  body: Phaser.GameObjects.Container;
+  offset: number;
+  approxLines: number;
+  scheduled: number;
+  eolComplete: number;
+  timer: Phaser.Time.TimerEvent | null;
+}
+
 interface AtomView {
   id: number;
   snap: AtomSnapshot;
@@ -40,7 +58,8 @@ interface AtomView {
   y: number;
   glide: { fx: number; fy: number; tx: number; ty: number; start: number; dur: number } | null;
   flick: { state: string; until: number } | null;
-  bubble: Phaser.GameObjects.Text[];
+  /** The runechat messages over it, oldest first (client.seen_messages for this atom) */
+  bubble: RuneMessage[];
   progress: { bar: Phaser.GameObjects.Graphics; start: number; dur: number } | null;
   /** A running transform animation (animate() on translate matrices) */
   animation?: Phaser.Tweens.TweenChain;
@@ -317,7 +336,10 @@ export class MapScene extends Phaser.Scene {
     this.indexAtom(v, false);
     for (const s of [...v.sprites, ...v.emissive]) this.animated.delete(s);
     for (const s of v.emissive) s.sprite.destroy();
-    for (const b of v.bubble) b.destroy();
+    for (const b of v.bubble) {
+      b.timer?.remove();
+      b.body.destroy();
+    }
     v.progress?.bar.destroy();
     v.container.destroy();
     this.atoms.delete(id);
@@ -462,7 +484,7 @@ export class MapScene extends Phaser.Scene {
           v.progress = null;
         }
       }
-      for (let i = 0; i < v.bubble.length; i++) v.bubble[i].setPosition(v.container.x, v.container.y - 22 - (v.bubble.length - 1 - i) * 12);
+      if (v.bubble.length) this.placeRunechat(v);
     }
     for (const info of this.animated) {
       if (!info.sprite.active || !info.def) {
@@ -963,32 +985,73 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  /** runechat. The little text over peoples heads */
-  speechBubble(id: number, text: string, color = "#ffffff") {
-    const v = this.atoms.get(id);
+  /**
+   * runechat (datums/chatmessage.dm): a message over the atom that fades in, pushes the older ones up and shortens
+   * their lives (more for each message and line above), then fades out
+   */
+  runechat(pkt: RunechatPacket) {
+    const v = this.atoms.get(pkt.target);
     if (!v) return;
-    const t = this.add.text(v.container.x, v.container.y - 22, text.length > 60 ? text.slice(0, 57) + "..." : text, {
-      fontFamily: "Verdana, sans-serif",
-      fontSize: "7px",
-      color,
-      stroke: "#000000",
-      strokeThickness: 2,
-      align: "center",
-      wordWrap: { width: 110 },
-      resolution: 4,
+    const has = (c: string) => pkt.classes.includes(c);
+    // skin.dmf's maptext style: 7px, outlined, centred; small and italics are 6px, the big ones and command headsets 8px
+    const size = has("small") || has("italics") ? 6 : has("big") || has("reallybig") || has("extremelybig") || has("command_headset") ? 8 : 7;
+    const bold = has("yell") || has("command_headset") || has("clown") || has("hypnophrase");
+    const classColor = has("greentext") ? "#00ff00" : has("redtext") ? "#ff0000" : has("clown") ? "#ff69bf" : has("his_grace") ? "#15d512" : has("hypnophrase") ? "#0d0d0d" : "#ffffff";
+    const radio = has("virtual-speaker");
+    const text = this.make.text({ x: 0, y: 0, add: false, text: radio ? `\u2002\u2002${pkt.text}` : pkt.text, style: {
+      fontFamily: "Verdana, sans-serif", fontSize: `${size}px`, fontStyle: bold ? "bold" : "normal", color: pkt.color ?? classColor,
+      stroke: "#000000", strokeThickness: 2, align: "center", wordWrap: { width: CHAT_MESSAGE_WIDTH }, lineSpacing: Math.round(size * 0.1), resolution: 4,
+    } }).setOrigin(0.5, 1);
+    const body = this.add.container(0, 0, [text]);
+    if (radio) {
+      // The radio icon in front of a message heard over the radio
+      void loadIcon("icons/UI_Icons/chat/chat_icons").then((meta) => {
+        const def = meta?.states.radio;
+        if (!meta || !def || !body.active) return;
+        // In the room left at the start of the first line
+        body.add(this.add.image(-text.width / 2, -text.height + 1, "icons/UI_Icons/chat/chat_icons", frameIndex(def, SOUTH, 0)).setOrigin(0, 0));
+      });
+    }
+    this.worldLayer.add(body);
+    body.setDepth(25000).setAlpha(0);
+    const mheight = text.height;
+    const msg: RuneMessage = { body, offset: 0, approxLines: Math.max(1, mheight / CHAT_MESSAGE_APPROX_LHEIGHT), scheduled: 0, eolComplete: 0, timer: null };
+    // Translate the existing messages upwards, and decay their timers
+    const now = this.time.now;
+    let idx = 1;
+    let combinedHeight = msg.approxLines;
+    for (const m of v.bubble) {
+      this.tweens.add({ targets: m, offset: m.offset + mheight, duration: CHAT_MESSAGE_SPAWN_TIME });
+      combinedHeight += m.approxLines;
+      if (!m.eolComplete) {
+        const remaining = (m.scheduled - now) * CHAT_MESSAGE_EXP_DECAY ** idx++ * CHAT_MESSAGE_HEIGHT_DECAY ** combinedHeight;
+        this.scheduleRunechat(v, m, now + remaining);
+      }
+    }
+    v.bubble.push(msg);
+    this.tweens.add({ targets: body, alpha: 1, duration: CHAT_MESSAGE_SPAWN_TIME });
+    this.scheduleRunechat(v, msg, now + pkt.lifespan * 100 - CHAT_MESSAGE_EOL_FADE);
+    this.placeRunechat(v);
+  }
+
+  /** enter_subsystem(): its end of life at this time, then gone once the fade is done */
+  private scheduleRunechat(v: AtomView, m: RuneMessage, at: number) {
+    m.timer?.remove();
+    m.scheduled = Math.max(at, this.time.now + 50);
+    m.timer = this.time.delayedCall(m.scheduled - this.time.now, () => {
+      // end_of_life()
+      m.eolComplete = m.scheduled + CHAT_MESSAGE_EOL_FADE;
+      this.tweens.add({ targets: m.body, alpha: 0, duration: CHAT_MESSAGE_EOL_FADE });
+      m.timer = this.time.delayedCall(CHAT_MESSAGE_EOL_FADE, () => {
+        m.body.destroy();
+        v.bubble = v.bubble.filter((b) => b !== m);
+      });
     });
-    this.worldLayer.add(t);
-    t.setOrigin(0.5, 1).setDepth(25000);
-    v.bubble.push(t);
-    if (v.bubble.length > 3) v.bubble.shift()!.destroy();
-    // The original runechat lingered way too long (issue list). 3.5s + a bit per character, capped
-    const life = Math.min(7000, 3500 + text.length * 40);
-    this.time.delayedCall(life, () => {
-      this.tweens.add({ targets: t, alpha: 0, duration: 300, onComplete: () => {
-        t.destroy();
-        v.bubble = v.bubble.filter((b) => b !== t);
-      } });
-    });
+  }
+
+  /** Each message sits 95% of a tile up from the atom's bottom, plus however far the newer ones pushed it */
+  private placeRunechat(v: AtomView) {
+    for (const m of v.bubble) m.body.setPosition(v.container.x, v.container.y + TILE / 2 - TILE * 0.95 - m.offset);
   }
 
   // ---- clicking ----

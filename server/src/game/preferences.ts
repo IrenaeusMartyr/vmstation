@@ -17,6 +17,7 @@ import { db } from "../database/db";
 import { JoblessRole, S2C } from "@vmstation/shared";
 import { toggleQuirk, quirkMenuData } from "./quirks";
 import { maplist, defaultMap } from "./map_config";
+import { CHAT_MESSAGE_MAX_LENGTH } from "./runechat";
 
 /** AGE_MIN and AGE_MAX: the youngest and oldest a character can be */
 export const AGE_MIN = 17;
@@ -165,6 +166,10 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   if (typeof raw.ghostOrbit === "string" && GHOST_ORBITS.includes(raw.ghostOrbit)) prefs.ghostOrbit = raw.ghostOrbit;
   if (raw.ghostAccs === "full" || raw.ghostAccs === "dir" || raw.ghostAccs === "none") prefs.ghostAccs = raw.ghostAccs;
   if (raw.ghostOthers === "their" || raw.ghostOthers === "default" || raw.ghostOthers === "simple") prefs.ghostOthers = raw.ghostOthers;
+  if (raw.chatOnMap === true || raw.chatOnMap === false) prefs.chatOnMap = raw.chatOnMap;
+  if (raw.seeChatNonMob === true || raw.seeChatNonMob === false) prefs.seeChatNonMob = raw.seeChatNonMob;
+  // clamp(desiredlength, 1, CHAT_MESSAGE_MAX_LENGTH)
+  if (typeof raw.maxChatLength === "number" && Number.isFinite(raw.maxChatLength)) prefs.maxChatLength = Math.max(1, Math.min(CHAT_MESSAGE_MAX_LENGTH, raw.maxChatLength));
   for (const k of ["ghostHud", "inquisitiveGhost", "ghostEars", "ghostSight", "ghostWhispers", "ghostRadio", "ghostPda", "deathrattle", "arrivalrattle"] as const) {
     if (typeof raw[k] === "boolean") prefs[k] = raw[k] as boolean;
   }

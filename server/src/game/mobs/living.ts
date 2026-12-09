@@ -127,6 +127,8 @@ export class Living extends Mob {
 
   /** has_limbs: arms and legs to brace against walls when the wind blows */
   hasLimbs = false;
+  /** bubble_icon: what icon the mob uses for speech bubbles */
+  bubbleIcon = "default";
   override type = "/mob/living";
 
   maxHealth = 100;

@@ -290,7 +290,7 @@ export class Radio extends Item implements UIHost {
 
   /** talk_into() */
   override talkInto(M: Atom, message: string, channel: string | number | null = null, spans: string[] | null = null, language: string | null = null): number {
-    spans ??= M instanceof Movable && (M as Movable & { speechSpan?: string | null }).speechSpan ? [(M as Movable & { speechSpan: string }).speechSpan] : [];
+    spans ??= M instanceof Movable && M.speechSpan ? [M.speechSpan] : [];
     language ??= M instanceof Movable ? M.defaultLanguage() : null;
     this.talkIntoImpl(M, message, channel, [...spans], language);
     return ITALICS | REDUCE_RANGE;

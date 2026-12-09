@@ -26,7 +26,7 @@ test("speech", async () => {
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const heardBy = (m: any) => {
     const lines: string[] = [];
-    m.client = { toChat: (h: string) => lines.push(h), sendSound() {}, queueHud() {}, openWindow() {}, updateWindow() {}, setViewRange() {}, sendFx() {}, muted: 0, prefs: {} };
+    m.client = { toChat: (h: string) => lines.push(h), send() {}, sendSound() {}, queueHud() {}, openWindow() {}, updateWindow() {}, setViewRange() {}, sendFx() {}, muted: 0, prefs: {} };
     m.hearMessage = (h: string) => lines.push(h);
     return lines;
   };
