@@ -56,6 +56,7 @@ import "./machinery/autolathe";
 import "./machinery/lights";
 import "./machinery/stasis";
 import "./items/items";
+import "./items/multitool";
 import "./items/chronosuit";
 import "./items/his_grace";
 import "./items/storage";

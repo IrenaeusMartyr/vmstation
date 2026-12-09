@@ -1,6 +1,7 @@
 // Personal AIs (silicon/pai): a ghost volunteers a personality (SSpai), which is downloaded into a pAI card. The
 // pAI imprints on a master, spends its RAM on software through the pAI OS window, and can project a small
 // holographic chassis to walk around in.
+import { WIRE_RX, WIRE_TX } from "../wires";
 import { MobHolder } from "./drone";
 import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
@@ -212,11 +213,11 @@ export class PaiCard extends Item {
       if (href.toggle_transmit || href.toggle_receive) {
         // It can't be both, so if it's not transmitting it must be receiving
         const transmitting = !!href.toggle_transmit;
+        const transmitHolder = transmitting ? WIRE_TX : WIRE_RX;
         if (transmitting) pai.canTransmit = !pai.canTransmit;
-        else {
-          pai.canReceive = !pai.canReceive;
-          if (pai.radio) pai.radio.listening = pai.canReceive;
-        }
+        else pai.canReceive = !pai.canReceive;
+        // wires.cut() toggles cut and uncut
+        pai.radio?.wires?.cut(transmitHolder);
         const enabled = transmitting ? pai.canTransmit : pai.canReceive;
         user.toChat(`<span class='warning'>You ${enabled ? "enable" : "disable"} your pAI's ${transmitting ? "outgoing" : "incoming"} radio transmissions!</span>`);
         pai.toChat(`<span class='warning'>Your owner has ${enabled ? "enabled" : "disabled"} your ${transmitting ? "outgoing" : "incoming"} radio transmissions!</span>`);
@@ -302,8 +303,6 @@ export class Pai extends Silicon {
   }
   /** UnarmedAttack(): nothing, rather than the default attack_animal() */
   override unarmedAttack(_A: Atom, _proximity: boolean) {}
-  protected override radioType = "/obj/item/radio/headset/silicon/pai";
-  protected override radioAllChannels = false;
 
   /** Used as currency to purchase software */
   ram = 100;
@@ -411,10 +410,6 @@ export class Pai extends Silicon {
 
   override binarycheck() {
     return false;
-  }
-
-  override canRadioTransmit() {
-    return this.canTransmit;
   }
 
   override restrained() {

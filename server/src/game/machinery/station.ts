@@ -16,7 +16,8 @@ import { Door, PodDoor, Windoor, MACHINE_ELECTRIFIED_PERMANENT, MACHINE_NOT_ELEC
 import { WIRE_BOLTS } from "../wires";
 import { Airlock } from "./airlock";
 import { Structure, Closet } from "../objects/structures";
-import { Radio, FREQS } from "../radio";
+import type { Radio } from "../radio";
+import { FREQ_SECURITY } from "../communications";
 import { PortaTurret, TURRET_LETHAL, TURRET_STUN } from "./turrets";
 import { Trait } from "../../engine/traits";
 import { ghostize } from "../mobs/observer";
@@ -454,8 +455,8 @@ export class DoorTimer extends Machinery implements UIHost {
   timerEnd(forced = false) {
     if (this.stat & (NOPOWER | BROKEN)) return false;
     if (!forced && this.radio) {
-      this.radio.frequency = FREQS.Security;
-      this.radio.talkInto(this, "Timer has expired. Releasing prisoner.", null, "galactic_common");
+      this.radio.setFrequency(FREQ_SECURITY);
+      this.radio.talkInto(this, "Timer has expired. Releasing prisoner.", FREQ_SECURITY);
     }
     this.timing = false;
     this.activationTime = null;

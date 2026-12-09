@@ -73,13 +73,6 @@ export class BlobMob extends HostileAnimal {
     return false;
   }
 
-  /** :b goes to blob telepathy */
-  talkIntoRadio(text: string, key: string): boolean {
-    if (key !== "binary") return false;
-    this.blobChat(text);
-    return true;
-  }
-
   blobChat(msg: string) {
     const rendered = `<font color="#EE4000"><b>[Blob Telepathy] ${e(this.realName)}</b> ${e(this.verbFor(msg))}, "${e(msg)}"</font>`;
     sendBlobTelepathy(rendered, this);

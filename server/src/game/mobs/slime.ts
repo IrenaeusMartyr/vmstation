@@ -500,9 +500,11 @@ export class Slime extends SimpleAnimal {
     }
   }
 
-  /** someone talked near us: remember the last thing said (speech_buffer) */
-  heardSpeech(speaker: Atom, text: string) {
-    if (speaker instanceof Mob && speaker !== this) this.speechBuffer = [speaker, text.toLowerCase()];
+  /** Hear(): a friend talked near us (not over the radio): remember the last thing they said (speech_buffer) */
+  heardSpeech(speaker: Atom, text: string, _language: string | null, radioFreq = 0) {
+    if (speaker !== this && !radioFreq && !this.stat) {
+      if (speaker instanceof Mob && this.friends.has(speaker)) this.speechBuffer = [speaker, text.toLowerCase()];
+    }
   }
 
   handleSpeech() {

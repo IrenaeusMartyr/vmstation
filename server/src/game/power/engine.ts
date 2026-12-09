@@ -26,7 +26,7 @@ import { GasMixture, T0C } from "../atmos/gas";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { SimpleAnimal } from "../mobs/simple";
-import { broadcast, FREQS, Radio } from "../radio";
+import type { EncryptionKey, Radio } from "../radio";
 import { radiationPulse } from "../radiation";
 import { beam } from "../effects/beam";
 import { doSparks, Effect } from "../effects/effects";
@@ -142,6 +142,9 @@ export class Supermatter extends PowerMachine {
   configBulletEnergy = 2;
   configHallucinationPower = 0.1;
   radio: Radio | null = null;
+  radioKey = "/obj/item/encryptionkey/headset_eng";
+  engineeringChannel = "Engineering";
+  commonChannel: string | null = null;
   hasBeenPowered = false;
   hasReachedEmergency = false;
   takesDamage = true;
@@ -169,9 +172,10 @@ export class Supermatter extends PowerMachine {
     this.iconState = this.baseIconState;
     SSair.atmosMachinery.add(this);
     this.countdownTimer = this.addTimer(() => (this.countdown = startCountdown(this, (a) => `${Math.round((a as Supermatter).getIntegrity())}%`, { color: "#00ff80", size: 1 })), 0, TimerFlag.Stoppable);
-    this.radio = world.spawn<Radio>("/obj/item/radio", null);
-    this.radio.forceMove(this);
-    this.radio.channels.Engineering = true;
+    this.radio = world.spawn<Radio>("/obj/item/radio", this);
+    this.radio.keyslot = world.spawn<EncryptionKey>(this.radioKey, null);
+    this.radio.listening = false;
+    this.radio.recalculateChannels();
     investigateLog(this, "has been created.", InvestigateSubject.Supermatter);
     if (this.isMainEngine) mainSupermatterEngine = this;
     this.soundloop = new LoopingSound("/datum/looping_sound/supermatter", [this], true);
@@ -222,9 +226,9 @@ export class Supermatter extends PowerMachine {
   integrity() {
     return Math.round(this.getIntegrity());
   }
-  /** radio.talk_into(): null channel is common */
+  /** radio.talk_into() on the engineering channel, or the common channel (null: the radio's own frequency) */
   smSay(msg: string, engineering: boolean) {
-    if (this.radio) broadcast(this.radio, this, msg, "galactic_common", engineering ? FREQS.Engineering : FREQS.Common);
+    this.radio?.talkInto(this, msg, engineering ? this.engineeringChannel : this.commonChannel);
   }
 
   override buildOverlays() {

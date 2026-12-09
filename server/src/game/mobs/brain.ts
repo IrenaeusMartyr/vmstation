@@ -10,14 +10,15 @@ import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Living, HEALTH_THRESHOLD_DEAD } from "./living";
 import { EMOTE_HOOKS } from "../emotes";
-import { gibberish } from "../machinery/telecomms";
-import { prob } from "../util";
-import { Radio, broadcast } from "../radio";
+import { gibberish, prob } from "../util";
+import type { Radio } from "../radio";
+import { ITALICS, REDUCE_RANGE } from "../../engine/item";
+import { livingRadio, MODE_HEADSET } from "../speech";
 
 /** The container a brain mob can be in: an MMI (or positronic brain) */
 export interface BrainContainer extends Atom {
   brain: (Atom & { brainDeath: boolean }) | null;
-  radio: (Atom & { on: boolean }) | null;
+  radio: Radio | null;
   /** The exosuit the MMI pilots, if any */
   mecha: Atom | null;
   updateIcon(): void;
@@ -165,12 +166,17 @@ export class BrainMob extends Living {
     }
     super.say(message);
   }
-  /** radio(): the headset key goes through the MMI's radio */
-  talkIntoRadio(text: string, key: string, language: string): boolean {
-    const R = this.container?.radio;
-    if (key !== "Common" || !(R instanceof Radio) || !R.on) return false;
-    broadcast(R, this, text, language, R.frequency);
-    return true;
+  /** brain/radio(): the headset key goes through the MMI's radio */
+  radioSay(message: string, mode: string | null, spans: string[], language: string | null): number {
+    if (mode === MODE_HEADSET && this.container?.isType("/obj/item/mmi")) {
+      const R = this.container;
+      if (R.radio) {
+        R.radio.talkInto(this, message, null, null, language);
+        return ITALICS | REDUCE_RANGE;
+      }
+      return 0;
+    }
+    return livingRadio(this, message, mode, spans, language);
   }
 }
 

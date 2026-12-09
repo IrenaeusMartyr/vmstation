@@ -270,13 +270,6 @@ export class Drone extends SimpleAnimal {
     return true;
   }
 
-  /** The :b binary mode goes to the drone network */
-  talkIntoRadio(text: string, key: string): boolean {
-    if (key !== "binary") return false;
-    this.droneChat(text);
-    return true;
-  }
-
   // ---- verbs ----
   /** check_laws() */
   checkLaws() {

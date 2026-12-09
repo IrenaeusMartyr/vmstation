@@ -509,8 +509,8 @@ export class RadioImplant extends Implant implements InternalRadio {
     radio.subspaceTransmission = this.subspaceTransmission;
     radio.canhearRange = 0;
     const key = typePath(this.radioKey);
-    if (key) radio.keyslot = world.spawn<EncryptionKey>(key, radio);
-    radio.recalcChannels();
+    if (key) radio.keyslot = world.spawn<EncryptionKey>(key, null);
+    radio.recalculateChannels();
     this.radio = radio;
   }
   override activate(cause?: unknown) {

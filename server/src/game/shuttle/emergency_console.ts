@@ -12,8 +12,7 @@ import { minorAnnounce, messageAdmins } from "../announce";
 import { ACCESS } from "../access";
 import type { UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
-import { gibberish } from "../machinery/telecomms";
+import { gibberish, pick } from "../util";
 import { randomName } from "../mobs/human";
 import { JOBS } from "../jobs";
 

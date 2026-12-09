@@ -7,7 +7,7 @@ import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living, type ScreenAlert } from "./living";
 import { Mob, Stat, Intent, inRange, type ClickParams } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
-import { distance, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG, type Movable } from "../../engine/movable";
+import { distance, Movable, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { SiliconCamera } from "../items/photography";
 import { escapeHtml } from "../../engine/atom";
@@ -25,7 +25,12 @@ import { pick, prob, rand } from "../util";
 import { namesFile } from "../strings";
 import { registerUI, openUI, type UIHost } from "../ui";
 import { doSparks } from "../effects/effects";
-import { Radio, broadcast, FREQS } from "../radio";
+import type { Radio } from "../radio";
+import type { Multitool } from "../items/multitool";
+import type { SpeechComposer } from "../speech";
+import { RADIO_CHANNELS } from "../communications";
+import { livingRadio, MODE_ROBOT } from "../speech";
+import { ITALICS, REDUCE_RANGE } from "../../engine/item";
 import { cameranet, USE_STATIC_NONE, USE_STATIC_OPAQUE, type CameraChunk } from "../silicon/cameranet";
 import { Camera } from "../machinery/camera";
 import { prompts } from "../input";
@@ -454,57 +459,33 @@ export class Silicon extends Living {
     return [{ name: "Status", lines }];
   }
 
-  /** The built-in radio's type, created in Initialize */
-  protected radioType = "/obj/item/radio/headset/silicon/ai";
-  /** Whether the built-in radio is wired for station-wide silicon channel access */
-  protected radioAllChannels = true;
-
   override initialize() {
     super.initialize();
-    this.radio = world.spawn<Radio>(this.radioType, null);
-    this.radio.forceMove(this);
-    if (this.radioAllChannels) for (const ch of Object.keys(FREQS)) if (ch !== "Syndicate" && ch !== "CentCom") this.radio.channels[ch] = true;
+    // The radio var is a type path, made into the radio here
+    const path = (resolvedVars(this.type).radio as { $type?: string } | string | null | undefined) ?? null;
+    const radioPath = typeof path === "string" ? path : path?.$type ?? null;
+    if (radioPath) this.radio = world.spawn<Radio>(radioPath, this);
   }
 
-  /** binarycheck(): whether this silicon speaks and hears the binary channel */
+  /** binarycheck(): silicons speak and hear binary */
   binarycheck() {
     return true;
   }
 
-  /** Whether the radio's transmit wire is intact */
-  canRadioTransmit() {
-    return true;
-  }
-
-  /** ; and :e go out over the built in radio */
-  talkIntoRadio(text: string, key: string, language: string): boolean {
-    if (!this.radio) return false;
-    if (this instanceof AI && key !== "binary") {
-      // ai/radio(): nothing while depowered; the card's switch turns the transmitter off
-      if (this.incapacitated()) return false;
-      if (!this.radioEnabled) {
-        this.toChat("<span class='danger'>Your radio transmitter is offline!</span>");
-        return false;
+  /** silicon/radio(): the robot mode and the channels go out over the built-in radio */
+  radioSay(message: string, mode: string | null, spans: string[], language: string | null): number {
+    const r = livingRadio(this, message, mode, spans, language);
+    if (r !== 0) return r;
+    if (mode === MODE_ROBOT) {
+      this.radio?.talkInto(this, message, null, spans, language);
+      return REDUCE_RANGE;
+    } else if (mode !== null && mode in RADIO_CHANNELS) {
+      if (this.radio) {
+        this.radio.talkInto(this, message, mode, spans, language);
+        return ITALICS | REDUCE_RANGE;
       }
     }
-    if (key === "binary") {
-      if (!this.binarycheck()) return false;
-      this.binarySay(text);
-      return true;
-    }
-    if (!this.canRadioTransmit()) return false;
-    const ch = key === "Common" || key === "department" || key.endsWith("ear") ? "Common" : key;
-    if (ch !== "Common" && !this.radio.channels[ch]) return false;
-    broadcast(this.radio, this, text, language, FREQS[ch] ?? FREQS.Common);
-    return true;
-  }
-
-  /** :b binary chat between silicons */
-  binarySay(text: string) {
-    for (const p of world.players) {
-      if ((p.mob as (Mob & { binarycheck?(): boolean }) | null)?.binarycheck?.() || p.mob?.isType("/mob/dead")) p.toChat(`<span class='binarysay'><b>Robotic Talk, ${escapeHtml(this.name)}</b> states, "${escapeHtml(text)}"</span>`, ChatType.Radio);
-    }
-    log(LogCategory.Say, `BINARY ${this.ckey}/${this.name}: ${text}`);
+    return 0;
   }
 }
 
@@ -584,7 +565,33 @@ export class AIEye extends Mob {
 /** GLOB.aiEyes */
 export const aiEyes = new Set<AIEye>();
 
-export class AI extends Silicon {
+export class AI extends Silicon implements SpeechComposer {
+  /** ai/radio(): nothing while incapacitated or with the transmitter off. It never says how much went over the
+   *  radio, so the AI is always heard out loud as well */
+  override radioSay(message: string, mode: string | null, spans: string[], language: string | null): number {
+    if (this.incapacitated()) return 0;
+    // AI cannot speak if radio is disabled (via intellicard) or depowered
+    if (!this.radioEnabled) {
+      this.toChat("<span class='danger'>Your radio transmitter is offline!</span>");
+      return 0;
+    }
+    super.radioSay(message, mode, spans, language);
+    return 0;
+  }
+
+  /** compose_track_href(): a link to track whoever it hears */
+  composeTrackHref(speaker: Atom, namepart: string): string {
+    const M = speaker instanceof Movable ? speaker.getSource() : null;
+    if (M) return `<a href='#' data-action='ui' data-ui='ai' data-act='track' data-name='${namepart}'>`;
+    return "";
+  }
+
+  /** compose_job(): the speaker's job over the radio, and the end of the tracking link */
+  composeJob(speaker: Atom, _language: string | null, _raw: string, radioFreq: number): string {
+    const S = speaker instanceof Movable ? speaker : null;
+    return `${radioFreq ? ` (${S?.getJob() ?? ""})` : ""}${S?.getSource() ? "</a>" : ""}`;
+  }
+
   /** flash_act(): no eyes, no flashing */
   override flashAct(): boolean {
     return false;
@@ -602,6 +609,8 @@ export class AI extends Silicon {
   controlDisabled = false;
   /** Carded: no radio unless the card lets you */
   radioEnabled = true;
+  /** aiMulti: the multitool it links telecomms machines with */
+  aiMulti: Multitool | null = null;
   /** The malf module that lets it seize any exosuit */
   canDominateMechs = false;
   /** The exosuit whose onboard computer it was uploaded to */
@@ -681,6 +690,7 @@ export class AI extends Silicon {
     this.icon = this.core.startsWith("llm:") ? "icons/vm/ai_llm" : "icons/mob/ai";
     this.createEye();
     this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/ai_camera", this);
+    this.aiMulti = world.spawn<Multitool>("/obj/item/multitool", this);
     this.sight = 16 | 8 | 4;
     this.updateIcon();
     this.addAction({ id: "deploy_shell", name: "Deploy to AI Shell", icon: "icons/mob/actions/actions_AI", state: "ai_shell", use: () => world.events.emit("aiDeployShell", this, null) });

@@ -100,14 +100,29 @@ registerWindow("airalarm", (c) => {
   );
 });
 
+// tgui Radio: the frequency (unless locked), the microphone and speaker, the loud voice, subspace and the key's channels
 registerWindow("radio", (c) => {
   const d = c.data;
-  const f = h("input", { type: "number", min: "144.1", max: "148.9", step: "0.2", value: (d.frequency / 10).toFixed(1), style: "width:70px", "data-key": "f" }) as HTMLInputElement;
-  f.addEventListener("change", () => c.act("frequency", { value: Math.round(Number(f.value) * 10) }));
+  const fmt = (f: number) => `${Math.floor(f / 10)}.${f % 10}`;
+  const freq = d.freqlock
+    ? h("span", { class: "good" }, fmt(d.frequency))
+    : h("span", null,
+      h("button", { onclick: () => c.act("frequency", { adjust: -1 }) }, "-"),
+      h("button", { onclick: () => c.act("frequency", { adjust: -0.2 }) }, "−"),
+      h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("frequency", { tune: "input" }); } }, ` ${fmt(d.frequency)} `),
+      h("button", { onclick: () => c.act("frequency", { adjust: 0.2 }) }, "+"),
+      h("button", { onclick: () => c.act("frequency", { adjust: 1 }) }, "+"));
+  const toggles = [
+    h("button", { class: d.listening ? "selected" : "", onclick: () => c.act("listen") }, d.listening ? "Speaker on" : "Speaker off"),
+    h("button", { class: d.broadcasting ? "selected" : "", onclick: () => c.act("broadcast") }, d.broadcasting ? "Microphone on" : "Microphone off"),
+  ];
+  if (d.command) toggles.push(h("button", { class: d.useCommand ? "selected" : "", onclick: () => c.act("command") }, `High volume ${d.useCommand ? "ON" : "OFF"}`));
+  if (d.subspaceSwitchable) toggles.push(h("button", { class: d.subspace ? "selected" : "", onclick: () => c.act("subspace") }, `Subspace Tx ${d.subspace ? "ON" : "OFF"}`));
+  const channels = Object.keys(d.channels ?? {});
   c.body.append(
-    h("div", { class: "row" }, "Frequency: ", f, d.freqName ? h("span", { class: "dim" }, ` (${d.freqName})`) : null),
-    h("div", { class: "row" }, h("button", { class: d.broadcasting ? "selected" : "", onclick: () => c.act("broadcast") }, `Microphone: ${d.broadcasting ? "on" : "off"}`), h("button", { class: d.listening ? "selected" : "", onclick: () => c.act("listen") }, `Speaker: ${d.listening ? "on" : "off"}`)),
-    d.channels.length ? h("div", { class: "section" }, h("h3", null, "Channels"), ...d.channels.map((ch: any) => h("div", { class: "row" }, h("button", { class: ch.on ? "selected" : "", onclick: () => c.act("channel", { channel: ch.name }) }, ch.on ? "On" : "Off"), ch.name))) : "",
+    h("div", { class: "row" }, "Frequency: ", freq),
+    h("div", { class: "row" }, "Audio: ", ...toggles),
+    channels.length ? h("div", { class: "section" }, h("h3", null, "Channels"), ...channels.map((ch) => h("div", { class: "row" }, h("button", { class: d.channels[ch] ? "selected" : "", onclick: () => c.act("channel", { channel: ch }) }, d.channels[ch] ? "On" : "Off"), ` ${ch}`))) : "",
   );
 });
 
@@ -690,32 +705,6 @@ registerWindow("botcontrol", (c) => {
   for (const [id, label, val] of d.settings as [string, string, boolean | string][]) s.append(h("div", { class: "row" }, `${label}: `, h("button", { class: val === true ? "selected" : "", onclick: () => c.act("setting", { id }) }, typeof val === "boolean" ? (val ? "Yes" : "No") : val)));
   if (d.silicon) s.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("hack") }, d.hacked ? "Reset programming" : "Hack bot")));
   c.body.append(s);
-});
-
-// Telecomms: a machine's multitool menu, the network monitor and the server log browser
-registerWindow("tcommsmachine", (c) => {
-  const d = c.data;
-  const f = h("input", { type: "number", step: "0.2", min: "120.1", max: "159.9", style: "width:70px", "data-key": "nf" }) as HTMLInputElement;
-  c.body.append(h("div", { class: "section" },
-    h("div", { class: "row" }, "Power: ", h("button", { class: d.toggled ? "selected" : "", onclick: () => c.act("toggle") }, d.toggled ? "On" : "Off"), d.toggled && !d.on ? h("span", { class: "bad" }, " (no power / damaged)") : ""),
-    h("div", null, `Network: ${d.network} | Traffic: ${d.traffic}`),
-    h("div", null, `Linked: ${d.links.join(", ") || "nothing"}`)),
-    h("div", { class: "section" }, h("h3", null, "Filtering frequencies"),
-      d.freqs.length ? h("div", null, ...d.freqs.map((x: string) => h("span", null, `${x} `, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("delfreq", { value: x }); } }, "[x]"), " "))) : h("div", { class: "dim" }, "None (listening to everything)"),
-      h("div", { class: "row" }, f, h("button", { onclick: () => c.act("addfreq", { value: Number(f.value) }) }, "Add"))));
-});
-registerWindow("tcommsmonitor", (c) => {
-  const d = c.data;
-  const net = h("input", { "data-key": "net", value: d.network, style: "width:120px" }) as HTMLInputElement;
-  c.body.append(h("div", { class: "row" }, "Network: ", net, h("button", { onclick: () => c.act("network", { value: net.value }) }, "Probe")));
-  if (!d.machines.length) c.body.append(h("div", { class: "dim" }, "No machines found on that network."));
-  for (const m of d.machines) c.body.append(h("div", { class: "section" }, h("b", { class: m.on ? "good" : "bad" }, `${m.name} `), h("span", { class: "dim" }, `[${m.kind}] ${m.on ? "online" : "OFFLINE"}`), h("div", { class: "dim" }, `Frequencies: ${m.freqs} | Traffic: ${m.traffic}`), h("div", { class: "dim" }, `Links: ${m.links.join(", ")}`)));
-});
-registerWindow("tcommslogs", (c) => {
-  const d = c.data;
-  c.body.append(h("div", { class: "row" }, ...d.servers.map((s: any) => h("button", { class: d.selected?.name === s.name ? "selected" : "", onclick: () => c.act("select", { id: s.id }) }, `${s.name} (${s.traffic})`))));
-  if (!d.selected) return void c.body.append(h("div", { class: "dim" }, "Select a server."));
-  for (const e of d.selected.logs) c.body.append(h("div", { class: "section" }, h("span", { class: "dim" }, `[${e.time}] ${(e.freq / 10).toFixed(1)} `), e.corrupt ? h("span", { class: "bad" }, "Corrupt File: ") : "", h("b", null, `${e.name} (${e.job}): `), e.message));
 });
 
 // Photos: the server sends what everything looked like, we paint it

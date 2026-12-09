@@ -17,7 +17,10 @@ import { SimpleAnimal } from "../simple";
 import { Living } from "../living";
 import { Carbon, Human } from "../human";
 import { Cyborg } from "../silicon";
-import { Radio, EncryptionKey, broadcast, FREQS } from "../../radio";
+import { Radio, EncryptionKey, Headset } from "../../radio";
+import { RADIO_CHANNELS } from "../../communications";
+import { livingRadio, MODE_DEPARTMENT, MODE_HEADSET } from "../../speech";
+import { ITALICS, REDUCE_RANGE } from "../../../engine/item";
 import { RADIO_KEYS } from "../../speech";
 import { DATA } from "../../../config";
 import { readJson } from "../../../util/json";
@@ -121,32 +124,33 @@ export class Parrot extends SimpleAnimal {
   }
 
   /** Hear(): half of what others say goes in the buffer; only a tenth of what comes over the radio */
-  heardSpeech(speaker: Atom, text: string) {
-    this.learnPhrase(speaker, text, false);
-  }
-  heardRadio(speaker: Atom, text: string) {
-    this.learnPhrase(speaker, text, true);
-  }
-  private learnPhrase(speaker: Atom, rawMessage: string, radio: boolean) {
-    if (speaker === this || !prob(50)) return;
-    if (radio && !prob(10)) return;
-    if (this.speechBuffer.length >= 500) this.speechBuffer.splice(this.speechBuffer.indexOf(pick(this.speechBuffer)), 1);
-    if (!this.speechBuffer.includes(rawMessage)) this.speechBuffer.push(rawMessage);
-  }
-
-  /** radio(): a channel key goes out on the headset, the rest said under its breath */
-  override say(message: string) {
-    const m = /^[:.](\w)\s*(.*)$/.exec(message);
-    if (m && this.ears) {
-      const channel = RADIO_KEYS[m[1].toLowerCase()];
-      const freq = channel ? FREQS[channel] : undefined;
-      if (freq) {
-        super.say(m[2]);
-        broadcast(this.ears, this, m[2], "galactic_common", freq);
-        return;
+  heardSpeech(speaker: Atom, rawMessage: string, _language: string | null, radioFreq = 0) {
+    // Dont imitate ourselves
+    if (speaker !== this && prob(50)) {
+      if (!radioFreq || prob(10)) {
+        if (this.speechBuffer.length >= 500) this.speechBuffer.splice(this.speechBuffer.indexOf(pick(this.speechBuffer)), 1);
+        if (!this.speechBuffer.includes(rawMessage)) this.speechBuffer.push(rawMessage);
       }
     }
-    super.say(m ? m[2] : message);
+  }
+
+  /** parrot/radio(): literally copied from human/radio() */
+  radioSay(message: string, mode: string | null, spans: string[], language: string | null): number {
+    const r = livingRadio(this, message, mode, spans, language);
+    if (r !== 0) return r;
+    switch (mode) {
+      case MODE_HEADSET:
+        this.ears?.talkInto(this, message, null, spans, language);
+        return ITALICS | REDUCE_RANGE;
+      case MODE_DEPARTMENT:
+        this.ears?.talkInto(this, message, mode, spans, language);
+        return ITALICS | REDUCE_RANGE;
+    }
+    if (mode !== null && mode in RADIO_CHANNELS && this.ears) {
+      this.ears.talkInto(this, message, mode, spans, language);
+      return ITALICS | REDUCE_RANGE;
+    }
+    return 0;
   }
 
   // ---- the inventory window (show_inv) ----
@@ -198,7 +202,7 @@ export class Parrot extends SimpleAnimal {
       this.ears = item;
       user.toChat(`<span class='notice'>You fit the headset onto ${e(this.name)}.</span>`);
       this.availableChannels = Object.keys(item.channels).map((ch) => CHANNEL_TOKENS[ch]).filter((t): t is string => !!t);
-      if ([item.keyslot, item.keyslot2].some((k) => k instanceof EncryptionKey && k.translateBinary)) this.availableChannels.push(":b");
+      if (item instanceof Headset && [item.keyslot, item.keyslot2].some((k) => k instanceof EncryptionKey && k.translateBinary)) this.availableChannels.push(":b");
       return true;
     }
     return false;

@@ -18,7 +18,10 @@ import { SimpleAnimal } from "../simple";
 import { Living } from "../living";
 import { Machinery } from "../../machinery/machinery";
 import { Door } from "../../machinery/doors";
-import { Radio, EncryptionKey, FREQS, broadcast } from "../../radio";
+import type { Radio, EncryptionKey } from "../../radio";
+import { RADIO_CHANNELS } from "../../communications";
+import { livingRadio, MODE_DEPARTMENT, MODE_HEADSET } from "../../speech";
+import { REDUCE_RANGE } from "../../../engine/item";
 import { JOBS } from "../../jobs";
 import { ACCESS, allStationAccess } from "../../access";
 import { hideUnderfloor } from "../../atmos/machines";
@@ -284,7 +287,7 @@ export abstract class Bot extends SimpleAnimal {
     this.radio.subspaceTransmission = true;
     // Anything greater would have the bot broadcast the channel as if saying it out loud
     this.radio.canhearRange = 0;
-    this.radio.recalcChannels();
+    this.radio.recalculateChannels();
     this.prevAccess = [...this.access];
     this.lightRange = this.on ? 3 : 0;
     this.updateIcon();
@@ -516,8 +519,27 @@ export abstract class Bot extends SimpleAnimal {
   /** speak(): out loud, or on the radio channel if it has that channel (SimpleAnimal's `speak` is its phrase list) */
   botSpeak(message: string, channel: string | null = null) {
     if (!this.on || !message) return;
-    if (channel && this.radio && (this.radio.channels[channel] || channel === "Common")) broadcast(this.radio, this, message, "galactic_common", FREQS[channel] ?? FREQS.Common);
+    // Use radio if we have channel key
+    if (channel && this.radio?.channels[channel]) this.radio.talkInto(this, message, channel);
     else this.say(message);
+  }
+
+  /** bot/radio(): the headset modes go out over its radio. It hands back nothing when ..() did */
+  radioSay(message: string, mode: string | null, spans: string[], language: string | null): number {
+    if (livingRadio(this, message, mode, spans, language) !== 0) return 0;
+    switch (mode) {
+      case MODE_HEADSET:
+        this.radio?.talkInto(this, message, null, spans, language);
+        return REDUCE_RANGE;
+      case MODE_DEPARTMENT:
+        this.radio?.talkInto(this, message, mode, spans, language);
+        return REDUCE_RANGE;
+    }
+    if (mode !== null && mode in RADIO_CHANNELS) {
+      this.radio?.talkInto(this, message, mode, spans, language);
+      return REDUCE_RANGE;
+    }
+    return 0;
   }
 
   /** drop_part(): a part, with any charge drained */

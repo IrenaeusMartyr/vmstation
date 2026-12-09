@@ -26,7 +26,8 @@ import { joinedPlayerCount } from "../gamemodes/game_mode";
 import { isCentcomLevel, isStationLevel, onSyndieBase } from "../levels";
 import { onCentCom } from "../shuttle/emergency";
 import { messageAdmins, security, setSecurityLevel, type SecLevel } from "../announce";
-import { Radio, FREQS } from "../radio";
+import { Radio } from "../radio";
+import { FREQ_SYNDICATE } from "../communications";
 import { Implant } from "../items/implants";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 import { getDNA, hasDNA } from "../genetics/dna";
@@ -552,7 +553,7 @@ function postEquipSyndicate(H: Human, visualsOnly: boolean, outfit: string): voi
   const vars = resolvedVars(outfit);
   const R = H.slots.ears;
   if (R instanceof Radio) {
-    R.frequency = FREQS.Syndicate;
+    R.setFrequency(FREQ_SYNDICATE);
     R.freqlock = true;
     if (vars.commandRadio) R.command = true;
   }

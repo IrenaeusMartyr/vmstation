@@ -33,6 +33,7 @@ export enum LogCategory {
   Whisper = "WHISPER",
   Emote = "EMOTE",
   Radio = "RADIO",
+  Telecomms = "TELECOMMS",
   Pda = "PDA",
   Ooc = "OOC",
   Mentor = "MENTOR",

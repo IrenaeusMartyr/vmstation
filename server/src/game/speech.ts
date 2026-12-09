@@ -27,7 +27,9 @@ import { keyName } from "./investigate";
 import { R_ADMIN } from "../admin/rights";
 import { SSblackbox, FeedbackType } from "./blackbox";
 import type { InternalRadio } from "./items/implants";
-import { FREQS } from "./radio";
+import { getRadioName, getRadioSpan, RADIO_CHANNELS } from "./communications";
+import { Movable } from "../engine/movable";
+import { ITALICS, NOPASS, REDUCE_RANGE, type Item } from "../engine/item";
 
 /** The role ban that keeps someone out of OOC */
 const ROLE_OOC = "OOC";
@@ -332,16 +334,12 @@ export const SPAN_PAPYRUS = "papyrus";
 export const SPAN_REALLYBIG = "reallybig";
 export const SPAN_COMMAND = "command_headset";
 export const SPAN_CLOWN = "clown";
-// radio() return flags
-const ITALICS = 1;
-const REDUCE_RANGE = 2;
-const NOPASS = 4;
 /** EAVESDROP_EXTRA_RANGE: how far past a whisper's range it can be overheard, with letters missing */
 const EAVESDROP_EXTRA_RANGE = 1;
 /** SOUND_MINIMUM_PRESSURE */
 const SOUND_MINIMUM_PRESSURE = 10;
 export const MAX_MESSAGE_LEN = 1024;
-const MAX_BROADCAST_LEN = 512;
+export const MAX_BROADCAST_LEN = 512;
 const HEALTH_THRESHOLD_DEAD = -100;
 const HEALTH_THRESHOLD_FULLCRIT = -30;
 
@@ -375,8 +373,16 @@ function getKey(message: string): string | null {
   return null;
 }
 
-/** get_message_mode() */
-function getMessageMode(message: string): string | null {
+/** get_message_mode(), with silicon/get_message_mode() (the headset key is the robot mode) and ai/get_message_mode() (:h is the holopad) */
+function getMessageMode(mob: Living, message: string): string | null {
+  if (mob.isType("/mob/living/silicon/ai") && [":h", ":H", ".h", ".H", "#h", "#H"].includes(message.slice(0, 2))) return MODE_HOLOPAD;
+  const mode = mobMessageMode(message);
+  if (mob.isType("/mob/living/silicon") && mode === MODE_HEADSET) return MODE_ROBOT;
+  return mode;
+}
+
+/** mob/living/get_message_mode() */
+function mobMessageMode(message: string): string | null {
   const key = message.charAt(0);
   if (key === "#") return MODE_WHISPER;
   if (key === ";") return MODE_HEADSET;
@@ -577,15 +583,32 @@ export function sayQuote(speaker: Atom, input: string, spans: string[], mode: st
   return `${sayMod(speaker, input, mode)}, "${attachSpans(markup(escapeHtml(input)), s)}"`;
 }
 
-/** compose_message(): what a listener sees of a line of speech */
-export function composeMessage(listener: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null): string {
-  let treated: string;
-  if (listener.understands(language)) treated = sayQuote(speaker, raw, spans, mode, (escaped) => markHeardSpeech(listener, escaped));
-  else if (language) treated = sayQuote(speaker, scramble(raw, language), spans, mode);
-  else treated = "makes a strange sound.";
-  const langIcon = language ? languageIcon(language, listener) : "";
-  const namepart = `${speaker.getVoice()}${speaker.getAltName()}`;
-  return `<span class='game say'><span class='name'>${langIcon}${escapeHtml(namepart)}</span> <span class='message'>${treated}</span></span>`;
+/** compose_message(): what a listener sees of a line of speech, with the channel's colour and name over the radio */
+export function composeMessage(listener: Movable, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null, radioFreq = 0): string {
+  const spanpart1 = `<span class='${radioFreq ? getRadioSpan(radioFreq) : "game say"}'>`;
+  const freqpart = radioFreq ? `[${escapeHtml(getRadioName(radioFreq))}] ` : "";
+  const namepart = escapeHtml(`${speaker.getVoice()}${speaker.getAltName()}`);
+  const messagepart = ` <span class='message'>${langTreat(listener, speaker, language, raw, spans, mode)}</span></span>`;
+  const languageicon = language ? languageIcon(language, listener) : "";
+  const L = listener as Movable & Partial<SpeechComposer>;
+  const trackHref = L.composeTrackHref?.(speaker, namepart) ?? "";
+  const job = L.composeJob?.(speaker, language, raw, radioFreq) ?? "";
+  return `${spanpart1}<span class='name'>${freqpart}${languageicon}${trackHref}${namepart}${job}</span>${messagepart}`;
+}
+
+/** The listeners that dress the speaker's name (the AI: a link to track them, and their job over the radio) */
+export interface SpeechComposer {
+  composeTrackHref(speaker: Atom, namepart: string): string;
+  composeJob(speaker: Atom, language: string | null, raw: string, radioFreq: number): string;
+}
+
+/** lang_treat(): quoted if the listener knows the language, scrambled if not; a virtual speaker quotes as its source */
+function langTreat(listener: Movable, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null): string {
+  const quoter = (speaker instanceof Movable ? speaker.getSource() : null) ?? speaker;
+  const understands = listener instanceof Mob ? listener.understands(language) : !language || !!listener.hasLanguage(language);
+  if (understands) return sayQuote(quoter, raw, spans, mode, listener instanceof Mob ? (escaped) => markHeardSpeech(listener, escaped) : undefined);
+  if (language) return sayQuote(quoter, scramble(raw, language), spans, mode);
+  return "makes a strange sound.";
 }
 
 // ---- speaking ----
@@ -615,7 +638,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   if (!message) return;
   const talkKey = getKey(message);
   const saymode = talkKey ? SAYMODES[talkKey] ?? null : null;
-  let messageMode = getMessageMode(message);
+  let messageMode = getMessageMode(mob, message);
   const originalMessage = message;
   const inCritical = mob.stat === Stat.SoftCrit || (mob.stat === Stat.Unconscious && mob.health <= mob.critThreshold);
   if (messageMode && ONE_CHARACTER_PREFIX.has(messageMode)) message = message.slice(1);
@@ -692,7 +715,8 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   const speechSpan = (mob as Living & { speechSpan?: string | null }).speechSpan;
   if (speechSpan && !spans.includes(speechSpan)) spans.push(speechSpan);
   if (language) for (const s of languageSpans(language)) if (!spans.includes(s)) spans.push(s);
-  const radioReturn = radio(mob, message, messageMode, spans, language);
+  const R = mob as Living & Partial<RadioSpeaker>;
+  const radioReturn = R.radioSay ? R.radioSay(message, messageMode, spans, language) : livingRadio(mob, message, messageMode, spans, language);
   if (radioReturn & ITALICS && !spans.includes(SPAN_ITALICS)) spans.push(SPAN_ITALICS);
   if (radioReturn & REDUCE_RANGE) messageRange = 1;
   if (radioReturn & NOPASS) return;
@@ -727,10 +751,15 @@ function handleSaymode(mob: Living, mode: string, message: string, language: str
       world.events.emit("hivemindSay", mob, message, result, mode === MODE_CHANGELING ? "changeling" : mode === MODE_ALIEN ? "alien" : "monkey");
       return mode === MODE_MONKEY && !result.handled;
     }
-    case MODE_BINARY:
-      // Silicons, drones, blob mobs and swarmers have their own binary chat
-      (mob as Living & { talkIntoRadio?(t: string, k: string, l: string | null): boolean }).talkIntoRadio?.(message, "binary", language);
+    case MODE_BINARY: {
+      // everything that uses .b: silicons, drones, blobbernauts and spores, swarmers
+      const chat = mob as Living & { swarmerChat?(m: string): void; blobChat?(m: string): void; droneChat?(m: string): void };
+      if (mob.isType("/mob/living/simple_animal/hostile/swarmer")) chat.swarmerChat?.(message);
+      else if (mob.isType("/mob/living/simple_animal/hostile/blob")) chat.blobChat?.(message);
+      else if (mob.isType("/mob/living/simple_animal/drone")) chat.droneChat?.(message);
+      else if (binarycheck(mob)) robotTalk(mob, message);
       return false;
+    }
     case MODE_HOLOPAD: {
       const result = { handled: false };
       world.events.emit("holopadSay", mob, message, language, result);
@@ -743,31 +772,76 @@ function handleSaymode(mob: Living, mode: string, message: string, language: str
   return true;
 }
 
-/** living/radio() and human/radio(): the share of the message that goes over the radio */
-function radio(mob: Living, message: string, mode: string | null, spans: string[], language: string | null): number {
-  if (!mode) return 0;
-  // living/radio(): an internal radio implant takes the headset and channel modes first
+/** The mobs whose radio() is their own: human/radio(), silicon/radio() and the rest, each calling livingRadio() for ..() */
+export interface RadioSpeaker {
+  radioSay(message: string, mode: string | null, spans: string[], language: string | null): number;
+}
+
+/** living/radio(): an internal radio implant, the hands, the intercoms in reach. The share of the message that goes over the radio */
+export function livingRadio(mob: Living, message: string, mode: string | null, spans: string[], language: string | null): number {
   const imp = mob.contents.find((c) => c.isType("/obj/item/implant/radio")) as (Atom & Partial<InternalRadio>) | undefined;
   if (imp?.radio?.on) {
-    const lang = language ?? mob.defaultLanguage() ?? "";
     if (mode === MODE_HEADSET) {
-      imp.radio.talkInto(mob, message, null, lang);
+      imp.radio.talkInto(mob, message, null, spans, language);
       return ITALICS | REDUCE_RANGE;
     }
-    if (mode === MODE_DEPARTMENT || mode in FREQS) {
-      imp.radio.talkInto(mob, message, mode, lang);
+    if (mode === MODE_DEPARTMENT || (mode !== null && mode in RADIO_CHANNELS)) {
+      imp.radio.talkInto(mob, message, mode, spans, language);
       return ITALICS | REDUCE_RANGE;
     }
   }
-  if (mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT) return ITALICS;
-  if (mode === MODE_BINARY) return ITALICS | REDUCE_RANGE;
-  const key = mode === MODE_HEADSET ? "Common" : mode === MODE_R_HAND ? "right ear" : mode === MODE_L_HAND ? "left ear" : mode;
-  const talk = (mob as Living & { talkIntoRadio?(t: string, k: string, l: string | null, spans?: string[]): boolean }).talkIntoRadio;
-  if (!talk) return 0;
-  const sent = talk.call(mob, message, key, language, spans);
-  // human/radio(): the headset modes are muttered into the headset whether or not there is one
-  if (sent || (mob instanceof Human && (mode === MODE_HEADSET || mode === MODE_DEPARTMENT))) return ITALICS | REDUCE_RANGE;
+  switch (mode) {
+    case MODE_WHISPER:
+      return ITALICS;
+    case MODE_R_HAND:
+    case MODE_L_HAND: {
+      // get_held_items_for_side(all = TRUE): the first hand on that side, held or empty
+      const side = mob.held.filter((_, i) => (mode === MODE_R_HAND ? i % 2 === 1 : i % 2 === 0));
+      for (const hand of side) {
+        if (hand) return hand.talkInto(mob, message, null, spans, language);
+        return ITALICS | REDUCE_RANGE;
+      }
+      break;
+    }
+    case MODE_INTERCOM:
+      for (const I of world.inRange(mob, 1)) if (I.isType("/obj/item/radio/intercom") && world.inView(mob, I, 1)) (I as Item).talkInto(mob, message, null, spans, language);
+      return ITALICS | REDUCE_RANGE;
+    case MODE_BINARY:
+      // Does not return 0 since this is only reached by humans, not borgs or AIs
+      return ITALICS | REDUCE_RANGE;
+  }
   return 0;
+}
+
+/** binarycheck(): whether a mob speaks and hears binary */
+function binarycheck(M: Mob): boolean {
+  return !!(M as Mob & { binarycheck?(): boolean }).binarycheck?.();
+}
+
+/** living/robot_talk(): binary chat, to everyone who understands it and the dead */
+export function robotTalk(speaker: Living, message: string) {
+  log(LogCategory.Say, `${speaker.ckey ?? "npc"}/${speaker.name}: ${message}`);
+  // ezmode for taters
+  let desig = "Default Cyborg";
+  if (speaker.isType("/mob/living/silicon")) {
+    const S = speaker as Living & { designation?: string; job?: string | null };
+    desig = `${S.designation ?? ""} ${S.job ?? ""}`.trimStart();
+  }
+  const messageA = sayQuote(speaker, message, [], null);
+  const rendered = `Robotic Talk, <span class='name'>${escapeHtml(speaker.name)}</span> <span class='message'>${messageA}</span>`;
+  for (const p of world.players) {
+    const M = p.mob;
+    if (!M) continue;
+    if (binarycheck(M)) {
+      if (M.isType("/mob/living/silicon/ai")) M.toChat(`<span class='binarysay'>Robotic Talk, <a href='#' data-action='ui' data-ui='ai' data-act='track' data-name='${escapeHtml(speaker.name)}'><span class='name'>${escapeHtml(speaker.name)} (${escapeHtml(desig)})</span></a> <span class='message'>${messageA}</span></span>`, ChatType.Radio);
+      else M.toChat(`<span class='binarysay'>${rendered}</span>`, ChatType.Radio);
+    }
+    if (M instanceof Observer) {
+      // If the AI talks on binary chat, we still want to follow its camera eye, like if it talked on the radio
+      const following = speaker.isType("/mob/living/silicon/ai") ? (speaker as Living & { eyeobj?: Atom | null }).eyeobj ?? speaker : speaker;
+      M.toChat(`<span class='binarysay'>${followLink(following)} ${rendered}</span>`, ChatType.Radio);
+    }
+  }
 }
 
 /**
@@ -795,8 +869,11 @@ export function sendSpeech(speaker: Atom, message: string, range: number, spans:
   world.events.emit("hear", speaker, message, language ?? "", mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? "whisper" : "say", range, source, spans, mode);
 }
 
-/** living/Hear(): the deaf only see someone talking; everyone else gets the composed message */
-export function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null) {
+/**
+ * Hear(): living/Hear (the deaf only see someone talking, and nothing of the radio) and observer/Hear (a link to follow
+ * whoever said it: over the radio, the speaker behind it, or the AI's eye)
+ */
+export function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null, radioFreq = 0) {
   let heard = raw;
   // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears
   if (M !== speaker) {
@@ -804,16 +881,24 @@ export function hear(M: Mob, speaker: Atom, language: string | null, raw: string
     world.events.emit("modifyHeard", M, speaker, out);
     heard = out.text;
   }
-  (M as Mob & { heardSpeech?(s: Atom, t: string, l: string | null): void }).heardSpeech?.(speaker, raw, language);
+  (M as Mob & { heardSpeech?(s: Atom, t: string, l: string | null, radioFreq: number): void }).heardSpeech?.(speaker, raw, language, radioFreq);
   if (!M.client) return;
   const deaf = M instanceof Living && !M.canHear();
   if (deaf) {
     if (speaker !== M) {
-      if (M.canSee(speaker)) M.toChat(`<span class='name'>${escapeHtml(speaker.name)}</span> ${verbOf(speaker, "verbSay")} something but you cannot hear ${pronoun(speaker, "them")}.`, ChatType.Say);
+      if (!radioFreq && M.canSee(speaker)) M.toChat(`<span class='name'>${escapeHtml(speaker.name)}</span> ${verbOf(speaker, "verbSay")} something but you cannot hear ${pronoun(speaker, "them")}.`, ChatType.Say);
     } else M.toChat("<span class='notice'>You can't hear yourself!</span>", ChatType.Say);
     return;
   }
-  const html = composeMessage(M, speaker, language, heard, spans, mode);
+  const html = composeMessage(M, speaker, language, heard, spans, mode, radioFreq);
+  if (radioFreq) {
+    if (M instanceof Observer) {
+      const V = speaker instanceof Movable ? speaker.getSource() : null;
+      const toFollow = (V?.isType("/mob/living/silicon/ai") ? (V as Atom & { aiEye?: Atom | null }).aiEye : V) ?? speaker;
+      M.toChat(`${followLink(toFollow)} ${html}`, ChatType.Radio);
+    } else M.hearMessage(html, ChatType.Radio, null);
+    return;
+  }
   // Silicons get read out with the robot voice
   const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
   M.hearMessage(html, mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? ChatType.Whisper : ChatType.Say, speaker, heard, robot);

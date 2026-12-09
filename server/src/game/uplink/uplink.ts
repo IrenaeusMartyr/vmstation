@@ -21,6 +21,7 @@ import type { Mind } from "../mind";
 import { UplinkPurchaseLog } from "./purchase_log";
 import { getUplinkItems, UplinkGameMode, type UplinkItem, type UplinkItemList } from "./uplink_items";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { Multitool } from "../items/multitool";
 
 const e = escapeHtml;
 /** PEN_ROTATIONS: how many turns of the head the pen code is */
@@ -535,7 +536,7 @@ class UplinkPen extends Pen {
 registerType("/obj/item/pen/uplink", UplinkPen);
 
 /** /obj/item/multitool/uplink: a multitool with the uplink inside */
-class UplinkMultitool extends Item {
+class UplinkMultitool extends Multitool {
   override type = "/obj/item/multitool/uplink";
 
   override initialize(): void {

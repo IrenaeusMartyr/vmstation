@@ -3,7 +3,7 @@
 import { world } from "../../engine/world";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "./machinery";
-import { Radio, FREQS, broadcast } from "../radio";
+import type { Radio } from "../radio";
 import type { Human } from "../mobs/human";
 import { pick } from "../util";
 
@@ -16,18 +16,18 @@ export class AnnouncementSystem extends Machinery {
   radio: Radio | null = null;
   override initialize() {
     super.initialize();
-    this.radio = world.spawn<Radio>("/obj/item/radio", this);
-    this.radio.listening = false; // Its a mouth, not an ear
+    this.radio = world.spawn<Radio>("/obj/item/radio/headset/silicon/ai", this);
   }
   compile(text: string, person: string, rank: string) {
     return text.replace(/%PERSON/g, person).replace(/%RANK/g, rank);
   }
   announce(kind: "ARRIVAL" | "NEWHEAD", person: string, rank: string, channels: string[] = []) {
     if (!this.isOperational() || !this.radio) return;
-    const msg = kind === "ARRIVAL" ? (this.arrivalToggle ? this.compile(this.arrival, person, rank) : "") : this.newheadToggle ? this.compile(this.newhead, person, rank) : "";
-    if (!msg) return;
-    const freqs = channels.length ? channels.map((c) => FREQS[c]).filter((f): f is number => !!f) : [FREQS.Common];
-    for (const f of freqs) broadcast(this.radio, this, msg, "galactic_common", f);
+    let message = "";
+    if (kind === "ARRIVAL" && this.arrivalToggle) message = this.compile(this.arrival, person, rank);
+    else if (kind === "NEWHEAD" && this.newheadToggle) message = this.compile(this.newhead, person, rank);
+    if (channels.length === 0) this.radio.talkInto(this, message, null);
+    else for (const channel of channels) this.radio.talkInto(this, message, channel);
   }
 }
 

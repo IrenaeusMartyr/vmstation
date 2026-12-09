@@ -22,7 +22,8 @@ import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { checkNapViolations } from "../economy";
 import { openUI, type UIHost } from "../ui";
-import { broadcast, FREQS, type Radio } from "../radio";
+import type { EncryptionKey, Radio } from "../radio";
+import { RADIO_CHANNEL_MEDICAL } from "../communications";
 import { log, LogCategory } from "../../log";
 import { getColdProtection } from "../atmos/breathing";
 import { reagentName } from "../reagents/holder";
@@ -62,10 +63,10 @@ export class CryoCell extends UnaryComponent implements UIHost {
     this.armor = { melee: 0, bullet: 0, laser: 0, energy: 100, bomb: 0, bio: 100, rad: 100, fire: 30, acid: 30 };
     this.initializeDirections = this.dir;
     this.radio = world.spawn<Radio>("/obj/item/radio", this);
-    this.radio.keyslot = "/obj/item/encryptionkey/headset_med";
+    this.radio.keyslot = world.spawn<EncryptionKey>("/obj/item/encryptionkey/headset_med", null);
     this.radio.subspaceTransmission = true;
     this.radio.canhearRange = 0;
-    this.radio.channels.Medical = true;
+    this.radio.recalculateChannels();
     this.refreshParts();
   }
   override exited(AM: Movable, newLoc: Atom | null) {
@@ -222,7 +223,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
         msg += " Auto ejecting patient now.";
         this.openMachine();
       }
-      if (this.radio) broadcast(this.radio, this, msg, "galactic_common", FREQS.Medical);
+      this.radio?.talkInto(this, msg, RADIO_CHANNEL_MEDICAL);
       return undefined;
     }
     const air1 = this.airs[0];

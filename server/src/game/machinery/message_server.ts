@@ -1,8 +1,8 @@
-// The messaging server and its monitor. Ported from machinery/telecomms/machines/message_server.dm and
-// machinery/telecomms/computers/message.dm. PDA and requests console messages go out through the receivers,
-// and the bus hands them to a messaging server, which logs them and passes them on to the hub and
-// broadcasters. A message nobody logs never arrives. The message monitor reads (and deletes, and forges)
-// those logs, if you know the decryption key printed on the paper next to it
+// The messaging server, its signals and its monitor. Ported from machinery/telecomms/machines/message_server.dm and
+// machinery/telecomms/computers/message.dm. PDA and requests console messages go out to the receivers as messaging
+// signals, and the bus hands them to a messaging server, which logs them and passes them on to the hub and
+// broadcasters. A message nobody logs never arrives. The message monitor reads (and deletes, and forges) those logs,
+// if you know the decryption key printed on the paper next to it
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -10,11 +10,13 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { Computer } from "./computer";
-import { Telecomms, Receiver, Hub, Bus, Broadcaster, hasTelecomms } from "./telecomms";
+import { Telecomms } from "./telecomms";
+import { SubspaceSignal, telecommsList, type SignalData } from "../broadcasting";
+import { FREQ_COMMON } from "../communications";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Pda } from "../items/items";
 import { Paper } from "../items/paperwork";
-import { rcRouting } from "./requests";
+import { rcRouting, deliverRcSignal, ReqPriority, type RcSignal } from "./requests";
 import { recordHooks } from "./consoles";
 import { AI, Cyborg } from "../mobs/silicon";
 import { isMalfAi } from "../antag/traitor";
@@ -23,17 +25,19 @@ import { prompts } from "../input";
 import { MAX_MESSAGE_LEN } from "../speech";
 import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
+import type { Overlay } from "@vmstation/shared";
 
-const FREQ_COMMON = 1459;
-const FUNCTIONING = "This is an automated message. The messaging system is functioning correctly.";
+const MESSAGE_SERVER_FUNCTIONING_MESSAGE = "This is an automated message. The messaging system is functioning correctly.";
 const e = escapeHtml;
 
+/** /datum/data_pda_msg */
 export interface PdaLog {
   id: number;
   sender: string;
   recipient: string;
   message: string;
 }
+/** /datum/data_rc_msg */
 export interface RcLog {
   id: number;
   sendDpt: string;
@@ -45,54 +49,150 @@ export interface RcLog {
 }
 let nextLogId = 1;
 
+/** /datum/data_pda_msg/New() */
+function newPdaLog(paramRec: string | null, paramSender: string | null, paramMessage: string | null): PdaLog {
+  return { id: nextLogId++, recipient: paramRec || "Unspecified", sender: paramSender || "Unspecified", message: paramMessage || "Blank" };
+}
+
+/** /datum/data_rc_msg/New() */
+function newRcLog(paramRec?: string, paramSender?: string, paramMessage?: string, paramStamp?: string, paramIdAuth?: string, paramPriority?: number): RcLog {
+  let priority = "Normal";
+  if (paramPriority) {
+    switch (paramPriority) {
+      case ReqPriority.Normal:
+        priority = "Normal";
+        break;
+      case ReqPriority.High:
+        priority = "High";
+        break;
+      case ReqPriority.Extreme:
+        priority = "Extreme";
+        break;
+      default:
+        priority = "Undetermined";
+    }
+  }
+  return { id: nextLogId++, recDpt: paramRec || "Unspecified", sendDpt: paramSender || "Unspecified", message: paramMessage || "Blank", stamp: paramStamp || "Unstamped", idAuth: paramIdAuth || "Unauthenticated", priority };
+}
+
+/** /datum/signal/subspace/messaging: goes to a message server instead of a telecomms server */
+export class MessagingSignal extends SubspaceSignal {
+  override serverType = "/obj/machinery/telecomms/message_server";
+  /** the log entry the message server made of it */
+  logged: PdaLog | RcLog | null = null;
+
+  constructor(initSource: Atom, initData: SignalData) {
+    super(initData);
+    this.frequency = FREQ_COMMON;
+    this.source = initSource;
+    const T = initSource.getTurf();
+    this.levels = [T?.z ?? 0];
+    if (!("reject" in this.data)) this.data.reject = true;
+  }
+
+  override copy(): MessagingSignal {
+    const Ctor = this.constructor as new (s: Atom, d: SignalData) => MessagingSignal;
+    const copy = new Ctor(this.source!, { ...this.data });
+    copy.original = this;
+    copy.levels = this.levels;
+    return copy;
+  }
+}
+
+/** /datum/signal/subspace/messaging/pda */
+export class PdaMessagingSignal extends MessagingSignal {
+  get targets(): string[] {
+    return (this.data.targets as string[] | undefined) ?? [];
+  }
+
+  /** format_target() */
+  formatTarget(): string {
+    if (this.targets.length > 1) return "Everyone";
+    return this.targets[0];
+  }
+
+  override broadcast() {
+    // Can only go through if a message server logs it
+    if (!this.logged) return;
+    for (const P of [...world.instancesOf(Pda)]) {
+      if (this.targets.includes(`${P.owner} (${P.ownjob})`)) P.receiveMessage(String(this.data.name ?? ""), String(this.data.job ?? ""), String(this.data.message ?? ""));
+    }
+  }
+}
+
+/** /datum/signal/subspace/messaging/rc */
+export class RcMessagingSignal extends MessagingSignal {
+  override broadcast() {
+    // Like /pda, only if logged
+    if (!this.logged) return;
+    deliverRcSignal(this.data.rc as RcSignal);
+  }
+}
+
 export class MessageServer extends Telecomms {
   override type = "/obj/machinery/telecomms/message_server";
   pdaMsgs: PdaLog[] = [];
   rcMsgs: RcLog[] = [];
   /** null on the mapped preset: a random key is made at round start */
   decryptkey: string | null = "password";
-  /** deciseconds of calibration before it works (15 minutes), counted from when it was built */
+  /** Initialize adds world.time to it, then it becomes 0 when that time has passed and the machine works (15 minutes) */
   calibrating = 9000;
+
   override initialize() {
     super.initialize();
     if (!this.decryptkey) this.decryptkey = generateKey();
     if (this.calibrating) {
       this.calibrating += world.time;
       this.say(`Calibrating... Estimated wait time: ${rand(3, 9)} minutes.`);
-      this.logPda("System Administrator", "system", `This is an automated message. System calibration started at ${stationTime(world.time)}`);
-    } else this.logPda("System Administrator", "system", FUNCTIONING);
+      this.pdaMsgs.push(newPdaLog("System Administrator", "system", `This is an automated message. System calibration started at ${stationTime(world.time)}`));
+    } else this.pdaMsgs.push(newPdaLog("System Administrator", "system", MESSAGE_SERVER_FUNCTIONING_MESSAGE));
   }
-  /**
-   * Only map-loaded machines get here. A plain server mapped in without the preset's settings (MiniStation)
-   * would never link to the bus and would calibrate for the first 15 minutes, so treat it as one that has
-   * been running all along
-   */
-  override lateInitialize() {
-    if (!this.autolinkers.length) this.autolinkers = ["messaging"];
-    super.lateInitialize();
-    if (this.calibrating) {
-      this.calibrating = 0;
-      this.pdaMsgs = [];
-      this.logPda("System Administrator", "system", FUNCTIONING);
-    }
+
+  override destroy() {
+    // Monitors aren't in the telecomms list, so this never finds one
+    for (const monitor of telecommsList) if (monitor instanceof MessageMonitor && monitor.linkedServer === this) monitor.linkedServer = null;
+    super.destroy();
   }
-  isCalibrating() {
-    if (this.calibrating && this.calibrating <= world.time) {
-      this.calibrating = 0;
-      this.logPda("System Administrator", "system", FUNCTIONING);
-      this.updateIcon();
-    }
-    return this.calibrating > 0;
-  }
-  logPda(recipient: string, sender: string, message: string) {
-    const entry = { id: nextLogId++, sender, recipient, message };
-    this.pdaMsgs.push(entry);
-    return entry;
-  }
+
   override examine(user: Mob): string[] {
     const out = super.examine(user);
-    if (this.isCalibrating()) out.push("<span class='warning'>It's still calibrating.</span>");
+    if (this.calibrating) out.push("<span class='warning'>It's still calibrating.</span>");
     return out;
+  }
+
+  override process(seconds: number): unknown {
+    super.process(seconds);
+    if (this.calibrating && this.calibrating <= world.time) {
+      this.calibrating = 0;
+      this.pdaMsgs.push(newPdaLog("System Administrator", "system", MESSAGE_SERVER_FUNCTIONING_MESSAGE));
+    }
+    return undefined;
+  }
+
+  override receiveInformation(signal: SubspaceSignal, _machineFrom: Telecomms | null) {
+    // can't log non-message signals
+    if (!(signal instanceof MessagingSignal) || !signal.data.message || !this.on || this.calibrating) return;
+    // log the signal
+    if (signal instanceof PdaMessagingSignal) {
+      const M = newPdaLog(signal.formatTarget(), `${signal.data.name} (${signal.data.job})`, String(signal.data.message));
+      this.pdaMsgs.push(M);
+      signal.logged = M;
+    } else if (signal instanceof RcMessagingSignal) {
+      const rc = signal.data.rc as RcSignal;
+      const M = newRcLog(rc.recDpt, rc.sendDpt, rc.message, rc.stamped, rc.verified, rc.priority);
+      signal.logged = M;
+      // don't log messages not from a department but allow them to work
+      if (rc.sendDpt) this.rcMsgs.push(M);
+    }
+    signal.data.reject = false;
+    // pass it along to either the hub or the broadcaster
+    if (!this.relayInformation(signal, "/obj/machinery/telecomms/hub")) this.relayInformation(signal, "/obj/machinery/telecomms/broadcaster");
+  }
+
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.calibrating) o.push({ icon: this.icon, state: "message_server_calibrate" });
+    return o;
   }
 }
 
@@ -103,81 +203,30 @@ function generateKey() {
     + pick(["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
 }
 
-const servers = () => [...world.instancesOf(MessageServer)].filter((a) => !a.destroyed);
-const working = (s: MessageServer) => s.on && !s.isCalibrating();
+/** The message servers in GLOB.telecomms_list, in the order they were made */
+const servers = () => telecommsList.filter((a): a is MessageServer => a instanceof MessageServer);
 
-export interface MessageRoute {
-  /** it reached a broadcaster (signal.data["done"]) */
-  done: boolean;
-  /** the messaging server that logged it; without one nothing gets delivered */
-  server: MessageServer | null;
-}
-
-/**
- * send_to_receivers() for a messaging signal: receivers hearing the source's z -> (hub ->) bus -> messaging
- * server (logs it) -> hub -> broadcasters. A bus with no server sends it straight on, unlogged
- */
-export function routeMessage(source: Atom): MessageRoute {
-  // No telecomms on this map at all: messages just work, like radios do
-  if (!hasTelecomms()) return { done: true, server: null };
-  const out: MessageRoute = { done: false, server: null };
-  const z = source.getTurf()?.z ?? source.z;
-  const reachBroadcaster = (from: Telecomms) => {
-    const hubs = from.linked(Hub, FREQ_COMMON);
-    if (hubs.some((h) => h.linked(Broadcaster).length > 0)) out.done = true;
-    else if (from.linked(Broadcaster).length) out.done = true;
-  };
-  const viaBus = (bus: Bus) => {
-    const ms = bus.linked(MessageServer).find(working);
-    if (ms) {
-      out.server ??= ms;
-      reachBroadcaster(ms);
-    } else reachBroadcaster(bus);
-  };
-  for (const a of [...world.instancesOf(Receiver)]) {
-    if (!a.on || !a.listens(FREQ_COMMON)) continue;
-    const hubs = a.linked(Hub, FREQ_COMMON);
-    const hears = a.z === z || hubs.some((h) => h.linked(Telecomms).some((r) => r.type.includes("/relay") && r.z === z));
-    if (!hears) continue;
-    if (hubs.length) for (const h of hubs) h.linked(Bus, FREQ_COMMON).forEach(viaBus);
-    else a.linked(Bus, FREQ_COMMON).forEach(viaBus);
-  }
-  return out;
-}
-
-// PDA messages: logged by the server, delivered only if logged
-Pda.messageRoute = (from, target, text) => {
-  const r = routeMessage(from);
-  const logged = !hasTelecomms() || !!r.server;
-  r.server?.logPda(`${target.owner} (${target.ownjob})`, `${from.owner} (${from.ownjob})`, text);
-  return { done: r.done, delivered: logged };
+// PDA messages: send_message() sends the signal; it arrives only once a server has logged it
+Pda.messageRoute = (from, targets, text) => {
+  const signal = new PdaMessagingSignal(from, { name: `${from.owner}`, job: `${from.ownjob}`, message: text, targets });
+  signal.sendToReceivers();
+  return { done: !!signal.data.done, target: signal.formatTarget() };
 };
 
-// Requests console messages, same route. Messages that don't come from a department aren't logged, but still go out
-rcRouting.route = (from, signal) => {
-  const r = routeMessage(from);
-  const priorities: Record<number, string> = { 1: "Normal", 2: "High", 3: "Extreme" };
-  if (r.server && signal.sendDpt) r.server.rcMsgs.push({
-    id: nextLogId++,
-    recDpt: signal.recDpt || "Unspecified",
-    sendDpt: signal.sendDpt,
-    message: signal.message || "Blank",
-    stamp: signal.stamped || "Unstamped",
-    idAuth: signal.verified || "Unauthenticated",
-    priority: signal.priority ? priorities[signal.priority] ?? "Undetermined" : "Normal",
-  });
-  return { done: r.done, logged: !hasTelecomms() || !!r.server };
+// Requests console messages, the same way
+rcRouting.route = (source, rc) => {
+  const signal = new RcMessagingSignal(source, { message: rc.message, rc });
+  signal.sendToReceivers();
+  return !!signal.data.done;
 };
 
-// Automated PDA messages (security citations): sent from the console, through the server
+// The security records console's citations: an automated message to every PDA its owner has
 recordHooks.notify = (source, name, job, owner, text) => {
-  const r = routeMessage(source);
-  if (hasTelecomms() && !r.server) return;
-  for (const a of [...world.instancesOf(Pda)]) {
-    if (a.owner !== owner) continue;
-    r.server?.logPda(`${a.owner} (${a.ownjob})`, `${name} (${job})`, text);
-    a.receiveMessage(name, job, text);
-    log(LogCategory.Pda, `(PDA: ${job}) sent "${text}" to ${a.owner}`);
+  for (const P of [...world.instancesOf(Pda)]) {
+    if (P.owner !== owner) continue;
+    const signal = new PdaMessagingSignal(source, { name, job, message: text, targets: [`${P.owner} (${P.ownjob})`], automated: 1 });
+    signal.sendToReceivers();
+    log(LogCategory.Pda, `(PDA: Citation Server) sent "${text}" to ${signal.formatTarget()}`);
   }
 };
 
@@ -498,10 +547,10 @@ export class MessageMonitor extends Computer implements UIHost {
           this.message = "<span class='notice'>NOTICE: No message entered!</span>";
           break;
         }
-        // Straight into the server's log and out to the PDA
-        this.linkedServer!.logPda(`${to.owner} (${to.ownjob})`, `${this.customSender} (${this.customJob})`, this.customMessage);
-        to.receiveMessage(this.customSender, this.customJob, this.customMessage);
-        log(LogCategory.Pda, `(PDA: ${this.name} | ${user.name}) sent "${this.customMessage}" to ${to.owner} (${to.ownjob})`);
+        const signal = new PdaMessagingSignal(this, { name: `${this.customSender}`, job: `${this.customJob}`, message: this.customMessage, targets: [`${to.owner} (${to.ownjob})`] });
+        // this will log the signal and transmit it to the target
+        this.linkedServer!.receiveInformation(signal, null);
+        log(LogCategory.Pda, `(PDA: ${this.name} | ${user.name}) sent "${this.customMessage}" to ${signal.formatTarget()}`);
         break;
       }
     }

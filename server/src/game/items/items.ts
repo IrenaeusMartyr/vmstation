@@ -250,7 +250,8 @@ export class Pda extends Item implements UIHost {
     return this.idCard;
   }
   /** Set by the messaging server (machinery/message_server.ts): did it go out, and did it arrive */
-  static messageRoute: ((from: Pda, target: Pda, text: string) => { done: boolean; delivered: boolean }) | null = null;
+  /** Sends a messaging signal to the receivers (set by machinery/message_server.ts): whether it went out, and to whom */
+  static messageRoute: ((from: Pda, targets: string[], text: string) => { done: boolean; target: string }) | null = null;
   override initialize() {
     super.initialize();
     world.events.emit("pdaInit", this);
@@ -338,15 +339,14 @@ export class Pda extends Item implements UIHost {
     return SuicideDamage.Brute;
   }
   sendMessage(user: Mob, target: Pda, text: string) {
-    // Out through telecomms: no server, no message
-    const route = Pda.messageRoute?.(this, target, text) ?? { done: true, delivered: true };
+    // Out through telecomms: the message server logs it and the signal's broadcast delivers it
+    const route = Pda.messageRoute?.(this, [`${target.owner} (${target.ownjob})`], text) ?? { done: false, target: "" };
     if (!route.done) {
       user.toChat("<span class='notice'>ERROR: Server isn't responding.</span>");
       return;
     }
     this.messages.unshift({ from: `→ ${target.owner}`, text, time: stationTime(world.time) });
     log(LogCategory.Pda, `${user.ckey}/${this.owner} -> ${target.owner}: ${text}`);
-    if (route.delivered) target.receiveMessage(this.owner ?? "?", this.ownjob ?? "?", text);
     updateUIs(this);
     // Ghosts with ghost PDA read every message, with a follow link to the sender
     for (const p of world.players) {

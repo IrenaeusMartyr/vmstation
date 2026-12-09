@@ -7,7 +7,7 @@ import { registerType } from "../../engine/registry";
 import { SSmachines, SSfastprocess } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import type { PowerChannel } from "../../engine/area";
-import { doSparks } from "../effects/effects";
+import { world } from "../../engine/world";
 import { openUI, closeAllFor, updateUIs, type UIHost } from "../ui";
 import { prob } from "../util";
 import { turnDir } from "@vmstation/shared";
@@ -228,15 +228,12 @@ export class Machinery extends Obj {
     }
   }
 
+  /** emp_act(): a powered, working machine draws a surge of power */
   override empAct(severity: number) {
+    super.empAct(severity);
     if (this.usePower && !this.stat) {
-      this.stat |= EMPED;
-      doSparks(2, this);
-      this.addTimer(() => {
-        this.stat &= ~EMPED;
-        this.updateIcon();
-      }, severity === 1 ? 300 : 150);
-      this.updateIcon();
+      this.usePowerOnce(7500 / severity);
+      world.spawn("/obj/effect/temp_visual/emp", this.loc);
     }
   }
 

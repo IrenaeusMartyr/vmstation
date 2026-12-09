@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
+process.env.VMSTATION_MAP = "BoxStation";
 
 test("message server and monitor", async () => {
   const { bootGame } = await import("../src/game/index");
@@ -12,11 +13,13 @@ test("message server and monitor", async () => {
   await bootGame();
   const MS = (await import("../src/game/machinery/message_server")) as any;
   const all = [...world.atoms.values()] as any[];
+  const T = await import("../src/game/machinery/telecomms");
+  for (const m of all) if (m instanceof T.Telecomms) ((m as any).stat = 0), (m as any).updatePower();
   const server = all.find((a) => a instanceof MS.MessageServer && a.z === world.stationZ);
   assert.ok(server, "the map has a messaging server");
   assert.ok(server.decryptkey, "it has a key");
-  assert.ok(!server.isCalibrating(), "a mapped server doesn't calibrate");
-  // the key paper only reads the preset server (MiniStation maps the plain one, keyed "password")
+  assert.equal(server.calibrating, 0, "the mapped preset doesn't calibrate");
+  assert.ok(server.links.length > 0, "the preset autolinked");
   const paper = all.find((a) => a instanceof MS.MonitorKey && a.z === world.stationZ); // random ruins can carry their own
   if (paper) assert.ok(paper.info.includes(server.decryptkey), "the key paper has the key");
   const monitor = all.find((a) => a instanceof MS.MessageMonitor && a.z === world.stationZ);
@@ -38,9 +41,21 @@ test("message server and monitor", async () => {
 
   // Server off: it goes out, but nobody logs it, so it never arrives
   server.toggled = false;
+  server.updatePower();
   a.sendMessage(user, b, "anyone?");
   assert.notEqual(b.messages[0]?.text, "anyone?", "not delivered without the server");
   server.toggled = true;
+  server.updatePower();
+
+  // A plain messaging server calibrates for fifteen minutes, and logs nothing until it's done
+  const fresh = world.spawn<any>("/obj/machinery/telecomms/message_server", floor);
+  assert.equal(fresh.calibrating, world.time + 9000);
+  assert.match(fresh.pdaMsgs[0].message, /System calibration started/);
+  world.time += 9000;
+  fresh.process(2);
+  assert.equal(fresh.calibrating, 0);
+  assert.equal(fresh.pdaMsgs[1].message, "This is an automated message. The messaging system is functioning correctly.");
+  fresh.qdel();
 
   // The monitor: wrong key, right key, logs, forging
   const { prompts } = await import("../src/game/input");

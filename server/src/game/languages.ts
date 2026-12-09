@@ -141,10 +141,10 @@ export function scramble(input: string, language: string): string {
 }
 
 /** datum/language/display_icon + get_icon: the icon shown before a message, or "" */
-export function languageIcon(language: string, hearer: Mob): string {
+export function languageIcon(language: string, hearer: Movable): string {
   const lang = LANGUAGES[language];
   if (!lang) return "";
-  const understands = hearer.understands(language);
+  const understands = "understands" in hearer ? (hearer as Mob).understands(language) : !!hearer.hasLanguage(language);
   if (lang.flags & LANGUAGE_HIDE_ICON_IF_UNDERSTOOD && understands) return "";
   if (lang.flags & LANGUAGE_HIDE_ICON_IF_NOT_UNDERSTOOD && !understands) return "";
   const file = lang.iconFile === "icons/vm/language" ? "vm" : "misc";

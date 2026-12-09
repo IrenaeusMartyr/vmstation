@@ -14,7 +14,8 @@ import { ShuttleConsole } from "../shuttle/console";
 import { SSshuttle } from "../shuttle/emergency";
 import { docks } from "../shuttle/shuttle";
 import { Living } from "../mobs/living";
-import { broadcast, FREQS, type Radio } from "../radio";
+import type { Radio } from "../radio";
+import { FREQ_SECURITY } from "../communications";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Stat } from "../../engine/mob";
 
@@ -155,7 +156,10 @@ export class LaborClaimConsole extends MineralMachine implements UIHost {
       case 2:
         return user.toChat("<span class='notice'>Shuttle already at station.</span>");
       default:
-        if (!this.emagged && this.radio) broadcast(this.radio, this, "A prisoner has returned to the station. Minerals and Prisoner ID card ready for retrieval.", "galactic_common", FREQS.Security);
+        if (!this.emagged && this.radio) {
+          this.radio.setFrequency(FREQ_SECURITY);
+          this.radio.talkInto(this, "A prisoner has returned to the station. Minerals and Prisoner ID card ready for retrieval.", FREQ_SECURITY);
+        }
         user.toChat("<span class='notice'>Shuttle received message and will be sent shortly.</span>");
     }
   }

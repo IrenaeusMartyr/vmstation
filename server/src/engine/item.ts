@@ -26,6 +26,11 @@ export interface ItemAttachment {
 }
 
 // Weight classes. Bigger = can't fit in your pocket
+/** What talk_into() and mob radio() tell say() about the rest of the message (__DEFINES/say.dm) */
+export const ITALICS = 1;
+export const REDUCE_RANGE = 2;
+export const NOPASS = 4;
+
 export const WEIGHT_CLASS_TINY = 1;
 export const WEIGHT_CLASS_SMALL = 2;
 export const WEIGHT_CLASS_NORMAL = 3;
@@ -257,6 +262,10 @@ export class Item extends Obj {
 
   /** Using it in your hand (Z key / clicking it while holding it) */
   attackSelf(user: Mob): void {}
+  /** talk_into(): something spoken into this item; the radios send it, anything else just muffles it */
+  talkInto(_M: Atom, _message: string, _channel: string | number | null = null, _spans: string[] | null = null, _language: string | null = null): number {
+    return ITALICS | REDUCE_RANGE;
+  }
   /** suicide_act(): what this does when its holder commits suicide with it; the closest registered act, if any */
   suicideAct(user: Mob): SuicideDamage | Promise<SuicideDamage> {
     for (let p: string | null = this.type; p; p = parentOf(p)) {

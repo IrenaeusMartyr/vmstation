@@ -8,14 +8,15 @@ import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER } from "./machinery";
-import { Radio, FREQS, broadcast } from "../radio";
+import type { Radio } from "../radio";
+import { FREQ_COMMAND, FREQ_ENGINEERING, FREQ_MEDICAL, FREQ_SCIENCE, FREQ_SECURITY, FREQ_SUPPLY } from "../communications";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { minorAnnounce, messageAdmins } from "../announce";
 import { ACCESS } from "../access";
 import { prompts } from "../input";
 import { MAX_MESSAGE_LEN, treatMessage } from "../speech";
 import { Living } from "../mobs/living";
-import { stationTime } from "../util";
+import { rejectBadText, stationTime } from "../util";
 import { link } from "../computers/programs";
 import { addFingerprint } from "../forensics";
 import { log, LogCategory } from "../../log";
@@ -77,33 +78,20 @@ const consoles = new Set<RequestsConsole>();
 /** ckey(): lowercase, letters, digits and the at sign */
 const ckey = (s: string) => s.toLowerCase().replace(/[^a-z0-9@]/g, "");
 
-/** reject_bad_text(): nothing too long, no <, >, \ or /, no control or high characters, and something besides spaces */
-function rejectBadText(text: string | null, maxLength = 512): string | null {
-  if (text === null || text.length > maxLength) return null;
-  let nonWhitespace = false;
-  for (const ch of text) {
-    const c = ch.charCodeAt(0);
-    if (c === 60 || c === 62 || c === 92 || c === 47 || c >= 127 || c < 32) return null;
-    if (c !== 32) nonWhitespace = true;
-  }
-  return nonWhitespace ? text : null;
+/** Sends a requests console signal out through telecomms (set by machinery/message_server.ts). Returns signal.data["done"] */
+export const rcRouting: { route: ((source: Atom, signal: RcSignal) => boolean) | null } = { route: null };
+
+/** signal.send_to_receivers(): returns whether a broadcaster sent it out */
+export function sendRcSignal(source: Atom, signal: RcSignal): boolean {
+  return rcRouting.route?.(source, signal) ?? false;
 }
 
-/**
- * send_to_receivers() for a requests console signal: out through telecomms to the messaging server, which logs it.
- * Set by machinery/message_server.ts; `done` once a server had it, `logged` if it can be delivered
- */
-export const rcRouting: { route: ((source: Atom, signal: RcSignal) => { done: boolean; logged: boolean }) | null } = { route: null };
-
-/** Send a requests console signal and, if the server logged it, broadcast() it to the consoles it's for. Returns `done` */
-export function sendRcSignal(source: Atom, signal: RcSignal): boolean {
-  const r = rcRouting.route?.(source, signal) ?? { done: true, logged: true };
-  if (!r.logged) return r.done;
+/** /datum/signal/subspace/messaging/rc/broadcast(): every console of the receiving department, or taking ore updates */
+export function deliverRcSignal(signal: RcSignal) {
   const recDpt = ckey(signal.recDpt ?? "");
   for (const C of [...consoles]) {
     if (ckey(C.department) === recDpt || (signal.oreUpdate && C.receiveOreUpdates)) C.createMessage(signal.sender, signal.sendDpt ?? "", signal.message, signal.verified ?? "", signal.stamped ?? "", signal.priority, signal.notifyFreq ?? 0);
   }
-  return r.done;
 }
 
 export class RequestsConsole extends Machinery implements UIHost {
@@ -324,21 +312,21 @@ export class RequestsConsole extends Machinery implements UIHost {
         let freq = 0;
         switch (Number(params.emergency)) {
           case ReqEmergency.Security:
-            freq = FREQS.Security;
+            freq = FREQ_SECURITY;
             this.emergency = "Security";
             break;
           case ReqEmergency.Engineering:
-            freq = FREQS.Engineering;
+            freq = FREQ_ENGINEERING;
             this.emergency = "Engineering";
             break;
           case ReqEmergency.Medical:
-            freq = FREQS.Medical;
+            freq = FREQ_MEDICAL;
             this.emergency = "Medical";
             break;
         }
         if (freq && this.radio) {
           this.radio.setFrequency(freq);
-          broadcast(this.radio, this, `${this.emergency} emergency in ${this.department}!!`, "galactic_common", freq);
+          this.radio.talkInto(this, `${this.emergency} emergency in ${this.department}!!`, freq);
           this.updateIcon();
           this.addTimer(() => this.clearEmergency(), 3000);
         }
@@ -347,7 +335,7 @@ export class RequestsConsole extends Machinery implements UIHost {
       case "send": {
         if (!this.message || !this.toDepartment || !this.priority) break;
         // The original's `"cargobay" || "mining"` is only ever "cargobay": mining gets no heads-up
-        const notifyFreq: Record<string, number> = { bridge: FREQS.Command, medbay: FREQS.Medical, science: FREQS.Science, engineering: FREQS.Engineering, security: FREQS.Security, cargobay: FREQS.Supply };
+        const notifyFreq: Record<string, number> = { bridge: FREQ_COMMAND, medbay: FREQ_MEDICAL, science: FREQ_SCIENCE, engineering: FREQ_ENGINEERING, security: FREQ_SECURITY, cargobay: FREQ_SUPPLY };
         const done = sendRcSignal(this, {
           sender: this.department,
           recDpt: this.toDepartment,
@@ -431,7 +419,7 @@ export class RequestsConsole extends Machinery implements UIHost {
     }
     if (radioFreq && this.radio) {
       this.radio.setFrequency(radioFreq);
-      broadcast(this.radio, this, `${alert}: <i>${message}</i>`, "galactic_common", radioFreq);
+      this.radio.talkInto(this, `${alert}: <i>${message}</i>`, radioFreq);
     }
     updateUIs(this);
   }

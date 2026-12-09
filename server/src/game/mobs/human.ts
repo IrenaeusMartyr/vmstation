@@ -25,7 +25,10 @@ import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
 import { namesFile } from "../strings";
-import { talkIntoRadio } from "../radio";
+import { Headset } from "../radio";
+import { RADIO_CHANNELS } from "../communications";
+import { livingRadio, MODE_DEPARTMENT, MODE_HEADSET } from "../speech";
+import { ITALICS, REDUCE_RANGE } from "../../engine/item";
 import { Reagents } from "../reagents/holder";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
 import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
@@ -1334,9 +1337,34 @@ export class Human extends Carbon {
     return true;
   }
 
-  /** ; and :e prefixes end up here. See radio.ts */
-  talkIntoRadio(text: string, key: string, language: string): boolean {
-    return talkIntoRadio(this, text, key, language);
+  /** binarycheck(): a headset that translates binary */
+  binarycheck(): boolean {
+    const ears = this.slots.ears;
+    if (ears) {
+      if (!(ears instanceof Headset)) return false;
+      if (ears.translateBinary) return true;
+    }
+    return false;
+  }
+
+  /** human/radio(): the headset modes go into the ears, whether or not there's anything there */
+  radioSay(message: string, mode: string | null, spans: string[], language: string | null): number {
+    const r = livingRadio(this, message, mode, spans, language);
+    if (r !== 0) return r;
+    const ears = this.slots.ears as Item | null;
+    switch (mode) {
+      case MODE_HEADSET:
+        ears?.talkInto(this, message, null, spans, language);
+        return ITALICS | REDUCE_RANGE;
+      case MODE_DEPARTMENT:
+        ears?.talkInto(this, message, mode, spans, language);
+        return ITALICS | REDUCE_RANGE;
+    }
+    if (mode !== null && mode in RADIO_CHANNELS && ears) {
+      ears.talkInto(this, message, mode, spans, language);
+      return ITALICS | REDUCE_RANGE;
+    }
+    return 0;
   }
 
   /** Dragging an item onto a hud slot */
@@ -2703,6 +2731,12 @@ export class Human extends Carbon {
 
   /** A mime's vow of silence (mind.miming) */
   miming = false;
+  /** IsVocal(): no lungs, no voice (unless the species never breathes), and a mime keeps quiet */
+  override isVocal() {
+    if (!this.species.traits.includes(Trait.NoBreath) && !this.contents.some((o) => (o as Atom & { slot?: string; owner?: unknown }).slot === "lungs" && (o as Atom & { owner?: unknown }).owner === this)) return false;
+    if (this.mind) return !this.miming;
+    return true;
+  }
   override canSpeak() {
     if (this.miming) return false;
     if (this.slots.wear_mask && (this.slots.wear_mask as any).muzzle) return false;

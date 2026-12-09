@@ -80,9 +80,9 @@ test("pai", async () => {
 
   // The radio switches
   await card.topic(owner, { toggle_transmit: 1, card: card.id });
-  assert.ok(!pai.canRadioTransmit(), "transmission off");
+  assert.ok(!pai.canTransmit && pai.radio.wires.isCut("Transmit"), "transmission off: the transmit wire is cut");
   await card.topic(owner, { toggle_receive: 1, card: card.id });
-  assert.ok(!pai.radio.listening, "reception off");
+  assert.ok(!pai.canReceive && pai.radio.wires.isCut("Receive"), "reception off: the receive wire is cut");
 
   // Buying software
   await pai.topic({ software: "buy", sub: 1, buy: "security HUD" });

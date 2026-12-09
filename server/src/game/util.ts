@@ -88,6 +88,38 @@ export function timeText(ms: number) {
   if (sec && !h) parts.push(`${sec} second${sec === 1 ? "" : "s"}`);
   return parts.join(" ") || "0 seconds";
 }
+/** Gibberish(): letters lost to static; above 70 they're replaced rather than added to. rand() is rolled afresh each loop */
+export function gibberish(t: string, p: number): string {
+  let returntext = "";
+  for (const ch of t) {
+    let letter = ch;
+    if (prob(50)) {
+      if (p >= 70) letter = "";
+      for (let j = 1; j <= rand(0, 2); j++) letter += pick(["#", "@", "*", "&", "%", "$", "/", "<", ">", ";", "*", "*", "*", "*", "*", "*", "*"]);
+    }
+    returntext += letter;
+  }
+  return returntext;
+}
+
+/** reject_bad_text(): nothing too long, no <, >, \ or /, no control or high characters, and something besides spaces */
+export function rejectBadText(text: string | null, maxLength = 512): string | null {
+  if (text === null || text.length > maxLength) return null;
+  let nonWhitespace = false;
+  for (const ch of text) {
+    const c = ch.charCodeAt(0);
+    if (c === 60 || c === 62 || c === 92 || c === 47 || c >= 127 || c < 32) return null;
+    if (c !== 32) nonWhitespace = true;
+  }
+  return nonWhitespace ? text : null;
+}
+
+/** stripped_input()'s cleaning: HTML-encoded, cut to fit max_length (1024 by default) and trimmed; null for a cancelled input */
+export function strippedInput(text: string | null, maxLength = 1024): string | null {
+  if (text === null) return null;
+  return escapeHtml(text).slice(0, maxLength - 1).trim();
+}
+
 /** reject_bad_name(): a name made of letters, numbers and simple punctuation, or nothing */
 export function rejectBadName(t: string | null): string | null {
   if (!t) return null;

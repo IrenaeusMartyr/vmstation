@@ -28,7 +28,8 @@ import { keyName, areaCoord } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 import { Subsystem, Master } from "../../controllers/master";
-import { Radio, broadcast, FREQS } from "../radio";
+import type { Radio } from "../radio";
+import { RADIO_CHANNEL_COMMON } from "../communications";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</a>`;
@@ -504,8 +505,22 @@ export class BankMachine extends Computer {
   siphoning = false;
   siphoned = 0;
   radio: Radio | null = null;
+  radioChannel = RADIO_CHANNEL_COMMON;
+  minimumTimeBetweenWarnings = 400;
   nextWarning = 0;
   private nextTick = 0;
+  override initialize() {
+    super.initialize();
+    this.radio = world.spawn<Radio>("/obj/item/radio", this);
+    this.radio.subspaceTransmission = true;
+    this.radio.canhearRange = 0;
+    this.radio.recalculateChannels();
+  }
+  override destroy() {
+    this.radio?.qdel();
+    this.radio = null;
+    super.destroy();
+  }
   override attackHand(user: Mob) {
     if (!this.isOperational()) return false;
     openUI(user, this);
@@ -562,14 +577,9 @@ export class BankMachine extends Computer {
     this.playSound("sound/items/poster_being_created.ogg", 100, true);
     this.siphoned += 200;
     departmentBudgets.CAR -= 200;
-    if (this.nextWarning < Date.now() && prob(15)) {
-      this.radio ??= (() => {
-        const r = world.spawn<Radio>("/obj/item/radio", this);
-        r.subspaceTransmission = true;
-        return r;
-      })();
-      broadcast(this.radio, this, `Unauthorized credit withdrawal underway in ${this.getTurf()?.area.name ?? "the vault"}!!`, "galactic_common", FREQS.Common);
-      this.nextWarning = Date.now() + 40_000;
+    if (this.nextWarning < world.time && prob(15)) {
+      this.radio?.talkInto(this, `Unauthorized credit withdrawal underway in ${this.getTurf()?.area.name ?? ""}!!`, this.radioChannel);
+      this.nextWarning = world.time + this.minimumTimeBetweenWarnings;
     }
   }
 }

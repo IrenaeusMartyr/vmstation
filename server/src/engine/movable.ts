@@ -546,6 +546,23 @@ export class Movable extends Atom {
     }
   }
 
+  /** IsVocal(): can its voice carry over a radio */
+  isVocal(): boolean {
+    return true;
+  }
+  /** GetJob(): the job a virtual speaker carries */
+  getJob(): string | null {
+    return null;
+  }
+  /** GetSource(): who a virtual speaker speaks for */
+  getSource(): Atom | null {
+    return null;
+  }
+  /** GetRadio() */
+  getRadio(): Atom | null {
+    return null;
+  }
+
   /** "known", "shadowed" or false, like language_holder/has_language */
   hasLanguage(id: string): "known" | "shadowed" | false {
     if (this.languages.includes(id)) return "known";

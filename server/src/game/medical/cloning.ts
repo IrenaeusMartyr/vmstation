@@ -23,8 +23,8 @@ import type { Bodypart } from "../mobs/bodyparts";
 import { traumasOf, gainTrauma, type Trauma } from "./traumas";
 import { quirksCloneData, cloneQuirk } from "../quirks";
 import { HealthImplant } from "../items/implants";
-import { Radio, broadcast, FREQS } from "../radio";
-import { gibberish } from "../machinery/telecomms";
+import type { EncryptionKey, Radio } from "../radio";
+import { RADIO_CHANNEL_MEDICAL } from "../communications";
 import { ClonerGasMixture } from "../atmos/gas";
 import { startCountdown, type Countdown } from "../effects/countdown";
 import { economyFlags, getAccount, departmentBudgets, type Account } from "../economy";
@@ -39,7 +39,7 @@ import { pollGhostCandidates } from "../ghost_poll";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { addFingerprint } from "../forensics";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { gibberish, pick, prob, rand } from "../util";
 import { CARDINALS } from "@vmstation/shared";
 
 /** Clones start with this much cellular damage */
@@ -122,6 +122,7 @@ export class ClonePod extends Machinery {
   internalRadio = true;
   radio: Radio | null = null;
   radioKey = "/obj/item/encryptionkey/headset_med";
+  radioChannel = RADIO_CHANNEL_MEDICAL;
   countdown: Countdown | null = null;
   unattachedFlesh: Item[] = [];
   fleshNumber = 0;
@@ -139,11 +140,10 @@ export class ClonePod extends Machinery {
     this.countdown?.stop();
     if (this.internalRadio) {
       this.radio = world.spawn<Radio>("/obj/item/radio", this);
-      this.radio.keyslot = this.radioKey;
+      this.radio.keyslot = world.spawn<EncryptionKey>(this.radioKey, null);
       this.radio.subspaceTransmission = true;
       this.radio.canhearRange = 0;
-      this.radio.recalcChannels();
-      this.radio.channels.Medical = true;
+      this.radio.recalculateChannels();
     }
     this.refreshParts();
   }
@@ -169,7 +169,7 @@ export class ClonePod extends Machinery {
 
   /** SPEAK(): on the medical channel */
   speak(message: string) {
-    if (this.radio) broadcast(this.radio, this, message, "galactic_common", FREQS.Medical);
+    this.radio?.talkInto(this, message, this.radioChannel);
   }
 
   refreshParts() {

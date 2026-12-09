@@ -72,7 +72,7 @@ test("parrots", async () => {
   const r = Math.random;
   Math.random = () => 0.01;
   poly.speechBuffer = [];
-  poly.heardRadio(human, "Delam in five");
+  poly.heardSpeech(human, "Delam in five", null, 1459);
   assert.ok(poly.speechBuffer.includes("Delam in five"), "learned off the radio");
   Math.random = r;
   // The inventory: take the headset off and put one back

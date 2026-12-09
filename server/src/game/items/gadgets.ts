@@ -252,6 +252,10 @@ registerUI("taperecorder", (p, _a, params) => {
 world.events.on("hear", (speaker: Atom, text: string, _lang: string, mode: string) => {
   for (const r of recorders()) r.hear(speaker, text, mode);
 });
+// Hear() from a radio broadcast: a recording recorder within earshot of a radio keeps the rendered line
+world.events.on("hearRadio", (radios: readonly (Atom & { canhearRange: number })[], rendered: string) => {
+  for (const r of recorders()) if (r.tape && radios.some((R) => world.inView(R, r, R.canhearRange))) r.note(rendered);
+});
 function recorders() {
   for (const r of recordingNow) if (r.destroyed || !r.recording) recordingNow.delete(r);
   return recordingNow;
