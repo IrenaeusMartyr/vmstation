@@ -233,6 +233,8 @@ export class Movable extends Atom {
 
   private stepStraight(dir: number, faceDir: number, diagonal = DiagonalStep.None): boolean {
     this.movingDiagonally = diagonal;
+    // The first half of a diagonal can take it off the map (a stack merging into one it crossed): BYOND's Move fails
+    if (!this.loc?.isTurf()) return false;
     const here = this.loc as Turf;
     const dest = here.getStep(dir);
     this.dir = faceDir;
@@ -735,6 +737,8 @@ export class ThrownThing {
       AM.step(dirTo(here.x, here.y, step.x, step.y));
       // It hit something on the way
       if (!AM.throwing) return void this.finalize(true);
+      // Or it stopped being on a turf at all (merged into a stack, picked up, deleted)
+      if (!AM.loc?.isTurf()) return void this.finalize();
       this.distTravelled++;
       if (this.distTravelled > MAX_THROWING_DIST) return void this.finalize();
     }
