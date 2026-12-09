@@ -70,11 +70,10 @@ export class Wizard extends AntagDatum {
     super.onGain();
   }
   register() {
-    wizards.add(this);
+    if (this.owner) wizards.add(this.owner);
   }
-  unregister() {
-    wizards.delete(this);
-  }
+  /** unregister(): takes the datum out of a list of minds, so the mind stays a wizard there */
+  unregister() {}
   /** send_to_lair(): with no lair, a hot insertion at the arrivals */
   sendToLair() {
     const M = this.body;
@@ -220,8 +219,12 @@ export class WizardTeam extends AntagTeam {
     return `<div class='panel redborder'>${parts.join("<br>")}</div>`;
   }
 }
-/** SSticker.mode.wizards */
-export const wizards = new Set<Wizard>();
+/** SSticker.mode.wizards: the minds that became wizards this round */
+export const wizards = new Set<Mind>();
+world.events.on("roundStart", () => {
+  wizards.clear();
+  apprentices.clear();
+});
 /** iswizard() */
 export const isWizard = (m: Mob): boolean => !!m.mind?.hasAntagDatum(Wizard);
 
@@ -240,10 +243,10 @@ export class Apprentice extends Wizard {
     this.objectives.forEach((o, i) => this.body?.toChat(`<B>Objective #${i + 1}</B>: ${escapeHtml(o.explanationText)}`));
   }
   override register() {
-    apprentices.add(this);
+    if (this.owner) apprentices.add(this.owner);
   }
   override unregister() {
-    apprentices.delete(this);
+    if (this.owner) apprentices.delete(this.owner);
   }
   override equipWizard() {
     super.equipWizard();
@@ -283,7 +286,7 @@ export class Apprentice extends Wizard {
   }
 }
 /** SSticker.mode.apprentices */
-export const apprentices = new Set<Apprentice>();
+export const apprentices = new Set<Mind>();
 
 /** /datum/antagonist/wizard/apprentice/imposter: the random event's double */
 export class Imposter extends Apprentice {

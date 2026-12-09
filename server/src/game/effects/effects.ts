@@ -12,7 +12,8 @@ import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { OpenTurf } from "../turfs/turfs";
 import { Reagents } from "../reagents/holder";
-import { pick, prob, rand } from "../util";
+import { pick, pickWeight, prob, rand } from "../util";
+import { maintenanceLoot } from "./maintenance_loot";
 import { isStationLevel } from "../levels";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -102,32 +103,43 @@ export class LootSpawner extends Effect {
   lootdoubles = true;
   fanOut = false;
 
+  /** The loot table this spawner picks from */
+  protected lootTable(): Map<string, number> {
+    const entries: [string, number][] = Array.isArray(this.loot) ? this.loot.map((p) => [p, 1]) : Object.entries(this.loot ?? {}).map(([p, w]) => [p, Number(w) || 1]);
+    return new Map(entries);
+  }
+
   override initialize() {
     super.initialize();
-    const t = this.getTurf();
-    const entries: [string, number][] = Array.isArray(this.loot) ? this.loot.map((p) => [p, 1]) : Object.entries(this.loot ?? {}).map(([p, w]) => [p, Number(w) || 1]);
-    const pool = entries.filter(([p]) => p === "" || p === "null" || typeExists(p));
-    for (let i = 0; i < this.lootcount && pool.length && t; i++) {
-      const total = pool.reduce((a, [, w]) => a + w, 0);
-      let r = Math.random() * total;
-      let chosen = pool[0];
-      for (const e of pool) {
-        r -= e[1];
-        if (r <= 0) {
-          chosen = e;
-          break;
+    const loot = this.lootTable();
+    if (loot.size) {
+      const t = this.getTurf();
+      let lootSpawned = 0;
+      while (this.lootcount - lootSpawned && loot.size) {
+        const lootspawn = pickWeight(Object.fromEntries(loot));
+        // Without doubles the pick leaves the table, which for maintenance loot is the global one
+        if (!this.lootdoubles && lootspawn !== null) loot.delete(lootspawn);
+        if (lootspawn && lootspawn !== "null" && typeExists(lootspawn) && t) {
+          const spawnedLoot = world.spawn<Movable>(lootspawn, t);
+          if (!this.fanOut) {
+            if (this.pixelX !== 0) spawnedLoot.pixelX = this.pixelX;
+            if (this.pixelY !== 0) spawnedLoot.pixelY = this.pixelY;
+          } else if (lootSpawned) {
+            spawnedLoot.pixelX = spawnedLoot.pixelY = (lootSpawned % 2 ? 0 : lootSpawned / 2) * -1 + (lootSpawned % 2 ? (lootSpawned + 1) / 2 : 0);
+          }
         }
-      }
-      if (!this.lootdoubles) pool.splice(pool.indexOf(chosen), 1);
-      if (chosen[0] && chosen[0] !== "null") {
-        const thing = world.spawn<Movable>(chosen[0], t);
-        if (this.fanOut) {
-          thing.pixelX = rand(-8, 8);
-          thing.pixelY = rand(-8, 8);
-        }
+        lootSpawned++;
       }
     }
     this.qdel();
+  }
+}
+
+/** /obj/effect/spawner/lootdrop/maintenance: GLOB.maintenance_loot, taken by reference */
+export class MaintenanceLootSpawner extends LootSpawner {
+  override type = "/obj/effect/spawner/lootdrop/maintenance";
+  protected override lootTable(): Map<string, number> {
+    return maintenanceLoot;
   }
 }
 
@@ -345,6 +357,7 @@ registerType("/obj/effect/turf_decal", TurfDecal);
 registerType("/obj/effect/landmark", Landmark);
 registerType("/obj/effect/landmark/start", StartLandmark);
 registerType("/obj/effect/spawner/lootdrop", LootSpawner);
+registerType("/obj/effect/spawner/lootdrop/maintenance", MaintenanceLootSpawner);
 registerType("/obj/effect/spawner/structure", StructureSpawner);
 /** Glowing goo survives the blast that made it */
 class ExplosionProofCleanable extends Cleanable {

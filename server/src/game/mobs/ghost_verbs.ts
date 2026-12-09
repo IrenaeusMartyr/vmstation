@@ -164,14 +164,14 @@ addVerb({ name: "viewrange", label: "View Range", category: "Ghost", available: 
 
 addVerb({ name: "boo", label: "Boo!", category: "Ghost", available: (p) => !!ghostOf(p)?.funVerbs, run: (p) => {
   const g = ghostOf(p)!;
-  if (g.bootime > Date.now()) return;
+  if (g.bootime > world.time) return;
   const t = g.getTurf();
   if (!t) return;
   for (const n of world.turfsInRange(t, 1)) {
     const light = n.contents.find((c) => c.isType("/obj/machinery/light")) as (Atom & { flicker?(times?: number): void }) | undefined;
     if (light?.flicker) {
       light.flicker();
-      g.bootime = Date.now() + 60_000;
+      g.bootime = world.time + 600;
       return;
     }
   }
@@ -179,7 +179,7 @@ addVerb({ name: "boo", label: "Boo!", category: "Ghost", available: (p) => !!gho
 
 addVerb({ name: "possess", label: "Possess!", category: "Ghost", available: (p) => !!ghostOf(p)?.funVerbs, run: (p, a) => {
   const g = ghostOf(p)!;
-  const possessible = () => [...world.mobs].filter((m): m is Living => m instanceof Living && m.stat !== Stat.Dead && !!m.getTurf() && !m.client && !m.ckey && !m.isType("/mob/living/carbon/human/dummy"));
+  const possessible = () => [...world.mobs].filter((m): m is Living => m instanceof Living && m.stat !== Stat.Dead && !!m.getTurf() && !m.client && !m.mind && !m.isType("/mob/living/carbon/human/dummy"));
   if (a.id === undefined) return p.openWindow({ id: "picker:possess", kind: "picker", title: "Possess Mob", width: 320, height: 480, data: { verb: "possess", arg: "id", options: possessible().map((m) => ({ id: String(m.id), name: m.name })) } });
   const target = world.get(Number(a.id));
   if (!(target instanceof Living) || !possessible().includes(target)) return;
@@ -191,7 +191,7 @@ addVerb({ name: "possess", label: "Possess!", category: "Ghost", available: (p) 
   if (a.answer === "No") return;
   if (target.ckey) return g.toChat("<span class='warning'>Someone has taken this body while you were choosing!</span>");
   p.setMob(target);
-  (target as Living & { faction?: string[] }).faction = ["neutral"];
+  target.faction = ["neutral"];
   g.qdel();
 } });
 

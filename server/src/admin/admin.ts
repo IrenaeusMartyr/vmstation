@@ -459,7 +459,7 @@ registerUI("admin", async (p, action, params) => {
     case "event":
       if (typeof params.event === "string") {
         const { SSevents } = await import("../game/events/events");
-        if (SSevents.trigger(params.event)) adminLog(p, "event", params.event, `triggered event ${params.event}`);
+        if (await SSevents.forceEvent(p, params.event)) adminLog(p, "event", params.event, `triggered event ${params.event}`);
       }
       return;
     // ---- Server tab (R_SERVER): the server console, in game ----

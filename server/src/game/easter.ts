@@ -57,7 +57,8 @@ export class Egg extends Snack {
     }
   }
   override attackSelf(user: Mob) {
-    if (!this.containsPrize) return super.attackSelf(user);
+    super.attackSelf(user);
+    if (!this.containsPrize) return;
     user.toChat(`<span class='notice'>You unwrap ${e(this.name)} and find a prize inside!</span>`);
     const t = user.getTurf();
     if (t) {
@@ -74,25 +75,28 @@ registerType("/obj/item/reagent_containers/food/snacks/egg", Egg);
 // ---- the Easter basket ----
 export class EasterBasket extends Storage {
   override type = "/obj/item/storage/bag/easterbasket";
+  /** The eggs last counted: the grass and eggs only show once something has gone in or out */
+  private eggsCounted: number | null = null;
   override initialize() {
     super.initialize();
     this.canHold = ["/obj/item/reagent_containers/food/snacks/egg", "/obj/item/reagent_containers/food/snacks/chocolateegg", "/obj/item/reagent_containers/food/snacks/boiledegg"];
-    this.updateIcon();
   }
   /** countEggs() */
+  private countEggs() {
+    this.eggsCounted = Math.min(this.contents.length, 5);
+    this.updateIcon();
+  }
   override buildOverlays(): Overlay[] {
-    const out: Overlay[] = [{ icon: this.icon, state: "basket-grass" }];
-    const n = Math.min(this.contents.length, 5);
-    if (n) out.push({ icon: this.icon, state: `basket-egg${n}` });
-    return out;
+    if (this.eggsCounted === null) return [];
+    return [{ icon: this.icon, state: "basket-grass" }, { icon: this.icon, state: `basket-egg${this.eggsCounted}` }];
   }
   override entered(...args: Parameters<Storage["entered"]>) {
     super.entered(...args);
-    this.updateIcon();
+    this.countEggs();
   }
   override exited(...args: Parameters<Storage["exited"]>) {
     super.exited(...args);
-    this.updateIcon();
+    this.countEggs();
   }
 }
 registerType("/obj/item/storage/bag/easterbasket", EasterBasket);

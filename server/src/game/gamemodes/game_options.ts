@@ -38,6 +38,9 @@ export interface GameModeOptions {
   /** MIDROUND_ANTAG_LIFE_CHECK: the share of the crew that must be alive for midround antagonists */
   midroundAntagLifeCheck: number;
   useAntagRep: boolean;
+  /** NO_SUMMON_GUNS / NO_SUMMON_MAGIC: the wizard events never summon guns or magic */
+  noSummonGuns: boolean;
+  noSummonMagic: boolean;
   antagRepMaximum: number;
   defaultAntagTickets: number;
   maxTicketsPerRoll: number;
@@ -74,6 +77,8 @@ function defaults(): GameModeOptions {
     protectAssistantFromAntagonist: false,
     allowLatejoinAntagonists: false,
     noInterceptReport: false,
+    noSummonGuns: false,
+    noSummonMagic: false,
     midroundAntagTimeCheck: 60,
     midroundAntagLifeCheck: 0.7,
     useAntagRep: false,
@@ -112,6 +117,8 @@ export function parseGameOptions(text: string): GameModeOptions {
     PROTECT_ASSISTANT_FROM_ANTAGONIST: "protectAssistantFromAntagonist",
     ALLOW_LATEJOIN_ANTAGONISTS: "allowLatejoinAntagonists",
     NO_INTERCEPT_REPORT: "noInterceptReport",
+    NO_SUMMON_GUNS: "noSummonGuns",
+    NO_SUMMON_MAGIC: "noSummonMagic",
     USE_ANTAG_REP: "useAntagRep",
     SHOW_GAME_TYPE_ODDS: "showGameTypeOdds",
     OOC_DURING_ROUND: "oocDuringRound",

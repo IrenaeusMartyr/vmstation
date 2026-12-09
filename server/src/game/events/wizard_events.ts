@@ -17,9 +17,12 @@ import { allSpecies } from "../mobs/species";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Observer, setObserverDefaultInvisibility } from "../mobs/observer";
 import { Carp } from "../mobs/animals/hostiles";
-import { registerEvent, SSevents } from "./events";
+import { registerEvent, setEventWeight, SSevents } from "./events";
+import { gameOptions } from "../gamemodes/game_options";
+import { prompts } from "../input";
+import { R_FUN } from "../../admin/rights";
 import { RoundEvent } from "./round_event";
-import { rightAndWrong, curseOfMadness, Imposter, isWizard, Wizard } from "../antag/wizard";
+import { rightAndWrong, curseOfMadness, Imposter, isWizard, Wizard, wizards, apprentices } from "../antag/wizard";
 import { AntagDatum, registerAntag } from "../antag/antag";
 import { CustomObjective } from "../antag/objective";
 import { spellsOf, createSpell } from "../spells/spell";
@@ -71,7 +74,7 @@ class WizPossession extends RoundEvent {
     for (const p of world.players) {
       const G = p.mob;
       if (!(G instanceof Observer)) continue;
-      grantGhostPowers(G);
+      G.funVerbs = true;
       G.toChat("You suddenly feel a welling of new spooky powers...");
     }
   }
@@ -106,6 +109,8 @@ registerEvent({ id: "wiz_race", name: "Race Swap", path: "/datum/round_event_con
 // ---- petsplosion ----
 /** The animals the petsplosion copies: living, not hostile, on the station */
 const petsplosionTargets = () => [...world.mobs].filter((F): F is SimpleAnimal => F instanceof SimpleAnimal && !(F instanceof HostileAnimal) && F.stat !== Stat.Dead && isStationLevel(F.z));
+/** The control's mobs_to_dupe */
+let petsplosionMobsToDupe = 0;
 /** The horror */
 class WizPetsplosion extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/petsplosion";
@@ -126,9 +131,10 @@ class WizPetsplosion extends RoundEvent {
 registerEvent({
   id: "wiz_petsplosion", name: "Petsplosion", path: "/datum/round_event_control/wizard/petsplosion", fallbackWeight: 2, wizard: true, event: WizPetsplosion,
   // Exponential growth is nothing to sneeze at
+  // mobs_to_dupe lives on the control and is never reset, so every attempt adds to it
   preRun: () => {
-    const mobsToDupe = petsplosionTargets().length;
-    return mobsToDupe > 0 && mobsToDupe <= 100;
+    petsplosionMobsToDupe += petsplosionTargets().length;
+    return petsplosionMobsToDupe > 0 && petsplosionMobsToDupe <= 100;
   },
 });
 
@@ -137,22 +143,20 @@ registerEvent({
 class WizShuffleLoc extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/shuffleloc";
   override start() {
-    const moblocs: Atom[] = [];
+    const moblocs: (Atom | null)[] = [];
     const mobs: Human[] = [];
     for (const H of living()) {
       // Let's not try to strand people in space or stuck in the wizard's den
-      if (!isStationLevel(H.z) || !H.loc) continue;
+      if (!isStationLevel(H.z)) continue;
       moblocs.push(H.loc);
       mobs.push(H);
     }
-    if (!mobs.length) return;
     shuffle(moblocs);
     shuffle(mobs);
     for (const H of mobs) {
-      // Locs aren't always unique, so this may come into play
       const dest = moblocs.pop();
-      if (!dest) break;
-      doTeleport(H, dest, { channel: TELEPORT_CHANNEL_MAGIC });
+      // do_teleport() to nowhere does nothing
+      if (dest) doTeleport(H, dest, { channel: TELEPORT_CHANNEL_MAGIC });
     }
     smokeEveryone();
   }
@@ -164,15 +168,10 @@ class WizShuffleNames extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/shufflenames";
   override start() {
     const mobs = living();
-    if (!mobs.length) return;
     const mobnames = shuffle(mobs.map((H) => H.realName));
     shuffle(mobs);
-    for (const H of mobs) {
-      const name = mobnames.pop();
-      if (!name) break;
-      H.realName = name;
-      H.name = name;
-    }
+    // Only the real names: the faces catch up when Life() next sets their names
+    for (const H of mobs) H.realName = mobnames.pop()!;
     smokeEveryone();
   }
 }
@@ -261,8 +260,8 @@ class WizCursedItems extends RoundEvent {
       for (const [slot, path] of loadout) {
         const I = world.spawn<Item>(path, H);
         if (slot === ("hands" as CursedSlot)) {
-          for (const held of [...H.held]) if (held) forceDrop(H, held);
-          if (!H.putInHands(I)) {
+          // There's no item "in" the hands slot to drop, and it needs an empty hand
+          if (!H.held.some((h) => !h) || !H.putInHands(I)) {
             I.qdel();
             continue;
           }
@@ -322,7 +321,7 @@ class WizImprovedCasting extends RoundEvent {
           initial.destroy();
           continue;
         }
-        S.chargeMax = Math.round(initial.chargeMax - (S.spellLevel * (initial.chargeMax - S.cooldownMin)) / S.levelMax);
+        S.chargeMax = Math.floor(initial.chargeMax - (S.spellLevel * (initial.chargeMax - S.cooldownMin)) / S.levelMax);
         initial.destroy();
         if (S.chargeMax < S.chargeCounter) S.chargeCounter = S.chargeMax;
         const prefix = ["", "Efficient", "Quickened", "Free", "Instant", "Ludicrous"][S.spellLevel];
@@ -497,6 +496,12 @@ class WizSummonMagic extends RoundEvent {
 }
 registerEvent({ id: "wiz_summonguns", name: "Summon Guns", path: "/datum/round_event_control/wizard/summonguns", fallbackWeight: 1, wizard: true, event: WizSummonGuns });
 registerEvent({ id: "wiz_summonmagic", name: "Summon Magic", path: "/datum/round_event_control/wizard/summonmagic", fallbackWeight: 1, wizard: true, event: WizSummonMagic });
+// The controls' New(), made again with every round: the config takes them out of the running
+world.events.on("roundStart", () => {
+  if (gameOptions.noSummonGuns) setEventWeight("/datum/round_event_control/wizard/summonguns", 0);
+  if (gameOptions.noSummonMagic) setEventWeight("/datum/round_event_control/wizard/summonmagic", 0);
+  petsplosionMobsToDupe = 0;
+});
 
 // ---- madness ----
 /** The madness control's forced_secret: the truth an admin picked */
@@ -512,7 +517,14 @@ class WizMadness extends RoundEvent {
     curseOfMadness(null, horrifyingTruth);
   }
 }
-registerEvent({ id: "wiz_madness", name: "Curse of Madness", path: "/datum/round_event_control/wizard/madness", fallbackWeight: 1, wizard: true, event: WizMadness });
+registerEvent({
+  id: "wiz_madness", name: "Curse of Madness", path: "/datum/round_event_control/wizard/madness", fallbackWeight: 1, wizard: true, event: WizMadness,
+  adminSetup: async (admin) => {
+    if (!admin.checkRights(R_FUN) || !admin.mob) return;
+    const suggested = pick(jsonStrings<{ redpill_questions: string[] }>("redpill.json").redpill_questions);
+    madnessState.forcedSecret = (await prompts.text(admin.mob, "Curse of Madness", "What horrifying truth will you reveal?", 1024, suggested)) || suggested;
+  },
+});
 
 // ---- zombie outbreak ----
 /** Avast! */
@@ -532,24 +544,27 @@ class WizImposter extends RoundEvent {
     void this.makeImposters();
   }
   private async makeImposters() {
-    for (const W of [...world.mobs]) {
-      if (!(W instanceof Human) || !isWizard(W)) continue;
+    for (const M of [...wizards]) {
+      const W = M.current;
+      if (!(W instanceof Human)) continue;
       const candidates = await pollGhostCandidates("Would you like to be an imposter wizard?", SpecialRole.Wizard, null);
-      // Sad trombone
+      // Sad trombone: pick() from no candidates is a runtime error that ends the event
       if (!candidates.length) return;
       const C = pick(candidates);
-      if (W.destroyed) continue;
       world.spawn("/obj/effect/particle_effect/smoke", W.loc);
       const I = world.spawn<Human>("/mob/living/carbon/human", W.loc);
       applyDna(I, dnaOf(W), true);
       C.setMob(I);
-      const mind = mindOf(I);
-      const master = W.mind!.hasAntagDatum(Wizard)!;
+      // A wizard who lost their datum leaves has_antag_datum() null, and the event ends on it
+      const master = M.hasAntagDatum(Wizard);
+      if (!master) return;
       if (!master.wizTeam) master.createWizTeam();
+      const mind = mindOf(I);
       const imposter = new Imposter(W);
       imposter.wizTeam = master.wizTeam;
       // The original's add_member(imposter) puts the datum among the members, where the minds' loops never see it
       mind.addAntagDatum(imposter);
+      apprentices.add(mind);
       mind.specialRole = "imposter";
       log(LogCategory.Attack, `${I.ckey} is an imposter!`);
       I.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
@@ -590,35 +605,6 @@ class WizRpgLoot extends RoundEvent {
   }
 }
 registerEvent({ id: "wiz_rpgloot", name: "RPG Loot", path: "/datum/round_event_control/wizard/rpgloot", fallbackWeight: 3, wizard: true, event: WizRpgLoot });
-
-// ---- possession powers ----
-const booReady = new WeakMap<Observer, number>();
-function grantGhostPowers(g: Observer) {
-  g.addAction({ id: "ghost_boo", name: "Boo!", icon: "icons/mob/actions/actions_spells", state: "boo", use: () => {
-    if ((booReady.get(g) ?? 0) > Date.now()) return;
-    const t = g.getTurf();
-    const light = t ? [...world.turfsInRange(t, 1)].flatMap((n) => n.contents).find((c) => c.isType("/obj/machinery/light")) as (Item & { flicker?(): void }) | undefined : undefined;
-    if (!light) return;
-    light.flicker?.();
-    booReady.set(g, Date.now() + 60_000);
-  } });
-  g.addAction({ id: "ghost_possess", name: "Possess!", icon: "icons/mob/actions/actions_spells", state: "mindswap", use: () => {
-    const options = [...world.mobs].filter((m): m is Living => m instanceof Living && m.stat !== Stat.Dead && !!m.getTurf() && ![...world.players].some((p) => p.mob === m) && !m.isType("/mob/living/carbon/human/dummy"));
-    g.client?.openWindow({ id: "picker:possess", kind: "picker", title: "Your new life begins today!", width: 320, height: 380, data: { ui: "ghostpossess", action: "possess", arg: "target", options: options.slice(0, 200).map((m) => ({ id: String(m.id), name: `${m.name} (${m.getTurf()?.area.name ?? "?"})` })) } });
-  } });
-}
-registerUI("ghostpossess", (p, _action, params) => {
-  const g = p.mob;
-  const target = world.get(Number(params.target));
-  if (!(g instanceof Observer) || !(target instanceof Living) || target.stat === Stat.Dead) return;
-  if (target.isType("/mob/living/simple_animal/hostile/megafauna")) return g.toChat("<span class='warning'>This creature is too powerful for you to possess!</span>");
-  if ([...world.players].some((x) => x.mob === target)) return g.toChat("<span class='warning'>Someone has taken this body while you were choosing!</span>");
-  p.setMob(target);
-  if (target instanceof SimpleAnimal) target.faction = ["neutral"];
-  g.qdel();
-  log(LogCategory.Game, `${p.ckey} possessed ${target.name} as a ghost`);
-});
-
 
 registerType("/obj/item/greentext", Greentext);
 registerType("/mob/living/simple_animal/hostile/carp/ranged", Magicarp);

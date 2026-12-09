@@ -1,6 +1,7 @@
 // The antagonist events from modules/events: abductors, blob, lone operative (admin only), the fake nuclear
 // explosion (badmin only), the departmental uprising (admin only, wizard event) and the portal storms. The ghost
 // role events poll ghosts and drop the volunteers in.
+import { globalProc } from "../../engine/datum";
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -104,7 +105,7 @@ class FakeExplosion extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/fake_explosion";
   override start() {
     for (const p of world.players) if (p.mob && !p.inLobby) p.sendSound({ file: "sound/machines/alarm", volume: 100 });
-    setTimeout(() => void playCinematic("fake", "world"), 10_000);
+    globalProc.addTimer(() => void playCinematic("fake", "world"), 100);
   }
 }
 registerEvent({ id: "wiz_fake_explosion", name: "Fake Nuclear Explosion", path: "/datum/round_event_control/wizard/fake_explosion", fallbackWeight: 0, wizard: true, event: FakeExplosion });
@@ -193,12 +194,12 @@ class PortalStorm extends RoundEvent {
   }
   override announce() {
     for (const p of world.players) if (p.mob && !p.inLobby) p.sendSound({ file: "sound/magic/lightning_chargeup", volume: 100 });
-    setTimeout(() => {
+    globalProc.addTimer(() => {
       priorityAnnounce(`Massive bluespace anomaly detected en route to ${stationName()}. Brace for impact.`, "", "sound/ai/attention");
-      setTimeout(() => {
+      globalProc.addTimer(() => {
         for (const p of world.players) if (p.mob && !p.inLobby) p.sendSound({ file: "sound/magic/lightningbolt", volume: 100 });
-      }, 2000);
-    }, 8000);
+      }, 20);
+    }, 80);
   }
   override tick() {
     this.spawnEffects(randomStationTurf());

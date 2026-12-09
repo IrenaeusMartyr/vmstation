@@ -22,6 +22,11 @@ export function pickLoginMusic() {
   return loginMusic;
 }
 
+/** SSticker.login_music = ...: a title track chosen by something else (April Fools' Day) */
+export function setLoginMusic(music: string) {
+  loginMusic = music;
+}
+
 /** Original client/playtitlemusic() */
 export function playTitleMusic(p: Player, volume = 85) {
   if (!loginMusic) pickLoginMusic();

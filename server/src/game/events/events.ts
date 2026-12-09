@@ -31,6 +31,9 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, shuffle } from "../util";
 import { ChatType } from "@vmstation/shared";
+import { prompts } from "../input";
+import { R_FUN } from "../../admin/rights";
+import type { Player } from "../../net/player";
 import { ShuttleLoan } from "./shuttle_loan";
 import { RoundEvent, durationDs, getActivePlayerCount, runningEvents } from "./round_event";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -57,12 +60,14 @@ export interface EventControl {
   canSpawn?(): boolean;
   /** preRunEvent(): false is EVENT_CANT_RUN, and the control never runs again */
   preRun?(): boolean;
+  /** admin_setup(): what an admin forcing the event is asked first */
+  adminSetup?(admin: Player): Promise<void>;
 }
 /** The original's name for a control */
 export type RoundEventDef = EventControl;
 
 /** game/holidays.ts tells us what's being celebrated */
-export const eventHooks = { holidayActive: (_name: string) => false };
+export const eventHooks = { holidayActive: (_name: string) => false, getHoliday: () => {} };
 
 /** E.weight *= mod: things that change an event's odds for the rest of the round (emagged meteor satellites) */
 export const eventWeightMods = new Map<string, number>();
@@ -409,9 +414,21 @@ const EVENTS: EventControl[] = [
   { id: "grid_check", name: "Grid Check", path: "/datum/round_event_control/grid_check", fallbackWeight: 10, event: GridCheck },
   { id: "ion_storm", name: "Ion Storm", path: "/datum/round_event_control/ion_storm", fallbackWeight: 15, event: IonStorm },
   { id: "brand_intelligence", name: "Brand Intelligence", path: "/datum/round_event_control/brand_intelligence", fallbackWeight: 5, event: BrandIntelligence },
-  { id: "falsealarm", name: "False Alarm", path: "/datum/round_event_control/falsealarm", fallbackWeight: 20, event: FalseAlarm, canSpawn: () => gatherFalseEvents(getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "").length > 0 },
+  { id: "falsealarm", name: "False Alarm", path: "/datum/round_event_control/falsealarm", fallbackWeight: 20, event: FalseAlarm,
+    adminSetup: async (admin) => {
+      if (!admin.checkRights(R_FUN) || !admin.mob) return;
+      const possible = EVENTS.filter((E) => new E.event().fakeable);
+      const picked = await prompts.choose(admin.mob, "Select the scare.", possible.map((E) => E.name));
+      falseAlarmState.forcedType = possible.find((E) => E.name === picked) ?? null;
+    },
+    canSpawn: () => gatherFalseEvents(getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "").length > 0 },
   { id: "heart_attack", name: "Random Heart Attack", path: "/datum/round_event_control/heart_attack", fallbackWeight: 20, event: HeartAttack },
-  { id: "immovable_rod", name: "Immovable Rod", path: "/datum/round_event_control/immovable_rod", fallbackWeight: 10, event: ImmovableRodEvent },
+  { id: "immovable_rod", name: "Immovable Rod", path: "/datum/round_event_control/immovable_rod", fallbackWeight: 10, event: ImmovableRodEvent,
+    adminSetup: async (admin) => {
+      if (!admin.checkRights(R_FUN) || !admin.mob) return;
+      const aimed = await prompts.alert(admin.mob, "Aimed at current location?", "Sniperod", ["Yes", "No"]);
+      if (aimed === "Yes") immovableRodState.specialTarget = admin.mob.getTurf();
+    } },
   { id: "mass_hallucination", name: "Mass Hallucination", path: "/datum/round_event_control/mass_hallucination", fallbackWeight: 10, event: MassHallucination },
   { id: "shuttle_loan", name: "Shuttle Loan", path: "/datum/round_event_control/shuttle_loan", fallbackWeight: 10, event: ShuttleLoan },
   { id: "bureaucratic_error", name: "Bureaucratic Error", path: "/datum/round_event_control/bureaucratic_error", fallbackWeight: 5, event: BureaucraticError },
@@ -448,6 +465,11 @@ class EventSubsystem extends Subsystem {
   wizardMode = false;
   frequencyLower = DEFAULT_FREQUENCY_LOWER;
   frequencyUpper = DEFAULT_FREQUENCY_UPPER;
+
+  /** Initialize(): today's holidays are worked out and celebrated */
+  override init(): void {
+    eventHooks.getHoliday();
+  }
 
   /** toggleWizardmode() */
   toggleWizardmode(): void {
@@ -567,24 +589,60 @@ class EventSubsystem extends Subsystem {
   }
 
   /** runEvent(): a new event from the control */
-  trigger(id: string, random = false) {
+  trigger(id: string, random = false): boolean {
     const e = EVENTS.find((x) => x.id === id);
     if (!e) return false;
+    void this.runEvent(e, random);
+    return true;
+  }
+
+  /**
+   * topic.dm forceevent: the control's admin setup, then the event, held while the admin is asked whether the crew
+   * gets its announcement. Cancelling kills it
+   */
+  async forceEvent(admin: Player, id: string): Promise<boolean> {
+    const e = EVENTS.find((x) => x.id === id);
+    if (!e) return false;
+    await e.adminSetup?.(admin);
+    await this.runEvent(e, false, async (E) => {
+      if (E.announceWhen <= 0) return;
+      E.processing = false;
+      const prompt = admin.mob ? await prompts.alert(admin.mob, "Would you like to alert the crew?", "Alert", ["Yes", "No", "Cancel"]) : null;
+      if (prompt === "Cancel") {
+        E.kill();
+        return;
+      }
+      if (prompt === "No") E.announceWhen = -1;
+      E.processing = true;
+    });
+    return true;
+  }
+
+  /** runEvent(): the control's event made and set going; `hold` runs before its first tick */
+  private async runEvent(e: EventControl, random: boolean, hold?: (E: RoundEvent) => Promise<void>): Promise<void> {
     this.counts.set(e.id, (this.counts.get(e.id) ?? 0) + 1);
     if (random) log(LogCategory.Game, `Random Event triggering: ${e.name} (${e.path})`);
     const alert = alertsObservers(e);
     if (alert) deadchatBroadcast(` has just been${random ? " randomly" : ""} triggered!`, e.name);
+    let E: RoundEvent;
     try {
-      const E = new e.event();
+      E = new e.event();
       E.currentPlayers = getActivePlayerCount(true, true, true);
       E.control = { name: e.name, alertObservers: alert, refund: () => this.counts.set(e.id, Math.max(0, (this.counts.get(e.id) ?? 0) - 1)) };
       SSblackbox.recordFeedback(FeedbackType.Tally, "event_ran", 1, E.typePath());
       E.run();
+    } catch (err) {
+      console.warn(`event ${e.id} failed`, err);
+      return;
+    }
+    if (hold) await hold(E);
+    // Cancelled while it was held
+    if (!runningEvents.has(E)) return;
+    try {
       E.process();
     } catch (err) {
       console.warn(`event ${e.id} failed`, err);
     }
-    return true;
   }
 }
 

@@ -27,6 +27,14 @@ test("holidays", async () => {
   assert.ok(!hol.celebrates(thanks, new Date(2026, 10, 19)));
   // Beer Day: the first Friday of August
   assert.ok(hol.celebrates(def("/datum/holiday/beer"), new Date(2026, 7, 7)));
+  // A week-set holiday still goes through the day checks: Thanksgiving's begin_day of 1 makes the 1st of November one too
+  assert.ok(hol.celebrates({ ...thanks, beginDay: 1 }, new Date(2026, 10, 1)), "the first of November");
+  // weekdayofthemonth() counts the 14th as the third week, so a second-Sunday holiday misses a Sunday the 14th
+  const mother = { ...def("/datum/holiday/mother"), beginWeek: 2, beginMonth: 5, beginWeekday: "Sun" };
+  assert.ok(!hol.celebrates(mother, new Date(2028, 4, 14)));
+  assert.ok(hol.celebrates(def("/datum/holiday/friday_thirteenth"), new Date(2026, 10, 13)), "Friday the 13th");
+  assert.match(hol.greetingFor("Ian's Birthday"), /Happy birthday, Ian!/);
+  assert.match(hol.greetingFor(hol.FESTIVE_SEASON), /festive season/);
 
   // Christmas trees appear where the map wants one
   const here = world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density) as any;

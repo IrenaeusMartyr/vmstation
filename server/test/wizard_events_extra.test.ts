@@ -68,11 +68,26 @@ test("more wizard events", async () => {
   const player: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
   (world.players as Set<any>).add(player);
   SSevents.trigger("wiz_possession");
-  assert.ok(ghost.actions.some((a: any) => a.id === "ghost_possess"), "Possess!");
+  assert.ok(ghost.funVerbs, "Boo! and Possess!");
   const corgi = world.spawn<any>("/mob/living/simple_animal/pet/dog/corgi", at(3));
-  const { handleUIAction } = await import("../src/game/ui");
-  await handleUIAction(player, "ghostpossess", "possess", { target: corgi.id });
+  const { runVerb } = await import("../src/game/verbs");
+  runVerb(player, "possess", { id: corgi.id });
   assert.equal(player.mob, corgi, "a corgi with a new lease of life");
+  assert.deepEqual(corgi.faction, ["neutral"]);
+  // Forcing an event: the rod asks where to aim, then whether the crew hears of it; Cancel kills it unprocessed
+  const { prompts } = await import("../src/game/input");
+  const { eventsRunning } = await import("../src/game/events/events");
+  const realAlert = prompts.alert;
+  const answers = ["Yes", "Cancel"];
+  prompts.alert = async () => answers.shift() ?? null;
+  const admin: any = { mob: wiz, checkRights: () => true };
+  const before = eventsRunning().length;
+  await SSevents.forceEvent(admin, "immovable_rod");
+  assert.equal(eventsRunning().length, before, "cancelled");
+  const { immovableRodState } = await import("../src/game/events/events");
+  assert.equal(immovableRodState.specialTarget, wiz.getTurf(), "aimed at the admin");
+  immovableRodState.specialTarget = null;
+  prompts.alert = realAlert;
   (world.players as Set<any>).delete(player);
 
   // The imposter wears the wizard's face and clothes
