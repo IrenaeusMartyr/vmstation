@@ -4,7 +4,7 @@
 import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
-import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, type StateDef } from "./icons";
+import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, type StateDef } from "./icons";
 import { net } from "./net";
 import { Hud } from "./hud";
 import { computeCorners, cornerColour, type LightSource } from "./lighting";
@@ -410,6 +410,8 @@ export class MapScene extends Phaser.Scene {
     if (s.scale) sprite.setScale(1, s.scale);
     const tint = colorToInt(l.color);
     if (tint !== null) sprite.setTint(tint);
+    const matrix = colourMatrixOf(l.color);
+    if (matrix) sprite.preFX?.addColorMatrix().set(matrix);
     if (l.alpha !== undefined) sprite.setAlpha(l.alpha / 255);
     sprite.setVisible(false);
     const info: SpriteInfo = { sprite, icon: l.icon, state: l.state, dir: l.dir ?? 0, started: performance.now(), oneShot: false, emissive, ov: l, view: v };

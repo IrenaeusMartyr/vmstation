@@ -28,6 +28,7 @@ import { pollGhosts } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "./teleport";
 import { pick, prob, rand, pTheir } from "../util";
+import { GravityField, makeField } from "../fields";
 
 const e = escapeHtml;
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -167,6 +168,24 @@ export class GravAnomaly extends Anomaly {
       if (target) a.throwAt(target, 5, 1, null);
     }
     this.boing = false;
+  }
+}
+
+/** The high gravity anomaly: a gravity field of its own about it */
+export class HighGravAnomaly extends GravAnomaly {
+  override type = "/obj/effect/anomaly/grav/high";
+  gravField: GravityField | null = null;
+  override initialize() {
+    super.initialize();
+    this.setupGravField();
+  }
+  private setupGravField() {
+    this.gravField = makeField(() => new GravityField(), { currentRange: 7, host: this, gravityValue: rand(0, 3) });
+  }
+  override destroy() {
+    this.gravField?.qdel();
+    this.gravField = null;
+    super.destroy();
   }
 }
 
@@ -368,6 +387,7 @@ export function spawnAnomaly<T extends Anomaly = Anomaly>(path: string, t: Turf,
 
 registerType("/obj/effect/anomaly", Anomaly);
 registerType("/obj/effect/anomaly/grav", GravAnomaly);
+registerType("/obj/effect/anomaly/grav/high", HighGravAnomaly);
 registerType("/obj/effect/anomaly/flux", FluxAnomaly);
 registerType("/obj/effect/anomaly/bluespace", BluespaceAnomaly);
 registerType("/obj/effect/anomaly/pyro", PyroAnomaly);

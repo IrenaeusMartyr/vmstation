@@ -152,6 +152,7 @@ test("more wizard spells", async () => {
   await sleep(50);
   assert.ok(other.stunnedUntil > Date.now(), "frozen in time");
   assert.ok(!(wiz.stunnedUntil > Date.now()), "the caster moves freely");
+  stop.qdel();
 
   // ---- the spellbook ----
   const { Wizard } = await import("../src/game/antag/wizard");

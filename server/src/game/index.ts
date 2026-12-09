@@ -48,6 +48,8 @@ import "./antag/brainwashing";
 import "./antag/ert";
 import "./effects/immovable_rod";
 import "./effects/timestop";
+import "./fields";
+import "./items/projectile_dampener";
 import "./objects/structures";
 import "./machinery/machinery";
 import "./machinery/doors";

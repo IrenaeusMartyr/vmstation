@@ -1721,6 +1721,8 @@ export class Cyborg extends Silicon {
   /** The module's name ("Medical"), and its type */
   module = "";
   modulePath = "/obj/item/robot_module";
+  /** module.allow_riding as changed on this module (the dampening projector turns it off); null for the module's own */
+  moduleAllowRiding: boolean | null = null;
   moduleItems: Item[] = [];
   /** added_modules: what upgrades have put in, kept across rebuilds */
   addedModules: Item[] = [];
@@ -1887,6 +1889,7 @@ export class Cyborg extends Silicon {
     for (const it of this.moduleItems) if (!this.addedModules.includes(it)) it.qdel();
     this.held = [null, null];
     this.moduleItems = [];
+    if (!rebuild) this.moduleAllowRiding = null;
     this.modulePath = path;
     this.module = path === "/obj/item/robot_module" ? "" : String(v.name ?? "");
     this.iconState = String(v.cyborgBaseIcon ?? "robot");

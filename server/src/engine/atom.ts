@@ -175,6 +175,11 @@ export class Atom extends Datum {
     this.addedOverlays.push(...other.overlays);
     this.updateIcon();
   }
+  /** cut_overlays(): every added overlay off */
+  cutOverlays() {
+    this.addedOverlays = [];
+    this.updateIcon();
+  }
   cutOverlay(o: Overlay) {
     const i = this.addedOverlays.indexOf(o);
     if (i < 0) return;
@@ -595,6 +600,11 @@ export class Atom extends Datum {
 }
 
 /** The priorities of an atom's colours (*_COLOUR_PRIORITY): an earlier one shows over a later one */
+/** A colour matrix (atom.color = list(...)): twenty numbers, sent to the client as a colour it knows to apply as one */
+export function colourMatrix(values: readonly number[]): string {
+  return `matrix:${values.join(",")}`;
+}
+
 export enum ColourPriority {
   /** Rare effects like greentext colouring mobs, and admins' edits */
   Admin = 0,

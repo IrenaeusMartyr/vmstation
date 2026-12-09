@@ -10,7 +10,10 @@ import { Structure } from "./structures";
 import { Projectile } from "../combat/weapons";
 import { ACCESS } from "../access";
 import { registerUI } from "../ui";
-import { pick, prob } from "../util";
+import { pick, prob, theName } from "../util";
+import { initial } from "../../engine/typetree";
+import { MOVE_FORCE_NORMAL } from "../../engine/movable";
+import { NODECONSTRUCT_1, type ArmorType } from "../../engine/obj";
 
 const mod = (x: number, y: number) => x - y * Math.floor(x / y);
 
@@ -22,8 +25,22 @@ export class EmergencyShield extends Structure {
   }
   override empAct(severity: number) {
     if (severity === 1) this.qdel();
-    else (this as unknown as { takeDamage?(n: number): void }).takeDamage?.(50);
+    else if (severity === 2) this.takeDamage(50, "brute", "energy", false);
   }
+  override playAttackSound(_amount: number, _damageType: "brute" | "burn") {
+    this.playSound("sound/effects/empulse.ogg", 75, true);
+  }
+  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true): number {
+    const dealt = super.takeDamage(amount, damageType, flag, sound);
+    // Damage was dealt
+    if (dealt) world.spawn("/obj/effect/temp_visual/impact_effect/ion", this.loc);
+    return dealt;
+  }
+}
+/** The sanguine barrier and the Invoker's Shield: cult shields that an EMP doesn't touch */
+export class CultShield extends EmergencyShield {
+  override type = "/obj/structure/emergency_shield/sanguine";
+  override empAct(_severity: number) {}
 }
 
 export class ShieldGen extends Machinery {
@@ -42,14 +59,16 @@ export class ShieldGen extends Machinery {
   }
   shieldsUp() {
     this.active = true;
+    this.updateIcon();
+    this.moveResist = Infinity;
     for (const t of world.turfsInRange(this.getTurf()!, this.shieldRange)) {
       if (!t.isType("/turf/open/space") || t.contents.some((c) => c instanceof EmergencyShield)) continue;
       if (!(this.stat & BROKEN) || prob(33)) this.shields.push(world.spawn<EmergencyShield>("/obj/structure/emergency_shield", t));
     }
-    this.updateIcon();
   }
   shieldsDown() {
     this.active = false;
+    this.moveResist = Number(initial(this.type, "moveResist") ?? MOVE_FORCE_NORMAL);
     for (const s of this.shields) s.qdel();
     this.shields = [];
     this.updateIcon();
@@ -67,10 +86,10 @@ export class ShieldGen extends Machinery {
     if (this.locked && !user.isType("/mob/living/silicon")) return user.toChat("<span class='warning'>The machine is locked, you are unable to use it!</span>"), true;
     if (this.panelOpen) return user.toChat("<span class='warning'>The panel must be closed before operating this machine!</span>"), true;
     if (this.active) {
-      user.visibleMessage(`${escapeHtml(user.name)} deactivated ${escapeHtml(this.name)}.`, `<span class='notice'>You deactivate ${escapeHtml(this.name)}.</span>`);
+      user.visibleMessage(`${escapeHtml(user.name)} deactivated ${escapeHtml(theName(this.name))}.`, `<span class='notice'>You deactivate ${escapeHtml(theName(this.name))}.</span>`, "<span class='italics'>You hear heavy droning fade out.</span>");
       this.shieldsDown();
     } else if (this.anchored) {
-      user.visibleMessage(`${escapeHtml(user.name)} activated ${escapeHtml(this.name)}.`, `<span class='notice'>You activate ${escapeHtml(this.name)}.</span>`);
+      user.visibleMessage(`${escapeHtml(user.name)} activated ${escapeHtml(theName(this.name))}.`, `<span class='notice'>You activate ${escapeHtml(theName(this.name))}.</span>`, "<span class='italics'>You hear heavy droning.</span>");
       this.shieldsUp();
     } else user.toChat("<span class='warning'>The device must first be secured to the floor!</span>");
     return true;
@@ -83,9 +102,12 @@ export class ShieldGen extends Machinery {
   }
   override async attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/stack/cable_coil") && this.stat & BROKEN && this.panelOpen) {
+      const coil = item as Item & { amount: number; use(n: number): boolean };
+      if (coil.amount < 1) return user.toChat(`<span class='warning'>You need one length of cable to repair ${escapeHtml(this.name)}!</span>`), true;
       user.toChat("<span class='notice'>You begin to replace the wires...</span>");
       if (!(await user.doAfter(30, this))) return true;
-      if (!(item as Item & { use(n: number): boolean }).use(1)) return true;
+      if (coil.amount < 1) return true;
+      coil.use(1);
       this.stat &= ~BROKEN;
       this.objIntegrity = this.maxIntegrity;
       user.toChat(`<span class='notice'>You repair ${escapeHtml(this.name)}.</span>`);
@@ -122,9 +144,19 @@ export class ShieldGen extends Machinery {
     user?.toChat("<span class='warning'>You short out the access controller.</span>");
     return true;
   }
-  override qdel() {
-    this.shieldsDown();
-    super.qdel();
+  /** deconstruct(): `stat && BROKEN` is true for any stat at all, so only a machine with none breaks, and it is never taken apart */
+  override deconstruct(_disassembled = true) {
+    if (this.flags1 & NODECONSTRUCT_1) return;
+    if (!this.stat) {
+      this.stat |= BROKEN;
+      this.locked = pick([false, true]);
+      this.updateIcon();
+    }
+  }
+  override destroy() {
+    for (const s of this.shields) s.qdel();
+    this.shields = [];
+    super.destroy();
   }
 }
 
@@ -230,5 +262,7 @@ registerUI("reflector", (p, _a, params) => {
 });
 
 registerType("/obj/structure/emergency_shield", EmergencyShield);
+registerType("/obj/structure/emergency_shield/sanguine", CultShield);
+registerType("/obj/structure/emergency_shield/invoker", CultShield);
 registerType("/obj/machinery/shieldgen", ShieldGen);
 registerType("/obj/structure/reflector", Reflector);

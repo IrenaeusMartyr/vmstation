@@ -5,15 +5,22 @@
 // rid of prints and fibres
 import { world } from "../engine/world";
 import { escapeHtml, type Atom } from "../engine/atom";
-import type { Mob } from "../engine/mob";
-import { Item } from "../engine/item";
+import { Mob, NODROP } from "../engine/mob";
+import { globalProc } from "../engine/datum";
+import { Item, SuicideDamage } from "../engine/item";
 import { registerType } from "../engine/registry";
 import { resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Reagents } from "./reagents/holder";
 import { ReagentMethod } from "./reagents/reagent";
-import { stationTime, prob } from "./util";
+import { GlassContainer } from "./reagents/containers";
+import { Intent } from "../engine/mob";
+import { capitalize, pThem, pTheyre, prob, rand, theName } from "./util";
+import { distance } from "../engine/movable";
+import { timeStamp } from "./investigate";
+import { stationTimeDs } from "./nightshift";
+import { AIEye } from "./mobs/silicon";
 
 const e = escapeHtml;
 export const CLEAN_WEAK = 2, CLEAN_MEDIUM = 3, CLEAN_STRONG = 4, CLEAN_IMPRESSIVE = 5;
@@ -39,11 +46,12 @@ export function forensics(a: Atom): ForensicData {
 export const peek = (a: Atom) => DATA.get(a) ?? null;
 
 /** add_hiddenprint(): the admin trail, gloves or no gloves */
-export function addHiddenprint(a: Atom, m: Mob) {
-  if (!m.ckey) return;
+export function addHiddenprint(a: Atom, who: Mob) {
+  const m = livingToucher(who);
+  if (!m?.ckey) return;
   const d = forensics(a);
   const gloves = m instanceof Human && m.slots.gloves ? "(gloves)" : "";
-  const stamp = `${m instanceof Human ? m.realName : m.name}[${stationTime(world.time)}]${gloves}. Ckey: ${m.ckey}`;
+  const stamp = `${m.realName}[${timeStamp()}]${gloves}. Ckey: ${m.ckey}`;
   const old = d.hiddenprints.get(m.ckey);
   d.hiddenprints.set(m.ckey, !old ? `First: ${stamp}` : `${old.split(" Last: ")[0]} Last: ${stamp}`);
   d.lastCkey = m.ckey;
@@ -52,41 +60,39 @@ export function addHiddenprint(a: Atom, m: Mob) {
 export function fingerprintsLast(a: Atom | null | undefined) {
   return a ? (DATA.get(a)?.lastCkey ?? null) : null;
 }
-/** add_fibers(): what you're wearing rubs off, a bit more readily on items */
+/** "\\a [thing]": no article for proper names */
+function article(name: string) {
+  return /^[A-Z]/.test(name) ? name : `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
+}
+/** The component's add_fibers(): what you're wearing rubs off. Its item multiplier checks the component itself for
+ * being an item, so it's always 1 */
 export function addFibers(a: Atom, h: Human) {
   const d = forensics(a);
-  const mult = a instanceof Item ? 1.2 : 1;
   const add = (text: string, chance: number) => {
-    if (!d.fibers.has(text) && prob(chance * mult)) d.fibers.add(text);
+    if (prob(chance) && !d.fibers.has(text)) d.fibers.add(text);
   };
   const suit = h.slots.wear_suit;
   const under = h.slots.w_uniform;
   const gloves = h.slots.gloves;
   const covers = (i: Item, bits: number) => (i.bodyPartsCovered & bits) !== 0;
   if (suit) {
-    add(`Material from a ${suit.name}.`, 10);
-    if (!covers(suit, CHEST) && under) add(`Fibers from a ${under.name}.`, 12);
+    add(`Material from ${article(suit.name)}.`, 10);
+    if (!covers(suit, CHEST) && under) add(`Fibers from ${article(under.name)}.`, 12);
     if (!covers(suit, HANDS) && gloves) add(`Material from a pair of ${gloves.name}.`, 20);
   } else if (under) {
-    add(`Fibers from a ${under.name}.`, 15);
+    add(`Fibers from ${article(under.name)}.`, 15);
     if (gloves) add(`Material from a pair of ${gloves.name}.`, 20);
   } else if (gloves) add(`Material from a pair of ${gloves.name}.`, 20);
-  // Bloody hands and bloody gloves leave marks
-  const src = gloves ?? h;
-  const bh = src === h ? (h as Human & { bloodyHands?: number }).bloodyHands ?? 0 : (gloves as Item & { transferBlood?: number }).transferBlood ?? 0;
-  const blood = peek(src)?.bloodDNA;
-  if (bh > 1 && blood?.size) {
-    const before = forensics(a).bloodDNA.size;
-    addBloodDNA(a, blood);
-    if (forensics(a).bloodDNA.size > before) {
-      if (src === h) (h as Human & { bloodyHands?: number }).bloodyHands = bh - 1;
-      else (gloves as Item & { transferBlood?: number }).transferBlood = bh - 1;
-    }
-  }
+}
+/** An AI's eye leaves its AI's prints; anything else that isn't living leaves none */
+function livingToucher(m: Mob): Living | null {
+  if (m instanceof AIEye) return m.ai;
+  return m instanceof Living ? m : null;
 }
 /** add_fingerprint(): prints, unless gloves take them instead */
-export function addFingerprint(a: Atom, m: Mob, ignoreGloves = false) {
-  if (!(m instanceof Living) || a === (m as Atom)) return;
+export function addFingerprint(a: Atom, who: Mob, ignoreGloves = false) {
+  const m = livingToucher(who);
+  if (!m) return;
   addHiddenprint(a, m);
   if (!(m instanceof Human)) return;
   addFibers(a, m);
@@ -105,25 +111,28 @@ export function makeBloodProof(a: Atom) {
 
 /** add_blood_DNA() */
 export function addBloodDNA(a: Atom, dna: Map<string, string>) {
-  if (!dna.size || bloodProof.has(a)) return;
+  if (bloodProof.has(a)) return;
   if (a.isTurf()) {
-    // The floor gets a splatter that carries the blood
-    let splat = a.contents.find((c) => c.isType("/obj/effect/decal/cleanable/blood"));
+    // The floor gets a splatter that carries the blood, even of nothing
+    let splat = a.contents.find((c) => c.isType("/obj/effect/decal/cleanable/blood/splatter"));
     if (!splat) splat = world.spawn("/obj/effect/decal/cleanable/blood/splatter", a);
-    for (const [k, v] of dna) forensics(splat).bloodDNA.set(k, v);
+    addBloodDNA(splat, dna);
     return;
   }
   if (a instanceof Human) {
     const clothes = a.slots.wear_suit ?? a.slots.w_uniform;
     if (clothes) addBloodDNA(clothes, dna);
     if (a.slots.gloves) addBloodDNA(a.slots.gloves, dna);
-    else {
+    else if (dna.size) {
       for (const [k, v] of dna) forensics(a).bloodDNA.set(k, v);
       (a as Human & { bloodyHands?: number }).bloodyHands = 2 + Math.floor(Math.random() * 3);
     }
     return;
   }
+  // Only objects hold blood; other mobs and areas don't
+  if (!a.isType("/obj")) return;
   for (const [k, v] of dna) forensics(a).bloodDNA.set(k, v);
+  // Gloves are good for a few bloody prints, blood or no blood
   if (a.isType("/obj/item/clothing/gloves")) (a as Item & { transferBlood?: number }).transferBlood = 2 + Math.floor(Math.random() * 3);
 }
 /** get_blood_dna_list(): a mob's blood for the blood_DNA lists, empty for anything that doesn't bleed blood */
@@ -146,11 +155,10 @@ export function cleanAct(a: Atom, strength: number) {
 /** transfer_fingerprints_to() */
 export function transferFingerprints(from: Atom, to: Atom) {
   const f = peek(from);
-  if (!f) return;
   const t = forensics(to);
-  for (const p of f.fingerprints) t.fingerprints.add(p);
-  for (const [k, v] of f.hiddenprints) t.hiddenprints.set(k, v);
-  t.lastCkey = f.lastCkey;
+  for (const p of f?.fingerprints ?? []) t.fingerprints.add(p);
+  for (const [k, v] of f?.hiddenprints ?? []) t.hiddenprints.set(k, v);
+  t.lastCkey = f?.lastCkey ?? null;
 }
 
 /** copy_evidences(): a stack taking in another keeps its blood and prints */
@@ -167,12 +175,24 @@ world.events.on("touched", (a: Atom, m: Mob, item: Item | null) => {
 });
 world.events.on("cleanAct", (a: Atom, strength: number) => cleanAct(a, strength));
 
+/** station_time_timestamp(): station time as hh:mm:ss */
+function stationTimestamp() {
+  const t = Math.floor(stationTimeDs() / 10);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`;
+}
+/** get_timestamp(): the seconds again, of the game clock */
+function getTimestamp() {
+  return `:${String(Math.floor((world.time + 432000) / 10) % 60).padStart(2, "0")}`;
+}
+
 // ---- the forensic scanner ----
 export class ForensicScanner extends Item {
   override type = "/obj/item/detective_scanner";
   scanning = false;
   log: string[] = [];
   range = 8;
+  viewCheck = true;
   forensicPrintCount = 0;
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
@@ -207,72 +227,79 @@ export class ForensicScanner extends Item {
   override afterAttack(target: Atom, user: Mob) {
     void this.scan(target, user);
   }
-  /** scan(): prints, blood, fibres and reagents, read out a few seconds apart */
-  async scan(a: Atom, user: Mob) {
-    if (this.scanning || this.loc !== user) return;
-    if (Math.max(Math.abs(a.x - user.x), Math.abs(a.y - user.y)) > this.range || a.z !== user.z) return;
-    const ut = user.getTurf();
-    const at = a.getTurf();
-    if (!ut || !at || !world.lineOfSight(ut, at)) return;
+  /** scan(): prints, blood, fibres and reagents, read out to whoever holds the scanner a few seconds apart */
+  async scan(A: Atom, user: Mob) {
+    if (this.scanning) return;
+    // Can remotely scan objects and mobs
+    if (distance(A, user) > this.range || (this.viewCheck && !world.inView(user, A, this.range)) || this.loc !== user) return;
     this.scanning = true;
-    user.visibleMessage(`${e(user.name)} points the ${e(this.name)} at ${e(a.name)} and performs a forensic scan.`);
-    user.toChat(`<span class='notice'>You scan ${e(a.name)}. The scanner is now analysing the results...</span>`);
-    const d = peek(a);
-    let prints: string[] = [];
+    user.visibleMessage(`${e(capitalize(theName(user.name)))} points the ${e(this.name)} at ${e(theName(A.name))} and performs a forensic scan.`);
+    user.toChat(`<span class='notice'>You scan ${e(theName(A.name))}. The scanner is now analysing the results...</span>`);
+    const d = peek(A);
+    let fingerprints: string[] = [];
     const blood = new Map(d?.bloodDNA ?? []);
     const fibers = [...(d?.fibers ?? [])];
-    const reagents: [string, number][] = [];
-    if (a instanceof Human) {
-      if (!a.slots.gloves && a.fingerprint) prints = [a.fingerprint];
-    } else if (!(a as Mob).isMob?.()) {
-      prints = [...(d?.fingerprints ?? [])];
-      const r = (a as Atom & { reagents?: Reagents }).reagents;
-      for (const x of r?.list ?? []) {
-        reagents.push([String(resolvedVars(x.type).name ?? x.type), x.volume]);
-        const data = (x as { data?: { bloodDNA?: string; bloodType?: string } }).data;
-        if (x.type === "/datum/reagent/blood" && data?.bloodDNA) blood.set(data.bloodDNA, data.bloodType ?? "?");
+    const reagents = new Map<string, number>();
+    const targetName = A.name;
+    if (A instanceof Human) {
+      if (!A.slots.gloves) fingerprints.push(A.fingerprint);
+    } else if (!A.isType("/mob")) {
+      fingerprints = [...(d?.fingerprints ?? [])];
+      // Only get reagents from non-mobs
+      const r = (A as Atom & { reagents?: Reagents }).reagents;
+      for (const R of r?.list ?? []) {
+        reagents.set(String(resolvedVars(R.type).name ?? R.type), R.volume);
+        // Blood data from the blood reagent
+        const data = (R as { data?: { bloodDNA?: string; bloodType?: string } }).data;
+        if (R.type === "/datum/reagent/blood" && data?.bloodDNA && data.bloodType) blood.set(data.bloodDNA, data.bloodType);
       }
     }
-    const wait = () => new Promise((res) => setTimeout(res, process.env.VMSTATION_ENV === "testing" ? 1 : 3000));
-    let found = false;
-    this.addLog(`<B>${stationTime(world.time)} - ${e(a.name)}</B>`, user, false);
-    if (prints.length) {
-      await wait();
-      this.addLog("<span class='info'><B>Prints:</B></span>", user);
-      for (const p of prints) this.addLog(e(p), user);
-      found = true;
+    const sleep = () => new Promise<void>((r) => globalProc.addTimer(r, 30));
+    let foundSomething = false;
+    this.addLog(`<B>${stationTimestamp()}${getTimestamp()} - ${e(targetName)}</B>`, false);
+    if (fingerprints.length) {
+      await sleep();
+      this.addLog("<span class='info'><B>Prints:</B></span>");
+      for (const finger of fingerprints) this.addLog(e(finger));
+      foundSomething = true;
     }
     if (blood.size) {
-      await wait();
-      this.addLog("<span class='info'><B>Blood:</B></span>", user);
-      for (const [k, v] of blood) this.addLog(`Type: <font color='red'>${e(v)}</font> DNA: <font color='red'>${e(k)}</font>`, user);
-      found = true;
+      await sleep();
+      this.addLog("<span class='info'><B>Blood:</B></span>");
+      foundSomething = true;
+      for (const [B, type] of blood) this.addLog(`Type: <font color='red'>${e(type)}</font> DNA: <font color='red'>${e(B)}</font>`);
     }
     if (fibers.length) {
-      await wait();
-      this.addLog("<span class='info'><B>Fibers:</B></span>", user);
-      for (const f of fibers) this.addLog(e(f), user);
-      found = true;
+      await sleep();
+      this.addLog("<span class='info'><B>Fibers:</B></span>");
+      for (const fiber of fibers) this.addLog(e(fiber));
+      foundSomething = true;
     }
-    if (reagents.length) {
-      await wait();
-      this.addLog("<span class='info'><B>Reagents:</B></span>", user);
-      for (const [n, v] of reagents) this.addLog(`Reagent: <font color='red'>${e(n)}</font> Volume: <font color='red'>${v}</font>`, user);
-      found = true;
+    if (reagents.size) {
+      await sleep();
+      this.addLog("<span class='info'><B>Reagents:</B></span>");
+      for (const [R, volume] of reagents) this.addLog(`Reagent: <font color='red'>${e(R)}</font> Volume: <font color='red'>${volume}</font>`);
+      foundSomething = true;
     }
-    if (!found) {
-      this.addLog("<I># No forensic traces found #</I>", user, false);
-      user.toChat(`<span class='warning'>Unable to locate any fingerprints, materials, fibers, or blood on ${e(a.name)}!</span>`);
-    } else user.toChat(`<span class='notice'>You finish scanning ${e(a.name)}.</span>`);
-    this.addLog("---------------------------------------------------------", user, false);
+    // Get a new user
+    const holder = this.loc instanceof Mob ? this.loc : null;
+    if (!foundSomething) {
+      // Don't display this to the holder
+      this.addLog("<I># No forensic traces found #</I>", false);
+      holder?.toChat(`<span class='warning'>Unable to locate any fingerprints, materials, fibers, or blood on ${e(theName(targetName))}!</span>`);
+    } else holder?.toChat(`<span class='notice'>You finish scanning ${e(theName(targetName))}.</span>`);
+    this.addLog("---------------------------------------------------------", false);
     this.scanning = false;
   }
-  addLog(msg: string, user: Mob, broadcast = true) {
-    if (broadcast && this.loc === user) user.toChat(msg);
+  /** add_log(): to whoever is holding it, and into the log */
+  addLog(msg: string, broadcast = true) {
+    if (!this.scanning) throw new Error(`${this.name} is adding a log when it was never put in scanning mode!`);
+    if (broadcast && this.loc instanceof Mob) this.loc.toChat(msg);
     this.log.push(`&nbsp;&nbsp;${msg}`);
   }
   override altClick(user: Mob) {
-    if (!user.holds(this)) return false;
+    // Best way for checking if a player can use while not incapacitated, etc
+    if (!(user instanceof Living) || !user.canUseTopic(this, true)) return true;
     if (!this.log.length) return user.toChat("<span class='notice'>Cannot clear logs, the scanner has no logs.</span>"), true;
     if (this.scanning) return user.toChat("<span class='notice'>Cannot clear logs, the scanner is in use.</span>"), true;
     user.toChat("<span class='notice'>The scanner logs are cleared.</span>");
@@ -296,71 +323,120 @@ export class ForensicScanner extends Item {
 export class EvidenceBag extends Item {
   override type = "/obj/item/evidencebag";
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity || this.loc === target || !(target instanceof Item)) return;
-    this.bag(target, user);
+    if (!proximity || this.loc === target) return;
+    this.evidencebagEquip(target, user);
   }
   override attackBy(item: Item, user: Mob) {
-    if (this.bag(item, user)) return true;
-    return super.attackBy(item, user);
+    return this.evidencebagEquip(item, user);
   }
-  bag(i: Item, user: Mob): boolean {
-    if (i.anchored) return false;
-    if (i instanceof EvidenceBag) return user.toChat("<span class='notice'>You find putting an evidence bag in another evidence bag to be slightly absurd.</span>"), true;
-    if (i.wClass > 3) return user.toChat(`<span class='notice'>${e(i.name)} won't fit in ${e(this.name)}.</span>`), true;
-    if (this.contents.length) return user.toChat(`<span class='notice'>${e(this.name)} already has something inside it.</span>`), true;
-    const holder = i.loc as (Mob & { unequip?(i: Item, f?: boolean): unknown }) | null;
-    if (holder?.isMob?.()) holder.unequip?.(i, true);
-    user.visibleMessage(`${e(user.name)} puts ${e(i.name)} into ${e(this.name)}.`, `<span class='notice'>You put ${e(i.name)} inside ${e(this.name)}.</span>`, "<span class='italics'>You hear a rustle as someone puts something into a plastic bag.</span>");
-    i.forceMove(this);
+  /** handle_atom_del(): what was inside is gone */
+  override handleAtomDel(_A: Atom) {
+    this.cutOverlays();
+    this.wClass = Number(resolvedVars(this.type).wClass);
+    this.iconState = String(resolvedVars(this.type).iconState);
+    this.desc = String(resolvedVars(this.type).desc);
+  }
+  /** evidencebagEquip() */
+  evidencebagEquip(I: Atom, user: Mob): boolean {
+    if (!(I instanceof Item) || I.anchored) return false;
+    if (I instanceof EvidenceBag) {
+      user.toChat("<span class='notice'>You find putting an evidence bag in another evidence bag to be slightly absurd.</span>");
+      // Now this is podracing
+      return true;
+    }
+    if (I.wClass > 3) {
+      user.toChat(`<span class='notice'>${e(I.name)} won't fit in ${e(this.name)}.</span>`);
+      return false;
+    }
+    if (this.contents.length) {
+      user.toChat(`<span class='notice'>${e(this.name)} already has something inside it.</span>`);
+      return false;
+    }
+    // If it isn't on the floor: in our hands or a box, or give up
+    if (!I.loc?.isTurf()) {
+      const box = I.loc as (Atom & { removeFromStorage?(i: Item, u: Mob): void }) | null;
+      if (box?.isType("/obj/item/storage")) box.removeFromStorage?.(I, user);
+      if (!dropItemToGround(user, I)) return false;
+    }
+    user.visibleMessage(`${e(user.name)} puts ${e(I.name)} into ${e(this.name)}.`, `<span class='notice'>You put ${e(I.name)} inside ${e(this.name)}.</span>`, "<span class='italics'>You hear a rustle as someone puts something into a plastic bag.</span>");
     this.iconState = "evidence";
-    this.desc = `An evidence bag containing ${i.name}. ${i.desc ?? ""}`;
-    this.wClass = i.wClass;
-    this.updateIcon();
+    // Should look nicer for transparent stuff
+    this.addOverlay({ icon: I.icon, state: I.iconState, layer: 0.1 });
+    this.addOverlay({ icon: this.icon, state: "evidence", layer: 0.2 });
+    this.desc = `An evidence bag containing ${I.name}. ${I.desc ?? ""}`;
+    I.forceMove(this);
+    this.wClass = I.wClass;
     return true;
   }
-  override buildOverlays() {
-    const i = this.contents[0] as Item | undefined;
-    return i ? [{ icon: i.icon, state: i.iconState, layer: 0.1 }, { icon: this.icon, state: "evidence", layer: 0.2 }] : [];
-  }
   override attackSelf(user: Mob) {
-    const i = this.contents[0] as Item | undefined;
-    if (!i) {
+    const I = this.contents[0] as Item | undefined;
+    if (I) {
+      user.visibleMessage(`${e(user.name)} takes ${e(I.name)} out of ${e(this.name)}.`, `<span class='notice'>You take ${e(I.name)} out of ${e(this.name)}.</span>`, "<span class='italics'>You hear someone rustle around in a plastic bag, and remove something.</span>");
+      this.cutOverlays();
+      user.putInHands(I);
+      this.wClass = 1;
+      this.iconState = "evidenceobj";
+      this.desc = "An empty evidence bag.";
+    } else {
       user.toChat(`${e(this.name)} is empty.`);
-      return;
+      this.iconState = "evidenceobj";
     }
-    user.visibleMessage(`${e(user.name)} takes ${e(i.name)} out of ${e(this.name)}.`, `<span class='notice'>You take ${e(i.name)} out of ${e(this.name)}.</span>`, "<span class='italics'>You hear someone rustle around in a plastic bag, and remove something.</span>");
-    i.forceMove(user.getTurf());
-    user.putInHands(i);
-    this.wClass = 1;
-    this.iconState = "evidenceobj";
-    this.desc = "An empty evidence bag.";
     this.updateIcon();
   }
 }
 
+/** dropItemToGround(): off whoever has it to their feet, held, worn or neither */
+function dropItemToGround(user: Mob, I: Item): boolean {
+  if (I.itemFlags & NODROP) return false;
+  if (user.isHolding(I) || I.loc === user) {
+    if (!(user instanceof Human ? user.dropItemToGround(I) : user.dropItem(I))) return false;
+  } else {
+    const T = user.getTurf();
+    if (T) I.forceMove(T);
+    I.dropped(user);
+  }
+  I.pixelX = rand(-6, 6);
+  I.pixelY = rand(-6, 6);
+  return true;
+}
+
 // ---- the damp rag ----
-export class Rag extends Item {
+/** OPENCONTAINER: REFILLABLE | DRAINABLE */
+const OPENCONTAINER = (1 << 2) | (1 << 3);
+export class Rag extends GlassContainer {
   override type = "/obj/item/reagent_containers/glass/rag";
-  reagents = new Reagents(5, this);
-  override async afterAttack(target: Atom, user: Mob, proximity: boolean) {
+  override volume = 5;
+  override amountPerTransferFromThis = 5;
+  override possibleTransferAmounts: number[] = [];
+  override spillable = false;
+  override reagentFlags = OPENCONTAINER;
+
+  override buildOverlays() {
+    return [];
+  }
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is smothering ${pThem(user)}self with ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    return SuicideDamage.Oxy;
+  }
+  override async afterAttack(A: Atom, user: Mob, proximity: boolean) {
+    super.afterAttack(A, user, proximity);
     if (!proximity) return;
-    if (target instanceof Living && target.isType("/mob/living/carbon") && this.reagents.total) {
-      const c = target as Living & { reagents?: Reagents; isMouthCovered?(): boolean };
-      if (user.intent === "harm" && !c.isMouthCovered?.() && c.reagents) {
-        this.reagents.transferTo(c.reagents, this.reagents.total, 1, true, false, ReagentMethod.Ingest);
-        c.visibleMessage(`<span class='danger'>${e(user.name)} has smothered ${e(c.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has smothered you with ${e(this.name)}!</span>`, "<span class='italics'>You hear some struggling and muffled cries of surprise.</span>");
+    const C = A as Living & { reagents?: Reagents; isMouthCovered?(): boolean };
+    if (A.isType("/mob/living/carbon") && C.reagents && this.reagents.total) {
+      if (user.intent === Intent.Harm && !C.isMouthCovered?.()) {
+        this.reagents.transferTo(C.reagents, this.reagents.total, 1, true, false, ReagentMethod.Ingest);
+        C.visibleMessage(`<span class='danger'>${e(user.name)} has smothered ${e(theName(C.name))} with ${e(theName(this.name))}!</span>`, `<span class='userdanger'>${e(user.name)} has smothered you with ${e(theName(this.name))}!</span>`, "<span class='italics'>You hear some struggling and muffled cries of surprise.</span>");
       } else {
-        this.reagents.reaction(c, ReagentMethod.Touch);
+        this.reagents.reaction(C, ReagentMethod.Touch);
         this.reagents.clear();
-        c.visibleMessage(`<span class='notice'>${e(user.name)} has touched ${e(c.name)} with ${e(this.name)}.</span>`);
+        C.visibleMessage(`<span class='notice'>${e(user.name)} has touched ${e(theName(C.name))} with ${e(theName(this.name))}.</span>`);
       }
-      return;
+    } else if (this.loc === user) {
+      user.visibleMessage(`${e(user.name)} starts to wipe down ${e(A.name)} with ${e(this.name)}!`, `<span class='notice'>You start to wipe down ${e(A.name)} with ${e(this.name)}...</span>`);
+      if (!(await user.doAfter(30, A))) return;
+      user.visibleMessage(`${e(user.name)} finishes wiping off ${e(A.name)}!`, `<span class='notice'>You finish wiping off ${e(A.name)}.</span>`);
+      world.events.emit("cleanAct", A, CLEAN_MEDIUM);
     }
-    if (this.loc !== user) return;
-    user.visibleMessage(`${e(user.name)} starts to wipe down ${e(target.name)} with ${e(this.name)}!`, `<span class='notice'>You start to wipe down ${e(target.name)} with ${e(this.name)}...</span>`);
-    if (!(await user.doAfter(30, target))) return;
-    user.visibleMessage(`${e(user.name)} finishes wiping off ${e(target.name)}!`, `<span class='notice'>You finish wiping off ${e(target.name)}.</span>`);
-    cleanAct(target, CLEAN_MEDIUM);
   }
 }
 

@@ -150,7 +150,7 @@ export async function iconDataUrl(icon: string, state: string, dir = SOUTH, over
     tmp.height = meta.height;
     const tctx = tmp.getContext("2d")!;
     tctx.drawImage(img, sx, sy, meta.width, meta.height, 0, 0, meta.width, meta.height);
-    if (l.color) {
+    if (l.color && l.color[0] === "#") {
       // Multiply tint but keep the alpha, the byond way
       tctx.globalCompositeOperation = "multiply";
       tctx.fillStyle = l.color.length === 4 ? `#${[...l.color.slice(1)].map((c) => c + c).join("")}` : l.color;
@@ -179,6 +179,24 @@ export function iconImg(icon: string, state: string, opts: { dir?: number; size?
 }
 
 /** "#rgb" / "#rrggbb" -> 0xrrggbb for phaser tints */
+/** The prefix of a colour matrix sent as a colour (atom.color = list(...) in the original) */
+const COLOUR_MATRIX_PREFIX = "matrix:";
+/**
+ * A BYOND colour matrix (rr,rg,rb,ra, gr,gg,gb,ga, br,bg,bb,ba, ar,ag,ab,aa, cr,cg,cb,ca: each input channel's share of
+ * each output, then the constants) as Phaser's ColorMatrix wants it: each output channel's row, offsets out of 255
+ */
+export function colourMatrixOf(c: string | undefined | null): number[] | null {
+  if (!c?.startsWith(COLOUR_MATRIX_PREFIX)) return null;
+  const m = c.slice(COLOUR_MATRIX_PREFIX.length).split(",").map(Number);
+  if (m.length !== 20 || m.some((x) => !Number.isFinite(x))) return null;
+  const out: number[] = [];
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) out.push(m[col * 4 + row]);
+    out.push(m[16 + row] * 255);
+  }
+  return out;
+}
+
 export function colorToInt(c: string | undefined | null): number | null {
   if (!c || c[0] !== "#") return null;
   let hex = c.slice(1);

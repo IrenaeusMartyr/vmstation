@@ -9,7 +9,8 @@ import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { type Movable, PASSGLASS } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
-import { EMAGGED } from "../../engine/obj";
+import { EMAGGED, FAILED_UNFASTEN, SUCCESSFUL_UNFASTEN, type ArmorType } from "../../engine/obj";
+import { addFingerprint } from "../forensics";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { PowerMachine, updateCableIconsOnTurf } from "./power";
@@ -35,7 +36,6 @@ export class ShieldWallGen extends PowerMachine {
     super.initialize();
     this.usePower = 0;
     if (this.anchored) this.connectToNetwork();
-    this.updateIcon();
   }
   override shouldHaveNode() {
     return this.anchored;
@@ -49,11 +49,10 @@ export class ShieldWallGen extends PowerMachine {
     for (const d of CARDINALS) this.cleanupField(d);
     super.destroy();
   }
-  override updateIconState() {
-    this.iconState = this.active ? "shield_wall_gen_on" : "shield_wall_gen";
-  }
+  /** The icon only changes as it processes: until then it's the map's Shield_Gen */
   override process() {
     if (this.active) {
+      this.iconState = "shield_wall_gen_on";
       if (this.active === ACTIVE_SETUPFIELDS) {
         let fields = 0;
         for (const d of CARDINALS) if (this.setupField(d)) fields++;
@@ -62,10 +61,14 @@ export class ShieldWallGen extends PowerMachine {
       if (!this.activePowerUsage || this.surplus() >= this.activePowerUsage) this.addLoad(this.activePowerUsage);
       else {
         this.visibleMessage(`<span class='danger'>The ${e(this.name)} shuts down due to lack of power!</span>`, undefined, "<span class='italics'>You hear heavy droning fade out.</span>");
+        this.iconState = "shield_wall_gen";
         this.active = 0;
         for (const d of CARDINALS) this.cleanupField(d);
       }
-    } else for (const d of CARDINALS) this.cleanupField(d);
+    } else {
+      this.iconState = "shield_wall_gen";
+      for (const d of CARDINALS) this.cleanupField(d);
+    }
     this.updateIcon();
     return undefined;
   }
@@ -106,14 +109,18 @@ export class ShieldWallGen extends PowerMachine {
       if (f && (f.genPrimary === this || f.genSecondary === this)) f.qdel();
     }
   }
+  override canBeUnfastenWrench(user: Mob, silent = false): number {
+    if (this.active) {
+      if (!silent) user.toChat("<span class='warning'>Turn off the shield generator first!</span>");
+      return FAILED_UNFASTEN;
+    }
+    return super.canBeUnfastenWrench(user, silent);
+  }
   override async wrenchAct(user: Mob, tool: Item) {
-    if (this.active) return user.toChat("<span class='warning'>Turn off the shield generator first!</span>"), true;
-    this.anchored = !this.anchored;
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)} ${this.anchored ? "to" : "from"} the floor.</span>`);
+    const result = await this.defaultUnfastenWrench(user, tool, 0);
     const T = this.getTurf();
     if (T) updateCableIconsOnTurf(T);
-    if (this.anchored) this.connectToNetwork();
+    if (result === SUCCESSFUL_UNFASTEN && this.anchored) this.connectToNetwork();
     return true;
   }
   override attackBy(w: Item, user: Mob) {
@@ -125,6 +132,7 @@ export class ShieldWallGen extends PowerMachine {
       } else user.toChat("<span class='danger'>Access denied.</span>");
       return true;
     }
+    addFingerprint(this, user);
     return super.attackBy(w, user);
   }
   override attackHand(user: Mob) {
@@ -138,6 +146,7 @@ export class ShieldWallGen extends PowerMachine {
       user.visibleMessage(`${e(user.name)} turned ${e(this.name)} on.`, `<span class='notice'>You turn on ${e(this.name)}.</span>`, "<span class='italics'>You hear heavy droning.</span>");
       this.active = ACTIVE_SETUPFIELDS;
     }
+    addFingerprint(this, user);
     return true;
   }
   override attackAI(user: Mob) {
@@ -190,8 +199,8 @@ export class ShieldWall extends Machinery {
     return undefined;
   }
   /** take_damage(): it doesn't break, it drains the generators */
-  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute") {
-    this.playSound("sound/effects/empulse.ogg", 75, true);
+  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", _flag: ArmorType | null = "melee", sound = true) {
+    if (sound) this.playSound("sound/effects/empulse.ogg", 75, true);
     if (damageType === "brute" || damageType === "burn") this.drainPower(amount);
     return 0;
   }

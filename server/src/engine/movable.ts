@@ -42,6 +42,9 @@ export enum DiagonalStep {
   Second = 2,
 }
 
+/** COMSIG_MOVABLE_PRE_MOVE: told of a step about to be taken, past the point where it could be blocked */
+export const preMoveSignal = new WeakMap<Movable, (newloc: Turf) => void>();
+
 /** movement_type flags: how something gets about, for whatever cares (chasms, lava, mines, slips) */
 export enum MovementType {
   Ground = 1 << 0,
@@ -256,6 +259,7 @@ export class Movable extends Atom {
       this.bump(blocker);
       return false;
     }
+    preMoveSignal.get(this)?.(dest);
     const oldLoc = this.loc;
     this.lastMove = faceDir;
     this.setLoc(dest, true);

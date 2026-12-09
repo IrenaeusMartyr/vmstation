@@ -183,7 +183,7 @@ export function rideCyborg(borg: Cyborg, m: Living) {
     return false;
   }
   if (borg.buckledMobs.length || borg.stat || borg.incapacitated()) return false;
-  if (moduleVars(borg).allowRiding === false) {
+  if ((borg.moduleAllowRiding ?? moduleVars(borg).allowRiding) === false) {
     m.visibleMessage(`<span class='boldwarning'>Unfortunately, ${e(m.name)} just can't seem to hold onto ${e(borg.name)}!</span>`);
     return false;
   }
