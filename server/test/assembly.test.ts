@@ -9,7 +9,7 @@ test("assemblies, door wires, transfer valves", async () => {
   const { world } = await import("../src/engine/world");
   const A = await import("../src/game/items/assembly");
   const { TransferValve } = await import("../src/game/atmos/bombs");
-  const { Airlock } = await import("../src/game/machinery/doors");
+  const { Airlock } = await import("../src/game/machinery/airlock");
   await bootGame();
   const z = world.stationZ;
   let floor = null as any;
@@ -36,8 +36,8 @@ test("assemblies, door wires, transfer valves", async () => {
   const dt = door.getTurf();
   h.forceMove(world.neighbours(dt).find((n: any) => !n.density) ?? dt);
   h.putInHand(s2, h.activeHand);
-  const bolts = door.wireColors()[Airlock.WIRES.indexOf("bolts")];
-  door.uiAct(h, "attach", { color: bolts });
+  const bolts = door.wires.getColorOfWire("Bolts");
+  door.wires.uiAct(h, "attach", { color: bolts });
   assert.equal(s2.loc, door, "signaler on the wire");
   s1.signal(h);
   assert.ok(door.locked, "bolted remotely");

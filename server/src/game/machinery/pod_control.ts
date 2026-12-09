@@ -40,14 +40,14 @@ export class PodComputer extends Computer implements UIHost {
   alarm() {
     if (this.stat & (NOPOWER | BROKEN)) return;
     if (!this.connected) return void this.say("Cannot locate mass driver connector. Cancelling firing sequence!");
-    for (const d of this.inRange(PodDoor)) d.open(true);
+    for (const d of this.inRange(PodDoor)) void d.open();
     this.addTimer(() => {
       for (const m of this.inRange(MassDriver)) {
         m.power = this.connected?.power ?? m.power;
         m.drive();
       }
       this.addTimer(() => {
-        for (const d of this.inRange(PodDoor)) d.close(true);
+        for (const d of this.inRange(PodDoor)) void d.close();
       }, 50);
     }, 20);
   }
@@ -79,7 +79,7 @@ export class PodComputer extends Computer implements UIHost {
     if (p.alarm) this.alarm();
     if (p.time !== undefined) this.timing = !!Number(p.time);
     if (p.tp !== undefined) this.time = Math.min(Math.max(Math.round(this.time + Number(p.tp)), 0), 120);
-    if (p.door) for (const d of this.inRange(PodDoor)) void (d.density ? d.open(true) : d.close(true));
+    if (p.door) for (const d of this.inRange(PodDoor)) void (d.density ? d.open() : d.close());
     if (p.drive) for (const m of this.inRange(MassDriver)) {
       m.power = this.connected?.power ?? m.power;
       m.drive();

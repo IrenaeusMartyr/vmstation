@@ -6,7 +6,7 @@ import { registerType } from "../../engine/registry";
 import { Machinery } from "./machinery";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { security, setSecurityLevel, minorAnnounce, messageAdmins, SEC_LEVELS } from "../announce";
-import { Airlock } from "./doors";
+import { Airlock } from "./airlock";
 import { deadchatBroadcast } from "../speech";
 import { log, LogCategory } from "../../log";
 import { SSblackbox, FeedbackType } from "../blackbox";

@@ -10,7 +10,7 @@ test("incinerator airlock console", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const AC = await import("../src/game/machinery/airlock_control");
-  const { Airlock } = await import("../src/game/machinery/doors");
+  const { Airlock } = await import("../src/game/machinery/airlock");
   const { DualPortVent } = await import("../src/game/atmos/binary_devices");
   await bootGame();
 

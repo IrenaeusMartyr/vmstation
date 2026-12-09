@@ -874,13 +874,8 @@ export function attackAlien(A: Atom, M: Alien) {
     }
     return;
   }
-  if (A.isType("/obj/machinery/door/airlock")) return void pryAirlock(A as AirlockLike, M);
-  if (A.isType("/obj/machinery/door/firedoor")) {
-    const F = A as Atom & { welded?: boolean; open(): unknown };
-    if (F.welded) return void M.toChat(`<span class='warning'>${e(A.name)} refuses to budge!</span>`);
-    F.open();
-    return;
-  }
+  // the airlock's and firelock's own attack_alien()
+  if (A.isType("/obj/machinery/door/airlock") || A.isType("/obj/machinery/door/firedoor")) return void A.attackAlien(M);
   if (A.isType("/obj/structure/grille")) {
     M.changeNextMove(8);
     M.visibleMessage(`<span class='warning'>${e(M.name)} mangles ${e(A.name)}.</span>`);
@@ -902,26 +897,6 @@ export function attackAlien(A: Atom, M: Alien) {
   }
 }
 
-type AirlockLike = Atom & { density: boolean; locked: boolean; welded: boolean; isElectrified(): boolean; shock(u: Living, chance: number): boolean; hasPower(): boolean; open(forced?: boolean | number): boolean };
-async function pryAirlock(D: AirlockLike, user: Alien) {
-  if (D.isElectrified()) {
-    // Mmm, fried xeno!
-    D.shock(user, 100);
-    return;
-  }
-  if (!D.density) return;
-  if (D.locked || D.welded) return void user.toChat(`<span class='warning'>${e(D.name)} refuses to budge!</span>`);
-  user.visibleMessage(`<span class='warning'>${e(user.name)} begins prying open ${e(D.name)}.</span>`, `<span class='noticealien'>You begin digging your claws into ${e(D.name)} with all your might!</span>`);
-  let timeToOpen = 5;
-  if (D.hasPower()) {
-    // Powered airlocks take longer to open, and are loud
-    timeToOpen = 50;
-    D.playSound("sound/machines/airlock_alien_prying.ogg", 100, true);
-  }
-  if (await user.doAfter(timeToOpen, D)) {
-    if (D.density && !D.open(2)) user.toChat(`<span class='warning'>Despite your efforts, ${e(D.name)} managed to resist your attempts to open it!</span>`);
-  }
-}
 type VentLike = Atom & { welded: boolean; updateIcon(): void };
 async function clawVent(V: VentLike, user: Alien) {
   if (!V.welded || !(await user.doAfter(20, V))) return;

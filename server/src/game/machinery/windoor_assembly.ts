@@ -158,7 +158,7 @@ export class WindoorAssembly extends Structure {
     el.forceMove(door);
     if (this.createdName) door.name = this.createdName;
     this.qdel();
-    door.close();
+    void door.close();
     door.updateIcon();
   }
 

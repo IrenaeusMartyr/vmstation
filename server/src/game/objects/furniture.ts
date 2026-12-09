@@ -102,8 +102,8 @@ export class MineralDoor extends Structure {
   async tryToSwitchState(user: Atom) {
     if (this.isSwitchingStates || !this.anchored) return;
     if (user instanceof Living) {
-      const M = user as Living & { lastBumped?: number };
-      if (M.lastBumped !== undefined && world.time - M.lastBumped <= 60 && M.lastBumped > 0) return;
+      const M = user;
+      if (world.time - M.lastBumped <= 60) return;
       if (M.client) {
         if (M instanceof Carbon) {
           if (!(M as Carbon & { handcuffed?: Item | null }).handcuffed) await this.switchState();

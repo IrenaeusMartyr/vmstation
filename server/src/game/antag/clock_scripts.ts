@@ -4,6 +4,7 @@
 // and wall_gear.dm; plus the clockwork floor, wall and pinion airlock behaviour (misc_floor.dm, airlock_types.dm).
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { CLICK_CD_CLICK_ABILITY, Mob, Stat, type ClickIntercept } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
@@ -15,7 +16,8 @@ import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon, Cyborg } from "../mobs/silicon";
 import { SimpleAnimal } from "../mobs/simple";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
+import { Windoor } from "../machinery/doors";
 import { Clothing } from "../items/items";
 import { applyStatus } from "../status_effects";
 import { registerUI } from "../ui";
@@ -25,7 +27,7 @@ import { aAn, pick, prob, pThem, pTheyre } from "../util";
 import { Drone } from "../mobs/drone";
 import { Toolbox } from "../items/fancy";
 import { SOUTH } from "@vmstation/shared";
-import { Stack } from "../items/items";
+import { Stack, newStack } from "../items/items";
 import { Trait } from "../../engine/traits";
 import { initial, pathOf, resolvedVars } from "../../engine/typetree";
 import { ActionCheck, InnateAction, actionsOf } from "../action";
@@ -477,74 +479,123 @@ world.events.on("clockProcess", () => {
     m.adjustToxLoss(-3);
   }
 });
+/** /obj/machinery/door/window/clockwork: a brass windoor, gear bits for debris, powered by faith alone */
+export class ClockworkWindoor extends Windoor {
+  override type = "/obj/machinery/door/window/clockwork";
+  madeGlow = false;
+  override initialize() {
+    super.initialize();
+    for (let i = 0; i < 2; i++) this.debris.push(world.spawn<Item>("/obj/item/clockwork/alloy_shards/medium/gear_bit/large", this));
+    changeConstructionValue(2);
+    this.makeGlow(this.dir);
+  }
+  /** setDir(): the first facing lights it up */
+  private makeGlow(direct: number) {
+    if (this.madeGlow) return;
+    const E = world.spawn("/obj/effect/temp_visual/ratvar/door/window", this.getTurf());
+    E.dir = direct;
+    this.madeGlow = true;
+  }
+  override destroy() {
+    changeConstructionValue(-2);
+    super.destroy();
+  }
+  override empAct(_severity: number) {
+    if (prob(80 / _severity)) void this.open();
+  }
+  ratvarAct() {
+    if (clockState.ratvarAwakens) this.objIntegrity = this.maxIntegrity;
+  }
+  override hasPower() {
+    return true;
+  }
+  override allowed(M: Mob | null) {
+    return isServant(M);
+  }
+}
+
 export class ClockworkAirlock extends Airlock {
   override type = "/obj/machinery/door/airlock/clockwork";
-  /** GEAR_SECURE (0) or GEAR_LOOSE (1) */
+  /** Pinion airlocks have custom deconstruction: GEAR_SECURE (0) or GEAR_LOOSE (1) */
   constructionState = 0;
   override initialize() {
     super.initialize();
-    this.aiControlDisabled = 1;
-    const t = this.getTurf();
-    if (t) {
-      world.spawn("/obj/effect/temp_visual/ratvar/door", t);
-      world.spawn("/obj/effect/temp_visual/ratvar/beam/door", t);
-    }
+    world.spawn("/obj/effect/temp_visual/ratvar/door", this.loc);
+    world.spawn("/obj/effect/temp_visual/ratvar/beam/door", this.loc);
     changeConstructionValue(5);
   }
   override destroy() {
     changeConstructionValue(-5);
     super.destroy();
   }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    let gearText = "The cogwheel is flickering and twisting wildly. Report this to a coder.";
+    if (this.constructionState === 0) gearText = "<span class='brass'>The cogwheel is solidly <b>wrenched</b> to the brass around it.</span>";
+    else if (this.constructionState === 1) gearText = "<span class='alloy'>The cogwheel has been <i>loosened</i>, but remains <b>connected loosely</b> to the door!</span>";
+    out.push(gearText);
+    return out;
+  }
+  override empAct(severity: number) {
+    if (prob(80 / severity)) void this.open();
+  }
+  override canAIControl(user: Atom | null = null) {
+    return isServant(user) && !this.isAllPowerCut();
+  }
+  override async attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (!(await this.attemptConstruction(I, user))) return super.attackBy(I, user, params);
+    return true;
+  }
+  override allowed(M: Mob | null) {
+    return isServant(M);
+  }
   override hasPower() {
     return true;
   }
-  override isElectrified() {
-    return false;
-  }
-  override allowed(user: Mob | null) {
-    return !!user && isServant(user);
-  }
-  override empAct(severity: number) {
-    if (prob(80 / severity)) this.open(true);
-  }
-  override examine(user: Mob) {
-    const out = super.examine(user);
-    out.push(this.constructionState === 0 ? "<span class='brass'>The cogwheel is solidly <b>wrenched</b> to the brass around it.</span>" : "<span class='alloy'>The cogwheel has been <i>loosened</i>, but remains <b>connected loosely</b> to the door!</span>");
-    return out;
-  }
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if (item.toolBehaviour === "wrench" || item.toolBehaviour === "crowbar") {
-      void this.attemptConstruction(item, user);
-      return true;
-    }
-    return super.attackBy(item, user, params);
-  }
-  async attemptConstruction(item: Item, user: Mob) {
-    if (item.toolBehaviour === "wrench") {
-      const loosening = this.constructionState === 0;
-      user.visibleMessage(`<span class='notice'>${e(user.name)} begins ${loosening ? "loosening" : "tightening"} ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You begin ${loosening ? "loosening" : "tightening"} ${e(this.name)}'s cogwheel${loosening ? "" : " into place"}...</span>`, undefined, user);
-      item.playSound("sound/items/ratchet.ogg", 50, true);
-      if (!(await user.doAfter(75, this)) || this.constructionState !== (loosening ? 0 : 1)) return;
-      this.constructionState = loosening ? 1 : 0;
-      user.visibleMessage(`<span class='notice'>${e(user.name)} ${loosening ? "loosens" : "tightens"} ${e(this.name)}'s cogwheel!</span>`, loosening ? `<span class='notice'>${e(this.name)}'s cogwheel pops off and dangles loosely.</span>` : `<span class='notice'>You firmly tighten ${e(this.name)}'s cogwheel into place.</span>`, undefined, user);
-      this.playSound("sound/items/deconstruct.ogg", 50, true);
-      return;
-    }
-    if (this.constructionState === 0) return user.toChat(`<span class='warning'>${e(this.name)}'s cogwheel is too tightly secured! Your ${e(item.name)} can't reach under it!</span>`);
-    user.visibleMessage(`<span class='notice'>${e(user.name)} begins slowly lifting off ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You slowly begin lifting off ${e(this.name)}'s cogwheel...</span>`, undefined, user);
-    if (!(await user.doAfter(75, this)) || this.constructionState !== 1) return;
-    user.visibleMessage(`<span class='notice'>${e(user.name)} lifts off ${e(this.name)}'s cogwheel, causing it to fall apart!</span>`, `<span class='notice'>You lift off ${e(this.name)}'s cogwheel, causing it to fall apart!</span>`, undefined, user);
-    this.deconstruct(true);
-  }
+  override objBreak() {}
   override deconstruct(disassembled = true) {
     this.playSound("sound/items/deconstruct.ogg", 50, true);
-    const t = this.getTurf();
-    if (t) {
-      if (disassembled) world.spawn("/obj/item/stack/tile/brass", t, { amount: 4 });
-      else world.spawn("/obj/item/clockwork/alloy_shards", t);
-      world.spawn("/obj/item/clockwork/alloy_shards/pinion_lock", t);
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      const T = this.getTurf();
+      if (disassembled) newStack("/obj/item/stack/tile/brass", T, 4);
+      else world.spawn("/obj/item/clockwork/alloy_shards", T);
+      world.spawn("/obj/item/clockwork/alloy_shards/pinion_lock", T);
     }
     this.qdel();
+  }
+  /** attempt_construction(): the wrench loosens or tightens the cogwheel, the crowbar lifts a loose one off */
+  async attemptConstruction(I: Item, user: Mob) {
+    if (!I || !user || !(user instanceof Living) || !user.canUseTopic(this)) return false;
+    if (I.toolBehaviour === "wrench") {
+      if (this.constructionState === 0) {
+        user.visibleMessage(`<span class='notice'>${e(user.name)} begins loosening ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You begin loosening ${e(this.name)}'s cogwheel...</span>`);
+        if (!(await I.useTool(this, user, 75, 50)) || this.constructionState !== 0) return true;
+        user.visibleMessage(`<span class='notice'>${e(user.name)} loosens ${e(this.name)}'s cogwheel!</span>`, `<span class='notice'>${e(this.name)}'s cogwheel pops off and dangles loosely.</span>`);
+        this.playSound("sound/items/deconstruct.ogg", 50, true);
+        this.constructionState = 1;
+      } else if (this.constructionState === 1) {
+        user.visibleMessage(`<span class='notice'>${e(user.name)} begins tightening ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You begin tightening ${e(this.name)}'s cogwheel into place...</span>`);
+        if (!(await I.useTool(this, user, 75, 50)) || this.constructionState !== 1) return true;
+        user.visibleMessage(`<span class='notice'>${e(user.name)} tightens ${e(this.name)}'s cogwheel!</span>`, `<span class='notice'>You firmly tighten ${e(this.name)}'s cogwheel into place.</span>`);
+        this.playSound("sound/items/deconstruct.ogg", 50, true);
+        this.constructionState = 0;
+      }
+      return true;
+    }
+    if (I.toolBehaviour === "crowbar") {
+      if (this.constructionState === 0) {
+        user.toChat(`<span class='warning'>${e(this.name)}'s cogwheel is too tightly secured! Your ${e(I.name)} can't reach under it!</span>`);
+        return true;
+      }
+      if (this.constructionState === 1) {
+        user.visibleMessage(`<span class='notice'>${e(user.name)} begins slowly lifting off ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You slowly begin lifting off ${e(this.name)}'s cogwheel...</span>`);
+        if (!(await I.useTool(this, user, 75, 50)) || this.constructionState !== 1) return true;
+        user.visibleMessage(`<span class='notice'>${e(user.name)} lifts off ${e(this.name)}'s cogwheel, causing it to fall apart!</span>`, `<span class='notice'>You lift off ${e(this.name)}'s cogwheel, causing it to fall apart!</span>`);
+        this.deconstruct(true);
+      }
+      return true;
+    }
+    return false;
   }
 }
 
@@ -1555,6 +1606,7 @@ for (const cls of [ReplicaFabricatorScripture, OcularWardenScripture, VitalityMa
 
 registerType("/obj/item/clockwork/replica_fabricator", ReplicaFabricator);
 registerType("/obj/machinery/door/airlock/clockwork", ClockworkAirlock);
+registerType("/obj/machinery/door/window/clockwork", ClockworkWindoor);
 registerType("/obj/structure/destructible/clockwork/wall_gear", WallGear);
 registerType("/obj/structure/destructible/clockwork/ocular_warden", OcularWarden);
 registerType("/obj/item/clothing/glasses/judicial_visor", JudicialVisor);

@@ -45,7 +45,7 @@ test("door assembly", async () => {
   door.hasPower = () => false;
   const bar = world.spawn<any>("/obj/item/crowbar", floor);
   eng.putInHand(bar, eng.activeHand);
-  await door.crowbarAct(eng, bar);
+  await door.tryToCrowbar(bar, eng);
   assert.ok(door.destroyed, "the airlock came apart");
   const back = floor.contents.find((c: any) => c.isType("/obj/structure/door_assembly/door_assembly_eng")) as any;
   assert.ok(back && back.state === 1 && back.glass && back.anchored, "a wired, glassed, secured assembly again");

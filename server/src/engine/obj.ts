@@ -221,6 +221,23 @@ export class Obj extends Movable {
     if (f) this.playSound(f[0], f[1], true);
   }
 
+  /** modify_max_integrity(): the same share of a new maximum (never destroyed by it), and broken if that's too low */
+  modifyMaxIntegrity(newMax: number, canBreak = true, newFailureIntegrity: number | null = null): boolean {
+    let currentIntegrity = this.objIntegrity;
+    const currentMax = this.maxIntegrity;
+    if (currentIntegrity !== 0 && currentMax !== 0) {
+      currentIntegrity = Math.max(1, Math.round((currentIntegrity / currentMax) * newMax));
+      this.objIntegrity = currentIntegrity;
+    }
+    this.maxIntegrity = newMax;
+    if (newFailureIntegrity !== null) this.integrityFailure = newFailureIntegrity;
+    if (canBreak && this.integrityFailure && currentIntegrity <= this.integrityFailure) {
+      this.objBreak();
+      return true;
+    }
+    return false;
+  }
+
   repairDamage(amount: number) {
     this.objIntegrity = Math.min(this.maxIntegrity, this.objIntegrity + amount);
   }

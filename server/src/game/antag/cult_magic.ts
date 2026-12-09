@@ -14,7 +14,7 @@ import { Cyborg, Silicon } from "../mobs/silicon";
 import { SimpleAnimal } from "../mobs/simple";
 import { Stack } from "../items/items";
 import { Handcuffs } from "../combat/weapons";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
 import { beam } from "../effects/beam";
 import { doSparks } from "../effects/effects";
 import { empulse } from "../explosion";

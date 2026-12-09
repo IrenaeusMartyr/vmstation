@@ -146,6 +146,8 @@ export class Mob extends Movable {
   activeHand = 1;
   /** ms timestamp: can't click again until this */
   nextMove = 0;
+  /** last_bumped: the world.time it last bumped a door open */
+  lastBumped = 0;
   /** ms timestamp: can't move again until this */
   nextStep = 0;
   /** The direction key(s) currently held by the player */

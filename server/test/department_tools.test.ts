@@ -40,9 +40,10 @@ test("department tools", async () => {
   eng.putInHands(painter);
   const p: any = { mob: eng, openWindow: () => {}, toChat: () => {}, queueHud: () => {}, sendSound: () => {}, sendFx: () => {} };
   eng.client = p;
-  const out = { handled: false };
-  world.events.emit("itemUsedOn", painter, eng, door, out);
-  assert.ok(out.handled);
+  let picker: any = null;
+  p.openWindow = (w: any) => (picker = w);
+  await door.attackBy(painter, eng);
+  assert.ok(picker?.data.ui === "paintjob", "the paintjob picker");
   const ink = painter.charges();
   const { registerUI } = await import("../src/game/ui");
   void registerUI;

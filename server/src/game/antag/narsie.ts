@@ -2,6 +2,7 @@
 // the cult ending in cinematic.dm, and the narsie_act() procs scattered across turfs, mobs and objects:
 // floors become engraved, walls runed, airlocks cult airlocks, tables and chairs wooden, and every
 // living thing she touches either joins her as a Harvester or is dust.
+import type { Obj } from "../../engine/obj";
 import { deltimer } from "../../engine/datum";
 import { playCinematic } from "../cinematic";
 import { world } from "../../engine/world";
@@ -14,7 +15,7 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { SimpleAnimal } from "../mobs/simple";
 import { Observer } from "../mobs/observer";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
 import { Stack } from "../items/items";
 import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
@@ -35,7 +36,8 @@ const narsieOnStation = () => !!cultNarsie && !cultNarsie.destroyed;
 /** /obj/machinery/door/airlock/narsie_act(): a brittle cult airlock; with the Geometer here, a proper one */
 function airlockNarsieAct(a: Airlock): boolean {
   const T = a.getTurf();
-  if (!T || a.isType("/obj/machinery/door/airlock/cult")) return false;
+  // cult airlocks and the large glass ones have narsie_act() return
+  if (!T || a.isType("/obj/machinery/door/airlock/cult") || a.isType("/obj/machinery/door/airlock/glass_large")) return false;
   let A: Airlock;
   if (narsieOnStation()) {
     const runed = prob(20);
@@ -87,6 +89,16 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
   if (a.isType("/obj/structure/chair/stool")) return swap("/obj/structure/chair/stool/bar");
   if (a.isType("/obj/structure/chair") && !a.isType("/obj/structure/chair/wood")) return swap("/obj/structure/chair/wood");
   if (a.isType("/obj/structure/window")) return void (a.color = "#7D1919"), true;
+  // the brass windoor buckles, flashing red
+  if (a.isType("/obj/machinery/door/window/clockwork")) {
+    (a as Obj).takeDamage(rand(30, 60), "brute");
+    if (!a.destroyed) {
+      const previouscolor = a.color;
+      a.color = "#960000";
+      a.addTimer(() => void (a.color = previouscolor), 8);
+    }
+    return true;
+  }
   if (a.isType("/obj/machinery/door/window")) return void (a.color = "#7D1919"), true;
   if (a instanceof Stack && a.isType("/obj/item/stack/sheet/metal")) {
     const n = a.amount;

@@ -51,6 +51,7 @@ import "./effects/timestop";
 import "./objects/structures";
 import "./machinery/machinery";
 import "./machinery/doors";
+import "./machinery/airlock";
 import "./machinery/lights";
 import "./machinery/stasis";
 import "./items/items";

@@ -21,7 +21,7 @@ import { SSticker } from "../ticker";
 import { Camera } from "../machinery/camera";
 import { Processor } from "../machinery/telecomms";
 import { Light } from "../machinery/lights";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
 import { DoorTimer } from "../machinery/station";
 import { HOLOGRAM_1 } from "../../engine/atom";
 import { Closet } from "../objects/structures";
@@ -554,7 +554,7 @@ class GreyTide extends RoundEvent {
             // Skip doors in critical positions, such as the SM chamber
             if (O.criticalMachine) continue;
             O.prisonOpen();
-          } else if (O instanceof DoorTimer) O.release(true);
+          } else if (O instanceof DoorTimer) O.timerEnd(true);
         }
       }
     }

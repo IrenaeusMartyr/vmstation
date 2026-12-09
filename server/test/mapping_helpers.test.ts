@@ -7,11 +7,11 @@ process.env.VMSTATION_ENV = "testing";
 test("airlock mapping helpers", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { Airlock } = await import("../src/game/machinery/doors");
+  const { Airlock } = await import("../src/game/machinery/airlock");
   await bootGame();
   const left = [...world.atoms.values()].filter((a) => a.isType("/obj/effect/mapping_helpers/airlock") && !a.destroyed);
   assert.equal(left.length, 0, "helpers cleaned up");
-  const linked = [...world.atoms.values()].filter((a: any) => a instanceof Airlock && a.cycleLinked) as any[];
+  const linked = [...world.atoms.values()].filter((a: any) => a instanceof Airlock && a.cyclelinkedairlock) as any[];
   console.log("cycle linked airlocks:", linked.length);
   // Build our own pair: two doors 2 tiles apart facing each other
   let t = null as any;
@@ -24,19 +24,19 @@ test("airlock mapping helpers", async () => {
   const b = world.spawn<any>("/obj/machinery/door/airlock", t.getStep(4).getStep(4));
   a.stat = 0; b.stat = 0;
   a.cyclelinkeddir = 4; b.cyclelinkeddir = 8;
-  a.linkCycle(); b.linkCycle();
-  assert.equal(a.cycleLinked, b);
-  assert.equal(b.cycleLinked, a);
+  a.cyclelinkairlock(); b.cyclelinkairlock();
+  assert.equal(a.cyclelinkedairlock, b);
+  assert.equal(b.cyclelinkedairlock, a);
   const h = world.spawn<any>("/mob/living/carbon/human", t.getStep(4));
-  b.open(true);
+  await b.open(2);
   await new Promise((r) => setTimeout(r, 1200));
   assert.ok(!b.density, "b open");
-  a.tryOpen(h);
+  a.bumpopen(h);
   await new Promise((r) => setTimeout(r, 1500));
   assert.ok(b.density, "opening a closed b");
   // Unrestricted side: a door that needs access, but anyone from the east gets in
   a.reqAccess = [999];
-  a.close(true);
+  await a.close(2);
   await new Promise((r) => setTimeout(r, 1200));
   assert.equal(a.allowed(h), false);
   a.unresSides = 4;

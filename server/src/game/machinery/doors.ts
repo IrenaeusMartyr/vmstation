@@ -1,748 +1,430 @@
-// Doors! Airlocks, firelocks, windoors, blast doors. The most clicked objects in the game
+// Doors, ported from game/machinery/doors/door.dm, poddoor.dm and shutters.dm; the firelocks and windoors on them.
+// Airlocks are in airlock.ts
 import { TimerFlag } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
-import { dirTo } from "@vmstation/shared";
-import { Machinery, NOPOWER, BROKEN } from "./machinery";
-import { distance, type Movable, PASSGLASS } from "../../engine/movable";
-import type { Mob } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { dirTo, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { Machinery, NOPOWER } from "./machinery";
+import { type Movable, PASSGLASS } from "../../engine/movable";
+import { Mob, Intent, NOBLUDGEON, CLICK_CD_MELEE } from "../../engine/mob";
+import { Item, WEIGHT_CLASS_NORMAL } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
-import { EMAGGED } from "../../engine/obj";
-import { escapeHtml } from "../../engine/atom";
+import { EMAGGED, NODECONSTRUCT_1, type Obj, type ArmorType } from "../../engine/obj";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
-import { dmiPath } from "../../engine/iconpaths";
+import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
-import type { UIHost } from "../ui";
-import { openUI } from "../ui";
-import { airUpdate, airOf } from "../atmos/air";
-import { SSradio, Signal, RadioFrequency, RADIO_AIRLOCK } from "../radio_frequency";
-import { Intent } from "../../engine/mob";
-import type { Silicon } from "../mobs/silicon";
+import { prob, pThem } from "../util";
+import { airUpdate } from "../atmos/air";
+import { addFingerprint, transferFingerprints } from "../forensics";
+import { cameranet } from "../silicon/cameranet";
+import { SEC_LEVELS, security } from "../announce";
+import { timeStamp } from "../investigate";
+import { newStack } from "../items/items";
+import { validWindowLocation } from "../objects/window_location";
+import { T0C } from "../atmos/gas";
+import { prompts } from "../input";
+import { MAX_MESSAGE_LEN } from "../speech";
 
+/** secondsElectrified: not electrified, forever, or the thirty seconds a pulse gives */
+export const MACHINE_NOT_ELECTRIFIED = 0;
+export const MACHINE_ELECTRIFIED_PERMANENT = -1;
+export const MACHINE_DEFAULT_ELECTRIFY_TIME = 30;
+/** DOOR_CRUSH_DAMAGE */
+const DOOR_CRUSH_DAMAGE = 15;
+export const OPEN_DOOR_LAYER = 2.7;
+export const CLOSED_DOOR_LAYER = 3.1;
+/** SEC_LEVEL_RED, as an index into SEC_LEVELS */
+const SEC_LEVEL_RED = SEC_LEVELS.indexOf("red");
+
+/** GLOB.airlocks: every door, airlock or not */
+export const airlocks = new Set<Door>();
+
+/** GetAccess() of an item: an ID's access, or what the ID it holds gives; nothing otherwise */
+export function itemAccess(I: Item | null | undefined): number[] {
+  return (I as (Item & { getId?(): { access?: number[] } | null }) | null)?.getId?.()?.access ?? [];
+}
+
+/** /obj/machinery/door */
 export class Door extends Machinery {
-  /** hostile_lockdown(): the malf AI's lockdown closes every powered door */
-  hostileLockdown(_origin: Mob | null) {
-    if (!this.stat) this.close();
-  }
-  /** disable_lockdown(): and opens them again */
-  disableLockdown() {
-    if (!this.stat) this.open();
-  }
   override type = "/obj/machinery/door";
   override density = true;
   protected override _opacity = true;
+  secondsElectrified = MACHINE_NOT_ELECTRIFIED;
+  /** shockedby: who electrified it, and when */
+  shockedby: string[] | null = null;
+  visible = true;
   operating = false;
   glass = false;
   welded = false;
-  locked = false;
-  autoclose = false;
-  /** How long until it closes itself (deciseconds) */
-  autocloseDelay = 150;
-  closingLayer = 3.1;
-  openLayer = 2.7;
-  /** The door won't close on people */
-  safe = true;
-  emergency = false;
-  heatProof = false;
-  /** Stuff like firelocks under airlocks */
-  subDoor = false;
   normalspeed = 1;
-  /** a firelock or something that says no */
-
-  override initialize() {
-    super.initialize();
-    if (!this.density) {
-      this.layer = this.openLayer;
-      this.opacity = false;
-    } else this.layer = this.closingLayer;
-    if (this.glass) this.opacity = false;
-    this.updateIcon();
-  }
-
-  get isOpen() {
-    return !this.density;
-  }
-
-  override canPass(mover: Movable, target: Turf, from: Turf | null) {
-    return !this.density;
-  }
-
-  /** Do we have power to move */
-  hasPower() {
-    return !(this.stat & NOPOWER);
-  }
-
-  /** Bumped by a mob. Try to open with their access */
-  override bumpedBy(thing: Movable) {
-    if (this.operating || !this.density) return;
-    if (thing instanceof Living) {
-      if (Date.now() - ((thing as any).lastBumpedDoor ?? 0) < 500) return;
-      (thing as any).lastBumpedDoor = Date.now();
-      if (thing.restrained() || thing.incapacitated()) return;
-      this.tryOpen(thing);
-      return;
-    }
-    // Bots, thrown id cards () etc
-    const anyThing = thing as any;
-    if (anyThing.botAccess && this.checkAccessList(anyThing.botAccess)) this.open();
-  }
-
-  tryOpen(user: Mob) {
-    if (this.allowed(user) || this.emergency) {
-      this.open();
-      return true;
-    }
-    this.denied(user);
-    return false;
-  }
-
-  denied(user: Mob | null) {
-    this.playSound((this as any).doorDeni ?? "sound/machines/deniedbeep.ogg", 50, false);
-    (this as any).flickDeny?.();
-  }
-
-  override attackHand(user: Mob) {
-    if (this.operating) return true;
-    if (!this.density) {
-      if (!this.locked && !this.welded) this.close();
-      return true;
-    }
-    return this.tryOpen(user);
-  }
-
-  open(forced = false): boolean {
-    if (!this.density || this.operating) return false;
-    if (!forced && (this.locked || this.welded || (!this.hasPower() && !forced))) return false;
-    this.operating = true;
-    this.onOpening();
-    this.addTimer(() => {
-      this.density = false;
-      this.opacity = false;
-      this.layer = this.openLayer;
-      this.operating = false;
-      this.updateIcon();
-      airUpdate(this);
-      if (this.autoclose) this.scheduleClose();
-      world.events.emit("doorOpened", this);
-    }, 5 * this.normalspeed);
-    return true;
-  }
-
-  close(forced = false): boolean {
-    if (this.density || this.operating) return false;
-    if (!forced && (this.locked || this.welded)) return false;
-    const t = this.getTurf();
-    if (this.safe && t?.contents.some((c) => c !== this && c.density && (c as any).isMob?.())) {
-      this.scheduleClose(60);
-      return false;
-    }
-    this.operating = true;
-    this.density = true;
-    this.layer = this.closingLayer;
-    airUpdate(this);
-    this.onClosing();
-    this.addTimer(() => {
-      if (!this.glass) this.opacity = true;
-      this.operating = false;
-      this.updateIcon();
-      // crush whoevers standing in the way if safeties are off
-      if (!this.safe && t) for (const c of t.contents) if (c instanceof Living) this.crush(c);
-    }, 5 * this.normalspeed);
-    return true;
-  }
-
-  crush(m: Living) {
-    m.adjustBruteLoss(15);
-    m.knockdown(60);
-    m.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} closes on ${escapeHtml(m.name)}, crushing them!</span>`);
-    m.emote("scream", false);
-  }
-
-  /** autoclose_in() */
-  scheduleClose(ds = this.autocloseDelay) {
-    this.addTimer(() => {
-      if (!this.density && !this.operating && !this.locked && !this.welded && this.autoclose) this.close();
-    }, ds, TimerFlag.Unique | TimerFlag.NoHashWait | TimerFlag.Override, "autoclose");
-  }
-
-  onOpening() {
-    this.updateIcon();
-  }
-  onClosing() {
-    this.updateIcon();
-  }
-
-  /** ex_act(): if it blows up a wall it should blow up a door */
-  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
-    super.exAct(severity ? Math.max(1, severity - 1) : 0, target);
-  }
-
-}
-
-export const AIRLOCK_SECURITY_NONE = 0;
-
-/** airlocks. Access, bolts, wires, emags, crowbars, the full ss13 experience */
-export class Airlock extends Door implements UIHost {
-  override type = "/obj/machinery/door/airlock";
-  /** prison_open(): the grey tide opens it and leaves it locked open */
-  prisonOpen() {
-    if (this.emagged) return;
-    this.locked = false;
-    this.open();
-    this.locked = true;
-  }
-  /** A pAI's data cable jacks into the airlock's data port */
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
-    if (item.isType("/obj/item/pai_cable")) {
-      (item as Item & { plugin?(m: Machinery, u: Mob): void }).plugin?.(this, user);
-      return true;
-    }
-    return super.attackBy(item, user, params);
-  }
-  /** hostile_lockdown(): powered airlocks the AI can control slam shut, bolt and electrify */
-  override hostileLockdown(origin: Mob | null) {
-    if (this.aiControlDisabled || this.stat) return;
-    // For airlocks that were bolted open
-    this.locked = false;
-    // Door crush
-    this.safe = false;
-    this.close();
-    this.bolt();
-    this.secondsElectrified = -1;
-    if (origin) log(LogCategory.Attack, `${origin.ckey ?? origin.name} electrified airlock at ${this.x},${this.y},${this.z} (lockdown)`);
-  }
-  /** disable_lockdown() */
-  override disableLockdown() {
-    if (this.aiControlDisabled || this.stat) return;
-    this.unbolt();
-    this.secondsElectrified = 0;
-    this.open();
-    this.safe = true;
-  }
-  // ---- the AI's click hooks (_onclick/ai.dm) ----
-  /** AICtrlClick(): bolts */
-  override aiCtrlClick(_user: Mob) {
-    if (this.emagged) return;
-    if (this.locked) this.unbolt();
-    else this.bolt();
-  }
-  /** AIAltClick(): electrify, or restore */
-  override aiAltClick(user: Mob) {
-    if (this.emagged) return;
-    if (!this.secondsElectrified) {
-      this.secondsElectrified = -1;
-      log(LogCategory.Game, `${user.ckey} electrified airlock at ${this.x},${this.y}`);
-    } else this.secondsElectrified = 0;
-  }
-  /** AIShiftClick(): open and close */
-  override aiShiftClick(_user: Mob) {
-    if (this.emagged) return;
-    if (this.density) this.open();
-    else this.close();
-  }
-  /** BorgCtrlShiftClick(), BorgShiftClick(), BorgCtrlClick(), BorgAltClick(): a cyborg in wireless range gets the AI's */
-  override borgCtrlShiftClick(user: Mob) {
-    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiCtrlShiftClick(user);
-    else super.borgCtrlShiftClick(user);
-  }
-  override borgShiftClick(user: Mob) {
-    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiShiftClick(user);
-    else super.borgShiftClick(user);
-  }
-  override borgCtrlClick(user: Mob) {
-    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiCtrlClick(user);
-    else super.borgCtrlClick(user);
-  }
-  override borgAltClick(user: Mob) {
-    if (distance(this, user) <= (user as Silicon).interactionRange) this.aiAltClick(user);
-    else super.borgAltClick(user);
-  }
-  /** AICtrlShiftClick(): emergency access */
-  override aiCtrlShiftClick(_user: Mob) {
-    if (this.emagged) return;
-    this.emergency = !this.emergency;
-    this.updateIcon();
-  }
-  override autoclose = true;
-  overlaysFile = "icons/obj/doors/airlocks/station/overlays";
-  airlockMaterial: string | null = null;
-  doorOpen = "sound/machines/airlock.ogg";
-  doorClose = "sound/machines/airlockclose.ogg";
-  doorDeni = "sound/machines/deniedbeep.ogg";
-  boltUp = "sound/machines/boltsup.ogg";
-  boltDown = "sound/machines/boltsdown.ogg";
-  lights = true;
-  /** Electrified for this many seconds. -1 = forever */
-  secondsElectrified = 0;
-  aiControlDisabled = 0;
-  /** Idscan disabled by a hacker = it lets anyone through... no wait, the original made it deny everyone. Hmm, it opens for anyone. Faithful */
-  aiDisabledIdScanner = false;
-  /** id_tag: what door buttons and access controllers know this airlock by */
-  idTag = "";
-  /** connect_to_shuttle(): a tagged airlock's tag gets the shuttle's number */
-  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
-    if (this.idTag) this.idTag = `${idnum}${this.idTag}`;
-  }
-  /** Visual state for the animation: "closed" | "opening" | "open" | "closing" | "deny" */
-  animState = "closed";
-  normalIntegrity = 300;
-  securityLevel = 0;
-  /** The airlock electronics it was built with (null for a mapped airlock until it is taken apart) */
-  electronics: Item | null = null;
-  /** assemblytype: the assembly it comes apart into (a typetree path) */
-  assemblytype: unknown = "/obj/structure/door_assembly";
-  /** previous_airlock: the assembly the mineral plating went on */
-  previousAirlock: unknown = "/obj/structure/door_assembly";
-  /** The airlock wires (see wires.ts). cut/pulse to hack */
-  wiresCut = new Set<string>();
-  mainPowerLostUntil = 0;
-  backupPowerLostUntil = 0;
-  uiKind = "airlock_wires";
-  uiSize: [number, number] = [380, 420];
-
-  /** airlock_control.dm: an id_tag and frequency put the airlock under radio control */
-  frequency = 0;
-  radioConnection: RadioFrequency | null = null;
-
-  override initialize() {
-    super.initialize();
-    if (this.frequency) this.setFrequency(this.frequency);
-    // map sets glass airlocks via airlock_material in the original, or glass = TRUE
-    if (this.glass && !this.airlockMaterial) this.airlockMaterial = "glass";
-    if (this.airlockMaterial === "glass") this.opacity = false;
-    this.animState = this.density ? "closed" : "open";
-    this.updateIcon();
-  }
-
-  override hasPower() {
-    const now = Date.now();
-    if (this.wiresCut.has("main") && this.wiresCut.has("backup")) return false;
-    if (this.mainPowerLostUntil > now && this.backupPowerLostUntil > now) return false;
-    return super.hasPower();
-  }
-
-  override updateIconState() {
-    this.iconState = "";
-  }
-
-  override buildOverlays(): Overlay[] {
-    this.overlaysFile = dmiPath(this.overlaysFile);
-    const st = this.animState;
-    const o: Overlay[] = [];
-    const frameState = st === "deny" ? "closed" : st;
-    o.push({ icon: this.icon, state: frameState, layer: 0.1 });
-    const fill = this.airlockMaterial ? { icon: this.overlaysFile, state: `${this.airlockMaterial}_${frameState}` } : { icon: this.icon, state: `fill_${frameState}` };
-    if (frameState !== "open") o.push({ ...fill, layer: 0.2 });
-    if (this.panelOpen) o.push({ icon: this.overlaysFile, state: `panel_${frameState}${this.securityLevel ? "_protected" : ""}`, layer: 0.3 });
-    if (this.welded && (st === "closed" || st === "deny")) o.push({ icon: this.overlaysFile, state: "welded", layer: 0.4 });
-    if (this.objIntegrity < this.integrityFailure) o.push({ icon: this.overlaysFile, state: st === "open" ? "sparks_open" : "sparks_broken", layer: 0.5 });
-    else if (this.objIntegrity < 0.75 * this.maxIntegrity) o.push({ icon: this.overlaysFile, state: st === "open" ? "sparks_open" : "sparks_damaged", layer: 0.5 });
-    if (this.lights && this.hasPower()) {
-      if (st === "deny") o.push({ icon: this.overlaysFile, state: "lights_denied", layer: 0.6, plane: 16 });
-      else if (st === "opening") o.push({ icon: this.overlaysFile, state: "lights_opening", layer: 0.6, plane: 16 });
-      else if (st === "closing") o.push({ icon: this.overlaysFile, state: "lights_closing", layer: 0.6, plane: 16 });
-      else if (st === "closed" && this.locked) o.push({ icon: this.overlaysFile, state: "lights_bolts", layer: 0.6, plane: 16 });
-      else if (st === "closed" && this.emergency) o.push({ icon: this.overlaysFile, state: "lights_emergency", layer: 0.6, plane: 16 });
-    }
-    return o;
-  }
-
-  setAnim(state: string, then?: string, ds = 5) {
-    this.animState = state;
-    this.updateIcon();
-    if (then) this.addTimer(() => {
-      if (this.animState === state) {
-        this.animState = then;
-        this.updateIcon();
-      }
-    }, ds);
-  }
-
-  override onOpening() {
-    this.playSound(this.doorOpen, 30, true);
-    this.setAnim("opening", "open");
-  }
-  override onClosing() {
-    this.playSound(this.doorClose, 30, true);
-    this.setAnim("closing", "closed");
-  }
-  flickDeny() {
-    if (this.hasPower() && this.animState === "closed") this.setAnim("deny", "closed", 6);
-  }
-
-  override allowed(user: Mob | null) {
-    if (this.aiDisabledIdScanner) return true; // The idscan wire is cut, so it doesn't check. Classic hack
-    // unrestricted side: anyone coming from this side gets through (maint doors into hallways etc)
-    if (user && this.unresSides && this.hasPower() && (dirTo(this.x, this.y, user.x, user.y) & this.unresSides)) return true;
-    return super.allowed(user);
-  }
-
-  // ---- mapping helper stuff (cycling airlocks, unrestricted sides, abandoned maint doors) ----
-  /** set by the cyclelink helper: the direction our partner door is in */
-  cyclelinkeddir = 0;
-  cycleLinked: Airlock | null = null;
-  /** Bitflag of sides anyone can open the door from */
+  /** heat_proof: rglass-windowed airlocks and firedoors */
+  heatProof = false;
+  /** emergency: emergency access override */
+  emergency = false;
+  /** sub_door: meant to go under another door */
+  subDoor = false;
+  closingLayer = CLOSED_DOOR_LAYER;
+  /** autoclose: whether it closes by itself, and (for plain doors) after how many deciseconds */
+  autoclose: boolean | number = false;
+  /** safe: it detects things in its way and reopens, rather than crushing them */
+  safe = true;
+  /** locked: bolted */
+  locked = false;
+  /** assemblytype: the frame it drops when taken apart */
+  assemblytype: unknown = null;
+  /** real_explosion_block: the explosion block while closed */
+  private realExplosionBlock = 0;
+  /** red_alert_access: on red alert it always opens */
+  redAlertAccess = false;
+  poddoor = false;
+  /** unres_sides: the directions it opens from without access */
   unresSides = 0;
-  /** Original cyclelinkairlock(): walk in our cyclelink dir until we find a door that points back at us */
-  linkCycle() {
-    if (this.cycleLinked?.cycleLinked === this) this.cycleLinked.cycleLinked = null;
-    this.cycleLinked = null;
-    if (!this.cyclelinkeddir) return;
-    let t = this.getTurf();
-    for (let i = 0; i < 7 && t; i++) {
-      t = t.getStep(this.cyclelinkeddir);
-      const d = t?.contents.find((c): c is Airlock => c instanceof Airlock);
-      if (d && d.cyclelinkeddir === dirTo(d.x, d.y, this.x, this.y)) {
-        this.cycleLinked = d;
-        d.cycleLinked = this;
-        return;
-      }
-    }
-  }
-  /** Original abandoned var: maint doors that rolled badly at roundstart. Walled over, bolted, welded, or just open */
-  makeAbandoned() {
-    const r = 1 + Math.floor(Math.random() * 100);
-    if (r <= 9) {
-      const t = this.getTurf();
-      this.qdel();
-      t?.changeTurf("/turf/closed/wall");
-      return;
-    }
-    if (r <= 11) {
-      this.lights = false;
-      this.locked = true;
-    } else if (r <= 15) this.locked = true;
-    else if (r <= 23) this.welded = true;
-    else if (r <= 30) this.panelOpen = true;
-    this.updateIcon();
-  }
-
-  override tryOpen(user: Mob) {
-    if (this.isElectrified() && user instanceof Living && this.shock(user, 100)) return false;
-    if (this.locked || this.welded || !this.hasPower()) {
-      if (this.locked && this.hasPower()) this.playSound("sound/machines/boltsup.ogg", 0);
-      return false;
-    }
-    const opened = super.tryOpen(user);
-    // Cycling airlock: opening this one shuts its partner, so you don't vent the hallway
-    const other = this.cycleLinked;
-    if (opened && other && !other.destroyed && !other.emergency && !this.emergency && !other.density && !other.locked) this.addTimer(() => other.close(), 2);
-    return opened;
-  }
-
-  override attackHand(user: Mob) {
-    if (this.isElectrified() && user instanceof Living && this.shock(user, 100)) return true;
-    if (this.panelOpen && user.intent !== Intent.Harm) {
-      openUI(user, this);
-      return true;
-    }
-    return super.attackHand(user);
-  }
-
-  isElectrified() {
-    return this.secondsElectrified !== 0 && this.hasPower();
-  }
-
-  shock(user: Living, chance: number): boolean {
-    if (!this.hasPower() || !prob(chance)) return false;
-    if ((user as any).slots?.gloves?.siemensCoefficient === 0) return false;
-    doSparks(5, this);
-    user.adjustFireLoss(20);
-    user.knockdown(60);
-    user.jitteriness += 10;
-    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} was shocked by ${escapeHtml(this.name)}!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body!</span>", undefined, user);
-    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} got shocked by an electrified airlock at ${this.x},${this.y}`);
-    return true;
-  }
-
-  bolt() {
-    if (this.locked) return;
-    this.locked = true;
-    this.playSound(this.boltDown, 30, false);
-    this.updateIcon();
-  }
-  unbolt() {
-    if (!this.locked) return;
-    this.locked = false;
-    this.playSound(this.boltUp, 30, false);
-    this.updateIcon();
-  }
-
-  override close(forced = false) {
-    if (this.locked && !forced) return false;
-    const r = super.close(forced);
-    // close(surpress_send): commands from a console are forced and report on their own
-    if (r && !forced) this.addTimer(() => this.sendStatus(), 5 * this.normalspeed + 1);
-    return r;
-  }
-
-  override open(forced = false) {
-    const r = super.open(forced);
-    if (r && !forced) this.addTimer(() => this.sendStatus(), 5 * this.normalspeed + 1);
-    return r;
-  }
-  override destroy() {
-    if (this.frequency) SSradio.removeObject(this, this.frequency);
-    super.destroy();
-  }
-
-  // ---- radio control (airlock_control.dm) ----
-  setFrequency(newFrequency: number) {
-    SSradio.removeObject(this, this.frequency);
-    if (newFrequency) {
-      this.frequency = newFrequency;
-      this.radioConnection = SSradio.addObject(this, this.frequency, RADIO_AIRLOCK);
-    }
-  }
-  receiveSignal(signal: Signal) {
-    const d = signal.data;
-    if (this.idTag !== d.tag || !d.command) return;
-    const finish = (delay: number) => this.addTimer(() => this.sendStatus(), delay);
-    const animation = 5 * this.normalspeed + 1;
-    switch (d.command) {
-      case "open":
-        this.open(true);
-        return void finish(animation);
-      case "close":
-        this.close(true);
-        return void finish(animation);
-      case "unlock":
-        this.locked = false;
-        this.updateIcon();
-        break;
-      case "lock":
-        this.locked = true;
-        this.updateIcon();
-        break;
-      case "secure_open":
-        this.locked = false;
-        this.updateIcon();
-        this.addTimer(() => {
-          this.open(true);
-          this.locked = true;
-          this.updateIcon();
-          finish(animation);
-        }, 2);
-        return;
-      case "secure_close":
-        this.locked = false;
-        this.close(true);
-        this.locked = true;
-        this.addTimer(() => {
-          this.updateIcon();
-          finish(animation);
-        }, 2);
-        return;
-    }
-    this.sendStatus();
-  }
-  sendStatus() {
-    if (!this.radioConnection) return;
-    this.radioConnection.postSignal(this, new Signal({ tag: this.idTag, timestamp: world.time, door_status: this.density ? "closed" : "open", lock_status: this.locked ? "locked" : "unlocked" }), RADIO_AIRLOCK, 5);
-  }
-
-  /** Crowbar: pry open unpowered doors (or any door with a jaws of life) */
-  override async crowbarAct(user: Mob, tool: Item) {
-    if (this.panelOpen && (this.stat & BROKEN)) return false;
-    // try_to_crowbar(): an open panel on an emagged airlock, or on a welded, unpowered, unbolted closed one, lets the
-    // electronics come out and the airlock become an assembly again
-    if (!this.securityLevel && this.panelOpen && (this.emagged || (this.density && this.welded && !this.operating && !this.hasPower() && !this.locked))) {
-      user.visibleMessage(`${escapeHtml(user.name)} removes the electronics from the airlock assembly.`, "<span class='notice'>You start to remove electronics from the airlock assembly...</span>");
-      if (await tool.useTool(this, user, 40, 100)) world.events.emit("airlockDeconstruct", this, true, user);
-      return true;
-    }
-    if (this.locked || this.welded) {
-      user.toChat(`<span class='warning'>The airlock's ${this.welded ? "welded shut" : "bolts are down"}, it won't budge!</span>`);
-      return true;
-    }
-    const forcing = (tool as any).forceOpenDoors as boolean | undefined;
-    if (this.hasPower() && !forcing) {
-      user.toChat("<span class='warning'>The airlock's motors resist your efforts to force it!</span>");
-      return true;
-    }
-    if (this.operating) return true;
-    if (forcing && this.hasPower()) {
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts forcing ${escapeHtml(this.name)} open!</span>`);
-      this.playSound("sound/machines/airlock_alien_prying.ogg", 100, true);
-      if (!(await user.doAfter(50, this))) return true;
-    }
-    this.playSound("sound/machines/airlockforced.ogg", 30, true);
-    if (this.density) this.open(true);
-    else this.close(true);
-    return true;
-  }
-
-  override async welderAct(user: Mob, tool: Item) {
-    if (this.operating || !this.density || !(tool as any).isOn?.()) return false;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} is ${this.welded ? "unwelding" : "welding"} the airlock.</span>`);
-    if (!(await tool.useTool(this, user, 40, 50)) || !this.density) return true;
-    this.welded = !this.welded;
-    log(LogCategory.Game, `${user.ckey} ${this.welded ? "welded" : "unwelded"} airlock ${this.name} at ${this.x},${this.y}`);
-    this.updateIcon();
-    return true;
-  }
-
-  override screwdriverAct(user: Mob, tool: Item) {
-    this.panelOpen = !this.panelOpen;
-    tool.playSound("sound/items/screwdriver.ogg", 50, true);
-    user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance panel of the airlock.</span>`);
-    this.updateIcon();
-    return true;
-  }
-
-  override emagAct(user: Mob | null) {
-    if (this.operating || !this.density || !this.hasPower() || this.emagged) return false;
-    this.operating = true;
-    this.setAnim("deny");
-    this.playSound("sound/machines/airlockforced.ogg", 30, true);
-    this.addTimer(() => {
-      this.operating = false;
-      this.objFlags |= EMAGGED;
-      this.locked = false;
-      this.open(true);
-      this.lights = false;
-      // Emag fries the board so it stays open. That's how emags have always worked
-      this.mainPowerLostUntil = this.backupPowerLostUntil = Date.now() + 999_999_999;
-      this.updateIcon();
-    }, 6);
-    return true;
-  }
-
-  // ---- wires window (hacking) ----
-  static WIRES = ["main", "backup", "bolts", "idscan", "ai", "shock", "safety", "timing", "lights", "open"];
-  /** signalers clipped onto wires (wire -> signaler). a signal pulses that wire. Classic door prank */
-  signalers = new Map<string, Item>();
-  wireColors(): string[] {
-    // Each door gets a shuffled colour order seeded off its id so you have to actually figure it out
-    const colors = ["red", "blue", "green", "yellow", "orange", "brown", "gold", "gray", "cyan", "navy", "purple", "pink"];
-    let seed = this.id * 9301 + 49297;
-    const out = [...colors];
-    for (let i = out.length - 1; i > 0; i--) {
-      seed = (seed * 9301 + 49297) % 233280;
-      const j = Math.floor((seed / 233280) * (i + 1));
-      [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out.slice(0, Airlock.WIRES.length);
-  }
-  uiData(user: Mob) {
-    const colors = this.wireColors();
-    return {
-      wires: Airlock.WIRES.map((w, i) => ({ color: colors[i], cut: this.wiresCut.has(w), signaler: this.signalers.has(w) })),
-      status: [
-        `The door bolts ${this.locked ? "have fallen!" : "look up."}`,
-        `The test light is ${this.hasPower() ? "on" : "off"}.`,
-        `The AI connection light is ${this.aiControlDisabled ? "off" : "on"}.`,
-        `The check wiring light is ${this.safe ? "off" : "on"}.`,
-        `The timer is powered ${this.autoclose ? "on" : "off"}.`,
-        `The speed light is ${this.normalspeed ? "on" : "off"}.`,
-      ],
-    };
-  }
-  uiCanUse(user: Mob) {
-    return this.panelOpen && user.adjacent(this) && !user.incapacitated();
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    const colors = this.wireColors();
-    const idx = colors.indexOf(String(params.color));
-    if (idx < 0) return false;
-    const wire = Airlock.WIRES[idx];
-    const held = user.getActiveHeld();
-    if (action === "cut") {
-      if (!held?.isTool("wirecutter")) {
-        user.toChat("<span class='warning'>You need wirecutters!</span>");
-        return false;
-      }
-      held.playSound("sound/items/wirecutter.ogg", 20, true);
-      if (this.wiresCut.has(wire)) {
-        this.wiresCut.delete(wire);
-        this.onWireMend(wire);
-      } else {
-        this.wiresCut.add(wire);
-        this.onWireCut(wire, user);
-      }
-    } else if (action === "attach") {
-      const sig = this.signalers.get(wire);
-      if (sig) {
-        this.signalers.delete(wire);
-        sig.forceMove(this.getTurf());
-        user.putInHand(sig, user.activeHand);
-        user.toChat(`<span class='notice'>You detach ${escapeHtml(sig.name)} from the wire.</span>`);
-      } else if (held?.isType("/obj/item/assembly/signaler") && user.transferItemTo(held, this)) {
-        this.signalers.set(wire, held);
-        user.toChat(`<span class='notice'>You attach ${escapeHtml(held.name)} to the wire.</span>`);
-      } else user.toChat("<span class='warning'>You need a signaler to attach!</span>");
-    } else if (action === "pulse") {
-      if (!held?.isTool("multitool")) {
-        user.toChat("<span class='warning'>You need a multitool!</span>");
-        return false;
-      }
-      held.playSound("sound/weapons/empty.ogg", 20, true);
-      this.onWirePulse(wire, user);
-    }
-    this.updateIcon();
-    return true;
-  }
-  onWireCut(w: string, user: Mob) {
-    log(LogCategory.Game, `${user.ckey} cut airlock wire ${w} at ${this.x},${this.y}`);
-    switch (w) {
-      case "main": this.mainPowerLostUntil = Date.now() + 999_999_999; if (user instanceof Living) this.shock(user, 50); break;
-      case "backup": this.backupPowerLostUntil = Date.now() + 999_999_999; break;
-      case "bolts": this.bolt(); break;
-      case "idscan": this.aiDisabledIdScanner = true; break;
-      case "ai": this.aiControlDisabled = 1; break;
-      case "shock": this.secondsElectrified = -1; log(LogCategory.Game, `${user.ckey} electrified airlock at ${this.x},${this.y}`); break;
-      case "safety": this.safe = false; break;
-      case "timing": this.normalspeed = 0.5; break;
-      case "lights": this.lights = false; break;
-    }
-  }
-  onWireMend(w: string) {
-    switch (w) {
-      case "main": this.mainPowerLostUntil = 0; break;
-      case "backup": this.backupPowerLostUntil = 0; break;
-      case "idscan": this.aiDisabledIdScanner = false; break;
-      case "ai": this.aiControlDisabled = 0; break;
-      case "shock": this.secondsElectrified = 0; break;
-      case "safety": this.safe = true; break;
-      case "timing": this.normalspeed = 1; break;
-      case "lights": this.lights = true; break;
-    }
-  }
-  onWirePulse(w: string, user: Mob | null) {
-    switch (w) {
-      case "main": this.mainPowerLostUntil = Date.now() + 60_000; break;
-      case "backup": this.backupPowerLostUntil = Date.now() + 60_000; break;
-      case "bolts": this.locked ? this.unbolt() : this.bolt(); break;
-      case "idscan": this.flickDeny(); break;
-      case "shock": this.secondsElectrified = 30; this.addTimer(() => { if (this.secondsElectrified === 30) this.secondsElectrified = 0; }, 300); break;
-      case "safety": this.safe = !this.safe; break;
-      case "timing": this.autoclose = !this.autoclose; if (this.autoclose && !this.density) this.scheduleClose(); break;
-      case "lights": this.lights = !this.lights; break;
-      case "ai": this.aiControlDisabled = this.aiControlDisabled ? 0 : 1; break;
-      case "open":
-        // Original WIRE_OPEN: needs power and no bolts. Don't make the AI sad
-        if (!this.hasPower() || this.locked || this.wiresCut.has("open")) break;
-        if (this.density) this.open();
-        else this.close();
-        break;
-    }
-    void user;
-  }
-  /** An attached signaler went off */
-  assemblyPulsed(sig: Item) {
-    for (const [w, s] of this.signalers) if (s === sig && !this.wiresCut.has(w)) this.onWirePulse(w, null);
-    this.updateIcon();
-  }
 
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (this.panelOpen) l.push("<span class='notice'>Its maintenance panel is open. You could poke at the wires.</span>");
-    if (this.welded) l.push("<span class='notice'>It's welded shut.</span>");
+    if (this.redAlertAccess) {
+      if (SEC_LEVELS.indexOf(security.level) >= SEC_LEVEL_RED) l.push("<span class='notice'>Due to a security threat, its access requirements have been lifted!</span>");
+      else l.push("<span class='notice'>In the event of a red alert, its access requirements will automatically lift.</span>");
+    }
+    if (!this.poddoor) l.push("<span class='notice'>Its maintenance panel is <b>screwed</b> in place.</span>");
     return l;
+  }
+
+  override checkAccessList(access: number[]): boolean {
+    if (this.redAlertAccess && SEC_LEVELS.indexOf(security.level) >= SEC_LEVEL_RED) return true;
+    return super.checkAccessList(access);
+  }
+
+  /** check_access(): what the item gives, or nothing */
+  checkAccess(I: Item | null): boolean {
+    return this.checkAccessList(I ? itemAccess(I) : []);
+  }
+
+  override initialize() {
+    super.initialize();
+    this.setInitDoorLayer();
+    this.updateFreelookSight();
+    airUpdate(this);
+    airlocks.add(this);
+    // doors only block while dense, so it goes through the proc
+    this.realExplosionBlock = this.explosionBlock || (initial<number>(this.type, "explosionBlock") ?? 0);
+  }
+
+  /** set_init_door_layer() */
+  setInitDoorLayer() {
+    this.layer = this.density ? this.closingLayer : Number(initial<number>(this.type, "layer") ?? OPEN_DOOR_LAYER);
+  }
+
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+
+  override destroy() {
+    this.updateFreelookSight();
+    airlocks.delete(this);
+    super.destroy();
+  }
+
+  /** Bumped(): people walk it open, mechs drive it open, and thrown IDs swipe it */
+  override bumpedBy(AM: Movable) {
+    if (this.operating || this.emagged) return;
+    if (AM instanceof Mob) {
+      if ((AM.isType("/mob/living/simple_animal/drone") || AM.isType("/mob/living/silicon/robot")) && AM.stat) return;
+      if (AM instanceof Living) {
+        // one airlock a second, so it can't be shock spam
+        if (world.time - AM.lastBumped <= 10) return;
+        AM.lastBumped = world.time;
+        if (AM.restrained() && !this.checkAccess(null)) return;
+        this.bumpopen(AM);
+        return;
+      }
+    }
+    if (AM.isType("/obj/mecha")) {
+      const mecha = AM as Movable & { occupant: Mob | null; operationReqAccess?: number[] };
+      if (this.density) {
+        if (mecha.occupant) {
+          if (world.time - mecha.occupant.lastBumped <= 10) return;
+          mecha.occupant.lastBumped = world.time;
+        }
+        if (mecha.occupant && (this.allowed(mecha.occupant) || this.checkAccessList(mecha.operationReqAccess ?? []))) void this.open();
+        else void this.doAnimate("deny");
+      }
+      return;
+    }
+    if (AM instanceof Item) {
+      if (!this.density || (AM.wClass < WEIGHT_CLASS_NORMAL && !itemAccess(AM).length)) return;
+      if (this.checkAccess(AM)) void this.open();
+      else void this.doAnimate("deny");
+    }
+  }
+
+  override canPass(mover: Movable, _target: Turf, _from: Turf | null) {
+    if (mover.passFlags & PASSGLASS) return !this.opacity;
+    return !this.density;
+  }
+
+  /** bumpopen() */
+  bumpopen(user: Mob | null) {
+    if (this.operating) return;
+    if (user) addFingerprint(this, user);
+    if (!this.requiresID()) user = null;
+    if (this.density && !this.emagged) {
+      if (this.allowed(user)) void this.open();
+      else void this.doAnimate("deny");
+    }
+  }
+
+  override attackHand(user: Mob): boolean {
+    if (super.attackHand(user)) return true;
+    return this.tryToActivateDoor(user);
+  }
+
+  override attackTk(user: Mob) {
+    if (this.requiresID() && !this.allowed(null)) return;
+    super.attackTk(user);
+  }
+
+  /** try_to_activate_door() */
+  tryToActivateDoor(user: Mob | null): boolean {
+    if (user) addFingerprint(this, user);
+    if (this.operating || this.emagged) return false;
+    if (!this.requiresID()) user = null;
+    if (this.allowed(user)) {
+      if (this.density) void this.open();
+      else void this.close();
+      return true;
+    }
+    if (this.density) void this.doAnimate("deny");
+    return false;
+  }
+
+  /** allowed(): emergency access, then the unrestricted sides, then the access check */
+  override allowed(M: Mob | null): boolean {
+    if (this.emergency) return true;
+    if (M && this.unrestrictedSide(M)) return true;
+    if (!M) return this.checkAccess(null);
+    return super.allowed(M);
+  }
+
+  /** unrestricted_side() */
+  unrestrictedSide(M: Mob): number {
+    return dirTo(this.x, this.y, M.x, M.y) & this.unresSides;
+  }
+
+  /** try_to_weld() */
+  tryToWeld(_W: Item, _user: Mob): void | Promise<void> {}
+  /** try_to_crowbar() */
+  tryToCrowbar(_I: Item, _user: Mob): void | Promise<void> {}
+
+  /** The tools all go through attackby() */
+  override crowbarAct(_user: Mob, _tool: Item): boolean | Promise<boolean> {
+    return false;
+  }
+  override welderAct(_user: Mob, _tool: Item): boolean | Promise<boolean> {
+    return false;
+  }
+
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (user.intent !== Intent.Harm && (I.toolBehaviour === "crowbar" || I.isType("/obj/item/twohanded/fireaxe"))) {
+      void this.tryToCrowbar(I, user);
+      return true;
+    }
+    if (I.toolBehaviour === "welder") {
+      void this.tryToWeld(I, user);
+      return true;
+    }
+    if (!(I.itemFlags & NOBLUDGEON) && user.intent !== Intent.Harm) {
+      this.tryToActivateDoor(user);
+      return true;
+    }
+    return super.attackBy(I, user, params);
+  }
+
+  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true): number {
+    const dealt = super.takeDamage(amount, damageType, flag, sound);
+    if (dealt && this.objIntegrity > 0 && amount >= 10 && prob(30)) doSparks(2, this);
+    return dealt;
+  }
+
+  override empAct(severity: number) {
+    super.empAct(severity);
+    if (prob(20 / severity) && (this.isType("/obj/machinery/door/airlock") || this.isType("/obj/machinery/door/window"))) void this.open();
+    if (prob(severity * 10 - 20) && this.secondsElectrified === MACHINE_NOT_ELECTRIFIED) {
+      this.secondsElectrified = MACHINE_ELECTRIFIED_PERMANENT;
+      (this.shockedby ??= []).push(`[${timeStamp()}]EM Pulse`);
+      this.addTimer(() => this.unelectrify(), 300);
+    }
+  }
+
+  /** unelectrify() */
+  unelectrify() {
+    this.secondsElectrified = MACHINE_NOT_ELECTRIFIED;
+  }
+
+  override updateIconState() {
+    this.iconState = this.density ? "door1" : "door0";
+  }
+
+  /** do_animate() */
+  async doAnimate(animation: string): Promise<void> {
+    switch (animation) {
+      case "opening":
+        this.flick(this.panelOpen ? "o_doorc0" : "doorc0");
+        break;
+      case "closing":
+        this.flick(this.panelOpen ? "o_doorc1" : "doorc1");
+        break;
+      case "deny":
+        if (!this.stat) this.flick("door_deny");
+        break;
+    }
+  }
+
+  /** sleep() */
+  protected sleep(ds: number) {
+    return new Promise<void>((r) => this.addTimer(r, ds));
+  }
+
+  /** open() */
+  async open(): Promise<boolean> {
+    if (!this.density) return true;
+    if (this.operating) return false;
+    this.operating = true;
+    void this.doAnimate("opening");
+    this.opacity = false;
+    await this.sleep(5);
+    this.density = false;
+    await this.sleep(5);
+    this.layer = Number(initial<number>(this.type, "layer") ?? OPEN_DOOR_LAYER);
+    this.updateIcon();
+    this.opacity = false;
+    this.operating = false;
+    airUpdate(this);
+    this.updateFreelookSight();
+    if (this.autoclose) this.addTimer(() => void this.close(), Number(this.autoclose));
+    return true;
+  }
+
+  /** close() */
+  async close(): Promise<boolean> {
+    if (this.density) return true;
+    if (this.operating || this.welded) return false;
+    if (this.safe) {
+      for (const M of this.getTurf()?.contents ?? []) {
+        // something is blocking the door
+        if (M.density && M !== this) {
+          if (this.autoclose) this.autocloseIn(60);
+          return false;
+        }
+      }
+    }
+    this.operating = true;
+    void this.doAnimate("closing");
+    this.layer = this.closingLayer;
+    await this.sleep(5);
+    this.density = true;
+    await this.sleep(5);
+    this.updateIcon();
+    if (this.visible && !this.glass) this.opacity = true;
+    this.operating = false;
+    airUpdate(this);
+    this.updateFreelookSight();
+    if (this.safe) void this.checkForMobs();
+    else this.crush();
+    return true;
+  }
+
+  /** CheckForMobs(): someone in the way, and it opens again */
+  async checkForMobs() {
+    if (!this.getTurf()?.contents.some((c) => c instanceof Living)) return;
+    await this.sleep(1);
+    void this.open();
+  }
+
+  /** crush() */
+  crush() {
+    const location = this.getTurf();
+    for (const L of [...(location?.contents ?? [])]) {
+      if (!(L instanceof Living)) continue;
+      L.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} closes on ${escapeHtml(L.name)}, crushing ${pThem(L)}!</span>`, `<span class='userdanger'>${escapeHtml(this.name)} closes on you and crushes you!</span>`);
+      if (L.isType("/mob/living/carbon/alien")) {
+        // xenos go into crit after about as many crushes as humans
+        L.adjustBruteLoss(DOOR_CRUSH_DAMAGE * 1.5);
+        L.emote("roar");
+      } else if (L.isType("/mob/living/carbon/human")) {
+        L.adjustBruteLoss(DOOR_CRUSH_DAMAGE);
+        L.emote("scream");
+        L.paralyze(100);
+      } else if (L.isType("/mob/living/carbon/monkey")) {
+        L.adjustBruteLoss(DOOR_CRUSH_DAMAGE);
+        L.paralyze(100);
+      } else L.adjustBruteLoss(DOOR_CRUSH_DAMAGE);
+      world.events.emit("addSplatterFloor", L, location, false);
+      log(LogCategory.Attack, `${this.name} at ${this.x},${this.y},${this.z} crushed ${L.ckey ?? "npc"}/${L.name}`);
+    }
+    for (const M of [...(location?.contents ?? [])]) {
+      if (!M.isType("/obj/mecha")) continue;
+      (M as Obj).takeDamage(DOOR_CRUSH_DAMAGE);
+      log(LogCategory.Attack, `${this.name} at ${this.x},${this.y},${this.z} crushed ${M.name}`);
+    }
+  }
+
+  /** autoclose() */
+  autocloseNow() {
+    if (!this.destroyed && !this.density && !this.operating && !this.locked && !this.welded && this.autoclose) void this.close();
+  }
+
+  /** autoclose_in() */
+  autocloseIn(wait: number) {
+    this.addTimer(() => this.autocloseNow(), wait, TimerFlag.Unique | TimerFlag.NoHashWait | TimerFlag.Override, "autoclose");
+  }
+
+  /** requiresID() */
+  requiresID(): boolean {
+    return true;
+  }
+
+  /** hasPower() */
+  hasPower(): boolean {
+    return !(this.stat & NOPOWER);
+  }
+
+  /** update_freelook_sight() */
+  updateFreelookSight() {
+    if (!this.glass) cameranet.updateVisibility(this, false);
+  }
+
+  /** BlockSuperconductivity(): every non-glass door blocks heat */
+  blockSuperconductivity(): boolean {
+    return this.opacity || this.heatProof;
+  }
+
+  /** lock() */
+  lock() {}
+  /** unlock() */
+  unlock() {}
+
+  /** hostile_lockdown(): only powered doors shut */
+  hostileLockdown(_origin: Mob | null) {
+    if (!this.stat) void this.close();
+  }
+
+  /** disable_lockdown(): and open again */
+  disableLockdown() {
+    if (!this.stat) void this.open();
+  }
+
+  /** ex_act(): if it blows up a wall it should blow up a door */
+  override exAct(severity: number, target?: Atom) {
+    super.exAct(severity ? Math.max(1, severity - 1) : 0, target);
+  }
+
+  override getExplosionBlock(): number {
+    return this.density ? this.realExplosionBlock : 0;
   }
 }
 
@@ -763,7 +445,6 @@ export class Firedoor extends Door {
   override type = "/obj/machinery/door/firedoor";
   override density = false;
   protected override _opacity = false;
-  override openLayer = 2.6;
   override closingLayer = 3.11;
   override safe = false;
   override autoclose = false;
@@ -775,7 +456,7 @@ export class Firedoor extends Door {
   boltslocked = true;
   /** Our area and the open areas next to us: their fire alarms move us */
   affectingAreas = new Set<FireArea>();
-  assemblytype = "/obj/structure/firelock_frame";
+  override assemblytype: unknown = "/obj/structure/firelock_frame";
 
   override initialize() {
     super.initialize();
@@ -784,29 +465,30 @@ export class Firedoor extends Door {
     this.addTimer(() => this.calculateAffectingAreas(), 0);
   }
 
+  /** CalculateAffectingAreas(): the open turfs next to us (get_adjacent_open_areas) and our own area */
   calculateAffectingAreas() {
     this.removeFromAreas();
     const t = this.getTurf();
     if (!t) return;
-    // get_adjacent_open_areas(src) | get_area(src)
-    for (const d of [1, 2, 4, 8]) {
+    for (const d of [NORTH, SOUTH, EAST, WEST]) {
       const n = t.getStep(d);
-      if (n && !n.density && n.area) this.affectingAreas.add(n.area as FireArea);
+      if (n?.isType("/turf/open") && n.area) this.affectingAreas.add(n.area as FireArea);
     }
     if (t.area) this.affectingAreas.add(t.area as FireArea);
     for (const a of this.affectingAreas) (a.firedoors ??= new Set()).add(this);
   }
+  /** remove_from_areas() */
   removeFromAreas() {
     for (const a of this.affectingAreas) a.firedoors?.delete(this);
-    this.affectingAreas.clear();
   }
   override destroy() {
     this.removeFromAreas();
+    this.affectingAreas.clear();
     super.destroy();
   }
 
   override examine(user: Mob) {
-    const l = Machinery.prototype.examine.call(this, user);
+    const l = super.examine(user);
     if (!this.density) l.push("<span class='notice'>It is open, but could be <b>pried</b> closed.</span>");
     else if (!this.welded) l.push("<span class='notice'>It is closed, but could be <i>pried</i> open. Deconstruction would require it to be <b>welded</b> shut.</span>");
     else if (this.boltslocked) l.push("<span class='notice'>It is <i>welded</i> shut. The floor bolts have been locked by <b>screws</b>.</span>");
@@ -814,130 +496,150 @@ export class Firedoor extends Door {
     return l;
   }
 
+  /** update_icon(): closed or open, and the weld across either */
   override updateIconState() {
     this.iconState = this.density ? "door_closed" : "door_open";
   }
   override buildOverlays(): Overlay[] {
-    const o = super.buildOverlays();
-    if (this.welded && !this.operating) o.push({ icon: this.icon, state: this.density ? "welded" : "welded_open", layer: 0.1 });
-    return o;
+    if (!this.welded) return [];
+    return [{ icon: this.icon, state: this.density ? "welded" : "welded_open", layer: 0.1 }];
   }
 
-  override onOpening() {
-    this.iconState = "door_opening";
-  }
-  override onClosing() {
-    this.iconState = "door_closing";
+  /** do_animate() */
+  override async doAnimate(animation: string) {
+    if (animation === "opening") this.flick("door_opening");
+    else if (animation === "closing") this.flick("door_closing");
   }
 
-  /** Bumped: firelocks never open for people walking into them */
-  override bumpedBy() {}
+  /** Bumped(): only an open firelock passes it on, and nothing with the panel open or moving */
+  override bumpedBy(AM: Movable) {
+    if (this.panelOpen || this.operating) return;
+    if (!this.density) super.bumpedBy(AM);
+  }
 
+  /** power_change(): a firelock with its power back carries out what it was told */
   override powerChange() {
-    super.powerChange();
-    if (!(this.stat & NOPOWER)) this.latetoggle();
+    if (this.powered()) {
+      this.stat &= ~NOPOWER;
+      this.latetoggle();
+    } else this.stat |= NOPOWER;
   }
 
+  /** attack_hand(): banging on it */
   override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
     if (this.operating || !this.density) return false;
-    user.changeNextMove(8);
+    user.changeNextMove(CLICK_CD_MELEE);
     user.visibleMessage(`${escapeHtml(user.name)} bangs on ${escapeHtml(this.name)}.`, `You bang on ${escapeHtml(this.name)}.`);
     this.playSound("sound/effects/glassknock.ogg", 10, false);
-    return true;
+    return false;
+  }
+
+  /** attackby(): welded shut, the screwdriver locks and unlocks the floor bolts and the wrench takes it up */
+  override attackBy(C: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    addFingerprint(this, user);
+    if (this.operating) return true;
+    if (this.welded) {
+      if (C.toolBehaviour === "wrench") {
+        if (this.boltslocked) return user.toChat("<span class='notice'>There are screws locking the bolts in place!</span>"), true;
+        return (async () => {
+          C.playToolSound(this);
+          user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts undoing ${escapeHtml(this.name)}'s bolts...</span>`, `<span class='notice'>You start unfastening ${escapeHtml(this.name)}'s floor bolts...</span>`);
+          if (!(await C.useTool(this, user, 50))) return true;
+          this.playSound("sound/items/deconstruct.ogg", 50, true);
+          user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} unfastens ${escapeHtml(this.name)}'s bolts.</span>`, `<span class='notice'>You undo ${escapeHtml(this.name)}'s floor bolts.</span>`);
+          this.deconstruct(true);
+          return true;
+        })();
+      }
+      if (C.toolBehaviour === "screwdriver") {
+        user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.boltslocked ? "unlocks" : "locks"} ${escapeHtml(this.name)}'s bolts.</span>`, `<span class='notice'>You ${this.boltslocked ? "unlock" : "lock"} ${escapeHtml(this.name)}'s floor bolts.</span>`);
+        C.playToolSound(this);
+        this.boltslocked = !this.boltslocked;
+        return true;
+      }
+    }
+    return super.attackBy(C, user, params);
+  }
+
+  /** try_to_activate_door(): no hands open it */
+  override tryToActivateDoor(_user: Mob | null) {
+    return false;
+  }
+
+  /** try_to_weld(): to_chat() with two messages only sends the first, so the welder reads it in the third person */
+  override async tryToWeld(W: Item, user: Mob) {
+    if (!W.toolStartCheck(user, 0)) return;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts ${this.welded ? "unwelding" : "welding"} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You start welding ${escapeHtml(this.name)}.</span>`);
+    if (await W.useTool(this, user, 40, 50)) {
+      this.welded = !this.welded;
+      user.toChat(`<span class='danger'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} ${escapeHtml(this.name)}.</span>`);
+      this.updateIcon();
+    }
+  }
+
+  /** try_to_crowbar() */
+  override tryToCrowbar(_I: Item, _user: Mob) {
+    if (this.welded || this.operating) return;
+    if (this.density) void this.open();
+    else void this.close();
   }
 
   override attackAI(user: Mob) {
+    addFingerprint(this, user);
     if (this.welded || this.operating || this.stat & NOPOWER) return true;
-    if (this.density) this.open();
-    else this.close();
+    if (this.density) void this.open();
+    else void this.close();
     return true;
+  }
+  override attackRobot(user: Mob) {
+    return this.attackAI(user);
   }
 
   /** Aliens force them open */
   override attackAlien(user: Mob) {
-    if (this.welded) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} refuses to budge!</span>`);
-      return true;
-    }
-    this.open();
-    return true;
-  }
-
-  override crowbarAct(user: Mob, tool: Item) {
-    if (this.welded || this.operating) return true;
-    if (this.density) this.open();
-    else this.close();
-    return true;
-  }
-
-  override async welderAct(user: Mob, tool: Item) {
-    if (this.operating) return true;
-    if (!(tool as Item & { isOn?: () => boolean }).isOn?.()) return false;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts ${this.welded ? "unwelding" : "welding"} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You start welding ${escapeHtml(this.name)}.</span>`);
-    if (!(await tool.useTool(this, user, 40, 50))) return true;
-    this.welded = !this.welded;
-    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You ${this.welded ? "weld" : "unweld"} ${escapeHtml(this.name)}.</span>`);
-    log(LogCategory.Game, `${user.ckey} ${this.welded ? "welded" : "unwelded"} firelock at ${this.x},${this.y}`);
-    this.updateIcon();
-    return true;
-  }
-
-  override screwdriverAct(user: Mob, tool: Item) {
-    if (this.operating || !this.welded) return false;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.boltslocked ? "unlocks" : "locks"} ${escapeHtml(this.name)}'s bolts.</span>`, `<span class='notice'>You ${this.boltslocked ? "unlock" : "lock"} ${escapeHtml(this.name)}'s floor bolts.</span>`);
-    tool.playSound("sound/items/screwdriver.ogg", 50, true);
-    this.boltslocked = !this.boltslocked;
-    return true;
-  }
-
-  override async wrenchAct(user: Mob, tool: Item) {
-    if (this.operating || !this.welded) return false;
-    if (this.boltslocked) {
-      user.toChat("<span class='notice'>There are screws locking the bolts in place!</span>");
-      return true;
-    }
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts undoing ${escapeHtml(this.name)}'s bolts...</span>`, `<span class='notice'>You start unfastening ${escapeHtml(this.name)}'s floor bolts...</span>`);
-    if (!(await tool.useTool(this, user, 50)) || this.destroyed) return true;
-    this.playSound("sound/items/deconstruct.ogg", 50, true);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} unfastens ${escapeHtml(this.name)}'s bolts.</span>`, `<span class='notice'>You undo ${escapeHtml(this.name)}'s floor bolts.</span>`);
-    this.deconstruct(true);
-    return true;
+    addFingerprint(this, user);
+    if (this.welded) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} refuses to budge!</span>`);
+    void this.open();
   }
 
   override deconstruct(disassembled = true) {
-    const t = this.getTurf();
-    if (t) {
-      const f = world.spawn<import("./firelock_frame").FirelockFrame>(this.assemblytype, t);
-      f.constructionStep = disassembled ? CONSTRUCTION_PANEL_OPEN : CONSTRUCTION_WIRES_EXPOSED;
-      if (!disassembled) f.objIntegrity = f.maxIntegrity * 0.5;
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      const f = world.spawn<import("./firelock_frame").FirelockFrame>(String(this.assemblytype), this.getTurf()!);
+      if (disassembled) f.constructionStep = CONSTRUCTION_PANEL_OPEN;
+      else {
+        f.constructionStep = CONSTRUCTION_WIRES_EXPOSED;
+        f.objIntegrity = f.maxIntegrity * 0.5;
+      }
       f.updateIcon();
     }
     this.qdel();
   }
 
-  override open(forced = false) {
-    const r = super.open(true);
-    this.addTimer(() => this.latetoggle(), 5 * this.normalspeed + 1);
+  override async open() {
+    const r = await super.open();
+    this.latetoggle();
     return r;
   }
-  override close(forced = false) {
-    const r = super.close(true);
-    this.addTimer(() => this.latetoggle(), 5 * this.normalspeed + 1);
+  override async close() {
+    const r = await super.close();
+    this.latetoggle();
     return r;
   }
 
+  /** latetoggle() */
   latetoggle() {
     if (this.operating || this.stat & NOPOWER || !this.nextstate) return;
-    const next = this.nextstate;
-    this.nextstate = null;
-    if (next === FIREDOOR_OPEN) this.open();
-    else this.close();
-  }
-
-  /** Old name, kept for callers: the area wants us shut */
-  emergencyClose() {
-    if (!this.density) this.close();
+    switch (this.nextstate) {
+      case FIREDOOR_OPEN:
+        this.nextstate = null;
+        void this.open();
+        break;
+      case FIREDOOR_CLOSED:
+        this.nextstate = null;
+        void this.close();
+        break;
+    }
   }
 }
 
@@ -962,85 +664,453 @@ export class BorderFiredoor extends Firedoor {
   }
 }
 
-/** Windoors: directional glass doors, the bane of every assistant */
+/** windowdoor.dm: windoors, directional glass doors, the bane of every assistant */
 export class Windoor extends Door {
   override type = "/obj/machinery/door/window";
   override flagsBorder = true;
-  override glass = true;
   protected override _opacity = false;
-  override autoclose = true;
+  override visible = false;
+  override closingLayer = 3.3;
   baseState = "left";
+  electronics: Item | null = null;
+  reinf = 0;
+  shards = 2;
+  rods = 2;
+  cable = 1;
+  debris: Item[] = [];
+
+  override initialize() {
+    super.initialize();
+    if (this.reqAccess?.length) this.baseState = this.iconState;
+    for (let i = 0; i < this.shards; i++) this.debris.push(world.spawn<Item>("/obj/item/shard", this));
+    if (this.rods) this.debris.push(newStack("/obj/item/stack/rods", this, this.rods, false));
+    if (this.cable) this.debris.push(newStack("/obj/item/stack/cable_coil", this, this.cable, false));
+  }
+
+  override destroy() {
+    this.density = false;
+    for (const d of this.debris) d.qdel();
+    this.debris = [];
+    if (this.objIntegrity === 0) this.playSound("shatter", 70, true);
+    this.electronics = null;
+    super.destroy();
+  }
 
   override updateIconState() {
     this.iconState = this.density ? this.baseState : `${this.baseState}open`;
   }
 
-  override canPass(mover: Movable, target: Turf, from: Turf | null) {
-    if (!this.density) return true;
+  /** open_and_close(): open, then shut again five seconds later (two for doors needing access) unless told otherwise */
+  async openAndClose() {
+    if (!(await this.open())) return;
+    this.autoclose = true;
+    await this.sleep(this.checkAccess(null) ? 50 : 20);
+    // did someone change state while we slept?
+    if (!this.density && this.autoclose) void this.close();
+  }
+
+  /** Bumped(): mechs and the unrestrained */
+  override bumpedBy(AM: Movable) {
+    if (this.operating || !this.density) return;
+    if (!(AM instanceof Mob)) {
+      if (AM.isType("/obj/mecha")) {
+        const occupant = (AM as Movable & { occupant: Mob | null }).occupant;
+        if (occupant && this.allowed(occupant)) void this.openAndClose();
+        else void this.doAnimate("deny");
+      }
+      return;
+    }
+    if (AM.restrained() || ((AM.isType("/mob/living/simple_animal/drone") || AM.isType("/mob/living/silicon/robot")) && AM.stat)) return;
+    this.bumpopen(AM);
+  }
+
+  override bumpopen(user: Mob | null) {
+    if (this.operating || !this.density) return;
+    if (user) addFingerprint(this, user);
+    if (!this.requiresID()) user = null;
+    if (this.allowed(user)) void this.openAndClose();
+    else void this.doAnimate("deny");
+  }
+
+  /** CanPass(): the edge we sit on, and nothing else built onto that edge */
+  override canPass(mover: Movable, _target: Turf, from: Turf | null) {
+    if (mover.passFlags & PASSGLASS) return true;
     const here = this.getTurf();
-    if (!here || !from) return true;
-    return dirTo(here.x, here.y, from.x, from.y) !== this.dir;
-  }
-  override checkExit(mover: Movable, target: Turf) {
-    if (!this.density) return true;
-    const here = this.getTurf();
-    if (!here) return true;
-    return dirTo(here.x, here.y, target.x, target.y) !== this.dir;
-  }
-  override onOpening() {
-    this.playSound("sound/machines/windowdoor.ogg", 100, true);
-    this.iconState = `${this.baseState}opening`;
-  }
-  override onClosing() {
-    this.playSound("sound/machines/windowdoor.ogg", 100, true);
-    this.iconState = `${this.baseState}closing`;
-  }
-  override emagAct(user: Mob | null) {
-    if (this.emagged || !this.density) return false;
-    this.objFlags |= EMAGGED;
-    this.open(true);
-    this.autoclose = false;
-    doSparks(3, this);
+    if (here && from && dirTo(here.x, here.y, from.x, from.y) === this.dir) return !this.density;
+    if (mover.isType("/obj/structure/window") || mover.isType("/obj/structure/windoor_assembly")) {
+      if (!validWindowLocation(here, (mover as Movable & { iniDir: number }).iniDir)) return false;
+    } else if (mover.isType("/obj/machinery/door/window") && !validWindowLocation(here, mover.dir)) return false;
     return true;
+  }
+
+  /** CanAStarPass(): open, off our edge, or the bot has access and we're powered */
+  canAStarPass(access: number[], toDir: number) {
+    return !this.density || this.dir !== toDir || (this.checkAccessList(access) && this.hasPower());
+  }
+
+  override checkExit(mover: Movable, target: Turf) {
+    if (mover.passFlags & PASSGLASS) return true;
+    const here = this.getTurf();
+    if (here && dirTo(here.x, here.y, target.x, target.y) === this.dir) return !this.density;
+    return true;
+  }
+
+  /** open(forced) */
+  override async open(forced = 0): Promise<boolean> {
+    // doors can still open when emag-disabled
+    if (this.operating) return false;
+    if (!forced && !this.hasPower()) return false;
+    if (forced < 2 && this.emagged) return false;
+    // in case of emag
+    if (!this.operating) this.operating = true;
+    void this.doAnimate("opening");
+    this.playSound("sound/machines/windowdoor.ogg", 100, true);
+    this.iconState = `${this.baseState}open`;
+    await this.sleep(10);
+    this.density = false;
+    airUpdate(this);
+    this.updateFreelookSight();
+    // emag again
+    if (this.operating) this.operating = false;
+    return true;
+  }
+
+  /** close(forced) */
+  override async close(forced = 0): Promise<boolean> {
+    if (this.operating) return false;
+    if (!forced && !this.hasPower()) return false;
+    if (forced < 2 && this.emagged) return false;
+    this.operating = true;
+    void this.doAnimate("closing");
+    this.playSound("sound/machines/windowdoor.ogg", 100, true);
+    this.iconState = this.baseState;
+    this.density = true;
+    airUpdate(this);
+    this.updateFreelookSight();
+    await this.sleep(10);
+    this.operating = false;
+    return true;
+  }
+
+  override playAttackSound(_amount: number, damageType: "brute" | "burn") {
+    if (damageType === "brute") this.playSound("sound/effects/glasshit.ogg", 90, true);
+    else if (damageType === "burn") this.playSound("sound/items/welder.ogg", 100, true);
+  }
+
+  /** deconstruct(): smashed, the glass, rods and cable fall out */
+  override deconstruct(disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1) && !disassembled) {
+      const t = this.getTurf();
+      for (const fragment of [...this.debris]) {
+        if (t) fragment.forceMove(t);
+        transferFingerprints(this, fragment);
+        this.debris.splice(this.debris.indexOf(fragment), 1);
+      }
+    }
+    this.qdel();
+  }
+
+  override temperatureExpose(air: unknown, exposedTemperature: number, exposedVolume: number) {
+    if (exposedTemperature > T0C + (this.reinf ? 1600 : 800)) this.takeDamage(Math.round(exposedVolume / 200), "burn", null, false);
+    super.temperatureExpose(air, exposedTemperature, exposedVolume);
+  }
+
+  /** emag_act(): sparks, and the fried panel lets it open for good */
+  override emagAct(_user: Mob | null) {
+    if (this.operating || !this.density || this.emagged) return false;
+    this.objFlags |= EMAGGED;
+    this.operating = true;
+    this.flick(`${this.baseState}spark`);
+    this.playSound("sparks", 75, true);
+    void (async () => {
+      await this.sleep(6);
+      this.operating = false;
+      this.desc += "<BR><span class='warning'>Its access panel is smoking slightly.</span>";
+      void this.open(2);
+    })();
+    return true;
+  }
+
+  /** attackby(): with it open, the screwdriver opens the panel and the crowbar takes the electronics out */
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (this.operating) return true;
+    addFingerprint(this, user);
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      if (I.toolBehaviour === "screwdriver") {
+        if (this.density || this.operating) return user.toChat("<span class='warning'>You need to open the door to access the maintenance panel!</span>"), true;
+        I.playToolSound(this);
+        this.panelOpen = !this.panelOpen;
+        user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance panel of the ${escapeHtml(this.name)}.</span>`);
+        return true;
+      }
+      if (I.toolBehaviour === "crowbar" && this.panelOpen && !this.density && !this.operating) {
+        return (async () => {
+          user.visibleMessage(`${escapeHtml(user.name)} removes the electronics from the ${escapeHtml(this.name)}.`, `<span class='notice'>You start to remove electronics from the ${escapeHtml(this.name)}...</span>`);
+          if (!(await I.useTool(this, user, 40, 50))) return true;
+          if (!(this.panelOpen && !this.density && !this.operating && this.loc)) return true;
+          this.removeElectronics(user);
+          return true;
+        })();
+      }
+    }
+    return super.attackBy(I, user, params);
+  }
+
+  /** The crowbar's finish: a wired, anchored assembly left behind */
+  private removeElectronics(user: Mob) {
+    const WA = world.spawn<WindoorAssemblyLike>("/obj/structure/windoor_assembly", this.loc);
+    switch (this.baseState) {
+      case "left":
+        WA.facing = "l";
+        break;
+      case "right":
+        WA.facing = "r";
+        break;
+      case "leftsecure":
+        WA.facing = "l";
+        WA.secure = true;
+        break;
+      case "rightsecure":
+        WA.facing = "r";
+        WA.secure = true;
+        break;
+    }
+    WA.anchored = true;
+    WA.state = "02";
+    WA.dir = this.dir;
+    WA.iniDir = this.dir;
+    WA.updateIcon();
+    WA.createdName = this.name;
+    if (this.emagged) {
+      user.toChat("<span class='warning'>You discard the damaged electronics.</span>");
+      this.qdel();
+      return;
+    }
+    user.toChat("<span class='notice'>You remove the airlock electronics.</span>");
+    let ae = this.electronics as (Item & { oneAccess: number; accesses: number[] }) | null;
+    if (!ae) {
+      ae = world.spawn<Item & { oneAccess: number; accesses: number[] }>("/obj/item/electronics/airlock", this.getTurf());
+      if (this.reqOneAccess) {
+        ae.oneAccess = 1;
+        ae.accesses = this.reqOneAccess;
+      } else ae.accesses = this.reqAccess ?? [];
+    } else {
+      this.electronics = null;
+      ae.forceMove(this.getTurf());
+    }
+    this.qdel();
+  }
+
+  /** try_to_activate_door(): opened by hand, it stays open */
+  override tryToActivateDoor(user: Mob | null) {
+    if (super.tryToActivateDoor(user)) {
+      this.autoclose = false;
+      return true;
+    }
+    return false;
+  }
+
+  /** try_to_crowbar(): only an unpowered windoor can be forced */
+  override tryToCrowbar(_I: Item, user: Mob) {
+    if (!this.hasPower()) {
+      if (this.density) void this.open(2);
+      else void this.close(2);
+    } else user.toChat("<span class='warning'>The door's motors resist your efforts to force it!</span>");
+  }
+
+  override async doAnimate(animation: string) {
+    if (animation === "opening") this.flick(`${this.baseState}opening`);
+    else if (animation === "closing") this.flick(`${this.baseState}closing`);
+    else if (animation === "deny") this.flick(`${this.baseState}deny`);
+  }
+
+  /** check_access_ntnet() */
+  checkAccessNtnet(passkey: number[]) {
+    return !this.requiresID() || this.checkAccessList(passkey);
+  }
+
+  /** ntnet_receive() */
+  ntnetReceive(data: { data: string; dataSecondary: string; passkey: number[] }) {
+    if (!this.hasPower()) return;
+    if (!this.checkAccessNtnet(data.passkey)) return;
+    const command = data.data.toLowerCase();
+    const value = data.dataSecondary.toLowerCase();
+    switch (command) {
+      case "open":
+        if (value === "on" && !this.density) return;
+        if (value === "off" && this.density) return;
+        if (this.density) void this.open();
+        else void this.close();
+        break;
+      case "touch":
+        void this.openAndClose();
+        break;
+    }
   }
 }
 
-/** Blast doors and shutters. Controlled by buttons with matching ids */
+type WindoorAssemblyLike = Obj & { facing: "l" | "r"; secure: boolean; state: "01" | "02"; iniDir: number; createdName: string | null };
+
+/** /obj/machinery/door/poddoor: blast doors and shutters, worked by buttons with matching ids */
 export class PodDoor extends Door {
   override type = "/obj/machinery/door/poddoor";
+  override poddoor = true;
+  override safe = false;
+  override subDoor = true;
+  override heatProof = true;
+
   /** connect_to_shuttle(): the id gets the shuttle's number */
   connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
     this.mapId = `${idnum}${this.mapId ?? ""}`;
   }
-  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
+
+  /** Bumped(): only while open */
+  override bumpedBy(AM: Movable) {
+    if (this.density) return;
+    super.bumpedBy(AM);
+  }
+
+  /** ex_act(): blast doors shrug off light blasts */
+  override exAct(severity: number, target?: Atom) {
     if (severity === 3) return;
     super.exAct(severity, target);
   }
-  override autoclose = false;
-  override safe = false;
-  override bumpedBy() {}
-  override attackHand() {
+
+  override async doAnimate(animation: string) {
+    switch (animation) {
+      case "opening":
+        this.flick("opening");
+        this.playSound("sound/machines/blastdoor.ogg", 30, true);
+        break;
+      case "closing":
+        this.flick("closing");
+        this.playSound("sound/machines/blastdoor.ogg", 30, true);
+        break;
+    }
+  }
+
+  override updateIconState() {
+    this.iconState = this.density ? "closed" : "open";
+  }
+
+  override tryToActivateDoor(): boolean {
+    return false;
+  }
+
+  /** try_to_crowbar(): only without power */
+  override tryToCrowbar(_I: Item, _user: Mob) {
+    if (this.stat & NOPOWER) void this.open();
+  }
+}
+
+/** /obj/machinery/door/poddoor/shuttledock: opens unless the turf beside it is space */
+export class ShuttledockPodDoor extends PodDoor {
+  override type = "/obj/machinery/door/poddoor/shuttledock";
+  checkdir = 4;
+  turftype = "/turf/open/space";
+  /** check() */
+  check() {
+    const T = this.getTurf()?.getStep(this.checkdir);
+    if (!T?.isType(this.turftype)) void this.open();
+    else void this.close();
+  }
+}
+
+/** unpowered.dm: doors with no machinery to speak of; locked, nothing gets through them */
+export class UnpoweredDoor extends Door {
+  override type = "/obj/machinery/door/unpowered";
+  override bumpedBy(AM: Movable) {
+    if (this.locked) return;
+    super.bumpedBy(AM);
+  }
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (this.locked) return true;
+    return super.attackBy(I, user, params);
+  }
+  override emagAct(_user: Mob | null) {
+    return false;
+  }
+}
+
+/** passworddoor.dm: a blast door that opens to the right word, typed in or (for the voice ones) spoken nearby */
+export class PasswordDoor extends Door {
+  override type = "/obj/machinery/door/password";
+  password = "Swordfish";
+  /** use the door to enter the password */
+  interactionActivated = true;
+  /** say the password nearby to open the door */
+  voiceActivated = false;
+
+  override initialize() {
+    super.initialize();
+    if (this.voiceActivated) voiceDoors.add(this);
+  }
+  override destroy() {
+    voiceDoors.delete(this);
+    super.destroy();
+  }
+  /** Hear(): only what's said aloud, not over the radio */
+  hear(rawMessage: string) {
+    if (!this.density || !this.voiceActivated) return;
+    if (rawMessage.includes(this.password)) void this.open();
+  }
+  override bumpedBy(AM: Movable) {
+    if (!this.density) super.bumpedBy(AM);
+  }
+  override tryToActivateDoor(user: Mob | null) {
+    if (user) addFingerprint(this, user);
+    if (this.operating) return false;
+    if (this.density && user) {
+      void (async () => {
+        if (await this.askForPass(user)) void this.open();
+        else void this.doAnimate("deny");
+      })();
+    }
     return false;
   }
   override updateIconState() {
     this.iconState = this.density ? "closed" : "open";
   }
-  override onOpening() {
-    this.iconState = "opening";
-    this.playSound("sound/machines/blastdoor.ogg", 30, true);
+  override async doAnimate(animation: string) {
+    switch (animation) {
+      case "opening":
+        this.flick("opening");
+        this.playSound("sound/machines/blastdoor.ogg", 30, true);
+        break;
+      case "closing":
+        this.flick("closing");
+        this.playSound("sound/machines/blastdoor.ogg", 30, true);
+        break;
+      case "deny":
+        this.playSound("sound/machines/buzz-sigh.ogg", 30, true);
+        break;
+    }
   }
-  override onClosing() {
-    this.iconState = "closing";
-    this.playSound("sound/machines/blastdoor.ogg", 30, true);
+  /** ask_for_pass() */
+  async askForPass(user: Mob) {
+    const guess = (await prompts.text(user, "Password", "Enter the password:", MAX_MESSAGE_LEN, "")) ?? "";
+    return escapeHtml(guess).trim() === this.password;
   }
-  override open(forced = false) {
-    return super.open(true);
-  }
+  override empAct(_severity: number) {}
+  override exAct(_severity: number) {}
 }
+/** The voice-activated password doors in the world (HEAR_1) */
+const voiceDoors = new Set<PasswordDoor>();
+world.events.on("hear", (speaker: Atom, text: string, _lang: string, mode: string) => {
+  const s = speaker.getTurf();
+  if (!s) return;
+  for (const D of voiceDoors) {
+    const t = D.getTurf();
+    if (!t || t.z !== s.z || Math.max(Math.abs(t.x - s.x), Math.abs(t.y - s.y)) > (mode === "whisper" ? 1 : 7) || !world.lineOfSight(s, t)) continue;
+    D.hear(text);
+  }
+});
 
 registerType("/obj/machinery/door", Door);
-registerType("/obj/machinery/door/airlock", Airlock);
 registerType("/obj/machinery/door/firedoor", Firedoor);
 registerType("/obj/machinery/door/firedoor/border_only", BorderFiredoor);
 registerType("/obj/machinery/door/window", Windoor);
 registerType("/obj/machinery/door/poddoor", PodDoor);
+registerType("/obj/machinery/door/poddoor/shuttledock", ShuttledockPodDoor);
+registerType("/obj/machinery/door/unpowered", UnpoweredDoor);
+registerType("/obj/machinery/door/password", PasswordDoor);

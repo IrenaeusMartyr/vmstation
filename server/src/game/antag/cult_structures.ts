@@ -5,11 +5,11 @@
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer, INVISIBILITY_OBSERVER } from "../mobs/observer";
@@ -19,7 +19,13 @@ import { Floor } from "../turfs/turfs";
 import { beam } from "../effects/beam";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, timeText } from "../util";
+import { getEdgeTargetTurf, pick, timeText } from "../util";
+import { dirTo } from "@vmstation/shared";
+import type { Atom } from "../../engine/atom";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
+import { initial } from "../../engine/typetree";
+import { dmiPath } from "../../engine/iconpaths";
+import { BROKEN } from "../machinery/machinery";
 import { isCultist } from "./cult";
 import { Construct, Shade } from "./constructs";
 
@@ -30,64 +36,65 @@ export class CultAirlock extends Airlock {
   friendly = false;
   /** Concealed by Conceal Presence: it looks like a maintenance door and makes no fuss */
   stealthy = false;
-  openingOverlayType = "/obj/effect/temp_visual/cult/door";
-  private shownIcon = "";
-  private shownOverlays = "";
-  private shownName = "";
-  private shownDesc: string | null = null;
+  openingoverlaytype = "/obj/effect/temp_visual/cult/door";
   override initialize() {
     super.initialize();
-    this.aiControlDisabled = 1;
-    const t = this.getTurf();
-    if (t) world.spawn(this.openingOverlayType, t);
+    world.spawn(this.openingoverlaytype, this.loc);
   }
-  override hasPower() {
-    return true;
+  override canAIControl(user: Atom | null = null) {
+    return user instanceof Mob && isCultist(user) && !this.isAllPowerCut();
+  }
+  /** obj_break(): checks flags_1 for BROKEN, so only NODECONSTRUCT_1 matters; the wires stay */
+  override objBreak() {
+    if (!(this.flags1 & BROKEN) && !(this.flags1 & NODECONSTRUCT_1)) {
+      this.stat |= BROKEN;
+      if (!this.panelOpen) this.panelOpen = true;
+      this.updateIcon();
+    }
   }
   override isElectrified() {
     return false;
   }
-  override empAct() {}
-  override allowed(user: Mob | null) {
+  override hasPower() {
+    return true;
+  }
+  override allowed(L: Mob | null) {
     if (!this.density) return true;
-    if (user && (this.friendly || isCultist(user) || user instanceof Shade || user instanceof Construct)) {
-      if (!this.stealthy) world.spawn(this.openingOverlayType, this.getTurf()!);
+    if (this.friendly || isCultist(L) || L instanceof Shade || L instanceof Construct) {
+      if (!this.stealthy) world.spawn(this.openingoverlaytype, this.loc);
       return true;
     }
-    if (!this.stealthy && user instanceof Living) {
-      world.spawn("/obj/effect/temp_visual/cult/sac", this.getTurf()!);
-      user.client?.sendSound({ file: pick(["sound/hallucinations/turn_around1.ogg", "sound/hallucinations/turn_around2.ogg"]), volume: 50 });
-      user.paralyze(40);
-      // Thrown five tiles straight away from the door
-      const dx = Math.sign(user.x - this.x);
-      const dy = Math.sign(user.y - this.y);
-      const dest = world.turfAt(user.x + dx * 5, user.y + dy * 5, user.z) ?? user.getTurf();
-      if (dest) user.throwAt(dest, 5, 1, this);
+    if (!this.stealthy && L) {
+      world.spawn("/obj/effect/temp_visual/cult/sac", this.loc);
+      // get_edge_target_turf(src, get_dir(src, get_step_away(L, src))): the map's edge, away from the door
+      const dir = dirTo(this.x, this.y, L.x + Math.sign(L.x - this.x), L.y + Math.sign(L.y - this.y));
+      const throwtarget = getEdgeTargetTurf(this, dir);
+      L.client?.sendSound({ file: pick(["sound/hallucinations/turn_around1.ogg", "sound/hallucinations/turn_around2.ogg"]), volume: 100, channel: "50", wait: true });
+      L.client?.sendFx({ kind: "color", colorSteps: [{ matrix: [0x96 / 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ms: 0 }, { matrix: null, ms: 2000 }] });
+      if (L instanceof Living) L.paralyze(40);
+      if (throwtarget) L.throwAt(throwtarget, 5, 1, this);
     }
     return false;
   }
+  /** conceal() */
   conceal() {
-    if (this.stealthy) return;
-    this.shownIcon = this.icon;
-    this.shownOverlays = this.overlaysFile;
-    this.shownName = this.name;
-    this.shownDesc = this.desc;
     this.icon = "icons/obj/doors/airlocks/station/maintenance.dmi";
-    this.overlaysFile = "icons/obj/doors/airlocks/station/overlays";
+    this.overlaysFile = dmiPath("icons/obj/doors/airlocks/station/overlays.dmi");
     this.name = "airlock";
     this.desc = "It opens and closes.";
     this.stealthy = true;
     this.updateIcon();
   }
+  /** reveal() */
   reveal() {
-    if (!this.stealthy) return;
-    this.icon = this.shownIcon;
-    this.overlaysFile = this.shownOverlays;
-    this.name = this.shownName;
-    this.desc = this.shownDesc;
-    this.stealthy = false;
+    this.icon = initial<string>(this.type, "icon") ?? this.icon;
+    this.overlaysFile = dmiPath(initial<string>(this.type, "overlaysFile") ?? this.overlaysFile);
+    this.name = initial<string>(this.type, "name") ?? this.name;
+    this.desc = initial<string>(this.type, "desc") ?? null;
+    this.stealthy = initial<boolean>(this.type, "stealthy") ?? false;
     this.updateIcon();
   }
+  override empAct() {}
 }
 registerType("/obj/machinery/door/airlock/cult", CultAirlock);
 

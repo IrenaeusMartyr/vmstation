@@ -908,8 +908,15 @@ class FreezerCloset extends Closet {
   }
 }
 
+/** /obj/structure/closet/secure_closet/brig: a cell's locker, with the id its door timer looks for */
+export class BrigCloset extends Closet {
+  override type = "/obj/structure/closet/secure_closet/brig";
+  mapId: string | number | null = null;
+}
+
 registerType("/obj/structure/closet", Closet);
 registerType("/obj/structure/closet/secure_closet/freezer", FreezerCloset);
+registerType("/obj/structure/closet/secure_closet/brig", BrigCloset);
 registerType("/obj/structure/sign", Sign);
 registerType("/obj/structure/falsewall", FalseWall);
 void Movable;

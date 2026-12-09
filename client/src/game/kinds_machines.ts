@@ -1011,3 +1011,56 @@ registerWindow("rdservers", (c) => {
   for (const s of d.servers) t.append(h("tr", null, h("td", null, s.name), h("td", null, `${s.temp} K`), h("td", null, s.offline ? "Offline" : h("button", { class: s.disabled ? "" : "selected", onclick: () => c.act("toggle", { id: s.id }) }, s.disabled ? "Disabled" : "Online"))));
   c.body.append(h("div", { class: "section" }, h("h3", null, "Connected Servers"), t), h("div", { class: "section" }, h("h3", null, "Research Log"), ...(d.log.length ? d.log.map((l: any) => h("div", null, `${l.name} (${l.cost}) - ${l.who} at ${l.where}`)) : [h("div", { class: "dim" }, "No history found.")])));
 });
+
+// The AI's airlock control (tgui ai_airlock.ract). A ui-button is only disabled when its state is "disabled",
+// so the original's boolean states (the cut-wire ones, bolted or welded door control) leave the buttons live
+registerWindow("ai_airlock", (c) => {
+  const d = c.data;
+  const W = d.wires;
+  const stateClass = (s: number) => (s === 2 ? "good" : s === 1 ? "average" : "bad");
+  const cut = () => ["[ ", h("span", { class: "bad" }, "Wires have been cut"), " ]"];
+  const btn = (label: string, action: string, opts: { disabled?: boolean; selected?: boolean } = {}) =>
+    h("button", { class: opts.selected ? "selected" : "", disabled: !!opts.disabled, onclick: () => c.act(action) }, label);
+  const section = (label: string, left: (Node | string)[], right: (Node | string)[]) =>
+    h("div", { class: "row" }, h("span", { style: "width:140px" }, label), h("span", { style: "flex:1" }, ...left), h("span", null, ...right));
+  const power = (label: string, on: number, w1: boolean, w2: boolean, left: number, action: string) =>
+    section(label, [h("span", { class: stateClass(on) }, on ? "Online" : "Offline"), " ", ...(!w1 || !w2 ? cut() : left > 0 ? [`[ ${left} seconds left ]`] : [])], [btn("Disrupt", action, { disabled: !on })]);
+  const toggle = (label: string, wire: boolean, on: boolean, onAct: string, offAct: string, onLabel = "Enabled", offLabel = "Disabled") =>
+    section(label, wire ? [] : cut(), [btn(onLabel, onAct, { selected: on }), " ", btn(offLabel, offAct, { selected: !on })]);
+  const shockLeft = !W.shock ? cut()
+    : [...(d.shock_timeleft > 0 ? ["[ ", h("span", { class: "bad" }, `${d.shock_timeleft} seconds left`), " ]"] : []), ...(d.shock_timeleft === -1 ? ["[ ", h("span", { class: "bad" }, "Permanent"), " ]"] : [])];
+  const stuck = d.locked || d.welded;
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Power Status"),
+      power("Main", d.power.main, W.main_1, W.main_2, d.power.main_timeleft, "disrupt-main"),
+      power("Backup", d.power.backup, W.backup_1, W.backup_2, d.power.backup_timeleft, "disrupt-backup"),
+      section("Electrify", [h("span", { class: stateClass(d.shock) }, d.shock === 2 ? "Safe" : "Electrified"), " ", ...shockLeft],
+        [btn("Restore", "shock-restore", { disabled: !(W.shock && d.shock === 0) }), " ", btn("Set (Temporary)", "shock-temp"), " ", btn("Set (Permanent)", "shock-perm")])),
+    h("div", { class: "section" }, h("h3", null, "Access & Door Control"),
+      toggle("ID Scan", W.id_scanner, d.id_scanner, "idscan-on", "idscan-off"),
+      toggle("Emergency Access", true, d.emergency, "emergency-on", "emergency-off"),
+      h("br"),
+      section("Door bolts", W.bolts ? [] : cut(), [btn("Raised", "bolt-raise", { selected: !d.locked }), " ", btn("Dropped", "bolt-drop", { selected: d.locked })]),
+      toggle("Door bolt lights", W.lights, d.lights, "light-on", "light-off"),
+      toggle("Door force sensors", W.safe, d.safe, "safe-on", "safe-off"),
+      toggle("Door timing safety", W.timing, d.speed, "speed-on", "speed-off"),
+      h("br"),
+      section("Door control",
+        stuck ? ["[ ", h("span", { class: "bad" }, `Door is ${(d.locked ? "bolted" : "") + (d.locked && d.welded ? " and " : "") + (d.welded ? "welded" : "")}`), " ]"] : [],
+        [btn("Open door", "open-close", { disabled: !stuck && d.opened }), " ", btn("Close door", "open-close", { disabled: !stuck && !d.opened })])),
+  );
+});
+
+// The brig cell timer (tgui brig_timer.ract)
+registerWindow("brig_timer", (c) => {
+  const d = c.data;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const time = (label: string, adjust: number) => h("button", { onclick: () => c.act("time", { adjust }) }, label);
+  const preset = (p: string, label: string) => h("button", { onclick: () => c.act("preset", { preset: p }) }, label);
+  c.body.append(h("div", { class: "section" },
+    h("h3", null, "Cell Timer ",
+      h("button", { class: d.timing ? "selected" : "", onclick: () => c.act(d.timing ? "stop" : "start") }, d.timing ? "Stop" : "Start"), " ",
+      h("button", { class: d.flash_charging ? "disabled" : "", onclick: () => c.act("flash") }, d.flash_charging ? "Recharging" : "Flash")),
+    h("div", { class: "row" }, time("<<", -600), " ", time("<", -100), " ", h("span", null, `${pad(d.minutes)}:${pad(d.seconds)}`), " ", time(">", 100), " ", time(">>", 600)),
+    h("div", { class: "row" }, preset("short", "Short"), " ", preset("medium", "Medium"), " ", preset("long", "Long"))));
+});

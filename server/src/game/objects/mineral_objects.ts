@@ -9,7 +9,7 @@ import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
 import { FalseWall, Structure } from "./structures";
 import { radiate, spawnPlasma, heatOf } from "../turfs/mineral_turfs";
 import { radiationPulse } from "../radiation";
@@ -28,14 +28,18 @@ function adminNote(msg: string) {
 export class UraniumAirlock extends Airlock {
   override type = "/obj/machinery/door/airlock/uranium";
   lastEvent = 0;
+  /** process(): every couple of seconds, a coin flip for a pulse; the machinery's own process() result is dropped */
   override process(seconds: number) {
-    const r = undefined;
-    // every couple of seconds, a coin flip for a pulse
     if (world.time > this.lastEvent + 20) {
-      if (prob(50)) radiationPulse(this, 150);
+      if (prob(50)) this.radiate();
       this.lastEvent = world.time;
     }
-    return r;
+    super.process(seconds);
+    return undefined;
+  }
+  /** radiate() */
+  radiate() {
+    radiationPulse(this.getTurf()!, 150);
   }
 }
 registerType("/obj/machinery/door/airlock/uranium", UraniumAirlock);
@@ -45,7 +49,7 @@ export class PlasmaAirlock extends Airlock {
   override temperatureExpose(_air: unknown, temp: number) {
     if (temp > 300) this.plasmaBurn(temp);
   }
-  override attackBy(item: Item, user: Mob) {
+  override async attackBy(item: Item, user: Mob) {
     const heat = heatOf(item);
     if (heat > 300) {
       adminNote(`Plasma airlock ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
@@ -59,10 +63,16 @@ export class PlasmaAirlock extends Airlock {
     const t = this.getTurf();
     if (!t || this.destroyed) return;
     spawnPlasma(t, 500, 1000);
-    const da = world.spawn<Atom & { glass?: boolean; updateIcon?(): void }>("/obj/structure/door_assembly", t);
-    if ((this as Airlock & { glass?: boolean }).glass) da.glass = true;
-    da.updateIcon?.();
+    const DA = world.spawn<Atom & { glass: boolean; heatProofFinished: boolean | number; updateIcon(): void; updateName(): void }>("/obj/structure/door_assembly", this.loc);
+    if (this.glass) DA.glass = true;
+    if (this.heatProof) DA.heatProofFinished = true;
+    DA.updateIcon();
+    DA.updateName();
     this.qdel();
+  }
+  /** BlockSuperconductivity(): we don't stop the heat */
+  override blockSuperconductivity() {
+    return false;
   }
 }
 registerType("/obj/machinery/door/airlock/plasma", PlasmaAirlock);
@@ -216,7 +226,7 @@ export class PlasmaStatue extends Statue {
     }
     return super.bulletAct(p);
   }
-  override attackBy(item: Item, user: Mob) {
+  override async attackBy(item: Item, user: Mob) {
     const heat = heatOf(item);
     if (heat > 300 && !this.destroyed) {
       adminNote(`Plasma statue ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);

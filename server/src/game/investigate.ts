@@ -56,7 +56,7 @@ const lines = new Map<string, string[]>();
 let linesDir: string | null = null;
 
 /** time_stamp(): the wall clock time as hh:mm:ss */
-function timeStamp(): string {
+export function timeStamp(): string {
   return new Date().toISOString().slice(11, 19);
 }
 

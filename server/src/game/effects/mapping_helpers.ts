@@ -2,19 +2,23 @@
 // door over there", "anyone can open this from the north". ported from modules/mapping/mapping_helpers.dm
 import { registerType } from "../../engine/registry";
 import { Effect } from "./effects";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
 import { log, LogCategory } from "../../log";
+import { world } from "../../engine/world";
 
+/** /obj/effect/mapping_helpers/airlock: sets its var on the airlock under it while the map loads */
 abstract class AirlockHelper extends Effect {
   override initialize() {
     super.initialize();
     this.invisibility = 101;
-  }
-  /** After the whole map loaded, so the airlock under us definitely exists */
-  lateInitialize() {
+    if (!world.mapload) {
+      log(LogCategory.Game, `[mapping] ${this.type} spawned outside of mapload!`);
+      return;
+    }
     const door = this.getTurf()?.contents.find((c): c is Airlock => c instanceof Airlock);
     if (!door) log(LogCategory.Game, `[mapping] ${this.type} at ${this.x},${this.y},${this.z} failed to find an airlock`);
     else this.payload(door);
+    // INITIALIZE_HINT_QDEL
     this.qdel();
   }
   abstract payload(door: Airlock): void;
@@ -23,16 +27,15 @@ abstract class AirlockHelper extends Effect {
 export class CyclelinkHelper extends AirlockHelper {
   override type = "/obj/effect/mapping_helpers/airlock/cyclelink_helper";
   payload(door: Airlock) {
-    if (door.cyclelinkeddir) return;
-    door.cyclelinkeddir = this.dir;
-    door.linkCycle();
+    if (door.cyclelinkeddir) log(LogCategory.Game, `[mapping] ${this.type} at ${this.x},${this.y},${this.z} tried to set ${door.name} cyclelinkeddir, but it's already set!`);
+    else door.cyclelinkeddir = this.dir;
   }
 }
 export class LockedHelper extends AirlockHelper {
   override type = "/obj/effect/mapping_helpers/airlock/locked";
   payload(door: Airlock) {
-    door.locked = true;
-    door.updateIcon();
+    if (door.locked) log(LogCategory.Game, `[mapping] ${this.type} at ${this.x},${this.y},${this.z} tried to bolt ${door.name} but it's already locked!`);
+    else door.locked = true;
   }
 }
 export class UnresHelper extends AirlockHelper {
@@ -44,7 +47,8 @@ export class UnresHelper extends AirlockHelper {
 export class AbandonedHelper extends AirlockHelper {
   override type = "/obj/effect/mapping_helpers/airlock/abandoned";
   payload(door: Airlock) {
-    door.makeAbandoned();
+    if (door.abandoned) log(LogCategory.Game, `[mapping] ${this.type} at ${this.x},${this.y},${this.z} tried to make ${door.name} abandoned but it's already abandoned!`);
+    else door.abandoned = true;
   }
 }
 

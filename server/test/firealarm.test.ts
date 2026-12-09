@@ -30,7 +30,7 @@ test("fire alarms and firelocks", async () => {
   // Pull it: the area alarms, the firelocks shut, the lights go red
   alarm.attackHand(user);
   assert.equal(area.fireAlarm, true);
-  await wait(700);
+  await wait(1500);
   assert.ok(doors.filter((d) => !d.welded).every((d) => d.density), "the area's firelocks shut");
   const light = area.turfs.flatMap((t: any) => t.contents).find((c: any) => c instanceof Light && c.on) as any;
   if (light) assert.equal(light.lightColor, "#FF3232", "emergency lighting");
@@ -38,19 +38,19 @@ test("fire alarms and firelocks", async () => {
 
   // Pry one open; the area shuts it again on its next sweep
   const pried = doors.find((d) => !d.welded);
-  pried.crowbarAct(user, world.spawn<any>("/obj/item/crowbar", user.getTurf()));
-  await wait(700);
+  pried.tryToCrowbar(world.spawn<any>("/obj/item/crowbar", user.getTurf()), user);
+  await wait(1500);
   assert.equal(pried.density, false, "pried open");
   area.firedoorsLastClosedOn = -1000;
   const { SSobj } = await import("../src/controllers/subsystems");
   SSobj.fire();
-  await wait(700);
+  await wait(1500);
   assert.equal(pried.density, true, "shut again by the area");
 
   // Reset: they open, unless a neighbouring area is also burning
   alarm.attackHand(user);
   assert.equal(area.fireAlarm, false);
-  await wait(700);
+  await wait(1500);
   assert.ok(doors.filter((d) => [...d.affectingAreas].every((a: any) => !a.fireAlarm)).every((d) => !d.density), "open again");
   firereset(area, null);
 
@@ -63,7 +63,7 @@ test("fire alarms and firelocks", async () => {
   alarm.emagAct(user);
   alarm.temperatureExpose(null, 1000, 2500);
   assert.equal(area.fireAlarm, false, "emagged: thermal sensors off");
-  await wait(700);
+  await wait(1500);
 
   // Firelock deconstruction: weld, unscrew the bolt locks, unwrench, then build it back
   const lvl = world.loadSpaceLevel("firelock test", "space", 10, 10, []);
@@ -72,17 +72,17 @@ test("fire alarms and firelocks", async () => {
   const fd = world.spawn<any>("/obj/machinery/door/firedoor/closed", at(5, 5));
   user.forceMove(at(5, 4));
   const welder = world.spawn<any>("/obj/item/weldingtool", at(5, 4));
-  welder.isOn = () => true;
+  welder.toolStartCheck = () => true;
   welder.useTool = async () => true;
-  await fd.welderAct(user, welder);
+  await fd.tryToWeld(welder, user);
   assert.ok(fd.welded && fd.buildOverlays().some((o: any) => o.state === "welded"), "welded");
   const wrench = world.spawn<any>("/obj/item/wrench", at(5, 4));
   wrench.useTool = async () => true;
-  await fd.wrenchAct(user, wrench);
+  await fd.attackBy(wrench, user);
   assert.ok(!fd.destroyed, "the bolt locks hold it");
-  fd.screwdriverAct(user, world.spawn<any>("/obj/item/screwdriver", at(5, 4)));
+  await fd.attackBy(world.spawn<any>("/obj/item/screwdriver", at(5, 4)), user);
   assert.equal(fd.boltslocked, false);
-  await fd.wrenchAct(user, wrench);
+  await fd.attackBy(wrench, user);
   const frame = at(5, 5).contents.find((c: any) => c.isType("/obj/structure/firelock_frame")) as any;
   assert.ok(fd.destroyed && frame && frame.constructionStep === CONSTRUCTION_PANEL_OPEN, "a frame left behind");
   await frame.attackBy(wrench, user);

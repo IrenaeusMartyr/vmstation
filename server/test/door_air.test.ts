@@ -8,7 +8,7 @@ test("closed doors block air", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { atmosCanPass } = await import("../src/game/atmos/air");
-  const { Airlock } = await import("../src/game/machinery/doors");
+  const { Airlock } = await import("../src/game/machinery/airlock");
   await bootGame();
   const door = [...world.atoms.values()].find((a: any) => a instanceof Airlock && a.density && a.getTurf()?.isType("/turf/open")) as any;
   assert.ok(door, "a closed airlock");

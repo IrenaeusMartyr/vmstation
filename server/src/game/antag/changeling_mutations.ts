@@ -18,7 +18,7 @@ import { Shield } from "../combat/shields";
 import { MagicGun } from "../combat/magic";
 import { Projectile } from "../combat/weapons";
 import { beam, type Beam } from "../effects/beam";
-import { Airlock } from "../machinery/doors";
+import { Airlock } from "../machinery/airlock";
 import { Computer } from "../machinery/computer";
 import { Table } from "../objects/structures";
 import { ChangelingPower } from "./changeling_powers";
@@ -154,7 +154,7 @@ export class ArmBlade extends Item implements GrownItem {
       if (!(await user.doAfter(100, A))) return;
     }
     user.visibleMessage(`<span class='warning'>${e(user.name)} forces the airlock to open with ${their(user)} ${e(this.name)}!</span>`, `<span class='warning'>We force the ${e(A.name)} to open.</span>`, "<span class='italics'>You hear a metal screeching sound.</span>");
-    A.open(true);
+    void A.open(2);
   }
 
   override dropped(user: Mob) {

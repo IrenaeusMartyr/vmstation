@@ -7,7 +7,7 @@ import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER } from "./machinery";
-import { Airlock } from "./doors";
+import { Airlock } from "./airlock";
 import { openUI, updateUIs, type UIHost } from "../ui";
 
 const link = (label: string, act: string) => `<a href='#' data-act='${act}'>${label}</a>`;
@@ -56,7 +56,7 @@ export class AccessButton extends DoorButtons {
     this.updateIcon();
     if (d.density) {
       if (!c.exterior || !c.interior || (c.exterior.density && c.interior.density)) c.onlyOpen(d);
-      else c.cycleClose(d);
+      else void c.cycleClose(d);
     } else c.onlyClose(d);
     this.addTimer(() => {
       this.busy = false;
@@ -110,7 +110,7 @@ export class AirlockController extends DoorButtons implements UIHost {
     if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), false;
     const which = action.endsWith("exterior") ? this.exterior : this.interior;
     if (action.startsWith("close")) this.onlyClose(which);
-    else if (action.startsWith("cycle")) this.cycleClose(which);
+    else if (action.startsWith("cycle")) void this.cycleClose(which);
     else if (action.startsWith("open")) this.onlyOpen(which);
     else return false;
     return true;
@@ -124,10 +124,10 @@ export class AirlockController extends DoorButtons implements UIHost {
   onlyClose(a: Airlock | null) {
     if (!a) return;
     this.busy = CLOSING;
-    this.closeDoor(a);
+    void this.closeDoor(a);
   }
   /** Shut and bolt it. Crushes whatever's in the way: it's a manual door after all */
-  closeDoor(a: Airlock) {
+  async closeDoor(a: Airlock) {
     if (a.density) {
       this.goIdle();
       return false;
@@ -135,7 +135,7 @@ export class AirlockController extends DoorButtons implements UIHost {
     this.updateIcon();
     a.safe = false;
     a.unbolt();
-    if (a.close()) {
+    if (await a.close()) {
       if (this.stat & NOPOWER || this.lostPower || a.destroyed) {
         this.goIdle(true);
         return false;
@@ -148,14 +148,14 @@ export class AirlockController extends DoorButtons implements UIHost {
     return false;
   }
   /** Shut the far door, then (in process) open this one */
-  cycleClose(a: Airlock | null) {
+  async cycleClose(a: Airlock | null) {
     if (!a || !this.exterior || !this.interior) return;
     if (this.exterior.density === this.interior.density || !a.density) return;
     this.busy = CYCLE;
     this.updateIcon();
     if (a === this.interior) {
-      if (this.closeDoor(this.exterior)) this.busy = CYCLE_INTERIOR;
-    } else if (this.closeDoor(this.interior)) this.busy = CYCLE_EXTERIOR;
+      if (await this.closeDoor(this.exterior)) this.busy = CYCLE_INTERIOR;
+    } else if (await this.closeDoor(this.interior)) this.busy = CYCLE_EXTERIOR;
   }
   cycleOpen(a: Airlock | null) {
     if (!a) return this.goIdle(true);
@@ -169,7 +169,13 @@ export class AirlockController extends DoorButtons implements UIHost {
   openDoor(a: Airlock) {
     if (this.exterior && this.interior && (!this.exterior.density || !this.interior.density)) return this.goIdle(true);
     a.unbolt();
-    if (a.open() && !(this.stat & NOPOWER) && !this.lostPower && !a.destroyed) a.bolt();
+    void this.doOpenDoor(a);
+  }
+  /** do_openDoor(): (stat | NOPOWER) is always true, so it bolts unless power was lost */
+  async doOpenDoor(a: Airlock) {
+    if (await a.open()) {
+      if (!this.lostPower && !a.destroyed) a.bolt();
+    }
     this.goIdle(true);
   }
   goIdle(update = false) {

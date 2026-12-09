@@ -9,7 +9,7 @@ test("keycard authentication", async () => {
   const { world } = await import("../src/engine/world");
   const { KeycardAuth, keycardState } = await import("../src/game/machinery/keycard_auth");
   const { security } = await import("../src/game/announce");
-  const { Airlock } = await import("../src/game/machinery/doors");
+  const { Airlock } = await import("../src/game/machinery/airlock");
   const { JOBS } = await import("../src/game/jobs");
   await bootGame();
   let floor = null as any;
@@ -22,7 +22,7 @@ test("keycard authentication", async () => {
   const hop = world.spawn<any>("/mob/living/carbon/human", floor);
   for (const [m, job] of [[cap, "Captain"], [hop, "Head of Personnel"]] as const) {
     const id = world.spawn<any>("/obj/item/card/id", floor);
-    id.access = [...JOBS.get(job)!.access];
+    id.access = [...JOBS.get(job)!.getAccess()];
     m.equipToSlot(id, "wear_id", true);
   }
   const grey = world.spawn<any>("/mob/living/carbon/human", floor);

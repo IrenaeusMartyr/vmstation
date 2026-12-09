@@ -1070,6 +1070,14 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
     a.iconState = `ratvarcomputer${rand(1, 4)}`;
     return true;
   }
+  // windoors: brass windoors mend once Ratvar is here, the rest become brass ones of the same name
+  if (a.isType("/obj/machinery/door/window/clockwork")) return (a as Atom & { ratvarAct(): void }).ratvarAct(), true;
+  if (a.isType("/obj/machinery/door/window")) {
+    const C = world.spawn("/obj/machinery/door/window/clockwork", a.loc, { dir: a.dir });
+    C.name = a.name;
+    a.qdel();
+    return true;
+  }
   if (a.isType("/obj/machinery/door/airlock") && !a.isType("/obj/machinery/door/airlock/clockwork")) return false;
   world.events.emit("ratvarActObj", a);
   return false;

@@ -188,17 +188,10 @@ export class DoorRemote extends Item {
   }
   /** afterattack(): an NTNet control packet to the airlock it's pointed at */
   override afterAttack(target: Atom) {
+    // only airlocks carry the ntnet interface; the packet goes to ntnet_receive()
     if (!target.isType("/obj/machinery/door/airlock")) return;
-    const door = target as Atom & { hasPower(): boolean; aiControlDisabled: number; checkAccessList(a: number[]): boolean; density: boolean; locked: boolean; emergency: boolean; open(): unknown; close(): unknown; bolt(): void; unbolt(): void; updateIcon(): void };
-    // ntnet_receive(): powered, AI control intact, and the remote's access is enough
-    if (!door.hasPower() || door.aiControlDisabled === 1) return;
-    if (!door.checkAccessList(this.accessList)) return;
-    if (this.mode === "Open Door") void (door.density ? door.open() : door.close());
-    else if (this.mode === "Toggle Bolts") door.locked ? door.unbolt() : door.bolt();
-    else {
-      door.emergency = !door.emergency;
-      door.updateIcon();
-    }
+    const data = this.mode === "Open Door" ? "open" : this.mode === "Toggle Bolts" ? "bolt" : "emergency";
+    (target as Atom & { ntnetReceive(d: { data: string; dataSecondary: string; passkey: number[] }): void }).ntnetReceive({ data, dataSecondary: "toggle", passkey: this.accessList });
   }
 }
 

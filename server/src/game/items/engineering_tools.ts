@@ -139,23 +139,6 @@ export class Toner extends Item {
 }
 
 // ---- the airlock painter ----
-const PAINTJOBS: Record<string, [string, string]> = {
-  Standard: ["icons/obj/doors/airlocks/station/public", "icons/obj/doors/airlocks/station/overlays"],
-  Public: ["icons/obj/doors/airlocks/station2/glass", "icons/obj/doors/airlocks/station2/overlays"],
-  Engineering: ["icons/obj/doors/airlocks/station/engineering", "icons/obj/doors/airlocks/station/overlays"],
-  Atmospherics: ["icons/obj/doors/airlocks/station/atmos", "icons/obj/doors/airlocks/station/overlays"],
-  Security: ["icons/obj/doors/airlocks/station/security", "icons/obj/doors/airlocks/station/overlays"],
-  Command: ["icons/obj/doors/airlocks/station/command", "icons/obj/doors/airlocks/station/overlays"],
-  Medical: ["icons/obj/doors/airlocks/station/medical", "icons/obj/doors/airlocks/station/overlays"],
-  Research: ["icons/obj/doors/airlocks/station/research", "icons/obj/doors/airlocks/station/overlays"],
-  Freezer: ["icons/obj/doors/airlocks/station/freezer", "icons/obj/doors/airlocks/station/overlays"],
-  Science: ["icons/obj/doors/airlocks/station/science", "icons/obj/doors/airlocks/station/overlays"],
-  Virology: ["icons/obj/doors/airlocks/station/virology", "icons/obj/doors/airlocks/station/overlays"],
-  Mining: ["icons/obj/doors/airlocks/station/mining", "icons/obj/doors/airlocks/station/overlays"],
-  Maintenance: ["icons/obj/doors/airlocks/station/maintenance", "icons/obj/doors/airlocks/station/overlays"],
-  External: ["icons/obj/doors/airlocks/external/external", "icons/obj/doors/airlocks/external/overlays"],
-  "External Maintenance": ["icons/obj/doors/airlocks/station/maintenanceexternal", "icons/obj/doors/airlocks/station/overlays"],
-};
 
 export class AirlockPainter extends Item {
   override type = "/obj/item/airlock_painter";
@@ -209,25 +192,13 @@ export class AirlockPainter extends Item {
   }
 }
 
-// airlock/attackby(): the painter asks for a paintjob
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!(item instanceof AirlockPainter) || !target.isType("/obj/machinery/door/airlock")) return;
-  out.handled = true;
-  if (!item.canUse(user)) return;
-  const glass = String((target as Atom & { airlockMaterial?: string }).airlockMaterial ?? "") === "glass";
-  const options = Object.keys(PAINTJOBS).filter((k) => !(glass && k === "Freezer")).map((k) => ({ id: k, name: k }));
-  user.client?.openWindow({ id: `picker:paintjob${target.id}`, kind: "picker", title: "Please select a paintjob for this airlock.", width: 300, height: 420, data: { ui: "paintjob", action: "pick", arg: "choice", extra: { door: target.id, painter: item.id }, options } });
-});
+// change_paintjob()'s input(): the airlock opened the picker, and the paintjob is put on it
 registerUI("paintjob", (p, _action, params) => {
-  const door = world.get(Number(params.door)) as (Atom & { overlaysFile: string }) | null;
+  const door = world.get(Number(params.door));
   const painter = world.get(Number(params.painter));
-  const job = PAINTJOBS[String(params.choice)];
   const m = p.mob;
-  if (!door || !m || !job || !(painter instanceof AirlockPainter) || !m.holds(painter) || !m.adjacent(door)) return;
-  if (!painter.usePaint(m)) return;
-  door.icon = job[0];
-  door.overlaysFile = job[1];
-  door.updateIcon();
+  if (!m || !(painter instanceof AirlockPainter) || !door?.isType("/obj/machinery/door/airlock")) return;
+  (door as Atom & { applyPaintjob(job: string, W: Item, user: Mob): void }).applyPaintjob(String(params.choice), painter, m);
 });
 
 registerType("/obj/item/inducer", Inducer);

@@ -12,8 +12,11 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
-import { Door, PodDoor, Airlock } from "./doors";
-import { Structure } from "../objects/structures";
+import { Door, PodDoor, Windoor, MACHINE_ELECTRIFIED_PERMANENT, MACHINE_NOT_ELECTRIFIED } from "./doors";
+import { WIRE_BOLTS } from "../wires";
+import { Airlock } from "./airlock";
+import { Structure, Closet } from "../objects/structures";
+import { Radio, FREQS } from "../radio";
 import { PortaTurret, TURRET_LETHAL, TURRET_STUN } from "./turrets";
 import { Trait } from "../../engine/traits";
 import { ghostize } from "../mobs/observer";
@@ -69,11 +72,11 @@ export class Button extends Machinery {
     if (this.isType("/obj/machinery/button/massdriver")) {
       // Original control/massdriver: open the blast doors, fire, wait, close
       this.cooldownUntil = Date.now() + 8000;
-      for (const p of machinesWithId(this, PodDoor)) p.open(true);
+      for (const p of machinesWithId(this, PodDoor)) void p.open();
       this.addTimer(() => {
         for (const d of machinesWithId(this, MassDriver)) d.drive();
         this.addTimer(() => {
-          for (const p of machinesWithId(this, PodDoor)) p.close(true);
+          for (const p of machinesWithId(this, PodDoor)) void p.close();
         }, 60);
       }, 10);
       log(LogCategory.Game, `${user.ckey} fired the mass driver (${this.mapId})`);
@@ -99,7 +102,7 @@ export class Button extends Machinery {
     // Shutters / blast doors with our id flip together
     const pods = machinesWithId(this, PodDoor);
     const closing = pods.some((p) => !p.density);
-    for (const p of pods) closing ? p.close(true) : p.open(true);
+    for (const p of pods) void (closing ? p.close() : p.open());
     log(LogCategory.Game, `${user.ckey} pressed ${this.name} (${this.mapId})`);
     return true;
   }
@@ -112,10 +115,14 @@ export class Button extends Machinery {
     const needClosing = !!(f & 1) && doors.some((d) => !d.density);
     for (const d of doors) {
       if (f & 2) d.aiDisabledIdScanner = !d.aiDisabledIdScanner;
-      if (f & 4 && !d.wiresCut.has("bolts") && d.hasPower()) d.locked ? d.unbolt() : d.bolt();
-      if (f & 8) d.secondsElectrified = d.secondsElectrified ? 0 : -1;
+      if (f & 4 && !d.wires?.isCut(WIRE_BOLTS) && d.hasPower()) {
+        d.locked = !d.locked;
+        d.updateIcon();
+      }
+      // an electrified door stays electrified, for good; an unelectrified one is set unelectrified
+      if (f & 8) d.setElectrified(d.secondsElectrified ? MACHINE_ELECTRIFIED_PERMANENT : MACHINE_NOT_ELECTRIFIED, user);
       if (f & 16) d.safe = !d.safe;
-      if (f & 1) needClosing ? d.close() : d.open();
+      if (f & 1) void (needClosing ? d.close() : d.open());
     }
     void user;
   }
@@ -374,53 +381,208 @@ world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
   }
 });
 
-// ---- brig cell timers ----
-export class DoorTimer extends Machinery {
+// ---- brig cell timers (brigdoors.dm) ----
+const BRIG_CHARS_PER_LINE = 5;
+const BRIG_FONT_COLOR = "#09f";
+const MAX_TIMER = 9000;
+const PRESET_SHORT = 1200;
+const PRESET_MEDIUM = 1800;
+const PRESET_LONG = 3000;
+
+/** /obj/machinery/door_timer: counts a sentence down on its screen, then opens the cell's windoors and lockers */
+export class DoorTimer extends Machinery implements UIHost {
   override type = "/obj/machinery/door_timer";
-  releaseAt = 0;
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
-    const left = Math.max(0, Math.ceil((this.releaseAt - Date.now()) / 1000));
-    user.client?.openWindow({ id: `picker:brigtimer${this.id}`, kind: "picker", title: `Cell timer ${left ? `(${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left)` : "(idle)"}`, width: 280, height: 260, data: { ui: "brigtimer", action: "set", arg: "minutes", extra: { timer: this.id }, options: [
-      ...[1, 2, 3, 5, 10, 15].map((n) => ({ id: String(n), name: `Lock for ${n} minute${n > 1 ? "s" : ""}` })),
-      { id: "0", name: "Release now" },
-    ] } });
-    return true;
+  activationTime: number | null = 0;
+  timerDuration = 0;
+  timing = false;
+  targets: Atom[] = [];
+  /** needed to send messages to sec radio */
+  radio: Radio | null = null;
+  /** set_picture()'s overlay: cut_overlays() only runs there, so it stays until the next picture */
+  private picture = "";
+  uiKind = "brig_timer";
+  uiSize: [number, number] = [300, 200];
+
+  override initialize() {
+    super.initialize();
+    this.radio = world.spawn<Radio>("/obj/item/radio", this);
+    this.radio.listening = false;
+    if (this.mapId !== null) {
+      for (const T of world.turfsInRange(this, 20)) for (const M of T.contents) {
+        if (M === this || String((M as Machinery).mapId) !== String(this.mapId)) continue;
+        if (M.isType("/obj/machinery/door/window/brigdoor") || M.isType("/obj/machinery/flasher") || M.isType("/obj/structure/closet/secure_closet/brig")) this.targets.push(M);
+      }
+    }
+    if (!this.targets.length) this.stat |= BROKEN;
+    this.updateIcon();
   }
-  doors() {
-    return machinesWithId(this, Door);
-  }
-  start(minutes: number, user: Mob) {
-    for (const d of this.doors()) d.close(true);
-    this.releaseAt = Date.now() + minutes * 60_000;
-    this.maptext = `${minutes}:00`;
-    log(LogCategory.Game, `${user.ckey} set brig timer ${this.mapId} to ${minutes} minutes`);
-  }
-  /** timer_end(): forced releases (the grey tide) don't announce it */
-  release(forced = false) {
-    this.releaseAt = 0;
-    this.maptext = null;
-    for (const d of this.doors()) d.open(true);
-    if (!forced) this.say("Timer has expired. Releasing prisoner.");
-  }
-  override process(seconds: number) {
-    super.process(seconds);
-    if (this.releaseAt) {
-      const left = Math.max(0, Math.ceil((this.releaseAt - Date.now()) / 1000));
-      this.maptext = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-      if (left <= 0) this.release();
+
+  /** process(): the timer runs out, doors open and the screen counts down */
+  override process(_seconds: number) {
+    if (this.stat & (NOPOWER | BROKEN)) return undefined;
+    if (this.timing) {
+      if (world.time - (this.activationTime ?? 0) >= this.timerDuration) this.timerEnd();
+      this.updateIcon();
     }
     return undefined;
   }
+
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+
+  /** timer_start(): the cell's windoors shut and its lockers lock */
+  timerStart() {
+    if (this.stat & (NOPOWER | BROKEN)) return false;
+    this.activationTime = world.time;
+    this.timing = true;
+    for (const door of this.targets) {
+      if (!(door instanceof Windoor) || door.density) continue;
+      void door.close();
+    }
+    for (const C of this.targets) {
+      if (!(C instanceof Closet) || C.broken) continue;
+      if (C.opened && !C.close(null)) continue;
+      C.locked = true;
+      C.updateIcon();
+    }
+    return true;
+  }
+
+  /** timer_end(): the cell opens, announced over security unless forced */
+  timerEnd(forced = false) {
+    if (this.stat & (NOPOWER | BROKEN)) return false;
+    if (!forced && this.radio) {
+      this.radio.frequency = FREQS.Security;
+      this.radio.talkInto(this, "Timer has expired. Releasing prisoner.", null, "galactic_common");
+    }
+    this.timing = false;
+    this.activationTime = null;
+    this.setTimer(0);
+    this.updateIcon();
+    for (const door of this.targets) {
+      if (!(door instanceof Windoor) || !door.density) continue;
+      void door.open();
+    }
+    for (const C of this.targets) {
+      if (!(C instanceof Closet) || C.broken || C.opened) continue;
+      C.locked = false;
+      C.updateIcon();
+    }
+    return true;
+  }
+
+  /** time_left(), in deciseconds or seconds */
+  timeLeft(seconds = false) {
+    const left = Math.max(0, this.timerDuration - (this.activationTime ? world.time - this.activationTime : 0));
+    return seconds ? left / 10 : left;
+  }
+
+  /** set_timer(): true when nothing changed */
+  setTimer(value: number) {
+    const newTime = Math.max(0, Math.min(MAX_TIMER, value));
+    const same = newTime === this.timerDuration;
+    this.timerDuration = newTime;
+    return same;
+  }
+
+  /** update_icon(): blank unpowered, the blue screen broken, the cell id and time left while timing */
+  override updateIconState() {
+    if (this.stat & NOPOWER) {
+      this.iconState = "frame";
+      return;
+    }
+    if (this.stat & BROKEN) {
+      this.setPicture("ai_bsod");
+      return;
+    }
+    if (this.timing) {
+      const disp1 = String(this.mapId);
+      const left = this.timeLeft(true);
+      // DM's % works on whole numbers
+      const pad = (n: number) => String(Math.trunc(n) % 60).padStart(2, "0");
+      let disp2 = `${pad(left / 60)}:${pad(left)}`;
+      if (disp2.length > BRIG_CHARS_PER_LINE) disp2 = "Error";
+      this.updateDisplay(disp1, disp2);
+    } else if (this.maptext) this.maptext = "";
+  }
+  override buildOverlays(): Overlay[] {
+    return this.picture ? [{ icon: "icons/obj/status_display", state: this.picture }] : [];
+  }
+
+  /** set_picture() */
+  private setPicture(state: string) {
+    if (this.maptext) this.maptext = "";
+    this.picture = state;
+  }
+
+  /** update_display() */
+  private updateDisplay(line1: string, line2: string) {
+    const newText = `${BRIG_FONT_COLOR}|${line1.toUpperCase()}\n${line2.toUpperCase()}`;
+    if (this.maptext !== newText) this.maptext = newText;
+  }
+
+  uiData() {
+    const timeLeft = this.timeLeft(true);
+    const seconds = Math.round(timeLeft % 60);
+    let flashCharging = false;
+    for (const F of this.targets) {
+      if (F instanceof Flasher && F.lastFlash && F.lastFlash + 150 > world.time) {
+        flashCharging = true;
+        break;
+      }
+    }
+    return { seconds, minutes: Math.round((timeLeft - seconds) / 60), timing: this.timing, flash_charging: flashCharging };
+  }
+
+  uiAct(usr: Mob, action: string, params: Record<string, unknown>) {
+    if (!this.allowed(usr)) {
+      usr.toChat("<span class='warning'>Access denied.</span>");
+      return false;
+    }
+    switch (action) {
+      case "time": {
+        const value = Number(params.adjust);
+        if (value) return this.setTimer(this.timeLeft() + value);
+        return true;
+      }
+      case "start":
+        this.timerStart();
+        return true;
+      case "stop":
+        this.timerEnd(true);
+        return true;
+      case "flash":
+        for (const F of this.targets) if (F instanceof Flasher) F.flash();
+        return true;
+      case "preset": {
+        let presetTime = this.timeLeft();
+        switch (params.preset) {
+          case "short":
+            presetTime = PRESET_SHORT;
+            break;
+          case "medium":
+            presetTime = PRESET_MEDIUM;
+            break;
+          case "long":
+            presetTime = PRESET_LONG;
+            break;
+        }
+        const r = this.setTimer(presetTime);
+        if (this.timing) this.activationTime = world.time;
+        return r;
+      }
+    }
+    return false;
+  }
+
+  override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
+    openUI(user, this);
+    return true;
+  }
 }
-registerUI("brigtimer", (p, action, params) => {
-  const t = world.get(Number(params.timer));
-  if (!(t instanceof DoorTimer) || !p.mob?.adjacent(t) || !t.allowed(p.mob)) return;
-  const n = Number(params.minutes);
-  if (n <= 0) t.release();
-  else t.start(Math.min(15, n), p.mob);
-});
 
 // ---- turrets: machinery/turrets.ts ----
 /** The turret control panel: on/off and stun/kill for every turret in its area (original /obj/machinery/turretid) */
