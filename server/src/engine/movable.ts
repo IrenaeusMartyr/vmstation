@@ -433,6 +433,8 @@ export class Movable extends Atom {
     }
     if (dest) {
       dest.entered(this, old);
+      // COMSIG_ATOM_ENTERED
+      if (world.events.listenerCount("atomEntered")) world.events.emit("atomEntered", dest, this, old);
       if (dest.isTurf())
         for (const c of [...dest.contents])
           if (c !== this) {

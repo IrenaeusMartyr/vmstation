@@ -256,7 +256,10 @@ export class DisposalPipe extends Structure {
     return this.transferToDir(H, this.nextdir(H));
   }
   transferToDir(H: DisposalHolder, nextdir: number): DisposalPipe | null {
+    const oldDir = H.dir;
     H.dir = nextdir;
+    // COMSIG_ATOM_DIR_CHANGE
+    world.events.emit("atomDirChange", H, oldDir, nextdir);
     const P = H.findpipe(H.nextloc());
     if (P) {
       const H2 = P.contents.find((c): c is DisposalHolder => c instanceof DisposalHolder);

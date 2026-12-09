@@ -31,6 +31,10 @@ export interface Design {
   category: string[];
   /** departmental_flags: which department lathes can print it (ALL by default) */
   departmentalFlags?: number;
+  /** make_reagents: produces reagents rather than an item (only the biogenerator can) */
+  makeReagents?: boolean;
+  /** maxstack: the most of a stack it makes at once */
+  maxstack?: number;
 }
 export interface Node {
   id: string;
@@ -48,15 +52,15 @@ export interface Node {
 const designs = new Map<string, Design>();
 const nodes = new Map<string, Node>();
 
-/** Design costs. a couple of original designs have costs the dm parser choked on ("list (a = 1, b = 2)" with a space,
- * or tg's "rigid material" category). Fix those up instead of showing ERROR: Report This in the lathe (issue #61) */
+/** Design costs. a couple of original designs have costs the dm parser choked on ("list (a = 1, b = 2)" with a space);
+ * fix those up instead of showing ERROR: Report This in the lathe (issue #61). Categories ("rigid material") are kept */
 function designMaterials(raw: unknown): Record<string, number> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const out: Record<string, number> = {};
   for (const [k, n] of Object.entries(raw as Record<string, unknown>)) {
     if (k === "$raw" && typeof n === "string") {
       for (const m of n.matchAll(/(\/datum\/material\/\w+)\s*=\s*(\d+)/g)) out[m[1]] = Number(m[2]);
-    } else if (k === "rigid material") out["/datum/material/iron"] = Number(n);
+    } else if (k === "rigid material") out[k] = Number(n);
     else if (k.startsWith("/datum/material/") && Number.isFinite(Number(n))) out[k] = Number(n);
   }
   return out;
@@ -75,6 +79,8 @@ export function loadResearch() {
       buildPath: path,
       category: Array.isArray(v.category) ? (v.category as string[]).map(String) : [],
       departmentalFlags: typeof v.departmentalFlags === "number" ? v.departmentalFlags : 0xffffff,
+      makeReagents: !!v.makeReagents && typeof v.makeReagents === "object" && Object.keys(v.makeReagents).length > 0,
+      maxstack: typeof v.maxstack === "number" ? v.maxstack : 1,
     });
   }
   for (const p of subtypesOf("/datum/techweb_node")) {
@@ -116,6 +122,11 @@ export function addDesign(d: Design) {
 
 /** The station's techweb */
 export const station = { points: 0, researched: new Set<string>(), boosted: new Set<string>(), log: [] as { name: string; cost: number; who: string; where: string }[] };
+
+/** SSresearch.techweb_design_by_id() */
+export function designById(id: string): Design | null {
+  return designs.get(id) ?? null;
+}
 
 /** Every design, researched or not (the smelter knows its alloys from the start) */
 export function allDesigns(): Design[] {
@@ -202,8 +213,7 @@ export class Lathe extends Machinery implements UIHost {
 
   override initialize() {
     super.initialize();
-    if (this.isType("/obj/machinery/autolathe")) this.buildType = AUTOLATHE;
-    else if (this.isType("/obj/machinery/rnd/production/circuit_imprinter")) this.buildType = IMPRINTER;
+    if (this.isType("/obj/machinery/rnd/production/circuit_imprinter")) this.buildType = IMPRINTER;
     // the techfab prints both
     else if (this.isType("/obj/machinery/rnd/production/techfab")) this.buildType = PROTOLATHE | IMPRINTER;
     else this.buildType = PROTOLATHE;
@@ -211,7 +221,7 @@ export class Lathe extends Machinery implements UIHost {
     this.allowedDepartmentFlags = typeof v.allowedDepartmentFlags === "number" ? v.allowedDepartmentFlags : null;
     if (typeof v.departmentTag === "string") this.departmentTag = v.departmentTag;
     // Protolathes and imprinters draw on the station's ore silo when there is one (remote_materials)
-    if (this.buildType !== AUTOLATHE) world.events.emit("remoteMaterials", this);
+    world.events.emit("remoteMaterials", this);
   }
 
   override attackBy(item: Item, user: Mob) {
@@ -227,14 +237,6 @@ export class Lathe extends Machinery implements UIHost {
         this.playSound("sound/machines/click.ogg", 30, true);
         return true;
       }
-    }
-    // The original autolathe also ate any item made of materials (recycling)
-    if (this.buildType === AUTOLATHE && item.materials && Object.keys(item.materials).length && user.intent !== Intent.Harm) {
-      for (const [m, n] of Object.entries(item.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) + Number(n));
-      user.unequip(item);
-      item.qdel();
-      user.toChat(`<span class='notice'>You recycle ${escapeHtml(item.name)}.</span>`);
-      return true;
     }
     return super.attackBy(item, user);
   }
@@ -328,7 +330,6 @@ export class DestructiveAnalyzer extends Machinery {
 }
 
 registerType("/obj/machinery/rnd/production", Lathe);
-registerType("/obj/machinery/autolathe", Lathe);
 registerType("/obj/machinery/computer/rdconsole", RndConsole);
 registerType("/obj/machinery/rnd/destructive_analyzer", DestructiveAnalyzer);
 world.events.on("roundStart", () => {

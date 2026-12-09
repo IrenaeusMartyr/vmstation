@@ -46,6 +46,8 @@ export const SLOT_HEAD = 1 << 6;
 export const DROPDEL = 1 << 6;
 /** item_flags ABSTRACT: technically an item, but used for other things (hand auras, grabs) */
 export const ABSTRACT = 1 << 9;
+/** item_flags NO_MAT_REDEMPTION: lathes and the ORM won't take it for its materials */
+export const NO_MAT_REDEMPTION = 1 << 5;
 export const SLOT_FEET = 1 << 7;
 export const SLOT_ID = 1 << 8;
 export const SLOT_BELT = 1 << 9;

@@ -476,6 +476,8 @@ export class Atom extends Datum {
    */
   exAct(severity: number, target?: Atom): void {
     this.contentsExplosion(severity, target);
+    // COMSIG_ATOM_EX_ACT
+    world.events.emit("atomExAct", this, severity, target);
   }
   /** contents_explosion(): pass an explosion on to what's inside, for the atoms that do */
   contentsExplosion(_severity: number, _target?: Atom): void {}
@@ -505,7 +507,9 @@ export class Atom extends Datum {
   getAltName(): string {
     return "";
   }
+  /** blob_act(): COMSIG_ATOM_BLOB_ACT */
   blobAct(B: Atom | null): unknown {
+    world.events.emit("atomBlobAct", this, B);
     return undefined;
   }
   /** rad_act(): a radiation wave passed through us */

@@ -204,6 +204,20 @@ function browsePage(c: WinCtx) {
     }
     c.act(a.dataset.act!, params);
   });
+  // Forms carry data-act and data-p the same way; submitting sends their named inputs along in the params
+  page.addEventListener("submit", (ev) => {
+    const form = (ev.target as HTMLElement).closest("form[data-act]") as HTMLFormElement | null;
+    if (!form) return;
+    ev.preventDefault();
+    let params: Record<string, unknown> = {};
+    try {
+      params = JSON.parse(form.dataset.p ?? "{}");
+    } catch {
+      params = {};
+    }
+    for (const [k, v] of new FormData(form)) params[k] = String(v);
+    c.act(form.dataset.act!, params);
+  });
   // browse_rsc()'d photos: canvases naming a picture sent alongside, drawn at the width asked for
   const pictures = (c.data?.pictures ?? {}) as Record<string, PictureData>;
   for (const canvas of page.querySelectorAll<HTMLCanvasElement>("canvas[data-picture]")) {

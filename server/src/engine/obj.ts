@@ -86,6 +86,12 @@ export class Obj extends Movable {
   damageDeflection = 0;
   /** What this is made of, path -> amount. Used by recycling and autolathes */
   materials: Record<string, number> | null = null;
+  /** custom_materials from the typetree, until atom/Initialize() applies them (game/materials.ts) */
+  customMaterials: Record<string, number> | null = null;
+  /** material_flags: MATERIAL_NO_COLOR */
+  materialFlags = 0;
+  /** game/materials.ts: atom/Initialize()'s set_custom_materials() */
+  static initCustomMaterials: ((o: Obj) => void) | null = null;
   /** access lists. Strings like "45" from map data or ACCESS_ defines */
   reqAccess: number[] | null = null;
   reqOneAccess: number[] | null = null;
@@ -99,6 +105,7 @@ export class Obj extends Movable {
 
   override initialize() {
     super.initialize();
+    if (this.customMaterials && Object.keys(this.customMaterials).length) Obj.initCustomMaterials?.(this);
     if (this.objIntegrity < 0) this.objIntegrity = this.maxIntegrity;
     // The map gives us req_access_txt = "1;2;3", turn it into real numbers
     if (!this.reqAccess && this.reqAccessTxt && this.reqAccessTxt !== "0") {
@@ -291,6 +298,8 @@ export class Obj extends Movable {
   /** Whacked with an item. Default: take damage if it's got force */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (item.force > 0 && (this.objFlags & CAN_BE_HIT) && user.intent === Intent.Harm) {
+      // COMSIG_ITEM_ATTACK_OBJ
+      world.events.emit("itemAttackObj", item, this, user);
       user.doAttackAnimation(this);
       user.changeNextMove(8);
       this.visibleMessage(`<span class='danger'>${user.name} has hit ${this.name} with ${item.name}!</span>`);

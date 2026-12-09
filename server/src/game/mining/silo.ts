@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
-import { AUTOLATHE, Lathe, MATERIAL_SHEETS, SHEET_VALUE } from "../research/research";
+import { Lathe, MATERIAL_SHEETS, SHEET_VALUE } from "../research/research";
 import { Stack } from "../items/items";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { stationTime } from "../util";
@@ -68,7 +68,7 @@ export class OreSilo extends Machinery implements UIHost {
     for (const a of [...materialUsers]) if (!a.destroyed) this.connect(a);
   }
   connect(l: MaterialUser) {
-    if (l.z !== world.stationZ || l.buildType === AUTOLATHE || this.linked.has(l)) return;
+    if (l.z !== world.stationZ || this.linked.has(l)) return;
     // Anything it held already goes into the pool
     for (const [m, n] of l.storedMaterials) this.stored.set(m, (this.stored.get(m) ?? 0) + n);
     l.storedMaterials = this.stored;
