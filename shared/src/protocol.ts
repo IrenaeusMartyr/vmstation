@@ -361,6 +361,8 @@ export interface FxPacket {
   duration?: number;
   /** flick with an icon: drop the sprite onto the tile from far away at this angle (degrees), like a drop pod */
   fall?: number;
+  /** flick with an icon: the sprite rises 200 pixels off the tile instead, like a drop pod flying back up */
+  rise?: boolean;
   /** flick with an icon and overlay: flick_overlay_view(), the icon state drawn over the atom for `duration` ms */
   overlay?: boolean;
   /** shake: shake_camera()'s strength, in tiles of offset */

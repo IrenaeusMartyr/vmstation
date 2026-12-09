@@ -123,6 +123,10 @@ const BLACKLIST = [
   "/obj/machinery/autolathe", "/obj/item/projectile/beam/wormhole", "/obj/effect/portal", "/obj/item/shared_storage",
   "/obj/structure/extraction_point", "/obj/machinery/syndicatebomb", "/obj/item/hilbertshotel", "/obj/item/swapper",
 ];
+/** is_type_in_typecache(A, GLOB.blacklisted_cargo_types): the thing itself, not what's inside it */
+export function isBlacklistedCargoType(a: Atom) {
+  return BLACKLIST.some((b) => a.isType(b));
+}
 function allContents(a: Atom): Atom[] {
   const out: Atom[] = [a];
   for (const c of a.contents) out.push(...allContents(c));

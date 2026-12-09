@@ -17,7 +17,7 @@ import { dirTo } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Observer } from "../mobs/observer";
-import { ExtractionPod, SupplyPod, STYLE_SYNDICATE, launchPod } from "../cargo/supplypod";
+import { ExtractionPod, SupplyPod, PodStyle, launchPod } from "../cargo/supplypod";
 import { HardDrive } from "../computers/hardware";
 import { Program, link, registerProgram } from "../computers/programs";
 import { Box } from "../items/fancy";
@@ -240,7 +240,7 @@ export class SyndicateContract {
     const returnPod = world.spawn<SupplyPod>("/obj/structure/closet/supplypod", null);
     returnPod.bluespace = true;
     returnPod.explosionSize = [0, 0, 0, 0];
-    returnPod.setStyle(STYLE_SYNDICATE);
+    returnPod.setStyle(PodStyle.Syndicate);
     doSparks(8, M);
     M.visibleMessage(`<span class='notice'>${e(M.name)} vanishes...</span>`);
     const T = M.getTurf();
@@ -343,7 +343,7 @@ class ContractorPartnerItem extends ContractorItem {
     // Checked by type path: this module loads before the smoking code can
     if (cig?.isType("/obj/item/clothing/mask/cigarette")) (cig as Cigarette).light();
     const arrivalPod = world.spawn<SupplyPod>("/obj/structure/closet/supplypod", null);
-    arrivalPod.setStyle(STYLE_SYNDICATE);
+    arrivalPod.setStyle(PodStyle.Syndicate);
     arrivalPod.explosionSize = [0, 0, 0, 1];
     arrivalPod.bluespace = true;
     // We really want to send them: without a nice spot, land right on top of the contractor

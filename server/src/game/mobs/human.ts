@@ -5,7 +5,7 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
 import { Living, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams } from "../../engine/mob";
-import type { Gloves } from "../items/items";
+import type { Gloves, IdCard, Pda } from "../items/items";
 import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
@@ -793,7 +793,7 @@ export class Carbon extends Living {
     super.gib(noBrain, noOrgans, noBodyparts);
   }
   /** Every internal organ, without importing the organs module */
-  private internalOrgans(): (Item & { slot: string; zone: string; remove(C: Carbon): void })[] {
+  internalOrgans(): (Item & { slot: string; zone: string; remove(C: Carbon): void })[] {
     return this.contents.filter((c) => c.isType("/obj/item/organ") && (c as Item & { owner?: unknown }).owner === this) as (Item & { slot: string; zone: string; remove(C: Carbon): void })[];
   }
   /** carbon/harvest(): butchering pulls out about half the organs */
@@ -1456,6 +1456,46 @@ export class Human extends Carbon {
       if (id) return id;
     }
     return null;
+  }
+
+  /** get_idcard(): the card in either hand, then the worn ID (or, with no worn ID, the belt); hand_first returns
+   * the held card straight away, otherwise a worn one wins over it */
+  getIdcard(handFirst = true): IdCard | null {
+    const idOf = (I: Item | null | undefined): IdCard | null => (I as (Item & { getId?(): IdCard | null }) | null | undefined)?.getId?.() ?? null;
+    let card = idOf(this.getActiveHeld()) ?? idOf(this.getInactiveHeld());
+    let held: IdCard | null = null;
+    if (card) {
+      if (handFirst) return card;
+      held = card;
+    }
+    if (this.slots.wear_id) {
+      card = idOf(this.slots.wear_id);
+      if (card) return card;
+    } else if (this.slots.belt) {
+      card = idOf(this.slots.belt);
+      if (card) return card;
+    }
+    return held;
+  }
+  /** get_assignment(): the job on the ID, or the worn PDA's */
+  getAssignment(ifNoId = "No id", ifNoJob = "No job", handFirst = true): string {
+    const id = this.getIdcard(handFirst);
+    let job: string | null;
+    if (id) job = id.assignment;
+    else {
+      const pda = this.slots.wear_id;
+      if (!pda?.isType("/obj/item/pda")) return ifNoId;
+      job = (pda as Pda).ownjob;
+    }
+    return job || ifNoJob;
+  }
+  /** get_authentification_name(): the name on the ID (worn first), or on the worn PDA */
+  getAuthentificationName(ifNoId = "Unknown"): string | null {
+    const id = this.getIdcard(false);
+    if (id) return id.registeredName;
+    const pda = this.slots.wear_id;
+    if (pda?.isType("/obj/item/pda")) return (pda as Pda).owner;
+    return ifNoId;
   }
 
   override getAccess(): number[] {

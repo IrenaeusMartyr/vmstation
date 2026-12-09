@@ -920,18 +920,20 @@ export class MapScene extends Phaser.Scene {
         });
         return;
       }
-      if (f.icon && f.x !== undefined && f.y !== undefined && f.fall !== undefined) {
-        // A drop pod coming in at an angle from 400 pixels out (supplypod.dm DPfall)
+      if (f.icon && f.x !== undefined && f.y !== undefined && (f.fall !== undefined || f.rise)) {
+        // A drop pod coming in at an angle from 400 pixels out, or flying back up 200 pixels (supplypod.dm DPfall)
         const c = tileCenter(f.x, f.y);
-        const ang = (f.fall * Math.PI) / 180;
+        const ang = ((f.fall ?? 90) * Math.PI) / 180;
+        const from = f.rise ? c : { x: c.x + Math.cos(ang) * 400, y: c.y - Math.sin(ang) * 400 };
+        const to = f.rise ? { x: c.x, y: c.y - 200 } : c;
         void loadIcon(f.icon).then((meta) => {
           const def = meta?.states[f.state ?? ""];
           if (!meta || !def) return;
-          const img = this.add.sprite(c.x + Math.cos(ang) * 400, c.y - Math.sin(ang) * 400, f.icon!, frameIndex(def, SOUTH, 0));
+          const img = this.add.sprite(from.x, from.y, f.icon!, frameIndex(def, SOUTH, 0));
           this.worldLayer.add(img);
           img.setDepth(20000);
-          img.setAngle(90 - f.fall!);
-          this.tweens.add({ targets: img, x: c.x, y: c.y, duration: f.duration ?? 400, onComplete: () => img.destroy() });
+          if (!f.rise) img.setAngle(90 - f.fall!);
+          this.tweens.add({ targets: img, x: to.x, y: to.y, duration: f.duration ?? 400, onComplete: () => img.destroy() });
         });
         return;
       }

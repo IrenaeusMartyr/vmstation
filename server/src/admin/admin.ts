@@ -41,10 +41,12 @@ import { allSpecies, MUTANT_PARTS, partOptions } from "../game/mobs/species";
 const ALL_PARTS = [...new Set(Object.values(MUTANT_PARTS).flatMap((x) => Object.keys(x)))];
 import { ChatType } from "@vmstation/shared";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
+import { prompts } from "../game/input";
+import { CentcomPod, launchPod } from "../game/cargo/supplypod";
+import { openPodLauncher, LaunchChoice, DamageChoice, ExplosionChoice } from "./podlauncher";
 import { SSshuttle } from "../game/shuttle/emergency";
 import { messageAdmins } from "../game/announce";
 import { printCommandReport } from "../game/machinery/comms";
-import { prompts } from "../game/input";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
 const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor", "mutantColor"] as const;
@@ -417,7 +419,7 @@ registerUI("admin", async (p, action, params) => {
       return;
     }
     case "smite":
-      if (target instanceof Living) smite(p, target, String(params.kind));
+      if (target instanceof Living) await smite(p, target, String(params.kind));
       return;
     case "aghost":
       if (p.mob instanceof Observer) {
@@ -595,7 +597,15 @@ function doSpawn(p: Player, type: string, count: number) {
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Spawn Atom");
 }
 
-function smite(p: Player, target: Living, kind: string) {
+/** pick_closest_path(): the atom types whose path contains the text, one of them chosen if there are several */
+async function pickClosestPath(user: Mob, value: string): Promise<string | null> {
+  const found = [...subtypesOf("/obj"), ...subtypesOf("/mob"), ...subtypesOf("/turf")].filter((path) => path.toLowerCase().includes(value.toLowerCase()));
+  if (!found.length) return null;
+  if (found.length === 1) return found[0];
+  return prompts.choose(user, "Select a type", found);
+}
+
+async function smite(p: Player, target: Living, kind: string) {
   switch (kind) {
     case "lightning":
       target.playSound("sound/magic/lightningbolt.ogg", 100, true);
@@ -617,6 +627,41 @@ function smite(p: Player, target: Living, kind: string) {
     case "cluwne":
       if (target instanceof Human) cluwnify(target, target.client);
       break;
+    case "supplypod_quick": {
+      if (!p.mob) return;
+      const targetPath = await prompts.text(p.mob, "Typepath", 'Enter typepath of an atom you\'d like to send with the pod (type "empty" to send an empty pod):', 1024, "/obj/item/reagent_containers/food/snacks/grown/harebell");
+      const pod = world.spawn<CentcomPod>("/obj/structure/closet/supplypod/centcompod", null);
+      pod.damage = 40;
+      pod.explosionSize = [0, 0, 0, 2];
+      pod.effectStun = true;
+      // The user pressed "Cancel"
+      if (targetPath === null) return;
+      // Anything but "empty" loads the pod with a delivery
+      if (targetPath !== "empty") {
+        const delivery = typeExists(targetPath) ? targetPath : await pickClosestPath(p.mob, targetPath);
+        if (!delivery) {
+          await prompts.alert(p.mob, "ERROR: Incorrect / improper path given.", "", ["OK"]);
+          return;
+        }
+        world.spawn(delivery, pod);
+      }
+      launchPod(target.getTurf(), pod);
+      break;
+    }
+    case "supplypod": {
+      const plaunch = openPodLauncher(p);
+      plaunch.specificTarget = target;
+      plaunch.launchChoice = LaunchChoice.AllAtOnce;
+      plaunch.damageChoice = DamageChoice.Custom;
+      plaunch.explosionChoice = ExplosionChoice.Custom;
+      // Bring the ruckus
+      plaunch.tempPod.damage = 40;
+      plaunch.tempPod.explosionSize = [0, 0, 0, 2];
+      plaunch.tempPod.effectStun = true;
+      plaunch.refreshWindow();
+      // The launcher logs the punishment when it fires
+      return;
+    }
     default:
       return;
   }
@@ -675,7 +720,7 @@ addVerb({ name: "admin_delete", label: "Delete", category: "hidden", rights: R_S
   t.qdel();
 } });
 addVerb({ name: "admin_smite_menu", label: "Smite", category: "hidden", rights: R_FUN, run: (p, a) => {
-  p.openWindow({ id: `picker:smite:${a.id}`, kind: "picker", title: "Smite", width: 260, height: 300, data: { ui: "admin", action: "smite", extra: { id: a.id }, arg: "kind", options: [{ id: "lightning", name: "Lightning Bolt" }, { id: "gib", name: "Gib" }, { id: "brain", name: "Brain Damage" }, { id: "bread", name: "Bread" }, { id: "cluwne", name: "Cluwne" }] } });
+  p.openWindow({ id: `picker:smite:${a.id}`, kind: "picker", title: "Smite", width: 260, height: 300, data: { ui: "admin", action: "smite", extra: { id: a.id }, arg: "kind", options: [{ id: "lightning", name: "Lightning Bolt" }, { id: "gib", name: "Gib" }, { id: "brain", name: "Brain Damage" }, { id: "bread", name: "Bread" }, { id: "cluwne", name: "Cluwne" }, { id: "supplypod_quick", name: "Supply Pod (Quick)" }, { id: "supplypod", name: "Supply Pod" }] } });
 } });
 
 // ---- console commands for the server operator ----
