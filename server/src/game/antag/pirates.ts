@@ -17,8 +17,8 @@ import { priorityAnnounce } from "../announce";
 import { newCommMessage, sendCommMessage } from "../machinery/comms";
 import { departmentBudgets } from "../economy";
 import { tradeBlockade } from "../cargo/cargo";
-import { exportItemAndContents, ExportReport, EXPORT_PIRATE, EXPORT_CARGO, EXPORT_CONTRABAND, EXPORT_EMAG, PIRATE_HOOKS } from "../cargo/exports";
-import { jobList } from "../jobs";
+import { exportItemAndContents, ExportReport, EXPORT_PIRATE, EXPORT_CARGO, EXPORT_CONTRABAND, EXPORT_EMAG } from "../cargo/exports";
+import { COMMAND_POSITIONS } from "../jobs";
 import { SSshuttle } from "../shuttle/emergency";
 import { DockingPort } from "../shuttle/shuttle";
 import { GPS } from "../items/gear";
@@ -32,7 +32,6 @@ import { jsonStrings } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick, rand, shuffle } from "../util";
 
-PIRATE_HOOKS.isHead = (job) => jobList().some((j) => j.isHead && j.title === job);
 
 
 // ---- the event ----
@@ -194,7 +193,7 @@ export class LootLocator extends Machinery {
 function findRandomLoot(): Atom | null {
   const finders: (() => Atom | null)[] = shuffle([
     () => {
-      const heads = [...world.mobs].filter((m) => m instanceof Human && m.stat !== Stat.Dead && !!m.job && PIRATE_HOOKS.isHead(m.job));
+      const heads = [...world.mobs].filter((m) => m instanceof Human && m.stat !== Stat.Dead && !!m.mind?.assignedRole && COMMAND_POSITIONS.includes(m.mind.assignedRole));
       return heads.length ? pick(heads) : null;
     },
     () => [...world.mobs].find((m) => m.isType("/mob/living/simple_animal/parrot") && m.stat !== Stat.Dead && world.levelsWithTrait("station").some((l) => l.z === m.z)) ?? null,
@@ -277,7 +276,7 @@ export class PiratePadControl extends Computer {
   recalc() {
     if (this.sending) return;
     const ex = new ExportReport();
-    for (const a of this.onPad()) exportItemAndContents(a, this.categories, { elastic: false, dryRun: true, report: ex });
+    for (const a of this.onPad()) exportItemAndContents(a, this.categories, { applyElastic: false, dryRun: true, report: ex });
     this.statusReport = `Predicted value:<br>${[...ex.totalAmount.keys()].map((x) => x.printout(ex)).filter(Boolean).join("<br>")}`;
   }
   /** sending_timer */
@@ -302,7 +301,7 @@ export class PiratePadControl extends Computer {
   send() {
     if (!this.sending || !this.pad) return;
     const ex = new ExportReport();
-    for (const a of this.onPad()) exportItemAndContents(a, this.categories, { elastic: false, deleteUnsold: false, report: ex });
+    for (const a of this.onPad()) exportItemAndContents(a, this.categories, { applyElastic: false, deleteUnsold: false, report: ex });
     let value = 0;
     const lines: string[] = [];
     for (const x of ex.totalAmount.keys()) {

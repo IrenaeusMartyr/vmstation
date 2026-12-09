@@ -18,7 +18,7 @@ import { log, LogCategory } from "../../log";
 import { minorAnnounce, messageAdmins } from "../announce";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { exportItemAndContents, ExportReport, EXPORT_CARGO, EXPORT_EMAG, EXPORT_CONTRABAND, MANIFEST_ERRORS, type Manifest } from "./exports";
+import { exportItemAndContents, ExportReport, EXPORT_CARGO, EXPORT_EMAG, EXPORT_CONTRABAND, ManifestError, type Manifest } from "./exports";
 import { settings } from "../../config";
 import { pick } from "../util";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
@@ -222,21 +222,21 @@ function generateManifest(crate: Crate, id: string, packName: string | null, cos
   const m = world.spawn<Manifest>("/obj/item/paper/fluff/jobs/cargo/manifest", crate);
   m.orderCost = cost;
   m.rollErrors();
-  const station = m.errors & MANIFEST_ERRORS.NAME ? `${pick(["NSS", "NSV", "SS"])} ${pick(["Exodus", "Kepler", "Cerberus", "Prometheus", "Icarus"])}` : settings.server.name;
+  const station = m.errors & ManifestError.Name ? `${pick(["NSS", "NSV", "SS"])} ${pick(["Exodus", "Kepler", "Cerberus", "Prometheus", "Icarus"])}` : settings.server.name;
   m.name = `shipping manifest - ${packName ? `#${id} (${packName})` : "(Grouped Item Crate)"}`;
   const lines = [`## Central Command Shipping Manifest`, "---", `Order${packName ? "" : "s"}: ${id}`, `Destination: ${station}`];
   if (packName) lines.push(`Item: ${packName}`);
   lines.push("Contents:");
   for (const c of crate.contents) {
     if (c === m) continue;
-    if (m.errors & MANIFEST_ERRORS.CONTENTS && Math.random() < 0.5) continue;
+    if (m.errors & ManifestError.Contents && Math.random() < 0.5) continue;
     lines.push(`- ${c.name}`);
   }
   lines.push("", "#### Stamp below to confirm receipt of goods:");
   m.info = lines.join("\n");
   // MANIFEST_ERROR_ITEM: something went missing on the way (not from secure or large crates)
-  if (m.errors & MANIFEST_ERRORS.ITEM) {
-    if (crate.isType("/obj/structure/closet/crate/secure") || crate.isType("/obj/structure/closet/crate/large")) m.errors &= ~MANIFEST_ERRORS.ITEM;
+  if (m.errors & ManifestError.Item) {
+    if (crate.isType("/obj/structure/closet/crate/secure") || crate.isType("/obj/structure/closet/crate/large")) m.errors &= ~ManifestError.Item;
     else {
       const others = crate.contents.filter((c) => c !== m);
       for (let lost = Math.max(Math.round(others.length / 10), 1); lost > 0 && others.length; lost--) others.splice(Math.floor(Math.random() * others.length), 1)[0].qdel();
