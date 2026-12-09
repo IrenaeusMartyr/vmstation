@@ -2,6 +2,7 @@
 // their own: it comes from an active generator on the z-level. Flip the breaker and everyone starts floating
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
+import { TESLA_MACHINE_EXPLOSIVE } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import type { Item } from "../../engine/item";
@@ -69,6 +70,11 @@ Living.gravityLevelOf = (L) => gravityLevel(L.getTurf(), L);
 
 export class GravityPart extends Machinery {
   override type = "/obj/machinery/gravity_generator/part";
+  /** tesla_act(): like the singulo, tesla deletes it. stops it from exploding over and over */
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    super.teslaAct(power, teslaFlags, shockedTargets);
+    if (teslaFlags & TESLA_MACHINE_EXPLOSIVE) this.qdel();
+  }
   main: GravityGenerator | null = null;
   spriteNumber = 0;
   override updateIconState() {
@@ -87,6 +93,11 @@ export class GravityPart extends Machinery {
 
 export class GravityGenerator extends Machinery implements UIHost {
   override type = "/obj/machinery/gravity_generator/main";
+  /** tesla_act(): like the singulo, tesla deletes it. stops it from exploding over and over */
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    super.teslaAct(power, teslaFlags, shockedTargets);
+    if (teslaFlags & TESLA_MACHINE_EXPLOSIVE) this.qdel();
+  }
   /** blob_act() */
   override blobAct() {
     if (prob(20)) this.setBroken();

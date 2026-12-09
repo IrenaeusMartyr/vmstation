@@ -113,6 +113,12 @@ world.events.on("atomSpawned", (a: Atom) => {
 /** /obj/item/clothing/head/foilhat */
 export class FoilHat extends Item {
   override type = "/obj/item/clothing/head/foilhat";
+  /** microwave_act(): microwaving it warps it */
+  override microwaveAct(M: Atom | null): Item | null {
+    const r = super.microwaveAct(M);
+    if (!this.warped) this.warpUp();
+    return r;
+  }
   warped = false;
   paranoia: Trauma | null = null;
   override initialize() {

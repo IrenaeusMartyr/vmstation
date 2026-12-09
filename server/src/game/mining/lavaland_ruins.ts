@@ -5,14 +5,14 @@ import { KitchenKnife } from "../items/hand_tools";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
+import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { caltropCrossed } from "../components/caltrop";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { resolvedVars, typeExists, initial } from "../../engine/typetree";
+import { Storage } from "../items/storage";
 import { Structure } from "../objects/structures";
 import { Mirror } from "../objects/furniture";
 import { Human } from "../mobs/human";
@@ -430,34 +430,99 @@ registerUI("magicmirror", (p, action, params) => {
 });
 
 // ================= dice =================
+/** rigged: how loaded the die is */
+export enum DiceRig {
+  NotRigged = 1,
+  BasicallyRigged = 2,
+  TotallyRigged = 3,
+}
+/** Dice whose update_icon() does nothing */
+const DICE_WITHOUT_FACES = ["/obj/item/dice/d100", "/obj/item/dice/eightbd20", "/obj/item/dice/fourdd6"] as const;
+
+/** /obj/item/dice (dice.dm) */
 export class Dice extends Item {
   override type = "/obj/item/dice";
   sides = 6;
+  result: number | string | null = null;
+  /** entries should match up to sides var if used */
+  specialFaces: string[] = [];
+  microwaveRiggable = true;
+  rigged = DiceRig.NotRigged;
+  riggedValue: number | string | null = null;
   /** dice.dm d4: a caltrop, 4 damage */
   override crossed(thing: Movable) {
     if (this.isType("/obj/item/dice/d4")) caltropCrossed(this, thing, 4);
   }
-  result: number | null = null;
-  rigged = 0;
-  riggedValue: number | null = null;
   override initialize() {
     super.initialize();
-    if (this.result === null) this.result = rand(1, this.sides);
+    if (!this.result) this.result = rand(1, this.sides);
+    if (this.isType("/obj/item/dice/d6/space") && prob(10)) this.name = "spess cube";
+    this.updateIcon();
   }
-  /** diceroll(): the roll, the message, and the number for whatever comes next */
-  diceroll(user: Mob | null): number {
-    this.result = this.rigged && this.riggedValue ? this.riggedValue : rand(1, this.sides);
-    const fake = this.result;
+  /** update_icon(): the face it landed on */
+  override buildOverlays(): Overlay[] {
+    if (DICE_WITHOUT_FACES.some((t) => this.isType(t))) return [];
+    return [{ icon: this.icon, state: `${this.iconState}-${this.result}` }];
+  }
+  /** diceroll(): a loaded die lands on its value (a basically rigged one only some of the time), d00s count in tens,
+   * and dice with special faces show the face */
+  diceroll(user: Mob | null): number | string | null {
+    this.result = rand(1, this.sides);
+    if (this.rigged !== DiceRig.NotRigged && this.result !== this.riggedValue) {
+      if (this.rigged === DiceRig.BasicallyRigged && prob(Math.min(Math.max((1 / (this.sides - 1)) * 100, 25), 80))) this.result = this.riggedValue;
+      else if (this.rigged === DiceRig.TotallyRigged) this.result = this.riggedValue;
+    }
+    const ret = this.result;
+    // Daredevil isn't as good as he used to be
+    const fakeResult = rand(1, this.sides);
     let comment = "";
     if (this.sides === 20 && this.result === 20) comment = "NAT 20!";
     else if (this.sides === 20 && this.result === 1) comment = "Ouch, bad luck.";
-    this.iconState = `${this.iconState.replace(/\d+$/, "")}${this.result}`;
-    if (user) user.visibleMessage(`${e(user.name)} has thrown ${e(this.name)}. It lands on ${fake}. ${comment}`, `<span class='notice'>You throw ${e(this.name)}. It lands on ${fake}. ${comment}</span>`);
-    else this.getTurf()?.visibleMessage?.(`${e(this.name)} rolls to a stop, landing on ${fake}. ${comment}`);
-    return this.result;
+    this.updateIcon();
+    if (initial(this.type, "iconState") === "d00") this.result = (Number(this.result) - 1) * 10;
+    if (this.specialFaces.length === this.sides) this.result = this.specialFaces[Number(this.result) - 1];
+    // Dice was rolled in someone's hand
+    if (user) user.visibleMessage(`${e(user.name)} has thrown ${e(this.name)}. It lands on ${this.result}. ${comment}`, `<span class='notice'>You throw ${e(this.name)}. It lands on ${this.result}. ${comment}</span>`, `<span class='italics'>You hear ${e(this.name)} rolling, it sounds like a ${fakeResult}.</span>`);
+    // Dice was thrown and is coming to rest
+    else if (!this.throwing) this.visibleMessage(`<span class='notice'>${e(this.name)} rolls to a stop, landing on ${this.result}. ${comment}</span>`);
+    return ret;
   }
   override attackSelf(user: Mob) {
     this.diceroll(user);
+  }
+  override throwImpact(hitAtom: Atom, TT: ThrownThing | null) {
+    this.diceroll(this.thrownBy instanceof Mob ? this.thrownBy : null);
+    return super.throwImpact(hitAtom, TT);
+  }
+  /** microwave_act(): microwaved, it's loaded on whatever it last showed */
+  override microwaveAct(M: Atom | null) {
+    if (this.microwaveRiggable) {
+      this.rigged = DiceRig.BasicallyRigged;
+      this.riggedValue = this.result;
+    }
+    return super.microwaveAct(M);
+  }
+}
+
+/** bag of dice (dice.dm): the standard set, with one special die picked for it */
+export class DiceBag extends Storage {
+  override type = "/obj/item/storage/pill_bottle/dice";
+  populateContents() {
+    const specialDie = pick(["1", "2", "fudge", "space", "00", "8bd20", "4dd6", "100"]);
+    if (specialDie === "1") world.spawn("/obj/item/dice/d1", this);
+    if (specialDie === "2") world.spawn("/obj/item/dice/d2", this);
+    world.spawn("/obj/item/dice/d4", this);
+    world.spawn("/obj/item/dice/d6", this);
+    if (specialDie === "fudge") world.spawn("/obj/item/dice/fudge", this);
+    if (specialDie === "space") world.spawn("/obj/item/dice/d6/space", this);
+    world.spawn("/obj/item/dice/d8", this);
+    world.spawn("/obj/item/dice/d10", this);
+    if (specialDie === "00") world.spawn("/obj/item/dice/d00", this);
+    world.spawn("/obj/item/dice/d12", this);
+    world.spawn("/obj/item/dice/d20", this);
+    if (specialDie === "8bd20") world.spawn("/obj/item/dice/eightbd20", this);
+    if (specialDie === "4dd6") world.spawn("/obj/item/dice/fourdd6", this);
+    if (specialDie === "100") world.spawn("/obj/item/dice/d100", this);
   }
 }
 
@@ -466,15 +531,6 @@ export class DieOfFate extends Dice {
   override type = "/obj/item/dice/d20/fate";
   reusable = true;
   used = false;
-  override initialize() {
-    super.initialize();
-    this.sides = 20;
-    if (this.isType("/obj/item/dice/d20/fate/one_use")) this.reusable = false;
-    if (this.isType("/obj/item/dice/d20/fate/cursed")) {
-      this.rigged = 2;
-      this.riggedValue = 1;
-    }
-  }
   restricted(user: Mob) {
     return !(user instanceof Human) || !user.ckey || isWizard(user);
   }
@@ -487,7 +543,7 @@ export class DieOfFate extends Dice {
     }
     if (!this.reusable) this.used = true;
     this.getTurf()?.visibleMessage?.(`<span class='userdanger'>${e(this.name)} flares briefly.</span>`);
-    this.addTimer(() => this.effect(user as Human, roll), 10);
+    this.addTimer(() => this.effect(user as Human, Number(roll)), 10);
     return roll;
   }
   override equipped(user: Mob, slot: string) {
@@ -967,6 +1023,7 @@ registerType("/obj/item/kitchen/knife/envy", EnvyKnife);
 registerType("/obj/structure/mirror/magic", MagicMirror);
 registerType("/obj/structure/mirror/magic/pride", PrideMirror);
 registerType("/obj/item/dice", Dice);
+registerType("/obj/item/storage/pill_bottle/dice", DiceBag);
 registerType("/obj/item/dice/d20/fate", DieOfFate);
 registerType("/obj/effect/sliding_puzzle", SlidingPuzzle);
 registerType("/obj/structure/puzzle_element", PuzzleElement);

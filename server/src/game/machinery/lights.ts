@@ -9,7 +9,8 @@ import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Area } from "../../engine/area";
 import { POWER_LIGHT, POWER_STATIC_LIGHT } from "../../engine/area";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import { TESLA_MACHINE_EXPLOSIVE } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
@@ -634,14 +635,11 @@ export class Light extends Machinery {
   }
 
   /** tesla_act(): explosive tesla zaps blow it */
-  teslaAct(_power: number, teslaFlags: number) {
-    const TESLA_MACHINE_EXPLOSIVE = 1 << 3;
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
     if (teslaFlags & TESLA_MACHINE_EXPLOSIVE) {
-      explosion(this, 0, 0, 0, 0, false, false, 5);
+      explosion(this, 0, 0, 0, null, false, false, 5);
       this.qdel();
-      return true;
-    }
-    return false;
+    } else super.teslaAct(power, teslaFlags, shockedTargets);
   }
 
   /** power_change(): called when the area's power changes */

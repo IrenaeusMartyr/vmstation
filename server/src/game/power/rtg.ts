@@ -87,12 +87,13 @@ export class VoidCore extends Rtg {
   override fireAct() {
     this.overload();
   }
+  /** tesla_act(): extend the zap, then overload */
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    super.teslaAct(power, teslaFlags, shockedTargets);
+    this.overload();
+  }
 }
 
-// tesla_act(): the zap bounces on as it does off any machine (teslaZap does that), then the core overloads
-world.events.on("teslaZap", (_source: Atom, target: Atom) => {
-  if (target instanceof VoidCore) target.overload();
-});
 
 registerType("/obj/machinery/power/rtg", Rtg);
 registerType("/obj/machinery/power/rtg/abductor", VoidCore);

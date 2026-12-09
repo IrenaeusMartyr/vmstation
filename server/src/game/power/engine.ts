@@ -13,6 +13,7 @@ import type { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Obj, EMAGGED } from "../../engine/obj";
+import { Wires, isWireTool, WIRE_ZAP, WIRE_HACK } from "../wires";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
@@ -633,8 +634,29 @@ const EMITTER_WRENCHED = 1;
 const EMITTER_WELDED = 2;
 
 /** emitter.dm */
+/** /datum/wires/emitter: pulsing the zap wire fires a shot, the hack wire flips the integrated gun's mode */
+class EmitterWires extends Wires {
+  override holderType = "/obj/machinery/power/emitter";
+  constructor(private readonly E: Emitter) {
+    super(E, [WIRE_ZAP, WIRE_HACK]);
+    this.setup();
+  }
+  override onPulse(wire: string) {
+    switch (wire) {
+      case WIRE_ZAP:
+        this.E.fireBeamPulse();
+        break;
+      case WIRE_HACK:
+        this.E.mode = this.E.mode ? 0 : 1;
+        this.E.setProjectile();
+        break;
+    }
+  }
+}
+
 export class Emitter extends PowerMachine {
   override type = "/obj/machinery/power/emitter";
+  wires: EmitterWires | null = null;
   iconStateOn = "emitter_+a";
   iconStateUnderpowered = "emitter_+u";
   active = false;
@@ -663,6 +685,7 @@ export class Emitter extends PowerMachine {
     // welder refused them until they were unwrenched and wrenched again; later tg fixed it the same way)
     if (this.anchored) this.state = EMITTER_WRENCHED;
     if (this.isType("/obj/machinery/power/emitter/ctf")) Object.assign(this, { active: true, activePowerUsage: 0, locked: true, state: EMITTER_WELDED });
+    this.wires = new EmitterWires(this);
     this.refreshParts();
     if (this.state === EMITTER_WELDED && this.anchored) this.connectToNetwork();
     this.updateIcon();
@@ -751,6 +774,16 @@ export class Emitter extends PowerMachine {
   checkDelay() {
     return this.lastShot + this.fireDelay <= world.time;
   }
+  /** fire_beam_pulse(): a pulsed shot, when it's due, welded down and the grid can spare the power */
+  fireBeamPulse() {
+    if (!this.checkDelay()) return false;
+    if (this.state !== EMITTER_WELDED) return false;
+    if (this.surplus() >= this.activePowerUsage) {
+      this.addLoad(this.activePowerUsage);
+      this.fireBeam();
+    }
+    return undefined;
+  }
   fireBeam(user: Mob | null = null) {
     const t = this.getTurf();
     if (!t) return null;
@@ -811,6 +844,10 @@ export class Emitter extends PowerMachine {
       } else user.toChat("<span class='danger'>Access denied.</span>");
       return true;
     }
+    if (isWireTool(item) && this.panelOpen) {
+      this.wires?.interact(user);
+      return true;
+    }
     if (this.panelOpen && !this.gun && item.isType("/obj/item/gun/energy")) {
       if (!user.transferItemTo(item, this)) return true;
       this.gun = item;
@@ -856,6 +893,8 @@ export class Emitter extends PowerMachine {
     return true;
   }
   override destroy() {
+    this.wires?.destroy();
+    this.wires = null;
     if (roundInProgress()) {
       const T = this.getTurf();
       messageAdmins(`Emitter deleted at ${areaCoord(T)}`);

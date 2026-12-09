@@ -1,5 +1,6 @@
 // Reagent containers: beakers, bottles, syringes, hypos, pills, patches, sprays, droppers, food and drinks.
 // Ported from modules/reagents/reagent_containers + modules/food_and_drinks
+import { resolvedVars } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -31,6 +32,11 @@ function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
 
 export class ReagentContainer extends Item {
   override type = "/obj/item/reagent_containers";
+  /** microwave_act(): what's inside is heated */
+  override microwaveAct(M: Atom | null): Item | null {
+    this.reagents.exposeTemperature(1000);
+    return super.microwaveAct(M);
+  }
   volume = 30;
   amountPerTransferFromThis = 5;
   possibleTransferAmounts: number[] = [5, 10, 15, 20, 25, 30];
@@ -359,6 +365,42 @@ export class Food extends ReagentContainer {
 
 export class Snack extends Food {
   override type = "/obj/item/reagent_containers/food/snacks";
+  /** microwave_act(): it becomes its cooked form, or a burnt mess (dirtying the microwave); the birthday cake becomes a
+   * cake hat */
+  override microwaveAct(M: Atom | null): Item | null {
+    if (this.isType("/obj/item/reagent_containers/food/snacks/store/cake/birthday")) {
+      world.spawn("/obj/item/clothing/head/hardhat/cakehat", this.getTurf());
+      this.qdel();
+      return null;
+    }
+    const T = this.getTurf();
+    let result: Item;
+    const cooked = resolvedVars(this.type).cookedType;
+    const cookedType = typeof cooked === "string" ? cooked : ((cooked as { $type?: string } | null)?.$type ?? null);
+    if (cookedType) {
+      result = world.spawn<Item>(cookedType, T);
+      const mw = M as (Atom & { efficiency?: number }) | null;
+      if (result instanceof Snack) this.initializeCookedFood(result, mw?.isType("/obj/machinery/microwave") ? (mw.efficiency ?? 0) : 1);
+      SSblackbox.recordFeedback(FeedbackType.Tally, "food_made", 1, result.type);
+    } else {
+      result = world.spawn<Item>("/obj/item/reagent_containers/food/snacks/badrecipe", T);
+      const mw = M as (Atom & { dirty?: number }) | null;
+      if (mw?.isType("/obj/machinery/microwave") && (mw.dirty ?? 0) < 100) mw.dirty = (mw.dirty ?? 0) + 1;
+    }
+    this.qdel();
+    return result;
+  }
+
+  /** initialize_cooked_food(): the cooked food starts empty, takes what the raw food had and gets its bonus reagents */
+  initializeCookedFood(S: Snack, cookingEfficiency = 1) {
+    S.reagents = new Reagents(S.volume, S);
+    this.reagents.transferTo(S.reagents, this.reagents.total);
+    for (const [rid, n] of Object.entries(S.bonusReagents ?? {})) {
+      const amount = n * cookingEfficiency;
+      if (rid === "/datum/reagent/consumable/nutriment" || rid === "/datum/reagent/consumable/nutriment/vitamin") S.reagents.add(rid, amount, this.tastes ? { ...this.tastes } : null);
+      else S.reagents.add(rid, amount);
+    }
+  }
   bitesize = 2;
   bitecount = 0;
   trash: string | null = null;

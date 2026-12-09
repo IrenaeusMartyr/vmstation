@@ -204,6 +204,10 @@ export class ShellGrown extends Grown {
 /** /obj/item/grown: things grown that aren't food (logs, flowers, peels, cotton) */
 export class GrownItem extends Item implements GrownLike {
   override type = "/obj/item/grown";
+  /** microwave_act(): nothing happens, not even dirt */
+  override microwaveAct(): Item | null {
+    return null;
+  }
   seed: Seed | null = null;
   seedSource: Seed | null = null;
   reagents = new Reagents(50, this);

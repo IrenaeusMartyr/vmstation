@@ -3,7 +3,7 @@
 // artefacts and rituals. Spells can be refunded at the wizard's lair. The book binds to its first reader; feeding
 // it an unused apprenticeship contract or demon bottle gives the points back.
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
+import { escapeHtml as e, TESLA_IGNORE_1 } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -290,7 +290,7 @@ function allEntries(): SpellbookEntry[] {
       // The caster is immune to their own lightning (TESLA_IGNORE_1)
       buy(this: SpellbookEntry, user: Human, book: Spellbook) {
         const r = SpellbookEntry.prototype.buy.call(this, user, book);
-        (user as Human & { teslaIgnore?: boolean }).teslaIgnore = true;
+        user.flags1 |= TESLA_IGNORE_1;
         return r;
       },
     }),

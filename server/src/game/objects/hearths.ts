@@ -315,7 +315,7 @@ export class Bonfire extends Structure {
       if (a === this) continue;
       // It's still a fire
       if (a instanceof Living) this.setAlight(a);
-      else if (a instanceof Item && prob(20)) grillItem(a);
+      else if (a instanceof Item && prob(20)) a.microwaveAct(null);
     }
   }
   process() {
@@ -330,21 +330,6 @@ export class Bonfire extends Structure {
     this.lightRange = 0;
     SSobj.processing.delete(this);
   }
-}
-
-/** microwave_act on the grill: food turns into its cooked form, or a burnt mess */
-function grillItem(item: Item) {
-  const cooked = (resolvedVars(item.type) as { cookedType?: unknown }).cookedType;
-  const path = typeof cooked === "string" ? cooked : (cooked as { $type?: string } | null)?.$type;
-  const t = item.getTurf();
-  if (!t) return;
-  if (path && typeExists(path)) {
-    world.spawn(path, t);
-    item.qdel();
-  } else if (item.isType("/obj/item/reagent_containers/food/snacks")) {
-    world.spawn("/obj/item/reagent_containers/food/snacks/badrecipe", t);
-    item.qdel();
-  } else if (item instanceof ReagentContainer) item.reagents.heat(40);
 }
 
 // ---- the basketball hoop ----

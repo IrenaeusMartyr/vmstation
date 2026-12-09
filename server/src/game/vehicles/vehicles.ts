@@ -421,17 +421,16 @@ export class Bicycle extends RiddenVehicle {
     this.ridingOffsets.ALL = { north: [0, 4], south: [0, 4], east: [0, 4], west: [0, 4] };
     this.vehicleMoveDelay = 0;
   }
-  fry() {
+  /** tesla_act(): fried, everyone off, and gone */
+  override teslaAct() {
     this.name = "fried bicycle";
     this.desc = "Well spent.";
     this.color = "#3f1704";
     this.canBuckle = false;
     for (const m of [...this.buckledMobs]) this.unbuckle(m as Living);
+    this.qdel();
   }
 }
-world.events.on("teslaZap", (_s: Atom, target: Atom) => {
-  if (target instanceof Bicycle) target.fry();
-});
 
 // ---- scooters, skateboards and wheely-heels ----
 export class Scooter extends RiddenVehicle {

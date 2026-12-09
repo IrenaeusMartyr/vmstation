@@ -264,7 +264,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Reagent containers | 🟡 | A | 74%. |
 | Plumbing | 🟡 | A | 23 to 52%. |
 | Hydroponics and beekeeping | ✅ | C | Re-ported (e0d7a551). |
-| Kitchen and food | 🟡 | A | Machinery at 70%, food at 69%. Personal crafting uses every `/datum/crafting_recipe`. |
+| Kitchen and food | 🟡 | A | Machinery at 70%, food at 69%. The microwave is re-ported against `microwave.dm` and `wires/microwave.dm`: dirt (stacks dirty it by their amount; muck at 100, cleaned with soap, a rag or a spray), breaking and the screwdriver/wrench repair, efficiency from the parts, the risky start, ten ticks of `max(12 - 2 * efficiency, 2)`, losing power always failing it as if it were the risky start, and metal never sparking it (looked up by path in a list keyed by datum). `microwave_act` is per type: containers heat, snacks cook into `cooked_type` (or a burnt mess), the birthday cake becomes a cake hat, stacks dirty it, wet leather dries, the foil hat warps and dice can be rigged. The bonfire and stabilized dark purple's hot hands call it too. Personal crafting uses every `/datum/crafting_recipe`. |
 | Xenobiology and crossbreeding | 🟡 | A | Xenobiology at 39%, crossbreeding at 55%. The burning, consuming and stabilized bluespace extracts and the luminescent bluespace extract teleport with `doTeleport` as the original does. |
 | Cloning | ✅ | A | `medical/cloning.ts` ports `cloning.dm` and `computer/cloning.dm`: the pod's parts (heal level, speed, efficiency), `growclone` with the mind, last-death, ghost and damnation checks, `hardset_dna` from the record, the efficiency mutations, `maim_clone` (limbs and non-vital organs held back frozen, reattached by milestone as the cellular damage heals), the pod traits, the mind moved in and its ghost pulled back when the clone matures, quirks' `clone_data`/`on_clone` and clonable traumas, `set_cloned_appearance`; `process` with the full-ancap insurance billing, death and suicide ejection, power use; ID emergency ejection, multitool linking across one power area, the malfunction, EMP and explosion ejection, the cloner atmosphere, the countdown, radio announcements. The console's browse screens, scanner lock, scan and body-only scan (`scan_occupant`'s checks, the health implant, record replacement), autoprocess with an efficient pod, records, disk load and save with the include toggles, deletion access, and the clone link with `REVIVAL_CLONING`. The experimental pod and prototype console (`exp_cloner.dm`): any body copied with no mind checks, the defective clone offered to a ghost poll, scan-and-clone with no records. The invented synthflesh upgrade is gone. The emag directive is an addition (see below). |
 
@@ -308,7 +308,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | <a id="photography"></a>Photography | ✅ | R | `items/camera.ts` and `items/photography.ts` re-port `modules/photography`. The camera: alt-click focusing (`adjust_zoom`, its height and width clamped to the camera's bounds), film only once empty, the holodisk slot (a mob pointed at is recorded onto the disk, anything else refused, ejected with a use), `can_target`, the cooldown (halved for the Photographer quirk's trait), `captureimage` over the visible turfs of the box (the AI's by its cameras), each mob described (`get_photo_description`: holdings and hurt for the living, a ghost when seen, "a ... thing?" otherwise) and counted for the objectives, the blueprints, ghosts only for the camera obscura, everything sorted by layer alone, the area drawn in all but one-row pictures, the shutter sound; `printpicture` with the Yes/No customisation (name, description, caption) or the default name. The original's quirks are kept: the description gives the size one meter short, and an uncustomised photo is "photo - picture". The photo: `set_picture`, the scribble on the back (pens and crayons, the literate only), examine showing it up close (or warning to get closer), using it to examine it, `suicide_act`, and Rename photo (named "photo- 'label'", as the original spells it). Albums and frames follow `album.dm` and `frame.dm` (the frame's cut-away message names nothing, the photo already gone; examining a frame or held wall frame with a photo shows only the photo). The silicons' cameras are items inside them: the AI's Take Image and View Images buttons, a click in camera mode taking one picture, the AI's numbered from Image 0, the cyborg's saved to its AI's camera (else its own) and synced when choosing one, Print Image for toner, the pAI's with its flash, its zoom software, and its full-size pictures. Differences: pictures keep what was in frame for the client to draw, so there is no small icon of the picture on the photo, no greyscale or cropped copies yet (the photocopier's), and no picture logging to disk; albums and frames persist their pictures rather than logged picture ids. Covered by `test/photography.test.ts`. |
 | Detective work | 🟡 | A | Forensics component present; 56%. |
 | Holiday items and events | 🟡 | A | 17%. |
-| Toys, plushes, crayons, soapstone | 🟡 | A | Present; not audited in detail. |
+| Toys, plushes, crayons, soapstone | 🟡 | A | Present; not audited in detail. Dice and the dice bag are re-ported against `dice.dm`: the overlay per result, the d00, fudge and special faces, the space cube, microwave rigging and the rigging odds, and the cursed die of fate. |
 
 ## Machinery
 
@@ -327,7 +327,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Atmospherics machinery | ✅ | C | Re-ported (54692c46). |
 | Disposals and recycling | ✅ | C | Re-ported (fc5e504f). |
 | Power: APCs, SMES, cables, lighting, wall frames | ✅ | C | Re-ported (6868a144). |
-| Singularity, tesla, particle accelerator, supermatter | ✅ | A | 72 to 82%. |
+| Singularity, tesla, particle accelerator, supermatter | ✅ | A | 72 to 82%. `tesla_zap` and `tesla_act` are re-ported against `tesla/energy_ball.dm` and `coil.dm`: the original flag bits (the energy ball passes TRUE, meaning only `TESLA_MACHINE_EXPLOSIVE`), the priority order (coils, rods, mobs, machines, blobs, structures), `BEING_SHOCKED` and its reset, silicons' EMP and long bounce, machines usually blowing up on explosive bolts. Each override from the original is ported (lights, the void core, the nuke, the gravity generator, the bicycle, fuel tanks, blob structures and the energy ball generator charging). The coil pays a research point and the engineering budget, refreshes from its capacitors, and has its zap wire. The research coil and grounding rod are ported. The tesla revolver's projectile and the lightning bolt's anti-magic fizzle are in. The particle accelerator is re-ported against its four files and `wires/particle_accelerator.dm`: construction shared line for line by parts and console (no bolting in space), simple rotation of loose parts, `connect_master` matching direction, the scan, `update_state`, the console's browser window with its href keys and the interface wire's timeout, power and strength logging, the wires (limiter cut allows 3, strength cut drops two, EMPs don't pulse them), the emitters' fire delay, and particles that step, bump (a blob zeroes the range before the decrement, so that particle never stops) and irradiate what crosses them. |
 | Vending machines | ✅ | A | `machinery/vending.ts` against `_vending.dm`, the subtype files, `wires/vending.dm` and `vending_items.dm`: the product, hidden and premium (`coin_records`) record lists with each item's `custom_price` and `custom_premium_price`; constructible machines start empty and fill from their refill canister (the vendor board's `apply_default_parts` brand, so a cola machine takes cola canisters), the rest build their stock and drop three sheets of metal; the canister copying the machine's lists when first opened, restocking through the open panel or an RPED, and taking back what is left on deconstruction; `onstation` from mapload, carried on the board; the browse page with the no-card and no-account warnings, FREE for an account whose job's `paycheck_department` is the machine's (a new `paycheckDepartment` on jobs) or off station, the premium price for coin and hidden stock, the 32x32 product sprites (`data-icon` spans in browse pages), the balance; vending onto the turf, paid into the department budget through `adjust_money`, sold out, the shopper's thanks cooldown, the exploit check for another machine's record; the chef's input compartment (the snack machine takes non-junk food, the clothing machines their own stock, bags emptied up to thirty, `canload_access_list` swapped in for the access check) and its dispense that hands the meal over even when the buyer can't pay; slogans after a random first delay; `obj_break` spilling up to sixteen things; the throw, shock, speaker, contraband and ID scan wires; electrified shocks at 0.7; the emag (only the flag, as in the original); `pre_throw` lighting lighters and priming grenades and switching on flashlights; Random Drinkies and Snackies. Two requested changes are listed with the additions. Covered by `test/vending.test.ts`. |
 | Newscaster | ✅ | A | `machinery/newscaster.ts` against `newscaster.dm`: the feed network datums with their censor-time histories, `SubmitArticle` (alerts before `lastAction`), `submitWanted` alerting only when new, `save_photo` into the round's log folder; the caster's 22 browse screens with `input()` prompts, `scan_user` by worn ID or PDA (silicons by name and job), channel and story checks and their error screens, `parsemarkdown` in the pen font, comments, the security unit's censorship, D-Notices, comment locks and deletion, the wanted handler with the admin-issue refusals, `AttachPhoto` (silicons from their camera, a slaved cyborg's AI's), printing; the wrench, welder repair, monkey refusal, break and deconstruct, the delayed power-off; The Griffon's cover, channel and wanted pages, `notContent` keeping what was censored at printing, the per-page scribble, the suicide. Photos show in browse pages through `data-picture` canvases. |
 | Requests consoles | ✅ | R | `machinery/requests.ts` against `requests_console.dm`: the original's screens in the browse window (the menu dropping the announcement authentication, the department tables with EXTREME once rewired, viewing marking the whole department read), the department lists and ckey map built at Initialize, `reject_bad_text` on what's written, ID validation and stamps, the rc signal through telecomms (`sendRcSignal`, logged by the messaging server with its defaults, delivered only if logged, the ORM's ore updates through the same path), `createmessage` with its reply link, alerts, silence and the radio heads-up (mining never gets one, as the original's `"cargobay" || "mining"`), emergencies for five minutes, announcements through `treat_message` to the news, the crowbar panel and screwdriver rewiring, and the `say_mod` blare. |
@@ -353,7 +353,7 @@ The most visible regressions, roughly in the order they should be fixed. Each li
 | Mining equipment and lavaland | 🟡 | A | Equipment at 85%, lavaland at 87%, necropolis chests re-ported (bd46a85d). The hierophant club is ported with the Hierophant (`mining/hierophant.ts`) and the staff of storms with Legion. |
 | Shuttle consoles and the labour camp | 🟡 | A | The generic console (`shuttle/console.ts`, `computer.dm`) lists each destination it can dock at, Shuttle Locked and Request Authorization for admin-controlled consoles, the access, escaped and `no_destination_swap` refusals, and the emag; the pod console is unlocked at red alert. The labour camp's claim console and one-way console follow `laborstacker.dm` and `laborshuttle.dm` (the one-way console compares the dock's name with its id, so never refuses). The subtypes follow `syndicate.dm`, `ferry.dm` and `mine_items.dm`: the syndicate console held at base for twenty minutes after a declaration of war and marking its board moved, closed to silicons outside the Syndicate; the drop pod's one-way launch from CentCom; the ferry's firewall against emags, silicons kept out, and the request console's once-a-minute message to the admins with a Move Ferry link; the mining console warning each head revolutionary once. The white ship, pirate, hunter and caravan consoles are the generic console with their mapped destinations. The admin secrets' ferry, mining and labour shuttle moves go through `SSshuttle.toggleShuttle`. Difference: the syndicate board's challenge and moved state lives with the console, so a rebuilt console starts afresh. Covered by `test/nuclear_challenge.test.ts`. |
 | Radio and frequencies | 🟡 | A | Present. |
-| Wires (hacking) | 🟡 | A | `wires/airlock.dm` and `wires/autolathe.dm` done (cutting the autolathe's shock wire does nothing, as its case repeats `WIRE_HACK`). Still to check: emitter, chem grenade, microwave, particle accelerator, radio, rnd, robot, syndicate bomb (has its own ad hoc wiring) and tesla coil. |
+| Wires (hacking) | 🟡 | A | `wires/airlock.dm` and `wires/autolathe.dm` done (cutting the autolathe's shock wire does nothing, as its case repeats `WIRE_HACK`). The emitter (`WIRE_ZAP` fires a pulse, `WIRE_HACK` toggles the mode), microwave (`WIRE_ACTIVATE`) and tesla coil (one randomized `WIRE_ZAP`) are done too. The particle accelerator's are done too. Still to check: chem grenade, radio, rnd, robot and syndicate bomb (has its own ad hoc wiring). |
 | Fields and shields | 🟡 | A | 33%. |
 | Assemblies and signallers | ✅ | A | 74%. |
 
@@ -432,7 +432,7 @@ reimagined.
 
 ## Appendix: audit numbers by folder
 
-Generated with `port_audit.py ../vmstation-original --by-dir --min-procs 5` on 2026-12-08. "Matched"
+Generated with `port_audit.py ../vmstation-original --by-dir --min-procs 5` on 2026-12-09. "Matched"
 is the number of procs with a same-named TypeScript method on the class that handles the type.
 "Coverage by lines" weights each proc by its body length. Regenerate this table when updating the ledger.
 
@@ -472,7 +472,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/datums/traits | 67 | 2 | 394 | 5% |
 | code/datums/weather | 8 | 8 | 83 | 100% |
 | code/datums/weather/weather_types | 13 | 13 | 98 | 100% |
-| code/datums/wires | 118 | 79 | 888 | 71% |
+| code/datums/wires | 118 | 84 | 888 | 74% |
 | code/game | 289 | 90 | 2147 | 24% |
 | code/game/area | 38 | 20 | 342 | 54% |
 | code/game/area/areas | 6 | 5 | 32 | 84% |
@@ -490,7 +490,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/gamemodes/sandbox | 13 | 2 | 311 | 3% |
 | code/game/gamemodes/traitor | 9 | 0 | 83 | 0% |
 | code/game/gamemodes/wizard | 7 | 0 | 34 | 0% |
-| code/game/machinery | 899 | 690 | 9492 | 74% |
+| code/game/machinery | 899 | 691 | 9492 | 74% |
 | code/game/machinery/camera | 79 | 71 | 776 | 91% |
 | code/game/machinery/computer | 256 | 172 | 5635 | 34% |
 | code/game/machinery/computer/prisoner | 18 | 13 | 249 | 48% |
@@ -508,7 +508,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/mecha/equipment/weapons | 28 | 23 | 165 | 95% |
 | code/game/mecha/medical | 6 | 4 | 25 | 64% |
 | code/game/mecha/working | 17 | 11 | 108 | 62% |
-| code/game/objects | 153 | 70 | 1078 | 46% |
+| code/game/objects | 153 | 74 | 1078 | 47% |
 | code/game/objects/effects | 213 | 155 | 1262 | 73% |
 | code/game/objects/effects/decals | 21 | 15 | 125 | 87% |
 | code/game/objects/effects/decals/cleanable | 39 | 33 | 177 | 91% |
@@ -516,7 +516,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/objects/effects/spawners | 35 | 35 | 320 | 100% |
 | code/game/objects/effects/temporary_visuals | 35 | 32 | 204 | 93% |
 | code/game/objects/effects/temporary_visuals/projectiles | 8 | 2 | 55 | 10% |
-| code/game/objects/items | 1100 | 870 | 9510 | 77% |
+| code/game/objects/items | 1100 | 871 | 9510 | 77% |
 | code/game/objects/items/circuitboards | 30 | 26 | 188 | 86% |
 | code/game/objects/items/devices | 310 | 231 | 2954 | 74% |
 | code/game/objects/items/devices/PDA | 67 | 28 | 983 | 28% |
@@ -525,8 +525,8 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/game/objects/items/implants | 92 | 86 | 678 | 95% |
 | code/game/objects/items/melee | 74 | 60 | 446 | 91% |
 | code/game/objects/items/robot | 96 | 74 | 1126 | 83% |
-| code/game/objects/items/stacks | 66 | 54 | 566 | 78% |
-| code/game/objects/items/stacks/sheets | 109 | 66 | 615 | 45% |
+| code/game/objects/items/stacks | 66 | 55 | 566 | 78% |
+| code/game/objects/items/stacks/sheets | 109 | 67 | 615 | 46% |
 | code/game/objects/items/storage | 392 | 94 | 2422 | 30% |
 | code/game/objects/items/tanks | 93 | 81 | 564 | 89% |
 | code/game/objects/items/tools | 52 | 50 | 318 | 96% |
@@ -590,7 +590,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/antagonists/morph | 17 | 12 | 137 | 64% |
 | code/modules/antagonists/ninja | 13 | 9 | 118 | 89% |
 | code/modules/antagonists/nukeop | 38 | 33 | 288 | 90% |
-| code/modules/antagonists/nukeop/equipment | 64 | 52 | 690 | 83% |
+| code/modules/antagonists/nukeop/equipment | 64 | 53 | 690 | 84% |
 | code/modules/antagonists/official | 5 | 5 | 25 | 100% |
 | code/modules/antagonists/pirate | 10 | 6 | 65 | 67% |
 | code/modules/antagonists/revenant | 63 | 54 | 659 | 85% |
@@ -628,7 +628,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/clothing | 82 | 54 | 546 | 52% |
 | code/modules/clothing/glasses | 43 | 35 | 268 | 77% |
 | code/modules/clothing/gloves | 10 | 5 | 31 | 45% |
-| code/modules/clothing/head | 75 | 61 | 463 | 82% |
+| code/modules/clothing/head | 75 | 62 | 463 | 83% |
 | code/modules/clothing/masks | 38 | 23 | 339 | 56% |
 | code/modules/clothing/neck | 7 | 5 | 56 | 78% |
 | code/modules/clothing/outfits | 30 | 0 | 314 | 0% |
@@ -648,15 +648,15 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/food_and_drinks | 26 | 18 | 269 | 69% |
 | code/modules/food_and_drinks/drinks | 17 | 15 | 197 | 82% |
 | code/modules/food_and_drinks/drinks/drinks | 17 | 14 | 215 | 77% |
-| code/modules/food_and_drinks/food | 103 | 79 | 898 | 76% |
-| code/modules/food_and_drinks/food/snacks | 9 | 2 | 51 | 35% |
-| code/modules/food_and_drinks/kitchen_machinery | 129 | 88 | 1351 | 71% |
+| code/modules/food_and_drinks/food | 103 | 82 | 898 | 79% |
+| code/modules/food_and_drinks/food/snacks | 9 | 6 | 51 | 66% |
+| code/modules/food_and_drinks/kitchen_machinery | 129 | 102 | 1351 | 79% |
 | code/modules/food_and_drinks/recipes | 10 | 1 | 34 | 5% |
 | code/modules/games | 9 | 6 | 99 | 43% |
 | code/modules/goonchat | 21 | 1 | 154 | 1% |
 | code/modules/holiday | 89 | 21 | 325 | 20% |
 | code/modules/holodeck | 61 | 58 | 463 | 85% |
-| code/modules/hydroponics | 191 | 130 | 2038 | 71% |
+| code/modules/hydroponics | 191 | 131 | 2038 | 71% |
 | code/modules/hydroponics/beekeeping | 17 | 13 | 196 | 67% |
 | code/modules/hydroponics/grown | 83 | 71 | 666 | 93% |
 | code/modules/jobs | 52 | 5 | 638 | 12% |
@@ -724,11 +724,11 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/photography/photos | 30 | 23 | 192 | 77% |
 | code/modules/plumbing | 21 | 5 | 192 | 33% |
 | code/modules/plumbing/plumbers | 26 | 19 | 163 | 61% |
-| code/modules/power | 440 | 384 | 4071 | 91% |
-| code/modules/power/singularity | 148 | 110 | 1324 | 79% |
-| code/modules/power/singularity/particle_accelerator | 36 | 22 | 381 | 73% |
+| code/modules/power | 440 | 386 | 4071 | 91% |
+| code/modules/power/singularity | 148 | 111 | 1324 | 80% |
+| code/modules/power/singularity/particle_accelerator | 36 | 32 | 381 | 84% |
 | code/modules/power/supermatter | 30 | 24 | 496 | 75% |
-| code/modules/power/tesla | 33 | 24 | 319 | 82% |
+| code/modules/power/tesla | 33 | 27 | 319 | 88% |
 | code/modules/procedural_mapping | 15 | 2 | 178 | 6% |
 | code/modules/procedural_mapping/mapGeneratorModules | 7 | 3 | 33 | 24% |
 | code/modules/procedural_mapping/mapGenerators | 11 | 1 | 108 | 5% |
@@ -748,7 +748,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/projectiles/projectile/energy | 18 | 15 | 70 | 94% |
 | code/modules/projectiles/projectile/reusable | 5 | 3 | 26 | 23% |
 | code/modules/projectiles/projectile/special | 38 | 26 | 246 | 68% |
-| code/modules/reagents | 32 | 25 | 219 | 77% |
+| code/modules/reagents | 32 | 27 | 219 | 79% |
 | code/modules/reagents/chemistry | 71 | 42 | 788 | 55% |
 | code/modules/reagents/chemistry/machinery | 119 | 69 | 1347 | 70% |
 | code/modules/reagents/chemistry/reagents | 508 | 113 | 3194 | 20% |
@@ -785,7 +785,7 @@ is the number of procs with a same-named TypeScript method on the class that han
 | code/modules/tooltip | 6 | 3 | 45 | 75% |
 | code/modules/unit_tests | 16 | 2 | 80 | 6% |
 | code/modules/uplink | 27 | 18 | 198 | 70% |
-| code/modules/vehicles | 140 | 79 | 766 | 67% |
+| code/modules/vehicles | 140 | 80 | 766 | 68% |
 | code/modules/vehicles/cars | 31 | 18 | 205 | 74% |
 | code/modules/vending | 43 | 36 | 482 | 64% |
 | code/modules/zombie | 13 | 13 | 99 | 100% |

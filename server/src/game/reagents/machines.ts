@@ -257,6 +257,11 @@ export class ReagentDispenserTank extends Structure {
     l.push(`It contains ${Math.round(this.reagents.total)} units.`);
     return l;
   }
+  /** tesla_act(): a fuel tank extends the zap, then goes up */
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<import("../../engine/atom").Atom>) {
+    super.teslaAct(power, teslaFlags, shockedTargets);
+    if (this.isType("/obj/structure/reagent_dispensers/fueltank")) this.boom();
+  }
   override exAct(severity: number, target?: import("../../engine/atom").Atom) {
     if (this.isType("/obj/structure/reagent_dispensers/fueltank")) {
       this.boom();

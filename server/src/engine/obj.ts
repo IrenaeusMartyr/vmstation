@@ -43,6 +43,16 @@ export const UNIQUE_RENAME = 64;
 export const USES_TGUI = 128;
 export const FROZEN = 256;
 
+/** tesla_flags (__DEFINES/flags.dm) */
+export const TESLA_MACHINE_EXPLOSIVE = 1 << 0;
+export const TESLA_ALLOW_DUPLICATES = 1 << 1;
+export const TESLA_OBJ_DAMAGE = 1 << 2;
+export const TESLA_MOB_DAMAGE = 1 << 3;
+export const TESLA_MOB_STUN = 1 << 4;
+/** TESLA_DEFAULT_FLAGS: ALL */
+export const TESLA_DEFAULT_FLAGS = 0xffffff;
+export const TESLA_FUSION_FLAGS = TESLA_OBJ_DAMAGE | TESLA_MOB_DAMAGE | TESLA_MOB_STUN;
+
 /** NODECONSTRUCT_1: can't be taken apart */
 export const NODECONSTRUCT_1 = 1 << 7;
 /** flags_1 CHECK_RICOCHET_1: projectiles check for a ricochet when they hit it */
@@ -146,6 +156,32 @@ export class Obj extends Movable {
     if ((user as Mob & { allowedOverride?: (o: Obj) => boolean }).allowedOverride?.(this)) return true;
     if (user.hasUnlimitedAccess()) return true;
     return this.checkAccessList(user.getAccess());
+  }
+
+  /** tesla_zap(), set by power/singularity.ts */
+  /** explosion(), set by game/explosion (engine code can't import it) */
+  static explosion: (epicenter: Atom | null, dev: number, heavy: number, light: number, flash?: number | null, adminlog?: boolean, ignorecap?: boolean, flame?: number | null, silent?: boolean, smoke?: boolean) => void = () => {};
+  static teslaZap: (source: Atom, range: number, power: number, flags: number, shocked: Set<Atom>) => number = () => 0;
+
+  /** tesla_act(): hit by a tesla bolt, it bounces on at half the power */
+  teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    this.objFlags |= BEING_SHOCKED;
+    const powerBounced = power / 2;
+    Obj.teslaZap(this, 3, powerBounced, teslaFlags, shockedTargets);
+    this.addTimer(() => this.resetShocked(), 10);
+  }
+
+  /** tesla_buckle_check(): whoever is buckled to it takes the shock (only coils and rods call it) */
+  teslaBuckleCheck(strength: number) {
+    for (const m of [...this.buckledMobs]) {
+      const L = m as Movable & { electrocuteAct?(dmg: number, source: Atom, siemens?: number, safety?: boolean, override?: boolean, teslaShock?: boolean): unknown };
+      L.electrocuteAct?.(Math.min(Math.max(Math.round(strength / 400), 10), 90) + Math.floor(Math.random() * 11) - 5, this, 1, false, false, true);
+    }
+  }
+
+  /** reset_shocked() */
+  resetShocked() {
+    this.objFlags &= ~BEING_SHOCKED;
   }
 
   /** Take damage. Returns how much was actually taken */

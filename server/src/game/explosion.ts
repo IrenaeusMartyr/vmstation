@@ -264,3 +264,5 @@ export function dynExplosion(epicenter: Atom | null, power: number, flashRange: 
   const range = Math.floor((2 * power) ** DYN_EX_SCALE);
   explosion(epicenter, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range), flashRange * range, adminlog, ignorecap, flameRange * range, silent, smoke);
 }
+
+Obj.explosion = explosion;

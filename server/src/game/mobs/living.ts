@@ -11,7 +11,7 @@ import { T0C } from "../atmos/gas";
 import type { Window } from "../objects/structures";
 import type { Implant } from "../items/implants";
 import type { Tether } from "../effects/tether";
-import { escapeHtml, NOJAUNT_1 } from "../../engine/atom";
+import { escapeHtml, NOJAUNT_1, TESLA_IGNORE_1 } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
@@ -1298,7 +1298,7 @@ export class Living extends Mob {
     void safety, stun;
     world.events.emit("electrocuteAct", this, shockDamage, siemensCoeff, illusion);
     shockDamage *= siemensCoeff;
-    if (teslaShock && (this as Living & { teslaIgnore?: boolean }).teslaIgnore) return false;
+    if (teslaShock && this.flags1 & TESLA_IGNORE_1) return false;
     if (this.hasTrait(Trait.ShockImmune)) return false;
     if (shockDamage < 1 && !override) return false;
     if (!illusion) this.adjustFireLoss(shockDamage);

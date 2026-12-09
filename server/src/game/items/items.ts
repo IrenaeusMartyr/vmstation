@@ -471,6 +471,17 @@ const openSublists = new WeakMap<Mob, number | null>();
 
 export class Stack extends Item implements UIHost {
   override type = "/obj/item/stack";
+  /** microwave_act(): a microwave gets a unit dirtier per item in the stack; wet leather comes out dried */
+  override microwaveAct(M: Atom | null): Item | null {
+    const mw = M as (Atom & { dirty?: number }) | null;
+    if (mw?.isType("/obj/machinery/microwave") && (mw.dirty ?? 0) < 100) mw.dirty = (mw.dirty ?? 0) + this.amount;
+    if (this.isType("/obj/item/stack/sheet/wetleather")) {
+      const leather = newStack("/obj/item/stack/sheet/leather", this.getTurf(), this.amount);
+      this.qdel();
+      return leather;
+    }
+    return null;
+  }
   uiKind = "stack";
   uiSize: [number, number] = [400, 400];
   amount = 1;

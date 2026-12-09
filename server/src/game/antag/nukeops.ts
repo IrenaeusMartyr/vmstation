@@ -48,7 +48,7 @@ import { SSobj } from "../../controllers/subsystems";
 import type { Countdown } from "../effects/countdown";
 import { FoamSpread } from "../effects/foam";
 import { explosion } from "../explosion";
-import { TESLA } from "../power/singularity";
+import { TESLA_MACHINE_EXPLOSIVE } from "../../engine/obj";
 import { ReagentDispenserTank } from "../reagents/machines";
 import { Reagents } from "../reagents/holder";
 import { SSevents, eventWeight, setEventWeight } from "../events/events";
@@ -600,6 +600,11 @@ const REFILLABLE = 1 << 2;
 /** The nuclear fission explosive, from modules/antagonists/nukeop/equipment/nuclearbomb.dm */
 export class Nuke extends Machinery implements UIHost {
   override type = "/obj/machinery/nuclearbomb";
+  /** tesla_act(): like the singulo, tesla deletes it. stops it from exploding over and over */
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    super.teslaAct(power, teslaFlags, shockedTargets);
+    if (teslaFlags & TESLA_MACHINE_EXPLOSIVE) this.qdel();
+  }
   timerSet = 90;
   protected readonly defaultTimerSet = 90;
   protected readonly minimumTimerSet = 90;
@@ -1134,10 +1139,6 @@ registerType("/obj/machinery/nuclearbomb/selfdestruct", SelfDestructTerminal);
 registerType("/obj/machinery/nuclearbomb/syndicate", SyndicateNuke);
 registerType("/obj/machinery/nuclearbomb/beer", BeerNuke);
 
-// An explosive tesla zap deletes it, like the singularity does, which stops it from exploding over and over
-world.events.on("teslaShockMachine", (M: Atom, flags: number) => {
-  if (M instanceof Nuke && flags & TESLA.MACHINE_EXPLOSIVE) M.qdel();
-});
 
 // speedy_revolution: timer_set = 200, safety off, active
 world.events.on("speedyRevolutionNukes", () => {

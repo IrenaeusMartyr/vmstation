@@ -1,5 +1,5 @@
 // /obj/machinery - things that use power and do stuff every couple seconds
-import { Obj, NODECONSTRUCT_1 } from "../../engine/obj";
+import { Obj, NODECONSTRUCT_1, TESLA_MACHINE_EXPLOSIVE, TESLA_OBJ_DAMAGE } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
@@ -218,6 +218,16 @@ export class Machinery extends Obj {
     this.updateIcon();
   }
 
+  /** tesla_act(): the bounce, then an explosive bolt usually blows it up and a damaging one burns it and may EMP it */
+  override teslaAct(power: number, teslaFlags: number, shockedObjects: Set<Atom>) {
+    super.teslaAct(power, teslaFlags, shockedObjects);
+    if (prob(85) && teslaFlags & TESLA_MACHINE_EXPLOSIVE) Obj.explosion(this, 1, 2, 4, null, false, false, 2, false, false);
+    if (teslaFlags & TESLA_OBJ_DAMAGE) {
+      this.takeDamage(power / 2000, "burn", "energy");
+      if (prob(40)) this.empAct(2);
+    }
+  }
+
   override empAct(severity: number) {
     if (this.usePower && !this.stat) {
       this.stat |= EMPED;
@@ -291,4 +301,3 @@ export class Machinery extends Obj {
 }
 
 registerType("/obj/machinery", Machinery);
-void prob;

@@ -849,16 +849,6 @@ registerWindow("mulebot", (c) => {
     h("div", { class: "row" }, btn("Auto-Return", "autoret", d.autoReturn), btn("Auto-Pickup", "autopick", d.autoPickup), btn("Delivery Report", "report", d.reportDelivery))));
 });
 
-// Particle accelerator control box
-registerWindow("pacontrol", (c) => {
-  const d = c.data;
-  c.body.append(h("div", { class: "section" },
-    h("div", { class: "row" }, "Status: ", d.assembled ? h("span", { class: "good" }, "Ready") : h("span", { class: "bad" }, "Unable to detect all parts"), " ", h("button", { onclick: () => c.act("scan") }, "Run Scan")),
-    h("div", { class: "row" }, "Power: ", h("button", { class: d.active ? "selected" : "", disabled: !d.assembled || !d.powered, onclick: () => c.act("power") }, d.active ? "On" : "Off")),
-    h("div", { class: "row" }, "Particle Strength: ", h("button", { disabled: !d.assembled || d.strength <= 0, onclick: () => c.act("remove") }, "-"), ` ${d.strength} `, h("button", { disabled: !d.assembled || d.strength >= d.max, onclick: () => c.act("add") }, "+")),
-    d.powered ? "" : h("div", { class: "bad" }, "No power.")));
-});
-
 // Holopad: request the AI, call another pad, answer incoming calls
 registerWindow("holopad", (c) => {
   // The pad's menu, or what it shows in its place: links, rules and text, one a line

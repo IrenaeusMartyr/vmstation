@@ -260,7 +260,8 @@ export class BlobStructure extends Structure {
     if (prob(100 - severity * 30)) world.spawn("/obj/effect/temp_visual/emp", this.getTurf());
   }
 
-  teslaAct(power: number) {
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    super.teslaAct(power, teslaFlags, shockedTargets);
     if (!this.overmind || this.overmind.blobstrain.teslaReaction(this, power)) this.takeDamage(power / 400, "burn", "energy");
   }
 

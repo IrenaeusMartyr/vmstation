@@ -6,6 +6,7 @@ import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
+import { Snack } from "../reagents/containers";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
@@ -553,20 +554,39 @@ stab("yellow", {
     s.owner.toChat(`<span class='notice'>${e(x.name)} discharges some energy into a device you have.</span>`);
   },
 });
+/** /obj/item/hothands: the burning fingertips, hot enough to light things but not plasma */
+export class HotHands extends Item {
+  override type = "/obj/item/hothands";
+  override isHot() {
+    return 290;
+  }
+}
+const hotHands = new WeakMap<StatusEffect, Item>();
 stab("darkpurple", {
   examine: "<span class='notice'>Their fingertips burn brightly!</span>",
-  apply: (s) => void s.owner.traits.add("resist_heat_hands" as Trait),
+  apply: (s) => {
+    s.owner.traits.add("resist_heat_hands" as Trait);
+    hotHands.set(s, world.spawn<Item>("/obj/item/hothands", s.owner));
+  },
   tick(s, x) {
-    const held = s.owner.getActiveHeld();
-    const cooked = held ? (resolvedVars(held.type).cookedType as { $type?: string } | null)?.$type : null;
-    if (held && cooked) {
-      s.owner.toChat(`<span class='warning'>${e(x.name)} flares up brightly, and your hands alone are enough cook ${e(held.name)}!</span>`);
-      s.owner.unequip(held, true);
-      held.qdel();
-      s.owner.putInHands(world.spawn<Item>(cooked, s.owner.getTurf()));
+    const I = s.owner.getActiveHeld();
+    if (I instanceof Snack) {
+      const cooked = resolvedVars(I.type).cookedType;
+      if (cooked) {
+        s.owner.toChat(`<span class='warning'>${e(x.name)} flares up brightly, and your hands alone are enough cook ${e(I.name)}!</span>`);
+        const result = I.microwaveAct(null);
+        if (result instanceof Item) s.owner.putInHands(result);
+      }
+    } else {
+      const fire = hotHands.get(s);
+      if (I && fire) void I.attackBy(fire, s.owner);
     }
   },
-  remove: (s) => void s.owner.traits.delete("resist_heat_hands" as Trait),
+  remove: (s) => {
+    s.owner.traits.delete("resist_heat_hands" as Trait);
+    hotHands.get(s)?.qdel();
+    hotHands.delete(s);
+  },
 });
 stab("darkblue", {
   tick(s, x) {
@@ -1205,3 +1225,5 @@ registerType("/obj/item/clothing/glasses/prism_glasses", PrismGlasses);
 registerType("/obj/structure/light_prism", LightPrism);
 registerType("/obj/item/clothing/suit/armor/heavy/adamantine", AdamantineArmor);
 registerType("/mob/living/simple_animal/slime/transformedslime", TransformedSlime);
+
+registerType("/obj/item/hothands", HotHands);

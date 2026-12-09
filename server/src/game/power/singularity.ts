@@ -4,13 +4,21 @@
 // the engineer, moments before the singulo was not contained
 import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { escapeHtml, TESLA_IGNORE_1, type Atom } from "../../engine/atom";
+import { type Mob, CLICK_CD_MELEE } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
-import { Obj } from "../../engine/obj";
+import { Obj, NODECONSTRUCT_1, SUCCESSFUL_UNFASTEN, BEING_SHOCKED, TESLA_MACHINE_EXPLOSIVE, TESLA_ALLOW_DUPLICATES, TESLA_OBJ_DAMAGE, TESLA_MOB_DAMAGE, TESLA_MOB_STUN, TESLA_DEFAULT_FLAGS } from "../../engine/obj";
+import { dirTo, turnDir } from "@vmstation/shared";
+import { Silicon } from "../mobs/silicon";
+import { Wires, isWireTool, WIRE_ZAP, WIRE_POWER, WIRE_STRENGTH, WIRE_LIMIT, WIRE_INTERFACE } from "../wires";
+import { Stack } from "../items/items";
+import { adjustDepartment, Department } from "../economy";
+import { station } from "../research/research";
+import { transferFingerprints } from "../forensics";
 import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
 import { SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE, NO_POWER_USE } from "../machinery/machinery";
@@ -24,7 +32,7 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { explosion } from "../explosion";
 import { messageAdmins } from "../announce";
-import { openUI, updateUIs, type UIHost } from "../ui";
+import { openUI, updateUIs, closeUIFor, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { Trait } from "../../engine/traits";
@@ -653,11 +661,17 @@ export class SingularityGen extends Machinery {
   creationType() {
     return this.isType("/obj/machinery/the_singularitygen/tesla") ? "/obj/singularity/energy_ball" : "/obj/singularity";
   }
-  override async wrenchAct(user: Mob, tool: Item) {
-    this.anchored = !this.anchored;
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
-    return true;
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (W.toolBehaviour === "wrench") {
+      void this.defaultUnfastenWrench(user, W, 0);
+      return true;
+    }
+    return super.attackBy(W, user, params);
+  }
+  /** the energy ball generator: an explosive bolt charges it, and it never passes the bolt on */
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    if (!this.isType("/obj/machinery/the_singularitygen/tesla")) return super.teslaAct(power, teslaFlags, shockedTargets);
+    if (teslaFlags & TESLA_MACHINE_EXPLOSIVE) this.energy += power;
   }
   override process() {
     if (this.energy <= 0) return undefined;
@@ -666,7 +680,8 @@ export class SingularityGen extends Machinery {
       if (t) {
         log(LogCategory.Game, `${this.name} at ${this.x},${this.y},${this.z} started a ${this.creationType()}`);
         SSblackbox.recordFeedback(FeedbackType.Tally, "engine_started", 1, this.type);
-        world.spawn(this.creationType(), t, { startingEnergy: 50 });
+        const S = world.spawn(this.creationType(), t, { startingEnergy: 50 });
+        transferFingerprints(this, S);
       }
       this.qdel();
       return PROCESS_KILL;
@@ -677,381 +692,691 @@ export class SingularityGen extends Machinery {
 }
 
 // ======================= the particle accelerator =======================
-enum PA { Unsecured, Unwired, PanelOpen, Complete }
-const PA_NAMES = ["Looks like it's not attached to the flooring.", "It is missing some cables.", "The panel is open.", ""];
-
-/** The shared construction steps (original particle_accelerator/attackby) */
-async function paConstruct(part: Obj & { construction: PA; panelChanged(): void }, item: Item, user: Mob) {
-  const msg = (a: string, b: string) => user.visibleMessage(`${escapeHtml(user.name)} ${a}`, b);
-  let did = true;
-  switch (part.construction) {
-    case PA.Unsecured:
-      if (!item.isTool("wrench")) return false;
-      item.playSound("sound/items/ratchet.ogg", 75, true);
-      part.anchored = true;
-      msg(`secures the ${escapeHtml(part.name)} to the floor.`, "You secure the external bolts.");
-      part.construction = PA.Unwired;
-      break;
-    case PA.Unwired:
-      if (item.isTool("wrench")) {
-        item.playSound("sound/items/ratchet.ogg", 75, true);
-        part.anchored = false;
-        msg(`detaches the ${escapeHtml(part.name)} from the floor.`, "You remove the external bolts.");
-        part.construction = PA.Unsecured;
-      } else if (item.isType("/obj/item/stack/cable_coil") && (item as Item & { use(n: number): boolean }).use(1)) {
-        msg(`adds wires to the ${escapeHtml(part.name)}.`, "You add some wires.");
-        part.construction = PA.PanelOpen;
-      } else did = false;
-      break;
-    case PA.PanelOpen:
-      if (item.isTool("wirecutter")) {
-        msg(`removes some wires from the ${escapeHtml(part.name)}.`, "You remove some wires.");
-        part.construction = PA.Unwired;
-      } else if (item.isTool("screwdriver")) {
-        msg(`closes the ${escapeHtml(part.name)}'s access panel.`, "You close the access panel.");
-        part.construction = PA.Complete;
-      } else did = false;
-      break;
-    case PA.Complete:
-      if (!item.isTool("screwdriver")) return false;
-      msg(`opens the ${escapeHtml(part.name)}'s access panel.`, "You open the access panel.");
-      part.construction = PA.PanelOpen;
-      break;
-  }
-  if (did) part.panelChanged();
-  return did;
+/** PA_CONSTRUCTION_* */
+export enum PAConstruction {
+  Unsecured = 0,
+  Unwired = 1,
+  PanelOpen = 2,
+  Complete = 3,
+}
+/** examine(): one line per unfinished state */
+const PA_EXAMINE: Partial<Record<PAConstruction, string>> = {
+  [PAConstruction.Unsecured]: "Looks like it's not attached to the flooring.",
+  [PAConstruction.Unwired]: "It is missing some cables.",
+  [PAConstruction.PanelOpen]: "The panel is open.",
+};
+/** simple_rotation's ROTATION_* */
+enum Rotation {
+  Clockwise,
+  CounterClockwise,
 }
 
+type PAPiece = Obj & { constructionState: PAConstruction; updateState(): void };
+
+/** The attackby() shared, line for line, by the parts and the control box; true when it did something */
+function paAttackBy(P: PAPiece, W: Item, user: Mob): boolean {
+  let didSomething = false;
+  const msg = (others: string, self: string) => user.visibleMessage(`${escapeHtml(user.name)} ${others}`, self);
+  switch (P.constructionState) {
+    case PAConstruction.Unsecured:
+      if (W.toolBehaviour === "wrench" && !P.getTurf()?.isType("/turf/open/space")) {
+        W.playToolSound(P, 75);
+        P.anchored = true;
+        msg(`secures the ${escapeHtml(P.name)} to the floor.`, "You secure the external bolts.");
+        P.constructionState = PAConstruction.Unwired;
+        didSomething = true;
+      }
+      break;
+    case PAConstruction.Unwired:
+      if (W.toolBehaviour === "wrench") {
+        W.playToolSound(P, 75);
+        P.anchored = false;
+        msg(`detaches the ${escapeHtml(P.name)} from the floor.`, "You remove the external bolts.");
+        P.constructionState = PAConstruction.Unsecured;
+        didSomething = true;
+      } else if (W instanceof Stack && W.isType("/obj/item/stack/cable_coil")) {
+        if (W.use(1)) {
+          msg(`adds wires to the ${escapeHtml(P.name)}.`, "You add some wires.");
+          P.constructionState = PAConstruction.PanelOpen;
+          didSomething = true;
+        }
+      }
+      break;
+    case PAConstruction.PanelOpen:
+      // TODO:Shock user if its on?
+      if (W.toolBehaviour === "wirecutter") {
+        msg(`removes some wires from the ${escapeHtml(P.name)}.`, "You remove some wires.");
+        P.constructionState = PAConstruction.Unwired;
+        didSomething = true;
+      } else if (W.toolBehaviour === "screwdriver") {
+        msg(`closes the ${escapeHtml(P.name)}'s access panel.`, "You close the access panel.");
+        P.constructionState = PAConstruction.Complete;
+        didSomething = true;
+      }
+      break;
+    case PAConstruction.Complete:
+      if (W.toolBehaviour === "screwdriver") {
+        msg(`opens the ${escapeHtml(P.name)}'s access panel.`, "You open the access panel.");
+        P.constructionState = PAConstruction.PanelOpen;
+        didSomething = true;
+      }
+      break;
+  }
+  if (didSomething) {
+    user.changeNextMove(CLICK_CD_MELEE);
+    P.updateState();
+    P.updateIcon();
+  }
+  return didSomething;
+}
+
+/** particle_accelerator.dm: one of the six parts */
 export class PAPart extends Structure {
   override type = "/obj/structure/particle_accelerator";
-  construction = PA.Unsecured;
-  reference = "";
+  override anchored = false;
+  override density = true;
+  master: PAControl | null = null;
+  constructionState = PAConstruction.Unsecured;
+  reference: string | null = null;
   powered = false;
   strength: number | null = null;
-  master: PAControl | null = null;
-  fireDelay = 50;
-  lastShot = 0;
-  override initialize() {
-    super.initialize();
-    if (this.anchored) this.construction = PA.Unwired;
-    this.updateIcon();
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    const line = PA_EXAMINE[this.constructionState];
+    if (line) l.push(line);
+    // simple_rotation's ExamineMessage
+    l.push("<span class='notice'>Alt-click to rotate it clockwise.</span>");
+    return l;
   }
-  override updateIconState() {
-    const r = this.reference || this.iconState;
-    this.iconState = this.construction <= PA.Unwired ? r : this.construction === PA.PanelOpen ? `${r}w` : this.powered ? `${r}p${this.strength}` : `${r}c`;
+
+  override destroy() {
+    this.constructionState = PAConstruction.Unsecured;
+    if (this.master) {
+      this.master.connectedParts = this.master.connectedParts.filter((p) => p !== this);
+      this.master.assembled = false;
+      this.master = null;
+    }
+    super.destroy();
   }
-  panelChanged() {
-    this.updateIcon();
-    this.master?.updateState();
-  }
-  override async attackBy(item: Item, user: Mob) {
-    if (await paConstruct(this, item, user)) return true;
-    return super.attackBy(item, user);
+
+  /** simple_rotation (ROTATION_ALTCLICK | ROTATION_CLOCKWISE | ROTATION_COUNTERCLOCKWISE | ROTATION_VERBS) */
+  rotate(user: Mob, rotation: Rotation) {
+    // default_can_be_rotated, then default_can_user_rotate
+    if (this.anchored || !(user instanceof Living) || !user.canUseTopic(this, true, true)) return;
+    this.dir = turnDir(this.dir, rotation === Rotation.Clockwise ? 90 : -90);
+    user.toChat(`<span class='notice'>You rotate ${escapeHtml(this.name)}.</span>`);
   }
   override altClick(user: Mob) {
-    if (this.anchored) return user.toChat("<span class='warning'>It is fastened to the floor!</span>"), true;
-    this.dir = turnCW(this.dir);
+    this.rotate(user, Rotation.Clockwise);
     return true;
   }
-  override onLocChanged(old: Atom | null) {
-    super.onLocChanged(old);
+  contextVerbs() {
+    return [
+      { name: "rotcw", label: "Rotate Clockwise" },
+      { name: "rotccw", label: "Rotate Counter-Clockwise" },
+    ];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "rotcw") this.rotate(user, Rotation.Clockwise);
+    else if (name === "rotccw") this.rotate(user, Rotation.CounterClockwise);
+  }
+
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (paAttackBy(this, W, user)) return true;
+    return super.attackBy(W, user, params);
+  }
+
+  override deconstruct(_disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) world.spawn("/obj/item/stack/sheet/metal", this.loc, { amount: 5 });
+    this.qdel();
+  }
+
+  /** Move(): moving a part of a running accelerator shuts it down */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
     if (this.master?.active) {
       this.master.togglePower(null);
       investigateLog(this, "was moved whilst active; it <font color='red'>powered down</font>.", InvestigateSubject.Singulo);
     }
   }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (PA_NAMES[this.construction]) l.push(PA_NAMES[this.construction]);
-    return l;
-  }
-  override qdel() {
-    if (this.master) {
-      this.master.parts = this.master.parts.filter((p) => p !== this);
-      this.master.assembled = false;
+
+  override updateIconState() {
+    switch (this.constructionState) {
+      case PAConstruction.Unsecured:
+      case PAConstruction.Unwired:
+        this.iconState = `${this.reference ?? ""}`;
+        break;
+      case PAConstruction.PanelOpen:
+        this.iconState = `${this.reference ?? ""}w`;
+        break;
+      case PAConstruction.Complete:
+        this.iconState = this.powered ? `${this.reference ?? ""}p${this.strength ?? ""}` : `${this.reference ?? ""}c`;
+        break;
     }
-    super.qdel();
   }
-  /** Particle emitters only: fire a particle down the line */
-  emitParticle(strength: number) {
-    if (this.lastShot && this.lastShot + this.fireDelay > world.time) return false;
-    this.lastShot = world.time;
-    const t = this.getTurf();
-    if (!t) return false;
-    const kind = ["/obj/effect/accelerated_particle/weak", "/obj/effect/accelerated_particle", "/obj/effect/accelerated_particle/strong", "/obj/effect/accelerated_particle/powerful"][strength] ?? "/obj/effect/accelerated_particle";
-    const p = world.spawn<AcceleratedParticle>(kind, t);
-    p.dir = this.dir;
-    p.launch();
+
+  updateState() {
+    this.master?.updateState();
+  }
+
+  connectMaster(O: PAControl) {
+    if (O.dir !== this.dir) return false;
+    this.master = O;
     return true;
   }
 }
 
+/** particle_emitter.dm: the three that fire */
+export class PAEmitter extends PAPart {
+  override type = "/obj/structure/particle_accelerator/particle_emitter";
+  fireDelay = 50;
+  lastShot = 0;
+
+  setDelay(delay: number) {
+    if (delay < 0) return false;
+    this.fireDelay = delay;
+    return true;
+  }
+
+  emitParticle(strength = 0) {
+    if (this.lastShot + this.fireDelay > world.time) return false;
+    this.lastShot = world.time;
+    const T = this.getTurf();
+    const P = world.spawn<AcceleratedParticle>(PARTICLE_BY_STRENGTH[strength], T);
+    P.dir = this.dir;
+    return true;
+  }
+}
+const PARTICLE_BY_STRENGTH = ["/obj/effect/accelerated_particle/weak", "/obj/effect/accelerated_particle", "/obj/effect/accelerated_particle/strong", "/obj/effect/accelerated_particle/powerful"] as const;
+
+/** wires/particle_accelerator.dm */
+class PAControlWires extends Wires {
+  override holderType = "/obj/machinery/particle_accelerator/control_box";
+  override properName = "Particle Accelerator";
+  constructor(private readonly C: PAControl) {
+    super(C, [WIRE_POWER, WIRE_STRENGTH, WIRE_LIMIT, WIRE_INTERFACE]);
+    this.addDuds(2);
+    this.setup();
+  }
+  override interactable(_user: Mob) {
+    return this.C.constructionState === PAConstruction.PanelOpen;
+  }
+  override onPulse(wire: string, user: Mob | null) {
+    const C = this.C;
+    switch (wire) {
+      case WIRE_POWER:
+        C.togglePower(user);
+        break;
+      case WIRE_STRENGTH:
+        C.addStrength(user);
+        break;
+      case WIRE_INTERFACE:
+        C.interfaceControl = !C.interfaceControl;
+        break;
+      case WIRE_LIMIT:
+        C.visibleMessage(`<b>${escapeHtml(C.name)}</b> makes a large whirring noise.`);
+        break;
+    }
+  }
+  override onCut(wire: string, mend: boolean, user: Mob | null) {
+    const C = this.C;
+    switch (wire) {
+      case WIRE_POWER:
+        if (C.active === !mend) C.togglePower(user);
+        break;
+      case WIRE_STRENGTH:
+        for (let i = 1; i < 3; i++) C.removeStrength(user);
+        break;
+      case WIRE_INTERFACE:
+        if (!mend) C.interfaceControl = false;
+        break;
+      case WIRE_LIMIT:
+        C.strengthUpperLimit = mend ? 2 : 3;
+        if (C.strengthUpperLimit < C.strength) C.removeStrength(user);
+        break;
+    }
+  }
+  /** to prevent singulo from pulsing wires */
+  override empPulse() {}
+}
+
+/** particle_control.dm: the control console */
 export class PAControl extends Machinery implements UIHost {
   override type = "/obj/machinery/particle_accelerator/control_box";
-  /** blob_act() */
-  override blobAct() {
-    if (prob(50)) this.qdel();
-    return undefined;
-  }
-  construction = PA.Unsecured;
-  reference = "control_box";
-  parts: PAPart[] = [];
+  override anchored = false;
+  override density = true;
+  override usePower = NO_POWER_USE;
+  override idlePowerUsage = 500;
+  override activePowerUsage = 10000;
+  uiKind = "browse";
+  uiSize: [number, number] = [420, 300];
+  strengthUpperLimit = 2;
+  interfaceControl = true;
+  connectedParts: PAPart[] = [];
   assembled = false;
+  constructionState = PAConstruction.Unsecured;
   active = false;
   strength = 0;
-  strengthUpperLimit = 2;
-  uiKind = "pacontrol";
-  uiSize: [number, number] = [320, 220];
+  wires: PAControlWires | null = null;
+
   override initialize() {
     super.initialize();
-    this.usePower = NO_POWER_USE;
-    if (this.anchored) this.construction = PA.Unwired;
-    this.updateIcon();
+    this.wires = new PAControlWires(this);
+    this.connectedParts = [];
   }
-  override updateIconState() {
-    const r = this.reference;
-    if (this.construction <= PA.Unwired) this.iconState = r;
-    else if (this.construction === PA.PanelOpen) this.iconState = `${r}w`;
-    else this.iconState = this.active ? `${r}p${this.strength}` : this.stat & NOPOWER ? `${r}w` : `${r}c`;
+
+  override destroy() {
+    if (this.active) this.togglePower(null);
+    for (const part of this.connectedParts) part.master = null;
+    this.connectedParts = [];
+    this.wires?.destroy();
+    this.wires = null;
+    super.destroy();
   }
-  panelChanged() {
-    this.updateState();
-    this.updateIcon();
+
+  override multitoolAct(user: Mob, I: Item) {
+    super.multitoolAct(user, I);
+    if (this.constructionState === PAConstruction.PanelOpen) {
+      this.wires?.interact(user);
+      return true;
+    }
+    return false;
   }
+
   updateState() {
-    if (this.construction < PA.Complete) {
+    if (this.constructionState < PAConstruction.Complete) {
       this.usePower = NO_POWER_USE;
       this.assembled = false;
       this.active = false;
-      for (const p of this.parts) {
-        p.strength = null;
-        p.powered = false;
-        p.updateIcon();
+      for (const part of this.connectedParts) {
+        part.strength = null;
+        part.powered = false;
+        part.updateIcon();
       }
-      this.parts = [];
+      this.connectedParts = [];
       return;
     }
-    this.usePower = this.active ? ACTIVE_POWER_USE : IDLE_POWER_USE;
-    this.partScan();
+    if (!this.partScan()) {
+      this.usePower = IDLE_POWER_USE;
+      this.active = false;
+      this.connectedParts = [];
+    }
   }
-  override async attackBy(item: Item, user: Mob) {
-    if (await paConstruct(this, item, user)) return true;
-    return super.attackBy(item, user);
+
+  override updateIconState() {
+    if (this.active) this.iconState = "control_boxp1";
+    else if (this.usePower) this.iconState = this.assembled ? "control_boxp" : "ucontrol_boxp";
+    else {
+      switch (this.constructionState) {
+        case PAConstruction.Unsecured:
+        case PAConstruction.Unwired:
+          this.iconState = "control_box";
+          break;
+        case PAConstruction.PanelOpen:
+          this.iconState = "control_boxw";
+          break;
+        default:
+          this.iconState = "control_boxc";
+      }
+    }
   }
+
+  /** Topic() */
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "topic") return false;
+    if (this.stat & (BROKEN | NOPOWER) || !(user instanceof Living && user.canUseTopic(this, !(user instanceof Silicon)))) return false;
+    if (!this.interfaceControl) {
+      user.toChat("<span class='error'>ERROR: Request timed out. Check wire contacts.</span>");
+      return true;
+    }
+    if (params.close) {
+      closeUIFor(user, this);
+      return true;
+    }
+    if (params.togglep) {
+      if (!this.wires?.isCut(WIRE_POWER)) this.togglePower(user);
+    } else if (params.scan) this.partScan();
+    else if (params.strengthup) {
+      if (!this.wires?.isCut(WIRE_STRENGTH)) this.addStrength(user);
+    } else if (params.strengthdown) {
+      if (!this.wires?.isCut(WIRE_STRENGTH)) this.removeStrength(user);
+    }
+    this.updateUsrDialog();
+    this.updateIcon();
+    return true;
+  }
+
+  strengthChange() {
+    for (const part of this.connectedParts) {
+      part.strength = this.strength;
+      part.updateIcon();
+    }
+  }
+
+  private logStrength(change: "increased" | "decreased", color: string, usr: Mob | null) {
+    messageAdmins(`PA Control Computer ${change} to ${this.strength} by ${keyName(usr)} in ${areaCoord(this)}`);
+    log(LogCategory.Game, `PA Control Computer ${change} to ${this.strength} by ${keyName(usr)} in ${areaCoord(this)}`);
+    investigateLog(this, `${change} to <font color='${color}'>${this.strength}</font> by ${keyName(usr)} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
+  }
+  addStrength(usr: Mob | null) {
+    if (!this.assembled || this.strength >= this.strengthUpperLimit) return;
+    this.strength++;
+    this.strengthChange();
+    this.logStrength("increased", "red", usr);
+  }
+  removeStrength(usr: Mob | null) {
+    if (!this.assembled || this.strength <= 0) return;
+    this.strength--;
+    this.strengthChange();
+    this.logStrength("decreased", "green", usr);
+  }
+
   override powerChange() {
     super.powerChange();
-    if (this.stat & NOPOWER && this.active) this.togglePower(null);
+    if (this.stat & NOPOWER) {
+      this.active = false;
+      this.usePower = NO_POWER_USE;
+    } else if (!this.stat && this.constructionState === PAConstruction.Complete) this.usePower = IDLE_POWER_USE;
   }
+
   override process(seconds: number) {
     super.process(seconds);
     if (!this.active) return undefined;
     // a part is missing!
-    if (this.parts.length < 6 || this.parts.some((p) => p.destroyed)) {
+    if (this.connectedParts.length < 6) {
       investigateLog(this, "lost a connected part; It <font color='red'>powered down</font>.", InvestigateSubject.Singulo);
       this.togglePower(null);
+      this.updateIcon();
       return undefined;
     }
-    for (const p of this.parts) if (p.isType("/obj/structure/particle_accelerator/particle_emitter")) p.emitParticle(this.strength);
+    // emit some particles
+    for (const PE of this.connectedParts) if (PE instanceof PAEmitter) PE.emitParticle(this.strength);
     return undefined;
   }
+
   partScan(): boolean {
+    // turn() counts degrees anticlockwise, turnDir() clockwise
+    const ldir = turnDir(this.dir, 90);
+    const rdir = turnDir(this.dir, -90);
+    const odir = turnDir(this.dir, 180);
+    let T: Turf | null = this.loc?.isTurf() ? (this.loc as Turf) : null;
     this.assembled = false;
+    this.criticalMachine = false;
+    // locate() in orange(1, src)
     const here = this.getTurf();
-    if (!here) return false;
-    // find the fuel chamber next to us and line up with it
-    const fuel = [...world.turfsInRange(here, 1)].flatMap((t) => t.contents).find((c): c is PAPart => c instanceof PAPart && c.isType("/obj/structure/particle_accelerator/fuel_chamber"));
-    if (!fuel) return false;
-    this.dir = fuel.dir;
-    // Byond turn(dir, 90) is counterclockwise, so the original "rdir" is our CCW
-    const dir = this.dir, ldir = turnCW(dir), rdir = turnCCW(dir), odir = reverse(dir);
-    this.parts = [];
-    const check = (t: Turf | null, path: string) => {
-      const p = t?.contents.find((c): c is PAPart => c instanceof PAPart);
-      if (!p || !p.isType(path) || p.construction !== PA.Complete || p.dir !== this.dir) return false;
-      p.master = this;
-      this.parts.push(p);
-      return true;
-    };
-    let t = stepOf(here, rdir);
-    if (!check(t, "/obj/structure/particle_accelerator/fuel_chamber")) return false;
-    t = stepOf(t, odir);
-    if (!check(t, "/obj/structure/particle_accelerator/end_cap")) return false;
-    t = stepOf(stepOf(t, dir), dir);
-    if (!check(t, "/obj/structure/particle_accelerator/power_box")) return false;
-    t = stepOf(t, dir);
-    if (!check(t, "/obj/structure/particle_accelerator/particle_emitter/center")) return false;
-    t = stepOf(t, ldir);
-    if (!check(t, "/obj/structure/particle_accelerator/particle_emitter/left")) return false;
-    t = stepOf(stepOf(t, rdir), rdir);
-    if (!check(t, "/obj/structure/particle_accelerator/particle_emitter/right")) return false;
+    const F = here ? [...world.turfsInRange(here, 1)].flatMap((t) => t.contents).find((c) => c instanceof PAPart && c.isType("/obj/structure/particle_accelerator/fuel_chamber")) : undefined;
+    if (!F) return false;
+    this.dir = F.dir;
+    const dir = this.dir;
+    this.connectedParts = [];
+    T = stepOf(T, rdir);
+    if (!this.checkPart(T, "/obj/structure/particle_accelerator/fuel_chamber")) return false;
+    T = stepOf(T, odir);
+    if (!this.checkPart(T, "/obj/structure/particle_accelerator/end_cap")) return false;
+    T = stepOf(stepOf(T, dir), dir);
+    if (!this.checkPart(T, "/obj/structure/particle_accelerator/power_box")) return false;
+    T = stepOf(T, dir);
+    if (!this.checkPart(T, "/obj/structure/particle_accelerator/particle_emitter/center")) return false;
+    T = stepOf(T, ldir);
+    if (!this.checkPart(T, "/obj/structure/particle_accelerator/particle_emitter/left")) return false;
+    T = stepOf(stepOf(T, rdir), rdir);
+    if (!this.checkPart(T, "/obj/structure/particle_accelerator/particle_emitter/right")) return false;
     this.assembled = true;
+    // Only counts if the PA is actually assembled.
+    this.criticalMachine = true;
     return true;
   }
-  togglePower(user: Mob | null) {
+
+  checkPart(T: Turf | null, type: string) {
+    const PA = T?.contents.find((c): c is PAPart => c instanceof PAPart);
+    if (PA?.isType(type) && PA.constructionState === PAConstruction.Complete && PA.connectMaster(this)) {
+      this.connectedParts.push(PA);
+      return true;
+    }
+    return false;
+  }
+
+  togglePower(usr: Mob | null) {
     this.active = !this.active;
-    const who = user ? keyName(user) : "outside forces";
+    const who = usr ? keyName(usr) : "outside forces";
     investigateLog(this, `turned ${this.active ? "<font color='green'>ON</font>" : "<font color='red'>OFF</font>"} by ${who} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
     messageAdmins(`PA Control Computer turned ${this.active ? "ON" : "OFF"} by ${who} in ${areaCoord(this)}`);
     log(LogCategory.Game, `PA Control Computer turned ${this.active ? "ON" : "OFF"} by ${who} at ${areaCoord(this)}`);
     this.usePower = this.active ? ACTIVE_POWER_USE : IDLE_POWER_USE;
-    for (const p of this.parts) {
-      p.strength = this.active ? this.strength : null;
-      p.powered = this.active;
-      p.updateIcon();
+    for (const part of this.connectedParts) {
+      part.strength = this.active ? this.strength : null;
+      part.powered = this.active;
+      part.updateIcon();
     }
-    this.updateIcon();
-    updateUIs(this);
+    return true;
   }
-  setStrength(s: number, user: Mob) {
-    if (!this.assembled) return;
-    const old = this.strength;
-    this.strength = Math.max(0, Math.min(this.strengthUpperLimit, s));
-    if (this.strength !== old) {
-      const change = this.strength > old ? "increased" : "decreased";
-      messageAdmins(`PA Control Computer ${change} to ${this.strength} by ${keyName(user)} in ${areaCoord(this)}`);
-      log(LogCategory.Game, `PA Control Computer ${change} to ${this.strength} by ${keyName(user)} in ${areaCoord(this)}`);
-      investigateLog(this, `${change} to <font color='${this.strength > old ? "red" : "green"}'>${this.strength}</font> by ${keyName(user)} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
-    }
-    for (const p of this.parts) {
-      if (p.powered) p.strength = this.strength;
-      p.updateIcon();
-    }
-    this.updateIcon();
-  }
+
+  /** ui_interact(): the wires through an open panel, the console once it's finished */
   override attackHand(user: Mob) {
-    if (this.construction !== PA.Complete) return false;
+    if (this.constructionState === PAConstruction.PanelOpen) {
+      this.wires?.interact(user);
+      return true;
+    }
+    if (this.constructionState !== PAConstruction.Complete) return false;
+    if ((dist(this, user) > 1 || this.stat & (BROKEN | NOPOWER)) && !(user instanceof Silicon)) {
+      closeUIFor(user, this);
+      return true;
+    }
     openUI(user, this);
     return true;
   }
-  override emagAct(user: Mob | null) {
-    if (this.emagged) return false;
-    this.emagged = true;
-    this.strengthUpperLimit = 3;
-    user?.toChat(`<span class='warning'>You short out ${escapeHtml(this.name)}'s safety limiter.</span>`);
-    return true;
+  uiTitle() {
+    return this.name;
   }
-  uiData() {
-    return { assembled: this.assembled, active: this.active, strength: this.strength, max: this.strengthUpperLimit, powered: !(this.stat & (NOPOWER | BROKEN)) };
+  uiData(_user: Mob) {
+    const link = (href: Record<string, number>, label: string) => `<a href='#' data-act='topic' data-p='${escapeHtml(JSON.stringify(href))}'>${label}</a>`;
+    let dat = "";
+    dat += `${link({ close: 1 }, "Close")}<BR><BR>`;
+    dat += "<h3>Status</h3>";
+    if (!this.assembled) {
+      dat += "Unable to detect all parts!<BR>";
+      dat += `${link({ scan: 1 }, "Run Scan")}<BR><BR>`;
+    } else {
+      dat += "All parts in place.<BR><BR>";
+      dat += "Power:";
+      dat += this.active ? "On<BR>" : "Off <BR>";
+      dat += `${link({ togglep: 1 }, "Toggle Power")}<BR><BR>`;
+      dat += `Particle Strength: ${this.strength} `;
+      dat += `${link({ strengthdown: 1 }, "--")}|${link({ strengthup: 1 }, "++")}<BR><BR>`;
+    }
+    return { html: dat };
   }
-  uiAct(user: Mob, action: string) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    if (action === "power") {
-      if (!this.assembled && !this.active) return false;
-      this.togglePower(user);
-    } else if (action === "scan") this.partScan();
-    else if (action === "add") this.setStrength(this.strength + 1, user);
-    else if (action === "remove") this.setStrength(this.strength - 1, user);
-    else return false;
-    return true;
-  }
+
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (PA_NAMES[this.construction]) l.push(PA_NAMES[this.construction]);
+    const line = PA_EXAMINE[this.constructionState];
+    if (line) l.push(line);
     return l;
+  }
+
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (paAttackBy(this, W, user)) return true;
+    return super.attackBy(W, user, params);
+  }
+
+  override blobAct() {
+    if (prob(50)) this.qdel();
+    return undefined;
   }
 }
 
+/** particle.dm */
 export class AcceleratedParticle extends Effect {
   override type = "/obj/effect/accelerated_particle";
+  override anchored = true;
+  override density = false;
   movementRange = 10;
   energy = 10;
   speed = 1;
-  launch() {
-    this.addTimer(() => this.tick(), 1);
+
+  override initialize() {
+    super.initialize();
+    this.addTimer(() => this.move(), 1);
   }
-  tick() {
-    if (this.destroyed) return;
-    const next = stepOf(this.getTurf(), this.dir);
-    if (!next) return this.qdel();
-    // Original Bump: hit whatever dense thing is in the way, then keep going (forceMove) like nothing happened
-    for (const c of [...next.contents]) if (c.density || c instanceof Singularity || c instanceof SingularityGen) this.hit(c);
-    if (this.destroyed) return;
-    this.forceMove(next);
-    for (const c of [...next.contents]) if (c instanceof Living) this.irradiate(c);
-    if (--this.movementRange <= 0) return this.qdel();
-    this.addTimer(() => this.tick(), this.speed);
+
+  override bump(A: Atom) {
+    if (A instanceof Living) this.toxmob(A);
+    else if (A instanceof SingularityGen) A.energy += this.energy;
+    else if (A instanceof Singularity) A.energy += this.energy;
+    else if (A instanceof Obj && A.isType("/obj/structure/blob")) {
+      A.takeDamage(this.energy * 0.6);
+      this.movementRange = 0;
+    }
+    return false;
   }
-  hit(a: Atom) {
-    if (a instanceof Living) this.irradiate(a);
-    else if (a instanceof SingularityGen) a.energy += this.energy;
-    else if (a instanceof Singularity) a.energy += this.energy;
-    else if (a.isType("/obj/structure/blob")) this.movementRange = 0;
+
+  override crossed(A: Movable, _oldLoc: Atom | null) {
+    if (A instanceof Living) this.toxmob(A);
   }
-  /** toxmob(): rad_act(energy*6) */
-  irradiate(m: Living) {
-    m.radAct(this.energy * 6);
-  }
+
   override exAct() {
     this.qdel();
+  }
+
+  singularityPull() {}
+
+  toxmob(M: Living) {
+    M.radAct(this.energy * 6);
+  }
+
+  /** move(): a blob sets the range to 0 before the decrement, so the particle never stops */
+  move() {
+    if (this.destroyed) return;
+    if (!this.step(this.dir, true)) this.forceMove(stepOf(this.getTurf(), this.dir));
+    this.movementRange--;
+    if (this.movementRange === 0) this.qdel();
+    else this.addTimer(() => this.move(), this.speed);
   }
 }
 
 // ======================= tesla =======================
 const TESLA_DEFAULT_POWER = 1738260;
 const TESLA_MINI_POWER = 869130;
-export const TESLA = { MOB_DAMAGE: 1, OBJ_DAMAGE: 2, MOB_STUN: 4, MACHINE_EXPLOSIVE: 8, ALLOW_DUPLICATES: 16 };
-const TESLA_ALL = 31;
-const TESLA_BLACKLIST = ["/obj/machinery/atmospherics", "/obj/machinery/power/emitter", "/obj/machinery/field/generator", "/mob/living/simple_animal", "/obj/machinery/particle_accelerator/control_box",
-  "/obj/structure/particle_accelerator", "/obj/machinery/field/containment", "/obj/structure/disposalpipe", "/obj/structure/disposaloutlet", "/obj/machinery/disposal/deliveryChute", "/obj/machinery/camera",
-  "/obj/structure/sign", "/obj/machinery/gateway", "/obj/structure/lattice", "/obj/structure/grille", "/obj/machinery/the_singularitygen/tesla", "/obj/structure/frame/machine", "/obj/machinery/power/terminal"];
-const beingShocked = new WeakSet<Atom>();
+/** Kept for the callers: the original tesla_flags bits */
+export const TESLA = { MACHINE_EXPLOSIVE: TESLA_MACHINE_EXPLOSIVE, ALLOW_DUPLICATES: TESLA_ALLOW_DUPLICATES, OBJ_DAMAGE: TESLA_OBJ_DAMAGE, MOB_DAMAGE: TESLA_MOB_DAMAGE, MOB_STUN: TESLA_MOB_STUN } as const;
+const THINGS_TO_SHOCK = ["/obj/machinery", "/mob/living", "/obj/structure"] as const;
+const BLACKLISTED_TESLA_TYPES = [
+  "/obj/machinery/atmospherics",
+  "/obj/machinery/power/emitter",
+  "/obj/machinery/field/generator",
+  "/mob/living/simple_animal",
+  "/obj/machinery/particle_accelerator/control_box",
+  "/obj/structure/particle_accelerator/fuel_chamber",
+  "/obj/structure/particle_accelerator/particle_emitter/center",
+  "/obj/structure/particle_accelerator/particle_emitter/left",
+  "/obj/structure/particle_accelerator/particle_emitter/right",
+  "/obj/structure/particle_accelerator/power_box",
+  "/obj/structure/particle_accelerator/end_cap",
+  "/obj/machinery/field/containment",
+  "/obj/structure/disposalpipe",
+  "/obj/structure/disposaloutlet",
+  "/obj/machinery/disposal/deliveryChute",
+  "/obj/machinery/camera",
+  "/obj/structure/sign",
+  "/obj/machinery/gateway",
+  "/obj/structure/lattice",
+  "/obj/structure/grille",
+  "/obj/machinery/the_singularitygen/tesla",
+  "/obj/structure/frame/machine",
+] as const;
 
-/** Original tesla_zap: arc to the most interesting thing nearby. Coils first, then rods, then people, then machines */
-export function teslaZap(source: Atom, range: number, power: number, flags = TESLA.MOB_DAMAGE | TESLA.OBJ_DAMAGE, shocked = new Set<Atom>()) {
-  if (power < 1000) return;
-  let best: Atom | null = null;
-  let bestDist = 0;
-  let tier = 99;
-  for (const a of world.inRange(source, range + 2)) {
-    if (a === source || (!(flags & TESLA.ALLOW_DUPLICATES) && shocked.has(a))) continue;
-    if (!(a instanceof Machinery || a instanceof Living || a instanceof Structure) || TESLA_BLACKLIST.some((p) => a.isType(p))) continue;
-    let d = dist(source, a);
-    let t: number;
-    if (a instanceof TeslaCoil) {
-      if (beingShocked.has(a)) continue;
-      t = 0;
-    } else if (a instanceof GroundingRod) {
-      t = 1;
-      d -= 2;
-    } else if (a instanceof Living) {
-      if (a.stat === Stat.Dead) continue;
-      t = 2;
-    } else if (a instanceof Machinery) {
-      if (beingShocked.has(a)) continue;
-      t = 3;
-    } else t = 4;
-    if (d > range || t > tier || (t === tier && d >= bestDist)) continue;
-    best = a;
-    bestDist = d;
-    tier = t;
-  }
-  if (!best || !world.lineOfSight(source.getTurf()!, best.getTurf()!)) return;
-  shocked.add(best);
-  beam(source, best, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5, Infinity);
-  best.playSound("sound/magic/lightningshock.ogg", 50, true);
-  world.events.emit("teslaZap", source, best, power);
-  if (best instanceof TeslaCoil || best instanceof GroundingRod) best.teslaAct(power, flags, shocked);
-  else if (best instanceof Living) {
-    const dmg = flags & TESLA.MOB_DAMAGE ? Math.min(Math.round(power / 600), 90) + rand(-5, 5) : 0;
-    if (dmg > 0) {
-      best.adjustFireLoss(dmg);
-      best.paralyze(flags & TESLA.MOB_STUN ? 100 : 40);
-      best.jitteriness += 20;
-      best.visibleMessage(`<span class='danger'>${escapeHtml(best.name)} was shocked by the lightning!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body!</span>", undefined, best);
+/** tesla_zap(): arc to the closest coil, else rod, else living thing, else machine, else blob, else structure, and
+ * return the direction it went (the source's own facing if nothing was hit). Bolts under 1000 do nothing */
+export function teslaZap(source: Atom, zapRange = 3, power: number, teslaFlags = TESLA_DEFAULT_FLAGS, shockedTargets: Set<Atom> = new Set()): number {
+  let ret = source.dir;
+  if (power < 1000) return ret;
+  let closestDist = 0;
+  let closestAtom: Atom | null = null;
+  let closestTeslaCoil: TeslaCoil | null = null;
+  let closestGroundingRod: GroundingRod | null = null;
+  let closestMob: Living | null = null;
+  let closestMachine: Machinery | null = null;
+  let closestStructure: Structure | null = null;
+  let closestBlob: Obj | null = null;
+  for (const A of world.oview(source, zapRange + 2)) {
+    if (!THINGS_TO_SHOCK.some((t) => A.isType(t)) || BLACKLISTED_TESLA_TYPES.some((t) => A.isType(t))) continue;
+    if (!(teslaFlags & TESLA_ALLOW_DUPLICATES) && shockedTargets.has(A)) continue;
+    if (A instanceof TeslaCoil) {
+      const d = dist(source, A);
+      if (d <= zapRange && (d < closestDist || !closestTeslaCoil) && !(A.objFlags & BEING_SHOCKED)) {
+        closestDist = d;
+        // we use both of these to save on istype and typecasting overhead later on
+        closestTeslaCoil = A;
+        closestAtom = A;
+      }
+    } else if (closestTeslaCoil) continue;
+    // no need checking these other things
+    else if (A instanceof GroundingRod) {
+      const d = dist(source, A) - 2;
+      if (d <= zapRange && (d < closestDist || !closestGroundingRod)) {
+        closestGroundingRod = A;
+        closestAtom = A;
+        closestDist = d;
+      }
+    } else if (closestGroundingRod) continue;
+    else if (A instanceof Living) {
+      const d = dist(source, A);
+      if (d <= zapRange && (d < closestDist || !closestMob) && A.stat !== Stat.Dead && !(A.flags1 & TESLA_IGNORE_1)) {
+        closestMob = A;
+        closestAtom = A;
+        closestDist = d;
+      }
+    } else if (closestMob) continue;
+    else if (A instanceof Machinery) {
+      const d = dist(source, A);
+      if (d <= zapRange && (d < closestDist || !closestMachine) && !(A.objFlags & BEING_SHOCKED)) {
+        closestMachine = A;
+        closestAtom = A;
+        closestDist = d;
+      }
+    } else if (A.isType("/obj/structure/blob")) {
+      // the original measures the blob and the structure against the (absent) coil, not their own kind
+      const B = A as Obj;
+      const d = dist(source, A);
+      if (d <= zapRange && (d < closestDist || !closestTeslaCoil) && !(B.objFlags & BEING_SHOCKED)) {
+        closestBlob = B;
+        closestAtom = A;
+        closestDist = d;
+      }
+    } else if (closestBlob) continue;
+    else if (A instanceof Structure) {
+      const d = dist(source, A);
+      if (d <= zapRange && (d < closestDist || !closestTeslaCoil) && !(A.objFlags & BEING_SHOCKED)) {
+        closestStructure = A;
+        closestAtom = A;
+        closestDist = d;
+      }
     }
-    teslaZap(best, 5, power / 1.5, flags, shocked);
-  } else {
-    // Machines and structures: bounce, and maybe get fried
-    beingShocked.add(best);
-    best.addTimer(() => beingShocked.delete(best!), 10);
-    teslaZap(best, 3, power / 2, flags, shocked);
-    if (best instanceof Machinery) world.events.emit("teslaShockMachine", best, flags);
-    if (best instanceof Machinery && flags & TESLA.MACHINE_EXPLOSIVE && prob(85)) {
-      const t = best.getTurf();
-      if (t) explosion(t, 1, 2, 4, 0, false);
-    } else if (best instanceof Machinery && flags & TESLA.OBJ_DAMAGE && power / 2000 > 5 && prob(5)) best.objBreak();
   }
+  // Alright, we've done our loop, now lets see if was anything interesting in range
+  if (closestAtom) {
+    beam(source, closestAtom, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5, Infinity);
+    if (!(teslaFlags & TESLA_ALLOW_DUPLICATES)) shockedTargets.add(closestAtom);
+    const zapdir = source.getTurf() && closestAtom.getTurf() ? dirTo(source.x, source.y, closestAtom.x, closestAtom.y) : 0;
+    if (zapdir) ret = zapdir;
+  }
+  if (closestTeslaCoil) closestTeslaCoil.teslaAct(power, teslaFlags, shockedTargets);
+  else if (closestGroundingRod) closestGroundingRod.teslaAct(power, teslaFlags, shockedTargets);
+  else if (closestMob) {
+    const shockDamage = teslaFlags & TESLA_MOB_DAMAGE ? Math.min(Math.round(power / 600), 90) + rand(-5, 5) : 0;
+    closestMob.electrocuteAct(shockDamage, source, 1, false, false, true, false, !!(teslaFlags & TESLA_MOB_STUN));
+    if (closestMob instanceof Silicon) {
+      if (teslaFlags & TESLA_MOB_STUN && teslaFlags & TESLA_MOB_DAMAGE) closestMob.empAct(2);
+      // metallic folks bounce it further
+      teslaZap(closestMob, 7, power / 1.5, teslaFlags, shockedTargets);
+    } else teslaZap(closestMob, 5, power / 1.5, teslaFlags, shockedTargets);
+  } else if (closestMachine) closestMachine.teslaAct(power, teslaFlags, shockedTargets);
+  else if (closestBlob) closestBlob.teslaAct(power, teslaFlags, shockedTargets);
+  else if (closestStructure) closestStructure.teslaAct(power, teslaFlags, shockedTargets);
+  return ret;
 }
+Obj.teslaZap = teslaZap;
 
 export class EnergyBall extends Singularity {
   override type = "/obj/singularity/energy_ball";
@@ -1096,10 +1421,11 @@ export class EnergyBall extends Singularity {
     this.handleEnergy();
     this.moveBall(4 + this.orbiting.length * 1.5);
     this.playSound("sound/magic/lightningbolt.ogg", 100, true);
-    teslaZap(this, 7, TESLA_DEFAULT_POWER, TESLA.MOB_DAMAGE);
+    // TRUE, which is TESLA_MACHINE_EXPLOSIVE
+    teslaZap(this, 7, TESLA_DEFAULT_POWER, TESLA_MACHINE_EXPLOSIVE);
     for (const b of this.orbiting) {
       const range = rand(1, Math.max(3, Math.min(this.orbiting.length, 7)));
-      teslaZap(b, range, (TESLA_MINI_POWER / 7) * range, TESLA_ALL);
+      teslaZap(b, range, (TESLA_MINI_POWER / 7) * range);
     }
     return undefined;
   }
@@ -1163,92 +1489,172 @@ export class EnergyBall extends Singularity {
   }
 }
 
+/** /datum/wires/tesla_coil: one wire, randomized, and pulsing it zaps */
+class TeslaCoilWires extends Wires {
+  override holderType = "/obj/machinery/power/tesla_coil";
+  // Only one wire don't need blueprints
+  override randomize = true;
+  constructor(private readonly C: TeslaCoil) {
+    super(C, [WIRE_ZAP]);
+    this.setup();
+  }
+  override onPulse(_wire: string) {
+    this.C.zap();
+  }
+}
+
+/** coil.dm: catches tesla bolts for power, a little money and research, and arcs on when pulsed */
 export class TeslaCoil extends PowerMachine {
   override type = "/obj/machinery/power/tesla_coil";
+  override anchored = false;
+  override density = true;
+  teslaFlags = TESLA_MOB_DAMAGE | TESLA_OBJ_DAMAGE;
   powerLoss = 2;
   inputPowerMultiplier = 1;
   zapCooldown = 100;
   lastZap = 0;
-  override panelOpen = false;
+  /** The icon state prefix: coil, or the research coil's rpcoil */
+  iconBase = "coil";
+  wires: TeslaCoilWires | null = null;
   override initialize() {
     super.initialize();
     this.usePower = NO_POWER_USE;
-    this.updateIcon();
+    this.wires = new TeslaCoilWires(this);
+  }
+  override destroy() {
+    this.wires?.destroy();
+    this.wires = null;
+    super.destroy();
+  }
+  /** RefreshParts(): capacitors raise the power and shorten the zap interval */
+  refreshParts() {
+    let powerMultiplier = 0;
+    this.zapCooldown = 100;
+    for (const C of Machinery.componentPartsOf(this)) {
+      if (!C.isType("/obj/item/stock_parts/capacitor")) continue;
+      const rating = Number(initial(C.type, "rating")) || 1;
+      powerMultiplier += rating;
+      this.zapCooldown -= rating * 20;
+    }
+    this.inputPowerMultiplier = powerMultiplier;
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (dist(this, user) <= 1 || user.isType("/mob/dead/observer")) l.push(`<span class='notice'>The status display reads: Power generation at <b>${this.inputPowerMultiplier * 100}%</b>.<br>Shock interval at <b>${this.zapCooldown * 0.1}</b> seconds.</span>`);
+    return l;
   }
   /** on_construction() */
   onConstruction() {
     if (this.anchored) this.connectToNetwork();
   }
-  override updateIconState() {
-    this.iconState = this.panelOpen ? `coil_open${this.anchored ? 1 : 0}` : `coil${this.anchored ? 1 : 0}`;
-  }
-  override async wrenchAct(user: Mob, tool: Item) {
-    if (!(await user.doAfter(20, this))) return true;
-    this.anchored = !this.anchored;
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
-    if (this.anchored) this.connectToNetwork();
-    else this.disconnectFromNetwork();
-    const T = this.getTurf();
-    if (T) updateCableIconsOnTurf(T);
-    this.updateIcon();
-    return true;
-  }
-  override screwdriverAct(user: Mob) {
-    this.panelOpen = !this.panelOpen;
-    user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance hatch of ${escapeHtml(this.name)}.</span>`);
-    this.updateIcon();
-    return true;
-  }
-  teslaAct(power: number, flags: number, shocked: Set<Atom>) {
-    if (!this.anchored || this.panelOpen) {
-      // Unanchored coils are just metal poles: bounce off
-      teslaZap(this, 3, power / 2, flags, shocked);
-      return;
+  /** default_unfasten_wrench(): the icon follows, and it joins or leaves the grid */
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20) {
+    const r = await super.defaultUnfastenWrench(user, I, time);
+    if (r === SUCCESSFUL_UNFASTEN) {
+      this.iconState = this.panelOpen ? `${this.iconBase}_open${this.anchored ? 1 : 0}` : `${this.iconBase}${this.anchored ? 1 : 0}`;
+      if (this.anchored) this.connectToNetwork();
+      else this.disconnectFromNetwork();
+      const T = this.getTurf();
+      if (T) updateCableIconsOnTurf(T);
     }
-    beingShocked.add(this);
-    const produced = this.powernet ? power / this.powerLoss : power;
-    this.addAvail(produced * this.inputPowerMultiplier);
-        teslaZap(this, 5, produced, flags, shocked);
-    world.events.emit("teslaCoilPower", this, produced);
-    this.addTimer(() => beingShocked.delete(this), 10);
+    return r;
   }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (dist(this, user) <= 1) l.push(`<span class='notice'>The status display reads: Power generation at <b>${this.inputPowerMultiplier * 100}%</b>.<br>Shock interval at <b>${this.zapCooldown / 10}</b> seconds.</span>`);
-    return l;
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    const a = this.anchored ? 1 : 0;
+    if (this.defaultDeconstructionScrewdriver(user, `${this.iconBase}_open${a}`, `${this.iconBase}${a}`, W)) return true;
+    if (await this.defaultUnfastenWrench(user, W)) return true;
+    if (this.defaultDeconstructionCrowbar(user, W)) return true;
+    if (isWireTool(W) && this.panelOpen) {
+      this.wires?.interact(user);
+      return true;
+    }
+    return super.attackBy(W, user, params);
+  }
+  override screwdriverAct() {
+    return false;
+  }
+  override crowbarAct() {
+    return false;
+  }
+  override async wrenchAct() {
+    return false;
+  }
+  /** What a bolt pays out to engineering and research, at most */
+  protected payoutCap = 1;
+  protected hitState = "coilhit";
+  /** tesla_act(): power for the grid (all of it when unconnected), the bolt passed on, and whoever's strapped on fried */
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    if (!this.anchored || this.panelOpen) return super.teslaAct(power, teslaFlags, shockedTargets);
+    this.objFlags |= BEING_SHOCKED;
+    // don't lose arc power when it's not connected to anything
+    const powerProduced = this.powernet ? power / this.powerLoss : power;
+    this.addAvail(powerProduced * this.inputPowerMultiplier);
+    this.flick(this.hitState);
+    this.playSound("sound/magic/lightningshock.ogg", 100, true, 5);
+    teslaZap(this, 5, powerProduced, teslaFlags, shockedTargets);
+    adjustDepartment(Department.Engineering, Math.min(powerProduced, this.payoutCap));
+    station.points += Math.min(powerProduced, this.payoutCap);
+    this.addTimer(() => this.resetShocked(), 10);
+    this.teslaBuckleCheck(power);
+  }
+  /** zap(): half the grid's power arcs out, on a cooldown */
+  zap() {
+    if (this.lastZap + this.zapCooldown > world.time || !this.powernet) return false;
+    this.lastZap = world.time;
+    const coeff = Math.max(20 - (this.inputPowerMultiplier - 1) * 3, 10);
+    const power = this.powernet.avail / 2;
+    this.addLoad(power);
+    this.playSound("sound/magic/lightningshock.ogg", 100, true, 5);
+    teslaZap(this, 10, power / (coeff / 2), this.teslaFlags);
+    this.teslaBuckleCheck(power / (coeff / 2));
+    return true;
   }
 }
 
-export class GroundingRod extends Machinery {
+/** The Tesla Corona Analyzer: loses more of the bolt, pays out more */
+export class ResearchTeslaCoil extends TeslaCoil {
+  override type = "/obj/machinery/power/tesla_coil/research";
+  override powerLoss = 20;
+  override iconBase = "rpcoil";
+  protected override payoutCap = 3;
+  protected override hitState = "rpcoilhit";
+}
+
+/** grounding_rod: soaks the bolts that come its way and keeps the energy ball from dusting people nearby */
+export class GroundingRod extends PowerMachine {
   override type = "/obj/machinery/power/grounding_rod";
-  override panelOpen = false;
+  override anchored = false;
+  override density = true;
   override initialize() {
     super.initialize();
     this.usePower = NO_POWER_USE;
-    this.updateIcon();
   }
-  override updateIconState() {
-    this.iconState = this.panelOpen ? `grounding_rod_open${this.anchored ? 1 : 0}` : `grounding_rod${this.anchored ? 1 : 0}`;
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20) {
+    const r = await super.defaultUnfastenWrench(user, I, time);
+    if (r === SUCCESSFUL_UNFASTEN) this.iconState = this.panelOpen ? `grounding_rod_open${this.anchored ? 1 : 0}` : `grounding_rod${this.anchored ? 1 : 0}`;
+    return r;
   }
-  override async wrenchAct(user: Mob, tool: Item) {
-    if (!(await user.doAfter(20, this))) return true;
-    this.anchored = !this.anchored;
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
-    this.updateIcon();
-    return true;
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    const a = this.anchored ? 1 : 0;
+    if (this.defaultDeconstructionScrewdriver(user, `grounding_rod_open${a}`, `grounding_rod${a}`, W)) return true;
+    if (await this.defaultUnfastenWrench(user, W)) return true;
+    if (this.defaultDeconstructionCrowbar(user, W)) return true;
+    return super.attackBy(W, user, params);
   }
-  override screwdriverAct(user: Mob) {
-    this.panelOpen = !this.panelOpen;
-    user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance hatch of ${escapeHtml(this.name)}.</span>`);
-    this.updateIcon();
-    return true;
+  override screwdriverAct() {
+    return false;
   }
-  /** Soaks the bolt. That's the whole job */
-  teslaAct(power: number, flags: number, shocked: Set<Atom>) {
-    if (this.anchored && !this.panelOpen) return;
-    teslaZap(this, 3, power / 2, flags, shocked);
+  override crowbarAct() {
+    return false;
+  }
+  override async wrenchAct() {
+    return false;
+  }
+  override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
+    if (this.anchored && !this.panelOpen) {
+      this.flick("grounding_rodhit");
+      this.teslaBuckleCheck(power);
+    } else super.teslaAct(power, teslaFlags, shockedTargets);
   }
 }
 
@@ -1267,9 +1673,11 @@ registerType("/obj/singularity", Singularity);
 registerType("/obj/singularity/energy_ball", EnergyBall);
 registerType("/obj/machinery/the_singularitygen", SingularityGen);
 registerType("/obj/structure/particle_accelerator", PAPart);
+registerType("/obj/structure/particle_accelerator/particle_emitter", PAEmitter);
 registerType("/obj/machinery/particle_accelerator/control_box", PAControl);
 registerType("/obj/effect/accelerated_particle", AcceleratedParticle);
 registerType("/obj/machinery/power/tesla_coil", TeslaCoil);
+registerType("/obj/machinery/power/tesla_coil/research", ResearchTeslaCoil);
 registerType("/obj/machinery/power/grounding_rod", GroundingRod);
 
 /** grille hitby(): a thrown object makes a powered grille arc a hundredth of the grid's supply, and draws more */

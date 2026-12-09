@@ -194,6 +194,14 @@ export class Item extends Obj {
   }
 
   /** throw_impact(): a hot item sets the living alight, and only bulky things push what they hit */
+  /** microwave_act(): cooked in a microwave (or on a grill, with none); a microwave gets a little dirtier.
+   * Returns what it turned into, if it turned into something */
+  microwaveAct(M: Atom | null): Item | null {
+    const mw = M as (Atom & { dirty?: number }) | null;
+    if (mw?.isType("/obj/machinery/microwave") && (mw.dirty ?? 0) < 100) mw.dirty = (mw.dirty ?? 0) + 1;
+    return null;
+  }
+
   override throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
     if (!hitAtom || hitAtom.destroyed) return false;
     world.events.emit("movableImpact", this, hitAtom, TT);

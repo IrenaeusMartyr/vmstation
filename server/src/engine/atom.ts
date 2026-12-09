@@ -26,6 +26,9 @@ export const PREVENT_CLICK_UNDER_1 = 1 << 11;
 /** HOLOGRAM_1: made by the holodeck */
 export const HOLOGRAM_1 = 1 << 12;
 
+/** TESLA_IGNORE_1: never targeted or hurt by tesla bolts */
+export const TESLA_IGNORE_1 = 1 << 13;
+
 export class Atom extends Datum {
   override type = "/atom";
 

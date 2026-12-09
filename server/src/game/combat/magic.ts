@@ -9,7 +9,8 @@
 import { getPolicy, PolicyKeyword } from "../policy";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, factionRef, type Mob } from "../../engine/mob";
+import { Stat, factionRef, Mob } from "../../engine/mob";
+import { antiMagicCheck } from "./anti_magic";
 import { Item, type AttackType } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
@@ -447,8 +448,15 @@ export class LightningBolt extends MagicBolt {
     super.fire(from, target, firer);
     if (firer) this.chain = beam(firer, this, `lightning${1 + Math.floor(Math.random() * 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
   }
-  override onHit() {
-    teslaZap(this, this.teslaRange, this.teslaPower, TESLA.MOB_DAMAGE | TESLA.MOB_STUN | TESLA.OBJ_DAMAGE);
+  teslaFlags = TESLA.MOB_DAMAGE | TESLA.MOB_STUN | TESLA.OBJ_DAMAGE;
+  override onHit(target: Atom) {
+    if (target instanceof Mob && antiMagicCheck(target)) {
+      this.visibleMessage(`<span class='warning'>${e(this.name)} fizzles on contact with ${e(target.name)}!</span>`);
+      this.chain?.end();
+      this.qdel();
+      return;
+    }
+    teslaZap(this, this.teslaRange, this.teslaPower, this.teslaFlags);
     this.chain?.end();
   }
   override onRange() {

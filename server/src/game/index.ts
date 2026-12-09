@@ -441,6 +441,7 @@ import "./items/swapper";
 import "./items/scrolls";
 import "./items/bscrystal";
 import "./combat/net_snare";
+import "./combat/tesla_projectile";
 import "./items/choice_beacons";
 import "./machinery/quantum_pad";
 import "./atmos/construction";
