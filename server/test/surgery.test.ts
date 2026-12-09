@@ -108,8 +108,8 @@ test("surgery steps", async () => {
   // advanced procedures: researched isn't enough, the operating computer next to the table has to sync them
   pat.unconscious(60000);
   pat.updateStat();
-  const R = (await import("../src/game/research/research")) as any;
-  R.station.researched.add("adv_surgery");
+  const { SSresearch } = await import("../src/game/research/techweb");
+  SSresearch.scienceTech.researchNodeId("adv_surgery", true, false, false);
   doc.zoneSelected = "head";
   pick = "Lobotomy";
   await click(tool("/obj/item/surgical_drapes"));

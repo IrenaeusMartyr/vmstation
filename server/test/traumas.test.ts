@@ -98,11 +98,11 @@ test("lobotomy", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const T = await import("../src/game/medical/traumas");
-  const R = await import("../src/game/research/research");
+  const { SSresearch } = await import("../src/game/research/techweb");
   await bootGame();
-  assert.ok(!R.researchedDesignIds().has("surgery_lobotomy"), "not known at roundstart");
-  R.station.researched.add("adv_surgery");
-  assert.ok(R.researchedDesignIds().has("surgery_lobotomy"));
+  assert.ok(!SSresearch.scienceTech.researchedDesigns.has("surgery_lobotomy"), "not known at roundstart");
+  SSresearch.scienceTech.researchNodeId("adv_surgery", true, false, false);
+  assert.ok(SSresearch.scienceTech.researchedDesigns.has("surgery_lobotomy"));
   const t = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
   const h = world.spawn<any>("/mob/living/carbon/human", t);
   h.toChat = () => {};

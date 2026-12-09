@@ -16,39 +16,50 @@ test("ORM and mining vendor", async () => {
   const orm = world.spawn<any>("/obj/machinery/mineral/ore_redemption", here);
   orm.powered = () => true;
   orm.allowed = () => true;
-  orm.storedMaterials = new Map();
+  const { getMaterialRef } = await import("../src/game/materials");
+  const mats = orm.remoteMats.matContainer;
+  assert.ok(mats && !orm.remoteMats.silo, "spawned after the map: local storage");
 
-  // Ore on the input side gets pulled in and smelted
+  // Ore on the input side gets pulled in and smelted, all of it (the pickup rate never counts)
   const iron = world.spawn<any>("/obj/item/stack/ore/iron", north);
   iron.amount = 10;
   const plasma = world.spawn<any>("/obj/item/stack/ore/plasma", north);
   plasma.amount = 10;
   orm.process();
   assert.ok(iron.destroyed && plasma.destroyed, "both smelted");
-  assert.equal(orm.storedMaterials.get("/datum/material/iron"), 10 * 2000);
+  assert.equal(mats.materials.get(getMaterialRef("/datum/material/iron")), 10 * 2000);
   assert.ok(orm.points > 0, "worth something");
+  // Ore by hand goes into the local material container like any stack: its materials, no points, no smelting bonus
+  const sand = world.spawn<any>("/obj/item/stack/ore/glass", here);
+  const h = world.spawn<any>("/mob/living/carbon/human", here);
+  h.putInHands(sand);
+  const ptsBefore = orm.points;
+  const glassBefore = mats.materials.get(getMaterialRef("/datum/material/glass"));
+  await orm.attackBy(sand, h);
+  assert.ok(sand.destroyed, "taken by the container");
+  assert.ok(mats.materials.get(getMaterialRef("/datum/material/glass")) > glassBefore);
+  assert.equal(orm.points, ptsBefore, "no points");
 
   // Claim the credits to a bank account
-  const h = world.spawn<any>("/mob/living/carbon/human", here);
   const acct = openAccount("Miner", "Shaft Miner");
   const id = { account: acct.id, registeredName: "Miner", access: [] };
   h.getIdCard = () => id;
   const pts = orm.points;
   const before = acct.balance;
-  orm.uiAct(h, "claim", {});
+  await orm.uiAct(h, "Claim", {});
   assert.equal(getAccount(acct.id)!.balance, before + pts, "paid into the account");
   assert.equal(orm.points, 0);
 
   // Release sheets out of the output side
-  orm.uiAct(h, "release", { path: "/datum/material/iron", amount: 3 });
+  await orm.uiAct(h, "Release", { id: "/datum/material/iron", sheets: 3 });
   const sheet = south.contents.find((c: any) => c.isType("/obj/item/stack/sheet/metal"));
   assert.ok(sheet && sheet.amount === 3, "three metal sheets out the south side");
 
-  // Alloys: plasteel from iron and plasma
+  // Alloys: plasteel from iron and plasma, from the smelter techweb
   const alloys = orm.uiData(h).alloys;
   const plasteel = alloys.find((a: any) => a.id === "plasteel");
   assert.ok(plasteel && plasteel.amount > 0, "plasteel possible");
-  orm.uiAct(h, "smelt", { id: plasteel.id, amount: 2 });
+  await orm.uiAct(h, "Smelt", { id: plasteel.id, sheets: 2 });
   assert.ok(south.contents.some((c: any) => c.isType("/obj/item/stack/sheet/plasteel")), "plasteel out");
 
   // The vendor charges the bank account

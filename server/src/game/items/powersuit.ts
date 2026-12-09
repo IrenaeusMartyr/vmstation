@@ -14,7 +14,8 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Human, type SlotName } from "../mobs/human";
 import { Cell, EnergyGun } from "../combat/weapons";
-import { addNode, addDesign, PROTOLATHE } from "../research/research";
+import { addProtolatheCategory } from "../research/production";
+import { Design, PROTOLATHE, SSresearch, TECHWEB_POINT_TYPE_GENERIC, TechwebNode } from "../research/techweb";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 
@@ -61,16 +62,27 @@ defineType(MODULE, "/obj/item", { name: "powersuit module", desc: "Goes in a pow
 for (const m of MODULES) defineType(`${MODULE}/${m.id}`, MODULE, { name: m.name, desc: m.desc });
 
 // The tech: needs advanced weapons, power and nanite bio research before you get to be iron man
-addNode({
-  id: "powersuits",
-  name: "Powersuits",
-  desc: "Modular, self-deploying combat suits. The peak of the research tree.",
-  prereqs: ["adv_weaponry", "adv_power", "nanite_bio"],
-  designs: ["powersuit_unit", ...MODULES.map((m) => `powersuit_${m.id}`)],
-  cost: 15000,
-});
-addDesign({ id: "powersuit_unit", name: "Powersuit Control Unit", buildType: PROTOLATHE, materials: { "/datum/material/iron": 20000, "/datum/material/glass": 5000, "/datum/material/silver": 6000, "/datum/material/gold": 4000, "/datum/material/titanium": 8000 }, buildPath: UNIT, category: ["Powersuits"] });
-for (const m of MODULES) addDesign({ id: `powersuit_${m.id}`, name: `Powersuit ${m.name}`, buildType: PROTOLATHE, materials: { "/datum/material/iron": 4000, "/datum/material/glass": 2000, "/datum/material/gold": 1500 }, buildPath: `${MODULE}/${m.id}`, category: ["Powersuits"] });
+const powersuitNode = new TechwebNode();
+powersuitNode.id = "powersuits";
+powersuitNode.displayName = "Powersuits";
+powersuitNode.description = "Modular, self-deploying combat suits. The peak of the research tree.";
+powersuitNode.prereqIds = ["adv_weaponry", "adv_power", "nanite_bio"];
+powersuitNode.designIds = ["powersuit_unit", ...MODULES.map((m) => `powersuit_${m.id}`)];
+powersuitNode.researchCosts = { [TECHWEB_POINT_TYPE_GENERIC]: 15000 };
+SSresearch.addNode(powersuitNode);
+addProtolatheCategory("Powersuits");
+function powersuitDesign(id: string, name: string, materials: Record<string, number>, buildPath: string) {
+  const D = new Design();
+  D.id = id;
+  D.name = name;
+  D.buildType = PROTOLATHE;
+  D.materials = materials;
+  D.buildPath = buildPath;
+  D.category = ["Powersuits"];
+  SSresearch.addDesign(D);
+}
+powersuitDesign("powersuit_unit", "Powersuit Control Unit", { "/datum/material/iron": 20000, "/datum/material/glass": 5000, "/datum/material/silver": 6000, "/datum/material/gold": 4000, "/datum/material/titanium": 8000 }, UNIT);
+for (const m of MODULES) powersuitDesign(`powersuit_${m.id}`, `Powersuit ${m.name}`, { "/datum/material/iron": 4000, "/datum/material/glass": 2000, "/datum/material/gold": 1500 }, `${MODULE}/${m.id}`);
 
 export class PowersuitModule extends Item {
   override type = MODULE;

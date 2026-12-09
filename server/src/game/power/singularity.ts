@@ -14,7 +14,7 @@ import { Silicon } from "../mobs/silicon";
 import { Wires, isWireTool, WIRE_ZAP, WIRE_POWER, WIRE_STRENGTH, WIRE_LIMIT, WIRE_INTERFACE } from "../wires";
 import { Stack } from "../items/items";
 import { adjustDepartment, Department } from "../economy";
-import { station } from "../research/research";
+import { SSresearch, TECHWEB_POINT_TYPE_DEFAULT } from "../research/techweb";
 import { transferFingerprints } from "../forensics";
 import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
@@ -1593,7 +1593,8 @@ export class TeslaCoil extends PowerMachine {
     this.playSound("sound/magic/lightningshock.ogg", 100, true, 5);
     teslaZap(this, 5, powerProduced, teslaFlags, shockedTargets);
     adjustDepartment(Department.Engineering, Math.min(powerProduced, this.payoutCap));
-    station.points += Math.min(powerProduced, this.payoutCap);
+    // linked_techweb: the science techweb
+    SSresearch.scienceTech.addPointType(TECHWEB_POINT_TYPE_DEFAULT, Math.min(powerProduced, this.payoutCap));
     this.addTimer(() => this.resetShocked(), 10);
     this.teslaBuckleCheck(power);
   }

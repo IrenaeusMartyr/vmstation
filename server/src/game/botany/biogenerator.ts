@@ -8,6 +8,7 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import type { DesignDisk } from "../research/disks";
 import { registerType } from "../../engine/registry";
 import { initial, resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { Machinery, BROKEN } from "../machinery/machinery";
@@ -147,11 +148,7 @@ export class Biogenerator extends Machinery implements UIHost {
       this.processing = true;
       void user.doAfter(10, this).then((ok) => {
         if (ok) {
-          const bp = (O as Item & { blueprints?: unknown[] }).blueprints ?? [];
-          for (const B of bp) {
-            const id = typeof B === "string" ? B : (resolvedVars(pathOf(B) ?? "").id as string | undefined);
-            if (id && bioDesigns().has(id)) this.storedResearch.add(id);
-          }
+          for (const B of (O as DesignDisk).blueprints) if (B && bioDesigns().has(B.id)) this.storedResearch.add(B.id);
         }
         this.processing = false;
       });

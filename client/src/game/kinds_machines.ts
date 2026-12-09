@@ -278,15 +278,28 @@ registerWindow("cargo", (c) => {
   );
 });
 
+// tgui ore_redemption_machine: the points to claim, the design disk, the materials to release and the alloys to smelt
 registerWindow("orm", (c) => {
   const d = c.data;
+  const count = (key: string) => {
+    const i = h("input", { type: "number", min: "1", max: "50", value: String(c.state[key] ?? 1), style: "width:48px" }) as HTMLInputElement;
+    i.addEventListener("change", () => (c.state[key] = Math.max(1, Math.min(50, Number(i.value) || 1))));
+    return i;
+  };
   c.body.append(
+    h("div", { class: "section" },
+      h("div", null, "This machine only accepts ore. Gibtonite and Slag are not accepted."),
+      h("div", { class: "row" }, `Current unclaimed points: ${d.unclaimedPoints} `, h("button", { onclick: () => c.act("Claim") }, "Claim"))),
     d.disconnected ? h("div", { class: "section bad" }, `Warning: ${d.disconnected}.`) : "",
-    h("div", { class: "section" }, `Unclaimed credits: ${d.points} `, h("button", { disabled: !d.card || !d.points, onclick: () => c.act("claim") }, d.card ? `Claim to ${d.card.name}'s account` : "No ID")),
+    h("div", { class: "section" },
+      d.hasDisk
+        ? h("div", null, h("button", { onclick: () => c.act("diskEject") }, "Eject"),
+          ...(d.diskDesigns as any[]).map((x) => h("div", { class: "row" }, `File ${x.index}: ${x.name} `, h("button", { disabled: !x.canupload, onclick: () => c.act("diskUpload", { design: x.index }) }, "Upload"))))
+        : h("button", { onclick: () => c.act("diskInsert") }, "Insert Disk")),
     h("div", { class: "section" }, h("h3", null, "Materials"),
-      ...d.sheets.map((s: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, `${s.name}: ${s.amount} sheets (${s.value} cr/ore)`), h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: 1 }) }, "1"), h("button", { disabled: s.amount < 5, onclick: () => c.act("release", { path: s.path, amount: 5 }) }, "5"), h("button", { disabled: !s.amount, onclick: () => c.act("release", { path: s.path, amount: 50 }) }, "Release")))),
+      ...(d.materials as any[]).map((m) => { const n = count(`m:${m.id}`); return h("div", { class: "row" }, h("span", { style: "flex:1;text-transform:capitalize" }, `${m.name}: ${m.amount} sheets${m.value ? ` (${m.value} points per ore)` : ""}`), n, h("button", { disabled: m.amount < 1, onclick: () => c.act("Release", { id: m.id, sheets: c.state[`m:${m.id}`] ?? 1 }) }, "Release")); })),
     h("div", { class: "section" }, h("h3", null, "Alloys"),
-      ...(d.alloys ?? []).map((a: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, `${a.name} (${a.amount} possible)`), h("button", { disabled: !a.amount, onclick: () => c.act("smelt", { id: a.id, amount: 1 }) }, "Smelt"), h("button", { disabled: a.amount < 5, onclick: () => c.act("smelt", { id: a.id, amount: 5 }) }, "x5")))),
+      ...((d.alloys ?? []) as any[]).map((a) => { const n = count(`a:${a.id}`); return h("div", { class: "row" }, h("span", { style: "flex:1" }, `${a.name}: ${a.amount}`), n, h("button", { disabled: a.amount < 1, onclick: () => c.act("Smelt", { id: a.id, sheets: c.state[`a:${a.id}`] ?? 1 }) }, "Smelt")); })),
   );
 });
 
@@ -295,33 +308,6 @@ registerWindow("miningvendor", (c) => {
   c.body.append(h("div", { class: "section" }, d.hasCard ? `Account balance: ${d.points} cr` : h("span", { class: "bad" }, "An ID with a registered account is required.")),
     h("div", { class: "section" }, h("b", null, "Equipment point cost list:")),
     ...d.prizes.map((p: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, p.name), h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { path: p.path }) }, `${p.cost} cr`))));
-});
-
-registerWindow("lathe", (c) => {
-  const d = c.data;
-  const cats = [...new Set((d.designs as any[]).map((x) => x.category))].sort();
-  const cur = (c.state.cat ??= cats[0]);
-  const q = h("input", { "data-key": "q", placeholder: "search", value: c.state.q ?? "" }) as HTMLInputElement;
-  q.addEventListener("input", () => { c.state.q = q.value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); });
-  const search = (c.state.q ?? "").toLowerCase();
-  c.body.append(
-    d.title ? h("div", { class: "statusDisplay" }, h("b", null, d.title)) : "",
-    h("div", { class: "section" }, h("h3", null, "Materials"), ...d.materials.map((m: any) => h("div", { class: "row" }, `${m.name}: ${m.sheets} sheets (${m.amount})`, h("button", { disabled: !m.sheets, onclick: () => c.act("eject", { id: m.id }) }, "Eject")))),
-    h("div", { class: "row" }, q, h("select", { onchange: (e: Event) => { c.state.cat = (e.target as HTMLSelectElement).value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, ...cats.map((k) => h("option", { value: k, selected: k === cur }, k)))),
-    d.busy ? h("div", { class: "dim" }, "Printing...") : "",
-    ...(d.designs as any[]).filter((x) => (search ? x.name.toLowerCase().includes(search) : x.category === cur)).map((x) => h("div", { class: "row" }, h("button", { disabled: !x.can, onclick: () => c.act("build", { id: x.id }) }, "Print"), h("button", { disabled: !x.can, onclick: () => c.act("build", { id: x.id, count: 5 }) }, "x5"), h("b", null, x.name), h("span", { class: "dim" }, x.cost))),
-  );
-});
-
-registerWindow("rnd", (c) => {
-  const d = c.data;
-  const tab = (c.state.tab ??= "available");
-  c.body.append(
-    h("div", { class: "row" }, h("b", null, `Research points: ${d.points}`), ...["available", "researched", "locked"].map((t) => h("button", { class: t === tab ? "selected" : "", onclick: () => { c.state.tab = t; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, t))),
-    ...(d.nodes as any[]).filter((n) => (tab === "available" ? n.available : tab === "researched" ? n.researched : !n.available && !n.researched)).map((n) => h("div", { class: "section" },
-      h("div", { class: "row" }, h("b", null, n.name), n.researched ? h("span", { class: "good" }, "Researched") : h("button", { disabled: !n.available || n.cost > d.points, onclick: () => c.act("research", { id: n.id }) }, `Research (${n.cost})`)),
-      h("div", { class: "dim" }, n.desc), h("div", { class: "dim", style: "font-size:10px" }, n.designs.join(", ")))),
-  );
 });
 
 // security.dm: citations (fines, paid with a holochip in hand), minor crimes and major crimes
@@ -981,14 +967,6 @@ registerWindow("atmoscontrol", (c) => {
   };
   c.body.append(h("div", { class: "section" }, h("h3", null, "Input"), d.input ? h("div", { class: "row" }, h("button", { class: d.input.on ? "selected" : "", onclick: () => c.act("input") }, d.input.on ? "Injecting" : "Off"), " Rate (L/s): ", num("rate", d.input.rate, "rate")) : h("div", { class: "bad" }, "No input injector found.")),
     h("div", { class: "section" }, h("h3", null, "Output"), d.output ? h("div", { class: "row" }, h("button", { class: d.output.on ? "selected" : "", onclick: () => c.act("output") }, d.output.on ? "Open" : "Closed"), " Max output pressure (kPa): ", num("pres", d.output.pressure, "pressure")) : h("div", { class: "bad" }, "No output vent found.")));
-});
-
-// r&d server controller
-registerWindow("rdservers", (c) => {
-  const d = c.data;
-  const t = h("table", { style: "width:100%" }, h("tr", null, h("th", null, "Server"), h("th", null, "Operating Temp"), h("th", null, "Status")));
-  for (const s of d.servers) t.append(h("tr", null, h("td", null, s.name), h("td", null, `${s.temp} K`), h("td", null, s.offline ? "Offline" : h("button", { class: s.disabled ? "" : "selected", onclick: () => c.act("toggle", { id: s.id }) }, s.disabled ? "Disabled" : "Online"))));
-  c.body.append(h("div", { class: "section" }, h("h3", null, "Connected Servers"), t), h("div", { class: "section" }, h("h3", null, "Research Log"), ...(d.log.length ? d.log.map((l: any) => h("div", null, `${l.name} (${l.cost}) - ${l.who} at ${l.where}`)) : [h("div", { class: "dim" }, "No history found.")])));
 });
 
 // The AI's airlock control (tgui ai_airlock.ract). A ui-button is only disabled when its state is "disabled",

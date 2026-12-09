@@ -18,7 +18,7 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
 import { NaniteProgram, TimerType, TIMER_NAMES, addNanites, naniteOf, cloudBackups, createBackup, naniteDesigns, relaySignal, relayComm } from "./nanites";
-import { researchedDesignIds } from "./research";
+import { SSresearch } from "./techweb";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 import { addFingerprint } from "../forensics";
 import { displayTimeText } from "../util";
@@ -80,7 +80,7 @@ export class NaniteProgramHub extends DiskHolder {
   override type = "/obj/machinery/nanite_program_hub";
   uiKind = "nanitehub";
   uiData() {
-    const have = researchedDesignIds();
+    const have = SSresearch.scienceTech.researchedDesigns;
     const cats: Record<string, { id: string; name: string; desc: string }[]> = {};
     for (const d of naniteDesigns.values()) if (have.has(d.id)) (cats[d.category] ??= []).push({ id: d.id, name: d.name, desc: d.desc });
     return { disk: this.disk ? { name: this.disk.name, program: this.disk.program?.name ?? null } : null, categories: cats };
@@ -90,7 +90,7 @@ export class NaniteProgramHub extends DiskHolder {
     if (!this.disk) return false;
     if (action === "download") {
       const d = naniteDesigns.get(String(params.id));
-      if (!d || !researchedDesignIds().has(d.id)) return false;
+      if (!d || !SSresearch.scienceTech.researchedDesigns.has(d.id)) return false;
       this.disk.setProgram(new NaniteProgram(d.program));
       this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
       return true;

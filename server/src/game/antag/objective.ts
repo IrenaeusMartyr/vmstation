@@ -27,6 +27,7 @@ import { pick, rand } from "../util";
 import { prompts } from "../input";
 import { MAX_MESSAGE_LEN } from "../speech";
 import { subtypesOf } from "../../engine/typetree";
+import { Techweb } from "../research/techweb";
 import { currentRoundState } from "../gamemodes/round_state";
 
 /** Where is_unique_objective() looks for duplicates: minds, antagonist datums or teams */
@@ -840,9 +841,9 @@ export class ContractObjective extends Objective {
 /** The space ninja's suit, which keeps the research nodes it downloads */
 const NINJA_SUIT = "/obj/item/clothing/suit/space/space_ninja";
 
-/** Anything holding downloaded research nodes */
+/** Anything holding downloaded research: the suit and tech disks */
 interface ResearchStore {
-  readonly storedResearch: ReadonlySet<string>;
+  readonly storedResearch: Techweb;
 }
 
 /** /datum/objective/download: research nodes, copied into the ninja suit (or onto tech disks) */
@@ -868,15 +869,20 @@ export class DownloadObjective extends Objective {
   }
 
   override checkCompletion(): boolean {
-    const checking = new Set<string>();
+    const checking = new Techweb();
     for (const owner of this.getOwners()) {
       const M = owner.current;
-      if (!(M instanceof Human) || M.stat === Stat.Dead) continue;
-      const suit = M.slots.wear_suit;
-      if (!suit?.isType(NINJA_SUIT) || !("storedResearch" in suit)) continue;
-      for (const id of (suit as Item & ResearchStore).storedResearch) checking.add(id);
+      if (!M) continue;
+      // Yeah if you get morphed and you eat a quantum tech disk with the RD's latest backup good on you soldier.
+      if (M instanceof Human && M.stat !== Stat.Dead) {
+        const suit = M.slots.wear_suit;
+        if (suit?.isType(NINJA_SUIT)) (suit as Item & ResearchStore).storedResearch.copyResearchTo(checking);
+      }
+      for (const TD of M.getAllContents()) if (TD.isType("/obj/item/disk/tech_disk")) (TD as Atom & ResearchStore).storedResearch.copyResearchTo(checking);
     }
-    return checking.size >= this.targetAmount;
+    const done = checking.researchedNodes.size >= this.targetAmount;
+    checking.destroy();
+    return done;
   }
 }
 

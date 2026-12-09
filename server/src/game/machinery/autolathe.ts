@@ -18,7 +18,8 @@ import { prob, clamp, rand } from "../util";
 import { prompts } from "../input";
 import { MaterialContainer, type MaterialKey } from "../components/material_container";
 import { getMaterialRef, materialsByCategory, setCustomMaterials, Material, MINERAL_MATERIAL_AMOUNT } from "../materials";
-import { allDesigns, designById, AUTOLATHE, type Design } from "../research/research";
+import { AUTOLATHE, autolatheTechweb, type Design, SSresearch, type Techweb } from "../research/techweb";
+import type { DesignDisk } from "../research/disks";
 import { resolvedVars } from "../../engine/typetree";
 import { Stack, newStack } from "../items/items";
 
@@ -113,8 +114,8 @@ export class Autolathe extends Machinery implements UIHost {
   busy = false;
   prodCoeff = 1;
   beingBuilt: Design | null = null;
-  /** stored_research: the autolathe's own techweb, design ids */
-  storedResearch = new Set<string>();
+  /** stored_research: /datum/techweb/specialized/autounlocking/autolathe */
+  storedResearch!: Techweb;
   matchingDesigns: Design[] = [];
   selectedCategory: string | null = null;
   screen = AutolatheMenu.Main;
@@ -124,8 +125,7 @@ export class Autolathe extends Machinery implements UIHost {
   override initialize() {
     super.initialize();
     this.wires = new AutolatheWires(this);
-    // /datum/techweb/specialized/autounlocking/autolathe: every autolathe design in the "initial" category
-    for (const D of allDesigns()) if (D.buildType & AUTOLATHE && D.category.includes("initial")) this.storedResearch.add(D.id);
+    this.storedResearch = autolatheTechweb();
     if (this.isType("/obj/machinery/autolathe/hacked")) this.adjustHacked(true);
   }
 
@@ -187,7 +187,7 @@ export class Autolathe extends Machinery implements UIHost {
       user.visibleMessage(`${escapeHtml(user.name)} begins to load \\the ${escapeHtml(O.name)} in \\the ${escapeHtml(this.name)}...`, `You begin to load a design from \\the ${escapeHtml(O.name)}...`, "You hear the chatter of a floppy drive.");
       this.busy = true;
       return user.doAfter(14.4, this).then((ok) => {
-        if (ok) for (const B of (O as Item & { blueprints?: (string | null)[] }).blueprints ?? []) if (B && designById(B)) this.storedResearch.add(B);
+        if (ok) for (const B of (O as DesignDisk).blueprints) if (B) this.storedResearch.addDesign(B);
         this.busy = false;
         return true;
       });
@@ -219,9 +219,9 @@ export class Autolathe extends Machinery implements UIHost {
       if (params.search !== undefined) {
         this.matchingDesigns = [];
         const toSearch = String(params.to_search ?? "").toLowerCase();
-        for (const v of this.storedResearch) {
-          const D = designById(v);
-          if (D && D.name.toLowerCase().includes(toSearch)) this.matchingDesigns.push(D);
+        for (const v of this.storedResearch.researchedDesigns) {
+          const D = SSresearch.techwebDesignById(v);
+          if (D.name.toLowerCase().includes(toSearch)) this.matchingDesigns.push(D);
         }
       }
     } else user.toChat(`<span class="alert">The autolathe is busy. Please wait for completion of previous operation.</span>`);
@@ -233,10 +233,10 @@ export class Autolathe extends Machinery implements UIHost {
   /** href_list["make"]: false when it returns early from Topic() */
   private async make(user: Mob, id: string, multiplierParam: unknown): Promise<boolean> {
     // href protection
-    this.beingBuilt = this.storedResearch.has(id) ? designById(id) : null;
+    this.beingBuilt = this.storedResearch.isDesignResearchedId(id);
     const D = this.beingBuilt;
     if (!D) return false;
-    const isStack = isStackPath(D.buildPath);
+    const isStack = isStackPath(D.buildPath!);
     const parsed = Number(multiplierParam);
     const multiplier = clamp(Number.isFinite(parsed) ? parsed : 0, 1, 50);
     // stacks are unaffected by production coefficient
@@ -277,11 +277,11 @@ export class Autolathe extends Machinery implements UIHost {
     this.usePowerOnce(power);
     this.matContainer.useMaterials(materialsUsed);
     if (isStack) {
-      const N = newStack<Stack>(D.buildPath, A, multiplier);
+      const N = newStack<Stack>(D.buildPath!, A, multiplier);
       N.updateIcon();
     } else {
       for (let i = 1; i <= multiplier; i++) {
-        const newItem = world.spawn<Item>(D.buildPath, A);
+        const newItem = world.spawn<Item>(D.buildPath!, A);
         newItem.materials = { ...(newItem.materials ?? {}) };
         for (const [mat, n] of materialsUsed) {
           const M = getMaterialRef(mat);
@@ -356,11 +356,11 @@ export class Autolathe extends Machinery implements UIHost {
     let dat = this.link("Return to main menu", { menu: AutolatheMenu.Main });
     dat += `<div class='statusDisplay'><h3>Browsing ${escapeHtml(selectedCategory ?? "")}:</h3><br>`;
     dat += this.materialsPrintout();
-    for (const v of this.storedResearch) {
-      const D = designById(v);
-      if (!D || !selectedCategory || !D.category.includes(selectedCategory)) continue;
+    for (const v of this.storedResearch.researchedDesigns) {
+      const D = SSresearch.techwebDesignById(v);
+      if (!selectedCategory || !D.category?.includes(selectedCategory)) continue;
       dat += this.designLine(D);
-      if (isStackPath(D.buildPath)) dat += this.stackLinks(D);
+      if (isStackPath(D.buildPath!)) dat += this.stackLinks(D);
       else {
         if (!this.disabled && this.canBuild(D, 5)) dat += ` ${this.link("x5", { make: D.id, multiplier: 5 })}`;
         if (!this.disabled && this.canBuild(D, 10)) dat += ` ${this.link("x10", { make: D.id, multiplier: 10 })}`;
@@ -378,7 +378,7 @@ export class Autolathe extends Machinery implements UIHost {
     dat += this.materialsPrintout();
     for (const D of this.matchingDesigns) {
       dat += this.designLine(D);
-      if (isStackPath(D.buildPath)) dat += this.stackLinks(D);
+      if (isStackPath(D.buildPath!)) dat += this.stackLinks(D);
       dat += `${this.getDesignCost(D)}<br>`;
     }
     dat += "</div>";
@@ -395,7 +395,7 @@ export class Autolathe extends Machinery implements UIHost {
   /** can_build() */
   canBuild(D: Design, amount = 1) {
     if (D.makeReagents) return false;
-    const coeff = isStackPath(D.buildPath) ? 1 : this.prodCoeff;
+    const coeff = isStackPath(D.buildPath!) ? 1 : this.prodCoeff;
     const requiredMaterials = new Map<MaterialKey, number>();
     for (const [i, n] of Object.entries(D.materials)) requiredMaterials.set(i, n * coeff * amount);
     return this.matContainer.hasMaterials(requiredMaterials);
@@ -403,7 +403,7 @@ export class Autolathe extends Machinery implements UIHost {
 
   /** get_design_cost(): a category's cost runs into whatever follows it */
   getDesignCost(D: Design) {
-    const coeff = isStackPath(D.buildPath) ? 1 : this.prodCoeff;
+    const coeff = isStackPath(D.buildPath!) ? 1 : this.prodCoeff;
     let dat = "";
     for (const [i, n] of Object.entries(D.materials)) {
       if (isCategory(i)) dat += `${dmNum(n * coeff)} ${escapeHtml(i)}`;
@@ -438,49 +438,13 @@ export class Autolathe extends Machinery implements UIHost {
   /** adjust_hacked(): the "hacked" designs come and go with it */
   adjustHacked(state: boolean) {
     this.hacked = state;
-    for (const D of allDesigns()) {
-      if (D.buildType & AUTOLATHE && D.category.includes("hacked")) {
-        if (this.hacked) this.storedResearch.add(D.id);
-        else this.storedResearch.delete(D.id);
+    for (const D of SSresearch.techwebDesigns.values()) {
+      if (D.buildType & AUTOLATHE && D.category?.includes("hacked")) {
+        if (this.hacked) this.storedResearch.addDesign(D);
+        else this.storedResearch.removeDesign(D);
       }
     }
   }
 }
 
-/** /obj/item/disk/design_disk: room for a design or more, by id, to load into lathes */
-export class DesignDisk extends Item {
-  override type = "/obj/item/disk/design_disk";
-  blueprints: (string | null)[] = [];
-  maxBlueprints = 1;
-  override initialize() {
-    super.initialize();
-    this.pixelX = rand(-5, 5);
-    this.pixelY = rand(-5, 5);
-    for (let i = 0; i < this.maxBlueprints; i++) this.blueprints.push(null);
-  }
-}
-
-/** /obj/item/disk/design_disk/golem_shell: the Liberator's gift, the golem shell design */
-export class GolemShellDisk extends DesignDisk {
-  override type = "/obj/item/disk/design_disk/golem_shell";
-  override initialize() {
-    super.initialize();
-    this.blueprints[0] = String(resolvedVars("/datum/design/golem_shell").id);
-  }
-}
-
-/** /obj/item/disk/design_disk/modkit_disc: a unique kinetic accelerator modkit's design, from a necropolis chest */
-export class ModkitDisc extends DesignDisk {
-  override type = "/obj/item/disk/design_disk/modkit_disc";
-  modkitDesign: string | { $type: string } = "/datum/design/unique_modkit";
-  override initialize() {
-    super.initialize();
-    const path = typeof this.modkitDesign === "string" ? this.modkitDesign : this.modkitDesign.$type;
-    this.blueprints[0] = String(resolvedVars(path).id);
-  }
-}
-
 registerType("/obj/machinery/autolathe", Autolathe);
-registerType("/obj/item/disk/design_disk/modkit_disc", ModkitDisc);
-registerType("/obj/item/disk/design_disk", DesignDisk);
-registerType("/obj/item/disk/design_disk/golem_shell", GolemShellDisk);

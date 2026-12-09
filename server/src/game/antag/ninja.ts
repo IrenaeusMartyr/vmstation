@@ -31,7 +31,7 @@ import { getLine, theName } from "../util";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
-import { station } from "../research/research";
+import { Techweb } from "../research/techweb";
 import { AntagDatum, HijackStance, registerAntag } from "./antag";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { ActionCheck, actionChecksPass } from "../action";
@@ -76,7 +76,7 @@ export class NinjaSuit extends Clothing {
   affecting: Human | null = null;
   cell: Cell | null = null;
   /** The research copied out of consoles and servers */
-  storedResearch = new Set<string>();
+  storedResearch = new Techweb();
   energyKatana: EnergyKatana | null = null;
   nHood: Item | null = null;
   nShoes: Item | null = null;
@@ -627,8 +627,11 @@ function aiNotifyHack(M: Atom) {
 async function hackResearch(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): Promise<NinjaDrain> {
   H.toChat(`<span class='notice'>Hacking ${e(theName(A.name))}...</span>`);
   aiNotifyHack(A);
-  H.toChat("<span class='notice'>Copying files...</span>");
-  if ((await H.doAfter(S.sDelay, A)) && G.candrain && !A.destroyed) for (const id of station.researched) S.storedResearch.add(id);
+  const storedResearch = (A as Atom & { storedResearch?: Techweb | null }).storedResearch;
+  if (storedResearch) {
+    H.toChat("<span class='notice'>Copying files...</span>");
+    if ((await H.doAfter(S.sDelay, A)) && G.candrain && !A.destroyed) storedResearch.copyResearchTo(S.storedResearch);
+  }
   H.toChat("<span class='notice'>Data analyzed. Process finished.</span>");
   return NinjaDrain.RdHackFailed;
 }

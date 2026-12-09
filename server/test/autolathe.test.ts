@@ -26,8 +26,8 @@ test("autolathe", async () => {
   lathe.stat &= ~2;
   assert.equal(lathe.matContainer.maxAmount, 225000, "three matter bins");
   assert.equal(lathe.prodCoeff, 1);
-  assert.ok(lathe.storedResearch.has("crowbar") && lathe.storedResearch.has("tool_box"), "L29");
-  assert.ok(!lathe.storedResearch.has("rcd"), "not hacked");
+  assert.ok(lathe.storedResearch.researchedDesigns.has("crowbar") && lathe.storedResearch.researchedDesigns.has("tool_box"), "L29");
+  assert.ok(!lathe.storedResearch.researchedDesigns.has("rcd"), "not hacked");
 
   // Sheets go in on help intent; things not made of anything are turned away
   const hold = (path: string, amount?: number) => {
@@ -99,7 +99,7 @@ test("autolathe", async () => {
   lathe.panelOpen = true;
   const wires = lathe.wires!;
   wires.pulse(W.WIRE_HACK, h);
-  assert.ok(lathe.hacked && lathe.storedResearch.has("rcd"), "L102");
+  assert.ok(lathe.hacked && lathe.storedResearch.researchedDesigns.has("rcd"), "L102");
   wires.cut(W.WIRE_SHOCK, h);
   assert.ok(!lathe.shocked, "the duplicate WIRE_HACK case");
   wires.cut(W.WIRE_DISABLE, h);
@@ -111,19 +111,19 @@ test("autolathe", async () => {
   assert.ok(lathe.shocked, "L110");
   assert.deepEqual(wires.getStatus(), ["The red light is off.", "The blue light is on."]);
   await new Promise((r) => setTimeout(r, 6500));
-  assert.ok(!lathe.hacked && !lathe.storedResearch.has("rcd") && !lathe.shocked, "reset");
+  assert.ok(!lathe.hacked && !lathe.storedResearch.researchedDesigns.has("rcd") && !lathe.shocked, "reset");
   lathe.panelOpen = false;
 
   // A hacked autolathe starts hacked
   const hacked = world.spawn<any>("/obj/machinery/autolathe/hacked", spots[20]);
-  assert.ok(hacked.hacked && hacked.storedResearch.has("flamethrower"), "L118");
+  assert.ok(hacked.hacked && hacked.storedResearch.researchedDesigns.has("flamethrower"), "L118");
 
   // Design disks load their designs
   h.doAfter = async () => true;
   const disk = hold("/obj/item/disk/design_disk/golem_shell");
-  assert.deepEqual(disk.blueprints, ["golem"]);
+  assert.deepEqual(disk.blueprints.map((d: any) => d?.id), ["golem"]);
   await lathe.attackBy(disk, h);
-  assert.ok(lathe.storedResearch.has("golem"), "L124");
+  assert.ok(lathe.storedResearch.researchedDesigns.has("golem"), "L124");
 
   // The examine line
   const lines = lathe.examine(h);

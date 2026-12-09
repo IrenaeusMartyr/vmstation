@@ -22,7 +22,9 @@ import { explosion, empulse } from "../explosion";
 import { airOf, airUpdate } from "../atmos/air";
 import { fireProjectile, Grenade } from "../combat/weapons";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
-import { boostWithPath, boostableNodes, nodeVisible, station } from "./research";
+import { SSresearch, techwebItemBoostCheck, type Techweb } from "./techweb";
+import { RndMachine } from "./rdmachines";
+import type { Production } from "./production";
 import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
@@ -100,9 +102,8 @@ function shiftAir(t: Turf | null, energy: number, cap: number) {
   airUpdate(t);
 }
 
-export class Experimentor extends Machinery implements UIHost {
+export class Experimentor extends RndMachine implements UIHost {
   override type = "/obj/machinery/rnd/experimentor";
-  loaded: Item | null = null;
   recentlyExperimented = false;
   /** Malfunctions get rarer by this many percent */
   badThingCoeff = 0;
@@ -126,46 +127,47 @@ export class Experimentor extends Machinery implements UIHost {
     if (user.adjacent(this) || user.isType("/mob/dead/observer")) user.toChat(`<span class='notice'>The status display reads: Malfunction probability reduced by <b>${this.badThingCoeff}%</b>.<br>Cooldown interval between experiments at <b>${this.resetTime / 10}</b> seconds.</span>`);
     return out;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (user.intent === Intent.Harm || item.toolBehaviour === "screwdriver" || item.toolBehaviour === "crowbar") return super.attackBy(item, user);
-    if (this.loaded) return user.toChat(`<span class='warning'>${e(this.name)} is already loaded.</span>`), true;
-    if (!this.isOperational()) return user.toChat(`<span class='warning'>${e(this.name)} isn't working.</span>`), true;
-    // Only finished bombs count
-    if (item.isType("/obj/item/transfer_valve")) {
-      const tv = item as Item & { tankOne?: unknown; tankTwo?: unknown; attachedDevice?: unknown };
-      if (!tv.tankOne || !tv.tankTwo || !tv.attachedDevice) return user.toChat(`<span class='warning'>${e(item.name)} isn't complete.</span>`), true;
-    }
-    if (!user.transferItemTo(item, this)) return true;
-    this.loaded = item;
-    user.toChat(`<span class='notice'>You add ${e(item.name)} to the machine.</span>`);
-    world.fx({ kind: "flick", id: this.id, state: "h_lathe_load", duration: 1000 }, this);
-    updateUIs(this);
+  /** Insert_Item(): anything, off harm intent (checkCircumstances() is never called) */
+  override insertItem(O: Item, user: Mob) {
+    if (user.intent === Intent.Harm) return false;
+    if (!this.isInsertionReady(user)) return true;
+    if (!user.transferItemTo(O, this)) return true;
+    this.loadedItem = O;
+    user.toChat(`<span class='notice'>You add ${e(O.name)} to the machine.</span>`);
+    this.flick("h_lathe_load");
     return true;
   }
+  /** default_deconstruction_crowbar(): the item comes out first */
+  override defaultDeconstructionCrowbar(user: Mob, O: Item) {
+    if (O.isTool("crowbar")) this.ejectItem();
+    return super.defaultDeconstructionCrowbar(user, O);
+  }
   override attackHand(user: Mob) {
-    if (!this.isOperational()) return false;
     openUI(user, this);
     return true;
   }
   uiData() {
     const parts: string[] = [];
-    if (this.loaded) {
-      parts.push(`<b>Loaded Item:</b> ${e(this.loaded.name)}`);
+    if (!this.linkedConsole) parts.push(`<b>${link("search", "Scan for R&D Console")}</b>`);
+    if (this.loadedItem) {
+      parts.push(`<b>Loaded Item:</b> ${e(this.loadedItem.name)}`);
       const tests = [[POKE, "Poke"], [IRRADIATE, "Irradiate"], [GAS, "Gas"], [HEAT, "Burn"], [COLD, "Freeze"], [OBLITERATE, "Destroy"]] as const;
       parts.push(`<div>Available tests: ${tests.map(([n, l]) => `<b>${link("experiment", l, { n })}</b>`).join(" ")}</div>`);
-      if (this.loaded.isType("/obj/item/relic")) parts.push(`<b>${link("experiment", "Discover", { n: DISCOVER })}</b>`);
+      if (this.loadedItem.isType("/obj/item/relic")) parts.push(`<b>${link("experiment", "Discover", { n: DISCOVER })}</b>`);
       parts.push(`<b>${link("eject", "Eject")}</b>`);
-      const nodes = boostableNodes(this.loaded.type);
-      if (nodes.length) {
+      const listin = techwebItemBoostCheck(this.loadedItem.type);
+      if (listin) {
         const out = ["<b><font color='purple'>Research Boost Data:</font></b>"];
         const res = ["<b><font color='blue'>Already researched:</font></b>"];
         const boosted = ["<b><font color='red'>Already boosted:</font></b>"];
-        for (const n of nodes) {
-          const str = `<b>${e(n.name)}</b>`;
-          if (station.researched.has(n.id)) res.push(str);
-          else if (station.boosted.has(n.id)) boosted.push(str);
-          // The joy of discovery: hidden nodes stay hidden until they're found
-          if (nodeVisible(n)) out.push(str);
+        const sci = SSresearch.scienceTech;
+        for (const nodeId of listin.keys()) {
+          const N = SSresearch.techwebNodeById(nodeId);
+          const str = `<b>${e(N.displayName)}</b>`;
+          if (sci.researchedNodes.has(N.id!)) res.push(str);
+          else if (sci.boostedNodes.has(N.id!)) boosted.push(str);
+          // JOY OF DISCOVERY!
+          if (sci.visibleNodes.has(N.id!)) out.push(str);
         }
         parts.push(...out, ...boosted, ...res);
       }
@@ -173,34 +175,61 @@ export class Experimentor extends Machinery implements UIHost {
     return { html: `<center>${parts.join("<br>")}</center>` };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "search") {
+      const D = world.oview(this, 3).find((a) => a.isType("/obj/machinery/computer/rdconsole"));
+      if (D) this.linkedConsole = D as unknown as RndMachine["linkedConsole"];
+      updateUIs(this);
+      return true;
+    }
     if (action === "eject") {
       this.ejectItem();
       return true;
     }
     if (action !== "experiment") return false;
     if (this.recentlyExperimented) return user.toChat(`<span class='warning'>${e(this.name)} has been used too recently!</span>`), true;
-    if (!this.loaded) return user.toChat(`<span class='warning'>${e(this.name)} is not currently loaded!</span>`), true;
+    if (!this.loadedItem) return user.toChat(`<span class='warning'>${e(this.name)} is not currently loaded!</span>`), true;
     const n = Number(params.n);
     if (![...EXPERIMENTS, DISCOVER].includes(n)) return false;
-    const item = this.loaded;
+    const item = this.loadedItem;
     const type = n === DISCOVER ? (item.isType("/obj/item/relic") ? DISCOVER : FAIL) : reactionFor(item.type) === n ? n : FAIL;
-    this.experiment(type, item, user);
+    // a runtime part way through the experiment stops the Topic too
+    if (this.experiment(type, item, user) === false) return true;
     this.usePowerOnce(750);
-    if (type !== FAIL) for (const node of boostWithPath(item.type)) this.say(`Analysis complete: new research available in ${node.name}.`);
+    if (type !== FAIL) {
+      // pickweight() of node ids to point lists: any list for a weight is a type mismatch, and the Topic stops there
+      const nodes = techwebItemBoostCheck(item.type);
+      let total = 0;
+      for (const [id, w] of nodes ?? []) {
+        if (w) return true;
+        nodes!.set(id, 1 as never); // if(!L[item]) L[item] = 1, in the shared list
+        total += 1;
+      }
+      let picked: string | null = null;
+      let r = Math.floor(Math.random() * total) + 1;
+      for (const id of nodes?.keys() ?? []) {
+        r -= 1;
+        if (r <= 0) {
+          picked = id;
+          break;
+        }
+      }
+      const console = this.linkedConsole as (RndMachine["linkedConsole"] & { storedResearch: Techweb }) | null;
+      if (console) console.storedResearch.boostWithPath(SSresearch.techwebNodeById(picked ?? ""), item.type);
+    }
     return true;
   }
   /** Drops the loaded item next to us (or deletes it), or spits out a copy in clone mode */
   ejectItem(del = false) {
-    if (!this.loaded) return;
+    if (!this.loadedItem) return;
     const around = [...world.turfsInRange(this.getTurf()!, 1)].filter((t) => !t.density);
     if (this.cloneMode) {
-      this.visibleMessage(`<span class='notice'>A duplicate ${e(this.loaded.name)} pops out!</span>`);
-      world.spawn(this.loaded.type, pick(around.length ? around : [this.getTurf()!]));
+      this.visibleMessage(`<span class='notice'>A duplicate ${e(this.loadedItem.name)} pops out!</span>`);
+      world.spawn(this.loadedItem.type, pick(around.length ? around : [this.getTurf()!]));
       this.cloneMode = false;
       return;
     }
-    const item = this.loaded;
-    this.loaded = null;
+    const item = this.loadedItem;
+    this.loadedItem = null;
     item.forceMove(around.length ? pick(around) : this.getTurf());
     if (del) item.qdel();
     updateUIs(this);
@@ -217,7 +246,7 @@ export class Experimentor extends Machinery implements UIHost {
     messageAdmins(`Experimentor reaction: ${reaction} generated by ${keyName(user)} at ${areaCoord(t)}`);
     log(LogCategory.Game, `Experimentor reaction: ${reaction} generated by ${keyName(user)} in ${areaCoord(t)}`);
   }
-  experiment(exp: number, item: Item, user: Mob) {
+  experiment(exp: number, item: Item, user: Mob): boolean | void {
     this.recentlyExperimented = true;
     this.iconState = "h_lathe_wloop";
     const critical = CRITICAL.some((c) => item.isType(c));
@@ -271,7 +300,7 @@ export class Experimentor extends Machinery implements UIHost {
         const saved = item.name;
         this.ejectItem(true);
         const made = world.spawn<Item>(pickWeight(transformTargets()), this);
-        this.loaded = made;
+        this.loadedItem = made;
         this.visibleMessage(`<span class='warning'>${e(this.name)} malfunctions, transforming ${e(saved)} into ${e(made.name)}!</span>`);
         investigateLog(this, `Experimentor has transformed ${saved} into ${made.name}`, InvestigateSubject.Experimentor);
         this.ejectItem();
@@ -367,6 +396,14 @@ export class Experimentor extends Machinery implements UIHost {
     }
     if (exp === OBLITERATE) {
       this.visibleMessage(`<span class='warning'>${name} activates the crushing mechanism, ${name} is destroyed!</span>`);
+      const console = this.linkedConsole;
+      if (!console) return false; // linked_console.linked_lathe on nothing
+      const lathe = console.linkedLathe as Production | null;
+      if (lathe) {
+        const linkedMaterials = lathe.remoteMats.silo ? null : lathe.remoteMats.matContainer;
+        if (!linkedMaterials) return false; // the silo's container isn't the lathe's component
+        for (const [material, n] of Object.entries(item.materials ?? {})) linkedMaterials.insertAmountMat(Math.min(linkedMaterials.maxAmount - linkedMaterials.totalAmount, Number(n)), material);
+      }
       if (prob(LOW) && critical) {
         this.visibleMessage(`<span class='warning'>${e(this.name)}'s crushing mechanism slowly and smoothly descends, flattening the ${name}!</span>`);
         world.spawn("/obj/item/stack/sheet/plasteel", this.nearbyTurf());
@@ -395,7 +432,7 @@ export class Experimentor extends Machinery implements UIHost {
       this.ejectItem();
     }
     // Global malfunctions
-    if (prob(VERYLOW - this.badThingCoeff) && this.loaded) {
+    if (prob(VERYLOW - this.badThingCoeff) && this.loadedItem) {
       const g = 1 + Math.floor(Math.random() * 100);
       if (g < 15) {
         this.visibleMessage(`<span class='warning'>${e(this.name)}'s onboard detection system has malfunctioned!</span>`);
@@ -465,8 +502,8 @@ export class Experimentor extends Machinery implements UIHost {
     investigateLog(this, `Experimentor has made a cup of ${chem} coffee.`, InvestigateSubject.Experimentor);
   }
   override destroy() {
-    this.loaded?.forceMove(this.getTurf());
-    this.loaded = null;
+    this.loadedItem?.forceMove(this.getTurf());
+    this.loadedItem = null;
     super.destroy();
   }
 }

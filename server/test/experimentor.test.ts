@@ -8,7 +8,7 @@ test("experimentor", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const ex = await import("../src/game/research/experimentor");
-  const rs = await import("../src/game/research/research");
+  const { SSresearch } = await import("../src/game/research/techweb");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   let here: any = null;
@@ -27,32 +27,38 @@ test("experimentor", async () => {
   // Nothing goes wrong in this test
   exp.badThingCoeff = 100;
 
+  // Boosts go to the linked console's techweb: the experimentor finds one within three tiles
+  const rdc = world.spawn<any>("/obj/machinery/computer/rdconsole", at(4));
+  exp.uiAct(u, "search", {});
+  assert.equal(exp.linkedConsole, rdc, "linked");
+  const sci = SSresearch.scienceTech;
+
   // The wrong experiment fails and leaves the item alone
   const scalpel = world.spawn<any>("/obj/item/scalpel/alien", at(0));
   u.putInHands(scalpel);
   exp.attackBy(scalpel, u);
-  assert.equal(exp.loaded, scalpel, "loaded");
+  assert.equal(exp.loadedItem, scalpel, "loaded");
   const right = ex.reactionFor(scalpel.type);
   const wrong = right === ex.POKE ? ex.IRRADIATE : ex.POKE;
+  const alienNodes = [...SSresearch.techwebBoostItems.get(scalpel.type)!.keys()];
+  assert.ok(alienNodes.every((id) => sci.hiddenNodes.has(id)), "the alien nodes start hidden");
   exp.uiAct(u, "experiment", { n: wrong });
-  assert.ok(!rs.station.boosted.has("alien_bio"), "no boost from a failure");
+  assert.ok(alienNodes.every((id) => sci.hiddenNodes.has(id)), "no boost from a failure");
   // Too soon for another go
   exp.uiAct(u, "experiment", { n: right });
-  assert.ok(!rs.station.boosted.has("alien_bio"), "cooling down");
+  assert.ok(alienNodes.every((id) => sci.hiddenNodes.has(id)), "cooling down");
   exp.recentlyExperimented = false;
-  // The right one reveals hidden alien research
-  if (!exp.loaded) {
-    exp.loaded = scalpel;
+  // The right one reveals the hidden alien research (pickweight over its reveal-only entries)
+  if (!exp.loadedItem) {
+    exp.loadedItem = scalpel;
     scalpel.forceMove(exp);
   }
   exp.uiAct(u, "experiment", { n: right });
-  assert.ok(rs.station.boosted.has("alien_bio"), "alien biology boosted");
-  const node = rs.boostableNodes("/obj/item/scalpel/alien").find((n: any) => n.id === "alien_bio")!;
-  assert.ok(node.hidden && rs.nodeVisible(node), "and now visible on the console");
+  assert.equal(alienNodes.filter((id) => !sci.hiddenNodes.has(id)).length, 1, "one of its nodes, picked by weight, revealed");
 
   // Relics: discovering one gives it a power
   exp.recentlyExperimented = false;
-  if (exp.loaded) exp.ejectItem();
+  if (exp.loadedItem) exp.ejectItem();
   const relic = world.spawn<any>("/obj/item/relic", at(0));
   assert.ok(relic instanceof ex.Relic);
   u.putInHands(relic);
@@ -61,7 +67,7 @@ test("experimentor", async () => {
   exp.attackBy(relic, u);
   exp.uiAct(u, "experiment", { n: 7 });
   assert.ok(relic.revealed && relic.realProc && relic.name === relic.realName, "revealed");
-  assert.ok(!exp.loaded, "ejected");
+  assert.ok(!exp.loadedItem, "ejected");
   // A revealed relic does its thing, then needs a rest
   relic.forceMove(u);
   u.putInHands(relic);
@@ -71,10 +77,10 @@ test("experimentor", async () => {
 
   // A failed experiment can't boost anything either way
   exp.recentlyExperimented = false;
-  const before = rs.station.boosted.size;
+  const before = sci.boostedNodes.size;
   const wrench = world.spawn<any>("/obj/item/wrench", at(0));
   u.putInHands(wrench);
   exp.attackBy(wrench, u);
   exp.uiAct(u, "experiment", { n: ex.reactionFor(wrench.type) === ex.HEAT ? ex.COLD : ex.HEAT });
-  assert.equal(rs.station.boosted.size, before);
+  assert.equal(sci.boostedNodes.size, before);
 });

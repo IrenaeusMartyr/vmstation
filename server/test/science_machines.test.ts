@@ -9,7 +9,7 @@ test("doppler arrays and the smoke machine", async () => {
   const { world } = await import("../src/engine/world");
   const { EAST, WEST } = await import("@vmstation/shared");
   const sci = await import("../src/game/machinery/science_machines");
-  const { station } = await import("../src/game/research/research");
+  const { SSresearch } = await import("../src/game/research/techweb");
   const { explosion } = await import("../src/game/explosion");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -29,15 +29,15 @@ test("doppler arrays and the smoke machine", async () => {
   arr.stat &= ~1;
   arr.dir = EAST;
   const epicenter = world.turfAt(here.x + 40, here.y, here.z) as any;
-  const before = station.points;
+  const before = (SSresearch.scienceTech.researchPoints["General Research"] ?? 0);
   arr.senseExplosion(epicenter, 5, 10, 20, 0.1, 5, 10, 20);
   assert.equal(arr.messageLog.length, 1, "logged");
   assert.ok(arr.messageLog[0].includes(`grid (${epicenter.x},${epicenter.y})`));
-  assert.ok(station.points > before, "points for the bomb");
-  const after = station.points;
+  assert.ok((SSresearch.scienceTech.researchPoints["General Research"] ?? 0) > before, "points for the bomb");
+  const after = (SSresearch.scienceTech.researchPoints["General Research"] ?? 0);
   arr.nextAnnounce = 0;
   arr.senseExplosion(epicenter, 5, 10, 20, 0.1, 5, 10, 20);
-  assert.equal(station.points, after, "the same bomb twice is worth nothing");
+  assert.equal((SSresearch.scienceTech.researchPoints["General Research"] ?? 0), after, "the same bomb twice is worth nothing");
   // Facing away, it hears nothing
   arr.nextAnnounce = 0;
   arr.dir = WEST;

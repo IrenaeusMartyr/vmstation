@@ -79,8 +79,8 @@ test("surgery procedures", async () => {
   // Advanced surgeries: researched, then synced into the operating computer beside the table
   const realRandom = Math.random;
   Math.random = () => 0;
-  const R = (await import("../src/game/research/research")) as any;
-  for (const n of ["adv_surgery", "exp_surgery", "alien_surgery"]) R.station.researched.add(n);
+  const { SSresearch } = await import("../src/game/research/techweb");
+  for (const n of ["adv_surgery", "exp_surgery", "alien_surgery"]) SSresearch.scienceTech.researchNodeId(n, true, false, false);
   const comp = world.spawn<any>("/obj/machinery/computer/operating", floor.getStep(4) ?? floor.getStep(8));
   comp.syncSurgeries();
   const T = (await import("../src/game/medical/traumas")) as any;

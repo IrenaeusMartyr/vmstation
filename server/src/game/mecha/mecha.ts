@@ -26,7 +26,6 @@ import { airOf, airUpdate } from "../atmos/air";
 import { SSobj } from "../../controllers/subsystems";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { Lathe } from "../research/research";
 import { MechEquipment } from "./equipment_base";
 import { pick, prob, rand } from "../util";
 import { noGravity, movableSpacemove, getMovableSpacemoveBackup, pushOff } from "../mobs/spacemove";
@@ -1242,15 +1241,4 @@ world.events.on("humanAlerts", (h: Human, out: { id: string }[]) => {
   for (const a of (h as Human & { mechAlerts?: { id: string }[] }).mechAlerts ?? []) out.push(a);
 });
 
-/** The exosuit fabricator is a lathe that prints MECHFAB designs */
-export const MECHFAB = 16;
-export class ExosuitFabricator extends Lathe {
-  override type = "/obj/machinery/mecha_part_fabricator";
-  override initialize() {
-    super.initialize();
-    this.buildType = MECHFAB;
-  }
-}
-
 registerType("/obj/mecha", Mecha);
-registerType("/obj/machinery/mecha_part_fabricator", ExosuitFabricator);

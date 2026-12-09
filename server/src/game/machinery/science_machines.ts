@@ -10,7 +10,7 @@ import { registerType } from "../../engine/registry";
 import { dirTo, dirName, turnDir } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { openUI, type UIHost } from "../ui";
-import { station } from "../research/research";
+import { SSresearch, TECHWEB_BOMB_POINTCAP, TECHWEB_POINT_TYPE_DEFAULT, type Techweb } from "../research/techweb";
 import { departmentBudgets } from "../economy";
 import { HardsuitHelmet } from "../items/clothing_toggles";
 import { Reagents, REAGENTS } from "../reagents/holder";
@@ -21,10 +21,6 @@ import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
-const TECHWEB_BOMB_POINTCAP = 50000;
-/** The largest bomb the station has sold data on this round */
-export const bombResearch = { largest: 0 };
-world.events.on("roundStart", () => (bombResearch.largest = 0));
 
 // ---- the tachyon-doppler array ----
 export class DopplerArray extends Machinery implements UIHost {
@@ -110,35 +106,50 @@ export class DopplerArray extends Machinery implements UIHost {
 /** The research array: bomb data is worth points and money, but only the biggest bomb so far counts */
 export class ResearchDopplerArray extends DopplerArray {
   override type = "/obj/machinery/doppler_array/research";
+  linkedTechweb: Techweb | null = null;
+  // probably needs a way to ignore admin explosives later on
   override senseExplosion(epicenter: Turf, dev: number, heavy: number, light: number, took: number, origDev: number, origHeavy: number, origLight: number) {
     if (!super.senseExplosion(epicenter, dev, heavy, light, took, origDev, origHeavy, origLight)) return false;
-    if (!this.isType("/obj/machinery/doppler_array/research/science")) {
+    const T = this.linkedTechweb;
+    if (!T) {
       this.say("Warning: No linked research system!");
       return true;
     }
+    let pointGain = 0;
+    // The Point Calculator
     if (origLight < 10) {
       this.say("Explosion not large enough for research calculations.");
       return true;
-    }
-    let gain = origLight < 4500 ? (83300 * origLight) / (origLight + 3000) : TECHWEB_BOMB_POINTCAP;
-    if (gain <= bombResearch.largest) {
-      this.say("Data already captured. Aborting.");
-      return true;
-    }
-    if (gain <= TECHWEB_BOMB_POINTCAP || bombResearch.largest < TECHWEB_BOMB_POINTCAP) {
-      const old = bombResearch.largest;
-      bombResearch.largest = gain;
-      gain = Math.min(gain - old, TECHWEB_BOMB_POINTCAP);
+    } else if (origLight < 4500) pointGain = (83300 * origLight) / (origLight + 3000);
+    else pointGain = TECHWEB_BOMB_POINTCAP;
+    // The Point Capper
+    if (pointGain > T.largestBombValue) {
+      if (pointGain <= TECHWEB_BOMB_POINTCAP || T.largestBombValue < TECHWEB_BOMB_POINTCAP) {
+        const oldTechLargestBombValue = T.largestBombValue; // held so we can pull old before we do math
+        T.largestBombValue = pointGain;
+        pointGain -= oldTechLargestBombValue;
+        pointGain = Math.min(pointGain, TECHWEB_BOMB_POINTCAP);
+      } else {
+        T.largestBombValue = TECHWEB_BOMB_POINTCAP;
+        pointGain = 1000;
+      }
+      departmentBudgets.SCI += pointGain;
+      T.addPointType(TECHWEB_POINT_TYPE_DEFAULT, pointGain);
+      this.say(`Explosion details and mixture analyzed and sold to the highest bidder for $${pointGain}, with a reward of ${pointGain} points.`);
     } else {
-      bombResearch.largest = TECHWEB_BOMB_POINTCAP;
-      gain = 1000;
+      // you've made smaller bombs
+      this.say("Data already captured. Aborting.");
     }
-    gain = Math.round(gain);
-    departmentBudgets.SCI += gain;
-    station.points += gain;
-    this.say(`Explosion details and mixture analyzed and sold to the highest bidder for $${gain}, with a reward of ${gain} points.`);
-    log(LogCategory.Game, `A doppler array sold bomb data (light radius ${origLight}) for ${gain} points`);
     return true;
+  }
+}
+
+/** /obj/machinery/doppler_array/research/science: linked to the science techweb */
+export class ScienceDopplerArray extends ResearchDopplerArray {
+  override type = "/obj/machinery/doppler_array/research/science";
+  override initialize() {
+    super.initialize();
+    this.linkedTechweb = SSresearch.scienceTech;
   }
 }
 
@@ -267,4 +278,5 @@ export class SmokeMachine extends Machinery implements UIHost {
 
 registerType("/obj/machinery/doppler_array", DopplerArray);
 registerType("/obj/machinery/doppler_array/research", ResearchDopplerArray);
+registerType("/obj/machinery/doppler_array/research/science", ScienceDopplerArray);
 registerType("/obj/machinery/smoke_machine", SmokeMachine);

@@ -186,10 +186,10 @@ test("singularity + tesla engines", async () => {
   const rod = world.spawn<any>("/obj/machinery/power/grounding_rod", T(5, 4));
   rod.anchored = true;
   const victim = world.spawn<any>("/mob/living/carbon/human", T(2, 3));
-  const { station } = await import("../src/game/research/research");
-  const points = station.points;
+  const { SSresearch } = await import("../src/game/research/techweb");
+  const points = (SSresearch.scienceTech.researchPoints["General Research"] ?? 0);
   S.teslaZap(ball, 7, 1738260, S.TESLA.MOB_DAMAGE);
-  assert.equal(station.points, points + 1, "coil made a research point");
+  assert.equal((SSresearch.scienceTech.researchPoints["General Research"] ?? 0), points + 1, "coil made a research point");
   assert.equal(victim.getFireLoss(), 0, "victim spared, coil took the bolt");
   coil.qdel();
   rod.qdel();

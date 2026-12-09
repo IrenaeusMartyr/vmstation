@@ -21,7 +21,6 @@ import { getDamagedBodyparts } from "../mobs/bodyparts";
 import { Observer } from "../mobs/observer";
 import { Cell } from "../combat/weapons";
 import { reagentName, Reagents } from "../reagents/holder";
-import { station } from "../research/research";
 import type { UIHost } from "../ui";
 import { openUI, updateUIs, registerUI } from "../ui";
 import { log, LogCategory } from "../../log";

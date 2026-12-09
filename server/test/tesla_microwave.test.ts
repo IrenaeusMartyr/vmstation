@@ -12,7 +12,7 @@ test("tesla, emitter wires, microwave, dice", async () => {
   const S = await import("../src/game/power/singularity");
   const O = await import("../src/engine/obj");
   const W = await import("../src/game/wires");
-  const { station } = await import("../src/game/research/research");
+  const { SSresearch } = await import("../src/game/research/techweb");
   const { departmentBudgets } = await import("../src/game/economy");
   const { Dice, DiceRig } = await import("../src/game/mining/lavaland_ruins");
   await bootGame();
@@ -37,12 +37,12 @@ test("tesla, emitter wires, microwave, dice", async () => {
   const coil = world.spawn<any>("/obj/machinery/power/tesla_coil", T(2, 0));
   coil.anchored = true;
   const victim = world.spawn<any>("/mob/living/carbon/human", T(-1, 0));
-  const pts = station.points;
+  const pts = (SSresearch.scienceTech.researchPoints["General Research"] ?? 0);
   const eng = departmentBudgets.ENG;
   const dir = S.teslaZap(src, 3, 100000, O.TESLA_MOB_DAMAGE);
   assert.equal(dir, 4, "zapped east, at the coil");
   assert.ok(coil.objFlags & O.BEING_SHOCKED, "coil being shocked");
-  assert.equal(station.points, pts + 1);
+  assert.equal((SSresearch.scienceTech.researchPoints["General Research"] ?? 0), pts + 1);
   if (eng !== undefined) assert.equal(departmentBudgets.ENG, eng + 1);
   // The coil bounced it on to the victim
   assert.ok(victim.getFireLoss() > 0, "the bounce hit the victim");

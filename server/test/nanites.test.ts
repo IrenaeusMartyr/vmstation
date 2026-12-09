@@ -9,11 +9,11 @@ test("nanites", async () => {
   const { world } = await import("../src/engine/world");
   const N = await import("../src/game/research/nanites");
   const M = await import("../src/game/research/nanite_machines");
-  const { station } = await import("../src/game/research/research");
+  const { SSresearch } = await import("../src/game/research/techweb");
   await bootGame();
   assert.ok(N.naniteDesigns.size > 50, `nanite designs loaded (${N.naniteDesigns.size})`);
   // Research everything nanite
-  for (const id of ["nanite_base", "nanite_smart", "nanite_mesh", "nanite_bio", "nanite_neural", "nanite_synaptic", "nanite_harmonic", "nanite_military", "nanite_hazard"]) station.researched.add(id);
+  for (const id of ["nanite_base", "nanite_smart", "nanite_mesh", "nanite_bio", "nanite_neural", "nanite_synaptic", "nanite_harmonic", "nanite_military", "nanite_hazard"]) SSresearch.scienceTech.researchNodeId(id, true, false, false);
   const consoles = [...world.atoms.values()].filter((a) => a instanceof M.NaniteChamberControl) as any[];
   const ctl = consoles.find((c) => c.chamber()) ?? consoles[0];
   assert.ok(ctl, "map has a nanite chamber console");

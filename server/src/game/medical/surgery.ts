@@ -25,7 +25,7 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pick, rand, capitalize } from "../util";
 import { Organ, organs, getOrgan, insertOrgan, removeOrgan, setOrganLoss, adjustOrganLoss, getOrganLoss } from "./organs";
-import { researchedDesignIds, station as researchStation } from "../research/research";
+import { SSresearch, TECHWEB_POINT_TYPE_GENERIC } from "../research/techweb";
 import { Slime } from "../mobs/slime";
 import { dismember } from "../mobs/limbs";
 import { diseasesOf } from "../disease/disease";
@@ -706,7 +706,7 @@ registerStep("/datum/surgery_step/dissection", {
   success: (s, user, target, _zone, _tool, surgery) => {
     const points = dissectionValue(target, surgery);
     user.visibleMessage(`${e(user.name)} dissects ${e(target.name)}, discovering ${points} point${points === 1 ? "" : "s"} of data!`, `<span class='notice'>You dissect ${e(target.name)}, and add your ${points} point${points === 1 ? "" : "s"} worth of discoveries to the research database!</span>`);
-    researchStation.points += points;
+    SSresearch.scienceTech.addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: points });
     target.applyDamage(80, "brute", "chest");
     let set = dissected.get(target);
     if (!set) dissected.set(target, (set = new Set()));
@@ -716,7 +716,7 @@ registerStep("/datum/surgery_step/dissection", {
   },
   failure: (_s, user, target, _zone, _tool, surgery) => {
     user.visibleMessage(`${e(user.name)} dissects ${e(target.name)}!`, `<span class='notice'>You dissect ${e(target.name)}, but do not find anything particularly interesting.</span>`);
-    researchStation.points += Math.round(dissectionValue(target, surgery) * 0.01);
+    SSresearch.scienceTech.addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: Math.round(dissectionValue(target, surgery) * 0.01) });
     target.applyDamage(80, "brute", "chest");
     return true;
   },
@@ -1604,7 +1604,7 @@ export function techSurgeries(): string[] {
 /** The procedures researched designs unlock (operating computer sync_surgeries) */
 export function researchedSurgeries(): string[] {
   const out: string[] = [];
-  for (const id of researchedDesignIds()) {
+  for (const id of SSresearch.scienceTech.researchedDesigns) {
     const p = designSurgery(id);
     if (p) out.push(p);
   }

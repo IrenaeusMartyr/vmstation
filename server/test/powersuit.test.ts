@@ -7,10 +7,10 @@ process.env.VMSTATION_ENV = "testing";
 test("powersuit deploys and retracts", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { unlockedDesigns, station } = await import("../src/game/research/research");
+  const { SSresearch } = await import("../src/game/research/techweb");
   await bootGame();
-  station.researched.add("powersuits");
-  assert.ok(unlockedDesigns().some((d) => d.id === "powersuit_unit"), "design unlocked");
+  SSresearch.scienceTech.researchNodeId("powersuits", true, false, false);
+  assert.ok(SSresearch.scienceTech.researchedDesigns.has("powersuit_unit"), "design unlocked");
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);

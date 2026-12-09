@@ -16,8 +16,6 @@ import { Stack } from "../items/items";
 import { Human } from "../mobs/human";
 import { registerUI, type UIHost } from "../ui";
 import type { Atom } from "../../engine/atom";
-import { MATERIAL_SHEETS, SHEET_VALUE, allDesigns } from "../research/research";
-import { siloOf } from "./silo";
 import { getAccount, charge } from "../economy";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
@@ -100,189 +98,6 @@ export class Ore extends Stack {
   }
 }
 
-/** ore_values: credits per ore, by material */
-const ORE_VALUES: Record<string, number> = { "/datum/material/iron": 1, "/datum/material/glass": 1, "/datum/material/plasma": 15, "/datum/material/silver": 16, "/datum/material/gold": 18, "/datum/material/titanium": 30, "/datum/material/uranium": 30, "/datum/material/diamond": 50, "/datum/material/bluespace": 50, "/datum/material/bananium": 60 };
-const SMELTER = 1 << 7;
-const MINERAL_STOREROOM = 64;
-/** The material a refined sheet is made of */
-const sheetMaterial = (sheet: string) => Object.keys(MATERIAL_SHEETS).find((m) => MATERIAL_SHEETS[m] === sheet) ?? null;
-
-/** ORM (machine_redemption.dm): ore on the input side (or fed by hand) is smelted into the station's ore silo, or
- * kept locally without one. The points it's worth go to the miner's bank account when they claim them. It also
- * smelts alloys, and tells the request consoles what's new */
-export class OreRedemption extends Machinery implements UIHost {
-  override type = "/obj/machinery/mineral/ore_redemption";
-  override exAct(severity: number, target?: Atom) {
-    doSparks(5, this);
-    super.exAct(severity, target);
-  }
-  points = 0;
-  orePickupRate = 15;
-  sheetPerOre = 1;
-  inputDir = 1;
-  outputDir = 2;
-  messageSent = true;
-  /** stored materials: the silo's, shared, when one is connected */
-  storedMaterials = new Map<string, number>();
-  buildType = 0;
-  uiKind = "orm";
-  uiSize: [number, number] = [440, 550];
-  override initialize() {
-    super.initialize();
-    this.storedMaterials = new Map();
-    world.events.emit("remoteMaterials", this);
-  }
-  override process() {
-    if (!this.powered()) return undefined;
-    // pull ore off the input side, out of an ore box if there is one
-    const t = this.getTurf()?.getStep(this.inputDir);
-    if (t) {
-      const box = t.contents.find((c) => c.isType("/obj/structure/ore_box"));
-      const from = box ?? t;
-      const ores = from.contents.filter((c): c is Ore => c instanceof Ore).slice(0, this.orePickupRate);
-      if (ores.length) {
-        this.messageSent = false;
-        for (const o of ores) this.smeltOre(o);
-      } else if (!this.messageSent) this.sendConsoleMessage();
-    }
-    return undefined;
-  }
-  /** smelt_ore() */
-  smeltOre(o: Ore) {
-    if (!o.refinedType) return;
-    this.points += o.points * o.amount;
-    const mat = sheetMaterial(o.refinedType);
-    if (!mat) {
-      o.qdel();
-      return;
-    }
-    const amount = o.amount;
-    this.storedMaterials.set(mat, (this.storedMaterials.get(mat) ?? 0) + amount * SHEET_VALUE * this.sheetPerOre);
-    world.events.emit("latheMaterials", this, "smelted", amount, "someone", { [mat]: SHEET_VALUE });
-    o.holder?.unequip(o, true);
-    o.qdel();
-  }
-  /** send_console_message(): request consoles that want ore updates hear what's in stock */
-  sendConsoleMessage() {
-    this.messageSent = true;
-    if (this.z !== world.stationZ) return;
-    let msg = `Now available in ${this.getTurf()?.area.name ?? "the ORM"}:<br>`;
-    let any = false;
-    for (const [m, n] of this.storedMaterials) {
-      const sheets = n / SHEET_VALUE;
-      if (sheets) any = true;
-      msg += `${matName(m)}: ${Math.floor(sheets)} sheets<br>`;
-    }
-    if (!any) return;
-    sendRcSignal(this, { oreUpdate: true, sender: "Ore Redemption Machine", message: msg, verified: "<font color='green'><b>Verified by Ore Redemption Machine</b></font>", priority: ReqPriority.Normal });
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Ore || item.isType("/obj/item/storage/bag/ore")) {
-      if (item instanceof Ore && !item.refinedType) {
-        user.toChat(`<span class='notice'>${escapeHtml(item.name)} has already been refined!</span>`);
-        return true;
-      }
-      if (!this.powered()) return super.attackBy(item, user);
-      // feeding it by hand: straight onto the belt
-      const ores = item instanceof Ore ? [item] : (item.contents.filter((c) => c instanceof Ore) as Ore[]);
-      let n = 0;
-      for (const o of ores) {
-        n += o.amount;
-        this.smeltOre(o);
-      }
-      if (n) user.toChat(`<span class='notice'>You insert ${n} ore${n === 1 ? "" : "s"}. The machine hums.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  /** can_smelt_alloy(): how many it can make */
-  canSmeltAlloy(d: { materials: Record<string, number> }) {
-    let build = 0;
-    for (const [m, need] of Object.entries(d.materials)) {
-      const have = this.storedMaterials.get(m) ?? 0;
-      if (!need || !have) return 0;
-      const n = Math.floor(have / Number(need));
-      if (!n) return 0;
-      build = build ? Math.min(build, n) : n;
-    }
-    return build;
-  }
-  alloys() {
-    return allDesigns().filter((d) => d.buildType & SMELTER);
-  }
-  /** unload_mineral(): out the output side */
-  output() {
-    return this.getTurf()?.getStep(this.outputDir) ?? this.getTurf();
-  }
-  uiData(user: Mob) {
-    const silo = siloOf(this);
-    return {
-      points: this.points,
-      card: (user as Mob & { getIdCard?(): { registeredName?: string } | null }).getIdCard?.() ? { name: (user as any).getIdCard().registeredName } : null,
-      sheets: [...this.storedMaterials.entries()].map(([m, amount]) => ({ path: m, name: matName(m), amount: Math.floor(amount / SHEET_VALUE), value: ORE_VALUES[m] ?? 0 })),
-      alloys: this.alloys().map((d) => ({ id: d.id, name: d.name, amount: this.canSmeltAlloy(d) })),
-      disconnected: !silo ? "no ore silo connection is available; storing locally" : silo.onHold.has(this) ? "mineral withdrawal is on hold" : null,
-    };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "claim") {
-      // the points go to the ID's bank account
-      const card = (user as Mob & { getIdCard?(): { account: number | null } | null }).getIdCard?.();
-      const acct = getAccount(card?.account);
-      if (!this.points) return user.toChat("<span class='warning'>No points to claim.</span>"), false;
-      if (!acct) return user.toChat("<span class='warning'>No ID detected.</span>"), false;
-      acct.balance += this.points;
-      log(LogCategory.Economy, `${user.ckey} claimed ${this.points} mining credits`);
-      this.points = 0;
-      return true;
-    }
-    const silo = siloOf(this);
-    if ((action === "release" || action === "smelt") && silo?.onHold.has(this)) {
-      user.toChat("<span class='warning'>Mineral access is on hold, please contact the quartermaster.</span>");
-      return false;
-    }
-    if ((action === "release" || action === "smelt") && !this.allowed(user)) {
-      user.toChat("<span class='warning'>Required access not found.</span>");
-      this.deny(user);
-      return false;
-    }
-    if (action === "release") {
-      const m = String(params.path);
-      const sheet = MATERIAL_SHEETS[m];
-      const have = Math.floor((this.storedMaterials.get(m) ?? 0) / SHEET_VALUE);
-      const n = Math.min(50, have, Math.max(1, Number(params.amount) || have));
-      if (!sheet || !n) return false;
-      this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - n * SHEET_VALUE);
-      const s = world.spawn<Stack>(sheet, this.output());
-      s.amount = n;
-      world.events.emit("latheMaterials", this, "released", -n, "sheets", { [m]: SHEET_VALUE });
-      return true;
-    }
-    if (action === "smelt") {
-      const d = this.alloys().find((x) => x.id === params.id);
-      if (!d) return false;
-      const n = Math.min(50, Math.max(1, Number(params.amount) || 1), this.canSmeltAlloy(d));
-      if (!n) return false;
-      for (const [m, need] of Object.entries(d.materials)) this.storedMaterials.set(m, (this.storedMaterials.get(m) ?? 0) - Number(need) * n);
-      world.events.emit("latheMaterials", this, "released", -n, "sheets", d.materials);
-      const out = world.spawn<Stack>(d.buildPath, this.output());
-      if ("amount" in out) out.amount = n;
-      return true;
-    }
-    return false;
-  }
-  /** AltClick() with the panel open: turn the input and output sides */
-  override altClick(user: Mob) {
-    if (!(this as Machinery & { panelOpen?: boolean }).panelOpen || !user.adjacent(this)) return;
-    const turnCw = (d: number) => ({ 1: 4, 4: 2, 2: 8, 8: 1 } as Record<number, number>)[d] ?? d;
-    this.inputDir = turnCw(this.inputDir);
-    this.outputDir = turnCw(this.outputDir);
-    const name = (d: number) => ({ 1: "north", 2: "south", 4: "east", 8: "west" } as Record<number, string>)[d];
-    user.toChat(`<span class='notice'>You change ${escapeHtml(this.name)}'s I/O settings, setting the input to ${name(this.inputDir)} and the output to ${name(this.outputDir)}.</span>`);
-  }
-}
-const matName = (m: string) => String(resolvedVars(m).name ?? m.split("/").pop());
-void MINERAL_STOREROOM;
 
 /** prize_list: everything the mining vendor sells, for credits from the ID's bank account */
 const MINING_PRIZES: [string, string, number][] = [
@@ -425,7 +240,6 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
 
 registerType("/turf/closed/mineral/random", RandomMineral);
 registerType("/obj/item/stack/ore", Ore);
-registerType("/obj/machinery/mineral/ore_redemption", OreRedemption);
 registerType("/obj/machinery/mineral/equipment_vendor", MiningVendor);
 void escapeHtml;
 void Human;

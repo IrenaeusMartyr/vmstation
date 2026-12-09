@@ -8,13 +8,13 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
+import { getMaterialRef, MINERAL_MATERIAL_AMOUNT } from "../materials";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Machinery } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Ore } from "./mining";
-import { MATERIAL_SHEETS, SHEET_VALUE } from "../research/research";
 
 const e = escapeHtml;
 const DIRS: Record<string, number> = { NORTH: 1, SOUTH: 2, EAST: 4, WEST: 8 };
@@ -315,14 +315,14 @@ export class Mint extends MineralMachine implements UIHost {
     const t = this.inputTurf();
     if (!t) return;
     for (const s of [...t.contents]) {
-      const mat = Object.keys(COIN_TYPES).find((m) => s.isType(MATERIAL_SHEETS[m]));
+      const mat = Object.keys(COIN_TYPES).find((m) => s.isType(getMaterialRef(m)?.sheetType ?? ""));
       if (!mat) continue;
       // Fifty sheets of each material at most
       const have = this.stored.get(mat) ?? 0;
       const amount = (s as Item & { amount?: number }).amount ?? 1;
-      const take = Math.min(amount, Math.max(0, 50 * SHEET_VALUE - have) / SHEET_VALUE);
+      const take = Math.min(amount, Math.max(0, 50 * MINERAL_MATERIAL_AMOUNT - have) / MINERAL_MATERIAL_AMOUNT);
       if (take <= 0) continue;
-      this.stored.set(mat, have + take * SHEET_VALUE);
+      this.stored.set(mat, have + take * MINERAL_MATERIAL_AMOUNT);
       if (take >= amount) s.qdel();
       else (s as Item & { amount: number }).amount -= take;
     }
@@ -359,7 +359,7 @@ export class Mint extends MineralMachine implements UIHost {
     return true;
   }
   makeCoins() {
-    const cost = SHEET_VALUE * 0.2;
+    const cost = MINERAL_MATERIAL_AMOUNT * 0.2;
     const coin = COIN_TYPES[this.chosen];
     if (!coin) return;
     this.processing = true;
