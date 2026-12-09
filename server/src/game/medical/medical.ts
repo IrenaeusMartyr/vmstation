@@ -4,14 +4,18 @@ import { checkNapViolations } from "../economy";
 import { addQuirk } from "../quirks";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
+import { resolvedVars } from "../../engine/typetree";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
+import { Machinery, NOPOWER, BROKEN, MAINT } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
-import { Living } from "../mobs/living";
+import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
+import { Silicon } from "../mobs/silicon";
+import { getOrganLoss } from "./organs";
 import { Carbon, Human } from "../mobs/human";
 import { getDamagedBodyparts } from "../mobs/bodyparts";
 import { Observer } from "../mobs/observer";
@@ -21,9 +25,9 @@ import { station } from "../research/research";
 import type { UIHost } from "../ui";
 import { openUI, updateUIs, registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { prob, pickNTake, displayTimeText } from "../util";
 import type { Player } from "../../net/player";
-import { Stat, Intent } from "../../engine/mob";
+import { Mob, Stat, Intent, CLICK_CD_BREAKOUT } from "../../engine/mob";
 
 // ---- health analyzer ----
 /** chemscan(): a health analyzer's reagent scan, also run by a medibot's examine */
@@ -115,143 +119,277 @@ export function findGhost(body: Mob): Player | null {
   return null;
 }
 
-// ---- occupant machines (sleepers, scanners, pods) ----
-export class OccupantMachine extends Machinery {
-  override type = "/obj/machinery/sleeper";
-  stateOpen = true;
-  override occupant: Living | null = null;
+// ---- sleepers (machinery/Sleeper.dm) ----
+const EPINEPHRINE = "/datum/reagent/medicine/epinephrine";
+/** The occupant's stat as the sleeper's window words it, with its colour */
+const SLEEPER_STAT: Record<Stat, [string, string]> = {
+  [Stat.Conscious]: ["Conscious", "good"],
+  [Stat.SoftCrit]: ["Conscious", "average"],
+  [Stat.Unconscious]: ["Unconscious", "average"],
+  [Stat.Dead]: ["Dead", "bad"],
+};
 
-  async mouseDrop(dropped: Atom, user: Mob) {
-    if (!(dropped instanceof Living) || !this.stateOpen || this.occupant) return false;
-    if (!user.adjacent(this) || !user.adjacent(dropped) || user.incapacitated()) return true;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts putting ${escapeHtml(dropped.name)} into ${escapeHtml(this.name)}.</span>`);
-    if (!(await user.doAfter(dropped === user ? 10 : 20, dropped, { needHands: false }))) return true;
-    this.closeWith(dropped);
-    return true;
-  }
-  closeWith(m: Living | null) {
-    if (m) {
-      m.stopPulling();
-      m.pulledBy?.stopPulling();
-      m.forceMove(this);
-      this.occupant = m;
-    }
-    this.stateOpen = false;
-    this.density = true;
-    this.updateIcon();
-  }
-  open() {
-    const t = this.getTurf();
-    for (const c of [...this.contents]) if (c instanceof Living) c.forceMove(t);
-    this.occupant = null;
-    this.stateOpen = true;
-    this.density = false;
-    this.updateIcon();
-  }
-  relaymove(user: Mob) {
-    if (user === this.occupant && !this.stateOpen) this.open();
-  }
-  containerResist(user: Living) {
-    if (user === this.occupant) this.open();
-  }
-  override attackHand(user: Mob) {
-    if ((this as unknown as UIHost).uiKind) return super.attackHand(user);
-    if (this.stateOpen && !this.occupant) this.closeWith(null);
-    else this.open();
-    return true;
-  }
-}
-
-export class Sleeper extends OccupantMachine implements UIHost {
+/** /obj/machinery/sleeper: lie in it and the chems it has are injected from outside */
+export class Sleeper extends Machinery implements UIHost {
   override type = "/obj/machinery/sleeper";
-  possibleChems: string[][] = [];
-  available: string[] = [];
+  override stateOpen = true;
   efficiency = 1;
   minHealth = -25;
+  availableChems: string[] = [];
+  controlsInside = false;
+  /** possible_chems: each manipulator rating unlocks the next list */
+  possibleChems: string[][] = [];
+  /** chem_buttons: which chem each button really injects (scrambled by an emag) */
+  private chemButtons = new Map<string, string>();
+  /** scrambled_chems: whether the buttons are scrambled, for the warning */
+  private scrambledChems = false;
+  enterMessage = "<span class='notice'><b>You feel cool air surround you. You go numb as your senses turn inward.</b></span>";
+  fairMarketPrice = 5;
+  paymentDepartment = "MED";
   uiKind = "sleeper";
-  /** process(): Anarcho-Capitalist mode bills the occupant (fair_market_price 5, to medical) */
-  override process(seconds: number) {
-    const r = undefined;
-    checkNapViolations(this, 5, "MED", () => this.open());
-    return r;
-  }
-  uiSize: [number, number] = [380, 440];
+  uiSize: [number, number] = [375, 550];
+
   override initialize() {
     super.initialize();
-    this.available = (this.possibleChems ?? []).flat().map((x) => String(x));
-    if (!this.available.length) this.available = ["/datum/reagent/medicine/epinephrine", "/datum/reagent/medicine/morphine", "/datum/reagent/medicine/salbutamol", "/datum/reagent/medicine/bicaridine", "/datum/reagent/medicine/kelotane"];
     this.updateIcon();
+    this.resetChemButtons();
   }
+
+  /** RefreshParts(): matter bins for efficiency and how low the occupant's health may be, manipulators for which chems */
+  refreshParts() {
+    let E = 0;
+    let I = 0;
+    for (const P of Machinery.componentPartsOf(this)) {
+      const rating = Number(resolvedVars(P.type).rating) || 1;
+      if (P.isType("/obj/item/stock_parts/matter_bin")) E += rating;
+      else if (P.isType("/obj/item/stock_parts/manipulator")) I += rating;
+    }
+    const v = resolvedVars(this.type);
+    this.efficiency = Number(v.efficiency ?? 1) * E;
+    this.minHealth = Number(v.min_health ?? -25) * E;
+    this.availableChems = [];
+    for (let i = 0; i < I; i++) {
+      // possible_chems[i] past the end of the list is a runtime that ends RefreshParts there
+      const list = this.possibleChems[i];
+      if (!list) return;
+      for (const chem of list) if (!this.availableChems.includes(String(chem))) this.availableChems.push(String(chem));
+    }
+    this.resetChemButtons();
+  }
+
+  private get initialIconState(): string {
+    return String(resolvedVars(this.type).icon_state ?? "sleeper");
+  }
+
   override updateIconState() {
-    const base = this.iconState.replace(/-open$/, "");
-    this.iconState = this.stateOpen ? `${base}-open` : base;
+    this.iconState = this.stateOpen ? `${this.initialIconState}-open` : this.initialIconState;
   }
+
+  override wrenchAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultChangeDirectionWrench(user, I);
+  }
+
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultPryOpen(user, I) || this.defaultDeconstructionCrowbar(user, I);
+  }
+
+  /** default_pry_open() (wew): even powered, as long as it's shut */
+  override defaultPryOpen(user: Mob | null, I: Item): boolean {
+    const ok = !(this.stateOpen || this.panelOpen || this.flags1 & NODECONSTRUCT_1) && I.toolBehaviour === "crowbar";
+    if (ok) {
+      I.playToolSound(this, 50);
+      this.visibleMessage(`<span class='notice'>${escapeHtml(user?.name ?? "")} pries open ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You pry open ${escapeHtml(this.name)}.</span>`);
+      this.openMachine();
+    }
+    return ok;
+  }
+
+  override screwdriverAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    if (this.occupant) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is currently occupied!</span>`), true;
+    if (this.stateOpen) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} must be closed to ${this.panelOpen ? "close" : "open"} its maintenance hatch!</span>`), true;
+    return this.defaultDeconstructionScrewdriver(user, `${this.initialIconState}-o`, this.initialIconState, I);
+  }
+
+  /** container_resist(): out, and the door opens */
+  containerResist(_user: Living) {
+    this.visibleMessage(`<span class='notice'>${escapeHtml(this.occupant?.name ?? "")} emerges from ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You climb out of ${escapeHtml(this.name)}!</span>`);
+    this.openMachine();
+  }
+
+  /** Exited(): leaving a shut sleeper opens it (without the base's clearing of the occupant) */
+  override exited(thing: Movable, _newLoc: Atom | null) {
+    if (!this.stateOpen && thing === this.occupant) this.containerResist(thing as Living);
+  }
+
+  relaymove(user: Mob) {
+    if (!this.stateOpen) this.containerResist(user as Living);
+  }
+
+  override openMachine() {
+    if (this.stateOpen || this.panelOpen) return;
+    this.flick(`${this.initialIconState}-anim`);
+    super.openMachine();
+  }
+
+  override closeMachine(user: Movable | null = null) {
+    if ((user && !(user instanceof Mob)) || !this.stateOpen || this.panelOpen) return;
+    this.flick(`${this.initialIconState}-anim`);
+    super.closeMachine(user);
+    const mobOccupant = this.occupant;
+    if (mobOccupant instanceof Living && mobOccupant.stat !== Stat.Dead) mobOccupant.toChat(this.enterMessage);
+  }
+
+  override empAct(severity: number) {
+    super.empAct(severity);
+    if (this.isOperational() && this.occupant) this.openMachine();
+  }
+
+  /** MouseDrop_T(): carbons only, put in by someone standing with hands */
+  async mouseDrop(target: Atom, user: Mob) {
+    if (user.stat || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Carbon) || !user.isAdvancedToolUser()) return false;
+    if (user instanceof Living && user.lying) return false;
+    this.closeMachine(target);
+    return true;
+  }
+
+  override altClick(user: Mob) {
+    if (!(user instanceof Living) || !user.canUseTopic(this, !(user instanceof Silicon))) return false;
+    if (this.stateOpen) this.closeMachine();
+    else this.openMachine();
+    return true;
+  }
+
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    out.push(`<span class='notice'>Alt-click ${escapeHtml(this.name)} to ${this.stateOpen ? "close" : "open"} it.</span>`);
+    return out;
+  }
+
+  override process(_seconds: number) {
+    this.checkNapViolations();
+    return undefined;
+  }
+
+  /** check_nap_violations(): Anarcho-Capitalist mode bills the occupant, and throws them out if they can't pay */
+  checkNapViolations() {
+    return checkNapViolations(this, this.fairMarketPrice, this.paymentDepartment, () => this.openMachine());
+  }
+
+  /** ui_interact(): notcontained_state, unless it has controls inside */
   uiCanUse(user: Mob) {
-    return user.adjacent(this) && !user.incapacitated() && user !== this.occupant;
+    if (user instanceof Silicon) return true;
+    if (user.loc === this && !this.controlsInside) return false;
+    return (user.adjacent(this) || user.loc === this) && !user.incapacitated();
   }
+
   uiData() {
-    const o = this.occupant;
+    const o = this.occupant instanceof Living ? this.occupant : null;
+    const [stat, statstate] = o ? SLEEPER_STAT[o.stat] : ["", ""];
     return {
+      occupied: o ? 1 : 0,
       open: this.stateOpen,
-      occupant: o ? { name: o.name, stat: o.stat, health: Math.round(o.health), maxHealth: o.maxHealth, brute: Math.round(o.getBruteLoss()), burn: Math.round(o.getFireLoss()), tox: Math.round(o.toxLoss), oxy: Math.round(o.oxyLoss), reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.type), volume: Math.round(r.volume * 10) / 10 })) : [] } : null,
-      chems: this.available.map((p) => ({ id: p, name: reagentName(p), allowed: !o || o.health > this.minHealth || p.endsWith("epinephrine") })),
+      chems: this.availableChems.map((chem) => ({ name: reagentName(chem), id: chem, allowed: this.chemAllowed(chem) })),
+      occupant: o
+        ? {
+            name: o.name, stat, statstate, health: o.health, maxHealth: o.maxHealth, minHealth: HEALTH_THRESHOLD_DEAD,
+            bruteLoss: o.getBruteLoss(), oxyLoss: o.oxyLoss, toxLoss: o.toxLoss, fireLoss: o.getFireLoss(), cloneLoss: o.getCloneLoss(),
+            brainLoss: o instanceof Carbon ? getOrganLoss(o, "brain") : 0,
+            reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.type), volume: r.volume })) : [],
+          }
+        : {},
     };
   }
+
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    const mobOccupant = this.occupant instanceof Living ? this.occupant : null;
+    this.checkNapViolations();
     if (action === "door") {
-      if (this.stateOpen) this.closeWith(null);
-      else this.open();
+      if (this.stateOpen) this.closeMachine();
+      else this.openMachine();
       return true;
     }
     if (action === "inject") {
-      const o = this.occupant;
-      const id = String(params.chem);
-      if (!(o instanceof Carbon) || !this.available.includes(id) || this.stat & (NOPOWER | BROKEN)) return false;
-      if (o.health <= this.minHealth && !id.endsWith("epinephrine")) return false;
-      if (o.reagents.amount(id) + 10 > 20 * this.efficiency) return false;
-      o.reagents.add(id, 10);
-      log(LogCategory.Attack, `${user.ckey} injected ${o.ckey ?? "npc"}/${o.name} with 10u ${reagentName(id)} via sleeper`);
+      const chem = typeof params.chem === "string" ? params.chem : null;
+      if (!this.isOperational() || !mobOccupant || chem === null) return false;
+      if (mobOccupant.health < this.minHealth && chem !== EPINEPHRINE) return false;
+      if (!this.injectChem(chem, user)) return false;
+      if (this.scrambledChems && prob(5)) user.toChat("<span class='warning'>Chemical system re-route detected, results may not be as expected!</span>");
       return true;
     }
     return false;
   }
+
+  override emagAct(user: Mob | null): boolean {
+    this.scrambleChemButtons();
+    user?.toChat("<span class='warning'>You scramble the sleeper's user interface!</span>");
+    return true;
+  }
+
+  /** inject_chem(): ten units of whatever the button really injects; the intended chem is used for the checks */
+  injectChem(chem: string, user: Mob | null): boolean {
+    if (!this.availableChems.includes(chem) || !this.chemAllowed(chem) || !(this.occupant instanceof Carbon)) return false;
+    this.occupant.reagents.add(this.chemButtons.get(chem) ?? chem, 10);
+    if (user) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} injected ${chem} into ${this.occupant.ckey ?? "npc"}/${this.occupant.name} via ${this.name}`);
+    return true;
+  }
+
+  /** chem_allowed(): no more than twenty units times efficiency in them, and only epinephrine below the minimum health */
+  chemAllowed(chem: string): boolean {
+    const o = this.occupant;
+    if (!(o instanceof Carbon)) return false;
+    const amount = o.reagents.amount(chem) + 10 <= 20 * this.efficiency;
+    const occHealth = o.health > this.minHealth || chem === EPINEPHRINE;
+    return amount && occHealth;
+  }
+
+  resetChemButtons() {
+    this.scrambledChems = false;
+    for (const chem of this.availableChems) this.chemButtons.set(chem, chem);
+  }
+
+  /** scramble_chem_buttons(): no duplicates, so a button may still be right */
+  scrambleChemButtons() {
+    this.scrambledChems = true;
+    const avChem = [...this.availableChems];
+    for (const chem of this.availableChems) this.chemButtons.set(chem, pickNTake(avChem)!);
+  }
 }
 
-/** The machine's component parts, set by the genetics module (machinery/construction.ts can't be imported here) */
-export const scannerHooks = { componentParts: (_m: Machinery): Item[] => [] };
+/** /obj/machinery/sleeper/syndie/fullupgrade: a bluespace matter bin and a femto-manipulator from the start */
+export class FullUpgradeSleeper extends Sleeper {
+  override type = "/obj/machinery/sleeper/syndie/fullupgrade";
+  override initialize() {
+    super.initialize();
+    Machinery.setComponentParts(this, ["/obj/item/stock_parts/matter_bin/bluespace", "/obj/item/stock_parts/manipulator/femto", "/obj/item/stack/sheet/glass", "/obj/item/stack/sheet/glass", "/obj/item/stack/cable_coil"].map((t) => world.spawn<Item>(t, null)));
+    this.refreshParts();
+  }
+}
 
 /** /obj/machinery/dna_scannernew (machinery/dna_scanner.dm): the genetics and cloning scanner */
-export class DnaScanner extends OccupantMachine {
+export class DnaScanner extends Machinery {
   override type = "/obj/machinery/dna_scannernew";
+  override occupantTypecache = ["/mob/living", "/obj/item/bodypart/head", "/obj/item/organ/brain"];
   /** The genetics console can lock it shut with someone inside */
   locked = false;
   /** The micro-laser rating: divides the radiation the console's pulses do */
-  damageCoeff = 1;
+  damageCoeff = 0;
   /** The scanning modules' total rating */
-  scanLevel = 1;
+  scanLevel = 0;
   /** The matter bin rating: sharpens the console's pulses */
-  precisionCoeff = 1;
+  precisionCoeff = 0;
   messageCooldown = 0;
   breakoutTime = 1200;
-  override initialize() {
-    super.initialize();
-    this.refreshParts();
-  }
   /** RefreshParts() */
   refreshParts() {
-    const P = scannerHooks.componentParts(this);
-    if (!P.length) return;
     this.scanLevel = 0;
     this.damageCoeff = 0;
     this.precisionCoeff = 0;
-    const rating = (p: Item) => Number((p as Item & { rating?: number }).rating ?? 1);
-    for (const p of P) {
-      if (p.isType("/obj/item/stock_parts/scanning_module")) this.scanLevel += rating(p);
-      else if (p.isType("/obj/item/stock_parts/matter_bin")) this.precisionCoeff = rating(p);
-      else if (p.isType("/obj/item/stock_parts/micro_laser")) this.damageCoeff = rating(p);
+    for (const p of Machinery.componentPartsOf(this)) {
+      const rating = Number(resolvedVars(p.type).rating) || 1;
+      if (p.isType("/obj/item/stock_parts/scanning_module")) this.scanLevel += rating;
+      else if (p.isType("/obj/item/stock_parts/matter_bin")) this.precisionCoeff = rating;
+      else if (p.isType("/obj/item/stock_parts/micro_laser")) this.damageCoeff = rating;
     }
-    this.damageCoeff ||= 1;
-    this.precisionCoeff ||= 1;
   }
   override examine(user: Mob) {
     const out = super.examine(user);
@@ -262,10 +400,14 @@ export class DnaScanner extends OccupantMachine {
     const base = "scanner";
     // No power, or maintenance
     if (this.stat & (NOPOWER | BROKEN)) return void (this.iconState = `${base}${this.stateOpen ? "_open" : ""}_unpowered`);
-    if (this.panelOpen) return void (this.iconState = `${base}${this.stateOpen ? "_open" : ""}_maintenance`);
+    if (this.stat & MAINT || this.panelOpen) return void (this.iconState = `${base}${this.stateOpen ? "_open" : ""}_maintenance`);
     // Running, and someone in there
     if (this.occupant) return void (this.iconState = `${base}_occupied`);
     this.iconState = `${base}${this.stateOpen ? "_open" : ""}`;
+  }
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
   }
   /** toggle_open() */
   toggleOpen(user: Mob) {
@@ -275,12 +417,13 @@ export class DnaScanner extends OccupantMachine {
     this.openMachine();
   }
   /** container_resist(): kicking the locked door open takes two minutes */
-  override containerResist(user: Living) {
+  containerResist(user: Living) {
     if (!this.locked) return void this.openMachine();
-    user.changeNextMove(20);
-    user.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the door of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the door open... (this will take about ${this.breakoutTime / 10} seconds.)</span>`, "<span class='italics'>You hear a metallic creaking from the scanner.</span>");
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the door of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${escapeHtml(this.name)}.</span>`);
     void (async () => {
-      if (!(await user.doAfter(this.breakoutTime, this, { needHands: false }))) return;
+      if (!(await user.doAfter(this.breakoutTime, this))) return;
       if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen || !this.locked) return;
       this.locked = false;
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} successfully broke out of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${escapeHtml(this.name)}!</span>`);
@@ -288,19 +431,18 @@ export class DnaScanner extends OccupantMachine {
     })();
   }
   /** close_machine(): DNA manipulators can't work on severed heads or brains */
-  closeMachine(target: Living | null = null) {
+  override closeMachine(user: Movable | null = null): boolean {
     if (!this.stateOpen) return false;
-    const who = target ?? (this.getTurf()?.contents.find((c): c is Living => c instanceof Living && !c.buckledTo) ?? null);
-    this.closeWith(who);
+    super.closeMachine(user);
     if (this.occupant instanceof Carbon) world.events.emit("dnaScannerClosed", this);
     return true;
   }
-  openMachine() {
+  override openMachine(): boolean {
     if (this.stateOpen) return false;
-    this.open();
+    super.openMachine();
     return true;
   }
-  override relaymove(user: Mob) {
+  relaymove(user: Mob) {
     if (user.stat || this.locked) {
       if (this.messageCooldown <= world.time) {
         this.messageCooldown = world.time + 50;
@@ -310,19 +452,29 @@ export class DnaScanner extends OccupantMachine {
     }
     this.openMachine();
   }
+  /** attackby(): the panel with nobody inside, then prying it open, then taking it apart */
+  override screwdriverAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    if (this.occupant || !this.defaultDeconstructionScrewdriver(user, this.iconState, this.iconState, I)) return false;
+    this.updateIcon();
+    return true;
+  }
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultPryOpen(user, I) || this.defaultDeconstructionCrowbar(user, I);
+  }
   /** interact(): open or shut it */
   override attackHand(user: Mob) {
     this.toggleOpen(user);
     return true;
   }
   /** MouseDrop_T(): put someone in and shut the door */
-  override async mouseDrop(dropped: Atom, user: Mob) {
-    if (user.stat || (user instanceof Living && (user.lying || user.incapacitated())) || !user.adjacent(this) || !user.adjacent(dropped) || !(dropped instanceof Carbon) || !user.hasHands()) return false;
-    this.closeMachine(dropped);
+  async mouseDrop(target: Atom, user: Mob) {
+    if (user.stat || (user instanceof Living && (user.lying || user.incapacitated())) || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Carbon) || !user.isAdvancedToolUser()) return false;
+    this.closeMachine(target);
     return true;
   }
 }
 
 registerType("/obj/item/healthanalyzer", HealthAnalyzer);
 registerType("/obj/machinery/sleeper", Sleeper);
+registerType("/obj/machinery/sleeper/syndie/fullupgrade", FullUpgradeSleeper);
 registerType("/obj/machinery/dna_scannernew", DnaScanner);

@@ -8,8 +8,12 @@ import { SSmachines, SSfastprocess } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import type { PowerChannel } from "../../engine/area";
 import { doSparks } from "../effects/effects";
-import { openUI, closeAllFor, type UIHost } from "../ui";
+import { openUI, closeAllFor, updateUIs, type UIHost } from "../ui";
 import { prob } from "../util";
+import { turnDir } from "@vmstation/shared";
+import type { Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
+import { Living, MobSize } from "../mobs/living";
 
 // stat flags, same as the original
 export const BROKEN = 1;
@@ -38,8 +42,12 @@ export class Machinery extends Obj {
   panelOpen = false;
   /** critical_machine: exempts its area from the grid check, and an airlock from the grey tide */
   criticalMachine = false;
-  /** A mob inside us (cryo, sleeper, cloner) */
-  occupant: Mob | null = null;
+  /** state_open: an occupant machine's door is open */
+  stateOpen = false;
+  /** occupant_typecache: what can_be_occupant() takes; null for anything living */
+  occupantTypecache: readonly string[] | null = null;
+  /** What's inside us (cryo, sleeper, cloner) */
+  occupant: Movable | null = null;
   /** circuit board this was built from */
   circuit: string | null = null;
   /** what the board was set to (circuitboard settings), kept so deconstructing gives the same board back */
@@ -59,7 +67,106 @@ export class Machinery extends Obj {
     SSmachines.processing.delete(this);
     SSfastprocess.processing.delete(this);
     closeAllFor(this);
+    this.dropContents();
     super.destroy();
+  }
+
+  /** open_machine(): the door opens, and whatever's inside comes out unless told otherwise */
+  openMachine(drop = true) {
+    this.stateOpen = true;
+    this.density = false;
+    if (drop) this.dropContents();
+    this.updateIcon();
+    this.updateUsrDialog();
+  }
+
+  /** dropContents(): everything (or the subset) onto our tile; the occupant is gone either way */
+  dropContents(subset: readonly Atom[] | null = null) {
+    const T = this.getTurf();
+    for (const A of [...this.contents]) {
+      if (subset && !subset.includes(A)) continue;
+      A.forceMove(T);
+      if (A instanceof Living) A.updateMobility();
+    }
+    this.occupant = null;
+  }
+
+  /** can_be_occupant() */
+  canBeOccupant(am: Atom): boolean {
+    return this.occupantTypecache ? this.occupantTypecache.some((t) => am.isType(t)) : am instanceof Living;
+  }
+
+  /** close_machine(): the door shuts on the target, or the first thing on our tile that fits and isn't buckled or large */
+  closeMachine(target: Movable | null = null) {
+    this.stateOpen = false;
+    this.density = true;
+    if (!target) {
+      for (const am of this.loc?.contents ?? []) {
+        if (!this.canBeOccupant(am)) continue;
+        const AM = am as Movable;
+        if (AM.buckledMobs.length) continue;
+        if (AM instanceof Living && (AM.buckledTo || AM.mobSize >= MobSize.Large)) continue;
+        target = AM;
+      }
+    }
+    if (target && !target.buckledMobs.length && (!(target instanceof Living) || !target.buckledTo)) {
+      this.occupant = target;
+      target.forceMove(this);
+    }
+    this.updateUsrDialog();
+    this.updateIcon();
+  }
+
+  /** updateUsrDialog(): the window anyone has open on us */
+  updateUsrDialog() {
+    if ((this as unknown as UIHost).uiKind) updateUIs(this as unknown as Machinery & UIHost);
+  }
+
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (thing === this.occupant) this.occupant = null;
+  }
+
+  override handleAtomDel(A: Atom) {
+    super.handleAtomDel(A);
+    if (A !== this.occupant) return;
+    this.occupant = null;
+    this.updateIcon();
+    this.updateUsrDialog();
+  }
+
+  override contentsExplosion(severity: number, target?: Atom) {
+    this.occupant?.exAct(severity, target);
+  }
+
+  /** default_pry_open(): a crowbar opens an unpowered machine's door */
+  defaultPryOpen(user: Mob | null, I: Item): boolean {
+    const ok = !(this.stateOpen || this.panelOpen || this.isOperational() || this.flags1 & NODECONSTRUCT_1) && I.toolBehaviour === "crowbar";
+    if (ok) {
+      I.playToolSound(this, 50);
+      this.visibleMessage(`<span class='notice'>${escapeHtml(user?.name ?? "")} pries open the ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You pry open the ${escapeHtml(this.name)}.</span>`);
+      this.openMachine();
+    }
+    return ok;
+  }
+
+  /** default_deconstruction_screwdriver(): the maintenance hatch, with its icon states */
+  defaultDeconstructionScrewdriver(user: Mob, iconStateOpen: string, iconStateClosed: string, I: Item): boolean {
+    if (this.flags1 & NODECONSTRUCT_1 || I.toolBehaviour !== "screwdriver") return false;
+    I.playToolSound(this, 50);
+    this.panelOpen = !this.panelOpen;
+    this.iconState = this.panelOpen ? iconStateOpen : iconStateClosed;
+    user.toChat(`<span class='notice'>You ${this.panelOpen ? "open" : "close"} the maintenance hatch of ${escapeHtml(this.name)}.</span>`);
+    return true;
+  }
+
+  /** default_change_direction_wrench(): turned a quarter clockwise (turn(dir, -90)) with the panel open */
+  defaultChangeDirectionWrench(user: Mob, I: Item): boolean {
+    if (!this.panelOpen || I.toolBehaviour !== "wrench") return false;
+    I.playToolSound(this, 50);
+    this.dir = turnDir(this.dir, 90);
+    user.toChat(`<span class='notice'>You rotate ${escapeHtml(this.name)}.</span>`);
+    return true;
   }
 
   get channel(): PowerChannel {
@@ -122,6 +229,11 @@ export class Machinery extends Obj {
       this.updateIcon();
     }
   }
+
+  /** component_parts, kept by construction.ts */
+  static componentPartsOf: (m: Machinery) => Item[] = () => [];
+  /** Replaces component_parts (the fully upgraded subtypes' Initialize), set by construction.ts */
+  static setComponentParts: (m: Machinery, parts: Item[]) => void = () => {};
 
   /** Set by construction.ts: deconstruct() into a frame with the board and parts */
   static deconstructIntoFrame: (m: Machinery, user: Mob | null) => void = () => {};

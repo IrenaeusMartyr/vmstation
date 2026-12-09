@@ -657,6 +657,8 @@ export class PartReplacer extends Storage {
 }
 
 Machinery.deconstructIntoFrame = deconstructMachine;
+Machinery.componentPartsOf = componentParts;
+Machinery.setComponentParts = (m, p) => void parts.set(m, p);
 // The RPED exchanges parts with any machine
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (item instanceof PartReplacer && target instanceof Machinery && user.adjacent(target) && item.exchange(target, user)) out.handled = true;

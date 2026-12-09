@@ -125,7 +125,7 @@ export function breathe(C: Carbon) {
   if (!getOrgan(C, "breathing_tube")) {
     // No breathing at all in full crit, while being strangled, or with failed lungs
     const pulled = C.pulledBy as (Living & { grabState?: number }) | null;
-    if (C.health <= HEALTH_THRESHOLD_FULLCRIT || (pulled && (pulled.grabState ?? 0) >= GRAB_KILL) || C.hasTrait("magic_choke" as Trait) || (lungs && lungs.failing)) C.losebreath++;
+    if (C.health <= HEALTH_THRESHOLD_FULLCRIT || (pulled && (pulled.grabState ?? 0) >= GRAB_KILL) || C.hasTrait(Trait.MagicChoke) || (lungs && lungs.failing)) C.losebreath++;
     // Trouble breathing in soft crit: one breath in four is missed
     else if (C.health <= C.critThreshold) C.losebreath += 0.25;
   }

@@ -589,7 +589,7 @@ world.events.on("mobProjectileHit", (target: Living, p: Projectile, out: { defle
 });
 // Punches from the meme golems, and durathread's choking strands
 world.events.on("humanPunched", (attacker: Human, target: Human) => {
-  if (attacker.speciesId === "durathread golem") target.adjustOxyLoss(5);
+  if (attacker.speciesId === "durathread golem") world.events.emit("applyStatus", target, "strandling");
   if (GOLEMS.has(target.speciesId)) {
     struck(target, attacker);
     return;

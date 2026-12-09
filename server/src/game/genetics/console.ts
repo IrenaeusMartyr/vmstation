@@ -16,9 +16,10 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { CARDINALS } from "@vmstation/shared";
 import { Computer } from "../machinery/computer";
-import { DnaScanner, scannerHooks } from "../medical/medical";
+import { DnaScanner } from "../medical/medical";
 import { componentParts } from "../machinery/construction";
 import { Carbon, Human } from "../mobs/human";
+import type { Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { prompts } from "../input";
 import { messageAdmins } from "../announce";
@@ -186,7 +187,7 @@ export class DnaConsole extends Computer implements UIHost {
     let occupant: Record<string, unknown> | null = null;
     let occupantState: "none" | "invalid" | "viable" | "noscanner" = "noscanner";
     if (C && C.isOperational()) {
-      const O = C.occupant;
+      const O = C.occupant as Living | null;
       if (O) {
         if ((O instanceof Carbon && hasDNA(O) && !O.hasTrait(Trait.RadImmune) && !O.hasTrait(Trait.BadDna)) || C.scanLevel === 3) {
           viable = O as Carbon;
@@ -729,7 +730,7 @@ export class DnaConsole extends Computer implements UIHost {
   /** on_scanner_close(): the delayed buffer goes into whoever was shut in */
   onScannerClose() {
     if (this.delayedAction && this.getViableOccupant()) {
-      this.connected!.occupant!.toChat(`<span class='notice'>${e(this.name)} activates!</span>`);
+      (this.connected!.occupant as Mob).toChat(`<span class='notice'>${e(this.name)} activates!</span>`);
       this.applyBuffer(this.delayedAction.action, this.delayedAction.buffer);
       this.delayedAction = null;
     }
@@ -772,7 +773,6 @@ export class DnaConsole extends Computer implements UIHost {
   }
 }
 
-scannerHooks.componentParts = componentParts;
 
 // The scanner's close_machine(): the console beside it applies any delayed buffer
 world.events.on("dnaScannerClosed", (S: DnaScanner) => {

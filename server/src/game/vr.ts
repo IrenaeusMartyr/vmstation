@@ -6,13 +6,14 @@
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
-import type { Mob } from "../engine/mob";
-import { Stat } from "../engine/mob";
+import { Mob, Stat } from "../engine/mob";
+import type { Item } from "../engine/item";
 import { registerType } from "../engine/registry";
 import { Trait } from "../engine/traits";
 import { resolvedVars } from "../engine/typetree";
-import { Human } from "./mobs/human";
-import { OccupantMachine } from "./medical/medical";
+import { Carbon, Human } from "./mobs/human";
+import { Living } from "./mobs/living";
+import { Machinery } from "./machinery/machinery";
 import { equipOutfit } from "./jobs";
 import { allStationAccess } from "./access";
 import { registerUI } from "./ui";
@@ -102,8 +103,10 @@ function vrSpawnpoints(category: string) {
 }
 
 // ---- the sleeper ----
-export class VrSleeper extends OccupantMachine {
+export class VrSleeper extends Machinery {
   override type = "/obj/machinery/vr_sleeper";
+  override stateOpen = true;
+  override occupantTypecache = ["/mob/living/carbon/human"];
   youDieInTheGameYouDieForReal = false;
   vrHuman: VirtualHuman | null = null;
   vrCategory = "default";
@@ -114,27 +117,54 @@ export class VrSleeper extends OccupantMachine {
     this.onlyCurrentUserCanInteract = this.isType("/obj/machinery/vr_sleeper/hugbox");
     this.updateIcon();
   }
-  override powerChange() {}
   override updateIconState() {
     this.iconState = `sleeper${this.stateOpen ? "-open" : ""}`;
   }
-  override open() {
-    if (!this.stateOpen && this.vrHuman) this.vrHuman.revertToReality(false);
-    super.open();
+  /** attackby(): the panel only shut and empty, then turning it, prying it open and taking it apart */
+  override screwdriverAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return !this.stateOpen && !this.occupant && this.defaultDeconstructionScrewdriver(user, "sleeper-o", "sleeper", I);
+  }
+  override wrenchAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultChangeDirectionWrench(user, I);
+  }
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultPryOpen(user, I) || this.defaultDeconstructionCrowbar(user, I);
+  }
+  relaymove(_user: Mob) {
+    this.openMachine();
+  }
+  containerResist(_user: Living) {
+    this.openMachine();
   }
   override destroy() {
-    this.open();
+    this.openMachine();
     this.cleanupVrHuman();
     super.destroy();
   }
-  override emagAct(user: Mob | null) {
-    if (this.onlyCurrentUserCanInteract || this.youDieInTheGameYouDieForReal) return false;
+  /** emag_act(): death in VR becomes real (not the hugbox's) */
+  override emagAct(_user: Mob | null) {
+    if (this.onlyCurrentUserCanInteract) return false;
     this.youDieInTheGameYouDieForReal = true;
     doSparks(2, this);
-    this.addTimer(() => {
-      if (this.vrHuman) this.vrHuman.dizziness = Math.max(this.vrHuman.dizziness ?? 0, 10);
-    }, 150);
-    log(LogCategory.Game, `${user?.ckey ?? "?"} emagged ${this.name}`);
+    this.addTimer(() => this.emagNotify(), 150);
+    return true;
+  }
+  emagNotify() {
+    if (this.vrHuman) this.vrHuman.dizzy(10);
+  }
+  /** open_machine(): the avatar's mind goes home first */
+  override openMachine() {
+    if (this.stateOpen) return;
+    if (this.vrHuman) this.vrHuman.revertToReality(false);
+    if (this.occupant instanceof Mob) this.occupant.client?.closeWindow?.(`vrsleeper:${this.id}`);
+    super.openMachine();
+  }
+  /** MouseDrop_T() */
+  async mouseDrop(target: Atom, user: Mob) {
+    if (!(user instanceof Living)) return false;
+    if (user.stat || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Carbon) || !user.isAdvancedToolUser()) return false;
+    if (user.lying) return false;
+    this.closeMachine(target);
     return true;
   }
   override attackHand(user: Mob) {
@@ -179,8 +209,8 @@ export class VrSleeper extends OccupantMachine {
       if (!this.occupant || user === this.occupant) this.cleanupVrHuman();
       else user.toChat("<span class='warning'>The VR Sleeper's safeties prevent you from doing that.</span>");
     } else if (action === "toggle_open") {
-      if (this.stateOpen) this.closeWith(null);
-      else if (!this.occupant || user === this.occupant || !this.onlyCurrentUserCanInteract) this.open();
+      if (this.stateOpen) this.closeMachine();
+      else if (!this.occupant || user === this.occupant || !this.onlyCurrentUserCanInteract) this.openMachine();
     }
     this.openPanel(user);
   }

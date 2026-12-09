@@ -5,15 +5,16 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Item } from "../../engine/item";
-import { Stat, type Mob } from "../../engine/mob";
+import { Mob, Stat, CLICK_CD_BREAKOUT } from "../../engine/mob";
+import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
+import { TimerFlag } from "../../engine/datum";
 import { initial, resolvedVars, typeExists } from "../../engine/typetree";
-import { NOPOWER } from "./machinery";
+import { Machinery, NOPOWER } from "./machinery";
 import { componentParts } from "./construction";
-import { OccupantMachine } from "../medical/medical";
 import { Living } from "../mobs/living";
 import { Carbon, Human, speciesPath } from "../mobs/human";
-import { pick } from "../util";
+import { pick, displayTimeText } from "../util";
 import { LoopingSound } from "../looping_sound";
 
 const FAT_FACTS = [
@@ -38,7 +39,7 @@ function meatOf(c: Carbon): string | null {
   return own && typeExists(own) ? own : null;
 }
 
-export class FatSucker extends OccupantMachine {
+export class FatSucker extends Machinery {
   override type = "/obj/machinery/fat_sucker";
   override stateOpen = false;
   processing = false;
@@ -106,44 +107,39 @@ export class FatSucker extends OccupantMachine {
   }
   override updateIconState() {}
 
-  /** close_machine(): shut the door on whoever is standing in it */
-  closeMachine(user: Mob | null) {
+  /** close_machine(): shut the door on whoever is standing in it; anything not carbon is put back out */
+  override closeMachine(user: Movable | null = null) {
     if (this.panelOpen) {
-      user?.toChat("<span class='warning'>You need to close the maintenance hatch first!</span>");
+      if (user instanceof Mob) user.toChat("<span class='warning'>You need to close the maintenance hatch first!</span>");
       return;
     }
-    const target = this.getTurf()?.contents.find((c): c is Living => c instanceof Living && !c.buckledTo) ?? null;
-    this.closeWith(target);
+    super.closeMachine(user);
     this.playSound("sound/machines/click.ogg", 50);
     if (!this.occupant) return;
     if (!(this.occupant instanceof Carbon)) {
       this.occupant.forceMove(this.getTurf());
       this.occupant = null;
-      this.updateIcon();
       return;
     }
     this.occupant.toChat(`<span class='notice'>You enter ${e(this.name)}</span>`);
-    this.addTimer(() => this.startExtracting(), 20);
+    this.addTimer(() => this.startExtracting(), 20, TimerFlag.Override | TimerFlag.Unique, "start_extracting");
     this.updateIcon();
   }
   /** open_machine(): out come the occupant and their fat */
-  openMachine() {
+  override openMachine() {
     this.makeMeat();
     this.playSound("sound/machines/click.ogg", 50);
     if (this.processing) this.stop();
     this.lightRed = false;
-    this.open();
+    super.openMachine();
   }
-  /** no climbing in by dragging; you get shut in by standing in it */
-  override async mouseDrop() {
-    return false;
-  }
-  override relaymove() {}
-  override containerResist(user: Living) {
+  containerResist(user: Living) {
     if (!this.freeExit || this.stateOpen) {
       user.toChat("<span class='notice'>The emergency release is not responding! You start pushing against the hull!</span>");
-      user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${this.breakoutTime / 10} seconds.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
-      void user.doAfter(this.breakoutTime, this, { needHands: false }).then((ok) => {
+      user.changeNextMove(CLICK_CD_BREAKOUT);
+      user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+      user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
+      void user.doAfter(this.breakoutTime, this).then((ok) => {
         if (!ok || user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen) return;
         this.freeExit = true;
         user.visibleMessage(`<span class='warning'>${e(user.name)} successfully broke out of ${e(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${e(this.name)}!</span>`);
@@ -155,13 +151,13 @@ export class FatSucker extends OccupantMachine {
   }
   /** interact() */
   override attackHand(user: Mob) {
-    if (this.stateOpen) this.closeMachine(user);
+    if (this.stateOpen) this.closeMachine();
     else if (!this.processing || this.freeExit) this.openMachine();
     else user.toChat("<span class='warning'>The safety hatch has been disabled!</span>");
     return true;
   }
   override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return false;
+    if (!(user instanceof Living) || !user.canUseTopic(this, true)) return false;
     if (user === this.occupant) return user.toChat("<span class='warning'>You can't reach the controls from inside!</span>"), true;
     if (!this.emagged && !this.allowed(user)) return user.toChat("<span class='warning'>You lack the required access.</span>"), true;
     this.freeExit = !this.freeExit;
@@ -238,7 +234,9 @@ export class FatSucker extends OccupantMachine {
   override screwdriverAct(user: Mob, tool: Item) {
     if (this.occupant) return user.toChat(`<span class='warning'>${e(this.name)} is currently occupied!</span>`), true;
     if (this.stateOpen) return user.toChat(`<span class='warning'>${e(this.name)} must be closed to ${this.panelOpen ? "close" : "open"} its maintenance hatch!</span>`), true;
-    return super.screwdriverAct(user, tool);
+    if (!this.defaultDeconstructionScrewdriver(user, this.iconState, this.iconState, tool)) return false;
+    this.updateIcon();
+    return true;
   }
   override emagAct(user: Mob | null) {
     if (this.emagged) return false;

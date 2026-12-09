@@ -5,7 +5,7 @@ import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living, type ScreenAlert } from "./living";
-import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
+import { Mob, Stat, Intent, inRange, type ClickParams } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { distance, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
@@ -1004,6 +1004,19 @@ export class AI extends Silicon {
     return cameranet.checkTurfVis(target);
   }
 
+  /** canUseTopic(): with control and able to act, near enough when it must be, and only what it can see */
+  override canUseTopic(M: Atom, beClose = false): boolean {
+    if (this.controlDisabled || this.incapacitated()) {
+      this.toChat("<span class='warning'>You can't do that right now!</span>");
+      return false;
+    }
+    if (beClose && !inRange(M, this, 1)) {
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    return this.aiCanSee(M);
+  }
+
   /** can_see(): from the core, on camera (or its own APC while depowered); carded or shunted, within view */
   aiCanSee(A: Atom) {
     if (this.loc?.isTurf()) {
@@ -1729,6 +1742,10 @@ export class Cyborg extends Silicon {
   locked = true;
   /** Locked down from the robotics console: can't move or use its tools */
   lockcharge = false;
+  /** low_power_mode: no charge left */
+  lowPowerMode = false;
+  /** lamp_intensity */
+  lampIntensity = 0;
   /** Syndicate and hacked units ignore the robotics console */
   scrambledCodes = false;
   /** An AI shell: a body an AI can deploy into, and whether one is in it right now (silicon/ai_shells.ts) */
@@ -2032,15 +2049,44 @@ export class Cyborg extends Silicon {
 
   override life(seconds: number) {
     super.life(seconds);
-    if (!this.cell || this.stat === Stat.Dead) return;
-    // Power drain like the original: more for each active module
-    const drain = 2 + this.held.filter(Boolean).length * 3;
-    if (!this.cell.use(drain)) {
-      if (this.cell.charge <= 0 && this.stat === Stat.Conscious) {
-        this.toChat("<span class='warning'>Power failure! Find a recharge station.</span>");
-        this.paralyze(40);
-      }
+    this.handleRobotCell();
+  }
+
+  /** handle_robot_cell(): out of low power once there's charge again, otherwise drawing power while conscious */
+  private handleRobotCell() {
+    if (this.stat === Stat.Dead) return;
+    if (this.lowPowerMode) {
+      if (this.cell && this.cell.charge) this.lowPowerMode = false;
+    } else if (this.stat === Stat.Conscious) this.usePower();
+  }
+
+  /** use_power(): at least a unit a tick, more with the headlamp up; the modules go away at a hundred, and an empty cell is low power */
+  private usePower() {
+    if (this.cell && this.cell.charge) {
+      if (this.cell.charge <= 100) this.uneqAll();
+      this.cell.use(Math.min(Math.max((this.lampIntensity - 2) * 2, 1), this.cell.charge));
+    } else {
+      this.uneqAll();
+      this.lowPowerMode = true;
     }
+  }
+
+  /** uneq_all(): every module put away */
+  uneqAll() {
+    for (const h of this.held) if (h) this.dropItem(h);
+  }
+
+  /** canUseTopic(): not while out of it, locked down or out of power, and near enough when it must be */
+  override canUseTopic(M: Atom, beClose = false): boolean {
+    if (this.stat || this.lockcharge || this.lowPowerMode) {
+      this.toChat("<span class='warning'>You can't do that right now!</span>");
+      return false;
+    }
+    if (beClose && !inRange(M, this, 1)) {
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    return true;
   }
 
   override movementDelay() {

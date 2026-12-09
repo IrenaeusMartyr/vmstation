@@ -22,7 +22,7 @@ test("virtual reality", async () => {
   h.ckey = "dreamer";
   world.players.add(player);
 
-  sleeper.closeWith(h);
+  sleeper.closeMachine(h);
   assert.equal(sleeper.occupant, h);
   sleeper.act(h, "vr_connect");
   const v = player.mob;

@@ -40,7 +40,8 @@ test("cloning", async () => {
   const ghost = world.spawn<any>("/mob/dead/observer", here);
   ghost.body = patient;
   ghost.canReenter = true;
-  scanner.closeWith(patient);
+  scanner.openMachine();
+  scanner.closeMachine(patient);
 
   // Scan: a record, a health implant
   console.scanOccupant(scanner.occupant, doc, false);
@@ -60,7 +61,7 @@ test("cloning", async () => {
   assert.ok(console.uiData(doc).html.includes("Health Implant Data:"));
 
   // Clone: maimed, the pod's traits, the mind in the clone and its ghost pointing there
-  scanner.open();
+  scanner.openMachine();
   console.uiAct(doc, "clone", { id: console.records[0].fields.id });
   assert.ok(console.temp.includes("Cloning cycle in progress..."), console.temp);
   const clone: any = pod.occupant;
@@ -88,7 +89,7 @@ test("cloning", async () => {
   // Body-only: no regular cloning, but an empty one
   const donor = world.spawn<any>("/mob/living/carbon/human", here);
   donor.realName = donor.name = "Donor";
-  scanner.closeWith(donor);
+  scanner.closeMachine(donor);
   console.scanOccupant(scanner.occupant, doc, true);
   const B = console.records.find((r: any) => r.fields.name === "Donor");
   assert.ok(B && B.fields.body_only && !B.fields.imp);
@@ -140,7 +141,8 @@ test("cloning", async () => {
   assert.deepEqual(proto.pods, [xpod]);
   const living = world.spawn<any>("/mob/living/carbon/human", there);
   living.realName = living.name = "Alive Andwell";
-  scanner2.closeWith(living);
+  scanner2.openMachine();
+  scanner2.closeMachine(living);
   proto.cloneOccupant(scanner2.occupant);
   assert.ok(proto.temp.includes("Cloning data sent to pod."), proto.temp);
   assert.ok(xpod.occupant && xpod.occupant.realName === "Alive Andwell", "the living can be copied");

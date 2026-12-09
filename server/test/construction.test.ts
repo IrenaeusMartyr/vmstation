@@ -32,7 +32,11 @@ test("machine + computer construction", async () => {
   const sleeper = floor.contents.find((c: any) => c.isType("/obj/machinery/sleeper")) as any;
   assert.ok(sleeper, "sleeper built");
   assert.equal(C.componentParts(sleeper).length, 4);
-  // Panel open + crowbar = frame again
+  // Shut (it's built open, and the screwdriver needs it shut), then panel open + crowbar = frame again
+  h.forceMove(floor.getStep(1));
+  sleeper.closeMachine();
+  h.forceMove(floor);
+  assert.ok(!sleeper.stateOpen && !sleeper.occupant);
   sleeper.screwdriverAct(h, tool("/obj/item/screwdriver"));
   assert.ok(sleeper.panelOpen);
   assert.ok(sleeper.crowbarAct(h, tool("/obj/item/crowbar")) && sleeper.destroyed, "deconstructed");

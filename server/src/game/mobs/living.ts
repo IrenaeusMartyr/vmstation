@@ -1926,8 +1926,13 @@ export class Living extends Mob {
   /** can_be_held: whether this can be picked up and held */
   canBeHeld = false;
 
+  /** mobility_flags & MOBILITY_UI: not lying, restrained or incapacitated */
+  get mobilityUi(): boolean {
+    return !this.lying && !this.restrained() && !this.incapacitated();
+  }
+
   /** canUseTopic(): not incapacitated, near enough when it must be, and dextrous unless it needn't be */
-  canUseTopic(M: Atom, beClose = false, noDextery = false): boolean {
+  canUseTopic(M: Atom, beClose = false, noDextery = false, _noTk = false): boolean {
     if (this.incapacitated()) {
       this.toChat("<span class='warning'>You can't do that right now!</span>");
       return false;

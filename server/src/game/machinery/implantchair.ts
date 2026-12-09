@@ -6,11 +6,12 @@ import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
-import { Stat, type Mob } from "../../engine/mob";
+import { Mob, Stat, CLICK_CD_BREAKOUT } from "../../engine/mob";
+import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
-import { OccupantMachine } from "../medical/medical";
+import { Machinery } from "./machinery";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Implant } from "../items/implants";
@@ -18,12 +19,13 @@ import { Organ, insertOrgan } from "../medical/organs";
 import { purrbationToggle } from "../mobs/felinids_moths";
 import { getDNA } from "../genetics/dna";
 import { messageAdmins } from "../announce";
+import { displayTimeText } from "../util";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 
 const typePath = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
-export class ImplantChair extends OccupantMachine {
+export class ImplantChair extends Machinery {
   override type = "/obj/machinery/implantchair";
   ready = true;
   replenishing = false;
@@ -43,7 +45,8 @@ export class ImplantChair extends OccupantMachine {
 
   override initialize() {
     super.initialize();
-    this.open();
+    this.openMachine();
+    this.updateIcon();
   }
   override updateIconState() {
     let s = String(initial(this.type, "iconState") ?? "implantchair");
@@ -59,7 +62,7 @@ export class ImplantChair extends OccupantMachine {
   }
   uiData() {
     const link = (label: string, act: string, on = true) => (on ? `<a href='#' data-act='${act}'>${label}</a>` : `<span class='linkOff'>${label}</span>`);
-    const occ = this.occupant;
+    const occ = this.occupant as Living | null;
     let html = "<div class='statusDisplay'><b>Occupant:</b> ";
     html += occ ? `${e(occ.name)} (${occ.stat === Stat.Conscious ? "Conscious" : occ.stat === Stat.Dead ? "Dead" : "Unconscious"})` : "No occupant";
     html += `<br><b>Door:</b> ${link(this.stateOpen ? "Open" : "Closed", "door")}`;
@@ -75,9 +78,9 @@ export class ImplantChair extends OccupantMachine {
   uiAct(user: Mob, action: string) {
     if (user === this.occupant || user.loc === this) return false;
     if (action === "door") {
-      if (this.stateOpen) this.closeMachine(null);
-      else this.open();
-    } else if (action === "implant") void this.implant(this.occupant, user);
+      if (this.stateOpen) this.closeMachine();
+      else this.openMachine();
+    } else if (action === "implant") void this.implant(this.occupant as Mob | null, user);
     else return false;
     return true;
   }
@@ -127,34 +130,35 @@ export class ImplantChair extends OccupantMachine {
     this.ready = true;
     this.updateIcon();
   }
-  override containerResist(user: Living) {
-    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${this.breakoutTime / 10} seconds.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
-    void user.doAfter(this.breakoutTime, this, { needHands: false }).then((ok) => {
+  containerResist(user: Living) {
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
+    void user.doAfter(this.breakoutTime, this).then((ok) => {
       if (!ok || user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen) return;
       user.visibleMessage(`<span class='warning'>${e(user.name)} successfully broke out of ${e(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${e(this.name)}!</span>`);
-      this.open();
+      this.openMachine();
     });
   }
-  override relaymove(user: Mob) {
+  relaymove(user: Mob) {
     if (this.messageCooldown <= world.time) {
       this.messageCooldown = world.time + 50;
       user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
     }
   }
   /** MouseDrop_T(): drag someone in and the door shuts behind them */
-  override async mouseDrop(dropped: Atom, user: Mob) {
-    if (user.stat || !user.adjacent(this) || !user.adjacent(dropped) || !(dropped instanceof Living) || user.incapacitated()) return false;
-    if (!(user instanceof Carbon) && !user.isType("/mob/living/silicon")) return false;
-    this.closeMachine(dropped);
+  async mouseDrop(target: Atom, user: Mob) {
+    if (user.stat || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Living) || !user.isAdvancedToolUser()) return false;
+    if (user instanceof Living && user.lying) return false;
+    this.closeMachine(target);
     return true;
   }
   /** close_machine(): with no one given, it takes whoever is standing in it, and may inject them straight away */
-  closeMachine(m: Living | null) {
-    if (!this.stateOpen) return;
-    const target = m ?? this.getTurf()?.contents.find((c): c is Living => c instanceof Living && !c.buckledTo) ?? null;
-    this.closeWith(target);
+  override closeMachine(user: Movable | null = null) {
+    if ((user && !(user instanceof Mob)) || !this.stateOpen) return;
+    super.closeMachine(user);
     // the original passes its argument along, so only a dragged-in occupant gets auto-injected
-    if (this.autoInject && this.ready && this.readyImplants > 0) void this.implant(m, null);
+    if (this.autoInject && this.ready && this.readyImplants > 0) void this.implant(user as Mob | null, null);
   }
 }
 

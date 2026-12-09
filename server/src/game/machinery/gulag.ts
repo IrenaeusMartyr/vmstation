@@ -3,14 +3,12 @@
 // console) and game/machinery/gulag_item_reclaimer.dm (where prisoners get their things back).
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
+import { Stat, CLICK_CD_BREAKOUT, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { Machinery, NOPOWER, BROKEN } from "./machinery";
+import { Machinery, NOPOWER, BROKEN, MAINT } from "./machinery";
 import { Computer } from "./computer";
-import { OccupantMachine } from "../medical/medical";
 import { openUI, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -18,6 +16,7 @@ import { securityRecordOf, CriminalStatus, type DataRecord } from "../datacore";
 import { doSparks } from "../effects/effects";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
+import { displayTimeText } from "../util";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</a>`;
@@ -30,7 +29,7 @@ export class GulagBeacon extends Obj {
   override type = "/obj/structure/gulag_beacon";
 }
 
-export class GulagTeleporter extends OccupantMachine {
+export class GulagTeleporter extends Machinery {
   override type = "/obj/machinery/gulag_teleporter";
   override stateOpen = false;
   locked = false;
@@ -46,8 +45,8 @@ export class GulagTeleporter extends OccupantMachine {
     let s = "implantchair" + (this.stateOpen ? "_open" : "");
     if (this.stat & (NOPOWER | BROKEN)) {
       s += "_unpowered";
-      if (this.panelOpen) s += "_maintenance";
-    } else if (this.panelOpen) s += "_maintenance";
+      if (this.stat & MAINT || this.panelOpen) s += "_maintenance";
+    } else if (this.stat & MAINT || this.panelOpen) s += "_maintenance";
     else if (this.occupant) s += "_occupied";
     this.iconState = s;
   }
@@ -55,47 +54,52 @@ export class GulagTeleporter extends OccupantMachine {
     super.powerChange();
     this.updateIcon();
   }
+  /** interact() */
   override attackHand(user: Mob) {
-    if (user === this.occupant) return false;
     if (this.locked) return user.toChat(`<span class='warning'>${e(this.name)} is locked!</span>`), true;
     this.toggleOpen(user);
     return true;
   }
+  /** updateUsrDialog(): it has no window */
+  override updateUsrDialog() {}
+  /** attackby(): the panel with nobody inside, then taking it apart, then prying it open */
+  override screwdriverAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    if (this.occupant || !this.defaultDeconstructionScrewdriver(user, this.iconState, this.iconState, I)) return false;
+    this.updateIcon();
+    return true;
+  }
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultDeconstructionCrowbar(user, I) || this.defaultPryOpen(user, I);
+  }
+  /** toggle_open() */
   toggleOpen(user?: Mob) {
     if (this.panelOpen) return void user?.toChat("<span class='notice'>Close the maintenance panel first.</span>");
-    if (this.stateOpen) {
-      // Close on whoever is standing in it
-      const m = this.getTurf()?.contents.find((c) => c instanceof Living && !c.anchored) as Living | undefined;
-      this.closeWith(m ?? null);
-    } else if (!this.locked) this.open();
+    if (this.stateOpen) return void this.closeMachine();
+    if (!this.locked) this.openMachine();
   }
-  override closeWith(m: Living | null) {
-    super.closeWith(m);
-    this.density = true;
-  }
-  override relaymove(user: Mob) {
-    if (user !== this.occupant || user.stat !== Stat.Conscious) return;
+  relaymove(user: Mob) {
+    if (user.stat !== Stat.Conscious) return;
     if (this.locked) {
-      if (Date.now() >= this.messageCooldown) {
-        this.messageCooldown = Date.now() + 5000;
+      if (this.messageCooldown <= world.time) {
+        this.messageCooldown = world.time + 50;
         user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
       }
       return;
     }
-    this.open();
+    this.openMachine();
   }
-  override containerResist(user: Living) {
-    if (user !== this.occupant) return;
-    if (!this.locked) return this.open();
-    void this.breakOut(user);
-  }
-  async breakOut(user: Living) {
-    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${this.breakoutTime / 10} seconds.)</span>`);
-    if (!(await user.doAfter(this.breakoutTime, this, { needHands: false }))) return;
-    if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen || !this.locked) return;
-    this.locked = false;
-    user.visibleMessage(`<span class='warning'>${e(user.name)} successfully broke out of ${e(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${e(this.name)}!</span>`);
-    this.open();
+  containerResist(user: Living) {
+    if (!this.locked) return void this.openMachine();
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
+    void (async () => {
+      if (!(await user.doAfter(this.breakoutTime, this))) return;
+      if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen || !this.locked) return;
+      this.locked = false;
+      user.visibleMessage(`<span class='warning'>${e(user.name)} successfully broke out of ${e(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${e(this.name)}!</span>`);
+      this.openMachine();
+    })();
   }
   /** Take everything that isn't keeping them alive; the reclaimer holds it for them */
   stripOccupant() {
@@ -279,12 +283,11 @@ export class GulagConsole extends Computer implements UIHost {
     tp.handlePrisoner(id, this.record(prisoner));
     this.playSound("sound/weapons/emitter.ogg", 50, true);
     prisoner.forceMove(beacon.getTurf());
-    tp.occupant = null;
     prisoner.paralyze(40);
     prisoner.toChat("<span class='warning'>The teleportation makes you a little dizzy.</span>");
     doSparks(3, prisoner);
     tp.locked = false;
-    tp.open();
+    tp.toggleOpen();
   }
   override destroy() {
     this.containedId?.forceMove(this.getTurf());

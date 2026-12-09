@@ -41,6 +41,8 @@ export enum Trait {
   Pacifism = "pacifism",
   /** TRAIT_JOLLY: the Jolly quirk's trait, also given by the gonbola */
   Jolly = "jolly",
+  /** TRAIT_MAGIC_CHOKE: can't draw breath (the durathread strand) */
+  MagicChoke = "magic_choke",
   /** TRAIT_NOGUNS: can't fire a gun (highlanders, the sleeping carp) */
   NoGuns = "no_guns",
   GrabWeakness = "grab_weakness",

@@ -19,7 +19,8 @@ import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars, define } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
-import { HULK } from "../genetics/mutation";
+import { HULK, TK } from "../genetics/mutation";
+import { tkMaxRangeCheck } from "../telekinesis";
 import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
@@ -1016,6 +1017,11 @@ export class Human extends Carbon {
   speciesPath() {
     return speciesPath(this.speciesId);
   }
+  /** The species' inherent_biotypes */
+  private speciesBiotypes(): string[] {
+    const b = resolvedVars(this.speciesPath() ?? "/datum/species").inherentBiotypes;
+    return Array.isArray(b) ? b.map(String) : ["organic", "humanoid"];
+  }
   /** get_leg_ignore(): a flying or floating human doesn't need legs */
   override getLegIgnore() {
     return !!(this.movementType & MovementType.Flying);
@@ -1130,6 +1136,7 @@ export class Human extends Carbon {
     if (!this.dnaUE) this.dnaUE = randomHex(32);
     if (!this.fingerprint) this.fingerprint = randomHex(32);
     for (const id of this.species.languages) this.grantLanguage(id);
+    this.mobBiotypes = this.speciesBiotypes();
     this.resetFoodPrefs();
     // Organs and anything else that wants to set up a fresh body (medical/organs.ts)
     world.events.emit("humanCreated", this);
@@ -1157,6 +1164,8 @@ export class Human extends Carbon {
     // A new species brings its own mutant bodyparts; its organs add theirs again
     this.mutantBodyparts = null;
     for (const t of this.species.traits) this.traits.add(t, SPECIES_TRAIT);
+    // on_species_gain(): C.mob_biotypes = inherent_biotypes
+    this.mobBiotypes = this.speciesBiotypes();
     this.species.onGain?.(this);
     for (const l of this.species.languages) this.grantLanguage(l);
     if (this.species.defaultLanguage) this.selectedLanguage = this.species.defaultLanguage;
@@ -1941,13 +1950,18 @@ export class Human extends Carbon {
   override helpShakeAct(M: Carbon): void {
     if (!(M instanceof Carbon)) return;
     if (this === M) {
-      this.checkSelfForInjuries();
+      // the durathread strand comes off instead of the check
+      if (!Human.removeOwnStrand?.(this)) this.checkSelfForInjuries();
       return;
     }
     const worn = this.slots.wear_suit ?? this.slots.w_uniform;
     if (worn) world.events.emit("touched", worn, M, null);
     super.helpShakeAct(M);
   }
+  /** Takes off the durathread strand around your own neck, if there is one (status_effects.ts) */
+  static removeOwnStrand: ((H: Human) => boolean) | null = null;
+  /** Cuts the durathread strand from around someone's neck, if there is one (status_effects.ts) */
+  static cutStrand: ((C: Carbon, user: Mob) => boolean) | null = null;
   /** The items lodged in each limb, set by embedding.ts (it imports us) */
   static embeddedItems: ((H: Human) => readonly { item: Item; limb: string }[]) | null = null;
 
@@ -2273,6 +2287,20 @@ export class Human extends Carbon {
     if (A.attackHandSignal(this)) return;
     A.attackHand(this);
   }
+  /** canUseTopic(): able to use interfaces, and next to it (or holding it) when it must be, unless telekinesis reaches */
+  override canUseTopic(M: Atom, beClose = false, _noDextery = false, noTk = false): boolean {
+    if (!this.mobilityUi) {
+      this.toChat("<span class='warning'>You can't do that right now!</span>");
+      return false;
+    }
+    if (!this.adjacent(M) && M.loc !== this) {
+      if (!beClose || (!noTk && this.hasMutation(TK) && tkMaxRangeCheck(this, M))) return true;
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    return true;
+  }
+
   /** RangedAttack(): the gloves' Touch() from afar, the mutations' ranged powers (laser eyes, telekinesis), then
    *  dragging what you pull */
   override rangedAttack(A: Atom, params: ClickParams) {

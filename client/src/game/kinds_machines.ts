@@ -190,19 +190,27 @@ registerWindow("pandemic", (c) => {
   c.body.append(viruses, antibodies);
 });
 
+// The sleeper (tgui sleeper.ract)
 registerWindow("sleeper", (c) => {
   const d = c.data;
-  const o = d.occupant;
-  c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("door") }, d.open ? "Close door" : "Open door")));
-  if (!o) {
-    c.body.append(h("div", { class: "dim" }, "No occupant."));
-    return;
+  const o = d.occupant ?? {};
+  const occ = h("div", { class: "section" }, h("h3", null, "Occupant"), h("div", null, o.name ? o.name : "No Occupant"));
+  if (d.occupied) {
+    const span = (from: number, to: number, v: number) => ((v - from) / (to - from)) * 100;
+    occ.append(
+      h("div", null, "State: ", h("span", { class: o.statstate }, o.stat)),
+      h("div", null, `Health: ${Math.round(o.health)}`), bar(span(o.minHealth, o.maxHealth, o.health), o.health >= 0 ? "" : "#d93"),
+      ...[["Brute", "bruteLoss"], ["Respiratory", "oxyLoss"], ["Toxin", "toxLoss"], ["Burn", "fireLoss"]].map(([label, type]) => h("div", null, `${label}: ${Math.round(o[type])}`, bar(span(0, o.maxHealth, o[type]), "#d33"))),
+      h("div", null, "Cells: ", h("span", { class: o.cloneLoss ? "bad" : "good" }, o.cloneLoss ? "Damaged" : "Healthy")),
+      h("div", null, "Brain: ", h("span", { class: o.brainLoss ? "bad" : "good" }, o.brainLoss ? "Abnormal" : "Healthy")),
+      h("div", null, "Bloodstream: ", ...(o.reagents.length ? o.reagents.map((r: any) => h("div", { class: "highlight" }, `${r.volume.toFixed(1)} units of ${r.name}`)) : [h("span", { class: "good" }, "Pure")])),
+    );
   }
   c.body.append(
-    h("div", { class: "section" }, h("h3", null, o.name), h("div", null, `Status: ${["Conscious", "Soft crit", "Unconscious", "DEAD"][o.stat]}`), bar((o.health / o.maxHealth) * 100, o.health < 0 ? "#d33" : ""),
-      h("div", null, `Brute ${o.brute} / Burn ${o.burn} / Toxin ${o.tox} / Oxygen ${o.oxy}`),
-      ...o.reagents.map((r: any) => h("div", { class: "dim" }, `${r.volume}u ${r.name}`))),
-    h("div", { class: "section" }, h("h3", null, "Inject"), ...d.chems.map((ch: any) => h("div", { class: "row" }, h("button", { disabled: !ch.allowed, onclick: () => c.act("inject", { chem: ch.id }) }, `Inject ${ch.name}`)))),
+    occ,
+    h("div", { class: "section" }, h("h3", null, "Controls"),
+      h("div", { class: "row" }, h("span", { style: "flex:1" }, "Door"), h("button", { onclick: () => c.act("door") }, d.open ? "Open" : "Closed")),
+      h("div", null, "Inject"), ...d.chems.map((ch: any) => h("div", { class: "row" }, h("button", { disabled: !(d.occupied && ch.allowed), onclick: () => c.act("inject", { chem: ch.id }) }, ch.name)))),
   );
 });
 
@@ -495,16 +503,22 @@ registerWindow("powermonitor", (c) => {
 });
 
 // Suit storage unit
+// The suit storage unit (tgui suit_storage_unit.ract)
 registerWindow("ssu", (c) => {
   const d = c.data;
-  if (d.uv) return void c.body.append(h("div", { class: "bad" }, "Decontaminating..."));
-  c.body.append(h("div", { class: "row" },
-    h("button", { disabled: d.locked, onclick: () => c.act("door") }, d.open ? "Close Door" : "Open Door"),
-    h("button", { disabled: d.open, onclick: () => c.act("lock") }, d.locked ? "Unlock" : "Lock"),
-    h("button", { disabled: d.open || d.locked, onclick: () => c.act("uv") }, "Disinfect")));
-  if (d.occupied) c.body.append(h("div", { class: "bad" }, "Biological entity detected in contents!"));
-  if (d.open) c.body.append(h("div", { class: "section" }, ...d.items.map((i: any) => h("div", { class: "row" }, `${i.slot[0].toUpperCase()}${i.slot.slice(1)}: `, i.name ? h("button", { onclick: () => c.act("dispense", { slot: i.slot }) }, i.name) : h("span", { class: "dim" }, "Empty")))));
-  else c.body.append(h("div", { class: "dim" }, "The door is closed."));
+  if (d.occupied && d.safeties) c.body.append(h("div", { class: "bad" }, "Biological entity detected in contents. Please remove."));
+  if (d.uv_active) return void c.body.append(h("div", { class: "bad" }, "Contents are being decontaminated. Please wait."));
+  const buttons = h("div", { class: "row" });
+  if (!d.open) buttons.append(h("button", { onclick: () => c.act("lock") }, d.locked ? "Unlock" : "Lock"));
+  if (!d.locked) buttons.append(h("button", { onclick: () => c.act("door") }, d.open ? "Close" : "Open"));
+  const section = h("div", { class: "section" }, h("h3", null, "Storage"), buttons);
+  if (d.locked) section.append(h("div", { class: "average" }, "Unit Locked"));
+  else if (d.open) {
+    for (const [label, item] of [["Helmet", "helmet"], ["Suit", "suit"], ["Mask", "mask"], ["Storage", "storage"]]) {
+      section.append(h("div", { class: "row" }, h("span", { style: "flex:1" }, label), h("button", { disabled: !d[item], onclick: () => c.act("dispense", { item }) }, d[item] || "Empty")));
+    }
+  } else section.append(h("button", { disabled: d.occupied && d.safeties, onclick: () => c.act("uv") }, "Decontaminate"));
+  c.body.append(section);
 });
 
 // Space Villain 2000

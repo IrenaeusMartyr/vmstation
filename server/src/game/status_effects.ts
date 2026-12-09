@@ -145,6 +145,38 @@ world.events.on("examineLiving", (m: Living, lines: string[]) => {
   for (const s of statusEffects(m)) if (s.def.examineText) lines.push(s.def.examineText.replace("SUBJECTPRONOUN", m instanceof Human ? (m.gender === "female" ? "She" : m.gender === "male" ? "He" : "They") : "It"));
 });
 
+// ---- strandling (debuffs.dm): the durathread golem's strand around the neck, choking until it's taken off ----
+const STRANDLING = "strandling";
+defineStatus({
+  id: STRANDLING,
+  duration: -1,
+  alert: "strandling",
+  apply: (s) => void s.owner.traits.add(Trait.MagicChoke, "dumbmoron"),
+  remove: (s) => void s.owner.traits.delete(Trait.MagicChoke, "dumbmoron"),
+});
+/** The strand taken off over a do_after (the alert, help_shake_act on yourself and wirecutters) */
+async function removeStrand(owner: Living, user: Mob, delay: number) {
+  owner.toChat("<span class='notice'>You attempt to remove the durathread strand from around your neck.</span>");
+  if (!(await user.doAfter(delay, owner))) return;
+  owner.toChat("<span class='notice'>You succesfuly remove the durathread strand.</span>");
+  removeStatus(owner, STRANDLING);
+}
+// /obj/screen/alert/status_effect/strandling/Click()
+world.events.on("alertClicked", (m: Mob, id: string) => {
+  if (id !== `status_${STRANDLING}` || !(m instanceof Living)) return;
+  void removeStrand(m, m, 35);
+});
+Human.removeOwnStrand = (h) => {
+  if (!hasStatus(h, STRANDLING)) return false;
+  void removeStrand(h, h, 35);
+  return true;
+};
+Human.cutStrand = (C, user) => {
+  if (!hasStatus(C, STRANDLING)) return false;
+  void removeStrand(C, user, 15);
+  return true;
+};
+
 // ---- trance (debuffs.dm): the hypnotic flash and hypnotic stupor; the next thing heard becomes a hypnosis ----
 defineStatus({
   id: "trance",

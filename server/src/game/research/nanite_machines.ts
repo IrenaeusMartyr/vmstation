@@ -5,13 +5,13 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
-import type { Mob } from "../../engine/mob";
+import { Stat, CLICK_CD_BREAKOUT, type Mob } from "../../engine/mob";
+import type { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN, MAINT } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
-import { OccupantMachine } from "../medical/medical";
 import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { openUI, updateUIs, type UIHost } from "../ui";
@@ -20,6 +20,8 @@ import { log, LogCategory } from "../../log";
 import { NaniteProgram, TimerType, TIMER_NAMES, addNanites, naniteOf, cloudBackups, createBackup, naniteDesigns, relaySignal, relayComm } from "./nanites";
 import { researchedDesignIds } from "./research";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
+import { addFingerprint } from "../forensics";
+import { displayTimeText } from "../util";
 
 const DEFAULT_DISK = "nanite program disk";
 const num = (v: unknown, min: number, max: number) => Math.max(min, Math.min(max, Math.round(Number(v) || 0)));
@@ -231,70 +233,164 @@ export class NaniteCloudController extends Computer implements UIHost {
   }
 }
 
-// ---- the chamber ----
-export class NaniteChamber extends OccupantMachine {
+// ---- the chamber (nanite_chamber.dm) ----
+export class NaniteChamber extends Machinery {
   override type = "/obj/machinery/nanite_chamber";
-  busy = false;
-  busyMessage = "";
-  busyIcon = "";
   locked = false;
-  override updateIconState() {
-    if (this.busy && this.busyIcon) return void (this.iconState = this.busyIcon);
-    this.iconState = this.stateOpen ? "nanite_chamber_open" : "nanite_chamber_occupied";
+  breakoutTime = 1200;
+  scanLevel = 0;
+  busy = false;
+  busyIconState = "";
+  busyMessage = "";
+  messageCooldown = 0;
+
+  /** RefreshParts() */
+  refreshParts() {
+    this.scanLevel = 0;
+    for (const P of Machinery.componentPartsOf(this)) if (P.isType("/obj/item/stock_parts/scanning_module")) this.scanLevel += Number(initial(P.type, "rating")) || 1;
   }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (user.adjacent(this) || user.isType("/mob/dead/observer")) l.push(`<span class='notice'>The status display reads: Scanning module has been upgraded to level <b>${this.scanLevel}</b>.</span>`);
+    return l;
+  }
+
+  /** set_busy() */
+  setBusy(status: boolean, message = "", workingIcon = "") {
+    this.busy = status;
+    this.busyMessage = message;
+    this.busyIconState = workingIcon;
+    this.updateIcon();
+    for (const c of world.inRange(this, 1)) if (c instanceof NaniteChamberControl) updateUIs(c);
+  }
+
+  /** The steps each operation goes through, locked shut, before it completes */
+  private operate(steps: [number, string, string][], end: number, complete: () => void) {
+    if (this.stat & (NOPOWER | BROKEN)) return;
+    if (this.stat & MAINT || this.panelOpen) return;
+    if (!this.occupant || this.busy) return;
+    const lockedState = this.locked;
+    this.locked = true;
+    for (const [t, message, icon] of steps) {
+      const go = () => this.setBusy(true, message, `nanite_chamber_${icon}`);
+      if (t) this.addTimer(go, t);
+      else go();
+    }
+    this.addTimer(() => {
+      this.locked = lockedState;
+      this.setBusy(false);
+      if (!this.occupant) return;
+      complete();
+    }, end);
+  }
+
+  /** inject_nanites() and complete_injection() */
+  injectNanites() {
+    this.operate([[0, "Initializing injection protocol...", "raising"], [20, "Analyzing host bio-structure...", "active"], [40, "Priming nanites...", "active"], [70, "Injecting...", "active"], [110, "Activating nanites...", "falling"]], 130, () => {
+      if (this.occupant instanceof Living) addNanites(this.occupant, 100);
+    });
+  }
+
+  /** install_program() and complete_installation() */
+  installProgram(NP: NaniteProgram) {
+    this.operate([[0, "Initializing installation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Installing program...", "falling"]], 55, () => {
+      const n = this.occupant instanceof Living ? naniteOf(this.occupant) : null;
+      n?.addProgram(NP.copy());
+    });
+  }
+
+  /** uninstall_program() and complete_uninstallation() */
+  uninstallProgram(NP: NaniteProgram) {
+    this.operate([[0, "Initializing uninstallation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Uninstalling program...", "falling"]], 55, () => NP.remove());
+  }
+
   override buildOverlays(): Overlay[] {
     if (this.stat & MAINT || this.panelOpen) return [{ icon: this.icon, state: "maint" }];
     if (this.stat & (NOPOWER | BROKEN)) return [];
     if (this.busy || this.locked) return [{ icon: this.icon, state: "red" }, ...(this.locked ? [{ icon: this.icon, state: "bolted" }] : [])];
     return [{ icon: this.icon, state: "green" }];
   }
-  setBusy(on: boolean, message = "", icon = "") {
-    this.busy = on;
-    this.busyMessage = message;
-    this.busyIcon = icon;
+
+  override updateIconState() {
+    // running and someone in there
+    if (this.occupant) return void (this.iconState = this.busy ? this.busyIconState : "nanite_chamber_occupied");
+    this.iconState = `nanite_chamber${this.stateOpen ? "_open" : ""}`;
+  }
+
+  override powerChange() {
+    super.powerChange();
     this.updateIcon();
-    for (const c of world.inRange(this, 1)) if (c instanceof NaniteChamberControl) updateUIs(c);
   }
-  /** a sequence of busy messages, then done() */
-  private sequence(steps: [number, string, string][], end: number, done: () => void) {
-    if (this.stat & (NOPOWER | BROKEN | MAINT) || this.panelOpen || !this.occupant || this.busy) return;
-    const wasLocked = this.locked;
-    this.locked = true;
-    for (const [t, msg, icon] of steps) this.addTimer(() => this.setBusy(true, msg, icon ? `nanite_chamber_${icon}` : ""), t);
-    this.addTimer(() => {
-      this.locked = wasLocked;
-      this.setBusy(false);
-      if (this.occupant) done();
-    }, end);
+
+  /** toggle_open() */
+  toggleOpen(user: Mob) {
+    if (this.panelOpen) return void user.toChat("<span class='notice'>Close the maintenance panel first.</span>");
+    if (this.stateOpen) return void this.closeMachine();
+    if (this.locked) return void user.toChat("<span class='notice'>The bolts are locked down, securing the door shut.</span>");
+    this.openMachine();
   }
-  injectNanites() {
-    this.sequence([[0, "Initializing injection protocol...", "raising"], [20, "Analyzing host bio-structure...", "active"], [40, "Priming nanites...", "active"], [70, "Injecting...", "active"], [110, "Activating nanites...", "falling"]], 130, () => {
-      if (this.occupant instanceof Carbon) addNanites(this.occupant, 100);
-    });
+
+  containerResist(user: Living) {
+    if (!this.locked) return void this.openMachine();
+    if (this.busy) return;
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the door of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${escapeHtml(this.name)}.</span>`);
+    void (async () => {
+      if (!(await user.doAfter(this.breakoutTime, this))) return;
+      if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen || !this.locked || this.busy) return;
+      this.locked = false;
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} successfully broke out of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${escapeHtml(this.name)}!</span>`);
+      this.openMachine();
+    })();
   }
-  installProgram(p: NaniteProgram) {
-    const copy = p.copy();
-    this.sequence([[0, "Initializing installation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Installing program...", "falling"]], 55, () => {
-      const n = this.occupant instanceof Living ? naniteOf(this.occupant) : null;
-      n?.addProgram(copy);
-    });
-  }
-  uninstallProgram(p: NaniteProgram) {
-    this.sequence([[0, "Initializing uninstallation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Uninstalling program...", "falling"]], 55, () => p.remove());
-  }
-  override attackHand(user: Mob) {
-    if (this.locked || this.busy) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is locked!</span>`), true;
-    if (this.stateOpen && !this.occupant) this.closeWith(null);
-    else this.open();
+
+  override closeMachine(user: Movable | null = null): boolean {
+    if (!this.stateOpen) return false;
+    super.closeMachine(user);
     return true;
   }
-  override open() {
-    if (this.locked || this.busy) return;
-    super.open();
+
+  override openMachine(): boolean {
+    if (this.stateOpen) return false;
+    super.openMachine();
+    return true;
   }
-  override relaymove(user: Mob) {
-    if (this.locked || this.busy) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
-    super.relaymove(user);
+
+  relaymove(user: Mob) {
+    if (user.stat || this.locked) {
+      if (this.messageCooldown <= world.time) {
+        this.messageCooldown = world.time + 50;
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
+      }
+      return;
+    }
+    this.openMachine();
+  }
+
+  /** attackby(): the panel with nobody inside, then prying it open, then taking it apart */
+  override screwdriverAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    if (this.occupant || !this.defaultDeconstructionScrewdriver(user, this.iconState, this.iconState, I)) return false;
+    this.updateIcon();
+    return true;
+  }
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultPryOpen(user, I) || this.defaultDeconstructionCrowbar(user, I);
+  }
+
+  /** interact() */
+  override attackHand(user: Mob) {
+    this.toggleOpen(user);
+    return true;
+  }
+
+  /** MouseDrop_T() */
+  async mouseDrop(target: Atom, user: Mob) {
+    if (!(user instanceof Living) || !user.canUseTopic(this, true, false) || !this.adjacent(target) || !user.adjacent(target) || !(target instanceof Carbon)) return false;
+    if (this.closeMachine(target)) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} inserted ${target.ckey ?? "npc"}/${target.name} into ${this.name}.`);
+    addFingerprint(this, user);
+    return true;
   }
 }
 
@@ -341,7 +437,7 @@ export class NaniteChamberControl extends Computer implements UIHost {
     return {
       disk: this.disk ? { name: this.disk.name, program: this.disk.program?.name ?? null } : null,
       chamber: c ? { locked: c.locked, busy: c.busy, message: c.busyMessage, open: c.stateOpen } : null,
-      occupant: occ ? { name: occ.name, nanites: n ? n.data(4) : null, compatible: occ instanceof Carbon } : null,
+      occupant: occ ? { name: occ.name, nanites: n && c ? n.data(c.scanLevel) : null, compatible: occ instanceof Carbon } : null,
     };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
@@ -393,25 +489,140 @@ export class NaniteChamberControl extends Computer implements UIHost {
   }
 }
 
-// ---- the public chamber: walk in, get nanites on its cloud ----
-export class PublicNaniteChamber extends OccupantMachine {
+// ---- the public chamber (public_chamber.dm): walk in, get nanites on its cloud ----
+export class PublicNaniteChamber extends Machinery {
   override type = "/obj/machinery/public_nanite_chamber";
   cloudId = 1;
+  locked = false;
+  breakoutTime = 1200;
   busy = false;
-  override updateIconState() {
-    this.iconState = this.busy ? "nanite_chamber_active" : this.stateOpen ? "nanite_chamber_open" : "nanite_chamber_occupied";
+  busyIconState = "";
+  messageCooldown = 0;
+
+  /** set_busy() */
+  setBusy(status: boolean, workingIcon = "") {
+    this.busy = status;
+    this.busyIconState = workingIcon;
+    this.updateIcon();
   }
-  override closeWith(m: Living | null) {
-    super.closeWith(m);
-    if (m instanceof Carbon && !naniteOf(m)) {
-      this.busy = true;
-      this.updateIcon();
-      this.addTimer(() => {
-        this.busy = false;
-        if (this.occupant === m) addNanites(m, 75, this.cloudId);
-        this.open();
-      }, 80);
+
+  /** inject_nanites() */
+  injectNanites(attacker: Living | null) {
+    if (this.stat & (NOPOWER | BROKEN)) return;
+    if (this.stat & MAINT || this.panelOpen) return;
+    if (!this.occupant || this.busy) return;
+    const lockedState = this.locked;
+    this.locked = true;
+    this.setBusy(true, "nanite_chamber_raising");
+    this.addTimer(() => this.setBusy(true, "nanite_chamber_active"), 20);
+    this.addTimer(() => this.setBusy(true, "nanite_chamber_falling"), 60);
+    this.addTimer(() => this.completeInjection(lockedState, attacker), 80);
+  }
+
+  /** complete_injection() */
+  completeInjection(lockedState: boolean, attacker: Living | null) {
+    this.locked = lockedState;
+    this.setBusy(false);
+    const occupant = this.occupant;
+    if (!(occupant instanceof Living)) return;
+    if (attacker) {
+      investigateLog(occupant, `was injected with nanites by ${keyName(attacker)} using ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
+      log(LogCategory.Attack, `${attacker.ckey ?? "npc"}/${attacker.name} injected ${occupant.ckey ?? "npc"}/${occupant.name} with nanites via ${this.name}`);
     }
+    addNanites(occupant, 75, this.cloudId);
+  }
+
+  override buildOverlays(): Overlay[] {
+    if (this.stat & MAINT || this.panelOpen) return [{ icon: this.icon, state: "maint" }];
+    if (this.stat & (NOPOWER | BROKEN)) return [];
+    if (this.busy || this.locked) return [{ icon: this.icon, state: "red" }, ...(this.locked ? [{ icon: this.icon, state: "bolted" }] : [])];
+    return [{ icon: this.icon, state: "green" }];
+  }
+
+  override updateIconState() {
+    if (this.occupant) return void (this.iconState = this.busy ? this.busyIconState : "nanite_chamber_occupied");
+    this.iconState = `nanite_chamber${this.stateOpen ? "_open" : ""}`;
+  }
+
+  override powerChange() {
+    super.powerChange();
+    this.updateIcon();
+  }
+
+  /** toggle_open(): shutting it with a click goes through close_machine(null, user) */
+  toggleOpen(user: Mob) {
+    if (this.panelOpen) return void user.toChat("<span class='notice'>Close the maintenance panel first.</span>");
+    if (this.stateOpen) return void this.closeMachine(null, user instanceof Living ? user : null);
+    if (this.locked) return void user.toChat("<span class='notice'>The bolts are locked down, securing the door shut.</span>");
+    this.openMachine();
+  }
+
+  containerResist(user: Living) {
+    if (!this.locked) return void this.openMachine();
+    if (this.busy) return;
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the door of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${escapeHtml(this.name)}.</span>`);
+    void (async () => {
+      if (!(await user.doAfter(this.breakoutTime, this))) return;
+      if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen || !this.locked || this.busy) return;
+      this.locked = false;
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} successfully broke out of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${escapeHtml(this.name)}!</span>`);
+      this.openMachine();
+    })();
+  }
+
+  /** close_machine(): three seconds for whoever was shoved in to get out before the injection starts */
+  override closeMachine(user: Movable | null = null, attacker: Living | null = null): boolean {
+    if (!this.stateOpen) return false;
+    super.closeMachine(user);
+    this.addTimer(() => this.tryInjectNanites(attacker), 30);
+    return true;
+  }
+
+  /** try_inject_nanites(): organic or undead occupants without nanites */
+  tryInjectNanites(attacker: Living | null) {
+    const L = this.occupant;
+    if (!(L instanceof Living) || naniteOf(L)) return;
+    if (L.mobBiotypes.includes("organic") || L.mobBiotypes.includes("undead")) this.injectNanites(attacker);
+  }
+
+  override openMachine(): boolean {
+    if (this.stateOpen) return false;
+    super.openMachine();
+    return true;
+  }
+
+  relaymove(user: Mob) {
+    if (user.stat || this.locked) {
+      if (this.messageCooldown <= world.time) {
+        this.messageCooldown = world.time + 50;
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
+      }
+      return;
+    }
+    this.openMachine();
+  }
+
+  override screwdriverAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    if (this.occupant || !this.defaultDeconstructionScrewdriver(user, this.iconState, this.iconState, I)) return false;
+    this.updateIcon();
+    return true;
+  }
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultPryOpen(user, I) || this.defaultDeconstructionCrowbar(user, I);
+  }
+
+  override attackHand(user: Mob) {
+    this.toggleOpen(user);
+    return true;
+  }
+
+  async mouseDrop(target: Atom, user: Mob) {
+    if (!(user instanceof Living) || !user.canUseTopic(this, true, false) || !this.adjacent(target) || !user.adjacent(target) || !(target instanceof Carbon)) return false;
+    if (this.closeMachine(target, user)) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} inserted ${target.ckey ?? "npc"}/${target.name} into ${this.name}.`);
+    addFingerprint(this, user);
+    return true;
   }
 }
 

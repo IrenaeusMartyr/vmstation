@@ -132,20 +132,18 @@ world.events.on("cyborgBuilt", (borg: Silicon, brain: Atom) => {
 // ---- the soothing sleeper: vitality heals whoever sleeps in it ----
 export class ClockworkSleeper extends Sleeper {
   override type = "/obj/machinery/sleeper/clockwork";
-}
-let sleeperTick = 0;
-world.events.on("clockProcess", () => {
-  if (++sleeperTick % 4) return;
-  for (const o of [...world.instancesOf(ClockworkSleeper)]) {
-    if (!clockState.vitality) continue;
-    const l = o.occupant;
-    if (!(l instanceof Living) || l.stat === Stat.Dead) continue;
-    clockState.vitality = Math.max(0, clockState.vitality - 1);
-    l.adjustBruteLoss(-1);
-    l.adjustFireLoss(-1);
-    l.adjustOxyLoss(-5);
+  /** process(): no billing; if there's Vitality, the sleeper has passive healing */
+  override process(_seconds: number) {
+    const L = this.occupant;
+    if (L instanceof Living && clockState.vitality) {
+      clockState.vitality = Math.max(0, clockState.vitality - 1);
+      L.adjustBruteLoss(-1);
+      L.adjustFireLoss(-1);
+      L.adjustOxyLoss(-5);
+    }
+    return undefined;
   }
-});
+}
 
 // ---- the ratvarian camera observer ----
 /** #AF0AAF as a client colour matrix */

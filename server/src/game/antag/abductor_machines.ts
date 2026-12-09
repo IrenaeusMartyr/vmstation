@@ -6,7 +6,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
-import { Mob, Stat, type MobAction } from "../../engine/mob";
+import { Mob, Stat, CLICK_CD_BREAKOUT, type MobAction } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { subtypesOf } from "../../engine/typetree";
@@ -25,7 +25,7 @@ import {
   abductorConsoles, ABDUCTOR_TRAINING, ABDUCTOR_SCIENTIST_TRAINING, AbductorGizmo, AbductorVest, makeAbductee,
   AbductorAntag, type AbductorConsoleLike, type IconSnapshot,
 } from "./abductor";
-import { pick, shuffle, rand } from "../util";
+import { pick, shuffle, rand, displayTimeText } from "../util";
 import { mindOf } from "../mind";
 
 const VEST_STEALTH = 1;
@@ -352,7 +352,7 @@ export class AbductorCamera extends CameraAdvanced {
 
 export class AbductorExperiment extends AbductorMachine {
   override type = "/obj/machinery/abductor/experiment";
-  stateOpen = true;
+  override stateOpen = true;
   points = 0;
   credits = 0;
   history: Human[] = [];
@@ -379,35 +379,14 @@ export class AbductorExperiment extends AbductorMachine {
     return true;
   }
 
-  openMachine() {
-    if (this.stateOpen) return;
-    this.stateOpen = true;
-    this.density = false;
-    const T = this.getTurf();
-    for (const A of [...this.contents]) {
-      (A as Movable).forceMove(T);
-      if (A instanceof Living) A.updateMobility();
-    }
-    this.occupant = null;
-    this.updateIcon();
+  override openMachine() {
+    if (!this.stateOpen && !this.panelOpen) super.openMachine();
   }
 
-  closeMachine(target: Atom | null = null) {
-    for (const A of this.getTurf()?.contents ?? []) if (isAbductor(A)) return;
-    if (!this.stateOpen) return;
-    this.stateOpen = false;
-    this.density = true;
-    if (!target) {
-      for (const am of this.getTurf()?.contents ?? []) {
-        if (!(am instanceof Living) || am.buckledMobs.length || am.buckledTo || am.mobSize >= 3) continue;
-        target = am;
-      }
-    }
-    if (target instanceof Living && !target.buckledMobs.length && !target.buckledTo) {
-      this.occupant = target;
-      target.forceMove(this);
-    }
-    this.updateIcon();
+  /** close_machine(): not with an abductor standing in it */
+  override closeMachine(target: Movable | null = null) {
+    for (const A of this.loc?.contents ?? []) if (isAbductor(A)) return;
+    if (this.stateOpen && !this.panelOpen) super.closeMachine(target);
   }
 
   /** relaymove(): the door won't budge */
@@ -421,8 +400,9 @@ export class AbductorExperiment extends AbductorMachine {
 
   /** container_resist(): forty-five seconds of kicking at the door */
   async containerResist(user: Living) {
-    user.changeNextMove(100);
-    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${Math.round(this.breakoutTime / 10)} seconds.)</span>`);
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
     if (await user.doAfter(this.breakoutTime, this)) {
       if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen) return;
       user.visibleMessage(`<span class='warning'>${e(user.name)} successfully broke out of ${e(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${e(this.name)}!</span>`);
@@ -433,7 +413,7 @@ export class AbductorExperiment extends AbductorMachine {
   experimentUI(user: Mob) {
     const link = (p: Record<string, unknown>, label: string) => `<a href='#' data-act='experiment' data-p='${e(JSON.stringify({ machine: this.id, ...p }))}'>${label}</a>`;
     let dat = "<h3> Experiment </h3>";
-    const occupant = this.occupant;
+    const occupant = this.occupant as Living | null;
     if (occupant) {
       dat += "<table><tr><td>";
       dat += `${link({ experiment: 1 }, "Probe")}<br>`;

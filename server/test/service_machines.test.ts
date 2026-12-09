@@ -90,8 +90,8 @@ test("service machines and the labor camp teleporter", async () => {
   dataCore.security.push(record);
   const toolbox = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(0));
   crook.putInHands(toolbox);
-  tele.open();
-  tele.closeWith(crook);
+  tele.openMachine();
+  tele.closeMachine(crook);
   assert.equal(tele.occupant, crook);
   const id = world.spawn<any>("/obj/item/card/id/prisoner", at(1));
   u.putInHands(id);

@@ -7,7 +7,7 @@
 import type { Overlay } from "@vmstation/shared";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { Movable } from "../../engine/movable";
@@ -19,7 +19,7 @@ import { partRating } from "../machinery/construction";
 import { UnaryComponent, PIPING_ONE_PER_TURF, PIPING_DEFAULT_LAYER_ONLY } from "../atmos/atmosmachinery";
 import { T0C, TCMB, TCRYO } from "../atmos/gas";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
-import { Human } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { checkNapViolations } from "../economy";
 import { openUI, type UIHost } from "../ui";
 import { broadcast, FREQS, type Radio } from "../radio";
@@ -36,8 +36,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
   override density = true;
   override maxIntegrity = 350;
   override pipeFlags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY;
-  stateOpen = false;
-  override occupant: Living | null = null;
+  override occupantTypecache = ["/mob/living/carbon", "/mob/living/simple_animal"];
   autoeject = true;
   volume = 100;
   efficiency = 1;
@@ -123,8 +122,8 @@ export class CryoCell extends UnaryComponent implements UIHost {
       return;
     }
     const cover = (state: string) => this.cryoOverlays.push({ icon: this.icon, state });
-    if (this.occupant) {
-      const O = this.occupant;
+    const O = this.patient;
+    if (O) {
       let ov: Overlay;
       if (O.isType("/mob/living/carbon/monkey")) ov = { icon: CRYOMOBS, state: "monkey" };
       else if (O.isType("/mob/living/carbon/alien/humanoid")) {
@@ -172,42 +171,32 @@ export class CryoCell extends UnaryComponent implements UIHost {
   }
 
   // ---- open and close (machinery.dm open_machine/close_machine) ----
-  openMachine(_drop = false) {
+  /**
+   * open_machine(): only the mobs are dropped here, but ..() passes on only the arguments given, so the parent's
+   * drop defaults to TRUE and the rest of the contents (beaker and radio included) fall out too
+   */
+  override openMachine(drop?: boolean) {
     if (!this.stateOpen && !this.panelOpen) this.on = false;
-    const T = this.getTurf();
+    // only drop mobs
     for (const M of [...this.contents]) {
-      if (!(M instanceof Living)) continue;
-      M.forceMove(T);
-      M.updateMobility();
+      if (!(M instanceof Mob)) continue;
+      M.forceMove(this.getTurf());
+      if (M instanceof Living) M.updateMobility();
     }
     this.occupant = null;
     this.flick("pod-open-anim");
-    this.stateOpen = true;
-    this.density = false;
-    this.updateIcon();
+    super.openMachine(drop ?? true);
   }
-  canBeOccupant(am: Atom) {
-    return am.isType("/mob/living/carbon") || am.isType("/mob/living/simple_animal");
-  }
-  closeMachine(target: Living | null = null) {
-    if (!this.stateOpen || this.panelOpen) return null;
-    if (target && !target.isType("/mob/living/carbon")) return null;
-    this.flick("pod-close-anim");
-    this.stateOpen = false;
-    this.density = true;
-    if (!target) {
-      for (const am of this.getTurf()?.contents ?? []) {
-        if (!(am instanceof Living) || !this.canBeOccupant(am)) continue;
-        if (am.buckledMobs.length || am.buckledTo || am.mobSize >= 3) continue;
-        target = am;
-      }
+  override closeMachine(user: Movable | null = null): Movable | null {
+    if ((!user || user instanceof Carbon) && this.stateOpen && !this.panelOpen) {
+      this.flick("pod-close-anim");
+      super.closeMachine(user);
     }
-    if (target && !target.buckledMobs.length && !target.buckledTo) {
-      this.occupant = target;
-      target.forceMove(this);
-    }
-    this.updateIcon();
     return this.occupant;
+  }
+  /** The occupant, which can only be living */
+  private get patient(): Living | null {
+    return this.occupant as Living | null;
   }
 
   // ---- processing ----
@@ -219,7 +208,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
       this.updateIcon();
       return undefined;
     }
-    const O = this.occupant;
+    const O = this.patient;
     if (!O) return undefined;
     // Anarcho-capitalist economy: the patient pays or gets thrown out
     if (!checkNapViolations(this, this.fairMarketPrice, "MED", () => this.openMachine())) return undefined;
@@ -265,7 +254,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
       this.updateIcon();
       return undefined;
     }
-    const O = this.occupant;
+    const O = this.patient;
     if (O) {
       const coldProtection = O instanceof Human ? getColdProtection(O, air1.temperature) : 0;
       const temperatureDelta = air1.temperature - O.bodytemperature;
@@ -369,7 +358,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
     const row = (label: string, value: string) => `<div class='line'><div class='statusLabel'>${label}:</div><div class='statusValue'>${value}</div></div>`;
     const btn = (act: string, label: string, on = false) => `<a href='#' class='${on ? "linkOn" : ""}' data-act='${act}'>${label}</a>`;
     const rows: string[] = [];
-    const O = this.occupant;
+    const O = this.patient;
     if (O) {
       const stat = O.stat === Stat.Conscious ? ["Conscious", "good"] : O.stat === Stat.SoftCrit ? ["Conscious", "average"] : O.stat === Stat.Unconscious ? ["Unconscious", "average"] : ["Dead", "bad"];
       rows.push(row("Occupant", e(O.name)), row("State", `<span class='${stat[1]}'>${stat[0]}</span>`));

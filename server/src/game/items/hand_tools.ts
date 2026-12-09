@@ -203,6 +203,7 @@ export class Wirecutters extends Item {
       cuffs.qdel();
       return;
     }
+    if (C instanceof Carbon && Human.cutStrand?.(C, user)) return;
     return super.attack(C, user);
   }
 }

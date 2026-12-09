@@ -381,8 +381,6 @@ export class Holopad extends Machinery implements UIHost {
   offset = 0;
   /** It takes and makes calls, and AIs can use it */
   onNetwork = true;
-  /** open_machine(): pried open while unpowered */
-  stateOpen = false;
 
   override initialize() {
     super.initialize();
@@ -438,25 +436,10 @@ export class Holopad extends Machinery implements UIHost {
     return true;
   }
 
-  /** default_pry_open(), then default_deconstruction_crowbar() */
+  /** default_pry_open(), then default_deconstruction_crowbar(); the pad keeps hold of a disk that falls out */
   override crowbarAct(user: Mob, tool: Item) {
-    if (!(this.stateOpen || this.panelOpen || this.isOperational() || this.flags1 & NODECONSTRUCT_1)) {
-      tool.playToolSound(this, 50);
-      this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} pries open ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You pry open ${escapeHtml(this.name)}.</span>`);
-      this.openMachine();
-      return true;
-    }
+    if (this.defaultPryOpen(user, tool)) return true;
     return super.crowbarAct(user, tool);
-  }
-
-  /** open_machine(): everything inside falls out, the disk included, though the pad keeps hold of it */
-  openMachine() {
-    this.stateOpen = true;
-    this.density = false;
-    const T = this.getTurf();
-    for (const A of [...this.contents]) A.forceMove(T);
-    this.updateIcon();
-    updateUIs(this);
   }
 
   override async wrenchAct(user: Mob, tool: Item) {

@@ -2,17 +2,17 @@
 // and it takes the limbs off one at a time (legs first, chest last), spilling limbs and organs onto the next free
 // tile. An emag lets it harvest the living.
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
+import { escapeHtml as e, type Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 import type { Item } from "../../engine/item";
 import { Stat, NODROP, type Mob } from "../../engine/mob";
 import type { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
-import { BROKEN, NOPOWER } from "./machinery";
+import { Machinery, BROKEN, NOPOWER } from "./machinery";
 import { componentParts } from "./construction";
-import { OccupantMachine } from "../medical/medical";
 import { Living } from "../mobs/living";
-import { Carbon, Human, speciesPath } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { dismember, Bodypart } from "../mobs/limbs";
 import { organs, removeOrgan } from "../medical/organs";
 import { prob } from "../util";
@@ -20,16 +20,7 @@ import { prob } from "../util";
 /** Chest and head are first in bodyparts, so the order is inverted to make them suffer more */
 const OPERATION_ORDER = ["l_leg", "r_leg", "r_arm", "l_arm", "head", "chest"];
 
-function biotypesOf(c: Carbon): string[] {
-  if (c instanceof Human) {
-    const sp = speciesPath(c.speciesId);
-    const b = sp ? resolvedVars(sp).inherentBiotypes : null;
-    if (Array.isArray(b)) return b.map(String);
-  }
-  return c.mobBiotypes;
-}
-
-export class Harvester extends OccupantMachine {
+export class Harvester extends Machinery {
   override type = "/obj/machinery/harvester";
   override stateOpen = false;
   interval = 20;
@@ -56,25 +47,17 @@ export class Harvester extends OccupantMachine {
     if (this.warmingUp) this.iconState = `${base}-charging`;
     else if (this.stateOpen) this.iconState = `${base}-open`;
     else if (this.harvesting) this.iconState = `${base}-active`;
-    else this.iconState = this.panelOpen ? `${base}-o` : base;
+    // the open panel's icon state (default_deconstruction_screwdriver) doesn't survive this
+    else this.iconState = base;
   }
   private poweredEquip() {
     return !(this.stat & NOPOWER) && this.powered("equip");
   }
-  /** close_machine(): shut the door on whoever is lying in it */
-  closeMachine() {
-    const target = this.getTurf()?.contents.find((c): c is Living => c instanceof Living && !c.buckledTo) ?? null;
-    this.closeWith(target);
-  }
   /** open_machine(): not with the panel open */
-  openMachine() {
+  override openMachine(drop = true) {
     if (this.panelOpen) return;
-    this.open();
+    super.openMachine(drop);
     this.harvesting = false;
-    this.updateIcon();
-  }
-  override async mouseDrop() {
-    return false;
   }
   override attackHand() {
     if (this.stateOpen) this.closeMachine();
@@ -98,7 +81,7 @@ export class Harvester extends OccupantMachine {
       const worn = [...c.held, ...Object.values((c as Carbon & { slots?: Record<string, Item | null> }).slots ?? {})];
       if (worn.some((i) => i && !(i.itemFlags & NODROP))) return this.refuse("Subject may not have abiotic items on.");
     }
-    if (!biotypesOf(c).includes("organic")) return this.refuse("Subject is not organic.");
+    if (!c.mobBiotypes.includes("organic")) return this.refuse("Subject is not organic.");
     // the machine's scanners aren't advanced enough to tell you're alive
     if (!this.allowLiving && !(c.stat === Stat.Dead || c.hasTrait("fakedeath" as Trait))) return this.refuse("Subject is still alive.");
     return true;
@@ -162,17 +145,20 @@ export class Harvester extends OccupantMachine {
   override screwdriverAct(user: Mob, tool: Item) {
     if (this.occupant) return user.toChat(`<span class='warning'>${e(this.name)} is currently occupied!</span>`), true;
     if (this.stateOpen) return user.toChat(`<span class='warning'>${e(this.name)} must be closed to ${this.panelOpen ? "close" : "open"} its maintenance hatch!</span>`), true;
-    return super.screwdriverAct(user, tool);
+    return this.defaultDeconstructionScrewdriver(user, "harvester-o", "harvester", tool);
   }
-  override async attackBy(item: Item, user: Mob) {
-    // default_pry_open(): works even unpowered
-    if (item.isTool("crowbar") && !this.stateOpen && !this.panelOpen) {
-      item.playSound("sound/items/crowbar.ogg", 50, true);
-      user.visibleMessage(`<span class='notice'>${e(user.name)} pries open ${e(this.name)}.</span>`, `<span class='notice'>You pry open ${e(this.name)}.</span>`);
+  override crowbarAct(user: Mob, I: Item): boolean | Promise<boolean> {
+    return this.defaultPryOpen(user, I) || this.defaultDeconstructionCrowbar(user, I);
+  }
+  /** default_pry_open() (wew): we removed is_operational() here */
+  override defaultPryOpen(user: Mob | null, I: Item): boolean {
+    const ok = !(this.stateOpen || this.panelOpen || this.flags1 & NODECONSTRUCT_1) && I.toolBehaviour === "crowbar";
+    if (ok) {
+      I.playToolSound(this, 50);
+      this.visibleMessage(`<span class='notice'>${e(user?.name ?? "")} pries open the ${e(this.name)}.</span>`, `<span class='notice'>You pry open ${e(this.name)}.</span>`);
       this.openMachine();
-      return true;
     }
-    return super.attackBy(item, user);
+    return ok;
   }
   override emagAct(user: Mob | null) {
     if (this.emagged) return false;
@@ -181,14 +167,18 @@ export class Harvester extends OccupantMachine {
     user?.toChat(`<span class='warning'>You overload ${e(this.name)}'s lifesign scanners.</span>`);
     return true;
   }
-  override containerResist(user: Living) {
+  containerResist(user: Living) {
     if (!this.harvesting) {
-      this.visibleMessage(`<span class='notice'>${e(user.name)} emerges from ${e(this.name)}!</span>`);
+      this.visibleMessage(`<span class='notice'>${e(this.occupant?.name ?? "")} emerges from ${e(this.name)}!</span>`, `<span class='notice'>You climb out of ${e(this.name)}!</span>`);
       this.openMachine();
-    } else user.toChat(`<span class='warning'>${e(this.name)} is active and can't be opened!</span>`);
+    } else user.toChat(`<span class='warning'>${e(this.name)} is active and can't be opened!</span>`); // rip
   }
-  override relaymove(user: Mob) {
-    if (!this.stateOpen && user instanceof Living) this.containerResist(user);
+  /** Exited(): leaving a shut harvester tries to open it (without the base's clearing of the occupant) */
+  override exited(thing: Movable, _newLoc: Atom | null) {
+    if (!this.stateOpen && thing === this.occupant) this.containerResist(thing as Living);
+  }
+  relaymove(user: Mob) {
+    if (!this.stateOpen) this.containerResist(user as Living);
   }
   override examine(user: Mob) {
     const l = super.examine(user);

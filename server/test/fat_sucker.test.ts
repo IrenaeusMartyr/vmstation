@@ -29,7 +29,7 @@ test("the lipid extractor", async () => {
   // put the right one in
   fs.openMachine();
   cook.forceMove(world.turfAt(here.x, here.y + 1, here.z) ?? here);
-  fs.closeMachine(cook);
+  fs.closeMachine();
   assert.equal(fs.occupant, fatso);
   fs.startExtracting();
   assert.ok(!fs.processing, "not fat enough");

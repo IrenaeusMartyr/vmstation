@@ -24,7 +24,8 @@ test("nanites", async () => {
   const tech = world.spawn<any>("/mob/living/carbon/human", ctl.getTurf());
   // fast-forward the chamber's busy sequences
   chamber.addTimer = (fn: () => void) => fn();
-  chamber.closeWith(h);
+  chamber.openMachine();
+  chamber.closeMachine(h);
   ctl.stat = 0;
   ctl.uiAct(tech, "nanite_injection", {});
   const nan = N.naniteOf(h)!;

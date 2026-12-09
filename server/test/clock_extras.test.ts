@@ -47,9 +47,9 @@ test("clockwork extras", async () => {
   const sleeper = world.spawn<any>("/obj/machinery/sleeper/clockwork", at(3));
   const patient = human(3, "patient");
   patient.adjustBruteLoss(30);
-  sleeper.occupant = patient;
+  sleeper.closeMachine(patient);
   cc.clockState.vitality = 50;
-  for (let i = 0; i < 4; i++) world.events.emit("clockProcess");
+  for (let i = 0; i < 4; i++) sleeper.process(2);
   assert.ok(patient.getBruteLoss() < 30 && cc.clockState.vitality < 50, "healed with vitality");
 
   // The camera observer warps a servant from Reebe to where the eye looks
