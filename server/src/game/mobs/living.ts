@@ -117,6 +117,9 @@ export enum MessageType {
   Audible = 2,
 }
 
+/** SCREWYHUD_*: what a lying health HUD shows */
+export type Screwyhud = "" | "crit" | "dead" | "healthy";
+
 export class Living extends Mob {
   /** The tether component holding it, if any */
   tether: Tether | null = null;
@@ -2363,12 +2366,15 @@ export class Living extends Mob {
 
   /** set by game/status_effects.ts: carbon/hypnosis_vulnerable() */
   static hypnosisVulnerable: ((m: Living) => boolean) | null = null;
-  /** set_screwyhud(): "healthy" (anosognosia) always shows full health */
-  screwyHud: "" | "healthy" = "";
-  healthHud(): { state: string; value: number } {
+  /** hal_screwyhud: what a lying health HUD says (hallucinations, the hypochondriac trauma, painkillers) */
+  screwyHud: Screwyhud = "";
+  healthHud(shownHealthAmount = 0): { state: string; value: number } {
+    if (!shownHealthAmount) shownHealthAmount = this.health;
+    if (this.screwyHud === "crit" && this.stat !== Stat.Dead) return { state: "health6", value: 0 };
+    if (this.screwyHud === "dead") return { state: "health7", value: 0 };
     if (this.screwyHud === "healthy" && this.stat !== Stat.Dead) return { state: "health0", value: 100 };
     if (this.stat === Stat.Dead) return { state: "health7", value: 0 };
-    const pct = (this.health / this.maxHealth) * 100;
+    const pct = (shownHealthAmount / this.maxHealth) * 100;
     const n = pct >= 100 ? 0 : pct > 80 ? 1 : pct > 60 ? 2 : pct > 40 ? 3 : pct > 20 ? 4 : pct > 0 ? 5 : 6;
     return { state: `health${n}`, value: Math.round(pct) };
   }
@@ -2395,8 +2401,6 @@ export class Living extends Mob {
 
   /** The forensics component's blood_DNA on the mob itself, as bloody hands leave it (game/forensics.ts) */
   static bloodDnaOnBody: (L: Living) => boolean = () => false;
-  /** hal_screwyhud (game/hallucination.ts) */
-  static screwyhudOf: (L: Living) => string = () => "";
 
   /** Movespeed modifiers by id: their multiplicative slowdown, added to the movement delay */
   movespeedModifiers = new Map<string, number>();

@@ -11,7 +11,8 @@ import { log, LogCategory } from "../../log";
 import { world } from "../../engine/world";
 import type { Player } from "../../net/player";
 import { Living } from "./living";
-import { randomName } from "./human";
+import { Human, randomName } from "./human";
+import { dataCore, findRecord } from "../datacore";
 import { namesFile } from "../strings";
 import { pick } from "../util";
 
@@ -23,6 +24,8 @@ export function fullyReplaceCharacterName(M: Mob, oldname: string | null, newnam
   M.name = newname;
   if (M.mind) M.mind.name = newname;
   if (oldname) {
+    // update the datacore records! This is goig to be a bit costly.
+    replaceRecordsName(M, oldname, newname);
     replaceIdentificationName(M, oldname, newname);
     for (const T of minds) {
       for (const obj of T.getAllObjectives()) {
@@ -32,6 +35,15 @@ export function fullyReplaceCharacterName(M: Mob, oldname: string | null, newnam
     }
   }
   return true;
+}
+
+/** replace_records_name(): only humans have records right now */
+function replaceRecordsName(M: Mob, oldname: string, newname: string): void {
+  if (!(M instanceof Human)) return;
+  for (const L of [dataCore.general, dataCore.medical, dataCore.security, dataCore.locked]) {
+    const R = findRecord("name", oldname, L);
+    if (R) R.fields.name = newname;
+  }
 }
 
 /** replace_identification_name(): the first ID and the first PDA carried that bear the old name */

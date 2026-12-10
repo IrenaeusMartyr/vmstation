@@ -100,6 +100,11 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       if (held && !mob.equipToAppropriateSlot(held)) mob.toChat("<span class='warning'>You are unable to equip that!</span>");
       return;
     }
+    case "healthdoll": {
+      // /obj/screen/healthdoll/Click()
+      if (mob instanceof Human) mob.checkSelfForInjuries();
+      return;
+    }
     case "internals": {
       (mob as any).toggleInternals?.();
       return;

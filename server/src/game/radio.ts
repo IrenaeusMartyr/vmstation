@@ -15,7 +15,7 @@ import { Wires, WIRE_RX, WIRE_SIGNAL, WIRE_TX } from "./wires";
 import { openUI, type UIHost } from "./ui";
 import { prompts } from "./input";
 import { englishList } from "./util";
-import { addFingerprint } from "./forensics";
+import { addFingerprint, makeBloodProof } from "./forensics";
 import {
   CHANNEL_TOKENS, FREQ_CENTCOM, FREQ_COMMON, FREQ_CTF_BLUE, FREQ_CTF_RED, FREQ_SYNDICATE, MAX_FREE_FREQ, MAX_FREQ, MIN_FREE_FREQ, MIN_FREQ,
   MODE_TOKEN_BINARY, MODE_TOKEN_DEPARTMENT, RADIO_CHANNELS, RADIO_KEY_COMMON, Transmission, addRadio, formatFrequency, removeRadio, removeRadioAll,
@@ -634,6 +634,8 @@ export class Intercom extends Radio {
 
   override initialize() {
     super.initialize();
+    // add_blood_DNA() returns FALSE: intercoms never take blood
+    makeBloodProof(this);
     SSobj.processing.add(this);
   }
 

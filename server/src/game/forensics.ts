@@ -3,6 +3,7 @@
 // blood gets on weapons and the people swinging them, and the detective's scanner reads it all back. Admins can see
 // the hidden prints (who really touched it, gloves or not). Cleaning washes blood off; only something strong gets
 // rid of prints and fibres
+import { Gloves } from "./items/items";
 import { world } from "../engine/world";
 import { escapeHtml, Atom } from "../engine/atom";
 import { Mob, NODROP } from "../engine/mob";
@@ -68,6 +69,18 @@ function article(name: string) {
 /** The component's add_fibers(): what you're wearing rubs off. Its item multiplier checks the component itself for
  * being an item, so it's always 1 */
 export function addFibers(a: Atom, h: Human) {
+  // atom/add_fibers(): bloodied gloves, or bare bloody hands, stain what they touch; they only get less bloody if
+  // what they touched wasn't already
+  const G = h.slots.gloves;
+  if (G instanceof Gloves) {
+    const blood = peek(G)?.bloodDNA ?? new Map<string, string>();
+    const old = blood.size;
+    if (G.transferBlood > 1 && addBloodDNA(a, blood) && blood.size > old) G.transferBlood--;
+  } else if (h.bloodyHands > 1) {
+    const blood = peek(h)?.bloodDNA ?? new Map<string, string>();
+    const old = blood.size;
+    if (addBloodDNA(a, blood) && blood.size > old) h.bloodyHands--;
+  }
   const d = forensics(a);
   const add = (text: string, chance: number) => {
     if (prob(chance) && !d.fibers.has(text)) d.fibers.add(text);
@@ -110,15 +123,15 @@ export function makeBloodProof(a: Atom) {
   bloodProof.add(a);
 }
 
-/** add_blood_DNA() */
-export function addBloodDNA(a: Atom, dna: Map<string, string>) {
-  if (bloodProof.has(a)) return;
+/** add_blood_DNA(): whether the blood took */
+export function addBloodDNA(a: Atom, dna: Map<string, string>): boolean {
+  if (bloodProof.has(a)) return false;
   if (a.isTurf()) {
     // The floor gets a splatter that carries the blood, even of nothing
     let splat = a.contents.find((c) => c.isType("/obj/effect/decal/cleanable/blood/splatter"));
     if (!splat) splat = world.spawn("/obj/effect/decal/cleanable/blood/splatter", a);
     addBloodDNA(splat, dna);
-    return;
+    return true; // we bloodied the floor
   }
   if (a instanceof Human) {
     const clothes = a.slots.wear_suit ?? a.slots.w_uniform;
@@ -126,15 +139,18 @@ export function addBloodDNA(a: Atom, dna: Map<string, string>) {
     if (a.slots.gloves) addBloodDNA(a.slots.gloves, dna);
     else if (dna.size) {
       for (const [k, v] of dna) forensics(a).bloodDNA.set(k, v);
-      (a as Human & { bloodyHands?: number }).bloodyHands = 2 + Math.floor(Math.random() * 3);
+      a.bloodyHands = rand(2, 4);
     }
-    return;
+    // update_inv_gloves(): handles bloody hands overlays and updating
+    a.updateIcon();
+    return true;
   }
   // Only objects hold blood; other mobs and areas don't
-  if (!a.isType("/obj")) return;
+  if (!a.isType("/obj")) return false;
   for (const [k, v] of dna) forensics(a).bloodDNA.set(k, v);
   // Gloves are good for a few bloody prints, blood or no blood
-  if (a.isType("/obj/item/clothing/gloves")) (a as Item & { transferBlood?: number }).transferBlood = 2 + Math.floor(Math.random() * 3);
+  if (a instanceof Gloves) a.transferBlood = rand(2, 4);
+  return dna.size > 0;
 }
 /** get_blood_dna_list(): a mob's blood for the blood_DNA lists, empty for anything that doesn't bleed blood */
 export function bloodOf(m: Atom): Map<string, string> {
@@ -184,7 +200,23 @@ world.events.on("touched", (a: Atom, m: Mob, item: Item | null) => {
   addFingerprint(a, m);
   if (item) addFingerprint(item, m);
 });
-world.events.on("cleanAct", (a: Atom, strength: number) => cleanAct(a, strength));
+world.events.on("cleanAct", (a: Atom, strength: number) => {
+  cleanAct(a, strength);
+  if (strength < CLEAN_STRENGTH_BLOOD) return;
+  // gloves/clean_blood()
+  if (a instanceof Gloves) a.transferBlood = 0;
+  // human/clean_blood(): the gloves get cleaned instead of the hands
+  if (a instanceof Human) {
+    const G = a.slots.gloves;
+    if (G) {
+      world.events.emit("cleanAct", G, CLEAN_STRENGTH_BLOOD);
+      a.updateIcon();
+    } else if (a.bloodyHands) {
+      a.bloodyHands = 0;
+      a.updateIcon();
+    }
+  }
+});
 
 /** station_time_timestamp(): station time as hh:mm:ss */
 function stationTimestamp() {

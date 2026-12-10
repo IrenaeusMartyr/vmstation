@@ -179,6 +179,8 @@ export interface HudPacket {
   activeHand?: "l" | "r";
   intent?: "help" | "disarm" | "grab" | "harm";
   health?: { state: string; value: number } | null;
+  /** /obj/screen/healthdoll: its icon state and the per-limb overlays on it */
+  healthDoll?: { state: string; overlays: string[] } | null;
   status?: Record<string, string | number | boolean>;
   moveIntent?: "run" | "walk";
   throwMode?: boolean;

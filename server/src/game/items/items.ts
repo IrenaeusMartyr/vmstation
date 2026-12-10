@@ -1216,6 +1216,8 @@ class PlasmaSheet extends Stack {
 /** /obj/item/clothing/gloves */
 export class Gloves extends Clothing {
   override type = "/obj/item/clothing/gloves";
+  /** transfer_blood: how many more things bloodied gloves will stain */
+  transferBlood = 0;
   /** Touch(): a special glove's power, before the hand's attack_hand(); true stops that (an awaited true, for one that
    *  takes time) */
   touch(_A: Atom, _proximity: boolean): boolean | Promise<boolean> {

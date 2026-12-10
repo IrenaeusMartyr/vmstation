@@ -48,7 +48,7 @@ import { ITALICS, REDUCE_RANGE } from "../../engine/item";
 import { Reagents } from "../reagents/holder";
 import type { Reagent } from "../reagents/reagent";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
-import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
+import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
 /** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
@@ -2429,6 +2429,16 @@ export class Human extends Carbon {
       o.push(worn);
     }
 
+    // update_inv_gloves(): bare hands show the blood on them
+    if (!this.slots.gloves && this.bloodyHands) {
+      let state = "bloodyhands";
+      if (this.getNumArms(false) < 2) {
+        if (this.getBodypart("l_arm")) state = "bloodyhands_left";
+        else if (this.getBodypart("r_arm")) state = "bloodyhands_right";
+      }
+      o.push({ icon: "icons/effects/blood", state, layer: overlayLayer(MobLayer.Gloves) });
+    }
+
     // Stuff in hands
     for (const l of this.held[0]?.inhandOverlays("l") ?? []) o.push({ ...l, layer: overlayLayer(MobLayer.Hands) });
     for (const r of this.held[1]?.inhandOverlays("r") ?? []) o.push({ ...r, layer: overlayLayer(MobLayer.Hands) });
@@ -3120,7 +3130,7 @@ export class Human extends Carbon {
     else if (lLimbsMissing >= 2 && rLimbsMissing >= 2) msg.push(`${tHe} ${pDo(this)}n't seem all there.\n`);
 
     // fake healthy
-    if (!(user === this && Living.screwyhudOf(this) === "healthy")) {
+    if (!(user === this && this.screwyHud === "healthy")) {
       if (temp) {
         if (temp < 25) msg.push(`${tHe} ${tHas} minor bruising.\n`);
         else if (temp < 50) msg.push(`${tHe} ${tHas} <b>moderate</b> bruising!\n`);
@@ -3265,6 +3275,7 @@ export class Human extends Carbon {
       activeHand: this.activeHand === 0 ? "l" : "r",
       intent: this.intent,
       health: this.healthHud(),
+      healthDoll: this.healthDoll(),
       pulling: !!this.pulling,
       resting: this.resting,
       zone: this.zoneSelected,
@@ -3278,6 +3289,46 @@ export class Human extends Carbon {
       actions: this.actionButtons(),
       screenObjs: this.providedScreenObjs(),
     };
+  }
+
+  /** Bump(): a flight pack on the back crashes into what we ran into (items/flightsuit.ts) */
+  override bump(A: Atom): boolean {
+    const r = super.bump(A);
+    world.events.emit("humanBump", this, A, dirTo(this.x, this.y, A.x, A.y));
+    return r;
+  }
+
+  /** update_gravity(): the species decides whether to float (prevents a runtime while a human is being monkeyfied) */
+  override updateGravity(gravity: number, _override = false) {
+    super.updateGravity(gravity, this.species.overrideFloat);
+  }
+
+  /** update_health_hud(): the health shown counts stamina damage too */
+  override healthHud(): { state: string; value: number } {
+    return super.healthHud(Math.min(this.health, this.maxHealth - this.getStaminaLoss()));
+  }
+
+  /** update_health_hud(): the health doll, each limb shaded by its damage, missing limbs and disabled ones marked */
+  healthDoll(): NonNullable<HudPacket["healthDoll"]> {
+    if (this.stat === Stat.Dead) return { state: "healthdoll_DEAD", overlays: [] };
+    const overlays: string[] = [];
+    for (const BP of this.bodyparts) {
+      const damage = BP.burnDam + BP.bruteDam;
+      const comparison = BP.maxDamage / 5;
+      let iconNum = 0;
+      if (damage) iconNum = 1;
+      if (damage > comparison) iconNum = 2;
+      if (damage > comparison * 2) iconNum = 3;
+      if (damage > comparison * 3) iconNum = 4;
+      if (damage > comparison * 4) iconNum = 5;
+      if (this.screwyHud === "healthy") iconNum = 0;
+      if (iconNum) overlays.push(`${BP.bodyZone}${iconNum}`);
+    }
+    // Missing limbs
+    for (const t of getMissingLimbs(this)) overlays.push(`${t}6`);
+    // Disabled limbs
+    for (const t of ["head", "chest", "r_arm", "l_arm", "r_leg", "l_leg"]) if (this.getBodypart(t)?.disabled) overlays.push(`${t}7`);
+    return { state: "healthdoll_OVERLAY", overlays };
   }
 
   alerts() {
@@ -3372,6 +3423,8 @@ export class Human extends Carbon {
   bleedRate = 0;
   /** A bandage is holding the bleeding back */
   bleedsuppress = false;
+  /** bloody_hands: how many more things bare bloody hands will stain */
+  bloodyHands = 0;
   /** suppress_bloodloss(): gauze and the like stop the bleeding for a while */
   suppressBloodloss(ds: number) {
     if (this.bleedsuppress) return;

@@ -25,7 +25,7 @@ enum HudStyle {
 }
 
 /** What the reduced HUD keeps: the hand slots, the intent switcher, and the infodisplay (health, internals, mood) */
-const REDUCED_HUD = new Set(["l_hand", "r_hand", "intent", "health", "internals", "mood"]);
+const REDUCED_HUD = new Set(["l_hand", "r_hand", "intent", "health", "healthdoll", "internals", "mood"]);
 
 interface El {
   key: string;
@@ -232,6 +232,12 @@ export class Hud {
         // ui_health: EAST-1:28,CENTER-1:15
         const hp = this.addEl({ key: "health", tx: R - 1, ox: 28, ty: C - 1, oy: 15, bg: null });
         this.draw(hp, "icons/mob/screen_gen", d.health.state);
+      }
+      if (d.healthDoll) {
+        // ui_healthdoll: EAST-1:28,CENTER-2:13. Click to check yourself for injuries
+        const doll = this.addEl({ key: "healthdoll", tx: R - 1, ox: 28, ty: C - 2, oy: 13, bg: null, action: "healthdoll" });
+        this.draw(doll, "icons/mob/screen_gen", d.healthDoll.state);
+        d.healthDoll.overlays.forEach((state, i) => this.draw(doll, "icons/mob/screen_gen", state, { depth: 1.1 + i * 0.01 }));
       }
     }
     if (d.kind === "alien" || d.kind === "larva") {

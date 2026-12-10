@@ -16,7 +16,7 @@ import type { Movable } from "../engine/movable";
 import { registerType } from "../engine/registry";
 import { ChatType } from "@vmstation/shared";
 import { game } from "./hooks";
-import { Living } from "./mobs/living";
+import { Living, type Screwyhud } from "./mobs/living";
 import { createChatMessage, flickSpeechBubble } from "./runechat";
 import { Human, Carbon } from "./mobs/human";
 import { Observer } from "./mobs/observer";
@@ -109,8 +109,6 @@ const floorsInView = (m: Mob) => [...world.turfsInRange(m.getTurf()!, 7)].filter
 
 // ---- what's going on in someone's head ----
 interface HalState {
-  /** hal_screwyhud */
-  screwyhud: "" | "crit" | "dead" | "healthy";
   /** Fake alerts, by alert category */
   alerts: Map<string, { state: string; name: string; desc: string }>;
   halitem: boolean;
@@ -120,24 +118,14 @@ interface HalState {
 const states = new WeakMap<Mob, HalState>();
 function stateOf(m: Mob): HalState {
   let s = states.get(m);
-  if (!s) states.set(m, (s = { screwyhud: "", alerts: new Map(), halitem: false, halimage: false, halbody: false }));
+  if (!s) states.set(m, (s = { alerts: new Map(), halitem: false, halimage: false, halbody: false }));
   return s;
 }
 /** set_screwyhud() */
-export function setScrewyhud(m: Living, kind: HalState["screwyhud"]) {
-  stateOf(m).screwyhud = kind;
+export function setScrewyhud(m: Living, kind: Screwyhud) {
+  m.screwyHud = kind;
   m.updateHud();
 }
-Living.screwyhudOf = (m) => states.get(m)?.screwyhud ?? "";
-// The health doll lies too
-const baseHealthHud = Living.prototype.healthHud;
-Living.prototype.healthHud = function (this: Living) {
-  const s = states.get(this)?.screwyhud;
-  if (s === "crit" && this.stat !== Stat.Dead) return { state: "health6", value: 0 };
-  if (s === "dead") return { state: "health7", value: 0 };
-  if (s === "healthy" && this.stat !== Stat.Dead) return { state: "health0", value: 100 };
-  return baseHealthHud.call(this);
-};
 const ALERTS: Record<string, [string, string, string]> = {
   not_enough_oxy: ["not_enough_oxy", "Choking (No O2)", "You're not getting enough oxygen. Find some good air before you pass out!"],
   not_enough_tox: ["not_enough_tox", "Choking (No Plasma)", "You're not getting enough plasma. Find some good air before you pass out!"],
@@ -474,7 +462,7 @@ function halDangerflash(t: Living, type?: string) {
 }
 
 /** hudscrew: the health doll says you're dying, or dead, or fine */
-async function halHudscrew(t: Living, kind?: HalState["screwyhud"]) {
+async function halHudscrew(t: Living, kind?: Screwyhud) {
   setScrewyhud(t, kind || pick(["crit", "dead", "healthy"] as const));
   await sleep(rand(100, 250));
   setScrewyhud(t, "");

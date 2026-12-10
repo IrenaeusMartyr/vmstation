@@ -759,3 +759,9 @@ registerType("/obj/item/flightpack", FlightPack);
 registerType("/obj/item/clothing/shoes/flightshoes", FlightShoes);
 registerType("/obj/item/clothing/suit/space/hardsuit/flightsuit", FlightSuit);
 registerType("/obj/item/clothing/head/helmet/space/hardsuit/flightsuit", FlightHelmet);
+
+// human/Bump(): get_flightpack() is the carbon's back slot
+world.events.on("humanBump", (h: Human, A: Atom, crashdir: number) => {
+  const FP = h.slots.back;
+  if (FP instanceof FlightPack) FP.flightImpact(A, crashdir);
+});
