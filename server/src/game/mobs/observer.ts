@@ -104,6 +104,10 @@ export class Observer extends Mob {
   override isLiterate(): boolean {
     return true;
   }
+  /** canZMove(): ghosts go anywhere */
+  override canZMove(_direction: number, _target: Turf | null) {
+    return true;
+  }
   /** ConveyorMove(): nor ghosts */
   override conveyorMove(_movedir: number) {}
   override density = false;

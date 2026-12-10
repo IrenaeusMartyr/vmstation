@@ -561,6 +561,11 @@ export class Atom extends Datum {
     return false;
   }
 
+  /** intercept_zImpact(): catch something falling onto our turf (stairs do) */
+  interceptZImpact(_AM: Movable, _levels = 1): boolean {
+    return false;
+  }
+
   /** Can `mover` pass through us going from `from`? */
   canPass(mover: Movable, target: Turf, from: Turf | null): boolean {
     return !this.density;

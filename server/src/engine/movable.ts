@@ -1,11 +1,11 @@
 // /atom/movable - anything that can move around. Objs and mobs.
 // Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
-import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
 import { Atom, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1 } from "./atom";
 import { TICK_LAG } from "./datum";
 import type { Item } from "./item";
-import type { Turf } from "./turf";
+import { getStepMultiz, type Turf } from "./turf";
 import { world } from "./world";
 
 // move_force.dm: how hard things push, pull and resist being moved, and the ratios each kind of shove needs
@@ -75,6 +75,8 @@ export class Movable extends Atom {
   pulling: Movable | null = null;
   /** can_be_z_moved: carried over a space transition (off while being brought along behind the one pulling it) */
   canBeZMoved = true;
+  /** zfalling: dropping through to the level below right now */
+  zfalling = false;
   /** throwing: the throw under way while airborne */
   throwing: ThrownThing | null = null;
   /** thrownby: whoever last threw it */
@@ -409,6 +411,49 @@ export class Movable extends Atom {
       checking = next;
     }
     return false;
+  }
+
+  /** can_zFall(): not while flying, weightless or thrown */
+  canZFall(source: Turf | null = null, _levels = 1, target: Turf | null = null, direction = DOWN): boolean {
+    if (!source) {
+      source = this.getTurf();
+      if (!source) return false;
+    }
+    if (!target) {
+      target = getStepMultiz(source, direction);
+      if (!target) return false;
+    }
+    return !(this.movementType & MovementType.Flying) && Atom.gravityCheck(this) && !this.throwing;
+  }
+
+  /** onZImpact(): landing after a fall hits the tallest dense thing there, or the floor */
+  onZImpact(T: Turf, _levels: number): boolean {
+    let highest: Atom = T;
+    for (const A of T.contents) {
+      if (!A.density) continue;
+      if ((A.isType("/obj") || A.isType("/mob")) && A.layer > highest.layer) highest = A;
+    }
+    // SpinAnimation(5, 2): two turns of half a second each
+    world.fx({ kind: "animate", id: this.id, offsets: Array.from({ length: 6 }, (_, i) => ({ px: 0, py: 0, turn: 120 * (i + 1), ms: 167 })) }, this);
+    this.throwImpact(highest, null);
+    return true;
+  }
+
+  /** can_zTravel(): the physical constraints on going up or down */
+  canZTravel(destination: Turf | null, direction = 0): boolean {
+    const T = this.getTurf();
+    if (!T) return false;
+    if (!direction) {
+      if (!destination) return false;
+      // get_dir() counts going up or down a level too
+      direction = dirTo(T.x, T.y, destination.x, destination.y) | (destination.z > T.z ? UP : destination.z < T.z ? DOWN : 0);
+    }
+    if (direction !== UP && direction !== DOWN) return false;
+    if (!destination) {
+      destination = getStepMultiz(this, direction);
+      if (!destination) return false;
+    }
+    return T.zPassOut(this, direction, destination) && destination.zPassIn(this, direction, T);
   }
 
   /** Teleport somewhere. No checks, no bumping. Like forceMove() */

@@ -9,12 +9,12 @@
 // conduct heat through walls and windows (superconductivity), and hotspots are the fires that burn on tiles with
 // plasma or tritium and oxygen.
 import { TurfWet } from "../turfs/wet_floor";
-import { dirTo, turnAround, CARDINALS } from "@vmstation/shared";
+import { dirTo, dirOffset, turnAround, CARDINALS, NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST, UP, DOWN } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
 import { initial, resolvedVars } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
-import { Turf } from "../../engine/turf";
+import { Turf, getStepMultiz, getDirMultiz, dirInverseMultiz } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
 import { Movable, MOVE_FORCE_DEFAULT, MOVE_FORCE_PUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO } from "../../engine/movable";
 import { OpenTurf, Space } from "../turfs/turfs";
@@ -154,22 +154,46 @@ function objCanAtmosPass(thing: AtmosBlocker, dir: number, other: Turf): boolean
   return !!pass;
 }
 
-/** /turf/open/CanAtmosPass(T): can air flow between two turfs. Also records firelocks blocking superconduction */
-export function atmosCanPass(a: Turf, b: Turf): boolean {
+/** The CanAtmosPassVertical var from the typetree: open turfs work it out, open space always lets air through */
+const verticalPassCache = new Map<string, number>();
+function typeVerticalPass(type: string): number {
+  let v = verticalPassCache.get(type);
+  if (v === undefined) {
+    const raw = initial(type, "CanAtmosPassVertical");
+    v = typeof raw === "number" ? raw : ATMOS_PASS_YES;
+    verticalPassCache.set(type, v);
+  }
+  return v;
+}
+
+/** CANVERTICALATMOSPASS(A, O) for a turf */
+function verticalAtmosPass(A: Turf, O: Turf): boolean {
+  const pass = typeVerticalPass(A.type);
+  if (pass === ATMOS_PASS_PROC) return atmosCanPass(A, O, true);
+  if (pass === ATMOS_PASS_DENSITY) return !A.density;
+  return !!pass;
+}
+
+/** /turf/open/CanAtmosPass(T, vertical): can air flow between two turfs. Also records firelocks blocking superconduction.
+ * Objects never block air going up or down (their CanAtmosPassVertical is ATMOS_PASS_YES) */
+export function atmosCanPass(a: Turf, b: Turf, vertical = false): boolean {
   if (!(a instanceof OpenTurf)) return false;
-  let R = a.blocksAir || b.blocksAir;
+  const dir = vertical ? getDirMultiz(a, b) : dirTo(a.x, a.y, b.x, b.y);
+  const opp = vertical ? dirInverseMultiz(dir) : turnAround(dir);
+  let R = vertical && !(a.zAirOut(dir, b) && b.zAirIn(dir, a));
+  if (a.blocksAir || b.blocksAir) R = true;
   if (a === b) return !R;
-  const dir = dirTo(a.x, a.y, b.x, b.y);
-  const opp = turnAround(dir);
-  for (const O of [...a.contents, ...b.contents] as AtmosBlocker[]) {
-    if (!O.isType("/obj")) continue;
-    const onA = O.loc === a;
-    if (!objCanAtmosPass(O, onA ? dir : opp, onA ? b : a)) {
-      R = true;
-      if (O.blockSuperconductivity?.()) {
-        a.atmosSuperconductivity |= dir;
-        b.atmosSuperconductivity |= opp;
-        return false;
+  if (!vertical) {
+    for (const O of [...a.contents, ...b.contents] as AtmosBlocker[]) {
+      if (!O.isType("/obj")) continue;
+      const onA = O.loc === a;
+      if (!objCanAtmosPass(O, onA ? dir : opp, onA ? b : a)) {
+        R = true;
+        if (O.blockSuperconductivity?.()) {
+          a.atmosSuperconductivity |= dir;
+          b.atmosSuperconductivity |= opp;
+          return false;
+        }
       }
     }
   }
@@ -178,13 +202,30 @@ export function atmosCanPass(a: Turf, b: Turf): boolean {
   return !R;
 }
 
-/** ImmediateCalculateAdjacentTurfs() */
+/** GLOB.cardinals_multiz */
+const CARDINALS_MULTIZ = [...CARDINALS, UP, DOWN] as const;
+/** GLOB.diagonals_multiz */
+const DIAGONALS_MULTIZ = [
+  NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST,
+  UP | NORTH, UP | SOUTH, UP | EAST, UP | WEST, UP | NORTHEAST, UP | NORTHWEST, UP | SOUTHEAST, UP | SOUTHWEST,
+  DOWN | NORTH, DOWN | SOUTH, DOWN | EAST, DOWN | WEST, DOWN | NORTHEAST, DOWN | NORTHWEST, DOWN | SOUTHEAST, DOWN | SOUTHWEST,
+] as const;
+
+/** BYOND's get_step(), which takes UP and DOWN to the next z-level whatever the level traits say */
+function nativeStep(T: Turf, dir: number): Turf | null {
+  const [dx, dy] = dirOffset(dir & ~(UP | DOWN));
+  return world.turfAt(T.x + dx, T.y + dy, T.z + (dir & UP ? 1 : dir & DOWN ? -1 : 0));
+}
+
+/** ImmediateCalculateAdjacentTurfs(): up and down count, through turfs that let air pass vertically */
 export function immediateCalculateAdjacentTurfs(src: Turf) {
   const canpass = atmosCanPass(src, src);
-  for (const direction of CARDINALS) {
-    const T = src.getStep(direction);
+  const canvpass = verticalAtmosPass(src, src);
+  for (const direction of CARDINALS_MULTIZ) {
+    const T = getStepMultiz(src, direction);
     if (!(T instanceof OpenTurf)) continue;
-    if (!(src.blocksAir || T.blocksAir) && canpass && atmosCanPass(T, src)) {
+    const vertical = !!(direction & (UP | DOWN));
+    if (!(src.blocksAir || T.blocksAir) && (vertical ? canvpass && verticalAtmosPass(T, src) : canpass && atmosCanPass(T, src))) {
       (src.atmosAdjacentTurfs ??= new Set()).add(T);
       (T.atmosAdjacentTurfs ??= new Set()).add(src);
     } else {
@@ -202,12 +243,12 @@ export function immediateCalculateAdjacentTurfs(src: Turf) {
 export function getAtmosAdjacentTurfs(t: Turf, alldir = false): Turf[] {
   const adjacent = new Set(t.atmosAdjacentTurfs ?? []);
   if (alldir) {
-    for (const direction of [5, 6, 9, 10]) {
-      const S = t.getStep(direction);
+    for (const direction of DIAGONALS_MULTIZ) {
+      const S = getStepMultiz(t, direction);
       if (!S) continue;
       let matching = 0;
-      for (const check of CARDINALS) {
-        const checkTurf = S.getStep(check);
+      for (const check of CARDINALS_MULTIZ) {
+        const checkTurf = nativeStep(S, check);
         if (!checkTurf || !S.atmosAdjacentTurfs?.has(checkTurf)) continue;
         if (adjacent.has(checkTurf)) matching++;
         if (matching >= 2) {

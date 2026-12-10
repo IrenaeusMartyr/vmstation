@@ -25,6 +25,16 @@ export interface Level {
   width: number;
   height: number;
   turfs: (Turf | null)[];
+  /** ZTRAIT_UP: how many levels up the level above is (multi-z maps) */
+  up?: number;
+  /** ZTRAIT_DOWN: how many levels up the level below is (a negative number) */
+  down?: number;
+}
+
+/** A level's ZTRAIT_UP and ZTRAIT_DOWN, as a map config gives them */
+export interface LevelLinks {
+  up?: number;
+  down?: number;
 }
 
 interface MapAtom {
@@ -101,6 +111,18 @@ class World {
 
   get stationZ(): number {
     return this.levelsWithTrait("station")[0]?.z ?? 1;
+  }
+
+  /** SSmapping.get_turf_above(): the turf over this one, by the level's ZTRAIT_UP */
+  turfAbove(T: Turf | null): Turf | null {
+    const offset = T ? this.level(T.z)?.up : 0;
+    return T && offset ? this.turfAt(T.x, T.y, T.z + offset) : null;
+  }
+
+  /** SSmapping.get_turf_below(): the turf under this one, by the level's ZTRAIT_DOWN */
+  turfBelow(T: Turf | null): Turf | null {
+    const offset = T ? this.level(T.z)?.down : 0;
+    return T && offset ? this.turfAt(T.x, T.y, T.z + offset) : null;
   }
 
   turfAt(x: number, y: number, z: number): Turf | null {
@@ -186,6 +208,8 @@ class World {
       fresh.contents.push(c);
     }
     old.contents = [];
+    // turf/Destroy(): the turfs above and below hear it went
+    old.multizDestroyed();
     (old as { destroyed: boolean }).destroyed = true;
     this.forget(old);
     fresh.initialize();
@@ -228,7 +252,7 @@ class World {
 
   // ---- map loading ----
   /** Loads a converted map json as a new z-level (or levels, if the map has more than one) */
-  loadMap(file: string, trait: string): Level[] {
+  loadMap(file: string, trait: string, links: LevelLinks[] = []): Level[] {
     const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
     const map = readJson(full) as MapJson;
     const [w, h] = map.size;
@@ -238,6 +262,10 @@ class World {
     let atoms = 0;
     for (const rows of map.levels) {
       const lvl = this.addLevel(map.name, trait, w, h);
+      // The levels' traits are set before anything on them initialises
+      const link = links[out.length];
+      if (link?.up) lvl.up = link.up;
+      if (link?.down) lvl.down = link.down;
       out.push(lvl);
       atoms += this.stampRows(map, rows, 1, 1, lvl.z);
       this.fillEmpty(lvl);

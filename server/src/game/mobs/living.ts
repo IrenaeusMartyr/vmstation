@@ -587,6 +587,24 @@ export class Living extends Mob {
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
+  /** onZImpact(): a fall hurts */
+  override onZImpact(T: Turf, levels: number) {
+    this.zImpactDamage(T, levels);
+    return super.onZImpact(T, levels);
+  }
+
+  /** ZImpactDamage() */
+  protected zImpactDamage(T: Turf, levels: number) {
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} crashes into ${escapeHtml(T.name)} with a sickening noise!</span>`);
+    this.adjustBruteLoss((levels * 5) ** 1.5);
+    this.knockdown(levels * 50);
+  }
+
+  /** canZMove(): only by flying */
+  override canZMove(dir: number, target: Turf | null) {
+    return this.canZTravel(target, dir) && !!(this.movementType & MovementType.Flying);
+  }
+
   knockdown(ds: number) {
     ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;

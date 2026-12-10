@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA, ROOT, settings } from "../config";
 import { log, LogCategory, warn } from "../log";
-import { world } from "../engine/world";
+import { world, type LevelLinks } from "../engine/world";
 import { messageAdmins } from "./announce";
 import { pickWeight } from "./util";
 
@@ -31,6 +31,8 @@ export class MapConfig {
   shuttles: Record<string, string> = { cargo: "cargo_box", ferry: "ferry_fancy", whiteship: "whiteship_box", emergency: "emergency_box" };
   /** The captain can buy a replacement emergency shuttle */
   allowCustomShuttles = true;
+  /** traits: each z-level's ZTRAIT_UP and ZTRAIT_DOWN, for multi-z maps; empty for the default station traits */
+  traits: LevelLinks[] = [];
 
   /** LoadConfig(): false, with the reason logged, if the json is missing or malformed */
   loadConfig(filename: string, errorIfMissing: boolean): boolean {
@@ -55,6 +57,10 @@ export class MapConfig {
     if (!fs.existsSync(path.join(DATA, "maps", this.stationJson()))) return void warn(`Map file (${this.mapPath}/${this.mapFile}) does not exist!`), false;
     if (json.shuttles && typeof json.shuttles === "object") Object.assign(this.shuttles, json.shuttles);
     else if ("shuttles" in json) return void warn("map_config shuttles is not a list!"), false;
+    // "traits": [{"Up": 1}, {"Up": 1, "Down": -1}, {"Down": -1}]; null or absent is the default
+    if (Array.isArray(json.traits)) {
+      this.traits = json.traits.map((level: Record<string, unknown>) => ({ up: Number(level?.Up) || undefined, down: Number(level?.Down) || undefined }));
+    } else if (json.traits != null) return void warn("map_config traits is not a list!"), false;
     this.allowCustomShuttles = json.allow_custom_shuttles !== false;
     this.defaulted = false;
     return true;

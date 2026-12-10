@@ -374,6 +374,8 @@ import "./objects/mineral_objects";
 import "./ctf";
 import "./wishgranter";
 import "./vr";
+import "./turfs/openspace";
+import "./objects/stairs";
 import "./shuttle/emergency_console";
 import "./cargo/supplypod";
 import "./cargo/express_console";
@@ -614,7 +616,9 @@ export async function bootGame() {
   const forced = process.env.VMSTATION_MAP || settings.server.map;
   const station = forced ? forceMapConfig(MAPS[forced] ?? MAPS.BoxStation, forced) : loadStationConfig();
   loadMapList();
-  world.loadMap(station.stationJson(), "station");
+  const stationLevels = world.loadMap(station.stationJson(), "station", station.traits);
+  // LoadGroup(): extra trait sets are ignored and levels without one get the defaults
+  if (station.traits.length && station.traits.length !== stationLevels.length) warn(`WARNING: ${station.traits.length} trait sets specified for ${stationLevels.length} z-levels in ${station.mapPath}!`);
   // Lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
   if (process.env.VMSTATION_NO_LAVALAND !== "1") {
     const [lava] = world.loadMap("map_files/Mining/Lavaland.json", "mining");

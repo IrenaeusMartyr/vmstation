@@ -3,7 +3,7 @@
 import { VERBS, addVerb, type Verb } from "./verb_registry";
 import { toggleSensors } from "./huds";
 import type { Player } from "../net/player";
-import type { StatTab } from "@vmstation/shared";
+import { UP, DOWN, type StatTab } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -148,6 +148,12 @@ addVerb({ name: "reportissue", label: "Report Issue", category: "OOC", run: (p) 
 addVerb({ name: "adminhelp_open", label: "Adminhelp", category: "Admin", run: (p) => p.send("open:say", { mode: "adminhelp" }) });
 
 // ---- IC ----
+addVerb({ name: "up", label: "Move Upwards", category: "IC", available: needsMob, run: (p) => {
+  if (p.mob!.zMove(UP, true)) p.mob!.toChat("<span class='notice'>You move upwards.</span>");
+} });
+addVerb({ name: "down", label: "Move Down", category: "IC", available: needsMob, run: (p) => {
+  if (p.mob!.zMove(DOWN, true)) p.mob!.toChat("<span class='notice'>You move down.</span>");
+} });
 addVerb({ name: "rest", label: "Rest", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => void (p.mob as Living).layDown() });
 addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).resist() });
 addVerb({ name: "emotes", label: "Emote List", category: "IC", available: needsMob, run: (p) => p.toChat(`<span class='notice'>Emotes: ${emoteList(p.mob!).join(", ")}</span>`) });

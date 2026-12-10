@@ -1,6 +1,6 @@
 // /turf - the floor (and walls, and space). One per tile, they never move.
-import { dirOffset, dirTo } from "@vmstation/shared";
-import { Atom, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
+import { dirOffset, dirTo, turnAround, UP, DOWN } from "@vmstation/shared";
+import { Atom, escapeHtml, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
 import { LETPASSTHROW, type Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Area } from "./area";
@@ -82,6 +82,86 @@ export class Turf extends Atom {
   override initialize() {
     super.initialize();
     this.assembleBaseturfs();
+    // The turfs above and below hear this one is new (multiz_turf_new and COMSIG_TURF_MULTIZ_NEW)
+    let T = world.turfAbove(this);
+    if (T) {
+      T.multizTurfNew(this, DOWN);
+      world.events.emit("turfMultizNew", T, this, DOWN);
+    }
+    T = world.turfBelow(this);
+    if (T) {
+      T.multizTurfNew(this, UP);
+      world.events.emit("turfMultizNew", T, this, UP);
+    }
+  }
+
+  /** turf/Destroy()'s part: the turfs above and below hear this one is gone */
+  multizDestroyed() {
+    world.turfAbove(this)?.multizTurfDel(this, DOWN);
+    world.turfBelow(this)?.multizTurfDel(this, UP);
+  }
+
+  /** multiz_turf_del(): the turf above or below (dir is where this one is from it) went */
+  multizTurfDel(_T: Turf, _dir: number) {}
+
+  /** multiz_turf_new(): a new turf above or below */
+  multizTurfNew(_T: Turf, _dir: number) {}
+
+  /** above() */
+  above(): Turf | null {
+    return getStepMultiz(this, UP);
+  }
+
+  /** below() */
+  below(): Turf | null {
+    return getStepMultiz(this, DOWN);
+  }
+
+  /** zPassIn(): can something come into this turf going that way (direction is the way it travels). A might be null */
+  zPassIn(_A: Movable | null, _direction: number, _source: Turf | null): boolean {
+    return false;
+  }
+
+  /** zPassOut(): can something leave this turf going that way */
+  zPassOut(_A: Movable | null, _direction: number, _destination: Turf | null): boolean {
+    return false;
+  }
+
+  /** zAirIn(): can air come in going that way */
+  zAirIn(_direction: number, _source: Turf): boolean {
+    return false;
+  }
+
+  /** zAirOut(): can air leave going that way */
+  zAirOut(_direction: number, _source: Turf): boolean {
+    return false;
+  }
+
+  /** zImpact(): something fell onto this turf from `levels` above. Anything here can catch it, or it keeps falling */
+  zImpact(A: Movable, levels = 1): boolean {
+    for (const thing of [...this.contents]) if (thing.interceptZImpact(A, levels)) return false;
+    if (this.zFall(A, ++levels)) return false;
+    A.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} crashes into ${escapeHtml(this.name)}!</span>`);
+    A.onZImpact(this, levels);
+    return true;
+  }
+
+  /** can_zFall() */
+  canZFall(A: Movable, _levels: number | null = 1, target: Turf | null = null): boolean {
+    return this.zPassOut(A, DOWN, target) && !!target?.zPassIn(A, DOWN, this);
+  }
+
+  /** zFall(): drop something through this turf to the one below */
+  zFall(A: Movable, levels = 1, force = false): boolean {
+    const target = getStepMultiz(this, DOWN);
+    if (!target || (!A.isType("/obj") && !A.isType("/mob"))) return false;
+    if (!force && (!this.canZFall(A, levels, target) || !A.canZFall(this, levels, target, DOWN))) return false;
+    A.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} falls through ${escapeHtml(this.name)}!</span>`);
+    A.zfalling = true;
+    A.forceMove(target);
+    A.zfalling = false;
+    target.zImpact(A, levels);
+    return true;
   }
 
   /** The turf one step away. null at map edge */
@@ -321,4 +401,38 @@ export class Turf extends Atom {
   locate<T extends Atom = Atom>(type: string): T | undefined {
     return this.contents.find((c) => c.isType(type)) as T | undefined;
   }
+}
+
+/** get_step_multiz(): a step that can go up or down a level as well */
+export function getStepMultiz(ref: Atom | null, dir: number): Turf | null {
+  const T = ref?.getTurf() ?? null;
+  if (dir & UP) return world.turfAbove(T)?.getStep(dir & ~UP) ?? null;
+  if (dir & DOWN) return world.turfBelow(T)?.getStep(dir & ~DOWN) ?? null;
+  return T?.getStep(dir) ?? null;
+}
+
+/** get_dir_multiz(): the way from one turf to another, with UP or DOWN when it's on the level above or below */
+export function getDirMultiz(us: Atom | null, them: Atom | null): number {
+  const a = us?.getTurf() ?? null;
+  const b = them?.getTurf() ?? null;
+  if (!a || !b) return 0;
+  if (a.z === b.z) return dirTo(a.x, a.y, b.x, b.y);
+  let T = a.above();
+  let dir = 0;
+  if (T && T.z === b.z) dir = UP;
+  else {
+    T = a.below();
+    if (T && T.z === b.z) dir = DOWN;
+    else return dirTo(a.x, a.y, b.x, b.y);
+  }
+  return dir | dirTo(a.x, a.y, b.x, b.y);
+}
+
+/** dir_inverse_multiz() */
+export function dirInverseMultiz(dir: number): number {
+  let holder = dir & (UP | DOWN);
+  if (holder === 0 || holder === (UP | DOWN)) return turnAround(dir);
+  dir = turnAround(dir & ~(UP | DOWN));
+  holder = holder === UP ? DOWN : UP;
+  return dir | holder;
 }

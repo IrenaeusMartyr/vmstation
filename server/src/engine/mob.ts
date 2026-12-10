@@ -1,11 +1,11 @@
 // /mob - things that can be controlled by a player. Humans, ghosts, borgs, ian.
 // this is the base, the details are in game/mobs/
-import { ChatType, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { ChatType, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
 import type { HudPacket } from "@vmstation/shared";
 import { Movable, distance } from "./movable";
 import type { Atom } from "./atom";
 import type { Item } from "./item";
-import type { Turf } from "./turf";
+import { getStepMultiz, type Turf } from "./turf";
 import type { Player } from "../net/player";
 import type { Mind } from "../game/mind";
 import { world } from "./world";
@@ -743,6 +743,27 @@ export class Mob extends Movable {
   listedTurfSeq = 0;
   statTabs(): { name: string; lines: [string, string][] }[] {
     return [];
+  }
+
+  /** zMove(): up or down a level, where the turfs allow it */
+  zMove(dir: number, feedback = false): boolean {
+    if (dir !== UP && dir !== DOWN) return false;
+    const target = getStepMultiz(this, dir);
+    if (!target) {
+      if (feedback) this.toChat("<span class='warning'>There's nothing in that direction!</span>");
+      return false;
+    }
+    if (!this.canZMove(dir, target)) {
+      if (feedback) this.toChat("<span class='warning'>You couldn't move there!</span>");
+      return false;
+    }
+    this.forceMove(target);
+    return true;
+  }
+
+  /** canZMove(): can this mob move between levels at all */
+  canZMove(_direction: number, _target: Turf | null): boolean {
+    return false;
   }
 
   /** Become a ghost, leaving this body behind */

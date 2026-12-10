@@ -28,7 +28,8 @@ test("space transitions", async () => {
   const lava = world.levelsWithTrait("mining")[0];
   if (lava) assert.ok(!lava.turfs.some((t: any) => t?.destinationZ), "no transitions on lavaland");
   // Drifting into the edge carries you over, with what you pull
-  const from = edge.find((t) => !t.density && t.contents.length === 0)!;
+  // Away from the corners, where the arrival point is itself on another edge
+  const from = edge.find((t) => !t.density && t.contents.length === 0 && t.x > TRANSITIONEDGE + 1 && t.x < station.width - TRANSITIONEDGE - 1)!;
   const spaceman = world.spawn<any>("/mob/living/carbon/human", world.turfAt(from.x, from.y - 1, from.z));
   const crate = world.spawn<any>("/obj/structure/closet/crate", world.turfAt(from.x, from.y - 2, from.z));
   spaceman.startPulling(crate);

@@ -1,9 +1,10 @@
-// ladders. Ported from objects/structures/ladders.dm. Plain ladders link to a ladder at the same spot one z up or
-// down, sturdy (unbreakable) ones link by id + height, which is what the away missions use for their caves
+// ladders. Ported from objects/structures/ladders.dm. Plain ladders link to a ladder at the same spot on the level
+// above or below (multi-z maps), sturdy (unbreakable) ones link by id + height, which is what the away missions use for their caves
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
+import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { Structure } from "./structures";
 import { Living } from "../mobs/living";
@@ -34,9 +35,11 @@ export class Ladder extends Structure {
         else if (!this.up && l.height === this.height + 1) (this.up = l), (l.down = this), l.updateIcon();
       }
     } else {
-      const find = (dz: number) => world.turfAt(this.x, this.y, this.z + dz)?.contents.find((c): c is Ladder => c instanceof Ladder) ?? null;
-      if (!this.down && (this.down = find(-1))) this.down.up = this;
-      if (!this.up && (this.up = find(1))) this.up.down = this;
+      // SSmapping.get_turf_below() and get_turf_above(): only levels linked by ZTRAIT_DOWN and ZTRAIT_UP
+      const find = (T: Turf | null) => T?.contents.find((c): c is Ladder => c instanceof Ladder) ?? null;
+      const here = this.getTurf();
+      if (!this.down && (this.down = find(world.turfBelow(here)))) this.down.up = this;
+      if (!this.up && (this.up = find(world.turfAbove(here)))) this.up.down = this;
       this.up?.updateIcon();
       this.down?.updateIcon();
     }

@@ -1,6 +1,6 @@
 // Turfs! Space, floors, walls, lava, the whole floor plan.
 // Ported from code/game/turfs/** (the parts that actually do things)
-import { turnDir, type Overlay } from "@vmstation/shared";
+import { turnDir, UP, DOWN, type Overlay } from "@vmstation/shared";
 import { log, LogCategory } from "../../log";
 import { Turf } from "../../engine/turf";
 import { MovementType, type Movable } from "../../engine/movable";
@@ -57,6 +57,30 @@ export class OpenTurf extends Turf {
   burnt = false;
   /** Can a mob fall into this (chasms) */
   canFallInto = false;
+
+  /** turf/open/Entered(): anything not already falling drops through if it can */
+  override entered(thing: Movable, oldLoc: Atom | null) {
+    super.entered(thing, oldLoc);
+    if (!thing.zfalling) this.zFall(thing);
+  }
+
+  /** zPassIn(): things come into an open turf from above, falling */
+  override zPassIn(_A: Movable | null, direction: number, _source: Turf | null): boolean {
+    return direction === DOWN;
+  }
+
+  /** zPassOut(): and leave it going up */
+  override zPassOut(_A: Movable | null, direction: number, _destination: Turf | null): boolean {
+    return direction === UP;
+  }
+
+  override zAirIn(direction: number, _source: Turf): boolean {
+    return direction === DOWN;
+  }
+
+  override zAirOut(direction: number, _source: Turf): boolean {
+    return direction === UP;
+  }
   /** The air on this tile (space holds an immutable vacuum) */
   air?: GasMixture;
   /** For spacewind: the largest pressure difference pushing out of this tile this cycle, and its direction */
