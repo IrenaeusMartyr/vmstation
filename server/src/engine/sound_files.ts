@@ -21,9 +21,7 @@ function scan(dir: string, rel: string, out: Map<string, string>) {
   }
 }
 
-/** "sound/effects/Glassknock" -> "sound/effects/glassknock", whatever the file on disk is called */
-export function soundFile(file: string): string {
-  if (!file) return file;
+function files(): Map<string, string> {
   if (!byLower) {
     byLower = new Map();
     for (const base of ["client/public/assets", "client/dist/assets"]) {
@@ -34,6 +32,17 @@ export function soundFile(file: string): string {
       }
     }
   }
+  return byLower;
+}
+
+/** "sound/effects/Glassknock" -> "sound/effects/glassknock", whatever the file on disk is called */
+export function soundFile(file: string): string {
+  if (!file) return file;
   const bare = file.replace(/\.(ogg|wav|mid)$/i, "");
-  return byLower.get(bare.toLowerCase()) ?? bare;
+  return files().get(bare.toLowerCase()) ?? bare;
+}
+
+/** fexists() for a sound: the file is there, in any of the formats it's kept in */
+export function soundFileExists(file: string): boolean {
+  return files().has(file.replace(/\.(ogg|wav|mid)$/i, "").toLowerCase());
 }
