@@ -87,6 +87,9 @@ function pipeEject(AM: Atom, direction: number) {
 
 /** /obj/structure/disposalholder: what travels through the pipes, carrying everything that was flushed */
 export class DisposalHolder extends Obj {
+  override allowDrop() {
+    return true;
+  }
   override type = "/obj/structure/disposalholder";
   /** The gas used to flush, released at the exit */
   gas: GasMixture | null = null;
@@ -604,6 +607,7 @@ export class DisposalBin extends Machinery implements UIHost {
     else {
       target.visibleMessage(`<span class='danger'>${e(user.name)} has placed ${e(target.name)} in ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} has placed you in ${e(this.name)}.</span>`);
       log(LogCategory.Attack, `${user.ckey} stuffed ${target.ckey ?? "npc"}/${target.name} into ${this.name}`);
+      target.lAssailant = user;
     }
     this.updateIcon();
   }

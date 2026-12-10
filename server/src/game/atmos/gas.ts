@@ -10,6 +10,8 @@ export const ONE_ATMOSPHERE = 101.325;
 export const TCMB = 2.7;
 export const TCRYO = 225;
 export const T0C = 273.15;
+/** what max_heat_protection_temperature is set to for firesuit quality suits and helmets. MUST NOT BE 0. */
+export const FIRE_IMMUNITY_MAX_TEMP_PROTECT = 35000;
 export const T20C = 293.15;
 export const CELL_VOLUME = 2500;
 export const BREATH_VOLUME = 0.5;

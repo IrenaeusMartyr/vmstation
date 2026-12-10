@@ -8,6 +8,7 @@
 // Air moving between tiles builds up pressure differences that push loose objects around (spacewind). Hot tiles
 // conduct heat through walls and windows (superconductivity), and hotspots are the fires that burn on tiles with
 // plasma or tritium and oxygen.
+import { TurfWet } from "../turfs/wet_floor";
 import { dirTo, turnAround, CARDINALS } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
@@ -1064,14 +1065,14 @@ gasHooks.freonAct = (location) => {
     O.makeFrozenVisual?.();
   }
   for (const L of T.contents) if (L instanceof Living && L.bodytemperature <= 50) world.events.emit("freonFreeze", L);
-  T.makeWet(3, 50);
+  T.makeSlippery(TurfWet.Permafrost, 50);
   return true;
 };
 /** turf/open/water_vapor_gas_act(): water vapour wets the floor and washes it */
 gasHooks.waterVaporAct = (location) => {
   const T = location as OpenTurf;
   if (!(T instanceof OpenTurf)) return false;
-  T.makeWet(1, 100);
+  T.makeSlippery(TurfWet.Water, 100, 50);
   for (const M of T.contents) if (M.isType("/mob/living/simple_animal/slime")) (M as Atom & { applyWater?(): void }).applyWater?.();
   world.events.emit("cleanAct", T, 2);
   for (const O of [...T.contents]) if (O.isType("/obj/effect/decal/cleanable")) O.qdel();

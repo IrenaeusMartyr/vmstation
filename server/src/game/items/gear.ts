@@ -1,6 +1,7 @@
 // Everyday gear that was just sitting there doing nothing: medical stacks, fire extinguishers, paper bins,
 // implanters, energy swords, two-handed weapons, lighters + cigarettes, the bike horn, pinpointers, the GPS,
 // mesons/thermals, monkey cubes, crayons and stethoscopes. Each one a little port of its original .dm
+import { TurfWet } from "../turfs/wet_floor";
 import { getButchering } from "../components/butchering";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -268,7 +269,7 @@ export class Extinguisher extends Item {
     if (this.loc !== user || !this.reagents.total) return;
     this.reagents.clear();
     const T = this.getTurf();
-    if (T instanceof OpenTurf) T.makeWet(1, 100);
+    if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 100, 50);
     user.visibleMessage(`${escapeHtml(user.name)} empties out ${escapeHtml(this.name)} onto the floor using the release valve.`, `<span class='info'>You quietly empty out ${escapeHtml(this.name)} using its release valve.</span>`);
   }
   /** attackby(): a robot arm makes a firebot assembly */

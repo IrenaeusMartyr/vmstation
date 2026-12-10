@@ -10,6 +10,10 @@ export enum Trait {
   NoSoftCrit = "nosoftcrit",
   DeathComa = "deathcoma",
   Fasting = "fasting",
+  /** TRAIT_AGEUSIA: tastes nothing */
+  Ageusia = "ageusia",
+  /** TRAIT_TOXINLOVER: toxins heal, and healing them hurts */
+  ToxinLover = "toxinlover",
   // Resistances
   ResistHeat = "resistheat",
   /** TRAIT_RESISTHEATHANDS: hot things (lit light fixtures) don't burn the hands */
@@ -57,6 +61,8 @@ export enum Trait {
   AlcoholTolerance = "alcohol_tolerance",
   /** Ignores the slowdown from items, damage and hunger */
   IgnoreSlowdown = "ignoreslow",
+  /** Hurt, it still moves at full speed */
+  IgnoreDamageSlowdown = "ignoredamageslowdown",
   // Antag / admin stuff
   Mindshield = "mindshield",
   /** CULT_EYES: a risen cult's red eyes */

@@ -58,9 +58,28 @@ test("xenobiology", async () => {
   for (let i = 0; i < 5; i++) {
     const m = world.spawn<any>("/mob/living/carbon/monkey", t);
     m.stat = 3;
-    rec.stuffMonkeyIn(m, u);
+    await rec.mouseDrop(m, u);
   }
+  assert.equal(rec.storedMatter.toFixed(1), "1.0", "a fifth of a cube a monkey with the stock parts");
   const cubes = count("/obj/item/reagent_containers/food/snacks/monkeycube");
   rec.attackHand(u);
-  assert.ok(count("/obj/item/reagent_containers/food/snacks/monkeycube") >= cubes + 1, "cubes from five monkeys");
+  assert.equal(count("/obj/item/reagent_containers/food/snacks/monkeycube"), cubes + 1, "a cube from five monkeys");
+  const live = world.spawn<any>("/mob/living/carbon/monkey", t);
+  await rec.mouseDrop(live, u);
+  assert.ok(!live.destroyed, "a conscious monkey struggles too much");
+  const mt = world.spawn<any>("/obj/item/multitool", t);
+  assert.ok(rec.multitoolAct(u, mt));
+  assert.equal(mt.buffer, rec);
+  const holder = { connectedRecycler: rec };
+  rec.connected.add(holder);
+  rec.qdel();
+  assert.equal(holder.connectedRecycler, null, "consoles unlinked when it's destroyed");
+
+  // the cerulean prints are spent on the first area edit, cancelled or not, and colour the area
+  const prints = world.spawn<any>("/obj/item/areaeditor/blueprints/slime", t);
+  assert.equal(prints.name, "cerulean prints");
+  assert.equal(await prints.editArea(u), false, "no name given");
+  assert.ok(prints.destroyed);
+  assert.ok(t.area.xenobiologyCompatible);
+  assert.equal(t.color, "#2956B2");
 });

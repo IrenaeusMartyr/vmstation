@@ -46,13 +46,14 @@ export function loadEmotes() {
   for (const p of subtypesOf("/datum/emote")) {
     const v = resolvedVars(p);
     const key = String(v.key ?? "");
-    if (!key || !v.message) continue;
+    // message-less emotes only exist for their run_emote() (the slime's moods)
+    if (!key || (!v.message && !EMOTE_HOOKS.has(p))) continue;
     const allowedRaw = v.mobTypeAllowedTypecache;
     const allowed = (Array.isArray(allowedRaw) ? allowedRaw : [allowedRaw]).map((x: any) => (typeof x === "string" ? x : x?.$type)).filter(Boolean) as string[];
     const def: EmoteDef = {
       key,
       third: String(v.keyThirdPerson ?? key),
-      message: String(v.message),
+      message: String(v.message ?? ""),
       messageMime: String(v.messageMime ?? ""),
       messageAlien: String(v.messageAlien ?? ""),
       messageLarva: String(v.messageLarva ?? ""),
@@ -192,6 +193,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   }
   msg = replacePronoun(mob, msg);
   if (mob instanceof Living) for (const I of [...mob.implants]) I.trigger(def.key, mob);
+  if (!msg) return;
   const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${msg}</span>`;
   log(LogCategory.Emote, `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
   if (def.kind === 2) mob.audibleMessage(html);

@@ -3,7 +3,7 @@
 // one next to it), show the wire colour legend, and lay the structural data (the pipes, cables and wiring that were
 // there when the round began) over your view.
 import { ALL_DIRS, CARDINALS, turnAround, type Appearance } from "@vmstation/shared";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { escapeHtml, ColourPriority, type Atom } from "../../engine/atom";
 import type { Area } from "../../engine/area";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -409,5 +409,25 @@ export class Blueprints extends AreaEditor {
   }
 }
 
+/** /obj/item/areaeditor/blueprints/slime: cerulean prints, spent on the first area edit whatever was typed */
+class SlimeBlueprints extends Blueprints {
+  override type = "/obj/item/areaeditor/blueprints/slime";
+
+  override async editArea(user: Mob) {
+    const edited = await super.editArea(user);
+    const A = this.getTurf()?.area;
+    if (A) {
+      for (const T of A.turfs) {
+        T.removeAtomColour(ColourPriority.Washable);
+        T.addAtomColour("#2956B2", ColourPriority.Fixed);
+      }
+      A.xenobiologyCompatible = true;
+    }
+    this.qdel();
+    return edited;
+  }
+}
+
 registerType("/obj/item/areaeditor", AreaEditor);
 registerType("/obj/item/areaeditor/blueprints", Blueprints);
+registerType("/obj/item/areaeditor/blueprints/slime", SlimeBlueprints);

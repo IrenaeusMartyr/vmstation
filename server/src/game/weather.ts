@@ -3,6 +3,7 @@
 // weather_act() on every living mob it can reach), the wind-down and the end. Players see the stage's overlay as a
 // tint on their view while their area is in it. SSweather starts random weather on the levels with a weather type's
 // target trait, then waits five to ten minutes (plus the longest the last one could run) before the next.
+import { FIRE_IMMUNITY_MAX_TEMP_PROTECT } from "./atmos/gas";
 import { Datum, TimerFlag } from "../engine/datum";
 import { MovementType } from "../engine/movable";
 import { world } from "../engine/world";
@@ -34,8 +35,6 @@ export enum WeatherStage {
 /** The ZTRAIT_* values the weather types name, as the levels here are tagged */
 const LEVEL_TRAITS: Record<string, string> = { Station: "station", Mining: "mining", "Away Mission": "away" };
 
-/** FIRE_IMMUNITY_MAX_TEMP_PROTECT */
-const FIRE_IMMUNITY_MAX_TEMP_PROTECT = 35000;
 
 /** The class for each weather type path; a type without one is plain /datum/weather */
 const weatherClasses = new Map<string, new (path: string, zLevels: number[]) => Weather>();

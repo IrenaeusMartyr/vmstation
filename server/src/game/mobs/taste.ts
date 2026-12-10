@@ -2,7 +2,7 @@
 // ageusia. The same taste is not repeated for ten seconds, and nothing at all is tasted twice within five.
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Trait } from "../../engine/traits";
+import { Trait } from "../../engine/traits";
 import type { Reagents } from "../reagents/holder";
 import { getOrgan } from "../medical/organs";
 import { Tongue } from "../medical/internal_organs/tongue";
@@ -27,7 +27,7 @@ const lastTaste = new WeakMap<Living, { time: number; text: string }>();
 function getTasteSensitivity(L: Living): number {
   if (!(L instanceof Carbon)) return DEFAULT_TASTE_SENSITIVITY;
   const tongue = getOrgan(L, "tongue");
-  return tongue instanceof Tongue && !L.hasTrait("ageusia" as Trait) ? tongue.tasteSensitivity : NO_TASTE;
+  return tongue instanceof Tongue && !L.hasTrait(Trait.Ageusia) ? tongue.tasteSensitivity : NO_TASTE;
 }
 
 /** taste(): non-destructively tastes a reagent container */

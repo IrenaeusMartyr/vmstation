@@ -235,3 +235,10 @@ export function syncMind(mob: Mob): Mind {
 export function mindOf(mob: Mob): Mind {
   return mob.mind ?? mindInitialize(mob);
 }
+
+/** mob.ckey = key: whoever is connected with that key takes over the mob */
+export function setCkey(M: Mob, key: string | null) {
+  M.ckey = key;
+  if (!key) return;
+  for (const p of world.players) if (p.ckey === key && p.mob !== M) p.setMob(M);
+}

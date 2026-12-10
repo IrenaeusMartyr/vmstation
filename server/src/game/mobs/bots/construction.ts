@@ -62,9 +62,6 @@ export class BotAssembly extends Item {
     if (!I || !user || !takeFrom(user, I)) return false;
     return true;
   }
-  dropLocation(): Atom | null {
-    return this.getTurf();
-  }
 }
 
 export class CleanbotAssembly extends BotAssembly {

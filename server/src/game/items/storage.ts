@@ -306,6 +306,18 @@ export class Storage extends Item implements UIHost {
     void user;
   }
 
+  /** COMSIG_TRY_STORAGE_TAKE_TYPE (signal_take_type()): up to amount of a type taken out to the destination */
+  takeType(type: string, destination: Atom, amount = Infinity, checkAdjacent = false, force = false, user: Mob | null = null, inserted?: Item[]) {
+    if (!force && checkAdjacent && (!user || !user.canReach(destination) || !user.canReach(this))) return false;
+    const taking = this.contents.filter((c): c is Item => c instanceof Item && c.isType(type)).slice(0, amount);
+    for (const I of taking) {
+      I.forceMove(destination);
+      inserted?.push(I);
+    }
+    updateUIs(this);
+    return true;
+  }
+
   /** attackby(): put it in; a full bag swallows the click, anything else that won't fit is hit with it */
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/hand_labeler") && (item as Item & { mode?: boolean }).mode) return false;

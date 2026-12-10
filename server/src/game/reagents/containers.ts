@@ -1,5 +1,6 @@
 // Reagent containers: beakers, bottles, syringes, hypos, pills, patches, sprays, droppers, food and drinks.
 // Ported from modules/reagents/reagent_containers + modules/food_and_drinks
+import { Trait } from "../../engine/traits";
 import { resolvedVars } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -462,7 +463,7 @@ export class Snack extends Food {
     if (!(eater instanceof Human) || this.lastCheck + 5000 > Date.now()) return;
     this.lastCheck = Date.now();
     const ft = this.foodtype;
-    if (!eater.hasTrait("ageusia" as never)) {
+    if (!eater.hasTrait(Trait.Ageusia)) {
       if (ft & eater.toxicFood) {
         eater.toChat("<span class='warning'>What the hell was that thing?!</span>");
         eater.disgust = Math.max(0, eater.disgust + 25 + 30 * fraction);

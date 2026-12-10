@@ -50,6 +50,8 @@ export const ON_BLUEPRINTS = 32;
 export const UNIQUE_RENAME = 64;
 export const USES_TGUI = 128;
 export const FROZEN = 256;
+/** IMMUTABLE_SLOW: players can't change its slowdown (speed potions) */
+export const IMMUTABLE_SLOW = 1 << 10;
 
 /** tesla_flags (__DEFINES/flags.dm) */
 export const TESLA_MACHINE_EXPLOSIVE = 1 << 0;
@@ -440,6 +442,13 @@ export class Obj extends Movable {
     user.changeNextMove(CLICK_CD_MELEE);
     if (damageType !== "brute" && damageType !== "burn") return 0;
     return this.takeDamage(damageAmount, damageType, damageFlag, soundEffect);
+  }
+
+  /** attack_slime(): only adults, and with "melee" for the damage type it never does any damage */
+  override attackSlime(user: Mob & { isAdult?: boolean }): boolean {
+    if (!user.isAdult) return false;
+    this.attackGeneric(user, 10 + Math.floor(Math.random() * 6), "melee", null);
+    return false;
   }
 
   /** attack_animal(): its obj_damage, or a bite between its melee damages; wall-smashers do it with a meteor's crunch */

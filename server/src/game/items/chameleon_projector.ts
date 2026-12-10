@@ -176,8 +176,9 @@ export class ChameleonDummy extends Effect {
     this.master?.disrupt();
     return true;
   }
-  override attackSlime() {
+  override attackSlime(): boolean {
     this.master?.disrupt();
+    return false;
   }
   override attackAlien() {
     this.master?.disrupt();

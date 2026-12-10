@@ -9,7 +9,6 @@ test("slime crossbreeding, part two", async () => {
   const { world } = await import("../src/engine/world");
   const { Master } = await import("../src/controllers/master");
   const { Trait } = await import("../src/engine/traits");
-  const cm = await import("../src/game/research/crossbreeding_more");
   const { hasStatus, removeStatus } = await import("../src/game/status_effects");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -43,6 +42,7 @@ test("slime crossbreeding, part two", async () => {
 
   // Consuming: food in, cookies out
   const cons = world.spawn<any>("/obj/item/slimecross/consuming/purple", at(2));
+  cons.lastProduced = -cons.cooldown; // its cooldown runs from world.time 0, as in the original
   for (let i = 0; i < 5 && !at(2).contents.some((c: any) => c.isType("/obj/item/slime_cookie/purple")); i++) {
     const food = world.spawn<any>("/obj/item/reagent_containers/food/snacks/donut", at(2));
     food.reagents?.add("/datum/reagent/consumable/nutriment", 5);
@@ -58,16 +58,16 @@ test("slime crossbreeding, part two", async () => {
   // Stabilized: carried, it gives a buff; dropped, it stops
   const stab = world.spawn<any>("/obj/item/slimecross/stabilized/blue", at(0));
   u.putInHands(stab);
-  stab.tick();
-  assert.ok(hasStatus(u, "stabilized_blue") && u.hasTrait(Trait.NoSlipWater), "no slipping");
+  stab.process();
+  assert.ok(hasStatus(u, "stabilizedblue") && u.hasTrait(Trait.NoSlipWater), "no slipping");
   u.unequip(stab, true);
   stab.forceMove(at(0));
   Master.tick();
-  for (let i = 0; i < 30 && hasStatus(u, "stabilized_blue"); i++) {
+  for (let i = 0; i < 30 && hasStatus(u, "stabilizedblue"); i++) {
     Master.tick();
     await new Promise((r) => setTimeout(r, 40));
   }
-  assert.ok(!hasStatus(u, "stabilized_blue"), "gone once dropped");
+  assert.ok(!hasStatus(u, "stabilizedblue"), "gone once dropped");
 
   // Rainbow regenerative: godmode for a while
   const rainbow = world.spawn<any>("/obj/item/slimecross/regenerative/rainbow", at(0));
@@ -78,11 +78,11 @@ test("slime crossbreeding, part two", async () => {
 
   // Frozen stasis: in an ice cube until you resist
   const { applyStatus } = await import("../src/game/status_effects");
-  applyStatus(u, "frozenstasis");
-  assert.ok(u.loc instanceof cm.IceStasis && u.hasTrait(Trait.Godmode), "frozen");
+  applyStatus(u, "slime_frozen");
+  assert.ok(u.loc?.isType?.("/obj/structure/ice_stasis") && u.hasTrait(Trait.Godmode), "frozen");
   const out = { handled: false };
   world.events.emit("resist", u, out);
-  assert.ok(out.handled && u.loc?.isTurf?.() && !u.hasTrait(Trait.Godmode), "broken out");
+  assert.ok(!out.handled && u.loc?.isTurf?.() && !u.hasTrait(Trait.Godmode), "broken out, and the resist goes on");
 
   // A barrier cube grows into a barricade
   const cube = world.spawn<any>("/obj/item/barriercube", at(3));

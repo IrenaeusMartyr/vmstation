@@ -43,6 +43,25 @@ import { isStationLevel } from "../levels";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 // ---- clothing ----
+/** clothing_flags */
+export enum ClothingFlag {
+  LavaProtect = 1 << 0,
+  /** SUIT and HEAD items which stop pressure damage, both together for all of it */
+  StopsPressureDamage = 1 << 1,
+  BlockGasSmokeEffect = 1 << 2,
+  MaskInternals = 1 << 3,
+  NoSlip = 1 << 4,
+  ThickMaterial = 1 << 5,
+  VoiceboxTogglable = 1 << 6,
+  VoiceboxDisabled = 1 << 7,
+  ScanReagents = 1 << 9,
+  BlocksShoveKnockdown = 1 << 10,
+  SnugFit = 1 << 11,
+  AntiTinfoilManeuver = 1 << 12,
+}
+/** What min_cold_protection_temperature is set to for space-suit quality jumpsuits or suits */
+export const SPACE_SUIT_MIN_TEMP_PROTECT = 2.0;
+
 export class Clothing extends Item {
   override type = "/obj/item/clothing";
   /** The original jumpsuit worn state */

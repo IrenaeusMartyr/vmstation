@@ -21,6 +21,9 @@ function initialBaseturf(type: string): string {
 const BLACKLISTED_AUTOMATED_BASETURFS = ["/turf/open/space", "/turf/baseturf_bottom"];
 
 export class Turf extends Atom {
+  override allowDrop() {
+    return true;
+  }
   /** turf/attack_hand(): drags whatever the user is pulling onto this tile */
   override attackHand(user: Mob): boolean {
     if (super.attackHand(user)) return true;

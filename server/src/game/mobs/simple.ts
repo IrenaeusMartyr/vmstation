@@ -2,7 +2,8 @@
 // Most of them are all data (the typetree has their stats), this is the shared brain
 import type { HudPacket } from "@vmstation/shared";
 import { CARDINALS, dirTo, turnDir } from "@vmstation/shared";
-import { Living, GRAB_KILL, type DamageKind } from "./living";
+import { Living, GRAB_KILL, COMBAT_MESSAGE_RANGE, type DamageKind } from "./living";
+import type { Slime } from "./slime";
 import { Mob, Stat, Intent, inRange, type ClickParams } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
@@ -98,6 +99,14 @@ export enum AIStatus {
   ZOff = 4,
 }
 const AI_STATUS_DEFINES: Record<string, AIStatus> = { AI_ON: AIStatus.On, AI_IDLE: AIStatus.Idle, AI_OFF: AIStatus.Off, AI_Z_OFF: AIStatus.ZOff };
+
+/** SENTIENCE_*: the kinds of creature a sentience potion or lazarus injector works on */
+export enum SentienceType {
+  Organic = 1,
+  Artificial = 2,
+  Minebot = 4,
+  Boss = 5,
+}
 
 export class SimpleAnimal extends Living {
   /** healable: brute packs work on it, and implants go in */
@@ -313,6 +322,9 @@ export class SimpleAnimal extends Living {
   /** loot: what it leaves behind when it dies */
   loot: unknown = [];
 
+  /** sentience_type: what kind of creature potions and injectors take it for */
+  sentienceType: number = SentienceType.Organic;
+
   /** sentience_act(): called when the animal gains a mind of its own (sentience potions, the sentience event) */
   sentienceAct() {
     // To prevent any weirdness
@@ -429,24 +441,55 @@ export class SimpleAnimal extends Living {
 
   override updateIconState() {}
 
+  /** attacked_sound: played when someone punches it */
+  attackedSound = "punch";
   override attackHand(user: Mob) {
     if (!(user instanceof Living)) return false;
     user.changeNextMove(8);
-    if (user.intent === Intent.Help) {
-      this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.responseHelp} ${escapeHtml(this.name)}.</span>`);
-      if (this.stat !== Stat.Dead && prob(30)) this.emote("wag");
-      return true;
+    switch (user.intent) {
+      case Intent.Help:
+        if (this.health > 0) {
+          this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.responseHelp} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>${escapeHtml(user.name)} ${this.responseHelp} you.</span>`);
+          this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+        }
+        return false;
+      case Intent.Grab:
+        void this.grabbedBy(user);
+        return false;
+      default:
+        if (user.hasTrait(Trait.Pacifism)) {
+          user.toChat(`<span class='warning'>You don't want to hurt ${escapeHtml(this.name)}!</span>`);
+          return false;
+        }
+        user.doAttackAnimation(this, null, "punch");
+        // disarming gets the harm response too
+        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${this.responseHarm} ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} ${this.responseHarm} you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        this.playSound(this.attackedSound, 25, true, -1);
+        this.attackThresholdCheck(this.harmIntentDamage);
+        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+        return true;
     }
-    if (user.intent === Intent.Harm || user.intent === Intent.Disarm) {
-      user.doAttackAnimation(this);
-      this.adjustBruteLoss(user.intent === Intent.Harm ? this.harmIntentDamage : 0);
-      this.playSound("sound/weapons/punch1.ogg", 25, true);
-      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${user.intent === Intent.Harm ? this.responseHarm : this.responseDisarm} ${escapeHtml(this.name)}!</span>`);
-      log(LogCategory.Attack, `${user.ckey}/${user.name} ${this.responseHarm} ${this.name}`);
-      return true;
+  }
+
+  /** attack_paw(): a monkey's bite does 1-3, and a help-intent paw gets the help response */
+  override attackPaw(M: Mob): boolean {
+    if (super.attackPaw(M)) {
+      if (this.stat !== Stat.Dead) {
+        this.attackThresholdCheck(rand(1, 3));
+        return true;
+      }
     }
-    if (user.intent === Intent.Grab) user.startPulling(this);
-    return true;
+    if (M.intent === Intent.Help && this.health > 0) {
+      this.visibleMessage(`<span class='notice'>${escapeHtml(M.name)} ${this.responseHelp} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>${escapeHtml(M.name)} ${this.responseHelp} you.</span>`);
+      this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+    }
+    return false;
+  }
+
+  /** attack_slime(): a glomp does 15-25, or 20-35 from an adult, past the force threshold */
+  override attackSlime(M: Slime): boolean {
+    if (!super.attackSlime(M)) return false;
+    return this.attackThresholdCheck(M.isAdult ? rand(20, 35) : rand(15, 25));
   }
 
   /**

@@ -11,7 +11,7 @@ test("other reagents", async () => {
   const { world } = await import("../src/engine/world");
   const { Trait } = await import("../src/engine/traits");
   const { ReagentMethod, createReagent } = await import("../src/game/reagents/reagent");
-  const { TurfWet } = await import("../src/game/turfs/turfs");
+  const { TurfWet } = await import("../src/game/turfs/wet_floor");
   const { isCultist, makeCultist } = await import("../src/game/antag/cult");
   await bootGame();
 
@@ -41,7 +41,7 @@ test("other reagents", async () => {
   splash("/datum/reagent/water", burning, 30);
   assert.ok(burning.fireStacks < 5, "less on fire");
   splash("/datum/reagent/water", wetFloor, 10);
-  assert.equal(wetFloor.wetness, TurfWet.Water, "wet");
+  assert.equal(wetFloor.isWet(), TurfWet.Water, "wet");
   const cube = world.spawn<any>("/obj/item/reagent_containers/food/snacks/monkeycube", cubeFloor);
   splash("/datum/reagent/water", cube, 5);
   assert.ok(cube.destroyed, "the cube expanded");
@@ -49,9 +49,9 @@ test("other reagents", async () => {
 
   // Lube is slipperier, and drying agent dries it all away
   splash("/datum/reagent/lube", wetFloor, 10);
-  assert.equal(wetFloor.wetness, TurfWet.Lube, "lubed");
+  assert.equal(wetFloor.wetFloor.highestStrength, TurfWet.Lube, "lubed");
   splash("/datum/reagent/drying_agent", wetFloor, 100);
-  assert.equal(wetFloor.wetness, TurfWet.Dry, "dried");
+  assert.equal(wetFloor.isWet(), TurfWet.Dry, "dried");
 
   // Colourful reagent paints you; space cleaner washes it off
   const painted = human();

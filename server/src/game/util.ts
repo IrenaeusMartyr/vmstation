@@ -232,3 +232,17 @@ export function getMobByCkey(key: string | null | undefined) {
   for (const M of world.mobs) if (M.ckey === key) return M;
   return null;
 }
+
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0" };
+/** html_decode(): entities back into the characters they stand for */
+export function htmlDecode(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ent: string) => {
+    if (ent[0] === "#") return String.fromCodePoint(ent[1].toLowerCase() === "x" ? parseInt(ent.slice(2), 16) : Number(ent.slice(1)));
+    return NAMED_ENTITIES[ent.toLowerCase()] ?? whole;
+  });
+}
+
+/** sanitize(): newlines and tabs become #, and the rest is HTML-encoded */
+export function sanitize(t: string): string {
+  return escapeHtml(t.replace(/[\n\t]/g, "#"));
+}

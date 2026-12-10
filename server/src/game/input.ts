@@ -41,6 +41,12 @@ export const prompts = {
     const n = Number(t);
     return Number.isFinite(n) ? n : null;
   },
+  /** input() as color|null: a hex colour, or null if cancelled or not a colour */
+  colour: async (user: Asked, title: string, prompt: string, value = ""): Promise<string | null> => {
+    const raw = (await prompts.text(user, title, prompt, 7, value))?.trim();
+    if (!raw || !/^#?[0-9a-f]{6}$/i.test(raw)) return null;
+    return raw.startsWith("#") ? raw : `#${raw}`;
+  },
   /** alert(): a question with a few buttons; null if dismissed */
   alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
 };

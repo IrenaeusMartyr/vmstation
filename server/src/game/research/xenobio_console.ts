@@ -14,11 +14,10 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { CameraAdvanced, RemoteEye } from "../machinery/camera_advanced";
 import { cameranet } from "../silicon/cameranet";
-import { Slime, mutationTable, SLIME_EVOLUTION_THRESHOLD } from "../mobs/slime";
+import { Slime, mutationTable, SLIME_EVOLUTION_THRESHOLD, SLIME_EXTRACT_CROSSING_REQUIRED } from "../mobs/slime";
 import { Living } from "../mobs/living";
 import { pTheyre } from "../util";
 import { MonkeyRecycler } from "./xenobiology";
-import { slimeCrossing, SLIME_EXTRACT_CROSSING_REQUIRED } from "./crossbreeding";
 
 const NOT_NEAR_CAMERA = "<span class='warning'>Target is not near a camera. Cannot proceed.</span>";
 
@@ -66,10 +65,9 @@ export function slimeScan(t: Slime, user: Mob) {
   } else lines.push(`Possible mutations: ${m.join(", ")}`, `Genetic destability: ${t.mutationChance} % chance of mutation on splitting`);
   if (t.cores > 1) lines.push("Multiple cores detected");
   lines.push(`Growth progress: ${t.amountGrown}/${SLIME_EVOLUTION_THRESHOLD}`);
-  const crossing = slimeCrossing(t);
-  if (crossing?.effectmod) {
-    lines.push(`<span class='notice'>Core mutation in progress: ${escapeHtml(crossing.effectmod)}</span>`);
-    lines.push(`<span class='notice'>Progress in core mutation: ${crossing.applied} / ${SLIME_EXTRACT_CROSSING_REQUIRED}</span>`);
+  if (t.effectmod) {
+    lines.push(`<span class='notice'>Core mutation in progress: ${escapeHtml(t.effectmod)}</span>`);
+    lines.push(`<span class='notice'>Progress in core mutation: ${t.applied} / ${SLIME_EXTRACT_CROSSING_REQUIRED}</span>`);
   }
   lines.push("========================");
   user.toChat(lines.join("<br>"));
@@ -104,16 +102,18 @@ export class XenobioConsole extends CameraAdvanced {
     this.findRecycler();
   }
 
-  /** GLOB.monkey_recyclers in the console's area. A destroyed recycler unlinks itself */
+  /** GLOB.monkey_recyclers in the console's area. The last one found is linked; each is told of the console */
   private findRecycler() {
-    if (this.connectedRecycler?.destroyed) this.connectedRecycler = null;
     if (this.connectedRecycler) return;
     const A = this.getTurf()?.area;
-    for (const recycler of world.instancesOf(MonkeyRecycler)) if (recycler.getTurf()?.area === A) this.connectedRecycler = recycler;
+    for (const recycler of MonkeyRecycler.recyclers) {
+      if (recycler.getTurf()?.area !== A) continue;
+      this.connectedRecycler = recycler;
+      recycler.connected.add(this);
+    }
   }
 
   private recycler() {
-    if (this.connectedRecycler?.destroyed) this.connectedRecycler = null;
     return this.connectedRecycler;
   }
 
@@ -202,9 +202,9 @@ export class XenobioConsole extends CameraAdvanced {
 
   private spawnMonkey(user: Mob, t: Turf) {
     if (this.monkeys < 1) return user.toChat(`${escapeHtml(this.name)} needs to have at least 1 monkey stored. Currently has ${this.monkeys} monkeys stored.`);
-    const food = world.spawn<Living & { lastAssailant?: Mob }>("/mob/living/carbon/monkey", t);
+    const food = world.spawn<Living>("/mob/living/carbon/monkey", t);
     if (food.destroyed) return;
-    food.lastAssailant = user;
+    food.lAssailant = user;
     // round() prevents rounding errors
     this.monkeys = Math.round((this.monkeys - 1) * 10) / 10;
     user.toChat(`${escapeHtml(this.name)} now has ${this.monkeys} monkeys stored.`);
@@ -324,6 +324,7 @@ export class XenobioConsole extends CameraAdvanced {
     if (I.isType("/obj/item/multitool") && buffer instanceof MonkeyRecycler) {
       user.toChat(`<span class='notice'>You link ${escapeHtml(this.name)} with ${escapeHtml(buffer.name)} in ${escapeHtml(I.name)} buffer.</span>`);
       this.connectedRecycler = buffer;
+      buffer.connected.add(this);
       return true;
     }
     return super.multitoolAct(user, I);

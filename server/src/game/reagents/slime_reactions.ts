@@ -303,7 +303,7 @@ def(
 def("slimepotion2", (h) => void spawnAt(h, "/obj/item/slimepotion/slime/sentience"));
 def("renaming", (h) => {
   const A = h.owner;
-  const loc = (A as (Atom & { dropLocation?(): Atom | null }) | null)?.dropLocation?.() ?? A?.getTurf();
+  const loc = A?.dropLocation();
   if (loc) world.spawn("/obj/item/slimepotion/slime/renaming", loc);
 });
 

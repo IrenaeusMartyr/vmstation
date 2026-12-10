@@ -19,7 +19,8 @@ import { hasBane, disruptSpells } from "../antag/devil";
 import { BODYTEMP_NORMAL, TEMPERATURE_DAMAGE_COEFFICIENT } from "../atmos/breathing";
 import { MOLES_CELLSTANDARD } from "../atmos/gas";
 import { Hotspot, assumeAir, removeAir } from "../atmos/air";
-import { OpenTurf, Space, TurfWet } from "../turfs/turfs";
+import { OpenTurf, Space } from "../turfs/turfs";
+import { TurfWet } from "../turfs/wet_floor";
 import type { DeepFryHolder } from "../kitchen/machines";
 import { DrugReagent } from "./drug_reagents";
 import { mindOf } from "../mind";
@@ -197,7 +198,7 @@ class CookingOilReagent extends ConsumableReagent {
       return;
     }
     if (reacVolume >= 5) {
-      T.makeWet(TurfWet.Lube, 100, reacVolume * 15);
+      T.makeSlippery(TurfWet.Lube, 100, reacVolume * 15);
       T.name = `deep-fried ${T.name.replace(/^(deep-fried )+/, "")}`;
       T.addAtomColour(this.color, ColourPriority.Temporary);
     }
@@ -308,7 +309,7 @@ class FrostoilReagent extends ConsumableReagent {
     }
     if (reacVolume >= 1) { // Make Freezy Foam and anti-fire grenades!
       if (T instanceof OpenTurf) {
-        T.makeWet(TurfWet.Ice, 100, reacVolume * 10);
+        T.makeSlippery(TurfWet.Ice, 100, reacVolume * 10);
         if (T.air) {
           // Is less effective in high pressure/high heat capacity environments. More effective in low pressure.
           T.air.temperature -= MOLES_CELLSTANDARD * 100 * reacVolume / T.air.heatCapacity(); // reduces environment temperature by 5K per unit.
@@ -472,7 +473,7 @@ class CornoilReagent extends ConsumableReagent {
     if (!(T instanceof OpenTurf)) {
       return;
     }
-    T.makeWet(TurfWet.Lube, 100, reacVolume * 20);
+    T.makeSlippery(TurfWet.Lube, 100, reacVolume * 20);
     const hotspot = T.contents.find((c) => c instanceof Hotspot);
     if (hotspot && T.air) {
       const lowertemp = removeAir(T, T.air.totalMoles());

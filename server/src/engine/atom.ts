@@ -323,8 +323,10 @@ export class Atom extends Datum {
   }
   /** attack_larva(): baby aliens can't do much */
   attackLarva(_user: Mob): void {}
-  /** attack_slime() */
-  attackSlime(_user: Mob): void {}
+  /** attack_slime(): nothing happens here; true when the glomp landed */
+  attackSlime(_user: Mob): boolean {
+    return false;
+  }
   /** attack_animal(): a simple animal's unarmed attack; true when it landed */
   attackAnimal(_user: Mob): boolean {
     return false;
@@ -576,9 +578,15 @@ export class Atom extends Datum {
   /** handle_atom_del(): something inside this is being deleted */
   handleAtomDel(_A: Atom): void {}
 
-  /** Called when a mob tries to put something in us via clicking with it */
+  /** AllowDrop(): whether things dropped inside us stay here (otherwise they go where we'd drop them) */
   allowDrop(): boolean {
     return false;
+  }
+  /** drop_location(): where something dropped by or out of us ends up */
+  dropLocation(): Atom | null {
+    const L = this.loc;
+    if (!L) return null;
+    return L.allowDrop() ? L : L.dropLocation();
   }
 
   // ---- telling people about stuff ----

@@ -13,7 +13,8 @@ import { initial, pathOf } from "../../../engine/typetree";
 import { ALL_DIRS } from "@vmstation/shared";
 import { RetaliateAnimal } from "../simple";
 import { Living, MobSize } from "../living";
-import { OpenTurf, TurfWet } from "../../turfs/turfs";
+import { OpenTurf } from "../../turfs/turfs";
+import { TurfWet } from "../../turfs/wet_floor";
 import { getAtmosAdjacentTurfs } from "../../atmos/air";
 import { Food, GROSS } from "../../reagents/containers";
 import type { Reagents } from "../../reagents/holder";
@@ -75,7 +76,7 @@ export class LivingLube extends Clown {
   override life(seconds: number) {
     super.life(seconds);
     const OT = this.getTurf();
-    if (OT instanceof OpenTurf) OT.makeWet(TurfWet.Lube, 100);
+    if (OT instanceof OpenTurf) OT.makeSlippery(TurfWet.Lube, 100);
   }
 }
 

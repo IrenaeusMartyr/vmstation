@@ -527,6 +527,7 @@ class TickerSubsystem extends Subsystem {
 
 export const SSticker = Master.add(new TickerSubsystem());
 Living.hasRoundStarted = () => SSticker.hasRoundStarted();
+Living.checkWin = () => void SSticker.mode?.checkWin();
 
 const MODE_FILE = path.join(DATA, "runtime/mode.txt");
 

@@ -137,6 +137,9 @@ export class Signpost extends Structure {
     user.client?.openWindow({ id: `picker:signpost${this.id}`, kind: "picker", title: this.question, width: 260, height: 160, data: { ui: "signpost", action: "go", arg: "answer", extra: { post: this.id }, options: [{ id: "Yes", name: "Yes" }, { id: "No", name: "No" }] } });
     return true;
   }
+  override attackSlime(user: Mob): boolean {
+    return this.interact(user);
+  }
   destination(): Turf | null {
     if (this.type === "/obj/structure/signpost/exit") {
       // anywhere but CentCom

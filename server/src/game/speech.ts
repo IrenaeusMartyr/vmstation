@@ -900,6 +900,9 @@ export function hear(M: Mob, speaker: Atom, language: string | null, raw: string
     heard = out.text;
   }
   (M as Mob & { heardSpeech?(s: Atom, t: string, l: string | null, radioFreq: number): void }).heardSpeech?.(speaker, raw, language, radioFreq);
+  // the listeners whose Hear() keeps the whole message as they'd have seen it (slimes)
+  const composed = M as Mob & { heardMessage?(message: string, s: Atom, radioFreq: number): void };
+  composed.heardMessage?.(composeMessage(M, speaker, language, heard, spans, mode, radioFreq), speaker, radioFreq);
   if (!M.client) return;
   const deaf = M instanceof Living && !M.canHear();
   if (deaf) {

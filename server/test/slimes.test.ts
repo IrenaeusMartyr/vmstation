@@ -44,20 +44,113 @@ test("slimes", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", t);
   for (let i = 0; i < 3; i++) baby.attackBy(Object.assign(world.spawn<any>("/obj/item/stack/sheet/mineral/plasma", t), { amount: 1 }), h);
   assert.equal(baby.friends.get(h), 3);
-  baby.heardSpeech(h, `${baby.number} follow`);
+  // Hear(): the whole message, lowercased and decoded
+  baby.heardMessage(`<span class='name'>Bob</span> says, &quot;${baby.number} FOLLOW&quot;`, h, 0);
+  assert.equal(baby.speechBuffer[1], `<span class='name'>bob</span> says, "${baby.number} follow"`);
+  baby.heardMessage("ignored over the radio", h, 1459);
+  assert.ok(baby.speechBuffer[1].includes("follow"));
   const said: string[] = [];
   baby.say = (m: string) => said.push(m);
   baby.handleSpeech();
   assert.equal(baby.leader, h);
   assert.deepEqual(said, ["I follow..."]);
+  assert.equal(baby.speechBuffer, null);
+
+  // the slime's own actions: Feed, plus Evolve until it's grown; the button only works once it's grown
+  const ids = () => baby.actions.map((a: any) => a.name);
+  assert.deepEqual(ids(), ["Feed", "Evolve"]);
+  assert.ok(baby.actionButtons()[1].unavailable, "Evolve needs growth");
+  baby.amountGrown = 10;
+  baby.useAction(baby.actions[1].id);
+  assert.ok(baby.isAdult && /^\w[\w ]* adult slime \(\d+\)$/.test(baby.name));
+  assert.deepEqual(ids(), ["Feed", "Reproduce"], "the Evolve button gives Reproduce");
+
+  // mood emotes set the face
+  baby.emote("moodsmile");
+  assert.equal(baby.mood, ":3");
+  assert.ok(baby.buildOverlays().some((o: any) => o.state === "aslime-:3"));
+
+  // the health HUD and the damage slowdown
+  baby.adjustBruteLoss(100);
+  const hud = baby.hudData();
+  assert.equal(hud.kind, "slime");
+  assert.equal(hud.health.state, "slime_health3");
+  assert.deepEqual(hud.screens, ["brute:3"]);
+  assert.equal(baby.movespeedModifiers.get("SLIME_HEALTH_MODIFIER"), 4);
+
+  // burns heal slimes unless forced
+  baby.adjustFireLoss(30);
+  assert.equal(baby.getBruteLoss(), 70);
+  baby.adjustFireLoss(10, true, true);
+  assert.equal(baby.getBruteLoss(), 80);
+
+  // a slime glomping a human: past the round-start check, brute damage, and a charged one may shock
+  baby.adjustBruteLoss(-200);
+  const victim = world.spawn<any>("/mob/living/carbon/human", world.turfAt(t.x + 1, t.y, t.z));
+  const hp = victim.health;
+  baby.powerlevel = 0;
+  const { Living } = await import("../src/game/mobs/living");
+  const chat: string[] = [];
+  baby.toChat = (m: string) => chat.push(m);
+  assert.equal(victim.attackSlime(baby), false);
+  assert.deepEqual(chat, ["You cannot attack people before the game has started."]);
+  Living.hasRoundStarted = () => true;
+  assert.ok(victim.attackSlime(baby) !== false);
+  assert.ok(victim.health < hp, "the glomp hurts");
+  // feeding on it, then glomping it again only lets go
+  baby.forceMove(victim.getTurf());
+  baby.feedOn(victim);
+  assert.equal(baby.buckledTo, victim);
+  assert.ok(!baby.canMove(), "buckled, it can't move");
+  victim.attackSlime(baby);
+  assert.equal(baby.buckledTo, null, "attacking its meal lets go");
+  // discipline: it backs off and stops chasing
+  baby.target = victim;
+  baby.disciplineSlime(victim);
+  assert.equal(baby.target, null);
+  assert.ok(!baby.canMove(), "backing off");
+
+  // a slime pulled off another
+  const other = world.spawn<any>("/mob/living/simple_animal/slime", t);
+  other.feedOn(victim);
+  const n1 = baby.nutrition;
+  other.attackSlime(baby);
+  assert.equal(other.buckledTo, null, "pulled off");
+  other.nutrition = 500;
+  other.attackSlime(baby);
+  assert.equal(other.nutrition, 410, "an adult steals 90");
+  assert.ok(baby.nutrition > n1);
+
+  // an adult dying splits off a rabid baby and lives on as a baby
+  const count = () => [...world.mobs].filter((m: any) => m instanceof Slime && !m.destroyed).length;
+  const c0 = count();
+  baby.death();
+  assert.equal(count(), c0 + 1);
+  assert.ok(!baby.isAdult && baby.stat === 0 && /baby/.test(baby.name));
+  assert.deepEqual(ids(), ["Feed", "Evolve"]);
+
+  // the cold stuns it: it won't move unless it's eating
+  baby.tempstun = true;
+  assert.ok(!baby.canMove());
+  baby.tempstun = false;
 
   // BZ stasis
   const air = (await import("../src/game/atmos/air")).airOf(baby.getTurf());
   if (air) {
     air.set("bz", air.totalMoles());
     if (air.get("bz") > 0) {
-      baby.handleSlimeEnvironment();
+      baby.handleEnvironment(2);
       assert.equal(baby.stat, 2, "BZ puts slimes in stasis");
     }
   }
+
+  // a bio bag feeds a mutating adult the matching extracts
+  const adult = world.spawn<any>("/mob/living/simple_animal/slime", t, { isAdult: true });
+  assert.ok(/adult/.test(adult.name) && adult.maxHealth === 200);
+  const bag = world.spawn<any>("/obj/item/storage/bag/bio", t);
+  adult.attackBy(bag, h);
+  adult.effectmod = "reproductive";
+  for (let i = 0; i < 2; i++) world.spawn<any>("/obj/item/slime_extract/grey", bag);
+  adult.attackBy(bag, h);
+  assert.equal(adult.applied, 2);
 });

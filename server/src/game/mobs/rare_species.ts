@@ -1,6 +1,7 @@
 // The species you only meet through admins, magic mirrors, slime extracts and Halloween: androids, corporate agents,
 // mushroompeople, snailpeople, angels, vampires, dullahans and synths. From species_types/android.dm, corporate.dm,
 // mushpeople.dm, snail.dm, angel.dm, vampire.dm, dullahan.dm and synths.dm, plus the snail crawl element.
+import { TurfWet } from "../turfs/wet_floor";
 import { MovementType } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -176,7 +177,7 @@ world.events.on("mobMoved", (m: Mob) => {
   if (!(m instanceof Human) || m.speciesId !== "snail") return;
   const t = m.loc;
   if (m.resting && !m.buckledTo && t instanceof OpenTurf) {
-    t.makeWet(2, 20);
+    t.makeSlippery(TurfWet.Lube, 20);
     m.movespeedModifiers.set("snail_crawl", -7);
   } else m.movespeedModifiers.delete("snail_crawl");
 });

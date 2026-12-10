@@ -58,6 +58,7 @@ function shadowLife(h: Human) {
 addSpecies(speciesBase({
   id: "shadow",
   name: "???",
+  ignoredBy: ["/mob/living/simple_animal/hostile/faithless"],
   sexes: false,
   greyscale: false,
   traits: [Trait.RadImmune, Trait.VirusImmune, Trait.NoBreath, "noflash" as Trait],

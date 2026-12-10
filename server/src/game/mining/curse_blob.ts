@@ -12,6 +12,7 @@ import { Projectile } from "../combat/weapons";
 import type { Living } from "../mobs/living";
 import type { SimpleAnimal } from "../mobs/simple";
 import { AsteroidMob } from "./mobs";
+import type { Slime } from "../mobs/slime";
 
 /** /mob/living/simple_animal/hostile/asteroid/curseblob */
 export class CurseBlob extends AsteroidMob {
@@ -104,8 +105,8 @@ export class CurseBlob extends AsteroidMob {
   override attackAnimal(user: SimpleAnimal): boolean {
     return user === this.setTarget ? super.attackAnimal(user) : false;
   }
-  override attackSlime(user: Mob) {
-    if (user === this.setTarget) super.attackSlime(user);
+  override attackSlime(user: Slime): boolean {
+    return user === this.setTarget ? super.attackSlime(user) : false;
   }
   override bulletAct(P: Atom): boolean {
     if (!(P instanceof Projectile) || P.firer !== this.setTarget) return false;

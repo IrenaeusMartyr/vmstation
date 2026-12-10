@@ -1059,7 +1059,7 @@ const SMILE_SWAPS: [string, string | (() => string)][] = [
   [" moron ", " fun person "], [" IT'S LOOSE ", " EVERYTHING IS FINE "], [" sex ", " hug fight "], [" idiot ", " genius "], [" fat ", " thin "],
   [" beer ", " water with ice "], [" drink ", " water "], [" feminist ", " empowered woman "], [" i hate you ", " you're mean "],
   [" nigger ", " african american "], [" jew ", " jewish "], [" shit ", " shiz "], [" crap ", " poo "], [" slut ", " tease "], [" ass ", " butt "],
-  [" damn ", " dang "], [" fuck ", "  "], [" penis ", " privates "], [" cunt ", " privates "], [" dick ", " jerk "], [" vagina ", " privates "],
+  [" damn ", " dang "], [" fuck ", " frick "], [" fucking ", " frigging "], [" penis ", " privates "], [" cunt ", " privates "], [" dick ", " jerk "], [" vagina ", " privates "],
 ];
 /** replacetext() in DM is case-insensitive */
 const swapCi = (message: string, from: string, to: string) => message.replace(new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), () => to);

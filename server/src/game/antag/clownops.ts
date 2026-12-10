@@ -17,7 +17,8 @@ import { getDNA, hasDNA } from "../genetics/dna";
 import { EnergySword } from "../items/transforming";
 import { EnergyShield } from "../combat/shields";
 import { Clothing } from "../items/items";
-import { makeSlippery, setSlipperyEnabled, slip, GALOSHES_DONT_HELP } from "../slippery";
+import { slip } from "../slippery";
+import { makeSlippery, setSlipperyEnabled, GALOSHES_DONT_HELP } from "../components/slippery";
 import { playCinematic } from "../cinematic";
 import { gainTrauma, TRAUMA_RESILIENCE_LOBOTOMY } from "../medical/traumas";
 

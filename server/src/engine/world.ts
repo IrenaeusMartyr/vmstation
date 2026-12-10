@@ -461,6 +461,24 @@ class World {
     return out;
   }
 
+  /** view(range, center): as oview(), but with the center and what's on its turf too */
+  view(center: Atom, range: number): Atom[] {
+    const c = center.getTurf();
+    if (!c) return [];
+    const mask = this.visibleMask(c.x, c.y, c.z, range, range);
+    const w = range * 2 + 1;
+    const out: Atom[] = [];
+    for (let my = 0; my < w; my++) {
+      for (let mx = 0; mx < w; mx++) {
+        if (!mask[my * w + mx]) continue;
+        const t = this.turfAt(c.x - range + mx, c.y + range - my, c.z);
+        if (!t) continue;
+        out.push(t, ...t.contents);
+      }
+    }
+    return out;
+  }
+
   /** Simple bresenham line check. The last tile can be opaque (you can see a wall) */
   lineOfSight(a: Turf, b: Turf): boolean {
     let x0 = a.x, y0 = a.y;

@@ -16,6 +16,7 @@ import type { Atom } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { Living } from "../mobs/living";
+import { WetFloor, TurfWet, MAXIMUM_WET_TIME } from "./wet_floor";
 import { prob, pick, pickWeight } from "../util";
 import type { GasMixture } from "../atmos/gas";
 import { Trait } from "../../engine/traits";
@@ -28,23 +29,15 @@ export const ENVIRONMENT_SMASH_WALLS = 1 << 1;
 export const ENVIRONMENT_SMASH_RWALLS = 1 << 2;
 
 /** How a floor is wet (TURF_WET_*): each is slipperier than the last */
-export enum TurfWet {
-  Dry = 0,
-  Water = 1,
-  Lube = 2,
-  Ice = 3,
-}
-/** MAXIMUM_WET_TIME: five minutes, in deciseconds */
-const MAXIMUM_WET_TIME = 3000;
-
 export class OpenTurf extends Turf {
   override type = "/turf/open";
   override density = false;
   /** decals (tiles, warning stripes) baked onto the floor. The original used an element for this */
   decals: Overlay[] = [];
-  /** Slipperiness: 0 dry, 1 water, 2 lube, 3 ice */
-  wetness = 0;
-  wetUntil = 0;
+  /** wet: kept wet forever from the start */
+  override wet = TurfWet.Dry;
+  /** The wet floor component, while the floor is wet */
+  wetFloor: WetFloor | null = null;
   /** footstep sound category */
   override footstep: string | null = "floor";
   initialGasMix = "o2=22;n2=82;TEMP=293.15";
@@ -82,78 +75,45 @@ export class OpenTurf extends Turf {
   override buildOverlays(): Overlay[] {
     const o = [...this.decals];
     for (const g of this.gasOverlay ?? []) o.push({ icon: "icons/effects/atmospherics", state: g.state, alpha: g.alpha, layer: 4 });
-    if (this.wetness && this.wetUntil > Date.now()) o.push({ icon: "icons/effects/water", state: this.wetness >= 3 ? "ice_floor" : "wet_floor_static", layer: 0.5 });
+    if (this.wetFloor?.currentOverlay) o.push(this.wetFloor.currentOverlay);
     return o;
   }
 
-  /** Make the floor slippery for a while (deciseconds) */
-  /**
-   * MakeSlippery(): wet for at least minWetTime deciseconds. Already wet, it stays wet wetTimeToAdd longer, between
-   * the minimum and maxWetTime
-   */
-  makeWet(level: number, minWetTime: number, wetTimeToAdd = 0, maxWetTime = MAXIMUM_WET_TIME) {
-    if (minWetTime <= 0 || !level) return;
-    const now = Date.now();
-    const left = this.wetness && this.wetUntil > now ? (this.wetUntil - now) / 100 : 0;
-    const time = left ? Math.max(minWetTime, Math.min(maxWetTime, left + wetTimeToAdd)) : Math.min(minWetTime, maxWetTime);
-    this.wetness = Math.max(this.wetness, level);
-    this.wetUntil = now + time * 100;
-    this.updateIcon();
-    this.scheduleDrying();
+  /** ComponentInitialize(): a floor that's wet from the start stays wet */
+  override initialize() {
+    super.initialize();
+    if (this.wet) this.addWetFloor(this.wet, Infinity, 0, Infinity, true);
   }
 
-  /** MakeDry(): dries the floor out sooner, by durationDecrease deciseconds, or at once */
-  makeDry(durationDecrease = Infinity) {
-    if (!this.wetness) return;
-    this.wetUntil -= durationDecrease * 100;
-    this.scheduleDrying();
+  /** AddComponent(/datum/component/wet_floor, ...): a second one passes its arguments to the first */
+  private addWetFloor(strength: number, durationMinimum: number, durationAdd: number, durationMaximum: number, permanent: boolean) {
+    if (this.wetFloor && !this.wetFloor.destroyed) this.wetFloor.addWet(strength, durationMinimum, durationAdd, durationMaximum, permanent);
+    else new WetFloor(this, strength, durationMinimum, durationAdd, durationMaximum, permanent);
   }
 
-  private scheduleDrying() {
-    const ds = Math.max(0, Math.ceil((this.wetUntil - Date.now()) / 100));
-    if (!ds) {
-      this.wetness = TurfWet.Dry;
-      this.updateIcon();
-      return;
-    }
-    this.addTimer(() => {
-      if (this.wetness && Date.now() >= this.wetUntil) {
-        this.wetness = TurfWet.Dry;
-        this.updateIcon();
-      }
-    }, ds + 1);
+  /** MakeSlippery() */
+  makeSlippery(wetSetting: number = TurfWet.Water, minWetTime = 0, wetTimeToAdd = 0, maxWetTime = MAXIMUM_WET_TIME, permanent = false) {
+    this.addWetFloor(wetSetting, minWetTime, wetTimeToAdd, maxWetTime, permanent);
   }
 
-  override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
-    super.entered(thing, oldLoc);
-    if (thing instanceof Living && this.wetness && this.wetUntil > Date.now()) this.trySlip(thing);
+  /** MakeDry(): COMSIG_TURF_MAKE_DRY */
+  makeDry(wetSetting: number = TurfWet.Water, immediate = false, amount = Infinity) {
+    this.wetFloor?.dry(wetSetting, immediate, amount);
   }
 
-  trySlip(mob: Living) {
-    if (mob.lying || mob.buckledTo) return;
-    const shoes = (mob as any).slots?.shoes;
-    // NOSLIP clothing (galoshes, magboots) is clothing_flags 1<<4
-    const noslip = shoes?.noslip || (Number(shoes?.clothingFlags ?? 0) & 16) !== 0 || mob.hasTrait(Trait.NoSlip);
-    if (this.wetness === 1) {
-      // Water: walking is safe, running isn't
-      if (mob.moveIntent === "walk" || noslip || mob.hasTrait(Trait.NoSlipWater)) return;
-      mob.toChat("<span class='notice'>You slipped on the wet floor!</span>");
-      world.events.emit("slipped", mob);
-      mob.knockdown(40);
-      mob.playSound("sound/misc/slip.ogg", 50, true);
-      return;
-    }
-    if (this.wetness >= 2 && !(noslip && this.wetness === 3)) {
-      // lube. You're going for a ride
-      mob.toChat("<span class='notice'>You slipped!</span>");
-      world.events.emit("slipped", mob);
-      mob.knockdown(this.wetness === 2 ? 70 : 40);
-      mob.playSound("sound/misc/slip.ogg", 50, true);
-      if (this.wetness === 2) {
-        const dest = this.getStep(mob.dir)?.getStep(mob.dir)?.getStep(mob.dir);
-        if (dest) mob.throwAt(dest, 4, 1, null);
-      }
-    }
+  /** ClearWet(): the nuclear option of immediately removing slipperyness from the tile */
+  clearWet() {
+    this.wetFloor?.qdel();
+  }
+
+  /** COMSIG_TURF_IS_WET: the kinds of wet it has */
+  isWet(): number {
+    return this.wetFloor?.isWet() ?? TurfWet.Dry;
+  }
+
+  /** GetTemperature() */
+  getTemperature() {
+    return this.air?.temperature ?? 0;
   }
 
   override examine(user: Mob): string[] {
@@ -167,6 +127,7 @@ export class OpenTurf extends Turf {
 /** space. Cold, dark, and full of carp */
 export class Space extends OpenTurf {
   override type = "/turf/open/space";
+  override makeSlippery() {}
   /** Near a linked level's edge: where drifting on takes you (set by setup_map_transitions) */
   destinationX = 0;
   destinationY = 0;
@@ -425,6 +386,8 @@ export class Plating extends Floor {
 /** Asteroid sand, volcanic floor, snow: dig it with a shovel or pickaxe for a pile of sand (asteroid.dm) */
 export class AsteroidFloor extends Plating {
   override type = "/turf/open/floor/plating/asteroid";
+  override makeSlippery() {}
+  override makeDry() {}
   dug = false;
   environmentType = "asteroid";
   digResult = "/obj/item/stack/ore/glass/basalt";
@@ -1078,8 +1041,28 @@ export class Mineral extends ClosedTurf implements Smoothable {
 const LAVAPROTECT = 1 << 0;
 
 /** lava. don't. (lava.dm) */
+/** /turf/open/floor/noslip: nothing makes it slippery */
+class NoslipFloor extends Floor {
+  override type = "/turf/open/floor/noslip";
+  override makeSlippery() {}
+}
+
+/** /turf/open/floor/plating/ice: permafrost, forever */
+class IcePlating extends Plating {
+  override type = "/turf/open/floor/plating/ice";
+  override initialize() {
+    super.initialize();
+    this.makeSlippery(TurfWet.Permafrost, Infinity, 0, Infinity, true);
+  }
+}
+
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
+  override getTemperature() {
+    return 5000;
+  }
+  override makeSlippery() {}
+  override makeDry() {}
   /** lava/ex_act(): only what's in the lava is hit */
   override exAct(severity: number, target?: Atom) {
     this.contentsExplosion(severity, target);
@@ -1158,6 +1141,8 @@ export class Lava extends OpenTurf {
 
 export class Chasm extends OpenTurf {
   override type = "/turf/open/chasm";
+  override makeSlippery() {}
+  override makeDry() {}
   override canFallInto = true;
   override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
     super.entered(thing, oldLoc);
@@ -1192,5 +1177,7 @@ registerType("/turf/closed/wall", Wall);
 registerType("/turf/closed/wall/r_wall", RWall);
 registerType("/turf/closed/mineral", Mineral);
 registerType("/turf/open/lava", Lava);
+registerType("/turf/open/floor/noslip", NoslipFloor);
+registerType("/turf/open/floor/plating/ice", IcePlating);
 registerType("/turf/open/chasm", Chasm);
 void pick;

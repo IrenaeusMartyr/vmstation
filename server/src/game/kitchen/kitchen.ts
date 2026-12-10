@@ -566,48 +566,6 @@ export class Microwave extends Machinery {
 }
 
 /** The food processor: meat -> meatballs, potatoes -> fries, etc */
-export class Processor extends Machinery {
-  override type = "/obj/machinery/processor";
-  processing = false;
-  override attackBy(item: Item, user: Mob) {
-    const recipe = findProcess(item.type);
-    if (!recipe) return super.attackBy(item, user);
-    if (!user.transferItemTo(item, this)) return true;
-    user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.</span>`);
-    return true;
-  }
-  override attackHand(user: Mob) {
-    if (this.processing || !this.contents.length || this.stat & (NOPOWER | BROKEN)) return true;
-    this.processing = true;
-    this.playSound("sound/machines/blender.ogg", 50, true);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} turns on ${escapeHtml(this.name)}.</span>`);
-    this.addTimer(() => {
-      for (const c of [...this.contents]) {
-        const out = findProcess(c.type);
-        if (out) world.spawn(out, this.getTurf());
-        c.qdel();
-      }
-      this.processing = false;
-    }, 50);
-    return true;
-  }
-}
-let processMap: Map<string, string> | null = null;
-function findProcess(type: string): string | null {
-  if (!processMap) {
-    processMap = new Map();
-    for (const p of subtypesOf("/datum/food_processor_process")) {
-      const v = resolvedVars(p);
-      const input = (v.input as any)?.$type;
-      const output = (v.output as any)?.$type;
-      if (typeof input === "string" && typeof output === "string") processMap.set(input, output);
-    }
-  }
-  for (const [input, out] of processMap) if (isSubtype(type, input)) return out;
-  return null;
-}
-
 registerType("/obj/machinery/microwave", Microwave);
-registerType("/obj/machinery/processor", Processor);
 void pick;
 void Human;

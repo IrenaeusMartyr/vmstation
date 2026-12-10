@@ -3,6 +3,7 @@
 // delivery grenades, clusterbusters with their segments and payload spawners, the improvised firebomb, and the C-4 and
 // X-4 plastic explosives. The base grenade (timer, priming, clumsiness) is in combat/weapons.ts; chemical grenades are
 // in combat/chem_grenades.ts.
+import { TurfWet } from "../turfs/wet_floor";
 import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
@@ -168,8 +169,7 @@ export class GluonGrenade extends Grenade {
     if (here) {
       for (const T of world.turfsInRange(here, this.freezeRange)) {
         if (!T.isType("/turf/open/floor") || !world.lineOfSight(T, here)) continue;
-        // TURF_WET_PERMAFROST for six minutes
-        (T as Turf & { makeWet?(level: number, ds: number): void }).makeWet?.(3, 3600);
+        (T as Turf & { makeSlippery?(wetSetting: number, minWetTime: number): void }).makeSlippery?.(TurfWet.Permafrost, 3600);
         for (const L of [...T.contents]) {
           if (!(L instanceof Carbon)) continue;
           L.adjustStaminaLoss(this.staminaDamage);
@@ -273,9 +273,6 @@ export class Clusterbuster extends Grenade {
     }
     this.playSound(this.primeSound, 75, true, -3);
     this.qdel();
-  }
-  dropLocation(): Atom | null {
-    return this.getTurf();
   }
 }
 

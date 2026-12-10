@@ -1,6 +1,6 @@
 // The slippery component and slipping, from datums/components/slippery.dm, carbon_movement.dm slip(),
 // human_movement.dm slip() and open.dm handle_slip(). Banana peels, soap, the clown's PDA, foam, robot oil and
-// anything made of bananium knock down whoever walks over them. Wet floors have their own handling in turfs.ts.
+// anything made of bananium knock down whoever walks over them, and so do wet floors (turfs/wet_floor.ts).
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -13,35 +13,7 @@ import { Carbon, Human } from "./mobs/human";
 import { hasGravity } from "./power/gravity";
 import { log, LogCategory } from "../log";
 
-export const NO_SLIP_WHEN_WALKING = 1;
-export const SLIDE = 2;
-export const GALOSHES_DONT_HELP = 4;
-export const SLIDE_ICE = 8;
-export const SLIP_WHEN_CRAWLING = 16;
-
-interface Slippery {
-  knockdown: number;
-  lube: number;
-  paralyze: number;
-  forceDrop: boolean;
-  /** signal_enabled: the bananium sword and shield only slip while they're switched on */
-  enabled: boolean;
-  callback?(victim: Mob): void;
-}
-const slippers = new WeakMap<Atom, Slippery>();
-
-/** AddComponent(/datum/component/slippery, ...) */
-export function makeSlippery(a: Atom, knockdown: number, lube = 0, callback?: (m: Mob) => void, paralyze = 0, forceDrop = false) {
-  slippers.set(a, { knockdown: Math.max(knockdown, 0), lube, paralyze: Math.max(paralyze, 0), forceDrop, enabled: true, callback });
-}
-export function removeSlippery(a: Atom) {
-  slippers.delete(a);
-}
-export function setSlipperyEnabled(a: Atom, on: boolean) {
-  const s = slippers.get(a);
-  if (s) s.enabled = on;
-}
-export const isSlippery = (a: Atom) => !!slippers.get(a)?.enabled;
+import { slipperyOf, NO_SLIP_WHEN_WALKING, SLIDE, SLIDE_ICE, SLIP_WHEN_CRAWLING, GALOSHES_DONT_HELP, makeSlippery } from "./components/slippery";
 
 /** slip(): a carbon slipping on something. Returns true if they went down */
 export function slip(m: Mob, knockdown: number, source: Atom | null, lube = 0, paralyze = 0, forceDrop = false): boolean {
@@ -98,7 +70,7 @@ export function slip(m: Mob, knockdown: number, source: Atom | null, lube = 0, p
 
 /** COMSIG_MOVABLE_CROSSED: walking onto a slippery thing */
 export function crossSlippery(thing: Atom, crosser: Movable) {
-  const s = slippers.get(thing);
+  const s = slipperyOf(thing);
   if (!s || !s.enabled || !(crosser instanceof Carbon)) return false;
   if (slip(crosser, s.knockdown, thing, s.lube, s.paralyze, s.forceDrop)) {
     s.callback?.(crosser);
@@ -106,6 +78,10 @@ export function crossSlippery(thing: Atom, crosser: Movable) {
   }
   return false;
 }
+// COMSIG_ATOM_ENTERED: walking onto a slippery floor
+world.events.on("atomEntered", (A: Atom, AM: Movable) => {
+  if (slipperyOf(A)) crossSlippery(A, AM);
+});
 world.events.on("mobMoved", (m: Mob) => {
   if (!(m instanceof Carbon)) return;
   const t = m.loc;

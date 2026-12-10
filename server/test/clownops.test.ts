@@ -9,7 +9,7 @@ test("clown ops", async () => {
   const { world } = await import("../src/engine/world");
   const { modeTags } = await import("../src/game/gamemodes/game_mode");
   const U = await import("../src/game/uplink/uplink_items");
-  const S = await import("../src/game/slippery");
+  const S = { ...(await import("../src/game/slippery")), ...(await import("../src/game/components/slippery")) };
   await bootGame();
   assert.ok(modeTags().includes("clownops"));
   // The clown uplink has the clown-only kit, the nuclear one doesn't

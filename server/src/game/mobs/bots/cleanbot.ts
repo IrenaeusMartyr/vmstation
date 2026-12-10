@@ -1,6 +1,7 @@
 // Cleanbots (mob/living/simple_animal/bot/cleanbot.dm). A cleanbot finds the nearest mess it is set to clean (blood,
 // oil, vomit, dirt, remains; optionally trash, graffiti and pests), paths to it and cleans the tile. An emagged
 // cleanbot sprays hydrofluoric acid at anyone lying on its tile, wets the floor and spews foam.
+import { TurfWet } from "../../turfs/wet_floor";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import { Mob, Stat } from "../../../engine/mob";
@@ -238,8 +239,7 @@ export class Cleanbot extends Bot {
         // Wets the floor, or spews foam
         if (prob(75)) {
           const T = this.loc;
-          // TURF_WET_WATER for at least twenty seconds
-          if (T instanceof OpenTurf) T.makeWet(1, 200);
+          if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 200, 150);
         } else {
           this.visibleMessage(`<span class='danger'>${e(this.name)} whirs and bubbles violently, before releasing a plume of froth!</span>`);
           world.spawn("/obj/effect/particle_effect/foam", this.loc);

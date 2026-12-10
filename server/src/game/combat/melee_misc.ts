@@ -104,6 +104,7 @@ export class ClassicBaton extends Item {
     this.additionalEffectsCarbon(target, user);
     log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
     target.visibleMessage(`<span class ='danger'>${e(user.name)} knocks ${e(target.name)} down with ${e(this.name)}!</span>`, `<span class ='userdanger'>${e(user.name)} knocks you down with ${e(this.name)}!</span>`);
+    target.lAssailant = user.isType("/mob/living/carbon") ? user : null;
     this.cooldownCheck = Date.now() + this.cooldown * 100;
   }
 }

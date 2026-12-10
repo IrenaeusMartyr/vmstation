@@ -111,7 +111,7 @@ function jelly(over: Partial<Species> & { id: string; name: string }): Species {
     useMutantColor: true,
     fixedColor: "#00ff90",
     sayMod: "chirps",
-    traits: ["toxinlover" as Trait, "noblood" as Trait],
+    traits: [Trait.ToxinLover, "noblood" as Trait],
     mutantOrgans: ["/obj/item/organ/lungs/slime"],
     coldMod: 6,
     heatMod: 0.5,
@@ -230,6 +230,7 @@ registerUI("slimeswap", (p, action, params) => {
 addSpecies(jelly({
   id: "slime",
   name: "Slimeperson",
+  ignoredBy: ["/mob/living/simple_animal/slime"],
   fixedColor: "#00ffff",
   hasHair: true,
   sayMod: "says",

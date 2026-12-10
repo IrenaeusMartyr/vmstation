@@ -8,7 +8,6 @@ test("slime crossbreeding", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Master } = await import("../src/controllers/master");
-  const cb = await import("../src/game/research/crossbreeding");
   const { hasStatus } = await import("../src/game/status_effects");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
@@ -34,14 +33,14 @@ test("slime crossbreeding", async () => {
   for (let i = 0; i < 10; i++) {
     const x = world.spawn<any>("/obj/item/slime_extract/grey", at(0));
     u.putInHands(x);
-    const out = { handled: false };
-    world.events.emit("itemUsedOn", x, u, slime, out);
-    assert.ok(out.handled);
+    x.attack(slime, u);
+    assert.ok(x.destroyed, "fed to the slime");
   }
   assert.ok(slime.destroyed, "the slime is consumed");
-  const repro = at(1).contents.find((c: any) => c instanceof cb.ReproductiveExtract);
+  const repro = at(1).contents.find((c: any) => c.isType("/obj/item/slimecross/reproductive"));
   assert.ok(repro && repro.name === "reproductive orange extract", "a reproductive orange extract");
   // Three monkey cubes later, orange extracts
+  repro.lastProduce = -repro.cooldown; // its cooldown runs from world.time 0, as in the original
   for (let i = 0; i < 3; i++) repro.attackBy(world.spawn<any>("/obj/item/reagent_containers/food/snacks/monkeycube", at(1)), u);
   assert.ok(at(1).contents.some((c: any) => c.isType("/obj/item/slime_extract/orange")), "orange extracts");
 
@@ -49,10 +48,7 @@ test("slime crossbreeding", async () => {
   const ind = world.spawn<any>("/obj/item/slimecross/industrial/grey", at(2));
   ind.reagents.add("/datum/reagent/toxin/plasma", 10);
   const cubes = () => at(2).contents.filter((c: any) => c.isType("/obj/item/reagent_containers/food/snacks/monkeycube")).length;
-  for (let i = 0; i < 4 && cubes() === 0; i++) {
-    (ind as any).next = 0;
-    ind.tick();
-  }
+  for (let i = 0; i < 10 && cubes() === 0; i++) ind.process();
   assert.ok(cubes() >= 5, "five monkey cubes");
 
   // Recurring: the extract regains its uses
@@ -61,8 +57,7 @@ test("slime crossbreeding", async () => {
   assert.ok(wrapped && wrapped.recurring && rec.loc === wrapped, "wrapped in an extract");
   wrapped.uses = 1;
   rec.cooldown = 0;
-  (rec as any).next = 0;
-  rec.tick();
+  rec.process();
   assert.equal(wrapped.uses, 2, "a use recharged");
 
   // Burning: plasma then squeeze; the purple makes a stimulant
@@ -97,7 +92,7 @@ test("slime crossbreeding", async () => {
   bs.attackSelf(u);
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(friend.getTurf(), u.getTurf(), "recalled");
-  assert.ok(!hasStatus(friend, "slimerecall"));
+  assert.ok(!hasStatus(friend, "slime_recall"));
 
   // Prismatic paints the floor
   const prism = world.spawn<any>("/obj/item/slimecross/prismatic/red", at(0));

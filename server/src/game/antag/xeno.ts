@@ -64,6 +64,14 @@ export class Alien extends Carbon {
     attackAlien(A, this);
   }
 
+  /** attack_slime(): 5-35 (10-40 from an adult) straight off the health */
+  override attackSlime(M: Slime): boolean {
+    if (!super.attackSlime(M)) return false;
+    this.adjustBruteLoss(M.isAdult ? rand(10, 40) : rand(5, 35));
+    log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+    return true;
+  }
+
   /** attack_animal(): the bite's damage, of its type, straight off the health */
   override attackAnimal(M: AnimalAttackerLiving): boolean {
     if (!super.attackAnimal(M)) return false;
@@ -745,11 +753,12 @@ function simpleAttackAlien(A: SimpleAnimal, M: Alien) {
     A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
     A.playSound("sound/weapons/slice.ogg", 25, true);
     A.attackThresholdCheck(damage);
-    if (A.isType("/mob/living/simple_animal/slime")) {
-      const S = A as SimpleAnimal & { attacked?: number; discipline?(by: Mob): void };
-      S.attacked = (S.attacked ?? 0) + 10;
-      S.discipline?.(M);
-    }
+  }
+  // slime/attack_alien(): harm or disarm, it's been attacked and disciplined
+  if (A.isType("/mob/living/simple_animal/slime")) {
+    const S = A as Slime;
+    S.attacked += 10;
+    S.disciplineSlime(M);
   }
 }
 
@@ -964,7 +973,14 @@ export function attackLarva(A: Atom, L: Larva) {
       A.applyDamage(damage, "brute", zone, A.getArmor(zone, "melee"));
     }
   } else if (A instanceof SimpleAnimal) {
-    if (A.stat !== Stat.Dead) A.attackThresholdCheck(rand(5, 10));
+    if (A.stat !== Stat.Dead) {
+      const damage = rand(5, 10);
+      if (A.attackThresholdCheck(damage)) {
+        L.amountGrown = Math.min(L.amountGrown + damage, L.maxGrown);
+        // slime/attack_larva(): a successful bite
+        if (A.isType("/mob/living/simple_animal/slime")) (A as Slime).attacked += 10;
+      }
+    }
   } else if (A instanceof Carbon && A.isType("/mob/living/carbon/monkey")) {
     const damage = rand(1, 3);
     if (A.stat !== Stat.Dead) {
@@ -1059,6 +1075,7 @@ world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean
 
 // The infection icons aliens see over hosts (AddInfectionImages)
 import { extraHudOverlays } from "../huds";
+import type { Slime } from "../mobs/slime";
 extraHudOverlays.push((viewer, target) => {
   const state = infectionStateFor(viewer, target);
   return state ? { icon: "icons/mob/alien", state, layer: 40.4 } : null;

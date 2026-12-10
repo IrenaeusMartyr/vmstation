@@ -13,6 +13,7 @@ import { pick } from "./util";
 import { ALL_DIRS, type Overlay } from "@vmstation/shared";
 import { dmiPath, iconSize } from "../engine/iconpaths";
 import { gainTrauma, cureTraumaType } from "./medical/traumas";
+import type { InvisibleLoveHeart } from "./effects/love_heart";
 import { addClientColour, removeClientColour } from "./client_colour";
 
 export type StatusType = "unique" | "replace" | "refresh" | "multiple";
@@ -29,6 +30,8 @@ export interface StatusDef {
   alertState?(s: StatusEffect): string;
   /** The alert's direction, for alerts that point somewhere (linked_alert.setDir()) */
   alertDir?(s: StatusEffect): number;
+  /** The alert's description when it changes as the effect runs (linked_alert.desc) */
+  alertDesc?(s: StatusEffect): string;
   apply?(s: StatusEffect, ...args: unknown[]): boolean | void;
   tick?(s: StatusEffect): void;
   remove?(s: StatusEffect): void;
@@ -41,6 +44,8 @@ export interface StatusEffect {
   expires: number;
   nextTick: number;
   data: Record<string, unknown>;
+  /** examine_text, which some effects change as they run */
+  examineText: string | null;
 }
 
 const DEFS = new Map<string, StatusDef>();
@@ -68,7 +73,7 @@ export function applyStatus(m: Living, id: string, ...args: unknown[]): StatusEf
     if (type === "refresh") { if (def.duration !== -1) s.expires = Date.now() + def.duration * 100; return s; }
     return null;
   }
-  const s: StatusEffect = { def, owner: m, expires: 0, nextTick: 0, data: {} };
+  const s: StatusEffect = { def, owner: m, expires: 0, nextTick: 0, data: {}, examineText: def.examineText ?? null };
   list.push(s);
   if (def.apply && def.apply(s, ...args) === false) {
     list.splice(list.indexOf(s), 1);
@@ -113,7 +118,7 @@ export function statusAlerts(m: Living) {
     if (!s.def.alert) continue;
     const v = resolvedVars(`/obj/screen/alert/status_effect/${s.def.alert}`);
     const icon = typeof v.icon === "string" ? v.icon.replace(/\.dmi$/, "") : "icons/mob/screen_alert";
-    out.push({ id: `status_${s.def.id}`, icon, state: s.def.alertState?.(s) ?? String(v.iconState ?? s.def.alert), name: String(v.name ?? s.def.id), desc: String(v.desc ?? ""), dir: s.def.alertDir?.(s) });
+    out.push({ id: `status_${s.def.id}`, icon, state: s.def.alertState?.(s) ?? String(v.iconState ?? s.def.alert), name: String(v.name ?? s.def.id), desc: s.def.alertDesc?.(s) ?? String(v.desc ?? ""), dir: s.def.alertDir?.(s) });
   }
   return out;
 }
@@ -142,7 +147,7 @@ Master.add(new StatusSubsystem());
 
 // examine text ("SUBJECTPRONOUN seems slow and unfocused.")
 world.events.on("examineLiving", (m: Living, lines: string[]) => {
-  for (const s of statusEffects(m)) if (s.def.examineText) lines.push(s.def.examineText.replace("SUBJECTPRONOUN", m instanceof Human ? (m.gender === "female" ? "She" : m.gender === "male" ? "He" : "They") : "It"));
+  for (const s of statusEffects(m)) if (s.examineText) lines.push(s.examineText.replace("SUBJECTPRONOUN", m instanceof Human ? (m.gender === "female" ? "She" : m.gender === "male" ? "He" : "They") : "It"));
 });
 
 // ---- strandling (debuffs.dm): the durathread golem's strand around the neck, choking until it's taken off ----
@@ -286,6 +291,19 @@ world.events.on("resist", (L: Living, held: { handled: boolean }) => {
     removeStatus(L, "frozen_watcher");
     L.updateMobility();
   });
+});
+
+// ---- in_love (neutral.dm): shown as being in love with someone, with hearts around them that only you can see ----
+defineStatus({
+  id: "in_love",
+  duration: -1,
+  alert: "in_love",
+  apply: (s, loveInterest) => void (s.data.date = loveInterest ?? null),
+  alertDesc: (s) => `You're in love with ${(s.data.date as Living | null)?.realName}! How lovely.`,
+  tick: (s) => {
+    const date = s.data.date as Living | null;
+    if (date) world.spawn<InvisibleLoveHeart>("/obj/effect/temp_visual/love_heart/invisible", date.loc?.getTurf() ?? null).seer = s.owner;
+  },
 });
 
 // ---- throat_soothed (neutral.dm): honey and menthol stop the nervous cough ----

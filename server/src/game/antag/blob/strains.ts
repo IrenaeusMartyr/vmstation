@@ -13,7 +13,8 @@ import { resolvedVars, subtypesOf, define } from "../../../engine/typetree";
 import { Living } from "../../mobs/living";
 import { Human } from "../../mobs/human";
 import { Observer } from "../../mobs/observer";
-import { OpenTurf, TurfWet } from "../../turfs/turfs";
+import { OpenTurf } from "../../turfs/turfs";
+import { TurfWet } from "../../turfs/wet_floor";
 import { registerReagentEffect } from "../../reagents/effects";
 import { ReagentMethod } from "../../reagents/reagent";
 import { empulse } from "../../explosion";
@@ -249,7 +250,7 @@ class ZombifyingPodsReagent extends BlobReagent {
 
 /** turf/open/MakeSlippery(TURF_WET_LUBE, min_wet_time = 10 SECONDS, wet_time_to_add = 5 SECONDS) */
 function lubeTile(T: OpenTurf) {
-  T.makeWet(TurfWet.Lube, 100, 50);
+  T.makeSlippery(TurfWet.Lube, 100, 50);
 }
 
 // What the blob reagents do inside the body (on_mob_life and on_mob_end_metabolize)

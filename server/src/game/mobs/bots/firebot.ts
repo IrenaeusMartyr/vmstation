@@ -2,6 +2,7 @@
 // looks for burning people first, then burning tiles, and sprays them from up to two tiles away; it drops
 // firefighting foam when its own surroundings get dangerously hot or cold. An emagged firebot loads its extinguisher
 // with chlorine trifluoride and "extinguishes" everyone it sees.
+import { TurfWet } from "../../turfs/wet_floor";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import { Mob, Stat } from "../../../engine/mob";
@@ -296,8 +297,7 @@ export class Firebot extends Bot {
     const Tsec = this.getTurf();
     world.spawn("/obj/item/assembly/prox_sensor", Tsec);
     world.spawn("/obj/item/clothing/head/hardhat/red", Tsec);
-    // TURF_WET_WATER for at least ten seconds
-    if (Tsec instanceof OpenTurf) Tsec.makeWet(1, 100);
+    if (Tsec instanceof OpenTurf) Tsec.makeSlippery(TurfWet.Water, 100, 50);
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
     doSparks(3, this);
     super.explode();

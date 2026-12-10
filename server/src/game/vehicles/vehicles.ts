@@ -1,6 +1,7 @@
 // Vehicles, from modules/vehicles and datums/components/riding.dm. Ridden vehicles are buckled onto: a key goes in
 // the ignition (or, for the lava boat, an oar in your hand), the riding datum sets the speed, the rider's offsets
 // and the layers by direction. Sealed vehicles (cars, the clown car) are climbed into; the driver steers from inside.
+import { gameOptions } from "../gamemodes/game_options";
 import type { ArmorType } from "../../engine/obj";
 import { cleaningElementClean } from "../effects/cleaning";
 import { world } from "../../engine/world";
@@ -33,8 +34,6 @@ const OBJ_LAYER = 3;
 const BELOW_MOB_LAYER = 3.7;
 const LYING_MOB_LAYER = 3.8;
 const ABOVE_MOB_LAYER = 4.1;
-/** config RUN_DELAY */
-const RUN_DELAY = 1;
 const CARDINALS = [1, 2, 4, 8];
 const DIRS: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west" };
 type Offsets = Partial<Record<"north" | "south" | "east" | "west", number[]>>;
@@ -628,7 +627,7 @@ export class Wheelchair extends RiddenVehicle {
     }
     // about 10 (the old constant) divided by the arms pushing; the whip doesn't cap at two
     const cap = this.type === "/obj/vehicle/ridden/wheelchair/the_whip" ? arms : Math.min(arms, 2);
-    this.vehicleMoveDelay = Math.round(RUN_DELAY * 6.7) / Math.max(1, cap);
+    this.vehicleMoveDelay = Math.round(gameOptions.runDelay * 6.7) / Math.max(1, cap);
     return super.driverMove(user, dir);
   }
   override buildOverlays(): Overlay[] {

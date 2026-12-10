@@ -236,6 +236,10 @@ export class HotelDoor extends ClosedTurf {
     this.promptExit(user);
     return true;
   }
+  override attackSlime(user: Mob): boolean {
+    this.promptExit(user);
+    return false;
+  }
   override attackGhost(user: Mob) {
     const room = roomAt(this);
     const to = room?.sphere.getTurf();

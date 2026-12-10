@@ -110,7 +110,7 @@ test("humanoid and retaliating mobs", async () => {
   // Living lube slicks its tile
   const lube = world.spawn<any>("/mob/living/simple_animal/hostile/retaliate/clown/lube", floor);
   lube.life(2);
-  assert.equal(floor.wetness, 2, "lubed");
+  assert.equal(floor.isWet(), 8, "lubed");
   lube.qdel();
 
   // The frog croaks under anything bigger than it

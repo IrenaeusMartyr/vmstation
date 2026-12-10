@@ -11,6 +11,7 @@ import { T0C } from "../atmos/gas";
 import type { Window } from "../objects/structures";
 import type { Implant } from "../items/implants";
 import type { Tether } from "../effects/tether";
+import type { Slime } from "./slime";
 import { escapeHtml, NOJAUNT_1, TESLA_IGNORE_1 } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -329,7 +330,7 @@ export class Living extends Mob {
     // TRAIT_TOXIMMUNE (androids): toxins can't hurt them
     if (!forced && amount > 0 && this.hasTrait("toximmune" as Trait)) return 0;
     // TRAIT_TOXINLOVER (jellypeople): damage becomes healing and healing becomes damage, paid for in jelly
-    if (!forced && this.hasTrait("toxinlover" as Trait)) {
+    if (!forced && this.hasTrait(Trait.ToxinLover)) {
       amount = -amount;
       const b = this as Living & { bloodVolume?: number };
       if (typeof b.bloodVolume === "number") b.bloodVolume = Math.max(0, b.bloodVolume - (amount > 0 ? 5 * amount : amount));
@@ -466,6 +467,11 @@ export class Living extends Mob {
 
   dropAllHeld() {
     for (const h of this.held) if (h) this.dropItem(h);
+  }
+
+  /** unequip_everything(): what's worn comes off onto the floor, then what's held */
+  unequipEverything() {
+    this.dropAllHeld();
   }
 
   override incapacitated(ignoreRestraints = false, ignoreGrab = false) {
@@ -1145,6 +1151,8 @@ export class Living extends Mob {
 
   /** SSticker.HasRoundStarted(), set by the ticker (which imports the mobs) */
   static hasRoundStarted: () => boolean = () => true;
+  /** SSticker.mode.check_win(), set by the ticker */
+  static checkWin: () => void = () => {};
 
   /** has_gravity() for a mob, set by power/gravity.ts (it imports us) */
   static gravityLevelOf: (L: Living) => number = () => 1;
@@ -1331,6 +1339,28 @@ export class Living extends Mob {
   /** UnarmedAttack(): animals and all the unspecified bite (attack_animal()) */
   override unarmedAttack(A: Atom, _proximity: boolean) {
     A.attackAnimal(this);
+  }
+
+  /** attack_slime(): a glomp, if the round's begun, the slime isn't eating and we're alive; true when it landed */
+  override attackSlime(M: Slime): boolean {
+    if (!Living.hasRoundStarted()) {
+      M.toChat("You cannot attack people before the game has started.");
+      return false;
+    }
+    if (M.buckledTo) {
+      if (this.buckledMobs.includes(M)) M.feedstop();
+      // can't attack while eating!
+      return false;
+    }
+    if (this.hasTrait(Trait.Pacifism)) {
+      M.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
+      return false;
+    }
+    if (this.stat === Stat.Dead) return false;
+    log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+    M.doAttackAnimation(this);
+    this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} glomps ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} glomps you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    return true;
   }
 
   /** attack_animal(): the friendly nuzzle, or the bite announced; the damage is each kind of mob's own */
@@ -1632,6 +1662,7 @@ export class Living extends Mob {
       log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} grabbed ${AM.ckey ?? "npc"}/${AM.name} (passive grab)`);
       const carbon = AM.isType("/mob/living/carbon");
       if (!supressMessage && !(carbon && this.hasTrait(Trait.StrongGrabber))) AM.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} grabs ${escapeHtml(AM.name)} passively!</span>`, `<span class='warning'>${escapeHtml(this.name)} grabs you passively!</span>`);
+      AM.lAssailant = this.isType("/mob/living/carbon") ? this : null;
       if (AM instanceof Living) {
         // Share diseases that are spread by touch
         world.events.emit("livingSkinContact", this, AM);

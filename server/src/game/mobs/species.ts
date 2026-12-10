@@ -14,6 +14,8 @@ export interface Species {
   name: string;
   /** inert_mutation: the species' special gene in the pool (dwarfism unless it says otherwise) */
   inertMutation?: string;
+  /** ignored_by: the mob types that will ignore this species */
+  ignoredBy?: string[];
   /** Prefix for limb sprites in human_parts(_greyscale).dmi */
   limbsId: string;
   /** Limbs are greyscale and get tinted */

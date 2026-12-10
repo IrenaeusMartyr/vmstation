@@ -13,6 +13,7 @@ import { BODY_ZONE_CHEST, ranZone, takeOverallDamage } from "./bodyparts";
 import { Living, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving } from "./living";
 import { CARDINALS, dirTo } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
+import type { Slime } from "./slime";
 
 const e = escapeHtml;
 const enum Mode { Idle, Hunt, Flee, Dispose }
@@ -62,6 +63,18 @@ export class Monkey extends Carbon {
     this.changeNextMove(CLICK_CD_BREAKOUT);
     this.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
     void this.cuffResist(I);
+  }
+
+  /** attack_slime(): 5-35 (20-40 from an adult) to any limb, with no armour check */
+  override attackSlime(M: Slime): boolean {
+    if (!super.attackSlime(M)) return false;
+    const damage = M.isAdult ? rand(20, 40) : rand(5, 35);
+    const damZone = this.dismemberingStrike(M, pick(["head", BODY_ZONE_CHEST, "l_arm", "r_arm", "l_leg", "r_leg"]));
+    // Dismemberment successful
+    if (!damZone) return true;
+    const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
+    this.applyDamage(damage, "brute", affecting?.bodyZone ?? BODY_ZONE_CHEST);
+    return true;
   }
 
   /** attack_animal(): a bite to the chest, a hand or a leg, with no armour check */

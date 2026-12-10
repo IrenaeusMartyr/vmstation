@@ -15,7 +15,7 @@ import { ReagentMethod } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
 import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { makeSlippery } from "../slippery";
+import { makeSlippery } from "../components/slippery";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { chemSmokeSpread } from "../reagents/special";
 import { pick, prob, rand } from "../util";

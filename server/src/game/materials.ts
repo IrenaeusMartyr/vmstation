@@ -12,7 +12,7 @@ import { contaminate } from "./radiation";
 import { addFirestacker, removeFirestacker } from "./components/firestacker";
 import { addExplodable, removeExplodable } from "./components/explodable";
 import { addSqueak, removeSqueak } from "./components/squeak";
-import { makeSlippery, removeSlippery } from "./slippery";
+import { makeSlippery, removeSlippery } from "./components/slippery";
 
 /** MATERIAL_NO_COLOR: keep the object's own colours */
 export const MATERIAL_NO_COLOR = 1 << 0;

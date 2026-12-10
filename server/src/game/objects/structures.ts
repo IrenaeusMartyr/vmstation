@@ -566,6 +566,9 @@ export class Girder extends Structure {
 
 /** Lockers and crates. Hide in them, store stuff in them, get stuffed in them */
 export class Closet extends Structure {
+  override allowDrop() {
+    return true;
+  }
   /** attack_self_tk(): toggled from a distance as if by hand */
   override attackSelfTk(user: Mob) {
     this.attackHand(user);

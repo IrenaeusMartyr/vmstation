@@ -49,9 +49,9 @@ test("rare species", async () => {
   assert.equal(snail.dropItem(snail.slots.back), false, "the shell stays on");
   snail.resting = true;
   world.events.emit("mobMoved", snail);
-  assert.ok(here.wetness >= 2, "lube trail");
+  assert.equal(here.isWet(), 8, "lube trail");
   assert.equal(snail.movespeedModifiers.get("snail_crawl"), -7);
-  here.wetness = 0;
+  here.clearWet();
   snail.setSpecies("human");
   assert.ok(!snail.slots.back?.isType?.("/obj/item/storage/backpack/snail"), "shell gone");
 

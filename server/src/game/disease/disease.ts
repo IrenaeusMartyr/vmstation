@@ -3,6 +3,7 @@
 // unless its cure is in the bloodstream, which walks it back down and eventually cures it, leaving a resistance. How
 // it spreads (blood, fluids, skin, air) decides who catches it from whom; masks, internals and clothing keep it out.
 // Advanced (engineered) diseases are in virology.ts; the transformation diseases in transformations.ts.
+import { TurfWet } from "../turfs/wet_floor";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -809,7 +810,7 @@ class Gastrolosis extends Disease {
     if (M.speciesId === "snail") return void this.cure();
     const lube = (ds: number) => {
       const T = M.getTurf();
-      if (T instanceof OpenTurf) T.makeWet(2, ds);
+      if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Lube, ds);
     };
     switch (this.stage) {
       case 2:

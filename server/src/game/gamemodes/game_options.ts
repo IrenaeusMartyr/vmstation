@@ -56,6 +56,8 @@ export interface GameModeOptions {
   emojis: boolean;
   /** DAMAGE_MULTIPLIER: scales healing over time, such as a cloning pod's */
   damageMultiplier: number;
+  /** RUN_DELAY: the movement delay of running */
+  runDelay: number;
   /** REVIVAL_CLONING: cloning consoles can bring back the dead, not only grow empty bodies */
   revivalCloning: boolean;
 }
@@ -91,6 +93,7 @@ function defaults(): GameModeOptions {
     oocDuringRound: false,
     emojis: false,
     damageMultiplier: 1,
+    runDelay: 0,
     revivalCloning: false,
   };
 }
@@ -111,6 +114,7 @@ export function parseGameOptions(text: string): GameModeOptions {
     DEFAULT_ANTAG_TICKETS: "defaultAntagTickets",
     MAX_TICKETS_PER_ROLL: "maxTicketsPerRoll",
     DAMAGE_MULTIPLIER: "damageMultiplier",
+    RUN_DELAY: "runDelay",
   };
   const flags: Partial<Record<string, keyof GameModeOptions>> = {
     PROTECT_ROLES_FROM_ANTAGONIST: "protectRolesFromAntagonist",

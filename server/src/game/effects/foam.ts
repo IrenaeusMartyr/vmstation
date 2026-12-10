@@ -19,7 +19,7 @@ import { Living } from "../mobs/living";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { Structure } from "../objects/structures";
-import { makeSlippery } from "../slippery";
+import { makeSlippery } from "../components/slippery";
 import { Hotspot, airUpdate, airUpdateTurf, moveUpdateAir } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
 import { T20C } from "../atmos/gas";
@@ -343,13 +343,7 @@ export class FoamedResin extends FoamedMetal {
     super.initialize();
     const O = this.loc as AirTurf | null;
     if (!O?.isTurf() || O.density) return;
-    // ClearWet()
-    const W = O as Turf & { wetness?: number; wetUntil?: number };
-    if (W.wetness) {
-      W.wetness = 0;
-      W.wetUntil = 0;
-      O.updateIcon();
-    }
+    (O as Turf & { clearWet?(): void }).clearWet?.();
     if (O.air) {
       const G = O.air;
       G.temperature = 293.15;

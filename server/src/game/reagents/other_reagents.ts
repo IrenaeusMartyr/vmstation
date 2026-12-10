@@ -31,7 +31,8 @@ import { actionsOf } from "../action";
 import { isServant, removeServant, clockworkSay, text2ratvar } from "../antag/clockcult";
 import { atmosSpawnAir } from "../atmos/air";
 import { T20C, TCMB } from "../atmos/gas";
-import { OpenTurf, Space, TurfWet } from "../turfs/turfs";
+import { OpenTurf, Space } from "../turfs/turfs";
+import { TurfWet, WET_ALL } from "../turfs/wet_floor";
 import { MonkeyCube } from "../items/gear";
 import { DehydratedCarp } from "../items/plushes";
 import { Stack } from "../items/items";
@@ -72,7 +73,7 @@ export class WaterReagent extends Reagent {
     }
     const CT = this.coolingTemperature;
     if (reacVolume >= 5) {
-      T.makeWet(TurfWet.Water, 100, Math.min(reacVolume * 15, 600));
+      T.makeSlippery(TurfWet.Water, 100, Math.min(reacVolume * 15, 600));
     }
     for (const M of T.contents) {
       (M as { applyWater?(): void }).applyWater?.();
@@ -216,13 +217,14 @@ registerReagent(HellwaterReagent);
 /** /datum/reagent/lube */
 class LubeReagent extends Reagent {
   override type = "/datum/reagent/lube";
+  /** What kind of slipperiness gets added to turfs */
+  lubeKind = TurfWet.Lube;
   override reactionTurf(T: Turf, reacVolume: number): void {
     if (!(T instanceof OpenTurf)) {
       return;
     }
     if (reacVolume >= 1) {
-      // Superlube (lube_kind TURF_WET_SUPERLUBE) leaves the same lube: floors have no stronger kind of wet
-      T.makeWet(TurfWet.Lube, 150, Math.min(reacVolume * 20, 120));
+      T.makeSlippery(this.lubeKind, 150, Math.min(reacVolume * 20, 120));
     }
   }
 }
@@ -1020,7 +1022,7 @@ class DryingAgentReagent extends Reagent {
 
   override reactionTurf(T: Turf, reacVolume: number): void {
     if (T instanceof OpenTurf) {
-      T.makeDry(reacVolume * 50); // 50 deciseconds per unit
+      T.makeDry(WET_ALL, true, reacVolume * 50); // 50 deciseconds per unit
     }
   }
 

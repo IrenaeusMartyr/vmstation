@@ -106,6 +106,8 @@ export class Mob extends Movable {
   }
   /** ckey of whoever last owned this mob, so we know whos body this is */
   ckey: string | null = null;
+  /** LAssailant: the carbon who last grabbed, batoned or stuffed us somewhere */
+  lAssailant: Mob | null = null;
   /** The mind in this body (datums/mind.dm). Observers share their body's mind for re-entry */
   mind: Mind | null = null;
   /** logging[LOG_SAY]: this mob's spoken lines, oldest first, as log_talk() wrote them */

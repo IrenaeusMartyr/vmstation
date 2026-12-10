@@ -13,7 +13,7 @@ test("food reagents", async () => {
   const { Reagents } = await import("../src/game/reagents/holder");
   const { ReagentMethod } = await import("../src/game/reagents/reagent");
   const { Trait } = await import("../src/engine/traits");
-  const { TurfWet } = await import("../src/game/turfs/turfs");
+  const { TurfWet } = await import("../src/game/turfs/wet_floor");
   const { mindOf } = await import("../src/game/mind");
   const { JOBS } = await import("../src/game/jobs");
   await bootGame();
@@ -80,7 +80,7 @@ test("food reagents", async () => {
 
   // Corn oil makes the floor slippery
   splash("/datum/reagent/consumable/cornoil", 5, floors[3]);
-  assert.equal(floors[3].wetness, TurfWet.Lube, "lubed");
+  assert.equal(floors[3].isWet(), TurfWet.Lube, "lubed");
 
   // Boiling cooking oil burns; cold oil doesn't
   const fried = human();

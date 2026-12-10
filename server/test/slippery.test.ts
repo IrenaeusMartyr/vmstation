@@ -7,7 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("slippery", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const S = await import("../src/game/slippery");
+  const S = { ...(await import("../src/game/slippery")), ...(await import("../src/game/components/slippery")) };
   await bootGame();
   const lvl = world.loadSpaceLevel("slip test", "space", 20, 20, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");

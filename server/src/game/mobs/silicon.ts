@@ -43,6 +43,7 @@ import { AiLaws, makeLaws, ionnum } from "../silicon/laws";
 import { transferMind, ghostOf } from "./observer";
 import type { MMI } from "../silicon/mmi";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import type { Slime } from "./slime";
 
 
 // requires_power
@@ -595,6 +596,10 @@ export class AI extends Silicon implements SpeechComposer {
 
   /** flash_act(): no eyes, no flashing */
   override flashAct(): boolean {
+    return false;
+  }
+  /** attack_slime(): immune to slimes */
+  override attackSlime(): boolean {
     return false;
   }
   override type = "/mob/living/silicon/ai";
@@ -2421,6 +2426,18 @@ export class Cyborg extends Silicon {
       return true;
     }
     return super.attackAI(user);
+  }
+  /** attack_slime(): a landed glomp may flash and burn it, and the slime's half damage lands whether it glomped or not */
+  override attackSlime(M: Slime): boolean {
+    // successful slime shock
+    if (super.attackSlime(M)) {
+      this.flashAct();
+      const stunprob = M.powerlevel * 7 + 10;
+      if (prob(stunprob) && M.powerlevel >= 8) this.adjustBruteLoss(M.powerlevel * rand(6, 10));
+    }
+    // borgs receive half damage
+    this.adjustBruteLoss(Math.floor((M.isAdult ? rand(20, 40) : rand(5, 35)) / 2));
+    return false;
   }
   /** lawupdate: slaved to an AI, laws can't be uploaded directly */
   lawupdate = false;

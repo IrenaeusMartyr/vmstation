@@ -12,6 +12,8 @@ import type { Turf } from "../../engine/turf";
 import { escapeHtml, ON_BORDER_1 } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { ArmorType } from "../../engine/obj";
+import { doSparks } from "../effects/effects";
+import type { Slime } from "./slime";
 import { edgeTarget } from "../effects/edge";
 import { loadCorpseRot } from "../components/rot";
 import { registerType } from "../../engine/registry";
@@ -237,6 +239,26 @@ export class Carbon extends Living {
   override attackHand(user: Mob): boolean {
     if (user instanceof Living) world.events.emit("livingSkinContact", this, user);
     return Living.surgeryStep(user, this, () => {});
+  }
+
+  /** attack_slime(): a charged slime's glomp may shock, three power levels a time */
+  override attackSlime(M: Slime): boolean {
+    if (!super.attackSlime(M)) return false;
+    if (M.powerlevel > 0) {
+      // 17 at level 1, 80 at level 10
+      const stunprob = M.powerlevel * 7 + 10;
+      if (prob(stunprob)) {
+        M.powerlevel -= 3;
+        if (M.powerlevel < 0) M.powerlevel = 0;
+        this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} has shocked ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} has shocked you!</span>`);
+        doSparks(5, this);
+        const power = M.powerlevel + rand(0, 3);
+        this.paralyze(power * 20);
+        if (this.stuttering < power) this.stuttering = power;
+        if (prob(stunprob) && M.powerlevel >= 8) this.adjustFireLoss(M.powerlevel * rand(6, 10));
+      }
+    }
+    return true;
   }
 
   /** attack_paw(): a monkey's touch passes diseases (theirs only if it gets through to the skin), help intent shakes,
@@ -919,7 +941,7 @@ export class Carbon extends Living {
    */
   vomit(lostNutrition = 10, blood = false, stun = true, distance = 1, message = true, toxic = false, harm = true, force = false): boolean {
     void toxic;
-    if ((this.hasTrait(Trait.NoHunger) || this.hasTrait("toxinlover" as Trait)) && !force) return true;
+    if ((this.hasTrait(Trait.NoHunger) || this.hasTrait(Trait.ToxinLover)) && !force) return true;
     const self = this as Carbon & { nutrition?: number };
     if ((self.nutrition ?? 400) < 100 && !blood) {
       if (message) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} dry heaves!</span>`, "<span class='userdanger'>You try to throw up, but there's nothing in your stomach!</span>");
@@ -1123,6 +1145,11 @@ export class Human extends Carbon {
       if (I) items.push(I);
     }
     return items;
+  }
+
+  override unequipEverything() {
+    for (const I of this.getEquippedItems(true)) this.dropItemToGround(I);
+    super.unequipEverything();
   }
 
   /** ExtinguishMob(): the acid washes off what we're wearing and it goes out too */
@@ -1770,6 +1797,19 @@ export class Human extends Carbon {
     if (Date.now() < user.nextMove) return;
     this.speciesGrab(user);
     user.changeNextMove(CLICK_CD_MELEE);
+  }
+
+  /** attack_slime(): past the shields, 5-25 (10-35 from an adult) to any limb through armour */
+  override attackSlime(M: Slime): boolean {
+    if (!super.attackSlime(M)) return false;
+    const damage = M.isAdult ? rand(10, 35) : rand(5, 25);
+    if (this.checkShields(M, damage, `the ${escapeHtml(M.name)}`)) return false;
+    const damZone = this.dismemberingStrike(M, pick(["head", BODY_ZONE_CHEST, "l_arm", "r_arm", "l_leg", "r_leg"]));
+    // Dismemberment successful
+    if (!damZone) return true;
+    const zone = (this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST))?.bodyZone ?? BODY_ZONE_CHEST;
+    this.applyDamage(damage, "brute", zone, this.runArmorCheck(zone, "melee"));
+    return true;
   }
 
   /** attack_animal(): past the shields, a bite to the chest, a hand or a leg, through armour */
@@ -2789,7 +2829,7 @@ export class Human extends Carbon {
 const HUNGER_FACTOR = 0.1;
 const MAX_SATIETY = 600;
 const SANITY_DISTURBED = 75;
-const NUTRITION_LEVEL_FULL = 550;
+export const NUTRITION_LEVEL_FULL = 550;
 const NUTRITION_LEVEL_WELL_FED = 450;
 const NUTRITION_LEVEL_FED = 350;
 const NUTRITION_LEVEL_HUNGRY = 250;

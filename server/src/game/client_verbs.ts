@@ -83,20 +83,10 @@ function sanitizeOoccolor(color: string): string {
   return `#${rgb.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("")}`;
 }
 
-const HEX_COLOUR = /^#?[0-9a-f]{6}$/i;
-
-/** input() as color: a hex colour, or null if cancelled or not a colour */
-async function inputColour(p: Player, title: string, prompt: string): Promise<string | null> {
-  if (!p.mob) return null;
-  const raw = (await prompts.text(p.mob, title, prompt, 7))?.trim();
-  if (!raw || !HEX_COLOUR.test(raw)) return null;
-  return raw.startsWith("#") ? raw : `#${raw}`;
-}
-
 /** colorooc(): "Set Your OOC Color". Admins only: the original also allowed BYOND members */
 async function colorOoc(p: Player): Promise<void> {
   if (!p.checkRights(R_ADMIN)) return;
-  const colour = await inputColour(p, "OOC color", "Please select your OOC color.");
+  const colour = await prompts.colour(p, "OOC color", "Please select your OOC color.");
   if (colour) {
     p.prefs.ooccolor = sanitizeOoccolor(colour);
     saveAll(p);
@@ -106,7 +96,7 @@ async function colorOoc(p: Player): Promise<void> {
 
 /** set_ooc(): "Set Player OOC Color", the colour every player's OOC is drawn in */
 async function setOoc(p: Player): Promise<void> {
-  const colour = await inputColour(p, "Set Player OOC Color", "Modifies player OOC Color");
+  const colour = await prompts.colour(p, "Set Player OOC Color", "Modifies player OOC Color");
   if (colour) chatState.oocColor = sanitizeOoccolor(colour);
 }
 
