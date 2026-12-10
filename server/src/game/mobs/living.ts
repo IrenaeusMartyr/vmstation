@@ -422,7 +422,7 @@ export class Living extends Mob {
       return;
     }
     const now = Date.now();
-    if (this.unconsciousUntil > now || this.sleepingUntil > now || this.health <= HEALTH_THRESHOLD_FULLCRIT || this.hasTrait(Trait.DeathComa)) {
+    if (this.unconsciousUntil > now || this.sleepingUntil > now || (this.health <= HEALTH_THRESHOLD_FULLCRIT && !this.hasTrait(Trait.NoHardCrit)) || this.hasTrait(Trait.DeathComa)) {
       this.stat = Stat.Unconscious;
     } else if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoSoftCrit)) {
       this.stat = Stat.SoftCrit;

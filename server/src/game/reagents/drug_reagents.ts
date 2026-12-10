@@ -9,7 +9,7 @@ import type { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { BODYPART_ORGANIC } from "../mobs/bodyparts";
 import { adjustOrganLoss } from "../medical/organs";
-import { gainTrauma, cureTrauma, TRAUMA_RESILIENCE_ABSOLUTE, type Trauma } from "../medical/traumas";
+import { gainTrauma, cureTrauma, TRAUMA_RESILIENCE_ABSOLUTE, type BrainTrauma } from "../medical/traumas";
 import { moodOf, SANITY_DISTURBED, SANITY_UNSTABLE, SANITY_CRAZY, SANITY_INSANE } from "../mood";
 import { Space } from "../turfs/turfs";
 import { prob, rand, pick } from "../util";
@@ -291,7 +291,7 @@ registerReagent(MethamphetamineReagent);
 class BathSaltsReagent extends DrugReagent {
   override type = "/datum/reagent/drug/bath_salts";
   /** The chemical violent psychosis it gives while it's in you */
-  rage: Trauma | null = null;
+  rage: BrainTrauma | null = null;
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);

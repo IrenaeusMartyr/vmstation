@@ -65,10 +65,13 @@ test("drug reagents", async () => {
 
   // Bath salts: no stuns, no sleep, and a violent psychosis, all gone with it
   const salted = human();
+  // A martial art is taught to a mind
+  const { mindInitialize } = await import("../src/game/mind");
+  mindInitialize(salted);
   salted.reagents.add("/datum/reagent/drug/bath_salts", 5);
   tick(salted);
   assert.ok(salted.hasTrait(Trait.StunImmune) && salted.hasTrait(Trait.SleepImmune), "stun and sleep immune");
-  const psychosis = (h: any) => traumasOf(h).some((t: any) => t.path === "/datum/brain_trauma/special/psychotic_brawling/bath_salts");
+  const psychosis = (h: any) => traumasOf(h).some((t: any) => t.type === "/datum/brain_trauma/special/psychotic_brawling/bath_salts");
   assert.ok(psychosis(salted), "psychotic");
   salted.reagents.delReagent("/datum/reagent/drug/bath_salts");
   assert.ok(!salted.hasTrait(Trait.StunImmune) && !psychosis(salted), "comes down");

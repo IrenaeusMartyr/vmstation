@@ -87,7 +87,7 @@ test("alcohol reagents", async () => {
   const civilian = human();
   civilian.reagents.add("/datum/reagent/consumable/ethanol/beepsky_smash", 5);
   tick(civilian);
-  const beepsky = (h: any) => traumasOf(h).some((t: any) => t.path === "/datum/brain_trauma/special/beepsky");
+  const beepsky = (h: any) => traumasOf(h).some((t: any) => t.type === "/datum/brain_trauma/special/beepsky");
   assert.ok(beepsky(civilian), "chased");
   civilian.reagents.delReagent("/datum/reagent/consumable/ethanol/beepsky_smash");
   assert.ok(!beepsky(civilian), "the securitron gives up");

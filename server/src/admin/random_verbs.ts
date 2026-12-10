@@ -909,6 +909,7 @@ const MOB_TRAITS = new Map<string, Trait>([
   ["TRAIT_NOSLIPWATER", Trait.NoSlipWater],
   ["TRAIT_NOSLIPALL", Trait.NoSlip],
   ["TRAIT_NODEATH", Trait.NoDeath],
+  ["TRAIT_NOHARDCRIT", Trait.NoHardCrit],
   ["TRAIT_NOSOFTCRIT", Trait.NoSoftCrit],
   ["TRAIT_MINDSHIELD", Trait.Mindshield],
   ["TRAIT_PARALYSIS_L_ARM", Trait.ParalysisLArm],

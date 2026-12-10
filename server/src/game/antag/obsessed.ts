@@ -14,7 +14,7 @@ import { addMoodEvent, moodOf, SANITY_GREAT } from "../mood";
 import { registerEvent } from "../events/events";
 import { RoundEvent } from "../events/round_event";
 import { getOrganByType } from "../medical/organs";
-import { registerTraumaBehaviour, cureTrauma, gainTrauma, type Trauma } from "../medical/traumas";
+import { BrainTrauma, registerTrauma, gainTrauma, type SpeechArgs } from "../medical/traumas";
 import { CIVILIAN_POSITIONS, ENGINEERING_POSITIONS, JOBS, MEDICAL_POSITIONS, NONHUMAN_POSITIONS, SCIENCE_POSITIONS, SECURITY_POSITIONS, SUPPLY_POSITIONS } from "../jobs";
 import type { Mind } from "../mind";
 import { AntagDatum, printObjectives, printPlayer, registerAntag } from "./antag";
@@ -41,21 +41,6 @@ enum ObsessionTask {
   Heirloom = "heirloom",
   Jealous = "jealous",
 }
-
-/** /datum/brain_trauma/special/obsessed's state, kept in the trauma's data */
-interface ObsessionData {
-  obsession: Living | null;
-  attachedObsessedObj: SpendTimeObjective | null;
-  antagonist: ObsessedAntag | null;
-  /** The owner is watching the obsession right now */
-  viewing: boolean;
-  /** For the round end report */
-  totalTimeCreeping: number;
-  timeSpentAway: number;
-  obsessionHugCount: number;
-}
-
-const obsessionOf = (t: Trauma) => t.data as ObsessionData;
 
 /** The obsessed antag datum of a mind, if it has one */
 function creeperOf(mind: Mind | null): ObsessedAntag | null {
@@ -141,7 +126,7 @@ export class SpendTimeObjective extends Objective {
     }
     const creeper = creeperOf(this.owner);
     if (this.target?.current && creeper?.trauma) {
-      obsessionOf(creeper.trauma).attachedObsessedObj = this;
+      creeper.trauma.attachedObsessedObj = this;
       this.explanationText = `Spend ${displayTimeText(this.timer)} around ${this.target.name} while they're alive.`;
     } else this.explanationText = "Free Objective";
   }
@@ -166,7 +151,7 @@ class HugObjective extends Objective {
   override checkCompletion(): boolean {
     const creeper = creeperOf(this.owner);
     if (!creeper?.trauma || !this.hugsNeeded) return true;
-    return obsessionOf(creeper.trauma).obsessionHugCount >= this.hugsNeeded;
+    return creeper.trauma.obsessionHugCount >= this.hugsNeeded;
   }
 }
 
@@ -223,7 +208,7 @@ export class ObsessedAntag extends AntagDatum {
   override roleColor = "#bd5fb5";
   // The trauma greets them
   override silent = true;
-  trauma: Trauma | null = null;
+  trauma: ObsessedTrauma | null = null;
 
   /** admin_add(): obsession comes from the brain trauma */
   override adminAdd(newOwner: Mind, admin: Mob): void {
@@ -232,7 +217,7 @@ export class ObsessedAntag extends AntagDatum {
       admin.toChat(`${this.roundendCategory} come from a brain trauma, so they need to at least be a carbon!`);
       return;
     }
-    if (!C.contents.some((O) => O.isType("/obj/item/organ/brain")) || !(C instanceof Human)) {
+    if (!C.contents.some((O) => O.isType("/obj/item/organ/brain"))) {
       admin.toChat(`${this.roundendCategory} come from a brain trauma, so they need to HAVE A BRAIN.`);
       return;
     }
@@ -246,7 +231,7 @@ export class ObsessedAntag extends AntagDatum {
     current.client?.sendSound({ file: "sound/ambience/antag/creepalert", volume: 100 });
     current.toChat("<span class='boldannounce'>You are the Obsessed!</span>");
     current.toChat("<B>The Voices have reached out to you, and are using you to complete their evil deeds.</B>");
-    const obsession = this.trauma ? obsessionOf(this.trauma).obsession : null;
+    const obsession = this.trauma?.obsession ?? null;
     current.toChat(`<B>You don't know their connection, but The Voices compel you to stalk ${e(obsession?.name ?? "someone")}, forcing them into a state of constant paranoia.</B>`);
     current.toChat("<B>The Voices will retaliate if you fail to complete your tasks or spend too long away from your target.</B>");
     current.toChat("<span class='boldannounce'>This role does NOT enable you to otherwise surpass what's deemed creepy behavior per the rules.</span>");
@@ -266,7 +251,7 @@ export class ObsessedAntag extends AntagDatum {
     this.trauma = null;
     // Off the mind first, so the trauma going doesn't remove this datum a second time
     super.onRemoval();
-    if (trauma) cureTrauma(trauma);
+    trauma?.qdel();
   }
 
   /** forge_objectives(): three of the tasks, then the murder */
@@ -334,7 +319,7 @@ export class ObsessedAntag extends AntagDatum {
       report.push(printObjectives(this.objectives));
       objectivesComplete = this.objectives.every((O) => O.checkCompletion());
     }
-    const data = this.trauma ? obsessionOf(this.trauma) : null;
+    const data = this.trauma;
     if (data) {
       if (data.totalTimeCreeping > 0) report.push(`<span class='greentext'>The ${e(this.name)} spent a total of ${displayTimeText(data.totalTimeCreeping)} being near ${e(data.obsession?.name ?? "")}!</span>`);
       else report.push(`<span class='redtext'>The ${e(this.name)} did not go near their obsession the entire round! That's extremely impressive!</span>`);
@@ -350,7 +335,7 @@ export class ObsessedAntag extends AntagDatum {
 // ---- the trauma ----
 
 /** find_obsession(): a living player's human with a station job, who isn't us */
-function findObsession(owner: Human): Living | null {
+function findObsession(owner: Carbon): Living | null {
   const possibleTargets: Living[] = [];
   // Nobody falls for nuke ops they never met
   for (const P of world.players) {
@@ -362,7 +347,7 @@ function findObsession(owner: Human): Living | null {
 }
 
 /** social_interaction(): trying to talk to them goes badly; true when the words don't come out */
-function socialInteraction(owner: Human): boolean {
+function socialInteraction(owner: Carbon): boolean {
   owner.stuttering = Math.max(3, owner.stuttering);
   owner.blurEyes(10);
   switch (rand(1, 4)) {
@@ -386,81 +371,92 @@ function socialInteraction(owner: Human): boolean {
   }
 }
 
-/** out_of_view() */
-function outOfView(t: Trauma): void {
-  const data = obsessionOf(t);
-  data.timeSpentAway += LIFE_TICK;
-  addMoodEvent(t.owner, "creeping", data.timeSpentAway > TIME_AWAY_SEVERE ? "notcreepingsevere" : "notcreeping", data.obsession?.name);
-}
+/** /datum/brain_trauma/special/obsessed */
+class ObsessedTrauma extends BrainTrauma {
+  obsession: Living | null = null;
+  attachedObsessedObj: SpendTimeObjective | null = null;
+  private antagonist: ObsessedAntag | null = null;
+  /** It's a lot better to store if the owner is watching the obsession than checking it twice between two procs */
+  private viewing = false;
+  /** Just for roundend fun */
+  totalTimeCreeping = 0;
+  private timeSpentAway = 0;
+  obsessionHugCount = 0;
 
-registerTraumaBehaviour(OBSESSED_TRAUMA, {
-  gain(t) {
-    const data = obsessionOf(t);
-    data.attachedObsessedObj ??= null;
-    data.viewing = false;
-    data.totalTimeCreeping ??= 0;
-    data.timeSpentAway ??= 0;
-    data.obsessionHugCount ??= 0;
-    // Admins may have set one
-    data.obsession ??= findObsession(t.owner);
-    if (!data.obsession?.mind) {
-      t.gainText = "";
-      t.loseText = "";
-      cureTrauma(t, true);
-      return;
+  override onGain() {
+    const owner = this.owner!;
+    // Setup, linking, etc. Admins may have set one
+    if (!this.obsession) {
+      this.obsession = findObsession(owner);
+      // We didn't find one
+      if (!this.obsession) {
+        this.loseText = "";
+        this.qdel();
+        return;
+      }
     }
-    // The gain text comes before the objectives and greeting
-    t.owner.toChat("<span class='warning'>You hear a sickening, raspy voice in your head. It wants one small task of you...</span>");
-    t.gainText = "";
-    const mind = t.owner.mind ?? null;
-    const antagonist = mind?.addAntagDatum(new ObsessedAntag()) ?? null;
+    this.gainText = "<span class='warning'>You hear a sickening, raspy voice in your head. It wants one small task of you...</span>";
+    owner.mind?.addAntagDatum(new ObsessedAntag());
+    const antagonist = owner.mind?.hasAntagDatum(ObsessedAntag) ?? null;
+    this.antagonist = antagonist;
+    if (antagonist) antagonist.trauma = this;
+    super.onGain();
+    // Antag stuff
     if (!antagonist) return;
-    data.antagonist = antagonist;
-    antagonist.trauma = t;
-    antagonist.forgeObjectives(data.obsession.mind);
+    antagonist.forgeObjectives(this.obsession.mind!);
     antagonist.greet();
-  },
-  life(t) {
-    const data = obsessionOf(t);
-    const obsession = data.obsession;
-    if (!obsession || obsession.destroyed || obsession.stat === Stat.Dead) {
-      // So they stop stuttering with joy after murdering them while watching
-      data.viewing = false;
+  }
+
+  override onLife() {
+    const owner = this.owner!;
+    const obsession = this.obsession;
+    if (!obsession || obsession.stat === Stat.Dead) {
+      // Important: makes sure you no longer stutter when happy if you murdered them while viewing
+      this.viewing = false;
       return;
     }
-    const here = t.owner.getTurf();
+    const here = owner.getTurf();
     const there = obsession.getTurf();
     if (!here || !there || here.z !== there.z || Math.max(Math.abs(here.x - there.x), Math.abs(here.y - there.y)) > OBSESSION_VIEW_RANGE) {
-      data.viewing = false;
-      outOfView(t);
+      // They are further than our view range, they are not viewing us
+      this.viewing = false;
+      this.outOfView();
+      // So we're not searching everything in view every tick
       return;
     }
-    data.viewing = world.inView(t.owner, obsession, OBSESSION_VIEW_RANGE);
-    if (!data.viewing) return outOfView(t);
-    addMoodEvent(t.owner, "creeping", "creeping", obsession.name);
-    data.totalTimeCreeping += LIFE_TICK;
-    data.timeSpentAway = 0;
-    // The spend time objective ticks down here
-    if (data.attachedObsessedObj) data.attachedObsessedObj.timer -= LIFE_TICK;
-  },
-  speech(t, out) {
-    if (!obsessionOf(t).viewing) return;
-    const mood = moodOf(t.owner);
-    if (mood && mood.sanity >= SANITY_GREAT && socialInteraction(t.owner)) out.text = "";
-  },
-  lose(t) {
-    const antagonist = obsessionOf(t).antagonist;
-    if (antagonist?.trauma === t) antagonist.trauma = null;
-    t.owner.mind?.removeAntagDatum(ObsessedAntag);
-  },
-});
+    this.viewing = world.inView(owner, obsession, OBSESSION_VIEW_RANGE);
+    if (!this.viewing) return this.outOfView();
+    addMoodEvent(owner, "creeping", "creeping", obsession.name);
+    this.totalTimeCreeping += LIFE_TICK;
+    this.timeSpentAway = 0;
+    // If an objective needs to tick down, we can do that since traumas coexist with the antagonist datum
+    if (this.attachedObsessedObj) this.attachedObsessedObj.timer -= LIFE_TICK;
+  }
 
-/** on_hug() */
-world.events.on("hugged", (hugged: Mob, hugger: Mob) => {
-  if (!(hugger instanceof Human)) return;
-  const creeper = creeperOf(hugger.mind ?? null);
-  if (creeper?.trauma && obsessionOf(creeper.trauma).obsession === hugged) obsessionOf(creeper.trauma).obsessionHugCount++;
-});
+  /** out_of_view() */
+  private outOfView() {
+    this.timeSpentAway += LIFE_TICK;
+    addMoodEvent(this.owner, "creeping", this.timeSpentAway > TIME_AWAY_SEVERE ? "notcreepingsevere" : "notcreeping", this.obsession?.name);
+  }
+
+  override onLose(silent = false) {
+    super.onLose(silent);
+    // Off the datum first, so its removal doesn't cure this trauma a second time
+    if (this.antagonist?.trauma === this) this.antagonist.trauma = null;
+    this.owner!.mind?.removeAntagDatum(ObsessedAntag);
+  }
+
+  override handleSpeech(speech: SpeechArgs) {
+    if (!this.viewing) return;
+    const mood = moodOf(this.owner);
+    if (mood && mood.sanity >= SANITY_GREAT && socialInteraction(this.owner!)) speech.text = "";
+  }
+
+  override onHug(_hugger: Living, hugged: Living) {
+    if (hugged === this.obsession) this.obsessionHugCount++;
+  }
+}
+registerTrauma(OBSESSED_TRAUMA, ObsessedTrauma);
 
 // ---- the event ----
 

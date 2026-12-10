@@ -52,9 +52,9 @@ test("obsessed", async () => {
   const crush = human("Darling Dana", "Medical Doctor");
   const coworker = human("Coworker Cody", "Chemist");
   for (const p of players) if (p.mob === coworker) world.players.delete(p);
-  const t = gainTrauma(creep, "/datum/brain_trauma/special/obsessed")!;
+  const t: any = gainTrauma(creep, "/datum/brain_trauma/special/obsessed")!;
   assert.ok(t, "gained");
-  assert.equal(t.data.obsession, crush, "obsessed with the only other player");
+  assert.equal(t.obsession, crush, "obsessed with the only other player");
   assert.ok(said(creep, "sickening, raspy voice") && said(creep, "You are the Obsessed!"), "the voice, then the greeting");
   const antag: any = mindOf(creep).hasAntagDatum(O.ObsessedAntag);
   assert.ok(antag && antag.trauma === t, "linked to the trauma");
@@ -66,21 +66,21 @@ test("obsessed", async () => {
   // Time near them counts, for the objective and the round end
   const spend = antag.objectives.find((o: any) => o instanceof O.SpendTimeObjective);
   const before = spend?.timer;
-  for (let i = 0; i < 3; i++) world.events.emit("lifeEnvironment", creep, 2);
-  assert.ok(t.data.viewing, "watching them");
-  assert.equal(t.data.totalTimeCreeping, 60, "two seconds a tick");
+  for (let i = 0; i < 3; i++) t.onLife();
+  assert.ok(t.viewing, "watching them");
+  assert.equal(t.totalTimeCreeping, 60, "two seconds a tick");
   if (spend) assert.equal(spend.timer, before - 60, "the spend time objective ticks down");
   // Far away, the time away adds up instead
   const far = world.level(world.stationZ)!.turfs.find((x: any) => x && x.isType("/turf/open/floor") && !x.density && Math.abs(x.x - floor.x) > 20);
   creep.forceMove(far);
-  world.events.emit("lifeEnvironment", creep, 2);
-  assert.ok(!t.data.viewing && t.data.timeSpentAway === 20, "away from them");
+  t.onLife();
+  assert.ok(!t.viewing && t.timeSpentAway === 20, "away from them");
   creep.forceMove(floor);
 
   // Hugs on the obsession count
   world.events.emit("hugged", crush, creep);
   world.events.emit("hugged", coworker, creep);
-  assert.equal(t.data.obsessionHugCount, 1, "only hugs on them count");
+  assert.equal(t.obsessionHugCount, 1, "only hugs on them count");
 
   // The polaroid wants both of them in frame, with them alive
   const camera = world.spawn<any>("/obj/item/camera", null);
@@ -109,7 +109,7 @@ test("obsessed", async () => {
   }
 
   // Round end: time spent near them, and the result
-  t.data.totalTimeCreeping = 600;
+  t.totalTimeCreeping = 600;
   const report = antag.roundendReport();
   assert.ok(report.includes("spent a total of 1 minute being near Darling Dana"), "time creeping");
   assert.ok(antag.roundendReportHeader().includes("Someone became obsessed!"));

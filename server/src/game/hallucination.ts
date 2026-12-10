@@ -254,7 +254,7 @@ class DangerHal extends HalEffect {
 type HalFn = (t: Living) => unknown;
 
 /** chat: someone nearby says something, or the radio crackles */
-async function halChat(t: Living, forceRadio = false, specific?: string) {
+export async function halChat(t: Living, forceRadio = false, specific?: string) {
   const name = firstName(t);
   const speak = [halLine("suspicion"), halLine("conversation"), `${halLine("greetings")}${name}!`, halLine("getout"), halLine("weird"), halLine("didyouhearthat"), halLine("doubt"), halLine("aggressive"), `${halLine("help")}!!`, halLine("escape"), `I'm infected, ${halLine("infection_advice")}!`];
   const radio = [`${halLine("people")} is ${halLine("accusations")}!`, "Help!", `${halLine("threat")} in ${halLine("location")}${prob(50) ? "!" : "!!"}`, pick([`Where's ${name}?`, `Set ${name} to arrest!`]), `${pick(["C", "Ai, c", "Someone c", "Rec"])}all the shuttle!`, `AI ${pick(["rogue", "is dead"])}!!`];
@@ -270,15 +270,17 @@ async function halChat(t: Living, forceRadio = false, specific?: string) {
     person = pick(humans);
   }
   // As in the original, the lines are swapped: a nearby speaker gets the radio lines and the radio the spoken ones
+  // A specific message (a hypnotic phrase) is markup already, and isn't capitalized
   let chosen = specific ?? pick(isRadio ? speak : radio);
-  chosen = chosen.charAt(0).toUpperCase() + chosen.slice(1);
+  if (specific === undefined) chosen = chosen.charAt(0).toUpperCase() + chosen.slice(1);
   chosen = chosen.replace(/%TARGETNAME%/g, name);
+  const words = specific === undefined ? e(chosen) : chosen;
   const who = person!;
   // The speech bubble without runechat, the line over them with it (the radio too)
   if (!isRadio && t.client?.prefs.chatOnMap === false) flickSpeechBubble(who, "default0", [t]);
-  if (t.client && t.client.prefs.chatOnMap !== false) createChatMessage(t, who, () => chosen, who.speechSpan ? [who.speechSpan] : []);
-  if (isRadio) t.hearMessage(`<span class='radio'><span class='name'>[Common] ${e(who.realName || who.name)}</span> <span class='message'>says, "${e(chosen)}"</span></span>`, ChatType.Radio, null);
-  else t.hearMessage(`<span class='game say'><span class='name'>${e(who.name)}</span> <span class='message'>says, "${e(chosen)}"</span></span>`, ChatType.Say, who);
+  if (t.client && t.client.prefs.chatOnMap !== false) createChatMessage(t, who, () => chosen.replace(/<[^>]*>/g, ""), who.speechSpan ? [who.speechSpan] : []);
+  if (isRadio) t.hearMessage(`<span class='radio'><span class='name'>[Common] ${e(who.realName || who.name)}</span> <span class='message'>says, "${words}"</span></span>`, ChatType.Radio, null);
+  else t.hearMessage(`<span class='game say'><span class='name'>${e(who.name)}</span> <span class='message'>says, "${words}"</span></span>`, ChatType.Say, who);
 }
 
 /** message: a feeling, an itch, someone stashing contraband */

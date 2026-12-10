@@ -15,7 +15,7 @@ import { Human, Carbon } from "../mobs/human";
 import { Observer, transferMind, ghostOf } from "../mobs/observer";
 import { BrainMob } from "../mobs/brain";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
-import { type Trauma, traumaGained, traumaLost } from "./traumas";
+import { traumasOf, type BrainTrauma } from "./traumas";
 import { ProcessingSubsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
 
@@ -250,7 +250,7 @@ export class Brain extends Organ {
   /** decoy_override: a fake brain with no brain mob that pretends to have one (changelings, dullahans) */
   decoyOverride = false;
   /** The brain traumas this brain carries */
-  traumas: Trauma[] = [];
+  traumas: BrainTrauma[] = [];
 
   /** Insert(): the person in the brain takes over the body; its traumas come back */
   override onInsert(C: Human) {
@@ -263,9 +263,9 @@ export class Brain extends Organ {
       this.brainmob = null;
       B.qdel();
     }
-    for (const t of this.traumas) {
-      t.owner = C;
-      traumaGained(t, true);
+    for (const BT of [...this.traumas]) {
+      BT.owner = C;
+      BT.onGain();
     }
     C.updateIcon();
   }
@@ -273,7 +273,10 @@ export class Brain extends Organ {
   /** Remove(): the traumas go quiet and the person comes out with the brain */
   override onRemove(C: Human, noIdTransfer = false) {
     this.damage = C.brainLoss;
-    for (const t of this.traumas) traumaLost(t, true);
+    for (const BT of [...this.traumas]) {
+      BT.onLose(true);
+      BT.owner = null;
+    }
     if (!this.destroyed && !noIdTransfer) this.transferIdentity(C);
     C.updateIcon();
   }
@@ -376,7 +379,7 @@ export class Brain extends Organ {
   override destroy() {
     this.brainmob?.qdel();
     this.brainmob = null;
-    this.traumas = [];
+    for (const BT of [...this.traumas]) BT.qdel();
     super.destroy();
   }
 
@@ -478,6 +481,14 @@ export function handleOrgans(C: Carbon) {
   for (const O of organs(C)) O.onLife();
 }
 Carbon.handleOrgansHook = handleOrgans;
+/** handle_brain_damage(): each trauma's on_life() */
+Carbon.handleBrainDamageHook = (C: Carbon) => {
+  for (const BT of [...traumasOf(C)]) if (!BT.destroyed) BT.onLife();
+};
+/** carbon/death(): each trauma's on_death() */
+Carbon.traumasOnDeathHook = (C: Carbon) => {
+  for (const BT of [...traumasOf(C)]) if (!BT.destroyed) BT.onDeath();
+};
 
 // ---- species/regenerate_organs() ----
 const NOBLOOD = () => define<number>("NOBLOOD") ?? 6;

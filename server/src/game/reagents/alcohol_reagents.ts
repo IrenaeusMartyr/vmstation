@@ -14,7 +14,7 @@ import { canHeartattack, undergoingCardiacArrest, setHeartattack } from "../medi
 import { Paper, Book } from "../items/paperwork";
 import { surgeriesOf } from "../medical/surgery";
 import { adjustOrganLoss, getOrgan, removeOrgan } from "../medical/organs";
-import { gainTrauma, cureTrauma, TRAUMA_RESILIENCE_BASIC, TRAUMA_RESILIENCE_ABSOLUTE, type Trauma } from "../medical/traumas";
+import { gainTrauma, cureTrauma, TRAUMA_RESILIENCE_BASIC, TRAUMA_RESILIENCE_ABSOLUTE, type BrainTrauma } from "../medical/traumas";
 import { forceContractDisease, makeDisease } from "../disease/disease";
 import type { Living } from "../mobs/living";
 import { Carbon, Human, BLOOD_VOLUME_NORMAL } from "../mobs/human";
@@ -391,7 +391,7 @@ registerReagent(ToxinsSpecialReagent);
 class BeepskySmashReagent extends EthanolReagent {
   override type = "/datum/reagent/consumable/ethanol/beepsky_smash";
   /** The imaginary securitron chasing anyone who isn't security */
-  B: Trauma | null = null;
+  B: BrainTrauma | null = null;
 
   override onMobMetabolize(M: Living): void {
     if (M.hasTrait(Trait.AlcoholTolerance)) {

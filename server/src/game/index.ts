@@ -271,6 +271,8 @@ import "./medical/internal_organs/eyes";
 import "./medical/internal_organs/tail";
 import "./medical/internal_organs/vocal_cords";
 import "./medical/traumas";
+import "./medical/traumas_mild";
+import "./medical/traumas_severe";
 import "./status_effects";
 import "./effects/love_heart";
 import "./mining/regenerative_core";

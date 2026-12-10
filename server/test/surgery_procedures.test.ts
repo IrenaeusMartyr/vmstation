@@ -85,7 +85,7 @@ test("surgery procedures", async () => {
   comp.syncSurgeries();
   const T = (await import("../src/game/medical/traumas")) as any;
   await run(pat, "Pacification", "head", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery"]);
-  assert.ok(T.traumasOf(pat).some((t: any) => t.path === "/datum/brain_trauma/severe/pacifism"), "pacified");
+  assert.ok(T.traumasOf(pat).some((t: any) => t.type === "/datum/brain_trauma/severe/pacifism"), "pacified");
 
   pat.ckey = "brainwash_test";
   (await import("../src/game/mind")).mindOf(pat);

@@ -437,6 +437,7 @@ export class Carbon extends Living {
     this.losebreath = 0;
     if (!gibbed) this.emote("deathgasp", false);
     super.death(gibbed);
+    Carbon.traumasOnDeathHook?.(this);
   }
   override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
     const C = this as unknown as Human;
@@ -668,6 +669,10 @@ export class Carbon extends Living {
   }
   /** handle_organs(): set by medical/organs.ts */
   static handleOrgansHook: ((C: Carbon) => void) | null = null;
+  /** handle_brain_damage(): each brain trauma's on_life(), set by medical/traumas.ts */
+  static handleBrainDamageHook: ((C: Carbon) => void) | null = null;
+  /** Each brain trauma's on_death(), set by medical/traumas.ts */
+  static traumasOnDeathHook: ((C: Carbon) => void) | null = null;
   /** Set by antag/changeling.ts: handle_changeling() */
   static handleChangelingHook: ((c: Carbon, seconds: number) => void) | null = null;
   /** The carbon's ears, set by medical/internal_organs/ears.ts: deafness is theirs */
@@ -751,6 +756,7 @@ export class Carbon extends Living {
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleOrgansHook?.(this);
     super.life(seconds);
     if (this.destroyed) return;
+    if (!inStasis && this.stat !== Stat.Dead) Carbon.handleBrainDamageHook?.(this);
     if (this.stat === Stat.Dead) loadCorpseRot(this);
     // handle_changeling(): a changeling's chemicals come back, dead or alive
     Carbon.handleChangelingHook?.(this, seconds);

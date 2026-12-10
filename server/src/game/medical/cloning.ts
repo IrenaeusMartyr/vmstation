@@ -20,7 +20,8 @@ import { POSITIVE, NEGATIVE, MINOR_NEGATIVE, RACEMUT, badMutations, notGoodMutat
 import { DataDisk, type BufferSlot } from "../genetics/console";
 import { Organ, ORGAN_FROZEN, ORGAN_VITAL, organs } from "./organs";
 import type { Bodypart } from "../mobs/bodyparts";
-import { traumasOf, gainTrauma, type Trauma } from "./traumas";
+import { traumasOf, gainTrauma, type BrainTrauma } from "./traumas";
+import { Brain } from "./organs";
 import { quirksCloneData, cloneQuirk } from "../quirks";
 import { HealthImplant } from "../items/implants";
 import type { EncryptionKey, Radio } from "../radio";
@@ -32,7 +33,6 @@ import { damnationTypeOf, isHellbound } from "../antag/devil";
 import { gameOptions } from "../gamemodes/game_options";
 import { minds, type Mind } from "../mind";
 import { roundstartRaces } from "../mobs/species";
-import { resolvedVars } from "../../engine/typetree";
 import { link } from "../computers/programs";
 import { prompts } from "../input";
 import { pollGhostCandidates } from "../ghost_poll";
@@ -76,7 +76,7 @@ export interface CloneFields {
   factions: string[];
   /** Quirk name to its clone_data() */
   quirks: Map<string, unknown>;
-  traumas: Trauma[];
+  traumas: BrainTrauma[];
   bank_account: Account | null;
   mindref: Mind | null;
   last_death: number;
@@ -216,7 +216,7 @@ export class ClonePod extends Machinery {
   }
 
   /** growclone(): a body for the record, the mind put in it (unless it's to be empty) */
-  growClone(clonename: string, ui: string, mutationIndex: Map<string, string>, mindref: Mind | null, lastDeath: number, mrace: string, features: Record<string, string>, factions: string[], quirks: Map<string, unknown>, insurance: Account | null, traumas: Trauma[], empty: boolean): CloningResult {
+  growClone(clonename: string, ui: string, mutationIndex: Map<string, string>, mindref: Mind | null, lastDeath: number, mrace: string, features: Record<string, string>, factions: string[], quirks: Map<string, unknown>, insurance: Account | null, traumas: BrainTrauma[], empty: boolean): CloningResult {
     if (this.panelOpen) return CloningResult.None;
     if (this.mess || this.attempting) return CloningResult.None;
     if (!empty) {
@@ -261,8 +261,8 @@ export class ClonePod extends Machinery {
     for (const f of factions) if (!H.faction.includes(f)) H.faction.push(f);
     for (const [name, data] of quirks) cloneQuirk(H, name, data);
     for (const BT of traumas) {
-      const cloned = traumaOnClone(BT);
-      if (cloned) gainTrauma(H, cloned.path, BT.resilience, cloned.data);
+      const clonedTrauma = BT.onClone();
+      if (clonedTrauma) gainTrauma(H, clonedTrauma, BT.resilience);
     }
     setClonedAppearance(H);
     H.suiciding = false;
@@ -635,15 +635,6 @@ export class ExperimentalClonePod extends ClonePod {
     H.suiciding = false;
     this.attempting = false;
   }
-}
-
-/** on_clone(): a clonable trauma comes back new; a phobia keeps what it fears */
-function traumaOnClone(BT: Trauma): { path: string; data: Record<string, unknown> } | null {
-  if (resolvedClonable(BT.path) === false) return null;
-  return { path: BT.path, data: BT.path.startsWith("/datum/brain_trauma/mild/phobia") ? { type: BT.data.type } : {} };
-}
-function resolvedClonable(path: string) {
-  return (resolvedVars(path) as { clonable?: boolean }).clonable;
 }
 
 /** set_cloned_appearance(): bedhead, a full beard (or none) and no underwear */
@@ -1168,7 +1159,8 @@ export class CloningConsole extends Computer implements UIHost {
         features: dna.features,
         factions: (L as Living & { faction?: string[] }).faction ?? [],
         quirks: L instanceof Human ? quirksCloneData(L) : new Map(),
-        traumas: L instanceof Human ? traumasOf(L) : ((L as Living & { traumas?: Trauma[] }).traumas ?? []),
+        // get_traumas(): the brain's own list, so the record follows it
+        traumas: L instanceof Carbon ? traumasOf(L) : L.loc instanceof Brain ? L.loc.traumas : [],
         bank_account: bankAccount,
         mindref: L.mind,
         last_death: L.stat === Stat.Dead ? L.mind?.lastDeath ?? -1 : -1,

@@ -9,8 +9,8 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
-import { Human } from "../mobs/human";
-import { gainTrauma, cureTrauma, TRAUMA_RESILIENCE_MAGIC, type Trauma } from "../medical/traumas";
+import { Carbon, Human } from "../mobs/human";
+import { gainTrauma, newTrauma, TRAUMA_RESILIENCE_MAGIC, type BrainTrauma } from "../medical/traumas";
 import { pick } from "../util";
 
 /** ITEM_SLOT_* bits */
@@ -120,7 +120,7 @@ export class FoilHat extends Item {
     return r;
   }
   warped = false;
-  paranoia: Trauma | null = null;
+  private paranoia: BrainTrauma | null = null;
   override initialize() {
     super.initialize();
     if (!this.warped) addAntiMagic(this, false, false, true, ITEM_SLOT.HEAD, 6, true, undefined, () => this.warpUp());
@@ -128,17 +128,18 @@ export class FoilHat extends Item {
   }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot !== "head" || this.warped || !(user instanceof Human)) return;
-    if (this.paranoia) cureTrauma(this.paranoia, true);
-    this.paranoia = gainTrauma(user, "/datum/brain_trauma/mild/phobia/conspiracies", TRAUMA_RESILIENCE_MAGIC, { clonable: false });
+    if (slot !== "head" || this.warped || !(user instanceof Carbon)) return;
+    this.paranoia?.qdel();
+    const paranoia = newTrauma("/datum/brain_trauma/mild/phobia/conspiracies");
+    paranoia.clonable = false;
+    this.paranoia = paranoia;
+    gainTrauma(user, paranoia, TRAUMA_RESILIENCE_MAGIC);
     user.toChat("<span class='warning'>As you don the foiled hat, an entire world of conspiracy theories and seemingly insane ideas suddenly rush into your mind. What you once thought unbelievable suddenly seems.. undeniable. Everything is connected and nothing happens just by accident. You know too much and now they're out to get you. </span>");
   }
   override dropped(user: Mob) {
     super.dropped(user);
-    if (this.paranoia) {
-      cureTrauma(this.paranoia, true);
-      this.paranoia = null;
-    }
+    this.paranoia?.qdel();
+    this.paranoia = null;
   }
   /** Taking it off your own head: they would get into your mind */
   override attackHand(user: Mob) {
@@ -154,7 +155,7 @@ export class FoilHat extends Item {
     this.warped = true;
     const target = this.loc;
     if (!(target instanceof Human) || !this.paranoia || target.slots.head !== this) return;
-    cureTrauma(this.paranoia, true);
+    this.paranoia.qdel();
     this.paranoia = null;
     if (target.unconsciousUntil <= Date.now()) target.toChat("<span class='warning'>Your zealous conspirationism rapidly dissipates as the donned hat warps up into a ruined mess. All those theories starting to sound like nothing but a ridicolous fanfare.</span>");
   }

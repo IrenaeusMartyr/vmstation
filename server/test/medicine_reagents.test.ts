@@ -114,9 +114,9 @@ test("medicine reagents", async () => {
   const weak = human();
   weak.reagents.add("/datum/reagent/medicine/oxalizid", 30);
   tick(weak);
-  assert.ok(traumasOf(weak).some((t: any) => t.path === "/datum/brain_trauma/mild/muscle_weakness"), "muscle weakness");
+  assert.ok(traumasOf(weak).some((t: any) => t.type === "/datum/brain_trauma/mild/muscle_weakness"), "muscle weakness");
   weak.reagents.delReagent("/datum/reagent/medicine/oxalizid");
-  assert.ok(!traumasOf(weak).some((t: any) => t.path === "/datum/brain_trauma/mild/muscle_weakness"), "cured with it");
+  assert.ok(!traumasOf(weak).some((t: any) => t.type === "/datum/brain_trauma/mild/muscle_weakness"), "cured with it");
 
   // Antihol sobers you up and takes the booze out; insulin takes the sugar out
   const drunk = human();

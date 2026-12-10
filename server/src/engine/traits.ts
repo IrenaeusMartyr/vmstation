@@ -8,6 +8,8 @@ export enum Trait {
   NoDeath = "nodeath",
   NoCritDamage = "nocritdamage",
   NoSoftCrit = "nosoftcrit",
+  /** TRAIT_NOHARDCRIT: stays awake past full crit */
+  NoHardCrit = "nohardcrit",
   DeathComa = "deathcoma",
   Fasting = "fasting",
   /** TRAIT_AGEUSIA: tastes nothing */

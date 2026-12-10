@@ -17,7 +17,7 @@ import { T0C } from "../atmos/gas";
 import { diseasesOf, forceContractDisease, makeDisease, DISEASE_SEVERITY_POSITIVE } from "../disease/disease";
 import { restoreEars } from "../medical/internal_organs/ears";
 import { surgeriesOf } from "../medical/surgery";
-import { gainTrauma, cureTrauma, cureTraumaType, cureAllTraumas, TRAUMA_RESILIENCE_BASIC, TRAUMA_RESILIENCE_MAGIC, TRAUMA_RESILIENCE_ABSOLUTE, type Trauma } from "../medical/traumas";
+import { gainTrauma, cureTrauma, cureTraumaType, cureAllTraumas, TRAUMA_RESILIENCE_BASIC, TRAUMA_RESILIENCE_MAGIC, TRAUMA_RESILIENCE_ABSOLUTE, type BrainTrauma } from "../medical/traumas";
 import { prob, rand, pick } from "../util";
 import { ToxinReagent } from "./toxin_reagents";
 import { DrugReagent } from "./drug_reagents";
@@ -1520,7 +1520,7 @@ registerReagent(ThializidReagent);
 class OxalizidReagent extends MedicineReagent {
   override type = "/datum/reagent/medicine/oxalizid";
   /** The muscle weakness it gives on overdose */
-  U: Trauma | null = null;
+  U: BrainTrauma | null = null;
 
   override onMobLife(M: Carbon): void {
     adjustOrganLoss(M, "liver", 0.1);

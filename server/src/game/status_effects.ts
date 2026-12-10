@@ -218,7 +218,7 @@ world.events.on("modifyHeard", (m: Mob, speaker: Mob, out: { text: string }) => 
   // cure_trauma_type(hypnosis) then gain_trauma(hypnosis, phrase) a second later
   if (m instanceof Human) {
     cureTraumaType(m, "/datum/brain_trauma/hypnosis", 2);
-    m.addTimer(() => void gainTrauma(m as Human, "/datum/brain_trauma/hypnosis", 2, { phrase: text }), 10);
+    m.addTimer(() => void gainTrauma(m as Human, "/datum/brain_trauma/hypnosis", 2, text), 10);
   }
   m.addTimer(() => m.stun(60), 15);
 });
@@ -504,3 +504,4 @@ defineStackingStatus({
     if (T) world.playSound(T, "desceration", 100, true, -1);
   },
 });
+

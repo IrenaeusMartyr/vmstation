@@ -36,12 +36,12 @@ test("status effects", async () => {
   world.events.emit("modifyHeard", h, user, out);
   assert.ok(!S.hasStatus(h, "trance"), "trance ends on hearing");
   await new Promise((r) => setTimeout(r, 1200));
-  const hyp = T.traumasOf(h).find((x: any) => x.path === "/datum/brain_trauma/hypnosis");
-  assert.ok(hyp && hyp.data.phrase === "obey the clown");
-  assert.equal(h.hypnosis, "obey the clown");
-  assert.ok(h.hudData().alerts.some((a: any) => a.id === "hypnosis"));
-  world.events.emit("cureTraumas", h, 2);
-  assert.equal(h.hypnosis, undefined, "brain surgery clears it");
+  const hyp: any = T.traumasOf(h).find((x: any) => x.type === "/datum/brain_trauma/hypnosis");
+  assert.ok(hyp && hyp.hypnoticPhrase === "obey the clown");
+  assert.ok(h.hudData().alerts.some((a: any) => a.id === "hypnosis" && a.desc.includes("obey the clown")));
+  T.cureAllTraumas(h, 2);
+  assert.ok(!T.traumasOf(h).includes(hyp), "brain surgery clears it");
+  assert.ok(!h.hudData().alerts.some((a: any) => a.id === "hypnosis"));
 
   // legion: dies, drops a regenerative core; the core heals
   const legion = world.spawn<any>("/mob/living/simple_animal/hostile/asteroid/hivelord/legion", t);

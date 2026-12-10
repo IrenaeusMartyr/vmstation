@@ -893,12 +893,10 @@ export function hear(M: Mob, speaker: Atom, language: string | null, raw: string
   // Map text, before the message is changed for the chat
   if (seesRunechat(M, speaker)) createChatMessage(M, speaker, (source) => langTreat(M, source, language, raw, spans, mode, true), spans);
   let heard = raw;
-  // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears
-  if (M !== speaker) {
-    const out = { text: heard };
-    world.events.emit("modifyHeard", M, speaker, out);
-    heard = out.text;
-  }
+  // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears, their own words included
+  const out = { text: heard };
+  world.events.emit("modifyHeard", M, speaker, out);
+  heard = out.text;
   (M as Mob & { heardSpeech?(s: Atom, t: string, l: string | null, radioFreq: number): void }).heardSpeech?.(speaker, raw, language, radioFreq);
   // the listeners whose Hear() keeps the whole message as they'd have seen it (slimes)
   const composed = M as Mob & { heardMessage?(message: string, s: Atom, radioFreq: number): void };

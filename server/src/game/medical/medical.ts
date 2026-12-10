@@ -90,7 +90,7 @@ export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, ad
   }
   if (!(M instanceof Carbon) || !getOrgan(M, "brain")) say("\t<span class='alert'>Subject lacks a brain.</span>");
   if (M instanceof Carbon) {
-    const traumas = M instanceof Human ? traumasOf(M) : [];
+    const traumas = traumasOf(M);
     if (traumas.length) {
       const traumaText = traumas.map((B) => {
         let desc = "";
