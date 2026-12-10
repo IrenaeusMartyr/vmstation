@@ -2,6 +2,7 @@
 // the leaper hopping about to spit venom bubbles and belly flopping onto the stunned, the mook warming up to slash or
 // leap with its hatchet, and the seedling rooted in place firing volleys of solar energy or charging a solar beam at
 // anyone far enough away, which hurting it interrupts
+import { BulletAct } from "../../../engine/atom";
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
 import { Stat } from "../../../engine/mob";
@@ -97,13 +98,14 @@ export class MegaArachnid extends JungleMob {
 /** /obj/item/projectile/mega_arachnid: the flesh snare, leaving fleshy restraints where it hits a carbon */
 export class MegaArachnidSnare extends Projectile {
   override type = "/obj/item/projectile/mega_arachnid";
-  override onHit(target: Atom) {
-    if (target instanceof Carbon) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    if (target instanceof Carbon && blocked < 100) {
       // The restraints are never armed, so crossing them does nothing (as in the original)
       const B = world.spawn<Obj>("/obj/item/restraints/legcuffs/beartrap/mega_arachnid", target.getTurf());
       B.crossed(target, null);
     }
-    super.onHit(target);
+    super.onHit(target, blocked);
+    return false;
   }
 }
 
@@ -295,10 +297,10 @@ function leaperVenom(L: Living) {
 /** /obj/item/projectile/leaper: the venom bubble, leaving a floating bubble where it runs out */
 export class LeaperBubbleShot extends Projectile {
   override type = "/obj/item/projectile/leaper";
-  override onHit(target: Atom) {
-    super.onHit(target);
-    world.spawn("/obj/effect/temp_visual/leaper_projectile_impact", target.getTurf());
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    super.onHit(target, blocked);
     if (target instanceof Living) leaperVenom(target);
+    return false;
   }
   override onRange() {
     const T = this.getTurf();

@@ -2,6 +2,7 @@
 // basilisk,hivelord}.dm: mining mobs shrug off thrown junk and weak energy shots, goliaths snare you with
 // tentacles from under the rock, watchers freeze (or scorch) you from range, hivelords keep their distance and
 // spit broods, and legion skulls burrow into anyone lying helpless nearby and get up wearing them
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
 import { ColourPriority, escapeHtml } from "../../engine/atom";
@@ -18,7 +19,7 @@ import { AIStatus, HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Mineral } from "../turfs/turfs";
-import type { Projectile } from "../combat/weapons";
+import { TempProjectile, type Projectile } from "../combat/weapons";
 import { CARDINALS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 import { Udder } from "../mobs/animals/farm";
@@ -32,6 +33,16 @@ const e = escapeHtml;
 /** /mob/living/simple_animal/hostile/asteroid */
 export class AsteroidMob extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/asteroid";
+  /** bullet_act(): reduces damage from most projectiles to curb off-screen kills (and returns nothing) */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (!this.stat) this.aggro();
+    if (P.damage < 30 && P.damageType !== "brute") {
+      P.damage = P.damage / 3;
+      this.visibleMessage(`<span class='danger'>${e(P.name)} has a reduced effect on ${e(this.name)}!</span>`);
+    }
+    super.bulletAct(P, defZone);
+    return false;
+  }
   override death(gibbed = false) {
     SSblackbox.recordFeedback(FeedbackType.Tally, "mobs_killed_mining", 1, this.type);
     super.death(gibbed);
@@ -65,16 +76,6 @@ export class AsteroidMob extends HostileAnimal {
     return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 }
-// bullet_act(): weak energy and burn shots barely tickle them, to curb off-screen kills
-world.events.on("mobProjectileHit", (m: Living, p: Projectile) => {
-  if (!(m instanceof AsteroidMob)) return;
-  if (m.stat === Stat.Conscious) m.aggro();
-  if (p.damage < 30 && p.damageType !== "brute") {
-    p.damage /= 3;
-    m.visibleMessage(`<span class='danger'>${e(p.name)} has a reduced effect on ${e(m.name)}!</span>`);
-  }
-});
-
 // ---- goliaths ----
 export class Goliath extends AsteroidMob {
   override type = "/mob/living/simple_animal/hostile/asteroid/goliath";
@@ -226,16 +227,6 @@ export class Basilisk extends AsteroidMob {
     else this.adjustBruteLoss(severity === 2 ? 140 : 110);
   }
 }
-// The winged watchers' stares: magmawing sets you alight, icewing freezes you in place
-world.events.on("projectileHitMob", (p: Projectile, m: Living) => {
-  if (p.isType("/obj/item/projectile/temp/basilisk/magmawing")) {
-    m.adjustFireStacks(0.1);
-    m.igniteMob();
-  } else if (p.isType("/obj/item/projectile/temp/basilisk/icewing")) {
-    world.events.emit("applyStatus", m, "freon_watcher");
-  }
-});
-
 // ---- hivelords and legions ----
 export class Hivelord extends AsteroidMob {
   override type = "/mob/living/simple_animal/hostile/asteroid/hivelord";
@@ -348,6 +339,10 @@ registerType("/mob/living/simple_animal/hostile/asteroid/hivelordbrood", Hivelor
 const GRUB_ORES = ["/obj/item/stack/ore/diamond", "/obj/item/stack/ore/gold", "/obj/item/stack/ore/silver", "/obj/item/stack/ore/uranium"];
 export class Goldgrub extends AsteroidMob {
   override type = "/mob/living/simple_animal/hostile/asteroid/goldgrub";
+  override bulletAct(P: Projectile): BulletAct | false {
+    this.visibleMessage(`<span class='danger'>The ${e(P.name)} was repelled by ${e(this.name)}'s girth!</span>`);
+    return BulletAct.Block;
+  }
   chaseTime = 100;
   willBurrow = true;
   /** What it has swallowed, coughed up when it dies */
@@ -403,15 +398,6 @@ export class Goldgrub extends AsteroidMob {
     return super.adjustHealth(amount, update, forced);
   }
 }
-// Bullets are repelled by its girth
-world.events.on("mobProjectileHit", (m: Living, p: Projectile) => {
-  if (!(m instanceof Goldgrub)) return;
-  m.visibleMessage(`<span class='danger'>The ${e(p.name)} was repelled by ${e(m.name)}'s girth!</span>`);
-  p.nodamage = true;
-  p.damage = 0;
-  p.stun = p.knockdown = p.paralyze = p.stamina = 0;
-});
-
 // ---- gutlunches: lavaland's scavengers, milked by ashwalkers ----
 class NutrientSac extends Udder {
   constructor() {
@@ -524,3 +510,28 @@ registerType("/mob/living/simple_animal/hostile/asteroid/gutlunch", Gutlunch);
 registerType("/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck", Gubbuck);
 registerType("/mob/living/simple_animal/hostile/asteroid/gutlunch/guthen", Guthen);
 registerType("/mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch", Grublunch);
+
+/** /obj/item/projectile/temp/basilisk/magmawing: the scorching blast sets you alight */
+export class MagmawingBlast extends TempProjectile {
+  override type = "/obj/item/projectile/temp/basilisk/magmawing";
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (r && target instanceof Living) {
+      target.adjustFireStacks(0.1);
+      target.igniteMob();
+    }
+    return r;
+  }
+}
+/** /obj/item/projectile/temp/basilisk/icewing: freezes you in place */
+export class IcewingBlast extends TempProjectile {
+  override type = "/obj/item/projectile/temp/basilisk/icewing";
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (r && target instanceof Living) world.events.emit("applyStatus", target, "freon_watcher");
+    return r;
+  }
+}
+registerType("/obj/item/projectile/temp/basilisk", TempProjectile);
+registerType("/obj/item/projectile/temp/basilisk/magmawing", MagmawingBlast);
+registerType("/obj/item/projectile/temp/basilisk/icewing", IcewingBlast);

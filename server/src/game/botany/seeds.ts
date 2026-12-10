@@ -3,6 +3,8 @@
 // potency, weed rate and chance) and a list of genes: one core gene per stat, reagent genes for what the produce
 // contains, and trait genes that change how the produce behaves (glowing, slipping, squashing and so on).
 // The gene behaviours that act on produce call into botany/grown.ts through the GrownLike interface.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -425,12 +427,16 @@ export class Seed extends Item {
     this.adjustWeedChance(rand(-wcmut, wcmut));
     if (prob(traitmut)) this.addRandomTraits(1, 1);
   }
-  /** bullet_act(): the somatoray's yield mode, with diminishing returns */
-  florayield() {
-    const tray = this.loc as Atom & { rating?: number } | null;
-    const rating = tray?.isType?.("/obj/machinery/hydroponics") ? Number(tray.rating ?? 1) : 1;
+  /** bullet_act(): works with the Somatoray to modify plant variables; the yield mode has diminishing returns */
+  override bulletAct(proj: Projectile, defZone: string | null = null): BulletAct | false {
+    if (!proj.isType("/obj/item/projectile/energy/florayield")) return super.bulletAct(proj, defZone);
+    const tray = this.loc as (Atom & { rating?: number }) | null;
+    const rating = tray?.isType("/obj/machinery/hydroponics") ? Number(tray.rating ?? 1) : 1;
+    // Oh god don't divide by zero you'll doom us all
     if (this.yield === 0) this.adjustYield(1 * rating);
+    // This formula gives you diminishing returns based on yield. 100% with 1 yield, decreasing to 25%, 11%, 6, 4, 2...
     else if (prob((1 / (this.yield * this.yield)) * 100)) this.adjustYield(1 * rating);
+    return false;
   }
 
   // ---- harvest ----

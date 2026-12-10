@@ -502,14 +502,6 @@ export function getAlienType(path: string): Living | null {
   return null;
 }
 
-// The neurotoxin spit: no damage or paralysis on aliens
-world.events.on("mobProjectileHit", (target: Atom, P: Atom & { paralyze: number; nodamage: boolean }) => {
-  if (P.isType("/obj/item/projectile/bullet/neurotoxin") && isAlien(target)) {
-    P.paralyze = 0;
-    P.nodamage = true;
-  }
-});
-
 registerType("/obj/structure/alien", AlienStructure);
 registerType("/obj/structure/alien/gelpod", Gelpod);
 registerType("/obj/structure/alien/resin", Resin);

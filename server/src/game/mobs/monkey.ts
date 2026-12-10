@@ -2,6 +2,8 @@
 // mischief (picking things up, snatching them out of people's hands), and remember who hurt them. An angry
 // monkey screeches, recruits its friends, grabs the best weapon it can find, disarms or mauls its attacker,
 // and runs away when it's badly hurt. Aggressive monkeys (jungle fever) go after everyone
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Intent, CLICK_CD_BREAKOUT, type Mob } from "../../engine/mob";
@@ -23,6 +25,15 @@ const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+  /** bullet_act(): a beam or bullet that does real harm, and it can take, sets it on whoever fired */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (P.isType("/obj/item/projectile/beam") || P.isType("/obj/item/projectile/bullet")) {
+      if (P.damageType === "fire" || P.damageType === "brute") {
+        if (!P.nodamage && P.damage < this.health && P.firer instanceof Living) this.retaliate(P.firer);
+      }
+    }
+    return super.bulletAct(P, defZone);
+  }
   /** can_equip(): an empty hand takes anything */
   override canEquip(_item: Item, slot: string): boolean {
     return slot === "hands" && this.held.includes(null);

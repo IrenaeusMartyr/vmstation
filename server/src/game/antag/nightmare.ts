@@ -188,8 +188,8 @@ export class ShadowPhase extends Obj {
   }
   override exAct() {}
   /** bullet_act(): BULLET_ACT_FORCE_PIERCE */
-  override bulletAct() {
-    return false;
+  override bulletAct(): BulletAct | false {
+    return BulletAct.ForcePierce;
   }
 }
 

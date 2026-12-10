@@ -5,7 +5,7 @@
 // can be used on yourself, with consequences. The bolts: death, resurrection, teleportation, safety, door creation,
 // change (the wabbajack), animation (objects come to life), the spellblade's cutting energy, arcane barrage, the
 // locker bolt, flying, fetching, sapping, antimagic, necropotence, lightning and fireballs. Anti-magic stops all of
-// them (medical/traumas_magic.ts blocks the hit)
+// them, each bolt checking for itself as it lands
 import { getPolicy, PolicyKeyword } from "../policy";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -17,6 +17,14 @@ import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
+import { BulletAct } from "../../engine/atom";
+import { globalProc } from "../../engine/datum";
+import { dirTo } from "@vmstation/shared";
+import { angle2dir } from "../power/solar";
+import { regenerateLimbs } from "../mobs/bodyparts";
+import { grabGhost } from "../mobs/observer";
+import { hasSoul, setSoul } from "../souls";
+import { getEdgeTargetTurf } from "../util";
 import { Gun, Projectile, fireProjectile, BallisticGun, EnergyGun, projectilePathOf } from "./weapons";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import type { Statue } from "../mobs/animals/hostiles";
@@ -232,116 +240,199 @@ export class FireballWand extends Wand {
   override type = "/obj/item/gun/magic/wand/fireball";
   override zapSelf(user: Mob) {
     super.zapSelf(user);
-    explosion(user.getTurf(), -1, 0, 2, 3);
-    flames(user.getTurf(), 2);
+    explosion(user.loc, -1, 0, 2, 3, false, false, 2);
     this.charges--;
   }
-}
-function flames(t: Turf | null, range: number) {
-  if (!t || range <= 0) return;
-  for (const n of world.turfsInRange(t, range)) if (!n.density && typeExists("/obj/effect/hotspot")) world.spawn("/obj/effect/hotspot", n);
 }
 
 // ---- the bolts ----
 export class MagicBolt extends Projectile {
   override type = "/obj/item/projectile/magic";
 }
+/** "[src] vanishes on contact with [target]!" */
+function vanishes(bolt: Projectile, M: Atom, verb = "vanishes") {
+  M.visibleMessage(`<span class='warning'>${e(bolt.name)} ${verb} on contact with ${e(M.name)}!</span>`);
+}
 export class DeathBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/death";
-  override onHit(target: Atom) {
-    if (target instanceof Living) target.death();
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Mob) {
+      if (antiMagicCheck(target)) {
+        vanishes(this, target);
+        return BulletAct.Block;
+      }
+      target.death();
+    }
+    return r;
   }
 }
 export class ResurrectionBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/resurrection";
-  override onHit(target: Atom) {
-    if (!(target instanceof Living)) return;
-    const wasDead = target.stat === Stat.Dead;
-    target.revive(true);
-    if (wasDead && target.stat !== Stat.Dead) {
-      // Even suicides come back
-      const ghost = [...world.players].find((p) => p.mob instanceof Observer && (p.mob as Observer & { origBody?: Mob }).origBody === target);
-      ghost?.setMob(target);
-      target.toChat("<span class='notice'>You rise with a start, you're alive!!!</span>");
-    } else target.toChat("<span class='notice'>You feel great!</span>");
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Living) {
+      const hell = { hellbound: false };
+      world.events.emit("hellboundCheck", target, hell);
+      if (hell.hellbound) return BulletAct.Block;
+      if (antiMagicCheck(target)) {
+        vanishes(this, target);
+        return BulletAct.Block;
+      }
+      if (target instanceof Carbon) {
+        regenerateLimbs(target);
+        target.regenerateOrgans();
+      }
+      const wasDead = target.stat === Stat.Dead;
+      target.revive(true);
+      if (wasDead && target.stat !== Stat.Dead) {
+        // even suicides
+        grabGhost(target);
+        target.toChat("<span class='notice'>You rise with a start, you're alive!!!</span>");
+      } else if (target.stat !== Stat.Dead) target.toChat("<span class='notice'>You feel great!</span>");
+    }
+    return r;
   }
 }
 export class TeleportBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/teleport";
-  override onHit(target: Atom) {
-    const t = target.isTurf() ? target : target.getTurf();
-    if (!t) return;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Mob && antiMagicCheck(target)) {
+      vanishes(this, target, "fizzles");
+      return BulletAct.Block;
+    }
     let teleammount = 0;
-    for (const stuff of [...t.contents] as Movable[]) {
-      if (stuff.anchored || !stuff.loc || stuff instanceof Observer || stuff === (this as Movable) || !stuff.forceMove) continue;
+    const teleloc = target.isTurf() ? target : target.loc;
+    for (const stuff of [...(teleloc?.contents ?? [])] as Movable[]) {
+      if (stuff.anchored || !stuff.loc || stuff instanceof Observer) continue;
       if (doTeleport(stuff, stuff, { precision: 10, channel: TELEPORT_CHANNEL_MAGIC })) {
         teleammount++;
         // Smoke drops off if a lot of stuff is moved for the sake of sanity
         new SmokeSpread().setUp(Math.max(4 - teleammount, 0), stuff.loc).start();
       }
     }
+    return r;
   }
 }
 export class SafetyBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/safety";
-  override onHit(target: Atom) {
-    if (target.isTurf() || !(target as Movable).forceMove) return;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Mob && antiMagicCheck(target)) {
+      vanishes(this, target, "fizzles");
+      return BulletAct.Block;
+    }
+    if (target.isTurf()) return BulletAct.Hit;
     const origin = target.getTurf();
     const destination = findSafeTurf();
     if (destination && doTeleport(target as Movable, destination, { channel: TELEPORT_CHANNEL_MAGIC })) {
-      for (const t of [origin, destination]) {
-        new SmokeSpread().setUp(0, t).start();
-      }
+      for (const t of [origin, destination]) new SmokeSpread().setUp(0, t).start();
     }
+    return r;
   }
 }
 const DOOR_TYPES = ["/obj/structure/mineral_door/wood", "/obj/structure/mineral_door/iron", "/obj/structure/mineral_door/silver", "/obj/structure/mineral_door/gold", "/obj/structure/mineral_door/uranium", "/obj/structure/mineral_door/sandstone", "/obj/structure/mineral_door/transparent/plasma", "/obj/structure/mineral_door/transparent/diamond"];
 export class DoorBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/door";
-  override onHit(target: Atom) {
-    if (target.isType("/obj/machinery/door")) {
-      const d = target as Atom & { locked?: boolean; open?(): void };
-      d.locked = false;
-      d.open?.();
-      return;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target.isType("/obj/machinery/door")) this.openDoor(target as Atom & { locked?: boolean; open?(): void });
+    else {
+      const T = target.getTurf();
+      if (T && T.isType("/turf/closed") && !T.isType("/turf/closed/indestructible")) this.createDoor(T);
     }
-    const t = target.getTurf();
-    if (!t || !t.isType("/turf/closed") || t.isType("/turf/closed/indestructible")) return;
-    const nt = t.changeTurf("/turf/open/floor/plating");
-    const door = world.spawn<Atom & { open?(): void }>(pick(DOOR_TYPES.filter((p) => typeExists(p))), nt);
+    return r;
+  }
+  /** CreateDoor() */
+  createDoor(T: Turf) {
+    const door = world.spawn<Atom & { open?(): void }>(pick(DOOR_TYPES), T);
+    T.changeTurf("/turf/open/floor/plating");
     door.open?.();
+  }
+  /** OpenDoor() */
+  openDoor(D: Atom & { locked?: boolean; open?(): void }) {
+    if (D.isType("/obj/machinery/door/airlock")) D.locked = false;
+    D.open?.();
   }
 }
 export class ChangeBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/change";
-  override onHit(target: Atom) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    super.onHit(target, blocked);
+    if (target instanceof Mob && antiMagicCheck(target)) {
+      vanishes(this, target, "fizzles");
+      this.qdel();
+      return BulletAct.Block;
+    }
     if (target instanceof Living) wabbajack(target);
+    this.qdel();
+    return BulletAct.Hit;
   }
 }
 export class AnimateBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/animate";
-  override onHit(target: Atom) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
     animateAtom(target, this.firer);
+    return super.onHit(target, blocked);
   }
 }
+/** The spellblade's energy and the arcane barrage: anti-magic eats them before they land */
 export class Spellbolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/spellblade";
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    if (target instanceof Mob && antiMagicCheck(target)) {
+      vanishes(this, target);
+      this.qdel();
+      return BulletAct.Block;
+    }
+    return super.onHit(target, blocked);
+  }
 }
-/** The locker bolt: it swallows whoever it hits and drops them in a magically sealed locker */
+export class ArcaneBarrageBolt extends Spellbolt {
+  override type = "/obj/item/projectile/magic/arcane_barrage";
+}
+/** The locker bolt: it swallows whoever it passes, and lets them out in a magically sealed locker where it lands */
 export class LockerBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/locker";
   weld = true;
+  /** prevents creation of more then one locker if it has multiple hits */
   created = false;
-  override onHit(target: Atom) {
-    if (this.created || !(target instanceof Living)) return;
+  lockerSuck = true;
+  lockerTempInstance: Closet | null = null;
+  override initialize() {
+    super.initialize();
+    this.lockerTempInstance = world.spawn<Closet>("/obj/structure/closet/decay", this);
+  }
+  override prehit(A: Atom): boolean {
+    if (A instanceof Living && this.lockerSuck) {
+      if (antiMagicCheck(A)) {
+        vanishes(this, A);
+        this.qdel();
+        return false;
+      }
+      if (!this.lockerTempInstance?.insertionAllowed(A)) return super.prehit(A);
+      A.forceMove(this);
+      return false;
+    }
+    return super.prehit(A);
+  }
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    if (this.created) return super.onHit(target, blocked);
+    const locker = this.lockerTempInstance;
+    if (locker && this.contents.length) {
+      for (const AM of [...this.contents] as Movable[]) if (AM !== locker) locker.insert(AM);
+      locker.welded = this.weld;
+      locker.updateIcon();
+    }
     this.created = true;
-    const t = target.getTurf();
-    if (!t) return;
-    const locker = world.spawn<Atom & { welded?: boolean; opened?: boolean; close?(): void; insert?(m: Movable): void }>("/obj/structure/closet/decay", t);
-    target.forceMove(locker);
-    locker.opened = false;
-    locker.welded = this.weld;
-    locker.updateIcon();
+    return super.onHit(target, blocked);
+  }
+  override destroy() {
+    this.lockerSuck = false;
+    const T = this.getTurf();
+    for (const AM of [...this.contents] as Movable[]) AM.forceMove(T);
+    super.destroy();
   }
 }
 /** The cursed locker: it bursts open after five minutes, and fades away once it has been opened */
@@ -375,37 +466,47 @@ export class DecayCloset extends Closet {
 }
 export class FlyingBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/flying";
-  override onHit(target: Atom) {
-    if (!(target instanceof Living)) return;
-    const t = world.turfAt(Math.round(target.x + this.vx * 200), Math.round(target.y + this.vy * 200), target.z) ?? farTurf(target, this.vx, this.vy);
-    if (t) target.throwAt(t, 200, 4, this.firer);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Living) {
+      if (antiMagicCheck(target)) {
+        vanishes(this, target);
+        return BulletAct.Block;
+      }
+      const throwTarget = getEdgeTargetTurf(target, angle2dir(this.angle));
+      if (throwTarget) target.throwAt(throwTarget, 200, 4);
+    }
+    return r;
   }
 }
 export class FetchBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/fetch";
-  override onHit(target: Atom) {
-    const f = this.firer;
-    if (!(target instanceof Living) || !f) return;
-    const dx = Math.sign(f.x - target.x);
-    const dy = Math.sign(f.y - target.y);
-    const t = farTurf(target, dx, dy);
-    if (t) target.throwAt(t, 200, 4, f);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Living) {
+      const f = this.firer;
+      if (antiMagicCheck(target) || !f) {
+        vanishes(this, target);
+        return BulletAct.Block;
+      }
+      const throwTarget = getEdgeTargetTurf(target, dirTo(target.x, target.y, f.x, f.y));
+      if (throwTarget) target.throwAt(throwTarget, 200, 4);
+    }
+    return r;
   }
-}
-/** get_edge_target_turf(): as far as the map goes that way */
-function farTurf(from: Atom, dx: number, dy: number): Turf | null {
-  let last: Turf | null = from.getTurf();
-  for (let i = 1; i < 255; i++) {
-    const t = world.turfAt(Math.round(from.x + dx * i), Math.round(from.y + dy * i), from.z);
-    if (!t) break;
-    last = t;
-  }
-  return last;
 }
 export class AntimagicBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/antimagic";
-  override onHit(target: Atom) {
-    if (target instanceof Living) applyStatus(target, "antimagic");
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Living) {
+      if (antiMagicCheck(target)) {
+        vanishes(this, target);
+        return BulletAct.Block;
+      }
+      applyStatus(target, "antimagic");
+    }
+    return r;
   }
 }
 defineStatus({
@@ -422,65 +523,121 @@ defineStatus({
 });
 export class SappingBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/sapping";
-  override onHit(target: Atom) {
-    if (target instanceof Living) addMoodEvent(target, "sapped", "sapped");
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Mob) {
+      if (antiMagicCheck(target)) {
+        vanishes(this, target);
+        return BulletAct.Block;
+      }
+      addMoodEvent(target, "sapped", "sapped");
+    }
+    return r;
   }
 }
 /** Necropotence: each hit eats some of your soul, and it puts your spells straight back on cooldown */
 export class NecropotenceBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/necropotence";
-  override onHit(target: Atom) {
-    if (!(target instanceof Living) || !target.ckey) return;
-    target.toChat("<span class='danger'>Your body feels drained and there is a burning pain in your chest.</span>");
-    target.maxHealth -= 20;
-    target.updateHealth();
-    if (target.maxHealth <= 0) target.toChat(`<span class='userdanger'>Your weakened soul is completely consumed by the ${e(this.name)}!</span>`);
-    world.events.emit("resetSpellCooldowns", target);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Living) {
+      const L = target;
+      if (antiMagicCheck(L) || !L.mind || !hasSoul(L)) {
+        vanishes(this, L);
+        return BulletAct.Block;
+      }
+      L.toChat("<span class='danger'>Your body feels drained and there is a burning pain in your chest.</span>");
+      L.maxHealth -= 20;
+      L.health = Math.min(L.health, L.maxHealth);
+      if (L.maxHealth <= 0) {
+        L.toChat(`<span class='userdanger'>Your weakened soul is completely consumed by the ${e(this.name)}!</span>`);
+        setSoul(L, false);
+      }
+      world.events.emit("resetSpellCooldowns", L);
+    }
+    return r;
+  }
+}
+/** The area bolts: they go off on any living thing that comes within a tile */
+export class AoeBolt extends MagicBolt {
+  override type = "/obj/item/projectile/magic/aoe";
+  proxdet = true;
+  /** Range(): a living, unshielded thing beside it gets bumped */
+  override rangeStep(): boolean {
+    if (this.proxdet) {
+      const T = this.getTurf();
+      if (T) {
+        for (const L of [...world.turfsInRange(T, 1)].flatMap((t) => t.contents)) {
+          if (L instanceof Living && L.stat !== Stat.Dead && L !== this.firer && !antiMagicCheck(L)) {
+            this.bump(L);
+            return !this.destroyed;
+          }
+        }
+      }
+    }
+    return super.rangeStep();
   }
 }
 /** The lightning bolt drags a beam behind it and arcs on impact */
-export class LightningBolt extends MagicBolt {
+export class LightningBolt extends AoeBolt {
   override type = "/obj/item/projectile/magic/aoe/lightning";
   teslaPower = 20000;
   teslaRange = 15;
   chain: Beam | null = null;
-  override fire(from: Turf, target: Atom, firer: Mob | null) {
-    super.fire(from, target, firer);
+  override fire(from: Turf, target: Atom, firer: Mob | null, angleOffset = 0) {
     if (firer) this.chain = beam(firer, this, `lightning${1 + Math.floor(Math.random() * 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
+    super.fire(from, target, firer, angleOffset);
   }
   teslaFlags = TESLA.MOB_DAMAGE | TESLA.MOB_STUN | TESLA.OBJ_DAMAGE;
-  override onHit(target: Atom) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    super.onHit(target, blocked);
     if (target instanceof Mob && antiMagicCheck(target)) {
       this.visibleMessage(`<span class='warning'>${e(this.name)} fizzles on contact with ${e(target.name)}!</span>`);
-      this.chain?.end();
       this.qdel();
-      return;
+      return BulletAct.Block;
     }
     teslaZap(this, this.teslaRange, this.teslaPower, this.teslaFlags);
-    this.chain?.end();
+    this.qdel();
+    return BulletAct.Hit;
   }
-  override onRange() {
+  override destroy() {
     this.chain?.end();
+    super.destroy();
   }
 }
-export class FireballBolt extends MagicBolt {
+export class FireballBolt extends AoeBolt {
   override type = "/obj/item/projectile/magic/aoe/fireball";
   expHeavy = 0;
   expLight = 2;
   expFlash = 3;
   expFire = 2;
-  override onHit(target: Atom) {
-    if (target instanceof Living) target.adjustFireLoss(10);
-    const t = target.getTurf();
-    if (this.isType("/obj/item/projectile/magic/aoe/fireball/infernal")) {
-      for (let i = 0; i < 50; i += 10) this.addTimer(() => {
-        explosion(t, -1, -1, -1, this.expFlash);
-        flames(t, this.expFire);
-      }, i);
-      return;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Mob) {
+      if (antiMagicCheck(target)) {
+        this.visibleMessage(`<span class='warning'>${e(this.name)} vanishes into smoke on contact with ${e(target.name)}!</span>`);
+        return BulletAct.Block;
+      }
+      // between this 10 burn, the 10 brute, the explosion brute, and the onfire burn, your at about 65 damage if you stop drop and roll immediately
+      if (target instanceof Living) target.takeOverallDamage(0, 10);
     }
-    explosion(t, -1, this.expHeavy, this.expLight, this.expFlash);
-    flames(t, this.expFire);
+    explosion(target.getTurf(), -1, this.expHeavy, this.expLight, this.expFlash, false, false, this.expFire);
+    return r;
+  }
+}
+/** The infernal fireball: five flashes and fires in a row, and anti-magic stops it without a word */
+export class InfernalFireballBolt extends FireballBolt {
+  override type = "/obj/item/projectile/magic/aoe/fireball/infernal";
+  override expHeavy = -1;
+  override expLight = -1;
+  override expFlash = 4;
+  override expFire = 5;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Mob && antiMagicCheck(target)) return BulletAct.Block;
+    const T = target.getTurf();
+    for (let i = 0; i < 50; i += 10) globalProc.addTimer(() => explosion(T, -1, this.expHeavy, this.expLight, this.expFlash, false, false, this.expFire), i);
+    return r;
   }
 }
 
@@ -778,6 +935,7 @@ registerType("/obj/item/projectile/magic/door", DoorBolt);
 registerType("/obj/item/projectile/magic/change", ChangeBolt);
 registerType("/obj/item/projectile/magic/animate", AnimateBolt);
 registerType("/obj/item/projectile/magic/spellblade", Spellbolt);
+registerType("/obj/item/projectile/magic/arcane_barrage", ArcaneBarrageBolt);
 registerType("/obj/item/projectile/magic/locker", LockerBolt);
 registerType("/obj/structure/closet/decay", DecayCloset);
 registerType("/obj/item/projectile/magic/flying", FlyingBolt);
@@ -786,6 +944,8 @@ registerType("/obj/item/projectile/magic/antimagic", AntimagicBolt);
 registerType("/obj/item/projectile/magic/sapping", SappingBolt);
 registerType("/obj/item/projectile/magic/necropotence", NecropotenceBolt);
 registerType("/obj/item/projectile/magic/aoe/lightning", LightningBolt);
+registerType("/obj/item/projectile/magic/aoe", AoeBolt);
 registerType("/obj/item/projectile/magic/aoe/fireball", FireballBolt);
+registerType("/obj/item/projectile/magic/aoe/fireball/infernal", InfernalFireballBolt);
 registerType(COPY_MIMIC, CopyMimic);
 registerType(COPY_MIMIC_RANGED, RangedCopyMimic);

@@ -1,6 +1,7 @@
 // The wizard's spells, part one (modules/spells/spell_types: wizard.dm, projectile.dm, aimed.dm, genetic.dm,
 // inflict_handler.dm, trigger.dm, emplosion.dm, explosion.dm, turf_teleport.dm, area_teleport.dm, conjure.dm,
 // knock.dm, forcewall.dm, ethereal_jaunt.dm, charge.dm, touch_attacks.dm and godhand.dm, lightning.dm).
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { teleportLocs } from "../../engine/area";
 import { escapeHtml as e, NOJAUNT_1, type Atom } from "../../engine/atom";
@@ -60,16 +61,23 @@ export class SpellProjectile extends MagicBolt {
   private lastTurf: Turf | null = null;
 
   /** Range(): close enough to anyone it can hit, it hits them */
-  override onStep() {
+  override rangeStep(): boolean {
     if (this.triggerRange > 1) {
-      for (const T of world.turfsInRange(this, this.triggerRange)) {
-        for (const L of T.contents) if (L instanceof Living && this.canHitTarget(L)) {
-          this.hit(L);
-          this.qdel();
-          return;
+      const here = this.getTurf();
+      if (here) {
+        for (const T of world.turfsInRange(here, this.triggerRange)) {
+          for (const L of T.contents) {
+            if (L instanceof Living && this.canHitTarget(L, this.permutated, false, true)) {
+              this.bump(L);
+              return !this.destroyed;
+            }
+          }
         }
       }
     }
+    return super.rangeStep();
+  }
+  override onStep() {
     // Moved(): a trail behind it
     if (this.trail && this.lastTurf) {
       const trail = world.spawn<Obj>("/obj/effect/overlay", this.lastTurf);
@@ -81,14 +89,16 @@ export class SpellProjectile extends MagicBolt {
     this.lastTurf = this.getTurf();
   }
   /** can_hit_target(): lingering spells hit only their target; magic and holy protection, and friendly factions, let it pass */
-  override canHitTarget(target: Atom) {
+  override canHitTarget(target: Atom, passthrough: ReadonlySet<Atom> = this.permutated, directTarget = false, ignoreLoc = false): boolean {
+    const r = super.canHitTarget(target, passthrough, directTarget, ignoreLoc);
     if (this.linger && target !== this.original) return false;
-    if (target instanceof Mob) {
+    // Unsure about the direct target, i guess it could always skip these
+    if (target instanceof Mob && !directTarget) {
       if (antiMagicCheck(target, this.checkAntimagic, this.checkHoly)) return false;
       const faction = (target as Mob & { faction?: string[] }).faction ?? [];
       if (this.ignoredFactions.length && faction.some((f) => this.ignoredFactions.includes(f))) return false;
     }
-    return true;
+    return r;
   }
 }
 
@@ -105,13 +115,13 @@ export class MagicMissileProjectile extends SpellProjectile {
   override trail = true;
   override trailLifespan = 5;
   override trailIconState = "magicmd";
-  override hit(target: Atom): boolean {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
     if (target instanceof Mob && antiMagicCheck(target)) {
       target.visibleMessage(`<span class='warning'>${e(this.name)} vanishes on contact with ${e(target.name)}!</span>`);
-      this.qdel();
-      return false;
+      return BulletAct.Block;
     }
-    return super.hit(target);
+    return r;
   }
 }
 
@@ -1232,8 +1242,8 @@ export class SpellJaunt extends Obj {
   }
   override exAct() {}
   /** bullet_act(): BULLET_ACT_FORCE_PIERCE */
-  override bulletAct() {
-    return false;
+  override bulletAct(): BulletAct | false {
+    return BulletAct.ForcePierce;
   }
 }
 

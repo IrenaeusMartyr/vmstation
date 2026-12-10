@@ -67,14 +67,14 @@ test("magic traumas and the criminal", async () => {
     h.toChat = () => {};
     return h;
   };
-  // Athaumasia: magic bolts fizzle
+  // Athaumasia: anti-magic, so a bolt of death only vanishes on contact
   const blank = mk();
   gain(blank, "/datum/brain_trauma/magic/antimagic");
   assert.ok(blank.traits.has(Trait.AntiMagic));
-  const out: any = { deflect: false, blocked: false };
-  const bolt = world.spawn<any>("/obj/item/projectile/magic", null);
-  world.events.emit("mobProjectileHit", blank, bolt, out);
-  assert.ok(out.blocked, "magic soaked up");
+  const bolt = world.spawn<any>("/obj/item/projectile/magic/death", null);
+  // living/bullet_act() turns on_hit()'s BULLET_ACT_BLOCK into BULLET_ACT_HIT, as in the original
+  assert.equal(blank.bulletAct(bolt, "chest"), "HIT");
+  assert.notEqual(blank.stat, 3, "magic soaked up");
   bolt.qdel();
   // The stalker: only its victim sees it, and it tears them apart up close
   const prey = mk();

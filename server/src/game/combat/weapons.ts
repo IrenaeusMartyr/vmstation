@@ -1,31 +1,33 @@
 // Guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
 // Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
+import { REFLECT_NORMAL, ON_BORDER_1, COMBAT_MESSAGE_RANGE, BulletAct } from "../../engine/atom";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Item, SuicideDamage, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
 import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { MovementType, type Movable, type ThrownThing } from "../../engine/movable";
+import { MovementType, PASSMOB, type Movable, type ThrownThing } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { resolvedVars, typeExists, initial } from "../../engine/typetree";
+import { resolvedVars, typeExists, initial, pathOf } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
 import { Living, type DamageKind } from "../mobs/living";
 import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
-import { BulletAct } from "../mobs/species_defines";
 import { log, LogCategory } from "../../log";
 import { prob, rand, pick, pTheir, pThem, pThey, pTheyre, pS, displayTimeText } from "../util";
 import type { Organ } from "../medical/organs";
-import { getBodypart } from "../mobs/bodyparts";
+import { getBodypart, ranZone, parseZone } from "../mobs/bodyparts";
 import { rangedTarget } from "../effects/edge";
 import { doSparks } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { logBomber } from "../../admin/secrets_logs";
 import { prompts } from "../input";
+import { gasHooks } from "../atmos/gas";
+import type { Reagents } from "../reagents/holder";
 
 // Power cells live in power/cell.ts
 export { Cell } from "../power/cell";
@@ -35,9 +37,12 @@ import { Igniter } from "../items/assembly";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
-/** reflectable flags: REFLECT_NORMAL turns back off reflectors, REFLECT_FAKEPROJECTILE is the beam rifle's aiming beam */
-export const REFLECT_NORMAL = 1 << 0;
+export { REFLECT_NORMAL };
 export const REFLECT_FAKEPROJECTILE = 1 << 1;
+/** projectiles won't hit objects at or below this layer if possible */
+export const PROJECTILE_HIT_THRESHHOLD_LAYER = 2.75;
+/** add_dent()'s bullet hole */
+const WALL_DENT_SHOT = 2;
 
 // ---- projectiles ----
 export class Projectile extends Obj {
@@ -59,9 +64,30 @@ export class Projectile extends Obj {
   jitter = 0;
   eyeblur = 0;
   drowsy = 0;
+  unconscious = 0;
+  irradiate = 0;
+  slur = 0;
+  immobilize = 0;
   range = 50;
   speed = 0.8;
   hitsound: string | null = "sound/weapons/pierce.ogg";
+  /** hitsound_wall: played on hitting a turf, louder than the hit itself */
+  hitsoundWall: string | null = null;
+  /** suppressed: only the one shot hears the hit */
+  suppressed = false;
+  /** impact_effect_type: the temp visual left where it hits */
+  impactEffectType: unknown = null;
+  /** hitscan: a beam that's there at once, leaving no impact effect */
+  hitscan = false;
+  /** force_hit: it can't be dodged or reflected */
+  forceHit = false;
+  /** temporary_unstoppable_movement: piercing through something this step only */
+  temporaryUnstoppableMovement = false;
+  /** fired_from: the gun (or whatever) it came out of */
+  firedFrom: Atom | null = null;
+  /** p_x/p_y: where in the clicked tile it was aimed, 16 for the centre */
+  pX = 16;
+  pY = 16;
   firer: Mob | null = null;
   /** ignore_source_check: it can hit whoever fired it (it came back through a portal) */
   ignoreSourceCheck = false;
@@ -163,16 +189,77 @@ export class Projectile extends Obj {
     SSprojectiles.flying.add(this);
   }
 
-  /** prehit(): just before hitting something, while the damage can still change */
-  prehit(_target: Atom) {}
-  /** on_hit(): after the hit has landed */
-  onHit(_target: Atom) {}
-  /** on_range(): ran out of range without hitting anything */
-  onRange() {}
-  /** can_hit_target(): false lets it pass through */
-  canHitTarget(_target: Atom): boolean {
+  /** prehit(): just before hitting something; false lets it pass that target by */
+  prehit(_target: Atom): boolean {
     return true;
   }
+
+  /** on_hit(): the hit landed (blocked is the armour, 100 when a shield took it). A wall gets a dent, anything else
+   *  that isn't living an impact effect; the living bleed, are told and logged */
+  onHit(target: Atom, blocked = 0): BulletAct | false {
+    // COMSIG_PROJECTILE_ON_HIT on what fired it
+    if (this.firedFrom) world.events.emit("projectileOnHit", this.firedFrom, this.firer, target, this.angle);
+    const targetLoca = target.getTurf();
+    let hitx: number;
+    let hity: number;
+    if (target === this.original) {
+      hitx = target.pixelX + this.pX - 16;
+      hity = target.pixelY + this.pY - 16;
+    } else {
+      hitx = target.pixelX + rand(-8, 8);
+      hity = target.pixelY + rand(-8, 8);
+    }
+    const impact = pathOf(this.impactEffectType);
+    if (!this.nodamage && (this.damageType === "brute" || this.damageType === "fire") && targetLoca?.isType("/turf/closed/wall") && prob(75)) {
+      if (impact && !this.hitscan) world.spawn(impact, targetLoca, { pixelX: hitx, pixelY: hity });
+      (targetLoca as Turf & { addDent(denttype: number, x: number, y: number): void }).addDent(WALL_DENT_SHOT, hitx, hity);
+      return BulletAct.Hit;
+    }
+    if (!(target instanceof Living)) {
+      if (impact && !this.hitscan && targetLoca) world.spawn(impact, targetLoca, { pixelX: hitx, pixelY: hity });
+      return BulletAct.Hit;
+    }
+    const L = target;
+    // not completely blocked
+    if (blocked !== 100) {
+      if (this.damage && (L as Living & { bloodVolume?: number }).bloodVolume && this.damageType === "brute") {
+        let splatterDir = this.dir;
+        if (this.starting && targetLoca) splatterDir = dirTo(this.starting.x, this.starting.y, targetLoca.x, targetLoca.y);
+        world.spawn(L.isType("/mob/living/carbon/alien") ? "/obj/effect/temp_visual/dir_setting/bloodsplatter/xenosplatter" : "/obj/effect/temp_visual/dir_setting/bloodsplatter", targetLoca, { dir: splatterDir });
+        if (prob(33)) world.events.emit("addSplatterFloor", L, targetLoca, false);
+      } else if (impact && !this.hitscan && targetLoca) world.spawn(impact, targetLoca, { pixelX: hitx, pixelY: hity });
+      let organHitText = "";
+      // to get the correct message info
+      const limbHit = L.checkLimbHit(this.defZone);
+      if (limbHit) organHitText = ` in the ${parseZone(limbHit)}`;
+      if (this.suppressed) {
+        this.playSound(this.hitsound, 5, true, -1);
+        L.toChat(`<span class='userdanger'>You're shot by ${this.aName()}${organHitText}!</span>`);
+      } else {
+        if (this.hitsound) this.playSound(this.hitsound, this.volByDamage(), true, -1);
+        L.visibleMessage(`<span class='danger'>${escapeHtml(L.name)} is hit by ${this.aName()}${organHitText}!</span>`, `<span class='userdanger'>You're hit by ${this.aName()}${organHitText}!</span>`, undefined, null, COMBAT_MESSAGE_RANGE);
+      }
+      L.onHit(this);
+    }
+    let reagentNote = "";
+    const reagents = (this as { reagents?: Reagents | null }).reagents;
+    if (reagents?.list.length) {
+      reagentNote = " REAGENTS:";
+      for (const R of reagents.list) reagentNote += `${R.name} (${R.volume})`;
+    }
+    if (this.firer instanceof Mob) log(LogCategory.Attack, `${this.firer.ckey ?? "npc"}/${this.firer.name} shot ${L.ckey ?? "npc"}/${L.name} with ${this.name}${reagentNote}`);
+    else log(LogCategory.Attack, `${L.ckey ?? "npc"}/${L.name} has been shot by ${(this.firer as Atom | null)?.name ?? "nothing"} with ${this.name}`);
+    return BulletAct.Hit;
+  }
+
+  /** vol_by_damage(): the hit sound gets louder with the damage */
+  volByDamage() {
+    // if the projectile doesn't do damage, play its hitsound at 50% volume
+    return this.damage ? Math.max(30, Math.min(100, this.damage * 0.67)) : 50;
+  }
+
+  /** on_range(): ran out of range without hitting anything; the subsystem deletes it */
+  onRange() {}
   /** Moved(): after each step */
   onStep() {}
   /** homing: re-aims at the target each step, turning at most this many degrees */
@@ -195,169 +282,218 @@ export class Projectile extends Obj {
     this.vy = Math.cos(r) / len;
   }
 
-  /** One step along the line. Returns false when done */
+  /** Bump(): a ricochet if it can, otherwise a hit on the turf it ran into, the less accurately the further it came */
+  override bump(A: Atom): boolean {
+    const T = A.getTurf();
+    if (this.checkRicochet() && this.checkRicochetFlag(A) && this.ricochets < this.ricochetsMax) {
+      this.ricochets++;
+      if (A.handleRicochet(this)) {
+        this.onRicochet(A);
+        this.ignoreSourceCheck = true;
+        this.decayedRange = Math.max(0, this.decayedRange - this.reflectRangeDecrease);
+        this.range = this.decayedRange;
+        return true;
+      }
+    }
+    // Get the distance between the turf shot from and the mob we hit and use that for the calculations
+    const distance = T && this.starting ? Math.max(Math.abs(T.x - this.starting.x), Math.abs(T.y - this.starting.y)) : 0;
+    // Lower accurancy/longer range tradeoff. 7 is a balanced number to use
+    this.defZone = ranZone(this.defZone, Math.max(100 - 7 * distance, 5));
+    if (A.isTurf() && this.hitsoundWall) {
+      let volume = Math.max(0, Math.min(100, this.volByDamage() + 20));
+      if (this.suppressed) volume = 5;
+      this.playSound(this.hitsoundWall, volume, true, -1);
+    }
+    return this.processHit(T, this.selectTarget(T, A));
+  }
+
+  /** process_hit(): bullet_act() on the target; a pierce or a turf hit goes on to the next thing there */
+  processHit(T: Turf | null, target: Atom | null, qdelSelf = ProcessHitQdel.None, hitSomething = false): boolean {
+    const deleteNow = (q: ProcessHitQdel) => q === ProcessHitQdel.Force || (q === ProcessHitQdel.Self && !this.temporaryUnstoppableMovement && !(this.movementType & MovementType.Unstoppable));
+    // We're done, nothing's left
+    if (this.destroyed || !T || !target) {
+      if (deleteNow(qdelSelf)) this.qdel();
+      return hitSomething;
+    }
+    // Make sure we're never hitting it again
+    this.permutated.add(target);
+    // Hit whatever else we can since that didn't work
+    if (!this.prehit(target)) return this.processHit(T, this.selectTarget(T), qdelSelf, hitSomething);
+    world.events.emit("projectilePrehit", target, this);
+    const result = target.bulletAct(this, this.defZone);
+    if (result === BulletAct.ForcePierce) {
+      if (!(this.movementType & MovementType.Unstoppable)) {
+        this.temporaryUnstoppableMovement = true;
+        this.movementType |= MovementType.Unstoppable;
+      }
+      // Hit whatever else we can since we're piercing through but we're still on the same tile
+      return this.processHit(T, this.selectTarget(T), qdelSelf, true);
+    } else if (result === BulletAct.Turf) {
+      // We hit the turf but instead we're going to also hit something else on it
+      return this.processHit(T, this.selectTarget(T), ProcessHitQdel.Self, true);
+    }
+    // Whether it hit or blocked, we're done!
+    if (deleteNow(ProcessHitQdel.Self)) this.qdel();
+    return true;
+  }
+
+  /** select_target(): the original if it's here, then what we ran into, then a mob, then a machine or structure, then
+   *  the turf */
+  selectTarget(T: Turf | null, target: Atom | null = null): Atom | null {
+    if (!T) return null;
+    if (this.original && T.contents.includes(this.original as Movable) && this.canHitTarget(this.original, this.permutated, true, true)) return this.original;
+    if (target && this.canHitTarget(target, this.permutated, target === this.original, true)) return target;
+    const mobs = T.contents.filter((M) => M instanceof Living && this.canHitTarget(M, this.permutated, M === this.original, true)) as Living[];
+    if (mobs.length) {
+      // lowest_buckled_mob()
+      let M: Mob = pick(mobs);
+      while (M.buckledTo instanceof Mob) M = M.buckledTo;
+      return M;
+    }
+    const objs = T.contents.filter((O) => (O.isType("/obj/machinery") || O.isType("/obj/structure")) && this.canHitTarget(O, this.permutated, O === this.original, true));
+    if (objs.length) return pick(objs);
+    // Nothing else is here that we can hit, hit the turf if we haven't
+    if (!this.permutated.has(T) && this.canHitTarget(T, this.permutated, T === this.original, true)) return T;
+    return null;
+  }
+
+  /** can_hit_target(): on our turf and above the right layer; a mob that isn't the one aimed at has to be up and about */
+  canHitTarget(target: Atom, passthrough: ReadonlySet<Atom> = this.permutated, directTarget = false, ignoreLoc = false): boolean {
+    if (target.destroyed) return false;
+    if (!this.ignoreSourceCheck && this.firer) {
+      const M = this.firer;
+      if (target === M || (target === M.loc && M.loc?.isType("/obj/mecha")) || M.buckledMobs.includes(target as Living) || (M instanceof Mob && M.buckledTo === target)) return false;
+    }
+    if (!ignoreLoc && this.loc !== target.loc) return false;
+    if (passthrough.has(target)) return false;
+    // This thing blocks projectiles, hit it regardless of layer/mob stuns/etc
+    if (target.density) return true;
+    if (!(target instanceof Living)) {
+      if (target.layer < PROJECTILE_HIT_THRESHHOLD_LAYER) return false;
+    } else if (!directTarget) {
+      // If they're able to stand, use items or move, and they're not in soft crit, they can't dodge projectiles passing over
+      if (!(target.mobilityItem || !target.lying || target.mobilityMove) || target.stat !== Stat.Conscious) return false;
+    }
+    return true;
+  }
+
+  /** One step along the line, as pixel_move() and Range() take it. Returns false when it's done */
   stepOnce(): boolean {
     const here = this.getTurf();
     if (!here) return false;
     if (this.homingTarget) this.homeIn();
     this.fx += this.vx;
     this.fy += this.vy;
-    const nx = Math.round(this.fx), ny = Math.round(this.fy);
-    const next = world.turfAt(nx, ny, here.z);
+    const T = world.turfAt(Math.round(this.fx), Math.round(this.fy), here.z);
+    if (!T) {
+      this.qdel();
+      return false;
+    }
     this.travelled++;
-    if (!next || this.travelled > this.range) {
+    if (T !== here) this.projectileMove(T, here);
+    if (this.destroyed) return false;
+    return this.rangeStep();
+  }
+
+  /** Range(): one tile less to go, and on_range() once it's out. Returns false when it's done */
+  rangeStep(): boolean {
+    this.range--;
+    if (this.range <= 0 && this.loc) {
       this.onRange();
       return false;
     }
-    // What blocks us: walls, dense objects (except tables/grilles we fly over), mobs standing up. UNSTOPPABLE
-    // projectiles hit each of them once and carry on through
-    const unstoppable = (this.movementType & MovementType.Unstoppable) !== 0;
-    if (next.density && !this.permutated.has(next)) {
-      this.permutated.add(next);
-      this.hit(next);
-      if (!unstoppable) return false;
+    return !this.destroyed;
+  }
+
+  /** step_towards() for a projectile: turf/Exit() and turf/Enter() with their bumps, UNSTOPPABLE ones passing through
+   *  what they bump, then Move()'s hit on the original once it's here */
+  private projectileMove(T: Turf, here: Turf) {
+    const unstoppable = () => (this.movementType & MovementType.Unstoppable) !== 0;
+    // turf/Exit()
+    for (const thing of [...here.contents]) {
+      if (thing === this) continue;
+      if (!thing.checkExit(this, T)) {
+        if (thing.flags1 & ON_BORDER_1) this.bump(thing);
+        if (!unstoppable()) return;
+      }
+      if (this.destroyed) return;
     }
-    for (const c of [...next.contents]) {
-      if (c === this || (c === this.firer && !this.ignoreSourceCheck)) continue;
-      if (this.permutated.has(c) || !this.canHitTarget(c)) continue;
-      if (c instanceof Living) {
-        // Incorporeal things (an unrevealed revenant) let shots straight through
-        if ((c as Living & { projectilesPassThrough?(): boolean }).projectilesPassThrough?.()) continue;
-        // lying people only get hit if you aimed right at them, like the original
-        if (c.lying && this.original !== c) continue;
-        if (c.stat === Stat.Dead && this.original !== c) continue;
-        this.glideMs = 40;
-        this.setLoc(next, true);
-        this.permutated.add(c);
-        // true = deflected (sleeping carp and friends), keep flying
-        const deflected = this.hit(c);
-        if (deflected || !unstoppable || this.destroyed) return deflected;
-        continue;
-      }
-      if (c.density && !(c as any).isType?.("/obj/structure/table") && !(c as any).isType?.("/obj/structure/grille") && !c.canPass(this as any, next, here)) {
-        this.permutated.add(c);
-        // Reflectors send us on our way in a new direction
-        if (this.hit(c)) {
-          this.glideMs = 40;
-          this.setLoc(next, true);
-          return true;
+    // turf/Enter()
+    let firstbump: Atom | null = null;
+    const canPassSelf = T.canPass(this, T, here);
+    if (canPassSelf || unstoppable()) {
+      for (const thing of [...T.contents]) {
+        if (this.destroyed) return;
+        if (thing === this) continue;
+        if (!thing.canPass(this, T, here)) {
+          if (this.destroyed) return;
+          if (unstoppable()) {
+            this.bump(thing);
+            continue;
+          }
+          if (!firstbump || ((thing.layer > firstbump.layer || thing.flags1 & ON_BORDER_1) && !(firstbump.flags1 & ON_BORDER_1))) firstbump = thing;
         }
-        if (!unstoppable || this.destroyed) return false;
       }
+    }
+    if (this.destroyed) return;
+    // Even if mover is unstoppable they need to bump us
+    if (!canPassSelf) firstbump = T;
+    if (firstbump) {
+      this.bump(firstbump);
+      if (!unstoppable() || this.destroyed) return;
     }
     this.glideMs = 40;
-    this.setLoc(next, true);
+    this.setLoc(T, true);
+    // Move()
+    if (this.temporaryUnstoppableMovement) {
+      this.temporaryUnstoppableMovement = false;
+      this.movementType &= ~MovementType.Unstoppable;
+    }
+    if (this.original && this.canHitTarget(this.original, this.permutated, true)) this.bump(this.original);
+    if (this.destroyed) return;
     this.onStep();
-    if (this.destroyed) return false;
-    if (this.original && next === this.original.getTurf() && this.original.isTurf()) return false;
-    return true;
+  }
+
+  /** Crossed(): a mob moving on a tile with a projectile is hit by it */
+  override crossed(AM: Movable, oldLoc: Atom | null) {
+    super.crossed(AM, oldLoc);
+    if (AM instanceof Living && !(this.passFlags & PASSMOB) && this.canHitTarget(AM, this.permutated, AM === this.original)) this.bump(AM);
   }
 
   /** permutated: what it has already hit, never to be hit again */
-  private readonly permutated = new Set<Atom>();
+  readonly permutated = new Set<Atom>();
+}
 
-  /** bullet_act()'s reflection: back towards somewhere near where it came from, give or take, now the reflector's shot.
-   *  Inside something (an open-canopy mech), that takes the hit instead. Returns true if it carries on */
-  reflectOff(target: Living): boolean {
-    target.visibleMessage(`<span class='danger'>The ${escapeHtml(this.name)} gets reflected by ${escapeHtml(target.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(this.name)} gets reflected by ${escapeHtml(target.name)}!</span>`);
-    if (!target.loc?.isTurf()) {
-      target.loc?.bulletAct(this);
-      return false;
-    }
-    if (this.starting) {
-      const offsets = [0, 0, 0, 0, 0, -1, 1, -2, 2];
-      const newX = this.starting.x + pick(offsets);
-      const newY = this.starting.y + pick(offsets);
-      this.original = world.turfAt(newX, newY, this.z);
-      this.starting = target.getTurf();
-      this.firer = target;
-      let newAngle = this.angle + rand(120, 240);
-      while (newAngle > 180) newAngle -= 360;
-      this.setAngle(newAngle);
-    }
-    return true;
+/** /obj/item/projectile/temp: the freeze and heat beams */
+export class TempProjectile extends Projectile {
+  override type = "/obj/item/projectile/temp";
+  override temperature = 100;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    // the new body temperature is adjusted by 100-blocked % of the delta between body temperature and the bullet's effect temperature
+    if (target instanceof Living) target.adjustBodytemperature(((100 - blocked) / 100) * (this.temperature - target.bodytemperature));
+    return r;
   }
+}
+/** /obj/item/projectile/temp/cryo: freezes over the tile where it runs out */
+export class CryoProjectile extends TempProjectile {
+  override type = "/obj/item/projectile/temp/cryo";
+  override onRange() {
+    const T = this.getTurf();
+    if (T?.isType("/turf/open")) gasHooks.freonAct?.(T);
+    super.onRange();
+  }
+}
 
-  /** Returns true if the projectile carries on (deflected) */
-  hit(target: Atom): boolean {
-    // Bump(): a chance to ricochet off things that allow it, with a fresh but shorter range
-    if (this.checkRicochet() && this.checkRicochetFlag(target) && this.ricochets < this.ricochetsMax) {
-      this.ricochets++;
-      if (target.handleRicochet(this)) {
-        this.onRicochet(target);
-        this.ignoreSourceCheck = true;
-        this.decayedRange = Math.max(0, this.decayedRange - this.reflectRangeDecrease);
-        this.range = this.decayedRange;
-        this.travelled = 0;
-        return true;
-      }
-    }
-    this.prehit(target);
-    if (target instanceof Living) {
-      // human/bullet_act(): the species first
-      if (target instanceof Human) {
-        const specReturn = target.species.bulletAct(this, target);
-        if (specReturn === BulletAct.ForcePierce) return true;
-        if (specReturn) return false;
-      }
-      // Nobody blocks or reflects their own shot at themselves
-      if (!(this.original === target && this.firer === target)) {
-        if (this.reflectable & REFLECT_NORMAL && target.checkReflect(this.defZone)) return this.reflectOff(target);
-        if (target.checkShields(this, this.damage, `the ${escapeHtml(this.name)}`, "projectile", this.armourPenetration)) return false;
-      }
-      const out = { deflect: false, blocked: false, pierce: false };
-      world.events.emit("mobProjectileHit", target, this, out);
-      // Soaked up entirely (anti-magic against a magic bolt)
-      if (out.blocked) return false;
-      // BULLET_ACT_FORCE_PIERCE: it goes straight through them (a nightmare dodging in the dark)
-      if (out.pierce) return true;
-      if (out.deflect) {
-        // SHING. off it goes at a random angle, and now it's their bullet
-        const a = Math.random() * Math.PI * 2;
-        this.vx = Math.cos(a);
-        this.vy = Math.sin(a);
-        this.firer = target;
-        this.turn = Math.round((Math.atan2(this.vx, this.vy) * 180) / Math.PI);
-        return true;
-      }
-      this.playSound(this.hitsound, 50, true);
-      if (!this.nodamage) {
-        const armor = target.getArmor(this.defZone, this.flag) - this.armourPenetration;
-        target.applyDamage(this.damage, this.damageType, this.defZone, Math.max(0, armor));
-      }
-      if (this.stun) target.stun(this.stun);
-      if (this.knockdown) target.knockdown(this.knockdown);
-      if (this.paralyze) target.paralyze(this.paralyze);
-      if (this.stamina) target.adjustStaminaLoss(this.stamina);
-      if (this.stutter) target.stuttering += this.stutter;
-      if (this.jitter) target.jitteriness += this.jitter;
-      if (this.eyeblur) target.eyeBlurry += this.eyeblur;
-      // check_projectile_dismemberment(): a limb already within the round's bonus of its limit comes off
-      if (!this.nodamage && this.dismemberment && target instanceof Carbon && this.defZone) {
-        const affecting = target.getBodypart(this.defZone);
-        if (affecting?.dismemberable && affecting.getDamage() >= affecting.maxDamage - this.dismemberment) affecting.dismember(this.damageType);
-      }
-      // temperature.dm: the body temperature moves (100 - blocked)% of the way to the bolt's
-      if (this.isType("/obj/item/projectile/temp")) {
-        const blocked = Math.max(0, Math.min(100, target.getArmor(this.defZone, this.flag)));
-        target.bodytemperature += ((100 - blocked) / 100) * (this.temperature - target.bodytemperature);
-      }
-      world.events.emit("projectileHitMob", this, target);
-      // human/on_hit()
-      if (target instanceof Human) target.species.onHit(this, target);
-      target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} is hit by ${escapeHtml(this.name)}${this.defZone ? ` in the ${this.defZone.replace("_", " ")}` : ""}!</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(this.name)}!</span>`, undefined, target);
-      log(LogCategory.Attack, `${this.firer?.ckey ?? "?"}/${this.firer?.name ?? "?"} shot ${target.ckey ?? "npc"}/${target.name} with ${this.name} (${this.damage} ${this.damageType})`);
-      target.bulletAct(this);
-    } else {
-      if ((target as Atom & { reflect?(p: Projectile): boolean }).reflect?.(this)) return true;
-      if (target.bulletAct(this) !== false && this.damageType !== "stamina") {
-        (target as any).takeDamage?.(this.damage, this.damageType === "fire" ? "burn" : "brute", this.flag);
-      }
-      if (target.isTurf()) this.playSound(this.flag === "bullet" ? "ricochet" : "sound/weapons/effects/searwall.ogg", 30, true);
-    }
-    this.onHit(target);
-    return false;
-  }
+/** process_hit()'s qdel_self */
+const enum ProcessHitQdel {
+  None = 0,
+  /** Delete if we're not UNSTOPPABLE flagged non-temporarily */
+  Self = 1,
+  /** Pass through */
+  DoNotQdel = 2,
+  /** Force deletion */
+  Force = 3,
 }
 
 class ProjectileSubsystem extends Subsystem {
@@ -539,7 +675,8 @@ export class Gun extends Item {
     p.firer = user;
     p.original = user;
     p.defZone = zone;
-    p.hit(user);
+    // process_hit() on the user's own turf
+    p.processHit(user.getTurf(), user);
     if (!p.destroyed) p.qdel();
     const snd = (casing.fireSound as string) || this.fireSound;
     this.playSound(snd, this.fireSoundVolume, true);
@@ -559,7 +696,12 @@ export class Gun extends Item {
         const poorAim = user instanceof Living && user.hasTrait(Trait.PoorAim) ? 2 : 0;
         if (typeof projType !== "string") continue;
         const proj = fireProjectile(projType, from, target, user, this.spread + bonusSpread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25 + poorAim);
-        if (proj) this.modifyProjectile(proj);
+        if (proj) {
+          // ready_proj(): what fired it, and whether it was quiet
+          proj.firedFrom = this;
+          proj.suppressed = !!this.suppressed;
+          this.modifyProjectile(proj);
+        }
       }
       const snd = (casing.fireSound as string) || this.fireSound;
       this.playSound(this.suppressed ? "sound/weapons/gunshot_silenced.ogg" : snd, this.suppressed ? 10 : this.fireSoundVolume, true);
@@ -1315,6 +1457,8 @@ export class Grenade extends Item {
 }
 
 registerType("/obj/item/projectile", Projectile);
+registerType("/obj/item/projectile/temp", TempProjectile);
+registerType("/obj/item/projectile/temp/cryo", CryoProjectile);
 registerType("/obj/item/gun", Gun);
 registerType("/obj/item/gun/energy", EnergyGun);
 registerType("/obj/item/gun/ballistic", BallisticGun);

@@ -58,9 +58,15 @@ test("magic guns", async () => {
   const n = wabbajack(subject);
   assert.ok(n && subject.destroyed, "wabbajacked");
   // Locker bolt
+  // it swallows whoever it passes (prehit lets it fly on), and leaves them sealed in a locker where it lands
   const caught = world.spawn<any>("/mob/living/carbon/human", at(2));
-  bolt("/obj/item/projectile/magic/locker").onHit(caught);
-  assert.ok(caught.loc?.isType("/obj/structure/closet/decay") && caught.loc.welded, "sealed in a locker");
+  const lockerBolt = bolt("/obj/item/projectile/magic/locker");
+  lockerBolt.forceMove(at(2));
+  assert.equal(lockerBolt.prehit(caught), false, "passes on");
+  assert.equal(caught.loc, lockerBolt, "swallowed");
+  lockerBolt.onHit(at(2));
+  lockerBolt.qdel();
+  assert.ok(caught.loc?.isType("/obj/structure/closet/decay") && caught.loc.welded && caught.loc.loc === at(2), "sealed in a locker");
   // Anti-magic stops the staff
   wiz.traits.add(Trait.AntiMagic);
   const msgs: string[] = [];

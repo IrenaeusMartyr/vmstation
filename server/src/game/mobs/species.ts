@@ -1,6 +1,7 @@
 // /datum/species (modules/mob/living/carbon/human/species.dm): what a human is made of. Each mob has its own species
 // datum, made from a /datum/species type whose vars come from the typetree; the procs are below, and the species types
 // override them in classes of their own, registered by type
+import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Human, SlotName } from "./human";
 import type { Item } from "../../engine/item";
@@ -94,7 +95,6 @@ const ATTACK_EFFECT_SLASH = "slash";
 const ATTACK_EFFECT_CLAW = "claw";
 const ATTACK_EFFECT_SMASH = "smash";
 const ATTACK_EFFECT_DISARM = "disarm";
-const COMBAT_MESSAGE_RANGE = 3;
 const SHOVE_KNOCKDOWN_SOLID = 30;
 const SHOVE_KNOCKDOWN_HUMAN = 30;
 const SHOVE_KNOCKDOWN_TABLE = 30;

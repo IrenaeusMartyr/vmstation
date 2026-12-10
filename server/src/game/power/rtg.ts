@@ -1,6 +1,8 @@
 // The radioisotope thermoelectric generator, from modules/power/rtg.dm: a simple generator that puts out power
 // forever (and radiation, with its panel open), and the abductors' Void Core, which puts out far more and explodes
 // when mistreated.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -71,11 +73,10 @@ export class VoidCore extends Rtg {
     // A global timer, so the blast still comes if the core itself is destroyed first
     globalProc.addTimer(() => explosion(t, 2, 3, 4, 8), 100);
   }
-  override bulletAct(proj: Atom) {
-    const r = super.bulletAct(proj);
-    const p = proj as Atom & { nodamage?: boolean; damageType?: string; firer?: Mob | null };
-    if (!this.goingKaboom && !p.nodamage && (p.damageType === "burn" || p.damageType === "brute")) {
-      logBomber(`${p.firer?.ckey ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    if (!this.goingKaboom && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
+      logBomber(`${P.firer?.ckey ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
       this.overload();
     }
     return r;

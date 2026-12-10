@@ -1,6 +1,7 @@
 // /turf - the floor (and walls, and space). One per tile, they never move.
 import { dirOffset, dirTo, turnAround, UP, DOWN } from "@vmstation/shared";
-import { Atom, escapeHtml, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
+import { Atom, BulletAct, escapeHtml, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
+import type { Projectile } from "../game/combat/weapons";
 import { LETPASSTHROW, type Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Area } from "./area";
@@ -21,6 +22,12 @@ function initialBaseturf(type: string): string {
 const BLACKLISTED_AUTOMATED_BASETURFS = ["/turf/open/space", "/turf/baseturf_bottom"];
 
 export class Turf extends Atom {
+  /** bullet_act(): a turf it hit still lets it hit something else standing there */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    let r = super.bulletAct(P, defZone);
+    if (r !== BulletAct.ForcePierce) r = BulletAct.Turf;
+    return r;
+  }
   override allowDrop() {
     return true;
   }

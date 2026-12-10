@@ -2,6 +2,7 @@
 // (touch, speech, heat, a bullet, an energy shot, a bomb, being walked into, a weapon or magic) and then does its
 // one strange thing: dress you as a clown, re-theme the area, fire a colossus bolt, raise the dead as shadowpeople,
 // let ghosts become healing lightgeists, refresh an item, or let you possess a small animal.
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -17,7 +18,7 @@ import { Human } from "../mobs/human";
 import { SimpleAnimal } from "../mobs/simple";
 import { Observer, notifyGhosts } from "../mobs/observer";
 import { equipOutfit } from "../jobs";
-import { fireProjectile } from "../combat/weapons";
+import { fireProjectile, type Projectile } from "../combat/weapons";
 import { transferMind } from "../mobs/observer";
 import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell, mindRemoveSpell } from "../spells/spell";
 import { SSobj } from "../../controllers/subsystems";
@@ -54,11 +55,13 @@ export class AnomalousCrystal extends Machinery {
     this.activationReaction(user, item.heat > 0 ? "heat" : "weapon");
     return super.attackBy(item, user);
   }
-  override bulletAct(p: Atom) {
-    const r = super.bulletAct(p);
-    const proj = p as Atom & { firer?: Mob | null; flag?: string; damageType?: string };
-    if (p.isType("/obj/item/projectile/magic")) this.activationReaction(proj.firer ?? null, "magic", proj.damageType);
-    else this.activationReaction(proj.firer ?? null, proj.flag ?? "bullet", proj.damageType);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    if (P.isType("/obj/item/projectile/magic")) {
+      this.activationReaction(P.firer, "magic", P.damageType);
+      return false;
+    }
+    this.activationReaction(P.firer, P.flag, P.damageType);
     return r;
   }
   override bumpedBy(thing: Movable) {

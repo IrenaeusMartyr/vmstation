@@ -33,9 +33,7 @@ test("humanoid and retaliating mobs", async () => {
   // Its shield blocks shots half the time
   assert.equal(swordsman.projectileDeflectChance, 50);
   swordsman.projectileDeflectChance = 100;
-  const out = { blocked: false, deflect: false, pierce: false };
-  world.events.emit("mobProjectileHit", swordsman, world.spawn<any>("/obj/item/projectile/bullet", null), out);
-  assert.ok(out.blocked, "blocked");
+  assert.equal(swordsman.bulletAct(world.spawn<any>("/obj/item/projectile/bullet", null)), "BLOCK", "blocked");
   const sord = swordsman.sord;
   swordsman.qdel();
   assert.ok(sord.destroyed);

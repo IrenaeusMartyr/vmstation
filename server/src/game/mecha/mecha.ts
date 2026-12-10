@@ -6,6 +6,7 @@
 // behind and less from the front, sometimes deflect a hit outright, and suffer internal damage when they're battered
 // (fires, broken temperature control, tank breaches, short circuits, lost coordination). Robotics maintains them:
 // an ID with mech access opens the maintenance console, then wrench, crowbar and screwdriver get at the power cell
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -766,15 +767,14 @@ export class Mecha extends Obj {
     if (this.cell && chargeCell) this.cell.charge = this.cell.maxcharge;
     for (const f of [MECHA_INT_FIRE, MECHA_INT_TEMP_CONTROL, MECHA_INT_SHORT_CIRCUIT, MECHA_INT_TANK_BREACH, MECHA_INT_CONTROL_LOST]) this.clearInternalDamage(f);
   }
-  override bulletAct(p: Atom) {
-    const proj = p as Projectile & { defZone?: string };
-    // Open cockpits let you shoot the pilot
-    if (!this.enclosed && this.occupant && !this.siliconPilot && (proj.defZone === "head" || proj.defZone === "chest")) return this.occupant.bulletAct(p);
-    if (p instanceof Projectile && !p.nodamage) {
-      const from = p.firer?.getTurf() ?? null;
-      this.mechTakeDamage(p.damage, p.damageType === "fire" || p.damageType === "burn" ? "burn" : "brute", (p.flag as ArmorType) ?? "bullet", true, from ? dirTo(this.x, this.y, from.x, from.y) : 0);
+  /** bullet_act(): an open canopy lets head and chest shots through to the pilot; otherwise obj_defense's hit */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (!this.enclosed && this.occupant && !this.siliconPilot && !P.forceHit && (P.defZone === "head" || P.defZone === "chest")) {
+      // If the sides are open, the occupant can be hit
+      this.occupant.bulletAct(P);
+      return BulletAct.Hit;
     }
-    return true;
+    return super.bulletAct(P, defZone);
   }
   override exAct(severity: number) {
     if (prob(this.deflectChance)) severity++;

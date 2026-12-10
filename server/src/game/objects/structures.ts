@@ -1,4 +1,5 @@
 // /obj/structure - furniture and fixtures. Tables, chairs, windows, grilles, lockers, signs...
+import { NODROP } from "../../engine/mob";
 import { STAGE_FOUR, STAGE_FIVE } from "../../engine/singularity_stage";
 import { Fullscreen } from "../../engine/fullscreen";
 import { Trait } from "../../engine/traits";
@@ -18,7 +19,7 @@ import { hasGravity } from "../power/gravity";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { Living } from "../mobs/living";
+import { Living, MobSize } from "../mobs/living";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { doSparks } from "../effects/effects";
 import { prob, rand } from "../util";
@@ -741,6 +742,13 @@ export class Closet extends Structure {
   /** max things inside */
   storageCapacity = 30;
   mobStorageCapacity = 3;
+  /** horizontal: crates, which a dense mob can't share */
+  horizontal = false;
+  /** allow_objects / allow_dense: non-item objects (dense ones too) can go in */
+  allowObjects = false;
+  allowDense = false;
+  /** max_mob_size: MOB_SIZE_HUMAN, large for the bluespace body bag */
+  maxMobSize: number = MobSize.Human;
   canWeldShut = true;
   /** What spawns inside on init. PopulateContents in the original. Subtypes fill this */
   startingContents: Record<string, number> | null = null;
@@ -767,6 +775,38 @@ export class Closet extends Structure {
       if (this.contents.length >= this.storageCapacity) break;
       c.forceMove(this);
     }
+  }
+
+  /** insert(): -1 once it's full, otherwise whether it went in */
+  insert(AM: Movable): number | boolean {
+    if (this.contents.length >= this.storageCapacity) return -1;
+    if (!this.insertionAllowed(AM)) return false;
+    AM.forceMove(this);
+    return true;
+  }
+
+  /** insertion_allowed(): the living (tiny ones as items, and not too many), items, and objects only if it allows them */
+  insertionAllowed(AM: Movable): boolean {
+    if (AM.isType("/mob")) {
+      // let's not put ghosts or camera mobs inside closets...
+      if (!(AM instanceof Living)) return false;
+      const L = AM;
+      if (L.anchored || L.buckledTo || L.incorporealMove || L.buckledMobs.length) return false;
+      // Tiny mobs are treated as items
+      if (L.mobSize > MobSize.Tiny) {
+        if (this.horizontal && L.density) return false;
+        if (L.mobSize > this.maxMobSize) return false;
+        let mobsStored = 0;
+        for (const M of this.contents) if (M instanceof Living && ++mobsStored >= this.mobStorageCapacity) return false;
+      }
+      L.stopPulling();
+    } else if (AM.isType("/obj/structure/closet")) return false;
+    else if (AM.isType("/obj")) {
+      if ((!this.allowDense && AM.density) || AM.anchored || AM.buckledMobs.length) return false;
+      else if (AM instanceof Item && !(AM.itemFlags & NODROP)) return true;
+      else if (!this.allowObjects && !AM.isType("/obj/effect/dummy/chameleon")) return false;
+    } else return false;
+    return true;
   }
 
   override buildOverlays(): Overlay[] {

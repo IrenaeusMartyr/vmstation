@@ -3,6 +3,7 @@
 // threat assessment checks records, weapon authorisation, mindshields and anyone who attacked it, and an unlocked
 // panel sets which. Turrets can be built from a frame with an energy gun, moved with a wrench, salvaged when
 // broken, controlled from a turret control panel, and taken over by a silicon with hacking software.
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -18,7 +19,7 @@ import { Silicon } from "../mobs/silicon";
 import { SimpleAnimal } from "../mobs/simple";
 import { Stack } from "../items/items";
 import { securityRecordOf, CriminalStatus } from "../datacore";
-import { fireProjectile } from "../combat/weapons";
+import { fireProjectile, type Projectile } from "../combat/weapons";
 import { doSparks } from "../effects/effects";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -543,8 +544,8 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     this.remoteController = null;
     return true;
   }
-  override bulletAct(p: Atom) {
-    const r = super.bulletAct(p);
+  override bulletAct(p: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(p, defZone);
     // a lasertag hit from the other team switches it off for ten seconds
     if (this.on && this.teamColor) {
       const other = this.teamColor === "blue" ? "red" : "blue";
@@ -602,9 +603,6 @@ export class TurretCover extends Machinery {
     p.takeDamage(item.force, item.damtype === "fire" ? "burn" : "brute", "melee", true);
     user.changeNextMove(8);
     return true;
-  }
-  override bulletAct(proj: Atom) {
-    return this.parentTurret ? this.parentTurret.bulletAct(proj) : super.bulletAct(proj);
   }
   override emagAct(user: Mob | null) {
     const p = this.parentTurret;

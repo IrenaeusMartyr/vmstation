@@ -3,6 +3,7 @@
 // the traps and trap triggers, clock_items/construct_chassis.dm, clock_mobs.dm, clock_mobs/clockwork_marauder.dm,
 // clock_mobs/_eminence.dm, the maniamotor status effect, and the cogscarab (as a clockwork construct with a built-in
 // fabricator; /vm/station has no maintenance drones).
+import { BulletAct } from "../../engine/atom";
 import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -1069,6 +1070,11 @@ export class Marauder extends ClockworkMob {
     }
     return super.adjustBruteLoss(amount, update);
   }
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (this.deflect(P)) return BulletAct.Block;
+    return super.bulletAct(P, defZone);
+  }
+  /** deflect_projectile() */
   deflect(p: Projectile) {
     if (!this.shieldHealth) return false;
     const energy = p.isType("/obj/item/projectile/energy") || p.isType("/obj/item/projectile/beam");
@@ -1087,10 +1093,6 @@ export class Marauder extends ClockworkMob {
     super.death(gibbed);
   }
 }
-world.events.on("mobProjectileHit", (target: Mob, p: Projectile, out: { deflect: boolean; blocked: boolean }) => {
-  if (target instanceof Marauder && target.deflect(p)) out.blocked = true;
-});
-
 /** The cogscarab: a small brass builder with a fabricator built in */
 /** /mob/living/simple_animal/drone/cogscarab: Ratvar's builder drone, with a brass toolbox in its internal storage */
 export class Cogscarab extends Drone {

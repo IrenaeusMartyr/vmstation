@@ -2,6 +2,7 @@
 // a gun. It shoots anyone it rates level 4 or higher from range (nets, or lasers once emagged), stuns and zipties
 // those next to it, and ignores monkeys. The lasertag editions ("b" and "r") hunt the opposing team, never arrest
 // anyone, and shut down for ten seconds when tagged.
+import { BulletAct } from "../../../engine/atom";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import { Intent, Stat, type Mob } from "../../../engine/mob";
@@ -12,7 +13,7 @@ import { Living } from "../living";
 import { Carbon, Human } from "../human";
 import { applyZipties, canBeHandcuffed } from "./secbot";
 import { assessThreat, checkForWeapons, JUDGE_EMAGGED, JUDGE_IDCHECK, JUDGE_IGNOREMONKEYS, JUDGE_RECORDCHECK, JUDGE_WEAPONCHECK } from "../../combat/threat";
-import { fireProjectile } from "../../combat/weapons";
+import { fireProjectile, type Projectile } from "../../combat/weapons";
 import { economyFlags, getAccount, departmentBudgets } from "../../economy";
 import { doSparks } from "../../effects/effects";
 import { ACCESS } from "../../access";
@@ -218,7 +219,8 @@ export class ED209 extends Bot {
     }
     return r;
   }
-  override bulletAct(P: Atom & { damageType?: string; damage?: number; nodamage?: boolean; firer?: Mob | null }) {
+  /** bullet_act(), defined twice in ed209bot.dm: the lasertag check first, then (through ..()) the retaliation */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (!this.disabled) {
       // Tagged by the opposing team: down for ten seconds
       const tagged = (this.lasercolor === "b" && P.isType("/obj/item/projectile/beam/lasertag/redtag")) || (this.lasercolor === "r" && P.isType("/obj/item/projectile/beam/lasertag/bluetag"));
@@ -230,15 +232,16 @@ export class ED209 extends Bot {
           this.disabled = false;
           this.iconState = `${this.lasercolor}ed2091`;
         }, 100);
-        return true;
+        return BulletAct.Hit;
       }
-    }
-    if (P.isType("/obj/item/projectile/beam/laser") || P.isType("/obj/item/projectile/bullet")) {
-      if (P.damageType === "fire" || P.damageType === "brute") {
-        if (!P.nodamage && (P.damage ?? 0) < this.health && P.firer instanceof Human) this.retaliate(P.firer);
+      if (P.isType("/obj/item/projectile/beam/laser") || P.isType("/obj/item/projectile/bullet")) {
+        if (P.damageType === "fire" || P.damageType === "brute") {
+          if (!P.nodamage && P.damage < this.health && P.firer instanceof Human) this.retaliate(P.firer);
+        }
       }
+      return super.bulletAct(P, defZone);
     }
-    return super.bulletAct(P);
+    return false;
   }
 
   override handleAutomatedAction(): boolean {

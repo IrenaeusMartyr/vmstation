@@ -121,7 +121,7 @@ test("cult items", async () => {
   const bolt = fireProjectile("/obj/item/projectile/magic/arcane_barrage/blood", at(2), cultist, crew) as any;
   if (bolt) {
     const before = cultist.getBruteLoss();
-    bolt.hit(cultist);
+    bolt.bump(cultist);
     assert.ok(cultist.getBruteLoss() <= before, "no harm done");
     assert.ok(cultist.reagents.get("/datum/reagent/fuel/unholywater"), "a dose of unholy water");
   }

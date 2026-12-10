@@ -75,7 +75,7 @@ test("blood cult runes and constructs", async () => {
   // A shade becomes a construct
   const shade = world.spawn<any>("/mob/living/simple_animal/shade", here);
   // The soul's player moves with it: the cult only takes the minded
-  const soul: any = new Proxy({ mob: shade, setMob(m: any) { this.mob = m; m.client = soul; } }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
+  const soul: any = new Proxy({ mob: shade, prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, setMob(m: any) { this.mob = m; m.client = soul; } }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
   shade.client = soul;
   (world.players as Set<any>).add(soul);
   const jug = makeNewConstruct("/mob/living/simple_animal/hostile/construct/armored", shade, a, false, here);

@@ -4,6 +4,8 @@
 // delivery, and has a wire panel: cutting the power, motor, avoidance, load check, receiver or beacon wires
 // disables those systems. With its avoidance wire cut it knocks people over, and it runs over anyone lying in its
 // path, tracking their blood behind it.
+import { BulletAct } from "../../../engine/atom";
+import type { Projectile } from "../../combat/weapons";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
@@ -182,8 +184,8 @@ export class Mulebot extends Bot implements UIHost {
     else if (severity === 2) for (let i = 1; i < 3; i++) this.wires.cutRandom();
     else if (severity === 3) this.wires.cutRandom();
   }
-  override bulletAct(P: Atom) {
-    const r = super.bulletAct(P);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
     if (r) {
       if (prob(50) && this.load) this.unload(0);
       if (prob(25)) {

@@ -1,6 +1,8 @@
 // Things made of plasma, uranium and bananium besides the walls and floors (turfs/mineral_turfs.ts): the plasma
 // and uranium airlocks (airlock_types.dm), false walls (false_walls.dm) and statues (statues.dm), plus the art
 // component (datums/components/art.dm) that gives a moodlet to whoever admires a statue or a framed photo.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
 import { escapeHtml as e } from "../../engine/atom";
@@ -219,13 +221,13 @@ export class PlasmaStatue extends Statue {
   override temperatureExpose(_air: unknown, temp: number) {
     if (temp > 300) this.plasmaBurn(temp);
   }
-  override bulletAct(p: Atom) {
-    const proj = p as Atom & { nodamage?: boolean; damageType?: string; firer?: Mob | null };
-    if (!proj.nodamage && proj.damageType === "burn" && !this.destroyed) {
-      adminNote(`Plasma statue ignited by ${proj.firer?.ckey ?? p.name} at ${this.x},${this.y},${this.z}`);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (!P.nodamage && P.damageType === "fire" && !this.destroyed) {
+      if (P.firer) adminNote(`Plasma statue ignited by ${P.firer.ckey ?? P.firer.name} at ${this.x},${this.y},${this.z}`);
+      else adminNote(`Plasma statue ignited by ${P.name}. No known firer, at ${this.x},${this.y},${this.z}`);
       this.plasmaBurn(2500);
     }
-    return super.bulletAct(p);
+    return super.bulletAct(P, defZone);
   }
   override async attackBy(item: Item, user: Mob) {
     const heat = heatOf(item);

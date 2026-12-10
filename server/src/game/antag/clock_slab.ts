@@ -2,6 +2,7 @@
 // clock_scriptures/*.dm and clock_helpers/slab_abilities.dm. Also the things the Driver scripture makes:
 // sigils (clock_effects/clock_sigils.dm), the integration cog, wraith spectacles, replicant manacles and Kindle,
 // and their status effects (vanguard, belligerent, kindle, ichorial stain, wraith spectacles).
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { SOUTH } from "@vmstation/shared";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -809,22 +810,26 @@ export class KindleBolt extends Projectile {
     this.visibleMessage(`<span class='warning'>${e(this.name)} flickers out!</span>`);
     super.destroy();
   }
-  override onHit(target: Atom) {
-    if (!(target instanceof Living)) return;
-    if (isServant(target) || target.stat || hasStatus(target, "kindle")) return;
-    const anti = antiMagicSource(target);
-    target.playSound("sound/magic/fireball.ogg", 50, true);
-    if (anti) {
-      if (anti instanceof Item) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`, `<span class='userdanger'>Your ${e(anti.name)} glows white-hot against you as it absorbs ${e(this.name)}'s power!</span>`, undefined, target);
-      else if (anti instanceof Mob) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`);
-      target.playSound("sound/weapons/sear.ogg", 50, true);
-      return;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    if (target instanceof Living) {
+      if (isServant(target) || target.stat || hasStatus(target, "kindle")) return BulletAct.Hit;
+      const anti = antiMagicSource(target);
+      target.playSound("sound/magic/fireball.ogg", 50, true);
+      if (anti) {
+        if (anti instanceof Item) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`, `<span class='userdanger'>Your ${e(anti.name)} glows white-hot against you as it absorbs ${e(this.name)}'s power!</span>`);
+        else if (anti instanceof Mob) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`);
+        target.playSound("sound/weapons/sear.ogg", 50, true);
+      } else {
+        target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes blaze with brilliant light!</span>`, "<span class='userdanger'>Your vision suddenly screams with white-hot light!</span>");
+        target.paralyze(15);
+        applyStatus(target, "kindle");
+        target.flashAct(1, true);
+        if (isCultist(target)) target.adjustFireLoss(15);
+      }
     }
-    target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes blaze with brilliant light!</span>`, "<span class='userdanger'>Your vision suddenly screams with white-hot light!</span>", undefined, target);
-    target.paralyze(15);
-    applyStatus(target, "kindle");
-    target.flashAct(1, true);
-    if (isCultist(target)) target.adjustFireLoss(15);
+    // the parent's result is thrown away: the kindle hit returns nothing
+    super.onHit(target, blocked);
+    return false;
   }
 }
 

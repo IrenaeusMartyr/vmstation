@@ -5,6 +5,7 @@
 // hitting a marked creature in melee detonates the mark for heavy damage, more from behind. Trophies taken from
 // lavaland's monsters fit onto it for extra tricks, and creatures that took most of their beating from a crusher
 // sometimes give up a trophy when they die
+import { BulletAct } from "../../engine/atom";
 import { TimerFlag } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -193,7 +194,7 @@ export class KineticCrusher extends TwoHanded {
 export class Destabilizer extends Projectile {
   override type = "/obj/item/projectile/destabilizer";
   hammerSynced: KineticCrusher | null = null;
-  override onHit(target: Atom) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
     if (target instanceof Living) {
       const had = !!hasStatus(target, "crusher_mark");
       const mark = applyStatus(target, "crusher_mark", this.hammerSynced);
@@ -204,6 +205,7 @@ export class Destabilizer extends Projectile {
       world.spawn("/obj/effect/temp_visual/kinetic_blast", t);
       t.gets_drilled(this.firer);
     }
+    return super.onHit(target, blocked);
   }
 }
 

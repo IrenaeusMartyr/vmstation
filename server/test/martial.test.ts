@@ -51,9 +51,10 @@ test("martial arts", async () => {
   // Carp won't be overridden by temporary arts
   assert.equal(new M.KravMaga().teach(A, true), false);
   // deflect
-  const out = { deflect: false };
-  world.events.emit("mobProjectileHit", A, world.spawn<any>("/obj/item/projectile/bullet", null), out);
-  assert.ok(out.deflect, "carp deflects bullets");
+  const shot = world.spawn<any>("/obj/item/projectile/bullet", null);
+  const before = A.getBruteLoss();
+  assert.equal(A.bulletAct(shot, "chest"), "PIERCE", "carp deflects bullets");
+  assert.ok(shot.firer === A && A.getBruteLoss() === before, "turned back, unhurt");
   // Wrist wrench: disarm disarm
   fresh();
   const knife = world.spawn<any>("/obj/item/kitchen/knife", floor);

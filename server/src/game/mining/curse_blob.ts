@@ -1,5 +1,6 @@
 // The curse mass (mining_mobs/curse_blob.dm): bound to one target, it drifts straight at them through everything,
 // passes through and ignores everyone else, and fades when its target goes down, leaves its level or a minute passes
+import { BulletAct } from "../../engine/atom";
 import { dirTo } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -108,9 +109,9 @@ export class CurseBlob extends AsteroidMob {
   override attackSlime(user: Slime): boolean {
     return user === this.setTarget ? super.attackSlime(user) : false;
   }
-  override bulletAct(P: Atom): boolean {
-    if (!(P instanceof Projectile) || P.firer !== this.setTarget) return false;
-    return super.bulletAct(P);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (P.firer !== this.setTarget) return false;
+    return super.bulletAct(P, defZone);
   }
   override attackedBy(I: Item, L: Mob) {
     if (L !== this.setTarget) return;

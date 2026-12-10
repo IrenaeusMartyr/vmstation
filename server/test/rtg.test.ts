@@ -24,7 +24,8 @@ test("the RTG and the Void Core", async () => {
   assert.ok(core.powerGen >= 280000, `the void core (${core.powerGen})`);
   assert.equal(core.irradiate, false);
   // A laser sets it off; a second blast destroys it
-  core.bulletAct({ damageType: "burn", nodamage: false, firer: null });
+  const laser = world.spawn<any>("/obj/item/projectile/beam/laser", null);
+  core.bulletAct(laser);
   assert.ok(core.goingKaboom, "overloading");
   core.exAct(1);
   assert.ok(core.destroyed, "gone");

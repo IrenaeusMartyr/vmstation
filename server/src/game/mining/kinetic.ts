@@ -9,6 +9,7 @@
 //
 // The resonator lays fields that burst after three or five seconds, crushing rock and hurting whoever is inside;
 // using it on a field bursts it early
+import { BulletAct } from "../../engine/atom";
 import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -143,15 +144,20 @@ export class KineticProjectile extends Projectile {
   kineticGun: KineticAccelerator | null = null;
   struck = false;
   override prehit(target: Atom) {
-    for (const m of this.kineticGun?.modkits ?? []) m.projectilePrehit(this, target, this.kineticGun!);
-    if (!lowPressure(target.getTurf())) {
-      this.name = `weakened ${this.name}`;
-      this.damage *= this.pressureDecrease;
-      this.pressureDecreaseActive = true;
+    const r = super.prehit(target);
+    if (r) {
+      for (const m of this.kineticGun?.modkits ?? []) m.projectilePrehit(this, target, this.kineticGun!);
+      if (!lowPressure(target.getTurf())) {
+        this.name = `weakened ${this.name}`;
+        this.damage *= this.pressureDecrease;
+        this.pressureDecreaseActive = true;
+      }
     }
+    return r;
   }
-  override onHit(target: Atom) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
     this.strikeThing(target);
+    return super.onHit(target, blocked);
   }
   override onRange() {
     this.strikeThing(null);

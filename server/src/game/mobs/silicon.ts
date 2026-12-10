@@ -1,5 +1,7 @@
 // Silicons: the AI and cyborgs. Ported from modules/mob/living/silicon.
 // They have laws, all access, binary chat (:b), and they open machines from a distance
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { Fullscreen } from "../../engine/fullscreen";
 import { type TimerId } from "../../engine/datum";
 import { logLawChange } from "../../admin/secrets_logs";
@@ -22,6 +24,7 @@ import type { Turf } from "../../engine/turf";
 import type { Player } from "../../net/player";
 import { Machinery } from "../machinery/machinery";
 import { Cell } from "../combat/weapons";
+import { unbuckleRider } from "./carrying";
 import { Stack, RobotEnergyStorage } from "../items/items";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -113,6 +116,30 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  /** bullet_act(): brute and burn alike dent the chassis, and a hard enough or stunning shot knocks off whoever rides it */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    world.events.emit("bulletAct", this, P, defZone);
+    if (P.damageType === "brute" || P.damageType === "fire") {
+      this.adjustBruteLoss(P.damage);
+      if (prob(P.damage * 1.5)) {
+        for (const M of [...this.buckledMobs]) {
+          if (!(M instanceof Living)) continue;
+          M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is knocked off of ${escapeHtml(this.name)}!</span>`);
+          unbuckleRider(this, M);
+          M.paralyze(40);
+        }
+      }
+    }
+    if (P.stun || P.knockdown || P.paralyze) {
+      for (const M of [...this.buckledMobs]) {
+        if (!(M instanceof Living)) continue;
+        unbuckleRider(this, M);
+        M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is knocked off of ${escapeHtml(this.name)} by the ${escapeHtml(P.name)}!</span>`);
+      }
+    }
+    P.onHit(this);
+    return BulletAct.Hit;
+  }
   /** stripPanelEquip(): a silicon can't place things on anyone */
   override async stripPanelEquip(_who: Mob, _slot: string, _hand: number | null): Promise<void> {}
   override isLiterate(): boolean {
@@ -577,6 +604,11 @@ export class AIEye extends Mob {
 export const aiEyes = new Set<AIEye>();
 
 export class AI extends Silicon implements SpeechComposer {
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    this.updateHealth();
+    return r;
+  }
   /** ai/radio(): nothing while incapacitated or with the transmitter off. It never says how much went over the
    *  radio, so the AI is always heard out loud as well */
   override radioSay(message: string, mode: string | null, spans: string[], language: string | null): number {
@@ -1631,6 +1663,12 @@ export enum BorgNotify {
 }
 
 export class Cyborg extends Silicon {
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    this.updateHealth();
+    if (prob(75) && P.damage > 0) doSparks(5, this);
+    return r;
+  }
   override gibAnimation() {
     world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-r" });
   }

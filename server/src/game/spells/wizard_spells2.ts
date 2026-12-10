@@ -35,19 +35,9 @@ import { stationLovingOf } from "../components/stationloving";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
-// ---- souls (mind.hasSoul): lost to lichdom, soul tapping and devils ----
-const soulless = new WeakSet<Mob>();
-export const hasSoul = (m: Mob) => !soulless.has(m);
-export function setSoul(m: Mob, has: boolean) {
-  if (has) soulless.delete(m);
-  else soulless.add(m);
-}
-world.events.on("mindTransferred", (from: Mob, to: Mob) => {
-  if (soulless.has(from)) {
-    soulless.delete(from);
-    soulless.add(to);
-  }
-});
+// ---- souls (mind.hasSoul): lost to lichdom, soul tapping and devils; kept in ../souls ----
+export { hasSoul, setSoul } from "../souls";
+import { hasSoul, setSoul } from "../souls";
 
 // ---- barnyard.dm ----
 

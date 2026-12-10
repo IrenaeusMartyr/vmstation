@@ -1,6 +1,8 @@
 // Vehicles, from modules/vehicles and datums/components/riding.dm. Ridden vehicles are buckled onto: a key goes in
 // the ignition (or, for the lava boat, an oar in your hand), the riding datum sets the speed, the rider's offsets
 // and the layers by direction. Sealed vehicles (cars, the clown car) are climbed into; the driver steers from inside.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { gameOptions } from "../gamemodes/game_options";
 import type { ArmorType } from "../../engine/obj";
 import { cleaningElementClean } from "../effects/cleaning";
@@ -360,12 +362,13 @@ abstract class SturdyRide extends RiddenVehicle {
     const t = this.getTurf();
     if (t) cloud(t, 0, "/obj/effect/particle_effect/smoke", 2);
   }
-  override bulletAct(p: Atom) {
-    if (this.buckledMobs.length && prob(this.riderShotChance)) {
-      for (const m of this.buckledMobs) m.bulletAct(p);
-      return true;
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (prob(this.riderShotChance) && this.buckledMobs.length) {
+      for (const M of [...this.buckledMobs]) if (M.isType("/mob")) M.bulletAct(P);
+      // TRUE, which the projectile reads as BULLET_ACT_HIT's neighbour: anything but a pierce or a turf ends it
+      return BulletAct.Hit;
     }
-    return super.bulletAct(p);
+    return super.bulletAct(P, defZone);
   }
   override objDestruction(damageFlag: ArmorType | null) {
     explosion(this, -1, 0, 2, 4);

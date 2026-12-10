@@ -2,6 +2,7 @@
 // modules/antagonists/_common/antag_spawner.dm (the contract of apprenticeship and the bottles of blood and
 // tickles), the apprentice in wizard.dm, modules/antagonists/slaughter/*.dm, and blood crawling from
 // modules/mob/living/bloodcrawl.dm and modules/spells/spell_types/bloodcrawl.dm.
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP, Stat } from "../../engine/mob";
@@ -114,8 +115,8 @@ export class SlaughterPhase extends Obj {
   }
   override exAct() {}
   /** bullet_act(): BULLET_ACT_FORCE_PIERCE */
-  override bulletAct() {
-    return false;
+  override bulletAct(): BulletAct | false {
+    return BulletAct.ForcePierce;
   }
 }
 

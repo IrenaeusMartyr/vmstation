@@ -1,5 +1,6 @@
 // Slimecrossing weapons (crossbreeding/_weapons.dm): the boneblade, the rainbow knife and the blood chiller. The
 // adamantine shield is only vars.
+import { BulletAct } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
 import type { Mob } from "../../../engine/mob";
 import { NODROP } from "../../../engine/mob";
@@ -82,9 +83,10 @@ class Bloodchiller extends MagicGun {
 class BloodchillBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/bloodchill";
 
-  override onHit(target: Atom) {
-    super.onHit(target);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
     if (target instanceof Living) applyStatus(target, "bloodchill");
+    return r;
   }
 }
 

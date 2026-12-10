@@ -3,6 +3,8 @@
 // need little), weeds and pests creep in, toxins hurt, old plants wither, and a plant past its production time
 // becomes ready to harvest (with a chance to mutate, depending on the last nutrient used). What gets poured in
 // is applied by applyChemicals(). Trays can be linked with irrigation hoses so a big pour reaches all of them.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -107,16 +109,15 @@ export class HydroTray extends Machinery {
   }
 
   /** bullet_act(): the somatoray mutates or boosts the plant */
-  override bulletAct(proj: Atom): boolean {
-    if (this.myseed && proj.isType("/obj/item/projectile/energy/floramut")) {
+  /** bullet_act(): works with the Somatoray to modify plant variables */
+  override bulletAct(proj: Projectile, defZone: string | null = null): BulletAct | false {
+    if (!this.myseed) return super.bulletAct(proj, defZone);
+    if (proj.isType("/obj/item/projectile/energy/floramut")) {
       this.mutate();
-      return true;
+      return false;
     }
-    if (this.myseed && proj.isType("/obj/item/projectile/energy/florayield")) {
-      this.myseed.florayield();
-      return true;
-    }
-    return super.bulletAct(proj);
+    if (proj.isType("/obj/item/projectile/energy/florayield")) return this.myseed.bulletAct(proj, defZone);
+    return super.bulletAct(proj, defZone);
   }
 
   override process(seconds: number) {

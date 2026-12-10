@@ -1,6 +1,7 @@
 // The constructs' spells (modules/spells/spell_types/construct_spells.dm): the Artificer's lesser construct shells,
 // cult floors and walls, soulstones and lesser magic missiles; the Juggernaut's shield and gauntlet echo; the Wraith's
 // phase shift; the Harvester's area conversion; and the cult's paralysing smoke, abyssal gaze and dominate.
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -329,10 +330,10 @@ export class JuggernautProjectile extends SpellProjectile {
     super.initialize();
     this.alpha = 180;
   }
-  override onHit(target: Atom) {
-    super.onHit(target);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
     const T = this.getTurf();
-    if (!T) return;
+    if (!T) return r;
     world.playSound(T, "sound/weapons/resonator_blast.ogg", 100, false);
     world.spawn("/obj/effect/temp_visual/cult/sac", T);
     for (const t of world.turfsInRange(T, 1)) {
@@ -342,6 +343,7 @@ export class JuggernautProjectile extends SpellProjectile {
         world.spawn("/obj/effect/temp_visual/cult/turf/floor", O.getTurf());
       }
     }
+    return r;
   }
 }
 

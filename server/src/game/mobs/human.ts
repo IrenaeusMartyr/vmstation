@@ -1,5 +1,7 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import { BulletAct, REFLECT_NORMAL } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { STAGE_THREE } from "../../engine/singularity_stage";
 import type { Mecha } from "../mecha/mecha";
 import { hotspotExpose } from "../atmos/air";
@@ -174,6 +176,16 @@ interface CarbonOrgan {
 const CHANGELING_DRAIN = "drain";
 
 export class Carbon extends Living {
+  /** check_limb_hit(): when a limb is missing the damage is actually passed to the chest */
+  override checkLimbHit(hitZone: string): string | null {
+    return this.getBodypart(hitZone) ? hitZone : "chest";
+  }
+  /** check_projectile_dismemberment(): a limb already within the round's bonus of its limit comes off. damtype is the
+   *  projectile's item damtype, which is never set off BRUTE */
+  override checkProjectileDismemberment(P: Projectile, defZone: string | null) {
+    const affecting = defZone ? this.getBodypart(defZone) : null;
+    if (affecting && affecting.dismemberable && affecting.getDamage() >= affecting.maxDamage - P.dismemberment) affecting.dismember("brute");
+  }
   /** last_mind: the last mind to control this body, for blood-based cloning */
   lastMind: Mind | null = null;
   /** do_after_coefficent(): how sane you are alters the delay (only carbons have moods) */
@@ -2474,6 +2486,61 @@ export class Human extends Carbon {
     for (const worn of [this.slots.wear_suit, this.slots.w_uniform]) if (worn && worn.hitReaction(this, by, text, finalChance(worn), damage, kind)) return true;
     return false;
   }
+  /** human_defense.dm on_hit(): the species' reaction to having been shot */
+  override onHit(P: Projectile) {
+    this.species.onHit(P, this);
+  }
+
+  /** set by combat/martial.ts: the martial art's on_projectile_hit(), if it can be used */
+  static martialProjectileHit: (h: Human, P: Projectile, defZone: string | null) => BulletAct = () => BulletAct.Hit;
+
+  /** bullet_act(): the species, the martial art, a reflection or a shield first */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const specReturn = this.species.bulletAct(P, this);
+    if (specReturn) return specReturn;
+    // MARTIAL ART STUFF: some martial arts users can deflect projectiles!
+    if (this.mind) {
+      const martialArtResult = Human.martialProjectileHit(this, P, defZone);
+      if (martialArtResult !== BulletAct.Hit) return martialArtResult;
+    }
+    // can't block or reflect when shooting yourself
+    if (!(P.original === this && P.firer === this)) {
+      if (P.reflectable & REFLECT_NORMAL) {
+        // Checks if you've passed a reflection% check
+        if (this.checkReflect(defZone)) {
+          this.visibleMessage(`<span class='danger'>The ${escapeHtml(P.name)} gets reflected by ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(P.name)} gets reflected by ${escapeHtml(this.name)}!</span>`);
+          // Open canopy mech (ripley) check: the thing we're in passed the bullet to us. Pass it back, and tell it to take the damage
+          if (!this.loc?.isTurf()) {
+            P.forceHit = true;
+            this.loc?.bulletAct(P);
+            return BulletAct.Hit;
+          }
+          // Find a turf near or on the original location to bounce to
+          if (P.starting) {
+            const newX = P.starting.x + pick([0, 0, 0, 0, 0, -1, 1, -2, 2]);
+            const newY = P.starting.y + pick([0, 0, 0, 0, 0, -1, 1, -2, 2]);
+            const curloc = this.getTurf();
+            // redirect the projectile
+            P.original = world.turfAt(newX, newY, P.z);
+            P.starting = curloc;
+            P.firer = this;
+            let newAngle = P.angle + rand(120, 240);
+            // Translate to regular projectile degrees
+            while (newAngle > 180) newAngle -= 360;
+            P.setAngle(newAngle);
+          }
+          // complete projectile permutation
+          return BulletAct.ForcePierce;
+        }
+      }
+      if (this.checkShields(P, P.damage, `the ${escapeHtml(P.name)}`, "projectile", P.armourPenetration)) {
+        P.onHit(this, 100);
+        return BulletAct.Hit;
+      }
+    }
+    return super.bulletAct(P, defZone);
+  }
+
   /** check_reflect(): the suit, then anything held, may turn an energy projectile back */
   override checkReflect(defZone: string | null): boolean {
     if (this.slots.wear_suit?.isReflect(defZone)) return true;

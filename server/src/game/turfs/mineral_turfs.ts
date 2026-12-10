@@ -2,6 +2,8 @@
 // walked on, and sets off the uranium next to it; plasma burns into a cloud of hot plasma when something hot touches
 // it (or a laser hits the wall); bananium floors honk and squeak; wooden walls can be hacked apart with a sharp edge;
 // alien floors don't break or burn
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -102,10 +104,10 @@ export class PlasmaWall extends Wall {
   override temperatureExpose(_air: unknown, temp: number) {
     if (temp > 300) this.plasmaBurn(temp);
   }
-  override bulletAct(p: Atom) {
-    if (p.isType("/obj/item/projectile/beam")) this.plasmaBurn(2500);
-    else if (p.isType("/obj/item/projectile/ion")) this.plasmaBurn(500);
-    return super.bulletAct(p);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (P.isType("/obj/item/projectile/beam")) this.plasmaBurn(2500);
+    else if (P.isType("/obj/item/projectile/ion")) this.plasmaBurn(500);
+    return super.bulletAct(P, defZone);
   }
 }
 

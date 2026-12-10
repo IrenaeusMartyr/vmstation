@@ -1,5 +1,6 @@
 // The tesla bolts (modules/projectiles/projectile/energy/tesla.dm): a lightning beam back to whoever fired it, and a
 // tesla zap from whatever it hits
+import { BulletAct } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -23,10 +24,11 @@ export class TeslaProjectile extends Projectile {
     super.fire(from, target, firer, angleOffset);
   }
 
-  override onHit(target: Atom) {
-    super.onHit(target);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
     teslaZap(target, this.zapRange, this.power, this.teslaFlags);
     this.qdel();
+    return r;
   }
 
   override destroy() {

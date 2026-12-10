@@ -1,6 +1,8 @@
 // Gibtonite, from turfs/simulated/minerals.dm and mining/ores_coins.dm. Strike a gibtonite deposit and it starts a
 // chain reaction; a mining scanner held to it stops the reaction, and the closer it was to going off, the better
 // the ore. The ore itself goes off when struck, shot or blasted, or by signal once an igniter is wired in.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -160,9 +162,9 @@ export class GibtoniteOre extends Item {
     if (this.wires) this.wires.interact(user);
     else super.attackSelf(user);
   }
-  override bulletAct(p: Atom) {
-    this.reaction((p as Atom & { firer?: Mob | null }).firer ?? null, 0);
-    return super.bulletAct(p);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    this.reaction(P.firer, 0);
+    return super.bulletAct(P, defZone);
   }
   override exAct() {
     this.reaction(null, 1);

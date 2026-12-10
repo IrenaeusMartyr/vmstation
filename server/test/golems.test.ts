@@ -53,8 +53,8 @@ test("golems", async () => {
   const laser = fireProjectile("/obj/item/projectile/beam/laser", at(3), glass, null) as any;
   assert.ok(laser, "fired");
   const before = glass.getFireLoss();
-  const carriedOn = laser.hit(glass);
-  assert.ok(carriedOn && glass.getFireLoss() === before, "reflected");
+  laser.processHit(glass.getTurf(), glass);
+  assert.ok(!laser.destroyed && laser.firer === glass && glass.getFireLoss() === before, "reflected");
   // Glass shatters on death
   glass.death();
   assert.ok(glass.destroyed && at(1).contents.some((c: any) => c.isType("/obj/item/shard")), "shattered");

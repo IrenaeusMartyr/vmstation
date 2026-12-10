@@ -4,6 +4,7 @@
 // A devil buys souls with contracts; each soul makes it stronger (a blood lizard at 3, a true devil at 7, an arch
 // devil at 12 if it may ascend), it rises again when killed unless the crew completes its banishment, and its
 // true name in the Codex Gigas tells the crew what it fears.
+import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
 import { ionStorm, ADD_LAW_ONLY, ION_SILENT } from "../events/ion_storm";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -723,7 +724,6 @@ export function disruptSpells(h: Living, ds: number) {
 
 // ---- the true devil (true_devil/_true_devil.dm, inventory.dm) ----
 /** Attack messages reach this far */
-const COMBAT_MESSAGE_RANGE = 3;
 const TRUE_DEVIL_ORGANS = ["/obj/item/organ/brain", "/obj/item/organ/tongue", "/obj/item/organ/eyes", "/obj/item/organ/ears/invincible"];
 
 export class TrueDevil extends Carbon {

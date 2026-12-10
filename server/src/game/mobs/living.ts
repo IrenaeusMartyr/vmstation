@@ -1,4 +1,7 @@
 // /mob/living - mobs that can get hurt, which is most of them.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
+import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
 import { STAGE_SIX } from "../../engine/singularity_stage";
 import type { Mecha } from "../mecha/mecha";
 import type { HudPacket } from "@vmstation/shared";
@@ -83,7 +86,7 @@ const MOVEMENT_DELAY_BUFFER_DELTA = 1.25;
 const BASE_GRAB_RESIST_CHANCE = 30;
 
 /** COMBAT_MESSAGE_RANGE: how far the blow-by-blow of a fight carries */
-export const COMBAT_MESSAGE_RANGE = 3;
+export { COMBAT_MESSAGE_RANGE };
 export const GRAB_PASSIVE = 0;
 export const GRAB_AGGRESSIVE = 1;
 export const GRAB_NECK = 2;
@@ -115,6 +118,21 @@ export enum MessageType {
   Visual = 1,
   /** MSG_AUDIBLE: needs ears */
   Audible = 2,
+}
+
+/** EFFECT_*: what apply_effect() does */
+export const enum EffectType {
+  Stun = "stun",
+  Knockdown = "knockdown",
+  Unconscious = "unconscious",
+  Paralyze = "paralyze",
+  Immobilize = "immobilize",
+  Irradiate = "irradiate",
+  Stutter = "stutter",
+  Slur = "slur",
+  EyeBlur = "eye_blur",
+  Drowsy = "drowsy",
+  Jitter = "jitter",
 }
 
 /** SCREWYHUD_*: what a lying health HUD shows */
@@ -1627,6 +1645,85 @@ export class Living extends Mob {
     return super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force);
   }
 
+  /** bullet_act(): the armour, the projectile's on_hit(), then its damage and effects unless that blocked it */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const armor = this.runArmorCheck(defZone, P.flag, "", "", P.armourPenetration);
+    const onHitState = P.onHit(this, armor);
+    if (!P.nodamage && onHitState !== BulletAct.Block) {
+      this.applyDamage(P.damage, P.damageType, defZone, armor);
+      this.applyEffects(P.stun, P.knockdown, P.unconscious, P.irradiate, P.slur, P.stutter, P.eyeblur, P.drowsy, 0, P.stamina, P.jitter, P.paralyze, P.immobilize);
+      if (P.dismemberment) this.checkProjectileDismemberment(P, defZone);
+    }
+    // BULLET_ACT_BLOCK is a true value too, so this is a hit unless on_hit() gave back nothing
+    return onHitState ? BulletAct.Hit : BulletAct.Block;
+  }
+
+  /** check_projectile_dismemberment() */
+  checkProjectileDismemberment(_P: Projectile, _defZone: string | null) {}
+
+  /** apply_effect(): one effect, cut by how much was blocked */
+  applyEffect(effect: number, effecttype: EffectType, blocked = 0): boolean {
+    const hitPercent = (100 - blocked) / 100;
+    if (!effect || hitPercent <= 0) return false;
+    const amount = effect * hitPercent;
+    const canStun = !!(this.statusFlags & StatusFlag.CanStun) && !this.hasTrait(Trait.StunImmune);
+    switch (effecttype) {
+      case EffectType.Stun:
+        this.stun(amount);
+        break;
+      case EffectType.Knockdown:
+        this.knockdown(amount);
+        break;
+      case EffectType.Paralyze:
+        this.paralyze(amount);
+        break;
+      case EffectType.Immobilize:
+        this.immobilize(amount);
+        break;
+      case EffectType.Unconscious:
+        this.unconscious(amount);
+        break;
+      case EffectType.Irradiate:
+        this.radiation += Math.max(amount, 0);
+        break;
+      case EffectType.Slur:
+        this.slurring = Math.max(this.slurring, amount);
+        break;
+      case EffectType.Stutter:
+        // stun is usually associated with stutter
+        if (canStun) this.stuttering = Math.max(this.stuttering, amount);
+        break;
+      case EffectType.EyeBlur:
+        this.blurEyes(amount);
+        break;
+      case EffectType.Drowsy:
+        this.drowsyness = Math.max(this.drowsyness, amount);
+        break;
+      case EffectType.Jitter:
+        if (canStun) this.jitteriness = Math.max(this.jitteriness, amount);
+        break;
+    }
+    return true;
+  }
+
+  /** apply_effects() */
+  applyEffects(stun = 0, knockdown = 0, unconscious = 0, irradiate = 0, slur = 0, stutter = 0, eyeblur = 0, drowsy = 0, blocked = 0, stamina = 0, jitter = 0, paralyze = 0, immobilize = 0): BulletAct {
+    if (blocked >= 100) return BulletAct.Block;
+    if (stun) this.applyEffect(stun, EffectType.Stun, blocked);
+    if (knockdown) this.applyEffect(knockdown, EffectType.Knockdown, blocked);
+    if (unconscious) this.applyEffect(unconscious, EffectType.Unconscious, blocked);
+    if (paralyze) this.applyEffect(paralyze, EffectType.Paralyze, blocked);
+    if (immobilize) this.applyEffect(immobilize, EffectType.Immobilize, blocked);
+    if (irradiate) this.applyEffect(irradiate, EffectType.Irradiate, blocked);
+    if (slur) this.applyEffect(slur, EffectType.Slur, blocked);
+    if (stutter) this.applyEffect(stutter, EffectType.Stutter, blocked);
+    if (eyeblur) this.applyEffect(eyeblur, EffectType.EyeBlur, blocked);
+    if (drowsy) this.applyEffect(drowsy, EffectType.Drowsy, blocked);
+    if (stamina) this.applyDamage(stamina, "stamina", null, blocked);
+    if (jitter) this.applyEffect(jitter, EffectType.Jitter, blocked);
+    return BulletAct.Hit;
+  }
+
   /** run_armor_check(): the armour on a zone, less any penetration, told to the wearer */
   runArmorCheck(defZone: string | null = null, attackFlag = "melee", absorbText: string | null = null, softenText: string | null = null, armourPenetration = 0, penetratedText: string | null = null): number {
     let armor = this.getArmor(defZone ?? "chest", attackFlag);
@@ -1667,6 +1764,11 @@ export class Living extends Mob {
   /** CanPass(): crawl over the fallen, let the non-dense by, and stay out of the way of your own throws */
   override canPass(mover: Movable, _target: Turf, _from: Turf | null): boolean {
     if (mover.passFlags & PASSMOB) return true;
+    // A projectile passes over whoever it can't hit
+    if (mover.isType("/obj/item/projectile")) {
+      const P = mover as Movable & { permutated: ReadonlySet<Atom>; original: Atom | null; canHitTarget(target: Atom, passthrough: ReadonlySet<Atom>, directTarget: boolean, ignoreLoc: boolean): boolean };
+      return !P.canHitTarget(this, P.permutated, this === P.original, true);
+    }
     if (mover.throwing) return !this.density || this.lying || (mover.throwing.thrower === this && !(mover instanceof Mob));
     if (this.buckledTo === mover) return true;
     if (mover instanceof Mob && this.buckledMobs.includes(mover)) return true;
@@ -2196,6 +2298,26 @@ export class Living extends Mob {
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
     return this.paralyzedUntil <= now && this.stunnedUntil <= now && conscious && !chokehold && !this.restrained() && this.getNumArms() > 0;
   }
+
+  /**
+   * mobility_flags & MOBILITY_MOVE, update_mobility()'s canmove: awake (soft crit counts unless pulled), not stunned,
+   * paralyzed, immobilized, buckled, choked, frozen or in stasis, and with an arm or a leg
+   */
+  get mobilityMove(): boolean {
+    const now = Date.now();
+    const softcrit = this.stat === Stat.SoftCrit;
+    const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || softcrit) && !this.hasTrait(Trait.DeathComa);
+    const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
+    return this.immobilizedUntil <= now && this.stunnedUntil <= now && conscious && this.paralyzedUntil <= now && !this.buckledTo && (!softcrit || !this.pulledBy) && !chokehold && !this.hasTrait("frozen" as Trait) && !this.stasisFrom && (this.getNumArms() > 0 || this.getLegIgnore() || this.getNumLegs() > 0);
+  }
+
+  /** check_limb_hit(): the zone a projectile's hit message names, if this has limbs */
+  checkLimbHit(hitZone: string): string | null {
+    return this.hasLimbs ? hitZone : null;
+  }
+
+  /** on_hit(): a projectile hit this (/mob/living/carbon/human hands it to the species) */
+  onHit(_P: import("../combat/weapons").Projectile) {}
 
   /** mobility_flags & MOBILITY_UI: not lying, restrained or incapacitated */
   get mobilityUi(): boolean {

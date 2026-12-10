@@ -3,6 +3,8 @@
 // together (datums/components/swarming.dm); the pirate swashbucklers (pirate.dm), the Russian officer calling for
 // backup (russian.dm), the glowing plasma miners (skeleton.dm), and the netherworld (netherworld.dm): the mi-go making
 // any noise it likes and the netherworld link pulling people through to come back as blank bodies
+import { BulletAct } from "../../../engine/atom";
+import type { Projectile } from "../../combat/weapons";
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
 import { Stat, type Mob } from "../../../engine/mob";
@@ -52,6 +54,13 @@ export class SyndicateSpace extends HostileAnimal {
 export class SyndicateMelee extends HostileAnimal {
   override type = `${SYNDICATE}/melee`;
   projectileDeflectChance = 0;
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (prob(this.projectileDeflectChance)) {
+      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} blocks ${escapeHtml(P.name)} with its shield!</span>`);
+      return BulletAct.Block;
+    }
+    return super.bulletAct(P, defZone);
+  }
 }
 
 /** /mob/living/simple_animal/hostile/syndicate/melee/space */
@@ -106,13 +115,6 @@ export class SyndicateCivilian extends HostileAnimal {
     this.say("GUARDS!!");
   }
 }
-
-// melee/bullet_act(): the shield blocks the shot (BULLET_ACT_BLOCK)
-world.events.on("mobProjectileHit", (target: Living, P: Atom, out: { blocked: boolean }) => {
-  if (!(target instanceof SyndicateMelee) || out.blocked || !prob(target.projectileDeflectChance)) return;
-  target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} blocks ${escapeHtml(P.name)} with its shield!</span>`);
-  out.blocked = true;
-});
 
 // ---- viscerators and swarming ----
 /**

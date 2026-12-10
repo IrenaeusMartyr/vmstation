@@ -11,6 +11,7 @@ import type { Item } from "./item";
 import type { Rcd } from "../game/items/rcd";
 import type { RcdVals } from "../game/rcd_defines";
 import type { Mecha } from "../game/mecha/mecha";
+import type { Projectile } from "../game/combat/weapons";
 import { world } from "./world";
 import { dmiPath } from "./iconpaths";
 import { initial } from "./typetree";
@@ -35,6 +36,24 @@ export const HOLOGRAM_1 = 1 << 12;
 
 /** TESLA_IGNORE_1: never targeted or hurt by tesla bolts */
 export const TESLA_IGNORE_1 = 1 << 13;
+
+/** COMBAT_MESSAGE_RANGE: how far combat messages carry */
+export const COMBAT_MESSAGE_RANGE = 3;
+
+/** REFLECT_NORMAL: a projectile a reflector can turn back */
+export const REFLECT_NORMAL = 1 << 0;
+
+/** bullet_act() results (__DEFINES/combat.dm) */
+export const enum BulletAct {
+  /** It's a successful hit, whatever that means in the context of the thing it's hitting */
+  Hit = "HIT",
+  /** It's a blocked hit, whatever that means in the context of the thing it's hitting */
+  Block = "BLOCK",
+  /** It pierces through the object regardless of the bullet being piercing by default */
+  ForcePierce = "PIERCE",
+  /** It hit us but it should hit something on the same turf too. Usually used for turfs */
+  Turf = "TURF",
+}
 
 export class Atom extends Datum {
   override type = "/atom";
@@ -295,6 +314,11 @@ export class Atom extends Datum {
     const article = initial<string>(this.type, "article");
     if (Atom.bloodStained(this)) return `${this.examinePlural() ? "some" : "a"} blood-stained ${escapeHtml(this.name)}`;
     if (article) return `${article} ${escapeHtml(this.name)}`;
+    return this.aName();
+  }
+
+  /** "\\a [src]": a, an or some, or nothing for a proper name; escaped */
+  aName(): string {
     if (this.properName || /^[A-Z]/.test(this.name)) return escapeHtml(this.name);
     if (this.examinePlural()) return `some ${escapeHtml(this.name)}`;
     return `${/^[aeiou]/i.test(this.name) ? "an" : "a"} ${escapeHtml(this.name)}`;
@@ -544,9 +568,10 @@ export class Atom extends Datum {
   preventContentExplosion(): boolean {
     return false;
   }
-  /** Getting shot. return true if it hit */
-  bulletAct(proj: Atom): boolean {
-    return true;
+  /** bullet_act(): COMSIG_ATOM_BULLET_ACT, then the projectile's on_hit() */
+  bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    world.events.emit("bulletAct", this, P, defZone);
+    return P.onHit(this, 0);
   }
   /** Fire touching you */
   fireAct(temp: number, volume: number): boolean | void {}

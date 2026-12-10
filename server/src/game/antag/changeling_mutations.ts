@@ -2,10 +2,10 @@
 // tentacle and the organic shield (an arm reformed into a weapon, and back again), and the organic space suit and
 // chitinous armor (grown over the body, and cast off again).
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, BulletAct } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import { Intent, NODROP } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Item, type AttackType } from "../../engine/item";
@@ -258,54 +258,62 @@ class TentacleProjectile extends Projectile {
     }
   }
 
-  override onHit(target: Atom) {
-    super.onHit(target);
-    const H = this.firer;
-    if (!(H instanceof Human)) return;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const H = this.firer as Human;
+    if (blocked >= 100) return BulletAct.Block;
+    let result: BulletAct | false = false;
     if (target instanceof Item) {
-      if (target.anchored) return;
-      H.toChat(`<span class='notice'>You pull ${e(target.name)} towards yourself.</span>`);
-      H.throwMode = true;
-      const T = H.getTurf();
-      if (T) target.throwAt(T, 10, 2, null);
-      return;
-    }
-    if (!(target instanceof Living) || target.anchored || target.throwing) return;
-    const towards = stepTowards(H, target);
-    if (!towards) return;
-    if (!(target instanceof Carbon)) {
-      target.visibleMessage(`<span class='danger'>${e(target.name)} is pulled by ${e(H.name)}'s tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and pulls you towards ${e(H.name)}!</span>`, undefined, target);
-      target.throwAt(towards, 8, 2, null);
-      return;
-    }
-    const C = target;
-    switch (H.intent) {
-      case Intent.Help:
-        C.visibleMessage(`<span class='danger'>${e(C.name)} is pulled by ${e(H.name)}'s tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and pulls you towards ${e(H.name)}!</span>`, undefined, C);
-        C.throwAt(towards, 8, 2, null);
-        break;
-      case Intent.Disarm: {
-        const I = C.getActiveHeld();
-        if (!I) {
-          H.toChat(`<span class='danger'>${e(C.name)} has nothing in hand to disarm!</span>`);
-          break;
-        }
-        if (C.dropItem(I)) {
-          C.visibleMessage(`<span class='danger'>${e(I.name)} is yanked off ${e(C.name)}'s hand by ${e(this.name)}!</span>`, "<span class='userdanger'>A tentacle pulls " + e(I.name) + " away from you!</span>", undefined, C);
-          // Grab the item as if the tentacle had hit it
-          this.onHit(I);
-        } else H.toChat(`<span class='warning'>You can't seem to pry ${e(I.name)} off ${e(C.name)}'s hands!</span>`);
-        break;
+      if (!target.anchored) {
+        H.toChat(`<span class='notice'>You pull ${e(target.name)} towards yourself.</span>`);
+        H.throwMode = true;
+        target.throwAt(H, 10, 2, null);
+        result = BulletAct.Hit;
       }
-      case Intent.Grab:
-        C.visibleMessage(`<span class='danger'>${e(C.name)} is grabbed by ${e(H.name)}'s tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and pulls you towards ${e(H.name)}!</span>`, undefined, C);
-        C.throwAt(towards, 8, 2, H, true, true, () => this.tentacleGrab(H, C));
-        break;
-      case Intent.Harm:
-        C.visibleMessage(`<span class='danger'>${e(C.name)} is thrown towards ${e(H.name)} by a tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and throws you towards ${e(H.name)}!</span>`, undefined, C);
-        C.throwAt(towards, 8, 2, H, true, true, () => this.tentacleStab(H, C));
-        break;
+    } else if (target instanceof Living) {
+      const L = target;
+      // avoid double hits
+      if (!L.anchored && !L.throwing) {
+        const towards = stepTowards(H, L);
+        if (L instanceof Carbon) {
+          const C = L;
+          const firerIntent = H instanceof Mob ? H.intent : Intent.Harm;
+          switch (firerIntent) {
+            case Intent.Help:
+              C.visibleMessage(`<span class='danger'>${e(L.name)} is pulled by ${e(H.name)}'s tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and pulls you towards ${e(H.name)}!</span>`);
+              if (towards) C.throwAt(towards, 8, 2, null);
+              return BulletAct.Hit;
+            case Intent.Disarm: {
+              const I = C.getActiveHeld();
+              if (I) {
+                if (C.dropItem(I)) {
+                  C.visibleMessage(`<span class='danger'>${e(I.name)} is yanked off ${e(C.name)}'s hand by ${e(this.name)}!</span>`, `<span class='userdanger'>A tentacle pulls ${e(I.name)} away from you!</span>`);
+                  // grab the item as if you had hit it directly with the tentacle
+                  this.onHit(I);
+                  return BulletAct.Hit;
+                }
+                H.toChat(`<span class='warning'>You can't seem to pry ${e(I.name)} off ${e(C.name)}'s hands!</span>`);
+                return BulletAct.Block;
+              }
+              H.toChat(`<span class='danger'>${e(C.name)} has nothing in hand to disarm!</span>`);
+              return BulletAct.Hit;
+            }
+            case Intent.Grab:
+              C.visibleMessage(`<span class='danger'>${e(L.name)} is grabbed by ${e(H.name)}'s tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and pulls you towards ${e(H.name)}!</span>`);
+              if (towards) C.throwAt(towards, 8, 2, H, true, true, () => this.tentacleGrab(H, C));
+              return BulletAct.Hit;
+            case Intent.Harm:
+              C.visibleMessage(`<span class='danger'>${e(L.name)} is thrown towards ${e(H.name)} by a tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and throws you towards ${e(H.name)}!</span>`);
+              if (towards) C.throwAt(towards, 8, 2, H, true, true, () => this.tentacleStab(H, C));
+              return BulletAct.Hit;
+          }
+        } else {
+          L.visibleMessage(`<span class='danger'>${e(L.name)} is pulled by ${e(H.name)}'s tentacle!</span>`, `<span class='userdanger'>A tentacle grabs you and pulls you towards ${e(H.name)}!</span>`);
+          if (towards) L.throwAt(towards, 8, 2, null);
+          result = BulletAct.Hit;
+        }
+      }
     }
+    return result;
   }
 
   override qdel() {

@@ -3,7 +3,9 @@ import { Movable, MOVE_FORCE_CRUSH_RATIO, type ThrownThing } from "./movable";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
-import type { Atom } from "./atom";
+import { COMBAT_MESSAGE_RANGE, type Atom, type BulletAct } from "./atom";
+import type { Projectile } from "../game/combat/weapons";
+import { turnAround } from "@vmstation/shared";
 import type { Mecha } from "../game/mecha/mecha";
 import { dirTo, type Overlay } from "@vmstation/shared";
 import { initial } from "./typetree";
@@ -225,8 +227,18 @@ export class Obj extends Movable {
     this.objFlags &= ~BEING_SHOCKED;
   }
 
+  /** bullet_act(): the hit sound, the message, and the projectile's damage unless its on_hit() already destroyed us */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    this.playSound(P.hitsound, 50, true);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} is hit by ${P.aName()}!</span>`, undefined, undefined, null, COMBAT_MESSAGE_RANGE);
+    // Bullet on_hit effect might have already destroyed this object; run_obj_armor() only lets brute and burn through
+    if (!this.destroyed && (P.damageType === "brute" || P.damageType === "fire")) this.takeDamage(P.damage, P.damageType === "fire" ? "burn" : "brute", P.flag as ArmorType, false, turnAround(P.dir), P.armourPenetration);
+    return r;
+  }
+
   /** Take damage. Returns how much was actually taken */
-  takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, _attackDir = 0): number {
+  takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, _attackDir = 0, armourPenetration = 0): number {
     // taking damage after deletion
     if (this.destroyed) return 0;
     // Explosions, fire and acid wear things down silently (they pass sound_effect = 0 in the original)
@@ -235,7 +247,9 @@ export class Obj extends Movable {
     if (this.resistanceFlags & INDESTRUCTIBLE || this.objIntegrity <= 0) return 0;
     if (amount < this.damageDeflection && damageType === "brute") return 0;
     // No damage flag, no armour
-    const armor = flag ? (this.armor?.[flag] ?? 0) : 0;
+    // run_obj_armor(): armour penetration takes off the rating, never below a negative rating
+    let armor = flag ? (this.armor?.[flag] ?? 0) : 0;
+    if (armor) armor = Math.max(Math.min(armor, 0), Math.min(100, armor - armourPenetration));
     // Full armour against an infinite blow is no damage, not NaN
     const dealt = armor >= 100 ? 0 : Math.max(0, amount * (1 - armor / 100));
     if (!(dealt > 0)) return 0;

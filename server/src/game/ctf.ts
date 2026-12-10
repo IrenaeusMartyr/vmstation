@@ -415,7 +415,7 @@ export class CtfBullet extends Projectile {
   override type = "/obj/item/projectile/bullet/ctf";
   override prehit(target: Atom) {
     if (isCtfTarget(target)) this.damage = 60;
-    super.prehit(target);
+    return super.prehit(target);
   }
 }
 registerType("/obj/item/projectile/bullet/ctf", CtfBullet);
@@ -424,7 +424,7 @@ export class CtfBeam extends Projectile {
   override type = "/obj/item/projectile/beam/ctf";
   override prehit(target: Atom) {
     if (isCtfTarget(target)) this.damage = 150;
-    super.prehit(target);
+    return super.prehit(target);
   }
 }
 registerType("/obj/item/projectile/beam/ctf", CtfBeam);

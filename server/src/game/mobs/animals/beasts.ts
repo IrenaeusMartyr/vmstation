@@ -3,6 +3,7 @@
 // tails (cat_butcher.dm), Nanotrasen soldiers calling for backup (nanotrasen.dm), and the walking mushrooms
 // (mushroom.dm): each one a little different, regenerating, eating their own kind's corpses to level up, bruised by
 // those who'd cheat them, and brought back with a mushroom
+import { BulletAct } from "../../../engine/atom";
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
 import { Item } from "../../../engine/item";
@@ -344,9 +345,9 @@ export class Mushroom extends HostileAnimal {
   }
 
   /** bullet_act(): bruised by the shots that do no damage */
-  override bulletAct(P: Atom): boolean {
-    const r = super.bulletAct(P);
-    if (P instanceof Projectile && P.nodamage) this.bruise();
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    if (P.nodamage) this.bruise();
     return r;
   }
 

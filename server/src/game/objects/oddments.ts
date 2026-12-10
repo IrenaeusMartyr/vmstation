@@ -4,6 +4,8 @@
 // The AI's foam dispensers squirt slippery foam on command. Chairs fold up into something to swing at people (and
 // smash), and set back down where you stand. Shooting targets on their stakes collect scorch marks and dents until
 // they fall apart. Cardboard cutouts can be crayoned into a convincing-ish crewmember, and pushed over
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -153,22 +155,26 @@ export class Target extends Item {
     }
     return super.attackHand(user);
   }
-  override bulletAct(p: Atom) {
-    const proj = p as Atom & { damage?: number; original?: Atom | null };
-    if (p.isType("/obj/item/projectile/bullet/reusable")) return true;
-    if (proj.original !== (this as Atom) || this.holes.length > 35) return false; // Misses go through
-    this.hp -= proj.damage ?? 0;
-    if (this.isType("/obj/item/target/clown")) this.playSound("sound/items/bikehorn.ogg", 50, true);
-    if (this.hp <= 0) {
-      this.visibleMessage(`<span class='danger'>${e(this.name)} breaks into tiny pieces and collapses!</span>`);
-      this.qdel();
-      return true;
+  override bulletAct(P: Projectile): BulletAct | false {
+    // If it's a foam dart, don't bother with any of this other shit
+    if (P.isType("/obj/item/projectile/bullet/reusable")) return P.onHit(this, 0);
+    // really ugly way of coding "sometimes offset P.p_x!"
+    const pX = P.pX + pick([0, 0, 0, 0, 0, -1, 1]);
+    const pY = P.pY + pick([0, 0, 0, 0, 0, -1, 1]);
+    if (P.original === this && this.holes.length <= 35) {
+      this.hp -= P.damage;
+      if (this.hp <= 0) {
+        this.visibleMessage(`<span class='danger'>${e(this.name)} breaks into tiny pieces and collapses!</span>`);
+        this.qdel();
+      }
+      let state = "dent";
+      if (!P.isType("/obj/item/projectile/bullet")) state = P.damage >= 20 || P.isType("/obj/item/projectile/beam/practice") ? "scorch" : "light_scorch";
+      // offset correction
+      this.holes.push({ state, px: pX - 1, py: pY - 1, dir: pick([1, 2, 4, 8]) });
+      this.updateIcon();
+      return BulletAct.Hit;
     }
-    const bullet = p.isType("/obj/item/projectile/bullet");
-    const big = (proj.damage ?? 0) >= 20 || p.isType("/obj/item/projectile/beam/practice");
-    this.holes.push({ state: bullet ? "dent" : big ? "scorch" : "light_scorch", px: rand(-8, 8), py: rand(-8, 8), dir: pick([1, 2, 4, 8]) });
-    this.updateIcon();
-    return true;
+    return BulletAct.ForcePierce;
   }
   override qdel() {
     if (this.stake) this.stake.target = null;
@@ -275,11 +281,12 @@ export class CardboardCutout extends Item {
     } else this.playSound("sound/weapons/tap.ogg", 30, true);
     return true;
   }
-  override bulletAct(p: Atom) {
-    this.visibleMessage(`<span class='danger'>${e(this.name)} is hit by ${e(p.name)}!</span>`);
+  override bulletAct(P: Projectile): BulletAct | false {
+    if (P.isType("/obj/item/projectile/bullet/reusable")) P.onHit(this, 0);
+    this.visibleMessage(`<span class='danger'>${e(this.name)} is hit by ${e(P.name)}!</span>`);
     this.playSound("sound/weapons/slice.ogg", 50, true);
-    if (prob((p as Atom & { damage?: number }).damage ?? 0)) this.pushOver();
-    return true;
+    if (prob(P.damage)) this.pushOver();
+    return BulletAct.Hit;
   }
   restyle(look: string, user: Mob) {
     const make = LOOKS[look];

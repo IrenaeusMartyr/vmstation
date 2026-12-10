@@ -2,6 +2,8 @@
 // up out of the blood under its targets, warps through blood to them and becomes enraged (faster, closing in, and
 // deflecting every projectile), charges three times over, and charges with hallucinated copies of itself from all
 // sides. Heavy footsteps; only one of it at a time
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { CARDINALS } from "@vmstation/shared";
 import { ColourPriority, escapeHtml, type Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -59,6 +61,15 @@ function shakeCamera(M: Living, duration: number, strength: number) {
 /** /mob/living/simple_animal/hostile/megafauna/bubblegum */
 export class Bubblegum extends Megafauna {
   override type = BUBBLEGUM;
+  /** bullet_act(): enraged, it deflects every projectile */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (this.enraged) {
+      this.visibleMessage(`<span class='danger'>${e(this.name)} deflects the projectile; ${pThey(this)} can't be hit with ranged weapons while enraged!</span>`, "<span class='userdanger'>You deflect the projectile!</span>");
+      this.playSound(pick(["sound/weapons/bulletflyby.ogg", "sound/weapons/bulletflyby2.ogg", "sound/weapons/bulletflyby3.ogg"]), 300, true);
+      return BulletAct.Block;
+    }
+    return super.bulletAct(P, defZone);
+  }
   charging = false;
   /** The world.time its enrage ends */
   enrageTill = 0;
@@ -515,14 +526,6 @@ export class BubblegumHallucination extends Bubblegum {
     return false;
   }
 }
-
-/** bullet_act(): enraged, it deflects every projectile */
-world.events.on("mobProjectileHit", (target: Atom, _P: Atom, out: { blocked: boolean }) => {
-  if (!(target instanceof Bubblegum) || !target.enraged) return;
-  target.visibleMessage(`<span class='danger'>${e(target.name)} deflects the projectile; ${pThey(target)} can't be hit with ranged weapons while enraged!</span>`, "<span class='userdanger'>You deflect the projectile!</span>");
-  target.playSound(pick(["sound/weapons/bulletflyby.ogg", "sound/weapons/bulletflyby2.ogg", "sound/weapons/bulletflyby3.ogg"]), 300, true);
-  out.blocked = true;
-});
 
 registerType(BUBBLEGUM, Bubblegum);
 registerType(HALLUCINATION, BubblegumHallucination);

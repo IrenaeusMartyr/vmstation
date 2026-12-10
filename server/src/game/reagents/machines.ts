@@ -1,4 +1,7 @@
 // Chem machines: dispensers (chem, soda, booze), the chemmaster, and the big tanks (water, fuel).
+import { logBomber } from "../../admin/secrets_logs";
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import type { Overlay } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
@@ -304,9 +307,14 @@ export class ReagentDispenserTank extends Structure {
     }
     return true;
   }
-  override bulletAct(proj: any) {
-    if (this.isType("/obj/structure/reagent_dispensers/fueltank") && (proj.damageType === "burn" || proj.damageType === "brute")) this.boom();
-    return true;
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    // wasn't deleted by the projectile's effects
+    if (this.isType("/obj/structure/reagent_dispensers/fueltank") && !this.destroyed && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
+      logBomber(`${P.firer?.ckey ?? "?"} detonated a ${this.name} via projectile at (${this.x},${this.y},${this.z})`);
+      this.boom();
+    }
+    return r;
   }
 }
 

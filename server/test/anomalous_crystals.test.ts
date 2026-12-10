@@ -58,7 +58,7 @@ test("anomalous crystals", async () => {
   const rat = world.spawn<any>("/mob/living/simple_animal/mouse", spots[5]);
   const p2 = world.spawn<any>("/obj/machinery/anomalous_crystal/possessor", spots[5]);
   const player = world.spawn<any>("/mob/living/carbon/human", spots[5]);
-  const fake: any = { setMob(m: any) { if (fake.mob) fake.mob.client = null; fake.mob = m; m.client = fake; }, toChat() {}, sendSound() {}, updateHud() {}, queueHud() {} };
+  const fake: any = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, setMob(m: any) { if (fake.mob) fake.mob.client = null; fake.mob = m; m.client = fake; }, toChat() {}, sendSound() {}, updateHud() {}, queueHud() {} };
   fake.setMob(player);
   player.ckey = "possessor";
   // Login: a played mob always has a mind

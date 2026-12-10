@@ -39,14 +39,4 @@ export const enum ChangeSource {
 /** MOVESPEED_ID_SPECIES */
 export const MOVESPEED_ID_SPECIES = "SPECIES_SPEED_MOD";
 
-/** bullet_act() results (__DEFINES/combat.dm) */
-export const enum BulletAct {
-  /** It's a successful hit, whatever that means in the context of the thing it's hitting */
-  Hit = "HIT",
-  /** It's a blocked hit, whatever that means in the context of the thing it's hitting */
-  Block = "BLOCK",
-  /** It pierces through the object regardless of the bullet being piercing by default */
-  ForcePierce = "PIERCE",
-  /** It hit us but it should hit something on the same turf too. Usually used for turfs */
-  Turf = "TURF",
-}
+export { BulletAct } from "../../engine/atom";

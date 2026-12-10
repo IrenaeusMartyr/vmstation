@@ -2,6 +2,8 @@
 // and subtypes.dm) and _onclick/hud/slime.dm. Babies grow by feeding, evolve into adults, and adults split into four
 // babies that may mutate into the next colour. Their AI hunts when hungry or angry, latches on and feeds, obeys friends
 // who feed it plasma, sleeps in BZ and freezes in the cold. Xenobiology machines and extracts are in research/.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { HudPacket } from "@vmstation/shared";
 import { CARDINALS } from "@vmstation/shared";
@@ -349,9 +351,15 @@ export class Slime extends SimpleAnimal {
   }
 
   /** bullet_act(): it's been attacked; a burning projectile's damage heals it through adjustFireLoss() */
-  override bulletAct(P: Atom): boolean {
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     this.attacked += 10;
-    return super.bulletAct(P);
+    let r: BulletAct | false = false;
+    if (P.damageType === "fire") {
+      // fire projectiles heals slimes
+      this.adjustBruteLoss(-Math.abs(P.damage));
+      P.onHit(this);
+    } else r = super.bulletAct(P, defZone);
+    return r || BulletAct.Block;
   }
 
   /** emp_act(): oh no, the power! */

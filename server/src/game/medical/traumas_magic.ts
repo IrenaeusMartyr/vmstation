@@ -255,15 +255,6 @@ class Criminal extends BrainTrauma {
 }
 registerTrauma("/datum/brain_trauma/special/beepsky", Criminal);
 
-// Athaumasia (and anything else anti-magic): magic projectiles fizzle
-world.events.on("mobProjectileHit", (target: Living, p: { isType(p: string): boolean; nodamage: boolean; damage: number }, out: { deflect: boolean; blocked?: boolean }) => {
-  if (!(target instanceof Living) || !target.traits.has(Trait.AntiMagic) || !p.isType("/obj/item/projectile/magic")) return;
-  target.visibleMessage(`<span class='warning'>${e(target.name)} seems unaffected by the magic!</span>`);
-  p.nodamage = true;
-  p.damage = 0;
-  out.blocked = true;
-});
-
 registerType("/obj/effect/hallucination/simple", PrivateHallucination);
 registerType("/obj/effect/hallucination/simple/securitron", ImaginarySecuritron);
 registerType("/obj/effect/hallucination/simple/bluespace_stream", BluespaceStream);

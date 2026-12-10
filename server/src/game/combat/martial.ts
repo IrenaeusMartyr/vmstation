@@ -2,6 +2,7 @@
 // wrestling, plasma fist, psychotic brawling, mushroom punch) and the granter scrolls/manuals that teach them.
 // The art is the mind's: a temporary one (gloves, belts, implants) keeps the permanent one underneath as its base, and
 // a mind moving to another body takes its art along (transfer_martial_arts)
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
@@ -146,8 +147,9 @@ export abstract class MartialArt {
     }
   }
   /** for carp: return true to deflect */
-  onProjectileHit(_h: Human, _p: Projectile) {
-    return false;
+  /** on_projectile_hit() */
+  onProjectileHit(_h: Human, _p: Projectile, _defZone: string | null): BulletAct {
+    return BulletAct.Hit;
   }
 }
 
@@ -360,12 +362,16 @@ export class SleepingCarp extends MartialArt {
     this.addToStreak("D", D);
     return this.checkStreak(A, D);
   }
-  override onProjectileHit(A: Human, _p: Projectile) {
-    // Not stunned, able to use the hands (MOBILITY_USE: unrestrained, with arms), no hulk, and not in a mech
-    if (A.incapacitated(false, true) || A.restrained() || !A.getNumArms() || A.hasMutation("/datum/mutation/human/hulk") || !A.loc?.isTurf()) return false;
+  override onProjectileHit(A: Human, P: Projectile, defZone: string | null): BulletAct {
+    super.onProjectileHit(A, P, defZone);
+    // NO STUN, NO UNABLE TO USE, NO HULK, NO MOTHERFLIPPIN MECHS!
+    if (A.incapacitated(false, true) || !A.mobilityItem || A.hasMutation("/datum/mutation/human/hulk") || !A.loc?.isTurf()) return BulletAct.Hit;
     A.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} deflects the projectile; ${pThey(A)} can't be hit with ranged weapons!</span>`, "<span class='userdanger'>You deflect the projectile!</span>");
     A.playSound(pick(["sound/weapons/bulletflyby.ogg", "sound/weapons/bulletflyby2.ogg", "sound/weapons/bulletflyby3.ogg"]), 75, true);
-    return true;
+    P.firer = A;
+    // SHING
+    P.setAngle(rand(0, 360));
+    return BulletAct.ForcePierce;
   }
 }
 
@@ -1012,11 +1018,11 @@ world.events.on("martialAttack", (A: Mob, D: Human, intent: Intent, out: { handl
     A.changeNextMove(8);
   }
 });
-world.events.on("mobProjectileHit", (h: Living, p: Projectile, out: { deflect: boolean }) => {
-  if (!(h instanceof Human)) return;
-  const art = martialArtOf(h);
-  if (art && art.onProjectileHit(h, p)) out.deflect = true;
-});
+// human/bullet_act(): some martial arts users can deflect projectiles
+Human.martialProjectileHit = (h, P, defZone) => {
+  const art = h.mind?.martialArt;
+  return art && art.canUse(h) ? art.onProjectileHit(h, P, defZone) : BulletAct.Hit;
+};
 
 // transfer_martial_arts(): a temporary art falls away in the new body, a permanent one is taught to it
 world.events.on("mindTransferred", (from: Mob, to: Mob, mind: Mind) => {

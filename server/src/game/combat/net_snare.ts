@@ -1,6 +1,7 @@
 // The DRAGnet's shots (modules/projectiles/projectile/energy/net_snare.dm). Netting leaves a teleportation field under
 // whoever it hits, which three seconds later sends them to the target of an engaged teleporter, or anywhere within
 // fifteen tiles without one. Snares leave a hard-light beartrap.
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
@@ -17,14 +18,15 @@ import { Carbon } from "../mobs/human";
 export class NetProjectile extends Projectile {
   override type = "/obj/item/projectile/energy/net";
 
-  override onHit(target: Atom) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
     if (target instanceof Living) {
       const Tloc = target.getTurf();
       if (Tloc && !Tloc.contents.some((c) => c instanceof NettingPortal)) {
         world.spawn("/obj/effect/nettingportal", Tloc);
       }
     }
-    super.onHit(target);
+    super.onHit(target, blocked);
+    return false;
   }
 
   override onRange() {
@@ -66,8 +68,9 @@ export class NettingPortal extends Effect {
 export class TrapProjectile extends Projectile {
   override type = "/obj/item/projectile/energy/trap";
 
-  override onHit(target: Atom) {
-    if (!(target instanceof Mob)) { // collided with a dense object: drop a trap
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    // Fully blocked by mob or collided with dense object - drop a trap
+    if (!(target instanceof Mob) || blocked >= 100) {
       const T = this.getTurf();
       if (T) {
         world.spawn("/obj/item/restraints/legcuffs/beartrap/energy", T);
@@ -79,7 +82,8 @@ export class TrapProjectile extends Projectile {
         B.crossed(target, T);
       }
     }
-    super.onHit(target);
+    super.onHit(target, blocked);
+    return false;
   }
 
   override onRange() {
@@ -95,9 +99,10 @@ export class TrapProjectile extends Projectile {
 export class CyborgTrapProjectile extends TrapProjectile {
   override type = "/obj/item/projectile/energy/trap/cyborg";
 
-  override onHit(target: Atom) {
-    if (!(target instanceof Mob)) {
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    if (!(target instanceof Mob) || blocked >= 100) {
       doSparks(1, this);
+      this.qdel();
     }
     if (target instanceof Carbon) {
       const T = target.getTurf();
@@ -106,10 +111,15 @@ export class CyborgTrapProjectile extends TrapProjectile {
         B.crossed(target, T);
       }
     }
+    // QDEL_IN(src, 10)
+    this.addTimer(() => this.destroyed || this.qdel(), 10);
+    // the energy trap's own on_hit, which (unless this is already gone) leaves a second trap on a carbon
+    return super.onHit(target, blocked);
   }
 
   override onRange() {
     doSparks(1, this);
+    this.qdel();
   }
 }
 

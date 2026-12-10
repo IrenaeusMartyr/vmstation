@@ -27,7 +27,7 @@ test("atoms", async () => {
   bullet.ricochetChance = 100;
   bullet.setAngle(90);
   const range = bullet.range;
-  assert.equal(bullet.hit(blob), true, "bounced");
+  assert.equal(bullet.bump(blob), true, "bounced");
   assert.equal(bullet.ricochets, 1);
   assert.equal(bullet.range, range - 5, "reflect_range_decrease");
   assert.ok(bullet.ignoreSourceCheck);
@@ -35,17 +35,19 @@ test("atoms", async () => {
   // ricochets_max caps it
   bullet.ricochets = bullet.ricochetsMax;
   const integrity = blob.objIntegrity;
-  assert.equal(bullet.hit(blob), false, "no more bounces");
-  assert.ok(blob.objIntegrity < integrity, "it hits instead");
+  bullet.bump(blob);
+  assert.equal(bullet.ricochets, bullet.ricochetsMax, "no more bounces");
+  assert.ok(blob.objIntegrity < integrity && bullet.destroyed, "it hits instead");
   // Without the roll, it hits
   const second = world.spawn<any>("/obj/item/projectile/bullet", at(1));
   second.ricochetChance = 0;
-  assert.equal(second.hit(blob), false);
+  second.bump(blob);
+  assert.ok(second.ricochets === 0 && second.destroyed);
   // Atoms without the flag never ricochet
   const table = world.spawn<any>("/obj/structure/table", at(3));
   const third = world.spawn<any>("/obj/item/projectile/bullet", at(1));
   third.ricochetChance = 100;
-  third.hit(table);
+  third.bump(table);
   assert.equal(third.ricochets, 0);
 
   // CheckParts(): the parts go inside the result, out of whoever's hands they were in

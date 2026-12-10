@@ -2,6 +2,7 @@
 // special/alien_embryo.dm and items/body_egg.dm). Each alien organ grants its powers to whoever has it, alien or
 // not: the plasma vessel stores plasma and regrows it on weeds, the hive node links to the hivemind, the resin
 // spinner, acid gland, neurotoxin gland and egg sac shape the hive. The embryo grows in a host until a larva bursts out.
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -13,7 +14,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Organ, getOrgan, getOrganByType, organs } from "../medical/organs";
 import { antiMagicCheck } from "../combat/anti_magic";
-import { fireProjectile } from "../combat/weapons";
+import { fireProjectile, Projectile } from "../combat/weapons";
 import { followLink } from "../mobs/observer";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
@@ -625,3 +626,16 @@ registerType("/obj/item/organ/body_egg/alien_embryo", AlienEmbryo);
 void Movable;
 void rand;
 void getOrgan;
+
+/** /obj/item/projectile/bullet/neurotoxin: aliens shrug off their own spit */
+export class NeurotoxinSpit extends Projectile {
+  override type = "/obj/item/projectile/bullet/neurotoxin";
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    if (target.isType("/mob/living/carbon/alien")) {
+      this.paralyze = 0;
+      this.nodamage = true;
+    }
+    return super.onHit(target, blocked);
+  }
+}
+registerType("/obj/item/projectile/bullet/neurotoxin", NeurotoxinSpit);

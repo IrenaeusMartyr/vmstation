@@ -1,6 +1,8 @@
 // Honkbots (mob/living/simple_animal/bot/honkbot.dm). A honkbot patrols, honks at passers-by, and chases anyone it
 // rates level 4 or higher (by their security records), honking at them; hit it and it airhorns you to the floor once
 // before losing interest. Emagged, it never lets go, and blasts its evil horn sounds. People trip over it.
+import { BulletAct } from "../../../engine/atom";
+import type { Projectile } from "../../combat/weapons";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import { Intent, type Mob } from "../../../engine/mob";
@@ -141,13 +143,13 @@ export class Honkbot extends Bot {
     }
     return r;
   }
-  override bulletAct(P: Atom & { damageType?: string; damage?: number; nodamage?: boolean; firer?: Mob | null }) {
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     // The original's operator precedence: any beam, a burn bullet, or a brute shot from a human that it could survive
     const beam = P.isType("/obj/item/projectile/beam");
     const burnBullet = P.isType("/obj/item/projectile/bullet") && P.damageType === "fire";
-    const bruteShot = P.damageType === "brute" && !P.nodamage && (P.damage ?? 0) < this.health && P.firer instanceof Human;
+    const bruteShot = P.damageType === "brute" && !P.nodamage && P.damage < this.health && P.firer instanceof Human;
     if ((beam || burnBullet || bruteShot) && P.firer) this.retaliate(P.firer);
-    return super.bulletAct(P);
+    return super.bulletAct(P, defZone);
   }
 
   /** UnarmedAttack(): honk at people (airhorn them, emagged), or at the floor */

@@ -1,6 +1,8 @@
 // Personal AIs (silicon/pai): a ghost volunteers a personality (SSpai), which is downloaded into a pAI card. The
 // pAI imprints on a master, spends its RAM on software through the pAI OS window, and can project a small
 // holographic chassis to walk around in.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { WIRE_RX, WIRE_TX } from "../wires";
 import { MobHolder } from "./drone";
 import { globalProc } from "../../engine/datum";
@@ -695,12 +697,13 @@ export class Pai extends Silicon {
     return true;
   }
 
-  override bulletAct(proj: Atom) {
-    if ((proj as Atom & { stun?: number }).stun) {
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (P.stun) {
       this.foldIn(true);
       this.visibleMessage(`<span class='warning'>The electrically-charged projectile disrupts ${e(this.name)}'s holomatrix, forcing ${e(this.name)} to fold in!</span>`);
     }
-    return super.bulletAct(proj);
+    // ..(Proj): the def_zone isn't passed on
+    return super.bulletAct(P);
   }
 
   /** IgniteMob(): holograms don't burn */

@@ -3,6 +3,8 @@
 // level 4 or higher, stuns them with its baton and zipties them, announcing the arrest on its radio channel. It
 // retaliates against anyone who hits, shoots or throws things at it. Under Anarcho-Capitalist mode it bills the
 // arrested, and beats those who can't pay.
+import { BulletAct } from "../../../engine/atom";
+import type { Projectile } from "../../combat/weapons";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
@@ -220,13 +222,13 @@ export class Secbot extends Bot {
     }
     return r;
   }
-  override bulletAct(P: Atom & { damageType?: string; damage?: number; nodamage?: boolean; firer?: Mob | null }) {
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (P.isType("/obj/item/projectile/beam") || P.isType("/obj/item/projectile/bullet")) {
       if (P.damageType === "fire" || P.damageType === "brute") {
-        if (!P.nodamage && (P.damage ?? 0) < this.health && P.firer instanceof Human) this.retaliate(P.firer);
+        if (!P.nodamage && P.damage < this.health && P.firer instanceof Human) this.retaliate(P.firer);
       }
     }
-    return super.bulletAct(P);
+    return super.bulletAct(P, defZone);
   }
   override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
     if (AM instanceof Item && AM.throwforce < this.health && AM.thrownBy instanceof Human) this.retaliate(AM.thrownBy);
@@ -515,10 +517,11 @@ export class Grievous extends Secbot {
     super.initialize();
     this.weapon?.attackSelf(this);
   }
-  /** bullet_act(): every shot is deflected (BULLET_ACT_BLOCK), see the mobProjectileHit listener below */
-  deflect(P: Atom) {
+  /** bullet_act(): every shot is deflected with its energy swords (BULLET_ACT_BLOCK) */
+  override bulletAct(P: Projectile): BulletAct | false {
     this.visibleMessage(`${e(this.name)} deflects ${e(P.name)} with its energy swords!`);
     this.playSound("sound/weapons/blade1.ogg", 50, true);
+    return BulletAct.Block;
   }
   override crossed(AM: Movable, oldLoc: Atom | null) {
     super.crossed(AM, oldLoc);
@@ -620,13 +623,6 @@ export class GrievousToy extends Grievous {
   override batonType = "/obj/item/toy/sword";
   override weaponForce = 0;
 }
-
-// General Beepsky's bullet_act() returns BULLET_ACT_BLOCK: the shot does nothing
-world.events.on("mobProjectileHit", (target: Living, P: Atom, out: { blocked: boolean }) => {
-  if (!(target instanceof Grievous)) return;
-  target.deflect(P);
-  out.blocked = true;
-});
 
 registerType("/mob/living/simple_animal/bot/secbot", Secbot);
 registerType("/mob/living/simple_animal/bot/secbot/beepsky", Beepsky);

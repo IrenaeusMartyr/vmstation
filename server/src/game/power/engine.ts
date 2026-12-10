@@ -3,6 +3,7 @@
 // gas around it (plasma and oxygen feed it, nitrogen cools it, CO2 stops its power decaying, N2O helps it take the
 // heat), pulses radiation the collectors turn into power, and starts zapping, pulling and spawning anomalies when it
 // runs too hot. Damaged past its limit, it counts down and collapses into a singularity.
+import { BulletAct } from "../../engine/atom";
 import { LoopingSound } from "../looping_sound";
 import { world } from "../../engine/world";
 import { TimerFlag, type TimerId } from "../../engine/datum";
@@ -433,8 +434,8 @@ export class Supermatter extends PowerMachine {
     return undefined;
   }
 
-  override bulletAct(p: Atom) {
-    if (!this.loc?.isTurf() || !(p instanceof Projectile)) return true;
+  override bulletAct(p: Projectile): BulletAct | false {
+    if (!this.loc?.isTurf()) return false;
     if (!(p.firer instanceof Emitter)) investigateLog(this, `has been hit by ${p.name} fired by ${keyName(p.firer)}`, InvestigateSubject.Supermatter);
     if (p.flag !== "bullet") {
       this.power += p.damage * this.configBulletEnergy;
@@ -444,7 +445,7 @@ export class Supermatter extends PowerMachine {
         this.hasBeenPowered = true;
       }
     } else if (this.takesDamage) this.damage += p.damage * this.configBulletEnergy;
-    return true;
+    return BulletAct.Hit;
   }
 
   /** singularity_act(): eaten by the singularity */

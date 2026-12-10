@@ -4,6 +4,8 @@
 // all-access while it answers), opens the doors its card allows, scans its surroundings for work, and can carry a
 // pAI. An emag unlocks it, then (with the panel open) makes it hostile for good; a silicon can hack it the same way,
 // and undo that.
+import { BulletAct } from "../../../engine/atom";
+import type { Projectile } from "../../combat/weapons";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
@@ -493,9 +495,9 @@ export abstract class Bot extends SimpleAnimal {
     return super.attackBy(W, user);
   }
 
-  override bulletAct(P: Atom & { damageType?: string; damage?: number }) {
-    if ((P.damageType === "brute" || P.damageType === "fire") && prob(75) && (P.damage ?? 0) > 0) doSparks(5, this);
-    return super.bulletAct(P);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if ((P.damageType === "brute" || P.damageType === "fire") && prob(75) && P.damage > 0) doSparks(5, this);
+    return super.bulletAct(P, defZone);
   }
 
   emped = false;

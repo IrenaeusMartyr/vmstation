@@ -2,6 +2,8 @@
 // when they have one), perch on consoles and machines, swoop down to steal small things from the floor and from
 // hands, peck whoever hits them (or flee once hurt), and love crackers. Player parrots steal, drop, perch and ride
 // shoulders by verb. Poly remembers what it learned and how many shifts it survived, and its ghost possesses people
+import { BulletAct } from "../../../engine/atom";
+import type { Projectile } from "../../combat/weapons";
 import { twitterize } from "../../twitterize";
 import fs from "node:fs";
 import path from "node:path";
@@ -265,8 +267,8 @@ export class Parrot extends SimpleAnimal {
   }
 
   /** Shot and survived: run like hell (a state that isn't one, so it resets) */
-  override bulletAct(P: Movable) {
-    const r = super.bulletAct(P);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
     if (!this.stat && !this.client) {
       if (this.parrotState === ParrotState.Perch) this.parrotSleepDur = this.parrotSleepMax;
       this.parrotInterest = null;

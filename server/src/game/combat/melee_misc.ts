@@ -4,6 +4,8 @@
 // whip, which disarms; the supermatter sword, a crystal on a hilt that dusts whatever it touches and, once picked up,
 // eats through whatever it lands on; and the advanced roasting stick, for sausages over bonfires, crystals and
 // singularities
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "./weapons";
 import { ColourPriority, escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -255,10 +257,10 @@ export class SupermatterSword extends Item {
     return false;
   }
 
-  override bulletAct(P: Atom): boolean {
+  override bulletAct(P: Projectile): BulletAct | false {
     this.visibleMessage(`<span class='danger'>${e(P.name)} smacks into ${e(this.name)} and rapidly flashes to ash.</span>`, undefined, ASH_HEAR);
     this.consumeEverything(P);
-    return true;
+    return BulletAct.Hit;
   }
 
   override suicideAct(user: Mob): SuicideDamage {

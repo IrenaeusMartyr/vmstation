@@ -2,6 +2,9 @@
 //  - soda cans (food_and_drinks/drinks/drinks.dm): pop the tab before drinking, crush an empty one on your forehead,
 //    shots burst them
 //  - cream pies (food/snacks_pie.dm): thrown, they splat on whoever they hit and leave them creamed until washed
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
+import type { Item } from "../../engine/item";
 import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -15,7 +18,8 @@ import { Drink, Snack } from "../reagents/containers";
 import { ReagentMethod } from "../reagents/reagent";
 import { Human } from "../mobs/human";
 import { addMoodEvent } from "../mood";
-import { pick, rand, pTheyre } from "../util";
+import { pick, rand, pTheyre, getEdgeTargetTurf } from "../util";
+import { ALL_DIRS } from "@vmstation/shared";
 
 const e = escapeHtml;
 const DRAINABLE = 1 << 3;
@@ -73,18 +77,15 @@ export class SodaCan extends Drink {
     }
     return super.attack(target, user);
   }
-  override bulletAct(proj: Atom) {
-    const p = proj as Atom & { nodamage?: boolean; damageType?: string; damtype?: string };
-    const r = super.bulletAct(proj);
-    if (!p.nodamage && (p.damageType ?? p.damtype ?? "brute") === "brute" && !this.destroyed) {
-      const t = this.getTurf();
-      if (t) {
-        const can = world.spawn<Atom & { throwAt(t: Atom, r: number, s: number, th: Atom | null): boolean }>("/obj/item/trash/can", t);
-        can.iconState = this.iconState;
-        const far = world.turfAt(t.x + rand(-2, 2), t.y + rand(-2, 2), t.z);
-        if (far) can.throwAt(far, rand(1, 2), 7, null);
-      }
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    if (!P.nodamage && P.damageType === "brute" && !this.destroyed) {
+      const crushedCan = world.spawn<Item>("/obj/item/trash/can", this.loc);
+      crushedCan.iconState = this.iconState;
+      const throwTarget = getEdgeTargetTurf(crushedCan, pick(ALL_DIRS));
+      if (throwTarget) crushedCan.throwAt(throwTarget, rand(1, 2), 7, null);
       this.qdel();
+      return false;
     }
     return r;
   }

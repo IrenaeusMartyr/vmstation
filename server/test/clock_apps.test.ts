@@ -82,9 +82,8 @@ test("clockwork applications", async () => {
   // The marauder: a shield against projectiles
   const marauder = world.spawn<any>("/mob/living/simple_animal/hostile/clockwork/marauder", at(1));
   const p = world.spawn<any>("/obj/item/projectile/beam/laser", null);
-  const out = { deflect: false, blocked: false };
-  world.events.emit("mobProjectileHit", marauder, p, out);
-  assert.ok(out.blocked && marauder.shieldHealth === 2, "deflected");
+  assert.equal(marauder.bulletAct(p), "BLOCK");
+  assert.equal(marauder.shieldHealth, 2, "deflected");
   // ...and its chassis takes a ghost
   const chassis = world.spawn<any>("/obj/item/clockwork/construct_chassis/clockwork_marauder", at(2));
   const ghost = world.spawn<any>("/mob/dead/observer", at(2));

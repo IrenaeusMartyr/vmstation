@@ -2,6 +2,7 @@
 // blacksmithing (smelter, clay molds, anvil, smith's hammer, the parts and what dwarfs craft from them), clay and
 // adamantine in the rock, the brewing barrel and its ale, the royal scepter's mandates, fort-in-a-box capsules,
 // the fortress's bows and quiver (2017 /tg/ code the fort map uses), the broom and a few smaller bits
+import { BulletAct } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -554,9 +555,10 @@ export class ReusableProjectile extends Projectile {
     const t = this.getTurf();
     if (t) world.spawn(path, t);
   }
-  override onHit(target: Atom) {
-    super.onHit(target);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
     this.dropAmmo();
+    return r;
   }
   override onRange() {
     super.onRange();

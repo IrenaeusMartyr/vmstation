@@ -2,6 +2,7 @@
 // the singularity generator, the singularity itself, the energy ball, tesla coils and grounding rods.
 // Ported from modules/power/singularity/*.dm and modules/power/tesla/*.dm. "the singulo is contained", said
 // the engineer, moments before the singulo was not contained
+import { BulletAct } from "../../engine/atom";
 import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml, TESLA_IGNORE_1, type Atom } from "../../engine/atom";
@@ -205,12 +206,12 @@ export class FieldGenerator extends Machinery {
     return true;
   }
   /** Emitter beams (anything but bullets) charge it up */
-  override bulletAct(p: Atom) {
-    if (p instanceof Projectile && p.flag !== "bullet") {
-      this.power = Math.min(this.power + p.damage, FG_MAX_POWER);
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (P.flag !== "bullet") {
+      this.power = Math.min(this.power + P.damage, FG_MAX_POWER);
       this.checkPowerLevel();
     }
-    return true;
+    return super.bulletAct(P, defZone);
   }
   checkPowerLevel() {
     const lvl = Math.round((FG_POWER_LEVELS * this.power) / FG_MAX_POWER);
@@ -622,9 +623,10 @@ export class Singularity extends Obj {
   override bumpedBy(thing: Atom) {
     this.consume(thing);
   }
-  override bulletAct(p: Atom) {
-    p.qdel();
-    return true;
+  override bulletAct(P: Projectile): BulletAct | false {
+    P.qdel();
+    // Will there be an impact? Who knows.  Will we see it? No.
+    return BulletAct.Hit;
   }
   override exAct(severity: number) {
     if (severity === 1) {

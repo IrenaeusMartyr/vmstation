@@ -17,14 +17,14 @@ test("projectile dismemberment", async () => {
   const sniper = world.spawn<any>("/obj/item/projectile/bullet/p50", null);
   sniper.damage = 1;
   sniper.defZone = "r_arm";
-  sniper.hit(H);
+  H.bulletAct(sniper, sniper.defZone);
   assert.ok(!H.getBodypart("r_arm"), "the sniper round takes the arm");
   const shoot = (zone: string) => {
     const P = world.spawn<any>("/obj/item/projectile/plasma", null);
     assert.equal(P.dismemberment, 20, "the plasma cutter's bonus");
     P.damage = 1;
     P.defZone = zone;
-    P.hit(H);
+    H.bulletAct(P, P.defZone);
   };
   // a fresh arm stays on
   shoot("l_arm");
@@ -40,6 +40,6 @@ test("projectile dismemberment", async () => {
   const B = world.spawn<any>("/obj/item/projectile/bullet", null);
   B.damage = 1;
   B.defZone = "r_leg";
-  B.hit(H);
+  H.bulletAct(B, B.defZone);
   assert.ok(H.getBodypart("r_leg"), "no bonus, no dismemberment");
 });

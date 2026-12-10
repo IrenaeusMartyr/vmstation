@@ -1,6 +1,8 @@
 // Holographic sign projectors, ported from game/objects/items/holosign_creator.dm and structures/holosign.dm:
 // click a floor to project the projector's sign there (some take a few seconds), click the sign to switch it off,
 // use the projector in hand to clear them all. Barriers block the way except to people walking
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
@@ -91,19 +93,21 @@ export class Holosign extends Structure {
   override playAttackSound() {
     this.playSound("sound/weapons/egloves.ogg", 80, true);
   }
-  override bulletAct(p: Atom) {
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (this.isType("/obj/structure/holosign/barrier/cyborg")) {
-      const proj = p as Atom & { damage?: number };
-      // the hacked field takes the full hit; the ordinary one shrugs off most of it, and tasers and disablers more
-      if (this.isType("/obj/structure/holosign/barrier/cyborg/hacked")) this.takeDamage(proj.damage ?? 0, "brute", "melee", true);
+      // Yeah no this doesn't get projectile resistance
+      if (this.isType("/obj/structure/holosign/barrier/cyborg/hacked")) this.takeDamage(P.damage, "brute", "melee", true);
       else {
-        this.takeDamage((proj.damage ?? 0) / 5, "brute", "melee", true);
-        if (p.isType("/obj/item/projectile/energy/electrode")) this.takeDamage(10, "brute", "melee", true);
-        if (p.isType("/obj/item/projectile/beam/disabler")) this.takeDamage(5, "brute", "melee", true);
+        // Doesn't really matter what damage flag it is
+        this.takeDamage(P.damage / 5, "brute", "melee", true);
+        // Tasers aren't harmful
+        if (P.isType("/obj/item/projectile/energy/electrode")) this.takeDamage(10, "brute", "melee", true);
+        // Disablers aren't harmful
+        if (P.isType("/obj/item/projectile/beam/disabler")) this.takeDamage(5, "brute", "melee", true);
       }
-      return true;
+      return BulletAct.Hit;
     }
-    return super.bulletAct(p);
+    return super.bulletAct(P, defZone);
   }
   override destroy() {
     this.projector?.signs.delete(this);

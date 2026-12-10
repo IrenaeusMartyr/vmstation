@@ -1,6 +1,8 @@
 // The chameleon projector (devices/chameleonproj.dm): scan something and become it. The holder hides in a dummy wearing
 // the scanned appearance that creeps along slower the colder they are, and anything touching it, or the projector
 // leaving their hands, breaks the disguise and fries the projector for five seconds.
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import type { Appearance } from "@vmstation/shared";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -187,8 +189,8 @@ export class ChameleonDummy extends Effect {
     this.contentsExplosion(severity, target);
     this.master?.disrupt();
   }
-  override bulletAct(proj: Atom): boolean {
-    const r = super.bulletAct(proj);
+  override bulletAct(proj: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(proj, defZone);
     this.master?.disrupt();
     return r;
   }

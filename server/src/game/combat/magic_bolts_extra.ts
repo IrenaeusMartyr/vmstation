@@ -1,7 +1,7 @@
 // The bolts of bounty and possession from modules/projectiles/projectile/magic.dm, with the bounty status effect
 // (datums/status_effects/neutral.dm) and the trapped owner trauma (datums/brain_damage/imaginary_friend.dm).
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { escapeHtml, BulletAct, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
@@ -22,14 +22,20 @@ const e = escapeHtml;
 const bounties = new WeakMap<Living, Living>();
 export class BountyBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/bounty";
-  override onHit(target: Atom) {
-    if (!(target instanceof Living)) return;
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (!(target instanceof Living)) return r;
     const firer = this.firer;
-    if (!(firer instanceof Living)) return target.visibleMessage(`<span class='warning'>${e(this.name)} vanishes on contact with ${e(target.name)}!</span>`);
-    if (bounties.has(target)) return;
+    if (antiMagicCheck(target) || !firer) {
+      target.visibleMessage(`<span class='warning'>${e(this.name)} vanishes on contact with ${e(target.name)}!</span>`);
+      return BulletAct.Block;
+    }
+    // STATUS_EFFECT_BOUNTY: unique, so a second mark changes nothing
+    if (!(firer instanceof Living) || bounties.has(target)) return r;
     bounties.set(target, firer);
     target.toChat(`<span class='boldnotice'>You hear something behind you talking...</span> <span class='notice'>You have been marked for death by ${e(firer.name)}. If you die, they will be rewarded.</span>`);
     target.playSound("sound/weapons/shotgunpump.ogg", 75);
+    return r;
   }
 }
 world.events.on("mobDeath", (m: Mob) => {
@@ -58,13 +64,21 @@ world.events.on("mobDeath", (m: Mob) => {
 // ---- possession: a ghost takes the body, and the owner is left as a figment of its imagination ----
 export class WipeBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/wipe";
-  override onHit(target: Atom) {
-    if (!(target instanceof Carbon)) return;
-    if (antiMagicCheck(target)) return target.visibleMessage(`<span class='warning'>${e(this.name)} vanishes on contact with ${e(target.name)}!</span>`);
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (!(target instanceof Carbon)) return r;
+    if (antiMagicCheck(target)) {
+      target.visibleMessage(`<span class='warning'>${e(this.name)} vanishes on contact with ${e(target.name)}!</span>`);
+      return BulletAct.Block;
+    }
     // Checks to see if the victim is already going through possession
-    if (traumasOf(target).some((x) => x instanceof TrappedOwner)) return target.visibleMessage(`<span class='warning'>${e(this.name)} vanishes on contact with ${e(target.name)}!</span>`);
+    if (traumasOf(target).some((x) => x instanceof TrappedOwner)) {
+      target.visibleMessage(`<span class='warning'>${e(this.name)} vanishes on contact with ${e(target.name)}!</span>`);
+      return BulletAct.Block;
+    }
     target.toChat("<span class='warning'>Your mind has been opened to possession!</span>");
     void possessionTest(target);
+    return BulletAct.Hit;
   }
 }
 /** possession_test() */

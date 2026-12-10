@@ -1,5 +1,7 @@
 // Simple animals. ian, runtime, poly, carp, mice, spiders, bears... ported from modules/mob/living/simple_animal.
 // Most of them are all data (the typetree has their stats), this is the shared brain
+import { BulletAct } from "../../engine/atom";
+import type { Projectile } from "../combat/weapons";
 import type { HudPacket } from "@vmstation/shared";
 import { CARDINALS, dirTo, turnDir } from "@vmstation/shared";
 import { Living, GRAB_KILL, COMBAT_MESSAGE_RANGE, type DamageKind } from "./living";
@@ -109,6 +111,12 @@ export enum SentienceType {
 }
 
 export class SimpleAnimal extends Living {
+  /** bullet_act(): no armour, no effects, just the damage */
+  override bulletAct(P: Projectile, _defZone: string | null = null): BulletAct | false {
+    this.applyDamage(P.damage, P.damageType);
+    P.onHit(this);
+    return BulletAct.Hit;
+  }
   /** healable: brute packs work on it, and implants go in */
   healable: boolean | number = 1;
   override canBeImplanted(): boolean {
@@ -766,10 +774,13 @@ export class HostileAnimal extends SimpleAnimal {
   }
 
   /** bullet_act(), before the hit lands: shot with no target, it goes for a near enough shooter and heads for where it came from */
-  hostileBulletAct(P: { firer: Mob | null; starting: Turf | null }) {
-    if (this.stat !== Stat.Conscious || this.target || this.aiStatus === AIStatus.Off || this.client) return;
-    if (P.firer && getDist(this, P.firer) <= this.aggroVisionRange) this.findTarget([P.firer], true);
-    if (P.starting) this.goto(P.starting, this.moveToDelay, 3);
+  /** bullet_act(): shot while idle, it turns on whoever fired (if it can see them) and heads for where it came from */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (this.stat === Stat.Conscious && !this.target && this.aiStatus !== AIStatus.Off && !this.client) {
+      if (P.firer && getDist(this, P.firer) <= this.aggroVisionRange) this.findTarget([P.firer], true);
+      if (P.starting) this.goto(P.starting, this.moveToDelay, 3);
+    }
+    return super.bulletAct(P, defZone);
   }
 
   // ---- targeting and aggression ----
@@ -1232,10 +1243,6 @@ export class HostileAnimal extends SimpleAnimal {
     return out;
   }
 }
-// bullet_act(), for hostile mobs
-world.events.on("mobProjectileHit", (m: Living, P: { firer: Mob | null; starting: Turf | null }) => {
-  if (m instanceof HostileAnimal) m.hostileBulletAct(P);
-});
 
 /** get_dist() */
 function getDist(a: Atom, b: Atom): number {

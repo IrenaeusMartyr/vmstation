@@ -6,6 +6,7 @@
 // armoured, walls of force, smashes walls), the Wraith (fast and fragile, shifts through walls), or the Artificer
 // (builds walls, floors, soulstones and more shells, and mends other constructs). Harvesters herald Nar'Sie.
 // Constructs and shades follow whoever made them, or the cult. Purified stones make angelic constructs instead
+import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Intent, type Mob } from "../../engine/mob";
@@ -22,12 +23,12 @@ import { Living, type ScreenAlert } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Structure } from "../objects/structures";
-import { fireProjectile } from "../combat/weapons";
+import { fireProjectile, type Projectile } from "../combat/weapons";
 import { beam } from "../effects/beam";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, pTheir, pThem } from "../util";
+import { pick, prob, rand, pTheir, pThem } from "../util";
 import { Wizard } from "./wizard";
 
 const e = escapeHtml;
@@ -408,23 +409,35 @@ export class Juggernaut extends Construct {
   override runetype = "/datum/action/innate/cult/create_rune/wall";
   override playstyleString = "<b>You are a Juggernaut. Though slow, your shell can withstand heavy punishment, create shield walls, rip apart enemies and walls alike, and even deflect energy weapons.</b>";
   /** bullet_act(): energy and beam shots may bounce back the way they came */
-  override bulletAct(p: Atom) {
-    const P = p as Atom & { damage?: number; damageType?: string; firer?: Mob | null; original?: Atom | null; angle?: number; setAngle?(a: number): void; startX?: number; startY?: number };
-    if (p.isType("/obj/item/projectile/energy") || p.isType("/obj/item/projectile/beam")) {
-      const reflectchance = 40 - Math.round((P.damage ?? 0) / 3);
-      if (Math.random() * 100 < reflectchance) {
-        this.applyDamage((P.damage ?? 0) * 0.5, (P.damageType ?? "brute") as never);
-        this.visibleMessage(`<span class='danger'>The ${e(p.name)} is reflected by ${e(this.name)}'s armored shell!</span>`, `<span class='userdanger'>The ${e(p.name)} is reflected by your armored shell!</span>`);
-        // Redirected roughly back the way it came, and now it's ours
-        P.firer = this;
-        const newAngle = (P.angle ?? 0) + 120 + Math.random() * 120;
-        P.setAngle?.(newAngle % 360);
-        // BULLET_ACT_FORCE_PIERCE
-        return false;
+  /** bullet_act(): energy and beams can glance off the armoured shell, bounced back near where they came from */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (P.isType("/obj/item/projectile/energy") || P.isType("/obj/item/projectile/beam")) {
+      const reflectchance = 40 - Math.round(P.damage / 3);
+      if (prob(reflectchance)) {
+        this.applyDamage(P.damage * 0.5, P.damageType);
+        this.visibleMessage(`<span class='danger'>The ${e(P.name)} is reflected by ${e(this.name)}'s armored shell!</span>`, `<span class='userdanger'>The ${e(P.name)} is reflected by your armored shell!</span>`);
+        // Find a turf near or on the original location to bounce to
+        if (P.starting) {
+          const offsets = [0, 0, -1, 1, -2, 2, -2, 2, -2, 2, -3, 3, -3, 3];
+          const newX = P.starting.x + pick(offsets);
+          const newY = P.starting.y + pick(offsets);
+          const curloc = this.getTurf();
+          // redirect the projectile
+          P.original = world.turfAt(newX, newY, P.z);
+          P.starting = curloc;
+          P.firer = this;
+          let newAngle = P.angle + rand(120, 240);
+          // Translate to regular projectile degrees
+          while (newAngle > 180) newAngle -= 360;
+          P.setAngle(newAngle);
+        }
+        // complete projectile permutation
+        return BulletAct.ForcePierce;
       }
     }
-    return super.bulletAct(p);
+    return super.bulletAct(P, defZone);
   }
+
 }
 export class JuggernautHostile extends Juggernaut {
   override type = "/mob/living/simple_animal/hostile/construct/armored/hostile";

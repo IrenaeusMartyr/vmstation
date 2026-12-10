@@ -1,6 +1,7 @@
 // The cult's gear. Ported from modules/antagonists/cult/cult_items.dm (plus the enchanted rifles from
 // rifle.dm, the dash action from dash_weapon.dm, illusions from illusion.dm and whetstones from sharpener.dm).
 // Most of it punishes anyone outside the cult who tries to use it.
+import { ArcaneBarrageBolt } from "../combat/magic";
 import { dirOffset } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -592,16 +593,23 @@ export class ArcaneBarrage extends EnchantedRifle {
     if (!this.destroyed) this.qdel();
   }
 }
-/** Blood bolts pass harmlessly into cultists, mending them instead */
-world.events.on("mobProjectileHit", (target: Living, p: Projectile, out: { blocked: boolean }) => {
-  if (!p.isType("/obj/item/projectile/magic/arcane_barrage/blood") || !isCultist(target)) return;
-  const t = target.getTurf();
-  t?.playSound("sound/effects/splat.ogg", 50, true);
-  if (target instanceof Human && target.stat !== Stat.Dead) target.reagents?.add("/datum/reagent/fuel/unholywater", 4);
-  if ((target instanceof Shade || target instanceof Construct) && target.health + 5 < target.maxHealth) target.adjustBruteLoss(-5);
-  if (t) world.spawn("/obj/effect/temp_visual/cult/sparks", t);
-  out.blocked = true;
-});
+/** /obj/item/projectile/magic/arcane_barrage/blood: blood bolts pass harmlessly into cultists, mending them instead */
+export class BloodBolt extends ArcaneBarrageBolt {
+  override type = "/obj/item/projectile/magic/arcane_barrage/blood";
+  override bump(target: Atom): boolean {
+    const T = target.getTurf();
+    T?.playSound("sound/effects/splat.ogg", 50, true);
+    if (target instanceof Mob && isCultist(target)) {
+      if (target instanceof Human && target.stat !== Stat.Dead) target.reagents?.add("/datum/reagent/fuel/unholywater", 4);
+      if ((target instanceof Shade || target instanceof Construct) && target.health + 5 < target.maxHealth) target.adjustHealth(-5);
+      world.spawn("/obj/effect/temp_visual/cult/sparks", T);
+      this.qdel();
+      return true;
+    }
+    return super.bump(target);
+  }
+}
+registerType("/obj/item/projectile/magic/arcane_barrage/blood", BloodBolt);
 
 // ---- the blood beam (the greatest blood rite) ----
 export class BloodBeam extends Item {
