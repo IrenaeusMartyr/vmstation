@@ -127,7 +127,7 @@ export class MobSpawn extends Obj {
     if (!this.uses) return user.toChat("<span class='warning'>This spawner is out of charges!</span>"), true;
     const player = [...world.players].find((p) => p.mob === user);
     if (!player) return false;
-    if (player.roleBans.has(this.banType)) return user.toChat("<span class='warning'>You are jobanned!</span>"), true;
+    if (player.isRoleBanned(this.banType)) return user.toChat("<span class='warning'>You are jobanned!</span>"), true;
     // alert("Become [mob_name]? (Warning, You can no longer be cloned!)")
     player.openWindow({ id: `alert:mobspawn${this.id}`, kind: "alert", title: "", width: 380, height: 160, data: { message: `Become ${this.mobName}? (Warning, You can no longer be cloned!)`, buttons: ["Yes", "No"], ui: "mobspawn", action: "become", arg: "answer", extra: { spawner: this.id } } });
     return true;

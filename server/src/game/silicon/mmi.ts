@@ -335,7 +335,7 @@ export class Posibrain extends MMI {
   async activate(user: Mob) {
     const B = this.brainmob;
     if (!B || B.destroyed || this.destroyed || user.destroyed) return;
-    if (this.isOccupied() || user.client?.roleBans.has("posibrain")) return;
+    if (this.isOccupied() || user.client?.isRoleBanned("posibrain")) return;
     // Those who suicided are out for good
     if ((user as Living).suiciding || (user instanceof Observer && (user.body as Living | null)?.suiciding)) {
       user.toChat(`<span class='warning'>${e(this.name)} fizzles slightly. Sadly it doesn't take those who suicided!</span>`);

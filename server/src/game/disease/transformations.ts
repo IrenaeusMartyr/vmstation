@@ -91,7 +91,7 @@ export class TransformationDisease extends Disease {
     for (const W of items) M.dropItem(W);
     const newMob = world.spawn<Mob>(this.newForm, M.loc);
     if (newMob instanceof Living) {
-      const banned = this.bantype && M.client?.roleBans.has(this.bantype);
+      const banned = this.bantype && M.client?.isRoleBanned(this.bantype);
       newMob.intent = Intent.Harm;
       // Without a mind, new_mob.key = affected_mob.key: the player moves to the new body
       if (!transferMind(M, newMob)) {
@@ -110,7 +110,7 @@ export class TransformationDisease extends Disease {
 
   /** replace_banned_player(): a willing ghost takes over, or the new body dies */
   async replaceBannedPlayer(old: Living, newMob: Living) {
-    const candidates = (await pollGhosts(`Do you want to play as ${old.name}?`, 5)).filter((p) => !this.bantype || !p.roleBans.has(this.bantype));
+    const candidates = (await pollGhosts(`Do you want to play as ${old.name}?`, 5)).filter((p) => !this.bantype || !p.isRoleBanned(this.bantype));
     if (candidates.length) {
       const C = pick(candidates);
       newMob.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");

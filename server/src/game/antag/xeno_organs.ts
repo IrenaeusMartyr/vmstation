@@ -568,7 +568,7 @@ export class AlienEmbryo extends BodyEgg {
     const o = this.owner;
     if (!o || this.bursting) return;
     this.bursting = true;
-    const candidates = (await pollGhosts(`Do you want to play as an alien larva that will burst out of ${o.name}?`, 10)).filter((p) => !p.roleBans.has("alien"));
+    const candidates = (await pollGhosts(`Do you want to play as an alien larva that will burst out of ${o.name}?`, 10)).filter((p) => !p.isRoleBanned("alien"));
     if (this.destroyed || o.destroyed) return;
     if (!candidates.length || !this.owner) {
       this.bursting = false;

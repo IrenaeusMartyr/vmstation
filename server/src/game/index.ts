@@ -377,6 +377,7 @@ import "./vr";
 import "./turfs/openspace";
 import "./objects/stairs";
 import "./procedural_mapping";
+import "./machinery/drone_dispenser";
 import "./shuttle/emergency_console";
 import "./cargo/supplypod";
 import "./cargo/express_console";

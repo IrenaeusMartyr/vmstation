@@ -201,7 +201,7 @@ export async function ooc(p: Player, text: string): Promise<void> {
       return;
     }
   }
-  if (p.roleBans.has(ROLE_OOC)) {
+  if (p.isRoleBanned(ROLE_OOC)) {
     p.toChat("<span class='danger'>You have been banned from OOC.</span>");
     return;
   }

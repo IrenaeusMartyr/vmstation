@@ -335,7 +335,7 @@ function banText(p: Player, job: string, dept: string): string | null {
 export function forceRandomCharacter(p: Player): void {
   const frn = settings.game.forceRandomNames;
   let frnap = settings.game.forceRandomNamesAndAppearances;
-  if (!frn || !frnap) frnap = !!p.roleBans.get("Appearance");
+  if (!frn || !frnap) frnap = p.isRoleBanned("Appearance");
   if (!frn && !frnap) return;
   const sp = allSpecies().find((x) => x.id === p.prefs.species);
   p.prefs.realName = sp?.randomName?.(p.prefs.gender) ?? randomName(p.prefs.gender);

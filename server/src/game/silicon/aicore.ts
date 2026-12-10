@@ -197,7 +197,7 @@ export class AICore extends Structure implements AiTransferTarget {
           if (!B) return user.toChat(`<span class='warning'>Sticking an empty ${e(M.name)} into the frame would sort of defeat the purpose!</span>`), true;
           if (B.stat === Stat.Dead) return user.toChat(`<span class='warning'>Sticking a dead ${e(M.name)} into the frame would sort of defeat the purpose!</span>`), true;
           if (!B.client) return user.toChat(`<span class='warning'>Sticking an inactive ${e(M.name)} into the frame would sort of defeat the purpose.</span>`), true;
-          if (B.client.roleBans.has("AI") && !this.destroyed && !user.destroyed && !M.destroyed && user.adjacent(this)) {
+          if (B.client.isRoleBanned("AI") && !this.destroyed && !user.destroyed && !M.destroyed && user.adjacent(this)) {
             if (!M.destroyed) user.toChat(`<span class='warning'>This ${e(M.name)} does not seem to fit!</span>`);
             return true;
           }

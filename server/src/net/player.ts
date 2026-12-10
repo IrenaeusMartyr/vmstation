@@ -259,6 +259,12 @@ export class Player {
   cluwneUntil = 0;
   /** Role bans: role -> expiry ms (0 = forever) */
   roleBans = new Map<string, { until: number; reason: string }>();
+
+  /** is_banned_from(): a role ban that hasn't run out (0 is permanent) */
+  isRoleBanned(role: string): boolean {
+    const ban = this.roleBans.get(role);
+    return !!ban && (ban.until === 0 || ban.until > Date.now());
+  }
   ip = "";
 
   private known = new Map<number, Known>();

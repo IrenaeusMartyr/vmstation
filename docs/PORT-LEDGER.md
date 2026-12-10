@@ -426,7 +426,7 @@ reimagined.
 | Character editor, YouTube playback, lobby title image, link bar, server limit | ➕ | A | Admin and web additions. |
 | Map editor | ➕ | A | `tools/map-editor` (Python). |
 | Wiki | ➕ | A | `wiki/`, the 2019 /tg/ wiki import. |
-| Not yet added | ❌ | R | Temporary role bans, drone fabriactors ported from /tg/. |
+| Temporary role bans and drone fabricators | ✅ | R | Requested. Role bans take a duration in the ban panel and are stored with their expiry; every check now goes through `Player.isRoleBanned` (`is_banned_from`), so a ban that has run out stops counting everywhere (OOC, ghost roles and spawners, posibrains, AI cores and cyborg shells, larvae, blobbernauts, transformations, the transference potion, one-click antagonists and the appearance ban) rather than only for jobs and ghost polls. The drone fabricators are the original's own `machinery/droneDispenser.dm` (`machinery/drone_dispenser.ts`), which /tg/ shares: metal and glass in a material container with precise insertion, the ready, production and recharging cycle on its timer, the idle shell limit, power use, the crowbar emptying it, the welder repairing it, breaking and deconstruction, and the preloaded, syndrone, badass syndrone, snowflake, hivebot and swarmer fabricators (the last two cost nothing but, as in the original, still need some metal and glass in them to run). Covered by `test/drone_dispenser.test.ts`. |
 
 ## Appendix: audit numbers by folder
 

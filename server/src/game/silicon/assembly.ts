@@ -249,7 +249,7 @@ export class RobotSuit extends Item implements UIHost {
     if (!BM.client) return user.toChat("<span class='warning'>The MMI indicates that their mind is currently inactive; it might change!</span>"), true;
     if (BM.stat === Stat.Dead || BM.suiciding || (M.brain && (M.brain.brainDeath || M.brain.suicided))) return user.toChat("<span class='warning'>Sticking a dead brain into the frame would sort of defeat the purpose!</span>"), true;
     if (M.brain?.failing) return user.toChat("<span class='warning'>The MMI indicates that the brain is damaged!</span>"), true;
-    if (BM.client.roleBans.has("Cyborg") || this.destroyed || BM.destroyed || user.destroyed || M.destroyed || !user.adjacent(this)) {
+    if (BM.client.isRoleBanned("Cyborg") || this.destroyed || BM.destroyed || user.destroyed || M.destroyed || !user.adjacent(this)) {
       if (!M.destroyed) user.toChat(`<span class='warning'>This ${e(M.name)} does not seem to fit!</span>`);
       return true;
     }

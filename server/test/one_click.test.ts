@@ -18,7 +18,7 @@ test("one click antag and ert", async () => {
   await bootGame();
   const mkPlayer = (ckey: string, special: string[] = []) => {
     const chat: string[] = [];
-    const p: any = { ckey, mob: null, chat, prefs: { beSpecial: special, gender: "male", species: "human", realName: `${ckey} Smith` }, roleBans: new Map(), isAdmin: () => true, checkRights: () => true, toChat: (m: string) => chat.push(m), openWindow: (w: any) => (p.window = w), closeWindow: () => (p.window = null), updateWindow: () => {}, queueHud: () => {}, sendSound: () => {}, setViewRange: () => {}, notify: () => {}, send: () => {}, eyeTurf: () => null };
+    const p: any = { ckey, mob: null, chat, prefs: { beSpecial: special, gender: "male", species: "human", realName: `${ckey} Smith` }, roleBans: new Map(), isRoleBanned: () => false, isAdmin: () => true, checkRights: () => true, toChat: (m: string) => chat.push(m), openWindow: (w: any) => (p.window = w), closeWindow: () => (p.window = null), updateWindow: () => {}, queueHud: () => {}, sendSound: () => {}, setViewRange: () => {}, notify: () => {}, send: () => {}, eyeTurf: () => null };
     p.setMob = (m: any) => {
       if (p.mob && p.mob.client === p) p.mob.client = null;
       p.mob = m;

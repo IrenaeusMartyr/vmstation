@@ -480,7 +480,7 @@ export class Overmind extends Mob {
     B.naut = true;
     this.toChat("<span class='notice'>You attempt to produce a blobbernaut.</span>");
     // Players must answer rapidly
-    const candidates = (await pollGhosts(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, 5)).filter((p) => !p.roleBans.has("blob"));
+    const candidates = (await pollGhosts(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, 5)).filter((p) => !p.isRoleBanned("blob"));
     if (!candidates.length || B.destroyed) {
       this.toChat("<span class='warning'>You could not conjure a sentience for your blobbernaut. Your points have been refunded. Try again later.</span>");
       this.addPoints(40);

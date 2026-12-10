@@ -15,11 +15,7 @@ export function pollGhosts(question: string, seconds = 30): Promise<Player[]> {
 
 /** is_banned_from(ckey, list(role, ROLE_SYNDICATE)) */
 export function isBannedFrom(p: Player, role: string): boolean {
-  for (const name of [role, "Syndicate"]) {
-    const ban = p.roleBans.get(name);
-    if (ban && (ban.until === 0 || ban.until > Date.now())) return true;
-  }
-  return false;
+  return p.isRoleBanned(role) || p.isRoleBanned("Syndicate");
 }
 
 /** pollGhostCandidates(): only ghosts who opted into the role, aren't banned from it and aren't ignoring the category

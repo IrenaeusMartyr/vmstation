@@ -210,8 +210,7 @@ export class TransferencePotion extends SlimePotion {
       user.toChat(`<span class='warning'>You cannot transfer your consciousness to ${e(SM.name)}.</span>`);
       return super.afterAttack(M, user, proximity, params);
     }
-    const ban = user.client?.roleBans.get(SpecialRole.MindTransfer);
-    const jb = !!ban && (ban.until === 0 || ban.until > Date.now());
+    const jb = !!user.client?.isRoleBanned(SpecialRole.MindTransfer);
     if (this.destroyed || M.destroyed || user.destroyed) return;
     if (jb) return user.toChat("<span class='warning'>Your mind goes blank as you attempt to use the potion.</span>");
     this.prompted = true;

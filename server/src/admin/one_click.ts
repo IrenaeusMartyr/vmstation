@@ -30,7 +30,7 @@ function readyToRumble(h: Human, role: string, restricted: string[], onStation =
   if (!p.prefs?.beSpecial?.includes(role)) return false;
   if (onStation && h.z !== world.stationZ) return false;
   if (conscious && h.stat !== Stat.Conscious) return false;
-  if (p.roleBans?.has(role) || p.roleBans?.has("Syndicate")) return false;
+  if (p.isRoleBanned(role) || p.isRoleBanned("Syndicate")) return false;
   return !restricted.includes(h.job ?? "");
 }
 const SECURITY_JOBS = ["Security Officer", "Warden", "Detective", "Head of Security", "Captain"];
