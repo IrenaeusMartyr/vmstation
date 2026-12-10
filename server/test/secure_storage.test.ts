@@ -77,7 +77,7 @@ test("locked storage", async () => {
   const safe = world.spawn<any>("/obj/item/storage/secure/safe", at(6, 5));
   chat.length = 0;
   let opened = "";
-  h.client = { openWindow: (w: any) => (opened = w.id) };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => (opened = w.id) };
   safe.attackHand(h);
   assert.equal(opened, `caselock:${safe.id}`, "keypad shown");
   assert.equal(safe.loc, at(6, 5), "stays on the wall");

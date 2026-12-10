@@ -15,7 +15,7 @@ test("mech models", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.doAfter = async () => true;
   h.toChat = () => {};
-  h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
 
   // Ripley: goliath plates
   const rip = world.spawn<any>("/obj/mecha/working/ripley", at(5, 5));

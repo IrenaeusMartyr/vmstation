@@ -141,7 +141,7 @@ export class MechaPilot extends HostileAnimal {
       }
       if (this.mecha.meleeCanHit) {
         this.mechaFaceTarget(t);
-        this.mecha.mechMeleeAttack(t);
+        t.mechMeleeAttack(this.mecha);
       }
       return false;
     }

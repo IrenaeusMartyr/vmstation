@@ -16,7 +16,7 @@ test("clothing pockets", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = () => {};
   h.canClick = () => true;
-  h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
   const click = (target: any, extra: Record<string, unknown> = {}) => (h.nextClick = 0, h.nextMove = 0, clickOn(h, target, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16, ...extra } as any));
   const empty = () => { for (const i of h.held) if (i) h.unequip(i); h.forceMove(at(5, 5)); };
 

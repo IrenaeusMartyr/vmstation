@@ -4,7 +4,8 @@ import type { Mob } from "./mob";
 import type { Item } from "./item";
 import { escapeHtml } from "./atom";
 import type { Atom } from "./atom";
-import type { Overlay } from "@vmstation/shared";
+import type { Mecha } from "../game/mecha/mecha";
+import { dirTo, type Overlay } from "@vmstation/shared";
 import { initial } from "./typetree";
 import { world } from "./world";
 import { CLICK_CD_MELEE, Intent } from "./mob";
@@ -203,7 +204,7 @@ export class Obj extends Movable {
   }
 
   /** Take damage. Returns how much was actually taken */
-  takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true): number {
+  takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, _attackDir = 0): number {
     // taking damage after deletion
     if (this.destroyed) return 0;
     // Explosions, fire and acid wear things down silently (they pass sound_effect = 0 in the original)
@@ -220,6 +221,35 @@ export class Obj extends Movable {
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
     if (this.objIntegrity <= 0) this.objDestruction(flag);
     return dealt;
+  }
+
+  /** obj_defense.dm mech_melee_attack(): the mech's punch, or its selected equipment's damage, three times over */
+  override mechMeleeAttack(M: Mecha): unknown {
+    M.doAttackAnimation(this);
+    let playSoundeffect = false;
+    let mechDamtype: string = M.meleeDamtype;
+    if (M.selected) {
+      mechDamtype = M.selected.damtype;
+      playSoundeffect = true;
+    } else {
+      switch (M.meleeDamtype) {
+        case "brute":
+          this.playSound("sound/weapons/punch4.ogg", 50, true);
+          break;
+        case "fire":
+          this.playSound("sound/items/welder.ogg", 50, true);
+          break;
+        case "tox":
+          this.playSound("sound/effects/spray2.ogg", 50, true);
+          return 0;
+        default:
+          return 0;
+      }
+    }
+    M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='danger'>You hit ${escapeHtml(this.name)}!</span>`);
+    // multiplied by 3 so we can hit objs hard but not be overpowered against mobs
+    const damageType = mechDamtype === "fire" || mechDamtype === "burn" ? "burn" : "brute";
+    return this.takeDamage(M.force * 3, damageType, "melee", playSoundeffect, dirTo(this.x, this.y, M.x, M.y));
   }
 
   /** hitby(): what's thrown at it does its throwforce in damage */

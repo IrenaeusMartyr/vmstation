@@ -20,7 +20,7 @@ test("station events", async () => {
   const lvl = world.loadSpaceLevel("events test", "space", 20, 20, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(5, 5, lvl.z));
-  h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   h.ckey = "eventtester";
   h.toChat = () => {};
 

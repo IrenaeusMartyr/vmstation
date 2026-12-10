@@ -1,4 +1,5 @@
 // /obj/effect - decals, landmarks, spawners, blood, sparks. Stuff that isn't really "stuff"
+import type { Mecha } from "../mecha/mecha";
 import { Obj, FIRE_PROOF } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { TimerFlag, globalProc, type TimerId } from "../../engine/datum";
@@ -18,6 +19,10 @@ import { isStationLevel } from "../levels";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 export class Effect extends Obj {
+  /** mech_melee_attack(): effects can't be punched */
+  override mechMeleeAttack(_M: Mecha): unknown {
+    return 0;
+  }
   /** fire_act(): effects don't burn */
   override fireAct(_exposedTemperature: number, _exposedVolume: number) {}
   /** ConveyorMove(): belts don't carry effects */

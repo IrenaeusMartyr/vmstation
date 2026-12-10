@@ -3,6 +3,7 @@
 import { turnDir, UP, DOWN, type Overlay } from "@vmstation/shared";
 import { log, LogCategory } from "../../log";
 import { Turf } from "../../engine/turf";
+import type { Mecha } from "../mecha/mecha";
 import { MovementType, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -740,6 +741,33 @@ export class Wall extends ClosedTurf implements Smoothable {
     const decal: Overlay = { icon: "icons/effects/effects", state: denttype === 2 ? "bullet_hole" : `impact${1 + Math.floor(Math.random() * 3)}`, px: x, py: y, layer: 0.5 };
     this.dentDecals.push(decal);
     this.addOverlay(decal);
+  }
+
+  /** mech_melee_attack(): a strong enough punch can bring it down, otherwise a dent */
+  override mechMeleeAttack(M: Mecha): unknown {
+    M.doAttackAnimation(this);
+    switch (M.meleeDamtype) {
+      case "brute":
+        this.playSound("sound/weapons/punch4.ogg", 50, true);
+        M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='danger'>You hit ${escapeHtml(this.name)}!</span>`);
+        if (prob(this.hardness + M.force) && M.force > 20) {
+          this.dismantleWall(true);
+          this.playSound("sound/effects/meteorimpact.ogg", 100, true);
+        } else this.addDent(1);
+        break;
+      case "fire":
+        this.playSound("sound/items/welder.ogg", 100, true);
+        break;
+      case "tox":
+        this.playSound("sound/effects/spray2.ogg", 100, true);
+        return false;
+    }
+    // misc_walls.dm: a superheated clockwork wall reflects the blow
+    if (this.isType("/turf/closed/wall/clockwork") && (this as Turf & { heated?: boolean }).heated) {
+      M.occupant?.toChat(`<span class='userdanger'>The wall's intense heat completely reflects your ${escapeHtml(M.name)}'s attack!</span>`);
+      M.takeDamage(20, "burn");
+    }
+    return undefined;
   }
 
   /** blob_act(): half the time the wall comes down, otherwise it's dented */

@@ -13,7 +13,7 @@ test("morph", async () => {
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const m = world.spawn<any>("/mob/living/simple_animal/hostile/morph", at(5, 5));
-  m.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  m.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
   m.toChat = () => {};
   m.doAfter = async () => true;
   m.canClick = () => true;

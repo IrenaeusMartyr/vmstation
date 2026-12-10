@@ -7,6 +7,7 @@
 // design, assets and the first attempt; Xhuis and ChangelingRain from /tg/ for the mode and its upkeep.
 import { Fullscreen } from "../../engine/fullscreen";
 import type { ArmorType } from "../../engine/obj";
+import type { Mecha } from "../mecha/mecha";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -578,6 +579,10 @@ export class ClockworkStructure extends Structure {
   clockworkDesc = "";
   constructionValue = 0;
   immuneToServantAttacks = false;
+  override mechMeleeAttack(M: Mecha): unknown {
+    if (M.occupant && isServant(M.occupant) && this.immuneToServantAttacks) return false;
+    return super.mechMeleeAttack(M);
+  }
   override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
     if (isServant(user) && this.immuneToServantAttacks) return false;
     return super.attackHulk(user, doesAttackAnimation);

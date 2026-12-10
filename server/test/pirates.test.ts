@@ -28,7 +28,7 @@ test("pirates", async () => {
   // Navigation computer: move the eye somewhere open on another space level and designate it
   const pilot = world.spawn<any>("/mob/living/carbon/human", docker.getTurf().getStep(2) ?? docker.getTurf());
   pilot.toChat = () => {};
-  pilot.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  pilot.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
   docker.attackHand(pilot);
   assert.ok(docker.eyeobj && pilot.eye === docker.eyeobj, "eye control");
   assert.ok(docker.eyeobj.placementImages.length > 50, "shuttle footprint");

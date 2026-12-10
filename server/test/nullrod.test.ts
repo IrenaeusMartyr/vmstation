@@ -18,7 +18,7 @@ test("null rod", async () => {
   const rod = world.spawn<any>("/obj/item/nullrod", floor);
   chap.putInHand(rod, chap.activeHand);
   let picker: any = null;
-  chap.client = { openWindow: (w: any) => (picker = w) } as any;
+  chap.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => (picker = w) } as any;
   rod.attackSelf(chap);
   chap.client = null; // just needed it for the picker
   assert.ok(picker?.data.options.length > 3, "a list of holy weapons");

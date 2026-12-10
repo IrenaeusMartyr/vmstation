@@ -102,7 +102,7 @@ test("bible", async () => {
   mindOf(layman).isHoly = false;
   beacon.attackSelf(layman);
   const opened: string[] = [];
-  chaplain.client = { openWindow: (w: any) => opened.push(w.id) };
+  chaplain.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => opened.push(w.id) };
   beacon.attackSelf(chaplain);
   chaplain.client = null;
   assert.equal(opened.length, 1, "the holy get the list");

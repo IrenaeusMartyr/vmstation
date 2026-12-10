@@ -75,7 +75,7 @@ test("random events", async () => {
 
   // Random heart attack: a crewmember with a client and a heart
   const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(3, 3, world.stationZ));
-  h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   const fakePlayer: any = new Proxy({ mob: h, ckey: "hearty", prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
   (world.players as Set<any>).add(fakePlayer);
   SSevents.trigger("heart_attack");

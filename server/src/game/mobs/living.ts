@@ -1,4 +1,5 @@
 // /mob/living - mobs that can get hurt, which is most of them.
+import type { Mecha } from "../mecha/mecha";
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, CLICK_CD_RESIST, factionRef, inRange } from "../../engine/mob";
@@ -651,6 +652,47 @@ export class Living extends Mob {
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
+  /** take_overall_damage(): no bodyparts to spread it over */
+  takeOverallDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true) {
+    this.adjustBruteLoss(brute, false);
+    this.adjustFireLoss(burn, false);
+    this.adjustStaminaLoss(stamina, false);
+    if (updatingHealth) this.updateHealth();
+  }
+
+  /** living_defense.dm mech_melee_attack(): punched, burnt or injected on harm intent, pushed aside otherwise */
+  override mechMeleeAttack(M: Mecha): unknown {
+    const pilot = M.occupant;
+    if (pilot?.intent === Intent.Harm) {
+      M.doAttackAnimation(this);
+      if (M.meleeDamtype === "brute") this.stepAway(M, 15);
+      switch (M.meleeDamtype) {
+        case "brute":
+          this.unconscious(20);
+          this.takeOverallDamage(rand(M.force / 2, M.force));
+          this.playSound("sound/weapons/punch4.ogg", 50, true);
+          break;
+        case "fire":
+          this.takeOverallDamage(0, rand(M.force / 2, M.force));
+          this.playSound("sound/items/welder.ogg", 50, true);
+          break;
+        case "tox":
+          M.mechToxinDamage(this);
+          break;
+        default:
+          return undefined;
+      }
+      this.updateHealth();
+      this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} hits you!</span>`);
+      log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.meleeDamtype.toUpperCase()})`);
+    } else {
+      this.stepAway(M);
+      log(LogCategory.Attack, `${pilot?.ckey ?? "nobody"} pushed ${this.ckey ?? this.name} with ${M.name}`);
+      this.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} pushes ${escapeHtml(this.name)} out of the way.</span>`, `<span class='warning'>${escapeHtml(M.name)} pushes you out of the way.</span>`);
+    }
+    return undefined;
+  }
+
   /** onZImpact(): a fall hurts */
   override onZImpact(T: Turf, levels: number) {
     this.zImpactDamage(T, levels);

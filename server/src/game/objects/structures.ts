@@ -2,6 +2,7 @@
 import { Fullscreen } from "../../engine/fullscreen";
 import { Trait } from "../../engine/traits";
 import type { Rcd } from "../items/rcd";
+import type { Mecha } from "../mecha/mecha";
 import { RcdMode, type RcdVals } from "../rcd_defines";
 import { populate } from "./populate";
 import type { Overlay } from "@vmstation/shared";
@@ -187,15 +188,20 @@ export class Grille extends Structure {
 /** windows. fulltile ones block everything, directional ones only block one edge */
 export class Window extends Structure implements Smoothable {
   /** can_be_reached(): a directional window can't be reached past whatever stands on its other side */
-  canBeReached(user: Mob) {
+  canBeReached(user: Mob | null) {
     if (!this.fulltile) {
-      const U = user.getTurf();
+      const U = user?.getTurf();
       const T = this.getTurf();
       if (U && T && dirTo(U.x, U.y, T.x, T.y) & this.dir) {
         for (const O of T.contents) if (O !== this && !O.canPass(user as unknown as Movable, T, U)) return false;
       }
     }
     return true;
+  }
+  /** mech_melee_attack(): asked without a user, can_be_reached() always lets the mech through */
+  override mechMeleeAttack(M: Mecha): unknown {
+    if (!this.canBeReached(null)) return undefined;
+    return super.mechMeleeAttack(M);
   }
   override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
     if (!this.canBeReached(user)) return true;

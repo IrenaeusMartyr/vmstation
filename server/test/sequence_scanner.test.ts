@@ -33,7 +33,7 @@ test("sequence scanner", async () => {
   assert.ok(sc.displayName(id).startsWith(getInitializedMutation(id)!.name), "discovered gene named");
   // Reading one out in blocks, then the cooldown
   let win: any = null;
-  h.client = { openWindow: (w: any) => (win = w) };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => (win = w) };
   sc.attackSelf(h);
   assert.ok(win && win.data.options.length === index.size, "picker offered");
   chat.length = 0;

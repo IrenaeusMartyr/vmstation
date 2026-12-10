@@ -10,6 +10,7 @@ import type { Mob } from "./mob";
 import type { Item } from "./item";
 import type { Rcd } from "../game/items/rcd";
 import type { RcdVals } from "../game/rcd_defines";
+import type { Mecha } from "../game/mecha/mecha";
 import { world } from "./world";
 import { dmiPath } from "./iconpaths";
 
@@ -521,6 +522,10 @@ export class Atom extends Datum {
   /** get_alt_name(): appended to the voice, for speakers whose voice does not match their visible name */
   getAltName(): string {
     return "";
+  }
+  /** mech_melee_attack(): a mech's punch; nothing happens to most things */
+  mechMeleeAttack(_M: Mecha): unknown {
+    return undefined;
   }
   /** blob_act(): COMSIG_ATOM_BLOB_ACT */
   blobAct(B: Atom | null): unknown {

@@ -1,5 +1,6 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import type { Mecha } from "../mecha/mecha";
 import { hotspotExpose } from "../atmos/air";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { Mind } from "../mind";
@@ -168,6 +169,10 @@ const CHANGELING_DRAIN = "drain";
 export class Carbon extends Living {
   /** last_mind: the last mind to control this body, for blood-based cloning */
   lastMind: Mind | null = null;
+  /** carbon take_overall_damage(): spread over the bodyparts */
+  override takeOverallDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true) {
+    takeOverallDamage(this, brute, burn, stamina, updatingHealth);
+  }
   /** attack_drone(): so we don't call the carbon's attack_hand() */
   override attackDrone(_user: Mob) {}
 
@@ -1216,6 +1221,39 @@ const ONE_ATMOSPHERE = 101.325;
 const STOPSPRESSUREDAMAGE = 1 << 1;
 
 export class Human extends Carbon {
+  /** human_defense.dm mech_melee_attack(): a hit on the chest (three times in four) or the head */
+  override mechMeleeAttack(M: Mecha): unknown {
+    const pilot = M.occupant;
+    if (pilot?.intent !== Intent.Harm) return super.mechMeleeAttack(M);
+    M.doAttackAnimation(this);
+    if (M.meleeDamtype === "brute") this.stepAway(M, 15);
+    const temp = this.getBodypart(pick([BODY_ZONE_CHEST, BODY_ZONE_CHEST, BODY_ZONE_CHEST, "head"]));
+    if (temp) {
+      let update = false;
+      const dmg = rand(M.force / 2, M.force);
+      switch (M.meleeDamtype) {
+        case "brute":
+          if (M.force > 20) this.unconscious(20);
+          update = temp.receiveDamage(dmg, 0) || update;
+          this.playSound("sound/weapons/punch4.ogg", 50, true);
+          break;
+        case "fire":
+          update = temp.receiveDamage(0, dmg) || update;
+          this.playSound("sound/items/welder.ogg", 50, true);
+          break;
+        case "tox":
+          M.mechToxinDamage(this);
+          break;
+        default:
+          return undefined;
+      }
+      if (update) this.updateIcon();
+      this.updateHealth();
+    }
+    this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} hits you!</span>`);
+    log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.meleeDamtype.toUpperCase()})`);
+    return undefined;
+  }
   override isLiterate(): boolean {
     return true;
   }

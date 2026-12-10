@@ -46,7 +46,7 @@ test("uniforms and accessories", async () => {
   cap.putInHands(medal);
   cap.intent = "help";
   let win: any = null;
-  cap.client = { openWindow: (w: any) => (win = w), queueHud: () => {}, toChat: () => {} };
+  cap.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => (win = w), queueHud: () => {}, toChat: () => {} };
   await medal.attack(crew, cap);
   assert.equal(win?.data.ui, "commend", "asks for a reason");
   await handleUIAction({ mob: cap } as any, "commend:x", "pin", { medal: medal.id, target: crew.id, text: "Kept the station in one piece" });

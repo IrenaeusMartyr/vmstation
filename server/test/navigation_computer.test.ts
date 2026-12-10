@@ -29,7 +29,7 @@ test("navigation computer", async () => {
   const chat: string[] = [];
   pilot.toChat = (m: string) => chat.push(m);
   let view = 7;
-  pilot.client = { openWindow() {}, updateWindow() {}, sendSound() {}, queueHud() {}, toChat() {}, sendFx() {}, sendProgress() {}, setViewRange: (v: number) => (view = v) };
+  pilot.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow() {}, updateWindow() {}, sendSound() {}, queueHud() {}, toChat() {}, sendFx() {}, sendProgress() {}, setViewRange: (v: number) => (view = v) };
 
   // Use: the eye starts off the console's level, in the middle of the first locked one, at the console's view range
   docker.attackHand(pilot);

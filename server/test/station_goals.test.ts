@@ -18,7 +18,7 @@ test("station goals", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = () => {};
   h.doAfter = async () => true;
-  h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
 
   // One goal a round, and its crates become orderable
   const { pickMode } = await import("../src/game/gamemodes/game_mode");

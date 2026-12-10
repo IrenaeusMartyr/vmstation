@@ -31,7 +31,7 @@ test("gibbing", async () => {
   const mouse = world.spawn<any>("/mob/living/simple_animal/mouse", h);
   const heard: string[] = [];
   const witness = world.spawn<any>("/mob/living/carbon/human", floor);
-  witness.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+  witness.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   witness.toChat = (m: string) => heard.push(m);
   const heart = h.contents.find((c: any) => c.isType("/obj/item/organ/heart"));
   const brain = h.contents.find((c: any) => c.isType("/obj/item/organ/brain"));

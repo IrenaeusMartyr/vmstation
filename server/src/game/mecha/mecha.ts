@@ -625,7 +625,7 @@ export class Mecha extends Obj {
     // Thrown into it
     if (super.bump(obstacle)) return true;
     if (this.bumpsmash && this.occupant && this.nextsmash < Date.now()) {
-      this.mechMeleeAttack(obstacle);
+      obstacle.mechMeleeAttack(this);
       this.nextsmash = Date.now() + this.smashcooldown * 100;
       const next = this.getTurf()?.getStep(this.dir);
       if (obstacle.destroyed || (next && obstacle.canPass(this, next, this.getTurf()))) this.step(this.dir);
@@ -664,58 +664,23 @@ export class Mecha extends Obj {
       return;
     }
     if (!this.meleeCanHit) return;
-    this.mechMeleeAttack(target);
+    target.mechMeleeAttack(this);
     this.meleeCanHit = false;
     this.addTimer(() => (this.meleeCanHit = true), this.meleeCooldown);
   }
-  /** mech_melee_attack(): punching (or burning, or injecting) things */
-  mechMeleeAttack(target: Atom) {
-    const user = this.occupant;
-    if (!user) return;
-    if (target instanceof Mecha) {
-      if (!target.hasCharge(target.meleeEnergyDrain)) return;
-      target.usePower(target.meleeEnergyDrain);
+  /** do_attack_animation(): the movable's wiggle towards what it hit */
+  doAttackAnimation(target: Atom) {
+    world.fx({ kind: "attack", id: this.id, target: target.id }, this);
+  }
+  /** mecha_defense.dm mech_melee_attack(): another mech's punch drains the cell first; only brute and burn hurt */
+  override mechMeleeAttack(M: Mecha): unknown {
+    if (!this.hasCharge(this.meleeEnergyDrain)) return 0;
+    this.usePower(this.meleeEnergyDrain);
+    if (M.meleeDamtype === "brute" || M.meleeDamtype === "fire") {
+      log(LogCategory.Attack, `${M.occupant?.ckey ?? "nobody"} attacked ${this.name} with ${M.name} (INTENT: ${String(M.occupant?.intent ?? "").toUpperCase()}) (DAMTYPE: ${M.meleeDamtype.toUpperCase()})`);
+      return super.mechMeleeAttack(M);
     }
-    if (target instanceof Living) {
-      if (user.intent !== Intent.Harm) {
-        target.step(dirTo(this.x, this.y, target.x, target.y));
-        target.visibleMessage(`<span class='warning'>${e(this.name)} pushes ${e(target.name)} out of the way.</span>`);
-        return;
-      }
-      user.doAttackAnimation?.(target, null);
-      if (this.meleeDamtype === "brute") target.step(dirTo(this.x, this.y, target.x, target.y));
-      const dmg = rand(Math.floor(this.force / 2), this.force);
-      if (this.meleeDamtype === "brute") {
-        if (!(target instanceof Human) || this.force > 20) target.unconscious(20);
-        target.applyDamage(dmg, "brute", target instanceof Human ? pick(["chest", "chest", "chest", "head"]) : null);
-        this.playSound("sound/weapons/punch4.ogg", 50, true);
-      } else if (this.meleeDamtype === "fire") {
-        target.applyDamage(dmg, "burn", target instanceof Human ? pick(["chest", "chest", "chest", "head"]) : null);
-        this.playSound("sound/items/welder.ogg", 50, true);
-      } else this.mechToxinDamage(target);
-      target.visibleMessage(`<span class='danger'>${e(this.name)} hits ${e(target.name)}!</span>`, `<span class='userdanger'>${e(this.name)} hits you!</span>`);
-      log(LogCategory.Attack, `${user.ckey} attacked ${target.ckey ?? target.name} with ${this.name} (${this.meleeDamtype})`);
-      return;
-    }
-    if (target instanceof Wall) {
-      if (this.meleeDamtype === "brute") {
-        this.playSound("sound/weapons/punch4.ogg", 50, true);
-        this.visibleMessage(`<span class='danger'>${e(this.name)} hits ${e(target.name)}!</span>`);
-        if (prob(target.hardness + this.force) && this.force > 20) {
-          target.dismantleWall(true);
-          this.playSound("sound/effects/meteorimpact.ogg", 100, true);
-        }
-      } else if (this.meleeDamtype === "fire") this.playSound("sound/items/welder.ogg", 100, true);
-      else this.playSound("sound/effects/spray2.ogg", 100, true);
-      return;
-    }
-    if (target instanceof Obj) {
-      if (this.meleeDamtype === "tox") return void this.playSound("sound/effects/spray2.ogg", 50, true);
-      this.playSound(this.meleeDamtype === "brute" ? "sound/weapons/punch4.ogg" : "sound/items/welder.ogg", 50, true);
-      this.visibleMessage(`<span class='danger'>${e(this.name)} hits ${e(target.name)}!</span>`);
-      if (target instanceof Mecha) target.mechTakeDamage(this.force * 3, this.meleeDamtype === "fire" ? "burn" : "brute", "melee", true, dirTo(target.x, target.y, this.x, this.y));
-      else target.takeDamage(this.force * 3, this.meleeDamtype === "fire" ? "burn" : "brute", "melee", false);
-    }
+    return undefined;
   }
   /** mech_toxin_damage() */
   mechToxinDamage(target: Living) {
@@ -769,8 +734,8 @@ export class Mecha extends Obj {
     }
     return dealt;
   }
-  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true) {
-    return this.mechTakeDamage(amount, damageType, flag, sound, 0);
+  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, attackDir = 0) {
+    return this.mechTakeDamage(amount, damageType, flag, sound, attackDir);
   }
   /** check_for_internal_damage() */
   checkForInternalDamage(possible: number[], ignoreThreshold = false) {

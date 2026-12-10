@@ -14,7 +14,7 @@ test("space dragon", async () => {
   for (let x = 2; x <= 38; x++) for (let y = 2; y <= 38; y++) world.changeTurf(world.turfAt(x, y, lvl.z)!, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const d = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon", at(20, 20));
-  d.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+  d.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   d.toChat = () => {};
   assert.equal(d.name, "space dragon");
   assert.equal(d.maxHealth, 250);

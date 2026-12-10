@@ -949,7 +949,9 @@ export class HeadPart extends Bodypart {
       this.facialHairStyle = "Shaved";
       this.lipStyle = null;
     } else if (!this.animalOrigin) {
-      const S = C.species!;
+      const S = C.species;
+      // H.dna.species on a carbon with no DNA (the plain alien a xeno gibspawner makes) runtimes, ending update_limb here
+      if (!S) return;
       const traits = S.speciesTraits;
       const speciesHairColor = S.hairColor ?? "";
       const speciesHairAlpha = S.hairAlpha;

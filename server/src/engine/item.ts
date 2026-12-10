@@ -3,6 +3,7 @@ import type { Overlay } from "@vmstation/shared";
 import { Obj, CAN_BE_HIT, ON_FIRE, type AnimalAttacker } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
+import type { Mecha } from "../game/mecha/mecha";
 import { escapeHtml, type Atom } from "./atom";
 import type { Movable, ThrownThing } from "./movable";
 import { NODROP, NOBLUDGEON } from "./mob";
@@ -418,6 +419,10 @@ export class Item extends Obj {
   }
   /** Put in a slot (hands count as slots: "l_hand"/"r_hand") */
   equipped(user: Mob, slot: string) {}
+  /** mech_melee_attack(): items aren't worth a mech's punch */
+  override mechMeleeAttack(_M: Mecha): unknown {
+    return 0;
+  }
 
   /** override if this item can go in a specific slot only under conditions */
   mobCanEquip(user: Mob, slot: string): boolean {

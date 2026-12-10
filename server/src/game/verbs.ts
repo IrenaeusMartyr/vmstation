@@ -1,5 +1,6 @@
 // verbs! The clickable commands in the stat panel tabs (OOC, IC, Ghost, Admin...) and the right click menu
 // The registry loads first: the modules below lead round to ones registering verbs as they load
+import { prompts } from "./input";
 import { VERBS, addVerb, type Verb } from "./verb_registry";
 import { toggleSensors } from "./huds";
 import type { Player } from "../net/player";
@@ -157,6 +158,16 @@ addVerb({ name: "down", label: "Move Down", category: "IC", available: needsMob,
   if (p.mob!.zMove(DOWN, true)) p.mob!.toChat("<span class='notice'>You move down.</span>");
 } });
 addVerb({ name: "rest", label: "Rest", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => void (p.mob as Living).layDown() });
+// mob_sleep(): a short nap
+addVerb({ name: "mob_sleep", label: "Sleep", category: "IC", available: (p) => p.mob instanceof Living, run: async (p) => {
+  const L = p.mob as Living;
+  if (L.isSleeping()) {
+    L.toChat("<span class='warning'>You are already sleeping!</span>");
+    return;
+  }
+  if ((await prompts.alert(L, "You sure you want to sleep for a while?", "Sleep", ["Yes", "No"])) === "Yes") L.setSleeping(400);
+  L.updateMobility();
+} });
 addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).resist() });
 addVerb({ name: "emotes", label: "Emote List", category: "IC", available: needsMob, run: (p) => p.toChat(`<span class='notice'>Emotes: ${emoteList(p.mob!).join(", ")}</span>`) });
 addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === Stat.SoftCrit, run: (p) => (p.mob as Living).succumb() });
