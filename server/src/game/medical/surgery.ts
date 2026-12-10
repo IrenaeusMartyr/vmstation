@@ -35,7 +35,7 @@ import { messageAdmins } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
 import { getBodypart as getBodypartObj, newBodyPart, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "../mobs/bodyparts";
-import { embeddedIn, removeEmbeddedFromLimb } from "../mobs/embedding";
+import { removeEmbeddedFromLimb } from "../mobs/embedding";
 import { zombieInfect } from "../mobs/zombies";
 import { gainTrauma, gainTraumaType, cureAllTraumas } from "./traumas";
 import { brainwash, unbrainwash } from "../antag/brainwashing";
@@ -1116,8 +1116,8 @@ registerStep("/datum/surgery_step/remove_object", {
     if (L) {
       if (target instanceof Human) {
         const partName = zoneOf(L.zone);
-        const objects = embeddedIn(target).filter((x) => x.limb === L.zone).length;
-        removeEmbeddedFromLimb(target, L.zone);
+        const BP = target.getBodypart(L.zone);
+        const objects = BP ? removeEmbeddedFromLimb(target, BP) : 0;
         if (objects > 0) displayResults(user, target, `<span class='notice'>You successfully remove ${objects} objects from ${e(target.name)}'s ${partName}.</span>`, `${e(user.name)} successfully removes ${objects} objects from ${e(target.name)}'s ${partName}!`, `${e(user.name)} successfully removes ${objects} objects from ${e(target.name)}'s ${partName}!`);
         else user.toChat(`<span class='warning'>You find no objects embedded in ${e(target.name)}'s ${partName}!</span>`);
       }
@@ -1619,3 +1619,16 @@ function designSurgery(id: string): string | null {
 
 
 export type { PartInfo };
+
+// drop_limb(): an ongoing surgery on the lost limb stops
+world.events.on("bodypartDropped", (C: Living, BP: Bodypart) => {
+  const list = surgeriesOf(C);
+  const S = list.find((x) => x.operatedBodypart?.zone === BP.bodyZone);
+  S?.remove();
+});
+// attach_limb(): a limb put on some other way stops the surgery to attach one there
+world.events.on("bodypartAttachedSpecial", (C: Living, BP: Bodypart) => {
+  const list = surgeriesOf(C);
+  const S = list.find((x) => checkZone(x.location) === BP.bodyZone);
+  S?.remove();
+});

@@ -592,6 +592,22 @@ export class Carbon extends Living {
   getBodypart(zone: string): Bodypart | null {
     return getBodypart(this, zone);
   }
+  /** has_embedded_objects() */
+  hasEmbeddedObjects(): boolean {
+    return this.bodyparts.some((L) => L.embeddedObjects.length > 0);
+  }
+  /** remove_all_embedded_objects(): everything stuck in every limb falls to the floor */
+  removeAllEmbeddedObjects() {
+    const T = this.getTurf();
+    for (const L of this.bodyparts) {
+      for (const I of [...L.embeddedObjects]) {
+        L.embeddedObjects.splice(L.embeddedObjects.indexOf(I), 1);
+        I.forceMove(T);
+      }
+    }
+    this.clearAlert("embeddedobject");
+    world.events.emit("clearMoodEvent", this, "embedded");
+  }
 
   override getBruteLoss() {
     let amount = 0;
@@ -657,6 +673,7 @@ export class Carbon extends Living {
     const B = this.getOrganSlot("brain");
     if (B) B.brainDeath = false;
     if (admin) regenerateLimbs(this);
+    if (this instanceof Human) this.removeAllEmbeddedObjects();
     for (const BP of this.bodyparts) BP.healDamage(Infinity, Infinity, Infinity, null, false);
     super.fullyHeal(admin);
   }
@@ -2225,8 +2242,9 @@ export class Human extends Carbon {
   static removeOwnStrand: ((H: Human) => boolean) | null = null;
   /** Cuts the durathread strand from around someone's neck, if there is one (status_effects.ts) */
   static cutStrand: ((C: Carbon, user: Mob) => boolean) | null = null;
-  /** The items lodged in each limb, set by embedding.ts (it imports us) */
-  static embeddedItems: ((H: Human) => readonly { item: Item; limb: string }[]) | null = null;
+  /** handle_embedded_objects() and the removal link check_self_for_injuries() gives, set by embedding.ts (it imports us) */
+  static handleEmbeddedObjects: ((H: Human) => void) | null = null;
+  static embeddedObjectLink: ((H: Human, L: Bodypart, I: Item) => string) | null = null;
 
   /** check_self_for_injuries(): each limb's state in words (or numbers, if self-aware; hallucinations make it look
    *  worse), what's stuck in it, what's missing, bleeding, fatigue, hunger, hurt organs and quirks */
@@ -2262,9 +2280,7 @@ export class Human extends Carbon {
       }
       const noDamage = status === "OK" || status === "no damage";
       this.toChat(`\t <span class='${noDamage ? "notice" : "warning"}'>Your ${escapeHtml(LB.name)} ${selfAware ? "has" : "is"} ${status}.</span>`);
-      for (const { item } of (Human.embeddedItems?.(this) ?? []).filter((x) => x.limb === LB.bodyZone)) {
-        this.toChat(`\t <a href='#' class='warning' data-action='ui' data-ui='embedded' data-act='rip' data-mob='${this.id}' data-item='${item.id}'>There is ${aAn(item.name)} embedded in your ${escapeHtml(LB.name)}!</a>`);
-      }
+      for (const I of LB.embeddedObjects) this.toChat(`\t ${Human.embeddedObjectLink?.(this, LB, I) ?? ""}`);
     }
     for (const t of missing) this.toChat(`<span class='boldannounce'>Your ${parseZone(t)} is missing!</span>`);
     if (this.bleedRate) this.toChat("<span class='danger'>You are bleeding!</span>");
@@ -2604,6 +2620,7 @@ export class Human extends Carbon {
       if (i) lines.push(`${he} ${is} holding ${escapeHtml(i.name)} in ${their} ${h === 0 ? "left" : "right"} hand.`);
     }
     if (this.handcuffed) lines.push(`<span class='warning'>${he} ${is} handcuffed!</span>`);
+    for (const BP of this.bodyparts) for (const I of BP.embeddedObjects) lines.push(`<B>${he} ${has} ${aAn(I.name)} embedded in ${their} ${escapeHtml(BP.name)}!</B>`);
     if (this.stat === Stat.Dead) {
       lines.push(`<span class='deadsay'>${he} ${is} limp and unresponsive; there are no signs of life${this.client || !this.ckey ? "" : " and their soul has departed"}...</span>`);
     } else {
@@ -2737,6 +2754,8 @@ export class Human extends Carbon {
     this.handleBlood(ticks);
     // Heart attack stuff
     if ((this.stat as Stat) !== Stat.Dead) Human.handleHeartHook?.(this);
+    // Stuff jammed in your limbs hurts
+    if ((this.stat as Stat) !== Stat.Dead) Human.handleEmbeddedObjects?.(this);
     this.species.life?.(this, seconds);
   }
 
@@ -2846,7 +2865,8 @@ export class Human extends Carbon {
     // Bleeding out: embedded objects and badly bruised limbs
     let tempBleed = 0;
     for (const BP of this.bodyparts) {
-      tempBleed += 0.5 * (Human.embeddedCount?.(this, BP.bodyZone) ?? 0);
+      BP.embeddedObjects = BP.embeddedObjects.filter((I) => I);
+      tempBleed += 0.5 * BP.embeddedObjects.length;
       if (BP.bruteDam >= 20) tempBleed += BP.bruteDam * 0.013;
     }
     this.bleedRate = Math.max(this.bleedRate - 0.5 * ticks, tempBleed);
@@ -2866,7 +2886,6 @@ export class Human extends Carbon {
     this.bleedRate = 0;
   }
   /** Set by embedding.ts (it imports us) */
-  static embeddedCount: ((h: Human, part: string) => number) | null = null;
   override gibAnimation() {
     world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-h" });
   }

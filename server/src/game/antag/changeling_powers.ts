@@ -13,7 +13,6 @@ import { dirTo } from "@vmstation/shared";
 import { Carbon, Human } from "../mobs/human";
 import { Living, GRAB_AGGRESSIVE, GRAB_NECK } from "../mobs/living";
 import { getMissingLimbs, regenerateLimbs, takeOverallDamage } from "../mobs/bodyparts";
-import { removeAllEmbedded } from "../mobs/embedding";
 import { Brain, ORGAN_VITAL, getOrgan, getOrganByType, getOrgansZone, regenerateOrgans } from "../medical/organs";
 import { adjustEarDamage } from "../medical/internal_organs/ears";
 import { Eyes } from "../medical/internal_organs/eyes";
@@ -1150,7 +1149,7 @@ class Regenerate extends ChangelingPower {
     }
     if (user instanceof Human) {
       user.restoreBlood();
-      removeAllEmbedded(user);
+      user.removeAllEmbeddedObjects();
     }
     return true;
   }

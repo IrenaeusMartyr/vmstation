@@ -116,7 +116,7 @@ export class LimbGrower extends Machinery implements UIHost {
     else if (action === "category" && CATEGORIES.includes(String(params.c))) {
       this.selectedCategory = String(params.c);
       this.screen = "category";
-    } else if (action === "dispose") this.reagents.remove(String(params.path), Infinity);
+    } else if (action === "dispose") this.reagents.delReagent(String(params.path));
     else if (action === "make") {
       const d = this.known().find((x) => x.id === params.id);
       if (!d) return false;

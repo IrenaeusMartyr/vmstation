@@ -56,6 +56,68 @@ export function accessoryState(kind: string, name: string): string | null {
   return lockedStates.get(key)!;
 }
 
+/** A /datum/sprite_accessory as the GLOB lists hold it */
+export interface SpriteAccessory {
+  name: string;
+  /** The icon file, without .dmi */
+  icon: string;
+  iconState: string;
+  gender: string | null;
+  genderSpecific: boolean;
+  /** color_src: MUTCOLORS (1), HAIR (2), FACEHAIR (3) or none (0) */
+  colorSrc: number;
+  hasinner: boolean;
+  locked: boolean;
+  center: boolean;
+  dimensionX: number;
+  dimensionY: number;
+}
+
+/** sprite_accessory color_src values: the species_traits defines they borrow */
+export enum ColorSrc {
+  None = 0,
+  Mutcolors = 1,
+  Hair = 2,
+  Facehair = 3,
+}
+
+const byName = new Map<string, Map<string, SpriteAccessory>>();
+/**
+ * GLOB.<kind>_list[name], from init_sprite_accessory_subtypes(): every subtype with an icon state, locked or not, by
+ * name; a later type of the same name replaces an earlier one, and one without an icon state isn't in it at all
+ */
+export function spriteAccessory(kind: string, name: string | null | undefined): SpriteAccessory | null {
+  let list = byName.get(kind);
+  if (!list) {
+    list = new Map();
+    for (const p of subtypesOf(`/datum/sprite_accessory/${kind}`)) {
+      const v = resolvedVars(p);
+      if (typeof v.name !== "string") continue;
+      if (typeof v.iconState !== "string" || !v.iconState) {
+        list.delete(v.name);
+        continue;
+      }
+      const g = (v.gender as { $raw?: string } | null)?.$raw;
+      const icon = (v.icon as { $file?: string } | string | null) ?? "";
+      list.set(v.name, {
+        name: v.name,
+        icon: String(typeof icon === "string" ? icon : (icon.$file ?? "")).replace(/\.dmi$/, ""),
+        iconState: v.iconState,
+        gender: typeof g === "string" ? g.toLowerCase() : null,
+        genderSpecific: !!v.genderSpecific,
+        colorSrc: typeof v.colorSrc === "number" ? v.colorSrc : ColorSrc.Mutcolors,
+        hasinner: !!v.hasinner,
+        locked: !!v.locked,
+        center: !!v.center,
+        dimensionX: typeof v.dimensionX === "number" ? v.dimensionX : 32,
+        dimensionY: typeof v.dimensionY === "number" ? v.dimensionY : 32,
+      });
+    }
+    byName.set(kind, list);
+  }
+  return name ? (list.get(name) ?? null) : null;
+}
+
 function stateFor(kind: string, name: string) {
   if (!name || name === "Nude" || name === "Bald" || name === "Shaved") return null;
   return accessories(kind).find((a) => a.name === name)?.state ?? null;

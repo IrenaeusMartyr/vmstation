@@ -20,33 +20,48 @@ test("embedding", async () => {
   assert.equal(emb.embeddingOf(star).embed_chance, 100);
   assert.ok(emb.canEmbed(star), "sharp");
   h.hitby(star, false, true, false, { speed: 4 });
-  assert.ok(emb.hasEmbeddedObjects(h), "embedded");
+  // It's in one of the limbs, any of them
+  const L = h.bodyparts.find((B: any) => B.embeddedObjects.includes(star));
+  assert.ok(L, "embedded in a limb");
+  assert.ok(h.hasEmbeddedObjects());
   assert.equal(star.loc, h);
-  assert.ok(h.getBruteLoss() > 0, "it hurt");
+  assert.ok(L.bruteDam > 0, "it hurt that limb");
   assert.ok(h.alerts().some((a: any) => a.id === "embeddedobject"), "the alert");
-  // Shown on examine with a link
-  const lines: string[] = [];
-  world.events.emit("examinate", h, h, lines);
-  assert.ok(lines.some((l) => l.includes("embedded in your") && l.includes("data-act='rip'")));
+  // Examining shows it; checking yourself gives the link to pull it out
+  assert.ok(h.examine(h).some((l: string) => l.includes(`embedded in their ${L.name}`) || l.includes(`embedded in his ${L.name}`) || l.includes(`embedded in her ${L.name}`)));
+  said.length = 0;
+  h.checkSelfForInjuries();
+  assert.ok(said.some((l) => l.includes(`There is a throwing star embedded in your ${L.name}!`) && l.includes(`data-limb='${L.id}'`)));
 
   // A slow throw doesn't embed a plain item
   const toolbox = world.spawn<any>("/obj/item/storage/toolbox", here);
   h.hitby(toolbox, false, true, false, { speed: 1 });
-  assert.equal(emb.embeddedIn(h).length, 1);
+  assert.equal(h.bodyparts.reduce((n: number, B: any) => n + B.embeddedObjects.length, 0), 1);
 
-  // Ripping it out by hand
+  // Ripping it out by hand, through the link
   h.doAfter = async () => true;
-  const brute = h.getBruteLoss();
-  assert.ok(await emb.ripOut(h, h, star));
-  assert.ok(!emb.hasEmbeddedObjects(h), "out");
-  assert.ok(h.getBruteLoss() > brute, "that hurt");
+  const brute = L.bruteDam;
+  const { handleUIAction } = await import("../src/game/ui");
+  const p: any = { mob: h, checkRights: () => false };
+  await handleUIAction(p, "embedded", "rip", { mob: h.id, limb: L.id, item: star.id });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(!h.hasEmbeddedObjects(), "out");
+  assert.ok(L.bruteDam > brute, "that hurt");
   assert.ok(h.held.includes(star), "in your hand");
 
   // Surgery takes everything out of the limb cleanly
   h.dropItem(star);
-  emb.embedInto(h, star);
-  const limb = emb.embeddedIn(h)[0].limb;
-  assert.equal(emb.removeEmbeddedFromLimb(h, limb), 1);
-  assert.ok(!emb.hasEmbeddedObjects(h));
+  L.embeddedObjects.push(star);
+  star.forceMove(h);
+  assert.equal(emb.removeEmbeddedFromLimb(h, L), 1);
+  assert.ok(!h.hasEmbeddedObjects());
   assert.equal(star.loc, here, "on the floor");
+
+  // A limb that comes off takes what's stuck in it
+  const arm = h.getBodypart("l_arm");
+  arm.embeddedObjects.push(star);
+  star.forceMove(h);
+  arm.dropLimb();
+  assert.equal(star.loc, arm, "inside the lost arm");
+  assert.ok(!h.hasEmbeddedObjects());
 });

@@ -623,3 +623,10 @@ export const geneticsHooks = {
 };
 void e;
 void Stat;
+
+// drop_limb(): some mutations require having specific limbs to be kept
+world.events.on("limbReqLost", (C: Carbon, zone: string) => {
+  const dna = (C as Carbon & { dna?: DNA | null }).dna;
+  if (!dna) return;
+  for (const MT of [...dna.mutations]) if (MT.limbReq && MT.limbReq === zone) dna.forceLose(MT);
+});

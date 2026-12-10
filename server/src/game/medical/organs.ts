@@ -601,22 +601,26 @@ world.events.on("organsInZone", (C: Mob, zone: string, out: { organs: Item[] }) 
   if (!(C instanceof Human)) return;
   for (const O of organs(C)) if (checkZone(O.zone) === zone) out.organs.push(O);
 });
-/** transfer_to_limb(): an organ is removed with its limb; the head keeps track of its brain, eyes, ears and tongue */
+/** transfer_to_limb(): an organ is removed with its limb and goes into it; the head keeps its brain, eyes, ears and tongue */
 world.events.on("organTransferToLimb", (C: Mob, O: Item, LB: Item) => {
   if (!(C instanceof Human) || !(O instanceof Organ)) return;
-  removeOrgan(C, O, null);
   const head = LB as Item & { brain?: Item | null; brainmob?: Mob | null; eyes?: Item | null; ears?: Item | null; tongue?: Item | null };
-  if (!LB.isType("/obj/item/bodypart/head")) return;
-  if (O instanceof Brain) {
+  const isHead = LB.isType("/obj/item/bodypart/head");
+  if (isHead && O.slot === "eye_sight") head.eyes = O;
+  else if (isHead && O.slot === "ears") head.ears = O;
+  else if (isHead && O.slot === "tongue") head.tongue = O;
+  // Changeling brain concerns are now handled in Remove
+  removeOrgan(C, O, null);
+  O.forceMove(LB);
+  if (isHead && O instanceof Brain) {
     head.brain = O;
     if (O.brainmob) {
-      // The person stays in the brain, now inside the head, and is as dead as a head on the floor
       head.brainmob = O.brainmob;
-      O.brainmob.stat = Stat.Dead;
+      O.brainmob = null;
+      head.brainmob.forceMove(LB);
+      head.brainmob.stat = Stat.Dead;
     }
-  } else if (O.slot === "eye_sight") head.eyes = O;
-  else if (O.slot === "ears") head.ears = O;
-  else if (O.slot === "tongue") head.tongue = O;
+  }
 });
 /** attach_limb(): the organs inside a limb go back in */
 world.events.on("organInsertFromLimb", (C: Mob, O: Item) => {

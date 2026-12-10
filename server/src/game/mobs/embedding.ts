@@ -3,19 +3,17 @@
 // limb: they hurt now and then, sometimes fall out on their own, and ripping one out hurts more than surgery.
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
-import { Item } from "../../engine/item";
+import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { resolvedVars } from "../../engine/typetree";
-import { Subsystem, Master } from "../../controllers/master";
-import { Human } from "./human";
+import { Carbon, Human } from "./human";
+import { Living } from "./living";
+import type { Bodypart } from "./bodyparts";
 import { registerUI } from "../ui";
 import { addMoodEvent, clearMoodEvent } from "../mood";
 import { addBloodDNA, bloodOf } from "../forensics";
-import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { aAn, displayTimeText, pick, prob, pTheir } from "../util";
 
 /** embedding_behavior defaults (combat.dm) */
 const DEFAULTS = {
@@ -52,152 +50,99 @@ export function canEmbed(item: Item) {
   return POINTED.some((p) => item.isType(p)) || ALSO_EMBED.some((p) => item.isType(p));
 }
 
-const LIMB_NAMES: Record<string, string> = { head: "head", chest: "chest", l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg" };
-interface Embedded {
-  item: Item;
-  limb: string;
-}
-const embeds = new WeakMap<Human, Embedded[]>();
-const tracked = new Set<Human>();
-export const embeddedIn = (h: Human) => embeds.get(h) ?? [];
-Human.embeddedCount = (h, part) => embeddedIn(h).filter((x) => x.limb === part).length;
-Human.embeddedItems = embeddedIn;
-export const hasEmbeddedObjects = (h: Human) => embeddedIn(h).length > 0;
-
-function limbHurt(h: Human, limb: string, amount: number) {
-  h.applyDamage(amount, "brute", limb);
-}
-function cleared(h: Human) {
-  if (hasEmbeddedObjects(h)) return;
-  tracked.delete(h);
-  clearMoodEvent(h, "embedded");
-  h.updateHud();
-}
-
-/** Stick an item into a random limb */
-export function embedInto(h: Human, item: Item) {
-  const limbs = Object.keys(LIMB_NAMES).filter((l) => !h.missingLimbs.has(l));
-  const limb = pick(limbs) ?? "chest";
-  const list = embeds.get(h) ?? [];
-  list.push({ item, limb });
-  embeds.set(h, list);
-  tracked.add(h);
-  // it embedded itself in you, of course it's bloody
-  addBloodDNA(item, bloodOf(h));
-  item.forceMove(h);
-  limbHurt(h, limb, item.wClass * embeddingOf(item).embedded_impact_pain_multiplier);
-  h.visibleMessage(`<span class='danger'>${e(item.name)} embeds itself in ${e(h.name)}'s ${LIMB_NAMES[limb]}!</span>`, `<span class='userdanger'>${e(item.name)} embeds itself in your ${LIMB_NAMES[limb]}!</span>`);
-  addMoodEvent(h, "embedded", "embedded");
-  h.updateHud();
-}
-
-/** remove_embedded_object() and friends: take it out cleanly (surgery, regeneration) */
-export function removeEmbedded(h: Human, item: Item, to: Atom | null = h.getTurf()) {
-  const list = embedIn(h).filter((x) => x.item !== item);
-  embeds.set(h, list);
-  item.forceMove(to);
-  cleared(h);
-}
-const embedIn = embeddedIn;
-/** The embedded removal surgery: everything stuck in that limb comes out. Returns how many */
-export function removeEmbeddedFromLimb(h: Human, limb: string) {
-  const here = embeddedIn(h).filter((x) => x.limb === limb);
-  for (const x of here) removeEmbedded(h, x.item);
-  return here.length;
-}
-/** remove_all_embedded_objects() (changeling regeneration) */
-export function removeAllEmbedded(h: Human) {
-  for (const x of [...embeddedIn(h)]) removeEmbedded(h, x.item);
-}
-
-/** hitby(): fast enough, sharp enough, and lucky enough */
+/**
+ * hitby()'s embedding: thrown fast enough (or by something that ignores the speed), able to embed and lucky, it sticks
+ * in a random limb, any of them, and hurts it
+ */
 Human.tryEmbed = (h, item, speed) => {
   const emb = embeddingOf(item);
   if (speed < EMBED_THROWSPEED_THRESHOLD && !emb.embedded_ignore_throwspeed_threshold) return false;
   if (!canEmbed(item) || !prob(emb.embed_chance) || h.hasTrait(Trait.PiercImmune)) return false;
-  embedInto(h, item);
+  h.throwAlert("embeddedobject", "/obj/screen/alert/embeddedobject");
+  const L = pick(h.bodyparts);
+  if (!L.embeddedObjects.includes(item)) L.embeddedObjects.push(item);
+  // it embedded itself in you, of course it's bloody!
+  addBloodDNA(item, bloodOf(h));
+  item.forceMove(h);
+  L.receiveDamage(item.wClass * emb.embedded_impact_pain_multiplier);
+  h.visibleMessage(`<span class='danger'>${e(item.name)} embeds itself in ${e(h.name)}'s ${e(L.name)}!</span>`, `<span class='userdanger'>${e(item.name)} embeds itself in your ${e(L.name)}!</span>`);
+  addMoodEvent(h, "embedded", "embedded");
   return true;
 };
 
-/** handle_embedded_objects(): pain now and then, and sometimes it works itself out */
-class EmbeddingSubsystem extends Subsystem {
-  name = "Embedded objects";
-  override wait = 20;
-  fire() {
-    for (const h of [...tracked]) {
-      if (h.destroyed) {
-        tracked.delete(h);
-        continue;
+/** Clears the alert and the mood once nothing is left stuck in them */
+function clearedIfNone(C: Carbon) {
+  if (C.hasEmbeddedObjects()) return;
+  C.clearAlert("embeddedobject");
+  clearMoodEvent(C, "embedded");
+}
+
+/** The surgery's success(): everything in the limb comes out onto the floor; returns how many */
+export function removeEmbeddedFromLimb(H: Human, L: Bodypart): number {
+  let objects = 0;
+  for (const I of [...L.embeddedObjects]) {
+    objects++;
+    I.forceMove(H.getTurf());
+    L.embeddedObjects.splice(L.embeddedObjects.indexOf(I), 1);
+  }
+  clearedIfNone(H);
+  return objects;
+}
+
+/** handle_embedded_objects(): stuff jammed in your limbs hurts now and then, and sometimes works itself out */
+Human.handleEmbeddedObjects = (H: Human) => {
+  for (const BP of [...H.bodyparts]) {
+    for (const I of [...BP.embeddedObjects]) {
+      const emb = embeddingOf(I);
+      if (prob(emb.embedded_pain_chance)) {
+        BP.receiveDamage(I.wClass * emb.embedded_pain_multiplier);
+        H.toChat(`<span class='userdanger'>${e(I.name)} embedded in your ${e(BP.name)} hurts!</span>`);
       }
-      if (h.stat === Stat.Dead) continue;
-      for (const x of [...embeddedIn(h)]) {
-        const emb = embeddingOf(x.item);
-        if (x.item.destroyed || x.item.loc !== h) {
-          embeds.set(h, embeddedIn(h).filter((y) => y !== x));
-          continue;
-        }
-        if (prob(emb.embedded_pain_chance)) {
-          limbHurt(h, x.limb, x.item.wClass * emb.embedded_pain_multiplier);
-          h.toChat(`<span class='userdanger'>${e(x.item.name)} embedded in your ${LIMB_NAMES[x.limb]} hurts!</span>`);
-        }
-        if (prob(emb.embedded_fall_chance)) {
-          limbHurt(h, x.limb, x.item.wClass * emb.embedded_fall_pain_multiplier);
-          embeds.set(h, embeddedIn(h).filter((y) => y !== x));
-          x.item.forceMove(h.getTurf());
-          h.visibleMessage(`<span class='danger'>${e(x.item.name)} falls out of ${e(h.name)}'s ${LIMB_NAMES[x.limb]}!</span>`, `<span class='userdanger'>${e(x.item.name)} falls out of your ${LIMB_NAMES[x.limb]}!</span>`);
-        }
+      if (prob(emb.embedded_fall_chance)) {
+        BP.receiveDamage(I.wClass * emb.embedded_fall_pain_multiplier);
+        BP.embeddedObjects.splice(BP.embeddedObjects.indexOf(I), 1);
+        I.forceMove(H.dropLocation());
+        H.visibleMessage(`<span class='danger'>${e(I.name)} falls out of ${e(H.name)}'s ${e(BP.name)}!</span>`, `<span class='userdanger'>${e(I.name)} falls out of your ${e(BP.name)}!</span>`);
+        clearedIfNone(H);
       }
-      cleared(h);
     }
   }
-}
-Master.add(new EmbeddingSubsystem());
+};
 
-/** Ripping one out by hand: slow, and it hurts (get surgery, you dingus) */
-export async function ripOut(user: Mob, h: Human, item: Item) {
-  const x = embeddedIn(h).find((y) => y.item === item);
-  if (!x || !user.adjacent(h) || user.incapacitated()) return false;
-  const emb = embeddingOf(item);
-  const time = emb.embedded_unsafe_removal_time * item.wClass;
-  user.visibleMessage(`<span class='warning'>${e(user.name)} attempts to remove ${e(item.name)} from ${user === h ? "their" : `${e(h.name)}'s`} ${LIMB_NAMES[x.limb]}.</span>`, `<span class='notice'>You attempt to remove ${e(item.name)} from ${user === h ? "your" : `${e(h.name)}'s`} ${LIMB_NAMES[x.limb]}... (It will take ${time / 10} seconds.)</span>`);
-  if (!(await user.doAfter(time, h))) return false;
-  if (!embeddedIn(h).includes(x) || item.loc !== h) return false;
-  embeds.set(h, embeddedIn(h).filter((y) => y !== x));
-  limbHurt(h, x.limb, emb.embedded_unsafe_removal_pain_multiplier * item.wClass);
-  item.forceMove(h.getTurf());
-  user.putInHands(item);
-  user.emote("scream", false);
-  user.visibleMessage(`${e(user.name)} successfully rips ${e(item.name)} out of ${user === h ? "their" : `${e(h.name)}'s`} ${LIMB_NAMES[x.limb]}!`, `<span class='notice'>You successfully remove ${e(item.name)} from ${user === h ? "your" : `${e(h.name)}'s`} ${LIMB_NAMES[x.limb]}.</span>`);
-  log(LogCategory.Attack, `${user.ckey ?? "?"} ripped ${item.name} out of ${h.ckey ?? "npc"}/${h.realName}`);
-  cleared(h);
-  return true;
-}
+/** The link check_self_for_injuries() gives each embedded object */
+Human.embeddedObjectLink = (H: Human, L: Bodypart, I: Item) => `<a href='#' class='warning' data-action='ui' data-ui='embedded' data-act='rip' data-mob='${H.id}' data-limb='${L.id}' data-item='${I.id}'>There is ${aAn(I.name)} embedded in your ${e(L.name)}!</a>`;
 
-function openRemoval(user: Mob, h: Human) {
-  const list = embeddedIn(h);
-  if (!list.length) return;
-  user.client?.openWindow({ id: "picker:embedded", kind: "picker", title: "Remove embedded object", width: 300, height: 240, data: { ui: "embedded", action: "rip", arg: "item", extra: { mob: h.id }, options: list.map((x) => ({ id: String(x.item.id), name: `${x.item.name} (${LIMB_NAMES[x.limb]})` })) } });
+/** Topic()'s embedded_object: ripping one out by hand is slow, and it hurts (get surgery, you dingus) */
+async function ripOut(usr: Mob, H: Human, L: Bodypart, I: Item) {
+  const time = embeddingOf(I).embedded_unsafe_removal_time * I.wClass;
+  usr.visibleMessage(`<span class='warning'>${e(usr.name)} attempts to remove ${e(I.name)} from ${pTheir(usr)} ${e(L.name)}.</span>`, `<span class='notice'>You attempt to remove ${e(I.name)} from your ${e(L.name)}... (It will take ${displayTimeText(time)}.)</span>`);
+  if (!(await usr.doAfter(time, H, { needHands: true }))) return;
+  if (I.loc !== H || !L.embeddedObjects.includes(I)) return;
+  L.embeddedObjects.splice(L.embeddedObjects.indexOf(I), 1);
+  L.receiveDamage(embeddingOf(I).embedded_unsafe_removal_pain_multiplier * I.wClass);
+  I.forceMove(H.getTurf());
+  usr.putInHands(I);
+  usr.emote("scream");
+  usr.visibleMessage(`${e(usr.name)} successfully rips ${e(I.name)} out of ${pTheir(usr)} ${e(L.name)}!`, `<span class='notice'>You successfully remove ${e(I.name)} from your ${e(L.name)}.</span>`);
+  if (!H.hasEmbeddedObjects()) {
+    H.clearAlert("embeddedobject");
+    clearMoodEvent(usr, "embedded");
+  }
 }
 registerUI("embedded", (p, action, params) => {
-  const u = p.mob;
-  const h = world.get(Number(params.mob ?? u?.id));
-  if (action !== "rip" || !u || !(h instanceof Human)) return;
-  const item = embeddedIn(h).find((x) => String(x.item.id) === String(params.item))?.item;
-  if (item) void ripOut(u, h, item);
+  const usr = p.mob;
+  const H = world.atoms.get(Number(params.mob));
+  if (action !== "rip" || !usr || !(H instanceof Human)) return;
+  if (!(usr instanceof Living) || !usr.canUseTopic(H, true, true)) return;
+  const L = H.bodyparts.find((B) => B.id === Number(params.limb));
+  if (!L) return;
+  const I = L.embeddedObjects.find((x) => x.id === Number(params.item));
+  // no item, no limb, or item is not in limb or in the person anymore
+  if (!I || I.loc !== H) return;
+  void ripOut(usr, H, L, I);
 });
 
-// The alert: click it to start pulling things out of yourself
-world.events.on("humanAlerts", (h: Human, out: { id: string; icon: string; state: string; name: string; desc: string }[]) => {
-  if (hasEmbeddedObjects(h)) out.push({ id: "embeddedobject", icon: "icons/mob/screen_alert", state: "embeddedobject", name: "Embedded Object", desc: "Something got lodged into your flesh and is causing major bleeding. It might fall out with time, but surgery is the safest way. If you're feeling frisky, examine yourself and click the underlined item to pull the object out." });
-});
+// The alert: clicking it checks yourself over (help_shake_act() on yourself)
 world.events.on("alertClicked", (m: Mob, id: string) => {
-  if (id === "embeddedobject" && m instanceof Human) openRemoval(m, m);
-});
-// Examining shows what's stuck in them, with the item underlined: click it to rip it out
-world.events.on("examinate", (user: Mob, target: Atom, lines: string[]) => {
-  if (!(target instanceof Human)) return;
-  for (const x of embeddedIn(target)) {
-    const link = `<a href='#' data-action='ui' data-ui='embedded' data-act='rip' data-mob='${target.id}' data-item='${x.item.id}'>${e(x.item.name)}</a>`;
-    lines.push(`<span class='warning'><b>${target === user ? "You have" : "They have"} ${link} embedded in ${target === user ? "your" : "their"} ${LIMB_NAMES[x.limb]}!</b></span>`);
-  }
+  if (id === "embeddedobject" && m instanceof Human) m.helpShakeAct(m);
 });

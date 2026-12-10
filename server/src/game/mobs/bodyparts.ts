@@ -13,8 +13,13 @@ import { Trait } from "../../engine/traits";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { pick, rand } from "../util";
-import { CARDINALS } from "@vmstation/shared";
+import { pick, prob, rand } from "../util";
+import { CARDINALS, SOUTH, type Overlay } from "@vmstation/shared";
+import { MobLayer, overlayLayer } from "./mob_layers";
+import { spriteAccessory } from "./appearance_data";
+import { ghostOf } from "./observer";
+import { log, LogCategory } from "../../log";
+import { messageAdmins } from "../announce";
 
 /** DAMAGE_PRECISION */
 export const DAMAGE_PRECISION = 0.1;
@@ -40,6 +45,52 @@ export const PARALYSIS_TRAITS: Readonly<Record<string, Trait>> = {
   [BODY_ZONE_L_LEG]: Trait.ParalysisLLeg,
   [BODY_ZONE_R_LEG]: Trait.ParalysisRLeg,
 };
+
+/** DEFAULT_BODYPART_ICON_ORGANIC / DEFAULT_BODYPART_ICON_ROBOTIC */
+const DEFAULT_BODYPART_ICON_ORGANIC = "icons/mob/human_parts.dmi";
+const DEFAULT_BODYPART_ICON_ROBOTIC = "icons/mob/augmentation/augments.dmi";
+/** The animal_origin values */
+export const MONKEY_BODYPART = "monkey";
+export const ALIEN_BODYPART = "alien";
+export const LARVA_BODYPART = "larva";
+export const DEVIL_BODYPART = "devil";
+/** use_digitigrade */
+export const NOT_DIGITIGRADE = 0;
+export const FULL_DIGITIGRADE = 1;
+export const SQUISHED_DIGITIGRADE = 2;
+/** The species_traits a limb looks at (DNA.dm) */
+const NOBLOOD = 6;
+/** species_traits defines (DNA.dm) the head reads */
+const enum SpeciesTrait {
+  Hair = 2,
+  Facehair = 3,
+  Lips = 5,
+}
+const HEALTH_THRESHOLD_DEAD = -100;
+
+/** "#" + a colour the original keeps without one (this port's may already have it) */
+const hashed = (c: string) => (c.startsWith("#") ? c : `#${c}`);
+
+/** dropItemToGround(): worn or held, whatever kind of carbon it is */
+function dropItemToGround(C: Mob, I: Item) {
+  const D = C as Mob & { dropItemToGround?(I: Item): boolean };
+  if (D.dropItemToGround) D.dropItemToGround(I);
+  else C.dropItem(I);
+}
+
+/** The uniform's adjusted styles (inventory.dm) */
+const NORMAL_STYLE = 0;
+const DIGITIGRADE_STYLE = 2;
+
+/** skintone2hex(): a skin tone's colour, without the hash; 0 for one it doesn't know */
+const SKINTONE_HEX: Readonly<Record<string, string>> = {
+  caucasian1: "ffe0d1", caucasian2: "fcccb3", caucasian3: "e8b59b", latino: "d9ae96", mediterranean: "c79b8b", asian1: "ffdeb3",
+  asian2: "e3ba84", arab: "c4915e", indian: "b87840", african1: "754523", african2: "471c18", albino: "fff4e6", simpson: "fed90f",
+  orange: "ffc905",
+};
+export function skintone2hex(skinTone: string): string | 0 {
+  return SKINTONE_HEX[skinTone] ?? 0;
+}
 
 /** round(x, DAMAGE_PRECISION) */
 const roundP = (x: number) => Math.round(x * 10) / 10;
@@ -113,6 +164,8 @@ export interface BodypartOwner extends Mob {
   held: (Item | null)[];
   realName: string;
   runArmorCheck(defZone: string | null, attackFlag: string): number;
+  hasEmbeddedObjects(): boolean;
+  clearAlert(category: string): void;
 }
 
 /** /obj/item/bodypart */
@@ -132,6 +185,7 @@ export class Bodypart extends Item {
   auxLayer = 0;
   bodyPart = 0;
   useDigitigrade = 0;
+  embeddedObjects: Item[] = [];
   heldIndex = 0;
   /** For limbs that don't really exist, like chainsaw arms */
   isPseudopart = false;
@@ -166,6 +220,8 @@ export class Bodypart extends Item {
   dismemberable = true;
   pxX = 0;
   pxY = 0;
+  /** species_flags_list: the owner's species traits when it was last updated (a dropped head's debrained look) */
+  speciesFlagsList: readonly unknown[] = [];
   /** The damage overlay set drawn when it is bruised or burned */
   dmgOverlayType: string | null = null;
   // The words help_shake_act() uses for its damage
@@ -397,7 +453,10 @@ export class Bodypart extends Item {
       this.burnDam = this.bruteDam = 0;
       this.brutestate = this.burnstate = 0;
     }
-    if (changeIconToDefault) this.icon = this.status === BODYPART_ROBOTIC ? "icons/mob/augmentation/augments.dmi" : "icons/mob/human_parts.dmi";
+    if (changeIconToDefault) {
+      if (this.status === BODYPART_ORGANIC) this.icon = DEFAULT_BODYPART_ICON_ORGANIC;
+      else if (this.status === BODYPART_ROBOTIC) this.icon = DEFAULT_BODYPART_ICON_ROBOTIC;
+    }
     if (this.owner) {
       this.owner.updateHealth();
       this.owner.updateIcon();
@@ -424,9 +483,9 @@ export class Bodypart extends Item {
       C = source;
       if (!this.originalOwner) this.originalOwner = source;
     } else if (this.originalOwner && this.owner !== this.originalOwner) {
-      // A foreign limb
+      // A foreign limb: the original goes on with no mob to read, and HAS_TRAIT() on nothing ends the proc
       this.noUpdate = true;
-      C = this.owner;
+      return;
     } else {
       C = this.owner;
       this.noUpdate = false;
@@ -446,6 +505,8 @@ export class Bodypart extends Item {
       this.shouldDrawGreyscale = false;
       if (S) {
         this.speciesId = S.limbsId;
+        const traits = resolvedVars((H as BodypartOwner & { speciesPath?(): string | null }).speciesPath?.() ?? "/datum/species").speciesTraits;
+        this.speciesFlagsList = Array.isArray(traits) ? traits : [];
         if (S.useSkinTone) {
           this.skinTone = H.skinTone ?? "";
           this.shouldDrawGreyscale = true;
@@ -466,6 +527,79 @@ export class Bodypart extends Item {
     if (this.status === BODYPART_ROBOTIC) this.dmgOverlayType = "robotic";
     // When attached, the limb won't follow its owner's appearance changes
     if (droppingLimb) this.noUpdate = true;
+  }
+
+  /** update_icon_dropped(): the limb drawn on its own, from its parts, when it isn't on a mob */
+  updateIconDropped() {
+    this.cutOverlays();
+    const standing = this.getLimbIcon(true);
+    if (!standing.length) {
+      // no overlays found, we default back to initial icon
+      this.iconState = String(resolvedVars(this.type).iconState ?? "");
+      return;
+    }
+    for (const I of standing) {
+      I.px = this.pxX;
+      I.py = this.pxY;
+    }
+    this.addedOverlays.push(...standing);
+    this.updateIcon();
+  }
+
+  /** get_limb_icon(): the limb as overlays alone, facing south on its own when dropped */
+  getLimbIcon(dropped = false): Overlay[] {
+    // to erase the default sprite, we're building the visual aspects of the bodypart through overlays alone
+    this.iconState = "";
+    const out: Overlay[] = [];
+    const imageDir = dropped ? SOUTH : 0;
+    if (dropped && this.dmgOverlayType) {
+      if (this.brutestate) out.push({ icon: "icons/mob/dam_mob", state: `${this.dmgOverlayType}_${this.bodyZone}_${this.brutestate}0`, layer: overlayLayer(MobLayer.Damage), dir: imageDir });
+      if (this.burnstate) out.push({ icon: "icons/mob/dam_mob", state: `${this.dmgOverlayType}_${this.bodyZone}_0${this.burnstate}`, layer: overlayLayer(MobLayer.Damage), dir: imageDir });
+    }
+    const limb: Overlay = { icon: "", state: "", layer: overlayLayer(MobLayer.Bodyparts), dir: imageDir };
+    let aux: Overlay | null = null;
+    out.push(limb);
+    if (this.animalOrigin) {
+      if (this.isOrganicLimb()) {
+        limb.icon = "icons/mob/animal_parts";
+        limb.state = this.speciesId === "husk" ? `${this.animalOrigin}_husk_${this.bodyZone}` : `${this.animalOrigin}_${this.bodyZone}`;
+      } else {
+        limb.icon = "icons/mob/augmentation/augments";
+        limb.state = `${this.animalOrigin}_${this.bodyZone}`;
+      }
+      return out;
+    }
+    // gender of the icon, if applicable
+    const iconGender = this.bodyGender === "female" ? "f" : "m";
+    if (this.bodyZone !== BODY_ZONE_HEAD && this.bodyZone !== BODY_ZONE_CHEST) this.shouldDrawGender = false;
+    if (this.isOrganicLimb()) {
+      if (this.shouldDrawGreyscale) {
+        limb.icon = "icons/mob/human_parts_greyscale";
+        if (this.shouldDrawGender) limb.state = `${this.speciesId}_${this.bodyZone}_${iconGender}`;
+        else if (this.useDigitigrade) limb.state = `digitigrade_${this.useDigitigrade}_${this.bodyZone}`;
+        else limb.state = `${this.speciesId}_${this.bodyZone}`;
+      } else {
+        limb.icon = "icons/mob/human_parts";
+        limb.state = this.shouldDrawGender ? `${this.speciesId}_${this.bodyZone}_${iconGender}` : `${this.speciesId}_${this.bodyZone}`;
+      }
+      if (this.auxZone) {
+        aux = { icon: limb.icon, state: `${this.speciesId}_${this.auxZone}`, layer: overlayLayer(this.auxLayer), dir: imageDir };
+        out.push(aux);
+      }
+    } else {
+      limb.icon = String(this.icon).replace(/\.dmi$/, "");
+      limb.state = this.shouldDrawGender ? `${this.bodyZone}_${iconGender}` : this.bodyZone;
+      if (this.auxZone) out.push({ icon: limb.icon, state: this.auxZone, layer: overlayLayer(this.auxLayer), dir: imageDir });
+      return out;
+    }
+    if (this.shouldDrawGreyscale) {
+      const drawColor = this.mutationColor || this.speciesColor || (this.skinTone && skintone2hex(this.skinTone));
+      if (drawColor) {
+        limb.color = hashed(drawColor);
+        if (aux) aux.color = hashed(drawColor);
+      }
+    }
+    return out;
   }
 
   /** deconstruct() */
@@ -518,31 +652,45 @@ export class Bodypart extends Item {
   dropLimb(special = false) {
     const C = this.owner;
     if (!C) return;
-    const Tsec = C.getTurf();
+    const Tsec = C.dropLocation();
     this.updateLimb(true);
     const i = C.bodyparts.indexOf(this);
     if (i >= 0) C.bodyparts.splice(i, 1);
     if (this.heldIndex) {
       const I = C.held[this.heldIndex - 1];
-      if (I) C.dropItem(I);
+      if (I) dropItemToGround(C, I);
     }
     this.owner = null;
-    world.events.emit("bodypartDropped", C, this, special);
+    // If we had an ongoing surgery on that limb, we stop it
+    world.events.emit("bodypartDropped", C, this);
+    for (const I of [...this.embeddedObjects]) {
+      this.embeddedObjects.splice(this.embeddedObjects.indexOf(I), 1);
+      I.forceMove(this);
+    }
+    if (!C.hasEmbeddedObjects()) {
+      C.clearAlert("embeddedobject");
+      world.events.emit("clearMoodEvent", C, "embedded");
+    }
     if (!special) {
-      // Internal organs inside the lost limb go with it
+      // Some mutations require having specific limbs to be kept
+      world.events.emit("limbReqLost", C, this.bodyZone);
+      // Internal organs inside the dismembered limb are dropped
       const out = { organs: [] as Item[] };
       world.events.emit("organsInZone", C, this.bodyZone, out);
       for (const O of out.organs) this.receiveOrganFrom(C, O);
     }
+    this.updateIconDropped();
     C.updateHud();
     C.updateIcon();
     C.updateMobility();
+    // Tsec = null happens when a "dummy human" used for rendering icons on prefs screen gets its limbs replaced
     if (!Tsec) {
       this.qdel();
       return;
     }
     if (this.isPseudopart) {
-      this.dropOrgans();
+      // Pseudoparts shouldn't have organs, but just in case
+      this.dropOrgans(C);
       this.qdel();
       return;
     }
@@ -552,7 +700,7 @@ export class Bodypart extends Item {
   /** transfer_to_limb(): an organ leaving with this limb */
   receiveOrganFrom(C: BodypartOwner, O: Item) {
     world.events.emit("organTransferToLimb", C, O, this);
-    O.forceMove(this);
+    if (O.loc !== this) O.forceMove(this);
   }
 
   /** replace_limb(): swap out whatever is in this zone for this limb */
@@ -567,7 +715,8 @@ export class Bodypart extends Item {
     this.forceMove(null);
     this.owner = C;
     C.bodyparts.push(this);
-    world.events.emit("bodypartAttached", C, this, special);
+    // If we had an ongoing surgery to attach a new limb, we stop it
+    if (special) world.events.emit("bodypartAttachedSpecial", C, this);
     // The organs inside go back in
     for (const O of [...this.contents]) if (O.isType("/obj/item/organ")) world.events.emit("organInsertFromLimb", C, O, this);
     this.updateBodypartDamageState();
@@ -685,11 +834,15 @@ export class RightLeg extends LegPart {
  */
 export class HeadPart extends Bodypart {
   override type = "/obj/item/bodypart/head";
-  brain: Item | null = null;
-  brainmob: Mob | null = null;
-  eyes: Item | null = null;
+  /** The current occupant */
+  brainmob: (Mob & { container?: unknown; health?: number; suiciding?: boolean }) | null = null;
+  /** The brain organ */
+  brain: (Item & { brainmob: Mob | null; suicided?: boolean; brainDeath?: boolean; decoyOverride?: boolean; maxHealth?: number; setOrganDamage?(d: number): void }) | null = null;
+  eyes: (Item & { eyeIconState?: string; eyeColor?: string }) | null = null;
   ears: Item | null = null;
   tongue: Item | null = null;
+  // Limb appearance info
+  /** Replacement name */
   realName = "";
   hairColor = "000";
   hairStyle = "Bald";
@@ -700,73 +853,225 @@ export class HeadPart extends Bodypart {
   lipColor = "white";
 
   override destroy() {
+    // order is sensitive, see the warning in handle_atom_del()
     this.brainmob?.qdel();
     this.brainmob = null;
     this.brain?.qdel();
     this.brain = null;
+    this.eyes?.qdel();
+    this.eyes = null;
+    this.ears?.qdel();
+    this.ears = null;
+    this.tongue?.qdel();
+    this.tongue = null;
     super.destroy();
   }
+
+  /** handle_atom_del() */
+  override handleAtomDel(A: Atom) {
+    if (A === this.brain) {
+      this.brain = null;
+      this.updateIconDropped();
+      // this shouldn't happen without badminnery
+      if (this.brainmob && !this.brainmob.destroyed) {
+        const where = this.getTurf();
+        const m = `Brainmob: (${this.brainmob.ckey ?? this.brainmob.name}) was left stranded in ${this.name} at (${where?.x},${where?.y},${where?.z}) without a brain!`;
+        messageAdmins(m);
+        log(LogCategory.Game, m);
+      }
+    }
+    if (A === this.brainmob) this.brainmob = null;
+    if (A === this.eyes) {
+      this.eyes = null;
+      this.updateIconDropped();
+    }
+    if (A === this.ears) this.ears = null;
+    if (A === this.tongue) this.tongue = null;
+    super.handleAtomDel(A);
+  }
+
   override examine(user: Mob) {
     const l = super.examine(user);
     if (this.status !== BODYPART_ORGANIC) return l;
-    if (!this.brain) l.push("<span class='info'>The brain has been removed from it.</span>");
-    else if ((this.brain as Item & { suicided?: boolean }).suicided || ((this.brainmob as (Mob & { suiciding?: boolean }) | null)?.suiciding)) l.push("<span class='info'>There's a pretty dumb expression on its face; they must have really hated life. There is no hope of recovery.</span>");
-    else if (this.brainmob?.stat === Stat.Dead) l.push("<span class='info'>It's lifeless and severely damaged.</span>");
-    else l.push("<span class='info'>It seems to be in perfectly good condition.</span>");
-    if (!this.eyes) l.push("<span class='info'>Its eye sockets are empty.</span>");
-    if (!this.ears) l.push("<span class='info'>Its ears have been removed.</span>");
-    if (!this.tongue) l.push("<span class='info'>Its tongue has been removed.</span>");
+    const rn = escapeHtml(this.realName);
+    if (!this.brain) l.push(`<span class='info'>The brain has been removed from ${escapeHtml(this.name)}.</span>`);
+    else if (this.brain.suicided || this.brainmob?.suiciding) l.push(`<span class='info'>There's a pretty dumb expression on ${rn}'s face; they must have really hated life. There is no hope of recovery.</span>`);
+    else if (this.brain.brainDeath || (this.brainmob?.health ?? Infinity) <= HEALTH_THRESHOLD_DEAD) l.push("<span class='info'>It seems to be leaking some kind of... clear fluid? The brain inside must be in pretty bad shape... There is no coming back from that.</span>");
+    else if (this.brainmob) {
+      if (ghostOf(this.brainmob, true)) l.push("<span class='info'>Its muscles are still twitching slightly... It still seems to have a bit of life left to it.</span>");
+      else l.push("<span class='info'>It seems seems particularly lifeless. Perhaps there'll be a chance for them later.</span>");
+    } else if (this.brain.decoyOverride) l.push("<span class='info'>It seems particularly lifeless. Perhaps there'll be a chance for them later.</span>");
+    else l.push("<span class='info'>It seems completely devoid of life.</span>");
+    if (!this.eyes) l.push(`<span class='info'>${rn}'s eyes appear to have been removed.</span>`);
+    if (!this.ears) l.push(`<span class='info'>${rn}'s ears appear to have been removed.</span>`);
+    if (!this.tongue) l.push(`<span class='info'>${rn}'s tongue appears to have been removed.</span>`);
     return l;
   }
+
   /** can_dismember(): only off someone dead or in full critical condition */
   override canDismember(I?: Item) {
-    const O = this.owner;
-    if (O && !(O.stat === Stat.Dead || O.stat === Stat.Unconscious)) return false;
+    const O = this.owner as (BodypartOwner & { inFullCritical(): boolean }) | null;
+    if (O && !(O.stat === Stat.Dead || O.inFullCritical())) return false;
     return super.canDismember(I);
   }
-  /** drop_organs(): the brain, with the person in it, comes out as well */
+
+  /** drop_organs(): the brain comes out with the person in it, and ghetto surgery can damage it */
   override dropOrgans(user: Mob | null = null, violentRemoval = false) {
     const T = this.getTurf();
-    if (this.status !== BODYPART_ROBOTIC) this.playSound("sound/misc/splort.ogg", 50, true, -1);
-    const brain = this.brain as (Item & { brainmob: Mob | null }) | null;
-    if (brain) {
-      if (user) user.visibleMessage(`${escapeHtml(user.name)} saws ${escapeHtml(this.name)} open and pulls out a brain!`, `<span class='notice'>You saw ${escapeHtml(this.name)} open and pull out a brain.</span>`);
-      if (this.brainmob) {
-        (this.brainmob as Mob & { container?: unknown }).container = null;
-        this.brainmob.forceMove(brain);
-        brain.brainmob = this.brainmob;
-        this.brainmob = null;
-      }
-      if (violentRemoval) brain.forceMove(T);
-      this.brain = null;
-    }
-    this.eyes = this.ears = this.tongue = null;
-    super.dropOrgans(user, violentRemoval);
-    this.updateIconDropped();
-  }
-  /** drop_limb(): worn things on the head come off, and the head takes the owner's name and hair */
-  override dropLimb(special = false) {
-    const C = this.owner as (BodypartOwner & { slots?: Record<string, Item | null>; unequip?(i: Item, force?: boolean): unknown; hairColor?: string; hairStyle?: string; facialHairColor?: string; facialHairStyle?: string; lipStyle?: string | null; lipColor?: string | null }) | null;
-    if (C) {
-      if (!special) {
-        for (const slot of ["glasses", "ears", "wear_mask", "head"]) {
-          const I = C.slots?.[slot];
-          if (!I) continue;
-          C.unequip?.(I, true);
-          I.forceMove(C.getTurf());
+    if (this.status !== BODYPART_ROBOTIC) T?.playSound("sound/misc/splort.ogg", 50, true, -1);
+    for (const I of [...this.contents]) {
+      if (!(I instanceof Item)) continue;
+      if (I === this.brain) {
+        const brain = this.brain;
+        if (user) user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} saws ${escapeHtml(this.name)} open and pulls out a brain!</span>`, `<span class='notice'>You saw ${escapeHtml(this.name)} open and pull out a brain.</span>`);
+        if (this.brainmob) {
+          this.brainmob.container = null;
+          this.brainmob.forceMove(brain);
+          brain.brainmob = this.brainmob;
+          this.brainmob = null;
         }
-      }
-      this.realName = C.realName;
-      this.hairColor = C.hairColor ?? this.hairColor;
-      this.hairStyle = C.hairStyle ?? this.hairStyle;
-      this.facialHairColor = C.facialHairColor ?? this.facialHairColor;
-      this.facialHairStyle = C.facialHairStyle ?? this.facialHairStyle;
-      this.lipStyle = C.lipStyle ?? null;
-      this.lipColor = C.lipColor ?? this.lipColor;
-      this.name = `${C.realName}'s head`;
+        // ghetto surgery can damage the brain
+        if (violentRemoval && prob(rand(80, 100))) {
+          user?.toChat(`<span class='warning'>${escapeHtml(brain.name)} was damaged in the process!</span>`);
+          brain.setOrganDamage?.(brain.maxHealth ?? 0);
+        }
+        brain.forceMove(T);
+        this.brain = null;
+        this.updateIconDropped();
+      } else I.forceMove(T);
     }
+    this.eyes = null;
+    this.ears = null;
+    this.tongue = null;
+  }
+
+  /** update_limb(): the head also takes its owner's name, hair, beard and lipstick as the species shows them */
+  override updateLimb(droppingLimb = false, source: BodypartOwner | null = null) {
+    const C = (source ?? this.owner) as (BodypartOwner & { husked?: boolean; hairStyle?: string; hairColor?: string; facialHairStyle?: string; facialHairColor?: string; lipStyle?: string | null; lipColor?: string | null; features?: Record<string, string>; speciesPath?(): string | null }) | null;
+    if (!C) return;
+    this.realName = C.realName;
+    if (C.husked) {
+      this.realName = "Unknown";
+      this.hairStyle = "Bald";
+      this.facialHairStyle = "Shaved";
+      this.lipStyle = null;
+    } else if (!this.animalOrigin) {
+      const S = resolvedVars(C.speciesPath?.() ?? "/datum/species");
+      const traits = Array.isArray(S.speciesTraits) ? (S.speciesTraits as unknown[]) : [];
+      const speciesHairColor = typeof S.hairColor === "string" ? S.hairColor : "";
+      const speciesHairAlpha = typeof S.hairAlpha === "number" ? S.hairAlpha : 255;
+      // Facial hair
+      if (C.facialHairStyle && traits.includes(SpeciesTrait.Facehair)) {
+        this.facialHairStyle = C.facialHairStyle;
+        if (speciesHairColor) this.facialHairColor = speciesHairColor === "mutcolor" ? (C.features?.mcolor ?? "") : speciesHairColor;
+        else this.facialHairColor = C.facialHairColor ?? "";
+        this.hairAlpha = speciesHairAlpha;
+      } else {
+        this.facialHairStyle = "Shaved";
+        this.facialHairColor = "000";
+        this.hairAlpha = 255;
+      }
+      // Hair
+      if (C.hairStyle && traits.includes(SpeciesTrait.Hair)) {
+        this.hairStyle = C.hairStyle;
+        if (speciesHairColor) this.hairColor = speciesHairColor === "mutcolor" ? (C.features?.mcolor ?? "") : speciesHairColor;
+        else this.hairColor = C.hairColor ?? "";
+        this.hairAlpha = speciesHairAlpha;
+      } else {
+        this.hairStyle = "Bald";
+        this.hairColor = "000";
+        this.hairAlpha = 255;
+      }
+      // lipstick
+      if (C.lipStyle && traits.includes(SpeciesTrait.Lips)) {
+        this.lipStyle = C.lipStyle;
+        this.lipColor = C.lipColor ?? "white";
+      } else {
+        this.lipStyle = null;
+        this.lipColor = "white";
+      }
+    }
+    super.updateLimb(droppingLimb, source);
+  }
+
+  /** update_icon_dropped(): the head keeps what it's drawn with until get_limb_icon() cuts it */
+  override updateIconDropped() {
+    const standing = this.getLimbIcon(true);
+    if (!standing.length) {
+      // no overlays found, we default back to initial icon
+      this.iconState = String(resolvedVars(this.type).iconState ?? "");
+      return;
+    }
+    for (const I of standing) {
+      I.px = this.pxX;
+      I.py = this.pxY;
+    }
+    this.addedOverlays.push(...standing);
+    this.updateIcon();
+  }
+
+  /** get_limb_icon(): a dropped head also shows its beard, hair (or the hole where the brain was), lipstick and eyes */
+  override getLimbIcon(dropped = false): Overlay[] {
+    this.addedOverlays = [];
+    const out = super.getLimbIcon(dropped);
+    // certain overlays only appear when the limb is being detached from its owner
+    if (!dropped) return out;
+    // having a robotic head hides certain features
+    if (this.status !== BODYPART_ROBOTIC) {
+      // facial hair
+      if (this.facialHairStyle) {
+        const S = spriteAccessory("facial_hair", this.facialHairStyle);
+        if (S) out.push({ icon: S.icon, state: S.iconState, layer: overlayLayer(MobLayer.Hair), dir: SOUTH, color: hashed(this.facialHairColor), alpha: this.hairAlpha });
+      }
+      // Applies the debrained overlay if there is no brain
+      if (!this.brain) {
+        const debrain: Overlay = { icon: "", state: "", layer: overlayLayer(MobLayer.Hair), dir: SOUTH };
+        if (this.animalOrigin === ALIEN_BODYPART) {
+          debrain.icon = "icons/mob/animal_parts";
+          debrain.state = "debrained_alien";
+        } else if (this.animalOrigin === LARVA_BODYPART) {
+          debrain.icon = "icons/mob/animal_parts";
+          debrain.state = "debrained_larva";
+        } else if (!this.speciesFlagsList.includes(NOBLOOD)) {
+          debrain.icon = "icons/mob/human_face";
+          debrain.state = "debrained";
+        }
+        out.push(debrain);
+      } else {
+        const S2 = spriteAccessory("hair", this.hairStyle);
+        if (S2) out.push({ icon: S2.icon, state: S2.iconState, layer: overlayLayer(MobLayer.Hair), dir: SOUTH, color: hashed(this.hairColor), alpha: this.hairAlpha });
+      }
+    }
+    // lipstick
+    if (this.lipStyle) out.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: overlayLayer(MobLayer.Body), dir: SOUTH, color: this.lipColor });
+    // eyes
+    const eyesOverlay: Overlay = { icon: "icons/mob/human_face", state: "eyes_missing", layer: overlayLayer(MobLayer.Body), dir: SOUTH };
+    out.push(eyesOverlay);
+    if (this.eyes) {
+      eyesOverlay.state = this.eyes.eyeIconState ?? "eyes";
+      if (this.eyes.eyeColor) eyesOverlay.color = hashed(this.eyes.eyeColor);
+    }
+    return out;
+  }
+
+  /** drop_limb(): worn things on the head come off, and the head is named for its owner */
+  override dropLimb(special = false) {
+    const C = this.owner as (BodypartOwner & { slots?: Record<string, Item | null>; getOrganSlot?(slot: string): Item | null }) | null;
+    if (!C) return;
+    if (!special) {
+      // Drop all worn head items
+      for (const slot of ["glasses", "ears", "wear_mask", "head"]) {
+        const I = C.slots?.[slot];
+        if (I) dropItemToGround(C, I);
+      }
+    }
+    // Make sure de-zombification happens before organ removal instead of during it
+    const ooze = C.getOrganSlot?.("zombie_infection");
+    if (ooze) this.receiveOrganFrom(C, ooze);
+    this.name = `${C.realName}'s head`;
     super.dropLimb(special);
   }
+
   /** replace_limb(): a head never replaces another unless forced */
   override replaceLimb(C: BodypartOwner, special = false) {
     const O = getBodypart(C, this.bodyZone);
@@ -776,16 +1081,27 @@ export class HeadPart extends Bodypart {
     }
     this.attachLimb(C, special);
   }
+
   /** attach_limb(): the brain goes back in with the person, and the body takes the head's hair and name */
   override attachLimb(C: BodypartOwner, special = false) {
-    const brain = this.brain as (Item & { brainmob: Mob | null }) | null;
-    if (brain && this.brainmob) {
-      (this.brainmob as Mob & { container?: unknown }).container = null;
-      this.brainmob.forceMove(brain);
-      brain.brainmob = this.brainmob;
-      this.brainmob = null;
+    // Transfer some head appearance vars over
+    if (this.brain) {
+      const brain = this.brain;
+      if (this.brainmob) {
+        // Reset brainmob head var
+        this.brainmob.container = null;
+        // Throw mob into brain
+        this.brainmob.forceMove(brain);
+        brain.brainmob = this.brainmob;
+        this.brainmob = null;
+      }
+      // Now insert the brain proper
+      world.events.emit("organInsertFromLimb", C, brain, this);
+      this.brain = null;
     }
-    this.brain = this.tongue = this.ears = this.eyes = null;
+    this.tongue = null;
+    this.ears = null;
+    this.eyes = null;
     const H = C as BodypartOwner & { hairColor?: string; hairStyle?: string; facialHairColor?: string; facialHairStyle?: string; lipStyle?: string | null; lipColor?: string | null; isType(p: string): boolean };
     if (H.isType("/mob/living/carbon/human")) {
       H.hairColor = this.hairColor;
@@ -797,12 +1113,8 @@ export class HeadPart extends Bodypart {
     }
     if (this.realName) C.realName = this.realName;
     this.realName = "";
-    this.name = "head";
+    this.name = String(resolvedVars(this.type).name ?? "head");
     super.attachLimb(C, special);
-  }
-  /** update_icon_dropped() */
-  updateIconDropped() {
-    this.updateIcon();
   }
 }
 
@@ -936,15 +1248,70 @@ export function getBodypart(C: { bodyparts?: Bodypart[] }, zone: string): Bodypa
   return C.bodyparts?.find((B) => B.bodyZone === zone) ?? null;
 }
 
-/** newBodyPart(): a fresh limb for a zone, monkey limbs for monkeys */
+/**
+ * newBodyPart(): a fresh limb for a zone, used by the augment code; monkeys get monkey limbs, larvae only a head and
+ * chest, and alien humanoids alien limbs
+ */
 export function newBodyPart(C: BodypartOwner & { isType(p: string): boolean }, zone: string, robotic = false, fixedIcon = false): Bodypart | null {
-  const monkey = C.isType("/mob/living/carbon/monkey");
-  const path = `/obj/item/bodypart/${zone}${monkey ? "/monkey" : ""}`;
+  let suffix = "";
+  if (C.isType("/mob/living/carbon/monkey")) suffix = "/monkey";
+  else if (C.isType("/mob/living/carbon/alien/larva")) {
+    if (zone !== BODY_ZONE_HEAD && zone !== BODY_ZONE_CHEST) return null;
+    suffix = "/larva";
+  } else if (C.isType("/mob/living/carbon/alien/humanoid")) suffix = "/alien";
   if (!(BODY_ZONES as readonly string[]).includes(zone)) return null;
-  const L = world.spawn<Bodypart>(path, null);
+  const L = world.spawn<Bodypart>(`/obj/item/bodypart/${zone}${suffix}`, null);
   L.updateLimb(fixedIcon, C);
   if (robotic) L.changeBodypartStatus(BODYPART_ROBOTIC);
   return L;
+}
+
+/** has_hand_for_held_index(): the hand's bodypart, if it's there and works */
+export function hasHandForHeldIndex(C: BodypartOwner, i: number): Bodypart | null {
+  if (!i) return null;
+  const L = C.bodyparts.find((B) => B.heldIndex === i);
+  return L && !L.disabled ? L : null;
+}
+/** has_left_hand(): any odd-numbered hand (a larva always has one) */
+export function hasLeftHand(C: BodypartOwner & { isType(p: string): boolean }, checkDisabled = true): boolean {
+  if (C.isType("/mob/living/carbon/alien/larva")) return true;
+  return C.bodyparts.some((L) => L.heldIndex && L.heldIndex % 2 && (!checkDisabled || !L.disabled));
+}
+/** has_right_hand(): any even-numbered hand */
+export function hasRightHand(C: BodypartOwner & { isType(p: string): boolean }, checkDisabled = true): boolean {
+  if (C.isType("/mob/living/carbon/alien/larva")) return true;
+  return C.bodyparts.some((L) => L.heldIndex && !(L.heldIndex % 2) && (!checkDisabled || !L.disabled));
+}
+/** get_disabled_limbs(): the zones (a larva's head and chest only) whose limb is there but disabled */
+export function getDisabledLimbs(C: BodypartOwner & { isType(p: string): boolean }): string[] {
+  const full = C.isType("/mob/living/carbon/alien/larva") ? [BODY_ZONE_HEAD, BODY_ZONE_CHEST] : [BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG];
+  return full.filter((zone) => !!getBodypart(C, zone)?.disabled);
+}
+
+/** Digitigrade_Leg_Swap(): plain legs for digitigrade ones (or back); the uniform is adjusted and shoes come off */
+export function digitigradeLegSwap(C: BodypartOwner & { isType(p: string): boolean; slots?: Record<string, Item | null> }, swapBack: boolean) {
+  let bodyPlanChanged = false;
+  for (const O of [...C.bodyparts]) {
+    let N: Bodypart | null = null;
+    if ((!O.useDigitigrade && !swapBack) || (O.useDigitigrade && swapBack)) {
+      if (O.bodyZone === BODY_ZONE_L_LEG) N = world.spawn<Bodypart>(swapBack ? "/obj/item/bodypart/l_leg" : "/obj/item/bodypart/l_leg/digitigrade", null);
+      else if (O.bodyZone === BODY_ZONE_R_LEG) N = world.spawn<Bodypart>(swapBack ? "/obj/item/bodypart/r_leg" : "/obj/item/bodypart/r_leg/digitigrade", null);
+    }
+    if (!N) continue;
+    bodyPlanChanged = true;
+    O.dropLimb(true);
+    O.qdel();
+    N.attachLimb(C);
+  }
+  if (bodyPlanChanged && C.isType("/mob/living/carbon/human")) {
+    const U = C.slots?.w_uniform as (Item & { mutantraceVariation?: boolean; adjusted?: number }) | null | undefined;
+    if (U?.mutantraceVariation) {
+      U.adjusted = swapBack ? NORMAL_STYLE : DIGITIGRADE_STYLE;
+      C.updateIcon();
+    }
+    const shoes = C.slots?.shoes;
+    if (shoes && !swapBack) dropItemToGround(C, shoes);
+  }
 }
 
 /** create_bodyparts(): a new carbon's limbs, from its type's bodypart list */

@@ -26,7 +26,7 @@ test("changeling", async () => {
     }
   }
   assert.ok(floor, "an open floor");
-  const stub = () => new Proxy({ roleBans: new Map() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const chat = new Map<any, string[]>();
   const human = (name: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
