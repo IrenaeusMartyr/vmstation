@@ -28,6 +28,7 @@ import { log, LogCategory } from "../../log";
 import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
 import { openUI, closeUIFor } from "../ui";
+import type { Tank } from "../items/tanks";
 import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { newSpecies, speciesHooks, type Species } from "./species";
@@ -2191,25 +2192,29 @@ export class Human extends Carbon {
     return out.allowed;
   }
 
-  /** what name shows up when someone looks at you. id name if face is hidden */
+  /** get_visible_name(): the face, with the ID's name when it differs; the ID alone with no face to see */
   visibleName(): string {
+    const faceName = this.getFaceName("");
+    const idName = this.getIdName("");
     if (this.nameOverride) return this.nameOverride;
-    const face = this.isFaceVisible();
-    const id = this.slots.wear_id ? (this.slots.wear_id as any).getId?.() : null;
-    if (face) {
-      if (id && id.registeredName && id.registeredName !== this.realName) return `${this.realName} (as ${id.registeredName})`;
-      return this.realName;
+    if (faceName) {
+      if (idName && idName !== faceName) return `${faceName} (as ${idName})`;
+      return faceName;
     }
-    if (id?.registeredName) return id.registeredName;
+    if (idName) return idName;
     return "Unknown";
   }
 
-  isFaceVisible(): boolean {
-    const HIDEFACE = 128; // Same bits as the original flags_inv
-    if (this.hasTrait(Trait.Husk)) return false;
-    if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & HIDEFACE) return false;
-    if (this.slots.head && this.slots.head.flagsInv & HIDEFACE) return false;
-    return true;
+  /** get_face_name(): our real name, unless a mask or hat hides the face or it's disfigured past recognition */
+  getFaceName(ifNoFace = "Unknown"): string {
+    // Wearing a mask which hides our face, use id-name if possible
+    if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & FlagsInv.HideFace) return ifNoFace;
+    // Likewise for hats
+    if (this.slots.head && this.slots.head.flagsInv & FlagsInv.HideFace) return ifNoFace;
+    const O = this.getBodypart("head");
+    // disfigured. use id-name if possible
+    if (!O || this.hasTrait(Trait.Disfigured) || O.brutestate + O.burnstate > 2 || this.cloneLoss > 50 || !this.realName) return ifNoFace;
+    return this.realName;
   }
 
   /** Set by the Voice Change symptom (human_defines.dm special_voice) */
@@ -2245,10 +2250,22 @@ export class Human extends Carbon {
     if (this.name !== this.getVoice()) return ` (as ${this.getIdName("Unknown")})`;
     return "";
   }
-  /** get_id_name(): the name on the worn ID */
+  /** get_id_name(): the name on the worn ID (or a wallet's front one), a worn PDA's owner or a tablet's card; the ID
+   *  inside a PDA doesn't matter */
   getIdName(ifNoId = "Unknown"): string {
-    const id = this.slots.wear_id ? (this.slots.wear_id as any).getId?.() : null;
-    return id?.registeredName || ifNoId;
+    const W = this.slots.wear_id;
+    let name: string | null = null;
+    const id = W?.isType("/obj/item/storage/wallet") ? (W as Item & { getId(): IdCard | null }).getId() : W?.isType("/obj/item/card/id") ? (W as IdCard) : null;
+    if (id) name = id.registeredName;
+    else if (W?.isType("/obj/item/pda")) name = (W as Pda).owner;
+    else if (W?.isType("/obj/item/modular_computer/tablet")) {
+      const cardSlot = (W as Item & { cardSlot(): { storedCard: IdCard | null; storedCard2: IdCard | null } | null }).cardSlot();
+      // The second card is the one used for authorization in the ID changing program, so we prioritize it here for consistency
+      if (cardSlot?.storedCard2) name = cardSlot.storedCard2.registeredName;
+      else if (cardSlot?.storedCard) name = cardSlot.storedCard.registeredName;
+    }
+    // to prevent null-names making the mob unclickable
+    return name || ifNoId;
   }
 
   /** Update the name label people see */
@@ -3073,13 +3090,23 @@ export class Human extends Carbon {
     return t;
   }
 
+  /** Stat(): intent, move mode and internals; changelings add their chemicals and DNA, a ninja's suit its SpiderOS panel */
   override statTabs() {
     const tabs = super.statTabs();
     const status: [string, string][] = [];
-    status.push(["Intent", this.intent.toUpperCase()]);
-    status.push(["Move Mode", this.moveIntent.toUpperCase()]);
-    if (this.internal) status.push(["Internal Atmosphere Info", this.internal.name]);
+    status.push(["", `Intent: ${this.intent}`]);
+    status.push(["", `Move Mode: ${this.moveIntent}`]);
+    const internal = this.internal as Tank | null;
+    if (internal) {
+      if (!internal.air) internal.qdel();
+      else {
+        status.push(["Internal Atmosphere Info", internal.name]);
+        status.push(["Tank Pressure", String(internal.air.pressure())]);
+        status.push(["Distribution Pressure", String(internal.distributePressure)]);
+      }
+    }
     tabs.unshift({ name: "Status", lines: status });
+    world.events.emit("humanStat", this, status, tabs);
     return tabs;
   }
 

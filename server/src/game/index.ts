@@ -71,6 +71,7 @@ import "./items/multitool";
 import "./items/chronosuit";
 import "./items/his_grace";
 import "./items/storage";
+import "./items/wallets";
 import "./items/stack_storage";
 import "./speech";
 import { deadchatBroadcast } from "./speech";

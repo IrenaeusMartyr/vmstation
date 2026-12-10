@@ -3,16 +3,35 @@
 // glasses/_glasses.dm, surgery/organs/eyes.dm and heart.dm.
 import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Trait } from "../../engine/traits";
+import { GLASSES_TRAIT, Trait } from "../../engine/traits";
+import { initial } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
 import { Clothing } from "./items";
 import { Human } from "../mobs/human";
+import { Living } from "../mobs/living";
 import { getOrgan } from "../medical/organs";
 import { prob } from "../util";
 
 
 export class HudGlasses extends Clothing {
   override type = "/obj/item/clothing/glasses/hud";
+  /** Who the hud_trait was given to: used for topic calls, as having the display doesn't mean you can act on it */
+  private traitWearer: Mob | null = null;
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== "glasses" || !(user instanceof Living)) return;
+    const hudTrait = initial<Trait>(this.type, "hudTrait");
+    if (!hudTrait) return;
+    user.traits.add(hudTrait, GLASSES_TRAIT);
+    this.traitWearer = user;
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (this.traitWearer !== user || !(user instanceof Living)) return;
+    this.traitWearer = null;
+    const hudTrait = initial<Trait>(this.type, "hudTrait");
+    if (hudTrait) user.traits.delete(hudTrait, GLASSES_TRAIT);
+  }
   override empAct(severity: number) {
     super.empAct(severity);
     if (this.emagged) return;

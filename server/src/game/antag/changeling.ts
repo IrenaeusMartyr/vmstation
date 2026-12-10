@@ -704,6 +704,14 @@ export function lingOf(m: Mob | null | undefined): Changeling | null {
   return m?.mind?.hasAntagDatum(Changeling) ?? null;
 }
 
+// human/Stat(): a changeling's chemicals and absorbed DNA
+world.events.on("humanStat", (H: Human, status: [string, string][]) => {
+  const changeling = lingOf(H);
+  if (!changeling) return;
+  status.push(["Chemical Storage", `${changeling.chemCharges}/${changeling.chemStorage}`]);
+  status.push(["Absorbed DNA", String(changeling.absorbedCount)]);
+});
+
 /** Gives the human a changeling datum */
 export function makeChangeling(h: Human): Changeling | null {
   return mindOf(h).addAntagDatum(new Changeling());

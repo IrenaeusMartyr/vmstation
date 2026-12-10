@@ -64,7 +64,7 @@ function humanThreat(H: Human, criteria: number, lasercolor: string, weaponcheck
   }
   // An arrest warrant, by the face or the ID's name
   if (criteria & JUDGE_RECORDCHECK) {
-    const perpname = H.isFaceVisible() ? H.realName : H.getIdName("Unknown");
+    const perpname = H.getFaceName(H.getIdName());
     const R = securityRecordOf(perpname);
     if (R?.fields.criminal) {
       if (R.fields.criminal === CriminalStatus.Arrest) threatcount += 5;

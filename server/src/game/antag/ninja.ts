@@ -27,7 +27,10 @@ import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
 import { holdingFacility } from "../cargo/supplypod";
-import { getLine, theName } from "../util";
+import { getLine, stationTimeTimestamp, theName } from "../util";
+import { T0C } from "../atmos/gas";
+import { diseasesOf } from "../disease/disease";
+import { roman } from "../mobs/names";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
@@ -1120,3 +1123,35 @@ registerType("/obj/item/clothing/gloves/space_ninja", NinjaGloves);
 registerType("/obj/structure/energy_net", EnergyNet);
 registerType("/obj/item/energy_katana", EnergyKatana);
 registerAntag(Ninja);
+
+// human/Stat(): only display if actually a ninja
+world.events.on("humanStat", (H: Human, _status: [string, string][], tabs: { name: string; lines: [string, string][] }[]) => {
+  const SN = H.slots.wear_suit;
+  if (!(SN instanceof NinjaSuit)) return;
+  const lines: [string, string][] = [];
+  lines.push(["SpiderOS Status:", SN.sInitialized ? "Initialized" : "Disabled"]);
+  lines.push(["Current Time:", stationTimeTimestamp(world.time)]);
+  if (SN.sInitialized) {
+    // Suit gear
+    lines.push(["Energy Charge:", `${Math.round((SN.cell?.charge ?? 0) / 100)}%`]);
+    lines.push(["Smoke Bombs:", roman(SN.sBombs)]);
+    // Ninja status
+    lines.push(["Fingerprints:", H.fingerprint]);
+    lines.push(["Unique Identity:", H.dnaUE]);
+    lines.push(["Overall Status:", H.stat > 1 ? "dead" : `${H.health}% healthy`]);
+    lines.push(["Nutrition Status:", String(H.nutrition)]);
+    lines.push(["Oxygen Loss:", String(H.getOxyLoss())]);
+    lines.push(["Toxin Levels:", String(H.getToxLoss())]);
+    lines.push(["Burn Severity:", String(H.getFireLoss())]);
+    lines.push(["Brute Trauma:", String(H.getBruteLoss())]);
+    lines.push(["Radiation Levels:", `${H.radiation} rad`]);
+    lines.push(["Body Temperature:", `${H.bodytemperature - T0C} degrees C (${H.bodytemperature * 1.8 - 459.67} degrees F)`]);
+    // Diseases
+    const diseases = diseasesOf(H);
+    if (diseases.length) {
+      lines.push(["Viruses:", ""]);
+      for (const D of diseases) lines.push(["*", `${D.name}, Type: ${D.spreadText}, Stage: ${D.stage}/${D.maxStages}, Possible Cure: ${D.cureText}`]);
+    }
+  }
+  tabs.push({ name: "SpiderOS", lines });
+});

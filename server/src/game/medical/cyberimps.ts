@@ -13,10 +13,11 @@ import type { Mob } from "../../engine/mob";
 import { Stat, NODROP } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { initial, resolvedVars, typeExists } from "../../engine/typetree";
 import { Heart } from "./internal_organs/heart";
 import { Organ, insertOrgan, organs } from "./organs";
-import { Human } from "../mobs/human";
+import { Human, type Carbon } from "../mobs/human";
+import { ORGAN_TRAIT, type Trait } from "../../engine/traits";
 import { Living } from "../mobs/living";
 import { airOf } from "../atmos/air";
 import { pick, prob } from "../util";
@@ -53,6 +54,16 @@ export class HudImplant extends CyberImp {
     if (this.isType("/obj/item/organ/cyberimp/eyes/hud/medical")) return 4;
     if (this.isType("/obj/item/organ/cyberimp/eyes/hud/security")) return 2;
     return 0;
+  }
+  override insert(M: Carbon, special = false, dropIfReplaced = true) {
+    super.insert(M, special, dropIfReplaced);
+    const hudTrait = initial<Trait>(this.type, "HUDTrait");
+    if (hudTrait) M.traits.add(hudTrait, ORGAN_TRAIT);
+  }
+  override remove(M: Carbon, special = false, noIdTransfer = false) {
+    const hudTrait = initial<Trait>(this.type, "HUDTrait");
+    if (hudTrait) M.traits.delete(hudTrait, ORGAN_TRAIT);
+    super.remove(M, special, noIdTransfer);
   }
 }
 
