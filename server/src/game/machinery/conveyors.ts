@@ -335,36 +335,8 @@ export class Recycler extends Machinery {
   }
 }
 
-export class Photocopier extends Machinery {
-  override type = "/obj/machinery/photocopier";
-  original: Paper | null = null;
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Paper && !this.original) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.original = item;
-      user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} in ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override attackHand(user: Mob) {
-    if (!this.original) return user.toChat("<span class='notice'>There's nothing in it to copy.</span>"), true;
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    const copy = world.spawn<Paper>("/obj/item/paper", this.getTurf());
-    copy.info = this.original.info;
-    copy.name = this.original.name;
-    copy.color = "#e0e0e0";
-    this.playSound("sound/machines/copier.ogg", 50, true);
-    // Second click with nothing to copy gives the original back
-    this.original.forceMove(this.getTurf());
-    this.original = null;
-    return true;
-  }
-}
-
 registerType("/obj/machinery/conveyor", Conveyor);
 registerType("/obj/machinery/conveyor_switch", ConveyorSwitch);
 registerType("/obj/item/conveyor_construct", ConveyorConstruct);
 registerType("/obj/item/conveyor_switch_construct", ConveyorSwitchConstruct);
 registerType("/obj/machinery/recycler", Recycler);
-registerType("/obj/machinery/photocopier", Photocopier);

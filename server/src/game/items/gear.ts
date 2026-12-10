@@ -340,39 +340,6 @@ export class AdvancedExtinguisher extends Extinguisher {
 }
 
 // ---- paper bins ----
-export class PaperBin extends Item {
-  override type = "/obj/item/paper_bin";
-  totalPaper = 30;
-  override anchored = false;
-  override attackHand(user: Mob) {
-    if (user.held.includes(this)) return false;
-    if (this.totalPaper <= 0) return user.toChat("<span class='warning'>The paper bin is empty!</span>"), true;
-    this.totalPaper--;
-    const p = world.spawn<Item>("/obj/item/paper", this.getTurf());
-    user.putInHand(p, user.activeHand);
-    if (!this.totalPaper) this.iconState = "paper_bin0";
-    return true;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item.type === "/obj/item/paper" && !(item as Item & { info?: string }).info) {
-      user.unequip(item);
-      item.qdel();
-      this.totalPaper++;
-      this.iconState = "paper_bin1";
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  /** fire_act(): the paper goes up first */
-  override fireAct(exposedTemperature: number, exposedVolume: number) {
-    if (this.totalPaper) {
-      this.totalPaper = 0;
-      this.iconState = "paper_bin0";
-    }
-    return super.fireAct(exposedTemperature, exposedVolume);
-  }
-}
-
 // ---- energy swords + friends (transforming weapons) ----
 // ---- two handed things (twohanded.dm): wielded in both hands, the other hand held by an offhand ----
 export class TwoHanded extends Item {
@@ -876,7 +843,6 @@ registerType("/obj/item/extinguisher", Extinguisher);
 registerType("/obj/item/extinguisher/mini", MiniExtinguisher);
 registerType("/obj/effect/particle_effect/water", WaterParticle);
 registerType("/obj/item/extinguisher/advanced", AdvancedExtinguisher);
-registerType("/obj/item/paper_bin", PaperBin);
 registerType("/obj/item/twohanded/offhand", Offhand);
 registerType("/obj/item/twohanded", TwoHanded);
 registerType("/obj/item/twohanded/required/chainsaw", Chainsaw);

@@ -23,14 +23,15 @@ import { FREQ_ELECTROPACK, formatFrequency, sanitizeFrequency } from "../communi
 import { distance } from "../../engine/movable";
 import { closeUIFor, openUI, registerUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
+import { prompts } from "../input";
 import { pick, prob, pThem, pTheyre, theName } from "../util";
 import { setSuicide, suicideLog } from "../mobs/suicide";
 
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
-const picker = (user: Mob, id: string, title: string, ui: string, extra: Record<string, unknown>, options: { id: string; name: string }[]) =>
-  user.client?.openWindow({ id: `picker:${id}`, kind: "picker", title, width: 300, height: 320, data: { ui, action: "pick", arg: "choice", extra, options } });
+/** MAX_NAME_LEN */
+const MAX_NAME_LEN = 42;
 
 // ---- folders ----
 /** The folders that come with documents inside */
@@ -41,8 +42,14 @@ const FOLDER_DOCUMENTS: ReadonlyMap<string, string> = new Map([
   ["/obj/item/folder/syndicate/mining", "/obj/item/documents/syndicate/mining"],
 ]);
 
-export class Folder extends Item {
+/** href links in a browse window: the Topic() of the item */
+const topicLink = (label: string, params: Record<string, unknown>) => `<A href='#' data-act='topic' data-p='${escapeHtml(JSON.stringify(params))}'>${label}</A>`;
+
+/** /obj/item/folder */
+export class Folder extends Item implements UIHost {
   override type = "/obj/item/folder";
+  uiKind = "browse";
+  uiSize: [number, number] = [400, 300];
   override initialize() {
     super.initialize();
     const documents = FOLDER_DOCUMENTS.get(this.type);
@@ -50,101 +57,181 @@ export class Folder extends Item {
     world.spawn(documents, this);
     this.updateIcon();
   }
-  override updateIcon() {
-    super.updateIcon();
-  }
   override buildOverlays() {
     return this.contents.length ? [{ icon: this.icon, state: "folder_paper" }] : [];
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/paper") || item.isType("/obj/item/photo") || item.isType("/obj/item/documents")) {
-      if (!user.transferItemTo(item, this)) return true;
-      user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.</span>`);
+  override async attackBy(W: Item, user: Mob) {
+    if (W.isType("/obj/item/paper") || W.isType("/obj/item/photo") || W.isType("/obj/item/documents")) {
+      if (!user.transferItemTo(W, this)) return false;
+      user.toChat(`<span class='notice'>You put ${escapeHtml(W.name)} into ${escapeHtml(this.name)}.</span>`);
       this.updateIcon();
-      return true;
+    } else if (W.isType("/obj/item/pen")) {
+      if (!user.isLiterate()) {
+        user.toChat(`<span class='notice'>You scribble illegibly on the cover of ${escapeHtml(this.name)}!</span>`);
+        return false;
+      }
+      const nName = escapeHtml((await prompts.text(user, "Folder Labelling", "What would you like to label the folder?", 1024)) ?? "").slice(0, MAX_NAME_LEN - 1);
+      if (user instanceof Living && user.canUseTopic(this, true)) this.name = `folder${nName ? ` - '${nName}'` : ""}`;
     }
-    if (item.isType("/obj/item/pen")) {
-      user.client?.openWindow({ id: `fold${this.id}`, kind: "textinput", title: "Folder Labelling", width: 300, height: 160, data: { ui: "folder", action: "label", arg: "text", extra: { f: this.id }, prompt: "What would you like to label the folder?", maxLength: 42 } });
-      return true;
-    }
-    return super.attackBy(item, user);
+    // Nothing else is done with it, and afterattack() follows either way
+    return false;
   }
   override attackSelf(user: Mob) {
-    const opts = this.contents.flatMap((c) => [{ id: `read:${c.id}`, name: `Read: ${c.name}` }, { id: `take:${c.id}`, name: `Remove: ${c.name}` }]);
-    if (!opts.length) return user.toChat(`<span class='notice'>${escapeHtml(this.name)} is empty.</span>`);
-    picker(user, `folder${this.id}`, this.name, "folder", { f: this.id }, opts);
+    openUI(user, this);
+    addFingerprint(this, user);
+  }
+  uiTitle() {
+    return this.name;
+  }
+  uiCanUse() {
+    return true;
+  }
+  uiData() {
+    let dat = "";
+    for (const I of this.contents) if (I instanceof Item) dat += `${topicLink("Remove", { remove: I.id })} - ${topicLink(escapeHtml(I.name), { read: I.id })}<BR>`;
+    return { html: dat };
+  }
+  uiAct(usr: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "topic") return false;
+    if (usr.stat || usr.restrained()) return false;
+    if (this.loc !== usr) return false;
+    if (params.remove !== undefined) {
+      const I = this.contents.find((c) => c.id === Number(params.remove));
+      if (I instanceof Item) {
+        I.forceMove(usr.loc);
+        usr.putInHands(I);
+      }
+    }
+    if (params.read !== undefined) {
+      const I = this.contents.find((c) => c.id === Number(params.read));
+      if (I instanceof Item) usr.examinate(I);
+    }
+    // Update everything
+    this.updateIcon();
+    return true;
   }
 }
 
 // ---- clipboards ----
-export class Clipboard extends Item {
+/** /obj/item/clipboard */
+export class Clipboard extends Item implements UIHost {
   override type = "/obj/item/clipboard";
-  pen: Item | null = null;
-  top: Item | null = null;
+  uiKind = "browse";
+  uiSize: [number, number] = [400, 300];
+  /** The stored pen. */
+  haspen: Item | null = null;
+  /** The topmost piece of paper. */
+  toppaper: Item | null = null;
+  override initialize() {
+    this.updateIcon();
+    super.initialize();
+  }
+  override destroy() {
+    this.haspen?.qdel();
+    this.haspen = null;
+    this.toppaper?.qdel();
+    this.toppaper = null;
+    super.destroy();
+  }
   override buildOverlays() {
     const o = [];
-    if (this.top) o.push({ icon: this.icon, state: this.top.iconState || "paper", layer: 0.1 });
-    if (this.pen) o.push({ icon: this.icon, state: "clipboard_pen", layer: 0.2 });
-    o.push({ icon: this.icon, state: "clipboard_over", layer: 0.3 });
+    if (this.toppaper) {
+      o.push({ icon: this.icon, state: this.toppaper.iconState });
+      o.push(...this.toppaper.buildOverlays());
+    }
+    if (this.haspen) o.push({ icon: this.icon, state: "clipboard_pen" });
+    o.push({ icon: this.icon, state: "clipboard_over" });
     return o;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/paper")) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.top = item;
-      user.toChat(`<span class='notice'>You clip ${escapeHtml(item.name)} onto ${escapeHtml(this.name)}.</span>`);
+  override attackBy(W: Item, user: Mob) {
+    if (W.isType("/obj/item/paper")) {
+      if (!user.transferItemTo(W, this)) return true;
+      this.toppaper = W;
+      user.toChat(`<span class='notice'>You clip the paper onto the ${escapeHtml(this.name)}.</span>`);
       this.updateIcon();
-      return true;
+    } else if (this.toppaper) {
+      const held = user.getActiveHeld();
+      if (held) this.toppaper.attackBy(held, user);
+      this.updateIcon();
     }
-    // Writing on the top paper with whatever's in your hand (pens, stamps)
-    if (this.top) return this.top.attackBy(item, user);
-    return super.attackBy(item, user);
+    // Falls through to afterattack() either way
+    return false;
   }
   override attackSelf(user: Mob) {
-    const opts: { id: string; name: string }[] = [this.pen ? { id: "pen", name: `Remove ${this.pen.name}` } : { id: "pen", name: "Add pen (from hand)" }];
-    for (const c of this.contents) if (c !== this.pen) opts.push({ id: `read:${c.id}`, name: `Read: ${c.name}${c === this.top ? " (top)" : ""}` }, { id: `take:${c.id}`, name: `Remove: ${c.name}` }, { id: `top:${c.id}`, name: `Move to top: ${c.name}` });
-    picker(user, `clip${this.id}`, "Clipboard", "folder", { f: this.id }, opts);
+    openUI(user, this);
+    addFingerprint(this, user);
   }
-  override exited(thing: Movable, newLoc: Atom | null) {
-    super.exited(thing, newLoc);
-    if (thing === this.pen) this.pen = null;
-    if (thing === this.top) this.top = (this.contents.filter((c) => c !== this.pen && c.isType("/obj/item/paper")).at(-1) as Item | undefined) ?? null;
+  uiTitle() {
+    return "Clipboard";
+  }
+  uiCanUse() {
+    return true;
+  }
+  uiData() {
+    let dat = "";
+    if (this.haspen) dat += `${topicLink("Remove Pen", { pen: 1 })}<BR><HR>`;
+    else dat += `${topicLink("Add Pen", { addpen: 1 })}<BR><HR>`;
+    // The topmost paper. You can't organise contents directly in byond, so this is what we're stuck with. -Pete
+    if (this.toppaper) {
+      const P = this.toppaper;
+      dat += `${topicLink("Write", { write: P.id })} ${topicLink("Remove", { remove: P.id })} - ${topicLink(escapeHtml(P.name), { read: P.id })}<BR><HR>`;
+      for (const Q of this.contents) {
+        if (Q === this.toppaper || !Q.isType("/obj/item/paper")) continue;
+        dat += `${topicLink("Write", { write: Q.id })} ${topicLink("Remove", { remove: Q.id })} ${topicLink("Move to top", { top: Q.id })} - ${topicLink(escapeHtml(Q.name), { read: Q.id })}<BR>`;
+      }
+    }
+    return { html: dat };
+  }
+  uiAct(usr: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "topic") return false;
+    if (usr.stat || usr.restrained()) return false;
+    if (this.loc !== usr) return false;
+    const inside = (id: unknown) => this.contents.find((c): c is Item => c instanceof Item && c.id === Number(id)) ?? null;
+    if (params.pen !== undefined && this.haspen) {
+      this.haspen.forceMove(usr.loc);
+      usr.putInHands(this.haspen);
+      this.haspen = null;
+    }
+    if (params.addpen !== undefined && !this.haspen) {
+      const held = usr.getActiveHeld();
+      if (held?.isType("/obj/item/pen")) {
+        if (!usr.transferItemTo(held, this)) return true;
+        this.haspen = held;
+        usr.toChat(`<span class='notice'>You slot ${escapeHtml(held.name)} into ${escapeHtml(this.name)}.</span>`);
+      }
+    }
+    if (params.write !== undefined) {
+      const P = inside(params.write);
+      const held = usr.getActiveHeld();
+      if (P && held) P.attackBy(held, usr);
+    }
+    if (params.remove !== undefined) {
+      const P = inside(params.remove);
+      if (P) {
+        P.forceMove(usr.loc);
+        usr.putInHands(P);
+        if (P === this.toppaper) {
+          const newtop = this.contents.find((c): c is Item => c instanceof Item && c.isType("/obj/item/paper"));
+          this.toppaper = newtop && newtop !== P ? newtop : null;
+        }
+      }
+    }
+    if (params.read !== undefined) {
+      const P = inside(params.read);
+      if (P?.isType("/obj/item/paper")) usr.examinate(P);
+    }
+    if (params.top !== undefined) {
+      const P = inside(params.top);
+      if (P) {
+        this.toppaper = P;
+        usr.toChat(`<span class='notice'>You move ${escapeHtml(P.name)} to the top.</span>`);
+      }
+    }
+    // Update everything
     this.updateIcon();
+    return true;
   }
 }
-registerUI("folder", (p, action, params) => {
-  const f = world.get(Number(params.f));
-  const m = p.mob;
-  if (!(f instanceof Folder || f instanceof Clipboard) || !m || m.incapacitated() || !(f.loc === m || m.adjacent(f))) return;
-  if (action === "label") {
-    const n = String(params.text ?? "").replace(/[<>]/g, "").trim().slice(0, 42);
-    f.name = `folder${n ? ` - '${n}'` : ""}`;
-    return;
-  }
-  const [what, id] = String(params.choice).split(":");
-  if (f instanceof Clipboard && what === "pen") {
-    if (f.pen) {
-      const pen = f.pen;
-      pen.forceMove(m.getTurf());
-      m.putInHands(pen);
-    } else {
-      const held = m.getActiveHeld();
-      if (held?.isType("/obj/item/pen") && m.transferItemTo(held, f)) f.pen = held;
-    }
-    return f.updateIcon();
-  }
-  const it = world.get(Number(id));
-  if (!(it instanceof Item) || it.loc !== f) return;
-  if (what === "read") openUI(m, it as Item & import("../ui").UIHost);
-  else if (what === "take") {
-    it.forceMove(m.getTurf());
-    m.putInHands(it);
-    f.updateIcon();
-  } else if (what === "top" && f instanceof Clipboard) {
-    f.top = it;
-    f.updateIcon();
-  }
-});
 
 // ---- bedsheets ----
 const DORM_COLOURS = ["/obj/item/bedsheet", "/obj/item/bedsheet/blue", "/obj/item/bedsheet/green", "/obj/item/bedsheet/grey", "/obj/item/bedsheet/orange", "/obj/item/bedsheet/purple", "/obj/item/bedsheet/red", "/obj/item/bedsheet/yellow", "/obj/item/bedsheet/brown", "/obj/item/bedsheet/black"];

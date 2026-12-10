@@ -41,6 +41,9 @@ export class Paper extends Item implements UIHost {
   stamps: Stamp[] = [];
   /** Who signed it, for the record */
   signatures: string[] = [];
+  /** An April Fools honker from the paper bin: it honks when read on April Fools */
+  rigged = false;
+  private spamFlag = false;
   uiKind = "paper";
   uiSize: [number, number] = [520, 640];
 
@@ -74,7 +77,8 @@ export class Paper extends Item implements UIHost {
     const held = user.getActiveHeld();
     return {
       name: this.name,
-      info: this.info,
+      // Those who can't read see it starred out
+      info: user.isLiterate() ? this.info : stars(this.info),
       stamps: this.stamps,
       canWrite: !!held && held.isType("/obj/item/pen") && user.holds(this) || user.adjacent(this) && !!held?.isType("/obj/item/pen"),
       stamp: held instanceof RubberStamp ? `paper_${held.iconState}` : null,
@@ -114,6 +118,12 @@ export class Paper extends Item implements UIHost {
 
   override attackSelf(user: Mob) {
     openUI(user, this);
+    // Only rigged on April Fools (paperbin.ts), and the day doesn't change mid-round
+    if (this.rigged && !this.spamFlag) {
+      this.spamFlag = true;
+      this.loc?.playSound("sound/items/bikehorn.ogg", 50, true);
+      this.addTimer(() => (this.spamFlag = false), 20);
+    }
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/pen") || item instanceof RubberStamp) {
@@ -130,8 +140,16 @@ export class Paper extends Item implements UIHost {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    l.push("<span class='notice'>Use it in your hand (or with a pen) to read it.</span>");
+    // Read on examining, from next to it (or as a ghost)
+    if (user.adjacent(this) || user.isType("/mob/dead/observer")) openUI(user, this);
+    else l.push("<span class='warning'>You're too far away to read it!</span>");
+    l.push(`<span class='notice'>Alt-click ${escapeHtml(this.name)} to fold it into a paper plane.</span>`);
     return l;
+  }
+  /** AltClick() (paperplane.dm): folded into a plane, by items/paperplane.ts */
+  override altClick(user: Mob) {
+    world.events.emit("foldPaper", this, user);
+    return true;
   }
   /** fire_act(): it catches, and the writing is scorched */
   override fireAct(exposedTemperature: number, exposedVolume: number) {

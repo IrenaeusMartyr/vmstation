@@ -64,6 +64,15 @@ export interface Picture {
   deadSeen: number[];
   /** The station blueprints were in frame (they count for the blueprints theft objective) */
   hasBlueprints: boolean;
+  /** A picture_image that is a whole picture of its own (the photocopier's icons/ass/*.png), not atoms in frame */
+  image?: string;
+  /** Copy(greyscale): MapColors to shades of grey */
+  greyscale?: boolean;
+}
+
+/** /datum/picture/Copy(): name, description, image, size and blueprints; no caption, and nobody seen */
+export function copyPicture(P: Picture, greyscale = false): Picture {
+  return { name: P.name, desc: P.desc, caption: "", w: P.w, h: P.h, atoms: P.atoms.map((a) => ({ ...a })), mobsSeen: [], deadSeen: [], hasBlueprints: P.hasBlueprints, image: P.image, greyscale: greyscale || P.greyscale };
 }
 
 /** get_photo_description() */
@@ -379,7 +388,7 @@ export class Photo extends Item {
 
   /** show(): the picture, and what's written on the back */
   show(user: Mob) {
-    if (!this.picture?.atoms.length) {
+    if (!this.picture?.atoms.length && !this.picture?.image) {
       user.toChat(`<span class='warning'>${e(this.name)} seems to be blank...</span>`);
       return;
     }

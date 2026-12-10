@@ -1580,37 +1580,6 @@ world.events.on("hellboundCheck", (m: Mob, out: { hellbound: boolean }) => {
   if (isHellbound(m)) out.hellbound = true;
 });
 
-// ---- the demonic pitchfork ----
-export class DemonicPitchfork extends Item {
-  override type = "/obj/item/twohanded/pitchfork/demonic";
-  override initialize() {
-    super.initialize();
-    this.lightRange = 3;
-    this.lightPower = 6;
-    this.lightColor = "#FF3232";
-  }
-  override pickup(user: Mob) {
-    super.pickup(user);
-    if (user instanceof Living && user.ckey && ownsSoul(user) && !isDevil(user)) {
-      user.visibleMessage(`<span class='warning'>As ${e(user.name)} picks ${e(this.name)} up, ${e(user.name)}'s arms briefly catch fire.</span>`, `<span class='warning'>"As you pick up ${e(this.name)} your arms ignite, reminding you of all your past sins."</span>`, undefined, user);
-      user.applyDamage(rand(Math.floor(this.force / 2), this.force), "burn", pick(["l_arm", "r_arm"]));
-    }
-  }
-  override attack(target: Mob, user: Mob) {
-    if (user instanceof Living && user.ckey && ownsSoul(user) && !isDevil(user)) {
-      user.toChat(`<span class='warning'>${e(this.name)} burns in your hands.</span>`);
-      user.applyDamage(rand(Math.floor(this.force / 2), this.force), "burn", pick(["l_arm", "r_arm"]));
-    }
-    return super.attack(target, user);
-  }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity || !this.isType("/obj/item/twohanded/pitchfork/demonic/ascended") || !target.isType("/turf/closed/wall") || target.isType("/turf/closed/indestructible")) return;
-    user.visibleMessage(`<span class='danger'>${e(user.name)} blasts the ${e(target.name)} with the ${e(this.name)}!</span>`);
-    target.playSound("sound/magic/disintegrate.ogg", 100, true);
-    (target as Turf).changeTurf("/turf/open/floor/plating");
-  }
-}
-
 // ---- the Codex Gigas ----
 export class CodexGigas extends Item {
   override type = "/obj/item/book/codex_gigas";
@@ -1723,6 +1692,5 @@ registerEvent({ id: "devil", name: "Create Devil", path: "/datum/round_event_con
 registerType("/obj/item/paper/contract/infernal", InfernalContract);
 registerType("/mob/living/carbon/true_devil", TrueDevil);
 registerType("/mob/living/simple_animal/imp", Imp);
-registerType("/obj/item/twohanded/pitchfork/demonic", DemonicPitchfork);
 registerType("/obj/item/book/codex_gigas", CodexGigas);
 registerAntag(Devil, Sintouched, ImpAntag);
