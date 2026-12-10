@@ -24,7 +24,7 @@ import { Effect } from "../effects/effects";
 import { Crate } from "../objects/crates";
 import { Living } from "../mobs/living";
 import { Subsystem, Master } from "../../controllers/master";
-import { addGpsComponent, removeGpsComponent } from "../items/gear";
+import { addGpsComponent, removeGpsComponent } from "../components/gps";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";

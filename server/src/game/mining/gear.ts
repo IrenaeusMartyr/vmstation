@@ -5,6 +5,8 @@
 // vicious to everything else). The wormhole jaunter rips open a rough tunnel to a random beacon on the station, and
 // worn on the belt it saves you from falling into a chasm. Goliath hide plates strap onto explorer suits, mining
 // hardsuits and Ripleys for extra armour
+import { teleportBeacons } from "../items/beacon";
+import { isStationLevel } from "../levels";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, factionRef, type Mob } from "../../engine/mob";
@@ -106,7 +108,7 @@ export class WormholeJaunter extends Item {
     return true;
   }
   destinations() {
-    return [...world.atoms.values()].filter((a) => a.isType("/obj/item/beacon") && a.getTurf()?.z === world.stationZ);
+    return [...teleportBeacons].filter((B) => isStationLevel(B.getTurf()!.z));
   }
   activate(user: Mob, adjacent: boolean) {
     if (!this.turfCheck(user)) return;

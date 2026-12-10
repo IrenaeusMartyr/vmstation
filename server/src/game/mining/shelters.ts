@@ -14,7 +14,7 @@ import { resolvedVars } from "../../engine/typetree";
 import { DATA } from "../../config";
 import { Structure } from "../objects/structures";
 import { SmartFridge } from "../machinery/station";
-import { GPS } from "../items/gear";
+import { GPS } from "../components/gps";
 import { messageAdmins } from "../announce";
 import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";

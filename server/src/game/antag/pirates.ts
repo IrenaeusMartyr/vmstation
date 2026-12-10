@@ -21,7 +21,7 @@ import { exportItemAndContents, ExportReport, EXPORT_PIRATE, EXPORT_CARGO, EXPOR
 import { COMMAND_POSITIONS } from "../jobs";
 import { SSshuttle } from "../shuttle/emergency";
 import { DockingPort } from "../shuttle/shuttle";
-import { GPS } from "../items/gear";
+import { addGpsComponent, type GpsComponent } from "../components/gps";
 import { registerEvent } from "../events/events";
 import { RoundEvent } from "../events/round_event";
 import { pollGhostCandidates } from "../ghost_poll";
@@ -111,7 +111,7 @@ export class ShuttleScrambler extends Machinery {
   active = false;
   creditsStored = 0;
   siphonPerTick = 5;
-  gps: GPS | null = null;
+  gps: GpsComponent | null = null;
   override updateIconState() {
     this.iconState = this.active ? "dominator-blue" : "dominator";
   }
@@ -125,11 +125,7 @@ export class ShuttleScrambler extends Machinery {
   }
   toggleOn(user: Mob) {
     registerTradeBlockade(this);
-    // AddComponent(/datum/component/gps, "Nautical Signal")
-    if (!this.gps) {
-      this.gps = world.spawn<GPS>("/obj/item/gps", this);
-      this.gps.gpstag = "Nautical Signal";
-    }
+    this.gps = addGpsComponent(this, "Nautical Signal");
     this.active = true;
     user.toChat(`<span class='notice'>You toggle ${e(this.name)} on.</span>`);
     user.toChat("<span class='warning'>The scrambling signal can be now tracked by GPS.</span>");

@@ -17,7 +17,7 @@ import { AiLaws, customLawLines, LAW_INHERENT, LAW_SUPPLIED, LAW_ZEROTH, LAW_ION
 import { generateIonLaw } from "../events/ion_storm";
 import { messageAdmins } from "../announce";
 import { prompts } from "../input";
-import { addGpsComponent, removeGpsComponent } from "../items/gear";
+import { addGpsComponent, removeGpsComponent } from "../components/gps";
 import { settings } from "../../config";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";

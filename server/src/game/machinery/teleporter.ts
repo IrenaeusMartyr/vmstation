@@ -15,6 +15,10 @@ import { partRating } from "./construction";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
+import { teleportBeacons } from "../items/beacon";
+import { trackedImplants } from "../items/implants";
+import { isAwayLevel, isCentcomLevel } from "../levels";
+import { Stat } from "../../engine/mob";
 
 const CARDINALS = [1, 2, 4, 8];
 const near = <T>(m: Atom, cls: new (...a: never[]) => T): T | null => {
@@ -174,12 +178,36 @@ export class TeleporterConsole extends Computer implements UIHost {
       return (this.station()?.linked ?? []).filter((s) => !s.destroyed && s.hub() && !isCentcom(s)).map((s) => ({ id: s.id, name: s.getTurf()?.area?.name ?? "station" }));
     }
     const out: { id: number; name: string }[] = [];
-    for (const a of world.atoms.values()) {
-      if (!a.getTurf() || isCentcom(a)) continue;
-      if (a.isType("/obj/item/beacon") || a.isType("/obj/machinery/bluespace_beacon")) out.push({ id: a.id, name: a.name === "tracking beacon" || a.name === "beacon" ? a.getTurf()!.area.name : `${a.name} (${a.getTurf()!.area.name})` });
-      else if (a.isType("/obj/item/implant/tracking") && a.loc instanceof Living) out.push({ id: a.id, name: `${a.loc.name} (${a.getTurf()!.area.name})` });
+    // avoid_assoc_duplicate_keys(): "name (2)" for the second of a name
+    const areaindex = new Map<string, number>();
+    const key = (k: string) => {
+      const n = areaindex.get(k);
+      if (n) {
+        areaindex.set(k, n + 1);
+        return `${k} (${n + 1})`;
+      }
+      areaindex.set(k, 1);
+      return k;
+    };
+    for (const R of teleportBeacons) {
+      if (!this.isEligible(R)) continue;
+      const A = R.getTurf()!.area;
+      out.push({ id: R.id, name: key(R.renamed ? `${R.name} (${A.name})` : A.name) });
+    }
+    for (const I of trackedImplants) {
+      if (!I.impIn || !(I.loc instanceof Living) || !I.allowTeleport) continue;
+      const M = I.loc;
+      if (M.stat === Stat.Dead && M.timeOfDeath + I.lifespanPostmortem < world.time) continue;
+      if (this.isEligible(I)) out.push({ id: I.id, name: key(`${M.realName} (${M.getTurf()?.area.name})`) });
     }
     return out;
+  }
+  /** is_eligible(): not at CentCom or away, nor where teleporting is forbidden */
+  isEligible(AM: Atom) {
+    const T = AM.getTurf();
+    if (!T) return false;
+    if (isCentcomLevel(T.z) || isAwayLevel(T.z)) return false;
+    return !!T.area && !T.area.noteleport;
   }
   uiData() {
     const s = this.station();

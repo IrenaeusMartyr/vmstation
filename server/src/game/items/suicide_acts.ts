@@ -210,12 +210,6 @@ simple("/obj/item/book/manual/wiki/security_space_law", Oxy, (u, I) => `${e(u.na
 simple("/obj/item/aicard", Brute, (u, I) => `${e(u.name)} is trying to upload ${pThem(u)}self into ${e(I.name)}! That's not going to work out well!`);
 simple("/obj/item/radio", Brute, (u, I) => `${e(u.name)} starts bouncing ${e(I.name)} off ${pTheir(u)} head! ${trying(u)}`);
 simple("/obj/item/electropack", Fire, (u) => `${e(u.name)} hooks ${pThem(u)}self to the electropack and spams the trigger! ${trying(u)}`);
-registerSuicideAct("/obj/item/megaphone", (I, user) => {
-  suicideMessage(user, `${e(user.name)} is uttering ${pTheir(user)} last words into ${theName(e(I.name))}! ${trying(user)}`);
-  user.say("AAAAAAAAAAAARGHHHHH");
-  return Oxy;
-});
-
 // ---- toys, games and gifts ----
 simple("/obj/item/toy/crayon", Brute | Oxy, (u, I) => `${e(u.name)} is jamming ${e(I.name)} up ${pTheir(u)} nose and into ${pTheir(u)} brain. ${trying(u)}`);
 simple("/obj/item/storage/pill_bottle/dice", Oxy, (u) => `${e(u.name)} is gambling with death! ${trying(u)}`);

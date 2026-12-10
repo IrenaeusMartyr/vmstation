@@ -16,11 +16,13 @@ import { Structure } from "../objects/structures";
 import { openUI, registerUI } from "../ui";
 import { explosion } from "../explosion";
 import { beam } from "../effects/beam";
-import { GPS } from "../items/gear";
+import { gpsList, type GpsComponent } from "../components/gps";
+import { Area, teleportLocs } from "../../engine/area";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { StationGoal, GOAL_TYPES } from "./goals";
-import { getLine } from "../util";
+import { getLine, pick } from "../util";
+import { prompts } from "../input";
 
 const EAST = 4;
 const WEST = 8;
@@ -206,7 +208,10 @@ export class BsaControl extends Computer {
   uiSize: [number, number] = [400, 305];
   cannon: BsaFull | null = null;
   notice: string | null = null;
-  target: GPS | null = null;
+  /** A GPS signal or, with area_aim, an area */
+  target: GpsComponent | Area | null = null;
+  /** area_aim: should also show areas for targeting */
+  areaAim = false;
   override attackHand(user: Mob) {
     openUI(user, this);
     return true;
@@ -217,7 +222,7 @@ export class BsaControl extends Computer {
     if (!this.cannon || this.cannon.destroyed) html += `No cannon connected. ${link("build", "Complete Deployment")}<br>`;
     else {
       html += `Cannon status: ${this.cannon.ready ? "<span style='color:#5f5'>Ready</span>" : "<span style='color:#fa0'>Reloading</span>"}<br>`;
-      html += `Target: ${this.target && !this.target.destroyed ? e(this.target.gpstag) : "None"} ${link("recalibrate", "Recalibrate")}<br>`;
+      html += `Target: ${e(this.getTargetName() ?? "None")} ${link("recalibrate", "Recalibrate")}<br>`;
       html += `<br>${link("fire", "<span style='color:#f55'>FIRE!</span>")}<br>`;
     }
     if (this.notice) html += `<hr><span style='color:#fa0'>${e(this.notice)}</span>`;
@@ -230,10 +235,24 @@ export class BsaControl extends Computer {
     else return false;
     return true;
   }
-  /** calibrate(): choose a GPS signal to aim at */
-  calibrate(user: Mob) {
-    const options = [...world.instancesOf(GPS)];
-    user.client?.openWindow({ id: `picker:bsatarget${this.id}`, kind: "picker", title: "Select target", width: 280, height: 300, data: { ui: "bsatarget", action: "pick", arg: "gps", extra: { c: this.id }, options: options.map((g) => ({ id: String(g.id), name: g.gpstag })) } });
+  /** calibrate(): choose a tracking GPS signal (by tag, the last of a tag winning) or, with area_aim, an area */
+  async calibrate(user: Mob) {
+    const options = new Map<string, GpsComponent | Area>();
+    for (const G of gpsList()) if (G.tracking) options.set(G.gpstag, G);
+    if (this.areaAim) for (const [name, A] of teleportLocs()) options.set(name, A);
+    const V = await prompts.choose(user, "Select target", [...options.keys()]);
+    this.target = V === null ? null : (options.get(V) ?? null);
+  }
+  /** get_target_name(): an area's name, or a GPS unit's tag; the target is a GPS component, never the unit, so a GPS
+   * signal has no name */
+  getTargetName(): string | null {
+    if (this.target instanceof Area) return this.target.name;
+    return null;
+  }
+  /** get_impact_turf(): somewhere in the area; for a GPS signal, as above, nowhere */
+  getImpactTurf(): Turf | null {
+    if (this.target instanceof Area) return this.target.turfs.length ? pick(this.target.turfs) : null;
+    return null;
   }
   fire(user: Mob) {
     const c = this.cannon;
@@ -244,7 +263,7 @@ export class BsaControl extends Computer {
     }
     if (!c.ready) return;
     this.notice = null;
-    c.fire(user, this.target && !this.target.destroyed ? this.target.getTurf() : null);
+    c.fire(user, this.getImpactTurf());
   }
   /** deploy(): an admin-spawned cannon nearby, or the three linked parts turned into one */
   deploy(): BsaFull | null {
@@ -270,12 +289,6 @@ export class BsaControl extends Computer {
     return cannon;
   }
 }
-
-registerUI("bsatarget", (p, _a, params) => {
-  const c = world.get(Number(params.c));
-  const g = world.get(Number(params.gps));
-  if (c instanceof BsaControl && g instanceof GPS && p.mob && p.mob.adjacent(c)) c.target = g;
-});
 
 registerType("/obj/machinery/bsa", Bsa);
 registerType("/obj/machinery/bsa/back", BsaPart);

@@ -50,6 +50,8 @@ import "./effects/immovable_rod";
 import "./effects/timestop";
 import "./fields";
 import "./items/projectile_dampener";
+import "./items/devices_misc";
+import "./items/beacon";
 import "./objects/structures";
 import "./machinery/machinery";
 import "./machinery/doors";

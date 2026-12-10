@@ -16,7 +16,7 @@ import { Projectile } from "../combat/weapons";
 import { ALL_DIRS, dirTo } from "@vmstation/shared";
 import { InnateAction } from "../action";
 import { SmallSpriteAction } from "../small_sprite";
-import { addGpsComponent } from "../items/gear";
+import { addGpsComponent } from "../components/gps";
 import type { SpawnerComponent } from "./necropolis";
 import { prob } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";

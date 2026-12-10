@@ -2,6 +2,7 @@
 // They wander, do their thing every second, and go off when their time runs out. Signal the core's frequency and
 // code at them to neutralize one (the core drops for research). The supermatter makes flux, grav and pyro ones;
 // the anomaly events make all of them.
+import { teleportBeacons } from "../items/beacon";
 import type { Signal } from "../radio_frequency";
 import { dirTo } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -249,7 +250,7 @@ export class BluespaceAnomaly extends Anomaly {
     const area = this.impactArea as (Atom & { turfs: Turf[] }) | null;
     const from = area?.turfs.length ? pick(area.turfs) : null;
     if (!from) return;
-    const beacons = [...world.atoms.values()].filter((a) => a.isType("/obj/item/beacon") && a.getTurf());
+    const beacons = [...teleportBeacons];
     if (!beacons.length) return;
     const to = pick(beacons).getTurf()!;
     to.playSound("sound/effects/phasein.ogg", 100, true);

@@ -16,6 +16,8 @@ export interface UIHost {
   uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean | void | Promise<boolean | void>;
   /** Can this user keep the window open (range checks). Default: adjacent or holding */
   uiCanUse?(user: Mob): boolean;
+  /** ui.set_autoupdate(): false to refresh only when the user acts in it */
+  uiAutoUpdate?(user: Mob): boolean;
 }
 
 interface Open {
@@ -169,6 +171,7 @@ class UISubsystem extends Subsystem {
           p.closeWindow(o.id);
           continue;
         }
+        if (o.host.uiAutoUpdate?.(p.mob) === false) continue;
         let data: unknown;
         try {
           data = o.host.uiData(p.mob);

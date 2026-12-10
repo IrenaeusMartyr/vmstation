@@ -350,6 +350,27 @@ registerWindow("records", (c) => {
   );
 });
 
+// The GPS (tgui gps.ract): controls, where you are, and every signal it picks up
+registerWindow("gps", (c) => {
+  const d = c.data;
+  const row = (label: string, ...kids: (Node | string)[]) => h("div", { class: "row" }, h("b", null, `${label}: `), ...kids);
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Controls"),
+      row("Power", h("button", { class: d.power ? "selected" : "danger", onclick: () => c.act("power") }, d.power ? "Enabled" : "Disabled")),
+      row("Tag", h("button", { onclick: () => c.act("rename") }, d.tag)),
+      row("Scanning mode", h("button", { class: d.updating ? "" : "danger", title: "Toggle between automatic scanning or scan only when a button is pressed.", onclick: () => c.act("updating") }, d.updating ? "AUTO" : "MANUAL")),
+      row("Detection range", h("button", { class: d.globalmode ? "" : "selected", title: "Local sector or whole region scanning.", onclick: () => c.act("globalmode") }, d.globalmode ? "MAXIMUM" : "LOCAL")),
+    ),
+  );
+  if (!d.power) return;
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Current Location"), h("span", null, d.current ?? "")),
+    h("div", { class: "section" }, h("h3", null, "Detected Signals"),
+      ...(d.signals ?? []).map((s: any) => row(s.entrytag, h("span", null, `${s.area} (${s.coord}) `), ...(s.direction ? [h("span", null, `Dist: ${s.dist}m Dir: ${s.degrees}° (${s.direction})`)] : []))),
+    ),
+  );
+});
+
 registerWindow("crewmonitor", (c) => {
   const t = h("table", null, h("tr", null, h("th", null, "Name"), h("th", null, "Status"), h("th", null, "Vitals"), h("th", null, "Location")));
   for (const m of c.data.crew) t.append(h("tr", null, h("td", null, `${m.name} (${m.job})`), h("td", { class: m.alive ? "good" : "bad" }, m.alive ? "Alive" : "DEAD"), h("td", null, m.vitals ? `${m.vitals.oxy}/${m.vitals.tox}/${m.vitals.burn}/${m.vitals.brute}` : "-"), h("td", null, m.area ? `${m.area} (${m.pos.join(",")})` : "-")));

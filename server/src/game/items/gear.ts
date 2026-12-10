@@ -834,30 +834,6 @@ function dirTowards(a: Turf, b: Turf) {
   return d || 2;
 }
 
-// ---- GPS ----
-/** /datum/component/gps on things other than GPS units (the AI upload's "Encrypted Upload Signal") */
-const gpsComponents = new Map<Atom, string>();
-export function addGpsComponent(parent: Atom, gpstag: string) {
-  gpsComponents.set(parent, gpstag);
-}
-export function removeGpsComponent(parent: Atom) {
-  gpsComponents.delete(parent);
-}
-export class GPS extends Item {
-  override type = "/obj/item/gps";
-  gpstag = "COM0";
-  override attackSelf(user: Mob) {
-    const me = this.getTurf();
-    const signals: [string, Atom][] = [...world.instancesOf(GPS)].filter((a) => a !== this).map((g): [string, Atom] => [g.gpstag, g]);
-    for (const [a, tag] of gpsComponents) if (!a.destroyed) signals.push([tag, a]);
-    const lines = signals.map(([tag, g]) => {
-      const t = g.getTurf();
-      return t ? `${escapeHtml(tag)}: ${t.area.name} (${t.x}, ${t.y}, ${t.z})` : "";
-    }).filter(Boolean);
-    user.toChat(`<span class='notice'><b>${escapeHtml(this.gpstag)}</b> at ${me ? `${me.area.name} (${me.x}, ${me.y}, ${me.z})` : "nowhere"}<br>${lines.join("<br>") || "No other signals."}</span>`);
-  }
-}
-
 // ---- stethoscope ----
 export class Stethoscope extends Item {
   override type = "/obj/item/clothing/neck/stethoscope";
@@ -909,6 +885,5 @@ registerType("/obj/item/pinpointer", Pinpointer);
 registerType("/obj/item/pinpointer/crew", CrewPinpointer);
 registerType("/obj/item/pinpointer/nuke", NukePinpointer);
 registerType("/obj/item/pinpointer/syndicate_cyborg", SyndicateCyborgPinpointer);
-registerType("/obj/item/gps", GPS);
 registerType("/obj/item/clothing/neck/stethoscope", Stethoscope);
 registerType("/obj/item/reagent_containers/food/snacks/monkeycube", MonkeyCube);
