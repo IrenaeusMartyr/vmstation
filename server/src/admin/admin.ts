@@ -617,7 +617,7 @@ async function smite(p: Player, target: Living, kind: string) {
       target.gib();
       break;
     case "brain":
-      target.adjustBrainLoss(199);
+      target.adjustOrganLoss("brain", 199);
       break;
     case "bread":
       target.toChat("<span class='userdanger'>You have been turned into bread. Think about what you did.</span>");

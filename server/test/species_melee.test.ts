@@ -63,7 +63,7 @@ test("species melee", async () => {
   } finally {
     Math.random = random;
   }
-  assert.ok(rev.brainLoss >= 20, "brain damage");
+  assert.ok(rev.getOrganLoss("brain") >= 20, "brain damage");
   assert.ok(rev.confused >= 20 && rev.eyeBlurry >= 10, "confused and blurry");
   assert.ok(said(rev, "You're knocked senseless!"), "knocked senseless");
   assert.ok(!mindOf(rev).hasAntagDatum(Revolutionary), "knocked back to their senses");
@@ -95,7 +95,7 @@ test("species melee", async () => {
   } finally {
     Math.random = random;
   }
-  assert.ok(mindOf(lucky).hasAntagDatum(Revolutionary) && lucky.brainLoss === 0, "nothing happens");
+  assert.ok(mindOf(lucky).hasAntagDatum(Revolutionary) && lucky.getOrganLoss("brain") === 0, "nothing happens");
 
   // Sharp weapons don't knock anyone senseless
   const cut = human("Cut Carl");

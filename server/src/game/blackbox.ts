@@ -238,7 +238,7 @@ class BlackboxSubsystem extends Subsystem {
     if (!db.enabled) return;
     const row = {
       pod: T?.area.name ?? "", x: L.x, y: L.y, z: L.z, name: L.realName, ckey: L.ckey, job: L.mind.assignedRole ?? null, special: L.mind.specialRole ?? null,
-      lakey: L.lastAttacker ?? null, brute: L.getBruteLoss(), fire: L.getFireLoss(), brain: L.brainLoss || BRAIN_DAMAGE_DEATH, oxy: L.oxyLoss, tox: L.toxLoss,
+      lakey: L.lastAttacker ?? null, brute: L.getBruteLoss(), fire: L.getFireLoss(), brain: L.getOrganLoss("brain") || BRAIN_DAMAGE_DEATH, oxy: L.oxyLoss, tox: L.toxLoss,
       clone: L.cloneLoss, stamina: L.getStaminaLoss(), lastWords: L.lastWords || null,
     };
     void import("./ticker").then(({ SSticker }) => db.logDeath({ roundId: SSticker.roundId, ...row }));

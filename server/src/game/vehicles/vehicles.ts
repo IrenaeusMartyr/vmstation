@@ -473,7 +473,7 @@ export class Scooter extends RiddenVehicle {
     h.paralyze(paralyze);
     h.adjustStaminaLoss(stamina);
     const head = h instanceof Human ? h.slots.head : null;
-    if (!head || !(head.isType("/obj/item/clothing/head/helmet") || head.isType("/obj/item/clothing/head/hardhat"))) h.adjustBrainLoss?.(brain);
+    if (!head || !(head.isType("/obj/item/clothing/head/helmet") || head.isType("/obj/item/clothing/head/hardhat"))) h.adjustOrganLoss("brain", brain);
     this.visibleMessage(`<span class='danger'>${e(this.name)} crashes into ${e(a.name)}, sending ${e(h.name)} flying!</span>`);
     this.playSound("sound/effects/bang.ogg", 50, true);
   }

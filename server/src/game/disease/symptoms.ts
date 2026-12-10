@@ -46,10 +46,6 @@ function overallDamage(M: Living, brute: number, burn: number) {
     M.adjustFireLoss(burn);
   }
 }
-/** adjustOrganLoss(ORGAN_SLOT_BRAIN, amount, maximum) */
-function brainDamage(M: Living, amount: number, maximum = 200) {
-  M.adjustBrainLoss(Math.min(amount, Math.max(0, maximum - M.brainLoss)));
-}
 const addReagents = (M: Living, list: Record<string, number>) => {
   const r = (M as Living & { reagents?: { add(p: string, n: number): number } }).reagents;
   if (r) for (const [p, n] of Object.entries(list)) r.add(p, n);
@@ -129,7 +125,7 @@ class Asphyxiation extends Symptom {
         M.visibleMessage(`<span class='warning'>${e(M.name)} stops breathing, as if their lungs have totally collapsed!</span>`);
         const dmg = rand(25, 35) * this.power;
         M.adjustOxyLoss(dmg);
-        brainDamage(M, dmg / 2);
+        M.adjustOrganLoss("brain", dmg / 2);
       }
     }
     return true;
@@ -154,7 +150,7 @@ class Confusion extends Symptom {
     } else {
       M.toChat("<span class='userdanger'>You can't think straight!</span>");
       M.confused = Math.min(100 * this.power, M.confused + 8);
-      if (this.brainDamage) brainDamage(M, 3 * this.power, 80);
+      if (this.brainDamage) M.adjustOrganLoss("brain", 3 * this.power, 80);
     }
     return true;
   }
@@ -1074,7 +1070,7 @@ class MindRestoration extends Symptom {
       M.hallucination = Math.max(0, M.hallucination - 10);
     }
     if (A.stage >= 5) {
-      M.adjustBrainLoss(-3);
+      M.adjustOrganLoss("brain", -3);
       if (this.traumaHealMild && M instanceof Human && prob(10)) cureTraumaType(M, "/datum/brain_trauma", this.traumaHealSevere ? TRAUMA_RESILIENCE_LOBOTOMY : TRAUMA_RESILIENCE_BASIC);
     }
     return true;

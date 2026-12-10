@@ -16,7 +16,7 @@ import { Machinery, NOPOWER, BROKEN, MAINT } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
 import { Silicon } from "../mobs/silicon";
-import { getOrganLoss, getOrgan, organs, Brain, type Organ } from "./organs";
+import { getOrgan, organs, Brain, type Organ } from "./organs";
 import { traumasOf, TRAUMA_RESILIENCE_SURGERY, TRAUMA_RESILIENCE_LOBOTOMY, TRAUMA_RESILIENCE_MAGIC, TRAUMA_RESILIENCE_ABSOLUTE } from "./traumas";
 import { undergoingCardiacArrest } from "./internal_organs/heart";
 import { DEFIB_TIME_LIMIT } from "./defib";
@@ -112,7 +112,7 @@ export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, ad
     }
     if (M instanceof Human && M.quirks.length) say(`\t<span class='info'>Subject has the following physiological traits: ${M.quirks.join(", ")}.</span>`);
   }
-  if (advanced) say(`\t<span class='info'>Brain Activity Level: ${dmNum((200 - (M instanceof Carbon ? getOrganLoss(M, "brain") : 0)) / 2)}%.</span>`);
+  if (advanced) say(`\t<span class='info'>Brain Activity Level: ${dmNum((200 - (M instanceof Carbon ? M.getOrganLoss("brain") : 0)) / 2)}%.</span>`);
   if (M.radiation) {
     say("\t<span class='alert'>Subject is irradiated.</span>");
     if (advanced) say(`\t<span class='info'>Radiation Level: ${dmNum(M.radiation)}%.</span>`);
@@ -183,7 +183,7 @@ export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, ad
     const failed: string[] = [], major: string[] = [], minor: string[] = [];
     for (const organ of organs(M)) {
       // the brain's damage is kept on the mob
-      const damage = organ instanceof Brain ? M.brainLoss : organ.damage;
+      const damage = organ instanceof Brain ? M.getOrganLoss("brain") : organ.damage;
       if (organ.failing) failed.push(organ.name);
       else if (damage > organ.highThreshold) major.push(organ.name);
       else if (damage > organ.lowThreshold) minor.push(organ.name);
@@ -484,7 +484,7 @@ export class Sleeper extends Machinery implements UIHost {
         ? {
             name: o.name, stat, statstate, health: o.health, maxHealth: o.maxHealth, minHealth: HEALTH_THRESHOLD_DEAD,
             bruteLoss: o.getBruteLoss(), oxyLoss: o.oxyLoss, toxLoss: o.toxLoss, fireLoss: o.getFireLoss(), cloneLoss: o.getCloneLoss(),
-            brainLoss: o instanceof Carbon ? getOrganLoss(o, "brain") : 0,
+            brainLoss: o instanceof Carbon ? o.getOrganLoss("brain") : 0,
             reagents: o instanceof Carbon ? o.reagents.list.map((r) => ({ name: reagentName(r.type), volume: r.volume })) : [],
           }
         : {},

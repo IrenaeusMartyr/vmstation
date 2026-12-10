@@ -10,7 +10,7 @@ import { Reagent, ReagentMethod, REM, REAGENTS_METABOLISM, registerReagent, type
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { healBodypartDamage, getBodypart, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODYPART_ORGANIC } from "../mobs/bodyparts";
-import { adjustOrganLoss, organs } from "../medical/organs";
+import { organs } from "../medical/organs";
 import { canHeartattack, undergoingCardiacArrest, setHeartattack } from "../medical/internal_organs/heart";
 import { hasDNA, randmuti, easyRandmut, updateappearance, domutcheck } from "../genetics/dna";
 import { POSITIVE, NEGATIVE, MINOR_NEGATIVE } from "../genetics/mutation";
@@ -449,7 +449,7 @@ class FentanylReagent extends ToxinReagent {
   override type = "/datum/reagent/toxin/fentanyl";
 
   override onMobLife(M: Carbon): void {
-    adjustOrganLoss(M, "brain", 3 * REM, 150);
+    M.adjustOrganLoss("brain", 3 * REM, 150);
     if (M.toxLoss <= 60) {
       M.adjustToxLoss(1 * REM, false);
     }

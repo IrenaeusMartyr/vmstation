@@ -24,7 +24,7 @@ import { Silicon } from "../mobs/silicon";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pick, rand, capitalize } from "../util";
-import { Organ, organs, getOrgan, insertOrgan, removeOrgan, setOrganLoss, adjustOrganLoss, getOrganLoss } from "./organs";
+import { Organ, organs, getOrgan, insertOrgan, removeOrgan } from "./organs";
 import { SSresearch, TECHWEB_POINT_TYPE_GENERIC } from "../research/techweb";
 import { Slime } from "../mobs/slime";
 import { dismember } from "../mobs/limbs";
@@ -543,14 +543,14 @@ registerStep("/datum/surgery_step/fix_brain", {
   success: (_s, user, target) => {
     displayResults(user, target, `<span class='notice'>You succeed in fixing ${e(target.name)}'s brain.</span>`, `${e(user.name)} successfully fixes ${e(target.name)}'s brain!`, `${e(user.name)} completes the surgery on ${e(target.name)}'s brain.`);
     unbrainwash(target);
-    setOrganLoss(target as Human, "brain", getOrganLoss(target as Human, "brain") - 60);
+    (target as Human).setOrganLoss("brain", (target as Human).getOrganLoss("brain") - 60);
     if (target instanceof Human) cureAllTraumas(target, TRAUMA_RESILIENCE_SURGERY);
     return true;
   },
   failure: (_s, user, target) => {
     if (hasBrain(target)) {
       displayResults(user, target, "<span class='warning'>You screw up, causing more damage!</span>", `<span class='warning'>${e(user.name)} screws up, causing brain damage!</span>`, `${e(user.name)} completes the surgery on ${e(target.name)}'s brain.`);
-      adjustOrganLoss(target as Human, "brain", 60);
+      (target as Human).adjustOrganLoss("brain", 60);
       if (target instanceof Human) gainTraumaType(target, "/datum/brain_trauma/severe", TRAUMA_RESILIENCE_LOBOTOMY);
     } else user.visibleMessage(`<span class='warning'>${e(user.name)} suddenly notices that the brain ${they(user)} ${genderOf(user) === "plural" ? "were" : "was"} working on is not there anymore.`, "<span class='warning'>You suddenly notice that the brain you were working on is not there anymore.</span>");
     return false;
@@ -630,7 +630,7 @@ registerStep("/datum/surgery_step/incise_heart", {
     if (target instanceof Human) {
       displayResults(user, target, "<span class='warning'>You screw up, cutting too deeply into the heart!</span>", `<span class='warning'>${e(user.name)} screws up, causing blood to spurt out of ${e(target.name)}'s chest!</span>`, `<span class='warning'>${e(user.name)} screws up, causing blood to spurt out of ${e(target.name)}'s chest!</span>`);
       target.bleedRate += 20;
-      adjustOrganLoss(target, "heart", 10);
+      target.adjustOrganLoss("heart", 10);
       target.adjustBruteLoss(10);
     }
     return false;
@@ -639,7 +639,7 @@ registerStep("/datum/surgery_step/incise_heart", {
 registerStep("/datum/surgery_step/coronary_bypass", {
   preop: (_s, user, target) => displayResults(user, target, `<span class='notice'>You begin to graft a bypass onto ${e(target.name)}'s heart...</span>`, `${e(user.name)} begins to graft something onto ${e(target.name)}'s heart!`, `${e(user.name)} begins to graft something onto ${e(target.name)}'s heart!`),
   success: (_s, user, target) => {
-    setOrganLoss(target as Human, "heart", 60);
+    (target as Human).setOrganLoss("heart", 60);
     const heart = getOrgan(target as Human, "heart");
     if (heart) heart.operated = true;
     displayResults(user, target, `<span class='notice'>You successfully graft a bypass onto ${e(target.name)}'s heart.</span>`, `${e(user.name)} finishes grafting something onto ${e(target.name)}'s heart.`, `${e(user.name)} finishes grafting something onto ${e(target.name)}'s heart.`);
@@ -648,7 +648,7 @@ registerStep("/datum/surgery_step/coronary_bypass", {
   failure: (_s, user, target) => {
     if (target instanceof Human) {
       displayResults(user, target, "<span class='warning'>You screw up in attaching the graft, and it tears off, tearing part of the heart!</span>", `<span class='warning'>${e(user.name)} screws up, causing blood to spurt out of ${e(target.name)}'s chest profusely!</span>`, `<span class='warning'>${e(user.name)} screws up, causing blood to spurt out of ${e(target.name)}'s chest profusely!</span>`);
-      adjustOrganLoss(target, "heart", 20);
+      target.adjustOrganLoss("heart", 20);
       target.bleedRate += 30;
     }
     return false;
@@ -731,13 +731,13 @@ registerStep("/datum/surgery_step/fix_eyes", {
     world.events.emit("eyesFixed", target);
     target.eyeBlind = 0;
     target.eyeBlurry = Math.max(target.eyeBlurry, 35);
-    setOrganLoss(target as Human, "eye_sight", 0);
+    (target as Human).setOrganLoss("eye_sight", 0);
     return true;
   },
   failure: (_s, user, target) => {
     if (hasBrain(target)) {
       displayResults(user, target, `<span class='warning'>You accidentally stab ${e(target.name)} right in the brain!</span>`, `<span class='warning'>${e(user.name)} accidentally stabs ${e(target.name)} right in the brain!</span>`, `<span class='warning'>${e(user.name)} accidentally stabs ${e(target.name)} right in the brain!</span>`);
-      adjustOrganLoss(target as Human, "brain", 70);
+      (target as Human).adjustOrganLoss("brain", 70);
     } else displayResults(user, target, `<span class='warning'>You accidentally stab ${e(target.name)} right in the brain! Or would have, if ${e(target.name)} had a brain.</span>`, `<span class='warning'>${e(user.name)} accidentally stabs ${e(target.name)} right in the brain! Or would have, if ${e(target.name)} had a brain.</span>`, `<span class='warning'>${e(user.name)} accidentally stabs ${e(target.name)} right in the brain!</span>`);
     return false;
   },
@@ -904,7 +904,7 @@ registerStep("/datum/surgery_step/lobectomy", {
     if (target instanceof Human) {
       const lungs = getOrgan(target, "lungs");
       if (lungs) lungs.operated = true;
-      setOrganLoss(target, "lungs", 60);
+      target.setOrganLoss("lungs", 60);
       displayResults(user, target, `<span class='notice'>You successfully excise ${e(target.name)}'s most damaged lobe.</span>`, `Successfully removes a piece of ${e(target.name)}'s lungs.`, "");
     }
     return true;
@@ -913,7 +913,7 @@ registerStep("/datum/surgery_step/lobectomy", {
     if (target instanceof Human) {
       displayResults(user, target, `<span class='warning'>You screw up, failing to excise ${e(target.name)}'s damaged lobe!</span>`, `<span class='warning'>${e(user.name)} screws up!</span>`, `<span class='warning'>${e(user.name)} screws up!</span>`);
       target.losebreath += 4;
-      adjustOrganLoss(target, "lungs", 10);
+      target.adjustOrganLoss("lungs", 10);
     }
     return false;
   },
@@ -1154,7 +1154,7 @@ registerStep("/datum/surgery_step/brainwash", {
   failure: (_s, user, target) => {
     if (hasBrain(target)) {
       displayResults(user, target, "<span class='warning'>You screw up, bruising the brain tissue!</span>", `<span class='warning'>${e(user.name)} screws up, causing brain damage!</span>`, `${e(user.name)} completes the surgery on ${e(target.name)}'s brain.`);
-      adjustOrganLoss(target as Human, "brain", 40);
+      (target as Human).adjustOrganLoss("brain", 40);
     } else user.visibleMessage(`<span class='warning'>${e(user.name)} suddenly notices that the brain ${they(user)} ${genderOf(user) === "plural" ? "were" : "was"} working on is not there anymore.`, "<span class='warning'>You suddenly notice that the brain you were working on is not there anymore.</span>");
     return false;
   },
@@ -1180,7 +1180,7 @@ registerStep("/datum/surgery_step/lobotomize", {
     const B = getOrgan(target as Human, "brain");
     if (B) {
       displayResults(user, target, "<span class='warning'>You remove the wrong part, causing more damage!</span>", `${e(user.name)} successfully lobotomizes ${e(target.name)}!`, `${e(user.name)} completes the surgery on ${e(target.name)}'s brain.`);
-      adjustOrganLoss(target as Human, "brain", 80);
+      (target as Human).adjustOrganLoss("brain", 80);
       lobotomyTrauma(target, rand(1, 3));
     } else user.visibleMessage(`<span class='warning'>${e(user.name)} suddenly notices that the brain ${they(user)} ${genderOf(user) === "plural" ? "were" : "was"} working on is not there anymore.`, "<span class='warning'>You suddenly notice that the brain you were working on is not there anymore.</span>");
     return false;
@@ -1250,7 +1250,7 @@ registerStep("/datum/surgery_step/revive", {
     if (target.revive()) {
       target.visibleMessage(`...${e(target.name)} wakes up, alive and aware!`);
       target.emote("gasp");
-      adjustOrganLoss(target as Human, "brain", 50, 199);
+      (target as Human).adjustOrganLoss("brain", 50, 199);
       return true;
     }
     target.visibleMessage(`...${they(target)} convulses, then lies still.`);
@@ -1259,7 +1259,7 @@ registerStep("/datum/surgery_step/revive", {
   failure: (_s, user, target, _zone, tool) => {
     displayResults(user, target, `<span class='notice'>You shock ${e(target.name)}'s brain with ${e(tool?.name ?? "")}, but ${they(target)} doesn't react.</span>`, `${e(user.name)} send a powerful shock to ${e(target.name)}'s brain with ${e(tool?.name ?? "")}, but ${they(target)} doesn't react.`, `${e(user.name)} send a powerful shock to ${e(target.name)}'s brain with ${e(tool?.name ?? "")}, but ${they(target)} doesn't react.`);
     target.getTurf()?.playSound("sound/magic/lightningbolt.ogg", 50, true);
-    adjustOrganLoss(target as Human, "brain", 15, 180);
+    (target as Human).adjustOrganLoss("brain", 15, 180);
     return false;
   },
 });

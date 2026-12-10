@@ -237,7 +237,7 @@ export class Lungs extends Organ {
     if (bzPp > this.BZTripBallsMin) {
       H.hallucination += 10;
       H.reagents.add("/datum/reagent/bz_metabolites", 5);
-      if (prob(33)) H.adjustBrainLoss(Math.min(3, Math.max(0, 150 - H.brainLoss)));
+      if (prob(33)) H.adjustOrganLoss("brain", 3, 150);
     } else if (bzPp > 0.01) {
       H.hallucination += 5;
       H.reagents.add("/datum/reagent/bz_metabolites", 1);

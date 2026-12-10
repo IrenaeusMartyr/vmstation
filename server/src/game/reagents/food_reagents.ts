@@ -12,7 +12,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Monkey } from "../mobs/monkey";
 import { Slime } from "../mobs/slime";
 import { healBodypartDamage, type BodypartOwner } from "../mobs/bodyparts";
-import { adjustOrganLoss, getOrgan } from "../medical/organs";
+import { getOrgan } from "../medical/organs";
 import { surgeriesOf } from "../medical/surgery";
 import { etherealStomach, isEthereal } from "../mobs/ethereal_charge";
 import { hasBane, disruptSpells } from "../antag/devil";
@@ -627,7 +627,7 @@ class EntpolyReagent extends ConsumableReagent {
     }
     if (prob(20)) {
       M.losebreath += 4;
-      adjustOrganLoss(M, "brain", 2 * REM, 150);
+      M.adjustOrganLoss("brain", 2 * REM, 150);
       M.adjustToxLoss(3 * REM, false);
       M.adjustStaminaLoss(10 * REM, false);
       M.blurEyes(5);

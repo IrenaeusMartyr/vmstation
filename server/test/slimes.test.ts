@@ -54,7 +54,11 @@ test("slimes", async () => {
   baby.handleSpeech();
   assert.equal(baby.leader, h);
   assert.deepEqual(said, ["I follow..."]);
-  assert.equal(baby.speechBuffer, null);
+  assert.deepEqual(baby.speechBuffer, []);
+  // a slime nobody has talked to (the typetree's speech_buffer = list()) has nothing to answer
+  const quiet = world.spawn<any>("/mob/living/simple_animal/slime", t);
+  assert.deepEqual(quiet.speechBuffer, []);
+  assert.doesNotThrow(() => quiet.handleSpeech());
 
   // the slime's own actions: Feed, plus Evolve until it's grown; the button only works once it's grown
   const ids = () => baby.actions.map((a: any) => a.name);

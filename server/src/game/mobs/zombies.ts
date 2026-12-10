@@ -138,7 +138,7 @@ export class ZombieHand extends Item {
     user.adjustToxLoss(-hp);
     user.adjustFireLoss(-hp);
     user.adjustCloneLoss(-hp);
-    world.events.emit("adjustOrganLoss", user, "brain", -hp);
+    user.adjustOrganLoss("brain", -hp);
     if (user instanceof Human) user.nutrition = Math.min(user.nutrition + hp, 550);
   }
 }

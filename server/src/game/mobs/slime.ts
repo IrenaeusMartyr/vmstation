@@ -163,7 +163,7 @@ export class Slime extends SimpleAnimal {
   /** Friends: not considered targets for feeding; passed down after splitting */
   friends = new Map<Mob, number>();
   /** Last phrase said near it and person who said it */
-  speechBuffer: [Mob, string] | null = null;
+  speechBuffer: [Mob, string] | [] = [];
   /** To show its face */
   mood = "";
   /** So you can't shove a dozen mutators into a single slime */
@@ -907,9 +907,9 @@ export class Slime extends SimpleAnimal {
     // Speech understanding starts here
     let toSay = "";
     const f = (m: Mob | null) => (m ? this.friends.get(m) ?? 0 : 0);
-    if (this.speechBuffer) {
+    if (this.speechBuffer.length) {
       // Who said it, and what did they say?
-      const [who, phrase] = this.speechBuffer;
+      const [who, phrase] = this.speechBuffer as [Mob, string];
       // Talking to us
       if (phrase.includes(String(this.number)) || phrase.includes("slimes")) {
         if (phrase.includes("hello") || phrase.includes("hi")) toSay = pick(["Hello...", "Hi..."]);
@@ -998,7 +998,7 @@ export class Slime extends SimpleAnimal {
           } else toSay = "No... no listen";
         }
       }
-      this.speechBuffer = null;
+      this.speechBuffer = [];
     }
     // Speech starts here
     if (toSay) {

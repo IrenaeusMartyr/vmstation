@@ -9,7 +9,7 @@ import { Reagent, ReagentMethod, REM, REAGENTS_METABOLISM, registerReagent, type
 import { Living } from "../mobs/living";
 import { Carbon, Human, BLOOD_VOLUME_NORMAL } from "../mobs/human";
 import { healBodypartDamage } from "../mobs/bodyparts";
-import { adjustOrganLoss, getOrgan, getOrganLoss, organs } from "../medical/organs";
+import { getOrgan, organs } from "../medical/organs";
 import { moodOf, SANITY_NEUTRAL } from "../mood";
 import { EYE_DAMAGE } from "../medical/internal_organs/eyes";
 import { BODYTEMP_NORMAL, BODYTEMP_HEAT_DAMAGE_LIMIT, TEMPERATURE_DAMAGE_COEFFICIENT } from "../atmos/breathing";
@@ -924,7 +924,7 @@ class MannitolReagent extends MedicineReagent {
   override type = "/datum/reagent/medicine/mannitol";
 
   override onMobLife(C: Carbon): void {
-    adjustOrganLoss(C, "brain", -2 * REM);
+    C.adjustOrganLoss("brain", -2 * REM);
     super.onMobLife(C);
   }
 }
@@ -1152,7 +1152,7 @@ class SyndicateNanitesReagent extends MedicineReagent {
     M.adjustFireLoss(-5 * REM, false);
     M.adjustOxyLoss(-15, false);
     M.adjustToxLoss(-5 * REM, false);
-    adjustOrganLoss(M, "brain", -15 * REM);
+    M.adjustOrganLoss("brain", -15 * REM);
     M.adjustCloneLoss(-3 * REM, false);
     super.onMobLife(M);
   }
@@ -1176,7 +1176,7 @@ class EarthsbloodReagent extends MedicineReagent {
     M.adjustFireLoss(-3 * REM, false);
     M.adjustOxyLoss(-15 * REM, false);
     M.adjustToxLoss(-3 * REM, false);
-    adjustOrganLoss(M, "brain", 2 * REM, 150); // This does, after all, come from ambrosia, and the most powerful ambrosia in existence, at that!
+    M.adjustOrganLoss("brain", 2 * REM, 150); // This does, after all, come from ambrosia, and the most powerful ambrosia in existence, at that!
     M.adjustCloneLoss(-1 * REM, false);
     M.adjustStaminaLoss(-30 * REM, false);
     M.jitteriness = Math.min(Math.max(0, M.jitteriness + 3), 30);
@@ -1208,7 +1208,7 @@ class HaloperidolReagent extends MedicineReagent {
       M.hallucination -= 5;
     }
     if (prob(20)) {
-      adjustOrganLoss(M, "brain", 1 * REM, 50);
+      M.adjustOrganLoss("brain", 1 * REM, 50);
     }
     M.adjustStaminaLoss(2.5 * REM, false);
     super.onMobLife(M);
@@ -1492,14 +1492,14 @@ class ThializidReagent extends MedicineReagent {
     const L = getOrgan(C, "liver");
     if (!L || L.failing) return;
     // The more damaged the liver, the worse it metabolizes
-    this.conversionAmount = transVolume * (Math.min(100 - getOrganLoss(C, "liver"), 80) / 100);
+    this.conversionAmount = transVolume * (Math.min(100 - C.getOrganLoss("liver"), 80) / 100);
     C.reagents.remove("/datum/reagent/medicine/thializid", this.conversionAmount);
     C.reagents.add("/datum/reagent/medicine/oxalizid", this.conversionAmount);
     super.onTransfer(A, method, transVolume);
   }
 
   override onMobLife(M: Carbon): void {
-    adjustOrganLoss(M, "liver", 0.8);
+    M.adjustOrganLoss("liver", 0.8);
     M.adjustToxLoss(-1 * REM, false);
     for (const R of M.reagents.list.filter((R) => R instanceof ToxinReagent)) {
       M.reagents.remove(R.type, 1);
@@ -1508,7 +1508,7 @@ class ThializidReagent extends MedicineReagent {
   }
 
   override overdoseProcess(M: Carbon): void {
-    adjustOrganLoss(M, "liver", 1.5);
+    M.adjustOrganLoss("liver", 1.5);
     M.adjustDisgust(3);
     M.reagents.add("/datum/reagent/medicine/oxalizid", 0.225 * REM);
     super.overdoseProcess(M);
@@ -1523,7 +1523,7 @@ class OxalizidReagent extends MedicineReagent {
   U: BrainTrauma | null = null;
 
   override onMobLife(M: Carbon): void {
-    adjustOrganLoss(M, "liver", 0.1);
+    M.adjustOrganLoss("liver", 0.1);
     M.adjustToxLoss(-1 * REM, false);
     for (const R of M.reagents.list.filter((R) => R instanceof ToxinReagent)) {
       M.reagents.remove(R.type, 1);
@@ -1545,7 +1545,7 @@ class OxalizidReagent extends MedicineReagent {
   }
 
   override overdoseProcess(M: Carbon): void {
-    adjustOrganLoss(M, "liver", 1.5);
+    M.adjustOrganLoss("liver", 1.5);
     M.adjustDisgust(3);
     super.overdoseProcess(M);
   }

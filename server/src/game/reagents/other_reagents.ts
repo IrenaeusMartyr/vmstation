@@ -20,7 +20,6 @@ import { Silicon } from "../mobs/silicon";
 import { isJelly } from "../mobs/jellypeople";
 import { takeBodypartDamage } from "../mobs/bodyparts";
 import { accessories } from "../mobs/appearance_data";
-import { adjustOrganLoss } from "../medical/organs";
 import { surgeriesOf } from "../medical/surgery";
 import { forceContractDisease, makeDisease } from "../disease/disease";
 import { adjustPlasma } from "../antag/xeno_organs";
@@ -208,7 +207,7 @@ class HellwaterReagent extends Reagent {
     M.igniteMob(); // Only problem with igniting people is currently the commonly availible fire suits make you immune to being on fire
     M.adjustToxLoss(1, false);
     M.adjustFireLoss(1, false); // Hence the other damages... ain't I a bastard?
-    adjustOrganLoss(M, "brain", 5, 150);
+    M.adjustOrganLoss("brain", 5, 150);
     this.holder?.remove(this.type, 1);
   }
 }
@@ -538,7 +537,7 @@ class MercuryReagent extends Reagent {
     if (prob(5)) {
       M.emote(pick(["twitch", "drool", "moan"]));
     }
-    adjustOrganLoss(M, "brain", 1);
+    M.adjustOrganLoss("brain", 1);
     super.onMobLife(M);
   }
 }
@@ -814,7 +813,7 @@ class ImpedrezeneReagent extends Reagent {
   override onMobLife(M: Carbon): void {
     M.jitteriness = Math.max(M.jitteriness - 5, 0);
     if (prob(80)) {
-      adjustOrganLoss(M, "brain", 2 * REM);
+      M.adjustOrganLoss("brain", 2 * REM);
     }
     if (prob(50)) {
       M.drowsyness = Math.max(M.drowsyness, 3);

@@ -438,7 +438,7 @@ export class CQC extends MartialArt {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} kicks ${escapeHtml(D.name)}'s head, knocking ${pThem(D)} out!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} kicks your head, knocking you out!</span>`);
       A.playSound("sound/weapons/genhit1.ogg", 50, true, -1);
       D.setSleeping(300);
-      D.adjustBrainLoss(Math.min(15, Math.max(0, 150 - D.brainLoss)));
+      D.adjustOrganLoss("brain", 15, 150);
       logc(A, D, "knocked out (Head kick)(CQC)");
     }
   }
@@ -925,7 +925,7 @@ export class PsychoticBrawl extends MartialArt {
         D.playSound("sound/weapons/punch1.ogg", 40, true, -1);
         D.applyDamage(rand(5, 10), A.species.attackType ?? "brute", "head");
         A.applyDamage(rand(5, 10), A.species.attackType ?? "brute", "head");
-        if (!D.slots.head?.isType("/obj/item/clothing/head/helmet") && !D.slots.head?.isType("/obj/item/clothing/head/hardhat")) D.adjustBrainLoss(5);
+        if (!D.slots.head?.isType("/obj/item/clothing/head/helmet") && !D.slots.head?.isType("/obj/item/clothing/head/hardhat")) D.adjustOrganLoss("brain", 5);
         A.stun(rand(10, 45));
         D.stun(rand(5, 30));
         break;

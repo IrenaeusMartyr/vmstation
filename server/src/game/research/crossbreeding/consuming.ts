@@ -10,7 +10,6 @@ import { world } from "../../../engine/world";
 import { isCentcomLevel } from "../../levels";
 import type { ReagentContainer } from "../../reagents/containers";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../../effects/teleport";
-import { adjustOrganLoss } from "../../medical/organs";
 import { Living } from "../../mobs/living";
 import { Carbon, Human } from "../../mobs/human";
 import { applyStatus } from "../../status_effects";
@@ -129,7 +128,7 @@ class PurpleCookie extends SlimeCookie {
     M.adjustToxLoss(-5, true, true); // To heal slimepeople.
     M.adjustOxyLoss(-5);
     M.adjustCloneLoss(-5);
-    if (M instanceof Carbon) adjustOrganLoss(M, "brain", -5);
+    if (M instanceof Carbon) M.adjustOrganLoss("brain", -5);
   }
 }
 

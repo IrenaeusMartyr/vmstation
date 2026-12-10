@@ -108,6 +108,18 @@ export enum CuffBreak {
   Instant = 2,
 }
 
+/** The parts of an internal organ a carbon reaches for (medical/organs.ts imports this module) */
+interface CarbonOrgan {
+  name: string;
+  slot: string;
+  damage: number;
+  lowThreshold: number;
+  failing: boolean;
+  brainDeath?: boolean;
+  applyDamage(d: number, maximum?: number): void;
+  setDamage(d: number): void;
+}
+
 export class Carbon extends Living {
   /** last_mind: the last mind to control this body, for blood-based cloning */
   lastMind: Mind | null = null;
@@ -123,10 +135,24 @@ export class Carbon extends Living {
   /** cpr_time: when someone last breathed into this body */
   cprTime = 1;
   /** internal_organs, set by medical/organs.ts (it imports us) */
-  static internalOrgans: ((C: Carbon) => readonly { name: string; slot: string; damage: number; lowThreshold: number; failing: boolean }[]) | null = null;
+  static internalOrgans: ((C: Carbon) => readonly CarbonOrgan[]) | null = null;
   /** getorganslot(): set by medical/organs.ts */
   getOrganSlot(slot: string) {
     return Carbon.internalOrgans?.(this).find((o) => o.slot === slot) ?? null;
+  }
+  /** adjustOrganLoss(): hurt the organ in a slot, if there is one and they aren't in godmode */
+  override adjustOrganLoss(slot: string, amount: number, maximum = 500) {
+    const O = this.getOrganSlot(slot);
+    if (O && !this.hasTrait(Trait.Godmode)) O.applyDamage(amount, maximum);
+  }
+  /** setOrganLoss(): set its damage, which can also set or clear its failing */
+  override setOrganLoss(slot: string, amount: number) {
+    const O = this.getOrganSlot(slot);
+    if (O && !this.hasTrait(Trait.Godmode)) O.setDamage(amount);
+  }
+  /** getOrganLoss(): the damage of the organ in a slot */
+  override getOrganLoss(slot: string) {
+    return this.getOrganSlot(slot)?.damage ?? 0;
   }
 
   /** resist_buckle(): restrained, it takes the cuffs' breakout time (a minute without) to get unbuckled */
@@ -624,6 +650,9 @@ export class Carbon extends Living {
   }
   /** fully_heal(): every limb mended; an admin heal grows back lost limbs too */
   override fullyHeal(admin = false) {
+    for (const O of Carbon.internalOrgans?.(this) ?? []) O.setDamage(0);
+    const B = this.getOrganSlot("brain");
+    if (B) B.brainDeath = false;
     if (admin) regenerateLimbs(this);
     for (const BP of this.bodyparts) BP.healDamage(Infinity, Infinity, Infinity, null, false);
     super.fullyHeal(admin);

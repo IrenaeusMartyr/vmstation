@@ -13,7 +13,7 @@ import { Liver } from "../medical/internal_organs/liver";
 import { canHeartattack, undergoingCardiacArrest, setHeartattack } from "../medical/internal_organs/heart";
 import { Paper, Book } from "../items/paperwork";
 import { surgeriesOf } from "../medical/surgery";
-import { adjustOrganLoss, getOrgan, removeOrgan } from "../medical/organs";
+import { getOrgan, removeOrgan } from "../medical/organs";
 import { gainTrauma, cureTrauma, TRAUMA_RESILIENCE_BASIC, TRAUMA_RESILIENCE_ABSOLUTE, type BrainTrauma } from "../medical/traumas";
 import { forceContractDisease, makeDisease } from "../disease/disease";
 import type { Living } from "../mobs/living";
@@ -691,7 +691,7 @@ class NeurotoxinReagent extends EthanolReagent {
   override onMobLife(M: Carbon): void {
     M.setDrugginess(50);
     M.dizziness += 2;
-    adjustOrganLoss(M, "brain", 1 * REM, 150);
+    M.adjustOrganLoss("brain", 1 * REM, 150);
     if (prob(20)) {
       M.adjustStaminaLoss(10);
       M.dropAllHeld();
@@ -704,7 +704,7 @@ class NeurotoxinReagent extends EthanolReagent {
         M.adjustStaminaLoss(10);
       }
       if (this.currentCycle > 30) {
-        adjustOrganLoss(M, "brain", 2 * REM);
+        M.adjustOrganLoss("brain", 2 * REM);
         if (this.currentCycle > 50 && prob(15)) {
           if (!undergoingCardiacArrest(M) && canHeartattack(M)) {
             setHeartattack(M, true);

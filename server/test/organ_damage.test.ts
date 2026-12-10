@@ -33,12 +33,12 @@ test("organ damage", async () => {
 
   // a failed heart stops
   const heart = O.getOrgan(h, "heart");
-  O.adjustOrganLoss(h, "heart", 100);
+  h.adjustOrganLoss("heart", 100);
   tick();
   assert.ok(heart.failing && heart.stopped, "heart attack");
 
   // eyes past their max go blind
-  O.adjustOrganLoss(h, "eye_sight", 50);
+  h.adjustOrganLoss("eye_sight", 50);
   tick();
   // become_blind(EYE_DAMAGE)
   assert.ok(h.isBlind() && h.blindSources.has("eye_damage"), "failed eyes are blind");
@@ -98,7 +98,7 @@ test("organ damage", async () => {
   assert.ok(heart.damage <= 60);
 
   const lungs = O.getOrgan(h, "lungs");
-  O.setOrganLoss(h, "lungs", 80);
+  h.setOrganLoss("lungs", 80);
   await run("Lobectomy", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/cautery"]);
   Math.random = realRandom;
   assert.ok(lungs.operated && lungs.damage <= 60, "lobe excised");

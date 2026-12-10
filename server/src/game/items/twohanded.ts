@@ -18,7 +18,6 @@ import { hotspotExpose } from "../atmos/air";
 import { addFingerprint, cleanAct, CLEAN_STRENGTH_BLOOD } from "../forensics";
 import { Carbon, Human } from "../mobs/human";
 import { Living, HEALTH_THRESHOLD_CRIT } from "../mobs/living";
-import { adjustOrganLoss } from "../medical/organs";
 import { takeBodypartDamage } from "../mobs/bodyparts";
 import { Trait } from "../../engine/traits";
 import { TwoHanded } from "./gear";
@@ -428,7 +427,7 @@ export class BoStaff extends TwoHanded {
       if (totalHealth <= HEALTH_THRESHOLD_CRIT && !H.stat) {
         H.visibleMessage(`<span class='warning'>${e(user.name)} delivers a heavy hit to ${e(H.name)}'s head, knocking ${pThem(H)} out cold!</span>`, `<span class='userdanger'>${e(user.name)} knocks you unconscious!</span>`);
         H.setSleeping(600);
-        adjustOrganLoss(H, "brain", 15, 150);
+        H.adjustOrganLoss("brain", 15, 150);
       }
     }
   }

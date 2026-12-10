@@ -227,7 +227,7 @@ const B: Record<string, Behaviour> = {
     onSpawn: (h) => { const b = spawnAt(h, "/obj/item/clothing/glasses/blindfold/white"); if (!h.equipToSlot(b, "glasses" as never)) h.putInHands(b); },
   },
   "Blood Deficiency": { onProcess: (h, _q, s) => { if (h.bloodVolume > 475 - 25) h.bloodVolume -= 0.275 * (s / 2); } },
-  "Brain Tumor": { onProcess: (h, _q, s) => h.adjustBrainLoss(0.2 * (s / 2)) },
+  "Brain Tumor": { onProcess: (h, _q, s) => h.adjustOrganLoss("brain", 0.2 * (s / 2)) },
   "Deaf": { onProcess: (h) => void (h.earDeaf = Math.max(h.earDeaf, 3)) },
   "Nearsighted": {
     onSpawn: (h) => { const g = spawnAt(h, "/obj/item/clothing/glasses/regular"); if (!h.equipToSlot(g, "glasses" as never)) h.putInHands(g); },

@@ -140,8 +140,6 @@ export class Living extends Mob {
   oxyLoss = 0;
   cloneLoss = 0;
   staminaLoss = 0;
-  /** Brain damage. Old school, before organs did it */
-  brainLoss = 0;
 
   // Status effects. All are ms timestamps of when they wear off
   stunnedUntil = 0;
@@ -357,11 +355,13 @@ export class Living extends Mob {
     if (update) this.updateStamina();
     return amount;
   }
-  adjustBrainLoss(amount: number) {
-    const prev = this.brainLoss;
-    this.brainLoss = Math.max(0, Math.min(200, this.brainLoss + amount));
-    // the brain organ rolls for traumas on new damage (game/medical/traumas.ts)
-    if (this.brainLoss > prev) world.events.emit("brainDamaged", this, prev, this.brainLoss);
+  /** adjustOrganLoss(): only carbons have organs to hurt */
+  adjustOrganLoss(_slot: string, _amount: number, _maximum?: number): void {}
+  /** setOrganLoss() */
+  setOrganLoss(_slot: string, _amount: number): void {}
+  /** getOrganLoss(): null in the original, so nothing */
+  getOrganLoss(_slot: string): number {
+    return 0;
   }
 
   /** The generic "hurt this mob" function. zone is used by humans */
@@ -376,7 +376,7 @@ export class Living extends Mob {
       case "oxy": this.adjustOxyLoss(dmg); break;
       case "clone": this.adjustCloneLoss(dmg); break;
       case "stamina": this.adjustStaminaLoss(dmg); break;
-      case "brain": this.adjustBrainLoss(dmg); break;
+      case "brain": this.adjustOrganLoss("brain", dmg); break;
     }
     // Per-limb bookkeeping (mobs/limbs.ts)
     world.events.emit("damageApplied", this, kind, dmg, zone);
@@ -386,7 +386,6 @@ export class Living extends Mob {
   /** Heals everything. admin heal, aheal etc */
   fullyHeal(admin = false) {
     this.bruteLoss = this.fireLoss = this.toxLoss = this.oxyLoss = this.cloneLoss = this.staminaLoss = 0;
-    this.brainLoss = 0;
     this.stunnedUntil = this.knockdownUntil = this.unconsciousUntil = this.paralyzedUntil = 0;
     this.fireStacks = 0;
     this.extinguish();

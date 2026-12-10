@@ -326,7 +326,7 @@ const SECRETS: Record<string, Secret> = {
       const h = pl.mob;
       if (!(h instanceof Human)) continue;
       h.toChat("<span class='boldannounce'>You suddenly feel stupid.</span>");
-      world.events.emit("adjustOrganLoss", h, "brain", 60, 80);
+      h.adjustOrganLoss("brain", 60, 80);
     }
     messageAdmins(`${p.ckey} made everybody retarded`);
   } },

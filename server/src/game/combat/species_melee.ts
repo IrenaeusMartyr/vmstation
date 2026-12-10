@@ -10,7 +10,6 @@ import { Human, HIT_APPENDS } from "../mobs/human";
 import { getBodypart, checkZone, BODYPART_ORGANIC, BODY_ZONE_HEAD, BODY_ZONE_CHEST } from "../mobs/bodyparts";
 import { addBloodDNA, bloodOf } from "../forensics";
 import { addSplatterFloor } from "../objects/cleanables";
-import { adjustOrganLoss } from "../medical/organs";
 import { gainTrauma } from "../medical/traumas";
 import { Revolutionary } from "../antag/revolution";
 import { prob } from "../util";
@@ -29,7 +28,7 @@ function blunt(I: Item): boolean {
 function headTrauma(H: Human, I: Item, user: Mob, armorBlock: number): void {
   if (!blunt(I) || armorBlock >= 50) return;
   if (prob(I.force)) {
-    adjustOrganLoss(H, "brain", 20);
+    H.adjustOrganLoss("brain", 20);
     if (H.stat === Stat.Conscious) {
       H.visibleMessage(`<span class='danger'>${e(H.name)} is knocked senseless!</span>`, "<span class='userdanger'>You're knocked senseless!</span>", undefined, H);
       H.confused = Math.max(H.confused, 20);
@@ -37,7 +36,7 @@ function headTrauma(H: Human, I: Item, user: Mob, armorBlock: number): void {
     }
     if (prob(10)) gainTrauma(H, "/datum/brain_trauma/mild/concussion");
   } else {
-    adjustOrganLoss(H, "brain", I.force * 0.2);
+    H.adjustOrganLoss("brain", I.force * 0.2);
   }
   if (H.mind && H.stat === Stat.Conscious && H !== user && prob(I.force + (100 - H.health) * 0.5)) {
     H.mind.hasAntagDatum(Revolutionary)?.removeRevolutionary(false, user);

@@ -92,8 +92,8 @@ const B: Record<string, Behaviour> = {
       for (const r of chems(p.host!)) if (r.type.startsWith("/datum/reagent/toxin")) (p.host as Carbon).reagents.remove(r.type, 1);
     },
   },
-  brain_heal: { check: (p) => p.host!.brainLoss > 0, active: (p) => p.host!.adjustBrainLoss(-1) },
-  brain_heal_advanced: { check: (p) => p.host!.brainLoss > 0, active: (p) => p.host!.adjustBrainLoss(-2) },
+  brain_heal: { check: (p) => p.host!.getOrganLoss("brain") > 0, active: (p) => p.host!.adjustOrganLoss("brain", -1) },
+  brain_heal_advanced: { check: (p) => p.host!.getOrganLoss("brain") > 0, active: (p) => p.host!.adjustOrganLoss("brain", -2) },
   blood_restoring: {
     check: (p) => p.host instanceof Human && p.host.bloodVolume < 475,
     active: (p) => void ((p.host as Human).bloodVolume += 2),
@@ -437,7 +437,7 @@ const B: Record<string, Behaviour> = {
       if (prob(1)) p.host!.toChat("<span class='warning'>You feel short of breath.</span>");
     },
   },
-  brain_decay: { active: (p) => p.host!.adjustBrainLoss(1) },
+  brain_decay: { active: (p) => p.host!.adjustOrganLoss("brain", 1) },
   brain_misfire: {
     active: (p) => {
       if (!prob(10)) return;

@@ -473,7 +473,7 @@ class Appendicitis extends Disease {
         }
         if (prob(3)) {
           chat(M, "<span class='warning'>You feel a stabbing pain in your abdomen!</span>");
-          world.events.emit("adjustOrganLoss", M, "appendix", 5);
+          M.adjustOrganLoss("appendix", 5);
           M.stun(rand(40, 60));
           M.adjustToxLoss(1);
         }
@@ -482,7 +482,7 @@ class Appendicitis extends Disease {
       case 3:
         if (prob(1)) {
           (M as Living & { vomit?(n: number): void }).vomit?.(95);
-          world.events.emit("adjustOrganLoss", M, "appendix", 15);
+          M.adjustOrganLoss("appendix", 15);
         }
         break;
     }
@@ -524,7 +524,7 @@ class Brainrot extends Disease {
     super.stageAct();
     const M = this.affectedMob;
     if (!M) return;
-    const brain = (n: number) => M.adjustBrainLoss(Math.min(n, Math.max(0, 170 - M.brainLoss)));
+    const brain = (n: number) => M.adjustOrganLoss("brain", n, 170);
     switch (this.stage) {
       case 2:
         if (prob(2)) M.emote("blink");
@@ -630,7 +630,7 @@ class Decloning extends Disease {
     const M = this.affectedMob;
     if (!M) return;
     if (M.stat === Stat.Dead) return this.cure();
-    const brain = (n: number) => M.adjustBrainLoss(Math.min(n, Math.max(0, 170 - M.brainLoss)));
+    const brain = (n: number) => M.adjustOrganLoss("brain", n, 170);
     switch (this.stage) {
       case 2:
         if (prob(2)) M.emote("itch");

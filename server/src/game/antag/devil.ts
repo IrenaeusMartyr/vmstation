@@ -1644,7 +1644,7 @@ export class CodexGigas extends Item {
         speed = 100;
         correctness = 100;
       }
-      const brain = (user as Human & { brainLoss?: number }).brainLoss ?? 0;
+      const brain = user.getOrganLoss("brain");
       correctness -= brain * 0.5;
       speed += brain * 3;
     }

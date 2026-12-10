@@ -1,17 +1,17 @@
 // Brain traumas (datums/brain_damage/brain_trauma.dm) and the trauma procs of the brain organ
 // (mob/living/brain/brain_item.dm) and the carbon (carbon/status_procs.dm). Brain damage is a way to get traumas: every
-// time it's dealt there's a chance of one, higher the worse the damage. Curing them is separate from healing the
+// time the brain finds itself worse off there's a chance of one, higher the worse the damage. Curing them is separate from healing the
 // damage: a resilience decides what does it (neurine, brain surgery, a lobotomy, magic, or nothing). Each
 // /datum/brain_trauma type is a class, its vars read from the typetree: traumas_mild.ts, traumas_severe.ts,
 // traumas_special.ts and traumas_magic.ts. This module stays light, as the quirks load it early.
 import { world } from "../../engine/world";
-import { Stat, type Mob } from "../../engine/mob";
+import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { jsonStrings } from "../strings";
-import { pick, prob } from "../util";
+import { pick } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { addHeardSpeechMarker } from "../hearing";
 import type { Brain } from "./organs";
@@ -45,12 +45,11 @@ const TRAUMA_LIMITS: Readonly<Record<TraumaResilience, number>> = {
 };
 
 export const BRAIN_TRAUMA = "/datum/brain_trauma";
-const BRAIN_TRAUMA_MILD = "/datum/brain_trauma/mild";
-const BRAIN_TRAUMA_SEVERE = "/datum/brain_trauma/severe";
-const BRAIN_TRAUMA_SPECIAL = "/datum/brain_trauma/special";
-const BRAIN_DAMAGE_MILD = 20;
-const BRAIN_DAMAGE_SEVERE = 100;
-const BRAIN_DAMAGE_DEATH = 200;
+export const BRAIN_TRAUMA_MILD = "/datum/brain_trauma/mild";
+export const BRAIN_TRAUMA_SEVERE = "/datum/brain_trauma/severe";
+export const BRAIN_TRAUMA_SPECIAL = "/datum/brain_trauma/special";
+export const BRAIN_DAMAGE_MILD = 20;
+export const BRAIN_DAMAGE_SEVERE = 100;
 /** TRAUMA_TRAIT: the source of the traits traumas give */
 export const TRAUMA_TRAIT = "trauma";
 /** BRAIN_DAMAGE_FILE */
@@ -219,12 +218,10 @@ function canGainTrauma(brain: Brain, type: string, resilience?: TraumaResilience
 }
 
 /**
- * gain_trauma(): a path is made new with the extra arguments; a trauma already made is taken as it is. The resilience
- * given is set after on_gain(), as in the original
+ * The brain's gain_trauma(): a path is made new with the extra arguments; a trauma already made is taken as it is. The
+ * resilience given is set after on_gain(), as in the original
  */
-export function gainTrauma(C: Carbon, trauma: string | BrainTrauma, resilience?: TraumaResilience, ...args: unknown[]): BrainTrauma | null {
-  const brain = brainOf(C);
-  if (!brain) return null;
+export function brainGainTrauma(brain: Brain, trauma: string | BrainTrauma, resilience?: TraumaResilience, ...args: unknown[]): BrainTrauma | null {
   if (!canGainTrauma(brain, typeof trauma === "string" ? trauma : trauma.type, resilience)) return null;
   const actual = typeof trauma === "string" ? newTrauma(trauma, ...args) : trauma;
   // We don't accept used traumas here
@@ -243,13 +240,23 @@ export function gainTrauma(C: Carbon, trauma: string | BrainTrauma, resilience?:
   return actual;
 }
 
-/** gain_trauma_type(): a random trauma under a branch, among those that can be gained randomly */
-export function gainTraumaType(C: Carbon, base = BRAIN_TRAUMA, resilience?: TraumaResilience) {
-  const brain = brainOf(C);
-  if (!brain) return null;
+/** The brain's gain_trauma_type(): a random trauma under a branch, among those that can be gained randomly */
+export function brainGainTraumaType(brain: Brain, base = BRAIN_TRAUMA, resilience?: TraumaResilience) {
   const possible = subtypesOf(base).filter((T) => canGainTrauma(brain, T, resilience) && resolvedVars(T).randomGain !== false);
   if (!possible.length) return null;
-  return gainTrauma(C, pick(possible), resilience);
+  return brainGainTrauma(brain, pick(possible), resilience);
+}
+
+/** The carbon's gain_trauma(): through its brain, if it has one */
+export function gainTrauma(C: Carbon, trauma: string | BrainTrauma, resilience?: TraumaResilience, ...args: unknown[]): BrainTrauma | null {
+  const brain = brainOf(C);
+  return brain ? brainGainTrauma(brain, trauma, resilience, ...args) : null;
+}
+
+/** The carbon's gain_trauma_type() */
+export function gainTraumaType(C: Carbon, base = BRAIN_TRAUMA, resilience?: TraumaResilience) {
+  const brain = brainOf(C);
+  return brain ? brainGainTraumaType(brain, base, resilience) : null;
 }
 
 /** qdel(trauma) */
@@ -280,31 +287,6 @@ export function brainDamageLine(key = "brain_damage"): string {
 }
 
 // ---- the hooks: the brain rolling for traumas, and the carbon's life, death, speech, hearing and hugs ----
-
-/**
- * brain/process(): new brain damage past the thresholds can cause a trauma, the chance growing with the damage. The
- * damage lives on the mob here (adjustBrainLoss), so the roll is made as it's dealt
- */
-world.events.on("brainDamaged", (m: Living, prev: number, damage: number) => {
-  if (!(m instanceof Carbon) || !brainOf(m)) return;
-  const delta = damage - prev;
-  if (damage > BRAIN_DAMAGE_MILD) {
-    // Base chance is the hit damage; for every point of damage past the threshold the chance is increased by 1%
-    if (prob(delta * (1 + Math.max(0, (damage - BRAIN_DAMAGE_MILD) / 100)))) gainTraumaType(m, BRAIN_TRAUMA_MILD);
-  }
-  if (damage > BRAIN_DAMAGE_SEVERE) {
-    if (prob(delta * (1 + Math.max(0, (damage - BRAIN_DAMAGE_SEVERE) / 100)))) {
-      if (prob(20)) gainTraumaType(m, BRAIN_TRAUMA_SPECIAL);
-      else gainTraumaType(m, BRAIN_TRAUMA_SEVERE);
-    }
-  }
-  // Conscious or soft-crit
-  if (m.stat === Stat.Conscious || m.stat === Stat.SoftCrit) {
-    if (prev < BRAIN_DAMAGE_MILD && damage >= BRAIN_DAMAGE_MILD) m.toChat("<span class='warning'>You feel lightheaded.</span>");
-    else if (prev < BRAIN_DAMAGE_SEVERE && damage >= BRAIN_DAMAGE_SEVERE) m.toChat("<span class='warning'>You feel less in control of your thoughts.</span>");
-    else if (prev < BRAIN_DAMAGE_DEATH - 20 && damage >= BRAIN_DAMAGE_DEATH - 20) m.toChat("<span class='warning'>You can feel your mind flickering on and off...</span>");
-  }
-});
 
 // COMSIG_MOB_SAY
 world.events.on("modifySpeech", (m: Mob, out: SpeechArgs) => {

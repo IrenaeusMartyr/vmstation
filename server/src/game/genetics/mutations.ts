@@ -1673,7 +1673,7 @@ function somethingHorribleMindmelt(H: Human) {
   eyes.remove?.(H);
   eyes.qdel();
   H.visibleMessage(`<span class='notice'>${e(H.name)} looks up and their eyes melt away!</span>`, "<span class>='userdanger'>I understand now.</span>");
-  H.addTimer(() => H.adjustBrainLoss(200), 20);
+  H.addTimer(() => H.adjustOrganLoss("brain", 200), 20);
 }
 
 // ---- transformation procs used by the genes (the rest of transformation.dm is ported with the transformations) ----

@@ -389,7 +389,7 @@ class MindshockGland extends Gland {
         case 2:
           H.toChat("<span class='warning'>You hear an annoying buzz in your head.</span>");
           H.confused += 15;
-          H.adjustBrainLoss(Math.min(10, Math.max(0, 160 - H.brainLoss)));
+          H.adjustOrganLoss("brain", 10, 160);
           break;
         case 3:
           H.hallucination += 60;

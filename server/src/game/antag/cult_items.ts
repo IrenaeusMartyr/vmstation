@@ -21,7 +21,6 @@ import { beam } from "../effects/beam";
 import { ReagentMethod, registerReagent } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
 import { FuelReagent } from "../reagents/other_reagents";
-import { adjustOrganLoss } from "../medical/organs";
 import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { security, priorityAnnounce } from "../announce";
 import { registerUI } from "../ui";
@@ -308,7 +307,7 @@ class UnholywaterReagent extends FuelReagent {
         M.bloodVolume += 3;
       }
     } else { // Will deal about 90 damage when 50 units are thrown
-      adjustOrganLoss(M, "brain", 3, 150);
+      M.adjustOrganLoss("brain", 3, 150);
       M.adjustToxLoss(2, false);
       M.adjustFireLoss(2, false);
       M.adjustOxyLoss(2, false);

@@ -13,7 +13,6 @@ import { Storage, equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { BODYPART_ORGANIC, BODYPART_ROBOTIC, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, getDamagedBodyparts, takeBodypartDamage } from "../mobs/bodyparts";
-import { adjustOrganLoss } from "../medical/organs";
 import { addAntiMagic } from "../combat/anti_magic";
 import { canRead } from "../spells/granters";
 import { getDNA, hasDNA } from "../genetics/dna";
@@ -184,7 +183,7 @@ export class Bible extends HollowBook {
         smack = false;
       } else if (M instanceof Carbon) {
         if (!(M as Carbon & { slots?: Record<string, Item | null | undefined> }).slots?.head?.isType("/obj/item/clothing/head/helmet")) {
-          adjustOrganLoss(M, "brain", 5, 60);
+          M.adjustOrganLoss("brain", 5, 60);
           M.toChat("<span class='danger'>You feel dumber.</span>");
         }
       }
@@ -352,7 +351,7 @@ function bookNameFor(newReligion: string, H: Human, B: Bible): string {
     case "lampism":
       return "Fluorescent Incandescence";
     case "lol": case "wtf": case "gay": case "penis": case "ass": case "poo": case "badmin": case "shitmin": case "deadmin": case "cock": case "cocks": case "meme": case "memes":
-      adjustOrganLoss(H, "brain", 100);
+      H.adjustOrganLoss("brain", 100);
       return pick(["Woodys Got Wood: The Aftermath", "War of the Cocks", "Sweet Bro and Hella Jef: Expanded Edition", "F.A.T.A.L. Rulebook"]);
     case "monkeyism": case "apism": case "gorillism": case "primatism":
       return pick(["Going Bananas", "Bananas Out For Harambe"]);

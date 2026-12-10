@@ -103,7 +103,7 @@ export function drunkEffects(m: Carbon): void {
     if (prob(5) && !m.stat) m.toChat("<span class='warning'>Maybe you should lie down for a bit...</span>");
   }
   if (d >= 91) {
-    m.adjustBrainLoss(0.4);
+    m.adjustOrganLoss("brain", 0.4);
     if (prob(20) && !m.stat) m.unconscious(rand(40, 100));
   }
   if (d >= 101) m.adjustToxLoss(2);

@@ -3,7 +3,6 @@
 // typetree. Each living mob with a mood sums its events into a mood level 1-9; sanity drifts toward
 // what the mood allows, and low sanity slows you and brings crit closer. Click the mood icon to read it.
 import { etherealCharge } from "./mobs/ethereal_charge";
-import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { escapeHtml } from "../engine/atom";

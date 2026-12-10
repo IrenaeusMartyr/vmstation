@@ -21,13 +21,30 @@ test("brain traumas", async () => {
     return h;
   };
   const h = mk();
-  // Heavy brain damage rolls traumas
+  // Brain damage is the brain's: the brain takes it, and gambles for traumas when it next processes
   const rnd = Math.random;
+  h.adjustOrganLoss("brain", 150);
+  assert.equal((getOrgan(h, "brain") as any).damage, 150);
+  assert.equal(h.getOrganLoss("brain"), 150);
+  assert.equal(T.traumasOf(h).length, 0, "nothing until the brain processes");
   Math.random = () => 0;
-  h.adjustBrainLoss(150);
+  (getOrgan(h, "brain") as any).process();
   Math.random = rnd;
   assert.ok(T.traumasOf(h).length >= 2, "a mild one and a severe or special one");
   assert.ok(h.chat.some((m: string) => m.includes("You feel lightheaded")), "the warning as it crosses the threshold");
+  // No worse than before: no gamble, and no warning again
+  h.chat.length = 0;
+  const before = T.traumasOf(h).length;
+  Math.random = () => 0;
+  (getOrgan(h, "brain") as any).process();
+  Math.random = rnd;
+  assert.equal(T.traumasOf(h).length, before);
+  assert.equal(h.chat.length, 0);
+  // Godmode keeps the brain whole
+  h.traits.add("godmode");
+  h.adjustOrganLoss("brain", 10);
+  h.traits.delete("godmode");
+  assert.equal(h.getOrganLoss("brain"), 150);
   // Brain surgery cures severe ones and below
   T.cureAllTraumas(h, T.TraumaResilience.Surgery);
   assert.ok(T.traumasOf(h).every((x) => x.resilience > 2));
@@ -55,7 +72,10 @@ test("brain traumas", async () => {
   brain.remove(h);
   assert.ok(!h.hasTrait("pacifism") && T.traumasOf(h).length === 0, "the traumas left with it");
   assert.ok(!h.chat.some((m: string) => m.includes("no longer feel compelled")), "silently");
+  assert.equal(h.getOrganLoss("brain"), 0, "no brain, no brain damage");
+  assert.equal(brain.damage, 150, "the damage went with it");
   brain.insert(h);
+  assert.equal(h.getOrganLoss("brain"), 150);
   assert.equal(T.traumasOf(h).length, count);
   assert.ok(h.hasTrait("pacifism") && h.chat.some((m: string) => m.includes("You feel oddly peaceful")), "back, with the gain text");
 

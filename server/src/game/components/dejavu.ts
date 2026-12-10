@@ -10,7 +10,6 @@ import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { SimpleAnimal } from "../mobs/simple";
 import { Bodypart, getBodypart } from "../mobs/bodyparts";
-import { getOrganLoss, setOrganLoss } from "../medical/organs";
 
 const DEJAVU_REWIND_INTERVAL = 100;
 
@@ -84,7 +83,7 @@ class Dejavu {
       this.cloneLoss = parent.cloneLoss;
       this.toxLoss = parent.toxLoss;
       this.oxyLoss = parent.oxyLoss;
-      this.brainLoss = parent instanceof Carbon ? getOrganLoss(parent, "brain") : 0;
+      this.brainLoss = parent instanceof Carbon ? parent.getOrganLoss("brain") : 0;
     }
     if (parent instanceof Carbon) this.savedBodyparts = saveBodyparts(parent);
     else if (parent instanceof SimpleAnimal) this.bruteLoss = parent.bruteLoss;
@@ -102,7 +101,7 @@ class Dejavu {
       parent.setCloneLoss(this.cloneLoss);
       parent.setToxLoss(this.toxLoss);
       parent.setOxyLoss(this.oxyLoss);
-      if (parent instanceof Carbon) setOrganLoss(parent, "brain", this.brainLoss);
+      if (parent instanceof Carbon) parent.setOrganLoss("brain", this.brainLoss);
     }
 
     if (parent instanceof Carbon) {

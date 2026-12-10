@@ -8,7 +8,6 @@ import { Reagent, REM, REAGENTS_METABOLISM, registerReagent, type ReagentMob } f
 import type { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { BODYPART_ORGANIC } from "../mobs/bodyparts";
-import { adjustOrganLoss } from "../medical/organs";
 import { gainTrauma, cureTrauma, TRAUMA_RESILIENCE_ABSOLUTE, type BrainTrauma } from "../medical/traumas";
 import { moodOf, SANITY_DISTURBED, SANITY_UNSTABLE, SANITY_CRAZY, SANITY_INSANE } from "../mood";
 import { Space } from "../turfs/turfs";
@@ -113,14 +112,14 @@ class CrankReagent extends DrugReagent {
   }
 
   override overdoseProcess(M: Carbon): void {
-    adjustOrganLoss(M, "brain", 2 * REM);
+    M.adjustOrganLoss("brain", 2 * REM);
     M.adjustToxLoss(2 * REM, false);
     M.adjustBruteLoss(2 * REM, false, false, BODYPART_ORGANIC);
     super.overdoseProcess(M);
   }
 
   override addictionActStage1(M: Carbon): void {
-    adjustOrganLoss(M, "brain", 5 * REM);
+    M.adjustOrganLoss("brain", 5 * REM);
     super.addictionActStage1(M);
   }
 
@@ -135,7 +134,7 @@ class CrankReagent extends DrugReagent {
   }
 
   override addictionActStage4(M: Carbon): void {
-    adjustOrganLoss(M, "brain", 3 * REM);
+    M.adjustOrganLoss("brain", 3 * REM);
     M.adjustToxLoss(5 * REM, false);
     M.adjustBruteLoss(5 * REM, false);
     super.addictionActStage4(M);
@@ -157,13 +156,13 @@ class KrokodilReagent extends DrugReagent {
   }
 
   override overdoseProcess(M: Carbon): void {
-    adjustOrganLoss(M, "brain", 0.25 * REM);
+    M.adjustOrganLoss("brain", 0.25 * REM);
     M.adjustToxLoss(0.25 * REM, false);
     super.overdoseProcess(M);
   }
 
   override addictionActStage1(M: Carbon): void {
-    adjustOrganLoss(M, "brain", 2 * REM);
+    M.adjustOrganLoss("brain", 2 * REM);
     M.adjustToxLoss(2 * REM, false);
     super.addictionActStage1(M);
   }
@@ -226,7 +225,7 @@ class MethamphetamineReagent extends DrugReagent {
     M.adjustImmobilized(-40);
     M.adjustStaminaLoss(-2, false);
     M.jitter(2);
-    adjustOrganLoss(M, "brain", rand(1, 4));
+    M.adjustOrganLoss("brain", rand(1, 4));
     if (prob(5)) {
       M.emote(pick(["twitch", "shiver"]));
     }
@@ -244,7 +243,7 @@ class MethamphetamineReagent extends DrugReagent {
     }
     super.overdoseProcess(M);
     M.adjustToxLoss(1, false);
-    adjustOrganLoss(M, "brain", pick([0.5, 0.6, 0.7, 0.8, 0.9, 1]));
+    M.adjustOrganLoss("brain", pick([0.5, 0.6, 0.7, 0.8, 0.9, 1]));
   }
 
   override addictionActStage1(M: Carbon): void {
@@ -319,7 +318,7 @@ class BathSaltsReagent extends DrugReagent {
     }
     world.events.emit("moodEvent", M, "salted", "stimulant_heavy", this.name);
     M.adjustStaminaLoss(-5, false);
-    adjustOrganLoss(M, "brain", 4);
+    M.adjustOrganLoss("brain", 4);
     M.hallucination += 5;
     stumble(M, 2);
     super.onMobLife(M);
@@ -341,7 +340,7 @@ class BathSaltsReagent extends DrugReagent {
     M.hallucination += 10;
     stumble(M, 8);
     M.jitter(5);
-    adjustOrganLoss(M, "brain", 10);
+    M.adjustOrganLoss("brain", 10);
     if (prob(20)) {
       M.emote(pick(["twitch", "drool", "moan"]));
     }
@@ -353,7 +352,7 @@ class BathSaltsReagent extends DrugReagent {
     stumble(M, 8);
     M.jitter(10);
     M.dizzy(10);
-    adjustOrganLoss(M, "brain", 10);
+    M.adjustOrganLoss("brain", 10);
     if (prob(30)) {
       M.emote(pick(["twitch", "drool", "moan"]));
     }
@@ -365,7 +364,7 @@ class BathSaltsReagent extends DrugReagent {
     stumble(M, 12);
     M.jitter(15);
     M.dizzy(15);
-    adjustOrganLoss(M, "brain", 10);
+    M.adjustOrganLoss("brain", 10);
     if (prob(40)) {
       M.emote(pick(["twitch", "drool", "moan"]));
     }
@@ -378,7 +377,7 @@ class BathSaltsReagent extends DrugReagent {
     M.jitter(50);
     M.dizzy(50);
     M.adjustToxLoss(5, false);
-    adjustOrganLoss(M, "brain", 10);
+    M.adjustOrganLoss("brain", 10);
     if (prob(50)) {
       M.emote(pick(["twitch", "drool", "moan"]));
     }
@@ -427,7 +426,7 @@ class HappinessReagent extends DrugReagent {
     M.jitteriness = 0;
     M.confused = 0;
     M.disgust = 0;
-    adjustOrganLoss(M, "brain", 0.2);
+    M.adjustOrganLoss("brain", 0.2);
     super.onMobLife(M);
   }
 
@@ -445,7 +444,7 @@ class HappinessReagent extends DrugReagent {
         world.events.emit("moodEvent", M, "happiness_drug", "happiness_drug_bad_od");
       }
     }
-    adjustOrganLoss(M, "brain", 0.5);
+    M.adjustOrganLoss("brain", 0.5);
     super.overdoseProcess(M);
   }
 

@@ -15,9 +15,10 @@ import { Human, Carbon } from "../mobs/human";
 import { Observer, transferMind, ghostOf } from "../mobs/observer";
 import { BrainMob } from "../mobs/brain";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
-import { traumasOf, type BrainTrauma } from "./traumas";
+import { traumasOf, brainGainTraumaType, BRAIN_TRAUMA_MILD, BRAIN_TRAUMA_SEVERE, BRAIN_TRAUMA_SPECIAL, BRAIN_DAMAGE_MILD, BRAIN_DAMAGE_SEVERE, type BrainTrauma } from "./traumas";
 import { ProcessingSubsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
+import { prob } from "../util";
 
 /** organ_flags */
 export const ORGAN_SYNTHETIC = 1 << 0;
@@ -236,26 +237,29 @@ export const BRAIN_DAMAGE_DEATH = 200;
 /**
  * /obj/item/organ/brain (mob/living/brain/brain_item.dm). The person lives in it: taken out of a head it carries a
  * brain mob with them inside, and their traumas go with it. Put back in a head (or any head without a brain), the
- * person goes with it. While in a body its damage is the body's brain damage.
+ * person goes with it. Its damage is the brain damage of whoever it's in, and new damage can bring traumas.
  */
 export class Brain extends Organ {
   override type = "/obj/item/organ/brain";
   override maxHealth = BRAIN_DAMAGE_DEATH;
   override lowThreshold = 45;
   override highThreshold = 120;
+  /** Half the decay rate for balance reasons: thirty minutes to fully damage a brain */
+  override decayFactor = STANDARD_ORGAN_DECAY / 2;
   suicided = false;
   brainmob: BrainMob | null = null;
   /** brain_death: the brain mob was killed after removal, or by severe brain damage */
   brainDeath = false;
   /** decoy_override: a fake brain with no brain mob that pretends to have one (changelings, dullahans) */
   decoyOverride = false;
+  /** How much worse it got since the last process(), for the trauma gamble */
+  damageDelta = 0;
   /** The brain traumas this brain carries */
   traumas: BrainTrauma[] = [];
 
   /** Insert(): the person in the brain takes over the body; its traumas come back */
   override onInsert(C: Human) {
     this.name = "brain";
-    C.brainLoss = this.damage;
     const B = this.brainmob;
     if (B) {
       if (C.client) C.ghostize(false);
@@ -272,7 +276,6 @@ export class Brain extends Organ {
 
   /** Remove(): the traumas go quiet and the person comes out with the brain */
   override onRemove(C: Human, noIdTransfer = false) {
-    this.damage = C.brainLoss;
     for (const BT of [...this.traumas]) {
       BT.onLose(true);
       BT.owner = null;
@@ -373,8 +376,38 @@ export class Brain extends Organ {
     return eater?.species.id === "zombie" ? super.prepareEat(eater) : null;
   }
 
-  /** Brains don't rot on their own: the brain mob's death and brain damage stand in for it */
-  override process() {}
+  /**
+   * process(): needs to run in life AND death. Past the rot, new damage gambles for a trauma: the base chance is the
+   * hit damage, and every point past the threshold adds 1% to it
+   */
+  override process() {
+    super.process();
+    // If we're not more injured than before, return without gambling for a trauma
+    if (this.damage <= this.prevDamage) {
+      this.prevDamage = this.damage;
+      return;
+    }
+    this.damageDelta = this.damage - this.prevDamage;
+    if (this.damage > BRAIN_DAMAGE_MILD) {
+      if (prob(this.damageDelta * (1 + Math.max(0, (this.damage - BRAIN_DAMAGE_MILD) / 100)))) brainGainTraumaType(this, BRAIN_TRAUMA_MILD);
+    }
+    if (this.damage > BRAIN_DAMAGE_SEVERE) {
+      if (prob(this.damageDelta * (1 + Math.max(0, (this.damage - BRAIN_DAMAGE_SEVERE) / 100)))) {
+        if (prob(20)) brainGainTraumaType(this, BRAIN_TRAUMA_SPECIAL);
+        else brainGainTraumaType(this, BRAIN_TRAUMA_SEVERE);
+      }
+    }
+    const owner = this.owner;
+    // Conscious or soft-crit
+    if (owner && (owner.stat === Stat.Conscious || owner.stat === Stat.SoftCrit)) {
+      const prev = this.prevDamage;
+      if (prev < BRAIN_DAMAGE_MILD && this.damage >= BRAIN_DAMAGE_MILD) owner.toChat("<span class='warning'>You feel lightheaded.</span>");
+      else if (prev < BRAIN_DAMAGE_SEVERE && this.damage >= BRAIN_DAMAGE_SEVERE) owner.toChat("<span class='warning'>You feel less in control of your thoughts.</span>");
+      else if (prev < BRAIN_DAMAGE_DEATH - 20 && this.damage >= BRAIN_DAMAGE_DEATH - 20) owner.toChat("<span class='warning'>You can feel your mind flickering on and off...</span>");
+    }
+    // Update our previous damage holder after we've checked our boundaries
+    this.prevDamage = this.damage;
+  }
 
   override destroy() {
     this.brainmob?.qdel();
@@ -383,11 +416,11 @@ export class Brain extends Organ {
     super.destroy();
   }
 
-  /** on_life(): at full damage the last spark goes out. Brain damage lives on the mob (adjustBrainLoss) */
+  /** on_life(): at full damage the last spark goes out */
   override onLife() {
     const owner = this.owner;
     if (!owner) return;
-    if (owner.brainLoss >= BRAIN_DAMAGE_DEATH) {
+    if (this.damage >= BRAIN_DAMAGE_DEATH) {
       owner.toChat("<span class='userdanger'>The last spark of life in your brain fizzles out...</span>");
       owner.death();
       this.brainDeath = true;
@@ -442,39 +475,6 @@ export function insertOrgan(h: Carbon, o: Organ, user: Mob | null, special = fal
   log(LogCategory.Attack, `${user?.ckey ?? "?"} inserted ${o.name} into ${h.ckey ?? "npc"}/${h.realName}`);
   return o.owner === h;
 }
-
-/** organ helpers on the carbon (damage_procs.dm adjustOrganLoss, setOrganLoss, getOrganLoss) */
-export function adjustOrganLoss(h: Carbon, slot: string, amount: number, maximum = 500) {
-  const organ = getOrgan(h, slot);
-  if (!organ) return;
-  // A brain in its body keeps its damage as the body's brainLoss, so the traumas and brain death see it
-  if (slot === "brain") {
-    const next = amount > 0 ? Math.min(h.brainLoss + amount, Math.max(maximum, h.brainLoss)) : h.brainLoss + amount;
-    h.adjustBrainLoss(next - h.brainLoss);
-    return;
-  }
-  organ.applyDamage(amount, maximum);
-}
-export function setOrganLoss(h: Carbon, slot: string, amount: number) {
-  const organ = getOrgan(h, slot);
-  if (!organ) return;
-  if (slot === "brain") {
-    h.adjustBrainLoss(amount - h.brainLoss);
-    return;
-  }
-  organ.setDamage(amount);
-}
-export function getOrganLoss(h: Carbon, slot: string) {
-  const organ = getOrgan(h, slot);
-  if (!organ) return 0;
-  return slot === "brain" ? h.brainLoss : organ.damage;
-}
-world.events.on("adjustOrganLoss", (m: Mob, slot: string, amount: number, maximum?: number) => {
-  if (m instanceof Carbon) adjustOrganLoss(m, slot, amount, maximum);
-});
-world.events.on("setOrganLoss", (m: Mob, slot: string, amount: number) => {
-  if (m instanceof Carbon) setOrganLoss(m, slot, amount);
-});
 
 /** handle_organs(): every organ's on_life(), before the rest of the carbon's Life() */
 export function handleOrgans(C: Carbon) {
@@ -588,13 +588,7 @@ registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);
 registerType("/obj/item/organ/brain/alien", AlienBrain);
 
-world.events.on("healAllOrgans", (m: Mob) => {
-  if (!(m instanceof Carbon)) return;
-  for (const o of organs(m)) o.setDamage(0);
-});
 
-// Brain damage lives on the mob (adjustBrainLoss), so the health analyzer leaves the brain item out
-const damageable = (o: Organ) => !(o instanceof Brain);
 
 
 

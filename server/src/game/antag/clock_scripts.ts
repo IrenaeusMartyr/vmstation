@@ -1018,7 +1018,7 @@ export class ClockworkArmor extends Clothing {
       if (this.piece === "head") {
         user.toChat("<span class='heavy_brass'>\"Do you have a hole in your head? You're about to.\"</span><br><span class='userdanger'>The helmet tries to drive a spike through your head as you scramble to remove it!</span>");
         user.applyDamage(30, "brute", "head");
-        user.adjustBrainLoss(30);
+        user.adjustOrganLoss("brain", 30);
       } else if (this.piece === "suit") {
         user.toChat("<span class='heavy_brass'>\"I think this armor is too hot for you to handle.\"</span><br><span class='userdanger'>The cuirass emits a burst of flame as you scramble to get it off!</span>");
         user.applyDamage(15, "burn", "chest");
