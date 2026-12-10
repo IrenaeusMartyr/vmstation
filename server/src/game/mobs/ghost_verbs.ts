@@ -17,6 +17,7 @@ import { game } from "../hooks";
 import { SSticker } from "../ticker";
 import { Living } from "./living";
 import { Human } from "./human";
+import { VirtualHuman } from "../vr";
 import { Observer, ghostize, GHOST_MAX_VIEW_RANGE, POLL_IGNORE, POLL_IGNORE_DESC } from "./observer";
 import { MobSpawn, mobSpawners } from "../mob_spawn";
 import { healthScan, HealthScanMode } from "../medical/medical";
@@ -103,6 +104,8 @@ Observer.attackGhostFallback = (g, target) => {
 // ---- the verbs ----
 addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mob instanceof Living, run: (p, a) => {
   const m = p.mob as Living;
+  // virtual_reality/ghost(): back to the real body instead
+  if (m instanceof VirtualHuman) return m.revertToReality(false);
   if (m.stat !== Stat.Dead) m.succumb();
   if (m.stat === Stat.Dead) {
     ghostize(m, true);

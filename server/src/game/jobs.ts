@@ -721,7 +721,8 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
   if (!typeExists(outfitPath_)) return false;
   const v: OutfitVars = { ...resolvedVars(outfitPath_), ...opts.outfitVars };
   const visualsOnly = opts.visualsOnly ?? false;
-  outfitHandler(PRE_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts);
+  // A pre_equip() that runtimes in the original stops the whole equip
+  if (outfitHandler(PRE_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts) === false) return false;
   for (const [key, slot] of OUTFIT_SLOTS) {
     const t = outfitPath(v[key]);
     if (!t || !typeExists(t) || t.startsWith("/obj/item/modular_computer")) continue;
@@ -757,7 +758,7 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
 }
 
 /** An outfit's pre_equip() or post_equip(), by outfit type; a subtype without its own uses its parent's */
-type OutfitProc = (h: Human, v: OutfitVars, visualsOnly: boolean, opts: EquipOptions) => void;
+type OutfitProc = (h: Human, v: OutfitVars, visualsOnly: boolean, opts: EquipOptions) => void | false;
 const PRE_EQUIP = new Map<string, OutfitProc>();
 const POST_EQUIP = new Map<string, OutfitProc>();
 function outfitHandler(table: Map<string, OutfitProc>, outfit: string): OutfitProc | null {
@@ -771,8 +772,9 @@ function outfitHandler(table: Map<string, OutfitProc>, outfit: string): OutfitPr
 export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: boolean, outfit: string) => void) {
   POST_EQUIP.set(outfit, (h, _v, visualsOnly) => fn(h, visualsOnly, outfit));
 }
-/** An outfit's pre_equip(), which can change the outfit's slots before anything is worn */
-export function registerPreEquip(outfit: string, fn: (h: Human, v: OutfitVars) => void) {
+/** An outfit's pre_equip(), which can change the outfit's slots before anything is worn. Returning false stops the
+ * equip where the original runtimes */
+export function registerPreEquip(outfit: string, fn: (h: Human, v: OutfitVars) => void | false) {
   PRE_EQUIP.set(outfit, (h, v) => fn(h, v));
 }
 /** A job outfit's pre_equip() and post_equip(), each run after /datum/outfit/job's own as the original's ..() does */
