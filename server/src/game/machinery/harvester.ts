@@ -7,7 +7,7 @@ import type { Movable } from "../../engine/movable";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import type { Item } from "../../engine/item";
 import { Stat, NODROP, type Mob } from "../../engine/mob";
-import type { Trait } from "../../engine/traits";
+import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { Machinery, BROKEN, NOPOWER } from "./machinery";
 import { componentParts } from "./construction";
@@ -83,7 +83,7 @@ export class Harvester extends Machinery {
     }
     if (!c.mobBiotypes.includes("organic")) return this.refuse("Subject is not organic.");
     // the machine's scanners aren't advanced enough to tell you're alive
-    if (!this.allowLiving && !(c.stat === Stat.Dead || c.hasTrait("fakedeath" as Trait))) return this.refuse("Subject is still alive.");
+    if (!this.allowLiving && !(c.stat === Stat.Dead || c.hasTrait(Trait.FakeDeath))) return this.refuse("Subject is still alive.");
     return true;
   }
   startHarvest() {

@@ -493,7 +493,7 @@ export class Carbon extends Living {
         this.blurEyes(damage * (3 + Math.floor(Math.random() * 4)));
         if (eyes.damage > 20) {
           if (Math.random() * 100 < eyes.damage - 20) {
-            if (!this.hasTrait("nearsight" as Trait)) this.toChat("<span class='warning'>Your eyes start to burn badly!</span>");
+            if (!this.hasTrait(Trait.Nearsight)) this.toChat("<span class='warning'>Your eyes start to burn badly!</span>");
             this.becomeNearsighted("eye_damage");
           } else if (Math.random() * 100 < eyes.damage - 25) {
             if (!this.hasTrait(Trait.Blind)) this.toChat("<span class='warning'>You can't see anything!</span>");
@@ -2598,7 +2598,7 @@ export class Human extends Carbon {
     const has = plural ? "have" : "has";
     const their = this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their";
     // TRAIT_PROSOPAGNOSIA: every face is a stranger's
-    const obscure = user instanceof Living && user.hasTrait("prosopagnosia" as Trait);
+    const obscure = user instanceof Living && user.hasTrait(Trait.Prosopagnosia);
     const lines: string[] = [`This is <b>${escapeHtml(obscure ? "Unknown" : this.visibleName())}</b>!`];
     if (this.species.examineText) lines.push(this.species.examineText);
     const worn: [SlotName, string][] = [
@@ -2638,7 +2638,7 @@ export class Human extends Carbon {
       else if (this.bleedRate) lines.push(this.reagents.has("/datum/reagent/toxin/heparin") ? `<b>${he} ${is} bleeding uncontrollably!</b>` : `<b>${he} ${is} bleeding!</b>`);
     }
     // TRAIT_EMPATH reads people
-    if (this !== user && user instanceof Living && user.hasTrait("empath" as Trait)) {
+    if (this !== user && user instanceof Living && user.hasTrait(Trait.Empath)) {
       const seem = plural ? "seem" : "seems";
       if (this.intent !== Intent.Help) lines.push(`${he} ${seem} to be on guard.`);
       if (this.oxyLoss >= 10) lines.push(`${he} ${seem} winded.`);
@@ -2648,7 +2648,7 @@ export class Human extends Carbon {
         world.events.emit("moodEvent", user, "empath", "sad_empath", this);
       }
       if (this.hasTrait(Trait.Blind)) lines.push(`${he} ${plural ? "appear" : "appears"} to be staring off into space.`);
-      if (this.hasTrait("deaf" as Trait)) lines.push(`${he} ${plural ? "appear" : "appears"} to not be responding to noises.`);
+      if (this.hasTrait(Trait.Deaf)) lines.push(`${he} ${plural ? "appear" : "appears"} to not be responding to noises.`);
     }
     world.events.emit("examineLiving", this, lines);
     if (this.quirks.length && (user as any).hasMedHud?.()) lines.push(`<span class='notice'>Medical record: ${escapeHtml(this.quirks.join(", "))}</span>`);

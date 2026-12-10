@@ -66,11 +66,11 @@ class Dumbness extends BrainTrauma {
 
 class SpeechImpediment extends BrainTrauma {
   override onGain() {
-    this.owner!.traits.add("unintelligible_speech" as Trait, TRAUMA_TRAIT);
+    this.owner!.traits.add(Trait.UnintelligibleSpeech, TRAUMA_TRAIT);
     super.onGain();
   }
   override onLose(silent = false) {
-    this.owner!.traits.delete("unintelligible_speech" as Trait, TRAUMA_TRAIT);
+    this.owner!.traits.delete(Trait.UnintelligibleSpeech, TRAUMA_TRAIT);
     super.onLose(silent);
   }
 }
@@ -162,7 +162,7 @@ class MuscleSpasms extends BrainTrauma {
 class NervousCough extends BrainTrauma {
   override onLife() {
     const o = this.owner!;
-    if (!prob(12) || o.hasTrait("soothed_throat" as Trait)) return;
+    if (!prob(12) || o.hasTrait(Trait.SoothedThroat)) return;
     if (prob(5)) {
       // The original's span has notice='warning' in place of class
       o.toChat(`<span notice='warning'>${pick(["You have a coughing fit!", "You can't stop coughing!"])}</span>`);
@@ -304,7 +304,7 @@ export class Phobia extends BrainTrauma {
 
   override onLife() {
     const o = this.owner!;
-    if (o.hasTrait("fearless" as Trait)) return;
+    if (o.hasTrait(Trait.Fearless)) return;
     // is_blind()
     if (o.eyeBlind || o.hasTrait(Trait.Blind)) return;
     if (world.time <= this.nextCheck || world.time <= this.nextScare) return;
@@ -339,7 +339,7 @@ export class Phobia extends BrainTrauma {
     const o = this.owner!;
     // Words can't trigger you if you can't hear them *taps head*
     if (!o.canHear() || world.time < this.nextScare) return;
-    if (o.hasTrait("fearless" as Trait)) return;
+    if (o.hasTrait(Trait.Fearless)) return;
     for (const word of this.triggerWords ?? []) {
       const reg = triggerRegex(word);
       if (!reg.test(hearing.raw)) continue;
@@ -361,7 +361,7 @@ export class Phobia extends BrainTrauma {
 
   override handleSpeech(speech: SpeechArgs) {
     const o = this.owner!;
-    if (o.hasTrait("fearless" as Trait)) return;
+    if (o.hasTrait(Trait.Fearless)) return;
     for (const word of this.triggerWords ?? []) {
       if (!triggerRegex(word).test(speech.text)) continue;
       o.toChat(`<span class='warning'>You can't bring yourself to say the word "<span class='phobia'>${e(word)}</span>"!</span>`);

@@ -104,17 +104,17 @@ export class ScryingOrb extends Item {
       const h = holder as Mob | null;
       if (this.currentOwner && this.currentOwner !== h) {
         this.currentOwner.toChat("<span class='notice'>Your otherworldly vision fades...</span>");
-        (this.currentOwner as Living).traits?.delete("xray_vision" as Trait);
+        (this.currentOwner as Living).traits?.delete(Trait.XrayVision);
         (this.currentOwner as Living).updateSight?.();
-        (this.currentOwner as Living).traits?.delete("sixthsense" as Trait);
+        (this.currentOwner as Living).traits?.delete(Trait.SixthSense);
         this.currentOwner = null;
       }
       if (!this.currentOwner && h) {
         this.currentOwner = h;
         h.toChat("<span class='notice'>You can see...everything!</span>");
-        (h as Living).traits?.add("xray_vision" as Trait);
+        (h as Living).traits?.add(Trait.XrayVision);
         (h as Living).updateSight?.();
-        (h as Living).traits?.add("sixthsense" as Trait);
+        (h as Living).traits?.add(Trait.SixthSense);
       }
       this.watch();
     }, 20);

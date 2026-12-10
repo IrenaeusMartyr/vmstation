@@ -3,6 +3,7 @@
 // adding up, the storage implant's pocket, internal radios, uplink implants pooling telecrystals, the emote trigger,
 // the S3 box, pen labels; then the prisoner console and the slot machine
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -32,7 +33,7 @@ test("implants, prisoner console, slots", async () => {
   assert.ok(ms instanceof I.Implanter && ms.imp instanceof I.MindshieldImplant, "loaded");
   assert.equal(ms.iconState, "implanter1");
   await ms.attack(perp, sec);
-  assert.ok(perp.hasTrait("mindshield"), "mindshielded");
+  assert.ok(perp.hasTrait(Trait.Mindshield), "mindshielded");
   assert.equal(ms.imp, null);
   assert.equal(ms.iconState, "implanter0");
   const ms2 = world.spawn<any>("/obj/item/implanter/mindshield", floor);

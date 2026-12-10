@@ -3,6 +3,7 @@
 // floors become engraved, walls runed, airlocks cult airlocks, tables and chairs wooden, and every
 // living thing she touches either joins her as a Harvester or is dust.
 import type { Obj } from "../../engine/obj";
+import { Trait } from "../../engine/traits";
 import { deltimer } from "../../engine/datum";
 import { playCinematic } from "../cinematic";
 import { world } from "../../engine/world";
@@ -112,7 +113,7 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
 
 /** /mob/living/narsie_act(): a soul for the Geometer, and a Harvester (or a body for the hungry constructs) */
 function narsieActLiving(l: Living): boolean {
-  if (l.traits.has("godmode" as never) || l.destroyed) return false;
+  if (l.traits.has(Trait.Godmode) || l.destroyed) return false;
   if (l instanceof Construct) return false;
   // Ian becomes something else entirely
   if (l.isType("/mob/living/simple_animal/pet/dog/corgi/Ian")) {

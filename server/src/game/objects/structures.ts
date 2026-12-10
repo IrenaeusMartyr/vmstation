@@ -1,5 +1,6 @@
 // /obj/structure - furniture and fixtures. Tables, chairs, windows, grilles, lockers, signs...
 import { Fullscreen } from "../../engine/fullscreen";
+import { Trait } from "../../engine/traits";
 import type { Rcd } from "../items/rcd";
 import { RcdMode, type RcdVals } from "../rcd_defines";
 import { populate } from "./populate";
@@ -48,7 +49,7 @@ export class Structure extends Obj {
     if (dropped === user && this.climbable && user instanceof Living && user.adjacent(this)) {
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts climbing onto ${escapeHtml(this.name)}.</span>`);
       // TRAIT_FREERUNNING: "do you have any idea how fast I am???" climbs in 80% of the time
-      if (await user.doAfter(user.hasTrait("freerunning" as never) ? 32 : 40, this, { needHands: false })) {
+      if (await user.doAfter(user.hasTrait(Trait.Freerunning) ? 32 : 40, this, { needHands: false })) {
         const t = this.getTurf();
         if (t) user.forceMove(t);
         user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} climbs onto ${escapeHtml(this.name)}.</span>`);
@@ -1009,7 +1010,7 @@ registerType("/obj/structure/falsewall", FalseWall);
 void Movable;
 
 world.events.on("ctrlShiftClick", (user: Mob, target: Atom) => {
-  if (!(target instanceof Closet) || !(user instanceof Living) || !user.hasTrait("skittish" as never)) return;
+  if (!(target instanceof Closet) || !(user instanceof Living) || !user.hasTrait(Trait.Skittish)) return;
   if (!user.loc?.isTurf() || !user.adjacent(target) || user.incapacitated()) return;
   target.diveInto(user);
 });

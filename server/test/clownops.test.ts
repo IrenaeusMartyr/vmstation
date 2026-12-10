@@ -1,5 +1,6 @@
 // Clown ops: the mode, the bananium bomb's clowning, the bananium sword and shield, banana shoes, the clown uplink
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -48,5 +49,5 @@ test("clown ops", async () => {
   await new Promise((r) => setTimeout(r, 6000));
   assert.ok(victim.slots.w_uniform?.isType("/obj/item/clothing/under/rank/civilian/clown"), "clown suit");
   assert.ok(victim.slots.wear_mask?.isType("/obj/item/clothing/mask/gas/clown_hat"), "clown mask");
-  assert.ok(victim.hasTrait("clumsy"), "clumsy");
+  assert.ok(victim.hasTrait(Trait.Clumsy), "clumsy");
 });

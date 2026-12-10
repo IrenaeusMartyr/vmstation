@@ -248,12 +248,12 @@ export class Deaf extends Mutation {
   override textGainIndication = "<span class='danger'>You can't seem to hear anything.</span>";
   override onAcquiring(owner: Human): boolean {
     if (super.onAcquiring(owner)) return true;
-    owner.traits.add("deaf" as Trait, GENETIC_MUTATION);
+    owner.traits.add(Trait.Deaf, GENETIC_MUTATION);
     return false;
   }
   override onLosing(owner: Human | null): boolean {
     if (super.onLosing(owner) || !owner) return true;
-    owner.traits.delete("deaf" as Trait, GENETIC_MUTATION);
+    owner.traits.delete(Trait.Deaf, GENETIC_MUTATION);
     return false;
   }
 }
@@ -1090,12 +1090,12 @@ export class Unintelligible extends Mutation {
   override textLoseIndication = "<span class='danger'>Your mind feels more clear.</span>";
   override onAcquiring(owner: Human): boolean {
     if (super.onAcquiring(owner)) return true;
-    owner.traits.add("unintelligible_speech" as Trait, GENETIC_MUTATION);
+    owner.traits.add(Trait.UnintelligibleSpeech, GENETIC_MUTATION);
     return false;
   }
   override onLosing(owner: Human | null): boolean {
     if (super.onLosing(owner) || !owner) return true;
-    owner.traits.delete("unintelligible_speech" as Trait, GENETIC_MUTATION);
+    owner.traits.delete(Trait.UnintelligibleSpeech, GENETIC_MUTATION);
     return false;
   }
 }

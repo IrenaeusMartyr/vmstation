@@ -1,5 +1,6 @@
 // The admin Secrets panel (admin/secrets.dm), highlander (onlyone.dm, antagonists/highlander) and ancap mode
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -110,7 +111,7 @@ test("secrets panel", async () => {
   assert.ok(h.mind?.hasAntagDatum(Highlander), "a highlander");
   assert.ok(h.held.some((i: any) => i?.isType("/obj/item/claymore/highlander")), "claymore in hand");
   assert.ok(h.slots.w_uniform?.isType("/obj/item/clothing/under/costume/kilt/highlander"), "kilt");
-  assert.ok(h.hasTrait("no_guns"), "TRAIT_NOGUNS");
+  assert.ok(h.hasTrait(Trait.NoGuns), "TRAIT_NOGUNS");
   const sword: any = h.held.find((i: any) => i?.isType("/obj/item/claymore/highlander"));
   sword.addNotch(h);
   assert.equal(sword.name, "notched claymore");

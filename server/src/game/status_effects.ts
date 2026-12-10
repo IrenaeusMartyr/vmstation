@@ -311,8 +311,8 @@ defineStatus({
   id: "throat_soothed",
   duration: 600,
   statusType: "refresh",
-  apply: (s) => void s.owner.traits.add("soothed_throat" as Trait),
-  remove: (s) => void s.owner.traits.delete("soothed_throat" as Trait),
+  apply: (s) => void s.owner.traits.add(Trait.SoothedThroat),
+  remove: (s) => void s.owner.traits.delete(Trait.SoothedThroat),
 });
 
 // ---- regenerative_core (buffs.dm): a legion core holds you together for a minute ----
@@ -323,7 +323,7 @@ defineStatus({
   alert: "regenerative_core",
   apply: (s) => {
     const o = s.owner;
-    o.traits.add("ignore_damage_slowdown" as Trait);
+    o.traits.add(Trait.IgnoreDamageSlowdown);
     o.adjustBruteLoss(-25);
     o.adjustFireLoss(-25);
     // remove_CC(): stuns, knockdowns, sleep
@@ -334,7 +334,7 @@ defineStatus({
     o.updateStat();
     return true;
   },
-  remove: (s) => void s.owner.traits.delete("ignore_damage_slowdown" as Trait),
+  remove: (s) => void s.owner.traits.delete(Trait.IgnoreDamageSlowdown),
 });
 
 void Stat;

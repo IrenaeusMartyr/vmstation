@@ -21,7 +21,7 @@ export function slip(m: Mob, knockdown: number, source: Atom | null, lube = 0, p
   if (m.movementType & MovementType.Flying) return false;
   // human/slip(): no-slip shoes (and traits) help, unless it's the stuff that gets past galoshes
   if (m instanceof Human) {
-    if (m.hasTrait("noslip_all" as Trait)) return false;
+    if (m.hasTrait(Trait.NoSlipAll)) return false;
     if (!(lube & GALOSHES_DONT_HELP)) {
       if (m.hasTrait(Trait.NoSlipWater) || m.hasTrait(Trait.NoSlip)) return false;
       const shoes = m.slots.shoes as (Item & { noslip?: boolean; clothingFlags?: number }) | null;

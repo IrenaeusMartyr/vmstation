@@ -36,8 +36,8 @@ import { Changeling } from "./changeling";
 
 /** ABDUCTOR_MAX_TEAMS */
 export const ABDUCTOR_MAX_TEAMS = 4;
-export const ABDUCTOR_TRAINING = "abductor_training" as Trait;
-export const ABDUCTOR_SCIENTIST_TRAINING = "abductor_scientist_training" as Trait;
+export const ABDUCTOR_TRAINING = Trait.AbductorTraining;
+export const ABDUCTOR_SCIENTIST_TRAINING = Trait.AbductorScientistTraining;
 const ABDUCTOR_ANTAGONIST = "abductor_antagonist";
 const ABDUCTOR_VEST_TRAIT = "abductor_vest";
 

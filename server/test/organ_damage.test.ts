@@ -1,6 +1,7 @@
 // Organ damage (organ_internal.dm): thresholds, failure, decay out of a living body, the liver
 // filtering toxins, eyes going blind, the analyzer report, and the two surgeries that repair organs
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -41,7 +42,7 @@ test("organ damage", async () => {
   h.adjustOrganLoss("eye_sight", 50);
   tick();
   // become_blind(EYE_DAMAGE)
-  assert.ok(h.isBlind() && h.traits.hasFrom("blind", "eye_damage"), "failed eyes are blind");
+  assert.ok(h.isBlind() && h.traits.hasFrom(Trait.Blind, "eye_damage"), "failed eyes are blind");
 
   // the analyzer report
   const lines: string[] = [];

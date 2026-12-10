@@ -2,6 +2,7 @@
 // Nothing for mimes, coffee waking you up, Grey Bull's shock immunity coming and going, Red Queen's size changes
 // undone at the end, Doctor's Delight not starving doctors, and nuka cola's nerf (#53)
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -35,7 +36,7 @@ test("drink reagents", async () => {
   tick(squinting);
   assert.ok(squinting.eyeBlurry < 10, "clearer");
   tick(squinting, 60);
-  assert.ok(!squinting.traits.hasFrom("nearsighted", EYE_DAMAGE), "sees far again");
+  assert.ok(!squinting.traits.hasFrom(Trait.Nearsight, EYE_DAMAGE), "sees far again");
 
   // Nothing silences and heals mimes
   const mime = human();

@@ -1158,7 +1158,7 @@ export class Shard extends Item {
   }
   /** Crossed(): a crunch underfoot (quieter with TRAIT_LIGHT_STEP), and the caltrop component at its force */
   override crossed(thing: import("../../engine/movable").Movable) {
-    if (thing instanceof Living && hasGravity(this.getTurf())) this.playSound("sound/effects/glass_step.ogg", thing.hasTrait("light_step" as Trait) ? 30 : 50, true);
+    if (thing instanceof Living && hasGravity(this.getTurf())) this.playSound("sound/effects/glass_step.ogg", thing.hasTrait(Trait.LightStep) ? 30 : 50, true);
     caltropCrossed(this, thing, this.force);
   }
 }

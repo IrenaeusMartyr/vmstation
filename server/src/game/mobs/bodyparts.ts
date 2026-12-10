@@ -260,7 +260,7 @@ export class Bodypart extends Item {
   /** attack(): with the limb attachment trait, a limb can be jammed into its own empty socket */
   override attack(C: Mob, user: Mob) {
     const H = C as unknown as BodypartOwner & { isType(p: string): boolean };
-    if (H.isType("/mob/living/carbon/human") && H.hasTrait("limbattachment" as Trait) && !getBodypart(H, this.bodyZone) && !this.animalOrigin) {
+    if (H.isType("/mob/living/carbon/human") && H.hasTrait(Trait.LimbAttachment) && !getBodypart(H, this.bodyZone) && !this.animalOrigin) {
       if (H === (user as unknown)) H.visibleMessage(`<span class='warning'>${escapeHtml(H.name)} jams ${escapeHtml(this.name)} into their empty socket!</span>`, `<span class='notice'>You force ${escapeHtml(this.name)} into your empty socket, and it locks into place!</span>`);
       else H.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} jams ${escapeHtml(this.name)} into ${escapeHtml(H.name)}'s empty socket!</span>`, `<span class='notice'>${escapeHtml(user.name)} forces ${escapeHtml(this.name)} into your empty socket, and it locks into place!</span>`);
       user.unequip(this, true);
@@ -384,7 +384,7 @@ export class Bodypart extends Item {
   /** is_disabled(): damage past the maximum disables it until it is healed below half (inertia) */
   isDisabled(): number {
     if (this.owner && this.paralysed()) return BODYPART_DISABLED_PARALYSIS;
-    if (this.canDismember() && this.owner && !this.owner.hasTrait("nolimbdisable" as Trait)) {
+    if (this.canDismember() && this.owner && !this.owner.hasTrait(Trait.NoLimbDisable)) {
       const dmg = this.getDamage(true);
       if (dmg >= this.maxDamage || (this.owner.hasTrait(Trait.EasyLimbDisable) && dmg >= this.maxDamage * 0.6)) return BODYPART_DISABLED_DAMAGE;
       if (this.disabled && dmg <= this.maxDamage * 0.5) return BODYPART_NOT_DISABLED;
@@ -617,7 +617,7 @@ export class Bodypart extends Item {
   dismember(damType = "brute"): boolean {
     const C = this.owner;
     if (!C || !this.dismemberable) return false;
-    if (C.hasTrait(Trait.Godmode) || C.hasTrait("nodismember" as Trait)) return false;
+    if (C.hasTrait(Trait.Godmode) || C.hasTrait(Trait.NoDismember)) return false;
     const affecting = getBodypart(C, BODY_ZONE_CHEST);
     // The chest takes damage based on the limb's own
     affecting?.receiveDamage(Math.max(15, Math.min(50, (this.bruteDam / 2) * affecting.bodyDamageCoeff)), Math.max(0, Math.min(50, (this.burnDam / 2) * affecting.bodyDamageCoeff)));
@@ -751,7 +751,7 @@ export class ChestPart extends Bodypart {
   /** dismember(): the chest itself doesn't come off; its organs spill out instead */
   override dismember(_damType = "brute"): boolean {
     const C = this.owner;
-    if (!C || !this.dismemberable || C.hasTrait("nodismember" as Trait)) return false;
+    if (!C || !this.dismemberable || C.hasTrait(Trait.NoDismember)) return false;
     const T = C.getTurf();
     if (T) world.spawn("/obj/effect/decal/cleanable/blood", T);
     C.playSound("sound/misc/splort.ogg", 80, true);

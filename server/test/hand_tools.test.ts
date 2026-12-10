@@ -3,6 +3,7 @@
 // pacifists, seven brute to the head, eye damage, the mood), badly hurt eyes going nearsighted, wirecutters snipping
 // cable cuffs but not real ones, and a forkful of omelette
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -64,7 +65,7 @@ test("hand tools", async () => {
   Math.random = () => 0.99;
   SD.attack(victim, user);
   Math.random = r;
-  assert.ok(victim.traits.hasFrom("nearsighted", "eye_damage"), "nearsighted");
+  assert.ok(victim.traits.hasFrom(Trait.Nearsight, "eye_damage"), "nearsighted");
 
   // ---- eye protection and pacifism ----
   const glasses = world.spawn<any>("/obj/item/clothing/glasses/sunglasses", null);

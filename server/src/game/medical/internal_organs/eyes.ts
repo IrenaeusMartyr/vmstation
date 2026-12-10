@@ -72,7 +72,7 @@ export class Eyes extends Organ {
         M.eyeColor = hexColor(this.eyeColor);
         M.updateIcon();
       } else this.eyeColor = M.eyeColor;
-      if (M.hasTrait("night_vision" as Trait) && this.lightingAlpha === null) this.lightingAlpha = LIGHTING_PLANE_ALPHA_NV_TRAIT;
+      if (M.hasTrait(Trait.NightVision) && this.lightingAlpha === null) this.lightingAlpha = LIGHTING_PLANE_ALPHA_NV_TRAIT;
     }
     updateTint(M);
     updateSight(M);
@@ -371,11 +371,11 @@ export function updateSight(C: Carbon) {
     if (G.invisOverride) C.seeInvisible = G.invisOverride;
     if (G.lightingAlpha !== null && G.lightingAlpha !== undefined) C.lightingAlpha = Math.min(C.lightingAlpha, G.lightingAlpha);
   }
-  if (C.hasTrait("thermal_vision" as Trait)) {
+  if (C.hasTrait(Trait.ThermalVision)) {
     C.sight |= SEE_MOBS;
     C.lightingAlpha = Math.min(C.lightingAlpha, LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE);
   }
-  if (C.hasTrait("xray_vision" as Trait)) {
+  if (C.hasTrait(Trait.XrayVision)) {
     C.sight |= SEE_TURFS | SEE_MOBS | SEE_OBJS;
     C.seeInDark = Math.max(C.seeInDark, 8);
   }

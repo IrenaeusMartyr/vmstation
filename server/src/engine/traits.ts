@@ -3,10 +3,10 @@
 export enum Trait {
   // Damage and survival
   Godmode = "godmode",
-  NoBreath = "nobreath",
-  NoHunger = "nohunger",
+  NoBreath = "no_breath",
+  NoHunger = "no_hunger",
   NoDeath = "nodeath",
-  NoCritDamage = "nocritdamage",
+  NoCritDamage = "no_crit",
   NoSoftCrit = "nosoftcrit",
   /** TRAIT_NOHARDCRIT: stays awake past full crit */
   NoHardCrit = "nohardcrit",
@@ -17,23 +17,23 @@ export enum Trait {
   /** TRAIT_TOXINLOVER: toxins heal, and healing them hurts */
   ToxinLover = "toxinlover",
   // Resistances
-  ResistHeat = "resistheat",
+  ResistHeat = "resist_heat",
   /** TRAIT_RESISTHEATHANDS: hot things (lit light fixtures) don't burn the hands */
   ResistHeatHands = "resist_heat_handsonly",
-  ResistCold = "resistcold",
-  ResistHighPressure = "resisthighpressure",
-  ResistLowPressure = "resistlowpressure",
-  RadImmune = "radimmune",
-  VirusImmune = "virusimmune",
-  PiercImmune = "piercimmune",
-  StunImmune = "stunimmune",
-  ShockImmune = "shockimmune",
-  SleepImmune = "sleepimmune",
-  PushImmune = "pushimmune",
+  ResistCold = "resist_cold",
+  ResistHighPressure = "resist_high_pressure",
+  ResistLowPressure = "resist_low_pressure",
+  RadImmune = "rad_immunity",
+  VirusImmune = "virus_immunity",
+  PiercImmune = "pierce_immunity",
+  StunImmune = "stun_immunity",
+  ShockImmune = "shock_immunity",
+  SleepImmune = "sleep_immunity",
+  PushImmune = "push_immunity",
   Lavaproof = "lavaproof",
   NoSlip = "noslip",
   /** Original TRAIT_NOSLIPWATER: water puddles don't trip you (squidpeople) */
-  NoSlipWater = "noslipwater",
+  NoSlipWater = "noslip_water",
   NegatesGravity = "negatesgravity",
   // Conditions
   Blind = "blind",
@@ -87,7 +87,7 @@ export enum Trait {
   /** Original TRAIT_ANTIMAGIC: spells and magic projectiles don't take */
   AntiMagic = "anti_magic",
   /** TRAIT_NOFIRE: can't be set alight */
-  NoFire = "nofire",
+  NoFire = "nonflammable",
   /** TRAIT_MONKEYLIKE: not an advanced tool user (IsAdvancedToolUser()) */
   MonkeyLike = "monkeylike",
   /** TRAIT_CHUNKYFINGERS: too big for most trigger guards */
@@ -95,7 +95,7 @@ export enum Trait {
   /** TRAIT_HOLY: blessed, like a chaplain */
   Holy = "holy",
   /** TRAIT_NOMOBSWAP: nobody swaps places with you */
-  NoMobSwap = "nomobswap",
+  NoMobSwap = "no-mob-swap",
   /** TRAIT_NO_TELEPORT: you just can't */
   NoTeleport = "no-teleport",
   /** TRAIT_FAKEDEATH: looks dead (changeling stasis, zombie powder) */
@@ -113,15 +113,15 @@ export enum Trait {
   /** TRAIT_SURGEON: knows every surgery without instructions (abductor scientists) */
   Surgeon = "surgeon",
   /** TRAIT_LIMBATTACHMENT: limbs go back on without surgery (ligament hook) */
-  LimbAttachment = "limbattachment",
+  LimbAttachment = "limb_attach",
   /** TRAIT_EASYDISMEMBER */
-  EasyDismember = "easydismember",
+  EasyDismember = "easy_dismember",
   /** TRAIT_NODISMEMBER (reinforced ligaments) */
-  NoDismember = "nodismember",
+  NoDismember = "dismember_immunity",
   /** TRAIT_EASYLIMBDISABLE (reinforced ligaments) */
   EasyLimbDisable = "easy_limb_disable",
   /** TRAIT_STABLEHEART: blood keeps moving without a heart (vein muscle membrane) */
-  StableHeart = "stableheart",
+  StableHeart = "stable_heart",
   /** Toxins are handled without a working liver */
   StableLiver = "stable_liver",
   /** No emotes */
@@ -132,6 +132,76 @@ export enum Trait {
   PresentVision = "present-vision",
   /** TRAIT_TAGGER: half the paint for graffiti, and it's art */
   Tagger = "tagger",
+  /** TRAIT_HUSK */
+  Husk = "husk",
+  /** TRAIT_NOMETABOLISM */
+  NoMetabolism = "no_metabolism",
+  /** TRAIT_TOXIMMUNE */
+  ToxImmune = "toxin_immune",
+  /** TRAIT_NOLIMBDISABLE */
+  NoLimbDisable = "no_limb_disable",
+  /** TRAIT_DEPRESSION */
+  Depression = "depression",
+  /** TRAIT_NOSLIPALL */
+  NoSlipAll = "noslip_all",
+  /** TRAIT_DISSECTED */
+  Dissected = "dissected",
+  /** TRAIT_SIXTHSENSE */
+  SixthSense = "sixth_sense",
+  /** TRAIT_FEARLESS */
+  Fearless = "fearless",
+  /** TRAIT_XRAY_VISION */
+  XrayVision = "xray_vision",
+  /** TRAIT_THERMAL_VISION */
+  ThermalVision = "thermal_vision",
+  /** TRAIT_ABDUCTOR_TRAINING */
+  AbductorTraining = "abductor-training",
+  /** TRAIT_ABDUCTOR_SCIENTIST_TRAINING */
+  AbductorScientistTraining = "abductor-scientist-training",
+  /** TRAIT_SOOTHED_THROAT */
+  SoothedThroat = "soothed-throat",
+  /** TRAIT_ALWAYS_CLEAN */
+  AlwaysClean = "always-clean",
+  /** TRAIT_BOOZE_SLIDER */
+  BoozeSlider = "booze-slider",
+  /** TRAIT_UNINTELLIGIBLE_SPEECH */
+  UnintelligibleSpeech = "unintelligible-speech",
+  /** TRAIT_UNSTABLE */
+  Unstable = "unstable",
+  /** TRAIT_MEDICAL_HUD */
+  MedicalHud = "med_hud",
+  /** TRAIT_SECURITY_HUD */
+  SecurityHud = "sec_hud",
+  /** TRAIT_PARALYSIS */
+  Paralysis = "paralysis",
+  /** TRAIT_NODROP */
+  NoDrop = "nodrop",
+  /** TRAIT_T_RAY_VISIBLE */
+  TRayVisible = "t-ray-visible",
+  /** TRAIT_HEAVY_SLEEPER */
+  HeavySleeper = "heavy_sleeper",
+  /** TRAIT_NIGHT_VISION */
+  NightVision = "night_vision",
+  /** TRAIT_LIGHT_STEP */
+  LightStep = "light_step",
+  /** TRAIT_VORACIOUS */
+  Voracious = "voracious",
+  /** TRAIT_FREERUNNING */
+  Freerunning = "freerunning",
+  /** TRAIT_SKITTISH */
+  Skittish = "skittish",
+  /** TRAIT_POOR_AIM */
+  PoorAim = "poor_aim",
+  /** TRAIT_PROSOPAGNOSIA */
+  Prosopagnosia = "prosopagnosia",
+  /** TRAIT_DRUNK_HEALING */
+  DrunkHealing = "drunk_healing",
+  /** TRAIT_LIGHT_DRINKER */
+  LightDrinker = "light_drinker",
+  /** TRAIT_EMPATH */
+  Empath = "empath",
+  /** TRAIT_SANTA */
+  Santa = "santa",
 }
 
 /** The source for traits given without one */

@@ -2,6 +2,7 @@
 // santa.dm, shapeshift.dm, soultap.dm, spacetime_distortion.dm, summonitem.dm, telepathy.dm, the_traps.dm,
 // voice_of_god.dm).
 import { world } from "../../engine/world";
+import { Trait } from "../../engine/traits";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Movable } from "../../engine/movable";
@@ -317,7 +318,7 @@ export class RodForm extends TargetedSpell {
       W.startTurf = start;
       M.forceMove(W);
       M.notransform = true;
-      M.traits.add("godmode" as never, "rod_form");
+      M.traits.add(Trait.Godmode, "rod_form");
     }
   }
 }

@@ -1,6 +1,7 @@
 // Xenomorphs (mob/living/carbon/alien): organs and powers, weeds and plasma, eggs and facehuggers, embryos,
 // evolution, claws, the hivemind and the queen's death
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -51,7 +52,7 @@ test("xeno life cycle", async () => {
   assert.ok(hugger?.isType("/obj/item/clothing/mask/facehugger"), "facehugged");
   hugger.impregnate(h);
   const embryo = getOrganByType(h, "/obj/item/organ/body_egg/alien_embryo") as any;
-  assert.ok(embryo && h.hasTrait("xeno_host"), "an embryo");
+  assert.ok(embryo && h.hasTrait(Trait.XenoHost), "an embryo");
   assert.equal(hugger.huggerStat, Stat.Dead, "the hugger dies");
 
   // Aliens see the infection

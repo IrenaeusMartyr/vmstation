@@ -520,7 +520,7 @@ function ellipsis(original: string, chance = 50, keepWords = false): string {
 
 /** treat_message(): the speaker's impediments */
 export function treatMessage(mob: Living, message: string): string {
-  if (mob.hasTrait("unintelligible_speech" as never)) message = unintelligize(message);
+  if (mob.hasTrait(Trait.UnintelligibleSpeech)) message = unintelligize(message);
   if (mob.derpspeech) message = derpspeech(message, mob.stuttering);
   if (mob.stuttering) message = stutter(message);
   if (mob.slurring) message = slur(message);

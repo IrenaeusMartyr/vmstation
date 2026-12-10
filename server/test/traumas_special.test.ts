@@ -1,6 +1,7 @@
 // Imaginary friends, split personalities (brain_damage/{imaginary_friend,split_personality}.dm), the magic traumas
 // (magic.dm) and the Criminal (special.dm)
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -69,7 +70,7 @@ test("magic traumas and the criminal", async () => {
   // Athaumasia: magic bolts fizzle
   const blank = mk();
   gain(blank, "/datum/brain_trauma/magic/antimagic");
-  assert.ok(blank.traits.has("anti_magic"));
+  assert.ok(blank.traits.has(Trait.AntiMagic));
   const out: any = { deflect: false, blocked: false };
   const bolt = world.spawn<any>("/obj/item/projectile/magic", null);
   world.events.emit("mobProjectileHit", blank, bolt, out);

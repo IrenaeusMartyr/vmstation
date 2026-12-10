@@ -1445,7 +1445,7 @@ export class InfernalContract extends Paper {
     if (soulOwnerOf(user) === this.owner) return user.toChat("<span class='warning'>This devil already owns your soul, you may not sell it to them again!</span>"), false;
     if (this.signed) return user.toChat("<span class='warning'>This contract has already been signed! It may not be signed again.</span>"), false;
     if (!user.ckey) return user.toChat("<span class='warning'>You do not possess a soul.</span>"), false;
-    if (user.hasTrait("dumb" as Trait)) {
+    if (user.hasTrait(Trait.Dumb)) {
       user.toChat("<span class='notice'>You quickly scrawl 'your name' on the contract.</span>");
       this.signed = true;
       this.updateText("your name", blood);

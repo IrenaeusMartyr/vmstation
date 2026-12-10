@@ -3,6 +3,7 @@
 // bursting a body over a thousand kilopascals, the jetpack's suffocation, a cyborg powering down with its MMI marked,
 // a simple animal falling down, virtual reality refusing
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -22,7 +23,7 @@ test("suicide", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     const said: string[] = [];
     h.toChat = (m: string) => said.push(m);
-    h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+    h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
     return { h, said };
   };
   const brainOf = (h: any) => h.contents.find((c: any) => c.isType("/obj/item/organ/brain"));
@@ -82,7 +83,7 @@ test("suicide", async () => {
   f.putInActiveHand(big);
   await suicide(f);
   assert.ok(shoes.loc?.isTurf?.(), "the shoes scattered");
-  assert.ok(f.hasTrait("disfigured"));
+  assert.ok(f.hasTrait(Trait.Disfigured));
   // The thousand brute mostly lands on limbs that then fly off; what stays is capped on the chest
   assert.ok(f.getBruteLoss() >= 200);
   assert.equal(f.stat, Stat.Dead);
@@ -100,7 +101,7 @@ test("suicide", async () => {
   const borg = world.spawn<any>("/mob/living/silicon/robot", floor);
   const bSaid2: string[] = [];
   borg.toChat = (m: string) => bSaid2.push(m);
-  borg.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+  borg.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   const mmi = world.spawn<any>("/obj/item/mmi", null);
   mmi.brain = world.spawn<any>("/obj/item/organ/brain", mmi);
   borg.mmi = mmi;

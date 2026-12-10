@@ -730,7 +730,7 @@ function livingAttackAlien(L: Living, M: Alien): boolean {
       M.startPulling(L);
       return false;
     case Intent.Harm:
-      if (M.hasTrait("pacifism" as Trait)) {
+      if (M.hasTrait(Trait.Pacifism)) {
         M.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
         return false;
       }
@@ -955,7 +955,7 @@ export function attackLarva(A: Atom, L: Larva) {
   // /mob/living/attack_larva()
   let bit = false;
   if (L.intent === Intent.Help) A.visibleMessage(`<span class='notice'>${e(L.name)} rubs its head against ${e(A.name)}.</span>`, `<span class='notice'>${e(L.name)} rubs its head against you.</span>`);
-  else if (L.hasTrait("pacifism" as Trait)) L.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
+  else if (L.hasTrait(Trait.Pacifism)) L.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
   else if (prob(90)) {
     log(LogCategory.Attack, `${L.ckey ?? "npc"}/${L.name} bit ${A.ckey ?? "npc"}/${A.name}`);
     A.visibleMessage(`<span class='danger'>${e(L.name)} bites ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)} bites you!</span>`);

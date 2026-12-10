@@ -2,6 +2,7 @@
 // Every living mob has one: carbons at full volume, everything else at half. Every second step
 // plays the sound for the turf's footstep category, picked by what kind of feet the mob has
 import { MovementType } from "../engine/movable";
+import { Trait } from "../engine/traits";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
@@ -106,5 +107,5 @@ world.events.on("mobMoved", (m: Mob) => {
   playFootstep(m);
   // gibs/Crossed(): squelch
   const t = m.loc as Turf | null;
-  if (t?.isTurf() && hasGravity(t) && t.contents.some((c) => c.isType("/obj/effect/decal/cleanable/blood/gibs"))) t.playSound("sound/effects/gib_step.ogg", m.hasTrait("light_step" as never) ? 20 : 50, true);
+  if (t?.isTurf() && hasGravity(t) && t.contents.some((c) => c.isType("/obj/effect/decal/cleanable/blood/gibs"))) t.playSound("sound/effects/gib_step.ogg", m.hasTrait(Trait.LightStep) ? 20 : 50, true);
 });

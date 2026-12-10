@@ -270,7 +270,7 @@ add(base({
   sexes: false,
   hasEyes: false,
   sayMod: "moans",
-  traits: ["nometabolism" as Trait, "toximmune" as Trait, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, "easydismember" as Trait, "limbattachment" as Trait, Trait.NoBreath, Trait.NoDeath, "fakedeath" as Trait],
+  traits: [Trait.NoMetabolism, Trait.ToxImmune, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, Trait.EasyDismember, Trait.LimbAttachment, Trait.NoBreath, Trait.NoDeath, Trait.FakeDeath],
 }));
 
 // /datum/species/krokodil_addict: your skin falls off. They look like zombies

@@ -95,7 +95,7 @@ world.events.on("meleeHit", (target: Atom, I: Item, _user: Mob, zone: string) =>
   const affecting = getBodypart(target, checkZone(zone));
   if (!affecting) return;
   const probability = getDismembermentChance(I, affecting);
-  if (prob(probability) || (target.hasTrait("easydismember" as Trait) && prob(probability))) {
+  if (prob(probability) || (target.hasTrait(Trait.EasyDismember) && prob(probability))) {
     if (affecting.dismember(I.damtype === "fire" ? "burn" : String(I.damtype))) target.playSound(dismemberSound(I), 80, true);
   }
 });

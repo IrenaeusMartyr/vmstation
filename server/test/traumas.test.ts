@@ -1,6 +1,7 @@
 // Brain traumas (datums/brain_damage): gaining them from brain damage, the tier limits, the texts, the brain carrying
 // them in and out of a body, the cures, phobias, hypnosis, cloning, the analyzer and the paraplegic quirk
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -41,9 +42,9 @@ test("brain traumas", async () => {
   assert.equal(T.traumasOf(h).length, before);
   assert.equal(h.chat.length, 0);
   // Godmode keeps the brain whole
-  h.traits.add("godmode");
+  h.traits.add(Trait.Godmode);
   h.adjustOrganLoss("brain", 10);
-  h.traits.delete("godmode");
+  h.traits.delete(Trait.Godmode);
   assert.equal(h.getOrganLoss("brain"), 150);
   // Brain surgery cures severe ones and below
   T.cureAllTraumas(h, T.TraumaResilience.Surgery);
@@ -53,7 +54,7 @@ test("brain traumas", async () => {
   h.chat.length = 0;
   const mute = T.gainTrauma(h, "/datum/brain_trauma/severe/mute")!;
   assert.ok(h.chat.includes("<span class='warning'>You forget how to speak!</span>"));
-  assert.ok(h.hasTrait("mute"));
+  assert.ok(h.hasTrait(Trait.Mute));
   // One of each type
   assert.equal(T.gainTrauma(h, "/datum/brain_trauma/severe/mute"), null);
   // Tier limits: only two surgery-tier traumas at once
@@ -63,21 +64,21 @@ test("brain traumas", async () => {
   const deep = T.gainTrauma(h, "/datum/brain_trauma/severe/narcolepsy", T.TraumaResilience.Lobotomy)!;
   assert.equal(deep.resilience, 3);
   T.cureTrauma(mute);
-  assert.ok(!h.hasTrait("mute") && h.chat.includes("<span class='notice'>You suddenly remember how to speak.</span>"));
+  assert.ok(!h.hasTrait(Trait.Mute) && h.chat.includes("<span class='notice'>You suddenly remember how to speak.</span>"));
 
   // The brain carries them: quiet on the way out, the gain text again on the way back in
   const brain: any = getOrgan(h, "brain");
   const count = T.traumasOf(h).length;
   h.chat.length = 0;
   brain.remove(h);
-  assert.ok(!h.hasTrait("pacifism") && T.traumasOf(h).length === 0, "the traumas left with it");
+  assert.ok(!h.hasTrait(Trait.Pacifism) && T.traumasOf(h).length === 0, "the traumas left with it");
   assert.ok(!h.chat.some((m: string) => m.includes("no longer feel compelled")), "silently");
   assert.equal(h.getOrganLoss("brain"), 0, "no brain, no brain damage");
   assert.equal(brain.damage, 150, "the damage went with it");
   brain.insert(h);
   assert.equal(h.getOrganLoss("brain"), 150);
   assert.equal(T.traumasOf(h).length, count);
-  assert.ok(h.hasTrait("pacifism") && h.chat.some((m: string) => m.includes("You feel oddly peaceful")), "back, with the gain text");
+  assert.ok(h.hasTrait(Trait.Pacifism) && h.chat.some((m: string) => m.includes("You feel oddly peaceful")), "back, with the gain text");
 
   // Aphasia swaps your languages for gibbering, curing gives them back
   const p = mk();
@@ -97,14 +98,14 @@ test("brain traumas", async () => {
   // Paralysis: the kind given, or the subtype's, with the text to match
   const para: any = T.gainTrauma(p, "/datum/brain_trauma/severe/paralysis", undefined, "l_arm")!;
   assert.equal(para.gainText, "<span class='warning'>You can't feel your left arm anymore!</span>");
-  assert.ok(p.hasTrait("para-l-arm") && !p.hasTrait("para-r-arm"));
+  assert.ok(p.hasTrait(Trait.ParalysisLArm) && !p.hasTrait(Trait.ParalysisRArm));
   T.cureTrauma(para);
-  assert.ok(!p.hasTrait("para-l-arm"));
+  assert.ok(!p.hasTrait(Trait.ParalysisLArm));
 
   // Tenacity: no soft crit and no hard crit
   const ten = mk();
   T.gainTrauma(ten, "/datum/brain_trauma/special/tenacity");
-  assert.ok(ten.hasTrait("nosoftcrit") && ten.hasTrait("nohardcrit"));
+  assert.ok(ten.hasTrait(Trait.NoSoftCrit) && ten.hasTrait(Trait.NoHardCrit));
   ten.adjustBruteLoss(170);
   ten.updateHealth();
   assert.equal(ten.stat, 0, "still standing at full crit");
@@ -126,12 +127,12 @@ test("brain traumas", async () => {
   // Paraplegic quirk: permanent leg paralysis, can't walk
   const pq = mk();
   Q.addQuirk(pq, "Paraplegic", false);
-  assert.ok(pq.hasTrait("para-l-leg") && pq.hasTrait("para-r-leg"));
+  assert.ok(pq.hasTrait(Trait.ParalysisLLeg) && pq.hasTrait(Trait.ParalysisRLeg));
   // update_disabled_bodyparts(): no working legs, so down on the floor
   pq.updateMobility();
   assert.ok(pq.lying, "can't stand");
   T.cureAllTraumas(pq, T.TraumaResilience.Magic);
-  assert.ok(pq.hasTrait("para-l-leg"), "absolute resilience survives even magic");
+  assert.ok(pq.hasTrait(Trait.ParalysisLLeg), "absolute resilience survives even magic");
 });
 
 test("phobias, hypnosis, cloning and the special traumas", async () => {
@@ -182,9 +183,9 @@ test("phobias, hypnosis, cloning and the special traumas", async () => {
   Math.random = () => 0;
   dw.onLife();
   Math.random = rnd;
-  assert.ok(h.hasTrait("sixthsense"));
+  assert.ok(h.hasTrait(Trait.SixthSense));
   T.cureTrauma(dw);
-  assert.ok(!h.hasTrait("sixthsense"));
+  assert.ok(!h.hasTrait(Trait.SixthSense));
 
   // Mind echo: after five things heard, the words can come back as something said before
   const echo: any = T.gainTrauma(h, "/datum/brain_trauma/mild/mind_echo")!;

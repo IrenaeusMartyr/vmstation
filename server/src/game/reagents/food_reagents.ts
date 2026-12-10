@@ -72,7 +72,7 @@ export class ConsumableReagent extends Reagent {
   }
 
   override reactionMob(M: ReagentMob, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
-    if (method === ReagentMethod.Ingest && this.quality && !M.hasTrait("ageusia" as Trait)) {
+    if (method === ReagentMethod.Ingest && this.quality && !M.hasTrait(Trait.Ageusia)) {
       const mood = QUALITY_MOODS[this.quality as FoodQuality];
       if (mood) world.events.emit("moodEvent", M, mood[0], mood[1]);
     }

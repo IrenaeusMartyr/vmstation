@@ -2,6 +2,7 @@
 // speed coming and going, bath salts' stun immunity and violent psychosis, happiness keeping you calm and fearless,
 // aranesp's stamina, and the last stage of a krokodil addiction
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -82,7 +83,7 @@ test("drug reagents", async () => {
   happy.reagents.add("/datum/reagent/drug/happiness", 5);
   tick(happy);
   assert.equal(happy.jitteriness, 0, "calm");
-  assert.ok(happy.hasTrait("fearless"), "fearless");
+  assert.ok(happy.hasTrait(Trait.Fearless), "fearless");
 
   // Aranesp restores stamina
   const runner = human();

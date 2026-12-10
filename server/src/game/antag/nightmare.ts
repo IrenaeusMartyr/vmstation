@@ -75,7 +75,7 @@ addSpecies(speciesBase({
   burnMod: 1.5,
   noUnderwear: true,
   noUniformNeeded: true,
-  traits: [Trait.ResistCold, Trait.NoBreath, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.ChunkyFingers, Trait.RadImmune, Trait.VirusImmune, Trait.PiercImmune, "nodismember" as Trait, "nohunger" as Trait, "noflash" as Trait],
+  traits: [Trait.ResistCold, Trait.NoBreath, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.ChunkyFingers, Trait.RadImmune, Trait.VirusImmune, Trait.PiercImmune, Trait.NoDismember, Trait.NoHunger, "noflash" as Trait],
   mutantEyes: "/obj/item/organ/eyes/night_vision/nightmare",
   canWear: (slot) => !NO_EQUIP.has(slot),
   life: (h) => shadowLife(h),

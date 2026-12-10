@@ -1,5 +1,6 @@
 // Per-limb damage and disabled limbs (bodyparts.dm update_disabled), and the frail quirk
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -33,7 +34,7 @@ test("limb damage", async () => {
 
   // Frail: 60% is enough
   const f = world.spawn<any>("/mob/living/carbon/human", here);
-  f.traits.add("easy_limb_disable");
+  f.traits.add(Trait.EasyLimbDisable);
   f.applyDamage(31, "brute", "r_leg");
   assert.ok(isLimbDisabled(f, "r_leg"), "frail bones give out at 30");
   const lines: string[] = [];

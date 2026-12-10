@@ -231,9 +231,9 @@ class Disfiguration extends Symptom {
   override activate(A: AdvanceDisease) {
     if (!super.activate(A)) return false;
     const M = A.affectedMob!;
-    if (M.hasTrait("disfigured" as Trait)) return true;
+    if (M.hasTrait(Trait.Disfigured)) return true;
     if (A.stage === 5) {
-      M.traits.add("disfigured" as Trait, DISEASE_TRAIT);
+      M.traits.add(Trait.Disfigured, DISEASE_TRAIT);
       M.visibleMessage(`<span class='warning'>${e(M.name)}'s face appears to cave in!</span>`, "<span class='notice'>You feel your face crumple and cave in!</span>");
       M.updateIcon();
     } else M.visibleMessage(`<span class='warning'>${e(M.name)}'s face begins to contort...</span>`, "<span class='notice'>Your face feels wet and malleable...</span>");
@@ -241,7 +241,7 @@ class Disfiguration extends Symptom {
   }
   override end(A: AdvanceDisease) {
     if (!super.end(A)) return false;
-    A.affectedMob?.traits.delete("disfigured" as Trait, DISEASE_TRAIT);
+    A.affectedMob?.traits.delete(Trait.Disfigured, DISEASE_TRAIT);
     return true;
   }
 }

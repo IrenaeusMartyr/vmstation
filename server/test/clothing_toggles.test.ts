@@ -1,6 +1,7 @@
 // Clothing with moving parts (toggles.dm, hardsuit.dm, magboots.dm, _masks.dm, hailer.dm), and clothing_flags
 // reaching the clothes so internals and space suits work
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -59,9 +60,9 @@ test("clothing toggles", async () => {
   const boots = world.spawn<any>("/obj/item/clothing/shoes/magboots", here);
   h.equipToSlot(boots, "shoes", true);
   boots.attackSelf(h);
-  assert.ok(boots.magpulse && boots.noslip && h.traits.has("negatesgravity"));
+  assert.ok(boots.magpulse && boots.noslip && h.traits.has(Trait.NegatesGravity));
   boots.attackSelf(h);
-  assert.ok(!h.traits.has("negatesgravity"));
+  assert.ok(!h.traits.has(Trait.NegatesGravity));
 
   // Breath mask: internals work, and pushing it down cuts them off
   const mask = world.spawn<any>("/obj/item/clothing/mask/breath", here);

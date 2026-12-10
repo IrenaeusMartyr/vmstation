@@ -28,7 +28,7 @@ export function caltropCrossed(parent: Atom, AM: Movable, minDamage = 0, maxDama
   if (!(flags & CALTROP_BYPASS_SHOES) && (H.slots.shoes || feetCover)) return;
   if (H.buckledTo || H.movementType & MovementType.Flying) return;
   let damage = rand(minDamage, maxDamage);
-  if (H.hasTrait("light_step" as Trait)) damage *= 0.75;
+  if (H.hasTrait(Trait.LightStep)) damage *= 0.75;
   H.applyDamage(damage, "brute", zone);
   const now = Date.now();
   if ((cooldowns.get(parent) ?? 0) < now - 1000) {

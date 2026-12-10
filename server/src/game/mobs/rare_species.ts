@@ -35,7 +35,7 @@ addSpecies(speciesBase({
   limbsId: "synth",
   greyscale: false,
   sayMod: "states",
-  traits: ["nometabolism" as Trait, "toximmune" as Trait, Trait.ResistHeat, Trait.NoBreath, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, Trait.NoFire, Trait.PiercImmune, Trait.NoHunger, "limbattachment" as Trait],
+  traits: [Trait.NoMetabolism, Trait.ToxImmune, Trait.ResistHeat, Trait.NoBreath, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, Trait.NoFire, Trait.PiercImmune, Trait.NoHunger, Trait.LimbAttachment],
   // Every limb goes robotic, and back again
   onGain: (h) => {
     for (const O of h.bodyparts) O.changeBodypartStatus(BODYPART_ROBOTIC, false, true);
@@ -73,7 +73,7 @@ addSpecies(speciesBase({
   punchStunThreshold: 25,
   attackVerb: "smash",
   attackSound: "sound/weapons/resonator_blast.ogg",
-  traits: [Trait.RadImmune, Trait.VirusImmune, Trait.PiercImmune, "nodismember" as Trait, "nolimbdisable" as Trait, Trait.NoHunger],
+  traits: [Trait.RadImmune, Trait.VirusImmune, Trait.PiercImmune, Trait.NoDismember, Trait.NoLimbDisable, Trait.NoHunger],
 }));
 
 // ---- mushroompeople ----
@@ -135,7 +135,7 @@ addSpecies(speciesBase({
   useMutantColor: true,
   noUnderwear: true,
   sexes: false,
-  traits: ["always_clean" as Trait, "noslip_all" as Trait],
+  traits: [Trait.AlwaysClean, Trait.NoSlipAll],
   attackVerb: "slap",
   sayMod: "slurs",
   // snails only come out when it's cold and wet, and they're mostly water
@@ -450,7 +450,7 @@ roundstartOverrides.vampire = () => isHoliday(HALLOWEEN);
 roundstartOverrides.dullahan = () => isHoliday(HALLOWEEN);
 
 // ---- synths ----
-const SYNTH_TRAITS = [Trait.VirusImmune, "nodismember" as Trait, "nolimbdisable" as Trait, Trait.NoHunger, Trait.NoBreath];
+const SYNTH_TRAITS = [Trait.VirusImmune, Trait.NoDismember, Trait.NoLimbDisable, Trait.NoHunger, Trait.NoBreath];
 function synth(id: string, name: string, over: Partial<Species> = {}) {
   addSpecies(speciesBase({
     id,

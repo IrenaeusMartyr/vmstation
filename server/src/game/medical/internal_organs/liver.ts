@@ -36,11 +36,11 @@ export class Liver extends Organ {
 
   override onLife() {
     const C = this.owner;
-    if (!C || C.hasTrait("no_metabolism" as never)) return;
+    if (!C || C.hasTrait(Trait.NoMetabolism)) return;
     super.onLife();
     if (!this.failing) {
       let providePainMessage = HAS_NO_TOXIN;
-      if (this.filterToxins && !C.hasTrait("toxinlover" as never)) {
+      if (this.filterToxins && !C.hasTrait(Trait.ToxinLover)) {
         // Filter out small amounts of toxins; larger amounts hurt the liver
         for (const T of [...C.reagents.list]) {
           if (!(T instanceof ToxinReagent)) continue;

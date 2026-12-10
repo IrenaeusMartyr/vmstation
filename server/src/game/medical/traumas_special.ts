@@ -133,12 +133,12 @@ class DeathWhispers extends BrainTrauma {
     super.onLose(silent);
   }
   private whispering() {
-    this.owner!.traits.add("sixthsense" as Trait, TRAUMA_TRAIT);
+    this.owner!.traits.add(Trait.SixthSense, TRAUMA_TRAIT);
     this.active = true;
     this.addTimer(() => this.ceaseWhispering(), rand(50, 300));
   }
   private ceaseWhispering() {
-    this.owner!.traits.delete("sixthsense" as Trait, TRAUMA_TRAIT);
+    this.owner!.traits.delete(Trait.SixthSense, TRAUMA_TRAIT);
     this.active = false;
   }
 }
@@ -554,7 +554,7 @@ class BrainwashingTrauma extends SplitPersonalityTrauma {
   override onLife() {}
   override handleHearing(hearing: HearingArgs) {
     const o = this.owner!;
-    if (o.hasTrait("deaf" as never) || o === hearing.speaker) return;
+    if (o.hasTrait(Trait.Deaf) || o === hearing.speaker) return;
     if (!hearing.message.toLowerCase().includes(this.codeword.toLowerCase())) return;
     this.heardCodeword = true;
     this.addTimer(() => this.switchPersonalities(), 10);

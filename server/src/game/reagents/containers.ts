@@ -455,7 +455,7 @@ export class Snack extends Food {
     }
     this.bite(target, user);
     // TRAIT_VORACIOUS: nom nom nom, half the click delay between bites
-    if (target.hasTrait("voracious" as never)) user.changeNextMove(4);
+    if (target.hasTrait(Trait.Voracious)) user.changeNextMove(4);
   }
 
   /** food/checkLiked(): species (and quirk) food likes, with disgust and a mood */

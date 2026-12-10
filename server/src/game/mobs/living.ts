@@ -336,7 +336,7 @@ export class Living extends Mob {
   adjustToxLoss(amount: number, update = true, forced = false) {
     if (!forced && this.hasTrait(Trait.Godmode)) return 0;
     // TRAIT_TOXIMMUNE (androids): toxins can't hurt them
-    if (!forced && amount > 0 && this.hasTrait("toximmune" as Trait)) return 0;
+    if (!forced && amount > 0 && this.hasTrait(Trait.ToxImmune)) return 0;
     // TRAIT_TOXINLOVER (jellypeople): damage becomes healing and healing becomes damage, paid for in jelly
     if (!forced && this.hasTrait(Trait.ToxinLover)) {
       amount = -amount;
@@ -750,7 +750,7 @@ export class Living extends Mob {
   unconscious(ds: number) {
     if (this.hasTrait(Trait.SleepImmune)) return;
     // TRAIT_HEAVY_SLEEPER: 25-30% longer
-    if (this.hasTrait("heavy_sleeper" as Trait)) ds *= 1.25 + Math.random() * 0.05;
+    if (this.hasTrait(Trait.HeavySleeper)) ds *= 1.25 + Math.random() * 0.05;
     this.unconsciousUntil = Math.max(this.unconsciousUntil, Date.now() + ds * 100);
     this.updateStat();
     this.addTimer(() => this.updateStat(), ds + 1);
@@ -1201,7 +1201,7 @@ export class Living extends Mob {
   }
   /** can_hear(): carbons need working ears (medical/organs.ts) */
   canHear(): boolean {
-    return !this.earDeaf && !this.hasTrait("deaf" as Trait);
+    return !this.earDeaf && !this.hasTrait(Trait.Deaf);
   }
 
   // ---- life ----

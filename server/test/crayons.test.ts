@@ -1,5 +1,6 @@
 // Crayons and spraycans (crayons.dm): drawing, text, taggers, eating, spraying faces and objects
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -35,10 +36,10 @@ test("crayons", async () => {
   assert.equal(crayon.textBuffer, "x");
   crayon.chargesLeft += 1;
   // Taggers use half
-  user.traits.add("tagger");
+  user.traits.add(Trait.Tagger);
   await crayon.crayonAfterAttack(here, user, true, {});
   assert.equal(crayon.chargesLeft, 27.5);
-  user.traits.delete("tagger");
+  user.traits.delete(Trait.Tagger);
   // Eating it
   crayon.attack(user, user);
   assert.equal(crayon.chargesLeft, 22.5);

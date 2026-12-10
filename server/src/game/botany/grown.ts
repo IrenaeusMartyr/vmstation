@@ -4,6 +4,7 @@
 // each), the sprite's size, and what its trait genes do when it's made, eaten, slipped on, squashed or thrown.
 // Produce placed on a map (or spawned by an admin) gets its seed type's default stats at potency 50.
 import type { ThrownThing } from "../../engine/movable";
+import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -549,7 +550,7 @@ export class Nettle extends Grown {
   stingHand(user: Mob): boolean {
     if (!(user instanceof Carbon)) return false;
     if (user instanceof Human && user.slots.gloves) return false;
-    if (user.hasTrait("piercimmune" as never)) return false;
+    if (user.hasTrait(Trait.PiercImmune)) return false;
     const arm = user.activeHand === 0 ? "l_arm" : "r_arm";
     user.applyDamage(this.force, "burn", arm);
     user.toChat("<span class='userdanger'>The nettle burns your bare hand!</span>");

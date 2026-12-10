@@ -2,6 +2,7 @@
 // (carbon/life.dm, human/life.dm): organs go in and out with Insert() and Remove(), the liver does the metabolizing,
 // a missing heart is cardiac arrest, and the lungs decide what a breath does
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -110,11 +111,11 @@ test("internal organs", async () => {
   assert.strictEqual(H.screens.get("eye_damage")?.severity, 1, "impaired sight");
   eyes.applyDamage(eyes.maxHealth);
   eyes.onLife();
-  assert.ok(H.traits.hasFrom("blind", "eye_damage") && H.isBlind(), "blinded");
+  assert.ok(H.traits.hasFrom(Trait.Blind, "eye_damage") && H.isBlind(), "blinded");
   // Healed (oculine, applyOrganDamage), the failing flag clears on the next on_life()
   eyes.applyDamage(-eyes.maxHealth);
   eyes.onLife();
-  assert.ok(!H.traits.hasFrom("blind", "eye_damage"), "sight back once healed");
+  assert.ok(!H.traits.hasFrom(Trait.Blind, "eye_damage"), "sight back once healed");
   const xray = world.spawn<any>("/obj/item/organ/eyes/robotic/xray", T);
   insertOrgan(H, xray, null);
   assert.ok((H.sight & (4 | 8 | 16)) === (4 | 8 | 16) && H.seeInDark === 8, "X-ray eyes");

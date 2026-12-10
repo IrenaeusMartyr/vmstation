@@ -2,6 +2,7 @@
 // and uranium airlocks (airlock_types.dm), false walls (false_walls.dm) and statues (statues.dm), plus the art
 // component (datums/components/art.dm) that gives a moodlet to whoever admires a statue or a framed photo.
 import { world } from "../../engine/world";
+import { Trait } from "../../engine/traits";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -309,9 +310,9 @@ export class PetrifiedStatue extends Statue {
     if (L.buckledTo) L.buckledTo = null;
     L.visibleMessage(`<span class='warning'>${e(L.name)}'s skin rapidly turns to marble!</span>`, "<span class='userdanger'>Your body freezes up! Can't... move... can't...  think...</span>");
     L.forceMove(this);
-    L.traits.add("mute" as never, "statue_mute");
+    L.traits.add(Trait.Mute, "statue_mute");
     (L as typeof L & { faction?: string[] }).faction?.push("mimic");
-    L.traits.add("godmode" as never, "statue");
+    L.traits.add(Trait.Godmode, "statue");
     // Stoning a hurt mob makes for an easier statue to shatter
     const o = this as Statue & { objIntegrity?: number; maxIntegrity?: number };
     o.objIntegrity = L.health + 100;
@@ -344,9 +345,9 @@ export class PetrifiedStatue extends Statue {
     const t = this.getTurf();
     for (const c of [...this.contents]) if (c !== m) c.forceMove(t);
     if (m && !m.destroyed) {
-      m.traits.delete("godmode" as never, "statue");
+      m.traits.delete(Trait.Godmode, "statue");
       m.forceMove(t);
-      m.traits.delete("mute" as never, "statue_mute");
+      m.traits.delete(Trait.Mute, "statue_mute");
       const o = this as Statue & { objIntegrity?: number; maxIntegrity?: number };
       // Any new damage the statue took goes to the mob
       const dmg = m.health - (o.objIntegrity ?? 0) + 100;

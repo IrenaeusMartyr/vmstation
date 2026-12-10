@@ -28,7 +28,7 @@ export class Ears extends Organ {
     // Ear damage can be repaired out of the failing state
     if (this.damage < this.maxHealth && this.failing) this.organFlags &= ~ORGAN_FAILING;
     // Genetic deafness keeps the body from using even healthy ears
-    if (C.hasTrait(("deaf" as Trait))) this.deaf = Math.max(this.deaf, 1);
+    if (C.hasTrait((Trait.Deaf))) this.deaf = Math.max(this.deaf, 1);
     else if (!this.failing) {
       this.deaf = Math.max(this.deaf - 1, 0);
       if (prob(this.damage / 20) && this.damage > this.lowThreshold) {
@@ -43,7 +43,7 @@ export class Ears extends Organ {
     this.deaf = 0;
     this.damage = 0;
     this.organFlags &= ~ORGAN_FAILING;
-    if (this.owner?.hasTrait(("deaf" as Trait))) this.deaf = 1;
+    if (this.owner?.hasTrait((Trait.Deaf))) this.deaf = 1;
   }
 
   adjustEarDamage(ddmg: number, ddeaf: number) {

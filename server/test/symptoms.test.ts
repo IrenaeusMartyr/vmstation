@@ -1,5 +1,6 @@
 // Advanced disease symptoms (datums/diseases/advance/symptoms)
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -86,7 +87,7 @@ test("symptoms", async () => {
     eyes.damage = 10;
     tick(D);
     assert.ok(eyes.damage >= 15, "eyes damaged");
-    assert.ok(h.traits.hasFrom("nearsighted", "eye_damage"), "nearsighted");
+    assert.ok(h.traits.hasFrom(Trait.Nearsight, "eye_damage"), "nearsighted");
   }
 
   // Necrotic Metabolism: acts in dead hosts and infects the undead

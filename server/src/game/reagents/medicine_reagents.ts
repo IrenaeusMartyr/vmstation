@@ -1382,11 +1382,11 @@ class PsicodineReagent extends MedicineReagent {
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
-    L.traits.add("fearless" as Trait, this.type);
+    L.traits.add(Trait.Fearless, this.type);
   }
 
   override onMobEndMetabolize(L: Living): void {
-    L.traits.delete("fearless" as Trait, this.type);
+    L.traits.delete(Trait.Fearless, this.type);
     super.onMobEndMetabolize(L);
   }
 

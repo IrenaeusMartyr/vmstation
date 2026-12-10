@@ -412,12 +412,12 @@ class HappinessReagent extends DrugReagent {
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
-    L.traits.add("fearless" as Trait, this.type);
+    L.traits.add(Trait.Fearless, this.type);
     world.events.emit("moodEvent", L, "happiness_drug", "happiness_drug");
   }
 
   override onMobDelete(L: Living): void {
-    L.traits.delete("fearless" as Trait, this.type);
+    L.traits.delete(Trait.Fearless, this.type);
     world.events.emit("clearMoodEvent", L, "happiness_drug");
     super.onMobDelete(L);
   }

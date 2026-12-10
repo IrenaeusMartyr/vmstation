@@ -1,6 +1,7 @@
 // blood.dm and the digestion half of species.dm: bleeding from wounds and embedded objects, regeneration
 // from food, the effects of blood loss, bandages holding it back, and getting fat from overeating
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -61,8 +62,8 @@ test("blood and digestion", async () => {
   // overeating for long enough makes you fat; lipoplasty's can_start checks for it
   h.nutrition = 700;
   for (let i = 0; i < 101; i++) h.handleDigestion(1);
-  assert.ok(h.hasTrait("fat"), "fat");
+  assert.ok(h.hasTrait(Trait.Fat), "fat");
   h.nutrition = 100;
   for (let i = 0; i < 6; i++) h.handleDigestion(1);
-  assert.ok(!h.hasTrait("fat"), "fit again");
+  assert.ok(!h.hasTrait(Trait.Fat), "fit again");
 });

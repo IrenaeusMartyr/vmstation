@@ -1,6 +1,7 @@
 // Light tubes and bulbs as items (power/lighting.dm /obj/item/light). They shatter when thrown, swung, or stepped on,
 // and a syringe with 5u of plasma rigs one to blow when it's switched on in a fixture
 import { escapeHtml } from "../../engine/atom";
+import { Trait } from "../../engine/traits";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -86,7 +87,7 @@ export class LightBulb extends Item {
   override crossed(thing: Movable) {
     caltropCrossed(this, thing, this.force);
     if (!(thing instanceof Living) || !hasGravity(this.getTurf())) return;
-    this.playSound("sound/effects/glass_step.ogg", thing.hasTrait("light_step" as never) ? 30 : 50, true);
+    this.playSound("sound/effects/glass_step.ogg", thing.hasTrait(Trait.LightStep) ? 30 : 50, true);
     if (this.status === LIGHT_BURNED || this.status === LIGHT_OK) this.shatter();
   }
 }

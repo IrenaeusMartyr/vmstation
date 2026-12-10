@@ -3,6 +3,7 @@
 // tentacles from under the rock, watchers freeze (or scorch) you from range, hivelords keep their distance and
 // spit broods, and legion skulls burrow into anyone lying helpless nearby and get up wearing them
 import { world } from "../../engine/world";
+import { Trait } from "../../engine/traits";
 import { ColourPriority, escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Movable, ThrownThing } from "../../engine/movable";
@@ -305,7 +306,7 @@ export class HivelordBrood extends AsteroidMob {
   /** A legion skull burrows into someone helpless and they get up as a legion */
   infest(h: Human) {
     this.visibleMessage(`<span class='warning'>${e(this.name)} burrows into the flesh of ${e(h.name)}!</span>`);
-    const dwarf = h.hasTrait?.("dwarfism" as never) ?? false;
+    const dwarf = h.hasTrait?.(Trait.Dwarf) ?? false;
     const legion = world.spawn<Hivelord>(dwarf ? "/mob/living/simple_animal/hostile/asteroid/hivelord/legion/dwarf" : "/mob/living/simple_animal/hostile/asteroid/hivelord/legion", h.getTurf());
     legion.visibleMessage(`<span class='warning'>${e(legion.name)} staggers to their feet!</span>`);
     h.death();

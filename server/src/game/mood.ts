@@ -141,7 +141,7 @@ export class MoodComponent {
   setSanity(amount: number, minimum = SANITY_INSANE, maximum = SANITY_GREAT) {
     if (amount < minimum) amount += Math.min(Math.max(minimum - this.sanity, 0), 0.7);
     else {
-      if (this.owner.hasTrait("unstable" as Trait)) maximum = this.sanity;
+      if (this.owner.hasTrait(Trait.Unstable)) maximum = this.sanity;
       if (amount > maximum) amount += Math.min(Math.max(maximum - this.sanity, -0.5), 0);
     }
     if (amount === this.sanity) return;
@@ -179,7 +179,7 @@ export class MoodComponent {
     if (!(o instanceof Human) || o.hasTrait(Trait.NoHunger)) return;
     const n = o.nutrition;
     // NUTRITION_LEVEL_FULL 550, WELL_FED 450, FED 350, HUNGRY 250, STARVING 150
-    if (n >= 550) this.addEvent("nutrition", o.hasTrait("voracious" as Trait) ? "wellfed" : "fat");
+    if (n >= 550) this.addEvent("nutrition", o.hasTrait(Trait.Voracious) ? "wellfed" : "fat");
     else if (n >= 450) this.addEvent("nutrition", "wellfed");
     else if (n >= 350) this.addEvent("nutrition", "fed");
     else if (n >= 250) this.clearEvent("nutrition");

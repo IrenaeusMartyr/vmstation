@@ -2,6 +2,7 @@
 // it on, stored mutations combine into new ones, mutators add extra mutations that cost stability, the hulk smashes
 // walls, telekinesis grabs things from a distance, mutadone clears mutations, and monkeys become human
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -76,7 +77,7 @@ test("genetics", async () => {
   const hulk = vd.getMutation(M.HULK);
   assert.ok(hulk, "hulked");
   assert.equal(hulk!.cls, M.MUT_EXTRA);
-  assert.ok(victim.hasTrait("stunimmune"), "stun immune");
+  assert.ok(victim.hasTrait(Trait.StunImmune), "stun immune");
   assert.equal(vd.stability, 60, "hulk costs 40 stability");
   assert.ok(victim.hasMutation(M.HULK), "the body knows it");
 
@@ -92,7 +93,7 @@ test("genetics", async () => {
   victim.reagents.add("/datum/reagent/medicine/mutadone", 5);
   victim.reagents.metabolize(victim, true);
   assert.ok(!vd.getMutation(M.HULK), "mutadone");
-  assert.ok(!victim.hasTrait("stunimmune"), "no longer stun immune");
+  assert.ok(!victim.hasTrait(Trait.StunImmune), "no longer stun immune");
 
   // Telekinesis: a pen picked up from across the room
   const psychic = world.spawn<any>("/mob/living/carbon/human", floor);

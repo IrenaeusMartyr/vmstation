@@ -79,7 +79,7 @@ export function registerReagentEffect(path: string, e: Effect): void {
 export function drunkEffects(m: Carbon): void {
   const d = m.drunkenness;
   // TRAIT_DRUNK_HEALING (Drunken Resilience): heals a little at 6+, more at 41+ and 61+
-  const heal = m.hasTrait("drunk_healing" as Trait);
+  const heal = m.hasTrait(Trait.DrunkHealing);
   if (d >= 6) {
     if (prob(25)) m.slurring += 2;
     m.jitteriness = Math.max(m.jitteriness - 3, 0);

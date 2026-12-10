@@ -1,5 +1,6 @@
 // Magic staves, wands and bolts (guns/magic, projectile/magic.dm)
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -61,13 +62,13 @@ test("magic guns", async () => {
   bolt("/obj/item/projectile/magic/locker").onHit(caught);
   assert.ok(caught.loc?.isType("/obj/structure/closet/decay") && caught.loc.welded, "sealed in a locker");
   // Anti-magic stops the staff
-  wiz.traits.add("anti_magic");
+  wiz.traits.add(Trait.AntiMagic);
   const msgs: string[] = [];
   wiz.toChat = (m: string) => void msgs.push(m);
   staff.lastFire = 0;
   staff.shoot(corpse, wiz);
   assert.ok(msgs.pop()!.includes("interfering"));
-  wiz.traits.delete("anti_magic");
+  wiz.traits.delete(Trait.AntiMagic);
 
   // Wands: rolled charges, zapping yourself
   const wand = world.spawn<any>("/obj/item/gun/magic/wand/resurrection", here);

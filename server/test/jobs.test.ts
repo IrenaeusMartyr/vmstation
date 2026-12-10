@@ -1,6 +1,7 @@
 // Per-job spawn code: job access, after_spawn() and the outfits' pre_equip()/post_equip(), security departments,
 // officer scaling, minimal access, the silicon jobs, plasmamen suits, and the role names from preferences
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -67,7 +68,7 @@ test("jobs", async () => {
   const cap = spawn("Captain");
   assert.ok(cap.chat.some((m: string) => m.includes("You are the Captain.")) && cap.chat.some((m: string) => m.includes("Prefix your message with :h")));
   assert.ok(cap.mind.memory.includes("Your account ID is"), "account id remembered");
-  assert.ok(cap.mind.traits.has("disk-verifier"), "the captain's mind trait");
+  assert.ok(cap.mind.traits.has(Trait.DiskVerifier), "the captain's mind trait");
   assert.equal(cap.slots.wear_id.registeredName, cap.realName);
 
   // Backbag preference

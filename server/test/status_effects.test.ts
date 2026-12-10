@@ -1,5 +1,6 @@
 // status effects: framework, trance -> hypnosis, pacify, regenerative core, loot drops
 import { test } from "node:test";
+import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
@@ -15,10 +16,10 @@ test("status effects", async () => {
   h.toChat = () => {};
   // refresh-type effect
   S.applyStatus(h, "throat_soothed");
-  assert.ok(h.hasTrait("soothed_throat"));
+  assert.ok(h.hasTrait(Trait.SoothedThroat));
   assert.equal(S.applyStatus(h, "throat_soothed"), S.hasStatus(h, "throat_soothed"), "refreshed, not duplicated");
   S.removeStatus(h, "throat_soothed");
-  assert.ok(!h.hasTrait("soothed_throat"));
+  assert.ok(!h.hasTrait(Trait.SoothedThroat));
 
   // the hypnotic flash: a sane target is just pacified
   const user = world.spawn<any>("/mob/living/carbon/human", t);
@@ -26,12 +27,12 @@ test("status effects", async () => {
   const flash = world.spawn<any>("/obj/item/assembly/flash/hypnotic", t);
   flash.tryUseFlash = () => true;
   flash.attack(h, user);
-  assert.ok(S.hasStatus(h, "pacify") && h.hasTrait("pacifism"));
+  assert.ok(S.hasStatus(h, "pacify") && h.hasTrait(Trait.Pacifism));
   // a hallucinating one falls into a trance, and the next words become a hypnosis
   h.hallucination = 10;
   flash.attack(h, user);
   assert.ok(S.hasStatus(h, "trance"));
-  assert.ok(h.hasTrait("mute"));
+  assert.ok(h.hasTrait(Trait.Mute));
   const out = { text: "obey the clown" };
   world.events.emit("modifyHeard", h, user, out);
   assert.ok(!S.hasStatus(h, "trance"), "trance ends on hearing");

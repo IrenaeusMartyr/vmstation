@@ -88,7 +88,7 @@ export class EthanolReagent extends ConsumableReagent {
       let boozePower = this.boozepwr;
       // An accomplished drinker
       if (C.hasTrait(Trait.AlcoholTolerance)) boozePower *= 0.7;
-      if (C.hasTrait("light_drinker" as Trait)) boozePower *= 2;
+      if (C.hasTrait(Trait.LightDrinker)) boozePower *= 2;
       C.drunkenness = Math.max(C.drunkenness + Math.sqrt(this.volume) * boozePower * ALCOHOL_RATE, 0);
       const L = C.contents.find((o) => o instanceof Liver && o.owner === C) as Liver | undefined;
       if (L) L.applyDamage(Math.max(Math.sqrt(this.volume) * this.boozepwr ** ALCOHOL_EXPONENT * L.alcoholTolerance, 0) / 150);

@@ -530,7 +530,7 @@ export class Gun extends Item {
       const pellets = Number(casing.pellets ?? 1);
       for (let p = 0; p < pellets; p++) {
         // TRAIT_POOR_AIM adds 25 degrees of bonus spread in the original, about two tiles at range here
-        const poorAim = user instanceof Living && user.hasTrait("poor_aim" as never) ? 2 : 0;
+        const poorAim = user instanceof Living && user.hasTrait(Trait.PoorAim) ? 2 : 0;
         if (typeof projType !== "string") continue;
         const proj = fireProjectile(projType, from, target, user, this.spread + bonusSpread + (pellets > 1 ? 1 : 0) + Number(casing.variance ?? 0) / 25 + poorAim);
         if (proj) this.modifyProjectile(proj);
